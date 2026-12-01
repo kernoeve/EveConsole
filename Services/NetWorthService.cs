@@ -213,22 +213,32 @@ public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppError
         WHERE "OwnerId" = @ownerId AND "OwnerType" = @ownerType
         """;
 
+    // ⚠️ A character's order list from ESI also holds the corporation orders that character
+    // placed (is_corporation). They belong to the corporation, which counts them from its own
+    // list: counted on the character too, every corp order was in Net Worth twice, and
+    // "Personal" (characters + personal corporations) showed sell orders and escrow doubled.
+    private const string NotCorpOrderOnCharacter = """
+        ("OwnerType" = 'corporation' OR "IsCorporation" IS NOT TRUE)
+        """;
+
     // Active sell order value = remaining quantity × listed price.
-    private const string SellOrderValueSql = """
+    private const string SellOrderValueSql = $$"""
         SELECT COALESCE(SUM(CAST("VolumeRemain" AS DOUBLE PRECISION) * CAST("Price" AS DOUBLE PRECISION)), 0.0)
         FROM "EsiMarketOrders"
         WHERE "OwnerId"    = @ownerId AND "OwnerType" = @ownerType
           AND "IsBuyOrder" = FALSE
           AND "IsHistory"  = FALSE
+          AND {{NotCorpOrderOnCharacter}}
         """;
 
     // Buy order escrow = ISK currently locked up in active buy orders.
-    private const string BuyOrderEscrowSql = """
+    private const string BuyOrderEscrowSql = $$"""
         SELECT COALESCE(SUM(CAST("Escrow" AS DOUBLE PRECISION)), 0.0)
         FROM "EsiMarketOrders"
         WHERE "OwnerId"    = @ownerId AND "OwnerType" = @ownerType
           AND "IsBuyOrder" = TRUE
           AND "IsHistory"  = FALSE
+          AND {{NotCorpOrderOnCharacter}}
         """;
 
     // Courier contracts issued by this owner that are outstanding or in progress.
