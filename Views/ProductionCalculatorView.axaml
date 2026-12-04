@@ -345,6 +345,9 @@
           <CheckBox IsChecked="{Binding IncludeBpcCost}" Content="{x:Static loc:IndustryText.IncludeFinalBpcCost}"
                     Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11"
                     ToolTip.Tip="{x:Static loc:IndustryText.TipAddTheFinalProducts}" />
+          <CheckBox IsChecked="{Binding UseAcquisitionCost}" Content="{x:Static loc:IndustryText.UseAcquisitionCost}"
+                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11"
+                    ToolTip.Tip="{x:Static loc:IndustryText.TipUseAcquisitionCost}" />
           <Separator Background="{DynamicResource BorderDefaultBrush}"/>
           <Button Content="{x:Static loc:IndustryText.Calculate}" Command="{Binding CalculateCommand}"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"

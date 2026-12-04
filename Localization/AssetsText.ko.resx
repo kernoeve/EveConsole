@@ -1495,4 +1495,13 @@
   <data name="SincePollBought" xml:space="preserve">
     <value>마켓에서 구매</value>
   </data>
+  <data name="TipInvShoppingList" xml:space="preserve">
+    <value>이 그룹의 부족분(목표 미달 아이템과 목표까지 필요한 수량)을 게임의 일괄 구매용으로 복사합니다.</value>
+  </data>
+  <data name="TipInvCollectionShoppingList" xml:space="preserve">
+    <value>이 컬렉션의 모든 그룹에서 부족한 것을 게임의 일괄 구매용으로 복사합니다. 여러 그룹에서 부족한 아이템은 부족 수량을 합쳐 한 줄로 표시합니다.</value>
+  </data>
+  <data name="SeriesAcquisition" xml:space="preserve">
+    <value>취득</value>
+  </data>
 </root>

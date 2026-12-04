@@ -66,12 +66,19 @@ var sqliteOnly = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
     "DisableForeignKeysInterceptor.cs", "DatabaseCopyService.cs",
 };
 
-var candidates = dirs
+var files = dirs
     .SelectMany(d => Directory.EnumerateFiles(d, "*.cs", SearchOption.AllDirectories))
     .Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}")
-             && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}")
-             && !sqliteOnly.Contains(Path.GetFileName(f)))
-    .SelectMany(SqlExtractor.FromFile)
+             && !f.Contains($"{Path.DirectorySeparatorChar}bin{Path.DirectorySeparatorChar}"))
+    .ToList();
+
+// Shared SQL pieces, from every file (a SQLite-only file's constants are never interpolated into
+// the others), so a statement built from one is checked whole.
+var constants = SqlExtractor.Constants(files);
+
+var candidates = files
+    .Where(f => !sqliteOnly.Contains(Path.GetFileName(f)))
+    .SelectMany(f => SqlExtractor.FromFile(f, constants))
     .ToList();
 
 await using var pg = new NpgsqlConnection(cs);

@@ -4129,4 +4129,58 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   <data name="ChatIntelAskedWorker" xml:space="preserve">
     <value>已请求执行后台工作的电脑重新解析历史记录：只有那台电脑解析情报。进度显示在“后台进程”中。</value>
   </data>
+  <data name="ContractCheckLabel" xml:space="preserve">
+    <value>最低合同价高于合同均价超过以下比例时，改用均价：</value>
+  </data>
+  <data name="ContractCheckAboveAverage" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="TipContractCheck" xml:space="preserve">
+    <value>防止单个标价过高的合同决定物品价值。适用于所有使用合同价格的地方：资产价值、净资产、制造成本、估价。关闭：直接使用最低合同价。</value>
+  </data>
+  <data name="ContractMinCountLabel" xml:space="preserve">
+    <value>物品的合同价仅在以下数量后计入：</value>
+  </data>
+  <data name="ContractMinCountUnit" xml:space="preserve">
+    <value>个不同合同（该期间内）</value>
+  </data>
+  <data name="ContractMinCountNote" xml:space="preserve">
+    <value>单一挂单本身就是均价，只有此项能将其排除。同样适用于蓝图拷贝。</value>
+  </data>
+  <data name="NetWorthBuildCapLabel" xml:space="preserve">
+    <value>净资产：物品估值上限为制造成本 +</value>
+  </data>
+  <data name="NetWorthBuildCapNote" xml:space="preserve">
+    <value>仅限净资产。没有制造成本的物品保持市场价值。</value>
+  </data>
+  <data name="TipNetWorthBuildCap" xml:space="preserve">
+    <value>可制造物品的市场价或合同价高出其制造成本超过此比例时，净资产按制造成本加此百分比计算。资产浏览器等其他界面仍显示市场价值。</value>
+  </data>
+  <data name="ContractAverageDaysLabel" xml:space="preserve">
+    <value>合同均价周期：</value>
+  </data>
+  <data name="ContractAverageDaysUnit" xml:space="preserve">
+    <value>天</value>
+  </data>
+  <data name="ContractAverageDaysNote" xml:space="preserve">
+    <value>均价和下方的合同数量均按此周期计算。从下一次合同价格更新（每30分钟）起生效。</value>
+  </data>
+  <data name="TipContractMinCount" xml:space="preserve">
+    <value>关闭：物品的合同价从第一个合同起计入。</value>
+  </data>
+  <data name="AcquisitionDaysLabel" xml:space="preserve">
+    <value>购入成本周期：</value>
+  </data>
+  <data name="AcquisitionDaysNote" xml:space="preserve">
+    <value>我们每单位支付的价格：此周期内的市场购买和单一物品合同，总 ISK 除以总数量。我们自己的角色和军团之间的购买不计入。</value>
+  </data>
+  <data name="IgnoreContractPricesLabel" xml:space="preserve">
+    <value>不用合同价代替市场价</value>
+  </data>
+  <data name="IgnoreContractPricesNote" xml:space="preserve">
+    <value>合同价仍会计算并保存在价格历史中，重新关闭也不会丢失任何数据。</value>
+  </data>
+  <data name="TipIgnoreContractPrices" xml:space="preserve">
+    <value>没有市场价的物品不再按合同价估值：资产价值、净资产、估价、LP 和工作清单价值改用制造成本，或不估值。蓝图拷贝没有市场价，仍保留合同价。</value>
+  </data>
 </root>

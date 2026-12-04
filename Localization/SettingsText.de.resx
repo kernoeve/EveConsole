@@ -4132,4 +4132,58 @@ Die Anwendung wird neu gestartet.</value>
   <data name="ChatIntelAskedWorker" xml:space="preserve">
     <value>Der PC, der die Hintergrundarbeit erledigt, wurde gebeten, den Verlauf neu auszuwerten: Nur dieser PC wertet Aufklärung aus. Der Fortschritt erscheint unter Hintergrundprozesse.</value>
   </data>
+  <data name="ContractCheckLabel" xml:space="preserve">
+    <value>Vertragsdurchschnitt verwenden, wenn der günstigste Vertrag mehr als</value>
+  </data>
+  <data name="ContractCheckAboveAverage" xml:space="preserve">
+    <value>% darüber liegt</value>
+  </data>
+  <data name="TipContractCheck" xml:space="preserve">
+    <value>Verhindert, dass ein einzelner überteuerter Vertrag den Wert eines Gegenstands bestimmt. Gilt überall, wo Vertragspreise verwendet werden: Vermögenswerte, Nettovermögen, Baukosten, Schätzungen. Aus: der günstigste Vertrag wie gelistet.</value>
+  </data>
+  <data name="ContractMinCountLabel" xml:space="preserve">
+    <value>Vertragspreis eines Gegenstands erst zählen nach</value>
+  </data>
+  <data name="ContractMinCountUnit" xml:space="preserve">
+    <value>verschiedenen Verträgen in diesem Zeitraum</value>
+  </data>
+  <data name="ContractMinCountNote" xml:space="preserve">
+    <value>Ein einzelnes Angebot ist sein eigener Durchschnitt; nur dies fängt es ab. Gilt auch für Blaupausenkopien.</value>
+  </data>
+  <data name="NetWorthBuildCapLabel" xml:space="preserve">
+    <value>Nettovermögen: Gegenstände höchstens mit Baukosten + bewerten</value>
+  </data>
+  <data name="NetWorthBuildCapNote" xml:space="preserve">
+    <value>Nur Nettovermögen. Gegenstände ohne Baukosten behalten ihren Marktwert.</value>
+  </data>
+  <data name="TipNetWorthBuildCap" xml:space="preserve">
+    <value>Liegt der Markt- oder Vertragspreis eines baubaren Gegenstands um mehr als diesen Anteil über den Baukosten, zählt das Nettovermögen ihn mit Baukosten plus diesem Prozentsatz. Der Asset-Browser und andere Ansichten zeigen weiter den Marktwert.</value>
+  </data>
+  <data name="ContractAverageDaysLabel" xml:space="preserve">
+    <value>Zeitraum für Vertragsdurchschnitt:</value>
+  </data>
+  <data name="ContractAverageDaysUnit" xml:space="preserve">
+    <value>Tage</value>
+  </data>
+  <data name="ContractAverageDaysNote" xml:space="preserve">
+    <value>Der Durchschnitt und die Vertragsanzahl unten beziehen sich beide auf diesen Zeitraum. Gilt ab der nächsten Aktualisierung der Vertragspreise, alle 30 Minuten.</value>
+  </data>
+  <data name="TipContractMinCount" xml:space="preserve">
+    <value>Aus: der Vertragspreis eines Gegenstands zählt ab dem ersten Vertrag.</value>
+  </data>
+  <data name="AcquisitionDaysLabel" xml:space="preserve">
+    <value>Zeitraum für Anschaffungskosten:</value>
+  </data>
+  <data name="AcquisitionDaysNote" xml:space="preserve">
+    <value>Was wir pro Einheit bezahlt haben: unsere Marktkäufe und Verträge über einen einzigen Gegenstand in diesem Zeitraum, gesamte ISK geteilt durch gesamte Einheiten. Käufe zwischen unseren eigenen Charakteren und Corporations zählen nicht.</value>
+  </data>
+  <data name="IgnoreContractPricesLabel" xml:space="preserve">
+    <value>Vertragspreise nicht anstelle von Marktpreisen verwenden</value>
+  </data>
+  <data name="IgnoreContractPricesNote" xml:space="preserve">
+    <value>Vertragspreise werden weiter berechnet und im Preisverlauf gespeichert; beim Ausschalten geht nichts verloren.</value>
+  </data>
+  <data name="TipIgnoreContractPrices" xml:space="preserve">
+    <value>Gegenstände ohne Marktpreis werden nicht mehr mit ihrem Vertragspreis bewertet: Vermögenswerte, Nettovermögen, Schätzungen, LP- und Arbeitslistenwerte greifen auf die Baukosten zurück oder bleiben leer. Blaupausenkopien behalten ihre Vertragspreise, da sie keinen Marktpreis haben.</value>
+  </data>
 </root>

@@ -5446,4 +5446,76 @@ The application will restart.</value>
     <value>Asked the PC doing the background work to re-parse the history: only that PC parses intel. Its progress shows in Background Processes.</value>
     <comment>Chat Logs tab, intel status after Re-parse on a PC that is not the background worker; the worker does the parsing and reports progress in the Background Processes window.</comment>
   </data>
+  <data name="ContractCheckLabel" xml:space="preserve">
+    <value>Use the contract average when the lowest contract is more than</value>
+    <comment>Settings → Market → Default Pricing, check box before a number box. Read with the number and ContractCheckAboveAverage as one sentence.</comment>
+  </data>
+  <data name="ContractCheckAboveAverage" xml:space="preserve">
+    <value>% above it</value>
+    <comment>Settings → Market, after the percentage number box: ends the ContractCheckLabel sentence.</comment>
+  </data>
+  <data name="TipContractCheck" xml:space="preserve">
+    <value>Stops one overpriced contract from setting an item's value. Applies wherever contract prices are used: asset values, Net Worth, build costs, appraisals. Off: the lowest contract as listed.</value>
+    <comment>Tooltip on the contract price check box in Settings → Market.</comment>
+  </data>
+  <data name="ContractMinCountLabel" xml:space="preserve">
+    <value>Only count an item's contract price after</value>
+    <comment>Settings → Market, before a number box, under the contract price check. Read with the number and ContractMinCountUnit as one sentence.</comment>
+  </data>
+  <data name="ContractMinCountUnit" xml:space="preserve">
+    <value>different contracts in that period</value>
+    <comment>Settings → Market, after the contract count number box.</comment>
+  </data>
+  <data name="ContractMinCountNote" xml:space="preserve">
+    <value>A lone listing is its own average, so only this catches it. Applies to blueprint copies too.</value>
+    <comment>Note beside the contract count in Settings → Market.</comment>
+  </data>
+  <data name="NetWorthBuildCapLabel" xml:space="preserve">
+    <value>Net Worth: value items at no more than build cost +</value>
+    <comment>Settings → Market, check box before a percentage number box: caps Net Worth item values at build cost plus that percentage.</comment>
+  </data>
+  <data name="NetWorthBuildCapNote" xml:space="preserve">
+    <value>Net Worth only. Items without a build cost keep their market value.</value>
+    <comment>Note beside the Net Worth build-cost cap in Settings → Market.</comment>
+  </data>
+  <data name="TipNetWorthBuildCap" xml:space="preserve">
+    <value>When an item that can be built has a market or contract price more than this far above its build cost, Net Worth counts it at build cost plus this percentage. The Asset Browser and other screens still show the market value.</value>
+    <comment>Tooltip on the Net Worth build-cost cap check box in Settings → Market.</comment>
+  </data>
+  <data name="ContractAverageDaysLabel" xml:space="preserve">
+    <value>Contract average period:</value>
+    <comment>Settings → Market → Default Pricing, label before a number of days.</comment>
+  </data>
+  <data name="ContractAverageDaysUnit" xml:space="preserve">
+    <value>days</value>
+    <comment>Settings → Market, after the number of days.</comment>
+  </data>
+  <data name="ContractAverageDaysNote" xml:space="preserve">
+    <value>The average and the contract count below are both taken over this period. Applies from the next contract price update, every 30 minutes.</value>
+    <comment>Note beside the contract average period in Settings → Market.</comment>
+  </data>
+  <data name="TipContractMinCount" xml:space="preserve">
+    <value>Off: an item's contract price counts from its first contract.</value>
+    <comment>Tooltip on the minimum contracts check box in Settings → Market.</comment>
+  </data>
+  <data name="AcquisitionDaysLabel" xml:space="preserve">
+    <value>Acquisition cost period:</value>
+    <comment>Settings → Market → Default Pricing, label before a number of days: the period acquisition cost is averaged over.</comment>
+  </data>
+  <data name="AcquisitionDaysNote" xml:space="preserve">
+    <value>What we paid per unit: our market buys and single-item contracts in this period, total ISK over total units. Purchases between our own characters and corporations don't count.</value>
+    <comment>Note beside the acquisition cost period in Settings → Market.</comment>
+  </data>
+  <data name="IgnoreContractPricesLabel" xml:space="preserve">
+    <value>Don't use contract prices in place of market prices</value>
+    <comment>Settings → Market → Default Pricing check box, off by default.</comment>
+  </data>
+  <data name="IgnoreContractPricesNote" xml:space="preserve">
+    <value>Contract prices are still worked out and kept in the price history, so turning this off again loses nothing.</value>
+    <comment>Note beside the check box that stops contract prices standing in for market prices.</comment>
+  </data>
+  <data name="TipIgnoreContractPrices" xml:space="preserve">
+    <value>Items with no market price are no longer valued at their contract price: asset values, Net Worth, appraisals, LP and Worklist values fall back to build cost, or none. Blueprint copies keep their contract prices, having no market price to replace.</value>
+    <comment>Tooltip on the check box that stops contract prices standing in for market prices.</comment>
+  </data>
 </root>

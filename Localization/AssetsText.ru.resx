@@ -1712,4 +1712,13 @@ Warrior II 5
   <data name="SincePollBought" xml:space="preserve">
     <value>куплено на рынке</value>
   </data>
+  <data name="TipInvShoppingList" xml:space="preserve">
+    <value>Копирует, чего не хватает этой группе — каждый предмет ниже цели и сколько ещё нужно — для мультипокупки в игре.</value>
+  </data>
+  <data name="TipInvCollectionShoppingList" xml:space="preserve">
+    <value>Копирует, чего не хватает всем группам этой коллекции, для мультипокупки в игре. Предмет, которого не хватает в нескольких группах, идёт одной строкой с суммой недостачи.</value>
+  </data>
+  <data name="SeriesAcquisition" xml:space="preserve">
+    <value>Приобретение</value>
+  </data>
 </root>

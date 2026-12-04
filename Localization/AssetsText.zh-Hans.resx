@@ -1495,4 +1495,13 @@ Warrior II 5
   <data name="SincePollBought" xml:space="preserve">
     <value>在市场购买</value>
   </data>
+  <data name="TipInvShoppingList" xml:space="preserve">
+    <value>复制此组的缺口（每个低于目标的物品及达到目标还需的数量），用于游戏内的批量购买。</value>
+  </data>
+  <data name="TipInvCollectionShoppingList" xml:space="preserve">
+    <value>复制此集合中所有组的缺口，用于游戏内的批量购买。多个组都缺的物品合并为一行，缺口数量相加。</value>
+  </data>
+  <data name="SeriesAcquisition" xml:space="preserve">
+    <value>购入</value>
+  </data>
 </root>

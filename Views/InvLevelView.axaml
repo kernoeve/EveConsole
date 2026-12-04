@@ -232,6 +232,12 @@
                       </Button.Flyout>
                     </Button>
                   </StackPanel>
+                  <!-- What every group in the collection is short of, merged, for the game's multibuy. -->
+                  <Button Content="{x:Static loc:IndustryText.ShoppingList}" Click="OnCopyShoppingList"
+                          FontSize="10" Padding="6 1" MinHeight="0" Margin="8 0 0 0"
+                          VerticalAlignment="Center" Background="Transparent"
+                          BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"
+                          ToolTip.Tip="{x:Static loc:AssetsText.TipInvCollectionShoppingList}" />
                 </StackPanel>
 
                 <!-- Group row: toggle + name + multiplier + action buttons + scope/locality -->
@@ -290,6 +296,12 @@
                   <TextBlock Text="{Binding IncludeSummary}"
                              FontSize="10" Foreground="{DynamicResource InfoBrush}"
                              VerticalAlignment="Center" Margin="4 0 0 0" />
+                  <!-- What the group is short of, for the game's multibuy. -->
+                  <Button Content="{x:Static loc:IndustryText.ShoppingList}" Click="OnCopyShoppingList"
+                          FontSize="10" Padding="6 1" MinHeight="0" Margin="8 0 0 0"
+                          VerticalAlignment="Center" Background="Transparent"
+                          BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"
+                          ToolTip.Tip="{x:Static loc:AssetsText.TipInvShoppingList}" />
                 </StackPanel>
 
                 <!-- Item row. ⚠️ Canvas.Left/Top go on the Button, not the inner TextBlock: the

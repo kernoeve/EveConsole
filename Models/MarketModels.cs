@@ -75,6 +75,27 @@ public class MarketDefaultSettings
     // unreliable. Items that simply cannot be costed are still bought regardless of this flag.
     public bool    PurchaseWhenCheaper            { get; set; } = false;
     public decimal PurchaseThresholdPct           { get; set; } = 100m;
+    // Contract prices (ContractPricing.Rule). The average is taken over ContractAverageDays (read
+    // when ContractsService rebuilds the prices). ContractCheckEnabled: the lowest contract gives
+    // way to that average when it is more than ContractCheckPct% above it. ContractMinCountEnabled:
+    // an item's contract price counts only once ContractMinCount different contracts have been
+    // seen in the same period.
+    public int     ContractAverageDays            { get; set; } = 30;
+    public bool    ContractCheckEnabled           { get; set; } = true;
+    public decimal ContractCheckPct               { get; set; } = 50m;
+    public bool    ContractMinCountEnabled        { get; set; } = true;
+    public int     ContractMinCount               { get; set; } = 3;
+    // On: an item's contract price no longer stands in for a missing market price (asset values,
+    // Net Worth, appraisals, LP and Worklist values). Contract prices are still worked out and kept
+    // in the price history, so turning it off again loses nothing. Off by default.
+    public bool    IgnoreContractPrices           { get; set; } = false;
+    // Net Worth only: an item that can be built is valued at no more than its build cost plus
+    // NetWorthBuildCapPct%, whatever its market or contract price says.
+    public bool    NetWorthBuildCapEnabled        { get; set; } = true;
+    public decimal NetWorthBuildCapPct            { get; set; } = 50m;
+    // Acquisition cost (AcquisitionCosts): our own purchases over this many days, total ISK over
+    // total units.
+    public int     AcquisitionDays                { get; set; } = 30;
 }
 
 public class MarketRawOrder

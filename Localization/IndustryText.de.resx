@@ -1678,4 +1678,16 @@
   <data name="WarnUnassignedUnplanned" xml:space="preserve">
     <value>{0} (Kategorie „{1}“ in diesem Park nicht zugeordnet; ohne Struktur und ohne Boni geplant – legen Sie für diesen Park eine Auffang-Anlage fest)</value>
   </data>
+  <data name="UseAcquisitionCost" xml:space="preserve">
+    <value>Anschaffungskosten verwenden</value>
+  </data>
+  <data name="TipUseAcquisitionCost" xml:space="preserve">
+    <value>Materialien zu dem bewerten, was unsere eigenen Käufe im Zeitraum für Anschaffungskosten (Einstellungen → Markt) pro Einheit gekostet haben. Gegenstände, die wir in dem Zeitraum nicht gekauft haben, nutzen den Marktpreis. Produktwerte bleiben beim Marktpreis.</value>
+  </data>
+  <data name="OwnedIncludeInvented" xml:space="preserve">
+    <value>Erfindbares einbeziehen</value>
+  </data>
+  <data name="TipOwnedIncludeInvented" xml:space="preserve">
+    <value>Mit „Nur Blaupausen in meinem Besitz“: Eine Blaupause in deinem Besitz, Original oder Kopie, listet auch die daraus erfundenen Gegenstände, ein T1-Original oder eine T1-Kopie also ihre T2-Gegenstände. Deren Zahlen enthalten die Erfindungskosten. Gilt ab dem nächsten Berechnen.</value>
+  </data>
 </root>

@@ -195,5 +195,30 @@ public partial class InvLevelView : UserControl
     private void OnOpenGroupLocation(object? sender, RoutedEventArgs e)
         => ((sender as Control)?.DataContext as InvGroupRow)?.OpenLocation();
 
+    /// <summary>A group's or a collection's shortfall to the clipboard as multibuy text: what it
+    /// lacks of each item to reach its target.</summary>
+    private async void OnCopyShoppingList(object? sender, RoutedEventArgs e)
+    {
+        if ((sender as Control)?.DataContext is not InvHeaderRow group) return;
+        var top  = TopLevel.GetTopLevel(this);
+        var main = top as MainWindow;
+        try
+        {
+            var text = group.ShoppingList();
+            if (text.Length == 0)
+            {
+                main?.ShowToast(IndustryText.ToastNothingToCopy);
+                return;
+            }
+            if (top?.Clipboard is not { } clipboard) return;
+            await clipboard.SetTextAsync(text);
+            main?.ShowToast(IndustryText.ToastCopied);
+        }
+        catch (System.Exception ex)
+        {
+            main?.ShowToast(string.Format(CommonText.ErrorWithMessage, ex.Message));
+        }
+    }
+
     private Window GetWindow() => (TopLevel.GetTopLevel(this) as Window)!;
 }

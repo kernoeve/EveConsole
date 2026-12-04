@@ -2073,4 +2073,16 @@ away: Edit list brings it back.</value>
   <data name="SincePollBought" xml:space="preserve">
     <value>bought on the market</value>
   </data>
+  <data name="TipInvShoppingList" xml:space="preserve">
+    <value>Copy what this group is short of — each item under target and how many more reach it — for the game's multibuy.</value>
+    <comment>Tooltip on the Shopping List button of an inventory level group.</comment>
+  </data>
+  <data name="TipInvCollectionShoppingList" xml:space="preserve">
+    <value>Copy what every group in this collection is short of, for the game's multibuy. An item short in several groups is one line, the shortfalls added together.</value>
+    <comment>Tooltip on the Shopping List button of an inventory level collection (a set of groups).</comment>
+  </data>
+  <data name="SeriesAcquisition" xml:space="preserve">
+    <value>Acquisition</value>
+    <comment>Item Browser price history chart: the line for what our own purchases paid per unit.</comment>
+  </data>
 </root>

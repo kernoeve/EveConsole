@@ -741,9 +741,12 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
                     if (v > 0) market[p.TypeId] = v;
                 }
 
-            var contractPx = (await db.ContractPrices.AsNoTracking()
+            // Not used when Settings → Market says not to use contract prices in place of market ones.
+            var contractRule = await ContractPricing.RuleAsync(db, ct);
+            var contractPx = !contractRule.InPlaceOfMarket ? []
+                : (await db.ContractPrices.AsNoTracking()
                     .Where(c => priceIds.Contains(c.TypeId)).ToListAsync(ct))
-                .Select(cp => new { cp.TypeId, Price = ContractPricing.EffectivePrice(cp) })
+                .Select(cp => new { cp.TypeId, Price = ContractPricing.EffectivePrice(cp, contractRule) })
                 .Where(x => x.Price is > 0m)
                 .ToDictionary(x => x.TypeId, x => (double)x.Price!.Value);
 
@@ -752,7 +755,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
             // unresearched. Without this every BPC offer showed no estimate at all.
             var bpcPx = (await db.ContractBpcPrices.AsNoTracking()
                     .Where(b => priceIds.Contains(b.TypeId)).ToListAsync(ct))
-                .Select(b => new { b.TypeId, b.Me, Price = ContractPricing.EffectivePerRun(b) })
+                .Select(b => new { b.TypeId, b.Me, Price = ContractPricing.EffectivePerRun(b, contractRule) })
                 .Where(x => x.Price is > 0m)
                 .GroupBy(x => x.TypeId)
                 .ToDictionary(g => g.Key, g => (double)g.OrderBy(x => x.Me).First().Price!.Value);
@@ -1526,7 +1529,8 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     // series each. Sourced from the TypePriceSnapshots table for the selected type.
 
     private CancellationTokenSource _derivedCts = new();
-    private record DerivedRow(string Date, double? Market, double? Build, double? Contract, double? Reprocess);
+    private record DerivedRow(string Date, double? Market, double? Build, double? Contract, double? Reprocess,
+                              double? Acquisition);
     private List<DerivedRow> _allDerivedRows = [];
 
     private PeriodOption _selectedDerivedPeriod;
@@ -2361,7 +2365,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         using var conn = AppDb.Connect();
         conn.Open();
         using var cmd = conn.Command("""
-            SELECT "Date", "MarketValue", "BuildCost", "ContractPrice", "ReprocessValue"
+            SELECT "Date", "MarketValue", "BuildCost", "ContractPrice", "ReprocessValue", "AcquisitionCost"
             FROM "TypePriceSnapshots"
             WHERE "TypeId" = @typeId
             ORDER BY "Date"
@@ -2375,7 +2379,8 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
                 r.IsDBNull(1) ? null : r.GetDouble(1),
                 r.IsDBNull(2) ? null : r.GetDouble(2),
                 r.IsDBNull(3) ? null : r.GetDouble(3),
-                r.IsDBNull(4) ? null : r.GetDouble(4)));
+                r.IsDBNull(4) ? null : r.GetDouble(4),
+                r.IsDBNull(5) ? null : r.GetDouble(5)));
         }
         return rows;
     }
@@ -2421,6 +2426,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         var buildPts    = rows.Select(r => ToPoint(r, r.Build)).ToList();
         var contractPts  = rows.Select(r => ToPoint(r, r.Contract)).ToList();
         var reprocessPts = rows.Select(r => ToPoint(r, r.Reprocess)).ToList();
+        var acquirePts   = rows.Select(r => ToPoint(r, r.Acquisition)).ToList();
 
         static LineSeries<DateTimePoint> Line(string name, List<DateTimePoint> pts, SKColor c) => new()
         {
@@ -2441,6 +2447,8 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
             Line(AssetsText.SeriesBuild,    buildPts,    new SKColor(0xed, 0x7d, 0x31)),
             Line(AssetsText.SeriesContract, contractPts, new SKColor(0xf1, 0xc4, 0x0f)),
             Line(AssetsText.SeriesReprocessed, reprocessPts, new SKColor(0x1a, 0xbc, 0x9c)),
+            // Only on days we had bought some; the line gaps elsewhere.
+            Line(AssetsText.SeriesAcquisition, acquirePts, new SKColor(0xc0, 0x84, 0xfc)),
         ];
 
         DerivedXAxes =

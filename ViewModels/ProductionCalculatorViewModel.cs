@@ -240,6 +240,21 @@ public class ProductionCalculatorViewModel : ReactiveObject
         }
     }
 
+    // Price inputs at what our own purchases paid (AcquisitionCosts) instead of the market, where
+    // we bought them in the period; everything else stays at market. Remembered on this PC.
+    private bool _useAcquisitionCost = UiState.GetBool(UiState.ProdCalcAcquisition, false);
+    public bool UseAcquisitionCost
+    {
+        get => _useAcquisitionCost;
+        set
+        {
+            if (value == _useAcquisitionCost) return;
+            this.RaiseAndSetIfChanged(ref _useAcquisitionCost, value);
+            UiState.SetBool(UiState.ProdCalcAcquisition, value);
+            MarkStale();
+        }
+    }
+
     // Include blueprint copies (contract price) as an input: the final product's, and every
     // BPC-only item's at any depth. Ticked when a BPC-only item is queued; unticked, no copy is
     // costed at all — the build without the copies, which the stored build cost never shows.
@@ -812,7 +827,7 @@ public class ProductionCalculatorViewModel : ReactiveObject
             }).ToList();
 
             var plan = await _service.CalculateAsync(requests, SelectedPark.Id, IncludeBpcCost, bpcFollowsToggle: true,
-                                                     inventionCost: true);
+                                                     inventionCost: true, acquisitionCost: UseAcquisitionCost);
             // Before assigning, so the job rows arrive with their Missing values and durations
             // already filled — PlanJob and PlanJobMaterial have no change notification.
             await _service.ApplyAvailabilityAsync(plan, CurrentMissingMode);

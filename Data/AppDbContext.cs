@@ -141,6 +141,7 @@ public class AppDbContext : DbContext
 
     // ── Per-type price history ───────────────────────────────────────────
     public DbSet<TypePriceSnapshot> TypePriceSnapshots => Set<TypePriceSnapshot>();
+    public DbSet<AcquisitionCost>   AcquisitionCosts   => Set<AcquisitionCost>();
 
     // ── Order Tracker (user-entered) ─────────────────────────────────────
     public DbSet<TrackedOrder> TrackedOrders => Set<TrackedOrder>();
@@ -1460,6 +1461,11 @@ public class AppDbContext : DbContext
             e.HasKey(x => new { x.TypeId, x.Date });
             e.Property(x => x.TypeId).ValueGeneratedNever();
             e.ToTable("TypePriceSnapshots"); });
+
+        mb.Entity<AcquisitionCost>(e => {
+            e.HasKey(x => x.TypeId);
+            e.Property(x => x.TypeId).ValueGeneratedNever();
+            e.ToTable("AcquisitionCosts"); });
 
         mb.Entity<TrackedOrder>(e => {
             e.HasKey(x => x.Id);

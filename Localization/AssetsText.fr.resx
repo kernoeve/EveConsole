@@ -1567,4 +1567,13 @@ Modifier la liste la fait réapparaître.</value>
   <data name="SincePollBought" xml:space="preserve">
     <value>acheté sur le marché</value>
   </data>
+  <data name="TipInvShoppingList" xml:space="preserve">
+    <value>Copie ce qui manque à ce groupe — chaque objet sous l'objectif et combien il en faut encore — pour l'achat multiple du jeu.</value>
+  </data>
+  <data name="TipInvCollectionShoppingList" xml:space="preserve">
+    <value>Copie ce qui manque à tous les groupes de cette collection, pour l'achat multiple du jeu. Un objet manquant dans plusieurs groupes tient sur une ligne, les manques additionnés.</value>
+  </data>
+  <data name="SeriesAcquisition" xml:space="preserve">
+    <value>Acquisition</value>
+  </data>
 </root>

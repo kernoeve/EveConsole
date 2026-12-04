@@ -29,6 +29,7 @@ public static class UiState
     public const string UniverseSidePanel    = "universe.side_panel";
     public const string UniverseBridges      = "universe.bridges";
     public const string RouteAvoid           = "route.avoid";
+    public const string ProdCalcAcquisition  = "prodcalc.acquisition_cost";
     public const string UniverseWormholes    = "universe.wormholes";
     public const string UniverseStorms       = "universe.storms";
     public const string UniverseCampaigns    = "universe.campaigns";
@@ -89,6 +90,7 @@ public static class UiState
     public const string IndustryOppsBpoOnly     = "industryopps.bpo_only";
     /// <summary>Industry Ops: only items whose blueprint the user holds (issue #152).</summary>
     public const string IndustryOppsOwnedOnly   = "industryopps.owned_only";
+    public const string IndustryOppsOwnedInvents = "industryopps.owned_invents";
     /// <summary>"0" when the Worklist is not to rebuild itself every few minutes — this machine's
     /// own, since one screen may be mid-loop while another is not.</summary>
     public const string WorklistAutoRefresh     = "worklist.auto_refresh";

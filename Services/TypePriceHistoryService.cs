@@ -21,6 +21,13 @@ public class TypePriceHistoryService(IDbContextFactory<AppDbContext> dbFactory, 
         {
             await using var db = await dbFactory.CreateDbContextAsync(ct);
 
+            // Today's acquisition costs first, so the snapshot below records them. Their own
+            // failure is logged and the snapshot goes ahead with whatever the table last held: the
+            // market, build, contract and reprocessing history should not stop for it.
+            try { await AcquisitionCosts.RecalculateAsync(db, ct); }
+            catch (OperationCanceledException) { throw; }
+            catch (Exception ex) { errorLogger.Log("TypePriceHistoryService", "Acquisition costs", ex); }
+
             var settings = await db.MarketDefaultSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Id == 1, ct);
             int? configId = settings?.AssetValueConfigId;
 
@@ -50,40 +57,39 @@ public class TypePriceHistoryService(IDbContextFactory<AppDbContext> dbFactory, 
             // the two agree — but the upsert states that rather than relying on it.
             //
             // One statement upserts the whole current-day slice. Prices of 0 (and absent
-            // rows) become NULL. The contract expression mirrors ContractPricing.EffectivePrice:
-            // best price unless it is >50% above the 30-day average, in which case the average.
+            // rows) become NULL. The contract expression is ContractPricing.EffectivePriceSql, so
+            // the contract price check in Settings → Market applies here as everywhere else.
             var sql = $"""
                 INSERT INTO "TypePriceSnapshots"
-                    ("TypeId", "Date", "MarketValue", "BuildCost", "ContractPrice", "ReprocessValue", "ComputedAt")
+                    ("TypeId", "Date", "MarketValue", "BuildCost", "ContractPrice", "ReprocessValue",
+                     "AcquisitionCost", "ComputedAt")
                 SELECT ids."TypeId", @today,
                        NULLIF({marketCol}, 0),
                        NULLIF(CAST(bc."TotalCost" AS DOUBLE PRECISION), 0),
-                       CASE
-                           WHEN cp."TypeId"    IS NULL THEN NULL
-                           WHEN cp."BestPrice" IS NULL THEN CAST(cp."Avg30Best" AS DOUBLE PRECISION)
-                           WHEN cp."Avg30Best" IS NULL THEN CAST(cp."BestPrice" AS DOUBLE PRECISION)
-                           WHEN CAST(cp."BestPrice" AS DOUBLE PRECISION) > 1.5 * CAST(cp."Avg30Best" AS DOUBLE PRECISION)
-                                THEN CAST(cp."Avg30Best" AS DOUBLE PRECISION)
-                           ELSE CAST(cp."BestPrice" AS DOUBLE PRECISION)
-                       END,
+                       {ContractPricing.EffectivePriceSql},
                        NULLIF(CAST(rv."Value" AS DOUBLE PRECISION), 0),
+                       NULLIF(CAST(ac."UnitCost" AS DOUBLE PRECISION), 0),
                        @now
                 FROM (
                     SELECT "TypeId" FROM "MarketItemPrices" WHERE "ConfigId" = @cfg
                     UNION SELECT "TypeId" FROM "BuildCosts"
                     UNION SELECT "TypeId" FROM "ContractPrices"
                     UNION SELECT "TypeId" FROM "ReprocessingValues"
+                    UNION SELECT "TypeId" FROM "AcquisitionCosts"
                 ) ids
                 LEFT JOIN "MarketItemPrices"       mp ON mp."ConfigId" = @cfg AND mp."TypeId" = ids."TypeId"
                 LEFT JOIN "BuildCosts"             bc ON bc."TypeId"   = ids."TypeId"
                 LEFT JOIN "ContractPrices"         cp ON cp."TypeId"   = ids."TypeId"
+                LEFT JOIN "MarketDefaultSettings" mds ON mds."Id"     = 1
+                LEFT JOIN "AcquisitionCosts"       ac ON ac."TypeId"   = ids."TypeId"
                 LEFT JOIN "ReprocessingValues" rv ON rv."TypeId"   = ids."TypeId"
                 ON CONFLICT ("TypeId", "Date") DO UPDATE SET
-                    "MarketValue"    = excluded."MarketValue",
-                    "BuildCost"      = excluded."BuildCost",
-                    "ContractPrice"  = excluded."ContractPrice",
-                    "ReprocessValue" = excluded."ReprocessValue",
-                    "ComputedAt"     = excluded."ComputedAt"
+                    "MarketValue"     = excluded."MarketValue",
+                    "BuildCost"       = excluded."BuildCost",
+                    "ContractPrice"   = excluded."ContractPrice",
+                    "ReprocessValue"  = excluded."ReprocessValue",
+                    "AcquisitionCost" = excluded."AcquisitionCost",
+                    "ComputedAt"      = excluded."ComputedAt"
                 """;
 
             await db.Database.ExecuteSqlRawAsync(sql,

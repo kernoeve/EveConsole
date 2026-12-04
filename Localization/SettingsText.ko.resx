@@ -4129,4 +4129,58 @@ SQLite 데이터베이스는 읽기만 하고 변경하지 않습니다. 데이�
   <data name="ChatIntelAskedWorker" xml:space="preserve">
     <value>백그라운드 작업을 맡은 PC에 기록 재분석을 요청했습니다. 정보 분석은 그 PC만 합니다. 진행 상황은 백그라운드 프로세스에 표시됩니다.</value>
   </data>
+  <data name="ContractCheckLabel" xml:space="preserve">
+    <value>최저 계약가가 계약 평균보다 다음 비율 이상 높으면 평균 사용:</value>
+  </data>
+  <data name="ContractCheckAboveAverage" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="TipContractCheck" xml:space="preserve">
+    <value>고가 계약 하나가 아이템 가치를 정하지 못하게 합니다. 계약 가격이 쓰이는 모든 곳(자산 가치, 순자산, 제작 비용, 감정)에 적용됩니다. 끄면: 최저 계약가 그대로.</value>
+  </data>
+  <data name="ContractMinCountLabel" xml:space="preserve">
+    <value>아이템 계약가는 다음 건수 이상부터 사용:</value>
+  </data>
+  <data name="ContractMinCountUnit" xml:space="preserve">
+    <value>건 (해당 기간 내 서로 다른 계약)</value>
+  </data>
+  <data name="ContractMinCountNote" xml:space="preserve">
+    <value>단일 매물은 그 자체가 평균이 되므로 이것만이 걸러냅니다. 블루프린트 사본에도 적용됩니다.</value>
+  </data>
+  <data name="NetWorthBuildCapLabel" xml:space="preserve">
+    <value>순자산: 아이템 평가액 상한을 제작 비용 +</value>
+  </data>
+  <data name="NetWorthBuildCapNote" xml:space="preserve">
+    <value>순자산에만 적용. 제작 비용이 없는 아이템은 시장 가치를 유지합니다.</value>
+  </data>
+  <data name="TipNetWorthBuildCap" xml:space="preserve">
+    <value>제작 가능한 아이템의 시장가나 계약가가 제작 비용보다 이 비율 이상 높으면, 순자산은 제작 비용 + 이 비율로 계산합니다. 자산 브라우저 등 다른 화면은 계속 시장 가치를 보여 줍니다.</value>
+  </data>
+  <data name="ContractAverageDaysLabel" xml:space="preserve">
+    <value>계약 평균 기간:</value>
+  </data>
+  <data name="ContractAverageDaysUnit" xml:space="preserve">
+    <value>일</value>
+  </data>
+  <data name="ContractAverageDaysNote" xml:space="preserve">
+    <value>평균과 아래 계약 건수는 모두 이 기간을 기준으로 합니다. 다음 계약 가격 갱신(30분마다)부터 적용됩니다.</value>
+  </data>
+  <data name="TipContractMinCount" xml:space="preserve">
+    <value>끄면: 아이템 계약가를 첫 계약부터 사용합니다.</value>
+  </data>
+  <data name="AcquisitionDaysLabel" xml:space="preserve">
+    <value>취득 비용 기간:</value>
+  </data>
+  <data name="AcquisitionDaysNote" xml:space="preserve">
+    <value>단위당 지불액: 이 기간의 시장 구매와 단일 아이템 계약에서 총 ISK를 총 수량으로 나눈 값. 우리 캐릭터와 코퍼레이션 사이의 구매는 포함하지 않습니다.</value>
+  </data>
+  <data name="IgnoreContractPricesLabel" xml:space="preserve">
+    <value>시장 가격 대신 계약 가격을 사용하지 않음</value>
+  </data>
+  <data name="IgnoreContractPricesNote" xml:space="preserve">
+    <value>계약 가격은 계속 계산되어 가격 기록에 남으므로, 다시 꺼도 잃는 것이 없습니다.</value>
+  </data>
+  <data name="TipIgnoreContractPrices" xml:space="preserve">
+    <value>시장 가격이 없는 아이템을 더 이상 계약 가격으로 평가하지 않습니다. 자산 가치, 순자산, 감정, LP 및 작업 목록 가치는 제작 비용으로 돌아가거나 값이 없게 됩니다. 블루프린트 사본은 시장 가격이 없으므로 계약 가격을 유지합니다.</value>
+  </data>
 </root>

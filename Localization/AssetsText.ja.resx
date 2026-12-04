@@ -1495,4 +1495,13 @@ Warrior II 5
   <data name="SincePollBought" xml:space="preserve">
     <value>マーケットで購入</value>
   </data>
+  <data name="TipInvShoppingList" xml:space="preserve">
+    <value>このグループの不足分（目標未満の各アイテムと目標までの数）を、ゲームの一括購入用にコピーします。</value>
+  </data>
+  <data name="TipInvCollectionShoppingList" xml:space="preserve">
+    <value>このコレクション内の全グループの不足分を、ゲームの一括購入用にコピーします。複数のグループで不足しているアイテムは、不足数を合計して1行にまとめます。</value>
+  </data>
+  <data name="SeriesAcquisition" xml:space="preserve">
+    <value>取得</value>
+  </data>
 </root>

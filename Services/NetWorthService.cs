@@ -103,27 +103,70 @@ public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppError
 
     // ── SQL queries ───────────────────────────────────────────────────────────
 
+    // An item's unit value: the configured market price (which already carries contract prices
+    // for items that trade only by contract), else build cost plus the missing-price markup.
+    // Needs p = "MarketItemPrices", bc = "BuildCosts" and mds = "MarketDefaultSettings".
+    private const string UnitValueSql = """
+        COALESCE(
+            NULLIF(
+                CASE WHEN mds."AssetValueConfigId" IS NOT NULL AND p."TypeId" IS NOT NULL THEN
+                    CASE COALESCE(mds."AssetValuePriceType", 'Midpoint')
+                        WHEN 'Buy'  THEN p."BuyPrice"
+                        WHEN 'Sell' THEN p."SellPrice"
+                        ELSE             p."Midpoint"
+                    END
+                ELSE NULL END,
+            0.0),
+            CASE WHEN bc."TotalCost" > 0
+                 THEN bc."TotalCost" * (1.0 + COALESCE(mds."MissingPriceMarkupPct", 15.0) / 100.0)
+                 ELSE 0.0 END
+        )
+        """;
+
+    // The Net Worth build-cost cap (Settings → Market): build cost plus NetWorthBuildCapPct%, or
+    // NULL when the cap is off or the item has no build cost of its own. ⚠️ A "bought" build cost
+    // is the item's own market price (BuildCostService could not cost a build), so capping
+    // against it would cap a price against itself; those rows are left uncapped.
+    private const string BuildCapSql = """
+        (CASE WHEN COALESCE(mds."NetWorthBuildCapEnabled", TRUE) = TRUE
+                   AND bc."Bought" = FALSE
+                   AND CAST(bc."TotalCost" AS DOUBLE PRECISION) > 0
+              THEN CAST(bc."TotalCost" AS DOUBLE PRECISION)
+                   * (1.0 + COALESCE(CAST(mds."NetWorthBuildCapPct" AS DOUBLE PRECISION), 50.0) / 100.0)
+         END)
+        """;
+
+    // The unit value, held to the build-cost cap. Net Worth only: the Asset Browser, appraisals
+    // and the rest keep the market's figure (the user's choice, 2026-11-30), so an item over the
+    // cap reads higher there than it counts here.
+    private const string CappedUnitValueSql = $"""
+        (CASE WHEN {BuildCapSql} IS NOT NULL AND ({UnitValueSql}) > {BuildCapSql}
+              THEN {BuildCapSql}
+              ELSE ({UnitValueSql})
+         END)
+        """;
+
+    // What Net Worth counts an item at: its Price Override's market value where one is set, else
+    // the capped unit value. Needs po = "PriceOverrides" as well.
+    //
+    // ⚠️ An override is the user's own figure, so it replaces the market and contract value
+    // outright and is not held to the build-cost cap (the user's rule, 2026-11-30). An override of
+    // 0 counts: it is how an item is deliberately valued at nothing.
+    private const string NetWorthUnitValueSql = $"""
+        (CASE WHEN po."MarketValue" IS NOT NULL THEN CAST(po."MarketValue" AS DOUBLE PRECISION)
+              ELSE {CappedUnitValueSql}
+         END)
+        """;
+
     // All items in EsiAssets priced via MarketDefaultSettings.
-    // BPCs = 0; BPOs = SDE base price; everything else = configured market price.
-    private const string AssetValueSql = """
+    // BPCs = 0; BPOs = SDE base price; everything else = its override, else the configured market
+    // price, capped.
+    private const string AssetValueSql = $"""
         SELECT COALESCE(SUM(
             CAST(a."Quantity" AS DOUBLE PRECISION) * CASE
                 WHEN a."IsBlueprintCopy" = TRUE THEN 0.0
                 WHEN a."IsBlueprintCopy" = FALSE THEN COALESCE(t."BasePrice", 0.0)
-                ELSE COALESCE(
-                    NULLIF(
-                        CASE WHEN mds."AssetValueConfigId" IS NOT NULL AND p."TypeId" IS NOT NULL THEN
-                            CASE COALESCE(mds."AssetValuePriceType", 'Midpoint')
-                                WHEN 'Buy'  THEN p."BuyPrice"
-                                WHEN 'Sell' THEN p."SellPrice"
-                                ELSE             p."Midpoint"
-                            END
-                        ELSE NULL END,
-                    0.0),
-                    CASE WHEN bc."TotalCost" > 0
-                         THEN bc."TotalCost" * (1.0 + COALESCE(mds."MissingPriceMarkupPct", 15.0) / 100.0)
-                         ELSE 0.0 END
-                )
+                ELSE {NetWorthUnitValueSql}
             END
         ), 0.0)
         FROM "EsiAssets" a
@@ -135,13 +178,18 @@ public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppError
               AND p."ConfigId" = mds."AssetValueConfigId"
               AND p."TypeId"   = a."TypeId"
         LEFT JOIN "BuildCosts" bc ON bc."TypeId" = a."TypeId"
+        LEFT JOIN "PriceOverrides" po ON po."TypeId" = a."TypeId"
         WHERE a."OwnerId" = @ownerId AND a."OwnerType" = @ownerType
         """;
 
     // Active/paused/ready industry jobs: source blueprint value (BPO base price, returned on
     // completion) + product value. Copying (5) and invention (8) produce blueprint COPIES, valued
     // as BPCs from contracts (ContractPrices effective price) — NOT as the source BPO's market price.
-    private const string IndustryJobValueSql = """
+    //
+    // The product of a manufacturing or reaction job is valued as an asset is, held to the same
+    // build-cost cap. (UnitValueSql's AssetValueConfigId test is redundant here — the price join
+    // already requires it — but harmless.)
+    private const string IndustryJobValueSql = $"""
         SELECT COALESCE(SUM(
             COALESCE(CASE WHEN ebp."Quantity" = -1 THEN COALESCE(bt."BasePrice", 0.0) ELSE 0.0 END, 0.0)
             +
@@ -151,29 +199,8 @@ public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppError
                 -- must not add any output value here (would double-count).
                 WHEN j."ActivityId" IN (3, 4) THEN 0.0
                 WHEN j."ActivityId" IN (5, 8) THEN
-                    CAST(j."Runs" AS DOUBLE PRECISION) * COALESCE(
-                        CASE
-                            WHEN cp."BestPrice" IS NULL THEN CAST(cp."Avg30Best" AS DOUBLE PRECISION)
-                            WHEN cp."Avg30Best" IS NULL THEN CAST(cp."BestPrice" AS DOUBLE PRECISION)
-                            WHEN CAST(cp."BestPrice" AS DOUBLE PRECISION) > 1.5 * CAST(cp."Avg30Best" AS DOUBLE PRECISION)
-                                 THEN CAST(cp."Avg30Best" AS DOUBLE PRECISION)
-                            ELSE CAST(cp."BestPrice" AS DOUBLE PRECISION)
-                        END, 0.0)
-                ELSE CAST(COALESCE(bp."Quantity", 1) * j."Runs" AS DOUBLE PRECISION) *
-                     COALESCE(
-                         NULLIF(
-                             CASE WHEN p."TypeId" IS NOT NULL THEN
-                                 CASE COALESCE(mds."AssetValuePriceType", 'Midpoint')
-                                     WHEN 'Buy'  THEN p."BuyPrice"
-                                     WHEN 'Sell' THEN p."SellPrice"
-                                     ELSE             p."Midpoint"
-                                 END
-                             ELSE NULL END,
-                         0.0),
-                         CASE WHEN bc."TotalCost" > 0
-                              THEN bc."TotalCost" * (1.0 + COALESCE(mds."MissingPriceMarkupPct", 15.0) / 100.0)
-                              ELSE 0.0 END
-                     )
+                    CAST(j."Runs" AS DOUBLE PRECISION) * COALESCE({ContractPricing.EffectivePriceSql}, 0.0)
+                ELSE CAST(COALESCE(bp."Quantity", 1) * j."Runs" AS DOUBLE PRECISION) * {NetWorthUnitValueSql}
             END
         ), 0.0)
         FROM "EsiIndustryJobs" j
@@ -201,6 +228,7 @@ public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppError
               AND p."TypeId"   = j."ProductTypeId"
         LEFT JOIN "BuildCosts" bc ON bc."TypeId" = j."ProductTypeId"
         LEFT JOIN "ContractPrices" cp ON cp."TypeId" = j."ProductTypeId"
+        LEFT JOIN "PriceOverrides" po ON po."TypeId" = j."ProductTypeId"
         WHERE j."OwnerId"  = @ownerId AND j."OwnerType" = @ownerType
           AND j."Status" NOT IN ('delivered', 'cancelled', 'failed', 'reverted')
         """;
@@ -217,28 +245,32 @@ public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppError
     // placed (is_corporation). They belong to the corporation, which counts them from its own
     // list: counted on the character too, every corp order was in Net Worth twice, and
     // "Personal" (characters + personal corporations) showed sell orders and escrow doubled.
-    private const string NotCorpOrderOnCharacter = """
+    //
+    // ⚠️ Named …Sql and joined with a single $: tools/PgSqlCheck expands such constants, so the two
+    // statements below are checked against PostgreSQL whole. The $$ form they were first written
+    // in left both unreadable to it and so unchecked.
+    private const string NotCorpOrderOnCharacterSql = """
         ("OwnerType" = 'corporation' OR "IsCorporation" IS NOT TRUE)
         """;
 
     // Active sell order value = remaining quantity × listed price.
-    private const string SellOrderValueSql = $$"""
+    private const string SellOrderValueSql = $"""
         SELECT COALESCE(SUM(CAST("VolumeRemain" AS DOUBLE PRECISION) * CAST("Price" AS DOUBLE PRECISION)), 0.0)
         FROM "EsiMarketOrders"
         WHERE "OwnerId"    = @ownerId AND "OwnerType" = @ownerType
           AND "IsBuyOrder" = FALSE
           AND "IsHistory"  = FALSE
-          AND {{NotCorpOrderOnCharacter}}
+          AND {NotCorpOrderOnCharacterSql}
         """;
 
     // Buy order escrow = ISK currently locked up in active buy orders.
-    private const string BuyOrderEscrowSql = $$"""
+    private const string BuyOrderEscrowSql = $"""
         SELECT COALESCE(SUM(CAST("Escrow" AS DOUBLE PRECISION)), 0.0)
         FROM "EsiMarketOrders"
         WHERE "OwnerId"    = @ownerId AND "OwnerType" = @ownerType
           AND "IsBuyOrder" = TRUE
           AND "IsHistory"  = FALSE
-          AND {{NotCorpOrderOnCharacter}}
+          AND {NotCorpOrderOnCharacterSql}
         """;
 
     // Courier contracts issued by this owner that are outstanding or in progress.

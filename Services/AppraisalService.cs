@@ -180,10 +180,14 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
             stations.Add(await PriceAtAsync(db, station, typeIds, basis, ct));
         var primaryPrices = stations[0].UnitByType;
 
-        var contracts = (await db.ContractPrices.AsNoTracking()
+        // A contract price fills in only where the station has no market price — and not at all
+        // when Settings → Market says not to use contract prices in place of market ones.
+        var contractRule = await ContractPricing.RuleAsync(db, ct);
+        var contracts = !contractRule.InPlaceOfMarket ? []
+            : (await db.ContractPrices.AsNoTracking()
                 .Where(c => pricedIds.Contains(c.TypeId))
                 .ToListAsync(ct))
-            .ToDictionary(c => c.TypeId, c => ContractPricing.EffectivePrice(c));
+            .ToDictionary(c => c.TypeId, c => ContractPricing.EffectivePrice(c, contractRule));
         var builds = await db.BuildCosts.AsNoTracking()
             .Where(b => pricedIds.Contains(b.TypeId) && b.TotalCost > 0)
             .ToDictionaryAsync(b => b.TypeId, b => (double)b.TotalCost, ct);

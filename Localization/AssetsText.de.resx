@@ -1568,4 +1568,13 @@ holt sie zurück.</value>
   <data name="SincePollBought" xml:space="preserve">
     <value>auf dem Markt gekauft</value>
   </data>
+  <data name="TipInvShoppingList" xml:space="preserve">
+    <value>Kopiert, was dieser Gruppe fehlt – jeden Gegenstand unter dem Ziel und wie viele bis dahin fehlen – für den Mehrfachkauf im Spiel.</value>
+  </data>
+  <data name="TipInvCollectionShoppingList" xml:space="preserve">
+    <value>Kopiert, was allen Gruppen dieser Sammlung fehlt, für den Mehrfachkauf im Spiel. Fehlt ein Gegenstand in mehreren Gruppen, steht er in einer Zeile mit der Summe der Fehlmengen.</value>
+  </data>
+  <data name="SeriesAcquisition" xml:space="preserve">
+    <value>Anschaffung</value>
+  </data>
 </root>

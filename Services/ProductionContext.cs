@@ -63,6 +63,9 @@ public sealed class ProductionContext
     // ── Prices ───────────────────────────────────────────────────────────────
     public required double                          MarkupFactor    { get; init; }
     public required Dictionary<int, decimal>        UnitCosts       { get; init; }
+    /// <summary>What our own purchases paid per unit (AcquisitionCosts), for the items we bought.
+    /// Read in place of <see cref="UnitCosts"/> only when a plan asks for acquisition cost.</summary>
+    public Dictionary<int, decimal> AcquisitionCosts { get; init; } = [];
     public required Dictionary<int, List<(int Me, decimal PerRun)>> BpcPerRun { get; init; }
 
     /// <summary>
