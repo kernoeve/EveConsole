@@ -2935,4 +2935,40 @@
   <data name="StructureTaskFitTip" xml:space="preserve">
     <value>Entsteht, wenn einer Struktur ein Modul des Fits für ihren Typ fehlt oder ein anderes an seiner Stelle sitzt. Braucht die Assets der Corporation.</value>
   </data>
+  <data name="RefinedBuyGives" xml:space="preserve">
+    <value>Ergibt {0} bei {1:0.##} % Ausbeute</value>
+  </data>
+  <data name="RefinedBuyLeftover" xml:space="preserve">
+    <value>{0} übrig</value>
+  </data>
+  <data name="RefinedBuyCost" xml:space="preserve">
+    <value>{0:N0} ISK mit Transport, gegenüber {1:N0} ISK beim direkten Kauf.</value>
+  </data>
+  <data name="RefinedBuyCoveredBy" xml:space="preserve">
+    <value>{0:N0} davon stattdessen als Erz, Eis oder komprimiertes Gas gekauft</value>
+  </data>
+  <data name="BuyRefined" xml:space="preserve">
+    <value>Mineralien, Eisprodukte und Gas als Erz, Eis oder komprimiertes Gas kaufen, wenn das günstiger ist</value>
+  </data>
+  <data name="TipBuyRefined" xml:space="preserve">
+    <value>Fehlmengen an Mineralien, Eisprodukten und Gas werden am Materialmarkt auf zwei Arten bewertet: direkt gekauft oder aus Erz, Eis oder komprimiertem Gas gewonnen, bei 90,63 % (95 % bei der Gas-Dekompression), Transport eingerechnet. Der günstigere Weg wird vorgeschlagen; ein Erz, das mehrere Fehlmengen zugleich liefert, zählt für jede.</value>
+  </data>
+  <data name="BuyHaulCost" xml:space="preserve">
+    <value>Transport von hier kostet</value>
+  </data>
+  <data name="BuyHaulUnit" xml:space="preserve">
+    <value>ISK pro m³</value>
+  </data>
+  <data name="TipBuyHaulCost" xml:space="preserve">
+    <value>Was dich der Transport eines m³ vom Einkaufsort dorthin kostet, wo die Materialien verbraucht werden. Komprimiertes Erz und Gas brauchen weit weniger Platz als die Mineralien und das Gas, die sie ergeben, daher begünstigt ein langer Transport sie. 0 vergleicht nur den Preis.</value>
+  </data>
+  <data name="LeftoverValue" xml:space="preserve">
+    <value>Überschüssige Ausbeute zählt mit</value>
+  </data>
+  <data name="LeftoverValueUnit" xml:space="preserve">
+    <value>% ihres Werts</value>
+  </data>
+  <data name="TipLeftoverValue" xml:space="preserve">
+    <value>Erz, das für ein Mineral gekauft wird, liefert auch andere. So viel ihres Marktwerts zählen sie beim Vergleich der Wege: bei 0 gewinnt ein Erz, das überwiegend das Benötigte liefert, mit großem Abstand, bei 100 zählt nur der Preis. Standard: 50.</value>
+  </data>
 </root>

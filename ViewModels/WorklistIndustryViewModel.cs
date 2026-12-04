@@ -321,6 +321,68 @@ public class WorklistIndustryViewModel : ReactiveObject
 
     // ââ How far to look for materials âââââââââââââââââââââââââââââââââââââââââ
 
+    /// <summary>Buy minerals, ice products and gas as ore, ice or compressed gas when cheaper.</summary>
+    private bool _buyRefined = true;
+    public bool BuyRefined
+    {
+        get => _buyRefined;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _buyRefined, value);
+            if (_loading) return;
+            _ = Fire(async () =>
+            {
+                await _settings.SetBuyRefinedAsync(value);
+                if (IndustryChanged is not null) await IndustryChanged();
+            }, "SetBuyRefined");
+        }
+    }
+
+    /// <summary>ISK per m³ hauled from the buy location. Text, so a half-typed value is not
+    /// saved; blank means 0.</summary>
+    private string _buyHaulIskPerM3 = "0";
+    public string BuyHaulIskPerM3
+    {
+        get => _buyHaulIskPerM3;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _buyHaulIskPerM3, value);
+            if (_loading || NonNegative(value, 0) is not { } isk) return;
+            _ = Fire(async () =>
+            {
+                await _settings.SetBuyHaulIskPerM3Async(isk);
+                if (IndustryChanged is not null) await IndustryChanged();
+            }, "SetBuyHaulIskPerM3");
+        }
+    }
+
+    /// <summary>Share of their market value leftover refine outputs count for, 0–100; blank
+    /// means the default.</summary>
+    private string _leftoverValuePercent = "50";
+    public string LeftoverValuePercent
+    {
+        get => _leftoverValuePercent;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _leftoverValuePercent, value);
+            if (_loading || NonNegative(value, WorklistSettings.DefaultLeftoverValuePct) is not { } pct || pct > 100) return;
+            _ = Fire(async () =>
+            {
+                await _settings.SetLeftoverValuePercentAsync(pct);
+                if (IndustryChanged is not null) await IndustryChanged();
+            }, "SetLeftoverValuePercent");
+        }
+    }
+
+    /// <summary>A typed number, or the fallback when blank; null while it is mid-edit garbage.</summary>
+    private static double? NonNegative(string text, double blank)
+    {
+        text = text.Trim();
+        if (text.Length == 0) return blank;
+        return double.TryParse(text, System.Globalization.NumberStyles.Float,
+                               System.Globalization.CultureInfo.InvariantCulture, out var v) && v >= 0 ? v : null;
+    }
+
     private bool _includeNonPersonalCorps;
     public bool IncludeNonPersonalCorps
     {
@@ -644,6 +706,13 @@ public class WorklistIndustryViewModel : ReactiveObject
 
                 _includeNonPersonalCorps = _settings.IncludeNonPersonalCorps;
                 this.RaisePropertyChanged(nameof(IncludeNonPersonalCorps));
+
+                _buyRefined = _settings.BuyRefined;
+                this.RaisePropertyChanged(nameof(BuyRefined));
+                _buyHaulIskPerM3 = _settings.BuyHaulIskPerM3.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+                this.RaisePropertyChanged(nameof(BuyHaulIskPerM3));
+                _leftoverValuePercent = _settings.LeftoverValuePercent.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+                this.RaisePropertyChanged(nameof(LeftoverValuePercent));
 
                 _selectedScope  = _settings.IndustryScope;
                 // Shown in the interface language; the setting keeps the English.

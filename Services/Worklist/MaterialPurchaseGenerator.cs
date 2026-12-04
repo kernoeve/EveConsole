@@ -292,6 +292,11 @@ public class MaterialPurchaseGenerator(
         // order is actually needed for. See the note where these are reported.
         var needed = new HashSet<int>();
 
+        // Minerals, ice products and gas that ore, ice or compressed gas could supply: held back
+        // from the loop and routed together below, because one batch of ore answers several of
+        // them at once. Null when the setting is off, and they are bought as they are.
+        var refinable = settings.BuyRefined ? new Dictionary<int, ShortRow>() : null;
+
         foreach (var typeId in shortIds.OrderBy(t => ctx.TypeNames.GetValueOrDefault(t, "")))
         {
             if (buildManaged.Contains(typeId)) continue;
@@ -315,9 +320,39 @@ public class MaterialPurchaseGenerator(
 
             if (short_ <= 0) continue;
 
-            var typeName = ctx.TypeNames.GetValueOrDefault(typeId, string.Format(WorklistText.TypeWithId, typeId));
+            var row = new ShortRow(typeId, need, have, taken, ordered, building, held.Units, held.Note, short_);
+            if (refinable is not null && subs.ContainsKey(typeId)) { refinable[typeId] = row; continue; }
 
-            items.Add(new WorklistItem
+            items.Add(MaterialTask(row, short_, 0, ""));
+        }
+
+        if (refinable is { Count: > 0 })
+            items.AddRange(RefinedRoutes(ctx, subs, refinable, buyAt, buyName, alt, MaterialTask));
+
+        // Orders failing to buy what the plan still needs. Reported alongside the purchase tasks
+        // rather than instead of them: an order can be losing while it is the only thing covering
+        // the shortfall, and a shortfall can want a second order placed while the first is also
+        // underbid. Keyed by type and station, so an order the inventory rules also depend on is
+        // one task, not one per reason it is wanted.
+        items.AddRange((await outbidOrders.FindAsync(needed, ct)).Select(OutbidOrderService.Task));
+
+        return items;
+
+        // A purchase of the material itself. Units covered by a suggested ore, ice or compressed
+        // gas purchase (RefinedRoutes) come off it and count as supply, so it merges with other
+        // demands for the same material correctly.
+        WorklistItem MaterialTask(ShortRow r, long quantity, long refinedCover, string refinedNote)
+        {
+            var typeId   = r.TypeId;
+            var need     = r.Need;
+            var have     = r.Have;
+            var taken    = r.Taken;
+            var ordered  = r.Ordered;
+            var building = r.Building;
+            var typeName = ctx.TypeNames.GetValueOrDefault(typeId, string.Format(WorklistText.TypeWithId, typeId));
+            var short_   = quantity;
+
+            return new WorklistItem
             {
                 Key           = $"industry_buy:{typeId}",
                 Source        = Id,
@@ -337,11 +372,12 @@ public class MaterialPurchaseGenerator(
                 // same material nets the shared stock once rather than once per demand. What the
                 // started jobs already took is not supply, so it is left out of the credit.
                 GrossDemand    = need.Units,
-                SupplyCredited = (have - taken) + ordered + building + held.Units,
+                SupplyCredited = (have - taken) + ordered + building + r.Held + refinedCover,
                 Detail        = OnHandText(WantedBy(need), need.Units, have, taken)
                               + (ordered  > 0 ? CommonText.ClauseSeparator + string.Format(WorklistText.OnOrder, ordered) : "")
                               + (building > 0 ? CommonText.ClauseSeparator + string.Format(WorklistText.InProduction, building) : "")
-                              + held.Note
+                              + r.HeldNote
+                              + refinedNote
                               + " — " + string.Format(WorklistText.ShortByTail, short_),
                 Readiness     = alt is null ? WorklistReadiness.Blocked : WorklistReadiness.Ready,
                 BlockedBy     = alt is null
@@ -355,15 +391,111 @@ public class MaterialPurchaseGenerator(
                 TypeId        = typeId,
                 TypeName      = typeName,
                 Priority      = WorklistPriority.ServesOther,
+            };
+        }
+    }
+
+    /// <summary>One material's shortfall and the supply already netted from it.</summary>
+    private sealed record ShortRow(
+        int TypeId, IndustryDemandService.RawNeed Need, long Have, long Taken, long Ordered, long Building,
+        long Held, string HeldNote, long Short);
+
+    /// <summary>
+    /// Mineral, ice product and gas shortfalls routed through <see cref="RefineBuyPlanner"/>: a
+    /// purchase for each ore, ice or compressed gas worth buying instead, and the material itself
+    /// for whatever is still cheaper bought as it is.
+    ///
+    /// <para>Priced at the materials market (Settings → Market, manufacturing prices), the same
+    /// figures the production calculator costs these materials at, with the haul rate and the
+    /// leftover share from the Market tab of the worklist settings.</para>
+    /// </summary>
+    private IEnumerable<WorklistItem> RefinedRoutes(
+        ProductionContext ctx, Dictionary<int, List<Substitute>> subs, Dictionary<int, ShortRow> rows,
+        long buyAt, string buyName, WorklistMarketAlt? alt,
+        Func<ShortRow, long, long, string, WorklistItem> MaterialTaskFor)
+    {
+        double Price(int typeId) => (double)ctx.UnitCosts.GetValueOrDefault(typeId);
+
+        // Every source of any short material, with ALL of its outputs, so what a batch gives beyond
+        // the shortfall is known and counted as leftover.
+        var candidates = rows.Keys.SelectMany(t => subs[t]).Select(s => s.SourceTypeId).ToHashSet();
+        var sources = subs
+            .SelectMany(kv => kv.Value.Where(s => candidates.Contains(s.SourceTypeId))
+                                      .Select(s => (Product: kv.Key, Sub: s)))
+            .GroupBy(x => x.Sub.SourceTypeId)
+            .Select(g =>
+            {
+                var first = g.First().Sub;
+                return new RefineBuyPlanner.Source(
+                    g.Key, first.PortionSize,
+                    g.Select(x => (x.Product, (double)x.Sub.PerPortion * x.Sub.Yield)).ToList(),
+                    Price(g.Key), ctx.TypeVolumes.GetValueOrDefault(g.Key));
+            })
+            .ToList();
+
+        var outputIds = sources.SelectMany(s => s.Outputs.Select(o => o.TypeId)).Concat(rows.Keys).ToHashSet();
+        var prices    = outputIds.ToDictionary(t => t, Price);
+        var volumes   = outputIds.ToDictionary(t => t, t => ctx.TypeVolumes.GetValueOrDefault(t));
+
+        var plan = RefineBuyPlanner.Choose(
+            rows.ToDictionary(r => r.Key, r => r.Value.Short), sources, prices, volumes,
+            settings.BuyHaulIskPerM3, settings.LeftoverValuePercent / 100.0);
+
+        var yieldOf = sources.ToDictionary(s => s.TypeId,
+            s => subs.Values.SelectMany(l => l).First(x => x.SourceTypeId == s.TypeId).Yield);
+
+        string Name(int typeId) => SdeNames.Type(typeId,
+            ctx.TypeNames.GetValueOrDefault(typeId, string.Format(WorklistText.TypeWithId, typeId)));
+        string Listed(IReadOnlyDictionary<int, long> units) => string.Join(CommonText.ListSeparator,
+            units.Where(u => u.Value > 0).OrderByDescending(u => u.Value * prices.GetValueOrDefault(u.Key))
+                 .Select(u => $"{u.Value:N0} {ItemRef.Of(u.Key, Name(u.Key))}"));
+
+        var items = new List<WorklistItem>();
+        foreach (var p in plan.Picks)
+        {
+            var typeName = ctx.TypeNames.GetValueOrDefault(p.TypeId, string.Format(WorklistText.TypeWithId, p.TypeId));
+            var wanted   = p.Gives.ToDictionary(g => g.Key, g => g.Value - p.Leftover.GetValueOrDefault(g.Key));
+
+            items.Add(new WorklistItem
+            {
+                Key            = $"industry_buy_refined:{p.TypeId}",
+                Source         = Id,
+                Kind           = WorklistKind.Buy,
+                Title          = $"{SdeNames.Type(p.TypeId, typeName)} × {p.Units:N0}",
+                Quantity       = p.Units,
+                MergeKey       = WorklistItem.BuyMergeKey(buyAt, p.TypeId),
+                GrossDemand    = p.Units,
+                SupplyCredited = 0,
+                Detail         = string.Format(WorklistText.RefinedBuyGives, Listed(wanted),
+                                     yieldOf.GetValueOrDefault(p.TypeId) * 100)
+                               + (p.Leftover.Values.Any(v => v > 0)
+                                     ? CommonText.ClauseSeparator + string.Format(WorklistText.RefinedBuyLeftover, Listed(p.Leftover))
+                                     : "")
+                               + " — " + string.Format(WorklistText.RefinedBuyCost, p.Cost, p.DirectCost),
+                Readiness      = alt is null ? WorklistReadiness.Blocked : WorklistReadiness.Ready,
+                BlockedBy      = alt is null
+                    ? (buyAt > 0 ? string.Format(WorklistText.BlockedNoMarketAltAt, buyName)
+                                 : WorklistText.BlockedNoBuyLocation)
+                    : "",
+                CharacterId    = alt?.CharacterId   ?? 0,
+                CharacterName  = alt?.CharacterName ?? "",
+                LocationId     = buyAt,
+                LocationName   = buyName,
+                TypeId         = p.TypeId,
+                TypeName       = typeName,
+                Priority       = WorklistPriority.ServesOther,
             });
         }
 
-        // Orders failing to buy what the plan still needs. Reported alongside the purchase tasks
-        // rather than instead of them: an order can be losing while it is the only thing covering
-        // the shortfall, and a shortfall can want a second order placed while the first is also
-        // underbid. Keyed by type and station, so an order the inventory rules also depend on is
-        // one task, not one per reason it is wanted.
-        items.AddRange((await outbidOrders.FindAsync(needed, ct)).Select(OutbidOrderService.Task));
+        // The rest bought as it is: a whole shortfall nothing beat, or the part the picks leave.
+        foreach (var (typeId, r) in rows.OrderBy(kv => ctx.TypeNames.GetValueOrDefault(kv.Key, "")))
+        {
+            var direct = plan.Direct.GetValueOrDefault(typeId);
+            if (direct <= 0) continue;
+            var cover = Math.Min(r.Short, plan.Covered.GetValueOrDefault(typeId));
+            items.Add(MaterialTaskFor(r, direct, cover,
+                cover > 0 ? CommonText.ClauseSeparator + string.Format(WorklistText.RefinedBuyCoveredBy, cover) : ""));
+        }
 
         return items;
     }

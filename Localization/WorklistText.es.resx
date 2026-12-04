@@ -2935,4 +2935,40 @@
   <data name="StructureTaskFitTip" xml:space="preserve">
     <value>Aparece cuando a una estructura le falta un módulo del ajuste de su tipo o tiene otro en su lugar. Necesita los activos de la corporación.</value>
   </data>
+  <data name="RefinedBuyGives" xml:space="preserve">
+    <value>Da {0} con un rendimiento del {1:0.##} %</value>
+  </data>
+  <data name="RefinedBuyLeftover" xml:space="preserve">
+    <value>sobran {0}</value>
+  </data>
+  <data name="RefinedBuyCost" xml:space="preserve">
+    <value>{0:N0} ISK con transporte, frente a {1:N0} ISK comprándolo directamente.</value>
+  </data>
+  <data name="RefinedBuyCoveredBy" xml:space="preserve">
+    <value>{0:N0} se compran como mena, hielo o gas comprimido en su lugar</value>
+  </data>
+  <data name="BuyRefined" xml:space="preserve">
+    <value>Comprar minerales, productos de hielo y gas como mena, hielo o gas comprimido cuando salga más barato</value>
+  </data>
+  <data name="TipBuyRefined" xml:space="preserve">
+    <value>Las faltas de minerales, productos de hielo y gas se valoran de dos formas en el mercado de materiales: comprados tal cual o refinados a partir de mena, hielo o gas comprimido al 90,63 % (95 % en la descompresión de gas), transporte incluido. Se sugiere la vía más barata; una mena que cubre varias faltas a la vez cuenta para cada una.</value>
+  </data>
+  <data name="BuyHaulCost" xml:space="preserve">
+    <value>El transporte desde aquí cuesta</value>
+  </data>
+  <data name="BuyHaulUnit" xml:space="preserve">
+    <value>ISK por m³</value>
+  </data>
+  <data name="TipBuyHaulCost" xml:space="preserve">
+    <value>Lo que te cuesta llevar un m³ desde el lugar de compra hasta donde se usan los materiales. La mena y el gas comprimidos ocupan mucho menos que los minerales y el gas que dan, así que un transporte largo los favorece. 0 compara solo por precio.</value>
+  </data>
+  <data name="LeftoverValue" xml:space="preserve">
+    <value>Lo que sobra cuenta al</value>
+  </data>
+  <data name="LeftoverValueUnit" xml:space="preserve">
+    <value>% de su valor</value>
+  </data>
+  <data name="TipLeftoverValue" xml:space="preserve">
+    <value>La mena que se compra por un mineral da también otros. Esto es cuánto de su valor de mercado cuentan al comparar vías: con 0 gana con holgura la mena que da sobre todo lo que necesitas; con 100 solo cuenta el precio. 50 por defecto.</value>
+  </data>
 </root>
