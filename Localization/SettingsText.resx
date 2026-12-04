@@ -5503,7 +5503,7 @@ The application will restart.</value>
     <comment>Settings → Market → Default Pricing, label before a number of days: the period acquisition cost is averaged over.</comment>
   </data>
   <data name="AcquisitionDaysNote" xml:space="preserve">
-    <value>What we paid per unit: our market buys and single-item contracts in this period, total ISK over total units. Purchases between our own characters and corporations don't count.</value>
+    <value>What we paid per unit: our market buys and single-item contracts in this period, total ISK over total units. Ore, ice and compressed gas we bought also count toward what they refine into (90.63% refining, 95% gas decompression), their price split between the outputs by market value. Purchases between our own characters and corporations don't count.</value>
     <comment>Note beside the acquisition cost period in Settings → Market.</comment>
   </data>
   <data name="IgnoreContractPricesLabel" xml:space="preserve">

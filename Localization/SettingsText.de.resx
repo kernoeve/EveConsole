@@ -4175,7 +4175,7 @@ Die Anwendung wird neu gestartet.</value>
     <value>Zeitraum für Anschaffungskosten:</value>
   </data>
   <data name="AcquisitionDaysNote" xml:space="preserve">
-    <value>Was wir pro Einheit bezahlt haben: unsere Marktkäufe und Verträge über einen einzigen Gegenstand in diesem Zeitraum, gesamte ISK geteilt durch gesamte Einheiten. Käufe zwischen unseren eigenen Charakteren und Corporations zählen nicht.</value>
+    <value>Was wir pro Einheit bezahlt haben: unsere Marktkäufe und Einzelartikel-Verträge in diesem Zeitraum, gesamte ISK geteilt durch gesamte Einheiten. Gekauftes Erz, Eis und komprimiertes Gas zählt auch für das, was daraus raffiniert wird (90,63 % Raffinieren, 95 % Gas-Dekompression); der Preis wird nach Marktwert auf die Ergebnisse verteilt. Käufe zwischen unseren eigenen Charakteren und Corporations zählen nicht.</value>
   </data>
   <data name="IgnoreContractPricesLabel" xml:space="preserve">
     <value>Vertragspreise nicht anstelle von Marktpreisen verwenden</value>

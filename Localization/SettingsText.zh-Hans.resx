@@ -4172,7 +4172,7 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
     <value>购入成本周期：</value>
   </data>
   <data name="AcquisitionDaysNote" xml:space="preserve">
-    <value>我们每单位支付的价格：此周期内的市场购买和单一物品合同，总 ISK 除以总数量。我们自己的角色和军团之间的购买不计入。</value>
+    <value>每单位支付的价格：此期间内我们的市场买入和单一物品合同，总 ISK 除以总数量。购买的矿石、冰矿和压缩气体也计入其精炼产物（精炼 90.63%，气体解压 95%），价格按市场价值分摊到各产物。我们自己的角色和军团之间的交易不计入。</value>
   </data>
   <data name="IgnoreContractPricesLabel" xml:space="preserve">
     <value>不用合同价代替市场价</value>

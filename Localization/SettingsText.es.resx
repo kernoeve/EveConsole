@@ -4175,7 +4175,7 @@ La aplicación se reiniciará.</value>
     <value>Periodo del coste de adquisición:</value>
   </data>
   <data name="AcquisitionDaysNote" xml:space="preserve">
-    <value>Lo que pagamos por unidad: nuestras compras en el mercado y contratos de un solo objeto en este periodo, ISK total entre unidades totales. Las compras entre nuestros propios personajes y corporaciones no cuentan.</value>
+    <value>Lo que pagamos por unidad: nuestras compras en el mercado y contratos de un solo objeto en este periodo, ISK totales entre unidades totales. El mineral, el hielo y el gas comprimido que compramos también cuentan para lo que producen al refinarse (90,63 % de refinado, 95 % de descompresión de gas), repartiendo su precio entre los resultados según su valor de mercado. No cuentan las compras entre nuestros propios personajes y corporaciones.</value>
   </data>
   <data name="IgnoreContractPricesLabel" xml:space="preserve">
     <value>No usar precios de contratos en lugar de precios de mercado</value>

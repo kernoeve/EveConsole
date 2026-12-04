@@ -4175,7 +4175,7 @@ L'application va redémarrer.</value>
     <value>Période du coût d'acquisition :</value>
   </data>
   <data name="AcquisitionDaysNote" xml:space="preserve">
-    <value>Ce que nous avons payé par unité : nos achats sur le marché et nos contrats d'un seul objet sur cette période, ISK total divisé par le total d'unités. Les achats entre nos propres personnages et corporations ne comptent pas.</value>
+    <value>Ce que nous avons payé par unité : nos achats sur le marché et nos contrats d'un seul objet sur cette période, ISK totaux divisés par les unités totales. Le minerai, la glace et le gaz compressé achetés comptent aussi pour ce qu'ils donnent au raffinage (90,63 % de raffinage, 95 % de décompression du gaz), leur prix réparti entre les produits selon leur valeur marchande. Les achats entre nos propres personnages et corporations ne comptent pas.</value>
   </data>
   <data name="IgnoreContractPricesLabel" xml:space="preserve">
     <value>Ne pas utiliser les prix des contrats à la place des prix du marché</value>

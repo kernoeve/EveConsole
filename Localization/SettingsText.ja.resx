@@ -4172,7 +4172,7 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
     <value>取得コストの期間：</value>
   </data>
   <data name="AcquisitionDaysNote" xml:space="preserve">
-    <value>1単位あたりの支払額：この期間のマーケット購入と単一アイテムの契約で、合計ISKを合計数量で割ったもの。自分たちのキャラクターやコーポレーション同士の購入は含みません。</value>
+    <value>1単位あたりの支払額：この期間のマーケット購入と単一アイテム契約の合計ISKを合計数量で割った値です。購入した鉱石・氷・圧縮ガスは精製後の産物にも計上され（精製90.63%、ガス解凍95%）、価格は市場価値に応じて各産物に配分されます。自分のキャラクターやコーポレーション間の購入は含みません。</value>
   </data>
   <data name="IgnoreContractPricesLabel" xml:space="preserve">
     <value>市場価格の代わりに契約価格を使わない</value>
