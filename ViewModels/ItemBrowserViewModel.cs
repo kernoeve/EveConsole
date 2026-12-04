@@ -161,9 +161,12 @@ public static class RefineYield
     public const int    AsteroidCategoryId = 25;
     public const double Ore                = 0.906;
     public const double Scrapmetal         = 0.55;
+    public const double GasDecompression   = ReprocessingValueService.GasDecompressionYield;
 
-    public static double For(int categoryId) =>
-        categoryId == AsteroidCategoryId ? Ore : Scrapmetal;
+    /// <summary>Compressed gas is decompressed, not reprocessed: 95%, whatever its category.</summary>
+    public static double For(int groupId, int categoryId) =>
+        groupId == ReprocessingValueService.CompressedGasGroupId ? GasDecompression
+        : categoryId == AsteroidCategoryId ? Ore : Scrapmetal;
 
     public static long Apply(int baseQuantity, double rate) =>
         (long)Math.Floor(baseQuantity * rate);
@@ -3064,7 +3067,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         var reprocessedFrom = sourceRows
             .Select(x => new ReprocessSourceVm(
                 SdeNames.Type(x.SourceTypeId, x.Name), x.SourceTypeId, x.PortionSize, x.Quantity,
-                RefineYield.For(sourceCats.GetValueOrDefault(x.GroupId)),
+                RefineYield.For(x.GroupId, sourceCats.GetValueOrDefault(x.GroupId)),
                 sourceCats.GetValueOrDefault(x.GroupId) == RefineYield.AsteroidCategoryId))
             .OrderByDescending(x => x.Yield)
             .ThenBy(x => x.SourceName, StringComparer.CurrentCulture)
@@ -3072,12 +3075,12 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
 
         // What this item itself yields. One rate for the whole section, because it is one item
         // going in — the caption says which and why.
-        var ownCategory = await _db.SdeTypes.AsNoTracking()
+        var own = await _db.SdeTypes.AsNoTracking()
             .Where(t => t.TypeId == typeId)
-            .Join(_db.SdeGroups, t => t.GroupId, g => g.GroupId, (t, g) => g.CategoryId)
+            .Join(_db.SdeGroups, t => t.GroupId, g => g.GroupId, (t, g) => new { t.GroupId, g.CategoryId })
             .FirstOrDefaultAsync(ct);
 
-        var ownRate = RefineYield.For(ownCategory);
+        var ownRate = RefineYield.For(own?.GroupId ?? 0, own?.CategoryId ?? 0);
 
         var reprocessedTo = (await _db.SdeTypeMaterials.AsNoTracking()
                 .Where(m => m.TypeId == typeId)

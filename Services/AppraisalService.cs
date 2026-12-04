@@ -327,9 +327,7 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
     }
 
     private double Yield(SdeType type) =>
-        _categoryByGroup!.GetValueOrDefault(type.GroupId) == ReprocessingValueService.OreIceCategoryId
-            ? ReprocessingValueService.OreIceYield
-            : ReprocessingValueService.GenItemYield;
+        ReprocessingValueService.YieldFor(type.GroupId, _categoryByGroup!.GetValueOrDefault(type.GroupId));
 
     /// <summary>A blueprint, whose picture the image server keeps on another path.</summary>
     private bool IsBlueprint(int groupId) => _categoryByGroup!.GetValueOrDefault(groupId) == BlueprintCategoryId;
