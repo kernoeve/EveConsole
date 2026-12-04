@@ -392,7 +392,7 @@
     <value>Producido por reprocesamiento</value>
   </data>
   <data name="ReprocessOneBatchOfNote" xml:space="preserve">
-    <value>Reprocesa un lote de estos y este objeto estará entre lo que se obtiene. Cada fila se valora frente a su propio techo (90,6 % para la mena, el hielo y la mena lunar; 55 % para todo lo demás), así que las cantidades son el mejor caso, no las cifras al 100 % del SDE.</value>
+    <value>Reprocesa un lote de estos y este objeto estará entre lo que se obtiene. Cada fila se valora frente a su propio techo (90,6 % para la mena, el hielo y la mena lunar; 95 % para el gas comprimido (descompresión); 95 % para el gas comprimido (descompresión); 55 % para todo lo demás), así que las cantidades son el mejor caso, no las cifras al 100 % del SDE.</value>
   </data>
   <data name="ShowLabel" xml:space="preserve">
     <value>Mostrar:</value>
@@ -605,7 +605,7 @@
     <value>Aún no hay historial de precios derivado registrado para este objeto. Cada día se guarda automáticamente una instantánea del valor de mercado, de fabricación, de contrato y reprocesado a medida que se actualizan los precios.</value>
   </data>
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
-    <value>Lo que devuelve un lote al {0}, lo máximo con lo que se puede refinar este objeto: una Tatara con complementos en seguridad nula, con las habilidades y los implantes adecuados. La mena, el hielo y la mena lunar llegan como máximo al 90,6 %; todo lo demás es chatarra, cuyo techo es el 55 % por buena que sea la estructura. Tu propio refinado devolverá menos.</value>
+    <value>Lo que devuelve un lote al {0}, lo máximo con lo que se puede refinar este objeto: una Tatara con complementos en seguridad nula, con las habilidades y los implantes adecuados. La mena, el hielo y la mena lunar llegan como máximo al 90,6 %; el gas comprimido se descomprime al 95 %; el gas comprimido se descomprime al 95 %; todo lo demás es chatarra, cuyo techo es el 55 % por buena que sea la estructura. Tu propio refinado devolverá menos.</value>
   </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>Explorador de objetos</value>
@@ -1566,5 +1566,14 @@ con Enter. Una vez valorada, la lista se pliega:
   </data>
   <data name="SincePollBought" xml:space="preserve">
     <value>comprado en el mercado</value>
+  </data>
+  <data name="TipInvShoppingList" xml:space="preserve">
+    <value>Copia lo que le falta a este grupo —cada objeto por debajo del objetivo y cuántos faltan— para la compra múltiple del juego.</value>
+  </data>
+  <data name="TipInvCollectionShoppingList" xml:space="preserve">
+    <value>Copia lo que les falta a todos los grupos de esta colección, para la compra múltiple del juego. Un objeto que falta en varios grupos va en una sola línea, con las cantidades sumadas.</value>
+  </data>
+  <data name="SeriesAcquisition" xml:space="preserve">
+    <value>Adquisición</value>
   </data>
 </root>

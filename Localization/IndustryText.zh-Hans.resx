@@ -1654,4 +1654,16 @@
   <data name="WarnUnassignedUnplanned" xml:space="preserve">
     <value>{0}（此园区未分配类别“{1}”；规划时未使用任何建筑，也不计任何加成——请为此园区设置兜底设施）</value>
   </data>
+  <data name="UseAcquisitionCost" xml:space="preserve">
+    <value>使用购入成本</value>
+  </data>
+  <data name="TipUseAcquisitionCost" xml:space="preserve">
+    <value>按购入成本周期（设置 → 市场）内我们自己购买的单位价格计算材料。该周期内未购买的物品使用市场价格。产品价值仍按市场价格。</value>
+  </data>
+  <data name="OwnedIncludeInvented" xml:space="preserve">
+    <value>包括我可以发明的</value>
+  </data>
+  <data name="TipOwnedIncludeInvented" xml:space="preserve">
+    <value>配合“仅限我拥有的蓝图”：你持有的蓝图（原图或拷贝）也会列出由它发明的物品，即 T1 原图或拷贝会带出其 T2 物品。其数值包含发明成本。从下次计算起生效。</value>
+  </data>
 </root>

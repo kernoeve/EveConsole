@@ -2890,4 +2890,40 @@
   <data name="StructureTaskFitTip" xml:space="preserve">
     <value>구조물에 유형 피팅의 모듈이 없거나 다른 모듈이 대신 있으면 생깁니다. 코퍼레이션 자산이 필요합니다.</value>
   </data>
+  <data name="RefinedBuyGives" xml:space="preserve">
+    <value>{0} 산출 (수율 {1:0.##}%)</value>
+  </data>
+  <data name="RefinedBuyLeftover" xml:space="preserve">
+    <value>{0} 남음</value>
+  </data>
+  <data name="RefinedBuyCost" xml:space="preserve">
+    <value>운송비 포함 {0:N0} ISK, 직접 구매 시 {1:N0} ISK.</value>
+  </data>
+  <data name="RefinedBuyCoveredBy" xml:space="preserve">
+    <value>그중 {0:N0}은(는) 대신 광석, 얼음 또는 압축 가스로 구매</value>
+  </data>
+  <data name="BuyRefined" xml:space="preserve">
+    <value>더 저렴하면 광물, 얼음 제품, 가스를 광석, 얼음, 압축 가스로 구매</value>
+  </data>
+  <data name="TipBuyRefined" xml:space="preserve">
+    <value>광물, 얼음 제품, 가스 부족분을 자재 시장 가격으로 두 가지 방법으로 비교합니다. 그대로 구매하는 경우와 광석, 얼음, 압축 가스에서 정제하는 경우(90.63%, 가스 압축 해제는 95%)이며 둘 다 운송비를 포함합니다. 더 저렴한 방법을 제안하며, 여러 부족분을 한 번에 채우는 광석은 각각에 반영됩니다.</value>
+  </data>
+  <data name="BuyHaulCost" xml:space="preserve">
+    <value>여기서 운송 비용</value>
+  </data>
+  <data name="BuyHaulUnit" xml:space="preserve">
+    <value>ISK/m³</value>
+  </data>
+  <data name="TipBuyHaulCost" xml:space="preserve">
+    <value>구매 장소에서 자재를 사용하는 곳까지 1m³를 옮기는 데 드는 비용입니다. 압축 광석과 압축 가스는 산출되는 광물과 가스보다 부피가 훨씬 작아서 운송 거리가 길수록 유리합니다. 0이면 가격만으로 비교합니다.</value>
+  </data>
+  <data name="LeftoverValue" xml:space="preserve">
+    <value>남는 산출물 반영 비율</value>
+  </data>
+  <data name="LeftoverValueUnit" xml:space="preserve">
+    <value>% (시장 가치 대비)</value>
+  </data>
+  <data name="TipLeftoverValue" xml:space="preserve">
+    <value>한 광물을 위해 산 광석은 다른 광물도 냅니다. 경로를 비교할 때 그것들을 시장 가치의 몇 %로 계산할지입니다. 0이면 필요한 것이 대부분인 광석이 큰 차이로 선택되고, 100이면 가격만 봅니다. 기본값은 50입니다.</value>
+  </data>
 </root>

@@ -667,8 +667,9 @@ public class BuildCostService
         // Per-run BPC contract prices grouped by blueprint type → [(ME, per-run price)]. A BPC-only
         // item is built by consuming one run of its (purchased) BPC; we pick the ME that minimises
         // total cost. Empty for BPCs we've never seen on contracts.
+        var contractRule = await ContractPricing.RuleAsync(db, ct);
         var bpcPerRun = (await db.ContractBpcPrices.AsNoTracking().ToListAsync(ct))
-            .Select(c => new { c.TypeId, c.Me, Price = ContractPricing.EffectivePerRun(c) })
+            .Select(c => new { c.TypeId, c.Me, Price = ContractPricing.EffectivePerRun(c, contractRule) })
             .Where(x => x.Price is > 0m)
             .GroupBy(x => x.TypeId)
             .ToDictionary(g => g.Key, g => g.Select(x => (Me: x.Me, PerRun: x.Price!.Value)).ToList());

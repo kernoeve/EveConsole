@@ -4138,4 +4138,58 @@ EVE Console сразу перезапустится, потому что баз�
   <data name="ChatIntelAskedWorker" xml:space="preserve">
     <value>ПК, выполняющий фоновую работу, получил запрос на повторный разбор истории: разведку разбирает только он. Ход работы виден в разделе «Фоновые процессы».</value>
   </data>
+  <data name="ContractCheckLabel" xml:space="preserve">
+    <value>Брать среднюю цену контрактов, если самый дешёвый контракт выше неё более чем на</value>
+  </data>
+  <data name="ContractCheckAboveAverage" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="TipContractCheck" xml:space="preserve">
+    <value>Не даёт одному завышенному контракту задать цену предмета. Действует везде, где используются цены контрактов: стоимость имущества, капитал, себестоимость, оценки. Выключено: самый дешёвый контракт как есть.</value>
+  </data>
+  <data name="ContractMinCountLabel" xml:space="preserve">
+    <value>Учитывать цену контрактов предмета только после</value>
+  </data>
+  <data name="ContractMinCountUnit" xml:space="preserve">
+    <value>разных контрактов за этот период</value>
+  </data>
+  <data name="ContractMinCountNote" xml:space="preserve">
+    <value>Единственный контракт сам себе средняя, поэтому отсеять его может только это. Действует и для копий чертежей.</value>
+  </data>
+  <data name="NetWorthBuildCapLabel" xml:space="preserve">
+    <value>Капитал: оценивать предметы не выше себестоимости +</value>
+  </data>
+  <data name="NetWorthBuildCapNote" xml:space="preserve">
+    <value>Только для капитала. Предметы без себестоимости сохраняют рыночную цену.</value>
+  </data>
+  <data name="TipNetWorthBuildCap" xml:space="preserve">
+    <value>Если рыночная или контрактная цена производимого предмета превышает его себестоимость больше чем на эту долю, капитал учитывает его по себестоимости плюс этот процент. Обозреватель имущества и другие экраны по-прежнему показывают рыночную цену.</value>
+  </data>
+  <data name="ContractAverageDaysLabel" xml:space="preserve">
+    <value>Период средней цены контрактов:</value>
+  </data>
+  <data name="ContractAverageDaysUnit" xml:space="preserve">
+    <value>дн.</value>
+  </data>
+  <data name="ContractAverageDaysNote" xml:space="preserve">
+    <value>Средняя и число контрактов ниже считаются за этот период. Действует со следующего обновления цен контрактов (каждые 30 минут).</value>
+  </data>
+  <data name="TipContractMinCount" xml:space="preserve">
+    <value>Выключено: цена контрактов предмета учитывается с первого контракта.</value>
+  </data>
+  <data name="AcquisitionDaysLabel" xml:space="preserve">
+    <value>Период стоимости приобретения:</value>
+  </data>
+  <data name="AcquisitionDaysNote" xml:space="preserve">
+    <value>Сколько мы платим за единицу: наши покупки на рынке и контракты на один предмет за этот период, всего ISK на всё количество. Купленные руда, лёд и сжатый газ также учитываются для того, что из них получается при переработке (переработка 90,63 %, декомпрессия газа 95 %); цена делится между продуктами по их рыночной стоимости. Покупки между нашими персонажами и корпорациями не учитываются.</value>
+  </data>
+  <data name="IgnoreContractPricesLabel" xml:space="preserve">
+    <value>Не использовать цены контрактов вместо рыночных</value>
+  </data>
+  <data name="IgnoreContractPricesNote" xml:space="preserve">
+    <value>Цены контрактов по-прежнему считаются и сохраняются в истории, так что при выключении ничего не теряется.</value>
+  </data>
+  <data name="TipIgnoreContractPrices" xml:space="preserve">
+    <value>Предметы без рыночной цены больше не оцениваются по цене контрактов: стоимость имущества, капитал, оценки, ценность LP и списка задач берутся по себестоимости или остаются пустыми. Копии чертежей сохраняют цены контрактов — рыночной цены у них нет.</value>
+  </data>
 </root>

@@ -814,18 +814,46 @@ public class MarketPricingService
     /// were left to the build-cost estimate, which for an uncostable item is its own market
     /// price — the circular path described in FillPriceGapsAsync.
     ///
-    /// The price comes from ContractPricing.EffectivePrice, so the existing rule applies: the
-    /// lowest active contract price, unless that is more than 50% above the 30-day average of
-    /// the daily best, in which case the steadier average is used.
+    /// The price comes from ContractPricing.EffectivePrice, so the contract price check in
+    /// Settings → Market applies: the lowest active contract price, unless that is too far above
+    /// the 30-day average of the daily best, and only once enough contracts have been seen.
     /// </summary>
     private static async Task FillContractPricesAsync(
         int configId, AppDbContext db, DateTimeOffset fetched, CancellationToken ct)
     {
+        var rule = await ContractPricing.RuleAsync(db, ct);
         var eff = new Dictionary<int, double>();
+        var refused = new List<int>();
         foreach (var cp in await db.ContractPrices.AsNoTracking().ToListAsync(ct))
         {
-            var e = ContractPricing.EffectivePrice(cp);
+            // Settings → Market "don't use contract prices": every one is refused, so rows an
+            // earlier run filled from contracts go back to their build-cost estimate below.
+            var e = rule.InPlaceOfMarket ? ContractPricing.EffectivePrice(cp, rule) : null;
             if (e is > 0) eff[cp.TypeId] = (double)e.Value;
+            else refused.Add(cp.TypeId);
+        }
+
+        // ⚠️ An item whose contract price no longer counts — too few contracts, or the check
+        // just switched on — still carries the contract figure an earlier run wrote, and no step
+        // above rewrites it: Step 2 only fills a price of 0 and Step 3 only items with a build
+        // cost. Put such rows back to what Step 1 would have given them: build cost × markup when
+        // the item has one, else 0. Rows backed by real market orders are left alone.
+        if (refused.Count > 0)
+        {
+            var defaults = await db.MarketDefaultSettings.AsNoTracking().FirstOrDefaultAsync(d => d.Id == 1, ct);
+            double markup = 1.0 + (double)(defaults?.MissingPriceMarkupPct ?? 15m) / 100.0;
+            var built = await db.BuildCosts.AsNoTracking()
+                .Where(b => refused.Contains(b.TypeId) && !b.Bought)
+                .ToDictionaryAsync(b => b.TypeId, b => (double)b.TotalCost * markup, ct);
+            foreach (var p in await db.MarketItemPrices
+                         .Where(p => p.ConfigId == configId && !p.FromMarketData && refused.Contains(p.TypeId))
+                         .ToListAsync(ct))
+            {
+                var v = built.GetValueOrDefault(p.TypeId);
+                if (p.SellPrice == v && p.BuyPrice == v && p.Midpoint == v) continue;
+                p.BuyPrice = v; p.SellPrice = v; p.Midpoint = v; p.FetchedAt = fetched;
+            }
+            await db.SaveChangesAsync(ct);
         }
         if (eff.Count == 0) return;
 

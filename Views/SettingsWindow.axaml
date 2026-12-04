@@ -669,7 +669,7 @@
         <!-- Default Pricing -->
         <Border Grid.Row="1" Background="{DynamicResource SurfaceHeaderBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                 CornerRadius="4" Padding="12 10" Margin="0 8 0 0">
-          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+          <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
             <TextBlock Grid.Row="0" Text="{x:Static loc:SettingsText.DefaultPricing}" FontWeight="SemiBold"
                        Foreground="{DynamicResource AccentBrush}" FontSize="12" Margin="0 0 0 8" />
 
@@ -764,8 +764,119 @@
                          TextWrapping="Wrap" />
             </Grid>
 
+            <!-- Contract prices: the period the average and the contract count are taken over,
+                 then the two checks, each on or off by itself. -->
+            <Grid Grid.Row="5" ColumnDefinitions="190,120,Auto,*" Margin="0 0 0 8">
+              <TextBlock Grid.Column="0" Text="{x:Static loc:SettingsText.ContractAverageDaysLabel}"
+                         FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Column="1"
+                             Value="{Binding MarketVm.ContractAverageDays}"
+                             Minimum="1" Maximum="365" Increment="1"
+                             FormatString="0" FontSize="12"
+                             HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Column="2" Text="{x:Static loc:SettingsText.ContractAverageDaysUnit}"
+                         FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                         VerticalAlignment="Center" Margin="5 0 12 0" />
+              <TextBlock Grid.Column="3"
+                         Text="{x:Static loc:SettingsText.ContractAverageDaysNote}"
+                         FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
+                         TextWrapping="Wrap" />
+            </Grid>
+            <Grid Grid.Row="6" ColumnDefinitions="Auto,120,Auto,*" Margin="0 0 0 8">
+              <CheckBox Grid.Column="0"
+                        IsChecked="{Binding MarketVm.ContractCheckEnabled}"
+                        Content="{x:Static loc:SettingsText.ContractCheckLabel}"
+                        ToolTip.Tip="{x:Static loc:SettingsText.TipContractCheck}"
+                        FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
+                        Margin="0 0 6 0" />
+              <NumericUpDown Grid.Column="1"
+                             Value="{Binding MarketVm.ContractCheckPct}"
+                             Minimum="1" Maximum="1000" Increment="5"
+                             FormatString="0" FontSize="12"
+                             IsEnabled="{Binding MarketVm.ContractCheckEnabled}"
+                             HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Column="2" Text="{x:Static loc:SettingsText.ContractCheckAboveAverage}"
+                         FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                         VerticalAlignment="Center" Margin="5 0 12 0" />
+            </Grid>
+            <Grid Grid.Row="7" ColumnDefinitions="Auto,120,Auto,*" Margin="0 0 0 8">
+              <CheckBox Grid.Column="0"
+                        IsChecked="{Binding MarketVm.ContractMinCountEnabled}"
+                        Content="{x:Static loc:SettingsText.ContractMinCountLabel}"
+                        ToolTip.Tip="{x:Static loc:SettingsText.TipContractMinCount}"
+                        FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
+                        Margin="0 0 6 0" />
+              <NumericUpDown Grid.Column="1"
+                             Value="{Binding MarketVm.ContractMinCount}"
+                             Minimum="1" Maximum="50" Increment="1"
+                             FormatString="0" FontSize="12"
+                             IsEnabled="{Binding MarketVm.ContractMinCountEnabled}"
+                             HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Column="2" Text="{x:Static loc:SettingsText.ContractMinCountUnit}"
+                         FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                         VerticalAlignment="Center" Margin="5 0 12 0" />
+              <TextBlock Grid.Column="3"
+                         Text="{x:Static loc:SettingsText.ContractMinCountNote}"
+                         FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
+                         TextWrapping="Wrap" />
+            </Grid>
+
+            <!-- Contract prices stop standing in for missing market prices; still worked out and kept. -->
+            <Grid Grid.Row="8" ColumnDefinitions="Auto,*" Margin="0 0 0 8">
+              <CheckBox Grid.Column="0"
+                        IsChecked="{Binding MarketVm.IgnoreContractPrices}"
+                        Content="{x:Static loc:SettingsText.IgnoreContractPricesLabel}"
+                        ToolTip.Tip="{x:Static loc:SettingsText.TipIgnoreContractPrices}"
+                        FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
+                        Margin="0 0 12 0" />
+              <TextBlock Grid.Column="1"
+                         Text="{x:Static loc:SettingsText.IgnoreContractPricesNote}"
+                         FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
+                         TextWrapping="Wrap" />
+            </Grid>
+
+            <!-- Net Worth build-cost cap: Net Worth only; every other screen keeps the market value. -->
+            <Grid Grid.Row="9" ColumnDefinitions="Auto,120,Auto,*" Margin="0 0 0 8">
+              <CheckBox Grid.Column="0"
+                        IsChecked="{Binding MarketVm.NetWorthBuildCapEnabled}"
+                        Content="{x:Static loc:SettingsText.NetWorthBuildCapLabel}"
+                        ToolTip.Tip="{x:Static loc:SettingsText.TipNetWorthBuildCap}"
+                        FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"
+                        Margin="0 0 6 0" />
+              <NumericUpDown Grid.Column="1"
+                             Value="{Binding MarketVm.NetWorthBuildCapPct}"
+                             Minimum="0" Maximum="1000" Increment="5"
+                             FormatString="0" FontSize="12"
+                             IsEnabled="{Binding MarketVm.NetWorthBuildCapEnabled}"
+                             HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Column="2" Text="%" FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                         VerticalAlignment="Center" Margin="5 0 12 0" />
+              <TextBlock Grid.Column="3"
+                         Text="{x:Static loc:SettingsText.NetWorthBuildCapNote}"
+                         FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
+                         TextWrapping="Wrap" />
+            </Grid>
+
+            <!-- Acquisition cost: what our own purchases paid, averaged over this period. -->
+            <Grid Grid.Row="10" ColumnDefinitions="190,120,Auto,*" Margin="0 0 0 8">
+              <TextBlock Grid.Column="0" Text="{x:Static loc:SettingsText.AcquisitionDaysLabel}"
+                         FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+              <NumericUpDown Grid.Column="1"
+                             Value="{Binding MarketVm.AcquisitionDays}"
+                             Minimum="1" Maximum="365" Increment="1"
+                             FormatString="0" FontSize="12"
+                             HorizontalAlignment="Stretch" />
+              <TextBlock Grid.Column="2" Text="{x:Static loc:SettingsText.ContractAverageDaysUnit}"
+                         FontSize="12" Foreground="{DynamicResource TextSecondaryBrush}"
+                         VerticalAlignment="Center" Margin="5 0 12 0" />
+              <TextBlock Grid.Column="3"
+                         Text="{x:Static loc:SettingsText.AcquisitionDaysNote}"
+                         FontSize="11" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
+                         TextWrapping="Wrap" />
+            </Grid>
+
             <!-- Saved as they are changed; this says so for a moment after each save. -->
-            <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="10">
+            <StackPanel Grid.Row="11" Orientation="Horizontal" Spacing="10">
               <TextBlock Text="{Binding MarketVm.DefaultsStatus}"
                          FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
             </StackPanel>

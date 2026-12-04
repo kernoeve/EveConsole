@@ -3868,4 +3868,52 @@
     <value>Raised when a structure lacks a module of the fit set for its type, or has another in its place. Needs the corporation&apos;s assets.</value>
     <comment>Worklist Config → Structures: note under Fix fit.</comment>
   </data>
+  <data name="RefinedBuyGives" xml:space="preserve">
+    <value>Gives {0} at {1:0.##}% yield</value>
+    <comment>Worklist purchase detail, for ore, ice or compressed gas suggested in place of the materials it gives: {0} is a comma-separated list of 'units name', {1} the yield in percent.</comment>
+  </data>
+  <data name="RefinedBuyLeftover" xml:space="preserve">
+    <value>{0} left over</value>
+    <comment>Clause in that detail, after a comma: what a batch gives beyond the shortfall. {0} is a list of 'units name'.</comment>
+  </data>
+  <data name="RefinedBuyCost" xml:space="preserve">
+    <value>{0:N0} ISK with hauling, against {1:N0} ISK buying those directly.</value>
+    <comment>End of that detail, after a dash: {0} is what the suggested purchase costs with hauling, {1} what the same materials would cost bought directly, hauling included.</comment>
+  </data>
+  <data name="RefinedBuyCoveredBy" xml:space="preserve">
+    <value>{0:N0} of it bought as ore, ice or compressed gas instead</value>
+    <comment>Clause in a material purchase's detail, after a comma: units of the shortfall that a suggested ore, ice or compressed gas purchase covers instead. {0} is the units.</comment>
+  </data>
+  <data name="BuyRefined" xml:space="preserve">
+    <value>Buy minerals, ice products and gas as ore, ice or compressed gas when that is cheaper</value>
+    <comment>Worklist settings, Market tab: check box under the buy location.</comment>
+  </data>
+  <data name="TipBuyRefined" xml:space="preserve">
+    <value>Shortfalls of minerals, ice products and gas are priced two ways at the materials market: bought as they are, or refined out of ore, ice or compressed gas at 90.63% (95% for gas decompression), hauling included. The cheaper route is suggested; an ore that gives several of the shortfalls at once counts for each.</value>
+    <comment>Tooltip on that check box.</comment>
+  </data>
+  <data name="BuyHaulCost" xml:space="preserve">
+    <value>Hauling from here costs</value>
+    <comment>Worklist settings, Market tab: label before a box of ISK per cubic metre for hauling from the buy location.</comment>
+  </data>
+  <data name="BuyHaulUnit" xml:space="preserve">
+    <value>ISK per m³</value>
+    <comment>Unit after that box.</comment>
+  </data>
+  <data name="TipBuyHaulCost" xml:space="preserve">
+    <value>What moving one m³ from the buy location to where the materials are used costs you. Compressed ore and gas take far less room than the minerals and gas they give, so a long haul favours them. 0 compares on price alone.</value>
+    <comment>Tooltip on the haul cost box.</comment>
+  </data>
+  <data name="LeftoverValue" xml:space="preserve">
+    <value>Leftover output counts at</value>
+    <comment>Worklist settings, Market tab: label before a percentage box: how much leftover refine output counts for.</comment>
+  </data>
+  <data name="LeftoverValueUnit" xml:space="preserve">
+    <value>% of its value</value>
+    <comment>Unit after that box.</comment>
+  </data>
+  <data name="TipLeftoverValue" xml:space="preserve">
+    <value>Ore bought for one mineral gives others too. This is how much of their market value they count for when routes are compared: at 0 an ore that is mostly what you need wins by a wide margin, at 100 only the price matters. 50 by default.</value>
+    <comment>Tooltip on the leftover percentage box.</comment>
+  </data>
 </root>

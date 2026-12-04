@@ -392,7 +392,7 @@
     <value>Durch Aufbereitung gewonnen</value>
   </data>
   <data name="ReprocessOneBatchOfNote" xml:space="preserve">
-    <value>Bereiten Sie eine Portion davon auf, und dieser Gegenstand ist unter dem, was zurückkommt. Jede Zeile wird an ihrer eigenen Obergrenze gemessen – 90,6 % für Erz, Eis und Monderz, 55 % für alles andere –, die Mengen sind also der beste Fall, nicht die 100-%-Werte der SDE.</value>
+    <value>Bereiten Sie eine Portion davon auf, und dieser Gegenstand ist unter dem, was zurückkommt. Jede Zeile wird an ihrer eigenen Obergrenze gemessen – 90,6 % für Erz, Eis und Monderz, 95 % für komprimiertes Gas (dekomprimiert), 95 % für komprimiertes Gas (dekomprimiert), 55 % für alles andere –, die Mengen sind also der beste Fall, nicht die 100-%-Werte der SDE.</value>
   </data>
   <data name="ShowLabel" xml:space="preserve">
     <value>Anzeigen:</value>
@@ -605,7 +605,7 @@
     <value>Für diesen Gegenstand wurde noch kein abgeleiteter Preisverlauf erfasst. Ein täglicher Schnappschuss von Markt-, Bau-, Vertrags- und Aufbereitungswert wird automatisch erfasst, wenn die Preise aktualisiert werden.</value>
   </data>
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
-    <value>Was eine Portion bei {0} ergibt, der besten Ausbeute, mit der dieser Gegenstand aufbereitet werden kann – eine Tatara mit Rigs in Nullsicherheit, mit den passenden Skills und Implantaten. Erz, Eis und Monderz erreichen höchstens 90,6 %; alles andere ist Metallschrott, bei dem 55 % die Obergrenze sind, egal wie gut die Struktur ist. Ihre eigene Aufbereitung liefert weniger.</value>
+    <value>Was eine Portion bei {0} ergibt, der besten Ausbeute, mit der dieser Gegenstand aufbereitet werden kann – eine Tatara mit Rigs in Nullsicherheit, mit den passenden Skills und Implantaten. Erz, Eis und Monderz erreichen höchstens 90,6 %; komprimiertes Gas wird zu 95 % dekomprimiert; komprimiertes Gas wird zu 95 % dekomprimiert; alles andere ist Metallschrott, bei dem 55 % die Obergrenze sind, egal wie gut die Struktur ist. Ihre eigene Aufbereitung liefert weniger.</value>
   </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>Gegenstandsbrowser</value>
@@ -1567,5 +1567,14 @@ holt sie zurück.</value>
   </data>
   <data name="SincePollBought" xml:space="preserve">
     <value>auf dem Markt gekauft</value>
+  </data>
+  <data name="TipInvShoppingList" xml:space="preserve">
+    <value>Kopiert, was dieser Gruppe fehlt – jeden Gegenstand unter dem Ziel und wie viele bis dahin fehlen – für den Mehrfachkauf im Spiel.</value>
+  </data>
+  <data name="TipInvCollectionShoppingList" xml:space="preserve">
+    <value>Kopiert, was allen Gruppen dieser Sammlung fehlt, für den Mehrfachkauf im Spiel. Fehlt ein Gegenstand in mehreren Gruppen, steht er in einer Zeile mit der Summe der Fehlmengen.</value>
+  </data>
+  <data name="SeriesAcquisition" xml:space="preserve">
+    <value>Anschaffung</value>
   </data>
 </root>

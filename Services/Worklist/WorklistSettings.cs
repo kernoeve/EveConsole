@@ -119,6 +119,34 @@ public class WorklistSettings(AppPreferencesService prefs)
         await prefs.SetAsync(IndustryBuyLocationNameKey, name);
     }
 
+    // ── Buying minerals, ice products and gas as ore, ice and compressed gas ─────
+    //
+    // Bought at a hub and hauled a long way, the bulk minerals cost more to move than to buy, and
+    // gas is ten times the volume uncompressed. With this on, those shortfalls are priced against
+    // the ore, ice and compressed gas that yield them, hauling included, and the cheaper route is
+    // suggested (RefineBuyPlanner). The haul rate is what the trip from the buy location costs per
+    // m³; 0 compares on price alone. Leftover output, what a batch gives beyond the shortfall,
+    // counts at this share of its market value.
+
+    public const string BuyRefinedKey        = "worklist.industry.buy_refined";
+    public const string BuyHaulIskPerM3Key   = "worklist.industry.buy_haul_isk_per_m3";
+    public const string LeftoverValuePctKey  = "worklist.industry.leftover_value_pct";
+    public const double DefaultLeftoverValuePct = 50;
+
+    public bool BuyRefined => prefs.GetBool(BuyRefinedKey, true);
+
+    public Task SetBuyRefinedAsync(bool on) => prefs.SetAsync(BuyRefinedKey, on ? "1" : "0");
+
+    public double BuyHaulIskPerM3 => Number(BuyHaulIskPerM3Key, 0);
+
+    public Task SetBuyHaulIskPerM3Async(double isk) =>
+        prefs.SetAsync(BuyHaulIskPerM3Key, Math.Max(0, isk).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+
+    public double LeftoverValuePercent => Math.Clamp(Number(LeftoverValuePctKey, DefaultLeftoverValuePct), 0, 100);
+
+    public Task SetLeftoverValuePercentAsync(double pct) =>
+        prefs.SetAsync(LeftoverValuePctKey, Math.Clamp(pct, 0, 100).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+
     // ── How far to look for materials ─────────────────────────────────────────
     //
     // Deciding a job is short of something means deciding what counts as having it. Stock in

@@ -2935,4 +2935,40 @@
   <data name="StructureTaskFitTip" xml:space="preserve">
     <value>Créée quand il manque à une structure un module du fit de son type, ou qu&apos;un autre est à sa place. Nécessite les biens de la corporation.</value>
   </data>
+  <data name="RefinedBuyGives" xml:space="preserve">
+    <value>Donne {0} à {1:0.##} % de rendement</value>
+  </data>
+  <data name="RefinedBuyLeftover" xml:space="preserve">
+    <value>{0} en surplus</value>
+  </data>
+  <data name="RefinedBuyCost" xml:space="preserve">
+    <value>{0:N0} ISK transport compris, contre {1:N0} ISK en achetant directement.</value>
+  </data>
+  <data name="RefinedBuyCoveredBy" xml:space="preserve">
+    <value>{0:N0} achetés plutôt sous forme de minerai, de glace ou de gaz compressé</value>
+  </data>
+  <data name="BuyRefined" xml:space="preserve">
+    <value>Acheter minéraux, produits de glace et gaz sous forme de minerai, de glace ou de gaz compressé quand c'est moins cher</value>
+  </data>
+  <data name="TipBuyRefined" xml:space="preserve">
+    <value>Les manques en minéraux, produits de glace et gaz sont évalués de deux façons au marché des matériaux : achetés tels quels, ou raffinés à partir de minerai, de glace ou de gaz compressé à 90,63 % (95 % pour la décompression du gaz), transport compris. La voie la moins chère est proposée ; un minerai qui couvre plusieurs manques à la fois compte pour chacun.</value>
+  </data>
+  <data name="BuyHaulCost" xml:space="preserve">
+    <value>Le transport depuis ici coûte</value>
+  </data>
+  <data name="BuyHaulUnit" xml:space="preserve">
+    <value>ISK par m³</value>
+  </data>
+  <data name="TipBuyHaulCost" xml:space="preserve">
+    <value>Ce que vous coûte le transport d'un m³ du lieu d'achat jusqu'à l'endroit où les matériaux sont utilisés. Le minerai et le gaz compressés prennent bien moins de place que les minéraux et le gaz qu'ils donnent, donc un long transport les favorise. 0 compare sur le seul prix.</value>
+  </data>
+  <data name="LeftoverValue" xml:space="preserve">
+    <value>Le surplus compte pour</value>
+  </data>
+  <data name="LeftoverValueUnit" xml:space="preserve">
+    <value>% de sa valeur</value>
+  </data>
+  <data name="TipLeftoverValue" xml:space="preserve">
+    <value>Un minerai acheté pour un minéral en donne aussi d'autres. Voici la part de leur valeur marchande qu'ils comptent quand les voies sont comparées : à 0, un minerai qui donne surtout ce qu'il vous faut l'emporte largement ; à 100, seul le prix compte. 50 par défaut.</value>
+  </data>
 </root>

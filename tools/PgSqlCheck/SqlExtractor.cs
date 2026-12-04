@@ -68,13 +68,51 @@ public static class SqlExtractor
           + @"marketCol|table|Fn|RowId|AllTrue|CaseInsensitiveLike)\b|\(\)",
             RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
-    public static List<Candidate> FromFile(string path)
+    /// <summary>
+    /// Every <c>const string</c> SQL piece in the files, by name: the shared fragments a statement
+    /// interpolates — <c>{ContractPricing.EffectivePriceSql}</c>, <c>{CappedUnitValueSql}</c>.
+    ///
+    /// <para>⚠️ Without these such a hole reads as a value and becomes $1, so PostgreSQL checks a
+    /// statement with a parameter where the fragment's SQL belongs: it parses, it passes, and the
+    /// fragment itself is never checked anywhere. Expanded, the statement is checked whole.</para>
+    /// </summary>
+    public static Dictionary<string, List<(string File, string Text, bool Interpolated)>> Constants(
+        IEnumerable<string> paths)
+    {
+        var all = new Dictionary<string, List<(string, string, bool)>>(StringComparer.Ordinal);
+        foreach (var path in paths)
+        {
+            var text = File.ReadAllText(path);
+            foreach (var (literal, offset, interpolated, truncated) in Literals(text))
+            {
+                if (truncated) continue;
+                var m = ConstDecl.Match(text[..offset]);
+                if (!m.Success) continue;
+                var name = m.Groups["n"].Value;
+                // Only constants named as SQL: a column-name constant dropped into a hole is
+                // an identifier, and expanding it would change what this tool already reports.
+                if (!name.EndsWith("Sql", StringComparison.Ordinal)) continue;
+                if (!all.TryGetValue(name, out var list)) all[name] = list = [];
+                list.Add((path, literal, interpolated));
+            }
+        }
+        return all;
+    }
+
+    private static readonly Regex ConstDecl =
+        new(@"\bconst\s+string\s+(?<n>[A-Za-z_]\w*)\s*=\s*$", RegexOptions.Compiled);
+
+    public static List<Candidate> FromFile(string path) => FromFile(path, null);
+
+    public static List<Candidate> FromFile(
+        string path, Dictionary<string, List<(string File, string Text, bool Interpolated)>>? constants)
     {
         var text  = File.ReadAllText(path);
         var found = new List<Candidate>();
 
-        foreach (var (literal, offset, interpolated, truncated) in Literals(text))
+        foreach (var (raw, offset, interpolated, truncated) in Literals(text))
         {
+            var literal = interpolated && constants is not null ? Expand(raw, path, constants, 0) : raw;
             if (!IsStatement(literal)) continue;
 
             var line = text.Take(offset).Count(c => c == '\n') + 1;
@@ -85,6 +123,30 @@ public static class SqlExtractor
         }
 
         return found;
+    }
+
+    /// <summary>
+    /// Puts each hole that names a known SQL constant back as that constant's text — the one in
+    /// the same file first, else the only one by that name anywhere. Holes it cannot pin down are
+    /// left for <see cref="Parameterise"/>, exactly as before.
+    /// </summary>
+    private static string Expand(
+        string sql, string path,
+        Dictionary<string, List<(string File, string Text, bool Interpolated)>> constants, int depth)
+    {
+        if (depth > 8) return sql;
+        // Doubled braces are literal ones in an interpolated string; leave them be.
+        return Regex.Replace(sql, @"(?<!\{)\{(?<x>(?:[A-Za-z_]\w*\.)*(?<n>[A-Za-z_]\w*))\}(?!\})", m =>
+        {
+            if (!constants.TryGetValue(m.Groups["n"].Value, out var list)) return m.Value;
+            var pick = list.Where(c => c.File == path).ToList() is { Count: 1 } same ? same[0]
+                     : list.Count == 1 ? list[0]
+                     : default;
+            if (pick.Text is null) return m.Value;
+            // A non-interpolated constant's braces are its own text; an interpolated one may hold
+            // further constants. Either way it reaches the statement as SQL.
+            return pick.Interpolated ? Expand(pick.Text, pick.File, constants, depth + 1) : pick.Text;
+        });
     }
 
     /// <summary>
@@ -266,15 +328,50 @@ public static class SqlExtractor
         // literal — and PostgreSQL's complaint would be about the substitution rather than about
         // the code. Reporting those as findings is how a checker earns its way into being
         // ignored, so they are declared unusable instead.
-        if (Regex.IsMatch(work, @"'[^']*\$\d+[^']*'"))
+        if (HoleInsideLiteral(work))
             return (sql, 0, "a hole sits inside a string literal");
-        if (Regex.IsMatch(work, @"[\w""]\s*\.\s*\$\d+|\$\d+\s*\."))
+        // ⚠️ Quoted too: a."{column}" becomes a."$1", which PostgreSQL reads as a column named
+        // "$1" and reports as missing (EntityBrowserService's kills query, which splices the
+        // attacker and victim columns in that way).
+        if (Regex.IsMatch(work, @"[\w""]\s*\.\s*\$\d+|\$\d+\s*\.|""\$\d+"""))
             return (sql, 0, "a hole is used as an identifier, not a value");
         if (Regex.IsMatch(work, @"\$\d+\s*\(|\bAS\s+\$\d+|\bFROM\s+\$\d+|\bJOIN\s+\$\d+",
                           RegexOptions.IgnoreCase))
             return (sql, 0, "a hole is used where SQL, not a value, belongs");
 
         return (work, n, null);
+    }
+
+    /// <summary>
+    /// Whether a parameter marker sits between the quotes of a '…' literal.
+    ///
+    /// <para>⚠️ This was a pattern — a quote, a marker, a quote — which also matched a marker
+    /// that merely lies BETWEEN two literals: <c>"OwnerType" = $2 AND "Status" NOT IN
+    /// ('delivered', …)</c> after a <c>'reaction'</c> earlier on. Every statement shaped like
+    /// that was set aside as unusable and so never checked, Net Worth's industry-job value
+    /// among them. Walking the text and tracking whether a quote is open is exact.</para>
+    /// </summary>
+    private static bool HoleInsideLiteral(string sql)
+    {
+        var open = false;
+        for (var i = 0; i < sql.Length; i++)
+        {
+            var c = sql[i];
+            if (open)
+            {
+                if (c != '\'') { if (c == '$' && i + 1 < sql.Length && char.IsDigit(sql[i + 1])) return true; continue; }
+                if (i + 1 < sql.Length && sql[i + 1] == '\'') { i++; continue; }   // '' inside a literal
+                open = false;
+            }
+            else if (c == '\'') open = true;
+            else if (c == '-' && i + 1 < sql.Length && sql[i + 1] == '-')
+            {
+                // A line comment may hold an apostrophe ("item's") that opens nothing.
+                var nl = sql.IndexOf('\n', i);
+                i = nl < 0 ? sql.Length : nl;
+            }
+        }
+        return false;
     }
 
     private static string Trim(string s) =>

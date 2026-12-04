@@ -3013,4 +3013,40 @@
   <data name="StructureTaskFitTip" xml:space="preserve">
     <value>Появляется, когда в структуре нет модуля из фита её типа или вместо него стоит другой. Нужно имущество корпорации.</value>
   </data>
+  <data name="RefinedBuyGives" xml:space="preserve">
+    <value>Даёт {0} при выходе {1:0.##}%</value>
+  </data>
+  <data name="RefinedBuyLeftover" xml:space="preserve">
+    <value>{0} останется</value>
+  </data>
+  <data name="RefinedBuyCost" xml:space="preserve">
+    <value>{0:N0} ISK с доставкой против {1:N0} ISK при прямой покупке.</value>
+  </data>
+  <data name="RefinedBuyCoveredBy" xml:space="preserve">
+    <value>{0:N0} из этого покупается вместо этого как руда, лёд или сжатый газ</value>
+  </data>
+  <data name="BuyRefined" xml:space="preserve">
+    <value>Покупать минералы, продукты льда и газ в виде руды, льда или сжатого газа, если так дешевле</value>
+  </data>
+  <data name="TipBuyRefined" xml:space="preserve">
+    <value>Нехватка минералов, продуктов льда и газа оценивается по ценам рынка материалов двумя способами: покупка как есть или переработка руды, льда или сжатого газа (90,63%, для декомпрессии газа 95%), с учётом доставки. Предлагается более дешёвый путь; руда, закрывающая сразу несколько нехваток, учитывается для каждой.</value>
+  </data>
+  <data name="BuyHaulCost" xml:space="preserve">
+    <value>Доставка отсюда стоит</value>
+  </data>
+  <data name="BuyHaulUnit" xml:space="preserve">
+    <value>ISK за м³</value>
+  </data>
+  <data name="TipBuyHaulCost" xml:space="preserve">
+    <value>Сколько вам стоит перевезти один м³ от места покупки туда, где используются материалы. Сжатая руда и газ занимают гораздо меньше места, чем получаемые из них минералы и газ, поэтому дальняя доставка в их пользу. 0 — сравнение только по цене.</value>
+  </data>
+  <data name="LeftoverValue" xml:space="preserve">
+    <value>Излишки учитываются в размере</value>
+  </data>
+  <data name="LeftoverValueUnit" xml:space="preserve">
+    <value>% стоимости</value>
+  </data>
+  <data name="TipLeftoverValue" xml:space="preserve">
+    <value>Руда, купленная ради одного минерала, даёт и другие. Это доля их рыночной стоимости, которая учитывается при сравнении путей: при 0 с большим отрывом выигрывает руда, дающая в основном нужное; при 100 важна только цена. По умолчанию 50.</value>
+  </data>
 </root>

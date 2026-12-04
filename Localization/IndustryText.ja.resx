@@ -1654,4 +1654,16 @@
   <data name="WarnUnassignedUnplanned" xml:space="preserve">
     <value>{0}（カテゴリ「{1}」はこのパークで割り当てられていません。ストラクチャもボーナスもなしで計画 — このパークに受け皿となる施設を設定してください）</value>
   </data>
+  <data name="UseAcquisitionCost" xml:space="preserve">
+    <value>取得コストを使用</value>
+  </data>
+  <data name="TipUseAcquisitionCost" xml:space="preserve">
+    <value>材料を、取得コストの期間（設定 → マーケット）に自分たちが購入した1単位あたりの価格で計算します。その期間に購入していないアイテムは市場価格を使います。製品の価値は市場価格のままです。</value>
+  </data>
+  <data name="OwnedIncludeInvented" xml:space="preserve">
+    <value>発明できるものを含める</value>
+  </data>
+  <data name="TipOwnedIncludeInvented" xml:space="preserve">
+    <value>「所有する設計図のみ」と併用：所有する設計図（オリジナルでもコピーでも）から発明できるアイテムも表示します（T1のBPOやBPCならそのT2アイテム）。その数値には発明コストが含まれます。次回の計算から適用されます。</value>
+  </data>
 </root>

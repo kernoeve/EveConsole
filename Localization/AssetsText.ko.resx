@@ -389,7 +389,7 @@
     <value>정제로 생산</value>
   </data>
   <data name="ReprocessOneBatchOfNote" xml:space="preserve">
-    <value>아래 아이템을 한 묶음 정제하면 돌려받는 것 중에 이 아이템이 있습니다. 각 행은 자체 상한을 기준으로 계산하므로 — 광물, 아이스, 위성 광물은 90.6%, 나머지는 모두 55% — 수량은 SDE의 100% 수치가 아니라 최선의 경우입니다.</value>
+    <value>아래 아이템을 한 묶음 정제하면 돌려받는 것 중에 이 아이템이 있습니다. 각 행은 자체 상한을 기준으로 계산하므로 — 광물, 아이스, 위성 광물은 90.6%, 압축 가스는 95%(압축 해제), 나머지는 모두 55% — 수량은 SDE의 100% 수치가 아니라 최선의 경우입니다.</value>
   </data>
   <data name="ShowLabel" xml:space="preserve">
     <value>표시:</value>
@@ -602,7 +602,7 @@
     <value>이 아이템에 기록된 파생 가격 기록이 아직 없습니다. 가격이 갱신될 때 거래소, 제조, 계약, 정제 가치의 일일 스냅샷이 자동으로 저장됩니다.</value>
   </data>
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
-    <value>{0} 수율로 한 묶음을 정제했을 때 돌려받는 양으로, 이 아이템을 정제할 수 있는 최선의 조건입니다 — 널 시큐리티에 있는 리그 장착 타타라에서 필요한 스킬과 임플란트를 갖춘 경우입니다. 광물, 아이스, 위성 광물은 최대 90.6%이며, 나머지는 모두 고철 정제로 구조물이 아무리 좋아도 55%가 상한입니다. 직접 정제하면 이보다 적게 돌려받습니다.</value>
+    <value>{0} 수율로 한 묶음을 정제했을 때 돌려받는 양으로, 이 아이템을 정제할 수 있는 최선의 조건입니다 — 널 시큐리티에 있는 리그 장착 타타라에서 필요한 스킬과 임플란트를 갖춘 경우입니다. 광물, 아이스, 위성 광물은 최대 90.6%이며, 압축 가스는 95%로 압축 해제되며, 나머지는 모두 고철 정제로 구조물이 아무리 좋아도 55%가 상한입니다. 직접 정제하면 이보다 적게 돌려받습니다.</value>
   </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>아이템 브라우저</value>
@@ -1494,5 +1494,14 @@
   </data>
   <data name="SincePollBought" xml:space="preserve">
     <value>마켓에서 구매</value>
+  </data>
+  <data name="TipInvShoppingList" xml:space="preserve">
+    <value>이 그룹의 부족분(목표 미달 아이템과 목표까지 필요한 수량)을 게임의 일괄 구매용으로 복사합니다.</value>
+  </data>
+  <data name="TipInvCollectionShoppingList" xml:space="preserve">
+    <value>이 컬렉션의 모든 그룹에서 부족한 것을 게임의 일괄 구매용으로 복사합니다. 여러 그룹에서 부족한 아이템은 부족 수량을 합쳐 한 줄로 표시합니다.</value>
+  </data>
+  <data name="SeriesAcquisition" xml:space="preserve">
+    <value>취득</value>
   </data>
 </root>

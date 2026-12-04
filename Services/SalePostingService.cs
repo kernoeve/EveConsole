@@ -788,10 +788,11 @@ public class SalePostingService(
             .ToDictionary(g => g.Key, g => g.Sum(o => (long)OrderContractLinks.StillToSupply(o)));
 
         // Contract value per type via the shared best/avg reduction rule.
+        var contractRule = await ContractPricing.RuleAsync(db, ct);
         var contract = (await db.ContractPrices
                 .Where(c => ids.Contains(c.TypeId))
                 .ToListAsync(ct))
-            .ToDictionary(c => c.TypeId, c => ContractPricing.EffectivePrice(c));
+            .ToDictionary(c => c.TypeId, c => ContractPricing.EffectivePrice(c, contractRule));
 
         // Current price for the Market basis: best sell / best buy / midpoint at the chosen
         // station, from the polled order book (MarketRawOrders), per the posting's price type.

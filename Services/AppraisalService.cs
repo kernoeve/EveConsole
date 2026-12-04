@@ -180,10 +180,14 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
             stations.Add(await PriceAtAsync(db, station, typeIds, basis, ct));
         var primaryPrices = stations[0].UnitByType;
 
-        var contracts = (await db.ContractPrices.AsNoTracking()
+        // A contract price fills in only where the station has no market price — and not at all
+        // when Settings → Market says not to use contract prices in place of market ones.
+        var contractRule = await ContractPricing.RuleAsync(db, ct);
+        var contracts = !contractRule.InPlaceOfMarket ? []
+            : (await db.ContractPrices.AsNoTracking()
                 .Where(c => pricedIds.Contains(c.TypeId))
                 .ToListAsync(ct))
-            .ToDictionary(c => c.TypeId, c => ContractPricing.EffectivePrice(c));
+            .ToDictionary(c => c.TypeId, c => ContractPricing.EffectivePrice(c, contractRule));
         var builds = await db.BuildCosts.AsNoTracking()
             .Where(b => pricedIds.Contains(b.TypeId) && b.TotalCost > 0)
             .ToDictionaryAsync(b => b.TypeId, b => (double)b.TotalCost, ct);
@@ -323,9 +327,7 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
     }
 
     private double Yield(SdeType type) =>
-        _categoryByGroup!.GetValueOrDefault(type.GroupId) == ReprocessingValueService.OreIceCategoryId
-            ? ReprocessingValueService.OreIceYield
-            : ReprocessingValueService.GenItemYield;
+        ReprocessingValueService.YieldFor(type.GroupId, _categoryByGroup!.GetValueOrDefault(type.GroupId));
 
     /// <summary>A blueprint, whose picture the image server keeps on another path.</summary>
     private bool IsBlueprint(int groupId) => _categoryByGroup!.GetValueOrDefault(groupId) == BlueprintCategoryId;

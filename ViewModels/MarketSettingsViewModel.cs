@@ -502,6 +502,75 @@ public class MarketSettingsViewModel : ReactiveObject
         set => SetDefault(ref _purchaseThresholdPct, value);
     }
 
+    // Contract prices (ContractPricing.Rule): the averaging period; the average replaces a lowest
+    // contract more than this far above it; an item needs this many contracts in the period.
+    // decimal for the number boxes; whole numbers are stored.
+    private decimal _contractAverageDays = 30m;
+    public decimal ContractAverageDays
+    {
+        get => _contractAverageDays;
+        set => SetDefault(ref _contractAverageDays, value);
+    }
+
+    private bool _contractMinCountEnabled = true;
+    public bool ContractMinCountEnabled
+    {
+        get => _contractMinCountEnabled;
+        set => SetDefault(ref _contractMinCountEnabled, value);
+    }
+
+    private bool _contractCheckEnabled = true;
+    public bool ContractCheckEnabled
+    {
+        get => _contractCheckEnabled;
+        set => SetDefault(ref _contractCheckEnabled, value);
+    }
+
+    private decimal _contractCheckPct = 50m;
+    public decimal ContractCheckPct
+    {
+        get => _contractCheckPct;
+        set => SetDefault(ref _contractCheckPct, value);
+    }
+
+    private decimal _contractMinCount = 3m;
+    public decimal ContractMinCount
+    {
+        get => _contractMinCount;
+        set => SetDefault(ref _contractMinCount, value);
+    }
+
+    // Contract prices no longer stand in for missing market prices (still worked out and kept).
+    private bool _ignoreContractPrices;
+    public bool IgnoreContractPrices
+    {
+        get => _ignoreContractPrices;
+        set => SetDefault(ref _ignoreContractPrices, value);
+    }
+
+    // Acquisition cost: our own purchases over this many days (decimal for the number box).
+    private decimal _acquisitionDays = 30m;
+    public decimal AcquisitionDays
+    {
+        get => _acquisitionDays;
+        set => SetDefault(ref _acquisitionDays, value);
+    }
+
+    // Net Worth only: value held to build cost plus this much.
+    private bool _netWorthBuildCapEnabled = true;
+    public bool NetWorthBuildCapEnabled
+    {
+        get => _netWorthBuildCapEnabled;
+        set => SetDefault(ref _netWorthBuildCapEnabled, value);
+    }
+
+    private decimal _netWorthBuildCapPct = 50m;
+    public decimal NetWorthBuildCapPct
+    {
+        get => _netWorthBuildCapPct;
+        set => SetDefault(ref _netWorthBuildCapPct, value);
+    }
+
     /// <summary>
     /// A default changed: saved at once — they are all picks, ticks and number boxes.
     ///
@@ -656,6 +725,15 @@ public class MarketSettingsViewModel : ReactiveObject
                 LowballBuyOrderThresholdPct    = defaults.LowballBuyOrderThresholdPct;
                 PurchaseWhenCheaper            = defaults.PurchaseWhenCheaper;
                 PurchaseThresholdPct           = defaults.PurchaseThresholdPct;
+                ContractAverageDays            = ContractPricing.AverageDaysOf(defaults);
+                ContractCheckEnabled           = defaults.ContractCheckEnabled;
+                ContractCheckPct               = defaults.ContractCheckPct;
+                ContractMinCountEnabled        = defaults.ContractMinCountEnabled;
+                ContractMinCount               = defaults.ContractMinCount;
+                NetWorthBuildCapEnabled        = defaults.NetWorthBuildCapEnabled;
+                NetWorthBuildCapPct            = defaults.NetWorthBuildCapPct;
+                AcquisitionDays                = AcquisitionCosts.DaysOf(defaults);
+                IgnoreContractPrices           = defaults.IgnoreContractPrices;
             }
         }
     }
@@ -678,6 +756,17 @@ public class MarketSettingsViewModel : ReactiveObject
         decimal lowballPct    = LowballBuyOrderThresholdPct;
         bool    buyCheaper    = PurchaseWhenCheaper;
         decimal buyThreshold  = PurchaseThresholdPct;
+        int     avgDays       = (int)Math.Clamp(Math.Round(ContractAverageDays),
+                                    ContractPricing.MinAverageDays, ContractPricing.MaxAverageDays);
+        bool    contractCheck = ContractCheckEnabled;
+        decimal contractPct   = ContractCheckPct;
+        bool    minEnabled    = ContractMinCountEnabled;
+        int     contractMin   = (int)Math.Max(1m, Math.Round(ContractMinCount));
+        bool    buildCap      = NetWorthBuildCapEnabled;
+        decimal buildCapPct   = NetWorthBuildCapPct;
+        int     acqDays       = (int)Math.Clamp(Math.Round(AcquisitionDays),
+                                    AcquisitionCosts.MinDays, AcquisitionCosts.MaxDays);
+        bool    ignoreContr   = IgnoreContractPrices;
 
         // Read above, on the UI thread; written off it.
         await Task.Run(async () =>
@@ -689,13 +778,30 @@ public class MarketSettingsViewModel : ReactiveObject
                     ("Id", "AssetValueConfigId", "AssetValuePriceType",
                      "ManufacturingConfigId", "ManufacturingPriceType", "MissingPriceMarkupPct",
                      "FilterLowballBuyOrders", "LowballBuyOrderThresholdPct",
-                     "PurchaseWhenCheaper", "PurchaseThresholdPct")
+                     "PurchaseWhenCheaper", "PurchaseThresholdPct",
+                     "ContractAverageDays", "ContractCheckEnabled", "ContractCheckPct",
+                     "ContractMinCountEnabled", "ContractMinCount",
+                     "NetWorthBuildCapEnabled", "NetWorthBuildCapPct", "AcquisitionDays",
+                     "IgnoreContractPrices")
                 VALUES
                     (1, {assetConfigId}, {assetType},
                      {mfgConfigId}, {mfgType}, {markup},
                      {filterLowball}, {lowballPct},
-                     {buyCheaper}, {buyThreshold})
+                     {buyCheaper}, {buyThreshold},
+                     {avgDays}, {contractCheck}, {contractPct},
+                     {minEnabled}, {contractMin},
+                     {buildCap}, {buildCapPct}, {acqDays},
+                     {ignoreContr})
                 ON CONFLICT("Id") DO UPDATE SET
+                    "IgnoreContractPrices"         = excluded."IgnoreContractPrices",
+                    "AcquisitionDays"              = excluded."AcquisitionDays",
+                    "ContractAverageDays"          = excluded."ContractAverageDays",
+                    "ContractCheckEnabled"         = excluded."ContractCheckEnabled",
+                    "ContractCheckPct"             = excluded."ContractCheckPct",
+                    "ContractMinCountEnabled"      = excluded."ContractMinCountEnabled",
+                    "ContractMinCount"             = excluded."ContractMinCount",
+                    "NetWorthBuildCapEnabled"      = excluded."NetWorthBuildCapEnabled",
+                    "NetWorthBuildCapPct"          = excluded."NetWorthBuildCapPct",
                     "AssetValueConfigId"          = excluded."AssetValueConfigId",
                     "AssetValuePriceType"         = excluded."AssetValuePriceType",
                     "ManufacturingConfigId"        = excluded."ManufacturingConfigId",

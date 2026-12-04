@@ -4129,4 +4129,58 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   <data name="ChatIntelAskedWorker" xml:space="preserve">
     <value>バックグラウンド処理を行っているPCに履歴の再解析を依頼しました。インテルを解析するのはそのPCだけです。進捗はバックグラウンド処理に表示されます。</value>
   </data>
+  <data name="ContractCheckLabel" xml:space="preserve">
+    <value>最安の契約が契約平均より次の割合以上高い場合は平均を使用：</value>
+  </data>
+  <data name="ContractCheckAboveAverage" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="TipContractCheck" xml:space="preserve">
+    <value>高すぎる契約1件でアイテムの価値が決まらないようにします。契約価格を使うすべての場所（資産価値、純資産、製造コスト、査定）に適用されます。オフ：最安の契約をそのまま使用。</value>
+  </data>
+  <data name="ContractMinCountLabel" xml:space="preserve">
+    <value>アイテムの契約価格を使うのは次の件数以上から：</value>
+  </data>
+  <data name="ContractMinCountUnit" xml:space="preserve">
+    <value>件（期間内の異なる契約）</value>
+  </data>
+  <data name="ContractMinCountNote" xml:space="preserve">
+    <value>出品が1件だけだと、それ自体が平均になるため、これでしか除外できません。設計図コピーにも適用されます。</value>
+  </data>
+  <data name="NetWorthBuildCapLabel" xml:space="preserve">
+    <value>純資産：アイテムの評価額の上限を製造コスト＋</value>
+  </data>
+  <data name="NetWorthBuildCapNote" xml:space="preserve">
+    <value>純資産のみ。製造コストのないアイテムは市場価格のままです。</value>
+  </data>
+  <data name="TipNetWorthBuildCap" xml:space="preserve">
+    <value>製造可能なアイテムの市場価格または契約価格が製造コストをこの割合以上上回る場合、純資産では製造コスト＋この割合で計算します。資産ブラウザーなど他の画面は市場価格のままです。</value>
+  </data>
+  <data name="ContractAverageDaysLabel" xml:space="preserve">
+    <value>契約平均の期間：</value>
+  </data>
+  <data name="ContractAverageDaysUnit" xml:space="preserve">
+    <value>日</value>
+  </data>
+  <data name="ContractAverageDaysNote" xml:space="preserve">
+    <value>平均と下の契約件数はどちらもこの期間で集計します。次回の契約価格更新（30分ごと）から適用されます。</value>
+  </data>
+  <data name="TipContractMinCount" xml:space="preserve">
+    <value>オフ：アイテムの契約価格は最初の契約から使用します。</value>
+  </data>
+  <data name="AcquisitionDaysLabel" xml:space="preserve">
+    <value>取得コストの期間：</value>
+  </data>
+  <data name="AcquisitionDaysNote" xml:space="preserve">
+    <value>1単位あたりの支払額：この期間のマーケット購入と単一アイテム契約の合計ISKを合計数量で割った値です。購入した鉱石・氷・圧縮ガスは精製後の産物にも計上され（精製90.63%、ガス解凍95%）、価格は市場価値に応じて各産物に配分されます。自分のキャラクターやコーポレーション間の購入は含みません。</value>
+  </data>
+  <data name="IgnoreContractPricesLabel" xml:space="preserve">
+    <value>市場価格の代わりに契約価格を使わない</value>
+  </data>
+  <data name="IgnoreContractPricesNote" xml:space="preserve">
+    <value>契約価格は引き続き計算され、価格履歴に残るため、オフに戻しても何も失われません。</value>
+  </data>
+  <data name="TipIgnoreContractPrices" xml:space="preserve">
+    <value>市場価格のないアイテムを契約価格で評価しなくなります。資産価値、純資産、査定、LPとワークリストの価値は製造コストに戻るか、値なしになります。設計図コピーは市場価格がないため契約価格のままです。</value>
+  </data>
 </root>

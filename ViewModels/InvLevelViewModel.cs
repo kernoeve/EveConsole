@@ -145,8 +145,18 @@ public abstract class InvHeaderRow : ReactiveObject
         nameof(MarketTargetText), nameof(MarketAvailableText), nameof(MarketDiffText), nameof(BuildDiffText),
     ];
 
+    /// <summary>The items the header was last rolled up from: a collection's are all its groups'.</summary>
+    private IReadOnlyCollection<InvItemRow> _coverItems = [];
+
+    /// <summary>
+    /// Multibuy text for what is short under this header. A collection merges its groups: the
+    /// same item short in two of them is one line, the two shortfalls added together.
+    /// </summary>
+    public virtual string ShoppingList() => InvGroupRow.FormatShoppingList(_coverItems);
+
     public void SetCover(IReadOnlyCollection<InvItemRow> items)
     {
+        _coverItems   = items;
         _itemCount    = items.Count;
         _shortCount   = items.Count(i => i.Diff < 0);
         ShortItems    = [.. items.Where(i => i.Diff < 0).OrderBy(i => i.CoverPct).ThenBy(i => i.DisplayName).Take(ShortListMax)];
@@ -255,6 +265,21 @@ public class InvGroupRow : InvHeaderRow
     public bool   PackagedOnly           { get; private set; }
 
     public List<InvItemRow> AllItems { get; } = [];
+
+    /// <summary>
+    /// Multibuy text for what this group is short: each item under target, with how many more
+    /// reach it (the group multiplier included, and whatever the group counts as available —
+    /// buy orders and contracts too, when it is set to). Blueprints are left out: their levels
+    /// count copy runs, which are not something multibuy can buy.
+    /// </summary>
+    /// <remarks>From <see cref="AllItems"/> rather than the last roll-up, so an item added a moment
+    /// ago is on the list before the next refresh.</remarks>
+    public override string ShoppingList() => FormatShoppingList(AllItems);
+
+    public static string FormatShoppingList(IEnumerable<InvItemRow> items) =>
+        MultibuyText.Format(items
+            .Where(i => i.Diff < 0 && !i.IsBlueprint)
+            .Select(i => (i.TypeId, i.TypeName, -i.Diff)));
 
     private string _groupName = "";
     public string GroupName
@@ -656,6 +681,7 @@ public class InvItemRow : ReactiveObject
     // ── Icon ──────────────────────────────────────────────────────────────────
 
     private readonly bool _isBlueprint;
+    public bool IsBlueprint => _isBlueprint;
 
     /// <summary>A blueprint's level counts copy runs, so its row is a copy's: see InvTypeMeta.Print.</summary>
     private readonly PrintKind _print;

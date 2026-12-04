@@ -2890,4 +2890,40 @@
   <data name="StructureTaskFitTip" xml:space="preserve">
     <value>ストラクチャーにタイプのフィットのモジュールが欠けているか、別のものが付いていると出ます。コーポの資産が必要です。</value>
   </data>
+  <data name="RefinedBuyGives" xml:space="preserve">
+    <value>得られるもの：{0}（回収率{1:0.##}%）</value>
+  </data>
+  <data name="RefinedBuyLeftover" xml:space="preserve">
+    <value>{0}が余ります</value>
+  </data>
+  <data name="RefinedBuyCost" xml:space="preserve">
+    <value>輸送込みで{0:N0} ISK、直接購入なら{1:N0} ISK。</value>
+  </data>
+  <data name="RefinedBuyCoveredBy" xml:space="preserve">
+    <value>うち{0:N0}は代わりに鉱石・氷・圧縮ガスとして購入</value>
+  </data>
+  <data name="BuyRefined" xml:space="preserve">
+    <value>安い場合は、ミネラル・氷製品・ガスを鉱石・氷・圧縮ガスとして購入する</value>
+  </data>
+  <data name="TipBuyRefined" xml:space="preserve">
+    <value>ミネラル・氷製品・ガスの不足分を資材マーケットの価格で2通りに評価します。そのまま購入する場合と、鉱石・氷・圧縮ガスから精製する場合（90.63%、ガス解凍は95%）で、どちらも輸送費込みです。安い方法を提案し、複数の不足分を同時に満たす鉱石はそれぞれに計上します。</value>
+  </data>
+  <data name="BuyHaulCost" xml:space="preserve">
+    <value>ここからの輸送費</value>
+  </data>
+  <data name="BuyHaulUnit" xml:space="preserve">
+    <value>ISK/m³</value>
+  </data>
+  <data name="TipBuyHaulCost" xml:space="preserve">
+    <value>購入場所から資材を使う場所まで1m³を運ぶのにかかる費用です。圧縮鉱石や圧縮ガスは得られるミネラルやガスよりはるかに体積が小さいため、長距離輸送ではこちらが有利になります。0なら価格だけで比較します。</value>
+  </data>
+  <data name="LeftoverValue" xml:space="preserve">
+    <value>余剰分の評価</value>
+  </data>
+  <data name="LeftoverValueUnit" xml:space="preserve">
+    <value>%（市場価値に対して）</value>
+  </data>
+  <data name="TipLeftoverValue" xml:space="preserve">
+    <value>あるミネラルのために買った鉱石からは他のミネラルも得られます。経路を比較するとき、それらを市場価値の何%として数えるかです。0なら必要なものが大半を占める鉱石が大差で選ばれ、100なら価格だけが基準になります。既定値は50です。</value>
+  </data>
 </root>

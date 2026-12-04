@@ -840,13 +840,7 @@ public class IndustryBrowserViewModel : ReactiveObject
             -- Copying (5) / invention (8) output blueprint COPIES, valued from contracts (the
             -- ContractPrices effective price); everything else uses the market price of the product.
             CASE WHEN Base."Activity Id" IN (5, 8) THEN
-                (CASE
-                    WHEN cp."BestPrice" IS NULL THEN CAST(cp."Avg30Best" AS DOUBLE PRECISION)
-                    WHEN cp."Avg30Best" IS NULL THEN CAST(cp."BestPrice" AS DOUBLE PRECISION)
-                    WHEN CAST(cp."BestPrice" AS DOUBLE PRECISION) > 1.5 * CAST(cp."Avg30Best" AS DOUBLE PRECISION)
-                         THEN CAST(cp."Avg30Best" AS DOUBLE PRECISION)
-                    ELSE CAST(cp."BestPrice" AS DOUBLE PRECISION)
-                 END) * Base."Items Produced"
+                {ContractPricing.EffectivePriceSql} * Base."Items Produced"
             ELSE
                 (CASE COALESCE(mds."AssetValuePriceType", 'Midpoint')
                     WHEN 'Buy'  THEN mp."BuyPrice"

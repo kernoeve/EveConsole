@@ -59,6 +59,9 @@ public sealed record IndustryOppsQuery
     public IReadOnlyCollection<int>? MetaGroups { get; init; }
     public bool         BpoOnly       { get; init; } = true;
     public bool         OwnedOnly     { get; init; }
+    /// <summary>With <see cref="OwnedOnly"/>: a blueprint we hold, original or copy, also brings in
+    /// what is invented from it — a T1 BPO or BPC lists its T2 items. Off by default.</summary>
+    public bool         OwnedInvents  { get; init; }
     public IReadOnlyCollection<int> ExcludedGroupIds { get; init; } = [];
     public IReadOnlyCollection<int> IncludedGroupIds { get; init; } = [];
 
@@ -219,6 +222,50 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
         double BuildSeconds,
         int MetaGroupId, int? MarketGroupId, int GroupId, int CategoryId, string GroupName);
 
+    /// <summary>
+    /// The "Only blueprints I own" condition on a candidate (<c>bc</c>, a BuildCosts row), or
+    /// nothing when it is off.
+    ///
+    /// <para>The item's own manufacturing or reaction blueprint held by one of the user's
+    /// characters, or by a corporation marked personal — the Asset Browser's "characters and
+    /// personal corps". A copy counts as much as an original. A blueprint that could only be
+    /// invented into this item does not, since that is a further job before this one — unless
+    /// "include what I can invent" is ticked (<see cref="IndustryOppsQuery.OwnedInvents"/>): then a
+    /// blueprint we hold also counts for the items invented from it, a T1 BPO or BPC for its T2s
+    /// (the user's rule, 2026-11-30: original or copy alike, as invention takes either).</para>
+    ///
+    /// <para>⚠️ IsPersonal stands on its own: INTEGER on SQLite, BOOLEAN on PostgreSQL.</para>
+    /// </summary>
+    public static string OwnedClauseSql(IndustryOppsQuery q)
+    {
+        if (!q.OwnedOnly) return "";
+        const string OursSql = """
+            (ob."OwnerType" = 'character'
+             OR (ob."OwnerType" = 'corporation'
+                 AND ob."OwnerId" IN (SELECT pc."Id" FROM "Corporations" pc WHERE pc."IsPersonal")))
+            """;
+        var inventClause = q.OwnedInvents
+            ? $"""
+              OR EXISTS (
+                SELECT 1 FROM "SdeBlueprintProducts" ibp
+                JOIN "SdeBlueprintProducts" inv ON inv."ProductTypeId" = ibp."TypeId" AND inv."Activity" = 'invention'
+                JOIN "EsiBlueprints" ob ON ob."TypeId" = inv."TypeId"
+                WHERE ibp."ProductTypeId" = bc."TypeId"
+                  AND ibp."Activity" IN ('manufacturing','reaction')
+                  AND {OursSql})
+              """
+            : "";
+        return $"""
+            AND (EXISTS (
+              SELECT 1 FROM "SdeBlueprintProducts" obp
+              JOIN "EsiBlueprints" ob ON ob."TypeId" = obp."TypeId"
+              WHERE obp."ProductTypeId" = bc."TypeId"
+                AND obp."Activity" IN ('manufacturing','reaction')
+                AND {OursSql})
+            {inventClause})
+            """;
+    }
+
     /// <summary>Every candidate the BPO and owned choices keep. The meta and market group
     /// choices are applied afterwards, by <see cref="IndustryOppsFilter"/>.</summary>
     private async Task<List<Candidate>> FetchCandidatesAsync(IndustryOppsQuery q)
@@ -257,23 +304,7 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
               """
             : "";
 
-        // Owned: the item's own manufacturing or reaction blueprint held by one of the user's
-        // characters, or by a corporation marked personal — the Asset Browser's "characters and
-        // personal corps". A copy counts as much as an original; an original that could only be
-        // invented into this item does not, since that is a further job before this one.
-        // ⚠️ IsPersonal stands on its own: INTEGER on SQLite, BOOLEAN on PostgreSQL.
-        var ownedClause = q.OwnedOnly
-            ? """
-              AND EXISTS (
-                SELECT 1 FROM "SdeBlueprintProducts" obp
-                JOIN "EsiBlueprints" ob ON ob."TypeId" = obp."TypeId"
-                WHERE obp."ProductTypeId" = bc."TypeId"
-                  AND obp."Activity" IN ('manufacturing','reaction')
-                  AND (ob."OwnerType" = 'character'
-                       OR (ob."OwnerType" = 'corporation'
-                           AND ob."OwnerId" IN (SELECT pc."Id" FROM "Corporations" pc WHERE pc."IsPersonal"))))
-              """
-            : "";
+        var ownedClause = OwnedClauseSql(q);
 
         using var conn = AppDb.Connect();
         await conn.OpenAsync();

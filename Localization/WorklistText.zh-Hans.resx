@@ -2890,4 +2890,40 @@
   <data name="StructureTaskFitTip" xml:space="preserve">
     <value>建筑缺少其类型配置中的模块，或装了别的模块时生成。需要军团资产。</value>
   </data>
+  <data name="RefinedBuyGives" xml:space="preserve">
+    <value>产出 {0}（产率 {1:0.##}%）</value>
+  </data>
+  <data name="RefinedBuyLeftover" xml:space="preserve">
+    <value>剩余 {0}</value>
+  </data>
+  <data name="RefinedBuyCost" xml:space="preserve">
+    <value>含运输 {0:N0} ISK，直接购买则为 {1:N0} ISK。</value>
+  </data>
+  <data name="RefinedBuyCoveredBy" xml:space="preserve">
+    <value>其中 {0:N0} 改为以矿石、冰矿或压缩气体购买</value>
+  </data>
+  <data name="BuyRefined" xml:space="preserve">
+    <value>更便宜时，以矿石、冰矿或压缩气体购买矿物、冰产物和气体</value>
+  </data>
+  <data name="TipBuyRefined" xml:space="preserve">
+    <value>矿物、冰产物和气体的缺口按材料市场价格以两种方式比较：直接购买，或由矿石、冰矿或压缩气体精炼（90.63%，气体解压为 95%），均含运输费用。建议更便宜的方式；能同时满足多个缺口的矿石会分别计入。</value>
+  </data>
+  <data name="BuyHaulCost" xml:space="preserve">
+    <value>从此处运输费用</value>
+  </data>
+  <data name="BuyHaulUnit" xml:space="preserve">
+    <value>ISK/m³</value>
+  </data>
+  <data name="TipBuyHaulCost" xml:space="preserve">
+    <value>从购买地点把 1 m³ 运到使用材料的地方所需的费用。压缩矿石和压缩气体比其产出的矿物和气体体积小得多，因此长途运输时更有利。0 表示只按价格比较。</value>
+  </data>
+  <data name="LeftoverValue" xml:space="preserve">
+    <value>剩余产出按</value>
+  </data>
+  <data name="LeftoverValueUnit" xml:space="preserve">
+    <value>% 的价值计</value>
+  </data>
+  <data name="TipLeftoverValue" xml:space="preserve">
+    <value>为某种矿物购买的矿石也会产出其他矿物。这是比较路径时它们按市场价值计入的比例：为 0 时，主要产出所需物品的矿石会大幅胜出；为 100 时只看价格。默认 50。</value>
+  </data>
 </root>

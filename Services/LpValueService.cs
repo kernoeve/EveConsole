@@ -116,8 +116,12 @@ public class LpValueService(IDbContextFactory<AppDbContext> dbFactory, AppErrorL
             }
         }
 
-        var contract = (await db.ContractPrices.AsNoTracking().ToListAsync(ct))
-            .Select(cp => new { cp.TypeId, Price = ContractPricing.EffectivePrice(cp) })
+        // An item's contract price stands in for a missing market price, unless Settings → Market
+        // says not to. Blueprint copies below are unaffected: a copy has no market price at all.
+        var contractRule = await ContractPricing.RuleAsync(db, ct);
+        var contract = !contractRule.InPlaceOfMarket ? []
+            : (await db.ContractPrices.AsNoTracking().ToListAsync(ct))
+            .Select(cp => new { cp.TypeId, Price = ContractPricing.EffectivePrice(cp, contractRule) })
             .Where(x => x.Price is > 0m)
             .ToDictionary(x => x.TypeId, x => (double)x.Price!.Value);
 
@@ -131,7 +135,7 @@ public class LpValueService(IDbContextFactory<AppDbContext> dbFactory, AppErrorL
         // runs an LP store blueprint carries, and these are single-run in practice; a
         // multi-run copy would be undervalued here rather than overvalued.
         var bpc = (await db.ContractBpcPrices.AsNoTracking().ToListAsync(ct))
-            .Select(b => new { b.TypeId, b.Me, Price = ContractPricing.EffectivePerRun(b) })
+            .Select(b => new { b.TypeId, b.Me, Price = ContractPricing.EffectivePerRun(b, contractRule) })
             .Where(x => x.Price is > 0m)
             .GroupBy(x => x.TypeId)
             .ToDictionary(g => g.Key, g => (double)g.OrderBy(x => x.Me).First().Price!.Value);

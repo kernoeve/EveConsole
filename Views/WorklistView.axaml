@@ -2061,6 +2061,27 @@
           <TextBlock Text="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.BuyWarning}"
                      IsVisible="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.HasBuyWarning}"
                      FontSize="10" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" MaxWidth="560"/>
+
+          <!-- Minerals, ice products and gas bought as ore, ice or compressed gas when cheaper
+               delivered (RefineBuyPlanner). -->
+          <CheckBox Margin="0 6 0 0" FontSize="11"
+                    Content="{x:Static loc:WorklistText.BuyRefined}"
+                    IsChecked="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.BuyRefined}"
+                    ToolTip.Tip="{x:Static loc:WorklistText.TipBuyRefined}"/>
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="22 0 0 0"
+                      IsEnabled="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.BuyRefined}">
+            <TextBlock Text="{x:Static loc:WorklistText.BuyHaulCost}" Classes="fieldLabel" VerticalAlignment="Center"/>
+            <TextBox Width="80" FontSize="11"
+                     Text="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.BuyHaulIskPerM3}"
+                     ToolTip.Tip="{x:Static loc:WorklistText.TipBuyHaulCost}"/>
+            <TextBlock Text="{x:Static loc:WorklistText.BuyHaulUnit}" Classes="fieldLabel" VerticalAlignment="Center"/>
+            <TextBlock Text="{x:Static loc:WorklistText.LeftoverValue}" Classes="fieldLabel" VerticalAlignment="Center"
+                       Margin="16 0 0 0"/>
+            <TextBox Width="50" FontSize="11"
+                     Text="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.LeftoverValuePercent}"
+                     ToolTip.Tip="{x:Static loc:WorklistText.TipLeftoverValue}"/>
+            <TextBlock Text="{x:Static loc:WorklistText.LeftoverValueUnit}" Classes="fieldLabel" VerticalAlignment="Center"/>
+          </StackPanel>
         </StackPanel>
 
         <Grid Grid.Row="2" ColumnDefinitions="*,180,180,Auto" RowDefinitions="Auto,Auto" Margin="0 0 0 6">

@@ -1050,6 +1050,22 @@ public class App : Application
                     """);
                 // The reprocessing value came later; a database from before gets the column here.
                 try { db.Database.ExecuteSqlRaw("""ALTER TABLE "TypePriceSnapshots" ADD COLUMN "ReprocessValue" REAL"""); } catch { }
+                // …and the acquisition cost after that.
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "TypePriceSnapshots" ADD COLUMN "AcquisitionCost" REAL"""); } catch { }
+
+                // What our own purchases paid per unit over the acquisition period; rebuilt whole
+                // before each daily price snapshot (AcquisitionCosts).
+                db.Database.ExecuteSqlRaw("""
+                    CREATE TABLE IF NOT EXISTS "AcquisitionCosts" (
+                        "TypeId"    INTEGER NOT NULL PRIMARY KEY,
+                        "UnitCost"  REAL    NOT NULL DEFAULT 0,
+                        "Units"     INTEGER NOT NULL DEFAULT 0,
+                        "TotalCost" REAL    NOT NULL DEFAULT 0,
+                        "Purchases" INTEGER NOT NULL DEFAULT 0,
+                        "Days"      INTEGER NOT NULL DEFAULT 30,
+                        "UpdatedAt" TEXT    NOT NULL DEFAULT ''
+                    )
+                    """);
 
                 // Order Tracker — user-entered outgoing orders.
                 db.Database.ExecuteSqlRaw("""
@@ -1952,9 +1968,13 @@ public class App : Application
                         "ActiveCount" INTEGER NOT NULL DEFAULT 0,
                         "SampleDays"  INTEGER NOT NULL DEFAULT 0,
                         "UpdatedAt"   TEXT    NOT NULL DEFAULT '',
+                        "ContractCount30" INTEGER,
                         PRIMARY KEY ("TypeId")
                     )
                     """);
+                // Null on the rows already there; the contract price check lets those through
+                // until the next rebuild counts them.
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "ContractPrices" ADD COLUMN "ContractCount30" INTEGER"""); } catch { }
                 db.Database.ExecuteSqlRaw("""
                     CREATE TABLE IF NOT EXISTS "ContractBpcPrices" (
                         "TypeId"      INTEGER NOT NULL,
@@ -1966,9 +1986,12 @@ public class App : Application
                         "ActiveCount" INTEGER NOT NULL DEFAULT 0,
                         "SampleDays"  INTEGER NOT NULL DEFAULT 0,
                         "UpdatedAt"   TEXT    NOT NULL DEFAULT '',
+                        "ContractCount30" INTEGER,
                         PRIMARY KEY ("TypeId","Me")
                     )
                     """);
+                // Contracts seen in the averaging period, for the minimum; null until the next pass.
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "ContractBpcPrices" ADD COLUMN "ContractCount30" INTEGER"""); } catch { }
                 // Fallback price for a BPC nobody has listed lately. Both nullable, and the table is
                 // rebuilt on the next contract pass, so an existing database needs no backfill.
                 try { db.Database.ExecuteSqlRaw("""ALTER TABLE "ContractBpcPrices" ADD COLUMN "LastPerRun" TEXT"""); } catch { }
@@ -3393,11 +3416,31 @@ public class App : Application
                         "FilterLowballBuyOrders"     INTEGER NOT NULL DEFAULT 1,
                         "LowballBuyOrderThresholdPct" REAL   NOT NULL DEFAULT 25.0,
                         "PurchaseWhenCheaper"        INTEGER NOT NULL DEFAULT 0,
-                        "PurchaseThresholdPct"       REAL    NOT NULL DEFAULT 100.0
+                        "PurchaseThresholdPct"       REAL    NOT NULL DEFAULT 100.0,
+                        "ContractAverageDays"        INTEGER NOT NULL DEFAULT 30,
+                        "ContractCheckEnabled"       INTEGER NOT NULL DEFAULT 1,
+                        "ContractCheckPct"           REAL    NOT NULL DEFAULT 50.0,
+                        "ContractMinCountEnabled"    INTEGER NOT NULL DEFAULT 1,
+                        "ContractMinCount"           INTEGER NOT NULL DEFAULT 3,
+                        "NetWorthBuildCapEnabled"    INTEGER NOT NULL DEFAULT 1,
+                        "NetWorthBuildCapPct"        REAL    NOT NULL DEFAULT 50.0,
+                        "AcquisitionDays"            INTEGER NOT NULL DEFAULT 30,
+                        "IgnoreContractPrices"       INTEGER NOT NULL DEFAULT 0
                     )
                     """);
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "AcquisitionDays" INTEGER NOT NULL DEFAULT 30"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "IgnoreContractPrices" INTEGER NOT NULL DEFAULT 0"""); } catch { }
                 try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "PurchaseWhenCheaper" INTEGER NOT NULL DEFAULT 0"""); } catch { }
                 try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "PurchaseThresholdPct" REAL NOT NULL DEFAULT 100.0"""); } catch { }
+                // The contract price check and the Net Worth build-cost cap: both on for everyone,
+                // existing installs included (the user's call, 2026-11-30).
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "ContractCheckEnabled" INTEGER NOT NULL DEFAULT 1"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "ContractCheckPct" REAL NOT NULL DEFAULT 50.0"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "ContractMinCount" INTEGER NOT NULL DEFAULT 3"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "ContractMinCountEnabled" INTEGER NOT NULL DEFAULT 1"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "ContractAverageDays" INTEGER NOT NULL DEFAULT 30"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "NetWorthBuildCapEnabled" INTEGER NOT NULL DEFAULT 1"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "NetWorthBuildCapPct" REAL NOT NULL DEFAULT 50.0"""); } catch { }
 
                 // Seed default region price sources on first run: The Forge and Domain,
                 // all stations, high/low order filtering at 1%. Both rows evaluate their
@@ -3525,12 +3568,20 @@ public class App : Application
                     INSERT INTO "MarketDefaultSettings"
                         ("Id", "AssetValueConfigId", "AssetValuePriceType", "ManufacturingConfigId", "ManufacturingPriceType",
                          "MissingPriceMarkupPct", "FilterLowballBuyOrders", "LowballBuyOrderThresholdPct",
-                         "PurchaseWhenCheaper", "PurchaseThresholdPct")
+                         "PurchaseWhenCheaper", "PurchaseThresholdPct",
+                         "ContractAverageDays", "ContractCheckEnabled", "ContractCheckPct",
+                         "ContractMinCountEnabled", "ContractMinCount",
+                         "NetWorthBuildCapEnabled", "NetWorthBuildCapPct", "AcquisitionDays",
+                         "IgnoreContractPrices")
                     SELECT 1,
                            (SELECT "Id" FROM "MarketPricingConfigs" WHERE "LocationId" = 10000002 LIMIT 1), 'Sell',
                            (SELECT "Id" FROM "MarketPricingConfigs" WHERE "LocationId" = 10000002 LIMIT 1), 'Sell',
                            15.0, 1, 10.0,
-                           0, 100.0
+                           0, 100.0,
+                           30, 1, 50.0,
+                           1, 3,
+                           1, 50.0, 30,
+                           0
                     WHERE NOT EXISTS (SELECT 1 FROM "MarketDefaultSettings")
                     """);
 

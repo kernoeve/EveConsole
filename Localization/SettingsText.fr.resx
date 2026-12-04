@@ -4132,4 +4132,58 @@ L'application va redémarrer.</value>
   <data name="ChatIntelAskedWorker" xml:space="preserve">
     <value>Le PC qui effectue le travail en arrière-plan a été invité à réanalyser l&apos;historique : seul ce PC analyse le renseignement. Sa progression apparaît dans Processus d'arrière-plan.</value>
   </data>
+  <data name="ContractCheckLabel" xml:space="preserve">
+    <value>Utiliser la moyenne des contrats quand le contrat le moins cher dépasse de plus de</value>
+  </data>
+  <data name="ContractCheckAboveAverage" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="TipContractCheck" xml:space="preserve">
+    <value>Empêche un seul contrat trop cher de fixer la valeur d'un objet. S'applique partout où les prix des contrats servent : valeur des biens, valeur nette, coûts de fabrication, estimations. Désactivé : le contrat le moins cher tel quel.</value>
+  </data>
+  <data name="ContractMinCountLabel" xml:space="preserve">
+    <value>Ne compter le prix de contrat d'un objet qu'après</value>
+  </data>
+  <data name="ContractMinCountUnit" xml:space="preserve">
+    <value>contrats différents sur cette période</value>
+  </data>
+  <data name="ContractMinCountNote" xml:space="preserve">
+    <value>Une annonce isolée est sa propre moyenne ; seul ceci l'écarte. S'applique aussi aux copies de plans.</value>
+  </data>
+  <data name="NetWorthBuildCapLabel" xml:space="preserve">
+    <value>Valeur nette : valoriser les objets au plus au coût de fabrication +</value>
+  </data>
+  <data name="NetWorthBuildCapNote" xml:space="preserve">
+    <value>Valeur nette uniquement. Les objets sans coût de fabrication gardent leur valeur de marché.</value>
+  </data>
+  <data name="TipNetWorthBuildCap" xml:space="preserve">
+    <value>Quand un objet fabricable a un prix de marché ou de contrat qui dépasse son coût de fabrication de plus de ce pourcentage, la valeur nette le compte au coût de fabrication plus ce pourcentage. L'explorateur de biens et les autres écrans affichent toujours la valeur de marché.</value>
+  </data>
+  <data name="ContractAverageDaysLabel" xml:space="preserve">
+    <value>Période de la moyenne des contrats :</value>
+  </data>
+  <data name="ContractAverageDaysUnit" xml:space="preserve">
+    <value>jours</value>
+  </data>
+  <data name="ContractAverageDaysNote" xml:space="preserve">
+    <value>La moyenne et le nombre de contrats ci-dessous portent tous deux sur cette période. S'applique à la prochaine mise à jour des prix des contrats, toutes les 30 minutes.</value>
+  </data>
+  <data name="TipContractMinCount" xml:space="preserve">
+    <value>Désactivé : le prix de contrat d'un objet compte dès son premier contrat.</value>
+  </data>
+  <data name="AcquisitionDaysLabel" xml:space="preserve">
+    <value>Période du coût d'acquisition :</value>
+  </data>
+  <data name="AcquisitionDaysNote" xml:space="preserve">
+    <value>Ce que nous avons payé par unité : nos achats sur le marché et nos contrats d'un seul objet sur cette période, ISK totaux divisés par les unités totales. Le minerai, la glace et le gaz compressé achetés comptent aussi pour ce qu'ils donnent au raffinage (90,63 % de raffinage, 95 % de décompression du gaz), leur prix réparti entre les produits selon leur valeur marchande. Les achats entre nos propres personnages et corporations ne comptent pas.</value>
+  </data>
+  <data name="IgnoreContractPricesLabel" xml:space="preserve">
+    <value>Ne pas utiliser les prix des contrats à la place des prix du marché</value>
+  </data>
+  <data name="IgnoreContractPricesNote" xml:space="preserve">
+    <value>Les prix des contrats sont toujours calculés et gardés dans l'historique : rien n'est perdu en le désactivant.</value>
+  </data>
+  <data name="TipIgnoreContractPrices" xml:space="preserve">
+    <value>Les objets sans prix de marché ne sont plus valorisés à leur prix de contrat : valeur des biens, valeur nette, estimations, valeurs LP et de la liste de tâches se rabattent sur le coût de fabrication, ou sur rien. Les copies de plans gardent leurs prix de contrat, faute de prix de marché.</value>
+  </data>
 </root>

@@ -4132,4 +4132,58 @@ La aplicación se reiniciará.</value>
   <data name="ChatIntelAskedWorker" xml:space="preserve">
     <value>Se ha pedido al PC que hace el trabajo en segundo plano que vuelva a analizar el historial: solo ese PC analiza la inteligencia. Su progreso aparece en Procesos en segundo plano.</value>
   </data>
+  <data name="ContractCheckLabel" xml:space="preserve">
+    <value>Usar la media de contratos cuando el contrato más barato esté más de un</value>
+  </data>
+  <data name="ContractCheckAboveAverage" xml:space="preserve">
+    <value>% por encima</value>
+  </data>
+  <data name="TipContractCheck" xml:space="preserve">
+    <value>Evita que un solo contrato con un precio excesivo fije el valor de un objeto. Se aplica allí donde se usan precios de contratos: valor de activos, patrimonio neto, costes de fabricación, tasaciones. Desactivado: el contrato más barato tal cual.</value>
+  </data>
+  <data name="ContractMinCountLabel" xml:space="preserve">
+    <value>Contar el precio de contrato de un objeto solo tras</value>
+  </data>
+  <data name="ContractMinCountUnit" xml:space="preserve">
+    <value>contratos distintos en ese periodo</value>
+  </data>
+  <data name="ContractMinCountNote" xml:space="preserve">
+    <value>Un anuncio único es su propia media; solo esto lo detecta. También se aplica a las copias de planos.</value>
+  </data>
+  <data name="NetWorthBuildCapLabel" xml:space="preserve">
+    <value>Patrimonio neto: valorar los objetos como máximo a coste de fabricación +</value>
+  </data>
+  <data name="NetWorthBuildCapNote" xml:space="preserve">
+    <value>Solo patrimonio neto. Los objetos sin coste de fabricación conservan su valor de mercado.</value>
+  </data>
+  <data name="TipNetWorthBuildCap" xml:space="preserve">
+    <value>Cuando un objeto fabricable tiene un precio de mercado o de contrato que supera su coste de fabricación en más de este porcentaje, el patrimonio neto lo cuenta a coste de fabricación más este porcentaje. El explorador de activos y otras pantallas siguen mostrando el valor de mercado.</value>
+  </data>
+  <data name="ContractAverageDaysLabel" xml:space="preserve">
+    <value>Periodo de la media de contratos:</value>
+  </data>
+  <data name="ContractAverageDaysUnit" xml:space="preserve">
+    <value>días</value>
+  </data>
+  <data name="ContractAverageDaysNote" xml:space="preserve">
+    <value>La media y el número de contratos de abajo se calculan sobre este periodo. Se aplica desde la próxima actualización de precios de contratos, cada 30 minutos.</value>
+  </data>
+  <data name="TipContractMinCount" xml:space="preserve">
+    <value>Desactivado: el precio de contrato de un objeto cuenta desde su primer contrato.</value>
+  </data>
+  <data name="AcquisitionDaysLabel" xml:space="preserve">
+    <value>Periodo del coste de adquisición:</value>
+  </data>
+  <data name="AcquisitionDaysNote" xml:space="preserve">
+    <value>Lo que pagamos por unidad: nuestras compras en el mercado y contratos de un solo objeto en este periodo, ISK totales entre unidades totales. El mineral, el hielo y el gas comprimido que compramos también cuentan para lo que producen al refinarse (90,63 % de refinado, 95 % de descompresión de gas), repartiendo su precio entre los resultados según su valor de mercado. No cuentan las compras entre nuestros propios personajes y corporaciones.</value>
+  </data>
+  <data name="IgnoreContractPricesLabel" xml:space="preserve">
+    <value>No usar precios de contratos en lugar de precios de mercado</value>
+  </data>
+  <data name="IgnoreContractPricesNote" xml:space="preserve">
+    <value>Los precios de contratos se siguen calculando y guardando en el historial, así que al desactivarlo no se pierde nada.</value>
+  </data>
+  <data name="TipIgnoreContractPrices" xml:space="preserve">
+    <value>Los objetos sin precio de mercado dejan de valorarse a su precio de contrato: el valor de activos, el patrimonio neto, las tasaciones y los valores de LP y de la lista de tareas pasan al coste de fabricación o a ninguno. Las copias de planos conservan sus precios de contrato, pues no tienen precio de mercado.</value>
+  </data>
 </root>
