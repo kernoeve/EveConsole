@@ -330,7 +330,10 @@ public static class SqlExtractor
         // ignored, so they are declared unusable instead.
         if (HoleInsideLiteral(work))
             return (sql, 0, "a hole sits inside a string literal");
-        if (Regex.IsMatch(work, @"[\w""]\s*\.\s*\$\d+|\$\d+\s*\."))
+        // ⚠️ Quoted too: a."{column}" becomes a."$1", which PostgreSQL reads as a column named
+        // "$1" and reports as missing (EntityBrowserService's kills query, which splices the
+        // attacker and victim columns in that way).
+        if (Regex.IsMatch(work, @"[\w""]\s*\.\s*\$\d+|\$\d+\s*\.|""\$\d+"""))
             return (sql, 0, "a hole is used as an identifier, not a value");
         if (Regex.IsMatch(work, @"\$\d+\s*\(|\bAS\s+\$\d+|\bFROM\s+\$\d+|\bJOIN\s+\$\d+",
                           RegexOptions.IgnoreCase))
