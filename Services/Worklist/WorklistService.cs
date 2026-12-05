@@ -888,6 +888,21 @@ public class WorklistService(
         // The table is an hour or two of ticks: read whole, and old ones let go of on the way.
         var marks = await db.HaulMarks.ToListAsync(ct);
         db.HaulMarks.RemoveRange(marks.Where(m => now - m.PickedAt > HaulLag.KeepFor));
+        marks = [.. marks.Where(m => now - m.PickedAt <= HaulLag.KeepFor)];
+
+        // ⚠️ Only what is aboard is put down. A pick-up the pilot's poll has since shown never came
+        // aboard — ticked and not flown — is let go of, and one partly aboard keeps only that part:
+        // a drop-off that settled it as well as the real one delivered the goods twice, and planned
+        // the second lot onward from where it never was (HaulLag.AboardAsync).
+        var aboard = await HaulLag.AboardAsync(db, marks, ct);
+        foreach (var m in marks.Where(m => m.DeliveredAt is null && !m.FromHold).ToList())
+        {
+            var held = aboard.GetValueOrDefault(m.Id);
+            if (held >= m.Units) continue;
+            if (held > 0) { m.Units = held; continue; }
+            db.HaulMarks.Remove(m);
+            marks.Remove(m);
+        }
 
         // Who holds this item at a site, largest first. A job's output delivered since the asset
         // poll is in nobody's hangar yet as far as the snapshot knows; the pilot stands in for it.
