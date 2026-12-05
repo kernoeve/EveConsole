@@ -199,6 +199,59 @@ public static class HaulLag
     }
 
     /// <summary>
+    /// How much of each open pick-up in <paramref name="marks"/> is aboard, by mark id, as the plan reads the hold
+    /// (<see cref="BasisAsync"/>): the pilot's hold now, shared out among their open pick-ups newest first. A pick-up
+    /// with none aboard is absent. A pilot whose ship has not been polled has all of theirs aboard: the ticks alone.
+    ///
+    /// <para>⚠️ A pick-up the polls have since shown never came aboard must not be put down. Ticked at 22:51 on
+    /// 4 December 2026 and not flown, 1,500 capacitor units stayed on the shelf and out of the hold in both polls at
+    /// 23:04; flown at 23:21 and ticked again, the drop-off at 23:30 settled the oldest pick-up first — the one that
+    /// never happened — and then, still on the list, the real one: 3,000 delivered where 1,500 were, and the 1,500
+    /// that were not there planned onward as a haul of their own.</para>
+    /// </summary>
+    internal static async Task<Dictionary<long, long>> AboardAsync(
+        AppDbContext db, IReadOnlyCollection<HaulMark> marks, CancellationToken ct)
+    {
+        var open = marks.Where(m => m.DeliveredAt is null && !m.FromHold).ToList();
+        if (open.Count == 0) return [];
+
+        var pilots = open.Select(m => m.PilotId).Distinct().ToList();
+        var ships  = (await db.CharacterStatuses.AsNoTracking()
+                .Where(s => pilots.Contains(s.CharacterId))
+                .Select(s => new { s.CharacterId, s.ShipItemId })
+                .ToListAsync(ct))
+            .ToDictionary(s => s.CharacterId, s => s.ShipItemId);
+        var clocks  = await AssetClocksAsync(db, ct);
+        var shipIds = ships.Values.OfType<long>().Distinct().ToList();
+        var cargo   = shipIds.Count == 0 ? [] : await ShipCargoAsync(db, shipIds, ct);
+
+        var aboard = new Dictionary<long, long>();
+        foreach (var p in pilots)
+        {
+            var mine = marks.Where(m => m.PilotId == p).ToList();
+            if (ships.GetValueOrDefault(p) is not { } ship || !clocks.TryGetValue(p, out var polled))
+            {
+                foreach (var m in open.Where(m => m.PilotId == p)) aboard[m.Id] = m.Units;
+                continue;
+            }
+
+            var hold = HoldNow(cargo.Where(c => c.Ship == ship), mine, polled);
+            foreach (var g in open.Where(m => m.PilotId == p).GroupBy(m => m.TypeId))
+            {
+                var left = Math.Max(0, hold.GetValueOrDefault(g.Key));
+                foreach (var m in g.OrderByDescending(m => m.PickedAt).ThenByDescending(m => m.Id))
+                {
+                    var take = Math.Min(left, m.Units);
+                    if (take <= 0) break;
+                    aboard[m.Id] = take;
+                    left -= take;
+                }
+            }
+        }
+        return aboard;
+    }
+
+    /// <summary>
     /// A pilot's hold by type: the ship's cargo in their asset poll, plus what has been picked up since, less what has
     /// been put down since.
     ///
