@@ -103,26 +103,26 @@
 
   <ItemGroup>
     <!-- Avalonia UI -->
-    <PackageReference Include="Avalonia" Version="11.3.22" />
-    <PackageReference Include="Avalonia.Desktop" Version="11.3.22" />
+    <PackageReference Include="Avalonia" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
     <!-- The platform the headless worker and the Windows service run on: a dispatcher and no
          display. See Program.BuildWorkerApp — the desktop platform opens an X11 display on
          Linux, which a container or a server with no desktop does not have. -->
-    <PackageReference Include="Avalonia.Headless" Version="11.3.22" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.22" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Headless" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
     <PackageReference Include="Avalonia.ReactiveUI" Version="11.3.9" />
     <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.13" />
     <!-- Avalonia's own colour picker, pinned to the same version as the rest of Avalonia.
          Added for the "Custom" option on ColorField; the curated palette covers the common
          cases and this covers everything else. -->
-    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="11.3.23" />
     <PackageReference Include="KokoroSharp.CPU" Version="0.6.7" />
-    <PackageReference Include="PiperSharp" Version="1.0.6" />
+    <PackageReference Include="PiperSharp" Version="1.0.7" />
 
     <!-- MVVM / Reactive -->
-    <PackageReference Include="ReactiveUI" Version="20.1.1" />
-    <PackageReference Include="SharpCompress" Version="0.50.3" />
+    <PackageReference Include="ReactiveUI" Version="20.4.1" />
+    <PackageReference Include="SharpCompress" Version="0.50.12" />
 
     <!-- HTTP / JSON: System.Net.Http.Json comes with the shared framework, and .NET 10's NuGet
          asks for the package reference to go (NU1510). -->
@@ -139,44 +139,44 @@
          above: the API throws PlatformNotSupportedException off Windows and every call site is
          gated on OperatingSystem.IsWindows(), but a runtime guard does not remove the
          compile-time reference. -->
-    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.12" />
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.16" />
     <!-- Microsoft.Win32.Registry is not referenced: it is part of the shared framework on every
          target, so unlike ProtectedData it cannot drop out of the graph, and .NET 10's NuGet asks
          for the package reference to go (NU1510). -->
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.12" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
 
     <!-- SQLite / EF Core -->
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.12" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
     <!-- ⚠️ Unconditioned, and must stay that way. Npgsql is cross-platform and everything
          using it — AppDb, DatabaseCopyService, PgDump/PgRestore, SingleInstance — compiles on every
          target. Sitting in the Windows-only group above, it took the linux-x64 build down with
          12 CS0246s while the Windows build stayed green. -->
-    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.3" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.12">
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
       <PrivateAssets>all</PrivateAssets>
     </PackageReference>
-    <PackageReference Include="Velopack" Version="1.2.0" />
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <!-- YAML (SDE parsing) -->
-    <PackageReference Include="YamlDotNet" Version="15.1.2" />
+    <PackageReference Include="YamlDotNet" Version="15.3.0" />
 
     <!-- Dependency Injection -->
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.12" />
-    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.12" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.12" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" />
 
     <!-- Audio playback for alarms and TTS.
          ⚠️ There is no VideoLAN.LibVLC.Linux on nuget — a comment here used to say to add
          one for Linux builds, and it has never existed. VideoLAN ships native packages for
          Windows, Android, iOS and macOS only; on Linux LibVLCSharp loads the system libvlc, so
          the distro package is the dependency (apt: libvlc-dev, or vlc). -->
-    <PackageReference Include="LibVLCSharp" Version="3.9.1" />
+    <PackageReference Include="LibVLCSharp" Version="3.10.2" />
 
     <!-- Cross-platform microphone recording (includes win-x64, linux-x64, osx runtimes) -->
     <PackageReference Include="PortAudioSharp2" Version="1.0.6" />
 
     <!-- Opus for Mumble voice, and the SRV lookups that find a Jabber server. -->
-    <PackageReference Include="Concentus" Version="2.2.2" />
+    <PackageReference Include="Concentus" Version="2.2.3" />
     <PackageReference Include="DnsClient" Version="1.8.0" />
 
     <!-- WebRTC's echo canceller for Mumble voice, with its native libraries. The wrapper is all that is called: the audio
@@ -187,7 +187,7 @@
     <!-- Markdown parsing for the agent's document tabs. Parser only — the rendering into themed
          Avalonia controls is ours, in Views/MarkdownRenderer.cs, so reports follow the palette
          rather than arriving with a stylesheet of their own. Pure managed, no natives. -->
-    <PackageReference Include="Markdig" Version="0.41.3" />
+    <PackageReference Include="Markdig" Version="0.45.0" />
 
     <!-- Local Whisper STT.
          ⚠️ Whisper.net.Runtime.Linux does not exist either, and is not needed: the main
@@ -201,7 +201,7 @@
     <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
 
     <!-- Charting -->
-    <PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.0.5" />
+    <PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.2.0" />
   </ItemGroup>
 
   <!-- Developer tooling lives under tools/ with its own project files. This csproj sits at the
