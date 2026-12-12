@@ -5,9 +5,17 @@
 <p align="center"><em>A local-first, free, open-source desktop companion for EVE Online.</em></p>
 
 <p align="center">
-  🌐 <strong><a href="https://eveconsole.com/">Website</a></strong> ·
-  📖 <strong><a href="https://docs.eveconsole.com/">Documentation</a></strong> ·
-  💬 <strong><a href="https://discord.gg/H6NaAjJMar">Discord</a></strong>
+  <a href="https://eveconsole.com/"><img src="https://img.shields.io/badge/Website-eveconsole.com-0b7285?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Website"></a>
+  <a href="https://docs.eveconsole.com/"><img src="https://img.shields.io/badge/Docs-docs.eveconsole.com-1f6feb?style=for-the-badge&logo=readthedocs&logoColor=white" alt="Documentation"></a>
+  <a href="https://discord.gg/H6NaAjJMar"><img src="https://img.shields.io/badge/Discord-Join-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Discord"></a>
+  <a href="https://youtube.com/@EVEConsole"><img src="https://img.shields.io/badge/YouTube-%40EVEConsole-FF0000?style=for-the-badge&logo=youtube&logoColor=white" alt="YouTube"></a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/kernoeve/EveConsole/actions/workflows/develop-build.yml"><img src="https://github.com/kernoeve/EveConsole/actions/workflows/develop-build.yml/badge.svg?branch=develop" alt="Build"></a>
+  <a href="https://github.com/kernoeve/EveConsole/releases/latest"><img src="https://img.shields.io/github/v/release/kernoeve/EveConsole?include_prereleases&sort=semver&label=release" alt="Latest release"></a>
+  <a href="https://github.com/kernoeve/EveConsole/releases"><img src="https://img.shields.io/github/downloads/kernoeve/EveConsole/total?label=downloads" alt="Downloads"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/kernoeve/EveConsole" alt="License"></a>
 </p>
 
 **EVE Console** is a desktop companion app for [EVE Online](https://www.eveonline.com/), running locally on the players system.  Ultimately I run many tools for my day to date activities in Eve (i.e., Ravworks, jEveAssets, Excel, etc.), and was looking for a single tool, where all of my data stayed local, and was completely free with source.  While the tool does not do everything today, it does the things I need it to do.  There is an AI agent integrated into the application, and it was added as I needed to play around with it to get some better familiarity in agent integration for my job, so we ended up with it in this tool.  It does have access to view all of the data in the tools DB, so possibly can answer questions that the UI is not setup to do.  Agent does come with optional TTS and voice input.  Included a number of both external paid options, as well as local alternatives to provide a variety of options, and also for me to get a little exposure with each.  That all being said, it will not be active unless you actually set it up, so you can ignore it if you choose.
