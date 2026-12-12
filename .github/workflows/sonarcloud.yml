@@ -46,15 +46,16 @@ jobs:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       # The check programs that reach EveConsole.dll and need nothing outside this runner: the
       # Windows job of pr-build.yml without LocCheck and NoticesCheck, which do not load the app
-      # (NoticesCheck also restores from nuget.org for every release platform), plus SdeUndoCheck
-      # and StartupSmoke (the real App started headless on a fresh data folder). The PostgreSQL
-      # checks need a server and stay in pr-build.yml's linux job.
+      # (NoticesCheck also restores from nuget.org for every release platform), plus SdeUndoCheck,
+      # StartupSmoke (the real App started headless on a fresh data folder) and UiCheck (that App's
+      # screens opened and used). The PostgreSQL checks need a server and stay in pr-build.yml's
+      # linux job.
       COVERAGE_CHECKS: >-
         FreshInstallCheck UpgradeCheck AgentContextCheck AgentStreamCheck WebThemesCheck
         PiEngineCheck WorklistRankCheck WorklistBuyListCheck StoreNeedCheck SalesSummaryCheck
         StructureTaskCheck BattleReportCheck LinkedCharactersCheck SlackRichCheck
         ClientLayoutCheck JabberCheck MumbleCheck IrcCheck IntelCheck SdeUndoCheck StartupSmoke
-        LogisticsGeneratorCheck
+        LogisticsGeneratorCheck UiCheck
     defaults:
       run:
         shell: pwsh

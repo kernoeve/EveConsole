@@ -1,0 +1,492 @@
+using System.Diagnostics;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Styling;
+using Avalonia.VisualTree;
+using EveConsole.Localization;
+using EveConsole.Models;
+using EveConsole.Services;
+using EveConsole.ViewModels;
+using EveConsole.Views;
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  Scenarios: screens used for real, on data made up for the purpose.
+//
+//  Each seeds what it needs through the app's own database factory once the app is up, then
+//  drives the screen through its controls (buttons clicked, text typed, rows selected, headers
+//  clicked) and checks what the view model holds and what the window draws. Every name and id
+//  here is invented: ids in ranges the game does not use, names that say "Harness".
+//
+//  To add one: write an async method, give it a comment saying what behaviour it guards, and
+//  list it in RunAsync. The helpers are in Harness.cs.
+// ─────────────────────────────────────────────────────────────────────────────
+
+static class Scenarios
+{
+    public static async Task RunAsync()
+    {
+        Console.WriteLine();
+        Console.WriteLine("scenarios");
+        await Run("theme from the title bar", ThemeFromTitleBar);
+        await Run("settings appearance", SettingsAppearance);
+        await Run("settings tabs", SettingsTabs);
+        await Run("alarms add", AlarmsAdd);
+        await Run("stores add and rename", StoresAddAndRename);
+        await Run("item browser search", ItemBrowserSearch);
+        await Run("corp activity income sort", CorpActivityIncomeSort);
+        await Run("worklist task", WorklistTask);
+        await Run("fitting new fit and EFT", FittingNewFitAndEft);
+    }
+
+    private static async Task Run(string name, Func<Task> body)
+    {
+        Check.Where = name;
+        var clock = Stopwatch.StartNew();
+        var checksBefore = Check.Count;
+        var failuresBefore = Check.Failures.Count;
+        try
+        {
+            await AppLog.MarkAsync();
+            await body();
+            await Ui.Settle();
+            await AppLog.ExpectNoneAsync(name);
+        }
+        catch (Exception ex)
+        {
+            Check.Fail($"threw: {ex.GetType().Name}: {ex.Message}\n{ex.StackTrace}");
+        }
+        // A dialog left open by a failure must not block the next scenario.
+        foreach (var w in Ui.Windows.Where(w => w is not MainWindow)) w.Close();
+        await Ui.Settle();
+        var bad = Check.Failures.Count - failuresBefore;
+        Console.WriteLine($"  {name,-28} {Check.Count - checksBefore,3} checks  {(bad == 0 ? "ok" : $"{bad} failure(s)"),-14} {clock.Elapsed.TotalSeconds,5:0.0} s");
+    }
+
+    private static bool IsLight(ThemeVariant v) => v == ThemeVariant.Light || v.InheritVariant == ThemeVariant.Light;
+
+    // ── Theme from the title bar ─────────────────────────────────────────────
+    // Guards the theme menu on the title bar: picking a theme repaints the whole window at once
+    // (the palette is resources every view takes dynamically), the button names the theme worn,
+    // and picking the first one again puts everything back.
+    private static async Task ThemeFromTitleBar()
+    {
+        Check.Equal("dark", ThemeService.Current, "a first run's theme");
+        var nav = new PixelRect(10, 300, 170, 400);   // the navigation column
+        await Ui.Settle(200);
+        var darkBrightness = Ui.Brightness(Ui.Main, nav);
+
+        var button = Ui.Named<Button>(Ui.Main, "ThemeButton");
+        if (!Check.That(button is not null, "no theme button on the title bar")) return;
+        Check.That(Ui.TextOf(button!).Contains(ShellText.ThemeDark), $"the theme button reads '{Ui.TextOf(button!)}', not '{ShellText.ThemeDark}'");
+
+        await Ui.Click(button, "theme button");
+        await Ui.Expect(() => Ui.OpenMenuItem(ShellText.ThemeLight) is not null, "the theme menu did not open with a Light entry");
+        await Ui.Click(Ui.OpenMenuItem(ShellText.ThemeLight), "Light on the theme menu");
+
+        Check.Equal("light", ThemeService.Current, "theme after picking Light");
+        Check.That(IsLight(Application.Current!.ActualThemeVariant), $"the app's theme variant is {Application.Current.ActualThemeVariant}");
+        await Ui.Settle(200);
+        var lightBrightness = Ui.Brightness(Ui.Main, nav);
+        Check.That(lightBrightness > darkBrightness + 60,
+                   $"the window did not get lighter: brightness {darkBrightness:0} dark, {lightBrightness:0} light");
+        Check.That(Ui.TextOf(button!).Contains(ShellText.ThemeLight), $"the theme button reads '{Ui.TextOf(button!)}' after picking Light");
+        Ui.Shot(Ui.Main, "scenario-theme-light");
+
+        await Ui.Click(button, "theme button again");
+        await Ui.Expect(() => Ui.OpenMenuItem(ShellText.ThemeDark) is not null, "the theme menu did not open again");
+        await Ui.Click(Ui.OpenMenuItem(ShellText.ThemeDark), "Dark on the theme menu");
+        Check.Equal("dark", ThemeService.Current, "theme after picking Dark again");
+        await Ui.Settle(200);
+        var back = Ui.Brightness(Ui.Main, nav);
+        Check.That(Math.Abs(back - darkBrightness) < 8, $"the window is not as dark as it was: brightness {darkBrightness:0} before, {back:0} now");
+    }
+
+    // ── Settings: theme and language ─────────────────────────────────────────
+    // Guards Settings → Other: the theme chosen there is worn at once (title bar included), and
+    // choosing another language says a restart is needed, and choosing the one shown says not.
+    private static async Task SettingsAppearance()
+    {
+        var settings = await OpenSettingsAsync(SettingsText.TabOther);
+        if (settings is null) return;
+        var other = ((SettingsViewModel)settings.DataContext!).OtherVm;
+
+        var themeBox = Ui.Find<ComboBox>(settings, c => c.IsEffectivelyVisible && ReferenceEquals(c.ItemsSource, other.Themes));
+        if (!Check.That(themeBox is not null, "no theme drop-down on Settings → Other")) return;
+        Check.That(themeBox!.SelectedItem is ThemeChoice { Key: "dark" }, "the theme drop-down does not show the theme worn");
+
+        await Ui.Select(themeBox, other.Themes.First(t => t.Key == "blue-light"));
+        Check.Equal("blue-light", ThemeService.Current, "theme after choosing it in Settings");
+        Check.That(IsLight(Application.Current!.ActualThemeVariant), "a light tint did not make the app light");
+        Check.That(Ui.TextOf(Ui.Named<Button>(Ui.Main, "ThemeButton")!).Contains(ShellText.ThemeBlueLight),
+                   "the title bar does not name the theme chosen in Settings");
+        Ui.Shot(settings, "scenario-settings-blue-light");
+
+        // Language: the note offering a restart shows only while a language not on screen is chosen.
+        var languageBox = Ui.Find<ComboBox>(settings, c => c.IsEffectivelyVisible && ReferenceEquals(c.ItemsSource, other.LanguageChoices));
+        if (!Check.That(languageBox is not null, "no language drop-down on Settings → Other")) return;
+        bool NoteShown() => Ui.TextBlock(settings, SettingsText.LanguageRestartNote) is not null;
+        var original = languageBox!.SelectedItem;
+        Check.That(!NoteShown(), "the restart note shows before any language was chosen");
+
+        var another = other.LanguageChoices.FirstOrDefault(l => l.Code is not ("" or "en"));
+        if (Check.That(another is not null, "no language other than English is offered"))
+        {
+            await Ui.Select(languageBox, another);
+            Check.That(other.LanguageNeedsRestart, $"choosing {another!.Name} does not ask for a restart");
+            Check.That(NoteShown(), "the restart note is not shown after choosing another language");
+            Ui.Shot(settings, "scenario-settings-language-restart");
+
+            await Ui.Select(languageBox, other.LanguageChoices.First(l => l.Code == "en"));
+            Check.That(!other.LanguageNeedsRestart && !NoteShown(), "choosing English, the language shown, still asks for a restart");
+            await Ui.Select(languageBox, original);
+        }
+
+        await Ui.Select(themeBox, other.Themes.First(t => t.Key == "dark"));
+        Check.Equal("dark", ThemeService.Current, "theme back to Dark from Settings");
+        await CloseAsync(settings);
+    }
+
+    // ── Settings: every tab ──────────────────────────────────────────────────
+    // The sweep's net for Settings, opened from the gear: every tab shown in turn, each one's
+    // content drawn, nothing logged as an error, a picture of each.
+    private static async Task SettingsTabs()
+    {
+        var settings = await OpenSettingsAsync(null);
+        if (settings is null) return;
+        var tabs = Ui.Named<TabControl>(settings, "Tabs");
+        if (!Check.That(tabs is not null, "Settings has no tab control named Tabs")) return;
+        var n = 0;
+        foreach (var tab in tabs!.Items.OfType<TabItem>().Where(t => t.IsVisible).ToList())
+        {
+            n++;
+            var header = tab.Header as string ?? $"tab {n}";
+            tab.IsSelected = true;
+            await Ui.Settle(150);
+            Check.That(tabs.SelectedItem == tab && tab.Content is Control { IsEffectivelyVisible: true },
+                       $"Settings tab '{header}' shows nothing");
+            Ui.Shot(settings, $"settings-{n:00}-{header}");
+            await AppLog.ExpectNoneAsync($"Settings tab '{header}'");
+        }
+        Check.Note($"{n} Settings tabs shown");
+        await CloseAsync(settings);
+    }
+
+    private static async Task<SettingsWindow?> OpenSettingsAsync(string? tab)
+    {
+        if (tab is null) await Ui.Click(Ui.Named<Button>(Ui.Main, "GearButton"), "the Settings gear");
+        else Ui.Vm.OpenSettingsTab?.Invoke(tab);
+        if (!await Ui.Expect(() => Ui.Windows.OfType<SettingsWindow>().Any(w => w.IsVisible), "Settings did not open", 20)) return null;
+        var settings = Ui.Windows.OfType<SettingsWindow>().First();
+        settings.Width = 1100; settings.Height = 900;
+        await Ui.Settle(300);
+        if (tab is not null)
+            Check.That(Ui.Named<TabControl>(settings, "Tabs")?.SelectedItem is TabItem { Header: string h } && h == tab,
+                       $"Settings did not open at '{tab}'");
+        return settings;
+    }
+
+    private static async Task CloseAsync(Window window)
+    {
+        window.Close();
+        await Ui.Expect(() => !window.IsVisible, $"{window.GetType().Name} did not close");
+    }
+
+    // ── Alarms: add one ──────────────────────────────────────────────────────
+    // Guards making an alarm: New opens the editor with a default name and a check, Save refuses
+    // an alarm whose name was emptied and says why, and a named alarm with a check is saved,
+    // listed, and still there on reload.
+    private static async Task AlarmsAdd()
+    {
+        var (window, view, vmObj) = await Ui.OpenTool("alarms");
+        if (view is null || vmObj is not AlarmsViewModel vm) return;
+        Check.Equal(0, vm.Alarms.Count, "alarms on a fresh install");
+
+        await Ui.Click(Ui.ButtonWithText(view, AlarmsText.NewAlarm), "New alarm");
+        Check.That(vm.ShowEditor, "New alarm did not open the editor");
+        Check.Equal(AlarmsText.DefaultAlarmName, vm.Name, "a new alarm's name");
+        Check.That(vm.SelectedCondition is not null, "a new alarm has no check chosen");
+
+        // The name emptied: refused, with the reason, and nothing saved.
+        var nameBox = Ui.Find<TextBox>(view, t => t.IsEffectivelyVisible && t.Watermark as string == AlarmsText.HintWhatIsThisAlarmFor);
+        if (!Check.That(nameBox is not null, "no name box in the alarm editor")) return;
+        await Ui.Type(nameBox!, "");
+        await Ui.Click(Ui.ButtonWithText(view, AlarmsText.Save), "Save with no name");
+        Check.Equal(AlarmsText.ErrAlarmName, vm.StatusText, "saving an alarm with no name");
+        Check.Equal(0, vm.Alarms.Count, "alarms after a refused save");
+
+        await Ui.Type(nameBox!, "Harness undock watch");
+        Check.Equal("Harness undock watch", vm.Name, "the name typed");
+
+        var checkBox = Ui.Find<ComboBox>(view, c => c.IsEffectivelyVisible && ReferenceEquals(c.ItemsSource, vm.Conditions));
+        if (!Check.That(checkBox is not null, "no check drop-down in the alarm editor")) return;
+        var undock = vm.Conditions.FirstOrDefault(c => c.Condition.TypeKey == "ship_undock") ?? vm.Conditions[0];
+        await Ui.Select(checkBox!, undock);
+
+        await Ui.Click(Ui.ButtonWithText(view, AlarmsText.Save), "Save");
+        await Ui.Expect(() => vm.Alarms.Any(a => a.Name == "Harness undock watch"),
+                        $"the saved alarm is not listed (status '{vm.StatusText}')");
+        await Ui.Expect(() => Ui.TextBlock(view, "Harness undock watch")?.FindAncestorOfType<ListBoxItem>() is not null,
+                        "the saved alarm is not drawn in the list");
+        if (window is not null) Ui.Shot(window, "scenario-alarms-added");
+
+        await Ui.Wait(vm.LoadAsync(), "reloading alarms");
+        Check.Equal(1, vm.Alarms.Count(a => a.Name == "Harness undock watch"), "the alarm after a reload");
+        Ui.CloseTool("alarms");
+    }
+
+    // ── Stores: add and rename ───────────────────────────────────────────────
+    // Guards the store list: "+ Add Store" adds a closed, selected store and the empty-list
+    // prompt goes; a name typed into the editor is saved, shown in the list and kept on reload.
+    private static async Task StoresAddAndRename()
+    {
+        var (window, view, vmObj) = await Ui.OpenTool("stores");
+        if (view is null || vmObj is not StoresViewModel vm) return;
+        Check.Equal(0, vm.Stores.Count, "stores on a fresh install");
+        Check.Equal(SalesText.NoStoresYet, vm.Status, "the empty-list prompt");
+
+        await Ui.Click(Ui.Find<Button>(view, b => ReferenceEquals(b.Command, vm.AddStoreCommand)), "+ Add Store");
+        await Ui.Expect(() => vm.Stores.Count == 1, "Add Store did not add a store");
+        Check.That(vm.SelectedStore is not null && ReferenceEquals(vm.SelectedStore, vm.Stores.FirstOrDefault()), "the new store is not selected");
+        Check.That(vm.Stores.FirstOrDefault()?.Enabled == false, "a new store is open before anyone opened it");
+        Check.That(vm.Status != SalesText.NoStoresYet, "the empty-list prompt is still shown");
+
+        // The name is edited on Config → General.
+        await Ui.SelectTab(view, SalesText.TabConfig);
+        await Ui.SelectTab(view, SalesText.TabGeneral);
+        var nameBox = Ui.Find<TextBox>(view, t => t.IsEffectivelyVisible && vm.StoreName.Length > 0 && t.Text == vm.StoreName);
+        if (Check.That(nameBox is not null, $"no name box showing '{vm.StoreName}'"))
+        {
+            await Ui.Type(nameBox!, "Harness Corner Shop");
+            await Ui.TabAway(nameBox!);   // the name saves as the box loses focus
+            await Ui.Settle(300);
+            Check.Equal("Harness Corner Shop", vm.StoreName, "the store's name after typing");
+            await Ui.Wait(vm.LoadAsync(), "reloading stores");
+            Check.That(vm.Stores.Any(s => s.Name == "Harness Corner Shop"), "the renamed store is not listed after a reload");
+            await Ui.Expect(() => Ui.TextBlock(view, "Harness Corner Shop")?.FindAncestorOfType<ListBoxItem>() is not null,
+                            "the new name is not drawn in the store list");
+        }
+
+        await Ui.Click(Ui.Find<Button>(view, b => ReferenceEquals(b.Command, vm.AddStoreCommand)), "+ Add Store again");
+        await Ui.Expect(() => vm.Stores.Count == 2, "a second Add Store did not add a second store");
+        if (window is not null) Ui.Shot(window, "scenario-stores");
+        Ui.CloseTool("stores");
+    }
+
+    // ── Item Browser: search and select ──────────────────────────────────────
+    // Guards finding an item: the market tree carries the seeded group, typing a name lists the
+    // published items that match (not an unpublished one, nor one that doesn't match), choosing
+    // a result shows that item's name, group path and description, and a one-letter search is
+    // not a search.
+    //
+    // ⚠️ The browser reads the item list once, as it is made, so the seeded items are found by a
+    // second copy of the tool (Shift+click on the navigation), made after the seeding.
+    private static async Task ItemBrowserSearch()
+    {
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            db.SdeCategories.Add(new SdeCategory { CategoryId = 990_001, Name = "Harness Category", Published = true });
+            db.SdeGroups.Add(new SdeGroup { GroupId = 990_002, CategoryId = 990_001, Name = "Harness Gadgets", Published = true });
+            db.SdeMarketGroups.Add(new SdeMarketGroup { MarketGroupId = 990_003, Name = "Harness Goods", HasTypes = true });
+            db.SdeTypes.AddRange(
+                new SdeType { TypeId = 990_011, GroupId = 990_002, MarketGroupId = 990_003, Name = "Harness Widget Alpha", Published = true,
+                              Description = "A made-up widget the UI check searches for.", Volume = 2.5, PortionSize = 1 },
+                new SdeType { TypeId = 990_012, GroupId = 990_002, MarketGroupId = 990_003, Name = "Harness Widget Beta", Published = true, Volume = 1, PortionSize = 1 },
+                new SdeType { TypeId = 990_013, GroupId = 990_002, Name = "Harness Widget Unlisted", Published = false, PortionSize = 1 },
+                new SdeType { TypeId = 990_014, GroupId = 990_002, MarketGroupId = 990_003, Name = "Unrelated Gizmo", Published = true, PortionSize = 1 });
+            await db.SaveChangesAsync();
+        }
+
+        await Ui.OpenTool("items");
+        var tab = Ui.Vm.OpenCopy("items");
+        if (!Check.That(tab is { IsCopy: true, ViewModel: ItemBrowserViewModel }, "no second Item Browser opened")) return;
+        var vm = (ItemBrowserViewModel)tab!.ViewModel;
+        await Ui.Expect(() => Ui.ViewOf(vm).View is not null && !vm.IsLoading, "the second Item Browser did not load");
+        var (window, view) = Ui.ViewOf(vm);
+        if (view is null) return;
+
+        Check.That(vm.RootGroups.Any(g => g.Name == "Harness Goods"), "the market tree has no 'Harness Goods' group");
+
+        var search = Ui.Find<TextBox>(view, t => t.IsEffectivelyVisible && t.Watermark as string == AssetsText.HintSearchItems);
+        if (!Check.That(search is not null, "no search box")) return;
+        await Ui.Type(search!, "harness widget");
+        await Ui.Expect(() => vm.SearchResults.Count == 2, $"searching 'harness widget' found {vm.SearchResults.Count} item(s), not 2");
+        Check.Equal("Harness Widget Alpha|Harness Widget Beta", string.Join("|", vm.SearchResults.Select(r => r.Name)), "the results, in order");
+        Check.That(vm.SearchResults.All(r => r.GroupPath == "Harness Goods"), "a result does not show its market group");
+
+        var results = Ui.Find<ListBox>(view, l => ReferenceEquals(l.ItemsSource, vm.SearchResults));
+        if (!Check.That(results is { IsEffectivelyVisible: true }, "the results list is not shown")) return;
+        await Ui.Expect(() => Ui.All<ListBoxItem>(results!).Count() == 2, "the results list does not draw two rows");
+
+        await Ui.Select(results!, vm.SearchResults[0]);
+        await Ui.Expect(() => vm.SelectedItem?.TypeId == 990_011, "choosing Alpha did not show it");
+        Check.Equal("Harness Widget Alpha", vm.SelectedItem?.Name, "the item shown");
+        Check.Equal("Harness Goods", vm.SelectedItem?.GroupPath, "its group path");
+        await Ui.Expect(() => Ui.TextBlock(view, "A made-up widget the UI check searches for.") is not null, "its description is not drawn");
+        await Ui.Expect(() => Ui.All<TextBlock>(view).Any(t => t.IsEffectivelyVisible && t.Text == "Harness Widget Alpha" && t.FontSize >= 16),
+                        "its name is not drawn as the heading");
+        if (window is not null) Ui.Shot(window, "scenario-item-browser");
+
+        // Another search replaces the results; a single letter is not a search.
+        await Ui.Type(search!, "gizmo");
+        await Ui.Expect(() => vm.SearchResults.Count == 1 && vm.SearchResults[0].TypeId == 990_014, "searching 'gizmo' did not find only the gizmo");
+        await Ui.Type(search!, "h");
+        await Ui.Expect(() => vm.SearchResults.Count == 0 && vm.IsBrowsing, "a one-letter search still lists results");
+
+        Ui.Vm.CloseTabCommand.Execute(tab).Subscribe();
+        Ui.CloseTool("items");
+    }
+
+    // ── Corp Activity: income, and sorting a grid ────────────────────────────
+    // Guards the Income tab for a corporation: the wallet journal's income rows are summed by
+    // type (expenses left out), and the grid sorts by a header click, reverses on the second,
+    // and keeps that sort across a refresh (a rule for every grid in the app).
+    private static async Task CorpActivityIncomeSort()
+    {
+        const int corpId = 98_990_001;
+        var corp = new Corporation { Id = corpId, Name = "Harness Test Corp", Ticker = "HTC" };
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            db.Corporations.Add(corp);
+            var day = DateTimeOffset.UtcNow.AddDays(-2);
+            WalletJournalEntry Entry(long id, string refType, decimal amount) => new()
+            {
+                EsiId = id, OwnerId = corpId, OwnerType = "corporation", Division = 1, Date = day, RefType = refType, Amount = amount,
+            };
+            db.EsiWalletJournal.AddRange(
+                Entry(9_990_001, "bounty_prizes",        3_000_000m),
+                Entry(9_990_002, "bounty_prizes",        1_000_000m),
+                Entry(9_990_003, "agent_mission_reward", 1_500_000m),
+                Entry(9_990_004, "market_transaction",   2_500_000m),
+                Entry(9_990_005, "market_escrow",         -700_000m));
+            await db.SaveChangesAsync();
+        }
+
+        var (window, view, vmObj) = await Ui.OpenTool("corp_activity");
+        if (view is null || vmObj is not CorpActivityViewModel vm) return;
+
+        // The corporation list is the app's, read at start-up: one added since (as adding a
+        // character in Settings does) is added to it, and the tool picks it up.
+        Ui.Vm.CharacterVm.Corporations.Add(corp);
+        await Ui.Expect(() => vm.SelectedCorp?.Id == corpId, "the new corporation was not selected");
+        await Ui.Expect(() => vm.IncomeTypeRows.Count == 3 && !vm.IsLoading, $"income by type has {vm.IncomeTypeRows.Count} row(s), not 3", 20);
+        var bounty = vm.IncomeTypeRows.FirstOrDefault(r => r.CountRaw == 2);
+        Check.That(bounty is { AmountRaw: 4_000_000m }, "the two bounty entries are not summed into one row of 4,000,000");
+        Check.That(vm.IncomeTypeRows.All(r => r.AmountRaw > 0), "an expense is listed as income");
+
+        await Ui.SelectTab(view, CorpText.TabIncome);
+        var grid = Ui.Find<DataGrid>(view, g => ReferenceEquals(g.ItemsSource, vm.IncomeTypeRows));
+        if (!Check.That(grid is { IsEffectivelyVisible: true }, "the income grid is not shown")) return;
+        await Ui.Expect(() => Ui.GridRows<WalletTypeRowVm>(grid!).Count == 3, "the income grid does not draw three rows");
+
+        string Amounts() => string.Join("|", Ui.GridRows<WalletTypeRowVm>(grid!).Select(r => r.AmountRaw.ToString("0")));
+        var header = Ui.GridHeader(grid!, CorpText.ColAmount);
+        await Ui.PointerClick(header, "the Amount header");
+        Check.Equal("1500000|2500000|4000000", Amounts(), "rows after one click on Amount (ascending)");
+        await Ui.PointerClick(header, "the Amount header again");
+        Check.Equal("4000000|2500000|1500000", Amounts(), "rows after a second click on Amount (reversed)");
+        if (window is not null) Ui.Shot(window, "scenario-corp-income-sorted");
+
+        await Ui.Click(Ui.Find<Button>(view, b => ReferenceEquals(b.Command, vm.RefreshCommand)), "Refresh");
+        await Ui.Until(() => !vm.IsLoading, 15);
+        await Ui.Expect(() => Ui.GridRows<WalletTypeRowVm>(grid!).Count == 3, "the income grid lost its rows on refresh");
+        Check.Equal("4000000|2500000|1500000", Amounts(), "rows after a refresh (sort kept)");
+
+        Ui.CloseTool("corp_activity");
+    }
+
+    // ── Worklist: a task appears ─────────────────────────────────────────────
+    // Guards the Worklist end to end: a character with nothing in training produces a ready
+    // "skill queue" task, the summary counts it under Do now (and nothing as Blocked), and the
+    // task grid draws it with the character's name; the Refresh button rebuilds the same.
+    private static async Task WorklistTask()
+    {
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            db.Characters.Add(new Character { Id = 90_990_001, Name = "Harness Pilot", CorporationId = 98_990_001 });
+            await db.SaveChangesAsync();
+        }
+
+        var (window, view, vmObj) = await Ui.OpenTool("worklist");
+        if (view is null || vmObj is not WorklistViewModel vm) return;
+
+        await Ui.Wait(vm.RefreshAsync(), "building the worklist", 60);
+        await Ui.Expect(() => vm.Rows.Any(r => r.CharacterName == "Harness Pilot"), "no task for Harness Pilot", 15);
+        var doNow   = vm.TopGroups.FirstOrDefault(g => g.Headline.Key == "do");
+        var blocked = vm.TopGroups.FirstOrDefault(g => g.Headline.Key == "blocked");
+        Check.Equal("1", doNow?.Headline.Value, "Do now");
+        Check.Equal("0", blocked?.Headline.Value, "Blocked");
+        Check.That(doNow?.Parts.Any(p => p.Key.Contains("SkillQueue", StringComparison.OrdinalIgnoreCase)) == true,
+                   $"Do now is not made of the skill queue task ({string.Join(", ", doNow?.Parts.Select(p => p.Key) ?? [])})");
+
+        var grid = Ui.Named<DataGrid>(view, "TaskGrid");
+        if (Check.That(grid is { IsEffectivelyVisible: true }, "the task grid is not shown"))
+            await Ui.Expect(() => Ui.GridRows<WorklistRowVm>(grid!).Any(r => r.CharacterName == "Harness Pilot"), "the task grid does not draw the task");
+        await Ui.Expect(() => Ui.VisibleText(view).Contains("Harness Pilot"), "the character's name is not on screen");
+        if (window is not null) Ui.Shot(window, "scenario-worklist");
+
+        await Ui.Click(Ui.Find<Button>(view, b => ReferenceEquals(b.Command, vm.RefreshCommand)), "Refresh");
+        await Ui.Until(() => !vm.IsLoading && vm.Rows.Count > 0, 30);
+        await Ui.Settle(300);
+        Check.Equal("1", vm.TopGroups.FirstOrDefault(g => g.Headline.Key == "do")?.Headline.Value, "Do now after Refresh");
+        Ui.CloseTool("worklist");
+    }
+
+    // ── Fitting: a new fit, and an EFT paste ─────────────────────────────────
+    // Guards the fitting tool's way in: with game data present it offers the hulls, picking one
+    // in the hull box opens a fit of it in a tab, a pasted EFT fit opens in another tab under its
+    // own name, and an EFT fit of a hull nobody knows is refused with a reason and no tab.
+    private static async Task FittingNewFitAndEft()
+    {
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            // Category 6 is what the fitting tool takes for ships.
+            db.SdeGroups.Add(new SdeGroup { GroupId = 990_025, CategoryId = 6, Name = "Harness Hull Class", Published = true });
+            db.SdeTypes.Add(new SdeType { TypeId = 990_101, GroupId = 990_025, Name = "Harness Frigate", Published = true, PortionSize = 1 });
+            db.SdeDogmaEffects.Add(new SdeDogmaEffect { EffectId = 990_001, Name = "harnessEffect", EffectCategory = 0 });
+            db.SdeDogmaEffectModifiers.Add(new SdeDogmaEffectModifier
+            {
+                EffectId = 990_001, Ordinal = 0, Func = "ItemModifier", Domain = "shipID",
+                Operation = 0, ModifiedAttributeId = 990_001, ModifyingAttributeId = 990_002,
+            });
+            await db.SaveChangesAsync();
+        }
+
+        var (window, view, vmObj) = await Ui.OpenTool("fitting");
+        if (view is null || vmObj is not FittingViewModel vm) return;
+
+        // What the app does when an SDE import finishes.
+        await Ui.Wait(vm.ReloadGameDataAsync(), "reloading the game data");
+        if (!Check.That(vm.IsReady, $"the fitting tool is not ready with game data present (status '{vm.Status}')")) return;
+        var hull = vm.Hulls.FirstOrDefault(h => h.Name == "Harness Frigate");
+        if (!Check.That(hull is not null, $"the hulls offered do not include Harness Frigate ({vm.Hulls.Count} offered)")) return;
+
+        var picker = Ui.Named<AutoCompleteBox>(view, "HullPicker");
+        if (!Check.That(picker is not null, "no hull box")) return;
+        picker!.Text = "Harness";
+        await Ui.Settle();
+        picker.SelectedItem = hull;
+        await Ui.Expect(() => vm.LeftPane.Tabs.Count == 1, "picking a hull did not open a fit");
+        Check.Equal("Harness Frigate", vm.SelectedTab?.ShipName, "the new fit's hull");
+        Check.Equal(990_101, vm.SelectedTab?.ShipTypeId ?? 0, "the new fit's hull id");
+        await Ui.Expect(() => Ui.VisibleText(view).Contains("Harness Frigate"), "the hull's name is not on screen");
+        if (window is not null) Ui.Shot(window, "scenario-fitting-new");
+
+        // EFT paste, with the paste dialog answered here (the newest handler answers first).
+        var eft = "[Harness Frigate, Harness Test Fit]\n";
+        using (vm.AskEft.RegisterHandler(ctx => ctx.SetOutput(eft)))
+        {
+            await Ui.Click(Ui.Find<Button>(view, b => ReferenceEquals(b.Command, vm.ImportEftCommand)), "Paste EFT");
+            await Ui.Expect(() => vm.LeftPane.Tabs.Count == 2, $"the pasted fit did not open a tab (status '{vm.Status}')");
+            Check.Equal("Harness Test Fit", vm.SelectedTab?.TabTitle, "the pasted fit's tab");
+            Check.Equal(string.Format(FittingText.StatusImported, "Harness Test Fit"), vm.Status, "the status after the paste");
+
+            eft = "[Nonexistent Hull, Broken Fit]\n";
+            await Ui.Click(Ui.Find<Button>(view, b => ReferenceEquals(b.Command, vm.ImportEftCommand)), "Paste EFT of an unknown hull");
+            await Ui.Settle(300);
+            Check.Equal(2, vm.LeftPane.Tabs.Count, "tabs after pasting a fit of an unknown hull");
+            Check.That(vm.Status.Contains("Nonexistent Hull"), $"the refusal does not name the hull: '{vm.Status}'");
+        }
+        if (window is not null) Ui.Shot(window, "scenario-fitting-eft");
+        Ui.CloseTool("fitting");
+    }
+}
