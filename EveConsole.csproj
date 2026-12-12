@@ -91,7 +91,7 @@
        runtime guard is not enough — OperatingSystem.IsWindows() still leaves the type
        referenced, and the compiler wants the assembly on every target. -->
   <ItemGroup>
-    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.21" />
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
     <PackageReference Include="VideoLAN.LibVLC.Mac" Version="3.1.3.2" />
   </ItemGroup>
   <ItemGroup Condition="'$(IsWindowsTarget)' != 'true'">
