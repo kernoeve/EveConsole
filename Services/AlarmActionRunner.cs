@@ -14,6 +14,7 @@ namespace EveConsole.Services;
 /// startup — the same arrangement <see cref="Agent.AgentService"/> uses for its action tools —
 /// so the evaluation loop stays free of view concerns and still works headless.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class AlarmActionRunner
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;

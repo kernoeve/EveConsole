@@ -13,6 +13,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The token source is cancelled and replaced on every load and holds no unmanaged resources; disposing it when a copy's tab closes could make a late binding update throw.")]
 public class IndustryBrowserViewModel : ReactiveObject
 {
     private readonly string _connectionString;

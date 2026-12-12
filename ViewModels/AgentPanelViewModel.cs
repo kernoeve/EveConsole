@@ -12,6 +12,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "Lives as long as the app (made once by the main window's view model); the token sources and gates it owns hold no unmanaged resources.")]
 public sealed class AgentPanelViewModel : ReactiveObject
 {
     /// <summary>Where in Settings something lives, by the tabs' own names — so a message that

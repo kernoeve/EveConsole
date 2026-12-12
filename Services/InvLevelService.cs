@@ -467,6 +467,7 @@ public class InvLevelService(IDbContextFactory<AppDbContext> dbFactory)
             .Distinct()
             .ToListAsync(ct)];
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<Dictionary<int, InvAvailability>> LoadAvailableAsync(
         InvLevelGroup group, IReadOnlyList<int> typeIds, CancellationToken ct = default,
         bool packagedOnly = false)
@@ -500,6 +501,7 @@ public class InvLevelService(IDbContextFactory<AppDbContext> dbFactory)
     /// stations", for a group whose own scope leaves them out. ⚠️ The worklist only: its Asset Scope
     /// said a trade hub's stock counted, and items with an inventory rule never saw it, so 1,642 Core
     /// Temperature Regulators in Jita were built again. The inventory tool shows the group's own scope.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public Task<Dictionary<int, Dictionary<int, InvAvailability>>> LoadAvailableAsync(
         IReadOnlyList<(InvLevelGroup Group, IReadOnlyList<int> TypeIds)> requests,
         CancellationToken ct = default, bool packagedOnly = false, bool withScopeStations = false)
@@ -511,12 +513,12 @@ public class InvLevelService(IDbContextFactory<AppDbContext> dbFactory)
         var key = "InvLevel.Available:" + (packagedOnly ? "P:" : "A:") + (withScopeStations ? "S:" : "")
                 + string.Join("|", requests.OrderBy(r => r.Group.Id)
                       .Select(r => $"{r.Group.Id}=" + string.Join(",", r.TypeIds.Distinct().OrderBy(t => t))));
-        return Worklist.BuildCache.GetOrAddAsync(key, () => LoadAvailableUncachedAsync(requests, ct, packagedOnly, withScopeStations));
+        return Worklist.BuildCache.GetOrAddAsync(key, () => LoadAvailableUncachedAsync(requests, packagedOnly, withScopeStations, ct));
     }
 
     private async Task<Dictionary<int, Dictionary<int, InvAvailability>>> LoadAvailableUncachedAsync(
         IReadOnlyList<(InvLevelGroup Group, IReadOnlyList<int> TypeIds)> requests,
-        CancellationToken ct, bool packagedOnly, bool withScopeStations)
+        bool packagedOnly, bool withScopeStations, CancellationToken ct)
     {
         var result = new Dictionary<int, Dictionary<int, InvAvailability>>();
         requests = requests.Where(r => r.TypeIds.Count > 0).ToList();

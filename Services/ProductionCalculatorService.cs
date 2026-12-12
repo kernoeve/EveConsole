@@ -333,6 +333,7 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
     }
 
     /// <summary>Loads a context and calculates in one go — the everyday entry point.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<ProductionPlan> CalculateAsync(
         List<ProductionQueueEntry> requests,
         int parkId,
@@ -1688,6 +1689,7 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
     /// park structure has no linked facility has no station whose stock could be counted,
     /// and reporting its full requirement as "missing" would be a fabricated number.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task ApplyAvailabilityAsync(
         ProductionPlan plan,
         MissingMode rawMode,

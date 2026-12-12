@@ -101,7 +101,7 @@ public sealed class MonitorFocus
             var selected = _selected.GetValueOrDefault(monitor);
             // Chosen for the user: someone logged in, never one only listed with them.
             if (selected == null || !names.Contains(selected, StringComparer.OrdinalIgnoreCase))
-                _selected[monitor] = LoggedInOn(monitor).FirstOrDefault();
+                _selected[monitor] = LoggedInOn(monitor) is [var first, ..] ? first : null;
 
             var before = namesBefore.GetValueOrDefault(monitor) ?? [];
             if (!before.SequenceEqual(names) || !SameName(selectedBefore.GetValueOrDefault(monitor), _selected[monitor]))

@@ -149,7 +149,7 @@ public sealed class PiperTtsService : IDisposable
             };
 
             var provider = new PiperProvider(config);
-            var wavBytes = await provider.InferAsync(stripped, AudioOutputType.Wav);
+            var wavBytes = await provider.InferAsync(stripped, AudioOutputType.Wav, ct);
             if (ct.IsCancellationRequested) return;
             if (wavBytes is null || wavBytes.Length == 0) throw new InvalidOperationException(SettingsText.PiperNoAudio);
 

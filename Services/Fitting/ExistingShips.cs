@@ -44,9 +44,9 @@ public static class ExistingShips
     /// <summary>The flags a fit is made of. Everything else in a ship — its cargo, its holds, a
     /// carrier's hangars — is what it carries, not how it is fitted.</summary>
     internal static bool IsFitted(string flag) =>
-        flag.StartsWith("HiSlot") || flag.StartsWith("MedSlot") || flag.StartsWith("LoSlot")
-        || flag.StartsWith("RigSlot") || flag.StartsWith("SubSystemSlot")
-        || flag is "DroneBay" or "FighterBay" || flag.StartsWith("FighterTube");
+        flag.StartsWith("HiSlot", StringComparison.Ordinal) || flag.StartsWith("MedSlot", StringComparison.Ordinal) || flag.StartsWith("LoSlot", StringComparison.Ordinal)
+        || flag.StartsWith("RigSlot", StringComparison.Ordinal) || flag.StartsWith("SubSystemSlot", StringComparison.Ordinal)
+        || flag is "DroneBay" or "FighterBay" || flag.StartsWith("FighterTube", StringComparison.Ordinal);
 
     // Names asked of ESI this session, by item id: a ship is rarely renamed, and asking every time
     // the list opens would cost a call per owner for nothing. An empty string is "never named".
@@ -110,11 +110,11 @@ public static class ExistingShips
                 value += Price(item.TypeId) * qty;
                 // A charge in a slot is the module's ammunition, not a module of its own.
                 if (categories.GetValueOrDefault(item.TypeId) == DogmaData.CategoryCharge
-                    && !item.LocationFlag.StartsWith("Drone") && !item.LocationFlag.StartsWith("Fighter"))
+                    && !item.LocationFlag.StartsWith("Drone", StringComparison.Ordinal) && !item.LocationFlag.StartsWith("Fighter", StringComparison.Ordinal))
                     charges[item.LocationFlag] = item.TypeId;
                 else
                     fitted.Add(new EsiFittingItem(item.TypeId,
-                        item.LocationFlag.StartsWith("FighterTube") ? "FighterBay" : item.LocationFlag, qty));
+                        item.LocationFlag.StartsWith("FighterTube", StringComparison.Ordinal) ? "FighterBay" : item.LocationFlag, qty));
             }
 
             var corp = s.OwnerType == "corporation";
@@ -198,12 +198,12 @@ public static class ExistingShips
 
     private static int Rack(string flag) => flag switch
     {
-        _ when flag.StartsWith("HiSlot")        => 0,
-        _ when flag.StartsWith("MedSlot")       => 1,
-        _ when flag.StartsWith("LoSlot")        => 2,
-        _ when flag.StartsWith("RigSlot")       => 3,
-        _ when flag.StartsWith("SubSystemSlot") => 4,
-        _ when flag.StartsWith("ServiceSlot")   => 5,
-        _                                       => 6,
+        _ when flag.StartsWith("HiSlot", StringComparison.Ordinal)        => 0,
+        _ when flag.StartsWith("MedSlot", StringComparison.Ordinal)       => 1,
+        _ when flag.StartsWith("LoSlot", StringComparison.Ordinal)        => 2,
+        _ when flag.StartsWith("RigSlot", StringComparison.Ordinal)       => 3,
+        _ when flag.StartsWith("SubSystemSlot", StringComparison.Ordinal) => 4,
+        _ when flag.StartsWith("ServiceSlot", StringComparison.Ordinal)   => 5,
+        _                                                                 => 6,
     };
 }

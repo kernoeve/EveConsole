@@ -34,6 +34,7 @@ namespace EveConsole.Services;
 /// zkillboard.com's API pace themselves. R2Z2 (the stream and the daily dumps) is paced
 /// here instead: every request to it passes one gate — see "R2Z2: one gate" below.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class ZkillboardApiClient(IHttpClientFactory httpClientFactory, AppErrorLogger errorLogger)
 {
     private readonly HttpClient _http  = httpClientFactory.CreateClient("zkillboard");

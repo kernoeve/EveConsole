@@ -15,6 +15,7 @@ namespace EveConsole.Services;
 /// stored: a wormhole closes within hours, and a list nobody refreshes would route pilots into
 /// holes that are gone.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class EveScoutService(
     IHttpClientFactory              httpFactory,
     IDbContextFactory<AppDbContext> dbFactory,

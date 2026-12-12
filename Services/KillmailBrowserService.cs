@@ -117,6 +117,7 @@ public class KillmailBrowserService(
     /// <param name="involvedCharacterIds">The Killmail tool's Personal tab: kills with any of these
     /// characters as the victim or anywhere on the attacker list, not only the final blow. An empty
     /// list is no characters, so no kills — never "no filter".</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<KillmailListPage> GetListAsync(
         int offset, int limit,
         DateOnly? fromDate = null, DateOnly? thruDate = null,
@@ -454,10 +455,12 @@ public class KillmailBrowserService(
         // an ESI search that need not have happened.
         var needle = trimmed.ToLowerInvariant();
 
+        #pragma warning disable CA1311, CA1862 // EF Core translates ToLower and the one-argument Contains to SQL; the culture and StringComparison overloads do not translate.
         var localIds = await db.Characters
             .Where(c => c.Name.ToLower().Contains(needle))
             .Select(c => c.Id)
             .ToListAsync(ct);
+        #pragma warning restore CA1311, CA1862
         if (localIds.Count > 0) return localIds;
 
         var searchAsCharId = await db.Characters
@@ -478,10 +481,12 @@ public class KillmailBrowserService(
         var trimmed = nameFragment.Trim();
         var needle  = trimmed.ToLowerInvariant();   // see ResolveCharacterIdsAsync
 
+        #pragma warning disable CA1311, CA1862 // EF Core translates ToLower and the one-argument Contains to SQL; the culture and StringComparison overloads do not translate.
         var localIds = await db.Corporations
             .Where(c => c.Name.ToLower().Contains(needle))
             .Select(c => (long)c.Id)
             .ToListAsync(ct);
+        #pragma warning restore CA1311, CA1862
         if (localIds.Count > 0) return localIds;
 
         var searchAsCharId = await db.Characters

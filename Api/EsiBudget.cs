@@ -86,6 +86,7 @@ public sealed record EsiBudgetSnapshot(
 /// below <see cref="StoppedBelow"/> they wait for the window to reset — where the client already
 /// stands everything down. A bucket under a fifth full is paced at its own refill rate.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "One budget for the process (Shared): its gate lives until the process exits.")]
 public sealed class EsiBudget
 {
     /// <summary>The one budget: ESI's limits are the connection's, so there is one record of them.</summary>

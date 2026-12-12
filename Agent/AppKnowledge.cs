@@ -571,7 +571,7 @@ public static class AppKnowledge
         for (var i = 0; i < lines.Length; i++)
         {
             var line = lines[i].Trim();
-            if (!line.StartsWith("### ") || !line[4..].StartsWith(tool.Heading, StringComparison.OrdinalIgnoreCase)) continue;
+            if (!line.StartsWith("### ", StringComparison.Ordinal) || !line[4..].StartsWith(tool.Heading, StringComparison.OrdinalIgnoreCase)) continue;
             var end = i + 1;
             while (end < lines.Length && !lines[end].TrimStart().StartsWith('#')) end++;
             entry.AppendLine(string.Join('\n', lines[i..end].Select(l => l.TrimEnd())).Trim()).AppendLine();

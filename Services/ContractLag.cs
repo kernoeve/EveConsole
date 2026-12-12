@@ -73,9 +73,9 @@ public static class ContractLag
         AppDbContext db, CancellationToken ct, IReadOnlyCollection<int>? typeIds = null)
     {
         // Once per worklist build and sliced per caller, as DeliveryLag does.
-        if (!Worklist.BuildCache.IsActive) return await MovesUncachedAsync(db, ct, typeIds);
+        if (!Worklist.BuildCache.IsActive) return await MovesUncachedAsync(db, typeIds, ct);
 
-        var all = await Worklist.BuildCache.GetOrAddAsync("ContractLag.Moves", () => MovesUncachedAsync(db, ct, null));
+        var all = await Worklist.BuildCache.GetOrAddAsync("ContractLag.Moves", () => MovesUncachedAsync(db, null, ct));
         if (typeIds is null) return all;
         if (typeIds.Count == 0) return [];
         var set = typeIds as IReadOnlySet<int> ?? typeIds.ToHashSet();
@@ -95,7 +95,7 @@ public static class ContractLag
         [.. (await MovesAsync(db, ct, typeIds)).Where(m => m.InTransit)];
 
     private static async Task<List<ContractMove>> MovesUncachedAsync(
-        AppDbContext db, CancellationToken ct, IReadOnlyCollection<int>? typeIds)
+        AppDbContext db, IReadOnlyCollection<int>? typeIds, CancellationToken ct)
     {
         if (typeIds is { Count: 0 }) return [];
 

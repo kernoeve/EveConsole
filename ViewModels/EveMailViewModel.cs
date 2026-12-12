@@ -84,7 +84,7 @@ public class EveMailRowVm : ReactiveObject
         _fromColor    = r.IsRead ? Palette.TextMuted : Palette.TextBright;
         _subjectColor = r.IsRead ? Palette.TextFaint : Palette.TextPrimary;
 
-        var to = showRecipient ? r.Recipients.FirstOrDefault() : null;
+        var to = showRecipient && r.Recipients is [var first, ..] ? first : null;
         if (to is not null)
         {
             PartyText = string.IsNullOrEmpty(to.Name) ? $"#{to.Id}" : to.Name;
@@ -200,6 +200,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
     {
         _timer.Stop();
         _sourceChars.CollectionChanged -= OnSourceCharsChanged;
+        GC.SuppressFinalize(this);
     }
 
     public ObservableCollection<EveMailCharacterOption> Characters { get; } = [];
@@ -399,7 +400,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
 
     /// <param name="quiet">A background refresh: no spinner, no "Loading…", and nothing on
     /// screen moves unless a mail has actually arrived or gone.</param>
-    public async Task LoadMailsAsync(CancellationToken ct = default, bool quiet = false)
+    public async Task LoadMailsAsync(bool quiet = false, CancellationToken ct = default)
     {
         if (_selectedChar is null) return;
         if (!quiet) { IsLoading = true; StatusText = CommonText.Loading; }
@@ -437,7 +438,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
                         try { await vm.LoadPortraitAsync(); }
                         finally { sem.Release(); }
                     }));
-                });
+                }, ct);
 
             // Rebuild folder list every load — clears stale custom labels when switching chars.
             var customLabels = !_selectedChar.IsAllCharacters

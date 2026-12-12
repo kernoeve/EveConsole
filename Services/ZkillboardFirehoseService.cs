@@ -20,6 +20,7 @@ namespace EveConsole.Services;
 /// Additive-only via ZkillboardKillImportService — every import checks for an existing
 /// row first.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class ZkillboardFirehoseService(
     IServiceScopeFactory        scopeFactory,
     ZkillboardSettings          settings,

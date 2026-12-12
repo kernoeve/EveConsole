@@ -11,6 +11,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.Views;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "A window ends in OnClosed, not Dispose, and OnClosed disposes these.")]
 public partial class SettingsWindow : Window
 {
     private readonly CompositeDisposable _disposables = new();

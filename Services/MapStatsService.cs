@@ -66,12 +66,14 @@ public class MapStatsService(IDbContextFactory<AppDbContext> dbFactory, AppError
         string dataset, string fromBucket, string toBucket, CancellationToken ct = default)
     {
         using var db = dbFactory.CreateDbContext();
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var rows = await db.MapStatBuckets.AsNoTracking()
             .Where(b => b.Dataset == dataset
                      && string.Compare(b.Bucket, fromBucket) >= 0
                      && string.Compare(b.Bucket, toBucket)   <= 0)
             .Select(b => b.Bucket)
             .ToListAsync(ct);
+        #pragma warning restore CA1309
         return rows.ToHashSet();
     }
 
@@ -202,6 +204,7 @@ public class MapStatsService(IDbContextFactory<AppDbContext> dbFactory, AppError
         using var db = dbFactory.CreateDbContext();
         var from = fromBucket;
 
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var jumps = await db.MapSystemJumps.AsNoTracking()
             .Where(j => string.Compare(j.Bucket, from) >= 0)
             .GroupBy(j => j.SystemId)
@@ -219,6 +222,7 @@ public class MapStatsService(IDbContextFactory<AppDbContext> dbFactory, AppError
                 Npc  = g.Sum(x => x.NpcKills),
             })
             .ToListAsync(ct);
+        #pragma warning restore CA1309
 
         return Merge(
             jumps.Select(j => (j.SystemId, j.Total, 0, 0, 0)),
@@ -236,6 +240,7 @@ public class MapStatsService(IDbContextFactory<AppDbContext> dbFactory, AppError
         using var db = dbFactory.CreateDbContext();
         var from = fromDay;
 
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var rows = await db.MapSystemDailies.AsNoTracking()
             .Where(d => string.Compare(d.Day, from) >= 0
                      && (beforeDay == null || string.Compare(d.Day, beforeDay) < 0))
@@ -249,6 +254,7 @@ public class MapStatsService(IDbContextFactory<AppDbContext> dbFactory, AppError
                 Npc   = g.Sum(x => x.NpcKills),
             })
             .ToListAsync(ct);
+        #pragma warning restore CA1309
 
         return rows.ToDictionary(
             r => r.SystemId,

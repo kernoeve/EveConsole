@@ -53,7 +53,7 @@ public sealed class IntelFlagVm(IntelFlagKind kind, string tip)
                 : string.Format(culture, IntelText.FlagKills, hostiles.Kills, IntelWords.EveTime(newest))));
 
         var said = row.Facts.Aggregate(0, (f, x) => f | (int)x.Flag);
-        var camp = row.Camps.FirstOrDefault();
+        var camp = row.Camps is [var first, ..] ? first : null;
         if (camp is not null || (said & (int)IntelRules.IntelFlags.Camp) != 0)
         {
             var gate = CampGate(row, snapshot);
@@ -77,7 +77,7 @@ public sealed class IntelFlagVm(IntelFlagKind kind, string tip)
 
     /// <summary>The camped gate's name: the camp's own, else the gate a report named.</summary>
     public static string? CampGate(IntelSystemRow row, IntelSnapshot snapshot) =>
-        row.Camps.FirstOrDefault() is { } camp ? snapshot.SystemName(camp.GateSystemId)
+        row.Camps is [{ } camp, ..] ? snapshot.SystemName(camp.GateSystemId)
         : row.Gate is { Length: > 0 } said ? said : null;
 }
 

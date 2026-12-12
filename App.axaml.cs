@@ -83,6 +83,8 @@ public class App : Application
         }
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1861",
+        Justification = "The schema upgrade lists run once per start; each stays beside the table it alters.")]
     private async Task StartupAsync()
     {
         // ── Splash and pending shrink, before anything else ────────────────────
@@ -687,8 +689,8 @@ public class App : Application
         // Not asked when another client is already running the background work: it keeps the
         // lease, this client could not upgrade anything, and the version check below stops it.
         {
-            Version.TryParse(dbVersion ?? "", out var dbOld);
-            Version.TryParse(AppVersion.Number, out var appNow);
+            _ = Version.TryParse(dbVersion ?? "", out var dbOld);
+            _ = Version.TryParse(AppVersion.Number, out var appNow);
             var older = unrecorded || (dbOld is not null && appNow is not null && dbOld < appNow);
             var heldElsewhere = workerStatus is not null && WorkerLease.IsLive(workerStatus);
 
@@ -770,8 +772,8 @@ public class App : Application
         {
             // Parsed separately rather than in one &&: short-circuiting would leave the second out
             // parameter unassigned, and both are read below.
-            Version.TryParse(dbVersion ?? "", out var dbV);
-            Version.TryParse(AppVersion.Number, out var appV);
+            _ = Version.TryParse(dbVersion ?? "", out var dbV);
+            _ = Version.TryParse(AppVersion.Number, out var appV);
 
             var fatal = dbV is not null && appV is not null
                      && (skipSchema
@@ -5235,7 +5237,7 @@ public class App : Application
         if (screens is null || screens.Count == 0) return;
 
         var target = screens.FirstOrDefault(s => s.Bounds.Contains(new Avalonia.PixelPoint(pos.Value.X, pos.Value.Y)))
-                  ?? screens.First();
+                  ?? screens[0];
 
         // WorkingArea is in physical pixels; splash Width/Height are logical pixels.
         // Multiply by scaling to get physical pixel size for centering.

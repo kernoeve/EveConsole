@@ -504,7 +504,11 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
     }
 
     private readonly ToolLife _life = new();
-    public void Dispose() => _life.Dispose();
+    public void Dispose()
+    {
+        _life.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     /// <summary>
     /// Selects the corporation chosen last time on this machine, else the first — when nothing is

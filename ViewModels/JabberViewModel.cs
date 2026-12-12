@@ -557,7 +557,7 @@ public sealed class JabberViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(HasEmotePacks));
 
         OtherPacks = [.. all.Where(p => !mine.Contains(p.Id))];
-        PackToAdd = OtherPacks.FirstOrDefault();
+        PackToAdd = OtherPacks is [var first, ..] ? first : null;
     }
 
     /// <summary>Loads a pack from a zip or a theme file and gives it to the server whose page is open.</summary>

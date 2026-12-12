@@ -47,6 +47,7 @@ public sealed class SlackPictureSearch(EntityBrowserService entities, IDbContext
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 
+        #pragma warning disable CA1311, CA1862 // EF Core translates ToLower and the one-argument Contains to SQL; the culture and StringComparison overloads do not translate.
         var found = await db.SdeTypes
             .Where(t => t.Published && (t.Name.ToLower().Contains(lower) || shown.Contains(t.TypeId)))
             .OrderBy(t => t.Name.Length)
@@ -54,6 +55,7 @@ public sealed class SlackPictureSearch(EntityBrowserService entities, IDbContext
             .Take(MaxTypes)
             .Select(t => new { t.TypeId, t.Name })
             .ToListAsync(ct);
+        #pragma warning restore CA1311, CA1862
 
         return [.. found.Select(t => new EntityMatch(t.TypeId, SdeNames.Type(t.TypeId, t.Name), ""))];
     }

@@ -159,7 +159,7 @@ public sealed class HaulLaneVm : ReactiveObject
             if (value is null || _loading) return;
             _ids.Add(value.Id);
             SavePilots();
-            Dispatcher.UIThread.Post(() => PilotToAdd = null);
+            Dispatcher.UIThread.Post(() => this.RaiseAndSetIfChanged(ref _toAdd, null, nameof(PilotToAdd)));
         }
     }
 
@@ -207,7 +207,7 @@ public sealed class HaulLaneVm : ReactiveObject
             if (value is null || _loading || value.SystemId <= 0) return;
             _drops[value.SystemId] = value.Id;
             SaveDrops();
-            Dispatcher.UIThread.Post(() => DropToAdd = null);
+            Dispatcher.UIThread.Post(() => this.RaiseAndSetIfChanged(ref _dropToAdd, null, nameof(DropToAdd)));
         }
     }
 

@@ -23,6 +23,7 @@ namespace EveConsole.Services;
 /// the app was closed is the automatic backfill's job (ZkillboardBackfillService), not
 /// this loop's, so a fresh in-memory poll cursor on every app start is intentional.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class ZkillboardPollingService(
     IServiceScopeFactory scopeFactory,
     ZkillboardSettings   settings,

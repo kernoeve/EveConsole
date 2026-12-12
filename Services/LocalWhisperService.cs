@@ -55,7 +55,7 @@ public sealed class LocalWhisperService : IDisposable
 
         using var http  = new HttpClient();
         var downloader  = new WhisperGgmlDownloader(http);
-        var modelStream = await downloader.GetGgmlModelAsync(ggmlType);
+        var modelStream = await downloader.GetGgmlModelAsync(ggmlType, cancellationToken: ct);
         await using (modelStream)
         await using (var dst = File.Create(temp))
         {

@@ -247,7 +247,7 @@ public sealed class IntelCampRowVm : ReactiveObject
 
         _lastAt = row.LastAt;
         _endsAt = row.EndsAt;
-        LastKillId = camp?.KillMailIds.LastOrDefault() ?? 0;
+        LastKillId = camp is { KillMailIds.Count: > 0 } ? camp.KillMailIds[^1] : 0;
         KillCount = camp?.KillMailIds.Count;
         AttackerCount = camp is null || camp.Attackers.Count == 0 ? null : camp.Attackers.Count;
         KillsText = camp is null ? "–" : Plurals.Format(IntelText.ResourceManager, nameof(IntelText.CampKillsOther), camp.KillMailIds.Count);
@@ -716,6 +716,9 @@ public sealed class IntelWatchTabVm : ReactiveObject
         var detail = KindName(kind);
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         var found = new List<IntelWatchCandidate>();
+        // These run in the database. EF Core translates only the parameterless ToLower (to SQL
+        // LOWER), not a culture overload or a StringComparison.
+#pragma warning disable CA1311, CA1862
         switch (kind)
         {
             case IntelWatchKind.Pilot:
@@ -763,6 +766,7 @@ public sealed class IntelWatchTabVm : ReactiveObject
                 break;
             }
         }
+#pragma warning restore CA1311, CA1862
         // Names starting with what was typed first, then the rest, each alphabetical.
         return [.. found
             .OrderBy(c => c.Label.StartsWith(term, StringComparison.CurrentCultureIgnoreCase) ? 0 : 1)

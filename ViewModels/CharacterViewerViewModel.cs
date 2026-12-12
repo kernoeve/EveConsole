@@ -507,6 +507,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
     {
         _summaryTimer.Dispose();
         _db.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     private async Task LoadCharacterDataAsync(Character character)

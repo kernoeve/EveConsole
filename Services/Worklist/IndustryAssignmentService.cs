@@ -63,6 +63,7 @@ public sealed class IndustryCandidate
 /// the list unreadable, and would undermine the item keys, which deliberately exclude the
 /// assigned character so that snooze and age survive a reassignment.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class IndustryAssignmentService(
     IDbContextFactory<AppDbContext> dbFactory,
     AppErrorLogger                  errorLogger,

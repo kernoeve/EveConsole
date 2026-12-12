@@ -222,7 +222,7 @@ internal static class SalesPeriods
         {
             sb.AppendLine();
             sb.AppendLine(unitsTitle);
-            var uhead = new[] { "" }.Concat(unitPeriods).Append(SalesText.Total).ToArray();
+            string[] uhead = ["", .. unitPeriods, SalesText.Total];
             Columns(sb, uhead, units.Select(u => new[] { u.Key }.Concat(u.Cells).Append(u.Total).ToArray()).ToList(), bars: []);
         }
         return sb.ToString().TrimEnd();

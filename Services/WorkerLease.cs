@@ -23,6 +23,7 @@ namespace EveConsole.Services;
 /// holds an exclusive handle on a file beside the database there, so a second process cannot
 /// exist to contend with — and a lease among one candidate is a constant, not a decision.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class WorkerLease(AppErrorLogger errorLogger)
 {
     /// <summary>

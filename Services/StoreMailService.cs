@@ -1860,6 +1860,9 @@ public class StoreMailService(
         return parts;
     }
 
+    /// <summary>A count of each plural form a language uses, to measure the longest note.</summary>
+    private static readonly int[] PluralSamples = [1, 2, 5, 999];
+
     /// <summary>
     /// What a part adds after its blocks are measured that <see cref="HeadroomBytes"/> may not
     /// cover: its "(2 of 5)" marker and, on the last one, the note that pages were left out, in
@@ -1873,7 +1876,7 @@ public class StoreMailService(
         var marker = heading.Length == 0
             ? Weigh(Head(string.Format(StoreText.PageOf, MaxParts, MaxParts)))
             : Weigh(Head(string.Format(StoreText.HeadingPart, heading, MaxParts, MaxParts)));
-        var note = new[] { 1, 2, 5, 999 }.Max(n =>
+        var note = PluralSamples.Max(n =>
             Weigh(Dim(Plurals.Format(StoreText.ResourceManager, nameof(StoreText.PagesDidNotFitOther), n)
                       + Br + StoreText.StatusOneOrderHint)));
         return Math.Max(0, marker - Weigh(Head(heading)) + note - HeadroomBytes);

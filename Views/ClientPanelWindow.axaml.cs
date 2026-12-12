@@ -142,7 +142,7 @@ public partial class ClientPanelWindow : Window
         var holes = _parts?.Where(p => p.Kind == PlacedPartKind.Client && !p.Rect.IsEmpty).ToList() ?? [];
         if (holes.Count == 0)
         {
-            if (_hasHoles) SetWindowRgn(handle, IntPtr.Zero, true);
+            if (_hasHoles) _ = SetWindowRgn(handle, IntPtr.Zero, true);
             _hasHoles = false;
             return;
         }
@@ -151,10 +151,11 @@ public partial class ClientPanelWindow : Window
         foreach (var hole in holes)
         {
             var cut = CreateRectRgn(hole.Rect.X - _rect.X, hole.Rect.Y - _rect.Y, hole.Rect.Right - _rect.X, hole.Rect.Bottom - _rect.Y);
-            CombineRgn(region, region, cut, RGN_DIFF);
+            _ = CombineRgn(region, region, cut, RGN_DIFF);
             DeleteObject(cut);
         }
-        SetWindowRgn(handle, region, true);    // Windows owns the region from here on
+        // Windows owns the region once it is set; one it refused is still ours to free.
+        if (SetWindowRgn(handle, region, true) == 0) { DeleteObject(region); return; }
         _hasHoles = true;
     }
 

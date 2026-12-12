@@ -318,12 +318,13 @@ public sealed class JumpBridgeService(
             .ToDictionaryAsync(u => u.EntityId, u => u.Name, ct);
 
         var missing = ids.Where(id => !found.ContainsKey(id)).ToList();
+        // The lookup runs on past this read, for the next one: the read's token does not stop it.
         if (missing.Count > 0 && names is not null && _resolving.IsCompleted)
             _resolving = Task.Run(async () =>
             {
                 try { await names.ResolveNamesAsync(missing); }
                 catch { /* shown by id; asked again next time */ }
-            });
+            }, CancellationToken.None);
 
         foreach (var id in missing)
             found[id] = string.Format(Localization.MapText.BridgeAllianceId, id);

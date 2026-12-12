@@ -933,7 +933,7 @@ public sealed class IntelBoardRowVm : ReactiveObject
         TierBrush = IsClear ? null : IntelTierColors.Of(row.Tier);
         StandingsTip = IsClear ? null : IntelWords.StandingsTip(snapshot.Standings, row.StandingsFrom);
 
-        var camp = row.Camps.FirstOrDefault();
+        var camp = row.Camps is [var first, ..] ? first : null;
         var count = row.Pilots.Count + row.Unnamed;
         HostileCount = count;
         (State, StateText) = row.State switch
@@ -980,7 +980,7 @@ public sealed class IntelBoardRowVm : ReactiveObject
         Flags = IntelFlagVm.Of(row, hostiles, snapshot);
 
         var moving = new List<string>();
-        if (row.Intel.Moves.FirstOrDefault() is { } move && now - move.At <= TimeSpan.FromMinutes(30))
+        if (row.Intel.Moves is [{ } move, ..] && now - move.At <= TimeSpan.FromMinutes(30))
             moving.Add(string.Format(culture, IntelText.MovingFrom, snapshot.SystemName(move.FromSystemId)));
         if (row.HeadingSystemId is int heading && heading != row.SystemId)
             moving.Add(string.Format(culture, IntelText.MovingHeading, snapshot.SystemName(heading)));

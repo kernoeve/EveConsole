@@ -18,6 +18,7 @@ public enum MumbleMessage : ushort
 /// <para>By hand rather than a generated library: about thirty fields of a stable, published format are
 /// all this client touches, and an unknown field from a newer server is simply skipped by the reader.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "A MemoryStream holds nothing to release; the writer is thrown away after ToArray.")]
 public sealed class PbWriter
 {
     private readonly MemoryStream _out = new();

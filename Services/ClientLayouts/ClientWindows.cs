@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Text;
 
 namespace EveConsole.Services.ClientLayouts;
 
@@ -34,8 +33,8 @@ public static class ClientWindows
 
             // ⚠️ Before the title: reading the title of a window in this process waits for the UI
             // thread, and that would stall this loop behind our own panels.
-            GetWindowThreadProcessId(h, out var pid);
-            if (pid == Environment.ProcessId) return true;
+            // A window gone since the list was made has no thread, and is no client either.
+            if (GetWindowThreadProcessId(h, out var pid) == 0 || pid == Environment.ProcessId) return true;
 
             var title = Title(h);
             if (!ClientPlacementEngine.IsClientTitle(title) || !IsClientProcess(h)) return true;
@@ -126,7 +125,7 @@ public static class ClientWindows
 
     private static bool IsClientProcess(IntPtr h)
     {
-        GetWindowThreadProcessId(h, out var pid);
+        _ = GetWindowThreadProcessId(h, out var pid);
         try
         {
             using var process = Process.GetProcessById((int)pid);
@@ -144,9 +143,9 @@ public static class ClientWindows
 
     private static string Title(IntPtr h)
     {
-        var text = new StringBuilder(128);
-        GetWindowText(h, text, text.Capacity);
-        return text.ToString();
+        var text = new char[128];
+        var length = GetWindowText(h, text, text.Length);
+        return new string(text, 0, Math.Clamp(length, 0, text.Length));
     }
 
     private static LayoutRect ToRect(RECT r) => new(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
@@ -188,7 +187,7 @@ public static class ClientWindows
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, StringBuilder text, int max);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, [Out] char[] text, int max);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern IntPtr GetWindowLongPtr(IntPtr h, int index);
     [DllImport("user32.dll", SetLastError = true)] private static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int width, int height, uint flags);

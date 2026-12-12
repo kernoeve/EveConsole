@@ -1115,6 +1115,7 @@ public class CorpActivityService
         return months.Select(m => (m.Year, m.Month)).ToList();
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<Dictionary<long, string>> ResolveNamesAsync(
         IEnumerable<long> ids, CancellationToken ct = default, long authCharId = 0)
     {
@@ -2501,6 +2502,7 @@ public class CorpActivityService
 
     /// <summary>Systems whose name contains <paramref name="query"/>. Wormhole systems only when
     /// asked for: most pickers mean New Eden, but an industry park can be in J-space.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<List<SdeSystemResult>> SearchSdeSystemsAsync(
         string query, CancellationToken ct = default, bool includeWormholes = false)
     {

@@ -112,6 +112,7 @@ public static class PortAudioHost
     /// disposed at all. By the time the finalizer runs, PortAudio has usually been restarted for a device change and
     /// freed every old stream, and Pa_CloseStream reads the freed one. A stream lost without a close now costs a little
     /// native memory until the next restart, which frees it.</remarks>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA1816", Justification = "Deliberately turns off the stream's own finalizer, which crashed the app closing a freed stream (see the remarks).")]
     public static PortAudioSharp.Stream Open(StreamParameters? input, StreamParameters? output, double sampleRate,
                                              uint framesPerBuffer, PortAudioSharp.Stream.Callback callback)
     {
@@ -122,6 +123,7 @@ public static class PortAudioHost
 
     /// <summary>Stops a stream (aborts it, for one that may be dead: a dead device never drains) and closes it. Never
     /// throws, and the stream is gone after, whatever PortAudio said.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Usage", "CA1816", Justification = "Deliberately turns off the stream's own finalizer, which crashed the app closing a freed stream (see Open).")]
     public static void Close(ref PortAudioSharp.Stream? stream, bool abort)
     {
         var closing = stream;

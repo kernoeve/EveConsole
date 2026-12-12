@@ -1263,10 +1263,13 @@ public class IndyParksViewModel : ReactiveObject
             .Select(s => s.SystemName.Trim().ToLowerInvariant()).Distinct().ToList();
 
         var systemIds = facilitySystem.Values.Distinct().ToList();
+        // In the database: EF Core translates only the parameterless ToLower (to SQL LOWER).
+#pragma warning disable CA1311
         var known = await db.SdeSolarSystems.AsNoTracking()
             .Where(s => systemIds.Contains(s.SolarSystemId) || typedNames.Contains(s.Name.ToLower()))
             .Select(s => new { s.SolarSystemId, s.Name, s.Security })
             .ToListAsync();
+#pragma warning restore CA1311
 
         var byId   = known.ToDictionary(s => s.SolarSystemId);
         var byName = known.GroupBy(s => s.Name.ToLowerInvariant()).ToDictionary(g => g.Key, g => g.First());
@@ -1474,10 +1477,14 @@ public class IndyParksViewModel : ReactiveObject
         {
             var lower = text.ToLowerInvariant();
             await using var db = await _dbFactory.CreateDbContextAsync();
+            // In the database: EF Core translates only the parameterless ToLower (to SQL LOWER),
+            // not a culture overload or a StringComparison.
+#pragma warning disable CA1311, CA1862
             var sys = await db.SdeSolarSystems.AsNoTracking()
                 .Where(s => s.Name.ToLower() == lower)
                 .Select(s => new { s.SolarSystemId, s.Name, s.Security })
                 .FirstOrDefaultAsync();
+#pragma warning restore CA1311, CA1862
 
             // A system's whole name as the interface shows it is the same system, and the box then
             // takes its English below, which is what the park saves and is matched by.
@@ -2190,12 +2197,14 @@ public class IndyParksViewModel : ReactiveObject
         var shownIds = SdeNames.Find(SdeNameKind.Type, text).Select(id => (int)id).ToList();
 
         await using var db = await _dbFactory.CreateDbContextAsync();
-        var lower = text.ToLower();
+        var lower = text.ToLowerInvariant();
         // Ranked, not just alphabetical. A plain A-Z ordering buries the thing being
         // searched for: "Hel" matches Shield, Helium, Sheltered and hundreds more, and
         // the ship itself sorts past the cut. Exact match first, then names starting
         // with the term, then the rest; shorter names win ties, so "Hel" beats
-        // "Hel Blueprint".
+        // "Hel Blueprint". In the database: EF Core translates only the parameterless ToLower
+        // (to SQL LOWER), not a culture overload or a StringComparison.
+#pragma warning disable CA1311, CA1862
         var results = await db.SdeTypes
             .Where(t => t.Published && (t.Name.ToLower().Contains(lower) || shownIds.Contains(t.TypeId)))
             .OrderBy(t => t.Name.ToLower() == lower            ? 0
@@ -2206,6 +2215,7 @@ public class IndyParksViewModel : ReactiveObject
             .Take(200)
             .Select(t => new ItemSearchResult(t.TypeId, t.Name))
             .ToListAsync();
+#pragma warning restore CA1311, CA1862
 
         // The SQL can rank only the English. Where the text may be the name shown, each result is
         // ranked again by the same rule, on whichever of its two names holds the text.
@@ -2304,8 +2314,10 @@ public class IndyParksViewModel : ReactiveObject
             )).ToList()
         );
 
-        await JsonSerializer.SerializeAsync(stream, dto, new JsonSerializerOptions { WriteIndented = true });
+        await JsonSerializer.SerializeAsync(stream, dto, ExportJson);
     }
+
+    private static readonly JsonSerializerOptions ExportJson = new() { WriteIndented = true };
 
     public async Task ImportParkAsync(Stream stream)
     {

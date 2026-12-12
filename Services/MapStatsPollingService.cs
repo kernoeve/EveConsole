@@ -15,6 +15,7 @@ namespace EveConsole.Services;
 /// That is what lets the two sources deduplicate against each other, and why this loop does
 /// not need to fire at any particular moment.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class MapStatsPollingService(
     IHttpClientFactory   httpFactory,
     MapStatsService      stats,

@@ -216,6 +216,7 @@ public sealed record PiCharacterStatus(long CharacterId, string Name, PiSkills S
 /// forecast to a moment with its charges and money. Part of the app's services; the screens,
 /// alerts and worklist tasks read from here and never assemble it themselves.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class PiService(IDbContextFactory<AppDbContext> dbFactory, PiTaxService tax, PiSettings settings)
 {
     private static readonly TimeSpan StaticDataLife = TimeSpan.FromMinutes(10);

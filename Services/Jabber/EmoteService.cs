@@ -23,6 +23,7 @@ public sealed record EmotePackInfo(int Id, string Name, string Description, stri
 /// <para>⚠️ Another of the owner's machines can change the packs. That is noticed by looking every couple of
 /// minutes, not by a signal: a pack is set up once and then rarely touched.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class EmoteService
 {
     private static readonly TimeSpan LookAgain = TimeSpan.FromMinutes(2);
@@ -211,7 +212,10 @@ public sealed class EmoteService
             db.EmoteImages.Add(new EmoteImage { Hash = hash, Bytes = file.Pictures[picture], Width = info.Width, Height = info.Height, Animated = info.Frames > 1 });
         }
 
-        var pack = await db.EmotePacks.FirstOrDefaultAsync(p => p.Name.ToLower() == name.ToLower(), ct);
+        var folded = name.ToLowerInvariant();
+        #pragma warning disable CA1311, CA1862 // EF Core translates only the parameterless ToLower to SQL; the culture and StringComparison overloads do not translate.
+        var pack = await db.EmotePacks.FirstOrDefaultAsync(p => p.Name.ToLower() == folded, ct);
+        #pragma warning restore CA1311, CA1862
         var replaced = pack is not null;
         if (pack is null) db.EmotePacks.Add(pack = new EmotePack { Name = name });
         pack.Description = file.Theme.Description;

@@ -23,6 +23,7 @@ namespace EveConsole.Services;
 /// entities in total, which is ~133 requests at ESI's 1000-ID batch limit — a few minutes
 /// once, then effectively nothing.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class EntityNameBackfillService(
     IServiceScopeFactory scopeFactory,
     EsiClient            esi,

@@ -465,7 +465,11 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     private readonly AppDbContext _db;
 
     /// <summary>A copy of the tool closed: its database connection goes.</summary>
-    public void Dispose() => _db.Dispose();
+    public void Dispose()
+    {
+        _db.Dispose();
+        GC.SuppressFinalize(this);
+    }
     private readonly AppPreferencesService? _prefs;
 
     /// <summary>
@@ -2194,7 +2198,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         if (_selectedPeriod.Days > 0)
         {
             var cutoff = DateTime.UtcNow.AddDays(-_selectedPeriod.Days).ToString("yyyy-MM-dd");
-            source = source.Where(r => string.Compare(r.Date, cutoff) >= 0);
+            source = source.Where(r => string.CompareOrdinal(r.Date, cutoff) >= 0);
         }
         var filtered = source.ToList();
 
@@ -2617,7 +2621,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
             {
                 if (ct.IsCancellationRequested) return;
                 SelectedItem       = vm;
-                SelectedBpActivity = blueprintDetail?.Activities.FirstOrDefault();
+                SelectedBpActivity = blueprintDetail?.Activities is [var first, ..] ? first : null;
                 RequiredForLevel   = 1;
                 RebuildRequiredForGroups(); // always rebuild — RequiredForLevel may already have been 1
                 this.RaisePropertyChanged(nameof(HasItemsAtLevel1));

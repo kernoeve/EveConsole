@@ -18,6 +18,8 @@ namespace EveConsole.ViewModels;
 /// <para>⚠️ Called and completed on the UI thread: the save reads the view model and reports on it.
 /// A save that touches the database moves that part off the thread itself.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The gate and the pause token hold no unmanaged resources; as IDisposable, every settings view model owning one would have to be disposed too.")]
 public sealed class AutoSave
 {
     /// <summary>How long typing has to pause before it is saved: long enough not to write every

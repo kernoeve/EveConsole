@@ -9,6 +9,7 @@ using EveConsole.Localization;
 
 namespace EveConsole.Services;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class MarketPricingService
 {
     private readonly IServiceScopeFactory _scopeFactory;
@@ -92,6 +93,7 @@ public class MarketPricingService
 
     // ── Public API ────────────────────────────────────────────────────────────
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task RefreshAllAsync(CancellationToken ct = default, bool onlyDue = false)
     {
         using var scope = _scopeFactory.CreateScope();

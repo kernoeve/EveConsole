@@ -352,7 +352,9 @@ public sealed partial class IrcService
         if (!IsPictureLink(url)) return;
 
         // The link's own hash says whether it changed: a new link is fetched, the same one is not.
+        #pragma warning disable CA5350 // Only a key in the avatar cache, which XMPP (XEP-0153) and Mumble key by SHA-1; it protects nothing.
         var hash = Convert.ToHexStringLower(SHA1.HashData(Encoding.UTF8.GetBytes(url)));
+        #pragma warning restore CA5350
         _ = avatars.NoteAsync(AvatarServiceName, session.Server.Id, persons, hash, () => WebPictures.FetchAsync(url, CancellationToken.None));
     }
 }

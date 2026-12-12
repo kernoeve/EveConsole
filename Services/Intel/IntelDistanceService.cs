@@ -33,6 +33,7 @@ public readonly record struct IntelHop(int Jumps, bool ViaWormhole);
 /// on a miss, and asks for the walk off the UI thread; the snapshot warms every own character's
 /// system on each refresh, so a miss is the moment just after a jump.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class IntelDistanceService
 {
     private const int CacheSize = 64;
