@@ -4,8 +4,8 @@ on:
   push:
     branches: [main]
 
-# Read-only by default; the three jobs that write to the release ask for contents: write
-# themselves. announce only reads the release notes, so it keeps this.
+# Read-only by default; the jobs that write to the release (build, linux, macos, provenance) ask
+# for contents: write themselves. announce only reads the release notes, so it keeps this.
 permissions:
   contents: read
 
@@ -385,3 +385,45 @@ jobs:
           # thing this job exists to prevent.
           curl -sS -f -X POST -H "Content-Type: application/json" -d "$payload" "$WEBHOOK"
           echo "Announced $TAG to Discord."
+
+  # Build provenance for every file of the release: a statement, signed through Sigstore with this
+  # workflow's own identity and kept by GitHub, that this workflow built the file from this commit.
+  # No key or certificate to look after. Anyone can check a download with
+  #   gh attestation verify <file> --repo kernoeve/EveConsole
+  # The same bundle is attached to the release as EveConsole-<version>.intoto.jsonl, which is where
+  # OpenSSF Scorecard's Signed-Releases check looks for it.
+  #
+  # ⚠️ From the release as published, after every job has added to it, so it covers exactly what
+  # people download. always(), as announce: a failed Linux or Mac job still leaves a Windows release
+  # to vouch for. Its own failure costs the attestation, never the release or the announcement.
+  # It does not change what Windows or macOS say about an unsigned app; that is code signing (#158).
+  provenance:
+    needs: [build, linux, macos]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # gh release upload attaches the bundle
+      id-token: write      # Sigstore signs with the workflow's OIDC identity
+      attestations: write  # GitHub keeps the attestation
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      # Every file but an earlier bundle (a re-run): about 3 GB, well within the runner's disk.
+      - name: Download the release's files
+        run: |
+          gh release download "v$VERSION" --repo "$REPO" --dir dist
+          rm -f dist/*.intoto.jsonl
+          ls -l dist
+
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+
+      - name: Attach the provenance to the release
+        run: |
+          cp "${{ steps.attest.outputs.bundle-path }}" "EveConsole-$VERSION.intoto.jsonl"
+          gh release upload "v$VERSION" "EveConsole-$VERSION.intoto.jsonl" --repo "$REPO" --clobber
