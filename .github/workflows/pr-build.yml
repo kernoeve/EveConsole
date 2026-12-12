@@ -373,7 +373,7 @@ jobs:
           if-no-files-found: warn
 
       - name: Install Velopack CLI
-        run: dotnet tool install -g vpk --version 1.2.0
+        run: dotnet tool install -g vpk --version 1.2.161
 
       # Velopack's macOS bundle wants an .icns. Made here from the logo, with the Mac's own tools,
       # rather than a generated binary kept in the repository. release-build.yml does the same.

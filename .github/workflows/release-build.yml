@@ -46,7 +46,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Install Velopack CLI
-        run: dotnet tool install -g vpk --version 1.2.0
+        run: dotnet tool install -g vpk --version 1.2.161
 
       - name: Publish (self-contained win-x64)
         run: >
@@ -164,7 +164,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libvlc-dev
 
       - name: Install Velopack CLI
-        run: dotnet tool install -g vpk --version 1.2.0
+        run: dotnet tool install -g vpk --version 1.2.161
 
       - name: Publish (self-contained linux-x64)
         run: >
@@ -258,7 +258,7 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Install Velopack CLI
-        run: dotnet tool install -g vpk --version 1.2.0
+        run: dotnet tool install -g vpk --version 1.2.161
 
       # Velopack's macOS bundle wants an .icns, made here from the logo with the Mac's own tools.
       - name: App icon
