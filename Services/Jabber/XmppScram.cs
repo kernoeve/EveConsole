@@ -96,6 +96,7 @@ public sealed class XmppScram
         return fields;
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA5350", Justification = "SCRAM-SHA-1 (RFC 5802), used only when the server offers no SCRAM-SHA-256 or -512.")]
     private byte[] Hmac(byte[] key, string text)
     {
         var data = Encoding.UTF8.GetBytes(text);
@@ -104,6 +105,7 @@ public sealed class XmppScram
              :                                     HMACSHA1.HashData(key, data);
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA5350", Justification = "SCRAM-SHA-1 (RFC 5802), used only when the server offers no SCRAM-SHA-256 or -512.")]
     private byte[] Hash(byte[] data) =>
         _hash == HashAlgorithmName.SHA512 ? SHA512.HashData(data)
       : _hash == HashAlgorithmName.SHA256 ? SHA256.HashData(data)

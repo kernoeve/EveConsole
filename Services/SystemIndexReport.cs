@@ -327,7 +327,7 @@ public static class SystemIndexReport
         IDbContextFactory<AppDbContext> dbFactory, IReadOnlyList<int> ids, CancellationToken ct = default)
     {
         if (ids.Count == 0) return [];
-        await SdeNames.EnsureLoadedAsync();
+        await SdeNames.EnsureLoadedAsync(ct);
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var rows = await (from s in db.SdeSolarSystems.AsNoTracking()
                           join r in db.SdeRegions.AsNoTracking() on s.RegionId equals r.RegionId into rs
@@ -347,7 +347,7 @@ public static class SystemIndexReport
     {
         text = text.Trim();
         if (text.Length < 2) return [];
-        await SdeNames.EnsureLoadedAsync();
+        await SdeNames.EnsureLoadedAsync(ct);
         var shownIds = SdeNames.Find(SdeNameKind.SolarSystem, text).Select(id => (int)id).ToList();
         List<int> ids;
         await using (var db = await dbFactory.CreateDbContextAsync(ct))

@@ -31,6 +31,7 @@ namespace EveConsole.Services;
 /// ZkillboardApiClient.GetDailyDumpAsync) rather than after, so kills that don't involve
 /// a tracked owner never get their attacker/item lists materialized at all.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class ZkillboardBackfillService(
     IServiceScopeFactory        scopeFactory,
     ZkillboardSettings          settings,

@@ -863,6 +863,8 @@ public sealed class BattleSystemRowVm : ReactiveObject
 /// open it can be watched live, and every number, list and the chart move as kills arrive, with
 /// nothing to refresh, whichever battle is on the screen.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "Shut ends a session: the live token is cancelled and let go, not disposed, because the loop may be reading it at that moment.")]
 public sealed class BattleSessionViewModel : ReactiveObject
 {
     /// <summary>How often a live report looks for kills. zKillboard's stream at its own pace asks

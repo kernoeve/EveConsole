@@ -169,6 +169,7 @@ public sealed class IntelStandings
 /// The contact lists and own characters, read every minute off the UI thread, as one immutable
 /// <see cref="IntelStandings"/>. Every intel view and the intel alarms judge standings through it.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class IntelStandingService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger? errors = null)
 {
     public static readonly TimeSpan ReloadEvery = TimeSpan.FromSeconds(60);

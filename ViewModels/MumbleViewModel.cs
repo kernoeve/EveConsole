@@ -235,6 +235,8 @@ public sealed class MumbleOverlayColumn(MumbleViewModel owner, MumbleSession ses
 /// <para>Separate from Jabber on purpose: they are different tools, for different purposes. They share
 /// nothing but the way passwords are kept.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "Lives as long as the app (made once by the main window's view model), and so does its overlay timer.")]
 public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
 {
     public const string OverlayPref = "mumble.overlay";

@@ -22,6 +22,7 @@ namespace EveConsole.Services;
 ///
 /// Offers change on patch boundaries, not continuously, so the sweep runs daily.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class LpStoreService : ReactiveObject
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;

@@ -5,6 +5,9 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
+    <!-- .NET's own code analysis at the recommended level; .editorconfig turns off the rules that
+         are only noise here. Everything left on is fixed or suppressed with a reason. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
     <RootNamespace>EveConsole</RootNamespace>
     <AssemblyName>EveConsole</AssemblyName>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>

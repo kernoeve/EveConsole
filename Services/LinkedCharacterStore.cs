@@ -69,6 +69,7 @@ public sealed class LinkedCharacterStore(IDbContextFactory<AppDbContext> dbFacto
     /// <para><paramref name="stillWanted"/> is asked inside the transaction, after the lock: false stores
     /// nothing.</para>
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<LinkedStoreResult> ImportAsync(
         LinkedSnapshot snapshot, CancellationToken ct = default,
         Func<AppDbContext, CancellationToken, Task<bool>>? stillWanted = null, string? sourceKey = null)

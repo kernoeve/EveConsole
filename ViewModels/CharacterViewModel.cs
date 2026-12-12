@@ -48,6 +48,8 @@ public sealed class CorpSettingsRowVm(Corporation corp, Action<Corporation, bool
     internal void PersonalChanged() => this.RaisePropertyChanged(nameof(IsPersonal));
 }
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "Lives as long as the app (made once by the main window's view model); the token sources and gates it owns hold no unmanaged resources.")]
 public class CharacterViewModel : ReactiveObject
 {
     private readonly EsiAuthService _auth;
@@ -781,7 +783,7 @@ public class CharacterViewModel : ReactiveObject
     private static string GetScopeCategory(string scope)
     {
         var prefix   = scope.Split('.')[0];
-        var category = prefix.StartsWith("esi-") ? prefix[4..] : prefix;
+        var category = prefix.StartsWith("esi-", StringComparison.Ordinal) ? prefix[4..] : prefix;
         return char.ToUpper(category[0]) + category[1..];
     }
 

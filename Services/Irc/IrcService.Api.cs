@@ -26,7 +26,7 @@ public sealed partial class IrcService
         text = text.TrimEnd();
         if (text.Length == 0) return "";
 
-        if (text.StartsWith('/') && !text.StartsWith("//"))
+        if (text.StartsWith('/') && !text.StartsWith("//", StringComparison.Ordinal))
         {
             var space = text.IndexOf(' ');
             var verb = (space < 0 ? text[1..] : text[1..space]).ToLowerInvariant();
@@ -75,7 +75,7 @@ public sealed partial class IrcService
         }
 
         // "//text" sends a line that starts with a slash.
-        if (text.StartsWith("//")) text = text[1..];
+        if (text.StartsWith("//", StringComparison.Ordinal)) text = text[1..];
         await SayAsync(session, client, target, text, action: false, replyTo, ct);
         return "";
     }

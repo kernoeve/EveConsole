@@ -524,11 +524,13 @@ public sealed class ShipAdriftCondition : IAlarmCondition
         var from    = undocked.ToDictionary(s => s.CharacterId, s => s.UndockedAt!.Value - StopSlack);
         var ids     = from.Keys.ToList();
         var since   = GameLogRules.FormatTimestamp(from.Values.Min());
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var stops   = await db.GameLogEvents.AsNoTracking()
             .Where(e => e.CharacterId != null && ids.Contains(e.CharacterId.Value)
                      && e.Kind == GameLogRules.KindShipStopped && string.Compare(e.OccurredAt, since) >= 0)
             .Select(e => new { CharacterId = e.CharacterId!.Value, e.OccurredAt })
             .ToListAsync(ct);
+        #pragma warning restore CA1309
 
         // OccurredAt is ISO-8601 UTC to the second, so it compares as text against the same format.
         return stops.Where(e => string.CompareOrdinal(e.OccurredAt, GameLogRules.FormatTimestamp(from[e.CharacterId])) >= 0)

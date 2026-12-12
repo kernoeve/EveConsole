@@ -50,9 +50,9 @@ public static class DeliveryLag
         // Inside a worklist build every generator asks this, each for its own types, and the
         // answer is a few dozen rows: load the lot once and hand each caller its slice. Outside
         // a build, the filtered query as before.
-        if (!Worklist.BuildCache.IsActive) return await ItemsUncachedAsync(db, ct, typeIds);
+        if (!Worklist.BuildCache.IsActive) return await ItemsUncachedAsync(db, typeIds, ct);
 
-        var all = await Worklist.BuildCache.GetOrAddAsync("DeliveryLag.Items", () => ItemsUncachedAsync(db, ct, null));
+        var all = await Worklist.BuildCache.GetOrAddAsync("DeliveryLag.Items", () => ItemsUncachedAsync(db, null, ct));
         if (typeIds is null) return all;
         if (typeIds.Count == 0) return [];
         var set = typeIds as IReadOnlySet<int> ?? typeIds.ToHashSet();
@@ -60,7 +60,7 @@ public static class DeliveryLag
     }
 
     private static async Task<List<DeliveredOutput>> ItemsUncachedAsync(
-        AppDbContext db, CancellationToken ct, IReadOnlyCollection<int>? typeIds)
+        AppDbContext db, IReadOnlyCollection<int>? typeIds, CancellationToken ct)
     {
         var snapshot = await SnapshotAsync(db, "char.assets", "corp.assets", ct);
         if (snapshot.Count == 0) return [];
@@ -126,9 +126,9 @@ public static class DeliveryLag
         AppDbContext db, CancellationToken ct, IReadOnlyCollection<int>? typeIds = null)
     {
         // Once per build and sliced per caller, as ItemsAsync.
-        if (!Worklist.BuildCache.IsActive) return await PrintsUncachedAsync(db, ct, typeIds);
+        if (!Worklist.BuildCache.IsActive) return await PrintsUncachedAsync(db, typeIds, ct);
 
-        var all = await Worklist.BuildCache.GetOrAddAsync("DeliveryLag.Prints", () => PrintsUncachedAsync(db, ct, null));
+        var all = await Worklist.BuildCache.GetOrAddAsync("DeliveryLag.Prints", () => PrintsUncachedAsync(db, null, ct));
         if (typeIds is null) return all;
         if (typeIds.Count == 0) return [];
         var set = typeIds as IReadOnlySet<int> ?? typeIds.ToHashSet();
@@ -136,7 +136,7 @@ public static class DeliveryLag
     }
 
     private static async Task<List<DeliveredPrint>> PrintsUncachedAsync(
-        AppDbContext db, CancellationToken ct, IReadOnlyCollection<int>? typeIds)
+        AppDbContext db, IReadOnlyCollection<int>? typeIds, CancellationToken ct)
     {
         var snapshot = await SnapshotAsync(db, "char.blueprints", "corp.blueprints", ct);
         if (snapshot.Count == 0) return [];

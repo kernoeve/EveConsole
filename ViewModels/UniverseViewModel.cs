@@ -1096,11 +1096,11 @@ public class UniverseViewModel : ReactiveObject
                 await BuildSovStandingsOverlayAsync(g, styles, legend, byRegion);
                 break;
 
-            case { } k when k.StartsWith("industry:"):
+            case { } k when k.StartsWith("industry:", StringComparison.Ordinal):
                 await BuildIndustryOverlayAsync(g, styles, legend, k[9..], byRegion);
                 break;
 
-            case { } k when k.StartsWith("act:"):
+            case { } k when k.StartsWith("act:", StringComparison.Ordinal):
             {
                 var parts = k.Split(':');
                 await BuildActivityOverlayAsync(g, styles, legend, parts[1], int.Parse(parts[2]), byRegion);
@@ -1119,7 +1119,7 @@ public class UniverseViewModel : ReactiveObject
                 await BuildStationOverlayAsync(g, styles, legend, byRegion);
                 break;
 
-            case { } k when k.StartsWith("cel:"):
+            case { } k when k.StartsWith("cel:", StringComparison.Ordinal):
             {
                 var kind = int.Parse(k[4..]);
                 var family = kind switch
@@ -1133,9 +1133,9 @@ public class UniverseViewModel : ReactiveObject
                 break;
             }
 
-            case { } k when k.StartsWith("intel:") || k.StartsWith("intelpath:"):
+            case { } k when k.StartsWith("intel:", StringComparison.Ordinal) || k.StartsWith("intelpath:", StringComparison.Ordinal):
             {
-                var paths   = k.StartsWith("intelpath:");
+                var paths   = k.StartsWith("intelpath:", StringComparison.Ordinal);
                 var minutes = int.Parse(k[(k.IndexOf(':') + 1)..]);
                 var counts  = await _map.GetIntelCountsAsync(minutes, paths, byRegion);
                 BuildCountOverlay(g, styles, legend, counts, Counted(paths
@@ -1144,7 +1144,7 @@ public class UniverseViewModel : ReactiveObject
                 break;
             }
 
-            case { } k when k.StartsWith("prod:"):
+            case { } k when k.StartsWith("prod:", StringComparison.Ordinal):
             {
                 var workforce = k == "prod:workforce";
                 var totals    = await _map.GetProductionTotalsAsync(workforce, byRegion);
@@ -1154,7 +1154,7 @@ public class UniverseViewModel : ReactiveObject
                 break;
             }
 
-            case { } k when k.StartsWith("km:"):
+            case { } k when k.StartsWith("km:", StringComparison.Ordinal):
             {
                 var parts = k.Split(':');                       // km:ship:7
                 var pods  = parts[1] == "pod";

@@ -46,6 +46,9 @@ public sealed partial class CloudflareDeployService(
     /// <summary>Where the token comes from: this machine's config, or whatever a harness hands in.</summary>
     public Func<string?> TokenSource { get; set; } = AppConfig.GetCloudflareToken;
 
+    /// <summary>The binding types an upload keeps from the version before: the site's secrets.</summary>
+    private static readonly string[] KeptBindings = ["secret_text"];
+
     private CloudflareClient Cloudflare => new(httpFactory.CreateClient("cloudflare"));
     private SiteReleases     Releases   => new(httpFactory.CreateClient("github"), prereleases: BuildInfo.IsDevelopmentBuild);
 
@@ -117,6 +120,7 @@ public sealed partial class CloudflareDeployService(
     /// </summary>
     /// <param name="subdomain">The workers.dev name to claim for the account when it has none
     /// yet, as the owner typed it. Without one, an account that has none is not deployed to.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<Outcome> DeployAsync(int storeId, IProgress<string>? progress = null, CancellationToken ct = default, string? subdomain = null)
 
     {
@@ -210,7 +214,7 @@ public sealed partial class CloudflareDeployService(
                 bindings,
                 // Every secret the site holds stays across the upload; the ones the store knows
                 // are set again right after it.
-                keep_bindings       = new[] { "secret_text" },
+                keep_bindings       = KeptBindings,
 
                 observability       = new { enabled = true },
             });
@@ -457,7 +461,7 @@ public sealed partial class CloudflareDeployService(
     public static string? CleanHostname(string typed)
     {
         var s = typed.Trim().ToLowerInvariant();
-        if (s.StartsWith("https://")) s = s[8..]; else if (s.StartsWith("http://")) s = s[7..];
+        if (s.StartsWith("https://", StringComparison.Ordinal)) s = s[8..]; else if (s.StartsWith("http://", StringComparison.Ordinal)) s = s[7..];
         s = s.Split('/')[0].TrimEnd('.');
         return System.Text.RegularExpressions.Regex.IsMatch(s, @"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$") ? s : null;
     }

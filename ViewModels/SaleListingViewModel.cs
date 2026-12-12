@@ -121,7 +121,11 @@ public class SaleListingRowVm : ReactiveObject
 public class SaleListingViewModel : ReactiveObject, IDisposable
 {
     private readonly ToolLife _life = new();
-    public void Dispose() => _life.Dispose();
+    public void Dispose()
+    {
+        _life.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly AppErrorLogger      _errorLogger;

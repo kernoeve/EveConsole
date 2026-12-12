@@ -766,6 +766,7 @@ public sealed partial class JabberService
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { error = "The background process is stopping."; }
         catch (Exception e) { error = e.Message; }
 
+        // The answer is written even when stopping, so whoever asked is not left waiting.
         try
         {
             var id = command.Id;
@@ -773,7 +774,7 @@ public sealed partial class JabberService
             await db.JabberCommands.Where(c => c.Id == id).ExecuteUpdateAsync(u => u
                 .SetProperty(c => c.State, CommandDone)
                 .SetProperty(c => c.Result, result)
-                .SetProperty(c => c.Error, error));
+                .SetProperty(c => c.Error, error), CancellationToken.None);
             Tell($"done|{id}");
         }
         catch (Exception e) { errors.Log(nameof(JabberService), "answer what was asked", e); }

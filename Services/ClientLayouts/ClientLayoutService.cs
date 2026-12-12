@@ -27,6 +27,7 @@ public sealed record ClientLayoutNotice(DateTimeOffset At, PlacementNoticeKind K
 /// <para>The rules live in <see cref="ClientPlacementEngine"/> and are used only on this loop's
 /// thread, so callers ask for a reload or an apply rather than touching them.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger errorLogger)
 {
     private static readonly TimeSpan Look = TimeSpan.FromMilliseconds(500);

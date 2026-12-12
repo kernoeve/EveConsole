@@ -191,10 +191,12 @@ public class DataRetentionService
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         db.Database.SetCommandTimeout(0);
 
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var removed = await db.JabberMessages.Where(m => m.IsRoom == group && m.IsRead && string.Compare(m.SentAt, cutoff) < 0).ExecuteDeleteAsync(ct);
         removed += await db.IrcMessages.Where(m => m.IsChannel == group && m.IsRead && string.Compare(m.SentAt, cutoff) < 0).ExecuteDeleteAsync(ct);
         if (!group)
             removed += await db.MumbleDirectMessages.Where(m => m.IsRead && string.Compare(m.SentAt, cutoff) < 0).ExecuteDeleteAsync(ct);
+        #pragma warning restore CA1309
 
         await Jabber.JabberService.DeleteOrphanReactionsAsync(db, ct);
         await db.IrcReactions.Where(r => !db.IrcMessages.Any(m => m.ServerId == r.ServerId && m.Conversation == r.Conversation && m.MessageId == r.Target))

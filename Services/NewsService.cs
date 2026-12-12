@@ -12,6 +12,7 @@ public record NewsItem(string Title, string Link, DateTimeOffset PubDate, string
         : PubDate.ToLocalTime().ToString(CommonText.DateMonthDayTime12);
 }
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its HttpClient lives until the process exits.")]
 public class NewsService(AppErrorLogger errorLogger)
 {
     private static readonly string FeedUrl = "https://www.eveonline.com/rss";

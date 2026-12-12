@@ -110,9 +110,13 @@ public class ChatLogViewerViewModel : ReactiveObject
 
             await using var db = await _dbFactory.CreateDbContextAsync();
 
+            // In the database: EF Core translates the two-argument string.Compare to a SQL
+            // comparison, and the ISO dates sort the same in every collation.
             var q = db.ChatMessages.AsNoTracking().AsQueryable();
+#pragma warning disable CA1309
             if (fromIso is not null) q = q.Where(m => string.Compare(m.OccurredAt, fromIso) >= 0);
             if (thruIso is not null) q = q.Where(m => string.Compare(m.OccurredAt, thruIso) < 0);
+#pragma warning restore CA1309
 
             var grouped = await q.GroupBy(m => m.ChannelName)
                                  .Select(g => new { Name = g.Key, Count = g.Count() })
@@ -182,9 +186,13 @@ public class ChatLogViewerViewModel : ReactiveObject
 
             await using var db = await _dbFactory.CreateDbContextAsync();
 
+            // In the database: EF Core translates the two-argument string.Compare to a SQL
+            // comparison, and the ISO dates sort the same in every collation.
             var q = db.ChatMessages.AsNoTracking().Where(m => m.ChannelName == channel);
+#pragma warning disable CA1309
             if (fromIso is not null) q = q.Where(m => string.Compare(m.OccurredAt, fromIso) >= 0);
             if (thruIso is not null) q = q.Where(m => string.Compare(m.OccurredAt, thruIso) < 0);
+#pragma warning restore CA1309
             if (_hideSystem)         q = q.Where(m => !m.IsSystemMessage);
 
             if (!string.IsNullOrWhiteSpace(_search))

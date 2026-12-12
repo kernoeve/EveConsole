@@ -254,7 +254,7 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
         {
             var line = await reader.ReadLineAsync(ct).ConfigureAwait(false);
             if (line is null) break;
-            if (!line.StartsWith("data: ")) continue;
+            if (!line.StartsWith("data: ", StringComparison.Ordinal)) continue;
             var data = line["data: ".Length..].Trim();
             if (data == "[DONE]") break;
 

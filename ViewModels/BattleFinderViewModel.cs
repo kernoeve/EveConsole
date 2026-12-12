@@ -64,6 +64,8 @@ public sealed class BattleFightVm : ReactiveObject
 /// Looks through a period for large fights in this database, to start a battle from. What it finds
 /// is a suggestion: opening one fills in the systems and times, for the user to adjust.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "Goes with the battle report that owns it; the token source is cancelled and replaced per search and holds no unmanaged resources.")]
 public sealed class BattleFinderViewModel : ReactiveObject
 {
     private const int MaxDays = 31;

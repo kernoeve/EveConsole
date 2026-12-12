@@ -149,6 +149,7 @@ public sealed class MumbleSession(MumbleServer server)
 /// <para>⚠️ Desktop only, for the same reason as Jabber: a worker logging in as the owner would fight
 /// their real client for the same seat, and has no one to listen.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errors, AvatarService? avatars = null)
 {
     public const int MaxChatLines = 5000;
@@ -415,7 +416,9 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         {
             if (user.Texture is { } bytes)
             {
+                #pragma warning disable CA5350 // Mumble names a user's texture by its SHA-1 (texture_hash).
                 if (user.TextureHash.Length == 0) user.TextureHash = Convert.ToHexStringLower(System.Security.Cryptography.SHA1.HashData(bytes));
+                #pragma warning restore CA5350
                 List<string> persons = [UserKey(user), "name:" + user.Name];
                 if (user.Session == me) persons.Add("me");
                 _ = avatars.NoteAsync(AvatarServiceName, session.Server.Id, persons, user.TextureHash, () => Task.FromResult<byte[]?>(bytes));

@@ -434,7 +434,11 @@ public class FittingViewModel : ReactiveObject, IDisposable
     private readonly Action _onOwners;
 
     /// <summary>A copy of the tool closed: it stops following the pilot list.</summary>
-    public void Dispose() => OwnerList.Changed -= _onOwners;
+    public void Dispose()
+    {
+        OwnerList.Changed -= _onOwners;
+        GC.SuppressFinalize(this);
+    }
 
     public IDbContextFactory<AppDbContext>     DbFactory    { get; }
     public FittingsService?                    Fittings     { get; }
@@ -934,8 +938,8 @@ public class FittingViewModel : ReactiveObject, IDisposable
     private bool HullAllows(DogmaEngine e, int typeId)
     {
         var t = Data!.Type(typeId);
-        var groups = Data.AttributesByName.Values.Where(a => a.Name.StartsWith("canFitShipGroup")).Select(a => t.Attr(a.Id)).OfType<double>().ToList();
-        var hulls  = Data.AttributesByName.Values.Where(a => a.Name.StartsWith("canFitShipType")).Select(a => t.Attr(a.Id)).OfType<double>().ToList();
+        var groups = Data.AttributesByName.Values.Where(a => a.Name.StartsWith("canFitShipGroup", StringComparison.Ordinal)).Select(a => t.Attr(a.Id)).OfType<double>().ToList();
+        var hulls  = Data.AttributesByName.Values.Where(a => a.Name.StartsWith("canFitShipType", StringComparison.Ordinal)).Select(a => t.Attr(a.Id)).OfType<double>().ToList();
         return (groups.Count == 0 && hulls.Count == 0) || groups.Contains(e.Ship.Type.GroupId) || hulls.Contains(e.Ship.Type.Id);
     }
 
@@ -1225,6 +1229,8 @@ public sealed class FitPaneViewModel(FittingViewModel tool, bool isRight) : Reac
 /// everything calculated from them. The tool opens a tab for every hull picked and every fit
 /// loaded, so a fit being worked on is never replaced by the next one.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The recalculation token is cancelled and replaced on every change and holds no unmanaged resources; a closed tab's goes with it.")]
 public class FitTabViewModel : ReactiveObject
 {
     public FittingViewModel Tool { get; }
@@ -2351,6 +2357,10 @@ public class FitTabViewModel : ReactiveObject
         };
     }
 
+    /// <summary>The four sensor strengths; a ship's sensor type is its strongest.</summary>
+    private static readonly string[] SensorAttributes =
+        ["scanRadarStrength", "scanLadarStrength", "scanMagnetometricStrength", "scanGravimetricStrength"];
+
     private static FitSnapshot Snapshot(DogmaEngine e, DamageProfile profile, IReadOnlyList<RemoteAssist>? assists = null)
     {
         var s = new FitStats(e, assists);
@@ -2443,7 +2453,7 @@ public class FitTabViewModel : ReactiveObject
             snap.DroneDetail[i] = string.Join(" · ", parts);
         }
 
-        var sensors = new[] { "scanRadarStrength", "scanLadarStrength", "scanMagnetometricStrength", "scanGravimetricStrength" }
+        var sensors = SensorAttributes
             .Select(a => (Attribute: a, Value: e.Value(e.Ship, a))).OrderByDescending(x => x.Value).First();
         snap.Sensor = sensors.Value; snap.SensorAttribute = sensors.Attribute;
 

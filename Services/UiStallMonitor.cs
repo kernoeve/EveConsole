@@ -16,6 +16,7 @@ namespace EveConsole.Services;
 /// callback every half second, and it writes to the error log only when a stall exceeds the
 /// threshold, so a healthy session logs nothing at all.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its timer lives until the process exits.")]
 public sealed class UiStallMonitor(AppErrorLogger errorLogger)
 {
     /// <summary>How often to take the UI thread's pulse.</summary>

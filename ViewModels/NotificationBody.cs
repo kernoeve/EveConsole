@@ -634,20 +634,20 @@ public static class NotificationBody
     private static F Guess(string key, object? value)
     {
         var k = key.ToLowerInvariant();
-        if (k.EndsWith("link") || k.EndsWith("linkdata") || k.Contains("showinfo")) return new("", K.Skip);
+        if (k.EndsWith("link", StringComparison.Ordinal) || k.EndsWith("linkdata", StringComparison.Ordinal) || k.Contains("showinfo")) return new("", K.Skip);
         var label = NotificationTitles.Humanize(key);
         var s = value?.ToString() ?? "";
         if (s.Equals("true", StringComparison.OrdinalIgnoreCase)
             || s.Equals("false", StringComparison.OrdinalIgnoreCase)) return new(label, K.Bool);
-        if (k.EndsWith("typeid"))                                    return new(label, K.Type);
-        if (k.EndsWith("structureid"))                               return new(label, K.Structure);
-        if (k.EndsWith("stationid"))                                 return new(label, K.Location);
-        if (k.EndsWith("systemid"))                                  return new(label, K.System);
-        if (k.EndsWith("moonid"))                                    return new(label, K.Moon);
+        if (k.EndsWith("typeid", StringComparison.Ordinal))          return new(label, K.Type);
+        if (k.EndsWith("structureid", StringComparison.Ordinal))     return new(label, K.Structure);
+        if (k.EndsWith("stationid", StringComparison.Ordinal))       return new(label, K.Location);
+        if (k.EndsWith("systemid", StringComparison.Ordinal))        return new(label, K.System);
+        if (k.EndsWith("moonid", StringComparison.Ordinal))          return new(label, K.Moon);
         if (k.Contains("char") || k.Contains("pilot") || k.Contains("ceo")) return new(label, K.Character);
         if (k.Contains("corp"))                                      return new(label, K.Corporation);
         if (k.Contains("alliance"))                                  return new(label, K.Alliance);
-        if (k.EndsWith("time") || k.EndsWith("date") || k.Contains("timestamp"))
+        if (k.EndsWith("time", StringComparison.Ordinal) || k.EndsWith("date", StringComparison.Ordinal) || k.Contains("timestamp"))
             return new(label, long.TryParse(s, out var n) && n >= 10_000_000_000_000_000L ? K.Date : K.Duration);
         return new(label, K.Text);
     }

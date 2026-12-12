@@ -265,19 +265,19 @@ public static class IndyRigMatching
         // family, so it can never equal the specific key an item classifies to.
         return rigCategory switch
         {
-            "biochemical_reactions" => itemCategory.StartsWith("react_"),
+            "biochemical_reactions" => itemCategory.StartsWith("react_", StringComparison.Ordinal),
             "all_ships"             => itemCategory is "small_ships"     or "medium_ships"
                                                     or "large_ships"     or "adv_small_ships"
                                                     or "adv_medium_ships" or "adv_large_ships"
                                                     or "capital_ships",
             "structures_components" => itemCategory is "structure_ammo" or "capital_components"
                                                     or "adv_components",
-            "science"               => itemCategory.StartsWith("bp_"),
+            "science"               => itemCategory.StartsWith("bp_", StringComparison.Ordinal),
             // A research rig answers "does this lab research?" (the structure's category), and
             // its own kind of research job; never the other kind.
             ResearchMe or ResearchTe => itemCategory == Research,
             Research                => itemCategory is ResearchMe or ResearchTe,
-            "refine_all"            => itemCategory.StartsWith("refine_"),
+            "refine_all"            => itemCategory.StartsWith("refine_", StringComparison.Ordinal),
             _                       => false,
         };
     }

@@ -323,7 +323,11 @@ public record OrderStatusFilter(string Label, string? Value) { public override s
 public class OrderTrackerViewModel : ReactiveObject, IDisposable
 {
     private readonly ToolLife _life = new();
-    public void Dispose() => _life.Dispose();
+    public void Dispose()
+    {
+        _life.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly EntityBrowserService            _entities;

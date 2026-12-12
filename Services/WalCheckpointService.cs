@@ -27,6 +27,7 @@ namespace EveConsole.Services;
 /// A log that keeps growing despite this is telling you a reader is holding a snapshot open for
 /// minutes, which is a bug to find rather than a checkpoint to force.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its timer lives until the process exits.")]
 public class WalCheckpointService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
 {
     /// <summary>Often, because a PASSIVE checkpoint that has nothing to do is nearly free.</summary>

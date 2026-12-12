@@ -11,6 +11,7 @@ namespace EveConsole.Services;
 /// it only changes when CCP adds space, so rebuilding it per evaluation would be pure waste for
 /// an alarm that runs every minute.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class SystemGraph
 {
     /// <summary>Gates point at the gate on the far side, so joining a gate to its destination

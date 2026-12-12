@@ -67,17 +67,23 @@ public static class IntelPilotSearch
         else
         {
             var lower = term.ToLowerInvariant();
+            #pragma warning disable CA1311, CA1862 // EF Core translates ToLower and the one-argument Contains and StartsWith to SQL; the culture and StringComparison overloads do not translate.
             rows = await read.TakeAsync(window.Where(r => r.Name != null && r.Name.ToLower().StartsWith(lower)), MaxRows, ct).ConfigureAwait(false);
+            #pragma warning restore CA1311, CA1862
             if (term.Length >= ContainsFrom && rows.Count < MaxRows)
             {
                 var have = rows.Select(r => r.CharacterId).ToHashSet();
                 var want = MaxRows - rows.Count;
+                #pragma warning disable CA1311, CA1862 // EF Core translates ToLower and the one-argument Contains and StartsWith to SQL; the culture and StringComparison overloads do not translate.
                 var more = await read.TakeAsync(window.Where(r => r.Name != null && r.Name.ToLower().Contains(lower)), MaxRows, ct, have).ConfigureAwait(false);
+                #pragma warning restore CA1311, CA1862
 
                 // A corporation or an alliance by its name, through the name cache.
+                #pragma warning disable CA1311, CA1862 // EF Core translates ToLower and the one-argument Contains and StartsWith to SQL; the culture and StringComparison overloads do not translate.
                 var groups = await db.UniverseNames.AsNoTracking()
                     .Where(u => (u.Category == "corporation" || u.Category == "alliance") && u.Name.ToLower().StartsWith(lower))
                     .Select(u => u.EntityId).Take(200).ToListAsync(ct).ConfigureAwait(false);
+                #pragma warning restore CA1311, CA1862
                 if (groups.Count > 0)
                     more.AddRange(await read.TakeAsync(window
                         .Where(r => (r.CorporationId != null && groups.Contains(r.CorporationId.Value))
@@ -130,17 +136,21 @@ public static class IntelPilotSearch
         public async Task<List<IntelLastSeen>> TakeAsync(IQueryable<IntelLastSeen> query, int want, CancellationToken ct,
                                                          IReadOnlySet<long>? skip = null)
         {
+            #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
             if (judge is null)
                 return await query.Where(r => string.Compare(r.SeenAt, since) >= 0)
                     .OrderByDescending(r => r.SeenAt).Take(want).ToListAsync(ct).ConfigureAwait(false);
+            #pragma warning restore CA1309
 
             var kept = new List<IntelLastSeen>();
             var seen = new HashSet<long>();
             string? below = null;
             while (true)
             {
+                #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
                 var page = below is null ? query.Where(r => string.Compare(r.SeenAt, since) >= 0)
                                          : query.Where(r => string.Compare(r.SeenAt, below) < 0);
+                #pragma warning restore CA1309
                 var rows = await page.OrderByDescending(r => r.SeenAt).Take(PageRows).Select(Judged).ToListAsync(ct).ConfigureAwait(false);
                 var full = rows.Count == PageRows;
 

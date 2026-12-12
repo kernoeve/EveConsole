@@ -58,7 +58,7 @@ public static class ItemListParser
         {
             var line = raw.TrimEnd();
             if (line.Trim().Length == 0) continue;
-            if (line.TrimStart().StartsWith("//")) continue;   // a comment, as fit tools allow
+            if (line.TrimStart().StartsWith("//", StringComparison.Ordinal)) continue;   // a comment, as fit tools allow
 
             // A fit header: the hull, once.
             var header = FitHeader.Match(line);

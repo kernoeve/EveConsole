@@ -9,6 +9,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.Views;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "A window ends in OnClosed, not Dispose; the search token source holds no unmanaged resources.")]
 public partial class OrderEditDialog : Window
 {
     private readonly Func<string, Task<List<TypeResultVm>>> _searchFunc;

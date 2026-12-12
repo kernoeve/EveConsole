@@ -1634,7 +1634,11 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
     }
 
     private readonly ToolLife _life = new();
-    public void Dispose() => _life.Dispose();
+    public void Dispose()
+    {
+        _life.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     private async Task LoadAsync(CancellationToken ct = default)
     {

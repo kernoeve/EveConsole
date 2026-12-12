@@ -14,6 +14,8 @@ namespace EveConsole.Views;
 /// SearchSdeStationsAsync for the location, which already spans NPC stations,
 /// player structures and corp structures.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "A window ends in OnClosed, not Dispose; the search token source holds no unmanaged resources.")]
 public partial class StandingBuyOrderDialog : Window
 {
     private readonly CorpActivityService _service;

@@ -60,7 +60,7 @@ public class OnlineServices(
 
         if (!rows.TryGetValue(KeyPref, out var key) || key.Length == 0) return (null, null);
 
-        long.TryParse(rows.GetValueOrDefault(CharacterPref), out var id);
+        _ = long.TryParse(rows.GetValueOrDefault(CharacterPref), out var id);   // 0 when none is stored.
         return (new OnlineAccount(id, rows.GetValueOrDefault(NamePref) ?? ""), key);
     }
 

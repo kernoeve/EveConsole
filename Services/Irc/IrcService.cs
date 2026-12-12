@@ -216,6 +216,7 @@ public sealed record IrcDirectSummary(int ServerId, string Conversation, string 
 /// <para>What was said while nothing held the lease comes back where the server keeps history (CHATHISTORY); a server
 /// without history has no way to give it, as with any IRC client.</para>
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errors, ClientSignals? signals = null, AvatarService? avatars = null)
 {
     private static readonly int[] BackoffSeconds = [5, 10, 20, 40, 60, 120, 300];
@@ -635,9 +636,10 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
         }
     }
 
+    private static readonly string[] SecretWords = ["identify", "pass", "login", "auth", "register", "ghost", "recover"];
+
     private static bool CarriesSecret(string line) =>
-        new[] { "identify", "pass", "login", "auth", "register", "ghost", "recover" }
-            .Any(w => line.Contains(w, StringComparison.OrdinalIgnoreCase));
+        SecretWords.Any(w => line.Contains(w, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// A line as a person types it in a client, /command and all, as the IRC line it stands for. Null for nothing to send.

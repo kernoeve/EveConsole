@@ -21,6 +21,7 @@ namespace EveConsole.Services;
 /// failure is NOT treated as downtime — that means our connection is broken, not the
 /// server, and pausing all polling on a local network blip would be worse than useless.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class EveServerStatusService(
     IHttpClientFactory httpClientFactory,
     EveConsole.Api.EsiClient esi,

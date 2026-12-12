@@ -52,6 +52,7 @@ public sealed record RoutePlan(IReadOnlyList<RouteStep> Steps, bool NoRoute)
 /// marked, rather than silently dropped. Capitals cannot use bridges at all bar Rorquals and
 /// freighters; this plans for ships that take gates.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "The SemaphoreSlim never hands out its wait handle, so it holds nothing to release; the map tool that makes this keeps it for the tool's life.")]
 public sealed class RoutePlannerService(
     IDbContextFactory<AppDbContext> dbFactory,
     SystemGraph                     graph,

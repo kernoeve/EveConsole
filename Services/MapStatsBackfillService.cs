@@ -77,6 +77,7 @@ public class MapStatsSettings(AppPreferencesService prefs)
 /// from ESI. This is what makes the app survivable being shut overnight — and it is why the
 /// archive is the backbone of the pipeline rather than a fallback.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class MapStatsBackfillService(
     EveRefArchiveClient archive,
     MapStatsService     stats,

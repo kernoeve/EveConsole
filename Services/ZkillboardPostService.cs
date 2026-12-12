@@ -50,6 +50,7 @@ namespace EveConsole.Services;
 ///
 /// Killmail rows themselves are never touched — this service only writes ZkbKillFlags.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class ZkillboardPostService(
     IServiceScopeFactory  scopeFactory,
     ZkillboardSettings    settings,

@@ -11,6 +11,7 @@ namespace EveConsole.Agent;
 /// <summary>Which prompt a model is given: all of it, or the conversation model's, without the data.</summary>
 public enum PromptScope { Full, Conversation }
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class AgentService : ReactiveObject
 {
     private static readonly string SettingsPath = Path.Combine(

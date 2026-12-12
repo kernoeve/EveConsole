@@ -12,6 +12,8 @@ namespace EveConsole.ViewModels;
 /// One connector in Settings → Connectors: its address, connecting to it with EVE's sign-in, and what the user
 /// chose it for — corporations and alliances, and functions. Choices save as soon as they change.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The gate is a SemaphoreSlim used only with WaitAsync, which never makes a wait handle; there is nothing to free.")]
 public class ConnectorEntryViewModel : ReactiveObject
 {
     private readonly ConnectorService _connector;

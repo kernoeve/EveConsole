@@ -74,6 +74,7 @@ internal sealed class MumbleFft
 /// <para>⚠️ What it ships as has a native library that may not load: the Linux one needs a recent glibc. So nothing
 /// is made until <see cref="Available"/> says so, and without it voice carries on with no echo cancelling.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "Lives as long as the voice cleanup that holds it, which the audio thread may still be using: freeing the native module under it could crash.")]
 public sealed class MumbleEchoCanceller
 {
     /// <summary>What it works in: 10 ms, the only size it takes.</summary>

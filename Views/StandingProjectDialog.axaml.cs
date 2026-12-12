@@ -10,6 +10,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.Views;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "A window ends in OnClosed, not Dispose; the search token source holds no unmanaged resources.")]
 public partial class StandingProjectDialog : Window
 {
     private readonly CorpActivityService _service;

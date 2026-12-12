@@ -32,6 +32,7 @@ namespace EveConsole.Monitoring;
 /// load, has a fixed internal buffer that overflows, and is unreliable on
 /// OneDrive-synced and network folders — all three of which apply here.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class GameLogImportService : ReactiveObject
 {
     /// <summary>Tail mode only considers files touched this recently. Wide enough to

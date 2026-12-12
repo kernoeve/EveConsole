@@ -166,7 +166,7 @@ public sealed class IrcConnection : IAsyncDisposable
             try { read = await stream.ReadAsync(_buffer.AsMemory(_end), ct); }
             catch (Exception e) when (e is IOException or ObjectDisposedException or SocketException)
             {
-                if (ct.IsCancellationRequested) throw new OperationCanceledException(ct);
+                ct.ThrowIfCancellationRequested();
                 throw new IrcException(IrcFailure.Network, e.Message, e);
             }
             if (read == 0) return null;

@@ -693,12 +693,14 @@ public class SystemViewService(
         using var db = dbFactory.CreateDbContext();
         var from = MapStatsService.BucketOf(DateTimeOffset.UtcNow.AddHours(-hours));
 
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var jumps = await db.MapSystemJumps.AsNoTracking()
             .Where(j => j.SystemId == systemId && string.Compare(j.Bucket, from) >= 0)
             .Select(j => new { j.Bucket, j.ShipJumps }).ToListAsync(ct);
         var kills = await db.MapSystemKills.AsNoTracking()
             .Where(k => k.SystemId == systemId && string.Compare(k.Bucket, from) >= 0)
             .Select(k => new { k.Bucket, k.ShipKills, k.PodKills, k.NpcKills }).ToListAsync(ct);
+        #pragma warning restore CA1309
 
         var buckets = jumps.Select(j => j.Bucket).Concat(kills.Select(k => k.Bucket))
                            .Distinct().OrderBy(b => b).ToList();

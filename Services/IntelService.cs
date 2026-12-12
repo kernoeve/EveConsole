@@ -22,6 +22,7 @@ namespace EveConsole.Services;
 /// rather than once per name. Negative answers are remembered for the session too, or the junk
 /// in an intel channel — ship types, "nv", gate names — would be asked about over and over.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class IntelService(
     IDbContextFactory<AppDbContext> dbFactory,
     EsiClient                       esi,
@@ -191,6 +192,7 @@ public sealed class IntelService(
     /// overlays — which only look at the last 15 minutes to 24 hours — stay empty the whole
     /// time. Idle cost is unchanged: one indexed query that returns nothing.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<int> ProcessNewAsync(CancellationToken ct = default, bool waitForTurn = false)
     {
         // The worker parses; see IntelSignals. A PC that is not tells it instead (LinesStored).
@@ -312,11 +314,13 @@ public sealed class IntelService(
         var since     = DateTimeOffset.UtcNow - KillSupersedeWindow;
         var sinceText = since.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
 
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var standing = await (
             from r in db.IntelReports.AsNoTracking()
             join c in db.IntelReportCharacters.AsNoTracking() on r.Id equals c.IntelReportId
             where !r.Obsolete && string.Compare(r.ReportedAt, sinceText) >= 0
             select new { r.Id, r.ReportedAt, c.CharacterId }).ToListAsync(ct);
+        #pragma warning restore CA1309
         if (standing.Count == 0) return;
 
         // ⚠️ Ids are longs read from our own table, never text anyone typed, so they are written
@@ -408,9 +412,11 @@ public sealed class IntelService(
             //
             // ⚠️ And never a paste (ChatMessageId 0): it came from no chat message, so nothing re-parsed
             // would bring it back.
+            #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
             var doomed = db.IntelReports
                 .Where(r => r.ChatMessageId > 0
                          && string.Compare(r.ReportedAt, oldest) >= 0 && channels.Contains(r.ChannelName));
+            #pragma warning restore CA1309
 
             await db.IntelReportCharacters
                 .Where(c => doomed.Any(r => r.Id == c.IntelReportId))
@@ -759,6 +765,7 @@ public sealed class IntelService(
         var since = ChatLogRules.FormatTimestamp(first - IntelDuplicates.Window);
         var until = ChatLogRules.FormatTimestamp(last + IntelDuplicates.Window);
 
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var reports = await db.IntelReports.AsNoTracking()
             .Where(r => string.Compare(r.ReportedAt, since) >= 0 && string.Compare(r.ReportedAt, until) <= 0)
             .ToListAsync(ct);
@@ -767,6 +774,7 @@ public sealed class IntelService(
                              where string.Compare(r.ReportedAt, since) >= 0 && string.Compare(r.ReportedAt, until) <= 0
                              select new { c.IntelReportId, c.CharacterId, c.ShipTypeId }).ToListAsync(ct))
             .ToLookup(c => c.IntelReportId, c => new IntelReportCharacter { CharacterId = c.CharacterId, ShipTypeId = c.ShipTypeId });
+        #pragma warning restore CA1309
 
         foreach (var report in reports) held.Add(report, pilots[report.Id]);
         return held;
@@ -785,11 +793,13 @@ public sealed class IntelService(
         var since = ChatLogRules.FormatTimestamp(first - IntelDuplicates.Window);
         var until = ChatLogRules.FormatTimestamp(last + IntelDuplicates.Window);
 
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var lost = await db.IntelReports.AsNoTracking()
             .Where(r => r.Kind == IntelReportKind.Copy
                         && string.Compare(r.ReportedAt, since) >= 0 && string.Compare(r.ReportedAt, until) <= 0
                         && (r.ParentReportId == null || !db.IntelReports.Any(p => p.Id == r.ParentReportId)))
             .ToListAsync(ct);
+        #pragma warning restore CA1309
 
         foreach (var copy in lost)
         {
@@ -1001,12 +1011,14 @@ public sealed class IntelService(
         if (clears.Count == 0) return;
 
         var now = DateTimeOffset.UtcNow;
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         foreach (var (systemId, at) in clears)
             await db.IntelReports
                 .Where(r => r.SystemId == systemId && r.Kind == IntelReportKind.Sighting && !r.Obsolete
                          && string.Compare(r.ReportedAt, at) < 0)
                 .ExecuteUpdateAsync(s => s.SetProperty(r => r.Obsolete, true)
                                           .SetProperty(r => r.ObsoleteSetOn, now), ct);
+        #pragma warning restore CA1309
     }
 
     /// <summary>
@@ -1231,11 +1243,13 @@ public sealed class IntelService(
         // Relayed copies count, on purpose: what is counted is the systems THIS channel names, one channel at a time,
         // so nothing is counted twice. A relay room's lines are mostly copies, and they are what it talks about; left
         // out, its hints would come from the few lines it carried first, and its shortened names be read worse.
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var frequency = await db.IntelReports.AsNoTracking()
             .Where(r => r.ChannelName == channel && string.Compare(r.ReportedAt, since) >= 0)
             .GroupBy(r => r.SystemId)
             .Select(g => new { g.Key, N = g.Count() })
             .ToDictionaryAsync(x => x.Key, x => x.N, ct);
+        #pragma warning restore CA1309
 
         var total   = frequency.Values.Sum();
         var regions = frequency.GroupBy(kv => vocabulary.RegionOf(kv.Key))

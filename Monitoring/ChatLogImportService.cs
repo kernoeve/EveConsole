@@ -26,6 +26,7 @@ namespace EveConsole.Monitoring;
 /// Mechanics (encoding, offsets, partial lines) come from LogFileCursor, shared with
 /// the game log importer so the two cannot drift.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class ChatLogImportService : ReactiveObject
 {
     /// <summary>Tail mode only looks at files touched this recently.</summary>
@@ -561,12 +562,14 @@ public sealed class ChatLogImportService : ReactiveObject
         var from = rows.Min(r => r.OccurredAt);
         var to   = rows.Max(r => r.OccurredAt);
 
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var existing = await db.ChatMessages.AsNoTracking()
             .Where(m => m.ChannelName == channel
                      && string.Compare(m.OccurredAt, from) >= 0
                      && string.Compare(m.OccurredAt, to)   <= 0)
             .Select(m => new { m.OccurredAt, m.SenderName, m.Message })
             .ToListAsync(ct);
+        #pragma warning restore CA1309
 
         var seen = new HashSet<string>(existing.Count + rows.Count);
         foreach (var e in existing) seen.Add(Key(e.OccurredAt, e.SenderName, e.Message));

@@ -141,7 +141,7 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
         var config = (await LoadMarketConfigsAsync()).FirstOrDefault(c => c.ConfigId == q.ConfigId);
         if (config is null) return null;
 
-        await SdeNames.EnsureLoadedAsync();   // the rows and the status line carry the names shown
+        await SdeNames.EnsureLoadedAsync(ct);   // the rows and the status line carry the names shown
         var filter     = await FilterAsync(q);
         var candidates = (await FetchCandidatesAsync(q)).Where(c => filter.Keeps(c.MetaGroupId, c.MarketGroupId)).ToList();
 

@@ -34,6 +34,7 @@ namespace EveConsole.Services.WebStore;
 /// pushed. Anything else is recorded in review with the reason — never booked, never silently
 /// dropped — and the owner decides on the Stores screen.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class WebStoreSyncService(
     IDbContextFactory<AppDbContext> dbFactory,
     IHttpClientFactory              httpFactory,
@@ -833,14 +834,14 @@ public class WebStoreSyncService(
 
         foreach (var (typeId, units, unitPrice, _) in lines)
         {
-            if (!byTypeId.ContainsKey(typeId)) return Rejected(string.Format(StoreText.WebNotOnPriceList, typeId));
+            if (!byTypeId.TryGetValue(typeId, out var listed)) return Rejected(string.Format(StoreText.WebNotOnPriceList, typeId));
             if (units <= 0)
                 return Rejected(Plurals.Format(StoreText.ResourceManager, nameof(StoreText.WebUnitsAskedOther), units));
             if (units > StoreMailService.MaxUnitsPerLine)
                 return Rejected(Plurals.Format(StoreText.ResourceManager, nameof(StoreText.WebTooManyUnitsOther),
                                                units, StoreMailService.MaxUnitsPerLine));
             if (unitPrice <= 0 && !force)
-                return Review(() => string.Format(SalesText.WebSyncNoLinePrice, byTypeId[typeId].TypeName));
+                return Review(() => string.Format(SalesText.WebSyncNoLinePrice, listed.TypeName));
         }
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);

@@ -80,6 +80,7 @@ public static class AssetClock
 /// gives the real one; what is taken out comes off the first matching stacks there, never out of
 /// a ship. A row the activity empties is gone.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class AssetActivity(
     IDbContextFactory<AppDbContext> dbFactory,
     ProductionCalculatorService     production,

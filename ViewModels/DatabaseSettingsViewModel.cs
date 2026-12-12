@@ -9,6 +9,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "Goes with the settings window that made it; the copy's token source holds no unmanaged resources.")]
 public class DatabaseSettingsViewModel : ReactiveObject
 {
     private readonly AppPreferencesService  _prefs;

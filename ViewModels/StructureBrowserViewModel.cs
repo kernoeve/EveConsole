@@ -1115,7 +1115,7 @@ public class StructureBrowserViewModel : ReactiveObject
             {
                 // CorpSAG1..7 map to hangar divisions 1..7. CorporationGoalDeliveries also lives
                 // under the office and is not one of them, so the digit has to parse.
-                if (ownerType != "corporation" || !flag.StartsWith("CorpSAG") ||
+                if (ownerType != "corporation" || !flag.StartsWith("CorpSAG", StringComparison.Ordinal) ||
                     !int.TryParse(flag[7..], out var div))
                     return null;
 
@@ -1128,7 +1128,7 @@ public class StructureBrowserViewModel : ReactiveObject
             // where in the hangar something sits, and the number is how the game labels the tab.
             string WhereFrom(long ownerId, string ownerType, string flag)
             {
-                if (ownerType != "corporation" || !flag.StartsWith("CorpSAG") ||
+                if (ownerType != "corporation" || !flag.StartsWith("CorpSAG", StringComparison.Ordinal) ||
                     !int.TryParse(flag[7..], out var div))
                     return flag;
 
@@ -1200,7 +1200,7 @@ public class StructureBrowserViewModel : ReactiveObject
                     // is part of what the structure is carrying, so it belongs with the cargo.
                     Cargo.Add(vm);
                 else if (onTheStructure && (a.LocationFlag == "FighterBay"
-                                         || a.LocationFlag.StartsWith("FighterTube")))
+                                         || a.LocationFlag.StartsWith("FighterTube", StringComparison.Ordinal)))
                     Fighters.Add(vm);
                 else
                     Assets.Add(vm);

@@ -1890,6 +1890,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
         CorpAltsVm.Life.Dispose();
         IndustryVm.Life.Dispose();
         HaulingVm.Life.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     private readonly WorklistService   _service;
