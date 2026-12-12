@@ -2634,7 +2634,7 @@ public class SdeImportService
     {
         public bool Accepts(Type type) => type == typeof(LocalizedString) || type == typeof(LocalizedName);
 
-        public object? ReadYaml(IParser parser, Type type)
+        public object? ReadYaml(IParser parser, Type type, ObjectDeserializer rootDeserializer)
         {
             var isName = type == typeof(LocalizedName);
 
@@ -2674,7 +2674,7 @@ public class SdeImportService
             return (object?)name ?? text;
         }
 
-        public void WriteYaml(IEmitter emitter, object? value, Type type) =>
+        public void WriteYaml(IEmitter emitter, object? value, Type type, ObjectSerializer serializer) =>
             throw new NotSupportedException("The SDE import only reads YAML.");
 
         /// <summary>YAML's null: <c>~</c>, <c>null</c> or nothing at all, unquoted.</summary>

@@ -115,7 +115,7 @@ public sealed class SdeJsonConverter : IYamlTypeConverter
 {
     public bool Accepts(Type type) => type == typeof(SdeJson);
 
-    public object? ReadYaml(IParser parser, Type type) => new SdeJson { Node = SdeYamlJson.ReadNode(parser) };
+    public object? ReadYaml(IParser parser, Type type, ObjectDeserializer rootDeserializer) => new SdeJson { Node = SdeYamlJson.ReadNode(parser) };
 
-    public void WriteYaml(IEmitter emitter, object? value, Type type) => throw new NotSupportedException();
+    public void WriteYaml(IEmitter emitter, object? value, Type type, ObjectSerializer serializer) => throw new NotSupportedException();
 }
