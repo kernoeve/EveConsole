@@ -316,11 +316,11 @@ PACKAGES
     libVLC and its plugins, used for alarm sounds and video. On Linux the system's own libVLC is
       used instead.
 
-* VideoLAN.LibVLC.Windows 3.0.21
+* VideoLAN.LibVLC.Windows 3.0.24
     License: LGPL-2.1-or-later (libVLC); some plugins GPL-2.0-or-later, text [LGPL-2.1-or-later] and
       [GPL-2.0-or-later] below
     VideoLAN and the VLC authors
-    Source: VLC 3.0.21-1, https://code.videolan.org/videolan/vlc/-/tree/3.0.21-1
+    Source: VLC 3.0.24, https://code.videolan.org/videolan/vlc/-/tree/3.0.24
     Windows only.
     libVLC and its plugins, used for alarm sounds and video. On Linux the system's own libVLC is
       used instead.
