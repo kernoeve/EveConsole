@@ -130,13 +130,16 @@ jobs:
             Write-Output "::warning::Could not read the coverage summary: $_"
           }
 
+      # Only while SonarQube Cloud is not set up, to show coverage collection works: the merged
+      # report is over a gigabyte, and once the token exists SonarQube Cloud shows the same numbers.
       - name: Upload the coverage report
+        if: env.SONAR_TOKEN == ''
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: coverage
           path: ${{ runner.temp }}/coverage/coverage.xml
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 3
 
       - name: SonarQube Cloud skipped
         if: env.SONAR_TOKEN == ''
