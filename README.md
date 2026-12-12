@@ -16,7 +16,18 @@
   <a href="https://github.com/kernoeve/EveConsole/releases/latest"><img src="https://img.shields.io/github/v/release/kernoeve/EveConsole?include_prereleases&sort=semver&label=release" alt="Latest release"></a>
   <a href="https://github.com/kernoeve/EveConsole/releases"><img src="https://img.shields.io/github/downloads/kernoeve/EveConsole/total?label=downloads" alt="Downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/kernoeve/EveConsole" alt="License"></a>
+  <a href="https://github.com/kernoeve/EveConsole/actions/workflows/codeql.yml"><img src="https://github.com/kernoeve/EveConsole/actions/workflows/codeql.yml/badge.svg?branch=develop" alt="CodeQL"></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/kernoeve/EveConsole"><img src="https://api.scorecard.dev/projects/github.com/kernoeve/EveConsole/badge" alt="OpenSSF Scorecard"></a>
 </p>
+
+<!-- SonarQube Cloud badges: uncomment once the project exists on sonarcloud.io and its first analysis has run.
+<p align="center">
+  <a href="https://sonarcloud.io/summary/new_code?id=kernoeve_EveConsole"><img src="https://sonarcloud.io/api/project_badges/measure?project=kernoeve_EveConsole&metric=alert_status" alt="Quality Gate"></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=kernoeve_EveConsole"><img src="https://sonarcloud.io/api/project_badges/measure?project=kernoeve_EveConsole&metric=sqale_rating" alt="Maintainability"></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=kernoeve_EveConsole"><img src="https://sonarcloud.io/api/project_badges/measure?project=kernoeve_EveConsole&metric=coverage" alt="Coverage"></a>
+  <a href="https://sonarcloud.io/summary/new_code?id=kernoeve_EveConsole"><img src="https://sonarcloud.io/api/project_badges/measure?project=kernoeve_EveConsole&metric=security_rating" alt="Security"></a>
+</p>
+-->
 
 **EVE Console** is a desktop companion app for [EVE Online](https://www.eveonline.com/), running locally on the players system.  Ultimately I run many tools for my day to date activities in Eve (i.e., Ravworks, jEveAssets, Excel, etc.), and was looking for a single tool, where all of my data stayed local, and was completely free with source.  While the tool does not do everything today, it does the things I need it to do.  There is an AI agent integrated into the application, and it was added as I needed to play around with it to get some better familiarity in agent integration for my job, so we ended up with it in this tool.  It does have access to view all of the data in the tools DB, so possibly can answer questions that the UI is not setup to do.  Agent does come with optional TTS and voice input.  Included a number of both external paid options, as well as local alternatives to provide a variety of options, and also for me to get a little exposure with each.  That all being said, it will not be active unless you actually set it up, so you can ignore it if you choose.
 

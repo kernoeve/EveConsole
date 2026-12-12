@@ -15,8 +15,24 @@ That opens a private advisory only you and I can see. If you would rather not us
 message to `Kerno` on [Discord](https://discord.gg/H6NaAjJMar) is fine to make first contact — but
 please do not put the details in a public channel.
 
+### What to include
+
+Whatever you have — a rough note is better than nothing. The most useful things are:
+
+- The EVE Console version you are running, and your operating system
+- Whether you use SQLite (the default) or a shared PostgreSQL database
+- What an attacker could do, and what they would need first
+- Steps to reproduce it, or a proof of concept if you have one
+- Any logs, screenshots or files that show it — with your own tokens and passwords removed
+
+### What happens next
+
 I am one person on a side project, so I cannot promise a response time. I will acknowledge what I
 can, and I would rather hear about something small than not hear about it.
+
+Once I have confirmed a problem, I will work on a fix in the private advisory, where you can follow
+along and try it. The fix goes out in the next release, and the advisory is published after that so
+users know to update — with credit to you, if you would like it.
 
 ## What is in scope
 
@@ -43,3 +59,11 @@ The desktop application and this repository. Most usefully:
 
 The latest release only. EVE Console auto-updates by default, and fixes go out in the next release
 rather than being backported.
+
+| Version                 | Supported |
+| ----------------------- | --------- |
+| Latest 0.9.x release    | Yes       |
+| Any older release       | No        |
+
+EVE Console is still in beta (0.9.x), so if you are on an older build, please update and check the
+problem is still there before reporting it.
