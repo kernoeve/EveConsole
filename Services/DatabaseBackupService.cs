@@ -35,7 +35,7 @@ public class DatabaseBackupService(AppPreferencesService prefs)
                 // ⚠️ Guarded. pg_dump missing or the server unreachable must cost one backup,
                 // not end the loop for the rest of the session.
                 if (!IsBackupDue()) continue;
-                try { await BackupNowAsync(AppConfig.GetDbPath()); }
+                try { await BackupNowAsync(AppConfig.GetDbPath(), CancellationToken.None); }
                 catch { /* the next pass tries again; the manual button reports properly */ }
             }
         }, ct);

@@ -54,7 +54,7 @@ public class MarketPricingService
     {
         if (_loopTask is not null) return;
         _cts      = new CancellationTokenSource();
-        _loopTask = Task.Run(() => RunLoopAsync(_cts.Token));
+        _loopTask = Task.Run(() => RunLoopAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()

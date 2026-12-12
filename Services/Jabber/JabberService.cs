@@ -333,12 +333,12 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
             if (session.Loop is { IsCompleted: false }) return;
 
             session.Run  = new CancellationTokenSource();
-            session.Loop = Task.Run(() => KeepConnectedAsync(session, session.Run.Token));
+            session.Loop = Task.Run(() => KeepConnectedAsync(session, session.Run.Token), CancellationToken.None);
         }
     }
 
     public Task DisconnectAsync(JabberSession session) =>
-        ActsHere ? DisconnectHereAsync(session) : PostToWorkerAsync(session.Account.Id, "disconnect", new CommandArgs());
+        ActsHere ? DisconnectHereAsync(session) : PostToWorkerAsync(session.Account.Id, "disconnect", new CommandArgs(), CancellationToken.None);
 
     private async Task DisconnectHereAsync(JabberSession session)
     {
@@ -352,7 +352,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
         {
             if (run is not null) await run.CancelAsync();
             if (session.Client is { } client) await client.DisposeAsync();
-            if (loop is not null) await loop.WaitAsync(TimeSpan.FromSeconds(5));
+            if (loop is not null) await loop.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
         }
         catch (Exception e) when (e is not (TimeoutException or OperationCanceledException))
         {
@@ -985,7 +985,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
     private void NoteAvatar(JabberSession session, XmppClient? client, IReadOnlyList<string> persons, string? askAt, string? hash, bool refresh = false)
     {
         if (avatars is null || client is null) return;
-        _ = avatars.NoteAsync(AvatarServiceName, session.Account.Id, persons, hash, () => client.VCardPhotoAsync(askAt, CancellationToken.None), refresh);
+        _ = avatars.NoteAsync(AvatarServiceName, session.Account.Id, persons, hash, () => client.VCardPhotoAsync(askAt, CancellationToken.None), refresh, CancellationToken.None);
     }
 
     private void OnPresence(JabberSession session, XmppPresence presence)

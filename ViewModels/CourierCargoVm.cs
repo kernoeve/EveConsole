@@ -39,7 +39,7 @@ public sealed class CourierCargoRowVm : ReactiveObject
                 try { await Task.Delay(600, cts.Token); }
                 catch (OperationCanceledException) { return; }
                 await _owner.SaveQuantityAsync(this, qty);
-            });
+            }, CancellationToken.None);
         }
     }
 

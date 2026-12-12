@@ -117,6 +117,7 @@ public sealed class ServiceListChoice : ReactiveObject
         if (!force && source.Question.Length > 0 && source.Question == _asked) return;
 
         _loading?.Cancel();
+        _loading?.Dispose();
         var cts = _loading = new CancellationTokenSource();
 
         if (source.Cannot is not null || source.Fetch is null)

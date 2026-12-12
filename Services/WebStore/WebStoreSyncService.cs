@@ -125,6 +125,7 @@ public class WebStoreSyncService(
         try { if (_loop is not null) await _loop; }
         catch (OperationCanceledException) { }
         _loop = null;
+        _cts?.Dispose();
         _cts  = null;
         NextRunAt = null;
     }

@@ -391,7 +391,7 @@ public sealed class WorklistHaulingViewModel : ReactiveObject
             {
                 await _settings.SetHaulNearJumpsAsync((int)v);
                 RefreshSoon();
-            });
+            }, CancellationToken.None);
         }
     }
 
@@ -422,16 +422,16 @@ public sealed class WorklistHaulingViewModel : ReactiveObject
         {
             var (hulls, pilots, stations) = await Task.Run(async () =>
             {
-                await using var db = await _dbFactory.CreateDbContextAsync();
+                await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
 
                 var ships = await db.SdeTypes.AsNoTracking()
                     .Where(t => HaulerGroups.Contains(t.GroupId) && t.Published)
                     .Select(t => new { t.TypeId, t.GroupId, t.Name, t.Capacity })
-                    .ToListAsync();
+                    .ToListAsync(CancellationToken.None);
 
                 var chars = await db.Characters.AsNoTracking()
                     .Select(c => new HaulPilotOption(c.Id, c.Name))
-                    .ToListAsync();
+                    .ToListAsync(CancellationToken.None);
 
                 // Grouped as the SDE groups them, smallest first, then by name as shown.
                 var hullList = new List<HaulHullOption> { new(0, WorklistText.HaulHullCurrentShip) };
@@ -443,7 +443,7 @@ public sealed class WorklistHaulingViewModel : ReactiveObject
 
                 return (hullList, chars.OrderBy(c => c.Name, StringComparer.CurrentCulture).ToList(),
                         await StationsAsync(db));
-            });
+            }, CancellationToken.None);
 
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
@@ -507,6 +507,6 @@ public sealed class WorklistHaulingViewModel : ReactiveObject
             try { await Task.Delay(TimeSpan.FromSeconds(2), cts.Token); }
             catch (OperationCanceledException) { return; }
             if (HaulingChanged is { } refresh) await Dispatcher.UIThread.InvokeAsync(refresh);
-        });
+        }, CancellationToken.None);
     }
 }

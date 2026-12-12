@@ -37,6 +37,7 @@ public partial class AddItemDialog : Window
     private async void OnSearchChanged(object? sender, TextChangedEventArgs e)
     {
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
 

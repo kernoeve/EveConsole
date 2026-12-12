@@ -77,7 +77,7 @@ public sealed partial class JabberService
     /// <summary>Says something to every client. Nothing here is worth failing over: each has a slower way of finding out.</summary>
     private void Tell(string what)
     {
-        if (Relays) _ = signals!.PublishAsync(JsonSerializer.Serialize(new JabberSignal(SignalKind, what)));
+        if (Relays) _ = signals!.PublishAsync(JsonSerializer.Serialize(new JabberSignal(SignalKind, what)), CancellationToken.None);
     }
 
     // ── Becoming the worker, and stopping ─────────────────────────────────────
@@ -123,7 +123,7 @@ public sealed partial class JabberService
     {
         if (!_isWorker) return;
 
-        if (_workerRun is { } run) await run.CancelAsync();
+        if (_workerRun is { } run) { await run.CancelAsync(); run.Dispose(); }
         _workerRun = null;
 
         await Task.WhenAll(Sessions.Select(DisconnectHereAsync));
@@ -132,8 +132,8 @@ public sealed partial class JabberService
 
         try
         {
-            await using (var db = await dbFactory.CreateDbContextAsync())
-                await db.JabberLiveStates.ExecuteDeleteAsync();
+            await using (var db = await dbFactory.CreateDbContextAsync(CancellationToken.None))
+                await db.JabberLiveStates.ExecuteDeleteAsync(CancellationToken.None);
             foreach (var session in Sessions) Tell($"live|{session.Account.Id}");
         }
         catch (Exception e) { errors.Log(nameof(JabberService), "stand down", e); }
@@ -154,7 +154,7 @@ public sealed partial class JabberService
         foreach (var session in Sessions) await RefreshLiveAsync(session.Account.Id, ct);
 
         _watchRun?.Cancel();
-        _watchRun = new CancellationTokenSource();
+        _watchRun = new CancellationTokenSource(); // NOSONAR - StopAsync and BecomeWorkerAsync cancel it from other threads; a disposed one would throw there, and it holds no handle or timer
         _ = WatchWorkerAsync(_watchRun.Token);
     }
 
@@ -285,7 +285,7 @@ public sealed partial class JabberService
 
                 case "typeout" when _isWorker:
                     if (SessionOf(int.Parse(parts[1])) is { } writing)
-                        await SendTypingAsync(writing, parts[3], parts[2] == "1");
+                        await SendTypingAsync(writing, parts[3], parts[2] == "1", CancellationToken.None);
                     break;
 
                 case "unread":
@@ -338,10 +338,10 @@ public sealed partial class JabberService
 
         _ = Task.Run(async () =>
         {
-            await Task.Delay(200);
+            await Task.Delay(200, CancellationToken.None);
             Interlocked.Exchange(ref _quietMessageTold, 0);
             Tell("msg|0|0");
-        });
+        }, CancellationToken.None);
     }
 
     private async Task MessageSignalAsync(long id, bool sound)
@@ -358,8 +358,8 @@ public sealed partial class JabberService
             // Found by an earlier look, before this arrived. The message has been shown, but its sound has not.
             if (alreadyDelivered)
             {
-                await using var db = await dbFactory.CreateDbContextAsync();
-                if (await db.JabberMessages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id) is { } row) AlertArrived?.Invoke(row);
+                await using var db = await dbFactory.CreateDbContextAsync(CancellationToken.None);
+                if (await db.JabberMessages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id, CancellationToken.None) is { } row) AlertArrived?.Invoke(row);
             }
         }
 
@@ -658,9 +658,9 @@ public sealed partial class JabberService
     /// <summary>The same, from something that cannot wait for it.</summary>
     private void PostToWorker(int accountId, string kind, CommandArgs args) => _ = Task.Run(async () =>
     {
-        try { await PostToWorkerAsync(accountId, kind, args); }
+        try { await PostToWorkerAsync(accountId, kind, args, CancellationToken.None); }
         catch (Exception e) { errors.Log(nameof(JabberService), $"ask for {kind}", e); }
-    });
+    }, CancellationToken.None);
 
     /// <summary>
     /// Asks the worker and waits for its answer. Fails as if it had been tried here when it fails there.

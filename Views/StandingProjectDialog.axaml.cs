@@ -66,7 +66,7 @@ public partial class StandingProjectDialog : Window
     private async Task LoadAlliancesAsync(int? selectId)
     {
         List<(long Id, string Name)> rows;
-        try   { rows = await _service.GetTrackedAlliancesAsync(); }
+        try   { rows = await _service.GetTrackedAlliancesAsync(CancellationToken.None); }
         catch { rows = []; }
 
         AllianceCombo.ItemsSource = rows.Select(a => new AllianceRow(a.Id, a.Name)).ToList();
@@ -181,6 +181,7 @@ public partial class StandingProjectDialog : Window
         if (text.Length < 2) return;
 
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         try
@@ -218,6 +219,7 @@ public partial class StandingProjectDialog : Window
         if (text.Length < 2) return;
 
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         try
@@ -254,6 +256,7 @@ public partial class StandingProjectDialog : Window
         if (text.Length < 2) return;
 
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         try
@@ -291,6 +294,7 @@ public partial class StandingProjectDialog : Window
         if (text.Length < 2) return;
 
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         try
@@ -328,6 +332,7 @@ public partial class StandingProjectDialog : Window
         if (text.Length < 2) return;
 
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         try

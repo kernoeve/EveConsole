@@ -1154,7 +1154,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
         async Task LoadAsync()
         {
-            try { await load(corpId, default); }
+            try { await load(corpId, CancellationToken.None); }
             catch (Exception ex) { Status = string.Format(CorpText.StatusFilterFailed, ex.Message); }
         }
     }
@@ -1510,7 +1510,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         RefreshMaintainCommand = ReactiveCommand.CreateFromTask(async () =>
         {
             if (SelectedCorp is not null)
-                await LoadStandingProjectsAsync((long)SelectedCorp.Id);
+                await LoadStandingProjectsAsync((long)SelectedCorp.Id, CancellationToken.None);
         });
         RefreshMaintainCommand.ThrownExceptions.Subscribe(_ => { });
 
@@ -1522,47 +1522,47 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
         this.WhenAnyValue(x => x.SelectedCorp)
             .Where(c => c is not null)
-            .Subscribe(c => { _ = LoadAsync(); });
+            .Subscribe(c => { _ = LoadAsync(CancellationToken.None); });
 
         this.WhenAnyValue(x => x.SelectedChartPeriod)
             .Skip(1)
             .Where(p => p is not null && SelectedCorp is not null && !IsLoading)
-            .Subscribe(p => { _ = LoadDailyChartAsync((long)SelectedCorp!.Id); });
+            .Subscribe(p => { _ = LoadDailyChartAsync((long)SelectedCorp!.Id, CancellationToken.None); });
 
         this.WhenAnyValue(x => x.SelectedMiningPeriod)
             .Skip(1)
             .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => _ = ReloadTabSafeAsync("mining", CorpText.StepMining, () => LoadMiningLedgerAsync((long)SelectedCorp!.Id)));
+            .Subscribe(p => _ = ReloadTabSafeAsync("mining", CorpText.StepMining, () => LoadMiningLedgerAsync((long)SelectedCorp!.Id, CancellationToken.None)));
 
         this.WhenAnyValue(x => x.SelectedRattingPeriod)
             .Skip(1)
             .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => { _ = ReloadTabSafeAsync("ratting", CorpText.StepRatting, () => LoadRattingTabAsync((long)SelectedCorp!.Id)); });
+            .Subscribe(p => { _ = ReloadTabSafeAsync("ratting", CorpText.StepRatting, () => LoadRattingTabAsync((long)SelectedCorp!.Id, CancellationToken.None)); });
 
         this.WhenAnyValue(x => x.SelectedIndustryPeriod)
             .Skip(1)
             .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => { _ = ReloadTabSafeAsync("industry", CorpText.StepIndustry, () => LoadIndustryTabAsync((long)SelectedCorp!.Id)); });
+            .Subscribe(p => { _ = ReloadTabSafeAsync("industry", CorpText.StepIndustry, () => LoadIndustryTabAsync((long)SelectedCorp!.Id, CancellationToken.None)); });
 
         this.WhenAnyValue(x => x.SelectedDonationPeriod)
             .Skip(1)
             .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => { _ = ReloadTabSafeAsync("donations", CorpText.StepDonations, () => LoadDonationTabAsync((long)SelectedCorp!.Id)); });
+            .Subscribe(p => { _ = ReloadTabSafeAsync("donations", CorpText.StepDonations, () => LoadDonationTabAsync((long)SelectedCorp!.Id, CancellationToken.None)); });
 
         this.WhenAnyValue(x => x.SelectedKillGridPeriod)
             .Skip(1)
             .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => _ = ReloadTabSafeAsync("kills", CorpText.StepKills, () => LoadKillsTabAsync((long)SelectedCorp!.Id, default)));
+            .Subscribe(p => _ = ReloadTabSafeAsync("kills", CorpText.StepKills, () => LoadKillsTabAsync((long)SelectedCorp!.Id, CancellationToken.None)));
 
         this.WhenAnyValue(x => x.SelectedIncomePeriod)
             .Skip(1)
             .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => _ = ReloadTabSafeAsync("income", CorpText.StepIncome, () => LoadIncomeByTypeAsync((long)SelectedCorp!.Id)));
+            .Subscribe(p => _ = ReloadTabSafeAsync("income", CorpText.StepIncome, () => LoadIncomeByTypeAsync((long)SelectedCorp!.Id, CancellationToken.None)));
 
         this.WhenAnyValue(x => x.SelectedExpensePeriod)
             .Skip(1)
             .Where(p => p is not null && SelectedCorp is not null)
-            .Subscribe(p => _ = ReloadTabSafeAsync("expense", CorpText.StepExpense, () => LoadExpenseByTypeAsync((long)SelectedCorp!.Id)));
+            .Subscribe(p => _ = ReloadTabSafeAsync("expense", CorpText.StepExpense, () => LoadExpenseByTypeAsync((long)SelectedCorp!.Id, CancellationToken.None)));
 
         // Project selection — either grid drives the unified detail panel
         this.WhenAnyValue(x => x.SelectedActiveProject)
@@ -1588,7 +1588,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
             {
                 HasSelectedProject = p is not null;
                 if (p is not null && SelectedCorp is not null)
-                    _ = LoadProjectDetailAsync((long)SelectedCorp.Id, p);
+                    _ = LoadProjectDetailAsync((long)SelectedCorp.Id, p, CancellationToken.None);
                 else
                 {
                     ProjectInfoFields.Clear();
@@ -1629,7 +1629,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
             .Subscribe(_ =>
             {
                 _refreshTick++;
-                var t = _refreshTick % 5 == 0 ? LoadAsync() : LoadLightAsync();
+                var t = _refreshTick % 5 == 0 ? LoadAsync(CancellationToken.None) : LoadLightAsync(CancellationToken.None);
             }));
     }
 
@@ -1928,7 +1928,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         var plain = _selectedExportFormat == "Plain Text";
         var body  = BuildTop10Export(includeIsk);
         var sent  = await SlackMessageSplitter.PostAsync(plain ? $"```\n{body}\n```" : body,
-            (part, ct) => _slack.PostAreaAsync(SlackService.AreaCorpTop10, part, ct: ct));
+            (part, ct) => _slack.PostAreaAsync(SlackService.AreaCorpTop10, part, ct: ct), CancellationToken.None);
         if (sent.Posted > 0) await _slack.SetLastPostAsync(SlackService.AreaCorpTop10, DateTimeOffset.UtcNow);
         SlackStatus = SlackPostStatus(sent, SlackDestination(SlackService.AreaCorpTop10));
     }
@@ -1978,7 +1978,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         var plain = _selectedExportFormat == "Plain Text";
         var body  = BuildMonthlySummaryExport();
         var sent  = await SlackMessageSplitter.PostAsync(plain ? $"```\n{body}\n```" : body,
-            (part, ct) => _slack.PostAreaAsync(SlackService.AreaCorpMonthly, part, ct: ct));
+            (part, ct) => _slack.PostAreaAsync(SlackService.AreaCorpMonthly, part, ct: ct), CancellationToken.None);
         if (sent.Posted > 0) await _slack.SetLastPostAsync(SlackService.AreaCorpMonthly, DateTimeOffset.UtcNow);
         SlackStatus = SlackPostStatus(sent, SlackDestination(SlackService.AreaCorpMonthly));
     }
@@ -2043,7 +2043,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         }
 
         DiscordStatus = CorpText.DiscordPosting;
-        var sent = await _discord.PostAreaAsync(area, build());
+        var sent = await _discord.PostAreaAsync(area, build(), CancellationToken.None);
         if (sent.Posted > 0) await _discord.SetLastPostAsync(area, DateTimeOffset.UtcNow);
 
         var where = _discord.WebhookName(area);
@@ -3167,8 +3167,8 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         var result = await ShowStandingProjectDialog(null);
         if (result is null) return;
         result.CorporationId = (long)corpId;
-        await _service.AddStandingProjectAsync(result);
-        _ = LoadStandingProjectsAsync((long)corpId);
+        await _service.AddStandingProjectAsync(result, CancellationToken.None);
+        _ = LoadStandingProjectsAsync((long)corpId, CancellationToken.None);
     }
 
     private List<CorpStandingProject> _standingProjectCache = [];
@@ -3178,7 +3178,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         var corpId = SelectedCorp?.Id;
         if (corpId is null || ShowStandingProjectDialog is null) return;
         var existing = _standingProjectCache.FirstOrDefault(p => p.Id == dbId)
-                       ?? (await _service.GetStandingProjectsAsync((long)corpId))
+                       ?? (await _service.GetStandingProjectsAsync((long)corpId, CancellationToken.None))
                               .FirstOrDefault(p => p.Id == dbId);
         if (existing is null) return;
         var result = await ShowStandingProjectDialog(existing);
@@ -3186,8 +3186,8 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         result.Id            = dbId;
         result.CorporationId = (long)corpId;
         result.CreatedAt     = existing.CreatedAt;
-        await _service.UpdateStandingProjectAsync(result);
-        _ = LoadStandingProjectsAsync((long)corpId);
+        await _service.UpdateStandingProjectAsync(result, CancellationToken.None);
+        _ = LoadStandingProjectsAsync((long)corpId, CancellationToken.None);
     }
 
     private async Task CloneStandingProjectAsync()
@@ -3195,14 +3195,14 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         var corpId = SelectedCorp?.Id;
         if (corpId is null || ShowStandingProjectDialog is null || SelectedMaintainRow is null) return;
         var source = _standingProjectCache.FirstOrDefault(p => p.Id == SelectedMaintainRow.DbId)
-                     ?? (await _service.GetStandingProjectsAsync((long)corpId))
+                     ?? (await _service.GetStandingProjectsAsync((long)corpId, CancellationToken.None))
                             .FirstOrDefault(p => p.Id == SelectedMaintainRow.DbId);
         if (source is null) return;
         var result = await ShowStandingProjectDialog(source);
         if (result is null) return;
         result.CorporationId = (long)corpId;
-        await _service.AddStandingProjectAsync(result);
-        _ = LoadStandingProjectsAsync((long)corpId);
+        await _service.AddStandingProjectAsync(result, CancellationToken.None);
+        _ = LoadStandingProjectsAsync((long)corpId, CancellationToken.None);
     }
 
     private async Task DeleteStandingProjectAsync(long dbId)
@@ -3210,7 +3210,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         var corpId = SelectedCorp?.Id;
         if (corpId is null || ConfirmDelete is null) return;
         if (!await ConfirmDelete()) return;
-        await _service.DeleteStandingProjectAsync(dbId);
-        _ = LoadStandingProjectsAsync((long)corpId);
+        await _service.DeleteStandingProjectAsync(dbId, CancellationToken.None);
+        _ = LoadStandingProjectsAsync((long)corpId, CancellationToken.None);
     }
 }

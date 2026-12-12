@@ -326,7 +326,7 @@ public sealed partial class IrcService
 
     /// <summary>Gives or takes a rank (o, h, v...).</summary>
     public Task SetRankAsync(IrcSession session, string channel, string nick, char mode, bool give) =>
-        !ActsHere ? AskWorkerAsync(session.Server.Id, "rank", new CommandArgs(channel, Nick: nick, Mode: mode, On: give))
+        !ActsHere ? AskWorkerAsync(session.Server.Id, "rank", new CommandArgs(channel, Nick: nick, Mode: mode, On: give), CancellationToken.None)
                   : Connected(session).ModeAsync(channel, (give ? "+" : "-") + mode, nick);
 
     /// <summary>Who a channel bans. Empty when it will not say (not an operator), as the server's refusal says why.</summary>
