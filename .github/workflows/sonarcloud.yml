@@ -46,12 +46,14 @@ jobs:
       SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
       # The check programs that reach EveConsole.dll and need nothing outside this runner: the
       # Windows job of pr-build.yml without LocCheck and NoticesCheck, which do not load the app
-      # (NoticesCheck also restores from nuget.org for every release platform).
+      # (NoticesCheck also restores from nuget.org for every release platform), plus SdeUndoCheck
+      # and StartupSmoke (the real App started headless on a fresh data folder). The PostgreSQL
+      # checks need a server and stay in pr-build.yml's linux job.
       COVERAGE_CHECKS: >-
         FreshInstallCheck UpgradeCheck AgentContextCheck AgentStreamCheck WebThemesCheck
         PiEngineCheck WorklistRankCheck WorklistBuyListCheck StoreNeedCheck SalesSummaryCheck
         StructureTaskCheck BattleReportCheck LinkedCharactersCheck SlackRichCheck
-        ClientLayoutCheck JabberCheck MumbleCheck IrcCheck IntelCheck
+        ClientLayoutCheck JabberCheck MumbleCheck IrcCheck IntelCheck SdeUndoCheck StartupSmoke
     defaults:
       run:
         shell: pwsh
@@ -184,7 +186,9 @@ jobs:
             "/d:sonar.host.url=$env:SONAR_HOST_URL",
             "/d:sonar.cs.vscoveragexml.reportsPaths=$coverage",
             "/d:sonar.exclusions=$exclusions",
-            "/d:sonar.coverage.exclusions=tools/**"
+            # Screens (Views, Controls) are drawing and clicks only a person or a UI rig exercises:
+            # still analysed for issues, left out of the coverage figure.
+            "/d:sonar.coverage.exclusions=tools/**,Views/**,Controls/**,Program.cs"
             # ⚠️ Rules to leave out of SonarQube are switched off in .editorconfig: its issue
             # exclusions (sonar.issue.ignore.multicriteria) do not reach findings it imports
             # from the build's analyzers.
