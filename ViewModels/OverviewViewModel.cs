@@ -198,7 +198,7 @@ public class NotificationBoxVm : ReactiveObject
     public void Open() => EntityNavigator.Instance.Notification(NotificationId);
 }
 
-public class OverviewViewModel : ReactiveObject
+public sealed class OverviewViewModel : ReactiveObject, IDisposable
 {
     private readonly AppDbContext           _db;
     private readonly AlertSettingsViewModel _alertSettings;

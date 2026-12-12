@@ -390,12 +390,12 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
             if (session.Loop is { IsCompleted: false }) return;
             session.Run = new CancellationTokenSource();
             var token = session.Run.Token;
-            session.Loop = Task.Run(() => KeepConnectedAsync(session, token));
+            session.Loop = Task.Run(() => KeepConnectedAsync(session, token), CancellationToken.None);
         }
     }
 
     public Task DisconnectAsync(IrcSession session) =>
-        ActsHere ? DisconnectHereAsync(session) : PostToWorkerAsync(session.Server.Id, "disconnect", new CommandArgs());
+        ActsHere ? DisconnectHereAsync(session) : PostToWorkerAsync(session.Server.Id, "disconnect", new CommandArgs(), CancellationToken.None);
 
     /// <summary>Connects again, to take a change to the server's settings. One after the other, wherever it runs.</summary>
     public async Task ReconnectAsync(IrcSession session, CancellationToken ct = default)
@@ -417,7 +417,7 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
             if (session.Client is { } client) await client.QuitAsync(IrcClient.ClientVersion);
             if (run is not null) await run.CancelAsync();
             if (session.Client is { } c) await c.DisposeAsync();
-            if (loop is not null) await loop.WaitAsync(TimeSpan.FromSeconds(5));
+            if (loop is not null) await loop.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
         }
         // ⚠️ Anything: a connection closed mid-way through being made can fail in ways of its own, and a Disconnect must not.
         catch (Exception) { }

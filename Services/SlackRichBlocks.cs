@@ -937,7 +937,7 @@ public static class SlackRichBlocks
     /// </summary>
     /// <param name="values">By system then activity: today's index as a fraction, null when unknown.</param>
     /// <param name="changes">The same: the change over the week in points, null when unknown.</param>
-    public static List<SlackRichItem> IndexTable(
+    public static List<SlackRichItem> IndexTable( // NOSONAR - a grid by system then activity; the callers build it as one
         string heading, IReadOnlyList<string> systems, IReadOnlyList<string> activities, string systemHeader,
         double?[][] values, double?[][] changes, string best, string up, string down, string note)
     {

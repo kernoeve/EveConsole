@@ -25,6 +25,7 @@ jobs:
           -c Release
           -r win-x64
           --self-contained true
+          -p:RestoreLockedMode=true
           -o EveConsole
 
       - name: Upload build artifact

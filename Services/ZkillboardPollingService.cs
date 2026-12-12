@@ -50,7 +50,7 @@ public sealed class ZkillboardPollingService(
     {
         if (_cts is not null) return;
         _cts     = new CancellationTokenSource();
-        _runTask = Task.Run(() => RunAsync(_cts.Token));
+        _runTask = Task.Run(() => RunAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -61,6 +61,7 @@ public sealed class ZkillboardPollingService(
         if (_runTask is not null)
             try { await _runTask; } catch (OperationCanceledException) { }
 
+        _cts?.Dispose();
         _cts     = null;
         _runTask = null;
         StatusText = DataText.ZkbPollStopped;

@@ -143,7 +143,7 @@ public sealed class EsiBudget
     /// <summary>For tests: a budget of its own.</summary>
     internal EsiBudget() { }
 
-    public EsiGovernorLevel Level { get { lock (_lock) return LevelAt(DateTimeOffset.UtcNow); } }
+    public EsiGovernorLevel Level { get { lock (_lock) return LevelAt(DateTimeOffset.UtcNow); } } // NOSONAR - computed live so a reset window reads Normal; _level only remembers what LevelChanged last reported
 
     // ── Recording ───────────────────────────────────────────────────────────────
 

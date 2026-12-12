@@ -929,7 +929,7 @@ public sealed class ConnectorService
     {
         if (_cts is not null) return;
         _cts     = new CancellationTokenSource();
-        _runTask = Task.Run(() => RunAsync(_cts.Token));
+        _runTask = Task.Run(() => RunAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()

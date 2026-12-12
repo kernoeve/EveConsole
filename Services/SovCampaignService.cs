@@ -103,7 +103,7 @@ public sealed class SovCampaignService(
             if (missing.Count > 0 && names is not null && _resolving.IsCompleted)
                 _resolving = Task.Run(async () =>
                 {
-                    try { await names.ResolveNamesAsync(missing); }
+                    try { await names.ResolveNamesAsync(missing, ct); }
                     catch { /* shown by id; asked again next time */ }
                 }, CancellationToken.None);
 

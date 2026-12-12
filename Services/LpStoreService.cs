@@ -88,7 +88,7 @@ public class LpStoreService : ReactiveObject
     {
         if (_loop is not null) return;
         _cts  = new CancellationTokenSource();
-        _loop = Task.Run(() => RunLoopAsync("lpstore.offers", 86400, SweepAsync, _cts.Token));
+        _loop = Task.Run(() => RunLoopAsync("lpstore.offers", 86400, SweepAsync, _cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()

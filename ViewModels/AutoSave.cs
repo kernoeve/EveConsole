@@ -82,7 +82,7 @@ public sealed class AutoSave
     {
         var mine = ++_flash;
         show(text);
-        await Task.Delay(2000);
+        await Task.Delay(2000, CancellationToken.None);
         if (mine == _flash) show("");
     }
 
@@ -96,6 +96,7 @@ public sealed class AutoSave
     private async Task RunAfterAsync(TimeSpan delay)
     {
         _pause?.Cancel();
+        _pause?.Dispose();
         var pause = _pause = new CancellationTokenSource();
 
         if (delay == TimeSpan.Zero)
@@ -116,7 +117,7 @@ public sealed class AutoSave
 
     private async Task RunAsync()
     {
-        await _gate.WaitAsync();
+        await _gate.WaitAsync(CancellationToken.None);
         try
         {
             if (_changes == _saved) return;

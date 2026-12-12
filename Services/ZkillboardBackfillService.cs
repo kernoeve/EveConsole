@@ -102,7 +102,7 @@ public sealed class ZkillboardBackfillService(
     {
         if (_cts is not null) return;
         _cts     = new CancellationTokenSource();
-        _runTask = Task.Run(() => RunAsync(_cts.Token));
+        _runTask = Task.Run(() => RunAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -114,6 +114,7 @@ public sealed class ZkillboardBackfillService(
         if (_runTask is not null)
             try { await _runTask; } catch (OperationCanceledException) { }
 
+        _cts?.Dispose();
         _cts     = null;
         _runTask = null;
     }
@@ -336,7 +337,7 @@ public sealed class ZkillboardBackfillService(
             ? api.GetDailyDumpAsync(date, status: status, ct: ct)
             : api.GetDailyDumpAsync(date, charIds, corpIds, status, ct);
 
-        await foreach (var kill in dump)
+        await foreach (var kill in dump.WithCancellation(ct))
         {
             if (ct.IsCancellationRequested) break;
 

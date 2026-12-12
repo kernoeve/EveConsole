@@ -1164,7 +1164,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
     public MumbleRowVm? SelectedServer
     {
         get => _selectedServer;
-        set
+        set // NOSONAR - the field is set by ChooseServerAsync once the last server's typing is saved
         {
             if (ReferenceEquals(_selectedServer, value) || value is null && ServerItems.Count > 0) return;
             _ = ChooseServerAsync(value);

@@ -153,7 +153,7 @@ public sealed class ModelRoles : IDisposable
             }
         }
 
-        _watcher ??= Task.Run(() => WatchAsync(_lifetime.Token));
+        _watcher ??= Task.Run(() => WatchAsync(_lifetime.Token), CancellationToken.None);
     }
 
     private static Seat? MakeSeat(ModelRoleKind kind, ModelRole role, AgentSettings s, Func<ModelProfile, IAgentProvider?> build)

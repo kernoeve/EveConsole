@@ -102,12 +102,12 @@ public sealed class XmppScram
         var data = Encoding.UTF8.GetBytes(text);
         return _hash == HashAlgorithmName.SHA512 ? HMACSHA512.HashData(key, data)
              : _hash == HashAlgorithmName.SHA256 ? HMACSHA256.HashData(key, data)
-             :                                     HMACSHA1.HashData(key, data);
+             :                                     HMACSHA1.HashData(key, data); // NOSONAR - SCRAM-SHA-1 (RFC 5802), only when the server offers nothing stronger
     }
 
     [System.Diagnostics.CodeAnalysis.SuppressMessage("Security", "CA5350", Justification = "SCRAM-SHA-1 (RFC 5802), used only when the server offers no SCRAM-SHA-256 or -512.")]
     private byte[] Hash(byte[] data) =>
         _hash == HashAlgorithmName.SHA512 ? SHA512.HashData(data)
       : _hash == HashAlgorithmName.SHA256 ? SHA256.HashData(data)
-      :                                     SHA1.HashData(data);
+      :                                     SHA1.HashData(data); // NOSONAR - SCRAM-SHA-1 (RFC 5802), only when the server offers nothing stronger
 }

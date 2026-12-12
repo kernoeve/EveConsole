@@ -110,7 +110,7 @@ public sealed class AlarmService : ReactiveObject
     {
         if (_loop is not null) return;
         _cts  = new CancellationTokenSource();
-        _loop = Task.Run(() => RunAsync(_cts.Token));
+        _loop = Task.Run(() => RunAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -210,7 +210,7 @@ public sealed class AlarmService : ReactiveObject
             {
                 try { await ExpireDueTimesAsync(signal.Type, CancellationToken.None); }
                 catch (Exception ex) { _errors.Log("AlarmService", $"nudged to evaluate {signal.Type}", ex); }
-            });
+            }, CancellationToken.None);
         return true;
     }
 

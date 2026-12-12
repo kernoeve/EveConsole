@@ -191,7 +191,7 @@ public class SlackSettingsViewModel : ReactiveObject
     private async Task SaveTokenAsync()
     {
         var token = Token;   // read on the UI thread, written off it
-        await Task.Run(() => _slack.SetTokenAsync(token));
+        await Task.Run(() => _slack.SetTokenAsync(token), CancellationToken.None);
 
         if (string.IsNullOrWhiteSpace(token))
         {
@@ -213,7 +213,7 @@ public class SlackSettingsViewModel : ReactiveObject
         Status = SettingsText.SlackCheckingToken;
         try
         {
-            var res = await _slack.TestAuthAsync();
+            var res = await _slack.TestAuthAsync(ct: CancellationToken.None);
             IsConnected = res.Ok;
             Status = res.Ok
                 ? string.Format(SettingsText.SlackConnectedAs, res.User, res.Team)
@@ -313,7 +313,7 @@ public class SlackSettingsViewModel : ReactiveObject
             return;
         }
 
-        await _slack.AddWebhookAsync(name, url);
+        await _slack.AddWebhookAsync(name, url, CancellationToken.None);
         NewWebhookName = "";
         NewWebhookUrl  = "";
         await ReloadWebhooksAsync();
@@ -344,7 +344,7 @@ public class SlackSettingsViewModel : ReactiveObject
             return;
         }
 
-        await _slack.RemoveWebhookAsync(id);
+        await _slack.RemoveWebhookAsync(id, CancellationToken.None);
         await ReloadWebhooksAsync();
         WebhookStatus = string.Format(SettingsText.SlackWebhookRemoved, hook.Name);
     }
@@ -371,7 +371,7 @@ public class SlackSettingsViewModel : ReactiveObject
 
     private async Task ReloadWebhooksAsync()
     {
-        var rows = await _slack.WebhooksAsync();
+        var rows = await _slack.WebhooksAsync(CancellationToken.None);
         _slack.InvalidateWebhooks();
 
         Webhooks.Clear();
@@ -512,7 +512,7 @@ public class SlackSettingsViewModel : ReactiveObject
         IsBusy = true;
         try
         {
-            var (channels, error) = await _slack.ListChannelsAsync();
+            var (channels, error) = await _slack.ListChannelsAsync(CancellationToken.None);
             if (error is not null) { Status = string.Format(SettingsText.SlackChannelsFailed, error); return; }
 
             // Keep the current selections by id — the list is rebuilt from Slack each time.

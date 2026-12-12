@@ -74,6 +74,7 @@ public class AssetBrowserViewModel : ReactiveObject
             UiState.Set(UiState.AssetGroupBy, value.Value.ToString());
             _expanded.Clear();
             _cts.Cancel();
+            _cts.Dispose();
             _cts = new CancellationTokenSource();
             _ = LoadAsync(_cts.Token);
         }
@@ -129,6 +130,7 @@ public class AssetBrowserViewModel : ReactiveObject
             this.RaiseAndSetIfChanged(ref _scope, value);
             UiState.Set(UiState.AssetScope, value.Key);
             _cts.Cancel();
+            _cts.Dispose();
             _cts = new CancellationTokenSource();
             _ = LoadAsync(_cts.Token);
         }
@@ -303,7 +305,7 @@ public class AssetBrowserViewModel : ReactiveObject
         var grouping = UiState.Get(UiState.AssetGroupBy);
         _groupBy = GroupByOptions.FirstOrDefault(g => g.Value.ToString() == grouping) ?? GroupByOptions[0];
         _displayRows = Rows;
-        _ = LoadAsync();
+        _ = LoadAsync(CancellationToken.None);
     }
 
     // ── Public API ────────────────────────────────────────────────────────────
@@ -318,6 +320,7 @@ public class AssetBrowserViewModel : ReactiveObject
                 _activeFilters.Add(new ActiveFilter(col, op, val));
         }
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadAsync(_cts.Token);
     }
@@ -326,6 +329,7 @@ public class AssetBrowserViewModel : ReactiveObject
     {
         _activeFilters.Clear();
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadAsync(_cts.Token);
     }
@@ -350,6 +354,7 @@ public class AssetBrowserViewModel : ReactiveObject
             _sortDescending = false;
         }
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadAsync(_cts.Token);
     }
@@ -358,6 +363,7 @@ public class AssetBrowserViewModel : ReactiveObject
     {
         if (!HasMore) return;
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
 

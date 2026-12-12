@@ -121,7 +121,7 @@ public sealed class KokoroTtsService : IDisposable
                     KokoroVoiceManager.LoadVoicesFromPath(VoicesDir);
                 }
                 _tts = new KokoroSharp.Utilities.KokoroWavSynthesizer(await EnsureModelAsync(), null);
-            });
+            }, CancellationToken.None);
         }
     }
 

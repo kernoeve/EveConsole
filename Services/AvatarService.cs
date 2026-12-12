@@ -220,7 +220,7 @@ public sealed class AvatarService
                     if (bytes is null || Probe(bytes) is not (int width, int height)) return;
 
                     #pragma warning disable CA5350 // SHA-1 is the hash XMPP (XEP-0153) and Mumble name pictures by, so the cache key must be SHA-1 too; it protects nothing.
-                    var own = Convert.ToHexStringLower(SHA1.HashData(bytes));
+                    var own = Convert.ToHexStringLower(SHA1.HashData(bytes)); // NOSONAR - XEP-0153 and Mumble key pictures by SHA-1
                     #pragma warning restore CA5350
                     stored = own;
                     if (!await db.ChatAvatars.AnyAsync(a => a.Hash == own, ct))

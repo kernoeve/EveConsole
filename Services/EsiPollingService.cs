@@ -324,8 +324,8 @@ public class EsiPollingService : ReactiveObject
         if (_cts is not null) return;
 
         _cts         = new CancellationTokenSource();
-        _pollingTask = Task.Run(() => RunPollingLoopAsync(_cts.Token));
-        _sessionTask = Task.Run(() => RunSessionLoopAsync(_cts.Token));
+        _pollingTask = Task.Run(() => RunPollingLoopAsync(_cts.Token), _cts.Token);
+        _sessionTask = Task.Run(() => RunSessionLoopAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -336,6 +336,7 @@ public class EsiPollingService : ReactiveObject
             try { await _pollingTask; } catch (OperationCanceledException) { }
         if (_sessionTask is not null)
             try { await _sessionTask; } catch (OperationCanceledException) { }
+        _cts?.Dispose();
         _cts         = null;
         _pollingTask = null;
         _sessionTask = null;

@@ -252,7 +252,7 @@ public class PollingSettingsViewModel : ReactiveObject
     public bool StartsWithWindows
     {
         get => _startsWithWindows;
-        set
+        set // NOSONAR - the field is re-read from the service once the change is made or refused
         {
             if (_startsWithWindows == value) return;
             _ = SetStartsWithWindowsAsync(value);

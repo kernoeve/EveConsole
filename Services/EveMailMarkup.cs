@@ -233,7 +233,7 @@ public abstract record MailLink
     public void Open()
     {
         var nav = EntityNavigator.Instance;
-        switch (this)
+        switch (this) // NOSONAR - a closed set of link records, matched in one place like a discriminated union
         {
             case Item i:      nav.OpenItem?.Invoke(i.TypeId); break;
             case Entity e:    nav.Entity(e.Kind, e.Id); break;
@@ -247,5 +247,5 @@ public abstract record MailLink
         }
     }
 
-    public bool IsSupported => this is not Unsupported;
+    public bool IsSupported => this is not Unsupported; // NOSONAR - a closed set of link records, matched in one place like a discriminated union
 }

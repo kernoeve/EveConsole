@@ -162,6 +162,7 @@ public class EsiExplorerViewModel : ReactiveObject
             if (value is not null)
             {
                 _cts.Cancel();
+                _cts.Dispose();
                 _cts = new CancellationTokenSource();
                 _ = LoadTableAsync(value, _cts.Token);
             }
@@ -230,6 +231,7 @@ public class EsiExplorerViewModel : ReactiveObject
 
         if (_currentEntry is null) return;
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadTableAsync(_currentEntry, _cts.Token);
     }
@@ -239,6 +241,7 @@ public class EsiExplorerViewModel : ReactiveObject
         _activeFilters.Clear();
         if (_currentEntry is null) return;
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadTableAsync(_currentEntry, _cts.Token);
     }
@@ -257,6 +260,7 @@ public class EsiExplorerViewModel : ReactiveObject
 
         if (_currentEntry is null) return;
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadTableAsync(_currentEntry, _cts.Token);
     }
@@ -298,6 +302,7 @@ public class EsiExplorerViewModel : ReactiveObject
         if (!HasMore || _currentEntry is null) return;
 
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         StatusText = CommonText.Loading;
@@ -417,7 +422,7 @@ public class EsiExplorerViewModel : ReactiveObject
                     }
                 }
                 await writer.FlushAsync(ct);
-            });
+            }, CancellationToken.None);
             StatusText = string.Format(DataText.ExportDone, written, fileName);
             return true;
         }

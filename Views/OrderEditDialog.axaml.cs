@@ -88,6 +88,7 @@ public partial class OrderEditDialog : Window
     {
         if (_loading) return;
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
 
@@ -137,6 +138,7 @@ public partial class OrderEditDialog : Window
         if (_buyerSearchFunc is null || !BuyerBox.IsFocused) return;
 
         _buyerCts?.Cancel();
+        _buyerCts?.Dispose();
         _buyerCts = new CancellationTokenSource();
         var ct = _buyerCts.Token;
 
