@@ -95,7 +95,7 @@
     <PackageReference Include="PiperSharp" Version="1.0.6" />
 
     <!-- MVVM / Reactive -->
-    <PackageReference Include="ReactiveUI" Version="20.1.1" />
+    <PackageReference Include="ReactiveUI" Version="28.1.0" />
     <PackageReference Include="SharpCompress" Version="0.50.3" />
 
     <!-- HTTP / JSON: System.Net.Http.Json comes with the shared framework, and .NET 10's NuGet
