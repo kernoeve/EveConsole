@@ -49,19 +49,39 @@ public static class RefineBuyPlanner
     /// </summary>
     public const double MinSaving = 0.02;
 
+    /// <summary>What buying a material directly is priced at, times its price, when sources are
+    /// always to be taken (<c>directLast</c>): out of reach of any real ore, still finite.</summary>
+    private const double DirectLastFactor = 1_000;
+
     public static Plan Choose(
         IReadOnlyDictionary<int, long> needs,
         IReadOnlyList<Source> sources,
         IReadOnlyDictionary<int, double> prices,
         IReadOnlyDictionary<int, double> volumes,
         double haulPerM3,
-        double leftoverCredit)
+        double leftoverCredit,
+        IReadOnlySet<int>? worthless = null,
+        IReadOnlyDictionary<int, double>? salePrices = null,
+        bool directLast = false)
     {
         haulPerM3      = Math.Max(0, haulPerM3);
         leftoverCredit = Math.Clamp(leftoverCredit, 0, 1);
 
         double Delivered(int typeId) =>
             prices.GetValueOrDefault(typeId) + haulPerM3 * volumes.GetValueOrDefault(typeId);
+
+        // ⚠️ Leftover we already hold more of than the plan uses is worth nothing to us. With
+        // Tritanium in surplus, a Tritanium-heavy ore bought for its Pyerite was credited half the
+        // value of Tritanium nobody will use, and won over the Pyerite-heavy ores on that alone.
+        double Credit(int typeId) => worthless?.Contains(typeId) == true ? 0 : leftoverCredit;
+
+        // ⚠️ And at what it would SELL for — the buy orders — not what it costs to buy. Flawed
+        // Crystalline Raspite had five sell orders at 2,485 and no buy orders at all; credited at
+        // half that sell price it made Raspite look like the cheapest Pyerite there is. Without a
+        // buy order nothing can be had for it, and it counts for nothing.
+        double Sale(int typeId) => salePrices is null
+            ? prices.GetValueOrDefault(typeId)
+            : salePrices.GetValueOrDefault(typeId);
 
         // Only needs that can be bought directly are planned: without a price there is nothing to
         // weigh a source against, and those stay plain purchases.
@@ -98,10 +118,10 @@ public static class RefineBuyPlanner
                 {
                     if (per <= 0) continue;
                     if (rowOf.TryGetValue(typeId, out var i)) a[j][i] += per;
-                    credit += per * prices.GetValueOrDefault(typeId);
+                    credit += per * Sale(typeId) * Credit(typeId);
                 }
                 var cost = s.PortionSize * (s.UnitPrice + haulPerM3 * s.UnitVolume) * (1 + MinSaving);
-                c[j] = Math.Max(cost - leftoverCredit * credit, cost * 1e-6);
+                c[j] = Math.Max(cost - credit, cost * 1e-6);
             }
             for (var i = 0; i < m; i++)
             {
@@ -109,7 +129,11 @@ public static class RefineBuyPlanner
                 a[j] = new double[m];
                 a[j][i] = 1;
                 var d = Delivered(needIds[i]);
-                c[j] = Math.Max(d - leftoverCredit * prices[needIds[i]], d * 1e-6);
+                c[j] = Math.Max(d - Credit(needIds[i]) * Sale(needIds[i]), d * 1e-6);
+
+                // With no haul cost known the sources are always taken: buying the material itself
+                // is priced far out of reach, left for a need no source yields.
+                if (directLast) c[j] = d * DirectLastFactor;
             }
 
             var x = MinCover(a, c, needIds.Select(t => (double)needs[t]).ToArray());

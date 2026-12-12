@@ -327,7 +327,15 @@ public class MaterialPurchaseGenerator(
         }
 
         if (refinable is { Count: > 0 })
-            items.AddRange(RefinedRoutes(ctx, subs, refinable, buyAt, buyName, alt, MaterialTask));
+        {
+            var surplus = await SurplusAsync(db, subs, raw, onHand, reach, ct);
+            var sale    = await SalePricesAsync(db, subs, ct);
+            // The compressed forms, for when no haul cost is entered and compressed is always taken.
+            var compressed = (await db.SdeCompressibleTypes.AsNoTracking()
+                    .Select(c => c.CompressedTypeId).ToListAsync(ct))
+                .ToHashSet();
+            items.AddRange(RefinedRoutes(ctx, subs, refinable, surplus, sale, compressed, buyAt, buyName, alt, MaterialTask));
+        }
 
         // Orders failing to buy what the plan still needs. Reported alongside the purchase tasks
         // rather than instead of them: an order can be losing while it is the only thing covering
@@ -409,16 +417,70 @@ public class MaterialPurchaseGenerator(
     /// figures the production calculator costs these materials at, with the haul rate and the
     /// leftover share from the Market tab of the worklist settings.</para>
     /// </summary>
+    /// <summary>
+    /// What ore, ice and gas turn into that we already hold more of than the plan uses, in reach.
+    /// Leftover of these is worth nothing to the route planner: more Tritanium is no use to someone
+    /// sitting on a surplus of it, so an ore is not chosen for it.
+    /// </summary>
+    private static async Task<HashSet<int>> SurplusAsync(
+        AppDbContext db, Dictionary<int, List<Substitute>> subs,
+        Dictionary<int, IndustryDemandService.RawNeed> raw, Dictionary<int, long> onHand,
+        ProductionCalculatorService.AssetReach reach, CancellationToken ct)
+    {
+        var products = subs.Keys.ToList();
+        var others = products.Where(t => !raw.ContainsKey(t)).ToList();
+        var held = (await db.EsiAssets.AsNoTracking()
+                .Where(a => others.Contains(a.TypeId))
+                .Select(a => new { a.ItemId, a.TypeId, a.RootLocationId, a.OwnerType, a.OwnerId, a.Quantity })
+                .ToListAsync(ct))
+            .Where(a => reach.Counts(a.ItemId, a.RootLocationId, a.OwnerType, a.OwnerId))
+            .GroupBy(a => a.TypeId)
+            .ToDictionary(g => g.Key, g => g.Sum(a => (long)a.Quantity));
+
+        return products
+            .Where(t => raw.TryGetValue(t, out var need)
+                ? onHand.GetValueOrDefault(t) > need.Units
+                : held.GetValueOrDefault(t) > 0)
+            .ToHashSet();
+    }
+
+    /// <summary>
+    /// What refine outputs would sell for at the materials market: its highest buy order. Leftover
+    /// is credited at this, so an output nobody is buying counts for nothing (RefineBuyPlanner).
+    /// </summary>
+    private static async Task<Dictionary<int, double>> SalePricesAsync(
+        AppDbContext db, Dictionary<int, List<Substitute>> subs, CancellationToken ct)
+    {
+        var cfg = (await db.MarketDefaultSettings.AsNoTracking().FirstOrDefaultAsync(ct))?.ManufacturingConfigId;
+        if (cfg is null) return [];
+        var ids = subs.Keys.ToList();
+        return await db.MarketItemPrices.AsNoTracking()
+            .Where(p => p.ConfigId == cfg && p.FromMarketData && ids.Contains(p.TypeId))
+            .ToDictionaryAsync(p => p.TypeId, p => p.BuyPrice, ct);
+    }
+
     private IEnumerable<WorklistItem> RefinedRoutes(
         ProductionContext ctx, Dictionary<int, List<Substitute>> subs, Dictionary<int, ShortRow> rows,
+        HashSet<int> surplus, Dictionary<int, double> sale, HashSet<int> compressed,
         long buyAt, string buyName, WorklistMarketAlt? alt,
         Func<ShortRow, long, long, string, WorklistItem> MaterialTaskFor)
     {
         double Price(int typeId) => (double)ctx.UnitCosts.GetValueOrDefault(typeId);
 
+        // No haul cost entered: compressed is always taken, since on a long haul it nearly always
+        // wins and there is nothing to weigh it against. Only compressed forms are offered, and the
+        // material itself is bought only when nothing compressed yields it. With a cost entered,
+        // compressed, uncompressed and the material itself are compared delivered.
+        var haul       = settings.BuyHaulIskPerM3;
+        var directLast = haul is null;
+        bool Offered(int sourceTypeId) => !directLast
+            || compressed.Contains(sourceTypeId)
+            || ctx.TypeGroupMap.TryGetValue(sourceTypeId, out var g) && g.GroupId == ReprocessingValueService.CompressedGasGroupId
+            || ctx.TypeNames.GetValueOrDefault(sourceTypeId, "").StartsWith("Compressed ", StringComparison.Ordinal);
+
         // Every source of any short material, with ALL of its outputs, so what a batch gives beyond
         // the shortfall is known and counted as leftover.
-        var candidates = rows.Keys.SelectMany(t => subs[t]).Select(s => s.SourceTypeId).ToHashSet();
+        var candidates = rows.Keys.SelectMany(t => subs[t]).Select(s => s.SourceTypeId).Where(Offered).ToHashSet();
         var sources = subs
             .SelectMany(kv => kv.Value.Where(s => candidates.Contains(s.SourceTypeId))
                                       .Select(s => (Product: kv.Key, Sub: s)))
@@ -439,7 +501,7 @@ public class MaterialPurchaseGenerator(
 
         var plan = RefineBuyPlanner.Choose(
             rows.ToDictionary(r => r.Key, r => r.Value.Short), sources, prices, volumes,
-            settings.BuyHaulIskPerM3, settings.LeftoverValuePercent / 100.0);
+            haul ?? 0, settings.LeftoverValuePercent / 100.0, surplus, sale, directLast);
 
         var yieldOf = sources.ToDictionary(s => s.TypeId,
             s => subs.Values.SelectMany(l => l).First(x => x.SourceTypeId == s.TypeId).Yield);
@@ -449,6 +511,15 @@ public class MaterialPurchaseGenerator(
         string Listed(IReadOnlyDictionary<int, long> units) => string.Join(CommonText.ListSeparator,
             units.Where(u => u.Value > 0).OrderByDescending(u => u.Value * prices.GetValueOrDefault(u.Key))
                  .Select(u => $"{u.Value:N0} {ItemRef.Of(u.Key, Name(u.Key))}"));
+
+        // The builds wanting any of these materials, as one list for WantedBy.
+        IndustryDemandService.RawNeed Combined(IEnumerable<int> typeIds)
+        {
+            var all = new IndustryDemandService.RawNeed();
+            foreach (var t in typeIds)
+                if (rows.TryGetValue(t, out var r)) all.Consumers.AddRange(r.Need.Consumers);
+            return all;
+        }
 
         var items = new List<WorklistItem>();
         foreach (var p in plan.Picks)
@@ -466,12 +537,18 @@ public class MaterialPurchaseGenerator(
                 MergeKey       = WorklistItem.BuyMergeKey(buyAt, p.TypeId),
                 GrossDemand    = p.Units,
                 SupplyCredited = 0,
-                Detail         = string.Format(WorklistText.RefinedBuyGives, Listed(wanted),
+                // What it is for first: the builds behind the shortfalls it fills, and the
+                // shortfalls in full; then what it gives.
+                Detail         = string.Format(WorklistText.RefinedBuyFor, WantedBy(Combined(wanted.Keys)),
+                                     Listed(wanted.Keys.Where(rows.ContainsKey).ToDictionary(t => t, t => rows[t].Short)))
+                               + " "
+                               + string.Format(WorklistText.RefinedBuyGives, Listed(wanted),
                                      yieldOf.GetValueOrDefault(p.TypeId) * 100)
                                + (p.Leftover.Values.Any(v => v > 0)
                                      ? CommonText.ClauseSeparator + string.Format(WorklistText.RefinedBuyLeftover, Listed(p.Leftover))
                                      : "")
-                               + " — " + string.Format(WorklistText.RefinedBuyCost, p.Cost, p.DirectCost),
+                               + " — " + string.Format(directLast ? WorklistText.RefinedBuyCostNoHaul : WorklistText.RefinedBuyCost,
+                                                       p.Cost, p.DirectCost),
                 Readiness      = alt is null ? WorklistReadiness.Blocked : WorklistReadiness.Ready,
                 BlockedBy      = alt is null
                     ? (buyAt > 0 ? string.Format(WorklistText.BlockedNoMarketAltAt, buyName)
