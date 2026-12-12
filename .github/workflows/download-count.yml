@@ -1,0 +1,60 @@
+name: Download Count
+
+# The README's downloads badge. GitHub's own count, and the badge services that read it, add up
+# every file of every release, and nearly all of that is the updater's feed (releases.*.json,
+# fetched on every update check): 190,000 of 191,000 downloads when this was written. This counts
+# only the installers and portable packages people download to install, and publishes the total
+# as a badge endpoint (downloads.json) on the `badges` branch, which holds nothing else.
+
+on:
+  release:
+    types: [published]
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: download-count
+  cancel-in-progress: false
+
+jobs:
+  count:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      # Installers and portable packages: Windows Setup.exe and Portable.zip, macOS Setup.pkg and
+      # Portable.zip, Linux AppImage and tarball. Not the update feed, RELEASES or update packages.
+      PATTERN: '(-Setup\.(exe|pkg)|-Portable\.zip|\.AppImage|-linux-x64\.tar\.gz)$'
+    steps:
+      - name: Count installer downloads
+        id: count
+        run: |
+          total=$(gh api --paginate "repos/$REPO/releases?per_page=100" \
+            --jq ".[].assets[] | select(.name | test(\"$PATTERN\")) | .download_count" \
+            | awk '{ s += $1 } END { print s + 0 }')
+          if [ "$total" -ge 1000000 ]; then shown=$(awk -v n="$total" 'BEGIN { printf "%.1fM", n / 1000000 }')
+          elif [ "$total" -ge 1000 ]; then shown=$(awk -v n="$total" 'BEGIN { printf "%.1fk", n / 1000 }')
+          else shown="$total"; fi
+          echo "total=$total" >> "$GITHUB_OUTPUT"
+          echo "shown=$shown" >> "$GITHUB_OUTPUT"
+          echo "Installer and portable downloads: $total ($shown)" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish the badge endpoint
+        env:
+          TOTAL: ${{ steps.count.outputs.total }}
+          SHOWN: ${{ steps.count.outputs.shown }}
+        run: |
+          mkdir badges && cd badges
+          git init -q -b badges
+          printf '{"schemaVersion":1,"label":"downloads","message":"%s","color":"blue"}\n' "$SHOWN" > downloads.json
+          git add downloads.json
+          git -c user.name='github-actions[bot]' \
+              -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+              commit -q -m "Installer downloads: $TOTAL"
+          git push -q -f "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" badges

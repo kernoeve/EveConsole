@@ -14,7 +14,7 @@
 <p align="center">
   <a href="https://github.com/kernoeve/EveConsole/actions/workflows/develop-build.yml"><img src="https://github.com/kernoeve/EveConsole/actions/workflows/develop-build.yml/badge.svg?branch=develop" alt="Build"></a>
   <a href="https://github.com/kernoeve/EveConsole/releases/latest"><img src="https://img.shields.io/github/v/release/kernoeve/EveConsole?include_prereleases&sort=semver&label=release" alt="Latest release"></a>
-  <a href="https://github.com/kernoeve/EveConsole/releases"><img src="https://img.shields.io/github/downloads/kernoeve/EveConsole/total?label=downloads" alt="Downloads"></a>
+  <a href="https://github.com/kernoeve/EveConsole/releases"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fkernoeve%2FEveConsole%2Fbadges%2Fdownloads.json" alt="Downloads"></a>
   <a href="LICENSE"><img src="https://img.shields.io/github/license/kernoeve/EveConsole" alt="License"></a>
   <a href="https://github.com/kernoeve/EveConsole/actions/workflows/codeql.yml"><img src="https://github.com/kernoeve/EveConsole/actions/workflows/codeql.yml/badge.svg?branch=develop" alt="CodeQL"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/kernoeve/EveConsole"><img src="https://api.scorecard.dev/projects/github.com/kernoeve/EveConsole/badge" alt="OpenSSF Scorecard"></a>
