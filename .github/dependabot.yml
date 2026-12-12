@@ -53,6 +53,19 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'Npgsql*'
         update-types: ['version-update:semver-major']
+      # Framework moves, planned and tested by hand rather than taken weekly: Avalonia 12 and
+      # ReactiveUI 28 change APIs across the whole UI, Markdig 1.x the renderer.
+      - dependency-name: 'Avalonia*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'ReactiveUI*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Markdig'
+        update-types: ['version-update:semver-major']
+      # ⚠️ KokoroSharp is 0.x, where a minor version can break the API (0.8 removed
+      # KokoroWavSynthesizer), and it is native audio, the app's crash-prone area: patch updates
+      # only, anything larger by hand with a listen.
+      - dependency-name: 'KokoroSharp*'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
 
   - package-ecosystem: github-actions
     # "/" covers .github/workflows. Actions are pinned to commit SHAs with the version as a
