@@ -78,7 +78,7 @@ public sealed class AutoSave
     /// Shows <paramref name="text"/> through <paramref name="show"/> for two seconds, then clears it
     /// — unless a later save has put its own there meanwhile, which then gets its full two seconds.
     /// </summary>
-    public async void Flash(Action<string> show, string text)
+    public async Task FlashAsync(Action<string> show, string text)
     {
         var mine = ++_flash;
         show(text);
@@ -95,7 +95,7 @@ public sealed class AutoSave
 
     private async Task RunAfterAsync(TimeSpan delay)
     {
-        _pause?.Cancel();
+        _pause?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _pause?.Dispose();
         var pause = _pause = new CancellationTokenSource();
 

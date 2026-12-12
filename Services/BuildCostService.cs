@@ -959,7 +959,7 @@ public class BuildCostService
 
                 if (current.Count == 0)
                 {
-                    _errorLogger.Log("BuildCostService", "batch groups",
+                    _errorLogger.Log("BuildCostService", "batch groups", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                         $"market group path \"{string.Join(" > ", path)}\" matched nothing — " +
                         "its items will be costed one run at a time.");
                     continue;
@@ -1087,7 +1087,7 @@ public class BuildCostService
                     // rather than a stale estimate from the previous pass.
                     // English names (Text, not DisplayText): this is the error log.
                     if (plan.Warnings.Count > 0)
-                        _errorLogger.Log("BuildCostService", $"chain cost for type {typeId}",
+                        _errorLogger.Log("BuildCostService", $"chain cost for type {typeId}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                             string.Join("; ", plan.Warnings.Take(5).Select(w => w.Text))
                             + (plan.Warnings.Count > 5 ? $"; …and {plan.Warnings.Count - 5} more" : ""));
 

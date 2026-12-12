@@ -116,7 +116,7 @@ public sealed class ServiceListChoice : ReactiveObject
         var source = _source();
         if (!force && source.Question.Length > 0 && source.Question == _asked) return;
 
-        _loading?.Cancel();
+        _loading?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _loading?.Dispose();
         var cts = _loading = new CancellationTokenSource();
 

@@ -62,7 +62,7 @@ public static class DatabaseVersion
         // A pragma takes no parameters; the value is our own integer. Built in a variable so the
         // raw-SQL analyzers see a string, not an interpolation at the call.
         var sql = "PRAGMA user_version = " + stamp.ToString(System.Globalization.CultureInfo.InvariantCulture);
-        db.Database.ExecuteSqlRaw(sql);
+        db.Database.ExecuteSqlRaw(sql); // NOSONAR - a pragma takes no parameters; the only value is this build's own version number as an integer
     }
 
     /// <summary>"0.9.17" → 9017: major × 1,000,000 + minor × 1,000 + patch. Null for anything that

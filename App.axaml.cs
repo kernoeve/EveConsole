@@ -74,11 +74,11 @@ public class App : Application
             // startup threw, whose splash does not exist to show it, and which then sat in its
             // dispatcher loop forever looking perfectly alive. A service manager cannot tell that
             // apart from a healthy one, so it never restarts it and nobody is told anything.
-            Console.Error.WriteLine($"EVE Console {AppVersion.Display} failed to start.");
+            await Console.Error.WriteLineAsync($"EVE Console {AppVersion.Display} failed to start.");
             for (var e = ex; e is not null; e = e.InnerException)
-                Console.Error.WriteLine($"  {e.GetType().Name}: {e.Message.Split('\n')[0].TrimEnd()}");
+                await Console.Error.WriteLineAsync($"  {e.GetType().Name}: {e.Message.Split('\n')[0].TrimEnd()}");
 
-            Console.Error.Flush();
+            await Console.Error.FlushAsync();
             Environment.Exit(1);
         }
     }
@@ -159,9 +159,17 @@ public class App : Application
                 AppConfig.GetDbPath(),
                 (pct, status) => { lastPct = pct; p.Report((pct, status)); }));
 
-            while (await Task.WhenAny(work, Task.Delay(1000)) != work)
-                if (lastPct is > 5 and < 85)
-                    p.Report((lastPct, string.Format(ShellText.SplashShrinking, Elapsed(startedAt))));
+            // WaitAsync stops its timer when the work ends, where a raced Task.Delay runs on. The
+            // filter keeps a TimeoutException thrown by the work itself from looping forever.
+            while (!work.IsCompleted)
+            {
+                try { await work.WaitAsync(TimeSpan.FromSeconds(1)); }
+                catch (TimeoutException) when (!work.IsCompleted)
+                {
+                    if (lastPct is > 5 and < 85)
+                        p.Report((lastPct, string.Format(ShellText.SplashShrinking, Elapsed(startedAt))));
+                }
+            }
 
             await work;
         }
@@ -516,7 +524,7 @@ public class App : Application
             // could not do is said here, once per start until it succeeds.
             if (AppConfig.DataMoveProblem is { } moveProblem)
             {
-                try { Services.GetRequiredService<AppErrorLogger>().Log("AppConfig", "data not moved out of the install folder", moveProblem); }
+                try { Services.GetRequiredService<AppErrorLogger>().Log("AppConfig", "data not moved out of the install folder", moveProblem); }   // NOSONAR - Log on purpose: it starts the write and does not hold start-up for it.
                 catch { }
             }
 
@@ -571,7 +579,7 @@ public class App : Application
                                                       .SetProperty(c => c.TokenError, reason));
                 }
 
-                Services.GetRequiredService<AppErrorLogger>().Log("EsiAuth", $"{ownerType} {name}",
+                Services.GetRequiredService<AppErrorLogger>().Log("EsiAuth", $"{ownerType} {name}",   // NOSONAR - Log on purpose: it starts the write and does not hold the handler for it.
                     $"The SSO refused this {ownerType}'s refresh token; polling for it has stopped. Re-authorise it in Settings → ESI Tokens.",
                     reason);
             };
@@ -721,7 +729,7 @@ public class App : Application
                     // Headless has nobody to ask. A service is updated unattended, and refusing here
                     // would stop the background work for good after every update; it goes ahead,
                     // and says so where its operator will look.
-                    Console.Error.WriteLine($"EVE Console: upgrading the database from {from} to {AppVersion.Number} ({where}).");
+                    await Console.Error.WriteLineAsync($"EVE Console: upgrading the database from {from} to {AppVersion.Number} ({where}).");
                     ServiceLog.Write($"database upgrade (headless) — {from} → {AppVersion.Number}, {where}");
                 }
             }
@@ -842,9 +850,9 @@ public class App : Application
                     // Headless, or anything else with nowhere to draw. ⚠️ A non-zero code, so a
                     // service manager sees a failed start rather than a clean one. Whether an update
                     // exists is the next thing whoever reads this will need, so it is said here too.
-                    Console.Error.WriteLine(message);
+                    await Console.Error.WriteLineAsync(message);
                     if (dbV > appV)
-                        Console.Error.WriteLine(await AppUpdater.DescribeForLogAsync(dbV!, errorLogger));
+                        await Console.Error.WriteLineAsync(await AppUpdater.DescribeForLogAsync(dbV!, errorLogger));
                     Environment.Exit(1);
                 }
 
@@ -873,7 +881,7 @@ public class App : Application
             }
             else
             {
-                Console.Error.WriteLine(
+                await Console.Error.WriteLineAsync(
                     $"EVE Console: this build expects tables the database does not have ({list}). " +
                     "Another client is running the background processes, and only it may change the schema: " +
                     "update it to this build, or stop it and start this one first.");
@@ -4086,9 +4094,8 @@ public class App : Application
                         // identifiers can't be parameterized via ExecuteSql anyway, so ExecuteSqlRaw
                         // is the correct tool here despite the analyzer's generic warning.
     #pragma warning disable EF1002
-                        db.Database.ExecuteSqlRaw(
-                            $"INSERT OR IGNORE INTO \"{newTbl}\" SELECT * FROM \"{oldTbl}\"");
-                        db.Database.ExecuteSqlRaw($"DROP TABLE \"{oldTbl}\"");
+                        db.Database.ExecuteSqlRaw($"INSERT OR IGNORE INTO \"{newTbl}\" SELECT * FROM \"{oldTbl}\"");   // NOSONAR - both names come from the fixed array above.
+                        db.Database.ExecuteSqlRaw($"DROP TABLE \"{oldTbl}\"");   // NOSONAR - the name comes from the fixed array above.
     #pragma warning restore EF1002
                     }
                     catch { /* table already gone — migration already ran */ }
@@ -4867,7 +4874,10 @@ public class App : Application
         // that is already usable — the old behaviour, but as a fallback rather than the norm.
         p.Report((94, ShellText.SplashLoadingOverview));
         var overviewLoad = mainVm.OverviewVm.EnsureLoadedAsync();
-        await Task.WhenAny(overviewLoad, Task.Delay(TimeSpan.FromSeconds(20)));
+        // WaitAsync stops its timer when the load ends, where a raced Task.Delay runs on. A load
+        // that fails or runs past the cap is not this wait's business: the window opens either way.
+        try { await overviewLoad.WaitAsync(TimeSpan.FromSeconds(20)); }
+        catch { /* the trace line below says which */ }
         StartupTrace.Mark(overviewLoad.IsCompleted ? "Overview loaded" : "Overview still loading after 20 s: the window opens anyway");
         _ = overviewLoad.ContinueWith(_ => StartupTrace.Mark("Overview first load finished"), TaskScheduler.Default);
 

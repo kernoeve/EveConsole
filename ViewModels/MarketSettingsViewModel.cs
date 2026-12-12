@@ -814,7 +814,7 @@ public class MarketSettingsViewModel : ReactiveObject
                 """).ConfigureAwait(false);
         });
 
-        _defaultsSave.Flash(s => DefaultsStatus = s, SettingsText.Saved);
+        _ = _defaultsSave.FlashAsync(s => DefaultsStatus = s, SettingsText.Saved);
     }
 
     // ── Which park build costs are worked out at ────────────────────────────

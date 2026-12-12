@@ -223,9 +223,11 @@ public partial class AddEditPostingDialog : Window
         var s = (text ?? "").Trim();
         if (s.Length == 0) return fallback;
         if (!s.StartsWith('#')) s = "#" + s;
-        return System.Text.RegularExpressions.Regex.IsMatch(s, "^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$")
-            ? s : fallback;
+        return HexColour.IsMatch(s) ? s : fallback;
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex("^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$")]
+    private static partial System.Text.RegularExpressions.Regex HexColour { get; }
 
     private void OnCancelClick(object? sender, RoutedEventArgs e) => Close(null);
 

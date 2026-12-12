@@ -107,7 +107,7 @@ public sealed class ZkillboardBackfillService(
 
     public async Task StopAsync()
     {
-        _importCts?.Cancel();
+        if (_importCts is { } importCts) await importCts.CancelAsync();
         if (_cts is null) return;
 
         await _cts.CancelAsync();

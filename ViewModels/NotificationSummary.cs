@@ -7,9 +7,12 @@ namespace EveConsole.ViewModels;
 // The small pieces a notification is listed with: its leading icon and its age ("3 hours ago"),
 // plus the few top-level fields the icon is chosen from. What a notification says is laid out by
 // NotificationBody (the Notifications tool) and NotificationBrief (the Overview's cards).
-public static class NotificationSummary
+public static partial class NotificationSummary
 {
     private static readonly IDeserializer Yaml = new DeserializerBuilder().Build();
+
+    [GeneratedRegex(@"showinfo:(\d+)//")]
+    private static partial Regex ShowInfoLink { get; }
 
     // Top-level fields we pull out of a notification's YAML "text".
     public sealed class NotifFields
@@ -53,7 +56,7 @@ public static class NotificationSummary
         // Fall back to the type id embedded in a structureLink (e.g. showinfo:35835//1050…).
         if (f.StructureTypeId is null && f.Scalars.TryGetValue("structureLink", out var link))
         {
-            var m = Regex.Match(link, @"showinfo:(\d+)//");
+            var m = ShowInfoLink.Match(link);
             if (m.Success && long.TryParse(m.Groups[1].Value, out var lt)) f.StructureTypeId = lt;
         }
         return f;

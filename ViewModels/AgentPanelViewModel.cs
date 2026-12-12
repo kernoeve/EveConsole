@@ -14,7 +14,7 @@ namespace EveConsole.ViewModels;
 
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
     Justification = "Lives as long as the app (made once by the main window's view model); the token sources and gates it owns hold no unmanaged resources.")]
-public sealed class AgentPanelViewModel : ReactiveObject
+public sealed partial class AgentPanelViewModel : ReactiveObject
 {
     /// <summary>Where in Settings something lives, by the tabs' own names — so a message that
     /// sends the person there names the tabs they will see, in their language.</summary>
@@ -185,7 +185,7 @@ public sealed class AgentPanelViewModel : ReactiveObject
     private async Task FinishCaptureAsync()
     {
         if (_speech is null) return;
-        _captureGuard?.Cancel();
+        _captureGuard?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         IsRecording = false;
         StatusText  = AgentText.StatusTranscribing;
         ErrorText   = "";
@@ -225,8 +225,11 @@ public sealed class AgentPanelViewModel : ReactiveObject
     {
         var t = text.Trim();
         return string.IsNullOrEmpty(t) ||
-               System.Text.RegularExpressions.Regex.IsMatch(t, @"^[\[\(][^\n]*[\]\)]$");
+               BracketedOnly.IsMatch(t);
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^[\[\(][^\n]*[\]\)]$")]
+    private static partial System.Text.RegularExpressions.Regex BracketedOnly { get; }
 
     // ── TTS mute / volume (session controls, separate from Settings) ──────────
     // These are only visible when a TTS provider is active.
@@ -620,7 +623,7 @@ public sealed class AgentPanelViewModel : ReactiveObject
         _history.Add(userMsg);
         if (userMsg.ShowInChat) Messages.Add(userMsg);
 
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
         _tts?.Stop();

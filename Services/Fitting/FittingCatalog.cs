@@ -171,7 +171,7 @@ public sealed class FittingCatalog
         return candidates.Where(c =>
             {
                 var t = _data.Type(c.TypeId);
-                if (size is { } want && sizeId is { } sid && t.Attr(sid) is { } has && has != want) return false;
+                if (size is { } want && sizeId is { } sid && t.Attr(sid) is { } has && has != want) return false; // NOSONAR - charge size is a whole-number class code read from the SDE, compared as stored
                 return capacity <= 0 || (t.Attr(DogmaData.AttrVolume) ?? 0) <= capacity + 1e-9;
             })
             // In the order of the names a module's charge list shows.
@@ -205,7 +205,7 @@ public sealed class FittingCatalog
             return FittingText.WhyNotNoLauncher;
 
         if (slot == FitSlot.Rig && _data.Attribute("rigSize")?.Id is { } rigSize
-            && type.Attr(rigSize) is { } rs && engine.Value(engine.Ship, rigSize) is var shipRs && shipRs > 0 && rs != shipRs)
+            && type.Attr(rigSize) is { } rs && engine.Value(engine.Ship, rigSize) is var shipRs && shipRs > 0 && rs != shipRs) // NOSONAR - rig size is a whole-number class code that no effect modifies
             return FittingText.WhyNotRigSize;
 
         if (slot == FitSlot.Subsystem)
@@ -213,7 +213,7 @@ public sealed class FittingCatalog
             if (_data.Attribute("fitsToShipType")?.Id is { } fits && type.Attr(fits) is { } hull && (int)hull != ship.Id)
                 return FittingText.WhyNotSubsystemHull;
             if (_data.Attribute("subSystemSlot")?.Id is { } pos && type.Attr(pos) is { } p
-                && engine.Modules.Any(m => m.Slot == FitSlot.Subsystem && m.Type.Attr(pos) == p))
+                && engine.Modules.Any(m => m.Slot == FitSlot.Subsystem && m.Type.Attr(pos) == p)) // NOSONAR - subsystem slot numbers are whole-number codes read from the SDE, compared as stored
                 return FittingText.WhyNotSubsystemFilled;
         }
 

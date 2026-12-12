@@ -250,7 +250,7 @@ public sealed class ConnectorService
             return row;
         }, null, ct);
 
-        if (cleared) _store.RaiseChanged();
+        if (cleared) _store.RaiseChanged(); // NOSONAR - set inside the retried lambda above, which the analyser does not follow
         if (after is not null) Changed?.Invoke();
         return after;
     }
@@ -311,7 +311,7 @@ public sealed class ConnectorService
             return new ConnectorChoicesResult(true, "");
         }, null, ct);
 
-        if (cleared) _store.RaiseChanged();
+        if (cleared) _store.RaiseChanged(); // NOSONAR - set inside the retried lambda above, which the analyser does not follow
         if (result.Ok) Changed?.Invoke();
         return result;
     }

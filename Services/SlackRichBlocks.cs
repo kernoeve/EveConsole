@@ -299,7 +299,7 @@ public sealed record SlackRichItem(object Block, int Room = 1);
 /// Slack's Block Kit, as the scheduled posts' rich formats use it. Nothing here touches Slack: what
 /// comes out is the JSON for a message's blocks.
 /// </summary>
-public static class SlackRichBlocks
+public static partial class SlackRichBlocks
 {
     /// <summary>
     /// The most top-level blocks one message takes is 50. A few short of it, so a repeated header
@@ -406,7 +406,8 @@ public static class SlackRichBlocks
         };
     }
 
-    private static readonly Regex EmojiName = new(@":(\+1|-1|(?=[a-z0-9_+'-]*[a-z])[a-z0-9_+'-]+):", RegexOptions.Compiled);
+    [GeneratedRegex(@":(\+1|-1|(?=[a-z0-9_+'-]*[a-z])[a-z0-9_+'-]+):", RegexOptions.Compiled)]
+    private static partial Regex EmojiName { get; }
 
     /// <summary>Typed text, or a section still written as text. Its mentions and links work as
     /// they do in a plain message.</summary>
@@ -954,7 +955,7 @@ public static class SlackRichBlocks
                 if (values[s][a] is not { } value) { row.Add(RawCell("–")); continue; }
 
                 var parts = new List<object>();
-                if (value == lowest[a]) { parts.Add(EmojiPart(best)); parts.Add(Words(" ")); }
+                if (value == lowest[a]) { parts.Add(EmojiPart(best)); parts.Add(Words(" ")); } // NOSONAR - lowest is the Min of these same values, so the lowest one matches exactly
                 parts.Add(Words(SystemIndexReport.Pct(value)));
 
                 if (changes[s][a] is { } change)

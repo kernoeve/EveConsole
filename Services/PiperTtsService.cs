@@ -126,7 +126,7 @@ public sealed class PiperTtsService : IDisposable
     public async Task SpeakAsync(string text, CancellationToken cancel = default)
     {
         if (_vlc is null) throw new InvalidOperationException(SettingsText.PiperNoVlc);
-        var stripped = StripMarkdown(text);
+        var stripped = SpeechText.EngineMarkdown(text);
         if (string.IsNullOrWhiteSpace(stripped)) return;
 
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancel, _cts.Token);
@@ -217,17 +217,4 @@ public sealed class PiperTtsService : IDisposable
 
     /// <remarks>Stops only: a play still running frees its own player as it ends.</remarks>
     public void Dispose() => Stop();
-
-    private static string StripMarkdown(string text)
-    {
-        text = Regex.Replace(text, @"```[\s\S]*?```", " ");
-        text = Regex.Replace(text, @"`([^`]+)`", "$1");
-        text = Regex.Replace(text, @"\*\*([^*]+)\*\*", "$1");
-        text = Regex.Replace(text, @"\*([^*]+)\*", "$1");
-        text = Regex.Replace(text, @"__([^_]+)__", "$1");
-        text = Regex.Replace(text, @"_([^_]+)_", "$1");
-        text = Regex.Replace(text, @"^#{1,6}\s+", "", RegexOptions.Multiline);
-        text = Regex.Replace(text, @"^\s*[>*\-+]\s", "", RegexOptions.Multiline);
-        return text.Trim();
-    }
 }

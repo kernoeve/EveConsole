@@ -375,10 +375,10 @@ public sealed class MumbleMixer
             var priorityHeard = _heard.Exists(s => s.Priority);
             foreach (var speaker in _heard)
             {
-                var duck = priorityHeard && !speaker.Priority && speaker.Target != DirectWhisper ? PriorityDuck : 1.0;
+                var ducked = priorityHeard && !speaker.Priority && speaker.Target != DirectWhisper;
                 var take = Math.Min(into.Length, speaker.Samples.Count);
-                if (duck == 1.0) for (var i = 0; i < take; i++) mix[i] += speaker.Samples.Dequeue();
-                else for (var i = 0; i < take; i++) mix[i] += (int)(speaker.Samples.Dequeue() * duck);
+                if (!ducked) for (var i = 0; i < take; i++) mix[i] += speaker.Samples.Dequeue();
+                else for (var i = 0; i < take; i++) mix[i] += (int)(speaker.Samples.Dequeue() * PriorityDuck);
             }
 
             var cued = _cue.Count > 0;
@@ -825,7 +825,7 @@ public sealed class MumbleAudioDevices : IDisposable
     private StreamCallbackResult OnOutput(IntPtr input, IntPtr output, uint frames, ref StreamCallbackTimeInfo time, StreamCallbackFlags flags, IntPtr user)
     {
         Volatile.Write(ref _lastOutputCallback, Environment.TickCount64);
-        unsafe
+        unsafe // NOSONAR - PortAudio hands over a native buffer of exactly frames samples, wrapped in a Span of that length
         {
             var mix = new Span<short>((void*)output, (int)frames);
             try { _mixer.ReadMix(mix); }

@@ -512,7 +512,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
 
     private async Task LoadCharacterDataAsync(Character character)
     {
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;

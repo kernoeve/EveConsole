@@ -211,7 +211,7 @@ public sealed class KokoroTtsService : IDisposable
                         ? string.Format(SettingsText.KokoroCouldNotLoad, why)
                         : SettingsText.KokoroStillLoading);
         }
-        var stripped = StripMarkdown(text);
+        var stripped = SpeechText.EngineMarkdown(text);
 
         if (string.IsNullOrWhiteSpace(stripped)) return;
 
@@ -304,17 +304,4 @@ public sealed class KokoroTtsService : IDisposable
     /// <remarks>Stops only, and leaves the model: a sentence still being made would be using it, and the model
     /// lives as long as the app does.</remarks>
     public void Dispose() => Stop();
-
-    private static string StripMarkdown(string text)
-    {
-        text = Regex.Replace(text, @"```[\s\S]*?```", " ");
-        text = Regex.Replace(text, @"`([^`]+)`", "$1");
-        text = Regex.Replace(text, @"\*\*([^*]+)\*\*", "$1");
-        text = Regex.Replace(text, @"\*([^*]+)\*", "$1");
-        text = Regex.Replace(text, @"__([^_]+)__", "$1");
-        text = Regex.Replace(text, @"_([^_]+)_", "$1");
-        text = Regex.Replace(text, @"^#{1,6}\s+", "", RegexOptions.Multiline);
-        text = Regex.Replace(text, @"^\s*[>*\-+]\s", "", RegexOptions.Multiline);
-        return text.Trim();
-    }
 }

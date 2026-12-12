@@ -268,7 +268,7 @@ public sealed class EntityNameBackfillService(
             }
         }
 
-        return order.Count > MaxIdsPerSweep ? order.Take(MaxIdsPerSweep).ToList() : order;
+        return order.Count > MaxIdsPerSweep ? order.Take(MaxIdsPerSweep).ToList() : order; // NOSONAR - Take() adds a whole query's ids at once, so one query can carry the list past the cap
     }
 
     /// <summary>Halves a failing batch rather than falling back to one call per ID — ESI

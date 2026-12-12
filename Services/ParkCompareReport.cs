@@ -138,7 +138,7 @@ public static class ParkCompareReport
                 ranked.Add(new RankedCost(c,
                     IsBest:    c.Buildable && c.Total == best,
                     OverBest:  c.Buildable && best > 0 ? (double)((c.Total - best) / best) : 0,
-                    IsFastest: c.Buildable && c.Seconds == fastest,
+                    IsFastest: c.Buildable && c.Seconds == fastest, // NOSONAR - fastest is the Min of these same values, so the fastest one matches exactly
                     SlowerBy:  c.Buildable && c.Seconds is { } s && fastest > 0 ? (s - fastest) / fastest : 0));
         }
         return ranked;

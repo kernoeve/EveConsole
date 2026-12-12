@@ -231,7 +231,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
     public async Task StopAsync()
     {
         _stopping = true;
-        _watchRun?.Cancel();
+        if (_watchRun is { } watchRun) await watchRun.CancelAsync();
 
         if (_isWorker) await StandDownAsync();
         else await Task.WhenAll(Sessions.Select(DisconnectHereAsync));
@@ -1049,7 +1049,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
             }
         });
 
-        if (entered is not null) _ = CatchUpRoomAsync(session, client, entered, ct);
+        if (entered is not null) _ = CatchUpRoomAsync(session, client, entered, ct); // NOSONAR - entered is set inside the locked lambda above
         SessionChanged?.Invoke(session);
     }
 

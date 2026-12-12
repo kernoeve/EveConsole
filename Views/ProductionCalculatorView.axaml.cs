@@ -216,19 +216,19 @@ public partial class ProductionCalculatorView : UserControl
     /// </summary>
     private async Task CopyToClipboardAsync(string text)
     {
-        if (text.Length == 0) { ShowToast(IndustryText.ToastNothingToCopy); return; }
+        if (text.Length == 0) { _ = ShowToastAsync(IndustryText.ToastNothingToCopy); return; }
 
         var clipboard = TopLevel.GetTopLevel(this)?.Clipboard;
         if (clipboard is null) return;
         await clipboard.SetTextAsync(text);
-        ShowToast(IndustryText.ToastCopied);
+        _ = ShowToastAsync(IndustryText.ToastCopied);
     }
 
     private int _toastShown;
 
     /// <summary>Shows the message in the middle of the window for a moment, then fades it. A second
     /// copy while one is showing starts the moment again rather than being cut short by the first.</summary>
-    private async void ShowToast(string message)
+    private async Task ShowToastAsync(string message)
     {
         var toast = this.FindControl<Border>("CopyToast");
         var text  = this.FindControl<TextBlock>("CopyToastText");

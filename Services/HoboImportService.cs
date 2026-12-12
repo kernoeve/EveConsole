@@ -185,14 +185,14 @@ public class HoboImportService
         {
             await undo.RollbackAsync(CancellationToken.None);
             foreach (var line in lost)
-                _errors.Log("HoboImport", "Verification", line);
+                _errors.Log("HoboImport", "Verification", line); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
             throw new ImportVerificationException("Hoboleaks", lost);
         }
 
         await undo.CommitAsync(ct);
 
         foreach (var line in warnings)
-            _errors.Log("HoboImport", "Verification", line);
+            _errors.Log("HoboImport", "Verification", line); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
 
         Report(progress, SettingsText.ImportStageDone, SettingsText.HoboImportComplete, 1.0);
         return warnings;
@@ -425,7 +425,7 @@ public class HoboImportService
         // Logged under the table's name rather than the stage's: the stage is shown to the person
         // importing, in their language, and the error log stays in English.
         if (saved == 0)
-            _errors.Log("HoboImport", db.Model.FindEntityType(typeof(T))?.GetTableName() ?? typeof(T).Name,
+            _errors.Log("HoboImport", db.Model.FindEntityType(typeof(T))?.GetTableName() ?? typeof(T).Name, // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 "Stored 0 rows: the file was downloaded and parsed to nothing.");
     }
 

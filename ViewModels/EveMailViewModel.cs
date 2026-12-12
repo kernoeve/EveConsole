@@ -577,7 +577,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
 
     private async Task LoadBodyAsync()
     {
-        _bodyCts?.Cancel();
+        _bodyCts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _bodyCts?.Dispose();
         var cts  = _bodyCts = new CancellationTokenSource();
         var ct   = cts.Token;

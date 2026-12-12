@@ -267,7 +267,7 @@ public sealed class HaulLaneVm : ReactiveObject
 
             // The default shown as the default — the box empty over it — so a later change to it
             // reaches a lane that never chose its own.
-            _contract = set.ContractM3 != HaulLaneSettings.DefaultContractM3 ? (decimal)set.ContractM3 : null;
+            _contract = set.ContractM3 != HaulLaneSettings.DefaultContractM3 ? (decimal)set.ContractM3 : null;   // NOSONAR - the setting holds the default constant itself when not chosen.
 
             _everyone = everyone;
             _ids      = set.CharacterIds.ToList();

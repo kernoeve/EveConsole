@@ -12,7 +12,7 @@ namespace EveConsole.ViewModels;
 /// would say. The types this app actually receives are named here in the game's own terms; any
 /// other falls back to <see cref="Humanize"/>.</para>
 /// </summary>
-public static class NotificationTitles
+public static partial class NotificationTitles
 {
     public static string For(string type) =>
         Titles.TryGetValue(type, out var title) ? title : Humanize(type);
@@ -24,14 +24,20 @@ public static class NotificationTitles
         if (string.IsNullOrEmpty(key)) return key;
         // The second split breaks an acronym off the word after it: "NPCStandingsLost" was
         // "NPCStandings Lost", since only a lower-to-upper step was ever a boundary.
-        var spaced = Regex.Replace(key, @"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ");
+        var spaced = WordBoundary.Replace(key, " ");
         spaced = spaced.Replace("_", " ");
-        spaced = Regex.Replace(spaced, @"\bID\b", "ID", RegexOptions.IgnoreCase);
+        spaced = IdWord.Replace(spaced, "ID");
         var words = spaced.Split(' ', StringSplitOptions.RemoveEmptyEntries)
             .Select(w => w.Equals("id", StringComparison.OrdinalIgnoreCase) ? "ID"
                        : char.ToUpperInvariant(w[0]) + w[1..]);
         return string.Join(" ", words);
     }
+
+    [GeneratedRegex(@"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")]
+    private static partial Regex WordBoundary { get; }
+
+    [GeneratedRegex(@"\bID\b", RegexOptions.IgnoreCase)]
+    private static partial Regex IdWord { get; }
 
     private static readonly Dictionary<string, string> Titles = new(StringComparer.Ordinal)
     {

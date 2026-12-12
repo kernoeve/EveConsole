@@ -325,8 +325,8 @@ public sealed class BattleReportEngine
         {
             var (tie, activity) = (ties[s], _activity.GetValueOrDefault(s));
             var better = tie > bestTie
-                || (tie == bestTie && activity > bestActivity)
-                || (tie == bestTie && activity == bestActivity && s < best);
+                || (tie == bestTie && activity > bestActivity) // NOSONAR - a strict tie-break order: a tolerance would make it intransitive
+                || (tie == bestTie && activity == bestActivity && s < best); // NOSONAR - a strict tie-break order: a tolerance would make it intransitive
             if (better) (best, bestTie, bestActivity) = (s, tie, activity);
         }
         return best;
@@ -344,7 +344,7 @@ public sealed class BattleReportEngine
             // A team the user added and has not used yet is theirs to fill.
             if (t >= AutomaticTeams && members[t] == 0) continue;
             var gain = Gain(side, t);
-            if (gain > bestGain || (gain == bestGain && members[t] < members[best]))
+            if (gain > bestGain || (gain == bestGain && members[t] < members[best])) // NOSONAR - a strict tie-break order: a tolerance would make it intransitive
                 (best, bestGain) = (t, gain);
         }
         return best;

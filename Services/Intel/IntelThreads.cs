@@ -41,7 +41,7 @@ namespace EveConsole.Services.Intel;
 /// <para>One instance per parse batch: it holds the reports stored around the batch's lines and
 /// every report the batch has made so far, saved or not.</para>
 /// </summary>
-public sealed class IntelThreads
+public sealed partial class IntelThreads
 {
     // ── The shared setting ───────────────────────────────────────────────────
 
@@ -426,7 +426,8 @@ public sealed class IntelThreads
     }
 
     /// <summary>"N× Name" in <see cref="IntelReport.Ships"/>.</summary>
-    private static readonly Regex ShipRx = new(@"^(?<n>\d+)× (?<name>.+)$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture);
+    [GeneratedRegex(@"^(?<n>\d+)× (?<name>.+)$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture)]
+    private static partial Regex ShipRx { get; }
 
     /// <summary>The ships of a report, as <see cref="FormatShips"/> wrote them.</summary>
     public static List<(string Name, int Count)> ReadShips(string? text)

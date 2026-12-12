@@ -121,7 +121,7 @@ public class WebStoreSyncService(
     public async Task StopAsync()
     {
         if (_cts is null) return;
-        _cts.Cancel();
+        await _cts.CancelAsync();
         try { if (_loop is not null) await _loop; }
         catch (OperationCanceledException) { }
         _loop = null;

@@ -139,7 +139,7 @@ public sealed class NotificationBodyVm
 /// mercID is the ally on offer. So there are defaults per key, overridden per type, and bills are
 /// read by bill type. Worked out from every type this app has received — see the notes by each.</para>
 /// </summary>
-public static class NotificationBody
+public static partial class NotificationBody
 {
     private static readonly IDeserializer Yaml = new DeserializerBuilder().Build();
 
@@ -1157,7 +1157,7 @@ public static class NotificationBody
     private static int Int(object? v) => (int)Math.Clamp(Long(v), int.MinValue, int.MaxValue);
 
     private static string Isk(double amount) =>
-        (amount == Math.Floor(amount) ? amount.ToString("N0", CultureInfo.CurrentCulture)
+        (amount == Math.Floor(amount) ? amount.ToString("N0", CultureInfo.CurrentCulture)   // NOSONAR - only picks the format: any fraction at all shows its pennies.
                                       : amount.ToString("N2", CultureInfo.CurrentCulture)) + " ISK";
 
     private static string M3(double volume) => volume.ToString("N0", CultureInfo.CurrentCulture) + " m³";
@@ -1182,13 +1182,18 @@ public static class NotificationBody
 
     /// <summary>"1 hour", "24 hours", "1.5 hours".</summary>
     private static string Hours(double h) =>
-        h == Math.Floor(h) && Math.Abs(h) < long.MaxValue
+        h == Math.Floor(h) && Math.Abs(h) < long.MaxValue   // NOSONAR - only picks the wording: any fraction at all is shown as one.
             ? Plurals.Format(CommsText.ResourceManager, nameof(CommsText.NotifHoursOther), (long)h)
             : string.Format(CommsText.NotifHoursFraction, h);
 
     private static string Strip(string s) =>
-        Regex.Replace(Regex.Replace(s, @"<a[^>]*>(.*?)</a>", "$1", RegexOptions.IgnoreCase | RegexOptions.Singleline),
-                      @"</?[a-z][^>]*>", "", RegexOptions.IgnoreCase);
+        MarkupTag.Replace(AnchorTag.Replace(s, "$1"), "");
+
+    [GeneratedRegex(@"<a[^>]*>(.*?)</a>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex AnchorTag { get; }
+
+    [GeneratedRegex(@"</?[a-z][^>]*>", RegexOptions.IgnoreCase)]
+    private static partial Regex MarkupTag { get; }
 
     private static string Flatten(object? v) => v switch
     {

@@ -662,7 +662,7 @@ public class EsiPollingService : ReactiveObject
         if (result.Success) Polled(ep.Key);
 
         if (!result.Success && result.StatusCode > 0)
-            _errorLogger.Log("EsiPollingService", $"{ep.Key}:{character.Id}",
+            _errorLogger.Log("EsiPollingService", $"{ep.Key}:{character.Id}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 $"HTTP {result.StatusCode}", result.ErrorMessage);
 
         if (result.Success && s_onlineOnlyEndpoints.Contains(ep.Key))
@@ -2187,7 +2187,7 @@ public class EsiPollingService : ReactiveObject
         catch (OperationCanceledException) { throw; }
         catch (Exception ex)
         {
-            _errorLogger?.Log(nameof(EsiPollingService), $"alliance contacts for {alliance}", ex.Message);
+            _errorLogger?.Log(nameof(EsiPollingService), $"alliance contacts for {alliance}", ex.Message); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
         }
         finally { gate.Release(); }
     }
@@ -2738,7 +2738,7 @@ public class EsiPollingService : ReactiveObject
             if (result.Success) Polled(ep.Key);
 
             if (!result.Success && result.StatusCode > 0)
-                _errorLogger.Log("EsiPollingService", $"{ep.Key}:{corp.Id}",
+                _errorLogger.Log("EsiPollingService", $"{ep.Key}:{corp.Id}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                     $"HTTP {result.StatusCode}", result.ErrorMessage);
 
             // Self-heal: a role-denied 403 means the auth char can't reach this endpoint — record
@@ -3617,7 +3617,7 @@ public class EsiPollingService : ReactiveObject
                 }
                 // 403/404/502 are expected ESI responses — not app errors.
                 else if (sc is not (420 or 429))
-                    _errorLogger.Log(
+                    _errorLogger.Log( // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                         "GetStructureAsync",
                         $"StructureId={structId}",
                         $"HTTP {sc}: all {charIds.Count} character(s) failed",
@@ -3625,7 +3625,8 @@ public class EsiPollingService : ReactiveObject
             }
             else
             {
-                handle.Complete(true, lastResult?.StatusCode ?? 200);
+                // The detail came from lastResult.Data, so lastResult is always set here.
+                handle.Complete(true, lastResult!.StatusCode);
 
                 // The owning corp's alliance (public endpoint) — for the Structure Browser filter.
                 long allianceId = 0;
@@ -3963,7 +3964,7 @@ public class EsiPollingService : ReactiveObject
             var removedWhat = new List<string>();
             var purged = await _structureSync.PurgeNonStructuresAsync(removedWhat, ct);
             if (purged > 0)
-                _errorLogger.Log(nameof(EsiPollingService), "Structure hygiene",
+                _errorLogger.Log(nameof(EsiPollingService), "Structure hygiene", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                     $"Removed {purged:N0} row(s) our assets identify as ships, containers or " +
                      "asset-safety wraps rather than structures: " +
                      (removedWhat.Count > 0 ? string.Join("; ", removedWhat) : "id not in assets"));
@@ -4476,7 +4477,7 @@ public class EsiPollingService : ReactiveObject
             corpId, observersUrl, ct, extraHeaders: s_miningHeaders);
         if (!r.IsSuccess)
         {
-            _errorLogger.Log("EsiPollingService", "FetchCorpMiningObserversAndLedgerAsync",
+            _errorLogger.Log("EsiPollingService", "FetchCorpMiningObserversAndLedgerAsync", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 $"GET {observersUrl} → HTTP {r.StatusCode}: {r.Error}");
             return FromResult(r);
         }
@@ -4616,7 +4617,7 @@ public class EsiPollingService : ReactiveObject
             {
                 if (lastListResult.StatusCode == 404)
                     return new PollingResult(true, 404, null);
-                _errorLogger.Log("EsiPollingService", $"corp.projects.url:{corpId}",
+                _errorLogger.Log("EsiPollingService", $"corp.projects.url:{corpId}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                     $"HTTP {lastListResult.StatusCode}", lastListResult.Error);
                 return FromResult(lastListResult);
             }
@@ -4731,7 +4732,7 @@ public class EsiPollingService : ReactiveObject
                     continue;
                 }
 
-                _errorLogger.Log("EsiPollingService", $"corp.projects.detail:{corpId}",
+                _errorLogger.Log("EsiPollingService", $"corp.projects.detail:{corpId}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                     $"HTTP {detailResult.StatusCode} project={project.Id}", detailResult.Error);
                 continue; // non-fatal — try the next project
             }
@@ -4753,7 +4754,7 @@ public class EsiPollingService : ReactiveObject
                     row.ConfigurationJson = cfg.GetRawText();
                     row.ConfigType = ExtractConfigType(cfg);
                     if (row.ConfigType is null)
-                        _errorLogger.Log("EsiPollingService", "corp.projects.config",
+                        _errorLogger.Log("EsiPollingService", "corp.projects.config", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                             $"project={project.Id} config_json={row.ConfigurationJson}", null);
                 }
             }
@@ -4815,7 +4816,7 @@ public class EsiPollingService : ReactiveObject
                     // and no contributor is asked for again until the character's roles change.
                     contributorsDenied = true;
                     await RecordDeniedAsync(db, corpId, ContributorsDeniedKey, ct);
-                    _errorLogger.Log("EsiPollingService", $"corp.projects.contributors:{corpId}",
+                    _errorLogger.Log("EsiPollingService", $"corp.projects.contributors:{corpId}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                         "HTTP 403 — project contributors are not visible to this corporation's token; skipped until its roles change");
                     allContribsFetched = false;
                     break;

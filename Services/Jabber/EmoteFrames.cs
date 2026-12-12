@@ -101,7 +101,7 @@ public sealed class EmoteFrames
         return bitmaps.Count == 0 ? null : new EmoteFrames([.. bitmaps], [.. ends], new PixelSize(info.Width, info.Height));
     }
 
-    private static unsafe void CopyPixels(SKBitmap from, SKBitmap to)
+    private static unsafe void CopyPixels(SKBitmap from, SKBitmap to) // NOSONAR - a bounded copy between two Skia pixel buffers, capped at the smaller of the two
     {
         var length = Math.Min(from.ByteCount, to.ByteCount);
         Buffer.MemoryCopy((void*)from.GetPixels(), (void*)to.GetPixels(), to.ByteCount, length);

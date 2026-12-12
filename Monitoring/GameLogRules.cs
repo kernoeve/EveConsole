@@ -63,74 +63,88 @@ public static partial class GameLogRules
     public const string KindUnmatched        = "unmatched";
 
     /// <summary>[ 2024.11.13 01:30:53 ] (channel) rest</summary>
-    private static readonly Regex LineRx = new(
+    [GeneratedRegex(
         @"^\[\s*(?<ts>\d{4}\.\d{2}\.\d{2}\s+\d{2}:\d{2}:\d{2})\s*\]\s*\((?<ch>[^)]*)\)\s*(?<body>.*)$",
-        Opts);
+        Opts)]
+    private static partial Regex LineRx { get; }
 
     /// <summary>"Listener: Some Pilot" — the word is the client's language ("Empfänger", "收听者").</summary>
-    private static readonly Regex ListenerRx = new(
-        @"^\s*(?:Listener|Empfänger|Oyente|Auditeur|傍聴者|청취자|Слушатель|收听者)\s*[:：]\s*(?<name>.+?)\s*$", Opts);
+    [GeneratedRegex(
+        @"^\s*(?:Listener|Empfänger|Oyente|Auditeur|傍聴者|청취자|Слушатель|收听者)\s*[:：]\s*(?<name>.+?)\s*$", Opts)]
+    private static partial Regex ListenerRx { get; }
 
     /// <summary>The colour the line opens with, before the markup is stripped. The game paints a
     /// damage figure cyan when it is dealt and red when it is taken — in every language, which
     /// matters where the words do not say (the Japanese client writes から both ways).</summary>
-    private static readonly Regex LeadColorRx = new(@"^<color=(?<c>0x[0-9A-Fa-f]{8})>", Opts);
+    [GeneratedRegex(@"^<color=(?<c>0x[0-9A-Fa-f]{8})>", Opts)]
+    private static partial Regex LeadColorRx { get; }
 
     /// <summary>Colour/font markup the client embeds. Stripped before matching.</summary>
-    private static readonly Regex TagRx = new(@"<[^>]*>", Opts);
+    [GeneratedRegex(@"<[^>]*>", Opts)]
+    private static partial Regex TagRx { get; }
 
     /// <summary>"4414 from Entity - Weapon - Hits" (after markup stripping).</summary>
-    private static readonly Regex DamageRx = new(
+    [GeneratedRegex(
         @"^(?<dmg>\d+)\s+(?<dir>from|to)\s+(?<entity>.+?)\s+-\s+(?<weapon>.+?)(?:\s+-\s+(?<quality>[A-Za-z' ]+?))?\s*$",
-        Opts);
+        Opts)]
+    private static partial Regex DamageRx { get; }
 
     /// <summary>Inbound: "fenix cn misses you completely - Dual 1000mm Railgun II".
     /// The weapon suffix is optional — NPC misses often omit it entirely
     /// ("Elder Blood Diviner misses you completely").</summary>
-    private static readonly Regex MissTakenRx = new(
-        @"^(?<entity>.+?)\s+misses\s+you\s+completely(?:\s*-\s*(?<weapon>.+?))?\.?\s*$", Opts);
+    [GeneratedRegex(
+        @"^(?<entity>.+?)\s+misses\s+you\s+completely(?:\s*-\s*(?<weapon>.+?))?\.?\s*$", Opts)]
+    private static partial Regex MissTakenRx { get; }
 
     /// <summary>Outbound: "Your group of Focused Modulated Medium Energy Beam I misses
     /// Blood Apostle completely - Focused Modulated Medium Energy Beam I". Also covers
     /// single weapons and drones ("Your Vespa II misses X completely - Vespa II").</summary>
-    private static readonly Regex MissDealtRx = new(
+    [GeneratedRegex(
         @"^Your\s+(?:group\s+of\s+)?(?<weapon>.+?)\s+misses\s+(?<target>.+?)\s+completely\s*-\s*(?<weapon2>.+?)\s*$",
-        Opts);
+        Opts)]
+    private static partial Regex MissDealtRx { get; }
 
     /// <summary>"You mined 20 units of Fullerite-C84 with a lost residue of 20 units".
     /// Per-cycle yield with the ore name — far better than the ESI ledger, which is a
     /// daily aggregate on a ten-minute cache.</summary>
-    private static readonly Regex MinedRx = new(
+    [GeneratedRegex(
         @"^You\s+mined\s+(?<units>[\d,]+)\s+units?\s+of\s+(?<ore>.+?)(?:\s+with\s+a\s+lost\s+residue\s+of\s+(?<residue>[\d,]+)\s+units?)?\.?\s*$",
-        Opts);
+        Opts)]
+    private static partial Regex MinedRx { get; }
 
     /// <summary>"34,166 ISK added to next bounty payout (payment adjusted)". The closest
     /// thing to an NPC-kill confirmation the logs contain.</summary>
-    private static readonly Regex BountyRx = new(
+    [GeneratedRegex(
         @"^(?<isk>[\d,]+(?:\.\d+)?)\s+ISK\s+added\s+to\s+next\s+bounty\s+payout(?:\s*\((?<note>[^)]*)\))?\.?\s*$",
-        Opts);
+        Opts)]
+    private static partial Regex BountyRx { get; }
 
     /// <summary>"Warp scramble attempt from A to B"</summary>
-    private static readonly Regex EwarRx = new(
-        @"^(?<kind>Warp\s+(?:scramble|disruption)\s+attempt)\s+from\s+(?<src>.+?)\s+to\s+(?<dst>.+?)\s*$", Opts);
+    [GeneratedRegex(
+        @"^(?<kind>Warp\s+(?:scramble|disruption)\s+attempt)\s+from\s+(?<src>.+?)\s+to\s+(?<dst>.+?)\s*$", Opts)]
+    private static partial Regex EwarRx { get; }
 
     /// <summary>"156 GJ energy neutralized Entity - Standup XL Energy Neutralizer II"</summary>
-    private static readonly Regex NeutRx = new(
+    [GeneratedRegex(
         @"^(?<amount>\d+)\s+GJ\s+energy\s+(?<verb>neutralized|drained)\s+(?:from\s+|by\s+)?(?<entity>.+?)\s+-\s+(?<module>.+?)\s*$",
-        Opts);
+        Opts)]
+    private static partial Regex NeutRx { get; }
 
     /// <summary>"Your target locks broken by Entity - Burst Jammer II"</summary>
-    private static readonly Regex JamRx = new(
-        @"^Your\s+target\s+locks?\s+broken\s+by\s+(?<entity>.+?)\s+-\s+(?<module>.+?)\s*$", Opts);
+    [GeneratedRegex(
+        @"^Your\s+target\s+locks?\s+broken\s+by\s+(?<entity>.+?)\s+-\s+(?<module>.+?)\s*$", Opts)]
+    private static partial Regex JamRx { get; }
 
     /// <summary>"187 remote shield boosted by Entity - Large ... Remote Shield Booster"</summary>
-    private static readonly Regex RemoteAssistRx = new(
+    [GeneratedRegex(
         @"^(?<amount>\d+)\s+remote\s+(?<what>shield|armor|armour|hull|capacitor)\s+(?<verb>boosted|repaired|transmitted)\s+(?:by|to)\s+(?<entity>.+?)\s+-\s+(?<module>.+?)\s*$",
-        Opts);
+        Opts)]
+    private static partial Regex RemoteAssistRx { get; }
 
     /// <summary>"Jumping from QZ-X77 to XQ1-Z2"</summary>
-    private static readonly Regex JumpRx = new(
-        @"^Jumping\s+from\s+(?<from>.+?)\s+to\s+(?<to>.+?)\s*$", Opts);
+    [GeneratedRegex(
+        @"^Jumping\s+from\s+(?<from>.+?)\s+to\s+(?<to>.+?)\s*$", Opts)]
+    private static partial Regex JumpRx { get; }
 
     /// <summary>
     /// "Ship stopping" — the pilot pressed stop. Never written on its own: of 335 logged undocks,
@@ -138,30 +152,36 @@ public static partial class GameLogRules
     /// squeeze is about 10 s, and a stop pressed during it says "Can't do that while undocking"
     /// instead). What the wake-up alarm takes as proof somebody is at the keyboard.
     /// </summary>
-    private static readonly Regex ShipStoppingRx = new(
+    [GeneratedRegex(
         @"^(?:Ship\s+stopping|Schiff\s+hält\s+an|Nave\s+deteniéndose|Arrêt\s+du\s+vaisseau|船を停止中|함선\s*정지\s*중|Корабль\s+останавливается|舰船正在停止)[.。]?\s*$",
-        Opts);
+        Opts)]
+    private static partial Regex ShipStoppingRx { get; }
 
     /// <summary>"Your cloak deactivates due to proximity to a nearby Stargate (Jita)." — or a
     /// Keepstar, an Ansiblex, any structure. What dropped it goes in LocationName.</summary>
-    private static readonly Regex DecloakRx = new(
-        @"^Your\s+cloak\s+deactivates\s+due\s+to\s+proximity\s+to\s+a\s+nearby\s+(?<what>.+?)\.?\s*$", Opts);
+    [GeneratedRegex(
+        @"^Your\s+cloak\s+deactivates\s+due\s+to\s+proximity\s+to\s+a\s+nearby\s+(?<what>.+?)\.?\s*$", Opts)]
+    private static partial Regex DecloakRx { get; }
 
     /// <summary>"Undocking from Jita IV - Moon 4 - Caldari Navy Assembly Plant to Jita solar system."</summary>
-    private static readonly Regex UndockRx = new(
-        @"^Undocking\s+from\s+(?<loc>.+?)\s+to\s+(?<sys>.+?)\s+solar\s+system\.?\s*$", Opts);
+    [GeneratedRegex(
+        @"^Undocking\s+from\s+(?<loc>.+?)\s+to\s+(?<sys>.+?)\s+solar\s+system\.?\s*$", Opts)]
+    private static partial Regex UndockRx { get; }
 
     /// <summary>"Capsule belonging to ZIMPLE123 self-destructs."</summary>
-    private static readonly Regex CapsuleRx = new(
-        @"^Capsule\s+belonging\s+to\s+(?<name>.+?)\s+self-destructs\.?\s*$", Opts);
+    [GeneratedRegex(
+        @"^Capsule\s+belonging\s+to\s+(?<name>.+?)\s+self-destructs\.?\s*$", Opts)]
+    private static partial Regex CapsuleRx { get; }
 
     /// <summary>Player entity, 2026 form: "Name [CORP][ALLI] ShipType" (alliance optional).</summary>
-    private static readonly Regex EntityModernRx = new(
-        @"^(?<name>.+?)\s+\[(?<corp>[^\]]+)\](?:\s*\[(?<alli>[^\]]+)\])?\s+(?<ship>[^\[\]]+?)\s*$", Opts);
+    [GeneratedRegex(
+        @"^(?<name>.+?)\s+\[(?<corp>[^\]]+)\](?:\s*\[(?<alli>[^\]]+)\])?\s+(?<ship>[^\[\]]+?)\s*$", Opts)]
+    private static partial Regex EntityModernRx { get; }
 
     /// <summary>Player entity, 2024 form: "Name[CORP](ShipType)".</summary>
-    private static readonly Regex EntityLegacyRx = new(
-        @"^(?<name>.+?)\[(?<corp>[^\]]+)\]\((?<ship>[^)]+)\)\s*$", Opts);
+    [GeneratedRegex(
+        @"^(?<name>.+?)\[(?<corp>[^\]]+)\]\((?<ship>[^)]+)\)\s*$", Opts)]
+    private static partial Regex EntityLegacyRx { get; }
 
     /// <param name="LeadColor">The colour tag the body opened with, lower case ("0xffcc0000"); null for none.</param>
     public sealed record ParsedLine(DateTimeOffset? Timestamp, string Channel, string Body, string? LeadColor = null);

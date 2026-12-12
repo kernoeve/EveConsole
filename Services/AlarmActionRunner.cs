@@ -140,7 +140,7 @@ public sealed class AlarmActionRunner
             if (ct.IsCancellationRequested) break;
 
             JsonElement cfg;
-            try { cfg = JsonDocument.Parse(action.ConfigJson ?? "{}").RootElement.Clone(); }
+            try { cfg = JsonElement.Parse(action.ConfigJson ?? "{}"); }
             catch { cfg = default; }
 
             try

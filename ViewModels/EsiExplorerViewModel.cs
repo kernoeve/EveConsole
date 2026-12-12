@@ -230,7 +230,7 @@ public class EsiExplorerViewModel : ReactiveObject
         }
 
         if (_currentEntry is null) return;
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadTableAsync(_currentEntry, _cts.Token);
@@ -240,7 +240,7 @@ public class EsiExplorerViewModel : ReactiveObject
     {
         _activeFilters.Clear();
         if (_currentEntry is null) return;
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadTableAsync(_currentEntry, _cts.Token);
@@ -259,7 +259,7 @@ public class EsiExplorerViewModel : ReactiveObject
         }
 
         if (_currentEntry is null) return;
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadTableAsync(_currentEntry, _cts.Token);
@@ -301,7 +301,7 @@ public class EsiExplorerViewModel : ReactiveObject
     {
         if (!HasMore || _currentEntry is null) return;
 
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;

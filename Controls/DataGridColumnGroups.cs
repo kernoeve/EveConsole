@@ -143,7 +143,7 @@ public sealed class DataGridColumnGroups : Panel
         var offset = _bar?.Value ?? 0;
 
         var widthsMoved = !widths.SequenceEqual(_widths);
-        if (!widthsMoved && offset == _offset) return;
+        if (!widthsMoved && offset == _offset) return;   // NOSONAR - change test against the value stored last time: any move at all must redraw.
         _widths = widths;
         _offset = offset;
         if (widthsMoved) InvalidateMeasure(); else InvalidateArrange();

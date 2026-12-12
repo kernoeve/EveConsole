@@ -123,9 +123,10 @@ public sealed class CloudflareClient(HttpClient http)
     {
         using var doc = await CallAsync(token, HttpMethod.Get,
             $"zones?name={Uri.EscapeDataString(name)}&account.id={Uri.EscapeDataString(accountId)}", null, ct);
-        foreach (var z in doc.RootElement.GetProperty("result").EnumerateArray())
-            return new Zone(z.GetProperty("id").GetString() ?? "", z.GetProperty("name").GetString() ?? "");
-        return null;
+        var zones = doc.RootElement.GetProperty("result");
+        if (zones.GetArrayLength() == 0) return null;
+        var z = zones[0];
+        return new Zone(z.GetProperty("id").GetString() ?? "", z.GetProperty("name").GetString() ?? "");
     }
 
     /// <summary>Attaches the Worker to a hostname in one of the account's zones. Cloudflare makes

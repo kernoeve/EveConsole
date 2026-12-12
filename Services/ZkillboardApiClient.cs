@@ -198,7 +198,7 @@ public class ZkillboardApiClient(IHttpClientFactory httpClientFactory, AppErrorL
             until = _r2z2PausedUntil = now + pause;
         }
 
-        errorLogger.Log(nameof(ZkillboardApiClient), $"R2Z2 refused {context}",
+        errorLogger.Log(nameof(ZkillboardApiClient), $"R2Z2 refused {context}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
             $"HTTP 429{(body.Length > 0 ? $" {body}" : "")} — refusal {refusals} in a row; "
             + $"nothing more goes to R2Z2 until {until.ToLocalTime():t}");
     }

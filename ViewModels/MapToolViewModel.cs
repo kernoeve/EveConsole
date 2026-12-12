@@ -1184,7 +1184,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
             var cIn = capitals.Where(kv => Inside(kv.Key)).OrderByDescending(kv => kv.Value.Max(c => c.LastKill)).ToList();
             if (dIn.Count == 0 && cIn.Count == 0) continue;
 
-            var kills = dIn.Sum(kv => kv.Value.Sum(r => r.Kills));
+            var kills = dIn.SelectMany(kv => kv.Value).Sum(r => r.Kills);
             var hulls = cIn.Sum(kv => kv.Value.Count);
             result[region.Id] = new MapNpcMarks(
                 kills,
@@ -1192,7 +1192,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
                 dIn.Count == 0 ? null : string.Join("\n", dIn.Take(MaxListed).SelectMany(kv => kv.Value.Select(r =>
                     string.Format(MapText.LiveDiamondRegionLine, nodes[kv.Key].Label, r.Faction, r.Kills, Ago(r.Last, now))))),
                 null,
-                cIn.Count == 0 ? null : CapitalGlyph(cIn.Max(kv => kv.Value.Max(c => c.Kind))),
+                cIn.Count == 0 ? null : CapitalGlyph(cIn.SelectMany(kv => kv.Value).Max(c => c.Kind)),
                 cIn.Count == 0 ? null : string.Format(MapText.LiveCapitalsTitle, hulls, region.Label),
                 cIn.Count == 0 ? null : string.Join("\n", cIn.Take(MaxListed).SelectMany(kv => kv.Value.Select(c =>
                     string.Format(MapText.LiveCapitalRegionLine, nodes[kv.Key].Label, c.Name, Ago(c.LastKill, now))))),

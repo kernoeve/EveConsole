@@ -123,7 +123,7 @@ public class SdeImportService
             // Open archive and validate BEFORE touching any existing data.
             // Throws SdeCompatibilityException if required files are missing,
             // leaving existing SDE tables intact so the app stays functional.
-            using var archive = ZipFile.OpenRead(tempPath);
+            using var archive = ZipFile.OpenRead(tempPath); // NOSONAR - a local temp file whose entries some 25 importers then read synchronously; kept on the one synchronous path
             var fsdRoot = DetectRoot(archive, progress);
             ValidateArchive(archive, fsdRoot, progress);
 
@@ -246,7 +246,7 @@ public class SdeImportService
                 // what still needs to happen.
                 await undo.RollbackAsync(CancellationToken.None);
                 foreach (var line in lost)
-                    _errors.Log("SdeImport", "Verification", line);
+                    _errors.Log("SdeImport", "Verification", line); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 throw new ImportVerificationException("SDE", lost);
             }
 
@@ -2344,7 +2344,7 @@ public class SdeImportService
         // emptyIsNormal is for a stage where nothing IS a possible right answer — the names of a
         // kind that reads the same in every language — and which reports in some other way.
         if (saved == 0 && !emptyIsNormal)
-            _errors.Log("SdeImport", db.Model.FindEntityType(typeof(T))?.GetTableName() ?? typeof(T).Name,
+            _errors.Log("SdeImport", db.Model.FindEntityType(typeof(T))?.GetTableName() ?? typeof(T).Name, // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 estimatedTotal > 0
                     ? $"Stored 0 of {estimatedTotal:N0} row(s) parsed. The file was read and nothing reached the database."
                     : "Stored 0 rows: the file was found but parsed to nothing.");

@@ -827,7 +827,7 @@ public sealed class PiColonyMapVm
         var spanU = maxU - minU; var spanV = maxV - minV;
         var scale = Math.Min(spanU > 1e-9 ? (Width - 2 * Padding) / spanU : double.MaxValue,
                              spanV > 1e-9 ? (Height - 2 * Padding) / spanV : double.MaxValue);
-        if (scale == double.MaxValue) scale = 1;   // a single structure: it goes in the middle
+        if (scale == double.MaxValue) scale = 1;   // a single structure: it goes in the middle. NOSONAR - MaxValue is the exact "no extent" mark assigned above, never computed.
         var midU = (minU + maxU) / 2; var midV = (minV + maxV) / 2;
         Avalonia.Point At(long pinId)
         {

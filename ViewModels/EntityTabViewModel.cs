@@ -557,7 +557,7 @@ public class EntityTabViewModel : ReactiveObject
         var prev = _cts;
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
-        try { prev.Cancel(); prev.Dispose(); } catch { }
+        try { prev.Cancel(); prev.Dispose(); } catch { }   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
 
         try
         {

@@ -50,7 +50,7 @@ public static class PiYield
         var output = barWidth * decay * (1 + noiseFactor * noise);
         var whole  = (long)Math.Floor(output);
         // The Kotlin listing's edge: an exact whole number counts one less.
-        if (output == whole) whole--;
+        if (output == whole) whole--; // NOSONAR - the reference formula's exact-whole-number edge, kept as it is written there
         return Math.Max(0, whole);
     }
 

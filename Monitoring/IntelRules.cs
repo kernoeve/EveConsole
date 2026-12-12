@@ -42,16 +42,18 @@ namespace EveConsole.Monitoring;
 /// <see cref="NameCandidates"/> first, resolve them all at once, then call
 /// <see cref="Parse"/> with a lookup that already knows the answers.
 /// </summary>
-public static class IntelRules
+public static partial class IntelRules
 {
     private const RegexOptions Opts =
         RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture;
 
     /// <summary>Two or more spaces — the client's link padding, and our entity boundary.</summary>
-    private static readonly Regex ChunkSplitRx = new(@"\s{2,}", Opts);
+    [GeneratedRegex(@"\s{2,}", Opts)]
+    private static partial Regex ChunkSplitRx { get; }
 
     /// <summary>"+6" and "6+" both occur, roughly equally often.</summary>
-    private static readonly Regex PlusCountRx = new(@"^\+(?<n>\d{1,4})$|^(?<n2>\d{1,4})\+$", Opts);
+    [GeneratedRegex(@"^\+(?<n>\d{1,4})$|^(?<n2>\d{1,4})\+$", Opts)]
+    private static partial Regex PlusCountRx { get; }
 
     /// <summary>
     /// Longest character name EVE permits is 37 characters across at most three words, so a
@@ -296,11 +298,13 @@ public static class IntelRules
     // system right after it: a direction word followed by anything else is chatter.
 
     /// <summary>An arrow typed between two systems.</summary>
-    private static readonly Regex ArrowRx = new(@"^(?:-+>|=+>|>+|→)$", Opts);
+    [GeneratedRegex(@"^(?:-+>|=+>|>+|→)$", Opts)]
+    private static partial Regex ArrowRx { get; }
 
     /// <summary>The same arrows inside a word ("QZ-X77->XQ1-Z2"), to split them out. No system or
     /// character name can contain one. Without ExplicitCapture, so Split keeps what it split on.</summary>
-    private static readonly Regex ArrowSplitRx = new(@"(-+>|=+>|>+|→)", RegexOptions.Compiled | RegexOptions.CultureInvariant);
+    [GeneratedRegex(@"(-+>|=+>|>+|→)", RegexOptions.Compiled | RegexOptions.CultureInvariant)]
+    private static partial Regex ArrowSplitRx { get; }
 
     /// <summary>Words that put them IN the system after them: "entered XQ1-Z2", "into XQ1-Z2", and
     /// "jumped XQ1-Z2". Such a system beats every other place named on the line.</summary>
@@ -336,14 +340,17 @@ public static class IntelRules
     };
 
     /// <summary>"x5" or "5x": a multiplier on the ship beside it.</summary>
-    private static readonly Regex TimesRx = new(@"^(?:x(?<n>\d{1,3})|(?<n>\d{1,3})x)$", Opts | RegexOptions.IgnoreCase);
+    [GeneratedRegex(@"^(?:x(?<n>\d{1,3})|(?<n>\d{1,3})x)$", Opts | RegexOptions.IgnoreCase)]
+    private static partial Regex TimesRx { get; }
 
     /// <summary>A plain number. Only a count when a ship or a headcount word follows it —
     /// plenty of pilots end their names in a number, so a number on its own is never one.</summary>
-    private static readonly Regex BareRx = new(@"^(?<n>\d{1,3})$", Opts);
+    [GeneratedRegex(@"^(?<n>\d{1,3})$", Opts)]
+    private static partial Regex BareRx { get; }
 
     /// <summary>"=15": a running total.</summary>
-    private static readonly Regex TotalRx = new(@"^=(?<n>\d{1,4})$", Opts);
+    [GeneratedRegex(@"^=(?<n>\d{1,4})$", Opts)]
+    private static partial Regex TotalRx { get; }
 
     private static int? Num(Regex rx, string token) =>
         rx.Match(token) is { Success: true } m && int.TryParse(m.Groups["n"].Value, out var n) ? n : null;

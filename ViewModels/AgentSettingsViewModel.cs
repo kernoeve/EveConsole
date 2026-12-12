@@ -1162,7 +1162,7 @@ public sealed class AgentSettingsViewModel : ReactiveObject, IKeyCaptureHost
         finally { _configuring = false; }
 
         _savedSignature = signature;
-        _autoSave.Flash(s => SaveStatus = s, SettingsText.Saved);
+        _ = _autoSave.FlashAsync(s => SaveStatus = s, SettingsText.Saved);
         return Task.CompletedTask;
     }
 

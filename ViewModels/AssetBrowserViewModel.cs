@@ -319,7 +319,7 @@ public class AssetBrowserViewModel : ReactiveObject
             if (!string.IsNullOrWhiteSpace(col) && op is not null && !string.IsNullOrWhiteSpace(val))
                 _activeFilters.Add(new ActiveFilter(col, op, val));
         }
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadAsync(_cts.Token);
@@ -328,7 +328,7 @@ public class AssetBrowserViewModel : ReactiveObject
     public async Task ClearFiltersAsync()
     {
         _activeFilters.Clear();
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadAsync(_cts.Token);
@@ -353,7 +353,7 @@ public class AssetBrowserViewModel : ReactiveObject
             _sortColumn     = column;
             _sortDescending = false;
         }
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadAsync(_cts.Token);
@@ -362,7 +362,7 @@ public class AssetBrowserViewModel : ReactiveObject
     public async Task LoadMoreAsync()
     {
         if (!HasMore) return;
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
@@ -625,7 +625,7 @@ public class AssetBrowserViewModel : ReactiveObject
             newRows.Add(new GridRow(row));
         }
 
-        reader.Close();
+        await reader.CloseAsync();
         if (_offset == 0) _asOfText = await AsOfTextAsync(conn, ct);
 
         _offset += newRows.Count;

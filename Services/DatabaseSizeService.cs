@@ -176,7 +176,7 @@ public sealed class DatabaseSizeService
         try
         {
             using var cmd = conn.CreateCommand();
-            cmd.CommandText    = sql;
+            cmd.CommandText    = sql; // NOSONAR - table and column names from the database's own schema through Quote(), and const sample sizes
             cmd.CommandTimeout = 600;
             using var r = cmd.ExecuteReader();
             if (!r.Read()) return 0;
@@ -199,7 +199,7 @@ public sealed class DatabaseSizeService
     {
         var cols = new List<string>();
         using var cmd = conn.CreateCommand();
-        cmd.CommandText = $"PRAGMA table_info({Quote(table)})";
+        cmd.CommandText = $"PRAGMA table_info({Quote(table)})"; // NOSONAR - a table name from the database's own schema through Quote()
         using var r = cmd.ExecuteReader();
         while (r.Read()) cols.Add(r.GetString(1));
         return cols;
@@ -212,7 +212,7 @@ public sealed class DatabaseSizeService
         var names = new List<string>();
         using (var cmd = conn.CreateCommand())
         {
-            cmd.CommandText = $"PRAGMA index_list({Quote(table)})";
+            cmd.CommandText = $"PRAGMA index_list({Quote(table)})"; // NOSONAR - a table name from the database's own schema through Quote()
             using var r = cmd.ExecuteReader();
             while (r.Read()) names.Add(r.GetString(1));
         }
@@ -222,7 +222,7 @@ public sealed class DatabaseSizeService
         {
             var keys = new List<string>();
             using var cmd = conn.CreateCommand();
-            cmd.CommandText = $"PRAGMA index_info({Quote(name)})";
+            cmd.CommandText = $"PRAGMA index_info({Quote(name)})"; // NOSONAR - an index name from PRAGMA index_list through Quote()
             using var r = cmd.ExecuteReader();
             while (r.Read())
                 if (!r.IsDBNull(2)) keys.Add(r.GetString(2));   // null = an expression, not a column
