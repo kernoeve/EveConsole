@@ -30,6 +30,12 @@ dotnet_diagnostic.CA1725.severity = none
 # Explicit default initialisers are often there to say what a field starts as.
 dotnet_diagnostic.CA1805.severity = none
 
-# Style-level suggestions, shown in the editor but not raised as build warnings.
-dotnet_diagnostic.CA1822.severity = suggestion
-dotnet_diagnostic.CA1859.severity = suggestion
+# Style-level rules, off. They were suggestions, but SonarQube imports suggestions from the
+# build as findings (309 of them), and its own issue exclusions do not reach imported ones.
+dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.CA1859.severity = none
+
+# LibraryImport instead of DllImport, and the same for COM interop: the declarations are native
+# audio and window interop, the app's crash-prone area, moved one at a time by hand.
+dotnet_diagnostic.SYSLIB1054.severity = none
+dotnet_diagnostic.SYSLIB1096.severity = none

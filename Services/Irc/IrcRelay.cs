@@ -102,6 +102,9 @@ public sealed partial class IrcService
                 // from this one as nothing new.
                 _liveVersion = DateTimeOffset.UtcNow.UtcTicks;
 
+                // A run left over from an earlier turn as worker is stopped first: replaced without that,
+                // its command loop and live writer would keep going beside the new ones.
+                if (_workerRun is { } previous) { await previous.CancelAsync(); previous.Dispose(); }
                 _workerRun = new CancellationTokenSource();
                 HookLiveWriter();
                 foreach (var session in Sessions) _liveDirty[session.Server.Id] = 0;

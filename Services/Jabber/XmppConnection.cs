@@ -71,7 +71,7 @@ public sealed class XmppStreamResume
 public sealed class XmppConnection : IAsyncDisposable
 {
     public static readonly XNamespace Client  = "jabber:client";
-    public static readonly XNamespace Streams = "http://etherx.jabber.org/streams";
+    public static readonly XNamespace Streams = "http://etherx.jabber.org/streams";  // NOSONAR - an XMPP namespace URI: an identifier the protocol defines, never fetched
     public static readonly XNamespace Tls     = "urn:ietf:params:xml:ns:xmpp-tls";
     public static readonly XNamespace Sasl    = "urn:ietf:params:xml:ns:xmpp-sasl";
     public static readonly XNamespace BindNs  = "urn:ietf:params:xml:ns:xmpp-bind";

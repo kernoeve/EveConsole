@@ -451,9 +451,13 @@ public static class WindowsServiceControl
 
     // ── sc.exe ────────────────────────────────────────────────────────────────
 
+    // By full path: a bare "sc.exe" runs whatever comes first on PATH, and this one is started
+    // to install and remove a service.
+    private static string ScExe => Path.Combine(Environment.SystemDirectory, "sc.exe");
+
     private static int Sc(string arguments)
     {
-        using var p = Process.Start(new ProcessStartInfo("sc.exe", arguments)
+        using var p = Process.Start(new ProcessStartInfo(ScExe, arguments)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
         })!;
@@ -463,7 +467,7 @@ public static class WindowsServiceControl
 
     private static string ScOutput(string arguments)
     {
-        using var p = Process.Start(new ProcessStartInfo("sc.exe", arguments)
+        using var p = Process.Start(new ProcessStartInfo(ScExe, arguments)
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true,
         })!;

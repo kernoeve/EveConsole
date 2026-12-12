@@ -184,18 +184,10 @@ jobs:
             "/d:sonar.host.url=$env:SONAR_HOST_URL",
             "/d:sonar.cs.vscoveragexml.reportsPaths=$coverage",
             "/d:sonar.exclusions=$exclusions",
-            "/d:sonar.coverage.exclusions=tools/**",
-            # Rules SonarQube re-reports from the build that .editorconfig deliberately keeps as
-            # suggestions (CA1822 make static, CA1859 concrete types), and LibraryImport
-            # (SYSLIB1054): the DllImports are native audio and window interop, the app's
-            # crash-prone area, moved one at a time by hand rather than rewritten in bulk.
-            "/d:sonar.issue.ignore.multicriteria=ca1822,ca1859,syslib1054",
-            "/d:sonar.issue.ignore.multicriteria.ca1822.ruleKey=external_roslyn:CA1822",
-            "/d:sonar.issue.ignore.multicriteria.ca1822.resourceKey=**/*",
-            "/d:sonar.issue.ignore.multicriteria.ca1859.ruleKey=external_roslyn:CA1859",
-            "/d:sonar.issue.ignore.multicriteria.ca1859.resourceKey=**/*",
-            "/d:sonar.issue.ignore.multicriteria.syslib1054.ruleKey=external_roslyn:SYSLIB1054",
-            "/d:sonar.issue.ignore.multicriteria.syslib1054.resourceKey=**/*"
+            "/d:sonar.coverage.exclusions=tools/**"
+            # ⚠️ Rules to leave out of SonarQube are switched off in .editorconfig: its issue
+            # exclusions (sonar.issue.ignore.multicriteria) do not reach findings it imports
+            # from the build's analyzers.
           )
           dotnet-sonarscanner begin @begin
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

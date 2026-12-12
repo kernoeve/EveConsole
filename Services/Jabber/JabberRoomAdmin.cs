@@ -76,7 +76,7 @@ public static class JabberRoomRights
 
 public sealed partial class XmppClient
 {
-    public static readonly XNamespace MucAdmin = "http://jabber.org/protocol/muc#admin";
+    public static readonly XNamespace MucAdmin = "http://jabber.org/protocol/muc#admin";  // NOSONAR - an XMPP namespace URI: an identifier the protocol defines, never fetched
 
     /// <summary>A role change for someone in the room, by their nickname: voice, moderation, or none at all, which kicks.</summary>
     public static XElement RoleQuery(string nick, string role, string reason) =>

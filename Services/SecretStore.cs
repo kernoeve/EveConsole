@@ -157,14 +157,26 @@ public static class SecretStore
 
     private static bool? _hasSecretTool;
 
+    // ⚠️ By full path, never by bare name: the tool is handed the database password on stdin,
+    // and a bare name runs whatever "secret-tool" comes first on PATH. These are where
+    // distributions install it (NixOS keeps system packages under /run/current-system).
+    private static readonly string[] SecretToolPaths =
+    [
+        "/usr/bin/secret-tool", "/bin/secret-tool", "/usr/local/bin/secret-tool",
+        "/run/current-system/sw/bin/secret-tool",
+    ];
+
+    private static readonly Lazy<string?> SecretTool =
+        new(() => OperatingSystem.IsWindows() ? null : SecretToolPaths.FirstOrDefault(File.Exists));
+
     private static bool HasSecretTool()
     {
         if (_hasSecretTool is { } known) return known;
-        if (OperatingSystem.IsWindows()) return (_hasSecretTool = false).Value;
+        if (SecretTool.Value is not { } tool) return (_hasSecretTool = false).Value;
 
         try
         {
-            using var proc = Process.Start(new ProcessStartInfo("secret-tool")
+            using var proc = Process.Start(new ProcessStartInfo(tool)
             {
                 RedirectStandardOutput = true,
                 RedirectStandardError  = true,
@@ -180,7 +192,8 @@ public static class SecretStore
 
     private static bool StoreInKeyring(string secret, string reference)
     {
-        var psi = new ProcessStartInfo("secret-tool")
+        if (SecretTool.Value is not { } tool) return false;
+        var psi = new ProcessStartInfo(tool)
         {
             RedirectStandardInput = true,
             RedirectStandardError = true,
@@ -205,7 +218,8 @@ public static class SecretStore
 
     private static string? LookupInKeyring(string reference)
     {
-        var psi = new ProcessStartInfo("secret-tool")
+        if (SecretTool.Value is not { } tool) return null;
+        var psi = new ProcessStartInfo(tool)
         {
             RedirectStandardOutput = true,
             RedirectStandardError  = true,

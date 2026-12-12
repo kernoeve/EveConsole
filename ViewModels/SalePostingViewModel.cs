@@ -238,7 +238,7 @@ internal sealed partial class OutputFormat
     private sealed record InlineRule(Regex Re, SegStyle Style, int TextGroup, bool Recurse);
 
     private static Regex R(string p, bool singleline = false) =>
-        new(p, RegexOptions.IgnoreCase | RegexOptions.Compiled | (singleline ? RegexOptions.Singleline : RegexOptions.None));
+        new(p, RegexOptions.IgnoreCase | RegexOptions.Compiled | (singleline ? RegexOptions.Singleline : RegexOptions.None)); // NOSONAR - fixed patterns of this class, run over the user's own short post text
 
     [GeneratedRegex(@"<[^>]+>")]
     private static partial Regex HtmlTag { get; }
