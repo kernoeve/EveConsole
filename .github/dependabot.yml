@@ -80,8 +80,10 @@ updates:
       prefix: docker
     ignore:
       # 10.0 follows the .NET major the app targets; moving to 11 is done with the app.
-      - dependency-name: 'mcr.microsoft.com/dotnet/runtime-deps'
-        update-types: ['version-update:semver-major']
+      # ⚠️ Dependabot names the image without its registry ("dotnet/runtime-deps", as its PR
+      # titles show): with the mcr.microsoft.com prefix this matched nothing and 11.0 was offered.
+      - dependency-name: 'dotnet/runtime-deps'
+        versions: ['>= 11']
 
   - package-ecosystem: github-actions
     # "/" covers .github/workflows. Actions are pinned to commit SHAs with the version as a
