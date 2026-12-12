@@ -130,17 +130,17 @@ public sealed partial class XmppClient(XmppConnection connection) : IAsyncDispos
     public static readonly XNamespace Client    = XmppConnection.Client;
     public static readonly XNamespace Roster    = "jabber:iq:roster";
     public static readonly XNamespace Ping      = "urn:xmpp:ping";
-    public static readonly XNamespace DiscoInfo = "http://jabber.org/protocol/disco#info";
-    public static readonly XNamespace DiscoItems = "http://jabber.org/protocol/disco#items";
-    public static readonly XNamespace Muc       = "http://jabber.org/protocol/muc";
-    public static readonly XNamespace MucUser   = "http://jabber.org/protocol/muc#user";
-    public static readonly XNamespace MucOwner  = "http://jabber.org/protocol/muc#owner";
+    public static readonly XNamespace DiscoInfo = "http://jabber.org/protocol/disco#info";  // NOSONAR - an XMPP namespace URI: an identifier the protocol defines, never fetched
+    public static readonly XNamespace DiscoItems = "http://jabber.org/protocol/disco#items";  // NOSONAR - an XMPP namespace URI: an identifier the protocol defines, never fetched
+    public static readonly XNamespace Muc       = "http://jabber.org/protocol/muc";  // NOSONAR - an XMPP namespace URI: an identifier the protocol defines, never fetched
+    public static readonly XNamespace MucUser   = "http://jabber.org/protocol/muc#user";  // NOSONAR - an XMPP namespace URI: an identifier the protocol defines, never fetched
+    public static readonly XNamespace MucOwner  = "http://jabber.org/protocol/muc#owner";  // NOSONAR - an XMPP namespace URI: an identifier the protocol defines, never fetched
     public static readonly XNamespace DataForm  = "jabber:x:data";
     public static readonly XNamespace Carbons   = "urn:xmpp:carbons:2";
     public static readonly XNamespace Forward   = "urn:xmpp:forward:0";
-    public static readonly XNamespace ChatStates = "http://jabber.org/protocol/chatstates";
+    public static readonly XNamespace ChatStates = "http://jabber.org/protocol/chatstates";  // NOSONAR - an XMPP namespace URI: an identifier the protocol defines, never fetched
     public static readonly XNamespace Mam       = "urn:xmpp:mam:2";
-    public static readonly XNamespace Rsm       = "http://jabber.org/protocol/rsm";
+    public static readonly XNamespace Rsm       = "http://jabber.org/protocol/rsm";  // NOSONAR - an XMPP namespace URI: an identifier the protocol defines, never fetched
     public static readonly XNamespace Upload    = "urn:xmpp:http:upload:0";
     public static readonly XNamespace Oob       = "jabber:x:oob";
     public static readonly XNamespace Hints     = "urn:xmpp:hints";
@@ -150,7 +150,7 @@ public sealed partial class XmppClient(XmppConnection connection) : IAsyncDispos
     public static readonly XNamespace Private   = "jabber:iq:private";
     public static readonly XNamespace Bookmarks = "storage:bookmarks";
     public static readonly XNamespace Bookmarks2 = "urn:xmpp:bookmarks:1";
-    public static readonly XNamespace PubSub    = "http://jabber.org/protocol/pubsub";
+    public static readonly XNamespace PubSub    = "http://jabber.org/protocol/pubsub";  // NOSONAR - an XMPP namespace URI: an identifier the protocol defines, never fetched
     public static readonly XNamespace Version   = "jabber:iq:version";
     public static readonly XNamespace Stanzas   = "urn:ietf:params:xml:ns:xmpp-stanzas";
     public static readonly XNamespace Receipts  = "urn:xmpp:receipts";
@@ -1168,7 +1168,7 @@ public sealed partial class XmppClient(XmppConnection connection) : IAsyncDispos
             new XElement(PubSub + "publish", new XAttribute("node", Bookmarks2.NamespaceName), NewBookmarkItem(b)));
         if (withOptions)
             pubsub.Add(new XElement(PubSub + "publish-options", new XElement(DataForm + "x", new XAttribute("type", "submit"),
-                Field("FORM_TYPE", "http://jabber.org/protocol/pubsub#publish-options", hidden: true),
+                Field("FORM_TYPE", "http://jabber.org/protocol/pubsub#publish-options", hidden: true),  // NOSONAR - an XMPP namespace URI: an identifier the protocol defines, never fetched
                 Field("pubsub#persist_items", "true"),
                 Field("pubsub#max_items", "max"),
                 Field("pubsub#send_last_published_item", "never"),
