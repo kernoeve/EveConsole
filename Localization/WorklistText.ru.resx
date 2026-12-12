@@ -2341,6 +2341,9 @@
   <data name="DriverStationLevel" xml:space="preserve">
     <value>уровень станции</value>
   </data>
+  <data name="DriverKeptForCopying" xml:space="preserve">
+    <value>оставлен для копирования</value>
+  </data>
   <data name="HaulAdviceIdleNowhere" xml:space="preserve">
     <value>Остановлен из-за нехватки предметов, которые у вас уже есть (типов: {0:N0}). Перевезти нужно {1:N0} m³, но ничего из этого не доступно в охвате. Ни одна перевозка из списка ничего из этого сюда не везёт, так что само по себе ничего не изменится.</value>
   </data>

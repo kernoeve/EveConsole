@@ -2305,6 +2305,9 @@
   <data name="DriverStationLevel" xml:space="preserve">
     <value>nivel por estación</value>
   </data>
+  <data name="DriverKeptForCopying" xml:space="preserve">
+    <value>reservado para copias</value>
+  </data>
   <data name="HaulAdviceIdleNowhere" xml:space="preserve">
     <value>Detenido por falta de {0:N0} objeto(s) que ya se poseen. {1:N0} m3 que mover, nada de ello accesible dentro del alcance. Ningún transporte de la lista trae nada de esto aquí, así que no va a cambiar por sí solo.</value>
   </data>

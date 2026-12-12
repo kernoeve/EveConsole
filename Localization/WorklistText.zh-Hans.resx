@@ -2287,6 +2287,9 @@
   <data name="DriverStationLevel" xml:space="preserve">
     <value>空间站水平</value>
   </data>
+  <data name="DriverKeptForCopying" xml:space="preserve">
+    <value>保留用于复制</value>
+  </data>
   <data name="HaulAdviceIdleNowhere" xml:space="preserve">
     <value>因缺少 {0:N0} 种已拥有的物品而停下。需要运送 {1:N0} m³，但范围内一处也取不到。清单上没有任何运送会把它们运到这里，因此这种情况不会自行改变。</value>
   </data>

@@ -45,6 +45,7 @@ public sealed record NeedDriver(
         NeedDriverKind.BlueprintFor       => WorklistText.DriverBlueprintFor,
         NeedDriverKind.Invention          => WorklistText.DriverInvention,
         NeedDriverKind.CopiesForInvention => WorklistText.DriverCopiesForInvention,
+        NeedDriverKind.KeptForCopying     => WorklistText.DriverKeptForCopying,
         _                                 => WorklistText.DriverStationLevel,
     };
 
@@ -79,7 +80,7 @@ public sealed record HaulPlanFacts(
 /// <see cref="NeedDriver.Kind"/>, and two kinds that happen to read alike in some language must
 /// still be counted apart.</para>
 /// </summary>
-public enum NeedDriverKind { Build, BlueprintFor, Invention, CopiesForInvention, StationLevel }
+public enum NeedDriverKind { Build, BlueprintFor, Invention, CopiesForInvention, StationLevel, KeptForCopying }
 
 /// <summary>Work that wants an original of some blueprint: where, how urgently, and to make what.</summary>
 public readonly record struct WantedPrint(long Site, int Priority, int ProductTypeId, long Units);
@@ -1224,8 +1225,13 @@ public class LogisticsGenerator(
         {
             stock[(m.From, m.TypeId)] = Math.Max(0, stock.GetValueOrDefault((m.From, m.TypeId)) - 1);
 
+            // ⚠️ Merged as Need merges: the build's own print want has usually said this already,
+            // and a second "blueprint for" counted it as wanting two prints, so a trip bringing the
+            // print and every material still reported the build as one print short.
             if (!drivers.TryGetValue((m.To, m.TypeId), out var why)) drivers[(m.To, m.TypeId)] = why = [];
-            why.Add(new NeedDriver(m.ProductTypeId, "", NeedDriverKind.BlueprintFor, m.Units, 1));
+            var said = why.FindIndex(d => d.DriverTypeId == m.ProductTypeId && d.DriverKind == NeedDriverKind.BlueprintFor);
+            if (said >= 0) why[said] = why[said] with { Units = Math.Max(why[said].Units, m.Units) };
+            else why.Add(new NeedDriver(m.ProductTypeId, "", NeedDriverKind.BlueprintFor, m.Units, 1));
         }
 
         return (want, stock, drivers, ctx, spareOriginals);
@@ -1694,7 +1700,10 @@ public class LogisticsGenerator(
         {
             var freeHere = type.Count(p => p.LocationId == copyLab && !p.LockedInJob);
             var keep     = Math.Min(freeHere, type.Count() - 1);
-            if (keep > 0) need(copyLab, type.Key, keep, HaulReason.Restock);
+            // ⚠️ As a level: held there whatever jobs there are. Registered with neither, the plan held
+            // it back but Station Needs showed the row as wanting nothing, for no reason.
+            if (keep > 0) need(copyLab, type.Key, keep, HaulReason.Restock, level: keep,
+                               driverKind: NeedDriverKind.KeptForCopying);
         }
     }
 
