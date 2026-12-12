@@ -24,7 +24,7 @@ namespace EveConsole.Services.Jabber;
 ///
 /// <para>On SQLite there is one process, so none of this runs: <see cref="ActsHere"/> is always true.</para>
 /// </summary>
-public sealed partial class JabberService
+public sealed partial class JabberService : IDisposable
 {
     /// <summary>
     /// How these look on the shared channel. ⚠️ JSON with a Kind, like everything else on it: a client of an older build
@@ -119,6 +119,17 @@ public sealed partial class JabberService
         {
             errors.Log(nameof(JabberService), "take over the connections", e);
         }
+    }
+
+    /// <summary>
+    /// The worker run, let go when the app's services are. <see cref="StopAsync"/> has normally stood it down and
+    /// cleared it already; this is for a process that ends without that.
+    /// </summary>
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _workerRun, null) is not { } run) return;
+        run.Cancel();
+        run.Dispose();
     }
 
     /// <summary>The lease is gone: another process may connect at any moment, so these go now.</summary>
