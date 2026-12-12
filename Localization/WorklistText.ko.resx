@@ -2287,6 +2287,9 @@
   <data name="DriverStationLevel" xml:space="preserve">
     <value>정거장 재고 수준</value>
   </data>
+  <data name="DriverKeptForCopying" xml:space="preserve">
+    <value>복사용으로 보관</value>
+  </data>
   <data name="HaulAdviceIdleNowhere" xml:space="preserve">
     <value>이미 보유한 아이템 {0:N0}종이 없어 멈췄습니다. 옮겨야 할 {1:N0} m3 중 범위 안에서 가져올 수 있는 것은 없습니다. 목록의 어떤 운반도 이를 이곳으로 가져오지 않으므로, 저절로 달라지는 것은 없습니다.</value>
   </data>

@@ -2305,6 +2305,9 @@
   <data name="DriverStationLevel" xml:space="preserve">
     <value>Stations-Sollbestand</value>
   </data>
+  <data name="DriverKeptForCopying" xml:space="preserve">
+    <value>zum Kopieren behalten</value>
+  </data>
   <data name="HaulAdviceIdleNowhere" xml:space="preserve">
     <value>Gestoppt mangels {0:N0} bereits vorhandener Gegenstandstyp(en). {1:N0} m³ zu bewegen, nichts davon im Umfang erreichbar. Kein Transport auf der Liste bringt etwas davon hierher, daher ändert sich hieran nichts von selbst.</value>
   </data>

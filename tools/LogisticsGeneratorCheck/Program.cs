@@ -488,15 +488,12 @@ try
         Check("print: shown as an original", t?.Lines.Single().Print == PrintKind.Original && t.Print == PrintKind.Original);
         Check("print: titled as one", t?.Title == PrintLabel.Name(Map.PartPrint, "Test Component Blueprint", PrintKind.Original), t?.Title ?? "");
 
-        // ⚠️ SUSPECTED BUG, left out rather than weakened (see the report). The build has every
-        // material at the factory and this trip brings its print, so it starts on arrival — but
-        // the spare-original move adds a second BlueprintFor driver beside the one the want
-        // already recorded (GatherAsync appends to `drivers` without merging), so the build is
-        // reckoned to want two prints, and the trip reports it still short of one.
-        //
-        // Check("print: the build starts once its print lands", t?.WaitingJobs.SingleOrDefault() is { Unblocked: true });
-        // Check("print needs: one reason for one print",
-        //       (await w.Gen.NeedsAsync()).Single(n => n.TypeId == Map.PartPrint).Why.Count == 1);
+        // The build has every material at the factory and this trip brings its print, so it starts
+        // on arrival. ⚠️ The spare-original move once added a second "blueprint for" beside the one
+        // the want had recorded, so the build was reckoned to want two prints and stayed short one.
+        Check("print: the build starts once its print lands", t?.WaitingJobs.SingleOrDefault() is { Unblocked: true });
+        Check("print needs: one reason for one print",
+              (await w.Gen.NeedsAsync()).Single(n => n.TypeId == Map.PartPrint).Why.Count == 1);
     }
 
     // A copy is moved as any stock is, and shown as a copy.
@@ -574,12 +571,11 @@ try
         var kept = (await w.Gen.NeedsAsync()).SingleOrDefault(n => n.StationId == Map.PostD && n.TypeId == Map.PartPrint);
         Check("copy lab: shown as an original held there", kept is { OnHand: 2, Print: PrintKind.Original }, $"{kept?.OnHand} {kept?.Print}");
 
-        // ⚠️ SUSPECTED BUG (minor, reporting only), left out rather than weakened: the kept
-        // original is a want of 1 (LastFacts.Need says so, and the hauling plan holds it back),
-        // but KeepCopyLabOriginals registers it with no level and no job attribution, so Station
-        // Needs shows the row with Total 0, Shortfall 0 and no reason.
-        //
-        // Check("copy lab: the need says one is wanted, and why", kept is { Total: 1 } && kept.Why.Count > 0);
+        // ⚠️ The kept original was once registered with no level and no reason: the plan held it
+        // back while Station Needs showed the row as wanting nothing.
+        Check("copy lab: the need says one is wanted, and why",
+              kept is { Total: 1 } && kept.Why.SingleOrDefault()?.Label == WorklistText.DriverKeptForCopying,
+              $"{kept?.Total} {string.Join(", ", kept?.Why.Select(d => d.Label) ?? [])}");
     }
     {
         await using var w = await NewWorld(s =>

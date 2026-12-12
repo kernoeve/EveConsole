@@ -2287,6 +2287,9 @@
   <data name="DriverStationLevel" xml:space="preserve">
     <value>ステーション在庫レベル</value>
   </data>
+  <data name="DriverKeptForCopying" xml:space="preserve">
+    <value>コピー用に保持</value>
+  </data>
   <data name="HaulAdviceIdleNowhere" xml:space="preserve">
     <value>すでに所有しているアイテム{0:N0}種類が足りずに止まっています。運ぶ必要があるのは{1:N0} m3ですが、対象範囲内から届けられるものはありません。これをここへ運ぶ運搬タスクがリストにないため、このままでは何も変わりません。</value>
   </data>

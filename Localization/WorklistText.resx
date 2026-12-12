@@ -3064,6 +3064,10 @@
     <value>station level</value>
     <comment>In a Station Needs row's "asked for by" list: a station level (Station Levels tab) asks for this stock, whatever jobs there are. Lower case.</comment>
   </data>
+  <data name="DriverKeptForCopying" xml:space="preserve">
+    <value>kept for copying</value>
+    <comment>In a Station Needs row's "asked for by" list: an original blueprint held at the copy lab so copying can go on there, not sent to a factory. Lower case.</comment>
+  </data>
   <data name="HaulAdviceIdleNowhere" xml:space="preserve">
     <value>Stopped for want of {0:N0} item(s) already owned. {1:N0} m3 to move, none of it reachable in scope. No haul on the list brings any of it here, so nothing about this changes on its own.</value>
     <comment>Suggestion on the Bottlenecks → Hauling tab for a stopped job no haul serves. {0} is the kinds of item it lacks, {1} their volume in cubic metres.</comment>
