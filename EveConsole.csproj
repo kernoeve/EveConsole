@@ -77,20 +77,20 @@
 
   <ItemGroup>
     <!-- Avalonia UI -->
-    <PackageReference Include="Avalonia" Version="11.3.22" />
-    <PackageReference Include="Avalonia.Desktop" Version="11.3.22" />
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
     <!-- The platform the headless worker and the Windows service run on: a dispatcher and no
          display. See Program.BuildWorkerApp — the desktop platform opens an X11 display on
          Linux, which a container or a server with no desktop does not have. -->
-    <PackageReference Include="Avalonia.Headless" Version="11.3.22" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.22" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
     <PackageReference Include="Avalonia.ReactiveUI" Version="11.3.9" />
-    <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.13" />
+    <PackageReference Include="Avalonia.Controls.DataGrid" Version="12.1.2" />
     <!-- Avalonia's own colour picker, pinned to the same version as the rest of Avalonia.
          Added for the "Custom" option on ColorField; the curated palette covers the common
          cases and this covers everything else. -->
-    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="11.3.22" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.2.1" />
     <PackageReference Include="KokoroSharp.CPU" Version="0.6.7" />
     <PackageReference Include="PiperSharp" Version="1.0.6" />
 
