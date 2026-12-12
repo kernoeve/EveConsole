@@ -34,7 +34,20 @@ Once I have confirmed a problem, I will work on a fix in the private advisory, w
 along and try it. The fix goes out in the next release, and the advisory is published after that so
 users know to update — with credit to you, if you would like it.
 
-## What is in scope
+## Checking a download
+
+Every file of a release, from the first one after 0.9.19, carries build provenance: a signed record that this
+repository's release workflow built it, and from which commit. With the [GitHub CLI](https://cli.github.com/):
+
+```
+gh attestation verify EveConsole-win-Setup.exe --repo kernoeve/EveConsole
+```
+
+A file that was changed after the build, or built anywhere else, fails the check. The same record is
+attached to each release as `EveConsole-<version>.intoto.jsonl`.
+
+This is not code signing: Windows and macOS still warn about an unsigned app the first time it runs.
+
 
 The desktop application and this repository. Most usefully:
 
