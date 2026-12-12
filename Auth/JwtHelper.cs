@@ -86,6 +86,6 @@ public static class JwtHelper
 
         var bytes = Convert.FromBase64String(payload);
         var json  = Encoding.UTF8.GetString(bytes);
-        return JsonDocument.Parse(json).RootElement;
+        return JsonElement.Parse(json);
     }
 }

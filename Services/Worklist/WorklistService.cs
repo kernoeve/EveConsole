@@ -813,7 +813,7 @@ public class WorklistService(
 
             // Every single one failing is not a race, it is something else.
             if (failed == newState.Count)
-                errorLogger.Log("WorklistService", "ApplyState",
+                errorLogger.Log("WorklistService", "ApplyState", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                     $"None of {newState.Count} first-seen row(s) could be stored. Items will show " +
                     $"no age until this is resolved.");
         }

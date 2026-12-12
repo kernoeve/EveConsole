@@ -334,9 +334,9 @@ public class DataRetentionService
             await using var tx = await db.Database.BeginTransactionAsync(ct).ConfigureAwait(false);
 #pragma warning disable EF1002 // interpolated parts are table names from this list and ints from our own table, never input
             foreach (var child in new[] { "KillMailItems", "KillMailAttackers", "EsiKillMailRefs", "ZkbKillFlags" })
-                await db.Database.ExecuteSqlRawAsync(
+                await db.Database.ExecuteSqlRawAsync( // NOSONAR - table names from a fixed list here and killmail ids that are longs from our own table
                     $"""DELETE FROM "{child}" WHERE "KillMailId" IN ({ids})""", ct).ConfigureAwait(false);
-            removed += await db.Database.ExecuteSqlRawAsync(
+            removed += await db.Database.ExecuteSqlRawAsync( // NOSONAR - only killmail ids, longs from our own table, are interpolated
                 $"""DELETE FROM "KillMailDetails" WHERE "KillMailId" IN ({ids})""", ct).ConfigureAwait(false);
 #pragma warning restore EF1002
             await tx.CommitAsync(ct).ConfigureAwait(false);

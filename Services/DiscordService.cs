@@ -40,7 +40,7 @@ public sealed record DiscordPartsResult(int Posted, int Total, int Characters, s
 /// corp data and from whatever a person typed into a scheduled post, and a pilot named "everyone"
 /// or a line that happens to hold <c>@here</c> must never ping a whole server.</para>
 /// </summary>
-public class DiscordService
+public partial class DiscordService
 {
     // The areas that post; the same keys Slack's settings use, so one part of the app is one area
     // whichever service it posts through.
@@ -76,14 +76,16 @@ public class DiscordService
     /// hosts, an optional API version, then the webhook's id and token. A query string is allowed
     /// (Discord's own <c>?thread_id=</c> posts into a thread) and kept.
     /// </summary>
-    private static readonly Regex WebhookPattern = new(
+    [GeneratedRegex(
         @"^https://(?:(?:canary|ptb)\.)?discord(?:app)?\.com/api(?:/v\d+)?/webhooks/(?<id>\d+)/(?<token>[A-Za-z0-9_\-]+)/?(?:\?[^#\s]*)?$",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled)]
+    private static partial Regex WebhookPattern { get; }
 
     /// <summary>The same shape found anywhere in a piece of text, for <see cref="Scrub"/>.</summary>
-    private static readonly Regex WebhookAnywhere = new(
+    [GeneratedRegex(
         @"https?://(?:(?:canary|ptb)\.)?discord(?:app)?\.com/api(?:/v\d+)?/webhooks/[^\s""'<>]*",
-        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled);
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant | RegexOptions.Compiled)]
+    private static partial Regex WebhookAnywhere { get; }
 
     private readonly IHttpClientFactory    _httpFactory;
     private readonly AppPreferencesService _prefs;
@@ -374,7 +376,7 @@ public class DiscordService
                 // A timeout arrives as a cancellation the caller did not ask for; either way the
                 // server was not reached. ⚠️ Scrubbed: nothing guarantees an exception's text
                 // leaves the request's address out.
-                _errors.Log(nameof(DiscordService), $"post to webhook {who}", Scrub(ex.Message), Scrub(ex.InnerException?.Message));
+                _errors.Log(nameof(DiscordService), $"post to webhook {who}", Scrub(ex.Message), Scrub(ex.InnerException?.Message)); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 return new DiscordPostResult(false, SettingsText.DiscordErrUnreachable);
             }
 
@@ -386,7 +388,7 @@ public class DiscordService
                 {
                     if (attempt >= MaxAttempts)
                     {
-                        _errors.Log(nameof(DiscordService), $"post to webhook {who}", "rate limited; gave up");
+                        _errors.Log(nameof(DiscordService), $"post to webhook {who}", "rate limited; gave up"); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                         return new DiscordPostResult(false, SettingsText.DiscordErrRateLimited);
                     }
 
@@ -398,7 +400,7 @@ public class DiscordService
 
                 var status = (int)res.StatusCode;
                 var said   = Scrub(DiscordMessage(body));
-                _errors.Log(nameof(DiscordService), $"post to webhook {who}", $"HTTP {status}: {said}");
+                _errors.Log(nameof(DiscordService), $"post to webhook {who}", $"HTTP {status}: {said}"); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
 
                 // ⚠️ 401, 403 and 404 all mean the same thing to the person holding the link: the
                 // webhook is gone, or the link was pasted wrong. Nothing retrying could fix.

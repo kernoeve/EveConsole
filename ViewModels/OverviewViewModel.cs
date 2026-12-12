@@ -30,7 +30,7 @@ public record ActivityPeriodOption(string Label, int Hours)
     public override string ToString() => Label;
 }
 
-public class NewsItemVm : ReactiveObject
+public partial class NewsItemVm : ReactiveObject
 {
     public string Title       { get; }
     public string Link        { get; }
@@ -78,35 +78,54 @@ public class NewsItemVm : ReactiveObject
         if (string.IsNullOrWhiteSpace(html)) return "";
 
         // Headers → upper-case line
-        html = Regex.Replace(html, @"<h[1-6][^>]*>(.*?)</h[1-6]>",
-            m => "\n" + WebUtility.HtmlDecode(Regex.Replace(m.Groups[1].Value, "<[^>]+>", "")).ToUpperInvariant() + "\n",
-            RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        html = HtmlHeading.Replace(html,
+            m => "\n" + WebUtility.HtmlDecode(HtmlTag.Replace(m.Groups[1].Value, "")).ToUpperInvariant() + "\n");
 
         // Horizontal rules → divider
-        html = Regex.Replace(html, @"<hr\s*/?>", "\n──────────────\n", RegexOptions.IgnoreCase);
+        html = HtmlRule.Replace(html, "\n──────────────\n");
 
         // Block tags → newlines
-        html = Regex.Replace(html, @"<(p|div|li|tr)[^>]*>", "\n",   RegexOptions.IgnoreCase);
-        html = Regex.Replace(html, @"</(p|div|ul|ol)[^>]*>", "\n",  RegexOptions.IgnoreCase);
-        html = Regex.Replace(html, @"<br\s*/?>", "\n",               RegexOptions.IgnoreCase);
+        html = HtmlBlockOpen.Replace(html, "\n");
+        html = HtmlBlockClose.Replace(html, "\n");
+        html = HtmlBreak.Replace(html, "\n");
 
         // Keep link text, discard tag
-        html = Regex.Replace(html, @"<a[^>]*>(.*?)</a>", "$1",
-            RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        html = HtmlAnchor.Replace(html, "$1");
 
         // Strip all remaining tags
-        html = Regex.Replace(html, @"<[^>]+>", "");
+        html = HtmlTag.Replace(html, "");
 
         // Decode HTML entities (&#39; → ', &nbsp; → space, etc.)
         html = WebUtility.HtmlDecode(html);
 
         // Normalise whitespace
-        html = Regex.Replace(html, @"[ \t]+", " ");
-        html = Regex.Replace(html, @"\n[ \t]+", "\n");
-        html = Regex.Replace(html, @"\n{3,}", "\n\n");
+        html = Blanks.Replace(html, " ");
+        html = IndentAfterBreak.Replace(html, "\n");
+        html = ManyBreaks.Replace(html, "\n\n");
 
         return html.Trim();
     }
+
+    [GeneratedRegex(@"<h[1-6][^>]*>(.*?)</h[1-6]>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex HtmlHeading { get; }
+    [GeneratedRegex(@"<hr\s*/?>", RegexOptions.IgnoreCase)]
+    private static partial Regex HtmlRule { get; }
+    [GeneratedRegex(@"<(p|div|li|tr)[^>]*>", RegexOptions.IgnoreCase)]
+    private static partial Regex HtmlBlockOpen { get; }
+    [GeneratedRegex(@"</(p|div|ul|ol)[^>]*>", RegexOptions.IgnoreCase)]
+    private static partial Regex HtmlBlockClose { get; }
+    [GeneratedRegex(@"<br\s*/?>", RegexOptions.IgnoreCase)]
+    private static partial Regex HtmlBreak { get; }
+    [GeneratedRegex(@"<a[^>]*>(.*?)</a>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex HtmlAnchor { get; }
+    [GeneratedRegex(@"<[^>]+>")]
+    private static partial Regex HtmlTag { get; }
+    [GeneratedRegex(@"[ \t]+")]
+    private static partial Regex Blanks { get; }
+    [GeneratedRegex(@"\n[ \t]+")]
+    private static partial Regex IndentAfterBreak { get; }
+    [GeneratedRegex(@"\n{3,}")]
+    private static partial Regex ManyBreaks { get; }
 
     private static string MakePreview(string text, int maxChars)
     {
@@ -1283,7 +1302,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             // entity's property expects to read back.
             var anyUnread = AppDb.AllTrue("\"IsRead\"");
 
-            var rows = await db.EsiNotifications.FromSqlRaw(
+            var rows = await db.EsiNotifications.FromSqlRaw(   // NOSONAR - AppDb.AllTrue is one of two fixed SQL functions; the cutoff is a parameter.
                     "SELECT MIN(\"CharacterId\") AS \"CharacterId\", \"NotificationId\", \"Type\", \"SenderId\", \"SenderType\", " +
                     "\"Timestamp\", " + anyUnread + " AS \"IsRead\", \"Text\" FROM \"EsiNotifications\" " +
                     "WHERE \"Timestamp\" >= {0} " +
@@ -1301,7 +1320,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             var ids = rows.Select(r => r.NotificationId).ToList();
             var recipients = ids.Count == 0
                 ? new List<(long NotificationId, long CharacterId)>()
-                : (await db.EsiNotifications.FromSqlRaw(
+                : (await db.EsiNotifications.FromSqlRaw(   // NOSONAR - the ids are the database's longs.
                         $"SELECT * FROM \"EsiNotifications\" WHERE \"NotificationId\" IN ({string.Join(",", ids)})")
                     .AsNoTracking().Select(n => new { n.NotificationId, n.CharacterId }).ToListAsync())
                   .Select(x => (x.NotificationId, x.CharacterId)).ToList();

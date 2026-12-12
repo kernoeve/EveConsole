@@ -914,7 +914,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
 
         // One market group at the top ("Ship Equipment") is a click that shows nothing; open it.
         roots = roots.OrderBy(r => r.Name, StringComparer.CurrentCulture).ToList();
-        while (roots.Count == 1 && roots[0].Items.Count == 0 && roots[0].Groups.Count > 0)
+        while (roots.Count == 1 && roots[0].Items.Count == 0 && roots[0].Groups.Count > 0)   // NOSONAR - the local function NodeFor fills "roots"; the analyser does not follow it.
             roots = roots[0].Groups.OrderBy(r => r.Name, StringComparer.CurrentCulture).ToList();
         if (unlisted.Items.Count > 0) roots.Add(unlisted);
 
@@ -932,7 +932,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
     {
         if (Data!.Attribute("rigSize")?.Id is not { } rs) return true;
         var t = Data.Type(typeId);
-        return t.Attr(rs) is not { } size || e.Value(e.Ship, rs) is var hull && (hull <= 0 || hull == size);
+        return t.Attr(rs) is not { } size || e.Value(e.Ship, rs) is var hull && (hull <= 0 || hull == size);   // NOSONAR - rig sizes are whole numbers (1 to 4) from the SDE, never computed.
     }
 
     private bool HullAllows(DogmaEngine e, int typeId)
@@ -1508,7 +1508,7 @@ public class FitTabViewModel : ReactiveObject
         var at = _modules.IndexOf(old);
         if (at < 0) return;
         _modules.RemoveAt(at);
-        _recalcCts?.Cancel();
+        _recalcCts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         await RecalculateAsync(CancellationToken.None);
         if (_lastEngine is { } engine && await _catalog.WhyNotAsync(engine, entry.TypeId, CancellationToken.None) is { } why)
         {
@@ -1541,7 +1541,7 @@ public class FitTabViewModel : ReactiveObject
                 if (_shipTypeId == 0) { Status = FittingText.StatusPickHullFirst; return; }
                 // Checked against the fit as it is now, not the last debounced calculation, which
                 // may not include a module added a moment ago.
-                _recalcCts?.Cancel();
+                _recalcCts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
                 await RecalculateAsync(CancellationToken.None);
                 if (_lastEngine is { } engine && await _catalog.WhyNotAsync(engine, entry.TypeId, CancellationToken.None) is { } why)
                 {

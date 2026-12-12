@@ -29,7 +29,7 @@ namespace EveConsole.Monitoring;
 /// "Who is in Local" is genuinely not obtainable from these files.
 /// ─────────────────────────────────────────────────────────────────────────────
 /// </summary>
-public static class ChatLogRules
+public static partial class ChatLogRules
 {
     private const RegexOptions Opts =
         RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture;
@@ -39,18 +39,23 @@ public static class ChatLogRules
 
     /// <summary>"[ 2026.07.27 20:01:33 ] Sender > text". Sender is non-greedy so a
     /// "&gt;" inside the message body doesn't get treated as the separator.</summary>
-    private static readonly Regex MessageRx = new(
+    [GeneratedRegex(
         @"^\[\s*(?<ts>\d{4}\.\d{2}\.\d{2}\s+\d{2}:\d{2}:\d{2})\s*\]\s*(?<sender>.+?)\s*>\s?(?<text>.*)$",
-        Opts);
+        Opts)]
+    private static partial Regex MessageRx { get; }
 
-    private static readonly Regex ChannelIdRx   = new(@"^\s*Channel ID:\s*(?<v>.+?)\s*$",   Opts);
-    private static readonly Regex ChannelNameRx = new(@"^\s*Channel Name:\s*(?<v>.+?)\s*$", Opts);
-    private static readonly Regex ListenerRx    = new(@"^\s*Listener:\s*(?<v>.+?)\s*$",     Opts);
+    [GeneratedRegex(@"^\s*Channel ID:\s*(?<v>.+?)\s*$",   Opts)]
+    private static partial Regex ChannelIdRx { get; }
+    [GeneratedRegex(@"^\s*Channel Name:\s*(?<v>.+?)\s*$", Opts)]
+    private static partial Regex ChannelNameRx { get; }
+    [GeneratedRegex(@"^\s*Listener:\s*(?<v>.+?)\s*$",     Opts)]
+    private static partial Regex ListenerRx { get; }
 
     /// <summary>"Channel changed to Local : Jita" — the only system message that
     /// carries usable state, giving the character's current solar system.</summary>
-    private static readonly Regex ChannelChangedRx = new(
-        @"^Channel\s+changed\s+to\s+.+?\s*:\s*(?<system>.+?)\s*$", Opts);
+    [GeneratedRegex(
+        @"^Channel\s+changed\s+to\s+.+?\s*:\s*(?<system>.+?)\s*$", Opts)]
+    private static partial Regex ChannelChangedRx { get; }
 
     public sealed record ParsedMessage(
         DateTimeOffset? Timestamp,

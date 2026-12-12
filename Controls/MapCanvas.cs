@@ -577,7 +577,7 @@ public class MapCanvas : Control
         var sy = area.Height > 0 ? Bounds.Height * 0.80 / area.Height : double.MaxValue;
 
         var scale = Math.Min(sx, sy);
-        if (!double.IsInfinity(scale) && scale > 0 && scale != double.MaxValue) _scale = scale;
+        if (!double.IsInfinity(scale) && scale > 0 && scale != double.MaxValue) _scale = scale;   // NOSONAR - MaxValue is the exact "no extent" mark assigned above, never computed.
 
         // Cleared so the same region can be asked for again, and so a later pan is not snapped
         // back on the next repaint.
@@ -631,7 +631,7 @@ public class MapCanvas : Control
         var sx = w > 0 ? Bounds.Width  * 0.88 / w : double.MaxValue;
         var sy = h > 0 ? Bounds.Height * 0.88 / h : double.MaxValue;
         _fitScale = Math.Min(sx, sy);
-        if (double.IsInfinity(_fitScale) || _fitScale <= 0 || _fitScale == double.MaxValue)
+        if (double.IsInfinity(_fitScale) || _fitScale <= 0 || _fitScale == double.MaxValue)   // NOSONAR - MaxValue is the exact "no extent" mark assigned above, never computed.
             _fitScale = 1;
 
         _fitScaleStale = false;

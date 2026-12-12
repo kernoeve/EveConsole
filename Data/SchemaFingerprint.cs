@@ -60,7 +60,7 @@ public static class SchemaFingerprint
             foreach (var t in tables)
             {
                 using var info = cn.CreateCommand();
-                info.CommandText = $"PRAGMA table_info(\"{t.Replace("\"", "\"\"")}\")";
+                info.CommandText = $"PRAGMA table_info(\"{t.Replace("\"", "\"\"")}\")"; // NOSONAR - a table name read from sqlite_master, quoted with its double quotes doubled
                 using var r = info.ExecuteReader();
                 while (r.Read()) total++;
             }

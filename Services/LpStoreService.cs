@@ -213,7 +213,7 @@ public class LpStoreService : ReactiveObject
                     }
                     else
                     {
-                        _errorLogger.Log("LpStoreService", $"offers corp={corpId}",
+                        _errorLogger.Log("LpStoreService", $"offers corp={corpId}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                             $"HTTP {r.StatusCode}: {r.Error}");
                         failed++;
                     }

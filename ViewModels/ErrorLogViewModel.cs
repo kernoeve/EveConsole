@@ -131,7 +131,7 @@ public class ErrorLogViewModel : ReactiveObject
 
             await using var db = await _dbFactory.CreateDbContextAsync();
 #pragma warning disable EF1002
-            var list = await db.AppErrors.FromSqlRaw(
+            var list = await db.AppErrors.FromSqlRaw(   // NOSONAR - the WHERE holds placeholders for the date parameters and an enum's integer.
                     $"SELECT * FROM \"AppErrorLog\" {where} ORDER BY \"OccurredAt\" DESC LIMIT 5000", ps.ToArray())
                 .AsNoTracking().ToListAsync();
 #pragma warning restore EF1002

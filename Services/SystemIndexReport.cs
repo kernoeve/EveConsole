@@ -271,7 +271,7 @@ public static class SystemIndexReport
                     continue;
                 }
 
-                var isLow = v == lowest[a];
+                var isLow = v == lowest[a]; // NOSONAR - lowest is the Min of these same values, so the lowest one matches exactly
                 Right(Pct(v), right, top + 30, isLow ? strong : value, isLow ? ParkCompareReport.BrightGood : ParkCompareReport.BodyText);
 
                 if (changes[s][a] is { } change)

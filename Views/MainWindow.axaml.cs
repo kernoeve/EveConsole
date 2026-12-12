@@ -522,11 +522,11 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                     if (done.AlreadyThere > 0)
                         parts.Add(EveConsole.Localization.Plurals.Format(EveConsole.Localization.MarketText.ResourceManager,
                             nameof(EveConsole.Localization.MarketText.ToastBuyOrdersAlreadyOther), done.AlreadyThere, where));
-                    ShowToast(string.Join("\n", parts));
+                    _ = ShowToastAsync(string.Join("\n", parts));
                 }
                 catch (Exception ex)
                 {
-                    ShowToast(string.Format(EveConsole.Localization.CommonText.ErrorWithMessage, ex.Message));
+                    _ = ShowToastAsync(string.Format(EveConsole.Localization.CommonText.ErrorWithMessage, ex.Message));
                 }
             });
         vm.InvLevelVm.AddToStandingBuyOrders              = AddToBuyOrders;
@@ -553,11 +553,11 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                     if (notBuilt > 0)
                         parts.Add(EveConsole.Localization.Plurals.Format(EveConsole.Localization.IndustryText.ResourceManager,
                             nameof(EveConsole.Localization.IndustryText.ToastNotBuildableOther), notBuilt));
-                    ShowToast(string.Join("\n", parts));
+                    _ = ShowToastAsync(string.Join("\n", parts));
                 }
                 catch (Exception ex)
                 {
-                    ShowToast(string.Format(EveConsole.Localization.CommonText.ErrorWithMessage, ex.Message));
+                    _ = ShowToastAsync(string.Format(EveConsole.Localization.CommonText.ErrorWithMessage, ex.Message));
                 }
             });
         vm.InvLevelVm.AddToProductionQueue    = AddToProduction;
@@ -732,7 +732,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 
     /// <summary>A message in the middle of the tools for a moment, then faded — for an action from
     /// any tool with nothing else to show for it. A second while one shows starts the moment again.</summary>
-    public async void ShowToast(string message)
+    public async Task ShowToastAsync(string message)
     {
         if (string.IsNullOrEmpty(message)) return;
         var mine = ++_toastShown;

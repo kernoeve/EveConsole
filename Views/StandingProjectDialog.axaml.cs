@@ -180,7 +180,7 @@ public partial class StandingProjectDialog : Window
         var text = ItemSearchBox.Text ?? "";
         if (text.Length < 2) return;
 
-        _cts?.Cancel();
+        _cts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
@@ -218,7 +218,7 @@ public partial class StandingProjectDialog : Window
         var text = StationSearchBox.Text ?? "";
         if (text.Length < 2) return;
 
-        _cts?.Cancel();
+        _cts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
@@ -255,7 +255,7 @@ public partial class StandingProjectDialog : Window
         var text = SystemSearchBox.Text ?? "";
         if (text.Length < 2) return;
 
-        _cts?.Cancel();
+        _cts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
@@ -293,7 +293,7 @@ public partial class StandingProjectDialog : Window
         var text = RegionSearchBox.Text ?? "";
         if (text.Length < 2) return;
 
-        _cts?.Cancel();
+        _cts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
@@ -331,7 +331,7 @@ public partial class StandingProjectDialog : Window
         var text = ConstSearchBox.Text ?? "";
         if (text.Length < 2) return;
 
-        _cts?.Cancel();
+        _cts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;

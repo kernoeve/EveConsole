@@ -45,7 +45,7 @@ namespace EveConsole.Services;
 /// widened, never dropped, renamed or narrowed. Several builds can share one PostgreSQL
 /// database.</para>
 /// </summary>
-public sealed class SdeCompleteness
+public sealed partial class SdeCompleteness
 {
     /// <summary>
     /// A file the typed import reads. <paramref name="Table"/> has one row per record, keyed by the
@@ -136,7 +136,7 @@ public sealed class SdeCompleteness
                 plan._ownTables.Add(existing);
 
         foreach (var job in plan._jobs.Where(j => j.Mode != Mode.Supplement))
-            await SqliteBusy.RetryAsync(() => db.Database.ExecuteSqlRawAsync(
+            await SqliteBusy.RetryAsync(() => db.Database.ExecuteSqlRawAsync( // NOSONAR - table and key names made by Identifier() (letters and digits only) or taken from the EF model
                 $"CREATE TABLE IF NOT EXISTS \"{job.Table}\" (\"{job.KeyColumn}\" {(job.KeyIsText ? "TEXT" : DbEngine.IsPostgres ? "BIGINT" : "INTEGER")} NOT NULL PRIMARY KEY)", ct),
                 attempt => plan.BusyWaits++, ct);
 
@@ -196,7 +196,7 @@ public sealed class SdeCompleteness
     {
         // ── Read: the fields this job keeps, record by record ─────────────────────
         var rows = new List<(JsonNode Key, Dictionary<string, JsonNode?> Values)>();
-        await using (var stream = job.Entry.Open())
+        await using (var stream = await job.Entry.OpenAsync(ct))
         using (var reader = new StreamReader(stream))
         {
             foreach (var (key, value) in SdeYamlJson.Records(reader))
@@ -241,7 +241,7 @@ public sealed class SdeCompleteness
         {
             if (!existing.TryGetValue(name, out var had))
             {
-                await SqliteBusy.RetryAsync(() => db.Database.ExecuteSqlRawAsync(
+                await SqliteBusy.RetryAsync(() => db.Database.ExecuteSqlRawAsync( // NOSONAR - table and column names made by Identifier() (letters and digits only); the type from SqlType()'s fixed set
                     $"ALTER TABLE \"{job.Table}\" ADD COLUMN \"{name}\" {SqlType(kind)}", ct), _waiting, ct);
                 kinds[name] = kind;
                 continue;
@@ -252,7 +252,7 @@ public sealed class SdeCompleteness
             if (!DbEngine.IsPostgres) { kinds[name] = kind; continue; }
             var need = Wider(had, kind);
             if (need != had)
-                await db.Database.ExecuteSqlRawAsync(
+                await db.Database.ExecuteSqlRawAsync( // NOSONAR - table and column names made by Identifier() (letters and digits only); the type from SqlType()'s fixed set
                     $"ALTER TABLE \"{job.Table}\" ALTER COLUMN \"{name}\" TYPE {SqlType(need)} USING \"{name}\"::{SqlType(need)}", ct);
             kinds[name] = need;
         }
@@ -288,7 +288,7 @@ public sealed class SdeCompleteness
                     partMissed = 0;   // counted again if the chunk is made again
                     await using var cmd = conn.CreateCommand();
                     cmd.Transaction = tx;
-                    cmd.CommandText = $"UPDATE \"{job.Table}\" SET " +
+                    cmd.CommandText = $"UPDATE \"{job.Table}\" SET " + // NOSONAR - table and column names made by Identifier() or taken from the EF model; every value is a parameter
                         string.Join(", ", columns.Select((c, n) => $"\"{c.Name}\" = @v{n}")) + $" WHERE \"{job.KeyColumn}\" = @k";
                     var pars = columns.Select((_, n) => Param(cmd, $"v{n}")).ToList();
                     var keyPar = Param(cmd, "k");
@@ -345,10 +345,12 @@ public sealed class SdeCompleteness
         var sb = new StringBuilder();
         foreach (var part in s.Split(['_', '-', ' ', '.'], StringSplitOptions.RemoveEmptyEntries))
             sb.Append(char.ToUpperInvariant(part[0])).Append(part[1..]);
-        var id = Regex.Replace(sb.ToString(), "ID(?=s?$|s?[A-Z])", "Id");
+        var id = IdSuffix.Replace(sb.ToString(), "Id");
         id = new string(id.Where(char.IsLetterOrDigit).ToArray());
         return id.Length == 0 || char.IsDigit(id[0]) ? "F" + id : id;
     }
+
+    [GeneratedRegex("ID(?=s?$|s?[A-Z])")] private static partial Regex IdSuffix { get; }
 
     private static string TableName(string stem, string suffix, IReadOnlySet<string> modelTables)
     {

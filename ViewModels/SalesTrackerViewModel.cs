@@ -186,7 +186,7 @@ public class SaleRowVm : ReactiveObject
     public void OpenItem() => EntityNavigator.Instance.Item(TypeId);
 
     // Green when profit (for the active cost basis) is positive, red when negative, grey when unknown.
-    public IBrush ProfitBrush => ProfitRaw == double.MinValue ? ProfitBrushes.Gray
+    public IBrush ProfitBrush => ProfitRaw == double.MinValue ? ProfitBrushes.Gray   // NOSONAR - MinValue is the exact "no cost basis" mark, assigned, never computed.
                                : ProfitRaw >= 0 ? ProfitBrushes.Green : ProfitBrushes.Red;
 
     public SaleRowVm(DateTimeOffset when, string kind, string ownerType, long ownerId, bool ownerIsPersonal,
@@ -661,7 +661,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
         // Every % is a share of the period's whole profit — the sum over every sale with a cost
         // basis — so a list's shares add up to a hundred and each reads as "where the profit came
         // from". A period that made no profit has no shares to give.
-        var costedProfit = list.Where(r => r.ProfitRaw != double.MinValue).Sum(r => r.ProfitRaw);
+        var costedProfit = list.Where(r => r.ProfitRaw != double.MinValue).Sum(r => r.ProfitRaw);   // NOSONAR - MinValue is the exact "no cost basis" mark, assigned, never computed.
         double? totalProfit = costedProfit > 0 ? costedProfit : null;
 
         FillGroup(TopBuyers,    list, totalProfit, r => r.Buyer,
@@ -1013,7 +1013,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
     /// profit's share of the period's; null for either when there is nothing to sum or to share.</summary>
     private static (double? Profit, double? Share) ProfitOf(IEnumerable<SaleRowVm> group, double? totalProfit)
     {
-        var profits = group.Where(r => r.ProfitRaw != double.MinValue).Select(r => r.ProfitRaw).ToList();
+        var profits = group.Where(r => r.ProfitRaw != double.MinValue).Select(r => r.ProfitRaw).ToList();   // NOSONAR - MinValue is the exact "no cost basis" mark, assigned, never computed.
         double? profit = profits.Count > 0 ? profits.Sum() : null;
         double? share  = profit is double p && totalProfit is double t ? p / t * 100 : null;
         return (profit, share);
@@ -1046,7 +1046,8 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
     /// has no slice to take.</summary>
     private static ISeries[] BuildPie(IEnumerable<(string Label, double Value)> items)
     {
-        var ordered = items.Where(i => i.Value > 0 && i.Value != double.MinValue).OrderByDescending(i => i.Value).ToList();
+        // The "no cost basis" mark, double.MinValue, is below zero, so "> 0" leaves it out too.
+        var ordered = items.Where(i => i.Value > 0).OrderByDescending(i => i.Value).ToList();
         var slices  = ordered.Take(10).ToList();
         var rest    = ordered.Skip(10).Sum(i => i.Value);
         if (rest > 0) slices.Add((SalesText.PieOther, rest));

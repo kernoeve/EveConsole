@@ -92,7 +92,7 @@ public class SlackSettingsViewModel : ReactiveObject
 
     private async Task ConnectAsync()
     {
-        _connectCts?.Cancel();
+        _connectCts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _connectCts?.Dispose();
         var cts = new CancellationTokenSource(ConnectTimeout);
         _connectCts = cts;

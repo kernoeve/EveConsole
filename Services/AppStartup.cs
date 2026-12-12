@@ -17,5 +17,12 @@ public static class AppStartup
     public static void Settled() => Done.TrySetResult();
 
     /// <summary>Done when the app has started, or after <see cref="MostWait"/> at the latest.</summary>
-    public static Task WhenSettledAsync() => IsSettled ? Task.CompletedTask : Task.WhenAny(Done.Task, Task.Delay(MostWait));
+    public static Task WhenSettledAsync() => IsSettled ? Task.CompletedTask : WaitSettledAsync();
+
+    private static async Task WaitSettledAsync()
+    {
+        // WaitAsync stops its timer once the start is done, where a Task.Delay would run on for the full minute.
+        try { await Done.Task.WaitAsync(MostWait); }
+        catch (TimeoutException) { /* waited long enough: the work goes ahead anyway */ }
+    }
 }

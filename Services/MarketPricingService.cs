@@ -507,7 +507,7 @@ public class MarketPricingService
             // identifier cannot be a parameter, and this one never comes from input. Both actual
             // values go through {0} and {1} in the args array, which is where values belong.
 #pragma warning disable EF1002 // the interpolated part is an engine identifier, never input
-            var removed = await db.Database.ExecuteSqlRawAsync(
+            var removed = await db.Database.ExecuteSqlRawAsync( // NOSONAR - only AppDb.RowId, an engine identifier, is interpolated; the values are parameters
                 $$"""
                 DELETE FROM "MarketRawOrders" WHERE {{AppDb.RowId}} IN (
                     SELECT {{AppDb.RowId}} FROM "MarketRawOrders" WHERE "ConfigId" = {0} LIMIT {1})
@@ -616,7 +616,7 @@ public class MarketPricingService
             // Same suppression, same reason as the orders delete above: an engine identifier, not a
             // value. The values are {0} and {1}.
 #pragma warning disable EF1002 // the interpolated part is an engine identifier, never input
-            var removed = await db.Database.ExecuteSqlRawAsync(
+            var removed = await db.Database.ExecuteSqlRawAsync( // NOSONAR - only AppDb.RowId, an engine identifier, is interpolated; the values are parameters
                 $$"""
                 DELETE FROM "MarketItemPrices" WHERE {{AppDb.RowId}} IN (
                     SELECT {{AppDb.RowId}} FROM "MarketItemPrices" WHERE "ConfigId" = {0} LIMIT {1})
@@ -852,7 +852,7 @@ public class MarketPricingService
                          .ToListAsync(ct))
             {
                 var v = built.GetValueOrDefault(p.TypeId);
-                if (p.SellPrice == v && p.BuyPrice == v && p.Midpoint == v) continue;
+                if (p.SellPrice == v && p.BuyPrice == v && p.Midpoint == v) continue; // NOSONAR - only skips a write when the stored price is already this exact value; a near miss just rewrites it
                 p.BuyPrice = v; p.SellPrice = v; p.Midpoint = v; p.FetchedAt = fetched;
             }
             await db.SaveChangesAsync(ct);

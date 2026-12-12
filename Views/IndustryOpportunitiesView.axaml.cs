@@ -95,14 +95,14 @@ public partial class IndustryOpportunitiesView : UserControl
         if (rows.Count == 0) return;
         var added = await queue(rows, replace);
         if (!replace)
-            ShowToast(EveConsole.Localization.Plurals.Format(IndustryText.ResourceManager, nameof(IndustryText.OppsToastQueuedOther), added));
+            _ = ShowToastAsync(EveConsole.Localization.Plurals.Format(IndustryText.ResourceManager, nameof(IndustryText.OppsToastQueuedOther), added));
     }
 
     private int _toastShown;
 
     /// <summary>The message in the middle for a moment, then faded; a second while one shows starts
     /// the moment again.</summary>
-    private async void ShowToast(string message)
+    private async Task ShowToastAsync(string message)
     {
         var mine = ++_toastShown;
         QueueToastText.Text = message;

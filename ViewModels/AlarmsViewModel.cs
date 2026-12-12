@@ -67,7 +67,7 @@ public sealed class AlarmConditionChoice(IAlarmCondition condition)
 /// A single form field derived from a condition's JSON Schema, so a new condition type gets a
 /// usable editor without any new XAML.
 /// </summary>
-public sealed class AlarmFieldVm : ReactiveObject
+public sealed partial class AlarmFieldVm : ReactiveObject
 {
     public required string  Name        { get; init; }
     public required string  Label       { get; init; }
@@ -111,8 +111,12 @@ public sealed class AlarmFieldVm : ReactiveObject
     /// A stage's field is shown with the stage's actions rather than among the check's fields.
     /// </summary>
     public int? StageNumber =>
-        System.Text.RegularExpressions.Regex.Match(Name, @"^stage(\d+)_seconds$") is { Success: true } m
+        StageSecondsName.Match(Name) is { Success: true } m
             ? int.Parse(m.Groups[1].Value) : null;
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^stage(\d+)_seconds$")]
+    private static partial System.Text.RegularExpressions.Regex StageSecondsName { get; }
+
     public bool IsStage => StageNumber is not null;
 
     /// <summary>
@@ -953,7 +957,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
             try
             {
                 if (cond is not null)
-                    desc = cond.Describe(JsonDocument.Parse(a.ConditionJson ?? "{}").RootElement);
+                    desc = cond.Describe(JsonElement.Parse(a.ConditionJson ?? "{}"));
             }
             catch { desc = a.ConditionType; }
 
@@ -1064,14 +1068,14 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         SelectedCondition = ChoiceFor(_service.Registry.Find(alarm.ConditionType)) ?? (Conditions.Count > 0 ? Conditions[0] : null);
         RebuildFields();
 
-        try { ApplyConfig(JsonDocument.Parse(alarm.ConditionJson ?? "{}").RootElement); }
+        try { ApplyConfig(JsonElement.Parse(alarm.ConditionJson ?? "{}")); }
         catch { /* a malformed blob just leaves the fields empty */ }
 
         Actions.Clear();
         foreach (var a in actions)
         {
             JsonElement cfg;
-            try { cfg = JsonDocument.Parse(a.ConfigJson ?? "{}").RootElement.Clone(); }
+            try { cfg = JsonElement.Parse(a.ConfigJson ?? "{}"); }
             catch { cfg = default; }
             var vm = NewActionVm(a.Kind, cfg);
 
@@ -1612,7 +1616,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         try
         {
             var sample = new[] { new AlarmMatch("preview", AlarmsText.PreviewSampleDetail) };
-            var cfg    = JsonDocument.Parse(BuildConfigJson()).RootElement;
+            var cfg    = JsonElement.Parse(BuildConfigJson());
             var (title, _) = Condition?.DefaultText(
                 string.IsNullOrWhiteSpace(Name) ? AlarmsText.ThisAlarm : Name, cfg, sample)
                 ?? ("", "");
@@ -1823,9 +1827,10 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
             itemNames[field.Name] = item.English;
         }
 
-        foreach (var field in Fields.Where(f => f.IsList && f.Required && f.Items.Count == 0))
+        // Only the first empty list is named; the user fills it and saves again.
+        if (Fields.FirstOrDefault(f => f.IsList && f.Required && f.Items.Count == 0) is { } emptyList)
         {
-            StatusText = string.Format(AlarmsText.ErrAddListEntry, field.Label);
+            StatusText = string.Format(AlarmsText.ErrAddListEntry, emptyList.Label);
             return;
         }
 

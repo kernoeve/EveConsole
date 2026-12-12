@@ -195,7 +195,7 @@ public class OnlineServices(
             if (!res.IsSuccessStatusCode)
             {
                 var error = ErrorText(body, res.StatusCode);
-                errors.Log(nameof(OnlineServices), "image upload", error);
+                errors.Log(nameof(OnlineServices), "image upload", error); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 return new OnlineUpload(null, null, error);
             }
 

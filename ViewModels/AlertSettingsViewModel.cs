@@ -301,6 +301,6 @@ public class AlertSettingsViewModel : ReactiveObject
                 """).ConfigureAwait(false);
         });
 
-        _autoSave.Flash(s => Status = s, SettingsText.Saved);
+        _ = _autoSave.FlashAsync(s => Status = s, SettingsText.Saved);
     }
 }

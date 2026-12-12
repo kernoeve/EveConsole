@@ -5,7 +5,7 @@ using Avalonia.Media.Imaging;
 
 namespace EveConsole.Services;
 
-internal static class EveImageCache
+internal static partial class EveImageCache
 {
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
     private static readonly ConcurrentDictionary<string, Task<Bitmap?>> _cache = new();
@@ -42,7 +42,8 @@ internal static class EveImageCache
     /// come back in a moment, and off a slow link not at all.
     /// </summary>
     private static readonly string Dir    = Path.Combine(AppConfig.AppDataDir, "images");
-    private static readonly Regex  Unsafe = new("[^A-Za-z0-9]+", RegexOptions.Compiled);
+    [GeneratedRegex("[^A-Za-z0-9]+", RegexOptions.Compiled)]
+    private static partial Regex Unsafe { get; }
 
     private static string PathOf(string url) =>
         Path.Combine(Dir, Unsafe.Replace(url.Replace("https://images.evetech.net/", ""), "_").Trim('_') + ".png");

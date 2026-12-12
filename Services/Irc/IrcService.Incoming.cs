@@ -264,7 +264,7 @@ public sealed partial class IrcService
         });
 
         // Joined and listed: now what was said while away, where the server keeps it.
-        if (askHistory && client.HasChatHistory) _ = CatchUpAsync(session, client, channel, ct);
+        if (askHistory && client.HasChatHistory) _ = CatchUpAsync(session, client, channel, ct); // NOSONAR - askHistory is set inside the locked lambda above
         return changed;
     }
 

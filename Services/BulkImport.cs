@@ -122,7 +122,7 @@ public static class BulkImport
     {
         // Each DELETE whole in itself: one the database refused is made again (SqliteBusy).
         foreach (var table in tables)
-            await SqliteBusy.RetryAsync(() => db.Database.ExecuteSqlRawAsync($"DELETE FROM \"{table}\"", ct), waiting, ct);
+            await SqliteBusy.RetryAsync(() => db.Database.ExecuteSqlRawAsync($"DELETE FROM \"{table}\"", ct), waiting, ct); // NOSONAR - table names come from the EF model or SdeCompleteness, whose names are letters and digits only
     }
 
     /// <summary>

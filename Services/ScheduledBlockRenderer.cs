@@ -1166,7 +1166,7 @@ public class ScheduledBlockRenderer(
         // instead, where a list pasted on its own still carries it.
 
         // One grid across every list in this section.
-        var columns = lists.Max(l => l.Cells.Max(c => c.Length));
+        var columns = lists.SelectMany(l => l.Cells).Max(c => c.Length);
         var widths  = new int[columns];
         foreach (var l in lists)
             foreach (var c in l.Cells)

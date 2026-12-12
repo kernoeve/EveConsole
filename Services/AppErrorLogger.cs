@@ -92,7 +92,7 @@ public class AppErrorLogger
                 // stderr is the journal for a systemd unit and the terminal for --headless; the
                 // file is for whoever comes looking afterwards. A desktop client gets neither and
                 // needs neither — it has a window.
-                if (AppRuntime.IsHeadless) Console.Error.WriteLine(line);
+                if (AppRuntime.IsHeadless) await Console.Error.WriteLineAsync(line);
                 ServiceLog.Write(line);
             }
             catch { /* never let error logging crash the app */ }

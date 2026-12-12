@@ -180,6 +180,6 @@ public class TimerSettingsViewModel : ReactiveObject
             throw;
         }
 
-        _autoSave.Flash(s => SaveStatus = s, SettingsText.Saved);
+        _ = _autoSave.FlashAsync(s => SaveStatus = s, SettingsText.Saved);
     }
 }

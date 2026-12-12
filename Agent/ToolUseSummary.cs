@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using EveConsole.Localization;
 
 namespace EveConsole.Agent;
@@ -18,7 +19,7 @@ namespace EveConsole.Agent;
 /// <para>In the interface language. The chat history keeps the words a reply was saved with, so
 /// replies from before a language change keep the old language under them.</para>
 /// </summary>
-public static class ToolUseSummary
+public static partial class ToolUseSummary
 {
     public static string Describe(IEnumerable<KeyValuePair<string, int>> counts)
     {
@@ -34,6 +35,8 @@ public static class ToolUseSummary
     /// <c>{"query_database":2,"show_table":1}</c>; <c>{}</c> for a turn that called nothing.</summary>
     public static string Encode(IReadOnlyDictionary<string, int> counts) => JsonSerializer.Serialize(counts);
 
+    [GeneratedRegex(@"^\d+ tool calls?: (.+)$")] private static partial Regex EnglishCounts { get; }
+
     /// <summary>
     /// What a reply saved before the counts were kept: the English words, "no tool calls" or
     /// "3 tool calls: query_database ×2, show_table". Read back into counts, so they are worded in
@@ -42,7 +45,7 @@ public static class ToolUseSummary
     public static IReadOnlyList<KeyValuePair<string, int>>? ReadEnglish(string text)
     {
         if (text == "no tool calls") return [];
-        var m = System.Text.RegularExpressions.Regex.Match(text, @"^\d+ tool calls?: (.+)$");
+        var m = EnglishCounts.Match(text);
         if (!m.Success) return null;
         var counts = new List<KeyValuePair<string, int>>();
         foreach (var part in m.Groups[1].Value.Split(", "))

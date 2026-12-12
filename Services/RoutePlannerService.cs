@@ -169,7 +169,7 @@ public sealed class RoutePlannerService(
 
         while (queue.TryDequeue(out var at, out var key))
         {
-            if (dist.TryGetValue(at, out var best) && (key.Item1 > best.Cost || (key.Item1 == best.Cost && key.Item2 > best.Bridges))) continue;
+            if (dist.TryGetValue(at, out var best) && (key.Item1 > best.Cost || (key.Item1 == best.Cost && key.Item2 > best.Bridges))) continue; // NOSONAR - jump costs are whole numbers (1 or 1 + 1000), so their sums are exact
             if (at == req.ToSystemId) break;
 
             IEnumerable<(int To, Link? Via)> next =
@@ -181,7 +181,7 @@ public sealed class RoutePlannerService(
                 if (avoid.Contains(to) && to != req.ToSystemId) continue;
                 var cost    = key.Item1 + Cost(to);
                 var bridgeN = key.Item2 + (via is null ? 0 : 1);
-                if (dist.TryGetValue(to, out var known) && (known.Cost < cost || (known.Cost == cost && known.Bridges <= bridgeN))) continue;
+                if (dist.TryGetValue(to, out var known) && (known.Cost < cost || (known.Cost == cost && known.Bridges <= bridgeN))) continue; // NOSONAR - jump costs are whole numbers (1 or 1 + 1000), so their sums are exact
                 dist[to] = (cost, bridgeN);
                 prev[to] = (at, via);
                 queue.Enqueue(to, (cost, bridgeN));

@@ -625,7 +625,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         // A moment for the last lines said to reach the database.
         for (var waited = 0; _chatSaves.Reader.Count > 0 && waited < 20; waited++) await Task.Delay(100, CancellationToken.None);
 
-        _talkerTimer?.Dispose();
+        _talkerTimer?.Dispose(); // NOSONAR - not waited for: a tick refreshing a dead device takes seconds, and closing must not hang on it
         Devices?.Dispose();
     }
 

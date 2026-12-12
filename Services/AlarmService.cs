@@ -259,7 +259,7 @@ public sealed class AlarmService : ReactiveObject
             var condition = _registry.Find(alarm.ConditionType);
             if (condition is null) return;
 
-            var config  = JsonDocument.Parse(alarm.ConditionJson ?? "{}").RootElement.Clone();
+            var config  = JsonElement.Parse(alarm.ConditionJson ?? "{}");
             var matches = await condition.EvaluateAsync(config, new AlarmEvaluationContext
             {
                 DbFactory        = _dbFactory,
@@ -393,7 +393,7 @@ public sealed class AlarmService : ReactiveObject
         }
 
         JsonElement config;
-        try { config = JsonDocument.Parse(alarm.ConditionJson ?? "{}").RootElement.Clone(); }
+        try { config = JsonElement.Parse(alarm.ConditionJson ?? "{}"); }
         catch (Exception ex) { alarm.LastError = $"Bad condition config: {ex.Message}"; return false; }
 
         var seenSet = await SeenAsync(db, alarm.Id, ct);
@@ -568,7 +568,7 @@ public sealed class AlarmService : ReactiveObject
         // including keys that came from a user-written query, travels in `parameters`.
         // $$ so a lone {0} stays literal and {{ }} interpolates.
 #pragma warning disable EF1002 // interpolated values are placeholders, not data
-        await db.Database.ExecuteSqlRawAsync(
+        await db.Database.ExecuteSqlRawAsync( // NOSONAR - only {1}, {2}... placeholders are interpolated; every key travels as a parameter
             $$"""DELETE FROM "AlarmSeenKeys" WHERE "AlarmId" = {0} AND "MatchKey" NOT IN ({{string.Join(",", slots)}})""",
             parameters, ct);
 #pragma warning restore EF1002
@@ -666,13 +666,14 @@ public sealed class AlarmService : ReactiveObject
         // is a SQL rule, not an EF one — and neither value can come from input. Contrast the
         // statement above, whose value goes through a {0} parameter, as any value must.
 #pragma warning disable EF1002 // interpolated parts are an engine identifier and a const, never input
-        await db.Database.ExecuteSqlRawAsync($"""
+        var trim = $"""
             DELETE FROM "AlarmSeenKeys" WHERE {AppDb.RowId} IN (
               SELECT {AppDb.RowId} FROM (
                 SELECT {AppDb.RowId}, ROW_NUMBER() OVER (PARTITION BY "AlarmId" ORDER BY "FirstSeenAt" DESC) AS rn
                 FROM "AlarmSeenKeys")
               WHERE rn > {MaxSeenKeysPerAlarm})
-            """, ct);
+            """;
+        await db.Database.ExecuteSqlRawAsync(trim, ct); // NOSONAR - only AppDb.RowId (an engine identifier) and a const are interpolated
 #pragma warning restore EF1002
     }
 

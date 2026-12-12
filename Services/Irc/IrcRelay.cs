@@ -87,7 +87,7 @@ public sealed partial class IrcService
         try
         {
             _isWorker = true;
-            _watchRun?.Cancel();
+            if (_watchRun is { } watchRun) await watchRun.CancelAsync();
             ForgetWhatWasShown();
             await LoadServersAsync(ct);
 
@@ -152,7 +152,7 @@ public sealed partial class IrcService
 
         foreach (var session in Sessions) await RefreshLiveAsync(session.Server.Id, ct);
 
-        _watchRun?.Cancel();
+        _watchRun?.Cancel(); // NOSONAR - cancelled and replaced with no await between, so nothing runs in the gap
         _watchRun = new CancellationTokenSource(); // NOSONAR - StopAsync and BecomeWorkerAsync cancel it from other threads; a disposed one would throw there, and it holds no handle or timer
         _ = WatchWorkerAsync(_watchRun.Token);
     }

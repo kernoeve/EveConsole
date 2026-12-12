@@ -164,7 +164,7 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
                 var line = $"ended the background lease holder's session (pid {r.GetInt32(0)}, {r.GetString(1)} since " +
                            $"{r.GetFieldValue<DateTimeOffset>(2):u}): it had stopped, and the lease was held for nobody" +
                            (r.GetBoolean(3) ? "" : " — the server refused");
-                if (AppRuntime.IsHeadless) Console.Error.WriteLine($"EVE Console: {line}");
+                if (AppRuntime.IsHeadless) await Console.Error.WriteLineAsync($"EVE Console: {line}");
                 ServiceLog.Write(line);
             }
         }
@@ -334,7 +334,7 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
         {
             errorLogger.Log("WorkerLease", "lost the lease", ex);
 
-            try { _lock?.Dispose(); } catch { }
+            try { if (_lock is { } held) await held.DisposeAsync(); } catch { /* the connection is going either way */ }
             _lock    = null;
             IsHolder = false;
             Lost?.Invoke();
@@ -418,7 +418,7 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
                         try { await cmd.ExecuteNonQueryAsync(ct); }   // returns when granted
                         finally
                         {
-                            watching.Cancel();
+                            await watching.CancelAsync();
                             try { await watch; } catch (OperationCanceledException) { }
                         }
                     }

@@ -908,7 +908,7 @@ public class IndyParksViewModel : ReactiveObject
             .Where(t => t.Published)
             .Where(t => !t.Name.EndsWith("Output Rig") && !t.Name.Contains("Outpost Rig"))
             .Where(t => db.SdeTypeDogmaAttributes.Any(a =>
-                a.TypeId == t.TypeId && a.AttributeId == sizeAttrId && a.Value == sizeValue))
+                a.TypeId == t.TypeId && a.AttributeId == sizeAttrId && a.Value == sizeValue))   // NOSONAR - SQL equality on the whole-number rig size the SDE stores.
             .Where(t => db.SdeTypeDogmaAttributes.Any(a =>
                 a.TypeId == t.TypeId && bonusAttrIds.Contains(a.AttributeId)))
             .OrderBy(t => t.Name)

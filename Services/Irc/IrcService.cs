@@ -302,7 +302,7 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
     public async Task StopAsync()
     {
         _stopping = true;
-        _watchRun?.Cancel();
+        if (_watchRun is { } watchRun) await watchRun.CancelAsync();
 
         if (_isWorker) await StandDownAsync();
         else await Task.WhenAll(Sessions.Select(DisconnectHereAsync));

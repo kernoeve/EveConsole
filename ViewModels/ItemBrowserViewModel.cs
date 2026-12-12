@@ -460,7 +460,7 @@ public class ItemDisplayVm : ReactiveObject
 
 // ── Main ViewModel ────────────────────────────────────────────────────────────
 
-public class ItemBrowserViewModel : ReactiveObject, IDisposable
+public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 {
     private readonly AppDbContext _db;
 
@@ -480,7 +480,8 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     /// </summary>
     private readonly IDbContextFactory<AppDbContext>? _dbFactory;
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
-    private static readonly Regex _tagRegex = new(@"<[^>]+>", RegexOptions.Compiled);
+    [GeneratedRegex(@"<[^>]+>")]
+    private static partial Regex TagRegex { get; }
     private const int SkillCategoryId = 16;
 
     // requiredSkillN / requiredSkillNLevel dogma attribute ID pairs (N = 1..6)
@@ -1201,7 +1202,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     /// from the scope picker — so the previous item's rows are cleared before anything awaits.</summary>
     private async Task LoadAssetsAsync(int typeId)
     {
-        _assetsCts.Cancel();
+        _assetsCts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _assetsCts.Dispose();
         _assetsCts = new CancellationTokenSource();
         var ct    = _assetsCts.Token;
@@ -2159,7 +2160,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         var prevCts = _historyCts;
         _historyCts = new CancellationTokenSource();
         var ct = _historyCts.Token;
-        try { prevCts.Cancel(); prevCts.Dispose(); } catch { }
+        try { prevCts.Cancel(); prevCts.Dispose(); } catch { }   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
 
         var regionId = SelectedHistoryRegion.RegionId;
         var typeId   = SelectedItem.TypeId;
@@ -2333,7 +2334,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         var prevCts = _derivedCts;
         _derivedCts = new CancellationTokenSource();
         var ct = _derivedCts.Token;
-        try { prevCts.Cancel(); prevCts.Dispose(); } catch { }
+        try { prevCts.Cancel(); prevCts.Dispose(); } catch { }   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
 
         var typeId = item.TypeId;
         IsLoadingDerived = true;
@@ -2493,7 +2494,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         var prevCts = _itemCts;
         _itemCts = new CancellationTokenSource();
         var ct = _itemCts.Token;
-        try { prevCts.Cancel(); } catch { /* ignore */ }
+        try { prevCts.Cancel(); } catch { /* ignore */ }   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
 
         try
         {
@@ -2596,7 +2597,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
             {
                 TypeId           = typeId,
                 Name             = SdeNames.Type(typeId, type.Name),
-                Description      = _tagRegex.Replace(description, ""),
+                Description      = TagRegex.Replace(description, ""),
                 GroupPath        = groupPath,
                 VolumeText       = type.Volume > 0 ? $"{type.Volume:N2} m³" : "",
                 PortionSize      = type.PortionSize,
@@ -2703,7 +2704,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     private async Task LoadOrdersAsync()
     {
         var cts  = new CancellationTokenSource();
-        _ordersCts.Cancel();
+        _ordersCts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _ordersCts.Dispose();
         _ordersCts = cts;
         var ct = cts.Token;
@@ -2918,14 +2919,13 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         return _categoryNames;
     }
 
-    private static readonly System.Text.RegularExpressions.Regex _camelSplit =
-        new(@"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])",
-            System.Text.RegularExpressions.RegexOptions.Compiled);
+    [GeneratedRegex(@"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")]
+    private static partial Regex CamelSplit { get; }
 
     private static string PrettyName(string name)
     {
         if (string.IsNullOrEmpty(name)) return name;
-        var s = _camelSplit.Replace(name, " ");
+        var s = CamelSplit.Replace(name, " ");
         return char.ToUpper(s[0]) + s[1..];
     }
 

@@ -463,8 +463,11 @@ public sealed partial class CloudflareDeployService(
         var s = typed.Trim().ToLowerInvariant();
         if (s.StartsWith("https://", StringComparison.Ordinal)) s = s[8..]; else if (s.StartsWith("http://", StringComparison.Ordinal)) s = s[7..];
         s = s.Split('/')[0].TrimEnd('.');
-        return System.Text.RegularExpressions.Regex.IsMatch(s, @"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$") ? s : null;
+        return HostnameShape.IsMatch(s) ? s : null;
     }
+
+    [GeneratedRegex(@"^[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?(\.[a-z0-9]([a-z0-9-]{0,61}[a-z0-9])?)+$")]
+    private static partial Regex HostnameShape { get; }
 
 
 

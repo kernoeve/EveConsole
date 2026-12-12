@@ -7,7 +7,7 @@ namespace EveConsole.Agent.Tools.Data;
 /// The rules every agent-written SQL statement passes before the database sees it. Shared by
 /// query_database and show_query, so a statement the one refuses the other refuses too.
 /// </summary>
-public static class ReadOnlySql
+public static partial class ReadOnlySql
 {
     /// <summary>
     /// Why the statement may not run, or null when it may.
@@ -59,6 +59,11 @@ public static class ReadOnlySql
         "pg_stats", "pg_statistic", "pg_read_file", "pg_read_binary_file", "lo_get", "lo_export", "dblink",
     ];
 
+    [GeneratedRegex(@"(?:\bWITH\b|,)\s*""?([A-Za-z_][A-Za-z0-9_]*)""?\s+AS\s*\(", RegexOptions.IgnoreCase)]
+    private static partial Regex CteName { get; }
+    [GeneratedRegex(@"\b(?:FROM|JOIN)\s+""?([A-Za-z_][A-Za-z0-9_]*)""?", RegexOptions.IgnoreCase)]
+    private static partial Regex TableName { get; }
+
     /// <summary>
     /// Rejects a query naming a table that does not exist, and says which ones do.
     ///
@@ -79,14 +84,12 @@ public static class ReadOnlySql
 
         // Names introduced by this statement itself: WITH x AS (...), and any alias that follows.
         var cte = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (Match m in Regex.Matches(sql, @"(?:\bWITH\b|,)\s*""?([A-Za-z_][A-Za-z0-9_]*)""?\s+AS\s*\(",
-                                          RegexOptions.IgnoreCase))
+        foreach (Match m in CteName.Matches(sql))
             cte.Add(m.Groups[1].Value);
 
         var unknown = new List<string>();
 
-        foreach (Match m in Regex.Matches(sql, @"\b(?:FROM|JOIN)\s+""?([A-Za-z_][A-Za-z0-9_]*)""?",
-                                          RegexOptions.IgnoreCase))
+        foreach (Match m in TableName.Matches(sql))
         {
             var name = m.Groups[1].Value;
             if (cte.Contains(name) || schema.Has(name)) continue;

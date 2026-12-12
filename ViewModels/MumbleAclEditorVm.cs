@@ -334,7 +334,9 @@ public sealed class MumbleAclEditorVm : ReactiveObject, IDisposable
         _namesArrived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var arrived = _namesArrived.Task;
         await Task.Run(() => _client.AskRegisteredAsync([], [name], default));
-        await Task.WhenAny(arrived, Task.Delay(AnswerWithin));
+        // WaitAsync stops its timer as soon as the answer comes, where a raced Task.Delay runs on.
+        try { await arrived.WaitAsync(AnswerWithin); }
+        catch (TimeoutException) { /* no answer in time: the lookup below says what is known */ }
         return _client.RegisteredId(name);
     }
 

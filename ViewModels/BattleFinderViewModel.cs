@@ -154,7 +154,7 @@ public sealed class BattleFinderViewModel : ReactiveObject
         if (to - from > TimeSpan.FromDays(MaxDays)) { SetError(string.Format(BattleText.PeriodTooLong, MaxDays)); return; }
         if (!NumberText.TryParse(MinPilotsText, out long minValue) || minValue < 1) { SetError(BattleText.BadMinPilots); return; }
 
-        _cts?.Cancel();
+        _cts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts?.Dispose();
         var cts = _cts = new CancellationTokenSource();
         var ct = cts.Token;   // Taken here: the next search disposes this source, perhaps before the task below starts.

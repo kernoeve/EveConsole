@@ -105,7 +105,7 @@ public static class BulkImportUndo
                 report(SettingsText.ImportStagePreparing, string.Format(SettingsText.ImportWaitingForDatabase, attempt), -1);
             try
             {
-                await db.Database.ExecuteSqlRawAsync(
+                await db.Database.ExecuteSqlRawAsync( // NOSONAR - ATTACH takes no parameters; the path is the open database's own file plus a fixed suffix, single quotes doubled
                     $"ATTACH DATABASE '{path.Replace("'", "''")}' AS undobak", ct);
 
                 var n = 0;
@@ -114,7 +114,7 @@ public static class BulkImportUndo
                     // One statement, one implicit transaction. CREATE TABLE AS copies the columns
                     // in order and none of the indexes, which is all a restore needs: it is read
                     // back with INSERT INTO ... SELECT *, never queried on its own.
-                    await SqliteBusy.RetryAsync(() => db.Database.ExecuteSqlRawAsync(
+                    await SqliteBusy.RetryAsync(() => db.Database.ExecuteSqlRawAsync( // NOSONAR - table names come from the EF model or SdeCompleteness, whose names are letters and digits only
                         $"CREATE TABLE undobak.\"{t}\" AS SELECT * FROM main.\"{t}\"", ct), Waiting, ct);
 
                     report(SettingsText.ImportStagePreparing, string.Format(SettingsText.ImportCopyingAside, ++n, tables.Count), -1);
@@ -180,8 +180,8 @@ public static class BulkImportUndo
                 // is locked: a restore that gave up halfway would leave the table empty.
                 void Waiting(int attempt) =>
                     report(SettingsText.ImportStageRestoring, string.Format(SettingsText.ImportWaitingForDatabase, attempt), -1);
-                await SqliteBusy.RetryAsync(() => db.Database.ExecuteSqlRawAsync($"DELETE FROM main.\"{t}\"", ct), Waiting, ct);
-                await SqliteBusy.RetryAsync(() => db.Database.ExecuteSqlRawAsync(
+                await SqliteBusy.RetryAsync(() => db.Database.ExecuteSqlRawAsync($"DELETE FROM main.\"{t}\"", ct), Waiting, ct); // NOSONAR - table names come from the EF model or SdeCompleteness, whose names are letters and digits only
+                await SqliteBusy.RetryAsync(() => db.Database.ExecuteSqlRawAsync( // NOSONAR - table names as above; column names read back from pragma_table_info, double quotes doubled
                     $"INSERT INTO main.\"{t}\" ({list}) SELECT {list} FROM undobak.\"{t}\"", ct), Waiting, ct);
 
                 report(SettingsText.ImportStageRestoring, string.Format(SettingsText.ImportPuttingBack, ++n, tables.Count), -1);

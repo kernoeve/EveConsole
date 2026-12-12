@@ -188,7 +188,7 @@ public sealed class ElevenLabsTtsService : IDisposable
         if (string.IsNullOrEmpty(_apiKey)) throw new InvalidOperationException("No ElevenLabs API key is set.");
         if (_voiceId.Length == 0 || _model.Length == 0)
             throw new InvalidOperationException("No ElevenLabs voice or model is chosen for this voice — choose them in Settings.");
-        var stripped = StripMarkdown(text);
+        var stripped = SpeechText.EngineMarkdown(text);
         if (string.IsNullOrWhiteSpace(stripped)) return _ => Task.CompletedTask;
 
         var made = System.Diagnostics.Stopwatch.StartNew();
@@ -282,17 +282,4 @@ public sealed class ElevenLabsTtsService : IDisposable
 
     /// <remarks>Stops only: a play still running frees its own player as it ends.</remarks>
     public void Dispose() => Stop();
-
-    private static string StripMarkdown(string text)
-    {
-        text = Regex.Replace(text, @"```[\s\S]*?```", " ");
-        text = Regex.Replace(text, @"`([^`]+)`", "$1");
-        text = Regex.Replace(text, @"\*\*([^*]+)\*\*", "$1");
-        text = Regex.Replace(text, @"\*([^*]+)\*", "$1");
-        text = Regex.Replace(text, @"__([^_]+)__", "$1");
-        text = Regex.Replace(text, @"_([^_]+)_", "$1");
-        text = Regex.Replace(text, @"^#{1,6}\s+", "", RegexOptions.Multiline);
-        text = Regex.Replace(text, @"^\s*[>*\-+]\s", "", RegexOptions.Multiline);
-        return text.Trim();
-    }
 }

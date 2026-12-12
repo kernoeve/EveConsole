@@ -31,11 +31,13 @@ public sealed record MailSegment(
 /// else silently rather than show it. Unknown tags vanish, unbalanced tags are tolerated,
 /// and a body with no markup at all comes out as one run.</para>
 /// </remarks>
-public static class EveMailMarkup
+public static partial class EveMailMarkup
 {
-    private static readonly Regex Tag = new(@"<(/?)([a-zA-Z]+)([^>]*)>", RegexOptions.Compiled);
-    private static readonly Regex Attr = new(
-        """([a-zA-Z]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", RegexOptions.Compiled);
+    [GeneratedRegex(@"<(/?)([a-zA-Z]+)([^>]*)>", RegexOptions.Compiled)]
+    private static partial Regex Tag { get; }
+    [GeneratedRegex(
+        """([a-zA-Z]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""", RegexOptions.Compiled)]
+    private static partial Regex Attr { get; }
 
     public static IReadOnlyList<MailSegment> Parse(string? body)
     {
@@ -120,6 +122,8 @@ public static class EveMailMarkup
         return segs;
     }
 
+    [GeneratedRegex(@"\n{3,}")] private static partial Regex ExtraBlankLines { get; }
+
     /// <summary>
     /// The body as readable text, for quoting into a reply: markup dropped, line breaks kept.
     /// The compose box is plain text, and a reply quotes the words, not the dressing.
@@ -128,7 +132,7 @@ public static class EveMailMarkup
     {
         var sb = new StringBuilder();
         foreach (var seg in Parse(body)) sb.Append(seg.Text);
-        return Regex.Replace(sb.ToString(), @"\n{3,}", "\n\n").Trim();
+        return ExtraBlankLines.Replace(sb.ToString(), "\n\n").Trim();
     }
 
     private static Dictionary<string, string> Attrs(string raw)
@@ -171,7 +175,7 @@ public static class EveMailMarkup
 /// <summary>
 /// What a link in a mail body points at, decoded from EVE's own URL schemes.
 /// </summary>
-public abstract record MailLink
+public abstract partial record MailLink
 {
     public sealed record Item(int TypeId)                    : MailLink;
     public sealed record Entity(EntityKind Kind, long Id)     : MailLink;
@@ -184,9 +188,12 @@ public abstract record MailLink
     /// <summary>A scheme this app has no page for — <c>joinChannel:</c>, <c>fitting:</c>.</summary>
     public sealed record Unsupported(string Href)             : MailLink;
 
-    private static readonly Regex ShowInfo = new(@"^showinfo:(\d+)(?://(\d+))?$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-    private static readonly Regex Kill     = new(@"^killReport:(\d+)",           RegexOptions.Compiled | RegexOptions.IgnoreCase);
-    private static readonly Regex Contr    = new(@"^contract:\d+//(\d+)",        RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    [GeneratedRegex(@"^showinfo:(\d+)(?://(\d+))?$", RegexOptions.Compiled | RegexOptions.IgnoreCase)]
+    private static partial Regex ShowInfo { get; }
+    [GeneratedRegex(@"^killReport:(\d+)",           RegexOptions.Compiled | RegexOptions.IgnoreCase)]
+    private static partial Regex Kill { get; }
+    [GeneratedRegex(@"^contract:\d+//(\d+)",        RegexOptions.Compiled | RegexOptions.IgnoreCase)]
+    private static partial Regex Contr { get; }
 
     /// <summary>
     /// Decodes an href. The <c>showinfo:</c> scheme carries a type id and, for a specific

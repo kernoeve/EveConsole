@@ -82,7 +82,7 @@ public sealed class SovCampaignService(
             using var resp = await client.SendAsync(request, ct);
             if (!resp.IsSuccessStatusCode)
             {
-                errors?.Log("SovCampaigns", "read", $"sovereignty/campaigns answered {(int)resp.StatusCode}");
+                errors?.Log("SovCampaigns", "read", $"sovereignty/campaigns answered {(int)resp.StatusCode}"); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 _readAt = DateTimeOffset.UtcNow;   // not again for a minute
                 return _last;
             }

@@ -110,7 +110,7 @@ public sealed class EveScoutService(
         using var resp = await client.GetAsync("v2/public/signatures", ct);
         if (!resp.IsSuccessStatusCode)
         {
-            errors?.Log("EveScout", "poll", $"EVE-Scout answered {(int)resp.StatusCode}");
+            errors?.Log("EveScout", "poll", $"EVE-Scout answered {(int)resp.StatusCode}"); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
             LastRefused = (int)resp.StatusCode;
             return 0;
         }
@@ -181,7 +181,7 @@ public sealed class EveScoutService(
         using var resp = await client.GetAsync("v2/public/observations", ct);
         if (!resp.IsSuccessStatusCode)
         {
-            errors?.Log("EveScout", "storms", $"EVE-Scout answered {(int)resp.StatusCode}");
+            errors?.Log("EveScout", "storms", $"EVE-Scout answered {(int)resp.StatusCode}"); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
             return 0;
         }
         var list = await resp.Content.ReadFromJsonAsync<List<ObservationDto>>(ct) ?? [];

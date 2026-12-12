@@ -717,7 +717,7 @@ public class DatabaseSettingsViewModel : ReactiveObject
         // The token source is disposed the moment it does, and cancelling a disposed one throws.
         if (!IsCopying || !ReferenceEquals(_copyCts, cts)) return;
 
-        try { cts.Cancel(); }
+        try { await cts.CancelAsync(); }
         catch (ObjectDisposedException) { }
     }
 

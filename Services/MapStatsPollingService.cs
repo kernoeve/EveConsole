@@ -115,7 +115,7 @@ public class MapStatsPollingService(
             {
                 // Said, not swallowed: a route that stops answering is how the last one went
                 // unnoticed.
-                errors?.Log("MapStats", "poll sovereignty", $"sovereignty/systems answered {(int)resp.StatusCode}");
+                errors?.Log("MapStats", "poll sovereignty", $"sovereignty/systems answered {(int)resp.StatusCode}"); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 return 0;
             }
 

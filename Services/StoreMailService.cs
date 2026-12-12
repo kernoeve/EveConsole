@@ -31,7 +31,7 @@ namespace EveConsole.Services;
 /// parse create no order and would otherwise vanish, taking with them the only evidence of why a
 /// buyer got no reply.</para>
 /// </summary>
-public class StoreMailService(
+public partial class StoreMailService(
     IDbContextFactory<AppDbContext> dbFactory,
     EveMailService                  mail,
     EsiClient                       esi,
@@ -1975,8 +1975,8 @@ public class StoreMailService(
     // ── Parsing ───────────────────────────────────────────────────────────────
 
     /// <summary>Leading Re:/Fwd: on a reply, in the forms EVE and its players produce.</summary>
-    private static readonly Regex ReplyPrefix =
-        new(@"^\s*(re|fw|fwd)\s*:\s*", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    [GeneratedRegex(@"^\s*(re|fw|fwd)\s*:\s*", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+    private static partial Regex ReplyPrefix { get; }
 
     /// <summary>
     /// The command keyword, from the subject.
@@ -2021,8 +2021,8 @@ public class StoreMailService(
     /// characters, and Chinese and Japanese write a reference straight against the words around
     /// it — 注文QABCDEを — where <c>\b</c> finds no edge and the reference goes unseen.
     /// </summary>
-    private static readonly Regex RefPattern =
-        new(@"(?<![A-Za-z0-9_])([ABCDEFGHJKLMNPQRTUVWXYZ2346789]{6})(?![A-Za-z0-9_])", RegexOptions.Compiled);
+    [GeneratedRegex(@"(?<![A-Za-z0-9_])([ABCDEFGHJKLMNPQRTUVWXYZ2346789]{6})(?![A-Za-z0-9_])", RegexOptions.Compiled)]
+    private static partial Regex RefPattern { get; }
 
     /// <summary>
     /// Everything in the text shaped like an order reference.
@@ -2091,9 +2091,10 @@ public class StoreMailService(
         public bool IsContractable => !IsItem && EntityKind.Length > 0;
     }
 
-    private static readonly Regex ShowInfo = new(
+    [GeneratedRegex(
         """<a\s+href\s*=\s*"?showinfo:(\d+)(?://(\d+))?"?[^>]*>(.*?)</a>""",
-        RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
+        RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled)]
+    private static partial Regex ShowInfo { get; }
 
     /// <summary>A count: plain digits, or thousands grouped the way the buyer's client writes them —
     /// "1,000", "1.000", "1 000" with a space or the no-break space French and Russian use, "1'000".
@@ -2111,11 +2112,14 @@ public class StoreMailService(
     /// <summary>Quantity forms — the count always after the item, never before it. A name in
     /// Chinese, Japanese, Korean or Cyrillic may run straight into its count (リフター5個), as
     /// those languages write it; a Latin one needs the space, so "Archon2" is not split.</summary>
-    private static readonly Regex QtyTrailing = new($@"^\s*(.+?)\s*[x*×]\s*{Count}{Counter}\s*$",   RegexOptions.Compiled);
-    private static readonly Regex QtyBare     = new($@"^\s*(.+?)(?:\s+|(?<=[^\x00-\x7F])){Count}{Counter}\s*$", RegexOptions.Compiled);
+    [GeneratedRegex($@"^\s*(.+?)\s*[x*×]\s*{Count}{Counter}\s*$",   RegexOptions.Compiled)]
+    private static partial Regex QtyTrailing { get; }
+    [GeneratedRegex($@"^\s*(.+?)(?:\s+|(?<=[^\x00-\x7F])){Count}{Counter}\s*$", RegexOptions.Compiled)]
+    private static partial Regex QtyBare { get; }
 
     /// <summary>Just a count, with or without an x — what is left beside a dragged item link.</summary>
-    private static readonly Regex CountOnly   = new($@"^\s*[x*×]?\s*{Count}{Counter}\s*[x*×]?\s*$", RegexOptions.Compiled);
+    [GeneratedRegex($@"^\s*[x*×]?\s*{Count}{Counter}\s*[x*×]?\s*$", RegexOptions.Compiled)]
+    private static partial Regex CountOnly { get; }
 
     /// <summary>What one mail asked to buy.</summary>
     internal sealed record ParsedOrder(
@@ -2324,14 +2328,19 @@ public class StoreMailService(
 
     // ── Text ──────────────────────────────────────────────────────────────────
 
-    private static readonly Regex Tags   = new(@"<[^>]+>", RegexOptions.Compiled);
-    private static readonly Regex Breaks = new(@"<br\s*/?>|</p\s*>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    [GeneratedRegex(@"<[^>]+>", RegexOptions.Compiled)]
+    private static partial Regex Tags { get; }
+    [GeneratedRegex(@"<br\s*/?>|</p\s*>", RegexOptions.IgnoreCase | RegexOptions.Compiled)]
+    private static partial Regex Breaks { get; }
 
     /// <summary>The body split into lines, with the markup left in place.</summary>
     private static IEnumerable<string> Lines(string html) =>
         Breaks.Replace(html, "\n").Replace("\r\n", "\n").Replace('\r', '\n').Split('\n');
 
     private static string Decode(string s) => System.Net.WebUtility.HtmlDecode(s);
+
+    [GeneratedRegex(@"<a\b[^>]*>(.*?)</a>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex Anchor { get; }
 
     /// <summary>
     /// A mail body as plain text, for the record rather than for parsing. EVE bodies are HTML —
@@ -2343,7 +2352,7 @@ public class StoreMailService(
         if (string.IsNullOrEmpty(html)) return "";
         var s = Breaks.Replace(html, "\n");
         // The anchor's TEXT is the name a person would read.
-        s = Regex.Replace(s, @"<a\b[^>]*>(.*?)</a>", "$1", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        s = Anchor.Replace(s, "$1");
         s = Tags.Replace(s, "");
         return Decode(s).Replace("\r\n", "\n").Replace('\r', '\n');
     }

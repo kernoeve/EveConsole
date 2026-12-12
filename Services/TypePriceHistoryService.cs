@@ -92,7 +92,7 @@ public class TypePriceHistoryService(IDbContextFactory<AppDbContext> dbFactory, 
                     "ComputedAt"      = excluded."ComputedAt"
                 """;
 
-            await db.Database.ExecuteSqlRawAsync(sql,
+            await db.Database.ExecuteSqlRawAsync(sql, // NOSONAR - only a column picked from a fixed switch and the shared ContractPricing SQL constant are interpolated
             [
                 AppDb.Param("@today", today),
                 AppDb.Param("@now",   now),
@@ -144,7 +144,7 @@ public class TypePriceHistoryService(IDbContextFactory<AppDbContext> dbFactory, 
                     "ContractPrice" = excluded."ContractPrice",
                     "ComputedAt"    = excluded."ComputedAt"
                 """;
-            await db.Database.ExecuteSqlRawAsync(sql, ps, ct);
+            await db.Database.ExecuteSqlRawAsync(sql, ps, ct); // NOSONAR - only @t0, @b0... placeholder names are interpolated; every value is a parameter
         }
     }
 

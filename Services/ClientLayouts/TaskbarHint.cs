@@ -63,7 +63,7 @@ public static class TaskbarHint
     private class TaskbarList;
 
     [ComImport, Guid("602D4995-B13A-429b-A66E-1935E44F4317"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
-    private interface ITaskbarList2
+    private interface ITaskbarList2 // NOSONAR - native window interop is the app's crash-prone area; the generated COM marshalling would also need ComWrappers for the coclass
     {
         [PreserveSig] int HrInit();
         [PreserveSig] int AddTab(IntPtr hwnd);

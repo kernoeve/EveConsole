@@ -862,7 +862,7 @@ public sealed class MumbleClient : IAsyncDisposable
         if (_closed) { channel.Dispose(); return; }
 
         _udp = channel;
-        if (_closed) channel.Dispose();
+        if (_closed) channel.Dispose(); // NOSONAR - _closed is volatile and Close() may set it between the first check and the store
     }
 
     private Task DeliverUdp(byte[] plain)

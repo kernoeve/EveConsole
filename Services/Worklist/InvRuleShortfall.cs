@@ -39,7 +39,7 @@ public sealed record InvRuleShortfall(long Target, long Have, long Wanted, long 
         var wanted = FillLevel(target, rule.FillTargetPercent);
 
         return new InvRuleShortfall(target, have, wanted, wanted - have,
-                                    target > 0 ? have * 100.0 / target : 0);
+                                    have * 100.0 / target);
     }
 
     /// <summary>

@@ -587,7 +587,7 @@ public class MapStatsService(IDbContextFactory<AppDbContext> dbFactory, AppError
                 "Hours"     = {{greatest}}("MapSystemDailies"."Hours", excluded."Hours")
             """;
 
-        var affected = await db.Database.ExecuteSqlRawAsync(rollup, [cutoff], ct);
+        var affected = await db.Database.ExecuteSqlRawAsync(rollup, [cutoff], ct); // NOSONAR - only GREATEST or MAX, picked by engine, is interpolated; the cutoff is a parameter
 
         await db.Database.ExecuteSqlAsync(
             $"""DELETE FROM "MapSystemJumps" WHERE SUBSTR("Bucket", 1, 10) < {cutoff}""", ct);
@@ -615,7 +615,7 @@ public class MapStatsService(IDbContextFactory<AppDbContext> dbFactory, AppError
                   AND "Bucket" NOT IN (
                       SELECT MIN("Bucket") FROM "{{table}}" GROUP BY SUBSTR("Bucket", 1, 10))
                 """;
-            await db.Database.ExecuteSqlRawAsync(sql, [from], ct);
+            await db.Database.ExecuteSqlRawAsync(sql, [from], ct); // NOSONAR - table names from two private constant lists; the date is a parameter
         }
 
         // Bucket markers for hours whose rows have gone must go too, or gap-fill would see the

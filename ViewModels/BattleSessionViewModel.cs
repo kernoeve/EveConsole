@@ -669,7 +669,7 @@ public sealed class BattleShipVm : ReactiveObject, IFamilyRow
 
     public void Update(int pilots, int lost, double iskLost, long damage)
     {
-        if (pilots == Pilots && lost == Lost && iskLost == IskLost && damage == Damage) return;
+        if (pilots == Pilots && lost == Lost && iskLost == IskLost && damage == Damage) return;   // NOSONAR - change test against the value stored last time.
         (Pilots, Lost, IskLost, Damage) = (pilots, lost, iskLost, damage);
         foreach (var name in new[] { nameof(Pilots), nameof(Lost), nameof(IskLost), nameof(Damage), nameof(IskText), nameof(LostText), nameof(DamageText), nameof(SortPilots), nameof(SortLost), nameof(SortIsk), nameof(SortDamage) })
             this.RaisePropertyChanged(name);

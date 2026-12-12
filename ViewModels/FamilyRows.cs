@@ -31,7 +31,7 @@ public interface IFamilyRow
     int ChildOrder { get; }
 }
 
-public static class FamilyRows
+public static partial class FamilyRows
 {
     public const string FamilyOrder = nameof(IFamilyRow.FamilyOrder);
     public const string ChildOrder  = nameof(IFamilyRow.ChildOrder);
@@ -76,9 +76,12 @@ public static class FamilyRows
     /// </summary>
     public static IEnumerable<string> Sentences(string text)
     {
-        foreach (var s in System.Text.RegularExpressions.Regex.Split(text.Trim(), @"(?<=[.!?])\s+|(?<=[。！？])"))
+        foreach (var s in SentenceBreak.Split(text.Trim()))
             if (s.Trim() is { Length: > 0 } sentence) yield return sentence;
     }
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"(?<=[.!?])\s+|(?<=[。！？])")]
+    private static partial System.Text.RegularExpressions.Regex SentenceBreak { get; }
 
     /// <summary>
     /// A paragraph as a few rows: its sentences run on, as many to a row as fit in

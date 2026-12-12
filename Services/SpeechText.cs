@@ -81,6 +81,27 @@ public static partial class SpeechText
         return text;
     }
 
+    [GeneratedRegex(@"_([^_]+)_")]                          private static partial Regex PlainItalicUnderscore { get; }
+    [GeneratedRegex(@"^#{1,6}\s+", RegexOptions.Multiline)] private static partial Regex PlainHeading { get; }
+
+    /// <summary>
+    /// The engines' own pass over what they are given, as each of them ran it before it was kept
+    /// here once: the plainer patterns, run again on text <see cref="WithoutMarkdown"/> has
+    /// already been through, and trimmed.
+    /// </summary>
+    internal static string EngineMarkdown(string text)
+    {
+        text = CodeBlock.Replace(text, " ");
+        text = InlineCode.Replace(text, "$1");
+        text = Bold.Replace(text, "$1");
+        text = Italic.Replace(text, "$1");
+        text = BoldUnderscore.Replace(text, "$1");
+        text = PlainItalicUnderscore.Replace(text, "$1");
+        text = PlainHeading.Replace(text, "");
+        text = Bullet.Replace(text, "");
+        return text.Trim();
+    }
+
     [GeneratedRegex(@"[ \t]{2,}")]            private static partial Regex Spaces { get; }
     [GeneratedRegex(@"[ \t]+([.,!?;:])")]     private static partial Regex SpaceBeforeMark { get; }
 

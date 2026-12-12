@@ -180,7 +180,7 @@ public sealed class DatabaseCopyService
 
             await using var cmd = src.Database.GetDbConnection().CreateCommand();
             cmd.Transaction = tx;
-            cmd.CommandText = $"SELECT count(*) FROM \"{table.Replace("\"", "\"\"")}\"";
+            cmd.CommandText = $"SELECT count(*) FROM \"{table.Replace("\"", "\"\"")}\""; // NOSONAR - a table name from the source database's own schema, double quotes doubled
 
             total += Convert.ToInt64(await cmd.ExecuteScalarAsync(ct));
         }
@@ -206,7 +206,7 @@ public sealed class DatabaseCopyService
         await using (var read = src.Database.GetDbConnection().CreateCommand())
         {
             read.Transaction = tx;
-            read.CommandText = $"SELECT * FROM {quoted}";
+            read.CommandText = $"SELECT * FROM {quoted}"; // NOSONAR - a table name from the source database's own schema, double quotes doubled
 
             await using var r = await read.ExecuteReaderAsync(ct);
             for (var i = 0; i < r.FieldCount; i++) columns.Add(r.GetName(i));

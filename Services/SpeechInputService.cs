@@ -1,13 +1,14 @@
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using EveConsole.Agent;
 using PortAudioSharp;
 using PaStream = PortAudioSharp.Stream;
 
 namespace EveConsole.Services;
 
-public sealed class SpeechInputService : IDisposable
+public sealed partial class SpeechInputService : IDisposable
 {
     private const int  SampleRate      = 16000;
     private const uint FramesPerBuffer = 512;
@@ -24,7 +25,7 @@ public sealed class SpeechInputService : IDisposable
 
     // PortAudio state — lazily initialized once per process
     private static bool   _paInitialized;
-    private static object _paLock = new();
+    private static readonly object _paLock = new();
 
     private PaStream?          _stream;
     private PaStream.Callback? _callbackDelegate; // keep reference to prevent GC collection
@@ -279,6 +280,8 @@ public sealed class SpeechInputService : IDisposable
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { return ""; }
     }
 
+    [GeneratedRegex(@"\((\d+)- ")] private static partial Regex HostApiNumber { get; }
+
     /// <summary>
     /// Whether two names are the same microphone. Windows numbers a second device of a make
     /// "Microphone (2- Foo)" for some host APIs and not others, and MME cuts names at thirty-one
@@ -286,7 +289,7 @@ public sealed class SpeechInputService : IDisposable
     /// </summary>
     internal static bool SameDevice(string a, string b)
     {
-        static string Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s.Trim(), @"\((\d+)- ", "(");
+        static string Plain(string s) => HostApiNumber.Replace(s.Trim(), "(");
         var x = Plain(a);
         var y = Plain(b);
         if (string.Equals(x, y, StringComparison.Ordinal)) return true;
