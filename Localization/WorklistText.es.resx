@@ -2951,16 +2951,16 @@
     <value>Comprar minerales, productos de hielo y gas como mena, hielo o gas comprimido cuando salga más barato</value>
   </data>
   <data name="TipBuyRefined" xml:space="preserve">
-    <value>Las faltas de minerales, productos de hielo y gas se valoran de dos formas en el mercado de materiales: comprados tal cual o refinados a partir de mena, hielo o gas comprimido al 90,63 % (95 % en la descompresión de gas), transporte incluido. Se sugiere la vía más barata; una mena que cubre varias faltas a la vez cuenta para cada una.</value>
+    <value>Las faltas de minerales, productos de hielo y gas se compran como mena, hielo o gas comprimido, al 90,63 % de refinado (95 % en la descompresión de gas). Con un coste de transporte de larga distancia, se valoran ambas vías con el transporte incluido y se sugiere la más barata; en blanco, siempre se toma la mezcla comprimida más barata. Una mena que cubre varias faltas a la vez cuenta para cada una.</value>
   </data>
   <data name="BuyHaulCost" xml:space="preserve">
-    <value>El transporte desde aquí cuesta</value>
+    <value>El transporte de larga distancia desde aquí cuesta</value>
   </data>
   <data name="BuyHaulUnit" xml:space="preserve">
     <value>ISK por m³</value>
   </data>
   <data name="TipBuyHaulCost" xml:space="preserve">
-    <value>Lo que te cuesta llevar un m³ desde el lugar de compra hasta donde se usan los materiales. La mena y el gas comprimidos ocupan mucho menos que los minerales y el gas que dan, así que un transporte largo los favorece. 0 compara solo por precio.</value>
+    <value>Lo que te cuesta llevar un m³ desde el lugar de compra hasta donde se usan los materiales. Si se deja en blanco, siempre se compran mena, hielo y gas comprimidos, porque en un transporte largo casi siempre salen ganando. Con un coste, se comparan lo comprimido, lo sin comprimir y los propios materiales con el transporte incluido; 0 compara solo por precio.</value>
   </data>
   <data name="LeftoverValue" xml:space="preserve">
     <value>Lo que sobra cuenta al</value>
@@ -2969,6 +2969,12 @@
     <value>% de su valor</value>
   </data>
   <data name="TipLeftoverValue" xml:space="preserve">
-    <value>La mena que se compra por un mineral da también otros. Esto es cuánto de su valor de mercado cuentan al comparar vías: con 0 gana con holgura la mena que da sobre todo lo que necesitas; con 100 solo cuenta el precio. 50 por defecto.</value>
+    <value>La mena que se compra por un mineral da también otros. Esta es la parte de lo que se obtendría vendiéndolos (la orden de compra más alta) que cuentan al comparar vías: con 0 gana con holgura la mena que da sobre todo lo que necesitas; con 100 solo cuenta el precio. Lo que sobra y ya tienes de más, o que nadie compra, no cuenta. 50 por defecto.</value>
+  </data>
+  <data name="RefinedBuyFor" xml:space="preserve">
+    <value>{0}: faltan {1}.</value>
+  </data>
+  <data name="RefinedBuyCostNoHaul" xml:space="preserve">
+    <value>{0:N0} ISK, frente a {1:N0} ISK comprándolo directamente (sin coste de transporte).</value>
   </data>
 </root>

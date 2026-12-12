@@ -2906,16 +2906,16 @@
     <value>安い場合は、ミネラル・氷製品・ガスを鉱石・氷・圧縮ガスとして購入する</value>
   </data>
   <data name="TipBuyRefined" xml:space="preserve">
-    <value>ミネラル・氷製品・ガスの不足分を資材マーケットの価格で2通りに評価します。そのまま購入する場合と、鉱石・氷・圧縮ガスから精製する場合（90.63%、ガス解凍は95%）で、どちらも輸送費込みです。安い方法を提案し、複数の不足分を同時に満たす鉱石はそれぞれに計上します。</value>
+    <value>ミネラル・氷製品・ガスの不足分は、鉱石・氷・圧縮ガスとして購入します（精製90.63%、ガス解凍は95%）。長距離輸送費を入力すると、両方を輸送費込みで評価して安い方法を提案します。空欄なら常に最も安い圧縮の組み合わせを選びます。複数の不足分を同時に満たす鉱石はそれぞれに計上します。</value>
   </data>
   <data name="BuyHaulCost" xml:space="preserve">
-    <value>ここからの輸送費</value>
+    <value>ここからの長距離輸送費</value>
   </data>
   <data name="BuyHaulUnit" xml:space="preserve">
     <value>ISK/m³</value>
   </data>
   <data name="TipBuyHaulCost" xml:space="preserve">
-    <value>購入場所から資材を使う場所まで1m³を運ぶのにかかる費用です。圧縮鉱石や圧縮ガスは得られるミネラルやガスよりはるかに体積が小さいため、長距離輸送ではこちらが有利になります。0なら価格だけで比較します。</value>
+    <value>購入場所から資材を使う場所まで1m³を運ぶのにかかる費用です。空欄の場合は、長距離輸送ではほぼ必ず有利なため、常に圧縮鉱石・氷・圧縮ガスを購入します。値を入れると、圧縮・非圧縮・資材そのものを輸送費込みで比較します。0なら価格だけで比較します。</value>
   </data>
   <data name="LeftoverValue" xml:space="preserve">
     <value>余剰分の評価</value>
@@ -2924,6 +2924,12 @@
     <value>%（市場価値に対して）</value>
   </data>
   <data name="TipLeftoverValue" xml:space="preserve">
-    <value>あるミネラルのために買った鉱石からは他のミネラルも得られます。経路を比較するとき、それらを市場価値の何%として数えるかです。0なら必要なものが大半を占める鉱石が大差で選ばれ、100なら価格だけが基準になります。既定値は50です。</value>
+    <value>あるミネラルのために買った鉱石からは他のミネラルも得られます。経路を比較するとき、それらを売却額（最高の買い注文）の何%として数えるかです。0なら必要なものが大半を占める鉱石が大差で選ばれ、100なら価格だけが基準になります。計画に必要な量よりすでに多く持っているもの、または誰も買っていないものは0として数えます。既定値は50です。</value>
+  </data>
+  <data name="RefinedBuyFor" xml:space="preserve">
+    <value>{0}：{1}が不足。</value>
+  </data>
+  <data name="RefinedBuyCostNoHaul" xml:space="preserve">
+    <value>{0:N0} ISK、直接購入なら{1:N0} ISK（輸送費未入力）。</value>
   </data>
 </root>
