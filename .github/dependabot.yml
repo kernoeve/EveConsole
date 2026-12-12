@@ -67,6 +67,22 @@ updates:
       - dependency-name: 'KokoroSharp*'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
 
+  # The worker image's base, pinned by digest in the Dockerfile: Dependabot moves the digest when
+  # Microsoft republishes the tag (security patches to the Ubuntu base land this way).
+  - package-ecosystem: docker
+    directory: /packaging/docker
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: docker
+    ignore:
+      # 10.0 follows the .NET major the app targets; moving to 11 is done with the app.
+      - dependency-name: 'mcr.microsoft.com/dotnet/runtime-deps'
+        update-types: ['version-update:semver-major']
+
   - package-ecosystem: github-actions
     # "/" covers .github/workflows. Actions are pinned to commit SHAs with the version as a
     # comment; Dependabot updates both.

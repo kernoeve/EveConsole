@@ -36,7 +36,7 @@ public class SdeViewModel : ReactiveObject
 
     private async Task<T> ReadAsync<T>(Func<AppDbContext, Task<T>> query)
     {
-        await _dbGate.WaitAsync();
+        await _dbGate.WaitAsync(CancellationToken.None);
         try { return await query(_db); }
         finally { _dbGate.Release(); }
     }
@@ -132,7 +132,7 @@ public class SdeViewModel : ReactiveObject
     {
         try
         {
-            await _hobo.EnsureSchemaAsync();
+            await _hobo.EnsureSchemaAsync(CancellationToken.None);
             await LoadStoredBuildAsync();
             await LoadHoboInfoAsync();
 
@@ -162,12 +162,12 @@ public class SdeViewModel : ReactiveObject
     {
         try
         {
-            var latest = await _sde.GetLatestBuildInfoAsync();
+            var latest = await _sde.GetLatestBuildInfoAsync(CancellationToken.None);
             if (latest is null) { LatestBuild = SettingsText.SdeUnavailable; return; }
 
             LatestBuild = FormatBuild(latest.BuildNumber, latest.ReleaseDate);
 
-            var stored = await ReadAsync(db => db.SdeBuildInfos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1));
+            var stored = await ReadAsync(db => db.SdeBuildInfos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1, CancellationToken.None));
             UpdateAvailable = stored is null || stored.BuildNumber != latest.BuildNumber;
 
             // Only here, where a real build number came back and was compared against ours.
@@ -196,12 +196,12 @@ public class SdeViewModel : ReactiveObject
     {
         try
         {
-            var meta = await _hobo.GetLatestMetaAsync();
+            var meta = await _hobo.GetLatestMetaAsync(CancellationToken.None);
             if (meta is null || meta.Revision == 0) { HoboLatest = SettingsText.SdeUnavailable; return; }
 
             HoboLatest = string.Format(SettingsText.SdeHoboRevision, meta.Revision);
 
-            var stored = await ReadAsync(db => db.HoboBuildInfos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1));
+            var stored = await ReadAsync(db => db.HoboBuildInfos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1, CancellationToken.None));
             HoboUpdateAvailable = stored is null
                 || (stored.Revision > 0 && stored.Revision != meta.Revision);
         }
@@ -215,7 +215,7 @@ public class SdeViewModel : ReactiveObject
 
     private async Task LoadStoredBuildAsync()
     {
-        var info = await ReadAsync(db => db.SdeBuildInfos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1));
+        var info = await ReadAsync(db => db.SdeBuildInfos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1, CancellationToken.None));
         LoadedBuild = info is null
             ? SettingsText.SdeNotImported
             : FormatBuild(info.BuildNumber, info.ReleaseDate);
@@ -226,7 +226,7 @@ public class SdeViewModel : ReactiveObject
 
     private async Task LoadHoboInfoAsync()
     {
-        var info = await ReadAsync(db => db.HoboBuildInfos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1));
+        var info = await ReadAsync(db => db.HoboBuildInfos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1, CancellationToken.None));
 
         // ⚠️ Revision 0 means "imported before the app recorded one", not "revision zero". Saying
         // that is better than printing a number nobody wrote.
@@ -244,7 +244,7 @@ public class SdeViewModel : ReactiveObject
 
     // True once the SDE has been imported at least once.
     public async Task<bool> IsSdeImportedAsync()
-        => await ReadAsync(db => db.SdeBuildInfos.AsNoTracking().AnyAsync(x => x.Id == 1));
+        => await ReadAsync(db => db.SdeBuildInfos.AsNoTracking().AnyAsync(x => x.Id == 1, CancellationToken.None));
 
     // Runs the SDE import followed by the Hoboleaks import, back to back. Used to
     // populate game data automatically the first time the application is launched.

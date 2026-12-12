@@ -87,6 +87,7 @@ public partial class StandingBuyOrderDialog : Window
         if (text.Length < 2) return;
 
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         try
@@ -131,6 +132,7 @@ public partial class StandingBuyOrderDialog : Window
         if (text.Length < 2) return;
 
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         try

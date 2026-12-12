@@ -45,8 +45,10 @@ public class SchedulerService(
 
     public void Stop()
     {
-        _cts?.Cancel();
-        _cts = null;
+        // Taken out first, so a second Stop finds nothing to cancel rather than a disposed source.
+        var cts = Interlocked.Exchange(ref _cts, null);
+        cts?.Cancel();
+        cts?.Dispose();
     }
 
     private async Task RunLoopAsync(CancellationToken ct)

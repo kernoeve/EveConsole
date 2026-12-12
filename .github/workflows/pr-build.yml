@@ -25,8 +25,10 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      # Locked mode: exactly the packages and content hashes packages.lock.json pins, or a failure.
+      # A PR that changes a PackageReference must bring the lock file a plain restore writes.
       - name: Restore
-        run: dotnet restore EveConsole.csproj
+        run: dotnet restore EveConsole.csproj --locked-mode
 
       - name: Build
         run: dotnet build EveConsole.csproj -c Release --no-restore
@@ -229,7 +231,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libvlc-dev
 
       - name: Restore
-        run: dotnet restore EveConsole.csproj
+        run: dotnet restore EveConsole.csproj --locked-mode
 
       - name: Build
         run: dotnet build EveConsole.csproj -c Release --no-restore
@@ -247,7 +249,7 @@ jobs:
       # SIGTERM (docker stop) says so and exits 0 inside the grace period. An exit by SIGKILL
       # (137) is a worker that ignored the signal and never released its lease.
       - name: Publish (self-contained linux-x64)
-        run: dotnet publish EveConsole.csproj -c Release -r linux-x64 --self-contained true -o publish-linux
+        run: dotnet publish EveConsole.csproj -c Release -r linux-x64 --self-contained true -p:RestoreLockedMode=true -o publish-linux
 
       # ⚠️ Every Linux build shipped without Piper until #163, and nothing noticed: the download
       # ran and logged success, but the files never reached the output. So this looks in the
@@ -326,7 +328,7 @@ jobs:
       - name: SQL typechecks on PostgreSQL and survives new SDE columns
         env:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
-        run: dotnet run --project tools/PgSqlCheck/PgSqlCheck.csproj -c Release -- --collisions .
+        run: dotnet run --project tools/PgSqlCheck/PgSqlCheck.csproj -c Release --property:RestoreLockedMode=true -- --collisions .
 
       # ⚠️ And intel on PostgreSQL, where several PCs write at once. Two writer processes insert chat lines while a
       # reader takes them by watermark as the parser does: a line committed out of id order is skipped for good, and
@@ -353,8 +355,11 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - name: Restore
+        run: dotnet restore EveConsole.csproj --locked-mode
+
       - name: Build
-        run: dotnet build EveConsole.csproj -c Release
+        run: dotnet build EveConsole.csproj -c Release --no-restore
 
       # The real App on a fresh data folder, Avalonia's headless platform with real drawing: the
       # main window has to open, and a secret has to come back out of the Keychain. Passing prints
@@ -400,7 +405,7 @@ jobs:
           pack="$version-ci.${{ github.run_number }}"
           echo "Packaging $pack"
           for rid in osx-arm64 osx-x64; do
-            dotnet publish EveConsole.csproj -c Release -r $rid --self-contained true -o publish-$rid
+            dotnet publish EveConsole.csproj -c Release -r $rid --self-contained true -p:RestoreLockedMode=true -o publish-$rid
             # CFBundleVersion is numbers only to macOS: the run goes on as a fourth part there.
             sed -e "s/@VERSION@/$version.${{ github.run_number }}/" -e "s/@SHORT_VERSION@/$version/" packaging/macos/Info.plist > Info-$rid.plist
             vpk pack --packId EveConsole --packTitle "EVE Console" --packVersion $pack \

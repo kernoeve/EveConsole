@@ -48,6 +48,8 @@ jobs:
       - name: Install Velopack CLI
         run: dotnet tool install -g vpk --version 1.2.161
 
+      # RestoreLockedMode, here and in every publish below: the restore takes exactly the packages
+      # and content hashes packages.lock.json pins, or fails, rather than resolve anything new.
       - name: Publish (self-contained win-x64)
         run: >
           dotnet publish EveConsole.csproj
@@ -56,6 +58,7 @@ jobs:
           --self-contained true
           -p:Version=${{ steps.version.outputs.version }}
           -p:OfficialRelease=true
+          -p:RestoreLockedMode=true
           -o publish
 
       # Pull the previous release so Velopack can generate a delta package (first run is a no-op).
@@ -174,6 +177,7 @@ jobs:
           --self-contained true
           -p:Version=${{ needs.build.outputs.version }}
           -p:OfficialRelease=true
+          -p:RestoreLockedMode=true
           -o publish-linux
 
       # The plain tarball: extract anywhere and run. No install step, no update mechanism —
@@ -277,7 +281,7 @@ jobs:
         run: |
           for rid in osx-arm64 osx-x64; do
             dotnet publish EveConsole.csproj -c Release -r $rid --self-contained true \
-                           -p:Version=$VERSION -p:OfficialRelease=true -o publish-$rid
+                           -p:Version=$VERSION -p:OfficialRelease=true -p:RestoreLockedMode=true -o publish-$rid
             vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ github.token }} \
                                 --channel $rid --outputDir releases-$rid || true
             sed -e "s/@VERSION@/$VERSION/" -e "s/@SHORT_VERSION@/${VERSION%%-*}/" packaging/macos/Info.plist > Info-$rid.plist

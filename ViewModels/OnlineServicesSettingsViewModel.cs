@@ -71,7 +71,7 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
     {
         try
         {
-            var account = await _online.AccountAsync();
+            var account = await _online.AccountAsync(CancellationToken.None);
             IsSignedIn = account is not null;
             Usage = "";
 
@@ -83,10 +83,10 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
 
             Status = string.Format(SettingsText.OnlineSignedInAs, account.CharacterName);
 
-            var usage = await _online.UsageAsync();
+            var usage = await _online.UsageAsync(CancellationToken.None);
 
             // The key may have been refused just now, which signs this database out.
-            if (await _online.AccountAsync() is null)
+            if (await _online.AccountAsync(CancellationToken.None) is null)
             {
                 IsSignedIn = false;
                 Status = SettingsText.OnlineNotSignedIn;
@@ -129,7 +129,7 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
 
     private async Task SignOutAsync()
     {
-        await _online.SignOutAsync();
+        await _online.SignOutAsync(CancellationToken.None);
         await RefreshAsync();
     }
 

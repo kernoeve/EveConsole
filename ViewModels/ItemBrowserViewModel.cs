@@ -1202,6 +1202,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     private async Task LoadAssetsAsync(int typeId)
     {
         _assetsCts.Cancel();
+        _assetsCts.Dispose();
         _assetsCts = new CancellationTokenSource();
         var ct    = _assetsCts.Token;
         var scope = _assetScope;
@@ -1689,9 +1690,9 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         {
             // The tree is built once and keeps its names, so it waits for them first (at once in
             // English). Its nodes carry the names shown; everything is found by id.
-            await SdeNames.EnsureLoadedAsync();
+            await SdeNames.EnsureLoadedAsync(CancellationToken.None);
 
-            var groups = await _db.SdeMarketGroups.AsNoTracking().ToListAsync();
+            var groups = await _db.SdeMarketGroups.AsNoTracking().ToListAsync(CancellationToken.None);
 
             // Everything published, market group or not. Search runs off this list, and
             // restricting it to items with a market group made a large class of real items
@@ -1701,7 +1702,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
             var allPublished = await _db.SdeTypes.AsNoTracking()
                 .Where(t => t.Published)
                 .Select(t => new TypeSummary(t.TypeId, t.Name, t.MarketGroupId))
-                .ToListAsync();
+                .ToListAsync(CancellationToken.None);
 
             _allTypes = allPublished;
 
@@ -1888,7 +1889,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     public async Task LoadQuickbarAsync()
     {
         if (_dbFactory is null) return;
-        try { await ShowQuickbarAsync(await ItemQuickbar.LoadAsync(_dbFactory)); }
+        try { await ShowQuickbarAsync(await ItemQuickbar.LoadAsync(_dbFactory, CancellationToken.None)); }
         catch (Exception ex) { Status = string.Format(CommonText.ErrorWithMessage, ex.Message); }
     }
 
@@ -1898,7 +1899,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         if (_dbFactory is null) return false;
         try
         {
-            var (root, changed) = await ItemQuickbar.ChangeAsync(_dbFactory, change);
+            var (root, changed) = await ItemQuickbar.ChangeAsync(_dbFactory, change, CancellationToken.None);
             await ShowQuickbarAsync(root);
             return changed;
         }
@@ -1916,12 +1917,12 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         var english = new Dictionary<int, string>();
         if (ids.Count > 0 && _dbFactory is not null)
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
+            await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
             english = await db.SdeTypes.AsNoTracking()
                 .Where(t => ids.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
+                .ToDictionaryAsync(t => t.TypeId, t => t.Name, CancellationToken.None);
         }
-        await SdeNames.EnsureLoadedAsync();
+        await SdeNames.EnsureLoadedAsync(CancellationToken.None);
 
         IEnumerable<QuickbarNodeVm> Nodes(IEnumerable<QuickbarEntry> entries)
             => entries.Select(e =>
@@ -2137,7 +2138,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     public async Task LoadHistoryRegionsAsync()
     {
         var regions = await _db.PriceHistoryRegions
-            .OrderBy(r => r.RegionName).ToListAsync();
+            .OrderBy(r => r.RegionName).ToListAsync(CancellationToken.None);
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -2659,13 +2660,13 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
                         && c.IsEnabled)
             .OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
             .Select(c => new { c.Id, c.LocationName, c.Method, c.LocationId })
-            .ToListAsync();
+            .ToListAsync(CancellationToken.None);
 
         // Each source named as Settings names it: a region or station left as picked in the
         // interface language. Own context: this runs alongside the tab loads, which use _db.
         Dictionary<long, string> places;
-        await using (var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync())
-            places = await MarketSourceNames.PlacesAsync(owned ?? _db, rows.Select(c => c.LocationId));
+        await using (var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(CancellationToken.None))
+            places = await MarketSourceNames.PlacesAsync(owned ?? _db, rows.Select(c => c.LocationId), CancellationToken.None);
         var configs = rows.Select(c => new MarketConfigOption
         {
             Id           = c.Id,
@@ -2703,6 +2704,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     {
         var cts  = new CancellationTokenSource();
         _ordersCts.Cancel();
+        _ordersCts.Dispose();
         _ordersCts = cts;
         var ct = cts.Token;
 

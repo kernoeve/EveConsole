@@ -58,7 +58,7 @@ public sealed class TtsService : IDisposable
                                Func<CancellationToken, Task<bool>> isAvailable,
                                Action stop, Action<float> setVolume, Action dispose,
                                Func<string, CancellationToken, Task<Func<CancellationToken, Task>>>? prepare = null,
-                               Func<TimeSpan?>? lastSynthesis = null)
+                               Func<TimeSpan?>? lastSynthesis = null) : IDisposable
     {
         public VoiceProfile Profile { get; } = profile;
         public Task SpeakAsync(string text, CancellationToken ct) => speak(text, ct);
@@ -193,7 +193,7 @@ public sealed class TtsService : IDisposable
     public AppErrorLogger? Errors { get; set; }
     private readonly HashSet<string> _reported = [];
 
-    private readonly CancellationTokenSource _lifetime = new();
+    private readonly CancellationTokenSource _lifetime = new(); // NOSONAR - cancelled in Dispose; the watcher reads its Token when it starts, so it is left undisposed, holding no handle or timer
     private Task? _watcher;
 
     public void Configure(AgentSettings s)
@@ -232,7 +232,7 @@ public sealed class TtsService : IDisposable
         _kokoro.Configure(profiles.FirstOrDefault(p => p.Provider == TtsProvider.Kokoro)?.KokoroVoice ?? "af_heart");
         ApplyVolume();
         if (rebuilt) _selection = SelectFirstAsync();
-        _watcher ??= Task.Run(() => WatchPreferredAsync(_lifetime.Token));
+        _watcher ??= Task.Run(() => WatchPreferredAsync(_lifetime.Token), CancellationToken.None);
     }
 
     /// <summary>
@@ -247,7 +247,7 @@ public sealed class TtsService : IDisposable
 
         var chosen = 0;
         for (var i = 0; i < voices.Length; i++)
-            if (await SafeAvailableAsync(voices[i]))
+            if (await SafeAvailableAsync(voices[i], CancellationToken.None))
             {
                 chosen = i;
                 break;
@@ -350,7 +350,7 @@ public sealed class TtsService : IDisposable
     /// <summary>The making of a line's audio, started now if it has not been.</summary>
     private Task<Prepared> Preparing(Line line)
     {
-        lock (_queueGate) return line.Preparation ??= Task.Run(() => PrepareLineAsync(line));
+        lock (_queueGate) return line.Preparation ??= Task.Run(() => PrepareLineAsync(line), CancellationToken.None);
     }
 
     /// <summary>A line leaves the waiting list as it starts to play — or is dropped — and the line
@@ -505,7 +505,7 @@ public sealed class TtsService : IDisposable
         for (var i = 0; i < voices.Length; i++)
         {
             if (i == failed || Stale(generation)) continue;
-            if (!await SafeAvailableAsync(voices[i])) continue;
+            if (!await SafeAvailableAsync(voices[i], CancellationToken.None)) continue;
 
             string previous, current;
             lock (_state)

@@ -217,7 +217,7 @@ public class IndustryBrowserViewModel : ReactiveObject
                                 System.Globalization.CultureInfo.InvariantCulture, out var chance))
             return null;
 
-        try { return await _invention.OutcomeOfJobAsync((int)invented, installer, chance); }
+        try { return await _invention.OutcomeOfJobAsync((int)invented, installer, chance, CancellationToken.None); }
         catch (OperationCanceledException) { throw; }
         catch (Exception) { return null; }   // a label beside a job, not worth failing the panel for
     }
@@ -263,6 +263,7 @@ public class IndustryBrowserViewModel : ReactiveObject
                                   string? owner)
     {
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         StatusText = CommonText.Loading;

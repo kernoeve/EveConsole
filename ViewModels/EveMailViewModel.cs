@@ -211,7 +211,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
     public EveMailCharacterOption? SelectedChar
     {
         get => _selectedChar;
-        set { this.RaiseAndSetIfChanged(ref _selectedChar, value); _ = LoadMailsAsync(); }
+        set { this.RaiseAndSetIfChanged(ref _selectedChar, value); _ = LoadMailsAsync(ct: CancellationToken.None); }
     }
 
     /// <summary>In Sent, a row leads with who the mail went to rather than who sent it.</summary>
@@ -222,7 +222,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
     public EveMailFolderVm? SelectedFolder
     {
         get => _selectedFolder;
-        set { this.RaiseAndSetIfChanged(ref _selectedFolder, value); if (!_suppressFolderLoad) _ = LoadMailsAsync(); }
+        set { this.RaiseAndSetIfChanged(ref _selectedFolder, value); if (!_suppressFolderLoad) _ = LoadMailsAsync(ct: CancellationToken.None); }
     }
 
     private EveMailRowVm? _selectedMail;
@@ -310,7 +310,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
         if (Interlocked.Exchange(ref _counting, 1) == 1) return;
         try
         {
-            var count = await Task.Run(() => _svc.CountUnreadAsync());
+            var count = await Task.Run(() => _svc.CountUnreadAsync(CancellationToken.None), CancellationToken.None);
             await Dispatcher.UIThread.InvokeAsync(() => UnreadCount = count);
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.Data.Common.DbException or Microsoft.EntityFrameworkCore.DbUpdateException)
@@ -348,7 +348,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
         _timer = new DispatcherTimer { Interval = UnreadRecount };
         _timer.Tick += (_, _) =>
         {
-            _ = LoadMailsAsync(quiet: true);
+            _ = LoadMailsAsync(quiet: true, CancellationToken.None);
             _ = RecountUnreadAsync();
         };
         _timer.Start();
@@ -395,7 +395,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
 
         // Auto-select All Characters once the first character arrives
         if (_selectedChar?.IsAllCharacters == true && Mails.Count == 0)
-            _ = LoadMailsAsync();
+            _ = LoadMailsAsync(ct: CancellationToken.None);
     }
 
     /// <param name="quiet">A background refresh: no spinner, no "Loading…", and nothing on
@@ -528,7 +528,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
             SelectedFolder = Folders.First(f => f.LabelId == EveMailService.UnreadFolder);
         }
         finally { _suppressFolderLoad = false; }
-        _ = LoadMailsAsync();
+        _ = LoadMailsAsync(ct: CancellationToken.None);
     }
 
     private void RebuildFolders(List<EveMailLabelOption> customLabels)
@@ -596,7 +596,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
             // corp mail used to wait to be opened twenty times.
             if (!mail.IsRead)
             {
-                await _svc.MarkReadAsync(mail.UnreadCharIds.Count > 0 ? mail.UnreadCharIds : [mail.CharId], mail.MailId);
+                await _svc.MarkReadAsync(mail.UnreadCharIds.Count > 0 ? mail.UnreadCharIds : [mail.CharId], mail.MailId, CancellationToken.None);
                 mail.MarkAsRead();
                 _ = RecountUnreadAsync();
             }
@@ -674,7 +674,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
         }
 
         // The stored body is EVE's markup; the compose box is plain text.
-        var original = EveMailMarkup.ToPlainText(await _svc.GetRawBodyAsync(mail.CharId, mail.MailId));
+        var original = EveMailMarkup.ToPlainText(await _svc.GetRawBodyAsync(mail.CharId, mail.MailId, CancellationToken.None));
 
         var quote = "\n\n\n"
                   + "--------------------------------\n"
@@ -705,9 +705,9 @@ public class EveMailViewModel : ReactiveObject, IDisposable
         StatusText = CommsText.MailSending;
         try
         {
-            var (ok, err) = await _svc.SendMailAsync(result.FromCharId, result.Subject, result.Body, result.Recipients);
+            var (ok, err) = await _svc.SendMailAsync(result.FromCharId, result.Subject, result.Body, result.Recipients, CancellationToken.None);
             StatusText = ok ? CommsText.MailSent : string.Format(CommsText.MailSendFailed, err);
-            if (ok) _ = LoadMailsAsync(quiet: true);   // the same list, with the sent mail in it
+            if (ok) _ = LoadMailsAsync(quiet: true, CancellationToken.None);   // the same list, with the sent mail in it
         }
         catch (Exception ex)
         {

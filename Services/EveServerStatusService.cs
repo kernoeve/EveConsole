@@ -109,7 +109,7 @@ public sealed class EveServerStatusService(
         if (_cts is not null) return;
         _cts     = new CancellationTokenSource();
         esi.GatewayFailure += OnGatewayFailure;
-        _runTask = Task.Run(() => RunAsync(_cts.Token));
+        _runTask = Task.Run(() => RunAsync(_cts.Token), _cts.Token);
     }
 
     /// <summary>A 5xx from a data call: the first strike, a check at once, and a stand-down
@@ -135,7 +135,9 @@ public sealed class EveServerStatusService(
         _consecutiveFailures = Math.Max(_consecutiveFailures, 1);
         if (now - _lastPromptedCheck < PromptGap) return;
         _lastPromptedCheck = now;
-        _ = Task.Run(() => CheckOnceAsync(_cts?.Token ?? CancellationToken.None));
+        // The token is taken now, not when the task starts: StopAsync disposes the source.
+        var ct = _cts?.Token ?? CancellationToken.None;
+        _ = Task.Run(() => CheckOnceAsync(ct), ct);
     }
 
     public async Task StopAsync()
@@ -147,6 +149,7 @@ public sealed class EveServerStatusService(
         if (_runTask is not null)
             try { await _runTask; } catch (OperationCanceledException) { }
 
+        _cts?.Dispose();
         _cts     = null;
         _runTask = null;
     }

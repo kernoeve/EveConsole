@@ -312,7 +312,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
         SummaryLoading = true;
         try
         {
-            var rows = await _summary.LoadAsync();
+            var rows = await _summary.LoadAsync(CancellationToken.None);
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 SummaryRows.Clear();
@@ -513,6 +513,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
     private async Task LoadCharacterDataAsync(Character character)
     {
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
 

@@ -75,10 +75,10 @@ public sealed class WorklistStructuresViewModel : ReactiveObject
     {
         var corps = await Task.Run(async () =>
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
+            await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
             return await db.Corporations.AsNoTracking()
-                .Select(c => new { Id = (long)c.Id, c.Name }).ToListAsync();
-        });
+                .Select(c => new { Id = (long)c.Id, c.Name }).ToListAsync(CancellationToken.None);
+        }, CancellationToken.None);
         var chosen = _settings.StructureCorporations;
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -172,7 +172,7 @@ public sealed class WorklistStructuresViewModel : ReactiveObject
         {
             await write();
             RefreshSoon();
-        });
+        }, CancellationToken.None);
     }
 
     private CancellationTokenSource? _pending;
@@ -187,6 +187,6 @@ public sealed class WorklistStructuresViewModel : ReactiveObject
             try { await Task.Delay(TimeSpan.FromSeconds(2), cts.Token); }
             catch (OperationCanceledException) { return; }
             if (StructuresChanged is { } refresh) await Dispatcher.UIThread.InvokeAsync(refresh);
-        });
+        }, CancellationToken.None);
     }
 }

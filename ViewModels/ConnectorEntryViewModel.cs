@@ -276,14 +276,14 @@ public class ConnectorEntryViewModel : ReactiveObject
         {
             // One save at a time: two quick clicks never interleave. Each sends the boxes as they are when its
             // turn comes, so the last one carries every click.
-            await _choiceGate.WaitAsync();
+            await _choiceGate.WaitAsync(CancellationToken.None);
             try
             {
                 ChoiceMessage = "";
                 var result = await _connector.SaveChoicesAsync(Id,
                     CorporationOptions.Where(o => o.IsChecked).Select(o => o.Id).ToList(),
                     AllianceOptions.Where(o => o.IsChecked).Select(o => o.Id).ToList(),
-                    FunctionOptions.Where(o => o.IsChecked).Select(o => o.Function).ToList());
+                    FunctionOptions.Where(o => o.IsChecked).Select(o => o.Function).ToList(), CancellationToken.None);
                 if (!result.Ok)
                 {
                     ChoiceMessage   = result.Message;
@@ -362,7 +362,7 @@ public class ConnectorEntryViewModel : ReactiveObject
         {
             // The buttons are hidden while busy, and the sign-out can wait until the request times out.
             Status = SettingsText.ConnectorDisconnecting;
-            await _connector.DisconnectAsync(Id);
+            await _connector.DisconnectAsync(Id, CancellationToken.None);
             await _reload();
             Status = "";
         }
@@ -379,7 +379,7 @@ public class ConnectorEntryViewModel : ReactiveObject
         try
         {
             Status = SettingsText.ConnectorRefreshing;
-            var result = await _connector.RefreshAsync(Id);
+            var result = await _connector.RefreshAsync(Id, CancellationToken.None);
             await _reload();
             Status = Unsaid(result.Message);
         }

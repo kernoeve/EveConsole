@@ -30,7 +30,7 @@ public sealed class WindowsServiceHost : ServiceBase
     public const string DisplayName = "EVE Console background worker";
 
     private readonly Func<CancellationToken, int> _run;
-    private readonly CancellationTokenSource      _stopping = new();
+    private readonly CancellationTokenSource      _stopping = new(); // NOSONAR - lives as long as the service process; the worker thread may still hold it after OnStop stops waiting
     private Thread?                               _worker;
 
     /// <param name="run">
