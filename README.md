@@ -18,6 +18,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/github/license/kernoeve/EveConsole" alt="License"></a>
   <a href="https://github.com/kernoeve/EveConsole/actions/workflows/codeql.yml"><img src="https://github.com/kernoeve/EveConsole/actions/workflows/codeql.yml/badge.svg?branch=develop" alt="CodeQL"></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/kernoeve/EveConsole"><img src="https://api.scorecard.dev/projects/github.com/kernoeve/EveConsole/badge" alt="OpenSSF Scorecard"></a>
+  <a href="https://www.bestpractices.dev/projects/18039"><img src="https://www.bestpractices.dev/projects/18039/badge" alt="OpenSSF Best Practices"></a>
   <a href="https://sonarcloud.io/summary/overall?id=kernoeve_EveConsole"><img src="https://sonarcloud.io/api/project_badges/measure?project=kernoeve_EveConsole&metric=sqale_rating" alt="Maintainability"></a>
   <a href="https://sonarcloud.io/component_measures?id=kernoeve_EveConsole&metric=coverage"><img src="https://sonarcloud.io/api/project_badges/measure?project=kernoeve_EveConsole&metric=coverage" alt="Coverage"></a>
 </p>

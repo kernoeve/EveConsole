@@ -5,8 +5,9 @@ https://www.bestpractices.dev (sign in with GitHub, "Get Your Badge Now!", proje
 https://github.com/kernoeve/EveConsole). Each line is the criterion, the suggested answer and the
 justification to paste. Review before submitting: the form asks you to confirm each one.
 
-Once the badge is granted, its id goes into the README badge row and Scorecard's
-CII-Best-Practices check picks it up on its next run.
+The project is entry 18039 (https://www.bestpractices.dev/projects/18039, edit at
+https://www.bestpractices.dev/en/projects/18039/passing/edit); its badge is in the README, and
+Scorecard's CII-Best-Practices check reads the level on its next run.
 
 ## Basics
 

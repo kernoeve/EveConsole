@@ -24,9 +24,6 @@ public enum PlacementNoticeKind
     /// <summary>The client isn't in Fixed Window mode, so it is left alone.</summary>
     NotFixedWindow,
 
-    /// <summary>The character's position is held by another logged-in character.</summary>
-    PositionInUse,
-
     /// <summary>A logged-in character is in no group on this desktop.</summary>
     CharacterHasNoPosition,
 
@@ -275,13 +272,10 @@ public sealed class ClientPlacementEngine
         if (c.MonitorKey == position.MonitorKey && c.AreaId == position.AreaId) return;
         if (CellRect(position.MonitorKey, position.AreaId) is not { } target) return;
 
-        var holder = Holder(position.MonitorKey, position.AreaId);
-        if (holder is { } other && CharacterIn(_clients[other].Title) != null)
-        {
-            step.Notices.Add(new PlacementNotice(PlacementNoticeKind.PositionInUse, handle, character));
-            return;
-        }
-
+        // A group's characters share its place: with more accounts than room on the monitors, they
+        // stack at the same size and the user switches between them. Only a client still at login
+        // is moved out of the way.
+        var holder = Holder(position.MonitorKey, position.AreaId, atLoginOnly: true);
         var (fromMonitor, fromArea) = (c.MonitorKey, c.AreaId);
         Send(handle, c, position.MonitorKey, new PlacedClient(position.AreaId, target), step, now);
         if (holder is not { } waiting) return;
@@ -321,10 +315,12 @@ public sealed class ClientPlacementEngine
         }
     }
 
-    private long? Holder(string monitorKey, string areaId)
+    /// <summary>A client holding the cell; with <paramref name="atLoginOnly"/>, only one still at its login screen.</summary>
+    private long? Holder(string monitorKey, string areaId, bool atLoginOnly = false)
     {
         foreach (var (handle, c) in _clients)
-            if (c.MonitorKey == monitorKey && c.AreaId == areaId) return handle;
+            if (c.MonitorKey == monitorKey && c.AreaId == areaId && (!atLoginOnly || CharacterIn(c.Title) == null))
+                return handle;
         return null;
     }
 

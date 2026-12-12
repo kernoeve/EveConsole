@@ -321,9 +321,6 @@
   <data name="NoticeNotFixed" xml:space="preserve">
     <value>{0} 不是“固定窗口”模式，因此未作调整。请在游戏设置中更改其窗口模式。</value>
   </data>
-  <data name="NoticeInUse" xml:space="preserve">
-    <value>{0}：其位置已被另一个已登录的角色占用，因此保持原位。</value>
-  </data>
   <data name="NoticeNoPosition" xml:space="preserve">
     <value>{0} 已登录，但不在任何分组中，且其所在显示器上没有空闲的客户端位置。请将其添加到某个客户端位置。</value>
   </data>

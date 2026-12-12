@@ -321,9 +321,6 @@
   <data name="NoticeNotFixed" xml:space="preserve">
     <value>{0}: окно не в режиме «Фиксированное окно», поэтому его не трогали. Смените режим окна в настройках игры.</value>
   </data>
-  <data name="NoticeInUse" xml:space="preserve">
-    <value>{0}: это место занято другим персонажем в игре, поэтому окно осталось где было.</value>
-  </data>
   <data name="NoticeNoPosition" xml:space="preserve">
     <value>{0}: персонаж в игре, но не входит ни в одну группу, а свободного места клиента на его мониторе нет. Добавьте его к месту клиента.</value>
   </data>
