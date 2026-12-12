@@ -124,6 +124,12 @@ jobs:
       - name: Worklist buy list check
         run: dotnet run --project tools/WorklistBuyListCheck/WorklistBuyListCheck.csproj -c Release
 
+      # ⚠️ Does the haul plan still move the right things? A plan that draws a station below its own
+      # need, hauls what is already in transit, or ranks a far source over a near one still looks
+      # like a list of trips. Constructed map, stock, jobs and settings on a throwaway SQLite file.
+      - name: Logistics generator check
+        run: dotnet run --project tools/LogisticsGeneratorCheck/LogisticsGeneratorCheck.csproj -c Release
+
       # ⚠️ Does a Buy listing that takes only what is needed still ask for the right amount? Open
       # offers left out of the need, the figures shown when the posting hides them, or a change of
       # need the site never hears of. Constructed figures: no database, no site, no mail.
