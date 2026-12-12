@@ -121,7 +121,7 @@ public sealed class KokoroTtsService : IDisposable
                     KokoroVoiceManager.LoadVoicesFromPath(VoicesDir);
                 }
                 _tts = new KokoroSharp.Utilities.KokoroWavSynthesizer(await EnsureModelAsync(), null);
-            });
+            }, CancellationToken.None);
         }
     }
 
@@ -196,8 +196,11 @@ public sealed class KokoroTtsService : IDisposable
         // speech queue for ever; and on the queue's pool thread, so nothing else waits with it.
         if (_tts is null)
         {
-            try { LoadAsync().Wait(TimeSpan.FromSeconds(120)); }
+            try { LoadAsync().Wait(TimeSpan.FromSeconds(120), ct); }
             catch { /* the load's own failure, reported below */ }
+
+            // Stopped while waiting: nothing to say, and no failure either.
+            if (ct.IsCancellationRequested) return;
 
             // ⚠️ Thrown, not returned: TtsService records a throw as a failed utterance. A plain
             // return was recorded as speech that worked, and the only sign of a voice that could

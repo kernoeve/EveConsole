@@ -98,6 +98,7 @@ public sealed record JumpRoute(
 /// Plans capital jump routes: which systems to jump through, how far each leg is, and what it
 /// costs in isotopes.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class JumpPlannerService
 {
     /// <summary>Metres in a light year. Positions in the SDE are metres.</summary>
@@ -264,10 +265,12 @@ public sealed class JumpPlannerService
 
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
 
+        #pragma warning disable CA1311, CA1862 // EF Core translates ToLower and the one-argument Contains to SQL; the culture and StringComparison overloads do not translate.
         var systems = shownIds.Count == 0
             ? db.SdeSolarSystems.AsNoTracking().Where(s => s.Name.ToLower().Contains(needle))
             : db.SdeSolarSystems.AsNoTracking()
                 .Where(s => s.Name.ToLower().Contains(needle) || shownIds.Contains(s.SolarSystemId));
+        #pragma warning restore CA1311, CA1862
 
         var hits = await (
             from s in systems

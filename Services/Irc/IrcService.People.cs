@@ -348,11 +348,13 @@ public sealed partial class IrcService
     private void NotePicture(IrcSession session, IReadOnlyList<string> persons, string url)
     {
         if (avatars is null) return;
-        if (url.Length == 0) { _ = avatars.NoteAsync(AvatarServiceName, session.Server.Id, persons, "", () => Task.FromResult<byte[]?>(null)); return; }
+        if (url.Length == 0) { _ = avatars.NoteAsync(AvatarServiceName, session.Server.Id, persons, "", () => Task.FromResult<byte[]?>(null), ct: CancellationToken.None); return; }
         if (!IsPictureLink(url)) return;
 
         // The link's own hash says whether it changed: a new link is fetched, the same one is not.
-        var hash = Convert.ToHexStringLower(SHA1.HashData(Encoding.UTF8.GetBytes(url)));
-        _ = avatars.NoteAsync(AvatarServiceName, session.Server.Id, persons, hash, () => WebPictures.FetchAsync(url, CancellationToken.None));
+        #pragma warning disable CA5350 // Only a key in the avatar cache, which XMPP (XEP-0153) and Mumble key by SHA-1; it protects nothing.
+        var hash = Convert.ToHexStringLower(SHA1.HashData(Encoding.UTF8.GetBytes(url))); // NOSONAR - an avatar cache key, keyed by SHA-1 as XEP-0153 and Mumble do
+        #pragma warning restore CA5350
+        _ = avatars.NoteAsync(AvatarServiceName, session.Server.Id, persons, hash, () => WebPictures.FetchAsync(url, CancellationToken.None), ct: CancellationToken.None);
     }
 }

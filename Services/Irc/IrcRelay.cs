@@ -76,7 +76,7 @@ public sealed partial class IrcService
 
     private void Tell(string what, int server = 0, long id = 0, string conversation = "", string nick = "", bool on = false)
     {
-        if (Relays) _ = signals!.PublishAsync(JsonSerializer.Serialize(new IrcSignal(SignalKind, what, server, id, conversation, nick, on)));
+        if (Relays) _ = signals!.PublishAsync(JsonSerializer.Serialize(new IrcSignal(SignalKind, what, server, id, conversation, nick, on)), CancellationToken.None);
     }
 
     // ── Becoming the worker, and stopping ─────────────────────────────────────
@@ -122,7 +122,7 @@ public sealed partial class IrcService
     {
         if (!_isWorker) return;
 
-        if (_workerRun is { } run) await run.CancelAsync();
+        if (_workerRun is { } run) { await run.CancelAsync(); run.Dispose(); }
         _workerRun = null;
 
         await Task.WhenAll(Sessions.Select(DisconnectHereAsync));
@@ -131,8 +131,8 @@ public sealed partial class IrcService
 
         try
         {
-            await using (var db = await dbFactory.CreateDbContextAsync())
-                await db.IrcLiveStates.ExecuteDeleteAsync();
+            await using (var db = await dbFactory.CreateDbContextAsync(CancellationToken.None))
+                await db.IrcLiveStates.ExecuteDeleteAsync(CancellationToken.None);
             foreach (var session in Sessions) Tell("live", session.Server.Id);
         }
         catch (Exception e) { errors.Log(nameof(IrcService), "stand down", e); }
@@ -153,7 +153,7 @@ public sealed partial class IrcService
         foreach (var session in Sessions) await RefreshLiveAsync(session.Server.Id, ct);
 
         _watchRun?.Cancel();
-        _watchRun = new CancellationTokenSource();
+        _watchRun = new CancellationTokenSource(); // NOSONAR - StopAsync and BecomeWorkerAsync cancel it from other threads; a disposed one would throw there, and it holds no handle or timer
         _ = WatchWorkerAsync(_watchRun.Token);
     }
 
@@ -298,7 +298,7 @@ public sealed partial class IrcService
                     break;
 
                 case "typeout" when _isWorker:
-                    if (SessionOf(signal.Server) is { } writing) await SendTypingAsync(writing, signal.Conversation, signal.On);
+                    if (SessionOf(signal.Server) is { } writing) await SendTypingAsync(writing, signal.Conversation, signal.On, CancellationToken.None);
                     break;
 
                 case "unread":
@@ -351,10 +351,10 @@ public sealed partial class IrcService
 
         _ = Task.Run(async () =>
         {
-            await Task.Delay(200);
+            await Task.Delay(200, CancellationToken.None);
             Interlocked.Exchange(ref _quietMessageTold, 0);
             Tell("msg");
-        });
+        }, CancellationToken.None);
     }
 
     private async Task MessageSignalAsync(long id, bool sound)
@@ -371,8 +371,8 @@ public sealed partial class IrcService
             // Found by an earlier look, before this arrived. The message has been shown, but its sound has not.
             if (alreadyDelivered)
             {
-                await using var db = await dbFactory.CreateDbContextAsync();
-                if (await db.IrcMessages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id) is { } row) AlertArrived?.Invoke(row);
+                await using var db = await dbFactory.CreateDbContextAsync(CancellationToken.None);
+                if (await db.IrcMessages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id, CancellationToken.None) is { } row) AlertArrived?.Invoke(row);
             }
         }
 
@@ -715,24 +715,24 @@ public sealed partial class IrcService
     /// </summary>
     private void PostToWorker(int serverId, string kind, CommandArgs args)
     {
-        var turn = _addGate.WaitAsync();
+        var turn = _addGate.WaitAsync(CancellationToken.None);
         _ = Task.Run(async () =>
         {
             await turn;
             try
             {
-                await using var db = await dbFactory.CreateDbContextAsync();
+                await using var db = await dbFactory.CreateDbContextAsync(CancellationToken.None);
                 db.IrcCommands.Add(new IrcCommand
                 {
                     ServerId = serverId, Kind = kind, Args = JsonSerializer.Serialize(args),
                     CreatedUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
                 });
-                await db.SaveChangesAsync();
+                await db.SaveChangesAsync(CancellationToken.None);
                 Tell("cmd");
             }
             catch (Exception e) { errors.Log(nameof(IrcService), $"ask for {kind}", e); }
             finally { _addGate.Release(); }
-        });
+        }, CancellationToken.None);
     }
 
     /// <summary>
@@ -840,6 +840,7 @@ public sealed partial class IrcService
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { error = "The background process is stopping."; }
         catch (Exception e) { error = e.Message; }
 
+        // The answer is written even when stopping, so whoever asked is not left waiting.
         try
         {
             var id = command.Id;
@@ -847,7 +848,7 @@ public sealed partial class IrcService
             await db.IrcCommands.Where(c => c.Id == id).ExecuteUpdateAsync(u => u
                 .SetProperty(c => c.State, CommandDone)
                 .SetProperty(c => c.Result, result)
-                .SetProperty(c => c.Error, error));
+                .SetProperty(c => c.Error, error), CancellationToken.None);
             Tell("done", id: id);
         }
         catch (Exception e) { errors.Log(nameof(IrcService), "answer what was asked", e); }

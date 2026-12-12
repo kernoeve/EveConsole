@@ -168,8 +168,10 @@ public class GameLogViewerViewModel : ReactiveObject
             // OccurredAt is an ISO-8601 string precisely so this comparison translates
             // to SQL — a DateTimeOffset column could not be filtered here at all.
             var q = db.GameLogEvents.AsNoTracking().AsQueryable();
+#pragma warning disable CA1309 // In the database: EF Core translates only the two-argument string.Compare.
             if (fromIso is not null) q = q.Where(e => string.Compare(e.OccurredAt, fromIso) >= 0);
             if (thruIso is not null) q = q.Where(e => string.Compare(e.OccurredAt, thruIso) < 0);
+#pragma warning restore CA1309
 
             // Type list reflects what's actually in the chosen window.
             var kinds = await q.Select(e => e.Kind).Distinct().OrderBy(k => k).ToListAsync();

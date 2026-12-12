@@ -215,7 +215,11 @@ public class WalletDivisionRowVm
 public class WalletViewModel : ReactiveObject, IDisposable
 {
     private readonly ToolLife _life = new();
-    public void Dispose() => _life.Dispose();
+    public void Dispose()
+    {
+        _life.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly AppErrorLogger _errorLogger;

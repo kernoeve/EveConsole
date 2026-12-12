@@ -10,6 +10,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.Views;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "A window ends in OnClosed, not Dispose; the search token source holds no unmanaged resources.")]
 public partial class StandingProjectDialog : Window
 {
     private readonly CorpActivityService _service;
@@ -64,7 +66,7 @@ public partial class StandingProjectDialog : Window
     private async Task LoadAlliancesAsync(int? selectId)
     {
         List<(long Id, string Name)> rows;
-        try   { rows = await _service.GetTrackedAlliancesAsync(); }
+        try   { rows = await _service.GetTrackedAlliancesAsync(CancellationToken.None); }
         catch { rows = []; }
 
         AllianceCombo.ItemsSource = rows.Select(a => new AllianceRow(a.Id, a.Name)).ToList();
@@ -179,6 +181,7 @@ public partial class StandingProjectDialog : Window
         if (text.Length < 2) return;
 
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         try
@@ -216,6 +219,7 @@ public partial class StandingProjectDialog : Window
         if (text.Length < 2) return;
 
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         try
@@ -252,6 +256,7 @@ public partial class StandingProjectDialog : Window
         if (text.Length < 2) return;
 
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         try
@@ -289,6 +294,7 @@ public partial class StandingProjectDialog : Window
         if (text.Length < 2) return;
 
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         try
@@ -326,6 +332,7 @@ public partial class StandingProjectDialog : Window
         if (text.Length < 2) return;
 
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         try

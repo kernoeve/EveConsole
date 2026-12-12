@@ -31,6 +31,8 @@ public static class MachineConfig
 
     public static string FilePath => Path.Combine(Folder, "service.json");
 
+    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
+
     private sealed class Data
     {
         /// <summary>Base64 of the DPAPI (LocalMachine) blob holding the whole connection string,
@@ -129,7 +131,7 @@ public static class MachineConfig
             ChatLogDirs = chatLogDirs,
         };
 
-        File.WriteAllText(FilePath, JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true }));
+        File.WriteAllText(FilePath, JsonSerializer.Serialize(payload, Indented));
     }
 
     /// <summary>Removes it, so uninstalling the service leaves no copy of the credential behind.</summary>

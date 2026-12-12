@@ -568,10 +568,10 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
     {
         DetailOutputLevels.IsVisible = false;
 
-        NumberText.TryParse(row[IndustryBrowserViewModel.ColActivityId], out long activity);
-        NumberText.TryParse(row["Runs"], out long runs);
-        NumberText.TryParse(row[IndustryBrowserViewModel.ColME], out long me);
-        NumberText.TryParse(row[IndustryBrowserViewModel.ColTE], out long te);
+        _ = NumberText.TryParse(row[IndustryBrowserViewModel.ColActivityId], out long activity);
+        _ = NumberText.TryParse(row["Runs"], out long runs);
+        _ = NumberText.TryParse(row[IndustryBrowserViewModel.ColME], out long me);
+        _ = NumberText.TryParse(row[IndustryBrowserViewModel.ColTE], out long te);
 
         if (activity == 8) { _ = ShowInventedPrintAsync(row); return; }
         if (activity is 3 or 4 && row["Status"].Equals("delivered", StringComparison.OrdinalIgnoreCase)) return;
@@ -613,11 +613,11 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
     private async Task LoadDetailImagesAsync(GridRow row)
     {
         // The ids as the grid wrote them, in the interface's number format.
-        NumberText.TryParse(row[IndustryBrowserViewModel.ColBlueprintTypeId], out long bpTypeId);
-        NumberText.TryParse(row[IndustryBrowserViewModel.ColProductTypeId],   out long prodTypeId);
-        NumberText.TryParse(row[IndustryBrowserViewModel.ColFacilityTypeId],  out long facTypeId);
+        _ = NumberText.TryParse(row[IndustryBrowserViewModel.ColBlueprintTypeId], out long bpTypeId);
+        _ = NumberText.TryParse(row[IndustryBrowserViewModel.ColProductTypeId],   out long prodTypeId);
+        _ = NumberText.TryParse(row[IndustryBrowserViewModel.ColFacilityTypeId],  out long facTypeId);
 
-        NumberText.TryParse(row[IndustryBrowserViewModel.ColActivityId], out long actId);
+        _ = NumberText.TryParse(row[IndustryBrowserViewModel.ColActivityId], out long actId);
         // Copying (5) and invention (8) output a blueprint COPY (lighter "bpc" icon); research
         // (3/4) outputs the original blueprint; everything else is a normal item.
         var prodVariant = actId switch { 5 or 8 => "bpc", 3 or 4 => "bp", _ => "icon" };

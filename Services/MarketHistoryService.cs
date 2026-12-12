@@ -6,6 +6,7 @@ using ReactiveUI;
 
 namespace EveConsole.Services;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class MarketHistoryService : ReactiveObject
 {
     private static readonly TimeSpan CacheAge      = TimeSpan.FromHours(24);  // items that trade
@@ -100,7 +101,7 @@ public class MarketHistoryService : ReactiveObject
     {
         if (_loopTask is not null) return;
         _cts      = new CancellationTokenSource();
-        _loopTask = Task.Run(() => RunLoopAsync(_cts.Token));
+        _loopTask = Task.Run(() => RunLoopAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -377,10 +378,12 @@ public class MarketHistoryService : ReactiveObject
         {
             var minDate = entries.Min(e => e.Date); // oldest date in ESI's current window
 
+            #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
             await db.MarketTypeHistories
                 .Where(h => h.RegionId == regionId && h.TypeId == typeId
                          && string.Compare(h.Date, minDate) >= 0)
                 .ExecuteDeleteAsync(ct);
+            #pragma warning restore CA1309
 
             db.MarketTypeHistories.AddRange(entries.Select(e => new MarketTypeHistory
             {
@@ -422,13 +425,15 @@ public class MarketHistoryService : ReactiveObject
     /// </summary>
     public async Task<double> Get30DayIskVolumeAsync(int regionId, int typeId)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
+        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
         var cutoff = ThirtyDayCutoff();
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var recent = await db.MarketTypeHistories
             .Where(h => h.RegionId == regionId && h.TypeId == typeId
                      && string.Compare(h.Date, cutoff) >= 0)
             .Select(h => new { h.Volume, h.Average })
-            .ToListAsync();
+            .ToListAsync(CancellationToken.None);
+        #pragma warning restore CA1309
         return recent.Sum(h => (double)h.Volume * h.Average);
     }
 
@@ -447,19 +452,21 @@ public class MarketHistoryService : ReactiveObject
     public async Task<(double Units, double Isk, bool Known, double DaysUnits)> Get30DayVolumesAsync(
         int regionId, int typeId, int days = 30)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
+        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
         var cutoff     = ThirtyDayCutoff();
         var daysCutoff = DateTime.UtcNow.AddDays(-Math.Max(1, days)).ToString("yyyy-MM-dd");
         var from       = string.CompareOrdinal(cutoff, daysCutoff) <= 0 ? cutoff : daysCutoff;   // the earlier of the two
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var recent = await db.MarketTypeHistories
             .Where(h => h.RegionId == regionId && h.TypeId == typeId
                      && string.Compare(h.Date, from) >= 0)
             .Select(h => new { h.Date, h.Volume, h.Average })
-            .ToListAsync();
+            .ToListAsync(CancellationToken.None);
+        #pragma warning restore CA1309
         var in30  = recent.Where(h => string.CompareOrdinal(h.Date, cutoff) >= 0).ToList();
         var known = recent.Count > 0
-                 || await db.MarketHistoryFetches.AnyAsync(f => f.RegionId == regionId && f.TypeId == typeId)
-                 || await db.MarketTypeHistories.AnyAsync(h => h.RegionId == regionId && h.TypeId == typeId);
+                 || await db.MarketHistoryFetches.AnyAsync(f => f.RegionId == regionId && f.TypeId == typeId, CancellationToken.None)
+                 || await db.MarketTypeHistories.AnyAsync(h => h.RegionId == regionId && h.TypeId == typeId, CancellationToken.None);
         return (in30.Sum(h => (double)h.Volume), in30.Sum(h => (double)h.Volume * h.Average), known,
                 recent.Where(h => string.CompareOrdinal(h.Date, daysCutoff) >= 0).Sum(h => (double)h.Volume));
     }
@@ -482,11 +489,13 @@ public class MarketHistoryService : ReactiveObject
         var cutoff = ThirtyDayCutoff();
         foreach (var slice in typeIds.Distinct().Chunk(1000))
         {
+            #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
             var rows = await db.MarketTypeHistories
                 .Where(h => h.RegionId == regionId && slice.Contains(h.TypeId)
                          && string.Compare(h.Date, cutoff) >= 0)
                 .Select(h => new { h.TypeId, h.Volume, h.Average })
                 .ToListAsync(ct);
+            #pragma warning restore CA1309
             foreach (var g in rows.GroupBy(h => h.TypeId))
                 result[g.Key] = (g.Sum(h => (double)h.Volume), g.Sum(h => (double)h.Volume * h.Average));
         }
@@ -498,13 +507,15 @@ public class MarketHistoryService : ReactiveObject
     /// </summary>
     public async Task<double> Get30DayUnitVolumeAsync(int regionId, int typeId)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
+        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
         var cutoff = ThirtyDayCutoff();
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var recent = await db.MarketTypeHistories
             .Where(h => h.RegionId == regionId && h.TypeId == typeId
                      && string.Compare(h.Date, cutoff) >= 0)
             .Select(h => h.Volume)
-            .ToListAsync();
+            .ToListAsync(CancellationToken.None);
+        #pragma warning restore CA1309
         return recent.Sum(v => (double)v);
     }
 
@@ -514,13 +525,15 @@ public class MarketHistoryService : ReactiveObject
     /// </summary>
     public async Task<double> Get30DayAveragePriceAsync(int regionId, int typeId)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
+        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
         var cutoff = ThirtyDayCutoff();
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var recent = await db.MarketTypeHistories
             .Where(h => h.RegionId == regionId && h.TypeId == typeId
                      && string.Compare(h.Date, cutoff) >= 0)
             .Select(h => new { h.Volume, h.Average })
-            .ToListAsync();
+            .ToListAsync(CancellationToken.None);
+        #pragma warning restore CA1309
         long totalVol = recent.Sum(h => (long)h.Volume);
         if (totalVol > 0) return recent.Sum(h => h.Average * h.Volume) / totalVol;
         return recent.Count > 0 ? recent.Average(h => h.Average) : 0.0;
@@ -531,10 +544,10 @@ public class MarketHistoryService : ReactiveObject
     /// </summary>
     public async Task<List<MarketTypeHistory>> GetHistoryAsync(int regionId, int typeId)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
+        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
         return await db.MarketTypeHistories
             .Where(h => h.RegionId == regionId && h.TypeId == typeId)
             .OrderByDescending(h => h.Date)
-            .ToListAsync();
+            .ToListAsync(CancellationToken.None);
     }
 }

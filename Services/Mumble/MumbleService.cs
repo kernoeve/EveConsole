@@ -149,6 +149,7 @@ public sealed class MumbleSession(MumbleServer server)
 /// <para>⚠️ Desktop only, for the same reason as Jabber: a worker logging in as the owner would fight
 /// their real client for the same seat, and has no one to listen.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errors, AvatarService? avatars = null)
 {
     public const int MaxChatLines = 5000;
@@ -415,10 +416,12 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         {
             if (user.Texture is { } bytes)
             {
-                if (user.TextureHash.Length == 0) user.TextureHash = Convert.ToHexStringLower(System.Security.Cryptography.SHA1.HashData(bytes));
+                #pragma warning disable CA5350 // Mumble names a user's texture by its SHA-1 (texture_hash).
+                if (user.TextureHash.Length == 0) user.TextureHash = Convert.ToHexStringLower(System.Security.Cryptography.SHA1.HashData(bytes)); // NOSONAR - Mumble names a texture by its SHA-1 (texture_hash)
+                #pragma warning restore CA5350
                 List<string> persons = [UserKey(user), "name:" + user.Name];
                 if (user.Session == me) persons.Add("me");
-                _ = avatars.NoteAsync(AvatarServiceName, session.Server.Id, persons, user.TextureHash, () => Task.FromResult<byte[]?>(bytes));
+                _ = avatars.NoteAsync(AvatarServiceName, session.Server.Id, persons, user.TextureHash, () => Task.FromResult<byte[]?>(bytes), ct: CancellationToken.None);
             }
             else if (user.HasTextureToAsk) client.AskTexture(user);
             else if (user.TextureCleared)
@@ -426,7 +429,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
                 user.TextureCleared = false;
                 List<string> persons = [UserKey(user), "name:" + user.Name];
                 if (user.Session == me) persons.Add("me");
-                _ = avatars.NoteAsync(AvatarServiceName, session.Server.Id, persons, "", () => Task.FromResult<byte[]?>(null));
+                _ = avatars.NoteAsync(AvatarServiceName, session.Server.Id, persons, "", () => Task.FromResult<byte[]?>(null), ct: CancellationToken.None);
             }
         }
     }
@@ -538,7 +541,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
 
     private async Task SaveChatAsync()
     {
-        await foreach (var row in _chatSaves.Reader.ReadAllAsync())
+        await foreach (var row in _chatSaves.Reader.ReadAllAsync(CancellationToken.None))
         {
             // ⚠️ A busy database usually clears in moments, so it gets several tries. This must never end, or nothing
             // said afterwards would be kept.
@@ -546,10 +549,10 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
             {
                 try
                 {
-                    await using var db = await dbFactory.CreateDbContextAsync();
+                    await using var db = await dbFactory.CreateDbContextAsync(CancellationToken.None);
                     row.Id = 0;
                     db.MumbleDirectMessages.Add(row);
-                    await db.SaveChangesAsync();
+                    await db.SaveChangesAsync(CancellationToken.None);
 
                     DirectStored?.Invoke(row);
                     if (!row.IsRead) DirectUnreadChanged?.Invoke();
@@ -562,7 +565,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
                         errors.Log(nameof(MumbleService), "save a private message", e);
                         break;
                     }
-                    await Task.Delay(TimeSpan.FromSeconds(attempt * 2));
+                    await Task.Delay(TimeSpan.FromSeconds(attempt * 2), CancellationToken.None);
                 }
             }
         }
@@ -620,7 +623,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         await Task.WhenAll(all.Select(DisconnectAsync));
 
         // A moment for the last lines said to reach the database.
-        for (var waited = 0; _chatSaves.Reader.Count > 0 && waited < 20; waited++) await Task.Delay(100);
+        for (var waited = 0; _chatSaves.Reader.Count > 0 && waited < 20; waited++) await Task.Delay(100, CancellationToken.None);
 
         _talkerTimer?.Dispose();
         Devices?.Dispose();
@@ -749,7 +752,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         {
             if (session.Loop is { IsCompleted: false }) return;
             session.Run  = new CancellationTokenSource();
-            session.Loop = Task.Run(() => KeepConnectedAsync(session, session.Run.Token));
+            session.Loop = Task.Run(() => KeepConnectedAsync(session, session.Run.Token), CancellationToken.None);
         }
     }
 
@@ -765,7 +768,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         {
             if (run is not null) await run.CancelAsync();
             if (session.Client is { } client) await client.DisposeAsync();
-            if (loop is not null) await loop.WaitAsync(TimeSpan.FromSeconds(5));
+            if (loop is not null) await loop.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
         }
         catch (Exception e) when (e is not (TimeoutException or OperationCanceledException))
         {
@@ -1032,8 +1035,8 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         var id = session.Server.Id;
         try
         {
-            await using var db = await dbFactory.CreateDbContextAsync();
-            await db.MumbleServers.Where(s => s.Id == id).ExecuteUpdateAsync(u => u.SetProperty(s => s.LastChannel, path));
+            await using var db = await dbFactory.CreateDbContextAsync(CancellationToken.None);
+            await db.MumbleServers.Where(s => s.Id == id).ExecuteUpdateAsync(u => u.SetProperty(s => s.LastChannel, path), CancellationToken.None);
         }
         catch (Exception e) when (e is DbUpdateException or InvalidOperationException) { errors.Log(nameof(MumbleService), "remember the channel", e); }
     }
@@ -1279,8 +1282,8 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         }
 
         // Mute and deafen go on and off at each press, as the standard client's do.
-        BindToggle(session, session.Server.MuteKey, () => ToggleMuteAsync(session));
-        BindToggle(session, session.Server.DeafenKey, () => ToggleDeafenAsync(session));
+        BindToggle(session, session.Server.MuteKey, () => ToggleMuteAsync(session, CancellationToken.None));
+        BindToggle(session, session.Server.DeafenKey, () => ToggleDeafenAsync(session, CancellationToken.None));
     }
 
     private void BindToggle(MumbleSession session, int key, Func<Task> toggle)
@@ -1367,7 +1370,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
 
     private async Task HandleKeysAsync()
     {
-        await foreach (var key in _keyEvents.Reader.ReadAllAsync())
+        await foreach (var key in _keyEvents.Reader.ReadAllAsync(CancellationToken.None))
         {
             try { key(); }
             catch (Exception e) { errors.Log(nameof(MumbleService), "handle a key", e); }
@@ -1419,7 +1422,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         if (Devices is null || MicStaysOpen || Sessions.Any(s => s.TalkingNow != MumbleTalk.None)) return;
 
         _micClose?.Cancel();
-        var closing = _micClose = new CancellationTokenSource();
+        var closing = _micClose = new CancellationTokenSource(); // NOSONAR - cancelled from key, voice and settings threads; a disposed one would throw there, and it holds no handle or timer
         _ = Task.Delay(MicLinger, closing.Token).ContinueWith(t =>
         {
             if (t.IsCanceled || MicStaysOpen || Sessions.Any(s => s.TalkingNow != MumbleTalk.None)) return;
@@ -1480,7 +1483,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
     {
         var silence = new short[MumbleEncoder.FrameSamples];
 
-        await foreach (var work in _frames.Reader.ReadAllAsync())
+        await foreach (var work in _frames.Reader.ReadAllAsync(CancellationToken.None))
         {
             // ⚠️ Whatever goes wrong costs one frame. Ending this loop would end voice on every server until a restart.
             try

@@ -17,6 +17,8 @@ namespace EveConsole.Views;
 /// the always-on-top list's own talkers, so it follows the same rules, including how long someone
 /// stays; the list mode lists the whole channel under the bar instead, talkers floating to the top.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "A control ends when it leaves the visual tree, not in Dispose; OnDetachedFromVisualTree disposes the list.")]
 public partial class PanelMumbleControl : UserControl
 {
     private readonly MumbleService? _service;

@@ -160,6 +160,39 @@ finally { CultureInfo.CurrentCulture = culture; }
     Plan("decompress: 5% more compressed gas than the gas needed",
         g.Picks.Count == 1 && g.Picks[0].Units == 1_053 && g.Picks[0].Gives[903] >= 1_000, Show(g));
 
+    // Pyerite wanted, Tritanium in surplus. Ore T (906) is mostly Tritanium and cheap per Pyerite
+    // only while its Tritanium earns credit; ore P (907) is mostly Pyerite. With Tritanium worth
+    // nothing to us, the Pyerite ore wins.
+    var oreT = Ore(906, 9, (34, 800), (35, 100));
+    var oreP = Ore(907, 13, (34, 100), (35, 150));
+    var pyeOnly = new Dictionary<int, long> { [35] = 30_000 };
+    var pt = RefineBuyPlanner.Choose(pyeOnly, [oreT, oreP], prices, volumes, 1000, 0.5);
+    Plan("refine: with Tritanium credited, the Tritanium ore is cheaper per Pyerite",
+        pt.Picks.Count == 1 && pt.Picks[0].TypeId == 906, Show(pt));
+    var ps = RefineBuyPlanner.Choose(pyeOnly, [oreT, oreP], prices, volumes, 1000, 0.5, new HashSet<int> { 34 });
+    Plan("refine: Tritanium in surplus earns no credit, so the Pyerite ore wins",
+        ps.Picks.Count == 1 && ps.Picks[0].TypeId == 907, Show(ps));
+
+    // Ore R (908) is cheap only for a by-product (909) listed at 2,500 with nobody buying it.
+    // Credited at what it would SELL for, the buy orders, it counts for nothing and the Pyerite ore
+    // wins; credited at the sell price it would have won.
+    var oreR = Ore(908, 14, (34, 750), (35, 150), (909, 10));
+    var listed = new Dictionary<int, double>(prices) { [909] = 2_500 };
+    var bids   = new Dictionary<int, double> { [34] = 3.9, [35] = 7.9, [36] = 59 };   // no bid on 909
+    var pr = RefineBuyPlanner.Choose(pyeOnly, [oreR, oreP], listed, volumes, 1000, 0.5, new HashSet<int> { 34 });
+    Plan("refine: credited at the asking price, the by-product carries the ore", pr.Picks.Count == 1 && pr.Picks[0].TypeId == 908, Show(pr));
+    var pb = RefineBuyPlanner.Choose(pyeOnly, [oreR, oreP], listed, volumes, 1000, 0.5, new HashSet<int> { 34 }, bids);
+    Plan("refine: a by-product nobody buys counts for nothing", pb.Picks.Count == 1 && pb.Picks[0].TypeId == 907, Show(pb));
+
+    // No haul cost entered: compressed is always taken. At parity with no haul the mineral would
+    // be bought (p0); with directLast the ore is taken anyway, and a need no source yields (36
+    // here) is still bought as it is.
+    var dl = RefineBuyPlanner.Choose(new Dictionary<int, long> { [34] = 100_000, [36] = 500 }, [parity], prices, volumes,
+        0, 0.5, directLast: true);
+    Plan("refine: no haul cost entered, compressed always wins",
+        dl.Picks.Count == 1 && dl.Picks[0].TypeId == 904 && !dl.Direct.ContainsKey(34), Show(dl));
+    Plan("refine: no haul cost entered, a need nothing yields is still bought", dl.Direct.GetValueOrDefault(36) == 500, Show(dl));
+
     // A need with no market price is left alone.
     var np = RefineBuyPlanner.Choose(new Dictionary<int, long> { [99] = 10 }, [Ore(905, 1, (99, 100))], prices, volumes, 1000, 0.5);
     Plan("refine: an unpriced need stays a plain purchase", np.Picks.Count == 0 && np.Direct[99] == 10, Show(np));

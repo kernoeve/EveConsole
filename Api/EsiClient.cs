@@ -13,6 +13,7 @@ namespace EveConsole.Api;
 /// Typed HTTP client for the Eve ESI REST API.
 /// Singleton — holds per-character token state; tokens are lazy-refreshed on first use.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class EsiClient
 {
     private readonly HttpClient      _http;

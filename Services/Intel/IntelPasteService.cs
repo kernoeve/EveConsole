@@ -626,11 +626,13 @@ public sealed class IntelPasteService(
                 }
 
                 // Everyone reported there before is out: the roster of the kept tiers replaces them (a clear, nobody).
+                #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
                 await db.IntelReports
                     .Where(r => r.SystemId == preview.SystemId && r.Kind == IntelReportKind.Sighting && !r.Obsolete
                              && r.Id != report.Id && string.Compare(r.ReportedAt, whenText) <= 0)
                     .ExecuteUpdateAsync(s => s.SetProperty(r => r.Obsolete, true).SetProperty(r => r.ObsoleteSetOn, when), ct)
                     .ConfigureAwait(false);
+                #pragma warning restore CA1309
 
                 if (pilots.Count > 0)
                 {

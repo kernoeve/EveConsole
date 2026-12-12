@@ -67,7 +67,7 @@ public class EveRefArchiveClient(IHttpClientFactory httpFactory, AppErrorLogger?
             var index = await JsonSerializer.DeserializeAsync<IndexDto>(stream, Json, ct);
 
             return index?.Files
-                .Where(f => f.FileTime.HasValue && f.Name.EndsWith(".json.bz2"))
+                .Where(f => f.FileTime.HasValue && f.Name.EndsWith(".json.bz2", StringComparison.Ordinal))
                 .Select(f => new ArchiveFile(f.Name, f.Url, f.Size, f.FileTime!.Value))
                 .OrderBy(f => f.FileTime)
                 .ToList() ?? [];

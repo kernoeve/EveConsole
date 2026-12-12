@@ -157,6 +157,8 @@ internal static class AssetGroups
         return top;
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1309",
+        Justification = "The groups are sorted for the user by the label shown, in the user's language.")]
     private static void Sort(List<AssetGroupRow> groups,
                              Dictionary<AssetGroupRow, (long Count, double Qty, double Value, double Volume, string Label)> sums)
     {

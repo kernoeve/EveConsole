@@ -339,15 +339,21 @@ public class WorklistIndustryViewModel : ReactiveObject
     }
 
     /// <summary>ISK per m³ hauled from the buy location. Text, so a half-typed value is not
-    /// saved; blank means 0.</summary>
-    private string _buyHaulIskPerM3 = "0";
+    /// saved. ⚠️ Blank is not 0: blank always buys compressed, a number compares routes.</summary>
+    private string _buyHaulIskPerM3 = "";
     public string BuyHaulIskPerM3
     {
         get => _buyHaulIskPerM3;
         set
         {
             this.RaiseAndSetIfChanged(ref _buyHaulIskPerM3, value);
-            if (_loading || NonNegative(value, 0) is not { } isk) return;
+            if (_loading) return;
+            double? isk = null;
+            if (value.Trim().Length > 0)
+            {
+                if (NonNegative(value, 0) is not { } typed) return;   // mid-edit garbage
+                isk = typed;
+            }
             _ = Fire(async () =>
             {
                 await _settings.SetBuyHaulIskPerM3Async(isk);
@@ -709,7 +715,7 @@ public class WorklistIndustryViewModel : ReactiveObject
 
                 _buyRefined = _settings.BuyRefined;
                 this.RaisePropertyChanged(nameof(BuyRefined));
-                _buyHaulIskPerM3 = _settings.BuyHaulIskPerM3.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
+                _buyHaulIskPerM3 = _settings.BuyHaulIskPerM3?.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture) ?? "";
                 this.RaisePropertyChanged(nameof(BuyHaulIskPerM3));
                 _leftoverValuePercent = _settings.LeftoverValuePercent.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
                 this.RaisePropertyChanged(nameof(LeftoverValuePercent));

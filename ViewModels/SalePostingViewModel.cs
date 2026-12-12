@@ -980,7 +980,11 @@ public class SalePostingItemRow : ReactiveObject
 public class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
 {
     private readonly ToolLife _life = new();
-    public void Dispose() => _life.Dispose();
+    public void Dispose()
+    {
+        _life.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     /// <summary>Set the first time this tool is opened; until then its refresh timer is a
     /// no-op. See IPeriodicRefresh.</summary>

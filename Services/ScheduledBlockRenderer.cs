@@ -529,6 +529,7 @@ public class ScheduledBlockRenderer(
     /// than no chart, and the caller drops the section rather than posting axes with nothing
     /// between them.</para>
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<(byte[] Png, string Title)?> RenderChartAsync(
         MessageBlock b, CancellationToken ct = default, int width = DefaultChartWidth)
     {
@@ -563,6 +564,7 @@ public class ScheduledBlockRenderer(
     /// chart, an Indy Park Compare section's summaries and charts, a System Index section's
     /// charts. Empty when there is nothing to draw.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<List<(byte[] Png, string Title)>> RenderPicturesAsync(
         MessageBlock b, CancellationToken ct = default, bool forWebhook = false)
     {
@@ -613,7 +615,7 @@ public class ScheduledBlockRenderer(
         var parks = all.Select((p, i) => (p.Id, p.Name, Slot: i)).Where(p => b.CompareParkIds.Contains(p.Id)).ToList();
         if (parks.Count == 0) return null;
 
-        await SdeNames.EnsureLoadedAsync();
+        await SdeNames.EnsureLoadedAsync(ct);
         var jobs  = b.CompareJobs.Select((j, i) => j.ToJob(i)).ToList();
         var costs = await parkCompare.CompareAsync(jobs, parks, ct);
         var history = await indexHistory.DailyAsync(
@@ -837,6 +839,7 @@ public class ScheduledBlockRenderer(
     /// </summary>
     /// <param name="picturesFollow">The sections whose pictures are going out straight after this
     /// text, so that one with no table still says its heading.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<RenderedMessage> RenderAsync(
         IReadOnlyList<MessageBlock> blocks, DateTime nowUtc, CancellationToken ct = default,
         string formatName = "Slack", IReadOnlySet<MessageBlock>? picturesFollow = null)
@@ -882,6 +885,7 @@ public class ScheduledBlockRenderer(
     /// the same message rather than one of their own: a line of explanation over a list has to
     /// arrive with the list.</para>
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<SlackRichPost> RenderSlackRichAsync(
         IReadOnlyList<MessageBlock> blocks, DateTime nowUtc, CancellationToken ct = default,
         IReadOnlySet<MessageBlock>? picturesFollow = null)

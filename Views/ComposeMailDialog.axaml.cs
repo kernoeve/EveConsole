@@ -25,7 +25,7 @@ public partial class ComposeMailDialog : Window
         FromCombo.ItemsSource   = args.Characters;
         FromCombo.DisplayMemberBinding = new Avalonia.Data.Binding("Name");
         var selected = args.Characters.FirstOrDefault(c => c.Id == args.FromCharId)
-                    ?? args.Characters.FirstOrDefault();
+                    ?? (args.Characters is [var first, ..] ? first : null);
         if (selected is not null)
         {
             FromCombo.SelectedItem = selected;

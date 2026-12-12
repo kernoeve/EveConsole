@@ -294,7 +294,7 @@ public sealed class GlobalHotkeyService : IDisposable
             {
                 MacError = $"RegisterEventHotKey {status}";
                 _macHotKey = IntPtr.Zero;
-                RemoveEventHandler(_macHandler);
+                _ = RemoveEventHandler(_macHandler);
                 _macHandler  = IntPtr.Zero;
                 _macCallback = null;
             }
@@ -311,8 +311,8 @@ public sealed class GlobalHotkeyService : IDisposable
     {
         try
         {
-            if (_macHotKey  != IntPtr.Zero) UnregisterEventHotKey(_macHotKey);
-            if (_macHandler != IntPtr.Zero) RemoveEventHandler(_macHandler);
+            if (_macHotKey  != IntPtr.Zero) _ = UnregisterEventHotKey(_macHotKey);
+            if (_macHandler != IntPtr.Zero) _ = RemoveEventHandler(_macHandler);
         }
         catch { /* shutting down; nothing left to undo */ }
         _macHotKey   = IntPtr.Zero;
@@ -354,7 +354,7 @@ public sealed class GlobalHotkeyService : IDisposable
     [DllImport("user32.dll")]
     private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
 
-    [DllImport("kernel32.dll", CharSet = CharSet.Auto)]
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
     private static extern IntPtr GetModuleHandle(string? lpModuleName);
 
     private delegate IntPtr LowLevelKeyboardProc(int nCode, IntPtr wParam, IntPtr lParam);
@@ -476,7 +476,7 @@ public sealed class GlobalHotkeyService : IDisposable
         const int MouseMove = 0x0200;
 
         if (nCode >= 0 && wParam != MouseMove
-            && MouseButton((int)wParam, Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam).mouseData) is { } button
+            && MouseButton(unchecked((int)wParam.ToInt64()), Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam).mouseData) is { } button
             && button.Vk == _configuredVk)
         {
             if (button.Down && !_keyDown)
@@ -523,7 +523,7 @@ public sealed class GlobalHotkeyService : IDisposable
     // ══════════════════════════════════════════════════════════════════════════
 
     [DllImport("libX11.so.6")]
-    private static extern IntPtr XOpenDisplay(string? displayName);
+    private static extern IntPtr XOpenDisplay(IntPtr displayName);
 
     [DllImport("libX11.so.6")]
     private static extern int XCloseDisplay(IntPtr display);
@@ -583,7 +583,7 @@ public sealed class GlobalHotkeyService : IDisposable
             return;
         }
 
-        var display = XOpenDisplay(null);
+        var display = XOpenDisplay(IntPtr.Zero);   // No name: the display $DISPLAY names.
         if (display == IntPtr.Zero)
         {
             System.Diagnostics.Debug.WriteLine("[Hotkey/Linux] XOpenDisplay failed — DISPLAY not set or Wayland-only session.");
@@ -595,14 +595,14 @@ public sealed class GlobalHotkeyService : IDisposable
         if (keycode == 0)
         {
             System.Diagnostics.Debug.WriteLine($"[Hotkey/Linux] XKeysymToKeycode returned 0 for keysym 0x{keysym:X}.");
-            XCloseDisplay(display);
+            _ = XCloseDisplay(display);
             return;
         }
 
         // Grab with AnyModifier so CapsLock/NumLock don't block the grab.
-        XSelectInput(display, root, KeyPressMask | KeyReleaseMask);
-        XGrabKey(display, keycode, AnyModifier, root, false, GrabModeAsync, GrabModeAsync);
-        XFlush(display);
+        _ = XSelectInput(display, root, KeyPressMask | KeyReleaseMask);
+        _ = XGrabKey(display, keycode, AnyModifier, root, false, GrabModeAsync, GrabModeAsync);
+        _ = XFlush(display);
 
         _x11Display = display;
         _x11Root    = root;
@@ -626,8 +626,8 @@ public sealed class GlobalHotkeyService : IDisposable
             try
             {
                 if (_x11Keycode != 0)
-                    XUngrabKey(_x11Display, _x11Keycode, AnyModifier, _x11Root);
-                XCloseDisplay(_x11Display); // causes XNextEvent to unblock
+                    _ = XUngrabKey(_x11Display, _x11Keycode, AnyModifier, _x11Root);
+                _ = XCloseDisplay(_x11Display); // causes XNextEvent to unblock
             }
             catch { }
             _x11Display = IntPtr.Zero;

@@ -9,6 +9,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "Goes with the settings window that made it; the copy's token source holds no unmanaged resources.")]
 public class DatabaseSettingsViewModel : ReactiveObject
 {
     private readonly AppPreferencesService  _prefs;
@@ -386,12 +388,12 @@ public class DatabaseSettingsViewModel : ReactiveObject
         try
         {
             await using var conn = new NpgsqlConnection(Pg.ToConnectionString());
-            await conn.OpenAsync();
+            await conn.OpenAsync(CancellationToken.None);
 
             async Task<string> Scalar(string sql)
             {
                 await using var cmd = new NpgsqlCommand(sql, conn);
-                return (await cmd.ExecuteScalarAsync())?.ToString() ?? "";
+                return (await cmd.ExecuteScalarAsync(CancellationToken.None))?.ToString() ?? "";
             }
 
             var version = await Scalar("SHOW server_version");
@@ -548,7 +550,7 @@ public class DatabaseSettingsViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(EngineChanged));
         this.RaisePropertyChanged(nameof(CanSaveDbChoice));
         StatusText = string.Format(SettingsText.DbSetRestarting, target);
-        await Task.Delay(800);
+        await Task.Delay(800, CancellationToken.None);
         RequestRestart?.Invoke();
     }
 
@@ -659,7 +661,7 @@ public class DatabaseSettingsViewModel : ReactiveObject
 
                 return await DatabaseCopyService.CopyAsync(
                     OpenSqlite, OpenPg, pgConn, progress, _copyCts.Token);
-            });
+            }, CancellationToken.None);
 
             CopyPercent    = 100;
             CopyTableText  = "";
@@ -788,7 +790,7 @@ public class DatabaseSettingsViewModel : ReactiveObject
             return;
         }
 
-        try   { PgDumpStatusText = (await PgDumpService.ProbeAsync(cs)).Message; }
+        try   { PgDumpStatusText = (await PgDumpService.ProbeAsync(cs, CancellationToken.None)).Message; }
         catch (Exception ex) { PgDumpStatusText = string.Format(SettingsText.DbPgDumpCheckFailed, ex.Message); }
     }
 
@@ -819,7 +821,7 @@ public class DatabaseSettingsViewModel : ReactiveObject
         StatusText = SettingsText.DbBackingUp;
         try
         {
-            var result = await _backupSvc.BackupNowAsync(DbPath);
+            var result = await _backupSvc.BackupNowAsync(DbPath, CancellationToken.None);
             RefreshLastBackupText();
             StatusText = result is not null
                 ? string.Format(SettingsText.DbBackupSaved, Path.GetFileName(result))
@@ -870,7 +872,7 @@ public class DatabaseSettingsViewModel : ReactiveObject
         AppConfig.SetPendingRelocation(newPath);
         StatusText = sameFolder ? SettingsText.DbRestartingRename
                                 : SettingsText.DbRestartingMove;
-        await Task.Delay(800);
+        await Task.Delay(800, CancellationToken.None);
         RequestRestart?.Invoke();
     }
 
@@ -890,7 +892,7 @@ public class DatabaseSettingsViewModel : ReactiveObject
 
         AppConfig.SetDbPath(newPath);
         StatusText = SettingsText.DbDoneRestarting;
-        await Task.Delay(800);
+        await Task.Delay(800, CancellationToken.None);
         RequestRestart?.Invoke();
     }
 
@@ -917,7 +919,7 @@ public class DatabaseSettingsViewModel : ReactiveObject
 
         AppConfig.SetShrinkPending(true);
         StatusText = SettingsText.DbRestartingShrink;
-        await Task.Delay(800);
+        await Task.Delay(800, CancellationToken.None);
         RequestRestart?.Invoke();
     }
 
@@ -976,8 +978,8 @@ public class DatabaseSettingsViewModel : ReactiveObject
             // misrepresent one of them.
             var report = DbEngine.IsPostgres
                 ? await new PostgresSizeService().AnalyseAsync(
-                      AppConfig.GetPostgresConnection() ?? "", progress)
-                : await _sizeSvc.AnalyseAsync(DbPath, progress);
+                      AppConfig.GetPostgresConnection() ?? "", progress, CancellationToken.None)
+                : await _sizeSvc.AnalyseAsync(DbPath, progress, CancellationToken.None);
 
             // Every table, including the empty ones: a table absent from the list reads as an
             // oversight, and the small ones are what make the big ones legible by comparison.
@@ -1046,8 +1048,6 @@ public class DatabaseSettingsViewModel : ReactiveObject
         if (bytes >= 1_024)         return $"{bytes / 1_024.0:F1} KB";
         return $"{bytes} B";
     }
-
-    public void Dispose() { }
 }
 
 /// <summary>One row of the storage breakdown.</summary>

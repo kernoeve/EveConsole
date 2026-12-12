@@ -631,6 +631,8 @@ public class ContractScopeOption
 
 // ── Name / location resolver (shared by both tabs) ──────────────────────────────
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The gate is a SemaphoreSlim used only with WaitAsync, which never makes a wait handle; there is nothing to free.")]
 public class ContractNameResolver
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
@@ -905,7 +907,11 @@ public class ContractNameResolver
 
 public class ContractsViewModel : ReactiveObject, IDisposable
 {
-    public void Dispose() => Owned.Life.Dispose();
+    public void Dispose()
+    {
+        Owned.Life.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     public OwnedContractsViewModel  Owned  { get; }
     public PublicContractsViewModel Public { get; }

@@ -863,6 +863,8 @@ public sealed class BattleSystemRowVm : ReactiveObject
 /// open it can be watched live, and every number, list and the chart move as kills arrive, with
 /// nothing to refresh, whichever battle is on the screen.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "Shut ends a session: the live token is cancelled and let go, not disposed, because the loop may be reading it at that moment.")]
 public sealed class BattleSessionViewModel : ReactiveObject
 {
     /// <summary>How often a live report looks for kills. zKillboard's stream at its own pace asks
@@ -1053,8 +1055,8 @@ public sealed class BattleSessionViewModel : ReactiveObject
         SearchResults.Clear();
         if (text.Length < 2) { ShowResults = false; return; }
 
-        var systems = await Task.Run(() => SystemIndexReport.SearchAsync(_dbFactory, text));
-        var constellations = await Task.Run(() => _service.SearchConstellationsAsync(text));
+        var systems = await Task.Run(() => SystemIndexReport.SearchAsync(_dbFactory, text, CancellationToken.None), CancellationToken.None);
+        var constellations = await Task.Run(() => _service.SearchConstellationsAsync(text, CancellationToken.None), CancellationToken.None);
         if (SearchText.Trim() != text) return;
 
         // Constellations first: there are few of them, and a system list can run on.
@@ -1109,10 +1111,10 @@ public sealed class BattleSessionViewModel : ReactiveObject
     /// still to come leaves it live until then.</summary>
     public async Task OpenFromKillAsync(int killMailId)
     {
-        var anchor = await Task.Run(() => _service.KillAnchorAsync(killMailId));
+        var anchor = await Task.Run(() => _service.KillAnchorAsync(killMailId, CancellationToken.None), CancellationToken.None);
         if (anchor is not { } a) { SetError(string.Format(BattleText.KillNotHeld, killMailId)); return; }
 
-        var names = await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, [a.SystemId]));
+        var names = await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, [a.SystemId], CancellationToken.None), CancellationToken.None);
         KillText = "";
         FromText = FormatTime(a.Time.AddMinutes(-30));
         ToText   = FormatTime(a.Time.AddMinutes(30));
@@ -1133,7 +1135,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(WatchLive));
         _restored = saved.Definition;
 
-        var names = (await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, [.. saved.Definition.Windows.Select(w => w.SystemId).Distinct()])))
+        var names = (await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, [.. saved.Definition.Windows.Select(w => w.SystemId).Distinct()], CancellationToken.None), CancellationToken.None))
             .ToDictionary(s => s.SystemId);
         foreach (var w in saved.Definition.Windows)
             if (names.TryGetValue(w.SystemId, out var s))
@@ -1145,7 +1147,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
     /// times left showing, since those are only a suggestion to adjust.</summary>
     public async Task LoadSuggestedAsync(IReadOnlyList<BattleWindow> windows)
     {
-        var names = (await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, [.. windows.Select(w => w.SystemId).Distinct()])))
+        var names = (await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, [.. windows.Select(w => w.SystemId).Distinct()], CancellationToken.None), CancellationToken.None))
             .ToDictionary(s => s.SystemId);
         foreach (var w in windows)
             if (names.TryGetValue(w.SystemId, out var s))
@@ -1211,9 +1213,9 @@ public sealed class BattleSessionViewModel : ReactiveObject
 
         var engine = await Task.Run(async () =>
         {
-            var (chars, corps) = await _service.OursAsync().ConfigureAwait(false);
+            var (chars, corps) = await _service.OursAsync(CancellationToken.None).ConfigureAwait(false);
             return new BattleReportEngine(chars, corps);
-        });
+        }, CancellationToken.None);
 
         // The arrangement carries over: from what was saved the first time, then from the report
         // being replaced, so changing a system's times does not undo the sides placed by hand.
@@ -1222,7 +1224,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
         else if (_restored is { } saved)
             engine.Restore(saved.TeamCount, saved.Moves);
 
-        var loaded = await Task.Run(() => _service.LoadNewAsync(windows, new HashSet<int>()));
+        var loaded = await Task.Run(() => _service.LoadNewAsync(windows, new HashSet<int>(), CancellationToken.None), CancellationToken.None);
         if (run != _runId) return;
 
         var snapshot = await Task.Run(() =>
@@ -1232,7 +1234,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
                 engine.Add(loaded.Kills);
                 return engine.Build();
             }
-        });
+        }, CancellationToken.None);
         if (run != _runId) return;
 
         _engine  = engine;
@@ -1308,7 +1310,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
 
     private void StartLive(int run)
     {
-        _liveCts = new CancellationTokenSource();
+        _liveCts = new CancellationTokenSource(); // NOSONAR - cancelled and let go in StopLive, as its comment says
         var ct = _liveCts.Token;
         _ticker.Start();
         this.RaisePropertyChanged(nameof(IsLive));
@@ -1417,7 +1419,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
                     engine.Move(side, team);
                     return engine.Build();
                 }
-            });
+            }, CancellationToken.None);
             await ApplyAsync(snapshot, arrivedLive: false, engine.TeamCount);
             await KeepAsync();
         }
@@ -1439,7 +1441,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
                     engine.RemoveTeam(team);
                     return engine.Build();
                 }
-            });
+            }, CancellationToken.None);
             await ApplyAsync(snapshot, arrivedLive: false, engine.TeamCount);
             await KeepAsync();
         }
@@ -1458,7 +1460,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
                 engine.AddTeam();
                 return engine.Build();
             }
-        });
+        }, CancellationToken.None);
         await ApplyAsync(snapshot, arrivedLive: false, engine.TeamCount);
         await KeepAsync();
     }
@@ -1672,12 +1674,12 @@ public sealed class BattleSessionViewModel : ReactiveObject
             .Concat(snapshot.Kills.Select(k => k.ShipTypeId))
             .Where(id => id > 0 && !_shipTypes.ContainsKey(id)).Distinct().ToList();
         if (missingTypes.Count > 0)
-            foreach (var (id, type) in await Task.Run(() => _service.ShipTypesAsync(missingTypes)))
+            foreach (var (id, type) in await Task.Run(() => _service.ShipTypesAsync(missingTypes, CancellationToken.None), CancellationToken.None))
                 _shipTypes[id] = type;
 
         var missingSystems = snapshot.Kills.Select(k => k.SystemId).Where(id => !_systemNames.ContainsKey(id)).Distinct().ToList();
         if (missingSystems.Count > 0)
-            foreach (var s in await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, missingSystems)))
+            foreach (var s in await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, missingSystems, CancellationToken.None), CancellationToken.None))
                 _systemNames[s.SystemId] = s.Name;
     }
 
@@ -1700,7 +1702,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
         _resolving = true;
         try
         {
-            var found = await Task.Run(() => _nameLookup(ids));
+            var found = await Task.Run(() => _nameLookup(ids), CancellationToken.None);
             _names.Add(found);
             foreach (var s in _sideVms.Values)  s.NamesChanged();
             foreach (var c in _corpVms.Values)  c.NamesChanged();

@@ -33,6 +33,8 @@ public sealed class FixedModelChoice(string label) : ModelChoice
 /// for a server of the capsuleer's own — its address. The keys are per service, kept on the tab
 /// and shown with whichever model uses that service.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The subject only feeds this view model's own throttled reload and goes with it; it holds no unmanaged resources.")]
 public sealed class ModelProfileVm : ModelChoice
 {
     private readonly AgentSettingsViewModel _owner;

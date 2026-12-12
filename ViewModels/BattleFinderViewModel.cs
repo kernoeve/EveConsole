@@ -64,6 +64,8 @@ public sealed class BattleFightVm : ReactiveObject
 /// Looks through a period for large fights in this database, to start a battle from. What it finds
 /// is a suggestion: opening one fills in the systems and times, for the user to adjust.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "Goes with the battle report that owns it; the token source is cancelled and replaced per search and holds no unmanaged resources.")]
 public sealed class BattleFinderViewModel : ReactiveObject
 {
     private const int MaxDays = 31;
@@ -153,7 +155,9 @@ public sealed class BattleFinderViewModel : ReactiveObject
         if (!NumberText.TryParse(MinPilotsText, out long minValue) || minValue < 1) { SetError(BattleText.BadMinPilots); return; }
 
         _cts?.Cancel();
+        _cts?.Dispose();
         var cts = _cts = new CancellationTokenSource();
+        var ct = cts.Token;   // Taken here: the next search disposes this source, perhaps before the task below starts.
         IsBusy = true;
         IsError = false;
         HasResults = false;
@@ -162,11 +166,11 @@ public sealed class BattleFinderViewModel : ReactiveObject
 
         var minPilots = (int)minValue;
         var onlyOurs = OnlyOurs;
-        var fights = await Task.Run(() => _service.FindFightsAsync(from, to, minPilots, onlyOurs, now, cts.Token));
+        var fights = await Task.Run(() => _service.FindFightsAsync(from, to, minPilots, onlyOurs, now, ct), ct);
         if (cts.IsCancellationRequested) return;
 
         var systemIds = fights.SelectMany(f => f.Windows.Select(w => w.SystemId)).Distinct().ToList();
-        var systems = (await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, systemIds))).ToDictionary(s => s.SystemId, s => s.Name);
+        var systems = (await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, systemIds, CancellationToken.None), CancellationToken.None)).ToDictionary(s => s.SystemId, s => s.Name);
         if (cts.IsCancellationRequested) return;
 
         Fights.ResetTo([.. fights.Select(f => new BattleFightVm(f, systems, _names, _open))]);
@@ -184,7 +188,7 @@ public sealed class BattleFinderViewModel : ReactiveObject
         if (ids.Count == 0) return;
         try
         {
-            _names.Add(await Task.Run(() => _nameLookup(ids)));
+            _names.Add(await Task.Run(() => _nameLookup(ids), CancellationToken.None));
             foreach (var fight in Fights) fight.NamesChanged();
         }
         catch (Exception ex) { StatusText += "  ·  " + string.Format(BattleText.NamesFailed, ex.Message); }

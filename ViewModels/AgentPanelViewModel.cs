@@ -12,6 +12,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "Lives as long as the app (made once by the main window's view model); the token sources and gates it owns hold no unmanaged resources.")]
 public sealed class AgentPanelViewModel : ReactiveObject
 {
     /// <summary>Where in Settings something lives, by the tabs' own names — so a message that
@@ -163,6 +165,7 @@ public sealed class AgentPanelViewModel : ReactiveObject
         StatusText  = AgentText.StatusRecording;
 
         _captureGuard?.Cancel();
+        _captureGuard?.Dispose();
         var guard = _captureGuard = new CancellationTokenSource();
         _ = Task.Delay(LongestHold, guard.Token).ContinueWith(t =>
         {
@@ -188,8 +191,8 @@ public sealed class AgentPanelViewModel : ReactiveObject
         ErrorText   = "";
         try
         {
-            var pcm  = await _speech.CollectAsync();
-            var text = pcm is null ? null : await _speech.TranscribeAsync(pcm);
+            var pcm  = await _speech.CollectAsync(CancellationToken.None);
+            var text = pcm is null ? null : await _speech.TranscribeAsync(pcm, CancellationToken.None);
             StatusText = "";
             if (!string.IsNullOrWhiteSpace(text) && !IsBlankAudioResult(text))
             {
@@ -256,6 +259,7 @@ public sealed class AgentPanelViewModel : ReactiveObject
     private void ScheduleVolumeSave(float volume)
     {
         _volSaveCts?.Cancel();
+        _volSaveCts?.Dispose();
         _volSaveCts = new CancellationTokenSource();
         var ct = _volSaveCts.Token;
         _ = Task.Delay(600, ct).ContinueWith(_ =>
@@ -473,7 +477,7 @@ public sealed class AgentPanelViewModel : ReactiveObject
         if (!_isAgentEnabled || string.IsNullOrWhiteSpace(message)) return;
 
         for (var i = 0; i < 60 && IsBusy; i++)
-            await Task.Delay(500);
+            await Task.Delay(500, CancellationToken.None);
         if (IsBusy) return;
 
         await Dispatcher.UIThread.InvokeAsync(async () =>
@@ -617,6 +621,7 @@ public sealed class AgentPanelViewModel : ReactiveObject
         if (userMsg.ShowInChat) Messages.Add(userMsg);
 
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         _tts?.Stop();
         var ct = _cts.Token;

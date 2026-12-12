@@ -36,6 +36,7 @@ public sealed record ItemNeed(long Wanted, long OnHand, long InBuild, long OnOrd
 /// demand walk, and the web sync and the mail pass both ask. The open offers are counted fresh
 /// on every call, so an offer booked a moment ago is never asked for twice.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class StoreNeedService(
     IDbContextFactory<AppDbContext> dbFactory,
     IndustryAssignmentService assignment,

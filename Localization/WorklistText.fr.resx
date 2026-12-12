@@ -2951,16 +2951,16 @@
     <value>Acheter minéraux, produits de glace et gaz sous forme de minerai, de glace ou de gaz compressé quand c'est moins cher</value>
   </data>
   <data name="TipBuyRefined" xml:space="preserve">
-    <value>Les manques en minéraux, produits de glace et gaz sont évalués de deux façons au marché des matériaux : achetés tels quels, ou raffinés à partir de minerai, de glace ou de gaz compressé à 90,63 % (95 % pour la décompression du gaz), transport compris. La voie la moins chère est proposée ; un minerai qui couvre plusieurs manques à la fois compte pour chacun.</value>
+    <value>Les manques en minéraux, produits de glace et gaz sont achetés sous forme de minerai, de glace ou de gaz compressé, à 90,63 % de raffinage (95 % pour la décompression du gaz). Avec un coût de transport longue distance, les deux voies sont évaluées transport compris et la moins chère est proposée ; laissé vide, le mélange compressé le moins cher est toujours retenu. Un minerai qui couvre plusieurs manques à la fois compte pour chacun.</value>
   </data>
   <data name="BuyHaulCost" xml:space="preserve">
-    <value>Le transport depuis ici coûte</value>
+    <value>Le transport longue distance depuis ici coûte</value>
   </data>
   <data name="BuyHaulUnit" xml:space="preserve">
     <value>ISK par m³</value>
   </data>
   <data name="TipBuyHaulCost" xml:space="preserve">
-    <value>Ce que vous coûte le transport d'un m³ du lieu d'achat jusqu'à l'endroit où les matériaux sont utilisés. Le minerai et le gaz compressés prennent bien moins de place que les minéraux et le gaz qu'ils donnent, donc un long transport les favorise. 0 compare sur le seul prix.</value>
+    <value>Ce que vous coûte le transport d'un m³ du lieu d'achat jusqu'à l'endroit où les matériaux sont utilisés. Laissé vide, le minerai, la glace et le gaz compressés sont toujours achetés, car sur un long trajet ils l'emportent presque toujours. Avec un coût, compressé, non compressé et les matériaux eux-mêmes sont comparés transport compris ; 0 compare sur le seul prix.</value>
   </data>
   <data name="LeftoverValue" xml:space="preserve">
     <value>Le surplus compte pour</value>
@@ -2969,6 +2969,12 @@
     <value>% de sa valeur</value>
   </data>
   <data name="TipLeftoverValue" xml:space="preserve">
-    <value>Un minerai acheté pour un minéral en donne aussi d'autres. Voici la part de leur valeur marchande qu'ils comptent quand les voies sont comparées : à 0, un minerai qui donne surtout ce qu'il vous faut l'emporte largement ; à 100, seul le prix compte. 50 par défaut.</value>
+    <value>Un minerai acheté pour un minéral en donne aussi d'autres. Voici la part de leur prix de revente (le meilleur ordre d'achat) qu'ils comptent quand les voies sont comparées : à 0, un minerai qui donne surtout ce qu'il vous faut l'emporte largement ; à 100, seul le prix compte. Un surplus dont vous avez déjà plus que le plan n'en demande, ou que personne n'achète, ne compte pas. 50 par défaut.</value>
+  </data>
+  <data name="RefinedBuyFor" xml:space="preserve">
+    <value>{0} : il manque {1}.</value>
+  </data>
+  <data name="RefinedBuyCostNoHaul" xml:space="preserve">
+    <value>{0:N0} ISK, contre {1:N0} ISK en achetant directement (aucun coût de transport saisi).</value>
   </data>
 </root>

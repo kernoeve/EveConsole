@@ -4,19 +4,23 @@ on:
   push:
     branches: [main]
 
+# Read-only by default; the three jobs that write to the release ask for contents: write
+# themselves. announce only reads the release notes, so it keeps this.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write  # vpk creates the release and its tag; gh release edit sets the notes
     # The Linux job needs the same number, and must not compute it again: the tag it derives
     # from already exists by then, so a second run of the same arithmetic returns the NEXT
     # patch and the two halves of one release would disagree about what they are.
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -37,13 +41,15 @@ jobs:
           echo "version=$version" >> $env:GITHUB_OUTPUT
 
       - name: Setup .NET 9
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
 
       - name: Install Velopack CLI
         run: dotnet tool install -g vpk --version 1.2.0
 
+      # RestoreLockedMode, here and in every publish below: the restore takes exactly the packages
+      # and content hashes packages.lock.json pins, or fails, rather than resolve anything new.
       - name: Publish (self-contained win-x64)
         run: >
           dotnet publish EveConsole.csproj
@@ -52,6 +58,7 @@ jobs:
           --self-contained true
           -p:Version=${{ steps.version.outputs.version }}
           -p:OfficialRelease=true
+          -p:RestoreLockedMode=true
           -o publish
 
       # Pull the previous release so Velopack can generate a delta package (first run is a no-op).
@@ -141,13 +148,15 @@ jobs:
   linux:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # gh release upload and vpk upload --merge add to the release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup .NET 9
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
 
@@ -168,6 +177,7 @@ jobs:
           --self-contained true
           -p:Version=${{ needs.build.outputs.version }}
           -p:OfficialRelease=true
+          -p:RestoreLockedMode=true
           -o publish-linux
 
       # The plain tarball: extract anywhere and run. No install step, no update mechanism —
@@ -239,13 +249,15 @@ jobs:
     needs: [build, linux]
     if: always() && needs.build.result == 'success'
     runs-on: macos-latest
+    permissions:
+      contents: write  # vpk upload --merge adds the Mac packages to the release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
 
@@ -269,7 +281,7 @@ jobs:
         run: |
           for rid in osx-arm64 osx-x64; do
             dotnet publish EveConsole.csproj -c Release -r $rid --self-contained true \
-                           -p:Version=$VERSION -p:OfficialRelease=true -o publish-$rid
+                           -p:Version=$VERSION -p:OfficialRelease=true -p:RestoreLockedMode=true -o publish-$rid
             vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ github.token }} \
                                 --channel $rid --outputDir releases-$rid || true
             sed -e "s/@VERSION@/$VERSION/" -e "s/@SHORT_VERSION@/${VERSION%%-*}/" packaging/macos/Info.plist > Info-$rid.plist

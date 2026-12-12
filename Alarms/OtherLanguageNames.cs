@@ -28,11 +28,13 @@ public static class OtherLanguageNames
         if (exact.Count == 0 || kinds.Length == 0) return found;
 
         var folded = exact.Select(n => n.ToLowerInvariant()).Distinct().ToList();
+        #pragma warning disable CA1311 // EF Core translates ToLower and the one-argument Contains to SQL; the culture and StringComparison overloads do not translate.
         foreach (var row in await db.SdeNames.AsNoTracking()
                      .Where(n => kinds.Contains(n.Kind) && (exact.Contains(n.Name) || folded.Contains(n.Name.ToLower())))
                      .Select(n => new { n.Kind, n.Id })
                      .ToListAsync(ct))
             found[row.Kind].Add(row.Id);
+        #pragma warning restore CA1311
         return found;
     }
 

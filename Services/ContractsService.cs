@@ -10,6 +10,7 @@ namespace EveConsole.Services;
 //   • Public contract lists across all regions (paged, unauth).
 //   • Item lists for any contract we haven't pulled items for yet (character / corp / public).
 // Character & corp contract *lists* are still pulled by EsiPollingService.
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class ContractsService : ReactiveObject
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
@@ -132,9 +133,9 @@ public class ContractsService : ReactiveObject
         if (_publicLoop is not null) return;
 
         _cts         = new CancellationTokenSource();
-        _publicLoop  = Task.Run(() => RunLoopAsync("contract.public",  3600, SweepPublicContractsAsync, _cts.Token));
-        _itemsLoop   = Task.Run(() => RunLoopAsync("contract.items",    600, SweepContractItemsAsync,   _cts.Token));
-        _pricingLoop = Task.Run(() => RunLoopAsync("contract.pricing", 1800, RecomputePricingAsync,     _cts.Token));
+        _publicLoop  = Task.Run(() => RunLoopAsync("contract.public",  3600, SweepPublicContractsAsync, _cts.Token), _cts.Token);
+        _itemsLoop   = Task.Run(() => RunLoopAsync("contract.items",    600, SweepContractItemsAsync,   _cts.Token), _cts.Token);
+        _pricingLoop = Task.Run(() => RunLoopAsync("contract.pricing", 1800, RecomputePricingAsync,     _cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()

@@ -13,6 +13,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The token source is cancelled and replaced on every load and holds no unmanaged resources; disposing it when a copy's tab closes could make a late binding update throw.")]
 public class IndustryBrowserViewModel : ReactiveObject
 {
     private readonly string _connectionString;
@@ -215,7 +217,7 @@ public class IndustryBrowserViewModel : ReactiveObject
                                 System.Globalization.CultureInfo.InvariantCulture, out var chance))
             return null;
 
-        try { return await _invention.OutcomeOfJobAsync((int)invented, installer, chance); }
+        try { return await _invention.OutcomeOfJobAsync((int)invented, installer, chance, CancellationToken.None); }
         catch (OperationCanceledException) { throw; }
         catch (Exception) { return null; }   // a label beside a job, not worth failing the panel for
     }
@@ -261,6 +263,7 @@ public class IndustryBrowserViewModel : ReactiveObject
                                   string? owner)
     {
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         StatusText = CommonText.Loading;

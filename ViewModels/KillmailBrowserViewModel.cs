@@ -464,7 +464,11 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable
     private readonly ObservableCollection<Character> _sourceChars;
 
     /// <summary>A copy of the tool closed: it stops following the character list.</summary>
-    public void Dispose() => _sourceChars.CollectionChanged -= OnSourceCharsChanged;
+    public void Dispose()
+    {
+        _sourceChars.CollectionChanged -= OnSourceCharsChanged;
+        GC.SuppressFinalize(this);
+    }
 
     // Filters — all run server-side in KillmailBrowserService.GetListAsync, not against
     // whatever page happens to already be loaded (with 100K+ rows total and one page

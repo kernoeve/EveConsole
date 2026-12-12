@@ -142,7 +142,7 @@ public class PanelDropLine : Border
         if (!OperatingSystem.IsWindows()) return false;
         var front = GetForegroundWindow();
         if (front == IntPtr.Zero) return false;
-        GetWindowThreadProcessId(front, out var pid);
+        _ = GetWindowThreadProcessId(front, out var pid);
         return pid == (uint)Environment.ProcessId;
     }
 

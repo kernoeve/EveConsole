@@ -86,6 +86,7 @@ public sealed record EsiBudgetSnapshot(
 /// below <see cref="StoppedBelow"/> they wait for the window to reset — where the client already
 /// stands everything down. A bucket under a fifth full is paced at its own refill rate.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "One budget for the process (Shared): its gate lives until the process exits.")]
 public sealed class EsiBudget
 {
     /// <summary>The one budget: ESI's limits are the connection's, so there is one record of them.</summary>
@@ -142,7 +143,7 @@ public sealed class EsiBudget
     /// <summary>For tests: a budget of its own.</summary>
     internal EsiBudget() { }
 
-    public EsiGovernorLevel Level { get { lock (_lock) return LevelAt(DateTimeOffset.UtcNow); } }
+    public EsiGovernorLevel Level { get { lock (_lock) return LevelAt(DateTimeOffset.UtcNow); } } // NOSONAR - computed live so a reset window reads Normal; _level only remembers what LevelChanged last reported
 
     // ── Recording ───────────────────────────────────────────────────────────────
 

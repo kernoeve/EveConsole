@@ -11,6 +11,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The token source is cancelled and replaced on every load and holds no unmanaged resources; disposing it when a copy's tab closes could make a late binding update throw.")]
 public class AssetBrowserViewModel : ReactiveObject
 {
     private readonly string _connectionString;
@@ -72,6 +74,7 @@ public class AssetBrowserViewModel : ReactiveObject
             UiState.Set(UiState.AssetGroupBy, value.Value.ToString());
             _expanded.Clear();
             _cts.Cancel();
+            _cts.Dispose();
             _cts = new CancellationTokenSource();
             _ = LoadAsync(_cts.Token);
         }
@@ -127,6 +130,7 @@ public class AssetBrowserViewModel : ReactiveObject
             this.RaiseAndSetIfChanged(ref _scope, value);
             UiState.Set(UiState.AssetScope, value.Key);
             _cts.Cancel();
+            _cts.Dispose();
             _cts = new CancellationTokenSource();
             _ = LoadAsync(_cts.Token);
         }
@@ -301,7 +305,7 @@ public class AssetBrowserViewModel : ReactiveObject
         var grouping = UiState.Get(UiState.AssetGroupBy);
         _groupBy = GroupByOptions.FirstOrDefault(g => g.Value.ToString() == grouping) ?? GroupByOptions[0];
         _displayRows = Rows;
-        _ = LoadAsync();
+        _ = LoadAsync(CancellationToken.None);
     }
 
     // ── Public API ────────────────────────────────────────────────────────────
@@ -316,6 +320,7 @@ public class AssetBrowserViewModel : ReactiveObject
                 _activeFilters.Add(new ActiveFilter(col, op, val));
         }
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadAsync(_cts.Token);
     }
@@ -324,6 +329,7 @@ public class AssetBrowserViewModel : ReactiveObject
     {
         _activeFilters.Clear();
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadAsync(_cts.Token);
     }
@@ -348,6 +354,7 @@ public class AssetBrowserViewModel : ReactiveObject
             _sortDescending = false;
         }
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadAsync(_cts.Token);
     }
@@ -356,6 +363,7 @@ public class AssetBrowserViewModel : ReactiveObject
     {
         if (!HasMore) return;
         _cts.Cancel();
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
 
@@ -786,11 +794,11 @@ public class AssetBrowserViewModel : ReactiveObject
         var bar  = raw.IndexOf('|');
         var kind = bar < 0 ? raw : raw[..bar];
         var by   = bar < 0 ? "" : string.Join(", ", raw[(bar + 1)..].Split(", ", StringSplitOptions.RemoveEmptyEntries).Select(f =>
-            f.StartsWith("job ")      ? string.Format(AssetsText.SincePollJob, f[4..])
-          : f.StartsWith("contract ") ? string.Format(AssetsText.SincePollContract, f[9..])
-          : f.StartsWith("order ")    ? string.Format(AssetsText.SincePollOrder, f[6..])
-          : f == "haul"               ? AssetsText.SincePollHaul
-          : f == "bought"             ? AssetsText.SincePollBought
+            f.StartsWith("job ", StringComparison.Ordinal)      ? string.Format(AssetsText.SincePollJob, f[4..])
+          : f.StartsWith("contract ", StringComparison.Ordinal) ? string.Format(AssetsText.SincePollContract, f[9..])
+          : f.StartsWith("order ", StringComparison.Ordinal)    ? string.Format(AssetsText.SincePollOrder, f[6..])
+          : f == "haul"                                         ? AssetsText.SincePollHaul
+          : f == "bought"                                       ? AssetsText.SincePollBought
           : f));
         return string.Format(kind == "added" ? AssetsText.SincePollAdded : AssetsText.SincePollChanged, by);
     }

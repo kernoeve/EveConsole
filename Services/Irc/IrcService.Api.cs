@@ -26,7 +26,7 @@ public sealed partial class IrcService
         text = text.TrimEnd();
         if (text.Length == 0) return "";
 
-        if (text.StartsWith('/') && !text.StartsWith("//"))
+        if (text.StartsWith('/') && !text.StartsWith("//", StringComparison.Ordinal))
         {
             var space = text.IndexOf(' ');
             var verb = (space < 0 ? text[1..] : text[1..space]).ToLowerInvariant();
@@ -75,7 +75,7 @@ public sealed partial class IrcService
         }
 
         // "//text" sends a line that starts with a slash.
-        if (text.StartsWith("//")) text = text[1..];
+        if (text.StartsWith("//", StringComparison.Ordinal)) text = text[1..];
         await SayAsync(session, client, target, text, action: false, replyTo, ct);
         return "";
     }
@@ -326,7 +326,7 @@ public sealed partial class IrcService
 
     /// <summary>Gives or takes a rank (o, h, v...).</summary>
     public Task SetRankAsync(IrcSession session, string channel, string nick, char mode, bool give) =>
-        !ActsHere ? AskWorkerAsync(session.Server.Id, "rank", new CommandArgs(channel, Nick: nick, Mode: mode, On: give))
+        !ActsHere ? AskWorkerAsync(session.Server.Id, "rank", new CommandArgs(channel, Nick: nick, Mode: mode, On: give), CancellationToken.None)
                   : Connected(session).ModeAsync(channel, (give ? "+" : "-") + mode, nick);
 
     /// <summary>Who a channel bans. Empty when it will not say (not an operator), as the server's refusal says why.</summary>

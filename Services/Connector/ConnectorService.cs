@@ -79,6 +79,7 @@ public sealed record ConnectorScopeChoice(bool IsAlliance, int Id, string Name, 
 /// longer knows is forgotten here, but what it gave is kept: the person reconnects, and nothing they rely
 /// on vanished in the meantime.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class ConnectorService
 {
     public const string ClientName = "connector";
@@ -928,7 +929,7 @@ public sealed class ConnectorService
     {
         if (_cts is not null) return;
         _cts     = new CancellationTokenSource();
-        _runTask = Task.Run(() => RunAsync(_cts.Token));
+        _runTask = Task.Run(() => RunAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()

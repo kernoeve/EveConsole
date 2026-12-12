@@ -299,9 +299,11 @@ public sealed class IntelSnapshotService : IDisposable
         var sde      = _sde ??= await LoadSdeAsync(db, ct).ConfigureAwait(false);
 
         // Reports and clears in the window, with their pilots.
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var reports = await db.IntelReports.AsNoTracking()
             .Where(r => string.Compare(r.ReportedAt, fromText) >= 0)
             .ToListAsync(ct).ConfigureAwait(false);
+        #pragma warning restore CA1309
         var reportIds = reports.Select(r => r.Id).ToList();
         var reportPilots = new List<IntelReportCharacter>();
         foreach (var chunk in reportIds.Chunk(1000))
@@ -432,6 +434,7 @@ public sealed class IntelSnapshotService : IDisposable
                                           l.ChannelName, l.SenderName, l.Message))];
     }
 
+    #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
     /// <summary>
     /// The intel channels' lines up to <paramref name="upTo"/> since <paramref name="fromText"/> that no
     /// report came from, newest first. Public for tools/IntelCheck, which proves its plan uses the index.
@@ -447,6 +450,7 @@ public sealed class IntelSnapshotService : IDisposable
                         && !db.IntelReports.Any(r => r.ChatMessageId > 0 && r.ChatMessageId == m.Id))
             .OrderByDescending(m => m.Id)
             .Take(MaxChatter);
+    #pragma warning restore CA1309
 
     /// <summary>The most chatter lines a snapshot holds.</summary>
     public const int MaxChatter = 300;
@@ -458,18 +462,22 @@ public sealed class IntelSnapshotService : IDisposable
         List<IntelLastSeen> rows;
         if (now - _lastSeenFullAt >= FullReloadEvery)
         {
+            #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
             rows = await db.IntelLastSeens.AsNoTracking()
                 .Where(r => string.Compare(r.SeenAt, fromText) >= 0)
                 .ToListAsync(ct).ConfigureAwait(false);
+            #pragma warning restore CA1309
             _lastSeen.Clear();
             _lastSeenFullAt = now;
         }
         else
         {
             var sinceText = IntelLastSeenWriter.Format(_lastSeenReadAt - WrittenSlack);
+            #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
             rows = await db.IntelLastSeens.AsNoTracking()
                 .Where(r => string.Compare(r.WrittenAt, sinceText) >= 0)
                 .ToListAsync(ct).ConfigureAwait(false);
+            #pragma warning restore CA1309
         }
         _lastSeenReadAt = now;
 
@@ -679,7 +687,9 @@ public sealed class IntelSnapshotService : IDisposable
             // back over the whole table when the last twelve hours held no Local line.
             _chatAfterId = await db.ChatMessages.MaxAsync(m => (int?)m.Id, ct).ConfigureAwait(false) ?? 0;
             var back = IntelLastSeenWriter.Format(now - ChatPositionsBack);
+            #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
             q = q.Where(m => string.Compare(m.OccurredAt, back) >= 0);
+            #pragma warning restore CA1309
         }
         else
         {

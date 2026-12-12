@@ -20,6 +20,7 @@ namespace EveConsole.Services;
 /// after its time, so the interval IS the accuracy — a task set for 00:01 runs somewhere in that
 /// minute. That is also why "skip if missed" compares dates rather than instants.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class SchedulerService(
     IDbContextFactory<AppDbContext> dbFactory,
     ScheduledBlockRenderer          renderer,
@@ -44,8 +45,10 @@ public class SchedulerService(
 
     public void Stop()
     {
-        _cts?.Cancel();
-        _cts = null;
+        // Taken out first, so a second Stop finds nothing to cancel rather than a disposed source.
+        var cts = Interlocked.Exchange(ref _cts, null);
+        cts?.Cancel();
+        cts?.Dispose();
     }
 
     private async Task RunLoopAsync(CancellationToken ct)
@@ -275,6 +278,7 @@ public class SchedulerService(
     /// apart, a later one tried twice since the ones before it are already in the channel, and
     /// stopping at the first refused, since anything after a gap would read as nothing missing.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public static async Task<SlackPartsResult> PostRichAsync(
         IReadOnlyList<SlackRichMessage> messages,
         Func<SlackRichMessage, CancellationToken, Task<SlackPostResult>> post,

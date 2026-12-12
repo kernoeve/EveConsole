@@ -15,6 +15,8 @@ namespace EveConsole.ViewModels;
 /// Every engine's fields are kept, so switching a voice's engine back and forth loses nothing
 /// typed; only the engine chosen is used.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The subject only feeds this view model's own throttled reload and goes with it; it holds no unmanaged resources.")]
 public sealed class VoiceProfileVm : ReactiveObject
 {
     private readonly AgentSettingsViewModel _owner;

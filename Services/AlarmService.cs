@@ -18,6 +18,7 @@ namespace EveConsole.Services;
 /// parked in a system for an hour produces one alert, a second hostile produces a second, and
 /// several arriving between two evaluations coalesce into one firing rather than a burst.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class AlarmService : ReactiveObject
 {
     /// <summary>Nothing is evaluated faster than this regardless of what an alarm asks for.</summary>
@@ -109,7 +110,7 @@ public sealed class AlarmService : ReactiveObject
     {
         if (_loop is not null) return;
         _cts  = new CancellationTokenSource();
-        _loop = Task.Run(() => RunAsync(_cts.Token));
+        _loop = Task.Run(() => RunAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -209,7 +210,7 @@ public sealed class AlarmService : ReactiveObject
             {
                 try { await ExpireDueTimesAsync(signal.Type, CancellationToken.None); }
                 catch (Exception ex) { _errors.Log("AlarmService", $"nudged to evaluate {signal.Type}", ex); }
-            });
+            }, CancellationToken.None);
         return true;
     }
 

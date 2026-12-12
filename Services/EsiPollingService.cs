@@ -28,6 +28,7 @@ public record PollingResult(
 
 public record EndpointInfo(string Key, string DisplayName, int MinSeconds, int DefaultSeconds);
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class EsiPollingService : ReactiveObject
 {
     private readonly IServiceScopeFactory    _scopeFactory;
@@ -323,8 +324,8 @@ public class EsiPollingService : ReactiveObject
         if (_cts is not null) return;
 
         _cts         = new CancellationTokenSource();
-        _pollingTask = Task.Run(() => RunPollingLoopAsync(_cts.Token));
-        _sessionTask = Task.Run(() => RunSessionLoopAsync(_cts.Token));
+        _pollingTask = Task.Run(() => RunPollingLoopAsync(_cts.Token), _cts.Token);
+        _sessionTask = Task.Run(() => RunSessionLoopAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -335,6 +336,7 @@ public class EsiPollingService : ReactiveObject
             try { await _pollingTask; } catch (OperationCanceledException) { }
         if (_sessionTask is not null)
             try { await _sessionTask; } catch (OperationCanceledException) { }
+        _cts?.Dispose();
         _cts         = null;
         _pollingTask = null;
         _sessionTask = null;
@@ -758,12 +760,12 @@ public class EsiPollingService : ReactiveObject
     public void ResetCallTime(string endpointKey)
     {
         var prefix = endpointKey + ":";
-        foreach (var key in _lastCallTimes.Keys.Where(k => k.StartsWith(prefix)).ToList())
+        foreach (var key in _lastCallTimes.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList())
             _lastCallTimes.TryRemove(key, out _);
 
         // The stored expiry has to go too. Left in place it would hold the endpoint back until
         // the server's window lapses, which is exactly what a reset is asking to bypass.
-        foreach (var key in _expiresAt.Keys.Where(k => k.StartsWith(prefix)).ToList())
+        foreach (var key in _expiresAt.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList())
             _expiresAt.TryRemove(key, out _);
     }
 
@@ -4475,7 +4477,7 @@ public class EsiPollingService : ReactiveObject
         if (!r.IsSuccess)
         {
             _errorLogger.Log("EsiPollingService", "FetchCorpMiningObserversAndLedgerAsync",
-                new Exception($"GET {observersUrl} → HTTP {r.StatusCode}: {r.Error}"));
+                $"GET {observersUrl} → HTTP {r.StatusCode}: {r.Error}");
             return FromResult(r);
         }
 

@@ -274,7 +274,7 @@ public sealed class MessageBlockVm : ReactiveObject
         _text    = model.Text;
         _month   = MonthOptions.FirstOrDefault(m => m.MonthsBack == model.MonthsBack)
                    ?? MonthOptions[1];
-        _corp    = corps.FirstOrDefault(c => c.Id == model.CorpId) ?? corps.FirstOrDefault();
+        _corp    = corps.FirstOrDefault(c => c.Id == model.CorpId) ?? (corps is [var firstCorp, ..] ? firstCorp : null);
         _hideIsk = model.HideIsk;
         _posting = postings.FirstOrDefault(p => p.Id == model.PostingId);
         _projectType = ProjectTypeOptions.FirstOrDefault(t => t.Key == model.ProjectType)
@@ -322,7 +322,7 @@ public sealed class MessageBlockVm : ReactiveObject
         // last remembered: each section is set up on its own.
         _oppsMode   = OppsModeOptions.FirstOrDefault(o => o.Key == model.OppsMode) ?? OppsModeOptions[0];
         _oppsMarket = Markets.FirstOrDefault(m => m.Id == model.OppsConfigId)
-                      ?? (fresh ? Markets.FirstOrDefault() : null);
+                      ?? (fresh && Markets is [var firstMarket, ..] ? firstMarket : null);
         _oppsMinIskVol     = Num(model.OppsMinIskVol30d);
         _oppsMinUnitVol    = Num(model.OppsMinUnitVol30d);
         _oppsMinMargin     = Num(model.OppsMinMarginPct);

@@ -36,6 +36,7 @@ public sealed record SovCampaign(
 /// most once a minute — the list is small and only matters as it stands — and never stored:
 /// a campaign a day old is of no use. The map tool asks while it is on screen.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class SovCampaignService(
     IHttpClientFactory              httpFactory,
     IDbContextFactory<AppDbContext> dbFactory,
@@ -98,12 +99,13 @@ public sealed class SovCampaignService(
             var known = await db.UniverseNames.AsNoTracking().Where(u => defenders.Contains(u.EntityId))
                                 .ToDictionaryAsync(u => u.EntityId, u => u.Name, ct);
             var missing = defenders.Where(id => !known.ContainsKey(id)).ToList();
+            // The lookup runs on past this read, for the next one: the read's token does not stop it.
             if (missing.Count > 0 && names is not null && _resolving.IsCompleted)
                 _resolving = Task.Run(async () =>
                 {
-                    try { await names.ResolveNamesAsync(missing); }
+                    try { await names.ResolveNamesAsync(missing, ct); }
                     catch { /* shown by id; asked again next time */ }
-                });
+                }, CancellationToken.None);
 
             _last = [.. list
                 .Select(c =>

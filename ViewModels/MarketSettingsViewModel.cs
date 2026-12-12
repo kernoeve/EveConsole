@@ -1155,11 +1155,13 @@ public class MarketSettingsViewModel : ReactiveObject
         finally { Selected.IsResolvingLocation = false; }
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1309",
+        Justification = "The results are sorted for the user by the name shown, in the user's language.")]
     private async Task SearchLocationsAsync()
     {
         if (string.IsNullOrWhiteSpace(LocationSearch)) return;
 
-        long? charId = Selected?.AuthCharId ?? CharacterOptions.FirstOrDefault()?.CharId;
+        long? charId = Selected?.AuthCharId ?? (CharacterOptions is [var first, ..] ? first.CharId : null);
         if (!charId.HasValue)
         {
             SearchStatus = SettingsText.MarketSearchNeedsChar;

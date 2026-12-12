@@ -9,6 +9,8 @@ using EveConsole.ViewModels;
 
 namespace EveConsole.Views;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "A window ends in OnClosed, not Dispose; the search token source holds no unmanaged resources.")]
 public partial class AddItemDialog : Window
 {
     private readonly Func<string, Task<List<TypeResultVm>>> _searchFunc;
@@ -35,6 +37,7 @@ public partial class AddItemDialog : Window
     private async void OnSearchChanged(object? sender, TextChangedEventArgs e)
     {
         _cts?.Cancel();
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
 

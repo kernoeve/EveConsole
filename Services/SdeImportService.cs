@@ -1479,7 +1479,7 @@ public class SdeImportService
 
         foreach (var e in zip.Entries)
         {
-            if (!e.FullName.StartsWith(uniMarker) || !e.Name.EndsWith(".yaml")) continue;
+            if (!e.FullName.StartsWith(uniMarker, StringComparison.Ordinal) || !e.Name.EndsWith(".yaml", StringComparison.Ordinal)) continue;
             var parts = e.FullName.Split('/');
             switch (parts.Length)
             {

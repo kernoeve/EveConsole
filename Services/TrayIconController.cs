@@ -18,6 +18,7 @@ namespace EveConsole.Services;
 /// with --tray, so as to show while the app was closed. A worker running as a Windows service still
 /// can't show it (session 0 has no desktop); the desktop app can, for as long as it runs.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: the tray icon lives until the process exits.")]
 public sealed class TrayIconController
 {
     private readonly WorkerLease           _lease;

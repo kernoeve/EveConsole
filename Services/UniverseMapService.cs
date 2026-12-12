@@ -269,6 +269,7 @@ public class UniverseMapService(IDbContextFactory<AppDbContext> dbFactory)
     /// <param name="constellations">Constellations too, between the regions and the systems —
     /// the map tool's search opens any of the three. Off for the agent, whose open_map takes the
     /// first match and has no constellation to open.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<List<PlaceMatch>> SearchPlacesAsync(
         string text, bool shownNames, int limit = 30, CancellationToken ct = default,
         bool constellations = false)
@@ -295,19 +296,23 @@ public class UniverseMapService(IDbContextFactory<AppDbContext> dbFactory)
         using var db = dbFactory.CreateDbContext();
 
         var regionQuery = db.SdeRegions.AsNoTracking().Where(r => r.RegionId < MaxKnownSpaceRegionId);
+        #pragma warning disable CA1311, CA1862 // EF Core translates ToLower and the one-argument Contains to SQL; the culture and StringComparison overloads do not translate.
         regionQuery = regionIds.Count == 0
             ? regionQuery.Where(r => r.Name.ToLower().Contains(needle))
             : regionQuery.Where(r => r.Name.ToLower().Contains(needle) || regionIds.Contains(r.RegionId));
+        #pragma warning restore CA1311, CA1862
 
         var regions = await regionQuery
             .Select(r => new { r.Name, r.RegionId })
             .Take(limit)
             .ToListAsync(ct);
 
+        #pragma warning disable CA1311, CA1862 // EF Core translates ToLower and the one-argument Contains to SQL; the culture and StringComparison overloads do not translate.
         var systemQuery = systemIds.Count == 0
             ? db.SdeSolarSystems.AsNoTracking().Where(s => s.Name.ToLower().Contains(needle))
             : db.SdeSolarSystems.AsNoTracking()
                 .Where(s => s.Name.ToLower().Contains(needle) || systemIds.Contains(s.SolarSystemId));
+        #pragma warning restore CA1311, CA1862
 
         var systems = await systemQuery
             .Join(db.SdeRegions.AsNoTracking(), s => s.RegionId, r => r.RegionId,
@@ -320,9 +325,11 @@ public class UniverseMapService(IDbContextFactory<AppDbContext> dbFactory)
         {
             // Known space only, like the regions: a wormhole constellation has nowhere on the map.
             var cq = db.SdeConstellations.AsNoTracking().Where(c => c.RegionId < MaxKnownSpaceRegionId);
+            #pragma warning disable CA1311, CA1862 // EF Core translates ToLower and the one-argument Contains to SQL; the culture and StringComparison overloads do not translate.
             cq = constellationIds.Count == 0
                 ? cq.Where(c => c.Name.ToLower().Contains(needle))
                 : cq.Where(c => c.Name.ToLower().Contains(needle) || constellationIds.Contains(c.ConstellationId));
+            #pragma warning restore CA1311, CA1862
 
             var rows = await cq
                 .Join(db.SdeRegions.AsNoTracking(), c => c.RegionId, r => r.RegionId,
@@ -1061,8 +1068,10 @@ public class UniverseMapService(IDbContextFactory<AppDbContext> dbFactory)
             .UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ");
 
         // Sightings only: a clear is a row in the same table and counts nobody.
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var q = db.IntelReports.AsNoTracking()
             .Where(r => r.Kind == IntelReportKind.Sighting && string.Compare(r.ReportedAt, cutoff) >= 0);
+        #pragma warning restore CA1309
 
         if (!includeObsolete) q = q.Where(r => !r.Obsolete);
 

@@ -15,6 +15,8 @@ namespace EveConsole.ViewModels;
 /// they search and which sub-tabs apply, and six near-identical view models would drift
 /// apart the first time one of them was fixed.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "Owned by an entities view model for the app's lifetime; the token source is cancelled and replaced per load and holds no unmanaged resources.")]
 public class EntityTabViewModel : ReactiveObject
 {
     private readonly EntityBrowserService  _service;

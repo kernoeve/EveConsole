@@ -68,7 +68,7 @@ public static class IntelHostiles
         var trimmed = name.Trim();
         foreach (var id in Capsules)
             if (EveConsole.Localization.SdeNames.Type(id, "") is { Length: > 0 } local
-                && string.Equals(local, trimmed, StringComparison.CurrentCultureIgnoreCase)) return id;
+                && string.Equals(local, trimmed, StringComparison.OrdinalIgnoreCase)) return id;
         return 0;
     }
 

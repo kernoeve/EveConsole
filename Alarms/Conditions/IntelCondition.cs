@@ -1056,6 +1056,7 @@ public sealed class IntelCondition : IAlarmCondition
     /// character's last route from the Route Planner are watched too, however far; reading the routes moves each
     /// along to where its character is now, and clears one whose character has arrived.</para>
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public static async Task<IntelWatchedSystems> WatchedSystemsAsync(
         JsonElement config, SystemGraph graph, IDbContextFactory<AppDbContext> dbFactory,
         IntelDistanceService? distances = null, IReadOnlyList<OwnPosition>? own = null, CancellationToken ct = default,

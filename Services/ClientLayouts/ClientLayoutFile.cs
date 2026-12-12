@@ -24,6 +24,8 @@ public static class ClientLayoutFile
     /// <summary>A Mumble server as the file names it.</summary>
     public sealed record ServerAddress(int Id, string Name, string Host, int Port);
 
+    private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true };
+
     public static async Task WriteAsync(Stream stream, string name, LayoutArea root, IReadOnlyCollection<MumbleServer> servers,
         CancellationToken ct = default)
     {
@@ -39,7 +41,7 @@ public static class ClientLayoutFile
             ["layout"] = JsonNode.Parse(ClientLayoutJson.Write(root)),
             ["mumbleServers"] = JsonSerializer.SerializeToNode(listed),
         };
-        await JsonSerializer.SerializeAsync(stream, file, new JsonSerializerOptions { WriteIndented = true }, ct).ConfigureAwait(false);
+        await JsonSerializer.SerializeAsync(stream, file, Indented, ct).ConfigureAwait(false);
     }
 
     /// <summary>

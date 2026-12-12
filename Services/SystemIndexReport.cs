@@ -197,7 +197,7 @@ public static class SystemIndexReport
     /// </summary>
     /// <param name="values">By system then activity: today's index as a fraction, null when unknown.</param>
     /// <param name="changes">The same: the change over the week in points, null when unknown.</param>
-    public static byte[] TablePng(
+    public static byte[] TablePng( // NOSONAR - a grid by system then activity; the callers build it as one
         IReadOnlyList<string> systems, IReadOnlyList<string> activities, string systemHeader,
         double?[][] values, double?[][] changes)
     {
@@ -327,7 +327,7 @@ public static class SystemIndexReport
         IDbContextFactory<AppDbContext> dbFactory, IReadOnlyList<int> ids, CancellationToken ct = default)
     {
         if (ids.Count == 0) return [];
-        await SdeNames.EnsureLoadedAsync();
+        await SdeNames.EnsureLoadedAsync(ct);
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var rows = await (from s in db.SdeSolarSystems.AsNoTracking()
                           join r in db.SdeRegions.AsNoTracking() on s.RegionId equals r.RegionId into rs
@@ -347,7 +347,7 @@ public static class SystemIndexReport
     {
         text = text.Trim();
         if (text.Length < 2) return [];
-        await SdeNames.EnsureLoadedAsync();
+        await SdeNames.EnsureLoadedAsync(ct);
         var shownIds = SdeNames.Find(SdeNameKind.SolarSystem, text).Select(id => (int)id).ToList();
         List<int> ids;
         await using (var db = await dbFactory.CreateDbContextAsync(ct))

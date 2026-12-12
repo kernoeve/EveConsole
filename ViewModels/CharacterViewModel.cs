@@ -48,6 +48,8 @@ public sealed class CorpSettingsRowVm(Corporation corp, Action<Corporation, bool
     internal void PersonalChanged() => this.RaisePropertyChanged(nameof(IsPersonal));
 }
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "Lives as long as the app (made once by the main window's view model); the token sources and gates it owns hold no unmanaged resources.")]
 public class CharacterViewModel : ReactiveObject
 {
     private readonly EsiAuthService _auth;
@@ -229,11 +231,11 @@ public class CharacterViewModel : ReactiveObject
 
     private async Task SaveCorpPropertyAsync(Corporation corp, string property)
     {
-        await _corpSave.WaitAsync();
+        await _corpSave.WaitAsync(CancellationToken.None);
         try
         {
             _db.Entry(corp).Property(property).IsModified = true;
-            await _db.SaveChangesAsync();
+            await _db.SaveChangesAsync(CancellationToken.None);
         }
         catch (Exception ex) { _errors?.Log("CharacterViewModel", "SaveCorpPropertyAsync", ex); }
         finally { _corpSave.Release(); }
@@ -373,8 +375,8 @@ public class CharacterViewModel : ReactiveObject
     {
         try
         {
-            var characters   = await _db.Characters.ToListAsync();
-            var corporations = await _db.Corporations.ToListAsync();
+            var characters   = await _db.Characters.ToListAsync(CancellationToken.None);
+            var corporations = await _db.Corporations.ToListAsync(CancellationToken.None);
 
             foreach (var ch in characters)
             {
@@ -466,7 +468,7 @@ public class CharacterViewModel : ReactiveObject
             if (characterId != target.Id)
             {
                 IsAuthBusy = false;
-                var newInfo = await _esi.GetCharacterPublicAsync(characterId);
+                var newInfo = await _esi.GetCharacterPublicAsync(characterId, CancellationToken.None);
                 var newName = newInfo?.Name ?? characterId.ToString();
                 var msg = string.Format(OverviewText.TokensConfirmReplaceCharacter, newName, target.Name);
                 var confirmed = await ConfirmReplaceInteraction.Handle(msg);
@@ -552,9 +554,9 @@ public class CharacterViewModel : ReactiveObject
             // Nothing here needs it: both calls below are public endpoints, and the corp token is
             // registered under the corporation's own id by SetCorpTokens once the corp is known.
 
-            var charInfo = await _esi.GetCharacterPublicAsync(characterId)
+            var charInfo = await _esi.GetCharacterPublicAsync(characterId, CancellationToken.None)
                            ?? throw new InvalidOperationException("Could not fetch character info from ESI.");
-            var esiCorp  = await _esi.GetCorporationPublicAsync(charInfo.CorporationId)
+            var esiCorp  = await _esi.GetCorporationPublicAsync(charInfo.CorporationId, CancellationToken.None)
                            ?? throw new InvalidOperationException("Could not fetch corporation info from ESI.");
 
             if (targetCorp is not null && charInfo.CorporationId != targetCorp.Id)
@@ -567,7 +569,7 @@ public class CharacterViewModel : ReactiveObject
 
                 // DB first, then UI — matches the pattern in RemoveCorpAsync.
                 _db.Corporations.Remove(targetCorp);
-                await _db.SaveChangesAsync();
+                await _db.SaveChangesAsync(CancellationToken.None);
                 if (SelectedCorpListItem?.Corp == targetCorp) SelectedCorpListItem = null;
                 SelectedCorp = null;
                 var oldItem = CorpListItems.FirstOrDefault(i => i.Corp == targetCorp);
@@ -598,7 +600,7 @@ public class CharacterViewModel : ReactiveObject
             // known yet they'll be filled in by the role poll (which recomputes this) and any gaps
             // self-heal on the first 403.
             var authRoles = await _db.EsiRoles.Where(rr => rr.CharacterId == characterId)
-                .Select(rr => rr.Role).ToListAsync();
+                .Select(rr => rr.Role).ToListAsync(CancellationToken.None);
             if (authRoles.Count > 0)
                 corpEntity.DeniedEndpoints = EsiPollingService.ComputeDeniedCorpEndpoints(authRoles);
 
@@ -613,7 +615,7 @@ public class CharacterViewModel : ReactiveObject
                 RefreshCorpListItem(corpEntity);
             }
 
-            await _db.SaveChangesAsync();
+            await _db.SaveChangesAsync(CancellationToken.None);
 
             // Push the fresh token into EsiClient so the polling service picks it up immediately
             // without waiting for an app restart or token expiry.
@@ -641,13 +643,13 @@ public class CharacterViewModel : ReactiveObject
         try
         {
             var charId = SelectedCharacter.Id;
-            var skills = await _esi.GetSkillsAsync(charId);
-            var queue  = await _esi.GetSkillQueueAsync(charId);
+            var skills = await _esi.GetSkillsAsync(charId, CancellationToken.None);
+            var queue  = await _esi.GetSkillQueueAsync(charId, CancellationToken.None);
 
             SelectedCharacter.TotalSp       = skills?.TotalSp       ?? SelectedCharacter.TotalSp;
             SelectedCharacter.UnallocatedSp = skills?.UnallocatedSp ?? SelectedCharacter.UnallocatedSp;
             SelectedCharacter.LastUpdated   = DateTimeOffset.UtcNow;
-            await _db.SaveChangesAsync();
+            await _db.SaveChangesAsync(CancellationToken.None);
 
             var names = await ResolveTypeNamesAsync(
                 (queue ?? []).Select(q => q.SkillId).Distinct().ToList());
@@ -672,7 +674,7 @@ public class CharacterViewModel : ReactiveObject
 
         return _db.SdeTypes
             .Where(t => typeIds.Contains(t.TypeId))
-            .ToDictionaryAsync(t => t.TypeId, t => t.Name);
+            .ToDictionaryAsync(t => t.TypeId, t => t.Name, CancellationToken.None);
     }
 
     // -----------------------------------------------------------------------
@@ -734,13 +736,13 @@ public class CharacterViewModel : ReactiveObject
             foreach (var ch in Characters.ToList())
             {
                 var was = ch.TokenError;
-                await _db.Entry(ch).ReloadAsync();
+                await _db.Entry(ch).ReloadAsync(CancellationToken.None);
                 if (ch.TokenError != was) RefreshCharacterListItem(ch);
             }
             foreach (var corp in Corporations.ToList())
             {
                 var was = corp.TokenError;
-                await _db.Entry(corp).ReloadAsync();
+                await _db.Entry(corp).ReloadAsync(CancellationToken.None);
                 if (corp.TokenError != was) RefreshCorpListItem(corp);
             }
         }
@@ -781,7 +783,7 @@ public class CharacterViewModel : ReactiveObject
     private static string GetScopeCategory(string scope)
     {
         var prefix   = scope.Split('.')[0];
-        var category = prefix.StartsWith("esi-") ? prefix[4..] : prefix;
+        var category = prefix.StartsWith("esi-", StringComparison.Ordinal) ? prefix[4..] : prefix;
         return char.ToUpper(category[0]) + category[1..];
     }
 
@@ -874,7 +876,7 @@ public class CharacterViewModel : ReactiveObject
     private async Task RemoveCharacterEntityAsync(Character character)
     {
         _db.Characters.Remove(character);
-        await _db.SaveChangesAsync();
+        await _db.SaveChangesAsync(CancellationToken.None);
         OwnerList.Announce();
 
         if (SelectedCharacterListItem?.Character == character) SelectedCharacterListItem = null;
@@ -900,7 +902,7 @@ public class CharacterViewModel : ReactiveObject
         var toRemove = SelectedCorp;
 
         _db.Corporations.Remove(toRemove);
-        await _db.SaveChangesAsync();
+        await _db.SaveChangesAsync(CancellationToken.None);
         OwnerList.Announce();
 
         if (SelectedCorpListItem?.Corp == toRemove) SelectedCorpListItem = null;
@@ -918,7 +920,7 @@ public class CharacterViewModel : ReactiveObject
 
     private async Task<Character> UpsertCharacterAsync(long characterId, string refreshToken, string[] grantedScopes, DateTimeOffset tokenExpiresAt)
     {
-        var publicInfo = await _esi.GetCharacterPublicAsync(characterId);
+        var publicInfo = await _esi.GetCharacterPublicAsync(characterId, CancellationToken.None);
 
         var isNew  = false;
         var entity = await _db.Characters.FindAsync(characterId);
@@ -956,7 +958,7 @@ public class CharacterViewModel : ReactiveObject
             RefreshCharacterListItem(entity);
         }
 
-        await _db.SaveChangesAsync();
+        await _db.SaveChangesAsync(CancellationToken.None);
         // Added, or back with a working token: either way the lists that offer characters change.
         OwnerList.Announce();
         return entity;

@@ -188,6 +188,7 @@ public sealed class GameLogEventCondition : IAlarmCondition
         var names = own.ToDictionary(c => c.Id, c => c.Name);
 
         var rows = new List<(string Event, GameLogEvent Row)>();
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         foreach (var ev in wanted)
             foreach (var r in await Of(db, ev, playersOnly)
                          .Where(e => e.CharacterId != null && ids.Contains(e.CharacterId.Value)
@@ -195,6 +196,7 @@ public sealed class GameLogEventCondition : IAlarmCondition
                          .OrderBy(e => e.OccurredAt).ThenBy(e => e.Id)
                          .ToListAsync(ct))
                 rows.Add((ev, r));
+        #pragma warning restore CA1309
         if (rows.Count == 0) return [];
 
         // Where each character is now, for the written summary.
@@ -275,20 +277,24 @@ public sealed class GameLogEventCondition : IAlarmCondition
         {
             var from  = GameLogRules.FormatTimestamp(Parse(head.OccurredAt) - FightGap);
             var until = head.OccurredAt;
+            #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
             var prior = await Before(Of(db, ev, playersOnly), charId, head)
                 .Where(e => string.Compare(e.OccurredAt, from) >= 0)
                 .OrderBy(e => e.OccurredAt).ThenBy(e => e.Id)
                 .FirstOrDefaultAsync(ct);
+            #pragma warning restore CA1309
             if (prior is null) break;
             head = prior;
         }
         if (head.Id == first.Id) return [];
 
         var start = head.OccurredAt;
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         return await Before(Of(db, ev, playersOnly), charId, first)
             .Where(e => string.Compare(e.OccurredAt, start) >= 0)
             .OrderBy(e => e.OccurredAt).ThenBy(e => e.Id)
             .ToListAsync(ct);
+        #pragma warning restore CA1309
     }
 
     /// <summary>A character's lines strictly before <paramref name="row"/>: earlier, or the same second and written first.</summary>
@@ -296,8 +302,10 @@ public sealed class GameLogEventCondition : IAlarmCondition
     {
         var at = row.OccurredAt;
         var id = row.Id;
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         return q.Where(e => e.CharacterId == charId
                          && (string.Compare(e.OccurredAt, at) < 0 || (e.OccurredAt == at && e.Id < id)));
+        #pragma warning restore CA1309
     }
 
     private static AlarmMatch Make(string ev, long charId, string character, string? system,

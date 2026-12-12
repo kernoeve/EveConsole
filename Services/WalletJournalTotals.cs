@@ -75,6 +75,7 @@ public static class WalletJournalTotals
     /// month, 26B of contract buys vanished into 473B of contract sales, and the summary disagreed
     /// with the entries it was summing by 142B on each side.</para>
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public static async Task<Dictionary<string, RefTypeFlow>> ByRefTypeAsync(
         AppDbContext db, IEnumerable<(string OwnerType, long OwnerId)> owners, DateTimeOffset cutoff,
         CancellationToken ct = default, DateTimeOffset? until = null)
@@ -105,6 +106,7 @@ public static class WalletJournalTotals
     }
 
     /// <summary>Income and expense per calendar day (UTC, "yyyy-MM-dd") across the given wallets.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public static async Task<Dictionary<string, (decimal Income, decimal Expense)>> ByDayAsync(
         AppDbContext db, IEnumerable<(string OwnerType, long OwnerId)> owners, DateTimeOffset cutoff,
         CancellationToken ct = default, DateTimeOffset? until = null)

@@ -217,8 +217,8 @@ public sealed class FittingCatalog
                 return FittingText.WhyNotSubsystemFilled;
         }
 
-        var groups = _data.AttributesByName.Values.Where(a => a.Name.StartsWith("canFitShipGroup")).Select(a => type.Attr(a.Id)).OfType<double>().Select(v => (int)v).ToList();
-        var hulls  = _data.AttributesByName.Values.Where(a => a.Name.StartsWith("canFitShipType")).Select(a => type.Attr(a.Id)).OfType<double>().Select(v => (int)v).ToList();
+        var groups = _data.AttributesByName.Values.Where(a => a.Name.StartsWith("canFitShipGroup", StringComparison.Ordinal)).Select(a => type.Attr(a.Id)).OfType<double>().Select(v => (int)v).ToList();
+        var hulls  = _data.AttributesByName.Values.Where(a => a.Name.StartsWith("canFitShipType", StringComparison.Ordinal)).Select(a => type.Attr(a.Id)).OfType<double>().Select(v => (int)v).ToList();
         if ((groups.Count > 0 || hulls.Count > 0) && !groups.Contains(ship.GroupId) && !hulls.Contains(ship.Id))
             return string.Format(FittingText.WhyNotHull, SdeNames.Type(type.Id, type.Name), SdeNames.Type(ship.Id, ship.Name));
 

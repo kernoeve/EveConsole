@@ -619,7 +619,9 @@ public sealed partial class XmppClient(XmppConnection connection) : IAsyncDispos
         catch (XmppException) { card = new XElement(VCard + "vCard"); }
         card = new XElement(card);
         card.Elements(VCard + "PHOTO").Remove();
-        var hash = jpeg is null ? "" : Convert.ToHexStringLower(System.Security.Cryptography.SHA1.HashData(jpeg));
+        #pragma warning disable CA5350 // XEP-0153 names a vCard photo by its SHA-1.
+        var hash = jpeg is null ? "" : Convert.ToHexStringLower(System.Security.Cryptography.SHA1.HashData(jpeg)); // NOSONAR - XEP-0153 names a vCard photo by its SHA-1
+        #pragma warning restore CA5350
         if (jpeg is not null)
             card.Add(new XElement(VCard + "PHOTO", new XElement(VCard + "TYPE", "image/jpeg"), new XElement(VCard + "BINVAL", Convert.ToBase64String(jpeg))));
         await QueryAsync("set", null, card, ct);

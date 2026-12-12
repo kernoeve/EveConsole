@@ -23,6 +23,7 @@ namespace EveConsole.Services;
 /// entities in total, which is ~133 requests at ESI's 1000-ID batch limit — a few minutes
 /// once, then effectively nothing.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class EntityNameBackfillService(
     IServiceScopeFactory scopeFactory,
     EsiClient            esi,
@@ -56,7 +57,7 @@ public sealed class EntityNameBackfillService(
     {
         if (_cts is not null) return;
         _cts     = new CancellationTokenSource();
-        _runTask = Task.Run(() => RunAsync(_cts.Token));
+        _runTask = Task.Run(() => RunAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -67,6 +68,7 @@ public sealed class EntityNameBackfillService(
         if (_runTask is not null)
             try { await _runTask; } catch (OperationCanceledException) { }
 
+        _cts?.Dispose();
         _cts     = null;
         _runTask = null;
     }

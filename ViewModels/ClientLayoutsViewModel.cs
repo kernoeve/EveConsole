@@ -1557,6 +1557,8 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
     }
 
     /// <summary>A layout kept as a new one under a name of its own, and selected.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1309",
+        Justification = "Layout names are the user's own words; two the user would read as the same name count as one.")]
     private async Task<string> AddLayoutAsync(string name, LayoutArea root)
     {
         // A name of its own, so the monitors' lists can tell it from the one it may be a copy of.
