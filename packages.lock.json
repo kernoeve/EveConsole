@@ -339,9 +339,9 @@
       },
       "YamlDotNet": {
         "type": "Direct",
-        "requested": "[15.3.0, )",
-        "resolved": "15.3.0",
-        "contentHash": "F93japYa9YrJ59AZGhgdaUGHN7ITJ55FBBg/D/8C0BDgahv/rQD6MOSwHxOJJpon1kYyslVbeBrQ2wcJhox01w=="
+        "requested": "[18.1.1, )",
+        "resolved": "18.1.1",
+        "contentHash": "K/mJp2XLo+4WXQqCIQmY1wBg5rUOq/sNcVUqF5jukMswYKVVzOPMVMDTBfTCOvyLIk9CXSVemJBaIMu2aDHQIg=="
       },
       "Avalonia.Angle.Windows.Natives": {
         "type": "Transitive",
