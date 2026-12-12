@@ -1428,7 +1428,6 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
         var text = notice.Kind switch
         {
             PlacementNoticeKind.NotFixedWindow => ClientLayoutsText.NoticeNotFixed,
-            PlacementNoticeKind.PositionInUse => ClientLayoutsText.NoticeInUse,
             PlacementNoticeKind.CharacterHasNoPosition => ClientLayoutsText.NoticeNoPosition,
             PlacementNoticeKind.MovedByHand => ClientLayoutsText.NoticeMovedByHand,
             _ => ClientLayoutsText.NoticeDidNotHold,

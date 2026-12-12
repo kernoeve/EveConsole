@@ -321,9 +321,6 @@
   <data name="NoticeNotFixed" xml:space="preserve">
     <value>{0} no está en modo de ventana fija, así que no se ha tocado. Cambia su modo de ventana en los ajustes del juego.</value>
   </data>
-  <data name="NoticeInUse" xml:space="preserve">
-    <value>{0}: otro personaje con sesión iniciada usa su posición, así que se ha quedado donde está.</value>
-  </data>
   <data name="NoticeNoPosition" xml:space="preserve">
     <value>{0} ha iniciado sesión pero no está en ningún grupo, y no queda ninguna posición de cliente libre en su monitor. Añádelo a una posición de cliente.</value>
   </data>

@@ -321,9 +321,6 @@
   <data name="NoticeNotFixed" xml:space="preserve">
     <value>{0} n'est pas en mode Fenêtre fixe : il n'a pas été touché. Changez son mode d'affichage dans les paramètres du jeu.</value>
   </data>
-  <data name="NoticeInUse" xml:space="preserve">
-    <value>{0} : sa position est occupée par un autre personnage connecté, il est donc resté où il était.</value>
-  </data>
   <data name="NoticeNoPosition" xml:space="preserve">
     <value>{0} est connecté mais n'appartient à aucun groupe, et aucune position de client n'est libre sur son écran. Ajoutez-le à une position de client.</value>
   </data>
