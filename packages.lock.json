@@ -309,9 +309,9 @@
       },
       "VideoLAN.LibVLC.Windows": {
         "type": "Direct",
-        "requested": "[3.0.21, )",
-        "resolved": "3.0.21",
-        "contentHash": "1b1yjZPIzS2+s6YZv9Z5Co/q2srIvo03ZToPvZblWreeyeFGkLDwX7WZat8AxCB9uMQV6VUnms67SgQqko7Z0w=="
+        "requested": "[3.0.24, )",
+        "resolved": "3.0.24",
+        "contentHash": "U8SHuJr8eAC3x4+gEtOJD2heReo0tTWP3v21NunYNTzjmHpVp7qELs8phohqazxHMkaSIN8LufdIpAhldiLL/A=="
       },
       "Whisper.net": {
         "type": "Direct",
