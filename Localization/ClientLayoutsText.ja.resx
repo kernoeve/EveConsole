@@ -321,9 +321,6 @@
   <data name="NoticeNotFixed" xml:space="preserve">
     <value>{0}は「固定ウィンドウ」モードではないため、そのままにしました。ゲームの設定でウィンドウモードを変更してください。</value>
   </data>
-  <data name="NoticeInUse" xml:space="preserve">
-    <value>{0}：その位置はログイン中の別のキャラクターが使用しているため、今の場所に留めました。</value>
-  </data>
   <data name="NoticeNoPosition" xml:space="preserve">
     <value>{0}はログイン中ですが、どのグループにも入っておらず、そのモニターに空いているクライアントの位置もありません。クライアントの位置に追加してください。</value>
   </data>

@@ -1278,15 +1278,15 @@ ClientPlacementEngine Engine(out LayoutRect cell1, out LayoutRect cell2, out Lay
     Same(step.Moves[1], new ClientMove(2, c1), "the waiting client takes the other");
 }
 {
-    // A logged-in character holding the cell is never moved, and the app says so.
+    // Another of the group logging in stacks on the one there, which isn't moved, and nobody is told.
     var e = Engine(out var c1, out var c2, out _, ("Alpha", 1), ("Bravo", 1));
     e.Step([], now);
     e.Step([At(1, "EVE", opening)], now);
     e.Step([At(1, "EVE - Alpha", c1), At(2, "EVE", opening)], now.AddSeconds(1));
     var step = e.Step([At(1, "EVE - Alpha", c1), At(2, "EVE - Bravo", c2)], now.AddSeconds(5));
-    Same(step.Moves.Count, 0, "a logged-in character's cell isn't taken");
-    Same(step.Notices.Single().Kind, PlacementNoticeKind.PositionInUse, "the app says so");
-    Same(step.Notices.Single().Character, "Bravo", "about the right character");
+    Same(step.Moves.Single(), new ClientMove(2, c1), "the second goes to the group's cell too");
+    Same(step.Notices.Count, 0, "sharing a place is not a problem");
+    Same(e.Step([At(1, "EVE - Alpha", c1), At(2, "EVE - Bravo", c1)], now.AddSeconds(6)).Moves.Count, 0, "and both stay put");
 }
 {
     // A group: whichever logs in goes there, and a client can change character.
@@ -1443,14 +1443,15 @@ ClientPlacementEngine Engine(out LayoutRect cell1, out LayoutRect cell2, out Lay
     Same(e.Step([moved], now.AddSeconds(5)).Notices.Single().Kind, PlacementNoticeKind.MovedByHand, "and is noticed again");
 }
 {
-    // Two logged-in characters sharing a position: the first gets it, the second stays and is told.
+    // Two logged-in characters sharing a position: Apply puts both there, stacked.
     var e = Engine(out var c1, out _, out _, ("Alpha", 1), ("Bravo", 1));
     var w1 = At(1, "EVE - Alpha", opening);
     var w2 = At(2, "EVE - Bravo", new LayoutRect(100, 100, 900, 700));
     e.Step([w1, w2], now);
     var step = e.Apply([w1, w2], now.AddSeconds(1));
-    Same(step.Moves.Single(), new ClientMove(1, c1), "only one gets the cell");
-    Check(step.Notices.Any(n => n.Kind == PlacementNoticeKind.PositionInUse && n.Character == "Bravo"), "the other is told");
+    Same(step.Moves.Count, 2, "both are moved");
+    Check(step.Moves.Contains(new ClientMove(1, c1)) && step.Moves.Contains(new ClientMove(2, c1)), "into the one cell");
+    Same(step.Notices.Count, 0, "and nobody is told");
 }
 {
     // A client sitting exactly in a cell when the app starts holds it.
