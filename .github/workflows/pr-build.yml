@@ -207,6 +207,23 @@ jobs:
       - name: Intel check
         run: dotnet run --project tools/IntelCheck/IntelCheck.csproj -c Release
 
+      # ⚠️ Does every screen still open, and do the main ones still work when used? The real App,
+      # headless on a throwaway profile with every web request refused: each tool opened and closed
+      # with nothing logged, then clicks, typing and sorting on made-up data (Settings, Alarms,
+      # Stores, Item Browser, Corp Activity, Worklist, Fitting). A picture of every screen is kept
+      # when it fails.
+      - name: UI check
+        run: dotnet run --project tools/UiCheck/UiCheck.csproj -c Release -- "${{ runner.temp }}/uicheck"
+
+      - name: The screens the UI check drew
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: uicheck
+          path: ${{ runner.temp }}/uicheck/
+          retention-days: 7
+          if-no-files-found: warn
+
   # ⚠️ Does the Linux target still compile?
   #
   # The job above answers that for Windows only — it is a windows-latest runner with no
