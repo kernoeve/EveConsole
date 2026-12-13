@@ -36,6 +36,9 @@ static partial class Use
         ["intel"]            = IntelAsync,
         ["item_valuation"]   = ItemValuationAsync,
         ["prod_calc"]        = ProdCalcAsync,
+        ["order_tracker"]    = OrderTrackerAsync,
+        ["universe"]         = UniverseAsync,
+        ["structure_browser"] = StructureBrowserAsync,
     };
 
     // ── Characters ───────────────────────────────────────────────────────────
@@ -566,5 +569,93 @@ static partial class Use
         await Ui.Expect(() => vm.Queue.Any(q => q.TypeId == FakeWorld.Part), "the component is not queued");
         await Ui.Wait(vm.CalculateCommand.Execute().ToTask(), "planning", 30);
         await Ui.Expect(() => vm.Plan is not null, $"no plan: {vm.Status}", 15);
+    }
+
+    // ── Order tracker ────────────────────────────────────────────────────────
+    // Two orders of haulers (nothing in the made-up world delivers one) taken for Trader Zulu through the tool's own Add, one still to fill and one
+    // done; each status filter shows its own, the buyer filter both, and an edit changes the
+    // units shown.
+    private static async Task OrderTrackerAsync(Tool t)
+    {
+        var vm = (OrderTrackerViewModel)t.Vm;
+        foreach (var (units, status) in new[] { (12, "pending"), (3, "completed") })
+        {
+            vm.ShowOrderDialog = _ => Task.FromResult<OrderDialogResult?>(new(FakeWorld.Hauler, "Testhauler", units, "Trader Zulu",
+                null, 1_500, status, BuyerId: FakeWorld.ZuluId, BuyerType: "character", Labels: ["harness"]));
+            await Ui.Wait(vm.AddCommand.Execute().ToTask(), $"taking an order for {units}");
+        }
+        vm.StatusFilter = vm.StatusFilters.Last();   // all
+        await Ui.Expect(() => vm.Rows.Count(r => r.Buyer == "Trader Zulu") == 2, $"{vm.Rows.Count(r => r.Buyer == "Trader Zulu")} of the 2 orders taken are listed", 10);
+        vm.StatusFilter = vm.StatusFilters[0];       // still to fill
+        await Ui.Settle(100);
+        Check.That(vm.Rows.Any(r => r.Units == 12) && vm.Rows.All(r => r.Units != 3), "the Active filter does not show only the order still to fill");
+        vm.StatusFilter = vm.StatusFilters.Last();
+        vm.BuyerFilter = "Zulu";
+        await Ui.Settle(100);
+        Check.Equal(2, vm.Rows.Count, "orders for a buyer named like 'Zulu'");
+        vm.BuyerFilter = "";
+
+        vm.Selected = vm.Rows.FirstOrDefault(r => r.Units == 12);
+        vm.ShowOrderDialog = r => Task.FromResult(r is null ? null : r with { Units = 14 });
+        await Ui.Wait(vm.EditCommand.Execute().ToTask(), "editing an order");
+        await Ui.Expect(() => vm.Rows.Any(r => r.Units == 14), "the edit did not change the units shown", 10);
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the orders again", 20);
+    }
+
+    // ── Universe map ─────────────────────────────────────────────────────────
+    // Every overlay drawn over the whole map and then over the made-up region, and the one
+    // chosen before put back (it is remembered).
+    private static async Task UniverseAsync(Tool t)
+    {
+        var tool = (MapToolViewModel)t.Vm;
+        var tab = tool.AllTabs.OfType<UniverseTabViewModel>().FirstOrDefault();
+        if (!Check.That(tab is not null, "the map tool has no universe tab")) return;
+        var map = tab!.Map;
+        var was = map.SelectedOverlay;
+        async Task EveryOverlayAsync(string where)
+        {
+            foreach (var mode in map.OverlayModes)
+            {
+                map.SelectedOverlay = mode;
+                await Ui.Settle(150);
+                await Ui.UntilNotBusy(map, 10);
+            }
+            var failed = string.Format(System.Globalization.CultureInfo.CurrentCulture, EveConsole.Localization.CommonText.ErrorWithMessage, "");
+            Check.That(!(map.Status ?? "").StartsWith(failed, StringComparison.Ordinal), $"drawing the overlays over {where} ended in '{map.Status}'");
+        }
+        await EveryOverlayAsync("the universe");
+        await Ui.Wait(tool.FocusRegionAsync(FakeWorld.Region), "framing the made-up region", 20);
+        await EveryOverlayAsync("the made-up region");
+        map.SelectedOverlay = was;
+        await Ui.Settle(150);
+    }
+
+    // ── Structure browser ────────────────────────────────────────────────────
+    // The corporation's citadel, once resolved, is listed and, picked, asked of ESI again. Adding by id: the
+    // citadel is refused as listed already, a structure nobody here may see is refused by ESI.
+    private static async Task StructureBrowserAsync(Tool t)
+    {
+        var vm = (StructureBrowserViewModel)t.Vm;
+        // Resolve copies what ESI named into the browser's own table, which the daily pass
+        // would otherwise do later.
+        await Ui.Wait(vm.ResolveCommand.Execute().ToTask(), "resolving the structures", 60);
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the structures again", 20);
+        var row = vm.Rows.FirstOrDefault(r => r.StructureId == FakeWorld.Citadel);
+        if (Check.That(row is not null, $"the citadel is not among the {vm.Rows.Count} structure(s)"))
+        {
+            vm.Selected = row;
+            await Ui.Settle(200);
+            await Ui.Wait(vm.PullFromEsiCommand.Execute().ToTask(), "asking ESI for the citadel", 20);
+            await Ui.Expect(() => vm.DetailStatus == EveConsole.Localization.MapText.PullResolved,
+                $"asking ESI for the citadel ended in '{vm.DetailStatus}', not that it was resolved", 15);
+        }
+        await Ui.Wait(vm.OpenAddCommand.Execute().ToTask(), "opening Add");
+        foreach (var id in new[] { FakeWorld.Citadel, FakeWorld.Citadel + 1 })
+        {
+            vm.AddIdText = id.ToString(System.Globalization.CultureInfo.InvariantCulture);
+            await Ui.Wait(vm.LookupAddCommand.Execute().ToTask(), $"looking up {id}", 20);
+            Check.That(vm.AddStatus.Length > 0, $"looking up {id} said nothing");
+        }
+        await Ui.Wait(vm.CancelAddCommand.Execute().ToTask(), "closing Add");
     }
 }

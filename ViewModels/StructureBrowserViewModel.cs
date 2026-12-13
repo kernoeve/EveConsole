@@ -729,6 +729,9 @@ public class StructureBrowserViewModel : ReactiveObject
     }
 
     private string _detailStatus = "";
+    /// <summary>What Pull from ESI answered, shown in place of the counts by the detail load of
+    /// the row it reselects.</summary>
+    private string? _pulledAnswer;
     public string DetailStatus { get => _detailStatus; private set => this.RaiseAndSetIfChanged(ref _detailStatus, value); }
 
     private string _status = "";
@@ -1247,8 +1250,9 @@ public class StructureBrowserViewModel : ReactiveObject
 
             ApplyJobFilters();
 
-            DetailStatus = string.Format(MapText.DetailCounts, Fitting.Count, Assets.Count, Cargo.Count,
-                                         Fuel.Count, Fighters.Count, _allJobs.Count);
+            DetailStatus = _pulledAnswer ?? string.Format(MapText.DetailCounts, Fitting.Count, Assets.Count, Cargo.Count,
+                                                          Fuel.Count, Fighters.Count, _allJobs.Count);
+            _pulledAnswer = null;
         }
         catch (Exception ex) { DetailStatus = string.Format(MapText.StatusDetailLoadFailed, ex.Message); }
     }
@@ -1822,18 +1826,23 @@ public class StructureBrowserViewModel : ReactiveObject
         {
             var status = await _polling.RetryStructureAsync(id);
 
-            DetailStatus = status switch
+            var answer = status switch
             {
                 StructureStatus.Resolved => MapText.PullResolved,
                 StructureStatus.NoAccess => MapText.PullNoAccess,
                 StructureStatus.NotFound => MapText.PullNotFound,
                 _                        => MapText.PullNoAnswer,
             };
+            DetailStatus = answer;
+            // ⚠️ Kept for the reselected row's detail load, which otherwise writes its counts over
+            // the answer before it can be read.
+            _pulledAnswer = answer;
 
             await LoadAsync();
             // Reselect from the displayed rows, not the unfiltered list: LoadAsync rebuilds every
             // row object, so the old selection now points at an instance the grid has never seen.
             SelectById(id);
+            if (Selected is null) { _pulledAnswer = null; DetailStatus = answer; }
         }
         catch (Exception ex) { DetailStatus = string.Format(MapText.StatusPullFailed, ex.Message); }
         finally { Busy = false; }

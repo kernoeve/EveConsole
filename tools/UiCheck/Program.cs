@@ -78,9 +78,10 @@ Console.WriteLine($"pictures     {outDir}");
 var avaloniaLog = new AvaloniaLog();
 var exitCode    = 2;
 
-// Minutes. The use pass on data roughly doubled the run; the sweep, the scenarios and it take
-// four to six minutes on a CI runner, so a run still going at this point is stuck.
-const int Watchdog = 12;
+// Minutes. The sweep, the scenarios and the use pass on data take about eight minutes on a fast
+// desktop under the coverage collector, and a CI runner may take twice that; a run still going
+// at this point is stuck.
+const int Watchdog = 25;
 
 // A run that hangs must still end, with a failure, rather than hold CI until its own timeout.
 var watchdog = new Thread(() =>

@@ -19,7 +19,11 @@ static partial class Use
     {
         // UICHECK_TOOLS=a,b uses only those, for working on them; CI never sets it.
         var only = Environment.GetEnvironmentVariable("UICHECK_TOOLS")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        var tools = only is { Length: > 0 } ? [.. Sweep.ToolIds.Where(only.Contains)] : Sweep.ToolIds;
+        // The tools that set things up first (stock levels, parks, a sale posting and the store
+        // that lists it), so the Worklist, the Overview and the rest have them to show.
+        string[] setUp = ["inv_levels", "market_levels", "indy_parks", "sale_posting", "stores"];
+        var all   = setUp.Where(Sweep.ToolIds.Contains).Concat(Sweep.ToolIds.Except(setUp)).ToList();
+        var tools = only is { Length: > 0 } ? [.. all.Where(only.Contains)] : all;
         Console.WriteLine();
         Console.WriteLine($"use          {tools.Count} tools on data");
         var n = 0;
@@ -43,7 +47,8 @@ static partial class Use
                         await AppLog.ExpectNoneAsync($"using {id}");
                     }
                     if (Ui.ViewOf(vm).View is { } still)
-                        tally = (await Exercise.ViewAsync(still, vm)).ToString();
+                        tally = (await Exercise.ViewAsync(still, vm,
+                            Budgets.TryGetValue(id, out var seconds) ? TimeSpan.FromSeconds(seconds) : null)).ToString();
                     Ui.Shot(window, $"use-{n:00}-{id}");
                 }
                 await AppLog.ExpectNoneAsync($"exercising {id}");
@@ -69,6 +74,13 @@ static partial class Use
     /// <summary>Per-tool facts, by tool id: what it must show on the made-up world, and what its own
     /// controls must do. Listed in Use.Facts.cs.</summary>
     private static readonly Dictionary<string, Func<Tool, Task>> Facts = BuildFacts();
+
+    /// <summary>Seconds of walking for the tools with the most in them (inner tabs of their own
+    /// grids and options); the rest get Exercise's default.</summary>
+    private static readonly Dictionary<string, int> Budgets = new()
+    {
+        ["worklist"] = 25, ["corp_activity"] = 25, ["items"] = 20,
+    };
 
     /// <summary>Dialogs and pages a step opened, closed so the next tool starts clean.</summary>
     private static async Task CloseExtraWindowsAsync()
