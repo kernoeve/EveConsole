@@ -1018,9 +1018,15 @@ public class BuildCostService
             // and falling back on the previous figure, which is right when that figure came from
             // real materials; it cannot help here, because the previous figure IS this item's own
             // inflated price.
+            //
+            // ⚠️ Nor is an item whose build cost the user has pinned. The pass above stored the
+            // pinned figure, and the calculator does not pin an item it is asked for (its build
+            // cost is the question) — so costing it here put the tree's figure back over the
+            // override, and a saved build-cost override never reached the item's own stored cost.
             var builtTypes = productMap.Keys
                 .Where(t => !boughtTypes.Contains(t)
                          && !selfMaking.Contains(t)
+                         && !recOverride.ContainsKey(t)
                          && recMaterials.ContainsKey(t))
                 .ToHashSet();
 
