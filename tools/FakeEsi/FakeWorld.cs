@@ -447,6 +447,8 @@ public sealed class FakeWorld
         c.Medals.Add(new CorpMedal(9_601, "Test Medal", "A medal for tests", AlphaId, Ago(24 * 30)));
         c.Projects.Add(new Project("0b5c7e1e-7a43-4cb5-9d0e-1f2a3b4c5d6e", "Stock the citadel", "Active", Ago(3), 40, 100,
             1_000_000, 600_000, "Bring parts to the citadel", Ago(24 * 5), 10_000));
+        c.Projects.Add(new Project("5d1f9a2b-3c4e-4f60-8a7b-9c0d1e2f3a4b", "Fuel the citadel", "Active", Ago(2), 1_000, 4_000,
+            2_000_000, 1_500_000, "Bring fuel blocks to the citadel", Ago(24 * 2), 500));
         c.Contributors.Add(new Contributor(AlphaId, "Pilot Alpha", 30));
         c.Contributors.Add(new Contributor(BravoId, "Pilot Bravo", 10));
         return c;

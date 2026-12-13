@@ -34,6 +34,10 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
         var standings503 = web.Arm("characters/{}/standings", Alpha,
             () => FakeResponse.Error(503, "The datasource tranquility is temporarily unavailable"));
 
+        // The first project's detail fails and the second's is served: the poll succeeds, but its
+        // walk did not finish, so the next poll must download the list again, not take a 304 on it.
+        var detail500 = web.Arm("corporations/{}/projects/{}", Corp, () => FakeResponse.Error(500, "Internal Server Error"));
+
         await using (var db = await _db.CreateDbContextAsync())
         {
             await FakeSeed.MapAsync(db);
@@ -77,6 +81,7 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
             Check.Equal(want, records[e].LastStatusCode, $"{e.Item3} for {e.Item1}: last status");
         }
         Check.That(standings503.Fired.IsCompleted, "Alpha's standings were never asked for, so the 503 was never served");
+        Check.That(detail500.Fired.IsCompleted, "the corporation's project detail was never asked for, so the 500 was never served");
 
         await DataAsync();
         await ScopesAsync();
@@ -218,8 +223,6 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
         Check.Equal(c.Tracking.Count, await db.EsiCorpMemberTracking.CountAsync(m => m.CorporationId == corp), "corp: member tracking");
         Check.Equal(c.Titles.Count, await db.EsiCorpTitles.CountAsync(t => t.CorporationId == corp), "corp: titles");
         Check.Equal(0, await db.EsiCorpMedals.CountAsync(m => m.CorporationId == corp), "corp: medals (403, nothing stored)");
-        Check.Equal(c.Projects.Count, await db.EsiCorpProjects.CountAsync(p => p.CorporationId == corp), "corp: projects");
-        Check.Equal(c.Contributors.Count, await db.EsiCorpProjectContributors.CountAsync(p => p.CorporationId == corp), "corp: project contributors");
         Check.That(await db.EsiCorpFuelBays.AnyAsync(f => f.CorporationId == corp && f.LocationId == FakeWorld.Citadel), "corp: the citadel's fuel bay was not recorded");
 
         // A 403 for a scope the token lacks: the endpoint is put on the corporation's denied list,
@@ -260,12 +263,6 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
             $"char.skills: Expires not kept (record {skills.ExpiresAt:O}, served {served?.At.AddSeconds(120):O})");
         Check.Equal(served?.ETag, skills.ETag, "char.skills: ETag kept");
 
-        // The projects list says it keeps a YEAR; the app does not believe it, and comes back within its own interval.
-        var projects = records[((long)Corp, "corporation", "corp.projects")];
-        var info = _polling.CorpEndpointInfos.First(e => e.Key == "corp.projects");
-        var due = _polling.NextDueAt(info.Key, info.MinSeconds, info.DefaultSeconds, projects.LastCalledAt, projects.ExpiresAt);
-        Check.That(projects.ExpiresAt > DateTimeOffset.UtcNow.AddDays(300), $"corp.projects: the year-long Expires was not recorded ({projects.ExpiresAt:O})");
-        Check.That(due is { } d && d <= projects.LastCalledAt.AddHours(6), $"corp.projects: next poll {due:O} believes a year-long Expires");
         await Task.CompletedTask;
     }
 
@@ -288,18 +285,43 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
     /// <summary>The projects list is revalidated with its ETag, and a 304 keeps what is stored.</summary>
     private async Task NotModifiedAsync()
     {
+        // The first pass: the list served, its first project's detail failed, so the walk did not finish.
         var first = web.Seen.FirstOrDefault(s => s.Route == "corporations/{}/projects" && s.Status == 200);
         Check.That(first?.ETag is not null, "304: the projects list was never served with an ETag");
 
+        // Asked again: the whole list, without If-None-Match, and the detail that failed.
+        var before = DateTimeOffset.UtcNow;
+        _polling.ResetCallTime("corp.projects");
+        var full = await Until(async () => (await RecordAsync(Corp, "corporation", "corp.projects")) is { LastStatusCode: 200 } r && r.LastCalledAt > before, 60);
+        Check.That(full, "304: the projects poll did not succeed after \"poll now\"");
+        var second = web.Seen.LastOrDefault(s => s.Route == "corporations/{}/projects");
+        Check.That(second is not null && second.At > before && second.IfNoneMatch is null && second.Status == 200,
+            $"304: after an unfinished walk the list was asked with If-None-Match '{second?.IfNoneMatch}' and got {second?.Status}: the failed project would wait for the list to change");
+        var projectCount = world.Corp.Projects.Count;
+        Check.Equal(2 * projectCount, web.Seen.Count(s => s.Route == "corporations/{}/projects/{}"), "304: project details asked (one failed, then all again)");
+        await using (var db = await _db.CreateDbContextAsync())
+        {
+            Check.Equal(world.Corp.Projects.Count, await db.EsiCorpProjects.CountAsync(p => p.CorporationId == world.Corp.Id), "corp: projects");
+            Check.Equal(projectCount * world.Corp.Contributors.Count, await db.EsiCorpProjectContributors.CountAsync(p => p.CorporationId == world.Corp.Id), "corp: project contributors");
+        }
+
+        // And again: the walk finished, so now the list is revalidated and answered 304.
         _polling.ResetCallTime("corp.projects");
         var ok = await Until(async () => (await RecordAsync(Corp, "corporation", "corp.projects"))?.LastStatusCode == 304, 60);
-        Check.That(ok, "304: the projects list was not revalidated after \"poll now\"");
-        var again = web.Seen.LastOrDefault(s => s.Route == "corporations/{}/projects");
-        Check.That(again is not null && again.IfNoneMatch == first?.ETag && again.Status == 304,
-            $"304: the second projects call sent If-None-Match '{again?.IfNoneMatch}' (served '{first?.ETag}') and got {again?.Status}");
-        Check.Equal(1, web.Seen.Count(s => s.Route == "corporations/{}/projects/{}" ), "304: project detail asked (only by the first pass)");
-        await using var db = await _db.CreateDbContextAsync();
-        Check.Equal(world.Corp.Projects.Count, await db.EsiCorpProjects.CountAsync(p => p.CorporationId == world.Corp.Id), "304: projects kept");
+        Check.That(ok, "304: the projects list was not revalidated after a finished walk");
+        var third = web.Seen.LastOrDefault(s => s.Route == "corporations/{}/projects");
+        Check.That(third is not null && third.IfNoneMatch == second?.ETag && third.Status == 304,
+            $"304: the third projects call sent If-None-Match '{third?.IfNoneMatch}' (served '{second?.ETag}') and got {third?.Status}");
+        Check.Equal(2 * projectCount, web.Seen.Count(s => s.Route == "corporations/{}/projects/{}"), "304: project details asked after the 304 (no more)");
+        // The projects list says it keeps a YEAR; the app does not believe it, and comes back within its own interval.
+        var projects = (await RecordAsync(Corp, "corporation", "corp.projects"))!;
+        var info = _polling.CorpEndpointInfos.First(e => e.Key == "corp.projects");
+        var due = _polling.NextDueAt(info.Key, info.MinSeconds, info.DefaultSeconds, projects.LastCalledAt, projects.ExpiresAt);
+        Check.That(projects.ExpiresAt > DateTimeOffset.UtcNow.AddDays(300), $"corp.projects: the year-long Expires was not recorded ({projects.ExpiresAt:O})");
+        Check.That(due is { } d && d <= projects.LastCalledAt.AddHours(6), $"corp.projects: next poll {due:O} believes a year-long Expires");
+
+        await using var db2 = await _db.CreateDbContextAsync();
+        Check.Equal(world.Corp.Projects.Count, await db2.EsiCorpProjects.CountAsync(p => p.CorporationId == world.Corp.Id), "304: projects kept");
     }
 
     /// <summary>A 429 with Retry-After: nothing goes to that route until it has passed.</summary>
@@ -420,7 +442,7 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
         string[] meant =
         [
             $"char.standings:{Alpha}", $"char.medals:{Bravo}", $"corp.medals:{Corp}",
-            $"char.location:{Alpha}", $"char.ship:{Alpha}", $"{world.Charlie.CharacterId}", world.Charlie.CharacterName,
+            $"char.location:{Alpha}", $"char.ship:{Alpha}", $"corp.projects", $"{world.Charlie.CharacterId}", world.Charlie.CharacterName,
         ];
         var network = 0;
         foreach (var e in rows)
