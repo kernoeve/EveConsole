@@ -139,8 +139,13 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
             .OrderByDescending(s => s.Orders).ThenBy(s => s.Name)
             .ToList();
 
-        _stations   = list;
-        _stationsAt = DateTime.UtcNow;
+        // ⚠️ Not when there are none: the tool opened before the first market fetch would then
+        // offer no station for ten minutes after the books had filled.
+        if (list.Count > 0)
+        {
+            _stations   = list;
+            _stationsAt = DateTime.UtcNow;
+        }
         return list;
     }
 

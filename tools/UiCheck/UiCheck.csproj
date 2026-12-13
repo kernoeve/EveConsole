@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\EveConsole.csproj" />
+    <ProjectReference Include="..\FakeEsi\FakeEsi.csproj" />
   </ItemGroup>
 
   <!-- ⚠️ As in StartupSmoke: VLC's Windows natives are copied by that package's own build targets,

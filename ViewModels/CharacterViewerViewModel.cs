@@ -521,8 +521,17 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
         StatusText = string.Format(CharactersText.StatusLoadingCharacter, character.Name);
         ClearData();
 
+        // ⚠️ One load at a time on the one context: the load being replaced is cancelled above,
+        // but a query of it can still be running, and starting the next beside it threw "a
+        // second operation was started on this context". Picking a second pilot quickly left
+        // their queue and clones empty with that error as the status. A load replaced while it
+        // waits never takes the gate, so leaves it (and the busy flag) to the newer one.
+        try { await _loadGate.WaitAsync(ct); }
+        catch (OperationCanceledException) { return; }
         try
         {
+            if (ct.IsCancellationRequested) return;
+
             // Start portrait download concurrently while DB loads
             var portraitTask = LoadPortraitAsync(character, ct);
 
@@ -549,9 +558,13 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
         }
         finally
         {
-            IsBusy = false;
+            _loadGate.Release();
+            // A load replaced by a newer one leaves the busy flag to that one.
+            if (!ct.IsCancellationRequested) IsBusy = false;
         }
     }
+
+    private readonly SemaphoreSlim _loadGate = new(1, 1);
 
     private async Task LoadPortraitAsync(Character character, CancellationToken ct)
     {
