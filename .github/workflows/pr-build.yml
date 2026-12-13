@@ -130,6 +130,14 @@ jobs:
       - name: Logistics generator check
         run: dotnet run --project tools/LogisticsGeneratorCheck/LogisticsGeneratorCheck.csproj -c Release
 
+      # ⚠️ Are the industry figures still right? A material quantity one short is a job that will not
+      # start in game, a job cost without its structure bonus a margin that is not there, a buy list
+      # that counts a component twice money spent twice: each a plausible number on screen. The
+      # calculator, the stored build costs, the Worklist's jobs, purchases and invention, and order
+      # fulfilment, on a made-up industry in a throwaway SQLite file, against figures worked by hand.
+      - name: Industry check
+        run: dotnet run --project tools/IndustryCheck/IndustryCheck.csproj -c Release
+
       # ⚠️ Does a Buy listing that takes only what is needed still ask for the right amount? Open
       # offers left out of the need, the figures shown when the posting hides them, or a change of
       # need the site never hears of. Constructed figures: no database, no site, no mail.
