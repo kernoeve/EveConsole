@@ -66,8 +66,10 @@ jobs:
 
             Report only things worth fixing, most important first, as inline comments on the lines
             concerned, then one short summary comment. No praise, no restating the change, no style
-            nitpicks the compiler or analyzers already catch. If nothing needs fixing, say so in one
-            line.
+            nitpicks the compiler or analyzers already catch.
+
+            Always post the summary on the pull request with `gh pr comment`, even when nothing
+            needs fixing (then it is one line saying so): text you only print is never seen.
 
             Look for:
             1. Correctness: logic errors, wrong edge cases, null handling, off-by-one, culture bugs
