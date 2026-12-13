@@ -181,8 +181,12 @@ jobs:
         run: |
           $coverage = Join-Path $env:RUNNER_TEMP 'coverage/coverage.xml'
           $exclusions = 'tools/**,**/obj/**,**/bin/**,**/*.g.cs,**/*.Designer.cs,media/**,packaging/**'
+          # The app version, so "new code" (what the quality gate judges) is what changed since the
+          # version last moved; with none sent it was everything since the first analysis.
+          $version = ([xml](Get-Content EveConsole.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
           $begin = @(
             "/k:$env:SONAR_PROJECT_KEY",
+            "/v:$version",
             "/o:$env:SONAR_ORGANIZATION",
             "/d:sonar.token=$env:SONAR_TOKEN",
             "/d:sonar.host.url=$env:SONAR_HOST_URL",
