@@ -14,6 +14,7 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write  # vpk creates the release and its tag; gh release edit sets the notes
+      id-token: write  # signs in to Azure for code signing, with no secret stored here
     # The Linux job needs the same number, and must not compute it again: the tag it derives
     # from already exists by then, so a second run of the same arithmetic returns the NEXT
     # patch and the two halves of one release would disagree about what they are.
@@ -66,18 +67,60 @@ jobs:
         continue-on-error: true
         run: vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ github.token }}
 
+      # ── Windows code signing, through Azure Artifact Signing ──────────────────────────
+      # Off until the repository variables below exist: then the release is built unsigned,
+      # exactly as before. No secret is stored: the job signs in to Azure with GitHub's OIDC
+      # token, through a federated credential on the app registration that holds the
+      # "Artifact Signing Certificate Profile Signer" role on the certificate profile.
+      #   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID   the app registration
+      #   ARTIFACT_SIGNING_ENDPOINT   the account's regional endpoint, https://<region>.codesigning.azure.net
+      #   ARTIFACT_SIGNING_ACCOUNT    the Artifact Signing account's name
+      #   ARTIFACT_SIGNING_PROFILE    its Public Trust certificate profile
+      - name: Sign in to Azure for code signing
+        if: vars.ARTIFACT_SIGNING_ACCOUNT != ''
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Code signing settings
+        if: vars.ARTIFACT_SIGNING_ACCOUNT != ''
+        shell: pwsh
+        env:
+          ENDPOINT: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+          ACCOUNT:  ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+          PROFILE:  ${{ vars.ARTIFACT_SIGNING_PROFILE }}
+        run: |
+          @{ Endpoint = $env:ENDPOINT; CodeSigningAccountName = $env:ACCOUNT; CertificateProfileName = $env:PROFILE } |
+            ConvertTo-Json | Set-Content -Path signing.json -Encoding utf8
+
       # --icon is for Setup.exe and Update.exe, which otherwise carry Velopack's own. The app's
       # own shortcut takes its icon from the executable, which already has one through
-      # ApplicationIcon in the csproj.
+      # ApplicationIcon in the csproj. --azureTrustedSignFile signs every executable Velopack
+      # ships (the app's, Update.exe, Setup.exe) before they are packed.
       - name: Pack Velopack release
-        run: >
-          vpk pack
-          --packId EveConsole
-          --packTitle "EVE Console"
-          --packVersion ${{ steps.version.outputs.version }}
-          --packDir publish
-          --mainExe EveConsole.exe
-          --icon Assets\ec.ico
+        shell: pwsh
+        run: |
+          $sign = if (Test-Path signing.json) { @('--azureTrustedSignFile', 'signing.json') } else { @() }
+          vpk pack --packId EveConsole --packTitle "EVE Console" `
+            --packVersion ${{ steps.version.outputs.version }} `
+            --packDir publish --mainExe EveConsole.exe --icon Assets\ec.ico @sign
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      # ⚠️ Signing on means signed: a release that should carry the signature and does not stops
+      # here, before anything is uploaded, rather than going out to every install unsigned.
+      - name: Check the signature
+        if: vars.ARTIFACT_SIGNING_ACCOUNT != ''
+        shell: pwsh
+        run: |
+          $bad = @()
+          foreach ($f in @('Releases\EveConsole-win-Setup.exe', 'publish\EveConsole.exe')) {
+            $s = Get-AuthenticodeSignature $f
+            Write-Output "$f : $($s.Status) $($s.SignerCertificate.Subject)"
+            if ($s.Status -ne 'Valid') { $bad += $f }
+          }
+          if ($bad) { Write-Output "::error::Not signed: $($bad -join ', ')"; exit 1 }
 
       - name: Upload to GitHub release
         run: >
@@ -121,7 +164,11 @@ jobs:
             'No .NET install is required on any platform — the runtime is bundled.',
             '',
             '### First launch (Windows SmartScreen)',
-            'EVE Console is not code-signed yet, so Windows may show a "Windows protected your PC" warning the first time you run it. This is expected for a new indie app.',
+            $(if ('${{ vars.ARTIFACT_SIGNING_ACCOUNT }}') {
+              'EVE Console is code-signed. Windows may still show a "Windows protected your PC" warning for a new release until it has been downloaded enough to earn a reputation.'
+            } else {
+              'EVE Console is not code-signed yet, so Windows may show a "Windows protected your PC" warning the first time you run it. This is expected for a new indie app.'
+            }),
             '',
             '- If the warning appears, click **More info**, then **Run anyway**.',
             '- To avoid it entirely: right-click the downloaded file -> **Properties** -> tick **Unblock** -> **OK** before running.'
