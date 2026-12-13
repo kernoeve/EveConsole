@@ -139,7 +139,10 @@ public sealed record MemberRoles(long CharacterId, IReadOnlyList<string> Roles, 
                                  IReadOnlyList<string> RolesAtBase, IReadOnlyList<string> RolesAtOther);
 public sealed record CorpMedal(int MedalId, string Title, string Description, long CreatorId, DateTime Created);
 public sealed record Project(string Id, string Name, string State, DateTime LastModified, long ProgressCurrent, long ProgressDesired,
-                             double RewardInitial, double RewardRemaining, string Description, DateTime Created, double RewardPerContribution);
+                             double RewardInitial, double RewardRemaining, string Description, DateTime Created, double RewardPerContribution,
+                             object? Configuration = null);
+/// <summary>A day's ore at a mining observer (the citadel), as ESI's ledger gives it.</summary>
+public sealed record MiningLedgerLine(long CharacterId, int TypeId, long Quantity, long RecordedCorporationId, DateTime LastUpdated);
 public sealed record Contributor(long Id, string Name, long Contributed);
 
 /// <summary>The corporation, through its own token (signed in by Pilot Alpha, its director).</summary>
@@ -171,6 +174,7 @@ public sealed class FakeCorporation
     public List<CorpMedal> Medals { get; } = [];
     public List<Project> Projects { get; } = [];
     public List<Contributor> Contributors { get; } = [];
+    public List<MiningLedgerLine> MiningLedger { get; } = [];
 }
 
 public sealed class FakeWorld
@@ -389,6 +393,39 @@ public sealed class FakeWorld
         return p;
     }
 
+    /// <summary>A deliver-item project's configuration: one item, to one structure.</summary>
+    private static object Deliver(int typeId, long structureId) => new
+    {
+        deliver_item = new { items = new[] { new { type_id = typeId } }, docking_locations = new[] { new { structure_id = structureId } } },
+    };
+
+    /// <summary>
+    /// The master wallet's income and spending beyond the reward payouts: ratting tax on each
+    /// pilot's bounties (the pilot the second party), a donation and the mining and industry tax
+    /// paid by a pilot (the first party), a sale, a purchase, a contract, a withdrawal between the
+    /// pilots and a project's payout; and a month back, Pilot Alpha's ratting then.
+    /// </summary>
+    private IEnumerable<JournalEntry> CorpIncome()
+    {
+        var id = 9_111_000_000L;
+        JournalEntry Line(double hoursAgo, string refType, double amount, long? first, long? second) =>
+            new(id++, Ago(hoursAgo), refType, $"Corp {refType}", amount, 9_876_543_210.5, first, second);
+        return
+        [
+            Line(4, "bounty_prizes", 40_000, 1_000_125, AlphaId),
+            Line(5, "bounty_prizes", 20_000, 1_000_125, BravoId),
+            Line(6, "player_donation", 100_000, AlphaId, CorpId),
+            Line(7, "mining_tax", 7_000, AlphaId, CorpId),
+            Line(8, "industry_job_tax", 2_500, BravoId, CorpId),
+            Line(9, "market_transaction", 30_000, ZuluId, CorpId),
+            Line(10, "market_transaction", -15_000, CorpId, ZuluId),
+            Line(11, "contract_price", 25_000, ZuluId, CorpId),
+            Line(12, "corporation_account_withdrawal", -50_000, AlphaId, BravoId),
+            Line(13, "project_payouts", -3_000, CorpId, BravoId),
+            Line(24 * 35, "bounty_prizes", 60_000, 1_000_125, AlphaId),
+        ];
+    }
+
     private FakeCorporation Corporation()
     {
         var corpScopes = EsiAuthService.CorporationScopes.Where(s => s != CorpMissing).ToList();
@@ -410,7 +447,7 @@ public sealed class FakeWorld
             c.WalletDivisions.Add(new DivisionName(d, d == 1 ? "Master Wallet" : $"Wallet {d}"));
             c.Journal[d] = d == 1
                 ? [.. Enumerable.Range(0, 3).Select(i => new JournalEntry(9_110_000_000L + i, Ago(i + 1), "corporate_reward_payout",
-                        $"Corp line {i}", 5_000.0 * (i + 1), 9_876_543_210.5 - i, NpcCorp, CorpId))]
+                        $"Corp line {i}", 5_000.0 * (i + 1), 9_876_543_210.5 - i, NpcCorp, CorpId)), .. CorpIncome()]
                 : [];
             c.Transactions[d] = d == 1
                 ? [.. Enumerable.Range(0, 2).Select(i => new Transaction(9_210_000_000L + i, Ago(i + 1), ZuluId, Hub, 100, Part,
@@ -446,9 +483,17 @@ public sealed class FakeWorld
         c.Titles.Add(new Title(1, "Chief Tester"));
         c.Medals.Add(new CorpMedal(9_601, "Test Medal", "A medal for tests", AlphaId, Ago(24 * 30)));
         c.Projects.Add(new Project("0b5c7e1e-7a43-4cb5-9d0e-1f2a3b4c5d6e", "Stock the citadel", "Active", Ago(3), 40, 100,
-            1_000_000, 600_000, "Bring parts to the citadel", Ago(24 * 5), 10_000));
+            1_000_000, 600_000, "Bring parts to the citadel", Ago(24 * 5), 10_000, Deliver(Part, Citadel)));
         c.Projects.Add(new Project("5d1f9a2b-3c4e-4f60-8a7b-9c0d1e2f3a4b", "Fuel the citadel", "Active", Ago(2), 1_000, 4_000,
-            2_000_000, 1_500_000, "Bring fuel blocks to the citadel", Ago(24 * 2), 500));
+            2_000_000, 1_500_000, "Bring fuel blocks to the citadel", Ago(24 * 2), 500, Deliver(FuelBlock, Citadel)));
+        c.Projects.Add(new Project("7e2a4c6d-8f01-4b23-9c45-6d7e8f9a0b1c", "Clear Sys-Bravo", "Active", Ago(5), 30, 120,
+            3_000_000, 2_250_000, "Clear the rats out of Sys-Bravo", Ago(24 * 3), 25_000,
+            new { destroy_npc = new { locations = new[] { new { solar_system_id = SysBravo } } } }));
+        c.Projects.Add(new Project("9a8b7c6d-5e4f-4a3b-8c2d-1e0f9a8b7c6d", "Stocked last month", "Completed", Ago(24 * 20), 100, 100,
+            500_000, 0, "Parts for the citadel, done", Ago(24 * 30), 5_000, Deliver(Part, Citadel)));
+        // Pilot Alpha's ore at the citadel today, Pilot Bravo's yesterday.
+        c.MiningLedger.Add(new MiningLedgerLine(AlphaId, Ore, 12_000, CorpId, Ago(1)));
+        c.MiningLedger.Add(new MiningLedgerLine(BravoId, Ore, 3_000, CorpId, Ago(26)));
         c.Contributors.Add(new Contributor(AlphaId, "Pilot Alpha", 30));
         c.Contributors.Add(new Contributor(BravoId, "Pilot Bravo", 10));
         return c;

@@ -20,8 +20,9 @@ static partial class Use
         // UICHECK_TOOLS=a,b uses only those, for working on them; CI never sets it.
         var only = Environment.GetEnvironmentVariable("UICHECK_TOOLS")?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
         // The tools that set things up first (stock levels, parks, a sale posting and the store
-        // that lists it), so the Worklist, the Overview and the rest have them to show.
-        string[] setUp = ["inv_levels", "market_levels", "indy_parks", "sale_posting", "stores"];
+        // that lists it, the corporation's standing projects), so the Worklist, the Overview and
+        // the rest have them to show.
+        string[] setUp = ["inv_levels", "market_levels", "indy_parks", "sale_posting", "stores", "corp_activity"];
         var all   = setUp.Where(Sweep.ToolIds.Contains).Concat(Sweep.ToolIds.Except(setUp)).ToList();
         var tools = only is { Length: > 0 } ? [.. all.Where(only.Contains)] : all;
         Console.WriteLine();

@@ -298,7 +298,9 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
         Check.That(second is not null && second.At > before && second.IfNoneMatch is null && second.Status == 200,
             $"304: after an unfinished walk the list was asked with If-None-Match '{second?.IfNoneMatch}' and got {second?.Status}: the failed project would wait for the list to change");
         var projectCount = world.Corp.Projects.Count;
-        Check.Equal(2 * projectCount, web.Seen.Count(s => s.Route == "corporations/{}/projects/{}"), "304: project details asked (one failed, then all again)");
+        // A project no longer active is stored once, whole, and not asked about again.
+        var details = projectCount + world.Corp.Projects.Count(p => p.State == "Active");
+        Check.Equal(details, web.Seen.Count(s => s.Route == "corporations/{}/projects/{}"), "304: project details asked (one failed, then the active ones again)");
         await using (var db = await _db.CreateDbContextAsync())
         {
             Check.Equal(world.Corp.Projects.Count, await db.EsiCorpProjects.CountAsync(p => p.CorporationId == world.Corp.Id), "corp: projects");
@@ -312,7 +314,7 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
         var third = web.Seen.LastOrDefault(s => s.Route == "corporations/{}/projects");
         Check.That(third is not null && third.IfNoneMatch == second?.ETag && third.Status == 304,
             $"304: the third projects call sent If-None-Match '{third?.IfNoneMatch}' (served '{second?.ETag}') and got {third?.Status}");
-        Check.Equal(2 * projectCount, web.Seen.Count(s => s.Route == "corporations/{}/projects/{}"), "304: project details asked after the 304 (no more)");
+        Check.Equal(details, web.Seen.Count(s => s.Route == "corporations/{}/projects/{}"), "304: project details asked after the 304 (no more)");
         // The projects list says it keeps a YEAR; the app does not believe it, and comes back within its own interval.
         var projects = (await RecordAsync(Corp, "corporation", "corp.projects"))!;
         var info = _polling.CorpEndpointInfos.First(e => e.Key == "corp.projects");

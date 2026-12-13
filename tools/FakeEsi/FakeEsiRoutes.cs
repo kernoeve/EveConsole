@@ -418,8 +418,9 @@ public static class FakeEsi
         Corp("corporations/{}/contracts/{}/items", "esi-contracts.read_corporation_contracts.v1", _ =>
             Json(new[] { new ContractItem(9_410_000_001L, FakeWorld.Part, 50, true, false) }, 3600));
         Corp("corporations/{}/contacts", "esi-corporations.read_contacts.v1", c => FakeResponse.Paged(corp.Contacts, 1_000, c.Page, 300));
+        // Pilot Alpha's kill, which the corporation's list carries too.
         Corp("corporations/{}/killmails/recent", "esi-killmails.read_corporation_killmails.v1", c =>
-            FakeResponse.Paged(Array.Empty<KillmailRef>(), 1_000, c.Page, 300));
+            FakeResponse.Paged(new[] { w.Kill }, 1_000, c.Page, 300));
         Corp("corporations/{}/standings", "esi-corporations.read_standings.v1", c => FakeResponse.Paged(corp.Standings, 1_000, c.Page, 3600));
         Corp("corporations/{}/structures", "esi-corporations.read_structures.v1", c => FakeResponse.Paged(corp.Structures, 1_000, c.Page, 300));
         Corp("corporations/{}/starbases", "esi-corporations.read_starbases.v1", c => FakeResponse.Paged(Array.Empty<object>(), 1_000, c.Page, 3600));
@@ -433,7 +434,19 @@ public static class FakeEsi
         // The new API.
         Corp("corporations/{}/structures/skyhooks", "esi-corporations.read_structures.v1", _ => Json(new { skyhooks = Array.Empty<object>() }, 3600));
         Corp("corporation/{}/mining/extractions", Mining, c => FakeResponse.Paged(Array.Empty<object>(), 1_000, c.Page, 3600));
-        Corp("corporation/{}/mining/observers", Mining, c => FakeResponse.Paged(Array.Empty<object>(), 1_000, c.Page, 3600));
+        // The citadel is the one observer; its ledger is the corporation's.
+        Corp("corporation/{}/mining/observers", Mining, c => FakeResponse.Paged(
+            corp.MiningLedger.Count == 0 ? [] : new[] { new { observer_id = FakeWorld.Citadel, observer_type = "structure", last_updated = w.Now } },
+            1_000, c.Page, 3600));
+        Corp("corporation/{}/mining/observers/{}", Mining, c => FakeResponse.Paged(
+            c.Id(1) == FakeWorld.Citadel
+                ? corp.MiningLedger.Select(l => new
+                {
+                    character_id = l.CharacterId, type_id = l.TypeId, quantity = l.Quantity,
+                    recorded_corporation_id = l.RecordedCorporationId, last_updated = l.LastUpdated,
+                }).ToArray()
+                : [],
+            1_000, c.Page, 3600));
 
         // ⚠️ ESI caches the projects list for a YEAR; the app revalidates it with If-None-Match.
         Corp("corporations/{}/projects", Projects, _ => Json(new
@@ -455,7 +468,7 @@ public static class FakeEsi
                 details = new { description = p.Description, career = "Industrialist", created = p.Created },
                 contribution = new { reward_per_contribution = p.RewardPerContribution },
                 creator = new { id = FakeWorld.AlphaId, name = "Pilot Alpha" },
-                configuration = new { manual = new { } },
+                configuration = p.Configuration ?? new { manual = new { } },
             }, 3600)
             : FakeResponse.Error(404, "Project not found"));
         Corp("corporations/{}/projects/{}/contributors", Projects, _ => Json(new { cursor = new { }, contributors = corp.Contributors }, 3600));
