@@ -34,6 +34,13 @@ static class WorklistChecks
         s.Db.WorklistMarketAlts.Add(new WorklistMarketAlt { LocationId = Map.Hub, LocationName = Map.NameOf(Map.Hub), CharacterId = Map.PilotB, CharacterName = "Pilot B" });
     }
 
+    static void History(Seed s, int print, int product, int runs, int daysAgo) => s.Db.EsiIndustryJobs.Add(new IndustryJob
+    {
+        JobId = Seed.NextId(), OwnerId = Map.PilotA, OwnerType = "character", InstallerId = Map.PilotA, FacilityId = Map.Yard, StationId = Map.Yard,
+        ActivityId = 1, BlueprintTypeId = print, BlueprintLocationId = Map.Yard, OutputLocationId = Map.Yard, Runs = runs, ProductTypeId = product,
+        Status = "delivered", StartDate = DateTimeOffset.UtcNow.AddDays(-daysAgo), EndDate = DateTimeOffset.UtcNow.AddDays(1 - daysAgo),
+    });
+
     static async Task<WorklistRun> BuildAsync(World w)
     {
         var run = await w.Get<WorklistService>().BuildAsync();
@@ -263,6 +270,61 @@ static class WorklistChecks
                   && copy.Detail.Contains(string.Format(WorklistText.ReasonPendingOrders, 1, 2), StringComparison.Ordinal)
                   && copy.Detail.Contains(string.Format(WorklistText.CopyShortRuns, 2_030), StringComparison.Ordinal), copy?.Detail ?? "");
             Check("copies: nothing to buy", From(run, "material_purchases").Count == 0, Dump(From(run, "material_purchases")));
+        }
+
+        // ═════ What the pipeline keeps running out of ═══════════════════════════════
+        //
+        // The frigate chain again, with history: a 9-run component job 60 days ago and a 3-run
+        // frigate job 20 days ago (both delivered), a 2-run component job Pilot B is running now,
+        // and a buy order for 100 Mineral C. Rates are base recipe quantities over 90 days, and
+        // over the last 30:
+        //   Mineral A  (9 + 2) × 10 = 110 → 1.222/day; recent 20 → 0.667/day
+        //   Mineral B  (9 + 2) × 5  = 55  → 0.611/day; recent 10 → 0.333/day
+        //   Mineral C  3 × 100      = 300 → 3.333/day; recent 300 → 10/day
+        //   Component  3 × 3 = 9 used → 0.1/day; 9 + 2 = 11 made → 0.122/day; recent 0.3/day
+        // The running job covers 2 of the 6 components, so the component job is 4 runs:
+        // 40 × 0.87318 = 34.9 → 35 Mineral A and 17.5 → 18 Mineral B.
+        {
+            await using var w = await newWorld(s =>
+            {
+                Market(s);
+                s.Rule("Build", true, (Map.Frig, 2));
+                s.Print(Map.Yard, Map.FrigPrint, original: true);
+                s.Print(Map.Yard, Map.PartPrint, original: true);
+                s.Job(Map.Yard, Map.PartPrint, Map.Part, 2, installer: Map.PilotB);
+                History(s, Map.PartPrint, Map.Part, 9, 60);
+                History(s, Map.FrigPrint, Map.Frig, 3, 20);
+                s.Db.EsiMarketOrders.Add(new MarketOrder
+                {
+                    OrderId = 7_000_002, OwnerId = Map.PilotB, OwnerType = "character", TypeId = Map.MinC, LocationId = Map.Hub,
+                    VolumeTotal = 100, VolumeRemain = 100, Price = 3m, IsBuyOrder = true, Duration = 90, Issued = DateTimeOffset.UtcNow, Range = "station",
+                });
+            });
+            var run = await BuildAsync(w);
+            Check("contention: the running job shrinks the component job to 4", Row(run, "industry_job:910050:1") is { Runs: 4 } part
+                  && ShortOf(part, Map.MinA)?.Short == 35 && ShortOf(part, Map.MinB)?.Short == 18, Dump(From(run, "industry_jobs")));
+
+            var list = await w.Get<ItemContentionService>().ShortagesAsync(run.AllItems.ToList());
+            ItemShortage? Of(int typeId) => list.FirstOrDefault(x => x.TypeId == typeId);
+            static bool Near(double a, double b) => Math.Abs(a - b) < 1e-9;
+            Check("contention: four materials", list.Count == 4, string.Join(", ", list.Select(x => x.Name)));
+            Check("contention: the minerals that stop two tasks come first", list.Take(2).Select(x => x.TypeId).Order().SequenceEqual([Map.MinA, Map.MinB]),
+                  string.Join(", ", list.Select(x => x.Name)));
+            Check("contention: Mineral A's rates", Of(Map.MinA) is { BlockedTasks: 1, StalledTasks: 2, Buildable: false, TotalShort: 35, MadePerDay: 0 } a
+                  && Near(a.UsedPerDay, 110.0 / 90) && Near(a.RecentUsedPerDay, 20.0 / 30), $"{Of(Map.MinA)}");
+            Check("contention: Mineral B's rates", Of(Map.MinB) is { TotalShort: 18 } b && Near(b.UsedPerDay, 55.0 / 90) && Near(b.RecentUsedPerDay, 10.0 / 30));
+            Check("contention: Mineral C, 100 on order", Of(Map.MinC) is { OnOrder: 100, TotalShort: 179, StalledTasks: 1, Ordered: false } c
+                  && Near(c.UsedPerDay, 300.0 / 90) && Near(c.RecentUsedPerDay, 10) && c.IsWave, $"{Of(Map.MinC)}");
+            Check("contention: the component is made here, one job running", Of(Map.Part) is { Buildable: true, MakingRunning: 1, MakingBlocked: 1, MakingReady: 0, TotalShort: 6 } p
+                  && Near(p.UsedPerDay, 9.0 / 90) && Near(p.MadePerDay, 11.0 / 90) && Near(p.RecentUsedPerDay, 9.0 / 30), $"{Of(Map.Part)}");
+            Check("contention: the tasks behind Mineral A, one hop apart", Of(Map.MinA)?.Tasks?.Select(t => (t.Hop, t.Title)).SequenceEqual(
+                      [(0, "Test Component — 4 run(s)"), (1, "Test Frigate — 2 run(s)")]) == true,
+                  string.Join("; ", Of(Map.MinA)?.Tasks?.Select(t => $"{t.Hop} {t.Title}") ?? []));
+            Check("contention: the component's makers, running and planned", Of(Map.Part)?.Tasks?.Count(t => t.Role == "Making") == 2
+                  && Of(Map.Part)!.Tasks!.Any(t => t is { State: "Running", Title: var title } && title == string.Format(WorklistText.RunsInstalled, 2)));
+
+            // Nothing short: nothing to say.
+            Check("contention: an empty list", (await w.Get<ItemContentionService>().ShortagesAsync([])).Count == 0);
         }
 
         // ═════ Customer orders ═════════════════════════════════════════════════════

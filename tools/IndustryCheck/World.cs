@@ -378,6 +378,7 @@ sealed class World : IAsyncDisposable
         services.AddSingleton<MaterialSubstitutionService>();
         services.AddSingleton<OutbidOrderService>();
         services.AddSingleton<JumpDistanceService>();
+        services.AddSingleton<ItemContentionService>(sp => new ItemContentionService(factory, sp.GetRequiredService<WorklistSettings>(), sp.GetRequiredService<LogisticsGenerator>()));
         services.AddSingleton<InventionService>();
         services.AddSingleton<IndustryJobGenerator>();
         services.AddSingleton<MaterialPurchaseGenerator>();
