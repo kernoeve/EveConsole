@@ -217,6 +217,54 @@ static class WorklistChecks
             Check("invention: Module I, 179 Mineral A", ShortOf(Row(run, "industry_job:910080:1"), Map.MinA)?.Short == 179);
         }
 
+        // ═════ Invention cut to the datacores on hand ══════════════════════════════
+        //
+        // As above, but a 3-run copy of Module I is owned instead of the original, so no copy job
+        // is needed, and 4 datacores are on hand: 2 attempts' worth of the 3. Pilot A's science
+        // slot is free, so those 2 start now and the third is its own row, waiting on 2 more.
+        {
+            await using var w = await newWorld(s =>
+            {
+                Market(s);
+                s.Rule("Build", false, (Map.ModII, 10));
+                s.Print(Map.Yard, Map.ModIPrint, original: false, runs: 3);
+                s.Asset(Map.Yard, Map.Datacore, 4);
+            });
+            var run  = await BuildAsync(w);
+            var now  = Row(run, "invention:910082:1");
+            var rest = Row(run, "invention:910082:1:short");
+            Check("datacores: 2 attempts start now, Pilot A's", now is { Readiness: WorklistReadiness.Ready, Quantity: 2, CharacterName: "Pilot A" }
+                  && now.Lines.SingleOrDefault() is { TypeId: Map.Datacore, Quantity: 4 }, Dump(From(run, "invention")));
+            Check("datacores: the third waits on 2 more", rest is { Readiness: WorklistReadiness.Blocked, Quantity: 1 }
+                  && rest.Lines.SingleOrDefault() is { TypeId: Map.Datacore, Quantity: 2 } && rest.BlockedBy.Contains("Test Datacore", StringComparison.Ordinal),
+                  Dump(From(run, "invention")));
+            Check("datacores: no copy job, a copy is owned", !From(run, "invention").Any(InventionGenerator.IsCopyJob));
+            Check("datacores: 2 to buy", Row(run, "industry_buy:910004") is { Quantity: 2, GrossDemand: 6 }, Dump(From(run, "material_purchases")));
+        }
+
+        // ═════ T1 copies wanted for themselves ═══════════════════════════════════════
+        //
+        // A Build level of 30 copy runs of the component print, and a customer order for 2
+        // copies of it. The original is owned, so it is a copy job: 30 runs for the level plus
+        // 2 copies at the print's full 1,000 runs for the order — 2,030 copy runs.
+        {
+            await using var w = await newWorld(s =>
+            {
+                Market(s);
+                s.Rule("Build", false, (Map.PartPrint, 30));
+                s.Print(Map.Yard, Map.PartPrint, original: true);
+                s.Db.TrackedOrders.Add(new TrackedOrder { Id = 9, TypeId = Map.PartPrint, Units = 2, Buyer = "Buyer Nine", Status = "pending", CreatedAt = DateTimeOffset.UtcNow });
+            });
+            var run  = await BuildAsync(w);
+            var copy = Row(run, "invention_copy:bp:910051");
+            Check("copies: one copy job, ready, Pilot A's", copy is { Readiness: WorklistReadiness.Ready, CharacterName: "Pilot A", TypeId: Map.PartPrint, LocationId: Map.Yard },
+                  Dump(run.AllItems));
+            Check("copies: for the order and the level", copy is not null
+                  && copy.Detail.Contains(string.Format(WorklistText.ReasonPendingOrders, 1, 2), StringComparison.Ordinal)
+                  && copy.Detail.Contains(string.Format(WorklistText.CopyShortRuns, 2_030), StringComparison.Ordinal), copy?.Detail ?? "");
+            Check("copies: nothing to buy", From(run, "material_purchases").Count == 0, Dump(From(run, "material_purchases")));
+        }
+
         // ═════ Customer orders ═════════════════════════════════════════════════════
         //
         // An order for one frigate and one for 500 Mineral C. The frigate is order work, ranked
