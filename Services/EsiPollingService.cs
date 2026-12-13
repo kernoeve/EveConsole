@@ -3485,15 +3485,6 @@ public class EsiPollingService : ReactiveObject
         await ResolveNewStructureNamesAsync(primary, unknown, db, ct);
     }
 
-    // Fetches and caches names for structure IDs missing from EsiStructureNames or older than 30 days.
-    // Tries primaryAuthCharId first, then falls back to any other character in the DB.
-    // ESI requires esi-universe.read_structures.v1 and docking access to the structure.
-    /// <param name="force">
-    /// Ignores both skip lists — the freshness window and the failure backoff. Set only for a
-    /// user-initiated pull: both gates exist to stop the automatic sweep spending calls on answers
-    /// it already has or cannot get, and neither can know that the user just granted themselves
-    /// docking rights. A forced call is the user asserting the world changed since we last looked.
-    /// </param>
     /// <summary>Structures being looked up right now, by any caller (see ResolveNewStructureNamesAsync).</summary>
     private readonly System.Collections.Concurrent.ConcurrentDictionary<long, byte> _structuresInFlight = new();
 
@@ -3507,6 +3498,15 @@ public class EsiPollingService : ReactiveObject
     private StructureClaim? ClaimStructure(long id) =>
         _structuresInFlight.TryAdd(id, 0) ? new StructureClaim(_structuresInFlight, id) : null;
 
+    // Fetches and caches names for structure IDs missing from EsiStructureNames or older than 30 days.
+    // Tries primaryAuthCharId first, then falls back to any other character in the DB.
+    // ESI requires esi-universe.read_structures.v1 and docking access to the structure.
+    /// <param name="force">
+    /// Ignores both skip lists — the freshness window and the failure backoff. Set only for a
+    /// user-initiated pull: both gates exist to stop the automatic sweep spending calls on answers
+    /// it already has or cannot get, and neither can know that the user just granted themselves
+    /// docking rights. A forced call is the user asserting the world changed since we last looked.
+    /// </param>
     private async Task ResolveNewStructureNamesAsync(
         long primaryAuthCharId, IReadOnlyList<long> candidateIds, AppDbContext db, CancellationToken ct,
         bool force = false)
