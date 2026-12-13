@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- A made-up web for the check programs: ESI and the EVE sign-in, answered in process from a
+       made-up universe, behind the app's own HttpClients (App.ConfigureForChecks). A library, not a
+       check: it is referenced by the checks that use it and run by none of the CI lists itself.
+
+       Excluded from the app: EveConsole.csproj sits at the repo root and globs **/*.cs, and the
+       <Compile Remove="tools/**" /> there keeps this out of the shipped application. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>EveConsole.Tools.FakeEsi</RootNamespace>
+    <AssemblyName>FakeEsi</AssemblyName>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\EveConsole.csproj" />
+  </ItemGroup>
+
+</Project>

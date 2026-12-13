@@ -1,0 +1,329 @@
+namespace EveConsole.Tools.FakeEsi;
+
+/// <summary>
+/// The fake web for a <see cref="FakeWorld"/>: its sign-ins on the SSO, and every ESI route the
+/// app's polling asks for, answered from the world. Paged lists are paged small on purpose, so the
+/// app has to walk the pages.
+/// </summary>
+public static class FakeEsi
+{
+    // Page sizes: small, so a pilot with a few rows already spans pages.
+    public const int JournalPage = 2, HistoryPage = 2, AssetPage = 4;
+
+    public static FakeWeb Create(FakeWorld world)
+    {
+        var sso = new FakeSso();
+        sso.Add(world.Alpha.Account);
+        sso.Add(world.Bravo.Account);
+        sso.Add(world.Charlie);
+        sso.Add(world.Corp.Account);
+        foreach (var id in new[] { FakeWorld.AlphaId, FakeWorld.BravoId, FakeWorld.CharlieId })
+            sso.Affiliate(id, FakeWorld.CorpId, FakeWorld.AllianceId);
+
+        var web = new FakeWeb(sso);
+        sso.Install(web);
+        Public(web, world);
+        Characters(web, world);
+        Corporation(web, world);
+        return web;
+    }
+
+    private static FakeResponse Json(object value, int cacheSeconds = 300) => FakeResponse.Json(value, cacheSeconds);
+
+    // ── Public ───────────────────────────────────────────────────────────────
+
+    private static void Public(FakeWeb web, FakeWorld w)
+    {
+        web.Esi("status", FakeAuth.None, null, _ => Json(new
+        {
+            players = 23_456, server_version = "9999999", start_time = w.Now.AddHours(-6),
+        }, 30));
+
+        web.Esi("characters/{}", FakeAuth.None, null, c =>
+            FakeWorld.Names.FirstOrDefault(n => n.Id == c.Id(0) && n.Category == "character") is { Name: { } name }
+                ? Json(new
+                {
+                    name, corporation_id = FakeWorld.CorpId, alliance_id = FakeWorld.AllianceId,
+                    birthday = w.Now.AddYears(-5), bloodline_id = 1, race_id = 1, gender = "female", security_status = 1.5,
+                }, 3600)
+                : FakeResponse.Error(404, "Character not found"));
+
+        web.Esi("corporations/{}", FakeAuth.None, null, c => c.Id(0) switch
+        {
+            FakeWorld.CorpId => Json(new
+            {
+                name = w.Corp.Name, ticker = w.Corp.Ticker, member_count = 2, ceo_id = FakeWorld.AlphaId,
+                creator_id = FakeWorld.AlphaId, alliance_id = FakeWorld.AllianceId, tax_rate = 0.1,
+                date_founded = w.Now.AddYears(-3), home_station_id = FakeWorld.Hub,
+            }, 3600),
+            FakeWorld.OtherCorp => Json(new
+            {
+                name = "Elsewhere Holdings", ticker = "ELSE", member_count = 7, ceo_id = FakeWorld.ZuluId,
+                creator_id = FakeWorld.ZuluId, tax_rate = 0.1,
+            }, 3600),
+            _ => FakeResponse.Error(404, "Corporation not found"),
+        });
+
+        web.Esi("alliances/{}", FakeAuth.None, null, c => c.Id(0) == FakeWorld.AllianceId
+            ? Json(new
+            {
+                name = "Fictional Alliance", ticker = "FICT", creator_id = FakeWorld.AlphaId,
+                creator_corporation_id = FakeWorld.CorpId, executor_corporation_id = FakeWorld.CorpId,
+                date_founded = w.Now.AddYears(-2),
+            }, 3600)
+            : FakeResponse.Error(404, "Alliance not found"));
+
+        // ⚠️ As ESI: one id it does not know fails the whole request.
+        web.EsiPost("universe/names", FakeAuth.None, null, c =>
+        {
+            var ids = System.Text.Json.JsonSerializer.Deserialize<List<long>>(c.Body) ?? [];
+            var known = ids.Distinct().Select(id => FakeWorld.Names.FirstOrDefault(n => n.Id == id)).ToList();
+            if (known.Any(n => n.Name is null)) return FakeResponse.Error(404, "Ensure all IDs are valid before resolving.");
+            return Json(known.Select(n => new { id = n.Id, name = n.Name, category = n.Category }).ToList(), 3600);
+        });
+
+        web.Esi("universe/stations/{}", FakeAuth.None, null, c =>
+            FakeWorld.Stations.FirstOrDefault(s => s.Id == c.Id(0)) is { Name: { } name } s
+                ? Json(new
+                {
+                    station_id = s.Id, name, system_id = s.System, type_id = 1_529, owner = FakeWorld.NpcCorp, race_id = 1,
+                    position = new { x = 1.0e10, y = 2.0e9, z = -3.0e10 }, max_dockable_ship_volume = 50_000_000,
+                    office_rental_cost = 10_000, reprocessing_efficiency = 0.5, reprocessing_stations_take = 0.05,
+                    services = new[] { "market", "factory" },
+                }, 3600)
+                : FakeResponse.Error(404, "Station not found"));
+
+        web.Esi("universe/structures", FakeAuth.None, null, _ => Json(Array.Empty<long>(), 3600));
+
+        web.Esi("killmails/{}/{}", FakeAuth.None, null, c =>
+            c.Id(0) == w.Kill.KillmailId && c.Args[1] == w.Kill.KillmailHash
+                ? Json(new
+                {
+                    killmail_id = w.Kill.KillmailId, killmail_time = w.Now.AddHours(-4), solar_system_id = FakeWorld.SysBravo,
+                    victim = new
+                    {
+                        character_id = FakeWorld.ZuluId, corporation_id = FakeWorld.OtherCorp, ship_type_id = FakeWorld.Hauler,
+                        damage_taken = 4_200, position = new { x = 1.0, y = 2.0, z = 3.0 },
+                        items = new[] { new { flag = 5, item_type_id = FakeWorld.MinA, quantity_dropped = 10, singleton = 0 } },
+                    },
+                    attackers = new[]
+                    {
+                        new
+                        {
+                            character_id = FakeWorld.AlphaId, corporation_id = FakeWorld.CorpId, alliance_id = FakeWorld.AllianceId,
+                            damage_done = 4_200, final_blow = true, security_status = 1.5, ship_type_id = FakeWorld.Hull,
+                            weapon_type_id = FakeWorld.Weapon,
+                        },
+                    },
+                }, 86_400)
+                : FakeResponse.Error(422, "Invalid killmail_id and/or killmail_hash"));
+
+        web.Esi("universe/structures/{}", FakeAuth.AnyToken, "esi-universe.read_structures.v1", c => c.Id(0) == FakeWorld.Citadel
+            ? Json(new
+            {
+                name = FakeWorld.CitadelName, owner_id = FakeWorld.CorpId, solar_system_id = FakeWorld.SysAlpha,
+                type_id = FakeWorld.CitadelType, position = new { x = 1.5e11, y = -2.5e10, z = 3.5e11 },
+            }, 3600)
+            : FakeResponse.Error(403, "Forbidden"));
+    }
+
+    // ── Characters ───────────────────────────────────────────────────────────
+
+    private static void Characters(FakeWeb web, FakeWorld w)
+    {
+        FakePilot? Who(FakeCall c) => c.Id(0) switch
+        {
+            FakeWorld.AlphaId => w.Alpha,
+            FakeWorld.BravoId => w.Bravo,
+            _                 => null,
+        };
+
+        // A route for a pilot: the answer, or the 404 ESI gives a character it does not know.
+        void Char(string route, string scope, Func<FakePilot, FakeCall, FakeResponse> answer) =>
+            web.Esi(route, FakeAuth.Character, scope, c => Who(c) is { } p ? answer(p, c) : FakeResponse.Error(404, "Character not found"));
+
+        const string Skills = "esi-skills.read_skills.v1", Wallet = "esi-wallet.read_character_wallet.v1";
+        const string Orders = "esi-markets.read_character_orders.v1", Contracts = "esi-contracts.read_character_contracts.v1";
+        const string Mail = "esi-mail.read_mail.v1", Planets = "esi-planets.manage_planets.v1";
+
+        Char("characters/{}/skills", Skills, (p, _) => Json(new SkillsAnswer(p.Skills, p.Skills.Sum(s => s.SkillpointsInSkill), 1_000), 120));
+        Char("characters/{}/skillqueue", "esi-skills.read_skillqueue.v1", (p, _) => Json(p.SkillQueue, 120));
+        Char("characters/{}/attributes", Skills, (p, _) => Json(p.Attributes, 120));
+        Char("characters/{}/wallet", Wallet, (p, _) => Json(p.WalletBalance, 120));
+        Char("characters/{}/wallet/journal", Wallet, (p, c) => FakeResponse.Paged(p.Journal, JournalPage, c.Page, 3600));
+
+        // A cursor, not pages: newest first, and from_id asks for what is older.
+        Char("characters/{}/wallet/transactions", Wallet, (p, c) =>
+        {
+            var from = c.Query.TryGetValue("from_id", out var f) ? long.Parse(f, System.Globalization.CultureInfo.InvariantCulture) : long.MaxValue;
+            return Json(p.Transactions.Where(t => t.TransactionId < from).OrderByDescending(t => t.TransactionId).ToList(), 3600);
+        });
+
+        Char("characters/{}/industry/jobs", "esi-industry.read_character_jobs.v1", (p, _) => Json(p.Jobs, 300));
+        Char("characters/{}/orders", Orders, (p, _) => Json(p.Orders, 1200));
+        Char("characters/{}/orders/history", Orders, (p, c) => FakeResponse.Paged(p.OrderHistory, HistoryPage, c.Page, 3600));
+        Char("characters/{}/assets", "esi-assets.read_assets.v1", (p, c) => FakeResponse.Paged(p.Assets, AssetPage, c.Page, 3600));
+        Char("characters/{}/blueprints", "esi-characters.read_blueprints.v1", (p, c) => FakeResponse.Paged(p.Blueprints, 1_000, c.Page, 3600));
+        Char("characters/{}/contracts", Contracts, (p, c) => FakeResponse.Paged(p.Contracts, 1_000, c.Page, 300));
+        Char("characters/{}/contracts/{}/items", Contracts, (p, c) =>
+            p.ContractItems.TryGetValue((int)c.Id(1), out var items) ? Json(items, 3600) : FakeResponse.Error(404, "Contract not found!"));
+        Char("characters/{}/clones", "esi-clones.read_clones.v1", (p, _) => Json(p.Clones, 120));
+        Char("characters/{}/implants", "esi-clones.read_implants.v1", (p, _) => Json(p.Implants, 120));
+        Char("characters/{}/fatigue", "esi-characters.read_fatigue.v1", (p, _) => Json(p.Fatigue, 300));
+        Char("characters/{}/mining", "esi-industry.read_character_mining.v1", (p, c) => FakeResponse.Paged(p.Mining, 1_000, c.Page, 600));
+        Char("characters/{}/notifications", "esi-characters.read_notifications.v1", (p, _) => Json(p.Notifications, 600));
+        Char("characters/{}/contacts", "esi-characters.read_contacts.v1", (p, c) => FakeResponse.Paged(p.Contacts, 1_000, c.Page, 300));
+        Char("characters/{}/killmails/recent", "esi-killmails.read_killmails.v1", (p, c) => FakeResponse.Paged(p.Killmails, 1_000, c.Page, 300));
+        Char("characters/{}/planets", Planets, (p, _) => Json(p.Colonies, 600));
+        Char("characters/{}/planets/{}", Planets, (p, c) =>
+            p.Colonies.Any(col => col.PlanetId == c.Id(1)) ? Json(Layout(w), 600) : FakeResponse.Error(404, "Colony not found"));
+        Char("characters/{}/agents_research", "esi-characters.read_agents_research.v1", (p, _) => Json(p.Research, 3600));
+        Char("characters/{}/loyalty/points", "esi-characters.read_loyalty.v1", (p, _) => Json(p.Loyalty, 3600));
+        Char("characters/{}/medals", "esi-characters.read_medals.v1", (p, _) => Json(p.Medals, 3600));
+        Char("characters/{}/standings", "esi-characters.read_standings.v1", (p, _) => Json(p.Standings, 3600));
+        Char("characters/{}/titles", "esi-characters.read_titles.v1", (p, _) => Json(p.Titles, 3600));
+        Char("characters/{}/roles", "esi-characters.read_corporation_roles.v1", (p, _) => Json(p.Roles, 3600));
+        Char("characters/{}/fittings", "esi-fittings.read_fittings.v1", (p, _) => Json(p.Fittings, 300));
+        Char("characters/{}/mail/labels", Mail, (p, _) => Json(new { labels = p.MailLabels, total_unread_count = p.MailLabels.Sum(l => l.UnreadCount) }, 30));
+        Char("characters/{}/mail", Mail, (p, _) => Json(p.Mail.Select(m => new
+        {
+            mail_id = m.MailId, from = m.From, subject = m.Subject, timestamp = m.Timestamp, is_read = m.IsRead,
+            labels = m.Labels, recipients = m.Recipients,
+        }).ToList(), 30));
+        Char("characters/{}/mail/{}", Mail, (p, c) => p.Mail.FirstOrDefault(m => m.MailId == c.Id(1)) is { } m
+            ? Json(new { body = m.Body, from = m.From, subject = m.Subject, timestamp = m.Timestamp, read = m.IsRead, labels = m.Labels, recipients = m.Recipients }, 3600)
+            : FakeResponse.Error(404, "Mail not found"));
+        Char("characters/{}/online", "esi-location.read_online.v1", (p, _) => Json(p.Online, 60));
+        Char("characters/{}/location", "esi-location.read_location.v1", (p, _) => Json(p.Location, 5));
+        Char("characters/{}/ship", "esi-location.read_ship_type.v1", (p, _) => Json(p.Ship, 5));
+
+        web.Esi("alliances/{}/contacts", FakeAuth.Alliance, "esi-alliances.read_contacts.v1", _ => Json(new[]
+        {
+            new Contact(FakeWorld.OtherCorp, "corporation", -5),
+            new Contact(FakeWorld.ZuluId, "character", 10),
+        }, 300));
+
+        // ── The new API: no version, no trailing slash ─────────────────────────
+        Char("characters/{}/structures/mercenary-dens", "esi-structures.read_character.v1", (p, _) =>
+            Json(new { mercenary_dens = p.Dens.Select(d => new { id = d.Id, planet_id = d.PlanetId }).ToList() }, 3600));
+        Char("characters/{}/structures/mercenary-dens/{}", "esi-structures.read_character.v1", (p, c) =>
+            p.Dens.FirstOrDefault(d => d.Id == c.Id(1)) is { } d
+                ? Json(new
+                {
+                    id = d.Id, type_id = d.TypeId, state = d.State,
+                    skyhook = new { id = d.SkyhookId, planet_id = d.PlanetId, corporation_id = FakeWorld.CorpId },
+                    infomorphs = new { amount = d.Infomorphs },
+                    evolution = new
+                    {
+                        development = new { amount = d.Development, level = d.DevelopmentLevel },
+                        anarchy     = new { amount = d.Anarchy, level = d.AnarchyLevel },
+                    },
+                }, 3600)
+                : FakeResponse.Error(404, "Mercenary den not found"));
+        Char("characters/{}/mercenary-tactical-operations", "esi-activities.read_character.v1", (p, _) =>
+            Json(new { operations = p.Operations.Select(o => new { id = o.Id, mercenary_den_id = o.MercenaryDenId }).ToList() }, 300));
+        Char("characters/{}/mercenary-tactical-operations/{}", "esi-activities.read_character.v1", (p, c) =>
+            p.Operations.FirstOrDefault(o => o.Id == c.Args[1]) is { } o ? Json(o, 300) : FakeResponse.Error(404, "Operation not found"));
+    }
+
+    /// <summary>A colony's layout: a command centre linked to an extractor that is running.</summary>
+    private static object Layout(FakeWorld w) => new
+    {
+        links = new[] { new { source_pin_id = 1_070_000_000_001L, destination_pin_id = 1_070_000_000_002L, link_level = 0 } },
+        pins = new object[]
+        {
+            new
+            {
+                pin_id = 1_070_000_000_001L, type_id = FakeWorld.CommandCenter, latitude = 1.2, longitude = 0.4,
+                contents = new[] { new { type_id = FakeWorld.Resource, amount = 1_500L } },
+            },
+            new
+            {
+                pin_id = 1_070_000_000_002L, type_id = FakeWorld.Extractor, latitude = 1.25, longitude = 0.45,
+                install_time = w.Now.AddDays(-1), expiry_time = w.Now.AddDays(2), last_cycle_start = w.Now.AddMinutes(-20),
+                contents = Array.Empty<object>(),
+                extractor_details = new
+                {
+                    cycle_time = 1_800, head_radius = 0.01, product_type_id = FakeWorld.Resource, qty_per_cycle = 900,
+                    heads = new[] { new { head_id = 0, latitude = 1.26, longitude = 0.46 } },
+                },
+            },
+        },
+        routes = Array.Empty<object>(),
+    };
+
+    // ── The corporation ──────────────────────────────────────────────────────
+
+    private static void Corporation(FakeWeb web, FakeWorld w)
+    {
+        var corp = w.Corp;
+        void Corp(string route, string scope, Func<FakeCall, FakeResponse> answer) =>
+            web.Esi(route, FakeAuth.Corporation, scope, answer);
+
+        const string Wallets = "esi-wallet.read_corporation_wallets.v1", Orders = "esi-markets.read_corporation_orders.v1";
+        const string Membership = "esi-corporations.read_corporation_membership.v1", Projects = "esi-corporations.read_projects.v1";
+        const string Mining = "esi-industry.read_corporation_mining.v1";
+
+        Corp("corporations/{}/wallets", Wallets, _ => Json(corp.Wallets, 300));
+        Corp("corporations/{}/divisions", "esi-corporations.read_divisions.v1", _ =>
+            Json(new { hangar = corp.HangarDivisions, wallet = corp.WalletDivisions }, 3600));
+        Corp("corporations/{}/wallets/{}/journal", Wallets, c =>
+            FakeResponse.Paged(corp.Journal.GetValueOrDefault((int)c.Id(1)) ?? [], JournalPage, c.Page, 3600));
+        Corp("corporations/{}/wallets/{}/transactions", Wallets, c =>
+        {
+            var from = c.Query.TryGetValue("from_id", out var f) ? long.Parse(f, System.Globalization.CultureInfo.InvariantCulture) : long.MaxValue;
+            return Json((corp.Transactions.GetValueOrDefault((int)c.Id(1)) ?? [])
+                .Where(t => t.TransactionId < from).OrderByDescending(t => t.TransactionId).ToList(), 3600);
+        });
+        Corp("corporations/{}/industry/jobs", "esi-industry.read_corporation_jobs.v1", c => FakeResponse.Paged(corp.Jobs, 1_000, c.Page, 300));
+        Corp("corporations/{}/orders", Orders, c => FakeResponse.Paged(corp.Orders, 1_000, c.Page, 1200));
+        Corp("corporations/{}/orders/history", Orders, c => FakeResponse.Paged(corp.OrderHistory, 1_000, c.Page, 3600));
+        Corp("corporations/{}/assets", "esi-assets.read_corporation_assets.v1", c => FakeResponse.Paged(corp.Assets, 1_000, c.Page, 3600));
+        Corp("corporations/{}/blueprints", "esi-corporations.read_blueprints.v1", c => FakeResponse.Paged(corp.Blueprints, 1_000, c.Page, 3600));
+        Corp("corporations/{}/contracts", "esi-contracts.read_corporation_contracts.v1", c => FakeResponse.Paged(corp.Contracts, 1_000, c.Page, 300));
+        Corp("corporations/{}/contracts/{}/items", "esi-contracts.read_corporation_contracts.v1", _ =>
+            Json(new[] { new ContractItem(9_410_000_001L, FakeWorld.Part, 50, true, false) }, 3600));
+        Corp("corporations/{}/contacts", "esi-corporations.read_contacts.v1", c => FakeResponse.Paged(corp.Contacts, 1_000, c.Page, 300));
+        Corp("corporations/{}/killmails/recent", "esi-killmails.read_corporation_killmails.v1", c =>
+            FakeResponse.Paged(Array.Empty<KillmailRef>(), 1_000, c.Page, 300));
+        Corp("corporations/{}/standings", "esi-corporations.read_standings.v1", c => FakeResponse.Paged(corp.Standings, 1_000, c.Page, 3600));
+        Corp("corporations/{}/structures", "esi-corporations.read_structures.v1", c => FakeResponse.Paged(corp.Structures, 1_000, c.Page, 300));
+        Corp("corporations/{}/starbases", "esi-corporations.read_starbases.v1", c => FakeResponse.Paged(Array.Empty<object>(), 1_000, c.Page, 3600));
+        Corp("corporations/{}/facilities", "esi-corporations.read_facilities.v1", _ => Json(corp.Facilities, 3600));
+        Corp("corporations/{}/members", Membership, _ => Json(corp.Members, 600));
+        Corp("corporations/{}/membertracking", "esi-corporations.track_members.v1", _ => Json(corp.Tracking, 600));
+        Corp("corporations/{}/roles", Membership, _ => Json(corp.MemberRoles, 3600));
+        Corp("corporations/{}/titles", "esi-corporations.read_titles.v1", _ => Json(corp.Titles, 3600));
+        Corp("corporations/{}/medals", "esi-corporations.read_medals.v1", c => FakeResponse.Paged(corp.Medals, 1_000, c.Page, 3600));
+
+        // The new API.
+        Corp("corporations/{}/structures/skyhooks", "esi-corporations.read_structures.v1", _ => Json(new { skyhooks = Array.Empty<object>() }, 3600));
+        Corp("corporation/{}/mining/extractions", Mining, c => FakeResponse.Paged(Array.Empty<object>(), 1_000, c.Page, 3600));
+        Corp("corporation/{}/mining/observers", Mining, c => FakeResponse.Paged(Array.Empty<object>(), 1_000, c.Page, 3600));
+
+        // ⚠️ ESI caches the projects list for a YEAR; the app revalidates it with If-None-Match.
+        Corp("corporations/{}/projects", Projects, _ => Json(new
+        {
+            cursor = new { },
+            projects = corp.Projects.Select(p => new
+            {
+                id = p.Id, name = p.Name, state = p.State, last_modified = p.LastModified,
+                progress = new { current = p.ProgressCurrent, desired = p.ProgressDesired },
+                reward = new { initial = p.RewardInitial, remaining = p.RewardRemaining },
+            }).ToList(),
+        }, 365 * 86_400));
+        Corp("corporations/{}/projects/{}", Projects, c => corp.Projects.FirstOrDefault(p => p.Id == c.Args[1]) is { } p
+            ? Json(new
+            {
+                id = p.Id, name = p.Name, state = p.State, last_modified = p.LastModified,
+                progress = new { current = p.ProgressCurrent, desired = p.ProgressDesired },
+                reward = new { initial = p.RewardInitial, remaining = p.RewardRemaining },
+                details = new { description = p.Description, career = "Industrialist", created = p.Created },
+                contribution = new { reward_per_contribution = p.RewardPerContribution },
+                creator = new { id = FakeWorld.AlphaId, name = "Pilot Alpha" },
+                configuration = new { manual = new { } },
+            }, 3600)
+            : FakeResponse.Error(404, "Project not found"));
+        Corp("corporations/{}/projects/{}/contributors", Projects, _ => Json(new { cursor = new { }, contributors = corp.Contributors }, 3600));
+    }
+}
