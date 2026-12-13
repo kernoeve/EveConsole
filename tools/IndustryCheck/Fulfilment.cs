@@ -111,7 +111,7 @@ static class FulfilmentChecks
             Check("fulfilment: three from two of our jobs, soonest first", o3 is { FulfilmentSource: OrderFulfilmentService.SourceJob, StockOnHand: 0, UnitsInBuild: 3 }
                   && o3.LinkedJobIds == $"{jobs[0]},{jobs[1]}" && o3.LinkedJobId == jobs[0], $"{o3.FulfilmentSource} {o3.UnitsInBuild} '{o3.LinkedJobIds}'");
             Check("fulfilment: dated by the job that finishes last", o3.EstimatedDate == Day(later), o3.EstimatedDate ?? "");
-            Check("fulfilment: a reaction run makes 200", o4 is { FulfilmentSource: OrderFulfilmentService.SourceJob, UnitsInBuild: 300 } && o4.EstimatedDate == Day(polymerDone),
+            Check("fulfilment: 2 reaction runs make 400, enough for 300", o4 is { FulfilmentSource: OrderFulfilmentService.SourceJob, UnitsInBuild: 300 } && o4.EstimatedDate == Day(polymerDone),
                   $"{o4.FulfilmentSource} {o4.UnitsInBuild} {o4.EstimatedDate}");
             Check("fulfilment: nothing found keeps the typed date", o5 is { FulfilmentSource: "", EstimatedDate: "2099-01-01" });
             Check("fulfilment: what is not ours is not supply", o6 is { FulfilmentSource: "", StockOnHand: 0, UnitsInBuild: 0 }, $"{o6.FulfilmentSource} {o6.StockOnHand} {o6.UnitsInBuild}");
