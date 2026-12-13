@@ -210,5 +210,135 @@ static class FulfilmentChecks
             await service.RunOnceAsync();
             Check("no orders: nothing changed", changes == 0 && service.PendingCount == 0, $"{changes} {service.PendingCount}");
         }
+
+        await StoreShelfAsync(newWorld);
+        await InboundAsync(newWorld);
+        await LoopAsync(newWorld);
+    }
+
+    // ═════ A store's shelf ══════════════════════════════════════════════════════════
+    //
+    // Pilot A has 2 frigates at the hub and 3 at the yard. The store sells frigates from a posting
+    // scoped to the hub. Its order for 4 is filled only from the hub's 2; an order taken outside
+    // any store, for 3, has the 3 left everywhere else.
+    const int StoreId = 1, PostingId = 1;
+
+    static void Shop(Seed s, long assignee = 0)
+    {
+        s.Db.SalePostings.Add(new SalePosting { Id = PostingId, Name = "Hub frigates", Scope = "Station", LocationId = Map.Hub, LocationName = Map.NameOf(Map.Hub) });
+        s.Db.SalePostingSections.Add(new SalePostingSection { Id = 1, PostingId = PostingId, Name = "Hulls" });
+        s.Db.SalePostingItems.Add(new SalePostingItem { Id = 1, SectionId = 1, TypeId = Map.Frig });
+        s.Db.Stores.Add(new Store { Id = StoreId, Name = "Test Store", CharacterId = Map.PilotA, CharacterName = "Pilot A", PostingId = PostingId, BuyAssigneeId = assignee });
+    }
+
+    static async Task StoreShelfAsync(Func<Action<Seed>?, Task<World>> newWorld)
+    {
+        await using var w = await newWorld(s =>
+        {
+            Ours(s);
+            Shop(s);
+            s.Asset(Map.Hub, Map.Frig, 2);
+            s.Asset(Map.Yard, Map.Frig, 3);
+            var store = Order(s, 21, Map.Frig, 4, daysAgo: 2);
+            store.StoreId = StoreId; store.PostingId = PostingId;
+            Order(s, 22, Map.Frig, 3, daysAgo: 1);
+        });
+        await w.Get<OrderFulfilmentService>().RunOnceAsync();
+        var fromStore = await OrderAsync(w, 21);
+        var other     = await OrderAsync(w, 22);
+        Check("store shelf: the store's order has only the hub's 2", fromStore is { StockOnHand: 2, FulfilmentSource: OrderFulfilmentService.SourceNone },
+              $"{fromStore.StockOnHand} '{fromStore.FulfilmentSource}'");
+        Check("store shelf: the other order has the 3 left", other is { StockOnHand: 3, FulfilmentSource: OrderFulfilmentService.SourceStock },
+              $"{other.StockOnHand} '{other.FulfilmentSource}'");
+
+        // The item's stock figure is a ceiling: one on the shelf however many are there.
+        await w.AddAsync(s => s.Db.SalePostingItems.Single().InStockOverride = 1);
+        await w.Get<OrderFulfilmentService>().RunOnceAsync();
+        Check("store shelf: a stock override caps the shelf", (await OrderAsync(w, 21)).StockOnHand == 1, $"{(await OrderAsync(w, 21)).StockOnHand}");
+    }
+
+    // ═════ A buy order: goods coming in ═════════════════════════════════════════════
+    //
+    // The store buys 2 frigates from Buyer One at 100,000 (its buy listings are contracted to
+    // Pilot A). Buyer One's contract to Pilot A for the 2 frigates, issued after the order and
+    // asking 120,000: linked, waiting on us, flagged as asking more. Accepted: the order is done.
+    static async Task InboundAsync(Func<Action<Seed>?, Task<World>> newWorld)
+    {
+        await using var w = await newWorld(s =>
+        {
+            Ours(s);
+            Shop(s, assignee: Map.PilotA);
+            var buy = Order(s, 31, Map.Frig, 2, daysAgo: 2, buyer: BuyerOne, side: StorePosting.Buy, price: 100_000);
+            buy.StoreId = StoreId;
+            s.Db.EsiContracts.Add(new ContractRecord
+            {
+                ContractId = 301, OwnerId = Map.PilotA, OwnerType = "character", IssuerId = BuyerOne, IssuerCorporationId = OtherCorp,
+                AssigneeId = Map.PilotA, Type = "item_exchange", Status = "outstanding", Availability = "personal", Price = 120_000m,
+                DateIssued = Now.AddDays(-1), DateExpired = Now.AddDays(13), ItemsPulled = true,
+            });
+            s.Db.EsiContractItems.Add(new ContractItem { ContractId = 301, RecordId = 3_010, TypeId = Map.Frig, Quantity = 2, IsIncluded = true });
+            // Issued before the order: never its contract.
+            s.Db.EsiContracts.Add(new ContractRecord
+            {
+                ContractId = 302, OwnerId = Map.PilotA, OwnerType = "character", IssuerId = BuyerOne, IssuerCorporationId = OtherCorp,
+                AssigneeId = Map.PilotA, Type = "item_exchange", Status = "outstanding", Availability = "personal", Price = 90_000m,
+                DateIssued = Now.AddDays(-3), DateExpired = Now.AddDays(11), ItemsPulled = true,
+            });
+            s.Db.EsiContractItems.Add(new ContractItem { ContractId = 302, RecordId = 3_020, TypeId = Map.Frig, Quantity = 2, IsIncluded = true });
+        });
+        var service = w.Get<OrderFulfilmentService>();
+        await service.RunOnceAsync();
+        var o = await OrderAsync(w, 31);
+        Check("inbound: the seller's contract is linked", o is { FulfilmentSource: OrderFulfilmentService.SourceContract, LinkedContractId: 301, StockOnHand: 0 },
+              $"'{o.FulfilmentSource}' {o.LinkedContractId} {o.LinkedContracts}");
+        Check("inbound: what the contract asks is kept beside the quote", Math.Abs(o.ContractedPrice - 120_000) < 0.01 && Math.Abs(o.PurchasePrice - 100_000) < 0.01 && o.AsksMore,
+              $"{o.ContractedPrice} {o.PurchasePrice}");
+
+        await w.AddAsync(s =>
+        {
+            var c = s.Db.EsiContracts.Single(c => c.ContractId == 301);
+            c.Status = "finished"; c.DateAccepted = Now.AddHours(-2);
+        });
+        await service.RunOnceAsync();
+        Check("inbound: accepted, the buy order is done", (await OrderAsync(w, 31)) is { Status: "completed", UnitsDelivered: 2 }, (await OrderAsync(w, 31)).Status);
+    }
+
+    // ═════ The loop ═══════════════════════════════════════════════════════════════
+    //
+    // Started, it passes at once and says so; a nudge runs the next pass straight away; stopped,
+    // it can be started again.
+    static async Task LoopAsync(Func<Action<Seed>?, Task<World>> newWorld)
+    {
+        await using var w = await newWorld(s => { Ours(s); s.Asset(Map.Hub, Map.Frig, 1); Order(s, 41, Map.Frig, 1, daysAgo: 1); });
+        var service = w.Get<OrderFulfilmentService>();
+        var passes = 0;
+        service.AfterPass = _ => { Interlocked.Increment(ref passes); return Task.CompletedTask; };
+
+        static async Task<bool> Until(Func<bool> ok)
+        {
+            for (var i = 0; i < 200 && !ok(); i++) await Task.Delay(50);
+            return ok();
+        }
+
+        service.Nudge();   // not running yet: harmless
+        service.Start();
+        service.Start();   // twice is once
+        Check("loop: the first pass runs at once", await Until(() => service.LastRunAt is not null && Volatile.Read(ref passes) >= 1), $"{passes}");
+        Check("loop: the next pass is due in thirty seconds", service.NextRunAt - service.LastRunAt == TimeSpan.FromSeconds(30));
+        Check("loop: the order is linked to stock", (await OrderAsync(w, 41)).FulfilmentSource == OrderFulfilmentService.SourceStock);
+        Check("loop: it says so", service.StatusText == string.Format(DataText.OrderFulfilmentLinked, 1, 1), service.StatusText);
+
+        var before = Volatile.Read(ref passes);
+        service.Nudge();
+        service.Nudge();   // a burst is one early pass
+        Check("loop: a nudge runs a pass now", await Until(() => Volatile.Read(ref passes) > before), $"{passes} {before}");
+
+        await service.StopAsync();
+        await service.StopAsync();   // stopped twice is harmless
+        var stopped = Volatile.Read(ref passes);
+        service.Nudge();   // stopped: harmless
+        service.Start();
+        Check("loop: and it starts again", await Until(() => Volatile.Read(ref passes) > stopped), $"{passes} {stopped}");
+        await service.StopAsync();
     }
 }
