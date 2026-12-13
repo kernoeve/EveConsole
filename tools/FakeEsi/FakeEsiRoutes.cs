@@ -183,7 +183,7 @@ public static class FakeEsi
 
         web.Esi("markets/{}/history", FakeAuth.None, null, c =>
         {
-            var type = c.Query.TryGetValue("type_id", out var t) ? int.Parse(t, System.Globalization.CultureInfo.InvariantCulture) : 0;
+            var type = c.Query.TryGetValue("type_id", out var t) && int.TryParse(t, System.Globalization.CultureInfo.InvariantCulture, out var asked) ? asked : 0;
             if (!Prices.TryGetValue(type, out var price)) return FakeResponse.Error(404, "Type not found!");
             return Json(Enumerable.Range(1, 30).Select(d => new
             {
