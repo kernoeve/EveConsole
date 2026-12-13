@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using EveConsole.Models;
@@ -536,6 +537,10 @@ static partial class Use
     private static async Task ItemValuationAsync(Tool t)
     {
         var vm = (ItemValuationViewModel)t.Vm;
+        // The station list is kept ten minutes, by design: a pass over every order. The sweep
+        // and the scenarios opened this tool before polling filled the books, so it is dropped.
+        var service = typeof(ItemValuationViewModel).GetField("_service", BindingFlags.NonPublic | BindingFlags.Instance)!.GetValue(vm)!;
+        service.GetType().GetField("_stations", BindingFlags.NonPublic | BindingFlags.Instance)!.SetValue(service, null);
         var hub = (await vm.StationPopulator("Hub", CancellationToken.None)).OfType<EveConsole.Services.MarketStation>()
             .FirstOrDefault(s => s.LocationId == FakeWorld.Hub);
         if (!Check.That(hub is not null, "the hub is not offered as a station to value at")) return;
