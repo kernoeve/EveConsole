@@ -114,8 +114,17 @@ jobs:
         if: vars.ARTIFACT_SIGNING_ACCOUNT != ''
         shell: pwsh
         run: |
+          # The app is checked as packed (the full .nupkg every install and update unpacks), not in
+          # publish\: vpk may sign a staged copy and leave publish\ as it was.
+          $full = Get-ChildItem Releases\*-full.nupkg | Select-Object -First 1
+          if (-not $full) { Write-Output '::error::No full .nupkg in Releases'; exit 1 }
+          $unpacked = Join-Path $env:RUNNER_TEMP 'signcheck'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [System.IO.Compression.ZipFile]::ExtractToDirectory($full.FullName, $unpacked)  # a .nupkg is a zip
+          $appExe = Get-ChildItem $unpacked -Recurse -Filter EveConsole.exe | Select-Object -First 1
+          if (-not $appExe) { Write-Output "::error::No EveConsole.exe in $($full.Name)"; exit 1 }
           $bad = @()
-          foreach ($f in @('Releases\EveConsole-win-Setup.exe', 'publish\EveConsole.exe')) {
+          foreach ($f in @('Releases\EveConsole-win-Setup.exe', $appExe.FullName)) {
             $s = Get-AuthenticodeSignature $f
             Write-Output "$f : $($s.Status) $($s.SignerCertificate.Subject)"
             if ($s.Status -ne 'Valid') { $bad += $f }
