@@ -326,7 +326,7 @@ static class GeneratorChecks
 
         var hauls = await w.Get<HaulPressureService>().PressuresAsync(items);
         var toYard = hauls.FirstOrDefault(h => h.StationId == Map.Yard);
-        Check("bottlenecks: the yard waits on one haul of Mineral B, from one place", toYard is { TypeId: Map.Part, ItemTypes: 1, HaulTasks: 1, Sources: 1, Verdict: "Haul raised" },
+        Check("bottlenecks: the component job at the yard waits on one haul (Mineral B), from one place", toYard is { TypeId: Map.Part, ItemTypes: 1, HaulTasks: 1, Sources: 1, Verdict: "Haul raised" },
               string.Join(" | ", hauls.Select(h => $"{h.StationName} stalled{h.StalledTasks} types{h.ItemTypes} haul{h.HaulTasks}")));
 
         var said = new BottleneckSummaryService().Summarise(items, slots, prints, shorts, hauls);

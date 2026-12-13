@@ -323,10 +323,12 @@ static class FulfilmentChecks
         service.Nudge();   // not running yet: harmless
         service.Start();
         service.Start();   // twice is once
+        // Each waited on as asserted: the loop writes them from its own thread.
         Check("loop: the first pass runs at once", await Until(() => service.LastRunAt is not null && Volatile.Read(ref passes) >= 1), $"{passes}");
-        Check("loop: the next pass is due in thirty seconds", service.NextRunAt - service.LastRunAt == TimeSpan.FromSeconds(30));
+        Check("loop: the next pass is due in thirty seconds", await Until(() => service.NextRunAt - service.LastRunAt == TimeSpan.FromSeconds(30)),
+              $"{service.LastRunAt:O} {service.NextRunAt:O}");
+        Check("loop: it says so", await Until(() => service.StatusText == string.Format(DataText.OrderFulfilmentLinked, 1, 1)), service.StatusText);
         Check("loop: the order is linked to stock", (await OrderAsync(w, 41)).FulfilmentSource == OrderFulfilmentService.SourceStock);
-        Check("loop: it says so", service.StatusText == string.Format(DataText.OrderFulfilmentLinked, 1, 1), service.StatusText);
 
         var before = Volatile.Read(ref passes);
         service.Nudge();
