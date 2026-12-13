@@ -23,6 +23,7 @@ public static class FakeEsi
         var web = new FakeWeb(sso);
         sso.Install(web);
         Public(web, world);
+        Markets(web, world);
         Characters(web, world);
         Corporation(web, world);
         return web;
@@ -82,6 +83,19 @@ public static class FakeEsi
             return Json(known.Select(n => new { id = n.Id, name = n.Name, category = n.Category }).ToList(), 3600);
         });
 
+        // Names to ids, as ESI answers: exact names, any case, grouped by kind; a name it does
+        // not know is left out.
+        web.EsiPost("universe/ids", FakeAuth.None, null, c =>
+        {
+            var names = System.Text.Json.JsonSerializer.Deserialize<List<string>>(c.Body) ?? [];
+            var found = FakeWorld.Names.Where(n => names.Contains(n.Name, StringComparer.OrdinalIgnoreCase)).ToList();
+            return Json(found.GroupBy(n => n.Category switch
+                {
+                    "solar_system" => "systems", "inventory_type" => "inventory_types", var k => k + "s",
+                })
+                .ToDictionary(g => g.Key, g => g.Select(n => new { id = n.Id, name = n.Name }).ToList()), 3600);
+        });
+
         web.Esi("universe/stations/{}", FakeAuth.None, null, c =>
             FakeWorld.Stations.FirstOrDefault(s => s.Id == c.Id(0)) is { Name: { } name } s
                 ? Json(new
@@ -125,6 +139,126 @@ public static class FakeEsi
                 type_id = FakeWorld.CitadelType, position = new { x = 1.5e11, y = -2.5e10, z = 3.5e11 },
             }, 3600)
             : FakeResponse.Error(403, "Forbidden"));
+    }
+
+    // ── Markets and the map's public feeds ───────────────────────────────────
+
+    /// <summary>What every type sells for in the made-up world: the middle of its book, ISK.</summary>
+    public static readonly IReadOnlyDictionary<int, double> Prices = new Dictionary<int, double>
+    {
+        [FakeWorld.MinA] = 5.5, [FakeWorld.MinB] = 7.25, [FakeWorld.Ore] = 21, [FakeWorld.Hull] = 25_000_000,
+        [FakeWorld.Hauler] = 60_000_000, [FakeWorld.Part] = 1_500, [FakeWorld.PartPrint] = 1_250_000,
+        [FakeWorld.CitadelType] = 900_000_000, [FakeWorld.Container] = 30_000, [FakeWorld.FuelBlock] = 15_000,
+        [FakeWorld.ImplantA] = 12_000_000, [FakeWorld.ImplantB] = 8_000_000,
+    };
+
+    /// <summary>
+    /// The public market: the same book in every region asked for (the app's default price sources
+    /// are two regions of the real map, and this world has no others), a sell and a buy order for
+    /// each priced type at the hub; thirty days of history for each; the adjusted prices; one public
+    /// contract. And the map's feeds: jumps, kills, cost indices, sovereignty, nothing in incursions
+    /// or faction warfare.
+    /// </summary>
+    private static void Markets(FakeWeb web, FakeWorld w)
+    {
+        var orders = Prices.SelectMany((p, i) => new (int Type, object Order)[]
+        {
+            (p.Key, new
+            {
+                order_id = 9_390_000_000L + i * 2, type_id = p.Key, is_buy_order = false, price = p.Value * 1.05,
+                volume_remain = 1_000, volume_total = 2_000, min_volume = 1, location_id = FakeWorld.Hub,
+                system_id = FakeWorld.SysAlpha, range = "region", issued = w.Now.AddHours(-6), duration = 90,
+            }),
+            (p.Key, new
+            {
+                order_id = 9_390_000_001L + i * 2, type_id = p.Key, is_buy_order = true, price = p.Value * 0.95,
+                volume_remain = 800, volume_total = 1_000, min_volume = 1, location_id = FakeWorld.Hub,
+                system_id = FakeWorld.SysAlpha, range = "station", issued = w.Now.AddHours(-8), duration = 90,
+            }),
+        }).ToList();
+        web.Esi("markets/{}/orders", FakeAuth.None, null, c =>
+            c.Query.TryGetValue("type_id", out var t) && int.TryParse(t, System.Globalization.CultureInfo.InvariantCulture, out var only)
+                ? FakeResponse.Paged(orders.Where(o => o.Type == only).Select(o => o.Order).ToList(), 1_000, c.Page, 300)
+                : FakeResponse.Paged(orders.Select(o => o.Order).ToList(), 1_000, c.Page, 300));
+
+        web.Esi("markets/{}/history", FakeAuth.None, null, c =>
+        {
+            var type = c.Query.TryGetValue("type_id", out var t) ? int.Parse(t, System.Globalization.CultureInfo.InvariantCulture) : 0;
+            if (!Prices.TryGetValue(type, out var price)) return FakeResponse.Error(404, "Type not found!");
+            return Json(Enumerable.Range(1, 30).Select(d => new
+            {
+                date = w.Now.AddDays(-d).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture),
+                average = price * (1 + 0.01 * (d % 5)), highest = price * 1.1, lowest = price * 0.9,
+                order_count = 10 + d, volume = 1_000L * (d % 7 + 1),
+            }).ToList(), 3600);
+        });
+
+        web.Esi("markets/prices", FakeAuth.None, null, _ =>
+            Json(Prices.Select(p => new { type_id = p.Key, adjusted_price = p.Value * 0.98, average_price = p.Value }).ToList(), 3600));
+
+        web.Esi("industry/systems", FakeAuth.None, null, _ => Json(FakeWorld.Systems.Select((s, i) => new
+        {
+            solar_system_id = s.Id,
+            cost_indices = new[]
+            {
+                new { activity = "manufacturing", cost_index = 0.02 + i * 0.01 },
+                new { activity = "researching_time_efficiency", cost_index = 0.01 },
+                new { activity = "researching_material_efficiency", cost_index = 0.01 },
+                new { activity = "copying", cost_index = 0.01 },
+                new { activity = "invention", cost_index = 0.03 },
+                new { activity = "reaction", cost_index = 0.015 },
+            },
+        }).ToList(), 3600));
+
+        web.Esi("universe/system_jumps", FakeAuth.None, null, _ =>
+            Json(FakeWorld.Systems.Select((s, i) => new { system_id = s.Id, ship_jumps = 120 + 40 * i }).ToList(), 3600));
+        web.Esi("universe/system_kills", FakeAuth.None, null, _ =>
+            Json(FakeWorld.Systems.Select((s, i) => new { system_id = s.Id, ship_kills = 2 + i, pod_kills = i, npc_kills = 50 + 10 * i }).ToList(), 3600));
+        // The new API's shape: Sys-Alpha an NPC faction's, Sys-Bravo the alliance's, with a hub.
+        web.Esi("sovereignty/systems", FakeAuth.None, null, _ => Json(new
+        {
+            solar_systems = new object[]
+            {
+                new { solar_system_id = FakeWorld.SysAlpha, claim = new { faction = new { faction_id = FakeWorld.Faction } } },
+                new
+                {
+                    solar_system_id = FakeWorld.SysBravo,
+                    claim = new
+                    {
+                        alliance = new
+                        {
+                            alliance_id = FakeWorld.AllianceId, corporation_id = FakeWorld.CorpId, is_capital_system = true,
+                            sovereignty_hub = new
+                            {
+                                id = 1_080_000_000_001L,
+                                vulnerability_window = new { start = w.Now.AddHours(2), end = w.Now.AddHours(6) },
+                            },
+                            development = new { activity_defense_multiplier = 3.2, military_level = 2, industrial_level = 3, strategic_level = 1 },
+                        },
+                    },
+                },
+            },
+        }, 3600));
+        web.Esi("sovereignty/campaigns", FakeAuth.None, null, _ => Json(Array.Empty<object>(), 5));
+        web.Esi("incursions", FakeAuth.None, null, _ => Json(Array.Empty<object>(), 300));
+        web.Esi("fw/systems", FakeAuth.None, null, _ => Json(Array.Empty<object>(), 1800));
+
+        const int publicContract = 930_000_001;
+        web.Esi("contracts/public/{}", FakeAuth.None, null, c => c.Id(0) == FakeWorld.Region
+            ? FakeResponse.Paged(new[]
+            {
+                new
+                {
+                    contract_id = publicContract, issuer_id = FakeWorld.ZuluId, issuer_corporation_id = FakeWorld.OtherCorp,
+                    type = "item_exchange", date_issued = w.Now.AddHours(-12), date_expired = w.Now.AddDays(13),
+                    price = 2_000_000.0, reward = 0.0, collateral = 0.0, volume = 10.0, start_location_id = FakeWorld.Hub,
+                    end_location_id = FakeWorld.Hub, title = "Spare parts", for_corporation = false, days_to_complete = 0,
+                },
+            }, 1_000, c.Page, 1800)
+            : FakeResponse.Paged(Array.Empty<object>(), 1_000, c.Page, 1800));
+        web.Esi("contracts/public/items/{}", FakeAuth.None, null, c => c.Id(0) == publicContract
+            ? FakeResponse.Paged(new[] { new { record_id = 9_430_000_001L, type_id = FakeWorld.Part, quantity = 1_000, is_included = true } }, 1_000, c.Page, 3600)
+            : FakeResponse.Error(404, "Contract not found!"));
     }
 
     // ── Characters ───────────────────────────────────────────────────────────

@@ -990,6 +990,13 @@ public class EsiPollingService : ReactiveObject
             SkillpointsInSkill = s.SkillpointsInSkill,
         }));
         await db.SaveChangesAsync(ct);
+
+        // The pilot's own totals, which the Characters summary shows. They were set only when
+        // the pilot was picked on the sign-in screen, so every other pilot read 0 SP.
+        long total = r.Data.TotalSp;
+        int  unallocated = r.Data.UnallocatedSp;
+        await db.Characters.Where(c => c.Id == charId)
+            .ExecuteUpdateAsync(u => u.SetProperty(c => c.TotalSp, total).SetProperty(c => c.UnallocatedSp, unallocated), ct);
         return FromResult(r);
     }
 

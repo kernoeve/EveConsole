@@ -10,6 +10,7 @@ using Avalonia.Threading;
 using EveConsole;
 using EveConsole.Localization;
 using EveConsole.Services;
+using EveConsole.Tools.FakeEsi;
 using EveConsole.ViewModels;
 using EveConsole.Views;
 
@@ -18,18 +19,26 @@ using EveConsole.Views;
 //
 //  Starts the REAL app on Avalonia's headless platform, on a throwaway data folder as a first run
 //  finds it, and drives it the way a person would: through its view models and the controls drawn
-//  for them. Two parts:
+//  for them. Four parts:
 //
 //    1. A sweep of every tool (Sweep.cs): each one opened, its view found in the window with its
 //       view model behind it, nothing in the app's error log, nothing unhandled, a picture saved.
 //       The broad net: it runs every tool's view and view-model start-up on an empty database.
 //    2. Scenarios (Scenarios.cs): data seeded through the app's own database factory, made up for
 //       the purpose, and screens used for real: searched, selected, sorted, added to.
+//    3. Signing in (OnData.cs): the made-up pilots and corporation of tools/FakeEsi signed in as
+//       Settings does, and the app's own polling left to fill the database from the fake ESI
+//       until every endpoint has answered once.
+//    4. The use pass (Use.cs): every tool again, on that data, USED: rows checked against what the
+//       fake served, grids sorted both ways, rows selected, inner tabs shown, filters typed,
+//       options toggled, per-item pages opened (Exercise.cs drives the controls of a view).
 //
-//  ⚠️ No network. HttpClient's default proxy is pointed at a closed local port before anything
-//  starts, so every web request the app makes (ESI, the SDE download a first run begins, the
-//  update check) fails at once and the same way on every machine. Entries the app logs about
-//  that are reported, never counted as failures (AppLog.IsNetwork).
+//  ⚠️ No network but the fake. tools/FakeEsi answers ESI and the EVE sign-in in process, behind
+//  the app's HttpClients (App.ConfigureForChecks); HttpClient's default proxy is pointed at a
+//  closed local port before anything starts, so every other web request the app makes (the SDE
+//  download a first run begins, pictures, the update check) fails at once and the same way on
+//  every machine. Entries the app logs about that are reported, never counted as failures
+//  (AppLog.IsNetwork).
 //
 //  One line per failure, then "UI check: N check(s), M failure(s)." Exit code 0 when clean.
 //
@@ -56,8 +65,12 @@ if (Directory.Exists(profile)) Directory.Delete(profile, recursive: true);
 AppConfig.UseProfile(profile);
 Languages.ApplyAtStartup([]);
 
-// No network (see the header).
+// No network but the fake (see the header).
 HttpClient.DefaultProxy = new WebProxy("http://127.0.0.1:9");
+OnData.World = new FakeWorld();
+OnData.AddNotifications(OnData.World);
+OnData.Web   = FakeEsi.Create(OnData.World);
+App.ConfigureForChecks = OnData.Web.Install;
 
 Console.WriteLine($"data folder  {AppConfig.AppDataDir}");
 Console.WriteLine($"pictures     {outDir}");
@@ -65,11 +78,15 @@ Console.WriteLine($"pictures     {outDir}");
 var avaloniaLog = new AvaloniaLog();
 var exitCode    = 2;
 
+// Minutes. The use pass on data roughly doubled the run; the sweep, the scenarios and it take
+// four to six minutes on a CI runner, so a run still going at this point is stuck.
+const int Watchdog = 12;
+
 // A run that hangs must still end, with a failure, rather than hold CI until its own timeout.
 var watchdog = new Thread(() =>
 {
-    Thread.Sleep(TimeSpan.FromMinutes(8));
-    Console.WriteLine("FAIL [harness] the check was still running after 8 minutes; stopped");
+    Thread.Sleep(TimeSpan.FromMinutes(Watchdog));
+    Console.WriteLine($"FAIL [harness] the check was still running after {Watchdog} minutes; stopped");
     Console.WriteLine($"UI check: {Check.Count} check(s), {Check.Failures.Count + 1} failure(s).");
     Console.Out.Flush();
     AppLauncher.ExitNow(3);
@@ -82,8 +99,14 @@ async void Run()
     {
         if (await Start.UpAsync())
         {
-            await Sweep.RunAsync();
-            await Scenarios.RunAsync();
+            // UICHECK_USE_ONLY=1 skips straight to the use pass, for working on it; CI never sets it.
+            if (Environment.GetEnvironmentVariable("UICHECK_USE_ONLY") != "1")
+            {
+                await Sweep.RunAsync();
+                await Scenarios.RunAsync();
+            }
+            if (await OnData.SignInAsync())
+                await Use.RunAsync();
 
             Check.Where = "end";
             await Ui.Settle(500);
@@ -99,6 +122,7 @@ async void Run()
 
 void Finish()
 {
+    OnData.Web.WriteLog(Path.Combine(outDir, "fake-esi-requests.txt"));
     File.WriteAllLines(Path.Combine(outDir, "avalonia-log.txt"), avaloniaLog.Lines);
     Console.WriteLine();
     Console.WriteLine($"Avalonia warnings/errors (binding and other): {avaloniaLog.Lines.Count}, in avalonia-log.txt");
@@ -106,7 +130,7 @@ void Finish()
         Console.WriteLine($"  {n,5}  {step}");
     if (AppLog.Tolerated.Count > 0)
     {
-        Console.WriteLine("Logged by the app and not counted (no network here by design; stall timings):");
+        Console.WriteLine("Logged by the app and not counted (no network here by design; stall timings; the made-up world's own faults):");
         foreach (var (what, n) in AppLog.Tolerated.OrderBy(p => p.Key)) Console.WriteLine($"  {n,5}  {what}");
     }
     Console.WriteLine($"time         {clock.Elapsed.TotalSeconds:0.0} s");
