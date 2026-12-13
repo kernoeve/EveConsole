@@ -407,7 +407,13 @@ static class Ui
     {
         var safe = Regex.Replace(name, @"[^\w\-.]+", "_");
         var path = Path.Combine(OutDir, safe + ".png");
-        try { window.CaptureRenderedFrame()?.Save(path); }
+        try
+        {
+            // ⚠️ Held in a using, not saved straight off the call: with no reference left the GC may
+            // finalize the bitmap while Skia is still encoding its pixels, a native crash (#248).
+            using var frame = window.CaptureRenderedFrame();
+            frame?.Save(path);
+        }
         catch (Exception ex) { Check.Fail($"picture '{name}' could not be saved: {ex.Message}"); }
         return path;
     }
