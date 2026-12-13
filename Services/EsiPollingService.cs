@@ -3494,6 +3494,19 @@ public class EsiPollingService : ReactiveObject
     /// it already has or cannot get, and neither can know that the user just granted themselves
     /// docking rights. A forced call is the user asserting the world changed since we last looked.
     /// </param>
+    /// <summary>Structures being looked up right now, by any caller (see ResolveNewStructureNamesAsync).</summary>
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<long, byte> _structuresInFlight = new();
+
+    /// <summary>Released when disposed.</summary>
+    private sealed class StructureClaim(System.Collections.Concurrent.ConcurrentDictionary<long, byte> claims, long id) : IDisposable
+    {
+        public void Dispose() => claims.TryRemove(id, out _);
+    }
+
+    /// <summary>The structure to look up, or null when another caller is looking it up already.</summary>
+    private StructureClaim? ClaimStructure(long id) =>
+        _structuresInFlight.TryAdd(id, 0) ? new StructureClaim(_structuresInFlight, id) : null;
+
     private async Task ResolveNewStructureNamesAsync(
         long primaryAuthCharId, IReadOnlyList<long> candidateIds, AppDbContext db, CancellationToken ct,
         bool force = false)
@@ -3566,6 +3579,13 @@ public class EsiPollingService : ReactiveObject
 
             // Skip if the ESI error limit is currently exhausted — avoid piling on more failures.
             if (_esi.IsErrorLimitBlocked) break;
+
+            // ⚠️ One lookup of a structure at a time, app-wide. Two characters' asset polls that
+            // both hold items in the same citadel ran this together, each found no row and each
+            // added one, and the second save failed on the unique key: the whole assets poll
+            // for that character was lost. Whoever is second skips it; the row is there next time.
+            using var claim = ClaimStructure(structId);
+            if (claim is null) continue;
 
             var ownerName = charIds.Count > 0 && _charNames.TryGetValue(charIds[0], out var n) ? n : "structure-names";
             using var handle = _log.StartCall(ownerName, $"universe/structures/{structId}/");
