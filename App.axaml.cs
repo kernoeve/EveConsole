@@ -26,6 +26,14 @@ public class App : Application
     public static IServiceProvider Services { get; private set; } = null!;
 
     /// <summary>
+    /// For the check programs under tools/ only, and null in the app itself: called with the service
+    /// collection once <see cref="ConfigureServices"/> has filled it, before the container is built.
+    /// A check uses it to put a made-up web behind the app's HttpClients (tools/FakeEsi), so ESI
+    /// polling runs for real, end to end, with no network. Nothing in the app sets it.
+    /// </summary>
+    public static Action<IServiceCollection>? ConfigureForChecks { get; set; }
+
+    /// <summary>
     /// Whether the startup schema pass added SDE or Hobo columns or tables to an existing
     /// database. A column added by the pass is empty until the matching import refills it,
     /// so MainWindow starts that import in the background when either is true.
@@ -227,6 +235,7 @@ public class App : Application
         // Build the DI container (fast — no I/O)
         var services = new ServiceCollection();
         ConfigureServices(services);
+        ConfigureForChecks?.Invoke(services);
         Services = services.BuildServiceProvider();
 
         // Set once the main window is up. Until then the splash is the only thing on screen, so a

@@ -1452,41 +1452,51 @@ public class EsiPollingService : ReactiveObject
         // listed whole, hull and contents. Pull the hull via the ship + location endpoints and
         // synthesize an asset for it so every asset-consuming tool counts it. Best-effort: never
         // fail the assets poll over it.
+        //
+        // ⚠️ Only with both location scopes, as the ship and location polls themselves: a sign-in
+        // without them is answered 403 twice every assets poll, and each 403 spends ESI's error
+        // limit, which every character and the whole app share.
         try
         {
-            var shipR = await _esi.ExecuteAuthAsync<EsiCharacterShip>(charId, $"characters/{charId}/ship/", ct);
-            var locR  = await _esi.ExecuteAuthAsync<EsiCharacterLocation>(charId, $"characters/{charId}/location/", ct);
-            if (shipR.IsSuccess && shipR.Data is { } ship && ship.ShipItemId > 0
-                && locR.IsSuccess && locR.Data is { } loc)
+            var who = await db.Characters.AsNoTracking().FirstOrDefaultAsync(c => c.Id == charId, ct);
+            if (who is not null
+                && who.HasScope(s_charEndpointScopes["char.ship"])
+                && who.HasScope(s_charEndpointScopes["char.location"]))
             {
-                (long rootId, string rootType) =
-                      loc.StructureId is long stru ? (stru,        "other")
-                    : loc.StationId  is int  sta   ? ((long)sta,   "station")
-                    :                                ((long)loc.SolarSystemId, "solar_system");
-
-                // Guard against the rare case ESI does list the active ship (avoid a PK clash).
-                if (!await db.EsiAssets.AnyAsync(a => a.ItemId == ship.ShipItemId, ct))
+                var shipR = await _esi.ExecuteAuthAsync<EsiCharacterShip>(charId, $"characters/{charId}/ship/", ct);
+                var locR  = await _esi.ExecuteAuthAsync<EsiCharacterLocation>(charId, $"characters/{charId}/location/", ct);
+                if (shipR.IsSuccess && shipR.Data is { } ship && ship.ShipItemId > 0
+                    && locR.IsSuccess && locR.Data is { } loc)
                 {
-                    var place = places.Resolve(rootId, rootType);
-                    db.EsiAssets.Add(new CharacterAsset
+                    (long rootId, string rootType) =
+                          loc.StructureId is long stru ? (stru,        "other")
+                        : loc.StationId  is int  sta   ? ((long)sta,   "station")
+                        :                                ((long)loc.SolarSystemId, "solar_system");
+
+                    // Guard against the rare case ESI does list the active ship (avoid a PK clash).
+                    if (!await db.EsiAssets.AnyAsync(a => a.ItemId == ship.ShipItemId, ct))
                     {
-                        ItemId           = ship.ShipItemId,
-                        OwnerId          = charId,
-                        OwnerType        = "character",
-                        TypeId           = ship.ShipTypeId,
-                        LocationId       = rootId,
-                        LocationType     = rootType,
-                        LocationFlag     = "ActiveShip",
-                        Quantity         = 1,
-                        IsSingleton      = true,
-                        IsBlueprintCopy  = false,
-                        RootLocationId   = rootId,
-                        RootLocationType = rootType,
-                        SolarSystemId    = place.SolarSystemId,
-                        RegionId         = place.RegionId,
-                    });
-                    await db.SaveChangesAsync(ct);
-                    await AssetActivity.KeepRowAsync(db, charId, "character", ship.ShipItemId, ct);
+                        var place = places.Resolve(rootId, rootType);
+                        db.EsiAssets.Add(new CharacterAsset
+                        {
+                            ItemId           = ship.ShipItemId,
+                            OwnerId          = charId,
+                            OwnerType        = "character",
+                            TypeId           = ship.ShipTypeId,
+                            LocationId       = rootId,
+                            LocationType     = rootType,
+                            LocationFlag     = "ActiveShip",
+                            Quantity         = 1,
+                            IsSingleton      = true,
+                            IsBlueprintCopy  = false,
+                            RootLocationId   = rootId,
+                            RootLocationType = rootType,
+                            SolarSystemId    = place.SolarSystemId,
+                            RegionId         = place.RegionId,
+                        });
+                        await db.SaveChangesAsync(ct);
+                        await AssetActivity.KeepRowAsync(db, charId, "character", ship.ShipItemId, ct);
+                    }
                 }
             }
         }
@@ -4586,6 +4596,10 @@ public class EsiPollingService : ReactiveObject
         int? rateLimitRemaining = null;
         var  firstPage = true;
 
+        // The first page's cache headers: what the next poll revalidates (see the return).
+        DateTimeOffset? listExpires = null;
+        string?         listETag    = null;
+
         do
         {
             var listUrl = beforeCursor != null
@@ -4620,6 +4634,12 @@ public class EsiPollingService : ReactiveObject
                 _errorLogger.Log("EsiPollingService", $"corp.projects.url:{corpId}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                     $"HTTP {lastListResult.StatusCode}", lastListResult.Error);
                 return FromResult(lastListResult);
+            }
+
+            if (beforeCursor is null)
+            {
+                listExpires = lastListResult.Expires;
+                listETag    = lastListResult.ETag;
             }
 
             if (lastListResult.RateLimitRemaining.HasValue)
@@ -4884,7 +4904,12 @@ public class EsiPollingService : ReactiveObject
         }
 
         await db.SaveChangesAsync(ct);
-        return latestResult;
+
+        // ⚠️ The list's ETag and expiry, not the last detail or contributors call's. The stored
+        // ETag goes back as If-None-Match on the list's first page; a detail's tag there never
+        // matches, so with any project still active the list was downloaded in full every time
+        // and never answered 304. The rate-limit state stays the latest call's.
+        return latestResult.Success ? latestResult with { Expires = listExpires, ETag = listETag } : latestResult;
     }
 
     // ── Corp endpoint registry ───────────────────────────────────────────────

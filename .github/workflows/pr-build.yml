@@ -223,6 +223,22 @@ jobs:
           path: ${{ runner.temp }}/uicheck/
           retention-days: 7
           if-no-files-found: warn
+      # ⚠️ Does ESI polling still work end to end? The real App, headless on a throwaway profile, with a made-up
+      # ESI and EVE sign-in behind its HttpClients (tools/FakeEsi): three made-up pilots and their corporation are
+      # signed in and the app's own loops poll every endpoint. What the database ends up with is checked against
+      # what the fake served, area by area, and so is how the app takes a 503, a 403 for a missing scope, a 429
+      # with Retry-After, a 420 error limit, a token refresh that rotates, a revoked token, and a 304.
+      - name: ESI polling check
+        run: dotnet run --project tools/EsiPollingCheck/EsiPollingCheck.csproj -c Release -- "${{ runner.temp }}/esipolling"
+
+      - name: The ESI requests the polling check saw
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: esipolling
+          path: ${{ runner.temp }}/esipolling/
+          retention-days: 7
+          if-no-files-found: warn
 
   # ⚠️ Does the Linux target still compile?
   #
