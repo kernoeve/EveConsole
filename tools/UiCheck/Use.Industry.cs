@@ -131,6 +131,8 @@ static partial class Use
         await Ui.Wait(vm.ClearFiltersCommand.Execute().ToTask(), "clearing the filters");
         await Ui.Expect(() => vm.Rows.Count(r => !r.IsChild) == all, $"{vm.Rows.Count(r => !r.IsChild)} row(s) after clearing the filter, not {all}");
 
+        await PanelWorklistAsync(vm);
+
         // Snoozed, a row leaves the list.
         if (haulers is not null)
         {
@@ -197,6 +199,83 @@ static partial class Use
         vm.OuterTabIndex = 0;
 
         await WorklistTopAsync(vm);
+    }
+
+    // The worklist on a client panel: with no client, a client whose character is not in the
+    // app, one with nothing to do and one with the pilot's tasks grouped by kind, as the tool
+    // groups them; a group closed and opened, kept closed across a rebuild; a task opened to its
+    // lines; the pilot followed as another client comes to the front.
+    private static async Task PanelWorklistAsync(WorklistViewModel vm)
+    {
+        const string M1 = "M1";
+        var pilots = new System.Collections.ObjectModel.ObservableCollection<Character>
+        {
+            new() { Id = FakeWorld.AlphaId, Name = "Pilot Alpha" },
+            new() { Id = 9_000_999, Name = "Pilot Idle" },
+        };
+        var focus = new EveConsole.Services.ClientLayouts.MonitorFocus();
+        using var panel = new PanelWorklistVm(vm, pilots, focus, M1);
+        var opened = 0;
+        panel.OpenWorklist = () => opened++;
+        panel.Start();
+        panel.Start();
+        Check.That(panel.Note == ClientLayoutsText.WorklistNoClient && panel.LineName == ClientLayoutsText.WorklistNoClientShort && panel.Rows.Count == 0,
+            $"a panel with no client: '{panel.Note}', {panel.Rows.Count} row(s)");
+        await Ui.Wait(panel.OpenWorklistCommand.Execute().ToTask(), "opening the worklist from the panel");
+        Check.Equal(1, opened, "the worklist opened from the panel");
+
+        focus.Update([new(1, M1, false, "Pilot Zed")]);
+        Check.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture, ClientLayoutsText.WorklistNotInApp, "Pilot Zed"), panel.Note, "a client whose character is not in the app");
+        Check.That(panel.Names.SequenceEqual(["Pilot Zed"]) && panel.LineName == "Pilot Zed", $"the names on the panel: {string.Join(", ", panel.Names)}");
+
+        focus.Update([new(1, M1, false, "Pilot Zed"), new(2, M1, false, "Pilot Idle"), new(3, M1, false, "Pilot Alpha")]);
+        Check.That(panel.Names.SequenceEqual(["Pilot Alpha", "Pilot Idle", "Pilot Zed"]), $"the names in order: {string.Join(", ", panel.Names)}");
+        panel.SelectedName = null;
+        panel.SelectedName = "Pilot Idle";
+        await Ui.Expect(() => panel.SelectedName == "Pilot Idle", "choosing a pilot on the panel");
+        Check.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture, ClientLayoutsText.WorklistNothing, "Pilot Idle"), panel.Note, "a pilot with nothing to do");
+
+        focus.Foreground(3);
+        var mine = vm.PoolRows.Count(r => r.Item.CharacterId == FakeWorld.AlphaId);
+        if (!Check.That(mine > 0, "Pilot Alpha has no tasks to show")) return;
+        await Ui.Expect(() => panel.SelectedName == "Pilot Alpha" && panel.Note == "" && panel.Rows.Count > 0, $"the panel did not follow Pilot Alpha's client: '{panel.Note}'");
+        var groups = panel.Rows.OfType<PanelWorklistGroupVm>().ToList();
+        Check.Equal(mine, groups.Sum(g => g.Members.Count), "Pilot Alpha's tasks, grouped");
+        Check.That(groups.SelectMany(g => g.Members).All(r => r.Item.CharacterId == FakeWorld.AlphaId), "a task on the panel is not Pilot Alpha's");
+        Check.That(groups.Select(g => g.Label).Distinct().Count() == groups.Count && groups.All(g => g.IsExpanded),
+            $"the groups: {string.Join(", ", groups.Select(g => $"{g.Label} {g.IsExpanded}"))}");
+        Check.That(panel.Counts.Select(c => (c.Kind, c.Count)).SequenceEqual(groups.Select(g => (g.Label, g.Members.Count))), "the counts by kind");
+        Check.Equal(groups[0].Members.Count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), groups[0].CountText, "a group's count");
+
+        // A group closed and opened.
+        var group = groups[0];
+        var all = panel.Rows.Count;
+        group.IsExpanded = false;
+        group.IsExpanded = false;
+        Check.Equal(all - group.Members.Count, panel.Rows.Count, "the rows with a group closed");
+        group.IsExpanded = true;
+        Check.Equal(all, panel.Rows.Count, "the rows with the group opened again");
+        Check.That(panel.Rows.IndexOf(group.Members[0]) == panel.Rows.IndexOf(group) + 1, "the group's first task is not under it");
+
+        // Closed, and kept closed when the list is rebuilt.
+        group.IsExpanded = false;
+        pilots.Add(new Character { Id = FakeWorld.BravoId, Name = "Pilot Bravo" });
+        var again = panel.Rows.OfType<PanelWorklistGroupVm>().FirstOrDefault(g => g.Label == group.Label);
+        Check.That(again is { IsExpanded: false } && again != group && !panel.Rows.Contains(again.Members[0]), "a closed group opened again when the list was rebuilt");
+        again?.IsExpanded = true;
+
+        // A task opened to its lines, and closed.
+        if (panel.Rows.OfType<WorklistRowVm>().FirstOrDefault(r => !r.IsChild && r.CanExpand && r.Children.Count > 0) is { } task)
+        {
+            task.IsExpanded = true;
+            Check.That(panel.Rows.IndexOf(task.Children[0]) == panel.Rows.IndexOf(task) + 1, $"opening '{task.Item.Title}' on the panel showed none of its lines");
+            pilots.Add(new Character { Id = 9_000_998, Name = "Pilot Other" });
+            var kept = panel.Rows.OfType<WorklistRowVm>().FirstOrDefault(r => r.Key == task.Key);
+            Check.That(kept is { IsExpanded: true } && panel.Rows.Contains(kept.Children[0]), "an open task closed when the list was rebuilt");
+            kept?.IsExpanded = false;
+            Check.That(kept is null || !panel.Rows.Contains(kept.Children[0]), "closing a task left its lines");
+        }
+        panel.Dispose();
     }
 
     // ── Corporation activity ─────────────────────────────────────────────────
