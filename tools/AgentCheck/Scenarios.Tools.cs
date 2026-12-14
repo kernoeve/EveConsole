@@ -125,11 +125,7 @@ sealed partial class Scenarios
     private async Task EsiCallAsync()
     {
         // Routes only this part asks for, so nothing the polling does takes their armed faults.
-        web.EsiPost("characters/affiliation", FakeAuth.None, null, c =>
-        {
-            var ids = JsonSerializer.Deserialize<List<long>>(c.Body) ?? [];
-            return FakeResponse.Json(ids.Select(id => new { character_id = id, corporation_id = id == FakeWorld.ZuluId ? FakeWorld.OtherCorp : FakeWorld.CorpId }).ToList(), 3600);
-        });
+        // (Affiliation is FakeEsi's own: the trader to a corporation of its own, the pilots to theirs.)
         web.Esi("characters/{}/corporationhistory", FakeAuth.None, null, c => FakeResponse.Json(
             Enumerable.Range(0, c.Id(0) == FakeWorld.ZuluId ? 60 : 2).Select(i => new
             {

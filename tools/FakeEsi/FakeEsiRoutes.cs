@@ -83,6 +83,20 @@ public static class FakeEsi
             return Json(known.Select(n => new { id = n.Id, name = n.Name, category = n.Category }).ToList(), 3600);
         });
 
+        // Who a character belongs to: the three pilots to the corporation in the alliance, the trader to
+        // a corporation of its own with none. ESI leaves out an id it does not know.
+        web.EsiPost("characters/affiliation", FakeAuth.None, null, c =>
+        {
+            var ids = System.Text.Json.JsonSerializer.Deserialize<List<long>>(c.Body) ?? [];
+            return Json(ids.Distinct().Select(id => id switch
+            {
+                FakeWorld.AlphaId or FakeWorld.BravoId or FakeWorld.CharlieId =>
+                    (object?)new { character_id = id, corporation_id = (long)FakeWorld.CorpId, alliance_id = (long?)FakeWorld.AllianceId },
+                FakeWorld.ZuluId => new { character_id = id, corporation_id = (long)FakeWorld.OtherCorp, alliance_id = (long?)null },
+                _ => null,
+            }).Where(a => a is not null).ToList(), 3600);
+        });
+
         // Names to ids, as ESI answers: exact names, any case, grouped by kind; a name it does
         // not know is left out.
         web.EsiPost("universe/ids", FakeAuth.None, null, c =>
@@ -319,14 +333,47 @@ public static class FakeEsi
         Char("characters/{}/roles", "esi-characters.read_corporation_roles.v1", (p, _) => Json(p.Roles, 3600));
         Char("characters/{}/fittings", "esi-fittings.read_fittings.v1", (p, _) => Json(p.Fittings, 300));
         Char("characters/{}/mail/labels", Mail, (p, _) => Json(new { labels = p.MailLabels, total_unread_count = p.MailLabels.Sum(l => l.UnreadCount) }, 30));
-        Char("characters/{}/mail", Mail, (p, _) => Json(p.Mail.Select(m => new
+        // ⚠️ Under the list's lock: a check delivers mail into it (FakeWorld.Deliver) while the app polls.
+        Char("characters/{}/mail", Mail, (p, _) => { lock (p.Mail) return Json(p.Mail.Select(m => new
         {
             mail_id = m.MailId, from = m.From, subject = m.Subject, timestamp = m.Timestamp, is_read = m.IsRead,
             labels = m.Labels, recipients = m.Recipients,
-        }).ToList(), 30));
-        Char("characters/{}/mail/{}", Mail, (p, c) => p.Mail.FirstOrDefault(m => m.MailId == c.Id(1)) is { } m
+        }).ToList(), w.MailCacheSeconds); });
+        Char("characters/{}/mail/{}", Mail, (p, c) => { lock (p.Mail) return p.Mail.FirstOrDefault(m => m.MailId == c.Id(1)) is { } m
             ? Json(new { body = m.Body, from = m.From, subject = m.Subject, timestamp = m.Timestamp, read = m.IsRead, labels = m.Labels, recipients = m.Recipients }, 3600)
-            : FakeResponse.Error(404, "Mail not found"));
+            : FakeResponse.Error(404, "Mail not found"); });
+
+        // Sending, as ESI takes it: the mail id back (201), and the mail delivered to every made-up
+        // pilot among the recipients, filed under their Inbox. What was sent is kept in SentMail. A body
+        // over the limit is refused in ESI's own words.
+        web.EsiPost("characters/{}/mail", FakeAuth.Character, "esi-mail.send_mail.v1", c =>
+        {
+            if (Who(c) is not { } from) return FakeResponse.Error(404, "Character not found");
+            using var doc = System.Text.Json.JsonDocument.Parse(c.Body.Length > 0 ? c.Body : "{}");
+            var root = doc.RootElement;
+            var subject = root.TryGetProperty("subject", out var su) ? su.GetString() ?? "" : "";
+            var body    = root.TryGetProperty("body", out var bo) ? bo.GetString() ?? "" : "";
+            var to = root.TryGetProperty("recipients", out var re) && re.ValueKind == System.Text.Json.JsonValueKind.Array
+                ? re.EnumerateArray().Select(r => new MailRecipient(r.GetProperty("recipient_id").GetInt64(), r.GetProperty("recipient_type").GetString() ?? "")).ToList()
+                : [];
+            if (subject.Length == 0 || body.Length == 0 || to.Count == 0) return FakeResponse.Error(400, "subject, body and recipients are required");
+            if (body.Length > w.MailBodyLimit) return FakeResponse.Error(400, $"Maximum body length is {w.MailBodyLimit}");
+            var id = w.Deliver(from.Id, subject, body, to);
+            return new FakeResponse { Status = 201, Body = id.ToString(System.Globalization.CultureInfo.InvariantCulture), CacheSeconds = 0 };
+        });
+        web.Map(FakeWeb.EsiHost, HttpMethod.Put, "characters/{}/mail/{}", FakeAuth.Character, "esi-mail.organize_mail.v1", c =>
+        {
+            if (Who(c) is not { } p) return FakeResponse.Error(404, "Character not found");
+            lock (p.Mail)
+            {
+                var i = p.Mail.FindIndex(m => m.MailId == c.Id(1));
+                if (i < 0) return FakeResponse.Error(404, "Mail not found");
+                using var doc = System.Text.Json.JsonDocument.Parse(c.Body.Length > 0 ? c.Body : "{}");
+                if (doc.RootElement.TryGetProperty("read", out var r) && r.ValueKind is System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False)
+                    p.Mail[i] = p.Mail[i] with { IsRead = r.GetBoolean() };
+            }
+            return new FakeResponse { Status = 204, CacheSeconds = 0 };
+        });
         Char("characters/{}/online", "esi-location.read_online.v1", (p, _) => Json(p.Online, 60));
         Char("characters/{}/location", "esi-location.read_location.v1", (p, _) => Json(p.Location, 5));
         Char("characters/{}/ship", "esi-location.read_ship_type.v1", (p, _) => Json(p.Ship, 5));

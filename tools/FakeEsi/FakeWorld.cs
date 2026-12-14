@@ -69,6 +69,7 @@ public sealed record Fitting(int FittingId, string Name, string Description, int
 public sealed record MailRecipient(long RecipientId, string RecipientType);
 public sealed record Mail(int MailId, long From, string Subject, DateTime Timestamp, bool IsRead, IReadOnlyList<int> Labels,
                           IReadOnlyList<MailRecipient> Recipients, string Body);
+public sealed record SentMail(int MailId, long From, string Subject, string Body, IReadOnlyList<MailRecipient> Recipients);
 public sealed record MailLabel(int LabelId, string Name, string Color, int UnreadCount);
 public sealed record OnlineState(bool Online, DateTime? LastLogin, DateTime? LastLogout, int? Logins);
 public sealed record CharacterLocation(int SolarSystemId, int? StationId = null, long? StructureId = null);
@@ -241,6 +242,34 @@ public sealed class FakeWorld
 
     public DateTime Now { get; }
     public FakePilot Alpha { get; }
+
+    /// <summary>Every mail sent through ESI (POST characters/{id}/mail), oldest first.</summary>
+    public List<SentMail> SentMail { get; } = [];
+
+    /// <summary>The longest body ESI takes; a check may lower it to see a refusal.</summary>
+    public int MailBodyLimit { get; set; } = 10_000;
+
+    /// <summary>How long ESI caches a mailbox's headers; a check that delivers mail and reads at once sets 0.</summary>
+    public int MailCacheSeconds { get; set; } = 30;
+
+    private int _nextMail = 9_900_000;
+
+    /// <summary>
+    /// A mail into the inboxes of the made-up pilots among <paramref name="to"/>, as ESI files it, and
+    /// on the sent list. Returns its id. Also how a check puts a buyer's mail in a pilot's inbox.
+    /// </summary>
+    public int Deliver(long from, string subject, string body, IReadOnlyList<MailRecipient> to, DateTime? at = null)
+    {
+        int id;
+        lock (SentMail)
+        {
+            id = ++_nextMail;
+            SentMail.Add(new SentMail(id, from, subject, body, to));
+        }
+        foreach (var p in new[] { Alpha, Bravo }.Where(p => to.Any(r => r.RecipientId == p.Id)))
+            lock (p.Mail) p.Mail.Add(new Mail(id, from, subject, at ?? DateTime.UtcNow, false, [1], to, body));
+        return id;
+    }
     public FakePilot Bravo { get; }
     public FakeAccount Charlie { get; }
     public FakeCorporation Corp { get; }
