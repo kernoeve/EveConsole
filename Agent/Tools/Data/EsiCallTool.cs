@@ -262,7 +262,11 @@ public sealed class EsiCallTool : IAgentTool
         var r = await _esi.RequestRawAsync(method, path, body, characterId, ct);
         if (r.StatusCode == 429 && r.RetryAfterSeconds is { } wait && wait <= MaxRetryAfterSeconds)
         {
-            await Task.Delay(TimeSpan.FromSeconds(wait + 1), ct);
+            // ⚠️ A second past the client's own block, not to the edge of it. EsiClient holds the
+            // route for Retry-After + 1 s from the moment the 429 came in; waiting exactly that
+            // long from a moment later met the block's end to the millisecond, and a timer firing
+            // a hair early had the retry refused by the client itself, never reaching ESI.
+            await Task.Delay(TimeSpan.FromSeconds(wait + 2), ct);
             r = await _esi.RequestRawAsync(method, path, body, characterId, ct);
         }
 
