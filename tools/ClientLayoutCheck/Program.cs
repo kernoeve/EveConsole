@@ -1378,6 +1378,34 @@ ClientPlacementEngine Engine(out LayoutRect cell1, out LayoutRect cell2, out Lay
     Same(e.Step([At(1, "EVE", opening)], now.AddMinutes(1)).Notices.Count, 0, "once");
 }
 {
+    // Linux: the window manager keeps a fixed-window client at the game's resolution. At its
+    // cell's corner at its own size, it is placed and stays placed, told once why; not let go.
+    var e = Engine(out var c1, out _, out _);
+    e.Step([], now);
+    e.Step([At(1, "EVE", opening)], now);
+    var kept = new LayoutRect(c1.X, c1.Y, opening.Width, opening.Height);
+    var step = e.Step([At(1, "EVE", kept)], now.AddSeconds(1));
+    Same(step.Notices.Count, 0, "not decided while the move has its time (on Windows the size can come after the corner)");
+    step = e.Step([At(1, "EVE", kept)], now + ClientPlacementEngine.MoveTimeout);
+    var notice = step.Notices.Single();
+    Same(notice.Kind, PlacementNoticeKind.SizeNotAllowed, "a size it kept is reported as that");
+    Same(notice.Wanted, (LayoutRect?)c1, "with the size of its place");
+    Same(notice.Got, (LayoutRect?)kept, "and the size it kept");
+    step = e.Step([At(1, "EVE", kept)], now.AddMinutes(1));
+    Same(step.Notices.Count + step.Moves.Count, 0, "then it stays placed, without a word more");
+    step = e.Step([At(1, "EVE - Alpha", kept), At(2, "EVE", opening)], now.AddMinutes(2));
+    Same(step.Moves.Single().Handle, 2L, "its cell stays held: a new client goes elsewhere");
+}
+{
+    // Already running at a cell's corner at its own size when the app starts: it holds that cell.
+    var e = Engine(out var c1, out var c2, out _);
+    var kept = new LayoutRect(c1.X, c1.Y, 800, 600);
+    Same(e.Step([At(1, "EVE", kept)], now).Moves.Count, 0, "a client already running isn't moved");
+    var step = e.Step([At(1, "EVE", kept), At(2, "EVE", opening)], now.AddSeconds(1));
+    Same(step.Moves.Single(), new ClientMove(2, c2), "and the cell at its corner is taken");
+    Same(e.Step([At(1, "EVE", kept), At(2, "EVE", c2)], now.AddSeconds(2)).Notices.Count, 0, "nor is it taken for a hand moving it");
+}
+{
     // Minimized: Windows parks it far off screen, which says nothing.
     var parked = new LayoutRect(-32000, -32000, 160, 28);
     var e = Engine(out var c1, out _, out _);

@@ -217,6 +217,10 @@
     <Compile Remove="tools/**" />
     <EmbeddedResource Remove="tools/**" />
     <None Remove="tools/**" />
+    <!-- A Windows program of its own, bundled by BuildWinePlacement below, never compiled in here. -->
+    <Compile Remove="WinePlacement/**" />
+    <EmbeddedResource Remove="WinePlacement/**" />
+    <None Remove="WinePlacement/**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -382,5 +386,43 @@
   <!-- Before AssignTargetPaths, which builds, publishes, and projects referencing this one all go
        through before laying out content. -->
   <Target Name="IncludePiper" BeforeTargets="AssignTargetPaths" DependsOnTargets="FetchPiper" />
+
+  <!-- ═══ Client placement helper — Linux builds ═════════════════════════════════════════════
+       WinePlacement/ is a small Windows program the Linux app runs inside each game client's
+       Wine prefix, to resize clients as the Windows build does (Services/ClientLayouts/
+       WineHelpers.cs says why). Published by the .NET SDK alone, for win-x64, trimmed, into obj/,
+       and laid out as wine/EveConsole.WinePlacement.exe: Linux hosts only, as Piper chooses its
+       platform. Rebuilt only when its sources change. -p:BundleWinePlacement=false builds without
+       it, and clients are then moved but not resized.
+  ═══════════════════════════════════════════════════════════════════════════════════════════ -->
+  <PropertyGroup>
+    <BundleWinePlacement Condition="'$(BundleWinePlacement)' == ''">true</BundleWinePlacement>
+    <_WinePlacementDir>$(MSBuildProjectDirectory)/obj/wine-placement/</_WinePlacementDir>
+    <_WinePlacementExe>$(_WinePlacementDir)EveConsole.WinePlacement.exe</_WinePlacementExe>
+    <_DotnetHost>$(DOTNET_HOST_PATH)</_DotnetHost>
+    <_DotnetHost Condition="'$(_DotnetHost)' == ''">dotnet</_DotnetHost>
+  </PropertyGroup>
+  <ItemGroup>
+    <_WinePlacementSource Include="WinePlacement/*.cs;WinePlacement/WinePlacement.csproj;WinePlacement/packages.lock.json" />
+  </ItemGroup>
+
+  <Target Name="BuildWinePlacement"
+          Condition="$([MSBuild]::IsOsPlatform('Linux')) And '$(BundleWinePlacement)' == 'true' And '$(DesignTimeBuild)' != 'true'"
+          Inputs="@(_WinePlacementSource)" Outputs="$(_WinePlacementExe)">
+    <Message Importance="high" Text="[EveConsole] Publishing the client placement helper for Wine (WinePlacement/)" />
+    <Exec Command="&quot;$(_DotnetHost)&quot; publish &quot;$(MSBuildProjectDirectory)/WinePlacement/WinePlacement.csproj&quot; -c Release -o &quot;$(_WinePlacementDir).&quot; -nologo -p:RestoreLockedMode=$(RestoreLockedMode)" />
+  </Target>
+
+  <Target Name="IncludeWinePlacement" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildWinePlacement"
+          Condition="$([MSBuild]::IsOsPlatform('Linux')) And '$(BundleWinePlacement)' == 'true' And '$(DesignTimeBuild)' != 'true'">
+    <ItemGroup>
+      <Content Include="$(_WinePlacementExe)">
+        <Link>wine/EveConsole.WinePlacement.exe</Link>
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+        <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+        <Visible>false</Visible>
+      </Content>
+    </ItemGroup>
+  </Target>
 
 </Project>

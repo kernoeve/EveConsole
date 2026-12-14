@@ -1425,6 +1425,16 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
     private static string Describe(ClientLayoutNotice notice)
     {
         var who = notice.Character ?? ClientLayoutsText.NoticeAClient;
+        if (notice is { Kind: PlacementNoticeKind.SizeNotAllowed, Wanted: { } wanted, Got: { } got })
+        {
+            static string Size(int width, int height) => string.Format(CultureInfo.CurrentCulture, ClientLayoutsText.CanvasSize, width, height);
+            var sizeText = notice.Suggested is { } fits
+                ? string.Format(CultureInfo.CurrentCulture, ClientLayoutsText.NoticeSizeNotAllowed, who,
+                    Size(got.Width, got.Height), Size(wanted.Width, wanted.Height), Size(fits.Width, fits.Height))
+                : string.Format(CultureInfo.CurrentCulture, ClientLayoutsText.NoticeSizeNotAllowedNoFit, who,
+                    Size(got.Width, got.Height), Size(wanted.Width, wanted.Height));
+            return string.Format(CultureInfo.CurrentCulture, "{0:t}  ", notice.At) + sizeText;
+        }
         var text = notice.Kind switch
         {
             PlacementNoticeKind.NotFixedWindow => ClientLayoutsText.NoticeNotFixed,

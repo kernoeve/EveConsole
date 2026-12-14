@@ -187,6 +187,11 @@ public sealed class ClientPanelHost
         try { _oursOnTop = FrontWindows.OursOnTop(covered, layout); }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { _oursOnTop = []; }
         ApplyMarks();
+
+        // X11: KWin marks a panel as wanting attention whenever it refuses it focus, not only when
+        // it is first shown, and every such click or raise comes through here.
+        if (OperatingSystem.IsLinux())
+            foreach (var panel in _panels.Keys) X11Windows.ClearAttention(panel);
     }
 
     /// <summary>
@@ -229,11 +234,25 @@ public sealed class ClientPanelHost
         ScheduleReconcile();
         if (!_clients.TryGetValue(window, out var client)) return;
         _focus.Foreground(window);
-        BringPanelsForward(client.MonitorKey);
+        BringLayoutForward(window, client.MonitorKey);
+
+        // ⚠️ X11: the window manager reports the new active window before it raises it, so the
+        // panels just brought forward end up under the client clicked. Once more when it has.
+        if (OperatingSystem.IsLinux())
+            DispatcherTimer.RunOnce(() =>
+            {
+                if (ForegroundWatch.Current == window && _clients.TryGetValue(window, out var still))
+                    BringLayoutForward(window, still.MonitorKey);
+            }, TimeSpan.FromMilliseconds(150));
+    }
+
+    private void BringLayoutForward(long window, string monitor)
+    {
+        BringPanelsForward(monitor);
 
         // Beneath the one that just came forward, which itself isn't touched and stays on top of them.
         RaiseClients(window, [.. _clients.Values
-            .Where(c => c.MonitorKey == client.MonitorKey && c.Handle != window)
+            .Where(c => c.MonitorKey == monitor && c.Handle != window)
             .Select(c => c.Handle)]);
     }
 

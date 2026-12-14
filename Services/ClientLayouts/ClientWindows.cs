@@ -9,8 +9,8 @@ public sealed record DesktopMonitor(string Key, LayoutRect Bounds, LayoutRect Wo
 
 /// <summary>
 /// The app's only contact with game clients: reading their window titles and positions, and
-/// setting their size, position and place among other windows. Windows only; everywhere else it
-/// finds nothing.
+/// setting their size, position and place among other windows. Windows here; Linux through
+/// <see cref="X11Windows"/> (X11, or XWayland under Wayland); everywhere else it finds nothing.
 ///
 /// <para>⚠️ This is a limit the owner set with the game's rules in mind. Never add input, focus
 /// changes, window styles, memory access or screen capture for a client here or anywhere else.
@@ -24,6 +24,7 @@ public static class ClientWindows
 
     public static List<ClientWindowInfo> FindClients()
     {
+        if (OperatingSystem.IsLinux()) return X11Windows.FindClients();
         var found = new List<ClientWindowInfo>();
         if (!OperatingSystem.IsWindows()) return found;
 
@@ -57,6 +58,7 @@ public static class ClientWindows
     /// </summary>
     public static void Move(ClientMove move)
     {
+        if (OperatingSystem.IsLinux()) { X11Windows.Move(move); return; }
         if (!OperatingSystem.IsWindows()) return;
         const uint flags = SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS;
         var r = move.Rect;
@@ -73,6 +75,7 @@ public static class ClientWindows
     /// </summary>
     public static void PutBeneath(long window, IReadOnlyCollection<long> clients)
     {
+        if (OperatingSystem.IsLinux()) { X11Windows.PutBeneath(window, clients); return; }
         if (!OperatingSystem.IsWindows()) return;
 
         var wanted = clients.Select(c => new IntPtr(c)).ToHashSet();
@@ -98,6 +101,7 @@ public static class ClientWindows
     public static List<DesktopMonitor> FindMonitors()
     {
         if (MonitorsForChecks is { } madeUp) return madeUp();
+        if (OperatingSystem.IsLinux()) return X11Windows.FindMonitors();
         var found = new List<DesktopMonitor>();
         if (!OperatingSystem.IsWindows()) return found;
 
