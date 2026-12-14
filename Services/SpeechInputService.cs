@@ -27,7 +27,7 @@ public sealed partial class SpeechInputService : IDisposable
     private static bool   _paInitialized;
     private static readonly object _paLock = new();
 
-    private PaStream?          _stream;
+    private IAudioStream?      _stream;
     private PaStream.Callback? _callbackDelegate; // keep reference to prevent GC collection
     private readonly object    _streamLock = new();
 
@@ -227,6 +227,8 @@ public sealed partial class SpeechInputService : IDisposable
 
         // ⚠️ Under PortAudio's lock, through PortAudioHost.Read: a refresh restarting PortAudio meanwhile frees the
         // device table this reads. Not running counts as not supported; the list is read again after a refresh.
+        if (PortAudioHost.ForChecks is { } fake) return PortAudioHost.Read(() => fake.IsFormatSupported(p, SampleRate), false);
+
         var handle = GCHandle.Alloc(p, GCHandleType.Pinned);
         try   { return PortAudioHost.Read(() => NativePa.IsFormatSupported(handle.AddrOfPinnedObject(), IntPtr.Zero, SampleRate) == 0, false); }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { return true; }
@@ -268,6 +270,7 @@ public sealed partial class SpeechInputService : IDisposable
     /// read freed memory.</remarks>
     internal static string HostApiName(int hostApi)
     {
+        if (PortAudioHost.ForChecks is { } fake) return PortAudioHost.Read(() => fake.HostApiName(hostApi), "");
         try
         {
             return PortAudioHost.Read(() =>
@@ -301,7 +304,7 @@ public sealed partial class SpeechInputService : IDisposable
     private int ResolveDeviceIndex()
     {
         if (string.IsNullOrEmpty(_microphoneDeviceName))
-            return PortAudio.DefaultInputDevice;
+            return PortAudioHost.DefaultInputDevice;
 
         // ⚠️ Searched among the USABLE devices, in the same preference order the settings list is
         // built in. A plain scan over every index returns the first name match, which is whichever
@@ -312,7 +315,7 @@ public sealed partial class SpeechInputService : IDisposable
                 return d.Index;
 
         Fail("Microphone", $"'{_microphoneDeviceName}' is no longer available — using the system default instead.");
-        return PortAudio.DefaultInputDevice;
+        return PortAudioHost.DefaultInputDevice;
     }
 
     // ── Capture ────────────────────────────────────────────────────────────────
@@ -360,7 +363,7 @@ public sealed partial class SpeechInputService : IDisposable
                 };
 
                 _callbackDelegate = RecordCallback;
-                PaStream? stream = PortAudioHost.Open(inputParams, null, SampleRate, FramesPerBuffer, _callbackDelegate);
+                IAudioStream? stream = PortAudioHost.Open(inputParams, null, SampleRate, FramesPerBuffer, _callbackDelegate);
                 try { stream.Start(); }
                 catch { PortAudioHost.Close(ref stream, abort: true); throw; }
                 _stream = stream;

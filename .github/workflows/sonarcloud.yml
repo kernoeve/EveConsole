@@ -94,6 +94,8 @@ jobs:
           # The libraries the checks share, before the checks: --no-dependencies builds none of them.
           dotnet build tools/FakeEsi/FakeEsi.csproj -c Release --no-dependencies
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet build tools/FakeVoice/FakeVoice.csproj -c Release --no-dependencies
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           foreach ($check in -split $env:COVERAGE_CHECKS) {
             dotnet build "tools/$check/$check.csproj" -c Release --no-dependencies
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
