@@ -103,7 +103,8 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
         catch (OperationCanceledException) { }
         cts.Dispose();
         // Off the UI thread: each helper may take a moment to go (WineHelpers.StopAll).
-        if (OperatingSystem.IsLinux()) await Task.Run(WineHelpers.StopAll).ConfigureAwait(false);
+        // CancellationToken.None: stopping is never to be cut short, and the loop's own token is already cancelled here.
+        if (OperatingSystem.IsLinux()) await Task.Run(WineHelpers.StopAll, CancellationToken.None).ConfigureAwait(false);
         DeviceIdentity.ReleasePlacement();
         PanelsChanged?.Invoke([]);
         ClientsChanged?.Invoke([]);
