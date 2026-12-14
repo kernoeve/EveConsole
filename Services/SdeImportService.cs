@@ -894,14 +894,16 @@ public class SdeImportService
             try
             {
                 using var reader = OpenEntry(entry);
+                // A list, unlike a mapping, can name an id twice: the first is kept, rather than
+                // the second failing the whole import on its key.
                 var raw = _yaml.Deserialize<List<DogmaAttrCategoryYaml>>(reader) ?? [];
-                rows = raw.Where(x => x.categoryID.HasValue).Select(x => new SdeDogmaAttributeCategory
+                var listed = raw.Where(x => x.categoryID.HasValue).DistinctBy(x => x.categoryID!.Value).ToList();
+                rows = listed.Select(x => new SdeDogmaAttributeCategory
                 {
                     CategoryId = x.categoryID!.Value,
                     Name       = x.nameID?.en ?? x.name?.en ?? ""
                 }).ToList();
-                names = raw.Where(x => x.categoryID.HasValue)
-                    .Select(x => ((long)x.categoryID!.Value, x.nameID ?? x.name)).ToList();
+                names = listed.Select(x => ((long)x.categoryID!.Value, x.nameID ?? x.name)).ToList();
             }
             catch { return; }
         }
