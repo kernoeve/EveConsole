@@ -725,6 +725,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     /// </summary>
     public void Dispose()
     {
+        _disposed = true;
         _refreshTimer.Dispose();
         SdeNames.Changed -= OnSdeNamesChanged;
         _layouts.Changed -= OnLayoutsChanged;
@@ -881,8 +882,12 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     /// </summary>
     private readonly List<string> _panelFailures = [];
 
+    /// <summary>Its tab closed. A load still under way finds what it reads from gone; that is no fault to log.</summary>
+    private bool _disposed;
+
     private void PanelFailed(string panel, Exception ex)
     {
+        if (_disposed) return;
         _errorLogger.Log("OverviewViewModel", panel, ex);
         _panelFailures.Add(panel);
     }
@@ -891,6 +896,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     {
         // If a load is already running, mark that another is needed and let the current run
         // re-run when it finishes — so changing the period (or a refresh tick) always applies.
+        if (_disposed) return;
         if (IsLoading) { _loadPending = true; return; }
         IsLoading = true;
         try
@@ -899,7 +905,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             {
                 _loadPending = false;
                 await LoadCoreAsync();
-            } while (_loadPending);
+            } while (_loadPending && !_disposed);
         }
         finally { IsLoading = false; }
     }
@@ -1255,6 +1261,10 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             LoadStatus = string.Format(OverviewText.StatusLoaded, sw.ElapsedMilliseconds, owners.Count, _selectedPeriod.Label);
             if (_panelFailures.Count > 0)
                 LoadStatus += " — " + string.Format(OverviewText.StatusPanelsFailed, string.Join(", ", _panelFailures));
+        }
+        catch (Exception) when (_disposed)
+        {
+            // Closed while it loaded: nothing shows it any more.
         }
         catch (Exception ex)
         {
