@@ -1917,7 +1917,7 @@ public class MainWindowViewModel : ReactiveObject
         StartupTrace.Step("new IncomeExpenseToolVm");
         IncomeExpenseToolVm = new IncomeExpenseToolViewModel(dbFactory, errorLogger);
         StartupTrace.Step("new MarketVm");
-        MarketVm          = new MarketSettingsViewModel(dbFactory.CreateDbContext(), dbFactory, marketPricing, esi, CharacterVm.Characters, buildCostService, appPrefs);
+        MarketVm          = new MarketSettingsViewModel(dbFactory, marketPricing, esi, CharacterVm.Characters, buildCostService, appPrefs);
         var fittingsService = new FittingsService(esi);
         StartupTrace.Step("new FittingVm");
         FittingVm         = new FittingViewModel(dbFactory, fittingsService, CharacterVm.Characters, esi);

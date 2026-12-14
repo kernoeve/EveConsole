@@ -202,6 +202,16 @@ public static class FakeEsi
                 ? FakeResponse.Paged(orders.Where(o => o.Type == only).Select(o => o.Order).ToList(), 1_000, c.Page, 300)
                 : FakeResponse.Paged(orders.Select(o => o.Order).ToList(), 1_000, c.Page, 300));
 
+        // The citadel's own market, for a pilot it lets dock: the same book, half the price again.
+        web.Esi("markets/structures/{}", FakeAuth.AnyToken, "esi-markets.structure_markets.v1", c => c.Id(0) == FakeWorld.Citadel
+            ? FakeResponse.Paged(Prices.Select((p, i) => (object)new
+              {
+                  order_id = 9_391_000_000L + i, type_id = p.Key, is_buy_order = false, price = p.Value * 1.5,
+                  volume_remain = 100, volume_total = 100, min_volume = 1, location_id = FakeWorld.Citadel,
+                  range = "station", issued = w.Now.AddHours(-3), duration = 90,
+              }).ToList(), 1_000, c.Page, 300)
+            : FakeResponse.Error(403, "Market access denied"));
+
         web.Esi("markets/{}/history", FakeAuth.None, null, c =>
         {
             var type = c.Query.TryGetValue("type_id", out var t) && int.TryParse(t, System.Globalization.CultureInfo.InvariantCulture, out var asked) ? asked : 0;
@@ -332,6 +342,17 @@ public static class FakeEsi
         Char("characters/{}/planets", Planets, (p, _) => Json(p.Colonies, 600));
         Char("characters/{}/planets/{}", Planets, (p, c) =>
             p.Colonies.Any(col => col.PlanetId == c.Id(1)) ? Json(Layout(w), 600) : FakeResponse.Error(404, "Colony not found"));
+        // A pilot's search: the stations and the citadel whose names hold what was typed.
+        Char("characters/{}/search", "esi-search.search_structures.v1", (p, c) =>
+        {
+            var text = c.Query.TryGetValue("search", out var q) ? q : "";
+            bool Has(string name) => text.Length >= 3 && name.Contains(text, StringComparison.OrdinalIgnoreCase);
+            return Json(new
+            {
+                station = FakeWorld.Stations.Where(st => Has(st.Name)).Select(st => st.Id).ToArray(),
+                structure = Has(FakeWorld.CitadelName) ? new[] { FakeWorld.Citadel } : [],
+            }, 3600);
+        });
         Char("characters/{}/agents_research", "esi-characters.read_agents_research.v1", (p, _) => Json(p.Research, 3600));
         Char("characters/{}/loyalty/points", "esi-characters.read_loyalty.v1", (p, _) => Json(p.Loyalty, 3600));
         Char("characters/{}/medals", "esi-characters.read_medals.v1", (p, _) => Json(p.Medals, 3600));
