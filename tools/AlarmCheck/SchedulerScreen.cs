@@ -151,8 +151,12 @@ internal static class SchedulerScreenChecks
 
         // The weekly one, opened from the calendar.
         Step("calendar");
-        var chip = vm.Calendar.MonthCells.SelectMany(c => c.Chips).FirstOrDefault(c => c.Name == "Alpha reminder");
-        Check("calendar: the weekly task on it", chip is not null && chip.IsAlert && chip.Time == "09:30", $"{vm.Calendar.MonthCells.Sum(c => c.Chips.Count)}");
+        // ⚠️ Past 09:30 on a weekday today's run is owed (it never ran), so it shows at the minute the
+        // calendar was drawn: every other run of it keeps its own time.
+        var alphaChips = vm.Calendar.MonthCells.SelectMany(c => c.Chips).Where(c => c.Name == "Alpha reminder").ToList();
+        var chip = alphaChips.FirstOrDefault(c => c.Time == "09:30") ?? alphaChips.FirstOrDefault();
+        Check("calendar: the weekly task on it", chip is not null && alphaChips.All(c => c.IsAlert && (c.Time == "09:30" || c.First <= DateTime.UtcNow)),
+            $"{vm.Calendar.MonthCells.Sum(c => c.Chips.Count)}: {string.Join(", ", alphaChips.Select(c => c.Time))}");
         vm.SelectedTabIndex = 1;
         if (chip is not null) await chip.OpenCommand.Execute().ToTask();
         Check("calendar: a run opens its task", await Until(() => vm.EditingId == alpha.Id) && vm.SelectedTabIndex == 0 && vm.IsWeekly && vm.TimeOfDay == "09:30"
