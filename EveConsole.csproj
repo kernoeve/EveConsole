@@ -35,6 +35,8 @@
     <InternalsVisibleTo Include="AlarmCheck" />
     <InternalsVisibleTo Include="MapCheck" />
     <InternalsVisibleTo Include="FittingCheck" />
+    <!-- The services check moves made-up data out of a made-up install folder. -->
+    <InternalsVisibleTo Include="ServicesCheck" />
   </ItemGroup>
 
   <!--

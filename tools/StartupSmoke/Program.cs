@@ -61,6 +61,11 @@ Console.WriteLine($"data folder   {AppConfig.AppDataDir}");
         failures.Add("the macOS Keychain did not take the secret");
 }
 
+// ── The startup trace ── the diagnostic a slow start is chased with, on for the first part of the
+// wait: every step of the start marked in a file of its own, the UI thread's lag, what was allocated.
+PerfDiagnostics.StartupTrace = true;
+StartupTrace.Duration = TimeSpan.FromSeconds(Math.Max(5, seconds / 2));
+
 // ── The app itself ───────────────────────────────────────────────────────────
 async void Check()
 {
@@ -125,6 +130,20 @@ async void Check()
             var path = Path.Combine(outDir, $"window-{i}-{w.GetType().Name}.png");
             w.CaptureRenderedFrame()?.Save(path);
             Console.WriteLine($"  {w.GetType().Name,-28} '{w.Title}'  {w.Bounds.Width:0}×{w.Bounds.Height:0}  {path}");
+        }
+
+        // The trace: started with the app, its steps marked, ended on its own before now.
+        if (StartupTrace.FilePath is not { } trace || !File.Exists(trace)) failures.Add("the startup trace wrote no file");
+        else
+        {
+            string text;
+            using (var reader = new StreamReader(new FileStream(trace, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)))
+                text = reader.ReadToEnd();
+            var lines = text.Split('\n', StringSplitOptions.RemoveEmptyEntries);
+            Console.WriteLine($"startup trace {lines.Length} lines, {lines.Count(l => l.Contains("  step  ", StringComparison.Ordinal))} timed steps, {trace}");
+            foreach (var want in new[] { "startup trace", "  mark  startup begins", "  mark  splash ", "  done  trace ends" })
+                if (!text.Contains(want, StringComparison.Ordinal)) failures.Add($"the startup trace has no '{want.Trim()}'");
+            try { File.Delete(trace); } catch (IOException) { /* still held: the temp folder is cleaned eventually */ }
         }
 
         Finish(life);

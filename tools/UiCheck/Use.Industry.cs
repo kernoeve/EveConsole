@@ -1,4 +1,5 @@
 using System.Reactive.Threading.Tasks;
+using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
@@ -130,6 +131,8 @@ static partial class Use
         await Ui.Wait(vm.ClearFiltersCommand.Execute().ToTask(), "clearing the filters");
         await Ui.Expect(() => vm.Rows.Count(r => !r.IsChild) == all, $"{vm.Rows.Count(r => !r.IsChild)} row(s) after clearing the filter, not {all}");
 
+        await PanelWorklistAsync(vm);
+
         // Snoozed, a row leaves the list.
         if (haulers is not null)
         {
@@ -198,6 +201,83 @@ static partial class Use
         await WorklistTopAsync(vm);
     }
 
+    // The worklist on a client panel: with no client, a client whose character is not in the
+    // app, one with nothing to do and one with the pilot's tasks grouped by kind, as the tool
+    // groups them; a group closed and opened, kept closed across a rebuild; a task opened to its
+    // lines; the pilot followed as another client comes to the front.
+    private static async Task PanelWorklistAsync(WorklistViewModel vm)
+    {
+        const string M1 = "M1";
+        var pilots = new System.Collections.ObjectModel.ObservableCollection<Character>
+        {
+            new() { Id = FakeWorld.AlphaId, Name = "Pilot Alpha" },
+            new() { Id = 9_000_999, Name = "Pilot Idle" },
+        };
+        var focus = new EveConsole.Services.ClientLayouts.MonitorFocus();
+        using var panel = new PanelWorklistVm(vm, pilots, focus, M1);
+        var opened = 0;
+        panel.OpenWorklist = () => opened++;
+        panel.Start();
+        panel.Start();
+        Check.That(panel.Note == ClientLayoutsText.WorklistNoClient && panel.LineName == ClientLayoutsText.WorklistNoClientShort && panel.Rows.Count == 0,
+            $"a panel with no client: '{panel.Note}', {panel.Rows.Count} row(s)");
+        await Ui.Wait(panel.OpenWorklistCommand.Execute().ToTask(), "opening the worklist from the panel");
+        Check.Equal(1, opened, "the worklist opened from the panel");
+
+        focus.Update([new(1, M1, false, "Pilot Zed")]);
+        Check.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture, ClientLayoutsText.WorklistNotInApp, "Pilot Zed"), panel.Note, "a client whose character is not in the app");
+        Check.That(panel.Names.SequenceEqual(["Pilot Zed"]) && panel.LineName == "Pilot Zed", $"the names on the panel: {string.Join(", ", panel.Names)}");
+
+        focus.Update([new(1, M1, false, "Pilot Zed"), new(2, M1, false, "Pilot Idle"), new(3, M1, false, "Pilot Alpha")]);
+        Check.That(panel.Names.SequenceEqual(["Pilot Alpha", "Pilot Idle", "Pilot Zed"]), $"the names in order: {string.Join(", ", panel.Names)}");
+        panel.SelectedName = null;
+        panel.SelectedName = "Pilot Idle";
+        await Ui.Expect(() => panel.SelectedName == "Pilot Idle", "choosing a pilot on the panel");
+        Check.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture, ClientLayoutsText.WorklistNothing, "Pilot Idle"), panel.Note, "a pilot with nothing to do");
+
+        focus.Foreground(3);
+        var mine = vm.PoolRows.Count(r => r.Item.CharacterId == FakeWorld.AlphaId);
+        if (!Check.That(mine > 0, "Pilot Alpha has no tasks to show")) return;
+        await Ui.Expect(() => panel.SelectedName == "Pilot Alpha" && panel.Note == "" && panel.Rows.Count > 0, $"the panel did not follow Pilot Alpha's client: '{panel.Note}'");
+        var groups = panel.Rows.OfType<PanelWorklistGroupVm>().ToList();
+        Check.Equal(mine, groups.Sum(g => g.Members.Count), "Pilot Alpha's tasks, grouped");
+        Check.That(groups.SelectMany(g => g.Members).All(r => r.Item.CharacterId == FakeWorld.AlphaId), "a task on the panel is not Pilot Alpha's");
+        Check.That(groups.Select(g => g.Label).Distinct().Count() == groups.Count && groups.All(g => g.IsExpanded),
+            $"the groups: {string.Join(", ", groups.Select(g => $"{g.Label} {g.IsExpanded}"))}");
+        Check.That(panel.Counts.Select(c => (c.Kind, c.Count)).SequenceEqual(groups.Select(g => (g.Label, g.Members.Count))), "the counts by kind");
+        Check.Equal(groups[0].Members.Count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), groups[0].CountText, "a group's count");
+
+        // A group closed and opened.
+        var group = groups[0];
+        var all = panel.Rows.Count;
+        group.IsExpanded = false;
+        group.IsExpanded = false;
+        Check.Equal(all - group.Members.Count, panel.Rows.Count, "the rows with a group closed");
+        group.IsExpanded = true;
+        Check.Equal(all, panel.Rows.Count, "the rows with the group opened again");
+        Check.That(panel.Rows.IndexOf(group.Members[0]) == panel.Rows.IndexOf(group) + 1, "the group's first task is not under it");
+
+        // Closed, and kept closed when the list is rebuilt.
+        group.IsExpanded = false;
+        pilots.Add(new Character { Id = FakeWorld.BravoId, Name = "Pilot Bravo" });
+        var again = panel.Rows.OfType<PanelWorklistGroupVm>().FirstOrDefault(g => g.Label == group.Label);
+        Check.That(again is { IsExpanded: false } && again != group && !panel.Rows.Contains(again.Members[0]), "a closed group opened again when the list was rebuilt");
+        again?.IsExpanded = true;
+
+        // A task opened to its lines, and closed.
+        if (panel.Rows.OfType<WorklistRowVm>().FirstOrDefault(r => !r.IsChild && r.CanExpand && r.Children.Count > 0) is { } task)
+        {
+            task.IsExpanded = true;
+            Check.That(panel.Rows.IndexOf(task.Children[0]) == panel.Rows.IndexOf(task) + 1, $"opening '{task.Item.Title}' on the panel showed none of its lines");
+            pilots.Add(new Character { Id = 9_000_998, Name = "Pilot Other" });
+            var kept = panel.Rows.OfType<WorklistRowVm>().FirstOrDefault(r => r.Key == task.Key);
+            Check.That(kept is { IsExpanded: true } && panel.Rows.Contains(kept.Children[0]), "an open task closed when the list was rebuilt");
+            kept?.IsExpanded = false;
+            Check.That(kept is null || !panel.Rows.Contains(kept.Children[0]), "closing a task left its lines");
+        }
+        panel.Dispose();
+    }
+
     // ── Corporation activity ─────────────────────────────────────────────────
     // The made-up corporation's master wallet, month by month, as the world's journal adds up;
     // the month's top ratters and industry and its one kill; the citadel's mining ledger; and the
@@ -259,6 +339,8 @@ static partial class Use
                 $"the ledger has no {line.Quantity} ore for {who}: {string.Join(" | ", vm.MiningLedgerRows.Select(r => $"{r.CharacterName} {r.TypeId} {r.Quantity}"))}");
         }
 
+        await ProjectConfigurationsAsync(vm);
+
         // ── Standing projects ──
         vm.ShowStandingProjectsTab();
         vm.ConfirmDelete = () => Task.FromResult(true);
@@ -318,6 +400,84 @@ static partial class Use
         vm.ShowStandingProjectDialog = null;
         vm.AddToStandingBuyOrders = null;
         vm.SelectedOuterTabIndex = 0;
+    }
+
+    // A project's configuration, as the detail panel words each kind ESI has: what to deliver and
+    // where (a station, a structure, an office), what to build, kill, lose, insure, mine, scan,
+    // capture or repair, and for whom; a kind not known yet shown field by field; a manual
+    // project with nothing to show; and a configuration that cannot be read showing nothing.
+    private static async Task ProjectConfigurationsAsync(CorpActivityViewModel vm)
+    {
+        var sys = $$"""[ { "solar_system_id": {{FakeWorld.SysBravo}} } ]""";
+        var who = $$"""[ { "character_id": {{FakeWorld.AlphaId}} }, { "corporation_id": {{FakeWorld.CorpId}} } ]""";
+        var cases = new (string Type, string Inner, string[] Labels, string? Value)[]
+        {
+            ("deliver_item", $$"""{ "items": [ { "type_id": {{FakeWorld.MinA}} } ], "docking_locations": [ { "station_id": {{FakeWorld.Hub}} }, { "structure_id": {{FakeWorld.Citadel}} } ] }""",
+                [CorpText.ConfigItems, CorpText.ConfigDestinations], null),
+            ("deliver_item", $$"""{ "items": [ { "group_id": 18 } ], "office_id": 4040 }""", [CorpText.ConfigItems, CorpText.ConfigDestination], "4040"),
+            ("manufacture_item", $$"""{ "items": [ { "type_id": {{FakeWorld.Hull}} } ], "docking_locations": [ { "station_id": {{FakeWorld.Hub}} } ], "owner": "corporation" }""",
+                [CorpText.ConfigItems, CorpText.ConfigLocations, CorpText.ConfigOwner], "corporation"),
+            ("destroy_npc", $$"""{ "locations": {{sys}} }""", [CorpText.ConfigLocations], "Sys-Bravo"),
+            ("destroy_ship", $$"""{ "locations": {{sys}}, "ships": [ { "type_id": {{FakeWorld.Hull}} } ], "identities": {{who}} }""",
+                [CorpText.ConfigLocations, CorpText.ConfigShipTypes, CorpText.ConfigTargets], "Pilot Alpha"),
+            ("damage_ship", $$"""{ "locations": {{sys}}, "identities": [] }""", [CorpText.ConfigLocations], null),
+            ("lost_ship", $$"""{ "ships": [ { "type_id": {{FakeWorld.Hull}} } ], "locations": {{sys}}, "identities": {{who}} }""",
+                [CorpText.ConfigShipTypes, CorpText.ConfigLocations, CorpText.ConfigKilledBy], null),
+            ("ship_insurance", $$"""{ "conflict_type": "war", "locations": [ { "region_id": {{FakeWorld.Region}} } ], "identities": {{who}} }""",
+                [CorpText.ConfigConflictType, CorpText.ConfigLocations, CorpText.ConfigKilledBy], "war"),
+            ("mine_material", $$"""{ "locations": [ { "constellation_id": {{FakeWorld.Constellation}} } ], "materials": [ { "type_id": {{FakeWorld.Ore}} } ] }""",
+                [CorpText.ConfigLocations, CorpText.ConfigMaterials], null),
+            ("salvage_wreck", $$"""{ "locations": {{sys}} }""", [CorpText.ConfigLocations], null),
+            ("scan_signature", $$"""{ "locations": {{sys}}, "signatures": [ { "signature_type_id": 5 }, { "other": 1 } ] }""",
+                [CorpText.ConfigLocations, CorpText.ConfigSignatureTypes], "5"),
+            ("capture_fw_complex", """{ "factions": [ { "faction_id": 500001 } ], "archetypes": [ { "archetype_id": 7 } ] }""",
+                [CorpText.ConfigFactions, CorpText.ConfigArchetypes], "7"),
+            ("defend_fw_complex", $$"""{ "locations": {{sys}} }""", [CorpText.ConfigLocations], null),
+            ("remote_repair_armor", $$"""{ "identities": {{who}} }""", [CorpText.ConfigTargets], null),
+            ("remote_boost_shield", $$"""{ "locations": {{sys}} }""", [CorpText.ConfigLocations], null),
+            ("earn_loyalty_points", $$"""{ "corporations": [ { "corporation_id": {{FakeWorld.CorpId}} } ] }""", [CorpText.ConfigCorporations], null),
+            ("unknown", """{ "type": "something new" }""", [CorpText.ConfigSubType], "something new"),
+            ("build_gate", $$"""{ "label": "Gate One", "parts": [ { "type_id": {{FakeWorld.MinA}}, "note": "x" }, 3 ], "count": 2, "empty": [] }""",
+                ["label", "parts", "count"], "Gate One"),
+            ("manual", "{}", [], null),
+        };
+
+        var n = 0;
+        foreach (var (type, inner, labels, value) in cases)
+        {
+            n++;
+            var project = new CorpProject
+            {
+                CorporationId = FakeWorld.CorpId, ProjectId = $"config-{n}", Name = $"Config {n}", State = "Completed",
+                LastModified = DateTimeOffset.UtcNow, ProgressCurrent = 1, ProgressDesired = 2, ConfigType = type,
+                ConfigurationJson = $$"""{ "{{type}}": {{inner}} }""",
+            };
+            var row = new CorpProjectRowVm(project);
+            vm.SelectedHistoryProject = row;
+            var what = $"a {type} project's configuration";
+            await Ui.Expect(() => vm.ProjectInfoFields.Any(f => f.Value == project.Name)
+                                  && vm.ProjectConfigFields.Select(f => f.Label).SequenceEqual(labels) && vm.HasProjectConfig == labels.Length > 0,
+                $"{what}: {string.Join(" | ", vm.ProjectConfigFields.Select(f => $"{f.Label}={f.Value}"))}", 20);
+            if (value is not null)
+                Check.That(vm.ProjectConfigFields.Any(f => f.Value.Contains(value, StringComparison.Ordinal)), $"{what} does not show '{value}'");
+            Check.That(row.ConfigType.Length > 0 && vm.ProjectInfoFields.Any(f => f.Value == row.ConfigType), $"{what}: the kind is not named");
+            if (type == "build_gate") Check.Equal("Build Gate", row.ConfigType, "a kind not known yet, named");
+        }
+        Check.Equal("—", new CorpProjectRowVm(new CorpProject { Name = "No kind" }).ConfigType, "a project with no kind");
+
+        // Unreadable, or filed under another kind: nothing shown.
+        foreach (var (json, what) in new[] { ("{ not json", "an unreadable configuration"), ("""{ "manual": {} }""", "a configuration under another kind") })
+        {
+            var project = new CorpProject
+            {
+                CorporationId = FakeWorld.CorpId, ProjectId = $"config-{++n}", Name = $"Config {n}", State = "Completed",
+                LastModified = DateTimeOffset.UtcNow, ConfigType = "destroy_npc", ConfigurationJson = json,
+            };
+            vm.SelectedHistoryProject = new CorpProjectRowVm(project);
+            await Ui.Expect(() => vm.ProjectInfoFields.Any(f => f.Value == project.Name) && vm.ProjectConfigFields.Count == 0 && !vm.HasProjectConfig,
+                $"{what} showed {vm.ProjectConfigFields.Count} field(s)", 20);
+        }
+        vm.SelectedHistoryProject = null;
     }
 
     // ── Planetary industry ───────────────────────────────────────────────────

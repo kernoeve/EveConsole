@@ -24,6 +24,9 @@ var scratch  = Path.Combine(Path.GetTempPath(), $"industrycheck-{Guid.NewGuid():
 Directory.CreateDirectory(scratch);
 var template = Path.Combine(scratch, "template.db");
 
+// Settings of its own: the Compare tab remembers its list on this machine, and this is not one.
+AppConfig.UseProfile(Path.Combine(scratch, "profile"));
+
 try
 {
     await Map.CreateTemplateAsync(template);
@@ -34,6 +37,8 @@ try
     await WorklistChecks.RunAsync(NewWorld);
     await GeneratorChecks.RunAsync(NewWorld);
     await FulfilmentChecks.RunAsync(NewWorld);
+    await ParkCompareChecks.RunAsync(NewWorld);
+    await PostingPlacesChecks.RunAsync(NewWorld);
 }
 catch (Exception ex)
 {

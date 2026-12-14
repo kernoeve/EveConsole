@@ -161,20 +161,6 @@ public class HoboImportService
         await ImportRepackagedVolumesAsync(db, payloads["repackagedvolumes.json"], progress, ct);
         await ImportCompressibleTypesAsync(db, payloads["compressibletypes.json"], progress, ct);
 
-        // The revision alongside the timestamp, so the next check can say whether there is
-        // anything new rather than only when we last asked.
-        db.ChangeTracker.AutoDetectChangesEnabled = true;
-        var existing = await db.HoboBuildInfos.FindAsync([1], ct);
-        var now = DateTimeOffset.UtcNow;
-        if (existing is null)
-            db.HoboBuildInfos.Add(new HoboBuildInfo { Id = 1, ImportedAt = now, Revision = meta.Revision });
-        else
-        {
-            existing.ImportedAt = now;
-            existing.Revision   = meta.Revision;
-        }
-        await SqliteBusy.RetryAsync(() => db.SaveChangesAsync(ct), Waiting(progress, SettingsText.ImportStageVerifying, 0.99), ct);
-
         Report(progress, SettingsText.ImportStageVerifying, SettingsText.ImportCheckingRowCounts, 0.99);
         var (lost, warnings) = BulkImport.Compare(before, await BulkImport.CountAsync(db, tables, ct));
         if (_busyWaits > 0)
@@ -188,6 +174,24 @@ public class HoboImportService
                 _errors.Log("HoboImport", "Verification", line); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
             throw new ImportVerificationException("Hoboleaks", lost);
         }
+
+        // The revision alongside the timestamp, so the next check can say whether there is
+        // anything new rather than only when we last asked.
+        //
+        // ⚠️ Only once the verification has passed. HoboBuildInfos is not among the tables the
+        // undo sets aside, so a row written before it stayed when the verification rolled the
+        // rest back (SQLite): the new revision recorded over the old data, and no update offered.
+        db.ChangeTracker.AutoDetectChangesEnabled = true;
+        var existing = await db.HoboBuildInfos.FindAsync([1], ct);
+        var now = DateTimeOffset.UtcNow;
+        if (existing is null)
+            db.HoboBuildInfos.Add(new HoboBuildInfo { Id = 1, ImportedAt = now, Revision = meta.Revision });
+        else
+        {
+            existing.ImportedAt = now;
+            existing.Revision   = meta.Revision;
+        }
+        await SqliteBusy.RetryAsync(() => db.SaveChangesAsync(ct), Waiting(progress, SettingsText.ImportStageVerifying, 0.99), ct);
 
         await undo.CommitAsync(ct);
 

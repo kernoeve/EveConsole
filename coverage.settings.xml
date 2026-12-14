@@ -12,8 +12,10 @@
       </Include>
     </ModulePaths>
     <Sources>
+      <!-- ⚠️ No rule for the check programs' tools/ folder: EveConsole.csproj never compiles it in,
+           and these patterns match without regard to case, so ".*[\\/]tools[\\/].*" also dropped
+           the app's own Agent/Tools from the recording, every agent tool shown as never run. -->
       <Exclude>
-        <Source>.*[\\/]tools[\\/].*</Source>
         <Source>.*[\\/]obj[\\/].*</Source>
         <Source>.*\.g\.cs$</Source>
         <Source>.*\.Designer\.cs$</Source>
