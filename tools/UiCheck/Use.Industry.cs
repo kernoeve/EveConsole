@@ -289,6 +289,11 @@ static partial class Use
         var vm = (CorpActivityViewModel)t.Vm;
         if (!await Ui.Expect(() => vm.SelectedCorp?.Id == FakeWorld.CorpId, $"the corporation picked is {vm.SelectedCorp?.Id}, not the made-up one", 30)) return;
         await Ui.Expect(() => !vm.IsLoading && vm.WalletMonths.Count > 0, "the wallet months did not load", 60);
+        // ⚠️ Loaded again here, as its Refresh button does, once any load already running is done.
+        // The tab may have last loaded before the first pass brought the corporation's kill, and it
+        // reloads in full only every five minutes: whether the kill was on it hung on timing, and
+        // failed every build once the run grew.
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "refreshing the tab", 60);
 
         var journal = W.Corp.Journal.Values.SelectMany(j => j).ToList();
         foreach (var month in journal.GroupBy(j => j.Date.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture)))
