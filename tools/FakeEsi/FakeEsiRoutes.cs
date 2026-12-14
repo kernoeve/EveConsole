@@ -331,6 +331,14 @@ public static class FakeEsi
         Char("characters/{}/location", "esi-location.read_location.v1", (p, _) => Json(p.Location, 5));
         Char("characters/{}/ship", "esi-location.read_ship_type.v1", (p, _) => Json(p.Ship, 5));
 
+        // Setting the in-game autopilot, as ESI takes it: a POST with the destination in the query,
+        // signed by the character whose client it is, answered 204 with no body. Which character, and
+        // where to, are read back from Seen (its Owner is none; TokenCharacter says who).
+        web.EsiPost("ui/autopilot/waypoint", FakeAuth.AnyToken, "esi-ui.write_waypoint.v1", c =>
+            c.Query.ContainsKey("destination_id") && c.Query.ContainsKey("clear_other_waypoints") && c.Query.ContainsKey("add_to_beginning")
+                ? new FakeResponse { Status = 204, CacheSeconds = 0 }
+                : FakeResponse.Error(400, "destination_id, add_to_beginning and clear_other_waypoints are required"));
+
         web.Esi("alliances/{}/contacts", FakeAuth.Alliance, "esi-alliances.read_contacts.v1", _ => Json(new[]
         {
             new Contact(FakeWorld.OtherCorp, "corporation", -5),
