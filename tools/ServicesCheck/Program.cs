@@ -21,6 +21,8 @@ using Microsoft.Extensions.DependencyInjection;
 //      every client language, a file followed as the client appends to it, a half-written line
 //      left for later, a file cut short, channels kept only when named, the same message heard
 //      by two pilots kept once, a history import and its estimate
+//    · the settings file: every setting, the database password kept apart, logins moved out, a
+//      damaged or held file read from its backup, and the data moved out of an install folder
 //
 //  One line per failure, then "Services check: N check(s), M failure(s)." Exit code 0 when clean.
 //  SERVICESCHECK_TRACE=1 prints each step as it starts. Every name here is invented.
@@ -59,6 +61,7 @@ try
 
     await Section("game logs", () => GameLogChecks.RunAsync(world));
     await Section("chat logs", () => ChatLogChecks.RunAsync(world));
+    await Section("settings file", () => { ConfigChecks.Run(world); return Task.CompletedTask; });
 
     await Task.Delay(500);   // the error logger writes on a task of its own
     if (Environment.GetEnvironmentVariable("SERVICESCHECK_SHOW_LOG") == "1")
