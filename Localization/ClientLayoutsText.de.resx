@@ -65,7 +65,7 @@
     <value>Den ganzen Monitor nutzen, auch den Bereich der Taskleiste</value>
   </data>
   <data name="FullMonitorNotHere" xml:space="preserve">
-    <value>Diese Arbeitsumgebung hält ihre eigene Taskleiste über jedem Fenster, daher kann ein Layout den Bereich der Taskleiste hier nicht nutzen. Unter Windows, KDE Plasma und GNOME geht das.</value>
+    <value>Diese Arbeitsumgebung hält ihre eigene Taskleiste über jedem Fenster, daher kann ein Layout den Bereich der Taskleiste hier nicht nutzen. Unter Windows und KDE Plasma geht das.</value>
   </data>
   <data name="LabelProfile" xml:space="preserve">
     <value>Profil</value>

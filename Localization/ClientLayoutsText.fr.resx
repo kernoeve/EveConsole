@@ -65,7 +65,7 @@
     <value>Utiliser tout l'écran, y compris l'emplacement de la barre des tâches</value>
   </data>
   <data name="FullMonitorNotHere" xml:space="preserve">
-    <value>Ce bureau garde sa propre barre des tâches au-dessus de toutes les fenêtres : une disposition ne peut donc pas utiliser son emplacement ici. C'est possible sous Windows, KDE Plasma et GNOME.</value>
+    <value>Ce bureau garde sa propre barre des tâches au-dessus de toutes les fenêtres : une disposition ne peut donc pas utiliser son emplacement ici. C'est possible sous Windows et KDE Plasma.</value>
   </data>
   <data name="LabelProfile" xml:space="preserve">
     <value>Profil</value>

@@ -24,7 +24,7 @@
   <data name="PanelStartWithConsole" xml:space="preserve"><value>With EVE Console</value></data>
   <data name="PanelStartWithEve" xml:space="preserve"><value>When EVE starts on this monitor</value></data>
   <data name="FullMonitor" xml:space="preserve"><value>Use the full monitor, including where the taskbar is</value></data>
-  <data name="FullMonitorNotHere" xml:space="preserve"><value>This desktop keeps its own taskbar above every window, so a layout can't use the taskbar's space here. It can on Windows, KDE Plasma and GNOME.</value><comment>Linux, under the "Use the full monitor" setting, on a desktop where it is turned off.</comment></data>
+  <data name="FullMonitorNotHere" xml:space="preserve"><value>This desktop keeps its own taskbar above every window, so a layout can't use the taskbar's space here. It can on Windows and KDE Plasma.</value><comment>Linux, under the "Use the full monitor" setting, on a desktop where it is turned off.</comment></data>
   <data name="LabelProfile" xml:space="preserve"><value>Profile</value></data>
   <data name="LabelProfileName" xml:space="preserve"><value>Name</value></data>
   <data name="ProfileFirstName" xml:space="preserve"><value>Default</value><comment>The name of a desktop's first profile.</comment></data>

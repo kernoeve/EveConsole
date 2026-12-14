@@ -14,13 +14,6 @@ public enum TaskbarCoverWay
     /// front. KWin stacks windows kept above over its own panels; most desktops don't.
     /// </summary>
     KeepAbove,
-
-    /// <summary>
-    /// GNOME: GNOME Shell hides its top bar (and a dock that follows it) on a monitor holding a full
-    /// screen window, unless a maximized window is above it. So while a layout is in front, an
-    /// invisible full screen window of ours that takes no clicks stands on that monitor.
-    /// </summary>
-    FullScreenStandIn,
 }
 
 /// <summary>
@@ -28,6 +21,13 @@ public enum TaskbarCoverWay
 /// by X11 or Wayland: each desktop's panel decides for itself what may cover it, so only desktops
 /// whose way is known are offered it. Another is a new <see cref="TaskbarCoverWay"/> here once its
 /// way is found and checked.
+///
+/// <para>⚠️ Not GNOME, by choice (2026-12-14). Its top bar can be hidden (GNOME Shell hides it on a
+/// monitor holding a full screen window, and an invisible one of ours did that), but the space it
+/// reserves stays reserved: Mutter keeps every window but a dock out of it, and a dock is stacked
+/// over every ordinary window, or under all of them while the bar is hidden. Covering it would
+/// mean panels that sit over other programs or under EVE, for 29 px GNOME users rarely want
+/// covered anyway.</para>
 /// </summary>
 public static class TaskbarCover
 {
@@ -43,8 +43,6 @@ public static class TaskbarCover
         if (windows) return TaskbarCoverWay.WindowsShell;
         if (!linux) return TaskbarCoverWay.None;
         var names = (desktop ?? "").Split(':', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        if (names.Contains("KDE", StringComparer.OrdinalIgnoreCase)) return TaskbarCoverWay.KeepAbove;
-        if (names.Contains("GNOME", StringComparer.OrdinalIgnoreCase)) return TaskbarCoverWay.FullScreenStandIn;
-        return TaskbarCoverWay.None;
+        return names.Contains("KDE", StringComparer.OrdinalIgnoreCase) ? TaskbarCoverWay.KeepAbove : TaskbarCoverWay.None;
     }
 }

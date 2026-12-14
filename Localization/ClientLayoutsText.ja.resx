@@ -65,7 +65,7 @@
     <value>タスクバーの部分も含めてモニター全体を使う</value>
   </data>
   <data name="FullMonitorNotHere" xml:space="preserve">
-    <value>このデスクトップは自身のタスクバーを常にすべてのウィンドウの上に表示するため、ここではレイアウトでタスクバーの部分を使えません。Windows、KDE Plasma、GNOME では使えます。</value>
+    <value>このデスクトップは自身のタスクバーを常にすべてのウィンドウの上に表示するため、ここではレイアウトでタスクバーの部分を使えません。Windows と KDE Plasma では使えます。</value>
   </data>
   <data name="LabelProfile" xml:space="preserve">
     <value>プロファイル</value>

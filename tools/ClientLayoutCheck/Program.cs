@@ -303,7 +303,8 @@ LayoutArea TwoClients(out string first, out string second)
     // Which desktops can cover the taskbar, and how: decided by the desktop, as it runs.
     Same(TaskbarCover.Detect(true, false, null), TaskbarCoverWay.WindowsShell, "Windows, through its taskbar");
     Same(TaskbarCover.Detect(false, true, "KDE"), TaskbarCoverWay.KeepAbove, "KDE Plasma keeps panels above");
-    Same(TaskbarCover.Detect(false, true, "ubuntu:GNOME"), TaskbarCoverWay.FullScreenStandIn, "GNOME, named among others, by a full screen stand-in");
+    Same(TaskbarCover.Detect(false, true, "ubuntu:GNOME"), TaskbarCoverWay.None, "nor GNOME, whose top bar keeps its space");
+    Same(TaskbarCover.Detect(false, true, "ubuntu:KDE"), TaskbarCoverWay.KeepAbove, "KDE named among others");
     Same(TaskbarCover.Detect(false, true, "XFCE"), TaskbarCoverWay.None, "another desktop isn't offered it");
     Same(TaskbarCover.Detect(false, true, null), TaskbarCoverWay.None, "nor one that doesn't say");
     Same(TaskbarCover.Detect(false, false, "KDE"), TaskbarCoverWay.None, "nor macOS");

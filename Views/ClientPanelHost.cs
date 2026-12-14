@@ -207,7 +207,6 @@ public sealed class ClientPanelHost
         {
             foreach (var panel in _panels.Keys) X11Windows.ClearAttention(panel);
             if (TaskbarCover.Way == TaskbarCoverWay.KeepAbove) ApplyKeepAbove();
-            else if (TaskbarCover.Way == TaskbarCoverWay.FullScreenStandIn) ApplyStandIns(covered);
         }
     }
 
@@ -234,28 +233,6 @@ public sealed class ClientPanelHost
     }
 
     /// <summary>
-    /// Linux's taskbar cover on GNOME: GNOME Shell keeps its top bar over every window, but hides
-    /// it on a monitor holding a full screen window. So a covering monitor gets an invisible,
-    /// click-through full screen window of ours (X11Windows.ShowStandIn) while its layout is in
-    /// front, and loses it otherwise, so the bar comes back for anything else. The same limit as
-    /// on KDE does not arise: with the bar hidden, clients reaching into its space are seen too.
-    /// </summary>
-    /// <param name="covered">Monitors whose layout uses all of the monitor, with their bounds.</param>
-    private void ApplyStandIns(Dictionary<string, LayoutRect> covered)
-    {
-        foreach (var key in covered.Keys.Concat(_standInsShown.Keys).Distinct().ToList())
-        {
-            var want = covered.ContainsKey(key) && _layoutInFront.Contains(key);
-            if (_standInsShown.GetValueOrDefault(key) == want) continue;
-            X11Windows.ShowStandIn(key, covered.GetValueOrDefault(key), want);
-            _standInsShown[key] = want;
-        }
-    }
-
-    /// <summary>Linux on GNOME: whether each monitor's stand-in was last shown, so only changes are sent.</summary>
-    private readonly Dictionary<string, bool> _standInsShown = [];
-
-    /// <summary>
     /// Linux: a window came to the front. A client takes its monitor's layout to the front; a panel
     /// changes nothing; anything else takes the front from the layout on its own monitor, or from
     /// every layout when X can't say where it is (a native Wayland window).
@@ -263,7 +240,7 @@ public sealed class ClientPanelHost
     private void NoteFront(long window)
     {
         if (_clients.TryGetValue(window, out var client)) { _layoutInFront.Add(client.MonitorKey); return; }
-        if (_panels.ContainsKey(window) || X11Windows.IsStandIn(window)) return;
+        if (_panels.ContainsKey(window)) return;
         if (X11Windows.CenterOf(window) is not { } middle) { _layoutInFront.Clear(); return; }
         foreach (var (key, bounds) in _monitors)
             if (middle.X >= bounds.X && middle.X < bounds.Right && middle.Y >= bounds.Y && middle.Y < bounds.Bottom)
@@ -412,7 +389,5 @@ public sealed class ClientPanelHost
         _marked.Clear();
         _keptAbove.Clear();
         _layoutInFront.Clear();
-        _standInsShown.Clear();
-        if (OperatingSystem.IsLinux()) X11Windows.RemoveStandIns();
     }
 }

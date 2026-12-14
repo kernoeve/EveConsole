@@ -391,98 +391,6 @@ internal static class X11Windows
         }
     }
 
-    // ─── GNOME's taskbar cover (TaskbarCoverWay.FullScreenStandIn) ─────────────────────────
-
-    /// <summary>By monitor key: our stand-in window there, and whether it is showing.</summary>
-    private static readonly Dictionary<string, (ulong Window, bool Shown)> StandIns = [];
-
-    /// <summary>One of our stand-in windows, which isn't a window anyone brought to the front.</summary>
-    public static bool IsStandIn(long window)
-    {
-        lock (Gate) return StandIns.Values.Any(s => s.Window == (ulong)window);
-    }
-
-    /// <summary>
-    /// Shows or hides a monitor's stand-in: a full screen window of ours that draws nothing and
-    /// takes no clicks (an empty shape), so GNOME Shell takes the monitor as being in full screen
-    /// and hides its top bar there, as it does for a full screen game, while the panels and
-    /// clients under it are seen and used as before. It never takes focus, so GNOME keeps it among
-    /// ordinary windows rather than over them; invisible, where it stands among them doesn't matter.
-    /// </summary>
-    public static void ShowStandIn(string monitorKey, LayoutRect bounds, bool show)
-    {
-        lock (Gate)
-        {
-            if (!Open()) return;
-            StandIns.TryGetValue(monitorKey, out var standIn);
-            if (standIn.Shown == show) return;
-            if (!show)
-            {
-                _ = XUnmapWindow(_display, standIn.Window);
-                StandIns[monitorKey] = (standIn.Window, false);
-                _ = XFlush(_display);
-                return;
-            }
-
-            var window = standIn.Window != 0 ? standIn.Window : CreateStandIn();
-            // Set each time before mapping: where it goes, and its state, which a window manager
-            // reads as it takes a window on and drops when it lets one go.
-            _ = XMoveResizeWindow(_display, window, bounds.X, bounds.Y, (uint)Math.Max(1, bounds.Width), (uint)Math.Max(1, bounds.Height));
-            var size = new XSizeHints { flags = USPosition | USSize, x = bounds.X, y = bounds.Y, width = bounds.Width, height = bounds.Height };
-            XSetWMNormalHints(_display, window, ref size);
-            SetAtoms(window, "_NET_WM_STATE", "_NET_WM_STATE_FULLSCREEN", "_NET_WM_STATE_SKIP_TASKBAR", "_NET_WM_STATE_SKIP_PAGER");
-            _ = XMapWindow(_display, window);
-            StandIns[monitorKey] = (window, true);
-            _ = XFlush(_display);
-        }
-    }
-
-    /// <summary>Every stand-in gone: placement off, or the app closing.</summary>
-    public static void RemoveStandIns()
-    {
-        lock (Gate)
-        {
-            if (_display == IntPtr.Zero) return;
-            foreach (var standIn in StandIns.Values) _ = XDestroyWindow(_display, standIn.Window);
-            StandIns.Clear();
-            _ = XFlush(_display);
-        }
-    }
-
-    private static ulong CreateStandIn()
-    {
-        var window = XCreateSimpleWindow(_display, _root, 0, 0, 1, 1, 0, 0, 0);
-        SetText(window, "WM_NAME", "STRING", "EVE Console");
-        SetText(window, "_NET_WM_NAME", "UTF8_STRING", "EVE Console");
-        SetText(window, "WM_CLASS", "STRING", "EveConsole\0EveConsole");
-        SetLongs(window, "_NET_WM_PID", XaCardinal, Environment.ProcessId);
-        // No frame, and never the keyboard.
-        SetLongs(window, "_MOTIF_WM_HINTS", Atom("_MOTIF_WM_HINTS"), 2, 0, 0, 0, 0);
-        var hints = new XWMHints { flags = InputHint, input = 0 };
-        _ = XSetWMHints(_display, window, ref hints);
-        // Nothing drawn and no clicks taken, anywhere in it.
-        try
-        {
-            XShapeCombineRectangles(_display, window, ShapeBounding, 0, 0, [], 0, ShapeSet, Unsorted);
-            XShapeCombineRectangles(_display, window, ShapeInput, 0, 0, [], 0, ShapeSet, Unsorted);
-        }
-        catch (DllNotFoundException) { }
-        catch (EntryPointNotFoundException) { }
-        return window;
-    }
-
-    private static void SetAtoms(ulong window, string property, params string[] atoms) =>
-        SetLongs(window, property, XaAtom, [.. atoms.Select(a => (long)Atom(a))]);
-
-    private static void SetLongs(ulong window, string property, ulong type, params long[] values) =>
-        _ = XChangeProperty(_display, window, Atom(property), type, 32, PropModeReplace, values, values.Length);
-
-    private static void SetText(ulong window, string property, string type, string text)
-    {
-        var bytes = (type == "UTF8_STRING" ? Encoding.UTF8 : Encoding.Latin1).GetBytes(text);
-        _ = XChangeProperty(_display, window, Atom(property), type == "STRING" ? XaString : Atom(type), 8, PropModeReplace, bytes, bytes.Length);
-    }
-
     /// <summary>
     /// Cuts holes in our own window, so clients sitting in a panel show through it and get their
     /// own clicks; none clears them. Rectangles are in the window's own coordinates.
@@ -677,9 +585,6 @@ internal static class X11Windows
     private const int ClientMessage = 33, PropertyNotify = 28, IsViewable = 2;
     private const long PropertyChangeMask = 1L << 22, SubstructureNotifyMask = 1L << 19, SubstructureRedirectMask = 1L << 20;
     private const long InputHint = 1;
-    private const long USPosition = 1, USSize = 2;
-    private const ulong XaAtom = 4, XaCardinal = 6, XaString = 31;
-    private const int PropModeReplace = 0;
     private const int ShapeBounding = 0, ShapeInput = 2, ShapeSet = 0, ShapeSubtract = 3, Unsorted = 0;
     private const short PollIn = 1;
 
@@ -731,15 +636,6 @@ internal static class X11Windows
         public long all_event_masks, your_event_mask, do_not_propagate_mask;
         public int override_redirect;
         public IntPtr screen;
-    }
-
-    [StructLayout(LayoutKind.Sequential)]
-    private struct XSizeHints
-    {
-        public long flags;
-        public int x, y, width, height, min_width, min_height, max_width, max_height, width_inc, height_inc;
-        public int min_aspect_x, min_aspect_y, max_aspect_x, max_aspect_y;
-        public int base_width, base_height, win_gravity;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -816,14 +712,6 @@ internal static class X11Windows
     [DllImport(X11)] private static extern int XConnectionNumber(IntPtr display);
     [DllImport(X11)] private static extern IntPtr XGetWMHints(IntPtr display, ulong window);
     [DllImport(X11)] private static extern int XSetWMHints(IntPtr display, ulong window, ref XWMHints hints);
-    [DllImport(X11)] private static extern void XSetWMNormalHints(IntPtr display, ulong window, ref XSizeHints hints);
-    [DllImport(X11)] private static extern ulong XCreateSimpleWindow(IntPtr display, ulong parent, int x, int y, uint width, uint height, uint border, ulong borderColor, ulong background);
-    [DllImport(X11)] private static extern int XDestroyWindow(IntPtr display, ulong window);
-    [DllImport(X11)] private static extern int XMapWindow(IntPtr display, ulong window);
-    [DllImport(X11)] private static extern int XUnmapWindow(IntPtr display, ulong window);
-    [DllImport(X11)] private static extern int XMoveResizeWindow(IntPtr display, ulong window, int x, int y, uint width, uint height);
-    [DllImport(X11)] private static extern int XChangeProperty(IntPtr display, ulong window, ulong property, ulong type, int format, int mode, long[] data, int count);
-    [DllImport(X11)] private static extern int XChangeProperty(IntPtr display, ulong window, ulong property, ulong type, int format, int mode, byte[] data, int count);
     [DllImport(Xrandr)] private static extern IntPtr XRRGetMonitors(IntPtr display, ulong window, bool active, out int count);
     [DllImport(Xrandr)] private static extern void XRRFreeMonitors(IntPtr monitors);
     [DllImport(Xrandr)] private static extern IntPtr XRRGetScreenResourcesCurrent(IntPtr display, ulong window);
