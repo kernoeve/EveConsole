@@ -45,6 +45,7 @@ internal static class SchedulerScreenChecks
             lock (Posts) Posts.Add(call.Body);
             return FakeResponse.Text("ok");
         });
+        SlackSettingsChecks.MapSlack();
         await w.ClearAsync("AlarmAlerts", "ScheduledTasks", "SlackWebhooks", "DiscordWebhooks");
         await w.WithAsync(db =>
         {
@@ -81,6 +82,8 @@ internal static class SchedulerScreenChecks
         {
             try { await ScreenAsync(w, parts); }
             catch (Exception ex) { Fail("the scheduler screen", ex.ToString()); }
+            try { await SlackSettingsChecks.RunAsync(w); }
+            catch (Exception ex) { Fail("Settings, Slack", ex.ToString()); }
             return 0;
         }, limit.Token);
     }
