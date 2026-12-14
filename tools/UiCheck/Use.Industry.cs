@@ -1,4 +1,5 @@
 using System.Reactive.Threading.Tasks;
+using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
@@ -259,6 +260,8 @@ static partial class Use
                 $"the ledger has no {line.Quantity} ore for {who}: {string.Join(" | ", vm.MiningLedgerRows.Select(r => $"{r.CharacterName} {r.TypeId} {r.Quantity}"))}");
         }
 
+        await ProjectConfigurationsAsync(vm);
+
         // ── Standing projects ──
         vm.ShowStandingProjectsTab();
         vm.ConfirmDelete = () => Task.FromResult(true);
@@ -318,6 +321,84 @@ static partial class Use
         vm.ShowStandingProjectDialog = null;
         vm.AddToStandingBuyOrders = null;
         vm.SelectedOuterTabIndex = 0;
+    }
+
+    // A project's configuration, as the detail panel words each kind ESI has: what to deliver and
+    // where (a station, a structure, an office), what to build, kill, lose, insure, mine, scan,
+    // capture or repair, and for whom; a kind not known yet shown field by field; a manual
+    // project with nothing to show; and a configuration that cannot be read showing nothing.
+    private static async Task ProjectConfigurationsAsync(CorpActivityViewModel vm)
+    {
+        var sys = $$"""[ { "solar_system_id": {{FakeWorld.SysBravo}} } ]""";
+        var who = $$"""[ { "character_id": {{FakeWorld.AlphaId}} }, { "corporation_id": {{FakeWorld.CorpId}} } ]""";
+        var cases = new (string Type, string Inner, string[] Labels, string? Value)[]
+        {
+            ("deliver_item", $$"""{ "items": [ { "type_id": {{FakeWorld.MinA}} } ], "docking_locations": [ { "station_id": {{FakeWorld.Hub}} }, { "structure_id": {{FakeWorld.Citadel}} } ] }""",
+                [CorpText.ConfigItems, CorpText.ConfigDestinations], null),
+            ("deliver_item", $$"""{ "items": [ { "group_id": 18 } ], "office_id": 4040 }""", [CorpText.ConfigItems, CorpText.ConfigDestination], "4040"),
+            ("manufacture_item", $$"""{ "items": [ { "type_id": {{FakeWorld.Hull}} } ], "docking_locations": [ { "station_id": {{FakeWorld.Hub}} } ], "owner": "corporation" }""",
+                [CorpText.ConfigItems, CorpText.ConfigLocations, CorpText.ConfigOwner], "corporation"),
+            ("destroy_npc", $$"""{ "locations": {{sys}} }""", [CorpText.ConfigLocations], "Sys-Bravo"),
+            ("destroy_ship", $$"""{ "locations": {{sys}}, "ships": [ { "type_id": {{FakeWorld.Hull}} } ], "identities": {{who}} }""",
+                [CorpText.ConfigLocations, CorpText.ConfigShipTypes, CorpText.ConfigTargets], "Pilot Alpha"),
+            ("damage_ship", $$"""{ "locations": {{sys}}, "identities": [] }""", [CorpText.ConfigLocations], null),
+            ("lost_ship", $$"""{ "ships": [ { "type_id": {{FakeWorld.Hull}} } ], "locations": {{sys}}, "identities": {{who}} }""",
+                [CorpText.ConfigShipTypes, CorpText.ConfigLocations, CorpText.ConfigKilledBy], null),
+            ("ship_insurance", $$"""{ "conflict_type": "war", "locations": [ { "region_id": {{FakeWorld.Region}} } ], "identities": {{who}} }""",
+                [CorpText.ConfigConflictType, CorpText.ConfigLocations, CorpText.ConfigKilledBy], "war"),
+            ("mine_material", $$"""{ "locations": [ { "constellation_id": {{FakeWorld.Constellation}} } ], "materials": [ { "type_id": {{FakeWorld.Ore}} } ] }""",
+                [CorpText.ConfigLocations, CorpText.ConfigMaterials], null),
+            ("salvage_wreck", $$"""{ "locations": {{sys}} }""", [CorpText.ConfigLocations], null),
+            ("scan_signature", $$"""{ "locations": {{sys}}, "signatures": [ { "signature_type_id": 5 }, { "other": 1 } ] }""",
+                [CorpText.ConfigLocations, CorpText.ConfigSignatureTypes], "5"),
+            ("capture_fw_complex", """{ "factions": [ { "faction_id": 500001 } ], "archetypes": [ { "archetype_id": 7 } ] }""",
+                [CorpText.ConfigFactions, CorpText.ConfigArchetypes], "7"),
+            ("defend_fw_complex", $$"""{ "locations": {{sys}} }""", [CorpText.ConfigLocations], null),
+            ("remote_repair_armor", $$"""{ "identities": {{who}} }""", [CorpText.ConfigTargets], null),
+            ("remote_boost_shield", $$"""{ "locations": {{sys}} }""", [CorpText.ConfigLocations], null),
+            ("earn_loyalty_points", $$"""{ "corporations": [ { "corporation_id": {{FakeWorld.CorpId}} } ] }""", [CorpText.ConfigCorporations], null),
+            ("unknown", """{ "type": "something new" }""", [CorpText.ConfigSubType], "something new"),
+            ("build_gate", $$"""{ "label": "Gate One", "parts": [ { "type_id": {{FakeWorld.MinA}}, "note": "x" }, 3 ], "count": 2, "empty": [] }""",
+                ["label", "parts", "count"], "Gate One"),
+            ("manual", "{}", [], null),
+        };
+
+        var n = 0;
+        foreach (var (type, inner, labels, value) in cases)
+        {
+            n++;
+            var project = new CorpProject
+            {
+                CorporationId = FakeWorld.CorpId, ProjectId = $"config-{n}", Name = $"Config {n}", State = "Completed",
+                LastModified = DateTimeOffset.UtcNow, ProgressCurrent = 1, ProgressDesired = 2, ConfigType = type,
+                ConfigurationJson = $$"""{ "{{type}}": {{inner}} }""",
+            };
+            var row = new CorpProjectRowVm(project);
+            vm.SelectedHistoryProject = row;
+            var what = $"a {type} project's configuration";
+            await Ui.Expect(() => vm.ProjectInfoFields.Any(f => f.Value == project.Name)
+                                  && vm.ProjectConfigFields.Select(f => f.Label).SequenceEqual(labels) && vm.HasProjectConfig == labels.Length > 0,
+                $"{what}: {string.Join(" | ", vm.ProjectConfigFields.Select(f => $"{f.Label}={f.Value}"))}", 20);
+            if (value is not null)
+                Check.That(vm.ProjectConfigFields.Any(f => f.Value.Contains(value, StringComparison.Ordinal)), $"{what} does not show '{value}'");
+            Check.That(row.ConfigType.Length > 0 && vm.ProjectInfoFields.Any(f => f.Value == row.ConfigType), $"{what}: the kind is not named");
+            if (type == "build_gate") Check.Equal("Build Gate", row.ConfigType, "a kind not known yet, named");
+        }
+        Check.Equal("—", new CorpProjectRowVm(new CorpProject { Name = "No kind" }).ConfigType, "a project with no kind");
+
+        // Unreadable, or filed under another kind: nothing shown.
+        foreach (var (json, what) in new[] { ("{ not json", "an unreadable configuration"), ("""{ "manual": {} }""", "a configuration under another kind") })
+        {
+            var project = new CorpProject
+            {
+                CorporationId = FakeWorld.CorpId, ProjectId = $"config-{++n}", Name = $"Config {n}", State = "Completed",
+                LastModified = DateTimeOffset.UtcNow, ConfigType = "destroy_npc", ConfigurationJson = json,
+            };
+            vm.SelectedHistoryProject = new CorpProjectRowVm(project);
+            await Ui.Expect(() => vm.ProjectInfoFields.Any(f => f.Value == project.Name) && vm.ProjectConfigFields.Count == 0 && !vm.HasProjectConfig,
+                $"{what} showed {vm.ProjectConfigFields.Count} field(s)", 20);
+        }
+        vm.SelectedHistoryProject = null;
     }
 
     // ── Planetary industry ───────────────────────────────────────────────────
