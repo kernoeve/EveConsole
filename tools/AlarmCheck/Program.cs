@@ -57,6 +57,7 @@ try
     await ServiceChecks.RunAsync(world);
     await ScreenChecks.RunAsync(world);
     await ScheduleChecks.RunAsync(world);
+    await SchedulerScreenChecks.RunAsync(world);
 
     // What the app logged along the way: each one a scenario's own doing, or a fault to look at.
     await Task.Delay(500);   // the logger writes on a task of its own
