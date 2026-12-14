@@ -73,6 +73,8 @@ OnData.World = new FakeWorld();
 OnData.AddNotifications(OnData.World);
 OnData.Web   = FakeEsi.Create(OnData.World);
 App.ConfigureForChecks = OnData.Web.Install;
+// The news feed, made up: the Overview reads it and turns it from HTML into text (Use.Overview.cs).
+NewsService.FeedForChecks = _ => Task.FromResult(Use.HarnessNewsFeed());
 
 // Made-up sound devices under the app, for the chat pass (Chat.cs): never a real microphone or speaker.
 Chat.InstallSoundCard();

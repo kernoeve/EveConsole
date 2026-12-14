@@ -19,6 +19,10 @@ public class NewsService(AppErrorLogger errorLogger)
     private static readonly TimeSpan CacheTtl = TimeSpan.FromMinutes(30);
     private readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(15) };
 
+    /// <summary>The feed's text, made up, for the check programs: they reach no web site but their
+    /// own fake. Null in the app, which reads the feed.</summary>
+    public static Func<CancellationToken, Task<string>>? FeedForChecks { get; set; }
+
     private List<NewsItem> _cache = [];
     private DateTimeOffset  _cachedAt = DateTimeOffset.MinValue;
 
@@ -29,7 +33,7 @@ public class NewsService(AppErrorLogger errorLogger)
 
         try
         {
-            var xml = await _http.GetStringAsync(FeedUrl, ct);
+            var xml = FeedForChecks is { } fake ? await fake(ct) : await _http.GetStringAsync(FeedUrl, ct);
             var doc  = XDocument.Parse(xml);
 
             // RSS 2.0 pubDate format: "Thu, 19 Jun 2026 15:00:00 GMT"
