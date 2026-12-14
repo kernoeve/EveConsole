@@ -92,8 +92,12 @@ public static class ClientWindows
         }
     }
 
+    /// <summary>The monitors a check program makes up in place of this desktop's own. Always null in the app.</summary>
+    public static Func<List<DesktopMonitor>>? MonitorsForChecks { get; set; }
+
     public static List<DesktopMonitor> FindMonitors()
     {
+        if (MonitorsForChecks is { } madeUp) return madeUp();
         var found = new List<DesktopMonitor>();
         if (!OperatingSystem.IsWindows()) return found;
 

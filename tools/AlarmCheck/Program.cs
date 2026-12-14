@@ -30,6 +30,8 @@ using Microsoft.Extensions.DependencyInjection;
 //    · the scheduler: when a weekly, monthly, yearly or interval task is due, across months,
 //      leap years and the PC's own time zone and its daylight-saving changes, a missed run after
 //      the PC slept, and a task run through the service on a clock of the check's own
+//    · the Scheduler screen: tasks opened, edited, refused, saved, run now, previewed, exported,
+//      imported and deleted, and the calendar opening one
 //
 //  One line per failure, then "Alarm check: N check(s), M failure(s)." Exit code 0 when clean.
 //  Every name here is invented.
