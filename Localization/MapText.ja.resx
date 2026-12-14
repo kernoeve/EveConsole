@@ -838,9 +838,6 @@
   <data name="TypeNumbered" xml:space="preserve">
     <value>タイプ{0}</value>
   </data>
-  <data name="StatusStructures" xml:space="preserve">
-    <value>ストラクチャ{0}件。</value>
-  </data>
   <data name="StatusLoadFailed" xml:space="preserve">
     <value>読み込みに失敗しました：{0}</value>
   </data>

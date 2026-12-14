@@ -107,15 +107,21 @@ async void Run()
         {
             // UICHECK_USE_ONLY=1 skips straight to the use pass, and UICHECK_CHAT_ONLY=1 to the chat
             // pass, for working on them; CI sets neither.
+            // UICHECK_SCENARIO=<name> runs that scenario alone.
             var chatOnly = Environment.GetEnvironmentVariable("UICHECK_CHAT_ONLY") == "1";
-            if (!chatOnly && Environment.GetEnvironmentVariable("UICHECK_USE_ONLY") != "1")
+            var oneScenario = Environment.GetEnvironmentVariable("UICHECK_SCENARIO") is { Length: > 0 };
+            if (oneScenario) await Scenarios.RunAsync();
+            else
             {
-                await Sweep.RunAsync();
-                await Scenarios.RunAsync();
+                if (!chatOnly && Environment.GetEnvironmentVariable("UICHECK_USE_ONLY") != "1")
+                {
+                    await Sweep.RunAsync();
+                    await Scenarios.RunAsync();
+                }
+                if (!chatOnly && await OnData.SignInAsync())
+                    await Use.RunAsync();
+                await Chat.RunAsync();
             }
-            if (!chatOnly && await OnData.SignInAsync())
-                await Use.RunAsync();
-            await Chat.RunAsync();
 
             Check.Where = "end";
             await Ui.Settle(500);

@@ -1,5 +1,5 @@
-// Checks the client layout rules with constructed layouts and windows. No game, no window and no
-// database is involved. A wrong answer here would move a client someone is flying, or put panels
+// Checks the client layout rules with constructed layouts and windows. No game and no window is
+// involved; only the Client Layouts screen, run last, uses a throwaway database and made-up monitors. A wrong answer here would move a client someone is flying, or put panels
 // over a game client, and either would look like a working feature in a quick try.
 using EveConsole.Services.ClientLayouts;
 
@@ -1570,6 +1570,9 @@ ClientPlacementEngine Engine(out LayoutRect cell1, out LayoutRect cell2, out Lay
     var blank = ClientLayoutEditing.BlankRoot();
     Check(blank.Content == AreaContent.Panel && blank.Inside is null && blank.Docked.Count == 0, "a blank layout is one empty panel");
 }
+
+// ---- The Client Layouts screen ----
+await EveConsole.Tools.ClientLayoutCheck.ClientLayoutScreen.RunAsync(Check);
 
 Console.WriteLine(failures == 0
     ? $"PASSED: client layout check: all {passes} passed."

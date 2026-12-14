@@ -1,0 +1,206 @@
+using System.Reactive.Threading.Tasks;
+using EveConsole.Localization;
+using EveConsole.Models;
+using EveConsole.Services;
+using EveConsole.ViewModels;
+using Microsoft.EntityFrameworkCore;
+using static EveConsole.Tools.MapCheck.Checks;
+using static EveConsole.Tools.MapCheck.Seed;
+
+namespace EveConsole.Tools.MapCheck;
+
+/// <summary>
+/// Trade Opportunities: what to buy at one market and sell at another, on made-up orders. The
+/// fields it refuses, the shopping list by profit per m³ within the hold and the budget, the
+/// destination's 30-day volumes capping and filtering it, a market group left out (with what is
+/// under it), the other mode undercutting the destination's sell orders.
+/// </summary>
+internal static class TradeChecks
+{
+    private const int TOre = 990_811, TCrate = 990_812, TTrinket = 990_813, TBrick = 990_814;
+    private const int GGoods = 990_801, GParent = 990_803, GJunk = 990_802;
+    private const long Dest = 1_099_100_000_900, Nowhere = 1_099_100_000_901;
+
+    private sealed record Parts(MarketHistoryService History, BatchAddService Batch);
+
+    private static Parts? _parts;
+    private const string ConnString = "";   // kept by the screen, never read
+
+    public static async Task SeedAsync(World w)
+    {
+        _parts = new Parts(w.Get<MarketHistoryService>(), w.Get<BatchAddService>());
+        await using var db = await w.Db.CreateDbContextAsync();
+        // Made at start-up by the app, as it is not in the model.
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE TABLE IF NOT EXISTS "TradeOpportunitiesSettings" ("Id" INTEGER NOT NULL PRIMARY KEY, "ExcludedMarketGroupIds" TEXT NOT NULL DEFAULT '')
+            """);
+        await db.Database.ExecuteSqlRawAsync("""INSERT OR IGNORE INTO "TradeOpportunitiesSettings" ("Id", "ExcludedMarketGroupIds") VALUES (1, '')""");
+
+        db.SdeMarketGroups.AddRange(
+            new SdeMarketGroup { MarketGroupId = GGoods, Name = "Made-up Goods", HasTypes = true },
+            new SdeMarketGroup { MarketGroupId = GParent, Name = "Made-up Oddments" },
+            new SdeMarketGroup { MarketGroupId = GJunk, ParentGroupId = GParent, Name = "Made-up Trinkets", HasTypes = true });
+        db.SdeTypes.AddRange(
+            new SdeType { TypeId = TOre, GroupId = 990_810, Name = "Made-up Ore", Published = true, PortionSize = 1, Volume = 1, MarketGroupId = GGoods },
+            new SdeType { TypeId = TCrate, GroupId = 990_810, Name = "Made-up Crate", Published = true, PortionSize = 1, Volume = 10, MarketGroupId = GGoods },
+            new SdeType { TypeId = TTrinket, GroupId = 990_810, Name = "Made-up Trinket", Published = true, PortionSize = 1, Volume = 0.5, MarketGroupId = GJunk },
+            new SdeType { TypeId = TBrick, GroupId = 990_810, Name = "Made-up Brick", Published = true, PortionSize = 1, Volume = 0, MarketGroupId = GGoods });
+
+        var id = 99_100_000L;
+        void Order(long at, int system, int type, bool buy, double price, int qty) =>
+            db.MarketRawOrders.Add(new MarketRawOrder
+            {
+                ConfigId = 1, OrderId = ++id, TypeId = type, IsBuyOrder = buy, Price = price, VolumeRemain = qty, VolumeTotal = qty,
+                MinVolume = 1, LocationId = at, SystemId = system, Range = "station", Issued = DateTimeOffset.UtcNow.AddDays(-1), Duration = 90,
+                FetchedAt = DateTimeOffset.UtcNow,
+            });
+        // Bought at the yard...
+        Order(Station, S2, TOre, false, 100, 600);
+        Order(Station, S2, TOre, false, 110, 400);
+        Order(Station, S2, TCrate, false, 1000, 50);
+        Order(Station, S2, TTrinket, false, 10, 100);
+        Order(Station, S2, TBrick, false, 5, 10);
+        // ...sold to buy orders at the destination; a one-ISK order there counts for nothing.
+        Order(Dest, S4, TOre, true, 150, 500);
+        Order(Dest, S4, TOre, true, 1, 10_000);
+        Order(Dest, S4, TCrate, true, 1400, 100);
+        Order(Dest, S4, TTrinket, true, 20, 100);
+        Order(Dest, S4, TBrick, true, 50, 10);
+        // Or undercut its sell orders.
+        Order(Dest, S4, TOre, false, 180, 50);
+        Order(Dest, S4, TCrate, false, 900, 5);
+        // A market in no known system.
+        Order(Nowhere, 0, TOre, true, 150, 500);
+
+        // The destination's region took 200 Ore in the last 30 days; Crate was looked up and never traded there;
+        // Trinket was never looked up.
+        var region = (await db.SdeSolarSystems.AsNoTracking().SingleAsync(s => s.SolarSystemId == S4)).RegionId;
+        for (var d = 1; d <= 10; d++)
+            db.MarketTypeHistories.Add(new MarketTypeHistory
+            {
+                RegionId = region, TypeId = TOre, Date = DateTime.UtcNow.AddDays(-d).ToString("yyyy-MM-dd"),
+                Average = 150, Highest = 155, Lowest = 145, Volume = 20, OrderCount = 3,
+            });
+        db.MarketHistoryFetches.Add(new MarketHistoryFetch { RegionId = region, TypeId = TCrate, FetchedAt = DateTimeOffset.UtcNow });
+        await db.SaveChangesAsync();
+    }
+
+    public static async Task RunAsync()
+    {
+        var p = _parts!;
+        var vm = new TradeOpportunitiesViewModel(ConnString, p.History, p.Batch);
+        await vm.InitializeAsync();
+        var source = vm.Stations.SingleOrDefault(s => s.LocationId == Station);
+        var dest = vm.Stations.SingleOrDefault(s => s.LocationId == Dest);
+        Check("trade: every market with orders offered, named or numbered",
+              vm.Stations.Count == 3 && source is not null && dest?.DisplayName == string.Format(MarketText.StationUnknown, Dest),
+              string.Join(" | ", vm.Stations.Select(s => s.DisplayName)));
+        Check("trade: nothing left out to begin with", vm.ExcludedMarketGroups.Count == 0);
+
+        async Task<string> Calc() { await vm.CalculateCommand.Execute().ToTask(); return vm.StatusText; }
+
+        Equal("trade: both markets needed", MarketText.ErrSelectBothStations, await Calc());
+        vm.SourceStation = source;
+        vm.DestinationStation = source;
+        Equal("trade: not the same market twice", MarketText.ErrSameStation, await Calc());
+        vm.DestinationStation = dest;
+        foreach (var (field, value, error) in new (string, string, string)[]
+                 {
+                     ("cargo", "lots", MarketText.ErrInvalidCargo), ("ISK cap", "-5", MarketText.ErrInvalidIskCap),
+                     ("ISK volume", "x", MarketText.ErrInvalidMinIskVolume), ("unit volume", "-1", MarketText.ErrInvalidMinUnitVolume),
+                     ("days", "0", MarketText.ErrInvalidCapDays),
+                 })
+        {
+            Set(vm, field, value);
+            Equal($"trade: a bad {field} refused", error, await Calc());
+            Set(vm, field, field == "cargo" ? "60000" : field == "days" ? "30" : "");
+        }
+
+        // By profit per m³: Ore (50/m³) capped at the 200 the region took; Crate (40/m³) dropped, its
+        // region having taken none; Trinket (20/m³), never looked up, not capped; Brick has no volume.
+        await Calc();
+        Check("trade: the shopping list, by total profit", vm.Results.Select(r => (r.TypeId, r.Quantity)).SequenceEqual([(TOre, 200L), (TTrinket, 100L)]),
+              string.Join(", ", vm.Results.Select(r => $"{r.TypeName} x{r.Quantity}")));
+        var ore = vm.Results.FirstOrDefault(r => r.TypeId == TOre);
+        Check("trade: Ore at the best sell and best buy, the one-ISK order ignored",
+              ore is { BestSell: 100, DestPrice: 150, ProfitPerUnit: 50, TotalCost: 20_000, TotalProfit: 10_000, DestUnitVol30d: 200, DestIskVol30d: 30_000 }
+              && ore.MarginDisplay == "50.0%" && ore.HasItemLink, $"{ore?.BestSell} {ore?.DestPrice} {ore?.DestUnitVol30d}");
+        Check("trade: the summary", vm.HasSummary && vm.SummaryVolume == "250.0 / 60,000 m³" && vm.SummaryProfit == "11,000.00" && !vm.IsCalculating, vm.SummaryVolume);
+
+        vm.NameFilter.Text = "trinket";
+        Check("trade: filtered by name", vm.ResultsView.Count == 1);
+        vm.NameFilter.Text = "";
+
+        vm.CargoM3 = "100";
+        await Calc();
+        Check("trade: the hold full after 100 Ore", vm.Results.Select(r => (r.TypeId, r.Quantity)).SequenceEqual([(TOre, 100L)]), vm.SummaryVolume);
+        vm.CargoM3 = "";
+        vm.IskCap = "5000";
+        await Calc();
+        Check("trade: a budget: 50 Ore, nothing else affordable after", vm.Results.Select(r => (r.TypeId, r.Quantity)).SequenceEqual([(TOre, 50L)])
+              && vm.SummaryVolume == "50.0 m³", vm.SummaryVolume);
+        vm.IskCap = "";
+        vm.CapDays = "";
+        await Calc();
+        Check("trade: no cap by days: all the buy orders take", vm.Results.Select(r => (r.TypeId, r.Quantity)).OrderBy(x => x.TypeId)
+              .SequenceEqual([(TOre, 500L), (TCrate, 50L), (TTrinket, 100L)]));
+        vm.CapDays = "30";
+        vm.MinUnitVolume = "1000";
+        Equal("trade: nothing the destination takes enough of", MarketText.StatusNoOpportunities, await Calc());
+        Check("trade: no summary then", !vm.HasSummary && vm.Results.Count == 0);
+        vm.MinUnitVolume = "";
+        vm.MinIskVolume = "1000";
+        await Calc();
+        Check("trade: a 30-day ISK floor keeps the traded one only", vm.Results.Select(r => r.TypeId).SequenceEqual([TOre]));
+        vm.MinIskVolume = "";
+
+        vm.DestinationStation = vm.Stations.Single(s => s.LocationId == Nowhere);
+        vm.MinUnitVolume = "1";
+        Equal("trade: a volume floor needs the destination's region", MarketText.ErrNoDestinationRegion, await Calc());
+        vm.MinUnitVolume = "";
+        vm.DestinationStation = dest;
+
+        // A market group left out, with the groups under it.
+        vm.ShowMarketGroupPickerDialog = () => Task.FromResult<MarketGroupPickerResult?>(new MarketGroupPickerResult(GParent, "Made-up Oddments", 0));
+        await vm.AddExcludedGroupCommand.Execute().ToTask();
+        await vm.AddExcludedGroupCommand.Execute().ToTask();
+        Check("trade: a group left out, once", vm.ExcludedMarketGroups.Select(g => g.MarketGroupId).SequenceEqual([GParent]));
+        await Calc();
+        Check("trade: what is under it left out too", vm.Results.Select(r => r.TypeId).SequenceEqual([TOre]));
+        var again = new TradeOpportunitiesViewModel(ConnString, p.History, p.Batch);
+        await again.InitializeAsync();
+        Check("trade: kept for next time, by name", again.ExcludedMarketGroups.SingleOrDefault() is { MarketGroupId: GParent, Name: "Made-up Oddments" });
+        vm.ShowMarketGroupPickerDialog = () => Task.FromResult<MarketGroupPickerResult?>(null);
+        await vm.AddExcludedGroupCommand.Execute().ToTask();
+        await vm.RemoveExcludedGroupCommand.Execute(vm.ExcludedMarketGroups[0]).ToTask();
+        var third = new TradeOpportunitiesViewModel(ConnString, p.History, p.Batch);
+        await third.InitializeAsync();
+        Check("trade: taken back out", vm.ExcludedMarketGroups.Count == 0 && third.ExcludedMarketGroups.Count == 0);
+
+        // Undercutting the destination's sell orders: Ore at 180 there, Crate already cheaper there.
+        vm.SelectedMode = vm.ModeOptions.Single(m => m.Kind == TradeMode.UndercutSellOrder);
+        vm.CapDays = "";
+        await Calc();
+        Check("trade: undercut mode: against the destination's sell orders", vm.Results.Select(r => (r.TypeId, r.DestPrice)).SequenceEqual([(TOre, 180.0)]),
+              string.Join(", ", vm.Results.Select(r => $"{r.TypeName} {r.DestPrice}")));
+
+        var navigated = 0;
+        vm.ItemNavigationRequested = (_, _) => navigated++;
+        vm.RequestItemNavigation(TOre, "Made-up Ore");
+        Check("trade: an item opened from its row", navigated == 1);
+        Check("trade: big sums in short form", new TradeRow { BestSell = 2_500_000_000, ProfitPerUnit = 1_000_000, TotalCost = 3e12 } is var big
+              && big.BestSellDisplay == "2.50B" && big.ProfitUnitDisplay == "1.00M" && big.TotalCostDisplay == "3.00T");
+    }
+
+    private static void Set(TradeOpportunitiesViewModel vm, string field, string value)
+    {
+        switch (field)
+        {
+            case "cargo": vm.CargoM3 = value; break;
+            case "ISK cap": vm.IskCap = value; break;
+            case "ISK volume": vm.MinIskVolume = value; break;
+            case "unit volume": vm.MinUnitVolume = value; break;
+            default: vm.CapDays = value; break;
+        }
+    }
+}

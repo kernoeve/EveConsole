@@ -21,7 +21,7 @@ using EveConsole.Views;
 //  list it in RunAsync. The helpers are in Harness.cs.
 // ─────────────────────────────────────────────────────────────────────────────
 
-static class Scenarios
+static partial class Scenarios
 {
     public static async Task RunAsync()
     {
@@ -36,10 +36,14 @@ static class Scenarios
         await Run("corp activity income sort", CorpActivityIncomeSort);
         await Run("worklist task", WorklistTask);
         await Run("fitting new fit and EFT", FittingNewFitAndEft);
+        await Run("tabs and windows", TabsAndWindows);
+        await Run("tool containers", ToolContainers);
     }
 
     private static async Task Run(string name, Func<Task> body)
     {
+        // UICHECK_SCENARIO=<name> runs that one alone, for working on it; CI never sets it.
+        if (Environment.GetEnvironmentVariable("UICHECK_SCENARIO") is { Length: > 0 } only && only != name) return;
         Check.Where = name;
         var clock = Stopwatch.StartNew();
         var checksBefore = Check.Count;
