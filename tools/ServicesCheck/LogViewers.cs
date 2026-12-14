@@ -76,7 +76,10 @@ internal static class LogViewerChecks
               $"{vm.Rows.Count} {vm.StatusText}");
 
         // A window the chosen kind is not in: back to every kind.
+        // ⚠️ Settled before the kinds are read: this program has no UI thread, so the load the
+        // cleared words start fills the list on another thread while it would be read here.
         vm.Search = "";
+        Check("game log: every line in the window again", await Until(() => vm.Rows.Count == 7 && vm.StatusText != CommonText.Loading), $"{vm.Rows.Count} {vm.StatusText}");
         vm.SelectedKind = vm.Kinds.Single(k => k.Value == "unmatched");
         vm.DateThru = "2026-11-12";
         Check("game log: a kind not in the window is let go", await Until(() => vm.SelectedKind.Value == "" && vm.Rows.Count == 2), $"{vm.SelectedKind.Value} {vm.Rows.Count}");
