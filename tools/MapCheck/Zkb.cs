@@ -1,5 +1,6 @@
 using System.Net.Http;
 using EveConsole.Localization;
+using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Tools.FakeEsi;
 using static EveConsole.Tools.MapCheck.Checks;
@@ -139,6 +140,67 @@ internal static class ZkbChecks
         try { await foreach (var _ in fresh.GetDailyDumpAsync(new DateOnly(2026, 12, 12))) { } }
         catch (ZkillboardApiClient.R2Z2RefusedException ex) { threw = ex.Until == until; }
         Check("refused: a dump read says until when", threw);
+
+        await BrowserAsync(w);
+    }
+
+    /// <summary>Every slot and hold a killmail item can sit in, one item each: the detail lists them in the game's order.</summary>
+    private static readonly int[] Flags = [27, 19, 11, 92, 125, 87, 158, 159, 90, 155, 133, 134, 181, 182, 135, 136, 137, 138, 139, 140, 141, 142, 143, 5, 999];
+
+    /// <summary>The killmail browser over what zKillboard pages bring in: stored once, listed by every filter, opened.</summary>
+    private static async Task BrowserAsync(World w)
+    {
+        var web = World.Web;
+        const string Host = "zkillboard.com";
+        var items = string.Join(",", Flags.Select((f, i) =>
+            "{\"item_type_id\":" + (i % 2 == 0 ? TWeb : TMissile) + ",\"flag\":" + f + ",\"quantity_destroyed\":1,\"singleton\":0}"));
+        var withItems = Kill(51, PilotA, Corp, minutes: 60).Replace("\"damage_taken\":100}", "\"damage_taken\":100,\"items\":[" + items + "]}", StringComparison.Ordinal);
+        web.Map(Host, HttpMethod.Get, "api/allianceID/{}/page/{}", c => FakeResponse.Text(c.Args[1] == "1" ? $"[{withItems}]" : "[]", "application/json"));
+
+        var browser = w.Get<KillmailBrowserService>();
+        var first = await browser.PullEntityPageAsync(EntityKind.Pilot, PilotA, 1);
+        Check("pull: a pilot's page stored", first is { Kills: 1, Stored: 1, Reached: true } && first.Oldest == Base, $"{first}");
+        Check("pull: again, nothing new", await browser.PullEntityPageAsync(EntityKind.Pilot, PilotA, 1) is { Kills: 1, Stored: 0 });
+        Check("pull: refused, said why", await browser.PullEntityPageAsync(EntityKind.Pilot, PilotA, 2) is { Reached: false, Problem: { Length: > 0 } });
+        Check("pull: not a kind zKillboard keeps", await browser.PullEntityPageAsync(EntityKind.Agent, 1, 1) is { Reached: false, Problem: null }
+                                                   && await browser.PullEntityPageAsync(EntityKind.Pilot, 0, 1) is { Reached: false });
+        Check("pull: an alliance's page, items and all", await browser.PullEntityPageAsync(EntityKind.Alliance, Alliance1, 1) is { Kills: 1, Stored: 1 });
+        Check("pull: past its last page", await browser.PullEntityPageAsync(EntityKind.Alliance, Alliance1, 2) is { Kills: 0, Reached: true });
+
+        var s1 = await browser.ZkbStatsAsync(EntityKind.Pilot, PilotA);
+        var s2 = await browser.ZkbStatsAsync(EntityKind.Pilot, PilotA);
+        Check("stats: asked once, kept", s1.Stats is not null && ReferenceEquals(s1, s2));
+        Check("stats: none for a kind zKillboard does not keep", await browser.ZkbStatsAsync(EntityKind.Station, 1) is { Stats: null, Problem: null });
+
+        async Task<List<int>> List(string? character = null, string? corporation = null, string? ship = null, string? system = null,
+                                   DateOnly? from = null, DateOnly? thru = null, int solarSystem = 0, bool shown = false,
+                                   DateTimeOffset? since = null, DateTimeOffset? before = null, IReadOnlyCollection<long>? involved = null) =>
+            [.. (await browser.GetListAsync(0, 100, from, thru, character, corporation, ship, system, solarSystem, matchShownNames: shown,
+                                            since: since, before: before, involvedCharacterIds: involved)).Rows
+                .Select(r => r.KillMailId).Where(id => id is 21 or 51).Order()];
+        Check("list: both kills", (await List()).SequenceEqual([21, 51]));
+        Check("list: by the victim's name, any case", (await List(character: "pilot ALPHA")).SequenceEqual([21, 51]));
+        Check("list: by a name nobody has", (await List(character: "Nobody Atall")).Count == 0);
+        Check("list: by corporation", (await List(corporation: "made-up hold")).SequenceEqual([21, 51]) && (await List(corporation: "Made-up Holdings", shown: true)).SequenceEqual([21, 51]));
+        Check("list: by a corporation nobody has", (await List(corporation: "Nobody Corp")).Count == 0);
+        Check("list: by hull", (await List(ship: "jump freighter", shown: true)).SequenceEqual([21, 51]) && (await List(ship: "Covert")).Count == 0);
+        Check("list: by system or region", (await List(system: "ns-three")).SequenceEqual([21, 51]) && (await List(system: "Reg-Alpha", shown: true)).SequenceEqual([21, 51])
+                                            && (await List(system: "Ns-Six")).Count == 0);
+        Check("list: by day", (await List(from: DateOnly.FromDateTime(Base.UtcDateTime), thru: DateOnly.FromDateTime(Base.UtcDateTime))).SequenceEqual([21, 51])
+                              && (await List(from: DateOnly.FromDateTime(Base.UtcDateTime.AddDays(1)))).Count == 0);
+        Check("list: by time", (await List(since: Base.AddMinutes(30))).SequenceEqual([51]) && (await List(before: Base.AddMinutes(30))).SequenceEqual([21]));
+        Check("list: in one system", (await List(solarSystem: S3)).SequenceEqual([21, 51]) && (await List(solarSystem: S5)).Count == 0);
+        Check("list: anyone involved", (await List(involved: [91_991_099])).SequenceEqual([21, 51]) && (await List(involved: [])).Count == 0);
+
+        var detail = await browser.GetDetailAsync(51);
+        Check("detail: found", detail is not null && await browser.GetDetailAsync(1) is null);
+        if (detail is null) return;
+        var groups = detail.SlotGroups.Select(g => g.GroupName).ToList();
+        Check("detail: a section for every slot and hold, in the game's order, the hull last",
+            groups.Count == Flags.Length + 1 && groups[0] == CorpText.SlotHigh && groups[1] == CorpText.SlotMid && groups[2] == CorpText.SlotLow
+            && groups.Contains(CorpText.SlotCargoHold) && groups[^2] == CorpText.KillmailGroupOther && groups[^1] == CorpText.SlotShip,
+            string.Join(" | ", groups));
+        Check("detail: who and where", detail is { VictimCharId: PilotA, SystemId: S3, SystemName: "Ns-Three", VictimDamageTaken: 100 } && detail.Attackers.Count == 1);
     }
 
     private static bool Throws(Func<Task> act)
