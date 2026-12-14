@@ -1,5 +1,6 @@
 // The Mumble client's rules: its wire formats, what is refused, what each key may do, and what is kept where.
-// Needs no server and no sound hardware: what a real server does is checked against a throwaway one by hand.
+// Needs no server and no sound hardware: voice end to end runs two of the app's clients on a made-up server with made-up
+// sound devices (tools/FakeVoice, VoiceEndToEnd.cs); what a real server does is checked against a throwaway one by hand.
 using System.Net;
 using System.Net.Security;
 using System.Net.Sockets;
@@ -1667,6 +1668,10 @@ try
     await service.DeleteServerAsync(plain);
     Check("auto-connect: deleting the server forgets it", !MumbleService.AutoConnectsHere(ticked));
     File.WriteAllText(configPath, settingsThen);
+
+    // ⚠️ Caught here so everything checked before a failure is still reported, and the cleanup below still runs.
+    try { await EveConsole.Tools.MumbleCheck.VoiceEndToEnd.RunAsync(profile, Check); }
+    catch (Exception e) { Check("voice: end to end ran to the end", false, e.ToString()); }
 
     var schema = EveConsole.Agent.AgentSchema.Build(factory.CreateDbContext());
     Check("agent: Mumble's tables are kept from the in-app agent",

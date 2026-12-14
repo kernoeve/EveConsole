@@ -230,7 +230,8 @@ public sealed class AlarmSoundService
             lock (_playerLock)
             {
                 try { _player?.Stop(); } catch { }
-                _player = player = new MediaPlayer(_vlc) { Volume = Math.Clamp(volume, 0, 100) };
+                _player = player = VlcRuntime.NewPlayer(_vlc);
+                player.Volume = Math.Clamp(volume, 0, 100);
             }
 
             var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);

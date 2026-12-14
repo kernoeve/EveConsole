@@ -352,7 +352,9 @@ public sealed class MumbleAclEditorVm : ReactiveObject, IDisposable
         foreach (var vm in Entries)
         {
             var entry = vm.ToModel();
-            if (!entry.Inherited && vm.ForUser)
+            // ⚠️ A line that came with an id keeps it until its name is changed: a server need not know every id's name
+            // (someone unregistered), and looking up the "#11" shown for one would refuse to save the whole channel.
+            if (!entry.Inherited && vm.ForUser && vm.UserId is null)
             {
                 var name = vm.UserName.Trim();
                 if (name.Length == 0 || await IdOfAsync(name) is not { } id)
@@ -364,7 +366,7 @@ public sealed class MumbleAclEditorVm : ReactiveObject, IDisposable
                 entry.UserId = id;
                 entry.Group = "";
             }
-            else if (!entry.Inherited && entry.Group.Trim().Length == 0)
+            else if (!entry.Inherited && !vm.ForUser && entry.Group.Trim().Length == 0)
             {
                 SelectedEntry = vm;
                 StatusText = MumbleText.AclNoGroup;

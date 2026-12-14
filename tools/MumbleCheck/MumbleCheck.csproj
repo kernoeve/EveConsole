@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\EveConsole.csproj" />
+    <ProjectReference Include="..\FakeVoice\FakeVoice.csproj" />
   </ItemGroup>
 
 </Project>

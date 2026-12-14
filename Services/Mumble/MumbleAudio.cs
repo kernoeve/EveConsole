@@ -572,8 +572,8 @@ public sealed class MumbleAudioDevices : IDisposable
     private readonly MumbleMixer _mixer;
     private readonly object _gate = new();
 
-    private PaStream? _output;
-    private PaStream? _input;
+    private IAudioStream? _output;
+    private IAudioStream? _input;
     private PaStream.Callback? _outputCallback;
     private PaStream.Callback? _inputCallback;
 
@@ -663,7 +663,7 @@ public sealed class MumbleAudioDevices : IDisposable
                 if (d.Name == saved) return d.Index;
 
         // A device unplugged since it was chosen falls back rather than leaving the person silent.
-        return input ? PortAudio.DefaultInputDevice : PortAudio.DefaultOutputDevice;
+        return input ? PortAudioHost.DefaultInputDevice : PortAudioHost.DefaultOutputDevice;
     }
 
     /// <summary>Starts playing the mix. Safe to call again.</summary>
@@ -690,7 +690,7 @@ public sealed class MumbleAudioDevices : IDisposable
                 };
 
                 _outputCallback = OnOutput;
-                PaStream? stream = PortAudioHost.Open(null, parameters, MumbleMixer.SampleRate, MumbleMixer.SamplesPer10Ms, _outputCallback);
+                IAudioStream? stream = PortAudioHost.Open(null, parameters, MumbleMixer.SampleRate, MumbleMixer.SamplesPer10Ms, _outputCallback);
                 try { stream.Start(); }
                 catch { PortAudioHost.Close(ref stream, abort: true); throw; }
                 _output = stream;
@@ -728,7 +728,7 @@ public sealed class MumbleAudioDevices : IDisposable
         else StartOutput();   // wanted and closed: a failed open is tried again
     }
 
-    private static bool Dead(PaStream? stream, long openedAt, long lastCallback, long now) =>
+    private static bool Dead(IAudioStream? stream, long openedAt, long lastCallback, long now) =>
         stream is not null && now - openedAt > StartingMs && now - Math.Max(openedAt, lastCallback) > SilentForMs;
 
     private void OnRefreshing()
@@ -749,7 +749,7 @@ public sealed class MumbleAudioDevices : IDisposable
     }
 
     /// <summary>Closes a stream that may be dead: aborted, not drained, since a dead device never drains.</summary>
-    private static void Abandon(ref PaStream? stream) => PortAudioHost.Close(ref stream, abort: true);
+    private static void Abandon(ref IAudioStream? stream) => PortAudioHost.Close(ref stream, abort: true);
 
     private bool _wantOutput;
 
@@ -787,7 +787,7 @@ public sealed class MumbleAudioDevices : IDisposable
                 };
 
                 _inputCallback = OnInput;
-                PaStream? stream = PortAudioHost.Open(parameters, null, MumbleMixer.SampleRate, MumbleMixer.SamplesPer10Ms, _inputCallback);
+                IAudioStream? stream = PortAudioHost.Open(parameters, null, MumbleMixer.SampleRate, MumbleMixer.SamplesPer10Ms, _inputCallback);
                 try
                 {
                     InputOpening?.Invoke();
@@ -817,7 +817,7 @@ public sealed class MumbleAudioDevices : IDisposable
         }
     }
 
-    private static void Close(ref PaStream? stream) => PortAudioHost.Close(ref stream, abort: false);
+    private static void Close(ref IAudioStream? stream) => PortAudioHost.Close(ref stream, abort: false);
 
     /// <remarks>⚠️ Both callbacks run on PortAudio's native thread and catch everything: an exception that leaves one
     /// ends the process (see <see cref="PortAudioHost.CallbackFailed"/>). This one decodes every speaker's voice, from

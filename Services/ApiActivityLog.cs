@@ -68,6 +68,12 @@ public class ApiActivityLog
     public ObservableCollection<ActivityEntry> Entries       { get; } = [];
     public ObservableCollection<InFlightCall>  InFlightCalls { get; } = [];
 
+    /// <summary>
+    /// This process's own calls under way, oldest first. ⚠️ For any thread: <see cref="InFlightCalls"/> is the window's,
+    /// changed on the UI thread, and copying it from the worker's relay while a flush changed it threw now and then.
+    /// </summary>
+    public IReadOnlyList<InFlightCall> OwnInFlight => [.. _inFlight.Values.OrderBy(c => c.StartedAt)];
+
     private readonly ConcurrentDictionary<Guid, InFlightCall> _inFlight = new();
 
     private readonly ConcurrentQueue<ActivityEntry> _newEntries    = new();

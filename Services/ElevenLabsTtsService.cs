@@ -246,7 +246,7 @@ public sealed class ElevenLabsTtsService : IDisposable
             lock (_playerLock)
             {
                 try { _player?.Stop(); } catch { }
-                _player = player = new MediaPlayer(vlc);
+                _player = player = VlcRuntime.NewPlayer(vlc);
                 player.Volume = _volume;
             }
 
