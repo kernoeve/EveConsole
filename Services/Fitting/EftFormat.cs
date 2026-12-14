@@ -87,7 +87,10 @@ public static class EftFormat
                 case DogmaData.CategoryImplant:
                     if (IsBooster(data, type)) fit.Boosters.Add(id); else fit.Implants.Add(id);
                     break;
-                case DogmaData.CategoryModule or DogmaData.CategorySubsystem or DogmaData.CategoryStructureModule when !e.Stack:
+                // A module with no slot cannot be fitted (fleet-only and retired items); it is carried,
+                // as the finder offers it — fitted, it would have no rack to be written back in.
+                case DogmaData.CategoryModule or DogmaData.CategorySubsystem or DogmaData.CategoryStructureModule
+                    when !e.Stack && DogmaEngine.SlotOf(data, type) != FitSlot.None:
                     int? charge = null;
                     if (e.Charge is not null)
                     {

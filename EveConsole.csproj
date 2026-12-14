@@ -34,6 +34,7 @@
     <!-- The alarm and map checks reach a condition's config upgrade, a bridge name's parse and the like. -->
     <InternalsVisibleTo Include="AlarmCheck" />
     <InternalsVisibleTo Include="MapCheck" />
+    <InternalsVisibleTo Include="FittingCheck" />
   </ItemGroup>
 
   <!--
