@@ -138,6 +138,8 @@ internal static class MapToolChecks
             await JumpPlannerAsync(tool, planner, first);
             Step("live");
             await LiveAsync(tool, first);
+            Step("universe");
+            await UniverseChecks.RunAsync(first.Map);
             Step("npc marks");
             NpcMarks();
         }

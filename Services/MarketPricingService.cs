@@ -484,17 +484,14 @@ public class MarketPricingService
 
     // ── Storage ───────────────────────────────────────────────────────────────
 
-    private static async Task UpsertRawOrdersAsync(
-        int configId, List<MarketRawOrder> orders, AppDbContext db, CancellationToken ct)
+    /// <summary>Every order read for one price source, taken away a batch at a time.</summary>
+    public static async Task DeleteRawOrdersAsync(int configId, AppDbContext db, CancellationToken ct = default)
     {
-        // ESI paginates market orders and can return the same OrderId on multiple pages.
-        orders = orders.DistinctBy(o => o.OrderId).ToList();
-
-        // ⚠️ Chunked for the same reason the insert below is, and it was missed the first time:
-        // deleting a whole config in one statement is one transaction covering every row it owns —
-        // upwards of 600 000 for Jita — which writes that much into the write-ahead log at once
-        // and holds the write lock for the duration. The insert beside it was already careful; the
-        // delete in front of it undid the benefit.
+        // ⚠️ Chunked for the same reason the insert in UpsertRawOrdersAsync is, and it was missed
+        // the first time: deleting a whole config in one statement is one transaction covering every
+        // row it owns — upwards of 600 000 for the busiest trade hub — which writes that much into
+        // the write-ahead log at once and holds the write lock for the duration. The insert was
+        // already careful; the delete in front of it undid the benefit.
         //
         // Raw SQL with a row-address subquery rather than Take(): LIMIT inside ExecuteDelete is
         // not something to find out about at runtime.
@@ -518,6 +515,15 @@ public class MarketPricingService
             if (removed < deleteBatch) break;
             await BreatheAsync(ct);   // a real gap, so a polling write can actually get in
         }
+    }
+
+    private static async Task UpsertRawOrdersAsync(
+        int configId, List<MarketRawOrder> orders, AppDbContext db, CancellationToken ct)
+    {
+        // ESI paginates market orders and can return the same OrderId on multiple pages.
+        orders = orders.DistinctBy(o => o.OrderId).ToList();
+
+        await DeleteRawOrdersAsync(configId, db, ct);
 
         if (orders.Count == 0) return;
 

@@ -198,6 +198,8 @@ internal static class ClientLayoutScreen
         vm.MonitorLayout = row;
         Check(await Until(() => vm.Cells.Count == 2), "monitor: the layout's two clients listed");
         Check(vm.Cells.All(c => c.Candidates.SequenceEqual(["Pilot One", "Pilot Two"])), "monitor: the app's characters offered");
+        // ⚠️ The pending line follows the clients list, not with it: on a slow runner it was read too soon.
+        await Until(() => vm.Pending == string.Format(ClientLayoutsText.PendingSome, "1"));
         Same(vm.Pending, string.Format(ClientLayoutsText.PendingSome, "1"), "monitor: monitor 1 waits for Apply");
         var first = vm.Cells[0];
         first.NewName = "  ";

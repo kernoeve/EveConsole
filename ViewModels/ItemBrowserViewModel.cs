@@ -2720,6 +2720,11 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         IsLoadingOrders = true;
         try
         {
+            // Own context: the next item's load (on _db) can start while this one is still
+            // running, and two operations at once on one context failed that item's load.
+            await using var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(ct);
+            var db = owned ?? _db;
+
             List<MarketRawOrder> orders;
             if (config.Id == AllSourcesId)
             {
@@ -2728,14 +2733,14 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 // can arrive twice and is collapsed by id. No overlap exists in the current
                 // configuration, but it costs one grouping to not depend on that.
                 var configIds = MarketConfigs.Where(c => c.Id != AllSourcesId).Select(c => c.Id).ToList();
-                orders = await _db.MarketRawOrders.AsNoTracking()
+                orders = await db.MarketRawOrders.AsNoTracking()
                     .Where(o => configIds.Contains(o.ConfigId) && o.TypeId == item.TypeId)
                     .ToListAsync(ct);
                 orders = orders.GroupBy(o => o.OrderId).Select(g => g.First()).ToList();
             }
             else
             {
-                orders = await _db.MarketRawOrders.AsNoTracking()
+                orders = await db.MarketRawOrders.AsNoTracking()
                     .Where(o => o.ConfigId == config.Id && o.TypeId == item.TypeId)
                     .ToListAsync(ct);
             }
@@ -2750,7 +2755,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 .Distinct().ToList();
 
             var stations = stationIds.Count > 0
-                ? await _db.SdeStations.AsNoTracking()
+                ? await db.SdeStations.AsNoTracking()
                     .Where(s => stationIds.Contains(s.StationId))
                     .Select(s => new { s.StationId, s.Name, s.Security })
                     .ToListAsync(ct)
@@ -2769,7 +2774,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 .Distinct().ToList();
 
             var structures = structureIds.Count > 0
-                ? await _db.EsiStructureNames.AsNoTracking()
+                ? await db.EsiStructureNames.AsNoTracking()
                     .Where(s => structureIds.Contains(s.StructureId))
                     .Select(s => new { s.StructureId, s.Name, s.SolarSystemId, s.Status })
                     .ToListAsync(ct)
@@ -2798,7 +2803,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 .Distinct().ToList();
 
             var systems = structureSystems.Count > 0
-                ? await _db.SdeSolarSystems.AsNoTracking()
+                ? await db.SdeSolarSystems.AsNoTracking()
                     .Where(s => structureSystems.Contains(s.SolarSystemId))
                     .Select(s => new { s.SolarSystemId, s.Name, s.Security })
                     .ToListAsync(ct)

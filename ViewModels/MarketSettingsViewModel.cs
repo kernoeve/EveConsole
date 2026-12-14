@@ -316,7 +316,6 @@ public class MarketPricingConfigVm : ReactiveObject, INotifyDataErrorInfo
 /// </summary>
 public class MarketSettingsViewModel : ReactiveObject
 {
-    private readonly AppDbContext                    _db;
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly MarketPricingService            _svc;
     private readonly EsiClient                       _esiClient;
@@ -608,8 +607,11 @@ public class MarketSettingsViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> UseSelectedLocationCommand       { get; }
     public ReactiveCommand<Unit, Unit> RecalculateBuildCostsCommand     { get; }
 
+    // ⚠️ A context of its own for each read and write, never one kept for the screen: picking a
+    // source reads its stations while the place typed is looked up, and a source removed straight
+    // after picking it threw "a second operation was started on this context" — on a command with
+    // nothing to catch it, which took the app down.
     public MarketSettingsViewModel(
-        AppDbContext                    db,
         IDbContextFactory<AppDbContext> dbFactory,
         MarketPricingService            svc,
         EsiClient                       esiClient,
@@ -618,7 +620,6 @@ public class MarketSettingsViewModel : ReactiveObject
         AppPreferencesService?          prefs = null)
     {
         _prefs         = prefs;
-        _db            = db;
         _dbFactory     = dbFactory;
         _svc           = svc;
         _esiClient     = esiClient;
@@ -638,6 +639,11 @@ public class MarketSettingsViewModel : ReactiveObject
         SearchLocationsCommand        = ReactiveCommand.CreateFromTask(SearchLocationsAsync);
         UseSelectedLocationCommand    = ReactiveCommand.Create(UseSelectedLocation);
         RecalculateBuildCostsCommand  = ReactiveCommand.CreateFromTask(RecalculateBuildCostsAsync);
+
+        // A command that throws with nothing subscribed here goes to RxApp's handler, which
+        // rethrows on the UI thread and closes the app; the error belongs in the status line.
+        foreach (var command in new[] { AddCommand, RemoveCommand, RefreshAllCommand, RefreshSelectedCommand, SearchLocationsCommand, RecalculateBuildCostsCommand })
+            command.ThrownExceptions.Subscribe(ex => Status = string.Format(CommonText.ErrorWithMessage, ex.Message));
 
         // Auto-resolve location name 600 ms after the user stops typing an ID.
         this.WhenAnyValue(x => x.Selected)
@@ -680,22 +686,23 @@ public class MarketSettingsViewModel : ReactiveObject
 
     private async Task LoadAsync()
     {
+        await using var db = await _dbFactory.CreateDbContextAsync();
         // Whatever is waiting is saved before the sources are read back over it.
         await FlushAsync();
 
         // By the name shown, so the picker waits for the interface language's names first.
         await SdeNames.EnsureLoadedAsync();
-        RegionOptions = (await _db.SdeRegions.AsNoTracking()
+        RegionOptions = (await db.SdeRegions.AsNoTracking()
                 .Where(r => !r.IsWormhole)
                 .Select(r => new SdeRegionOption { RegionId = r.RegionId, Name = r.Name })
                 .ToListAsync())
             .OrderBy(r => r.DisplayName, StringComparer.CurrentCulture)
             .ToList();
 
-        var rows = await _db.MarketPricingConfigs.AsNoTracking()
+        var rows = await db.MarketPricingConfigs.AsNoTracking()
             .OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
             .ToListAsync();
-        var places = await MarketSourceNames.PlacesAsync(_db, rows.Select(r => r.LocationId));
+        var places = await MarketSourceNames.PlacesAsync(db, rows.Select(r => r.LocationId));
 
         Configs.Clear();
         foreach (var row in rows)
@@ -920,12 +927,13 @@ public class MarketSettingsViewModel : ReactiveObject
 
     private async Task LoadStationFilterOptionsAsync(MarketPricingConfigVm? config)
     {
+        await using var db = await _dbFactory.CreateDbContextAsync();
         _loadingStationOptions = true;
         StationFilterOptions.Clear();
         SelectedStationFilter = null;
         if (config is null || config.IsFuzzwork) { _loadingStationOptions = false; return; }
 
-        var locationIds = await _db.MarketRawOrders.AsNoTracking()
+        var locationIds = await db.MarketRawOrders.AsNoTracking()
             .Where(o => o.ConfigId == config.Id && !o.IsBuyOrder)
             .Select(o => o.LocationId)
             .Distinct()
@@ -937,7 +945,7 @@ public class MarketSettingsViewModel : ReactiveObject
         var namedOptions = new List<StationFilterOption>();
         foreach (var locId in locationIds)
         {
-            var station = await _db.SdeStations.AsNoTracking()
+            var station = await db.SdeStations.AsNoTracking()
                 .FirstOrDefaultAsync(s => s.StationId == (int)locId);
             namedOptions.Add(new StationFilterOption { LocationId = locId, Name = station?.Name ?? string.Format(SettingsText.MarketLocationFallback, locId) });
         }
@@ -951,6 +959,7 @@ public class MarketSettingsViewModel : ReactiveObject
 
     private async Task AddAsync()
     {
+        await using var db = await _dbFactory.CreateDbContextAsync();
         var config = new MarketPricingConfig
         {
             Method       = MarketMethod.EsiRegion,
@@ -961,8 +970,8 @@ public class MarketSettingsViewModel : ReactiveObject
             SortOrder    = Configs.Count,
             LastStatus   = "",
         };
-        _db.MarketPricingConfigs.Add(config);
-        await _db.SaveChangesAsync();
+        db.MarketPricingConfigs.Add(config);
+        await db.SaveChangesAsync();
 
         var vm = Watched(ToVm(config));
         Configs.Add(vm);
@@ -1028,16 +1037,19 @@ public class MarketSettingsViewModel : ReactiveObject
 
     private async Task RemoveAsync()
     {
+        await using var db = await _dbFactory.CreateDbContextAsync();
         if (Selected is null) return;
 
-        var config = await _db.MarketPricingConfigs.FindAsync(Selected.Id);
+        var config = await db.MarketPricingConfigs.FindAsync(Selected.Id);
         if (config is not null)
         {
-            await _db.MarketItemPrices
+            await db.MarketItemPrices
                 .Where(p => p.ConfigId == config.Id)
                 .ExecuteDeleteAsync();
-            _db.MarketPricingConfigs.Remove(config);
-            await _db.SaveChangesAsync();
+            // Its orders too: left behind, they went on being read by what lists every source's orders.
+            await MarketPricingService.DeleteRawOrdersAsync(config.Id, db);
+            db.MarketPricingConfigs.Remove(config);
+            await db.SaveChangesAsync();
         }
 
         var removed = Selected;
@@ -1073,6 +1085,7 @@ public class MarketSettingsViewModel : ReactiveObject
 
     private async Task RefreshSelectedAsync()
     {
+        await using var db = await _dbFactory.CreateDbContextAsync();
         if (Selected is null) return;
         await _sourceSave.FlushAsync();   // as Refresh all
         IsBusy = true;
@@ -1081,7 +1094,7 @@ public class MarketSettingsViewModel : ReactiveObject
         {
             var refreshed = await Task.Run(async () => await _svc.RefreshConfigAsync(Selected.Id));
 
-            var updated = await _db.MarketPricingConfigs.AsNoTracking()
+            var updated = await db.MarketPricingConfigs.AsNoTracking()
                 .FirstOrDefaultAsync(c => c.Id == Selected.Id);
             if (updated is not null)
             {
@@ -1108,6 +1121,7 @@ public class MarketSettingsViewModel : ReactiveObject
 
     private async Task LookupLocationAsync()
     {
+        await using var db = await _dbFactory.CreateDbContextAsync();
         if (Selected is null) return;
         if (Selected.IsEsiRegion) return;
         if (!long.TryParse(Selected.LocationIdText, out var id) || id <= 0)
@@ -1136,7 +1150,7 @@ public class MarketSettingsViewModel : ReactiveObject
             {
                 // NPC station — query local SDE first (faster, no network). Shown in the interface
                 // language; its English is what tells a name left as the station's own.
-                var station = await _db.SdeStations.AsNoTracking()
+                var station = await db.SdeStations.AsNoTracking()
                     .FirstOrDefaultAsync(s => s.StationId == (int)id);
                 if (station is not null)
                 {
@@ -1159,6 +1173,7 @@ public class MarketSettingsViewModel : ReactiveObject
         Justification = "The results are sorted for the user by the name shown, in the user's language.")]
     private async Task SearchLocationsAsync()
     {
+        await using var db = await _dbFactory.CreateDbContextAsync();
         if (string.IsNullOrWhiteSpace(LocationSearch)) return;
 
         long? charId = Selected?.AuthCharId ?? (CharacterOptions is [var first, ..] ? first.CharId : null);
@@ -1181,7 +1196,7 @@ public class MarketSettingsViewModel : ReactiveObject
                 .Select(i => (int)i).Distinct().ToList();
             if (ids.Count > 0)
             {
-                var stations = await _db.SdeStations.AsNoTracking()
+                var stations = await db.SdeStations.AsNoTracking()
                     .Where(s => ids.Contains(s.StationId))
                     .ToListAsync();
                 found.AddRange(stations.Select(s => new LocationResult(s.StationId, s.Name, SettingsText.MarketResultStation)));

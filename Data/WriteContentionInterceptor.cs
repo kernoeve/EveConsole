@@ -66,7 +66,7 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
         // held for thirty seconds at a time, and "no statement has been in flight that long".
         // Transaction timing alone did not catch it either, because that reports on COMMIT and
         // the commit is what never came.
-        stuck.AddRange(Transactions.Values.Where(started => started < cutoff)
+        stuck.AddRange(OpenTransactions().Where(started => started < cutoff)
             .OrderBy(started => started).Take(3)
             .Select(started => $"TRANSACTION open {(now - started).TotalSeconds:N0}s with nothing running in it"));
 
@@ -78,13 +78,31 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
     /// <summary>How long the oldest open transaction has been open, or zero if none.</summary>
     public static TimeSpan OldestOpenTransaction()
     {
-        if (Transactions.IsEmpty) return TimeSpan.Zero;
-        var oldest = Transactions.Values.Min();
-        return DateTimeOffset.UtcNow - oldest;
+        var open = OpenTransactions();
+        if (open.Count == 0) return TimeSpan.Zero;
+        return DateTimeOffset.UtcNow - open.Min();
+    }
+
+    /// <summary>
+    /// When each transaction still open began.
+    ///
+    /// <para>⚠️ A transaction disposed without a commit or a rollback (an <c>await using</c> left
+    /// early: nothing to change) is rolled back by SQLite and gone, but no interceptor hears of
+    /// it, so its entry stayed here for good. Thirty seconds later the checkpoint pass reported a
+    /// write transaction left open, and the error log blamed a lock nobody held. A transaction
+    /// that has finished, however it finished, no longer has a connection, and is dropped.</para>
+    /// </summary>
+    private static List<DateTimeOffset> OpenTransactions()
+    {
+        foreach (var (id, open) in Transactions)
+            if (!open.Transaction.TryGetTarget(out var tx) || tx.Connection is null)
+                Transactions.TryRemove(id, out _);
+        return [.. Transactions.Values.Select(t => t.StartedAt)];
     }
 
     private static readonly ConcurrentDictionary<Guid, InFlight> Running = new();
-    private static readonly ConcurrentDictionary<Guid, DateTimeOffset> Transactions = new();
+    private sealed record OpenTransaction(DateTimeOffset StartedAt, WeakReference<DbTransaction> Transaction);
+    private static readonly ConcurrentDictionary<Guid, OpenTransaction> Transactions = new();
 
     // ── Commands ─────────────────────────────────────────────────────────────
 
@@ -124,6 +142,15 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
         CancellationToken ct = default)
     { Done(eventData); return ValueTask.FromResult(result); }
 
+    // ⚠️ A cancelled statement ends here, not in CommandFailed. Without these it stayed "in flight"
+    // for good, and every later report listed it as running for minutes and counting.
+    public override void CommandCanceled(DbCommand command, CommandEndEventData eventData)
+        => Running.TryRemove(eventData.CommandId, out _);
+
+    public override Task CommandCanceledAsync(
+        DbCommand command, CommandEndEventData eventData, CancellationToken ct = default)
+    { Running.TryRemove(eventData.CommandId, out _); return Task.CompletedTask; }
+
     public override void CommandFailed(DbCommand command, CommandErrorEventData eventData)
         => Failed(command, eventData);
 
@@ -146,7 +173,7 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
     public DbTransaction TransactionStarted(
         DbConnection connection, TransactionEndEventData eventData, DbTransaction result)
     {
-        Transactions[eventData.TransactionId] = DateTimeOffset.UtcNow;
+        Transactions[eventData.TransactionId] = new OpenTransaction(DateTimeOffset.UtcNow, new WeakReference<DbTransaction>(result));
         return result;
     }
 
@@ -154,7 +181,7 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
         DbConnection connection, TransactionEndEventData eventData, DbTransaction result,
         CancellationToken ct = default)
     {
-        Transactions[eventData.TransactionId] = DateTimeOffset.UtcNow;
+        Transactions[eventData.TransactionId] = new OpenTransaction(DateTimeOffset.UtcNow, new WeakReference<DbTransaction>(result));
         return ValueTask.FromResult(result);
     }
 
@@ -174,9 +201,9 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
 
     private void EndTransaction(Guid id, string how)
     {
-        if (!Transactions.TryRemove(id, out var startedAt)) return;
+        if (!Transactions.TryRemove(id, out var open)) return;
 
-        var held = DateTimeOffset.UtcNow - startedAt;
+        var held = DateTimeOffset.UtcNow - open.StartedAt;
         if (held.TotalMilliseconds < SlowWriteMs || Logging.Value) return;
 
         Report("slow transaction",
