@@ -48,6 +48,7 @@ try
 
     await world.WithAsync(Seed.Universe);
     await MapChecks.RunAsync(world);
+    await PlannerChecks.RunAsync(world);
     await StructureChecks.RunAsync(world);
 
     // What the app logged along the way: each one a scenario's own doing, or a fault to look at.
