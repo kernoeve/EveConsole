@@ -21,7 +21,12 @@ static partial class Use
     {
         var s = Ui.Services;
         var before = await IdsOfPriceSourcesAsync();
-        var vm = new MarketSettingsViewModel(Ui.Db, s.GetRequiredService<MarketPricingService>(), s.GetRequiredService<EsiClient>(),
+        // ⚠️ Without the build costs a refresh starts after it: on the made-up world (its parks set up
+        // earlier in the pass) they log what that world lacks, which is not what is checked here.
+        var pricing = s.GetRequiredService<MarketPricingService>();
+        var afterRefresh = pricing.AfterRefresh;
+        pricing.AfterRefresh = null;
+        var vm = new MarketSettingsViewModel(Ui.Db, pricing, s.GetRequiredService<EsiClient>(),
             Ui.Vm.CharacterVm.Characters, s.GetService<BuildCostService>(), s.GetService<AppPreferencesService>());
         var markupBefore = 0m;
         try
@@ -84,6 +89,7 @@ static partial class Use
         }
         finally
         {
+            pricing.AfterRefresh = afterRefresh;
             vm.MissingPriceMarkupPct = markupBefore;
             await vm.FlushAsync();
             foreach (var id in (await IdsOfPriceSourcesAsync()).Except(before))
