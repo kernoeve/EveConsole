@@ -46,6 +46,8 @@ static partial class Use
         ["standing_buy_orders"] = StandingBuyOrdersAsync,
         ["items"]            = ItemsAsync,
         ["overview"]         = OverviewAsync,
+        ["battle_report"]    = BattleAsync,
+        ["market_viewer"]    = MarketSourcesAsync,
     };
 
     // ── Characters ───────────────────────────────────────────────────────────
