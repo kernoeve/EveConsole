@@ -244,6 +244,96 @@ static partial class Use
         vm.ShowConfirm = _ => Task.FromResult(true);
         await Ui.Wait(build.DeleteCommand.Execute().ToTask(), "deleting the second group");
         await Ui.Expect(() => vm.GridRows.OfType<InvGroupRow>().All(g => g.GroupName != "Harness build stock"), "the deleted group is still listed");
+
+        await InvCollectionsAsync(vm, group);
+    }
+
+    // A second collection: renamed, exported, a group made in it, opened and closed whole, the
+    // group moved out to Default and back, every column sorted both ways, then the collection
+    // deleted (asked first, refused once) with its group kept under Default, and that deleted
+    // too: only Harness stock is left for the Worklist.
+    private static async Task InvCollectionsAsync(InvLevelViewModel vm, InvGroupRow stock)
+    {
+        vm.ShowAddCollectionDialog = () => Task.FromResult<string?>("Spare collection");
+        await Ui.Wait(vm.AddCollectionCommand.Execute().ToTask(), "adding a second collection");
+        InvCollectionRow? Spare() => vm.GridRows.OfType<InvCollectionRow>().FirstOrDefault(c => c.CollectionName.StartsWith("Spare collection", StringComparison.Ordinal));
+        if (!await Ui.Expect(() => Spare() is not null, "the second collection is not listed")) return;
+        var spare = Spare()!;
+
+        string? renamedFrom = null;
+        vm.ShowRenameCollectionDialog = old => { renamedFrom = old; return Task.FromResult<string?>(null); };
+        await Ui.Wait(spare.RenameCommand.Execute().ToTask(), "renaming the collection, cancelled");
+        Check.That(renamedFrom == "Spare collection" && spare.CollectionName == "Spare collection", $"a cancelled rename: asked with '{renamedFrom}', now '{spare.CollectionName}'");
+        vm.ShowRenameCollectionDialog = old => Task.FromResult<string?>(old + " renamed");
+        await Ui.Wait(spare.RenameCommand.Execute().ToTask(), "renaming the collection");
+        Check.Equal("Spare collection renamed", spare.CollectionName, "the collection renamed");
+        string? exported = null;
+        vm.ExportCollection = (id, name) => { exported = $"{id} {name}"; return Task.CompletedTask; };
+        await Ui.Wait(spare.ExportCommand.Execute().ToTask(), "exporting the collection");
+        Check.Equal($"{spare.CollectionId} Spare collection renamed", exported, "the collection handed to the export");
+
+        IReadOnlyList<CollectionOption> offered = [];
+        InvGroupDialogResult Spec(int? collection) => new("Spare group", "Everywhere", null, "", IncludeAssets: true, IncludeIndustryJobs: false,
+            IncludeMarketBuyOrders: false, IncludeContractsBuying: false, PackagedOnly: false, Multiplier: 1, collection);
+        vm.ShowAddGroupDialog = options => { offered = options; return Task.FromResult<InvGroupDialogResult?>(Spec(spare.CollectionId)); };
+        await Ui.Wait(vm.AddGroupCommand.Execute().ToTask(), "adding a group to the second collection");
+        Check.That(offered.Select(o => o.CollectionId).Contains(null) && offered.Any(o => o.CollectionId == spare.CollectionId && o.ToString() == "Spare collection renamed"),
+            $"the collections offered: {string.Join(", ", offered)}");
+        var group = await GroupRowAsync(vm, "Spare group");
+        if (group is null) return;
+        vm.ShowAddItemDialog = () => Task.FromResult<AddItemDialogResult?>(new(FakeWorld.MinB, "Mineral Bravo", 10));
+        await Ui.Wait(group.AddItemCommand.Execute().ToTask(), "adding an item to the spare group");
+
+        await Ui.Wait(spare.CollapseAllCommand.Execute().ToTask(), "closing every group in the collection");
+        Check.That(!group.IsExpanded, "closing the collection's groups left its group open");
+        await Ui.Wait(spare.ExpandAllCommand.Execute().ToTask(), "opening every group in the collection");
+        Check.That(group.IsExpanded && vm.GridRows.OfType<InvItemRow>().Any(i => i.GroupId == group.GroupId), "opening the collection's groups did not show the item");
+        var open = spare.IsExpanded;
+        await Ui.Wait(spare.ToggleCommand.Execute().ToTask(), "folding the collection");
+        Check.That(spare.IsExpanded != open && (spare.IsExpanded || !vm.GridRows.Contains(group)), "folding the collection left its group listed");
+        await Ui.Wait(spare.ToggleCommand.Execute().ToTask(), "unfolding the collection");
+
+        // Moved out to Default, which appears for it, and back.
+        vm.ShowEditGroupDialog = (_, _) => Task.FromResult<InvGroupDialogResult?>(Spec(null));
+        await Ui.Wait(group.EditCommand.Execute().ToTask(), "moving the group to Default");
+        await Ui.Expect(() => group.CollectionId is null && vm.GridRows.OfType<InvCollectionRow>().Any(c => c.CollectionName == EveConsole.Localization.AssetsText.DefaultCollection),
+            "the group moved out is not under Default");
+        vm.ShowEditGroupDialog = (_, _) => Task.FromResult<InvGroupDialogResult?>(Spec(spare.CollectionId));
+        await Ui.Wait(group.EditCommand.Execute().ToTask(), "moving the group back");
+        await Ui.Expect(() => group.CollectionId == spare.CollectionId && vm.GridRows.OfType<InvCollectionRow>().All(c => c.CollectionName != EveConsole.Localization.AssetsText.DefaultCollection),
+            "Default is still listed with nothing in it");
+
+        // Every column sorts, ascending first and then descending.
+        foreach (var column in new[] { "TypeName", "TargetQty", "TargetTotal", "Available", "Diff", "DiffPct", "VolumeTarget", "VolumeAvailable", "VolumeDiff",
+                                       "MarketTarget", "MarketAvailable", "MarketDiff", "BuildDiff", "AssetsQty", "IndustryJobs", "BuyOrders", "Contracts",
+                                       "SellOrders", "ContractsSelling" })
+        {
+            vm.SortByProperty(column);
+            vm.SortByProperty(column);
+        }
+        vm.SortByProperty("TargetQty");
+        Check.That(stock.AllItems.Select(i => i.TargetQty).SequenceEqual(stock.AllItems.Select(i => i.TargetQty).Order()), "sorted by target: not ascending");
+        vm.SortByProperty("TargetQty");
+        Check.That(stock.AllItems.Select(i => i.TargetQty).SequenceEqual(stock.AllItems.Select(i => i.TargetQty).OrderDescending()), "sorted by target again: not descending");
+        var before = string.Join(",", stock.AllItems.Select(i => i.TypeId));
+        vm.SortByProperty("NoSuchColumn");
+        Check.Equal(before, string.Join(",", stock.AllItems.Select(i => i.TypeId)), "the order after asking for a column there is not");
+
+        // Deleted: asked first, with the group it holds named as kept.
+        var name = spare.CollectionName;
+        string? asked = null;
+        vm.ShowConfirm = q => { asked = q; return Task.FromResult(false); };
+        await Ui.Wait(spare.DeleteCommand.Execute().ToTask(), "deleting the collection, refused");
+        Check.Equal(EveConsole.Localization.Plurals.Format(EveConsole.Localization.AssetsText.ResourceManager, nameof(EveConsole.Localization.AssetsText.ConfirmDeleteCollectionGroupsOther),
+            1, name, EveConsole.Localization.AssetsText.DefaultCollection), asked, "the question before deleting a collection");
+        Check.That(vm.GridRows.Contains(spare), "a refused delete removed the collection");
+        vm.ShowConfirm = _ => Task.FromResult(true);
+        await Ui.Wait(spare.DeleteCommand.Execute().ToTask(), "deleting the collection");
+        await Ui.Expect(() => !vm.GridRows.Contains(spare) && group.CollectionId is null && vm.GridRows.Contains(group), "the deleted collection's group was not kept under Default");
+        Check.Equal(string.Format(EveConsole.Localization.AssetsText.StatusCollectionDeleted, name), vm.StatusText, "what deleting the collection says");
+        await Ui.Wait(group.DeleteCommand.Execute().ToTask(), "deleting the spare group");
+        await Ui.Expect(() => vm.GridRows.OfType<InvGroupRow>().All(g => g.GroupName != "Spare group"), "the spare group is still listed");
+        vm.ExportCollection = null;
     }
 
     private static async Task<InvGroupRow?> GroupRowAsync(InvLevelViewModel vm, string name)
