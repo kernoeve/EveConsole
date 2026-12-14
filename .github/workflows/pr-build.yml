@@ -138,6 +138,14 @@ jobs:
       - name: Industry check
         run: dotnet run --project tools/IndustryCheck/IndustryCheck.csproj -c Release
 
+      # ⚠️ Do alarms still fire, and do all their actions run? An undock check that misreads the fit,
+      # a wake-up call that never reaches stage three, a cooldown that throws matches away, or a
+      # Dialog action dropped beside a Sound all look like a working alarm until the night it matters.
+      # Every check against made-up rows, the loop, every action on worker and client, the agent's
+      # tool, export and import, and the scheduler on a clock of the check's own.
+      - name: Alarm check
+        run: dotnet run --project tools/AlarmCheck/AlarmCheck.csproj -c Release
+
       # ⚠️ Does a Buy listing that takes only what is needed still ask for the right amount? Open
       # offers left out of the need, the figures shown when the posting hides them, or a change of
       # need the site never hears of. Constructed figures: no database, no site, no mail.
