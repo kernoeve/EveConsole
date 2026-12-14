@@ -102,6 +102,7 @@ public class GameLogViewerViewModel : ReactiveObject
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly AppErrorLogger                  _errorLogger;
     private bool _isLoading;
+    private bool _reloadWanted;
 
     public ObservableCollection<GameLogRowVm>   Rows  { get; } = [];
     public ObservableCollection<Choice<string>> Kinds { get; } = [];
@@ -152,10 +153,29 @@ public class GameLogViewerViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> RefreshCommand { get; }
 
+    /// <summary>
+    /// Loads the rows for the filters as they stand. ⚠️ A filter changed while a load is running
+    /// loads again once it is done: it was dropped, and the list went on showing the filters as
+    /// they were before the change.
+    /// </summary>
     private async Task LoadAsync()
     {
-        if (_isLoading) return;
+        if (_isLoading) { _reloadWanted = true; return; }
         _isLoading = true;
+        try
+        {
+            do
+            {
+                _reloadWanted = false;
+                await LoadOnceAsync();
+            }
+            while (_reloadWanted);
+        }
+        finally { _isLoading = false; }
+    }
+
+    private async Task LoadOnceAsync()
+    {
         StatusText = CommonText.Loading;
 
         try
@@ -213,7 +233,6 @@ public class GameLogViewerViewModel : ReactiveObject
             _errorLogger.Log(nameof(GameLogViewerViewModel), "Load", ex);
             StatusText = AppErrorLogger.Line("Error loading game log", ex);
         }
-        finally { _isLoading = false; }
     }
 }
 

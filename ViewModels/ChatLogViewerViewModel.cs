@@ -43,6 +43,8 @@ public class ChatLogViewerViewModel : ReactiveObject
     private readonly MonitoringSettings              _settings;
     private bool _isLoadingChannels;
     private bool _isLoadingMessages;
+    private bool _channelsWanted;
+    private bool _messagesWanted;
 
     public ObservableCollection<ChatChannelRowVm> Channels { get; } = [];
     public ObservableCollection<ChatMessageRowVm> Rows     { get; } = [];
@@ -97,10 +99,29 @@ public class ChatLogViewerViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> RefreshCommand { get; }
 
+    /// <summary>
+    /// Loads the channels for the dates as they stand, then the chosen channel's messages. ⚠️ A
+    /// change made while a load is running loads again once it is done: it was dropped, and the
+    /// lists went on showing what was asked for before the change.
+    /// </summary>
     private async Task LoadChannelsAsync()
     {
-        if (_isLoadingChannels) return;
+        if (_isLoadingChannels) { _channelsWanted = true; return; }
         _isLoadingChannels = true;
+        try
+        {
+            do
+            {
+                _channelsWanted = false;
+                await LoadChannelsOnceAsync();
+            }
+            while (_channelsWanted);
+        }
+        finally { _isLoadingChannels = false; }
+    }
+
+    private async Task LoadChannelsOnceAsync()
+    {
         ChannelStatus = CommonText.Loading;
 
         try
@@ -147,7 +168,6 @@ public class ChatLogViewerViewModel : ReactiveObject
             _errorLogger.Log(nameof(ChatLogViewerViewModel), "LoadChannels", ex);
             ChannelStatus = AppErrorLogger.Line("Error loading channels", ex);
         }
-        finally { _isLoadingChannels = false; }
     }
 
     /// <summary>Why there is nothing to show. Chat import has two independent gates and
@@ -166,8 +186,22 @@ public class ChatLogViewerViewModel : ReactiveObject
 
     private async Task LoadMessagesAsync()
     {
-        if (_isLoadingMessages) return;
+        if (_isLoadingMessages) { _messagesWanted = true; return; }
+        _isLoadingMessages = true;
+        try
+        {
+            do
+            {
+                _messagesWanted = false;
+                await LoadMessagesOnceAsync();
+            }
+            while (_messagesWanted);
+        }
+        finally { _isLoadingMessages = false; }
+    }
 
+    private async Task LoadMessagesOnceAsync()
+    {
         if (_selectedChannel is null)
         {
             Rows.Clear();
@@ -175,7 +209,6 @@ public class ChatLogViewerViewModel : ReactiveObject
             return;
         }
 
-        _isLoadingMessages = true;
         StatusText = CommonText.Loading;
 
         try
@@ -218,6 +251,5 @@ public class ChatLogViewerViewModel : ReactiveObject
             _errorLogger.Log(nameof(ChatLogViewerViewModel), "LoadMessages", ex);
             StatusText = AppErrorLogger.Line("Error loading messages", ex);
         }
-        finally { _isLoadingMessages = false; }
     }
 }
