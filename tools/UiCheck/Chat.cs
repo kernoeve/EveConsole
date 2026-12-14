@@ -21,7 +21,8 @@ using Microsoft.Extensions.DependencyInjection;
 //  talks, writes and is acted on. Everything is checked where it lands: on the server (what it
 //  was sent), at the bot (what it heard or read), and on the screens (what they show).
 //
-//  Then the same on a made-up chat (XMPP) server: Chat.Jabber.cs.
+//  Then the same on a made-up chat (XMPP) server, Chat.Jabber.cs, and on a made-up IRC server,
+//  Chat.Irc.cs.
 //
 //  UICHECK_CHAT_ONLY=1 runs only this pass, for working on it; CI never sets it.
 // ─────────────────────────────────────────────────────────────────────────────
@@ -86,6 +87,7 @@ static partial class Chat
         await Run("speech input", SpeechAsync);
         await Run("speech output", SpeechOutAsync);
         await JabberAsync();
+        await IrcAsync();
     }
 
     private static async Task Run(string name, Func<Task> body)

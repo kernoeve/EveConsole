@@ -18,6 +18,11 @@
     <ProjectReference Include="..\FakeVoice\FakeVoice.csproj" />
   </ItemGroup>
 
+  <!-- The scripted IRC server of IrcCheck, for Group Chat on IRC (Chat.Irc.cs). -->
+  <ItemGroup>
+    <Compile Include="..\IrcCheck\FakeIrc.cs" Link="FakeIrc.cs" />
+  </ItemGroup>
+
   <!-- ⚠️ As in StartupSmoke: VLC's Windows natives are copied by that package's own build targets,
        and build assets do not flow through a project reference, so without this the app's libvlc
        folder never reaches this output. Windows only; keep the version in step with
