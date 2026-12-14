@@ -34,6 +34,9 @@ static partial class Use
     // snooze, and a loop stop ticked off as hauled.
     private static async Task WorklistAsync(Tool t)
     {
+        // The rows' own words and colours first, on findings written for them (Use.Worklist.cs).
+        await WorklistRowsAsync();
+
         var vm = (WorklistViewModel)t.Vm;
         await Ui.UntilNotBusy(vm, 60);
 
@@ -191,6 +194,8 @@ static partial class Use
         Check.Equal(made, vm.FinalProductsVm.Jobs.Count, $"final-product jobs ({vm.FinalProductsVm.StatusText})");
         Check.That(vm.FinalProductsVm.Jobs.All(j => j.TypeId == FakeWorld.Part), "a final-product job is not for the component");
         vm.OuterTabIndex = 0;
+
+        await WorklistTopAsync(vm);
     }
 
     // ── Corporation activity ─────────────────────────────────────────────────
