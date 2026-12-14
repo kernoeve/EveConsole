@@ -23,6 +23,8 @@ using Microsoft.Extensions.DependencyInjection;
 //      by two pilots kept once, a history import and its estimate
 //    · the settings file: every setting, the database password kept apart, logins moved out, a
 //      damaged or held file read from its backup, and the data moved out of an install folder
+//    · text in other people's formats: a long Slack post cut into parts that each stand whole,
+//      an EVE mail body's markup and links, the item lists players paste
 //
 //  One line per failure, then "Services check: N check(s), M failure(s)." Exit code 0 when clean.
 //  SERVICESCHECK_TRACE=1 prints each step as it starts. Every name here is invented.
@@ -62,6 +64,7 @@ try
     await Section("game logs", () => GameLogChecks.RunAsync(world));
     await Section("chat logs", () => ChatLogChecks.RunAsync(world));
     await Section("settings file", () => { ConfigChecks.Run(world); return Task.CompletedTask; });
+    await Section("text formats", TextChecks.RunAsync);
 
     await Task.Delay(500);   // the error logger writes on a task of its own
     if (Environment.GetEnvironmentVariable("SERVICESCHECK_SHOW_LOG") == "1")
