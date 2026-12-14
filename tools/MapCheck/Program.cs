@@ -24,6 +24,8 @@ using Microsoft.Extensions.DependencyInjection;
 //    · the universe map: search, regions, the graphs, badges and the overlays' counts
 //    · corporation structures: fit, fuel and burn, towers and skyhooks, the fit each type should
 //      carry, and the alerts raised from them (fuel, fit, ammunition, attacks)
+//    · zKillboard and R2Z2 as intel reads them: kill lists, pages, statistics, dumps, the stream,
+//      and the pause after a refusal
 //
 //  One line per failure, then "Map check: N check(s), M failure(s)." Exit code 0 when clean.
 //  Every name here is invented.
@@ -50,6 +52,7 @@ try
     await MapChecks.RunAsync(world);
     await PlannerChecks.RunAsync(world);
     await StructureChecks.RunAsync(world);
+    await ZkbChecks.RunAsync(world);
 
     // What the app logged along the way: each one a scenario's own doing, or a fault to look at.
     await Task.Delay(500);   // the logger writes on a task of its own
