@@ -256,6 +256,33 @@
   <data name="TitleEveConsoleDatabaseProblem" xml:space="preserve">
     <value>EVE Console — 데이터베이스 문제</value>
   </data>
+  <data name="DbPasswordHeading" xml:space="preserve">
+    <value>데이터베이스 비밀번호를 읽을 수 없습니다</value>
+  </data>
+  <data name="DbPasswordNoKeyring" xml:space="preserve">
+    <value>{0}의 비밀번호는 데스크톱 키링에 보관되어 있지만, 이 세션에는 실행 중인 키링이 없습니다. 키링을 시작하고 다시 시도를 누르거나, 아래에 비밀번호를 입력하십시오.</value>
+  </data>
+  <data name="DbPasswordKeyringDidNotGive" xml:space="preserve">
+    <value>{0}의 비밀번호는 데스크톱 키링에 보관되어 있지만, 키링이 이를 내주지 않았습니다. 키링이 잠겨 있거나, 요청이 거부되었거나, 항목이 없어졌을 수 있습니다. 잠금을 해제하고 다시 시도를 누르거나, 아래에 비밀번호를 입력하십시오.</value>
+  </data>
+  <data name="DbPasswordProtectedElsewhere" xml:space="preserve">
+    <value>{0}의 저장된 비밀번호는 다른 사용자 계정이나 다른 컴퓨터용으로 보호되어 있어 여기서는 읽을 수 없습니다. 아래에 입력하십시오.</value>
+  </data>
+  <data name="DbPasswordLabel" xml:space="preserve">
+    <value>비밀번호</value>
+  </data>
+  <data name="DbPasswordKeptNote" xml:space="preserve">
+    <value>이 컴퓨터에서 가능하면 보호하여 보관하고, 불가능하면 입력한 그대로 보관합니다. 어느 쪽인지는 설정에서 확인할 수 있습니다.</value>
+  </data>
+  <data name="DbPasswordTryAgain" xml:space="preserve">
+    <value>다시 시도</value>
+  </data>
+  <data name="DbPasswordUse" xml:space="preserve">
+    <value>이 비밀번호 사용</value>
+  </data>
+  <data name="DbPasswordStillUnreadable" xml:space="preserve">
+    <value>여전히 읽을 수 없습니다.</value>
+  </data>
   <data name="TheDatabaseCouldNotBe" xml:space="preserve">
     <value>데이터베이스를 열 수 없습니다</value>
   </data>

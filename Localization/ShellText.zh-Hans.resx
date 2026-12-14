@@ -256,6 +256,33 @@
   <data name="TitleEveConsoleDatabaseProblem" xml:space="preserve">
     <value>EVE Console——数据库问题</value>
   </data>
+  <data name="DbPasswordHeading" xml:space="preserve">
+    <value>无法读取数据库密码</value>
+  </data>
+  <data name="DbPasswordNoKeyring" xml:space="preserve">
+    <value>{0} 的密码保存在你的桌面密钥环中，但此会话中没有运行密钥环。请启动密钥环并按“重试”，或在下方输入密码。</value>
+  </data>
+  <data name="DbPasswordKeyringDidNotGive" xml:space="preserve">
+    <value>{0} 的密码保存在你的桌面密钥环中，但密钥环没有提供它：它可能已锁定、请求可能被拒绝，或条目可能已不存在。请解锁后按“重试”，或在下方输入密码。</value>
+  </data>
+  <data name="DbPasswordProtectedElsewhere" xml:space="preserve">
+    <value>{0} 的已保存密码是为另一个用户帐户或另一台计算机保护的，因此无法在此读取。请在下方输入。</value>
+  </data>
+  <data name="DbPasswordLabel" xml:space="preserve">
+    <value>密码</value>
+  </data>
+  <data name="DbPasswordKeptNote" xml:space="preserve">
+    <value>在这台计算机能保护时以受保护方式保存，不能时按输入原样保存；“设置”中会显示是哪一种。</value>
+  </data>
+  <data name="DbPasswordTryAgain" xml:space="preserve">
+    <value>重试</value>
+  </data>
+  <data name="DbPasswordUse" xml:space="preserve">
+    <value>使用此密码</value>
+  </data>
+  <data name="DbPasswordStillUnreadable" xml:space="preserve">
+    <value>仍然无法读取。</value>
+  </data>
   <data name="TheDatabaseCouldNotBe" xml:space="preserve">
     <value>无法打开数据库</value>
   </data>

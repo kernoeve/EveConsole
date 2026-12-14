@@ -256,6 +256,33 @@
   <data name="TitleEveConsoleDatabaseProblem" xml:space="preserve">
     <value>EVE Console – Datenbankproblem</value>
   </data>
+  <data name="DbPasswordHeading" xml:space="preserve">
+    <value>Das Datenbankpasswort kann nicht gelesen werden</value>
+  </data>
+  <data name="DbPasswordNoKeyring" xml:space="preserve">
+    <value>Das Passwort für {0} liegt im Schlüsselbund Ihres Desktops, aber in dieser Sitzung läuft kein Schlüsselbund. Starten Sie Ihren Schlüsselbund und klicken Sie auf „Erneut versuchen“, oder geben Sie das Passwort unten ein.</value>
+  </data>
+  <data name="DbPasswordKeyringDidNotGive" xml:space="preserve">
+    <value>Das Passwort für {0} liegt im Schlüsselbund Ihres Desktops, aber der Schlüsselbund hat es nicht herausgegeben: Er ist vielleicht gesperrt, die Anfrage wurde abgelehnt oder der Eintrag fehlt. Entsperren Sie ihn und klicken Sie auf „Erneut versuchen“, oder geben Sie das Passwort unten ein.</value>
+  </data>
+  <data name="DbPasswordProtectedElsewhere" xml:space="preserve">
+    <value>Das gespeicherte Passwort für {0} wurde für ein anderes Benutzerkonto oder einen anderen Computer geschützt und kann hier nicht gelesen werden. Geben Sie es unten ein.</value>
+  </data>
+  <data name="DbPasswordLabel" xml:space="preserve">
+    <value>Passwort</value>
+  </data>
+  <data name="DbPasswordKeptNote" xml:space="preserve">
+    <value>Wird geschützt gespeichert, wo dieser Computer das kann, sonst wie eingegeben; die Einstellungen zeigen, welches von beiden.</value>
+  </data>
+  <data name="DbPasswordTryAgain" xml:space="preserve">
+    <value>Erneut versuchen</value>
+  </data>
+  <data name="DbPasswordUse" xml:space="preserve">
+    <value>Dieses Passwort verwenden</value>
+  </data>
+  <data name="DbPasswordStillUnreadable" xml:space="preserve">
+    <value>Es kann immer noch nicht gelesen werden.</value>
+  </data>
   <data name="TheDatabaseCouldNotBe" xml:space="preserve">
     <value>Die Datenbank konnte nicht geöffnet werden</value>
   </data>

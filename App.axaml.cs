@@ -136,6 +136,26 @@ public class App : Application
         // Each step the splash names is also a mark in the startup trace, when that's on.
         var p = StartupTrace.Marking(progress);
 
+        // ── A database password that can't be read ─────────────────────────────
+        //
+        // ⚠️ Before anything connects: the restore below is the first. A password kept in a desktop
+        // keyring that isn't running here, or that didn't give it, or one protected for another
+        // account or computer, used to mean connecting with none and stopping on the server's "no
+        // password has been provided", which says nothing about where the password is. Asked over
+        // the splash, as the recovery dialog below is, and for the same reason: it must stay visible.
+        if (DbEngine.IsPostgres && splash is not null
+            && await Task.Run(AppConfig.PostgresPasswordUnreadable) is var unreadable and not SecretUnreadable.None)
+        {
+            var ask = new DatabasePasswordDialog(unreadable);
+            await ask.ShowDialog(splash);
+            if (!ask.CarryOn)
+            {
+                if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime quitting) quitting.Shutdown();
+                else Environment.Exit(0);
+                return;
+            }
+        }
+
         // ⚠️ Relocation before shrink: asking for both should shrink the database at its new home,
         // not the copy being left behind. Like the shrink, it runs here because nothing has opened
         // the database yet — see DatabaseRelocationService for what happened when it did not.
