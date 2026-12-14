@@ -31,6 +31,12 @@ public class SchedulerService(
 {
     private static readonly TimeSpan Tick = TimeSpan.FromMinutes(1);
 
+    /// <summary>
+    /// ⚠️ For the check programs only: the time a pass takes as now, so a check can step a clock
+    /// through a month, a sleep or a daylight-saving change. Null in the app, which reads the real clock.
+    /// </summary>
+    public static Func<DateTime>? ClockForChecks { get; set; }
+
     private CancellationTokenSource? _cts;
 
     /// <summary>Raised after any run, so an open Scheduler window can refresh itself.</summary>
@@ -70,7 +76,7 @@ public class SchedulerService(
     /// <summary>Runs whatever is due now. Public so the window can force a pass.</summary>
     public async Task RunDueAsync(CancellationToken ct = default)
     {
-        var now = DateTime.UtcNow;
+        var now = ClockForChecks?.Invoke() ?? DateTime.UtcNow;
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var tasks = await db.ScheduledTasks.Where(t => t.Enabled).ToListAsync(ct);

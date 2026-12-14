@@ -138,6 +138,21 @@ jobs:
       - name: Industry check
         run: dotnet run --project tools/IndustryCheck/IndustryCheck.csproj -c Release
 
+      # ⚠️ Do alarms still fire, and do all their actions run? An undock check that misreads the fit,
+      # a wake-up call that never reaches stage three, a cooldown that throws matches away, or a
+      # Dialog action dropped beside a Sound all look like a working alarm until the night it matters.
+      # Every check against made-up rows, the loop, every action on worker and client, the agent's
+      # tool, export and import, and the scheduler on a clock of the check's own.
+      - name: Alarm check
+        run: dotnet run --project tools/AlarmCheck/AlarmCheck.csproj -c Release
+
+      # ⚠️ Do the map tools still plan the right way, and do structure alerts still say what is wrong?
+      # A jump route through a region nobody can enter, a bridge offered to an alliance that cannot use
+      # it, a burn worked per module instead of for the whole structure, or an attack put to the wrong
+      # structure all look like answers. A made-up cluster whose distances are worked by hand.
+      - name: Map check
+        run: dotnet run --project tools/MapCheck/MapCheck.csproj -c Release
+
       # ⚠️ Does a Buy listing that takes only what is needed still ask for the right amount? Open
       # offers left out of the need, the figures shown when the posting hides them, or a change of
       # need the site never hears of. Constructed figures: no database, no site, no mail.
@@ -402,6 +417,14 @@ jobs:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
         run: dotnet run --project tools/IntelCheck/IntelCheck.csproj -c Release
 
+      # The alarm and map checks again on Linux: the alarm loop's timers, the sound player's absence and
+      # the scheduler's clock differ by platform, and the checks are quick.
+      - name: Alarm check on Linux
+        run: dotnet run --project tools/AlarmCheck/AlarmCheck.csproj -c Release
+
+      - name: Map check on Linux
+        run: dotnet run --project tools/MapCheck/MapCheck.csproj -c Release
+
   # ── macOS ──────────────────────────────────────────────────────────────────────────
   #
   # Nobody here has a Mac, so this job IS the macOS test. It answers three questions on a real
@@ -431,6 +454,13 @@ jobs:
         run: |
           dotnet run --project tools/StartupSmoke/StartupSmoke.csproj -c Release -- "$RUNNER_TEMP/smoke" 60 | tee smoke.log
           grep -q "SMOKE PASS" smoke.log
+
+      # The alarm and map checks on a Mac too, where alarms ring with no VLC and paths differ.
+      - name: Alarm check on macOS
+        run: dotnet run --project tools/AlarmCheck/AlarmCheck.csproj -c Release
+
+      - name: Map check on macOS
+        run: dotnet run --project tools/MapCheck/MapCheck.csproj -c Release
 
       - name: The windows it drew
         if: always()

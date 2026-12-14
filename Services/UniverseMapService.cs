@@ -673,9 +673,11 @@ public class UniverseMapService(IDbContextFactory<AppDbContext> dbFactory)
         var edges = regionLinks
             .Where(l => regionIds.Contains(l.FromId) && regionIds.Contains(l.ToId))
             .Select(l => new MapEdge(l.FromId, l.ToId, 0))
+            // ⚠️ Lower id first: every gate is listed from both ends, and without this each was an
+            // edge twice — drawn twice a frame, and darker than the same gate in a region's view.
             .Concat(systemLinks
                 .Where(l => systemIds.Contains(l.FromId) && systemIds.Contains(l.ToId))
-                .Select(l => new MapEdge(l.FromId, l.ToId, 1)))
+                .Select(l => new MapEdge(Math.Min(l.FromId, l.ToId), Math.Max(l.FromId, l.ToId), 1)))
             .Distinct()
             .ToList();
 
