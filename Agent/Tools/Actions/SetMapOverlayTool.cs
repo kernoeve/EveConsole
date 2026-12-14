@@ -1,4 +1,5 @@
 using System.Text.Json;
+using Avalonia.Threading;
 using EveConsole.Services;
 
 namespace EveConsole.Agent.Tools.Actions;
@@ -46,7 +47,9 @@ public sealed class SetMapOverlayTool : IAgentTool
         var set = EntityNavigator.Instance.SetOverlay;
         if (set is null) return Task.FromResult("The map is not available right now.");
 
-        var result = set(overlay);
+        // ⚠️ On the UI thread: it opens the map and switches what it shows, and a tool runs on
+        // the provider's thread.
+        var result = Dispatcher.UIThread.Invoke(() => set(overlay));
         return Task.FromResult(string.IsNullOrEmpty(result)
             ? $"No overlay matching '{overlay}'."
             : result);

@@ -404,9 +404,14 @@ public class AgentUsageViewModel : ReactiveObject
 
     private bool _isLoading;
 
+    /// <summary>A load asked for while one ran: the dates changed under it, so it runs again after.</summary>
+    private bool _loadAgain;
+
     private async Task LoadAsync()
     {
-        if (_isLoading) return;
+        // ⚠️ Not dropped: a date typed, or both dates set, while the last load ran would
+        // otherwise leave the rows of the dates before, under the dates now shown.
+        if (_isLoading) { _loadAgain = true; return; }
         _isLoading = true;
         StatusText = CommonText.Loading;
         try
@@ -482,6 +487,7 @@ public class AgentUsageViewModel : ReactiveObject
             StatusText = AppErrorLogger.Line("Error loading usage", ex);
         }
         finally { _isLoading = false; }
+        if (_loadAgain) { _loadAgain = false; await LoadAsync(); }
     }
 
     // ── Aggregate ────────────────────────────────────────────────────────────
