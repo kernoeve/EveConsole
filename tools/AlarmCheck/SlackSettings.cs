@@ -131,6 +131,8 @@ internal static class SlackSettingsChecks
         await again.DisconnectCommand.Execute().ToTask();
         Check("slack: disconnected, the token gone", !again.IsConnected && again.Token == "" && !slack.HasToken && again.Channels.Count == 0
               && again.Status == SettingsText.SlackDisconnected, again.Status);
+        Check("slack: the pickers offer no channels once disconnected", again.Destinations.All(d => d.IsWebhook) && again.CorpTop10Dest is null,
+              string.Join(", ", again.Destinations.Select(d => d.Label)));
         again.Token = "xoxp-made-up-typed";
         again.Token = "";
         await again.FlushAsync();

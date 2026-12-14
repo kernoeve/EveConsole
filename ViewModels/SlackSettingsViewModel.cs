@@ -138,6 +138,8 @@ public class SlackSettingsViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(CorpMonthlyChannel));
         _salePostingChannel = null;
         this.RaisePropertyChanged(nameof(SalePostingChannel));
+        // The pickers list the channels too: without this they kept offering ones no token reaches.
+        RebuildDestinations();
         Status = SettingsText.SlackDisconnected;
     }
 
