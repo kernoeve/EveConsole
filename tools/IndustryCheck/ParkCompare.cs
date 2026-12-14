@@ -1,4 +1,5 @@
 using System.Reactive.Linq;
+using System.Text.Json;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -270,6 +271,99 @@ static class ParkCompareChecks
         Check("nothing with a time, no time chart", ParkCompareReport.TimeChart(costs, labels, 7, paint, paint) is null);
 
         await JobListAsync(w, parks);
+        await ViewModelAsync(w, parks, history);
+    }
+
+    // ── The Compare tab ──────────────────────────────────────────────────────
+
+    static async Task ViewModelAsync(World w, ParkComparisonService parks, CostIndexHistoryService history)
+    {
+        // A remembered list that cannot be read starts empty, and an empty list is not compared.
+        UiState.Set(UiState.IndyCompareJobs, "{ not a list");
+        var empty = new ParkComparisonViewModel(parks, history, w.Factory);
+        Check("the tab: a list it cannot read starts empty", empty.Jobs.Count == 0 && empty.StatusText == IndustryText.CompareStart);
+        await empty.CalculateCommand.Execute();
+        Equal("the tab: nothing to compare", IndustryText.CompareErrNoItems, empty.StatusText);
+
+        // The list and the parks left unticked, as this machine remembers them.
+        UiState.Set(UiState.IndyCompareJobs, JsonSerializer.Serialize(new List<CompareJobSpec>
+        {
+            new(Map.Part, "Test Component", 20, 10),
+            new(Map.ModIPrint, "Test Module I Blueprint", 20, 0, nameof(CompareOp.Invention), D: Map.Decryptor, B: true, I: true),
+        }));
+        UiState.Set(UiState.IndyCompareParksOff, LowPark.ToString());
+        UiState.Set(UiState.IndyCompareSummaryBy, null);
+        var vm = new ParkComparisonViewModel(parks, history, w.Factory);
+        Check("the tab: the remembered list", vm.Jobs.Select(j => j.TypeId).SequenceEqual([Map.Part, Map.ModIPrint]) && vm.JobList == vm.JobList);
+
+        // Calculate before the tab has read the parks: it reads them itself.
+        vm.Parks.AllSelected = true;
+        await vm.CalculateCommand.Execute();
+        Check("the tab: the parks read when needed, the one left unticked left out",
+              vm.Parks.Items.Select(p => (p.Title, p.Selected)).SequenceEqual([("Test Park", true), ("Low Park", false)]) && vm.Results.Count == 2,
+              $"{vm.StatusText}: {vm.Results.Count}");
+        vm.Parks.AllSelected = false;
+        Equal("the tab: the parks left unticked remembered", $"{Map.Park},{LowPark}", UiState.Get(UiState.IndyCompareParksOff));
+        await vm.CalculateCommand.Execute();
+        Equal("the tab: no park ticked", IndustryText.CompareErrNoParks, vm.StatusText);
+
+        vm.Parks.AllSelected = true;
+        await vm.LoadParksAsync();
+        Check("the tab: read again, every park ticked", vm.Parks.Items.All(p => p.Selected) && vm.Parks.Items.Count == 2);
+        var said = new List<bool>();
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(vm.IsCalculating)) said.Add(vm.IsCalculating); };
+        await vm.CalculateCommand.Execute();
+        Equal("the tab: done", string.Format(IndustryText.CompareStatusDone, 2, 2), vm.StatusText);
+        Check("the tab: busy while it works", said.SequenceEqual([true, false]) && !vm.IsCalculating);
+
+        // The detail: a row a line a park.
+        Check("the tab: a row a line a park", vm.Results.Count == 4 && vm.Results.Select(r => r.Cost.Job.Line).SequenceEqual([0, 0, 1, 1]));
+        var part = vm.Results.First(r => r.ParkName == "Test Park" && r.Cost.Job.Line == 0);
+        Check("the tab: the component's row, as the calculator costs it",
+              part is { ItemName: "Test Component", Units: 20, Total: 2_303m, PerUnit: 115.15m, UnitsText: "20" }
+              && part.OperationLabel == IndustryText.CompareOpBuild && Math.Abs(part.Seconds - 4_439.04) < 1e-6 && part.Detail.Length == 0,
+              $"{part.ItemName} {part.Units} {part.Total} {part.Seconds}");
+        Check("the tab: a row's words", new[] { part.MaterialsText, part.JobCostText, part.LeftoversText, part.TotalText, part.PerUnitText, part.TimeText }.All(t => t.Length > 0)
+                                        && (part.IsBest ? part.OverBestText == IndustryText.CompareBest : part.OverBestText.StartsWith('+'))
+                                        && (part.IsFastest ? part.SlowerText == IndustryText.CompareBest : part.SlowerText.StartsWith('+'))
+                                        && part.OverBest >= 0 && part.SlowerBy >= 0);
+        var invent = vm.Results.First(r => r.Cost.Job.Line == 1);
+        Check("the tab: the invention's row", invent.OperationLabel == IndustryText.CompareOpInvention && invent.Detail.Length > 0);
+
+        // The summary, by job and then by park, remembered.
+        Check("the tab: the summary by job", vm.HasSummary && !vm.SummaryByPark && vm.SummaryRows.Count == 2 && vm.SummaryGroups.SequenceEqual(["Test Park", "Low Park"]));
+        var cell = vm.SummaryRows[0].Cells[0];
+        Check("the tab: a summary cell", cell is { Has: true } && cell.Total == 2_303m && cell.CostText.Length > 0 && cell.TimeText.Length > 0
+                                         && cell.FigureColor is not null && cell.OverColor is not null && cell.SlowerColor is not null && cell.Detail is null
+                                         && cell.OverBest >= 0 && cell.Seconds > 0 && cell.SlowerBy >= 0 && cell.OverBestText.Length > 0 && cell.SlowerText.Length > 0);
+        var blank = new CompareSummaryCellVm(null);
+        Check("the tab: an empty cell", blank is { Has: false, CostText: "–", OverBestText: "", TimeText: "–", SlowerText: "", Detail: null }
+                                        && blank.Total == decimal.MaxValue && blank.OverBest == double.MaxValue && blank.Seconds == double.MaxValue && blank.SlowerBy == double.MaxValue
+                                        && blank.OverColor is not null);
+        Check("the tab: the invention's cell says what it did", vm.SummaryRows[1].Cells[0]?.Detail is { Length: > 0 });
+        vm.SummaryLayout = vm.SummaryLayouts[0];
+        vm.SummaryLayout = null!;
+        vm.SummaryLayout = vm.SummaryLayouts[1];
+        Check("the tab: the summary by park", vm.SummaryByPark && vm.SummaryRows.Select(r => r.Title).SequenceEqual(["Test Park", "Low Park"]) && vm.SummaryGroups.Count == 2);
+        Equal("the tab: the layout remembered", "parks", UiState.Get(UiState.IndyCompareSummaryBy));
+
+        // The charts: every line, then one.
+        Check("the tab: a chart choice for all and for each line", vm.ChartChoices.Count == 3 && vm.ChartChoice == vm.ChartChoices[0]);
+        Check("the tab: both charts", vm.HasChart && vm.HasTimeChart && vm.Series.Length == 2 && vm.TimeSeries.Length == 2 && vm.ChartNote.Length > 0
+                                      && vm.XAxes.Length > 0 && vm.YAxes.Length > 0 && vm.TimeXAxes.Length > 0 && vm.TimeYAxes.Length > 0
+                                      && vm.LegendPaint is not null && vm.LegendBackPaint is not null);
+        var allTime = vm.TimeSeries;
+        vm.ChartChoice = vm.ChartChoices[1];
+        Check("the tab: one line's charts", vm.HasChart && !ReferenceEquals(allTime, vm.TimeSeries) && vm.TimeXAxes[0].Labels!.Count == 1);
+
+        vm.ShowStatus("a picture that would not copy");
+        Equal("the tab: a line from the view", "a picture that would not copy", vm.StatusText);
+
+        // An edit to the list is remembered.
+        vm.Jobs[0].QuantityText = "7";
+        Check("the tab: the list remembered as edited", UiState.Get(UiState.IndyCompareJobs)?.Contains("\"Q\":7", StringComparison.Ordinal) == true, UiState.Get(UiState.IndyCompareJobs) ?? "");
+        var again = new ParkComparisonViewModel(parks, history, w.Factory);
+        Check("the tab: opened again, as it was left", again.SummaryByPark && again.Jobs[0].Quantity == 7);
     }
 
     // ── The job list as it is edited ─────────────────────────────────────────
