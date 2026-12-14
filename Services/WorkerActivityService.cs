@@ -241,7 +241,7 @@ public sealed class WorkerActivityService
 
     private async Task PublishCallsAsync(CancellationToken ct)
     {
-        var inFlight    = _log.InFlightCalls.ToList();
+        var inFlight    = _log.OwnInFlight.ToList();
         var inFlightKey = string.Join(",", inFlight.Select(c => c.Id));
 
         List<ActivityEntry> batch;

@@ -32,6 +32,8 @@ using EveConsole.Views;
 //    4. The use pass (Use.cs): every tool again, on that data, USED: rows checked against what the
 //       fake served, grids sorted both ways, rows selected, inner tabs shown, filters typed,
 //       options toggled, per-item pages opened (Exercise.cs drives the controls of a view).
+//    5. The chat pass (Chat.cs): the voice and chat screens used against a made-up voice server
+//       on this machine, over made-up sound devices (tools/FakeVoice).
 //
 //  ⚠️ No network but the fake. tools/FakeEsi answers ESI and the EVE sign-in in process, behind
 //  the app's HttpClients (App.ConfigureForChecks); HttpClient's default proxy is pointed at a
@@ -72,6 +74,9 @@ OnData.AddNotifications(OnData.World);
 OnData.Web   = FakeEsi.Create(OnData.World);
 App.ConfigureForChecks = OnData.Web.Install;
 
+// Made-up sound devices under the app, for the chat pass (Chat.cs): never a real microphone or speaker.
+Chat.InstallSoundCard();
+
 Console.WriteLine($"data folder  {AppConfig.AppDataDir}");
 Console.WriteLine($"pictures     {outDir}");
 
@@ -100,14 +105,17 @@ async void Run()
     {
         if (await Start.UpAsync())
         {
-            // UICHECK_USE_ONLY=1 skips straight to the use pass, for working on it; CI never sets it.
-            if (Environment.GetEnvironmentVariable("UICHECK_USE_ONLY") != "1")
+            // UICHECK_USE_ONLY=1 skips straight to the use pass, and UICHECK_CHAT_ONLY=1 to the chat
+            // pass, for working on them; CI sets neither.
+            var chatOnly = Environment.GetEnvironmentVariable("UICHECK_CHAT_ONLY") == "1";
+            if (!chatOnly && Environment.GetEnvironmentVariable("UICHECK_USE_ONLY") != "1")
             {
                 await Sweep.RunAsync();
                 await Scenarios.RunAsync();
             }
-            if (await OnData.SignInAsync())
+            if (!chatOnly && await OnData.SignInAsync())
                 await Use.RunAsync();
+            await Chat.RunAsync();
 
             Check.Where = "end";
             await Ui.Settle(500);

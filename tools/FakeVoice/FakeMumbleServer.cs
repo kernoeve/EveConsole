@@ -350,7 +350,7 @@ public sealed class FakeMumbleServer : IAsyncDisposable
         }
     }
 
-    private const uint AllPermissions = 0xF07FF | 0x100000;
+    private const uint AllPermissions = 0xF0FFF | 0x100000;
 
     private async Task LogInAsync(Connection me, PbMessage m)
     {
@@ -512,7 +512,10 @@ public sealed class FakeMumbleServer : IAsyncDisposable
         {
             Channel? other;
             lock (_gate) _channels.TryGetValue(gone, out other);
-            if (other is not null) Broadcast(MumbleMessage.ChannelState, new PbWriter().UInt(1, gone).UInt(7, changed.Id).ToArray());
+            if (other is null) continue;
+            // Both ends, as a real server says it: a channel's whole state lists the links it has, never the ones it lost.
+            Broadcast(MumbleMessage.ChannelState, new PbWriter().UInt(1, gone).UInt(7, changed.Id).ToArray());
+            Broadcast(MumbleMessage.ChannelState, new PbWriter().UInt(1, changed.Id).UInt(7, gone).ToArray());
         }
     }
 
