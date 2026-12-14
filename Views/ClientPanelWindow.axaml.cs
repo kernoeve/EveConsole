@@ -379,6 +379,9 @@ public partial class ClientPanelWindow : Window
     /// minimum height, and a 25 px bar comes out 39 px and overlaps what's next to it. Neither
     /// MinHeight nor answering WM_GETMINMAXINFO lifted that.
     /// </summary>
+    /// <summary>Placed again where it already should be: after the window manager's rules for it changed (ClientPanelHost.ApplyDocks).</summary>
+    public void PlaceAgain() => PutInPlace();
+
     private void PutInPlace()
     {
         if (OperatingSystem.IsLinux())

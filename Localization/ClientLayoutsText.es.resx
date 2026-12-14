@@ -65,7 +65,7 @@
     <value>Usar todo el monitor, incluida la zona de la barra de tareas</value>
   </data>
   <data name="FullMonitorNotHere" xml:space="preserve">
-    <value>Este escritorio mantiene su propia barra de tareas por encima de todas las ventanas, así que aquí un diseño no puede usar la zona de la barra de tareas. En Windows y KDE Plasma sí se puede.</value>
+    <value>Este escritorio mantiene su propia barra de tareas por encima de todas las ventanas, así que aquí un diseño no puede usar la zona de la barra de tareas. En Windows, KDE Plasma y Xfce sí se puede.</value>
   </data>
   <data name="LabelProfile" xml:space="preserve">
     <value>Perfil</value>

@@ -14,6 +14,15 @@ public enum TaskbarCoverWay
     /// front. KWin stacks windows kept above over its own panels; most desktops don't.
     /// </summary>
     KeepAbove,
+
+    /// <summary>
+    /// Xfce: the monitor's panels are made docks (_NET_WM_WINDOW_TYPE_DOCK), which xfwm4 lets into
+    /// the space its own panels reserve, where it holds every ordinary window and every one kept
+    /// above out, and stacks over its panels; and kept below (_NET_WM_STATE_BELOW) while their
+    /// layout isn't in front, under everything, so Xfce's panels and other programs come back.
+    /// Measured with xfwm4 4.20: it takes a window's type changing while it shows.
+    /// </summary>
+    DockWhileInFront,
 }
 
 /// <summary>
@@ -43,6 +52,8 @@ public static class TaskbarCover
         if (windows) return TaskbarCoverWay.WindowsShell;
         if (!linux) return TaskbarCoverWay.None;
         var names = (desktop ?? "").Split(':', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return names.Contains("KDE", StringComparer.OrdinalIgnoreCase) ? TaskbarCoverWay.KeepAbove : TaskbarCoverWay.None;
+        if (names.Contains("KDE", StringComparer.OrdinalIgnoreCase)) return TaskbarCoverWay.KeepAbove;
+        if (names.Contains("XFCE", StringComparer.OrdinalIgnoreCase)) return TaskbarCoverWay.DockWhileInFront;
+        return TaskbarCoverWay.None;
     }
 }

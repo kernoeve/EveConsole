@@ -65,7 +65,7 @@
     <value>Использовать весь монитор, включая место панели задач</value>
   </data>
   <data name="FullMonitorNotHere" xml:space="preserve">
-    <value>Эта среда рабочего стола держит свою панель задач поверх всех окон, поэтому здесь макет не может занимать место панели задач. В Windows и KDE Plasma это возможно.</value>
+    <value>Эта среда рабочего стола держит свою панель задач поверх всех окон, поэтому здесь макет не может занимать место панели задач. В Windows, KDE Plasma и Xfce это возможно.</value>
   </data>
   <data name="LabelProfile" xml:space="preserve">
     <value>Профиль</value>

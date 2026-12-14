@@ -65,7 +65,7 @@
     <value>使用整个显示器，包括任务栏所在的区域</value>
   </data>
   <data name="FullMonitorNotHere" xml:space="preserve">
-    <value>此桌面会让自己的任务栏始终显示在所有窗口之上，因此布局在这里无法使用任务栏所在的区域。在 Windows 和 KDE Plasma 上可以使用。</value>
+    <value>此桌面会让自己的任务栏始终显示在所有窗口之上，因此布局在这里无法使用任务栏所在的区域。在 Windows、KDE Plasma 和 Xfce 上可以使用。</value>
   </data>
   <data name="LabelProfile" xml:space="preserve">
     <value>方案</value>

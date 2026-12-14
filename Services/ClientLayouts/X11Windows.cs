@@ -198,6 +198,7 @@ internal static class X11Windows
         {
             if (!Open()) return found;
             var workAreas = WorkAreas();
+            var docks = Docks();
             IntPtr monitors;
             int count;
             try { monitors = XRRGetMonitors(_display, _root, true, out count); }
@@ -207,20 +208,74 @@ internal static class X11Windows
             try
             {
                 var size = Marshal.SizeOf<XRRMonitorInfo>();
+                var names = new List<string>();
                 for (var i = 0; i < count; i++)
                 {
                     var m = Marshal.PtrToStructure<XRRMonitorInfo>(monitors + i * size);
                     var bounds = new LayoutRect(m.x, m.y, m.width, m.height);
-                    // ⚠️ The output's name (DP-1, HDMI-A-1): what the system calls the connector,
-                    // steady across restarts. X has no hardware id to offer under XWayland.
-                    var key = AtomName(m.name) ?? $"{m.x},{m.y}";
+                    var name = AtomName(m.name) ?? $"{m.x},{m.y}";
+                    names.Add(name);
+                    // ⚠️ The monitor's own identity, as Windows uses its hardware id, not the
+                    // connector's name: that is the driver's and the session's to choose (here DP-0
+                    // under X11 with NVIDIA's driver, DP-1 under Wayland, for the same socket), so a
+                    // layout saved in one session was lost in the other.
+                    var key = MonitorIdentity.FromEdid(EdidOf(m, name)) ?? name;
                     // On KDE, also stopped short of a floating panel drawn over its edge (KdePanels).
-                    found.Add(new DesktopMonitor(key, bounds, KdePanels.Trim(bounds, WorkAreaOf(bounds, workAreas)), m.primary != 0));
+                    found.Add(new DesktopMonitor(key, bounds, KdePanels.Trim(bounds, ClearOfDocks(bounds, WorkAreaOf(bounds, workAreas), docks)), m.primary != 0));
                 }
+                // Two of the same monitor with no serial number have the same identity: told apart
+                // by connector, which is the best there is for them.
+                for (var i = 0; i < found.Count; i++)
+                    if (found.Count(f => f.Key == found[i].Key) > 1 && found[i].Key != names[i])
+                        found[i] = found[i] with { Key = $"{found[i].Key}@{names[i]}" };
             }
             finally { XRRFreeMonitors(monitors); }
         }
         return found;
+    }
+
+    /// <summary>
+    /// A monitor's EDID: from X itself where it has it (an X11 session: RandR's EDID property on the
+    /// monitor's output), otherwise from the kernel, whose connector XWayland names the output
+    /// after (/sys/class/drm/card*-DP-1/edid). Null if neither has it.
+    /// </summary>
+    private static byte[]? EdidOf(XRRMonitorInfo m, string name)
+    {
+        try
+        {
+            if (m.noutput > 0 && m.outputs != IntPtr.Zero)
+            {
+                var output = (ulong)Marshal.ReadInt64(m.outputs);
+                if (XRRGetOutputProperty(_display, output, Atom("EDID"), 0, 256, false, false, AnyPropertyType,
+                        out _, out var format, out var length, out _, out var data) == 0 && data != IntPtr.Zero)
+                {
+                    try
+                    {
+                        if (format == 8 && length >= 128)
+                        {
+                            var edid = new byte[(int)length];
+                            Marshal.Copy(data, edid, 0, edid.Length);
+                            return edid;
+                        }
+                    }
+                    finally { _ = XFree(data); }
+                }
+            }
+        }
+        catch (DllNotFoundException) { }
+        catch (EntryPointNotFoundException) { }
+
+        try
+        {
+            foreach (var dir in Directory.EnumerateDirectories("/sys/class/drm", $"card*-{name}"))
+            {
+                var file = Path.Combine(dir, "edid");
+                if (File.Exists(file) && File.ReadAllBytes(file) is { Length: >= 128 } edid) return edid;
+            }
+        }
+        catch (IOException) { }
+        catch (UnauthorizedAccessException) { }
+        return null;
     }
 
     /// <summary>
@@ -235,6 +290,72 @@ internal static class X11Windows
         if (perMonitor.Count > 0) return perMonitor;
         var all = Rects(Longs(_root, "_NET_WORKAREA"));
         return all.Count > desktop ? [all[desktop]] : all.Take(1).ToList();
+    }
+
+    /// <summary>
+    /// Every dock (_NET_WM_WINDOW_TYPE_DOCK) X can see and that is showing: panels, docks and bars
+    /// of X11 desktops (Xfce's, Plank, tint2). Under Wayland the desktop's own panels aren't X
+    /// windows and aren't among them.
+    /// </summary>
+    private static List<LayoutRect> Docks()
+    {
+        var dock = (long)Atom("_NET_WM_WINDOW_TYPE_DOCK");
+        var me = Environment.ProcessId;
+        var present = new HashSet<ulong>();
+        if (XGetWindowAttributes(_display, _root, out var screen) == 0) return [.. SeenDocks.Values];
+        foreach (var w in Longs(_root, "_NET_CLIENT_LIST"))
+        {
+            var window = (ulong)w;
+            if (!Longs(window, "_NET_WM_WINDOW_TYPE").Contains(dock) || PidOf(window) == me) continue;
+            present.Add(window);
+            // ⚠️ Its size when showing, kept while it hides: a dock that hides itself (Xfce's
+            // "intelligently", whenever the active window overlaps it) would otherwise give its
+            // space back and take it again each time, and the layout followed it, panels moving
+            // and clients left where they were. Its space stays taken, as Windows keeps the space
+            // of a taskbar that hides itself; moved or resized, it is seen again when it next shows.
+            // ⚠️ And only while it's on the screen: Xfce hides one by sliding it off the edge, still
+            // full size and still mapped (here to y = 1509 on a 1440 high screen).
+            if (Geometry(window, out var rect, out var viewable) && viewable && rect.Width > DockSliver && rect.Height > DockSliver
+                && rect.X >= 0 && rect.Y >= 0 && rect.Right <= screen.width && rect.Bottom <= screen.height)
+                SeenDocks[window] = rect;
+        }
+        foreach (var gone in SeenDocks.Keys.Where(k => !present.Contains(k)).ToList()) SeenDocks.Remove(gone);
+        return [.. SeenDocks.Values];
+    }
+
+    /// <summary>Each dock's size when last seen showing, by window, for as long as it exists.</summary>
+    private static readonly Dictionary<ulong, LayoutRect> SeenDocks = [];
+
+    /// <summary>A dock no thicker than this is hidden (some autohides leave a sliver to reach it by).</summary>
+    private const int DockSliver = 4;
+
+    /// <summary>
+    /// The work area, also clear of docks drawn against one of the monitor's edges. ⚠️ A dock need
+    /// not reserve its space (no strut): Xfce's second panel, "hidden intelligently", reserves none
+    /// and stays drawn over whatever isn't the active window, so a layout under it was covered.
+    /// Its thickness is taken from that edge, as a panel reserving it would, also while it hides
+    /// (see Docks). One far from every edge is left alone.
+    /// </summary>
+    private static LayoutRect ClearOfDocks(LayoutRect monitor, LayoutRect work, List<LayoutRect> docks)
+    {
+        const int Near = 4;
+        int left = work.X, top = work.Y, right = work.Right, bottom = work.Bottom;
+        foreach (var d in docks)
+        {
+            if (d.Right <= monitor.X || d.X >= monitor.Right || d.Bottom <= monitor.Y || d.Y >= monitor.Bottom) continue;
+            var across = d.Width >= d.Height;   // lying along the top or bottom
+            if (across && d.Height < monitor.Height / 3)
+            {
+                if (monitor.Bottom - d.Bottom <= Near) bottom = Math.Min(bottom, d.Y);
+                else if (d.Y - monitor.Y <= Near) top = Math.Max(top, d.Bottom);
+            }
+            else if (!across && d.Width < monitor.Width / 3)
+            {
+                if (d.X - monitor.X <= Near) left = Math.Max(left, d.Right);
+                else if (monitor.Right - d.Right <= Near) right = Math.Min(right, d.X);
+            }
+        }
+        return right > left && bottom > top ? new LayoutRect(left, top, right - left, bottom - top) : work;
     }
 
     private static LayoutRect WorkAreaOf(LayoutRect monitor, List<LayoutRect> areas)
@@ -338,6 +459,24 @@ internal static class X11Windows
             if (!Open()) return;
             // _NET_WM_STATE: 1 add or 0 remove, the state, no second state, from a pager (2).
             SendToRoot((ulong)window, "_NET_WM_STATE", above ? 1 : 0, (long)Atom("_NET_WM_STATE_ABOVE"), 0, 2);
+            _ = XFlush(_display);
+        }
+    }
+
+    /// <summary>
+    /// Makes our own window a dock, or an ordinary window again (_NET_WM_WINDOW_TYPE), and keeps it
+    /// below others or stops (_NET_WM_STATE_BELOW). Xfce's taskbar cover (TaskbarCoverWay.DockWhileInFront):
+    /// xfwm4 lets a dock into its panels' reserved space and stacks it over them, and puts one kept
+    /// below under everything.
+    /// </summary>
+    public static void SetDock(long window, bool dock, bool below)
+    {
+        lock (Gate)
+        {
+            if (!Open()) return;
+            var type = new[] { (long)Atom(dock ? "_NET_WM_WINDOW_TYPE_DOCK" : "_NET_WM_WINDOW_TYPE_NORMAL") };
+            _ = XChangeProperty(_display, (ulong)window, Atom("_NET_WM_WINDOW_TYPE"), XaAtom, 32, PropModeReplace, type, 1);
+            SendToRoot((ulong)window, "_NET_WM_STATE", below ? 1 : 0, (long)Atom("_NET_WM_STATE_BELOW"), 0, 2);
             _ = XFlush(_display);
         }
     }
@@ -485,9 +624,38 @@ internal static class X11Windows
 
     // ─── Reading and asking ────────────────────────────────────────────────────────────────
 
-    private static void Restack(ulong window, ulong sibling, bool below) =>
-        // _NET_RESTACK_WINDOW: source (2, a pager), sibling, detail (0 Above, 1 Below).
-        SendToRoot(window, "_NET_RESTACK_WINDOW", 2, (long)sibling, below ? 1 : 0);
+    /// <summary>
+    /// Asks the window manager to put a window above or below another (or at the top, with no
+    /// sibling). ⚠️ Not every window manager offers _NET_RESTACK_WINDOW: xfwm4 (Xfce) doesn't, and
+    /// ignores it. There the ICCCM way is used, a stacking request (XReconfigureWMWindow), which
+    /// it does obey: the same request, in the older form.
+    /// </summary>
+    private static void Restack(ulong window, ulong sibling, bool below)
+    {
+        if (Supports("_NET_RESTACK_WINDOW"))
+        {
+            // _NET_RESTACK_WINDOW: source (2, a pager), sibling, detail (0 Above, 1 Below).
+            SendToRoot(window, "_NET_RESTACK_WINDOW", 2, (long)sibling, below ? 1 : 0);
+            return;
+        }
+        var changes = new XWindowChanges { sibling = sibling, stack_mode = below ? 1 : 0 };
+        var mask = CWStackMode | (sibling != 0 ? CWSibling : 0u);
+        _ = XReconfigureWMWindow(_display, window, XDefaultScreen(_display), mask, ref changes);
+    }
+
+    private static HashSet<long>? _supported;
+    private static DateTime _supportedReadAt;
+
+    /// <summary>Whether the window manager says it offers this (_NET_SUPPORTED), read again now and then.</summary>
+    private static bool Supports(string atom)
+    {
+        if (_supported is null || DateTime.UtcNow - _supportedReadAt > TimeSpan.FromMinutes(1))
+        {
+            _supported = [.. Longs(_root, "_NET_SUPPORTED")];
+            _supportedReadAt = DateTime.UtcNow;
+        }
+        return _supported.Contains((long)Atom(atom));
+    }
 
     private static void SendToRoot(ulong window, string message, params long[] data)
     {
@@ -585,6 +753,8 @@ internal static class X11Windows
     private const int ClientMessage = 33, PropertyNotify = 28, IsViewable = 2;
     private const long PropertyChangeMask = 1L << 22, SubstructureNotifyMask = 1L << 19, SubstructureRedirectMask = 1L << 20;
     private const long InputHint = 1;
+    private const ulong XaAtom = 4;
+    private const int PropModeReplace = 0;
     private const int ShapeBounding = 0, ShapeInput = 2, ShapeSet = 0, ShapeSubtract = 3, Unsorted = 0;
     private const short PollIn = 1;
 
@@ -637,6 +807,16 @@ internal static class X11Windows
         public int override_redirect;
         public IntPtr screen;
     }
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct XWindowChanges
+    {
+        public int x, y, width, height, border_width;
+        public ulong sibling;
+        public int stack_mode;
+    }
+
+    private const uint CWSibling = 1 << 5, CWStackMode = 1 << 6;
 
     [StructLayout(LayoutKind.Sequential)]
     private struct XWMHints
@@ -712,6 +892,11 @@ internal static class X11Windows
     [DllImport(X11)] private static extern int XConnectionNumber(IntPtr display);
     [DllImport(X11)] private static extern IntPtr XGetWMHints(IntPtr display, ulong window);
     [DllImport(X11)] private static extern int XSetWMHints(IntPtr display, ulong window, ref XWMHints hints);
+    [DllImport(X11)] private static extern int XDefaultScreen(IntPtr display);
+    [DllImport(X11)] private static extern int XChangeProperty(IntPtr display, ulong window, ulong property, ulong type, int format, int mode, long[] data, int count);
+    [DllImport(X11)] private static extern int XReconfigureWMWindow(IntPtr display, ulong window, int screen, uint mask, ref XWindowChanges changes);
+    [DllImport(Xrandr)] private static extern int XRRGetOutputProperty(IntPtr display, ulong output, ulong property, long offset, long length,
+        bool delete, bool pending, ulong requestType, out ulong actualType, out int actualFormat, out ulong count, out ulong bytesAfter, out IntPtr data);
     [DllImport(Xrandr)] private static extern IntPtr XRRGetMonitors(IntPtr display, ulong window, bool active, out int count);
     [DllImport(Xrandr)] private static extern void XRRFreeMonitors(IntPtr monitors);
     [DllImport(Xrandr)] private static extern IntPtr XRRGetScreenResourcesCurrent(IntPtr display, ulong window);

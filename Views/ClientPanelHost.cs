@@ -122,6 +122,7 @@ public sealed class ClientPanelHost
         _marked.Remove(handle.ToInt64());
         // A hidden X window loses its state, so a panel shown again is told afresh.
         _keptAbove.Remove(handle.ToInt64());
+        _dockState.Remove(handle.ToInt64());
     }
 
     private void UpdateClients(IReadOnlyCollection<ClientOnMonitor> wanted)
@@ -207,6 +208,7 @@ public sealed class ClientPanelHost
         {
             foreach (var panel in _panels.Keys) X11Windows.ClearAttention(panel);
             if (TaskbarCover.Way == TaskbarCoverWay.KeepAbove) ApplyKeepAbove();
+            else if (TaskbarCover.Way == TaskbarCoverWay.DockWhileInFront) ApplyDocks();
         }
     }
 
@@ -231,6 +233,33 @@ public sealed class ClientPanelHost
             _keptAbove[handle] = want;
         }
     }
+
+    /// <summary>
+    /// Linux's taskbar cover on Xfce: a covering monitor's panels are docks, which xfwm4 lets into
+    /// its panels' reserved space (holding ordinary windows, and ones kept above, out of it) and
+    /// stacks over them; kept below while their layout isn't in front, under everything, so Xfce's
+    /// panels and other programs come back over them. A panel just made a dock is placed again: as
+    /// an ordinary window, it was held out of that space when it was first shown.
+    /// </summary>
+    private void ApplyDocks()
+    {
+        foreach (var gone in _dockState.Keys.Where(h => !_panels.ContainsKey(h)).ToList()) _dockState.Remove(gone);
+        foreach (var (handle, panel) in _panels)
+        {
+            var want = (Dock: panel.Cover, Below: panel.Cover && !_layoutInFront.Contains(panel.Monitor));
+            var had = _dockState.GetValueOrDefault(handle);
+            if (_dockState.ContainsKey(handle) && had == want) continue;
+            X11Windows.SetDock(handle, want.Dock, want.Below);
+            _dockState[handle] = want;
+            if (want.Dock && !had.Dock) WindowOf(handle)?.PlaceAgain();
+        }
+    }
+
+    /// <summary>Linux on Xfce: what each panel was last told, dock and kept below, so only changes are sent.</summary>
+    private readonly Dictionary<long, (bool Dock, bool Below)> _dockState = [];
+
+    private ClientPanelWindow? WindowOf(long handle) =>
+        _windows.Values.FirstOrDefault(w => w.TryGetPlatformHandle()?.Handle.ToInt64() == handle);
 
     /// <summary>
     /// Linux: a window came to the front. A client takes its monitor's layout to the front; a panel
@@ -331,6 +360,12 @@ public sealed class ClientPanelHost
         // The layout now over whatever of ours was in front there: the taskbar steps aside again.
         ScheduleReconcile();
         if (lowest is not { } panel) return;
+        // ⚠️ Not beneath a panel that is a dock (Xfce's cover): xfwm4 takes "beneath a dock" as
+        // "to the bottom", and passes the focus on when the client it lowers had it, as EVE did;
+        // the layout then lost the front at once. Nor raised instead: xfwm4 gives focus to a
+        // window it raises, and a client's focus is never ours to change. Docks stand over every
+        // ordinary window anyway; clients stay where they are among the rest.
+        if (_dockState.TryGetValue(panel.ToInt64(), out var state) && state.Dock) return;
         RaiseClients(panel.ToInt64(), [.. _clients.Values.Where(c => c.MonitorKey == monitor).Select(c => c.Handle)]);
     }
 
@@ -388,6 +423,7 @@ public sealed class ClientPanelHost
         _windows.Clear();
         _marked.Clear();
         _keptAbove.Clear();
+        _dockState.Clear();
         _layoutInFront.Clear();
     }
 }
