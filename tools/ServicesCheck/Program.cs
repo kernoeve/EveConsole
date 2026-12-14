@@ -29,6 +29,7 @@ using Microsoft.Extensions.DependencyInjection;
 //    · Data Retention: each sweep either side of its window, the old rules carried over, the daily run
 //    · order and sale labels: set, added, removed, one spelling, carried across a contract
 //    · the blueprint data import from a made-up copy of its host: stored, refused, put back
+//    · the NPC and player entity tools: histories, agents, stations, orders, LP stores, factions
 //    · the database file's upkeep on made-up SQLite files: what each table costs, a shrink, a
 //      move, a damaged file found, set aside and restored from a backup, backups taken and pruned
 //
@@ -76,6 +77,7 @@ try
     await Section("data retention", () => RetentionChecks.RunAsync(world));
     await Section("order labels", () => OrderLabelChecks.RunAsync(world));
     await Section("blueprint data import", () => HoboChecks.RunAsync(world));
+    await Section("entity browser", () => EntityBrowserChecks.RunAsync(world));
 
     await Task.Delay(500);   // the error logger writes on a task of its own
     if (Environment.GetEnvironmentVariable("SERVICESCHECK_SHOW_LOG") == "1")

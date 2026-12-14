@@ -769,7 +769,11 @@ public partial class EntityBrowserService(IDbContextFactory<AppDbContext> dbFact
 
         if (esi is null) return null;
 
-        var live = await esi.GetCorporationPublicAsync((int)corpId, ct);
+        // ⚠️ The profile only fills in what the SDE lacks: ESI down, or not knowing the
+        // corporation, leaves the page on the SDE's facts rather than failing it.
+        EsiCorporation? live;
+        try { live = await esi.GetCorporationPublicAsync((int)corpId, ct); }
+        catch (Exception e) when (e is not OperationCanceledException) { return null; }
         if (live is null) return null;
 
         var row = new NpcCorpProfile
