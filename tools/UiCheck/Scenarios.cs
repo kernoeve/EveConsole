@@ -31,6 +31,7 @@ static partial class Scenarios
         await Run("settings appearance", SettingsAppearance);
         await Run("theme editor", ThemeEditor);
         await Run("settings tabs", SettingsTabs);
+        await Run("settings voices", SettingsVoices);
         await Run("alarms add", AlarmsAdd);
         await Run("stores add and rename", StoresAddAndRename);
         await Run("item browser search", ItemBrowserSearch);
