@@ -1028,6 +1028,9 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
     private readonly SlackService?      _slack;
     private readonly ExportFormatSettings? _exportFormat;
 
+    // ⚠️ Replaced, never changed in place, like each row's Sections and AllItems. A refresh awaits
+    // between postings while it walks this list, and adding or deleting a posting in the meantime
+    // changed the list under it: "Collection was modified" from the minute tick (#269).
     private List<SalePostingRow> _allPostings = [];
 
     public ObservableCollection<object> GridRows { get; } = [];
@@ -1252,10 +1255,23 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
         }
     }
 
+    /// <summary>
+    /// Prices every posting again. ⚠️ Runs on the minute tick as well as the Refresh button, and
+    /// awaits between postings, so a posting can be added or deleted while it runs: it walks the list
+    /// as it stood when it started, and a failure goes to the status
+    /// line rather than out of a task nobody awaits.
+    /// </summary>
     private async Task RefreshAllAsync()
     {
-        foreach (var pr in _allPostings) await ComputePostingAsync(pr);
-        StatusText = "";
+        try
+        {
+            foreach (var pr in _allPostings) await ComputePostingAsync(pr);
+            StatusText = "";
+        }
+        catch (Exception ex)
+        {
+            StatusText = string.Format(SalesText.StatusLoadFailed, ex.Message);
+        }
     }
 
     private async Task ComputePostingAsync(SalePostingRow pr)
@@ -1624,8 +1640,8 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
         var model = await _svc.AddPostingAsync(r);
         await _svc.ReplacePostsAsync(model.Id, r.Posts);
         var row = MakePostingRow(model);
-        _allPostings.Add(row);
-        _allPostings = _allPostings.OrderBy(p => p.PostingName, StringComparer.OrdinalIgnoreCase).ToList();
+        _allPostings = _allPostings.Append(row)
+            .OrderBy(p => p.PostingName, StringComparer.OrdinalIgnoreCase).ToList();
         RebuildGridRows();
         SyncPostings();
     }
@@ -1659,7 +1675,7 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
     private async Task DeletePostingAsync(SalePostingRow row)
     {
         await _svc.DeletePostingAsync(row.PostingId);
-        _allPostings.Remove(row);
+        _allPostings = _allPostings.Where(p => p != row).ToList();
         RebuildGridRows();
         SyncPostings();
         if (_selectedPostingForTab == row) SelectedPostingForTab = null;
