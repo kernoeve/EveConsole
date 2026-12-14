@@ -34,6 +34,7 @@ try
     await WorklistChecks.RunAsync(NewWorld);
     await GeneratorChecks.RunAsync(NewWorld);
     await FulfilmentChecks.RunAsync(NewWorld);
+    await ParkCompareChecks.RunAsync(NewWorld);
 }
 catch (Exception ex)
 {
