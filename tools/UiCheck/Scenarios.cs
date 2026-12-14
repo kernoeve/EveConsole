@@ -29,6 +29,7 @@ static partial class Scenarios
         Console.WriteLine("scenarios");
         await Run("theme from the title bar", ThemeFromTitleBar);
         await Run("settings appearance", SettingsAppearance);
+        await Run("theme editor", ThemeEditor);
         await Run("settings tabs", SettingsTabs);
         await Run("alarms add", AlarmsAdd);
         await Run("stores add and rename", StoresAddAndRename);
