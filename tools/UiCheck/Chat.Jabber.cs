@@ -1,3 +1,4 @@
+using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using EveConsole.Localization;
 using EveConsole.Services.Jabber;
@@ -136,6 +137,46 @@ static partial class Chat
             await Ui.Expect(() => vm.Lines.Count(l => l.Body == "Made-up on my way") == 1, $"what was sent shows {vm.Lines.Count(l => l.Body == "Made-up on my way")} time(s), not once", 10);
             Ui.Shot(window, "chat-group-jabber");
 
+            // The room on a client panel: chosen from the rooms open, what was said, what is said
+            // now and what is sent from the panel, once each.
+            var roomId = vm.Rows.First(r => r.IsRoom && r.Key == FakeXmpp.RoomJid(Fleet)).Identity;
+            using (var none = new PanelGroupChatVm(vm, null))
+            {
+                none.Start();
+                Check.That(none.SelectedRoom is null && none.Note == ClientLayoutsText.GroupChatChooseRoom && none.HasNote, $"a panel with no room says '{none.Note}'");
+            }
+            using (var gone = new PanelGroupChatVm(vm, "no-such-room"))
+            {
+                gone.Start();
+                Check.Equal(ClientLayoutsText.GroupChatRoomGone, gone.Note, "a panel whose room is gone");
+            }
+            var panel = new PanelGroupChatVm(vm, roomId);
+            var scrolled = 0;
+            panel.ScrollToEndRequested += () => scrolled++;
+            panel.Start();
+            panel.Start();
+            Check.That(panel.Rooms.Any(r => r.Id == roomId) && panel.SelectedRoom?.Id == roomId, $"the panel did not pick its room: {string.Join(", ", panel.Rooms)}");
+            await Ui.Expect(() => panel.Lines.Any(l => l.Body == "Made-up fleet forms in ten") && panel.Lines.Count(l => l.Body == "Made-up on my way") == 1,
+                            "the panel does not show what was said in the room");
+            Check.That(scrolled > 0, "the panel did not scroll to the end once loaded");
+            fake.SayInRoom(Fleet, "Bob", "Made-up said to the panel");
+            await Ui.Expect(() => panel.Lines.Count(l => l.Body == "Made-up said to the panel") == 1, "what was said now is not on the panel once");
+            Check.That(!await panel.SendCommand.CanExecute.FirstAsync(), "the panel can send nothing");
+            panel.Draft = "Made-up from the panel";
+            await Ui.Wait(panel.SendCommand.Execute().ToTask(), "sending from the panel");
+            Check.That(panel.Draft == "" && !panel.HasStatus, $"the panel kept '{panel.Draft}' or said '{panel.StatusText}'");
+            await Ui.Expect(() => fake.Received.Any(m => (string?)m.Attribute("type") == "groupchat" && m.Value.Contains("Made-up from the panel", StringComparison.Ordinal)),
+                            "what the panel sent did not reach the room", 10);
+            await Ui.Expect(() => panel.Lines.Count(l => l.Body == "Made-up from the panel") == 1, "what the panel sent is not on it once", 10);
+            panel.MarkRead();
+            panel.SelectedRoom = null;
+            Check.Equal(roomId, panel.SelectedRoom?.Id, "a room let go of by its box");
+            panel.Dispose();
+            panel.Dispose();
+            fake.SayInRoom(Fleet, "Bob", "Made-up after the panel closed");
+            await Ui.Expect(() => vm.Lines.Any(l => l.Body == "Made-up after the panel closed"), "the room stopped showing what is said");
+            Check.That(panel.Lines.All(l => l.Body != "Made-up after the panel closed"), "a closed panel still took lines");
+
             await Exec(vm.LeaveRoomCommand, "leaving the room");
             await Ui.Expect(() => !fake.IsInRoom(Fleet, "Una"), "Leave did not leave the room");
         }
@@ -165,6 +206,24 @@ static partial class Chat
                                                        && m.Value.Contains("Made-up answer: tomorrow", StringComparison.Ordinal)), "the answer did not reach them", 10);
             await Ui.Expect(() => tab.Lines.Any(l => l.Body == "Made-up answer: tomorrow"), "the answer is not shown");
             Ui.Shot(window, "chat-messages-jabber");
+
+            // The conversation on a client panel: listed, opened, and what they write now shown.
+            var dm = new PanelDmVm(vm);
+            dm.Start();
+            dm.Start();
+            Check.That(!dm.HasNoPeople && dm.ShowNothingOpen && !dm.HasConversation, "the panel lists nobody, or opened a conversation by itself");
+            var bob = dm.People.First(p => p.Summary.Key.Source == JabberDmSource.Name && p.Summary.Key.ServerId == account);
+            dm.SelectedPerson = bob;
+            dm.SelectedPerson = null;
+            if (await Ui.Expect(() => dm.HasConversation && dm.Conversation!.Key == bob.Summary.Key, "the panel did not open the conversation"))
+            {
+                await Ui.Expect(() => dm.Conversation!.Lines.Any(l => l.Body == "Made-up answer: tomorrow"), "the panel's conversation is empty");
+                fake.SendChat(BobJid + "/desk", "una", "Made-up follow-up on the panel");
+                await Ui.Expect(() => dm.Conversation!.Lines.Any(l => l.Body == "Made-up follow-up on the panel"), "what they wrote now is not on the panel", 15);
+                dm.MarkRead();
+            }
+            dm.Dispose();
+            dm.Dispose();
         }
         finally { Ui.CloseTool("messages"); }
     }
