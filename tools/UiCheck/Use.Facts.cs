@@ -44,6 +44,7 @@ static partial class Use
         ["corp_activity"]    = CorpActivityAsync,
         ["planetary_industry"] = PlanetaryIndustryAsync,
         ["standing_buy_orders"] = StandingBuyOrdersAsync,
+        ["items"]            = ItemsAsync,
     };
 
     // ── Characters ───────────────────────────────────────────────────────────
