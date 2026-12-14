@@ -1175,6 +1175,7 @@ public class SdeImportService
                 RegionId        = kv.Value.regionID,
                 Name            = kv.Value.name?.en ?? "",
                 IsWormhole      = kv.Value.regionID >= 11000000 && kv.Value.regionID < 12000000,
+                WormholeClassId = kv.Value.wormholeClassID,
                 X = kv.Value.position?.x ?? 0,
                 Y = kv.Value.position?.y ?? 0,
                 Z = kv.Value.position?.z ?? 0,
