@@ -59,7 +59,8 @@ public static partial class ReadOnlySql
         "pg_stats", "pg_statistic", "pg_read_file", "pg_read_binary_file", "lo_get", "lo_export", "dblink",
     ];
 
-    [GeneratedRegex(@"(?:\bWITH\b|,)\s*""?([A-Za-z_][A-Za-z0-9_]*)""?\s+AS\s*\(", RegexOptions.IgnoreCase)]
+    // WITH x AS (...), WITH RECURSIVE x AS (...), and either with its columns named: x(a, b) AS (...).
+    [GeneratedRegex(@"(?:\bWITH\b(?:\s+RECURSIVE\b)?|,)\s*""?([A-Za-z_][A-Za-z0-9_]*)""?(?:\s*\([^()]*\))?\s+AS\s*\(", RegexOptions.IgnoreCase)]
     private static partial Regex CteName { get; }
     [GeneratedRegex(@"\b(?:FROM|JOIN)\s+""?([A-Za-z_][A-Za-z0-9_]*)""?", RegexOptions.IgnoreCase)]
     private static partial Regex TableName { get; }

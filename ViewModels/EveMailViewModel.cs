@@ -262,6 +262,10 @@ public class EveMailViewModel : ReactiveObject, IDisposable
     }
 
     private string _statusText = "";
+
+    /// <summary>The last count a load put on the status line.</summary>
+    private string _countText = "";
+
     public string StatusText
     {
         get => _statusText;
@@ -446,7 +450,12 @@ public class EveMailViewModel : ReactiveObject, IDisposable
                 : new List<EveMailLabelOption>();
             RebuildFolders(customLabels);
 
-            StatusText = Plurals.Format(CommsText.ResourceManager, nameof(CommsText.MailCountOther), Mails.Count);
+            // ⚠️ A background refresh leaves a line that says something else — "Mail sent.", an
+            // error — where it is. The refresh straight after a send overwrote the confirmation
+            // before anyone could read it. Only the count it showed itself is brought up to date.
+            var count = Plurals.Format(CommsText.ResourceManager, nameof(CommsText.MailCountOther), Mails.Count);
+            if (!quiet || _statusText == _countText || _statusText.Length == 0) StatusText = count;
+            _countText = count;
         }
         catch (Exception ex)
         {

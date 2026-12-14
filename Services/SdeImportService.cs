@@ -204,23 +204,6 @@ public class SdeImportService
             // Last of the stages, because it is built from theirs: see the method.
             var stationNames = await ImportStationNamesAsync(db, customNames, progress, ct);
 
-            // Save build metadata (upsert the single row).
-            if (buildInfo is not null)
-            {
-                db.ChangeTracker.AutoDetectChangesEnabled = true;
-                buildInfo.ImportedAt = DateTimeOffset.UtcNow;
-                var existing = await db.SdeBuildInfos.FindAsync([1], ct);
-                if (existing is null)
-                    db.SdeBuildInfos.Add(buildInfo);
-                else
-                {
-                    existing.BuildNumber = buildInfo.BuildNumber;
-                    existing.ReleaseDate = buildInfo.ReleaseDate;
-                    existing.ImportedAt  = buildInfo.ImportedAt;
-                }
-                await SqliteBusy.RetryAsync(() => db.SaveChangesAsync(ct), Waiting(progress, SettingsText.ImportStageVerifying, 0.99), ct);
-            }
-
             // How many names each language got: the one place that says whether the SDE carried all
             // eight. Counted from the table rather than tallied on the way in, so it reports what
             // was stored rather than what was meant to be. The descriptions likewise, on a line of
@@ -248,6 +231,27 @@ public class SdeImportService
                 foreach (var line in lost)
                     _errors.Log("SdeImport", "Verification", line); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 throw new ImportVerificationException("SDE", lost);
+            }
+
+            // Save build metadata (upsert the single row).
+            //
+            // ⚠️ Only once the verification has passed. SdeBuildInfos is not among the tables the
+            // undo sets aside, so a row written before it stayed when the verification rolled the
+            // rest back (SQLite): the new build recorded over the old data, and no update offered.
+            if (buildInfo is not null)
+            {
+                db.ChangeTracker.AutoDetectChangesEnabled = true;
+                buildInfo.ImportedAt = DateTimeOffset.UtcNow;
+                var existing = await db.SdeBuildInfos.FindAsync([1], ct);
+                if (existing is null)
+                    db.SdeBuildInfos.Add(buildInfo);
+                else
+                {
+                    existing.BuildNumber = buildInfo.BuildNumber;
+                    existing.ReleaseDate = buildInfo.ReleaseDate;
+                    existing.ImportedAt  = buildInfo.ImportedAt;
+                }
+                await SqliteBusy.RetryAsync(() => db.SaveChangesAsync(ct), Waiting(progress, SettingsText.ImportStageVerifying, 0.99), ct);
             }
 
             await undo.CommitAsync(ct);
@@ -890,14 +894,16 @@ public class SdeImportService
             try
             {
                 using var reader = OpenEntry(entry);
+                // A list, unlike a mapping, can name an id twice: the first is kept, rather than
+                // the second failing the whole import on its key.
                 var raw = _yaml.Deserialize<List<DogmaAttrCategoryYaml>>(reader) ?? [];
-                rows = raw.Where(x => x.categoryID.HasValue).Select(x => new SdeDogmaAttributeCategory
+                var listed = raw.Where(x => x.categoryID.HasValue).DistinctBy(x => x.categoryID!.Value).ToList();
+                rows = listed.Select(x => new SdeDogmaAttributeCategory
                 {
                     CategoryId = x.categoryID!.Value,
                     Name       = x.nameID?.en ?? x.name?.en ?? ""
                 }).ToList();
-                names = raw.Where(x => x.categoryID.HasValue)
-                    .Select(x => ((long)x.categoryID!.Value, x.nameID ?? x.name)).ToList();
+                names = listed.Select(x => ((long)x.categoryID!.Value, x.nameID ?? x.name)).ToList();
             }
             catch { return; }
         }
@@ -1169,6 +1175,7 @@ public class SdeImportService
                 RegionId        = kv.Value.regionID,
                 Name            = kv.Value.name?.en ?? "",
                 IsWormhole      = kv.Value.regionID >= 11000000 && kv.Value.regionID < 12000000,
+                WormholeClassId = kv.Value.wormholeClassID,
                 X = kv.Value.position?.x ?? 0,
                 Y = kv.Value.position?.y ?? 0,
                 Z = kv.Value.position?.z ?? 0,

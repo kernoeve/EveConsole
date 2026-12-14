@@ -54,6 +54,15 @@ public sealed record FakeCall(
     /// <summary>The path argument at <paramref name="i"/>, as a number.</summary>
     public long Id(int i) => long.Parse(Args[i], CultureInfo.InvariantCulture);
 
+    /// <summary>The request's headers, content headers among them, by name (any case).</summary>
+    public IReadOnlyDictionary<string, string> Headers { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>The body as sent, byte for byte (a signature is over these).</summary>
+    public byte[] RawBody { get; init; } = [];
+
+    /// <summary>The address as asked for.</summary>
+    public Uri? Uri { get; init; }
+
     /// <summary>The page asked for; 1 when none was.</summary>
     public int Page => Query.TryGetValue("page", out var p) && int.TryParse(p, CultureInfo.InvariantCulture, out var n) ? n : 1;
 }
@@ -66,6 +75,20 @@ public sealed class FakeResponse
     public int CacheSeconds { get; init; } = 300;
     public int? Pages { get; init; }
     public Dictionary<string, string> Headers { get; } = [];
+
+    /// <summary>A body of bytes (a file download) served in place of <see cref="Body"/>.</summary>
+    public byte[]? Bytes { get; init; }
+
+    /// <summary>The body's media type; JSON unless said otherwise.</summary>
+    public string ContentType { get; init; } = "application/json";
+
+    /// <summary>A file, as a download host serves one: its bytes and a length.</summary>
+    public static FakeResponse File(byte[] bytes, string contentType = "application/octet-stream") =>
+        new() { Bytes = bytes, ContentType = contentType, CacheSeconds = 0 };
+
+    /// <summary>Text of any kind: a page, a stream of server-sent events, a line-per-record file.</summary>
+    public static FakeResponse Text(string body, string contentType = "text/plain", int status = 200) =>
+        new() { Status = status, Body = body, ContentType = contentType, CacheSeconds = 0 };
 
     /// <summary>ESI's own JSON: snake_case names, absent rather than null.</summary>
     public static readonly JsonSerializerOptions Wire = new()
@@ -139,6 +162,7 @@ public sealed class FakeWeb
                                 string? Scope, Func<FakeCall, FakeResponse> Answer);
 
     private readonly List<Route> _routes = [];
+    private readonly HashSet<string> _hosts = new(StringComparer.OrdinalIgnoreCase) { EsiHost, LoginHost };
     private readonly List<FakeFault> _faults = [];
     private readonly ConcurrentQueue<SeenRequest> _seen = new();
     private readonly ConcurrentDictionary<string, int> _unmatched = new(StringComparer.Ordinal);
@@ -177,6 +201,18 @@ public sealed class FakeWeb
         };
     }
 
+    /// <summary>
+    /// A handler of the fake's own, for an HttpClient the app makes without its factory (the agent's
+    /// providers keep a static one): what the fake has no route for fails at once, as with no network.
+    /// </summary>
+    public HttpMessageHandler CreateHandler() => new Handler(this) { InnerHandler = new NoNetwork() };
+
+    private sealed class NoNetwork : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+            Task.FromException<HttpResponseMessage>(new HttpRequestException($"No route to {request.RequestUri?.Host} (the check's made-up web has none)."));
+    }
+
     private sealed class Handler(FakeWeb web) : DelegatingHandler
     {
         protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
@@ -201,8 +237,15 @@ public sealed class FakeWeb
                     Func<FakeCall, FakeResponse> answer)
     {
         lock (_lock)
+        {
+            _hosts.Add(host);
             _routes.Add(new Route(host, method, template.Split('/'), template, auth, scope, answer));
+        }
     }
+
+    /// <summary>A route on a host of its own (not ESI): no token wanted, the answer as given.</summary>
+    public void Map(string host, HttpMethod method, string template, Func<FakeCall, FakeResponse> answer) =>
+        Map(host, method, template, FakeAuth.None, null, answer);
 
     // ── Faults ───────────────────────────────────────────────────────────────
 
@@ -224,7 +267,9 @@ public sealed class FakeWeb
     {
         var uri = request.RequestUri;
         if (uri is null || !uri.IsAbsoluteUri) return null;
-        if (uri.Host != EsiHost && uri.Host != LoginHost) return null;
+        bool known;
+        lock (_lock) known = _hosts.Contains(uri.Host);
+        if (!known) return null;
 
         var segments = uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries).ToList();
         if (uri.Host == EsiHost && segments.Count > 0
@@ -235,7 +280,8 @@ public sealed class FakeWeb
         Route? route;
         var args = new List<string>();
         lock (_lock)
-            route = _routes.FirstOrDefault(r => r.Host == uri.Host && r.Method == request.Method && Matches(r.Pattern, segments, args));
+            route = _routes.FirstOrDefault(r => string.Equals(r.Host, uri.Host, StringComparison.OrdinalIgnoreCase)
+                                             && r.Method == request.Method && Matches(r.Pattern, segments, args));
         if (route is null)
         {
             _unmatched.AddOrUpdate($"{request.Method} {uri.Host}/{string.Join('/', segments)}", 1, (_, n) => n + 1);
@@ -243,7 +289,8 @@ public sealed class FakeWeb
         }
 
         var query = ParseQuery(uri.Query);
-        var body  = request.Content is null ? "" : await request.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
+        var raw   = request.Content is null ? [] : await request.Content.ReadAsByteArrayAsync(ct).ConfigureAwait(false);
+        var body  = Encoding.UTF8.GetString(raw);
         var bearer = request.Headers.Authorization is { Scheme: "Bearer", Parameter: { } p } ? p : null;
         var token  = bearer is null ? null : Sso.Lookup(bearer);
         var ifNone = request.Headers.IfNoneMatch.FirstOrDefault()?.Tag;
@@ -251,7 +298,10 @@ public sealed class FakeWeb
         long? owner = route.Auth is FakeAuth.Character or FakeAuth.Corporation or FakeAuth.Alliance && args.Count > 0
                       && long.TryParse(args[0], CultureInfo.InvariantCulture, out var o) ? o : null;
 
-        var call = new FakeCall(request.Method, route.Template, args, query, body, token, now);
+        var headers = request.Headers.Concat(request.Content?.Headers ?? Enumerable.Empty<KeyValuePair<string, IEnumerable<string>>>())
+            .GroupBy(h => h.Key, StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => string.Join(", ", g.SelectMany(h => h.Value)), StringComparer.OrdinalIgnoreCase);
+        var call = new FakeCall(request.Method, route.Template, args, query, body, token, now) { Headers = headers, RawBody = raw, Uri = uri };
 
         FakeResponse answer;
         var faulted = false;
@@ -317,11 +367,17 @@ public sealed class FakeWeb
         {
             response = new HttpResponseMessage((HttpStatusCode)answer.Status)
             {
-                Content = new StringContent(answer.Body, Encoding.UTF8, "application/json"),
+                Content = answer.Bytes is { } bytes
+                    ? new ByteArrayContent(bytes) { Headers = { ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(answer.ContentType) } }
+                    : new StringContent(answer.Body, Encoding.UTF8, answer.ContentType),
             };
         }
 
-        if (host != EsiHost) return response;
+        if (host != EsiHost)
+        {
+            foreach (var (k, v) in answer.Headers) response.Headers.TryAddWithoutValidation(k, v);
+            return response;
+        }
 
         if (etag is not null) response.Headers.ETag = new System.Net.Http.Headers.EntityTagHeaderValue(etag);
         if (ok)

@@ -248,6 +248,22 @@ jobs:
           retention-days: 7
           if-no-files-found: warn
 
+      # ⚠️ Does the SDE import still fill every table, and leave the old data alone when it cannot? The real
+      # App, headless, with a made-up SDE served where the app downloads it: imports from the screen, row counts
+      # and values for every stage, the old nested format, a missing file, a malformed one, a cancel, a table
+      # emptied by the verification, and a write held up by another connection's lock.
+      - name: SDE import check
+        run: dotnet run --project tools/SdeImportCheck/SdeImportCheck.csproj -c Release -- "${{ runner.temp }}/sdeimport"
+
+      # ⚠️ Does the AI agent still work end to end? The real App, headless and signed in to the made-up ESI, with
+      # made-up model services (Anthropic, OpenAI, a local server) behind the providers: settings, every tool
+      # through the tool-call loop with its effect in the app, errors, failover, and the hand-off between models.
+      - name: Agent check
+        run: dotnet run --project tools/AgentCheck/AgentCheck.csproj -c Release
+
+      - name: Store check
+        run: dotnet run --project tools/StoreCheck/StoreCheck.csproj -c Release
+
   # ⚠️ Does the Linux target still compile?
   #
   # The job above answers that for Windows only — it is a windows-latest runner with no

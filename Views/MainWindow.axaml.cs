@@ -1186,9 +1186,11 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 
     private Task<(byte[]? image, string description)> CaptureTabAsync(string tabName)
     {
-        var vm = DataContext as MainWindowViewModel;
+        // ⚠️ The DataContext inside, not before: the agent asks from the provider's thread, and
+        // reading a property of the window there throws.
         return Dispatcher.UIThread.InvokeAsync(() =>
         {
+            var vm = DataContext as MainWindowViewModel;
             try
             {
                 // A tool in a window of its own is captured there, showing; anything else is the
