@@ -204,23 +204,6 @@ public class SdeImportService
             // Last of the stages, because it is built from theirs: see the method.
             var stationNames = await ImportStationNamesAsync(db, customNames, progress, ct);
 
-            // Save build metadata (upsert the single row).
-            if (buildInfo is not null)
-            {
-                db.ChangeTracker.AutoDetectChangesEnabled = true;
-                buildInfo.ImportedAt = DateTimeOffset.UtcNow;
-                var existing = await db.SdeBuildInfos.FindAsync([1], ct);
-                if (existing is null)
-                    db.SdeBuildInfos.Add(buildInfo);
-                else
-                {
-                    existing.BuildNumber = buildInfo.BuildNumber;
-                    existing.ReleaseDate = buildInfo.ReleaseDate;
-                    existing.ImportedAt  = buildInfo.ImportedAt;
-                }
-                await SqliteBusy.RetryAsync(() => db.SaveChangesAsync(ct), Waiting(progress, SettingsText.ImportStageVerifying, 0.99), ct);
-            }
-
             // How many names each language got: the one place that says whether the SDE carried all
             // eight. Counted from the table rather than tallied on the way in, so it reports what
             // was stored rather than what was meant to be. The descriptions likewise, on a line of
@@ -248,6 +231,27 @@ public class SdeImportService
                 foreach (var line in lost)
                     _errors.Log("SdeImport", "Verification", line); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 throw new ImportVerificationException("SDE", lost);
+            }
+
+            // Save build metadata (upsert the single row).
+            //
+            // ⚠️ Only once the verification has passed. SdeBuildInfos is not among the tables the
+            // undo sets aside, so a row written before it stayed when the verification rolled the
+            // rest back (SQLite): the new build recorded over the old data, and no update offered.
+            if (buildInfo is not null)
+            {
+                db.ChangeTracker.AutoDetectChangesEnabled = true;
+                buildInfo.ImportedAt = DateTimeOffset.UtcNow;
+                var existing = await db.SdeBuildInfos.FindAsync([1], ct);
+                if (existing is null)
+                    db.SdeBuildInfos.Add(buildInfo);
+                else
+                {
+                    existing.BuildNumber = buildInfo.BuildNumber;
+                    existing.ReleaseDate = buildInfo.ReleaseDate;
+                    existing.ImportedAt  = buildInfo.ImportedAt;
+                }
+                await SqliteBusy.RetryAsync(() => db.SaveChangesAsync(ct), Waiting(progress, SettingsText.ImportStageVerifying, 0.99), ct);
             }
 
             await undo.CommitAsync(ct);
