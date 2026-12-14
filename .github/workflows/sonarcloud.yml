@@ -55,7 +55,7 @@ jobs:
         PiEngineCheck WorklistRankCheck WorklistBuyListCheck StoreNeedCheck SalesSummaryCheck
         StructureTaskCheck BattleReportCheck LinkedCharactersCheck SlackRichCheck
         ClientLayoutCheck JabberCheck MumbleCheck IrcCheck IntelCheck SdeUndoCheck StartupSmoke
-        LogisticsGeneratorCheck IndustryCheck UiCheck EsiPollingCheck SdeImportCheck AgentCheck StoreCheck AlarmCheck MapCheck
+        LogisticsGeneratorCheck IndustryCheck UiCheck EsiPollingCheck SdeImportCheck AgentCheck StoreCheck AlarmCheck MapCheck FittingCheck
     defaults:
       run:
         shell: pwsh

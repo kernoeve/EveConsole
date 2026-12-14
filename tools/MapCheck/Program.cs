@@ -54,6 +54,33 @@ try
     await StructureChecks.RunAsync(world);
     await ZkbChecks.RunAsync(world);
 
+    // The route planner and jump range tabs, on a UI thread of their own.
+    await TabChecks.SeedAsync(world);
+    var universe = new UniverseMapService(world.Db);
+    var router   = new RoutePlannerService(world.Db, world.Get<SystemGraph>(), MapChecks.Bridges(withSov: true));
+    var planner  = world.Get<JumpPlannerService>();
+    var stats    = world.Get<MapStatsService>();
+    var prefs    = world.Get<AppPreferencesService>();
+    using (var session = Avalonia.Headless.HeadlessUnitTestSession.StartNew(typeof(Headless)))
+    {
+        // A run that throws on the UI thread is reported, not left waiting; one that hangs ends.
+        using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(3));
+        await session.Dispatch(async () =>
+        {
+            EveConsole.ViewModels.MapToolViewModel? tool = null;
+            try
+            {
+                tool = new EveConsole.ViewModels.MapToolViewModel(universe, stats, prefs,
+                    () => throw new InvalidOperationException("no system pages in this check"), live: null,
+                    routes: router, jumpPlanner: new EveConsole.ViewModels.JumpPlannerViewModel(planner), db: world.Db);
+                await TabChecks.RunAsync(world, tool, router, planner);
+            }
+            catch (Exception ex) { Checks.Fail("the tab checks", ex.ToString()); }
+            finally { tool?.Dispose(); }
+            return 0;
+        }, limit.Token);
+    }
+
     // What the app logged along the way: each one a scenario's own doing, or a fault to look at.
     await Task.Delay(500);   // the logger writes on a task of its own
     foreach (var e in await world.ReadAsync(db => db.AppErrors.AsNoTracking().OrderBy(x => x.Id).ToListAsync()))
@@ -91,6 +118,9 @@ namespace EveConsole.Tools.MapCheck
         }
 
         public static void Fail(string name, string detail) => Check(name, false, detail);
+
+        public static void Equal<T>(string name, T expected, T actual) =>
+            Check(name, EqualityComparer<T>.Default.Equals(expected, actual), $"expected {expected}, got {actual}");
     }
 
     /// <summary>The app's container over a scratch database, and a few helpers for the scenarios.</summary>

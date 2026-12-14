@@ -31,6 +31,13 @@ public static class FakeEsi
 
     private static FakeResponse Json(object value, int cacheSeconds = 300) => FakeResponse.Json(value, cacheSeconds);
 
+    /// <summary>assets/names: each item id in the body with its name, "None" where it has none.</summary>
+    private static FakeResponse Names(Dictionary<long, string> named, string body)
+    {
+        var ids = System.Text.Json.JsonSerializer.Deserialize<List<long>>(body.Length > 0 ? body : "[]") ?? [];
+        return Json(ids.Select(id => new { item_id = id, name = named.GetValueOrDefault(id, "None") }).ToList(), 0);
+    }
+
     // ── Public ───────────────────────────────────────────────────────────────
 
     private static void Public(FakeWeb web, FakeWorld w)
@@ -332,6 +339,37 @@ public static class FakeEsi
         Char("characters/{}/titles", "esi-characters.read_titles.v1", (p, _) => Json(p.Titles, 3600));
         Char("characters/{}/roles", "esi-characters.read_corporation_roles.v1", (p, _) => Json(p.Roles, 3600));
         Char("characters/{}/fittings", "esi-fittings.read_fittings.v1", (p, _) => Json(p.Fittings, 300));
+        // Writing fittings, as ESI takes it: a new fitting gets the next id (201); deleting one that is
+        // not there is a 404. ESI cannot change a fitting, only add and remove.
+        web.EsiPost("characters/{}/fittings", FakeAuth.Character, "esi-fittings.write_fittings.v1", c =>
+        {
+            if (Who(c) is not { } p) return FakeResponse.Error(404, "Character not found");
+            using var doc = System.Text.Json.JsonDocument.Parse(c.Body.Length > 0 ? c.Body : "{}");
+            var root = doc.RootElement;
+            if (!root.TryGetProperty("name", out var name) || !root.TryGetProperty("ship_type_id", out var ship)
+                || !root.TryGetProperty("items", out var items) || items.ValueKind != System.Text.Json.JsonValueKind.Array)
+                return FakeResponse.Error(400, "name, ship_type_id and items are required");
+            lock (p.Fittings)
+            {
+                var id = p.Fittings.Count == 0 ? 1 : p.Fittings.Max(f => f.FittingId) + 1;
+                p.Fittings.Add(new Fitting(id, name.GetString() ?? "",
+                    root.TryGetProperty("description", out var d) ? d.GetString() ?? "" : "", ship.GetInt32(),
+                    items.EnumerateArray().Select(i => new FittingItem(i.GetProperty("type_id").GetInt32(),
+                        i.GetProperty("flag").GetString() ?? "", i.GetProperty("quantity").GetInt32())).ToList()));
+                return new FakeResponse { Status = 201, Body = $"{{\"fitting_id\":{id}}}", CacheSeconds = 0 };
+            }
+        });
+        web.Map(FakeWeb.EsiHost, HttpMethod.Delete, "characters/{}/fittings/{}", FakeAuth.Character, "esi-fittings.write_fittings.v1", c =>
+        {
+            if (Who(c) is not { } p) return FakeResponse.Error(404, "Character not found");
+            lock (p.Fittings)
+                return p.Fittings.RemoveAll(f => f.FittingId == c.Id(1)) > 0
+                    ? new FakeResponse { Status = 204, CacheSeconds = 0 }
+                    : FakeResponse.Error(404, "Fitting not found");
+        });
+        // Names of items, as ESI answers them: every id asked about, "None" for one never named.
+        web.EsiPost("characters/{}/assets/names", FakeAuth.Character, "esi-assets.read_assets.v1", c =>
+            Who(c) is { } p ? Names(p.ItemNames, c.Body) : FakeResponse.Error(404, "Character not found"));
         Char("characters/{}/mail/labels", Mail, (p, _) => Json(new { labels = p.MailLabels, total_unread_count = p.MailLabels.Sum(l => l.UnreadCount) }, 30));
         // ⚠️ Under the list's lock: a check delivers mail into it (FakeWorld.Deliver) while the app polls.
         Char("characters/{}/mail", Mail, (p, _) => { lock (p.Mail) return Json(p.Mail.Select(m => new
@@ -468,6 +506,7 @@ public static class FakeEsi
         Corp("corporations/{}/orders", Orders, c => FakeResponse.Paged(corp.Orders, 1_000, c.Page, 1200));
         Corp("corporations/{}/orders/history", Orders, c => FakeResponse.Paged(corp.OrderHistory, 1_000, c.Page, 3600));
         Corp("corporations/{}/assets", "esi-assets.read_corporation_assets.v1", c => FakeResponse.Paged(corp.Assets, 1_000, c.Page, 3600));
+        web.EsiPost("corporations/{}/assets/names", FakeAuth.Corporation, "esi-assets.read_corporation_assets.v1", c => Names(corp.ItemNames, c.Body));
         Corp("corporations/{}/blueprints", "esi-corporations.read_blueprints.v1", c => FakeResponse.Paged(corp.Blueprints, 1_000, c.Page, 3600));
         Corp("corporations/{}/contracts", "esi-contracts.read_corporation_contracts.v1", c => FakeResponse.Paged(corp.Contracts, 1_000, c.Page, 300));
         Corp("corporations/{}/contracts/{}/items", "esi-contracts.read_corporation_contracts.v1", _ =>

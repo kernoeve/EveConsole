@@ -116,6 +116,8 @@ public sealed class FakePilot
     public List<Title> Titles { get; } = [];
     public required RoleSets Roles { get; init; }
     public List<Fitting> Fittings { get; } = [];
+    /// <summary>Names the pilot gave items (ships, containers), as assets/names answers them.</summary>
+    public Dictionary<long, string> ItemNames { get; } = [];
     public List<Mail> Mail { get; } = [];
     public List<MailLabel> MailLabels { get; } = [];
     public required OnlineState Online { get; init; }
@@ -162,6 +164,8 @@ public sealed class FakeCorporation
     public List<Order> Orders { get; } = [];
     public List<Order> OrderHistory { get; } = [];
     public List<Asset> Assets { get; } = [];
+    /// <summary>Names the corporation gave items, as assets/names answers them.</summary>
+    public Dictionary<long, string> ItemNames { get; } = [];
     public List<Blueprint> Blueprints { get; } = [];
     public List<Contract> Contracts { get; } = [];
     public List<Contact> Contacts { get; } = [];

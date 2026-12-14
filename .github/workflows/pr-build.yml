@@ -153,6 +153,12 @@ jobs:
       - name: Map check
         run: dotnet run --project tools/MapCheck/MapCheck.csproj -c Release
 
+      # ⚠️ Does the fitting tool still add up? A stacking penalty applied to a skill, a reload left out
+      # of sustained DPS, a fighter's rearm forgotten, a charge that will not fit offered anyway, or an
+      # EFT line read into the wrong bay all look like a fit. Made-up game data, figures worked by hand.
+      - name: Fitting check
+        run: dotnet run --project tools/FittingCheck/FittingCheck.csproj -c Release
+
       # ⚠️ Does a Buy listing that takes only what is needed still ask for the right amount? Open
       # offers left out of the need, the figures shown when the posting hides them, or a change of
       # need the site never hears of. Constructed figures: no database, no site, no mail.
@@ -417,13 +423,16 @@ jobs:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
         run: dotnet run --project tools/IntelCheck/IntelCheck.csproj -c Release
 
-      # The alarm and map checks again on Linux: the alarm loop's timers, the sound player's absence and
+      # The alarm, map and fitting checks again on Linux: the alarm loop's timers, the sound player's absence and
       # the scheduler's clock differ by platform, and the checks are quick.
       - name: Alarm check on Linux
         run: dotnet run --project tools/AlarmCheck/AlarmCheck.csproj -c Release
 
       - name: Map check on Linux
         run: dotnet run --project tools/MapCheck/MapCheck.csproj -c Release
+
+      - name: Fitting check on Linux
+        run: dotnet run --project tools/FittingCheck/FittingCheck.csproj -c Release
 
   # ── macOS ──────────────────────────────────────────────────────────────────────────
   #
@@ -455,12 +464,15 @@ jobs:
           dotnet run --project tools/StartupSmoke/StartupSmoke.csproj -c Release -- "$RUNNER_TEMP/smoke" 60 | tee smoke.log
           grep -q "SMOKE PASS" smoke.log
 
-      # The alarm and map checks on a Mac too, where alarms ring with no VLC and paths differ.
+      # The alarm, map and fitting checks on a Mac too, where alarms ring with no VLC and paths differ.
       - name: Alarm check on macOS
         run: dotnet run --project tools/AlarmCheck/AlarmCheck.csproj -c Release
 
       - name: Map check on macOS
         run: dotnet run --project tools/MapCheck/MapCheck.csproj -c Release
+
+      - name: Fitting check on macOS
+        run: dotnet run --project tools/FittingCheck/FittingCheck.csproj -c Release
 
       - name: The windows it drew
         if: always()
