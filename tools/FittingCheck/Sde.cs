@@ -378,9 +378,9 @@ internal static class Sde
             ("fighterTubes", 3), ("fighterLightSlots", 2), ("fighterHeavySlots", 1), ("fighterSupportSlots", 0), ("shieldCapacity", 50_000)],
             mass: 1_000_000_000, capacity: 1000);
         Type(Destroyer, GDestroyer, "Testbed Destroyer", [("hiSlots", 3), ("medSlots", 3), ("lowSlots", 3), ("signatureRadius", 60)], mass: 2_000_000);
-        Type(DefenseMode, GModes, "Testbed Destroyer Defense Mode", [("modeSignatureMultiplier", 0.5)], ["testModeSignature"]);
-        Type(SharpMode, GModes, "Testbed Destroyer Sharpshooter Mode", [("modeSignatureMultiplier", 2)], ["testModeSignature"]);
-        Type(OtherMode, GModes, "Testbed Other Defense Mode", [("modeSignatureMultiplier", 3)], ["testModeSignature"]);
+        Type(DefenseMode, GModes, "Testbed Destroyer Defense Mode", [("modeSignatureMultiplier", 0.5)], ["testModeSignature"], published: false);
+        Type(SharpMode, GModes, "Testbed Destroyer Sharpshooter Mode", [("modeSignatureMultiplier", 2)], ["testModeSignature"], published: false);
+        Type(OtherMode, GModes, "Testbed Other Defense Mode", [("modeSignatureMultiplier", 3)], ["testModeSignature"], published: false);
         Type(Citadel, GCitadel, "Testbed Citadel", [("hiSlots", 2), ("medSlots", 2), ("lowSlots", 1), ("rigSlots", 3), ("serviceSlots", 2),
             ("rigSize", 4), ("shieldCapacity", 1_000_000), ("shieldRechargeRate", 999_999_999_999)]);
         Type(Unpublished, GCruiser, "Testbed Prototype", [("hiSlots", 1)], published: false);

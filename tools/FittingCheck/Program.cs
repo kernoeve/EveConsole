@@ -30,6 +30,8 @@ using Microsoft.Extensions.DependencyInjection;
 //    · the finder's catalogue: kinds, search, charges a module takes, and every reason a module
 //      may not go on a fit; the structure fitting picker's lists
 //    · ships in the asset lists: what is fitted, named by ESI, valued at the asset price basis
+//    · the tool as the screen drives it (headless Avalonia): finder, ring, drops, tabs, EFT, saving
+//      here and in the game, opening fits and ships, boosters
 //
 //  One line per failure, then "Fitting check: N check(s), M failure(s)." Exit code 0 when clean.
 //  Every name here is invented.
@@ -64,6 +66,22 @@ try
     await FormatChecks.RunAsync(world);
     await CatalogChecks.RunAsync(world);
     await GameChecks.RunAsync(world);
+
+    // The tool's view model, on a UI thread of its own.
+    if (Environment.GetEnvironmentVariable("FITTINGCHECK_TRACE") is { Length: > 0 }) Console.Error.WriteLine("[tool] session");
+    using (var session = Avalonia.Headless.HeadlessUnitTestSession.StartNew(typeof(Headless)))
+        {
+        var esi = world.Get<EsiClient>();
+        var fittings = new FittingsService(esi);
+        // A run that throws on the UI thread is reported, not left waiting; one that hangs ends.
+        using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+        await session.Dispatch(async () =>
+        {
+            try { await ToolChecks.RunAsync(world, fittings, esi); }
+            catch (Exception ex) { Checks.Fail("the tool checks", ex.ToString()); }
+            return 0;
+        }, limit.Token);
+    }
 }
 catch (Exception ex)
 {
