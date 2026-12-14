@@ -388,8 +388,11 @@ internal static class ScreenChecks
 
     private static async Task HandAsync(StructureBrowserViewModel vm, Parts p)
     {
+        // Picked straight after the Hall, whose load is longer: the Hand's own is what shows.
+        vm.Selected = vm.Rows.Single(r => r.StructureId == Hall);
         vm.Selected = vm.Rows.Single(r => r.StructureId == Hand);
         Check("hand: loaded", await Until(() => vm.FittingSlots is { Count: 7 } && vm.EditNotes == "seen on scan"), vm.DetailStatus);
+        await Task.Delay(300);
         Check("hand: ESI will not describe it, so all of it may change", vm.CanEditIdentity && vm.EditLockReason == "" && !vm.FittingReadOnly
                                                                          && vm.FittingSourceText == MapText.FittingEditableNote && vm.Provenance.Length > 0);
         Check("hand: its system and type picked", vm.EditSystem?.Id == S3 && vm.EditType?.Id == TCitadel && vm.EditSystemText == vm.EditSystem.Label);

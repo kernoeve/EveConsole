@@ -163,6 +163,8 @@ public class StructureJobRow
     public DateTime EndsAt   { get; init; }
 }
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The detail gate is a SemaphoreSlim used only with WaitAsync, which never makes a wait handle; there is nothing to free.")]
 public class StructureBrowserViewModel : ReactiveObject
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
@@ -978,8 +980,23 @@ public class StructureBrowserViewModel : ReactiveObject
     /// </summary>
     private async Task LoadDetailAsync(StructureRow? row)
     {
-        _detailSeq++;
+        var seq = ++_detailSeq;
+        // ⚠️ One load at a time, and only the newest. A load still running when another structure
+        // was picked (a save reselecting the row, then a quick click elsewhere) finished after the
+        // newer one and wrote its fitting over it: one structure's slots under another's name.
+        await _detailGate.WaitAsync();
+        try
+        {
+            if (seq != _detailSeq) return;
+            await LoadDetailCoreAsync(row);
+        }
+        finally { _detailGate.Release(); }
+    }
 
+    private readonly SemaphoreSlim _detailGate = new(1, 1);
+
+    private async Task LoadDetailCoreAsync(StructureRow? row)
+    {
         Fitting.Clear();
         Assets.Clear();
         Cargo.Clear();
