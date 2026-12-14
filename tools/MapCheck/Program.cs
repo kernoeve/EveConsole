@@ -53,6 +53,7 @@ try
     await PlannerChecks.RunAsync(world);
     await StructureChecks.RunAsync(world);
     await ZkbChecks.RunAsync(world);
+    await ZkbServiceChecks.RunAsync(world);
 
     // The route planner and jump range tabs, on a UI thread of their own.
     await TabChecks.SeedAsync(world);

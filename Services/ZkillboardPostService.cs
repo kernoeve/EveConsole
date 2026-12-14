@@ -193,7 +193,9 @@ public sealed class ZkillboardPostService(
             }
 
             await RecordOutcomeAsync(db, killMailId, outcome, ct);
-            if (outcome.AcceptedAsNew) newlyAdded++;
+            // ⚠️ "accepted" is a submission zKillboard took without saying whether it was new:
+            // submitted, not rejected.
+            if (outcome.AcceptedAsNew || outcome.Result == "accepted") newlyAdded++;
             else if (outcome.Result == "duplicate") duplicates++;
             else rejected++;
 

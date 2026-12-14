@@ -17,7 +17,10 @@ internal static class ZkbChecks
 {
     private static readonly DateTimeOffset Base = new(2026, 12, 13, 0, 0, 0, TimeSpan.Zero);
 
-    private static string Kill(int id, long victim, long corp, int minutes = 0, string? hash = "h")
+    /// <summary>Another section's daily dumps, answering for every day while it is set.</summary>
+    internal static Func<string, FakeResponse?>? DumpFor;
+
+    internal static string Kill(int id, long victim, long corp, int minutes = 0, string? hash = "h")
     {
         var at = Base.AddMinutes(minutes).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", System.Globalization.CultureInfo.InvariantCulture);
         var zkb = hash is null ? "" : ",\"zkb\":{\"hash\":\"" + hash + id + "\"}";
@@ -55,7 +58,7 @@ internal static class ZkbChecks
             : c.Args[0] == "1" ? FakeResponse.Text("{\"error\":\"no such entity\"}", "application/json")
             : c.Args[0] == "2" ? FakeResponse.Text("[]", "application/json")
             : FakeResponse.Text("", "text/plain", status: 500));
-        web.Map(Host, HttpMethod.Get, "api/killID/{}", c => FakeResponse.Text(c.Args[0] == "31" ? "[{\"killmail_id\":31}]" : c.Args[0] == "32" ? "[]" : "x",
+        web.Map(Host, HttpMethod.Get, "api/killID/{}", c => FakeResponse.Text(c.Args[0] is "31" or "66" ? "[{\"killmail_id\":31}]" : c.Args[0] is "32" or "61" or "62" or "63" or "64" or "65" ? "[]" : "x",
                                                                               "application/json", status: c.Args[0] == "33" ? 404 : 200));
 
         // R2Z2: a stream whose sequence numbers are minutes past midnight; the first 40 have expired.
@@ -67,11 +70,11 @@ internal static class ZkbChecks
                  : n == 150 ? FakeResponse.Text("{\"esi\":{}}", "application/json")
                  : FakeResponse.Text($"{{\"hash\":\"e{n}\",\"esi\":{Kill(1000 + n, PilotA, Corp, n)}}}", "application/json");
         });
-        web.Map(R2, HttpMethod.Get, "history/raw/{}", c => c.Args[0] switch
+        web.Map(R2, HttpMethod.Get, "history/raw/{}", c => DumpFor?.Invoke(c.Args[0]) ?? (c.Args[0] switch
         {
             "20261212.json" => FakeResponse.Text($"{{\"41\":{Kill(41, PilotA, Corp)},\"42\":{Kill(42, 91_991_050, 98_991_050)},\"43\":{Kill(43, 91_991_051, Corp)}}}", "application/json"),
             _ => FakeResponse.Text("", "application/json", status: 404),
-        });
+        }));
 
         var refs = await zkb.GetKillRefsAsync("character", PilotA, 3600);
         Check("kill list: ids with their hash, those without left out", refs.SequenceEqual([(11, "aa")]), string.Join(", ", refs));
