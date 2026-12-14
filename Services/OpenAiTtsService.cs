@@ -277,7 +277,7 @@ public sealed class OpenAiTtsService : IDisposable
             lock (_playerLock)
             {
                 try { _player?.Stop(); } catch { }
-                _player = player = new MediaPlayer(_vlc!);
+                _player = player = VlcRuntime.NewPlayer(_vlc!);
                 player.Volume = _volume;
             }
 

@@ -52,6 +52,20 @@ public static class VlcRuntime
         }
     }, LazyThreadSafetyMode.ExecutionAndPublication);
 
+    /// <summary>
+    /// ⚠️ FOR THE CHECK PROGRAMS ONLY, always null in the app. Given every player as it is made, before it plays: a check
+    /// takes the sound there (its audio callbacks) instead of letting it reach the machine's speakers.
+    /// </summary>
+    public static Action<MediaPlayer>? PlayerForChecks { get; set; }
+
+    /// <summary>A player for something about to be heard. Every player is made here.</summary>
+    public static MediaPlayer NewPlayer(LibVLC vlc)
+    {
+        var player = new MediaPlayer(vlc);
+        PlayerForChecks?.Invoke(player);
+        return player;
+    }
+
     /// <summary>Starts making the shared LibVLC in the background, so it's ready before anything plays.</summary>
     public static void WarmUp() => _ = Task.Run(() => _shared.Value);
 

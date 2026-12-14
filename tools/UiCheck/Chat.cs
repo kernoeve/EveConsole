@@ -35,7 +35,7 @@ static partial class Chat
     private static FakeDevice _mic = null!, _speakers = null!, _deskMic = null!;
     private const string DeskMic = "Desk Microphone (Made-up Sound Blaster)";
 
-    /// <summary>The sound devices the app finds, for the whole run. ⚠️ Before the app starts: it lists them at once.</summary>
+    /// <summary>The sound devices the app finds, and where its players play, for the whole run. ⚠️ Before the app starts: it lists them at once.</summary>
     public static void InstallSoundCard()
     {
         _card = new FakeSoundCard();
@@ -48,6 +48,7 @@ static partial class Chat
         _card.AddInput("Studio Microphone (Made-up Shared Mode)", hostApi: FakeSoundCard.Wasapi);
         _card.AddOutput("Desk Speakers (Made-up Sound Blaster)");
         PortAudioHost.ForChecks = _card;
+        VlcRuntime.PlayerForChecks = TapPlayer;
     }
 
     public static async Task RunAsync()
@@ -83,6 +84,7 @@ static partial class Chat
         Check.That(server.Faults.IsEmpty, $"the made-up voice server failed: {string.Join(" | ", server.Faults.Select(f => f.Message))}");
 
         await Run("speech input", SpeechAsync);
+        await Run("speech output", SpeechOutAsync);
         await JabberAsync();
     }
 
