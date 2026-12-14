@@ -392,6 +392,13 @@ sealed class World : IAsyncDisposable
         services.AddSingleton<IWorklistGenerator>(sp => sp.GetRequiredService<IndustryJobGenerator>());
         services.AddSingleton<IWorklistGenerator>(sp => sp.GetRequiredService<CompletedJobsGenerator>());
         services.AddSingleton<IWorklistGenerator>(sp => sp.GetRequiredService<InventionGenerator>());
+        // The generators Generators.cs is about, and the readings the Bottlenecks tab takes of a run.
+        services.AddSingleton<IWorklistGenerator, TransferGenerator>();
+        services.AddSingleton<IWorklistGenerator, RefiningGenerator>();
+        services.AddSingleton<IWorklistGenerator, AssetSafetyGenerator>();
+        services.AddSingleton<IWorklistGenerator, StandingBuyOrderGenerator>();
+        services.AddSingleton<BottleneckService>();
+        services.AddSingleton(sp => new HaulPressureService(factory, sp.GetRequiredService<WorklistSettings>(), sp.GetRequiredService<LogisticsGenerator>()));
         services.AddSingleton<WorklistService>();
         var provider = services.BuildServiceProvider();
         await provider.GetRequiredService<AppPreferencesService>().LoadAsync();

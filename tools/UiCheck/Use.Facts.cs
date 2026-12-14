@@ -40,6 +40,10 @@ static partial class Use
         ["order_tracker"]    = OrderTrackerAsync,
         ["universe"]         = UniverseAsync,
         ["structure_browser"] = StructureBrowserAsync,
+        ["worklist"]         = WorklistAsync,
+        ["corp_activity"]    = CorpActivityAsync,
+        ["planetary_industry"] = PlanetaryIndustryAsync,
+        ["standing_buy_orders"] = StandingBuyOrdersAsync,
     };
 
     // ── Characters ───────────────────────────────────────────────────────────
@@ -213,6 +217,29 @@ static partial class Use
         }
         Check.That(group.ShoppingList().Contains("Mineral Alpha", StringComparison.Ordinal) || group.ShoppingList().Length == 0,
             "the shopping list does not name what is short");
+
+        // A second group, filled from the component's blueprint (ten runs at ME 0: 1,000 Mineral
+        // Alpha and 400 Mineral Bravo) and the made-up ships' market group (two of each), then
+        // deleted: only Harness stock is left for the Worklist.
+        vm.ShowAddGroupDialog = _ => Task.FromResult<InvGroupDialogResult?>(new(
+            "Harness build stock", "Everywhere", null, "", IncludeAssets: true, IncludeIndustryJobs: false, IncludeMarketBuyOrders: false,
+            IncludeContractsBuying: false, PackagedOnly: false, Multiplier: 1, collectionId, IncludeMarketSellOrders: false));
+        await Ui.Wait(vm.AddGroupCommand.Execute().ToTask(), "adding a second group");
+        var build = await GroupRowAsync(vm, "Harness build stock");
+        if (build is null) return;
+        vm.SelectedRow = build;
+        vm.ShowBlueprintPickerDialog = () => Task.FromResult<BlueprintPickerResult?>(new(FakeWorld.PartPrint, FakeWorld.Part, "Test Component", 0, 10, false, null));
+        await Ui.Wait(vm.AddFromBlueprintCommand.Execute().ToTask(), "adding the blueprint's materials", 30);
+        vm.ShowMarketGroupPickerDialog = () => Task.FromResult<MarketGroupPickerResult?>(new(OnData.MarketShips, "Test Ships", 2));
+        await Ui.Wait(vm.AddFromMarketGroupCommand.Execute().ToTask(), "adding the ships' market group", 30);
+        long? Target(int type) => build.AllItems.FirstOrDefault(i => i.TypeId == type)?.TargetTotal;
+        await Ui.Expect(() => Target(FakeWorld.MinA) == 1_000 && Target(FakeWorld.MinB) == 400,
+            $"the blueprint gave {Target(FakeWorld.MinA)} Mineral Alpha and {Target(FakeWorld.MinB)} Mineral Bravo, not 1,000 and 400: {vm.StatusText}", 15);
+        await Ui.Expect(() => Target(FakeWorld.Hull) == 2 && Target(FakeWorld.Hauler) == 2,
+            $"the ships' market group gave {Target(FakeWorld.Hull)} Testhull and {Target(FakeWorld.Hauler)} Testhauler, not 2 each: {vm.StatusText}", 15);
+        vm.ShowConfirm = _ => Task.FromResult(true);
+        await Ui.Wait(build.DeleteCommand.Execute().ToTask(), "deleting the second group");
+        await Ui.Expect(() => vm.GridRows.OfType<InvGroupRow>().All(g => g.GroupName != "Harness build stock"), "the deleted group is still listed");
     }
 
     private static async Task<InvGroupRow?> GroupRowAsync(InvLevelViewModel vm, string name)
@@ -251,29 +278,111 @@ static partial class Use
         await Ui.Expect(() => Item(FakeWorld.Part)?.StationMin is { } m && Math.Abs(m - sell) < 0.01,
             $"Test Component's lowest at the hub is {Item(FakeWorld.Part)?.StationMin}, not {sell:0.00}", 15);
         Check.That(Item(FakeWorld.Part)!.TargetTotal == 500, "Test Component's target is not the 500 added");
+
+        // A second group, filled from the component's blueprint (ten runs at ME 0: 1,000 Mineral
+        // Alpha and 400 Mineral Bravo) and the made-up ships' market group (two of each), edited
+        // to double it, then deleted.
+        vm.ShowAddGroupDialog = _ => Task.FromResult<GroupDialogResult?>(new("Harness build stock", FakeWorld.Hub, "Sys-Alpha I - Hub", null, null));
+        await Ui.Wait(vm.AddGroupCommand.Execute().ToTask(), "adding a second group");
+        MarketGroupRow? Build() => vm.GridRows.OfType<MarketGroupRow>().FirstOrDefault(g => g.GroupName == "Harness build stock");
+        if (!await Ui.Expect(() => Build() is not null, "the second group did not appear")) return;
+        vm.SelectedRow = Build();
+        vm.ShowBlueprintPickerDialog = () => Task.FromResult<BlueprintPickerResult?>(new(FakeWorld.PartPrint, FakeWorld.Part, "Test Component", 0, 10, false, null));
+        await Ui.Wait(vm.AddFromBlueprintCommand.Execute().ToTask(), "adding the blueprint's materials", 30);
+        // The add redraws the grid, which drops the selection: the group is picked again.
+        await Ui.Expect(() => Build()?.AllItems.Count == 2, $"the blueprint added {Build()?.AllItems.Count} item(s), not its two materials: {vm.StatusText}", 15);
+        vm.SelectedRow = Build();
+        vm.ShowMarketGroupPickerDialog = () => Task.FromResult<MarketGroupPickerResult?>(new(OnData.MarketShips, "Test Ships", 2));
+        await Ui.Wait(vm.AddFromMarketGroupCommand.Execute().ToTask(), "adding the ships' market group", 30);
+        int? Target(int type) => Build()?.AllItems.FirstOrDefault(i => i.TypeId == type)?.TargetTotal;
+        await Ui.Expect(() => Target(FakeWorld.MinA) == 1_000 && Target(FakeWorld.MinB) == 400,
+            $"the blueprint gave {Target(FakeWorld.MinA)} Mineral Alpha and {Target(FakeWorld.MinB)} Mineral Bravo, not 1,000 and 400: {vm.StatusText}", 15);
+        await Ui.Expect(() => Target(FakeWorld.Hull) == 2 && Target(FakeWorld.Hauler) == 2,
+            $"the ships' market group gave {Target(FakeWorld.Hull)} Testhull and {Target(FakeWorld.Hauler)} Testhauler, not 2 each: {vm.StatusText}", 15);
+        vm.ShowEditGroupDialog = (g, _) => Task.FromResult<GroupDialogResult?>(new(g.GroupName, g.StationId, g.StationName, g.SourceId, 10, Multiplier: 2));
+        await Ui.Wait(Build()!.EditCommand.Execute().ToTask(), "doubling the second group");
+        await Ui.Expect(() => Target(FakeWorld.MinA) == 2_000, $"doubled, Mineral Alpha's target is {Target(FakeWorld.MinA)}, not 2,000", 15);
+        await Ui.Wait(Build()!.DeleteCommand.Execute().ToTask(), "deleting the second group");
+        await Ui.Expect(() => Build() is null, "the deleted group is still listed");
+
+        // A collection, added and renamed.
+        vm.ShowAddCollectionDialog = () => Task.FromResult<string?>("Harness market collection");
+        await Ui.Wait(vm.AddCollectionCommand.Execute().ToTask(), "adding a collection");
+        MarketCollectionRow? Coll(string name) => vm.GridRows.OfType<MarketCollectionRow>().FirstOrDefault(c => c.CollectionName == name);
+        if (await Ui.Expect(() => Coll("Harness market collection") is not null, "the collection did not appear"))
+        {
+            vm.ShowRenameCollectionDialog = _ => Task.FromResult<string?>("Harness market shelf");
+            await Ui.Wait(Coll("Harness market collection")!.RenameCommand.Execute().ToTask(), "renaming the collection");
+            await Ui.Expect(() => Coll("Harness market shelf") is not null, "the renamed collection is not listed by its new name");
+            await Ui.Wait(Coll("Harness market shelf")!.ExpandAllCommand.Execute().ToTask(), "expanding the collection");
+            await Ui.Wait(Coll("Harness market shelf")!.CollapseAllCommand.Execute().ToTask(), "collapsing the collection");
+        }
     }
 
     // ── Industry parks ───────────────────────────────────────────────────────
-    // A park added, two structures in it, the categories assigned, a system's own structures
-    // added in bulk, an item exception found by search.
+    // A park added with three structures: one linked to the made-up citadel through the facility
+    // search, one linked to the hub and unlinked again, one removed. A system's own structures
+    // added in bulk, every category put on the citadel (so the Worklist plans its jobs somewhere
+    // real), an item exception found by search, and the park exported, imported as a copy and
+    // that copy deleted.
     private static async Task IndyParksAsync(Tool t)
     {
         var vm = (IndyParksViewModel)t.Vm;
+        vm.ConfirmDelete = _ => Task.FromResult(true);
         var before = vm.Parks.Count;
         await Ui.Wait(vm.AddParkCommand.Execute().ToTask(), "adding a park");
         await Ui.Expect(() => vm.Parks.Count == before + 1 && vm.SelectedPark is not null, "the new park is not listed and picked");
         // Its details are read after it is picked; a structure added before they land is drawn
         // over by them.
         await Ui.Expect(() => vm.Assignments.Count > 0 && vm.ParkName == vm.SelectedPark!.Name, "the new park's details did not load");
-        await Ui.Wait(vm.AddStructureCommand.Execute().ToTask(), "adding a structure");
-        await Ui.Wait(vm.AddStructureCommand.Execute().ToTask(), "adding another structure");
-        await Ui.Expect(() => vm.Structures.Count == 2, $"the park holds {vm.Structures.Count} structure(s), not 2");
+        var park = vm.SelectedPark!;
+        for (var i = 0; i < 3; i++)
+            await Ui.Wait(vm.AddStructureCommand.Execute().ToTask(), $"adding structure {i + 1}");
+        await Ui.Expect(() => vm.Structures.Count == 3, $"the park holds {vm.Structures.Count} structure(s), not 3");
         Check.That(vm.Assignments.Count > 0, "the park has no production categories to assign");
         await Ui.Wait(vm.AutoAssignCommand.Execute().ToTask(), "auto-assigning");
+        Check.That(vm.AutoAssignStatus.Length > 0, "auto-assigning said nothing");
 
+        // Linked by the facility search: the citadel, by part of its name.
+        async Task<bool> LinkAsync(StructureVm s, string search, long id)
+        {
+            s.FacilitySearch = search;
+            await Ui.Wait(vm.SearchFacilityCommand.Execute(s).ToTask(), $"searching facilities for '{search}'");
+            var hit = s.FacilityResults.FirstOrDefault(r => r.Pick.StationId == id);
+            if (!Check.That(hit is not null, $"searching '{search}' did not offer {id}: {string.Join(", ", s.FacilityResults.Select(r => r.Pick.Name))}")) return false;
+            await Ui.Wait(vm.LinkFacilityCommand.Execute(hit!.Pick).ToTask(), $"linking {hit.Pick.Name}");
+            return await Ui.Expect(() => vm.Structures.Any(x => x.RealStructureId == id), $"{hit.Pick.Name} is not linked after picking it");
+        }
+        StructureVm? Citadel() => vm.Structures.FirstOrDefault(s => s.RealStructureId == FakeWorld.Citadel);
+        if (await LinkAsync(vm.Structures[0], "Made-Up", FakeWorld.Citadel))
+        {
+            Check.Equal(FakeWorld.CitadelName, Citadel()!.NameText, "the linked citadel's name");
+            Check.That(!Citadel()!.NameEditable && !Citadel()!.SystemEditable, "a linked structure's name and system are still editable");
+        }
+        var second = vm.Structures.FirstOrDefault(s => s.RealStructureId is null);
+        if (second is not null && await LinkAsync(second, "Hub", FakeWorld.Hub))
+        {
+            var hub = vm.Structures.First(s => s.RealStructureId == FakeWorld.Hub);
+            await Ui.Wait(vm.UnlinkFacilityCommand.Execute(hub).ToTask(), "unlinking the hub");
+            Check.That(hub.RealStructureId is null && hub.NameEditable, "the hub is still linked after unlinking it");
+        }
+        if (vm.Structures.LastOrDefault(s => s.RealStructureId is null) is { } spare)
+        {
+            await Ui.Wait(vm.RemoveStructureCommand.Execute(spare).ToTask(), "removing a structure");
+            await Ui.Expect(() => vm.Structures.Count == 2, $"the park holds {vm.Structures.Count} structure(s) after removing one, not 2");
+        }
+
+        // Sys-Alpha has no structure of a kind a park holds (the citadel's hull is made up): said so.
         vm.BulkSystem = new EveConsole.Services.SdeSystemResult(FakeWorld.SysAlpha, "Sys-Alpha", FakeWorld.Region, "Reg-Alpha");
         await Ui.Wait(vm.AddAllInSystemCommand.Execute().ToTask(), "adding every structure in Sys-Alpha");
-        await Ui.Settle(300);
+        Check.That(vm.BulkStatus.Length > 0 && vm.Structures.Count == 2, $"adding Sys-Alpha's structures: '{vm.BulkStatus}', {vm.Structures.Count} structure(s)");
+
+        if (Citadel() is { } citadel)
+        {
+            foreach (var a in vm.Assignments) a.Selected = citadel;
+            await Ui.Settle(300);
+            await Ui.Wait(vm.SaveStructureCommand.Execute(citadel).ToTask(), "saving the citadel");
+        }
 
         vm.ItemSearchText = "Test Comp";
         await Ui.Expect(() => vm.ItemSearchResults.Any(r => r.TypeId == FakeWorld.Part), "searching 'Test Comp' did not find the component", 10);
@@ -283,11 +392,29 @@ static partial class Use
             await Ui.Wait(vm.AddItemExceptionCommand.Execute(hit).ToTask(), "adding an item exception");
             await Ui.Expect(() => vm.ItemExceptions.Any(e => e.TypeId == FakeWorld.Part), "the item exception is not listed");
         }
-        if (vm.Structures.FirstOrDefault() is { } first)
+
+        // Exported and imported back: a second park with the same structures, the link kept.
+        using var exported = new MemoryStream();
+        await vm.ExportCurrentParkAsync(exported);
+        var json = System.Text.Encoding.UTF8.GetString(exported.ToArray());
+        Check.That(json.Contains(FakeWorld.CitadelName, StringComparison.Ordinal) && json.Contains(FakeWorld.Citadel.ToString(System.Globalization.CultureInfo.InvariantCulture), StringComparison.Ordinal),
+            "the exported park does not carry the citadel's link");
+        exported.Position = 0;
+        var parks = vm.Parks.Count;
+        await vm.ImportParkAsync(exported);
+        await Ui.Expect(() => vm.Parks.Count == parks + 1, $"importing the park listed {vm.Parks.Count} park(s), not {parks + 1}");
+        var copy = vm.Parks.Where(p => p.Id != park.Id).OrderByDescending(p => p.Id).FirstOrDefault();
+        if (copy is not null)
         {
-            await Ui.Wait(vm.SearchFacilityCommand.Execute(first).ToTask(), "searching facilities to link");
-            await Ui.Wait(vm.SaveStructureCommand.Execute(first).ToTask(), "saving a structure");
+            vm.SelectedPark = copy;
+            await Ui.Expect(() => vm.Structures.Count == 2 && vm.Structures.Any(s => s.RealStructureId == FakeWorld.Citadel),
+                $"the imported park holds {vm.Structures.Count} structure(s), not the 2 exported with the citadel's link");
+            await Ui.Wait(vm.DeleteParkCommand.Execute().ToTask(), "deleting the imported park");
+            await Ui.Expect(() => vm.Parks.All(p => p.Id != copy.Id), "the imported park is still listed after deleting it");
         }
+        vm.SelectedPark = vm.Parks.FirstOrDefault(p => p.Id == park.Id);
+        await Ui.Wait(vm.SetDefaultParkCommand.Execute().ToTask(), "making the park the default");
+        await Ui.Expect(() => vm.Parks.FirstOrDefault(p => p.Id == park.Id)?.IsDefault == true, "the park is not the default after setting it");
     }
 
     // ── Scheduler ────────────────────────────────────────────────────────────
@@ -403,6 +530,61 @@ static partial class Use
                 $"the posting drawn as {format.Label} does not name Test Component: {text[..Math.Min(text.Length, 200)]}");
         }
         vm.SelectedFormat = vm.FormatOptions[0];
+
+        // The hull's line renamed and given a stock figure of its own: the posting says so.
+        var hull = Section()!.AllItems.FirstOrDefault(i => i.TypeId == FakeWorld.Hull);
+        if (hull is not null)
+        {
+            hull.NameOverride = "Harness hull";
+            hull.InStockOverrideText = "7";
+            await Ui.Settle(300);
+            await Ui.Wait(vm.RenderRefreshCommand.Execute().ToTask(), "drawing the posting again", 30);
+            Check.That(vm.RenderedBlocks.Any(b => b.RawText.Contains("Harness hull", StringComparison.Ordinal)), "the renamed hull is not in the posting");
+        }
+
+        // The section's materials from the market tree: the four made-up materials join it, then
+        // the ore is taken out again.
+        vm.SelectedRow = Section();
+        var items = Section()!.AllItems.Count;
+        vm.ShowMarketGroupPickerDialog = () => Task.FromResult<MarketGroupPickerResult?>(new(OnData.MarketMaterials, "Test Materials", 1));
+        await Ui.Wait(vm.AddFromMarketGroupCommand.Execute().ToTask(), "adding the materials' market group", 30);
+        await Ui.Expect(() => Section()!.AllItems.Count == items + 4, $"the section holds {Section()!.AllItems.Count} item(s) after adding the materials, not {items + 4}");
+        vm.ConfirmDelete = _ => Task.FromResult(true);
+        vm.SelectedRow = Section()!.AllItems.FirstOrDefault(i => i.TypeId == FakeWorld.Ore);
+        await Ui.Wait(vm.DeleteSelectedItemCommand.Execute().ToTask(), "taking the ore out");
+        await Ui.Expect(() => Section()!.AllItems.All(i => i.TypeId != FakeWorld.Ore), "the ore is still in the section");
+
+        // The section's prefix edited.
+        vm.ShowEditSectionDialog = _ => Task.FromResult<SectionDialogResult?>(new(
+            "Harness parts", "PART", "", "", false, "Everywhere", null, "", true, "Build", 110, null, "", "Sell", false, false));
+        await Ui.Wait(Section()!.EditCommand.Execute().ToTask(), "editing the section");
+        await Ui.Expect(() => Section() is not null, "the edited section is gone");
+
+        // Exported and imported back as a copy, its places set, then the copy deleted.
+        using var exported = new MemoryStream();
+        await vm.ExportPostingAsync(Posting()!.PostingId, exported);
+        exported.Position = 0;
+        var postings = vm.Postings.Count;
+        await vm.ImportPostingAsync(exported);
+        if (await Ui.Expect(() => vm.Postings.Count == postings + 1, $"importing the posting listed {vm.Postings.Count} posting(s), not {postings + 1}"))
+        {
+            var copy = vm.Postings.Where(p => p.PostingName.StartsWith("Harness sale", StringComparison.Ordinal)).OrderByDescending(p => p.PostingId).First();
+            Check.That(copy.PostingId != Posting()!.PostingId, "the import did not make a copy");
+            Check.That(copy.Sections.Sum(x => x.AllItems.Count) == Posting()!.Sections.Sum(x => x.AllItems.Count),
+                "the imported copy does not hold the posting's items");
+            vm.ShowPlacesDialog = _ => Task.FromResult<List<SalePostingLocation>?>(
+                [new SalePostingLocation { StationId = FakeWorld.Hub, OwnerType = "character", OwnerId = FakeWorld.AlphaId, Flag = "Hangar" }]);
+            await Ui.Wait(copy.PlacesCommand.Execute().ToTask(), "setting the copy's places");
+            await Ui.Expect(() => copy.Locations.Count == 1, $"the copy has {copy.Locations.Count} place(s), not the hub");
+            vm.ShowEditPostingDialog = _ => Task.FromResult<PostingDialogResult?>(new(
+                "Harness sale copy", "Station", FakeWorld.Hub, "Sys-Alpha I - Hub", "Market", 105, FakeWorld.Hub, "Sys-Alpha I - Hub", "Sell",
+                true, true, true, true, false, true, "", "", "", [new("Summary", "Summary", null, "", "")]));
+            await Ui.Wait(copy.EditCommand.Execute().ToTask(), "renaming the copy");
+            await Ui.Expect(() => vm.Postings.Any(p => p.PostingName == "Harness sale copy"), "the renamed copy is not listed");
+            await Ui.Wait(vm.Postings.First(p => p.PostingName == "Harness sale copy").DeleteCommand.Execute().ToTask(), "deleting the copy");
+            await Ui.Expect(() => vm.Postings.Count == postings, "the deleted copy is still listed");
+        }
+        vm.ConfirmDelete = null;
     }
 
     // ── Stores ───────────────────────────────────────────────────────────────

@@ -32,6 +32,7 @@ try
     await CalculatorChecks.RunAsync(NewWorld);
     await BuildCostChecks.RunAsync(NewWorld);
     await WorklistChecks.RunAsync(NewWorld);
+    await GeneratorChecks.RunAsync(NewWorld);
     await FulfilmentChecks.RunAsync(NewWorld);
 }
 catch (Exception ex)
