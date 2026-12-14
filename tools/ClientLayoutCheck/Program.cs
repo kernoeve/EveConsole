@@ -295,6 +295,18 @@ LayoutArea TwoClients(out string first, out string second)
     Same(plan.Panels[1].Start, PanelStart.WithConsole, "per monitor");
     Check(!plan.Panels[0].CoverTaskbar, "the taskbar stays in front by default");
     Check(plan.Panels[1].CoverTaskbar, "and moves behind on a monitor using all of itself");
+    var noCover = ClientLayoutPlanner.Build(AppliedDesktop.Read(applied.Write()), plugged, canCoverTaskbar: false);
+    Same(noCover.Placement.Monitors[1].Cells[0].Rect, new LayoutRect(3840, -230, 2560, 1292),
+        "on a desktop whose taskbar can't be covered, the work area even when set");
+    Check(!noCover.Panels[1].CoverTaskbar, "and nothing tries to cover it");
+
+    // Which desktops can cover the taskbar, and how: decided by the desktop, as it runs.
+    Same(TaskbarCover.Detect(true, false, null), TaskbarCoverWay.WindowsShell, "Windows, through its taskbar");
+    Same(TaskbarCover.Detect(false, true, "KDE"), TaskbarCoverWay.KeepAbove, "KDE Plasma keeps panels above");
+    Same(TaskbarCover.Detect(false, true, "ubuntu:GNOME"), TaskbarCoverWay.FullScreenStandIn, "GNOME, named among others, by a full screen stand-in");
+    Same(TaskbarCover.Detect(false, true, "XFCE"), TaskbarCoverWay.None, "another desktop isn't offered it");
+    Same(TaskbarCover.Detect(false, true, null), TaskbarCoverWay.None, "nor one that doesn't say");
+    Same(TaskbarCover.Detect(false, false, "KDE"), TaskbarCoverWay.None, "nor macOS");
     Same(plan.Placement.Positions["Bravo"].MonitorKey, Big, "a character's position");
     Same(plan.Placement.Positions["bravo"].MonitorKey, Big, "names match whatever the case");
     Same(plan.Placement.Positions["Alpha"].MonitorKey, Big, "one position per desktop, the first wins");

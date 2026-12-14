@@ -111,6 +111,10 @@
     <!-- Avalonia UI -->
     <PackageReference Include="Avalonia" Version="11.3.23" />
     <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <!-- D-Bus, which Avalonia already brings on Linux: named here because client layouts ask
+         KDE Plasma and KWin where their panels are drawn (Services/ClientLayouts/KdePanels.cs).
+         Managed code only; used at run time on KDE, nowhere else. Kept at Avalonia's version. -->
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
     <!-- The platform the headless worker and the Windows service run on: a dispatcher and no
          display. See Program.BuildWorkerApp — the desktop platform opens an X11 display on
          Linux, which a container or a server with no desktop does not have. -->

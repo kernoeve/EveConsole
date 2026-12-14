@@ -191,6 +191,9 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
 
                 if (now - monitorsRead >= LookAtMonitors || replan)
                 {
+                    // KDE: where its panels are drawn, read again when old, which FindMonitors
+                    // takes off the work area; a panel changed is a monitor changed, and replanned.
+                    await KdePanels.RefreshIfStaleAsync(ct).ConfigureAwait(false);
                     var current = ClientWindows.FindMonitors();
                     monitorsRead = now;
                     if (!monitors.SequenceEqual(current))
@@ -201,7 +204,7 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
                 }
                 if (replan)
                 {
-                    plan = ClientLayoutPlanner.Build(applied, monitors, UiScaleService.Scale);
+                    plan = ClientLayoutPlanner.Build(applied, monitors, UiScaleService.Scale, TaskbarCover.Available);
                     engine.UsePlan(plan.Placement);
                     // Everyone set for the same place, by each of them.
                     groups = plan.Placement.Positions

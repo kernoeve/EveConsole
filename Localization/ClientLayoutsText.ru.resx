@@ -64,6 +64,9 @@
   <data name="FullMonitor" xml:space="preserve">
     <value>Использовать весь монитор, включая место панели задач</value>
   </data>
+  <data name="FullMonitorNotHere" xml:space="preserve">
+    <value>Эта среда рабочего стола держит свою панель задач поверх всех окон, поэтому здесь макет не может занимать место панели задач. В Windows, KDE Plasma и GNOME это возможно.</value>
+  </data>
   <data name="LabelProfile" xml:space="preserve">
     <value>Профиль</value>
   </data>
@@ -329,6 +332,12 @@
   </data>
   <data name="NoticeDidNotHold" xml:space="preserve">
     <value>{0}: окно не осталось там, куда его поставили, поэтому его не трогают, пока вы не нажмёте «Применить».</value>
+  </data>
+  <data name="NoticeSizeNotAllowed" xml:space="preserve">
+    <value>{0}: окно поставлено на место, но сохранило размер {1}, а место — {2}. Оконный менеджер держит клиент в режиме «Фиксированное окно» в разрешении, заданном в игре, поэтому выберите {3} в настройках экрана игры.</value>
+  </data>
+  <data name="NoticeSizeNotAllowedNoFit" xml:space="preserve">
+    <value>{0}: окно поставлено на место, но сохранило размер {1}, а место — {2}. Оконный менеджер держит клиент в режиме «Фиксированное окно» в разрешении, заданном в игре, и ни одно разрешение игры не помещается в это место: увеличьте его.</value>
   </data>
   <data name="OtherDesktops" xml:space="preserve">
     <value>Другие компьютеры</value>

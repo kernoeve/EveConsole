@@ -64,6 +64,9 @@
   <data name="FullMonitor" xml:space="preserve">
     <value>Usar todo el monitor, incluida la zona de la barra de tareas</value>
   </data>
+  <data name="FullMonitorNotHere" xml:space="preserve">
+    <value>Este escritorio mantiene su propia barra de tareas por encima de todas las ventanas, así que aquí un diseño no puede usar la zona de la barra de tareas. En Windows, KDE Plasma y GNOME sí se puede.</value>
+  </data>
   <data name="LabelProfile" xml:space="preserve">
     <value>Perfil</value>
   </data>
@@ -329,6 +332,12 @@
   </data>
   <data name="NoticeDidNotHold" xml:space="preserve">
     <value>{0} no se ha quedado donde se colocó, así que no se toca hasta que pulses Aplicar.</value>
+  </data>
+  <data name="NoticeSizeNotAllowed" xml:space="preserve">
+    <value>{0} se ha colocado, pero ha mantenido su tamaño de {1}; su sitio es de {2}. El gestor de ventanas mantiene un cliente en modo de ventana fija en la resolución elegida en el juego, así que cámbiala a {3} en los ajustes de pantalla del juego.</value>
+  </data>
+  <data name="NoticeSizeNotAllowedNoFit" xml:space="preserve">
+    <value>{0} se ha colocado, pero ha mantenido su tamaño de {1}; su sitio es de {2}. El gestor de ventanas mantiene un cliente en modo de ventana fija en la resolución elegida en el juego, y ninguna resolución del juego cabe en ese sitio: haz el sitio más grande.</value>
   </data>
   <data name="OtherDesktops" xml:space="preserve">
     <value>Otros escritorios</value>

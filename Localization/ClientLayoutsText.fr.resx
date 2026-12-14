@@ -64,6 +64,9 @@
   <data name="FullMonitor" xml:space="preserve">
     <value>Utiliser tout l'écran, y compris l'emplacement de la barre des tâches</value>
   </data>
+  <data name="FullMonitorNotHere" xml:space="preserve">
+    <value>Ce bureau garde sa propre barre des tâches au-dessus de toutes les fenêtres : une disposition ne peut donc pas utiliser son emplacement ici. C'est possible sous Windows, KDE Plasma et GNOME.</value>
+  </data>
   <data name="LabelProfile" xml:space="preserve">
     <value>Profil</value>
   </data>
@@ -329,6 +332,12 @@
   </data>
   <data name="NoticeDidNotHold" xml:space="preserve">
     <value>{0} n'est pas resté là où il avait été placé : il n'est plus touché tant que vous n'appuyez pas sur Appliquer.</value>
+  </data>
+  <data name="NoticeSizeNotAllowed" xml:space="preserve">
+    <value>{0} a été placé mais a gardé sa taille de {1} ; sa place fait {2}. Le gestionnaire de fenêtres maintient un client en mode Fenêtre fixe à la résolution choisie dans le jeu : réglez-la sur {3} dans les paramètres d'affichage du jeu.</value>
+  </data>
+  <data name="NoticeSizeNotAllowedNoFit" xml:space="preserve">
+    <value>{0} a été placé mais a gardé sa taille de {1} ; sa place fait {2}. Le gestionnaire de fenêtres maintient un client en mode Fenêtre fixe à la résolution choisie dans le jeu, et aucune résolution du jeu ne tient dans cette place : agrandissez-la.</value>
   </data>
   <data name="OtherDesktops" xml:space="preserve">
     <value>Autres postes</value>
