@@ -293,7 +293,53 @@ internal static class X11Windows
         return [.. sizes.OrderByDescending(s => (long)s.Item1 * s.Item2)];
     }
 
+    /// <summary>
+    /// The middle of a window the window manager manages, or null for one it doesn't list: under
+    /// Wayland that includes every native Wayland window, which X can't see.
+    /// </summary>
+    public static (int X, int Y)? CenterOf(long window)
+    {
+        lock (Gate)
+        {
+            if (!Open() || window == 0 || !Longs(_root, "_NET_CLIENT_LIST").Contains(window)) return null;
+            if (!Geometry((ulong)window, out var r, out _)) return null;
+            return (r.X + r.Width / 2, r.Y + r.Height / 2);
+        }
+    }
+
     // ─── Our own windows (the panels) ──────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Exact position and size for our own window, asked as a pager would. ⚠️ Not as the window
+    /// itself: KWin keeps an application's own window out of the space its desktop panel reserves,
+    /// and a layout that covers the taskbar puts panels right there.
+    /// </summary>
+    public static void PlaceOwn(long window, LayoutRect r)
+    {
+        lock (Gate)
+        {
+            if (!Open()) return;
+            const long flags = 10 | (0xF << 8) | (2 << 12);
+            SendToRoot((ulong)window, "_NET_MOVERESIZE_WINDOW", flags, r.X, r.Y, r.Width, r.Height);
+            _ = XFlush(_display);
+        }
+    }
+
+    /// <summary>
+    /// Keeps our own window above others (_NET_WM_STATE_ABOVE), or stops. Window managers put
+    /// such windows over the desktop's panel: KWin in the panel's own layer, above it. It's how a
+    /// layout covers the taskbar on Linux, and only while that layout is in front (ClientPanelHost).
+    /// </summary>
+    public static void SetKeepAbove(long window, bool above)
+    {
+        lock (Gate)
+        {
+            if (!Open()) return;
+            // _NET_WM_STATE: 1 add or 0 remove, the state, no second state, from a pager (2).
+            SendToRoot((ulong)window, "_NET_WM_STATE", above ? 1 : 0, (long)Atom("_NET_WM_STATE_ABOVE"), 0, 2);
+            _ = XFlush(_display);
+        }
+    }
 
     /// <summary>
     /// To the top of the stack without taking focus. As a pager's request: a window manager

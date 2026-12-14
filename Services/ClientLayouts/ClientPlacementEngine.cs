@@ -330,12 +330,13 @@ public sealed class ClientPlacementEngine
         {
             foreach (var cell in monitor.Cells)
             {
-                // At its corner counts: a client the window manager keeps at its own size (see
-                // SizeNotAllowed) is in its place, and expected to stay as it is.
-                if (!SameCorner(cell.Rect, c.Last) || Holder(monitor.Key, cell.AreaId) != null) continue;
+                // ⚠️ Exactly, not at its corner: Apply uses this for a character in no group, and a
+                // client at a place's corner at another size has to be sent there to be resized.
+                // One the window manager keeps at its own size is accepted where Check sees it.
+                if (cell.Rect != c.Last || Holder(monitor.Key, cell.AreaId) != null) continue;
                 c.MonitorKey = monitor.Key;
                 c.AreaId = cell.AreaId;
-                c.Expected = c.Last;
+                c.Expected = cell.Rect;
                 return;
             }
         }

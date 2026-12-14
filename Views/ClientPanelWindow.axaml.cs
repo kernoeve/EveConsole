@@ -383,12 +383,15 @@ public partial class ClientPanelWindow : Window
     {
         if (OperatingSystem.IsLinux())
         {
-            // X11 has no minimum height to get round, so Avalonia's own position and size do it,
-            // converted from its units back to the layout's pixels.
+            // X11 has no minimum height to get round. Avalonia is told the size in its own units,
+            // so it lays out for it; the window manager is asked for the exact pixels as a pager,
+            // since it keeps a window placing itself out of the taskbar's space, which a layout
+            // covering the taskbar uses (X11Windows.PlaceOwn).
             var scale = RenderScaling;
-            Position = new PixelPoint(_rect.X, _rect.Y);
             Width = _rect.Width / scale;
             Height = _rect.Height / scale;
+            if (TryGetPlatformHandle()?.Handle is { } own) X11Windows.PlaceOwn(own.ToInt64(), _rect);
+            else Position = new PixelPoint(_rect.X, _rect.Y);
             return;
         }
         if (!OperatingSystem.IsWindows() || TryGetPlatformHandle()?.Handle is not { } handle) return;

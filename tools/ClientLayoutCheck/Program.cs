@@ -1397,13 +1397,13 @@ ClientPlacementEngine Engine(out LayoutRect cell1, out LayoutRect cell2, out Lay
     Same(step.Moves.Single().Handle, 2L, "its cell stays held: a new client goes elsewhere");
 }
 {
-    // Already running at a cell's corner at its own size when the app starts: it holds that cell.
-    var e = Engine(out var c1, out var c2, out _);
-    var kept = new LayoutRect(c1.X, c1.Y, 800, 600);
-    Same(e.Step([At(1, "EVE", kept)], now).Moves.Count, 0, "a client already running isn't moved");
-    var step = e.Step([At(1, "EVE", kept), At(2, "EVE", opening)], now.AddSeconds(1));
-    Same(step.Moves.Single(), new ClientMove(2, c2), "and the cell at its corner is taken");
-    Same(e.Step([At(1, "EVE", kept), At(2, "EVE", c2)], now.AddSeconds(2)).Notices.Count, 0, "nor is it taken for a hand moving it");
+    // Apply with a character in no group, at its place's corner at another size (the layout's
+    // place grew): it is sent there, so it is resized, not taken as already in place.
+    var e = Engine(out var c1, out _, out _);
+    var smaller = new LayoutRect(c1.X, c1.Y, c1.Width, c1.Height - 44);
+    e.Step([], now);
+    var step = e.Apply([At(1, "EVE - Nobody", smaller)], now.AddSeconds(1));
+    Same(step.Moves.Single(), new ClientMove(1, c1), "it's sent to the whole of its place");
 }
 {
     // Minimized: Windows parks it far off screen, which says nothing.

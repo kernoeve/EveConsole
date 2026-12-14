@@ -49,6 +49,16 @@ public sealed class ClientPanelHost
     private bool _reconcilePosted;
     private readonly DispatcherTimer _reconcileAgain;
 
+    /// <summary>
+    /// Linux: monitors whose layout is in front, so their panels are kept above the desktop's
+    /// panel when the layout covers the taskbar. In front from a client there coming to the front
+    /// or a panel there being clicked, until another window takes the front there.
+    /// </summary>
+    private readonly HashSet<string> _layoutInFront = [];
+
+    /// <summary>Linux: what each panel was last told about keeping above, so only changes are sent.</summary>
+    private readonly Dictionary<long, bool> _keptAbove = [];
+
     public ClientPanelHost(ClientLayoutService service, AppErrorLogger errorLogger)
     {
         _errorLogger = errorLogger;
@@ -110,6 +120,8 @@ public sealed class ClientPanelHost
         if (window.TryGetPlatformHandle()?.Handle is not { } handle) return;
         _panels.Remove(handle.ToInt64());
         _marked.Remove(handle.ToInt64());
+        // A hidden X window loses its state, so a panel shown again is told afresh.
+        _keptAbove.Remove(handle.ToInt64());
     }
 
     private void UpdateClients(IReadOnlyCollection<ClientOnMonitor> wanted)
@@ -126,6 +138,7 @@ public sealed class ClientPanelHost
         ScheduleReconcile();
         if (newHere)
         {
+            _layoutInFront.Add(inFront.MonitorKey);
             _focus.Foreground(front);
             BringPanelsForward(inFront.MonitorKey);
         }
@@ -191,7 +204,47 @@ public sealed class ClientPanelHost
         // X11: KWin marks a panel as wanting attention whenever it refuses it focus, not only when
         // it is first shown, and every such click or raise comes through here.
         if (OperatingSystem.IsLinux())
+        {
             foreach (var panel in _panels.Keys) X11Windows.ClearAttention(panel);
+            ApplyKeepAbove();
+        }
+    }
+
+    /// <summary>
+    /// Linux's taskbar cover: there is no taskbar to tell, as on Windows, and each desktop's panel
+    /// decides for itself. Window managers do put a window kept above over their panel, so a
+    /// covering monitor's panels are kept above while its layout is in front, and not otherwise:
+    /// kept above for good, they would sit over every other program there.
+    ///
+    /// <para>⚠️ Panels only. Clients stay where they are in the stack, beneath the desktop's panel:
+    /// keeping a client above would be setting something on its window. A client reaching into the
+    /// taskbar's space has that part covered by the desktop's panel.</para>
+    /// </summary>
+    private void ApplyKeepAbove()
+    {
+        foreach (var gone in _keptAbove.Keys.Where(h => !_panels.ContainsKey(h)).ToList()) _keptAbove.Remove(gone);
+        foreach (var (handle, panel) in _panels)
+        {
+            var want = panel.Cover && _layoutInFront.Contains(panel.Monitor);
+            if (_keptAbove.TryGetValue(handle, out var was) && was == want) continue;
+            X11Windows.SetKeepAbove(handle, want);
+            _keptAbove[handle] = want;
+        }
+    }
+
+    /// <summary>
+    /// Linux: a window came to the front. A client takes its monitor's layout to the front; a panel
+    /// changes nothing; anything else takes the front from the layout on its own monitor, or from
+    /// every layout when X can't say where it is (a native Wayland window).
+    /// </summary>
+    private void NoteFront(long window)
+    {
+        if (_clients.TryGetValue(window, out var client)) { _layoutInFront.Add(client.MonitorKey); return; }
+        if (_panels.ContainsKey(window)) return;
+        if (X11Windows.CenterOf(window) is not { } middle) { _layoutInFront.Clear(); return; }
+        foreach (var (key, bounds) in _monitors)
+            if (middle.X >= bounds.X && middle.X < bounds.Right && middle.Y >= bounds.Y && middle.Y < bounds.Bottom)
+                _layoutInFront.Remove(key);
     }
 
     /// <summary>
@@ -227,6 +280,7 @@ public sealed class ClientPanelHost
 
     private void ForegroundChanged(long window)
     {
+        if (OperatingSystem.IsLinux()) NoteFront(window);
         // At once, not posted behind whatever the UI is busy with: a client clicked while the main
         // window was in front has to lose the taskbar now. Then again shortly, for anything that
         // settles after (see ScheduleReconcile).
@@ -272,6 +326,7 @@ public sealed class ClientPanelHost
     /// <summary>A panel was clicked.</summary>
     private void BringMonitorForward(string monitor)
     {
+        _layoutInFront.Add(monitor);
         var lowest = BringPanelsForward(monitor)?.TryGetPlatformHandle()?.Handle;
         // The layout now over whatever of ours was in front there: the taskbar steps aside again.
         ScheduleReconcile();
@@ -332,5 +387,7 @@ public sealed class ClientPanelHost
         foreach (var window in _windows.Values) window.Close();
         _windows.Clear();
         _marked.Clear();
+        _keptAbove.Clear();
+        _layoutInFront.Clear();
     }
 }
