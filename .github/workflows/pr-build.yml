@@ -159,6 +159,13 @@ jobs:
       - name: Fitting check
         run: dotnet run --project tools/FittingCheck/FittingCheck.csproj -c Release
 
+      # ⚠️ Do the app's background services still do their work? A game log line the rules no longer
+      # read, a chat channel kept that nobody named, the same message stored twice, or a log cut short
+      # leaving its intel behind all look like a quiet evening. A made-up EVE logs folder and the
+      # made-up web, nothing of this computer's own.
+      - name: Services check
+        run: dotnet run --project tools/ServicesCheck/ServicesCheck.csproj -c Release
+
       # ⚠️ Does a Buy listing that takes only what is needed still ask for the right amount? Open
       # offers left out of the need, the figures shown when the posting hides them, or a change of
       # need the site never hears of. Constructed figures: no database, no site, no mail.
@@ -423,8 +430,8 @@ jobs:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
         run: dotnet run --project tools/IntelCheck/IntelCheck.csproj -c Release
 
-      # The alarm, map and fitting checks again on Linux: the alarm loop's timers, the sound player's absence and
-      # the scheduler's clock differ by platform, and the checks are quick.
+      # The alarm, map, fitting and services checks again on Linux: the alarm loop's timers, the sound player's absence,
+      # the scheduler's clock and the way a folder lists its files differ by platform, and the checks are quick.
       - name: Alarm check on Linux
         run: dotnet run --project tools/AlarmCheck/AlarmCheck.csproj -c Release
 
@@ -433,6 +440,9 @@ jobs:
 
       - name: Fitting check on Linux
         run: dotnet run --project tools/FittingCheck/FittingCheck.csproj -c Release
+
+      - name: Services check on Linux
+        run: dotnet run --project tools/ServicesCheck/ServicesCheck.csproj -c Release
 
   # ── macOS ──────────────────────────────────────────────────────────────────────────
   #

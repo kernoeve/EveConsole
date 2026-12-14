@@ -74,9 +74,13 @@ public static partial class ChatLogRules
 
         // Trailing parts are date, time and (usually) character id. Channel names may
         // themselves contain underscores, so strip from the right.
-        var drop = 0;
-        if (parts.Length >= 3 && long.TryParse(parts[^1], out _)) drop = 3;
-        else if (parts.Length >= 2)                               drop = 2;
+        // ⚠️ Known by the date and time's own shape. A trailing number alone was once taken for the
+        // character id, so an older log without one ("Local_20261130_201500") kept its whole name
+        // as the channel, matched no channel named in Settings, and was never imported.
+        static bool Digits(string s, int n) => s.Length == n && s.All(char.IsAsciiDigit);
+        var drop = parts.Length >= 4 && Digits(parts[^3], 8) && Digits(parts[^2], 6) && long.TryParse(parts[^1], out _) ? 3
+                 : parts.Length >= 3 && Digits(parts[^2], 8) && Digits(parts[^1], 6) ? 2
+                 : 0;
 
         return drop > 0 && parts.Length > drop
             ? string.Join('_', parts[..^drop])
