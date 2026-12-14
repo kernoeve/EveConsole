@@ -191,10 +191,13 @@ internal static class WineHelpers
         /// </summary>
         private readonly BlockingCollection<string> _requests = new(boundedCapacity: 32);
 
+        private readonly Thread _writer;
+
         private Helper(Process process)
         {
             _process = process;
-            new Thread(Write) { IsBackground = true, Name = "Wine placement helper" }.Start();
+            _writer = new Thread(Write) { IsBackground = true, Name = "Wine placement helper" };
+            _writer.Start();
         }
 
         private void Write()
@@ -259,20 +262,35 @@ internal static class WineHelpers
             catch (InvalidOperationException) { return false; }   // stopped meanwhile
         }
 
-        /// <summary>Its input closed, it exits by itself; stopped outright if it hasn't shortly after.</summary>
+        /// <summary>
+        /// Its input closed, it exits by itself; stopped outright if it hasn't shortly after.
+        /// ⚠️ Its input is only touched once the writer is done with it. Process input is a
+        /// synchronized writer, so closing it waits for a write in progress, and a writer stuck on a
+        /// full pipe (a stalled Wine, the case the queue is for) would have held this, and the app's
+        /// exit, for good. Such a helper is killed first instead, which breaks the pipe and frees it.
+        /// </summary>
         public void Dispose()
         {
             _requests.CompleteAdding();
+            var drained = _writer.Join(500);
             try
             {
-                _process.StandardInput.Close();
-                if (!_process.WaitForExit(2000)) _process.Kill();
+                if (drained)
+                {
+                    _process.StandardInput.Close();
+                    if (!_process.WaitForExit(2000)) _process.Kill();
+                }
+                else
+                {
+                    _process.Kill();
+                    _writer.Join(1000);
+                }
             }
             catch (IOException) { }
             catch (InvalidOperationException) { }
             catch (System.ComponentModel.Win32Exception) { }
             _process.Dispose();
-            _requests.Dispose();
+            if (drained || !_writer.IsAlive) _requests.Dispose();
         }
     }
 }
