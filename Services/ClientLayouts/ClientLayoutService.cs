@@ -102,7 +102,8 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
         try { await loop.ConfigureAwait(false); }
         catch (OperationCanceledException) { }
         cts.Dispose();
-        if (OperatingSystem.IsLinux()) WineHelpers.StopAll();
+        // Off the UI thread: each helper may take a moment to go (WineHelpers.StopAll).
+        if (OperatingSystem.IsLinux()) await Task.Run(WineHelpers.StopAll).ConfigureAwait(false);
         DeviceIdentity.ReleasePlacement();
         PanelsChanged?.Invoke([]);
         ClientsChanged?.Invoke([]);

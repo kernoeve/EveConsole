@@ -51,9 +51,18 @@ public partial class DatabasePasswordDialog : Window
         Close();
     }
 
-    private void OnTryAgain(object? sender, RoutedEventArgs e)
+    private async void OnTryAgain(object? sender, RoutedEventArgs e)
     {
-        var why = AppConfig.PostgresPasswordUnreadable();
+        // ⚠️ Off the UI thread, as at startup: asking the keyring runs secret-tool, and a locked
+        // keyring may wait on its own unlock prompt. The buttons wait with it.
+        RetryButton.IsEnabled = UseButton.IsEnabled = QuitButton.IsEnabled = false;
+        SecretUnreadable why;
+        try { why = await Task.Run(AppConfig.PostgresPasswordUnreadable); }
+        finally
+        {
+            RetryButton.IsEnabled = QuitButton.IsEnabled = true;
+            UseButton.IsEnabled = !string.IsNullOrEmpty(PasswordBox.Text);
+        }
         if (why == SecretUnreadable.None)
         {
             CarryOn = true;

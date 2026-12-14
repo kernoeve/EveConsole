@@ -260,8 +260,19 @@ public static class SecretStore
                 using var proc = Process.Start(psi);
                 if (proc is not null)
                 {
-                    proc.StandardOutput.ReadToEnd();
-                    answers = proc.WaitForExit(5000) && proc.ExitCode == 0;
+                    // ⚠️ Read as it comes, not to the end first: ReadToEnd waits for the tool to
+                    // close its output, so a keyring that takes the call and never answers held
+                    // startup and the settings screen for good, the time limit never reached.
+                    proc.OutputDataReceived += (_, _) => { };
+                    proc.ErrorDataReceived += (_, _) => { };
+                    proc.BeginOutputReadLine();
+                    proc.BeginErrorReadLine();
+                    if (proc.WaitForExit(5000)) answers = proc.ExitCode == 0;
+                    else
+                    {
+                        try { proc.Kill(); } catch (InvalidOperationException) { }
+                        answers = false;
+                    }
                 }
             }
             catch { answers = false; }

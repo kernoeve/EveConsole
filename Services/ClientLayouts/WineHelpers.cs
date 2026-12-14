@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Diagnostics;
 
 namespace EveConsole.Services.ClientLayouts;
@@ -35,23 +36,14 @@ internal static class WineHelpers
     private static string HelperPath => Path.Combine(AppContext.BaseDirectory, "wine", "EveConsole.WinePlacement.exe");
 
     /// <summary>Starts the helper for a client's prefix if it isn't running, so a move doesn't wait on Wine.</summary>
-    public static void Prepare(int pid)
-    {
-        lock (Gate) _ = HelperFor(pid);
-    }
+    public static void Prepare(int pid) => _ = HelperFor(pid);
 
     /// <summary>
     /// Asks a client's helper for a position and size. False if it has none, and the window
     /// manager's move is all there is. Doesn't wait for the answer.
     /// </summary>
-    public static bool TryMove(int pid, long xWindow, LayoutRect r)
-    {
-        lock (Gate)
-        {
-            if (HelperFor(pid) is not { } helper) return false;
-            return helper.Send($"move {xWindow} {r.X} {r.Y} {r.Width} {r.Height}");
-        }
-    }
+    public static bool TryMove(int pid, long xWindow, LayoutRect r) =>
+        HelperFor(pid) is { } helper && helper.Send($"move {xWindow} {r.X} {r.Y} {r.Width} {r.Height}");
 
     /// <summary>Clients gone: their helpers stay for others in the same prefix, and exit with the app.</summary>
     public static void Forget(IEnumerable<int> gone)
@@ -65,41 +57,67 @@ internal static class WineHelpers
         get { lock (Gate) return [.. ByProcess.Keys]; }
     }
 
+    /// <summary>
+    /// Every helper stopped. ⚠️ Off the lock and side by side: each may take up to two seconds to
+    /// go, and placement must not wait on that. Call it off the UI thread (ClientLayoutService.StopAsync).
+    /// </summary>
     public static void StopAll()
     {
+        List<Helper> stopping;
         lock (Gate)
         {
-            foreach (var helper in Running.Values) helper.Dispose();
+            stopping = [.. Running.Values];
             Running.Clear();
             ByProcess.Clear();
             Failed.Clear();
         }
+        Parallel.ForEach(stopping, helper => helper.Dispose());
     }
 
+    /// <summary>
+    /// The client's helper, started if need be. ⚠️ Only the bookkeeping under the lock: reading the
+    /// client's process and starting Wine happen outside it, so one slow Wine holds up nobody else.
+    /// Two asking at once may both start one; the second to finish stops its own and uses the first.
+    /// </summary>
     private static Helper? HelperFor(int pid)
     {
         if (pid <= 0) return null;
-        if (ByProcess.TryGetValue(pid, out var known))
+        lock (Gate)
         {
-            if (known is null) return null;
-            if (Running.TryGetValue(known, out var running) && running.IsAlive) return running;
-            Running.Remove(known);
+            if (ByProcess.TryGetValue(pid, out var known))
+            {
+                if (known is null) return null;
+                if (Running.TryGetValue(known, out var running) && running.IsAlive) return running;
+                Running.Remove(known);
+            }
         }
 
         var wine = WineOf(pid);
-        ByProcess[pid] = wine?.Key;
-        if (wine is null || !File.Exists(HelperPath)) return null;
-        if (Running.TryGetValue(wine.Key, out var shared) && shared.IsAlive) return shared;
-        if (Failed.TryGetValue(wine.Key, out var at) && DateTime.UtcNow - at < RetryAfter) return null;
-
-        var helper = Helper.Start(wine, HelperPath);
-        if (helper is null)
+        lock (Gate)
         {
-            Failed[wine.Key] = DateTime.UtcNow;
-            return null;
+            ByProcess[pid] = wine?.Key;
+            if (wine is null || !File.Exists(HelperPath)) return null;
+            if (Running.TryGetValue(wine.Key, out var shared) && shared.IsAlive) return shared;
+            if (Failed.TryGetValue(wine.Key, out var at) && DateTime.UtcNow - at < RetryAfter) return null;
         }
-        Running[wine.Key] = helper;
-        return helper;
+
+        var started = Helper.Start(wine, HelperPath);
+        Helper? first;
+        lock (Gate)
+        {
+            if (started is null)
+            {
+                Failed[wine.Key] = DateTime.UtcNow;
+                return null;
+            }
+            if (!Running.TryGetValue(wine.Key, out first) || !first.IsAlive)
+            {
+                Running[wine.Key] = started;
+                return started;
+            }
+        }
+        started.Dispose();
+        return first;
     }
 
     /// <summary>How to run a program alongside a client: its Wine, and the environment that names its prefix.</summary>
@@ -166,7 +184,33 @@ internal static class WineHelpers
     {
         private readonly Process _process;
 
-        private Helper(Process process) => _process = process;
+        /// <summary>
+        /// Requests waiting to be written, by a thread of the helper's own. ⚠️ So a helper that has
+        /// stalled (a Wine hung or still loading, its input pipe full) holds up nobody: a request is
+        /// only ever queued, and one that doesn't fit is dropped, the window manager's move done anyway.
+        /// </summary>
+        private readonly BlockingCollection<string> _requests = new(boundedCapacity: 32);
+
+        private Helper(Process process)
+        {
+            _process = process;
+            new Thread(Write) { IsBackground = true, Name = "Wine placement helper" }.Start();
+        }
+
+        private void Write()
+        {
+            try
+            {
+                foreach (var request in _requests.GetConsumingEnumerable())
+                {
+                    _process.StandardInput.WriteLine(request);
+                    _process.StandardInput.Flush();
+                }
+            }
+            catch (IOException) { }                 // it went away
+            catch (ObjectDisposedException) { }     // stopped while writing
+            catch (InvalidOperationException) { }
+        }
 
         public bool IsAlive
         {
@@ -207,30 +251,28 @@ internal static class WineHelpers
             catch (InvalidOperationException) { return null; }
         }
 
+        /// <summary>Queued, never waited on; false if it has gone or is too far behind.</summary>
         public bool Send(string request)
         {
-            if (!IsAlive) return false;
-            try
-            {
-                _process.StandardInput.WriteLine(request);
-                _process.StandardInput.Flush();
-                return true;
-            }
-            catch (IOException) { return false; }
-            catch (InvalidOperationException) { return false; }
+            if (!IsAlive || _requests.IsAddingCompleted) return false;
+            try { return _requests.TryAdd(request); }
+            catch (InvalidOperationException) { return false; }   // stopped meanwhile
         }
 
         /// <summary>Its input closed, it exits by itself; stopped outright if it hasn't shortly after.</summary>
         public void Dispose()
         {
+            _requests.CompleteAdding();
             try
             {
                 _process.StandardInput.Close();
                 if (!_process.WaitForExit(2000)) _process.Kill();
             }
+            catch (IOException) { }
             catch (InvalidOperationException) { }
             catch (System.ComponentModel.Win32Exception) { }
             _process.Dispose();
+            _requests.Dispose();
         }
     }
 }
