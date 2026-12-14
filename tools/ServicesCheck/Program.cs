@@ -26,6 +26,7 @@ using Microsoft.Extensions.DependencyInjection;
 //    · text in other people's formats: a long Slack post cut into parts that each stand whole,
 //      an EVE mail body's markup and links, the item lists players paste
 //    · the Game Log and Chat Log screens: rows shown, filtered, and filters changed mid-load
+//    · Data Retention: each sweep either side of its window, the old rules carried over, the daily run
 //    · the database file's upkeep on made-up SQLite files: what each table costs, a shrink, a
 //      move, a damaged file found, set aside and restored from a backup, backups taken and pruned
 //
@@ -70,6 +71,7 @@ try
     await Section("text formats", TextChecks.RunAsync);
     await Section("log viewers", () => LogViewerChecks.RunAsync(world));
     await Section("database files", () => DatabaseFileChecks.RunAsync(world));
+    await Section("data retention", () => RetentionChecks.RunAsync(world));
 
     await Task.Delay(500);   // the error logger writes on a task of its own
     if (Environment.GetEnvironmentVariable("SERVICESCHECK_SHOW_LOG") == "1")
