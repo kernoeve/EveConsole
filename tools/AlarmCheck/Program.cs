@@ -26,6 +26,7 @@ using Microsoft.Extensions.DependencyInjection;
 //    · EVERY action an alarm defines run for each firing, on the worker and on the client: the
 //      alert row, the sound, the dialog, the voice, the agent; the placeholders; acknowledging
 //    · the agent's manage_alarms tool and the export and import of alarms and tasks
+//    · the Alarms screen: every check's form, an alarm made, opened, changed, exported, imported
 //    · the scheduler: when a weekly, monthly, yearly or interval task is due, across months,
 //      leap years and the PC's own time zone and its daylight-saving changes, a missed run after
 //      the PC slept, and a task run through the service on a clock of the check's own
@@ -54,6 +55,7 @@ try
     await ConditionChecks.RunAsync(world);
     await RunnerChecks.RunAsync(world);
     await ServiceChecks.RunAsync(world);
+    await ScreenChecks.RunAsync(world);
     await ScheduleChecks.RunAsync(world);
 
     // What the app logged along the way: each one a scenario's own doing, or a fault to look at.
