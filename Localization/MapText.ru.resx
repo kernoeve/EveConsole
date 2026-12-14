@@ -856,9 +856,6 @@
   <data name="TypeNumbered" xml:space="preserve">
     <value>Тип {0}</value>
   </data>
-  <data name="StatusStructures" xml:space="preserve">
-    <value>Сооружений: {0}.</value>
-  </data>
   <data name="StatusLoadFailed" xml:space="preserve">
     <value>Не удалось загрузить: {0}</value>
   </data>

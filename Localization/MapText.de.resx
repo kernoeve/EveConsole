@@ -844,9 +844,6 @@
   <data name="TypeNumbered" xml:space="preserve">
     <value>Typ {0}</value>
   </data>
-  <data name="StatusStructures" xml:space="preserve">
-    <value>{0} Struktur(en).</value>
-  </data>
   <data name="StatusLoadFailed" xml:space="preserve">
     <value>Laden fehlgeschlagen: {0}</value>
   </data>

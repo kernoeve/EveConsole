@@ -61,6 +61,12 @@ try
     var planner  = world.Get<JumpPlannerService>();
     var stats    = world.Get<MapStatsService>();
     var prefs    = world.Get<AppPreferencesService>();
+
+    // The rest of the map tool, Corp Structures and the Structure Browser: seeded and resolved here.
+    await MapToolChecks.SeedAsync(world);
+    var parts = MapToolChecks.Resolve(world);
+    await ScreenChecks.SeedAsync(world);
+    var screens = ScreenChecks.Resolve(world);
     using (var session = Avalonia.Headless.HeadlessUnitTestSession.StartNew(typeof(Headless)))
     {
         // A run that throws on the UI thread is reported, not left waiting; one that hangs ends.
@@ -79,6 +85,16 @@ try
             finally { tool?.Dispose(); }
             return 0;
         }, limit.Token);
+
+        using var screensLimit = new CancellationTokenSource(TimeSpan.FromMinutes(4));
+        await session.Dispatch(async () =>
+        {
+            try { await MapToolChecks.RunAsync(parts); }
+            catch (Exception ex) { Checks.Fail("the map tool checks", ex.ToString()); }
+            try { await ScreenChecks.RunAsync(screens); }
+            catch (Exception ex) { Checks.Fail("the structure screens", ex.ToString()); }
+            return 0;
+        }, screensLimit.Token);
     }
 
     // What the app logged along the way: each one a scenario's own doing, or a fault to look at.

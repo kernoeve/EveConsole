@@ -964,8 +964,9 @@ public class StructureBrowserViewModel : ReactiveObject
             }).ToList();
 
             BuildFilters();
+            // The status is the filter's: how many are shown, and how many are hidden as unknown.
+            // A bare total here wrote over it, so the hidden ones went unmentioned until a filter changed.
             ApplyFilters();
-            Status = string.Format(MapText.StatusStructures, _all.Count);
         }
         catch (Exception ex) { Status = string.Format(MapText.StatusLoadFailed, ex.Message); }
         finally { Busy = false; }

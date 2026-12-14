@@ -1124,10 +1124,6 @@
     <value>Type {0}</value>
     <comment>An item type whose name is not known. {0} is its type ID.</comment>
   </data>
-  <data name="StatusStructures" xml:space="preserve">
-    <value>{0} structure(s).</value>
-    <comment>Structure Browser status line. {0} is how many structures.</comment>
-  </data>
   <data name="StatusLoadFailed" xml:space="preserve">
     <value>Load failed: {0}</value>
     <comment>Structure Browser status line. {0} is the error.</comment>
