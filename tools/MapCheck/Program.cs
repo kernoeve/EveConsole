@@ -67,6 +67,7 @@ try
     var parts = MapToolChecks.Resolve(world);
     await ScreenChecks.SeedAsync(world);
     var screens = ScreenChecks.Resolve(world);
+    await TradeChecks.SeedAsync(world);
     using (var session = Avalonia.Headless.HeadlessUnitTestSession.StartNew(typeof(Headless)))
     {
         // A run that throws on the UI thread is reported, not left waiting; one that hangs ends.
@@ -93,6 +94,8 @@ try
             catch (Exception ex) { Checks.Fail("the map tool checks", ex.ToString()); }
             try { await ScreenChecks.RunAsync(screens); }
             catch (Exception ex) { Checks.Fail("the structure screens", ex.ToString()); }
+            try { await TradeChecks.RunAsync(); }
+            catch (Exception ex) { Checks.Fail("trade opportunities", ex.ToString()); }
             return 0;
         }, screensLimit.Token);
     }
