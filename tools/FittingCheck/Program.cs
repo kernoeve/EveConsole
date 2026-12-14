@@ -33,6 +33,7 @@ using Microsoft.Extensions.DependencyInjection;
 //    · the tool as the screen drives it (headless Avalonia): finder, ring, drops, tabs, EFT, saving
 //      here and in the game, opening fits and ships, boosters
 //    · a sale posting's places picker: the tree, containers named by ESI, the filter, places picked
+//    · a contracted haul's cargo: volumes, the ship's limit, lines edited, a list pasted from the game
 //
 //  One line per failure, then "Fitting check: N check(s), M failure(s)." Exit code 0 when clean.
 //  Every name here is invented.
@@ -82,6 +83,8 @@ try
             catch (Exception ex) { Checks.Fail("the tool checks", ex.ToString()); }
             try { await PlacesChecks.RunAsync(world, esi); }
             catch (Exception ex) { Checks.Fail("the places picker", ex.ToString()); }
+            try { await CargoChecks.RunAsync(world); }
+            catch (Exception ex) { Checks.Fail("a haul's cargo", ex.ToString()); }
             return 0;
         }, limit.Token);
     }
