@@ -668,6 +668,8 @@ public sealed class MumbleAudioDevices : IDisposable
     private static (int Index, SoundServer.Device? Server) Resolve(string saved, bool input)
     {
         if (SoundServer.Find(saved, input) is { } server) return (-1, server);
+        // No choice, or one that has gone: the server's default, shared, where there is a server.
+        if (SoundServer.Default(input) is { } shared) return (-1, shared);
         if (saved.Length > 0)
             foreach (var d in Devices(input))
                 if (d.Name == saved) return (d.Index, null);

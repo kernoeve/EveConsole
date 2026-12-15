@@ -29,7 +29,12 @@ public static class SoundServer
     private static readonly object Gate = new();
     private static List<Device>? _inputs;
     private static List<Device>? _outputs;
-    private static bool? _available;
+    private static bool _available;
+    private static DateTime _checkedAt = DateTime.MinValue;
+
+    /// <summary>A server not found is looked for again after this: it may start after the app, or pactl may have
+    /// failed once. Found, it is kept.</summary>
+    private static readonly TimeSpan RecheckAfter = TimeSpan.FromSeconds(30);
 
     /// <summary>
     /// The server's microphones (input) or speakers (output), as last read; read now if never read or
@@ -48,6 +53,13 @@ public static class SoundServer
             return input ? _inputs! : _outputs!;
         }
     }
+
+    /// <summary>
+    /// The server's own default device (ALSA's pulse plugin with no device named), for no choice or a device that has
+    /// gone. Null where there is no server to use. ⚠️ Not PortAudio's default, which is a raw ALSA device on some
+    /// systems: one program's at a time, which is what this class is here to avoid.
+    /// </summary>
+    public static Device? Default(bool input) => Usable() && Devices(input).Count > 0 ? new Device("", "", "pulse") : null;
 
     /// <summary>
     /// The server's device for a saved choice: by its name, or a raw device saved before this ("HyperX QuadCast S: USB
@@ -115,18 +127,22 @@ public static class SoundServer
 
     /// <summary>
     /// Linux, a real PortAudio (not the checks' made-up one) with ALSA's pulse plugin in its list, and a server
-    /// answering pactl. Decided once: a desktop session doesn't gain or lose its sound server while the app runs.
+    /// answering pactl. Once found, kept: a desktop session doesn't lose its sound server while the app runs. Not
+    /// found, looked for again after <see cref="RecheckAfter"/>, so a server started after the app is still used.
     /// </summary>
     private static bool Usable()
     {
         if (!OperatingSystem.IsLinux() || PortAudioHost.ForChecks is not null) return false;
-        if (_available is { } known) return known;
-        if (!PortAudioHost.EnsureInitialized()) return false;   // not decided: it may start later
+        if (_available) return true;
+        if (DateTime.UtcNow - _checkedAt < RecheckAfter) return false;
+        if (!PortAudioHost.EnsureInitialized()) return false;
         var plugin = PortAudioHost.DeviceInfos().Any(d => d.Info.name == "pulse");
         lock (Gate)
         {
-            _available ??= plugin && Read("sources").Count > 0;
-            return _available.Value;
+            if (_available) return true;
+            _checkedAt = DateTime.UtcNow;
+            _available = plugin && Read("sources").Count > 0;
+            return _available;
         }
     }
 
@@ -163,7 +179,10 @@ public static class SoundServer
         return found;
     }
 
-    /// <summary>pactl's output, or null: not installed, no server, or no answer within 3 seconds.</summary>
+    /// <summary>
+    /// pactl's output, or null: not installed, no server, or no answer within a second. ⚠️ Short: the device lists
+    /// are read on the UI thread as settings open. A server answers in milliseconds; only a hung one waits this long.
+    /// </summary>
     private static string? Pactl(params string[] args)
     {
         try
@@ -179,7 +198,7 @@ public static class SoundServer
             if (process is null) return null;
             var output = process.StandardOutput.ReadToEndAsync();
             _ = process.StandardError.ReadToEndAsync();
-            if (!process.WaitForExit(3000))
+            if (!process.WaitForExit(1000))
             {
                 try { process.Kill(); } catch (InvalidOperationException) { }
                 return null;

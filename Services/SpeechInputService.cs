@@ -355,7 +355,8 @@ public sealed partial class SpeechInputService : IDisposable
             {
                 StreamParameters inputParams;
                 var free = IntPtr.Zero;
-                if (!string.IsNullOrEmpty(_microphoneDeviceName) && SoundServer.Find(_microphoneDeviceName, input: true) is { } server)
+                // On Linux the sound server's device, shared: the one chosen, or its default for none or one gone.
+                if ((SoundServer.Find(_microphoneDeviceName, input: true) ?? SoundServer.Default(input: true)) is { } server)
                     inputParams = SoundServer.Parameters(server, SampleFormat.Int16, out free);
                 else
                 {

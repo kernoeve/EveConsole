@@ -66,8 +66,16 @@ internal static class X11Windows
         catch (EntryPointNotFoundException) { return false; }
     }
 
-    /// <summary>The window watch's connections, whose errors are ours to ignore too.</summary>
+    /// <summary>The app's other X connections (the window watch, the talk keys), whose errors are ours to ignore too.</summary>
     private static readonly System.Collections.Concurrent.ConcurrentDictionary<IntPtr, byte> WatchDisplays = [];
+
+    /// <summary>
+    /// Errors on this connection are expected and ignored, until <see cref="StopIgnoringErrorsOn"/>: the talk keys'
+    /// grabs, refused where the desktop holds a combination (BadAccess).
+    /// </summary>
+    internal static void IgnoreErrorsOn(IntPtr display) => WatchDisplays[display] = 0;
+
+    internal static void StopIgnoringErrorsOn(IntPtr display) => WatchDisplays.TryRemove(display, out _);
 
     /// <summary>
     /// Ignores errors on our own connections; hands anyone else's to the handler that was there.

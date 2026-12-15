@@ -636,12 +636,15 @@ public sealed class GlobalHotkeyService : IDisposable
             return;
         }
 
+        // The grabs below are refused for combinations the desktop holds; those errors are expected, not news.
+        ClientLayouts.X11Windows.IgnoreErrorsOn(display);
         var root    = XDefaultRootWindow(display);
         var keycode = XKeysymToKeycode(display, keysym);
         if (keycode == 0)
         {
             System.Diagnostics.Debug.WriteLine($"[Hotkey/Linux] XKeysymToKeycode returned 0 for keysym 0x{keysym:X}.");
             _ = XCloseDisplay(display);
+            ClientLayouts.X11Windows.StopIgnoringErrorsOn(display);
             return;
         }
 
@@ -721,6 +724,7 @@ public sealed class GlobalHotkeyService : IDisposable
             foreach (var mods in ModifierCombinations())
                 _ = XUngrabKey(display, grab.Keycode, mods, grab.Root);
             _ = XCloseDisplay(display);
+            ClientLayouts.X11Windows.StopIgnoringErrorsOn(display);
         }
     }
 }
