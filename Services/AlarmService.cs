@@ -52,6 +52,29 @@ public sealed class AlarmService : ReactiveObject
     /// <summary>One evaluation pass at a time — the timer loop and a trigger must not overlap.</summary>
     private readonly SemaphoreSlim _passGate = new(1, 1);
 
+    /// <summary>
+    /// Saves the pass's bookkeeping (last checked, last error) for every alarm still there.
+    /// ⚠️ The Alarms tab and the agent's manage_alarms delete an alarm without waiting for a pass,
+    /// so one can go while a pass holds it. Its update then touched no row, the whole save failed,
+    /// every other alarm's bookkeeping went with it, and the error log said the tick had failed.
+    /// The rows that are gone are dropped and the rest saved.
+    /// </summary>
+    private static async Task SaveSkippingDeletedAsync(AppDbContext db, CancellationToken ct)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                await db.SaveChangesAsync(ct);
+                return;
+            }
+            catch (DbUpdateConcurrencyException ex) when (attempt < 5 && ex.Entries.Count > 0)
+            {
+                foreach (var entry in ex.Entries) entry.State = EntityState.Detached;
+            }
+        }
+    }
+
     /// <summary>Next-due times, kept in memory so a tick costs nothing when nothing is due.</summary>
     private readonly Dictionary<long, DateTimeOffset> _nextDue = [];
 
@@ -362,7 +385,7 @@ public sealed class AlarmService : ReactiveObject
                 _nextDue[alarm.Id] = now.AddSeconds(Math.Max(MinPollSeconds, alarm.PollSeconds));
         }
 
-        await db.SaveChangesAsync(ct);
+        await SaveSkippingDeletedAsync(db, ct);
 
         if (fired > 0)
         {

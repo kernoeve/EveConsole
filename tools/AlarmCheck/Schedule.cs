@@ -301,8 +301,11 @@ internal static class ScheduleChecks
         Check("calendar: a month of days, with the daily task on them",
             cal.IsMonth && cal.MonthCells.Count >= 28 && cal.MonthCells.Count(c => c.Chips.Any(x => x.Name == "Daily")) >= 1, $"{cal.MonthCells.Count}");
         Check("calendar: a task switched off is not shown", cal.MonthCells.All(c => c.Chips.All(x => x.Name != "Off")));
-        var chip = cal.MonthCells.SelectMany(c => c.Chips).FirstOrDefault(x => x.Name == "Often");
-        Check("calendar: a task many times a day is one chip with a count", chip is { CountText.Length: > 0, IsAlert: true }, chip?.CountText ?? "(none)");
+        // ⚠️ A day with several runs in it, not the first day shown: today may have one run left (the
+        // check failed at 23:56, when the next run was already tomorrow), and one run has no count.
+        var chip = cal.MonthCells.SelectMany(c => c.Chips).FirstOrDefault(x => x.Name == "Often" && x.CountText.Length > 0);
+        Check("calendar: a task many times a day is one chip with a count",
+              chip is { IsAlert: true } && cal.MonthCells.All(c => c.Chips.Count(x => x.Name == "Often") <= 1), chip?.CountText ?? "(none)");
         chip?.OpenCommand.Execute().Subscribe();
         Check("calendar: a chip opens its task", opened.Contains(2));
         var title = cal.Title;
