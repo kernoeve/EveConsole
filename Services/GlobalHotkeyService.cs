@@ -643,8 +643,9 @@ public sealed class GlobalHotkeyService : IDisposable
         if (keycode == 0)
         {
             System.Diagnostics.Debug.WriteLine($"[Hotkey/Linux] XKeysymToKeycode returned 0 for keysym 0x{keysym:X}.");
-            _ = XCloseDisplay(display);
+            // ⚠️ Before closing: once closed, the address can be another connection's, and its entry would go.
             ClientLayouts.X11Windows.StopIgnoringErrorsOn(display);
+            _ = XCloseDisplay(display);
             return;
         }
 
@@ -723,8 +724,9 @@ public sealed class GlobalHotkeyService : IDisposable
         {
             foreach (var mods in ModifierCombinations())
                 _ = XUngrabKey(display, grab.Keycode, mods, grab.Root);
-            _ = XCloseDisplay(display);
+            // ⚠️ Before closing: once closed, the address can be another connection's, and its entry would go.
             ClientLayouts.X11Windows.StopIgnoringErrorsOn(display);
+            _ = XCloseDisplay(display);
         }
     }
 }

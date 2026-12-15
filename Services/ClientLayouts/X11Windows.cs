@@ -638,8 +638,9 @@ internal static class X11Windows
                     }
                     else if (e.atom == stacking) restacked();
                 }
-                _ = XCloseDisplay(display);
+                // ⚠️ Before closing: once closed, the address can be another connection's, and its entry would go.
                 WatchDisplays.TryRemove(display, out _);
+                _ = XCloseDisplay(display);
             })
             { IsBackground = true, Name = "X11 window watch" };
             _thread.Start();
