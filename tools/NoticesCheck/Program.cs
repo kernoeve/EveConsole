@@ -204,10 +204,14 @@ static class Program
         var files = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);   // licenses/ name -> text
         var noticeNames = new Dictionary<string, string>();                              // squeezed text -> file name
 
+        // ⚠️ The runtime's notices are shared only with the runtime's, never with a package's. The runtime pack is
+        // whichever patch the building SDK brings, and one patch's notices can be word for word a package's: on CI that
+        // folded Microsoft.Extensions.Http's notices into the runtime's file while a machine with an older SDK kept them
+        // apart, and the check failed on CI with no package changed. A package's file now depends on the packages alone.
         string NoticeFile(string owner, string path)
         {
             var text = Normalise(File.ReadAllText(path));
-            var key = Regex.Replace(text, @"\s+", " ");
+            var key = (owner == RuntimeOwner ? "runtime|" : "package|") + Regex.Replace(text, @"\s+", " ");
             if (noticeNames.TryGetValue(key, out var existing)) return existing;
             var ext = Path.GetExtension(path).ToLowerInvariant();
             var name = $"{LicensesDir}/{owner}-{Path.GetFileNameWithoutExtension(path)}{(ext.Length == 0 ? ".txt" : ext)}";
