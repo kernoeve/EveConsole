@@ -197,6 +197,47 @@ public static class AppConfig
         catch { return c.PostgresConnection; }
     }
 
+    /// <summary>
+    /// Why the saved database password can't be read here, or <see cref="SecretUnreadable.None"/>.
+    /// For startup to ask for it, rather than connect without one and show the server's "no
+    /// password" error, which says nothing of the keyring it is waiting on.
+    ///
+    /// <para>⚠️ Reads the password to find out: a locked keyring may ask to be unlocked here, which
+    /// is the moment it should, before anything connects.</para>
+    /// </summary>
+    public static SecretUnreadable PostgresPasswordUnreadable()
+    {
+        if (EnvConnection is not null || AppRuntime.IsService) return SecretUnreadable.None;
+        var c = Load();
+        if (string.IsNullOrWhiteSpace(c.PostgresConnection) || !SecretStore.IsProtected(c.PostgresPassword))
+            return SecretUnreadable.None;
+        return SecretStore.Unprotect(c.PostgresPassword) is not null
+            ? SecretUnreadable.None
+            : SecretStore.WhyUnreadable(c.PostgresPassword);
+    }
+
+    /// <summary>The saved server, as "host:port/database", for saying whose password it is.</summary>
+    public static string PostgresServerName()
+    {
+        try
+        {
+            var b = new Npgsql.NpgsqlConnectionStringBuilder(Load().PostgresConnection ?? "");
+            return $"{b.Host}:{b.Port}/{b.Database}";
+        }
+        catch { return ""; }
+    }
+
+    /// <summary>
+    /// A new database password for the saved server, kept as <see cref="SetDbBackend"/> keeps one:
+    /// in the platform's store where it answers, as typed where it doesn't (and said so).
+    /// </summary>
+    public static void SetPostgresPassword(string password)
+    {
+        var c = Load();
+        c.PostgresPassword = SecretStore.Protect(password, "postgres");
+        Save(c);
+    }
+
     /// <summary>How the password is being held, for the settings screen to state.</summary>
     public static SecretProtection PostgresPasswordProtection =>
         SecretStore.IsProtected(Load().PostgresPassword)

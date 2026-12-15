@@ -65,7 +65,12 @@ public static class ClientLayoutPlanner
     /// assigned there simply has no position for now.
     /// </summary>
     /// <param name="scale">The UI scale, which docked sizes are multiplied by (see <see cref="ClientLayoutCalculator.Calculate"/>).</param>
-    public static DesktopPlan Build(AppliedDesktop applied, IReadOnlyList<DesktopMonitor> monitors, double scale = 1)
+    /// <param name="canCoverTaskbar">
+    /// False where this desktop won't let a layout cover its taskbar (<see cref="TaskbarCover"/>):
+    /// a monitor set to use all of itself keeps to its work area instead, so nothing is laid out
+    /// under the desktop's panel. Its setting is kept, for a desktop where it can.
+    /// </param>
+    public static DesktopPlan Build(AppliedDesktop applied, IReadOnlyList<DesktopMonitor> monitors, double scale = 1, bool canCoverTaskbar = true)
     {
         var placement = new List<PlacementMonitor>();
         var panels = new List<MonitorPanels>();
@@ -76,10 +81,11 @@ public static class ClientLayoutPlanner
             var monitor = monitors.FirstOrDefault(m => m.Key == saved.HardwareKey);
             if (monitor == null) continue;
 
-            var space = saved.FullMonitor ? monitor.Bounds : monitor.Work;
+            var full = saved.FullMonitor && canCoverTaskbar;
+            var space = full ? monitor.Bounds : monitor.Work;
             var result = ClientLayoutCalculator.Calculate(ClientLayoutJson.Read(saved.Definition), space, scale);
             placement.Add(new PlacementMonitor(monitor.Key, monitor.Bounds, result.Clients));
-            panels.Add(new MonitorPanels(monitor.Key, monitor.Bounds, saved.PanelStart, [.. result.Panels.Where(p => !AllHole(p))], saved.FullMonitor));
+            panels.Add(new MonitorPanels(monitor.Key, monitor.Bounds, saved.PanelStart, [.. result.Panels.Where(p => !AllHole(p))], full));
 
             foreach (var cell in result.Clients)
             {

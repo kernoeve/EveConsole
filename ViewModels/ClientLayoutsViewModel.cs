@@ -577,9 +577,15 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
     }
 
     private bool _monitorFull;
+
+    /// <summary>
+    /// The monitor's "use the full monitor" setting, as the checkbox shows it: off on a desktop
+    /// where it can't apply (<see cref="CanCoverTaskbar"/>), whatever is saved. ⚠️ The saved
+    /// setting itself (<c>_monitorFull</c>) is kept and saved as it was, for a desktop where it can.
+    /// </summary>
     public bool MonitorFull
     {
-        get => _monitorFull;
+        get => _monitorFull && CanCoverTaskbar;
         set
         {
             if (_monitorFull == value) return;
@@ -587,6 +593,20 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
             SaveMonitorSoon();
         }
     }
+
+    /// <summary>
+    /// Whether this desktop lets a layout use the whole monitor (see <see cref="TaskbarCover"/>).
+    /// Where it doesn't, the setting can't be changed and a note says why, and layouts keep to the
+    /// work area. A monitor's saved setting is kept and shown, for a desktop where it can.
+    /// </summary>
+    public static bool CanCoverTaskbar => TaskbarCover.Available;
+
+    /// <summary>For the note beside the setting where <see cref="CanCoverTaskbar"/> is false.</summary>
+    public static bool CannotCoverTaskbar => !TaskbarCover.Available;
+
+    /// <summary>What the editor lays out in: the whole monitor only where the taskbar can be covered.</summary>
+    private static LayoutRect SpaceOf(DesktopMonitor monitor, bool fullMonitor) =>
+        fullMonitor && CanCoverTaskbar ? monitor.Bounds : monitor.Work;
 
     // ---- The layout being edited ----
 
@@ -1350,7 +1370,7 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
 
     private void ShowCells(DesktopMonitor monitor, ClientLayoutMonitor? row, int number)
     {
-        var result = ClientLayoutCalculator.Calculate(_monitorLayout!.Root, _monitorFull ? monitor.Bounds : monitor.Work, UiScaleService.Scale);
+        var result = ClientLayoutCalculator.Calculate(_monitorLayout!.Root, SpaceOf(monitor, _monitorFull), UiScaleService.Scale);
         var candidates = Candidates();
         for (var i = 0; i < result.Clients.Count; i++)
         {
@@ -1397,7 +1417,7 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
         {
             var row = _monitorRows.FirstOrDefault(r => r.HardwareKey == monitor.Key);
             var layout = Layouts.FirstOrDefault(l => l.Id == row?.LayoutId);
-            var space = row?.FullMonitor == true ? monitor.Bounds : monitor.Work;
+            var space = SpaceOf(monitor, row?.FullMonitor == true);
             items.Add(new MonitorMapItem(monitor.Key, MonitorLabel(monitor, number), monitor.Bounds,
                 layout == null ? null : ClientLayoutCalculator.Calculate(layout.Root, space, UiScaleService.Scale),
                 monitor.Key == _selectedMonitorKey));
@@ -1425,6 +1445,16 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
     private static string Describe(ClientLayoutNotice notice)
     {
         var who = notice.Character ?? ClientLayoutsText.NoticeAClient;
+        if (notice is { Kind: PlacementNoticeKind.SizeNotAllowed, Wanted: { } wanted, Got: { } got })
+        {
+            static string Size(int width, int height) => string.Format(CultureInfo.CurrentCulture, ClientLayoutsText.CanvasSize, width, height);
+            var sizeText = notice.Suggested is { } fits
+                ? string.Format(CultureInfo.CurrentCulture, ClientLayoutsText.NoticeSizeNotAllowed, who,
+                    Size(got.Width, got.Height), Size(wanted.Width, wanted.Height), Size(fits.Width, fits.Height))
+                : string.Format(CultureInfo.CurrentCulture, ClientLayoutsText.NoticeSizeNotAllowedNoFit, who,
+                    Size(got.Width, got.Height), Size(wanted.Width, wanted.Height));
+            return string.Format(CultureInfo.CurrentCulture, "{0:t}  ", notice.At) + sizeText;
+        }
         var text = notice.Kind switch
         {
             PlacementNoticeKind.NotFixedWindow => ClientLayoutsText.NoticeNotFixed,
@@ -1924,7 +1954,7 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
             {
                 var saved = _monitorRows.FirstOrDefault(r => r.HardwareKey == monitor.Key);
                 if (saved?.LayoutId != id) continue;
-                var result = ClientLayoutCalculator.Calculate(row.Root, saved.FullMonitor ? monitor.Bounds : monitor.Work, UiScaleService.Scale);
+                var result = ClientLayoutCalculator.Calculate(row.Root, SpaceOf(monitor, saved.FullMonitor), UiScaleService.Scale);
                 foreach (var warning in Describe(result, MonitorLabel(monitor, number))) LayoutWarnings.Add(warning);
             }
         }

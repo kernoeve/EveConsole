@@ -323,6 +323,16 @@ static partial class Use
         await Ui.Expect(() => !vm.IsTop10Loading && vm.TopRatters.Count > 0, "the top ten did not load", 30);
         Check.Equal(string.Join(", ", Ranked("bounty_prizes", j => j.SecondPartyId)), string.Join(", ", vm.TopRatters.Select(r => r.CharacterName)), "the month's top ratters");
         Check.Equal(string.Join(", ", Ranked("industry_job_tax", j => j.FirstPartyId)), string.Join(", ", vm.TopIndustry.Select(r => r.CharacterName)), "the month's top industry");
+        // ⚠️ Read again until the kill is there, for up to a minute. The corporation's kill reaches the
+        // database when polling gets to it, and this screen was first loaded by the pass that opens
+        // every tool: when polling got there after that, as on every afternoon run on 2026-12-14
+        // (the kill list polled at 19:35, the screen loaded at 19:34), the lists were the ones
+        // loaded before it and this failed on data the database by then held.
+        for (var tries = 0; tries < 12 && !vm.TopKillers.Any(k => k.CharacterName == "Pilot Alpha"); tries++)
+        {
+            await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the corporation's activity again", 30);
+            await Ui.Until(() => vm.TopKillers.Any(k => k.CharacterName == "Pilot Alpha"), 5);
+        }
         Check.That(vm.TopKillers.Any(k => k.CharacterName == "Pilot Alpha"), $"Pilot Alpha's kill is not in the top killers: {string.Join(", ", vm.TopKillers.Select(k => k.CharacterName))}");
         Check.That(vm.KillCharRows.FirstOrDefault(k => k.CharacterName == "Pilot Alpha") is { KillsRaw: 1, LossesRaw: 0 },
             $"Pilot Alpha's kills and losses: {string.Join(", ", vm.KillCharRows.Select(k => $"{k.CharacterName} {k.KillsRaw}/{k.LossesRaw}"))}");

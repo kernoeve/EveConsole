@@ -32,9 +32,19 @@ public enum PlacementNoticeKind
 
     /// <summary>A move we asked for never arrived, or something changed it straight after.</summary>
     MoveDidNotHold,
+
+    /// <summary>
+    /// The client went to its place but kept its own size. On Linux the window manager holds a
+    /// fixed-window client to the resolution set in the game (Wine makes its minimum and maximum
+    /// size that), so only the game's settings can change it. The client stays placed.
+    /// </summary>
+    SizeNotAllowed,
 }
 
-public readonly record struct PlacementNotice(PlacementNoticeKind Kind, long Handle, string? Character);
+/// <param name="Wanted">For <see cref="PlacementNoticeKind.SizeNotAllowed"/>: the size of its place.</param>
+/// <param name="Got">For <see cref="PlacementNoticeKind.SizeNotAllowed"/>: the size it kept.</param>
+public readonly record struct PlacementNotice(PlacementNoticeKind Kind, long Handle, string? Character,
+    LayoutRect? Wanted = null, LayoutRect? Got = null);
 
 public sealed class PlacementStep
 {
@@ -71,6 +81,9 @@ public sealed class ClientPlacementEngine
         public bool LeftAlone;
         public bool NotFixed;
         public bool Noted;
+
+        /// <summary>Told it kept its own size, for this size of place: once, not on every move.</summary>
+        public LayoutRect? SizeNoted;
     }
 
     private readonly Dictionary<long, Tracked> _clients = [];
@@ -213,6 +226,17 @@ public sealed class ClientPlacementEngine
             if (w.Rect == sent) { c.Sent = null; return; }
             if (now - c.SentAt < MoveTimeout) return;
             c.Sent = null;
+            // ⚠️ Only once a move has had its time: the corner can arrive before the size does.
+            if (SameCorner(w.Rect, sent))
+            {
+                // Placed, at the size the window manager allows: that is where it now belongs,
+                // so it isn't taken for a hand moving it.
+                c.Expected = w.Rect;
+                if (c.SizeNoted == sent) return;
+                c.SizeNoted = sent;
+                step.Notices.Add(new PlacementNotice(PlacementNoticeKind.SizeNotAllowed, w.Handle, CharacterIn(w.Title), sent, w.Rect));
+                return;
+            }
             LetGo(w, c, step, PlacementNoticeKind.MoveDidNotHold);
             return;
         }
@@ -306,6 +330,9 @@ public sealed class ClientPlacementEngine
         {
             foreach (var cell in monitor.Cells)
             {
+                // ⚠️ Exactly, not at its corner: Apply uses this for a character in no group, and a
+                // client at a place's corner at another size has to be sent there to be resized.
+                // One the window manager keeps at its own size is accepted where Check sees it.
                 if (cell.Rect != c.Last || Holder(monitor.Key, cell.AreaId) != null) continue;
                 c.MonitorKey = monitor.Key;
                 c.AreaId = cell.AreaId;
@@ -332,6 +359,8 @@ public sealed class ClientPlacementEngine
             if (cell.AreaId == areaId) return cell.Rect;
         return null;
     }
+
+    private static bool SameCorner(LayoutRect a, LayoutRect b) => a.X == b.X && a.Y == b.Y;
 
     /// <summary>A window belongs to the monitor its middle is on.</summary>
     private static bool Contains(LayoutRect monitor, LayoutRect window)

@@ -64,6 +64,9 @@
   <data name="FullMonitor" xml:space="preserve">
     <value>使用整个显示器，包括任务栏所在的区域</value>
   </data>
+  <data name="FullMonitorNotHere" xml:space="preserve">
+    <value>此桌面会让自己的任务栏始终显示在所有窗口之上，因此布局在这里无法使用任务栏所在的区域。在 Windows、KDE Plasma 和 Xfce 上可以使用。</value>
+  </data>
   <data name="LabelProfile" xml:space="preserve">
     <value>方案</value>
   </data>
@@ -329,6 +332,12 @@
   </data>
   <data name="NoticeDidNotHold" xml:space="preserve">
     <value>{0} 没有停留在摆放的位置，因此在你按下“应用”之前不会再调整。</value>
+  </data>
+  <data name="NoticeSizeNotAllowed" xml:space="preserve">
+    <value>{0} 已摆放到位，但保持了 {1} 的大小；它的位置是 {2}。窗口管理器会让“固定窗口”模式的客户端保持游戏中设置的分辨率，因此请在游戏的显示设置中将其设为 {3}。</value>
+  </data>
+  <data name="NoticeSizeNotAllowedNoFit" xml:space="preserve">
+    <value>{0} 已摆放到位，但保持了 {1} 的大小；它的位置是 {2}。窗口管理器会让“固定窗口”模式的客户端保持游戏中设置的分辨率，而游戏的分辨率都放不进这个位置：请把位置调大。</value>
   </data>
   <data name="OtherDesktops" xml:space="preserve">
     <value>其他电脑</value>

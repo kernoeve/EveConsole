@@ -32,6 +32,7 @@ public sealed class ForegroundWatch : IDisposable
     private readonly WinEventProc _foreground;    // kept: Windows holds only a pointer to them
     private readonly WinEventProc _restacked;
     private readonly List<IntPtr> _hooks = [];
+    private IDisposable? _x11;
 
     public ForegroundWatch(Action<long> changed, Action? restacked = null)
     {
@@ -43,6 +44,19 @@ public sealed class ForegroundWatch : IDisposable
         {
             if (objectId == 0 && childId == 0) restacked?.Invoke();
         };
+        if (OperatingSystem.IsLinux())
+        {
+            // X reports to a thread of its own; the reports are handed to the thread that made this
+            // watch, as Windows does by its message loop.
+            var ui = SynchronizationContext.Current;
+            void OnUi(Action report)
+            {
+                if (ui is null) report();
+                else ui.Post(_ => report(), null);
+            }
+            _x11 = X11Windows.Watch(window => OnUi(() => changed(window)), () => { if (restacked is not null) OnUi(restacked); });
+            return;
+        }
         if (!OperatingSystem.IsWindows()) return;
 
         Hook(EVENT_SYSTEM_FOREGROUND, EVENT_SYSTEM_FOREGROUND, _foreground, 0);
@@ -67,10 +81,15 @@ public sealed class ForegroundWatch : IDisposable
         if (hook != IntPtr.Zero) _hooks.Add(hook);
     }
 
-    public static long Current => OperatingSystem.IsWindows() ? GetForegroundWindow().ToInt64() : 0;
+    public static long Current =>
+        OperatingSystem.IsWindows() ? GetForegroundWindow().ToInt64()
+        : OperatingSystem.IsLinux() ? X11Windows.ActiveWindow()
+        : 0;
 
     public void Dispose()
     {
+        _x11?.Dispose();
+        _x11 = null;
         foreach (var hook in _hooks) UnhookWinEvent(hook);
         _hooks.Clear();
     }

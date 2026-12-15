@@ -295,6 +295,43 @@ LayoutArea TwoClients(out string first, out string second)
     Same(plan.Panels[1].Start, PanelStart.WithConsole, "per monitor");
     Check(!plan.Panels[0].CoverTaskbar, "the taskbar stays in front by default");
     Check(plan.Panels[1].CoverTaskbar, "and moves behind on a monitor using all of itself");
+    var noCover = ClientLayoutPlanner.Build(AppliedDesktop.Read(applied.Write()), plugged, canCoverTaskbar: false);
+    Same(noCover.Placement.Monitors[1].Cells[0].Rect, new LayoutRect(3840, -230, 2560, 1292),
+        "on a desktop whose taskbar can't be covered, the work area even when set");
+    Check(!noCover.Panels[1].CoverTaskbar, "and nothing tries to cover it");
+
+    // A monitor's identity on Linux, from its EDID: the same whichever session or driver names its connector.
+    static byte[] Edid(string maker, int product, uint serialNumber, string? serialText)
+    {
+        var e = new byte[128];
+        new byte[] { 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00 }.CopyTo(e, 0);
+        var m = ((maker[0] - '@') << 10) | ((maker[1] - '@') << 5) | (maker[2] - '@');
+        (e[8], e[9], e[10], e[11]) = ((byte)(m >> 8), (byte)m, (byte)product, (byte)(product >> 8));
+        BitConverter.GetBytes(serialNumber).CopyTo(e, 12);
+        if (serialText is not null)
+        {
+            e[75] = 0xFF;   // the second descriptor (72), tag 0xFF: the serial as text
+            System.Text.Encoding.ASCII.GetBytes((serialText + "\n").PadRight(13)).CopyTo(e, 77);
+        }
+        return e;
+    }
+    Same(MonitorIdentity.FromEdid(Edid("DEL", 0xA0B1, 0x12345678, "ABC123")), "DEL-A0B1-ABC123", "maker, model and the serial's text");
+    Same(MonitorIdentity.FromEdid(Edid("DEL", 0xA0B1, 0x12345678, null)), "DEL-A0B1-12345678", "the serial's number where there's no text");
+    Same(MonitorIdentity.FromEdid(Edid("IOC", 0x7790, 0, null)), "IOC-7790", "maker and model where there's no serial");
+    Same(MonitorIdentity.FromEdid(Edid("IOC", 0x9077, 0, "0000000000000")), "IOC-9077", "a serial of zeros is no serial");
+    var notEdid = Edid("DEL", 1, 0, null); notEdid[0] = 1;
+    Same(MonitorIdentity.FromEdid(notEdid), null, "not an EDID");
+    Same(MonitorIdentity.FromEdid([]), null, "nothing at all");
+
+    // Which desktops can cover the taskbar, and how: decided by the desktop, as it runs.
+    Same(TaskbarCover.Detect(true, false, null), TaskbarCoverWay.WindowsShell, "Windows, through its taskbar");
+    Same(TaskbarCover.Detect(false, true, "KDE"), TaskbarCoverWay.KeepAbove, "KDE Plasma keeps panels above");
+    Same(TaskbarCover.Detect(false, true, "ubuntu:GNOME"), TaskbarCoverWay.None, "nor GNOME, whose top bar keeps its space");
+    Same(TaskbarCover.Detect(false, true, "ubuntu:KDE"), TaskbarCoverWay.KeepAbove, "KDE named among others");
+    Same(TaskbarCover.Detect(false, true, "XFCE"), TaskbarCoverWay.DockWhileInFront, "Xfce makes panels docks while in front");
+    Same(TaskbarCover.Detect(false, true, "X-Cinnamon"), TaskbarCoverWay.None, "another desktop isn't offered it");
+    Same(TaskbarCover.Detect(false, true, null), TaskbarCoverWay.None, "nor one that doesn't say");
+    Same(TaskbarCover.Detect(false, false, "KDE"), TaskbarCoverWay.None, "nor macOS");
     Same(plan.Placement.Positions["Bravo"].MonitorKey, Big, "a character's position");
     Same(plan.Placement.Positions["bravo"].MonitorKey, Big, "names match whatever the case");
     Same(plan.Placement.Positions["Alpha"].MonitorKey, Big, "one position per desktop, the first wins");
@@ -1376,6 +1413,34 @@ ClientPlacementEngine Engine(out LayoutRect cell1, out LayoutRect cell2, out Lay
     Same(step.Moves.Count, 0, "it's never sent again");
     Same(step.Notices.Single().Kind, PlacementNoticeKind.MoveDidNotHold, "it's reported");
     Same(e.Step([At(1, "EVE", opening)], now.AddMinutes(1)).Notices.Count, 0, "once");
+}
+{
+    // Linux: the window manager keeps a fixed-window client at the game's resolution. At its
+    // cell's corner at its own size, it is placed and stays placed, told once why; not let go.
+    var e = Engine(out var c1, out _, out _);
+    e.Step([], now);
+    e.Step([At(1, "EVE", opening)], now);
+    var kept = new LayoutRect(c1.X, c1.Y, opening.Width, opening.Height);
+    var step = e.Step([At(1, "EVE", kept)], now.AddSeconds(1));
+    Same(step.Notices.Count, 0, "not decided while the move has its time (on Windows the size can come after the corner)");
+    step = e.Step([At(1, "EVE", kept)], now + ClientPlacementEngine.MoveTimeout);
+    var notice = step.Notices.Single();
+    Same(notice.Kind, PlacementNoticeKind.SizeNotAllowed, "a size it kept is reported as that");
+    Same(notice.Wanted, (LayoutRect?)c1, "with the size of its place");
+    Same(notice.Got, (LayoutRect?)kept, "and the size it kept");
+    step = e.Step([At(1, "EVE", kept)], now.AddMinutes(1));
+    Same(step.Notices.Count + step.Moves.Count, 0, "then it stays placed, without a word more");
+    step = e.Step([At(1, "EVE - Alpha", kept), At(2, "EVE", opening)], now.AddMinutes(2));
+    Same(step.Moves.Single().Handle, 2L, "its cell stays held: a new client goes elsewhere");
+}
+{
+    // Apply with a character in no group, at its place's corner at another size (the layout's
+    // place grew): it is sent there, so it is resized, not taken as already in place.
+    var e = Engine(out var c1, out _, out _);
+    var smaller = new LayoutRect(c1.X, c1.Y, c1.Width, c1.Height - 44);
+    e.Step([], now);
+    var step = e.Apply([At(1, "EVE - Nobody", smaller)], now.AddSeconds(1));
+    Same(step.Moves.Single(), new ClientMove(1, c1), "it's sent to the whole of its place");
 }
 {
     // Minimized: Windows parks it far off screen, which says nothing.

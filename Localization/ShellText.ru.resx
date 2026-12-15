@@ -256,6 +256,33 @@
   <data name="TitleEveConsoleDatabaseProblem" xml:space="preserve">
     <value>EVE Console — проблема с базой данных</value>
   </data>
+  <data name="DbPasswordHeading" xml:space="preserve">
+    <value>Не удаётся прочитать пароль базы данных</value>
+  </data>
+  <data name="DbPasswordNoKeyring" xml:space="preserve">
+    <value>Пароль для {0} хранится в связке ключей рабочего стола, но в этом сеансе связка ключей не запущена. Запустите её и нажмите «Повторить» или введите пароль ниже.</value>
+  </data>
+  <data name="DbPasswordKeyringDidNotGive" xml:space="preserve">
+    <value>Пароль для {0} хранится в связке ключей рабочего стола, но связка ключей его не выдала: возможно, она заблокирована, запрос отклонён или запись удалена. Разблокируйте её и нажмите «Повторить» или введите пароль ниже.</value>
+  </data>
+  <data name="DbPasswordProtectedElsewhere" xml:space="preserve">
+    <value>Сохранённый пароль для {0} защищён для другой учётной записи или другого компьютера, поэтому прочитать его здесь нельзя. Введите его ниже.</value>
+  </data>
+  <data name="DbPasswordLabel" xml:space="preserve">
+    <value>Пароль</value>
+  </data>
+  <data name="DbPasswordKeptNote" xml:space="preserve">
+    <value>Хранится в защищённом виде, где этот компьютер это позволяет, иначе как введён; что именно — видно в настройках.</value>
+  </data>
+  <data name="DbPasswordTryAgain" xml:space="preserve">
+    <value>Повторить</value>
+  </data>
+  <data name="DbPasswordUse" xml:space="preserve">
+    <value>Использовать этот пароль</value>
+  </data>
+  <data name="DbPasswordStillUnreadable" xml:space="preserve">
+    <value>По-прежнему не удаётся прочитать.</value>
+  </data>
   <data name="TheDatabaseCouldNotBe" xml:space="preserve">
     <value>Не удалось открыть базу данных</value>
   </data>
