@@ -180,14 +180,22 @@ public static class SoundServer
     }
 
     /// <summary>
+    /// Where pactl is, by full path: never looked up through PATH, which another program could put first. The usual
+    /// places, and NixOS's. Null when it is in none of them, and then the sound server isn't used.
+    /// </summary>
+    private static readonly string? PactlPath =
+        new[] { "/usr/bin/pactl", "/bin/pactl", "/usr/local/bin/pactl", "/run/current-system/sw/bin/pactl" }.FirstOrDefault(File.Exists);
+
+    /// <summary>
     /// pactl's output, or null: not installed, no server, or no answer within a second. ⚠️ Short: the device lists
     /// are read on the UI thread as settings open. A server answers in milliseconds; only a hung one waits this long.
     /// </summary>
     private static string? Pactl(params string[] args)
     {
+        if (PactlPath is not { } pactl) return null;
         try
         {
-            var info = new ProcessStartInfo("pactl")
+            var info = new ProcessStartInfo(pactl)
             {
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,

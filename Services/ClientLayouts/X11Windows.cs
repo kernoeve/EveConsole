@@ -93,7 +93,7 @@ internal static class X11Windows
         catch (Exception) { return 0; }
     }
 
-    private static unsafe int CallPrevious(IntPtr handler, IntPtr display, IntPtr error) =>
+    private static unsafe int CallPrevious(IntPtr handler, IntPtr display, IntPtr error) => // NOSONAR - the only way to call a native function pointer as itself: as a delegate it came back as Avalonia's own, which no cast fits, and that crash is what this replaces
         ((delegate* unmanaged[Cdecl]<IntPtr, IntPtr, int>)handler)(display, error);
 
     // ─── Clients ───────────────────────────────────────────────────────────────────────────
