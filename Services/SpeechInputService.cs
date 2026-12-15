@@ -114,6 +114,10 @@ public sealed partial class SpeechInputService : IDisposable
             // reason to press it is that the hardware changed.
             _usableDevices = null;
 
+            // On Linux, the sound server's microphones, which are shared (see SoundServer).
+            var server = SoundServer.Devices(input: true, reread: true);
+            if (server.Count > 0) return [.. server.Select(d => d.Name)];
+
             var kept = new List<string>();
             foreach (var name in UsableInputDevices()
                                  .GroupBy(d => d.Name, StringComparer.Ordinal)
@@ -349,21 +353,31 @@ public sealed partial class SpeechInputService : IDisposable
             if (!EnsurePortAudioInit()) return false;
             try
             {
-                int device = ResolveDeviceIndex();
-                if (device < 0) return false;
-
-                if (!PortAudioHost.TryDeviceInfo(device, out var info)) return false;
-                var inputParams = new StreamParameters
+                StreamParameters inputParams;
+                var free = IntPtr.Zero;
+                if (!string.IsNullOrEmpty(_microphoneDeviceName) && SoundServer.Find(_microphoneDeviceName, input: true) is { } server)
+                    inputParams = SoundServer.Parameters(server, SampleFormat.Int16, out free);
+                else
                 {
-                    device                    = device,
-                    channelCount              = 1,
-                    sampleFormat              = SampleFormat.Int16,
-                    suggestedLatency          = info.defaultLowInputLatency,
-                    hostApiSpecificStreamInfo = IntPtr.Zero,
-                };
+                    int device = ResolveDeviceIndex();
+                    if (device < 0) return false;
+
+                    if (!PortAudioHost.TryDeviceInfo(device, out var info)) return false;
+                    inputParams = new StreamParameters
+                    {
+                        device                    = device,
+                        channelCount              = 1,
+                        sampleFormat              = SampleFormat.Int16,
+                        suggestedLatency          = info.defaultLowInputLatency,
+                        hostApiSpecificStreamInfo = IntPtr.Zero,
+                    };
+                }
 
                 _callbackDelegate = RecordCallback;
-                IAudioStream? stream = PortAudioHost.Open(inputParams, null, SampleRate, FramesPerBuffer, _callbackDelegate);
+                IAudioStream? stream;
+                // ⚠️ A server device's name block is freed once the stream is open: PortAudio reads it then.
+                try   { stream = PortAudioHost.Open(inputParams, null, SampleRate, FramesPerBuffer, _callbackDelegate); }
+                finally { SoundServer.Free(free); }
                 try { stream.Start(); }
                 catch { PortAudioHost.Close(ref stream, abort: true); throw; }
                 _stream = stream;

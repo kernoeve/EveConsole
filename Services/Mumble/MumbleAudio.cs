@@ -653,17 +653,58 @@ public sealed class MumbleAudioDevices : IDisposable
         return kept;
     }
 
-    public static IReadOnlyList<string> InputNames() => [.. Devices(true).Select(d => d.Name)];
-    public static IReadOnlyList<string> OutputNames() => [.. Devices(false).Select(d => d.Name)];
+    public static IReadOnlyList<string> InputNames() => Names(true);
+    public static IReadOnlyList<string> OutputNames() => Names(false);
 
-    private static int Resolve(string saved, bool input)
+    /// <summary>On Linux the sound server's devices, read again now, which are shared (see <see cref="SoundServer"/>);
+    /// PortAudio's own list where there is none.</summary>
+    private static IReadOnlyList<string> Names(bool input)
     {
+        var server = SoundServer.Devices(input, reread: true);
+        return server.Count > 0 ? [.. server.Select(d => d.Name)] : [.. Devices(input).Select(d => d.Name)];
+    }
+
+    /// <summary>The device a saved name means: one of the sound server's, or PortAudio's by index.</summary>
+    private static (int Index, SoundServer.Device? Server) Resolve(string saved, bool input)
+    {
+        if (SoundServer.Find(saved, input) is { } server) return (-1, server);
         if (saved.Length > 0)
             foreach (var d in Devices(input))
-                if (d.Name == saved) return d.Index;
+                if (d.Name == saved) return (d.Index, null);
 
         // A device unplugged since it was chosen falls back rather than leaving the person silent.
-        return input ? PortAudioHost.DefaultInputDevice : PortAudioHost.DefaultOutputDevice;
+        return (input ? PortAudioHost.DefaultInputDevice : PortAudioHost.DefaultOutputDevice, null);
+    }
+
+    /// <summary>
+    /// Opens a one-channel stream on a resolved device. <paramref name="error"/> is set, and null returned, when there
+    /// is no such device. ⚠️ A server device's name block is freed as soon as the stream is open: PortAudio reads it then.
+    /// </summary>
+    private static IAudioStream? OpenOne((int Index, SoundServer.Device? Server) device, bool input, PortAudioSharp.Stream.Callback callback, out string? error)
+    {
+        error = null;
+        StreamParameters parameters;
+        var free = IntPtr.Zero;
+        if (device.Server is { } server)
+            parameters = SoundServer.Parameters(server, SampleFormat.Int16, out free);
+        else
+        {
+            if (device.Index < 0) { error = input ? "No microphone." : "No output device."; return null; }
+            if (!PortAudioHost.TryDeviceInfo(device.Index, out var info)) { error = "The device list changed; trying again."; return null; }
+            parameters = new StreamParameters
+            {
+                device = device.Index, channelCount = 1, sampleFormat = SampleFormat.Int16,
+                suggestedLatency = input ? info.defaultLowInputLatency : info.defaultLowOutputLatency,
+                hostApiSpecificStreamInfo = IntPtr.Zero,
+            };
+        }
+        try
+        {
+            return input
+                ? PortAudioHost.Open(parameters, null, MumbleMixer.SampleRate, MumbleMixer.SamplesPer10Ms, callback)
+                : PortAudioHost.Open(null, parameters, MumbleMixer.SampleRate, MumbleMixer.SamplesPer10Ms, callback);
+        }
+        finally { SoundServer.Free(free); }
     }
 
     /// <summary>Starts playing the mix. Safe to call again.</summary>
@@ -679,18 +720,9 @@ public sealed class MumbleAudioDevices : IDisposable
 
             try
             {
-                var device = Resolve(OutputDevice, false);
-                if (device < 0) { LastError = "No output device."; return false; }
-
-                if (!PortAudioHost.TryDeviceInfo(device, out var info)) { LastError = "The device list changed; trying again."; return false; }
-                var parameters = new StreamParameters
-                {
-                    device = device, channelCount = 1, sampleFormat = SampleFormat.Int16,
-                    suggestedLatency = info.defaultLowOutputLatency, hostApiSpecificStreamInfo = IntPtr.Zero,
-                };
-
                 _outputCallback = OnOutput;
-                IAudioStream? stream = PortAudioHost.Open(null, parameters, MumbleMixer.SampleRate, MumbleMixer.SamplesPer10Ms, _outputCallback);
+                var stream = OpenOne(Resolve(OutputDevice, false), input: false, _outputCallback, out var error);
+                if (stream is null) { _outputCallback = null; LastError = error; return false; }
                 try { stream.Start(); }
                 catch { PortAudioHost.Close(ref stream, abort: true); throw; }
                 _output = stream;
@@ -776,18 +808,9 @@ public sealed class MumbleAudioDevices : IDisposable
 
             try
             {
-                var device = Resolve(InputDevice, true);
-                if (device < 0) { LastError = "No microphone."; return false; }
-
-                if (!PortAudioHost.TryDeviceInfo(device, out var info)) { LastError = "The device list changed; trying again."; return false; }
-                var parameters = new StreamParameters
-                {
-                    device = device, channelCount = 1, sampleFormat = SampleFormat.Int16,
-                    suggestedLatency = info.defaultLowInputLatency, hostApiSpecificStreamInfo = IntPtr.Zero,
-                };
-
                 _inputCallback = OnInput;
-                IAudioStream? stream = PortAudioHost.Open(parameters, null, MumbleMixer.SampleRate, MumbleMixer.SamplesPer10Ms, _inputCallback);
+                var stream = OpenOne(Resolve(InputDevice, true), input: true, _inputCallback, out var error);
+                if (stream is null) { _inputCallback = null; LastError = error; return false; }
                 try
                 {
                     InputOpening?.Invoke();
