@@ -560,17 +560,60 @@ public sealed class GlobalHotkeyService : IDisposable
     }
 
     private const int   GrabModeAsync   = 1;
-    private const uint  AnyModifier     = 0x8000;
+    /// <summary>
+    /// Shift, Caps Lock, Ctrl, Alt, Num Lock and Super (Shift, Lock, Control, Mod1, Mod2, Mod4): every
+    /// combination of them is grabbed, one at a time, so the key talks whatever else is held.
+    /// ⚠️ Not AnyModifier: X refuses that whole grab (BadAccess) if any one combination is already
+    /// someone else's, and desktops hold some (Xfce's window manager has Alt+F7 and Ctrl+F7 to F12),
+    /// which left the key doing nothing. One at a time, only the combinations already taken are lost.
+    /// </summary>
+    private static readonly uint[] ModifierMasks = [1, 2, 4, 8, 16, 64];
+
+    private static IEnumerable<uint> ModifierCombinations()
+    {
+        for (var bits = 0; bits < 1 << ModifierMasks.Length; bits++)
+        {
+            uint mods = 0;
+            for (var i = 0; i < ModifierMasks.Length; i++)
+                if ((bits & (1 << i)) != 0) mods |= ModifierMasks[i];
+            yield return mods;
+        }
+    }
     private const long  KeyPressMask    = 1L;
     private const long  KeyReleaseMask  = 2L;
     private const int   KeyPress        = 2;
     private const int   KeyRelease      = 3;
 
-    private IntPtr  _x11Display = IntPtr.Zero;
-    private IntPtr  _x11Root    = IntPtr.Zero;
-    private int     _x11Keycode;
+    [DllImport("libX11.so.6")]
+    private static extern int XPending(IntPtr display);
+
+    [DllImport("libX11.so.6")]
+    private static extern int XConnectionNumber(IntPtr display);
+
+    [StructLayout(LayoutKind.Sequential)]
+    private struct PollFd { public int fd; public short events, revents; }
+
+    private const short PollIn = 1;
+
+    [DllImport("libc", EntryPoint = "poll")]
+    private static extern int PollOne(ref PollFd fd, uint count, int timeout);
+
+    /// <summary>
+    /// One grab: its own connection, used by its own thread alone once that has started.
+    /// ⚠️ Stopped by flag, never from outside. Xlib connections aren't shared between threads
+    /// here (no XInitThreads), and closing one while its thread waits in XNextEvent frees it
+    /// under that thread, which crashed the app (SIGSEGV) whenever a talk key was changed.
+    /// </summary>
+    private sealed class X11Grab(IntPtr display, IntPtr root, int keycode)
+    {
+        public readonly IntPtr Display = display;
+        public readonly IntPtr Root = root;
+        public readonly int Keycode = keycode;
+        public volatile bool Stop;
+    }
+
+    private X11Grab? _x11Grab;
     private Thread? _x11Thread;
-    private volatile bool _x11Running;
 
     private void LinuxInstall()
     {
@@ -599,17 +642,16 @@ public sealed class GlobalHotkeyService : IDisposable
             return;
         }
 
-        // Grab with AnyModifier so CapsLock/NumLock don't block the grab.
+        // Grabbed with every modifier combination (see ModifierMasks). Done before the thread
+        // starts, so this thread is the only one ever to have used the connection.
         _ = XSelectInput(display, root, KeyPressMask | KeyReleaseMask);
-        _ = XGrabKey(display, keycode, AnyModifier, root, false, GrabModeAsync, GrabModeAsync);
+        foreach (var mods in ModifierCombinations())
+            _ = XGrabKey(display, keycode, mods, root, false, GrabModeAsync, GrabModeAsync);
         _ = XFlush(display);
 
-        _x11Display = display;
-        _x11Root    = root;
-        _x11Keycode = keycode;
-        _x11Running = true;
-
-        _x11Thread = new Thread(X11EventLoop)
+        var grab = new X11Grab(display, root, keycode);
+        _x11Grab = grab;
+        _x11Thread = new Thread(() => X11EventLoop(grab))
         {
             IsBackground = true,
             Name         = "GlobalHotkey-X11",
@@ -617,38 +659,36 @@ public sealed class GlobalHotkeyService : IDisposable
         _x11Thread.Start();
     }
 
+    /// <summary>
+    /// Tells the grab's thread to stop: it lets go of the key and closes its connection itself.
+    /// Waited for (it wakes every 250 ms) so the key is free again for a grab that follows at once,
+    /// the same key set again: grabbed twice, the second would fail (BadAccess).
+    /// </summary>
     private void LinuxUninstall()
     {
-        _x11Running = false;
-
-        if (_x11Display != IntPtr.Zero)
-        {
-            try
-            {
-                if (_x11Keycode != 0)
-                    _ = XUngrabKey(_x11Display, _x11Keycode, AnyModifier, _x11Root);
-                _ = XCloseDisplay(_x11Display); // causes XNextEvent to unblock
-            }
-            catch { }
-            _x11Display = IntPtr.Zero;
-            _x11Root    = IntPtr.Zero;
-            _x11Keycode = 0;
-        }
-
+        if (_x11Grab is { } grab) grab.Stop = true;
+        if (_x11Thread is { } thread && thread != Thread.CurrentThread) thread.Join(1000);
+        _x11Grab = null;
         _x11Thread = null;
     }
 
-    private void X11EventLoop()
+    private void X11EventLoop(X11Grab grab)
     {
-        var display = _x11Display;
-        while (_x11Running && display != IntPtr.Zero)
+        var display = grab.Display;
+        try
         {
-            try
+            var fd = XConnectionNumber(display);
+            while (!grab.Stop)
             {
-                if (XNextEvent(display, out var evt) != 0)
-                    break; // display closed
-
-                if (evt.keycode != (uint)_x11Keycode) continue;
+                if (XPending(display) == 0)
+                {
+                    // Waits on the connection, waking now and then to see whether to stop.
+                    var poll = new PollFd { fd = fd, events = PollIn };
+                    _ = PollOne(ref poll, 1, 250);
+                    continue;
+                }
+                _ = XNextEvent(display, out var evt);
+                if (grab.Stop || evt.keycode != (uint)grab.Keycode) continue;
 
                 if (evt.type == KeyPress && !_keyDown)
                 {
@@ -661,10 +701,16 @@ public sealed class GlobalHotkeyService : IDisposable
                     Raise(OnRelease);
                 }
             }
-            catch
-            {
-                break;
-            }
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"[Hotkey/Linux] Event loop stopped: {ex.Message}");
+        }
+        finally
+        {
+            foreach (var mods in ModifierCombinations())
+                _ = XUngrabKey(display, grab.Keycode, mods, grab.Root);
+            _ = XCloseDisplay(display);
         }
     }
 }
