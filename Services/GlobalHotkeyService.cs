@@ -588,6 +588,9 @@ public sealed class GlobalHotkeyService : IDisposable
     private static extern int XPending(IntPtr display);
 
     [DllImport("libX11.so.6")]
+    private static extern bool XkbSetDetectableAutoRepeat(IntPtr display, bool detectable, out bool supported);
+
+    [DllImport("libX11.so.6")]
     private static extern int XConnectionNumber(IntPtr display);
 
     [StructLayout(LayoutKind.Sequential)]
@@ -641,6 +644,13 @@ public sealed class GlobalHotkeyService : IDisposable
             _ = XCloseDisplay(display);
             return;
         }
+
+        // ⚠️ A key held down repeats, and by default X sends each repeat as a release and a fresh press: talking
+        // stopped half a second in (the repeat delay) and then went on and off twenty times a second, chopping the
+        // voice to nothing. Detectable auto-repeat sends the repeats as presses alone, which the loop ignores while
+        // the key is down, and one release when it is let go.
+        if (!XkbSetDetectableAutoRepeat(display, true, out _))
+            System.Diagnostics.Debug.WriteLine("[Hotkey/Linux] The X server can't report key repeats apart from releases.");
 
         // Grabbed with every modifier combination (see ModifierMasks). Done before the thread
         // starts, so this thread is the only one ever to have used the connection.
