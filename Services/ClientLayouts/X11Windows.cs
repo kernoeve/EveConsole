@@ -66,11 +66,27 @@ internal static class X11Windows
         catch (EntryPointNotFoundException) { return false; }
     }
 
+    /// <summary>The window watch's connections, whose errors are ours to ignore too.</summary>
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<IntPtr, byte> WatchDisplays = [];
+
+    /// <summary>
+    /// Ignores errors on our own connections; hands anyone else's to the handler that was there.
+    ///
+    /// <para>⚠️ Called by its native address, never as a delegate again. The handler before ours is
+    /// usually Avalonia's, itself a .NET delegate of another type and signature: Marshal gives back
+    /// that very delegate, which no cast to ours fits, and the exception ended the app, on the first
+    /// error of anyone else's (a push-to-talk key another program had grabbed). And nothing may
+    /// leave this method: an exception here, called from Xlib, ends the process.</para>
+    /// </summary>
     private static int OnError(IntPtr display, IntPtr error)
     {
-        if (display == _display || _previousOnError == IntPtr.Zero) return 0;
-        return Marshal.GetDelegateForFunctionPointer<XErrorHandler>(_previousOnError)(display, error);
+        if (display == _display || WatchDisplays.ContainsKey(display) || _previousOnError == IntPtr.Zero) return 0;
+        try { return CallPrevious(_previousOnError, display, error); }
+        catch (Exception) { return 0; }
     }
+
+    private static unsafe int CallPrevious(IntPtr handler, IntPtr display, IntPtr error) =>
+        ((delegate* unmanaged[Cdecl]<IntPtr, IntPtr, int>)handler)(display, error);
 
     // ─── Clients ───────────────────────────────────────────────────────────────────────────
 
@@ -575,6 +591,7 @@ internal static class X11Windows
         }
         var display = XOpenDisplay(IntPtr.Zero);
         if (display == IntPtr.Zero) return null;
+        WatchDisplays[display] = 0;
         var watcher = new Watcher(display, activeChanged, restacked);
         watcher.Start();
         return watcher;
@@ -614,6 +631,7 @@ internal static class X11Windows
                     else if (e.atom == stacking) restacked();
                 }
                 _ = XCloseDisplay(display);
+                WatchDisplays.TryRemove(display, out _);
             })
             { IsBackground = true, Name = "X11 window watch" };
             _thread.Start();
