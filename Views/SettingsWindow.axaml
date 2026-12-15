@@ -2331,6 +2331,8 @@
                           <StackPanel IsVisible="{Binding ShowEndpoint}" Spacing="8">
                             <TextBlock Text="{x:Static loc:SettingsText.ServerAddress}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" />
                             <TextBox Text="{Binding Endpoint}" Watermark="http://gpu-box:11434" />
+                            <TextBlock Text="{x:Static loc:SettingsText.ApiKeyOnlyIfNote}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" />
+                            <TextBox Text="{Binding ApiKey}" PasswordChar="•" />
                           </StackPanel>
 
                           <!-- The model, from the service's own list; typed only when there is no list. -->

@@ -802,7 +802,7 @@ public sealed class AgentService : ReactiveObject
         AgentProviderType.OpenAI when !string.IsNullOrWhiteSpace(keys.OpenAiApiKey)
             => OpenAiCompatibleProvider.OpenAi(keys.OpenAiApiKey, m.ModelName),
         AgentProviderType.Local when !string.IsNullOrWhiteSpace(m.Endpoint)
-            => OpenAiCompatibleProvider.Local(m.Endpoint, m.ModelName, think: m.Think),
+            => OpenAiCompatibleProvider.Local(m.Endpoint, m.ModelName, think: m.Think, apiKey: m.ApiKey),
         _ => null,
     };
 }

@@ -144,6 +144,21 @@ sealed class FakeLlm
     /// watch for a model to come back sees it still away.</summary>
     public volatile bool ClaudeDown;
 
+    /// <summary>The key a local server started with one required is given (#275). Made up.</summary>
+    public const string LocalKey = "local-check-key";
+
+    /// <summary>The local server requires <see cref="LocalKey"/>, as vLLM or llama.cpp started with
+    /// --api-key does, and refuses every request without it: the chat, its model list, /api/ps.</summary>
+    public volatile bool OllamaNeedsKey;
+
+    /// <summary>The Authorization header the local server's model list was last asked with.</summary>
+    public volatile string? OllamaListedWith;
+
+    private FakeResponse? OllamaRefuses(FakeCall c) =>
+        OllamaNeedsKey && (!c.Headers.TryGetValue("Authorization", out var auth) || auth != "Bearer " + LocalKey)
+            ? FakeResponse.Text("""{"error":{"message":"Invalid API Key","type":"invalid_request_error"}}""", "application/json", 401)
+            : null;
+
     /// <summary>What the router is told to say when nothing is scripted for it.</summary>
     public string RouterReply { get; set; } = "CHAT";
 
@@ -162,11 +177,15 @@ sealed class FakeLlm
                 ? FakeResponse.Text("""{"error":{"message":"Incorrect API key provided","type":"invalid_request_error"}}""", "application/json", 401)
                 : FakeResponse.Text($$"""{"data":[{"id":"{{OpenAiModel}}","created":3},{"id":"tts-check","created":2},{"id":"whisper-check","created":1}]}""", "application/json"));
 
-        web.Map(OllamaHost, HttpMethod.Post, "v1/chat/completions", c => Answer(OllamaHost, c));
-        web.Map(OllamaHost, HttpMethod.Get, "v1/models", _ =>
-            FakeResponse.Text($$"""{"data":[{"id":"{{LocalModel}}"}]}""", "application/json"));
-        web.Map(OllamaHost, HttpMethod.Get, "api/ps", _ =>
+        web.Map(OllamaHost, HttpMethod.Post, "v1/chat/completions", c => OllamaRefuses(c) ?? Answer(OllamaHost, c));
+        web.Map(OllamaHost, HttpMethod.Get, "v1/models", c =>
         {
+            OllamaListedWith = c.Headers.GetValueOrDefault("Authorization");
+            return OllamaRefuses(c) ?? FakeResponse.Text($$"""{"data":[{"id":"{{LocalModel}}"}]}""", "application/json");
+        });
+        web.Map(OllamaHost, HttpMethod.Get, "api/ps", c =>
+        {
+            if (OllamaRefuses(c) is { } refused) return refused;
             Interlocked.Increment(ref _psAsked);
             return FakeResponse.Text($$"""{"models":[{"name":"{{LocalModel}}","model":"{{LocalModel}}","context_length":{{LocalWindow}}}]}""", "application/json");
         });
