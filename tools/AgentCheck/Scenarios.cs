@@ -145,6 +145,20 @@ sealed partial class Scenarios(FakeWorld world, FakeWeb web, FakeLlm llm)
         local.Name     = LocalLabel;
         (ok, message) = await Ui.Wait(s.TestModelAsync(local), "testing the local model");
         Check.That(ok, $"the local model's test failed: {message}");
+        Check.Equal("Bearer ollama", llm.Requests.LastOrDefault(r => r.Host == FakeLlm.OllamaHost)?.Headers.GetValueOrDefault("Authorization"),
+                    "a local model with no key sends the placeholder");
+
+        // A server started with a key required (#275): the placeholder refused, its own key taken —
+        // by the model list, the test and, for the rest of the run, every chat and /api/ps.
+        llm.OllamaNeedsKey = true;
+        (ok, _) = await Ui.Wait(s.TestModelAsync(local), "testing the local model without its key");
+        Check.That(!ok, "a server that needs a key answered the placeholder");
+        local.ApiKey = " " + FakeLlm.LocalKey + " ";
+        await Ui.Expect(() => llm.OllamaListedWith == "Bearer " + FakeLlm.LocalKey,
+                        "the local model list was not asked again with the server's key", 15);
+        (ok, message) = await Ui.Wait(s.TestModelAsync(local), "testing the local model with its key");
+        Check.That(ok, $"the local model's test with its key failed: {message}");
+        Check.Equal(FakeLlm.LocalKey, local.ToProfile().ApiKey, "the local model's key, kept trimmed");
 
         // A third: OpenAI.
         s.AddModelCommand.Execute(null);
@@ -167,6 +181,7 @@ sealed partial class Scenarios(FakeWorld world, FakeWeb web, FakeLlm llm)
         Check.That(!ok && message == SettingsText.AgentTestChooseModel, $"a model with no name tested as '{message}'");
         spare.Model = "missing:1b";
         spare.Endpoint = FakeLlm.OllamaEndpoint;
+        spare.ApiKey   = FakeLlm.LocalKey;
         llm.Script(FakeLlm.OllamaHost, Ask.Test, OpenAi.Http(404, "model 'missing:1b' not found"));
         (ok, message) = await Ui.Wait(s.TestModelAsync(spare), "testing a model the server does not have");
         Check.That(!ok, "a model the server refused tested as working");

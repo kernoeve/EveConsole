@@ -386,6 +386,12 @@ public sealed class ModelProfile
     public string            Endpoint { get; set; } = "";
 
     /// <summary>
+    /// A local server's key, for one started with a key required (vLLM, llama.cpp, LM Studio with
+    /// auth on, a proxy in front of Ollama). Blank: a placeholder is sent, which Ollama ignores (#275).
+    /// </summary>
+    public string            ApiKey   { get; set; } = "";
+
+    /// <summary>
     /// A local reasoning model — Qwen3 — may think before it answers: on unless unticked, which is
     /// how such a model behaves anyway. The thinking is never shown, but every answer waits for it;
     /// off tells the model not to think, for speed at some cost in care — which matters most when
