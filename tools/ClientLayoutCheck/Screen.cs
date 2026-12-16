@@ -214,7 +214,16 @@ internal static class ClientLayoutScreen
         Same(await Read(f, db => db.ClientLayoutCharacters.CountAsync()), 0, "monitor: taken out of the database");
         var sizeBefore = vm.Cells[0].Size;
         vm.MonitorFull = true;
-        Check(await Until(() => vm.Cells.Count == 2 && vm.Cells[0].Size != sizeBefore), "monitor: full monitor gives the clients the taskbar's space");
+        // ⚠️ Only where the desktop lets a layout cover its taskbar (TaskbarCover, by XDG_CURRENT_DESKTOP on Linux): a
+        // CI runner has no desktop at all, and there the setting is kept but the clients keep to the work area.
+        if (ClientLayoutsViewModel.CanCoverTaskbar)
+            Check(await Until(() => vm.Cells.Count == 2 && vm.Cells[0].Size != sizeBefore), "monitor: full monitor gives the clients the taskbar's space");
+        else
+        {
+            await Task.Delay(300);
+            Check(!vm.MonitorFull && vm.Cells.Count == 2 && vm.Cells[0].Size == sizeBefore,
+                "monitor: on a desktop that can't cover its taskbar, full monitor reads off and the clients keep the work area");
+        }
         vm.MonitorPanelStart = vm.PanelStarts.Single(p => p.Value == PanelStart.WithEve);
         Check(await UntilAsync(() => Read(f, db => db.ClientLayoutMonitors.AnyAsync(m => m.HardwareKey == Left.Key && m.FullMonitor && m.PanelStart == nameof(PanelStart.WithEve)))),
             "monitor: full and panels-with-EVE saved");
