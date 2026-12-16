@@ -65,10 +65,12 @@ public static class SoundServer
     /// The server's device for a saved choice: by its name, or a raw device saved before this ("HyperX QuadCast S: USB
     /// Audio (hw:3,0)") by the card it is on, the card's first. Null when it isn't one of the server's.
     /// </summary>
-    public static Device? Find(string saved, bool input)
+    public static Device? Find(string saved, bool input) => Match(saved, Devices(input));
+
+    /// <summary><see cref="Find"/> among <paramref name="devices"/>.</summary>
+    internal static Device? Match(string saved, IReadOnlyList<Device> devices)
     {
         if (string.IsNullOrEmpty(saved)) return null;
-        var devices = Devices(input);
         return devices.FirstOrDefault(d => d.Name == saved)
             ?? devices.FirstOrDefault(d => d.Card.Length > 0 && saved.StartsWith(d.Card + ":", StringComparison.Ordinal));
     }
@@ -146,11 +148,14 @@ public static class SoundServer
         }
     }
 
-    /// <summary>pactl's list, minus the monitors of speakers (what is playing, offered as a microphone).</summary>
-    private static List<Device> Read(string kind)
+    /// <summary>pactl's list of <paramref name="kind"/> (sources, sinks).</summary>
+    private static List<Device> Read(string kind) => Parse(Pactl("-f", "json", "list", kind));
+
+    /// <summary>pactl's JSON list, minus the monitors of speakers (what is playing, offered as a microphone). Empty for
+    /// none, or for anything that isn't such a list.</summary>
+    internal static List<Device> Parse(string? json)
     {
         var found = new List<Device>();
-        var json = Pactl("-f", "json", "list", kind);
         if (json is null) return found;
         try
         {
