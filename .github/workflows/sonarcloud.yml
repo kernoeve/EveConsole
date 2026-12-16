@@ -78,6 +78,8 @@ jobs:
       - name: Build the app and the checks
         run: |
           dotnet build EveConsole.csproj -c Release
+          # The libraries the checks share, before the checks: --no-dependencies builds none of them.
+          dotnet build tools/FakeEsi/FakeEsi.csproj -c Release --no-dependencies
           dotnet build tools/FakeVoice/FakeVoice.csproj -c Release --no-dependencies
           for check in $COVERAGE_CHECKS; do
             dotnet build "tools/$check/$check.csproj" -c Release --no-dependencies
