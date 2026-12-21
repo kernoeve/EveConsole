@@ -5518,4 +5518,25 @@ The application will restart.</value>
     <value>Items with no market price are no longer valued at their contract price: asset values, Net Worth, appraisals, LP and Worklist values fall back to build cost, or none. Blueprint copies keep their contract prices, having no market price to replace.</value>
     <comment>Tooltip on the check box that stops contract prices standing in for market prices.</comment>
   </data>
+  <data name="GraphicsModeLabel" xml:space="preserve">
+    <value>Graphics:</value>
+  </data>
+  <data name="GraphicsModeAutomatic" xml:space="preserve">
+    <value>Automatic (recommended)</value>
+  </data>
+  <data name="GraphicsModeDirect" xml:space="preserve">
+    <value>DirectComposition</value>
+  </data>
+  <data name="GraphicsModeBasic" xml:space="preserve">
+    <value>Basic (redirection surface)</value>
+  </data>
+  <data name="GraphicsModeRestartNote" xml:space="preserve">
+    <value>The new graphics mode is used from the next start.</value>
+  </data>
+  <data name="GraphicsModeNote" xml:space="preserve">
+    <value>How EVE Console hands its picture to Windows, on this PC only. Keep Automatic unless the app crashes or draws wrongly here: the other two skip parts of Windows' newer composition. A mode that cannot start on this PC falls back to the next one.</value>
+  </data>
+  <data name="GraphicsModeInUse" xml:space="preserve">
+    <value>In use now: {0}</value>
+  </data>
 </root>

@@ -4186,4 +4186,25 @@ La aplicación se reiniciará.</value>
   <data name="TipIgnoreContractPrices" xml:space="preserve">
     <value>Los objetos sin precio de mercado dejan de valorarse a su precio de contrato: el valor de activos, el patrimonio neto, las tasaciones y los valores de LP y de la lista de tareas pasan al coste de fabricación o a ninguno. Las copias de planos conservan sus precios de contrato, pues no tienen precio de mercado.</value>
   </data>
+  <data name="GraphicsModeLabel" xml:space="preserve">
+    <value>Gráficos:</value>
+  </data>
+  <data name="GraphicsModeAutomatic" xml:space="preserve">
+    <value>Automático (recomendado)</value>
+  </data>
+  <data name="GraphicsModeDirect" xml:space="preserve">
+    <value>DirectComposition</value>
+  </data>
+  <data name="GraphicsModeBasic" xml:space="preserve">
+    <value>Básico (superficie de redirección)</value>
+  </data>
+  <data name="GraphicsModeRestartNote" xml:space="preserve">
+    <value>El nuevo modo gráfico se usa desde el próximo inicio.</value>
+  </data>
+  <data name="GraphicsModeNote" xml:space="preserve">
+    <value>Cómo EVE Console entrega su imagen a Windows, solo en este PC. Deja Automático salvo que la aplicación se cierre o dibuje mal aquí: los otros dos evitan partes de la composición más reciente de Windows. Un modo que no puede iniciarse en este PC pasa al siguiente.</value>
+  </data>
+  <data name="GraphicsModeInUse" xml:space="preserve">
+    <value>En uso ahora: {0}</value>
+  </data>
 </root>

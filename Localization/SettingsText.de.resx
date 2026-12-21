@@ -4186,4 +4186,25 @@ Die Anwendung wird neu gestartet.</value>
   <data name="TipIgnoreContractPrices" xml:space="preserve">
     <value>Gegenstände ohne Marktpreis werden nicht mehr mit ihrem Vertragspreis bewertet: Vermögenswerte, Nettovermögen, Schätzungen, LP- und Arbeitslistenwerte greifen auf die Baukosten zurück oder bleiben leer. Blaupausenkopien behalten ihre Vertragspreise, da sie keinen Marktpreis haben.</value>
   </data>
+  <data name="GraphicsModeLabel" xml:space="preserve">
+    <value>Grafik:</value>
+  </data>
+  <data name="GraphicsModeAutomatic" xml:space="preserve">
+    <value>Automatisch (empfohlen)</value>
+  </data>
+  <data name="GraphicsModeDirect" xml:space="preserve">
+    <value>DirectComposition</value>
+  </data>
+  <data name="GraphicsModeBasic" xml:space="preserve">
+    <value>Einfach (Umleitungsoberfläche)</value>
+  </data>
+  <data name="GraphicsModeRestartNote" xml:space="preserve">
+    <value>Der neue Grafikmodus gilt ab dem nächsten Start.</value>
+  </data>
+  <data name="GraphicsModeNote" xml:space="preserve">
+    <value>Wie EVE Console sein Bild an Windows übergibt, nur auf diesem PC. Belassen Sie Automatisch, außer die App stürzt hier ab oder zeichnet falsch: Die anderen beiden umgehen Teile der neueren Windows-Komposition. Ein Modus, der auf diesem PC nicht starten kann, fällt auf den nächsten zurück.</value>
+  </data>
+  <data name="GraphicsModeInUse" xml:space="preserve">
+    <value>Derzeit verwendet: {0}</value>
+  </data>
 </root>

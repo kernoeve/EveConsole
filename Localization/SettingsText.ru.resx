@@ -4192,4 +4192,25 @@ EVE Console сразу перезапустится, потому что баз�
   <data name="TipIgnoreContractPrices" xml:space="preserve">
     <value>Предметы без рыночной цены больше не оцениваются по цене контрактов: стоимость имущества, капитал, оценки, ценность LP и списка задач берутся по себестоимости или остаются пустыми. Копии чертежей сохраняют цены контрактов — рыночной цены у них нет.</value>
   </data>
+  <data name="GraphicsModeLabel" xml:space="preserve">
+    <value>Графика:</value>
+  </data>
+  <data name="GraphicsModeAutomatic" xml:space="preserve">
+    <value>Автоматически (рекомендуется)</value>
+  </data>
+  <data name="GraphicsModeDirect" xml:space="preserve">
+    <value>DirectComposition</value>
+  </data>
+  <data name="GraphicsModeBasic" xml:space="preserve">
+    <value>Базовый (поверхность перенаправления)</value>
+  </data>
+  <data name="GraphicsModeRestartNote" xml:space="preserve">
+    <value>Новый графический режим будет использоваться со следующего запуска.</value>
+  </data>
+  <data name="GraphicsModeNote" xml:space="preserve">
+    <value>Как EVE Console передаёт изображение в Windows, только на этом ПК. Оставьте «Автоматически», если приложение здесь не падает и не рисует с ошибками: два других режима обходят части новой композиции Windows. Режим, который не может запуститься на этом ПК, переходит к следующему.</value>
+  </data>
+  <data name="GraphicsModeInUse" xml:space="preserve">
+    <value>Сейчас используется: {0}</value>
+  </data>
 </root>

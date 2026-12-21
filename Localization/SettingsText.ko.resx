@@ -4183,4 +4183,25 @@ SQLite 데이터베이스는 읽기만 하고 변경하지 않습니다. 데이�
   <data name="TipIgnoreContractPrices" xml:space="preserve">
     <value>시장 가격이 없는 아이템을 더 이상 계약 가격으로 평가하지 않습니다. 자산 가치, 순자산, 감정, LP 및 작업 목록 가치는 제작 비용으로 돌아가거나 값이 없게 됩니다. 블루프린트 사본은 시장 가격이 없으므로 계약 가격을 유지합니다.</value>
   </data>
+  <data name="GraphicsModeLabel" xml:space="preserve">
+    <value>그래픽:</value>
+  </data>
+  <data name="GraphicsModeAutomatic" xml:space="preserve">
+    <value>자동(권장)</value>
+  </data>
+  <data name="GraphicsModeDirect" xml:space="preserve">
+    <value>DirectComposition</value>
+  </data>
+  <data name="GraphicsModeBasic" xml:space="preserve">
+    <value>기본(리디렉션 표면)</value>
+  </data>
+  <data name="GraphicsModeRestartNote" xml:space="preserve">
+    <value>새 그래픽 모드는 다음 시작부터 사용됩니다.</value>
+  </data>
+  <data name="GraphicsModeNote" xml:space="preserve">
+    <value>EVE Console이 화면을 Windows에 넘기는 방식입니다(이 PC에만 적용). 여기서 앱이 충돌하거나 잘못 그려지지 않는 한 자동으로 두세요. 나머지 두 모드는 Windows의 최신 합성 일부를 건너뜁니다. 이 PC에서 시작할 수 없는 모드는 다음 모드로 넘어갑니다.</value>
+  </data>
+  <data name="GraphicsModeInUse" xml:space="preserve">
+    <value>현재 사용 중: {0}</value>
+  </data>
 </root>

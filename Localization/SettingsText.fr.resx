@@ -4186,4 +4186,25 @@ L'application va redémarrer.</value>
   <data name="TipIgnoreContractPrices" xml:space="preserve">
     <value>Les objets sans prix de marché ne sont plus valorisés à leur prix de contrat : valeur des biens, valeur nette, estimations, valeurs LP et de la liste de tâches se rabattent sur le coût de fabrication, ou sur rien. Les copies de plans gardent leurs prix de contrat, faute de prix de marché.</value>
   </data>
+  <data name="GraphicsModeLabel" xml:space="preserve">
+    <value>Graphismes :</value>
+  </data>
+  <data name="GraphicsModeAutomatic" xml:space="preserve">
+    <value>Automatique (recommandé)</value>
+  </data>
+  <data name="GraphicsModeDirect" xml:space="preserve">
+    <value>DirectComposition</value>
+  </data>
+  <data name="GraphicsModeBasic" xml:space="preserve">
+    <value>De base (surface de redirection)</value>
+  </data>
+  <data name="GraphicsModeRestartNote" xml:space="preserve">
+    <value>Le nouveau mode graphique s'applique au prochain démarrage.</value>
+  </data>
+  <data name="GraphicsModeNote" xml:space="preserve">
+    <value>La façon dont EVE Console transmet son image à Windows, sur ce PC uniquement. Gardez Automatique sauf si l'application plante ou s'affiche mal ici : les deux autres évitent des parties de la composition récente de Windows. Un mode qui ne peut pas démarrer sur ce PC passe au suivant.</value>
+  </data>
+  <data name="GraphicsModeInUse" xml:space="preserve">
+    <value>Utilisé actuellement : {0}</value>
+  </data>
 </root>
