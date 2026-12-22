@@ -10,7 +10,7 @@ namespace EveConsole.Services;
 /// <para><b>Why this exists.</b> PostgreSQL never overwrites a row: an update or delete leaves the old
 /// version behind, and its cleanup (autovacuum) may only clear versions no open snapshot can still see.
 /// One session holding a snapshot for days therefore stops cleanup in EVERY table. Tables this app
-/// rewrites constantly — market orders, assets, prices, chat state — then grow by their whole churn:
+/// rewrites constantly â€” market orders, assets, prices, chat state â€” then grow by their whole churn:
 /// a PC that crashed while waiting for the lease held one for six days, the database went from 17 GB to
 /// 38 GB, and the busiest queries slowed until they timed out on every client. Once the snapshot goes,
 /// autovacuum clears the dead rows, but a table's files never shrink by themselves: the space is only
@@ -29,7 +29,7 @@ namespace EveConsole.Services;
 /// waste first.</item>
 /// </list>
 ///
-/// <para>⚠️ Worker only. Ending sessions and rewriting tables are things exactly one client should decide, and
+/// <para>âš ï¸ Worker only. Ending sessions and rewriting tables are things exactly one client should decide, and
 /// the lease already says which.</para>
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: StopAsync disposes its token source.")]
@@ -47,9 +47,9 @@ public sealed class DatabaseHealthService(AppErrorLogger errorLogger)
     private static readonly TimeSpan CompactWhenNoneOlder = TimeSpan.FromMinutes(5);
 
     /// <summary>
-    /// A table is compacted only when this much of it is waste, and most of it. Below that the rewrite — which
-    /// locks the table while it runs — costs more than the space is worth, and autovacuum's reuse of the free space
-    /// is enough. ⚠️ Set high on purpose: a table bloated by a held snapshot reads as 99% waste, while a big table
+    /// A table is compacted only when this much of it is waste, and most of it. Below that the rewrite â€” which
+    /// locks the table while it runs â€” costs more than the space is worth, and autovacuum's reuse of the free space
+    /// is enough. âš ï¸ Set high on purpose: a table bloated by a held snapshot reads as 99% waste, while a big table
     /// that retention trims reads around half, and rewriting that one would lock it for minutes to win back
     /// space PostgreSQL is already reusing.
     /// </summary>
@@ -57,7 +57,7 @@ public sealed class DatabaseHealthService(AppErrorLogger errorLogger)
     private const double MinWasteShare = 0.8;
 
     /// <summary>
-    /// How long the rewrite will wait for its lock. ⚠️ Short on purpose: a rewrite queued behind a slow reader
+    /// How long the rewrite will wait for its lock. âš ï¸ Short on purpose: a rewrite queued behind a slow reader
     /// makes every later reader of that table queue behind IT. Giving up and trying next check costs nothing.
     /// </summary>
     private const string LockTimeout = "5s";
@@ -74,7 +74,7 @@ public sealed class DatabaseHealthService(AppErrorLogger errorLogger)
     private int _reportedPin;
 
     /// <summary>
-    /// What each table compacted this run came down to. ⚠️ Not compacted again until it has grown half as much
+    /// What each table compacted this run came down to. âš ï¸ Not compacted again until it has grown half as much
     /// again: the waste is an estimate, and one that is wrong for some table must cost one rewrite, not one every
     /// check.
     /// </summary>
@@ -123,7 +123,7 @@ public sealed class DatabaseHealthService(AppErrorLogger errorLogger)
         var cs = AppConfig.GetPostgresConnection();
         if (string.IsNullOrWhiteSpace(cs)) return;
 
-        // ⚠️ Unpooled: the lock timeout set on this session must not travel back into the pool with it.
+        // âš ï¸ Unpooled: the lock timeout set on this session must not travel back into the pool with it.
         var b = new NpgsqlConnectionStringBuilder(AppDb.PostgresConnectionString(cs))
         {
             Pooling         = false,
@@ -138,9 +138,10 @@ public sealed class DatabaseHealthService(AppErrorLogger errorLogger)
         if (pin is not null && pin.Age > PinnedAfter && pin.Pid != _reportedPin)
         {
             _reportedPin = pin.Pid;
-            errorLogger.Log(nameof(DatabaseHealthService), "database cleanup held up",
+            await errorLogger.LogAsync(nameof(DatabaseHealthService), "database cleanup held up",
                 $"A session from {pin.Client} ({pin.Application}) has held a snapshot for {pin.Age:d\\.hh\\:mm}, so " +
-                $"PostgreSQL cannot clear dead rows from any table until it ends. It is running: {pin.Query}");
+                $"PostgreSQL cannot clear dead rows from any table until it ends. It is running: {pin.Query}",
+                severity: Models.LogSeverity.Warning);
         }
 
         // Nothing a rewrite could give back while an old snapshot stands: it keeps every row that session can see.
@@ -161,15 +162,15 @@ public sealed class DatabaseHealthService(AppErrorLogger errorLogger)
         {
             var line = $"ended a wait for the background lease from {(r.IsDBNull(1) ? "a local client" : r.GetString(1))} " +
                        $"(pid {r.GetInt32(0)}, waiting {r.GetFieldValue<TimeSpan>(2):d\\.hh\\:mm}): an older EVE Console " +
-                       "waits in a way that stops the database cleaning up, and asks again by itself — update that PC" +
-                       (r.GetBoolean(3) ? "" : " — the server refused");
+                       "waits in a way that stops the database cleaning up, and asks again by itself â€” update that PC" +
+                       (r.GetBoolean(3) ? "" : " â€” the server refused");
             if (AppRuntime.IsHeadless) await Console.Error.WriteLineAsync($"EVE Console: {line}");
             ServiceLog.Write(line);
         }
     }
 
     /// <summary>
-    /// Sessions waiting longer than <c>@after</c> for the lease key, which only an older build does — this one never
+    /// Sessions waiting longer than <c>@after</c> for the lease key, which only an older build does â€” this one never
     /// waits inside a statement. Ended, and said which.
     /// </summary>
     internal const string EndOldWaitersSql = """
@@ -220,7 +221,7 @@ public sealed class DatabaseHealthService(AppErrorLogger errorLogger)
     ///
     /// <para>The heap needs about its row count times the average row (from the planner's statistics) plus each
     /// row's header and line pointer. TOAST stores long values as chunks of at most about 2 KB, four to a page.
-    /// Both lean high — a null column or a short last chunk takes less than counted — so the waste they find is if
+    /// Both lean high â€” a null column or a short last chunk takes less than counted â€” so the waste they find is if
     /// anything too little. A table with no statistics yet is skipped: no estimate is better than a wrong one
     /// that rewrites it.</para>
     /// </summary>
@@ -292,9 +293,9 @@ public sealed class DatabaseHealthService(AppErrorLogger errorLogger)
             var started = DateTimeOffset.UtcNow;
             await using (var vac = conn.CreateCommand())
             {
-                // ⚠️ No command timeout: rewriting a few gigabytes takes as long as it takes, and abandoning it
-                // part way throws the work away. Not in a transaction — VACUUM refuses to run in one.
-                vac.CommandText    = $"VACUUM (FULL, ANALYZE) {quoted}";
+                // âš ï¸ No command timeout: rewriting a few gigabytes takes as long as it takes, and abandoning it
+                // part way throws the work away. Not in a transaction â€” VACUUM refuses to run in one.
+                vac.CommandText    = $"VACUUM (FULL, ANALYZE) {quoted}"; // NOSONAR - VACUUM takes no parameters; the name is from pg_class, quoted as an identifier
                 vac.CommandTimeout = 0;
                 await vac.ExecuteNonQueryAsync(ct);
             }
@@ -308,6 +309,7 @@ public sealed class DatabaseHealthService(AppErrorLogger errorLogger)
             line = $"compacted {table} from {Gb(total)} to {Gb(after)} in {(DateTimeOffset.UtcNow - started).TotalSeconds:0} s";
             if (AppRuntime.IsHeadless) await Console.Error.WriteLineAsync($"EVE Console: {line}");
             ServiceLog.Write(line);
+            await errorLogger.LogAsync(nameof(DatabaseHealthService), $"compacting {table}", line, severity: Models.LogSeverity.Note);
         }
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.LockNotAvailable)
         {
@@ -316,9 +318,10 @@ public sealed class DatabaseHealthService(AppErrorLogger errorLogger)
         catch (PostgresException ex) when (ex.SqlState == PostgresErrorCodes.InsufficientPrivilege)
         {
             _refused.Add(table);
-            errorLogger.Log(nameof(DatabaseHealthService), $"compacting {table}",
+            await errorLogger.LogAsync(nameof(DatabaseHealthService), $"compacting {table}",
                 $"The database would not let this login compact {table} ({Gb(waste)} of dead rows): only the table's " +
-                "owner may. Run VACUUM FULL on it as the owner, or make this login its owner.");
+                "owner may. Run VACUUM FULL on it as the owner, or make this login its owner.",
+                severity: Models.LogSeverity.Warning);
         }
     }
 

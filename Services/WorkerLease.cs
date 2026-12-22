@@ -142,6 +142,10 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
         // and every table this build adds goes missing until a later start wins it.
         await EndDeadSessionsAsync(ct);
         await ContendAsync(ct);
+
+        // ⚠️ Not first: out of line again until the loop starts. Startup can take minutes, and a place nobody
+        // touches for DeadAfter looks exactly like a dead client's, so another client would end it anyway.
+        if (!IsHolder) LeaveLine();
         return IsHolder;
     }
 
