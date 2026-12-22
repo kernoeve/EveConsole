@@ -37,6 +37,8 @@
     <InternalsVisibleTo Include="FittingCheck" />
     <!-- The services check moves made-up data out of a made-up install folder. -->
     <InternalsVisibleTo Include="ServicesCheck" />
+    <!-- The Linux desktop check reads made-up pactl lists, and chains X error handlers as Avalonia's and ours do. -->
+    <InternalsVisibleTo Include="LinuxDesktopCheck" />
   </ItemGroup>
 
   <!--

@@ -138,6 +138,8 @@ public sealed class AgentGridViewModel : ReactiveObject
     private static readonly System.Buffers.SearchValues<char> CsvSpecials =
         System.Buffers.SearchValues.Create(",\"\n\r");
 
+    private const string NotInFileNames = "<>:\"/\\|?*";
+
     private static string Csv(string value)
     {
         if (value.Length == 0) return "";
@@ -146,10 +148,12 @@ public sealed class AgentGridViewModel : ReactiveObject
     }
 
     /// <summary>The title as a filename, since the agent chose it and may have used anything.</summary>
+    /// <remarks>⚠️ What Windows refuses, on every system: not Path.GetInvalidFileNameChars, which on Linux and macOS is
+    /// only '/' and NUL, so "A: b" was saved there as a name Windows, and a FAT memory stick, can't take.</remarks>
     internal static string SafeFileName(string title)
     {
         var cleaned = new string(title
-            .Select(c => Path.GetInvalidFileNameChars().Contains(c) ? '-' : c)
+            .Select(c => c < ' ' || NotInFileNames.Contains(c) ? '-' : c)
             .ToArray()).Trim();
         return cleaned.Length == 0 ? "export" : cleaned;
     }
