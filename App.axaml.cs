@@ -5127,6 +5127,10 @@ public class App : Application
             // held the lease goes almost immediately, and one whose day is not up waits.
             Start("retention sweep",    () => Services.GetRequiredService<DataRetentionService>().Start());
 
+            // Keeps a shared database cleaning up after itself, and gives back the space when something stopped it.
+            // Does nothing on SQLite.
+            Start("database health",    () => Services.GetRequiredService<DatabaseHealthService>().Start());
+
             // ⚠️ Last, so the first snapshot describes loops that have already started rather than
             // a set of them that all look stopped. It relays what the loops above say about
             // themselves to the monitoring windows on every other client.
@@ -5178,6 +5182,7 @@ public class App : Application
                 Halt("web stores",          Services.GetRequiredService<EveConsole.Services.WebStore.WebStoreSyncService>(), s => s.StopAsync()),
                 Halt("alarms",              Services.GetRequiredService<AlarmService>(),              s => s.StopAsync()),
                 Halt("retention sweep",     Services.GetRequiredService<DataRetentionService>(),      s => s.StopAsync()),
+                Halt("database health",     Services.GetRequiredService<DatabaseHealthService>(),     s => s.StopAsync()),
 
                 Halt("activity board",      Services.GetRequiredService<WorkerActivityService>(),      s => s.StopAsync()),
 
@@ -5827,6 +5832,7 @@ public class App : Application
         services.AddSingleton<EveServerStatusService>();
         services.AddSingleton<UiLinkSettings>();
         services.AddSingleton<DataRetentionService>();
+        services.AddSingleton<DatabaseHealthService>();
         services.AddSingleton<OrderFulfilmentService>();
         services.AddSingleton<MailBudget>();
         services.AddSingleton<OrderLabelService>();

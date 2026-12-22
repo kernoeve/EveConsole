@@ -78,6 +78,31 @@ internal static class ConfigChecks
         Check("left off, they are not in the file", !File.ReadAllText(AppConfig.ConfigFilePath).Contains("keepRunningInTray", StringComparison.OrdinalIgnoreCase));
         Check("SQLite never stands aside from the work", !WorkerLease.StandsAside);
 
+        // A server connection asks the server to notice a dead client in about a minute and a half, and to end a
+        // transaction left idle — either one otherwise holds a snapshot that stops cleanup in every table.
+        var plain = new Npgsql.NpgsqlConnectionStringBuilder(
+            EveConsole.Data.AppDb.PostgresConnectionString("Host=db;Database=eve;Username=eve")).Options ?? "";
+        Check("a server connection keeps UTC and ISO dates", plain.Contains("timezone=UTC") && plain.Contains("datestyle=ISO,MDY"));
+        Check("and asks for keepalives and an idle-transaction limit",
+              plain.Contains("tcp_keepalives_idle=60") && plain.Contains("tcp_keepalives_count=3") &&
+              plain.Contains("idle_in_transaction_session_timeout=15min"));
+        var own = new Npgsql.NpgsqlConnectionStringBuilder(EveConsole.Data.AppDb.PostgresConnectionString(
+            "Host=db;Options='-c timezone=UTC -c tcp_keepalives_idle=300'")).Options ?? "";
+        Check("options set by hand are kept, and only the missing ones added",
+              own.Contains("tcp_keepalives_idle=300") && !own.Contains("tcp_keepalives_idle=60") &&
+              own.Contains("tcp_keepalives_interval=10") && !own.Contains("datestyle"));
+
+        // Compaction only for the pathological case: a table that is nearly all dead rows, and big enough to matter.
+        const double Mb = 1024 * 1024;
+        var (waste, total) = DatabaseHealthService.WasteOf(4664 * Mb, 36 * Mb, 0, 0);
+        Check("a 4.6 GB table holding 36 MB of rows is compacted", DatabaseHealthService.WorthCompacting(waste, total));
+        (waste, total) = DatabaseHealthService.WasteOf(3338 * Mb, 1200 * Mb, 0, 0);
+        Check("a big table retention trims, about half free, is left to reuse its space", !DatabaseHealthService.WorthCompacting(waste, total));
+        (waste, total) = DatabaseHealthService.WasteOf(200 * Mb, 1 * Mb, 0, 0);
+        Check("a small table is never worth locking", !DatabaseHealthService.WorthCompacting(waste, total));
+        (waste, total) = DatabaseHealthService.WasteOf(1 * Mb, 0.01 * Mb, 6178 * Mb, 0.2 * Mb);
+        Check("dead long values count, from the TOAST side", DatabaseHealthService.WorthCompacting(waste, total));
+
         AppConfig.SetOverviewLayout("{\"columns\":3}");
         Equal("the Overview's layout", "{\"columns\":3}", AppConfig.GetOverviewLayout());
         AppConfig.SetOverviewLayout(" ");
