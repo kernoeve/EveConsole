@@ -69,6 +69,27 @@ public sealed class ProductionContext
     public required Dictionary<int, List<(int Me, decimal PerRun)>> BpcPerRun { get; init; }
 
     /// <summary>
+    /// What hauling a bought material to the build site costs, ISK per m³: the build cost setting
+    /// (<see cref="BuildCostService.HaulKey"/>). 0, the default, leaves every price as it is.
+    /// </summary>
+    public decimal HaulIskPerM3 { get; init; }
+
+    /// <summary>Volume a unit is hauled at, m³: packaged where a type has one. Empty at a rate of 0.</summary>
+    public Dictionary<int, double> HaulVolumes { get; init; } = [];
+
+    /// <summary>
+    /// What a unit bought at <paramref name="price"/> costs at the build site, hauling included.
+    /// ⚠️ For what is bought, never for what is built (its materials already paid) or sold.
+    ///
+    /// <para>No price stays no price: hauling alone would read as a cost and hide the gap. A
+    /// blueprint copy is priced by the run, so a volume per unit does not apply to it.</para>
+    /// </summary>
+    public decimal Delivered(int typeId, decimal price) =>
+        HaulIskPerM3 <= 0m || price <= 0m || MaterialsByBp.ContainsKey(typeId)
+            ? price
+            : price + (decimal)HaulVolumes.GetValueOrDefault(typeId) * HaulIskPerM3;
+
+    /// <summary>
     /// Blueprints whose only price comes from a contract that has already ended, and when that
     /// was. The plan is still costed with it — a month-old price beats none — but it is
     /// worth saying, because the figure will not move again until somebody lists one.

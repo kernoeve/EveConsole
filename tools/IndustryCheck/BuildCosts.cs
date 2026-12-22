@@ -139,6 +139,112 @@ static class BuildCostChecks
             Check("contract override: the navy copy at two million", costs.GetValueOrDefault(Map.Navy)?.TotalCost == 2_001_177m, $"{costs.GetValueOrDefault(Map.Navy)?.TotalCost}");
         }
 
+        // ═════ Hauling: a flat ISK per m³ on what is bought ═══════════════════════
+        //
+        // At 100 ISK/m³ and 0.01 m³ each, every mineral costs 1 ISK more, a datacore (0.1 m³) 10.
+        // Mineral B is given 5 m³ unpacked, 0.01 packaged: packaged is what it is hauled at.
+        {
+            static void Haul(Seed s, string rate) => s.Pref(BuildCostService.HaulKey, rate);
+            static void Packaged(Seed s)
+            {
+                var b = s.Db.SdeTypes.Single(t => t.TypeId == Map.MinB);
+                (b.Volume, b.PackagedVolume) = (5, 0.01);
+            }
+            static async Task<Dictionary<int, BuildCost>> CostedAsync(World w)
+            {
+                await w.Get<BuildCostService>().RecalculateAllAsync();
+                return await CostsAsync(w);
+            }
+            static bool Same(Dictionary<int, BuildCost> a, Dictionary<int, BuildCost> b) =>
+                a.Count == b.Count && a.All(kv => b.TryGetValue(kv.Key, out var o)
+                    && (o.TotalCost, o.MaterialCost, o.JobCost, o.Bought) == (kv.Value.TotalCost, kv.Value.MaterialCost, kv.Value.JobCost, kv.Value.Bought));
+
+            await using var plainWorld = await newWorld(Packaged);
+            var plain = await CostedAsync(plainWorld);
+            foreach (var none in new[] { "0", "nonsense", "-5" })
+            {
+                await using var z = await newWorld(s => { Packaged(s); Haul(s, none); });
+                Check($"hauling \"{none}\": every stored cost as without it", Same(plain, await CostedAsync(z)));
+            }
+
+            await using var w = await newWorld(s => { Packaged(s); Haul(s, "100"); });
+            var costs = await CostedAsync(w);
+            string Got(int t) => $"{costs.GetValueOrDefault(t)?.TotalCost} {costs.GetValueOrDefault(t)?.MaterialCost}";
+
+            // 874 + 437 minerals for a hundred components: 13.11 more each, all of it materials.
+            Check("hauling: the component's minerals", costs[Map.Part] is { TotalCost: 127.84m, MaterialCost: 117.99m, JobCost: 9.85m }, Got(Map.Part));
+            // Down a chain, once: 27 + 14 + 90 minerals, and nothing for the 10 m³ components built.
+            Check("hauling: the frigate's minerals through the chain", costs[Map.Frig].TotalCost == plain[Map.Frig].TotalCost + 131m, Got(Map.Frig));
+            Check("hauling: a reaction's inputs", costs[Map.Polymer].TotalCost == plain[Map.Polymer].TotalCost + 1m, Got(Map.Polymer));
+            // 35 + 18 + 198 minerals; the bought copy is priced by the run and hauls for nothing.
+            Check("hauling: none on a blueprint copy", costs[Map.Navy].TotalCost == 1_001_177m + 251m, Got(Map.Navy));
+            // Its own product has no price, and hauling does not give it one.
+            Check("hauling: no price stays no price", costs[Map.Silo].MaterialCost == 5_346m + 891m, Got(Map.Silo));
+
+            // The calculator says the same, for a faction hull and an invented module as well.
+            var calc = w.Get<ProductionCalculatorService>();
+            foreach (var (type, me) in new[] { (Map.Frig, 10), (Map.Navy, 0), (Map.ModII, 3) })
+            {
+                var plan = await calc.CalculateAsync([new ProductionQueueEntry { TypeId = type, Quantity = 1, MeLevel = me }], Map.Park, inventionCost: true);
+                Check($"hauling: the calculator agrees on {type}", costs[type].TotalCost == Math.Round(plan.NetCost, 2, MidpointRounding.AwayFromZero),
+                      $"{costs[type].TotalCost} vs {plan.NetCost}");
+            }
+            var frig = await calc.CalculateAsync([new ProductionQueueEntry { TypeId = Map.Frig, Quantity = 1, MeLevel = 10 }], Map.Park);
+            Check("hauling: what the product sells for is untouched", frig.FinalProducts.Single().MarketUnitPrice == 50_000m);
+            Check("hauling: shown in the material's price", frig.RawMaterials.Single(r => r.TypeId == Map.MinB).UnitPrice == 13m);
+
+            // An invention: two datacores an attempt, 10 ISK more each, over 0.439167 × 10 runs.
+            var before = (await plainWorld.Get<ProductionCalculatorService>().CopyRunPricesAsync([Map.ModIIPrint]))[Map.ModIIPrint].Build;
+            var after  = (await calc.CopyRunPricesAsync([Map.ModIIPrint]))[Map.ModIIPrint].Build;
+            Check("hauling: an invented copy's datacores", after is { } a && before is { } b
+                  && Math.Abs((double)(a - b) - 20 / (0.34 * (1 + 5 / 40.0 + 5 / 30.0) * 10)) < 1e-6, $"{before} {after}");
+
+            // The park comparison prices an invention's materials the same way.
+            async Task<decimal> InventionAsync(World world) =>
+                (await new ParkComparisonService(world.Get<ProductionCalculatorService>(), world.Factory).CompareAsync(
+                    [new ParkCompareJob(Map.ModIPrint, "Test Module I Blueprint", 1, 0, CompareOp.Invention)],
+                    [(Map.Park, "Test Park", 0)])).Single().Materials;
+            var (bare, hauled) = (await InventionAsync(plainWorld), await InventionAsync(w));
+            Check("hauling: in the park comparison's invention", bare > 0m && hauled == bare * 1.01m, $"{bare} {hauled}");
+        }
+        {
+            // Price sources: a market override and what we paid both gain it; a pinned build cost does not.
+            await using var w = await newWorld(s =>
+            {
+                s.Pref(BuildCostService.HaulKey, "100");
+                s.Override(Map.Polymer, build: 5m);
+                s.Override(Map.MinC, market: 4m);
+                s.Db.AcquisitionCosts.Add(new AcquisitionCost { TypeId = Map.MinA, UnitCost = 5.5, Units = 100, TotalCost = 550, Purchases = 1, Days = 30, UpdatedAt = DateTimeOffset.UtcNow });
+            });
+            await w.Get<BuildCostService>().RecalculateAllAsync();
+            Check("hauling: a pinned build cost is stored as pinned", (await CostsAsync(w))[Map.Polymer] is { TotalCost: 5m, MaterialCost: 5m });
+            var calc = w.Get<ProductionCalculatorService>();
+            var dread = await calc.CalculateAsync([new ProductionQueueEntry { TypeId = Map.Dread, Quantity = 1, MeLevel = 10 }], Map.Park);
+            Check("hauling: and used as pinned", dread.RawMaterials.Single(r => r.TypeId == Map.Polymer).UnitPrice == 5m);
+            var frig = await calc.CalculateAsync([new ProductionQueueEntry { TypeId = Map.Frig, Quantity = 1, MeLevel = 10 }], Map.Park, acquisitionCost: true);
+            Check("hauling: on a market override", frig.RawMaterials.Single(r => r.TypeId == Map.MinC).UnitPrice == 5m);
+            Check("hauling: on what we paid", frig.RawMaterials.Single(r => r.TypeId == Map.MinA).UnitPrice == 6.5m);
+        }
+        // Buy or build: the component at 100 on the market, 10 m³. The decision is made a run at a
+        // time, where building takes about 124. At 1 ISK/m³ it arrives at 110 and is bought; at 3 it
+        // arrives at 130 and is built, for 114.73 and 13.11 minerals' worth of hauling at 0.03.
+        foreach (var (rate, bought) in new[] { ("1", true), ("3", false) })
+        {
+            await using var w = await newWorld(s =>
+            {
+                s.Pref(BuildCostService.HaulKey, rate);
+                var d = s.Db.MarketDefaultSettings.Single();
+                (d.PurchaseWhenCheaper, d.PurchaseThresholdPct) = (true, 100m);
+                s.Db.MarketItemPrices.Single(p => p.TypeId == Map.Part).SellPrice = 100;
+            });
+            // Two at once, as a changed rate during a market refresh would: one waits for the other.
+            var svc = w.Get<BuildCostService>();
+            await Task.WhenAll(svc.RecalculateAllAsync(), svc.RecalculateAllAsync());
+            var part = (await CostsAsync(w))[Map.Part];
+            Check($"hauling at {rate}: the component is {(bought ? "bought delivered" : "built")}",
+                  part.Bought == bought && (bought ? part.TotalCost == 110m : part.TotalCost == 115.12m), $"{part.Bought} {part.TotalCost}");
+        }
+
         // ═════ Where the costs are worked out ═════════════════════════════════════
         {
             // No park chosen and none marked default: nothing is costed, and the status says why.

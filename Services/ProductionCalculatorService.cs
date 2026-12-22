@@ -108,11 +108,18 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
             .ToDictionaryAsync(p => p.Key, p => p.Value, ct);
         // ── Type names and group/category info ─────────────────────────────
         var typeRows = await db.SdeTypes.AsNoTracking()
-            .Select(t => new { t.TypeId, t.Name, t.Volume })
+            .Select(t => new { t.TypeId, t.Name, t.Volume, t.PackagedVolume })
             .ToListAsync(ct);
 
         var typeNames   = typeRows.ToDictionary(t => t.TypeId, t => t.Name);
         var typeVolumes = typeRows.ToDictionary(t => t.TypeId, t => t.Volume);
+
+        // Hauling, a flat ISK per m³ on what is bought. See ProductionContext.Delivered.
+        var haulRate = BuildCostService.HaulRateOf(await db.AppPreferences.AsNoTracking()
+            .Where(p => p.Key == BuildCostService.HaulKey).Select(p => p.Value).FirstOrDefaultAsync(ct));
+        var haulVolumes = haulRate > 0m
+            ? typeRows.ToDictionary(t => t.TypeId, t => t.PackagedVolume > 0 ? t.PackagedVolume : t.Volume)
+            : [];
 
         // Named record structs rather than anonymous types: these have to survive being returned
         // from this method, which an anonymous type cannot do.
@@ -316,6 +323,8 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
             UnitCosts          = unitCosts,
             AcquisitionCosts   = acquisitionCosts,
             BpcPerRun          = bpcPerRun,
+            HaulIskPerM3       = haulRate,
+            HaulVolumes        = haulVolumes,
             StaleBpcTypes      = staleBpc,
             BoughtSet          = boughtSet,
             Overrides          = overrides,
@@ -508,6 +517,11 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
             return 0m;
         }
 
+        // What a bought input costs at the build site: its price, and hauling where a rate is set.
+        // ⚠️ A pinned build cost is the user's figure for the item, hauling and all, so it stays.
+        decimal InputPriceOf(int typeId) =>
+            pinnedBuild.Contains(typeId) ? PriceOf(typeId) : ctx.Delivered(typeId, PriceOf(typeId));
+
         // What a finished product fetches: always the market's figure. ⚠️ Not PriceOf, which with
         // acquisition cost on would value a product we happen to have bought at what we paid.
         decimal MarketPriceOf(int typeId)
@@ -527,7 +541,7 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
         {
             if (overrides.TryGetValue(bpTypeId, out var o) && o.ContractValue.HasValue) return null;
             if (!inventedCopies.TryGetValue(bpTypeId, out var c))
-                inventedCopies[bpTypeId] = c = ScienceCost.Invention(ctx, bpTypeId, PriceOf);
+                inventedCopies[bpTypeId] = c = ScienceCost.Invention(ctx, bpTypeId, InputPriceOf);
             return c;
         }
 
@@ -1104,7 +1118,7 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
                     invention ? IndustryTimeService.InventionActivity : IndustryTimeService.CopyingActivity,
                     ScienceCost.Eiv(ctx, invention ? job.OutputTypeId : job.BlueprintTypeId) * ScienceCost.SciencePerRun * job.Runs,
                     ScienceCost.SccSurcharge);
-                foreach (var mat in job.Materials) mat.UnitPrice = PriceOf(mat.MaterialTypeId);
+                foreach (var mat in job.Materials) mat.UnitPrice = mat.IsBought ? InputPriceOf(mat.MaterialTypeId) : PriceOf(mat.MaterialTypeId);
                 job.MaterialCost      = job.Materials.Where(m => m.IsBought).Sum(m => m.TotalQty * m.UnitPrice);
                 job.JobCost           = fee.Cost;
                 job.IndexWeight       = fee.Weight;
@@ -1126,7 +1140,8 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
             double  eiv     = 0;
             foreach (var mat in job.Materials)
             {
-                mat.UnitPrice = PriceOf(mat.MaterialTypeId);   // BPCs read the per-run overlay above
+                // BPCs read the per-run overlay above.
+                mat.UnitPrice = mat.IsBought ? InputPriceOf(mat.MaterialTypeId) : PriceOf(mat.MaterialTypeId);
                 // Only count purchased inputs; built intermediates have their own job cost
                 if (mat.IsBought) matCost += mat.TotalQty * mat.UnitPrice;
                 double ap = adjPrices.GetValueOrDefault(mat.MaterialTypeId, 0.0);
@@ -1154,8 +1169,8 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
                 Print     = printIds.Contains(kvp.Key) ? PrintKind.Copy : PrintKind.None,
                 TypeName  = typeNames.GetValueOrDefault(kvp.Key, string.Format(CommonText.TypeNumbered, kvp.Key)),
                 Quantity  = kvp.Value,
-                UnitPrice = PriceOf(kvp.Key),
-                TotalCost = kvp.Value * PriceOf(kvp.Key),
+                UnitPrice = InputPriceOf(kvp.Key),
+                TotalCost = kvp.Value * InputPriceOf(kvp.Key),
             })
             .OrderByDescending(r => r.TotalCost)
             .ToList();
@@ -1412,7 +1427,7 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
             }
 
             decimal? build = pinned
-                ?? ScienceCost.Invention(ctx, bp.TypeId, PriceOf)?.PerRun;
+                ?? ScienceCost.Invention(ctx, bp.TypeId, t => ctx.Delivered(t, PriceOf(t)))?.PerRun;
 
             if (build is not null || contract is not null) result[bp.TypeId] = (build, contract);
         }

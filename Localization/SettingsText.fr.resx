@@ -3910,6 +3910,18 @@ L'application va redémarrer.</value>
   <data name="TipBuildCostPark" xml:space="preserve">
     <value>Le parc industriel dont les structures, rigs et systèmes servent au calcul des coûts de fabrication enregistrés, et donc de tout prix fondé sur ce coût, comme celui d&apos;une annonce de vente. « Par défaut » suit le parc marqué par défaut dans les parcs industriels. La Liste de tâches et les calculateurs gardent leur propre parc. Cliquez sur Recalculer, ou attendez la prochaine actualisation du marché, pour appliquer un changement.</value>
   </data>
+  <data name="BuildCostHaul" xml:space="preserve">
+    <value>Coût de transport</value>
+  </data>
+  <data name="BuildCostHaulUnit" xml:space="preserve">
+    <value>ISK par m³</value>
+  </data>
+  <data name="BuildCostHaulNote" xml:space="preserve">
+    <value>Ajouté au prix de chaque matériau acheté, dans les coûts de construction enregistrés et dans le Calculateur de production. À 0, rien n'est ajouté. Le modifier recalcule les coûts de construction enregistrés.</value>
+  </data>
+  <data name="TipBuildCostHaul" xml:space="preserve">
+    <value>Un matériau coûte alors son prix plus son volume × cette valeur. Les composants que vous fabriquez n'ajoutent pas de transport, car leurs matériaux le comprennent déjà. Les coûts de construction fixés à la main, les copies de plans et les matériaux sans prix restent inchangés. Le coût longue distance de la Liste de tâches est distinct.</value>
+  </data>
   <data name="RetentionDirectMessages" xml:space="preserve">
     <value>Messages directs</value>
   </data>

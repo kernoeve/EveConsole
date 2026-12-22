@@ -3907,6 +3907,18 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   <data name="TipBuildCostPark" xml:space="preserve">
     <value>保存される製造コストの計算に使うインダストリーパーク（ストラクチャー、リグ、星系）。販売掲載など、製造コストから決まるすべての価格に影響します。「既定」はインダストリーパークで既定に設定されたパークに従います。ワークリストと計算ツールはそれぞれのパークを使い続けます。変更を反映するには「再計算」を押すか、次の市場更新を待ってください。</value>
   </data>
+  <data name="BuildCostHaul" xml:space="preserve">
+    <value>輸送費</value>
+  </data>
+  <data name="BuildCostHaulUnit" xml:space="preserve">
+    <value>ISK/m³</value>
+  </data>
+  <data name="BuildCostHaulNote" xml:space="preserve">
+    <value>保存される製造コストと生産計算の両方で、購入するすべての資材の価格に加算されます。0 の場合は何も加算しません。変更すると、保存されている製造コストが再計算されます。</value>
+  </data>
+  <data name="TipBuildCostHaul" xml:space="preserve">
+    <value>資材のコストは、価格に「体積 × この値」を加えたものになります。自分で製造するコンポーネントは、その資材に輸送費が含まれているため、別途加算されません。手動で固定した製造コスト、ブループリントコピー、価格のない資材は変わりません。ワークリストの長距離輸送費とは別の設定です。</value>
+  </data>
   <data name="RetentionDirectMessages" xml:space="preserve">
     <value>ダイレクトメッセージ</value>
   </data>

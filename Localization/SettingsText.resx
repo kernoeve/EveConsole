@@ -5156,6 +5156,18 @@ The application will restart.</value>
   <data name="TipBuildCostPark" xml:space="preserve">
     <value>The Indy Park whose structures, rigs and systems stored build costs are worked out at — and with them every price set from build cost, such as a sale posting&apos;s. Default follows the park marked default in Indy Parks. The Worklist and the calculators keep their own park. Press Recalculate, or wait for the next market refresh, for a change to take effect.</value>
   </data>
+  <data name="BuildCostHaul" xml:space="preserve">
+    <value>Hauling cost</value>
+  </data>
+  <data name="BuildCostHaulUnit" xml:space="preserve">
+    <value>ISK per m³</value>
+  </data>
+  <data name="BuildCostHaulNote" xml:space="preserve">
+    <value>Added to the price of every bought material, in stored build costs and in the Production Calculator. 0 adds nothing. Changing it recalculates the stored build costs.</value>
+  </data>
+  <data name="TipBuildCostHaul" xml:space="preserve">
+    <value>A material's cost becomes its price plus its volume × this. Components you build add no hauling of their own, since their materials already carry it. Pinned build costs, blueprint copies and materials with no price are left as they are. The Worklist's own long haul cost is separate.</value>
+  </data>
   <data name="RetentionDirectMessages" xml:space="preserve">
     <value>Direct Messages</value>
   </data>

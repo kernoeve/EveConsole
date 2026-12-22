@@ -76,6 +76,8 @@ static partial class Use
             await vm.FlushAsync();
             await ExpectStoredAsync(async () => (await StoredDefaultsAsync()) is { } d && d.MissingPriceMarkupPct == markupBefore + 7, "the defaults were not saved", 10);
 
+            await BuildCostHaulAsync(vm);
+
             // Removed: the source shown last, and the citadel the assets were priced by, which lets go of it.
             while (vm.Configs.FirstOrDefault(c => !before.Contains(c.Id)) is { } mine)
             {
@@ -100,6 +102,30 @@ static partial class Use
                 await db.MarketPricingConfigs.Where(c => c.Id == id).ExecuteDeleteAsync();
             }
         }
+    }
+
+    // The hauling rate on bought materials: 0 with nothing stored, saved as typed with the stored costs
+    // worked out again, and no row left behind by 0 or an emptied box.
+    private static async Task BuildCostHaulAsync(MarketSettingsViewModel vm)
+    {
+        var prefs = Ui.Services.GetRequiredService<AppPreferencesService>();
+        await vm.LoadBuildCostParksAsync();
+        Check.That(vm.BuildCostHaulIskPerM3 == 0m && prefs.Get(BuildCostService.HaulKey) is null, $"hauling starts at {vm.BuildCostHaulIskPerM3}");
+        await vm.FlushAsync();
+        Check.That(vm.BuildCostStatus == "", $"loading the hauling rate started a recalculation: {vm.BuildCostStatus}");
+
+        vm.BuildCostHaulIskPerM3 = 412.5m;
+        await vm.FlushAsync();
+        Check.Equal("412.5", prefs.Get(BuildCostService.HaulKey) ?? "", "the hauling rate stored");
+        Check.That(vm.BuildCostStatus != "", "a changed hauling rate did not start a recalculation");
+        await Ui.Expect(() => vm.BuildCostStatus != SettingsText.MarketRecalculating, "the recalculation did not finish", 60);
+        await vm.LoadBuildCostParksAsync();
+        Check.That(vm.BuildCostHaulIskPerM3 == 412.5m, $"the hauling rate read back: {vm.BuildCostHaulIskPerM3}");
+
+        vm.BuildCostHaulIskPerM3 = null;   // the box emptied
+        await vm.FlushAsync();
+        Check.That(prefs.Get(BuildCostService.HaulKey) is null, "an emptied hauling box left a rate behind");
+        await Ui.Expect(() => vm.BuildCostStatus != SettingsText.MarketRecalculating, "the recalculation back to none did not finish", 60);
     }
 
     // A place looked up by its id: wrong, a station the game data knows, one it does not, the citadel.
