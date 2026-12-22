@@ -37,8 +37,85 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
 
 jobs:
+  # ⚠️ The Linux desktop's own code (its sound server, X errors, talk keys) runs only on Linux: measured on Windows
+  # alone, every line of it counted as never run. So the checks that reach it run here under coverage too, and the
+  # analysis below takes both reports: a line run on either counts.
+  linux-coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # LinuxDesktopCheck for the Linux-only code; the rest are the PR build's linux job's checks that need no
+      # PostgreSQL, for the branches each takes on Linux (paths, timers, X, the sound server).
+      COVERAGE_CHECKS: >-
+        LinuxDesktopCheck MumbleCheck ClientLayoutCheck AlarmCheck MapCheck FittingCheck ServicesCheck
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # An X server for the check to start (Xvfb), and a sound server for it to use, as the PR build's linux job has.
+      - name: Install native dependencies
+        run: sudo apt-get update && sudo apt-get install -y libvlc-dev xvfb libxtst6 pulseaudio pulseaudio-utils libasound2-plugins
+
+      - name: Start a sound server
+        run: .github/scripts/start-sound-server.sh
+
+      - name: Install dotnet-coverage
+        run: |
+          dotnet tool install dotnet-coverage --version "$DOTNET_COVERAGE_VERSION" --tool-path "$RUNNER_TEMP/dotnet-tools"
+          echo "$RUNNER_TEMP/dotnet-tools" >> "$GITHUB_PATH"
+
+      - name: Build the app and the checks
+        run: |
+          dotnet build EveConsole.csproj -c Release
+          # The libraries the checks share, before the checks: --no-dependencies builds none of them.
+          dotnet build tools/FakeEsi/FakeEsi.csproj -c Release --no-dependencies
+          dotnet build tools/FakeVoice/FakeVoice.csproj -c Release --no-dependencies
+          for check in $COVERAGE_CHECKS; do
+            dotnet build "tools/$check/$check.csproj" -c Release --no-dependencies
+          done
+
+      # As on Windows: a failing check is a warning here, the PR build is the gate.
+      - name: Run the checks under coverage
+        run: |
+          out="$RUNNER_TEMP/coverage"
+          mkdir -p "$out"
+          for check in $COVERAGE_CHECKS; do
+            echo "::group::$check"
+            args=""
+            [ "$check" = LinuxDesktopCheck ] && args="-- --require-x --require-sound-server"
+            dotnet-coverage collect --settings coverage.settings.xml --output "$out/$check.coverage" \
+              "dotnet run --project tools/$check/$check.csproj -c Release --no-build $args" \
+              || echo "::warning title=Check failed under coverage::$check (Linux) failed"
+            echo "::endgroup::"
+          done
+          dotnet-coverage merge --output "$out/coverage-linux.xml" --output-format xml "$out"/*.coverage
+          # Where this checkout was, for the analysis to put its own in place of it: the report names files by full path.
+          echo "$GITHUB_WORKSPACE" > "$out/workspace.txt"
+
+      - name: Upload the Linux coverage report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-linux
+          path: |
+            ${{ runner.temp }}/coverage/coverage-linux.xml
+            ${{ runner.temp }}/coverage/workspace.txt
+          if-no-files-found: error
+          retention-days: 3
+
   analyze:
     # The PR build runs these checks on Windows, so they are measured there too.
+    needs: linux-coverage
     runs-on: windows-latest
     timeout-minutes: 60
     env:
@@ -125,6 +202,36 @@ jobs:
           if ($failed) { Write-Output "Failed under coverage: $($failed -join ', ')" }
           exit 0
 
+      # The Linux report names files where that checkout was (/home/runner/work/...); SonarQube Cloud finds a file
+      # only by where it is here, so each path is moved to this checkout, one line at a time (the report is large).
+      - name: Download the Linux coverage report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-linux
+          path: ${{ runner.temp }}/coverage-linux
+
+      - name: Place the Linux report's files in this checkout
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'coverage-linux'
+          $from = (Get-Content -Raw (Join-Path $dir 'workspace.txt')).Trim().TrimEnd('/') + '/'
+          $to = $env:GITHUB_WORKSPACE.TrimEnd('\') + '\'
+          $source = Join-Path $dir 'coverage-linux.xml'
+          $target = Join-Path $env:RUNNER_TEMP 'coverage/coverage-linux.xml'
+          $pattern = [regex]::new('path="' + [regex]::Escape($from) + '([^"]*)"')
+          $reader = [IO.StreamReader]::new($source)
+          $writer = [IO.StreamWriter]::new($target)
+          $moved = 0
+          try {
+            while ($null -ne ($line = $reader.ReadLine())) {
+              if ($line.Contains('<source_file')) {
+                $line = $pattern.Replace($line, { param($m) $script:moved++; 'path="' + $to + $m.Groups[1].Value.Replace('/', '\') + '"' })
+              }
+              $writer.WriteLine($line)
+            }
+          } finally { $reader.Dispose(); $writer.Dispose() }
+          Write-Output "Moved $moved source file path(s) from $from to $to"
+          if (-not $moved) { Write-Output "::warning::The Linux coverage report named no files under $from" }
+
       - name: Coverage summary
         run: |
           try {
@@ -185,6 +292,7 @@ jobs:
         if: env.SONAR_TOKEN != ''
         run: |
           $coverage = Join-Path $env:RUNNER_TEMP 'coverage/coverage.xml'
+          $coverageLinux = Join-Path $env:RUNNER_TEMP 'coverage/coverage-linux.xml'
           $exclusions = 'tools/**,**/obj/**,**/bin/**,**/*.g.cs,**/*.Designer.cs,media/**,packaging/**'
           # The app version, so "new code" (what the quality gate judges) is what changed since the
           # version last moved; with none sent it was everything since the first analysis.
@@ -195,7 +303,7 @@ jobs:
             "/o:$env:SONAR_ORGANIZATION",
             "/d:sonar.token=$env:SONAR_TOKEN",
             "/d:sonar.host.url=$env:SONAR_HOST_URL",
-            "/d:sonar.cs.vscoveragexml.reportsPaths=$coverage",
+            "/d:sonar.cs.vscoveragexml.reportsPaths=$coverage,$coverageLinux",
             "/d:sonar.exclusions=$exclusions",
             # Screens (Views, Controls) are drawing and clicks only a person or a UI rig exercises:
             # still analysed for issues, left out of the coverage figure.

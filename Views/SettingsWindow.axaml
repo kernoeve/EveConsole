@@ -4834,6 +4834,24 @@
                 <TextBlock Text="{x:Static loc:SettingsText.LanguagePreviewNote}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                            TextWrapping="Wrap" IsVisible="{Binding LanguageIsPreview}" />
 
+                <!-- How frames reach Windows (#285): Windows only, from the next start. -->
+                <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding ShowGraphicsMode}">
+                  <TextBlock Grid.Column="0" Text="{x:Static loc:SettingsText.GraphicsModeLabel}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12"
+                             VerticalAlignment="Center" Margin="0 0 10 0" />
+                  <ComboBox Grid.Column="1" HorizontalAlignment="Stretch"
+                            ItemsSource="{Binding GraphicsModes}"
+                            SelectedItem="{Binding SelectedGraphicsMode}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding GraphicsModeNeedsRestart}">
+                  <TextBlock Grid.Column="0" Text="{x:Static loc:SettingsText.GraphicsModeRestartNote}" FontSize="11"
+                             Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0 0 10 0" />
+                  <Button Grid.Column="1" Content="{x:Static loc:SettingsText.RestartNow}" Command="{Binding RestartCommand}" Padding="14 4" />
+                </Grid>
+                <TextBlock Text="{Binding GraphicsModeInUse}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                           TextWrapping="Wrap" IsVisible="{Binding GraphicsModeInUse, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                <TextBlock Text="{x:Static loc:SettingsText.GraphicsModeNote}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                           TextWrapping="Wrap" IsVisible="{Binding ShowGraphicsMode}" />
+
                 <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"
                            Text="{x:Static loc:SettingsText.AppearanceNote}" />
               </StackPanel>
