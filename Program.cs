@@ -274,6 +274,11 @@ class Program
         if (Languages.FontFallbacks() is { Count: > 0 } fallbacks)
             builder = builder.With(new FontManagerOptions { FontFallbacks = fallbacks });
 
+        // The Graphics setting (#285). Automatic gives nothing here, which leaves Avalonia's own
+        // choice exactly as it was. See GraphicsMode.
+        if (OperatingSystem.IsWindows() && GraphicsMode.PlatformOptions() is { } win32)
+            builder = builder.With(win32);
+
         return builder;
     }
 }
