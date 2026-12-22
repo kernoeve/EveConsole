@@ -317,9 +317,10 @@ jobs:
           dotnet-version: '10.0.x'
 
       # libvlc is the one dependency the app cannot carry itself — LibVLCSharp loads the
-      # system copy. release-build.yml installs it on its linux job for the same reason.
+      # system copy. release-build.yml installs it on its linux job for the same reason. The rest
+      # are for the Linux desktop check: an X server it starts (Xvfb, XTest) and a sound server.
       - name: Install native dependencies
-        run: sudo apt-get update && sudo apt-get install -y libvlc-dev
+        run: sudo apt-get update && sudo apt-get install -y libvlc-dev xvfb libxtst6 pulseaudio pulseaudio-utils libasound2-plugins
 
       - name: Restore
         run: dotnet restore EveConsole.csproj --locked-mode
@@ -443,6 +444,85 @@ jobs:
 
       - name: Services check on Linux
         run: dotnet run --project tools/ServicesCheck/ServicesCheck.csproj -c Release
+
+      # ⚠️ The Linux desktop's own code, which nothing else here reaches: the sound server's microphones (shared, where
+      # a raw ALSA one is one program's at a time), X errors handed on to Avalonia's handler (it crashed the app), and
+      # talk keys (a crash on changing one, nothing at all under Xfce, a voice chopped by key repeat). On an Xvfb the
+      # check starts itself, and a PulseAudio with a made-up microphone; --require-* makes either missing a failure.
+      - name: Start a sound server
+        run: .github/scripts/start-sound-server.sh
+
+      - name: Linux desktop check
+        run: dotnet run --project tools/LinuxDesktopCheck/LinuxDesktopCheck.csproj -c Release -- --require-x --require-sound-server
+
+      # Voice and client layouts on Linux too: the device lists and the window rules take Linux's own paths.
+      - name: Mumble check on Linux
+        run: dotnet run --project tools/MumbleCheck/MumbleCheck.csproj -c Release
+
+      - name: Client layout check on Linux
+        run: dotnet run --project tools/ClientLayoutCheck/ClientLayoutCheck.csproj -c Release
+
+      # The Windows job's other checks again on Linux, which reach paths, files and timers the way Linux has them: a
+      # table saved by the agent kept ':' and '"' in its name here, and nothing on Windows could show it. Not UiCheck,
+      # EsiPollingCheck or SdeImportCheck (minutes each; they pass on Linux, run by hand), nor UpgradeCheck
+      # (it reads earlier releases out of their tags, which this shallow checkout has none of), nor LocCheck and
+      # NoticesCheck, which read files and run none of the app.
+      - name: FreshInstallCheck on Linux
+        run: dotnet run --project tools/FreshInstallCheck/FreshInstallCheck.csproj -c Release
+
+      - name: AgentContextCheck on Linux
+        run: dotnet run --project tools/AgentContextCheck/AgentContextCheck.csproj -c Release
+
+      - name: AgentStreamCheck on Linux
+        run: dotnet run --project tools/AgentStreamCheck/AgentStreamCheck.csproj -c Release
+
+      - name: WebThemesCheck on Linux
+        run: dotnet run --project tools/WebThemesCheck/WebThemesCheck.csproj -c Release
+
+      - name: PiEngineCheck on Linux
+        run: dotnet run --project tools/PiEngineCheck/PiEngineCheck.csproj -c Release
+
+      - name: WorklistRankCheck on Linux
+        run: dotnet run --project tools/WorklistRankCheck/WorklistRankCheck.csproj -c Release
+
+      - name: WorklistBuyListCheck on Linux
+        run: dotnet run --project tools/WorklistBuyListCheck/WorklistBuyListCheck.csproj -c Release
+
+      - name: StoreNeedCheck on Linux
+        run: dotnet run --project tools/StoreNeedCheck/StoreNeedCheck.csproj -c Release
+
+      - name: SalesSummaryCheck on Linux
+        run: dotnet run --project tools/SalesSummaryCheck/SalesSummaryCheck.csproj -c Release
+
+      - name: StructureTaskCheck on Linux
+        run: dotnet run --project tools/StructureTaskCheck/StructureTaskCheck.csproj -c Release
+
+      - name: BattleReportCheck on Linux
+        run: dotnet run --project tools/BattleReportCheck/BattleReportCheck.csproj -c Release
+
+      - name: SlackRichCheck on Linux
+        run: dotnet run --project tools/SlackRichCheck/SlackRichCheck.csproj -c Release
+
+      - name: JabberCheck on Linux
+        run: dotnet run --project tools/JabberCheck/JabberCheck.csproj -c Release
+
+      - name: IrcCheck on Linux
+        run: dotnet run --project tools/IrcCheck/IrcCheck.csproj -c Release
+
+      - name: SdeUndoCheck on Linux
+        run: dotnet run --project tools/SdeUndoCheck/SdeUndoCheck.csproj -c Release
+
+      - name: LogisticsGeneratorCheck on Linux
+        run: dotnet run --project tools/LogisticsGeneratorCheck/LogisticsGeneratorCheck.csproj -c Release
+
+      - name: IndustryCheck on Linux
+        run: dotnet run --project tools/IndustryCheck/IndustryCheck.csproj -c Release
+
+      - name: AgentCheck on Linux
+        run: dotnet run --project tools/AgentCheck/AgentCheck.csproj -c Release
+
+      - name: StoreCheck on Linux
+        run: dotnet run --project tools/StoreCheck/StoreCheck.csproj -c Release
 
   # ── macOS ──────────────────────────────────────────────────────────────────────────
   #

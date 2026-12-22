@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using EveConsole.Localization;
 using EveConsole.Services;
 using static EveConsole.Tools.ServicesCheck.Checks;
 
@@ -19,6 +20,7 @@ internal static class ConfigChecks
         try
         {
             Settings();
+            Graphics();
             Database();
             ServiceLogins();
             Damaged(path);
@@ -30,6 +32,54 @@ internal static class ConfigChecks
             if (kept is not null) File.WriteAllBytes(path, kept);
         }
         DataFolder(world.Scratch);
+    }
+
+    /// <summary>The Graphics setting (#285): what is stored, what unknown values come to, the
+    /// composition modes each choice hands Avalonia, and the names shown for each render timer.</summary>
+    private static void Graphics()
+    {
+        Equal("graphics: Automatic when nothing is stored", GraphicsMode.Automatic, GraphicsMode.Chosen);
+        Equal("graphics: three choices, Automatic first",
+              "|directcomposition|redirection", string.Join("|", GraphicsMode.Choices().Select(c => c.Key)));
+        Check("graphics: every choice has a name", GraphicsMode.Choices().All(c => c.ToString().Length > 0));
+
+        GraphicsMode.Choose(GraphicsMode.Basic);
+        Equal("graphics: Basic stored", GraphicsMode.Basic, GraphicsMode.Chosen);
+        Check("graphics: a change asks for a restart", GraphicsMode.RestartNeeded);
+
+        GraphicsMode.Choose("no-such-mode");
+        Equal("graphics: an unknown choice is Automatic", GraphicsMode.Automatic, GraphicsMode.Chosen);
+        Equal<string?>("graphics: Automatic leaves nothing stored", null, AppConfig.GetUiState(UiState.GraphicsMode));
+
+        AppConfig.SetUiState(UiState.GraphicsMode, "no-such-mode");
+        Equal("graphics: an unknown stored value reads as Automatic", GraphicsMode.Automatic, GraphicsMode.Chosen);
+
+        // What Avalonia is handed: every list ends in the redirection surface, which always starts.
+        GraphicsMode.Choose(GraphicsMode.DirectComposition);
+        var modes = GraphicsMode.PlatformOptions()?.CompositionMode?.ToArray();
+        Equal("graphics: DirectComposition, then the redirection surface", "DirectComposition,RedirectionSurface",
+              modes is null ? "none" : string.Join(",", modes));
+        Equal("graphics: the mode set up with is the one in force", GraphicsMode.DirectComposition, GraphicsMode.Active);
+        Check("graphics: no restart once set up with the choice", !GraphicsMode.RestartNeeded);
+
+        GraphicsMode.Choose(GraphicsMode.Basic);
+        modes = GraphicsMode.PlatformOptions()?.CompositionMode?.ToArray();
+        Equal("graphics: Basic is the redirection surface alone", "RedirectionSurface",
+              modes is null ? "none" : string.Join(",", modes));
+
+        GraphicsMode.Choose(GraphicsMode.Automatic);
+        Check("graphics: Automatic hands Avalonia nothing", GraphicsMode.PlatformOptions() is null);
+        Equal("graphics: back to Automatic", GraphicsMode.Automatic, GraphicsMode.Active);
+
+        // The names shown for what this run got. Unknown timers, like the headless platform's, show nothing.
+        Equal("graphics: WinUI's name", SettingsText.GraphicsModeWinUi, GraphicsMode.Label("WinUiCompositorConnection"));
+        Equal("graphics: DirectComposition's name", SettingsText.GraphicsModeDirect, GraphicsMode.Label("DirectCompositionConnection"));
+        Equal("graphics: the DXGI swap chain's name", SettingsText.GraphicsModeDxgi, GraphicsMode.Label("DxgiConnection"));
+        Equal("graphics: the redirection surface's name", SettingsText.GraphicsModeBasic, GraphicsMode.Label("DefaultRenderTimer"));
+        Equal("graphics: the UI-thread timer is the redirection surface", SettingsText.GraphicsModeBasic, GraphicsMode.Label("UiThreadRenderTimer"));
+        Equal("graphics: no timer, no name", "", GraphicsMode.Label(null));
+        Equal("graphics: an unknown timer, no name", "", GraphicsMode.Label("SomeOtherTimer"));
+        Check("graphics: what is in use can be asked without Avalonia set up", GraphicsMode.InUse() is not null);
     }
 
     private static void Settings()
@@ -77,6 +127,31 @@ internal static class ConfigChecks
         }
         Check("left off, they are not in the file", !File.ReadAllText(AppConfig.ConfigFilePath).Contains("keepRunningInTray", StringComparison.OrdinalIgnoreCase));
         Check("SQLite never stands aside from the work", !WorkerLease.StandsAside);
+
+        // A server connection asks the server to notice a dead client in about a minute and a half, and to end a
+        // transaction left idle — either one otherwise holds a snapshot that stops cleanup in every table.
+        var plain = new Npgsql.NpgsqlConnectionStringBuilder(
+            EveConsole.Data.AppDb.PostgresConnectionString("Host=db;Database=eve;Username=eve")).Options ?? "";
+        Check("a server connection keeps UTC and ISO dates", plain.Contains("timezone=UTC") && plain.Contains("datestyle=ISO,MDY"));
+        Check("and asks for keepalives and an idle-transaction limit",
+              plain.Contains("tcp_keepalives_idle=60") && plain.Contains("tcp_keepalives_count=3") &&
+              plain.Contains("idle_in_transaction_session_timeout=15min"));
+        var own = new Npgsql.NpgsqlConnectionStringBuilder(EveConsole.Data.AppDb.PostgresConnectionString(
+            "Host=db;Options='-c timezone=UTC -c tcp_keepalives_idle=300'")).Options ?? "";
+        Check("options set by hand are kept, and only the missing ones added",
+              own.Contains("tcp_keepalives_idle=300") && !own.Contains("tcp_keepalives_idle=60") &&
+              own.Contains("tcp_keepalives_interval=10") && !own.Contains("datestyle"));
+
+        // Compaction only for the pathological case: a table that is nearly all dead rows, and big enough to matter.
+        const double Mb = 1024 * 1024;
+        var (waste, total) = DatabaseHealthService.WasteOf(4664 * Mb, 36 * Mb, 0, 0);
+        Check("a 4.6 GB table holding 36 MB of rows is compacted", DatabaseHealthService.WorthCompacting(waste, total));
+        (waste, total) = DatabaseHealthService.WasteOf(3338 * Mb, 1200 * Mb, 0, 0);
+        Check("a big table retention trims, about half free, is left to reuse its space", !DatabaseHealthService.WorthCompacting(waste, total));
+        (waste, total) = DatabaseHealthService.WasteOf(200 * Mb, 1 * Mb, 0, 0);
+        Check("a small table is never worth locking", !DatabaseHealthService.WorthCompacting(waste, total));
+        (waste, total) = DatabaseHealthService.WasteOf(1 * Mb, 0.01 * Mb, 6178 * Mb, 0.2 * Mb);
+        Check("dead long values count, from the TOAST side", DatabaseHealthService.WorthCompacting(waste, total));
 
         AppConfig.SetOverviewLayout("{\"columns\":3}");
         Equal("the Overview's layout", "{\"columns\":3}", AppConfig.GetOverviewLayout());

@@ -148,6 +148,31 @@ static partial class Scenarios
             await Ui.Select(languageBox, original);
         }
 
+        // Graphics (#285): Windows' alone, used from the next start, so choosing a mode other than
+        // the one this run started with offers a restart, and choosing it back takes the offer away.
+        var graphicsBox = Ui.Find<ComboBox>(settings, c => ReferenceEquals(c.ItemsSource, other.GraphicsModes));
+        if (OperatingSystem.IsWindows())
+        {
+            if (Check.That(graphicsBox is { IsEffectivelyVisible: true }, "no Graphics drop-down on Settings → Other"))
+            {
+                bool GraphicsNote() => Ui.TextBlock(settings, SettingsText.GraphicsModeRestartNote) is not null;
+                Check.That(graphicsBox!.SelectedItem is GraphicsModeChoice { Key: GraphicsMode.Automatic },
+                           "the Graphics drop-down does not start on Automatic");
+                Check.That(!GraphicsNote(), "the graphics restart note shows before any mode was chosen");
+
+                await Ui.Select(graphicsBox, other.GraphicsModes.First(m => m.Key == GraphicsMode.Basic));
+                Check.Equal(GraphicsMode.Basic, GraphicsMode.Chosen, "graphics mode stored after choosing Basic");
+                Check.That(other.GraphicsModeNeedsRestart && GraphicsNote(), "choosing Basic does not offer a restart");
+                Ui.Shot(settings, "scenario-settings-graphics-restart");
+
+                await Ui.Select(graphicsBox, other.GraphicsModes.First(m => m.Key == GraphicsMode.Automatic));
+                Check.Equal(GraphicsMode.Automatic, GraphicsMode.Chosen, "graphics mode stored after choosing Automatic again");
+                Check.That(!other.GraphicsModeNeedsRestart && !GraphicsNote(), "choosing Automatic again still offers a restart");
+            }
+        }
+        else
+            Check.That(graphicsBox is not { IsEffectivelyVisible: true }, "a Graphics drop-down shows off Windows");
+
         await Ui.Select(themeBox, other.Themes.First(t => t.Key == "dark"));
         Check.Equal("dark", ThemeService.Current, "theme back to Dark from Settings");
         await CloseAsync(settings);
