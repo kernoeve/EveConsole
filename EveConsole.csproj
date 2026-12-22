@@ -111,8 +111,8 @@
 
   <ItemGroup>
     <!-- Avalonia UI -->
-    <PackageReference Include="Avalonia" Version="11.3.23" />
-    <PackageReference Include="Avalonia.Desktop" Version="11.3.23" />
+    <PackageReference Include="Avalonia" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Desktop" Version="11.3.24" />
     <!-- D-Bus, which Avalonia already brings on Linux: named here because client layouts ask
          KDE Plasma and KWin where their panels are drawn (Services/ClientLayouts/KdePanels.cs).
          Managed code only; used at run time on KDE, nowhere else. Kept at Avalonia's version. -->
@@ -120,15 +120,15 @@
     <!-- The platform the headless worker and the Windows service run on: a dispatcher and no
          display. See Program.BuildWorkerApp — the desktop platform opens an X11 display on
          Linux, which a container or a server with no desktop does not have. -->
-    <PackageReference Include="Avalonia.Headless" Version="11.3.23" />
-    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.23" />
-    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Headless" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="11.3.24" />
     <PackageReference Include="Avalonia.ReactiveUI" Version="11.3.9" />
     <PackageReference Include="Avalonia.Controls.DataGrid" Version="11.3.13" />
     <!-- Avalonia's own colour picker, pinned to the same version as the rest of Avalonia.
          Added for the "Custom" option on ColorField; the curated palette covers the common
          cases and this covers everything else. -->
-    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="11.3.23" />
+    <PackageReference Include="Avalonia.Controls.ColorPicker" Version="11.3.24" />
     <PackageReference Include="KokoroSharp.CPU" Version="0.6.7" />
     <PackageReference Include="PiperSharp" Version="1.0.7" />
 
@@ -170,7 +170,7 @@
     </PackageReference>
     <PackageReference Include="Velopack" Version="1.2.161" />
     <!-- YAML (SDE parsing) -->
-    <PackageReference Include="YamlDotNet" Version="18.1.1" />
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
 
     <!-- Dependency Injection -->
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
@@ -204,13 +204,13 @@
     <!-- Local Whisper STT.
          ⚠️ Whisper.net.Runtime.Linux does not exist either, and is not needed: the main
          runtime package already carries linux-x64, linux-arm and linux-arm64 natives. -->
-    <PackageReference Include="Whisper.net" Version="1.9.1" />
-    <PackageReference Include="Whisper.net.Runtime" Version="1.9.1" />
+    <PackageReference Include="Whisper.net" Version="1.9.6" />
+    <PackageReference Include="Whisper.net.Runtime" Version="1.9.6" />
     <!-- ⚠️ The GPU build of the same runtime, through Vulkan, which every current GPU driver on
          Windows and Linux provides; Whisper.net tries it first and falls back to the CPU one
          above when there is no usable GPU. On the CPU alone a two-second utterance took six to
          eleven seconds with the small model. Fifty-eight megabytes of native library per platform. -->
-    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.1" />
+    <PackageReference Include="Whisper.net.Runtime.Vulkan" Version="1.9.6" />
 
     <!-- Charting -->
     <PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.2.0" />
