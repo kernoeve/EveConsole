@@ -66,6 +66,11 @@ updates:
       # only, anything larger by hand with a listen.
       - dependency-name: 'KokoroSharp*'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # ⚠️ Tmds.DBus.Protocol is 0.x too: 0.95 rewrote the API KdePanels.cs talks to KDE's panels
+      # through (Connection, IMethodHandler), and the build fails. Patch updates only; moving to the
+      # new API is a change of its own, tried on KDE.
+      - dependency-name: 'Tmds.DBus.Protocol'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
 
   # The worker image's base, pinned by digest in the Dockerfile: Dependabot moves the digest when
   # Microsoft republishes the tag (security patches to the Ubuntu base land this way).
