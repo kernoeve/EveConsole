@@ -335,7 +335,7 @@ PACKAGES
     Authors: Sandro Hanea
     Source: https://github.com/sandrohanea/whisper.net
 
-* YamlDotNet 18.1.1
+* YamlDotNet 18.1.2
     License: MIT, text [MIT] below
     Copyright (c) Antoine Aubry and contributors
     Source: https://github.com/aaubry/YamlDotNet/wiki
