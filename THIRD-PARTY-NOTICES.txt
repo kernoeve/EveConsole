@@ -15,11 +15,11 @@ hand: run `dotnet run --project tools/NoticesCheck -- --write`.
 PACKAGES
 ========
 
-* Avalonia 11.3.23, Avalonia.Controls.ColorPicker 11.3.23, Avalonia.Controls.DataGrid 11.3.13,
-  Avalonia.Desktop 11.3.23, Avalonia.Fonts.Inter 11.3.23, Avalonia.FreeDesktop 11.3.23,
-  Avalonia.Headless 11.3.23, Avalonia.Native 11.3.23, Avalonia.Remote.Protocol 11.3.23,
-  Avalonia.Skia 11.3.23, Avalonia.Themes.Fluent 11.3.23, Avalonia.Win32 11.3.23, Avalonia.X11
-  11.3.23
+* Avalonia 11.3.24, Avalonia.Controls.ColorPicker 11.3.24, Avalonia.Controls.DataGrid 11.3.13,
+  Avalonia.Desktop 11.3.24, Avalonia.Fonts.Inter 11.3.24, Avalonia.FreeDesktop 11.3.24,
+  Avalonia.Headless 11.3.24, Avalonia.Native 11.3.24, Avalonia.Remote.Protocol 11.3.24,
+  Avalonia.Skia 11.3.24, Avalonia.Themes.Fluent 11.3.24, Avalonia.Win32 11.3.24, Avalonia.X11
+  11.3.24
     License: MIT, text [MIT] below
     Copyright 2013-2026 © The AvaloniaUI Project (authors: Avalonia Team)
     Source: https://avaloniaui.net/
@@ -132,7 +132,7 @@ PACKAGES
     © Microsoft Corporation. All rights reserved.
     Source: https://docs.microsoft.com/ef/core/
 
-* Microsoft.Extensions.AI.Abstractions 10.2.0
+* Microsoft.Extensions.AI.Abstractions 11.1.0
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://dot.net/
@@ -325,12 +325,12 @@ PACKAGES
     libVLC and its plugins, used for alarm sounds and video. On Linux the system's own libVLC is
       used instead.
 
-* Whisper.net 1.9.1
+* Whisper.net 1.9.6
     License: MIT, text [Whisper.net] below
     Authors: Sandro Hanea
     Source: https://github.com/sandrohanea/whisper.net
 
-* Whisper.net.Runtime, Whisper.net.Runtime.Metal, Whisper.net.Runtime.Vulkan 1.9.1
+* Whisper.net.Runtime, Whisper.net.Runtime.Metal, Whisper.net.Runtime.Vulkan 1.9.6
     License: MIT, text [MIT] below
     Authors: Sandro Hanea
     Source: https://github.com/sandrohanea/whisper.net
