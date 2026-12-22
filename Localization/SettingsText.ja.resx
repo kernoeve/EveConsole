@@ -4183,4 +4183,31 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   <data name="TipIgnoreContractPrices" xml:space="preserve">
     <value>市場価格のないアイテムを契約価格で評価しなくなります。資産価値、純資産、査定、LPとワークリストの価値は製造コストに戻るか、値なしになります。設計図コピーは市場価格がないため契約価格のままです。</value>
   </data>
+  <data name="GraphicsModeLabel" xml:space="preserve">
+    <value>グラフィックス：</value>
+  </data>
+  <data name="GraphicsModeAutomatic" xml:space="preserve">
+    <value>自動（推奨）</value>
+  </data>
+  <data name="GraphicsModeDirect" xml:space="preserve">
+    <value>DirectComposition</value>
+  </data>
+  <data name="GraphicsModeBasic" xml:space="preserve">
+    <value>基本（リダイレクト サーフェス）</value>
+  </data>
+  <data name="GraphicsModeRestartNote" xml:space="preserve">
+    <value>新しいグラフィックス モードは次回の起動から使われます。</value>
+  </data>
+  <data name="GraphicsModeNote" xml:space="preserve">
+    <value>EVE Console が画面を Windows に渡す方法です（この PC のみ）。ここでアプリがクラッシュしたり表示が乱れたりしない限り、自動のままにしてください。他の 2 つは Windows の新しい合成の一部を使いません。この PC で開始できないモードは次のモードに切り替わります。</value>
+  </data>
+  <data name="GraphicsModeInUse" xml:space="preserve">
+    <value>現在使用中：{0}</value>
+  </data>
+  <data name="GraphicsModeWinUi" xml:space="preserve">
+    <value>WinUI コンポジション</value>
+  </data>
+  <data name="GraphicsModeDxgi" xml:space="preserve">
+    <value>DXGI スワップ チェーン</value>
+  </data>
 </root>
