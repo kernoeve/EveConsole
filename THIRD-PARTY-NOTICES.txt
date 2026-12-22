@@ -132,7 +132,7 @@ PACKAGES
     © Microsoft Corporation. All rights reserved.
     Source: https://docs.microsoft.com/ef/core/
 
-* Microsoft.Extensions.AI.Abstractions 10.2.0
+* Microsoft.Extensions.AI.Abstractions 11.1.0
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://dot.net/
@@ -325,12 +325,12 @@ PACKAGES
     libVLC and its plugins, used for alarm sounds and video. On Linux the system's own libVLC is
       used instead.
 
-* Whisper.net 1.9.1
+* Whisper.net 1.9.6
     License: MIT, text [Whisper.net] below
     Authors: Sandro Hanea
     Source: https://github.com/sandrohanea/whisper.net
 
-* Whisper.net.Runtime, Whisper.net.Runtime.Metal, Whisper.net.Runtime.Vulkan 1.9.1
+* Whisper.net.Runtime, Whisper.net.Runtime.Metal, Whisper.net.Runtime.Vulkan 1.9.6
     License: MIT, text [MIT] below
     Authors: Sandro Hanea
     Source: https://github.com/sandrohanea/whisper.net
