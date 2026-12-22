@@ -15,11 +15,11 @@ hand: run `dotnet run --project tools/NoticesCheck -- --write`.
 PACKAGES
 ========
 
-* Avalonia 11.3.23, Avalonia.Controls.ColorPicker 11.3.23, Avalonia.Controls.DataGrid 11.3.13,
-  Avalonia.Desktop 11.3.23, Avalonia.Fonts.Inter 11.3.23, Avalonia.FreeDesktop 11.3.23,
-  Avalonia.Headless 11.3.23, Avalonia.Native 11.3.23, Avalonia.Remote.Protocol 11.3.23,
-  Avalonia.Skia 11.3.23, Avalonia.Themes.Fluent 11.3.23, Avalonia.Win32 11.3.23, Avalonia.X11
-  11.3.23
+* Avalonia 11.3.24, Avalonia.Controls.ColorPicker 11.3.24, Avalonia.Controls.DataGrid 11.3.13,
+  Avalonia.Desktop 11.3.24, Avalonia.Fonts.Inter 11.3.24, Avalonia.FreeDesktop 11.3.24,
+  Avalonia.Headless 11.3.24, Avalonia.Native 11.3.24, Avalonia.Remote.Protocol 11.3.24,
+  Avalonia.Skia 11.3.24, Avalonia.Themes.Fluent 11.3.24, Avalonia.Win32 11.3.24, Avalonia.X11
+  11.3.24
     License: MIT, text [MIT] below
     Copyright 2013-2026 © The AvaloniaUI Project (authors: Avalonia Team)
     Source: https://avaloniaui.net/
