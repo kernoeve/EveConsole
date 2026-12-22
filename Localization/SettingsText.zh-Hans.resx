@@ -4204,4 +4204,10 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   <data name="GraphicsModeInUse" xml:space="preserve">
     <value>当前使用：{0}</value>
   </data>
+  <data name="GraphicsModeWinUi" xml:space="preserve">
+    <value>WinUI 合成</value>
+  </data>
+  <data name="GraphicsModeDxgi" xml:space="preserve">
+    <value>DXGI 交换链</value>
+  </data>
 </root>

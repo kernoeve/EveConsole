@@ -4213,4 +4213,10 @@ EVE Console сразу перезапустится, потому что баз�
   <data name="GraphicsModeInUse" xml:space="preserve">
     <value>Сейчас используется: {0}</value>
   </data>
+  <data name="GraphicsModeWinUi" xml:space="preserve">
+    <value>Композиция WinUI</value>
+  </data>
+  <data name="GraphicsModeDxgi" xml:space="preserve">
+    <value>Цепочка буферов DXGI</value>
+  </data>
 </root>

@@ -4204,4 +4204,10 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   <data name="GraphicsModeInUse" xml:space="preserve">
     <value>現在使用中：{0}</value>
   </data>
+  <data name="GraphicsModeWinUi" xml:space="preserve">
+    <value>WinUI コンポジション</value>
+  </data>
+  <data name="GraphicsModeDxgi" xml:space="preserve">
+    <value>DXGI スワップ チェーン</value>
+  </data>
 </root>

@@ -4207,4 +4207,10 @@ Die Anwendung wird neu gestartet.</value>
   <data name="GraphicsModeInUse" xml:space="preserve">
     <value>Derzeit verwendet: {0}</value>
   </data>
+  <data name="GraphicsModeWinUi" xml:space="preserve">
+    <value>WinUI-Komposition</value>
+  </data>
+  <data name="GraphicsModeDxgi" xml:space="preserve">
+    <value>DXGI-Swapchain</value>
+  </data>
 </root>

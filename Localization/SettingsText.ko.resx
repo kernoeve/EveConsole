@@ -4204,4 +4204,10 @@ SQLite 데이터베이스는 읽기만 하고 변경하지 않습니다. 데이�
   <data name="GraphicsModeInUse" xml:space="preserve">
     <value>현재 사용 중: {0}</value>
   </data>
+  <data name="GraphicsModeWinUi" xml:space="preserve">
+    <value>WinUI 컴퍼지션</value>
+  </data>
+  <data name="GraphicsModeDxgi" xml:space="preserve">
+    <value>DXGI 스왑 체인</value>
+  </data>
 </root>

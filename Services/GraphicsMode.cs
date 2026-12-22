@@ -81,39 +81,49 @@ public static class GraphicsMode
     /// falls back down the list without a word when a mode cannot start, so what was chosen is not
     /// proof of what is drawing. Empty when it cannot be told.
     ///
-    /// <para>⚠️ Read from the type of Avalonia's render timer, which is the composition connection
-    /// in the GPU modes. Those names are Avalonia's own and not promised; an unknown one reads as
-    /// the redirection surface, whose timers are Avalonia's ordinary ones.</para>
-    ///
     /// <para>⚠️ The WinUI and DirectComposition modes share a render thread, named
     /// DwmRenderTimerLoop: the thread both crashes in #285 died on. Only the redirection surface
     /// is off it.</para>
     /// </summary>
-    public static string InUse()
+    public static string InUse() => Label(RenderTimerName());
+
+    /// <summary>
+    /// The type name of Avalonia's render timer, which in the GPU modes is the composition
+    /// connection itself; null when there is none or it cannot be read.
+    ///
+    /// <para>⚠️ By reflection: Avalonia 11 keeps its locator's Current internal.</para>
+    /// </summary>
+    public static string? RenderTimerName()
     {
         try
         {
-            // ⚠️ By reflection: Avalonia 11 keeps its locator's Current internal.
             var locator = typeof(AvaloniaLocator)
                 .GetProperty("Current", BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)?
                 .GetValue(null);
-            var timer = locator?.GetType().GetMethod("GetService", [typeof(Type)])?
-                .Invoke(locator, [typeof(IRenderTimer)]);
-
-            return timer?.GetType().Name switch
-            {
-                null                          => "",
-                "WinUiCompositorConnection"   => "WinUI composition",
-                "DirectCompositionConnection" => "DirectComposition",
-                "DxgiConnection"              => "DXGI swap chain",
-                _                             => "redirection surface",
-            };
+            return locator?.GetType().GetMethod("GetService", [typeof(Type)])?
+                .Invoke(locator, [typeof(IRenderTimer)])?.GetType().Name;
         }
         catch
         {
-            return "";
+            return null;
         }
     }
+
+    /// <summary>
+    /// A render timer's type, by the name Settings shows for its mode; empty for one not known.
+    ///
+    /// <para>⚠️ The names are Avalonia 11.3's own and not promised. An unknown one shows nothing
+    /// rather than a guess: the headless platform the checks run on has a timer of its own, and so
+    /// would a later Avalonia that renamed these.</para>
+    /// </summary>
+    public static string Label(string? renderTimer) => renderTimer switch
+    {
+        "WinUiCompositorConnection"                  => SettingsText.GraphicsModeWinUi,
+        "DirectCompositionConnection"                => SettingsText.GraphicsModeDirect,
+        "DxgiConnection"                             => SettingsText.GraphicsModeDxgi,
+        "DefaultRenderTimer" or "UiThreadRenderTimer" => SettingsText.GraphicsModeBasic,
+        _                                            => "",
+    };
 
     private static string Known(string? key) =>
         key is DirectComposition or Basic ? key : Automatic;
