@@ -4183,4 +4183,31 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   <data name="TipIgnoreContractPrices" xml:space="preserve">
     <value>没有市场价的物品不再按合同价估值：资产价值、净资产、估价、LP 和工作清单价值改用制造成本，或不估值。蓝图拷贝没有市场价，仍保留合同价。</value>
   </data>
+  <data name="GraphicsModeLabel" xml:space="preserve">
+    <value>图形：</value>
+  </data>
+  <data name="GraphicsModeAutomatic" xml:space="preserve">
+    <value>自动（推荐）</value>
+  </data>
+  <data name="GraphicsModeDirect" xml:space="preserve">
+    <value>DirectComposition</value>
+  </data>
+  <data name="GraphicsModeBasic" xml:space="preserve">
+    <value>基本（重定向表面）</value>
+  </data>
+  <data name="GraphicsModeRestartNote" xml:space="preserve">
+    <value>新的图形模式将从下次启动时使用。</value>
+  </data>
+  <data name="GraphicsModeNote" xml:space="preserve">
+    <value>EVE Console 将画面交给 Windows 的方式，仅限本机。除非应用在此崩溃或绘制错误，否则请保持自动：另外两种会跳过 Windows 较新合成的部分功能。在本机无法启动的模式会改用下一种。</value>
+  </data>
+  <data name="GraphicsModeInUse" xml:space="preserve">
+    <value>当前使用：{0}</value>
+  </data>
+  <data name="GraphicsModeWinUi" xml:space="preserve">
+    <value>WinUI 合成</value>
+  </data>
+  <data name="GraphicsModeDxgi" xml:space="preserve">
+    <value>DXGI 交换链</value>
+  </data>
 </root>

@@ -60,6 +60,42 @@ public class OtherSettingsViewModel : ReactiveObject
     /// <summary>Restarts into the chosen language. Returns only when the restart failed.</summary>
     public ReactiveCommand<Unit, Unit> RestartCommand { get; }
 
+    // ── Graphics ──────────────────────────────────────────────────────────────
+
+    /// <summary>The Graphics list is Windows' alone: elsewhere there is nothing to choose.</summary>
+    public bool ShowGraphicsMode { get; } = OperatingSystem.IsWindows();
+
+    /// <summary>Automatic, then the modes to try when a PC crashes or draws badly in it.</summary>
+    public IReadOnlyList<GraphicsModeChoice> GraphicsModes { get; } = GraphicsMode.Choices();
+
+    private GraphicsModeChoice? _selectedGraphicsMode;
+
+    /// <summary>
+    /// How this machine's frames reach Windows. Stored the moment it is picked and used from the
+    /// next start — Avalonia reads it once, while setting up — so a change offers a restart.
+    /// </summary>
+    public GraphicsModeChoice? SelectedGraphicsMode
+    {
+        get => _selectedGraphicsMode;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _selectedGraphicsMode, value);
+            if (_loading || value is null) return;
+            try   { GraphicsMode.Choose(value.Key); RestartError = null; }
+            catch (Exception ex) { RestartError = ex.Message; }
+            this.RaisePropertyChanged(nameof(GraphicsModeNeedsRestart));
+        }
+    }
+
+    /// <summary>A mode is chosen that this run did not start with.</summary>
+    public bool GraphicsModeNeedsRestart => GraphicsMode.RestartNeeded;
+
+    /// <summary>"In use now: …", the mode this run really got; empty off Windows or when it
+    /// cannot be told.</summary>
+    public string GraphicsModeInUse { get; } =
+        OperatingSystem.IsWindows() && GraphicsMode.InUse() is { Length: > 0 } inUse
+            ? string.Format(SettingsText.GraphicsModeInUse, inUse) : "";
+
     // ── UI scale ──────────────────────────────────────────────────────────────
 
     /// <summary>The scales on offer, 50% to 200%.</summary>
@@ -141,6 +177,8 @@ public class OtherSettingsViewModel : ReactiveObject
 
         _selectedLanguage = LanguageChoices.FirstOrDefault(c => c.Code == Languages.Chosen)
                          ?? LanguageChoices[0];
+        _selectedGraphicsMode = GraphicsModes.FirstOrDefault(c => c.Key == GraphicsMode.Chosen)
+                             ?? GraphicsModes[0];
         RestartCommand = ReactiveCommand.Create(() =>
         {
             if (AppLauncher.Restart() is { } error)
