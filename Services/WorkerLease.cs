@@ -36,6 +36,18 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
     private static readonly TimeSpan Tick = TimeSpan.FromSeconds(30);
 
     /// <summary>
+    /// How often a client waiting its turn asks whether its turn has come. This is the failover
+    /// latency once the holder has gone: short, because the question is one cheap statement.
+    /// </summary>
+    private static readonly TimeSpan TurnTick = TimeSpan.FromSeconds(5);
+
+    /// <summary>
+    /// What every session of the lease calls itself, holder and those in line alike, so each can
+    /// see the others and their order in <c>pg_stat_activity</c>. See <see cref="TakeTurnSql"/>.
+    /// </summary>
+    internal const string LeaseApplicationName = "EVE Console lease";
+
+    /// <summary>
     /// The key <see cref="SingleInstance"/> used when it locked the whole application, kept rather
     /// than replaced.
     ///
@@ -45,7 +57,7 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
     /// would have made the two versions invisible to each other, which is the one outcome nobody
     /// wants — and the version check at startup now refuses that pairing anyway.</para>
     /// </summary>
-    private const long AdvisoryLockKey = 0x4556_4543_4F4E_5301;   // "EVECONS" + 1
+    internal const long AdvisoryLockKey = 0x4556_4543_4F4E_5301;   // "EVECONS" + 1
 
     /// <summary>
     /// How long the holder's own session may sit idle before it is taken to be dead and ended.
@@ -58,6 +70,13 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
     private static readonly TimeSpan DeadAfter = TimeSpan.FromMinutes(2);
 
     private NpgsqlConnection?        _lock;
+
+    /// <summary>
+    /// This client's place in line while it waits for the lease: an idle session whose start time
+    /// is its position. Becomes <see cref="_lock"/> when its turn comes. See <see cref="TakeTurnSql"/>.
+    /// </summary>
+    private NpgsqlConnection?        _queue;
+    private DateTimeOffset           _lastSweepUtc;
     private CancellationTokenSource? _cts;
     private DateTimeOffset           _takenUtc;
 
@@ -121,13 +140,23 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
 
         // ⚠️ A dead holder first: losing this question to one costs the start its schema step,
         // and every table this build adds goes missing until a later start wins it.
-        await EndDeadHolderAsync(ct);
+        await EndDeadSessionsAsync(ct);
         await ContendAsync(ct);
+
+        // ⚠️ Not first: out of line again until the loop starts. Startup can take minutes, and a place nobody
+        // touches for DeadAfter looks exactly like a dead client's, so another client would end it anyway.
+        if (!IsHolder) LeaveLine();
         return IsHolder;
     }
 
     /// <summary>
-    /// Ends the session holding the lease if it has gone quiet for <see cref="DeadAfter"/>.
+    /// Ends any session of the lease — the holder's, or one waiting in line — that has gone quiet
+    /// for <see cref="DeadAfter"/>.
+    ///
+    /// <para>Both touch their session every tick: the holder with its heartbeat, a client in line
+    /// each time it asks for its turn. A session quiet for four of the holder's ticks belongs to a
+    /// process that has stopped. A dead session in line matters as much as a dead holder: being
+    /// earlier, it would keep everyone behind it waiting for a turn its owner will never take.</para>
     ///
     /// <para>⚠️ The server does not always notice a client die. A process killed, a machine put to
     /// sleep or a network path dropped mid-session leaves its connections open on the server until
@@ -140,8 +169,9 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
     /// sessions. A refusal — a role without that right — is logged and left; it is never worse
     /// than waiting.</para>
     /// </summary>
-    private async Task EndDeadHolderAsync(CancellationToken ct)
+    private async Task EndDeadSessionsAsync(CancellationToken ct)
     {
+        _lastSweepUtc = DateTimeOffset.UtcNow;
         try
         {
             var cs = AppConfig.GetPostgresConnection();
@@ -151,52 +181,80 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
             await conn.OpenAsync(ct);
             await using var cmd = conn.CreateCommand();
 
-            // ⚠️ Typed as oid, as pg_locks has them: Npgsql will not guess a type for a uint, and
-            // the low half of a key can have its top bit set, which an int would make negative.
-            cmd.CommandText = EndDeadHolderSql;
-            cmd.Parameters.Add(new NpgsqlParameter("hi", NpgsqlTypes.NpgsqlDbType.Oid) { Value = (uint)(AdvisoryLockKey >> 32) });
-            cmd.Parameters.Add(new NpgsqlParameter("lo", NpgsqlTypes.NpgsqlDbType.Oid) { Value = (uint)(AdvisoryLockKey & 0xFFFF_FFFF) });
+            cmd.CommandText = EndDeadSessionsSql;
+            AddKeyHalves(cmd);
+            cmd.Parameters.AddWithValue("app", LeaseApplicationName);
             cmd.Parameters.AddWithValue("dead", DeadAfter);
 
             await using var r = await cmd.ExecuteReaderAsync(ct);
             while (await r.ReadAsync(ct))
             {
-                var line = $"ended the background lease holder's session (pid {r.GetInt32(0)}, {r.GetString(1)} since " +
-                           $"{r.GetFieldValue<DateTimeOffset>(2):u}): it had stopped, and the lease was held for nobody" +
+                var whose = r.GetBoolean(4) ? "the background lease holder's session" : "a session waiting for the background lease";
+                var line = $"ended {whose} (pid {r.GetInt32(0)}, {r.GetString(1)} since " +
+                           $"{r.GetFieldValue<DateTimeOffset>(2):u}): its process had stopped" +
                            (r.GetBoolean(3) ? "" : " — the server refused");
                 if (AppRuntime.IsHeadless) await Console.Error.WriteLineAsync($"EVE Console: {line}");
                 ServiceLog.Write(line);
             }
         }
         catch (OperationCanceledException) { throw; }
-        catch (Exception ex) { errorLogger.Log("WorkerLease", "checking for a dead lease holder", ex); }
+        catch (Exception ex) { errorLogger.Log("WorkerLease", "checking for dead lease sessions", ex); }
     }
 
     /// <summary>
-    /// Ends whichever session holds the advisory key <c>@hi</c>/<c>@lo</c> and has been idle
-    /// longer than <c>@dead</c>, and says which. A bigint key is held as its two halves, the high
-    /// in classid and the low in objid, with objsubid 1.
+    /// The lease key as <c>pg_locks</c> holds it: a bigint key is two halves, the high in classid and the low in
+    /// objid, with objsubid 1. ⚠️ Typed as oid, as pg_locks has them: Npgsql will not guess a type for a uint, and
+    /// the low half of a key can have its top bit set, which an int would make negative.
     /// </summary>
-    internal const string EndDeadHolderSql = """
-        SELECT a.pid, a.state, a.state_change, pg_terminate_backend(a.pid)
-        FROM pg_locks l JOIN pg_stat_activity a ON a.pid = l.pid
-        WHERE l.locktype = 'advisory' AND l.granted AND l.objsubid = 1
-          AND l.classid = @hi AND l.objid = @lo
-          AND a.pid <> pg_backend_pid()
-          AND a.state IN ('idle', 'idle in transaction', 'idle in transaction (aborted)')
-          AND a.state_change < now() - @dead
+    internal static void AddKeyHalves(NpgsqlCommand cmd)
+    {
+        cmd.Parameters.Add(new NpgsqlParameter("hi", NpgsqlTypes.NpgsqlDbType.Oid) { Value = (uint)(AdvisoryLockKey >> 32) });
+        cmd.Parameters.Add(new NpgsqlParameter("lo", NpgsqlTypes.NpgsqlDbType.Oid) { Value = (uint)(AdvisoryLockKey & 0xFFFF_FFFF) });
+    }
+
+    /// <summary>
+    /// Takes the lease <c>@k</c> if this session is first in line, and says whether it did.
+    ///
+    /// <para>The line is every session named <see cref="LeaseApplicationName"/> on this database, in the order they
+    /// connected (pid breaks a tie). Only the first may try; everyone behind it answers false without asking, so a
+    /// client that opened a moment ago cannot take the work from one that has waited since boot. The holder is in the
+    /// line too, and first by the same rule — which costs nothing, as the lock answers false while it is held.</para>
+    ///
+    /// <para>An older build's client waits inside <c>pg_advisory_lock</c> instead, outside this line; the server
+    /// hands it the lock first when the holder lets go, which is no worse than before.</para>
+    /// </summary>
+    internal const string TakeTurnSql = """
+        SELECT CASE
+            WHEN EXISTS (
+                SELECT 1
+                FROM pg_stat_activity a
+                JOIN pg_stat_activity me ON me.pid = pg_backend_pid()
+                WHERE a.pid <> me.pid
+                  AND a.datname = me.datname
+                  AND a.application_name = me.application_name
+                  AND (a.backend_start, a.pid) < (me.backend_start, me.pid))
+            THEN false
+            ELSE pg_try_advisory_lock(@k)
+        END
         """;
 
-    /// <summary><see cref="EndDeadHolderAsync"/> every tick, for as long as a wait for the lease lasts.</summary>
-    private async Task WatchHolderAsync(CancellationToken ct)
-    {
-        while (!ct.IsCancellationRequested)
-        {
-            try { await Task.Delay(Tick, ct); }
-            catch (OperationCanceledException) { return; }
-            await EndDeadHolderAsync(ct);
-        }
-    }
+    /// <summary>
+    /// Ends every lease session idle longer than <c>@dead</c> — one named <c>@app</c>, or an older build's holder,
+    /// which is known only by the key it holds — and says which, and whether it was the holder.
+    /// </summary>
+    internal const string EndDeadSessionsSql = """
+        SELECT a.pid, a.state, a.state_change, pg_terminate_backend(a.pid), h.holding
+        FROM pg_stat_activity a
+        CROSS JOIN LATERAL (
+            SELECT EXISTS (SELECT 1 FROM pg_locks l
+                           WHERE l.pid = a.pid AND l.locktype = 'advisory' AND l.granted AND l.objsubid = 1
+                             AND l.classid = @hi AND l.objid = @lo) AS holding) h
+        WHERE a.pid <> pg_backend_pid()
+          AND a.datname = current_database()
+          AND a.state IN ('idle', 'idle in transaction', 'idle in transaction (aborted)')
+          AND a.state_change < now() - @dead
+          AND (a.application_name = @app OR h.holding)
+        """;
 
     /// <summary>
     /// Begins holding and defending the lease, and announces where things already stand.
@@ -269,8 +327,16 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
 
         try { _lock?.Dispose(); } catch { }
         _lock = null;
+        LeaveLine();
 
         if (IsHolder) { IsHolder = false; Lost?.Invoke(); }
+    }
+
+    /// <summary>Gives up this client's place in line, telling the server now rather than leaving it to notice.</summary>
+    private void LeaveLine()
+    {
+        try { _queue?.Dispose(); } catch { }
+        _queue = null;
     }
 
     private async Task RunLoopAsync(CancellationToken ct)
@@ -285,12 +351,13 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
             // background work again, with nothing on screen to say so.
             try
             {
-                // ⚠️ A contender WAITS at the server rather than asking again in thirty seconds.
-                // That is what makes the queue decide who gets it, and the queue is in join order —
-                // so a worker that has been waiting since boot is served before a desktop client
-                // that opened a moment ago. See ContendAsync.
                 if (IsHolder) await HoldAsync(ct);
-                else          await ContendAsync(ct, wait: true);
+                else
+                {
+                    // A holder that died is ended by those waiting for it, at the holder's pace.
+                    if (DateTimeOffset.UtcNow - _lastSweepUtc >= Tick) await EndDeadSessionsAsync(ct);
+                    await ContendAsync(ct);
+                }
             }
             catch (OperationCanceledException) { return; }
             catch (Exception ex)
@@ -303,7 +370,10 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
             // from — between the lease becoming free and the work starting.
             if (!wasHolder && IsHolder) continue;
 
-            try { await Task.Delay(Tick, ct); }
+            // Waiting in line asks often, as the answer is cheap and decides how soon work resumes. A server that
+            // cannot be reached is asked at the holder's pace instead: each refusal is logged.
+            var pause = IsHolder || LastAcquireError is not null ? Tick : TurnTick;
+            try { await Task.Delay(pause, ct); }
             catch (OperationCanceledException) { return; }
         }
     }
@@ -350,21 +420,23 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
     /// same answer here would mean every client that loses the network appoints itself the worker
     /// — a partition producing as many writers as there are clients.</para>
     ///
-    /// <para><paramref name="wait"/> decides how it asks, and the difference decides who wins.
-    /// ⚠️ Polling with <c>pg_try_advisory_lock</c> made the newcomer beat the incumbent every time:
-    /// a starting client asks the instant it launches, while a client already contending is asleep
-    /// for all but a moment of each tick. Open a desktop client beside a headless worker that has
-    /// been waiting for hours and the desktop client takes the work, which is the exact opposite of
-    /// "first come, keeps it" — and made the headless worker look broken when it was merely
-    /// waiting its turn.</para>
+    /// <para><b>Waiting in line.</b> ⚠️ Plain polling with <c>pg_try_advisory_lock</c> made the
+    /// newcomer beat the incumbent every time: a starting client asks the instant it launches, while
+    /// one already contending is asleep for all but a moment of each tick. Open a desktop client
+    /// beside a headless worker that has been waiting for hours and the desktop client took the
+    /// work — the exact opposite of "first come, keeps it".</para>
     ///
-    /// <para>So a contender BLOCKS on <c>pg_advisory_lock</c> instead. PostgreSQL queues waiters
-    /// and grants in order, which does three things at once: the queue makes the incumbent win
-    /// because it queued first, the grant is immediate rather than up to a tick later, and there is
-    /// no polling at all. Startup still uses the non-waiting form — it has to answer "am I the
-    /// worker?" before the schema step, and cannot sit and wait to find out.</para>
+    /// <para>⚠️ Blocking in <c>pg_advisory_lock</c> fixed the order and broke the database. A
+    /// statement that waits holds its snapshot for as long as it waits, and while any snapshot is
+    /// old PostgreSQL can clear dead rows from no table at all. Every client not doing the work sat
+    /// in that wait, so cleanup only ever happened while no second client was open; a PC that
+    /// crashed mid-wait left one for six days, and the database more than doubled.</para>
+    ///
+    /// <para>So the line is kept without a statement: each client holds an idle session, and its
+    /// start time is its place (see <see cref="TakeTurnSql"/>). An idle session has no snapshot.
+    /// Startup asks the same question, and keeps the session it asked on as its place.</para>
     /// </summary>
-    private async Task ContendAsync(CancellationToken ct, bool wait = false)
+    private async Task ContendAsync(CancellationToken ct)
     {
         var cs = AppConfig.GetPostgresConnection();
         if (string.IsNullOrWhiteSpace(cs))
@@ -381,72 +453,51 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
         // the lock but could not finish claiming it.
         if (_lock is null)
         {
-            NpgsqlConnection? conn = null;
             try
             {
-                // ⚠️ Unpooled and kept open for the life of the lease. An advisory lock belongs to
-                // the session that took it, so returning this connection to the pool would end that
-                // session and drop the lock while this process still believed it held one.
-                //
-                // ⚠️ KeepAlive, because a contender now sits in a blocking wait that can last days.
-                // Without it a server that went away unnoticed would leave this process waiting on a
-                // socket nobody is going to answer, having quietly stopped contending at all.
-                var b = new NpgsqlConnectionStringBuilder(AppDb.PostgresConnectionString(cs))
+                if (_queue is null)
                 {
-                    Pooling   = false,
-                    KeepAlive = 30,
-                };
-                conn = new NpgsqlConnection(b.ConnectionString);
-                await conn.OpenAsync(ct);
+                    // ⚠️ Unpooled and kept open: first as this client's place in line, then — the
+                    // same session — as the lease. An advisory lock belongs to the session that took
+                    // it, so returning this connection to the pool would end that session and drop
+                    // the lock while this process still believed it held one; and a fresh session
+                    // each tick would send this client to the back of the line every time.
+                    var b = new NpgsqlConnectionStringBuilder(AppDb.PostgresConnectionString(cs))
+                    {
+                        Pooling         = false,
+                        KeepAlive       = 30,
+                        ApplicationName = LeaseApplicationName,
+                    };
+                    var conn = new NpgsqlConnection(b.ConnectionString);
+                    try { await conn.OpenAsync(ct); }
+                    catch { await conn.DisposeAsync(); throw; }
+                    _queue = conn;
+                }
 
-                await using (var cmd = conn.CreateCommand())
+                await using (var cmd = _queue.CreateCommand())
                 {
+                    cmd.CommandText = TakeTurnSql;
                     cmd.Parameters.AddWithValue("k", AdvisoryLockKey);
-
-                    if (wait)
+                    if (await cmd.ExecuteScalarAsync(ct) is not true)
                     {
-                        // ⚠️ No command timeout. Waiting IS the operation, and Npgsql's default
-                        // thirty seconds would abort it — turning the queued wait straight back
-                        // into the polling this replaced, with more moving parts.
-                        cmd.CommandText    = "SELECT pg_advisory_lock(@k)";
-                        cmd.CommandTimeout = 0;
-
-                        // ⚠️ Watched while it waits: a holder that died without the server
-                        // noticing would otherwise be waited on for hours. See EndDeadHolderAsync.
-                        using var watching = CancellationTokenSource.CreateLinkedTokenSource(ct);
-                        var watch = WatchHolderAsync(watching.Token);
-                        try { await cmd.ExecuteNonQueryAsync(ct); }   // returns when granted
-                        finally
-                        {
-                            await watching.CancelAsync();
-                            try { await watch; } catch (OperationCanceledException) { }
-                        }
-                    }
-                    else
-                    {
-                        cmd.CommandText = "SELECT pg_try_advisory_lock(@k)";
-                        if (await cmd.ExecuteScalarAsync(ct) is not true)
-                        {
-                            await conn.DisposeAsync();   // somebody else has it: nothing wrong happened
-                            return;
-                        }
+                        ClearAcquireFailure();   // reached, and not yet our turn: nothing wrong
+                        return;
                     }
                 }
 
-                _lock = conn;
-                conn  = null;                        // owned by the lease now, not by this method
+                _lock  = _queue;                     // owned by the lease now
+                _queue = null;
             }
             catch (OperationCanceledException)
             {
-                // Shutting down mid-wait. Dispose here rather than leaving it to a finalizer: the
-                // server is holding a backend open for this wait and should be told now.
-                if (conn is not null) { try { await conn.DisposeAsync(); } catch { } }
+                LeaveLine();
                 throw;
             }
             catch (Exception ex)
             {
                 // Unreachable, refused, wrong credentials — all the same answer: not the holder.
-                if (conn is not null) { try { await conn.DisposeAsync(); } catch { } }
+                // The place in line goes with the session; the next tick joins again.
+                LeaveLine();
                 errorLogger.Log("WorkerLease", "acquiring the lease", ex);
                 ReportAcquireFailure(ex.Message.Split('\n')[0].Trim());
                 return;
