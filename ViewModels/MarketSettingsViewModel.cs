@@ -329,6 +329,7 @@ public class MarketSettingsViewModel : ReactiveObject
     private readonly HashSet<MarketPricingConfigVm> _changedSources = [];
     private readonly AutoSave                       _sourceSave;
     private readonly AutoSave                       _defaultsSave;
+    private readonly AutoSave                       _haulSave;
 
     /// <summary>What a source saves.</summary>
     private static readonly HashSet<string> SourceFields =
@@ -628,6 +629,8 @@ public class MarketSettingsViewModel : ReactiveObject
             ex => Status = string.Format(CommonText.ErrorWithMessage, ex.Message));
         _defaultsSave  = new AutoSave(SaveDefaultsAsync,
             ex => DefaultsStatus = string.Format(CommonText.ErrorWithMessage, ex.Message));
+        _haulSave      = new AutoSave(SaveBuildCostHaulAsync,
+            ex => BuildCostStatus = string.Format(CommonText.ErrorWithMessage, ex.Message));
 
         RebuildCharacterOptions(characters);
         characters.CollectionChanged += (_, _) => RebuildCharacterOptions(characters);
@@ -663,7 +666,7 @@ public class MarketSettingsViewModel : ReactiveObject
     public Task ReloadAsync() => LoadAsync();
 
     /// <summary>Saves a change still waiting — a box losing focus, or the Settings window closing.</summary>
-    public Task FlushAsync() => Task.WhenAll(_sourceSave.FlushAsync(), _defaultsSave.FlushAsync());
+    public Task FlushAsync() => Task.WhenAll(_sourceSave.FlushAsync(), _defaultsSave.FlushAsync(), _haulSave.FlushAsync());
 
     /// <summary>
     /// A source, watched for changes from here on — after it holds its stored values, so building
@@ -863,6 +866,54 @@ public class MarketSettingsViewModel : ReactiveObject
         foreach (var p in parks) BuildCostParks.Add(new Choice<int>(p.Id, p.Name));
         _buildCostPark = BuildCostParks.First(c => c.Value == chosen);
         this.RaisePropertyChanged(nameof(BuildCostPark));
+
+        using (_haulSave.Suspend())
+            BuildCostHaulIskPerM3 = BuildCostService.HaulRateOf(_prefs?.Get(BuildCostService.HaulKey));
+    }
+
+    // ── Hauling on bought materials ─────────────────────────────────────────
+
+    private decimal? _buildCostHaulIskPerM3 = 0m;
+
+    /// <summary>ISK per m³ added to every bought material (<see cref="BuildCostService.HaulKey"/>).
+    /// Nullable because an emptied number box sends null, which is saved as 0.</summary>
+    public decimal? BuildCostHaulIskPerM3
+    {
+        get => _buildCostHaulIskPerM3;
+        set
+        {
+            if (value == _buildCostHaulIskPerM3) return;
+            this.RaiseAndSetIfChanged(ref _buildCostHaulIskPerM3, value);
+            _haulSave.Typed();
+        }
+    }
+
+    /// <summary>
+    /// Saves the rate and starts a recalculation: the calculator uses a new rate on its next plan,
+    /// so stored costs left at the old one would disagree with it until the next market refresh.
+    /// </summary>
+    private async Task SaveBuildCostHaulAsync()
+    {
+        if (_prefs is null) return;
+        var rate = Math.Max(0m, BuildCostHaulIskPerM3 ?? 0m);
+        if (rate == BuildCostService.HaulRateOf(_prefs.Get(BuildCostService.HaulKey))) return;
+
+        await _prefs.SetAsync(BuildCostService.HaulKey,
+            rate == 0m ? null : rate.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        _ = RecalculateForHaulAsync();   // not awaited: closing Settings waits for the save, not for this
+    }
+
+    private async Task RecalculateForHaulAsync()
+    {
+        if (_buildCostSvc is not { } costs) return;
+        BuildCostStatus = SettingsText.MarketRecalculating;
+        try
+        {
+            // Off the UI thread: every recipe is costed, and none of it touches the screen.
+            await Task.Run(() => costs.RecalculateAllAsync());
+            BuildCostStatus = costs.StatusText;
+        }
+        catch (Exception ex) { BuildCostStatus = string.Format(CommonText.ErrorWithMessage, ex.Message); }
     }
 
     private async Task RecalculateBuildCostsAsync()

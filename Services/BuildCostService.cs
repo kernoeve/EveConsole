@@ -8,6 +8,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.Services;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The recalculation gate holds no unmanaged resources, and the service lives as long as the app.")]
 public class BuildCostService
 {
     // Blueprint ME assumptions live in IndustryMe (shared with the Production Calculator):
@@ -58,6 +60,21 @@ public class BuildCostService
     /// park is marked default. Only build costs: the Worklist and the calculators keep their own.
     /// </summary>
     public const string ParkKey = "buildcost.park_id";
+
+    /// <summary>
+    /// A flat hauling cost, ISK per m³, on every bought material: in the stored build costs and in
+    /// the Production Calculator alike, so the two agree. No row, the default, is 0: no hauling.
+    /// </summary>
+    public const string HaulKey = "buildcost.haul_isk_per_m3";
+
+    /// <summary>The rate a stored <see cref="HaulKey"/> gives; 0 for none, or for anything unreadable.</summary>
+    public static decimal HaulRateOf(string? stored) =>
+        decimal.TryParse(stored, System.Globalization.NumberStyles.AllowDecimalPoint,
+                         System.Globalization.CultureInfo.InvariantCulture, out var rate) ? rate : 0m;
+
+    // One recalculation at a time: a changed setting starts one, and a market refresh may already
+    // be running its own. Both replace the whole table.
+    private readonly SemaphoreSlim _recalculating = new(1, 1);
 
     // Fired after each RecalculateAllAsync completes; MarketPricingService subscribes to
     // re-run the price-gap fill so fresh build costs are immediately reflected in prices.
@@ -181,6 +198,13 @@ public class BuildCostService
     // ── Core calculation ──────────────────────────────────────────────────────
 
     public async Task RecalculateAllAsync(CancellationToken ct = default)
+    {
+        await _recalculating.WaitAsync(ct);
+        try { await RecalculateAllCoreAsync(ct); }
+        finally { _recalculating.Release(); }
+    }
+
+    private async Task RecalculateAllCoreAsync(CancellationToken ct)
     {
         using var scope = _scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -698,6 +722,10 @@ public class BuildCostService
             scope.ServiceProvider.GetRequiredService<IDbContextFactory<AppDbContext>>());
         var planContext = await calc.LoadContextAsync(defaultPark.Id, ct);
 
+        // What a unit bought at market costs at the build site: hauling included, where a rate is set.
+        decimal BoughtAt(int typeId) =>
+            planContext.Delivered(typeId, marketPrices.TryGetValue(typeId, out var p) ? p : 0m);
+
         var unitCosts     = new Dictionary<int, decimal>();
         var rawMatCosts   = new Dictionary<int, decimal>(); // leaf-input market cost only
         var totalJobCosts = new Dictionary<int, decimal>(); // all job fees through the chain
@@ -721,7 +749,7 @@ public class BuildCostService
             if (!productMap.TryGetValue(typeId, out var prod))
             {
                 // Leaf node — buy from market.
-                unitCosts[typeId]     = marketPrices.TryGetValue(typeId, out var mp) ? mp : 0m;
+                unitCosts[typeId]     = BoughtAt(typeId);
                 rawMatCosts[typeId]   = unitCosts[typeId];
                 totalJobCosts[typeId] = 0m;
                 continue;
@@ -734,7 +762,7 @@ public class BuildCostService
 
             if (!materialsMap.TryGetValue(key, out var materials) || materials.Count == 0)
             {
-                unitCosts[typeId]     = marketPrices.TryGetValue(typeId, out var mp2) ? mp2 : 0m;
+                unitCosts[typeId]     = BoughtAt(typeId);
                 rawMatCosts[typeId]   = unitCosts[typeId];
                 totalJobCosts[typeId] = 0m;
                 continue;
@@ -830,8 +858,7 @@ public class BuildCostService
                 else if (!isReaction && planContext.InventionRecipes.ContainsKey(bpTypeId))
                     bpcRun = overrides.TryGetValue(bpTypeId, out var bpOv) && bpOv.ContractValue is { } pinned
                         ? pinned
-                        : ScienceCost.Invention(planContext, bpTypeId,
-                              t => marketPrices.TryGetValue(t, out var p) ? p : 0m)?.PerRun ?? 0m;
+                        : ScienceCost.Invention(planContext, bpTypeId, BoughtAt)?.PerRun ?? 0m;
             }
 
             // Capture the recipe for the full-chain recompute (quantities rounded per whole job).
@@ -861,7 +888,7 @@ public class BuildCostService
             // Cheaper-of build vs buy the finished item on the configured market. When buying wins
             // (or the build can't be costed), the item becomes a purchased leaf — its cost is the
             // buy price and it carries no job fees for its parents.
-            decimal buyPrice = marketPrices.TryGetValue(typeId, out var fin) ? fin : 0m;
+            decimal buyPrice = BoughtAt(typeId);
             bool    cheaperToBuy = buyWhenCheaper && buyPrice <= buildTotal * buyThresholdPct / 100m;
             if (buyPrice > 0 && (!costable || cheaperToBuy))
             {

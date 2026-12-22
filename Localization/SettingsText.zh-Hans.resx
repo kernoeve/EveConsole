@@ -3907,6 +3907,18 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   <data name="TipBuildCostPark" xml:space="preserve">
     <value>用于计算已存储制造成本的工业园区（建筑、改装件和星系），也决定所有按制造成本定价的价格，例如出售帖子。“默认”跟随在工业园区中标记为默认的园区。工作清单和计算器仍使用各自的园区。按“重新计算”或等待下一次市场刷新，更改才会生效。</value>
   </data>
+  <data name="BuildCostHaul" xml:space="preserve">
+    <value>运输成本</value>
+  </data>
+  <data name="BuildCostHaulUnit" xml:space="preserve">
+    <value>ISK/m³</value>
+  </data>
+  <data name="BuildCostHaulNote" xml:space="preserve">
+    <value>在已存储的制造成本和生产计算器中，加到每种购买材料的价格上。为 0 时不加任何费用。更改后会重新计算已存储的制造成本。</value>
+  </data>
+  <data name="TipBuildCostHaul" xml:space="preserve">
+    <value>材料的成本为其价格加上体积 × 此数值。自行制造的组件不再另加运输成本，因为其材料已经包含。手动固定的制造成本、蓝图拷贝和没有价格的材料保持不变。工作清单的长途运输费用是单独的设置。</value>
+  </data>
   <data name="RetentionDirectMessages" xml:space="preserve">
     <value>私信</value>
   </data>

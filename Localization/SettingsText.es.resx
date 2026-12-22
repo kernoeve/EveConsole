@@ -3910,6 +3910,18 @@ La aplicación se reiniciará.</value>
   <data name="TipBuildCostPark" xml:space="preserve">
     <value>El parque industrial con cuyas estructuras, rigs y sistemas se calculan los costes de fabricación guardados, y con ellos todo precio basado en el coste de fabricación, como el de una publicación de venta. «Predeterminado» sigue al parque marcado como predeterminado en Parques industriales. La Lista de tareas y las calculadoras mantienen su propio parque. Pulsa Recalcular, o espera a la siguiente actualización del mercado, para que el cambio surta efecto.</value>
   </data>
+  <data name="BuildCostHaul" xml:space="preserve">
+    <value>Coste de transporte</value>
+  </data>
+  <data name="BuildCostHaulUnit" xml:space="preserve">
+    <value>ISK por m³</value>
+  </data>
+  <data name="BuildCostHaulNote" xml:space="preserve">
+    <value>Se suma al precio de cada material comprado, en los costes de fabricación guardados y en la Calculadora de producción. Con 0 no se suma nada. Al cambiarlo se recalculan los costes de fabricación guardados.</value>
+  </data>
+  <data name="TipBuildCostHaul" xml:space="preserve">
+    <value>Un material pasa a costar su precio más su volumen × este valor. Los componentes que fabricas no suman transporte propio, porque sus materiales ya lo incluyen. Los costes de fabricación fijados a mano, las copias de planos y los materiales sin precio no cambian. El coste de larga distancia de la Lista de tareas es independiente.</value>
+  </data>
   <data name="RetentionDirectMessages" xml:space="preserve">
     <value>Mensajes directos</value>
   </data>

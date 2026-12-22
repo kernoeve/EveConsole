@@ -3910,6 +3910,18 @@ Die Anwendung wird neu gestartet.</value>
   <data name="TipBuildCostPark" xml:space="preserve">
     <value>Der Industriepark, mit dessen Strukturen, Rigs und Systemen die gespeicherten Baukosten berechnet werden – und damit jeder Preis, der sich nach den Baukosten richtet, etwa der eines Verkaufsaushangs. „Standard“ folgt dem in den Industrieparks als Standard markierten Park. Die Arbeitsliste und die Rechner behalten ihren eigenen Park. Drücken Sie „Neu berechnen“ oder warten Sie auf die nächste Marktaktualisierung, damit eine Änderung wirkt.</value>
   </data>
+  <data name="BuildCostHaul" xml:space="preserve">
+    <value>Transportkosten</value>
+  </data>
+  <data name="BuildCostHaulUnit" xml:space="preserve">
+    <value>ISK pro m³</value>
+  </data>
+  <data name="BuildCostHaulNote" xml:space="preserve">
+    <value>Wird auf den Preis jedes gekauften Materials aufgeschlagen, in den gespeicherten Baukosten und im Produktionsrechner. Bei 0 kommt nichts hinzu. Eine Änderung berechnet die gespeicherten Baukosten neu.</value>
+  </data>
+  <data name="TipBuildCostHaul" xml:space="preserve">
+    <value>Ein Material kostet dann seinen Preis plus sein Volumen × diesen Wert. Selbst gebaute Komponenten erhalten keinen eigenen Aufschlag, da ihre Materialien ihn bereits enthalten. Fest vorgegebene Baukosten, Blaupausenkopien und Materialien ohne Preis bleiben unverändert. Die Langstreckenkosten der Arbeitsliste sind davon getrennt.</value>
+  </data>
   <data name="RetentionDirectMessages" xml:space="preserve">
     <value>Direktnachrichten</value>
   </data>
