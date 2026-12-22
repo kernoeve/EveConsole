@@ -47,6 +47,12 @@ static class OnData
             || (e.Source == "EsiPollingService" && e.Context.EndsWith($":{FakeWorld.CharlieId}", StringComparison.Ordinal) && e.Message.Contains("401", StringComparison.Ordinal))));
         AppLog.ByDesign.Add(("medals the sign-ins have no scope for (403)", e =>
             e.Source == "EsiPollingService" && e.Context.Contains("medals", StringComparison.Ordinal) && e.Message.Contains("403", StringComparison.Ordinal)));
+        // Costing every recipe (a changed hauling rate starts it) once an industry park is set up: this
+        // world has none of the game's market groups, and its one component is in no category a rig covers.
+        AppLog.ByDesign.Add(("market groups and an item category the made-up game data lacks", e =>
+            e.Source == "BuildCostService"
+            && ((e.Context == "batch groups" && e.Message.Contains("matched nothing", StringComparison.Ordinal))
+                || (e.Context == $"chain cost for type {FakeWorld.Part}" && e.Message.Contains("unrecognized type", StringComparison.Ordinal)))));
 
         // The app's own lists of owners, read again from the database as a restart reads them: a
         // sign-in in Settings adds to them itself, and there is no sign-in here to do it.
