@@ -5,7 +5,7 @@ on:
     branches: [main]
 
 # Read-only by default; the jobs that write to the release (build, linux, macos, provenance) ask
-# for contents: write themselves. announce only reads the release notes, so it keeps this.
+# for contents: write themselves. announce adds only actions: read.
 permissions:
   contents: read
 
@@ -374,6 +374,9 @@ jobs:
     # The `release` environment is restricted to the main branch, so a PR branch that asks for it
     # never starts.
     environment: release
+    permissions:
+      contents: read  # the release notes
+      actions: read   # whether an earlier attempt of this run already announced
     steps:
       - name: Post the release to Discord
         env:
@@ -390,6 +393,19 @@ jobs:
           if [ -z "${WEBHOOK}" ]; then
             echo "DISCORD_RELEASE_WEBHOOK is not set — nothing announced."
             exit 0
+          fi
+
+          # Once per release. Re-running one job re-runs every job that needs it, so a Mac build run
+          # again (GitHub had no Mac free) comes back through here. Asked of the earlier attempts
+          # rather than of the attempt number: a release whose Windows build only worked on the
+          # second try has not been announced yet.
+          if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
+            announced=$(gh api --paginate "repos/$REPO/actions/runs/$GITHUB_RUN_ID/jobs?filter=all&per_page=100" \
+              --jq ".jobs[] | select(.name == \"$GITHUB_JOB\" and .conclusion == \"success\" and .run_attempt < $GITHUB_RUN_ATTEMPT) | .run_attempt")
+            if [ -n "$announced" ]; then
+              echo "$TAG was already announced by an earlier attempt: nothing posted."
+              exit 0
+            fi
           fi
 
           url="https://github.com/$REPO/releases/tag/$TAG"
