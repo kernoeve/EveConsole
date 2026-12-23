@@ -46,8 +46,11 @@ gh attestation verify EveConsole-win-Setup.exe --repo kernoeve/EveConsole
 A file that was changed after the build, or built anywhere else, fails the check. The same record is
 attached to each release as `EveConsole-<version>.intoto.jsonl`.
 
-This is not code signing: Windows and macOS still warn about an unsigned app the first time it runs.
+This is separate from code signing. Windows releases are code-signed from the first one after 0.9.19,
+though Windows may still warn about a new release until enough people have downloaded it. The macOS
+builds are not signed by Apple yet, so macOS asks you to allow them the first time.
 
+## What is in scope
 
 The desktop application and this repository. Most usefully:
 
