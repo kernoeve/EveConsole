@@ -229,7 +229,7 @@ public sealed class ClaudeProvider : IAgentProvider
         {
             var line = await reader.ReadLineAsync(ct).ConfigureAwait(false);
             if (line is null) break;
-            if (!line.StartsWith("data: ")) continue;
+            if (!line.StartsWith("data: ", StringComparison.Ordinal)) continue;
             var data = line["data: ".Length..];
             if (data == "[DONE]") break;
 

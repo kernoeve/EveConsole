@@ -255,9 +255,9 @@ public class StructureSyncService(IDbContextFactory<AppDbContext> dbFactory, App
         row.TypeId             == s.TypeId &&
         row.OwnerId            == s.OwnerId &&
         row.AllianceId         == s.AllianceId &&
-        row.X                  == s.X &&
-        row.Y                  == s.Y &&
-        row.Z                  == s.Z &&
+        row.X                  == s.X && // NOSONAR - change detection: a coordinate copied from ESI either is the stored value or needs writing
+        row.Y                  == s.Y && // NOSONAR - change detection: a coordinate copied from ESI either is the stored value or needs writing
+        row.Z                  == s.Z && // NOSONAR - change detection: a coordinate copied from ESI either is the stored value or needs writing
         row.NearestCelestialId == s.NearestCelestialId &&
         row.NearestCelestial   == s.NearestCelestial &&
         row.Status             == s.Status;

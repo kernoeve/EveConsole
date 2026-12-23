@@ -139,7 +139,7 @@ public sealed class NotificationBodyVm
 /// mercID is the ally on offer. So there are defaults per key, overridden per type, and bills are
 /// read by bill type. Worked out from every type this app has received — see the notes by each.</para>
 /// </summary>
-public static class NotificationBody
+public static partial class NotificationBody
 {
     private static readonly IDeserializer Yaml = new DeserializerBuilder().Build();
 
@@ -634,20 +634,20 @@ public static class NotificationBody
     private static F Guess(string key, object? value)
     {
         var k = key.ToLowerInvariant();
-        if (k.EndsWith("link") || k.EndsWith("linkdata") || k.Contains("showinfo")) return new("", K.Skip);
+        if (k.EndsWith("link", StringComparison.Ordinal) || k.EndsWith("linkdata", StringComparison.Ordinal) || k.Contains("showinfo")) return new("", K.Skip);
         var label = NotificationTitles.Humanize(key);
         var s = value?.ToString() ?? "";
         if (s.Equals("true", StringComparison.OrdinalIgnoreCase)
             || s.Equals("false", StringComparison.OrdinalIgnoreCase)) return new(label, K.Bool);
-        if (k.EndsWith("typeid"))                                    return new(label, K.Type);
-        if (k.EndsWith("structureid"))                               return new(label, K.Structure);
-        if (k.EndsWith("stationid"))                                 return new(label, K.Location);
-        if (k.EndsWith("systemid"))                                  return new(label, K.System);
-        if (k.EndsWith("moonid"))                                    return new(label, K.Moon);
+        if (k.EndsWith("typeid", StringComparison.Ordinal))          return new(label, K.Type);
+        if (k.EndsWith("structureid", StringComparison.Ordinal))     return new(label, K.Structure);
+        if (k.EndsWith("stationid", StringComparison.Ordinal))       return new(label, K.Location);
+        if (k.EndsWith("systemid", StringComparison.Ordinal))        return new(label, K.System);
+        if (k.EndsWith("moonid", StringComparison.Ordinal))          return new(label, K.Moon);
         if (k.Contains("char") || k.Contains("pilot") || k.Contains("ceo")) return new(label, K.Character);
         if (k.Contains("corp"))                                      return new(label, K.Corporation);
         if (k.Contains("alliance"))                                  return new(label, K.Alliance);
-        if (k.EndsWith("time") || k.EndsWith("date") || k.Contains("timestamp"))
+        if (k.EndsWith("time", StringComparison.Ordinal) || k.EndsWith("date", StringComparison.Ordinal) || k.Contains("timestamp"))
             return new(label, long.TryParse(s, out var n) && n >= 10_000_000_000_000_000L ? K.Date : K.Duration);
         return new(label, K.Text);
     }
@@ -1157,7 +1157,7 @@ public static class NotificationBody
     private static int Int(object? v) => (int)Math.Clamp(Long(v), int.MinValue, int.MaxValue);
 
     private static string Isk(double amount) =>
-        (amount == Math.Floor(amount) ? amount.ToString("N0", CultureInfo.CurrentCulture)
+        (amount == Math.Floor(amount) ? amount.ToString("N0", CultureInfo.CurrentCulture)   // NOSONAR - only picks the format: any fraction at all shows its pennies.
                                       : amount.ToString("N2", CultureInfo.CurrentCulture)) + " ISK";
 
     private static string M3(double volume) => volume.ToString("N0", CultureInfo.CurrentCulture) + " m³";
@@ -1182,13 +1182,18 @@ public static class NotificationBody
 
     /// <summary>"1 hour", "24 hours", "1.5 hours".</summary>
     private static string Hours(double h) =>
-        h == Math.Floor(h) && Math.Abs(h) < long.MaxValue
+        h == Math.Floor(h) && Math.Abs(h) < long.MaxValue   // NOSONAR - only picks the wording: any fraction at all is shown as one.
             ? Plurals.Format(CommsText.ResourceManager, nameof(CommsText.NotifHoursOther), (long)h)
             : string.Format(CommsText.NotifHoursFraction, h);
 
     private static string Strip(string s) =>
-        Regex.Replace(Regex.Replace(s, @"<a[^>]*>(.*?)</a>", "$1", RegexOptions.IgnoreCase | RegexOptions.Singleline),
-                      @"</?[a-z][^>]*>", "", RegexOptions.IgnoreCase);
+        MarkupTag.Replace(AnchorTag.Replace(s, "$1"), "");
+
+    [GeneratedRegex(@"<a[^>]*>(.*?)</a>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex AnchorTag { get; }
+
+    [GeneratedRegex(@"</?[a-z][^>]*>", RegexOptions.IgnoreCase)]
+    private static partial Regex MarkupTag { get; }
 
     private static string Flatten(object? v) => v switch
     {

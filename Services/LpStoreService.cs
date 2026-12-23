@@ -22,6 +22,7 @@ namespace EveConsole.Services;
 ///
 /// Offers change on patch boundaries, not continuously, so the sweep runs daily.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class LpStoreService : ReactiveObject
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
@@ -87,7 +88,7 @@ public class LpStoreService : ReactiveObject
     {
         if (_loop is not null) return;
         _cts  = new CancellationTokenSource();
-        _loop = Task.Run(() => RunLoopAsync("lpstore.offers", 86400, SweepAsync, _cts.Token));
+        _loop = Task.Run(() => RunLoopAsync("lpstore.offers", 86400, SweepAsync, _cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -212,7 +213,7 @@ public class LpStoreService : ReactiveObject
                     }
                     else
                     {
-                        _errorLogger.Log("LpStoreService", $"offers corp={corpId}",
+                        _errorLogger.Log("LpStoreService", $"offers corp={corpId}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                             $"HTTP {r.StatusCode}: {r.Error}");
                         failed++;
                     }

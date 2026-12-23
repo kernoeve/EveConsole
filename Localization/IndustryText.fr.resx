@@ -1678,4 +1678,16 @@
   <data name="WarnUnassignedUnplanned" xml:space="preserve">
     <value>{0} (catégorie « {1} » non attribuée dans ce parc ; planifié sans structure ni bonus — définissez une installation fourre-tout pour ce parc)</value>
   </data>
+  <data name="UseAcquisitionCost" xml:space="preserve">
+    <value>Utiliser le coût d'acquisition</value>
+  </data>
+  <data name="TipUseAcquisitionCost" xml:space="preserve">
+    <value>Valorise les matériaux à ce que nos propres achats ont payé par unité sur la période du coût d'acquisition (Paramètres → Marché). Les objets que nous n'avons pas achetés sur cette période gardent le prix du marché. La valeur des produits reste au prix du marché.</value>
+  </data>
+  <data name="OwnedIncludeInvented" xml:space="preserve">
+    <value>Inclure ce que je peux inventer</value>
+  </data>
+  <data name="TipOwnedIncludeInvented" xml:space="preserve">
+    <value>Avec « Seulement mes plans » : un plan que vous détenez, original ou copie, fait aussi apparaître les objets inventés à partir de lui ; un BPO ou BPC T1 amène donc ses objets T2. Leurs chiffres incluent le coût d'invention. S'applique au prochain Calcul.</value>
+  </data>
 </root>

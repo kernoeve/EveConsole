@@ -3064,6 +3064,10 @@
     <value>station level</value>
     <comment>In a Station Needs row's "asked for by" list: a station level (Station Levels tab) asks for this stock, whatever jobs there are. Lower case.</comment>
   </data>
+  <data name="DriverKeptForCopying" xml:space="preserve">
+    <value>kept for copying</value>
+    <comment>In a Station Needs row's "asked for by" list: an original blueprint held at the copy lab so copying can go on there, not sent to a factory. Lower case.</comment>
+  </data>
   <data name="HaulAdviceIdleNowhere" xml:space="preserve">
     <value>Stopped for want of {0:N0} item(s) already owned. {1:N0} m3 to move, none of it reachable in scope. No haul on the list brings any of it here, so nothing about this changes on its own.</value>
     <comment>Suggestion on the Bottlenecks → Hauling tab for a stopped job no haul serves. {0} is the kinds of item it lacks, {1} their volume in cubic metres.</comment>
@@ -3867,5 +3871,61 @@
   <data name="StructureTaskFitTip" xml:space="preserve">
     <value>Raised when a structure lacks a module of the fit set for its type, or has another in its place. Needs the corporation&apos;s assets.</value>
     <comment>Worklist Config → Structures: note under Fix fit.</comment>
+  </data>
+  <data name="RefinedBuyGives" xml:space="preserve">
+    <value>Gives {0} at {1:0.##}% yield</value>
+    <comment>Worklist purchase detail, for ore, ice or compressed gas suggested in place of the materials it gives: {0} is a comma-separated list of 'units name', {1} the yield in percent.</comment>
+  </data>
+  <data name="RefinedBuyLeftover" xml:space="preserve">
+    <value>{0} left over</value>
+    <comment>Clause in that detail, after a comma: what a batch gives beyond the shortfall. {0} is a list of 'units name'.</comment>
+  </data>
+  <data name="RefinedBuyCost" xml:space="preserve">
+    <value>{0:N0} ISK with hauling, against {1:N0} ISK buying those directly.</value>
+    <comment>End of that detail, after a dash: {0} is what the suggested purchase costs with hauling, {1} what the same materials would cost bought directly, hauling included.</comment>
+  </data>
+  <data name="RefinedBuyCoveredBy" xml:space="preserve">
+    <value>{0:N0} of it bought as ore, ice or compressed gas instead</value>
+    <comment>Clause in a material purchase's detail, after a comma: units of the shortfall that a suggested ore, ice or compressed gas purchase covers instead. {0} is the units.</comment>
+  </data>
+  <data name="BuyRefined" xml:space="preserve">
+    <value>Buy minerals, ice products and gas as ore, ice or compressed gas when that is cheaper</value>
+    <comment>Worklist settings, Market tab: check box under the buy location.</comment>
+  </data>
+  <data name="TipBuyRefined" xml:space="preserve">
+    <value>Shortfalls of minerals, ice products and gas are bought as ore, ice or compressed gas, at 90.63% refining (95% for gas decompression). With a long haul cost entered, each is priced both ways with hauling included and the cheaper route is suggested; left blank, the cheapest compressed mix is always taken. An ore that gives several of the shortfalls at once counts for each.</value>
+    <comment>Tooltip on that check box.</comment>
+  </data>
+  <data name="BuyHaulCost" xml:space="preserve">
+    <value>Long haul cost from here</value>
+    <comment>Worklist settings, Market tab: label before a box of ISK per cubic metre for hauling from the buy location.</comment>
+  </data>
+  <data name="BuyHaulUnit" xml:space="preserve">
+    <value>ISK per m³</value>
+    <comment>Unit after that box.</comment>
+  </data>
+  <data name="TipBuyHaulCost" xml:space="preserve">
+    <value>What moving one m³ from the buy location to where the materials are used costs you. Left blank, compressed ore, ice and gas are always bought, since on a long haul they nearly always win. With a cost entered, compressed, uncompressed and the materials themselves are compared with hauling included, and 0 compares on price alone.</value>
+    <comment>Tooltip on the haul cost box.</comment>
+  </data>
+  <data name="LeftoverValue" xml:space="preserve">
+    <value>Leftover output counts at</value>
+    <comment>Worklist settings, Market tab: label before a percentage box: how much leftover refine output counts for.</comment>
+  </data>
+  <data name="LeftoverValueUnit" xml:space="preserve">
+    <value>% of its value</value>
+    <comment>Unit after that box.</comment>
+  </data>
+  <data name="TipLeftoverValue" xml:space="preserve">
+    <value>Ore bought for one mineral gives others too. This is the share of what they would sell for (the highest buy order) that they count for when routes are compared: at 0 an ore that is mostly what you need wins by a wide margin, at 100 only the price matters. Leftovers you already hold more of than the plan needs, or that nobody is buying, count for nothing. 50 by default.</value>
+    <comment>Tooltip on the leftover percentage box.</comment>
+  </data>
+  <data name="RefinedBuyFor" xml:space="preserve">
+    <value>{0}: short {1}.</value>
+    <comment>Start of a Worklist purchase's detail for ore, ice or compressed gas suggested in place of the materials it gives: {0} is what it is for (such as "For Raven (2 run(s))"), {1} a comma-separated list of the shortfalls it fills, as 'units name'.</comment>
+  </data>
+  <data name="RefinedBuyCostNoHaul" xml:space="preserve">
+    <value>{0:N0} ISK, against {1:N0} ISK buying those directly (no haul cost entered).</value>
+    <comment>End of that detail, after a dash, when no long haul cost is entered: {0} is what the suggested purchase costs, {1} what the same materials would cost bought directly; hauling is not included.</comment>
   </data>
 </root>

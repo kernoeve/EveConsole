@@ -906,7 +906,9 @@ public class UniverseViewModel : ReactiveObject
         // door to a separate map — so opening one zooms to it rather than navigating anywhere.
         // Deliberately the same framing the breadcrumb uses, so arriving at a region and
         // returning to it leave the map in the same place.
-        if (node is { Tier: 0 })
+        // ⚠️ On the universe map only: a region's own map leaves its systems at tier 0 as well, and
+        // a system opened there was taken for a region and sent back to the universe map.
+        if (node is { Tier: 0 } && Level == MapLevel.Universe)
         {
             await FocusRegionAsync(node.Name);
             return;
@@ -983,10 +985,13 @@ public class UniverseViewModel : ReactiveObject
         string title;
         var rows = new List<DetailRowVm>();
 
-        if (Level == MapLevel.Universe)
+        // ⚠️ By what was picked, not by the level alone: the universe map shows its regions' systems
+        // too, and a system picked there was looked up as a region, found nothing, and left the
+        // pane on whatever was picked before it.
+        if (Level == MapLevel.Universe && Graph?.Nodes.FirstOrDefault(n => n.Id == id) is not { Tier: 1 })
         {
             var d = await _map.GetRegionDetailAsync(id);
-            if (d is null) return;
+            if (d is null) { await ClearDetailAsync(id); return; }
             title = SdeNames.Region(d.RegionId, d.Name);
             rows.Add(new(MapText.DetailSystems,        d.Systems.ToString("N0")));
             rows.Add(new(MapText.DetailConstellations, d.Constellations.ToString("N0")));
@@ -997,7 +1002,7 @@ public class UniverseViewModel : ReactiveObject
         else
         {
             var d = await _map.GetSystemDetailAsync(id);
-            if (d is null) return;
+            if (d is null) { await ClearDetailAsync(id); return; }
             title = SdeNames.SolarSystem(d.SystemId, d.Name);
             rows.Add(new(MapText.DetailSecurity, d.Security.ToString("F2")));
             if (!string.IsNullOrEmpty(d.SecurityClass))
@@ -1018,6 +1023,15 @@ public class UniverseViewModel : ReactiveObject
             Replace(DetailRows, rows);
         });
     }
+
+    /// <summary>Nothing known of what was picked: the pane empties rather than go on describing
+    /// the place picked before it.</summary>
+    private Task ClearDetailAsync(int id) => OnUiAsync(() =>
+    {
+        if (SelectedId != id) return;
+        DetailTitle = "";
+        DetailRows.Clear();
+    });
 
     // ── Overlays ─────────────────────────────────────────────────────────────
 
@@ -1096,11 +1110,11 @@ public class UniverseViewModel : ReactiveObject
                 await BuildSovStandingsOverlayAsync(g, styles, legend, byRegion);
                 break;
 
-            case { } k when k.StartsWith("industry:"):
+            case { } k when k.StartsWith("industry:", StringComparison.Ordinal):
                 await BuildIndustryOverlayAsync(g, styles, legend, k[9..], byRegion);
                 break;
 
-            case { } k when k.StartsWith("act:"):
+            case { } k when k.StartsWith("act:", StringComparison.Ordinal):
             {
                 var parts = k.Split(':');
                 await BuildActivityOverlayAsync(g, styles, legend, parts[1], int.Parse(parts[2]), byRegion);
@@ -1119,7 +1133,7 @@ public class UniverseViewModel : ReactiveObject
                 await BuildStationOverlayAsync(g, styles, legend, byRegion);
                 break;
 
-            case { } k when k.StartsWith("cel:"):
+            case { } k when k.StartsWith("cel:", StringComparison.Ordinal):
             {
                 var kind = int.Parse(k[4..]);
                 var family = kind switch
@@ -1133,9 +1147,9 @@ public class UniverseViewModel : ReactiveObject
                 break;
             }
 
-            case { } k when k.StartsWith("intel:") || k.StartsWith("intelpath:"):
+            case { } k when k.StartsWith("intel:", StringComparison.Ordinal) || k.StartsWith("intelpath:", StringComparison.Ordinal):
             {
-                var paths   = k.StartsWith("intelpath:");
+                var paths   = k.StartsWith("intelpath:", StringComparison.Ordinal);
                 var minutes = int.Parse(k[(k.IndexOf(':') + 1)..]);
                 var counts  = await _map.GetIntelCountsAsync(minutes, paths, byRegion);
                 BuildCountOverlay(g, styles, legend, counts, Counted(paths
@@ -1144,7 +1158,7 @@ public class UniverseViewModel : ReactiveObject
                 break;
             }
 
-            case { } k when k.StartsWith("prod:"):
+            case { } k when k.StartsWith("prod:", StringComparison.Ordinal):
             {
                 var workforce = k == "prod:workforce";
                 var totals    = await _map.GetProductionTotalsAsync(workforce, byRegion);
@@ -1154,7 +1168,7 @@ public class UniverseViewModel : ReactiveObject
                 break;
             }
 
-            case { } k when k.StartsWith("km:"):
+            case { } k when k.StartsWith("km:", StringComparison.Ordinal):
             {
                 var parts = k.Split(':');                       // km:ship:7
                 var pods  = parts[1] == "pod";

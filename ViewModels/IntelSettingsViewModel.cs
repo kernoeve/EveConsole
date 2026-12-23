@@ -164,7 +164,7 @@ public sealed class IntelSettingsViewModel : ReactiveObject
         set
         {
             var v = Math.Clamp(value, IntelSettings.MinCampGateKm, IntelSettings.MaxCampGateKm);
-            if (_gateKm.Equals(v)) return;
+            if (_gateKm.Equals(v)) return;   // NOSONAR - change test against the value stored last time.
             this.RaiseAndSetIfChanged(ref _gateKm, v);
             Save(() => _settings.SetCampGateKmAsync(v));
         }

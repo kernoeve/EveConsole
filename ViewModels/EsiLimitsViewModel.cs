@@ -163,7 +163,7 @@ public sealed class EsiLimitsViewModel : ReactiveObject
     }
 
     private static string Window(TimeSpan w) =>
-        w.TotalHours >= 1 && w.TotalHours == Math.Floor(w.TotalHours) ? string.Format(DataText.EsiWindowHours, (int)w.TotalHours)
-        : w.TotalMinutes >= 1 && w.TotalMinutes == Math.Floor(w.TotalMinutes) ? string.Format(DataText.EsiWindowMinutes, (int)w.TotalMinutes)
+        w.Ticks >= TimeSpan.TicksPerHour && w.Ticks % TimeSpan.TicksPerHour == 0 ? string.Format(DataText.EsiWindowHours, (int)w.TotalHours)
+        : w.Ticks >= TimeSpan.TicksPerMinute && w.Ticks % TimeSpan.TicksPerMinute == 0 ? string.Format(DataText.EsiWindowMinutes, (int)w.TotalMinutes)
         : string.Format(DataText.EsiWindowSeconds, (int)w.TotalSeconds);
 }

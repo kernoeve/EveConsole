@@ -126,7 +126,7 @@ public sealed class PiperTtsService : IDisposable
     public async Task SpeakAsync(string text, CancellationToken cancel = default)
     {
         if (_vlc is null) throw new InvalidOperationException(SettingsText.PiperNoVlc);
-        var stripped = StripMarkdown(text);
+        var stripped = SpeechText.EngineMarkdown(text);
         if (string.IsNullOrWhiteSpace(stripped)) return;
 
         using var linked = CancellationTokenSource.CreateLinkedTokenSource(cancel, _cts.Token);
@@ -149,7 +149,7 @@ public sealed class PiperTtsService : IDisposable
             };
 
             var provider = new PiperProvider(config);
-            var wavBytes = await provider.InferAsync(stripped, AudioOutputType.Wav);
+            var wavBytes = await provider.InferAsync(stripped, AudioOutputType.Wav, ct);
             if (ct.IsCancellationRequested) return;
             if (wavBytes is null || wavBytes.Length == 0) throw new InvalidOperationException(SettingsText.PiperNoAudio);
 
@@ -167,11 +167,12 @@ public sealed class PiperTtsService : IDisposable
         {
             using var media = new Media(_vlc!, new Uri(temp));
 
+            // ⚠️ Only the call that made a player frees it; anyone else only stops it (see OpenAiTtsService.PlayAsync).
             MediaPlayer player;
             lock (_playerLock)
             {
-                _player?.Dispose();
-                _player = player = new MediaPlayer(_vlc!);
+                try { _player?.Stop(); } catch { }
+                _player = player = VlcRuntime.NewPlayer(_vlc!);
                 player.Volume = _volume;
             }
 
@@ -181,6 +182,7 @@ public sealed class PiperTtsService : IDisposable
             void OnEnd(object? s, EventArgs e) => tcs.TrySetResult(true);
             void OnError(object? s, EventArgs e) => tcs.TrySetException(new InvalidOperationException(SettingsText.PiperPlaybackFailed));
             player.EndReached       += OnEnd;
+            player.Stopped          += OnEnd;   // a stop raises only this
             player.EncounteredError += OnError;
 
             try
@@ -192,6 +194,7 @@ public sealed class PiperTtsService : IDisposable
             finally
             {
                 player.EndReached       -= OnEnd;
+                player.Stopped          -= OnEnd;
                 player.EncounteredError -= OnError;
                 lock (_playerLock) { if (_player == player) _player = null; }
                 player.Dispose();
@@ -207,26 +210,11 @@ public sealed class PiperTtsService : IDisposable
     {
         var old = Interlocked.Exchange(ref _cts, new CancellationTokenSource());
         old.Cancel();
-        old.Dispose();
+        // Not disposed: an utterance just starting may still be reading its token, and a disposed one threw
+        // ObjectDisposedException there, which counted as the voice failing and handed over to the next.
         lock (_playerLock) { try { _player?.Stop(); } catch { } }
     }
 
-    public void Dispose()
-    {
-        Stop();
-        lock (_playerLock) { _player?.Dispose(); _player = null; }
-    }
-
-    private static string StripMarkdown(string text)
-    {
-        text = Regex.Replace(text, @"```[\s\S]*?```", " ");
-        text = Regex.Replace(text, @"`([^`]+)`", "$1");
-        text = Regex.Replace(text, @"\*\*([^*]+)\*\*", "$1");
-        text = Regex.Replace(text, @"\*([^*]+)\*", "$1");
-        text = Regex.Replace(text, @"__([^_]+)__", "$1");
-        text = Regex.Replace(text, @"_([^_]+)_", "$1");
-        text = Regex.Replace(text, @"^#{1,6}\s+", "", RegexOptions.Multiline);
-        text = Regex.Replace(text, @"^\s*[>*\-+]\s", "", RegexOptions.Multiline);
-        return text.Trim();
-    }
+    /// <remarks>Stops only: a play still running frees its own player as it ends.</remarks>
+    public void Dispose() => Stop();
 }

@@ -46,7 +46,7 @@ internal sealed record AssetNode(long ItemId, int TypeId, long LocationId, strin
 /// follows three hops and gives up beyond them — an item four containers deep has no path at all —
 /// while the Location grouping has to go as deep as the hangar does.</para>
 /// </summary>
-internal static class AssetGroups
+internal static partial class AssetGroups
 {
     /// <summary>The label column, where a group row's name and count go.</summary>
     internal const string LabelColumn = "Type Name";
@@ -55,7 +55,8 @@ internal static class AssetGroups
     /// nests, and a guard against a loop in a half-written asset snapshot.</summary>
     private const int MaxDepth = 32;
 
-    private static readonly Regex Division = new("^CorpSAG[1-7]$", RegexOptions.Compiled);
+    [GeneratedRegex("^CorpSAG[1-7]$")]
+    private static partial Regex Division { get; }
 
     /// <summary>A corporation hangar division, or its deliveries hangar: a grouping level of its own.</summary>
     internal static bool IsDivision(string flag) => Division.IsMatch(flag) || flag == "CorpDeliveries";
@@ -157,6 +158,8 @@ internal static class AssetGroups
         return top;
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Globalization", "CA1309",
+        Justification = "The groups are sorted for the user by the label shown, in the user's language.")]
     private static void Sort(List<AssetGroupRow> groups,
                              Dictionary<AssetGroupRow, (long Count, double Qty, double Value, double Volume, string Label)> sums)
     {

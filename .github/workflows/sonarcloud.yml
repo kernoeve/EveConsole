@@ -1,0 +1,320 @@
+name: SonarQube Cloud
+
+# Code analysis and coverage on SonarQube Cloud (sonarcloud.io).
+#
+# The repository has no unit-test projects: its tests are the check programs under tools/, which
+# pr-build.yml runs. This runs the same ones the PR build's Windows job runs — only those that need
+# no PostgreSQL, Docker or network — under dotnet-coverage, so the coverage shown is what those
+# checks reach in EveConsole.dll.
+#
+# ⚠️ Until the SONAR_TOKEN secret exists (and always on a pull request from a fork, which is given
+# no secrets) the analysis is skipped with a notice, not failed: the checks still build and run
+# under coverage, and the report is kept as the "coverage" artifact so its collection can be checked.
+
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The project as it is named on SonarQube Cloud.
+  SONAR_PROJECT_KEY: kernoeve_EveConsole
+  SONAR_ORGANIZATION: kernoeve
+  SONAR_HOST_URL: https://sonarcloud.io
+  SONARSCANNER_VERSION: '12.1.0'
+  DOTNET_COVERAGE_VERSION: '18.12.0'
+  DOTNET_NOLOGO: 'true'
+  DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
+
+jobs:
+  # ⚠️ The Linux desktop's own code (its sound server, X errors, talk keys) runs only on Linux: measured on Windows
+  # alone, every line of it counted as never run. So the checks that reach it run here under coverage too, and the
+  # analysis below takes both reports: a line run on either counts.
+  linux-coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # LinuxDesktopCheck for the Linux-only code; the rest are the PR build's linux job's checks that need no
+      # PostgreSQL, for the branches each takes on Linux (paths, timers, X, the sound server).
+      COVERAGE_CHECKS: >-
+        LinuxDesktopCheck MumbleCheck ClientLayoutCheck AlarmCheck MapCheck FittingCheck ServicesCheck
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      # An X server for the check to start (Xvfb), and a sound server for it to use, as the PR build's linux job has.
+      - name: Install native dependencies
+        run: sudo apt-get update && sudo apt-get install -y libvlc-dev xvfb libxtst6 pulseaudio pulseaudio-utils libasound2-plugins
+
+      - name: Start a sound server
+        run: .github/scripts/start-sound-server.sh
+
+      - name: Install dotnet-coverage
+        run: |
+          dotnet tool install dotnet-coverage --version "$DOTNET_COVERAGE_VERSION" --tool-path "$RUNNER_TEMP/dotnet-tools"
+          echo "$RUNNER_TEMP/dotnet-tools" >> "$GITHUB_PATH"
+
+      - name: Build the app and the checks
+        run: |
+          dotnet build EveConsole.csproj -c Release
+          # The libraries the checks share, before the checks: --no-dependencies builds none of them.
+          dotnet build tools/FakeEsi/FakeEsi.csproj -c Release --no-dependencies
+          dotnet build tools/FakeVoice/FakeVoice.csproj -c Release --no-dependencies
+          for check in $COVERAGE_CHECKS; do
+            dotnet build "tools/$check/$check.csproj" -c Release --no-dependencies
+          done
+
+      # As on Windows: a failing check is a warning here, the PR build is the gate.
+      - name: Run the checks under coverage
+        run: |
+          out="$RUNNER_TEMP/coverage"
+          mkdir -p "$out"
+          for check in $COVERAGE_CHECKS; do
+            echo "::group::$check"
+            args=""
+            [ "$check" = LinuxDesktopCheck ] && args="-- --require-x --require-sound-server"
+            dotnet-coverage collect --settings coverage.settings.xml --output "$out/$check.coverage" \
+              "dotnet run --project tools/$check/$check.csproj -c Release --no-build $args" \
+              || echo "::warning title=Check failed under coverage::$check (Linux) failed"
+            echo "::endgroup::"
+          done
+          dotnet-coverage merge --output "$out/coverage-linux.xml" --output-format xml "$out"/*.coverage
+          # Where this checkout was, for the analysis to put its own in place of it: the report names files by full path.
+          echo "$GITHUB_WORKSPACE" > "$out/workspace.txt"
+
+      - name: Upload the Linux coverage report
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage-linux
+          path: |
+            ${{ runner.temp }}/coverage/coverage-linux.xml
+            ${{ runner.temp }}/coverage/workspace.txt
+          if-no-files-found: error
+          retention-days: 3
+
+  analyze:
+    # The PR build runs these checks on Windows, so they are measured there too.
+    needs: linux-coverage
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      # A secret cannot be tested in an `if:` directly; an empty variable can.
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+      # The check programs that reach EveConsole.dll and need nothing outside this runner: the
+      # Windows job of pr-build.yml without LocCheck and NoticesCheck, which do not load the app
+      # (NoticesCheck also restores from nuget.org for every release platform), plus SdeUndoCheck,
+      # StartupSmoke (the real App started headless on a fresh data folder), UiCheck (that App's
+      # screens opened and used) and EsiPollingCheck (that App polling a made-up ESI). The PostgreSQL checks need a server and stay in pr-build.yml's
+      # linux job.
+      COVERAGE_CHECKS: >-
+        FreshInstallCheck UpgradeCheck AgentContextCheck AgentStreamCheck WebThemesCheck
+        PiEngineCheck WorklistRankCheck WorklistBuyListCheck StoreNeedCheck SalesSummaryCheck
+        StructureTaskCheck BattleReportCheck LinkedCharactersCheck SlackRichCheck
+        ClientLayoutCheck JabberCheck MumbleCheck IrcCheck IntelCheck SdeUndoCheck StartupSmoke
+        LogisticsGeneratorCheck IndustryCheck UiCheck EsiPollingCheck SdeImportCheck AgentCheck StoreCheck AlarmCheck MapCheck FittingCheck ServicesCheck
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      # ⚠️ fetch-depth: 0 for both readers of history: SonarQube Cloud (blame, new code) and the
+      # upgrade check, which reads earlier releases' schema out of their tags.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Setup .NET 10
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - name: Install dotnet-coverage
+        run: |
+          $tools = Join-Path $env:RUNNER_TEMP 'dotnet-tools'
+          dotnet tool install dotnet-coverage --version $env:DOTNET_COVERAGE_VERSION --tool-path $tools
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Add-Content -Path $env:GITHUB_PATH -Value $tools
+
+      # Everything is built before anything runs under coverage, so no compiler or MSBuild node
+      # runs under the profiler. The app once, then each check alone against it.
+      - name: Build the app and the checks
+        run: |
+          dotnet build EveConsole.csproj -c Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          # The libraries the checks share, before the checks: --no-dependencies builds none of them.
+          dotnet build tools/FakeEsi/FakeEsi.csproj -c Release --no-dependencies
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet build tools/FakeVoice/FakeVoice.csproj -c Release --no-dependencies
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          foreach ($check in -split $env:COVERAGE_CHECKS) {
+            dotnet build "tools/$check/$check.csproj" -c Release --no-dependencies
+            if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          }
+
+      # Each check exactly as pr-build.yml runs it, from the repository root, under the profiler.
+      # coverage.settings.xml limits the recording to EveConsole.dll. A failing check is a warning
+      # here, not a failure: the PR build is the gate, and what it covered still counts.
+      - name: Run the checks under coverage
+        run: |
+          $PSNativeCommandUseErrorActionPreference = $false
+          $out = Join-Path $env:RUNNER_TEMP 'coverage'
+          New-Item -ItemType Directory -Force -Path $out | Out-Null
+          $failed = @()
+          foreach ($check in -split $env:COVERAGE_CHECKS) {
+            Write-Output "::group::$check"
+            dotnet-coverage collect --settings coverage.settings.xml --output "$out/$check.coverage" "dotnet run --project tools/$check/$check.csproj -c Release --no-build"
+            $code = $LASTEXITCODE
+            Write-Output "::endgroup::"
+            if ($code) { $failed += $check; Write-Output "::warning title=Check failed under coverage::$check exited with $code" }
+          }
+          $files = @(Get-ChildItem -Path $out -Filter '*.coverage' | ForEach-Object FullName)
+          if (-not $files) { Write-Output "::error::No coverage was recorded"; exit 1 }
+          dotnet-coverage merge --output "$out/coverage.xml" --output-format xml @files
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Write-Output "Merged $($files.Count) coverage files into $out/coverage.xml"
+          if ($failed) { Write-Output "Failed under coverage: $($failed -join ', ')" }
+          exit 0
+
+      # The Linux report names files where that checkout was (/home/runner/work/...); SonarQube Cloud finds a file
+      # only by where it is here, so each path is moved to this checkout, one line at a time (the report is large).
+      - name: Download the Linux coverage report
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: coverage-linux
+          path: ${{ runner.temp }}/coverage-linux
+
+      - name: Place the Linux report's files in this checkout
+        run: |
+          $dir = Join-Path $env:RUNNER_TEMP 'coverage-linux'
+          $from = (Get-Content -Raw (Join-Path $dir 'workspace.txt')).Trim().TrimEnd('/') + '/'
+          $to = $env:GITHUB_WORKSPACE.TrimEnd('\') + '\'
+          $source = Join-Path $dir 'coverage-linux.xml'
+          $target = Join-Path $env:RUNNER_TEMP 'coverage/coverage-linux.xml'
+          $pattern = [regex]::new('path="' + [regex]::Escape($from) + '([^"]*)"')
+          $reader = [IO.StreamReader]::new($source)
+          $writer = [IO.StreamWriter]::new($target)
+          $moved = 0
+          try {
+            while ($null -ne ($line = $reader.ReadLine())) {
+              if ($line.Contains('<source_file')) {
+                $line = $pattern.Replace($line, { param($m) $script:moved++; 'path="' + $to + $m.Groups[1].Value.Replace('/', '\') + '"' })
+              }
+              $writer.WriteLine($line)
+            }
+          } finally { $reader.Dispose(); $writer.Dispose() }
+          Write-Output "Moved $moved source file path(s) from $from to $to"
+          if (-not $moved) { Write-Output "::warning::The Linux coverage report named no files under $from" }
+
+      - name: Coverage summary
+        run: |
+          try {
+            [xml]$report = Get-Content -Raw -Path (Join-Path $env:RUNNER_TEMP 'coverage/coverage.xml')
+            $lines = @('| Module | Lines | Blocks |', '| --- | --- | --- |')
+            foreach ($module in @($report.results.modules.module)) {
+              $lines += "| $($module.name) | $($module.line_coverage) % | $($module.block_coverage) % |"
+            }
+            $lines | Add-Content -Path $env:GITHUB_STEP_SUMMARY
+            $lines | Write-Output
+          } catch {
+            Write-Output "::warning::Could not read the coverage summary: $_"
+          }
+
+      # Only while SonarQube Cloud is not set up, to show coverage collection works: the merged
+      # report is over a gigabyte, and once the token exists SonarQube Cloud shows the same numbers.
+      - name: Upload the coverage report
+        if: env.SONAR_TOKEN == ''
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: coverage
+          path: ${{ runner.temp }}/coverage/coverage.xml
+          if-no-files-found: warn
+          retention-days: 3
+
+      - name: SonarQube Cloud skipped
+        if: env.SONAR_TOKEN == ''
+        run: |
+          Write-Output "::notice title=SonarQube Cloud skipped::SONAR_TOKEN is not available (not set yet, or a pull request from a fork). The checks ran under coverage and the report is in the coverage artifact; nothing was sent to SonarQube Cloud."
+
+      # SonarScanner for .NET runs its end step on Java.
+      - name: Setup Java
+        if: env.SONAR_TOKEN != ''
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Cache SonarQube Cloud packages
+        if: env.SONAR_TOKEN != ''
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.sonar/cache
+          key: sonar-${{ runner.os }}-${{ env.SONARSCANNER_VERSION }}
+          restore-keys: sonar-${{ runner.os }}-
+
+      - name: Install SonarScanner for .NET
+        if: env.SONAR_TOKEN != ''
+        run: |
+          $tools = Join-Path $env:RUNNER_TEMP 'dotnet-tools'
+          dotnet tool install dotnet-sonarscanner --version $env:SONARSCANNER_VERSION --tool-path $tools
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      # Begin, a full rebuild of the app (so its compile runs again, with the analyzers), end. Only
+      # the app is built between begin and end, so the checks are not analysed as projects; the
+      # coverage report from the steps above is imported at the end.
+      - name: Analyze on SonarQube Cloud
+        if: env.SONAR_TOKEN != ''
+        run: |
+          $coverage = Join-Path $env:RUNNER_TEMP 'coverage/coverage.xml'
+          $coverageLinux = Join-Path $env:RUNNER_TEMP 'coverage/coverage-linux.xml'
+          $exclusions = 'tools/**,**/obj/**,**/bin/**,**/*.g.cs,**/*.Designer.cs,media/**,packaging/**'
+          # The app version, so "new code" (what the quality gate judges) is what changed since the
+          # version last moved; with none sent it was everything since the first analysis.
+          $version = ([xml](Get-Content EveConsole.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $begin = @(
+            "/k:$env:SONAR_PROJECT_KEY",
+            "/v:$version",
+            "/o:$env:SONAR_ORGANIZATION",
+            "/d:sonar.token=$env:SONAR_TOKEN",
+            "/d:sonar.host.url=$env:SONAR_HOST_URL",
+            "/d:sonar.cs.vscoveragexml.reportsPaths=$coverage,$coverageLinux",
+            "/d:sonar.exclusions=$exclusions",
+            # Screens (Views, Controls) are drawing and clicks only a person or a UI rig exercises:
+            # still analysed for issues, left out of the coverage figure.
+            "/d:sonar.coverage.exclusions=tools/**,Views/**,Controls/**,Program.cs"
+            # ⚠️ Rules to leave out of SonarQube are switched off in .editorconfig: its issue
+            # exclusions (sonar.issue.ignore.multicriteria) do not reach findings it imports
+            # from the build's analyzers.
+          )
+          dotnet-sonarscanner begin @begin
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet build EveConsole.csproj -c Release --no-incremental
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          dotnet-sonarscanner end "/d:sonar.token=$env:SONAR_TOKEN"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }

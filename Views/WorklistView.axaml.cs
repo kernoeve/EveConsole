@@ -36,16 +36,16 @@ public partial class WorklistView : ReactiveUserControl<WorklistViewModel>
             var text = WorklistViewModel.FormatBuyList(vm.Rows);
             if (text.Length == 0)
             {
-                main?.ShowToast(IndustryText.ToastNothingToCopy);
+                _ = main?.ShowToastAsync(IndustryText.ToastNothingToCopy);
                 return;
             }
             if (top?.Clipboard is not { } clipboard) return;
             await clipboard.SetTextAsync(text);
-            main?.ShowToast(IndustryText.ToastCopied);
+            _ = main?.ShowToastAsync(IndustryText.ToastCopied);
         }
         catch (Exception ex)
         {
-            main?.ShowToast(string.Format(CommonText.ErrorWithMessage, ex.Message));
+            _ = main?.ShowToastAsync(string.Format(CommonText.ErrorWithMessage, ex.Message));
         }
     }
 

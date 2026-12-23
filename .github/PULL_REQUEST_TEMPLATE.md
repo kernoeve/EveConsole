@@ -9,8 +9,9 @@ Thanks for the contribution. CONTRIBUTING.md has the detail; this is just the sh
 ## How it was tested
 
 <!--
-⚠️ CI only runs `dotnet build` — there is no test suite, so a green check means it compiled.
-What you exercised by hand is the only real evidence. Which screens, which backend?
+CI builds on Windows, Linux and macOS and runs the check programs under tools/ (schema install and
+upgrade, worklist, intel, chat protocols and more), plus CodeQL and SonarQube. They cover only what
+they were written for, so say what you exercised by hand too. Which screens, which backend?
 -->
 
 - [ ] SQLite
@@ -26,4 +27,6 @@ What you exercised by hand is the only real evidence. Which screens, which backe
       `UiState` / `config.json`, because the preference table is shared between clients
 - [ ] Schema changes are additive: no column deleted, renamed or repurposed, and every new
       `NOT NULL` column has a `DEFAULT`
+- [ ] New or changed behaviour has a check under `tools/` where one can be written (an existing
+      check extended, or a new one added to `.github/workflows/pr-build.yml`)
 - [ ] No credentials, tokens, connection strings or personal paths in the diff

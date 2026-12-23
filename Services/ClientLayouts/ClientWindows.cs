@@ -1,7 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
-using System.Text;
 
 namespace EveConsole.Services.ClientLayouts;
 
@@ -10,8 +9,8 @@ public sealed record DesktopMonitor(string Key, LayoutRect Bounds, LayoutRect Wo
 
 /// <summary>
 /// The app's only contact with game clients: reading their window titles and positions, and
-/// setting their size, position and place among other windows. Windows only; everywhere else it
-/// finds nothing.
+/// setting their size, position and place among other windows. Windows here; Linux through
+/// <see cref="X11Windows"/> (X11, or XWayland under Wayland); everywhere else it finds nothing.
 ///
 /// <para>⚠️ This is a limit the owner set with the game's rules in mind. Never add input, focus
 /// changes, window styles, memory access or screen capture for a client here or anywhere else.
@@ -25,6 +24,7 @@ public static class ClientWindows
 
     public static List<ClientWindowInfo> FindClients()
     {
+        if (OperatingSystem.IsLinux()) return X11Windows.FindClients();
         var found = new List<ClientWindowInfo>();
         if (!OperatingSystem.IsWindows()) return found;
 
@@ -34,8 +34,8 @@ public static class ClientWindows
 
             // ⚠️ Before the title: reading the title of a window in this process waits for the UI
             // thread, and that would stall this loop behind our own panels.
-            GetWindowThreadProcessId(h, out var pid);
-            if (pid == Environment.ProcessId) return true;
+            // A window gone since the list was made has no thread, and is no client either.
+            if (GetWindowThreadProcessId(h, out var pid) == 0 || pid == Environment.ProcessId) return true;
 
             var title = Title(h);
             if (!ClientPlacementEngine.IsClientTitle(title) || !IsClientProcess(h)) return true;
@@ -58,6 +58,7 @@ public static class ClientWindows
     /// </summary>
     public static void Move(ClientMove move)
     {
+        if (OperatingSystem.IsLinux()) { X11Windows.Move(move); return; }
         if (!OperatingSystem.IsWindows()) return;
         const uint flags = SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_NOACTIVATE | SWP_ASYNCWINDOWPOS;
         var r = move.Rect;
@@ -74,6 +75,7 @@ public static class ClientWindows
     /// </summary>
     public static void PutBeneath(long window, IReadOnlyCollection<long> clients)
     {
+        if (OperatingSystem.IsLinux()) { X11Windows.PutBeneath(window, clients); return; }
         if (!OperatingSystem.IsWindows()) return;
 
         var wanted = clients.Select(c => new IntPtr(c)).ToHashSet();
@@ -93,8 +95,13 @@ public static class ClientWindows
         }
     }
 
+    /// <summary>The monitors a check program makes up in place of this desktop's own. Always null in the app.</summary>
+    public static Func<List<DesktopMonitor>>? MonitorsForChecks { get; set; }
+
     public static List<DesktopMonitor> FindMonitors()
     {
+        if (MonitorsForChecks is { } madeUp) return madeUp();
+        if (OperatingSystem.IsLinux()) return X11Windows.FindMonitors();
         var found = new List<DesktopMonitor>();
         if (!OperatingSystem.IsWindows()) return found;
 
@@ -126,7 +133,7 @@ public static class ClientWindows
 
     private static bool IsClientProcess(IntPtr h)
     {
-        GetWindowThreadProcessId(h, out var pid);
+        _ = GetWindowThreadProcessId(h, out var pid);
         try
         {
             using var process = Process.GetProcessById((int)pid);
@@ -144,9 +151,9 @@ public static class ClientWindows
 
     private static string Title(IntPtr h)
     {
-        var text = new StringBuilder(128);
-        GetWindowText(h, text, text.Capacity);
-        return text.ToString();
+        var text = new char[128];
+        var length = GetWindowText(h, text, text.Length);
+        return new string(text, 0, Math.Clamp(length, 0, text.Length));
     }
 
     private static LayoutRect ToRect(RECT r) => new(r.Left, r.Top, r.Right - r.Left, r.Bottom - r.Top);
@@ -188,7 +195,7 @@ public static class ClientWindows
     [DllImport("user32.dll")] private static extern bool IsWindowVisible(IntPtr h);
     [DllImport("user32.dll")] private static extern bool IsIconic(IntPtr h);
     [DllImport("user32.dll")] private static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, StringBuilder text, int max);
+    [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetWindowText(IntPtr h, [Out] char[] text, int max);
     [DllImport("user32.dll")] private static extern bool GetWindowRect(IntPtr h, out RECT r);
     [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern IntPtr GetWindowLongPtr(IntPtr h, int index);
     [DllImport("user32.dll", SetLastError = true)] private static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int width, int height, uint flags);

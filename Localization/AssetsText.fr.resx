@@ -392,7 +392,7 @@
     <value>Obtenu par retraitement</value>
   </data>
   <data name="ReprocessOneBatchOfNote" xml:space="preserve">
-    <value>Retraitez un lot de ces objets et cet objet fait partie de ce que vous récupérez. Chaque ligne est évaluée selon son propre plafond — 90,6 % pour le minerai, la glace et le minerai lunaire, 55 % pour tout le reste —, si bien que les quantités correspondent au meilleur cas, et non aux chiffres à 100 % du SDE.</value>
+    <value>Retraitez un lot de ces objets et cet objet fait partie de ce que vous récupérez. Chaque ligne est évaluée selon son propre plafond — 90,6 % pour le minerai, la glace et le minerai lunaire, 95 % pour le gaz compressé (décompression), 55 % pour tout le reste —, si bien que les quantités correspondent au meilleur cas, et non aux chiffres à 100 % du SDE.</value>
   </data>
   <data name="ShowLabel" xml:space="preserve">
     <value>Afficher :</value>
@@ -605,7 +605,7 @@
     <value>Aucun historique de prix dérivé enregistré pour cet objet pour l'instant. Un instantané quotidien des valeurs de marché, de construction, en contrat et de retraitement est pris automatiquement à l'actualisation des prix.</value>
   </data>
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
-    <value>Ce que rend un lot à {0}, le meilleur rendement possible pour cet objet — une Tatara optimisée en sécurité nulle, avec les compétences et les implants adéquats. Le minerai, la glace et le minerai lunaire plafonnent à 90,6 % ; tout le reste relève du traitement de la ferraille, plafonné à 55 % quelle que soit la qualité de la structure. Votre propre retraitement rendra moins.</value>
+    <value>Ce que rend un lot à {0}, le meilleur rendement possible pour cet objet — une Tatara optimisée en sécurité nulle, avec les compétences et les implants adéquats. Le minerai, la glace et le minerai lunaire plafonnent à 90,6 % ; le gaz compressé se décompresse à 95 % ; tout le reste relève du traitement de la ferraille, plafonné à 55 % quelle que soit la qualité de la structure. Votre propre retraitement rendra moins.</value>
   </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>Explorateur d'objets</value>
@@ -1566,5 +1566,14 @@ Modifier la liste la fait réapparaître.</value>
   </data>
   <data name="SincePollBought" xml:space="preserve">
     <value>acheté sur le marché</value>
+  </data>
+  <data name="TipInvShoppingList" xml:space="preserve">
+    <value>Copie ce qui manque à ce groupe — chaque objet sous l'objectif et combien il en faut encore — pour l'achat multiple du jeu.</value>
+  </data>
+  <data name="TipInvCollectionShoppingList" xml:space="preserve">
+    <value>Copie ce qui manque à tous les groupes de cette collection, pour l'achat multiple du jeu. Un objet manquant dans plusieurs groupes tient sur une ligne, les manques additionnés.</value>
+  </data>
+  <data name="SeriesAcquisition" xml:space="preserve">
+    <value>Acquisition</value>
   </data>
 </root>

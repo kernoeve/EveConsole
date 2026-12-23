@@ -144,9 +144,11 @@ public static class CharacterRouteStore
         AppDbContext db, IReadOnlyDictionary<long, int> positions, DateTimeOffset now, CancellationToken ct = default)
     {
         var cutoff = IntelLastSeenWriter.Format(now - MaxAge);
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var rows = await db.CharacterRoutes.AsNoTracking()
             .Where(r => r.ClearedAt == null && string.Compare(r.SetAt, cutoff) >= 0)
             .ToListAsync(ct).ConfigureAwait(false);
+        #pragma warning restore CA1309
 
         var live = new List<CharacterRouteAhead>();
         foreach (var row in rows)

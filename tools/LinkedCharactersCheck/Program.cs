@@ -1,4 +1,6 @@
 using System.Net;
+using System.Reactive.Linq;
+using System.Reactive.Threading.Tasks;
 using System.Text;
 using System.Text.Json;
 using EveConsole.Agent;
@@ -7,6 +9,7 @@ using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Connector;
+using EveConsole.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -213,6 +216,143 @@ else Console.WriteLine("\nNo EVECONSOLE_PG set, so PostgreSQL was not checked.")
 
 Console.WriteLine(failures == 0 ? "\nPASS: linked characters" : $"\n{failures} FAILED");
 return failures == 0 ? 0 : 1;
+
+// ── The Connectors page in Settings ─────────────────────────────────────────
+
+// The page as it is used: an entry added, an address refused, connected, what it is chosen for ticked and
+// saved, a tick another connector already holds refused and taken back, a refresh, a problem on the badge, a
+// sign-in cancelled, disconnected, removed after asking.
+async Task PageAsync(ConnectorService connector, LinkedCharacterStore store, FakeConnector fakeA, FakeConnector fakeB, string urlA, string urlB)
+{
+    const string LC = ConnectorFunctions.LinkedCharacters;
+    fakeA.SeesSettingsPage = fakeB.SeesSettingsPage = true;
+    var page = new ConnectorSettingsViewModel(connector, store);
+    var asked = new List<string>();
+    var answer = false;
+    page.ShowConfirmDialog = (_, message) => { asked.Add(message); return Task.FromResult(answer); };
+
+    await page.LoadAsync();
+    Check("page: no connectors, nothing selected", page.Entries.Count == 0 && page.SelectedEntry is null && !page.CanRemove && page.ListStatus == "");
+
+    await page.AddCommand.Execute().ToTask();
+    var a = page.SelectedEntry;
+    Check("page: an entry added and selected", a is not null && page.Entries.Count == 1 && page.CanRemove);
+    if (a is null) return;
+    Check("page: not connected, nothing chosen",
+          a is { IsConnected: false, CanConnect: true, CanEditUrl: true, CanRefresh: false, CanDisconnect: false, IsGood: false, IsWarn: false }
+          && a.StatusLabel == SettingsText.ConnectorStatusNotConnected && a.ConnectedAs == SettingsText.ConnectorNotConnected
+          && a.ScopesLine == SettingsText.ConnectorNoScope && a.FunctionsLine == SettingsText.ConnectorNoFunctions && a.Detail == "",
+          $"{a.StatusLabel} | {a.ConnectedAs} | {a.ScopesLine} | {a.FunctionsLine} | {a.Detail}");
+    Check("page: the user's corporations and alliance offered, nothing ticked; no function until connected",
+          a.HasScopeOptions && a.CorporationOptions.Count == 2 && a.AllianceOptions.Count == 1 && a.CorporationOptions.All(o => !o.IsChecked)
+          && a.FunctionOptions.Count > 0 && a.FunctionOptions.All(f => !f.IsEnabled && f.Tip == SettingsText.ConnectorFnConnectFirst),
+          $"{a.CorporationOptions.Count}/{a.AllianceOptions.Count}/{a.FunctionOptions.Count}");
+
+    a.Url = "http://192.168.1.20:5054/";
+    await a.ConnectCommand.Execute().ToTask();
+    Check("page: plain http to another device refused, said why", !a.IsConnected && !a.IsBusy && a.Status.Length > 0, a.Status);
+
+    a.Url = urlA;
+    fakeA.Person = "member";
+    fakeA.Capabilities = ["linked-characters", "groups"];
+    await a.ConnectCommand.Execute().ToTask();
+    Check("page: connected, as the character the connector named",
+          a is { IsConnected: true, IsBusy: false, IsConnecting: false, CanConnect: false, CanEditUrl: false, CanRefresh: true, CanDisconnect: true }
+          && a.ConnectedAs == string.Format(SettingsText.ConnectorConnectedAs, "Example Main") && a.Url == urlA,
+          $"{a.ConnectedAs} | {a.Status}");
+    Check("page: its title is the connector's name", a.Title.Contains("Example Connector A", StringComparison.Ordinal), a.Title);
+    Check("page: chosen for the signed-in character's corporation, by name",
+          a.CorporationOptions.Single(o => o.Id == 980_000_001).IsChecked && a.ScopesLine == string.Format(SettingsText.ConnectorForLine, "Example Corp One"), a.ScopesLine);
+    var lcOption = a.FunctionOptions.Single(f => f.Function == LC);
+    Check("page: what it offers can be ticked, what it does not cannot",
+          lcOption is { IsOffered: true, IsEnabled: true, Tip: null } && a.FunctionOptions.Where(f => !f.IsOffered).All(f => f.Tip == SettingsText.ConnectorFnNotOffered));
+
+    // Ticked: saved at once.
+    if (!lcOption.IsChecked) lcOption.IsChecked = true;
+    a.AllianceOptions[0].IsChecked = true;
+    Check("page: the ticks saved", await Until(async () => (await connector.GetAsync(a.Id)) is { } s && s.Chose(LC) && s.Alliances.Contains(990_000_001)));
+    await page.LoadAsync();
+    Check("page: in use, a good badge", a.IsGood && a.StatusLabel == SettingsText.ConnectorStatusConnected
+          && a.FunctionsLine.StartsWith(string.Format(SettingsText.ConnectorFunctionsLine, ConnectorFunctions.Label(LC)), StringComparison.Ordinal),
+          $"{a.StatusLabel} | {a.FunctionsLine}");
+
+    await a.RefreshNowCommand.Execute().ToTask();
+    Check("page: refreshed, the links it gave shown", !a.IsBusy && a.HasStoredLinks && a.Detail.Length > 0 && a.Status != SettingsText.ConnectorRefreshing, $"{a.Detail} | {a.Status}");
+
+    // Another connector, chosen for what the first already holds: refused, and the tick taken back.
+    await page.AddCommand.Execute().ToTask();
+    var b = page.SelectedEntry!;
+    Check("page: a second entry, selected", page.Entries.Count == 2 && b != a);
+    b.Url = urlB;
+    fakeB.Person = "member";
+    fakeB.Capabilities = ["linked-characters"];
+    await b.ConnectCommand.Execute().ToTask();
+    Check("page: the second connected", b.IsConnected, b.Status);
+    var bLc = b.FunctionOptions.Single(f => f.Function == LC);
+    if (bLc.IsChecked)
+    {
+        bLc.IsChecked = false;
+        await Until(async () => (await connector.GetAsync(b.Id)) is { } s && !s.Chose(LC));
+    }
+    b.AllianceOptions[0].IsChecked = true;
+    await Until(async () => (await connector.GetAsync(b.Id))?.Alliances.Count == 1);
+    b.FunctionOptions.Single(f => f.Function == LC).IsChecked = true;
+    Check("page: a choice another connector holds is refused, and says which",
+          await Until(() => Task.FromResult(b.ChoiceMessage.Length > 0)) && b.ChoiceMessage.Contains(a.Title, StringComparison.Ordinal), b.ChoiceMessage);
+    await page.LoadAsync();
+    Check("page: the refused tick taken back", await Until(() => Task.FromResult(!b.FunctionOptions.Single(f => f.Function == LC).IsChecked))
+          && !(await connector.GetAsync(b.Id))!.Chose(LC));
+    Check("page: a badge saying it is not used yet", b.StatusLabel == SettingsText.ConnectorStatusNotUsed && b.IsWarn, b.StatusLabel);
+
+    // The connector stops letting it in: a problem on the badge, with why.
+    fakeA.Allowed = false;
+    await a.RefreshNowCommand.Execute().ToTask();
+    Check("page: a refusal shows as a problem", a.StatusLabel == SettingsText.ConnectorStatusProblem && a.IsWarn && a.StatusTip is { Length: > 0 }, $"{a.StatusLabel} | {a.StatusTip}");
+    fakeA.Allowed = true;
+
+    // Disconnected: the links kept until removed, so Remove asks first.
+    await page.LoadAsync();
+    page.SelectedEntry = b;
+    await b.DisconnectCommand.Execute().ToTask();
+    Check("page: disconnected", !b.IsConnected && !b.IsBusy && b.Status == "" && b.CanConnect, b.Status);
+
+    // A sign-in given up: cancelled from the page while the connector waits.
+    fakeB.BeforeAnswer = path =>
+    {
+        if (path == "/v1/auth/poll") { fakeB.BeforeAnswer = null; b.CancelCommand.Execute().Subscribe(); }
+        return Task.CompletedTask;
+    };
+    fakeB.Person = "leaves";
+    await b.ConnectCommand.Execute().ToTask();
+    fakeB.BeforeAnswer = null;
+    fakeB.Person = "member";
+    Check("page: a sign-in cancelled or given up connects nothing, and says so", !b.IsConnected && !b.IsBusy && b.Status.Length > 0, b.Status);
+
+    page.SelectedEntry = a;
+    answer = false;
+    await page.RemoveCommand.Execute().ToTask();
+    Check("page: removing a connected entry asks, and a no keeps it",
+          asked.Count == 1 && asked[0] == string.Format(SettingsText.ConnectorRemoveConfirm, a.Title) && page.Entries.Contains(a));
+    answer = true;
+    await page.RemoveCommand.Execute().ToTask();
+    Check("page: removed, the next selected", !page.Entries.Contains(a) && page.SelectedEntry == b && await connector.GetAsync(a.Id) is null);
+    var before = asked.Count;
+    await page.RemoveCommand.Execute().ToTask();
+    Check("page: a disconnected entry with nothing stored goes without asking", page.Entries.Count == 0 && page.SelectedEntry is null && asked.Count == before);
+    await store.ClearAsync();
+    fakeA.SeesSettingsPage = fakeB.SeesSettingsPage = false;
+}
+
+static async Task<bool> Until(Func<Task<bool>> done, double seconds = 10)
+{
+    var until = DateTime.UtcNow.AddSeconds(seconds);
+    while (!await done())
+    {
+        if (DateTime.UtcNow > until) return false;
+        await Task.Delay(25);
+    }
+    return true;
+}
 
 // ── The suite, on either engine ─────────────────────────────────────────────
 
@@ -858,6 +998,8 @@ async Task RunSuiteAsync(OneFactory factory)
     Check("every connector removed: nothing left", (await connector.ListAsync()).Count == 0 && await CountsAsync(factory) == (0, 0, 0));
     await store.ClearAsync();
 
+    await PageAsync(connector, store, fakeA, fakeB, Url, UrlB);
+
     var logged = await LogCountAsync(factory, LogSeverity.Error);
     await using (var db = factory.CreateDbContext())
         Check("no errors logged along the way", logged == 0,
@@ -974,6 +1116,8 @@ sealed class FakeConnector
     public string       Person       = "member";
     public bool         ForeignCode;                // the page shows a code from somebody else's sign-in
     public string?      LoginPage;                  // a sign-in page other than its own
+    public bool         SeesSettingsPage;           // the code is compared with the one the Settings page shows,
+                                                    // which only a running window draws: taken as matching
     public List<(Uri Page, string Code)> Visits = [];
     public IEnumerable<string> Secrets => _logins.Values.Select(l => l.Secret).Concat(_used);
 
@@ -991,7 +1135,7 @@ sealed class FakeConnector
         var onPage = ForeignCode ? "ZZZ-999" : login.Code;
         Visits.Add((page, onPage));
 
-        if (onPage != shownByEveConsole) { login.Status = "declined"; return; }
+        if (onPage != shownByEveConsole && !(SeesSettingsPage && !ForeignCode)) { login.Status = "declined"; return; }
         switch (Person)
         {
             case "member":   login.Status = "done"; break;

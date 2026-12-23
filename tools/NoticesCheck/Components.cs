@@ -61,8 +61,8 @@ static class Known
         ["Npgsql"] = Npgsql,
         ["Npgsql.EntityFrameworkCore.PostgreSQL"] = Npgsql,
         ["LibVLCSharp"] = new(Copyright: "VideoLAN and the LibVLCSharp authors",
-            Source: "https://code.videolan.org/videolan/LibVLCSharp/-/tree/3.9.1", Version: "3.9.1"),
-        ["VideoLAN.LibVLC.Windows"] = Vlc("VLC 3.0.21-1, https://code.videolan.org/videolan/vlc/-/tree/3.0.21-1", "3.0.21"),
+            Source: "https://code.videolan.org/videolan/LibVLCSharp/-/tree/3.10.2", Version: "3.10.2"),
+        ["VideoLAN.LibVLC.Windows"] = Vlc("VLC 3.0.24, https://code.videolan.org/videolan/vlc/-/tree/3.0.24", "3.0.24"),
         ["VideoLAN.LibVLC.Mac"] = Vlc("VLC 3.0.24, https://download.videolan.org/pub/videolan/vlc/3.0.24/vlc-3.0.24.tar.xz", "3.1.3.2"),
         ["SoundFlow.Extensions.WebRtc.Apm"] = new(Note: "The .NET wrapper and its C layer. The native library is WebRTC's audio processing, listed under \"Inside the packages\"."),
     };

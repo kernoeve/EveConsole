@@ -32,6 +32,7 @@ namespace EveConsole.Monitoring;
 /// load, has a fixed internal buffer that overflows, and is unreliable on
 /// OneDrive-synced and network folders — all three of which apply here.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class GameLogImportService : ReactiveObject
 {
     /// <summary>Tail mode only considers files touched this recently. Wide enough to
@@ -114,18 +115,19 @@ public sealed class GameLogImportService : ReactiveObject
     {
         if (_cts is not null) return;
         _cts     = new CancellationTokenSource();
-        _runTask = Task.Run(() => RunAsync(_cts.Token));
+        _runTask = Task.Run(() => RunAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
     {
-        _importCts?.Cancel();
+        if (_importCts is { } importCts) await importCts.CancelAsync();
         if (_cts is null) return;
 
         await _cts.CancelAsync();
         if (_runTask is not null)
             try { await _runTask; } catch (OperationCanceledException) { }
 
+        _cts?.Dispose();
         _cts     = null;
         _runTask = null;
         StatusText = SettingsText.GameLogStatusStopped;

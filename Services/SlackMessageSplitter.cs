@@ -249,7 +249,7 @@ public static class SlackMessageSplitter
 
             // Decided by where the unit starts: inside a table with a header, the header comes
             // back with the fence.
-            if (unit.Count == 0) unitReopen = head is null ? Fence : $"{Fence}\n{head}";
+            if (unit.Count == 0) unitReopen = head is null ? Fence : $"{Fence}\n{head}"; // NOSONAR - head is set further down on earlier lines of a table, and a cut inside the table finds it here
 
             unitLength  += (unit.Count > 0 ? 1 : 0) + line.Length;
             unitToggles ^= toggles;

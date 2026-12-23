@@ -243,6 +243,7 @@ public sealed class DogmaEngine
     public const int CharacterTypeId = 1373;
 
     /// <summary>Loads what the fit needs and computes it.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public static async Task<DogmaEngine> CreateAsync(DogmaData data, FitDefinition fit, SkillSet skills,
         DamageProfile? profile = null, CancellationToken ct = default, IReadOnlyList<FleetBuff>? buffs = null)
     {

@@ -21,6 +21,7 @@ namespace EveConsole.Services;
 /// failure is NOT treated as downtime — that means our connection is broken, not the
 /// server, and pausing all polling on a local network blip would be worse than useless.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class EveServerStatusService(
     IHttpClientFactory httpClientFactory,
     EveConsole.Api.EsiClient esi,
@@ -108,7 +109,7 @@ public sealed class EveServerStatusService(
         if (_cts is not null) return;
         _cts     = new CancellationTokenSource();
         esi.GatewayFailure += OnGatewayFailure;
-        _runTask = Task.Run(() => RunAsync(_cts.Token));
+        _runTask = Task.Run(() => RunAsync(_cts.Token), _cts.Token);
     }
 
     /// <summary>A 5xx from a data call: the first strike, a check at once, and a stand-down
@@ -134,7 +135,9 @@ public sealed class EveServerStatusService(
         _consecutiveFailures = Math.Max(_consecutiveFailures, 1);
         if (now - _lastPromptedCheck < PromptGap) return;
         _lastPromptedCheck = now;
-        _ = Task.Run(() => CheckOnceAsync(_cts?.Token ?? CancellationToken.None));
+        // The token is taken now, not when the task starts: StopAsync disposes the source.
+        var ct = _cts?.Token ?? CancellationToken.None;
+        _ = Task.Run(() => CheckOnceAsync(ct), ct);
     }
 
     public async Task StopAsync()
@@ -146,6 +149,7 @@ public sealed class EveServerStatusService(
         if (_runTask is not null)
             try { await _runTask; } catch (OperationCanceledException) { }
 
+        _cts?.Dispose();
         _cts     = null;
         _runTask = null;
     }
@@ -154,8 +158,16 @@ public sealed class EveServerStatusService(
     {
         while (!ct.IsCancellationRequested)
         {
-            await CheckOnceAsync(ct);
-            await Task.Delay(TimeSpan.FromSeconds(IsOnline ? PollSeconds : OfflinePollSeconds), ct);
+            // ⚠️ Nothing a check does may end this loop. It is the only thing that lifts the
+            // offline pause, so a loop that dies while Tranquility is down leaves every ESI
+            // caller paused for good, with nothing in the log: on 27 November 2026 the worker
+            // stood down at downtime and was still standing down nine hours later.
+            try { await CheckOnceAsync(ct); }
+            catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
+            catch (Exception ex) { errorLogger.Log(nameof(EveServerStatusService), nameof(RunAsync), ex); }
+
+            try { await Task.Delay(TimeSpan.FromSeconds(IsOnline ? PollSeconds : OfflinePollSeconds), ct); }
+            catch (OperationCanceledException) { return; }
         }
     }
 
@@ -189,6 +201,16 @@ public sealed class EveServerStatusService(
             }
             // Any other status (429, 4xx) says something about our request, not about
             // Tranquility — leave the current state alone.
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            // ⚠️ The request timed out: HttpClient reports its own timeout as a cancellation, and
+            // this used to let it through as though the app were shutting down — out of the loop
+            // that lifts the offline pause, which then never ran again. A status endpoint that
+            // does not answer is not an "online", so the state stands and the next check decides;
+            // it says nothing either way about the server, so it is not a strike against it.
+            errorLogger.Warn(nameof(EveServerStatusService), nameof(CheckOnceAsync),
+                "The server status check timed out; checking again shortly.");
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {

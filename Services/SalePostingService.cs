@@ -626,6 +626,7 @@ public class SalePostingService(
     /// <param name="onlyPlaces">Only the sections of the posting's places (see
     /// <see cref="SalePostingLocation"/>): the tool renders its listed sections from the rows on
     /// screen and asks for these, which no row holds.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     internal async Task<PostingView?> BuildViewAsync(int postingId, CancellationToken ct = default, string? language = null,
                                                      bool buying = false, bool onlyPlaces = false)
     {
@@ -734,6 +735,7 @@ public class SalePostingService(
     /// more under the store's purchase limit, which the Detail block dims and says.</param>
     /// <param name="language">The language it is written in, as for <see cref="BuildViewAsync"/>.</param>
     /// <param name="buying">A store's Buy listing, as for <see cref="BuildViewAsync"/>.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     internal async Task<List<RenderedPost>> RenderAsync(
         int postingId, string formatName, CancellationToken ct = default, IReadOnlySet<int>? blocked = null,
         string? language = null, bool buying = false,
@@ -788,10 +790,11 @@ public class SalePostingService(
             .ToDictionary(g => g.Key, g => g.Sum(o => (long)OrderContractLinks.StillToSupply(o)));
 
         // Contract value per type via the shared best/avg reduction rule.
+        var contractRule = await ContractPricing.RuleAsync(db, ct);
         var contract = (await db.ContractPrices
                 .Where(c => ids.Contains(c.TypeId))
                 .ToListAsync(ct))
-            .ToDictionary(c => c.TypeId, c => ContractPricing.EffectivePrice(c));
+            .ToDictionary(c => c.TypeId, c => ContractPricing.EffectivePrice(c, contractRule));
 
         // Current price for the Market basis: best sell / best buy / midpoint at the chosen
         // station, from the polled order book (MarketRawOrders), per the posting's price type.

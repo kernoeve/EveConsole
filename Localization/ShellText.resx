@@ -307,6 +307,36 @@
     <value>EVE Console — database problem</value>
     <comment>Window title in DatabaseRecoveryDialog.</comment>
   </data>
+  <data name="DbPasswordHeading" xml:space="preserve">
+    <value>The database password can't be read</value>
+  </data>
+  <data name="DbPasswordNoKeyring" xml:space="preserve">
+    <value>The password for {0} is kept in your desktop keyring, but no keyring is running in this session. Start your keyring and press Try again, or enter the password below.</value>
+    <comment>{0} is the database server, such as "localhost:5432/eveconsole". "Try again" is DbPasswordTryAgain.</comment>
+  </data>
+  <data name="DbPasswordKeyringDidNotGive" xml:space="preserve">
+    <value>The password for {0} is kept in your desktop keyring, but the keyring didn't give it: it may be locked, the request may have been refused, or the entry may be gone. Unlock it and press Try again, or enter the password below.</value>
+    <comment>{0} is the database server, such as "localhost:5432/eveconsole". "Try again" is DbPasswordTryAgain.</comment>
+  </data>
+  <data name="DbPasswordProtectedElsewhere" xml:space="preserve">
+    <value>The saved password for {0} was protected for another user account or another computer, so it can't be read here. Enter it below.</value>
+    <comment>{0} is the database server, such as "localhost:5432/eveconsole".</comment>
+  </data>
+  <data name="DbPasswordLabel" xml:space="preserve">
+    <value>Password</value>
+  </data>
+  <data name="DbPasswordKeptNote" xml:space="preserve">
+    <value>Kept protected where this computer can, and as typed where it can't; Settings shows which.</value>
+  </data>
+  <data name="DbPasswordTryAgain" xml:space="preserve">
+    <value>Try again</value>
+  </data>
+  <data name="DbPasswordUse" xml:space="preserve">
+    <value>Use this password</value>
+  </data>
+  <data name="DbPasswordStillUnreadable" xml:space="preserve">
+    <value>Still can't read it.</value>
+  </data>
   <data name="TheDatabaseCouldNotBe" xml:space="preserve">
     <value>The database could not be opened</value>
     <comment>Text in DatabaseRecoveryDialog.</comment>

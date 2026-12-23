@@ -9,6 +9,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.Views;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "A window ends in OnClosed, not Dispose; the search token source holds no unmanaged resources.")]
 public partial class OrderEditDialog : Window
 {
     private readonly Func<string, Task<List<TypeResultVm>>> _searchFunc;
@@ -85,7 +87,8 @@ public partial class OrderEditDialog : Window
     private async void OnSearchChanged(object? sender, TextChangedEventArgs e)
     {
         if (_loading) return;
-        _cts?.Cancel();
+        _cts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
+        _cts?.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
 
@@ -134,7 +137,8 @@ public partial class OrderEditDialog : Window
         // — filling the dialog in, or writing the chosen name back — must not open it.
         if (_buyerSearchFunc is null || !BuyerBox.IsFocused) return;
 
-        _buyerCts?.Cancel();
+        _buyerCts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
+        _buyerCts?.Dispose();
         _buyerCts = new CancellationTokenSource();
         var ct = _buyerCts.Token;
 

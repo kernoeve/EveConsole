@@ -41,7 +41,7 @@ namespace EveConsole.Services.Intel;
 /// <para>One instance per parse batch: it holds the reports stored around the batch's lines and
 /// every report the batch has made so far, saved or not.</para>
 /// </summary>
-public sealed class IntelThreads
+public sealed partial class IntelThreads
 {
     // ── The shared setting ───────────────────────────────────────────────────
 
@@ -111,18 +111,22 @@ public sealed class IntelThreads
         // ⚠️ Compared as text on both engines: every intel time column is ISO text. A relayed copy is no entry: it
         // names nobody, and its ParentReportId is the report it repeats, not a thread's first report. It is kept
         // apart, as where its reporter last spoke (see AddCopy).
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var all = await db.IntelReports.AsNoTracking()
             .Where(r => string.Compare(r.ReportedAt, since) >= 0 && string.Compare(r.ReportedAt, until) <= 0)
             .ToListAsync(ct);
+        #pragma warning restore CA1309
         if (all.Count == 0) return threads;
         var reports = all.Where(r => r.Kind != IntelReportKind.Copy).ToList();
         var copies  = all.Where(r => r.Kind == IntelReportKind.Copy && r.ParentReportId is not null).ToList();
 
         // The originals of copies in the span that are older than it: a copy is up to the copy window after its original.
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var pilots = await (from c in db.IntelReportCharacters.AsNoTracking()
                             join r in db.IntelReports.AsNoTracking() on c.IntelReportId equals r.Id
                             where string.Compare(r.ReportedAt, since) >= 0 && string.Compare(r.ReportedAt, until) <= 0
                             select c).ToListAsync(ct);
+        #pragma warning restore CA1309
 
         var loaded = reports.Select(r => r.Id).ToHashSet();
         var older  = copies.Select(c => c.ParentReportId!.Value).Where(id => !loaded.Contains(id)).Distinct().ToList();
@@ -422,7 +426,8 @@ public sealed class IntelThreads
     }
 
     /// <summary>"N× Name" in <see cref="IntelReport.Ships"/>.</summary>
-    private static readonly Regex ShipRx = new(@"^(?<n>\d+)× (?<name>.+)$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture);
+    [GeneratedRegex(@"^(?<n>\d+)× (?<name>.+)$", RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture)]
+    private static partial Regex ShipRx { get; }
 
     /// <summary>The ships of a report, as <see cref="FormatShips"/> wrote them.</summary>
     public static List<(string Name, int Count)> ReadShips(string? text)

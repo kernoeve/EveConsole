@@ -30,7 +30,9 @@ public sealed partial class JabberService
         if (avatars is null) return;
         var me = XmppAddress.Parse(session.Account.Address).Bare;
         if (jpeg is null) await avatars.NoteAsync(AvatarServiceName, session.Account.Id, [me, "me"], "", () => Task.FromResult<byte[]?>(null), ct: ct);
-        else await avatars.NoteAsync(AvatarServiceName, session.Account.Id, [me, "me"], Convert.ToHexStringLower(System.Security.Cryptography.SHA1.HashData(jpeg)),
+        #pragma warning disable CA5350 // XEP-0153 names a vCard photo by its SHA-1.
+        else await avatars.NoteAsync(AvatarServiceName, session.Account.Id, [me, "me"], Convert.ToHexStringLower(System.Security.Cryptography.SHA1.HashData(jpeg)), // NOSONAR - XEP-0153 names a vCard photo by its SHA-1
             () => Task.FromResult<byte[]?>(jpeg), ct: ct);
+        #pragma warning restore CA5350
     }
 }

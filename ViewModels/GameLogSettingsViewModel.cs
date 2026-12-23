@@ -251,7 +251,7 @@ public class GameLogSettingsViewModel : ReactiveObject
 
     private void OpenSelectedDirectory()
     {
-        var dir = SelectedDirectory ?? _settings.ResolveDirectories().FirstOrDefault();
+        var dir = SelectedDirectory ?? (_settings.ResolveDirectories() is [var first, ..] ? first : null);
         if (string.IsNullOrWhiteSpace(dir)) return;
 
         try { Process.Start(new ProcessStartInfo(dir) { UseShellExecute = true }); }

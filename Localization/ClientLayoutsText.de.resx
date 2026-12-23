@@ -64,6 +64,9 @@
   <data name="FullMonitor" xml:space="preserve">
     <value>Den ganzen Monitor nutzen, auch den Bereich der Taskleiste</value>
   </data>
+  <data name="FullMonitorNotHere" xml:space="preserve">
+    <value>Diese Arbeitsumgebung hält ihre eigene Taskleiste über jedem Fenster, daher kann ein Layout den Bereich der Taskleiste hier nicht nutzen. Unter Windows, KDE Plasma und Xfce geht das.</value>
+  </data>
   <data name="LabelProfile" xml:space="preserve">
     <value>Profil</value>
   </data>
@@ -321,9 +324,6 @@
   <data name="NoticeNotFixed" xml:space="preserve">
     <value>{0} ist nicht im Fenstermodus „Fixed Window“ und bleibt daher unverändert. Ändern Sie den Fenstermodus in den Einstellungen des Spiels.</value>
   </data>
-  <data name="NoticeInUse" xml:space="preserve">
-    <value>{0}: Die Position ist von einem anderen eingeloggten Charakter belegt, daher bleibt der Client, wo er ist.</value>
-  </data>
   <data name="NoticeNoPosition" xml:space="preserve">
     <value>{0} ist eingeloggt, aber in keiner Gruppe, und auf seinem Monitor ist keine Client-Position frei. Fügen Sie den Charakter einer Client-Position hinzu.</value>
   </data>
@@ -332,6 +332,12 @@
   </data>
   <data name="NoticeDidNotHold" xml:space="preserve">
     <value>{0} ist nicht an der zugewiesenen Stelle geblieben und bleibt daher unverändert, bis Sie auf „Anwenden“ klicken.</value>
+  </data>
+  <data name="NoticeSizeNotAllowed" xml:space="preserve">
+    <value>{0} wurde platziert, hat aber seine Größe von {1} behalten; sein Platz ist {2}. Der Fenstermanager hält ein Fenster im Modus „Fixed Window“ auf der im Spiel eingestellten Auflösung. Stellen Sie sie daher in den Anzeigeeinstellungen des Spiels auf {3}.</value>
+  </data>
+  <data name="NoticeSizeNotAllowedNoFit" xml:space="preserve">
+    <value>{0} wurde platziert, hat aber seine Größe von {1} behalten; sein Platz ist {2}. Der Fenstermanager hält ein Fenster im Modus „Fixed Window“ auf der im Spiel eingestellten Auflösung, und keine Auflösung des Spiels passt in diesen Platz: Vergrößern Sie den Platz.</value>
   </data>
   <data name="OtherDesktops" xml:space="preserve">
     <value>Andere Desktops</value>

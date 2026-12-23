@@ -631,6 +631,8 @@ public class ContractScopeOption
 
 // ── Name / location resolver (shared by both tabs) ──────────────────────────────
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The gate is a SemaphoreSlim used only with WaitAsync, which never makes a wait handle; there is nothing to free.")]
 public class ContractNameResolver
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
@@ -776,7 +778,7 @@ public class ContractNameResolver
             await ResolveChunkAsync(fetch);
 
             // Persist newly-resolved names so future sessions skip the ESI round-trip.
-            if (resolved.Count > 0)
+            if (resolved.Count > 0)   // NOSONAR - the local function ResolveChunkAsync above fills "resolved"; the analyser does not follow it.
             {
                 try
                 {
@@ -905,7 +907,11 @@ public class ContractNameResolver
 
 public class ContractsViewModel : ReactiveObject, IDisposable
 {
-    public void Dispose() => Owned.Life.Dispose();
+    public void Dispose()
+    {
+        Owned.Life.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     public OwnedContractsViewModel  Owned  { get; }
     public PublicContractsViewModel Public { get; }
@@ -1395,7 +1401,7 @@ public class PublicContractsViewModel : ReactiveObject
         new(MarketText.SortOldest,       "c.\"DateIssued\" ASC"),
         new(MarketText.SortRewardHighLow, "CAST(c.\"Reward\" AS DOUBLE PRECISION) DESC, c.\"ContractId\" DESC"),
         new(MarketText.SortVolumeHighLow, "CAST(c.\"Volume\" AS DOUBLE PRECISION) DESC, c.\"ContractId\" DESC"),
-        new(MarketText.SortContentsAz,   ContentsSortExpr + " ASC, c.ContractId DESC"),
+        new(MarketText.SortContentsAz,   ContentsSortExpr + " ASC, c.\"ContractId\" DESC"),
     ];
 
     private ContractSortOption _selectedSort;
@@ -1467,7 +1473,7 @@ public class PublicContractsViewModel : ReactiveObject
     public string TypeFilter
     {
         get => _typeFilter;
-        set { this.RaiseAndSetIfChanged(ref _typeFilter, value); DebounceReload(); }
+        set { this.RaiseAndSetIfChanged(ref _typeFilter, value); _ = DebounceReloadAsync(); }
     }
 
     private ContractRowVm? _selectedRow;
@@ -1606,7 +1612,7 @@ public class PublicContractsViewModel : ReactiveObject
 
     // Coalesce rapid typing into a single reload.
     private int _filterGen;
-    private async void DebounceReload()
+    private async Task DebounceReloadAsync()
     {
         if (!_initialized) return;
         int gen = ++_filterGen;
@@ -1759,7 +1765,7 @@ public class PublicContractsViewModel : ReactiveObject
             // so this is not an injection vector despite EF1002.
 #pragma warning disable EF1002, EF1003
             // Count of the WHOLE filtered set (no ORDER BY/LIMIT so EF can wrap it in COUNT).
-            int total = await db.EsiContracts
+            int total = await db.EsiContracts   // NOSONAR - the WHERE is BuildFilter's fixed SQL: chosen values are parameters, ids are integers.
                 .FromSqlRaw($"SELECT * FROM \"EsiContracts\" AS c WHERE {where}", ps)
                 .AsNoTracking().CountAsync();
             TotalCount = total;
@@ -1771,7 +1777,7 @@ public class PublicContractsViewModel : ReactiveObject
             // One page, sorted DB-side.
             var contracts = total == 0
                 ? new List<ContractRecord>()
-                : await db.EsiContracts.FromSqlRaw(
+                : await db.EsiContracts.FromSqlRaw(   // NOSONAR - BuildFilter's WHERE (values as parameters), a sort from SortOptions, paging as ints.
                         $"SELECT * FROM \"EsiContracts\" AS c WHERE {where} " +
                         $"ORDER BY {_selectedSort.Sql} LIMIT {PageSize} OFFSET {offset}", ps)
                     .AsNoTracking().ToListAsync();

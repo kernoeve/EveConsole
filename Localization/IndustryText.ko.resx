@@ -1654,4 +1654,16 @@
   <data name="WarnUnassignedUnplanned" xml:space="preserve">
     <value>{0} (이 산업 단지에 '{1}' 분류가 배정되지 않음, 구조물과 보너스 없이 계획함 — 이 산업 단지에 기본 시설을 지정하십시오)</value>
   </data>
+  <data name="UseAcquisitionCost" xml:space="preserve">
+    <value>취득 비용 사용</value>
+  </data>
+  <data name="TipUseAcquisitionCost" xml:space="preserve">
+    <value>재료를 취득 비용 기간(설정 → 시장) 동안 우리가 구매한 단위당 가격으로 계산합니다. 그 기간에 구매하지 않은 아이템은 시장 가격을 사용합니다. 제품 가치는 시장 가격을 유지합니다.</value>
+  </data>
+  <data name="OwnedIncludeInvented" xml:space="preserve">
+    <value>발명 가능한 것 포함</value>
+  </data>
+  <data name="TipOwnedIncludeInvented" xml:space="preserve">
+    <value>'보유한 블루프린트만'과 함께: 보유한 블루프린트(원본이든 사본이든)에서 발명되는 아이템도 표시합니다. 즉 T1 BPO나 BPC가 있으면 그 T2 아이템이 나옵니다. 해당 수치에는 발명 비용이 포함됩니다. 다음 계산부터 적용됩니다.</value>
+  </data>
 </root>

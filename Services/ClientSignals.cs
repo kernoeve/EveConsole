@@ -22,6 +22,7 @@ namespace EveConsole.Services;
 /// it reads exactly like a live one. Anything that must survive a disconnection belongs in a
 /// table, which is where the Alert action already writes.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class ClientSignals(AppErrorLogger errors)
 {
     /// <summary>

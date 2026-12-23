@@ -81,12 +81,14 @@ public static partial class CourierCargoStore
         var found  = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
         // English first, a published item before an unpublished one of the same name.
+        #pragma warning disable CA1311 // EF Core translates ToLower and the one-argument Contains to SQL; the culture and StringComparison overloads do not translate.
         foreach (var t in (await db.SdeTypes.AsNoTracking()
                      .Where(t => lower.Contains(t.Name.ToLower()))
                      .Select(t => new { t.TypeId, t.Name, t.Published })
                      .ToListAsync(ct))
                  .OrderByDescending(t => t.Published).ThenBy(t => t.TypeId))
             found.TryAdd(t.Name, t.TypeId);
+        #pragma warning restore CA1311
 
         // Then as the client shows it in another language.
         await SdeNames.EnsureLoadedAsync(ct);
@@ -147,7 +149,7 @@ public static partial class CourierCargoStore
             });
         }
         await db.SaveChangesAsync(ct);
-        AssetActivity.Nudge();   // its delivery, if it has been, into the assets now
+        AssetActivity.Nudge();   // NOSONAR - not waited for: its delivery, if it has been, into the assets now, while the caller goes on
     }
 
     /// <summary>One line's quantity; 0 or less takes the line off.</summary>
@@ -159,6 +161,6 @@ public static partial class CourierCargoStore
         if (quantity <= 0) db.CourierCargo.Remove(row);
         else row.Quantity = quantity;
         await db.SaveChangesAsync(ct);
-        AssetActivity.Nudge();   // its delivery, if it has been, into the assets now
+        AssetActivity.Nudge();   // NOSONAR - not waited for: its delivery, if it has been, into the assets now, while the caller goes on
     }
 }

@@ -122,8 +122,11 @@ public static class AppUpdater
             var mgr = CreateManager();
             if (!mgr.IsInstalled) return Describe(AheadRemedy.NotInstalled, database, null, forLog: true);
             var check = mgr.CheckForUpdatesAsync();
-            if (await Task.WhenAny(check, Task.Delay(TimeSpan.FromSeconds(30))) != check)
+            try { await check.WaitAsync(TimeSpan.FromSeconds(30)); }
+            catch (TimeoutException) when (!check.IsCompleted)
+            {
                 return Describe(AheadRemedy.CheckFailed, database, null, "no answer in 30 seconds", forLog: true);
+            }
             var found  = await check;
             var latest = found is null ? null : VersionOf(found);
             return Describe(RemedyFor(true, false, latest, database), database, latest, forLog: true);

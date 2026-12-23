@@ -140,11 +140,12 @@ public static class KillmailValuation
         var rows = await db.ContractBpcPrices.AsNoTracking()
             .Where(p => blueprintTypeIds.Contains(p.TypeId))
             .ToListAsync(ct);
+        var contractRule = await ContractPricing.RuleAsync(db, ct);
 
         var result = new Dictionary<int, double>();
         foreach (var row in rows)
         {
-            if (ContractPricing.EffectivePerRun(row) is not { } effective) continue;
+            if (ContractPricing.EffectivePerRun(row, contractRule) is not { } effective) continue;
             var value = (double)effective;
             if (!result.TryGetValue(row.TypeId, out var existing) || value < existing)
                 result[row.TypeId] = value;

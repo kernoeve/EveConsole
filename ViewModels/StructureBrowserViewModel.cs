@@ -163,6 +163,8 @@ public class StructureJobRow
     public DateTime EndsAt   { get; init; }
 }
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The detail gate is a SemaphoreSlim used only with WaitAsync, which never makes a wait handle; there is nothing to free.")]
 public class StructureBrowserViewModel : ReactiveObject
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
@@ -729,6 +731,9 @@ public class StructureBrowserViewModel : ReactiveObject
     }
 
     private string _detailStatus = "";
+    /// <summary>What Pull from ESI answered, and for which structure: shown in place of the counts
+    /// by the detail load of the row it reselects, never by another row's.</summary>
+    private (long Id, string Answer)? _pulledAnswer;
     public string DetailStatus { get => _detailStatus; private set => this.RaiseAndSetIfChanged(ref _detailStatus, value); }
 
     private string _status = "";
@@ -961,8 +966,9 @@ public class StructureBrowserViewModel : ReactiveObject
             }).ToList();
 
             BuildFilters();
+            // The status is the filter's: how many are shown, and how many are hidden as unknown.
+            // A bare total here wrote over it, so the hidden ones went unmentioned until a filter changed.
             ApplyFilters();
-            Status = string.Format(MapText.StatusStructures, _all.Count);
         }
         catch (Exception ex) { Status = string.Format(MapText.StatusLoadFailed, ex.Message); }
         finally { Busy = false; }
@@ -974,8 +980,23 @@ public class StructureBrowserViewModel : ReactiveObject
     /// </summary>
     private async Task LoadDetailAsync(StructureRow? row)
     {
-        _detailSeq++;
+        var seq = ++_detailSeq;
+        // ⚠️ One load at a time, and only the newest. A load still running when another structure
+        // was picked (a save reselecting the row, then a quick click elsewhere) finished after the
+        // newer one and wrote its fitting over it: one structure's slots under another's name.
+        await _detailGate.WaitAsync();
+        try
+        {
+            if (seq != _detailSeq) return;
+            await LoadDetailCoreAsync(row);
+        }
+        finally { _detailGate.Release(); }
+    }
 
+    private readonly SemaphoreSlim _detailGate = new(1, 1);
+
+    private async Task LoadDetailCoreAsync(StructureRow? row)
+    {
         Fitting.Clear();
         Assets.Clear();
         Cargo.Clear();
@@ -1115,7 +1136,7 @@ public class StructureBrowserViewModel : ReactiveObject
             {
                 // CorpSAG1..7 map to hangar divisions 1..7. CorporationGoalDeliveries also lives
                 // under the office and is not one of them, so the digit has to parse.
-                if (ownerType != "corporation" || !flag.StartsWith("CorpSAG") ||
+                if (ownerType != "corporation" || !flag.StartsWith("CorpSAG", StringComparison.Ordinal) ||
                     !int.TryParse(flag[7..], out var div))
                     return null;
 
@@ -1128,7 +1149,7 @@ public class StructureBrowserViewModel : ReactiveObject
             // where in the hangar something sits, and the number is how the game labels the tab.
             string WhereFrom(long ownerId, string ownerType, string flag)
             {
-                if (ownerType != "corporation" || !flag.StartsWith("CorpSAG") ||
+                if (ownerType != "corporation" || !flag.StartsWith("CorpSAG", StringComparison.Ordinal) ||
                     !int.TryParse(flag[7..], out var div))
                     return flag;
 
@@ -1200,7 +1221,7 @@ public class StructureBrowserViewModel : ReactiveObject
                     // is part of what the structure is carrying, so it belongs with the cargo.
                     Cargo.Add(vm);
                 else if (onTheStructure && (a.LocationFlag == "FighterBay"
-                                         || a.LocationFlag.StartsWith("FighterTube")))
+                                         || a.LocationFlag.StartsWith("FighterTube", StringComparison.Ordinal)))
                     Fighters.Add(vm);
                 else
                     Assets.Add(vm);
@@ -1247,8 +1268,11 @@ public class StructureBrowserViewModel : ReactiveObject
 
             ApplyJobFilters();
 
-            DetailStatus = string.Format(MapText.DetailCounts, Fitting.Count, Assets.Count, Cargo.Count,
-                                         Fuel.Count, Fighters.Count, _allJobs.Count);
+            DetailStatus = _pulledAnswer is { } pulled && pulled.Id == row.StructureId
+                ? pulled.Answer
+                : string.Format(MapText.DetailCounts, Fitting.Count, Assets.Count, Cargo.Count,
+                                Fuel.Count, Fighters.Count, _allJobs.Count);
+            _pulledAnswer = null;
         }
         catch (Exception ex) { DetailStatus = string.Format(MapText.StatusDetailLoadFailed, ex.Message); }
     }
@@ -1822,18 +1846,23 @@ public class StructureBrowserViewModel : ReactiveObject
         {
             var status = await _polling.RetryStructureAsync(id);
 
-            DetailStatus = status switch
+            var answer = status switch
             {
                 StructureStatus.Resolved => MapText.PullResolved,
                 StructureStatus.NoAccess => MapText.PullNoAccess,
                 StructureStatus.NotFound => MapText.PullNotFound,
                 _                        => MapText.PullNoAnswer,
             };
+            DetailStatus = answer;
+            // ⚠️ Kept for the reselected row's detail load, which otherwise writes its counts over
+            // the answer before it can be read.
+            _pulledAnswer = (id, answer);
 
             await LoadAsync();
             // Reselect from the displayed rows, not the unfiltered list: LoadAsync rebuilds every
             // row object, so the old selection now points at an instance the grid has never seen.
             SelectById(id);
+            if (Selected is null) { _pulledAnswer = null; DetailStatus = answer; }
         }
         catch (Exception ex) { DetailStatus = string.Format(MapText.StatusPullFailed, ex.Message); }
         finally { Busy = false; }

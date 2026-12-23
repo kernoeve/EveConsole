@@ -4,19 +4,24 @@ on:
   push:
     branches: [main]
 
+# Read-only by default; the jobs that write to the release (build, linux, macos, provenance) ask
+# for contents: write themselves. announce adds only actions: read.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write  # vpk creates the release and its tag; gh release edit sets the notes
+      id-token: write  # signs in to Azure for code signing, with no secret stored here
     # The Linux job needs the same number, and must not compute it again: the tag it derives
     # from already exists by then, so a second run of the same arithmetic returns the NEXT
     # patch and the two halves of one release would disagree about what they are.
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
@@ -37,13 +42,15 @@ jobs:
           echo "version=$version" >> $env:GITHUB_OUTPUT
 
       - name: Setup .NET 9
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
 
       - name: Install Velopack CLI
-        run: dotnet tool install -g vpk --version 1.2.0
+        run: dotnet tool install -g vpk --version 1.2.161
 
+      # RestoreLockedMode, here and in every publish below: the restore takes exactly the packages
+      # and content hashes packages.lock.json pins, or fails, rather than resolve anything new.
       - name: Publish (self-contained win-x64)
         run: >
           dotnet publish EveConsole.csproj
@@ -52,6 +59,7 @@ jobs:
           --self-contained true
           -p:Version=${{ steps.version.outputs.version }}
           -p:OfficialRelease=true
+          -p:RestoreLockedMode=true
           -o publish
 
       # Pull the previous release so Velopack can generate a delta package (first run is a no-op).
@@ -59,18 +67,69 @@ jobs:
         continue-on-error: true
         run: vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ github.token }}
 
+      # ── Windows code signing, through Azure Artifact Signing ──────────────────────────
+      # Off until the repository variables below exist: then the release is built unsigned,
+      # exactly as before. No secret is stored: the job signs in to Azure with GitHub's OIDC
+      # token, through a federated credential on the app registration that holds the
+      # "Artifact Signing Certificate Profile Signer" role on the certificate profile.
+      #   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID   the app registration
+      #   ARTIFACT_SIGNING_ENDPOINT   the account's regional endpoint, https://<region>.codesigning.azure.net
+      #   ARTIFACT_SIGNING_ACCOUNT    the Artifact Signing account's name
+      #   ARTIFACT_SIGNING_PROFILE    its Public Trust certificate profile
+      - name: Sign in to Azure for code signing
+        if: vars.ARTIFACT_SIGNING_ACCOUNT != ''
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Code signing settings
+        if: vars.ARTIFACT_SIGNING_ACCOUNT != ''
+        shell: pwsh
+        env:
+          ENDPOINT: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
+          ACCOUNT:  ${{ vars.ARTIFACT_SIGNING_ACCOUNT }}
+          PROFILE:  ${{ vars.ARTIFACT_SIGNING_PROFILE }}
+        run: |
+          @{ Endpoint = $env:ENDPOINT; CodeSigningAccountName = $env:ACCOUNT; CertificateProfileName = $env:PROFILE } |
+            ConvertTo-Json | Set-Content -Path signing.json -Encoding utf8
+
       # --icon is for Setup.exe and Update.exe, which otherwise carry Velopack's own. The app's
       # own shortcut takes its icon from the executable, which already has one through
-      # ApplicationIcon in the csproj.
+      # ApplicationIcon in the csproj. --azureTrustedSignFile signs every executable Velopack
+      # ships (the app's, Update.exe, Setup.exe) before they are packed.
       - name: Pack Velopack release
-        run: >
-          vpk pack
-          --packId EveConsole
-          --packTitle "EVE Console"
-          --packVersion ${{ steps.version.outputs.version }}
-          --packDir publish
-          --mainExe EveConsole.exe
-          --icon Assets\ec.ico
+        shell: pwsh
+        run: |
+          $sign = if (Test-Path signing.json) { @('--azureTrustedSignFile', 'signing.json') } else { @() }
+          vpk pack --packId EveConsole --packTitle "EVE Console" `
+            --packVersion ${{ steps.version.outputs.version }} `
+            --packDir publish --mainExe EveConsole.exe --icon Assets\ec.ico @sign
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+      # ⚠️ Signing on means signed: a release that should carry the signature and does not stops
+      # here, before anything is uploaded, rather than going out to every install unsigned.
+      - name: Check the signature
+        if: vars.ARTIFACT_SIGNING_ACCOUNT != ''
+        shell: pwsh
+        run: |
+          # The app is checked as packed (the full .nupkg every install and update unpacks), not in
+          # publish\: vpk may sign a staged copy and leave publish\ as it was.
+          $full = Get-ChildItem Releases\*-full.nupkg | Select-Object -First 1
+          if (-not $full) { Write-Output '::error::No full .nupkg in Releases'; exit 1 }
+          $unpacked = Join-Path $env:RUNNER_TEMP 'signcheck'
+          Add-Type -AssemblyName System.IO.Compression.FileSystem
+          [System.IO.Compression.ZipFile]::ExtractToDirectory($full.FullName, $unpacked)  # a .nupkg is a zip
+          $appExe = Get-ChildItem $unpacked -Recurse -Filter EveConsole.exe | Select-Object -First 1
+          if (-not $appExe) { Write-Output "::error::No EveConsole.exe in $($full.Name)"; exit 1 }
+          $bad = @()
+          foreach ($f in @('Releases\EveConsole-win-Setup.exe', $appExe.FullName)) {
+            $s = Get-AuthenticodeSignature $f
+            Write-Output "$f : $($s.Status) $($s.SignerCertificate.Subject)"
+            if ($s.Status -ne 'Valid') { $bad += $f }
+          }
+          if ($bad) { Write-Output "::error::Not signed: $($bad -join ', ')"; exit 1 }
 
       - name: Upload to GitHub release
         run: >
@@ -114,7 +173,11 @@ jobs:
             'No .NET install is required on any platform — the runtime is bundled.',
             '',
             '### First launch (Windows SmartScreen)',
-            'EVE Console is not code-signed yet, so Windows may show a "Windows protected your PC" warning the first time you run it. This is expected for a new indie app.',
+            $(if ('${{ vars.ARTIFACT_SIGNING_ACCOUNT }}') {
+              'EVE Console is code-signed. Windows may still show a "Windows protected your PC" warning for a new release until it has been downloaded enough to earn a reputation.'
+            } else {
+              'EVE Console is not code-signed yet, so Windows may show a "Windows protected your PC" warning the first time you run it. This is expected for a new indie app.'
+            }),
             '',
             '- If the warning appears, click **More info**, then **Run anyway**.',
             '- To avoid it entirely: right-click the downloaded file -> **Properties** -> tick **Unblock** -> **OK** before running.'
@@ -141,13 +204,15 @@ jobs:
   linux:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write  # gh release upload and vpk upload --merge add to the release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup .NET 9
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
 
@@ -158,7 +223,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libvlc-dev
 
       - name: Install Velopack CLI
-        run: dotnet tool install -g vpk --version 1.2.0
+        run: dotnet tool install -g vpk --version 1.2.161
 
       - name: Publish (self-contained linux-x64)
         run: >
@@ -168,6 +233,7 @@ jobs:
           --self-contained true
           -p:Version=${{ needs.build.outputs.version }}
           -p:OfficialRelease=true
+          -p:RestoreLockedMode=true
           -o publish-linux
 
       # The plain tarball: extract anywhere and run. No install step, no update mechanism —
@@ -239,18 +305,20 @@ jobs:
     needs: [build, linux]
     if: always() && needs.build.result == 'success'
     runs-on: macos-latest
+    permissions:
+      contents: write  # vpk upload --merge adds the Mac packages to the release
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
 
       - name: Install Velopack CLI
-        run: dotnet tool install -g vpk --version 1.2.0
+        run: dotnet tool install -g vpk --version 1.2.161
 
       # Velopack's macOS bundle wants an .icns, made here from the logo with the Mac's own tools.
       - name: App icon
@@ -269,7 +337,7 @@ jobs:
         run: |
           for rid in osx-arm64 osx-x64; do
             dotnet publish EveConsole.csproj -c Release -r $rid --self-contained true \
-                           -p:Version=$VERSION -p:OfficialRelease=true -o publish-$rid
+                           -p:Version=$VERSION -p:OfficialRelease=true -p:RestoreLockedMode=true -o publish-$rid
             vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ github.token }} \
                                 --channel $rid --outputDir releases-$rid || true
             sed -e "s/@VERSION@/$VERSION/" -e "s/@SHORT_VERSION@/${VERSION%%-*}/" packaging/macos/Info.plist > Info-$rid.plist
@@ -306,6 +374,9 @@ jobs:
     # The `release` environment is restricted to the main branch, so a PR branch that asks for it
     # never starts.
     environment: release
+    permissions:
+      contents: read  # the release notes
+      actions: read   # whether an earlier attempt of this run already announced
     steps:
       - name: Post the release to Discord
         env:
@@ -322,6 +393,19 @@ jobs:
           if [ -z "${WEBHOOK}" ]; then
             echo "DISCORD_RELEASE_WEBHOOK is not set — nothing announced."
             exit 0
+          fi
+
+          # Once per release. Re-running one job re-runs every job that needs it, so a Mac build run
+          # again (GitHub had no Mac free) comes back through here. Asked of the earlier attempts
+          # rather than of the attempt number: a release whose Windows build only worked on the
+          # second try has not been announced yet.
+          if [ "$GITHUB_RUN_ATTEMPT" -gt 1 ]; then
+            announced=$(gh api --paginate "repos/$REPO/actions/runs/$GITHUB_RUN_ID/jobs?filter=all&per_page=100" \
+              --jq ".jobs[] | select(.name == \"$GITHUB_JOB\" and .conclusion == \"success\" and .run_attempt < $GITHUB_RUN_ATTEMPT) | .run_attempt")
+            if [ -n "$announced" ]; then
+              echo "$TAG was already announced by an earlier attempt: nothing posted."
+              exit 0
+            fi
           fi
 
           url="https://github.com/$REPO/releases/tag/$TAG"
@@ -373,3 +457,45 @@ jobs:
           # thing this job exists to prevent.
           curl -sS -f -X POST -H "Content-Type: application/json" -d "$payload" "$WEBHOOK"
           echo "Announced $TAG to Discord."
+
+  # Build provenance for every file of the release: a statement, signed through Sigstore with this
+  # workflow's own identity and kept by GitHub, that this workflow built the file from this commit.
+  # No key or certificate to look after. Anyone can check a download with
+  #   gh attestation verify <file> --repo kernoeve/EveConsole
+  # The same bundle is attached to the release as EveConsole-<version>.intoto.jsonl, which is where
+  # OpenSSF Scorecard's Signed-Releases check looks for it.
+  #
+  # ⚠️ From the release as published, after every job has added to it, so it covers exactly what
+  # people download. always(), as announce: a failed Linux or Mac job still leaves a Windows release
+  # to vouch for. Its own failure costs the attestation, never the release or the announcement.
+  # It does not change what Windows or macOS say about an unsigned app; that is code signing (#158).
+  provenance:
+    needs: [build, linux, macos]
+    if: always() && needs.build.result == 'success'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write      # gh release upload attaches the bundle
+      id-token: write      # Sigstore signs with the workflow's OIDC identity
+      attestations: write  # GitHub keeps the attestation
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REPO: ${{ github.repository }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      # Every file but an earlier bundle (a re-run): about 3 GB, well within the runner's disk.
+      - name: Download the release's files
+        run: |
+          gh release download "v$VERSION" --repo "$REPO" --dir dist
+          rm -f dist/*.intoto.jsonl
+          ls -l dist
+
+      - name: Attest build provenance
+        id: attest
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*
+
+      - name: Attach the provenance to the release
+        run: |
+          cp "${{ steps.attest.outputs.bundle-path }}" "EveConsole-$VERSION.intoto.jsonl"
+          gh release upload "v$VERSION" "EveConsole-$VERSION.intoto.jsonl" --repo "$REPO" --clobber

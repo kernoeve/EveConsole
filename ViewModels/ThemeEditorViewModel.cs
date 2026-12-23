@@ -212,7 +212,7 @@ public sealed class ThemeEditorViewModel : ReactiveObject
             IsLight = IsLight,
             Colours = Tokens.ToDictionary(t => t.Key, t => Services.Colours.Hex(t.Colour)),
         });
-        _autoSave.Flash(s => Status = s, SettingsText.ThemeEdSaved);
+        _ = _autoSave.FlashAsync(s => Status = s, SettingsText.ThemeEdSaved);
     }
 
     /// <summary>A new theme of the user's own: blank on a ground, or a copy of the one selected.</summary>

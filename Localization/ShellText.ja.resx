@@ -256,6 +256,33 @@
   <data name="TitleEveConsoleDatabaseProblem" xml:space="preserve">
     <value>EVE Console — データベースの問題</value>
   </data>
+  <data name="DbPasswordHeading" xml:space="preserve">
+    <value>データベースのパスワードを読み取れません</value>
+  </data>
+  <data name="DbPasswordNoKeyring" xml:space="preserve">
+    <value>{0} のパスワードはデスクトップのキーリングに保存されていますが、このセッションではキーリングが動作していません。キーリングを起動して「再試行」を押すか、下にパスワードを入力してください。</value>
+  </data>
+  <data name="DbPasswordKeyringDidNotGive" xml:space="preserve">
+    <value>{0} のパスワードはデスクトップのキーリングに保存されていますが、キーリングから返されませんでした。ロックされている、要求が拒否された、またはエントリがなくなった可能性があります。ロックを解除して「再試行」を押すか、下にパスワードを入力してください。</value>
+  </data>
+  <data name="DbPasswordProtectedElsewhere" xml:space="preserve">
+    <value>{0} の保存済みパスワードは別のユーザーアカウントまたは別のコンピューター用に保護されているため、ここでは読み取れません。下に入力してください。</value>
+  </data>
+  <data name="DbPasswordLabel" xml:space="preserve">
+    <value>パスワード</value>
+  </data>
+  <data name="DbPasswordKeptNote" xml:space="preserve">
+    <value>このコンピューターで可能な場合は保護して保存し、できない場合は入力どおりに保存します。どちらかは「設定」で確認できます。</value>
+  </data>
+  <data name="DbPasswordTryAgain" xml:space="preserve">
+    <value>再試行</value>
+  </data>
+  <data name="DbPasswordUse" xml:space="preserve">
+    <value>このパスワードを使う</value>
+  </data>
+  <data name="DbPasswordStillUnreadable" xml:space="preserve">
+    <value>まだ読み取れません。</value>
+  </data>
   <data name="TheDatabaseCouldNotBe" xml:space="preserve">
     <value>データベースを開けませんでした</value>
   </data>

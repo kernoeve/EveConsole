@@ -119,6 +119,46 @@ public class WorklistSettings(AppPreferencesService prefs)
         await prefs.SetAsync(IndustryBuyLocationNameKey, name);
     }
 
+    // ── Buying minerals, ice products and gas as ore, ice and compressed gas ─────
+    //
+    // Bought at a hub and hauled a long way, the bulk minerals cost more to move than to buy, and
+    // gas is ten times the volume uncompressed. With this on, those shortfalls are priced against
+    // the ore, ice and compressed gas that yield them, hauling included, and the cheaper route is
+    // suggested (RefineBuyPlanner). The haul rate is what the trip from the buy location costs per
+    // m³; left blank, compressed is always taken. Leftover output, what a batch gives beyond the
+    // shortfall, counts at this share of what it would sell for.
+
+    public const string BuyRefinedKey        = "worklist.industry.buy_refined";
+    public const string BuyHaulIskPerM3Key   = "worklist.industry.buy_haul_isk_per_m3";
+    public const string LeftoverValuePctKey  = "worklist.industry.leftover_value_pct";
+    public const double DefaultLeftoverValuePct = 50;
+
+    public bool BuyRefined => prefs.GetBool(BuyRefinedKey, true);
+
+    public Task SetBuyRefinedAsync(bool on) => prefs.SetAsync(BuyRefinedKey, on ? "1" : "0");
+
+    /// <summary>
+    /// The long-haul cost per m³, or null when none is entered. ⚠️ Blank and 0 differ: blank
+    /// means always buy compressed (it nearly always wins on a long haul, and the cost is not
+    /// known); a number, 0 included, means compare compressed, uncompressed and the material
+    /// itself delivered at that cost.
+    /// </summary>
+    public double? BuyHaulIskPerM3 =>
+        prefs.Get(BuyHaulIskPerM3Key) is { Length: > 0 } s
+        && double.TryParse(s, System.Globalization.NumberStyles.Float,
+                           System.Globalization.CultureInfo.InvariantCulture, out var v) && v >= 0
+            ? v : null;
+
+    public Task SetBuyHaulIskPerM3Async(double? isk) =>
+        prefs.SetAsync(BuyHaulIskPerM3Key, isk is { } v
+            ? Math.Max(0, v).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture)
+            : "");
+
+    public double LeftoverValuePercent => Math.Clamp(Number(LeftoverValuePctKey, DefaultLeftoverValuePct), 0, 100);
+
+    public Task SetLeftoverValuePercentAsync(double pct) =>
+        prefs.SetAsync(LeftoverValuePctKey, Math.Clamp(pct, 0, 100).ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+
     // ── How far to look for materials ─────────────────────────────────────────
     //
     // Deciding a job is short of something means deciding what counts as having it. Stock in

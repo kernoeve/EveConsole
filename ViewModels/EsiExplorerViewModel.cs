@@ -77,6 +77,8 @@ public static string Clause(string column, FilterOp op, int index) =>
       : value;
 }
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The token source is cancelled and replaced on every load and holds no unmanaged resources; disposing it when a copy's tab closes could make a late binding update throw.")]
 public class EsiExplorerViewModel : ReactiveObject
 {
     private readonly string _connectionString;
@@ -160,6 +162,7 @@ public class EsiExplorerViewModel : ReactiveObject
             if (value is not null)
             {
                 _cts.Cancel();
+                _cts.Dispose();
                 _cts = new CancellationTokenSource();
                 _ = LoadTableAsync(value, _cts.Token);
             }
@@ -227,7 +230,8 @@ public class EsiExplorerViewModel : ReactiveObject
         }
 
         if (_currentEntry is null) return;
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadTableAsync(_currentEntry, _cts.Token);
     }
@@ -236,7 +240,8 @@ public class EsiExplorerViewModel : ReactiveObject
     {
         _activeFilters.Clear();
         if (_currentEntry is null) return;
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadTableAsync(_currentEntry, _cts.Token);
     }
@@ -254,7 +259,8 @@ public class EsiExplorerViewModel : ReactiveObject
         }
 
         if (_currentEntry is null) return;
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         await LoadTableAsync(_currentEntry, _cts.Token);
     }
@@ -295,7 +301,8 @@ public class EsiExplorerViewModel : ReactiveObject
     {
         if (!HasMore || _currentEntry is null) return;
 
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         StatusText = CommonText.Loading;
@@ -415,7 +422,7 @@ public class EsiExplorerViewModel : ReactiveObject
                     }
                 }
                 await writer.FlushAsync(ct);
-            });
+            }, CancellationToken.None);
             StatusText = string.Format(DataText.ExportDone, written, fileName);
             return true;
         }

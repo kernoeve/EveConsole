@@ -216,6 +216,7 @@ public sealed record IrcDirectSummary(int ServerId, string Conversation, string 
 /// <para>What was said while nothing held the lease comes back where the server keeps history (CHATHISTORY); a server
 /// without history has no way to give it, as with any IRC client.</para>
 /// </remarks>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errors, ClientSignals? signals = null, AvatarService? avatars = null)
 {
     private static readonly int[] BackoffSeconds = [5, 10, 20, 40, 60, 120, 300];
@@ -301,7 +302,7 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
     public async Task StopAsync()
     {
         _stopping = true;
-        _watchRun?.Cancel();
+        if (_watchRun is { } watchRun) await watchRun.CancelAsync();
 
         if (_isWorker) await StandDownAsync();
         else await Task.WhenAll(Sessions.Select(DisconnectHereAsync));
@@ -389,12 +390,12 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
             if (session.Loop is { IsCompleted: false }) return;
             session.Run = new CancellationTokenSource();
             var token = session.Run.Token;
-            session.Loop = Task.Run(() => KeepConnectedAsync(session, token));
+            session.Loop = Task.Run(() => KeepConnectedAsync(session, token), CancellationToken.None);
         }
     }
 
     public Task DisconnectAsync(IrcSession session) =>
-        ActsHere ? DisconnectHereAsync(session) : PostToWorkerAsync(session.Server.Id, "disconnect", new CommandArgs());
+        ActsHere ? DisconnectHereAsync(session) : PostToWorkerAsync(session.Server.Id, "disconnect", new CommandArgs(), CancellationToken.None);
 
     /// <summary>Connects again, to take a change to the server's settings. One after the other, wherever it runs.</summary>
     public async Task ReconnectAsync(IrcSession session, CancellationToken ct = default)
@@ -416,7 +417,7 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
             if (session.Client is { } client) await client.QuitAsync(IrcClient.ClientVersion);
             if (run is not null) await run.CancelAsync();
             if (session.Client is { } c) await c.DisposeAsync();
-            if (loop is not null) await loop.WaitAsync(TimeSpan.FromSeconds(5));
+            if (loop is not null) await loop.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
         }
         // ⚠️ Anything: a connection closed mid-way through being made can fail in ways of its own, and a Disconnect must not.
         catch (Exception) { }
@@ -635,9 +636,10 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
         }
     }
 
+    private static readonly string[] SecretWords = ["identify", "pass", "login", "auth", "register", "ghost", "recover"];
+
     private static bool CarriesSecret(string line) =>
-        new[] { "identify", "pass", "login", "auth", "register", "ghost", "recover" }
-            .Any(w => line.Contains(w, StringComparison.OrdinalIgnoreCase));
+        SecretWords.Any(w => line.Contains(w, StringComparison.OrdinalIgnoreCase));
 
     /// <summary>
     /// A line as a person types it in a client, /command and all, as the IRC line it stands for. Null for nothing to send.

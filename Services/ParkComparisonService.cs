@@ -370,11 +370,12 @@ public sealed class ParkComparisonService(ProductionCalculatorService calc, IDbC
         return (fee.Cost, new IndexTerm(fee.SystemId, indexActivity, fee.Weight, fee.Gross), seconds.Value);
     }
 
-    /// <summary>A material's price, as the calculator prices one: the market, else its build cost marked up.</summary>
-    private static decimal PriceOf(ProductionContext ctx, int typeId) =>
+    /// <summary>A material's price, as the calculator prices one: the market, else its build cost
+    /// marked up, and hauling where a rate is set.</summary>
+    private static decimal PriceOf(ProductionContext ctx, int typeId) => ctx.Delivered(typeId,
         ctx.UnitCosts.TryGetValue(typeId, out var p) && p > 0 ? p
         : ctx.BuildCostLookup.TryGetValue(typeId, out var bc) && bc > 0 ? bc * (decimal)ctx.MarkupFactor
-        : 0m;
+        : 0m);
 
     /// <summary>
     /// The cost again at another day's indices. A term whose index that day is not known keeps

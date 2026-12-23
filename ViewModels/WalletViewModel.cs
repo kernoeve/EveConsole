@@ -215,7 +215,11 @@ public class WalletDivisionRowVm
 public class WalletViewModel : ReactiveObject, IDisposable
 {
     private readonly ToolLife _life = new();
-    public void Dispose() => _life.Dispose();
+    public void Dispose()
+    {
+        _life.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly AppErrorLogger _errorLogger;
@@ -360,17 +364,17 @@ public class WalletViewModel : ReactiveObject, IDisposable
     public string JournalTypeFilter
     {
         get => _journalTypeFilter;
-        set { this.RaiseAndSetIfChanged(ref _journalTypeFilter, value); DebounceJournal(); }
+        set { this.RaiseAndSetIfChanged(ref _journalTypeFilter, value); _ = DebounceJournalAsync(); }
     }
     public string JournalOwnerFilter
     {
         get => _journalOwnerFilter;
-        set { this.RaiseAndSetIfChanged(ref _journalOwnerFilter, value); DebounceJournal(); }
+        set { this.RaiseAndSetIfChanged(ref _journalOwnerFilter, value); _ = DebounceJournalAsync(); }
     }
     public string JournalDivFilter
     {
         get => _journalDivFilter;
-        set { this.RaiseAndSetIfChanged(ref _journalDivFilter, value); DebounceJournal(); }
+        set { this.RaiseAndSetIfChanged(ref _journalDivFilter, value); _ = DebounceJournalAsync(); }
     }
     public DateTime? JournalFromDate
     {
@@ -403,7 +407,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
     public string TxnItemFilter
     {
         get => _txnItemFilter;
-        set { this.RaiseAndSetIfChanged(ref _txnItemFilter, value); DebounceTxn(); }
+        set { this.RaiseAndSetIfChanged(ref _txnItemFilter, value); _ = DebounceTxnAsync(); }
     }
     public Choice<string> TxnDirectionFilter
     {
@@ -419,17 +423,17 @@ public class WalletViewModel : ReactiveObject, IDisposable
     public string TxnLocationFilter
     {
         get => _txnLocationFilter;
-        set { this.RaiseAndSetIfChanged(ref _txnLocationFilter, value); DebounceTxn(); }
+        set { this.RaiseAndSetIfChanged(ref _txnLocationFilter, value); _ = DebounceTxnAsync(); }
     }
     public string TxnOwnerFilter
     {
         get => _txnOwnerFilter;
-        set { this.RaiseAndSetIfChanged(ref _txnOwnerFilter, value); DebounceTxn(); }
+        set { this.RaiseAndSetIfChanged(ref _txnOwnerFilter, value); _ = DebounceTxnAsync(); }
     }
     public string TxnDivFilter
     {
         get => _txnDivFilter;
-        set { this.RaiseAndSetIfChanged(ref _txnDivFilter, value); DebounceTxn(); }
+        set { this.RaiseAndSetIfChanged(ref _txnDivFilter, value); _ = DebounceTxnAsync(); }
     }
 
     public ReactiveCommand<Unit, Unit> ClearTxnFiltersCommand { get; }
@@ -439,7 +443,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
     private void ReloadTxn()     { if (_initialized) { TxnPager.Reset();     _ = LoadTxnPageAsync(); } }
 
     private int _journalGen;
-    private async void DebounceJournal()
+    private async Task DebounceJournalAsync()
     {
         if (!_initialized) return;
         int gen = ++_journalGen;
@@ -448,7 +452,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
     }
 
     private int _txnGen;
-    private async void DebounceTxn()
+    private async Task DebounceTxnAsync()
     {
         if (!_initialized) return;
         int gen = ++_txnGen;
@@ -675,12 +679,12 @@ public class WalletViewModel : ReactiveObject, IDisposable
             string baseSql = $"SELECT * FROM \"EsiWalletJournal\" WHERE {where}";
 
 #pragma warning disable EF1002, EF1003
-            JournalPager.TotalCount = await db.EsiWalletJournal.FromSqlRaw(baseSql, pars).AsNoTracking().CountAsync();
+            JournalPager.TotalCount = await db.EsiWalletJournal.FromSqlRaw(baseSql, pars).AsNoTracking().CountAsync();   // NOSONAR - BuildJournalWhereAsync: fixed SQL, chosen values as parameters, owner ids as integers.
             JournalPager.ClampToRange();
 
             var entries = JournalPager.TotalCount == 0
                 ? new List<WalletJournalEntry>()
-                : await db.EsiWalletJournal.FromSqlRaw(
+                : await db.EsiWalletJournal.FromSqlRaw(   // NOSONAR - the same WHERE, a sort from the fixed options and paging as ints.
                         baseSql + $" ORDER BY {_selectedJournalSort.Sql} LIMIT {GridPager.PageSize} OFFSET {JournalPager.Offset}",
                         pars).AsNoTracking().ToListAsync();
 #pragma warning restore EF1002, EF1003
@@ -777,12 +781,12 @@ public class WalletViewModel : ReactiveObject, IDisposable
             string wrapped = $"SELECT * FROM ({baseInner}) x WHERE {filter}";
 
 #pragma warning disable EF1002, EF1003
-            TxnPager.TotalCount = await db.EsiWalletTransactions.FromSqlRaw(wrapped, pars).AsNoTracking().CountAsync();
+            TxnPager.TotalCount = await db.EsiWalletTransactions.FromSqlRaw(wrapped, pars).AsNoTracking().CountAsync();   // NOSONAR - BuildTxnBaseAsync/BuildTxnFilter: fixed SQL, chosen values as parameters, ids as integers.
             TxnPager.ClampToRange();
 
             var rows = TxnPager.TotalCount == 0
                 ? new List<WalletTransaction>()
-                : await db.EsiWalletTransactions.FromSqlRaw(
+                : await db.EsiWalletTransactions.FromSqlRaw(   // NOSONAR - the same query, a sort from the fixed options and paging as ints.
                         wrapped + $" ORDER BY {_selectedTxnSort.Sql} LIMIT {GridPager.PageSize} OFFSET {TxnPager.Offset}",
                         pars).AsNoTracking().ToListAsync();
 #pragma warning restore EF1002, EF1003
@@ -829,13 +833,14 @@ public class WalletViewModel : ReactiveObject, IDisposable
         string ownerCond = conds.Count > 0 ? "(" + string.Join(" OR ", conds) + ")" : "1=0";
         int cix = ps.Count; ps.Add(cutoff);
 
-        // Corp row wins over the character copy of the same transaction.
+        // Corp row wins over the character copy of the same transaction. The inner query is
+        // named ("d"): PostgreSQL before 16 refuses a subquery in FROM that has no alias.
         string sql =
             "SELECT \"TransactionId\",\"OwnerId\",\"OwnerType\",\"Division\",\"Date\",\"ClientId\"," +
             "\"LocationId\",\"Quantity\",\"TypeId\",\"UnitPrice\",\"IsBuy\",\"IsPersonal\",\"JournalRefId\" " +
             "FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY \"TransactionId\" " +
             "ORDER BY CASE WHEN \"OwnerType\"='corporation' THEN 0 ELSE 1 END) AS rn " +
-            $"FROM \"EsiWalletTransactions\" WHERE {ownerCond} AND \"Date\" >= {{{cix}}}) WHERE rn = 1";
+            $"FROM \"EsiWalletTransactions\" WHERE {ownerCond} AND \"Date\" >= {{{cix}}}) d WHERE rn = 1";
         return (sql, ps);
     }
 

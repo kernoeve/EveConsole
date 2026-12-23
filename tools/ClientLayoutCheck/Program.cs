@@ -1,5 +1,5 @@
-// Checks the client layout rules with constructed layouts and windows. No game, no window and no
-// database is involved. A wrong answer here would move a client someone is flying, or put panels
+// Checks the client layout rules with constructed layouts and windows. No game and no window is
+// involved; only the Client Layouts screen, run last, uses a throwaway database and made-up monitors. A wrong answer here would move a client someone is flying, or put panels
 // over a game client, and either would look like a working feature in a quick try.
 using EveConsole.Services.ClientLayouts;
 
@@ -295,6 +295,43 @@ LayoutArea TwoClients(out string first, out string second)
     Same(plan.Panels[1].Start, PanelStart.WithConsole, "per monitor");
     Check(!plan.Panels[0].CoverTaskbar, "the taskbar stays in front by default");
     Check(plan.Panels[1].CoverTaskbar, "and moves behind on a monitor using all of itself");
+    var noCover = ClientLayoutPlanner.Build(AppliedDesktop.Read(applied.Write()), plugged, canCoverTaskbar: false);
+    Same(noCover.Placement.Monitors[1].Cells[0].Rect, new LayoutRect(3840, -230, 2560, 1292),
+        "on a desktop whose taskbar can't be covered, the work area even when set");
+    Check(!noCover.Panels[1].CoverTaskbar, "and nothing tries to cover it");
+
+    // A monitor's identity on Linux, from its EDID: the same whichever session or driver names its connector.
+    static byte[] Edid(string maker, int product, uint serialNumber, string? serialText)
+    {
+        var e = new byte[128];
+        new byte[] { 0x00, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x00 }.CopyTo(e, 0);
+        var m = ((maker[0] - '@') << 10) | ((maker[1] - '@') << 5) | (maker[2] - '@');
+        (e[8], e[9], e[10], e[11]) = ((byte)(m >> 8), (byte)m, (byte)product, (byte)(product >> 8));
+        BitConverter.GetBytes(serialNumber).CopyTo(e, 12);
+        if (serialText is not null)
+        {
+            e[75] = 0xFF;   // the second descriptor (72), tag 0xFF: the serial as text
+            System.Text.Encoding.ASCII.GetBytes((serialText + "\n").PadRight(13)).CopyTo(e, 77);
+        }
+        return e;
+    }
+    Same(MonitorIdentity.FromEdid(Edid("DEL", 0xA0B1, 0x12345678, "ABC123")), "DEL-A0B1-ABC123", "maker, model and the serial's text");
+    Same(MonitorIdentity.FromEdid(Edid("DEL", 0xA0B1, 0x12345678, null)), "DEL-A0B1-12345678", "the serial's number where there's no text");
+    Same(MonitorIdentity.FromEdid(Edid("IOC", 0x7790, 0, null)), "IOC-7790", "maker and model where there's no serial");
+    Same(MonitorIdentity.FromEdid(Edid("IOC", 0x9077, 0, "0000000000000")), "IOC-9077", "a serial of zeros is no serial");
+    var notEdid = Edid("DEL", 1, 0, null); notEdid[0] = 1;
+    Same(MonitorIdentity.FromEdid(notEdid), null, "not an EDID");
+    Same(MonitorIdentity.FromEdid([]), null, "nothing at all");
+
+    // Which desktops can cover the taskbar, and how: decided by the desktop, as it runs.
+    Same(TaskbarCover.Detect(true, false, null), TaskbarCoverWay.WindowsShell, "Windows, through its taskbar");
+    Same(TaskbarCover.Detect(false, true, "KDE"), TaskbarCoverWay.KeepAbove, "KDE Plasma keeps panels above");
+    Same(TaskbarCover.Detect(false, true, "ubuntu:GNOME"), TaskbarCoverWay.None, "nor GNOME, whose top bar keeps its space");
+    Same(TaskbarCover.Detect(false, true, "ubuntu:KDE"), TaskbarCoverWay.KeepAbove, "KDE named among others");
+    Same(TaskbarCover.Detect(false, true, "XFCE"), TaskbarCoverWay.DockWhileInFront, "Xfce makes panels docks while in front");
+    Same(TaskbarCover.Detect(false, true, "X-Cinnamon"), TaskbarCoverWay.None, "another desktop isn't offered it");
+    Same(TaskbarCover.Detect(false, true, null), TaskbarCoverWay.None, "nor one that doesn't say");
+    Same(TaskbarCover.Detect(false, false, "KDE"), TaskbarCoverWay.None, "nor macOS");
     Same(plan.Placement.Positions["Bravo"].MonitorKey, Big, "a character's position");
     Same(plan.Placement.Positions["bravo"].MonitorKey, Big, "names match whatever the case");
     Same(plan.Placement.Positions["Alpha"].MonitorKey, Big, "one position per desktop, the first wins");
@@ -566,7 +603,7 @@ LayoutArea TwoClients(out string first, out string second)
     Same(converted.Content, AreaContent.Panel, "and what filled it is in a panel filling it");
     Same(converted.Inside!.Id, oldRootId, "which keeps the id it had");
     Same(converted.Docked[0].Inside!.Id, bar.Id, "a control docked on the monitor is in a panel in its place, keeping its id");
-    Check(converted.Docked[0].Edge == DockEdge.Top && converted.Docked[0].Size == 40 && converted.Docked[0].Inside.Content == AreaContent.Control, "same edge, same size");
+    Check(converted.Docked[0].Edge == DockEdge.Top && converted.Docked[0].Size == 40 && converted.Docked[0].Inside!.Content == AreaContent.Control, "same edge, same size");
     Same(converted.Docked[1].Inside!.Content, AreaContent.Client, "a client docked there is a client in a panel");
     Same(converted.Docked[2].Name, "side", "a panel docked there stays as it was");
     Check(converted.Inside.Grid!.Cells.All(c => c.Content == AreaContent.Panel && c.Docked.Count == 0), "every cell is a panel");
@@ -606,7 +643,7 @@ LayoutArea TwoClients(out string first, out string second)
     Same(placed.Grids.Single().Rect, new LayoutRect(800, 0, 1760, 300), "the docked grid takes its edge of what's left");
     Same(placed.Panels.Single().Parts!.Count(p => p.Kind == PlacedPartKind.Panel), 2, "its cells are panels");
     Same(ClientLayoutEditing.ParentOf(host, grid.Cells[0].Id), gridId, "a cell's parent is its grid");
-    Same(ClientLayoutEditing.GridsAbove(host, grid.Cells[1].Inside.Id), 1, "a docked grid counts toward the cap");
+    Same(ClientLayoutEditing.GridsAbove(host, grid.Cells[1].Inside!.Id), 1, "a docked grid counts toward the cap");
     Check(ClientLayoutEditing.PlaceOf(host, grid.Cells[0].Id) == null, "a cell has no place to change");
     Check(ClientLayoutEditing.DockGrid(host, host, DockPlace.Full, 2, 2) == null, "full never replaces what fills an area");
 
@@ -1278,15 +1315,15 @@ ClientPlacementEngine Engine(out LayoutRect cell1, out LayoutRect cell2, out Lay
     Same(step.Moves[1], new ClientMove(2, c1), "the waiting client takes the other");
 }
 {
-    // A logged-in character holding the cell is never moved, and the app says so.
+    // Another of the group logging in stacks on the one there, which isn't moved, and nobody is told.
     var e = Engine(out var c1, out var c2, out _, ("Alpha", 1), ("Bravo", 1));
     e.Step([], now);
     e.Step([At(1, "EVE", opening)], now);
     e.Step([At(1, "EVE - Alpha", c1), At(2, "EVE", opening)], now.AddSeconds(1));
     var step = e.Step([At(1, "EVE - Alpha", c1), At(2, "EVE - Bravo", c2)], now.AddSeconds(5));
-    Same(step.Moves.Count, 0, "a logged-in character's cell isn't taken");
-    Same(step.Notices.Single().Kind, PlacementNoticeKind.PositionInUse, "the app says so");
-    Same(step.Notices.Single().Character, "Bravo", "about the right character");
+    Same(step.Moves.Single(), new ClientMove(2, c1), "the second goes to the group's cell too");
+    Same(step.Notices.Count, 0, "sharing a place is not a problem");
+    Same(e.Step([At(1, "EVE - Alpha", c1), At(2, "EVE - Bravo", c1)], now.AddSeconds(6)).Moves.Count, 0, "and both stay put");
 }
 {
     // A group: whichever logs in goes there, and a client can change character.
@@ -1378,6 +1415,34 @@ ClientPlacementEngine Engine(out LayoutRect cell1, out LayoutRect cell2, out Lay
     Same(e.Step([At(1, "EVE", opening)], now.AddMinutes(1)).Notices.Count, 0, "once");
 }
 {
+    // Linux: the window manager keeps a fixed-window client at the game's resolution. At its
+    // cell's corner at its own size, it is placed and stays placed, told once why; not let go.
+    var e = Engine(out var c1, out _, out _);
+    e.Step([], now);
+    e.Step([At(1, "EVE", opening)], now);
+    var kept = new LayoutRect(c1.X, c1.Y, opening.Width, opening.Height);
+    var step = e.Step([At(1, "EVE", kept)], now.AddSeconds(1));
+    Same(step.Notices.Count, 0, "not decided while the move has its time (on Windows the size can come after the corner)");
+    step = e.Step([At(1, "EVE", kept)], now + ClientPlacementEngine.MoveTimeout);
+    var notice = step.Notices.Single();
+    Same(notice.Kind, PlacementNoticeKind.SizeNotAllowed, "a size it kept is reported as that");
+    Same(notice.Wanted, (LayoutRect?)c1, "with the size of its place");
+    Same(notice.Got, (LayoutRect?)kept, "and the size it kept");
+    step = e.Step([At(1, "EVE", kept)], now.AddMinutes(1));
+    Same(step.Notices.Count + step.Moves.Count, 0, "then it stays placed, without a word more");
+    step = e.Step([At(1, "EVE - Alpha", kept), At(2, "EVE", opening)], now.AddMinutes(2));
+    Same(step.Moves.Single().Handle, 2L, "its cell stays held: a new client goes elsewhere");
+}
+{
+    // Apply with a character in no group, at its place's corner at another size (the layout's
+    // place grew): it is sent there, so it is resized, not taken as already in place.
+    var e = Engine(out var c1, out _, out _);
+    var smaller = new LayoutRect(c1.X, c1.Y, c1.Width, c1.Height - 44);
+    e.Step([], now);
+    var step = e.Apply([At(1, "EVE - Nobody", smaller)], now.AddSeconds(1));
+    Same(step.Moves.Single(), new ClientMove(1, c1), "it's sent to the whole of its place");
+}
+{
     // Minimized: Windows parks it far off screen, which says nothing.
     var parked = new LayoutRect(-32000, -32000, 160, 28);
     var e = Engine(out var c1, out _, out _);
@@ -1417,6 +1482,18 @@ ClientPlacementEngine Engine(out LayoutRect cell1, out LayoutRect cell2, out Lay
     Same(e.Apply(settled, now.AddSeconds(3)).Moves.Count, 0, "nothing to do the second time");
 }
 {
+    // The app starting applies the layout: Apply as the very first look places clients that were
+    // already running, which a first plain look would only note.
+    var e = Engine(out var c1, out var c2, out _, ("Alpha", 2));
+    var w1 = At(1, "EVE - Alpha", opening);
+    var w2 = At(2, "EVE", new LayoutRect(100, 100, 900, 700));
+    var step = e.Apply([w1, w2], now);
+    Check(step.Moves.Contains(new ClientMove(1, c2)), "at start, a running character goes to its position");
+    Check(step.Moves.Contains(new ClientMove(2, c1)), "and a running client at login takes a free cell");
+    var plain = Engine(out _, out _, out _, ("Alpha", 2));
+    Same(plain.Step([w1, w2], now).Moves.Count, 0, "where a first plain look moves nobody");
+}
+{
     // Apply gives back a client that was moved by hand.
     var e = Engine(out var c1, out _, out _);
     e.Step([], now);
@@ -1431,14 +1508,15 @@ ClientPlacementEngine Engine(out LayoutRect cell1, out LayoutRect cell2, out Lay
     Same(e.Step([moved], now.AddSeconds(5)).Notices.Single().Kind, PlacementNoticeKind.MovedByHand, "and is noticed again");
 }
 {
-    // Two logged-in characters sharing a position: the first gets it, the second stays and is told.
+    // Two logged-in characters sharing a position: Apply puts both there, stacked.
     var e = Engine(out var c1, out _, out _, ("Alpha", 1), ("Bravo", 1));
     var w1 = At(1, "EVE - Alpha", opening);
     var w2 = At(2, "EVE - Bravo", new LayoutRect(100, 100, 900, 700));
     e.Step([w1, w2], now);
     var step = e.Apply([w1, w2], now.AddSeconds(1));
-    Same(step.Moves.Single(), new ClientMove(1, c1), "only one gets the cell");
-    Check(step.Notices.Any(n => n.Kind == PlacementNoticeKind.PositionInUse && n.Character == "Bravo"), "the other is told");
+    Same(step.Moves.Count, 2, "both are moved");
+    Check(step.Moves.Contains(new ClientMove(1, c1)) && step.Moves.Contains(new ClientMove(2, c1)), "into the one cell");
+    Same(step.Notices.Count, 0, "and nobody is told");
 }
 {
     // A client sitting exactly in a cell when the app starts holds it.
@@ -1557,6 +1635,9 @@ ClientPlacementEngine Engine(out LayoutRect cell1, out LayoutRect cell2, out Lay
     var blank = ClientLayoutEditing.BlankRoot();
     Check(blank.Content == AreaContent.Panel && blank.Inside is null && blank.Docked.Count == 0, "a blank layout is one empty panel");
 }
+
+// ---- The Client Layouts screen ----
+await EveConsole.Tools.ClientLayoutCheck.ClientLayoutScreen.RunAsync(Check);
 
 Console.WriteLine(failures == 0
     ? $"PASSED: client layout check: all {passes} passed."

@@ -354,7 +354,7 @@ public sealed class ItemValuationViewModel : ReactiveObject
     public async Task AddCompareAsync()
     {
         var station = CompareCandidate
-                      ?? (CompareText.Trim().Length > 0 ? (await _service.SearchStationsAsync(CompareText, 1)).FirstOrDefault() : null);
+                      ?? (CompareText.Trim().Length > 0 && await _service.SearchStationsAsync(CompareText, 1) is [var first, ..] ? first : null);
         CompareText = ""; CompareCandidate = null;
         if (station is null || station.LocationId == SelectedStation?.LocationId || CompareStations.Any(s => s.LocationId == station.LocationId))
             return;
@@ -472,7 +472,7 @@ public sealed class ItemValuationViewModel : ReactiveObject
 
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
-                SelectedStation = stations.FirstOrDefault(s => s.LocationId == savedId) ?? stations.FirstOrDefault();
+                SelectedStation = stations.FirstOrDefault(s => s.LocationId == savedId) ?? (stations is [var first, ..] ? first : null);
                 StationText     = SelectedStation?.DisplayName ?? "";
                 SelectedBasis   = Bases.First(x => x.Basis == savedBasis);
                 SelectedTarget  = Targets.First(x => x.Reprocess == savedTarget);

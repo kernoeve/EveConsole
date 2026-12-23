@@ -3910,6 +3910,18 @@ Die Anwendung wird neu gestartet.</value>
   <data name="TipBuildCostPark" xml:space="preserve">
     <value>Der Industriepark, mit dessen Strukturen, Rigs und Systemen die gespeicherten Baukosten berechnet werden – und damit jeder Preis, der sich nach den Baukosten richtet, etwa der eines Verkaufsaushangs. „Standard“ folgt dem in den Industrieparks als Standard markierten Park. Die Arbeitsliste und die Rechner behalten ihren eigenen Park. Drücken Sie „Neu berechnen“ oder warten Sie auf die nächste Marktaktualisierung, damit eine Änderung wirkt.</value>
   </data>
+  <data name="BuildCostHaul" xml:space="preserve">
+    <value>Transportkosten</value>
+  </data>
+  <data name="BuildCostHaulUnit" xml:space="preserve">
+    <value>ISK pro m³</value>
+  </data>
+  <data name="BuildCostHaulNote" xml:space="preserve">
+    <value>Wird auf den Preis jedes gekauften Materials aufgeschlagen, in den gespeicherten Baukosten und im Produktionsrechner. Bei 0 kommt nichts hinzu. Eine Änderung berechnet die gespeicherten Baukosten neu.</value>
+  </data>
+  <data name="TipBuildCostHaul" xml:space="preserve">
+    <value>Ein Material kostet dann seinen Preis plus sein Volumen × diesen Wert. Selbst gebaute Komponenten erhalten keinen eigenen Aufschlag, da ihre Materialien ihn bereits enthalten. Fest vorgegebene Baukosten, Blaupausenkopien und Materialien ohne Preis bleiben unverändert. Die Langstreckenkosten der Arbeitsliste sind davon getrennt.</value>
+  </data>
   <data name="RetentionDirectMessages" xml:space="preserve">
     <value>Direktnachrichten</value>
   </data>
@@ -4131,5 +4143,86 @@ Die Anwendung wird neu gestartet.</value>
   </data>
   <data name="ChatIntelAskedWorker" xml:space="preserve">
     <value>Der PC, der die Hintergrundarbeit erledigt, wurde gebeten, den Verlauf neu auszuwerten: Nur dieser PC wertet Aufklärung aus. Der Fortschritt erscheint unter Hintergrundprozesse.</value>
+  </data>
+  <data name="ContractCheckLabel" xml:space="preserve">
+    <value>Vertragsdurchschnitt verwenden, wenn der günstigste Vertrag mehr als</value>
+  </data>
+  <data name="ContractCheckAboveAverage" xml:space="preserve">
+    <value>% darüber liegt</value>
+  </data>
+  <data name="TipContractCheck" xml:space="preserve">
+    <value>Verhindert, dass ein einzelner überteuerter Vertrag den Wert eines Gegenstands bestimmt. Gilt überall, wo Vertragspreise verwendet werden: Vermögenswerte, Nettovermögen, Baukosten, Schätzungen. Aus: der günstigste Vertrag wie gelistet.</value>
+  </data>
+  <data name="ContractMinCountLabel" xml:space="preserve">
+    <value>Vertragspreis eines Gegenstands erst zählen nach</value>
+  </data>
+  <data name="ContractMinCountUnit" xml:space="preserve">
+    <value>verschiedenen Verträgen in diesem Zeitraum</value>
+  </data>
+  <data name="ContractMinCountNote" xml:space="preserve">
+    <value>Ein einzelnes Angebot ist sein eigener Durchschnitt; nur dies fängt es ab. Gilt auch für Blaupausenkopien.</value>
+  </data>
+  <data name="NetWorthBuildCapLabel" xml:space="preserve">
+    <value>Nettovermögen: Gegenstände höchstens mit Baukosten + bewerten</value>
+  </data>
+  <data name="NetWorthBuildCapNote" xml:space="preserve">
+    <value>Nur Nettovermögen. Gegenstände ohne Baukosten behalten ihren Marktwert.</value>
+  </data>
+  <data name="TipNetWorthBuildCap" xml:space="preserve">
+    <value>Liegt der Markt- oder Vertragspreis eines baubaren Gegenstands um mehr als diesen Anteil über den Baukosten, zählt das Nettovermögen ihn mit Baukosten plus diesem Prozentsatz. Der Asset-Browser und andere Ansichten zeigen weiter den Marktwert.</value>
+  </data>
+  <data name="ContractAverageDaysLabel" xml:space="preserve">
+    <value>Zeitraum für Vertragsdurchschnitt:</value>
+  </data>
+  <data name="ContractAverageDaysUnit" xml:space="preserve">
+    <value>Tage</value>
+  </data>
+  <data name="ContractAverageDaysNote" xml:space="preserve">
+    <value>Der Durchschnitt und die Vertragsanzahl unten beziehen sich beide auf diesen Zeitraum. Gilt ab der nächsten Aktualisierung der Vertragspreise, alle 30 Minuten.</value>
+  </data>
+  <data name="TipContractMinCount" xml:space="preserve">
+    <value>Aus: der Vertragspreis eines Gegenstands zählt ab dem ersten Vertrag.</value>
+  </data>
+  <data name="AcquisitionDaysLabel" xml:space="preserve">
+    <value>Zeitraum für Anschaffungskosten:</value>
+  </data>
+  <data name="AcquisitionDaysNote" xml:space="preserve">
+    <value>Was wir pro Einheit bezahlt haben: unsere Marktkäufe und Einzelartikel-Verträge in diesem Zeitraum, gesamte ISK geteilt durch gesamte Einheiten. Gekauftes Erz, Eis und komprimiertes Gas zählt auch für das, was daraus raffiniert wird (90,63 % Raffinieren, 95 % Gas-Dekompression); der Preis wird nach Marktwert auf die Ergebnisse verteilt. Käufe zwischen unseren eigenen Charakteren und Corporations zählen nicht.</value>
+  </data>
+  <data name="IgnoreContractPricesLabel" xml:space="preserve">
+    <value>Vertragspreise nicht anstelle von Marktpreisen verwenden</value>
+  </data>
+  <data name="IgnoreContractPricesNote" xml:space="preserve">
+    <value>Vertragspreise werden weiter berechnet und im Preisverlauf gespeichert; beim Ausschalten geht nichts verloren.</value>
+  </data>
+  <data name="TipIgnoreContractPrices" xml:space="preserve">
+    <value>Gegenstände ohne Marktpreis werden nicht mehr mit ihrem Vertragspreis bewertet: Vermögenswerte, Nettovermögen, Schätzungen, LP- und Arbeitslistenwerte greifen auf die Baukosten zurück oder bleiben leer. Blaupausenkopien behalten ihre Vertragspreise, da sie keinen Marktpreis haben.</value>
+  </data>
+  <data name="GraphicsModeLabel" xml:space="preserve">
+    <value>Grafik:</value>
+  </data>
+  <data name="GraphicsModeAutomatic" xml:space="preserve">
+    <value>Automatisch (empfohlen)</value>
+  </data>
+  <data name="GraphicsModeDirect" xml:space="preserve">
+    <value>DirectComposition</value>
+  </data>
+  <data name="GraphicsModeBasic" xml:space="preserve">
+    <value>Einfach (Umleitungsoberfläche)</value>
+  </data>
+  <data name="GraphicsModeRestartNote" xml:space="preserve">
+    <value>Der neue Grafikmodus gilt ab dem nächsten Start.</value>
+  </data>
+  <data name="GraphicsModeNote" xml:space="preserve">
+    <value>Wie EVE Console sein Bild an Windows übergibt, nur auf diesem PC. Belassen Sie Automatisch, außer die App stürzt hier ab oder zeichnet falsch: Die anderen beiden umgehen Teile der neueren Windows-Komposition. Ein Modus, der auf diesem PC nicht starten kann, fällt auf den nächsten zurück.</value>
+  </data>
+  <data name="GraphicsModeInUse" xml:space="preserve">
+    <value>Derzeit verwendet: {0}</value>
+  </data>
+  <data name="GraphicsModeWinUi" xml:space="preserve">
+    <value>WinUI-Komposition</value>
+  </data>
+  <data name="GraphicsModeDxgi" xml:space="preserve">
+    <value>DXGI-Swapchain</value>
   </data>
 </root>

@@ -4,6 +4,10 @@ on:
   pull_request:
     branches: [main, develop]
 
+# Read-only token: every job here only checks out, builds, checks and uploads artifacts.
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: windows-latest
@@ -12,17 +16,19 @@ jobs:
       # previous releases' schema out of their tags with `git show`, and the default shallow
       # checkout carries no tags at all — the check would find no release to simulate and
       # abort rather than pass.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
 
       - name: Setup .NET 9
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
 
+      # Locked mode: exactly the packages and content hashes packages.lock.json pins, or a failure.
+      # A PR that changes a PackageReference must bring the lock file a plain restore writes.
       - name: Restore
-        run: dotnet restore EveConsole.csproj
+        run: dotnet restore EveConsole.csproj --locked-mode
 
       - name: Build
         run: dotnet build EveConsole.csproj -c Release --no-restore
@@ -118,6 +124,48 @@ jobs:
       - name: Worklist buy list check
         run: dotnet run --project tools/WorklistBuyListCheck/WorklistBuyListCheck.csproj -c Release
 
+      # ⚠️ Does the haul plan still move the right things? A plan that draws a station below its own
+      # need, hauls what is already in transit, or ranks a far source over a near one still looks
+      # like a list of trips. Constructed map, stock, jobs and settings on a throwaway SQLite file.
+      - name: Logistics generator check
+        run: dotnet run --project tools/LogisticsGeneratorCheck/LogisticsGeneratorCheck.csproj -c Release
+
+      # ⚠️ Are the industry figures still right? A material quantity one short is a job that will not
+      # start in game, a job cost without its structure bonus a margin that is not there, a buy list
+      # that counts a component twice money spent twice: each a plausible number on screen. The
+      # calculator, the stored build costs, the Worklist's jobs, purchases and invention, and order
+      # fulfilment, on a made-up industry in a throwaway SQLite file, against figures worked by hand.
+      - name: Industry check
+        run: dotnet run --project tools/IndustryCheck/IndustryCheck.csproj -c Release
+
+      # ⚠️ Do alarms still fire, and do all their actions run? An undock check that misreads the fit,
+      # a wake-up call that never reaches stage three, a cooldown that throws matches away, or a
+      # Dialog action dropped beside a Sound all look like a working alarm until the night it matters.
+      # Every check against made-up rows, the loop, every action on worker and client, the agent's
+      # tool, export and import, and the scheduler on a clock of the check's own.
+      - name: Alarm check
+        run: dotnet run --project tools/AlarmCheck/AlarmCheck.csproj -c Release
+
+      # ⚠️ Do the map tools still plan the right way, and do structure alerts still say what is wrong?
+      # A jump route through a region nobody can enter, a bridge offered to an alliance that cannot use
+      # it, a burn worked per module instead of for the whole structure, or an attack put to the wrong
+      # structure all look like answers. A made-up cluster whose distances are worked by hand.
+      - name: Map check
+        run: dotnet run --project tools/MapCheck/MapCheck.csproj -c Release
+
+      # ⚠️ Does the fitting tool still add up? A stacking penalty applied to a skill, a reload left out
+      # of sustained DPS, a fighter's rearm forgotten, a charge that will not fit offered anyway, or an
+      # EFT line read into the wrong bay all look like a fit. Made-up game data, figures worked by hand.
+      - name: Fitting check
+        run: dotnet run --project tools/FittingCheck/FittingCheck.csproj -c Release
+
+      # ⚠️ Do the app's background services still do their work? A game log line the rules no longer
+      # read, a chat channel kept that nobody named, the same message stored twice, or a log cut short
+      # leaving its intel behind all look like a quiet evening. A made-up EVE logs folder and the
+      # made-up web, nothing of this computer's own.
+      - name: Services check
+        run: dotnet run --project tools/ServicesCheck/ServicesCheck.csproj -c Release
+
       # ⚠️ Does a Buy listing that takes only what is needed still ask for the right amount? Open
       # offers left out of the need, the figures shown when the posting hides them, or a change of
       # need the site never hears of. Constructed figures: no database, no site, no mail.
@@ -195,6 +243,55 @@ jobs:
       - name: Intel check
         run: dotnet run --project tools/IntelCheck/IntelCheck.csproj -c Release
 
+      # ⚠️ Does every screen still open, and do the main ones still work when used? The real App,
+      # headless on a throwaway profile with every web request refused: each tool opened and closed
+      # with nothing logged, then clicks, typing and sorting on made-up data (Settings, Alarms,
+      # Stores, Item Browser, Corp Activity, Worklist, Fitting). A picture of every screen is kept
+      # when it fails.
+      - name: UI check
+        run: dotnet run --project tools/UiCheck/UiCheck.csproj -c Release -- "${{ runner.temp }}/uicheck"
+
+      - name: The screens the UI check drew
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: uicheck
+          path: ${{ runner.temp }}/uicheck/
+          retention-days: 7
+          if-no-files-found: warn
+      # ⚠️ Does ESI polling still work end to end? The real App, headless on a throwaway profile, with a made-up
+      # ESI and EVE sign-in behind its HttpClients (tools/FakeEsi): three made-up pilots and their corporation are
+      # signed in and the app's own loops poll every endpoint. What the database ends up with is checked against
+      # what the fake served, area by area, and so is how the app takes a 503, a 403 for a missing scope, a 429
+      # with Retry-After, a 420 error limit, a token refresh that rotates, a revoked token, and a 304.
+      - name: ESI polling check
+        run: dotnet run --project tools/EsiPollingCheck/EsiPollingCheck.csproj -c Release -- "${{ runner.temp }}/esipolling"
+
+      - name: The ESI requests the polling check saw
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: esipolling
+          path: ${{ runner.temp }}/esipolling/
+          retention-days: 7
+          if-no-files-found: warn
+
+      # ⚠️ Does the SDE import still fill every table, and leave the old data alone when it cannot? The real
+      # App, headless, with a made-up SDE served where the app downloads it: imports from the screen, row counts
+      # and values for every stage, the old nested format, a missing file, a malformed one, a cancel, a table
+      # emptied by the verification, and a write held up by another connection's lock.
+      - name: SDE import check
+        run: dotnet run --project tools/SdeImportCheck/SdeImportCheck.csproj -c Release -- "${{ runner.temp }}/sdeimport"
+
+      # ⚠️ Does the AI agent still work end to end? The real App, headless and signed in to the made-up ESI, with
+      # made-up model services (Anthropic, OpenAI, a local server) behind the providers: settings, every tool
+      # through the tool-call loop with its effect in the app, errors, failover, and the hand-off between models.
+      - name: Agent check
+        run: dotnet run --project tools/AgentCheck/AgentCheck.csproj -c Release
+
+      - name: Store check
+        run: dotnet run --project tools/StoreCheck/StoreCheck.csproj -c Release
+
   # ⚠️ Does the Linux target still compile?
   #
   # The job above answers that for Windows only — it is a windows-latest runner with no
@@ -212,20 +309,21 @@ jobs:
   linux:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup .NET 9
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
 
       # libvlc is the one dependency the app cannot carry itself — LibVLCSharp loads the
-      # system copy. release-build.yml installs it on its linux job for the same reason.
+      # system copy. release-build.yml installs it on its linux job for the same reason. The rest
+      # are for the Linux desktop check: an X server it starts (Xvfb, XTest) and a sound server.
       - name: Install native dependencies
-        run: sudo apt-get update && sudo apt-get install -y libvlc-dev
+        run: sudo apt-get update && sudo apt-get install -y libvlc-dev xvfb libxtst6 pulseaudio pulseaudio-utils libasound2-plugins
 
       - name: Restore
-        run: dotnet restore EveConsole.csproj
+        run: dotnet restore EveConsole.csproj --locked-mode
 
       - name: Build
         run: dotnet build EveConsole.csproj -c Release --no-restore
@@ -243,7 +341,7 @@ jobs:
       # SIGTERM (docker stop) says so and exits 0 inside the grace period. An exit by SIGKILL
       # (137) is a worker that ignored the signal and never released its lease.
       - name: Publish (self-contained linux-x64)
-        run: dotnet publish EveConsole.csproj -c Release -r linux-x64 --self-contained true -o publish-linux
+        run: dotnet publish EveConsole.csproj -c Release -r linux-x64 --self-contained true -p:RestoreLockedMode=true -o publish-linux
 
       # ⚠️ Every Linux build shipped without Piper until #163, and nothing noticed: the download
       # ran and logged success, but the files never reached the output. So this looks in the
@@ -322,7 +420,7 @@ jobs:
       - name: SQL typechecks on PostgreSQL and survives new SDE columns
         env:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
-        run: dotnet run --project tools/PgSqlCheck/PgSqlCheck.csproj -c Release -- --collisions .
+        run: dotnet run --project tools/PgSqlCheck/PgSqlCheck.csproj -c Release --property:RestoreLockedMode=true -- --collisions .
 
       # ⚠️ And intel on PostgreSQL, where several PCs write at once. Two writer processes insert chat lines while a
       # reader takes them by watermark as the parser does: a line committed out of id order is skipped for good, and
@@ -333,6 +431,99 @@ jobs:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
         run: dotnet run --project tools/IntelCheck/IntelCheck.csproj -c Release
 
+      # The alarm, map, fitting and services checks again on Linux: the alarm loop's timers, the sound player's absence,
+      # the scheduler's clock and the way a folder lists its files differ by platform, and the checks are quick.
+      - name: Alarm check on Linux
+        run: dotnet run --project tools/AlarmCheck/AlarmCheck.csproj -c Release
+
+      - name: Map check on Linux
+        run: dotnet run --project tools/MapCheck/MapCheck.csproj -c Release
+
+      - name: Fitting check on Linux
+        run: dotnet run --project tools/FittingCheck/FittingCheck.csproj -c Release
+
+      - name: Services check on Linux
+        run: dotnet run --project tools/ServicesCheck/ServicesCheck.csproj -c Release
+
+      # ⚠️ The Linux desktop's own code, which nothing else here reaches: the sound server's microphones (shared, where
+      # a raw ALSA one is one program's at a time), X errors handed on to Avalonia's handler (it crashed the app), and
+      # talk keys (a crash on changing one, nothing at all under Xfce, a voice chopped by key repeat). On an Xvfb the
+      # check starts itself, and a PulseAudio with a made-up microphone; --require-* makes either missing a failure.
+      - name: Start a sound server
+        run: .github/scripts/start-sound-server.sh
+
+      - name: Linux desktop check
+        run: dotnet run --project tools/LinuxDesktopCheck/LinuxDesktopCheck.csproj -c Release -- --require-x --require-sound-server
+
+      # Voice and client layouts on Linux too: the device lists and the window rules take Linux's own paths.
+      - name: Mumble check on Linux
+        run: dotnet run --project tools/MumbleCheck/MumbleCheck.csproj -c Release
+
+      - name: Client layout check on Linux
+        run: dotnet run --project tools/ClientLayoutCheck/ClientLayoutCheck.csproj -c Release
+
+      # The Windows job's other checks again on Linux, which reach paths, files and timers the way Linux has them: a
+      # table saved by the agent kept ':' and '"' in its name here, and nothing on Windows could show it. Not UiCheck,
+      # EsiPollingCheck or SdeImportCheck (minutes each; they pass on Linux, run by hand), nor UpgradeCheck
+      # (it reads earlier releases out of their tags, which this shallow checkout has none of), nor LocCheck and
+      # NoticesCheck, which read files and run none of the app.
+      - name: FreshInstallCheck on Linux
+        run: dotnet run --project tools/FreshInstallCheck/FreshInstallCheck.csproj -c Release
+
+      - name: AgentContextCheck on Linux
+        run: dotnet run --project tools/AgentContextCheck/AgentContextCheck.csproj -c Release
+
+      - name: AgentStreamCheck on Linux
+        run: dotnet run --project tools/AgentStreamCheck/AgentStreamCheck.csproj -c Release
+
+      - name: WebThemesCheck on Linux
+        run: dotnet run --project tools/WebThemesCheck/WebThemesCheck.csproj -c Release
+
+      - name: PiEngineCheck on Linux
+        run: dotnet run --project tools/PiEngineCheck/PiEngineCheck.csproj -c Release
+
+      - name: WorklistRankCheck on Linux
+        run: dotnet run --project tools/WorklistRankCheck/WorklistRankCheck.csproj -c Release
+
+      - name: WorklistBuyListCheck on Linux
+        run: dotnet run --project tools/WorklistBuyListCheck/WorklistBuyListCheck.csproj -c Release
+
+      - name: StoreNeedCheck on Linux
+        run: dotnet run --project tools/StoreNeedCheck/StoreNeedCheck.csproj -c Release
+
+      - name: SalesSummaryCheck on Linux
+        run: dotnet run --project tools/SalesSummaryCheck/SalesSummaryCheck.csproj -c Release
+
+      - name: StructureTaskCheck on Linux
+        run: dotnet run --project tools/StructureTaskCheck/StructureTaskCheck.csproj -c Release
+
+      - name: BattleReportCheck on Linux
+        run: dotnet run --project tools/BattleReportCheck/BattleReportCheck.csproj -c Release
+
+      - name: SlackRichCheck on Linux
+        run: dotnet run --project tools/SlackRichCheck/SlackRichCheck.csproj -c Release
+
+      - name: JabberCheck on Linux
+        run: dotnet run --project tools/JabberCheck/JabberCheck.csproj -c Release
+
+      - name: IrcCheck on Linux
+        run: dotnet run --project tools/IrcCheck/IrcCheck.csproj -c Release
+
+      - name: SdeUndoCheck on Linux
+        run: dotnet run --project tools/SdeUndoCheck/SdeUndoCheck.csproj -c Release
+
+      - name: LogisticsGeneratorCheck on Linux
+        run: dotnet run --project tools/LogisticsGeneratorCheck/LogisticsGeneratorCheck.csproj -c Release
+
+      - name: IndustryCheck on Linux
+        run: dotnet run --project tools/IndustryCheck/IndustryCheck.csproj -c Release
+
+      - name: AgentCheck on Linux
+        run: dotnet run --project tools/AgentCheck/AgentCheck.csproj -c Release
+
+      - name: StoreCheck on Linux
+        run: dotnet run --project tools/StoreCheck/StoreCheck.csproj -c Release
+
   # ── macOS ──────────────────────────────────────────────────────────────────────────
   #
   # Nobody here has a Mac, so this job IS the macOS test. It answers three questions on a real
@@ -342,15 +533,18 @@ jobs:
   macos:
     runs-on: macos-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Setup .NET 10
-        uses: actions/setup-dotnet@v4
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: '10.0.x'
 
+      - name: Restore
+        run: dotnet restore EveConsole.csproj --locked-mode
+
       - name: Build
-        run: dotnet build EveConsole.csproj -c Release
+        run: dotnet build EveConsole.csproj -c Release --no-restore
 
       # The real App on a fresh data folder, Avalonia's headless platform with real drawing: the
       # main window has to open, and a secret has to come back out of the Keychain. Passing prints
@@ -360,16 +554,26 @@ jobs:
           dotnet run --project tools/StartupSmoke/StartupSmoke.csproj -c Release -- "$RUNNER_TEMP/smoke" 60 | tee smoke.log
           grep -q "SMOKE PASS" smoke.log
 
+      # The alarm, map and fitting checks on a Mac too, where alarms ring with no VLC and paths differ.
+      - name: Alarm check on macOS
+        run: dotnet run --project tools/AlarmCheck/AlarmCheck.csproj -c Release
+
+      - name: Map check on macOS
+        run: dotnet run --project tools/MapCheck/MapCheck.csproj -c Release
+
+      - name: Fitting check on macOS
+        run: dotnet run --project tools/FittingCheck/FittingCheck.csproj -c Release
+
       - name: The windows it drew
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: macos-startup
           path: ${{ runner.temp }}/smoke/*.png
           if-no-files-found: warn
 
       - name: Install Velopack CLI
-        run: dotnet tool install -g vpk --version 1.2.0
+        run: dotnet tool install -g vpk --version 1.2.161
 
       # Velopack's macOS bundle wants an .icns. Made here from the logo, with the Mac's own tools,
       # rather than a generated binary kept in the repository. release-build.yml does the same.
@@ -396,7 +600,7 @@ jobs:
           pack="$version-ci.${{ github.run_number }}"
           echo "Packaging $pack"
           for rid in osx-arm64 osx-x64; do
-            dotnet publish EveConsole.csproj -c Release -r $rid --self-contained true -o publish-$rid
+            dotnet publish EveConsole.csproj -c Release -r $rid --self-contained true -p:RestoreLockedMode=true -o publish-$rid
             # CFBundleVersion is numbers only to macOS: the run goes on as a fourth part there.
             sed -e "s/@VERSION@/$version.${{ github.run_number }}/" -e "s/@SHORT_VERSION@/$version/" packaging/macos/Info.plist > Info-$rid.plist
             vpk pack --packId EveConsole --packTitle "EVE Console" --packVersion $pack \
@@ -431,7 +635,7 @@ jobs:
       # install gets it, and the portable zip. Kept two weeks — a build to test, not a release.
       # Already compressed, so stored as is.
       - name: Mac build to try — Apple Silicon
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: EveConsole-osx-arm64
           path: |
@@ -441,7 +645,7 @@ jobs:
           compression-level: 0
 
       - name: Mac build to try — Intel
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: EveConsole-osx-x64
           path: |

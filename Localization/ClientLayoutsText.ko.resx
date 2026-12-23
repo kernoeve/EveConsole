@@ -64,6 +64,9 @@
   <data name="FullMonitor" xml:space="preserve">
     <value>작업 표시줄 영역을 포함해 모니터 전체 사용</value>
   </data>
+  <data name="FullMonitorNotHere" xml:space="preserve">
+    <value>이 데스크톱은 자체 작업 표시줄을 항상 모든 창 위에 두므로, 여기서는 레이아웃이 작업 표시줄 영역을 사용할 수 없습니다. Windows, KDE Plasma, Xfce에서는 사용할 수 있습니다.</value>
+  </data>
   <data name="LabelProfile" xml:space="preserve">
     <value>프로필</value>
   </data>
@@ -321,9 +324,6 @@
   <data name="NoticeNotFixed" xml:space="preserve">
     <value>{0}은(는) 고정 창 모드가 아니므로 그대로 두었습니다. 게임 설정에서 창 모드를 바꾸십시오.</value>
   </data>
-  <data name="NoticeInUse" xml:space="preserve">
-    <value>{0}: 로그인한 다른 캐릭터가 이 위치를 사용 중이라 제자리에 두었습니다.</value>
-  </data>
   <data name="NoticeNoPosition" xml:space="preserve">
     <value>{0}은(는) 로그인했지만 어느 그룹에도 없고, 해당 모니터에 비어 있는 클라이언트 위치도 없습니다. 클라이언트 위치에 추가하십시오.</value>
   </data>
@@ -332,6 +332,12 @@
   </data>
   <data name="NoticeDidNotHold" xml:space="preserve">
     <value>{0}은(는) 배치된 위치에 머물지 않아 적용을 누를 때까지 그대로 둡니다.</value>
+  </data>
+  <data name="NoticeSizeNotAllowed" xml:space="preserve">
+    <value>{0}은(는) 배치되었지만 크기가 {1}(으)로 유지되었습니다. 배치 위치는 {2}입니다. 창 관리자는 고정 창 클라이언트를 게임에서 설정한 해상도로 유지하므로, 게임의 디스플레이 설정에서 해상도를 {3}(으)로 바꾸십시오.</value>
+  </data>
+  <data name="NoticeSizeNotAllowedNoFit" xml:space="preserve">
+    <value>{0}은(는) 배치되었지만 크기가 {1}(으)로 유지되었습니다. 배치 위치는 {2}입니다. 창 관리자는 고정 창 클라이언트를 게임에서 설정한 해상도로 유지하는데, 이 위치에 맞는 게임 해상도가 없습니다. 위치를 더 크게 만드십시오.</value>
   </data>
   <data name="OtherDesktops" xml:space="preserve">
     <value>다른 데스크톱</value>

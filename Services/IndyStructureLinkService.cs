@@ -230,8 +230,8 @@ public class IndyStructureLinkService(IDbContextFactory<AppDbContext> dbFactory,
             .ToListAsync(ct);
 
         if (fitted.Count > 0)
-            return (fitted.Where(f => f.LocationFlag.StartsWith("RigSlot")).Select(f => f.TypeId).ToList(),
-                    fitted.Where(f => f.LocationFlag.StartsWith("ServiceSlot")).Select(f => f.TypeId).ToList());
+            return (fitted.Where(f => f.LocationFlag.StartsWith("RigSlot", StringComparison.Ordinal)).Select(f => f.TypeId).ToList(),
+                    fitted.Where(f => f.LocationFlag.StartsWith("ServiceSlot", StringComparison.Ordinal)).Select(f => f.TypeId).ToList());
 
         var hand = await db.StructureFittings.AsNoTracking()
             .Where(f => f.StructureId == realId && (f.Band == BandRig || f.Band == BandService))

@@ -428,7 +428,7 @@ public class WorklistInvRulesViewModel : ReactiveObject
     /// </summary>
     private async Task SaveAsync(InvRuleRow row)
     {
-        if (_pendingSaves.Remove(row.Id, out var inFlight)) inFlight.Cancel();
+        if (_pendingSaves.Remove(row.Id, out var inFlight)) inFlight.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         var cts = _pendingSaves[row.Id] = new CancellationTokenSource();
 
         try { await Task.Delay(500, cts.Token); }

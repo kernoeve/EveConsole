@@ -23,22 +23,29 @@ public sealed record ParsedItemLine(string Name, long Quantity, string Source);
 /// item is the appraisal's business, so a name that ends in a number stays whole here and the
 /// quantity is only split off once the whole line has failed to match.</para>
 /// </summary>
-public static class ItemListParser
+public static partial class ItemListParser
 {
     // "Name x20", "Name x 20", "Name × 20", "Name * 20"
-    private static readonly Regex QtyTrailingMarked = new(@"^\s*(.+?)\s*[x×*]\s*(\d[\d,.]*)\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    [GeneratedRegex(@"^\s*(.+?)\s*[x×*]\s*(\d[\d,.]*)\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase)]
+    private static partial Regex QtyTrailingMarked { get; }
     // "20 x Name", "20x Name", "20 Name"
-    private static readonly Regex QtyLeading        = new(@"^\s*(\d[\d,.]*)\s*(?:[x×*]\s*)?(.+?)\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    [GeneratedRegex(@"^\s*(\d[\d,.]*)\s*(?:[x×*]\s*)?(.+?)\s*$", RegexOptions.Compiled | RegexOptions.IgnoreCase)]
+    private static partial Regex QtyLeading { get; }
     // "Name 20"
-    private static readonly Regex QtyTrailingBare   = new(@"^\s*(.+?)\s+(\d[\d,.]*)\s*$", RegexOptions.Compiled);
+    [GeneratedRegex(@"^\s*(.+?)\s+(\d[\d,.]*)\s*$", RegexOptions.Compiled)]
+    private static partial Regex QtyTrailingBare { get; }
     // "[Vexor, PvE fit]": an EFT fit's header names the hull.
-    private static readonly Regex FitHeader         = new(@"^\s*\[\s*([^,\]]+?)\s*(?:,\s*(.*?))?\s*\]\s*$", RegexOptions.Compiled);
+    [GeneratedRegex(@"^\s*\[\s*([^,\]]+?)\s*(?:,\s*(.*?))?\s*\]\s*$", RegexOptions.Compiled)]
+    private static partial Regex FitHeader { get; }
     // Two or more spaces: a table whose tabs became spaces on the way.
-    private static readonly Regex SpaceRun          = new(@"[  ]{2,}", RegexOptions.Compiled);
+    [GeneratedRegex(@"[  ]{2,}", RegexOptions.Compiled)]
+    private static partial Regex SpaceRun { get; }
     // A whole number, with or without thousands groups: "34", "1,000", "1.000", "1 234". Not
     // "0.48" or "3,051.00" — volumes and prices are never counts.
-    private static readonly Regex WholeNumber       = new(@"^(?:\d{1,3}(?:[,.  ]\d{3})+|\d{1,15})$", RegexOptions.Compiled);
-    private static readonly Regex Spaces            = new(@"\s+", RegexOptions.Compiled);
+    [GeneratedRegex(@"^(?:\d{1,3}(?:[,.  ]\d{3})+|\d{1,15})$", RegexOptions.Compiled)]
+    private static partial Regex WholeNumber { get; }
+    [GeneratedRegex(@"\s+", RegexOptions.Compiled)]
+    private static partial Regex Spaces { get; }
 
     /// <summary>What a header row's first field says, so the row is passed over.</summary>
     private static readonly HashSet<string> Headers = new(StringComparer.OrdinalIgnoreCase)
@@ -58,7 +65,7 @@ public static class ItemListParser
         {
             var line = raw.TrimEnd();
             if (line.Trim().Length == 0) continue;
-            if (line.TrimStart().StartsWith("//")) continue;   // a comment, as fit tools allow
+            if (line.TrimStart().StartsWith("//", StringComparison.Ordinal)) continue;   // a comment, as fit tools allow
 
             // A fit header: the hull, once.
             var header = FitHeader.Match(line);

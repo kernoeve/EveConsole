@@ -138,7 +138,7 @@ public static class ParkCompareReport
                 ranked.Add(new RankedCost(c,
                     IsBest:    c.Buildable && c.Total == best,
                     OverBest:  c.Buildable && best > 0 ? (double)((c.Total - best) / best) : 0,
-                    IsFastest: c.Buildable && c.Seconds == fastest,
+                    IsFastest: c.Buildable && c.Seconds == fastest, // NOSONAR - fastest is the Min of these same values, so the fastest one matches exactly
                     SlowerBy:  c.Buildable && c.Seconds is { } s && fastest > 0 ? (s - fastest) / fastest : 0));
         }
         return ranked;
@@ -317,6 +317,9 @@ public static class ParkCompareReport
 
     // ── Tables, for a post ───────────────────────────────────────────────────
 
+    /// <summary>The four columns where a job is not done in a park.</summary>
+    private static readonly string[] NoCell = ["–", "", "–", ""];
+
     /// <summary>
     /// The summary as a monospaced table: the row names, then each group's four columns under the
     /// group's name, a bar between groups.
@@ -328,7 +331,7 @@ public static class ParkCompareReport
         var first = pivot.ByPark ? IndustryText.CompareColPark : IndustryText.CompareColJob;
 
         var cells = pivot.Rows.Select(r => r.Cells.SelectMany(c => c is null
-                        ? new[] { "–", "", "–", "" }
+                        ? NoCell
                         : new[] { c.TotalText, c.OverBestText, c.TimeText, c.SlowerText }).ToArray()).ToList();
 
         var titleWidth = Math.Max(MonoColumns.Width(first), pivot.Rows.Max(r => MonoColumns.Width(r.Title)));

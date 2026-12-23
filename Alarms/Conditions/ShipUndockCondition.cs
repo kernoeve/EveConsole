@@ -191,7 +191,7 @@ public sealed class ShipUndockCondition : IAlarmCondition
     internal static string? UpgradeConfig(string? json)
     {
         JsonElement config;
-        try { config = JsonDocument.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json).RootElement.Clone(); }
+        try { config = JsonElement.Parse(string.IsNullOrWhiteSpace(json) ? "{}" : json); }
         catch { return null; }
         if (config.ValueKind != JsonValueKind.Object) return null;
 
@@ -563,7 +563,7 @@ public sealed class ShipUndockCondition : IAlarmCondition
             {
                 var k = kinds.GetValueOrDefault(i.TypeId);
                 if (k is null || k.CategoryId != CategoryCharge || !groups.Contains(k.GroupId)) continue;
-                if (size is { } want && dogma[i.TypeId].FirstOrDefault(a => a.AttributeId == AttrChargeSize)?.Value is { } have && have != want) continue;
+                if (size is { } want && dogma[i.TypeId].FirstOrDefault(a => a.AttributeId == AttrChargeSize)?.Value is { } have && have != want) continue; // NOSONAR - charge size is a whole-number class code read from the SDE, compared as stored
                 units += i.Quantity;
             }
 

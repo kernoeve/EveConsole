@@ -24,7 +24,7 @@ namespace EveConsole.Services.Jabber;
 ///
 /// <para>On SQLite there is one process, so none of this runs: <see cref="ActsHere"/> is always true.</para>
 /// </summary>
-public sealed partial class JabberService
+public sealed partial class JabberService : IDisposable
 {
     /// <summary>
     /// How these look on the shared channel. ⚠️ JSON with a Kind, like everything else on it: a client of an older build
@@ -77,7 +77,7 @@ public sealed partial class JabberService
     /// <summary>Says something to every client. Nothing here is worth failing over: each has a slower way of finding out.</summary>
     private void Tell(string what)
     {
-        if (Relays) _ = signals!.PublishAsync(JsonSerializer.Serialize(new JabberSignal(SignalKind, what)));
+        if (Relays) _ = signals!.PublishAsync(JsonSerializer.Serialize(new JabberSignal(SignalKind, what)), CancellationToken.None);
     }
 
     // ── Becoming the worker, and stopping ─────────────────────────────────────
@@ -88,7 +88,7 @@ public sealed partial class JabberService
         try
         {
             _isWorker = true;
-            _watchRun?.Cancel();
+            if (_watchRun is { } watchRun) await watchRun.CancelAsync();
             ForgetWhatWasShown();
             await LoadAccountsAsync(ct);
 
@@ -103,6 +103,9 @@ public sealed partial class JabberService
                 // from this one as nothing new.
                 _liveVersion = DateTimeOffset.UtcNow.UtcTicks;
 
+                // A run left over from an earlier turn as worker is stopped first: replaced without that,
+                // its command loop and live writer would keep going beside the new ones.
+                if (_workerRun is { } previous) { await previous.CancelAsync(); previous.Dispose(); }
                 _workerRun = new CancellationTokenSource();
                 HookLiveWriter();
                 foreach (var session in Sessions) _liveDirty[session.Account.Id] = 0;
@@ -118,12 +121,23 @@ public sealed partial class JabberService
         }
     }
 
+    /// <summary>
+    /// The worker run, let go when the app's services are. <see cref="StopAsync"/> has normally stood it down and
+    /// cleared it already; this is for a process that ends without that.
+    /// </summary>
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _workerRun, null) is not { } run) return;
+        run.Cancel();
+        run.Dispose();
+    }
+
     /// <summary>The lease is gone: another process may connect at any moment, so these go now.</summary>
     public async Task StandDownAsync()
     {
         if (!_isWorker) return;
 
-        if (_workerRun is { } run) await run.CancelAsync();
+        if (_workerRun is { } run) { await run.CancelAsync(); run.Dispose(); }
         _workerRun = null;
 
         await Task.WhenAll(Sessions.Select(DisconnectHereAsync));
@@ -132,8 +146,8 @@ public sealed partial class JabberService
 
         try
         {
-            await using (var db = await dbFactory.CreateDbContextAsync())
-                await db.JabberLiveStates.ExecuteDeleteAsync();
+            await using (var db = await dbFactory.CreateDbContextAsync(CancellationToken.None))
+                await db.JabberLiveStates.ExecuteDeleteAsync(CancellationToken.None);
             foreach (var session in Sessions) Tell($"live|{session.Account.Id}");
         }
         catch (Exception e) { errors.Log(nameof(JabberService), "stand down", e); }
@@ -153,8 +167,8 @@ public sealed partial class JabberService
 
         foreach (var session in Sessions) await RefreshLiveAsync(session.Account.Id, ct);
 
-        _watchRun?.Cancel();
-        _watchRun = new CancellationTokenSource();
+        _watchRun?.Cancel(); // NOSONAR - cancelled and replaced with no await between, so nothing runs in the gap
+        _watchRun = new CancellationTokenSource(); // NOSONAR - StopAsync and BecomeWorkerAsync cancel it from other threads; a disposed one would throw there, and it holds no handle or timer
         _ = WatchWorkerAsync(_watchRun.Token);
     }
 
@@ -285,7 +299,7 @@ public sealed partial class JabberService
 
                 case "typeout" when _isWorker:
                     if (SessionOf(int.Parse(parts[1])) is { } writing)
-                        await SendTypingAsync(writing, parts[3], parts[2] == "1");
+                        await SendTypingAsync(writing, parts[3], parts[2] == "1", CancellationToken.None);
                     break;
 
                 case "unread":
@@ -338,10 +352,10 @@ public sealed partial class JabberService
 
         _ = Task.Run(async () =>
         {
-            await Task.Delay(200);
+            await Task.Delay(200, CancellationToken.None);
             Interlocked.Exchange(ref _quietMessageTold, 0);
             Tell("msg|0|0");
-        });
+        }, CancellationToken.None);
     }
 
     private async Task MessageSignalAsync(long id, bool sound)
@@ -358,8 +372,8 @@ public sealed partial class JabberService
             // Found by an earlier look, before this arrived. The message has been shown, but its sound has not.
             if (alreadyDelivered)
             {
-                await using var db = await dbFactory.CreateDbContextAsync();
-                if (await db.JabberMessages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id) is { } row) AlertArrived?.Invoke(row);
+                await using var db = await dbFactory.CreateDbContextAsync(CancellationToken.None);
+                if (await db.JabberMessages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id, CancellationToken.None) is { } row) AlertArrived?.Invoke(row);
             }
         }
 
@@ -658,9 +672,9 @@ public sealed partial class JabberService
     /// <summary>The same, from something that cannot wait for it.</summary>
     private void PostToWorker(int accountId, string kind, CommandArgs args) => _ = Task.Run(async () =>
     {
-        try { await PostToWorkerAsync(accountId, kind, args); }
+        try { await PostToWorkerAsync(accountId, kind, args, CancellationToken.None); }
         catch (Exception e) { errors.Log(nameof(JabberService), $"ask for {kind}", e); }
-    });
+    }, CancellationToken.None);
 
     /// <summary>
     /// Asks the worker and waits for its answer. Fails as if it had been tried here when it fails there.
@@ -766,6 +780,7 @@ public sealed partial class JabberService
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { error = "The background process is stopping."; }
         catch (Exception e) { error = e.Message; }
 
+        // The answer is written even when stopping, so whoever asked is not left waiting.
         try
         {
             var id = command.Id;
@@ -773,7 +788,7 @@ public sealed partial class JabberService
             await db.JabberCommands.Where(c => c.Id == id).ExecuteUpdateAsync(u => u
                 .SetProperty(c => c.State, CommandDone)
                 .SetProperty(c => c.Result, result)
-                .SetProperty(c => c.Error, error));
+                .SetProperty(c => c.Error, error), CancellationToken.None);
             Tell($"done|{id}");
         }
         catch (Exception e) { errors.Log(nameof(JabberService), "answer what was asked", e); }

@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Excluded from the app: EveConsole.csproj sits at the repo root and globs **/*.cs, and the
+       <Compile Remove="tools/**" /> there keeps this out of the shipped application. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>EveConsole.Tools.UiCheck</RootNamespace>
+    <AssemblyName>UiCheck</AssemblyName>
+    <NoWarn>$(NoWarn);CA1416</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\EveConsole.csproj" />
+    <ProjectReference Include="..\FakeEsi\FakeEsi.csproj" />
+    <ProjectReference Include="..\FakeVoice\FakeVoice.csproj" />
+  </ItemGroup>
+
+  <!-- The scripted IRC server of IrcCheck, for Group Chat on IRC (Chat.Irc.cs). -->
+  <ItemGroup>
+    <Compile Include="..\IrcCheck\FakeIrc.cs" Link="FakeIrc.cs" />
+  </ItemGroup>
+
+  <!-- ⚠️ As in StartupSmoke: VLC's Windows natives are copied by that package's own build targets,
+       and build assets do not flow through a project reference, so without this the app's libvlc
+       folder never reaches this output. Windows only; keep the version in step with
+       EveConsole.csproj. -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
+  </ItemGroup>
+
+</Project>

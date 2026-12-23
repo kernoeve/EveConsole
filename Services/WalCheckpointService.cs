@@ -27,6 +27,7 @@ namespace EveConsole.Services;
 /// A log that keeps growing despite this is telling you a reader is holding a snapshot open for
 /// minutes, which is a bug to find rather than a checkpoint to force.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its timer lives until the process exits.")]
 public class WalCheckpointService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
 {
     /// <summary>Often, because a PASSIVE checkpoint that has nothing to do is nearly free.</summary>
@@ -107,7 +108,7 @@ public class WalCheckpointService(IDbContextFactory<AppDbContext> dbFactory, App
             StatusText = $"WAL checkpoint: log {LastWalMb} MB";
 
             if (took >= SlowCheckpointMs)
-                errorLogger.Log(nameof(WalCheckpointService), "slow checkpoint",
+                errorLogger.Log(nameof(WalCheckpointService), "slow checkpoint", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                     $"A passive checkpoint took {took / 1000.0:N1}s with the log at {before} MB.");
 
             // ⚠️ Reported here rather than at commit, because the case that matters is the one
@@ -119,7 +120,7 @@ public class WalCheckpointService(IDbContextFactory<AppDbContext> dbFactory, App
             if (openFor >= TimeSpan.FromSeconds(30) && !_warnedTransaction)
             {
                 _warnedTransaction = true;
-                errorLogger.Log(nameof(WalCheckpointService), "transaction left open",
+                errorLogger.Log(nameof(WalCheckpointService), "transaction left open", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                     $"A write transaction has been open {openFor.TotalSeconds:N0}s. While it is, no " +
                     $"other write can proceed and the log cannot be reclaimed — the log is at " +
                     $"{LastWalMb} MB. In flight: " +
@@ -138,7 +139,7 @@ public class WalCheckpointService(IDbContextFactory<AppDbContext> dbFactory, App
             if (backlogMb >= BacklogAlarmMb && !_warned)
             {
                 _warned = true;
-                errorLogger.Log(nameof(WalCheckpointService), "write-ahead log not draining",
+                errorLogger.Log(nameof(WalCheckpointService), "write-ahead log not draining", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                     $"{backlogMb} MB is still in the log after a passive checkpoint " +
                     $"({copied:N0} of {pagesInLog:N0} pages copied, busy={busy}). The log cannot be " +
                     $"reused past the oldest snapshot still in use, so something is holding a read " +
@@ -174,7 +175,7 @@ public class WalCheckpointService(IDbContextFactory<AppDbContext> dbFactory, App
             await conn.OpenAsync(ct);
 
         await using var cmd = conn.CreateCommand();
-        cmd.CommandText = $"PRAGMA wal_checkpoint({mode})";
+        cmd.CommandText = $"PRAGMA wal_checkpoint({mode})"; // NOSONAR - the mode is PASSIVE or TRUNCATE from this class's own calls
 
         await using var reader = await cmd.ExecuteReaderAsync(ct);
         if (!await reader.ReadAsync(ct)) return (0, 0, 0);

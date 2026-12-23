@@ -161,8 +161,26 @@ public class HoboImportService
         await ImportRepackagedVolumesAsync(db, payloads["repackagedvolumes.json"], progress, ct);
         await ImportCompressibleTypesAsync(db, payloads["compressibletypes.json"], progress, ct);
 
+        Report(progress, SettingsText.ImportStageVerifying, SettingsText.ImportCheckingRowCounts, 0.99);
+        var (lost, warnings) = BulkImport.Compare(before, await BulkImport.CountAsync(db, tables, ct));
+        if (_busyWaits > 0)
+            warnings.Add($"Waited for the database {_busyWaits:N0} time(s): something else held SQLite's write lock past its " +
+                         "30 seconds. Each of those writes was made again and went through.");
+
+        if (lost.Count > 0)
+        {
+            await undo.RollbackAsync(CancellationToken.None);
+            foreach (var line in lost)
+                _errors.Log("HoboImport", "Verification", line); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
+            throw new ImportVerificationException("Hoboleaks", lost);
+        }
+
         // The revision alongside the timestamp, so the next check can say whether there is
         // anything new rather than only when we last asked.
+        //
+        // ⚠️ Only once the verification has passed. HoboBuildInfos is not among the tables the
+        // undo sets aside, so a row written before it stayed when the verification rolled the
+        // rest back (SQLite): the new revision recorded over the old data, and no update offered.
         db.ChangeTracker.AutoDetectChangesEnabled = true;
         var existing = await db.HoboBuildInfos.FindAsync([1], ct);
         var now = DateTimeOffset.UtcNow;
@@ -175,24 +193,10 @@ public class HoboImportService
         }
         await SqliteBusy.RetryAsync(() => db.SaveChangesAsync(ct), Waiting(progress, SettingsText.ImportStageVerifying, 0.99), ct);
 
-        Report(progress, SettingsText.ImportStageVerifying, SettingsText.ImportCheckingRowCounts, 0.99);
-        var (lost, warnings) = BulkImport.Compare(before, await BulkImport.CountAsync(db, tables, ct));
-        if (_busyWaits > 0)
-            warnings.Add($"Waited for the database {_busyWaits:N0} time(s): something else held SQLite's write lock past its " +
-                         "30 seconds. Each of those writes was made again and went through.");
-
-        if (lost.Count > 0)
-        {
-            await undo.RollbackAsync(CancellationToken.None);
-            foreach (var line in lost)
-                _errors.Log("HoboImport", "Verification", line);
-            throw new ImportVerificationException("Hoboleaks", lost);
-        }
-
         await undo.CommitAsync(ct);
 
         foreach (var line in warnings)
-            _errors.Log("HoboImport", "Verification", line);
+            _errors.Log("HoboImport", "Verification", line); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
 
         Report(progress, SettingsText.ImportStageDone, SettingsText.HoboImportComplete, 1.0);
         return warnings;
@@ -425,7 +429,7 @@ public class HoboImportService
         // Logged under the table's name rather than the stage's: the stage is shown to the person
         // importing, in their language, and the error log stays in English.
         if (saved == 0)
-            _errors.Log("HoboImport", db.Model.FindEntityType(typeof(T))?.GetTableName() ?? typeof(T).Name,
+            _errors.Log("HoboImport", db.Model.FindEntityType(typeof(T))?.GetTableName() ?? typeof(T).Name, // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 "Stored 0 rows: the file was downloaded and parsed to nothing.");
     }
 

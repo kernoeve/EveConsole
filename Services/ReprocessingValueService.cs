@@ -18,6 +18,19 @@ public class ReprocessingValueService(
     // NPC base 50% × Scrapmetal Processing V (×1.10)
     public const double GenItemYield = 0.55;
 
+    // ⚠️ Compressed gas is not reprocessed but decompressed back into its gas, a separate and much
+    // gentler process (the player's estimate, as MaterialSubstitutionService uses). It sits under
+    // Celestial, not Asteroid, so it used to fall through to the 55% scrapmetal rate, and its
+    // reprocessed value read about half its market price.
+    public const int    CompressedGasGroupId  = 4168;
+    public const double GasDecompressionYield = 0.95;
+
+    /// <summary>The best-case yield for something going in, by its group and category.</summary>
+    public static double YieldFor(int groupId, int categoryId) =>
+        groupId == CompressedGasGroupId ? GasDecompressionYield
+        : categoryId == OreIceCategoryId ? OreIceYield
+        : GenItemYield;
+
     public async Task RecalculateAllAsync(CancellationToken ct = default)
     {
         try
@@ -64,7 +77,7 @@ public class ReprocessingValueService(
 
                 var grpId  = groupIds.TryGetValue(typeId, out var gid) ? gid : 0;
                 var catId  = groupCategory.TryGetValue(grpId, out var cid) ? cid : 0;
-                double yield = catId == OreIceCategoryId ? OreIceYield : GenItemYield;
+                double yield = YieldFor(grpId, catId);
 
                 double perUnit = 0;
                 foreach (var mat in group)

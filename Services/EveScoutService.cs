@@ -15,6 +15,7 @@ namespace EveConsole.Services;
 /// stored: a wormhole closes within hours, and a list nobody refreshes would route pilots into
 /// holes that are gone.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class EveScoutService(
     IHttpClientFactory              httpFactory,
     IDbContextFactory<AppDbContext> dbFactory,
@@ -42,7 +43,7 @@ public sealed class EveScoutService(
     {
         if (_cts is not null) return;
         _cts     = new CancellationTokenSource();
-        _runTask = Task.Run(() => RunAsync(_cts.Token));
+        _runTask = Task.Run(() => RunAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -109,7 +110,7 @@ public sealed class EveScoutService(
         using var resp = await client.GetAsync("v2/public/signatures", ct);
         if (!resp.IsSuccessStatusCode)
         {
-            errors?.Log("EveScout", "poll", $"EVE-Scout answered {(int)resp.StatusCode}");
+            errors?.Log("EveScout", "poll", $"EVE-Scout answered {(int)resp.StatusCode}"); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
             LastRefused = (int)resp.StatusCode;
             return 0;
         }
@@ -180,7 +181,7 @@ public sealed class EveScoutService(
         using var resp = await client.GetAsync("v2/public/observations", ct);
         if (!resp.IsSuccessStatusCode)
         {
-            errors?.Log("EveScout", "storms", $"EVE-Scout answered {(int)resp.StatusCode}");
+            errors?.Log("EveScout", "storms", $"EVE-Scout answered {(int)resp.StatusCode}"); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
             return 0;
         }
         var list = await resp.Content.ReadFromJsonAsync<List<ObservationDto>>(ct) ?? [];

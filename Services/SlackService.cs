@@ -377,7 +377,7 @@ public class SlackService
             if (!IsOk(root))
             {
                 var err = Err(root);
-                _errors.Log("SlackService", $"chat.postMessage channel={channelId}", err ?? "unknown error");
+                _errors.Log("SlackService", $"chat.postMessage channel={channelId}", err ?? "unknown error"); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 return new SlackPostResult(false, null, null, err);
             }
             return new SlackPostResult(true, Str(root, "channel"), Str(root, "ts"), null);
@@ -442,7 +442,7 @@ public class SlackService
 
             // Webhook errors are plain words — invalid_payload, channel_not_found, no_service.
             var err = body.Length > 0 ? body : $"HTTP {(int)res.StatusCode}";
-            _errors.Log("SlackService", "incoming webhook", err);
+            _errors.Log("SlackService", "incoming webhook", err); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
             return new SlackPostResult(false, null, null, err);
         }
         catch (Exception ex)

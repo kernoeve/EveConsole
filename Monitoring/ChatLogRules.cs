@@ -29,7 +29,7 @@ namespace EveConsole.Monitoring;
 /// "Who is in Local" is genuinely not obtainable from these files.
 /// ─────────────────────────────────────────────────────────────────────────────
 /// </summary>
-public static class ChatLogRules
+public static partial class ChatLogRules
 {
     private const RegexOptions Opts =
         RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.ExplicitCapture;
@@ -39,18 +39,23 @@ public static class ChatLogRules
 
     /// <summary>"[ 2026.07.27 20:01:33 ] Sender > text". Sender is non-greedy so a
     /// "&gt;" inside the message body doesn't get treated as the separator.</summary>
-    private static readonly Regex MessageRx = new(
+    [GeneratedRegex(
         @"^\[\s*(?<ts>\d{4}\.\d{2}\.\d{2}\s+\d{2}:\d{2}:\d{2})\s*\]\s*(?<sender>.+?)\s*>\s?(?<text>.*)$",
-        Opts);
+        Opts)]
+    private static partial Regex MessageRx { get; }
 
-    private static readonly Regex ChannelIdRx   = new(@"^\s*Channel ID:\s*(?<v>.+?)\s*$",   Opts);
-    private static readonly Regex ChannelNameRx = new(@"^\s*Channel Name:\s*(?<v>.+?)\s*$", Opts);
-    private static readonly Regex ListenerRx    = new(@"^\s*Listener:\s*(?<v>.+?)\s*$",     Opts);
+    [GeneratedRegex(@"^\s*Channel ID:\s*(?<v>.+?)\s*$",   Opts)]
+    private static partial Regex ChannelIdRx { get; }
+    [GeneratedRegex(@"^\s*Channel Name:\s*(?<v>.+?)\s*$", Opts)]
+    private static partial Regex ChannelNameRx { get; }
+    [GeneratedRegex(@"^\s*Listener:\s*(?<v>.+?)\s*$",     Opts)]
+    private static partial Regex ListenerRx { get; }
 
     /// <summary>"Channel changed to Local : Jita" — the only system message that
     /// carries usable state, giving the character's current solar system.</summary>
-    private static readonly Regex ChannelChangedRx = new(
-        @"^Channel\s+changed\s+to\s+.+?\s*:\s*(?<system>.+?)\s*$", Opts);
+    [GeneratedRegex(
+        @"^Channel\s+changed\s+to\s+.+?\s*:\s*(?<system>.+?)\s*$", Opts)]
+    private static partial Regex ChannelChangedRx { get; }
 
     public sealed record ParsedMessage(
         DateTimeOffset? Timestamp,
@@ -69,9 +74,13 @@ public static class ChatLogRules
 
         // Trailing parts are date, time and (usually) character id. Channel names may
         // themselves contain underscores, so strip from the right.
-        var drop = 0;
-        if (parts.Length >= 3 && long.TryParse(parts[^1], out _)) drop = 3;
-        else if (parts.Length >= 2)                               drop = 2;
+        // ⚠️ Known by the date and time's own shape. A trailing number alone was once taken for the
+        // character id, so an older log without one ("Local_20261130_201500") kept its whole name
+        // as the channel, matched no channel named in Settings, and was never imported.
+        static bool Digits(string s, int n) => s.Length == n && s.All(char.IsAsciiDigit);
+        var drop = parts.Length >= 4 && Digits(parts[^3], 8) && Digits(parts[^2], 6) && long.TryParse(parts[^1], out _) ? 3
+                 : parts.Length >= 3 && Digits(parts[^2], 8) && Digits(parts[^1], 6) ? 2
+                 : 0;
 
         return drop > 0 && parts.Length > drop
             ? string.Join('_', parts[..^drop])

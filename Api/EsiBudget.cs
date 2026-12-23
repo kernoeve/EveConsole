@@ -86,7 +86,8 @@ public sealed record EsiBudgetSnapshot(
 /// below <see cref="StoppedBelow"/> they wait for the window to reset — where the client already
 /// stands everything down. A bucket under a fifth full is paced at its own refill rate.</para>
 /// </summary>
-public sealed class EsiBudget
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "One budget for the process (Shared): its gate lives until the process exits.")]
+public sealed partial class EsiBudget
 {
     /// <summary>The one budget: ESI's limits are the connection's, so there is one record of them.</summary>
     public static EsiBudget Shared { get; } = new();
@@ -142,7 +143,7 @@ public sealed class EsiBudget
     /// <summary>For tests: a budget of its own.</summary>
     internal EsiBudget() { }
 
-    public EsiGovernorLevel Level { get { lock (_lock) return LevelAt(DateTimeOffset.UtcNow); } }
+    public EsiGovernorLevel Level { get { lock (_lock) return LevelAt(DateTimeOffset.UtcNow); } } // NOSONAR - computed live so a reset window reads Normal; _level only remembers what LevelChanged last reported
 
     // ── Recording ───────────────────────────────────────────────────────────────
 
@@ -222,11 +223,13 @@ public sealed class EsiBudget
         if (change is { } c) LevelChanged?.Invoke(c.From, c.To, c.Why);
     }
 
+    [GeneratedRegex(@"^(?<n>\d+)\s*/\s*(?<w>\d+)\s*(?<u>[smhd])$")] private static partial Regex LimitShape { get; }
+
     /// <summary>"150/15m" — tokens per window; null when not that shape.</summary>
     internal static (int Tokens, TimeSpan Window)? ParseLimit(string? limit)
     {
         if (limit is null) return null;
-        var m = Regex.Match(limit.Trim(), @"^(?<n>\d+)\s*/\s*(?<w>\d+)\s*(?<u>[smhd])$");
+        var m = LimitShape.Match(limit.Trim());
         if (!m.Success) return null;
         var n = int.Parse(m.Groups["n"].Value, CultureInfo.InvariantCulture);
         var w = int.Parse(m.Groups["w"].Value, CultureInfo.InvariantCulture);

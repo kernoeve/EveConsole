@@ -334,7 +334,9 @@ public sealed class MumbleAclEditorVm : ReactiveObject, IDisposable
         _namesArrived = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         var arrived = _namesArrived.Task;
         await Task.Run(() => _client.AskRegisteredAsync([], [name], default));
-        await Task.WhenAny(arrived, Task.Delay(AnswerWithin));
+        // WaitAsync stops its timer as soon as the answer comes, where a raced Task.Delay runs on.
+        try { await arrived.WaitAsync(AnswerWithin); }
+        catch (TimeoutException) { /* no answer in time: the lookup below says what is known */ }
         return _client.RegisteredId(name);
     }
 
@@ -350,7 +352,9 @@ public sealed class MumbleAclEditorVm : ReactiveObject, IDisposable
         foreach (var vm in Entries)
         {
             var entry = vm.ToModel();
-            if (!entry.Inherited && vm.ForUser)
+            // ⚠️ A line that came with an id keeps it until its name is changed: a server need not know every id's name
+            // (someone unregistered), and looking up the "#11" shown for one would refuse to save the whole channel.
+            if (!entry.Inherited && vm.ForUser && vm.UserId is null)
             {
                 var name = vm.UserName.Trim();
                 if (name.Length == 0 || await IdOfAsync(name) is not { } id)
@@ -362,7 +366,7 @@ public sealed class MumbleAclEditorVm : ReactiveObject, IDisposable
                 entry.UserId = id;
                 entry.Group = "";
             }
-            else if (!entry.Inherited && entry.Group.Trim().Length == 0)
+            else if (!entry.Inherited && !vm.ForUser && entry.Group.Trim().Length == 0)
             {
                 SelectedEntry = vm;
                 StatusText = MumbleText.AclNoGroup;

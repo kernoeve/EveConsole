@@ -161,9 +161,12 @@ public static class RefineYield
     public const int    AsteroidCategoryId = 25;
     public const double Ore                = 0.906;
     public const double Scrapmetal         = 0.55;
+    public const double GasDecompression   = ReprocessingValueService.GasDecompressionYield;
 
-    public static double For(int categoryId) =>
-        categoryId == AsteroidCategoryId ? Ore : Scrapmetal;
+    /// <summary>Compressed gas is decompressed, not reprocessed: 95%, whatever its category.</summary>
+    public static double For(int groupId, int categoryId) =>
+        groupId == ReprocessingValueService.CompressedGasGroupId ? GasDecompression
+        : categoryId == AsteroidCategoryId ? Ore : Scrapmetal;
 
     public static long Apply(int baseQuantity, double rate) =>
         (long)Math.Floor(baseQuantity * rate);
@@ -457,12 +460,16 @@ public class ItemDisplayVm : ReactiveObject
 
 // ── Main ViewModel ────────────────────────────────────────────────────────────
 
-public class ItemBrowserViewModel : ReactiveObject, IDisposable
+public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 {
     private readonly AppDbContext _db;
 
     /// <summary>A copy of the tool closed: its database connection goes.</summary>
-    public void Dispose() => _db.Dispose();
+    public void Dispose()
+    {
+        _db.Dispose();
+        GC.SuppressFinalize(this);
+    }
     private readonly AppPreferencesService? _prefs;
 
     /// <summary>
@@ -473,7 +480,8 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     /// </summary>
     private readonly IDbContextFactory<AppDbContext>? _dbFactory;
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
-    private static readonly Regex _tagRegex = new(@"<[^>]+>", RegexOptions.Compiled);
+    [GeneratedRegex(@"<[^>]+>")]
+    private static partial Regex TagRegex { get; }
     private const int SkillCategoryId = 16;
 
     // requiredSkillN / requiredSkillNLevel dogma attribute ID pairs (N = 1..6)
@@ -741,9 +749,12 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
                     if (v > 0) market[p.TypeId] = v;
                 }
 
-            var contractPx = (await db.ContractPrices.AsNoTracking()
+            // Not used when Settings → Market says not to use contract prices in place of market ones.
+            var contractRule = await ContractPricing.RuleAsync(db, ct);
+            var contractPx = !contractRule.InPlaceOfMarket ? []
+                : (await db.ContractPrices.AsNoTracking()
                     .Where(c => priceIds.Contains(c.TypeId)).ToListAsync(ct))
-                .Select(cp => new { cp.TypeId, Price = ContractPricing.EffectivePrice(cp) })
+                .Select(cp => new { cp.TypeId, Price = ContractPricing.EffectivePrice(cp, contractRule) })
                 .Where(x => x.Price is > 0m)
                 .ToDictionary(x => x.TypeId, x => (double)x.Price!.Value);
 
@@ -752,7 +763,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
             // unresearched. Without this every BPC offer showed no estimate at all.
             var bpcPx = (await db.ContractBpcPrices.AsNoTracking()
                     .Where(b => priceIds.Contains(b.TypeId)).ToListAsync(ct))
-                .Select(b => new { b.TypeId, b.Me, Price = ContractPricing.EffectivePerRun(b) })
+                .Select(b => new { b.TypeId, b.Me, Price = ContractPricing.EffectivePerRun(b, contractRule) })
                 .Where(x => x.Price is > 0m)
                 .GroupBy(x => x.TypeId)
                 .ToDictionary(g => g.Key, g => (double)g.OrderBy(x => x.Me).First().Price!.Value);
@@ -1191,7 +1202,8 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     /// from the scope picker — so the previous item's rows are cleared before anything awaits.</summary>
     private async Task LoadAssetsAsync(int typeId)
     {
-        _assetsCts.Cancel();
+        _assetsCts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
+        _assetsCts.Dispose();
         _assetsCts = new CancellationTokenSource();
         var ct    = _assetsCts.Token;
         var scope = _assetScope;
@@ -1526,7 +1538,8 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     // series each. Sourced from the TypePriceSnapshots table for the selected type.
 
     private CancellationTokenSource _derivedCts = new();
-    private record DerivedRow(string Date, double? Market, double? Build, double? Contract, double? Reprocess);
+    private record DerivedRow(string Date, double? Market, double? Build, double? Contract, double? Reprocess,
+                              double? Acquisition);
     private List<DerivedRow> _allDerivedRows = [];
 
     private PeriodOption _selectedDerivedPeriod;
@@ -1678,9 +1691,9 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         {
             // The tree is built once and keeps its names, so it waits for them first (at once in
             // English). Its nodes carry the names shown; everything is found by id.
-            await SdeNames.EnsureLoadedAsync();
+            await SdeNames.EnsureLoadedAsync(CancellationToken.None);
 
-            var groups = await _db.SdeMarketGroups.AsNoTracking().ToListAsync();
+            var groups = await _db.SdeMarketGroups.AsNoTracking().ToListAsync(CancellationToken.None);
 
             // Everything published, market group or not. Search runs off this list, and
             // restricting it to items with a market group made a large class of real items
@@ -1690,7 +1703,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
             var allPublished = await _db.SdeTypes.AsNoTracking()
                 .Where(t => t.Published)
                 .Select(t => new TypeSummary(t.TypeId, t.Name, t.MarketGroupId))
-                .ToListAsync();
+                .ToListAsync(CancellationToken.None);
 
             _allTypes = allPublished;
 
@@ -1877,7 +1890,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     public async Task LoadQuickbarAsync()
     {
         if (_dbFactory is null) return;
-        try { await ShowQuickbarAsync(await ItemQuickbar.LoadAsync(_dbFactory)); }
+        try { await ShowQuickbarAsync(await ItemQuickbar.LoadAsync(_dbFactory, CancellationToken.None)); }
         catch (Exception ex) { Status = string.Format(CommonText.ErrorWithMessage, ex.Message); }
     }
 
@@ -1887,7 +1900,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         if (_dbFactory is null) return false;
         try
         {
-            var (root, changed) = await ItemQuickbar.ChangeAsync(_dbFactory, change);
+            var (root, changed) = await ItemQuickbar.ChangeAsync(_dbFactory, change, CancellationToken.None);
             await ShowQuickbarAsync(root);
             return changed;
         }
@@ -1905,12 +1918,12 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         var english = new Dictionary<int, string>();
         if (ids.Count > 0 && _dbFactory is not null)
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
+            await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
             english = await db.SdeTypes.AsNoTracking()
                 .Where(t => ids.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
+                .ToDictionaryAsync(t => t.TypeId, t => t.Name, CancellationToken.None);
         }
-        await SdeNames.EnsureLoadedAsync();
+        await SdeNames.EnsureLoadedAsync(CancellationToken.None);
 
         IEnumerable<QuickbarNodeVm> Nodes(IEnumerable<QuickbarEntry> entries)
             => entries.Select(e =>
@@ -2126,7 +2139,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     public async Task LoadHistoryRegionsAsync()
     {
         var regions = await _db.PriceHistoryRegions
-            .OrderBy(r => r.RegionName).ToListAsync();
+            .OrderBy(r => r.RegionName).ToListAsync(CancellationToken.None);
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -2147,7 +2160,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         var prevCts = _historyCts;
         _historyCts = new CancellationTokenSource();
         var ct = _historyCts.Token;
-        try { prevCts.Cancel(); prevCts.Dispose(); } catch { }
+        try { prevCts.Cancel(); prevCts.Dispose(); } catch { }   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
 
         var regionId = SelectedHistoryRegion.RegionId;
         var typeId   = SelectedItem.TypeId;
@@ -2187,7 +2200,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         if (_selectedPeriod.Days > 0)
         {
             var cutoff = DateTime.UtcNow.AddDays(-_selectedPeriod.Days).ToString("yyyy-MM-dd");
-            source = source.Where(r => string.Compare(r.Date, cutoff) >= 0);
+            source = source.Where(r => string.CompareOrdinal(r.Date, cutoff) >= 0);
         }
         var filtered = source.ToList();
 
@@ -2321,7 +2334,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         var prevCts = _derivedCts;
         _derivedCts = new CancellationTokenSource();
         var ct = _derivedCts.Token;
-        try { prevCts.Cancel(); prevCts.Dispose(); } catch { }
+        try { prevCts.Cancel(); prevCts.Dispose(); } catch { }   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
 
         var typeId = item.TypeId;
         IsLoadingDerived = true;
@@ -2361,7 +2374,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         using var conn = AppDb.Connect();
         conn.Open();
         using var cmd = conn.Command("""
-            SELECT "Date", "MarketValue", "BuildCost", "ContractPrice", "ReprocessValue"
+            SELECT "Date", "MarketValue", "BuildCost", "ContractPrice", "ReprocessValue", "AcquisitionCost"
             FROM "TypePriceSnapshots"
             WHERE "TypeId" = @typeId
             ORDER BY "Date"
@@ -2375,7 +2388,8 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
                 r.IsDBNull(1) ? null : r.GetDouble(1),
                 r.IsDBNull(2) ? null : r.GetDouble(2),
                 r.IsDBNull(3) ? null : r.GetDouble(3),
-                r.IsDBNull(4) ? null : r.GetDouble(4)));
+                r.IsDBNull(4) ? null : r.GetDouble(4),
+                r.IsDBNull(5) ? null : r.GetDouble(5)));
         }
         return rows;
     }
@@ -2421,6 +2435,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         var buildPts    = rows.Select(r => ToPoint(r, r.Build)).ToList();
         var contractPts  = rows.Select(r => ToPoint(r, r.Contract)).ToList();
         var reprocessPts = rows.Select(r => ToPoint(r, r.Reprocess)).ToList();
+        var acquirePts   = rows.Select(r => ToPoint(r, r.Acquisition)).ToList();
 
         static LineSeries<DateTimePoint> Line(string name, List<DateTimePoint> pts, SKColor c) => new()
         {
@@ -2441,6 +2456,8 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
             Line(AssetsText.SeriesBuild,    buildPts,    new SKColor(0xed, 0x7d, 0x31)),
             Line(AssetsText.SeriesContract, contractPts, new SKColor(0xf1, 0xc4, 0x0f)),
             Line(AssetsText.SeriesReprocessed, reprocessPts, new SKColor(0x1a, 0xbc, 0x9c)),
+            // Only on days we had bought some; the line gaps elsewhere.
+            Line(AssetsText.SeriesAcquisition, acquirePts, new SKColor(0xc0, 0x84, 0xfc)),
         ];
 
         DerivedXAxes =
@@ -2477,7 +2494,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         var prevCts = _itemCts;
         _itemCts = new CancellationTokenSource();
         var ct = _itemCts.Token;
-        try { prevCts.Cancel(); } catch { /* ignore */ }
+        try { prevCts.Cancel(); } catch { /* ignore */ }   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
 
         try
         {
@@ -2580,7 +2597,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
             {
                 TypeId           = typeId,
                 Name             = SdeNames.Type(typeId, type.Name),
-                Description      = _tagRegex.Replace(description, ""),
+                Description      = TagRegex.Replace(description, ""),
                 GroupPath        = groupPath,
                 VolumeText       = type.Volume > 0 ? $"{type.Volume:N2} m³" : "",
                 PortionSize      = type.PortionSize,
@@ -2606,7 +2623,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
             {
                 if (ct.IsCancellationRequested) return;
                 SelectedItem       = vm;
-                SelectedBpActivity = blueprintDetail?.Activities.FirstOrDefault();
+                SelectedBpActivity = blueprintDetail?.Activities is [var first, ..] ? first : null;
                 RequiredForLevel   = 1;
                 RebuildRequiredForGroups(); // always rebuild — RequiredForLevel may already have been 1
                 this.RaisePropertyChanged(nameof(HasItemsAtLevel1));
@@ -2644,13 +2661,13 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
                         && c.IsEnabled)
             .OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
             .Select(c => new { c.Id, c.LocationName, c.Method, c.LocationId })
-            .ToListAsync();
+            .ToListAsync(CancellationToken.None);
 
         // Each source named as Settings names it: a region or station left as picked in the
         // interface language. Own context: this runs alongside the tab loads, which use _db.
         Dictionary<long, string> places;
-        await using (var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync())
-            places = await MarketSourceNames.PlacesAsync(owned ?? _db, rows.Select(c => c.LocationId));
+        await using (var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(CancellationToken.None))
+            places = await MarketSourceNames.PlacesAsync(owned ?? _db, rows.Select(c => c.LocationId), CancellationToken.None);
         var configs = rows.Select(c => new MarketConfigOption
         {
             Id           = c.Id,
@@ -2687,7 +2704,8 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
     private async Task LoadOrdersAsync()
     {
         var cts  = new CancellationTokenSource();
-        _ordersCts.Cancel();
+        _ordersCts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
+        _ordersCts.Dispose();
         _ordersCts = cts;
         var ct = cts.Token;
 
@@ -2702,6 +2720,11 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         IsLoadingOrders = true;
         try
         {
+            // Own context: the next item's load (on _db) can start while this one is still
+            // running, and two operations at once on one context failed that item's load.
+            await using var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(ct);
+            var db = owned ?? _db;
+
             List<MarketRawOrder> orders;
             if (config.Id == AllSourcesId)
             {
@@ -2710,14 +2733,14 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
                 // can arrive twice and is collapsed by id. No overlap exists in the current
                 // configuration, but it costs one grouping to not depend on that.
                 var configIds = MarketConfigs.Where(c => c.Id != AllSourcesId).Select(c => c.Id).ToList();
-                orders = await _db.MarketRawOrders.AsNoTracking()
+                orders = await db.MarketRawOrders.AsNoTracking()
                     .Where(o => configIds.Contains(o.ConfigId) && o.TypeId == item.TypeId)
                     .ToListAsync(ct);
                 orders = orders.GroupBy(o => o.OrderId).Select(g => g.First()).ToList();
             }
             else
             {
-                orders = await _db.MarketRawOrders.AsNoTracking()
+                orders = await db.MarketRawOrders.AsNoTracking()
                     .Where(o => o.ConfigId == config.Id && o.TypeId == item.TypeId)
                     .ToListAsync(ct);
             }
@@ -2732,7 +2755,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
                 .Distinct().ToList();
 
             var stations = stationIds.Count > 0
-                ? await _db.SdeStations.AsNoTracking()
+                ? await db.SdeStations.AsNoTracking()
                     .Where(s => stationIds.Contains(s.StationId))
                     .Select(s => new { s.StationId, s.Name, s.Security })
                     .ToListAsync(ct)
@@ -2751,7 +2774,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
                 .Distinct().ToList();
 
             var structures = structureIds.Count > 0
-                ? await _db.EsiStructureNames.AsNoTracking()
+                ? await db.EsiStructureNames.AsNoTracking()
                     .Where(s => structureIds.Contains(s.StructureId))
                     .Select(s => new { s.StructureId, s.Name, s.SolarSystemId, s.Status })
                     .ToListAsync(ct)
@@ -2780,7 +2803,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
                 .Distinct().ToList();
 
             var systems = structureSystems.Count > 0
-                ? await _db.SdeSolarSystems.AsNoTracking()
+                ? await db.SdeSolarSystems.AsNoTracking()
                     .Where(s => structureSystems.Contains(s.SolarSystemId))
                     .Select(s => new { s.SolarSystemId, s.Name, s.Security })
                     .ToListAsync(ct)
@@ -2901,14 +2924,13 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         return _categoryNames;
     }
 
-    private static readonly System.Text.RegularExpressions.Regex _camelSplit =
-        new(@"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])",
-            System.Text.RegularExpressions.RegexOptions.Compiled);
+    [GeneratedRegex(@"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")]
+    private static partial Regex CamelSplit { get; }
 
     private static string PrettyName(string name)
     {
         if (string.IsNullOrEmpty(name)) return name;
-        var s = _camelSplit.Replace(name, " ");
+        var s = CamelSplit.Replace(name, " ");
         return char.ToUpper(s[0]) + s[1..];
     }
 
@@ -3056,7 +3078,7 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
         var reprocessedFrom = sourceRows
             .Select(x => new ReprocessSourceVm(
                 SdeNames.Type(x.SourceTypeId, x.Name), x.SourceTypeId, x.PortionSize, x.Quantity,
-                RefineYield.For(sourceCats.GetValueOrDefault(x.GroupId)),
+                RefineYield.For(x.GroupId, sourceCats.GetValueOrDefault(x.GroupId)),
                 sourceCats.GetValueOrDefault(x.GroupId) == RefineYield.AsteroidCategoryId))
             .OrderByDescending(x => x.Yield)
             .ThenBy(x => x.SourceName, StringComparer.CurrentCulture)
@@ -3064,12 +3086,12 @@ public class ItemBrowserViewModel : ReactiveObject, IDisposable
 
         // What this item itself yields. One rate for the whole section, because it is one item
         // going in — the caption says which and why.
-        var ownCategory = await _db.SdeTypes.AsNoTracking()
+        var own = await _db.SdeTypes.AsNoTracking()
             .Where(t => t.TypeId == typeId)
-            .Join(_db.SdeGroups, t => t.GroupId, g => g.GroupId, (t, g) => g.CategoryId)
+            .Join(_db.SdeGroups, t => t.GroupId, g => g.GroupId, (t, g) => new { t.GroupId, g.CategoryId })
             .FirstOrDefaultAsync(ct);
 
-        var ownRate = RefineYield.For(ownCategory);
+        var ownRate = RefineYield.For(own?.GroupId ?? 0, own?.CategoryId ?? 0);
 
         var reprocessedTo = (await _db.SdeTypeMaterials.AsNoTracking()
                 .Where(m => m.TypeId == typeId)

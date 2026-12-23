@@ -106,6 +106,7 @@ public class ZkillboardKillImportService
     /// rather than loaded and inspected — the only such row that could still be missing
     /// its seen timestamp is one from a failed submission, which self-corrects on the
     /// next retry (zKillboard answers "duplicate" and the flag is completed then).</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public static async Task MarkSeenOnZkbAsync(
         AppDbContext db, int killMailId, CancellationToken ct = default, KnownIds? known = null)
     {
@@ -132,6 +133,7 @@ public class ZkillboardKillImportService
     /// When <paramref name="known"/> is supplied, existence checks use it instead of
     /// per-call AnyAsync queries — see KnownIds remarks for when that trade-off is
     /// worth it.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<bool> ImportAsync(
         AppDbContext db,
         EsiKillMailFull full,
@@ -223,6 +225,7 @@ public class ZkillboardKillImportService
     /// does one, and returns the ones whose detail row was newly added: what the caller hands on
     /// (to where each pilot was last seen) once its save has gone through.
     /// </summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<IReadOnlyList<EsiKillMailFull>> ImportAsync(
         AppDbContext db,
         IEnumerable<(EsiKillMailFull Kill, string Hash)> kills,

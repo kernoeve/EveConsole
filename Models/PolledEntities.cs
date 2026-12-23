@@ -306,6 +306,10 @@ public class ContractPrice
     public decimal? Avg30Best   { get; set; }   // 30-day average of the daily-best per-unit price
     public int      ActiveCount { get; set; }   // # currently-active qualifying sell contracts
     public int      SampleDays  { get; set; }   // days in the last 30 that had ≥1 active contract
+    // Different contracts up at any time in the averaging period (Settings → Market, 30 days by
+    // default; the name predates the setting). Null on rows built before it was counted, which the
+    // minimum in ContractPricing lets through until the next rebuild.
+    public int?     ContractCount30 { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
@@ -335,6 +339,9 @@ public class ContractBpcPrice
 
     public int      ActiveCount { get; set; }
     public int      SampleDays  { get; set; }
+    // Different contracts for this copy and ME up at any time in the averaging period, as on
+    // ContractPrice. Null on rows built before it was counted.
+    public int?     ContractCount30 { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
 }
 
@@ -1237,7 +1244,24 @@ public class TypePriceSnapshot
     public double? BuildCost     { get; set; }        // BuildCosts.TotalCost
     public double? ContractPrice { get; set; }        // ContractPricing.EffectivePrice
     public double? ReprocessValue { get; set; }       // ReprocessingValues.Value (the ReprocessingItemValues set): a unit's materials, reprocessed, at the day's prices
+    public double? AcquisitionCost { get; set; }      // AcquisitionCosts.UnitCost: what our own purchases paid per unit over the period
     public DateTimeOffset ComputedAt { get; set; }
+}
+
+/// <summary>
+/// What we paid for an item: every unit our characters and corporations bought in the period
+/// (Settings → Market, 30 days by default), from market buys and single-type contracts, as total
+/// ISK over total units. Only for items we bought; rebuilt whole by <c>AcquisitionCosts</c>.
+/// </summary>
+public class AcquisitionCost
+{
+    public int    TypeId     { get; set; }   // key
+    public double UnitCost   { get; set; }   // TotalCost / Units
+    public long   Units      { get; set; }
+    public double TotalCost  { get; set; }
+    public int    Purchases  { get; set; }   // market transactions + contracts behind it
+    public int    Days       { get; set; }   // the period it was taken over
+    public DateTimeOffset UpdatedAt { get; set; }
 }
 
 // ── Order Tracker (user-entered outgoing orders) ────────────────────────────────

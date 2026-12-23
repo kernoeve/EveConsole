@@ -36,11 +36,12 @@ public static class TypeValuation
         // only where the market had no price rather than in preference to it: the market is the
         // better number when it exists, and mixing the two per type would make the total depend on
         // which source happened to answer.
+        // Not at all when Settings → Market says not to use contract prices in place of market ones.
         var unpriced = ids.Where(id => !prices.ContainsKey(id) || prices[id] <= 0).ToList();
-        if (unpriced.Count > 0)
+        if (unpriced.Count > 0 && ContractPricing.RuleOf(market).InPlaceOfMarket)
             foreach (var cp in await db.ContractPrices.AsNoTracking()
                          .Where(c => unpriced.Contains(c.TypeId)).ToListAsync(ct))
-                if (ContractPricing.EffectivePrice(cp) is { } effective && effective > 0)
+                if (ContractPricing.EffectivePrice(cp, ContractPricing.RuleOf(market)) is { } effective && effective > 0)
                     prices[cp.TypeId] = (double)effective;
 
         // ⚠️ A blueprint is priced as a copy, and this overrides both sources above rather than

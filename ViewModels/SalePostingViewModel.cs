@@ -90,11 +90,12 @@ internal static class SalePostFmt
 // Output format for the rendered posting text. Bold() wraps a section line in the format's
 // bold syntax; Post() runs whole-text substitutions (emoji placeholders, HTML line breaks,
 // plain-text markup stripping) over the finished block.
-internal sealed class OutputFormat
+internal sealed partial class OutputFormat
 {
     // Slack/Discord shortcode: colon-wrapped token, no spaces — matches only genuine :emoji:
     // macros (times like 14:30, http://, spaced ratios never match), so no escaping is needed.
-    private static readonly Regex Emoji = new(@":([a-z0-9_+\-]+):", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    [GeneratedRegex(@":([a-z0-9_+\-]+):", RegexOptions.IgnoreCase)]
+    private static partial Regex Emoji { get; }
     private const string Placeholder = "🔳";   // stand-in for a Slack/Discord icon in the preview
 
     public string Name { get; }
@@ -149,9 +150,10 @@ internal sealed class OutputFormat
     /// copied; anything that forgets prints raw tags at the reader. Here a format without colour
     /// returns the inner text, so the markup disappears whether anyone remembered it or not.</para>
     /// </summary>
-    private static readonly Regex ColorTag = new(
+    [GeneratedRegex(
         @"\[color=(#?[0-9a-fA-F]{6}(?:[0-9a-fA-F]{2})?)\](.*?)\[/color\]",
-        RegexOptions.IgnoreCase | RegexOptions.Singleline | RegexOptions.Compiled);
+        RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex ColorTag { get; }
 
     public string Finalize(string s) => _finalize(ColorTag.Replace(s, m => Color(m.Groups[1].Value, m.Groups[2].Value)));
     public List<DisplaySeg> ToDisplay(string s) => _toDisplay(s);
@@ -205,17 +207,30 @@ internal sealed class OutputFormat
         s.Replace("\r\n", "\n").Replace("\n", "<br>");
     private static string StripMarkup(string s)   // best-effort for Plain (unknown source format)
     {
-        s = Regex.Replace(s, @"<a\b[^>]*>(.*?)</a>", "$1", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        s = Regex.Replace(s, @"<[^>]+>", "");
-        s = Regex.Replace(s, @"\[url[^\]]*\](.*?)\[/url\]", "$1", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        s = Regex.Replace(s, @"\[/?[a-zA-Z0-9=#*]+\]", "");
-        s = Regex.Replace(s, @"\[([^\]]+)\]\(([^)]+)\)", "$1");   // [text](url) -> text
-        s = Regex.Replace(s, @"<[^>|]*\|([^>]*)>", "$1");         // <url|text>  -> text
+        s = PlainAnchor.Replace(s, "$1");
+        s = HtmlTag.Replace(s, "");
+        s = PlainUrlTag.Replace(s, "$1");
+        s = PlainBbTag.Replace(s, "");
+        s = PlainMdLink.Replace(s, "$1");      // [text](url) -> text
+        s = PlainSlackLink.Replace(s, "$1");   // <url|text>  -> text
         s = Emoji.Replace(s, "");
         s = s.Replace("**", "").Replace("__", "").Replace("~~", "")
              .Replace("*", "").Replace("_", "").Replace("~", "").Replace("`", "");
-        return Regex.Replace(s, @"[ \t]{2,}", " ");
+        return PlainBlanks.Replace(s, " ");
     }
+
+    [GeneratedRegex(@"<a\b[^>]*>(.*?)</a>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex PlainAnchor { get; }
+    [GeneratedRegex(@"\[url[^\]]*\](.*?)\[/url\]", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex PlainUrlTag { get; }
+    [GeneratedRegex(@"\[/?[a-zA-Z0-9=#*]+\]")]
+    private static partial Regex PlainBbTag { get; }
+    [GeneratedRegex(@"\[([^\]]+)\]\(([^)]+)\)")]
+    private static partial Regex PlainMdLink { get; }
+    [GeneratedRegex(@"<[^>|]*\|([^>]*)>")]
+    private static partial Regex PlainSlackLink { get; }
+    [GeneratedRegex(@"[ \t]{2,}")]
+    private static partial Regex PlainBlanks { get; }
 
     // ── display-side parsing (markup -> styled segments) ──
     private static string EmojiPh(string s) => Emoji.Replace(s, Placeholder);
@@ -223,10 +238,12 @@ internal sealed class OutputFormat
     private sealed record InlineRule(Regex Re, SegStyle Style, int TextGroup, bool Recurse);
 
     private static Regex R(string p, bool singleline = false) =>
-        new(p, RegexOptions.IgnoreCase | RegexOptions.Compiled | (singleline ? RegexOptions.Singleline : RegexOptions.None));
+        new(p, RegexOptions.IgnoreCase | RegexOptions.Compiled | (singleline ? RegexOptions.Singleline : RegexOptions.None)); // NOSONAR - fixed patterns of this class, run over the user's own short post text
 
-    private static readonly Regex HtmlTag = new(@"<[^>]+>", RegexOptions.Compiled);
-    private static readonly Regex BbTag   = new(@"\[/?[^\]]+\]", RegexOptions.Compiled);
+    [GeneratedRegex(@"<[^>]+>")]
+    private static partial Regex HtmlTag { get; }
+    [GeneratedRegex(@"\[/?[^\]]+\]")]
+    private static partial Regex BbTag { get; }
 
     // Per-format inline rules — multi-char delimiters listed before single-char so they win ties.
     // Underline is intentionally absent where the platform lacks it (Markdown has no underline
@@ -315,24 +332,36 @@ internal sealed class OutputFormat
     // Block-level list markup -> bullet/plain lines (best-effort; numbered HTML/BBCode become bullets).
     private static string HtmlLists(string s)
     {
-        s = Regex.Replace(s, @"<li[^>]*>(.*?)</li>", "• $1\n", RegexOptions.IgnoreCase | RegexOptions.Singleline);
-        s = Regex.Replace(s, @"</?[uo]l[^>]*>", "\n", RegexOptions.IgnoreCase);
+        s = HtmlListItem.Replace(s, "• $1\n");
+        s = HtmlListTag.Replace(s, "\n");
         return s;
     }
+    [GeneratedRegex(@"<li[^>]*>(.*?)</li>", RegexOptions.IgnoreCase | RegexOptions.Singleline)]
+    private static partial Regex HtmlListItem { get; }
+    [GeneratedRegex(@"</?[uo]l[^>]*>", RegexOptions.IgnoreCase)]
+    private static partial Regex HtmlListTag { get; }
     private static string BbLists(string s)
     {
-        s = Regex.Replace(s, @"\[\*\][ \t]*", "\n• ", RegexOptions.IgnoreCase);
-        s = Regex.Replace(s, @"\[/?list[^\]]*\]", "", RegexOptions.IgnoreCase);
+        s = BbListItem.Replace(s, "\n• ");
+        s = BbListTag.Replace(s, "");
         return s;
     }
-    private static string MdLists(string s) => Regex.Replace(s, @"(?m)^[ \t]*[-*+][ \t]+", "• ");
+    [GeneratedRegex(@"\[\*\][ \t]*", RegexOptions.IgnoreCase)]
+    private static partial Regex BbListItem { get; }
+    [GeneratedRegex(@"\[/?list[^\]]*\]", RegexOptions.IgnoreCase)]
+    private static partial Regex BbListTag { get; }
+    private static string MdLists(string s) => MdListItem.Replace(s, "• ");
+    [GeneratedRegex(@"(?m)^[ \t]*[-*+][ \t]+")]
+    private static partial Regex MdListItem { get; }
 
     private static List<DisplaySeg> HtmlDisplay(string s)
     {
         s = HtmlLists(s);
-        s = Regex.Replace(s, @"<br\s*/?>\r?\n?", "\n", RegexOptions.IgnoreCase);   // fixes double-spacing
+        s = HtmlBreak.Replace(s, "\n");   // fixes double-spacing
         return Tokenize(s, HtmlRules, t => HtmlTag.Replace(t, ""));
     }
+    [GeneratedRegex(@"<br\s*/?>\r?\n?", RegexOptions.IgnoreCase)]
+    private static partial Regex HtmlBreak { get; }
 
     public static readonly OutputFormat[] All =
     [
@@ -426,7 +455,10 @@ internal sealed class OutputFormat
     }
 
     private static string RestoreEmojis(string s, List<string> emojis) =>
-        emojis.Count == 0 ? s : Regex.Replace(s, "(\\d+)", m => emojis[int.Parse(m.Groups[1].Value)]);
+        emojis.Count == 0 ? s : EmojiIndex.Replace(s, m => emojis[int.Parse(m.Groups[1].Value)]);
+
+    [GeneratedRegex("(\\d+)")]
+    private static partial Regex EmojiIndex { get; }
 
     private static void WalkSlackBlock(string text, SegStyle inherited, List<string> emojis, List<object> o)
     {
@@ -977,10 +1009,14 @@ public class SalePostingItemRow : ReactiveObject
 }
 
 // ── Window view-model ───────────────────────────────────────────────────────────
-public class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
+public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
 {
     private readonly ToolLife _life = new();
-    public void Dispose() => _life.Dispose();
+    public void Dispose()
+    {
+        _life.Dispose();
+        GC.SuppressFinalize(this);
+    }
 
     /// <summary>Set the first time this tool is opened; until then its refresh timer is a
     /// no-op. See IPeriodicRefresh.</summary>
@@ -992,6 +1028,9 @@ public class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
     private readonly SlackService?      _slack;
     private readonly ExportFormatSettings? _exportFormat;
 
+    // ⚠️ Replaced, never changed in place, like each row's Sections and AllItems. A refresh awaits
+    // between postings while it walks this list, and adding or deleting a posting in the meantime
+    // changed the list under it: "Collection was modified" from the minute tick (#269).
     private List<SalePostingRow> _allPostings = [];
 
     public ObservableCollection<object> GridRows { get; } = [];
@@ -1216,10 +1255,23 @@ public class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
         }
     }
 
+    /// <summary>
+    /// Prices every posting again. ⚠️ Runs on the minute tick as well as the Refresh button, and
+    /// awaits between postings, so a posting can be added or deleted while it runs: it walks the list
+    /// as it stood when it started, and a failure goes to the status
+    /// line rather than out of a task nobody awaits.
+    /// </summary>
     private async Task RefreshAllAsync()
     {
-        foreach (var pr in _allPostings) await ComputePostingAsync(pr);
-        StatusText = "";
+        try
+        {
+            foreach (var pr in _allPostings) await ComputePostingAsync(pr);
+            StatusText = "";
+        }
+        catch (Exception ex)
+        {
+            StatusText = string.Format(SalesText.StatusLoadFailed, ex.Message);
+        }
     }
 
     private async Task ComputePostingAsync(SalePostingRow pr)
@@ -1325,11 +1377,14 @@ public class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
             // and the real "Post to Slack" button re-renders independently of this copy text, so
             // dropping it here doesn't touch either.
             var clipboardText = _selectedFormat == "Slack"
-                ? Regex.Replace(clip, "</?u>", "", RegexOptions.IgnoreCase)
+                ? UnderlineTag.Replace(clip, "")
                 : clip;
             RenderedBlocks.Add(new RenderedBlock($"{post.Name}  ·  {PostBlockRow.TypeLabel(post.PostType)}", clipboardText, segs));
         }
     }
+
+    [GeneratedRegex("</?u>", RegexOptions.IgnoreCase)]
+    private static partial Regex UnderlineTag { get; }
 
     // ── Slack ────────────────────────────────────────────────────────────────
     // The post button only shows once a token and a Sale Posting channel are configured.
@@ -1585,8 +1640,8 @@ public class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
         var model = await _svc.AddPostingAsync(r);
         await _svc.ReplacePostsAsync(model.Id, r.Posts);
         var row = MakePostingRow(model);
-        _allPostings.Add(row);
-        _allPostings = _allPostings.OrderBy(p => p.PostingName, StringComparer.OrdinalIgnoreCase).ToList();
+        _allPostings = _allPostings.Append(row)
+            .OrderBy(p => p.PostingName, StringComparer.OrdinalIgnoreCase).ToList();
         RebuildGridRows();
         SyncPostings();
     }
@@ -1620,7 +1675,7 @@ public class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
     private async Task DeletePostingAsync(SalePostingRow row)
     {
         await _svc.DeletePostingAsync(row.PostingId);
-        _allPostings.Remove(row);
+        _allPostings = _allPostings.Where(p => p != row).ToList();
         RebuildGridRows();
         SyncPostings();
         if (_selectedPostingForTab == row) SelectedPostingForTab = null;

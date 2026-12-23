@@ -28,7 +28,7 @@ namespace EveConsole.Services.Irc;
 ///
 /// <para>On SQLite there is one process, so none of this runs: <see cref="ActsHere"/> is always true.</para>
 /// </summary>
-public sealed partial class IrcService
+public sealed partial class IrcService : IDisposable
 {
     /// <summary>
     /// How these look on the shared channel. ⚠️ JSON with a Kind, like everything else on it: a client of an older build
@@ -76,7 +76,7 @@ public sealed partial class IrcService
 
     private void Tell(string what, int server = 0, long id = 0, string conversation = "", string nick = "", bool on = false)
     {
-        if (Relays) _ = signals!.PublishAsync(JsonSerializer.Serialize(new IrcSignal(SignalKind, what, server, id, conversation, nick, on)));
+        if (Relays) _ = signals!.PublishAsync(JsonSerializer.Serialize(new IrcSignal(SignalKind, what, server, id, conversation, nick, on)), CancellationToken.None);
     }
 
     // ── Becoming the worker, and stopping ─────────────────────────────────────
@@ -87,7 +87,7 @@ public sealed partial class IrcService
         try
         {
             _isWorker = true;
-            _watchRun?.Cancel();
+            if (_watchRun is { } watchRun) await watchRun.CancelAsync();
             ForgetWhatWasShown();
             await LoadServersAsync(ct);
 
@@ -102,6 +102,9 @@ public sealed partial class IrcService
                 // from this one as nothing new.
                 _liveVersion = DateTimeOffset.UtcNow.UtcTicks;
 
+                // A run left over from an earlier turn as worker is stopped first: replaced without that,
+                // its command loop and live writer would keep going beside the new ones.
+                if (_workerRun is { } previous) { await previous.CancelAsync(); previous.Dispose(); }
                 _workerRun = new CancellationTokenSource();
                 HookLiveWriter();
                 foreach (var session in Sessions) _liveDirty[session.Server.Id] = 0;
@@ -117,12 +120,23 @@ public sealed partial class IrcService
         }
     }
 
+    /// <summary>
+    /// The worker run, let go when the app's services are. <see cref="StopAsync"/> has normally stood it down and
+    /// cleared it already; this is for a process that ends without that.
+    /// </summary>
+    public void Dispose()
+    {
+        if (Interlocked.Exchange(ref _workerRun, null) is not { } run) return;
+        run.Cancel();
+        run.Dispose();
+    }
+
     /// <summary>The lease is gone: another process may connect at any moment, so these go now.</summary>
     public async Task StandDownAsync()
     {
         if (!_isWorker) return;
 
-        if (_workerRun is { } run) await run.CancelAsync();
+        if (_workerRun is { } run) { await run.CancelAsync(); run.Dispose(); }
         _workerRun = null;
 
         await Task.WhenAll(Sessions.Select(DisconnectHereAsync));
@@ -131,8 +145,8 @@ public sealed partial class IrcService
 
         try
         {
-            await using (var db = await dbFactory.CreateDbContextAsync())
-                await db.IrcLiveStates.ExecuteDeleteAsync();
+            await using (var db = await dbFactory.CreateDbContextAsync(CancellationToken.None))
+                await db.IrcLiveStates.ExecuteDeleteAsync(CancellationToken.None);
             foreach (var session in Sessions) Tell("live", session.Server.Id);
         }
         catch (Exception e) { errors.Log(nameof(IrcService), "stand down", e); }
@@ -152,8 +166,8 @@ public sealed partial class IrcService
 
         foreach (var session in Sessions) await RefreshLiveAsync(session.Server.Id, ct);
 
-        _watchRun?.Cancel();
-        _watchRun = new CancellationTokenSource();
+        _watchRun?.Cancel(); // NOSONAR - cancelled and replaced with no await between, so nothing runs in the gap
+        _watchRun = new CancellationTokenSource(); // NOSONAR - StopAsync and BecomeWorkerAsync cancel it from other threads; a disposed one would throw there, and it holds no handle or timer
         _ = WatchWorkerAsync(_watchRun.Token);
     }
 
@@ -298,7 +312,7 @@ public sealed partial class IrcService
                     break;
 
                 case "typeout" when _isWorker:
-                    if (SessionOf(signal.Server) is { } writing) await SendTypingAsync(writing, signal.Conversation, signal.On);
+                    if (SessionOf(signal.Server) is { } writing) await SendTypingAsync(writing, signal.Conversation, signal.On, CancellationToken.None);
                     break;
 
                 case "unread":
@@ -351,10 +365,10 @@ public sealed partial class IrcService
 
         _ = Task.Run(async () =>
         {
-            await Task.Delay(200);
+            await Task.Delay(200, CancellationToken.None);
             Interlocked.Exchange(ref _quietMessageTold, 0);
             Tell("msg");
-        });
+        }, CancellationToken.None);
     }
 
     private async Task MessageSignalAsync(long id, bool sound)
@@ -371,8 +385,8 @@ public sealed partial class IrcService
             // Found by an earlier look, before this arrived. The message has been shown, but its sound has not.
             if (alreadyDelivered)
             {
-                await using var db = await dbFactory.CreateDbContextAsync();
-                if (await db.IrcMessages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id) is { } row) AlertArrived?.Invoke(row);
+                await using var db = await dbFactory.CreateDbContextAsync(CancellationToken.None);
+                if (await db.IrcMessages.AsNoTracking().FirstOrDefaultAsync(m => m.Id == id, CancellationToken.None) is { } row) AlertArrived?.Invoke(row);
             }
         }
 
@@ -715,24 +729,24 @@ public sealed partial class IrcService
     /// </summary>
     private void PostToWorker(int serverId, string kind, CommandArgs args)
     {
-        var turn = _addGate.WaitAsync();
+        var turn = _addGate.WaitAsync(CancellationToken.None);
         _ = Task.Run(async () =>
         {
             await turn;
             try
             {
-                await using var db = await dbFactory.CreateDbContextAsync();
+                await using var db = await dbFactory.CreateDbContextAsync(CancellationToken.None);
                 db.IrcCommands.Add(new IrcCommand
                 {
                     ServerId = serverId, Kind = kind, Args = JsonSerializer.Serialize(args),
                     CreatedUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
                 });
-                await db.SaveChangesAsync();
+                await db.SaveChangesAsync(CancellationToken.None);
                 Tell("cmd");
             }
             catch (Exception e) { errors.Log(nameof(IrcService), $"ask for {kind}", e); }
             finally { _addGate.Release(); }
-        });
+        }, CancellationToken.None);
     }
 
     /// <summary>
@@ -840,6 +854,7 @@ public sealed partial class IrcService
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { error = "The background process is stopping."; }
         catch (Exception e) { error = e.Message; }
 
+        // The answer is written even when stopping, so whoever asked is not left waiting.
         try
         {
             var id = command.Id;
@@ -847,7 +862,7 @@ public sealed partial class IrcService
             await db.IrcCommands.Where(c => c.Id == id).ExecuteUpdateAsync(u => u
                 .SetProperty(c => c.State, CommandDone)
                 .SetProperty(c => c.Result, result)
-                .SetProperty(c => c.Error, error));
+                .SetProperty(c => c.Error, error), CancellationToken.None);
             Tell("done", id: id);
         }
         catch (Exception e) { errors.Log(nameof(IrcService), "answer what was asked", e); }

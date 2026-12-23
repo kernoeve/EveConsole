@@ -9,7 +9,7 @@ namespace EveConsole.Views;
 /// <summary>
 /// TextBlock that understands Eve Online colour markup: &lt;color='0xAARRGGBB'&gt;…&lt;/color&gt;
 /// </summary>
-public class ColorTagTextBlock : TextBlock
+public partial class ColorTagTextBlock : TextBlock
 {
     public static readonly StyledProperty<string?> TaggedTextProperty =
         AvaloniaProperty.Register<ColorTagTextBlock, string?>(nameof(TaggedText));
@@ -21,14 +21,14 @@ public class ColorTagTextBlock : TextBlock
     }
 
     // Matches <color='0xAARRGGBB'> or <color=0xAARRGGBB> (with or without quotes)
-    private static readonly Regex _colorOpen =
-        new(@"<color='?0x([0-9A-Fa-f]{6,8})'?>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    [GeneratedRegex(@"<color='?0x([0-9A-Fa-f]{6,8})'?>", RegexOptions.IgnoreCase)]
+    private static partial Regex ColorOpen { get; }
 
-    private static readonly Regex _colorClose =
-        new(@"</color>", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    [GeneratedRegex(@"</color>", RegexOptions.IgnoreCase)]
+    private static partial Regex ColorClose { get; }
 
-    private static readonly Regex _anyTag =
-        new(@"<[^>]+>", RegexOptions.Compiled);
+    [GeneratedRegex(@"<[^>]+>")]
+    private static partial Regex AnyTag { get; }
 
     static ColorTagTextBlock()
     {
@@ -46,15 +46,15 @@ public class ColorTagTextBlock : TextBlock
         if (!raw.Contains("<color", StringComparison.OrdinalIgnoreCase))
         {
             // No colour tags — strip any stray markup and display as plain text
-            Inlines?.Add(new Run(_anyTag.Replace(raw, "")));
+            Inlines?.Add(new Run(AnyTag.Replace(raw, "")));
             return;
         }
 
         // Merge open/close matches sorted by position
         var events = new List<(int Index, int Length, bool IsOpen, string Hex)>();
-        foreach (Match m in _colorOpen.Matches(raw))
+        foreach (Match m in ColorOpen.Matches(raw))
             events.Add((m.Index, m.Length, true, m.Groups[1].Value));
-        foreach (Match m in _colorClose.Matches(raw))
+        foreach (Match m in ColorClose.Matches(raw))
             events.Add((m.Index, m.Length, false, ""));
         events.Sort((a, b) => a.Index.CompareTo(b.Index));
 

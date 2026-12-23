@@ -18,6 +18,19 @@ public enum SecretProtection
     None,
 }
 
+/// <summary>Why a protected secret could not be read back (<see cref="SecretStore.WhyUnreadable"/>).</summary>
+public enum SecretUnreadable
+{
+    /// <summary>Nothing is wrong: it isn't protected, or it was read.</summary>
+    None,
+    /// <summary>It is in the desktop keyring, and no keyring answers in this session.</summary>
+    NoKeyring,
+    /// <summary>A keyring answers, but didn't give it: locked, the unlock refused, or the entry gone.</summary>
+    KeyringDidNotGiveIt,
+    /// <summary>Protected for another account or another computer (Windows or the macOS Keychain), or another system.</summary>
+    ProtectedElsewhere,
+}
+
 /// <summary>
 /// Keeps the database password out of config.json.
 ///
@@ -47,11 +60,18 @@ public static class SecretStore
     // Identifies this app's entries in the keyring. The attribute pair is the lookup key.
     private const string KeyringService = "eveconsole";
 
-    /// <summary>What protection this machine can actually provide.</summary>
+    /// <summary>
+    /// What protection this machine can actually provide.
+    ///
+    /// <para>⚠️ On Linux, a keyring that answers, not just secret-tool being installed: the tool
+    /// ships with libsecret on most desktops, including ones where no keyring runs (a minimal
+    /// window manager, or a desktop other than the one the keyring came with). There, a password
+    /// is kept as typed, and the settings screen must not say it is protected.</para>
+    /// </summary>
     public static SecretProtection Available =>
         OperatingSystem.IsWindows()  ? SecretProtection.Dpapi
         : OperatingSystem.IsMacOS()  ? HasSecurityTool() ? SecretProtection.Keychain : SecretProtection.None
-        : HasSecretTool()            ? SecretProtection.LibSecret
+        : HasSecretTool() && KeyringAnswers() ? SecretProtection.LibSecret
                                      : SecretProtection.None;
 
     /// <summary>A sentence for the settings screen, in the terms a user cares about.</summary>
@@ -141,6 +161,23 @@ public static class SecretStore
         return stored;
     }
 
+    /// <summary>
+    /// Why a protected secret that <see cref="Unprotect"/> could not read can't be read, so the
+    /// user can be told what to do rather than meeting whatever fails for want of it. Asks
+    /// nothing of the secret itself, so no keyring prompt comes of it.
+    /// </summary>
+    public static SecretUnreadable WhyUnreadable(string? stored)
+    {
+        if (!IsProtected(stored)) return SecretUnreadable.None;
+        if (stored!.StartsWith(LibSecretPrefix, StringComparison.Ordinal))
+            return !OperatingSystem.IsLinux() ? SecretUnreadable.ProtectedElsewhere
+                : HasSecretTool() && KeyringAnswers(fresh: true) ? SecretUnreadable.KeyringDidNotGiveIt
+                : SecretUnreadable.NoKeyring;
+        // A DPAPI blob belongs to one Windows account on one machine, and a Keychain item to one
+        // Mac's keychain: read nowhere else, and on their own machine only by that account.
+        return SecretUnreadable.ProtectedElsewhere;
+    }
+
     /// <summary>True when the stored form is actually protected rather than the raw value.</summary>
     public static bool IsProtected(string? stored) =>
         stored is not null
@@ -157,14 +194,26 @@ public static class SecretStore
 
     private static bool? _hasSecretTool;
 
+    // ⚠️ By full path, never by bare name: the tool is handed the database password on stdin,
+    // and a bare name runs whatever "secret-tool" comes first on PATH. These are where
+    // distributions install it (NixOS keeps system packages under /run/current-system).
+    private static readonly string[] SecretToolPaths =
+    [
+        "/usr/bin/secret-tool", "/bin/secret-tool", "/usr/local/bin/secret-tool",
+        "/run/current-system/sw/bin/secret-tool",
+    ];
+
+    private static readonly Lazy<string?> SecretTool =
+        new(() => OperatingSystem.IsWindows() ? null : SecretToolPaths.FirstOrDefault(File.Exists));
+
     private static bool HasSecretTool()
     {
         if (_hasSecretTool is { } known) return known;
-        if (OperatingSystem.IsWindows()) return (_hasSecretTool = false).Value;
+        if (SecretTool.Value is not { } tool) return (_hasSecretTool = false).Value;
 
         try
         {
-            using var proc = Process.Start(new ProcessStartInfo("secret-tool")
+            using var proc = Process.Start(new ProcessStartInfo(tool)
             {
                 RedirectStandardOutput = true,
                 RedirectStandardError  = true,
@@ -178,9 +227,64 @@ public static class SecretStore
         catch { return (_hasSecretTool = false).Value; }
     }
 
+    private static bool? _keyringAnswers;
+    private static DateTime _keyringAskedAt;
+
+    /// <summary>
+    /// Whether a keyring answers on the session bus (org.freedesktop.secrets: GNOME Keyring, KDE
+    /// Wallet, KeePassXC and others). Asked with a search that matches nothing, which reads no
+    /// secret and so never prompts: it succeeds whenever a keyring answers, and fails with "not
+    /// provided by any .service files" when none does. Remembered briefly, as the settings screen
+    /// asks often; <paramref name="fresh"/> asks again, for "Try again".
+    /// </summary>
+    private static bool KeyringAnswers(bool fresh = false)
+    {
+        if (!fresh && _keyringAnswers is { } known && DateTime.UtcNow - _keyringAskedAt < TimeSpan.FromSeconds(30)) return known;
+        var answers = false;
+        if (SecretTool.Value is { } tool)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo(tool)
+                {
+                    RedirectStandardOutput = true,
+                    RedirectStandardError  = true,
+                    UseShellExecute        = false,
+                    CreateNoWindow         = true,
+                };
+                psi.ArgumentList.Add("search");
+                psi.ArgumentList.Add("service");
+                psi.ArgumentList.Add(KeyringService);
+                psi.ArgumentList.Add("key");
+                psi.ArgumentList.Add("--is-a-keyring-there--");
+                using var proc = Process.Start(psi);
+                if (proc is not null)
+                {
+                    // ⚠️ Read as it comes, not to the end first: ReadToEnd waits for the tool to
+                    // close its output, so a keyring that takes the call and never answers held
+                    // startup and the settings screen for good, the time limit never reached.
+                    proc.OutputDataReceived += (_, _) => { };
+                    proc.ErrorDataReceived += (_, _) => { };
+                    proc.BeginOutputReadLine();
+                    proc.BeginErrorReadLine();
+                    if (proc.WaitForExit(5000)) answers = proc.ExitCode == 0;
+                    else
+                    {
+                        try { proc.Kill(); } catch (InvalidOperationException) { }
+                        answers = false;
+                    }
+                }
+            }
+            catch { answers = false; }
+        }
+        _keyringAskedAt = DateTime.UtcNow;
+        return (_keyringAnswers = answers).Value;
+    }
+
     private static bool StoreInKeyring(string secret, string reference)
     {
-        var psi = new ProcessStartInfo("secret-tool")
+        if (SecretTool.Value is not { } tool) return false;
+        var psi = new ProcessStartInfo(tool)
         {
             RedirectStandardInput = true,
             RedirectStandardError = true,
@@ -205,7 +309,8 @@ public static class SecretStore
 
     private static string? LookupInKeyring(string reference)
     {
-        var psi = new ProcessStartInfo("secret-tool")
+        if (SecretTool.Value is not { } tool) return null;
+        var psi = new ProcessStartInfo(tool)
         {
             RedirectStandardOutput = true,
             RedirectStandardError  = true,

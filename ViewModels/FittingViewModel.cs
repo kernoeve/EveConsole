@@ -434,7 +434,11 @@ public class FittingViewModel : ReactiveObject, IDisposable
     private readonly Action _onOwners;
 
     /// <summary>A copy of the tool closed: it stops following the pilot list.</summary>
-    public void Dispose() => OwnerList.Changed -= _onOwners;
+    public void Dispose()
+    {
+        OwnerList.Changed -= _onOwners;
+        GC.SuppressFinalize(this);
+    }
 
     public IDbContextFactory<AppDbContext>     DbFactory    { get; }
     public FittingsService?                    Fittings     { get; }
@@ -910,7 +914,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
 
         // One market group at the top ("Ship Equipment") is a click that shows nothing; open it.
         roots = roots.OrderBy(r => r.Name, StringComparer.CurrentCulture).ToList();
-        while (roots.Count == 1 && roots[0].Items.Count == 0 && roots[0].Groups.Count > 0)
+        while (roots.Count == 1 && roots[0].Items.Count == 0 && roots[0].Groups.Count > 0)   // NOSONAR - the local function NodeFor fills "roots"; the analyser does not follow it.
             roots = roots[0].Groups.OrderBy(r => r.Name, StringComparer.CurrentCulture).ToList();
         if (unlisted.Items.Count > 0) roots.Add(unlisted);
 
@@ -928,14 +932,14 @@ public class FittingViewModel : ReactiveObject, IDisposable
     {
         if (Data!.Attribute("rigSize")?.Id is not { } rs) return true;
         var t = Data.Type(typeId);
-        return t.Attr(rs) is not { } size || e.Value(e.Ship, rs) is var hull && (hull <= 0 || hull == size);
+        return t.Attr(rs) is not { } size || e.Value(e.Ship, rs) is var hull && (hull <= 0 || hull == size);   // NOSONAR - rig sizes are whole numbers (1 to 4) from the SDE, never computed.
     }
 
     private bool HullAllows(DogmaEngine e, int typeId)
     {
         var t = Data!.Type(typeId);
-        var groups = Data.AttributesByName.Values.Where(a => a.Name.StartsWith("canFitShipGroup")).Select(a => t.Attr(a.Id)).OfType<double>().ToList();
-        var hulls  = Data.AttributesByName.Values.Where(a => a.Name.StartsWith("canFitShipType")).Select(a => t.Attr(a.Id)).OfType<double>().ToList();
+        var groups = Data.AttributesByName.Values.Where(a => a.Name.StartsWith("canFitShipGroup", StringComparison.Ordinal)).Select(a => t.Attr(a.Id)).OfType<double>().ToList();
+        var hulls  = Data.AttributesByName.Values.Where(a => a.Name.StartsWith("canFitShipType", StringComparison.Ordinal)).Select(a => t.Attr(a.Id)).OfType<double>().ToList();
         return (groups.Count == 0 && hulls.Count == 0) || groups.Contains(e.Ship.Type.GroupId) || hulls.Contains(e.Ship.Type.Id);
     }
 
@@ -1225,6 +1229,8 @@ public sealed class FitPaneViewModel(FittingViewModel tool, bool isRight) : Reac
 /// everything calculated from them. The tool opens a tab for every hull picked and every fit
 /// loaded, so a fit being worked on is never replaced by the next one.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The recalculation token is cancelled and replaced on every change and holds no unmanaged resources; a closed tab's goes with it.")]
 public class FitTabViewModel : ReactiveObject
 {
     public FittingViewModel Tool { get; }
@@ -1414,7 +1420,7 @@ public class FitTabViewModel : ReactiveObject
         _modeTypeId = null;
         if (_data is not null && _shipTypeId != 0)
         {
-            var ids = await _data.ModesForAsync(_shipTypeId);
+            var ids = await _data.ModesForAsync(_shipTypeId, CancellationToken.None);
             foreach (var id in ids) Modes.Add(new ModeOption(id, SdeNames.Type(id, _data.Type(id).Name)));
             _modeTypeId = wanted is { } w && ids.Contains(w) ? w : ids.Count > 0 ? ids[0] : null;
         }
@@ -1498,13 +1504,13 @@ public class FitTabViewModel : ReactiveObject
     private async Task ReplaceAsync(FittingModuleRowVm old, CatalogEntry entry)
     {
         if (_data is null || _catalog is null) return;
-        await _data.LoadTypesAsync([entry.TypeId]);
+        await _data.LoadTypesAsync([entry.TypeId], CancellationToken.None);
         var at = _modules.IndexOf(old);
         if (at < 0) return;
         _modules.RemoveAt(at);
-        _recalcCts?.Cancel();
+        _recalcCts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         await RecalculateAsync(CancellationToken.None);
-        if (_lastEngine is { } engine && await _catalog.WhyNotAsync(engine, entry.TypeId) is { } why)
+        if (_lastEngine is { } engine && await _catalog.WhyNotAsync(engine, entry.TypeId, CancellationToken.None) is { } why)
         {
             _modules.Insert(at, old);
             RebuildSlots();
@@ -1526,7 +1532,7 @@ public class FitTabViewModel : ReactiveObject
     public async Task AddAsync(CatalogEntry entry)
     {
         if (_data is null || _catalog is null) return;
-        await _data.LoadTypesAsync([entry.TypeId]);
+        await _data.LoadTypesAsync([entry.TypeId], CancellationToken.None);
         var type = _data.Type(entry.TypeId);
 
         switch (entry.Kind)
@@ -1535,9 +1541,9 @@ public class FitTabViewModel : ReactiveObject
                 if (_shipTypeId == 0) { Status = FittingText.StatusPickHullFirst; return; }
                 // Checked against the fit as it is now, not the last debounced calculation, which
                 // may not include a module added a moment ago.
-                _recalcCts?.Cancel();
+                _recalcCts?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
                 await RecalculateAsync(CancellationToken.None);
-                if (_lastEngine is { } engine && await _catalog.WhyNotAsync(engine, entry.TypeId) is { } why)
+                if (_lastEngine is { } engine && await _catalog.WhyNotAsync(engine, entry.TypeId, CancellationToken.None) is { } why)
                 {
                     Status = why;
                     return;
@@ -1621,7 +1627,7 @@ public class FitTabViewModel : ReactiveObject
         _modules.Add(row);
         _ = LoadRowIconAsync(row);
 
-        row.Charges = await _catalog!.ChargesForAsync(typeId);
+        row.Charges = await _catalog!.ChargesForAsync(typeId, CancellationToken.None);
         if (chargeTypeId is { } c) row.Charge = row.Charges.FirstOrDefault(x => x.TypeId == c) ?? _catalog.Find(c);
     }
 
@@ -1661,7 +1667,7 @@ public class FitTabViewModel : ReactiveObject
         row.RemoveCommand = ReactiveCommand.Create(() => { Cargo.Remove(row); ScheduleRecalc(); });
         row.WhenAnyValue(r => r.Quantity).Skip(1).Subscribe(_ => ScheduleRecalc());
         Cargo.Add(row);
-        _ = Task.Run(async () => { var b = await TypeIcons.GetAsync(typeId); Dispatcher.UIThread.Post(() => row.Icon = b); });
+        _ = Task.Run(async () => { var b = await TypeIcons.GetAsync(typeId); Dispatcher.UIThread.Post(() => row.Icon = b); }, CancellationToken.None);
     }
 
     private FittingDroneRowVm AddDrone(int typeId, string name, int count, int active, IReadOnlyList<int>? abilities = null)
@@ -1689,7 +1695,7 @@ public class FitTabViewModel : ReactiveObject
             ScheduleRecalc();
         });
         Drones.Add(row);
-        _ = Task.Run(async () => { var b = await TypeIcons.GetAsync(typeId); Dispatcher.UIThread.Post(() => row.Icon = b); });
+        _ = Task.Run(async () => { var b = await TypeIcons.GetAsync(typeId); Dispatcher.UIThread.Post(() => row.Icon = b); }, CancellationToken.None);
         return row;
     }
 
@@ -1892,8 +1898,8 @@ public class FitTabViewModel : ReactiveObject
         if (_gameSource is { } src)
             targets.Add(new(SaveKind.GameUpdate, string.Format(FittingText.SaveTargetReplace, src.Name, src.CharacterName), src.CharacterId));
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var chars = await db.Characters.AsNoTracking().Select(c => new { c.Id, c.Name, c.GrantedScopes, c.RefreshToken }).ToListAsync();
+        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
+        var chars = await db.Characters.AsNoTracking().Select(c => new { c.Id, c.Name, c.GrantedScopes, c.RefreshToken }).ToListAsync(CancellationToken.None);
         foreach (var c in chars.OrderBy(c => c.Name))
         {
             var why = c.RefreshToken.Length == 0 ? FittingText.SaveWhyTokenExpired
@@ -1924,9 +1930,9 @@ public class FitTabViewModel : ReactiveObject
             case SaveKind.App:
             {
                 // The same name on the same hull is the same saved fit.
-                await using var db = await _dbFactory.CreateDbContextAsync();
+                await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
                 var existing = await db.SavedFits.AsNoTracking().Where(f => f.Name == choice.Name && f.ShipTypeId == _shipTypeId)
-                    .Select(f => (long?)f.Id).FirstOrDefaultAsync();
+                    .Select(f => (long?)f.Id).FirstOrDefaultAsync(CancellationToken.None);
                 if (existing is not null && !await Tool.AskConfirm.Handle(string.Format(FittingText.ConfirmOverwriteApp, choice.Name)))
                     return false;
                 return await SaveToAppAsync(existing);
@@ -1936,12 +1942,12 @@ public class FitTabViewModel : ReactiveObject
                 // The game keeps any number of fittings of one name; one of this name on this hull
                 // is taken to be this fit, saved before, and replaced if the user says so.
                 var id = choice.Target.CharacterId!.Value;
-                var same = _esi is null ? null : await GameFittings.ListAsync(_esi, id);
+                var same = _esi is null ? null : await GameFittings.ListAsync(_esi, id, CancellationToken.None);
                 var replacing = same?.Where(f => f.Name == choice.Name && f.ShipTypeId == _shipTypeId).Select(f => f.FittingId).ToList() ?? [];
                 if (replacing.Count > 0)
                 {
-                    await using var db = await _dbFactory.CreateDbContextAsync();
-                    var who = await db.Characters.AsNoTracking().Where(c => c.Id == id).Select(c => c.Name).FirstOrDefaultAsync() ?? "";
+                    await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
+                    var who = await db.Characters.AsNoTracking().Where(c => c.Id == id).Select(c => c.Name).FirstOrDefaultAsync(CancellationToken.None) ?? "";
                     if (!await Tool.AskConfirm.Handle(string.Format(FittingText.ConfirmOverwriteGame, choice.Name, who)))
                         return false;
                 }
@@ -1973,11 +1979,11 @@ public class FitTabViewModel : ReactiveObject
         var fit = CurrentFit();
         GameFittings.ToItems(fit, _data, out var skipped);
         Status = string.Format(FittingText.StatusSavingToGame, ch.Name);
-        var (fittingId, error) = await GameFittings.CreateAsync(_esi, ch.Id, fit, _data, GameDescription);
+        var (fittingId, error) = await GameFittings.CreateAsync(_esi, ch.Id, fit, _data, GameDescription, CancellationToken.None);
         if (error is not null) { Status = error; return false; }
         int? refused = null;
         foreach (var old in replacing ?? [])
-            refused ??= await GameFittings.DeleteAsync(_esi, ch.Id, old);
+            refused ??= await GameFittings.DeleteAsync(_esi, ch.Id, old, CancellationToken.None);
         CurrentGameSource = new GameSource(ch.Id, ch.Name, fittingId!.Value, fit.Name);
         MarkClean();
         Status = refused is { } r ? string.Format(FittingText.StatusSavedButOldNotRemoved, r)
@@ -1998,9 +2004,9 @@ public class FitTabViewModel : ReactiveObject
         var fit = CurrentFit();
         GameFittings.ToItems(fit, _data, out var skipped);
         Status = string.Format(FittingText.StatusUpdatingInGame, ch.Name);
-        var (fittingId, error) = await GameFittings.CreateAsync(_esi, ch.Id, fit, _data, GameDescription);
+        var (fittingId, error) = await GameFittings.CreateAsync(_esi, ch.Id, fit, _data, GameDescription, CancellationToken.None);
         if (error is not null) { Status = error; return false; }
-        var deleteRefused = await GameFittings.DeleteAsync(_esi, ch.Id, src.FittingId);
+        var deleteRefused = await GameFittings.DeleteAsync(_esi, ch.Id, src.FittingId, CancellationToken.None);
         CurrentGameSource = new GameSource(ch.Id, ch.Name, fittingId!.Value, fit.Name);
         MarkClean();
         Status = deleteRefused is { } refused
@@ -2012,9 +2018,9 @@ public class FitTabViewModel : ReactiveObject
     /// <summary>A character that can have fittings written to it, or why not.</summary>
     private async Task<(long Id, string Name)?> WritableCharacterAsync(long characterId)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
+        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
         var ch = await db.Characters.AsNoTracking().Where(c => c.Id == characterId)
-            .Select(c => new { c.Id, c.Name, c.GrantedScopes, c.RefreshToken }).FirstOrDefaultAsync();
+            .Select(c => new { c.Id, c.Name, c.GrantedScopes, c.RefreshToken }).FirstOrDefaultAsync(CancellationToken.None);
         if (ch is null) { Status = FittingText.StatusCharacterNotInApp; return null; }
         if (ch.RefreshToken.Length == 0) { Status = string.Format(FittingText.StatusTokenExpired, ch.Name); return null; }
         if (!ch.GrantedScopes.Split(' ').Contains(GameFittings.WriteScope))
@@ -2051,7 +2057,7 @@ public class FitTabViewModel : ReactiveObject
         var items = GameFittings.ToItems(fit, _data, out _);
         var ids = items.Select(i => i.TypeId).Concat(fit.Implants).Concat(fit.Boosters).Append(fit.ShipTypeId)
             .Concat(fit.Modules.Where(m => m.ChargeTypeId is not null).Select(m => m.ChargeTypeId!.Value));
-        var prices = await FitPricing.LoadAsync(_dbFactory, ids);
+        var prices = await FitPricing.LoadAsync(_dbFactory, ids, CancellationToken.None);
 
         string Isk(double? v) => v is { } x ? IskText.Compact(x) : "";
         foreach (var m in _modules) m.Price = Isk(prices.Of(m.TypeId));
@@ -2166,16 +2172,19 @@ public class FitTabViewModel : ReactiveObject
     internal void ScheduleRecalc()
     {
         _recalcCts?.Cancel();
-        var cts = _recalcCts = new CancellationTokenSource();
+        _recalcCts?.Dispose();
+        _recalcCts = new CancellationTokenSource();
+        // The token is taken here, not inside the task: the next call disposes this source.
+        var ct = _recalcCts.Token;
         _ = Task.Run(async () =>
         {
             try
             {
-                await Task.Delay(60, cts.Token);
-                await Dispatcher.UIThread.InvokeAsync(() => RecalculateAsync(cts.Token));
+                await Task.Delay(60, ct);
+                await Dispatcher.UIThread.InvokeAsync(() => RecalculateAsync(ct));
             }
             catch (OperationCanceledException) { }
-        });
+        }, CancellationToken.None);
     }
 
     public FitDefinition CurrentFit()
@@ -2198,9 +2207,8 @@ public class FitTabViewModel : ReactiveObject
         var src = pilot ?? new SkillSourceOption(FittingText.PilotAllV, null, 5);
         if (src.CharacterId is not { } id) return SkillSet.AllAt(_data!, src.AllLevel);
         if (_skillCache.TryGetValue(id, out var cached)) return cached;
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var levels = await db.EsiSkills.AsNoTracking().Where(s => s.CharacterId == id)
-            .ToDictionaryAsync(s => s.SkillId, s => s.ActiveSkillLevel);
+        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
+        var levels = await SkillLevels.LoadAsync(db, id, CancellationToken.None);
         return _skillCache[id] = new SkillSet(src.Name, levels);
     }
 
@@ -2270,7 +2278,10 @@ public class FitTabViewModel : ReactiveObject
     {
         var edited = _droneEdited;
         _droneEdited = null;
-        var changed = TrimDrones(e, edited) | TrimFighters(e, edited);
+        // Both are trimmed every time, so neither call may be skipped by the other's answer.
+        var dronesChanged = TrimDrones(e, edited);
+        var fightersChanged = TrimFighters(e, edited);
+        var changed = dronesChanged || fightersChanged;
         if (changed) Status = FittingText.StatusDronesCutBack;
         return changed;
     }
@@ -2351,6 +2362,10 @@ public class FitTabViewModel : ReactiveObject
             _                                      => $"{v:+0.##;-0.##}",
         };
     }
+
+    /// <summary>The four sensor strengths; a ship's sensor type is its strongest.</summary>
+    private static readonly string[] SensorAttributes =
+        ["scanRadarStrength", "scanLadarStrength", "scanMagnetometricStrength", "scanGravimetricStrength"];
 
     private static FitSnapshot Snapshot(DogmaEngine e, DamageProfile profile, IReadOnlyList<RemoteAssist>? assists = null)
     {
@@ -2444,7 +2459,7 @@ public class FitTabViewModel : ReactiveObject
             snap.DroneDetail[i] = string.Join(" · ", parts);
         }
 
-        var sensors = new[] { "scanRadarStrength", "scanLadarStrength", "scanMagnetometricStrength", "scanGravimetricStrength" }
+        var sensors = SensorAttributes
             .Select(a => (Attribute: a, Value: e.Value(e.Ship, a))).OrderByDescending(x => x.Value).First();
         snap.Sensor = sensors.Value; snap.SensorAttribute = sensors.Attribute;
 
@@ -2770,7 +2785,7 @@ public class FitTabViewModel : ReactiveObject
     public async Task LoadFitAsync(FitDefinition fit, bool launchedAsSaved = false)
     {
         if (_data is null) return;
-        await _data.LoadTypesAsync(fit.AllTypeIds());
+        await _data.LoadTypesAsync(fit.AllTypeIds(), CancellationToken.None);
         NewFit(announce: false);
         SetShip(fit.ShipTypeId);
         await LoadModesAsync(fit.ModeTypeId);
@@ -2797,8 +2812,8 @@ public class FitTabViewModel : ReactiveObject
     {
         if (_data is null || _shipTypeId == 0) { Status = FittingText.StatusNothingToSave; return false; }
         var name = FitName.Trim().Length > 0 ? FitName.Trim() : string.Format(FittingText.DefaultFitName, ShipName);
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var row = id is { } existing ? await db.SavedFits.FirstOrDefaultAsync(f => f.Id == existing) : null;
+        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
+        var row = id is { } existing ? await db.SavedFits.FirstOrDefaultAsync(f => f.Id == existing, CancellationToken.None) : null;
         if (row is null) { row = new SavedFit(); db.SavedFits.Add(row); }
         row.Name       = name;
         row.ShipTypeId = _shipTypeId;
@@ -2806,7 +2821,7 @@ public class FitTabViewModel : ReactiveObject
         row.Eft        = EftFormat.Write(fit, _data);
         row.State      = FitState.Write(fit, _data);
         row.UpdatedAt  = DateTimeOffset.UtcNow;
-        await db.SaveChangesAsync();
+        await db.SaveChangesAsync(CancellationToken.None);
         SetOrigin(row.Id, null);
         MarkClean();
         Status = string.Format(FittingText.StatusSavedInApp, name);

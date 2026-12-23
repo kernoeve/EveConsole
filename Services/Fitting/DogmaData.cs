@@ -322,6 +322,22 @@ public sealed class DogmaData
                 found.TryAdd(r.Name, r.TypeId);
         }
 
+        // A name in other case than the SDE's ("damage control ii"): the database compares names
+        // as written, so what the exact match missed is looked for again with the case folded —
+        // only that, so an ordinary fit keeps the indexed lookup.
+        var folded = wanted.Where(n => !found.ContainsKey(n)).Select(n => n.ToLowerInvariant()).Distinct().ToList();
+        foreach (var chunk in folded.Chunk(500))
+        {
+            var list = chunk.ToList();
+#pragma warning disable CA1311 // translated to the database's lower(), which takes no culture
+            var rows = await db.SdeTypes.AsNoTracking()
+                .Where(t => list.Contains(t.Name.ToLower()))
+#pragma warning restore CA1311
+                .Select(t => new { t.TypeId, t.Name, t.Published }).ToListAsync(ct);
+            foreach (var r in rows.OrderByDescending(r => r.Published).ThenBy(r => r.TypeId))
+                found.TryAdd(r.Name, r.TypeId);
+        }
+
         // By exact name, as the client writes them, in one query for the lot — and only for what
         // the English did not find, so an English fit, every saved one among them, costs nothing.
         // ⚠️ Looked up, not loaded: every language's type names in memory would be several hundred

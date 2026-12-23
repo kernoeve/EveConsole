@@ -299,7 +299,7 @@ public sealed record SlackRichItem(object Block, int Room = 1);
 /// Slack's Block Kit, as the scheduled posts' rich formats use it. Nothing here touches Slack: what
 /// comes out is the JSON for a message's blocks.
 /// </summary>
-public static class SlackRichBlocks
+public static partial class SlackRichBlocks
 {
     /// <summary>
     /// The most top-level blocks one message takes is 50. A few short of it, so a repeated header
@@ -406,7 +406,8 @@ public static class SlackRichBlocks
         };
     }
 
-    private static readonly Regex EmojiName = new(@":(\+1|-1|(?=[a-z0-9_+'-]*[a-z])[a-z0-9_+'-]+):", RegexOptions.Compiled);
+    [GeneratedRegex(@":(\+1|-1|(?=[a-z0-9_+'-]*[a-z])[a-z0-9_+'-]+):", RegexOptions.Compiled)]
+    private static partial Regex EmojiName { get; }
 
     /// <summary>Typed text, or a section still written as text. Its mentions and links work as
     /// they do in a plain message.</summary>
@@ -937,7 +938,7 @@ public static class SlackRichBlocks
     /// </summary>
     /// <param name="values">By system then activity: today's index as a fraction, null when unknown.</param>
     /// <param name="changes">The same: the change over the week in points, null when unknown.</param>
-    public static List<SlackRichItem> IndexTable(
+    public static List<SlackRichItem> IndexTable( // NOSONAR - a grid by system then activity; the callers build it as one
         string heading, IReadOnlyList<string> systems, IReadOnlyList<string> activities, string systemHeader,
         double?[][] values, double?[][] changes, string best, string up, string down, string note)
     {
@@ -954,7 +955,7 @@ public static class SlackRichBlocks
                 if (values[s][a] is not { } value) { row.Add(RawCell("–")); continue; }
 
                 var parts = new List<object>();
-                if (value == lowest[a]) { parts.Add(EmojiPart(best)); parts.Add(Words(" ")); }
+                if (value == lowest[a]) { parts.Add(EmojiPart(best)); parts.Add(Words(" ")); } // NOSONAR - lowest is the Min of these same values, so the lowest one matches exactly
                 parts.Add(Words(SystemIndexReport.Pct(value)));
 
                 if (changes[s][a] is { } change)

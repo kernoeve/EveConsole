@@ -18,6 +18,7 @@ namespace EveConsole.Services;
 /// parked in a system for an hour produces one alert, a second hostile produces a second, and
 /// several arriving between two evaluations coalesce into one firing rather than a burst.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class AlarmService : ReactiveObject
 {
     /// <summary>Nothing is evaluated faster than this regardless of what an alarm asks for.</summary>
@@ -50,6 +51,29 @@ public sealed class AlarmService : ReactiveObject
 
     /// <summary>One evaluation pass at a time — the timer loop and a trigger must not overlap.</summary>
     private readonly SemaphoreSlim _passGate = new(1, 1);
+
+    /// <summary>
+    /// Saves the pass's bookkeeping (last checked, last error) for every alarm still there.
+    /// ⚠️ The Alarms tab and the agent's manage_alarms delete an alarm without waiting for a pass,
+    /// so one can go while a pass holds it. Its update then touched no row, the whole save failed,
+    /// every other alarm's bookkeeping went with it, and the error log said the tick had failed.
+    /// The rows that are gone are dropped and the rest saved.
+    /// </summary>
+    private static async Task SaveSkippingDeletedAsync(AppDbContext db, CancellationToken ct)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            try
+            {
+                await db.SaveChangesAsync(ct);
+                return;
+            }
+            catch (DbUpdateConcurrencyException ex) when (attempt < 5 && ex.Entries.Count > 0)
+            {
+                foreach (var entry in ex.Entries) entry.State = EntityState.Detached;
+            }
+        }
+    }
 
     /// <summary>Next-due times, kept in memory so a tick costs nothing when nothing is due.</summary>
     private readonly Dictionary<long, DateTimeOffset> _nextDue = [];
@@ -109,7 +133,7 @@ public sealed class AlarmService : ReactiveObject
     {
         if (_loop is not null) return;
         _cts  = new CancellationTokenSource();
-        _loop = Task.Run(() => RunAsync(_cts.Token));
+        _loop = Task.Run(() => RunAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -209,7 +233,7 @@ public sealed class AlarmService : ReactiveObject
             {
                 try { await ExpireDueTimesAsync(signal.Type, CancellationToken.None); }
                 catch (Exception ex) { _errors.Log("AlarmService", $"nudged to evaluate {signal.Type}", ex); }
-            });
+            }, CancellationToken.None);
         return true;
     }
 
@@ -258,7 +282,7 @@ public sealed class AlarmService : ReactiveObject
             var condition = _registry.Find(alarm.ConditionType);
             if (condition is null) return;
 
-            var config  = JsonDocument.Parse(alarm.ConditionJson ?? "{}").RootElement.Clone();
+            var config  = JsonElement.Parse(alarm.ConditionJson ?? "{}");
             var matches = await condition.EvaluateAsync(config, new AlarmEvaluationContext
             {
                 DbFactory        = _dbFactory,
@@ -361,7 +385,7 @@ public sealed class AlarmService : ReactiveObject
                 _nextDue[alarm.Id] = now.AddSeconds(Math.Max(MinPollSeconds, alarm.PollSeconds));
         }
 
-        await db.SaveChangesAsync(ct);
+        await SaveSkippingDeletedAsync(db, ct);
 
         if (fired > 0)
         {
@@ -392,7 +416,7 @@ public sealed class AlarmService : ReactiveObject
         }
 
         JsonElement config;
-        try { config = JsonDocument.Parse(alarm.ConditionJson ?? "{}").RootElement.Clone(); }
+        try { config = JsonElement.Parse(alarm.ConditionJson ?? "{}"); }
         catch (Exception ex) { alarm.LastError = $"Bad condition config: {ex.Message}"; return false; }
 
         var seenSet = await SeenAsync(db, alarm.Id, ct);
@@ -567,7 +591,7 @@ public sealed class AlarmService : ReactiveObject
         // including keys that came from a user-written query, travels in `parameters`.
         // $$ so a lone {0} stays literal and {{ }} interpolates.
 #pragma warning disable EF1002 // interpolated values are placeholders, not data
-        await db.Database.ExecuteSqlRawAsync(
+        await db.Database.ExecuteSqlRawAsync( // NOSONAR - only {1}, {2}... placeholders are interpolated; every key travels as a parameter
             $$"""DELETE FROM "AlarmSeenKeys" WHERE "AlarmId" = {0} AND "MatchKey" NOT IN ({{string.Join(",", slots)}})""",
             parameters, ct);
 #pragma warning restore EF1002
@@ -665,13 +689,14 @@ public sealed class AlarmService : ReactiveObject
         // is a SQL rule, not an EF one — and neither value can come from input. Contrast the
         // statement above, whose value goes through a {0} parameter, as any value must.
 #pragma warning disable EF1002 // interpolated parts are an engine identifier and a const, never input
-        await db.Database.ExecuteSqlRawAsync($"""
+        var trim = $"""
             DELETE FROM "AlarmSeenKeys" WHERE {AppDb.RowId} IN (
               SELECT {AppDb.RowId} FROM (
                 SELECT {AppDb.RowId}, ROW_NUMBER() OVER (PARTITION BY "AlarmId" ORDER BY "FirstSeenAt" DESC) AS rn
                 FROM "AlarmSeenKeys")
               WHERE rn > {MaxSeenKeysPerAlarm})
-            """, ct);
+            """;
+        await db.Database.ExecuteSqlRawAsync(trim, ct); // NOSONAR - only AppDb.RowId (an engine identifier) and a const are interpolated
 #pragma warning restore EF1002
     }
 

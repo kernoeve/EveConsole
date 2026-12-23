@@ -1,0 +1,68 @@
+name: CodeQL
+
+# Static analysis for security problems, shown on the Security tab under Code scanning.
+#
+# ⚠️ Advanced setup: this file IS the CodeQL configuration. GitHub's "default setup" in the
+# repository settings must stay off — with both on, GitHub rejects this workflow's uploads.
+#
+# Two languages:
+#   csharp  — the app and its tools, read straight from the source (build-mode none), so no
+#             build, no Windows runner and none of the native downloads the real build does.
+#   actions — the workflow files themselves: untrusted input reaching a shell line, tokens
+#             with more permission than they need, and the like.
+#
+# Query suite: security-extended. The default suite keeps only the most precise queries; this
+# adds the rest of the security ones at the cost of a few more false alarms. Worth it for an
+# app that holds ESI tokens and database passwords, parses data it does not control and speaks
+# several network protocols. Code quality is left to other tools.
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+  schedule:
+    # Weekly, so new queries in each CodeQL release run against code nobody has touched.
+    - cron: '27 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  analyze:
+    name: Analyze (${{ matrix.language }})
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write  # upload the results to code scanning
+      contents: read          # check out the code
+      actions: read           # read the run the results came from
+    strategy:
+      fail-fast: false
+      matrix:
+        language: [csharp, actions]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Not a build: build-mode none restores packages to resolve types, and the runner's own SDK
+      # may be older than the net10.0 the projects target.
+      - name: Setup .NET 10
+        if: matrix.language == 'csharp'
+        uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Initialize CodeQL
+        uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          languages: ${{ matrix.language }}
+          build-mode: none
+          queries: security-extended
+
+      - name: Analyze
+        uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
+        with:
+          category: /language:${{ matrix.language }}

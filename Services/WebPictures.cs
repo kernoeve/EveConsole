@@ -99,7 +99,7 @@ public static class WebPictures
             while ((read = await stream.ReadAsync(chunk, ct)) > 0)
             {
                 if (kept.Length + read > mostBytes) return null;
-                kept.Write(chunk, 0, read);
+                await kept.WriteAsync(chunk.AsMemory(0, read), ct);
             }
             return kept.ToArray();
         }

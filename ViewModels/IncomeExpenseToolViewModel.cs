@@ -232,7 +232,7 @@ public sealed class IncomeExpenseJournalVm : ReactiveObject
                 var totals = await db.Database.SqlQueryRaw<TotalRow>(
                     $"SELECT COUNT(*) AS \"Count\", COALESCE(SUM(CAST(\"Amount\" AS DOUBLE PRECISION)), 0.0) AS \"Sum\" FROM \"EsiWalletJournal\" WHERE {where}",
                     pars).SingleAsync();
-                var page = totals.Count == 0 ? [] : await db.EsiWalletJournal.FromSqlRaw(
+                var page = totals.Count == 0 ? [] : await db.EsiWalletJournal.FromSqlRaw(   // NOSONAR - owner ids are the database's integers, the sort is one of SortOptions, paging is ints; chosen values are parameters.
                         $"SELECT * FROM \"EsiWalletJournal\" WHERE {where} ORDER BY {sort} LIMIT {GridPager.PageSize} OFFSET {PagerOffset(totals.Count)}",
                         pars).AsNoTracking().ToListAsync();
 #pragma warning restore EF1002, EF1003

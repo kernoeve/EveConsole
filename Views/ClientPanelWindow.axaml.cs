@@ -75,6 +75,12 @@ public partial class ClientPanelWindow : Window
     /// </summary>
     public void TakeFocus()
     {
+        if (OperatingSystem.IsLinux() && TryGetPlatformHandle()?.Handle is { } own)
+        {
+            X11Windows.SetTakesFocus(own.ToInt64(), true);
+            if (!IsActive) Activate();
+            return;
+        }
         if (!OperatingSystem.IsWindows() || TryGetPlatformHandle()?.Handle is not { } handle) return;
         var style = GetWindowLongPtr(handle, GWL_EXSTYLE).ToInt64();
         if ((style & WS_EX_NOACTIVATE) != 0) SetWindowLongPtr(handle, GWL_EXSTYLE, new IntPtr(style & ~WS_EX_NOACTIVATE));
@@ -94,6 +100,9 @@ public partial class ClientPanelWindow : Window
     /// </summary>
     public void BringForward()
     {
+        // X11: to the top, asked of the window manager as a pager would, which doesn't take focus
+        // and doesn't stay on top either.
+        if (OperatingSystem.IsLinux() && TryGetPlatformHandle()?.Handle is { } own) { X11Windows.RaiseOwn(own.ToInt64()); return; }
         if (!OperatingSystem.IsWindows() || TryGetPlatformHandle()?.Handle is not { } handle) return;
         const uint flags = SWP_NOSIZE | SWP_NOMOVE | SWP_NOACTIVATE | SWP_NOOWNERZORDER;
         SetWindowPos(handle, HWND_TOPMOST, 0, 0, 0, 0, flags);
@@ -122,6 +131,8 @@ public partial class ClientPanelWindow : Window
             Height = _rect.Height;
             Show();
             StayOutOfTheWay();
+            // X11: the window manager may only mark a panel shown without focus once it has mapped.
+            if (OperatingSystem.IsLinux()) Avalonia.Threading.DispatcherTimer.RunOnce(StayOutOfTheWay, TimeSpan.FromMilliseconds(500));
         }
         PutInPlace();
         if (moved || changed)
@@ -138,11 +149,20 @@ public partial class ClientPanelWindow : Window
     /// </summary>
     private void CutHolesForClients()
     {
-        if (!OperatingSystem.IsWindows() || TryGetPlatformHandle()?.Handle is not { } handle) return;
         var holes = _parts?.Where(p => p.Kind == PlacedPartKind.Client && !p.Rect.IsEmpty).ToList() ?? [];
+        if (OperatingSystem.IsLinux() && TryGetPlatformHandle()?.Handle is { } own)
+        {
+            // X11's shape extension: the window's outline and where it takes clicks, both.
+            if (holes.Count == 0 && !_hasHoles) return;
+            X11Windows.SetHoles(own.ToInt64(), _rect.Width, _rect.Height,
+                [.. holes.Select(h => new LayoutRect(h.Rect.X - _rect.X, h.Rect.Y - _rect.Y, h.Rect.Width, h.Rect.Height))]);
+            _hasHoles = holes.Count > 0;
+            return;
+        }
+        if (!OperatingSystem.IsWindows() || TryGetPlatformHandle()?.Handle is not { } handle) return;
         if (holes.Count == 0)
         {
-            if (_hasHoles) SetWindowRgn(handle, IntPtr.Zero, true);
+            if (_hasHoles) _ = SetWindowRgn(handle, IntPtr.Zero, true);
             _hasHoles = false;
             return;
         }
@@ -151,10 +171,11 @@ public partial class ClientPanelWindow : Window
         foreach (var hole in holes)
         {
             var cut = CreateRectRgn(hole.Rect.X - _rect.X, hole.Rect.Y - _rect.Y, hole.Rect.Right - _rect.X, hole.Rect.Bottom - _rect.Y);
-            CombineRgn(region, region, cut, RGN_DIFF);
+            _ = CombineRgn(region, region, cut, RGN_DIFF);
             DeleteObject(cut);
         }
-        SetWindowRgn(handle, region, true);    // Windows owns the region from here on
+        // Windows owns the region once it is set; one it refused is still ours to free.
+        if (SetWindowRgn(handle, region, true) == 0) { DeleteObject(region); return; }
         _hasHoles = true;
     }
 
@@ -358,8 +379,24 @@ public partial class ClientPanelWindow : Window
     /// minimum height, and a 25 px bar comes out 39 px and overlaps what's next to it. Neither
     /// MinHeight nor answering WM_GETMINMAXINFO lifted that.
     /// </summary>
+    /// <summary>Placed again where it already should be: after the window manager's rules for it changed (ClientPanelHost.ApplyDocks).</summary>
+    public void PlaceAgain() => PutInPlace();
+
     private void PutInPlace()
     {
+        if (OperatingSystem.IsLinux())
+        {
+            // X11 has no minimum height to get round. Avalonia is told the size in its own units,
+            // so it lays out for it; the window manager is asked for the exact pixels as a pager,
+            // since it keeps a window placing itself out of the taskbar's space, which a layout
+            // covering the taskbar uses (X11Windows.PlaceOwn).
+            var scale = RenderScaling;
+            Width = _rect.Width / scale;
+            Height = _rect.Height / scale;
+            if (TryGetPlatformHandle()?.Handle is { } own) X11Windows.PlaceOwn(own.ToInt64(), _rect);
+            else Position = new PixelPoint(_rect.X, _rect.Y);
+            return;
+        }
         if (!OperatingSystem.IsWindows() || TryGetPlatformHandle()?.Handle is not { } handle) return;
         const uint flags = SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOSENDCHANGING;
         SetWindowPos(handle, IntPtr.Zero, _rect.X, _rect.Y, _rect.Width, _rect.Height, flags);
@@ -367,6 +404,14 @@ public partial class ClientPanelWindow : Window
 
     private void StayOutOfTheWay()
     {
+        // X11: the input hint off, so the window manager doesn't give a panel the keyboard when it
+        // is clicked. Out of the taskbar and Alt-Tab already, by ShowInTaskbar in the XAML.
+        if (OperatingSystem.IsLinux() && TryGetPlatformHandle()?.Handle is { } own)
+        {
+            X11Windows.SetTakesFocus(own.ToInt64(), false);
+            X11Windows.ClearAttention(own.ToInt64());
+            return;
+        }
         if (!OperatingSystem.IsWindows() || TryGetPlatformHandle()?.Handle is not { } handle) return;
         var style = GetWindowLongPtr(handle, GWL_EXSTYLE).ToInt64();
         SetWindowLongPtr(handle, GWL_EXSTYLE, new IntPtr(style | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW));

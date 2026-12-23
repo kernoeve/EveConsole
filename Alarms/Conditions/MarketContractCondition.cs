@@ -269,7 +269,15 @@ public sealed class MarketContractCondition : IAlarmCondition
             var contractId = r.GetInt64(0);
             var total      = r.GetDouble(1);
             var quantity   = r.GetInt32(2);
-            var expires    = r.IsDBNull(3) ? null : r.GetString(3);
+            // ⚠️ Read as whatever the engine holds. SQLite keeps the date as text, but PostgreSQL
+            // holds a timestamptz, and GetString on one throws: the first contract under the price
+            // took the whole evaluation down with it there.
+            var expires    = r.IsDBNull(3) ? null : r.GetValue(3) switch
+            {
+                DateTime d       => new DateTimeOffset(DateTime.SpecifyKind(d, DateTimeKind.Utc)).ToString("O", CultureInfo.InvariantCulture),
+                DateTimeOffset o => o.ToUniversalTime().ToString("O", CultureInfo.InvariantCulture),
+                var other        => Convert.ToString(other, CultureInfo.InvariantCulture),
+            };
             var title      = r.IsDBNull(4) ? null : r.GetString(4);
 
             var unit = quantity > 0 ? total / quantity : total;

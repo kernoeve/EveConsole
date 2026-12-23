@@ -414,7 +414,7 @@ public sealed class JumpPlannerViewModel : ReactiveObject
         _mapNodes = nodes;
         MapRoute  = nodes;
 
-        if (nodes.Count == 0) { MapDots = null; return; }
+        if (nodes.Count == 0) { MapDots = null; return; }   // NOSONAR - the local function Add fills "nodes"; the analyser does not follow it.
 
         double minX = nodes.Min(n => n.X), maxX = nodes.Max(n => n.X);
         double minY = nodes.Min(n => n.Y), maxY = nodes.Max(n => n.Y);

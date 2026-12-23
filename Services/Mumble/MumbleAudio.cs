@@ -375,10 +375,10 @@ public sealed class MumbleMixer
             var priorityHeard = _heard.Exists(s => s.Priority);
             foreach (var speaker in _heard)
             {
-                var duck = priorityHeard && !speaker.Priority && speaker.Target != DirectWhisper ? PriorityDuck : 1.0;
+                var ducked = priorityHeard && !speaker.Priority && speaker.Target != DirectWhisper;
                 var take = Math.Min(into.Length, speaker.Samples.Count);
-                if (duck == 1.0) for (var i = 0; i < take; i++) mix[i] += speaker.Samples.Dequeue();
-                else for (var i = 0; i < take; i++) mix[i] += (int)(speaker.Samples.Dequeue() * duck);
+                if (!ducked) for (var i = 0; i < take; i++) mix[i] += speaker.Samples.Dequeue();
+                else for (var i = 0; i < take; i++) mix[i] += (int)(speaker.Samples.Dequeue() * PriorityDuck);
             }
 
             var cued = _cue.Count > 0;
@@ -572,14 +572,18 @@ public sealed class MumbleAudioDevices : IDisposable
     private readonly MumbleMixer _mixer;
     private readonly object _gate = new();
 
-    private PaStream? _output;
-    private PaStream? _input;
+    private IAudioStream? _output;
+    private IAudioStream? _input;
     private PaStream.Callback? _outputCallback;
     private PaStream.Callback? _inputCallback;
 
     // What the streams want and when they last called back, to find one that has died without saying so.
     private bool _wantInput;
     private bool _suspended;
+
+    /// <summary>Set by <see cref="Dispose"/>: a connection loop or the talker timer still finishing at shutdown may ask
+    /// for sound again, and nothing is opened after this.</summary>
+    private bool _disposed;
     private long _outputOpenedAt, _lastOutputCallback, _inputOpenedAt, _lastInputCallback;
 
     /// <summary>How long a stream may go without calling back before it counts as dead: it calls every 10 ms.</summary>
@@ -632,9 +636,8 @@ public sealed class MumbleAudioDevices : IDisposable
         if (!EnsureInitialized()) return [];
 
         var found = new List<(int Index, string Name, int Rank)>();
-        for (var i = 0; i < PortAudio.DeviceCount; i++)
+        foreach (var (i, info) in PortAudioHost.DeviceInfos())
         {
-            var info = PortAudio.GetDeviceInfo(i);
             if ((input ? info.maxInputChannels : info.maxOutputChannels) <= 0) continue;
             var rank = Rank(info.hostApi);
             if (rank != int.MaxValue) found.Add((i, info.name, rank));
@@ -650,17 +653,60 @@ public sealed class MumbleAudioDevices : IDisposable
         return kept;
     }
 
-    public static IReadOnlyList<string> InputNames() => [.. Devices(true).Select(d => d.Name)];
-    public static IReadOnlyList<string> OutputNames() => [.. Devices(false).Select(d => d.Name)];
+    public static IReadOnlyList<string> InputNames() => Names(true);
+    public static IReadOnlyList<string> OutputNames() => Names(false);
 
-    private static int Resolve(string saved, bool input)
+    /// <summary>On Linux the sound server's devices, read again now, which are shared (see <see cref="SoundServer"/>);
+    /// PortAudio's own list where there is none.</summary>
+    private static IReadOnlyList<string> Names(bool input)
     {
+        var server = SoundServer.Devices(input, reread: true);
+        return server.Count > 0 ? [.. server.Select(d => d.Name)] : [.. Devices(input).Select(d => d.Name)];
+    }
+
+    /// <summary>The device a saved name means: one of the sound server's, or PortAudio's by index.</summary>
+    private static (int Index, SoundServer.Device? Server) Resolve(string saved, bool input)
+    {
+        if (SoundServer.Find(saved, input) is { } server) return (-1, server);
+        // No choice, or one that has gone: the server's default, shared, where there is a server.
+        if (SoundServer.Default(input) is { } shared) return (-1, shared);
         if (saved.Length > 0)
             foreach (var d in Devices(input))
-                if (d.Name == saved) return d.Index;
+                if (d.Name == saved) return (d.Index, null);
 
         // A device unplugged since it was chosen falls back rather than leaving the person silent.
-        return input ? PortAudio.DefaultInputDevice : PortAudio.DefaultOutputDevice;
+        return (input ? PortAudioHost.DefaultInputDevice : PortAudioHost.DefaultOutputDevice, null);
+    }
+
+    /// <summary>
+    /// Opens a one-channel stream on a resolved device. <paramref name="error"/> is set, and null returned, when there
+    /// is no such device. ⚠️ A server device's name block is freed as soon as the stream is open: PortAudio reads it then.
+    /// </summary>
+    private static IAudioStream? OpenOne((int Index, SoundServer.Device? Server) device, bool input, PortAudioSharp.Stream.Callback callback, out string? error)
+    {
+        error = null;
+        StreamParameters parameters;
+        var free = IntPtr.Zero;
+        if (device.Server is { } server)
+            parameters = SoundServer.Parameters(server, SampleFormat.Int16, out free);
+        else
+        {
+            if (device.Index < 0) { error = input ? "No microphone." : "No output device."; return null; }
+            if (!PortAudioHost.TryDeviceInfo(device.Index, out var info)) { error = "The device list changed; trying again."; return null; }
+            parameters = new StreamParameters
+            {
+                device = device.Index, channelCount = 1, sampleFormat = SampleFormat.Int16,
+                suggestedLatency = input ? info.defaultLowInputLatency : info.defaultLowOutputLatency,
+                hostApiSpecificStreamInfo = IntPtr.Zero,
+            };
+        }
+        try
+        {
+            return input
+                ? PortAudioHost.Open(parameters, null, MumbleMixer.SampleRate, MumbleMixer.SamplesPer10Ms, callback)
+                : PortAudioHost.Open(null, parameters, MumbleMixer.SampleRate, MumbleMixer.SamplesPer10Ms, callback);
+        }
+        finally { SoundServer.Free(free); }
     }
 
     /// <summary>Starts playing the mix. Safe to call again.</summary>
@@ -668,6 +714,7 @@ public sealed class MumbleAudioDevices : IDisposable
     {
         lock (_gate)
         {
+            if (_disposed) return false;
             _wantOutput = true;
             if (_output is not null) return true;
             if (_suspended) return false;
@@ -675,19 +722,11 @@ public sealed class MumbleAudioDevices : IDisposable
 
             try
             {
-                var device = Resolve(OutputDevice, false);
-                if (device < 0) { LastError = "No output device."; return false; }
-
-                var info = PortAudio.GetDeviceInfo(device);
-                var parameters = new StreamParameters
-                {
-                    device = device, channelCount = 1, sampleFormat = SampleFormat.Int16,
-                    suggestedLatency = info.defaultLowOutputLatency, hostApiSpecificStreamInfo = IntPtr.Zero,
-                };
-
                 _outputCallback = OnOutput;
-                var stream = new PaStream(null, parameters, MumbleMixer.SampleRate, MumbleMixer.SamplesPer10Ms, StreamFlags.ClipOff, _outputCallback, null);
-                stream.Start();
+                var stream = OpenOne(Resolve(OutputDevice, false), input: false, _outputCallback, out var error);
+                if (stream is null) { _outputCallback = null; LastError = error; return false; }
+                try { stream.Start(); }
+                catch { PortAudioHost.Close(ref stream, abort: true); throw; }
                 _output = stream;
                 _outputOpenedAt = Environment.TickCount64;
                 LastError = null;
@@ -713,7 +752,7 @@ public sealed class MumbleAudioDevices : IDisposable
         bool dead;
         lock (_gate)
         {
-            if (_suspended) return;
+            if (_suspended || _disposed) return;
             var now = Environment.TickCount64;
             dead = Dead(_output, _outputOpenedAt, _lastOutputCallback, now) || Dead(_input, _inputOpenedAt, _lastInputCallback, now);
             if (!dead && (!_wantOutput || _output is not null)) return;
@@ -723,7 +762,7 @@ public sealed class MumbleAudioDevices : IDisposable
         else StartOutput();   // wanted and closed: a failed open is tried again
     }
 
-    private static bool Dead(PaStream? stream, long openedAt, long lastCallback, long now) =>
+    private static bool Dead(IAudioStream? stream, long openedAt, long lastCallback, long now) =>
         stream is not null && now - openedAt > StartingMs && now - Math.Max(openedAt, lastCallback) > SilentForMs;
 
     private void OnRefreshing()
@@ -744,12 +783,7 @@ public sealed class MumbleAudioDevices : IDisposable
     }
 
     /// <summary>Closes a stream that may be dead: aborted, not drained, since a dead device never drains.</summary>
-    private static void Abandon(ref PaStream? stream)
-    {
-        try { stream?.Abort(); } catch (Exception e) when (e is PortAudioException or InvalidOperationException) { /* dead already */ }
-        try { stream?.Dispose(); } catch (Exception e) when (e is PortAudioException or InvalidOperationException) { /* going anyway */ }
-        stream = null;
-    }
+    private static void Abandon(ref IAudioStream? stream) => PortAudioHost.Close(ref stream, abort: true);
 
     private bool _wantOutput;
 
@@ -768,6 +802,7 @@ public sealed class MumbleAudioDevices : IDisposable
     {
         lock (_gate)
         {
+            if (_disposed) return false;
             _wantInput = true;
             if (_input is not null) return true;
             if (_suspended) return false;
@@ -775,20 +810,15 @@ public sealed class MumbleAudioDevices : IDisposable
 
             try
             {
-                var device = Resolve(InputDevice, true);
-                if (device < 0) { LastError = "No microphone."; return false; }
-
-                var info = PortAudio.GetDeviceInfo(device);
-                var parameters = new StreamParameters
-                {
-                    device = device, channelCount = 1, sampleFormat = SampleFormat.Int16,
-                    suggestedLatency = info.defaultLowInputLatency, hostApiSpecificStreamInfo = IntPtr.Zero,
-                };
-
                 _inputCallback = OnInput;
-                var stream = new PaStream(parameters, null, MumbleMixer.SampleRate, MumbleMixer.SamplesPer10Ms, StreamFlags.ClipOff, _inputCallback, null);
-                InputOpening?.Invoke();
-                stream.Start();
+                var stream = OpenOne(Resolve(InputDevice, true), input: true, _inputCallback, out var error);
+                if (stream is null) { _inputCallback = null; LastError = error; return false; }
+                try
+                {
+                    InputOpening?.Invoke();
+                    stream.Start();
+                }
+                catch { PortAudioHost.Close(ref stream, abort: true); throw; }
                 _input = stream;
                 _inputOpenedAt = Environment.TickCount64;
                 LastError = null;
@@ -812,37 +842,47 @@ public sealed class MumbleAudioDevices : IDisposable
         }
     }
 
-    private static void Close(ref PaStream? stream)
-    {
-        try { stream?.Stop(); stream?.Dispose(); }
-        catch (Exception e) when (e is PortAudioException or InvalidOperationException) { /* going anyway */ }
-        stream = null;
-    }
+    private static void Close(ref IAudioStream? stream) => PortAudioHost.Close(ref stream, abort: false);
 
+    /// <remarks>⚠️ Both callbacks run on PortAudio's native thread and catch everything: an exception that leaves one
+    /// ends the process (see <see cref="PortAudioHost.CallbackFailed"/>). This one decodes every speaker's voice, from
+    /// packets any peer sent, and a frame that fails plays as silence.</remarks>
     private StreamCallbackResult OnOutput(IntPtr input, IntPtr output, uint frames, ref StreamCallbackTimeInfo time, StreamCallbackFlags flags, IntPtr user)
     {
         Volatile.Write(ref _lastOutputCallback, Environment.TickCount64);
-        unsafe
+        unsafe // NOSONAR - PortAudio hands over a native buffer of exactly frames samples, wrapped in a Span of that length
         {
-            _mixer.ReadMix(new Span<short>((void*)output, (int)frames));
+            var mix = new Span<short>((void*)output, (int)frames);
+            try { _mixer.ReadMix(mix); }
+            catch (Exception e)
+            {
+                mix.Clear();
+                PortAudioHost.CallbackFailed("Mumble output", e);
+            }
         }
         return StreamCallbackResult.Continue;
     }
 
+    /// <remarks>⚠️ Catches everything, as <see cref="OnOutput"/> does. What hears the microphone runs right here, down to
+    /// the screens told who is talking.</remarks>
     private StreamCallbackResult OnInput(IntPtr input, IntPtr output, uint frames, ref StreamCallbackTimeInfo time, StreamCallbackFlags flags, IntPtr user)
     {
         Volatile.Write(ref _lastInputCallback, Environment.TickCount64);
         if (input == IntPtr.Zero) return StreamCallbackResult.Continue;
 
-        var samples = new short[frames];
-        Marshal.Copy(input, samples, 0, (int)frames);
+        try
+        {
+            var samples = new short[frames];
+            Marshal.Copy(input, samples, 0, (int)frames);
 
-        var gain = MicrophoneGain;
-        if (Math.Abs(gain - 1.0) > 0.001)
-            for (var i = 0; i < samples.Length; i++)
-                samples[i] = (short)Math.Clamp(samples[i] * gain, short.MinValue, short.MaxValue);
+            var gain = MicrophoneGain;
+            if (Math.Abs(gain - 1.0) > 0.001)
+                for (var i = 0; i < samples.Length; i++)
+                    samples[i] = (short)Math.Clamp(samples[i] * gain, short.MinValue, short.MaxValue);
 
-        Captured?.Invoke(samples);
+            Captured?.Invoke(samples);
+        }
+        catch (Exception e) { PortAudioHost.CallbackFailed("Mumble microphone", e); }
         return StreamCallbackResult.Continue;
     }
 
@@ -850,6 +890,7 @@ public sealed class MumbleAudioDevices : IDisposable
     {
         PortAudioHost.Refreshing -= OnRefreshing;
         PortAudioHost.Refreshed -= OnRefreshed;
+        lock (_gate) _disposed = true;
         StopInput();
         StopOutput();
     }

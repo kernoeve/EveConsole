@@ -475,7 +475,7 @@ public static class CorpStructures
         // Fuel per hour of each service module, and each structure type's percent off by the
         // module group it bonuses — read from the type's own effects, not a table here.
         var moduleTypeIds = contents.Values.SelectMany(l => l)
-            .Where(a => a.LocationFlag.StartsWith("ServiceSlot")).Select(a => a.TypeId)
+            .Where(a => a.LocationFlag.StartsWith("ServiceSlot", StringComparison.Ordinal)).Select(a => a.TypeId)
             .Concat(byHand.Values.SelectMany(l => l).Where(f => f.Band == "Service").Select(f => f.TypeId))
             .Concat(required.Values.SelectMany(f => f.Items).Where(i => BandOf(i.Flag).Band == "ServiceSlot").Select(i => i.TypeId))
             .Distinct().ToList();

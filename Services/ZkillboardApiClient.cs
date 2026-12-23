@@ -34,6 +34,7 @@ namespace EveConsole.Services;
 /// zkillboard.com's API pace themselves. R2Z2 (the stream and the daily dumps) is paced
 /// here instead: every request to it passes one gate — see "R2Z2: one gate" below.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class ZkillboardApiClient(IHttpClientFactory httpClientFactory, AppErrorLogger errorLogger)
 {
     private readonly HttpClient _http  = httpClientFactory.CreateClient("zkillboard");
@@ -197,7 +198,7 @@ public class ZkillboardApiClient(IHttpClientFactory httpClientFactory, AppErrorL
             until = _r2z2PausedUntil = now + pause;
         }
 
-        errorLogger.Log(nameof(ZkillboardApiClient), $"R2Z2 refused {context}",
+        errorLogger.Log(nameof(ZkillboardApiClient), $"R2Z2 refused {context}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
             $"HTTP 429{(body.Length > 0 ? $" {body}" : "")} — refusal {refusals} in a row; "
             + $"nothing more goes to R2Z2 until {until.ToLocalTime():t}");
     }

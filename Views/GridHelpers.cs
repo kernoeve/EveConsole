@@ -168,7 +168,7 @@ internal sealed class SelectableCell : Border
     /// <para>⚠️ The grid recycles cells as it scrolls, so a picture that arrives after the cell
     /// has moved on to another row is dropped, not shown on the wrong one.</para>
     /// </summary>
-    private async void ShowIcon()
+    private async Task ShowIconAsync()
     {
         if (_icon is null || _picture is null || _glyph is null) return;
         var row = DataContext as GridRow;
@@ -240,7 +240,7 @@ internal sealed class SelectableCell : Border
             panel.Children.Add(_glyph);
             panel.Children.Add(_tb);
             Child = panel;
-            DataContextChanged += (_, _) => ShowIcon();
+            DataContextChanged += (_, _) => _ = ShowIconAsync();
         }
 
         // ⚠️ Transparent, never null. A Border with no Background is not hit-tested in Avalonia:

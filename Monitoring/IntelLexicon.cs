@@ -168,12 +168,13 @@ public sealed record IntelChannelHints(IReadOnlySet<int> Regions, IReadOnlyDicti
 }
 
 /// <summary>The lexicon <see cref="IntelRules.Parse"/> reads one channel's messages with.</summary>
-public sealed class IntelLexicon(IntelVocabulary vocabulary, IntelChannelHints hints, Func<string, bool, bool> isCharacter)
+public sealed partial class IntelLexicon(IntelVocabulary vocabulary, IntelChannelHints hints, Func<string, bool, bool> isCharacter)
     : IntelRules.ILexicon
 {
     /// <summary>Counts and salutes that look like the start of a system name: "x2", "5x", "o7".</summary>
-    private static readonly Regex NotShortRx = new(@"^(?:x\d+|\d+x?|o7|07|7o)$",
-        RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase);
+    [GeneratedRegex(@"^(?:x\d+|\d+x?|o7|07|7o)$",
+        RegexOptions.Compiled | RegexOptions.CultureInvariant | RegexOptions.IgnoreCase)]
+    private static partial Regex NotShortRx { get; }
 
     /// <summary>How many more reports a channel must have made in one candidate than in the next
     /// for that to settle a shortened name the regions did not.</summary>

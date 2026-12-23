@@ -264,7 +264,7 @@ public sealed partial class IrcService
         });
 
         // Joined and listed: now what was said while away, where the server keeps it.
-        if (askHistory && client.HasChatHistory) _ = CatchUpAsync(session, client, channel, ct);
+        if (askHistory && client.HasChatHistory) _ = CatchUpAsync(session, client, channel, ct); // NOSONAR - askHistory is set inside the locked lambda above
         return changed;
     }
 
@@ -600,9 +600,11 @@ public sealed partial class IrcService
         var conversation = session.Fold(target);
         var stamp = Stamp(upTo);
         await using var db = await dbFactory.CreateDbContextAsync(ct);
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var changed = await db.IrcMessages
             .Where(x => x.ServerId == session.Server.Id && x.Conversation == conversation && !x.IsRead && string.Compare(x.SentAt, stamp) <= 0)
             .ExecuteUpdateAsync(u => u.SetProperty(x => x.IsRead, true), ct);
+        #pragma warning restore CA1309
         if (changed > 0) { UnreadChanged?.Invoke(); Tell("unread"); }
     }
 

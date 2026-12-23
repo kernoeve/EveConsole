@@ -3907,6 +3907,18 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   <data name="TipBuildCostPark" xml:space="preserve">
     <value>保存される製造コストの計算に使うインダストリーパーク（ストラクチャー、リグ、星系）。販売掲載など、製造コストから決まるすべての価格に影響します。「既定」はインダストリーパークで既定に設定されたパークに従います。ワークリストと計算ツールはそれぞれのパークを使い続けます。変更を反映するには「再計算」を押すか、次の市場更新を待ってください。</value>
   </data>
+  <data name="BuildCostHaul" xml:space="preserve">
+    <value>輸送費</value>
+  </data>
+  <data name="BuildCostHaulUnit" xml:space="preserve">
+    <value>ISK/m³</value>
+  </data>
+  <data name="BuildCostHaulNote" xml:space="preserve">
+    <value>保存される製造コストと生産計算の両方で、購入するすべての資材の価格に加算されます。0 の場合は何も加算しません。変更すると、保存されている製造コストが再計算されます。</value>
+  </data>
+  <data name="TipBuildCostHaul" xml:space="preserve">
+    <value>資材のコストは、価格に「体積 × この値」を加えたものになります。自分で製造するコンポーネントは、その資材に輸送費が含まれているため、別途加算されません。手動で固定した製造コスト、ブループリントコピー、価格のない資材は変わりません。ワークリストの長距離輸送費とは別の設定です。</value>
+  </data>
   <data name="RetentionDirectMessages" xml:space="preserve">
     <value>ダイレクトメッセージ</value>
   </data>
@@ -4128,5 +4140,86 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   </data>
   <data name="ChatIntelAskedWorker" xml:space="preserve">
     <value>バックグラウンド処理を行っているPCに履歴の再解析を依頼しました。インテルを解析するのはそのPCだけです。進捗はバックグラウンド処理に表示されます。</value>
+  </data>
+  <data name="ContractCheckLabel" xml:space="preserve">
+    <value>最安の契約が契約平均より次の割合以上高い場合は平均を使用：</value>
+  </data>
+  <data name="ContractCheckAboveAverage" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="TipContractCheck" xml:space="preserve">
+    <value>高すぎる契約1件でアイテムの価値が決まらないようにします。契約価格を使うすべての場所（資産価値、純資産、製造コスト、査定）に適用されます。オフ：最安の契約をそのまま使用。</value>
+  </data>
+  <data name="ContractMinCountLabel" xml:space="preserve">
+    <value>アイテムの契約価格を使うのは次の件数以上から：</value>
+  </data>
+  <data name="ContractMinCountUnit" xml:space="preserve">
+    <value>件（期間内の異なる契約）</value>
+  </data>
+  <data name="ContractMinCountNote" xml:space="preserve">
+    <value>出品が1件だけだと、それ自体が平均になるため、これでしか除外できません。設計図コピーにも適用されます。</value>
+  </data>
+  <data name="NetWorthBuildCapLabel" xml:space="preserve">
+    <value>純資産：アイテムの評価額の上限を製造コスト＋</value>
+  </data>
+  <data name="NetWorthBuildCapNote" xml:space="preserve">
+    <value>純資産のみ。製造コストのないアイテムは市場価格のままです。</value>
+  </data>
+  <data name="TipNetWorthBuildCap" xml:space="preserve">
+    <value>製造可能なアイテムの市場価格または契約価格が製造コストをこの割合以上上回る場合、純資産では製造コスト＋この割合で計算します。資産ブラウザーなど他の画面は市場価格のままです。</value>
+  </data>
+  <data name="ContractAverageDaysLabel" xml:space="preserve">
+    <value>契約平均の期間：</value>
+  </data>
+  <data name="ContractAverageDaysUnit" xml:space="preserve">
+    <value>日</value>
+  </data>
+  <data name="ContractAverageDaysNote" xml:space="preserve">
+    <value>平均と下の契約件数はどちらもこの期間で集計します。次回の契約価格更新（30分ごと）から適用されます。</value>
+  </data>
+  <data name="TipContractMinCount" xml:space="preserve">
+    <value>オフ：アイテムの契約価格は最初の契約から使用します。</value>
+  </data>
+  <data name="AcquisitionDaysLabel" xml:space="preserve">
+    <value>取得コストの期間：</value>
+  </data>
+  <data name="AcquisitionDaysNote" xml:space="preserve">
+    <value>1単位あたりの支払額：この期間のマーケット購入と単一アイテム契約の合計ISKを合計数量で割った値です。購入した鉱石・氷・圧縮ガスは精製後の産物にも計上され（精製90.63%、ガス解凍95%）、価格は市場価値に応じて各産物に配分されます。自分のキャラクターやコーポレーション間の購入は含みません。</value>
+  </data>
+  <data name="IgnoreContractPricesLabel" xml:space="preserve">
+    <value>市場価格の代わりに契約価格を使わない</value>
+  </data>
+  <data name="IgnoreContractPricesNote" xml:space="preserve">
+    <value>契約価格は引き続き計算され、価格履歴に残るため、オフに戻しても何も失われません。</value>
+  </data>
+  <data name="TipIgnoreContractPrices" xml:space="preserve">
+    <value>市場価格のないアイテムを契約価格で評価しなくなります。資産価値、純資産、査定、LPとワークリストの価値は製造コストに戻るか、値なしになります。設計図コピーは市場価格がないため契約価格のままです。</value>
+  </data>
+  <data name="GraphicsModeLabel" xml:space="preserve">
+    <value>グラフィックス：</value>
+  </data>
+  <data name="GraphicsModeAutomatic" xml:space="preserve">
+    <value>自動（推奨）</value>
+  </data>
+  <data name="GraphicsModeDirect" xml:space="preserve">
+    <value>DirectComposition</value>
+  </data>
+  <data name="GraphicsModeBasic" xml:space="preserve">
+    <value>基本（リダイレクト サーフェス）</value>
+  </data>
+  <data name="GraphicsModeRestartNote" xml:space="preserve">
+    <value>新しいグラフィックス モードは次回の起動から使われます。</value>
+  </data>
+  <data name="GraphicsModeNote" xml:space="preserve">
+    <value>EVE Console が画面を Windows に渡す方法です（この PC のみ）。ここでアプリがクラッシュしたり表示が乱れたりしない限り、自動のままにしてください。他の 2 つは Windows の新しい合成の一部を使いません。この PC で開始できないモードは次のモードに切り替わります。</value>
+  </data>
+  <data name="GraphicsModeInUse" xml:space="preserve">
+    <value>現在使用中：{0}</value>
+  </data>
+  <data name="GraphicsModeWinUi" xml:space="preserve">
+    <value>WinUI コンポジション</value>
+  </data>
+  <data name="GraphicsModeDxgi" xml:space="preserve">
+    <value>DXGI スワップ チェーン</value>
   </data>
 </root>

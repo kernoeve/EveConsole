@@ -324,11 +324,19 @@ public sealed class MonitoringSettings(AppPreferencesService prefs)
     /// </summary>
     public static string? DefaultGameLogDirectory() => FindLogSubfolder("Gamelogs");
 
+    /// <summary>For the check programs only: the folder that stands in for EVE's "logs" folder on
+    /// this computer, so a check reads made-up logs and never the machine's own. Null in the app.</summary>
+    public static string? LogsFolderForChecks { get; set; }
+
     /// <summary>Locate a folder under EVE's logs directory, trying the usual places.
     /// Documents redirection (OneDrive, corporate policy) is the single most common
     /// reason nothing is found, so the OneDrive path is tried explicitly.</summary>
     private static string? FindLogSubfolder(string subfolder)
     {
+        // A check's own made-up EVE logs folder stands in for this computer's: never a real one.
+        if (LogsFolderForChecks is { } made)
+            return Directory.Exists(Path.Combine(made, subfolder)) ? Path.Combine(made, subfolder) : null;
+
         var candidates = new List<string>();
 
         var docs = Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments);

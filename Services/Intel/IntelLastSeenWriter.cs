@@ -100,6 +100,7 @@ public static class IntelLastSeenWriter
     /// <param name="stay">How long a pilot may go unseen and still be in the same stay; null reads
     /// the shared named lifetime.</param>
     /// <param name="now">The time written into WrittenAt; null for now.</param>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public static async Task<int> UpsertAsync(
         AppDbContext db, IEnumerable<LastSeenRow> rows, CancellationToken ct = default,
         TimeSpan? stay = null, DateTimeOffset? now = null)

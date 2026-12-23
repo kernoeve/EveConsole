@@ -11,10 +11,13 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <RootNamespace>EveConsole.Tools.PgSqlCheck</RootNamespace>
     <AssemblyName>PgSqlCheck</AssemblyName>
+    <!-- Its own packages, so its own lock file: see the app's EveConsole.csproj. CI runs it with
+         RestoreLockedMode; Dependabot updates the lock file with the package. -->
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Npgsql" Version="10.0.3" />
+    <PackageReference Include="Npgsql" Version="10.0.4" />
   </ItemGroup>
 
 </Project>

@@ -160,6 +160,7 @@ public readonly record struct JabberUnread(int AccountId, string Conversation, i
 /// <para>⚠️ One process connects, and that is whichever holds the worker lease, with or without a window: two would fight
 /// for the same login. Every other client shows what it saves, and asks it for the rest. See JabberRelay.cs.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errors, ClientSignals? signals = null, AvatarService? avatars = null)
 {
     /// <summary>How long to wait between attempts: quick for a blip, then settling once a server is down.</summary>
@@ -230,7 +231,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
     public async Task StopAsync()
     {
         _stopping = true;
-        _watchRun?.Cancel();
+        if (_watchRun is { } watchRun) await watchRun.CancelAsync();
 
         if (_isWorker) await StandDownAsync();
         else await Task.WhenAll(Sessions.Select(DisconnectHereAsync));
@@ -332,12 +333,12 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
             if (session.Loop is { IsCompleted: false }) return;
 
             session.Run  = new CancellationTokenSource();
-            session.Loop = Task.Run(() => KeepConnectedAsync(session, session.Run.Token));
+            session.Loop = Task.Run(() => KeepConnectedAsync(session, session.Run.Token), CancellationToken.None);
         }
     }
 
     public Task DisconnectAsync(JabberSession session) =>
-        ActsHere ? DisconnectHereAsync(session) : PostToWorkerAsync(session.Account.Id, "disconnect", new CommandArgs());
+        ActsHere ? DisconnectHereAsync(session) : PostToWorkerAsync(session.Account.Id, "disconnect", new CommandArgs(), CancellationToken.None);
 
     private async Task DisconnectHereAsync(JabberSession session)
     {
@@ -351,7 +352,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
         {
             if (run is not null) await run.CancelAsync();
             if (session.Client is { } client) await client.DisposeAsync();
-            if (loop is not null) await loop.WaitAsync(TimeSpan.FromSeconds(5));
+            if (loop is not null) await loop.WaitAsync(TimeSpan.FromSeconds(5), CancellationToken.None);
         }
         catch (Exception e) when (e is not (TimeoutException or OperationCanceledException))
         {
@@ -574,11 +575,13 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
         var since = DateTimeOffset.UtcNow.AddDays(-1).UtcDateTime.ToString(StoredDate, CultureInfo.InvariantCulture);
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
+        #pragma warning disable CA1310 // EF Core translates only the one-argument CompareTo to SQL; ISO-8601 text sorts the same under any collation.
         return await db.JabberMessages.AsNoTracking()
             .GroupBy(m => new { m.AccountId, m.Conversation, m.IsRoom })
             .Select(g => new JabberConversationActivity(g.Key.AccountId, g.Key.Conversation, g.Key.IsRoom,
                                                         g.Max(m => m.SentAt)!, g.Sum(m => m.SentAt.CompareTo(since) >= 0 ? 1 : 0)))
             .ToListAsync(ct);
+        #pragma warning restore CA1310
     }
 
     /// <summary>
@@ -982,7 +985,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
     private void NoteAvatar(JabberSession session, XmppClient? client, IReadOnlyList<string> persons, string? askAt, string? hash, bool refresh = false)
     {
         if (avatars is null || client is null) return;
-        _ = avatars.NoteAsync(AvatarServiceName, session.Account.Id, persons, hash, () => client.VCardPhotoAsync(askAt, CancellationToken.None), refresh);
+        _ = avatars.NoteAsync(AvatarServiceName, session.Account.Id, persons, hash, () => client.VCardPhotoAsync(askAt, CancellationToken.None), refresh, CancellationToken.None);
     }
 
     private void OnPresence(JabberSession session, XmppPresence presence)
@@ -1046,7 +1049,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
             }
         });
 
-        if (entered is not null) _ = CatchUpRoomAsync(session, client, entered, ct);
+        if (entered is not null) _ = CatchUpRoomAsync(session, client, entered, ct); // NOSONAR - entered is set inside the locked lambda above
         SessionChanged?.Invoke(session);
     }
 
@@ -1490,6 +1493,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
     // ── Asking the server for things ──────────────────────────────────────────
 
     /// <summary>Sends a message. Rooms echo a message back, so only a direct one is saved here.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task SendAsync(JabberSession session, string conversation, bool isRoom, string body, CancellationToken ct = default, XmppSendExtras? extras = null)
     {
         if (!ActsHere)
@@ -1668,6 +1672,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
     }
 
     /// <summary>Adds a room to the account, and joins it.</summary>
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task<JabberRoom> JoinRoomAsync(JabberSession session, string roomJid, string name, string nickname, string password, CancellationToken ct = default, int? roomType = null)
     {
         var bare = XmppAddress.Parse(roomJid).Bare;

@@ -256,6 +256,33 @@
   <data name="TitleEveConsoleDatabaseProblem" xml:space="preserve">
     <value>EVE Console — problème de base de données</value>
   </data>
+  <data name="DbPasswordHeading" xml:space="preserve">
+    <value>Le mot de passe de la base de données est illisible</value>
+  </data>
+  <data name="DbPasswordNoKeyring" xml:space="preserve">
+    <value>Le mot de passe de {0} est conservé dans le trousseau de votre bureau, mais aucun trousseau ne tourne dans cette session. Démarrez votre trousseau et appuyez sur Réessayer, ou saisissez le mot de passe ci-dessous.</value>
+  </data>
+  <data name="DbPasswordKeyringDidNotGive" xml:space="preserve">
+    <value>Le mot de passe de {0} est conservé dans le trousseau de votre bureau, mais le trousseau ne l'a pas fourni : il est peut-être verrouillé, la demande a peut-être été refusée ou l'entrée a disparu. Déverrouillez-le et appuyez sur Réessayer, ou saisissez le mot de passe ci-dessous.</value>
+  </data>
+  <data name="DbPasswordProtectedElsewhere" xml:space="preserve">
+    <value>Le mot de passe enregistré de {0} a été protégé pour un autre compte utilisateur ou un autre ordinateur : il ne peut pas être lu ici. Saisissez-le ci-dessous.</value>
+  </data>
+  <data name="DbPasswordLabel" xml:space="preserve">
+    <value>Mot de passe</value>
+  </data>
+  <data name="DbPasswordKeptNote" xml:space="preserve">
+    <value>Conservé protégé là où cet ordinateur le peut, tel que saisi sinon ; les Paramètres indiquent lequel.</value>
+  </data>
+  <data name="DbPasswordTryAgain" xml:space="preserve">
+    <value>Réessayer</value>
+  </data>
+  <data name="DbPasswordUse" xml:space="preserve">
+    <value>Utiliser ce mot de passe</value>
+  </data>
+  <data name="DbPasswordStillUnreadable" xml:space="preserve">
+    <value>Toujours illisible.</value>
+  </data>
   <data name="TheDatabaseCouldNotBe" xml:space="preserve">
     <value>Impossible d'ouvrir la base de données</value>
   </data>

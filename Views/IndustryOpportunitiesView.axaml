@@ -141,6 +141,13 @@
                     VerticalAlignment="Center"
                     ToolTip.Tip="{x:Static loc:IndustryText.TipOnlyBlueprintsIOwn}" />
 
+          <CheckBox IsChecked="{Binding OwnedInvents}"
+                    IsEnabled="{Binding OwnedOnly}"
+                    Content="{x:Static loc:IndustryText.OwnedIncludeInvented}"
+                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11"
+                    VerticalAlignment="Center"
+                    ToolTip.Tip="{x:Static loc:IndustryText.TipOwnedIncludeInvented}" />
+
         </WrapPanel>
       </DockPanel>
 

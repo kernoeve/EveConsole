@@ -70,9 +70,10 @@ public class CorpTop10ExcludeService(IDbContextFactory<AppDbContext> factory, Es
     {
         const int Max = 20;
         using var db = factory.CreateDbContext();
-        var lower = nameFragment.ToLower();
+        var lower = nameFragment.ToLowerInvariant();
         var isCorp = entityType == "corporation";
 
+        #pragma warning disable CA1311, CA1862 // EF Core translates ToLower and the one-argument Contains to SQL; the culture and StringComparison overloads do not translate.
         var ours = isCorp
             ? await db.Corporations
                 .Where(c => c.Name.ToLower().Contains(lower))
@@ -86,6 +87,7 @@ public class CorpTop10ExcludeService(IDbContextFactory<AppDbContext> factory, Es
                 .Take(Max)
                 .Select(c => new { Id = (long)c.Id, c.Name })
                 .ToListAsync(ct);
+        #pragma warning restore CA1311, CA1862
 
         var found = await new EntityBrowserService(factory, esi).SearchWithEsiAsync(
             isCorp ? EntityKind.PlayerCorp : EntityKind.Pilot, nameFragment, ct);

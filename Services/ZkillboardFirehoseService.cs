@@ -20,6 +20,7 @@ namespace EveConsole.Services;
 /// Additive-only via ZkillboardKillImportService — every import checks for an existing
 /// row first.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class ZkillboardFirehoseService(
     IServiceScopeFactory        scopeFactory,
     ZkillboardSettings          settings,
@@ -77,7 +78,7 @@ public sealed class ZkillboardFirehoseService(
     {
         if (_cts is not null) return;
         _cts     = new CancellationTokenSource();
-        _runTask = Task.Run(() => RunAsync(_cts.Token));
+        _runTask = Task.Run(() => RunAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -88,6 +89,7 @@ public sealed class ZkillboardFirehoseService(
         if (_runTask is not null)
             try { await _runTask; } catch (OperationCanceledException) { }
 
+        _cts?.Dispose();
         _cts     = null;
         _runTask = null;
         StatusText = DataText.ZkbFirehoseStopped;

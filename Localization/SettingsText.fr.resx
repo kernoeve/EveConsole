@@ -3910,6 +3910,18 @@ L'application va redémarrer.</value>
   <data name="TipBuildCostPark" xml:space="preserve">
     <value>Le parc industriel dont les structures, rigs et systèmes servent au calcul des coûts de fabrication enregistrés, et donc de tout prix fondé sur ce coût, comme celui d&apos;une annonce de vente. « Par défaut » suit le parc marqué par défaut dans les parcs industriels. La Liste de tâches et les calculateurs gardent leur propre parc. Cliquez sur Recalculer, ou attendez la prochaine actualisation du marché, pour appliquer un changement.</value>
   </data>
+  <data name="BuildCostHaul" xml:space="preserve">
+    <value>Coût de transport</value>
+  </data>
+  <data name="BuildCostHaulUnit" xml:space="preserve">
+    <value>ISK par m³</value>
+  </data>
+  <data name="BuildCostHaulNote" xml:space="preserve">
+    <value>Ajouté au prix de chaque matériau acheté, dans les coûts de construction enregistrés et dans le Calculateur de production. À 0, rien n'est ajouté. Le modifier recalcule les coûts de construction enregistrés.</value>
+  </data>
+  <data name="TipBuildCostHaul" xml:space="preserve">
+    <value>Un matériau coûte alors son prix plus son volume × cette valeur. Les composants que vous fabriquez n'ajoutent pas de transport, car leurs matériaux le comprennent déjà. Les coûts de construction fixés à la main, les copies de plans et les matériaux sans prix restent inchangés. Le coût longue distance de la Liste de tâches est distinct.</value>
+  </data>
   <data name="RetentionDirectMessages" xml:space="preserve">
     <value>Messages directs</value>
   </data>
@@ -4131,5 +4143,86 @@ L'application va redémarrer.</value>
   </data>
   <data name="ChatIntelAskedWorker" xml:space="preserve">
     <value>Le PC qui effectue le travail en arrière-plan a été invité à réanalyser l&apos;historique : seul ce PC analyse le renseignement. Sa progression apparaît dans Processus d'arrière-plan.</value>
+  </data>
+  <data name="ContractCheckLabel" xml:space="preserve">
+    <value>Utiliser la moyenne des contrats quand le contrat le moins cher dépasse de plus de</value>
+  </data>
+  <data name="ContractCheckAboveAverage" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="TipContractCheck" xml:space="preserve">
+    <value>Empêche un seul contrat trop cher de fixer la valeur d'un objet. S'applique partout où les prix des contrats servent : valeur des biens, valeur nette, coûts de fabrication, estimations. Désactivé : le contrat le moins cher tel quel.</value>
+  </data>
+  <data name="ContractMinCountLabel" xml:space="preserve">
+    <value>Ne compter le prix de contrat d'un objet qu'après</value>
+  </data>
+  <data name="ContractMinCountUnit" xml:space="preserve">
+    <value>contrats différents sur cette période</value>
+  </data>
+  <data name="ContractMinCountNote" xml:space="preserve">
+    <value>Une annonce isolée est sa propre moyenne ; seul ceci l'écarte. S'applique aussi aux copies de plans.</value>
+  </data>
+  <data name="NetWorthBuildCapLabel" xml:space="preserve">
+    <value>Valeur nette : valoriser les objets au plus au coût de fabrication +</value>
+  </data>
+  <data name="NetWorthBuildCapNote" xml:space="preserve">
+    <value>Valeur nette uniquement. Les objets sans coût de fabrication gardent leur valeur de marché.</value>
+  </data>
+  <data name="TipNetWorthBuildCap" xml:space="preserve">
+    <value>Quand un objet fabricable a un prix de marché ou de contrat qui dépasse son coût de fabrication de plus de ce pourcentage, la valeur nette le compte au coût de fabrication plus ce pourcentage. L'explorateur de biens et les autres écrans affichent toujours la valeur de marché.</value>
+  </data>
+  <data name="ContractAverageDaysLabel" xml:space="preserve">
+    <value>Période de la moyenne des contrats :</value>
+  </data>
+  <data name="ContractAverageDaysUnit" xml:space="preserve">
+    <value>jours</value>
+  </data>
+  <data name="ContractAverageDaysNote" xml:space="preserve">
+    <value>La moyenne et le nombre de contrats ci-dessous portent tous deux sur cette période. S'applique à la prochaine mise à jour des prix des contrats, toutes les 30 minutes.</value>
+  </data>
+  <data name="TipContractMinCount" xml:space="preserve">
+    <value>Désactivé : le prix de contrat d'un objet compte dès son premier contrat.</value>
+  </data>
+  <data name="AcquisitionDaysLabel" xml:space="preserve">
+    <value>Période du coût d'acquisition :</value>
+  </data>
+  <data name="AcquisitionDaysNote" xml:space="preserve">
+    <value>Ce que nous avons payé par unité : nos achats sur le marché et nos contrats d'un seul objet sur cette période, ISK totaux divisés par les unités totales. Le minerai, la glace et le gaz compressé achetés comptent aussi pour ce qu'ils donnent au raffinage (90,63 % de raffinage, 95 % de décompression du gaz), leur prix réparti entre les produits selon leur valeur marchande. Les achats entre nos propres personnages et corporations ne comptent pas.</value>
+  </data>
+  <data name="IgnoreContractPricesLabel" xml:space="preserve">
+    <value>Ne pas utiliser les prix des contrats à la place des prix du marché</value>
+  </data>
+  <data name="IgnoreContractPricesNote" xml:space="preserve">
+    <value>Les prix des contrats sont toujours calculés et gardés dans l'historique : rien n'est perdu en le désactivant.</value>
+  </data>
+  <data name="TipIgnoreContractPrices" xml:space="preserve">
+    <value>Les objets sans prix de marché ne sont plus valorisés à leur prix de contrat : valeur des biens, valeur nette, estimations, valeurs LP et de la liste de tâches se rabattent sur le coût de fabrication, ou sur rien. Les copies de plans gardent leurs prix de contrat, faute de prix de marché.</value>
+  </data>
+  <data name="GraphicsModeLabel" xml:space="preserve">
+    <value>Graphismes :</value>
+  </data>
+  <data name="GraphicsModeAutomatic" xml:space="preserve">
+    <value>Automatique (recommandé)</value>
+  </data>
+  <data name="GraphicsModeDirect" xml:space="preserve">
+    <value>DirectComposition</value>
+  </data>
+  <data name="GraphicsModeBasic" xml:space="preserve">
+    <value>De base (surface de redirection)</value>
+  </data>
+  <data name="GraphicsModeRestartNote" xml:space="preserve">
+    <value>Le nouveau mode graphique s'applique au prochain démarrage.</value>
+  </data>
+  <data name="GraphicsModeNote" xml:space="preserve">
+    <value>La façon dont EVE Console transmet son image à Windows, sur ce PC uniquement. Gardez Automatique sauf si l'application plante ou s'affiche mal ici : les deux autres évitent des parties de la composition récente de Windows. Un mode qui ne peut pas démarrer sur ce PC passe au suivant.</value>
+  </data>
+  <data name="GraphicsModeInUse" xml:space="preserve">
+    <value>Utilisé actuellement : {0}</value>
+  </data>
+  <data name="GraphicsModeWinUi" xml:space="preserve">
+    <value>Composition WinUI</value>
+  </data>
+  <data name="GraphicsModeDxgi" xml:space="preserve">
+    <value>Chaîne d'échange DXGI</value>
   </data>
 </root>

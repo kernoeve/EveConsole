@@ -19,6 +19,7 @@ namespace EveConsole.Services;
 /// field it touches is the estimated date, and then only for an order whose date it set itself.
 /// </para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class OrderFulfilmentService(
     IDbContextFactory<AppDbContext> dbFactory,
     InvLevelService inv,

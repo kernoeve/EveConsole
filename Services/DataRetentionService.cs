@@ -191,10 +191,12 @@ public class DataRetentionService
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         db.Database.SetCommandTimeout(0);
 
+        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var removed = await db.JabberMessages.Where(m => m.IsRoom == group && m.IsRead && string.Compare(m.SentAt, cutoff) < 0).ExecuteDeleteAsync(ct);
         removed += await db.IrcMessages.Where(m => m.IsChannel == group && m.IsRead && string.Compare(m.SentAt, cutoff) < 0).ExecuteDeleteAsync(ct);
         if (!group)
             removed += await db.MumbleDirectMessages.Where(m => m.IsRead && string.Compare(m.SentAt, cutoff) < 0).ExecuteDeleteAsync(ct);
+        #pragma warning restore CA1309
 
         await Jabber.JabberService.DeleteOrphanReactionsAsync(db, ct);
         await db.IrcReactions.Where(r => !db.IrcMessages.Any(m => m.ServerId == r.ServerId && m.Conversation == r.Conversation && m.MessageId == r.Target))
@@ -332,9 +334,9 @@ public class DataRetentionService
             await using var tx = await db.Database.BeginTransactionAsync(ct).ConfigureAwait(false);
 #pragma warning disable EF1002 // interpolated parts are table names from this list and ints from our own table, never input
             foreach (var child in new[] { "KillMailItems", "KillMailAttackers", "EsiKillMailRefs", "ZkbKillFlags" })
-                await db.Database.ExecuteSqlRawAsync(
+                await db.Database.ExecuteSqlRawAsync( // NOSONAR - table names from a fixed list here and killmail ids that are longs from our own table
                     $"""DELETE FROM "{child}" WHERE "KillMailId" IN ({ids})""", ct).ConfigureAwait(false);
-            removed += await db.Database.ExecuteSqlRawAsync(
+            removed += await db.Database.ExecuteSqlRawAsync( // NOSONAR - only killmail ids, longs from our own table, are interpolated
                 $"""DELETE FROM "KillMailDetails" WHERE "KillMailId" IN ({ids})""", ct).ConfigureAwait(false);
 #pragma warning restore EF1002
             await tx.CommitAsync(ct).ConfigureAwait(false);

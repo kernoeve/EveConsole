@@ -33,6 +33,8 @@ public sealed class FixedModelChoice(string label) : ModelChoice
 /// for a server of the capsuleer's own — its address. The keys are per service, kept on the tab
 /// and shown with whichever model uses that service.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The subject only feeds this view model's own throttled reload and goes with it; it holds no unmanaged resources.")]
 public sealed class ModelProfileVm : ModelChoice
 {
     private readonly AgentSettingsViewModel _owner;
@@ -51,6 +53,7 @@ public sealed class ModelProfileVm : ModelChoice
         _provider = p.Provider;
         _model    = p.Model;
         _endpoint = p.Endpoint;
+        _apiKey   = p.ApiKey;
         _think    = p.Think;
         TestModelCommand   = ReactiveCommand.CreateFromTask(TestAsync);
         ModelList = new ServiceListChoice(() => _model, id => Model = id, ListSource, ListFound, ListEmpty,
@@ -67,6 +70,7 @@ public sealed class ModelProfileVm : ModelChoice
         Provider = _provider,
         Model    = (_model ?? "").Trim(),
         Endpoint = (_endpoint ?? "").Trim(),
+        ApiKey   = (_apiKey ?? "").Trim(),
         Think    = _think,
     };
 
@@ -180,6 +184,19 @@ public sealed class ModelProfileVm : ModelChoice
         }
     }
 
+    private string _apiKey;
+    /// <summary>A local server's key, only for one started with a key required; blank for Ollama.</summary>
+    public string ApiKey
+    {
+        get => _apiKey;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _apiKey, value);
+            Edited();
+            _relist.OnNext(Unit.Default);
+        }
+    }
+
     // ── The service's own list of models ──────────────────────────────────────
     //
     // ⚠️ Asked of the service, never written here: a list in the source is out of date by the
@@ -202,7 +219,7 @@ public sealed class ModelProfileVm : ModelChoice
         {
             AgentProviderType.Claude => _owner.ClaudeApiKey.Trim(),
             AgentProviderType.OpenAI => _owner.OpenAiApiKey.Trim(),
-            _                        => "",
+            _                        => (_apiKey ?? "").Trim(),
         };
         var endpoint = (_endpoint ?? "").Trim();
         var question = $"{_provider}|{endpoint}|{key.Length}:{key.GetHashCode()}";   // not the key itself
@@ -213,7 +230,7 @@ public sealed class ModelProfileVm : ModelChoice
             AgentProviderType.Local  when endpoint.Length == 0 => ServiceListChoice.Source.Unavailable(SettingsText.ModelNeedServerAddress, question),
             AgentProviderType.Claude => new(null, question, ct => ClaudeProvider.ListModelsAsync(key, ct)),
             AgentProviderType.OpenAI => new(null, question, ct => OpenAiCompatibleProvider.ListOpenAiModelsAsync(key, ct)),
-            _                        => new(null, question, ct => OpenAiCompatibleProvider.ListLocalModelsAsync(endpoint, ct)),
+            _                        => new(null, question, ct => OpenAiCompatibleProvider.ListLocalModelsAsync(endpoint, key, ct)),
         };
     }
 

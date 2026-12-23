@@ -206,7 +206,7 @@ public sealed class ManageAlarmsTool : IAgentTool
             try
             {
                 describe = condition?.Describe(
-                    JsonDocument.Parse(a.ConditionJson ?? "{}").RootElement) ?? a.ConditionType;
+                    JsonElement.Parse(a.ConditionJson ?? "{}")) ?? a.ConditionType;
             }
             catch { describe = a.ConditionType; }
 
@@ -287,7 +287,7 @@ public sealed class ManageAlarmsTool : IAgentTool
         // better a clear error now than a silently dead alarm the capsuleer is relying on.
         try
         {
-            var probe = JsonDocument.Parse(conditionJson).RootElement;
+            var probe = JsonElement.Parse(conditionJson);
             _ = condition.Describe(probe);
         }
         catch (Exception ex)
@@ -340,7 +340,7 @@ public sealed class ManageAlarmsTool : IAgentTool
             created   = true,
             id        = alarm.Id,
             name      = alarm.Name,
-            condition = condition.Describe(JsonDocument.Parse(conditionJson).RootElement),
+            condition = condition.Describe(JsonElement.Parse(conditionJson)),
             note      = "The alarm is armed. It will announce only things it has not announced " +
                         "before, and anything already matching right now was recorded as history " +
                         "rather than fired on.",

@@ -98,7 +98,7 @@ public sealed class PanelIntelVm : ReactiveObject, IDisposable
     public string? SelectedName
     {
         get => _selectedName;
-        set
+        set // NOSONAR - the choice goes to the focus service, whose change sets the field
         {
             // A ComboBox reports null while its list is being changed; that isn't a choice.
             if (value == null || _selectedName == value) return;

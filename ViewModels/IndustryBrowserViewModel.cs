@@ -13,6 +13,8 @@ using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The token source is cancelled and replaced on every load and holds no unmanaged resources; disposing it when a copy's tab closes could make a late binding update throw.")]
 public class IndustryBrowserViewModel : ReactiveObject
 {
     private readonly string _connectionString;
@@ -215,7 +217,7 @@ public class IndustryBrowserViewModel : ReactiveObject
                                 System.Globalization.CultureInfo.InvariantCulture, out var chance))
             return null;
 
-        try { return await _invention.OutcomeOfJobAsync((int)invented, installer, chance); }
+        try { return await _invention.OutcomeOfJobAsync((int)invented, installer, chance, CancellationToken.None); }
         catch (OperationCanceledException) { throw; }
         catch (Exception) { return null; }   // a label beside a job, not worth failing the panel for
     }
@@ -260,7 +262,8 @@ public class IndustryBrowserViewModel : ReactiveObject
                                   DateTimeOffset? startedFrom, DateTimeOffset? startedThru,
                                   string? owner)
     {
-        _cts.Cancel();
+        _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
+        _cts.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
         StatusText = CommonText.Loading;
@@ -550,15 +553,16 @@ public class IndustryBrowserViewModel : ReactiveObject
     {
         var toResolve = new List<long>();
 
-        using (var conn = AppDb.Connect())
+        // Asynchronous throughout: this runs on the UI thread, which a synchronous read would hold.
+        await using (var conn = AppDb.Connect())
         {
-            conn.Open();
+            await conn.OpenAsync(ct);
             foreach (var id in ids.Distinct())
             {
-                using var chk = conn.Command(
+                await using var chk = conn.Command(
                     "SELECT 1 FROM \"UniverseNames\" WHERE \"EntityId\"=@id LIMIT 1");
                 chk.AddWithValue("@id", id);
-                if (chk.ExecuteScalar() is null) toResolve.Add(id);
+                if (await chk.ExecuteScalarAsync(ct) is null) toResolve.Add(id);
             }
         }
 
@@ -582,12 +586,12 @@ public class IndustryBrowserViewModel : ReactiveObject
                 var entries = JsonSerializer.Deserialize<List<UniverseNameEntry>>(raw);
                 if (entries is null || entries.Count == 0) continue;
 
-                using var conn = AppDb.Connect();
-                conn.Open();
-                using var tx = conn.BeginTransaction();
+                await using var conn = AppDb.Connect();
+                await conn.OpenAsync(ct);
+                await using var tx = await conn.BeginTransactionAsync(ct);
                 foreach (var e in entries)
                 {
-                    using var ins = conn.Command("""
+                    await using var ins = conn.Command("""
                         INSERT INTO "UniverseNames" ("EntityId", "Name", "Category")
                         VALUES (@id, @name, @cat)
                         ON CONFLICT ("EntityId") DO UPDATE SET
@@ -597,10 +601,10 @@ public class IndustryBrowserViewModel : ReactiveObject
                     ins.AddWithValue("@id",   e.Id);
                     ins.AddWithValue("@name", e.Name);
                     ins.AddWithValue("@cat",  e.Category);
-                    ins.ExecuteNonQuery();
+                    await ins.ExecuteNonQueryAsync(ct);
                     anyStored = true;
                 }
-                tx.Commit();
+                await tx.CommitAsync(ct);
             }
             catch { /* network error — ignore, show ID */ }
         }
@@ -840,13 +844,7 @@ public class IndustryBrowserViewModel : ReactiveObject
             -- Copying (5) / invention (8) output blueprint COPIES, valued from contracts (the
             -- ContractPrices effective price); everything else uses the market price of the product.
             CASE WHEN Base."Activity Id" IN (5, 8) THEN
-                (CASE
-                    WHEN cp."BestPrice" IS NULL THEN CAST(cp."Avg30Best" AS DOUBLE PRECISION)
-                    WHEN cp."Avg30Best" IS NULL THEN CAST(cp."BestPrice" AS DOUBLE PRECISION)
-                    WHEN CAST(cp."BestPrice" AS DOUBLE PRECISION) > 1.5 * CAST(cp."Avg30Best" AS DOUBLE PRECISION)
-                         THEN CAST(cp."Avg30Best" AS DOUBLE PRECISION)
-                    ELSE CAST(cp."BestPrice" AS DOUBLE PRECISION)
-                 END) * Base."Items Produced"
+                {ContractPricing.EffectivePriceSql} * Base."Items Produced"
             ELSE
                 (CASE COALESCE(mds."AssetValuePriceType", 'Midpoint')
                     WHEN 'Buy'  THEN mp."BuyPrice"

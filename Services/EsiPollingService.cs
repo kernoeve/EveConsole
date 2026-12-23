@@ -28,6 +28,7 @@ public record PollingResult(
 
 public record EndpointInfo(string Key, string DisplayName, int MinSeconds, int DefaultSeconds);
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class EsiPollingService : ReactiveObject
 {
     private readonly IServiceScopeFactory    _scopeFactory;
@@ -323,8 +324,8 @@ public class EsiPollingService : ReactiveObject
         if (_cts is not null) return;
 
         _cts         = new CancellationTokenSource();
-        _pollingTask = Task.Run(() => RunPollingLoopAsync(_cts.Token));
-        _sessionTask = Task.Run(() => RunSessionLoopAsync(_cts.Token));
+        _pollingTask = Task.Run(() => RunPollingLoopAsync(_cts.Token), _cts.Token);
+        _sessionTask = Task.Run(() => RunSessionLoopAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -335,6 +336,7 @@ public class EsiPollingService : ReactiveObject
             try { await _pollingTask; } catch (OperationCanceledException) { }
         if (_sessionTask is not null)
             try { await _sessionTask; } catch (OperationCanceledException) { }
+        _cts?.Dispose();
         _cts         = null;
         _pollingTask = null;
         _sessionTask = null;
@@ -660,7 +662,7 @@ public class EsiPollingService : ReactiveObject
         if (result.Success) Polled(ep.Key);
 
         if (!result.Success && result.StatusCode > 0)
-            _errorLogger.Log("EsiPollingService", $"{ep.Key}:{character.Id}",
+            _errorLogger.Log("EsiPollingService", $"{ep.Key}:{character.Id}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                 $"HTTP {result.StatusCode}", result.ErrorMessage);
 
         if (result.Success && s_onlineOnlyEndpoints.Contains(ep.Key))
@@ -758,12 +760,12 @@ public class EsiPollingService : ReactiveObject
     public void ResetCallTime(string endpointKey)
     {
         var prefix = endpointKey + ":";
-        foreach (var key in _lastCallTimes.Keys.Where(k => k.StartsWith(prefix)).ToList())
+        foreach (var key in _lastCallTimes.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList())
             _lastCallTimes.TryRemove(key, out _);
 
         // The stored expiry has to go too. Left in place it would hold the endpoint back until
         // the server's window lapses, which is exactly what a reset is asking to bypass.
-        foreach (var key in _expiresAt.Keys.Where(k => k.StartsWith(prefix)).ToList())
+        foreach (var key in _expiresAt.Keys.Where(k => k.StartsWith(prefix, StringComparison.Ordinal)).ToList())
             _expiresAt.TryRemove(key, out _);
     }
 
@@ -988,6 +990,13 @@ public class EsiPollingService : ReactiveObject
             SkillpointsInSkill = s.SkillpointsInSkill,
         }));
         await db.SaveChangesAsync(ct);
+
+        // The pilot's own totals, which the Characters summary shows. They were set only when
+        // the pilot was picked on the sign-in screen, so every other pilot read 0 SP.
+        long total = r.Data.TotalSp;
+        int  unallocated = r.Data.UnallocatedSp;
+        await db.Characters.Where(c => c.Id == charId)
+            .ExecuteUpdateAsync(u => u.SetProperty(c => c.TotalSp, total).SetProperty(c => c.UnallocatedSp, unallocated), ct);
         return FromResult(r);
     }
 
@@ -1450,41 +1459,51 @@ public class EsiPollingService : ReactiveObject
         // listed whole, hull and contents. Pull the hull via the ship + location endpoints and
         // synthesize an asset for it so every asset-consuming tool counts it. Best-effort: never
         // fail the assets poll over it.
+        //
+        // ⚠️ Only with both location scopes, as the ship and location polls themselves: a sign-in
+        // without them is answered 403 twice every assets poll, and each 403 spends ESI's error
+        // limit, which every character and the whole app share.
         try
         {
-            var shipR = await _esi.ExecuteAuthAsync<EsiCharacterShip>(charId, $"characters/{charId}/ship/", ct);
-            var locR  = await _esi.ExecuteAuthAsync<EsiCharacterLocation>(charId, $"characters/{charId}/location/", ct);
-            if (shipR.IsSuccess && shipR.Data is { } ship && ship.ShipItemId > 0
-                && locR.IsSuccess && locR.Data is { } loc)
+            var who = await db.Characters.AsNoTracking().FirstOrDefaultAsync(c => c.Id == charId, ct);
+            if (who is not null
+                && who.HasScope(s_charEndpointScopes["char.ship"])
+                && who.HasScope(s_charEndpointScopes["char.location"]))
             {
-                (long rootId, string rootType) =
-                      loc.StructureId is long stru ? (stru,        "other")
-                    : loc.StationId  is int  sta   ? ((long)sta,   "station")
-                    :                                ((long)loc.SolarSystemId, "solar_system");
-
-                // Guard against the rare case ESI does list the active ship (avoid a PK clash).
-                if (!await db.EsiAssets.AnyAsync(a => a.ItemId == ship.ShipItemId, ct))
+                var shipR = await _esi.ExecuteAuthAsync<EsiCharacterShip>(charId, $"characters/{charId}/ship/", ct);
+                var locR  = await _esi.ExecuteAuthAsync<EsiCharacterLocation>(charId, $"characters/{charId}/location/", ct);
+                if (shipR.IsSuccess && shipR.Data is { } ship && ship.ShipItemId > 0
+                    && locR.IsSuccess && locR.Data is { } loc)
                 {
-                    var place = places.Resolve(rootId, rootType);
-                    db.EsiAssets.Add(new CharacterAsset
+                    (long rootId, string rootType) =
+                          loc.StructureId is long stru ? (stru,        "other")
+                        : loc.StationId  is int  sta   ? ((long)sta,   "station")
+                        :                                ((long)loc.SolarSystemId, "solar_system");
+
+                    // Guard against the rare case ESI does list the active ship (avoid a PK clash).
+                    if (!await db.EsiAssets.AnyAsync(a => a.ItemId == ship.ShipItemId, ct))
                     {
-                        ItemId           = ship.ShipItemId,
-                        OwnerId          = charId,
-                        OwnerType        = "character",
-                        TypeId           = ship.ShipTypeId,
-                        LocationId       = rootId,
-                        LocationType     = rootType,
-                        LocationFlag     = "ActiveShip",
-                        Quantity         = 1,
-                        IsSingleton      = true,
-                        IsBlueprintCopy  = false,
-                        RootLocationId   = rootId,
-                        RootLocationType = rootType,
-                        SolarSystemId    = place.SolarSystemId,
-                        RegionId         = place.RegionId,
-                    });
-                    await db.SaveChangesAsync(ct);
-                    await AssetActivity.KeepRowAsync(db, charId, "character", ship.ShipItemId, ct);
+                        var place = places.Resolve(rootId, rootType);
+                        db.EsiAssets.Add(new CharacterAsset
+                        {
+                            ItemId           = ship.ShipItemId,
+                            OwnerId          = charId,
+                            OwnerType        = "character",
+                            TypeId           = ship.ShipTypeId,
+                            LocationId       = rootId,
+                            LocationType     = rootType,
+                            LocationFlag     = "ActiveShip",
+                            Quantity         = 1,
+                            IsSingleton      = true,
+                            IsBlueprintCopy  = false,
+                            RootLocationId   = rootId,
+                            RootLocationType = rootType,
+                            SolarSystemId    = place.SolarSystemId,
+                            RegionId         = place.RegionId,
+                        });
+                        await db.SaveChangesAsync(ct);
+                        await AssetActivity.KeepRowAsync(db, charId, "character", ship.ShipItemId, ct);
+                    }
                 }
             }
         }
@@ -2185,7 +2204,7 @@ public class EsiPollingService : ReactiveObject
         catch (OperationCanceledException) { throw; }
         catch (Exception ex)
         {
-            _errorLogger?.Log(nameof(EsiPollingService), $"alliance contacts for {alliance}", ex.Message);
+            _errorLogger?.Log(nameof(EsiPollingService), $"alliance contacts for {alliance}", ex.Message); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
         }
         finally { gate.Release(); }
     }
@@ -2736,7 +2755,7 @@ public class EsiPollingService : ReactiveObject
             if (result.Success) Polled(ep.Key);
 
             if (!result.Success && result.StatusCode > 0)
-                _errorLogger.Log("EsiPollingService", $"{ep.Key}:{corp.Id}",
+                _errorLogger.Log("EsiPollingService", $"{ep.Key}:{corp.Id}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                     $"HTTP {result.StatusCode}", result.ErrorMessage);
 
             // Self-heal: a role-denied 403 means the auth char can't reach this endpoint — record
@@ -3473,6 +3492,19 @@ public class EsiPollingService : ReactiveObject
         await ResolveNewStructureNamesAsync(primary, unknown, db, ct);
     }
 
+    /// <summary>Structures being looked up right now, by any caller (see ResolveNewStructureNamesAsync).</summary>
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<long, byte> _structuresInFlight = new();
+
+    /// <summary>Released when disposed.</summary>
+    private sealed class StructureClaim(System.Collections.Concurrent.ConcurrentDictionary<long, byte> claims, long id) : IDisposable
+    {
+        public void Dispose() => claims.TryRemove(id, out _);
+    }
+
+    /// <summary>The structure to look up, or null when another caller is looking it up already.</summary>
+    private StructureClaim? ClaimStructure(long id) =>
+        _structuresInFlight.TryAdd(id, 0) ? new StructureClaim(_structuresInFlight, id) : null;
+
     // Fetches and caches names for structure IDs missing from EsiStructureNames or older than 30 days.
     // Tries primaryAuthCharId first, then falls back to any other character in the DB.
     // ESI requires esi-universe.read_structures.v1 and docking access to the structure.
@@ -3555,6 +3587,13 @@ public class EsiPollingService : ReactiveObject
             // Skip if the ESI error limit is currently exhausted — avoid piling on more failures.
             if (_esi.IsErrorLimitBlocked) break;
 
+            // ⚠️ One lookup of a structure at a time, app-wide. Two characters' asset polls that
+            // both hold items in the same citadel ran this together, each found no row and each
+            // added one, and the second save failed on the unique key: the whole assets poll
+            // for that character was lost. Whoever is second skips it; the row is there next time.
+            using var claim = ClaimStructure(structId);
+            if (claim is null) continue;
+
             var ownerName = charIds.Count > 0 && _charNames.TryGetValue(charIds[0], out var n) ? n : "structure-names";
             using var handle = _log.StartCall(ownerName, $"universe/structures/{structId}/");
 
@@ -3615,7 +3654,7 @@ public class EsiPollingService : ReactiveObject
                 }
                 // 403/404/502 are expected ESI responses — not app errors.
                 else if (sc is not (420 or 429))
-                    _errorLogger.Log(
+                    _errorLogger.Log( // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                         "GetStructureAsync",
                         $"StructureId={structId}",
                         $"HTTP {sc}: all {charIds.Count} character(s) failed",
@@ -3623,7 +3662,8 @@ public class EsiPollingService : ReactiveObject
             }
             else
             {
-                handle.Complete(true, lastResult?.StatusCode ?? 200);
+                // The detail came from lastResult.Data, so lastResult is always set here.
+                handle.Complete(true, lastResult!.StatusCode);
 
                 // The owning corp's alliance (public endpoint) — for the Structure Browser filter.
                 long allianceId = 0;
@@ -3961,7 +4001,7 @@ public class EsiPollingService : ReactiveObject
             var removedWhat = new List<string>();
             var purged = await _structureSync.PurgeNonStructuresAsync(removedWhat, ct);
             if (purged > 0)
-                _errorLogger.Log(nameof(EsiPollingService), "Structure hygiene",
+                _errorLogger.Log(nameof(EsiPollingService), "Structure hygiene", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                     $"Removed {purged:N0} row(s) our assets identify as ships, containers or " +
                      "asset-safety wraps rather than structures: " +
                      (removedWhat.Count > 0 ? string.Join("; ", removedWhat) : "id not in assets"));
@@ -4474,8 +4514,8 @@ public class EsiPollingService : ReactiveObject
             corpId, observersUrl, ct, extraHeaders: s_miningHeaders);
         if (!r.IsSuccess)
         {
-            _errorLogger.Log("EsiPollingService", "FetchCorpMiningObserversAndLedgerAsync",
-                new Exception($"GET {observersUrl} → HTTP {r.StatusCode}: {r.Error}"));
+            _errorLogger.Log("EsiPollingService", "FetchCorpMiningObserversAndLedgerAsync", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
+                $"GET {observersUrl} → HTTP {r.StatusCode}: {r.Error}");
             return FromResult(r);
         }
 
@@ -4575,13 +4615,17 @@ public class EsiPollingService : ReactiveObject
         // page carries If-None-Match and a 304 ends the poll without walking the pages at all.
         // ESI does not count 304s against the error limit, so this is cheaper than polling.
         var projectsKey = $"corp.projects:{corpId}:corporation";
-        var knownETag   = ETagFor(projectsKey);
+        var knownETag   = ETagFor(projectsKey) is { } tag && tag != ProjectsUnfinished ? tag : null;
 
         var allProjects = new List<EsiCorpProjectEntry>();
         string? beforeCursor = null;
         EsiCallResult<EsiCorpProjectsPage>? lastListResult = null;
         int? rateLimitRemaining = null;
         var  firstPage = true;
+
+        // The first page's cache headers: what the next poll revalidates (see the return).
+        DateTimeOffset? listExpires = null;
+        string?         listETag    = null;
 
         do
         {
@@ -4614,9 +4658,15 @@ public class EsiPollingService : ReactiveObject
             {
                 if (lastListResult.StatusCode == 404)
                     return new PollingResult(true, 404, null);
-                _errorLogger.Log("EsiPollingService", $"corp.projects.url:{corpId}",
+                _errorLogger.Log("EsiPollingService", $"corp.projects.url:{corpId}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                     $"HTTP {lastListResult.StatusCode}", lastListResult.Error);
                 return FromResult(lastListResult);
+            }
+
+            if (beforeCursor is null)
+            {
+                listExpires = lastListResult.Expires;
+                listETag    = lastListResult.ETag;
             }
 
             if (lastListResult.RateLimitRemaining.HasValue)
@@ -4654,6 +4704,10 @@ public class EsiPollingService : ReactiveObject
         // Track the most recent result so the outer UpdateRateLimitState gets fresh group info.
         PollingResult latestResult = FromResult(lastListResult!);
 
+        // Whether every project that wanted a detail or contributors call got it: only then may
+        // the next poll take a 304 on the list (see the return).
+        var finished = true;
+
         foreach (var project in allProjects)
         {
             existingProjects.TryGetValue(project.Id, out var row);
@@ -4686,7 +4740,10 @@ public class EsiPollingService : ReactiveObject
             // Stop spending tokens when approaching the rate-limit group budget (600/15 min).
             // Progress is saved at the end; next cycle skips static entries and continues further.
             if (rateLimitRemaining.HasValue && rateLimitRemaining.Value < 30)
+            {
+                finished = false;
                 break;
+            }
 
             // ── Fetch project detail ───────────────────────────────────────
             var detailUrl    = $"https://esi.evetech.net/corporations/{corpId}/projects/{project.Id}";
@@ -4699,7 +4756,7 @@ public class EsiPollingService : ReactiveObject
 
             if (!detailResult.IsSuccess)
             {
-                if (detailResult.StatusCode is 420 or 429) break; // rate-limited — stop cleanly
+                if (detailResult.StatusCode is 420 or 429) { finished = false; break; } // rate-limited — stop cleanly
 
                 // 404 = the detail endpoint doesn't serve this project (not visible to us). It's
                 // listed but perpetually 404s, so mark it DetailUnavailable and stop retrying —
@@ -4729,8 +4786,9 @@ public class EsiPollingService : ReactiveObject
                     continue;
                 }
 
-                _errorLogger.Log("EsiPollingService", $"corp.projects.detail:{corpId}",
+                _errorLogger.Log("EsiPollingService", $"corp.projects.detail:{corpId}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                     $"HTTP {detailResult.StatusCode} project={project.Id}", detailResult.Error);
+                finished = false;
                 continue; // non-fatal — try the next project
             }
 
@@ -4751,7 +4809,7 @@ public class EsiPollingService : ReactiveObject
                     row.ConfigurationJson = cfg.GetRawText();
                     row.ConfigType = ExtractConfigType(cfg);
                     if (row.ConfigType is null)
-                        _errorLogger.Log("EsiPollingService", "corp.projects.config",
+                        _errorLogger.Log("EsiPollingService", "corp.projects.config", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                             $"project={project.Id} config_json={row.ConfigurationJson}", null);
                 }
             }
@@ -4813,7 +4871,7 @@ public class EsiPollingService : ReactiveObject
                     // and no contributor is asked for again until the character's roles change.
                     contributorsDenied = true;
                     await RecordDeniedAsync(db, corpId, ContributorsDeniedKey, ct);
-                    _errorLogger.Log("EsiPollingService", $"corp.projects.contributors:{corpId}",
+                    _errorLogger.Log("EsiPollingService", $"corp.projects.contributors:{corpId}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
                         "HTTP 403 — project contributors are not visible to this corporation's token; skipped until its roles change");
                     allContribsFetched = false;
                     break;
@@ -4854,6 +4912,7 @@ public class EsiPollingService : ReactiveObject
                 contribCursor = cr.Data?.Cursor?.Before;
             }
             while (contribCursor != null);
+            if (!allContribsFetched) finished = false;
 
             // Once a terminal-state project has been fully fetched, mark it static so future
             // cycles skip the detail and contributor calls for it entirely.
@@ -4881,8 +4940,23 @@ public class EsiPollingService : ReactiveObject
         }
 
         await db.SaveChangesAsync(ct);
-        return latestResult;
+
+        // ⚠️ The list's ETag and expiry, not the last detail or contributors call's. The stored
+        // ETag goes back as If-None-Match on the list's first page; a detail's tag there never
+        // matches, so with any project still active the list was downloaded in full every time
+        // and never answered 304. The rate-limit state stays the latest call's.
+        //
+        // ⚠️ Only when the walk finished. Stopped early (the rate-limit budget, a 420/429, a
+        // failed detail, contributors not all read), the list's tag would turn the next poll into
+        // a 304 and the projects left over would wait for the list itself to change. The mark
+        // replaces the stored tag, in memory and in the call record, and sends no If-None-Match.
+        return finished && latestResult.Success
+            ? latestResult with { Expires = listExpires, ETag = listETag }
+            : latestResult with { ETag = ProjectsUnfinished };
     }
+
+    /// <summary>Stored in place of the projects list's ETag when a poll did not finish its walk.</summary>
+    private const string ProjectsUnfinished = "\"unfinished\"";
 
     // ── Corp endpoint registry ───────────────────────────────────────────────
 

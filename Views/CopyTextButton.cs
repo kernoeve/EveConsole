@@ -84,6 +84,6 @@ public class CopyTextButton : Button
         // The main window, even from a tool in a window of its own.
         var main = TopLevel.GetTopLevel(from) as MainWindow
                    ?? (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow as MainWindow;
-        main?.ShowToast(string.Format(AssetsText.ToastNameCopied, text));
+        _ = main?.ShowToastAsync(string.Format(AssetsText.ToastNameCopied, text));
     }
 }

@@ -15,11 +15,11 @@ hand: run `dotnet run --project tools/NoticesCheck -- --write`.
 PACKAGES
 ========
 
-* Avalonia 11.3.22, Avalonia.Controls.ColorPicker 11.3.22, Avalonia.Controls.DataGrid 11.3.13,
-  Avalonia.Desktop 11.3.22, Avalonia.Fonts.Inter 11.3.22, Avalonia.FreeDesktop 11.3.22,
-  Avalonia.Headless 11.3.22, Avalonia.Native 11.3.22, Avalonia.Remote.Protocol 11.3.22,
-  Avalonia.Skia 11.3.22, Avalonia.Themes.Fluent 11.3.22, Avalonia.Win32 11.3.22, Avalonia.X11
-  11.3.22
+* Avalonia 11.3.24, Avalonia.Controls.ColorPicker 11.3.24, Avalonia.Controls.DataGrid 11.3.13,
+  Avalonia.Desktop 11.3.24, Avalonia.Fonts.Inter 11.3.24, Avalonia.FreeDesktop 11.3.24,
+  Avalonia.Headless 11.3.24, Avalonia.Native 11.3.24, Avalonia.Remote.Protocol 11.3.24,
+  Avalonia.Skia 11.3.24, Avalonia.Themes.Fluent 11.3.24, Avalonia.Win32 11.3.24, Avalonia.X11
+  11.3.24
     License: MIT, text [MIT] below
     Copyright 2013-2026 © The AvaloniaUI Project (authors: Avalonia Team)
     Source: https://avaloniaui.net/
@@ -35,7 +35,7 @@ PACKAGES
     Copyright 2013-2025 © The AvaloniaUI Project (authors: Avalonia Team)
     Source: https://avaloniaui.net/
 
-* Concentus 2.2.2
+* Concentus 2.2.3
     License: BSD-3-Clause, text [Concentus] below
     © Xiph.Org Foundation, Skype Limited, CSIRO, Microsoft Corp. (authors: Logan Stromberg)
     Source: https://github.com/lostromb/concentus
@@ -45,9 +45,9 @@ PACKAGES
     Copyright (c) 2024 Michael Conrad (authors: MichaCo)
     Source: http://dnsclient.michaco.net/
 
-* DynamicData 8.4.1
+* DynamicData 9.4.1
     License: MIT, text [MIT] below
-    Copyright (c) Roland Pheasant 2011-2024
+    Copyright (c) Roland Pheasant 2011-2025
     Source: http://dynamic-data.org/
 
 * HarfBuzzSharp 8.3.1.1, SkiaSharp.HarfBuzz 2.88.9
@@ -86,17 +86,17 @@ PACKAGES
     Authors: Lyrcaxis
     Source: https://github.com/Lyrcaxis/KokoroSharp
 
-* LibVLCSharp 3.9.1
+* LibVLCSharp 3.10.2
     License: LGPL-2.1-or-later, text [LGPL-2.1-or-later] below
     VideoLAN and the LibVLCSharp authors
-    Source: https://code.videolan.org/videolan/LibVLCSharp/-/tree/3.9.1
+    Source: https://code.videolan.org/videolan/LibVLCSharp/-/tree/3.10.2
 
-* LiveChartsCore, LiveChartsCore.SkiaSharpView, LiveChartsCore.SkiaSharpView.Avalonia 2.0.5
+* LiveChartsCore, LiveChartsCore.SkiaSharpView, LiveChartsCore.SkiaSharpView.Avalonia 2.2.0
     License: MIT, text [MIT] below
     Authors: BetoRodriguez
     Source: https://github.com/beto-rodriguez/LiveCharts2
 
-* Markdig 0.41.3
+* Markdig 0.45.0
     License: BSD-2-Clause, text [BSD-2-Clause] below
     Alexandre Mutel
     Source: https://github.com/xoofx/markdig
@@ -120,19 +120,19 @@ PACKAGES
     Source: https://github.com/dotnet/roslyn
     More notices: licenses/Microsoft.CodeAnalysis.Common-ThirdPartyNotices.rtf
 
-* Microsoft.Data.Sqlite.Core 10.0.12
+* Microsoft.Data.Sqlite.Core 10.0.16
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://docs.microsoft.com/dotnet/standard/data/sqlite/
 
 * Microsoft.EntityFrameworkCore, Microsoft.EntityFrameworkCore.Abstractions,
   Microsoft.EntityFrameworkCore.Design, Microsoft.EntityFrameworkCore.Relational,
-  Microsoft.EntityFrameworkCore.Sqlite.Core 10.0.12
+  Microsoft.EntityFrameworkCore.Sqlite.Core 10.0.16
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://docs.microsoft.com/ef/core/
 
-* Microsoft.Extensions.AI.Abstractions 10.2.0
+* Microsoft.Extensions.AI.Abstractions 11.1.0
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://dot.net/
@@ -147,11 +147,11 @@ PACKAGES
   Microsoft.Extensions.Logging.Console, Microsoft.Extensions.Options,
   Microsoft.Extensions.Options.ConfigurationExtensions, Microsoft.Extensions.Primitives,
   System.Diagnostics.EventLog, System.Security.Cryptography.ProtectedData,
-  System.ServiceProcess.ServiceController 10.0.12
+  System.ServiceProcess.ServiceController 10.0.16
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://dot.net/
-    More notices: licenses/dotnet-runtime-THIRD-PARTY-NOTICES.txt
+    More notices: licenses/Microsoft.Extensions.Http-THIRD-PARTY-NOTICES.txt
 
 * Microsoft.ML.OnnxRuntime, Microsoft.ML.OnnxRuntime.Managed 1.22.0
     License: MIT, text [Microsoft.ML.OnnxRuntime] below
@@ -185,14 +185,14 @@ PACKAGES
     Copyright © James Newton-King 2008
     Source: https://www.newtonsoft.com/json
 
-* Npgsql 10.0.3
+* Npgsql 10.0.4
     License: PostgreSQL, text [Npgsql] below
     Copyright 2025 © The Npgsql Development Team (authors: Shay Rojansky,Nikita Kazmin,Brar
       Piening,Nino Floris,Yoh Deadfall,Austin Drenski,Emil Lenngren,Francisco Figueiredo Jr.,Kenji
       Uno)
     Source: https://github.com/npgsql/npgsql
 
-* Npgsql.EntityFrameworkCore.PostgreSQL 10.0.3
+* Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4
     License: PostgreSQL, text [Npgsql] below
     Copyright 2025 © The Npgsql Development Team (authors: Shay Rojansky,Austin Drenski,Yoh
       Deadfall)
@@ -227,7 +227,7 @@ PACKAGES
     Source: https://github.com/csukuangfj/PortAudioSharp2
     Windows only.
 
-* PiperSharp 1.0.6
+* PiperSharp 1.0.7
     License: MIT, text [PiperSharp] below
     Authors: Ikars Melnalksnis
     Source: https://github.com/Lyx52/PiperSharp
@@ -238,12 +238,12 @@ PACKAGES
     Source: https://github.com/csukuangfj/PortAudioSharp2
     The package names no license; its project is Apache-2.0.
 
-* ReactiveUI 20.1.1
+* ReactiveUI 20.4.1
     License: MIT, text [MIT] below
     Copyright (c) .NET Foundation and Contributors
     Source: https://reactiveui.net/
 
-* SharpCompress 0.50.3
+* SharpCompress 0.50.12
     License: MIT, text [MIT] below
     Copyright (c) 2025 Adam Hathcock
     Source: https://github.com/adamhathcock/sharpcompress
@@ -261,13 +261,13 @@ PACKAGES
     The .NET wrapper and its C layer. The native library is WebRTC's audio processing, listed under
       "Inside the packages".
 
-* Splat 15.1.1
+* Splat 15.3.1
     License: MIT, text [MIT] below
     Copyright (c) .NET Foundation and Contributors
     Source: https://github.com/reactiveui/splat/
 
 * SQLitePCLRaw.bundle_e_sqlite3, SQLitePCLRaw.core, SQLitePCLRaw.lib.e_sqlite3,
-  SQLitePCLRaw.provider.e_sqlite3 2.1.12
+  SQLitePCLRaw.provider.e_sqlite3 2.1.14
     License: Apache-2.0, text [Apache-2.0] below
     Copyright 2014-2024 SourceGear, LLC (authors: Eric Sink)
     Source: https://github.com/ericsink/SQLitePCL.raw
@@ -302,7 +302,7 @@ PACKAGES
     Tom Deseyn
     Source: https://github.com/tmds/Tmds.DBus.git
 
-* Velopack 1.2.0
+* Velopack 1.2.161
     License: MIT, text [MIT] below
     Copyright © Velopack Ltd. All rights reserved. (authors: Velopack Ltd,Caelan Sayler,Kevin Bost)
     Source: https://github.com/velopack/velopack
@@ -316,28 +316,28 @@ PACKAGES
     libVLC and its plugins, used for alarm sounds and video. On Linux the system's own libVLC is
       used instead.
 
-* VideoLAN.LibVLC.Windows 3.0.21
+* VideoLAN.LibVLC.Windows 3.0.24
     License: LGPL-2.1-or-later (libVLC); some plugins GPL-2.0-or-later, text [LGPL-2.1-or-later] and
       [GPL-2.0-or-later] below
     VideoLAN and the VLC authors
-    Source: VLC 3.0.21-1, https://code.videolan.org/videolan/vlc/-/tree/3.0.21-1
+    Source: VLC 3.0.24, https://code.videolan.org/videolan/vlc/-/tree/3.0.24
     Windows only.
     libVLC and its plugins, used for alarm sounds and video. On Linux the system's own libVLC is
       used instead.
 
-* Whisper.net 1.9.1
+* Whisper.net 1.9.6
     License: MIT, text [Whisper.net] below
     Authors: Sandro Hanea
     Source: https://github.com/sandrohanea/whisper.net
 
-* Whisper.net.Runtime, Whisper.net.Runtime.Metal, Whisper.net.Runtime.Vulkan 1.9.1
+* Whisper.net.Runtime, Whisper.net.Runtime.Metal, Whisper.net.Runtime.Vulkan 1.9.6
     License: MIT, text [MIT] below
     Authors: Sandro Hanea
     Source: https://github.com/sandrohanea/whisper.net
 
-* YamlDotNet 15.1.2
-    License: MIT, text [YamlDotNet] below
-    Authors: Antoine Aubry
+* YamlDotNet 18.1.2
+    License: MIT, text [MIT] below
+    Copyright (c) Antoine Aubry and contributors
     Source: https://github.com/aaubry/YamlDotNet/wiki
 
 
@@ -1475,28 +1475,6 @@ in the Software without restriction, including without limitation the rights
 to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-
-──── [YamlDotNet] ──────────────────────────────────────────────────────────────────────────────────────
-
-Copyright (c) 2008, 2009, 2010, 2011, 2012, 2013, 2014 Antoine Aubry and contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files (the "Software"), to deal in
-the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies
-of the Software, and to permit persons to whom the Software is furnished to do
-so, subject to the following conditions:
 
 The above copyright notice and this permission notice shall be included in all
 copies or substantial portions of the Software.

@@ -52,6 +52,7 @@ public sealed record RoutePlan(IReadOnlyList<RouteStep> Steps, bool NoRoute)
 /// marked, rather than silently dropped. Capitals cannot use bridges at all bar Rorquals and
 /// freighters; this plans for ships that take gates.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "The SemaphoreSlim never hands out its wait handle, so it holds nothing to release; the map tool that makes this keeps it for the tool's life.")]
 public sealed class RoutePlannerService(
     IDbContextFactory<AppDbContext> dbFactory,
     SystemGraph                     graph,
@@ -168,7 +169,7 @@ public sealed class RoutePlannerService(
 
         while (queue.TryDequeue(out var at, out var key))
         {
-            if (dist.TryGetValue(at, out var best) && (key.Item1 > best.Cost || (key.Item1 == best.Cost && key.Item2 > best.Bridges))) continue;
+            if (dist.TryGetValue(at, out var best) && (key.Item1 > best.Cost || (key.Item1 == best.Cost && key.Item2 > best.Bridges))) continue; // NOSONAR - jump costs are whole numbers (1 or 1 + 1000), so their sums are exact
             if (at == req.ToSystemId) break;
 
             IEnumerable<(int To, Link? Via)> next =
@@ -180,7 +181,7 @@ public sealed class RoutePlannerService(
                 if (avoid.Contains(to) && to != req.ToSystemId) continue;
                 var cost    = key.Item1 + Cost(to);
                 var bridgeN = key.Item2 + (via is null ? 0 : 1);
-                if (dist.TryGetValue(to, out var known) && (known.Cost < cost || (known.Cost == cost && known.Bridges <= bridgeN))) continue;
+                if (dist.TryGetValue(to, out var known) && (known.Cost < cost || (known.Cost == cost && known.Bridges <= bridgeN))) continue; // NOSONAR - jump costs are whole numbers (1 or 1 + 1000), so their sums are exact
                 dist[to] = (cost, bridgeN);
                 prev[to] = (at, via);
                 queue.Enqueue(to, (cost, bridgeN));

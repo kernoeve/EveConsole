@@ -15,6 +15,8 @@ namespace EveConsole.ViewModels;
 /// listed is chosen. With no list — no key yet, no answer — the reason shows, and the value is
 /// typed instead.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The token source is cancelled and replaced on every load and holds no unmanaged resources; it goes with the view model that owns the list.")]
 public sealed class ServiceListChoice : ReactiveObject
 {
     /// <summary>What to ask the service, or why it cannot be asked.</summary>
@@ -114,7 +116,8 @@ public sealed class ServiceListChoice : ReactiveObject
         var source = _source();
         if (!force && source.Question.Length > 0 && source.Question == _asked) return;
 
-        _loading?.Cancel();
+        _loading?.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
+        _loading?.Dispose();
         var cts = _loading = new CancellationTokenSource();
 
         if (source.Cannot is not null || source.Fetch is null)

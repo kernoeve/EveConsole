@@ -245,6 +245,20 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
         }
     }
 
+    // With Owned: a blueprint we hold, original or copy, also lists what is invented from it
+    // (a T1 BPO or BPC, its T2s).
+    // Off by default; remembered on this PC.
+    private bool _ownedInvents = UiState.GetBool(UiState.IndustryOppsOwnedInvents, false);
+    public bool OwnedInvents
+    {
+        get => _ownedInvents;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _ownedInvents, value);
+            UiState.SetBool(UiState.IndustryOppsOwnedInvents, value);
+        }
+    }
+
     // ── Name filter ───────────────────────────────────────────────────────────
 
     /// <summary>Narrows the results to the items whose name contains what was typed, as it is
@@ -620,6 +634,7 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
                 MinMargin30d  = minMargin30d,
                 BpoOnly       = BpoOnly,
                 OwnedOnly     = OwnedOnly,
+                OwnedInvents  = OwnedInvents,
             };
 
             var result = await _service.CalculateAllAsync(query);

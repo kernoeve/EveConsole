@@ -83,7 +83,7 @@ public sealed record BridgeImportResult(int Added, int AlreadyThere, IReadOnlyLi
 /// gates that have since gone (destroyed, unanchored, handed on); a name alone is no proof the
 /// gate still stands.</para>
 /// </summary>
-public sealed class JumpBridgeService(
+public sealed partial class JumpBridgeService(
     IDbContextFactory<AppDbContext> dbFactory,
     Func<CancellationToken, Task<List<Api.EsiClient.EsiSovSystem>?>>? sovereignty = null,
     CorpActivityService? names = null)
@@ -318,12 +318,13 @@ public sealed class JumpBridgeService(
             .ToDictionaryAsync(u => u.EntityId, u => u.Name, ct);
 
         var missing = ids.Where(id => !found.ContainsKey(id)).ToList();
+        // The lookup runs on past this read, for the next one: the read's token does not stop it.
         if (missing.Count > 0 && names is not null && _resolving.IsCompleted)
             _resolving = Task.Run(async () =>
             {
-                try { await names.ResolveNamesAsync(missing); }
+                try { await names.ResolveNamesAsync(missing, ct); }
                 catch { /* shown by id; asked again next time */ }
-            });
+            }, CancellationToken.None);
 
         foreach (var id in missing)
             found[id] = string.Format(Localization.MapText.BridgeAllianceId, id);
@@ -340,9 +341,10 @@ public sealed class JumpBridgeService(
     /// follows " - " (a hyphen with spaces round it — a system name can hold a hyphen, never a
     /// spaced one).
     /// </summary>
-    private static readonly Regex NameRx = new(
+    [GeneratedRegex(
         @"^\s*(?<a>[^\s»→⇄↔<>]+)\s*(?:»|>>|<->|<=>|->|=>|→|⇄|↔)\s*(?<b>[^\s»→⇄↔<>]+)(?:\s+-\s+(?<label>.*))?\s*$",
-        RegexOptions.Compiled | RegexOptions.CultureInvariant);
+        RegexOptions.Compiled | RegexOptions.CultureInvariant)]
+    private static partial Regex NameRx { get; }
 
     /// <summary>Where a gate's name says it goes; null when it does not say, or names no system.</summary>
     internal static (int From, int To, string? Label)? ParseName(string name, IReadOnlyDictionary<string, int> systems)
@@ -443,5 +445,6 @@ public sealed class JumpBridgeService(
     }
 
     /// <summary>What separates the words of a pasted line: space, tab, commas, the arrows.</summary>
-    private static readonly Regex Words = new(@"[\s,;|»→⇄↔<>=]+|(?<=\s)-+(?=\s)", RegexOptions.Compiled);
+    [GeneratedRegex(@"[\s,;|»→⇄↔<>=]+|(?<=\s)-+(?=\s)", RegexOptions.Compiled)]
+    private static partial Regex Words { get; }
 }

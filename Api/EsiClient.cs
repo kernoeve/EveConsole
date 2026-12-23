@@ -4,6 +4,7 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.RegularExpressions;
 using EveConsole.Auth;
 using EveConsole.Models;
 
@@ -13,7 +14,8 @@ namespace EveConsole.Api;
 /// Typed HTTP client for the Eve ESI REST API.
 /// Singleton — holds per-character token state; tokens are lazy-refreshed on first use.
 /// </summary>
-public class EsiClient
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
+public partial class EsiClient
 {
     private readonly HttpClient      _http;
     private readonly EsiAuthService  _auth;
@@ -174,6 +176,8 @@ public class EsiClient
     private readonly ConcurrentDictionary<string, string>         _routeGroups = new();
     private const string GroupPrefix = "group:";
 
+    [GeneratedRegex("^v[0-9]+$")] private static partial Regex VersionSegment { get; }
+
     /// <summary>
     /// The shape of a route: numeric segments and killmail hashes replaced, query and any
     /// version prefix dropped, so characters/123/assets/?page=2 and characters/456/assets/ are
@@ -192,7 +196,7 @@ public class EsiClient
         if (q >= 0) p = p[..q];
 
         var segments = p.Split('/', StringSplitOptions.RemoveEmptyEntries).ToList();
-        if (segments.Count > 0 && (segments[0] == "latest" || segments[0] == "dev" || System.Text.RegularExpressions.Regex.IsMatch(segments[0], "^v[0-9]+$")))
+        if (segments.Count > 0 && (segments[0] == "latest" || segments[0] == "dev" || VersionSegment.IsMatch(segments[0])))
             segments.RemoveAt(0);
         for (var i = 0; i < segments.Count; i++)
             if (segments[i].All(char.IsDigit) || (segments[i].Length == 40 && segments[i].All(Uri.IsHexDigit)))

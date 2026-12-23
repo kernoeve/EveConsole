@@ -61,11 +61,40 @@ public class PriceOverrideService(IDbContextFactory<AppDbContext> dbFactory)
         // The English, and the types whose name in the interface language holds what was typed.
         // The results carry the English name, which an override is saved with.
         var shown = SdeNames.Find(SdeNameKind.Type, text).Select(id => (int)id).ToList();
-        return await db.SdeTypes.AsNoTracking()
-            .Where(t => (EF.Functions.Like(t.Name, $"%{text}%") || shown.Contains(t.TypeId)) && t.Published)
-            .OrderBy(t => t.Name)
-            .Take(40)
+        // ⚠️ Published items, and unpublished ones that are actually about: held by one of us or
+        // seen on a contract. CCP leaves some real, tradeable things unpublished — the daily SKINR
+        // reward crates ("SKINR Design Element Reward", "SKINR Sequencer Reward") among them — and
+        // those were valued from contracts yet could not be found here to override. Every other
+        // unpublished type stays out: the SDE holds thousands of test and placeholder entries.
+        //
+        // ⚠️ In two steps, not an EXISTS per type: neither assets nor contract items are indexed by
+        // type, and a short search matches thousands of unpublished names — a scan of each table
+        // for every one of them. Here each table is read once, for the candidates as a list.
+        const int Max = 40;
+        var named = db.SdeTypes.AsNoTracking()
+            .Where(t => EF.Functions.Like(t.Name, $"%{text}%") || shown.Contains(t.TypeId));
+
+        var results = await named.Where(t => t.Published)
+            .OrderBy(t => t.Name).Take(Max)
             .Select(t => new InvTypeResult(t.TypeId, t.Name))
             .ToListAsync(ct);
+
+        var unpublished = await named.Where(t => !t.Published)
+            .OrderBy(t => t.Name).Take(500)
+            .Select(t => new { t.TypeId, t.Name })
+            .ToListAsync(ct);
+        if (unpublished.Count > 0)
+        {
+            var ids  = unpublished.Select(u => u.TypeId).ToList();
+            var seen = (await db.EsiAssets.AsNoTracking().Where(a => ids.Contains(a.TypeId))
+                            .Select(a => a.TypeId).Distinct().ToListAsync(ct))
+                       .Concat(await db.EsiContractItems.AsNoTracking().Where(i => ids.Contains(i.TypeId))
+                            .Select(i => i.TypeId).Distinct().ToListAsync(ct))
+                       .ToHashSet();
+            results.AddRange(unpublished.Where(u => seen.Contains(u.TypeId))
+                                        .Select(u => new InvTypeResult(u.TypeId, u.Name)));
+        }
+
+        return results.OrderBy(r => r.Name, StringComparer.Ordinal).Take(Max).ToList();
     }
 }

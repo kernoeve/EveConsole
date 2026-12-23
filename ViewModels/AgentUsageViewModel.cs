@@ -404,9 +404,14 @@ public class AgentUsageViewModel : ReactiveObject
 
     private bool _isLoading;
 
+    /// <summary>A load asked for while one ran: the dates changed under it, so it runs again after.</summary>
+    private bool _loadAgain;
+
     private async Task LoadAsync()
     {
-        if (_isLoading) return;
+        // ⚠️ Not dropped: a date typed, or both dates set, while the last load ran would
+        // otherwise leave the rows of the dates before, under the dates now shown.
+        if (_isLoading) { _loadAgain = true; return; }
         _isLoading = true;
         StatusText = CommonText.Loading;
         try
@@ -421,7 +426,7 @@ public class AgentUsageViewModel : ReactiveObject
 
             await using var db = await _dbFactory.CreateDbContextAsync();
 #pragma warning disable EF1002
-            var usage = await db.ServiceUsage.FromSqlRaw(
+            var usage = await db.ServiceUsage.FromSqlRaw(   // NOSONAR - the WHERE holds only placeholders for the date parameters; MaxRows is a constant.
                     $"SELECT * FROM \"ServiceUsage\" {where} ORDER BY \"OccurredAt\" DESC LIMIT {MaxRows}", ps.ToArray())
                 .AsNoTracking().ToListAsync();
 #pragma warning restore EF1002
@@ -434,7 +439,7 @@ public class AgentUsageViewModel : ReactiveObject
             // and rejected at worst. The range is one indexed scan and covers the same rows.
             var turnWhere = where.Replace("\"OccurredAt\"", "\"StartedAt\"");
 #pragma warning disable EF1002
-            var turns = await db.AgentInteractions.FromSqlRaw(
+            var turns = await db.AgentInteractions.FromSqlRaw(   // NOSONAR - the WHERE holds only placeholders for the date parameters; MaxRows is a constant.
                     $"SELECT * FROM \"AgentInteractions\" {turnWhere} ORDER BY \"StartedAt\" DESC LIMIT {MaxRows}", ps.ToArray())
                 .AsNoTracking().ToListAsync();
 #pragma warning restore EF1002
@@ -482,6 +487,7 @@ public class AgentUsageViewModel : ReactiveObject
             StatusText = AppErrorLogger.Line("Error loading usage", ex);
         }
         finally { _isLoading = false; }
+        if (_loadAgain) { _loadAgain = false; await LoadAsync(); }
     }
 
     // ── Aggregate ────────────────────────────────────────────────────────────

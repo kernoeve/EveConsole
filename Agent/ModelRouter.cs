@@ -15,7 +15,7 @@ namespace EveConsole.Agent;
 /// <para>The router sees the last exchange as well as the new message, so a follow-up to a data
 /// answer — "and for my alt?" — goes back to the data model, which is where it has to go.</para>
 /// </summary>
-public static class ModelRouter
+public static partial class ModelRouter
 {
     public const string SystemPrompt =
         "You direct messages for an EVE Online companion that has two parts. CHAT talks, explains, " +
@@ -67,6 +67,10 @@ public static class ModelRouter
         return t.Length <= QuoteLimit ? t : t[..QuoteLimit] + "…";
     }
 
+    [GeneratedRegex(@"<think>[\s\S]*?(</think>|$)", RegexOptions.IgnoreCase)] private static partial Regex ThinkBlock { get; }
+    [GeneratedRegex(@"\b(DATA|CHAT)\b", RegexOptions.IgnoreCase)]               private static partial Regex RoleWord { get; }
+    [GeneratedRegex(@"^\W*(DATA|CHAT)\b", RegexOptions.IgnoreCase)]             private static partial Regex LeadingRoleWord { get; }
+
     /// <summary>
     /// The router's answer, or null when it gave none. What a model thought aloud first is set
     /// aside; an answer that starts with its word is taken at that, and one that explains itself
@@ -74,11 +78,11 @@ public static class ModelRouter
     /// </summary>
     public static ModelRoleKind? Parse(string? reply)
     {
-        var text = Regex.Replace(reply ?? "", @"<think>[\s\S]*?(</think>|$)", " ", RegexOptions.IgnoreCase).Trim();
-        var words = Regex.Matches(text, @"\b(DATA|CHAT)\b", RegexOptions.IgnoreCase);
+        var text = ThinkBlock.Replace(reply ?? "", " ").Trim();
+        var words = RoleWord.Matches(text);
         if (words.Count == 0) return null;
 
-        var pick = Regex.IsMatch(text, @"^\W*(DATA|CHAT)\b", RegexOptions.IgnoreCase) ? words[0] : words[^1];
+        var pick = LeadingRoleWord.IsMatch(text) ? words[0] : words[^1];
         return pick.Value.Equals("DATA", StringComparison.OrdinalIgnoreCase)
             ? ModelRoleKind.Analyst
             : ModelRoleKind.Conversation;

@@ -1,0 +1,107 @@
+# Dependabot version updates: one PR a week per ecosystem for minor and patch updates, against
+# develop. Major updates come as their own PRs, so each can be tried on its own.
+#
+# Security updates are separate: they are switched on in the repository settings, ignore the
+# groups below and arrive as soon as an advisory is published.
+#
+# ⚠️ Velopack: the NuGet package and the `vpk` CLI the release workflows install with
+# `--version` should stay on the same version. Dependabot updates only the package — bump the
+# CLI in release-build.yml and pr-build.yml in the same PR.
+
+version: 2
+updates:
+  - package-ecosystem: nuget
+    # The app, plus the two tools that carry PackageReferences of their own. The rest of tools/
+    # only reference ../../EveConsole.csproj, so they follow the app.
+    # ⚠️ PgSqlCheck names Npgsql directly next to the app's Npgsql.EntityFrameworkCore.PostgreSQL:
+    # left behind, it is a package downgrade (NU1605) and the PR build fails. gridsim has its own
+    # Avalonia. Both are listed here so they move in the same PR as the app.
+    directories:
+      - /
+      - /tools/PgSqlCheck
+      - /tools/gridsim
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+    groups:
+      # Every minor and patch update, all packages, one PR. First, so it takes them before the
+      # family groups below.
+      nuget-minor-patch:
+        patterns: ['*']
+        update-types: [minor, patch]
+      # Families that must be on matching versions: a major update moves the whole family in one
+      # PR, never one package of it alone.
+      avalonia:
+        patterns: ['Avalonia*']
+      whisper:
+        patterns: ['Whisper.net*']
+      kokoro:
+        patterns: ['KokoroSharp*']
+      soundflow:
+        patterns: ['SoundFlow*']
+    ignore:
+      # These follow the .NET major the projects target (net10.0) and move with it, by hand.
+      - dependency-name: 'Microsoft.EntityFrameworkCore*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Microsoft.Extensions.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'System.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Npgsql*'
+        update-types: ['version-update:semver-major']
+      # Framework moves, planned and tested by hand rather than taken weekly: Avalonia 12 and
+      # ReactiveUI 28 change APIs across the whole UI, Markdig 1.x the renderer.
+      - dependency-name: 'Avalonia*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'ReactiveUI*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Markdig'
+        update-types: ['version-update:semver-major']
+      # ⚠️ KokoroSharp is 0.x, where a minor version can break the API (0.8 removed
+      # KokoroWavSynthesizer), and it is native audio, the app's crash-prone area: patch updates
+      # only, anything larger by hand with a listen.
+      - dependency-name: 'KokoroSharp*'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+      # ⚠️ Tmds.DBus.Protocol is 0.x too: 0.95 rewrote the API KdePanels.cs talks to KDE's panels
+      # through (Connection, IMethodHandler), and the build fails. Patch updates only; moving to the
+      # new API is a change of its own, tried on KDE.
+      - dependency-name: 'Tmds.DBus.Protocol'
+        update-types: ['version-update:semver-major', 'version-update:semver-minor']
+
+  # The worker image's base, pinned by digest in the Dockerfile: Dependabot moves the digest when
+  # Microsoft republishes the tag (security patches to the Ubuntu base land this way).
+  - package-ecosystem: docker
+    directory: /packaging/docker
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: docker
+    ignore:
+      # 10.0 follows the .NET major the app targets; moving to 11 is done with the app.
+      # ⚠️ Dependabot names the image without its registry ("dotnet/runtime-deps", as its PR
+      # titles show): with the mcr.microsoft.com prefix this matched nothing and 11.0 was offered.
+      - dependency-name: 'dotnet/runtime-deps'
+        versions: ['>= 11']
+
+  - package-ecosystem: github-actions
+    # "/" covers .github/workflows. Actions are pinned to commit SHAs with the version as a
+    # comment; Dependabot updates both.
+    directory: /
+    target-branch: develop
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+    groups:
+      actions-minor-patch:
+        patterns: ['*']
+        update-types: [minor, patch]

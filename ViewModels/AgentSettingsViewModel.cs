@@ -19,6 +19,8 @@ namespace EveConsole.ViewModels;
 /// so a change that comes to nothing is not saved (<see cref="_savedSignature"/>), and speech
 /// input is only reconfigured when one of its own fields changed.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The subject only feeds this view model's own throttled reload and goes with it; it holds no unmanaged resources.")]
 public sealed class AgentSettingsViewModel : ReactiveObject, IKeyCaptureHost
 {
     private readonly AgentService        _service;
@@ -1160,7 +1162,7 @@ public sealed class AgentSettingsViewModel : ReactiveObject, IKeyCaptureHost
         finally { _configuring = false; }
 
         _savedSignature = signature;
-        _autoSave.Flash(s => SaveStatus = s, SettingsText.Saved);
+        _ = _autoSave.FlashAsync(s => SaveStatus = s, SettingsText.Saved);
         return Task.CompletedTask;
     }
 

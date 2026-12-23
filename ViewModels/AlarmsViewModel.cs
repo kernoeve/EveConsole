@@ -67,7 +67,7 @@ public sealed class AlarmConditionChoice(IAlarmCondition condition)
 /// A single form field derived from a condition's JSON Schema, so a new condition type gets a
 /// usable editor without any new XAML.
 /// </summary>
-public sealed class AlarmFieldVm : ReactiveObject
+public sealed partial class AlarmFieldVm : ReactiveObject
 {
     public required string  Name        { get; init; }
     public required string  Label       { get; init; }
@@ -111,8 +111,12 @@ public sealed class AlarmFieldVm : ReactiveObject
     /// A stage's field is shown with the stage's actions rather than among the check's fields.
     /// </summary>
     public int? StageNumber =>
-        System.Text.RegularExpressions.Regex.Match(Name, @"^stage(\d+)_seconds$") is { Success: true } m
+        StageSecondsName.Match(Name) is { Success: true } m
             ? int.Parse(m.Groups[1].Value) : null;
+
+    [System.Text.RegularExpressions.GeneratedRegex(@"^stage(\d+)_seconds$")]
+    private static partial System.Text.RegularExpressions.Regex StageSecondsName { get; }
+
     public bool IsStage => StageNumber is not null;
 
     /// <summary>
@@ -953,7 +957,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
             try
             {
                 if (cond is not null)
-                    desc = cond.Describe(JsonDocument.Parse(a.ConditionJson ?? "{}").RootElement);
+                    desc = cond.Describe(JsonElement.Parse(a.ConditionJson ?? "{}"));
             }
             catch { desc = a.ConditionType; }
 
@@ -1028,7 +1032,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         PollSeconds       = GeneralPollSeconds;
         _pollDefault      = GeneralPollSeconds;
         CooldownSeconds   = 0;
-        SelectedCondition = Conditions.FirstOrDefault();
+        SelectedCondition = Conditions.Count > 0 ? Conditions[0] : null;
         RebuildFields();
 
         Actions.Clear();
@@ -1061,17 +1065,17 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
 
         // Setting this fires RebuildFields via the subscription, which clears any prior values;
         // the config is applied afterwards so it survives.
-        SelectedCondition = ChoiceFor(_service.Registry.Find(alarm.ConditionType)) ?? Conditions.FirstOrDefault();
+        SelectedCondition = ChoiceFor(_service.Registry.Find(alarm.ConditionType)) ?? (Conditions.Count > 0 ? Conditions[0] : null);
         RebuildFields();
 
-        try { ApplyConfig(JsonDocument.Parse(alarm.ConditionJson ?? "{}").RootElement); }
+        try { ApplyConfig(JsonElement.Parse(alarm.ConditionJson ?? "{}")); }
         catch { /* a malformed blob just leaves the fields empty */ }
 
         Actions.Clear();
         foreach (var a in actions)
         {
             JsonElement cfg;
-            try { cfg = JsonDocument.Parse(a.ConfigJson ?? "{}").RootElement.Clone(); }
+            try { cfg = JsonElement.Parse(a.ConfigJson ?? "{}"); }
             catch { cfg = default; }
             var vm = NewActionVm(a.Kind, cfg);
 
@@ -1328,6 +1332,10 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         string.Equals(name, term, StringComparison.OrdinalIgnoreCase) ? 0
         : name.StartsWith(term, StringComparison.OrdinalIgnoreCase) ? 1 : 2;
 
+    // The lookups below run in the database. EF Core translates only the parameterless ToUpper and
+    // ToLower (to SQL UPPER and LOWER); a culture overload or a StringComparison would not
+    // translate, so the typed text is folded the same way, invariantly, before it goes in.
+#pragma warning disable CA1311, CA1862
     /// <summary>
     /// A typed item name as the alarm stores it and as the screen shows it: by its English, or by
     /// its name in the interface language or another of the game client's — "三钛合金" is stored
@@ -1336,7 +1344,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     private Task<AlarmNameSuggestion?> ResolveItemAsync(string name, CancellationToken ct) => Task.Run(async () =>
     {
         var text = name.Trim();
-        var u    = text.ToUpper();
+        var u    = text.ToUpperInvariant();
         await SdeNames.EnsureLoadedAsync(ct);
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
 
@@ -1374,7 +1382,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     {
         var term = text?.Trim() ?? "";
         if (term.Length < 2) return [];
-        var lower = term.ToLower();
+        var lower = term.ToLowerInvariant();
 
         return await Task.Run(async () =>
         {
@@ -1420,7 +1428,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     private Task<AlarmNameSuggestion?> ResolvePlaceAsync(string name, CancellationToken ct) => Task.Run(async () =>
     {
         var text = name.Trim();
-        var u    = text.ToUpper();
+        var u    = text.ToUpperInvariant();
         await SdeNames.EnsureLoadedAsync(ct);
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
 
@@ -1463,7 +1471,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     {
         var term = text?.Trim() ?? "";
         if (term.Length < 2) return [];
-        var lower = term.ToLower();
+        var lower = term.ToLowerInvariant();
 
         return await Task.Run(async () =>
         {
@@ -1488,7 +1496,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     private Task<AlarmNameSuggestion?> ResolveSystemAsync(string name, CancellationToken ct) => Task.Run(async () =>
     {
         var text = name.Trim();
-        var u    = text.ToUpper();
+        var u    = text.ToUpperInvariant();
         await SdeNames.EnsureLoadedAsync(ct);
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
 
@@ -1509,7 +1517,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     {
         var term = text?.Trim() ?? "";
         if (term.Length < 2) return [];
-        var lower = term.ToLower();
+        var lower = term.ToLowerInvariant();
 
         return await Task.Run(async () =>
         {
@@ -1524,7 +1532,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     /// else: an alarm can only watch where its own characters are.</summary>
     private Task<AlarmNameSuggestion?> ResolveCharacterAsync(string name, CancellationToken ct) => Task.Run(async () =>
     {
-        var u = name.Trim().ToUpper();
+        var u = name.Trim().ToUpperInvariant();
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
         var found = await db.Characters.AsNoTracking().Where(c => c.Name.ToUpper() == u)
             .Select(c => c.Name).FirstOrDefaultAsync(ct);
@@ -1540,7 +1548,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     {
         var term = text?.Trim() ?? "";
         if (term.Length < 2) return [];
-        var lower = term.ToLower();
+        var lower = term.ToLowerInvariant();
 
         return await Task.Run(async () =>
         {
@@ -1549,7 +1557,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
             var typeIds  = ShownMatches(SdeNameKind.Type, term);
             await using var db = await _dbFactory.CreateDbContextAsync(ct);
             var hits = new List<AlarmNameSuggestion>();
-            if ("pod".StartsWith(lower)) hits.Add(AsIs("Pod"));
+            if ("pod".StartsWith(lower, StringComparison.Ordinal)) hits.Add(AsIs("Pod"));
             hits.AddRange((await db.SdeGroups.AsNoTracking()
                     .Where(g => g.CategoryId == ShipCategoryId && g.Published
                              && (g.Name.ToLower().Contains(lower) || groupIds.Contains(g.GroupId)))
@@ -1576,7 +1584,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     {
         var text = name.Trim();
         if (string.Equals(text, "pod", StringComparison.OrdinalIgnoreCase)) return AsIs("Pod");
-        var u = text.ToUpper();
+        var u = text.ToUpperInvariant();
         await SdeNames.EnsureLoadedAsync(ct);
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
 
@@ -1599,6 +1607,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         var hullIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.Type, ct);
         return hullIds.Count > 0 ? await HullAsync(t => hullIds.Contains(t.TypeId)) : null;
     }, ct);
+#pragma warning restore CA1311, CA1862
 
     /// <summary>Shows what the default alert wording would look like for the chosen check.</summary>
     private void UpdateDefaultTextPreview()
@@ -1607,7 +1616,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         try
         {
             var sample = new[] { new AlarmMatch("preview", AlarmsText.PreviewSampleDetail) };
-            var cfg    = JsonDocument.Parse(BuildConfigJson()).RootElement;
+            var cfg    = JsonElement.Parse(BuildConfigJson());
             var (title, _) = Condition?.DefaultText(
                 string.IsNullOrWhiteSpace(Name) ? AlarmsText.ThisAlarm : Name, cfg, sample)
                 ?? ("", "");
@@ -1818,9 +1827,10 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
             itemNames[field.Name] = item.English;
         }
 
-        foreach (var field in Fields.Where(f => f.IsList && f.Required && f.Items.Count == 0))
+        // Only the first empty list is named; the user fills it and saves again.
+        if (Fields.FirstOrDefault(f => f.IsList && f.Required && f.Items.Count == 0) is { } emptyList)
         {
-            StatusText = string.Format(AlarmsText.ErrAddListEntry, field.Label);
+            StatusText = string.Format(AlarmsText.ErrAddListEntry, emptyList.Label);
             return;
         }
 
@@ -2000,6 +2010,16 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         StatusText = string.Format(AlarmsText.StatusAlarmsImported, newIds.Count, known.Count - newIds.Count, unknown);
     }
 
+    /// <summary>Everything an alarm owns, then the alarm itself; {0} is its id.</summary>
+    private static readonly string[] DeleteAlarmSql =
+    [
+        """DELETE FROM "AlarmActions"  WHERE "AlarmId" = {0}""",
+        """DELETE FROM "AlarmSeenKeys" WHERE "AlarmId" = {0}""",
+        """DELETE FROM "AlarmEvents"   WHERE "AlarmId" = {0}""",
+        """DELETE FROM "AlarmAlerts"   WHERE "AlarmId" = {0}""",
+        """DELETE FROM "Alarms"        WHERE "Id"      = {0}""",
+    ];
+
     private async Task DeleteAsync()
     {
         var id = EditingId;
@@ -2008,14 +2028,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         await Task.Run(async () =>
         {
             await using var db = await _dbFactory.CreateDbContextAsync();
-            foreach (var sql in new[]
-                     {
-                         """DELETE FROM "AlarmActions"  WHERE "AlarmId" = {0}""",
-                         """DELETE FROM "AlarmSeenKeys" WHERE "AlarmId" = {0}""",
-                         """DELETE FROM "AlarmEvents"   WHERE "AlarmId" = {0}""",
-                         """DELETE FROM "AlarmAlerts"   WHERE "AlarmId" = {0}""",
-                         """DELETE FROM "Alarms"        WHERE "Id"      = {0}""",
-                     })
+            foreach (var sql in DeleteAlarmSql)
                 await db.Database.ExecuteSqlRawAsync(sql, id);
         });
 

@@ -64,6 +64,9 @@
   <data name="FullMonitor" xml:space="preserve">
     <value>タスクバーの部分も含めてモニター全体を使う</value>
   </data>
+  <data name="FullMonitorNotHere" xml:space="preserve">
+    <value>このデスクトップは自身のタスクバーを常にすべてのウィンドウの上に表示するため、ここではレイアウトでタスクバーの部分を使えません。Windows、KDE Plasma、Xfce では使えます。</value>
+  </data>
   <data name="LabelProfile" xml:space="preserve">
     <value>プロファイル</value>
   </data>
@@ -321,9 +324,6 @@
   <data name="NoticeNotFixed" xml:space="preserve">
     <value>{0}は「固定ウィンドウ」モードではないため、そのままにしました。ゲームの設定でウィンドウモードを変更してください。</value>
   </data>
-  <data name="NoticeInUse" xml:space="preserve">
-    <value>{0}：その位置はログイン中の別のキャラクターが使用しているため、今の場所に留めました。</value>
-  </data>
   <data name="NoticeNoPosition" xml:space="preserve">
     <value>{0}はログイン中ですが、どのグループにも入っておらず、そのモニターに空いているクライアントの位置もありません。クライアントの位置に追加してください。</value>
   </data>
@@ -332,6 +332,12 @@
   </data>
   <data name="NoticeDidNotHold" xml:space="preserve">
     <value>{0}は配置した位置に留まらなかったため、「適用」を押すまでそのままにします。</value>
+  </data>
+  <data name="NoticeSizeNotAllowed" xml:space="preserve">
+    <value>{0}は配置されましたが、サイズは{1}のままです（配置先は{2}）。ウィンドウマネージャーは「固定ウィンドウ」のクライアントをゲームで設定した解像度に保つため、ゲームの表示設定で解像度を{3}にしてください。</value>
+  </data>
+  <data name="NoticeSizeNotAllowedNoFit" xml:space="preserve">
+    <value>{0}は配置されましたが、サイズは{1}のままです（配置先は{2}）。ウィンドウマネージャーは「固定ウィンドウ」のクライアントをゲームで設定した解像度に保ちますが、この配置先に収まる解像度がゲームにありません。配置先を大きくしてください。</value>
   </data>
   <data name="OtherDesktops" xml:space="preserve">
     <value>他のデスクトップ</value>

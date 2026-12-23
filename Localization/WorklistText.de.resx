@@ -2305,6 +2305,9 @@
   <data name="DriverStationLevel" xml:space="preserve">
     <value>Stations-Sollbestand</value>
   </data>
+  <data name="DriverKeptForCopying" xml:space="preserve">
+    <value>zum Kopieren behalten</value>
+  </data>
   <data name="HaulAdviceIdleNowhere" xml:space="preserve">
     <value>Gestoppt mangels {0:N0} bereits vorhandener Gegenstandstyp(en). {1:N0} m³ zu bewegen, nichts davon im Umfang erreichbar. Kein Transport auf der Liste bringt etwas davon hierher, daher ändert sich hieran nichts von selbst.</value>
   </data>
@@ -2934,5 +2937,47 @@
   </data>
   <data name="StructureTaskFitTip" xml:space="preserve">
     <value>Entsteht, wenn einer Struktur ein Modul des Fits für ihren Typ fehlt oder ein anderes an seiner Stelle sitzt. Braucht die Assets der Corporation.</value>
+  </data>
+  <data name="RefinedBuyGives" xml:space="preserve">
+    <value>Ergibt {0} bei {1:0.##} % Ausbeute</value>
+  </data>
+  <data name="RefinedBuyLeftover" xml:space="preserve">
+    <value>{0} übrig</value>
+  </data>
+  <data name="RefinedBuyCost" xml:space="preserve">
+    <value>{0:N0} ISK mit Transport, gegenüber {1:N0} ISK beim direkten Kauf.</value>
+  </data>
+  <data name="RefinedBuyCoveredBy" xml:space="preserve">
+    <value>{0:N0} davon stattdessen als Erz, Eis oder komprimiertes Gas gekauft</value>
+  </data>
+  <data name="BuyRefined" xml:space="preserve">
+    <value>Mineralien, Eisprodukte und Gas als Erz, Eis oder komprimiertes Gas kaufen, wenn das günstiger ist</value>
+  </data>
+  <data name="TipBuyRefined" xml:space="preserve">
+    <value>Fehlmengen an Mineralien, Eisprodukten und Gas werden als Erz, Eis oder komprimiertes Gas gekauft, bei 90,63 % Raffinieren (95 % bei der Gas-Dekompression). Mit eingetragenen Langstrecken-Transportkosten wird beides mit Transport bewertet und der günstigere Weg vorgeschlagen; leer gelassen, wird immer die günstigste komprimierte Mischung genommen. Ein Erz, das mehrere Fehlmengen zugleich liefert, zählt für jede.</value>
+  </data>
+  <data name="BuyHaulCost" xml:space="preserve">
+    <value>Langstreckentransport von hier kostet</value>
+  </data>
+  <data name="BuyHaulUnit" xml:space="preserve">
+    <value>ISK pro m³</value>
+  </data>
+  <data name="TipBuyHaulCost" xml:space="preserve">
+    <value>Was dich der Transport eines m³ vom Einkaufsort dorthin kostet, wo die Materialien verbraucht werden. Leer gelassen, werden immer komprimiertes Erz, Eis und Gas gekauft, da sie auf langen Strecken fast immer gewinnen. Mit einem Wert werden komprimierte, unkomprimierte Rohstoffe und die Materialien selbst mit Transport verglichen; 0 vergleicht nur den Preis.</value>
+  </data>
+  <data name="LeftoverValue" xml:space="preserve">
+    <value>Überschüssige Ausbeute zählt mit</value>
+  </data>
+  <data name="LeftoverValueUnit" xml:space="preserve">
+    <value>% ihres Werts</value>
+  </data>
+  <data name="TipLeftoverValue" xml:space="preserve">
+    <value>Erz, das für ein Mineral gekauft wird, liefert auch andere. Dies ist der Anteil ihres Verkaufswerts (höchste Kauforder), mit dem sie beim Vergleich der Wege zählen: bei 0 gewinnt ein Erz, das überwiegend das Benötigte liefert, mit großem Abstand, bei 100 zählt nur der Preis. Überschüsse, von denen schon mehr vorhanden ist, als der Plan braucht, oder die niemand kauft, zählen nichts. Standard: 50.</value>
+  </data>
+  <data name="RefinedBuyFor" xml:space="preserve">
+    <value>{0}: es fehlen {1}.</value>
+  </data>
+  <data name="RefinedBuyCostNoHaul" xml:space="preserve">
+    <value>{0:N0} ISK, gegenüber {1:N0} ISK beim direkten Kauf (keine Transportkosten eingetragen).</value>
   </data>
 </root>

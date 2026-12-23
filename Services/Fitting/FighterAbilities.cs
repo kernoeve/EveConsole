@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using EveConsole.Localization;
 using EveConsole.Models;
 
@@ -48,7 +49,7 @@ public sealed record FighterAbility(int EffectId, string Label, FighterAbilityKi
 /// squadron's secondary missiles count as though they keep firing, which is how long it takes to
 /// spend them in a fight anyway.
 /// </remarks>
-public static class FighterAbilities
+public static partial class FighterAbilities
 {
     // Keyed on the effect's name; the label is only shown. The interface language is settled for
     // a run, so reading the labels once is enough.
@@ -135,7 +136,9 @@ public static class FighterAbilities
     /// lines fold away, so every language reads the same in a tooltip.
     /// </summary>
     public static string PlainTooltip(string text) =>
-        System.Text.RegularExpressions.Regex.Replace(EveMailMarkup.ToPlainText(text), @"\n\s*\n", "\n").Trim();
+        BlankLines.Replace(EveMailMarkup.ToPlainText(text), "\n").Trim();
+
+    [GeneratedRegex(@"\n\s*\n")] private static partial Regex BlankLines { get; }
 
     /// <summary>The effect ids switched on by default for <paramref name="type"/>.</summary>
     public static IReadOnlyList<int> Defaults(DogmaData data, DogmaTypeInfo type) =>

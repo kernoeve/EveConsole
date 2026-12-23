@@ -12,6 +12,8 @@ namespace EveConsole.ViewModels;
 /// corporations, alliances and functions the user picks. Covers every client attached to this database.
 /// The selected one is set up in <see cref="ConnectorEntryViewModel"/>.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The gate is a SemaphoreSlim used only with WaitAsync, which never makes a wait handle; there is nothing to free.")]
 public class ConnectorSettingsViewModel : ReactiveObject
 {
     private readonly ConnectorService     _connector;

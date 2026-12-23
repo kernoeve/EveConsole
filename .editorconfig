@@ -1,0 +1,41 @@
+root = true
+
+# ── .NET code analysis (AnalysisLevel latest-recommended in EveConsole.csproj) ──
+#
+# The recommended set, less the rules that only add noise to this codebase. Anything left on
+# is a warning and gets fixed, or suppressed at the site with a reason, so the build stays at
+# zero warnings.
+[*.cs]
+
+# Culture. The interface is localized and shows numbers and dates in the reader's culture on
+# purpose, so "pass a format provider" on every Format/ToString is noise. Places that store or
+# parse text pass InvariantCulture explicitly. Case conversion (CA1311) and string comparison
+# (CA1309, CA1310, CA1862) stay on: those are where culture causes real bugs.
+dotnet_diagnostic.CA1304.severity = none
+dotnet_diagnostic.CA1305.severity = none
+
+# Caching a CompositeFormat for every string.Format: a micro-optimisation, and most of these
+# formats are localized resources read once per row.
+dotnet_diagnostic.CA1863.severity = none
+
+# Naming and API-shape rules written for published libraries, not an application.
+dotnet_diagnostic.CA1000.severity = none
+dotnet_diagnostic.CA1051.severity = none
+dotnet_diagnostic.CA1707.severity = none
+dotnet_diagnostic.CA1711.severity = none
+dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1720.severity = none
+dotnet_diagnostic.CA1725.severity = none
+
+# Explicit default initialisers are often there to say what a field starts as.
+dotnet_diagnostic.CA1805.severity = none
+
+# Style-level rules, off. They were suggestions, but SonarQube imports suggestions from the
+# build as findings (309 of them), and its own issue exclusions do not reach imported ones.
+dotnet_diagnostic.CA1822.severity = none
+dotnet_diagnostic.CA1859.severity = none
+
+# LibraryImport instead of DllImport, and the same for COM interop: the declarations are native
+# audio and window interop, the app's crash-prone area, moved one at a time by hand.
+dotnet_diagnostic.SYSLIB1054.severity = none
+dotnet_diagnostic.SYSLIB1096.severity = none

@@ -144,7 +144,12 @@
                     </ComboBox.ItemTemplate>
                   </ComboBox>
                   <CheckBox IsChecked="{Binding MonitorFull}"
+                            IsEnabled="{x:Static vm:ClientLayoutsViewModel.CanCoverTaskbar}"
                             Content="{x:Static loc:ClientLayoutsText.FullMonitor}" />
+                  <!-- A desktop whose panel stays above every window (TaskbarCover). -->
+                  <TextBlock Classes="note" TextWrapping="Wrap"
+                             IsVisible="{x:Static vm:ClientLayoutsViewModel.CannotCoverTaskbar}"
+                             Text="{x:Static loc:ClientLayoutsText.FullMonitorNotHere}" />
                   <ItemsControl ItemsSource="{Binding Warnings}" IsVisible="{Binding HasWarnings}">
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="x:String">

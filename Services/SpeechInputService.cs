@@ -1,13 +1,14 @@
 using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 using EveConsole.Agent;
 using PortAudioSharp;
 using PaStream = PortAudioSharp.Stream;
 
 namespace EveConsole.Services;
 
-public sealed class SpeechInputService : IDisposable
+public sealed partial class SpeechInputService : IDisposable
 {
     private const int  SampleRate      = 16000;
     private const uint FramesPerBuffer = 512;
@@ -24,9 +25,9 @@ public sealed class SpeechInputService : IDisposable
 
     // PortAudio state — lazily initialized once per process
     private static bool   _paInitialized;
-    private static object _paLock = new();
+    private static readonly object _paLock = new();
 
-    private PaStream?          _stream;
+    private IAudioStream?      _stream;
     private PaStream.Callback? _callbackDelegate; // keep reference to prevent GC collection
     private readonly object    _streamLock = new();
 
@@ -113,6 +114,10 @@ public sealed class SpeechInputService : IDisposable
             // reason to press it is that the hardware changed.
             _usableDevices = null;
 
+            // On Linux, the sound server's microphones, which are shared (see SoundServer).
+            var server = SoundServer.Devices(input: true, reread: true);
+            if (server.Count > 0) return [.. server.Select(d => d.Name)];
+
             var kept = new List<string>();
             foreach (var name in UsableInputDevices()
                                  .GroupBy(d => d.Name, StringComparer.Ordinal)
@@ -163,9 +168,8 @@ public sealed class SpeechInputService : IDisposable
         if (_usableDevices is not null) return _usableDevices;
 
         var devices = new List<(int Index, string Name, int HostApi)>();
-        for (int i = 0; i < PortAudio.DeviceCount; i++)
+        foreach (var (i, info) in PortAudioHost.DeviceInfos())
         {
-            var info = PortAudio.GetDeviceInfo(i);
             if (info.maxInputChannels <= 0) continue;
             if (HostApiRank(info.hostApi) == Excluded) continue;
             if (!SupportsRecordingFormat(i, info)) continue;
@@ -225,8 +229,12 @@ public sealed class SpeechInputService : IDisposable
             hostApiSpecificStreamInfo = IntPtr.Zero,
         };
 
+        // ⚠️ Under PortAudio's lock, through PortAudioHost.Read: a refresh restarting PortAudio meanwhile frees the
+        // device table this reads. Not running counts as not supported; the list is read again after a refresh.
+        if (PortAudioHost.ForChecks is { } fake) return PortAudioHost.Read(() => fake.IsFormatSupported(p, SampleRate), false);
+
         var handle = GCHandle.Alloc(p, GCHandleType.Pinned);
-        try   { return NativePa.IsFormatSupported(handle.AddrOfPinnedObject(), IntPtr.Zero, SampleRate) == 0; }
+        try   { return PortAudioHost.Read(() => NativePa.IsFormatSupported(handle.AddrOfPinnedObject(), IntPtr.Zero, SampleRate) == 0, false); }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { return true; }
         finally { handle.Free(); }
     }
@@ -261,16 +269,25 @@ public sealed class SpeechInputService : IDisposable
         internal static extern IntPtr GetHostApiInfo(int hostApi);
     }
 
+    /// <remarks>⚠️ Read under PortAudio's lock, through <see cref="PortAudioHost.Read"/>: the name is a pointer into
+    /// PortAudio's own table, which a refresh frees. Read outside it, opening the sound popup during a device change
+    /// read freed memory.</remarks>
     internal static string HostApiName(int hostApi)
     {
+        if (PortAudioHost.ForChecks is { } fake) return PortAudioHost.Read(() => fake.HostApiName(hostApi), "");
         try
         {
-            var p = NativePa.GetHostApiInfo(hostApi);
-            if (p == IntPtr.Zero) return "";
-            return Marshal.PtrToStringAnsi(Marshal.PtrToStructure<NativePa.HostApiInfo>(p).name) ?? "";
+            return PortAudioHost.Read(() =>
+            {
+                var p = NativePa.GetHostApiInfo(hostApi);
+                if (p == IntPtr.Zero) return "";
+                return Marshal.PtrToStringAnsi(Marshal.PtrToStructure<NativePa.HostApiInfo>(p).name) ?? "";
+            }, "");
         }
         catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { return ""; }
     }
+
+    [GeneratedRegex(@"\((\d+)- ")] private static partial Regex HostApiNumber { get; }
 
     /// <summary>
     /// Whether two names are the same microphone. Windows numbers a second device of a make
@@ -279,7 +296,7 @@ public sealed class SpeechInputService : IDisposable
     /// </summary>
     internal static bool SameDevice(string a, string b)
     {
-        static string Plain(string s) => System.Text.RegularExpressions.Regex.Replace(s.Trim(), @"\((\d+)- ", "(");
+        static string Plain(string s) => HostApiNumber.Replace(s.Trim(), "(");
         var x = Plain(a);
         var y = Plain(b);
         if (string.Equals(x, y, StringComparison.Ordinal)) return true;
@@ -291,7 +308,7 @@ public sealed class SpeechInputService : IDisposable
     private int ResolveDeviceIndex()
     {
         if (string.IsNullOrEmpty(_microphoneDeviceName))
-            return PortAudio.DefaultInputDevice;
+            return PortAudioHost.DefaultInputDevice;
 
         // ⚠️ Searched among the USABLE devices, in the same preference order the settings list is
         // built in. A plain scan over every index returns the first name match, which is whichever
@@ -302,7 +319,7 @@ public sealed class SpeechInputService : IDisposable
                 return d.Index;
 
         Fail("Microphone", $"'{_microphoneDeviceName}' is no longer available — using the system default instead.");
-        return PortAudio.DefaultInputDevice;
+        return PortAudioHost.DefaultInputDevice;
     }
 
     // ── Capture ────────────────────────────────────────────────────────────────
@@ -336,29 +353,34 @@ public sealed class SpeechInputService : IDisposable
             if (!EnsurePortAudioInit()) return false;
             try
             {
-                int device = ResolveDeviceIndex();
-                if (device < 0) return false;
-
-                var info = PortAudio.GetDeviceInfo(device);
-                var inputParams = new StreamParameters
+                StreamParameters inputParams;
+                var free = IntPtr.Zero;
+                // On Linux the sound server's device, shared: the one chosen, or its default for none or one gone.
+                if ((SoundServer.Find(_microphoneDeviceName, input: true) ?? SoundServer.Default(input: true)) is { } server)
+                    inputParams = SoundServer.Parameters(server, SampleFormat.Int16, out free);
+                else
                 {
-                    device                    = device,
-                    channelCount              = 1,
-                    sampleFormat              = SampleFormat.Int16,
-                    suggestedLatency          = info.defaultLowInputLatency,
-                    hostApiSpecificStreamInfo = IntPtr.Zero,
-                };
+                    int device = ResolveDeviceIndex();
+                    if (device < 0) return false;
+
+                    if (!PortAudioHost.TryDeviceInfo(device, out var info)) return false;
+                    inputParams = new StreamParameters
+                    {
+                        device                    = device,
+                        channelCount              = 1,
+                        sampleFormat              = SampleFormat.Int16,
+                        suggestedLatency          = info.defaultLowInputLatency,
+                        hostApiSpecificStreamInfo = IntPtr.Zero,
+                    };
+                }
 
                 _callbackDelegate = RecordCallback;
-                var stream = new PaStream(
-                    inParams:        inputParams,
-                    outParams:       null,
-                    sampleRate:      SampleRate,
-                    framesPerBuffer: FramesPerBuffer,
-                    streamFlags:     StreamFlags.ClipOff,
-                    callback:        _callbackDelegate,
-                    userData:        null);
-                stream.Start();
+                IAudioStream? stream;
+                // ⚠️ A server device's name block is freed once the stream is open: PortAudio reads it then.
+                try   { stream = PortAudioHost.Open(inputParams, null, SampleRate, FramesPerBuffer, _callbackDelegate); }
+                finally { SoundServer.Free(free); }
+                try { stream.Start(); }
+                catch { PortAudioHost.Close(ref stream, abort: true); throw; }
                 _stream = stream;
                 return true;
             }
@@ -391,9 +413,7 @@ public sealed class SpeechInputService : IDisposable
             lock (_streamLock)
             {
                 _state = Idle;
-                try { _stream?.Abort();   } catch { }
-                try { _stream?.Dispose(); } catch { }
-                _stream           = null;
+                PortAudioHost.Close(ref _stream, abort: true);
                 _callbackDelegate = null;
                 while (_chunks.TryDequeue(out _)) { }
             }
@@ -411,9 +431,7 @@ public sealed class SpeechInputService : IDisposable
         lock (_streamLock)
         {
             _state = Idle;
-            try { _stream?.Stop();    } catch { }
-            try { _stream?.Dispose(); } catch { }
-            _stream           = null;
+            PortAudioHost.Close(ref _stream, abort: false);
             _callbackDelegate = null;
             while (_chunks.TryDequeue(out _)) { }
         }
@@ -430,19 +448,25 @@ public sealed class SpeechInputService : IDisposable
         if (input == IntPtr.Zero)
             return StreamCallbackResult.Continue;
 
-        var buf = new short[(int)frameCount];
-        Marshal.Copy(input, buf, 0, (int)frameCount);
+        // ⚠️ Catches everything: PortAudio calls this from its own native thread, and an exception that leaves it ends
+        // the process (see PortAudioHost.CallbackFailed).
+        try
+        {
+            var buf = new short[(int)frameCount];
+            Marshal.Copy(input, buf, 0, (int)frameCount);
 
-        var bytes = new byte[buf.Length * 2];
-        Buffer.BlockCopy(buf, 0, bytes, 0, bytes.Length);
+            var bytes = new byte[buf.Length * 2];
+            Buffer.BlockCopy(buf, 0, bytes, 0, bytes.Length);
 
-        var now = Environment.TickCount64;
-        _chunks.Enqueue((now, bytes));
+            var now = Environment.TickCount64;
+            _chunks.Enqueue((now, bytes));
 
-        // Idle: keep the pre-roll and no more. Capturing or released: keep everything until the
-        // collection after the release has taken what it wants.
-        if (_state == Idle)
-            while (_chunks.TryPeek(out var oldest) && now - oldest.Tick > PreRollMs + 100 && _chunks.TryDequeue(out _)) { }
+            // Idle: keep the pre-roll and no more. Capturing or released: keep everything until the
+            // collection after the release has taken what it wants.
+            if (_state == Idle)
+                while (_chunks.TryPeek(out var oldest) && now - oldest.Tick > PreRollMs + 100 && _chunks.TryDequeue(out _)) { }
+        }
+        catch (Exception e) { PortAudioHost.CallbackFailed("Speech microphone", e); }
 
         return StreamCallbackResult.Continue;
     }

@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using EveConsole.Api;
 using EveConsole.Data;
 using EveConsole.Models;
@@ -125,7 +126,7 @@ public record IntelSightingRow(string When, string System, string Channel, strin
 /// shared: <see cref="SearchWithEsiAsync(EntityKind, string, CancellationToken)"/> stays English
 /// for the agent and the order tracker, and <see cref="SearchShownAsync"/> is the tools' own.</para>
 /// </summary>
-public class EntityBrowserService(IDbContextFactory<AppDbContext> dbFactory, EsiClient? esi = null)
+public partial class EntityBrowserService(IDbContextFactory<AppDbContext> dbFactory, EsiClient? esi = null)
 {
     /// <summary>Dropdown candidates. Deliberately small — this is a picker, not a report.</summary>
     public const int MaxMatches = 300;
@@ -768,7 +769,11 @@ public class EntityBrowserService(IDbContextFactory<AppDbContext> dbFactory, Esi
 
         if (esi is null) return null;
 
-        var live = await esi.GetCorporationPublicAsync((int)corpId, ct);
+        // ⚠️ The profile only fills in what the SDE lacks: ESI down, or not knowing the
+        // corporation, leaves the page on the SDE's facts rather than failing it.
+        EsiCorporation? live;
+        try { live = await esi.GetCorporationPublicAsync((int)corpId, ct); }
+        catch (Exception e) when (e is not OperationCanceledException) { return null; }
         if (live is null) return null;
 
         var row = new NpcCorpProfile
@@ -1104,6 +1109,9 @@ public class EntityBrowserService(IDbContextFactory<AppDbContext> dbFactory, Esi
         catch { return null; }
     }
 
+    [GeneratedRegex("<br\\s*/?>", RegexOptions.IgnoreCase)] private static partial Regex HtmlBreak { get; }
+    [GeneratedRegex("<[^>]+>")]                             private static partial Regex HtmlTag { get; }
+
     /// <summary>
     /// EVE bios and corp descriptions are markup — font tags, colours, links. The viewer
     /// shows plain text, so the tags come out rather than being displayed literally.
@@ -1111,9 +1119,8 @@ public class EntityBrowserService(IDbContextFactory<AppDbContext> dbFactory, Esi
     private static string StripHtml(string? s)
     {
         if (string.IsNullOrWhiteSpace(s)) return "";
-        var text = System.Text.RegularExpressions.Regex.Replace(s, "<br\\s*/?>", "\n",
-                       System.Text.RegularExpressions.RegexOptions.IgnoreCase);
-        text = System.Text.RegularExpressions.Regex.Replace(text, "<[^>]+>", "");
+        var text = HtmlBreak.Replace(s, "\n");
+        text = HtmlTag.Replace(text, "");
         return System.Net.WebUtility.HtmlDecode(text).Trim();
     }
 

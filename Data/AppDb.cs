@@ -254,8 +254,9 @@ public static class AppDb
     /// defaults — the worst shape for a bug of this kind, with most of the app agreeing and a
     /// few screens not.</para>
     ///
-    /// <para>A connection string that already sets Options is left alone: somebody who went to
-    /// that trouble meant it.</para>
+    /// <para>A connection string that already sets Options keeps them: somebody who went to that
+    /// trouble meant it. Only the session-health settings below are added to it, and only those it
+    /// does not set itself.</para>
     /// </summary>
     public static string PostgresConnectionString(string configured)
     {
@@ -265,10 +266,36 @@ public static class AppDb
             var b = new NpgsqlConnectionStringBuilder(configured);
             if (string.IsNullOrWhiteSpace(b.Options))
                 b.Options = "-c timezone=UTC -c datestyle=ISO,MDY";
+            foreach (var (name, value) in SessionHealth)
+                if (!b.Options!.Contains(name, StringComparison.Ordinal))
+                    b.Options += $" -c {name}={value}";
             return b.ConnectionString;
         }
         catch { return configured; }
     }
+
+    /// <summary>
+    /// Server settings that keep one client's dead or stuck session from harming everyone else's.
+    ///
+    /// <para>⚠️ The server's TCP keepalive, not Npgsql's. A client that crashes, sleeps or drops off
+    /// the network leaves its sessions open on the server until the server's own keepalive gives up
+    /// — about two hours on Linux by default. While open, such a session keeps its snapshot, and an
+    /// old snapshot stops PostgreSQL clearing dead rows from EVERY table: a PC that crashed mid-wait
+    /// held one for six days, the database grew from 17 GB to 38 GB, and the busiest queries slowed
+    /// until they timed out on every client. Asked per session, these need no server change and no
+    /// superuser: dead peers are noticed in about a minute and a half.</para>
+    ///
+    /// <para>⚠️ A transaction left open and idle is ended after fifteen minutes. Nothing in the app
+    /// pauses that long mid-transaction on purpose; one that does is a bug holding the same snapshot
+    /// open, and ending it is what lets the server clean up again.</para>
+    /// </summary>
+    private static readonly (string Name, string Value)[] SessionHealth =
+    [
+        ("tcp_keepalives_idle",                 "60"),
+        ("tcp_keepalives_interval",             "10"),
+        ("tcp_keepalives_count",                "3"),
+        ("idle_in_transaction_session_timeout", "15min"),
+    ];
 }
 
 public static class DbCommandExtensions

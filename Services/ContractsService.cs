@@ -10,6 +10,7 @@ namespace EveConsole.Services;
 //   • Public contract lists across all regions (paged, unauth).
 //   • Item lists for any contract we haven't pulled items for yet (character / corp / public).
 // Character & corp contract *lists* are still pulled by EsiPollingService.
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class ContractsService : ReactiveObject
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
@@ -132,9 +133,9 @@ public class ContractsService : ReactiveObject
         if (_publicLoop is not null) return;
 
         _cts         = new CancellationTokenSource();
-        _publicLoop  = Task.Run(() => RunLoopAsync("contract.public",  3600, SweepPublicContractsAsync, _cts.Token));
-        _itemsLoop   = Task.Run(() => RunLoopAsync("contract.items",    600, SweepContractItemsAsync,   _cts.Token));
-        _pricingLoop = Task.Run(() => RunLoopAsync("contract.pricing", 1800, RecomputePricingAsync,     _cts.Token));
+        _publicLoop  = Task.Run(() => RunLoopAsync("contract.public",  3600, SweepPublicContractsAsync, _cts.Token), _cts.Token);
+        _itemsLoop   = Task.Run(() => RunLoopAsync("contract.items",    600, SweepContractItemsAsync,   _cts.Token), _cts.Token);
+        _pricingLoop = Task.Run(() => RunLoopAsync("contract.pricing", 1800, RecomputePricingAsync,     _cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -563,7 +564,7 @@ public class ContractsService : ReactiveObject
         // Never sent — the owner is stood down, or ESI is paused — so nothing to report;
         // the contract stays pending for the next sweep.
         if (r.NotSent) return (false, r.Status);
-        _errorLogger.Log("ContractsService",
+        _errorLogger.Log("ContractsService", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
             $"items contract={contractId} owner={ownerType}", $"HTTP {r.Status}: {r.Error}");
         return (false, r.Status);
     }
@@ -692,6 +693,10 @@ public class ContractsService : ReactiveObject
 
         var now      = DateTimeOffset.UtcNow;
         var todayUtc = now.UtcDateTime.Date;
+        // The averaging period (Settings → Market; 30 days unless changed). The average and the
+        // contract count are both taken over it, so the minimum means "in the same period".
+        var days = ContractPricing.AverageDaysOf(
+            await db.MarketDefaultSettings.AsNoTracking().FirstOrDefaultAsync(d => d.Id == 1, ct));
 
         // TypeId → per-contract (per-unit price, active window, whether currently active).
         var byType = new Dictionary<int, List<(decimal PerUnit, DateTime Start, DateTime End, bool ActiveNow)>>();
@@ -736,8 +741,9 @@ public class ContractsService : ReactiveObject
             list.Add((perUnit, start, end, activeNow));
         }
 
-        // Current best = lowest price among contracts active now; 30-day average = mean over the
-        // last 30 days of each day's lowest price among contracts whose active window overlapped it.
+        // Current best = lowest price among contracts active now; the average = mean over the last
+        // `days` days (30 by default; Avg30 in the names predates the setting) of each day's
+        // lowest price among contracts whose active window overlapped it.
         (decimal? Best, int ActiveCount, decimal? Avg30, int SampleDays,
          decimal? Last, DateTime? LastEnd) Summarize(
             List<(decimal PerUnit, DateTime Start, DateTime End, bool ActiveNow)> list)
@@ -747,7 +753,7 @@ public class ContractsService : ReactiveObject
                 if (e.ActiveNow) { activeCount++; if (best is null || e.PerUnit < best) best = e.PerUnit; }
 
             decimal daySum = 0m; int sampleDays = 0;
-            for (int k = 0; k < 30; k++)
+            for (int k = 0; k < days; k++)
             {
                 var dayStart = todayUtc.AddDays(-k);
                 var dayEnd   = dayStart.AddDays(1);
@@ -771,6 +777,14 @@ public class ContractsService : ReactiveObject
         }
         static decimal? Round2(decimal? v) => v is { } x ? Math.Round(x, 2, MidpointRounding.AwayFromZero) : null;
 
+        // Different contracts up at any time in the same days the average covers: one entry per
+        // contract, so a single long-lived ask counts once however many days it was the cheapest.
+        // ContractPricing's minimum is measured against this, for items and copies alike.
+        var periodStart = todayUtc.AddDays(-(days - 1));
+        var periodEnd   = todayUtc.AddDays(1);
+        int CountInPeriod(List<(decimal PerUnit, DateTime Start, DateTime End, bool ActiveNow)> list) =>
+            list.Count(e => e.Start < periodEnd && e.End >= periodStart);
+
         var results = new List<ContractPrice>(byType.Count);
         foreach (var (typeId, list) in byType)
         {
@@ -783,7 +797,8 @@ public class ContractsService : ReactiveObject
             results.Add(new ContractPrice
             {
                 TypeId = typeId, BestPrice = Round2(best), Avg30Best = Round2(avg30),
-                ActiveCount = activeCount, SampleDays = sampleDays, UpdatedAt = now,
+                ActiveCount = activeCount, SampleDays = sampleDays, ContractCount30 = CountInPeriod(list),
+                UpdatedAt = now,
             });
         }
 
@@ -801,7 +816,8 @@ public class ContractsService : ReactiveObject
                 TypeId = typeId, Me = me, BestPerRun = Round2(best), Avg30PerRun = Round2(avg30),
                 LastPerRun = Round2(last),
                 LastSeenAt = lastEnd is { } le ? new DateTimeOffset(le, TimeSpan.Zero) : null,
-                ActiveCount = activeCount, SampleDays = sampleDays, UpdatedAt = now,
+                ActiveCount = activeCount, SampleDays = sampleDays, ContractCount30 = CountInPeriod(list),
+                UpdatedAt = now,
             });
         }
 
@@ -817,10 +833,6 @@ public class ContractsService : ReactiveObject
                    + (staleBpcs > 0 ? $" ({staleBpcs:N0} from older contracts)" : "")
                    + $" — {DateTimeOffset.Now:t}";
 
-        if (AfterPricing is not null && !ct.IsCancellationRequested)
-        {
-            try { await AfterPricing(ct); }
-            catch (Exception ex) { _errorLogger.Log("ContractsService", "AfterPricing", ex); }
-        }
+        await FollowUps.RunAsync(AfterPricing, ex => _errorLogger.Log("ContractsService", "AfterPricing", ex), ct);
     }
 }

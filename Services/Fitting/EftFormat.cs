@@ -87,7 +87,10 @@ public static class EftFormat
                 case DogmaData.CategoryImplant:
                     if (IsBooster(data, type)) fit.Boosters.Add(id); else fit.Implants.Add(id);
                     break;
-                case DogmaData.CategoryModule or DogmaData.CategorySubsystem or DogmaData.CategoryStructureModule when !e.Stack:
+                // A module with no slot cannot be fitted (fleet-only and retired items); it is carried,
+                // as the finder offers it — fitted, it would have no rack to be written back in.
+                case DogmaData.CategoryModule or DogmaData.CategorySubsystem or DogmaData.CategoryStructureModule
+                    when !e.Stack && DogmaEngine.SlotOf(data, type) != FitSlot.None:
                     int? charge = null;
                     if (e.Charge is not null)
                     {
@@ -179,20 +182,20 @@ public static class EftFormat
         // Racks in the game's order — high, mid, low, rigs, subsystems, services — each by slot number.
         static int Rack(string flag) => flag switch
         {
-            _ when flag.StartsWith("HiSlot")        => 0,
-            _ when flag.StartsWith("MedSlot")       => 1,
-            _ when flag.StartsWith("LoSlot")        => 2,
-            _ when flag.StartsWith("RigSlot")       => 3,
-            _ when flag.StartsWith("SubSystemSlot") => 4,
-            _ when flag.StartsWith("ServiceSlot")   => 5,
-            _                                       => 6,
+            _ when flag.StartsWith("HiSlot", StringComparison.Ordinal)        => 0,
+            _ when flag.StartsWith("MedSlot", StringComparison.Ordinal)       => 1,
+            _ when flag.StartsWith("LoSlot", StringComparison.Ordinal)        => 2,
+            _ when flag.StartsWith("RigSlot", StringComparison.Ordinal)       => 3,
+            _ when flag.StartsWith("SubSystemSlot", StringComparison.Ordinal) => 4,
+            _ when flag.StartsWith("ServiceSlot", StringComparison.Ordinal)   => 5,
+            _                                                                 => 6,
         };
         foreach (var item in esi.Items.OrderBy(i => Rack(i.Flag)).ThenBy(i => SlotIndex(i.Flag)))
         {
             if (!data.TryType(item.TypeId, out var type)) continue;
             var flag = item.Flag;
-            if (flag.StartsWith("HiSlot") || flag.StartsWith("MedSlot") || flag.StartsWith("LoSlot") || flag.StartsWith("RigSlot")
-                || flag.StartsWith("SubSystemSlot") || flag.StartsWith("ServiceSlot"))
+            if (flag.StartsWith("HiSlot", StringComparison.Ordinal) || flag.StartsWith("MedSlot", StringComparison.Ordinal) || flag.StartsWith("LoSlot", StringComparison.Ordinal) || flag.StartsWith("RigSlot", StringComparison.Ordinal)
+                || flag.StartsWith("SubSystemSlot", StringComparison.Ordinal) || flag.StartsWith("ServiceSlot", StringComparison.Ordinal))
                 for (var n = 0; n < Math.Max(1, item.Quantity); n++)
                     fit.Modules.Add(new FitModule(item.TypeId, DefaultState(data, type)));
             else if (flag is "DroneBay")

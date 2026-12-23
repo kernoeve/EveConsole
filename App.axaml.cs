@@ -26,6 +26,14 @@ public class App : Application
     public static IServiceProvider Services { get; private set; } = null!;
 
     /// <summary>
+    /// For the check programs under tools/ only, and null in the app itself: called with the service
+    /// collection once <see cref="ConfigureServices"/> has filled it, before the container is built.
+    /// A check uses it to put a made-up web behind the app's HttpClients (tools/FakeEsi), so ESI
+    /// polling runs for real, end to end, with no network. Nothing in the app sets it.
+    /// </summary>
+    public static Action<IServiceCollection>? ConfigureForChecks { get; set; }
+
+    /// <summary>
     /// Whether the startup schema pass added SDE or Hobo columns or tables to an existing
     /// database. A column added by the pass is empty until the matching import refills it,
     /// so MainWindow starts that import in the background when either is true.
@@ -74,15 +82,17 @@ public class App : Application
             // startup threw, whose splash does not exist to show it, and which then sat in its
             // dispatcher loop forever looking perfectly alive. A service manager cannot tell that
             // apart from a healthy one, so it never restarts it and nobody is told anything.
-            Console.Error.WriteLine($"EVE Console {AppVersion.Display} failed to start.");
+            await Console.Error.WriteLineAsync($"EVE Console {AppVersion.Display} failed to start.");
             for (var e = ex; e is not null; e = e.InnerException)
-                Console.Error.WriteLine($"  {e.GetType().Name}: {e.Message.Split('\n')[0].TrimEnd()}");
+                await Console.Error.WriteLineAsync($"  {e.GetType().Name}: {e.Message.Split('\n')[0].TrimEnd()}");
 
-            Console.Error.Flush();
+            await Console.Error.FlushAsync();
             Environment.Exit(1);
         }
     }
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Performance", "CA1861",
+        Justification = "The schema upgrade lists run once per start; each stays beside the table it alters.")]
     private async Task StartupAsync()
     {
         // ── Splash and pending shrink, before anything else ────────────────────
@@ -126,6 +136,26 @@ public class App : Application
         // Each step the splash names is also a mark in the startup trace, when that's on.
         var p = StartupTrace.Marking(progress);
 
+        // ── A database password that can't be read ─────────────────────────────
+        //
+        // ⚠️ Before anything connects: the restore below is the first. A password kept in a desktop
+        // keyring that isn't running here, or that didn't give it, or one protected for another
+        // account or computer, used to mean connecting with none and stopping on the server's "no
+        // password has been provided", which says nothing about where the password is. Asked over
+        // the splash, as the recovery dialog below is, and for the same reason: it must stay visible.
+        if (DbEngine.IsPostgres && splash is not null
+            && await Task.Run(AppConfig.PostgresPasswordUnreadable) is var unreadable and not SecretUnreadable.None)
+        {
+            var ask = new DatabasePasswordDialog(unreadable);
+            await ask.ShowDialog(splash);
+            if (!ask.CarryOn)
+            {
+                if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime quitting) quitting.Shutdown();
+                else Environment.Exit(0);
+                return;
+            }
+        }
+
         // ⚠️ Relocation before shrink: asking for both should shrink the database at its new home,
         // not the copy being left behind. Like the shrink, it runs here because nothing has opened
         // the database yet — see DatabaseRelocationService for what happened when it did not.
@@ -157,9 +187,17 @@ public class App : Application
                 AppConfig.GetDbPath(),
                 (pct, status) => { lastPct = pct; p.Report((pct, status)); }));
 
-            while (await Task.WhenAny(work, Task.Delay(1000)) != work)
-                if (lastPct is > 5 and < 85)
-                    p.Report((lastPct, string.Format(ShellText.SplashShrinking, Elapsed(startedAt))));
+            // WaitAsync stops its timer when the work ends, where a raced Task.Delay runs on. The
+            // filter keeps a TimeoutException thrown by the work itself from looping forever.
+            while (!work.IsCompleted)
+            {
+                try { await work.WaitAsync(TimeSpan.FromSeconds(1)); }
+                catch (TimeoutException) when (!work.IsCompleted)
+                {
+                    if (lastPct is > 5 and < 85)
+                        p.Report((lastPct, string.Format(ShellText.SplashShrinking, Elapsed(startedAt))));
+                }
+            }
 
             await work;
         }
@@ -217,6 +255,7 @@ public class App : Application
         // Build the DI container (fast — no I/O)
         var services = new ServiceCollection();
         ConfigureServices(services);
+        ConfigureForChecks?.Invoke(services);
         Services = services.BuildServiceProvider();
 
         // Set once the main window is up. Until then the splash is the only thing on screen, so a
@@ -227,6 +266,12 @@ public class App : Application
 
         // Wire up global exception handlers so truly unhandled failures are persisted
         var errorLogger = Services.GetRequiredService<AppErrorLogger>();
+        PortAudioHost.Errors = errorLogger;
+        // ⚠️ Mumble's voice codec stays the managed one. Concentus switches to a system libopus when it finds one (a
+        // Mac with Homebrew's, say), whose encoder and decoder hold raw handles freed by their finalizers: one swapped
+        // on a reconnect could be freed mid-encode on the sending thread, an access violation no catch stops.
+        Concentus.OpusCodecFactory.AttemptToUseNativeLibrary = false;
+        AssetActivity.UseForNudges(Services.GetRequiredService<AssetActivity>());
 
         // A line each time ESI's error budget makes the governor hold background work back further,
         // saying how much is left and which routes spent it — and one when it lets go.
@@ -508,7 +553,7 @@ public class App : Application
             // could not do is said here, once per start until it succeeds.
             if (AppConfig.DataMoveProblem is { } moveProblem)
             {
-                try { Services.GetRequiredService<AppErrorLogger>().Log("AppConfig", "data not moved out of the install folder", moveProblem); }
+                try { Services.GetRequiredService<AppErrorLogger>().Log("AppConfig", "data not moved out of the install folder", moveProblem); }   // NOSONAR - Log on purpose: it starts the write and does not hold start-up for it.
                 catch { }
             }
 
@@ -563,7 +608,7 @@ public class App : Application
                                                       .SetProperty(c => c.TokenError, reason));
                 }
 
-                Services.GetRequiredService<AppErrorLogger>().Log("EsiAuth", $"{ownerType} {name}",
+                Services.GetRequiredService<AppErrorLogger>().Log("EsiAuth", $"{ownerType} {name}",   // NOSONAR - Log on purpose: it starts the write and does not hold the handler for it.
                     $"The SSO refused this {ownerType}'s refresh token; polling for it has stopped. Re-authorise it in Settings → ESI Tokens.",
                     reason);
             };
@@ -574,8 +619,7 @@ public class App : Application
             marketPricing.AfterRefresh        = ct => buildCostService.RunAfterMarketRefreshAsync(ct);
             // Fill price gaps first, work out what everything reprocesses to at those prices, then
             // snapshot today's per-type prices (market, build and reprocessing now final). One
-            // handler, in that order: the event is a multicast delegate, and separate handlers
-            // would run side by side with only the last one awaited.
+            // handler, so a failure in one step stops those that build on it.
             buildCostService.AfterRecalculate += async ct =>
             {
                 await marketPricing.FillAllGapsAsync(ct);
@@ -584,8 +628,8 @@ public class App : Application
             };
 
             // LP values are priced off the market, so they follow the same trigger as build
-            // costs — and run after the gap fill above, so they see final prices rather than
-            // the holes it just closed.
+            // costs — and run after the gap fill above (FollowUps runs subscribers in turn), so
+            // they see final prices rather than the holes it just closed.
             var lpValues = Services.GetRequiredService<LpValueService>();
             buildCostService.AfterRecalculate += ct => lpValues.RecalculateAsync(ct);
 
@@ -681,8 +725,8 @@ public class App : Application
         // Not asked when another client is already running the background work: it keeps the
         // lease, this client could not upgrade anything, and the version check below stops it.
         {
-            Version.TryParse(dbVersion ?? "", out var dbOld);
-            Version.TryParse(AppVersion.Number, out var appNow);
+            _ = Version.TryParse(dbVersion ?? "", out var dbOld);
+            _ = Version.TryParse(AppVersion.Number, out var appNow);
             var older = unrecorded || (dbOld is not null && appNow is not null && dbOld < appNow);
             var heldElsewhere = workerStatus is not null && WorkerLease.IsLive(workerStatus);
 
@@ -713,7 +757,7 @@ public class App : Application
                     // Headless has nobody to ask. A service is updated unattended, and refusing here
                     // would stop the background work for good after every update; it goes ahead,
                     // and says so where its operator will look.
-                    Console.Error.WriteLine($"EVE Console: upgrading the database from {from} to {AppVersion.Number} ({where}).");
+                    await Console.Error.WriteLineAsync($"EVE Console: upgrading the database from {from} to {AppVersion.Number} ({where}).");
                     ServiceLog.Write($"database upgrade (headless) — {from} → {AppVersion.Number}, {where}");
                 }
             }
@@ -764,8 +808,8 @@ public class App : Application
         {
             // Parsed separately rather than in one &&: short-circuiting would leave the second out
             // parameter unassigned, and both are read below.
-            Version.TryParse(dbVersion ?? "", out var dbV);
-            Version.TryParse(AppVersion.Number, out var appV);
+            _ = Version.TryParse(dbVersion ?? "", out var dbV);
+            _ = Version.TryParse(AppVersion.Number, out var appV);
 
             var fatal = dbV is not null && appV is not null
                      && (skipSchema
@@ -834,9 +878,9 @@ public class App : Application
                     // Headless, or anything else with nowhere to draw. ⚠️ A non-zero code, so a
                     // service manager sees a failed start rather than a clean one. Whether an update
                     // exists is the next thing whoever reads this will need, so it is said here too.
-                    Console.Error.WriteLine(message);
+                    await Console.Error.WriteLineAsync(message);
                     if (dbV > appV)
-                        Console.Error.WriteLine(await AppUpdater.DescribeForLogAsync(dbV!, errorLogger));
+                        await Console.Error.WriteLineAsync(await AppUpdater.DescribeForLogAsync(dbV!, errorLogger));
                     Environment.Exit(1);
                 }
 
@@ -865,7 +909,7 @@ public class App : Application
             }
             else
             {
-                Console.Error.WriteLine(
+                await Console.Error.WriteLineAsync(
                     $"EVE Console: this build expects tables the database does not have ({list}). " +
                     "Another client is running the background processes, and only it may change the schema: " +
                     "update it to this build, or stop it and start this one first.");
@@ -1044,6 +1088,22 @@ public class App : Application
                     """);
                 // The reprocessing value came later; a database from before gets the column here.
                 try { db.Database.ExecuteSqlRaw("""ALTER TABLE "TypePriceSnapshots" ADD COLUMN "ReprocessValue" REAL"""); } catch { }
+                // …and the acquisition cost after that.
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "TypePriceSnapshots" ADD COLUMN "AcquisitionCost" REAL"""); } catch { }
+
+                // What our own purchases paid per unit over the acquisition period; rebuilt whole
+                // before each daily price snapshot (AcquisitionCosts).
+                db.Database.ExecuteSqlRaw("""
+                    CREATE TABLE IF NOT EXISTS "AcquisitionCosts" (
+                        "TypeId"    INTEGER NOT NULL PRIMARY KEY,
+                        "UnitCost"  REAL    NOT NULL DEFAULT 0,
+                        "Units"     INTEGER NOT NULL DEFAULT 0,
+                        "TotalCost" REAL    NOT NULL DEFAULT 0,
+                        "Purchases" INTEGER NOT NULL DEFAULT 0,
+                        "Days"      INTEGER NOT NULL DEFAULT 30,
+                        "UpdatedAt" TEXT    NOT NULL DEFAULT ''
+                    )
+                    """);
 
                 // Order Tracker — user-entered outgoing orders.
                 db.Database.ExecuteSqlRaw("""
@@ -1946,9 +2006,13 @@ public class App : Application
                         "ActiveCount" INTEGER NOT NULL DEFAULT 0,
                         "SampleDays"  INTEGER NOT NULL DEFAULT 0,
                         "UpdatedAt"   TEXT    NOT NULL DEFAULT '',
+                        "ContractCount30" INTEGER,
                         PRIMARY KEY ("TypeId")
                     )
                     """);
+                // Null on the rows already there; the contract price check lets those through
+                // until the next rebuild counts them.
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "ContractPrices" ADD COLUMN "ContractCount30" INTEGER"""); } catch { }
                 db.Database.ExecuteSqlRaw("""
                     CREATE TABLE IF NOT EXISTS "ContractBpcPrices" (
                         "TypeId"      INTEGER NOT NULL,
@@ -1960,9 +2024,12 @@ public class App : Application
                         "ActiveCount" INTEGER NOT NULL DEFAULT 0,
                         "SampleDays"  INTEGER NOT NULL DEFAULT 0,
                         "UpdatedAt"   TEXT    NOT NULL DEFAULT '',
+                        "ContractCount30" INTEGER,
                         PRIMARY KEY ("TypeId","Me")
                     )
                     """);
+                // Contracts seen in the averaging period, for the minimum; null until the next pass.
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "ContractBpcPrices" ADD COLUMN "ContractCount30" INTEGER"""); } catch { }
                 // Fallback price for a BPC nobody has listed lately. Both nullable, and the table is
                 // rebuilt on the next contract pass, so an existing database needs no backfill.
                 try { db.Database.ExecuteSqlRaw("""ALTER TABLE "ContractBpcPrices" ADD COLUMN "LastPerRun" TEXT"""); } catch { }
@@ -3387,11 +3454,31 @@ public class App : Application
                         "FilterLowballBuyOrders"     INTEGER NOT NULL DEFAULT 1,
                         "LowballBuyOrderThresholdPct" REAL   NOT NULL DEFAULT 25.0,
                         "PurchaseWhenCheaper"        INTEGER NOT NULL DEFAULT 0,
-                        "PurchaseThresholdPct"       REAL    NOT NULL DEFAULT 100.0
+                        "PurchaseThresholdPct"       REAL    NOT NULL DEFAULT 100.0,
+                        "ContractAverageDays"        INTEGER NOT NULL DEFAULT 30,
+                        "ContractCheckEnabled"       INTEGER NOT NULL DEFAULT 1,
+                        "ContractCheckPct"           REAL    NOT NULL DEFAULT 50.0,
+                        "ContractMinCountEnabled"    INTEGER NOT NULL DEFAULT 1,
+                        "ContractMinCount"           INTEGER NOT NULL DEFAULT 3,
+                        "NetWorthBuildCapEnabled"    INTEGER NOT NULL DEFAULT 1,
+                        "NetWorthBuildCapPct"        REAL    NOT NULL DEFAULT 50.0,
+                        "AcquisitionDays"            INTEGER NOT NULL DEFAULT 30,
+                        "IgnoreContractPrices"       INTEGER NOT NULL DEFAULT 0
                     )
                     """);
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "AcquisitionDays" INTEGER NOT NULL DEFAULT 30"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "IgnoreContractPrices" INTEGER NOT NULL DEFAULT 0"""); } catch { }
                 try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "PurchaseWhenCheaper" INTEGER NOT NULL DEFAULT 0"""); } catch { }
                 try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "PurchaseThresholdPct" REAL NOT NULL DEFAULT 100.0"""); } catch { }
+                // The contract price check and the Net Worth build-cost cap: both on for everyone,
+                // existing installs included (the user's call, 2026-11-30).
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "ContractCheckEnabled" INTEGER NOT NULL DEFAULT 1"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "ContractCheckPct" REAL NOT NULL DEFAULT 50.0"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "ContractMinCount" INTEGER NOT NULL DEFAULT 3"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "ContractMinCountEnabled" INTEGER NOT NULL DEFAULT 1"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "ContractAverageDays" INTEGER NOT NULL DEFAULT 30"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "NetWorthBuildCapEnabled" INTEGER NOT NULL DEFAULT 1"""); } catch { }
+                try { db.Database.ExecuteSqlRaw("""ALTER TABLE "MarketDefaultSettings" ADD COLUMN "NetWorthBuildCapPct" REAL NOT NULL DEFAULT 50.0"""); } catch { }
 
                 // Seed default region price sources on first run: The Forge and Domain,
                 // all stations, high/low order filtering at 1%. Both rows evaluate their
@@ -3519,12 +3606,20 @@ public class App : Application
                     INSERT INTO "MarketDefaultSettings"
                         ("Id", "AssetValueConfigId", "AssetValuePriceType", "ManufacturingConfigId", "ManufacturingPriceType",
                          "MissingPriceMarkupPct", "FilterLowballBuyOrders", "LowballBuyOrderThresholdPct",
-                         "PurchaseWhenCheaper", "PurchaseThresholdPct")
+                         "PurchaseWhenCheaper", "PurchaseThresholdPct",
+                         "ContractAverageDays", "ContractCheckEnabled", "ContractCheckPct",
+                         "ContractMinCountEnabled", "ContractMinCount",
+                         "NetWorthBuildCapEnabled", "NetWorthBuildCapPct", "AcquisitionDays",
+                         "IgnoreContractPrices")
                     SELECT 1,
                            (SELECT "Id" FROM "MarketPricingConfigs" WHERE "LocationId" = 10000002 LIMIT 1), 'Sell',
                            (SELECT "Id" FROM "MarketPricingConfigs" WHERE "LocationId" = 10000002 LIMIT 1), 'Sell',
                            15.0, 1, 10.0,
-                           0, 100.0
+                           0, 100.0,
+                           30, 1, 50.0,
+                           1, 3,
+                           1, 50.0, 30,
+                           0
                     WHERE NOT EXISTS (SELECT 1 FROM "MarketDefaultSettings")
                     """);
 
@@ -4027,9 +4122,8 @@ public class App : Application
                         // identifiers can't be parameterized via ExecuteSql anyway, so ExecuteSqlRaw
                         // is the correct tool here despite the analyzer's generic warning.
     #pragma warning disable EF1002
-                        db.Database.ExecuteSqlRaw(
-                            $"INSERT OR IGNORE INTO \"{newTbl}\" SELECT * FROM \"{oldTbl}\"");
-                        db.Database.ExecuteSqlRaw($"DROP TABLE \"{oldTbl}\"");
+                        db.Database.ExecuteSqlRaw($"INSERT OR IGNORE INTO \"{newTbl}\" SELECT * FROM \"{oldTbl}\"");   // NOSONAR - both names come from the fixed array above.
+                        db.Database.ExecuteSqlRaw($"DROP TABLE \"{oldTbl}\"");   // NOSONAR - the name comes from the fixed array above.
     #pragma warning restore EF1002
                     }
                     catch { /* table already gone — migration already ran */ }
@@ -4808,7 +4902,10 @@ public class App : Application
         // that is already usable — the old behaviour, but as a fallback rather than the norm.
         p.Report((94, ShellText.SplashLoadingOverview));
         var overviewLoad = mainVm.OverviewVm.EnsureLoadedAsync();
-        await Task.WhenAny(overviewLoad, Task.Delay(TimeSpan.FromSeconds(20)));
+        // WaitAsync stops its timer when the load ends, where a raced Task.Delay runs on. A load
+        // that fails or runs past the cap is not this wait's business: the window opens either way.
+        try { await overviewLoad.WaitAsync(TimeSpan.FromSeconds(20)); }
+        catch { /* the trace line below says which */ }
         StartupTrace.Mark(overviewLoad.IsCompleted ? "Overview loaded" : "Overview still loading after 20 s: the window opens anyway");
         _ = overviewLoad.ContinueWith(_ => StartupTrace.Mark("Overview first load finished"), TaskScheduler.Default);
 
@@ -5029,6 +5126,10 @@ public class App : Application
             // held the lease goes almost immediately, and one whose day is not up waits.
             Start("retention sweep",    () => Services.GetRequiredService<DataRetentionService>().Start());
 
+            // Keeps a shared database cleaning up after itself, and gives back the space when something stopped it.
+            // Does nothing on SQLite.
+            Start("database health",    () => Services.GetRequiredService<DatabaseHealthService>().Start());
+
             // ⚠️ Last, so the first snapshot describes loops that have already started rather than
             // a set of them that all look stopped. It relays what the loops above say about
             // themselves to the monitoring windows on every other client.
@@ -5080,6 +5181,7 @@ public class App : Application
                 Halt("web stores",          Services.GetRequiredService<EveConsole.Services.WebStore.WebStoreSyncService>(), s => s.StopAsync()),
                 Halt("alarms",              Services.GetRequiredService<AlarmService>(),              s => s.StopAsync()),
                 Halt("retention sweep",     Services.GetRequiredService<DataRetentionService>(),      s => s.StopAsync()),
+                Halt("database health",     Services.GetRequiredService<DatabaseHealthService>(),     s => s.StopAsync()),
 
                 Halt("activity board",      Services.GetRequiredService<WorkerActivityService>(),      s => s.StopAsync()),
 
@@ -5178,7 +5280,7 @@ public class App : Application
         if (screens is null || screens.Count == 0) return;
 
         var target = screens.FirstOrDefault(s => s.Bounds.Contains(new Avalonia.PixelPoint(pos.Value.X, pos.Value.Y)))
-                  ?? screens.First();
+                  ?? screens[0];
 
         // WorkingArea is in physical pixels; splash Width/Height are logical pixels.
         // Multiply by scaling to get physical pixel size for centering.
@@ -5729,6 +5831,7 @@ public class App : Application
         services.AddSingleton<EveServerStatusService>();
         services.AddSingleton<UiLinkSettings>();
         services.AddSingleton<DataRetentionService>();
+        services.AddSingleton<DatabaseHealthService>();
         services.AddSingleton<OrderFulfilmentService>();
         services.AddSingleton<MailBudget>();
         services.AddSingleton<OrderLabelService>();

@@ -85,18 +85,22 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
     ///
     /// <para>The setting is the server's root — <c>http://localhost:11434</c> for Ollama — and
     /// the OpenAI-compatible surface lives under <c>/v1/</c>. A user who already typed the /v1
-    /// (LM Studio's own examples do) is not made to have it twice. The bearer token is a
-    /// placeholder: Ollama ignores it, and some servers refuse a request without one.</para>
+    /// (LM Studio's own examples do) is not made to have it twice. The bearer token is the key the
+    /// model was given, for a server started with one required; blank, a placeholder, which Ollama
+    /// ignores and which keeps servers that refuse a request with no token at all answering (#275).</para>
     /// </summary>
     /// <param name="think">
     /// Whether a reasoning model — Qwen3 — may think before it answers. The thinking is hidden
     /// from the answer either way (see <see cref="ThinkingFilter"/>), but it is waited for. False
     /// ends the system prompt with Qwen3's own switch, "/no_think", which other models pass over.
     /// </param>
-    public static OpenAiCompatibleProvider Local(string endpoint, string model, bool think = true)
-        => new("Local", LocalBase(endpoint), LocalToken, (model ?? "").Trim(), isLocal: true, think: think);
+    public static OpenAiCompatibleProvider Local(string endpoint, string model, bool think = true, string? apiKey = null)
+        => new("Local", LocalBase(endpoint), LocalKey(apiKey), (model ?? "").Trim(), isLocal: true, think: think);
 
     private const string LocalToken = "ollama";
+
+    /// <summary>The key a local server is sent: the one given, else the placeholder.</summary>
+    private static string LocalKey(string? apiKey) => string.IsNullOrWhiteSpace(apiKey) ? LocalToken : apiKey.Trim();
 
     /// <summary>The OpenAI-compatible surface under a server's root: its /v1/, not twice.</summary>
     private static string LocalBase(string? endpoint)
@@ -110,8 +114,8 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
     /// The models a server of the capsuleer's own has — Ollama's "ollama list" — for the settings
     /// tab to offer. Throws with the reason when the server cannot be reached or refuses.
     /// </summary>
-    public static Task<IReadOnlyList<ModelListing>> ListLocalModelsAsync(string endpoint, CancellationToken ct = default)
-        => ListAsync(LocalBase(endpoint), LocalToken, "The server", ct);
+    public static Task<IReadOnlyList<ModelListing>> ListLocalModelsAsync(string endpoint, string? apiKey = null, CancellationToken ct = default)
+        => ListAsync(LocalBase(endpoint), LocalKey(apiKey), "The server", ct);
 
     /// <summary>
     /// The models OpenAI offers this key, newest first, less those plainly not for conversation:
@@ -254,7 +258,7 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
         {
             var line = await reader.ReadLineAsync(ct).ConfigureAwait(false);
             if (line is null) break;
-            if (!line.StartsWith("data: ")) continue;
+            if (!line.StartsWith("data: ", StringComparison.Ordinal)) continue;
             var data = line["data: ".Length..].Trim();
             if (data == "[DONE]") break;
 
@@ -503,7 +507,9 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
         {
             // _baseUrl is the server root plus "v1/"; Ollama's own API is the sibling "api/".
             var root = _baseUrl[..^"v1/".Length];
-            using var response = await _http.GetAsync(root + "api/ps", ct).ConfigureAwait(false);
+            using var request = new HttpRequestMessage(HttpMethod.Get, root + "api/ps");
+            request.Headers.Authorization = new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", _apiKey);   // an auth proxy in front (#275)
+            using var response = await _http.SendAsync(request, ct).ConfigureAwait(false);
             if (!response.IsSuccessStatusCode) { _contextProbeSupported = false; return; }
 
             using var doc = JsonDocument.Parse(await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false));

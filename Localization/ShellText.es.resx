@@ -256,6 +256,33 @@
   <data name="TitleEveConsoleDatabaseProblem" xml:space="preserve">
     <value>EVE Console — problema con la base de datos</value>
   </data>
+  <data name="DbPasswordHeading" xml:space="preserve">
+    <value>No se puede leer la contraseña de la base de datos</value>
+  </data>
+  <data name="DbPasswordNoKeyring" xml:space="preserve">
+    <value>La contraseña de {0} se guarda en el llavero de tu escritorio, pero en esta sesión no hay ningún llavero en marcha. Inicia tu llavero y pulsa Reintentar, o escribe la contraseña abajo.</value>
+  </data>
+  <data name="DbPasswordKeyringDidNotGive" xml:space="preserve">
+    <value>La contraseña de {0} se guarda en el llavero de tu escritorio, pero el llavero no la ha dado: puede estar bloqueado, la petición puede haberse rechazado o la entrada puede haber desaparecido. Desbloquéalo y pulsa Reintentar, o escribe la contraseña abajo.</value>
+  </data>
+  <data name="DbPasswordProtectedElsewhere" xml:space="preserve">
+    <value>La contraseña guardada de {0} se protegió para otra cuenta de usuario u otro ordenador, así que no se puede leer aquí. Escríbela abajo.</value>
+  </data>
+  <data name="DbPasswordLabel" xml:space="preserve">
+    <value>Contraseña</value>
+  </data>
+  <data name="DbPasswordKeptNote" xml:space="preserve">
+    <value>Se guarda protegida donde este ordenador puede, y tal cual donde no; Ajustes indica cuál.</value>
+  </data>
+  <data name="DbPasswordTryAgain" xml:space="preserve">
+    <value>Reintentar</value>
+  </data>
+  <data name="DbPasswordUse" xml:space="preserve">
+    <value>Usar esta contraseña</value>
+  </data>
+  <data name="DbPasswordStillUnreadable" xml:space="preserve">
+    <value>Sigue sin poder leerse.</value>
+  </data>
   <data name="TheDatabaseCouldNotBe" xml:space="preserve">
     <value>No se ha podido abrir la base de datos</value>
   </data>

@@ -398,7 +398,7 @@ public class ChatLogSettingsViewModel : ReactiveObject
 
     private void OpenSelectedDirectory()
     {
-        var dir = SelectedDirectory ?? _settings.ResolveChatDirectories().FirstOrDefault();
+        var dir = SelectedDirectory ?? (_settings.ResolveChatDirectories() is [var first, ..] ? first : null);
         if (string.IsNullOrWhiteSpace(dir)) return;
 
         try { Process.Start(new ProcessStartInfo(dir) { UseShellExecute = true }); }

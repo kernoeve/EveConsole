@@ -17,4 +17,13 @@
     <ProjectReference Include="..\..\EveConsole.csproj" />
   </ItemGroup>
 
+  <!-- ⚠️ VLC's Windows natives are copied by that package's own build targets, and build assets do
+       not flow through a project reference (they are private by default), so the app's libvlc
+       folder never reached this output: on a clean Windows build VLC failed to load. Referenced
+       here as well, for Windows only; the smoke test runs on the machine that builds it, so the
+       host decides. Keep the version in step with EveConsole.csproj. -->
+  <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
+    <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
+  </ItemGroup>
+
 </Project>

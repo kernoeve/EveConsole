@@ -1,0 +1,596 @@
+using System.Reactive.Threading.Tasks;
+using EveConsole.Localization;
+using EveConsole.Models;
+using EveConsole.Services;
+using EveConsole.Services.Worklist;
+using EveConsole.Tools.FakeEsi;
+using EveConsole.ViewModels;
+using Microsoft.EntityFrameworkCore;
+
+// ─────────────────────────────────────────────────────────────────────────────
+//  The use pass's facts for the industry screens that plan from what the set-up tools made
+//  (Use.Facts.cs): the Worklist, configured through its own settings tabs, then read row by row
+//  against the made-up world.
+// ─────────────────────────────────────────────────────────────────────────────
+
+static partial class Use
+{
+    /// <summary>A station or structure as a settings picker finds it, by part of its name.</summary>
+    private static async Task<SdeStationResult?> StationAsync(Func<string?, CancellationToken, Task<IEnumerable<object>>> search, string text, long id)
+    {
+        var hits = await search(text, CancellationToken.None);
+        return hits.OfType<SdeStationResult>().FirstOrDefault(h => h.StationId == id);
+    }
+
+    /// <summary>Units of a type the two pilots hold, wherever: the corporation's stock is not
+    /// personal in the made-up world, so it counts for neither the levels nor the Worklist.</summary>
+    private static long Owned(int type) =>
+        W.Alpha.Assets.Concat(W.Bravo.Assets).Where(a => a.TypeId == type).Sum(a => (long)a.Quantity);
+
+    // ── Worklist ─────────────────────────────────────────────────────────────
+    // Set up through its own tabs: buy at the hub, Pilot Alpha the hub's market alt, the stock
+    // group "Harness stock" (inv_levels) built to, kept at the yard too, and kept with Pilot Bravo
+    // at the hub; the park (indy_parks) runs everything at the made-up citadel. Then what that
+    // asks for, row by row; the Bottlenecks, Station Needs and Final Products tabs; a filter, a
+    // snooze, and a loop stop ticked off as hauled.
+    private static async Task WorklistAsync(Tool t)
+    {
+        // The rows' own words and colours first, on findings written for them (Use.Worklist.cs).
+        await WorklistRowsAsync();
+
+        var vm = (WorklistViewModel)t.Vm;
+        await Ui.UntilNotBusy(vm, 60);
+
+        var industry = vm.IndustryVm;
+        var hub = await StationAsync(industry.LocationPopulator, "Hub", FakeWorld.Hub);
+        if (!Check.That(hub is not null, "the buy-location search did not find the hub")) return;
+        industry.SelectedBuyLocation = hub;
+        await Ui.Expect(() => industry.BuyLocationText.Length > 0 || industry.SelectedBuyLocation is SdeStationResult { StationId: FakeWorld.Hub },
+            "the buy location did not stay on the hub");
+
+        var alts = vm.MarketAltsVm;
+        alts.SelectedLocation = await StationAsync(alts.LocationPopulator, "Hub", FakeWorld.Hub);
+        alts.SelectedCharacter = alts.Characters.FirstOrDefault(c => c.Id == FakeWorld.AlphaId);
+        await Ui.Wait(alts.AddCommand.Execute().ToTask(), "adding a market alt");
+        await Ui.Expect(() => alts.MarketAlts.Count == 1, $"{alts.MarketAlts.Count} market alt(s) listed, not the one added: {alts.Status}");
+
+        var rules = vm.RulesVm;
+        rules.SelectedGroup = rules.Groups.FirstOrDefault(g => g.Name == "Harness stock");
+        rules.Action = rules.Actions.First(a => a.Value == "Build");
+        await Ui.Wait(rules.AddCommand.Execute().ToTask(), "adding a rule", 60);
+        if (!await Ui.Expect(() => rules.Rules.Count == 1 && rules.Rules[0].GroupName == "Harness stock",
+                $"the build rule for Harness stock is not listed: {rules.Status}")) return;
+        Check.Equal(rules.Actions.First(a => a.Value == "Build").Label, rules.Rules[0].Action, "the rule's action");
+
+        var levels = vm.StationLevelsVm;
+        levels.SelectedGroup = levels.Groups.FirstOrDefault(g => g.Name == "Harness stock");
+        levels.SelectedLocation = await StationAsync(levels.LocationPopulator, "Yard", FakeWorld.Yard);
+        await Ui.Wait(levels.AddCommand.Execute().ToTask(), "adding a station level", 60);
+        await Ui.Expect(() => levels.Levels.Count == 1, $"{levels.Levels.Count} station level(s), not the one at the yard: {levels.Status}");
+
+        var mine = vm.CharacterLevelsVm;
+        mine.SelectedGroup = mine.Groups.FirstOrDefault(g => g.Name == "Harness stock");
+        mine.SelectedLocation = await StationAsync(mine.LocationPopulator, "Hub", FakeWorld.Hub);
+        mine.SelectedCharacter = mine.Characters.FirstOrDefault(c => c.Id == FakeWorld.BravoId);
+        await Ui.Wait(mine.AddCommand.Execute().ToTask(), "adding a character level", 60);
+        await Ui.Expect(() => mine.Levels.Count == 1, $"{mine.Levels.Count} character level(s), not Pilot Bravo's: {mine.Status}");
+
+        var corp = vm.CorpAltsVm;
+        await corp.LoadAsync();   // the corporations with standing projects, which corp_activity made
+        await Ui.Expect(() => corp.Corps.Count > 0 && corp.Characters.Count > 0, "the corporation alts tab lists no corporation or character");
+        corp.SelectedCorp = corp.Corps.FirstOrDefault();
+        corp.SelectedCharacter = corp.Characters.FirstOrDefault(c => c.Id == FakeWorld.AlphaId);
+        await Ui.Wait(corp.AddCommand.Execute().ToTask(), "adding a corporation alt", 60);
+        await Ui.Expect(() => corp.Alts.Count == 1, $"{corp.Alts.Count} corporation alt(s), not the one added: {corp.Status}");
+
+        // Everything, the blocked rows too.
+        vm.ShowNotReady = true;
+        WorklistRowVm? Row(Func<WorklistRowVm, bool> match) => vm.Rows.FirstOrDefault(r => !r.IsChild && match(r));
+        // The corporation's Mineral Alpha delivery, which no project asks for: Pilot Alpha's, the
+        // corporation's alt.
+        await Ui.Expect(() => Row(r => r.Item.Kind == WorklistKind.CorpProject && r.Item.TypeId == FakeWorld.MinA)
+                                 is { Item.CharacterId: FakeWorld.AlphaId, Item.Readiness: WorklistReadiness.Ready },
+            $"no ready standing-project task for Mineral Alpha with Pilot Alpha: {string.Join(" | ", vm.Rows.Where(r => !r.IsChild && r.Item.Kind == WorklistKind.CorpProject).Select(r => $"{r.Item.Title} c{r.Item.CharacterId} {r.Item.Readiness}"))}", 60);
+        if (!await Ui.Expect(() => !vm.IsLoading && Row(r => r.Item.Kind == WorklistKind.Job && r.Item.TypeId == FakeWorld.Part) is not null,
+                $"no Test Component job after the build rule: {string.Join(" | ", vm.Rows.Where(r => !r.IsChild).Select(r => r.Item.Title))}", 60)) return;
+
+        // The component is built at the citadel, where the park puts every category.
+        var job = Row(r => r.Item.Kind == WorklistKind.Job && r.Item.TypeId == FakeWorld.Part)!;
+        Check.Equal(FakeWorld.Citadel, job.Item.LocationId, "where the component job runs");
+        // Its print: the one original not already there is Pilot Bravo's at the yard, hauled in.
+        Check.That(W.Bravo.Assets.Any(a => a.TypeId == FakeWorld.PartPrint && a.LocationId == FakeWorld.Yard), "the world has no print at the yard");
+        Check.That(Row(r => r.Item.Kind == WorklistKind.Haul && r.Item.LocationId == FakeWorld.Yard && r.Item.DestinationId == FakeWorld.Citadel
+                             && r.Item.Lines.Any(l => l.TypeId == FakeWorld.PartPrint)) is not null,
+            "no haul of the yard's component print to the citadel");
+        // Buying is Pilot Alpha's, at the hub: the market alt set above.
+        var buys = vm.Rows.Where(r => !r.IsChild && r.Item.Kind == WorklistKind.Buy).ToList();
+        Check.That(buys.Count > 0 && buys.All(b => b.Item.CharacterId == FakeWorld.AlphaId && b.Item.LocationId == FakeWorld.Hub),
+            $"buy rows not all Pilot Alpha's at the hub: {string.Join(" | ", buys.Select(b => $"{b.Item.Title} c{b.Item.CharacterId} @{b.Item.LocationId}"))}");
+        // The group keeps three haulers; the pilots own the rest.
+        var haulers = Row(r => r.Item.Kind == WorklistKind.Buy && r.Item.TypeId == FakeWorld.Hauler);
+        Check.Equal(3 - Owned(FakeWorld.Hauler), haulers?.Item.Quantity ?? -1, "Testhaulers to buy");
+        Check.That(buys.Any(b => b.Item.TypeId == FakeWorld.MinB || b.Item.Title.Contains("Mineral Bravo", StringComparison.Ordinal)),
+            "the component job's Mineral Bravo is not to buy");
+        Check.That(WorklistViewModel.FormatBuyList(buys).Contains("Mineral Bravo", StringComparison.Ordinal), "the buy list copied does not name Mineral Bravo");
+
+        // Every row with something inside opens, and closes again.
+        foreach (var r in vm.Rows.Where(r => !r.IsChild && r.CanExpand).ToList())
+        {
+            r.IsExpanded = true;
+            await Ui.Expect(() => r.Children.Count == 0 || vm.Rows.Contains(r.Children[0]), $"opening '{r.Item.Title}' showed none of its {r.Children.Count} line(s)", 5);
+        }
+        await Ui.Settle(200);
+        foreach (var r in vm.Rows.Where(r => !r.IsChild && r.IsExpanded).ToList()) r.IsExpanded = false;
+
+        // A filter narrows the list, and clearing it brings every row back.
+        var all = vm.Rows.Count(r => !r.IsChild);
+        vm.CharacterFilter = "Pilot Bravo";
+        await Ui.Expect(() => vm.Rows.Count(r => !r.IsChild) < all && vm.Rows.Where(r => !r.IsChild).All(r => r.CharacterName.Contains("Pilot Bravo", StringComparison.Ordinal)),
+            $"filtered to Pilot Bravo: {string.Join(" | ", vm.Rows.Where(r => !r.IsChild).Select(r => r.CharacterName))}");
+        Check.That(vm.HasFilters, "a filter is set but the tool says none is");
+        await Ui.Wait(vm.ClearFiltersCommand.Execute().ToTask(), "clearing the filters");
+        await Ui.Expect(() => vm.Rows.Count(r => !r.IsChild) == all, $"{vm.Rows.Count(r => !r.IsChild)} row(s) after clearing the filter, not {all}");
+
+        await PanelWorklistAsync(vm);
+
+        // Snoozed, a row leaves the list.
+        if (haulers is not null)
+        {
+            var key = haulers.Key;
+            await Ui.Wait(vm.SnoozeCommand.Execute(key).ToTask(), "snoozing the Testhauler purchase", 60);
+            await Ui.Expect(() => !vm.IsLoading && vm.Rows.All(r => r.Key != key), "the snoozed Testhauler purchase is still listed", 30);
+        }
+
+        // A loop stop ticked off as hauled: recorded, against the pilot flying it.
+        var loop = Row(r => r.IsLoop);
+        if (Check.That(loop is not null, "no in-system loop to tick off"))
+        {
+            loop!.IsExpanded = true;
+            var stop = loop.Children.FirstOrDefault(c => c.CanMarkHauled);
+            if (Check.That(stop is not null, "the loop has no stop to tick off"))
+            {
+                var marks = await HaulMarkCountAsync();
+                Check.That(vm.ContractedEditor(stop!) is null, "a flown loop stop offered the courier manifest");
+                await Ui.Wait(vm.MarkHauledAsync(stop!), "ticking off a loop stop", 60);
+                Check.That(await HaulMarkCountAsync() > marks, "ticking off a stop recorded no haul");
+            }
+        }
+
+        // Bottlenecks: the component waits on minerals nobody owns, so both are shortages.
+        await Ui.Wait(vm.RefreshBottlenecksCommand!.Execute().ToTask(), "reading the bottlenecks", 60);
+        Check.That(vm.SlotPressure.Count > 0, "the bottlenecks list no slot pool");
+        Check.That(vm.ItemShortages.Any(s => !s.IsChild && s.Item.Contains("Mineral Alpha", StringComparison.Ordinal))
+                && vm.ItemShortages.Any(s => !s.IsChild && s.Item.Contains("Mineral Bravo", StringComparison.Ordinal)),
+            $"the shortages are not Mineral Alpha and Mineral Bravo: {string.Join(", ", vm.ItemShortages.Select(s => s.Item))}");
+        Check.That(vm.Observations.Count > 0 && vm.Observations.All(o => o.Headline.Length > 0), "the bottleneck summary says nothing");
+        foreach (var s in vm.ItemShortages.Where(s => s.CanExpand).ToList()) s.IsExpanded = true;
+        await Ui.Settle(200);
+
+        // Station Needs: the yard keeps the group, so 5,000 Mineral Alpha are wanted there against
+        // what Pilot Bravo holds at the yard.
+        vm.OuterTabIndex = 1;
+        StationNeedRowVm? Need(long station, int type) =>
+            vm.Needs.FirstOrDefault(n => !n.IsChild && n.Station.Length > 0 && n.ExpandKey == $"{station}/{type}");
+        if (await Ui.Expect(() => !vm.NeedsLoading && Need(FakeWorld.Yard, FakeWorld.MinA) is not null,
+                $"no need for Mineral Alpha at the yard: {vm.NeedsStatus}", 30))
+        {
+            var need = Need(FakeWorld.Yard, FakeWorld.MinA)!;
+            var held = W.Bravo.Assets.Where(a => a.TypeId == FakeWorld.MinA).Sum(a => (long)a.Quantity);
+            Check.Equal(held, need.OnHandRaw, "Mineral Alpha on hand at the yard");
+            Check.That(need.TotalRaw >= 5_000 && need.ShortRaw == need.TotalRaw - held,
+                $"Mineral Alpha at the yard: wanted {need.TotalRaw}, short {need.ShortRaw}, held {held}");
+            foreach (var n in vm.Needs.Where(n => !n.IsChild && n.Children.Count > 0).ToList()) n.IsExpanded = true;
+            await Ui.Settle(200);
+        }
+        vm.OuterTabIndex = 2;
+        await Ui.Settle(300);
+
+        // Final products: the rule marked final, the tab reads the component's job history.
+        rules.Rules[0].IsFinal = true;
+        await Ui.Expect(() => FinalRuleSaved(), "marking the rule final was not saved", 10);
+        vm.OuterTabIndex = 4;
+        await Ui.Until(() => !vm.FinalProductsVm.IsLoading, 20);
+        await Ui.Wait(vm.FinalProductsVm.RefreshCommand.Execute().ToTask(), "reading the final products", 30);
+        await Ui.Until(() => !vm.FinalProductsVm.IsLoading, 20);
+        // Every component job on record that was not cancelled: the pilots' and the corporation's.
+        var made = W.Alpha.Jobs.Concat(W.Bravo.Jobs).Concat(W.Corp.Jobs).Count(j => j.ProductTypeId == FakeWorld.Part && j.Status != "cancelled");
+        Check.Equal(made, vm.FinalProductsVm.Jobs.Count, $"final-product jobs ({vm.FinalProductsVm.StatusText})");
+        Check.That(vm.FinalProductsVm.Jobs.All(j => j.TypeId == FakeWorld.Part), "a final-product job is not for the component");
+        vm.OuterTabIndex = 0;
+
+        await WorklistTopAsync(vm);
+    }
+
+    // The worklist on a client panel: with no client, a client whose character is not in the
+    // app, one with nothing to do and one with the pilot's tasks grouped by kind, as the tool
+    // groups them; a group closed and opened, kept closed across a rebuild; a task opened to its
+    // lines; the pilot followed as another client comes to the front.
+    private static async Task PanelWorklistAsync(WorklistViewModel vm)
+    {
+        const string M1 = "M1";
+        var pilots = new System.Collections.ObjectModel.ObservableCollection<Character>
+        {
+            new() { Id = FakeWorld.AlphaId, Name = "Pilot Alpha" },
+            new() { Id = 9_000_999, Name = "Pilot Idle" },
+        };
+        var focus = new EveConsole.Services.ClientLayouts.MonitorFocus();
+        using var panel = new PanelWorklistVm(vm, pilots, focus, M1);
+        var opened = 0;
+        panel.OpenWorklist = () => opened++;
+        panel.Start();
+        panel.Start();
+        Check.That(panel.Note == ClientLayoutsText.WorklistNoClient && panel.LineName == ClientLayoutsText.WorklistNoClientShort && panel.Rows.Count == 0,
+            $"a panel with no client: '{panel.Note}', {panel.Rows.Count} row(s)");
+        await Ui.Wait(panel.OpenWorklistCommand.Execute().ToTask(), "opening the worklist from the panel");
+        Check.Equal(1, opened, "the worklist opened from the panel");
+
+        focus.Update([new(1, M1, false, "Pilot Zed")]);
+        Check.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture, ClientLayoutsText.WorklistNotInApp, "Pilot Zed"), panel.Note, "a client whose character is not in the app");
+        Check.That(panel.Names.SequenceEqual(["Pilot Zed"]) && panel.LineName == "Pilot Zed", $"the names on the panel: {string.Join(", ", panel.Names)}");
+
+        focus.Update([new(1, M1, false, "Pilot Zed"), new(2, M1, false, "Pilot Idle"), new(3, M1, false, "Pilot Alpha")]);
+        Check.That(panel.Names.SequenceEqual(["Pilot Alpha", "Pilot Idle", "Pilot Zed"]), $"the names in order: {string.Join(", ", panel.Names)}");
+        panel.SelectedName = null;
+        panel.SelectedName = "Pilot Idle";
+        await Ui.Expect(() => panel.SelectedName == "Pilot Idle", "choosing a pilot on the panel");
+        Check.Equal(string.Format(System.Globalization.CultureInfo.CurrentCulture, ClientLayoutsText.WorklistNothing, "Pilot Idle"), panel.Note, "a pilot with nothing to do");
+
+        focus.Foreground(3);
+        var mine = vm.PoolRows.Count(r => r.Item.CharacterId == FakeWorld.AlphaId);
+        if (!Check.That(mine > 0, "Pilot Alpha has no tasks to show")) return;
+        await Ui.Expect(() => panel.SelectedName == "Pilot Alpha" && panel.Note == "" && panel.Rows.Count > 0, $"the panel did not follow Pilot Alpha's client: '{panel.Note}'");
+        var groups = panel.Rows.OfType<PanelWorklistGroupVm>().ToList();
+        Check.Equal(mine, groups.Sum(g => g.Members.Count), "Pilot Alpha's tasks, grouped");
+        Check.That(groups.SelectMany(g => g.Members).All(r => r.Item.CharacterId == FakeWorld.AlphaId), "a task on the panel is not Pilot Alpha's");
+        Check.That(groups.Select(g => g.Label).Distinct().Count() == groups.Count && groups.All(g => g.IsExpanded),
+            $"the groups: {string.Join(", ", groups.Select(g => $"{g.Label} {g.IsExpanded}"))}");
+        Check.That(panel.Counts.Select(c => (c.Kind, c.Count)).SequenceEqual(groups.Select(g => (g.Label, g.Members.Count))), "the counts by kind");
+        Check.Equal(groups[0].Members.Count.ToString("N0", System.Globalization.CultureInfo.CurrentCulture), groups[0].CountText, "a group's count");
+
+        // A group closed and opened.
+        var group = groups[0];
+        var all = panel.Rows.Count;
+        group.IsExpanded = false;
+        group.IsExpanded = false;
+        Check.Equal(all - group.Members.Count, panel.Rows.Count, "the rows with a group closed");
+        group.IsExpanded = true;
+        Check.Equal(all, panel.Rows.Count, "the rows with the group opened again");
+        Check.That(panel.Rows.IndexOf(group.Members[0]) == panel.Rows.IndexOf(group) + 1, "the group's first task is not under it");
+
+        // Closed, and kept closed when the list is rebuilt.
+        group.IsExpanded = false;
+        pilots.Add(new Character { Id = FakeWorld.BravoId, Name = "Pilot Bravo" });
+        var again = panel.Rows.OfType<PanelWorklistGroupVm>().FirstOrDefault(g => g.Label == group.Label);
+        Check.That(again is { IsExpanded: false } && again != group && !panel.Rows.Contains(again.Members[0]), "a closed group opened again when the list was rebuilt");
+        again?.IsExpanded = true;
+
+        // A task opened to its lines, and closed.
+        if (panel.Rows.OfType<WorklistRowVm>().FirstOrDefault(r => !r.IsChild && r.CanExpand && r.Children.Count > 0) is { } task)
+        {
+            task.IsExpanded = true;
+            Check.That(panel.Rows.IndexOf(task.Children[0]) == panel.Rows.IndexOf(task) + 1, $"opening '{task.Item.Title}' on the panel showed none of its lines");
+            pilots.Add(new Character { Id = 9_000_998, Name = "Pilot Other" });
+            var kept = panel.Rows.OfType<WorklistRowVm>().FirstOrDefault(r => r.Key == task.Key);
+            Check.That(kept is { IsExpanded: true } && panel.Rows.Contains(kept.Children[0]), "an open task closed when the list was rebuilt");
+            kept?.IsExpanded = false;
+            Check.That(kept is null || !panel.Rows.Contains(kept.Children[0]), "closing a task left its lines");
+        }
+        panel.Dispose();
+    }
+
+    // ── Corporation activity ─────────────────────────────────────────────────
+    // The made-up corporation's master wallet, month by month, as the world's journal adds up;
+    // the month's top ratters and industry and its one kill; the citadel's mining ledger; and the
+    // standing projects: one delivery matched to the active project for it, one system matched
+    // to the active clear-out, one that no project covers (left for the Worklist), a clone, an
+    // edit and a delete.
+    private static async Task CorpActivityAsync(Tool t)
+    {
+        var vm = (CorpActivityViewModel)t.Vm;
+        if (!await Ui.Expect(() => vm.SelectedCorp?.Id == FakeWorld.CorpId, $"the corporation picked is {vm.SelectedCorp?.Id}, not the made-up one", 30)) return;
+        await Ui.Expect(() => !vm.IsLoading && vm.WalletMonths.Count > 0, "the wallet months did not load", 60);
+        // ⚠️ Loaded again here, as its Refresh button does, once any load already running is done.
+        // The tab may have last loaded before the first pass brought the corporation's kill, and it
+        // reloads in full only every five minutes: whether the kill was on it hung on timing, and
+        // failed every build once the run grew.
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "refreshing the tab", 60);
+
+        var journal = W.Corp.Journal.Values.SelectMany(j => j).ToList();
+        foreach (var month in journal.GroupBy(j => j.Date.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture)))
+        {
+            var row = vm.WalletMonths.FirstOrDefault(m => m.Month == month.Key);
+            if (!Check.That(row is not null, $"no wallet row for {month.Key}: {string.Join(", ", vm.WalletMonths.Select(m => m.Month))}")) continue;
+            decimal In(params string[] types) => (decimal)month.Where(j => types.Contains(j.RefType) && j.Amount > 0).Sum(j => j.Amount!.Value);
+            decimal Out(params string[] types) => (decimal)-month.Where(j => types.Contains(j.RefType) && j.Amount < 0).Sum(j => j.Amount!.Value);
+            Check.Equal(Isk(In("bounty_prizes")), row!.RattingTaxText, $"{month.Key}: ratting tax");
+            Check.Equal(Isk(In("player_donation", "corporate_reward_payout")), row.DonationsText, $"{month.Key}: donations");
+            Check.Equal(Isk(In("mining_tax")), row.MiningTaxText, $"{month.Key}: mining tax");
+            Check.Equal(Isk(In("industry_job_tax")), row.IndustryTaxText, $"{month.Key}: industry tax");
+            Check.Equal(Isk(In("contract_price")), row.ContractIncText, $"{month.Key}: contract income");
+            Check.Equal(Isk(In("market_transaction")), row.MarketIncText, $"{month.Key}: market income");
+            Check.Equal(Isk(Out("market_transaction")), row.MarketExpText, $"{month.Key}: market spending");
+            Check.Equal(Isk(Out("corporation_account_withdrawal")), row.AcctWithdrawText, $"{month.Key}: withdrawals");
+            Check.Equal(Isk(Out("project_payouts")), row.ProjectPayoutsText, $"{month.Key}: project payouts");
+        }
+
+        // This month's top ten, from the same lines: ratting by the pilot paid the bounty,
+        // donations by the pilot giving.
+        var start = new DateTime(W.Now.Year, W.Now.Month, 1, 0, 0, 0, DateTimeKind.Utc);
+        List<string> Ranked(string refType, Func<JournalEntry, long?> who) => [.. journal
+            .Where(j => j.RefType == refType && j.Date >= start && j.Amount > 0)
+            .GroupBy(who).OrderByDescending(g => g.Sum(j => j.Amount!.Value))
+            .Select(g => g.Key == FakeWorld.AlphaId ? "Pilot Alpha" : g.Key == FakeWorld.BravoId ? "Pilot Bravo" : $"{g.Key}")];
+        await Ui.Expect(() => !vm.IsTop10Loading && vm.TopRatters.Count > 0, "the top ten did not load", 30);
+        Check.Equal(string.Join(", ", Ranked("bounty_prizes", j => j.SecondPartyId)), string.Join(", ", vm.TopRatters.Select(r => r.CharacterName)), "the month's top ratters");
+        Check.Equal(string.Join(", ", Ranked("industry_job_tax", j => j.FirstPartyId)), string.Join(", ", vm.TopIndustry.Select(r => r.CharacterName)), "the month's top industry");
+        // ⚠️ Read again until the kill is there, for up to a minute. The corporation's kill reaches the
+        // database when polling gets to it, and this screen was first loaded by the pass that opens
+        // every tool: when polling got there after that, as on every afternoon run on 2026-12-14
+        // (the kill list polled at 19:35, the screen loaded at 19:34), the lists were the ones
+        // loaded before it and this failed on data the database by then held.
+        for (var tries = 0; tries < 12 && !vm.TopKillers.Any(k => k.CharacterName == "Pilot Alpha"); tries++)
+        {
+            await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the corporation's activity again", 30);
+            await Ui.Until(() => vm.TopKillers.Any(k => k.CharacterName == "Pilot Alpha"), 5);
+        }
+        Check.That(vm.TopKillers.Any(k => k.CharacterName == "Pilot Alpha"), $"Pilot Alpha's kill is not in the top killers: {string.Join(", ", vm.TopKillers.Select(k => k.CharacterName))}");
+        Check.That(vm.KillCharRows.FirstOrDefault(k => k.CharacterName == "Pilot Alpha") is { KillsRaw: 1, LossesRaw: 0 },
+            $"Pilot Alpha's kills and losses: {string.Join(", ", vm.KillCharRows.Select(k => $"{k.CharacterName} {k.KillsRaw}/{k.LossesRaw}"))}");
+
+        foreach (var format in vm.ExportFormats)
+        {
+            var summary = vm.BuildMonthlySummaryExport(format.Value);
+            Check.That(summary.Length > 0, $"the month's summary as {format.Label} is empty");
+        }
+        Check.That(vm.BuildTop10Export().Contains("Pilot Alpha", StringComparison.Ordinal) && vm.BuildTop10ExportNoIsk().Contains("Pilot Alpha", StringComparison.Ordinal),
+            "the top-ten post does not name Pilot Alpha");
+
+        // The citadel's ledger: each pilot's ore, as mined.
+        await Ui.Expect(() => vm.MiningLedgerRows.Count > 0, "the mining ledger is empty", 20);
+        foreach (var line in W.Corp.MiningLedger)
+        {
+            var who = line.CharacterId == FakeWorld.AlphaId ? "Pilot Alpha" : "Pilot Bravo";
+            Check.That(vm.MiningLedgerRows.Any(r => r.CharacterName == who && r.TypeId == line.TypeId && r.Quantity == line.Quantity),
+                $"the ledger has no {line.Quantity} ore for {who}: {string.Join(" | ", vm.MiningLedgerRows.Select(r => $"{r.CharacterName} {r.TypeId} {r.Quantity}"))}");
+        }
+
+        await ProjectConfigurationsAsync(vm);
+
+        // ── Standing projects ──
+        vm.ShowStandingProjectsTab();
+        vm.ConfirmDelete = () => Task.FromResult(true);
+        var asked = new Queue<CorpStandingProject>();
+        vm.ShowStandingProjectDialog = _ => Task.FromResult<CorpStandingProject?>(asked.Count > 0 ? asked.Dequeue() : null);
+        async Task AddAsync(CorpStandingProject p, string what)
+        {
+            var before = vm.StandingProjectRows.Count;
+            asked.Enqueue(p);
+            await Ui.Wait(vm.AddStandingProjectCommand.Execute().ToTask(), what);
+            await Ui.Expect(() => vm.StandingProjectRows.Count == before + 1, $"{what}: {vm.StandingProjectRows.Count} standing project(s), not {before + 1}", 20);
+        }
+        await AddAsync(new CorpStandingProject
+        {
+            ProjectType = "deliver_item", ItemTypeId = FakeWorld.Part, ItemTypeName = "Test Component",
+            StationId = FakeWorld.Citadel, StationName = FakeWorld.CitadelName,
+        }, "adding components to the citadel");
+        await AddAsync(new CorpStandingProject { ProjectType = "destroy_npc", ScopeType = "system", SolarSystemId = FakeWorld.SysBravo, SolarSystemName = "Sys-Bravo" },
+            "adding rats in Sys-Bravo");
+        await AddAsync(new CorpStandingProject
+        {
+            ProjectType = "deliver_item", ItemTypeId = FakeWorld.MinA, ItemTypeName = "Mineral Alpha",
+            StationId = FakeWorld.Hub, StationName = "Sys-Alpha I - Hub",
+        }, "adding Mineral Alpha to the hub");
+
+        var stock = W.Corp.Projects.First(p => p.Name == "Stock the citadel");
+        var clear = W.Corp.Projects.First(p => p.Name == "Clear Sys-Bravo");
+        StandingProjectRowVm? Standing(string what) => vm.StandingProjectRows.FirstOrDefault(r => r.DescriptionText.Contains(what, StringComparison.Ordinal));
+        var parts = Standing("Test Component");
+        Check.Equal(stock.Name, parts?.ProjectStatusText ?? "", "the components standing project matched to");
+        Check.Equal((stock.ProgressDesired - stock.ProgressCurrent).ToString("N0"), parts?.RemainingText ?? "", "the components still wanted");
+        var rats = Standing("Sys-Bravo");
+        Check.Equal(clear.Name, rats?.ProjectStatusText ?? "", "the Sys-Bravo standing project matched to");
+        Check.Equal((clear.ProgressDesired - clear.ProgressCurrent).ToString("N0"), rats?.RemainingText ?? "", "the rats still wanted");
+        Check.Equal(EveConsole.Localization.CorpText.StatusProjectNotActive, Standing("Mineral Alpha")?.ProjectStatusText ?? "", "Mineral Alpha at the hub, which no project asks for");
+
+        // Cloned, edited, deleted.
+        vm.SelectedMaintainRow = Standing("Mineral Alpha");
+        var count = vm.StandingProjectRows.Count;
+        asked.Enqueue(new CorpStandingProject { ProjectType = "deliver_item", ItemTypeId = FakeWorld.MinB, ItemTypeName = "Mineral Bravo", StationId = FakeWorld.Hub, StationName = "Sys-Alpha I - Hub" });
+        await Ui.Wait(vm.CloneStandingProjectCommand.Execute().ToTask(), "cloning a standing project");
+        await Ui.Expect(() => vm.StandingProjectRows.Count == count + 1 && Standing("Mineral Bravo") is not null, "the clone is not listed", 20);
+        asked.Enqueue(new CorpStandingProject { ProjectType = "deliver_item", ItemTypeId = FakeWorld.FuelBlock, ItemTypeName = "Test Fuel Block", StationId = FakeWorld.Citadel, StationName = FakeWorld.CitadelName });
+        await Ui.Wait(Standing("Mineral Bravo")!.EditCommand.Execute().ToTask(), "editing the clone");
+        await Ui.Expect(() => Standing("Test Fuel Block")?.ProjectStatusText == "Fuel the citadel" && Standing("Mineral Bravo") is null,
+            $"the edited project is not fuel matched to 'Fuel the citadel': {Standing("Test Fuel Block")?.ProjectStatusText}", 20);
+        await Ui.Wait(Standing("Test Fuel Block")!.DeleteCommand.Execute().ToTask(), "deleting a standing project");
+        await Ui.Expect(() => Standing("Test Fuel Block") is null && vm.StandingProjectRows.Count == count, "the deleted standing project is still listed", 20);
+        await Ui.Wait(vm.RefreshMaintainCommand.Execute().ToTask(), "refreshing the standing projects", 30);
+
+        // Its item sent on to the standing buy orders.
+        IReadOnlyList<int>? sent = null;
+        vm.AddToStandingBuyOrders = ids => sent = ids;
+        vm.SelectedMaintainRow = Standing("Test Component");
+        await Ui.Wait(vm.AddMaintainItemToBuyOrdersCommand.Execute().ToTask(), "sending the item to the standing buy orders");
+        Check.That(sent is [FakeWorld.Part], "the standing project's item was not sent to the standing buy orders");
+        vm.ShowStandingProjectDialog = null;
+        vm.AddToStandingBuyOrders = null;
+        vm.SelectedOuterTabIndex = 0;
+    }
+
+    // A project's configuration, as the detail panel words each kind ESI has: what to deliver and
+    // where (a station, a structure, an office), what to build, kill, lose, insure, mine, scan,
+    // capture or repair, and for whom; a kind not known yet shown field by field; a manual
+    // project with nothing to show; and a configuration that cannot be read showing nothing.
+    private static async Task ProjectConfigurationsAsync(CorpActivityViewModel vm)
+    {
+        var sys = $$"""[ { "solar_system_id": {{FakeWorld.SysBravo}} } ]""";
+        var who = $$"""[ { "character_id": {{FakeWorld.AlphaId}} }, { "corporation_id": {{FakeWorld.CorpId}} } ]""";
+        var cases = new (string Type, string Inner, string[] Labels, string? Value)[]
+        {
+            ("deliver_item", $$"""{ "items": [ { "type_id": {{FakeWorld.MinA}} } ], "docking_locations": [ { "station_id": {{FakeWorld.Hub}} }, { "structure_id": {{FakeWorld.Citadel}} } ] }""",
+                [CorpText.ConfigItems, CorpText.ConfigDestinations], null),
+            ("deliver_item", $$"""{ "items": [ { "group_id": 18 } ], "office_id": 4040 }""", [CorpText.ConfigItems, CorpText.ConfigDestination], "4040"),
+            ("manufacture_item", $$"""{ "items": [ { "type_id": {{FakeWorld.Hull}} } ], "docking_locations": [ { "station_id": {{FakeWorld.Hub}} } ], "owner": "corporation" }""",
+                [CorpText.ConfigItems, CorpText.ConfigLocations, CorpText.ConfigOwner], "corporation"),
+            ("destroy_npc", $$"""{ "locations": {{sys}} }""", [CorpText.ConfigLocations], "Sys-Bravo"),
+            ("destroy_ship", $$"""{ "locations": {{sys}}, "ships": [ { "type_id": {{FakeWorld.Hull}} } ], "identities": {{who}} }""",
+                [CorpText.ConfigLocations, CorpText.ConfigShipTypes, CorpText.ConfigTargets], "Pilot Alpha"),
+            ("damage_ship", $$"""{ "locations": {{sys}}, "identities": [] }""", [CorpText.ConfigLocations], null),
+            ("lost_ship", $$"""{ "ships": [ { "type_id": {{FakeWorld.Hull}} } ], "locations": {{sys}}, "identities": {{who}} }""",
+                [CorpText.ConfigShipTypes, CorpText.ConfigLocations, CorpText.ConfigKilledBy], null),
+            ("ship_insurance", $$"""{ "conflict_type": "war", "locations": [ { "region_id": {{FakeWorld.Region}} } ], "identities": {{who}} }""",
+                [CorpText.ConfigConflictType, CorpText.ConfigLocations, CorpText.ConfigKilledBy], "war"),
+            ("mine_material", $$"""{ "locations": [ { "constellation_id": {{FakeWorld.Constellation}} } ], "materials": [ { "type_id": {{FakeWorld.Ore}} } ] }""",
+                [CorpText.ConfigLocations, CorpText.ConfigMaterials], null),
+            ("salvage_wreck", $$"""{ "locations": {{sys}} }""", [CorpText.ConfigLocations], null),
+            ("scan_signature", $$"""{ "locations": {{sys}}, "signatures": [ { "signature_type_id": 5 }, { "other": 1 } ] }""",
+                [CorpText.ConfigLocations, CorpText.ConfigSignatureTypes], "5"),
+            ("capture_fw_complex", """{ "factions": [ { "faction_id": 500001 } ], "archetypes": [ { "archetype_id": 7 } ] }""",
+                [CorpText.ConfigFactions, CorpText.ConfigArchetypes], "7"),
+            ("defend_fw_complex", $$"""{ "locations": {{sys}} }""", [CorpText.ConfigLocations], null),
+            ("remote_repair_armor", $$"""{ "identities": {{who}} }""", [CorpText.ConfigTargets], null),
+            ("remote_boost_shield", $$"""{ "locations": {{sys}} }""", [CorpText.ConfigLocations], null),
+            ("earn_loyalty_points", $$"""{ "corporations": [ { "corporation_id": {{FakeWorld.CorpId}} } ] }""", [CorpText.ConfigCorporations], null),
+            ("unknown", """{ "type": "something new" }""", [CorpText.ConfigSubType], "something new"),
+            ("build_gate", $$"""{ "label": "Gate One", "parts": [ { "type_id": {{FakeWorld.MinA}}, "note": "x" }, 3 ], "count": 2, "empty": [] }""",
+                ["label", "parts", "count"], "Gate One"),
+            ("manual", "{}", [], null),
+        };
+
+        var n = 0;
+        foreach (var (type, inner, labels, value) in cases)
+        {
+            n++;
+            var project = new CorpProject
+            {
+                CorporationId = FakeWorld.CorpId, ProjectId = $"config-{n}", Name = $"Config {n}", State = "Completed",
+                LastModified = DateTimeOffset.UtcNow, ProgressCurrent = 1, ProgressDesired = 2, ConfigType = type,
+                ConfigurationJson = $$"""{ "{{type}}": {{inner}} }""",
+            };
+            var row = new CorpProjectRowVm(project);
+            vm.SelectedHistoryProject = row;
+            var what = $"a {type} project's configuration";
+            await Ui.Expect(() => vm.ProjectInfoFields.Any(f => f.Value == project.Name)
+                                  && vm.ProjectConfigFields.Select(f => f.Label).SequenceEqual(labels) && vm.HasProjectConfig == labels.Length > 0,
+                $"{what}: {string.Join(" | ", vm.ProjectConfigFields.Select(f => $"{f.Label}={f.Value}"))}", 20);
+            if (value is not null)
+                Check.That(vm.ProjectConfigFields.Any(f => f.Value.Contains(value, StringComparison.Ordinal)), $"{what} does not show '{value}'");
+            Check.That(row.ConfigType.Length > 0 && vm.ProjectInfoFields.Any(f => f.Value == row.ConfigType), $"{what}: the kind is not named");
+            if (type == "build_gate") Check.Equal("Build Gate", row.ConfigType, "a kind not known yet, named");
+        }
+        Check.Equal("—", new CorpProjectRowVm(new CorpProject { Name = "No kind" }).ConfigType, "a project with no kind");
+
+        // Unreadable, or filed under another kind: nothing shown.
+        foreach (var (json, what) in new[] { ("{ not json", "an unreadable configuration"), ("""{ "manual": {} }""", "a configuration under another kind") })
+        {
+            var project = new CorpProject
+            {
+                CorporationId = FakeWorld.CorpId, ProjectId = $"config-{++n}", Name = $"Config {n}", State = "Completed",
+                LastModified = DateTimeOffset.UtcNow, ConfigType = "destroy_npc", ConfigurationJson = json,
+            };
+            vm.SelectedHistoryProject = new CorpProjectRowVm(project);
+            await Ui.Expect(() => vm.ProjectInfoFields.Any(f => f.Value == project.Name) && vm.ProjectConfigFields.Count == 0 && !vm.HasProjectConfig,
+                $"{what} showed {vm.ProjectConfigFields.Count} field(s)", 20);
+        }
+        vm.SelectedHistoryProject = null;
+    }
+
+    // ── Planetary industry ───────────────────────────────────────────────────
+    // Pilot Alpha's one colony, opened: its map drawn with the command centre and the extractor
+    // and the link between them, its extractor and its command centre; the characters tab; and
+    // the colony opened by id, as an Overview alert does.
+    private static async Task PlanetaryIndustryAsync(Tool t)
+    {
+        var vm = (PlanetaryIndustryViewModel)t.Vm;
+        var colonies = W.Alpha.Colonies.Count + W.Bravo.Colonies.Count;
+        if (!await Ui.Expect(() => vm.Colonies.Count == colonies, $"{vm.Colonies.Count} colonies listed, not the world's {colonies}: {vm.Status}", 30)) return;
+        var row = vm.Colonies.First();
+        Check.Equal("Pilot Alpha", row.CharacterName, "whose colony it is");
+        Check.Equal(FakeWorld.Planet, row.PlanetId, "the colony's planet");
+        Check.That(vm.Summary.Length > 0, "the colonies' summary is empty");
+
+        vm.Selected = row;
+        vm.OpenSelected();
+        var detail = vm.Detail;
+        if (!Check.That(detail is not null, "opening the colony showed no detail")) return;
+        Check.Equal(2, detail!.Map.Pins.Count, "pins on the colony's map (command centre and extractor)");
+        Check.Equal(1, detail.Map.Links.Count, "links on the colony's map");
+        Check.That(detail.HasExtractors && detail.Extractors.Count == 1, $"{detail.Extractors.Count} extractor(s), not the one running");
+        Check.That(detail.CommandCenterText.Length > 0, "the colony's command centre says nothing");
+        Check.That(detail.Title.Length > 0 && detail.Subtitle.Contains("Pilot Alpha", StringComparison.Ordinal), $"the detail's heading: '{detail.Title}' / '{detail.Subtitle}'");
+
+        vm.ShowCharacters();
+        await Ui.Expect(() => vm.Characters.Any(c => c.CharacterId == FakeWorld.AlphaId), "the characters tab does not list Pilot Alpha", 20);
+        vm.ShowColony(FakeWorld.AlphaId, FakeWorld.Planet);
+        await Ui.Expect(() => vm.Detail?.PlanetId == FakeWorld.Planet, "showing Pilot Alpha's colony by id did not open it", 20);
+        vm.ShowColony(null, null);
+        await Ui.Settle(200);
+    }
+
+    // ── Standing buy orders ──────────────────────────────────────────────────
+    // Mineral Alpha kept bought at the hub, where Pilot Alpha's buy order for it stands: matched,
+    // with what it has left. The component, which nobody bids for there: missing. Mineral Bravo
+    // sent over as another tool does, landing at the hub too; moved by an edit, then deleted.
+    private static async Task StandingBuyOrdersAsync(Tool t)
+    {
+        var vm = (StandingBuyOrdersViewModel)t.Vm;
+        vm.ConfirmDelete = () => Task.FromResult(true);
+        var asked = new Queue<StandingBuyOrder>();
+        vm.ShowDialog = _ => Task.FromResult<StandingBuyOrder?>(asked.Count > 0 ? asked.Dequeue() : null);
+        StandingBuyOrderRowVm? Row(int type) => vm.Rows.FirstOrDefault(r => r.TypeId == type);
+        async Task AddAsync(int type, string name)
+        {
+            asked.Enqueue(new StandingBuyOrder { TypeId = type, TypeName = name, LocationId = FakeWorld.Hub, LocationName = "Sys-Alpha I - Hub" });
+            await Ui.Wait(vm.AddCommand.Execute().ToTask(), $"adding {name}");
+            await Ui.Expect(() => Row(type) is not null, $"{name} is not listed after adding it: {vm.StatusText}", 20);
+        }
+        await AddAsync(FakeWorld.MinA, "Mineral Alpha");
+        await AddAsync(FakeWorld.Part, "Test Component");
+
+        var bid = W.Alpha.Orders.Concat(W.Bravo.Orders).Single(o => o.TypeId == FakeWorld.MinA && o.IsBuyOrder == true && o.LocationId == FakeWorld.Hub);
+        Check.Equal($"{bid.VolumeRemain:N0} / {bid.VolumeTotal:N0}", Row(FakeWorld.MinA)?.Remaining ?? "", "Mineral Alpha's standing order: what is left");
+        Check.That(Row(FakeWorld.MinA)?.Status != EveConsole.Localization.MarketText.OrderStateMissing, "Mineral Alpha's standing order is not matched to Pilot Alpha's bid");
+        Check.Equal(EveConsole.Localization.MarketText.OrderStateMissing, Row(FakeWorld.Part)?.Status ?? "", "the component's standing order, which nobody bids for");
+
+        var added = await vm.AddItemsAsync([FakeWorld.MinB], o => Task.FromResult<StandingBuyOrder?>(o));
+        Check.That(added is not null, "sending Mineral Bravo over added nothing");
+        if (await Ui.Expect(() => Row(FakeWorld.MinB) is not null, "Mineral Bravo, sent from another tool, is not listed", 20))
+        {
+            Check.Equal("Sys-Alpha I - Hub", Row(FakeWorld.MinB)!.LocationName, "where Mineral Bravo landed (the last order's station)");
+            vm.Selected = Row(FakeWorld.MinB);
+            // The dialog edits the order it is given, as the real one does.
+            vm.ShowDialog = o => { if (o is not null) { o.LocationId = FakeWorld.Yard; o.LocationName = "Sys-Bravo I - Yard"; } return Task.FromResult(o); };
+            await Ui.Wait(vm.EditCommand.Execute().ToTask(), "moving Mineral Bravo to the yard");
+            await Ui.Expect(() => Row(FakeWorld.MinB)?.LocationName == "Sys-Bravo I - Yard", $"Mineral Bravo is at {Row(FakeWorld.MinB)?.LocationName}, not the yard", 20);
+            vm.Selected = Row(FakeWorld.MinB);
+            await Ui.Wait(vm.DeleteCommand.Execute().ToTask(), "deleting Mineral Bravo");
+            await Ui.Expect(() => Row(FakeWorld.MinB) is null, "Mineral Bravo is still listed after deleting it", 20);
+        }
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "refreshing the standing buy orders", 30);
+        vm.ShowDialog = null;
+        vm.ConfirmDelete = null;
+    }
+
+    /// <summary>ISK as the corporation's wallet months show it.</summary>
+    private static string Isk(decimal v)
+    {
+        if (v == 0) return "—";
+        var abs = Math.Abs(v);
+        if (abs >= 1_000_000_000m) return $"{v / 1_000_000_000m:F2}B";
+        if (abs >= 1_000_000m)     return $"{v / 1_000_000m:F2}M";
+        if (abs >= 1_000m)         return $"{v / 1_000m:F1}K";
+        return $"{v:N0}";
+    }
+
+    private static bool FinalRuleSaved()
+    {
+        using var db = Ui.Db.CreateDbContext();
+        return db.WorklistInvRules.Any(r => r.IsFinalProduct);
+    }
+
+    private static async Task<int> HaulMarkCountAsync()
+    {
+        await using var db = await Ui.Db.CreateDbContextAsync();
+        return await db.HaulMarks.CountAsync();
+    }
+}

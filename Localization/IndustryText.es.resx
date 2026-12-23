@@ -1678,4 +1678,16 @@
   <data name="WarnUnassignedUnplanned" xml:space="preserve">
     <value>{0} (categoría «{1}» sin asignar en este parque; planificado sin estructura ni bonificaciones — define una instalación comodín en este parque)</value>
   </data>
+  <data name="UseAcquisitionCost" xml:space="preserve">
+    <value>Usar el coste de adquisición</value>
+  </data>
+  <data name="TipUseAcquisitionCost" xml:space="preserve">
+    <value>Valora los materiales a lo que pagaron nuestras propias compras por unidad en el periodo del coste de adquisición (Ajustes → Mercado). Los objetos que no hemos comprado en ese periodo usan el precio de mercado. Los valores de los productos siguen a precio de mercado.</value>
+  </data>
+  <data name="OwnedIncludeInvented" xml:space="preserve">
+    <value>Incluir lo que puedo inventar</value>
+  </data>
+  <data name="TipOwnedIncludeInvented" xml:space="preserve">
+    <value>Con «Solo planos que poseo»: un plano que tienes, original o copia, también muestra los objetos que se inventan a partir de él, así que un BPO o BPC de T1 trae sus objetos T2. Sus cifras incluyen el coste de invención. Se aplica en el próximo Calcular.</value>
+  </data>
 </root>

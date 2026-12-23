@@ -2236,4 +2236,20 @@
     <value>{0} (category '{1}' not assigned in this park; planned with no structure and no bonuses — set a catch-all facility on this park)</value>
     <comment>Production Calculator warning: no structure in the Indy Park is assigned the item's production category, and the park has no catch-all structure. {0} is the item, {1} the category's internal key (such as small_ships).</comment>
   </data>
+  <data name="UseAcquisitionCost" xml:space="preserve">
+    <value>Use acquisition cost</value>
+    <comment>Production Calculator check box: price inputs at what we paid for them instead of the market.</comment>
+  </data>
+  <data name="TipUseAcquisitionCost" xml:space="preserve">
+    <value>Price materials at what our own purchases paid per unit over the acquisition cost period (Settings → Market). Items we haven't bought in that period use the market price. Product values stay at market.</value>
+    <comment>Tooltip on the Production Calculator's acquisition cost check box.</comment>
+  </data>
+  <data name="OwnedIncludeInvented" xml:space="preserve">
+    <value>Include what I can invent</value>
+    <comment>Industry Opportunities check box beside 'Only blueprints I own', off by default.</comment>
+  </data>
+  <data name="TipOwnedIncludeInvented" xml:space="preserve">
+    <value>With 'Only blueprints I own': a blueprint you hold, original or copy, also lists the items invented from it, so a T1 BPO or BPC brings in its T2 items. Their figures include the invention cost. Applies at the next Calculate.</value>
+    <comment>Tooltip on 'Include what I can invent' in Industry Opportunities.</comment>
+  </data>
 </root>

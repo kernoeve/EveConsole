@@ -14,6 +14,7 @@ namespace EveConsole.Services;
 /// startup — the same arrangement <see cref="Agent.AgentService"/> uses for its action tools —
 /// so the evaluation loop stays free of view concerns and still works headless.
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class AlarmActionRunner
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
@@ -139,7 +140,7 @@ public sealed class AlarmActionRunner
             if (ct.IsCancellationRequested) break;
 
             JsonElement cfg;
-            try { cfg = JsonDocument.Parse(action.ConfigJson ?? "{}").RootElement.Clone(); }
+            try { cfg = JsonElement.Parse(action.ConfigJson ?? "{}"); }
             catch { cfg = default; }
 
             try
@@ -291,7 +292,7 @@ public sealed class AlarmActionRunner
 
         if (s.DialogTitle is not null && ShowDialogCallback is { } show)
         {
-            Func<Task>? onAcknowledge = ack is not null ? () => AcknowledgeAsync(ack) : null;
+            Func<Task>? onAcknowledge = ack is not null ? () => AcknowledgeAsync(ack, CancellationToken.None) : null;
             Dispatcher.UIThread.Post(() =>
             {
                 try { show(s.DialogTitle, s.DialogBody ?? "", s.DialogButton, onAcknowledge); }

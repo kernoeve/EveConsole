@@ -337,7 +337,7 @@ public class JumpMapCanvas : Control
         var sy = h > 0 ? Bounds.Height * 0.72 / h : double.MaxValue;
 
         _scale = Math.Min(sx, sy);
-        if (double.IsInfinity(_scale) || _scale <= 0 || _scale == double.MaxValue)
+        if (double.IsInfinity(_scale) || _scale <= 0 || _scale == double.MaxValue)   // NOSONAR - MaxValue is the exact "no extent" mark assigned above, never computed.
             _scale = Bounds.Width / 4e17;   // a lone system: show it at a sane universe scale
 
         _needsFit = false;

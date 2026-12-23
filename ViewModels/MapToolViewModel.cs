@@ -200,7 +200,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         if (_campaigns is null) return;
         try
         {
-            var list = await Task.Run(() => _campaigns.GetAsync());
+            var list = await Task.Run(() => _campaigns.GetAsync(CancellationToken.None), CancellationToken.None);
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 _campaignList = list;
@@ -536,7 +536,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
     {
         try
         {
-            var matches = await _map.SearchPlacesAsync(text, shownNames: true, constellations: true);
+            var matches = await _map.SearchPlacesAsync(text, shownNames: true, ct: CancellationToken.None, constellations: true);
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 Places.Clear();
@@ -593,7 +593,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         if (onScreen)
         {
             if (_liveCts is not null || _live is null) return;
-            _liveCts = new CancellationTokenSource();
+            _liveCts = new CancellationTokenSource(); // NOSONAR - ApplyIntelAsync reads it off the UI thread, so it is cancelled and let go; disposed, that read would throw
             // ⚠️ Subscribed, not polled: the snapshot refreshes every few seconds while anyone
             // subscribes, and at once when intel is written on any PC, and hands each new one here.
             _live.Snapshots.Changed += OnIntelChanged;
@@ -619,7 +619,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
     private void OnIntelChanged(IntelSnapshot snapshot)
     {
         Volatile.Write(ref _pendingIntel, snapshot);
-        if (Interlocked.Exchange(ref _buildingIntel, 1) == 0) _ = Task.Run(ApplyIntelAsync);
+        if (Interlocked.Exchange(ref _buildingIntel, 1) == 0) _ = Task.Run(ApplyIntelAsync, CancellationToken.None);
     }
 
     private async Task ApplyIntelAsync()
@@ -658,7 +658,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
             Volatile.Write(ref _buildingIntel, 0);
             // One that arrived between the last look and letting go is made now.
             if (Volatile.Read(ref _pendingIntel) is not null && Interlocked.Exchange(ref _buildingIntel, 1) == 0)
-                _ = Task.Run(ApplyIntelAsync);
+                _ = Task.Run(ApplyIntelAsync, CancellationToken.None);
         }
     }
 
@@ -707,7 +707,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         if (_bridges is null) return;
         try
         {
-            var list  = await Task.Run(() => _bridges.GetAsync());
+            var list  = await Task.Run(() => _bridges.GetAsync(CancellationToken.None), CancellationToken.None);
             var lines = BridgeLines(list);
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
@@ -820,8 +820,8 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         try
         {
             var enabled = _eveScout.Enabled;
-            var list   = enabled ? await Task.Run(() => _eveScout.GetOpenAsync()) : [];
-            var storms = enabled ? await Task.Run(() => _eveScout.GetStormsAsync()) : [];
+            var list   = enabled ? await Task.Run(() => _eveScout.GetOpenAsync(CancellationToken.None), CancellationToken.None) : [];
+            var storms = enabled ? await Task.Run(() => _eveScout.GetStormsAsync(CancellationToken.None), CancellationToken.None) : [];
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 _holeList  = list;
@@ -1184,7 +1184,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
             var cIn = capitals.Where(kv => Inside(kv.Key)).OrderByDescending(kv => kv.Value.Max(c => c.LastKill)).ToList();
             if (dIn.Count == 0 && cIn.Count == 0) continue;
 
-            var kills = dIn.Sum(kv => kv.Value.Sum(r => r.Kills));
+            var kills = dIn.SelectMany(kv => kv.Value).Sum(r => r.Kills);
             var hulls = cIn.Sum(kv => kv.Value.Count);
             result[region.Id] = new MapNpcMarks(
                 kills,
@@ -1192,7 +1192,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
                 dIn.Count == 0 ? null : string.Join("\n", dIn.Take(MaxListed).SelectMany(kv => kv.Value.Select(r =>
                     string.Format(MapText.LiveDiamondRegionLine, nodes[kv.Key].Label, r.Faction, r.Kills, Ago(r.Last, now))))),
                 null,
-                cIn.Count == 0 ? null : CapitalGlyph(cIn.Max(kv => kv.Value.Max(c => c.Kind))),
+                cIn.Count == 0 ? null : CapitalGlyph(cIn.SelectMany(kv => kv.Value).Max(c => c.Kind)),
                 cIn.Count == 0 ? null : string.Format(MapText.LiveCapitalsTitle, hulls, region.Label),
                 cIn.Count == 0 ? null : string.Join("\n", cIn.Take(MaxListed).SelectMany(kv => kv.Value.Select(c =>
                     string.Format(MapText.LiveCapitalRegionLine, nodes[kv.Key].Label, c.Name, Ago(c.LastKill, now))))),

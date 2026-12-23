@@ -1780,6 +1780,59 @@ public static class PostgresSchema
         """
         ALTER TABLE "ClientLayoutMonitors" ADD COLUMN IF NOT EXISTS "ProfileId" INTEGER NOT NULL DEFAULT 0
         """,
+        // The contract price check and the Net Worth build-cost cap (Settings → Market), both on
+        // by default, existing databases included. Mirrored in App.axaml.cs.
+        """
+        ALTER TABLE "MarketDefaultSettings" ADD COLUMN IF NOT EXISTS "ContractCheckEnabled" BOOLEAN NOT NULL DEFAULT TRUE
+        """,
+        """
+        ALTER TABLE "MarketDefaultSettings" ADD COLUMN IF NOT EXISTS "ContractCheckPct" NUMERIC NOT NULL DEFAULT 50
+        """,
+        """
+        ALTER TABLE "MarketDefaultSettings" ADD COLUMN IF NOT EXISTS "ContractMinCount" INTEGER NOT NULL DEFAULT 3
+        """,
+        """
+        ALTER TABLE "MarketDefaultSettings" ADD COLUMN IF NOT EXISTS "ContractMinCountEnabled" BOOLEAN NOT NULL DEFAULT TRUE
+        """,
+        """
+        ALTER TABLE "MarketDefaultSettings" ADD COLUMN IF NOT EXISTS "ContractAverageDays" INTEGER NOT NULL DEFAULT 30
+        """,
+        """
+        ALTER TABLE "MarketDefaultSettings" ADD COLUMN IF NOT EXISTS "NetWorthBuildCapEnabled" BOOLEAN NOT NULL DEFAULT TRUE
+        """,
+        """
+        ALTER TABLE "MarketDefaultSettings" ADD COLUMN IF NOT EXISTS "NetWorthBuildCapPct" NUMERIC NOT NULL DEFAULT 50
+        """,
+        // Different contracts seen in 30 days; null on rows built before it was counted.
+        """
+        ALTER TABLE "ContractPrices" ADD COLUMN IF NOT EXISTS "ContractCount30" INTEGER NULL
+        """,
+        """
+        ALTER TABLE "ContractBpcPrices" ADD COLUMN IF NOT EXISTS "ContractCount30" INTEGER NULL
+        """,
+        // Acquisition cost: what our own purchases paid per unit over a period (Settings → Market),
+        // with its daily history in the price snapshots. Mirrored in App.axaml.cs.
+        """
+        ALTER TABLE "MarketDefaultSettings" ADD COLUMN IF NOT EXISTS "AcquisitionDays" INTEGER NOT NULL DEFAULT 30
+        """,
+        // Contract prices no longer standing in for market ones (off by default). Mirrored in App.axaml.cs.
+        """
+        ALTER TABLE "MarketDefaultSettings" ADD COLUMN IF NOT EXISTS "IgnoreContractPrices" BOOLEAN NOT NULL DEFAULT FALSE
+        """,
+        """
+        ALTER TABLE "TypePriceSnapshots" ADD COLUMN IF NOT EXISTS "AcquisitionCost" DOUBLE PRECISION
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS "AcquisitionCosts" (
+            "TypeId"    INTEGER          NOT NULL PRIMARY KEY,
+            "UnitCost"  DOUBLE PRECISION NOT NULL DEFAULT 0,
+            "Units"     BIGINT           NOT NULL DEFAULT 0,
+            "TotalCost" DOUBLE PRECISION NOT NULL DEFAULT 0,
+            "Purchases" INTEGER          NOT NULL DEFAULT 0,
+            "Days"      INTEGER          NOT NULL DEFAULT 30,
+            "UpdatedAt" TIMESTAMPTZ      NOT NULL DEFAULT now()
+        )
+        """,
         """
         CREATE TABLE IF NOT EXISTS "ClientLayoutCharacters" (
             "Id"            SERIAL  PRIMARY KEY,
@@ -2133,12 +2186,20 @@ public static class PostgresSchema
         INSERT INTO "MarketDefaultSettings"
             ("Id", "AssetValueConfigId", "AssetValuePriceType", "ManufacturingConfigId", "ManufacturingPriceType",
              "MissingPriceMarkupPct", "FilterLowballBuyOrders", "LowballBuyOrderThresholdPct",
-             "PurchaseWhenCheaper", "PurchaseThresholdPct")
+             "PurchaseWhenCheaper", "PurchaseThresholdPct",
+             "ContractAverageDays", "ContractCheckEnabled", "ContractCheckPct",
+             "ContractMinCountEnabled", "ContractMinCount",
+             "NetWorthBuildCapEnabled", "NetWorthBuildCapPct", "AcquisitionDays",
+             "IgnoreContractPrices")
         SELECT 1,
                (SELECT "Id" FROM "MarketPricingConfigs" WHERE "LocationId" = 10000002 LIMIT 1), 'Sell',
                (SELECT "Id" FROM "MarketPricingConfigs" WHERE "LocationId" = 10000002 LIMIT 1), 'Sell',
                15.0, true, 10.0,
-               false, 100.0
+               false, 100.0,
+               30, true, 50.0,
+               true, 3,
+               true, 50.0, 30,
+               false
         WHERE NOT EXISTS (SELECT 1 FROM "MarketDefaultSettings")
         """,
         """

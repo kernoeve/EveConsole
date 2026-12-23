@@ -345,7 +345,7 @@ public sealed class MumbleUdpChannel : IDisposable
     private readonly Func<byte[], Task> _deliver;
     private readonly Action _askForResync;
     private readonly Action _onSilent;
-    private readonly CancellationTokenSource _stop = new();
+    private readonly CancellationTokenSource _stop = new(); // NOSONAR - the send and receive loops read its Token until they see it cancelled; disposed, that read would throw
     private long _lastAnswerTicks;
     private long _lastGoodTicks = DateTime.UtcNow.Ticks;
     private long _lastResyncTicks = DateTime.UtcNow.Ticks;

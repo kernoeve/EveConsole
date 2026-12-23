@@ -838,9 +838,6 @@
   <data name="TypeNumbered" xml:space="preserve">
     <value>종류 {0}</value>
   </data>
-  <data name="StatusStructures" xml:space="preserve">
-    <value>구조물 {0}개.</value>
-  </data>
   <data name="StatusLoadFailed" xml:space="preserve">
     <value>불러오기 실패: {0}</value>
   </data>

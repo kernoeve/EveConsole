@@ -17,7 +17,7 @@ public sealed class NotifBriefLineVm
 /// facts <see cref="NotificationBody"/> already worked out, so a card and the tool never
 /// disagree about what a field means.
 /// </summary>
-public static class NotificationBrief
+public static partial class NotificationBrief
 {
     // Per type, the lines a card shows. {key} is one of the body's facts (NotificationBodyVm.Facts:
     // a YAML key, or bill/amount/location/alliance/due, with/change/now/others, summary,
@@ -126,7 +126,8 @@ public static class NotificationBrief
         ["ExpertSystemExpired"]     = ["{typeID}"],
     };
 
-    private static readonly Regex Fact = new(@"\{([^}?]+)(\?)?\}", RegexOptions.Compiled);
+    [GeneratedRegex(@"\{([^}?]+)(\?)?\}")]
+    private static partial Regex Fact { get; }
 
     /// <summary>A line's words with a fact in each numbered hole: <c>T(OverviewText.BriefBy, "firedBy")</c>
     /// is "by {firedBy}" in English. A fact ending in "?" may be missing.</summary>

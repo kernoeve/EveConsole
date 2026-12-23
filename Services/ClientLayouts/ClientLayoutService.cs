@@ -17,7 +17,11 @@ public readonly record struct ClientOnMonitor(long Handle, string MonitorKey, bo
 }
 
 /// <summary>Something the user should know about what placement did or didn't do.</summary>
-public sealed record ClientLayoutNotice(DateTimeOffset At, PlacementNoticeKind Kind, string? Character);
+/// <param name="Wanted">For a size not allowed: the size of the client's place.</param>
+/// <param name="Got">For a size not allowed: the size the client kept.</param>
+/// <param name="Suggested">For a size not allowed: the largest of the display's resolutions that fits its place, if one does.</param>
+public sealed record ClientLayoutNotice(DateTimeOffset At, PlacementNoticeKind Kind, string? Character,
+    LayoutRect? Wanted = null, LayoutRect? Got = null, (int Width, int Height)? Suggested = null);
 
 /// <summary>
 /// Keeps this desktop's clients in their places while placement is on: it looks at client windows
@@ -27,6 +31,7 @@ public sealed record ClientLayoutNotice(DateTimeOffset At, PlacementNoticeKind K
 /// <para>The rules live in <see cref="ClientPlacementEngine"/> and are used only on this loop's
 /// thread, so callers ask for a reload or an apply rather than touching them.</para>
 /// </summary>
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger errorLogger)
 {
     private static readonly TimeSpan Look = TimeSpan.FromMilliseconds(500);
@@ -44,8 +49,12 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
     private bool _wantApply;
     private string? _lastError;
 
-    /// <summary>Placement is for a desktop with a person at it, and only Windows gives us the windows.</summary>
-    public static bool IsSupported => OperatingSystem.IsWindows() && !AppRuntime.IsHeadless;
+    /// <summary>
+    /// Placement is for a desktop with a person at it, where we can see the windows: Windows, or
+    /// Linux with an X server (an X11 session, or XWayland under Wayland; see <see cref="X11Windows"/>).
+    /// </summary>
+    public static bool IsSupported =>
+        !AppRuntime.IsHeadless && (OperatingSystem.IsWindows() || (OperatingSystem.IsLinux() && X11Windows.IsAvailable));
 
     /// <summary>Raised off the UI thread whenever which panels should show has changed.</summary>
     public event Action<IReadOnlyList<PanelState>>? PanelsChanged;
@@ -93,6 +102,9 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
         try { await loop.ConfigureAwait(false); }
         catch (OperationCanceledException) { }
         cts.Dispose();
+        // Off the UI thread: each helper may take a moment to go (WineHelpers.StopAll).
+        // CancellationToken.None: stopping is never to be cut short, and the loop's own token is already cancelled here.
+        if (OperatingSystem.IsLinux()) await Task.Run(WineHelpers.StopAll, CancellationToken.None).ConfigureAwait(false);
         DeviceIdentity.ReleasePlacement();
         PanelsChanged?.Invoke([]);
         ClientsChanged?.Invoke([]);
@@ -126,6 +138,8 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
         var monitorsRead = DateTime.MinValue;
         string deviceId = "";
         var seenSaved = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        // The first look of this run, when the app has just started.
+        var starting = true;
 
         while (!ct.IsCancellationRequested)
         {
@@ -152,7 +166,17 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
                     var on = device.PlacementOn && DeviceIdentity.TryHoldPlacement();
                     if (!device.PlacementOn) DeviceIdentity.ReleasePlacement();
                     if (!on) engine = null;
-                    else engine ??= new ClientPlacementEngine();
+                    else if (engine == null)
+                    {
+                        engine = new ClientPlacementEngine();
+                        // ⚠️ Starting the app places the clients already running, as Apply does:
+                        // the layout is laid out — panels and all — and clients left where they
+                        // were read as the layout not being applied. Only at start, with placement
+                        // on and held by this copy at once: switching placement on later, or taking
+                        // it over from another copy that closed, still moves nobody who is flying.
+                        if (starting) apply = true;
+                    }
+                    starting = false;
                     applied = AppliedDesktop.Read(device.Applied);
                     replan = true;
                     if (device.PlacementOn && !on)
@@ -169,6 +193,9 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
 
                 if (now - monitorsRead >= LookAtMonitors || replan)
                 {
+                    // KDE: where its panels are drawn, read again when old, which FindMonitors
+                    // takes off the work area; a panel changed is a monitor changed, and replanned.
+                    await KdePanels.RefreshIfStaleAsync(ct).ConfigureAwait(false);
                     var current = ClientWindows.FindMonitors();
                     monitorsRead = now;
                     if (!monitors.SequenceEqual(current))
@@ -179,7 +206,7 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
                 }
                 if (replan)
                 {
-                    plan = ClientLayoutPlanner.Build(applied, monitors, UiScaleService.Scale);
+                    plan = ClientLayoutPlanner.Build(applied, monitors, UiScaleService.Scale, TaskbarCover.Available);
                     engine.UsePlan(plan.Placement);
                     // Everyone set for the same place, by each of them.
                     groups = plan.Placement.Positions
@@ -249,13 +276,33 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
         ClientsChanged?.Invoke(clients);
     }
 
+    /// <summary>
+    /// The largest resolution the game will offer that fits a place. The game has no size of its
+    /// own to type in, only a list, and under Wine that list is the display's modes.
+    /// </summary>
+    private static (int Width, int Height)? ResolutionFor(LayoutRect place)
+    {
+        if (!OperatingSystem.IsLinux()) return null;
+        foreach (var mode in X11Windows.DisplayModes())
+            if (mode.Width <= place.Width && mode.Height <= place.Height) return mode;
+        return null;
+    }
+
     private void AddNotices(List<PlacementNotice> notices)
     {
-        if (notices.Count == 0) return;
+        // Worked out before taking the lock: asking the display for its modes is a round trip.
+        var adding = new List<ClientLayoutNotice>();
+        foreach (var n in notices)
+        {
+            var fits = n.Wanted is { } wanted ? ResolutionFor(wanted) : null;
+            // Already at the largest resolution that fits its place: nothing is left to change.
+            if (n.Kind == PlacementNoticeKind.SizeNotAllowed && n.Got is { } got && fits == (got.Width, got.Height)) continue;
+            adding.Add(new ClientLayoutNotice(DateTimeOffset.Now, n.Kind, n.Character, n.Wanted, n.Got, fits));
+        }
+        if (adding.Count == 0) return;
         lock (_gate)
         {
-            foreach (var n in notices)
-                _notices.Add(new ClientLayoutNotice(DateTimeOffset.Now, n.Kind, n.Character));
+            _notices.AddRange(adding);
             if (_notices.Count > NoticesKept) _notices.RemoveRange(0, _notices.Count - NoticesKept);
         }
         NoticesChanged?.Invoke();

@@ -3907,6 +3907,18 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   <data name="TipBuildCostPark" xml:space="preserve">
     <value>用于计算已存储制造成本的工业园区（建筑、改装件和星系），也决定所有按制造成本定价的价格，例如出售帖子。“默认”跟随在工业园区中标记为默认的园区。工作清单和计算器仍使用各自的园区。按“重新计算”或等待下一次市场刷新，更改才会生效。</value>
   </data>
+  <data name="BuildCostHaul" xml:space="preserve">
+    <value>运输成本</value>
+  </data>
+  <data name="BuildCostHaulUnit" xml:space="preserve">
+    <value>ISK/m³</value>
+  </data>
+  <data name="BuildCostHaulNote" xml:space="preserve">
+    <value>在已存储的制造成本和生产计算器中，加到每种购买材料的价格上。为 0 时不加任何费用。更改后会重新计算已存储的制造成本。</value>
+  </data>
+  <data name="TipBuildCostHaul" xml:space="preserve">
+    <value>材料的成本为其价格加上体积 × 此数值。自行制造的组件不再另加运输成本，因为其材料已经包含。手动固定的制造成本、蓝图拷贝和没有价格的材料保持不变。工作清单的长途运输费用是单独的设置。</value>
+  </data>
   <data name="RetentionDirectMessages" xml:space="preserve">
     <value>私信</value>
   </data>
@@ -4128,5 +4140,86 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   </data>
   <data name="ChatIntelAskedWorker" xml:space="preserve">
     <value>已请求执行后台工作的电脑重新解析历史记录：只有那台电脑解析情报。进度显示在“后台进程”中。</value>
+  </data>
+  <data name="ContractCheckLabel" xml:space="preserve">
+    <value>最低合同价高于合同均价超过以下比例时，改用均价：</value>
+  </data>
+  <data name="ContractCheckAboveAverage" xml:space="preserve">
+    <value>%</value>
+  </data>
+  <data name="TipContractCheck" xml:space="preserve">
+    <value>防止单个标价过高的合同决定物品价值。适用于所有使用合同价格的地方：资产价值、净资产、制造成本、估价。关闭：直接使用最低合同价。</value>
+  </data>
+  <data name="ContractMinCountLabel" xml:space="preserve">
+    <value>物品的合同价仅在以下数量后计入：</value>
+  </data>
+  <data name="ContractMinCountUnit" xml:space="preserve">
+    <value>个不同合同（该期间内）</value>
+  </data>
+  <data name="ContractMinCountNote" xml:space="preserve">
+    <value>单一挂单本身就是均价，只有此项能将其排除。同样适用于蓝图拷贝。</value>
+  </data>
+  <data name="NetWorthBuildCapLabel" xml:space="preserve">
+    <value>净资产：物品估值上限为制造成本 +</value>
+  </data>
+  <data name="NetWorthBuildCapNote" xml:space="preserve">
+    <value>仅限净资产。没有制造成本的物品保持市场价值。</value>
+  </data>
+  <data name="TipNetWorthBuildCap" xml:space="preserve">
+    <value>可制造物品的市场价或合同价高出其制造成本超过此比例时，净资产按制造成本加此百分比计算。资产浏览器等其他界面仍显示市场价值。</value>
+  </data>
+  <data name="ContractAverageDaysLabel" xml:space="preserve">
+    <value>合同均价周期：</value>
+  </data>
+  <data name="ContractAverageDaysUnit" xml:space="preserve">
+    <value>天</value>
+  </data>
+  <data name="ContractAverageDaysNote" xml:space="preserve">
+    <value>均价和下方的合同数量均按此周期计算。从下一次合同价格更新（每30分钟）起生效。</value>
+  </data>
+  <data name="TipContractMinCount" xml:space="preserve">
+    <value>关闭：物品的合同价从第一个合同起计入。</value>
+  </data>
+  <data name="AcquisitionDaysLabel" xml:space="preserve">
+    <value>购入成本周期：</value>
+  </data>
+  <data name="AcquisitionDaysNote" xml:space="preserve">
+    <value>每单位支付的价格：此期间内我们的市场买入和单一物品合同，总 ISK 除以总数量。购买的矿石、冰矿和压缩气体也计入其精炼产物（精炼 90.63%，气体解压 95%），价格按市场价值分摊到各产物。我们自己的角色和军团之间的交易不计入。</value>
+  </data>
+  <data name="IgnoreContractPricesLabel" xml:space="preserve">
+    <value>不用合同价代替市场价</value>
+  </data>
+  <data name="IgnoreContractPricesNote" xml:space="preserve">
+    <value>合同价仍会计算并保存在价格历史中，重新关闭也不会丢失任何数据。</value>
+  </data>
+  <data name="TipIgnoreContractPrices" xml:space="preserve">
+    <value>没有市场价的物品不再按合同价估值：资产价值、净资产、估价、LP 和工作清单价值改用制造成本，或不估值。蓝图拷贝没有市场价，仍保留合同价。</value>
+  </data>
+  <data name="GraphicsModeLabel" xml:space="preserve">
+    <value>图形：</value>
+  </data>
+  <data name="GraphicsModeAutomatic" xml:space="preserve">
+    <value>自动（推荐）</value>
+  </data>
+  <data name="GraphicsModeDirect" xml:space="preserve">
+    <value>DirectComposition</value>
+  </data>
+  <data name="GraphicsModeBasic" xml:space="preserve">
+    <value>基本（重定向表面）</value>
+  </data>
+  <data name="GraphicsModeRestartNote" xml:space="preserve">
+    <value>新的图形模式将从下次启动时使用。</value>
+  </data>
+  <data name="GraphicsModeNote" xml:space="preserve">
+    <value>EVE Console 将画面交给 Windows 的方式，仅限本机。除非应用在此崩溃或绘制错误，否则请保持自动：另外两种会跳过 Windows 较新合成的部分功能。在本机无法启动的模式会改用下一种。</value>
+  </data>
+  <data name="GraphicsModeInUse" xml:space="preserve">
+    <value>当前使用：{0}</value>
+  </data>
+  <data name="GraphicsModeWinUi" xml:space="preserve">
+    <value>WinUI 合成</value>
+  </data>
+  <data name="GraphicsModeDxgi" xml:space="preserve">
+    <value>DXGI 交换链</value>
   </data>
 </root>

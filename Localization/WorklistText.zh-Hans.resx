@@ -2287,6 +2287,9 @@
   <data name="DriverStationLevel" xml:space="preserve">
     <value>空间站水平</value>
   </data>
+  <data name="DriverKeptForCopying" xml:space="preserve">
+    <value>保留用于复制</value>
+  </data>
   <data name="HaulAdviceIdleNowhere" xml:space="preserve">
     <value>因缺少 {0:N0} 种已拥有的物品而停下。需要运送 {1:N0} m³，但范围内一处也取不到。清单上没有任何运送会把它们运到这里，因此这种情况不会自行改变。</value>
   </data>
@@ -2889,5 +2892,47 @@
   </data>
   <data name="StructureTaskFitTip" xml:space="preserve">
     <value>建筑缺少其类型配置中的模块，或装了别的模块时生成。需要军团资产。</value>
+  </data>
+  <data name="RefinedBuyGives" xml:space="preserve">
+    <value>产出 {0}（产率 {1:0.##}%）</value>
+  </data>
+  <data name="RefinedBuyLeftover" xml:space="preserve">
+    <value>剩余 {0}</value>
+  </data>
+  <data name="RefinedBuyCost" xml:space="preserve">
+    <value>含运输 {0:N0} ISK，直接购买则为 {1:N0} ISK。</value>
+  </data>
+  <data name="RefinedBuyCoveredBy" xml:space="preserve">
+    <value>其中 {0:N0} 改为以矿石、冰矿或压缩气体购买</value>
+  </data>
+  <data name="BuyRefined" xml:space="preserve">
+    <value>更便宜时，以矿石、冰矿或压缩气体购买矿物、冰产物和气体</value>
+  </data>
+  <data name="TipBuyRefined" xml:space="preserve">
+    <value>矿物、冰产物和气体的缺口以矿石、冰矿或压缩气体购买（精炼 90.63%，气体解压 95%）。填写长途运输费用后，两种方式都按含运输费用比较并建议更便宜的方式；留空时总是选择最便宜的压缩组合。能同时满足多个缺口的矿石会分别计入。</value>
+  </data>
+  <data name="BuyHaulCost" xml:space="preserve">
+    <value>从此处长途运输费用</value>
+  </data>
+  <data name="BuyHaulUnit" xml:space="preserve">
+    <value>ISK/m³</value>
+  </data>
+  <data name="TipBuyHaulCost" xml:space="preserve">
+    <value>从购买地点把 1 m³ 运到使用材料的地方所需的费用。留空时总是购买压缩矿石、冰矿和压缩气体，因为长途运输时它们几乎总是更划算。填写费用后，会将压缩、未压缩及材料本身按含运输费用进行比较；0 表示只按价格比较。</value>
+  </data>
+  <data name="LeftoverValue" xml:space="preserve">
+    <value>剩余产出按</value>
+  </data>
+  <data name="LeftoverValueUnit" xml:space="preserve">
+    <value>% 的价值计</value>
+  </data>
+  <data name="TipLeftoverValue" xml:space="preserve">
+    <value>为某种矿物购买的矿石也会产出其他矿物。这是比较路径时它们按售出价格（最高买单）计入的比例：为 0 时，主要产出所需物品的矿石会大幅胜出；为 100 时只看价格。已持有量超过计划所需、或无人收购的剩余产出不计价值。默认 50。</value>
+  </data>
+  <data name="RefinedBuyFor" xml:space="preserve">
+    <value>{0}：缺 {1}。</value>
+  </data>
+  <data name="RefinedBuyCostNoHaul" xml:space="preserve">
+    <value>{0:N0} ISK，直接购买则为 {1:N0} ISK（未填写运输费用）。</value>
   </data>
 </root>

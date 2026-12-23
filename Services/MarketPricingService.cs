@@ -9,6 +9,7 @@ using EveConsole.Localization;
 
 namespace EveConsole.Services;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its gates and token sources live until the process exits.")]
 public class MarketPricingService
 {
     private readonly IServiceScopeFactory _scopeFactory;
@@ -53,7 +54,7 @@ public class MarketPricingService
     {
         if (_loopTask is not null) return;
         _cts      = new CancellationTokenSource();
-        _loopTask = Task.Run(() => RunLoopAsync(_cts.Token));
+        _loopTask = Task.Run(() => RunLoopAsync(_cts.Token), _cts.Token);
     }
 
     public async Task StopAsync()
@@ -92,6 +93,7 @@ public class MarketPricingService
 
     // ── Public API ────────────────────────────────────────────────────────────
 
+    [System.Diagnostics.CodeAnalysis.SuppressMessage("Design", "CA1068", Justification = "The token comes before optional parameters added after it; callers pass it by position, so moving it would change every call.")]
     public async Task RefreshAllAsync(CancellationToken ct = default, bool onlyDue = false)
     {
         using var scope = _scopeFactory.CreateScope();
@@ -482,17 +484,14 @@ public class MarketPricingService
 
     // ── Storage ───────────────────────────────────────────────────────────────
 
-    private static async Task UpsertRawOrdersAsync(
-        int configId, List<MarketRawOrder> orders, AppDbContext db, CancellationToken ct)
+    /// <summary>Every order read for one price source, taken away a batch at a time.</summary>
+    public static async Task DeleteRawOrdersAsync(int configId, AppDbContext db, CancellationToken ct = default)
     {
-        // ESI paginates market orders and can return the same OrderId on multiple pages.
-        orders = orders.DistinctBy(o => o.OrderId).ToList();
-
-        // ⚠️ Chunked for the same reason the insert below is, and it was missed the first time:
-        // deleting a whole config in one statement is one transaction covering every row it owns —
-        // upwards of 600 000 for Jita — which writes that much into the write-ahead log at once
-        // and holds the write lock for the duration. The insert beside it was already careful; the
-        // delete in front of it undid the benefit.
+        // ⚠️ Chunked for the same reason the insert in UpsertRawOrdersAsync is, and it was missed
+        // the first time: deleting a whole config in one statement is one transaction covering every
+        // row it owns — upwards of 600 000 for the busiest trade hub — which writes that much into
+        // the write-ahead log at once and holds the write lock for the duration. The insert was
+        // already careful; the delete in front of it undid the benefit.
         //
         // Raw SQL with a row-address subquery rather than Take(): LIMIT inside ExecuteDelete is
         // not something to find out about at runtime.
@@ -505,7 +504,7 @@ public class MarketPricingService
             // identifier cannot be a parameter, and this one never comes from input. Both actual
             // values go through {0} and {1} in the args array, which is where values belong.
 #pragma warning disable EF1002 // the interpolated part is an engine identifier, never input
-            var removed = await db.Database.ExecuteSqlRawAsync(
+            var removed = await db.Database.ExecuteSqlRawAsync( // NOSONAR - only AppDb.RowId, an engine identifier, is interpolated; the values are parameters
                 $$"""
                 DELETE FROM "MarketRawOrders" WHERE {{AppDb.RowId}} IN (
                     SELECT {{AppDb.RowId}} FROM "MarketRawOrders" WHERE "ConfigId" = {0} LIMIT {1})
@@ -516,6 +515,15 @@ public class MarketPricingService
             if (removed < deleteBatch) break;
             await BreatheAsync(ct);   // a real gap, so a polling write can actually get in
         }
+    }
+
+    private static async Task UpsertRawOrdersAsync(
+        int configId, List<MarketRawOrder> orders, AppDbContext db, CancellationToken ct)
+    {
+        // ESI paginates market orders and can return the same OrderId on multiple pages.
+        orders = orders.DistinctBy(o => o.OrderId).ToList();
+
+        await DeleteRawOrdersAsync(configId, db, ct);
 
         if (orders.Count == 0) return;
 
@@ -614,7 +622,7 @@ public class MarketPricingService
             // Same suppression, same reason as the orders delete above: an engine identifier, not a
             // value. The values are {0} and {1}.
 #pragma warning disable EF1002 // the interpolated part is an engine identifier, never input
-            var removed = await db.Database.ExecuteSqlRawAsync(
+            var removed = await db.Database.ExecuteSqlRawAsync( // NOSONAR - only AppDb.RowId, an engine identifier, is interpolated; the values are parameters
                 $$"""
                 DELETE FROM "MarketItemPrices" WHERE {{AppDb.RowId}} IN (
                     SELECT {{AppDb.RowId}} FROM "MarketItemPrices" WHERE "ConfigId" = {0} LIMIT {1})
@@ -814,18 +822,46 @@ public class MarketPricingService
     /// were left to the build-cost estimate, which for an uncostable item is its own market
     /// price — the circular path described in FillPriceGapsAsync.
     ///
-    /// The price comes from ContractPricing.EffectivePrice, so the existing rule applies: the
-    /// lowest active contract price, unless that is more than 50% above the 30-day average of
-    /// the daily best, in which case the steadier average is used.
+    /// The price comes from ContractPricing.EffectivePrice, so the contract price check in
+    /// Settings → Market applies: the lowest active contract price, unless that is too far above
+    /// the 30-day average of the daily best, and only once enough contracts have been seen.
     /// </summary>
     private static async Task FillContractPricesAsync(
         int configId, AppDbContext db, DateTimeOffset fetched, CancellationToken ct)
     {
+        var rule = await ContractPricing.RuleAsync(db, ct);
         var eff = new Dictionary<int, double>();
+        var refused = new List<int>();
         foreach (var cp in await db.ContractPrices.AsNoTracking().ToListAsync(ct))
         {
-            var e = ContractPricing.EffectivePrice(cp);
+            // Settings → Market "don't use contract prices": every one is refused, so rows an
+            // earlier run filled from contracts go back to their build-cost estimate below.
+            var e = rule.InPlaceOfMarket ? ContractPricing.EffectivePrice(cp, rule) : null;
             if (e is > 0) eff[cp.TypeId] = (double)e.Value;
+            else refused.Add(cp.TypeId);
+        }
+
+        // ⚠️ An item whose contract price no longer counts — too few contracts, or the check
+        // just switched on — still carries the contract figure an earlier run wrote, and no step
+        // above rewrites it: Step 2 only fills a price of 0 and Step 3 only items with a build
+        // cost. Put such rows back to what Step 1 would have given them: build cost × markup when
+        // the item has one, else 0. Rows backed by real market orders are left alone.
+        if (refused.Count > 0)
+        {
+            var defaults = await db.MarketDefaultSettings.AsNoTracking().FirstOrDefaultAsync(d => d.Id == 1, ct);
+            double markup = 1.0 + (double)(defaults?.MissingPriceMarkupPct ?? 15m) / 100.0;
+            var built = await db.BuildCosts.AsNoTracking()
+                .Where(b => refused.Contains(b.TypeId) && !b.Bought)
+                .ToDictionaryAsync(b => b.TypeId, b => (double)b.TotalCost * markup, ct);
+            foreach (var p in await db.MarketItemPrices
+                         .Where(p => p.ConfigId == configId && !p.FromMarketData && refused.Contains(p.TypeId))
+                         .ToListAsync(ct))
+            {
+                var v = built.GetValueOrDefault(p.TypeId);
+                if (p.SellPrice == v && p.BuyPrice == v && p.Midpoint == v) continue; // NOSONAR - only skips a write when the stored price is already this exact value; a near miss just rewrites it
+                p.BuyPrice = v; p.SellPrice = v; p.Midpoint = v; p.FetchedAt = fetched;
+            }
+            await db.SaveChangesAsync(ct);
         }
         if (eff.Count == 0) return;
 
