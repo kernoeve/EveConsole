@@ -833,10 +833,6 @@ public class ContractsService : ReactiveObject
                    + (staleBpcs > 0 ? $" ({staleBpcs:N0} from older contracts)" : "")
                    + $" — {DateTimeOffset.Now:t}";
 
-        if (AfterPricing is not null && !ct.IsCancellationRequested)
-        {
-            try { await AfterPricing(ct); }
-            catch (Exception ex) { _errorLogger.Log("ContractsService", "AfterPricing", ex); }
-        }
+        await FollowUps.RunAsync(AfterPricing, ex => _errorLogger.Log("ContractsService", "AfterPricing", ex), ct);
     }
 }
