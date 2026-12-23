@@ -71,6 +71,17 @@ internal static class ContractPricingChecks
         finally { service.AfterPricing -= After; service.AfterPricing -= Throws; }
         Equal("what runs after pricing ran, a failure there kept in", 1, after);
 
+        // In turn: one that fails or takes its time does not cost the next, which waits for it. None once stopping.
+        var told = new List<string>();
+        using var stop = new CancellationTokenSource();
+        async Task Slow(CancellationToken _) { await Task.Delay(100); told.Add("slow done"); }
+        Task Last(CancellationToken _) { told.Add("last"); stop.Cancel(); return Task.CompletedTask; }
+        Task Never(CancellationToken _) { told.Add("after stopping"); return Task.CompletedTask; }
+        service.AfterPricing += Throws; service.AfterPricing += Slow; service.AfterPricing += Last; service.AfterPricing += Never;
+        try { await service.RecomputePricingAsync(stop.Token); }
+        finally { service.AfterPricing -= Throws; service.AfterPricing -= Slow; service.AfterPricing -= Last; service.AfterPricing -= Never; }
+        Equal("what runs after pricing goes in turn, and stops when stopping", "slow done, last", string.Join(", ", told));
+
         var prices = await world.ReadAsync(db => db.ContractPrices.AsNoTracking().ToListAsync());
         var bpcs = await world.ReadAsync(db => db.ContractBpcPrices.AsNoTracking().OrderBy(b => b.Me).ToListAsync());
         Check("items: only the one with a price now or in the period", prices.Select(p => p.TypeId).SequenceEqual([Item]), string.Join(", ", prices.Select(p => p.TypeId)));

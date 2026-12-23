@@ -239,7 +239,14 @@ static class BuildCostChecks
             });
             // Two at once, as a changed rate during a market refresh would: one waits for the other.
             var svc = w.Get<BuildCostService>();
+            // And what follows each is done before the next thing starts: a slow one, one that fails, a last one.
+            var told = new List<string>();
+            svc.AfterRecalculate += async _ => { told.Add("slow"); await Task.Delay(200); told.Add("slow done"); };
+            svc.AfterRecalculate += _ => { told.Add("fails"); throw new InvalidOperationException("made-up failure after recalculating"); };
+            svc.AfterRecalculate += _ => { told.Add("last"); return Task.CompletedTask; };
             await Task.WhenAll(svc.RecalculateAllAsync(), svc.RecalculateAllAsync());
+            string[] turn = ["slow", "slow done", "fails", "last"];
+            Check($"hauling at {rate}: what follows runs in turn, for one recalculation and then the other", told.SequenceEqual([.. turn, .. turn]), string.Join(", ", told));
             var part = (await CostsAsync(w))[Map.Part];
             Check($"hauling at {rate}: the component is {(bought ? "bought delivered" : "built")}",
                   part.Bought == bought && (bought ? part.TotalCost == 110m : part.TotalCost == 115.12m), $"{part.Bought} {part.TotalCost}");

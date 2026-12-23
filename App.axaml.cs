@@ -619,8 +619,7 @@ public class App : Application
             marketPricing.AfterRefresh        = ct => buildCostService.RunAfterMarketRefreshAsync(ct);
             // Fill price gaps first, work out what everything reprocesses to at those prices, then
             // snapshot today's per-type prices (market, build and reprocessing now final). One
-            // handler, in that order: the event is a multicast delegate, and separate handlers
-            // would run side by side with only the last one awaited.
+            // handler, so a failure in one step stops those that build on it.
             buildCostService.AfterRecalculate += async ct =>
             {
                 await marketPricing.FillAllGapsAsync(ct);
@@ -629,8 +628,8 @@ public class App : Application
             };
 
             // LP values are priced off the market, so they follow the same trigger as build
-            // costs — and run after the gap fill above, so they see final prices rather than
-            // the holes it just closed.
+            // costs — and run after the gap fill above (FollowUps runs subscribers in turn), so
+            // they see final prices rather than the holes it just closed.
             var lpValues = Services.GetRequiredService<LpValueService>();
             buildCostService.AfterRecalculate += ct => lpValues.RecalculateAsync(ct);
 

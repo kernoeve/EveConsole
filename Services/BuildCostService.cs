@@ -1196,11 +1196,8 @@ public class BuildCostService
         handle.Complete(true, results.Count, $"{results.Count:N0} items");
         StatusText = string.Format(SettingsText.BuildCostUpdated, DateTimeOffset.Now, results.Count);
 
-        if (AfterRecalculate is not null)
-        {
-            try { await AfterRecalculate(ct); }
-            catch (Exception ex) { _errorLogger.Log("BuildCostService", "AfterRecalculate", ex); }
-        }
+        // Still within this recalculation's turn, so the next one can't start while these write.
+        await FollowUps.RunAsync(AfterRecalculate, ex => _errorLogger.Log("BuildCostService", "AfterRecalculate", ex), ct);
     }
 
     // ── ESI JSON DTOs ─────────────────────────────────────────────────────────
