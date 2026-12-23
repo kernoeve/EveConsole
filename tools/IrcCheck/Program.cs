@@ -423,7 +423,9 @@ try
     // A netsplit's QUITs come in a batch, and are live: people leave the list.
     fake.Push(":Carol!c@h JOIN #fleet");
     await irc.JoinChannelAsync(session, "#fleet", "", null);
-    await Wait(() => session.ChannelOf("#fleet")?.Members.ContainsKey("carol") == true);
+    // ⚠️ Until the server's own list is in (Bob comes only with that): her JOIN alone puts Carol on the list, and a list
+    // that came after her QUIT would put her back.
+    Check("back in the channel, with who is there", await Wait(() => session.ChannelOf("#fleet")?.Members is { } there && there.ContainsKey("bob") && there.ContainsKey("carol")));
     fake.Push(":fake.server BATCH +ns netsplit a.server b.server");
     fake.Push("@batch=ns :Carol!c@h QUIT :a.server b.server");
     fake.Push(":fake.server BATCH -ns");
