@@ -4211,10 +4211,6 @@ The application will restart.</value>
     <value>Fetching build info…</value>
     <comment>Settings → SDE import progress detail: asking CCP which SDE build is the latest.</comment>
   </data>
-  <data name="SdeCreatingSchema" xml:space="preserve">
-    <value>Creating schema…</value>
-    <comment>Settings → SDE import progress detail: making sure the SDE tables exist.</comment>
-  </data>
   <data name="SdeReadingRowCounts" xml:space="preserve">
     <value>Reading current row counts…</value>
     <comment>Settings → SDE import progress detail: counting the rows held now, to compare after the import.</comment>
@@ -4518,10 +4514,6 @@ The application will restart.</value>
   <data name="HoboIncompatible" xml:space="preserve">
     <value>EVE Console needs to be updated before it can refresh the Hoboleaks data. The following file(s) are no longer published in the Hoboleaks manifest: {0}. Your existing Hoboleaks data has NOT been cleared.</value>
     <comment>Settings → SDE → Hoboleaks, after "⚠ Update required — ". {0} is a list of file names. Hoboleaks is the name of a website.</comment>
-  </data>
-  <data name="HoboCreatingSchema" xml:space="preserve">
-    <value>Creating Hobo schema…</value>
-    <comment>Settings → SDE → Hoboleaks import progress detail. Hobo is short for Hoboleaks, a website.</comment>
   </data>
   <data name="HoboReadingManifest" xml:space="preserve">
     <value>Reading the Hoboleaks manifest…</value>

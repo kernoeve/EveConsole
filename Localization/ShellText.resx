@@ -810,7 +810,7 @@ Update the client running the background processes to {1}, or close it and start
     <comment>Heading of the dialog shown with VersionMismatchWorkerBehind, before the app stops.</comment>
   </data>
   <data name="SchemaBehindWorker" xml:space="preserve">
-    <value>This build expects tables the database does not have yet: {0}.
+    <value>This build expects changes the database does not have yet: {0}.
 
 Another client is running the background processes, and only that client may change the schema. Update it to this build, or close it and start this one first so that it takes over and adds them.</value>
     <comment>Shown before the app stops: a client that may not change the schema found tables missing. {0} = the missing tables' names.</comment>
@@ -872,6 +872,37 @@ Upgrade it and start? No closes EVE Console and leaves the database as it is.</v
   <data name="SplashFinalizingSchema" xml:space="preserve">
     <value>Finalizing schema…</value>
     <comment>Splash screen, a startup step: the last database changes.</comment>
+  </data>
+  <data name="SplashUpgradingDatabase" xml:space="preserve">
+    <value>Upgrading the database…</value>
+  </data>
+  <data name="SplashBackingUpDatabase" xml:space="preserve">
+    <value>Backing up the database before upgrading it…</value>
+  </data>
+  <data name="SplashWaitingForUpgrade" xml:space="preserve">
+    <value>Waiting — another client is upgrading the database</value>
+    <comment>Shown while another client, on the same server, is changing the database for this version.</comment>
+  </data>
+  <data name="DatabaseInUseElsewhere" xml:space="preserve">
+    <value>Another EVE Console has this database open and may be upgrading it. Close it, then start this one again.</value>
+    <comment>The reason given in UpgradeFailed when another process holds the SQLite file.</comment>
+  </data>
+  <data name="UpgradeFailedHeading" xml:space="preserve">
+    <value>The database could not be upgraded</value>
+    <comment>Heading of the dialog shown with UpgradeFailed, before the app stops.</comment>
+  </data>
+  <data name="UpgradeFailed" xml:space="preserve">
+    <value>EVE Console {0} cannot start until the database has been upgraded, and that did not work:
+
+{1}
+
+The step that failed was undone, so nothing is left half finished. Start EVE Console again to try once more. If it keeps failing, please report it together with this message.</value>
+    <comment>{0}: this version. {1}: what went wrong, from the database, often in English.</comment>
+  </data>
+  <data name="UpgradeFailedBackup" xml:space="preserve">
+    <value>A copy of the database from before the upgrade is here:
+{0}</value>
+    <comment>Added below UpgradeFailed when a copy was made. {0}: the path of the file.</comment>
   </data>
   <data name="SplashLoadingSettings" xml:space="preserve">
     <value>Loading settings…</value>

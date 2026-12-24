@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\EveConsole.csproj" />
+    <None Include="databases\*.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>

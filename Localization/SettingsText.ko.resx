@@ -3184,9 +3184,6 @@ SQLite 데이터베이스는 읽기만 하고 변경하지 않습니다. 데이�
   <data name="SdeFetchingBuildInfo" xml:space="preserve">
     <value>빌드 정보 가져오는 중…</value>
   </data>
-  <data name="SdeCreatingSchema" xml:space="preserve">
-    <value>스키마 생성 중…</value>
-  </data>
   <data name="SdeReadingRowCounts" xml:space="preserve">
     <value>현재 행 수 읽는 중…</value>
   </data>
@@ -3414,9 +3411,6 @@ SQLite 데이터베이스는 읽기만 하고 변경하지 않습니다. 데이�
   </data>
   <data name="HoboIncompatible" xml:space="preserve">
     <value>Hoboleaks 데이터를 새로고침하려면 먼저 EVE Console을 업데이트해야 합니다. 다음 파일이 더 이상 Hoboleaks 매니페스트에 게시되지 않습니다: {0}. 기존 Hoboleaks 데이터는 지워지지 않았습니다.</value>
-  </data>
-  <data name="HoboCreatingSchema" xml:space="preserve">
-    <value>Hobo 스키마 생성 중…</value>
   </data>
   <data name="HoboReadingManifest" xml:space="preserve">
     <value>Hoboleaks 매니페스트 읽는 중…</value>

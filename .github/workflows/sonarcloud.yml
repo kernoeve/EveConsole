@@ -128,7 +128,7 @@ jobs:
       # screens opened and used) and EsiPollingCheck (that App polling a made-up ESI). The PostgreSQL checks need a server and stay in pr-build.yml's
       # linux job.
       COVERAGE_CHECKS: >-
-        FreshInstallCheck UpgradeCheck AgentContextCheck AgentStreamCheck WebThemesCheck
+        UpgradeCheck AgentContextCheck AgentStreamCheck WebThemesCheck
         PiEngineCheck StructureTaskCheck BattleReportCheck LinkedCharactersCheck SlackRichCheck
         ClientLayoutCheck JabberCheck MumbleCheck IrcCheck IntelCheck SdeUndoCheck StartupSmoke
         LogisticsGeneratorCheck IndustryCheck UiCheck EsiPollingCheck SdeImportCheck AgentCheck StoreCheck AlarmCheck MapCheck FittingCheck ServicesCheck
@@ -136,8 +136,7 @@ jobs:
       run:
         shell: pwsh
     steps:
-      # ⚠️ fetch-depth: 0 for both readers of history: SonarQube Cloud (blame, new code) and the
-      # upgrade check, which reads earlier releases' schema out of their tags.
+      # ⚠️ fetch-depth: 0 for SonarQube Cloud, which reads history (blame, new code).
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -300,7 +299,8 @@ jobs:
         run: |
           $coverage = Join-Path $env:RUNNER_TEMP 'coverage/coverage.xml'
           $coverageLinux = Join-Path $env:RUNNER_TEMP 'coverage/coverage-linux.xml'
-          $exclusions = 'tools/**,tests/**,**/obj/**,**/bin/**,**/*.g.cs,**/*.Designer.cs,media/**,packaging/**'
+          # Data/Migrations is generated, and Data/Legacy is the schema's old patches, which are never edited.
+          $exclusions = 'Data/Migrations/**,Data/Legacy/**,tools/**,tests/**,**/obj/**,**/bin/**,**/*.g.cs,**/*.Designer.cs,media/**,packaging/**'
           # The app version, so "new code" (what the quality gate judges) is what changed since the
           # version last moved; with none sent it was everything since the first analysis.
           $version = ([xml](Get-Content EveConsole.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1

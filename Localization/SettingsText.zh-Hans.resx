@@ -3184,9 +3184,6 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   <data name="SdeFetchingBuildInfo" xml:space="preserve">
     <value>正在获取版本信息…</value>
   </data>
-  <data name="SdeCreatingSchema" xml:space="preserve">
-    <value>正在创建表结构…</value>
-  </data>
   <data name="SdeReadingRowCounts" xml:space="preserve">
     <value>正在读取当前行数…</value>
   </data>
@@ -3414,9 +3411,6 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   </data>
   <data name="HoboIncompatible" xml:space="preserve">
     <value>EVE Console 需要先更新，才能刷新 Hoboleaks 数据。Hoboleaks 清单中已不再发布以下文件：{0}。你现有的 Hoboleaks 数据并未被清除。</value>
-  </data>
-  <data name="HoboCreatingSchema" xml:space="preserve">
-    <value>正在创建 Hoboleaks 表结构…</value>
   </data>
   <data name="HoboReadingManifest" xml:space="preserve">
     <value>正在读取 Hoboleaks 清单…</value>

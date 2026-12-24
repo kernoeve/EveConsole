@@ -1,61 +1,24 @@
 using Microsoft.EntityFrameworkCore;
 
-namespace EveConsole.Data;
+namespace EveConsole.Data.Legacy;
 
 /// <summary>
-/// Everything a PostgreSQL database needs beyond what <c>EnsureCreated</c> builds from the model.
+/// ⛔ FROZEN. How a PostgreSQL database was brought up to date before there were migrations, up to
+/// 0.9.20: the same job as <see cref="LegacySqliteSchema"/>, in that engine's spelling.
 ///
-/// <para>The SQLite path in App.axaml.cs is nearly 2,400 lines, and almost none of it applies
-/// here. Of its 158 <c>CREATE TABLE</c> statements, 156 duplicate an entity EF has already
-/// created — they are dead code on any fresh database, and its 116 <c>ALTER TABLE</c> patches
-/// exist to carry old SQLite files forward. A server created today starts at the current schema
-/// and has no history to catch up on.</para>
-///
-/// <para>⚠️ It could not simply be run anyway: 47 of those statements use <c>AUTOINCREMENT</c>,
-/// which PostgreSQL rejects at parse time even under <c>IF NOT EXISTS</c>, so a table already
-/// present would still fail. What remains below is the part that is genuinely load-bearing.</para>
-///
-/// <para>⚠️ This file and the SQLite block have to be kept in step by hand: a new index or seed
-/// row added there and not here works for every existing user and silently does not exist for
-/// Postgres ones. <c>tools/PgSchemaCheck</c> compares the two index lists and fails on drift,
-/// which covers the case that is easiest to forget.</para>
+/// <para>It runs once more, on a database from before the baseline migration, and never again.
+/// Nothing is ever added to this file. A schema change is a migration: see "Schema changes" in
+/// CONTRIBUTING.md.</para>
 /// </summary>
-public static class PostgresSchema
+internal static class LegacyPostgresSchema
 {
-    /// <param name="includeSeeds">
-    /// ⚠️ False when the database is about to receive a copy of an existing one. The seeds
-    /// write fixed primary keys — MarketPricingConfigs 1 and 2, AlertSettings 1 — and the
-    /// copy then carries the same keys across, so seeding first turns the migration into a
-    /// duplicate-key failure partway through. The rows arrive with the data instead, and the
-    /// next ordinary start seeds anything genuinely absent, every seed being written to no-op
-    /// when its table is already populated.
-    /// </param>
-    public static void Apply(
-        AppDbContext db,
-        IProgress<(double Pct, string Status)>? progress = null,
-        bool includeSeeds = true)
+    public static void Apply(AppDbContext db)
     {
-        progress?.Report((30, "Preparing database…"));
-        foreach (var sql in Tables)  db.Database.ExecuteSqlRaw(sql);
-
-        progress?.Report((55, "Building indexes…"));
-        foreach (var sql in Indexes) db.Database.ExecuteSqlRaw(sql);
-
-        if (!includeSeeds) return;
-
-        progress?.Report((75, "Writing defaults…"));
-        foreach (var sql in Seeds)   db.Database.ExecuteSqlRaw(sql);
+        foreach (var sql in Tables)      db.Database.ExecuteSqlRaw(sql);
+        foreach (var sql in Indexes)     db.Database.ExecuteSqlRaw(sql);
+        foreach (var sql in LateColumns) db.Database.ExecuteSqlRaw(sql);
     }
 
-    /// <summary>
-    /// Tables <c>EnsureCreated</c> will not add.
-    ///
-    /// <para>It builds a schema only into an empty database, so anything introduced after a
-    /// database first existed has to be spelled out here. Two of these are not entities at all —
-    /// single-row settings the UI writes directly with ADO, which the model has never known
-    /// about. The third is an ordinary entity that simply arrived later, and needs saying for
-    /// exactly the same reason.</para>
-    /// </summary>
     private static readonly string[] Tables =
     [
         // Saved chat and voice logins, encrypted: see SharedLogins, including for why not an entity.
@@ -2033,10 +1996,8 @@ public static class PostgresSchema
     /// <para>⚠️ These are not optional decoration. <c>IX_KillMailAttackers_Corp</c> is the
     /// difference between a corporation's Kills tab taking 1.7 seconds and taking over ten
     /// minutes; a Postgres install without it would look broken rather than slow.</para>
-    ///
-    /// <para>Public so the drift check can read the list rather than parse this file.</para>
     /// </summary>
-    public static readonly string[] Indexes =
+    private static readonly string[] Indexes =
     [
         // ⚠️ Here, not beside its table in Tables: the drift check reads this list, and an index
         // anywhere else is invisible to it — this one was reported missing while it existed.
@@ -2147,88 +2108,9 @@ public static class PostgresSchema
         """DROP INDEX IF EXISTS "IX_StructureFittings_StructureId_Band_SlotIndex" """,
     ];
 
-    /// <summary>
-    /// The rows a new install cannot start without: a market to price against, the settings row
-    /// every preferences screen reads, and the two opportunity filters.
-    ///
-    /// <para>⚠️ Every <c>1</c> and <c>0</c> from the SQLite originals that lands in a bool column
-    /// is written <c>true</c>/<c>false</c> here. SQLite stores a bool as INTEGER and accepts
-    /// either; PostgreSQL maps it to <c>boolean</c> and rejects the integer outright. Same reason
-    /// <c>INSERT OR IGNORE</c> becomes <c>ON CONFLICT DO NOTHING</c> — the SQLite spelling is not
-    /// SQL PostgreSQL will parse.</para>
-    ///
-    /// <para>The <c>WHERE NOT EXISTS</c> forms are left exactly as they are: they are already
-    /// portable, and they mean "seed only an empty table", which is not the same thing as
-    /// per-row conflict handling and must not be rewritten into it.</para>
-    ///
-    /// <para>⚠️ <c>NULL::bigint</c>, not a bare <c>NULL</c>. In an <c>INSERT … SELECT … UNION
-    /// ALL</c> PostgreSQL settles the union's column types before it ever looks at the target,
-    /// and an untyped NULL settles as <c>text</c> — so the insert fails with "column
-    /// StationFilter is of type bigint but expression is of type text". SQLite is dynamically
-    /// typed and never had an opinion. This was caught by applying the file to a real server;
-    /// no amount of reading it would have shown it.</para>
-    /// </summary>
-    private static readonly string[] Seeds =
+    /// <summary>Columns that were added after the seed rows, and so ran after them.</summary>
+    private static readonly string[] LateColumns =
     [
-        """
-        INSERT INTO "PriceHistoryRegions" ("RegionId", "RegionName")
-        SELECT 10000002, 'The Forge' WHERE NOT EXISTS (SELECT 1 FROM "PriceHistoryRegions")
-        UNION ALL
-        SELECT 10000043, 'Domain'    WHERE NOT EXISTS (SELECT 1 FROM "PriceHistoryRegions")
-        """,
-        """
-        INSERT INTO "MarketPricingConfigs"
-            ("Method", "LocationName", "LocationId", "PriceType", "IsEnabled", "SortOrder", "LastStatus", "StationFilter", "UsePercentileFilter", "PercentilePercent")
-        SELECT 'Region', 'The Forge', 10000002, 'Midpoint', true, 0, '', NULL::bigint, true, 1.0
-        WHERE NOT EXISTS (SELECT 1 FROM "MarketPricingConfigs")
-        UNION ALL
-        SELECT 'Region', 'Domain',    10000043, 'Midpoint', true, 1, '', NULL::bigint, true, 1.0
-        WHERE NOT EXISTS (SELECT 1 FROM "MarketPricingConfigs")
-        """,
-        """
-        INSERT INTO "MarketDefaultSettings"
-            ("Id", "AssetValueConfigId", "AssetValuePriceType", "ManufacturingConfigId", "ManufacturingPriceType",
-             "MissingPriceMarkupPct", "FilterLowballBuyOrders", "LowballBuyOrderThresholdPct",
-             "PurchaseWhenCheaper", "PurchaseThresholdPct",
-             "ContractAverageDays", "ContractCheckEnabled", "ContractCheckPct",
-             "ContractMinCountEnabled", "ContractMinCount",
-             "NetWorthBuildCapEnabled", "NetWorthBuildCapPct", "AcquisitionDays",
-             "IgnoreContractPrices")
-        SELECT 1,
-               (SELECT "Id" FROM "MarketPricingConfigs" WHERE "LocationId" = 10000002 LIMIT 1), 'Sell',
-               (SELECT "Id" FROM "MarketPricingConfigs" WHERE "LocationId" = 10000002 LIMIT 1), 'Sell',
-               15.0, true, 10.0,
-               false, 100.0,
-               30, true, 50.0,
-               true, 3,
-               true, 50.0, 30,
-               false
-        WHERE NOT EXISTS (SELECT 1 FROM "MarketDefaultSettings")
-        """,
-        """
-        INSERT INTO "AlertSettings"
-            ("Id", "SkillQueueEmpty", "SkillQueuePaused", "SkillQueueEmptyInDays", "SkillQueueEmptyDays",
-             "AssetSafety", "InactiveStandingProjects", "StandingBuyOrdersAttention", "UnriggedIndustryJobs", "IndustryJobsReady",
-             "OutstandingContracts", "ExpiringContracts",
-             "PiExtractors", "PiStorage", "PiInputs", "PiFreeSlots", "PiStaleData", "UnreadMail",
-             "StructureFuel", "StructureFuelDays", "StructureAttacked", "StructureFitMissing", "StructureFitWrong",
-             "StructureAmmoLow", "StructureAmmoPct", "StructureFightersLow", "StructureFightersPct",
-             "DenAnarchy", "DenAnarchyLevel", "DenAttacked", "DenNewMto")
-        VALUES (1, true, true, true, 30, true, true, true, true, true, true, true, true, true, true, true, true, true,
-                true, 3, true, true, true, true, 50, true, 50,
-                true, 3, true, true)
-        ON CONFLICT DO NOTHING
-        """,
-        """
-        INSERT INTO "TradeOpportunitiesSettings" ("Id", "ExcludedMarketGroupIds")
-        VALUES (1, '2,1954,1659,1396,150,19')
-        ON CONFLICT DO NOTHING
-        """,
-        """
-        INSERT INTO "IndustryOpportunitiesSettings" ("Id", "ExcludedMarketGroupIds")
-        VALUES (1, '')
-        ON CONFLICT DO NOTHING
-        """,
         // Groups an item must be in to be listed; empty for every group. Mirrored in App.axaml.cs.
         """
         ALTER TABLE "IndustryOpportunitiesSettings" ADD COLUMN IF NOT EXISTS "IncludedMarketGroupIds" TEXT NOT NULL DEFAULT ''

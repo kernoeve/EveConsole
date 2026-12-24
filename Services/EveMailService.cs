@@ -40,90 +40,6 @@ public sealed record EveMailResolvedRecipient(
 public class EveMailService(
     IDbContextFactory<AppDbContext> dbFactory, EsiClient esi, MailBudget budget, AppErrorLogger errorLogger)
 {
-    // Uses raw ADO.NET so table creation is completely independent of EF's connection lifecycle.
-    // Idempotent (CREATE TABLE IF NOT EXISTS) but only worth running once per process — the tables
-    // don't disappear between polls, so every FetchHeaders/query would otherwise re-run the DDL.
-    private static bool _tablesEnsured;
-    private static readonly SemaphoreSlim _ensureGate = new(1, 1);
-
-    private async Task EnsureTablesAsync(AppDbContext db)
-    {
-        if (_tablesEnsured) return;
-
-        // ⚠️ SQLite only. All four of these tables are in the EF model, so EnsureCreated has
-        // already built them on a server — and this DDL could not run there in any case:
-        // AUTOINCREMENT is SQLite's spelling, and PostgreSQL rejects it at parse time even inside
-        // CREATE TABLE IF NOT EXISTS, so an existing table does not save it. Unguarded it threw on
-        // every mail poll: 49 failures an hour in the error log, one per character per cycle, all
-        // of them noise around a table that was already there.
-        if (DbEngine.IsPostgres) { _tablesEnsured = true; return; }
-
-        await _ensureGate.WaitAsync();
-        try
-        {
-        if (_tablesEnsured) return;
-        var connStr = db.Database.GetConnectionString() ?? "(null)";
-        using var conn = AppDb.Connect();
-        await conn.OpenAsync();
-
-        string[] ddl =
-        [
-            """
-            CREATE TABLE IF NOT EXISTS "EsiMailHeaders" (
-                "MailId"       INTEGER NOT NULL,
-                "CharacterId"  INTEGER NOT NULL,
-                "FromId"       INTEGER NOT NULL DEFAULT 0,
-                "FromName"     TEXT    NOT NULL DEFAULT '',
-                "Subject"      TEXT    NOT NULL DEFAULT '',
-                "Timestamp"    TEXT    NOT NULL DEFAULT '',
-                "IsRead"       INTEGER NOT NULL DEFAULT 0,
-                "Labels"       TEXT    NOT NULL DEFAULT '',
-                "BodyFetched"  INTEGER NOT NULL DEFAULT 0,
-                PRIMARY KEY ("MailId", "CharacterId")
-            )
-            """,
-            """
-            CREATE TABLE IF NOT EXISTS "EsiMailBodies" (
-                "MailId" INTEGER NOT NULL PRIMARY KEY,
-                "Body"   TEXT    NOT NULL DEFAULT ''
-            )
-            """,
-            """
-            CREATE TABLE IF NOT EXISTS "EsiMailRecipients" (
-                "Id"            INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
-                "MailId"        INTEGER NOT NULL,
-                "RecipientId"   INTEGER NOT NULL DEFAULT 0,
-                "RecipientType" TEXT    NOT NULL DEFAULT '',
-                "RecipientName" TEXT    NOT NULL DEFAULT ''
-            )
-            """,
-            """
-            CREATE TABLE IF NOT EXISTS "EsiMailLabels" (
-                "CharacterId"  INTEGER NOT NULL,
-                "LabelId"      INTEGER NOT NULL,
-                "Name"         TEXT    NOT NULL DEFAULT '',
-                "Color"        TEXT    NOT NULL DEFAULT '',
-                "UnreadCount"  INTEGER NOT NULL DEFAULT 0,
-                PRIMARY KEY ("CharacterId", "LabelId")
-            )
-            """,
-        ];
-
-        foreach (var sql in ddl)
-        {
-            using var cmd = conn.Command(sql);
-            await cmd.ExecuteNonQueryAsync();
-        }
-        _tablesEnsured = true;
-        }
-        catch (Exception ex)
-        {
-            errorLogger.Log("EveMailService", "EnsureTablesAsync", ex);
-            throw;
-        }
-        finally { _ensureGate.Release(); }
-    }
-
     // ── Header & label polling (called by EsiPollingService) ─────────────────
 
     public async Task<PollingResult> FetchHeadersAsync(long charId, AppDbContext db, CancellationToken ct)
@@ -132,7 +48,6 @@ public class EveMailService(
         // a person's mail must keep syncing, and if anything has to give way it is the shop.
         budget.Spend(charId);
 
-        await EnsureTablesAsync(db);
         var r = await esi.ExecuteAuthAsync<List<EsiMailListEntry>>(
             charId, $"characters/{charId}/mail/", ct);
         if (!r.IsSuccess) return FromResult(r);
@@ -393,7 +308,6 @@ public class EveMailService(
         long? charId, List<long>? charIds = null, int? labelFilter = null, CancellationToken ct = default)
     {
         using var db = dbFactory.CreateDbContext();
-        await EnsureTablesAsync(db);
 
         IQueryable<EveMailHeader> q = charId.HasValue
             ? db.EsiMailHeaders.Where(h => h.CharacterId == charId.Value)

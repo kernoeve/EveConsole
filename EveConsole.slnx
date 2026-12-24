@@ -13,7 +13,6 @@
     <Project Path="tools/FakeEsi/FakeEsi.csproj" />
     <Project Path="tools/FakeVoice/FakeVoice.csproj" />
     <Project Path="tools/FittingCheck/FittingCheck.csproj" />
-    <Project Path="tools/FreshInstallCheck/FreshInstallCheck.csproj" />
     <Project Path="tools/gridsim/gridsim.csproj" />
     <Project Path="tools/IndustryCheck/IndustryCheck.csproj" />
     <Project Path="tools/IntelCheck/IntelCheck.csproj" />
@@ -26,7 +25,6 @@
     <Project Path="tools/MapCheck/MapCheck.csproj" />
     <Project Path="tools/MumbleCheck/MumbleCheck.csproj" />
     <Project Path="tools/NoticesCheck/NoticesCheck.csproj" />
-    <Project Path="tools/PgSchemaCheck/PgSchemaCheck.csproj" />
     <Project Path="tools/PgSqlCheck/PgSqlCheck.csproj" />
     <Project Path="tools/PiEngineCheck/PiEngineCheck.csproj" />
     <Project Path="tools/SdeImportCheck/SdeImportCheck.csproj" />

@@ -645,7 +645,7 @@ Aktualisieren Sie den Client mit den Hintergrundprozessen auf {1}, oder schließ
     <value>Diese Version passt nicht zur Datenbank</value>
   </data>
   <data name="SchemaBehindWorker" xml:space="preserve">
-    <value>Dieser Build erwartet Tabellen, die die Datenbank noch nicht hat: {0}.
+    <value>Dieser Build erwartet Änderungen, die in der Datenbank noch fehlen: {0}.
 
 Ein anderer Client führt die Hintergrundprozesse aus, und nur dieser Client darf das Schema ändern. Aktualisiere ihn auf diesen Build, oder schließe ihn und starte diesen zuerst, damit er übernimmt und sie anlegt.</value>
   </data>
@@ -693,6 +693,32 @@ Aktualisieren und starten? Nein schließt EVE Console und lässt die Datenbank u
   </data>
   <data name="SplashFinalizingSchema" xml:space="preserve">
     <value>Schema wird abgeschlossen…</value>
+  </data>
+  <data name="SplashUpgradingDatabase" xml:space="preserve">
+    <value>Datenbank wird aktualisiert…</value>
+  </data>
+  <data name="SplashBackingUpDatabase" xml:space="preserve">
+    <value>Datenbank wird vor der Aktualisierung gesichert…</value>
+  </data>
+  <data name="SplashWaitingForUpgrade" xml:space="preserve">
+    <value>Warten – ein anderer Client aktualisiert die Datenbank</value>
+  </data>
+  <data name="DatabaseInUseElsewhere" xml:space="preserve">
+    <value>Ein anderes EVE Console hat diese Datenbank geöffnet und aktualisiert sie möglicherweise gerade. Schließe es und starte dieses erneut.</value>
+  </data>
+  <data name="UpgradeFailedHeading" xml:space="preserve">
+    <value>Die Datenbank konnte nicht aktualisiert werden</value>
+  </data>
+  <data name="UpgradeFailed" xml:space="preserve">
+    <value>EVE Console {0} kann erst starten, wenn die Datenbank aktualisiert ist, und das hat nicht funktioniert:
+
+{1}
+
+Der fehlgeschlagene Schritt wurde rückgängig gemacht, es ist also nichts halb fertig geblieben. Starte EVE Console erneut, um es noch einmal zu versuchen. Wenn es weiterhin fehlschlägt, melde es bitte zusammen mit dieser Meldung.</value>
+  </data>
+  <data name="UpgradeFailedBackup" xml:space="preserve">
+    <value>Eine Kopie der Datenbank von vor der Aktualisierung liegt hier:
+{0}</value>
   </data>
   <data name="SplashLoadingSettings" xml:space="preserve">
     <value>Einstellungen werden geladen…</value>

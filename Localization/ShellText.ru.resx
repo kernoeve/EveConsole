@@ -657,7 +657,7 @@ PID: {2}
     <value>Эта сборка не соответствует базе данных</value>
   </data>
   <data name="SchemaBehindWorker" xml:space="preserve">
-    <value>Этой сборке нужны таблицы, которых в базе данных ещё нет: {0}.
+    <value>Этой сборке нужны изменения, которых в базе данных ещё нет: {0}.
 
 Фоновые процессы выполняет другой клиент, и только он может менять схему. Обновите его до этой сборки или закройте его и запустите сначала этот клиент, чтобы он взял работу на себя и добавил их.</value>
   </data>
@@ -705,6 +705,32 @@ PID: {2}
   </data>
   <data name="SplashFinalizingSchema" xml:space="preserve">
     <value>Завершение обновления схемы…</value>
+  </data>
+  <data name="SplashUpgradingDatabase" xml:space="preserve">
+    <value>Обновление базы данных…</value>
+  </data>
+  <data name="SplashBackingUpDatabase" xml:space="preserve">
+    <value>Резервное копирование базы данных перед обновлением…</value>
+  </data>
+  <data name="SplashWaitingForUpgrade" xml:space="preserve">
+    <value>Ожидание — базу данных обновляет другой клиент</value>
+  </data>
+  <data name="DatabaseInUseElsewhere" xml:space="preserve">
+    <value>Эта база данных открыта в другом EVE Console, и, возможно, он её обновляет. Закройте его и запустите этот снова.</value>
+  </data>
+  <data name="UpgradeFailedHeading" xml:space="preserve">
+    <value>Не удалось обновить базу данных</value>
+  </data>
+  <data name="UpgradeFailed" xml:space="preserve">
+    <value>EVE Console {0} не может запуститься, пока база данных не обновлена, а обновить её не удалось:
+
+{1}
+
+Неудавшийся шаг отменён, поэтому ничего не осталось сделанным наполовину. Запустите EVE Console ещё раз, чтобы повторить попытку. Если ошибка повторится, сообщите о ней, приложив это сообщение.</value>
+  </data>
+  <data name="UpgradeFailedBackup" xml:space="preserve">
+    <value>Копия базы данных, сделанная до обновления, находится здесь:
+{0}</value>
   </data>
   <data name="SplashLoadingSettings" xml:space="preserve">
     <value>Загрузка настроек…</value>

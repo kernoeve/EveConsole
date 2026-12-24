@@ -3,8 +3,7 @@ namespace EveConsole.Models;
 /// <summary>
 /// A saved layout: its name, and as JSON the shape it gives a monitor (see
 /// Services.ClientLayouts.LayoutArea). It holds no monitors or characters, so one layout can be
-/// used on several monitors, or on another desktop. Mirrored by hand in App.axaml.cs (SQLite) and
-/// PostgresSchema.
+/// used on several monitors, or on another desktop.
 /// </summary>
 public class ClientLayout
 {

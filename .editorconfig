@@ -39,3 +39,7 @@ dotnet_diagnostic.CA1859.severity = none
 # audio and window interop, the app's crash-prone area, moved one at a time by hand.
 dotnet_diagnostic.SYSLIB1054.severity = none
 dotnet_diagnostic.SYSLIB1096.severity = none
+
+# Written by "dotnet ef migrations add", and not edited afterwards.
+[Data/Migrations/{Sqlite,Postgres}/*.cs]
+generated_code = true

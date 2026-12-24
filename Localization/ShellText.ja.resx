@@ -639,7 +639,7 @@ PID：{2}
     <value>このビルドはデータベースと一致しません</value>
   </data>
   <data name="SchemaBehindWorker" xml:space="preserve">
-    <value>このビルドには、データベースにまだないテーブルが必要です：{0}。
+    <value>このビルドには、データベースにまだ加えられていない変更が必要です：{0}。
 
 別のクライアントがバックグラウンド処理を実行しており、スキーマを変更できるのはそのクライアントだけです。そのクライアントをこのビルドに更新するか、閉じてからこちらを先に起動し、こちらが引き継いでテーブルを追加できるようにしてください。</value>
   </data>
@@ -687,6 +687,32 @@ PID：{2}
   </data>
   <data name="SplashFinalizingSchema" xml:space="preserve">
     <value>スキーマの最終処理中…</value>
+  </data>
+  <data name="SplashUpgradingDatabase" xml:space="preserve">
+    <value>データベースをアップグレード中…</value>
+  </data>
+  <data name="SplashBackingUpDatabase" xml:space="preserve">
+    <value>アップグレード前にデータベースをバックアップ中…</value>
+  </data>
+  <data name="SplashWaitingForUpgrade" xml:space="preserve">
+    <value>待機中 — 別のクライアントがデータベースをアップグレードしています</value>
+  </data>
+  <data name="DatabaseInUseElsewhere" xml:space="preserve">
+    <value>別の EVE Console がこのデータベースを開いており、アップグレード中の可能性があります。そちらを閉じてから、もう一度起動してください。</value>
+  </data>
+  <data name="UpgradeFailedHeading" xml:space="preserve">
+    <value>データベースをアップグレードできませんでした</value>
+  </data>
+  <data name="UpgradeFailed" xml:space="preserve">
+    <value>EVE Console {0} はデータベースのアップグレードが終わるまで起動できませんが、アップグレードに失敗しました：
+
+{1}
+
+失敗した処理は取り消されたため、中途半端な状態は残っていません。EVE Console をもう一度起動して再試行してください。失敗が続く場合は、このメッセージを添えて報告してください。</value>
+  </data>
+  <data name="UpgradeFailedBackup" xml:space="preserve">
+    <value>アップグレード前のデータベースのコピーはこちらです：
+{0}</value>
   </data>
   <data name="SplashLoadingSettings" xml:space="preserve">
     <value>設定を読み込み中…</value>

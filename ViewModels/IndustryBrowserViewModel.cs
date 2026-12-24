@@ -204,7 +204,6 @@ public class IndustryBrowserViewModel : ReactiveObject
         _connectionString = connectionString;
         _facilityCheck    = facilityCheck;
         _invention        = invention;
-        EnsureSchema();
     }
 
     /// <summary>The copy an invention row's job makes on success, or null if it cannot be known.</summary>
@@ -534,20 +533,6 @@ public class IndustryBrowserViewModel : ReactiveObject
         NumberText.TryParse(s, out double v) ? v : double.MinValue;
 
     // ── Name resolution ───────────────────────────────────────────────────────
-
-    private void EnsureSchema()
-    {
-        using var conn = AppDb.Connect();
-        conn.Open();
-        using var cmd = conn.Command("""
-            CREATE TABLE IF NOT EXISTS "UniverseNames" (
-                "EntityId" INTEGER PRIMARY KEY,
-                "Name"     TEXT    NOT NULL DEFAULT '',
-                "Category" TEXT    NOT NULL DEFAULT ''
-            )
-            """);
-        cmd.ExecuteNonQuery();
-    }
 
     private async Task<bool> EnsureInstallerNamesAsync(List<long> ids, CancellationToken ct)
     {

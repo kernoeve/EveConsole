@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Npgsql;
+using EveConsole.Data;
 using EveConsole.Localization;
 
 namespace EveConsole.Services;
@@ -122,6 +123,7 @@ public static class PgRestoreService
 
             if (tables > 0)
             {
+                await DropTablesNotInAsync(exe, file, cs, ct);
                 var warnings = stderr.Split('\n').Count(l => l.Contains("error:", StringComparison.OrdinalIgnoreCase));
                 return new RestoreResult(true, true, warnings > 0
                     ? string.Format(SettingsText.PgRestoreDoneWithErrors, Path.GetFileName(file), tables, warnings)
@@ -136,6 +138,42 @@ public static class PgRestoreService
             return new RestoreResult(true, false, string.Format(SettingsText.PgRestoreFailed, ex.Message));
         }
     }
+
+    /// <summary>
+    /// Takes away the app's tables the dump knows nothing of. ⚠️ pg_restore only replaces what is in
+    /// the dump, so one from an older build leaves newer tables standing — the record of which
+    /// migrations have run among them, which would then say the old tables had been brought up to date
+    /// when they had not. Without them the next step of this same start upgrades the database as it
+    /// would any older one. Tables the app did not make are left alone.
+    /// </summary>
+    private static async Task DropTablesNotInAsync(string pgRestore, string file, string cs, CancellationToken ct)
+    {
+        var psi = new ProcessStartInfo(pgRestore)
+        {
+            RedirectStandardOutput = true,
+            UseShellExecute        = false,
+            CreateNoWindow         = true,
+        };
+        psi.ArgumentList.Add("--list");
+        psi.ArgumentList.Add(file);
+        using var proc = Process.Start(psi) ?? throw new InvalidOperationException(string.Format(SettingsText.PgCouldNotStart, pgRestore));
+        var inDump = TablesListed(await proc.StandardOutput.ReadToEndAsync(ct));
+        await proc.WaitForExitAsync(ct);
+        if (inDump.Count == 0) return;   // not a list this can read, so nothing it can say is missing
+
+        await using var conn = new NpgsqlConnection(cs);
+        await conn.OpenAsync(ct);
+        foreach (var table in DatabaseUpgrade.PostgresTables().Where(t => !inDump.Contains(t)))
+        {
+            await using var cmd = new NpgsqlCommand($"DROP TABLE IF EXISTS \"{table}\" CASCADE", conn); // NOSONAR - a table name from the app's own migrations
+            await cmd.ExecuteNonQueryAsync(ct);
+        }
+    }
+
+    /// <summary>The tables in <c>pg_restore --list</c>'s output: "215; 1259 16386 TABLE public Name owner".</summary>
+    internal static HashSet<string> TablesListed(string list) =>
+        [.. list.Split('\n').Select(l => l.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries))
+            .Where(w => w.Length >= 6 && !w[0].StartsWith(';') && w[3] == "TABLE" && w[4] != "DATA").Select(w => w[5])];
 
     private static async Task<long> CountTablesAsync(string cs, CancellationToken ct)
     {

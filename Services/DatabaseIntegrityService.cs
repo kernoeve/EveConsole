@@ -24,7 +24,7 @@ public static class DatabaseIntegrityService
     /// <summary>
     /// Whether the file at <paramref name="dbPath"/> can be opened and read as a database.
     ///
-    /// <para>A missing or empty file is <b>fine</b>: that is a first run, and EnsureCreated will
+    /// <para>A missing or empty file is <b>fine</b>: that is a first run, and the upgrade will
     /// build it. Only a file with content that SQLite refuses counts as damage.</para>
     ///
     /// <para>⚠️ Opening is not enough to prove it. SQLite defers reading the header until it has
@@ -60,7 +60,7 @@ public static class DatabaseIntegrityService
         catch (Exception ex)
         {
             // Anything else — a permission problem, a vanished mount — is equally a reason not to
-            // carry on into EnsureCreated, and equally worth showing rather than swallowing.
+            // carry on into the upgrade, and equally worth showing rather than swallowing.
             error = ex.Message;
             return false;
         }

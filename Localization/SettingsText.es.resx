@@ -3184,9 +3184,6 @@ La aplicación se reiniciará.</value>
   <data name="SdeFetchingBuildInfo" xml:space="preserve">
     <value>Obteniendo la información de la compilación…</value>
   </data>
-  <data name="SdeCreatingSchema" xml:space="preserve">
-    <value>Creando el esquema…</value>
-  </data>
   <data name="SdeReadingRowCounts" xml:space="preserve">
     <value>Leyendo los recuentos de filas actuales…</value>
   </data>
@@ -3414,9 +3411,6 @@ La aplicación se reiniciará.</value>
   </data>
   <data name="HoboIncompatible" xml:space="preserve">
     <value>Hay que actualizar EVE Console antes de que pueda actualizar los datos de Hoboleaks. Los siguientes archivos ya no se publican en el manifiesto de Hoboleaks: {0}. Tus datos de Hoboleaks existentes NO se han borrado.</value>
-  </data>
-  <data name="HoboCreatingSchema" xml:space="preserve">
-    <value>Creando el esquema de Hobo…</value>
   </data>
   <data name="HoboReadingManifest" xml:space="preserve">
     <value>Leyendo el manifiesto de Hoboleaks…</value>

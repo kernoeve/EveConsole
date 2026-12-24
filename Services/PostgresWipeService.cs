@@ -19,7 +19,7 @@ public readonly record struct WipeResult(int Tables, int Views, int Sequences)
 ///
 /// <para>Everything in the schema goes, not only the tables this application knows about. Dropping
 /// just the current model's tables sounds gentler and is worse: a table left behind by an older
-/// version survives, and the next <c>EnsureCreated</c> either trips over it or quietly builds
+/// version survives, and the next upgrade either trips over it or quietly builds
 /// around it. "Empty" is a state somebody can reason about; "empty except for whatever a previous
 /// release happened to create" is not.</para>
 /// </summary>
@@ -76,7 +76,7 @@ public static class PostgresWipeService
 
         // ⚠️ Whatever is left after the tables have gone. An identity column's sequence is owned
         // by its table and disappears with it, so this is only the orphans — but an orphan matters:
-        // it holds the name the next EnsureCreated wants for that column, and creation fails on
+        // it holds the name the next baseline wants for that column, and creation fails on
         // the collision rather than on anything that points at the real cause.
         var sequences = await Names(
             "SELECT sequence_name FROM information_schema.sequences WHERE sequence_schema = 'public'");

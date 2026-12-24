@@ -3184,9 +3184,6 @@ EVE Console сразу перезапустится, потому что баз�
   <data name="SdeFetchingBuildInfo" xml:space="preserve">
     <value>Получение сведений о сборке…</value>
   </data>
-  <data name="SdeCreatingSchema" xml:space="preserve">
-    <value>Создание схемы…</value>
-  </data>
   <data name="SdeReadingRowCounts" xml:space="preserve">
     <value>Подсчёт текущего числа строк…</value>
   </data>
@@ -3414,9 +3411,6 @@ EVE Console сразу перезапустится, потому что баз�
   </data>
   <data name="HoboIncompatible" xml:space="preserve">
     <value>EVE Console нужно обновить, прежде чем она сможет обновить данные Hoboleaks. Следующие файлы больше не публикуются в манифесте Hoboleaks: {0}. Имеющиеся данные Hoboleaks НЕ удалены.</value>
-  </data>
-  <data name="HoboCreatingSchema" xml:space="preserve">
-    <value>Создание схемы Hobo…</value>
   </data>
   <data name="HoboReadingManifest" xml:space="preserve">
     <value>Чтение манифеста Hoboleaks…</value>

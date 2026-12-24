@@ -639,7 +639,7 @@ PID：{2}
     <value>此版本与数据库不匹配</value>
   </data>
   <data name="SchemaBehindWorker" xml:space="preserve">
-    <value>此版本需要数据库中尚不存在的表：{0}。
+    <value>此版本需要数据库中尚未进行的更改：{0}。
 
 另一个客户端正在运行后台进程，只有该客户端可以更改数据库结构。请将其更新到此版本，或关闭它并先启动此客户端，以便由此客户端接管并添加这些表。</value>
   </data>
@@ -687,6 +687,32 @@ PID：{2}
   </data>
   <data name="SplashFinalizingSchema" xml:space="preserve">
     <value>正在完成数据库结构…</value>
+  </data>
+  <data name="SplashUpgradingDatabase" xml:space="preserve">
+    <value>正在升级数据库…</value>
+  </data>
+  <data name="SplashBackingUpDatabase" xml:space="preserve">
+    <value>升级前正在备份数据库…</value>
+  </data>
+  <data name="SplashWaitingForUpgrade" xml:space="preserve">
+    <value>正在等待——另一个客户端正在升级数据库</value>
+  </data>
+  <data name="DatabaseInUseElsewhere" xml:space="preserve">
+    <value>另一个 EVE Console 已打开此数据库，可能正在升级它。请将其关闭，然后重新启动本程序。</value>
+  </data>
+  <data name="UpgradeFailedHeading" xml:space="preserve">
+    <value>无法升级数据库</value>
+  </data>
+  <data name="UpgradeFailed" xml:space="preserve">
+    <value>数据库升级完成之前，EVE Console {0} 无法启动，而升级未能成功：
+
+{1}
+
+失败的步骤已撤销，没有留下未完成的更改。请重新启动 EVE Console 再试一次。如果仍然失败，请附上此消息进行报告。</value>
+  </data>
+  <data name="UpgradeFailedBackup" xml:space="preserve">
+    <value>升级前的数据库副本位于：
+{0}</value>
   </data>
   <data name="SplashLoadingSettings" xml:space="preserve">
     <value>正在加载设置…</value>

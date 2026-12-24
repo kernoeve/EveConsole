@@ -645,7 +645,7 @@ Actualiza a la versión {1} el cliente que ejecuta los procesos en segundo plano
     <value>Esta compilación no coincide con la base de datos</value>
   </data>
   <data name="SchemaBehindWorker" xml:space="preserve">
-    <value>Esta compilación espera tablas que la base de datos aún no tiene: {0}.
+    <value>Esta compilación espera cambios que la base de datos aún no tiene: {0}.
 
 Otro cliente está ejecutando los procesos en segundo plano, y solo ese cliente puede cambiar el esquema. Actualízalo a esta compilación, o ciérralo e inicia este primero para que tome el relevo y las añada.</value>
   </data>
@@ -693,6 +693,32 @@ Base de datos: {2}
   </data>
   <data name="SplashFinalizingSchema" xml:space="preserve">
     <value>Finalizando el esquema…</value>
+  </data>
+  <data name="SplashUpgradingDatabase" xml:space="preserve">
+    <value>Actualizando la base de datos…</value>
+  </data>
+  <data name="SplashBackingUpDatabase" xml:space="preserve">
+    <value>Haciendo una copia de seguridad de la base de datos antes de actualizarla…</value>
+  </data>
+  <data name="SplashWaitingForUpgrade" xml:space="preserve">
+    <value>Esperando — otro cliente está actualizando la base de datos</value>
+  </data>
+  <data name="DatabaseInUseElsewhere" xml:space="preserve">
+    <value>Otro EVE Console tiene abierta esta base de datos y puede que la esté actualizando. Ciérralo y vuelve a iniciar este.</value>
+  </data>
+  <data name="UpgradeFailedHeading" xml:space="preserve">
+    <value>No se pudo actualizar la base de datos</value>
+  </data>
+  <data name="UpgradeFailed" xml:space="preserve">
+    <value>EVE Console {0} no puede iniciarse hasta que se actualice la base de datos, y no se ha podido:
+
+{1}
+
+El paso que falló se ha deshecho, así que nada ha quedado a medias. Inicia EVE Console otra vez para volver a intentarlo. Si sigue fallando, comunícalo junto con este mensaje.</value>
+  </data>
+  <data name="UpgradeFailedBackup" xml:space="preserve">
+    <value>Aquí hay una copia de la base de datos anterior a la actualización:
+{0}</value>
   </data>
   <data name="SplashLoadingSettings" xml:space="preserve">
     <value>Cargando los ajustes…</value>
