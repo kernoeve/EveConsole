@@ -122,6 +122,11 @@ public class MaterialPurchaseGenerator(
         var inventionNeeds = canInvent
             ? await InventionNeedsAsync(db, ctx, demand, allPrints, owned, candidates, ct)
             : [];
+        // The copy runs those attempts take: no build has them, so they don't count as owned below.
+        var takenByInvention = inventionNeeds.Count > 0 && settings.IsSourceEnabled(InventionGenerator.SourceId)
+                            && await InventionService.LabAsync(db, parkId, InventionService.InventionCategory, ct) is { } lab
+            ? InventionService.SourceRunsTaken(inventionNeeds, allPrints.GroupBy(p => p.TypeId).ToDictionary(g => g.Key, g => g.ToList()), owned, lab.Site)
+            : [];
 
         // What the shelves want of each print, and what customer orders want of things no job
         // makes — prints, and items nothing manufactures. Neither is build demand, so neither
@@ -266,7 +271,7 @@ public class MaterialPurchaseGenerator(
         }
 
         var items = new List<WorklistItem>();
-        items.AddRange(PrintTasks(ctx, queue, allPrints, owned, treeNeed, inventable, inAssets, printMoves, shelfWant.Buy,
+        items.AddRange(PrintTasks(ctx, queue, allPrints, owned, takenByInvention, treeNeed, inventable, inAssets, printMoves, shelfWant.Buy,
                                   new MadePrints(shelfWant.Build, orderPrints, copyable, canCopy),
                                   buyAt, buyName, alt));
 
@@ -832,7 +837,7 @@ public class MaterialPurchaseGenerator(
     /// </summary>
     private static List<WorklistItem> PrintTasks(
         ProductionContext ctx, List<ProductionQueueEntry> queue,
-        List<BlueprintStock> allPrints, PrintOwnership owned,
+        List<BlueprintStock> allPrints, PrintOwnership owned, Dictionary<long, int> takenByInvention,
         Dictionary<int, (long Runs, string For)> treeNeed, HashSet<int> inventable,
         Dictionary<int, int> ownedInAssets, Dictionary<int, (long All, long InTransit)> printMoves, Dictionary<int, long> shelfWant,
         MadePrints made, long buyAt, string buyName, WorklistMarketAlt? alt)
@@ -888,7 +893,7 @@ public class MaterialPurchaseGenerator(
             // stocking rule on a blueprint asks for. Two Ark copies of two and three runs are five
             // runs of production; counted as "2 owned" against a demand of four they asked the
             // contract window for two more prints that were not needed.
-            var held = mine.Where(p => !p.IsOriginal).Sum(p => (long)p.Runs);
+            var held = mine.Where(p => !p.IsOriginal).Sum(p => (long)p.Runs - takenByInvention.GetValueOrDefault(p.ItemId));
 
             // ⚠️ The assets fallback carries no runs, ME or TE — those rows can be counted and not
             // planned against. One run apiece is a floor, and deliberately the same floor the old
@@ -1093,20 +1098,10 @@ public class MaterialPurchaseGenerator(
         var scientists = candidates.Where(c => c.Runs(IndustryPool.Science)).ToList();
         if (scientists.Count == 0) return [];
 
-        // Plus the levels of T2 blueprints themselves, which the gatherer leaves out — added to a
-        // copy, since the build demand must not see them.
-        var forInvention = new Dictionary<int, BuildDemand>(demand);
-        foreach (var (typeId, d) in await demands.BlueprintLevelsAsync(db, ct)) forInvention.TryAdd(typeId, d);
-        if (forInvention.Count == 0) return [];
-
-        var decryptors   = await invention.DecryptorsAsync(ct);
-        var printsByType = allPrints.GroupBy(p => p.TypeId).ToDictionary(g => g.Key, g => g.ToList());
-
-        return await invention.PlanDemandAsync(
-            forInvention, ctx.BlueprintByProduct, printsByType, owned,
-            typeId => InventionService.DecryptorFor(
-                          typeId, ctx, decryptors, settings.ShipDecryptor, settings.OtherDecryptor),
-            scientists.Select(c => (IReadOnlyDictionary<int, int>)c.Skills).ToList(), ct);
+        return await invention.PlanNeedsAsync(
+            demand, await demands.BlueprintLevelsAsync(db, ct), ctx,
+            allPrints.GroupBy(p => p.TypeId).ToDictionary(g => g.Key, g => g.ToList()), owned,
+            await invention.DecryptorsAsync(ct), settings, scientists, ct);
     }
 
     private async Task<HashSet<long>?> ScopeAsync(AppDbContext db, int parkId, CancellationToken ct)

@@ -1732,6 +1732,9 @@
   <data name="BlockedNoBlueprintOwned" xml:space="preserve">
     <value>No se posee ningún plano: hay que conseguir uno</value>
   </data>
+  <data name="BlockedCopiesForInvention" xml:space="preserve">
+    <value>Todas las copias del plano aquí hacen falta para inventar: hay que conseguir otra</value>
+  </data>
   <data name="BlockedBlueprintBusy" xml:space="preserve">
     <value>Plano ocupado en un trabajo en curso ({0})</value>
   </data>

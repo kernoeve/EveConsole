@@ -1717,6 +1717,9 @@
   <data name="BlockedNoBlueprintOwned" xml:space="preserve">
     <value>未拥有蓝图——需要先获取一张</value>
   </data>
+  <data name="BlockedCopiesForInvention" xml:space="preserve">
+    <value>此处的蓝图拷贝全部要用于发明——需要再获取一张</value>
+  </data>
   <data name="BlockedBlueprintBusy" xml:space="preserve">
     <value>蓝图正被运行中的任务占用（{0}）</value>
   </data>

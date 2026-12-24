@@ -1455,7 +1455,7 @@ public class LogisticsGenerator(
         // old per-rule reading of it came out as zero.
         var demand = await demands.GatherAsync(db, ctx, rules, groups, scope, wrapped, corps, inScope, ct);
 
-        await AddInventionDemandAsync(db, ctx, demand, allPrints, owned, printsInAssets, corps, need, printsForCopies, ct);
+        var takenByInvention = await AddInventionDemandAsync(db, ctx, demand, allPrints, owned, printsInAssets, corps, need, printsForCopies, ct);
 
         foreach (var (typeId, d) in demand.OrderBy(d => d.Key))
         {
@@ -1507,7 +1507,7 @@ public class LogisticsGenerator(
             if (ctx.BlueprintByProduct.TryGetValue(typeId, out var bpProd)
                 && !OriginalBusyAt(allPrints, owned, bpProd.TypeId, site))
             {
-                var prints = PrintsWanted(allPrints, owned, printsInAssets, bpProd,
+                var prints = PrintsWanted(allPrints, owned, takenByInvention, printsInAssets, bpProd,
                                  IndustryJobSplit.RunsFor(d.Units, Math.Max(1, bpProd.Quantity)));
                 var (bpOrder, bpRule, bpParent) = d.SplitOf(prints);
                 need(site, bpProd.TypeId, prints, HaulReason.Unblocking, d.Priority,
@@ -1529,7 +1529,8 @@ public class LogisticsGenerator(
     /// <see cref="InventionService.PlanDemandAsync"/> the generator plans from, so the datacores
     /// hauled are the datacores the suggested jobs will eat.</para>
     /// </summary>
-    private async Task AddInventionDemandAsync(
+    /// <returns>Copy runs those jobs will take, by the copy: a build may not count on them.</returns>
+    private async Task<Dictionary<long, int>> AddInventionDemandAsync(
         AppDbContext db, ProductionContext ctx, Dictionary<int, BuildDemand> demand,
         IReadOnlyList<BlueprintStock> allPrints, PrintOwnership owned,
         Dictionary<int, int> printsInAssets, HashSet<long>? corps,
@@ -1537,25 +1538,17 @@ public class LogisticsGenerator(
     {
         var candidates = (await assignment.LoadCandidatesAsync(ct))
             .Where(c => c.Runs(IndustryPool.Science)).ToList();
-        if (candidates.Count == 0) return;
+        if (candidates.Count == 0) return [];
 
         var (lab, copyLab) = await InventionService.LabsAsync(
             db, await WorklistSettings.ResolveParkIdAsync(db, settings.IndustryParkId, ct), ct);
-        if (lab is null) return;
+        if (lab is null) return [];
 
-        var decryptors = await invention.DecryptorsAsync(ct);
         var printsByType = allPrints.GroupBy(p => p.TypeId).ToDictionary(g => g.Key, g => g.ToList());
 
-        // The same blueprint levels the invention generator plans from, so their datacores are
-        // hauled too — added to a copy: the manufacturing hauls below must not see them.
-        var forInvention = new Dictionary<int, BuildDemand>(demand);
-        foreach (var (typeId, d) in await demands.BlueprintLevelsAsync(db, ct)) forInvention.TryAdd(typeId, d);
-
-        var needs = await invention.PlanDemandAsync(
-            forInvention, ctx.BlueprintByProduct, printsByType, owned,
-            typeId => InventionService.DecryptorFor(
-                          typeId, ctx, decryptors, settings.ShipDecryptor, settings.OtherDecryptor),
-            candidates.Select(c => (IReadOnlyDictionary<int, int>)c.Skills).ToList(), ct);
+        var needs = await invention.PlanNeedsAsync(
+            demand, await demands.BlueprintLevelsAsync(db, ct), ctx, printsByType, owned,
+            await invention.DecryptorsAsync(ct), settings, candidates, ct);
 
         foreach (var n in needs)
         {
@@ -1609,6 +1602,10 @@ public class LogisticsGenerator(
                      driverKind: NeedDriverKind.BlueprintFor);
             }
         }
+
+        return copyLab is not null && settings.IsSourceEnabled(InventionGenerator.SourceId)
+            ? InventionService.SourceRunsTaken(needs, printsByType, owned, lab.Value.Site)
+            : [];
     }
 
     /// <summary>
@@ -1719,7 +1716,7 @@ public class LogisticsGenerator(
     /// put an impossible task on the list beside the purchase that fixes it.</para>
     /// </summary>
     private static long PrintsWanted(
-        IReadOnlyList<BlueprintStock> allPrints, PrintOwnership owned,
+        IReadOnlyList<BlueprintStock> allPrints, PrintOwnership owned, Dictionary<long, int> takenByInvention,
         Dictionary<int, int> printsInAssets,
         SdeBlueprintProduct bpProd, long runsNeeded)
     {
@@ -1744,7 +1741,9 @@ public class LogisticsGenerator(
         foreach (var copy in mine.OrderByDescending(p => p.Me).ThenByDescending(p => p.Runs))
         {
             if (covered >= runsNeeded) break;
-            covered += copy.Runs;
+            var runs = copy.Runs - takenByInvention.GetValueOrDefault(copy.ItemId);
+            if (runs <= 0) continue;
+            covered += runs;
             wanted++;
         }
         return wanted;

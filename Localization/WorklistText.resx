@@ -2300,6 +2300,10 @@
     <value>No blueprint owned — one has to be acquired</value>
     <comment>Why a Worklist job is blocked: no blueprint for it is owned.</comment>
   </data>
+  <data name="BlockedCopiesForInvention" xml:space="preserve">
+    <value>Every blueprint copy here is needed for invention — another has to be acquired</value>
+    <comment>Why a Worklist job is blocked: copies of its blueprint are owned at the station, and planned invention uses every run left on them.</comment>
+  </data>
   <data name="BlockedBlueprintBusy" xml:space="preserve">
     <value>Blueprint busy in a running job ({0})</value>
     <comment>Why a Worklist job is blocked: the blueprint is in another job. {0} describes it, as "BPO ME10/TE20".</comment>

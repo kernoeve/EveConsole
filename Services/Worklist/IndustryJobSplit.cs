@@ -114,9 +114,9 @@ public static class IndustryJobSplit
 
             // Only a strictly tighter ceiling claims the reason, so the one named is the one that
             // actually cost runs rather than whichever happened to be tested last.
-            if (print.Runs < cap)
+            if (print.RunsToBuild < cap)
             {
-                cap = print.Runs;              // originals carry int.MaxValue
+                cap = print.RunsToBuild;       // originals carry int.MaxValue
                 why = SplitCap.CopyRuns;
             }
             if (cap <= 0) continue;
