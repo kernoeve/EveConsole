@@ -285,6 +285,25 @@ internal static class MapToolChecks
         }
         foreach (var b in (await bridges.GetAsync()).Bridges.Where(b => b.IsManual && b.SystemB == S6)) await bridges.RemoveAsync(b.ManualId!.Value);
 
+        // Two reloads at once, the older one last to finish: its list is old, and is not shown.
+        var fresh = await bridges.GetAsync();
+        await Until(() => tab.Rows.Count == fresh.Bridges.Count);
+        var slow = new TaskCompletionSource<JumpBridgeList>();
+        var older = tool.ReloadBridgesAsync(() => slow.Task);
+        await tool.ReloadBridgesAsync(() => Task.FromResult(fresh));
+        slow.SetResult(fresh with { Bridges = [.. fresh.Bridges, fresh.Bridges[0]] });
+        await older;
+        Check("bridges tab: an older reload finishing last changes nothing", tab.Rows.Count == fresh.Bridges.Count && map.Map.Bridges?.Count == fresh.Bridges.Count, $"{tab.Rows.Count} of {fresh.Bridges.Count}");
+        // And one that failed holds nothing back.
+        var waiting = new TaskCompletionSource<JumpBridgeList>();
+        var before = tool.ReloadBridgesAsync(() => waiting.Task);
+        await tool.ReloadBridgesAsync(() => Task.FromException<JumpBridgeList>(new InvalidOperationException("made-up failure")));
+        waiting.SetResult(fresh with { Bridges = [] });
+        await before;
+        Check("bridges tab: a newer reload that failed does not drop the one before it", tab.Rows.Count == 0);
+        await tool.ReloadBridgesAsync();
+        Check("bridges tab: and the next shows what there is", tab.Rows.Count == fresh.Bridges.Count);
+
         // A bridge's access in each case: no sovereignty read, nobody holding it, no capital, free.
         var one = list.Bridges.First(b => b.FromEsi);
         Check("bridge access: unknown without sovereignty", BridgeRowVm.AccessText(one with { Directions = null }) == MapText.BridgeSovUnknown);
