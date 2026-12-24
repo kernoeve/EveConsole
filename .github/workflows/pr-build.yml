@@ -292,6 +292,35 @@ jobs:
       - name: Store check
         run: dotnet run --project tools/StoreCheck/StoreCheck.csproj -c Release
 
+      # ⚠️ Can everything in the Windows release be signed? Velopack signs every .dll and .exe, and one
+      # that is not a Windows file stops the release: 0.9.20's first attempt failed on espeak's Linux
+      # and macOS libraries, which are named .dll too. Only the release signs, so only the release
+      # could show it. Last in the job, because it restores for win-x64.
+      - name: Publish (self-contained win-x64)
+        run: dotnet publish EveConsole.csproj -c Release -r win-x64 --self-contained true -p:RestoreLockedMode=true -o publish-win
+
+      - name: Everything in the Windows build can be signed
+        shell: pwsh
+        run: |
+          $files = @(Get-ChildItem publish-win -Recurse -File | Where-Object { $_.Extension -in '.dll', '.exe' })
+          if ($files.Count -lt 100) { Write-Output "::error::Only $($files.Count) .dll and .exe files in publish-win"; exit 1 }
+          $bad = 0
+          foreach ($f in $files) {
+            # A Windows file starts with MZ, and at 0x3C says where its PE header is.
+            $r = [System.IO.BinaryReader]::new([System.IO.File]::OpenRead($f.FullName))
+            $windows = $false
+            try {
+              if ($r.BaseStream.Length -gt 64 -and $r.ReadUInt16() -eq 0x5A4D) {
+                $r.BaseStream.Position = 0x3C
+                $r.BaseStream.Position = $r.ReadUInt32()
+                $windows = $r.ReadUInt32() -eq 0x4550
+              }
+            } catch [System.IO.EndOfStreamException] { $windows = $false } finally { $r.Dispose() }
+            if (-not $windows) { $bad++; Write-Output "::error::Not a Windows file, so it cannot be signed: $($f.FullName)" }
+          }
+          if ($bad) { exit 1 }
+          Write-Output "$($files.Count) files, all of them Windows files"
+
   # ⚠️ Does the Linux target still compile?
   #
   # The job above answers that for Windows only — it is a windows-latest runner with no

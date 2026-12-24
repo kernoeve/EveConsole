@@ -116,8 +116,10 @@ jobs:
         run: |
           # The app is checked as packed (the full .nupkg every install and update unpacks), not in
           # publish\: vpk may sign a staged copy and leave publish\ as it was.
-          $full = Get-ChildItem Releases\*-full.nupkg | Select-Object -First 1
-          if (-not $full) { Write-Output '::error::No full .nupkg in Releases'; exit 1 }
+          # ⚠️ By this version's name: the previous release, downloaded above for the delta, lies in
+          # Releases too and comes first by name. It is not this build, and 0.9.19 was not signed.
+          $full = Get-Item 'Releases\EveConsole-${{ steps.version.outputs.version }}-full.nupkg' -ErrorAction SilentlyContinue
+          if (-not $full) { Write-Output '::error::No full .nupkg of this version in Releases'; exit 1 }
           $unpacked = Join-Path $env:RUNNER_TEMP 'signcheck'
           Add-Type -AssemblyName System.IO.Compression.FileSystem
           [System.IO.Compression.ZipFile]::ExtractToDirectory($full.FullName, $unpacked)  # a .nupkg is a zip
