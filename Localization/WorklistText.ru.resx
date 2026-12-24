@@ -1762,6 +1762,9 @@
   <data name="BlockedNoBlueprintOwned" xml:space="preserve">
     <value>Нет чертежа — его нужно раздобыть</value>
   </data>
+  <data name="BlockedCopiesForInvention" xml:space="preserve">
+    <value>Все копии чертежа здесь нужны для модернизации — нужно раздобыть ещё одну</value>
+  </data>
   <data name="BlockedBlueprintBusy" xml:space="preserve">
     <value>Чертёж занят в идущем проекте ({0})</value>
   </data>

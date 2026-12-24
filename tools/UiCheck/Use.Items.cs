@@ -42,7 +42,8 @@ static partial class Use
         var prefs   = Ui.Services.GetRequiredService<AppPreferencesService>();
         var history = Ui.Services.GetRequiredService<MarketHistoryService>();
         var before  = await ItemsSeedAsync();
-        var vm = new ItemBrowserViewModel(Ui.Db.CreateDbContext(), history, Ui.Db, prefs);
+        var started = Ui.Db.CreateDbContext();
+        var vm = new ItemBrowserViewModel(started, history, Ui.Db, prefs);
         var opened = new List<(string Kind, long Id)>();
         var nav = EntityNavigator.Instance;
         var (oldItem, oldEntity, oldStructure, oldContract, oldPublic) = (nav.OpenItem, nav.OpenEntity, nav.OpenStructure, nav.OpenContract, nav.OpenPublicContract);
@@ -65,6 +66,7 @@ static partial class Use
             await ItemsAssetsAsync(vm);
             await ItemsNavigationAsync(vm);
             await ItemsQuickbarAsync(vm);
+            await ItemsQuickPicksAsync(vm, started);
         }
         finally
         {
@@ -72,6 +74,22 @@ static partial class Use
             vm.Dispose();
             await ItemsUnseedAsync(before);
         }
+    }
+
+    /// <summary>
+    /// Items picked faster than they load: the last one shows, with no error. And none of them reads
+    /// over the connection the browser was started with, which the one before may still be using:
+    /// that one is closed here, so a load that wants it fails.
+    /// </summary>
+    private static async Task ItemsQuickPicksAsync(ItemBrowserViewModel vm, IDisposable started)
+    {
+        started.Dispose();
+        await ShowItemAsync(vm, FakeWorld.PartPrint, "the component's print");
+        var picks = new[] { FakeWorld.Hull, FakeWorld.MinA, FakeWorld.Part, FakeWorld.SkillBase + 1, FakeWorld.Ore, FakeWorld.Hauler };
+        await Ui.Wait(Task.WhenAll(picks.Select(vm.SelectTypeAsync)), "picking six items at once", 30);
+        await Ui.Expect(() => vm.SelectedItem?.TypeId == FakeWorld.Hauler, $"the last item picked is not the one shown: {vm.SelectedItem?.Name}, '{vm.Status}'", 20);
+        await ShowItemAsync(vm, FakeWorld.Hull, "Testhull, after the quick picks");
+        Check.That(vm.SelectedItem?.Name == "Testhull", $"the hull's page after the quick picks: {vm.SelectedItem?.Name}");
     }
 
     private static async Task ShowItemAsync(ItemBrowserViewModel vm, int typeId, string what)

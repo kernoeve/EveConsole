@@ -664,9 +664,6 @@
   <data name="TipDockSubcaps" xml:space="preserve">
     <value>Здесь есть док, но ни один не принимает корабли большого тоннажа</value>
   </data>
-  <data name="TipDoubleClickToOpenRegion" xml:space="preserve">
-    <value>Дважды щёлкните, чтобы открыть сектор {0}</value>
-  </data>
   <data name="EmptyHighSlot" xml:space="preserve">
     <value>Пустой разъём большой мощности</value>
   </data>
@@ -1206,9 +1203,6 @@
   <data name="StatusUniverse" xml:space="preserve">
     <value>Секторов: {0} · систем: {1:N0} · приблизьте карту, чтобы открыть секторы · дважды щёлкните по системе, чтобы увидеть подробности</value>
   </data>
-  <data name="StatusLoadingPlace" xml:space="preserve">
-    <value>Загрузка: {0}…</value>
-  </data>
   <data name="StatusPlaceSystems" xml:space="preserve">
     <value>{0} — систем: {1}</value>
   </data>
@@ -1313,12 +1307,6 @@
   </data>
   <data name="LegendHighestShown" xml:space="preserve">
     <value>{0:N0} — максимум на карте</value>
-  </data>
-  <data name="StatusRegionSystems" xml:space="preserve">
-    <value>{0} — систем: {1}</value>
-  </data>
-  <data name="StatusRegionSystemsAdjacent" xml:space="preserve">
-    <value>{0} — систем: {1} · соседних систем из других секторов: {2}</value>
   </data>
   <data name="CountPlanetsOne" xml:space="preserve">
     <value>{0:N0} планета</value>

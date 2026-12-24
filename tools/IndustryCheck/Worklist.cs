@@ -236,6 +236,7 @@ static class WorklistChecks
                 s.Rule("Build", false, (Map.ModII, 10));
                 s.Print(Map.Yard, Map.ModIPrint, original: false, runs: 3);
                 s.Asset(Map.Yard, Map.Datacore, 4);
+                s.Asset(Map.Yard, Map.MinA, 1_000);   // so only the print stops Module I
             });
             var run  = await BuildAsync(w);
             var now  = Row(run, "invention:910082:1");
@@ -247,6 +248,33 @@ static class WorklistChecks
                   Dump(From(run, "invention")));
             Check("datacores: no copy job, a copy is owned", !From(run, "invention").Any(InventionGenerator.IsCopyJob));
             Check("datacores: 2 to buy", Row(run, "industry_buy:910004") is { Quantity: 2, GrossDemand: 6 }, Dump(From(run, "material_purchases")));
+
+            // The 3 attempts take all 3 runs of that copy, so none of Module I is built from it:
+            // its 10 runs wait for another print.
+            var builds = From(run, "industry_jobs").Where(i => i.TypeId == Map.ModI).ToList();
+            Check("one copy: not planned for builds too", builds.Count > 0 && builds.Sum(i => i.Runs) == 10 && builds.All(i => i.Readiness == WorklistReadiness.Blocked), Dump(builds));
+            Check("one copy: the build says who has it", builds.All(i => i.PrintMissing && i.BlockedBy == WorklistText.BlockedCopiesForInvention), Dump(builds));
+        }
+
+        // ═════ A copy with runs to spare after invention ════════════════════════════
+        //
+        // The same with 8 runs on the copy, 3 of them for the attempts: 5 runs of Module I can be
+        // built from it. Module I is wanted for itself here too, 4 of them, so 14 are to build and
+        // the other 9 runs of its print are to buy.
+        {
+            await using var w = await newWorld(s =>
+            {
+                Market(s);
+                s.Rule("Build", false, (Map.ModII, 10), (Map.ModI, 4));
+                s.Print(Map.Yard, Map.ModIPrint, original: false, runs: 8);
+                s.Asset(Map.Yard, Map.Datacore, 6);
+                s.Asset(Map.Yard, Map.MinA, 1_000);
+            });
+            var run    = await BuildAsync(w);
+            var builds = From(run, "industry_jobs").Where(i => i.TypeId == Map.ModI).ToList();
+            Check("copy shared: 3 attempts", From(run, "invention").Sum(i => i.Quantity) == 3, Dump(From(run, "invention")));
+            Check("copy shared: 5 runs built from what is left", Row(run, "industry_job:910080:1") is { Runs: 5 } && builds.Sum(i => i.Runs) == 14, Dump(builds));
+            Check("copy shared: 9 runs of the print to buy", Row(run, "industry_print:910081") is { Quantity: 9 }, Dump(From(run, "material_purchases")));
         }
 
         // ═════ T1 copies wanted for themselves ═══════════════════════════════════════

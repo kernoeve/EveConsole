@@ -34,7 +34,7 @@ public sealed class ForegroundWatch : IDisposable
     private readonly List<IntPtr> _hooks = [];
     private IDisposable? _x11;
 
-    public ForegroundWatch(Action<long> changed, Action? restacked = null)
+    public ForegroundWatch(Action<long> changed, Action? restacked = null, Action<Exception>? failed = null)
     {
         _foreground = (_, _, window, objectId, _, _, _) =>
         {
@@ -54,7 +54,7 @@ public sealed class ForegroundWatch : IDisposable
                 if (ui is null) report();
                 else ui.Post(_ => report(), null);
             }
-            _x11 = X11Windows.Watch(window => OnUi(() => changed(window)), () => { if (restacked is not null) OnUi(restacked); });
+            _x11 = X11Windows.Watch(window => OnUi(() => changed(window)), () => { if (restacked is not null) OnUi(restacked); }, failed);
             return;
         }
         if (!OperatingSystem.IsWindows()) return;

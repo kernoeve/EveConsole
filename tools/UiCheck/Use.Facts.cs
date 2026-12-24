@@ -2,8 +2,11 @@ using System.Reflection;
 using System.Reactive.Threading.Tasks;
 using Avalonia.Controls;
 using EveConsole.Models;
+using EveConsole.Services;
 using EveConsole.Tools.FakeEsi;
 using EveConsole.ViewModels;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  The use pass's facts: per tool, what it must show for the made-up world of tools/FakeEsi and
@@ -137,6 +140,7 @@ static partial class Use
 
     // ── Killmails ────────────────────────────────────────────────────────────
     // Alpha's kill, once its body is fetched (its own loop, after the polls): listed, and opened.
+    // Fetched while the list is open, it joins it by itself, and the kill picked stays picked.
     private static async Task KillmailsAsync(Tool t)
     {
         var vm = (KillmailBrowserViewModel)t.Vm;
@@ -147,6 +151,36 @@ static partial class Use
         vm.SelectedKillmail = vm.KillmailRows.FirstOrDefault(r => r.KillMailId == id);
         await Ui.Settle(300);
         Check.That(vm.SelectedKillmail?.SystemId == FakeWorld.SysBravo, "the kill is not in Sys-Bravo");
+
+        // An earlier kill beside it, and Alpha's own not fetched yet.
+        const int Earlier = 990_901;
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            var kill = await db.KillMailDetails.AsNoTracking().SingleAsync(d => d.KillMailId == id);
+            var attackers = await db.KillMailAttackers.AsNoTracking().Where(a => a.KillMailId == id).ToListAsync();
+            (kill.KillMailId, kill.KillMailTime) = (Earlier, kill.KillMailTime.AddHours(-1));
+            db.KillMailDetails.Add(kill);
+            foreach (var a in attackers) { (a.Id, a.KillMailId) = (0, Earlier); db.KillMailAttackers.Add(a); }
+            await db.SaveChangesAsync();
+            await db.KillMailAttackers.Where(a => a.KillMailId == id).ExecuteDeleteAsync();
+            await db.KillMailItems.Where(i => i.KillMailId == id).ExecuteDeleteAsync();
+            await db.KillMailDetails.Where(d => d.KillMailId == id).ExecuteDeleteAsync();
+        }
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the killmails without Alpha's", 20);
+        if (await Ui.Expect(() => vm.KillmailRows.Any(r => r.KillMailId == Earlier) && vm.KillmailRows.All(r => r.KillMailId != id), "the earlier kill alone is not listed", 15))
+        {
+            var picked = vm.SelectedKillmail = vm.KillmailRows.First(r => r.KillMailId == Earlier);
+            await Ui.Wait(Ui.Services.GetRequiredService<KillMailService>().FetchMissingAsync(), "fetching the kill while the list is open", 60);
+            await Ui.Expect(() => vm.KillmailRows.Any(r => r.KillMailId == id), "a kill fetched while the list is open did not join it", 15);
+            Check.That(vm.KillmailRows.Select(r => r.KillMailId).ToList() is var order && order.IndexOf(id) == order.IndexOf(Earlier) - 1, "the kill that joined the list is not above the earlier one");
+            Check.That(ReferenceEquals(vm.SelectedKillmail, picked), "a kill joining the list changed the one picked");
+        }
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            await db.KillMailAttackers.Where(a => a.KillMailId == Earlier).ExecuteDeleteAsync();
+            await db.KillMailDetails.Where(d => d.KillMailId == Earlier).ExecuteDeleteAsync();
+        }
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the killmails at the end", 20);
     }
 
     // ── Mercenary dens ───────────────────────────────────────────────────────
@@ -582,9 +616,53 @@ static partial class Use
         if (vm.Detail is { CanPull: true } detail) await Ui.Wait(detail.PullItemsAsync(), "pulling the contract's items", 20);
         await Ui.Expect(() => vm.Detail?.Items.Count == W.Alpha.ContractItems[first.ContractId].Count,
             $"the contract shows {vm.Detail?.Items.Count} item(s), not {W.Alpha.ContractItems[first.ContractId].Count}", 15);
+        await ContractsPolledAsync(vm, first.ContractId);
         ((ContractsViewModel)t.Vm).TabIndex = 1;
         await Ui.Settle(300);
         ((ContractsViewModel)t.Vm).TabIndex = 0;
+    }
+
+    /// <summary>
+    /// A poll while the tool is open: another contract's new status shows by itself, and the filters,
+    /// the contract picked and its open detail stay. A poll that changed nothing touches nothing.
+    /// </summary>
+    private static async Task ContractsPolledAsync(OwnedContractsViewModel vm, int picked)
+    {
+        // What the app does after every contracts poll that worked.
+        var polling = Ui.Services.GetRequiredService<EsiPollingService>();
+        void Polled() => ((Action<string>)typeof(EsiPollingService)
+            .GetField(nameof(EsiPollingService.EndpointPolled), System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+            .GetValue(polling)!)("char.contracts");
+
+        vm.SelectedStatus = vm.Statuses.First(s => s.Value == "*all");   // opening one by id shows the active ones
+        await Ui.Settle(300);
+        vm.SelectedRow = vm.Rows.First(r => r.ContractId == picked);
+        await Ui.Settle(3_000);   // a poll of the app's own, if one has just been
+        var (rows, detail, scope, status) = (vm.Rows, vm.Detail, vm.SelectedScope, vm.SelectedStatus);
+        Polled();
+        await Ui.Settle(3_500);
+        Check.That(ReferenceEquals(vm.Rows, rows) && ReferenceEquals(vm.Detail, detail), "a poll that changed nothing rebuilt the contracts");
+
+        var other = vm.Rows.First(r => r.ContractId != picked).ContractId;
+        var shown = EveConsole.Localization.MarketText.ContractStatusReversed;
+        string before;
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            before = (await db.EsiContracts.AsNoTracking().FirstAsync(c => c.ContractId == other)).Status;
+            await db.EsiContracts.Where(c => c.ContractId == other).ExecuteUpdateAsync(s => s.SetProperty(c => c.Status, "reversed"));
+        }
+        Polled();
+        await Ui.Expect(() => vm.Rows.FirstOrDefault(r => r.ContractId == other)?.Status == shown, "a contract's new status did not show after a poll", 15);
+        Check.That(vm.Statuses.Any(s => s.Value == shown), "the new status is not offered as a filter");
+        Check.That(vm.SelectedScope?.Label == scope?.Label && vm.SelectedStatus?.Value == status?.Value, $"the poll changed the filters to {vm.SelectedScope?.Label}, {vm.SelectedStatus?.Value}");
+        Check.That(vm.SelectedRow?.ContractId == picked && vm.Rows.Contains(vm.SelectedRow), "the poll changed the contract picked");
+        Check.That(detail is not null && ReferenceEquals(vm.Detail, detail), "the poll rebuilt the open contract's detail");
+
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+            await db.EsiContracts.Where(c => c.ContractId == other).ExecuteUpdateAsync(s => s.SetProperty(c => c.Status, before));
+        await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the contracts at the end", 30);
+        vm.SelectedScope  = vm.Scopes[0];
+        vm.SelectedStatus = vm.Statuses.First(s => s.Value == "*all");
     }
 
     // ── Sale postings ────────────────────────────────────────────────────────

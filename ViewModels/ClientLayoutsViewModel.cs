@@ -214,7 +214,8 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
     private string _deviceId = "";
     private int _profileId;
     private string _appliedJson = "";
-    private List<DesktopMonitor> _monitors = [];
+    private List<DesktopMonitor> _pluggedIn = [];
+    private List<DesktopMonitor> _monitors = [];        // the same, each under the name its row here was saved with
     private List<ClientLayoutMonitor> _monitorRows = [];
     private List<ClientLayoutCharacter> _characters = [];
     private List<string> _appCharacters = [];
@@ -1190,10 +1191,13 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
             DeviceName = device.Name;
             PlacementOn = device.PlacementOn;
 
-            _monitors = ClientWindows.FindMonitors();
+            var selected = _monitors.FirstOrDefault(m => m.Key == _selectedMonitorKey);
+            _monitors = _pluggedIn = ClientWindows.FindMonitors();
+            if (selected is { Connector: not null })   // its name can change with what else is plugged in
+                _selectedMonitorKey = _monitors.FirstOrDefault(m => (m.Identity, m.Connector) == (selected.Identity, selected.Connector))?.Key;
             await LoadProfilesAsync(_selectedProfile?.Id ?? AppliedDesktop.Read(device.Applied).ProfileId);
             ShowProfileInUse();
-            _monitorRows = await _store.ListMonitorsAsync(_deviceId, _profileId);
+            await ReadMonitorsAsync();
             _characters = await _store.ListCharactersAsync(_deviceId, _profileId);
 
             var held = SelectedLayout?.Id;
@@ -1253,9 +1257,18 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
         ProfileInUse = string.IsNullOrEmpty(name) ? "" : string.Format(CultureInfo.CurrentCulture, ClientLayoutsText.ProfileInUse, name);
     }
 
-    private async Task ShowProfileAsync()
+    /// <summary>This profile's saved monitors, and the monitors plugged in under the names those use.</summary>
+    private async Task ReadMonitorsAsync()
     {
         _monitorRows = await _store.ListMonitorsAsync(_deviceId, _profileId);
+        var selected = _monitors.FindIndex(m => m.Key == _selectedMonitorKey);
+        _monitors = MonitorIdentity.AsSaved(_pluggedIn, _monitorRows.Select(r => r.HardwareKey));
+        if (selected >= 0) _selectedMonitorKey = _monitors[selected].Key;
+    }
+
+    private async Task ShowProfileAsync()
+    {
+        await ReadMonitorsAsync();
         _characters = await _store.ListCharactersAsync(_deviceId, _profileId);
         ShowMonitor();
         ShowLayoutWarnings();
@@ -1503,7 +1516,7 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
         if (_selectedMonitorKey == null) return;
         await _store.SaveMonitorAsync(_deviceId, _profileId, _selectedMonitorKey, _monitorLayout?.Id, _monitorFull,
             _monitorPanelStart?.Value ?? PanelStart.WithConsole);
-        _monitorRows = await _store.ListMonitorsAsync(_deviceId, _profileId);
+        await ReadMonitorsAsync();
         _characters = await _store.ListCharactersAsync(_deviceId, _profileId);   // a new layout takes over the groups
         ShowMonitor();
         ShowLayoutWarnings();
@@ -1529,7 +1542,7 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
 
     private async Task ReloadAssignmentsAsync()
     {
-        _monitorRows = await _store.ListMonitorsAsync(_deviceId, _profileId);
+        await ReadMonitorsAsync();
         _characters = await _store.ListCharactersAsync(_deviceId, _profileId);
         ShowMonitor();
         await ShowPendingAsync();

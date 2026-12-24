@@ -1717,6 +1717,9 @@
   <data name="BlockedNoBlueprintOwned" xml:space="preserve">
     <value>보유한 블루프린트 없음 — 구해야 함</value>
   </data>
+  <data name="BlockedCopiesForInvention" xml:space="preserve">
+    <value>여기 있는 블루프린트 복제본은 모두 인벤션에 필요함 — 하나 더 구해야 함</value>
+  </data>
   <data name="BlockedBlueprintBusy" xml:space="preserve">
     <value>블루프린트가 진행 중인 작업에서 사용 중 ({0})</value>
   </data>

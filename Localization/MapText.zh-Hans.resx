@@ -646,9 +646,6 @@
   <data name="TipDockSubcaps" xml:space="preserve">
     <value>此处有可停靠的地方，但都不能停靠旗舰</value>
   </data>
-  <data name="TipDoubleClickToOpenRegion" xml:space="preserve">
-    <value>双击以打开 {0}</value>
-  </data>
   <data name="EmptyHighSlot" xml:space="preserve">
     <value>空闲高槽</value>
   </data>
@@ -1188,9 +1185,6 @@
   <data name="StatusUniverse" xml:space="preserve">
     <value>{0} 个星域 · {1:N0} 个星系 · 放大以打开星域 · 双击星系查看详情</value>
   </data>
-  <data name="StatusLoadingPlace" xml:space="preserve">
-    <value>正在加载 {0}…</value>
-  </data>
   <data name="StatusPlaceSystems" xml:space="preserve">
     <value>{0}——{1} 个星系</value>
   </data>
@@ -1295,12 +1289,6 @@
   </data>
   <data name="LegendHighestShown" xml:space="preserve">
     <value>{0:N0}——图上最高</value>
-  </data>
-  <data name="StatusRegionSystems" xml:space="preserve">
-    <value>{0}：{1} 个星系</value>
-  </data>
-  <data name="StatusRegionSystemsAdjacent" xml:space="preserve">
-    <value>{0}：{1} 个星系 · 邻近星域的 {2} 个相邻星系</value>
   </data>
   <data name="CountPlanetsOther" xml:space="preserve">
     <value>{0:N0} 颗行星</value>

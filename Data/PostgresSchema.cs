@@ -188,6 +188,9 @@ public static class PostgresSchema
         ALTER TABLE "SdeConstellations" ADD COLUMN IF NOT EXISTS "WormholeClassId" INTEGER NULL
         """,
         """
+        ALTER TABLE "SdeConstellations" ADD COLUMN IF NOT EXISTS "FactionId" INTEGER NULL
+        """,
+        """
         ALTER TABLE "SdeRegions" ADD COLUMN IF NOT EXISTS "Description" TEXT NOT NULL DEFAULT ''
         """,
         """

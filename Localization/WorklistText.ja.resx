@@ -1717,6 +1717,9 @@
   <data name="BlockedNoBlueprintOwned" xml:space="preserve">
     <value>ブループリントを所有していません — 入手する必要があります</value>
   </data>
+  <data name="BlockedCopiesForInvention" xml:space="preserve">
+    <value>ここにあるブループリントのコピーはすべて発明に必要です — 別のコピーを入手する必要があります</value>
+  </data>
   <data name="BlockedBlueprintBusy" xml:space="preserve">
     <value>ブループリントは実行中のジョブで使用中です（{0}）</value>
   </data>

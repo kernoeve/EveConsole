@@ -41,6 +41,7 @@ public class IndustryJobGenerator(
     IndustryDemandService           demands,
     InvLevelService                 invLevels,
     ProductionCalculatorService     production,
+    InventionService                invention,
     WorklistSettings                settings) : IWorklistGenerator
 {
     public string Id          => "industry_jobs";
@@ -225,6 +226,20 @@ public class IndustryJobGenerator(
         var names = await invLevels.GetTypeNamesAsync(demanded, ct);
 
         var printsByType = await blueprints.LoadAsync(bpIds, ct);
+
+        // Less the copy runs invention will take, where the worklist plans invention.
+        var labs       = await InventionService.LabsAsync(db, parkId, ct);
+        var scientists = candidates.Where(c => c.Runs(IndustryPool.Science)).ToList();
+        if (labs is { Invention: { } lab, Copying: not null } && scientists.Count > 0 && settings.IsSourceEnabled(InventionGenerator.SourceId))
+        {
+            var needs = await invention.PlanNeedsAsync(
+                demand, await demands.BlueprintLevelsAsync(db, ct), ctx, printsByType, printOwner,
+                await invention.DecryptorsAsync(ct), settings, scientists, ct);
+            var taken = InventionService.SourceRunsTaken(needs, printsByType, printOwner, lab.Site);
+            foreach (var prints in printsByType.Values)
+                for (var i = 0; i < prints.Count; i++)
+                    if (taken.TryGetValue(prints[i].ItemId, out var runs)) prints[i] = prints[i] with { ForInvention = runs };
+        }
 
         // ── Who gets the next job ─────────────────────────────────────────────
         //
@@ -1201,6 +1216,9 @@ public class IndustryJobGenerator(
                     var starting = usable.Count - noSlot - onMats;
                     var noneHere = running + usable.Count == 0;
                     var allInUse = !noneHere && noSlot == 0 && onMats == 0;
+                    // Copies here, and every run of them for invention.
+                    var forInvention = noneHere && printsByType.GetValueOrDefault(product.TypeId, [])
+                        .Any(b => b.ForInvention > 0 && b.LocationId == siteId.Value && reaches.Any(r => r.CanUse(b)));
 
                     var assumed = " " + (reference is null
                         ? string.Format(WorklistText.JobSizedFullyResearched, FullyResearchedTe)
@@ -1317,6 +1335,7 @@ public class IndustryJobGenerator(
                         // materials, or else waiting on a slot.
                         var waiting = !onPrint && (wantsPrint || noSlot > 0) && !npOut;
                         var why = onPrint && reference is null ? WorklistText.BlockedNoBlueprintOwned
+                            : onPrint && forInvention ? WorklistText.BlockedCopiesForInvention
                             : onPrint && noneHere   ? string.Format(WorklistText.BlockedNoBlueprintFreeAt, siteName, reference!.Describe())
                             : onPrint               ? string.Format(WorklistText.BlockedAllPrintsInUse, running, starting)
                             : waiting               ? WorklistText.WaitingAllSlotsBusy

@@ -110,7 +110,7 @@ public sealed class ClientPanelHost
             if (window.TryGetPlatformHandle()?.Handle is { } handle)
                 _panels[handle.ToInt64()] = (key.MonitorKey, state.CoverTaskbar);
         }
-        _foreground ??= new ForegroundWatch(ForegroundChanged, ScheduleReconcile);
+        _foreground ??= new ForegroundWatch(ForegroundChanged, ScheduleReconcile, ex => _errorLogger.Log(nameof(ClientPanelHost), "window watch", ex));
         _monitors = ClientWindows.FindMonitors().ToDictionary(m => m.Key, m => m.Bounds);
         ScheduleReconcile();
     }

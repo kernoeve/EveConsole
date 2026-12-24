@@ -5,7 +5,10 @@ using System.Runtime.InteropServices;
 namespace EveConsole.Services.ClientLayouts;
 
 /// <summary>A monitor on this desktop, in real pixels.</summary>
-public sealed record DesktopMonitor(string Key, LayoutRect Bounds, LayoutRect Work, bool Primary);
+/// <param name="Key">Its name, different for each monitor plugged in.</param>
+/// <param name="Identity">Linux: what the monitor says it is, which two of the same model can share. Null elsewhere, or where it doesn't say.</param>
+/// <param name="Connector">Linux: the connector it is on.</param>
+public sealed record DesktopMonitor(string Key, LayoutRect Bounds, LayoutRect Work, bool Primary, string? Identity = null, string? Connector = null);
 
 /// <summary>
 /// The app's only contact with game clients: reading their window titles and positions, and

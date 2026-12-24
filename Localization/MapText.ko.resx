@@ -646,9 +646,6 @@
   <data name="TipDockSubcaps" xml:space="preserve">
     <value>도킹할 수 있는 곳은 있지만, 캐피탈을 받을 수 있는 곳은 없습니다</value>
   </data>
-  <data name="TipDoubleClickToOpenRegion" xml:space="preserve">
-    <value>두 번 클릭하여 {0} 열기</value>
-  </data>
   <data name="EmptyHighSlot" xml:space="preserve">
     <value>빈 하이 슬롯</value>
   </data>
@@ -1188,9 +1185,6 @@
   <data name="StatusUniverse" xml:space="preserve">
     <value>지역 {0}개 · 항성계 {1:N0}개 · 확대하면 지역이 열립니다 · 항성계를 두 번 클릭하면 세부 정보가 표시됩니다</value>
   </data>
-  <data name="StatusLoadingPlace" xml:space="preserve">
-    <value>{0} 불러오는 중…</value>
-  </data>
   <data name="StatusPlaceSystems" xml:space="preserve">
     <value>{0} — 항성계 {1}개</value>
   </data>
@@ -1295,12 +1289,6 @@
   </data>
   <data name="LegendHighestShown" xml:space="preserve">
     <value>{0:N0} — 표시된 최고값</value>
-  </data>
-  <data name="StatusRegionSystems" xml:space="preserve">
-    <value>{0}: 항성계 {1}개</value>
-  </data>
-  <data name="StatusRegionSystemsAdjacent" xml:space="preserve">
-    <value>{0}: 항성계 {1}개 · 인접 지역의 항성계 {2}개</value>
   </data>
   <data name="CountPlanetsOther" xml:space="preserve">
     <value>행성 {0:N0}개</value>

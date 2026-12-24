@@ -323,6 +323,38 @@ LayoutArea TwoClients(out string first, out string second)
     Same(MonitorIdentity.FromEdid(notEdid), null, "not an EDID");
     Same(MonitorIdentity.FromEdid([]), null, "nothing at all");
 
+    // Monitors of the same model with no serial number: told apart by connector, every one of them.
+    static DesktopMonitor On(string connector, string? identity = "IOC-7790") =>
+        new(identity ?? connector, new LayoutRect(0, 0, 100, 100), new LayoutRect(0, 0, 100, 100), false, identity, connector);
+    static string Keys(IEnumerable<DesktopMonitor> monitors) => string.Join(" ", monitors.Select(m => m.Key));
+    static string Matched(IReadOnlyList<DesktopMonitor> monitors, params string[] saved) =>
+        string.Join(" ", MonitorIdentity.Match(monitors, saved).OrderBy(p => p.Key, StringComparer.Ordinal).Select(p => $"{p.Key}={p.Value.Connector}"));
+    var one = MonitorIdentity.ToldApart([On("DP-1")]);
+    var other = MonitorIdentity.ToldApart([On("DP-2")]);
+    var two = MonitorIdentity.ToldApart([On("DP-1"), On("DP-2")]);
+    var turned = MonitorIdentity.ToldApart([On("DP-2"), On("DP-1")]);
+    var three = MonitorIdentity.ToldApart([On("DP-1"), On("DP-2"), On("HDMI-1")]);
+    Same(Keys(one), "IOC-7790", "one alone has the plain name");
+    Same(Keys(two), "IOC-7790@DP-1 IOC-7790@DP-2", "two alike, both by connector");
+    Same(Keys(three), "IOC-7790@DP-1 IOC-7790@DP-2 IOC-7790@HDMI-1", "and three");
+    Same(Keys(MonitorIdentity.ToldApart([On("DP-1", "DEL-A0B1-1"), On("DP-2", "DEL-A0B1-2"), On("DP-3", null), On("DP-4", null)])),
+        "DEL-A0B1-1 DEL-A0B1-2 DP-3 DP-4", "different monitors, and ones that say nothing, keep the plain name");
+
+    // Which saved name is which monitor.
+    Same(Matched(two, "IOC-7790@DP-1", "IOC-7790@DP-2"), "IOC-7790@DP-1=DP-1 IOC-7790@DP-2=DP-2", "both plugged in, each its own");
+    Same(Matched(one, "IOC-7790@DP-1", "IOC-7790@DP-2"), "IOC-7790@DP-1=DP-1", "the second unplugged, the first keeps its own");
+    Same(Matched(other, "IOC-7790@DP-1", "IOC-7790@DP-2"), "IOC-7790@DP-2=DP-2", "the first unplugged, the second keeps its own");
+    Same(Matched(two, "IOC-7790@DP-1", "IOC-7790"), "IOC-7790=DP-2 IOC-7790@DP-1=DP-1", "as 0.9.20 saved two: the last by the plain name");
+    Same(Matched(turned, "IOC-7790@DP-1", "IOC-7790"), "IOC-7790=DP-2 IOC-7790@DP-1=DP-1", "the same, listed the other way round");
+    Same(Matched(one, "IOC-7790@DP-1", "IOC-7790"), "IOC-7790@DP-1=DP-1", "saved by 0.9.20, the last unplugged: its layout doesn't move over");
+    Same(Matched(other, "IOC-7790@DP-1", "IOC-7790"), "IOC-7790=DP-2", "saved by 0.9.20, the first unplugged");
+    Same(Matched(three, "IOC-7790@DP-1", "IOC-7790@DP-2", "IOC-7790"), "IOC-7790=HDMI-1 IOC-7790@DP-1=DP-1 IOC-7790@DP-2=DP-2", "three saved by 0.9.20");
+    Same(Matched(other, "IOC-7790@DP-1"), "", "a layout saved for the one that is unplugged goes to no other");
+    Same(Matched(two, "IOC-7790"), "IOC-7790=DP-1", "saved when there was one: one of the two, not both");
+    Same(Matched([new DesktopMonitor("made-up", default, default, true)], "made-up", "gone"), "made-up=", "Windows, by its name alone");
+    Same(Keys(MonitorIdentity.AsSaved(two, ["IOC-7790@DP-1", "IOC-7790"])), "IOC-7790@DP-1 IOC-7790", "each monitor under the name it was saved with");
+    Same(Keys(MonitorIdentity.AsSaved(two, ["IOC-7790@DP-1"])), "IOC-7790@DP-1 IOC-7790@DP-2", "one not saved keeps its own");
+
     // Which desktops can cover the taskbar, and how: decided by the desktop, as it runs.
     Same(TaskbarCover.Detect(true, false, null), TaskbarCoverWay.WindowsShell, "Windows, through its taskbar");
     Same(TaskbarCover.Detect(false, true, "KDE"), TaskbarCoverWay.KeepAbove, "KDE Plasma keeps panels above");

@@ -192,6 +192,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
     // ── Sovereignty campaigns ────────────────────────────────────────────────
 
     private IReadOnlyList<SovCampaign> _campaignList = [];
+    private readonly NewestRead _campaignReads = new();   // as _bridgeReads
 
     /// <summary>Reads the campaigns (at most once a minute; the service keeps the last) and puts
     /// them on every map and the campaigns tab.</summary>
@@ -200,9 +201,11 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         if (_campaigns is null) return;
         try
         {
+            var started = _campaignReads.Start();
             var list = await Task.Run(() => _campaigns.GetAsync(CancellationToken.None), CancellationToken.None);
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
+                if (!_campaignReads.Take(started)) return;
                 _campaignList = list;
                 foreach (var t in AllTabs.OfType<UniverseTabViewModel>()) t.ApplyCampaigns(list, true);
                 foreach (var t in AllTabs.OfType<CampaignsTabViewModel>()) t.Show(list);
@@ -702,15 +705,23 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
 
     /// <summary>Reads the bridges and hands them to every map and to the bridges tab. On start,
     /// once a minute with the overlays, and at once after a bridge is added or removed.</summary>
-    public async Task ReloadBridgesAsync()
+    public Task ReloadBridgesAsync() =>
+        _bridges is null ? Task.CompletedTask : ReloadBridgesAsync(() => Task.Run(() => _bridges.GetAsync(CancellationToken.None), CancellationToken.None));
+
+    // ⚠️ Reloads overlap: the minute's own and one after each change. Started in order but finished
+    // in any, so the older list is dropped, or a bridge just removed came back for a minute.
+    private readonly NewestRead _bridgeReads = new();
+
+    internal async Task ReloadBridgesAsync(Func<Task<JumpBridgeList>> read)
     {
-        if (_bridges is null) return;
         try
         {
-            var list  = await Task.Run(() => _bridges.GetAsync(CancellationToken.None), CancellationToken.None);
+            var started = _bridgeReads.Start();
+            var list  = await read();
             var lines = BridgeLines(list);
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
+                if (!_bridgeReads.Take(started)) return;
                 _bridgeList  = list;
                 _bridgeLines = lines;
                 foreach (var tab in AllTabs.OfType<UniverseTabViewModel>()) tab.Map.Bridges = lines;
@@ -812,6 +823,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
 
     private IReadOnlyList<EveConsole.Models.EveScoutConnection> _holeList = [];
     private IReadOnlyList<EveConsole.Models.EveScoutStorm>      _stormList = [];
+    private readonly NewestRead _holeReads = new();   // as _bridgeReads
 
     /// <summary>Reads the stored EVE-Scout list and puts it on every map. Off, or empty: no marks.</summary>
     public async Task ReloadHolesAsync()
@@ -819,11 +831,13 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         if (_eveScout is null) return;
         try
         {
+            var started = _holeReads.Start();
             var enabled = _eveScout.Enabled;
             var list   = enabled ? await Task.Run(() => _eveScout.GetOpenAsync(CancellationToken.None), CancellationToken.None) : [];
             var storms = enabled ? await Task.Run(() => _eveScout.GetStormsAsync(CancellationToken.None), CancellationToken.None) : [];
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
+                if (!_holeReads.Take(started)) return;
                 _holeList  = list;
                 _stormList = storms;
                 foreach (var tab in AllTabs.OfType<UniverseTabViewModel>()) tab.ApplyHoles(list, storms, enabled);

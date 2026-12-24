@@ -495,6 +495,63 @@ public class InventionService(IDbContextFactory<AppDbContext> dbFactory)
     }
 
     /// <summary>
+    /// The invention the worklist will plan for a park, for whatever has to agree with it: the
+    /// datacores bought and hauled, and the copies builds may not use. The demand is the builds'
+    /// own; <paramref name="blueprintLevels"/> are the levels of T2 blueprints themselves, which
+    /// builds must not see.
+    /// </summary>
+    public Task<List<InventionNeed>> PlanNeedsAsync(
+        IReadOnlyDictionary<int, BuildDemand> demand, IReadOnlyDictionary<int, BuildDemand> blueprintLevels,
+        ProductionContext ctx, IReadOnlyDictionary<int, List<BlueprintStock>> printsByType, PrintOwnership owned,
+        IReadOnlyList<Decryptor> decryptors, WorklistSettings settings,
+        IReadOnlyList<IndustryCandidate> scientists, CancellationToken ct = default)
+    {
+        var all = new Dictionary<int, BuildDemand>(demand);
+        foreach (var (typeId, d) in blueprintLevels) all.TryAdd(typeId, d);
+        if (all.Count == 0 || scientists.Count == 0) return Task.FromResult(new List<InventionNeed>());
+
+        return PlanDemandAsync(
+            all, ctx.BlueprintByProduct, printsByType, owned,
+            typeId => DecryptorFor(typeId, ctx, decryptors, settings.ShipDecryptor, settings.OtherDecryptor),
+            scientists.Select(c => (IReadOnlyDictionary<int, int>)c.Skills).ToList(), ct);
+    }
+
+    /// <summary>
+    /// Runs the planned invention will take off the T1 copies owned, by the copy's item id.
+    ///
+    /// <para>⚠️ Invention first, builds after. An attempt takes a run off its copy just as a build
+    /// does, and one 3-run copy was planned for three attempts and three builds both: whichever
+    /// started first left the other without. Invention can run from nothing else, and a build can
+    /// use an original or a copy that is bought, so it is the build that goes without.</para>
+    ///
+    /// <para>The copies in the order the invention jobs take them: at the laboratory, the fullest
+    /// first; then what would be hauled there.</para>
+    /// </summary>
+    public static Dictionary<long, int> SourceRunsTaken(
+        IEnumerable<InventionNeed> needs, IReadOnlyDictionary<int, List<BlueprintStock>> printsByType,
+        PrintOwnership owned, long labSite)
+    {
+        var taken = new Dictionary<long, int>();
+        foreach (var need in needs)
+        {
+            var left = need.Plan.CopyRunsNeeded;
+            foreach (var copy in printsByType.GetValueOrDefault(need.Recipe.SourceBlueprintTypeId, [])
+                         .Where(b => !b.IsOriginal && owned.Owns(b))
+                         .OrderByDescending(b => b.LocationId == labSite)
+                         .ThenByDescending(b => b.Runs)
+                         .ThenBy(b => b.ItemId))
+            {
+                if (left <= 0) break;
+                var runs = (int)Math.Min(left, copy.Runs - taken.GetValueOrDefault(copy.ItemId));
+                if (runs <= 0) continue;
+                taken[copy.ItemId] = taken.GetValueOrDefault(copy.ItemId) + runs;
+                left -= runs;
+            }
+        }
+        return taken;
+    }
+
+    /// <summary>
     /// The chance one invention run succeeds.
     ///
     /// <para><c>base × (1 + enc/40 + (sci₁ + sci₂)/30) × decryptor</c> — additive in the skill

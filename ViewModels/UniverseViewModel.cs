@@ -16,8 +16,6 @@ using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
 
-public enum MapLevel { Universe, Region, System }
-
 /// <summary>One hop in the "Universe › The Forge › Jita" trail.</summary>
 public class CrumbVm : ReactiveObject
 {
@@ -221,13 +219,6 @@ public class UniverseViewModel : ReactiveObject
 
     // ── State ────────────────────────────────────────────────────────────────
 
-    private MapLevel _level = MapLevel.Universe;
-    public MapLevel Level
-    {
-        get => _level;
-        private set => this.RaiseAndSetIfChanged(ref _level, value);
-    }
-
     private MapGraph? _graph;
     public MapGraph? Graph
     {
@@ -306,8 +297,6 @@ public class UniverseViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> GoUniverseCommand { get; }
     public ReactiveCommand<Unit, Unit> RefreshCommand    { get; }
 
-    private int    _regionId;
-    private string _regionName = "";
     private List<RegionSummary> _regions = [];
 
     // ── In the map tool ──────────────────────────────────────────────────────
@@ -735,7 +724,6 @@ public class UniverseViewModel : ReactiveObject
             // Back to all of New Eden: the view is framed afresh, not left where it was.
             Camera     = null;
             Title      = MapText.CrumbUniverse;
-            Level      = MapLevel.Universe;
             Graph      = graph;
             Overlay    = styles;
             Badges     = badges;
@@ -749,44 +737,6 @@ public class UniverseViewModel : ReactiveObject
             var regions = graph.Nodes.Count(n => n.Tier == 0);
             var systems = graph.Nodes.Count - regions;
             Status = string.Format(MapText.StatusUniverse, regions, systems);
-        });
-    }
-
-    public async Task ShowRegionAsync(int regionId)
-    {
-        if (_regions.Count == 0) _regions = await _map.GetRegionsAsync();
-
-        var name = _regions.FirstOrDefault(r => r.RegionId == regionId)?.Name
-                   ?? regionId.ToString();
-
-        // The English is the crumb's key (FocusRegionAsync finds the region by it); people read this.
-        var shown = SdeNames.Region(regionId, name);
-
-        await OnUiAsync(() => Status = string.Format(MapText.StatusLoadingPlace, shown));
-
-        var graph = await _map.GetRegionGraphAsync(regionId);
-        var (styles, legend) = await BuildOverlayAsync(graph, byRegion: false);
-
-        await OnUiAsync(() =>
-        {
-            _regionId   = regionId;
-            _regionName = name;
-
-            Level      = MapLevel.Region;
-            Graph      = graph;
-            Overlay    = styles;
-            SelectedId = 0;
-
-            Replace(Legend, legend);
-            BuildCrumbs();
-            DetailTitle = "";
-            DetailRows.Clear();
-
-            var inside  = graph.Nodes.Count(n => !n.IsOutsideRegion);
-            var outside = graph.Nodes.Count - inside;
-            Status = outside > 0
-                ? string.Format(MapText.StatusRegionSystemsAdjacent, shown, inside, outside)
-                : string.Format(MapText.StatusRegionSystems, shown, inside);
         });
     }
 
@@ -817,7 +767,7 @@ public class UniverseViewModel : ReactiveObject
     public async Task FocusRegionAsync(string regionName)
     {
         await _initialLoad;
-        if (Level != MapLevel.Universe || Graph is not { IsContinuous: true })
+        if (Graph is null)
             await ShowUniverseAsync();
 
         if (Graph is not { } g) return;
@@ -873,7 +823,7 @@ public class UniverseViewModel : ReactiveObject
         if (constellationName.Length == 0) return;
 
         await _initialLoad;
-        if (Level != MapLevel.Universe || Graph is not { IsContinuous: true })
+        if (Graph is null)
             await ShowUniverseAsync();
 
         if (Graph is not { } g) return;
@@ -906,19 +856,9 @@ public class UniverseViewModel : ReactiveObject
         // door to a separate map — so opening one zooms to it rather than navigating anywhere.
         // Deliberately the same framing the breadcrumb uses, so arriving at a region and
         // returning to it leave the map in the same place.
-        // ⚠️ On the universe map only: a region's own map leaves its systems at tier 0 as well, and
-        // a system opened there was taken for a region and sent back to the universe map.
-        if (node is { Tier: 0 } && Level == MapLevel.Universe)
+        if (node is { Tier: 0 })
         {
             await FocusRegionAsync(node.Name);
-            return;
-        }
-
-        // Retained for the region map, which the system page still returns to.
-        if (node is { IsOutsideRegion: true })
-        {
-            var target = _regions.FirstOrDefault(r => r.Name == node.RegionName);
-            if (target is not null) await ShowRegionAsync(target.RegionId);
             return;
         }
 
@@ -932,37 +872,14 @@ public class UniverseViewModel : ReactiveObject
     private async Task RefreshAsync()
     {
         _regions = [];
-        if (Level == MapLevel.Region) await ShowRegionAsync(_regionId);
-        else                          await ShowUniverseAsync();
-    }
-
-    public async Task JumpToRegionAsync(string name)
-    {
-        if (_regions.Count == 0) _regions = await _map.GetRegionsAsync();
-
-        var r = _regions.FirstOrDefault(
-            x => string.Equals(x.Name, name, StringComparison.OrdinalIgnoreCase));
-        if (r is not null && r.RegionId != _regionId) await ShowRegionAsync(r.RegionId);
+        await ShowUniverseAsync();
     }
 
     /// <summary>Caller must already be on the UI thread — Crumbs is bound to an ItemsControl.</summary>
     private void BuildCrumbs()
     {
         Crumbs.Clear();
-        Crumbs.Add(new CrumbVm(MapText.CrumbUniverse, Level == MapLevel.Universe, ShowUniverseAsync));
-
-        if (Level == MapLevel.Universe) return;
-
-        // The region map is no longer a step on the way down, and the crumb no longer opens one.
-        // It returns to the single universe map, zoomed to that region — going back should undo
-        // the zoom that got you here, not swap you onto a different map of the same place.
-        // Shown in the interface language; the English is what finds the region again.
-        if (_regionName.Length > 0)
-        {
-            var name = _regionName;
-            Crumbs.Add(new CrumbVm(SdeNames.Region(_regionId, name), Level == MapLevel.Region,
-                                   () => FocusRegionAsync(name)));
-        }
+        Crumbs.Add(new CrumbVm(MapText.CrumbUniverse, isLast: true, ShowUniverseAsync));
     }
 
     private static void Replace<T>(ObservableCollection<T> target, IEnumerable<T> items)
@@ -985,10 +902,9 @@ public class UniverseViewModel : ReactiveObject
         string title;
         var rows = new List<DetailRowVm>();
 
-        // ⚠️ By what was picked, not by the level alone: the universe map shows its regions' systems
-        // too, and a system picked there was looked up as a region, found nothing, and left the
-        // pane on whatever was picked before it.
-        if (Level == MapLevel.Universe && Graph?.Nodes.FirstOrDefault(n => n.Id == id) is not { Tier: 1 })
+        // ⚠️ By what was picked: the map shows regions and their systems, and a system picked there was
+        // once looked up as a region, found nothing, and left the pane on whatever was picked before it.
+        if (Graph?.Nodes.FirstOrDefault(n => n.Id == id) is not { Tier: 1 })
         {
             var d = await _map.GetRegionDetailAsync(id);
             if (d is null) { await ClearDetailAsync(id); return; }
@@ -1040,9 +956,7 @@ public class UniverseViewModel : ReactiveObject
         var graph = Graph;
         if (graph is null) return;
 
-        var (styles, legend) = graph.IsContinuous
-            ? await BuildContinuousOverlayAsync(graph)
-            : await BuildOverlayAsync(graph, Level == MapLevel.Universe);
+        var (styles, legend) = await BuildContinuousOverlayAsync(graph);
 
         await OnUiAsync(() =>
         {
@@ -1234,9 +1148,7 @@ public class UniverseViewModel : ReactiveObject
         {
             var key = group(n);
             var color = key != 0 && hue.TryGetValue(key, out var h)
-                // Systems outside the region are washed out so the region under inspection
-                // still reads as the subject of the map.
-                ? FromHsv(h, n.IsOutsideRegion ? 0.20 : 0.55, n.IsOutsideRegion ? 0.45 : 0.90)
+                ? FromHsv(h, 0.55, 0.90)
                 : Color.Parse("#6a6a80");
 
             styles[n.Id] = new MapNodeStyle(
@@ -1827,16 +1739,12 @@ public class UniverseViewModel : ReactiveObject
     /// at 17%, using two colour bands across all its systems instead of five. Anchoring to what is on
     /// screen spreads the ramp across the map in front of you, and the legend names the value
     /// it corresponds to so the absolute number is never lost.
-    ///
-    /// Gateway systems are excluded even though they are drawn: they belong to the neighbouring
-    /// region, and a single border system next to a trade hub would otherwise flatten the whole
-    /// region's scale — the very problem this is fixing. They clamp to the top of the ramp.
     /// </summary>
     private static double VisibleMax(MapGraph g, IReadOnlyDictionary<int, double> values)
     {
         double max = 0;
         foreach (var n in g.Nodes)
-            if (!n.IsOutsideRegion && values.TryGetValue(n.Id, out var v) && v > max) max = v;
+            if (values.TryGetValue(n.Id, out var v) && v > max) max = v;
         return max;
     }
 
@@ -1844,7 +1752,7 @@ public class UniverseViewModel : ReactiveObject
     {
         var max = 0;
         foreach (var n in g.Nodes)
-            if (!n.IsOutsideRegion && values.TryGetValue(n.Id, out var v) && v > max) max = v;
+            if (values.TryGetValue(n.Id, out var v) && v > max) max = v;
         return max;
     }
 

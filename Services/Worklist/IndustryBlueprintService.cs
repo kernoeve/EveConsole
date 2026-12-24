@@ -34,6 +34,13 @@ public sealed record BlueprintStock
     /// null when it is not in a job.</summary>
     public DateTimeOffset? BusyUntil { get; init; }
 
+    /// <summary>Runs on a copy that invention will take (<see cref="InventionService.SourceRunsTaken"/>),
+    /// and a build may not. <see cref="Runs"/> stays what the copy says in the game.</summary>
+    public int ForInvention { get; init; }
+
+    /// <summary>Runs a build may use.</summary>
+    public int RunsToBuild => Runs - ForInvention;
+
     public string Describe() => IsOriginal
         ? string.Format(WorklistText.PrintDescribeBpo, Me, Te)
         : string.Format(WorklistText.PrintDescribeBpc, Me, Te, Runs);
@@ -305,7 +312,7 @@ public class IndustryBlueprintService(IDbContextFactory<AppDbContext> dbFactory)
         IReadOnlyList<BlueprintStock> all, long siteId,
         IReadOnlyList<WorklistIndyCharReach> reaches) =>
         all
-            .Where(b => !b.LockedInJob && b.LocationId == siteId && reaches.Any(r => r.CanUse(b)))
+            .Where(b => !b.LockedInJob && b.RunsToBuild > 0 && b.LocationId == siteId && reaches.Any(r => r.CanUse(b)))
             .OrderByDescending(b => b.IsOriginal)
             .ThenByDescending(b => b.Me)
             .ThenByDescending(b => b.Te)

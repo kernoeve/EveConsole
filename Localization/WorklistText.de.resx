@@ -1732,6 +1732,9 @@
   <data name="BlockedNoBlueprintOwned" xml:space="preserve">
     <value>Keine Blaupause vorhanden – eine muss beschafft werden</value>
   </data>
+  <data name="BlockedCopiesForInvention" xml:space="preserve">
+    <value>Alle Blaupausenkopien hier werden für die Erfindung gebraucht – eine weitere muss beschafft werden</value>
+  </data>
   <data name="BlockedBlueprintBusy" xml:space="preserve">
     <value>Blaupause in einem laufenden Auftrag belegt ({0})</value>
   </data>

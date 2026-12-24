@@ -1126,6 +1126,7 @@ public class OwnedContractsViewModel : ReactiveObject
         _errorLogger = errorLogger;
         _names       = names;
         RefreshCommand = ReactiveCommand.CreateFromTask(LoadAsync);
+        Polls = new PolledReload(ReadChangesAsync);
         Life.OnOwnersChanged(() => _ = RefreshOwnerScopesAsync());
         _ = LoadAsync();
     }
@@ -1193,89 +1194,8 @@ public class OwnedContractsViewModel : ReactiveObject
         StatusText = MarketText.LoadingContracts;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var contracts = await db.EsiContracts.AsNoTracking()
-                .Where(c => c.OwnerType == "character" || c.OwnerType == "corporation")
-                .ToListAsync();
-
-            var cids = contracts.Select(c => c.ContractId).Distinct().ToList();
-            var items = await db.EsiContractItems.AsNoTracking()
-                .Where(i => cids.Contains(i.ContractId))
-                .ToListAsync();
-            _itemsByContract = items.GroupBy(i => i.ContractId)
-                .ToDictionary(g => g.Key, g => g.ToList());
-
-            var typeIds = items.Select(i => i.TypeId).Distinct().ToList();
-            _typeNames = await db.SdeTypes.Where(t => typeIds.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
-            _values = await ContractItemValues.LoadAsync(db, typeIds);
-
-            // The parties the scope filter offers: every character and corporation the app
-            // knows, and which corporations are the user's own.
-            var chars = await db.Characters.AsNoTracking().Select(c => new { c.Id, c.Name }).ToListAsync();
-            var corps = await db.Corporations.AsNoTracking().Select(c => new { c.Id, c.Name, c.Ticker, c.IsPersonal }).ToListAsync();
-
-            // Resolve party names (issuer / assignee / acceptor / issuer corp).
-            var partyIds = contracts.SelectMany(c => new[]
-            {
-                c.IssuerId, c.AssigneeId ?? 0, c.AcceptorId ?? 0, (long)c.IssuerCorporationId,
-            });
-            _partyNames = await _names.ResolveAsync(partyIds);
-
-            _locations = await _names.ResolveLocationsAsync(
-                contracts.SelectMany(c => new[] { c.StartLocationId ?? 0, c.EndLocationId ?? 0 }));
-
-            // Item names in the interface language before the rows are built (ContractFmt.ItemName).
-            await SdeNames.EnsureLoadedAsync();
-
-            _all = contracts
-                .Select(c => new ContractRowVm(
-                    c,
-                    _itemsByContract.TryGetValue(c.ContractId, out var its) ? its : [],
-                    _typeNames, _partyNames, "", []))
-                .ToList();
-
-            // Build combos. The scope opens on the user's own side of the table: every
-            // character, and the corporations marked personal.
-            var mine = chars.Select(c => c.Id)
-                .Concat(corps.Where(c => c.IsPersonal).Select(c => (long)c.Id))
-                .ToHashSet();
-            Scopes.Clear();
-            Scopes.Add(new ContractScopeOption(MarketText.ScopeAllOwners, null));
-            Scopes.Add(new ContractScopeOption(MarketText.ScopeAllCharsCorps, mine));
-            foreach (var c in chars.OrderBy(c => c.Name))
-                Scopes.Add(new ContractScopeOption(c.Name, new HashSet<long> { c.Id }));
-            foreach (var c in corps.OrderBy(c => c.Name))
-                Scopes.Add(new ContractScopeOption($"{c.Name} [{c.Ticker}]", new HashSet<long> { c.Id }));
-
-            // Then every alliance a stored contract is made out to: most outstanding contracts
-            // are put up to an alliance, for anyone in it to accept, rather than to a person.
-            var alliances = _all
-                .SelectMany(r => new[] { r.AssigneeId ?? 0, r.AcceptorId ?? 0 })
-                .Where(id => id > 0 && EntityLinks.KindOf(id) == EntityKind.Alliance)
-                .Distinct()
-                .Select(id => (Id: id, Name: _partyNames.TryGetValue(id, out var n) && n.Length > 0 ? n : string.Format(MarketText.AllianceNumbered, id)))
-                .OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase);
-            foreach (var a in alliances)
-                Scopes.Add(new ContractScopeOption(a.Name, new HashSet<long> { a.Id }));
-
-            BuildPartyCombo(Assignees, _all.Select(r => r.AssigneeId), MarketText.AllAssignees);
-            BuildPartyCombo(Acceptors, _all.Select(r => r.AcceptorId), MarketText.AllAcceptors);
-
-            Statuses.Clear();
-            Statuses.Add(ActiveStatus);
-            Statuses.Add(AllStatuses);
-            foreach (var s in _all.Select(r => r.Status).Distinct().OrderBy(s => s, StringComparer.OrdinalIgnoreCase))
-                Statuses.Add(new(s, s));
-
-            _selectedScope    = Scopes.Count > 1 ? Scopes[1] : Scopes.FirstOrDefault(); this.RaisePropertyChanged(nameof(SelectedScope));
-            _selectedAssignee = Assignees.FirstOrDefault(); this.RaisePropertyChanged(nameof(SelectedAssignee));
-            _selectedAcceptor = Acceptors.FirstOrDefault(); this.RaisePropertyChanged(nameof(SelectedAcceptor));
-            _selectedStatus   = ActiveStatus;               this.RaisePropertyChanged(nameof(SelectedStatus));
-
-            _initialized = true;
-            ApplyFilter();
+            await _changesRead;   // it puts its rows in place as it ends, over newer ones otherwise
+            await ReadAsync(keepView: false);
             StatusText = _all.Count == 0 ? MarketText.NoContractsStored : "";
 
             // A click that arrived while this was loading.
@@ -1290,23 +1210,224 @@ public class OwnedContractsViewModel : ReactiveObject
         finally { IsLoading = false; }
     }
 
-    private void BuildPartyCombo(ObservableCollection<ContractPartyOption> target,
-        IEnumerable<long?> ids, string allLabel)
+    /// <summary>Contracts polled while the app runs.</summary>
+    public PolledReload Polls { get; }
+
+    private Task _changesRead = Task.CompletedTask;
+
+    /// <summary>
+    /// Shows what the polls have changed since the list was read, with the filters and the contract
+    /// picked left as they are. Nothing changed: nothing is touched.
+    /// </summary>
+    internal async Task ReadChangesAsync()
+    {
+        if (IsLoading || !_changesRead.IsCompleted) { Polls.Polled(open: true); return; }
+        await (_changesRead = ReadLoggedAsync());
+
+        async Task ReadLoggedAsync()
+        {
+            try
+            {
+                await ReadAsync(keepView: _initialized);
+                if (_all.Count > 0) StatusText = "";
+            }
+            catch (Exception ex) { _errorLogger.Log(nameof(OwnedContractsViewModel), nameof(ReadChangesAsync), ex); }
+        }
+    }
+
+    /// <summary>What of a contract can change after it is made, and is shown.</summary>
+    private readonly record struct Seen(
+        long OwnerId, int ContractId, string Status, bool Active, long? AcceptorId,
+        DateTimeOffset? Accepted, DateTimeOffset? Completed, decimal Price, int Items);
+
+    private static Seen SeenOf(ContractRecord c, int items) => new(
+        c.OwnerId, c.ContractId, c.Status, ContractFmt.IsActive(c, DateTimeOffset.UtcNow), c.AcceptorId,
+        c.DateAccepted, c.DateCompleted, c.Price, items);
+
+    private HashSet<Seen> _seen = [];
+
+    private async Task ReadAsync(bool keepView)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync();
+
+        var contracts = await db.EsiContracts.AsNoTracking()
+            .Where(c => c.OwnerType == "character" || c.OwnerType == "corporation")
+            .ToListAsync();
+
+        var cids = contracts.Select(c => c.ContractId).Distinct().ToList();
+        var items = await db.EsiContractItems.AsNoTracking()
+            .Where(i => cids.Contains(i.ContractId))
+            .ToListAsync();
+        var itemsByContract = items.GroupBy(i => i.ContractId)
+            .ToDictionary(g => g.Key, g => g.ToList());
+
+        var seen = contracts.Select(c => SeenOf(c, itemsByContract.GetValueOrDefault(c.ContractId)?.Count ?? 0)).ToHashSet();
+        if (keepView && seen.SetEquals(_seen)) return;
+
+        var typeIds = items.Select(i => i.TypeId).Distinct().ToList();
+        var typeNames = await db.SdeTypes.Where(t => typeIds.Contains(t.TypeId))
+            .ToDictionaryAsync(t => t.TypeId, t => t.Name);
+        var values = await ContractItemValues.LoadAsync(db, typeIds);
+
+        // The parties the scope filter offers: every character and corporation the app
+        // knows, and which corporations are the user's own.
+        var chars = await db.Characters.AsNoTracking().Select(c => new { c.Id, c.Name }).ToListAsync();
+        var corps = await db.Corporations.AsNoTracking().Select(c => new { c.Id, c.Name, c.Ticker, c.IsPersonal }).ToListAsync();
+
+        // Resolve party names (issuer / assignee / acceptor / issuer corp).
+        var partyIds = contracts.SelectMany(c => new[]
+        {
+            c.IssuerId, c.AssigneeId ?? 0, c.AcceptorId ?? 0, (long)c.IssuerCorporationId,
+        });
+        var partyNames = await _names.ResolveAsync(partyIds);
+
+        var locations = await _names.ResolveLocationsAsync(
+            contracts.SelectMany(c => new[] { c.StartLocationId ?? 0, c.EndLocationId ?? 0 }));
+
+        // Item names in the interface language before the rows are built (ContractFmt.ItemName).
+        await SdeNames.EnsureLoadedAsync();
+
+        // Everything read, and put in place in one go: a click on a row while it was being read
+        // still found the rows and their items as they were.
+        (_itemsByContract, _typeNames, _values, _partyNames, _locations) = (itemsByContract, typeNames, values, partyNames, locations);
+        var before = _seen;
+        _seen = seen;
+
+        _all = contracts
+            .Select(c => new ContractRowVm(
+                c,
+                _itemsByContract.TryGetValue(c.ContractId, out var its) ? its : [],
+                _typeNames, _partyNames, "", []))
+            .ToList();
+
+        // Build combos. The scope opens on the user's own side of the table: every
+        // character, and the corporations marked personal.
+        var mine = chars.Select(c => c.Id)
+            .Concat(corps.Where(c => c.IsPersonal).Select(c => (long)c.Id))
+            .ToHashSet();
+        var scopes = new List<ContractScopeOption>
+        {
+            new(MarketText.ScopeAllOwners, null),
+            new(MarketText.ScopeAllCharsCorps, mine),
+        };
+        foreach (var c in chars.OrderBy(c => c.Name))
+            scopes.Add(new ContractScopeOption(c.Name, new HashSet<long> { c.Id }));
+        foreach (var c in corps.OrderBy(c => c.Name))
+            scopes.Add(new ContractScopeOption($"{c.Name} [{c.Ticker}]", new HashSet<long> { c.Id }));
+
+        // Then every alliance a stored contract is made out to: most outstanding contracts
+        // are put up to an alliance, for anyone in it to accept, rather than to a person.
+        var alliances = _all
+            .SelectMany(r => new[] { r.AssigneeId ?? 0, r.AcceptorId ?? 0 })
+            .Where(id => id > 0 && EntityLinks.KindOf(id) == EntityKind.Alliance)
+            .Distinct()
+            .Select(id => (Id: id, Name: _partyNames.TryGetValue(id, out var n) && n.Length > 0 ? n : string.Format(MarketText.AllianceNumbered, id)))
+            .OrderBy(a => a.Name, StringComparer.OrdinalIgnoreCase);
+        foreach (var a in alliances)
+            scopes.Add(new ContractScopeOption(a.Name, new HashSet<long> { a.Id }));
+
+        var assignees = PartyOptions(_all.Select(r => r.AssigneeId), MarketText.AllAssignees);
+        var acceptors = PartyOptions(_all.Select(r => r.AcceptorId), MarketText.AllAcceptors);
+
+        var statuses = new List<Choice<string>> { ActiveStatus, AllStatuses };
+        foreach (var s in _all.Select(r => r.Status).Distinct().OrderBy(s => s, StringComparer.OrdinalIgnoreCase))
+            statuses.Add(new(s, s));
+
+        if (keepView)
+        {
+            KeepView(scopes, assignees, acceptors, statuses, before);
+            return;
+        }
+
+        Replace(Scopes, scopes);
+        Replace(Assignees, assignees);
+        Replace(Acceptors, acceptors);
+        Replace(Statuses, statuses);
+
+        _selectedScope    = Scopes.Count > 1 ? Scopes[1] : Scopes.FirstOrDefault(); this.RaisePropertyChanged(nameof(SelectedScope));
+        _selectedAssignee = Assignees.FirstOrDefault(); this.RaisePropertyChanged(nameof(SelectedAssignee));
+        _selectedAcceptor = Acceptors.FirstOrDefault(); this.RaisePropertyChanged(nameof(SelectedAcceptor));
+        _selectedStatus   = ActiveStatus;               this.RaisePropertyChanged(nameof(SelectedStatus));
+
+        _initialized = true;
+        ApplyFilter();
+    }
+
+    private static void Replace<T>(ObservableCollection<T> target, List<T> with)
     {
         target.Clear();
-        target.Add(new ContractPartyOption(allLabel, null));
+        foreach (var item in with) target.Add(item);
+    }
+
+    /// <summary>The rows just read, under the filters and with the contract picked as they were.</summary>
+    private void KeepView(List<ContractScopeOption> scopes, List<ContractPartyOption> assignees,
+        List<ContractPartyOption> acceptors, List<Choice<string>> statuses, HashSet<Seen> before)
+    {
+        var (scope, assignee, acceptor, status) = (_selectedScope, _selectedAssignee, _selectedAcceptor, _selectedStatus);
+        var picked = _selectedRow;
+        var detail = _detail;
+
+        static string ScopeKey(ContractScopeOption o) => o.Label + "|" + (o.Ids is null ? "*" : string.Join(",", o.Ids.Order()));
+
+        // ⚠️ Synced, not rebuilt, and the filters put back after: a box whose picked entry goes
+        // from its list clears the filter, which would list every contract for a moment.
+        _syncing = true;
+        try
+        {
+            ListSync.Sync(Scopes, scopes, ScopeKey);
+            ListSync.Sync(Assignees, assignees, o => o.Id ?? 0);
+            ListSync.Sync(Acceptors, acceptors, o => o.Id ?? 0);
+            ListSync.Sync(Statuses, statuses, o => o.Value);
+            SelectedScope    = Scopes.FirstOrDefault(o => scope is not null && ScopeKey(o) == ScopeKey(scope))
+                            ?? Scopes.FirstOrDefault(o => o.Label == scope?.Label) ?? Scopes[1];
+            SelectedAssignee = Assignees.FirstOrDefault(o => o.Id == assignee?.Id) ?? Assignees[0];
+            SelectedAcceptor = Acceptors.FirstOrDefault(o => o.Id == acceptor?.Id) ?? Acceptors[0];
+            SelectedStatus   = Statuses.FirstOrDefault(o => o.Value == status?.Value) ?? ActiveStatus;
+        }
+        finally { _syncing = false; }
+
+        Rows = FilteredRows();
+        var row = picked is null ? null : Rows.FirstOrDefault(r => r.ContractId == picked.ContractId);
+
+        // ⚠️ The detail as it is where its contract hasn't changed: a courier's cargo may be half typed in it.
+        if (row is not null && detail is not null
+            && _seen.Where(s => s.ContractId == row.ContractId).ToHashSet().SetEquals(before.Where(s => s.ContractId == row.ContractId)))
+        {
+            _selectedRow = row;
+            this.RaisePropertyChanged(nameof(SelectedRow));
+            Detail = detail;
+        }
+        else SelectedRow = row ?? (Rows.Count > 0 ? Rows[0] : null);
+    }
+
+    private bool _syncing;
+
+    private List<ContractPartyOption> PartyOptions(IEnumerable<long?> ids, string allLabel)
+    {
+        var target = new List<ContractPartyOption> { new(allLabel, null) };
         foreach (var id in ids.Where(i => i is > 0).Select(i => i!.Value).Distinct()
                      .OrderBy(i => _partyNames.TryGetValue(i, out var n) && n.Length > 0 ? n : $"ID {i}"))
         {
             var label = _partyNames.TryGetValue(id, out var n) && n.Length > 0 ? n : $"ID {id}";
             target.Add(new ContractPartyOption(label, id));
         }
+        return target;
     }
 
     private void ApplyFilter()
     {
-        if (!_initialized) return;
+        if (!_initialized || _syncing) return;
 
+        var rows = FilteredRows();
+
+        Rows = rows;
+
+        if (SelectedRow is null || !rows.Contains(SelectedRow))
+            SelectedRow = rows.FirstOrDefault();
+    }
+
+    private List<ContractRowVm> FilteredRows()
+    {
         // One row per contract: every party that can see one stores its own copy.
         IEnumerable<ContractRowVm> q = _all.GroupBy(r => r.ContractId).Select(g => g.First());
 
@@ -1319,12 +1440,7 @@ public class OwnedContractsViewModel : ReactiveObject
         if (SelectedStatus == ActiveStatus) q = q.Where(r => r.IsActive);
         else if (SelectedStatus is { } status && status != AllStatuses) q = q.Where(r => r.Status == status.Value);
 
-        var rows = q.OrderByDescending(r => r.DateIssuedRaw).ToList();
-
-        Rows = rows;
-
-        if (SelectedRow is null || !rows.Contains(SelectedRow))
-            SelectedRow = rows.FirstOrDefault();
+        return q.OrderByDescending(r => r.DateIssuedRaw).ToList();
     }
 
     private void BuildDetail()

@@ -9,10 +9,9 @@ using static EveConsole.Tools.MapCheck.Seed;
 namespace EveConsole.Tools.MapCheck;
 
 /// <summary>
-/// The universe map's own screen: what the side pane says of a region and of a system picked, on
-/// the universe map and on a region's; a region's map opened, left by its border and returned to
-/// by its crumb; framing a region, a constellation and a set of systems; every overlay painted at
-/// both levels without an error; and the switches for what is drawn on top.
+/// The universe map's own screen: what the side pane says of a region and of a system picked; a
+/// system opened from it; framing a region, a constellation and a set of systems; every overlay
+/// painted without an error; and the switches for what is drawn on top.
 /// </summary>
 internal static class UniverseChecks
 {
@@ -40,9 +39,9 @@ internal static class UniverseChecks
         try
         {
             await map.GoUniverseCommand.Execute().ToTask();
-            Check("universe: on the whole map", map.Level == MapLevel.Universe && map.Graph is { IsContinuous: true } && map.Crumbs.Count == 1 && map.Crumbs[0].IsLast);
+            Check("universe: on the whole map", map.Graph is { IsContinuous: true } && map.Crumbs.Count == 1 && map.Crumbs[0].IsLast);
             await DetailAsync(map);
-            await RegionAsync(map, opened);
+            await OpeningAsync(map, opened);
             await FramingAsync(map);
             await OverlaysAsync(map);
             Switches(map);
@@ -81,43 +80,17 @@ internal static class UniverseChecks
         Check("detail: nothing picked", await Until(() => map.DetailTitle == "" && map.DetailRows.Count == 0));
     }
 
-    // A region's own map: its systems, the next region's border system, crumbs back.
-    private static async Task RegionAsync(UniverseViewModel map, List<int> opened)
+    // A system opened from the map gets its page; one not on it says so; a refresh frames the whole map again.
+    private static async Task OpeningAsync(UniverseViewModel map, List<int> opened)
     {
-        await map.ShowRegionAsync(RegA);
-        Check("region: its map", map.Level == MapLevel.Region && map.Graph is { IsContinuous: false } g && g.Nodes.Count(n => !n.IsOutsideRegion) == 5 && map.SelectedId == 0,
-            $"{map.Level} {map.Graph?.Nodes.Count}");
-        Check("region: the crumbs, the region last", map.Crumbs.Count == 2 && map.Crumbs[1].Text == "Reg-Alpha" && map.Crumbs[1].IsLast && !map.Crumbs[0].IsLast);
-        Check("region: the status counts the border system", map.Status.Length > 0 && !Failed(map), map.Status);
-
-        map.SelectedId = S2;
-        Check("region: a system picked on it", await Until(() => map.DetailTitle == "Ls-Two"), map.DetailTitle);
-        map.SelectedId = 0;
-
-        // Its border system leads to the next region's map; a system of its own opens its page.
-        await map.DrillDownCommand.Execute(S4).ToTask();
-        Check("region: the border system opens the next region", map.Level == MapLevel.Region && map.Crumbs.LastOrDefault()?.Text == "Reg-Beta"
-                                                                 && map.Graph!.Nodes.Any(n => n.Id == S4 && !n.IsOutsideRegion),
-            $"{map.Level} [{string.Join(", ", map.Crumbs.Select(c => c.Text))}] {map.Status}");
         await map.DrillDownCommand.Execute(S5).ToTask();
-        Check("region: a system of its own opens its page", opened.SequenceEqual([S5]));
+        Check("open: a system opens its page", opened.SequenceEqual([S5]));
         await map.DrillDownCommand.Execute(12345).ToTask();
-        Check("region: a system not on it", map.Status == MapText.StatusSystemNotFound, map.Status);
+        Check("open: a system not on it", map.Status == MapText.StatusSystemNotFound, map.Status);
 
+        await map.FocusRegionAsync(RegA);
         await map.RefreshCommand.Execute().ToTask();
-        Check("region: refreshed, still the region", map.Level == MapLevel.Region && map.Crumbs.LastOrDefault()?.Text == "Reg-Beta",
-            $"{map.Level} [{string.Join(", ", map.Crumbs.Select(c => c.Text))}] {map.Status}");
-        await map.JumpToRegionAsync("reg-alpha");
-        Check("region: another by name, any case", map.Crumbs.LastOrDefault()?.Text == "Reg-Alpha");
-        await map.JumpToRegionAsync("Nowhere");
-        Check("region: a name that is no region", map.Crumbs.LastOrDefault()?.Text == "Reg-Alpha");
-
-        // The region's crumb goes back to the universe map, framed on it.
-        await map.Crumbs[1].GoCommand.Execute().ToTask();
-        Check("region: its crumb returns to the universe map, framed on the region",
-            map.Level == MapLevel.Universe && map.Graph is { IsContinuous: true } && map.FocusBounds is not null && map.Title == "Reg-Alpha", $"{map.Level} {map.Title}");
-        await map.RefreshCommand.Execute().ToTask();
-        Check("universe: refreshed", map.Level == MapLevel.Universe && map.Title == MapText.CrumbUniverse);
+        Check("universe: refreshed", map.Graph is { IsContinuous: true } && map.Title == MapText.CrumbUniverse && !Failed(map), map.Title);
     }
 
     // Framing a region, a constellation and a set of systems on the universe map.
@@ -125,7 +98,7 @@ internal static class UniverseChecks
     {
         map.FocusBounds = null;
         await map.DrillDownCommand.Execute(RegB).ToTask();
-        Check("frame: a region opened on the universe map is zoomed to", map.FocusBounds is { } b && b.Width > 0 && map.Title == "Reg-Beta" && map.Level == MapLevel.Universe, map.Title);
+        Check("frame: a region opened on the universe map is zoomed to", map.FocusBounds is { } b && b.Width > 0 && map.Title == "Reg-Beta", map.Title);
         map.FocusBounds = null;
         await map.FocusRegionAsync(RegA);
         Check("frame: a region by id", map.FocusBounds is not null && map.Title == "Reg-Alpha");
@@ -134,9 +107,8 @@ internal static class UniverseChecks
         await map.FocusRegionAsync("Nowhere");
         Check("frame: no region, no move", map.FocusBounds is null);
 
-        await map.ShowRegionAsync(RegA);
         await map.FocusConstellationAsync("Con-Alpha");
-        Check("frame: a constellation, back on the universe map", map.Level == MapLevel.Universe && map.FocusBounds is not null && map.Title == "Con-Alpha", map.Title);
+        Check("frame: a constellation", map.FocusBounds is not null && map.Title == "Con-Alpha", map.Title);
         map.FocusBounds = null;
         await map.FocusConstellationAsync("");
         await map.FocusConstellationAsync("Con-Nowhere");
@@ -149,24 +121,20 @@ internal static class UniverseChecks
         Check("frame: systems not on the map, no move", map.FocusBounds is null);
     }
 
-    // Every overlay, at both levels: painted, each place styled, no error.
+    // Every overlay: painted, regions and systems both styled, no error.
     private static async Task OverlaysAsync(UniverseViewModel map)
     {
-        foreach (var level in new[] { MapLevel.Universe, MapLevel.Region })
+        foreach (var mode in map.OverlayModes)
         {
-            if (level == MapLevel.Region) await map.ShowRegionAsync(RegB);
-            foreach (var mode in map.OverlayModes)
-            {
-                var before = map.Overlay;
-                // The one already shown is not painted again.
-                var same = map.SelectedOverlay == mode;
-                map.SelectedOverlay = mode;
-                var painted = same || await Until(() => !ReferenceEquals(map.Overlay, before) || Failed(map), 15);
-                Check($"overlay {mode.Key} ({level}): painted", painted && !Failed(map) && map.Overlay is { Count: > 0 }, map.Status);
-                Check($"overlay {mode.Key} ({level}): named", mode.Label.Length > 0 && mode.Name.Length > 0 && mode.ToString() == mode.Label);
-            }
-            await map.RefreshLiveOverlayAsync();
+            var before = map.Overlay;
+            // The one already shown is not painted again.
+            var same = map.SelectedOverlay == mode;
+            map.SelectedOverlay = mode;
+            var painted = same || await Until(() => !ReferenceEquals(map.Overlay, before) || Failed(map), 15);
+            Check($"overlay {mode.Key}: painted", painted && !Failed(map) && map.Overlay is { Count: > 0 }, map.Status);
+            Check($"overlay {mode.Key}: named", mode.Label.Length > 0 && mode.Name.Length > 0 && mode.ToString() == mode.Label);
         }
+        await map.RefreshLiveOverlayAsync();
         map.SelectedOverlay = map.OverlayModes.First(m => m.Key == "km:ship:7");
         await Until(() => map.Overlay is not null);
         var kills = map.Overlay;

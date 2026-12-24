@@ -579,6 +579,7 @@ public class SdeImportService
             """ALTER TABLE "SdeCategories" ADD COLUMN "IconId" INTEGER""",
             // -- SdeConstellations (1)
             """ALTER TABLE "SdeConstellations" ADD COLUMN "WormholeClassId" INTEGER""",
+            """ALTER TABLE "SdeConstellations" ADD COLUMN "FactionId" INTEGER""",
             // -- SdeDogmaAttributes (9)
             """ALTER TABLE "SdeDogmaAttributes" ADD COLUMN "Description" TEXT NOT NULL DEFAULT ''""",
             """ALTER TABLE "SdeDogmaAttributes" ADD COLUMN "IconId" INTEGER""",
@@ -1174,6 +1175,7 @@ public class SdeImportService
                 ConstellationId = kv.Key,
                 RegionId        = kv.Value.regionID,
                 Name            = kv.Value.name?.en ?? "",
+                FactionId       = kv.Value.factionID,
                 IsWormhole      = kv.Value.regionID >= 11000000 && kv.Value.regionID < 12000000,
                 WormholeClassId = kv.Value.wormholeClassID,
                 X = kv.Value.position?.x ?? 0,
@@ -1528,7 +1530,7 @@ public class SdeImportService
             var y = _yaml.Deserialize<ConstellationYaml>(r);
             if (y is null) continue;
             constIdByKey[(rName, cName)] = y.constellationID;
-            constellations.Add(new SdeConstellation { ConstellationId = y.constellationID, RegionId = regionId, Name = cName, IsWormhole = parts[typeIdx] == "wormhole" });
+            constellations.Add(new SdeConstellation { ConstellationId = y.constellationID, RegionId = regionId, Name = cName, IsWormhole = parts[typeIdx] == "wormhole", FactionId = y.factionID });
         }
         await SaveBatchesAsync(db, db.SdeConstellations, constellations, SettingsText.ImportStageConstellations, constellations.Count, p, 0.78, 0.80, ct);
 
@@ -2906,7 +2908,7 @@ public class SdeImportService
 
     // Old nested-universe DTOs
     private class RegionYaml        { public int regionID        { get; set; } public int? factionID { get; set; } }
-    private class ConstellationYaml { public int constellationID { get; set; } }
+    private class ConstellationYaml { public int constellationID { get; set; } public int? factionID { get; set; } }
     private class SolarSystemYaml
     {
         public int    solarSystemID { get; set; }

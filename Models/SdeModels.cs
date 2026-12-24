@@ -309,6 +309,8 @@ public class SdeConstellation
     public int    ConstellationId { get; set; }
     public int    RegionId        { get; set; }
     public string Name            { get; set; } = "";
+    /// <summary>The faction that holds it, where one does: some hold a constellation of a region that isn't theirs.</summary>
+    public int?   FactionId       { get; set; }
     public bool   IsWormhole      { get; set; }
     public int?   WormholeClassId { get; set; }
     public double X               { get; set; }
