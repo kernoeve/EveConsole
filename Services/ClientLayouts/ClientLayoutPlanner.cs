@@ -76,10 +76,10 @@ public static class ClientLayoutPlanner
         var panels = new List<MonitorPanels>();
         var positions = new Dictionary<string, (string MonitorKey, string AreaId)>(StringComparer.OrdinalIgnoreCase);
 
+        var here = MonitorIdentity.Match(monitors, applied.Monitors.Select(m => m.HardwareKey));
         foreach (var saved in applied.Monitors)
         {
-            var monitor = monitors.FirstOrDefault(m => m.Key == saved.HardwareKey);
-            if (monitor == null) continue;
+            if (!here.TryGetValue(saved.HardwareKey, out var monitor)) continue;
 
             var full = saved.FullMonitor && canCoverTaskbar;
             var space = full ? monitor.Bounds : monitor.Work;

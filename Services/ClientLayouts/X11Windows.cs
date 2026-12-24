@@ -232,30 +232,23 @@ internal static class X11Windows
             try
             {
                 var size = Marshal.SizeOf<XRRMonitorInfo>();
-                var names = new List<string>();
                 for (var i = 0; i < count; i++)
                 {
                     var m = Marshal.PtrToStructure<XRRMonitorInfo>(monitors + i * size);
                     var bounds = new LayoutRect(m.x, m.y, m.width, m.height);
                     var name = AtomName(m.name) ?? $"{m.x},{m.y}";
-                    names.Add(name);
                     // ⚠️ The monitor's own identity, as Windows uses its hardware id, not the
                     // connector's name: that is the driver's and the session's to choose (here DP-0
                     // under X11 with NVIDIA's driver, DP-1 under Wayland, for the same socket), so a
                     // layout saved in one session was lost in the other.
-                    var key = MonitorIdentity.FromEdid(EdidOf(m, name)) ?? name;
+                    var identity = MonitorIdentity.FromEdid(EdidOf(m, name));
                     // On KDE, also stopped short of a floating panel drawn over its edge (KdePanels).
-                    found.Add(new DesktopMonitor(key, bounds, KdePanels.Trim(bounds, ClearOfDocks(bounds, WorkAreaOf(bounds, workAreas), docks)), m.primary != 0));
+                    found.Add(new DesktopMonitor(identity ?? name, bounds, KdePanels.Trim(bounds, ClearOfDocks(bounds, WorkAreaOf(bounds, workAreas), docks)), m.primary != 0, identity, name));
                 }
-                // Two of the same monitor with no serial number have the same identity: told apart
-                // by connector, which is the best there is for them.
-                for (var i = 0; i < found.Count; i++)
-                    if (found.Count(f => f.Key == found[i].Key) > 1 && found[i].Key != names[i])
-                        found[i] = found[i] with { Key = $"{found[i].Key}@{names[i]}" };
             }
             finally { XRRFreeMonitors(monitors); }
         }
-        return found;
+        return MonitorIdentity.ToldApart(found);
     }
 
     /// <summary>
@@ -589,9 +582,10 @@ internal static class X11Windows
     /// <summary>
     /// Reports the window with the keyboard changing, and the stacking changing (which covers
     /// windows shown, hidden, minimised, restored and raised), from a thread of its own on its own
-    /// connection, until disposed. The callbacks run on that thread.
+    /// connection, until disposed. The callbacks run on that thread; one that throws is reported to
+    /// <paramref name="failed"/>, and the watch goes on.
     /// </summary>
-    public static IDisposable? Watch(Action<long> activeChanged, Action restacked)
+    public static IDisposable? Watch(Action<long> activeChanged, Action restacked, Action<Exception>? failed = null)
     {
         lock (Gate)
         {
@@ -600,12 +594,12 @@ internal static class X11Windows
         var display = XOpenDisplay(IntPtr.Zero);
         if (display == IntPtr.Zero) return null;
         WatchDisplays[display] = 0;
-        var watcher = new Watcher(display, activeChanged, restacked);
+        var watcher = new Watcher(display, activeChanged, restacked, failed);
         watcher.Start();
         return watcher;
     }
 
-    private sealed class Watcher(IntPtr display, Action<long> activeChanged, Action restacked) : IDisposable
+    private sealed class Watcher(IntPtr display, Action<long> activeChanged, Action restacked, Action<Exception>? failed) : IDisposable
     {
         private volatile bool _stop;
         private Thread? _thread;
@@ -631,12 +625,18 @@ internal static class X11Windows
                     }
                     _ = XNextEvent(display, out var e);
                     if (e.type != PropertyNotify) continue;
-                    if (e.atom == active)
+                    // Nothing above this thread would catch what a callback throws: it would end the
+                    // app. The next change is reported all the same.
+                    try
                     {
-                        var now = ReadLongs(display, root, active);
-                        activeChanged(now.Count > 0 ? now[0] : 0);
+                        if (e.atom == active)
+                        {
+                            var now = ReadLongs(display, root, active);
+                            activeChanged(now.Count > 0 ? now[0] : 0);
+                        }
+                        else if (e.atom == stacking) restacked();
                     }
-                    else if (e.atom == stacking) restacked();
+                    catch (Exception ex) { failed?.Invoke(ex); }
                 }
                 // ⚠️ Before closing: once closed, the address can be another connection's, and its entry would go.
                 WatchDisplays.TryRemove(display, out _);

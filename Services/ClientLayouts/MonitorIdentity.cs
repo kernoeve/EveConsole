@@ -36,6 +36,43 @@ public static class MonitorIdentity
         return serial is null ? key : $"{key}-{serial}";
     }
 
+    /// <summary>
+    /// The monitors plugged in, each with a name of its own. Two of the same model with no serial
+    /// number say the same of themselves, so every one of them is told apart by its connector,
+    /// which is the best there is for them.
+    /// </summary>
+    public static List<DesktopMonitor> ToldApart(IReadOnlyList<DesktopMonitor> found)
+    {
+        var shared = found.Where(m => m.Identity is not null).GroupBy(m => m.Identity).Where(g => g.Count() > 1).Select(g => g.Key).ToHashSet();
+        return [.. found.Select(m => shared.Contains(m.Identity) ? m with { Key = Connected(m)! } : m)];
+    }
+
+    private static string? Connected(DesktopMonitor m) => m.Identity is null || m.Connector is null ? null : $"{m.Identity}@{m.Connector}";
+
+    /// <summary>
+    /// Which plugged-in monitor each saved name is, for the names whose monitor is here. Not simply
+    /// the same name: one of two identical monitors is named with its connector while both are
+    /// plugged in and without it when alone, and 0.9.20 saved the last of them without it always.
+    /// <para>⚠️ The connector first, for every monitor, before any plain name: only then is a plain
+    /// name left for the monitor it was saved for.</para>
+    /// </summary>
+    public static Dictionary<string, DesktopMonitor> Match(IReadOnlyList<DesktopMonitor> monitors, IEnumerable<string> saved)
+    {
+        var names = saved.ToHashSet(StringComparer.Ordinal);
+        var matched = new Dictionary<string, DesktopMonitor>(StringComparer.Ordinal);
+        var left = monitors.ToList();
+        foreach (var name in new Func<DesktopMonitor, string?>[] { Connected, m => m.Key, m => m.Identity })
+            left.RemoveAll(m => name(m) is { } n && names.Contains(n) && matched.TryAdd(n, m));
+        return matched;
+    }
+
+    /// <summary>The monitors, each under the name it was saved with, where it was (<see cref="Match"/>).</summary>
+    public static List<DesktopMonitor> AsSaved(IReadOnlyList<DesktopMonitor> monitors, IEnumerable<string> saved)
+    {
+        var names = Match(monitors, saved).ToDictionary(p => p.Value.Key, p => p.Key, StringComparer.Ordinal);
+        return [.. monitors.Select(m => names.TryGetValue(m.Key, out var name) ? m with { Key = name } : m)];
+    }
+
     /// <summary>The serial number descriptor (tag 0xFF) among the four in the base block, if any.</summary>
     private static string? SerialText(byte[] edid)
     {
