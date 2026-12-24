@@ -646,9 +646,6 @@
   <data name="TipDockSubcaps" xml:space="preserve">
     <value>入港できるものはありますが、主力艦を受け入れるものはありません</value>
   </data>
-  <data name="TipDoubleClickToOpenRegion" xml:space="preserve">
-    <value>ダブルクリックで{0}を開きます</value>
-  </data>
   <data name="EmptyHighSlot" xml:space="preserve">
     <value>空きハイパワースロット</value>
   </data>
@@ -1188,9 +1185,6 @@
   <data name="StatusUniverse" xml:space="preserve">
     <value>リージョン{0}個 · システム{1:N0}個 · 拡大するとリージョンを開きます · システムをダブルクリックすると詳細を表示します</value>
   </data>
-  <data name="StatusLoadingPlace" xml:space="preserve">
-    <value>{0}を読み込み中…</value>
-  </data>
   <data name="StatusPlaceSystems" xml:space="preserve">
     <value>{0} — システム{1}個</value>
   </data>
@@ -1295,12 +1289,6 @@
   </data>
   <data name="LegendHighestShown" xml:space="preserve">
     <value>{0:N0} — 表示中の最大</value>
-  </data>
-  <data name="StatusRegionSystems" xml:space="preserve">
-    <value>{0}：システム{1}個</value>
-  </data>
-  <data name="StatusRegionSystemsAdjacent" xml:space="preserve">
-    <value>{0}：システム{1}個 · 隣接リージョンの隣接システム{2}個</value>
   </data>
   <data name="CountPlanetsOther" xml:space="preserve">
     <value>惑星{0:N0}個</value>

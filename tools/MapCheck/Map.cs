@@ -288,24 +288,13 @@ internal static class MapChecks
         Check("universe: the one border", universe.Edges.Count == 1 && universe.Edges[0] == new MapEdge(RegA, RegB), string.Join(", ", universe.Edges));
         Check("universe: a region's security is its systems' mean", Near(universe.Nodes.Single(n => n.Id == RegB).Security, -0.6));
 
-        var region = await map.GetRegionGraphAsync(RegA);
-        var outside = region.Nodes.Where(n => n.IsOutsideRegion).ToList();
-        Check("region: its systems, and the next region's border system", region.Nodes.Count(n => !n.IsOutsideRegion) == 5 && outside.Select(n => n.Id).SequenceEqual([S4]),
-            string.Join(", ", region.Nodes.Select(n => n.Name)));
-        Check("region: the border system moved off the region's systems",
-            outside.Count == 1 && region.Nodes.Where(n => !n.IsOutsideRegion).All(n => Math.Abs(n.X - outside[0].X) + Math.Abs(n.Y - outside[0].Y) > 1));
-        Check("region: every gate touching it", region.Edges.Count == 6, $"{region.Edges.Count}");
-        Check("region: names its constellation", region.Nodes.First(n => n.Id == S1) is { ConstellationName: "Con-Alpha", RegionName: "Reg-Alpha", Label: "Hs-One" });
-
-        var lonely = await map.GetRegionGraphAsync(RegC);
-        Check("region: one with no gates", lonely.Nodes.Count == 1 && lonely.Edges.Count == 0);
-
         var whole = await map.GetContinuousGraphAsync();
         Check("continuous: regions and systems, wormholes left out",
             whole.IsContinuous && whole.Nodes.Count(n => n.Tier == 0) == 4 && whole.Nodes.Count(n => n.Tier == 1) == 10 && whole.Nodes.All(n => n.Id != SDeep),
             $"{whole.Nodes.Count(n => n.Tier == 0)} {whole.Nodes.Count(n => n.Tier == 1)}");
         Check("continuous: each gate once, lower id first, and the region border", whole.Edges.Count(e => e.Tier == 1) == Gates.Length && whole.Edges.All(e => e.FromId < e.ToId) && whole.Edges.Count(e => e.Tier == 0) == 1,
             string.Join(", ", whole.Edges.Select(e => $"{e.FromId}-{e.ToId}/{e.Tier}")));
+        Check("continuous: names its constellation", whole.Nodes.First(n => n.Id == S1) is { ConstellationName: "Con-Alpha", RegionName: "Reg-Alpha", Label: "Hs-One" });
 
         // Badges: the station's services, the hulls in the user's structure list, and fitted modules.
         await _w.WithAsync(db =>

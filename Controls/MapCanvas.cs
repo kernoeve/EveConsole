@@ -385,8 +385,6 @@ public class MapCanvas : Control
     // ── Brushes and pens (immutable, allocated once) ─────────────────────────
 
     private static IPen? _edgePen;
-    private static IPen? _gateEdgePen;
-    private static IPen? _gatePen;
     private static IPen? _hoverPen;
     private static IPen? _nodePen;
     private static IPen? _selectedPen;
@@ -402,14 +400,6 @@ public class MapCanvas : Control
     private static IPen   TipPen        => _tipPen ??= new Pen(Palette.BorderDefault, 1);
     private static IBrush TipTextBrush  => Palette.TextPrimary;
     private static readonly Color  DefaultFill   = Color.Parse("#6a6a80");
-
-    // Gateways to neighbouring regions: a box rather than a dot, so they read as an exit from
-    // the map rather than as one more system on it.
-    private static IBrush GateBackBrush   => Palette.SurfacePanel;
-    private static IPen   GatePen         => _gatePen ??= new Pen(Palette.BorderStrong, 1);
-    private static IBrush GateSysBrush    => Palette.TextPrimary;
-    private static IBrush GateRegionBrush => Palette.Info;
-    private static IPen   GateEdgePen     => _gateEdgePen ??= new Pen(Palette.BorderDefault, 1);
 
     private static readonly IBrush DarkInk      = new ImmutableSolidColorBrush(Color.Parse("#101018"));
     private static readonly IBrush DarkInkSoft  = new ImmutableSolidColorBrush(Color.Parse("#99101018"));
@@ -464,9 +454,6 @@ public class MapCanvas : Control
     /// <summary>Whether this frame writes a dot's name beside it: what a camp's stub must stop short of.</summary>
     private bool _dotLabels;
 
-    /// <summary>System name and region name for each gateway node.</summary>
-    private Dictionary<int, (FormattedText Sys, FormattedText Region)> _gateLabels = new();
-
     /// <summary>Name and caption drawn inside each system box. Text colour depends on the fill,
     /// so this is rebuilt whenever the overlay changes, not only when the graph does.</summary>
     private Dictionary<int, (FormattedText Name, FormattedText? Caption)> _boxLabels = new();
@@ -493,10 +480,6 @@ public class MapCanvas : Control
     /// from labelled regions to labelled systems.</para>
     /// </summary>
     private const double TierSwitchPx = 40;
-
-    /// <summary>Screen rectangles of the gateway boxes from the last paint, so hit-testing
-    /// matches what is actually drawn instead of assuming a dot-sized target.</summary>
-    private readonly Dictionary<int, Rect> _gateRects = new();
 
     /// <summary>Half-extent of each region in world units, keyed by region node id. Sizes the
     /// watermark so a label matches the territory it names.</summary>
@@ -650,19 +633,10 @@ public class MapCanvas : Control
         _built = g;
         _byId  = g.Nodes.ToDictionary(n => n.Id);
 
-        _labels = g.Nodes.Where(n => !n.IsOutsideRegion).ToDictionary(n => n.Id, n =>
+        _labels = g.Nodes.ToDictionary(n => n.Id, n =>
             new FormattedText(n.Label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
                               Face, LabelSize, LabelBrush));
 
-        _gateLabels = g.Nodes.Where(n => n.IsOutsideRegion).ToDictionary(n => n.Id, n =>
-        (
-            Sys: new FormattedText(n.Label, CultureInfo.CurrentCulture, FlowDirection.LeftToRight,
-                                   Face, LabelSize, GateSysBrush),
-            Region: new FormattedText(n.RegionLabel, CultureInfo.CurrentCulture,
-                                      FlowDirection.LeftToRight, BoldFace, LabelSize - 1, GateRegionBrush)
-        ));
-
-        _gateRects.Clear();
         _regionExtent.Clear();
         if (g.IsContinuous)
         {
@@ -838,7 +812,7 @@ public class MapCanvas : Control
                 (pa.X > Bounds.Width + 90 && pb.X > Bounds.Width + 90) ||
                 (pa.Y > Bounds.Height + 90 && pb.Y > Bounds.Height + 90)) continue;
 
-            ctx.DrawLine(a.IsOutsideRegion || b.IsOutsideRegion ? GateEdgePen : EdgePen, pa, pb);
+            ctx.DrawLine(EdgePen, pa, pb);
         }
 
         // Jump bridges: over the gates, under the systems. Only where systems are drawn — a
@@ -869,7 +843,6 @@ public class MapCanvas : Control
         var showDotLabels = spacingPx >= (onRegionTier ? RegionBoxThreshold : DotLabelMin);
         _dotLabels = showDotLabels;
 
-        _gateRects.Clear();
         _nodeRects.Clear();
         _badgeTips.Clear();
 
@@ -882,8 +855,6 @@ public class MapCanvas : Control
             // Skip anything scrolled well outside the viewport — at high zoom this is most
             // of the graph.
             if (p.X < -90 || p.Y < -90 || p.X > Bounds.Width + 90 || p.Y > Bounds.Height + 90) continue;
-
-            if (n.IsOutsideRegion) { DrawGateway(ctx, n, p); continue; }
 
             var style = overlay is not null && overlay.TryGetValue(n.Id, out var s) ? s : null;
             var fill  = style?.Fill ?? DefaultFill;
@@ -1640,14 +1611,13 @@ public class MapCanvas : Control
         _badgeTips.Add((rect.Inflate(3), camp.Title, camp.Detail, null));
     }
 
-    /// <summary>What a system takes up on screen this frame: its box (a gateway's too), or its dot and, when
+    /// <summary>What a system takes up on screen this frame: its box, or its dot and, when
     /// dots are named, the name written to its right.</summary>
     private List<Rect> Footprint(int id, MapNode n, Point at)
     {
         if (_nodeRects.TryGetValue(id, out var box)) return [box];
-        if (_gateRects.TryGetValue(id, out var gate)) return [gate];
         var rects = new List<Rect> { new(at.X - NodeRadius, at.Y - NodeRadius, NodeRadius * 2, NodeRadius * 2) };
-        if (_dotLabels && !n.IsOutsideRegion && _labels.TryGetValue(id, out var label))
+        if (_dotLabels && _labels.TryGetValue(id, out var label))
             rects.Add(new Rect(at.X + NodeRadius + 3, at.Y - label.Height / 2, label.Width, label.Height));
         return rects;
     }
@@ -1804,38 +1774,10 @@ public class MapCanvas : Control
         }
     }
 
-    /// <summary>
-    /// A two-line box naming the system and the region it leads to. Sized in screen space, so
-    /// it stays readable at any zoom, and recorded in <see cref="_gateRects"/> so clicks match
-    /// the box rather than a dot at its centre.
-    /// </summary>
-    private void DrawGateway(DrawingContext ctx, MapNode n, Point p)
-    {
-        if (!_gateLabels.TryGetValue(n.Id, out var text)) return;
-
-        const double padX = 5, padY = 3;
-        var w = Math.Max(text.Sys.Width, text.Region.Width) + padX * 2;
-        var h = text.Sys.Height + text.Region.Height + padY * 2;
-        var rect = new Rect(p.X - w / 2, p.Y - h / 2, w, h);
-
-        _gateRects[n.Id] = rect;
-
-        ctx.DrawRectangle(GateBackBrush, GatePen, new RoundedRect(rect, 2));
-        ctx.DrawText(text.Sys,    new Point(p.X - text.Sys.Width / 2,    rect.Y + padY));
-        ctx.DrawText(text.Region, new Point(p.X - text.Region.Width / 2, rect.Y + padY + text.Sys.Height));
-
-        if (n.Id == SelectedId)
-            ctx.DrawRectangle(null, SelectedPen, new RoundedRect(rect.Inflate(3), 3));
-        else if (_hover?.Id == n.Id)
-            ctx.DrawRectangle(null, HoverPen, new RoundedRect(rect.Inflate(2), 3));
-    }
-
     private void DrawTooltip(DrawingContext ctx, MapNode n)
     {
         var style  = Overlay is not null && Overlay.TryGetValue(n.Id, out var s) ? s : null;
         var detail = style?.Detail;
-        // The box already names the region, so the tooltip explains the gesture instead.
-        if (n.IsOutsideRegion) detail = string.Format(MapText.TipDoubleClickToOpenRegion, n.RegionLabel);
 
         DrawTooltipBox(ctx, n.Label, detail);
     }
@@ -1982,9 +1924,6 @@ public class MapCanvas : Control
 
         // Boxes are much larger than a node dot, so they are tested against the rectangle
         // actually painted. Checked first: a box may well cover a nearby system's centre.
-        foreach (var (id, rect) in _gateRects)
-            if (rect.Contains(p) && _byId.TryGetValue(id, out var gate)) return gate;
-
         foreach (var (id, rect) in _nodeRects)
             if (rect.Contains(p) && _byId.TryGetValue(id, out var node)) return node;
 
@@ -1992,8 +1931,6 @@ public class MapCanvas : Control
         var bestDist = HitRadius * HitRadius;
         foreach (var n in g.Nodes)
         {
-            if (n.IsOutsideRegion) continue;
-
             // Only what is actually on screen can be hit — otherwise a hidden system's centre
             // could win over the region box drawn on top of it.
             if (g.IsContinuous && n.Tier != _activeTier) continue;

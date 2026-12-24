@@ -868,10 +868,6 @@
     <value>Something dockable is here, but nothing that takes a capital</value>
     <comment>Tooltip on a map mark over a system box.</comment>
   </data>
-  <data name="TipDoubleClickToOpenRegion" xml:space="preserve">
-    <value>Double-click to open {0}</value>
-    <comment>Map tooltip on a system in a neighbouring region. {0} is that region.</comment>
-  </data>
   <data name="EmptyHighSlot" xml:space="preserve">
     <value>Empty high slot</value>
     <comment>Title of the tooltip on an empty slot in the fitting ring.</comment>
@@ -1590,10 +1586,6 @@ Owned by {3}</value>
     <value>{0} regions · {1:N0} systems · zoom in to open the regions · double-click a system for detail</value>
     <comment>Map status line. {0} is how many regions, {1} how many systems.</comment>
   </data>
-  <data name="StatusLoadingPlace" xml:space="preserve">
-    <value>Loading {0}…</value>
-    <comment>Map status line. {0} is a region's name.</comment>
-  </data>
   <data name="StatusPlaceSystems" xml:space="preserve">
     <value>{0} — {1} systems</value>
     <comment>Map status line after framing a region or constellation. {0} is its name, {1} how many systems it has.</comment>
@@ -1733,14 +1725,6 @@ Owned by {3}</value>
   <data name="LegendHighestShown" xml:space="preserve">
     <value>{0:N0} — highest shown</value>
     <comment>Map legend, at the top of a colour scale. {0} is the largest number on the map.</comment>
-  </data>
-  <data name="StatusRegionSystems" xml:space="preserve">
-    <value>{0}: {1} systems</value>
-    <comment>Map status line after opening a region. {0} is its name, {1} how many systems it has.</comment>
-  </data>
-  <data name="StatusRegionSystemsAdjacent" xml:space="preserve">
-    <value>{0}: {1} systems · {2} adjacent systems in neighbouring regions</value>
-    <comment>Map status line after opening a region. {0} is its name, {1} how many systems it has, {2} how many systems of other regions are drawn at its edges.</comment>
   </data>
   <data name="CountPlanetsOne" xml:space="preserve">
     <value>{0:N0} planet</value>

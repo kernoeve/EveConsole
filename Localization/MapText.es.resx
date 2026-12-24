@@ -652,9 +652,6 @@
   <data name="TipDockSubcaps" xml:space="preserve">
     <value>Aquí hay algo donde acoplar, pero nada que admita naves capitales</value>
   </data>
-  <data name="TipDoubleClickToOpenRegion" xml:space="preserve">
-    <value>Haz doble clic para abrir {0}</value>
-  </data>
   <data name="EmptyHighSlot" xml:space="preserve">
     <value>Ranura superior vacía</value>
   </data>
@@ -1194,9 +1191,6 @@ Propietario: {3}</value>
   <data name="StatusUniverse" xml:space="preserve">
     <value>{0} regiones · {1:N0} sistemas · acerca la vista para abrir las regiones · haz doble clic en un sistema para ver el detalle</value>
   </data>
-  <data name="StatusLoadingPlace" xml:space="preserve">
-    <value>Cargando {0}…</value>
-  </data>
   <data name="StatusPlaceSystems" xml:space="preserve">
     <value>{0} — {1} sistemas</value>
   </data>
@@ -1301,12 +1295,6 @@ Propietario: {3}</value>
   </data>
   <data name="LegendHighestShown" xml:space="preserve">
     <value>{0:N0} — máximo en el mapa</value>
-  </data>
-  <data name="StatusRegionSystems" xml:space="preserve">
-    <value>{0}: {1} sistemas</value>
-  </data>
-  <data name="StatusRegionSystemsAdjacent" xml:space="preserve">
-    <value>{0}: {1} sistemas · {2} sistemas adyacentes en regiones vecinas</value>
   </data>
   <data name="CountPlanetsOne" xml:space="preserve">
     <value>{0:N0} planeta</value>

@@ -652,9 +652,6 @@
   <data name="TipDockSubcaps" xml:space="preserve">
     <value>On peut s'amarrer ici, mais rien n'accueille de vaisseau capital</value>
   </data>
-  <data name="TipDoubleClickToOpenRegion" xml:space="preserve">
-    <value>Double-cliquez pour ouvrir {0}</value>
-  </data>
   <data name="EmptyHighSlot" xml:space="preserve">
     <value>Emplacement haute puissance vide</value>
   </data>
@@ -1194,9 +1191,6 @@ Propriétaire : {3}</value>
   <data name="StatusUniverse" xml:space="preserve">
     <value>{0} régions · {1:N0} systèmes · zoomez pour ouvrir les régions · double-cliquez sur un système pour afficher son détail</value>
   </data>
-  <data name="StatusLoadingPlace" xml:space="preserve">
-    <value>Chargement de {0}…</value>
-  </data>
   <data name="StatusPlaceSystems" xml:space="preserve">
     <value>{0} — {1} systèmes</value>
   </data>
@@ -1301,12 +1295,6 @@ Propriétaire : {3}</value>
   </data>
   <data name="LegendHighestShown" xml:space="preserve">
     <value>{0:N0} — maximum affiché</value>
-  </data>
-  <data name="StatusRegionSystems" xml:space="preserve">
-    <value>{0} : {1} systèmes</value>
-  </data>
-  <data name="StatusRegionSystemsAdjacent" xml:space="preserve">
-    <value>{0} : {1} systèmes · {2} systèmes adjacents dans les régions voisines</value>
   </data>
   <data name="CountPlanetsOne" xml:space="preserve">
     <value>{0:N0} planète</value>
