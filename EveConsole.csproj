@@ -415,14 +415,14 @@
     <_DotnetHost Condition="'$(_DotnetHost)' == ''">dotnet</_DotnetHost>
   </PropertyGroup>
   <ItemGroup>
-    <_WinePlacementSource Include="WinePlacement/*.cs;WinePlacement/WinePlacement.csproj;WinePlacement/packages.lock.json" />
+    <_WinePlacementSource Include="WinePlacement/*.cs;WinePlacement/WinePlacement.csproj" />
   </ItemGroup>
 
   <Target Name="BuildWinePlacement"
           Condition="$([MSBuild]::IsOsPlatform('Linux')) And '$(BundleWinePlacement)' == 'true' And '$(DesignTimeBuild)' != 'true'"
           Inputs="@(_WinePlacementSource)" Outputs="$(_WinePlacementExe)">
     <Message Importance="high" Text="[EveConsole] Publishing the client placement helper for Wine (WinePlacement/)" />
-    <Exec Command="&quot;$(_DotnetHost)&quot; publish &quot;$(MSBuildProjectDirectory)/WinePlacement/WinePlacement.csproj&quot; -c Release -o &quot;$(_WinePlacementDir).&quot; -nologo -p:RestoreLockedMode=$(RestoreLockedMode)" />
+    <Exec Command="&quot;$(_DotnetHost)&quot; publish &quot;$(MSBuildProjectDirectory)/WinePlacement/WinePlacement.csproj&quot; -c Release -o &quot;$(_WinePlacementDir).&quot; -nologo" />
   </Target>
 
   <Target Name="IncludeWinePlacement" BeforeTargets="AssignTargetPaths" DependsOnTargets="BuildWinePlacement"
