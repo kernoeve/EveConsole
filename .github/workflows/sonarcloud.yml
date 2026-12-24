@@ -2,10 +2,10 @@ name: SonarQube Cloud
 
 # Code analysis and coverage on SonarQube Cloud (sonarcloud.io).
 #
-# The repository has no unit-test projects: its tests are the check programs under tools/, which
+# The repository's tests are the unit tests under tests/ and the check programs under tools/, which
 # pr-build.yml runs. This runs the same ones the PR build's Windows job runs — only those that need
-# no PostgreSQL, Docker or network — under dotnet-coverage, so the coverage shown is what those
-# checks reach in EveConsole.dll.
+# no PostgreSQL, Docker or network — under dotnet-coverage, so the coverage shown is what they
+# reach in EveConsole.dll.
 #
 # ⚠️ Until the SONAR_TOKEN secret exists (and always on a pull request from a fork, which is given
 # no secrets) the analysis is skipped with a notice, not failed: the checks still build and run
@@ -129,8 +129,7 @@ jobs:
       # linux job.
       COVERAGE_CHECKS: >-
         FreshInstallCheck UpgradeCheck AgentContextCheck AgentStreamCheck WebThemesCheck
-        PiEngineCheck WorklistRankCheck WorklistBuyListCheck StoreNeedCheck SalesSummaryCheck
-        StructureTaskCheck BattleReportCheck LinkedCharactersCheck SlackRichCheck
+        PiEngineCheck StructureTaskCheck BattleReportCheck LinkedCharactersCheck SlackRichCheck
         ClientLayoutCheck JabberCheck MumbleCheck IrcCheck IntelCheck SdeUndoCheck StartupSmoke
         LogisticsGeneratorCheck IndustryCheck UiCheck EsiPollingCheck SdeImportCheck AgentCheck StoreCheck AlarmCheck MapCheck FittingCheck ServicesCheck
     defaults:
@@ -177,6 +176,8 @@ jobs:
             dotnet build "tools/$check/$check.csproj" -c Release --no-dependencies
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
+          dotnet build tests/EveConsole.Tests/EveConsole.Tests.csproj -c Release --no-dependencies
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       # Each check exactly as pr-build.yml runs it, from the repository root, under the profiler.
       # coverage.settings.xml limits the recording to EveConsole.dll. A failing check is a warning
@@ -194,6 +195,12 @@ jobs:
             Write-Output "::endgroup::"
             if ($code) { $failed += $check; Write-Output "::warning title=Check failed under coverage::$check exited with $code" }
           }
+          # The unit tests are a program too, and run as one.
+          Write-Output "::group::Unit tests"
+          dotnet-coverage collect --settings coverage.settings.xml --output "$out/EveConsole.Tests.coverage" "dotnet run --project tests/EveConsole.Tests/EveConsole.Tests.csproj -c Release --no-build"
+          $code = $LASTEXITCODE
+          Write-Output "::endgroup::"
+          if ($code) { $failed += 'EveConsole.Tests'; Write-Output "::warning title=Tests failed under coverage::EveConsole.Tests exited with $code" }
           $files = @(Get-ChildItem -Path $out -Filter '*.coverage' | ForEach-Object FullName)
           if (-not $files) { Write-Output "::error::No coverage was recorded"; exit 1 }
           dotnet-coverage merge --output "$out/coverage.xml" --output-format xml @files
@@ -293,7 +300,7 @@ jobs:
         run: |
           $coverage = Join-Path $env:RUNNER_TEMP 'coverage/coverage.xml'
           $coverageLinux = Join-Path $env:RUNNER_TEMP 'coverage/coverage-linux.xml'
-          $exclusions = 'tools/**,**/obj/**,**/bin/**,**/*.g.cs,**/*.Designer.cs,media/**,packaging/**'
+          $exclusions = 'tools/**,tests/**,**/obj/**,**/bin/**,**/*.g.cs,**/*.Designer.cs,media/**,packaging/**'
           # The app version, so "new code" (what the quality gate judges) is what changed since the
           # version last moved; with none sent it was everything since the first analysis.
           $version = ([xml](Get-Content EveConsole.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
@@ -307,7 +314,7 @@ jobs:
             "/d:sonar.exclusions=$exclusions",
             # Screens (Views, Controls) are drawing and clicks only a person or a UI rig exercises:
             # still analysed for issues, left out of the coverage figure.
-            "/d:sonar.coverage.exclusions=tools/**,Views/**,Controls/**,Program.cs"
+            "/d:sonar.coverage.exclusions=tools/**,tests/**,Views/**,Controls/**,Program.cs"
             # ⚠️ Rules to leave out of SonarQube are switched off in .editorconfig: its issue
             # exclusions (sonar.issue.ignore.multicriteria) do not reach findings it imports
             # from the build's analyzers.

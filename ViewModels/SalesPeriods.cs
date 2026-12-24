@@ -94,7 +94,7 @@ internal sealed record UnitLine(string Key, long[] Fp, long[] Nfp)
 
 /// <summary>
 /// The By period summary's arithmetic, kept apart from the screen so it can be checked on its own
-/// (tools/SalesSummaryCheck).
+/// (PeriodSummaryTests in tests/EveConsole.Tests).
 /// </summary>
 internal static class SalesPeriods
 {

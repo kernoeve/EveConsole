@@ -25,10 +25,8 @@
   <!-- The Jabber check sets up a session's rooms as a connection would, to test what a room may and may not do. -->
   <ItemGroup>
     <InternalsVisibleTo Include="JabberCheck" />
-    <!-- The store need check renders a price list line and builds the site's catalogue item. -->
-    <InternalsVisibleTo Include="StoreNeedCheck" />
-    <!-- The sales summary check builds periods from constructed sales and asks what is a sale. -->
-    <InternalsVisibleTo Include="SalesSummaryCheck" />
+    <!-- The unit tests render price list lines, build the site's catalogue and sum up constructed sales. -->
+    <InternalsVisibleTo Include="EveConsole.Tests" />
     <!-- The intel check builds the Universe Map's marks from a snapshot it makes up, and draws them. -->
     <InternalsVisibleTo Include="IntelCheck" />
     <!-- The alarm and map checks reach a condition's config upgrade, a bridge name's parse and the like. -->
@@ -216,13 +214,17 @@
     <PackageReference Include="LiveChartsCore.SkiaSharpView.Avalonia" Version="2.2.0" />
   </ItemGroup>
 
-  <!-- Developer tooling lives under tools/ with its own project files. This csproj sits at the
-       repo root and globs **/*.cs, so without these removals the tools would be compiled into
-       the shipped application — a second Main, and code no user should ever receive. -->
+  <!-- Developer tooling lives under tools/ and the unit tests under tests/, with their own project
+       files. This csproj sits at the repo root and globs **/*.cs, so without these removals they
+       would be compiled into the shipped application — a second Main, and code no user should
+       ever receive. -->
   <ItemGroup>
     <Compile Remove="tools/**" />
     <EmbeddedResource Remove="tools/**" />
     <None Remove="tools/**" />
+    <Compile Remove="tests/**" />
+    <EmbeddedResource Remove="tests/**" />
+    <None Remove="tests/**" />
     <!-- A Windows program of its own, bundled by BuildWinePlacement below, never compiled in here. -->
     <Compile Remove="WinePlacement/**" />
     <EmbeddedResource Remove="WinePlacement/**" />

@@ -1,0 +1,44 @@
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.CodeAnalysis.CSharp.Syntax;
+
+namespace EveConsole.Tests.Structure;
+
+/// <summary>What each structure rule in CONTRIBUTING.md looks for in a source file. Gives line numbers, from 1.</summary>
+internal static class SourceRules
+{
+    public const string DatabaseInScreen = "database-in-screen";
+    public const string EmptyCatch       = "empty-catch";
+
+    public static readonly string[] All = [DatabaseInScreen, EmptyCatch];
+
+    private static readonly string[] ScreenFolders = ["ViewModels", "Views", "Controls"];
+
+    public static IReadOnlyList<int> Find(string rule, string path, SyntaxNode root) => rule switch
+    {
+        DatabaseInScreen => IsScreen(path) ? Lines(root.DescendantNodes().OfType<SimpleNameSyntax>().Where(OpensDatabase)) : [],
+        EmptyCatch       => Lines(root.DescendantNodes().OfType<CatchClauseSyntax>().Where(IsSilent)),
+        _                => throw new ArgumentOutOfRangeException(nameof(rule), rule, "no such rule"),
+    };
+
+    public static SyntaxNode Parse(string text) => CSharpSyntaxTree.ParseText(text).GetRoot();
+
+    /// <summary>By folder name anywhere in the path, so the rule still holds once the code moves under src/.</summary>
+    private static bool IsScreen(string path) => path.Split('/')[..^1].Any(ScreenFolders.Contains);
+
+    private static bool OpensDatabase(SimpleNameSyntax name) =>
+        name.Identifier.ValueText is "CreateDbContext" or "CreateDbContextAsync";
+
+    /// <summary>Nothing is done and nothing is said: a comment in the block, or after it on the same line, gives the reason.</summary>
+    private static bool IsSilent(CatchClauseSyntax c) =>
+        c.Block.Statements.Count == 0
+        && !HasComment(c.Block.OpenBraceToken.TrailingTrivia)
+        && !HasComment(c.Block.CloseBraceToken.LeadingTrivia)
+        && !HasComment(c.Block.CloseBraceToken.TrailingTrivia);
+
+    private static bool HasComment(SyntaxTriviaList trivia) =>
+        trivia.Any(t => t.IsKind(SyntaxKind.SingleLineCommentTrivia) || t.IsKind(SyntaxKind.MultiLineCommentTrivia));
+
+    private static List<int> Lines(IEnumerable<SyntaxNode> nodes) =>
+        [.. nodes.Select(n => n.GetLocation().GetLineSpan().StartLinePosition.Line + 1)];
+}

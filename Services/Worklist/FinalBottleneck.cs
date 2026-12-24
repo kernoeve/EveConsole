@@ -30,7 +30,7 @@ namespace EveConsole.Services.Worklist;
 /// short of, does take that hull: the seals cannot be made without it.</para>
 ///
 /// <para>Used by <see cref="IndustryJobGenerator"/> for its finals-held-up sort key, and checked by
-/// tools/WorklistRankCheck.</para>
+/// RankingTests in tests/EveConsole.Tests.</para>
 /// </summary>
 public static class FinalBottleneck
 {

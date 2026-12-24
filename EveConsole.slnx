@@ -1,0 +1,48 @@
+<Solution>
+  <Folder Name="/tests/">
+    <Project Path="tests/EveConsole.Tests/EveConsole.Tests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/AgentCheck/AgentCheck.csproj" />
+    <Project Path="tools/AgentContextCheck/AgentContextCheck.csproj" />
+    <Project Path="tools/AgentStreamCheck/AgentStreamCheck.csproj" />
+    <Project Path="tools/AlarmCheck/AlarmCheck.csproj" />
+    <Project Path="tools/BattleReportCheck/BattleReportCheck.csproj" />
+    <Project Path="tools/ClientLayoutCheck/ClientLayoutCheck.csproj" />
+    <Project Path="tools/EsiPollingCheck/EsiPollingCheck.csproj" />
+    <Project Path="tools/FakeEsi/FakeEsi.csproj" />
+    <Project Path="tools/FakeVoice/FakeVoice.csproj" />
+    <Project Path="tools/FittingCheck/FittingCheck.csproj" />
+    <Project Path="tools/FreshInstallCheck/FreshInstallCheck.csproj" />
+    <Project Path="tools/gridsim/gridsim.csproj" />
+    <Project Path="tools/IndustryCheck/IndustryCheck.csproj" />
+    <Project Path="tools/IntelCheck/IntelCheck.csproj" />
+    <Project Path="tools/IrcCheck/IrcCheck.csproj" />
+    <Project Path="tools/JabberCheck/JabberCheck.csproj" />
+    <Project Path="tools/LinkedCharactersCheck/LinkedCharactersCheck.csproj" />
+    <Project Path="tools/LinuxDesktopCheck/LinuxDesktopCheck.csproj" />
+    <Project Path="tools/LocCheck/LocCheck.csproj" />
+    <Project Path="tools/LogisticsGeneratorCheck/LogisticsGeneratorCheck.csproj" />
+    <Project Path="tools/MapCheck/MapCheck.csproj" />
+    <Project Path="tools/MumbleCheck/MumbleCheck.csproj" />
+    <Project Path="tools/NoticesCheck/NoticesCheck.csproj" />
+    <Project Path="tools/PgSchemaCheck/PgSchemaCheck.csproj" />
+    <Project Path="tools/PgSqlCheck/PgSqlCheck.csproj" />
+    <Project Path="tools/PiEngineCheck/PiEngineCheck.csproj" />
+    <Project Path="tools/SdeImportCheck/SdeImportCheck.csproj" />
+    <Project Path="tools/SdeUndoCheck/SdeUndoCheck.csproj" />
+    <Project Path="tools/ServicesCheck/ServicesCheck.csproj" />
+    <Project Path="tools/SlackRichCheck/SlackRichCheck.csproj" />
+    <Project Path="tools/StartupSmoke/StartupSmoke.csproj" />
+    <Project Path="tools/StoreCheck/StoreCheck.csproj" />
+    <Project Path="tools/StructureTaskCheck/StructureTaskCheck.csproj" />
+    <Project Path="tools/UiCheck/UiCheck.csproj" />
+    <Project Path="tools/UpgradeCheck/UpgradeCheck.csproj" />
+    <Project Path="tools/WebThemesCheck/WebThemesCheck.csproj" />
+  </Folder>
+  <Project Path="EveConsole.csproj" />
+  <!-- Not built with the solution: EveConsole.csproj publishes it itself, on Linux. -->
+  <Project Path="WinePlacement/WinePlacement.csproj">
+    <Build Project="false" />
+  </Project>
+</Solution>
