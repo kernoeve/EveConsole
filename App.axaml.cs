@@ -900,7 +900,8 @@ public class App : Application
         // version with a table added — any development build — passed the check above, found its
         // table missing, and failed inside the worklist generators instead, which is exactly the
         // scattered breakage the version check exists to prevent. Two clients started together also
-        // meet here, while the other is still applying them, so this waits before giving up.
+        // meet here, while the other is still applying them, so this waits before giving up — and takes
+        // the work over, the upgrade with it, if the other is closed meanwhile.
         if (skipSchema && DbEngine.IsPostgres && await MissingMigrationsAsync() is { Count: > 0 } missing)
         {
             var list = string.Join(", ", missing.Take(8)) + (missing.Count > 8 ? ", …" : "");
@@ -911,14 +912,14 @@ public class App : Application
             {
                 splash?.ReportProgress(0, ShellText.SplashStoppingMismatch);
                 await ShowAndWaitAsync(new FatalDialog(ShellText.VersionMismatchHeading,
-                                                       string.Format(ShellText.SchemaBehindWorker, list)), splash);
+                                                       string.Format(ShellText.SchemaBehindWorker, list, await HolderAsync())), splash);
                 stopping.Shutdown();
             }
             else
             {
                 await Console.Error.WriteLineAsync(
                     $"EVE Console: this build expects changes the database does not have ({list}). " +
-                    "Another client is running the background processes, and only it may change the schema: " +
+                    $"EVE Console on {await HolderAsync()} is running the background processes, and only it may change the schema: " +
                     "update it to this build, or stop it and start this one first.");
                 Environment.Exit(1);
             }
@@ -946,10 +947,27 @@ public class App : Application
                     errorLogger.Log("Startup", "checking the database's migrations", ex);
                     return [];
                 }
-                splash?.ReportProgress(3, ShellText.SplashWaitingForUpgrade);
-                await Task.Delay(TimeSpan.FromSeconds(1));
+
+                // Closed instead of updated, the other client leaves the work to whoever asks next, so ask again
+                // each time round: asked once, this one waited beside a free lease and then gave up. ⚠️ Not when
+                // the database has since been taken to another version: taking the lease would write ours over it.
+                var holder = await WorkerLease.ReadStatusAsync();
+                if (holder?.Version == AppVersion.Number && await lease.AcquireAsync())
+                {
+                    ownsSchema = true;
+                    skipSchema = false;
+                    return [];
+                }
+
+                splash?.ReportProgress(3, string.Format(ShellText.SplashWaitingForUpgrade, NameOf(holder)));
+                await Task.Delay(TimeSpan.FromSeconds(2));
             }
         }
+
+        static async Task<string> HolderAsync() => NameOf(await WorkerLease.ReadStatusAsync());
+
+        static string NameOf(EveConsole.Models.BackgroundWorkerStatus? holder) =>
+            holder?.HostName is { Length: > 0 } host ? host : "?";
 
         static Task ShowAndWaitAsync(Avalonia.Controls.Window dialog, Avalonia.Controls.Window? owner)
         {

@@ -641,7 +641,7 @@ PID: {2}
   <data name="SchemaBehindWorker" xml:space="preserve">
     <value>이 빌드에는 데이터베이스에 아직 적용되지 않은 변경이 필요합니다: {0}.
 
-다른 클라이언트가 백그라운드 프로세스를 실행 중이며, 그 클라이언트만 스키마를 변경할 수 있습니다. 그 클라이언트를 이 빌드로 업데이트하거나, 닫은 뒤 이 클라이언트를 먼저 시작해 이 클라이언트가 넘겨받아 테이블을 추가하도록 하세요.</value>
+{1}의 EVE Console이 백그라운드 프로세스를 실행 중이며, 그 클라이언트만 스키마를 변경할 수 있습니다. 그 클라이언트를 이 빌드로 업데이트하거나, 닫은 뒤 이 클라이언트를 먼저 시작해 이 클라이언트가 넘겨받아 테이블을 추가하도록 하세요.</value>
   </data>
   <data name="UpgradeDatabaseTitle" xml:space="preserve">
     <value>데이터베이스를 업그레이드할까요?</value>
@@ -695,7 +695,7 @@ PID: {2}
     <value>업그레이드 전에 데이터베이스 백업 중…</value>
   </data>
   <data name="SplashWaitingForUpgrade" xml:space="preserve">
-    <value>대기 중 — 다른 클라이언트가 데이터베이스를 업그레이드하고 있습니다</value>
+    <value>대기 중 — {0}의 EVE Console이 데이터베이스를 업그레이드하거나 종료되어야 합니다</value>
   </data>
   <data name="DatabaseInUseElsewhere" xml:space="preserve">
     <value>다른 EVE Console이 이 데이터베이스를 열어 두고 있으며 업그레이드 중일 수 있습니다. 그것을 닫은 다음 다시 시작하세요.</value>

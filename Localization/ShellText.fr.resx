@@ -647,7 +647,7 @@ Mettez à jour en version {1} le client qui exécute les processus d'arrière-pl
   <data name="SchemaBehindWorker" xml:space="preserve">
     <value>Cette version attend des changements que la base de données n'a pas encore : {0}.
 
-Un autre client exécute les processus en arrière-plan, et seul ce client peut modifier le schéma. Mettez-le à jour vers cette version, ou fermez-le et démarrez celui-ci d'abord pour qu'il prenne le relais et les ajoute.</value>
+EVE Console sur {1} exécute les processus en arrière-plan, et seul ce client peut modifier le schéma. Mettez-le à jour vers cette version, ou fermez-le et démarrez celui-ci d'abord pour qu'il prenne le relais et les ajoute.</value>
   </data>
   <data name="UpgradeDatabaseTitle" xml:space="preserve">
     <value>Mettre à jour la base de données ?</value>
@@ -701,7 +701,7 @@ La mettre à jour et démarrer ? Non ferme EVE Console et laisse la base de donn
     <value>Sauvegarde de la base de données avant sa mise à niveau…</value>
   </data>
   <data name="SplashWaitingForUpgrade" xml:space="preserve">
-    <value>En attente — un autre client met à niveau la base de données</value>
+    <value>En attente — EVE Console sur {0} doit mettre à niveau la base de données, ou être fermé</value>
   </data>
   <data name="DatabaseInUseElsewhere" xml:space="preserve">
     <value>Un autre EVE Console a cette base de données ouverte et la met peut-être à niveau. Fermez-le, puis relancez celui-ci.</value>
