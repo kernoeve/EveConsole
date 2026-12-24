@@ -282,8 +282,14 @@
   <ItemGroup>
     <PackageReference Include="KokoroSharp" Version="0.6.7" GeneratePathProperty="true" />
   </ItemGroup>
+  <!-- ⚠️ A Windows build leaves out espeak's Linux and macOS libraries. They are named .dll on every
+       system, so signing the release took them for Windows files, could not sign them, and stopped
+       (0.9.20's first attempt). KokoroSharp loads only the one for the system it runs on. -->
+  <PropertyGroup Condition="$(RuntimeIdentifier.StartsWith('win'))">
+    <KokoroOtherSystems>$(PkgKokoroSharp)\content\espeak\espeak-ng-linux-*;$(PkgKokoroSharp)\content\espeak\espeak-ng-macos-*</KokoroOtherSystems>
+  </PropertyGroup>
   <ItemGroup Condition="'$(PkgKokoroSharp)' != ''">
-    <None Include="$(PkgKokoroSharp)\content\**\*" Visible="false">
+    <None Include="$(PkgKokoroSharp)\content\**\*" Exclude="$(KokoroOtherSystems)" Visible="false">
       <Link>%(RecursiveDir)%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
