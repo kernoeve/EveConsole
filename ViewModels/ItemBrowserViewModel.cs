@@ -686,7 +686,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     {
         try
         {
-            // Own context: this runs concurrently with LoadOrdersAsync, which uses _db.
+            // Own context: this runs concurrently with the tab's other loads.
             await using var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(ct);
             var db = owned ?? _db;
 
@@ -945,7 +945,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         });
         try
         {
-            // Own context: this runs alongside LoadOrdersAsync, which uses _db.
+            // Own context: this runs alongside the tab's other loads.
             await using var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(ct);
             var db = owned ?? _db;
 
@@ -2505,7 +2505,12 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             // a wait for the one background load, the first time.
             await SdeNames.EnsureLoadedAsync(ct);
 
-            var type = await _db.SdeTypes.AsNoTracking()
+            // Its own connection: the item clicked before this one can still be finishing a query, and
+            // two at once on one context failed this item's load and left its page empty.
+            await using var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(ct);
+            var db = owned ?? _db;
+
+            var type = await db.SdeTypes.AsNoTracking()
                 .FirstOrDefaultAsync(t => t.TypeId == typeId, ct);
             if (type == null || ct.IsCancellationRequested) return;
 
@@ -2516,32 +2521,32 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             var typeStats = BuildTypeStats(type);
 
             // Dogma attributes (optional)
-            var dogmaAttrs = await LoadDogmaAttrsAsync(typeId, ct);
+            var dogmaAttrs = await LoadDogmaAttrsAsync(db, typeId, ct);
 
             // Industry
-            var (producedBy, usedIn, reprocessedFrom, reprocessedTo) = await LoadIndustryAsync(typeId, ct);
-            var blueprintDetail       = await LoadBlueprintDetailAsync(typeId, ct);
+            var (producedBy, usedIn, reprocessedFrom, reprocessedTo) = await LoadIndustryAsync(db, typeId, ct);
+            var blueprintDetail       = await LoadBlueprintDetailAsync(db, typeId, ct);
 
             // Requirements (skills needed to use/build this item — any item can have these)
-            var requirements = await LoadRequirementsAsync(typeId, ct);
+            var requirements = await LoadRequirementsAsync(db, typeId, ct);
 
             // Required For (only meaningful when this item is itself a skill)
-            var isSkill = await _db.SdeGroups.AsNoTracking()
+            var isSkill = await db.SdeGroups.AsNoTracking()
                 .Where(g => g.GroupId == type.GroupId)
                 .Select(g => g.CategoryId)
                 .FirstOrDefaultAsync(ct) == SkillCategoryId;
             var requiredForByLevel = isSkill
-                ? await LoadRequiredForAsync(typeId, ct)
+                ? await LoadRequiredForAsync(db, typeId, ct)
                 : new Dictionary<int, List<RequiredForGroupVm>>();
 
             // Market value (uses the configured asset-value config + price type)
-            var defaults = await _db.MarketDefaultSettings.AsNoTracking()
+            var defaults = await db.MarketDefaultSettings.AsNoTracking()
                 .FirstOrDefaultAsync(s => s.Id == 1, ct);
             string marketValueText  = "";
             string marketValueLabel = AssetsText.MarketValueLabel;
             if (defaults?.AssetValueConfigId is int configId)
             {
-                var price = await _db.MarketItemPrices.AsNoTracking()
+                var price = await db.MarketItemPrices.AsNoTracking()
                     .FirstOrDefaultAsync(p => p.ConfigId == configId && p.TypeId == typeId, ct);
                 if (price != null)
                 {
@@ -2560,7 +2565,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             }
 
             // Build cost
-            var buildCost = await _db.BuildCosts.AsNoTracking()
+            var buildCost = await db.BuildCosts.AsNoTracking()
                 .FirstOrDefaultAsync(b => b.TypeId == typeId, ct);
             string buildCostText = buildCost is { TotalCost: > 0 }
                 ? FormatIsk((double)buildCost.TotalCost)
@@ -2580,7 +2585,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             }
 
             // Reprocessing value
-            var reprVal = await _db.ReprocessingItemValues.AsNoTracking()
+            var reprVal = await db.ReprocessingItemValues.AsNoTracking()
                 .FirstOrDefaultAsync(v => v.TypeId == typeId, ct);
             string reprValueText = reprVal is { Value: > 0 }
                 ? FormatIsk(reprVal.Value)
@@ -2664,7 +2669,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             .ToListAsync(CancellationToken.None);
 
         // Each source named as Settings names it: a region or station left as picked in the
-        // interface language. Own context: this runs alongside the tab loads, which use _db.
+        // interface language. Own context: this runs alongside the tab loads.
         Dictionary<long, string> places;
         await using (var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(CancellationToken.None))
             places = await MarketSourceNames.PlacesAsync(owned ?? _db, rows.Select(c => c.LocationId), CancellationToken.None);
@@ -2720,7 +2725,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         IsLoadingOrders = true;
         try
         {
-            // Own context: the next item's load (on _db) can start while this one is still
+            // Own context: the next item's load can start while this one is still
             // running, and two operations at once on one context failed that item's load.
             await using var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(ct);
             var db = owned ?? _db;
@@ -2912,14 +2917,15 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
     private Dictionary<int, string>? _categoryNames;
 
-    private async Task<Dictionary<int, string>> GetCategoryNamesAsync(CancellationToken ct)
+    private async Task<Dictionary<int, string>> GetCategoryNamesAsync(AppDbContext db, CancellationToken ct)
     {
         if (_categoryNames != null) return _categoryNames;
         try
         {
-            _categoryNames = await _db.SdeDogmaAttributeCategories.AsNoTracking()
+            _categoryNames = await db.SdeDogmaAttributeCategories.AsNoTracking()
                 .ToDictionaryAsync(c => c.CategoryId, c => c.Name, ct);
         }
+        catch (OperationCanceledException) { throw; }   // only this item left: the next one reads them
         catch { _categoryNames = []; }
         return _categoryNames;
     }
@@ -2934,17 +2940,17 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         return char.ToUpper(s[0]) + s[1..];
     }
 
-    private async Task<IReadOnlyList<AttrGroupVm>> LoadDogmaAttrsAsync(int typeId, CancellationToken ct)
+    private async Task<IReadOnlyList<AttrGroupVm>> LoadDogmaAttrsAsync(AppDbContext db, int typeId, CancellationToken ct)
     {
-        var raw = await _db.SdeTypeDogmaAttributes.AsNoTracking()
+        var raw = await db.SdeTypeDogmaAttributes.AsNoTracking()
             .Where(a => a.TypeId == typeId)
-            .Join(_db.SdeDogmaAttributes, a => a.AttributeId, d => d.AttributeId,
+            .Join(db.SdeDogmaAttributes, a => a.AttributeId, d => d.AttributeId,
                   (a, d) => new { d.AttributeId, d.Name, d.DisplayName, d.CategoryId, d.UnitId, d.Published, a.Value })
             .Where(a => a.Published)
             .ToListAsync(ct);
 
-        var categories = await GetCategoryNamesAsync(ct);
-        var units      = await GetUnitNamesAsync([.. raw.Select(a => (a.UnitId, a.Value))], ct);
+        var categories = await GetCategoryNamesAsync(db, ct);
+        var units      = await GetUnitNamesAsync(db, [.. raw.Select(a => (a.UnitId, a.Value))], ct);
 
         return raw
             .Select(a =>
@@ -2983,7 +2989,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     /// </summary>
     private async Task<(IReadOnlyList<BlueprintVm>, IReadOnlyList<MaterialUseVm>,
                         IReadOnlyList<ReprocessSourceVm>, IReadOnlyList<ReprocessOutputVm>)>
-        LoadIndustryAsync(int typeId, CancellationToken ct)
+        LoadIndustryAsync(AppDbContext db, int typeId, CancellationToken ct)
     {
         // ── Blueprints and formulas that produce this item ────────────────────
         //
@@ -2992,22 +2998,22 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         // nothing about what makes it, and a moon material used only in reactions said nothing
         // about what it goes into. The rest of the app has always paired the two activities;
         // this is the one place that did not.
-        var bpIds = await _db.SdeBlueprintProducts.AsNoTracking()
+        var bpIds = await db.SdeBlueprintProducts.AsNoTracking()
             .Where(p => p.ProductTypeId == typeId
                      && (p.Activity == "manufacturing" || p.Activity == "reaction"))
             .Select(p => p.TypeId)
             .Distinct()
             .ToListAsync(ct);
 
-        var bpNames = await _db.SdeTypes.AsNoTracking()
+        var bpNames = await db.SdeTypes.AsNoTracking()
             .Where(t => bpIds.Contains(t.TypeId))
             .Select(t => new { t.TypeId, t.Name })
             .ToDictionaryAsync(t => t.TypeId, t => t.Name, ct);
 
-        var matsByBp = (await _db.SdeBlueprintMaterials.AsNoTracking()
+        var matsByBp = (await db.SdeBlueprintMaterials.AsNoTracking()
                 .Where(m => bpIds.Contains(m.TypeId)
                          && (m.Activity == "manufacturing" || m.Activity == "reaction"))
-                .Join(_db.SdeTypes, m => m.MaterialTypeId, t => t.TypeId,
+                .Join(db.SdeTypes, m => m.MaterialTypeId, t => t.TypeId,
                       (m, t) => new { m.TypeId, t.Name, m.MaterialTypeId, m.Quantity })
                 .ToListAsync(ct))
             .GroupBy(x => x.TypeId)
@@ -3025,22 +3031,22 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             .ToList();
 
         // ── Blueprints this item is an input to ───────────────────────────────
-        var usedInIds = await _db.SdeBlueprintMaterials.AsNoTracking()
+        var usedInIds = await db.SdeBlueprintMaterials.AsNoTracking()
             .Where(m => m.MaterialTypeId == typeId
                      && (m.Activity == "manufacturing" || m.Activity == "reaction"))
             .Select(m => m.TypeId)
             .Distinct()
             .ToListAsync(ct);
 
-        var usedInNames = await _db.SdeTypes.AsNoTracking()
+        var usedInNames = await db.SdeTypes.AsNoTracking()
             .Where(t => usedInIds.Contains(t.TypeId))
             .Select(t => new { t.TypeId, t.Name })
             .ToDictionaryAsync(t => t.TypeId, t => t.Name, ct);
 
-        var productOf = (await _db.SdeBlueprintProducts.AsNoTracking()
+        var productOf = (await db.SdeBlueprintProducts.AsNoTracking()
                 .Where(p => usedInIds.Contains(p.TypeId)
                          && (p.Activity == "manufacturing" || p.Activity == "reaction"))
-                .Join(_db.SdeTypes, p => p.ProductTypeId, t => t.TypeId,
+                .Join(db.SdeTypes, p => p.ProductTypeId, t => t.TypeId,
                       (p, t) => new { p.TypeId, p.ProductTypeId, t.Name })
                 .ToListAsync(ct))
             .GroupBy(x => x.TypeId)
@@ -3060,9 +3066,9 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         // SdeTypeMaterials is the yield table and reads both ways — rows keyed on this type are
         // what it becomes, rows naming it as the material are what it comes from.
 
-        var sourceRows = await _db.SdeTypeMaterials.AsNoTracking()
+        var sourceRows = await db.SdeTypeMaterials.AsNoTracking()
             .Where(m => m.MaterialTypeId == typeId)
-            .Join(_db.SdeTypes, m => m.TypeId, t => t.TypeId,
+            .Join(db.SdeTypes, m => m.TypeId, t => t.TypeId,
                   (m, t) => new { t.Name, SourceTypeId = m.TypeId, t.GroupId, t.PortionSize, m.Quantity })
             .ToListAsync(ct);
 
@@ -3070,7 +3076,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         // Fuel Block is a list mixing 90.6% ore with 55% scrapmetal, and one rate across both
         // would be wrong for half the rows.
         var sourceGroupIds = sourceRows.Select(x => x.GroupId).Distinct().ToList();
-        var sourceCats = await _db.SdeGroups.AsNoTracking()
+        var sourceCats = await db.SdeGroups.AsNoTracking()
             .Where(g => sourceGroupIds.Contains(g.GroupId))
             .Select(g => new { g.GroupId, g.CategoryId })
             .ToDictionaryAsync(g => g.GroupId, g => g.CategoryId, ct);
@@ -3086,16 +3092,16 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
         // What this item itself yields. One rate for the whole section, because it is one item
         // going in — the caption says which and why.
-        var own = await _db.SdeTypes.AsNoTracking()
+        var own = await db.SdeTypes.AsNoTracking()
             .Where(t => t.TypeId == typeId)
-            .Join(_db.SdeGroups, t => t.GroupId, g => g.GroupId, (t, g) => new { t.GroupId, g.CategoryId })
+            .Join(db.SdeGroups, t => t.GroupId, g => g.GroupId, (t, g) => new { t.GroupId, g.CategoryId })
             .FirstOrDefaultAsync(ct);
 
         var ownRate = RefineYield.For(own?.GroupId ?? 0, own?.CategoryId ?? 0);
 
-        var reprocessedTo = (await _db.SdeTypeMaterials.AsNoTracking()
+        var reprocessedTo = (await db.SdeTypeMaterials.AsNoTracking()
                 .Where(m => m.TypeId == typeId)
-                .Join(_db.SdeTypes, m => m.MaterialTypeId, t => t.TypeId,
+                .Join(db.SdeTypes, m => m.MaterialTypeId, t => t.TypeId,
                       (m, t) => new { t.Name, OutputTypeId = m.MaterialTypeId, m.Quantity })
                 .ToListAsync(ct))
             .Select(x => new ReprocessOutputVm(SdeNames.Type(x.OutputTypeId, x.Name), x.OutputTypeId, x.Quantity, ownRate))
@@ -3106,28 +3112,28 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         return (producedBy, usedIn, reprocessedFrom, reprocessedTo);
     }
 
-    private async Task<BlueprintDetailVm?> LoadBlueprintDetailAsync(int typeId, CancellationToken ct)
+    private async Task<BlueprintDetailVm?> LoadBlueprintDetailAsync(AppDbContext db, int typeId, CancellationToken ct)
     {
-        var bp = await _db.SdeBlueprints.AsNoTracking()
+        var bp = await db.SdeBlueprints.AsNoTracking()
             .FirstOrDefaultAsync(b => b.TypeId == typeId, ct);
         if (bp is null) return null;
 
         // Three bulk queries — one per data type — then split by activity in memory
-        var allProducts = await _db.SdeBlueprintProducts.AsNoTracking()
+        var allProducts = await db.SdeBlueprintProducts.AsNoTracking()
             .Where(p => p.TypeId == typeId)
-            .Join(_db.SdeTypes, p => p.ProductTypeId, t => t.TypeId,
+            .Join(db.SdeTypes, p => p.ProductTypeId, t => t.TypeId,
                   (p, t) => new { p.Activity, t.Name, p.ProductTypeId, p.Quantity, p.Probability })
             .ToListAsync(ct);
 
-        var allMaterials = await _db.SdeBlueprintMaterials.AsNoTracking()
+        var allMaterials = await db.SdeBlueprintMaterials.AsNoTracking()
             .Where(m => m.TypeId == typeId)
-            .Join(_db.SdeTypes, m => m.MaterialTypeId, t => t.TypeId,
+            .Join(db.SdeTypes, m => m.MaterialTypeId, t => t.TypeId,
                   (m, t) => new { m.Activity, t.Name, m.MaterialTypeId, m.Quantity })
             .ToListAsync(ct);
 
-        var allSkills = await _db.SdeBlueprintSkills.AsNoTracking()
+        var allSkills = await db.SdeBlueprintSkills.AsNoTracking()
             .Where(s => s.TypeId == typeId)
-            .Join(_db.SdeTypes, s => s.SkillTypeId, t => t.TypeId,
+            .Join(db.SdeTypes, s => s.SkillTypeId, t => t.TypeId,
                   (s, t) => new { s.Activity, t.Name, s.SkillTypeId, s.Level })
             .ToListAsync(ct);
 
@@ -3172,9 +3178,9 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
     // Skills required to use/build this item, read from the requiredSkillN / requiredSkillNLevel
     // dogma attribute pairs (works for ships, modules, other skills — anything can have these).
-    private async Task<IReadOnlyList<BpSkillVm>> LoadRequirementsAsync(int typeId, CancellationToken ct)
+    private async Task<IReadOnlyList<BpSkillVm>> LoadRequirementsAsync(AppDbContext db, int typeId, CancellationToken ct)
     {
-        var attrs = await _db.SdeTypeDogmaAttributes.AsNoTracking()
+        var attrs = await db.SdeTypeDogmaAttributes.AsNoTracking()
             .Where(a => a.TypeId == typeId)
             .ToDictionaryAsync(a => a.AttributeId, a => a.Value, ct);
 
@@ -3185,7 +3191,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             var skillTypeId = (int)skillIdVal;
             var level = attrs.TryGetValue(levelAttr, out var lv) ? (int)lv : 1;
 
-            var skillName = await _db.SdeTypes.AsNoTracking()
+            var skillName = await db.SdeTypes.AsNoTracking()
                 .Where(t => t.TypeId == skillTypeId)
                 .Select(t => t.Name)
                 .FirstOrDefaultAsync(ct) ?? string.Format(AssetsText.FallbackSkillName, skillTypeId);
@@ -3197,25 +3203,25 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
     // Reverse lookup: what items require this skill, grouped by category, keyed by the
     // level at which they require it (I-V) so the view can filter to one level at a time.
-    private async Task<Dictionary<int, List<RequiredForGroupVm>>> LoadRequiredForAsync(int skillTypeId, CancellationToken ct)
+    private async Task<Dictionary<int, List<RequiredForGroupVm>>> LoadRequiredForAsync(AppDbContext db, int skillTypeId, CancellationToken ct)
     {
         var byLevel = new Dictionary<int, List<(string CategoryName, string ItemName, int ItemTypeId)>>();
 
         foreach (var (skillAttr, levelAttr) in SkillAttrPairs)
         {
-            var skillRows = _db.SdeTypeDogmaAttributes.AsNoTracking()
+            var skillRows = db.SdeTypeDogmaAttributes.AsNoTracking()
                 .Where(a => a.AttributeId == skillAttr && (int)a.Value == skillTypeId);
-            var levelRows = _db.SdeTypeDogmaAttributes.AsNoTracking()
+            var levelRows = db.SdeTypeDogmaAttributes.AsNoTracking()
                 .Where(a => a.AttributeId == levelAttr);
 
             var rows = await skillRows
                 .Join(levelRows, s => s.TypeId, l => l.TypeId, (s, l) => new { s.TypeId, Level = (int)l.Value })
-                .Join(_db.SdeTypes.AsNoTracking().Where(t => t.Published), x => x.TypeId, t => t.TypeId,
+                .Join(db.SdeTypes.AsNoTracking().Where(t => t.Published), x => x.TypeId, t => t.TypeId,
                       (x, t) => new { x.TypeId, x.Level, TypeName = t.Name, t.GroupId })
-                .Join(_db.SdeGroups.AsNoTracking(), x => x.GroupId, g => g.GroupId,
+                .Join(db.SdeGroups.AsNoTracking(), x => x.GroupId, g => g.GroupId,
                       (x, g) => new { x.TypeId, x.Level, x.TypeName, g.CategoryId })
                 .Where(x => RequiredForCategoryAllowlist.Contains(x.CategoryId))
-                .Join(_db.SdeCategories.AsNoTracking(), x => x.CategoryId, c => c.CategoryId,
+                .Join(db.SdeCategories.AsNoTracking(), x => x.CategoryId, c => c.CategoryId,
                       (x, c) => new { x.TypeId, x.Level, x.TypeName, x.CategoryId, CategoryName = c.Name })
                 .ToListAsync(ct);
 
@@ -3238,9 +3244,9 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         //
         // Grouped by activity rather than folded in with the categories above, because
         // "Manufacturing" and "Ship" answer different questions about the same skill.
-        var bpRows = await _db.SdeBlueprintSkills.AsNoTracking()
+        var bpRows = await db.SdeBlueprintSkills.AsNoTracking()
             .Where(s => s.SkillTypeId == skillTypeId)
-            .Join(_db.SdeTypes.AsNoTracking().Where(t => t.Published), s => s.TypeId, t => t.TypeId,
+            .Join(db.SdeTypes.AsNoTracking().Where(t => t.Published), s => s.TypeId, t => t.TypeId,
                   (s, t) => new { s.Level, s.Activity, TypeName = t.Name, t.TypeId })
             .ToListAsync(ct);
 
@@ -3341,7 +3347,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     /// these attributes' values point at — one query each, for this item's values only.
     /// </summary>
     private async Task<UnitNames> GetUnitNamesAsync(
-        IReadOnlyCollection<(int? UnitId, double Value)> attrs, CancellationToken ct)
+        AppDbContext db, IReadOnlyCollection<(int? UnitId, double Value)> attrs, CancellationToken ct)
     {
         if (_unitDisplayNames is null)
         {
@@ -3349,11 +3355,12 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             {
                 // In the interface language: the game's own unit names ("米", not "m", in Chinese).
                 // Read after LoadItemAsync has waited for the names, and kept for the run.
-                _unitDisplayNames = (await _db.SdeDogmaUnits.AsNoTracking()
+                _unitDisplayNames = (await db.SdeDogmaUnits.AsNoTracking()
                         .Select(u => new { u.UnitId, u.DisplayName })
                         .ToListAsync(ct))
                     .ToDictionary(u => u.UnitId, u => SdeNames.DogmaUnit(u.UnitId, u.DisplayName));
             }
+            catch (OperationCanceledException) { throw; }
             catch { _unitDisplayNames = []; }
         }
 
@@ -3363,17 +3370,17 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         var typeIds  = ValuesOf(UnitTypeId);
         var attrIds  = ValuesOf(UnitAttributeId);
 
-        var groups = groupIds.Count == 0 ? [] : (await _db.SdeGroups.AsNoTracking()
+        var groups = groupIds.Count == 0 ? [] : (await db.SdeGroups.AsNoTracking()
                 .Where(g => groupIds.Contains(g.GroupId))
                 .Select(g => new { g.GroupId, g.Name })
                 .ToListAsync(ct))
             .ToDictionary(g => g.GroupId, g => SdeNames.Group(g.GroupId, g.Name));
-        var types = typeIds.Count == 0 ? [] : (await _db.SdeTypes.AsNoTracking()
+        var types = typeIds.Count == 0 ? [] : (await db.SdeTypes.AsNoTracking()
                 .Where(t => typeIds.Contains(t.TypeId))
                 .Select(t => new { t.TypeId, t.Name })
                 .ToListAsync(ct))
             .ToDictionary(t => t.TypeId, t => SdeNames.Type(t.TypeId, t.Name));
-        var attributes = attrIds.Count == 0 ? [] : (await _db.SdeDogmaAttributes.AsNoTracking()
+        var attributes = attrIds.Count == 0 ? [] : (await db.SdeDogmaAttributes.AsNoTracking()
                 .Where(d => attrIds.Contains(d.AttributeId))
                 .Select(d => new { d.AttributeId, d.Name, d.DisplayName })
                 .ToListAsync(ct))
