@@ -206,6 +206,8 @@ sealed class Scenarios(Served served, FakeWeb web)
         Check.Equal(3, (await db.SdeConstellations.AsNoTracking().SingleAsync(c => c.ConstellationId == 21000901)).WormholeClassId ?? 0,
             "a wormhole constellation's class");
         Check.That((await db.SdeConstellations.AsNoTracking().SingleAsync(c => c.ConstellationId == 21000901)).IsWormhole, "a wormhole constellation");
+        Check.Equal(500901, (await db.SdeConstellations.AsNoTracking().SingleAsync(c => c.ConstellationId == 20000901)).FactionId ?? 0, "a constellation's faction");
+        Check.That((await db.SdeConstellations.AsNoTracking().SingleAsync(c => c.ConstellationId == 21000901)).FactionId is null, "a constellation no faction holds");
         Check.Equal("A region for tests.", (await db.SdeRegions.AsNoTracking().SingleAsync(r => r.RegionId == 10000901)).Description, "a region's description");
         Check.Equal(50000902, (await db.SdeStargates.AsNoTracking().SingleAsync(g => g.StargateId == 50000901)).DestinationStargateId, "a stargate's destination");
 
