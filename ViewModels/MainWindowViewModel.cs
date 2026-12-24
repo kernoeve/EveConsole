@@ -1580,7 +1580,11 @@ public class MainWindowViewModel : ReactiveObject
         if (vm is ErrorLogViewModel errorLog)    errorLog.Reload();
         if (vm is AgentUsageViewModel agentUsage) agentUsage.Reload();
         if (vm is PlanetaryIndustryViewModel pi) _ = pi.RefreshAsync();
+        if (vm is ContractsViewModel contracts)  contracts.Owned.Polls.Opened();
+        if (vm is KillmailBrowserViewModel kills) kills.Polls.Opened();
     }
+
+    private bool IsOpen(object vm) => AllTabs.Any(t => ReferenceEquals(t.ViewModel, vm));
 
     /// <summary>The tool the app keeps for an id: its tab's title, its view model, and whether it closes.</summary>
     private (string Title, object Vm, bool CanClose) ToolOf(string toolId)
@@ -2123,7 +2127,11 @@ public class MainWindowViewModel : ReactiveObject
         {
             if (key == "char.planets.layouts")
                 Dispatcher.UIThread.Post(() => { foreach (var pi in AllOf(PlanetaryIndustryVm)) pi.EsiPolled(); });
+            if (key is "char.contracts" or "corp.contracts")
+                Dispatcher.UIThread.Post(() => { foreach (var contracts in AllOf(ContractsVm)) contracts.Owned.Polls.Polled(IsOpen(contracts)); });
         };
+        killMailService.Stored += () =>
+            Dispatcher.UIThread.Post(() => { foreach (var kills in AllOf(KillmailBrowserVm)) kills.Polls.Polled(IsOpen(kills)); });
         // The Overview's PI alerts open the colony they are about, or the list for several.
         OverviewVm.Pi                     = piService;
         OverviewVm.NavigateToPi           = (character, planet) => { OpenTool("planetary_industry"); PlanetaryIndustryVm.ShowColony(character, planet); };

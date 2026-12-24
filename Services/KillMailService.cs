@@ -31,11 +31,25 @@ public class KillMailService(
     public int  FetchTotal => _fetchTotal;
     public int  Backlog    => _backlog;
 
+    /// <summary>Raised after a batch that stored any. The polls only bring the ids, so this is when
+    /// there is something to show.</summary>
+    public event Action? Stored;
+
+    private int _stored;
+
     public async Task FetchMissingAsync(IProgress<string>? progress = null, CancellationToken ct = default)
     {
         _fetching = true;
         try { await FetchMissingCoreAsync(progress, ct); }
-        finally { _fetching = false; _fetchDone = 0; _fetchTotal = 0; }
+        finally
+        {
+            _fetching = false; _fetchDone = 0; _fetchTotal = 0;
+            if (Interlocked.Exchange(ref _stored, 0) > 0)
+            {
+                try { Stored?.Invoke(); }
+                catch (Exception ex) { errorLogger.Log("KillMailService", "after storing kill mails", ex); }
+            }
+        }
     }
 
     private async Task FetchMissingCoreAsync(IProgress<string>? progress, CancellationToken ct)
@@ -151,6 +165,7 @@ public class KillMailService(
                         });
 
                 await db.SaveChangesAsync(ct);
+                Interlocked.Increment(ref _stored);
 
                 // Our own kills and the Mine + Corp poll's, as they come in: always a sighting.
                 await lastSeen.KillsStoredAsync(db, [full], live: true, ct);

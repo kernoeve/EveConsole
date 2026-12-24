@@ -587,6 +587,7 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable
     // Paging — the underlying table can now hold 100K+ rows (zKillboard backfill/firehose),
     // so the browser loads a page at a time instead of one hard-capped query.
     private int  _offset;
+    private int  _load;   // counts the loads, so a slower read of the new ones knows the list changed under it
     private bool _hasMore;
     public bool HasMore { get => _hasMore; private set => this.RaiseAndSetIfChanged(ref _hasMore, value); }
 
@@ -636,15 +637,74 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable
             .ObserveOn(RxApp.MainThreadScheduler)
             .Subscribe(_ => { var task = LoadAsync(); });
 
-        // Default date range: last 30 days
-        _filterFrom = DateTime.Today.AddDays(-30);
-        _filterThru = DateTime.Today;
+        Polls = new PolledReload(ReadNewAsync);
+
+        // Default date range: last 30 days, by EVE's clock, as the kills' own times are.
+        _filterFrom = DateTime.UtcNow.Date.AddDays(-30);
+        _filterThru = _defaultThru = DateTime.UtcNow.Date;
 
         _ = LoadAsync();
     }
 
+    /// <summary>New kills stored while the app runs.</summary>
+    public PolledReload Polls { get; }
+
+    private DateTime _defaultThru;
+
+    /// <summary>
+    /// Puts the kills stored since the list was read into it, each where its time puts it. The rest
+    /// of the list stays as it is: the row picked, the pages loaded, the place scrolled to.
+    /// </summary>
+    internal async Task ReadNewAsync()
+    {
+        // "To today", as the tool opened with it, goes on meaning today.
+        if (_filterThru == _defaultThru && DateTime.UtcNow.Date is var today && today > _defaultThru)
+        {
+            _filterThru = _defaultThru = today;
+            _quiet = true;
+            try { this.RaisePropertyChanged(nameof(FilterThru)); }
+            finally { _quiet = false; }
+        }
+
+        if (IsLoading || IsLoadingMore) { Polls.Polled(open: true); return; }
+        var load = _load;
+        try
+        {
+            await SdeNames.EnsureLoadedAsync(CancellationToken.None);
+            var page = await GetPageAsync(0, CancellationToken.None);
+            if (load != _load) { Polls.Polled(open: true); return; }
+
+            var known = KillmailRows.Select(r => r.KillMailId).ToHashSet();
+            var fresh = page.Rows.Select(r => new KillmailListRowVm(r)).Where(r => !known.Contains(r.KillMailId)).ToList();
+            if (fresh.Count == 0) return;
+
+            // More than a page of new ones: there may be others between them and the list.
+            if (known.Count > 0 && fresh.Count == page.Rows.Count && page.HasMore)
+            {
+                var picked = SelectedKillmail?.KillMailId;
+                await LoadAsync();
+                SelectedKillmail = KillmailRows.FirstOrDefault(r => r.KillMailId == picked);
+                return;
+            }
+
+            var at = 0;
+            foreach (var row in fresh)
+            {
+                while (at < KillmailRows.Count && KillmailRows[at].TimeRaw >= row.TimeRaw) at++;
+                KillmailRows.Insert(at, row);
+            }
+            _offset += fresh.Count;
+            if (page.HasMore && KillmailRows.Count <= page.Rows.Count) HasMore = true;
+            _ = Task.WhenAll(fresh.Select(r => r.LoadImagesAsync()));
+            StatusColor = Palette.TextFaint;
+            UpdateStatusText();
+        }
+        catch (Exception ex) { StatusText = string.Format(CommonText.ErrorWithMessage, ex.Message); StatusColor = Palette.Bad; }
+    }
+
     private async Task LoadAsync(CancellationToken ct = default)
     {
+        _load++;
         IsLoading   = true;
         StatusColor = Palette.TextFaint;
         StatusText  = CorpText.StatusLoadingKillmails;
@@ -656,7 +716,7 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable
             // the filters find those names — so the names are awaited before either.
             await SdeNames.EnsureLoadedAsync(ct);
 
-            var page = await GetPageAsync(ct);
+            var page = await GetPageAsync(_offset, ct);
 
             var rows = page.Rows.Select(r => new KillmailListRowVm(r)).ToList();
             KillmailRows.Clear();
@@ -679,10 +739,11 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable
     {
         if (!HasMore || IsLoadingMore) return;
 
+        _load++;
         IsLoadingMore = true;
         try
         {
-            var page = await GetPageAsync(ct);
+            var page = await GetPageAsync(_offset, ct);
 
             var newRows = page.Rows.Select(r => new KillmailListRowVm(r)).ToList();
             foreach (var r in newRows) KillmailRows.Add(r);
@@ -696,9 +757,9 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable
         finally { IsLoadingMore = false; }
     }
 
-    /// <summary>The page at <see cref="_offset"/> for the tab on screen. Personal ignores the
+    /// <summary>The page at <paramref name="offset"/> for the tab on screen. Personal ignores the
     /// character and corp boxes, which belong to All.</summary>
-    private Task<KillmailListPage> GetPageAsync(CancellationToken ct)
+    private Task<KillmailListPage> GetPageAsync(int offset, CancellationToken ct)
     {
         var personal = _selectedTab == PersonalTab;
         IReadOnlyCollection<long>? involved = !personal ? null
@@ -706,7 +767,7 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable
             : _sourceChars.Select(c => c.Id).ToList();
 
         return _service.GetListAsync(
-            _offset, KillmailBrowserService.PageSize,
+            offset, KillmailBrowserService.PageSize,
             _filterFrom is { } f ? DateOnly.FromDateTime(f) : null,
             _filterThru is { } t ? DateOnly.FromDateTime(t) : null,
             personal ? null : _filterChar, personal ? null : _filterCorp, _filterShip, _filterSystem,
