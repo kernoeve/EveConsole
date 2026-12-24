@@ -11,8 +11,8 @@
 version: 2
 updates:
   - package-ecosystem: nuget
-    # The app, plus the two tools that carry PackageReferences of their own. The rest of tools/
-    # only reference ../../EveConsole.csproj, so they follow the app.
+    # The app and the unit tests, plus the two tools that carry PackageReferences of their own. The
+    # rest of tools/ only reference ../../EveConsole.csproj, so they follow the app.
     # ⚠️ PgSqlCheck names Npgsql directly next to the app's Npgsql.EntityFrameworkCore.PostgreSQL:
     # left behind, it is a package downgrade (NU1605) and the PR build fails. gridsim has its own
     # Avalonia. Both are listed here so they move in the same PR as the app.
@@ -20,6 +20,7 @@ updates:
       - /
       - /tools/PgSqlCheck
       - /tools/gridsim
+      - /tests/EveConsole.Tests
     target-branch: develop
     schedule:
       interval: weekly

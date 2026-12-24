@@ -33,6 +33,11 @@ jobs:
       - name: Build
         run: dotnet build EveConsole.csproj -c Release --no-restore
 
+      # The unit tests, first because they take seconds. They also hold the structure rules in
+      # CONTRIBUTING.md: a screen that opens the database, or a new empty catch, fails here.
+      - name: Unit tests
+        run: dotnet test --project tests/EveConsole.Tests -c Release
+
       # Would this build start for someone who has never run EveConsole before?
       #
       # Cannot be answered by running the app here or on a developer machine, where the
@@ -110,20 +115,6 @@ jobs:
       - name: PI engine check
         run: dotnet run --project tools/PiEngineCheck/PiEngineCheck.csproj -c Release
 
-      # ⚠️ Does the job planner still give a reaction slot to the item a hull is actually waiting
-      # on? Slots go out in ranking order, so a ranking that favours stocked items over an empty
-      # one looks like a full list, not an error: every racial composite sat at zero with no job
-      # while broad, part-stocked intermediates took all 131 slots. This checks, on a constructed
-      # chain, that a waiting final counts only for its most-starved input.
-      - name: Worklist rank check
-        run: dotnet run --project tools/WorklistRankCheck/WorklistRankCheck.csproj -c Release
-
-      # ⚠️ Does the Worklist's shopping list still paste into multibuy? A list that counts an
-      # expanded row twice, lists a blueprint's runs as items, or drops a station's share of an
-      # item still looks like a finished list. This builds the text from constructed rows.
-      - name: Worklist buy list check
-        run: dotnet run --project tools/WorklistBuyListCheck/WorklistBuyListCheck.csproj -c Release
-
       # ⚠️ Does the haul plan still move the right things? A plan that draws a station below its own
       # need, hauls what is already in transit, or ranks a far source over a near one still looks
       # like a list of trips. Constructed map, stock, jobs and settings on a throwaway SQLite file.
@@ -165,19 +156,6 @@ jobs:
       # made-up web, nothing of this computer's own.
       - name: Services check
         run: dotnet run --project tools/ServicesCheck/ServicesCheck.csproj -c Release
-
-      # ⚠️ Does a Buy listing that takes only what is needed still ask for the right amount? Open
-      # offers left out of the need, the figures shown when the posting hides them, or a change of
-      # need the site never hears of. Constructed figures: no database, no site, no mail.
-      - name: Store need check
-        run: dotnet run --project tools/StoreNeedCheck/StoreNeedCheck.csproj -c Release
-
-      # ⚠️ Does the Sales Tracker's By period summary put each sale on the right side, and count
-      # only real sales? A two-tag sale counted twice in its month, a sale with no cost adding a
-      # profit, or a trade between the user's own wallets read as a sale all change the for-profit
-      # share a payout is worked from. Constructed sales: no database.
-      - name: Sales summary check
-        run: dotnet run --project tools/SalesSummaryCheck/SalesSummaryCheck.csproj -c Release
 
       # ⚠️ Are structure fuel tasks and the Corp Structures fuel columns right? Fuel due at the
       # wrong level, the wrong number of blocks, or a list no longer read showing out of fuel.
@@ -518,17 +496,8 @@ jobs:
       - name: PiEngineCheck on Linux
         run: dotnet run --project tools/PiEngineCheck/PiEngineCheck.csproj -c Release
 
-      - name: WorklistRankCheck on Linux
-        run: dotnet run --project tools/WorklistRankCheck/WorklistRankCheck.csproj -c Release
-
-      - name: WorklistBuyListCheck on Linux
-        run: dotnet run --project tools/WorklistBuyListCheck/WorklistBuyListCheck.csproj -c Release
-
-      - name: StoreNeedCheck on Linux
-        run: dotnet run --project tools/StoreNeedCheck/StoreNeedCheck.csproj -c Release
-
-      - name: SalesSummaryCheck on Linux
-        run: dotnet run --project tools/SalesSummaryCheck/SalesSummaryCheck.csproj -c Release
+      - name: Unit tests on Linux
+        run: dotnet test --project tests/EveConsole.Tests -c Release
 
       - name: StructureTaskCheck on Linux
         run: dotnet run --project tools/StructureTaskCheck/StructureTaskCheck.csproj -c Release
