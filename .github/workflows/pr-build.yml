@@ -369,8 +369,15 @@ jobs:
       # Passing means: it starts, opens a fresh PostgreSQL database, holds the lease, and on
       # SIGTERM (docker stop) says so and exits 0 inside the grace period. An exit by SIGKILL
       # (137) is a worker that ignored the signal and never released its lease.
+      #
+      # ⚠️ The Wine helper is built again here, as the release does on its fresh checkout. The build
+      # above had made it without locked mode and the publish reused it, so a helper that could not
+      # be built in locked mode passed here and stopped 0.9.20's Linux release.
       - name: Publish (self-contained linux-x64)
-        run: dotnet publish EveConsole.csproj -c Release -r linux-x64 --self-contained true -p:RestoreLockedMode=true -o publish-linux
+        run: |
+          rm -rf obj/wine-placement
+          dotnet publish EveConsole.csproj -c Release -r linux-x64 --self-contained true -p:RestoreLockedMode=true -o publish-linux
+          [ -s publish-linux/wine/EveConsole.WinePlacement.exe ] || { echo "::error::The Wine helper is missing from the Linux build"; exit 1; }
 
       # ⚠️ Every Linux build shipped without Piper until #163, and nothing noticed: the download
       # ran and logged success, but the files never reached the output. So this looks in the

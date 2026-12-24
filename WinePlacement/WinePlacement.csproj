@@ -18,7 +18,9 @@
     <InvariantGlobalization>true</InvariantGlobalization>
     <UseSystemResourceKeys>true</UseSystemResourceKeys>
     <DebugType>none</DebugType>
-    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <!-- ⚠️ No packages.lock.json here. The only package is the SDK's own trimmer (ILLink), whose
+         version is whatever SDK builds this, and the build machines take the newest 10.0 SDK: a
+         lock fails every release once a newer SDK is out, and cost 0.9.20 its Linux build. -->
     <AnalysisLevel>latest-recommended</AnalysisLevel>
   </PropertyGroup>
 
