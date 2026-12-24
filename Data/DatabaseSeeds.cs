@@ -17,7 +17,7 @@ namespace EveConsole.Data;
 /// <para>⚠️ EVERY NOT NULL COLUMN IS NAMED, and must stay that way. A fresh database is built from the
 /// model, where a C# initialiser is not a default the database knows, so a column left out here has
 /// no value at all for a new user while everybody else has one. That stopped 0.9.10 starting for
-/// every new install. tools/FreshInstallCheck runs these on a new database of each engine.</para>
+/// every new install. tools/UpgradeCheck runs these on a new database of each engine.</para>
 /// </summary>
 public static class DatabaseSeeds
 {
