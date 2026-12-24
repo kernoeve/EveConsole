@@ -79,7 +79,7 @@ void Run(Func<Target> make, DbBackend engine)
         CheckSame(wanted, empty.Shape());
     }
 
-    foreach (var file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "releases"), $"{fresh.Engine}-*.sql").Order())
+    foreach (var file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "databases"), $"{fresh.Engine}-*.sql").Order())
     {
         Section($"one made by {Path.GetFileNameWithoutExtension(file).Split('-')[1]}");
         using var old = make();
@@ -104,7 +104,7 @@ void Run(Func<Target> make, DbBackend engine)
     Section("what the old patches would miss");
     using (var gaps = make())
     {
-        gaps.Exec(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "releases", $"{fresh.Engine}-0.9.20.sql")));
+        gaps.Exec(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "databases", $"{fresh.Engine}-0.9.20.sql")));
         Fill(gaps);
         gaps.Exec("""DROP TABLE "EsiAdjustedPrices" """);
         gaps.Exec("""ALTER TABLE "SdeTypes" DROP COLUMN "Volume" """);
@@ -127,7 +127,7 @@ void Run(Func<Target> make, DbBackend engine)
     using (var broken = make())
     {
         // A view where the baseline has a table: the old patches pass over it, and adding the table cannot work.
-        broken.Exec(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "releases", $"{fresh.Engine}-0.9.18.sql")));
+        broken.Exec(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "databases", $"{fresh.Engine}-0.9.18.sql")));
         broken.Exec("""ALTER TABLE "MapSovereignties" RENAME TO "SetAside"; CREATE VIEW "MapSovereignties" AS SELECT 1 AS "Bucket" """);
         var before = broken.Shape();
         DatabaseUpgradeException? said = null;
@@ -149,7 +149,7 @@ async Task MoveToServer(string to)
     Section("a SQLite database moved to it");
     using var from = new Target.Sqlite();
     using var into = new Target.Postgres(to);
-    from.Exec(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "releases", "sqlite-0.9.20.sql")));
+    from.Exec(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "databases", "sqlite-0.9.20.sql")));
     using (var db = from.Open()) DatabaseUpgrade.Run(db);
     var rows = Fill(from);
     from.Exec("""CREATE TABLE "FromAnOldBuild" ("Id" INTEGER); INSERT INTO "FromAnOldBuild" VALUES (1)""");
