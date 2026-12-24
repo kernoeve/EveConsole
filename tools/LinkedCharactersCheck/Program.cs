@@ -33,7 +33,7 @@ using Npgsql;
 //
 //  On SQLite always. On PostgreSQL too when EVECONSOLE_PG names a server: a database of its own
 //  is created there, built the way an existing install is upgraded (the four tables from
-//  PostgresSchema's hand-written statements, not from the model), and dropped afterwards. The
+//  the statements for databases older than the migrations, not from the model), and dropped afterwards. The
 //  database EVECONSOLE_PG names is never written to. --require-pg makes a server that cannot be
 //  used a failure rather than a skip, for CI.
 //
@@ -182,15 +182,15 @@ if (Environment.GetEnvironmentVariable("EVECONSOLE_PG") is { Length: > 0 } live)
             var factory = new OneFactory(options);
 
             // Built as an existing install meets them: everything else from the model, these four
-            // from the statements every launch applies.
+            // from the statements for a database older than the migrations.
             await using (var db = factory.CreateDbContext())
             {
                 await db.Database.EnsureCreatedAsync();
                 await db.Database.ExecuteSqlRawAsync("""DROP TABLE "LinkedCharacters", "LinkedAccounts", "LinkedSources", "Connectors" """);
-                PostgresSchema.Apply(db, includeSeeds: false);
-                PostgresSchema.Apply(db, includeSeeds: false);
+                DatabaseUpgrade.Run(db);
+                DatabaseUpgrade.Run(db);
             }
-            Check("the hand-written tables apply, twice", true);
+            Check("an older database is upgraded, and a second start leaves it alone", true);
             await RunSuiteAsync(factory);
         }
         catch (Exception ex) { Check("the suite ran", false, ex.Message.Split('\n')[0]); }

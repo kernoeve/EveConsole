@@ -132,7 +132,6 @@ public class SdeViewModel : ReactiveObject
     {
         try
         {
-            await _hobo.EnsureSchemaAsync(CancellationToken.None);
             await LoadStoredBuildAsync();
             await LoadHoboInfoAsync();
 

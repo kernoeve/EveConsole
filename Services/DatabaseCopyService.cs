@@ -162,7 +162,7 @@ public sealed class DatabaseCopyService
         while (await r.ReadAsync(ct))
         {
             var name = r.GetString(0);
-            if (!modelTables.Contains(name)) found.Add(name);
+            if (!modelTables.Contains(name) && !DatabaseUpgrade.IsBookkeeping(name)) found.Add(name);
         }
 
         return found;
@@ -191,54 +191,58 @@ public sealed class DatabaseCopyService
     /// <summary>
     /// Copies one table that has no entity type, column for column, as the source describes it.
     ///
-    /// <para>These are small by nature — a settings table with a single row — so this
-    /// reads the lot and inserts row by row rather than reaching for COPY. Values go across as
-    /// SQLite hands them over, which is safe here because a table outside the model is also
-    /// outside the value-converter machinery: it holds the plain scalars it appears to hold.</para>
+    /// <para>Row by row rather than with COPY: most are a settings table with one row, and the largest,
+    /// the assets as last polled, is read again within the hour anyway. Values go across as SQLite hands
+    /// them over, which is safe here because a table outside the model is also outside the
+    /// value-converter machinery — all but the yes/no ones, which SQLite keeps as numbers.</para>
     /// </summary>
     private static async Task<long> CopyExtraTableAsync(
         AppDbContext src, DbTransaction tx, NpgsqlConnection pg, string table, CancellationToken ct)
     {
-        var quoted  = '"' + table.Replace("\"", "\"\"") + '"';
-        var columns = new List<string>();
-        var rows    = new List<object?[]>();
+        var quoted = '"' + table.Replace("\"", "\"\"") + '"';
 
-        await using (var read = src.Database.GetDbConnection().CreateCommand())
+        // What the server's own table is made of. ⚠️ SQLite has no yes/no type and gives a number,
+        // which PostgreSQL will not put in a BOOLEAN column: every move failed at EsiAssetsPolled for it.
+        var types = new Dictionary<string, string>(StringComparer.Ordinal);
+        await using (var ask = new NpgsqlCommand(
+            "SELECT column_name::text, data_type::text FROM information_schema.columns WHERE table_schema = 'public' AND table_name = @t", pg))
         {
-            read.Transaction = tx;
-            read.CommandText = $"SELECT * FROM {quoted}"; // NOSONAR - a table name from the source database's own schema, double quotes doubled
-
-            await using var r = await read.ExecuteReaderAsync(ct);
-            for (var i = 0; i < r.FieldCount; i++) columns.Add(r.GetName(i));
-
-            while (await r.ReadAsync(ct))
-            {
-                var values = new object?[r.FieldCount];
-                for (var i = 0; i < r.FieldCount; i++)
-                    values[i] = await r.IsDBNullAsync(i, ct) ? null : r.GetValue(i);
-                rows.Add(values);
-            }
+            ask.Parameters.AddWithValue("t", table);
+            await using var a = await ask.ExecuteReaderAsync(ct);
+            while (await a.ReadAsync(ct)) types[a.GetString(0)] = a.GetString(1);
         }
 
-        if (rows.Count == 0) return 0;
+        // One an older build made and nothing reads any more: a new database has no such table.
+        if (types.Count == 0) return 0;
 
-        var cols = string.Join(", ", columns.Select(c => '"' + c.Replace("\"", "\"\"") + '"'));
-        var holes = string.Join(", ", columns.Select((_, i) => $"@p{i}"));
+        await using var read = src.Database.GetDbConnection().CreateCommand();
+        read.Transaction = tx;
+        read.CommandText = $"SELECT * FROM {quoted}"; // NOSONAR - a table name from the source database's own schema, double quotes doubled
+        await using var r = await read.ExecuteReaderAsync(ct);
 
-        foreach (var values in rows)
+        var columns = Enumerable.Range(0, r.FieldCount).Where(i => types.ContainsKey(r.GetName(i))).ToList();
+        var cols    = string.Join(", ", columns.Select(i => '"' + r.GetName(i).Replace("\"", "\"\"") + '"'));
+        var holes   = string.Join(", ", columns.Select(i => $"@p{i}"));
+
+        // One transaction, for speed: the polled assets run to a row for every item owned.
+        await using var writing = await pg.BeginTransactionAsync(ct);
+        long rows = 0;
+        while (await r.ReadAsync(ct))
         {
-            ct.ThrowIfCancellationRequested();
-
             await using var write = new NpgsqlCommand(
-                $"INSERT INTO public.{quoted} ({cols}) VALUES ({holes})", pg);
+                $"INSERT INTO public.{quoted} ({cols}) VALUES ({holes})", pg, writing);
 
-            for (var i = 0; i < values.Length; i++)
-                write.Parameters.AddWithValue($"p{i}", values[i] ?? DBNull.Value);
+            foreach (var i in columns)
+                write.Parameters.AddWithValue($"p{i}",
+                    await r.IsDBNullAsync(i, ct)            ? DBNull.Value
+                    : types[r.GetName(i)] == "boolean"      ? Convert.ToInt64(r.GetValue(i)) != 0
+                    : r.GetValue(i));
 
             await write.ExecuteNonQueryAsync(ct);
+            rows++;
         }
-
-        return rows.Count;
+        await writing.CommitAsync(ct);
+        return rows;
     }
 
     /// <summary>

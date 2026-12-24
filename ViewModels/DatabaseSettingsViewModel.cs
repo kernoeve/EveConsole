@@ -642,9 +642,9 @@ public class DatabaseSettingsViewModel : ReactiveObject
                 AppDbContext OpenPg() => new(new DbContextOptionsBuilder<AppDbContext>()
                     .UseNpgsql(pgConn, AppDb.KeepCollectionParameter).Options);
 
-                // ⚠️ Built through the app's own bootstrap, not by the copy. Anything else
-                // would be a third definition of the schema, free to drift from the two that
-                // already have to be kept in step.
+                // ⚠️ Built by the migrations, as a new database is, not by the copy: anything else
+                // would be a second definition of the schema, free to drift from the first. Without
+                // the seed rows, whose fixed keys the copied rows bring too.
                 if (wipeFirst)
                 {
                     status.Report(SettingsText.DbCopyErasing);
@@ -655,8 +655,7 @@ public class DatabaseSettingsViewModel : ReactiveObject
 
                 using (var dst = OpenPg())
                 {
-                    await dst.Database.EnsureCreatedAsync(_copyCts.Token);
-                    PostgresSchema.Apply(dst, includeSeeds: false);
+                    DatabaseUpgrade.Run(dst);
                 }
 
                 return await DatabaseCopyService.CopyAsync(

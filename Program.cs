@@ -40,6 +40,10 @@ class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        // `dotnet ef` loads this program to read the model, and runs Main looking for a host once the
+        // app has one. Adding a migration must never start EVE Console, or move anybody's data.
+        if (Microsoft.EntityFrameworkCore.EF.IsDesignTime) return;
+
         // Must run first: handles Velopack install/update/uninstall hooks (these invoke the exe
         // with special args and exit before the UI starts).
         VelopackApp.Build().Run();

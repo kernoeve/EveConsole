@@ -58,7 +58,8 @@ database-in-screen	ViewModels/WorklistStructuresViewModel.cs	1
 empty-catch	Agent/Providers/ClaudeProvider.cs	1
 empty-catch	Api/EsiBudget.cs	2
 empty-catch	Api/EsiClient.cs	2
-empty-catch	App.axaml.cs	165
+empty-catch	App.axaml.cs	4
+empty-catch	Data/Legacy/LegacySqliteSchema.cs	161
 empty-catch	Monitoring/ChatLogImportService.cs	1
 empty-catch	Monitoring/GameLogImportService.cs	1
 empty-catch	Services/AlarmService.cs	3

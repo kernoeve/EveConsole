@@ -118,9 +118,6 @@ public class HoboImportService
         // above the undo opened below.
         await AppDb.TuneForBulkImportAsync(db.Database, ct);
 
-        Report(progress, SettingsText.ImportStagePreparing, SettingsText.HoboCreatingSchema, 0.01);
-        EnsureHoboSchema(db);
-
         using var http = _httpFactory.CreateClient();
         http.Timeout = TimeSpan.FromMinutes(10);
 
@@ -233,63 +230,6 @@ public class HoboImportService
     // -----------------------------------------------------------------------
     // Schema + clear
     // -----------------------------------------------------------------------
-
-    public Task EnsureSchemaAsync(CancellationToken ct = default)
-    {
-        using var scope = _scopeFactory.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-        EnsureHoboSchema(db);
-        return Task.CompletedTask;
-    }
-
-    /// <summary>
-    /// Brings the Hobo tables up to the shape the entity model expects.
-    /// </summary>
-    /// <remarks>
-    /// ⚠️ Called from App startup as well as from the import, for the reason the SDE schema is:
-    /// a database that predates a column has EF querying a column the table lacks from the
-    /// moment the app opens. This used to run only inside an import and at the top of the SDE
-    /// settings view model — which the desktop happens to build at startup and the headless
-    /// worker deliberately does not — so the guarantee was "nothing reads these tables before
-    /// that", which is exactly the state the SDE tables were in before 0.9.13. Synchronous
-    /// because the startup path is inside a Task.Run; every statement is idempotent.
-    /// </remarks>
-    internal static void EnsureHoboSchema(AppDbContext db)
-    {
-        // ⚠️ SQLite only. These statements are in SQLite's spelling, and a server's schema is
-        // EnsureCreated plus PostgresSchema: the ALTER below once gave servers an int4 Revision
-        // where the model has a long.
-        if (DbEngine.IsPostgres) return;
-
-        var ddl = new[]
-        {
-            """CREATE TABLE IF NOT EXISTS "HoboBuildInfos" ("Id" INTEGER NOT NULL PRIMARY KEY, "ImportedAt" TEXT NOT NULL, "Revision" INTEGER NOT NULL DEFAULT 0)""",
-            """CREATE TABLE IF NOT EXISTS "HoboBlueprints" ("TypeId" INTEGER NOT NULL PRIMARY KEY, "MaxProductionLimit" INTEGER NOT NULL)""",
-            """CREATE TABLE IF NOT EXISTS "HoboBlueprintActivities" ("TypeId" INTEGER NOT NULL, "Activity" TEXT NOT NULL, "Time" INTEGER NOT NULL, PRIMARY KEY ("TypeId", "Activity"))""",
-            """CREATE TABLE IF NOT EXISTS "HoboBlueprintMaterials" ("TypeId" INTEGER NOT NULL, "Activity" TEXT NOT NULL, "MaterialTypeId" INTEGER NOT NULL, "Quantity" INTEGER NOT NULL, PRIMARY KEY ("TypeId", "Activity", "MaterialTypeId"))""",
-            """CREATE TABLE IF NOT EXISTS "HoboBlueprintProducts" ("TypeId" INTEGER NOT NULL, "Activity" TEXT NOT NULL, "ProductTypeId" INTEGER NOT NULL, "Quantity" INTEGER NOT NULL, "Probability" REAL NOT NULL, PRIMARY KEY ("TypeId", "Activity", "ProductTypeId"))""",
-            """CREATE TABLE IF NOT EXISTS "HoboBlueprintSkills" ("TypeId" INTEGER NOT NULL, "Activity" TEXT NOT NULL, "SkillTypeId" INTEGER NOT NULL, "Level" INTEGER NOT NULL, PRIMARY KEY ("TypeId", "Activity", "SkillTypeId"))""",
-            """CREATE TABLE IF NOT EXISTS "HoboTypeMaterials" ("TypeId" INTEGER NOT NULL, "MaterialTypeId" INTEGER NOT NULL, "Quantity" INTEGER NOT NULL, PRIMARY KEY ("TypeId", "MaterialTypeId"))""",
-            """CREATE TABLE IF NOT EXISTS "HoboRepackagedVolumes" ("TypeId" INTEGER NOT NULL PRIMARY KEY, "Volume" REAL NOT NULL)""",
-            """CREATE TABLE IF NOT EXISTS "HoboCompressibleTypes" ("SourceTypeId" INTEGER NOT NULL PRIMARY KEY, "CompressedTypeId" INTEGER NOT NULL)""",
-        };
-        foreach (var sql in ddl)
-            SqliteBusy.Retry(() => db.Database.ExecuteSqlRaw(sql), null);
-
-        // ALTER TABLE ADD COLUMN for databases that predate the column.
-        // SQLite ALTER TABLE does not support IF NOT EXISTS, so the duplicate-column error is
-        // caught, exactly as EnsureSdeSchemaAsync does it.
-        var alters = new[]
-        {
-            """ALTER TABLE "HoboBuildInfos" ADD COLUMN "Revision" INTEGER NOT NULL DEFAULT 0""",
-        };
-        // Only the duplicate column is "already done"; a locked database is waited out (SqliteBusy).
-        foreach (var sql in alters)
-        {
-            try { SqliteBusy.Retry(() => db.Database.ExecuteSqlRaw(sql), null); }
-            catch (Exception ex) when (!SqliteBusy.IsBusy(ex)) { /* column already exists - idempotent */ }
-        }
-    }
 
     // -----------------------------------------------------------------------
     // Section importers

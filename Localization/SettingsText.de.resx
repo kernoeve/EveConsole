@@ -3184,9 +3184,6 @@ Die Anwendung wird neu gestartet.</value>
   <data name="SdeFetchingBuildInfo" xml:space="preserve">
     <value>Build-Informationen werden abgerufen…</value>
   </data>
-  <data name="SdeCreatingSchema" xml:space="preserve">
-    <value>Schema wird angelegt…</value>
-  </data>
   <data name="SdeReadingRowCounts" xml:space="preserve">
     <value>Aktuelle Zeilenzahlen werden gelesen…</value>
   </data>
@@ -3414,9 +3411,6 @@ Die Anwendung wird neu gestartet.</value>
   </data>
   <data name="HoboIncompatible" xml:space="preserve">
     <value>EVE Console muss aktualisiert werden, bevor sie die Hoboleaks-Daten auffrischen kann. Die folgenden Dateien werden im Hoboleaks-Manifest nicht mehr veröffentlicht: {0}. Ihre vorhandenen Hoboleaks-Daten wurden NICHT gelöscht.</value>
-  </data>
-  <data name="HoboCreatingSchema" xml:space="preserve">
-    <value>Hobo-Schema wird angelegt…</value>
   </data>
   <data name="HoboReadingManifest" xml:space="preserve">
     <value>Hoboleaks-Manifest wird gelesen…</value>

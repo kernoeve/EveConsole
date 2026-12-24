@@ -38,23 +38,12 @@ jobs:
       - name: Unit tests
         run: dotnet test --project tests/EveConsole.Tests -c Release
 
-      # Would this build start for someone who has never run EveConsole before?
-      #
-      # Cannot be answered by running the app here or on a developer machine, where the
-      # database carries years of ALTER TABLE history. v0.9.10 shipped a startup crash
-      # that only new users ever saw. Fails the check on any statement that would abort
-      # startup or silently seed nothing.
-      - name: Fresh-install check
-        run: dotnet run --project tools/FreshInstallCheck/FreshInstallCheck.csproj -c Release
-
-      # And would it work for someone who ALREADY HAS one? The mirror of the check above,
-      # and the one that catches what it structurally cannot: on an existing database
-      # EnsureCreated does nothing, so a column added to the model and to no hand-written
-      # list is perfect on every fresh test install and missing for every real user.
-      #
-      # 0.9.13 shipped 81 such columns and two such tables. An existing database lost Wallet,
-      # Sales Tracker, Order Tracker and the Worklist to "no such column", and Update SDE —
-      # the one action that would have repaired the schema — died on the missing table first.
+      # Would this build start for someone who has never run EveConsole before, and for someone who
+      # already has a database? Neither can be answered by running it on a developer's machine, whose
+      # database has been through every version. 0.9.10 and 0.9.14 could not start for anybody new;
+      # 0.9.13 left 81 columns out of every database there was. This runs the app's own upgrade on
+      # no database, on an empty file and on databases made by the releases from before the
+      # migrations, and holds each against a new one. The linux job does it on PostgreSQL too.
       - name: Upgrade check
         run: dotnet run --project tools/UpgradeCheck/UpgradeCheck.csproj -c Release
 
@@ -402,18 +391,15 @@ jobs:
           grep -q "Stopping" worker.log
           test "$code" = 0
 
-      # ⚠️ Do the two bootstraps still agree, and can a SQLite user still move to PostgreSQL? An
-      # index added for SQLite and not in PostgresSchema is no error, only a screen that is slow
-      # for PostgreSQL users; a model property the migration's binary COPY cannot type fails a
-      # user's first migration at the first row, as an enum once did. Neither shows anywhere else.
-      # Against the worker's database it also checks the seed rows, and that a second apply — what
-      # every launch after the first does — changes nothing.
-      - name: PostgreSQL schema matches SQLite's, migrates, and re-applies cleanly
+      # ⚠️ The upgrade check again, on both engines: a new database, and ones made by the releases
+      # from before the migrations, each held against a new one. In databases of its own on the
+      # worker's server, dropped after; --require-pg makes a server it cannot use a failure.
+      - name: Upgrade check on PostgreSQL
         env:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
-        run: dotnet run --project tools/PgSchemaCheck/PgSchemaCheck.csproj -c Release
+        run: dotnet run --project tools/UpgradeCheck/UpgradeCheck.csproj -c Release -- --require-pg
 
-      # The same check on PostgreSQL, where its tables come from PostgresSchema's own statements
+      # The same check on PostgreSQL, where its four tables come from the statements for older databases
       # and its times are TIMESTAMPTZ. It makes a database of its own on the worker's server and
       # drops it after; --require-pg makes a server it cannot use a failure, not a skip.
       - name: Linked characters on PostgreSQL
@@ -478,12 +464,8 @@ jobs:
 
       # The Windows job's other checks again on Linux, which reach paths, files and timers the way Linux has them: a
       # table saved by the agent kept ':' and '"' in its name here, and nothing on Windows could show it. Not UiCheck,
-      # EsiPollingCheck or SdeImportCheck (minutes each; they pass on Linux, run by hand), nor UpgradeCheck
-      # (it reads earlier releases out of their tags, which this shallow checkout has none of), nor LocCheck and
-      # NoticesCheck, which read files and run none of the app.
-      - name: FreshInstallCheck on Linux
-        run: dotnet run --project tools/FreshInstallCheck/FreshInstallCheck.csproj -c Release
-
+      # EsiPollingCheck or SdeImportCheck (minutes each; they pass on Linux, run by hand), nor LocCheck and
+      # NoticesCheck, which read files and run none of the app. UpgradeCheck ran above.
       - name: AgentContextCheck on Linux
         run: dotnet run --project tools/AgentContextCheck/AgentContextCheck.csproj -c Release
 

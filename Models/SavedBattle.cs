@@ -6,8 +6,7 @@ namespace EveConsole.Models;
 /// not here: they are read from the kill tables each time it is opened.
 ///
 /// <para>A table rather than a remembered control: this is the user's own work, and with one
-/// PostgreSQL server it should be there on whichever machine they open it. Mirrored by hand in
-/// App.axaml.cs (SQLite) and PostgresSchema.</para>
+/// PostgreSQL server it should be there on whichever machine they open it.</para>
 /// </summary>
 public class SavedBattle
 {

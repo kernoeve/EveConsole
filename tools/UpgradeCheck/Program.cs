@@ -1,265 +1,266 @@
-using EveConsole.Data;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 using System.Diagnostics;
-using System.Text.RegularExpressions;
+using System.Globalization;
+using EveConsole.Data;
+using EveConsole.Services;
+using EveConsole.Tools.UpgradeCheck;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  Upgrade check
 //
-//  Answers the question FreshInstallCheck cannot: would this build work on a database
-//  that ALREADY EXISTS?
+//  Would this build start on a machine that has never run EVE Console, and on one that
+//  already has a database? Neither can be answered by running it on a developer's machine,
+//  whose one database has been through every version there was: 0.9.10 and 0.9.14 could not
+//  start for anybody new, and 0.9.13 left 81 columns out of every database that existed.
 //
-//  The two are mirror images. On a new file EF's EnsureCreated() builds the entire model,
-//  so nothing is ever missing and every upgrade fault is invisible. On an existing file
-//  EnsureCreated() does nothing at all, and the schema is only ever what the hand-written
-//  CREATE and ALTER statements have remembered to add. A column added to the model and to
-//  no list is therefore perfect on every developer's fresh test install and absent for
-//  every real user.
+//  It runs the app's own upgrade (DatabaseUpgrade, DatabaseSeeds) on
+//    · no database at all, and on SQLite an empty file;
+//    · databases made by the releases from before the migrations. releases/ holds each one's
+//      schema and starting rows, written out of a database that release's own worker made.
+//      The set is closed: every later release is on the migrations;
+//  and holds each result against a new database: the same tables, columns, types and indexes.
+//  A row is put in every table first, and must still be there afterwards and be readable
+//  through the model, which is what finds a new column given a value that does not fit.
 //
-//  v0.9.13 shipped exactly that: 81 columns and two tables reached the model, PostgresSchema
-//  was updated and neither SQLite list was, and an existing database lost Wallet, Sales
-//  Tracker, Order Tracker and the Worklist to "no such column" — while Update SDE, the one
-//  action that repairs the schema, died on the missing table before it got there.
-//
-//  HOW. A database is built from a PREVIOUS RELEASE's statements, read out of that tag with
-//  `git show` as text — the old revision is never compiled. This build's statements are then
-//  applied to it, exactly as they would be on a user's machine, and the result is compared
-//  against a database EnsureCreated() builds from today's model. Anything the model has and
-//  the upgraded database lacks is a column some real user is missing.
-//
-//  ⚠️ Building the baseline from the tag's own CREATE statements is the whole point, and a
-//  simpler design gets this wrong. The hand-written CREATEs are kept CURRENT — SdeGroups
-//  lists Anchorable in its CREATE and also has an ALTER for it — so a database built from
-//  today's CREATEs already has every column and the check passes vacuously. It would then
-//  be blind to the one mistake worth catching: a column added to the model and the CREATE
-//  with no ALTER written, which is invisible to new installs and fatal to old ones.
-//
-//  SCOPE. Names only. A column whose TYPE or nullability drifted between the hand list and
-//  the model passes here, so generating the ALTER statements from the model rather than
-//  transcribing them is still what keeps those honest. Statements are matched out of source
-//  text, so a statement written in a shape the pattern does not match reads as absent and
-//  fails the check — noisy rather than silent, which is the right way round to be wrong.
+//  SQLite always. PostgreSQL when EVECONSOLE_PG names a server, in databases of its own that
+//  are dropped after; --require-pg makes its absence a failure.
 // ─────────────────────────────────────────────────────────────────────────────
 
-var repo = args.FirstOrDefault(a => !a.StartsWith('-')) ?? FindRepoRoot();
-if (repo is null)
-{
-    Console.Error.WriteLine("Could not locate EveConsole.csproj. Pass the repo root as the first argument.");
-    return 2;
-}
-
-// How many releases back to simulate. One catches everything introduced this cycle, which is
-// the common case; more catches debt that was already there when that tag was cut, because a
-// gap present at v0.9.12 is present in v0.9.12's own CREATE statements too.
-var depth = int.TryParse(Environment.GetEnvironmentVariable("UPGRADE_CHECK_DEPTH"), out var d) ? d : 3;
-
-// ── The tags to measure from ────────────────────────────────────────────────
-var tags = Git(repo, "tag --list v* --sort=-v:refname")
-    .Split('\n', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-    .Take(depth)
-    .ToList();
-
-if (tags.Count == 0)
-{
-    Console.Error.WriteLine("No v* tags are present, so no previous release could be simulated.");
-    Console.Error.WriteLine("In CI this is almost always a shallow checkout: actions/checkout needs");
-    Console.Error.WriteLine("  with:");
-    Console.Error.WriteLine("    fetch-depth: 0");
-    return 2;
-}
-
-// ── What the model wants ────────────────────────────────────────────────────
 SQLitePCL.Batteries_V2.Init();
-
-var modelDb = Path.Combine(Path.GetTempPath(), $"upgrade-model-{Guid.NewGuid():N}.db");
-using (var db = new AppDbContext(new DbContextOptionsBuilder<AppDbContext>()
-        .UseSqlite($"Data Source={modelDb}").Options))
-    db.Database.EnsureCreated();
-var model = Schema(modelDb);
-
-var allowed = File.ReadAllLines(Path.Combine(repo, "tools", "UpgradeCheck", "model-only-tables.txt"))
-    .Select(l => l.Trim())
-    .Where(l => l.Length > 0 && !l.StartsWith('#'))
-    .ToHashSet(StringComparer.OrdinalIgnoreCase);
-
-// Source files carrying schema statements. Both are read from the tag AND from the working
-// tree: the tag's copy builds the old database, the working tree's upgrades it.
-//
-// ⚠️ EVERY file holding CREATE or ALTER statements has to be listed here. One that is not is
-// invisible to this check, so the tables it builds are reported as having no CREATE at all —
-// which reads exactly like the bug this tool exists to catch, coming from the file that fixes it.
-//
-// A file added this cycle does not exist at the older tags, and that is fine: Git() returns ""
-// for a path a tag never had, so the old database simply comes up without those tables — which
-// is the situation being tested.
-string[] files =
-[
-    "App.axaml.cs",
-    "Services/SdeImportService.cs",
-    "Data/AgentTelemetrySchema.cs",
-    "Services/HoboImportService.cs",
-];
-var current = files.Select(f => File.ReadAllText(Path.Combine(repo, f))).ToList();
-
-var failed = 0;
-foreach (var tag in tags)
+var server = Environment.GetEnvironmentVariable("EVECONSOLE_PG");
+if (string.IsNullOrEmpty(server) && args.Contains("--require-pg"))
 {
-    var dbPath = Path.Combine(Path.GetTempPath(), $"upgrade-{Guid.NewGuid():N}.db");
-    try
+    Console.Error.WriteLine("EVECONSOLE_PG names no server, and --require-pg asked for one.");
+    return 2;
+}
+
+var failures = 0;
+var total = Stopwatch.StartNew();
+Run(() => new Target.Sqlite(), DbBackend.Sqlite);
+if (!string.IsNullOrEmpty(server))
+{
+    Run(() => new Target.Postgres(server), DbBackend.Postgres);
+    await MoveToServer(server);
+}
+else Console.WriteLine("\nNo EVECONSOLE_PG, so nothing was tried on PostgreSQL.");
+
+Console.WriteLine(failures == 0 ? $"\nAll good, {total.Elapsed.TotalSeconds:F0} s." : $"\n{failures} problem(s).");
+return failures == 0 ? 0 : 1;
+
+void Run(Func<Target> make, DbBackend engine)
+{
+    // Pinned: left to itself DbEngine reads this machine's config.json.
+    DbEngine.Pin(engine);
+    using var fresh = make();
+    Console.WriteLine($"\n── {DbEngine.DisplayName} ──");
+
+    Section("a new database");
+    using (var db = fresh.Open())
     {
-        // The database as that release left it…
-        foreach (var f in files)
-            Apply(dbPath, Extract(Git(repo, $"show {tag}:{f}")));
-
-        var before = Schema(dbPath);
-
-        // …opened by this build.
-        foreach (var text in current)
-            Apply(dbPath, Extract(text));
-
-        var after = Schema(dbPath);
-
-        var missingCols = new List<string>();
-        foreach (var (table, cols) in model)
-            if (after.TryGetValue(table, out var have))
-                missingCols.AddRange(cols.Where(c => !have.Contains(c)).Select(c => $"{table}.{c}"));
-
-        var missingTables = model.Keys
-            .Where(t => !after.ContainsKey(t) && !allowed.Contains(t))
-            .OrderBy(t => t, StringComparer.Ordinal)
-            .ToList();
-
-        var gaps = missingCols.Count + missingTables.Count;
-        Console.WriteLine($"{tag,-10} {before.Count,3} tables ->{after.Count,4} after upgrade   "
-                        + (gaps == 0 ? "ok" : $"{gaps} GAP(S)"));
-
-        if (gaps == 0) continue;
-        failed += gaps;
-
-        foreach (var t in missingTables)
-            Console.WriteLine($"    TABLE   {t}  is in the model and no CREATE builds it");
-        foreach (var g in missingCols.GroupBy(c => c.Split('.')[0]).OrderBy(g => g.Key, StringComparer.Ordinal))
-            Console.WriteLine($"    COLUMN  {g.Key}: {string.Join(", ", g.Select(c => c.Split('.')[1]))}");
+        var made = DatabaseUpgrade.Run(db);
+        Check("it was new, and got every migration", made.Was == DatabaseUpgrade.State.New && made.Applied.SequenceEqual(DatabaseUpgrade.Ids(engine == DbBackend.Postgres)));
+        Check("the SDE is to be imported", made.SdeGrew && made.HoboGrew);
+        Seed(db);
     }
-    finally
+    var wanted = fresh.Shape();
+    CheckNone("no two indexes on the same columns", fresh.Duplicates());
+    CheckNone("the starting rows are there", Empty(fresh));
+    CheckNone("every table the model has", Unmade(fresh));
+    AgainDoesNothing(fresh);
+
+    if (engine == DbBackend.Sqlite)
     {
-        SqliteConnection.ClearAllPools();
-        try { File.Delete(dbPath); } catch { /* a temp file left behind is not worth failing over */ }
+        Section("an empty file, left by a start that died at once");
+        using var empty = new Target.Sqlite();
+        File.WriteAllBytes(empty.File, []);
+        SqliteFile.DiscardIfEmpty(empty.File);
+        using (var db = empty.Open()) { DatabaseUpgrade.Run(db); Seed(db); }
+        CheckSame(wanted, empty.Shape());
     }
-}
 
-SqliteConnection.ClearAllPools();
-try { File.Delete(modelDb); } catch { /* ditto */ }
-
-if (failed == 0)
-{
-    Console.WriteLine($"\nUpgrade check: {tags.Count} release(s) simulated, no gaps.");
-    return 0;
-}
-
-Console.WriteLine($"""
-
-    A user upgrading from the release(s) above would not receive the schema named here, so
-    every query touching one of those entities throws — EF fails the whole entity, not just
-    the missing value.
-
-    A COLUMN needs an ALTER TABLE ADD COLUMN in the startup path. Generate it from the model
-    rather than typing it: a type that differs from the one EnsureCreated emits gives upgraded
-    installs a different column from fresh ones, and nothing throws to say so.
-
-    A TABLE needs a CREATE TABLE IF NOT EXISTS there. Add it to model-only-tables.txt ONLY if
-    every database still in use already has it, which is not true of a table added this cycle.
-    """);
-return 1;
-
-// ─── helpers ────────────────────────────────────────────────────────────────
-
-// Statements are recognised in both shapes the codebase uses: a lone ExecuteSqlRaw call, and
-// an element of a `foreach (var sql in new[] { … })` array.
-static List<string> Extract(string source)
-{
-    var q3 = new string('"', 3);   // built, not written, so this file's own regex is not a literal
-    var found = new List<string>();
-
-    foreach (Match m in Regex.Matches(source,
-             Regex.Escape("ExecuteSqlRaw(") + @"\s*" + q3 + "(.*?)" + q3, RegexOptions.Singleline))
-        found.Add(m.Groups[1].Value.Trim());
-
-    // ⚠️ \s* after the opening quotes, or this misses every multi-line raw string literal —
-    // which is how SQL is normally written here, the keyword starting on the line BELOW the
-    // quotes. Without it only the single-line index statements match, and a file whose CREATEs
-    // are all multi-line looks like a file with no CREATEs at all.
-    foreach (Match m in Regex.Matches(source,
-             q3 + @"\s*((?:ALTER TABLE|CREATE TABLE|CREATE INDEX|CREATE UNIQUE INDEX)\s.*?)" + q3,
-             RegexOptions.Singleline))
-        found.Add(m.Groups[1].Value.Trim());
-
-    return found.Distinct(StringComparer.Ordinal).ToList();
-}
-
-// Every statement is idempotent by design — CREATE ... IF NOT EXISTS, or an ALTER whose
-// duplicate-column error the app itself swallows — so failures are expected and ignored here
-// for the same reason they are ignored there.
-static void Apply(string dbPath, IEnumerable<string> statements)
-{
-    using var cn = new SqliteConnection($"Data Source={dbPath}");
-    cn.Open();
-    foreach (var sql in statements)
+    foreach (var file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "releases"), $"{fresh.Engine}-*.sql").Order())
     {
-        using var cmd = cn.CreateCommand();
-        cmd.CommandText = sql;
-        try { cmd.ExecuteNonQuery(); } catch (SqliteException) { /* already present, or not ours */ }
+        Section($"one made by {Path.GetFileNameWithoutExtension(file).Split('-')[1]}");
+        using var old = make();
+        old.Exec(File.ReadAllText(file));
+        var filled = Fill(old);
+
+        using (var db = old.Open())
+        {
+            var done = DatabaseUpgrade.Run(db, backup: true);
+            Seed(db);
+            Check("it was seen as one from before the migrations", done.Was == DatabaseUpgrade.State.Legacy);
+            CheckNone("the old patches missed nothing", done.Repaired);
+            CheckNone("no column of another type", done.Differs);
+            if (old is Target.Sqlite s) Check("a copy was made first", done.Backup is not null && s.Backups.Length == 1, done.BackupProblem);
+        }
+        CheckSame(wanted, old.Shape());
+        CheckNone($"the row in each of {filled.Count} tables is still there", filled.Where(t => old.Count(t.Key) < t.Value).Select(t => t.Key));
+        CheckNone("every table can be read through the model", Unreadable(old));
+        AgainDoesNothing(old);
+    }
+
+    Section("what the old patches would miss");
+    using (var gaps = make())
+    {
+        gaps.Exec(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "releases", $"{fresh.Engine}-0.9.20.sql")));
+        Fill(gaps);
+        gaps.Exec("""DROP TABLE "EsiAdjustedPrices" """);
+        gaps.Exec("""ALTER TABLE "SdeTypes" DROP COLUMN "Volume" """);
+        gaps.Exec("""ALTER TABLE "SdeConstellations" ADD COLUMN "FactionId" TEXT""");
+        gaps.Exec("""ALTER TABLE "SdeTypes" ADD COLUMN "MadeUpByTheImport" TEXT""");
+        using (var db = gaps.Open())
+        {
+            var done = DatabaseUpgrade.Run(db);
+            Console.WriteLine($"     {string.Join("; ", done.Repaired)}");
+            Check("they were found and added", done.Repaired.Count > 0);
+            Check("the SDE is to be imported again", done.SdeGrew);
+        }
+        var shape = gaps.Shape();
+        Check("a column the SDE import added is left alone", shape.RemoveWhere(l => l.StartsWith("column SdeTypes.MadeUpByTheImport ", StringComparison.Ordinal)) == 1);
+        CheckSame(wanted, shape);
+        CheckNone("every table can be read through the model", Unreadable(gaps));
+    }
+
+    Section("an upgrade that fails half way");
+    using (var broken = make())
+    {
+        // A view where the baseline has a table: the old patches pass over it, and adding the table cannot work.
+        broken.Exec(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "releases", $"{fresh.Engine}-0.9.18.sql")));
+        broken.Exec("""ALTER TABLE "MapSovereignties" RENAME TO "SetAside"; CREATE VIEW "MapSovereignties" AS SELECT 1 AS "Bucket" """);
+        var before = broken.Shape();
+        DatabaseUpgradeException? said = null;
+        using (var db = broken.Open())
+            try { DatabaseUpgrade.Run(db, backup: true); }
+            catch (DatabaseUpgradeException ex) { said = ex; }
+        Check("it is reported", said is not null, "nothing was thrown");
+        if (said is not null) Console.WriteLine($"     \"{said.Message.Split('\n')[0]}\"");
+        CheckNone("the database is as it was", before.Except(broken.Shape()).Concat(broken.Shape().Except(before)));
+        broken.Exec("""DROP VIEW "MapSovereignties"; ALTER TABLE "SetAside" RENAME TO "MapSovereignties" """);
+        using (var db = broken.Open()) DatabaseUpgrade.Run(db);
+        CheckSame(wanted, broken.Shape());
     }
 }
 
-static Dictionary<string, HashSet<string>> Schema(string dbPath)
+// A SQLite database moved to a server, as Settings does it: every row there, and nothing of EF's own copied.
+async Task MoveToServer(string to)
 {
-    var map = new Dictionary<string, HashSet<string>>(StringComparer.OrdinalIgnoreCase);
-    using var cn = new SqliteConnection($"Data Source={dbPath}");
-    cn.Open();
-
-    var tables = new List<string>();
-    using (var cmd = cn.CreateCommand())
-    {
-        cmd.CommandText = "SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'";
-        using var r = cmd.ExecuteReader();
-        while (r.Read()) tables.Add(r.GetString(0));
-    }
-
-    foreach (var t in tables)
-    {
-        var cols = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        using var cmd = cn.CreateCommand();
-        cmd.CommandText = $"PRAGMA table_info(\"{t}\")";
-        using var r = cmd.ExecuteReader();
-        while (r.Read()) cols.Add(r.GetString(1));
-        map[t] = cols;
-    }
-    return map;
+    Section("a SQLite database moved to it");
+    using var from = new Target.Sqlite();
+    using var into = new Target.Postgres(to);
+    from.Exec(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "releases", "sqlite-0.9.20.sql")));
+    using (var db = from.Open()) DatabaseUpgrade.Run(db);
+    var rows = Fill(from);
+    from.Exec("""CREATE TABLE "FromAnOldBuild" ("Id" INTEGER); INSERT INTO "FromAnOldBuild" VALUES (1)""");
+    using (var db = into.Open()) DatabaseUpgrade.Run(db);
+    var before = into.Count("__EFMigrationsHistory");
+    await DatabaseCopyService.CopyAsync(from.Open, into.Open, into.ConnectionString, new Progress<CopyProgress>(), CancellationToken.None);
+    CheckNone($"every row of {rows.Count} tables arrived", rows.Where(t => !DatabaseUpgrade.IsBookkeeping(t.Key) && into.Count(t.Key) != t.Value).Select(t => $"{t.Key}: {into.Count(t.Key)} of {t.Value}"));
+    Check("the server's own migration history is as it was", into.Count("__EFMigrationsHistory") == before);
+    CheckNone("every table can be read through the model", Unreadable(into));
+    using (var db = into.Open()) Check("a start on it changes nothing", DatabaseUpgrade.Run(db).Applied.Count == 0);
 }
 
-static string Git(string repo, string arguments)
+// ── What is checked ─────────────────────────────────────────────────────────
+
+void Section(string what) => Console.WriteLine($"\n  {what}");
+
+void Check(string what, bool ok, string? why = null)
 {
-    using var p = Process.Start(new ProcessStartInfo("git", arguments)
-    {
-        WorkingDirectory = repo,
-        RedirectStandardOutput = true,
-        RedirectStandardError = true,
-        UseShellExecute = false,
-    })!;
-    var stdout = p.StandardOutput.ReadToEnd();
-    p.WaitForExit();
-    return p.ExitCode == 0 ? stdout : "";
+    Console.WriteLine($"   {(ok ? "ok  " : "FAIL")} {what}{(ok || why is null ? "" : $": {why}")}");
+    if (!ok) failures++;
 }
 
-static string? FindRepoRoot()
+void CheckNone(string what, IEnumerable<string> wrong)
 {
-    var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
-    while (dir is not null)
+    var list = wrong.ToList();
+    Check(what, list.Count == 0, $"{list.Count}");
+    foreach (var w in list.Take(40)) Console.WriteLine($"          {w}");
+}
+
+void CheckSame(SortedSet<string> wanted, SortedSet<string> got) => CheckNone("the same schema as a new database",
+    wanted.Except(got).Select(l => $"lacks {l}").Concat(got.Except(wanted).Select(l => $"has   {l}")));
+
+void Seed(AppDbContext db)
+{
+    DatabaseSeeds.Apply(db);
+    ServiceRateSeeds.Apply(db);
+}
+
+// What every start after the first one does.
+void AgainDoesNothing(Target target)
+{
+    string[] seeded = ["PriceHistoryRegions", "MarketPricingConfigs", "ServiceRates"];
+    var before = seeded.Select(target.Count).ToList();
+    using var db = target.Open();
+    var again = DatabaseUpgrade.Run(db);
+    Seed(db);
+    Check("a second start changes nothing", again is { Was: DatabaseUpgrade.State.Migrated, Applied.Count: 0, SdeGrew: false } && seeded.Select(target.Count).SequenceEqual(before));
+}
+
+// A seed that reports success and leaves its table empty is a screen with no settings row to read.
+IEnumerable<string> Empty(Target target) =>
+    new[] { "PriceHistoryRegions", "MarketPricingConfigs", "MarketDefaultSettings", "AlertSettings",
+            "TradeOpportunitiesSettings", "IndustryOpportunitiesSettings", "ServiceRates" }.Where(t => target.Count(t) == 0);
+
+IEnumerable<string> Unmade(Target target)
+{
+    using var db = target.Open();
+    var have = SchemaCatalog.Read(db);
+    return db.Model.GetEntityTypes().Select(e => e.GetTableName()!).Where(t => !have.Has(t)).Distinct().ToList();
+}
+
+// One row in every table that has none, with a value of each column's kind. Returns the rows each then has.
+Dictionary<string, long> Fill(Target target)
+{
+    using var db = target.Open();
+    var model = db.Model.GetEntityTypes().ToDictionary(e => e.GetTableName()!, e => e.GetProperties().ToDictionary(p => p.GetColumnName()));
+    var counts = new Dictionary<string, long>();
+    foreach (var (table, columns) in SchemaCatalog.Read(db).Tables)
     {
-        if (File.Exists(Path.Combine(dir.FullName, "EveConsole.csproj"))) return dir.FullName;
-        dir = dir.Parent;
+        if (target.Count(table) == 0)
+            target.Exec($"INSERT INTO \"{table}\" ({string.Join(", ", columns.Keys.Select(c => $"\"{c}\""))}) VALUES ("
+                + string.Join(", ", columns.Values.Select(c => Value(c, model.GetValueOrDefault(table)?.GetValueOrDefault(c.Name)))) + ")");
+        counts[table] = target.Count(table);
     }
-    return null;
+    return counts;
+}
+
+string Value(SchemaCatalog.Column column, IProperty? property)
+{
+    var type = property is null ? null : Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType;
+    if (type == typeof(DateTimeOffset)) return "'2026-01-02 03:04:05+00:00'";
+    if (type == typeof(DateTime))       return "'2026-01-02 03:04:05'";
+    if (type == typeof(DateOnly))       return "'2026-01-02'";
+    if (type == typeof(Guid))           return "'11111111-2222-3333-4444-555555555555'";
+    if (type == typeof(decimal))        return column.Type == "TEXT" ? "'1.5'" : "1.5";
+    var sql = column.Type.ToUpper(CultureInfo.InvariantCulture);
+    return sql switch
+    {
+        "BOOLEAN"                                          => "TRUE",
+        "BLOB"                                             => "x'01'",
+        "BYTEA"                                            => "'\\x01'",
+        _ when sql.StartsWith("TIMESTAMP", StringComparison.Ordinal) => "'2026-01-02 03:04:05+00:00'",
+        "DATE"                                             => "'2026-01-02'",
+        "TEXT"                                             => "'1'",
+        _ when sql.StartsWith("CHARACTER", StringComparison.Ordinal) => "'1'",
+        _                                                  => "1",
+    };
+}
+
+IEnumerable<string> Unreadable(Target target)
+{
+    var wrong = new List<string>();
+    using var db = target.Open();
+    var read = typeof(ReadAll).GetMethod(nameof(ReadAll.Count))!;
+    foreach (var entity in db.Model.GetEntityTypes())
+        try { read.MakeGenericMethod(entity.ClrType).Invoke(null, [db]); }
+        catch (Exception ex) { wrong.Add($"{entity.GetTableName()}: {(ex.InnerException ?? ex).Message.Split('\n')[0]}"); }
+    return wrong;
+}
+
+internal static class ReadAll
+{
+    public static int Count<T>(AppDbContext db) where T : class => db.Set<T>().AsNoTracking().ToList().Count;
 }

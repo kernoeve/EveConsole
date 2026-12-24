@@ -471,7 +471,7 @@ public static class SdeNames
     private static DbConnection? DefaultConnect()
     {
         // ⚠️ Never the first to open a SQLite file. Opening one CREATES it, empty, and a zero-byte
-        // database is worse than none — see SchemaFingerprint. No file yet means no names yet.
+        // database is worse than none — see SqliteFile. No file yet means no names yet.
         if (DbEngine.IsSqlite && !File.Exists(AppConfig.GetDbPath())) return null;
         return AppDb.Connect();
     }

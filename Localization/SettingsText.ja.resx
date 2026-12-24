@@ -3184,9 +3184,6 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   <data name="SdeFetchingBuildInfo" xml:space="preserve">
     <value>ビルド情報を取得中…</value>
   </data>
-  <data name="SdeCreatingSchema" xml:space="preserve">
-    <value>スキーマを作成中…</value>
-  </data>
   <data name="SdeReadingRowCounts" xml:space="preserve">
     <value>現在の行数を読み取り中…</value>
   </data>
@@ -3414,9 +3411,6 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   </data>
   <data name="HoboIncompatible" xml:space="preserve">
     <value>Hoboleaksのデータを更新するには、先にEVE Consoleをアップデートする必要があります。次のファイルはHoboleaksのマニフェストで公開されなくなりました：{0}。既存のHoboleaksデータは消去されていません。</value>
-  </data>
-  <data name="HoboCreatingSchema" xml:space="preserve">
-    <value>Hoboのスキーマを作成中…</value>
   </data>
   <data name="HoboReadingManifest" xml:space="preserve">
     <value>Hoboleaksのマニフェストを読み取り中…</value>

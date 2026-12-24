@@ -50,10 +50,6 @@ internal static class HoboChecks
     {
         World.Web.Map(Host, HttpMethod.Get, "tq/{}", c => Served.TryGetValue(c.Args[0], out var r) ? r : FakeResponse.Text("not here", status: 404));
         var hobo = world.Get<HoboImportService>();
-        await hobo.EnsureSchemaAsync();
-        await hobo.EnsureSchemaAsync();
-        Check("schema: made twice is made once", true);
-
         // ── The manifest ──
         Equal("manifest: none served, none read", null, await hobo.GetLatestMetaAsync());
         Served["meta.json"] = FakeResponse.Text("{ \"files\": {} }", "application/json");
