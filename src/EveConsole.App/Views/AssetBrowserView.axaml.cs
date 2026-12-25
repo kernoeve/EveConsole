@@ -575,8 +575,8 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         var valBox = new TextBox
         {
             PlaceholderText = AssetsText.HintValue,
-            Width     = 200,
-            FontSize  = 11,
+            Width           = 200,
+            FontSize        = 11,
         };
         valBox.KeyDown += OnFilterKeyDown;
 

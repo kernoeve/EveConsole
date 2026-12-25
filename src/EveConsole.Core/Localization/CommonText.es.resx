@@ -136,6 +136,9 @@
   <data name="NoColour" xml:space="preserve">
     <value>Sin color</value>
   </data>
+  <data name="HintAddLabel" xml:space="preserve">
+    <value>añadir etiqueta…</value>
+  </data>
   <data name="TipShowEveryLabelAlreadyIn" xml:space="preserve">
     <value>Mostrar todas las etiquetas que ya se usan</value>
   </data>

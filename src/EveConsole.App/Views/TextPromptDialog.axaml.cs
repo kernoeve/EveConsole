@@ -17,10 +17,10 @@ public partial class TextPromptDialog : Window
     {
         InitializeComponent();
 
-        Title           = title;
-        LabelText.Text  = label.ToUpperInvariant();
+        Title                 = title;
+        LabelText.Text        = label.ToUpperInvariant();
         Entry.PlaceholderText = watermark;
-        Entry.Text      = initial;
+        Entry.Text            = initial;
 
         OkButton.Click     += (_, _) => Close(Entry.Text?.Trim());
         CancelButton.Click += (_, _) => Close(null);

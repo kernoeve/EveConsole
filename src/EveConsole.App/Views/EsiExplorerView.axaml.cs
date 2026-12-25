@@ -149,8 +149,8 @@ public partial class EsiExplorerView : ReactiveUserControl<EsiExplorerViewModel>
         var valBox = new TextBox
         {
             PlaceholderText = DataText.HintValue,
-            Width     = 200,
-            FontSize  = 11,
+            Width           = 200,
+            FontSize        = 11,
         };
         valBox.KeyDown += OnFilterKeyDown;
 
