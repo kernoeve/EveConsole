@@ -216,7 +216,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       # Each check exactly as pr-build.yml runs it, from the repository root, under the profiler.
-      # coverage.settings.xml limits the recording to EveConsole.dll. A failing check is a warning
+      # coverage.settings.xml limits the recording to the app's own assemblies. A failing check is a warning
       # here, not a failure: the PR build is the gate, and what it covered still counts.
       - name: Run the checks under coverage
         run: |

@@ -80,7 +80,7 @@
                from them but the pick itself. -->
           <AutoCompleteBox ItemsSource="{Binding Stations}"
                            SelectedItem="{Binding SourceStation}"
-                           ValueMemberBinding="{Binding DisplayName}"
+                           ValueMemberBinding="{Binding DisplayName, DataType=svc:StationOption}"
                            ItemFilter="{Binding StationFilter}"
                            MinimumPrefixLength="0"
                            Watermark="{x:Static loc:MarketText.HintTypeToFilter}"
@@ -97,7 +97,7 @@
                      VerticalAlignment="Center" />
           <AutoCompleteBox ItemsSource="{Binding Stations}"
                            SelectedItem="{Binding DestinationStation}"
-                           ValueMemberBinding="{Binding DisplayName}"
+                           ValueMemberBinding="{Binding DisplayName, DataType=svc:StationOption}"
                            ItemFilter="{Binding StationFilter}"
                            MinimumPrefixLength="0"
                            Watermark="{x:Static loc:MarketText.HintTypeToFilter}"

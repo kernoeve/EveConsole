@@ -29,7 +29,7 @@
                      Text="{Binding SearchText}"
                      SelectedItem="{Binding SelectedMatch}"
                      AsyncPopulator="{Binding Populator}"
-                     ValueMemberBinding="{Binding Name}"
+                     ValueMemberBinding="{Binding Name, DataType=svc:EntityMatch}"
                      FilterMode="None"
                      MinimumPrefixLength="2"
                      MinimumPopulateDelay="0:0:0.35"

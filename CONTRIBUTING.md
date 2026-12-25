@@ -65,8 +65,8 @@ codebase leans hard on explaining reasoning, and the commit log is part of that.
 
 ## What happens to your pull request
 
-**CI builds the app and runs its tests on Windows and Linux.** Both must pass; the whole run takes
-about 35 minutes. A macOS build runs too, but is not required. [Tests](#tests) says what there is
+**CI builds the app and runs its tests on Windows and Linux.** Both must pass; each is split
+into parts that run side by side. A macOS build runs too, but is not required. [Tests](#tests) says what there is
 and how to run it yourself first.
 
 A green check is not the whole story. Say in the PR what you exercised by hand, and on which
@@ -106,8 +106,9 @@ be undone.
 3. **No new code in `App.axaml.cs`** beyond the line that starts something. A startup step or a
    background job is a class of its own.
 4. **A binding names a property the build can check.** They are compiled, so a wrong name is a build
-   error. A `DataGrid` column says its row's class (`x:DataType`): left out, it can take the class
-   around the grid without a word, and its cells stay blank. The few bindings looked up at run time
+   error. A `DataGrid` column says its row's class (`x:DataType`), and so does an
+   `AutoCompleteBox`'s `ValueMemberBinding`: left out, it can take the class around it without a
+   word, and stays blank. The few bindings looked up at run time
    say why, beside them.
 5. **What a class needs comes through its constructor**, not from `App.Services`.
 6. **These names never change:** the executable (`EveConsole`), the Velopack package id, the macOS

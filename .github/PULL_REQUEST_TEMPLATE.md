@@ -10,7 +10,7 @@ Thanks for the contribution. CONTRIBUTING.md has the detail; this is just the sh
 
 <!--
 CI builds on Windows, Linux and macOS and runs the check programs under tools/ (schema install and
-upgrade, worklist, intel, chat protocols and more), plus CodeQL and SonarQube. They cover only what
+upgrade, worklist, intel, chat protocols and more), plus CodeQL (SonarQube looks at develop once a night). They cover only what
 they were written for, so say what you exercised by hand too. Which screens, which backend?
 -->
 
