@@ -556,6 +556,11 @@ public static class ServiceRegistration
         services.AddSingleton<ExportFormatSettings>();
 
         services.AddSingleton<GameData>();
+        services.AddSingleton<OwnerDirectory>();
+        services.AddSingleton<IndyParkStore>();
+        services.AddSingleton<MarketSources>();
+        services.AddSingleton<InvLevelCollectionTransfer>();
+        services.AddSingleton<EveConsole.Services.Fitting.FittingWorkshop>();
         services.AddSingleton<FittingsService>();
         services.AddSingleton<EntityBrowserService>();
         services.AddSingleton<PlayerActivityService>();

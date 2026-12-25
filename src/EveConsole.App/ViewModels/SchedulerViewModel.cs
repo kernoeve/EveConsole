@@ -254,6 +254,7 @@ public sealed class MessageBlockVm : ReactiveObject
         Func<Task<MarketGroupPickerResult?>>?        pickGroup = null,
         ParkComparisonService?                       parkCompare = null,
         IDbContextFactory<AppDbContext>?             dbFactory   = null,
+        GameData?                                    gameData    = null,
         Func<bool>?                                  picturesGoOnline = null,
         SlackPictureSearch?                          pictures = null)
     {
@@ -371,8 +372,8 @@ public sealed class MessageBlockVm : ReactiveObject
         CompareOutputsPicker.SelectionChanged += DestinationChanged;
         IndexOutputsPicker.SelectionChanged   += DestinationChanged;
         _savedJobs = model.CompareJobs;
-        if (parkCompare is not null && dbFactory is not null)
-            CompareJobList = new CompareJobListVm(parkCompare, dbFactory, model.CompareJobs);
+        if (parkCompare is not null && gameData is not null)
+            CompareJobList = new CompareJobListVm(parkCompare, gameData, model.CompareJobs);
         _indexIds = [.. model.IndexSystemIds];
         if (fresh && IsParkCompare && _sectionTitle.Length == 0) _sectionTitle = AlarmsText.HeadingParkCompare;
         if (fresh && IsSystemIndex && _sectionTitle.Length == 0) _sectionTitle = AlarmsText.HeadingSystemIndex;
@@ -1258,6 +1259,7 @@ public sealed class MessageBlockVm : ReactiveObject
 public sealed class SchedulerViewModel : ReactiveObject, IDisposable
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly GameData _gameData;
     private readonly SchedulerService                _scheduler;
     private readonly ScheduledBlockRenderer          _renderer;
     private readonly ParkComparisonService           _parkCompare;
@@ -1291,8 +1293,10 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         BatchAddService                 batch,
         ParkComparisonService           parkCompare,
         OnlineServices                  online,
-        SlackPictureSearch              pictures)
+        SlackPictureSearch              pictures,
+        GameData                        gameData)
     {
+        _gameData    = gameData;
         _pictures    = pictures;
         _online      = online;
         _parkCompare = parkCompare;
@@ -1972,7 +1976,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         new(model, Corps, Postings, LoadStandingProjectsAsync, fresh,
             () => Destination?.IsWebhook == true && !_onlineSignedIn, Markets,
             () => PickMarketGroup?.Invoke() ?? Task.FromResult<MarketGroupPickerResult?>(null),
-            _parkCompare, _dbFactory,
+            _parkCompare, _dbFactory, _gameData,
             () => Destination?.IsWebhook == true && _onlineSignedIn, _pictures);
 
     private void AddSection()

@@ -440,7 +440,9 @@ public class FittingViewModel : ReactiveObject, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    public IDbContextFactory<AppDbContext>     DbFactory    { get; }
+    public FittingWorkshop                     Workshop     { get; }
+    public GameData                            GameData     { get; }
+    public OwnerDirectory                      Owners       { get; }
     public FittingsService?                    Fittings     { get; }
     public EveConsole.Api.EsiClient?           Esi          { get; }
     public ObservableCollection<Character>?    Characters   { get; }
@@ -451,10 +453,12 @@ public class FittingViewModel : ReactiveObject, IDisposable
     /// <summary>Whose skills a fit can be calculated with; each tab picks one.</summary>
     public ObservableCollection<SkillSourceOption> SkillSources { get; } = [];
 
-    public FittingViewModel(IDbContextFactory<AppDbContext> dbFactory, FittingsService? fittings = null,
+    public FittingViewModel(FittingWorkshop workshop, GameData gameData, OwnerDirectory owners, FittingsService? fittings = null,
         ObservableCollection<Character>? characters = null, EveConsole.Api.EsiClient? esi = null)
     {
-        DbFactory    = dbFactory;
+        Workshop     = workshop;
+        GameData     = gameData;
+        Owners       = owners;
         Fittings     = fittings;
         Characters   = characters;
         Esi          = esi;
@@ -665,9 +669,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
             new(FittingText.PilotAllV, null, 5),
             new(FittingText.PilotAll0, null, 0),
         ];
-        await using (var db = await DbFactory.CreateDbContextAsync())
-            pilots.AddRange((await db.Characters.AsNoTracking().Select(c => new { c.Id, c.Name }).ToListAsync())
-                .OrderBy(c => c.Name).Select(c => new SkillSourceOption(c.Name, c.Id, 0)));
+        pilots.AddRange((await Owners.CharactersAsync()).Select(c => new SkillSourceOption(c.Name, c.Id, 0)));
         ListSync.Sync(SkillSources, pilots, s => (s.CharacterId, s.AllLevel));
     }
 
@@ -680,8 +682,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
         Status = FittingText.StatusLoadingGameData;
         try
         {
-            Data    = await Task.Run(() => DogmaData.LoadAsync(DbFactory));
-            Catalog = await Task.Run(() => FittingCatalog.LoadAsync(Data, DbFactory));
+            (Data, Catalog) = await Task.Run(() => Workshop.LoadGameDataAsync());
             if (Data.Effects.Count == 0 || Catalog.Entries.Count == 0)
             {
                 // Not kept: an empty catalog would look loaded, and nothing would try again.
@@ -1074,7 +1075,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
     {
         if (Data is null || Catalog is null) await EnsureLoadedAsync();
         if (Data is null || Catalog is null) return;
-        var ship = await PickShip.Handle(new ExistingShipsViewModel(ct => ExistingShips.LoadAsync(DbFactory, Esi, ct)));
+        var ship = await PickShip.Handle(new ExistingShipsViewModel(Workshop.ExistingShipsAsync));
         if (ship is null) return;
 
         var fit = await ExistingShips.ToFitAsync(ship, SdeNames.Type(ship.HullTypeId, ship.HullName), Data, Catalog);
@@ -1088,7 +1089,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
 
     /// <summary>The picker of every saved fit: EVE Console's, and the characters' fittings in the game.</summary>
     private async Task<FitSelectorViewModel> NewFitPickerAsync(string? title = null, string? confirm = null) =>
-        new(Characters is null ? null : Fittings, DbFactory, Characters ?? [], [], 0, await LocalFitsAsync())
+        new(Characters is null ? null : Fittings, GameData, Characters ?? [], [], 0, await LocalFitsAsync())
         {
             ChooseGroup     = false,
             DeleteLocal     = DeleteSavedAsync,
@@ -1108,8 +1109,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
         FitDefinition fit;
         if (entry is { Source: FitSource.App, SavedFitId: { } id })
         {
-            await using var db = await DbFactory.CreateDbContextAsync();
-            if (await db.SavedFits.AsNoTracking().FirstOrDefaultAsync(f => f.Id == id) is not { } row) return null;
+            if (await Workshop.SavedAsync(id) is not { } row) return null;
             fit = (await EftFormat.ParseAsync(row.Eft, Data)).Fit;
             // Saved here: its modules and drones as they were saved, launched or not.
             if (!FitState.Apply(fit, row.State)) await LaunchDronesAsync(fit);
@@ -1156,8 +1156,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
     public async Task<List<FitEntry>> LocalFitsAsync()
     {
         if (Data is null) return [];
-        await using var db = await DbFactory.CreateDbContextAsync();
-        var rows = await db.SavedFits.AsNoTracking().ToListAsync();
+        var rows = await Workshop.SavedAsync();
         var entries = new List<FitEntry>();
         foreach (var row in rows)
         {
@@ -1172,9 +1171,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
     internal async Task OpenSavedAsync(long id)
     {
         if (Data is null) return;
-        await using var db = await DbFactory.CreateDbContextAsync();
-        var row = await db.SavedFits.AsNoTracking().FirstOrDefaultAsync(f => f.Id == id);
-        if (row is null) return;
+        if (await Workshop.SavedAsync(id) is not { } row) return;
         var parsed = await EftFormat.ParseAsync(row.Eft, Data);
         var asSaved = FitState.Apply(parsed.Fit, row.State);
         var tab = NewTab();
@@ -1188,9 +1185,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
     /// keeps the fit, as not saved anywhere.</summary>
     private async Task DeleteSavedAsync(long id)
     {
-        await using var db = await DbFactory.CreateDbContextAsync();
-        var name = await db.SavedFits.Where(f => f.Id == id).Select(f => f.Name).FirstOrDefaultAsync();
-        await db.SavedFits.Where(f => f.Id == id).ExecuteDeleteAsync();
+        var name = await Workshop.DeleteAsync(id);
         foreach (var tab in AllTabs) tab.ForgetSavedInApp(id);
         if (name is not null) Status = string.Format(FittingText.StatusDeleted, name);
     }
@@ -1233,7 +1228,7 @@ public sealed class FitPaneViewModel(FittingViewModel tool, bool isRight) : Reac
 public class FitTabViewModel : ReactiveObject
 {
     public FittingViewModel Tool { get; }
-    private IDbContextFactory<AppDbContext> _dbFactory => Tool.DbFactory;
+    private FittingWorkshop Workshop => Tool.Workshop;
     private EveConsole.Api.EsiClient? _esi => Tool.Esi;
     private DogmaData? _data => Tool.Data;
     private FittingCatalog? _catalog => Tool.Catalog;
@@ -1897,12 +1892,10 @@ public class FitTabViewModel : ReactiveObject
         if (_gameSource is { } src)
             targets.Add(new(SaveKind.GameUpdate, string.Format(FittingText.SaveTargetReplace, src.Name, src.CharacterName), src.CharacterId));
 
-        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
-        var chars = await db.Characters.AsNoTracking().Select(c => new { c.Id, c.Name, c.GrantedScopes, c.RefreshToken }).ToListAsync(CancellationToken.None);
-        foreach (var c in chars.OrderBy(c => c.Name))
+        foreach (var c in await Tool.Owners.CharactersAsync())
         {
-            var why = c.RefreshToken.Length == 0 ? FittingText.SaveWhyTokenExpired
-                    : !c.GrantedScopes.Split(' ').Contains(GameFittings.WriteScope) ? FittingText.SaveWhyNoScope
+            var why = !c.SignedIn ? FittingText.SaveWhyTokenExpired
+                    : !c.HasScope(GameFittings.WriteScope) ? FittingText.SaveWhyNoScope
                     : null;
             targets.Add(new(SaveKind.GameNew, string.Format(FittingText.SaveTargetNew, c.Name), c.Id, why is null, why));
         }
@@ -1929,9 +1922,7 @@ public class FitTabViewModel : ReactiveObject
             case SaveKind.App:
             {
                 // The same name on the same hull is the same saved fit.
-                await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
-                var existing = await db.SavedFits.AsNoTracking().Where(f => f.Name == choice.Name && f.ShipTypeId == _shipTypeId)
-                    .Select(f => (long?)f.Id).FirstOrDefaultAsync(CancellationToken.None);
+                var existing = await Workshop.SavedIdAsync(choice.Name, _shipTypeId);
                 if (existing is not null && !await Tool.AskConfirm.Handle(string.Format(FittingText.ConfirmOverwriteApp, choice.Name)))
                     return false;
                 return await SaveToAppAsync(existing);
@@ -1945,8 +1936,7 @@ public class FitTabViewModel : ReactiveObject
                 var replacing = same?.Where(f => f.Name == choice.Name && f.ShipTypeId == _shipTypeId).Select(f => f.FittingId).ToList() ?? [];
                 if (replacing.Count > 0)
                 {
-                    await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
-                    var who = await db.Characters.AsNoTracking().Where(c => c.Id == id).Select(c => c.Name).FirstOrDefaultAsync(CancellationToken.None) ?? "";
+                    var who = (await Tool.Owners.CharactersAsync()).Find(c => c.Id == id)?.Name ?? "";
                     if (!await Tool.AskConfirm.Handle(string.Format(FittingText.ConfirmOverwriteGame, choice.Name, who)))
                         return false;
                 }
@@ -2017,12 +2007,10 @@ public class FitTabViewModel : ReactiveObject
     /// <summary>A character that can have fittings written to it, or why not.</summary>
     private async Task<(long Id, string Name)?> WritableCharacterAsync(long characterId)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
-        var ch = await db.Characters.AsNoTracking().Where(c => c.Id == characterId)
-            .Select(c => new { c.Id, c.Name, c.GrantedScopes, c.RefreshToken }).FirstOrDefaultAsync(CancellationToken.None);
+        var ch = (await Tool.Owners.CharactersAsync()).Find(c => c.Id == characterId);
         if (ch is null) { Status = FittingText.StatusCharacterNotInApp; return null; }
-        if (ch.RefreshToken.Length == 0) { Status = string.Format(FittingText.StatusTokenExpired, ch.Name); return null; }
-        if (!ch.GrantedScopes.Split(' ').Contains(GameFittings.WriteScope))
+        if (!ch.SignedIn) { Status = string.Format(FittingText.StatusTokenExpired, ch.Name); return null; }
+        if (!ch.HasScope(GameFittings.WriteScope))
         {
             Status = string.Format(FittingText.StatusNoWriteScope, ch.Name);
             return null;
@@ -2056,7 +2044,7 @@ public class FitTabViewModel : ReactiveObject
         var items = GameFittings.ToItems(fit, _data, out _);
         var ids = items.Select(i => i.TypeId).Concat(fit.Implants).Concat(fit.Boosters).Append(fit.ShipTypeId)
             .Concat(fit.Modules.Where(m => m.ChargeTypeId is not null).Select(m => m.ChargeTypeId!.Value));
-        var prices = await FitPricing.LoadAsync(_dbFactory, ids, CancellationToken.None);
+        var prices = await Workshop.PricesAsync(ids);
 
         string Isk(double? v) => v is { } x ? IskText.PriceOrDash(x) : "";
         foreach (var m in _modules) m.Price = Isk(prices.Of(m.TypeId));
@@ -2206,8 +2194,7 @@ public class FitTabViewModel : ReactiveObject
         var src = pilot ?? new SkillSourceOption(FittingText.PilotAllV, null, 5);
         if (src.CharacterId is not { } id) return SkillSet.AllAt(_data!, src.AllLevel);
         if (_skillCache.TryGetValue(id, out var cached)) return cached;
-        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
-        var levels = await SkillLevels.LoadAsync(db, id, CancellationToken.None);
+        var levels = await Workshop.SkillLevelsAsync(id);
         return _skillCache[id] = new SkillSet(src.Name, levels);
     }
 
@@ -2811,17 +2798,9 @@ public class FitTabViewModel : ReactiveObject
     {
         if (_data is null || _shipTypeId == 0) { Status = FittingText.StatusNothingToSave; return false; }
         var name = FitName.Trim().Length > 0 ? FitName.Trim() : string.Format(FittingText.DefaultFitName, ShipName);
-        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
-        var row = id is { } existing ? await db.SavedFits.FirstOrDefaultAsync(f => f.Id == existing, CancellationToken.None) : null;
-        if (row is null) { row = new SavedFit(); db.SavedFits.Add(row); }
-        row.Name       = name;
-        row.ShipTypeId = _shipTypeId;
-        var fit        = CurrentFit();
-        row.Eft        = EftFormat.Write(fit, _data);
-        row.State      = FitState.Write(fit, _data);
-        row.UpdatedAt  = AppClock.UtcNow;
-        await db.SaveChangesAsync(CancellationToken.None);
-        SetOrigin(row.Id, null);
+        var fit   = CurrentFit();
+        var saved = await Workshop.SaveAsync(id, name, _shipTypeId, EftFormat.Write(fit, _data), FitState.Write(fit, _data));
+        SetOrigin(saved, null);
         MarkClean();
         Status = string.Format(FittingText.StatusSavedInApp, name);
         return true;

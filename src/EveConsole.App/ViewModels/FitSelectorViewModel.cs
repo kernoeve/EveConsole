@@ -89,7 +89,7 @@ public class FitSelectorViewModel : ReactiveObject
 {
     private readonly FittingsService?                _svc;
     private readonly IReadOnlyList<FitEntry>         _localFits;
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly GameData _gameData;
     private readonly ObservableCollection<Character>   _characters;
 
     public ObservableCollection<FitTreeNode>   RootNodes   { get; } = [];
@@ -210,7 +210,7 @@ public class FitSelectorViewModel : ReactiveObject
     /// <param name="localFits">Fits saved in EVE Console, listed with the game's.</param>
     public FitSelectorViewModel(
         FittingsService?                    svc,
-        IDbContextFactory<AppDbContext>     dbFactory,
+        GameData                            gameData,
         ObservableCollection<Character>     characters,
         IReadOnlyList<FitGroupOption>       groupOptions,
         int                                 preselectedGroupId,
@@ -218,7 +218,7 @@ public class FitSelectorViewModel : ReactiveObject
     {
         _svc          = svc;
         _localFits    = localFits ?? [];
-        _dbFactory    = dbFactory;
+        _gameData     = gameData;
         _characters   = characters;
 
         foreach (var g in groupOptions) Groups.Add(g);
@@ -250,10 +250,7 @@ public class FitSelectorViewModel : ReactiveObject
                 catch (Exception ex) { gameError = string.Format(CommonText.ErrorWithMessage, ex.Message); }
             }
             _allFits = fits;
-            var hullIds = fits.Select(f => f.Data.ShipTypeId).Distinct().ToList();
-            await using (var db = _dbFactory.CreateDbContext())
-                _hullNames = await db.SdeTypes.AsNoTracking().Where(t => hullIds.Contains(t.TypeId))
-                    .ToDictionaryAsync(t => t.TypeId, t => t.Name, ct);
+            _hullNames = await _gameData.TypeNamesAsync(fits.Select(f => f.Data.ShipTypeId), ct);
             foreach (var f in fits.OrderBy(f => f.Source == FitSource.App ? 0 : 1).ThenBy(f => f.Source)
                                   .ThenBy(f => f.OwnerName, StringComparer.OrdinalIgnoreCase)
                                   .DistinctBy(f => (f.Source, f.OwnerName)))
@@ -280,8 +277,6 @@ public class FitSelectorViewModel : ReactiveObject
             return;
         }
 
-        await using var db = _dbFactory.CreateDbContext();
-
         // Market groups and hulls are named in the interface language, and each level of the tree
         // is listed in the order of the names shown. The tree itself is built by id.
         await SdeNames.EnsureLoadedAsync(ct);
@@ -294,14 +289,10 @@ public class FitSelectorViewModel : ReactiveObject
         var shipTypeIds = fitsByShip.Keys.ToList();
 
         // Load ship type info and direct market group
-        var shipInfo = await db.SdeTypes
-            .Where(t => shipTypeIds.Contains(t.TypeId))
-            .Select(t => new { t.TypeId, t.Name, t.MarketGroupId })
-            .ToDictionaryAsync(t => t.TypeId, ct);
+        var shipInfo = await _gameData.ItemsAsync(shipTypeIds, ct);
 
         // Load all market groups into memory (small table)
-        var allGroups = await db.SdeMarketGroups
-            .ToDictionaryAsync(g => g.MarketGroupId, ct);
+        var allGroups = await _gameData.MarketGroupsAsync(ct);
 
         // Walk up the parent chain for each ship and collect relevant group IDs
         var relevantGroupIds = new HashSet<int>();
@@ -444,8 +435,6 @@ public class FitSelectorViewModel : ReactiveObject
         DetailLines.Clear();
         if (entry == null) return;
 
-        await using var db = _dbFactory.CreateDbContext();
-
         // Aggregate items by TypeId per category
         var byCategory = new Dictionary<FitSection, Dictionary<int, int>>();
         foreach (var item in entry.Data.Items)
@@ -459,13 +448,8 @@ public class FitSelectorViewModel : ReactiveObject
 
         // Fetch type names in one query
         var allTypeIds = byCategory.Values.SelectMany(m => m.Keys)
-            .Append(entry.Data.ShipTypeId)
-            .Distinct()
-            .ToList();
-
-        var typeNames = await db.SdeTypes
-            .Where(t => allTypeIds.Contains(t.TypeId))
-            .ToDictionaryAsync(t => t.TypeId, t => t.Name, ct);
+            .Append(entry.Data.ShipTypeId);
+        var typeNames = await _gameData.TypeNamesAsync(allTypeIds, ct);
 
         // The hull and every module, charge and drone in the interface language, each section in
         // the order of the names shown.

@@ -71,6 +71,13 @@ public sealed class GameData(IDbContextFactory<AppDbContext> dbFactory)
         return await db.RegionNamesAsync(ct).ConfigureAwait(false);
     }
 
+    /// <summary>Every group of the market's tree, by id.</summary>
+    public async Task<Dictionary<int, SdeMarketGroup>> MarketGroupsAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.SdeMarketGroups.AsNoTracking().ToDictionaryAsync(g => g.MarketGroupId, ct).ConfigureAwait(false);
+    }
+
     /// <summary>English names of NPC stations and names of player structures.</summary>
     public async Task<Dictionary<long, string>> PlaceNamesAsync(IEnumerable<long> placeIds, CancellationToken ct = default)
     {

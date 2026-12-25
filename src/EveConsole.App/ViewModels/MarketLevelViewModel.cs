@@ -367,7 +367,8 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
     public bool AutoRefreshEnabled { get; set; }
 
     private readonly MarketLevelService              _svc;
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly GameData _gameData;
+    private readonly MarketSources _sources;
     private readonly List<MarketGroupRow>        _allGroups      = [];
     private readonly List<MarketCollectionRow>   _allCollections = [];
     private          MarketCollectionRow?        _defaultCollRow;
@@ -441,14 +442,16 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
 
     public MarketLevelViewModel(
         MarketLevelService              svc,
-        IDbContextFactory<AppDbContext> dbFactory,
+        GameData                       gameData,
+        MarketSources                  sources,
         FittingsService?                fittings      = null,
         ObservableCollection<Character>?   characters   = null,
         BatchAddService?                batchSvc      = null,
         ProductionCalculatorService?    prodCalc      = null)
     {
         _svc          = svc;
-        _dbFactory    = dbFactory;
+        _gameData     = gameData;
+        _sources      = sources;
         _fittings     = fittings;
         _characters   = characters;
         _batchSvc     = batchSvc;
@@ -493,7 +496,7 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
 
         return new FitSelectorViewModel(
             _fittings!,
-            _dbFactory,
+            _gameData,
             _characters!,
             groupOptions,
             preselectedId);
@@ -538,11 +541,7 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
         }
 
         // Fetch type names in one query
-        var newTypeIds = newItems.Select(kv => kv.Key).ToList();
-        await using var db = _dbFactory.CreateDbContext();
-        var typeNames = await db.SdeTypes
-            .Where(t => newTypeIds.Contains(t.TypeId))
-            .ToDictionaryAsync(t => t.TypeId, t => t.Name);
+        var typeNames = await _gameData.TypeNamesAsync(newItems.Select(kv => kv.Key));
 
         foreach (var (typeId, qty) in newItems)
         {
@@ -687,11 +686,7 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
         var missing = candidates.Select(kv => kv.Key).Where(id => !names.ContainsKey(id)).ToList();
         if (missing.Count > 0)
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var fetched = await db.SdeTypes
-                .Where(t => missing.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
-            foreach (var (id, n) in fetched) names[id] = n;
+            foreach (var (id, n) in await _gameData.TypeNamesAsync(missing)) names[id] = n;
         }
 
         int added = 0;
@@ -757,18 +752,12 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
 
     private async Task LoadMarketSourcesAsync()
     {
-        using var db   = _dbFactory.CreateDbContext();
-        var configs    = await db.MarketPricingConfigs.OrderBy(c => c.SortOrder).ToListAsync();
-        var defaults   = await db.MarketDefaultSettings.FindAsync(1);
-        int? defaultId = defaults?.AssetValueConfigId;
-        var places     = await MarketSourceNames.PlacesAsync(db, configs.Select(c => c.LocationId));
+        var sources = await _sources.ListAsync();
 
         // Each named as Settings names it; the dialog hands back the id, never the label.
         MarketSources.Clear();
         MarketSources.Add(new MarketSourceOptionVm(null, MarketText.SourceAssetDefault));
-        foreach (var c in configs)
-            MarketSources.Add(new MarketSourceOptionVm(c.Id,
-                MarketSourceNames.Shown(c.LocationId, c.LocationName, places.GetValueOrDefault(c.LocationId))));
+        foreach (var s in sources) MarketSources.Add(new MarketSourceOptionVm(s.Id, s.Shown));
     }
 
     private async Task LoadAvailableStationsAsync()
@@ -828,11 +817,7 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
 
             // Load items for this group
             var items = await _svc.GetItemsAsync(g.Id);
-            var typeIds = items.Select(i => i.TypeId).ToHashSet();
-            using var db = _dbFactory.CreateDbContext();
-            var typeNames = await db.SdeTypes
-                .Where(t => typeIds.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
+            var typeNames = await _gameData.TypeNamesAsync(items.Select(i => i.TypeId));
 
             foreach (var item in items)
             {
@@ -1248,20 +1233,6 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
 
     // ── Type search (used by AddItemDialog) ───────────────────────────────────
 
-    public async Task<List<TypeResultVm>> SearchTypesAsync(string text)
-    {
-        if (string.IsNullOrWhiteSpace(text) || text.Length < 2) return [];
-        using var db = _dbFactory.CreateDbContext();
-        var pattern = $"%{text}%";
-        // The English, and the types whose name in the interface language holds what was typed.
-        var shown = SdeNames.Find(SdeNameKind.Type, text).Select(id => (int)id).ToList();
-        var results = await db.SdeTypes
-            .Where(t => (EF.Functions.Like(t.Name, pattern) || shown.Contains(t.TypeId))
-                        && t.MarketGroupId != null && t.Published)
-            .OrderBy(t => t.Name)
-            .Take(50)
-            .Select(t => new { t.TypeId, t.Name })
-            .ToListAsync();
-        return results.Select(r => new TypeResultVm(r.TypeId, r.Name)).ToList();
-    }
+    public async Task<List<TypeResultVm>> SearchTypesAsync(string text) =>
+        [.. (await _gameData.FindItemsAsync(text, ItemsOffered.OnTheMarket, 50)).Select(r => new TypeResultVm(r.TypeId, r.Name))];
 }

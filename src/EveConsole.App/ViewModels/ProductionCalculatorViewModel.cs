@@ -164,7 +164,8 @@ public class StationMaterialLine
 
 public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly GameData      _gameData;
+    private readonly IndyParkStore _parkStore;
     private readonly ProductionCalculatorService     _service;
 
     // ── Search ────────────────────────────────────────────────────────────
@@ -580,11 +581,13 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
     private int _suppressSearchCount;
 
     public ProductionCalculatorViewModel(
-        IDbContextFactory<AppDbContext> dbFactory,
+        GameData                        gameData,
+        IndyParkStore                   parkStore,
         ProductionCalculatorService     service,
         AppPreferencesService?          prefs = null)
     {
-        _dbFactory = dbFactory;
+        _gameData  = gameData;
+        _parkStore = parkStore;
         _service   = service;
         _prefs     = prefs;
         _rawMissingByStation = prefs?.GetBool(RawMissingModeKey, true) ?? true;
@@ -643,8 +646,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
     /// </summary>
     public async Task LoadParksAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var parks     = await db.IndyParks.AsNoTracking().OrderBy(p => p.Name).ToListAsync();
+        var parks     = await _parkStore.ListAsync();
         var defaultId = parks.FirstOrDefault(p => p.IsDefault)?.Id;
 
         await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
@@ -669,28 +671,10 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         PendingType = null;
         if (text.Length < 2) { ShowResults = false; return; }
 
-        // The English name or the one shown: a name typed in the interface language matches by
-        // the ids of the types it names.
-        await SdeNames.EnsureLoadedAsync();
-        var shownIds = SdeNames.Find(SdeNameKind.Type, text).Select(id => (int)id).ToList();
-
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        // Only offer items that can actually be produced — i.e. types that are the output of a
-        // manufacturing or reaction blueprint. This excludes BPOs, raw materials, etc.
-        var matches = await db.SdeTypes.AsNoTracking()
-            .Where(t => t.Published
-                     && (EF.Functions.Like(t.Name, $"%{text}%") || shownIds.Contains(t.TypeId))
-                     && db.SdeBlueprintProducts.Any(p => p.ProductTypeId == t.TypeId
-                            && (p.Activity == "manufacturing" || p.Activity == "reaction")))
-            .OrderBy(t => t.Name)
-            .Take(100)
-            .Select(t => new { t.TypeId, t.Name })
-            .ToListAsync();
-
-        // Listed by the name shown. The hundred are still the first hundred in English order.
-        foreach (var r in matches.Select(m => new ProdTypeSearchResult { TypeId = m.TypeId, TypeName = m.Name })
-                                 .OrderBy(r => r.DisplayName, StringComparer.CurrentCulture))
-            SearchResults.Add(r);
+        // Only what can be made: no blueprints, no raw materials.
+        var matches = await _gameData.FindItemsAsync(text, ItemsOffered.Made, 100);
+        if (SearchText != text) return;   // typed on since
+        foreach (var m in matches) SearchResults.Add(new ProdTypeSearchResult { TypeId = m.TypeId, TypeName = m.Name });
         ShowResults = SearchResults.Count > 0;
     }
 

@@ -280,7 +280,7 @@ static class ParkCompareChecks
     {
         // A remembered list that cannot be read starts empty, and an empty list is not compared.
         UiState.Set(UiState.IndyCompareJobs, "{ not a list");
-        var empty = new ParkComparisonViewModel(parks, history, w.Factory);
+        var empty = new ParkComparisonViewModel(parks, history, new GameData(w.Factory));
         Check("the tab: a list it cannot read starts empty", empty.Jobs.Count == 0 && empty.StatusText == IndustryText.CompareStart);
         await empty.CalculateCommand.Execute();
         Equal("the tab: nothing to compare", IndustryText.CompareErrNoItems, empty.StatusText);
@@ -293,7 +293,7 @@ static class ParkCompareChecks
         }));
         UiState.Set(UiState.IndyCompareParksOff, LowPark.ToString());
         UiState.Set(UiState.IndyCompareSummaryBy, null);
-        var vm = new ParkComparisonViewModel(parks, history, w.Factory);
+        var vm = new ParkComparisonViewModel(parks, history, new GameData(w.Factory));
         Check("the tab: the remembered list", vm.Jobs.Select(j => j.TypeId).SequenceEqual([Map.Part, Map.ModIPrint]) && vm.JobList == vm.JobList);
 
         // Calculate before the tab has read the parks: it reads them itself.
@@ -362,7 +362,7 @@ static class ParkCompareChecks
         // An edit to the list is remembered.
         vm.Jobs[0].QuantityText = "7";
         Check("the tab: the list remembered as edited", UiState.Get(UiState.IndyCompareJobs)?.Contains("\"Q\":7", StringComparison.Ordinal) == true, UiState.Get(UiState.IndyCompareJobs) ?? "");
-        var again = new ParkComparisonViewModel(parks, history, w.Factory);
+        var again = new ParkComparisonViewModel(parks, history, new GameData(w.Factory));
         Check("the tab: opened again, as it was left", again.SummaryByPark && again.Jobs[0].Quantity == 7);
     }
 
@@ -371,7 +371,7 @@ static class ParkCompareChecks
     static async Task JobListAsync(World w, ParkComparisonService parks)
     {
         var saved = 0;
-        var vm = new CompareJobListVm(parks, w.Factory,
+        var vm = new CompareJobListVm(parks, new GameData(w.Factory),
             [new(Map.Part, "Test Component", 20, 10), new(Map.ModIPrint, "Test Module I Blueprint", 20, 0, nameof(CompareOp.Invention), D: Map.Decryptor, B: true, I: true)]);
         vm.ListChanged += () => saved++;
         Check("the list as kept", vm.Jobs.Count == 2 && vm.Jobs[1] is { Op: CompareOp.Invention, IsBlueprint: true, Inventable: true, DecryptorTypeId: Map.Decryptor });

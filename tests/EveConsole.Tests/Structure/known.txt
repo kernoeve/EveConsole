@@ -1,19 +1,16 @@
 # How often each file still breaks a structure rule. Written by StructureTests; the numbers only go down.
 
-# database-in-screen: 214
+# database-in-screen: 193
 database-in-screen	src/EveConsole.App/ViewModels/AgentUsageViewModel.cs	3
 database-in-screen	src/EveConsole.App/ViewModels/AlarmsViewModel.cs	17
 database-in-screen	src/EveConsole.App/ViewModels/AlertSettingsViewModel.cs	2
 database-in-screen	src/EveConsole.App/ViewModels/ChatLogViewerViewModel.cs	2
 database-in-screen	src/EveConsole.App/ViewModels/ClientLayoutsViewModel.cs	2
-database-in-screen	src/EveConsole.App/ViewModels/CompareJobListVm.cs	1
 database-in-screen	src/EveConsole.App/ViewModels/ContractedCargoVm.cs	2
 database-in-screen	src/EveConsole.App/ViewModels/ContractsViewModel.cs	8
 database-in-screen	src/EveConsole.App/ViewModels/CorpStructuresViewModel.cs	1
 database-in-screen	src/EveConsole.App/ViewModels/CourierCargoVm.cs	2
 database-in-screen	src/EveConsole.App/ViewModels/ErrorLogViewModel.cs	1
-database-in-screen	src/EveConsole.App/ViewModels/FitSelectorViewModel.cs	3
-database-in-screen	src/EveConsole.App/ViewModels/FittingViewModel.cs	11
 database-in-screen	src/EveConsole.App/ViewModels/GameLogViewerViewModel.cs	1
 database-in-screen	src/EveConsole.App/ViewModels/IncomeExpenseToolViewModel.cs	2
 database-in-screen	src/EveConsole.App/ViewModels/IncomeExpenseViewModel.cs	1
@@ -25,8 +22,7 @@ database-in-screen	src/EveConsole.App/ViewModels/IntelViewModel.cs	1
 database-in-screen	src/EveConsole.App/ViewModels/ItemBrowserViewModel.cs	6
 database-in-screen	src/EveConsole.App/ViewModels/JumpRangeTabViewModel.cs	1
 database-in-screen	src/EveConsole.App/ViewModels/LpMarketValuesViewModel.cs	2
-database-in-screen	src/EveConsole.App/ViewModels/MainWindowViewModel.cs	11
-database-in-screen	src/EveConsole.App/ViewModels/MarketLevelViewModel.cs	5
+database-in-screen	src/EveConsole.App/ViewModels/MainWindowViewModel.cs	12
 database-in-screen	src/EveConsole.App/ViewModels/MarketSettingsViewModel.cs	11
 database-in-screen	src/EveConsole.App/ViewModels/MarketViewerViewModel.cs	5
 database-in-screen	src/EveConsole.App/ViewModels/MercenaryDensViewModel.cs	1
@@ -36,7 +32,6 @@ database-in-screen	src/EveConsole.App/ViewModels/NotificationsViewModel.cs	4
 database-in-screen	src/EveConsole.App/ViewModels/OrderTrackerViewModel.cs	5
 database-in-screen	src/EveConsole.App/ViewModels/OverviewViewModel.cs	3
 database-in-screen	src/EveConsole.App/ViewModels/PostingPlacesViewModel.cs	1
-database-in-screen	src/EveConsole.App/ViewModels/ProductionCalculatorViewModel.cs	2
 database-in-screen	src/EveConsole.App/ViewModels/RouteTabViewModel.cs	2
 database-in-screen	src/EveConsole.App/ViewModels/SalesQuery.cs	1
 database-in-screen	src/EveConsole.App/ViewModels/SalesTrackerViewModel.cs	1

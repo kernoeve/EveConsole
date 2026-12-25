@@ -103,12 +103,12 @@ public sealed class ParkComparisonViewModel : ReactiveObject, IDisposable
     private readonly CostIndexHistoryService _history;
 
     public ParkComparisonViewModel(ParkComparisonService service, CostIndexHistoryService history,
-                                   IDbContextFactory<AppDbContext> dbFactory)
+                                   GameData gameData)
     {
         _service = service;
         _history = history;
 
-        JobList = new CompareJobListVm(service, dbFactory, LoadJobs());
+        JobList = new CompareJobListVm(service, gameData, LoadJobs());
         JobList.ListChanged += () => UiState.Set(UiState.IndyCompareJobs, JsonSerializer.Serialize(JobList.Specs));
 
         CalculateCommand = ReactiveCommand.CreateFromTask(CalculateAsync);

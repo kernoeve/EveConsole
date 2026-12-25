@@ -38,43 +38,6 @@ public class StationFilterOption
     public override string ToString() => DisplayName;
 }
 
-/// <summary>
-/// A market source's name as the screens show it. The name is the user's to edit and is shown as
-/// stored — except while it is still exactly the English name of the NPC station or region the
-/// source reads, as picking one leaves it: that is shown in the interface language.
-///
-/// <para>⚠️ Display only. A source is saved, remembered and matched by its stored name.</para>
-/// </summary>
-internal static class MarketSourceNames
-{
-    /// <summary>The English names of the NPC stations and regions among these location ids, by id:
-    /// what a stored name is held against.</summary>
-    public static async Task<Dictionary<long, string>> PlacesAsync(
-        AppDbContext db, IEnumerable<long> locationIds, CancellationToken ct = default)
-    {
-        var ids        = locationIds.Distinct().ToList();
-        var stationIds = ids.Where(id => id is >= 60_000_000 and <= 63_999_999).Select(id => (int)id).ToList();
-        var regionIds  = ids.Where(id => id is >= 10_000_000 and <= 10_999_999).Select(id => (int)id).ToList();
-
-        var places = new Dictionary<long, string>();
-        if (stationIds.Count > 0)
-            foreach (var s in await db.SdeStations.AsNoTracking().Where(s => stationIds.Contains(s.StationId))
-                         .Select(s => new { s.StationId, s.Name }).ToListAsync(ct))
-                places[s.StationId] = s.Name;
-        if (regionIds.Count > 0)
-            foreach (var r in await db.SdeRegions.AsNoTracking().Where(r => regionIds.Contains(r.RegionId))
-                         .Select(r => new { r.RegionId, r.Name }).ToListAsync(ct))
-                places[r.RegionId] = r.Name;
-        return places;
-    }
-
-    /// <summary>The name shown for a source reading <paramref name="locationId"/>, stored as
-    /// <paramref name="stored"/>; <paramref name="placeEnglish"/> is that place's English name, when
-    /// it is a station or region.</summary>
-    public static string Shown(long locationId, string stored, string? placeEnglish) =>
-        placeEnglish is not null && stored == placeEnglish ? SdeNames.Location(locationId, stored) : stored;
-}
-
 public class SdeRegionOption
 {
     public SdeRegionOption() { }
