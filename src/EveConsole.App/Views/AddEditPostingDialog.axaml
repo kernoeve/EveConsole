@@ -51,7 +51,7 @@
         <StackPanel x:Name="LocationPanel" Spacing="5" IsVisible="False">
           <TextBlock x:Name="LocationLabel" Text="{x:Static loc:SalesText.LocationLabel}" FontSize="10" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
-          <TextBox x:Name="LocationSearchBox" Watermark="{x:Static loc:SalesText.HintTypeToSearch}"
+          <TextBox x:Name="LocationSearchBox" PlaceholderText="{x:Static loc:SalesText.HintTypeToSearch}"
                    Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                    CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
                    FontSize="12" Padding="8 5" />
@@ -219,7 +219,7 @@
                       <ComboBox ItemsSource="{Binding PostTypeOptions}"
                                 SelectedItem="{Binding PostType, Mode=TwoWay}" Width="100" FontSize="12"
                                 Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
-                      <TextBox Text="{Binding Name}" Watermark="{x:Static loc:SalesText.HintName}" Width="210" FontSize="12"
+                      <TextBox Text="{Binding Name}" PlaceholderText="{x:Static loc:SalesText.HintName}" Width="210" FontSize="12"
                                Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextBrightBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="6 3" />
                       <Button Content="▲" ToolTip.Tip="{x:Static loc:SalesText.TipMoveUp}"
                               Command="{Binding $parent[Window].((vm:PostsEditorViewModel)DataContext).MoveUpCommand}" CommandParameter="{Binding}"
@@ -236,15 +236,15 @@
                     </StackPanel>
                     <TextBox IsVisible="{Binding IsStatic}" Text="{Binding StaticContent}"
                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="150"
-                             Watermark="{x:Static loc:SalesText.HintStaticContent}" FontSize="12"
+                             PlaceholderText="{x:Static loc:SalesText.HintStaticContent}" FontSize="12"
                              Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextBrightBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="6 4" />
                     <TextBox IsVisible="{Binding ShowHeaderFooter}" Text="{Binding Header}"
                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44" MaxHeight="120"
-                             Watermark="{x:Static loc:SalesText.HintHeaderTextBeforeTheContent}" FontSize="12"
+                             PlaceholderText="{x:Static loc:SalesText.HintHeaderTextBeforeTheContent}" FontSize="12"
                              Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextBrightBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="6 4" />
                     <TextBox IsVisible="{Binding ShowHeaderFooter}" Text="{Binding Footer}"
                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44" MaxHeight="120"
-                             Watermark="{x:Static loc:SalesText.HintFooterTextAfterTheContent}" FontSize="12"
+                             PlaceholderText="{x:Static loc:SalesText.HintFooterTextAfterTheContent}" FontSize="12"
                              Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextBrightBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="6 4" />
 
                     <!-- One label, two meanings: on a Static block there is no header, so the

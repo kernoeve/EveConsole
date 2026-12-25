@@ -204,7 +204,7 @@ public class NotificationBoxVm : ReactiveObject
     {
         var bmp = await EveImageCache.GetAsync($"https://images.evetech.net/{IconPath}");
         if (bmp is null) return;
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             _icon = bmp;
             this.RaisePropertyChanged(nameof(Icon));

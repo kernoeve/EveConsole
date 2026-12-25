@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using EveConsole.ViewModels;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -51,7 +52,7 @@ public partial class PanelGroupChatControl : UserControl
         _vm.SendCommand.Execute().Subscribe(_ => { }, _ => { });
     }
 
-    private void ScrollToEnd() => Dispatcher.UIThread.Post(() =>
+    private void ScrollToEnd() => OnUi.Post(() =>
     {
         if (_vm is { Lines.Count: > 0 } vm) LineList.ScrollIntoView(vm.Lines[^1]);
     }, DispatcherPriority.Background);

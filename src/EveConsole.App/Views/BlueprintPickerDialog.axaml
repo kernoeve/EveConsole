@@ -18,7 +18,7 @@
       <TextBox x:Name="SearchBox"
                Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="6 4"
-               Watermark="{x:Static loc:CommonText.HintTypeToSearch}"
+               PlaceholderText="{x:Static loc:CommonText.HintTypeToSearch}"
                TextChanged="OnSearchChanged" />
       <Border Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
               CornerRadius="2" MaxHeight="160"

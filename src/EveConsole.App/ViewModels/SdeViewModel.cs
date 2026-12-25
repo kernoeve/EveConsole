@@ -218,7 +218,7 @@ public class SdeViewModel : ReactiveObject
     {
         try
         {
-            SdeImportGate.Changed += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = ReadStateAsync());
+            SdeImportGate.Changed += () => OnUi.Post(() => _ = ReadStateAsync());
             Observable.Interval(TimeSpan.FromMinutes(1))
                 .ObserveOnUi("Sde.State")
                 .Subscribe(tick => _ = ReadStateAsync());

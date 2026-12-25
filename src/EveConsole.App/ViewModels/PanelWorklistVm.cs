@@ -94,7 +94,7 @@ public sealed class PanelWorklistVm : ReactiveObject, IDisposable
             if (value == null || _selectedName == value) return;
             // ⚠️ Acted on once the dropdown has finished choosing: choosing can reorder its names,
             // and changing its list while it was still committing the pick threw "index out of range".
-            Dispatcher.UIThread.Post(() => _focus.Choose(_monitor, value));
+            OnUi.Post(() => _focus.Choose(_monitor, value));
         }
     }
 
@@ -264,7 +264,7 @@ public sealed class PanelWorklistVm : ReactiveObject, IDisposable
     private void OnWorklistChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
     {
         if (e.PropertyName is nameof(WorklistViewModel.IsLoading) or nameof(WorklistViewModel.Status))
-            Dispatcher.UIThread.Post(ShowNote);
+            OnUi.Post(ShowNote);
     }
 
     // Ticking a stop off from here: the worklist this list is cut from records it and rebuilds,

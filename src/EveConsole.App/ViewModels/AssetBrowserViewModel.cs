@@ -1,6 +1,5 @@
 ﻿using System.Collections.ObjectModel;
 using System.Globalization;
-using Avalonia.Threading;
 using ReactiveUI;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -359,7 +358,7 @@ public class AssetBrowserViewModel : ReactiveObject
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => StatusText = string.Format(CommonText.ErrorWithMessage, ex.Message));
+            await OnUi.InvokeAsync(() => StatusText = string.Format(CommonText.ErrorWithMessage, ex.Message));
         }
     }
 
@@ -369,7 +368,7 @@ public class AssetBrowserViewModel : ReactiveObject
     {
         _offset = 0;
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             Rows.Clear();
             _groups     = [];
@@ -395,7 +394,7 @@ public class AssetBrowserViewModel : ReactiveObject
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => StatusText = string.Format(CommonText.ErrorWithMessage, ex.Message));
+            await OnUi.InvokeAsync(() => StatusText = string.Format(CommonText.ErrorWithMessage, ex.Message));
         }
     }
 
@@ -409,7 +408,7 @@ public class AssetBrowserViewModel : ReactiveObject
     private async Task LoadTotalsAsync(AssetTotals by, ObservableCollection<GridRow> collection, Action<List<string>> setColumns, CancellationToken ct)
     {
         var (columns, rows) = await _assets.TotalsAsync(Query, by, ct);
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             collection.Clear();
             foreach (var r in rows) collection.Add(new GridRow(r));
@@ -464,7 +463,7 @@ public class AssetBrowserViewModel : ReactiveObject
         var groups = AssetGroups.Build(leaves, PathOf, _expanded);
         var shown  = AssetGroups.Flatten(groups);
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             _groups     = groups;
             Columns     = columns;
@@ -508,7 +507,7 @@ public class AssetBrowserViewModel : ReactiveObject
         var loadedCount = _offset;
         var asOf        = _asOfText;
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             foreach (var r in newRows)
                 Rows.Add(r);

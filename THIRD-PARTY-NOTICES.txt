@@ -15,24 +15,20 @@ hand: run `dotnet run --project tools/NoticesCheck -- --write`.
 PACKAGES
 ========
 
-* Avalonia 11.3.24, Avalonia.Controls.ColorPicker 11.3.24, Avalonia.Controls.DataGrid 11.3.13,
-  Avalonia.Desktop 11.3.24, Avalonia.Fonts.Inter 11.3.24, Avalonia.FreeDesktop 11.3.24,
-  Avalonia.Native 11.3.24, Avalonia.Remote.Protocol 11.3.24, Avalonia.Skia 11.3.24,
-  Avalonia.Themes.Fluent 11.3.24, Avalonia.Win32 11.3.24, Avalonia.X11 11.3.24
+* Avalonia 12.2.2, Avalonia.Controls.ColorPicker 12.2.2, Avalonia.Controls.DataGrid 12.1.2,
+  Avalonia.Desktop 12.2.2, Avalonia.Fonts.Inter 12.2.2, Avalonia.FreeDesktop 12.2.2,
+  Avalonia.FreeDesktop.AtSpi 12.2.2, Avalonia.HarfBuzz 12.2.2, Avalonia.Native 12.2.2,
+  Avalonia.Remote.Protocol 12.2.2, Avalonia.Skia 12.2.2, Avalonia.Themes.Fluent 12.2.2,
+  Avalonia.Win32 12.2.2, Avalonia.X11 12.2.2
     License: MIT, text [MIT] below
     Copyright 2013-2026 © The AvaloniaUI Project (authors: Avalonia Team)
     Source: https://avaloniaui.net/
 
-* Avalonia.Angle.Windows.Natives 2.1.25547.20250602
+* Avalonia.Angle.Windows.Natives 2.1.27548.20260419
     License: BSD-3-Clause, text [Avalonia.Angle.Windows.Natives] below
-    Copyright 2013-2025 © The AvaloniaUI Project (authors: Avalonia Team)
+    Copyright 2013-2026 © The AvaloniaUI Project (authors: Avalonia Team)
     Source: https://avaloniaui.net/
     Windows only.
-
-* Avalonia.ReactiveUI 11.3.9
-    License: MIT, text [MIT] below
-    Copyright 2013-2025 © The AvaloniaUI Project (authors: Avalonia Team)
-    Source: https://avaloniaui.net/
 
 * Concentus 2.2.3
     License: BSD-3-Clause, text [Concentus] below
@@ -44,36 +40,36 @@ PACKAGES
     Copyright (c) 2024 Michael Conrad (authors: MichaCo)
     Source: http://dnsclient.michaco.net/
 
-* DynamicData 9.4.1
+* DynamicData 9.4.31
     License: MIT, text [MIT] below
-    Copyright (c) Roland Pheasant 2011-2025
-    Source: http://dynamic-data.org/
+    Copyright (c) Roland Pheasant 2011-2026
+    Source: https://github.com/reactiveui/DynamicData
 
-* HarfBuzzSharp 8.3.1.1, SkiaSharp.HarfBuzz 2.88.9
+* HarfBuzzSharp 8.3.1.5, SkiaSharp 3.119.4, SkiaSharp.HarfBuzz 3.119.4
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://go.microsoft.com/fwlink/?linkid=868515
 
-* HarfBuzzSharp.NativeAssets.Linux 8.3.1.1, SkiaSharp.NativeAssets.Linux 2.88.9
+* HarfBuzzSharp.NativeAssets.Linux 8.3.1.3, SkiaSharp.NativeAssets.Linux 3.119.4
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://go.microsoft.com/fwlink/?linkid=868515
     Linux only.
-    More notices: licenses/SkiaSharp-THIRD-PARTY-NOTICES.txt
+    More notices: licenses/SkiaSharp.NativeAssets.Linux-THIRD-PARTY-NOTICES.txt
 
-* HarfBuzzSharp.NativeAssets.macOS 8.3.1.1, SkiaSharp.NativeAssets.macOS 2.88.9
+* HarfBuzzSharp.NativeAssets.macOS 8.3.1.5, SkiaSharp.NativeAssets.macOS 3.119.4
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://go.microsoft.com/fwlink/?linkid=868515
     macOS only.
-    More notices: licenses/SkiaSharp-THIRD-PARTY-NOTICES.txt
+    More notices: licenses/SkiaSharp.NativeAssets.Linux-THIRD-PARTY-NOTICES.txt
 
-* HarfBuzzSharp.NativeAssets.Win32 8.3.1.1, SkiaSharp.NativeAssets.Win32 2.88.9
+* HarfBuzzSharp.NativeAssets.Win32 8.3.1.5, SkiaSharp.NativeAssets.Win32 3.119.4
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://go.microsoft.com/fwlink/?linkid=868515
     Windows only.
-    More notices: licenses/SkiaSharp-THIRD-PARTY-NOTICES.txt
+    More notices: licenses/SkiaSharp.NativeAssets.Linux-THIRD-PARTY-NOTICES.txt
 
 * KokoroSharp 0.6.7
     License: MIT, text [MIT] below
@@ -95,7 +91,7 @@ PACKAGES
     Alexandre Mutel
     Source: https://github.com/xoofx/markdig
 
-* MicroCom.Runtime 0.11.0
+* MicroCom.Runtime 0.11.7
     License: MIT, text [MIT] below
     Copyright 2021 © Nikita Tsukanov
     Source: https://github.com/kekekeks/MicroCom
@@ -214,21 +210,20 @@ PACKAGES
     Source: https://github.com/csukuangfj/PortAudioSharp2
     The package names no license; its project is Apache-2.0.
 
-* ReactiveUI 20.4.1
+* ReactiveUI 23.2.28
     License: MIT, text [MIT] below
     Copyright (c) .NET Foundation and Contributors
+    Source: https://reactiveui.net/
+
+* ReactiveUI.Avalonia 12.0.3
+    License: MIT, text [MIT] below
+    Copyright (c) 2019-2026 ReactiveUI and Avalonia Teams, and Contributors
     Source: https://reactiveui.net/
 
 * SharpCompress 0.50.12
     License: MIT, text [MIT] below
     Copyright (c) 2025 Adam Hathcock
     Source: https://github.com/adamhathcock/sharpcompress
-
-* SkiaSharp 2.88.9
-    License: MIT, text [MIT] below
-    © Microsoft Corporation. All rights reserved.
-    Source: https://go.microsoft.com/fwlink/?linkid=868515
-    More notices: licenses/SkiaSharp-THIRD-PARTY-NOTICES.txt
 
 * SoundFlow.Extensions.WebRtc.Apm 1.4.2
     License: MIT, text [SoundFlow.Extensions.WebRtc.Apm] below
@@ -237,7 +232,7 @@ PACKAGES
     The .NET wrapper and its C layer. The native library is WebRTC's audio processing, listed under
       "Inside the packages".
 
-* Splat 15.3.1
+* Splat, Splat.Builder, Splat.Core, Splat.Logging 19.4.1
     License: MIT, text [MIT] below
     Copyright (c) .NET Foundation and Contributors
     Source: https://github.com/reactiveui/splat/
@@ -248,24 +243,18 @@ PACKAGES
     Copyright 2014-2024 SourceGear, LLC (authors: Eric Sink)
     Source: https://github.com/ericsink/SQLitePCL.raw
 
-* System.ComponentModel.Annotations 5.0.0
-    License: MIT, text [MIT] below
-    © Microsoft Corporation. All rights reserved.
-    Source: https://github.com/dotnet/runtime
-    More notices: licenses/System.ComponentModel.Annotations-THIRD-PARTY-NOTICES.txt
-
 * System.Numerics.Tensors 9.0.5
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://dot.net/
     More notices: licenses/System.Numerics.Tensors-THIRD-PARTY-NOTICES.txt
 
-* System.Reactive 6.0.1
+* System.Reactive 6.1.0
     License: MIT, text [MIT] below
     Copyright (c) .NET Foundation and Contributors.
     Source: https://github.com/dotnet/reactive
 
-* Tmds.DBus.Protocol 0.21.3
+* Tmds.DBus.Protocol 0.94.1
     License: MIT, text [MIT] below
     Tom Deseyn
     Source: https://github.com/tmds/Tmds.DBus.git

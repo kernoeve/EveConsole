@@ -22,7 +22,7 @@
                      MinimumPrefixLength="2"
                      MinimumPopulateDelay="0:0:0.35"
                      MaxDropDownHeight="320"
-                     Watermark="{x:Static loc:CorpText.HintTypeAtLeastTwo}">
+                     PlaceholderText="{x:Static loc:CorpText.HintTypeAtLeastTwo}">
       <AutoCompleteBox.ItemTemplate>
         <DataTemplate x:DataType="svc:EntityMatch">
           <Grid ColumnDefinitions="*,Auto" MinWidth="320">

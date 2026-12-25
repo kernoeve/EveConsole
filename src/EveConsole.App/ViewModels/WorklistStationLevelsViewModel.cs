@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
-using Avalonia.Threading;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
@@ -286,7 +285,7 @@ public class WorklistStationLevelsViewModel : ReactiveObject
             .OrderBy(r => r.GroupName).ThenBy(r => r.LocationShown, StringComparer.CurrentCulture)
             .ToList();
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             // Groups first: the rows' combo boxes bind their ItemsSource to this collection, and
             // a row realised against an empty one draws blank and pushes null back.

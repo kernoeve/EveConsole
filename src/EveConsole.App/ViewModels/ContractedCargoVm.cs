@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Services;
 using ReactiveUI;
@@ -110,7 +109,7 @@ public sealed class ContractedCargoVm : ReactiveObject
         {
             var ids     = Rows.Select(r => r.TypeId).Distinct().ToList();
             var items   = await Task.Run(() => _gameData.ItemsAsync(ids));
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 foreach (var r in Rows) r.UnitM3 = items.GetValueOrDefault(r.TypeId)?.Volume ?? 0;
                 Totals();

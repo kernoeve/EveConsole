@@ -11,12 +11,16 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Include="..\FakeEsi\HeadlessRun.cs" Link="HeadlessRun.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\..\src\EveConsole.App\EveConsole.App.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <!-- Draws the app with no display: only the checks do. -->
-    <PackageReference Include="Avalonia.Headless" Version="11.3.24" />
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
   </ItemGroup>
 
 </Project>

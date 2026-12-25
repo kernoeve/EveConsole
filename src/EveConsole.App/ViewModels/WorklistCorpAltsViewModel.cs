@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
-using Avalonia.Threading;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
@@ -148,7 +147,7 @@ public class WorklistCorpAltsViewModel : ReactiveObject
         var unassigned = withProjects.Count(w => alts.All(a => a.CorporationId != w.CorporationId));
         var totalDefs  = withProjects.Sum(w => w.Count);
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             // Characters first: the rows carry one each and the grid combo binds its ItemsSource
             // here, so a row realised against an empty list draws blank and pushes null back.

@@ -35,7 +35,7 @@ public partial class ClientLayoutsView : UserControl
     {
         base.OnKeyDown(e);
         if (e.Handled || Vm is not { } vm) return;
-        var keys = TopLevel.GetTopLevel(this)?.PlatformSettings?.HotkeyConfiguration;
+        var keys = this.GetPlatformSettings()?.HotkeyConfiguration;
         if (keys is null) return;
         // Delete removes what's selected, as its menu's Remove does; on a Mac, so does ⌫.
         if (e.KeyModifiers == KeyModifiers.None && (e.Key == Key.Delete || (OperatingSystem.IsMacOS() && e.Key == Key.Back)))

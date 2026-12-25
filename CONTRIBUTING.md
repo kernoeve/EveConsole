@@ -125,8 +125,10 @@ be undone.
    `MainWindowViewModel.Screens.cs`, and asking for it makes it. To reach one only if it is there, use
    `AllOf<T>()`; to give it something once it is, `WhenMade<T>()`. What has to run while nobody has the
    tool open is a service, not the screen.
+12. **Work goes to the UI thread through `OnUi`** in the app, and `UiThread` in a service, not through
+   `Dispatcher.UIThread`, which takes along marks that belong to the work it is posted from.
 
-Tests hold the first two and the tenth. The app broke the second long before it was written down, so
+Tests hold the first two, the tenth and the last. The app broke the second long before it was written down, so
 `tests/EveConsole.Tests/Structure/known.txt` lists how often each file still does, and the numbers
 only go down. Go over one and the test names the file and the lines. When you remove some, or move
 code to another file, write the list again:

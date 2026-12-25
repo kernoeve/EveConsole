@@ -34,8 +34,9 @@ public static class OwnPicture
                 // A see-through picture is put on white: a JPEG has no see-through, and black behind it reads as a hole.
                 canvas.Clear(SKColors.White);
                 using var image = SKImage.FromBitmap(original);
-                using var paint = new SKPaint { FilterQuality = SKFilterQuality.High, IsAntialias = true };
-                canvas.DrawImage(image, SKRect.Create(crop.Left, crop.Top, crop.Width, crop.Height), SKRect.Create(0, 0, Side, Side), paint);
+                using var paint = new SKPaint { IsAntialias = true };
+                canvas.DrawImage(image, SKRect.Create(crop.Left, crop.Top, crop.Width, crop.Height), SKRect.Create(0, 0, Side, Side),
+                    new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear), paint);
             }
             using var data = square.Encode(SKEncodedImageFormat.Jpeg, 90);
             return data?.ToArray();

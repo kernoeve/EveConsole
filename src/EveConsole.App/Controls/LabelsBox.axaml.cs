@@ -69,7 +69,7 @@ public partial class LabelsBox : UserControl
             MinWidth          = 90,
             Padding           = new Thickness(3, 1),
             VerticalAlignment = VerticalAlignment.Center,
-            Watermark         = "add a label…",
+            PlaceholderText         = "add a label…",
         };
 
         _entry.KeyDown     += OnEntryKey;

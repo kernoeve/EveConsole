@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Media.Imaging;
 using Avalonia.Input.Platform;
 using Avalonia.Platform.Storage;
 
@@ -41,7 +42,7 @@ internal static class ChatPaste
                 if (string.IsNullOrEmpty(await clipboard.TryGetTextAsync()) && await clipboard.TryGetBitmapAsync() is { } bitmap)
                 {
                     using var png = new MemoryStream();
-                    bitmap.Save(png);
+                    bitmap.Save(png, PngBitmapEncoderOptions.Default);
                     png.Position = 0;
                     var name = $"Pasted picture {AppClock.LocalDateTime:yyyy-MM-dd HHmmss}.png";
                     await send(png, name, png.Length);

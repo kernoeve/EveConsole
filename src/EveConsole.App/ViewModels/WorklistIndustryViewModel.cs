@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
-using Avalonia.Threading;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
@@ -240,7 +239,7 @@ public class WorklistIndustryViewModel : ReactiveObject
             var moved   = planned != _plannedParkId;
             _plannedParkId = planned;
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 // Held for the rebuild, as LoadAsync does: the dropdown settling on its new items
                 // must not read as the user picking a park, which would re-plan the worklist.
@@ -661,7 +660,7 @@ public class WorklistIndustryViewModel : ReactiveObject
                     SaveCharAsync))
                 .ToList();
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 Chars.Clear();
                 foreach (var r in rows) Chars.Add(r);

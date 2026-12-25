@@ -3,7 +3,6 @@ using System.Reactive;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Monitoring;
 using EveConsole.Services;
@@ -83,7 +82,7 @@ public class IntelFaceVm : ReactiveObject
     {
         if (url is null) return;
         var bmp = await EveImageCache.GetAsync(url);
-        Dispatcher.UIThread.Post(() => set(bmp));
+        OnUi.Post(() => set(bmp));
     }
 }
 
@@ -386,7 +385,7 @@ public sealed class IntelPictureVm : ReactiveObject
         if (Badge is { } badge) _ = badge.LoadAsync();
         if (PictureUrl is not { } url || Picture is not null) return;
         var bitmap = await EveImageCache.GetAsync(url).ConfigureAwait(false);
-        if (bitmap is not null) Dispatcher.UIThread.Post(() => Picture = bitmap);
+        if (bitmap is not null) OnUi.Post(() => Picture = bitmap);
     }
 
     /// <summary>For a check with no network: the picture given rather than fetched.</summary>
@@ -799,7 +798,7 @@ public sealed class IntelEventRowVm : ReactiveObject
     {
         if (ReporterId <= 0 || ReporterPicture is not null) return;
         var bitmap = await EveImageCache.GetAsync($"https://images.evetech.net/characters/{ReporterId}/portrait?size=32").ConfigureAwait(false);
-        if (bitmap is not null) Dispatcher.UIThread.Post(() => ReporterPicture = bitmap);
+        if (bitmap is not null) OnUi.Post(() => ReporterPicture = bitmap);
     }
 
     /// <summary>For a check with no network: the reporter's picture given rather than fetched.</summary>

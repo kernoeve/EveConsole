@@ -3,7 +3,6 @@ using System.Net.Http;
 using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -302,7 +301,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
         try
         {
             var rows = await _summary.LoadAsync(CancellationToken.None);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 SummaryRows.Clear();
                 foreach (var r in rows) SummaryRows.Add(new CharacterSummaryRowVm(r));
@@ -550,7 +549,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
             var bytes = await _http.GetByteArrayAsync(url, ct);
             using var ms  = new MemoryStream(bytes);
             var bitmap = new Bitmap(ms);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (!ct.IsCancellationRequested) Portrait = bitmap;
             });
@@ -622,7 +621,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
                 ? QueueItemVm.FormatRemaining(queueFinish.Value - AppClock.UtcNow)
                 : CharactersText.QueuePaused;
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             if (ct.IsCancellationRequested) return;
 
@@ -671,7 +670,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
                 ? string.Format(CharactersText.RemapLastAvailableNow, attrs.LastRemapDate.Value.UtcDateTime)
                 : CharactersText.RemapAvailable;
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             if (ct.IsCancellationRequested) return;
             Attributes = attrs;
@@ -713,7 +712,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
             return new JumpCloneVm(location, jc.Name, implants);
         }).ToList();
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             if (ct.IsCancellationRequested) return;
             CloneState     = cloneState;
@@ -733,7 +732,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
             return new MedalDisplayVm(title, m.Date, m.Status, m.Reason);
         }).ToList();
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             if (ct.IsCancellationRequested) return;
             Medals = medals;
@@ -744,7 +743,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
     {
         var titles = (await _sheet.TitlesAsync(character.Id, ct)).Select(t => new TitleVm(t)).ToList();
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             if (!ct.IsCancellationRequested) Titles = titles;
         });
@@ -756,7 +755,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
 
         if (rows.Count == 0)
         {
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (!ct.IsCancellationRequested) Standings = [];
             });
@@ -796,7 +795,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
         .OrderByDescending(s => s.Standing)
         .ToList();
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             if (!ct.IsCancellationRequested) Standings = standings;
         });

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using Avalonia;
+using Avalonia.VisualTree;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
 using Avalonia.Data;
@@ -83,7 +84,7 @@ public partial class ItemValuationView : UserControl
     }
 
     private void AppraiseSoon(bool foldAfter) =>
-        Dispatcher.UIThread.Post(() => _ = AppraiseAsync(foldAfter), DispatcherPriority.Background);
+        OnUi.Post(() => _ = AppraiseAsync(foldAfter), DispatcherPriority.Background);
 
     /// <summary>Values the list; then, when asked and there is a result, folds the box away so the
     /// tables have the width — the result being what a paste or the button was for.</summary>
@@ -107,7 +108,7 @@ public partial class ItemValuationView : UserControl
         {
             if (_vm is null || _top is not { } top) return;
             if (InputBox.IsVisible && !string.IsNullOrWhiteSpace(_vm.InputText)) return;
-            if (top.PlatformSettings?.HotkeyConfiguration.Paste.Any(g => g.Matches(e)) != true) return;
+            if (top.GetPlatformSettings()?.HotkeyConfiguration.Paste.Any(g => g.Matches(e)) != true) return;
             if (top.FocusManager?.GetFocusedElement() is TextBox) return;
             e.Handled = true;
             var text = top.Clipboard is { } clipboard ? await clipboard.TryGetTextAsync() : null;

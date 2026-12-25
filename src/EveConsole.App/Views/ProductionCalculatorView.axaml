@@ -298,7 +298,7 @@
 
         <StackPanel DockPanel.Dock="Top" Spacing="0" Margin="0 0 0 4">
           <TextBlock Text="{x:Static loc:IndustryText.AddItem}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" Margin="0 0 0 4"/>
-          <TextBox x:Name="SearchBox" Text="{Binding SearchText}" Watermark="{x:Static loc:IndustryText.HintTypeToSearchItems}"
+          <TextBox x:Name="SearchBox" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:IndustryText.HintTypeToSearchItems}"
                    HorizontalAlignment="Stretch" KeyDown="OnSearchKeyDown"/>
           <Border IsVisible="{Binding ShowResults}"
                   Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"

@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Reactive.Linq;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -56,7 +55,7 @@ public class PriceHistorySettingsViewModel : ReactiveObject
 
         var configured = await _history.RegionsOrFirstAsync();
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             AllRegions = all;
             ConfiguredRegions.Clear();

@@ -30,7 +30,7 @@
       <StackPanel x:Name="SubdomainPanel" Margin="28 0 0 8" Spacing="4" IsVisible="False">
         <TextBlock FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" Text="{x:Static loc:SalesText.ThisAccountHasNoNote}" />
         <StackPanel Orientation="Horizontal" Spacing="6">
-          <TextBox x:Name="SubBox" FontSize="12" MinWidth="200" Watermark="{x:Static loc:SalesText.HintYourName}" />
+          <TextBox x:Name="SubBox" FontSize="12" MinWidth="200" PlaceholderText="{x:Static loc:SalesText.HintYourName}" />
           <TextBlock Text="{x:Static loc:SalesText.WorkersDev}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
         </StackPanel>
         <TextBlock FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
@@ -42,7 +42,7 @@
       <TextBlock FontSize="11" Margin="28 0 0 4" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                  Text="{x:Static loc:SalesText.TheDomainMustAlreadyNote}" />
       <TextBox x:Name="HostBox" Margin="28 0 0 0" FontSize="12" IsEnabled="False"
-               Watermark="store.example.com" />
+               PlaceholderText="store.example.com" />
     </StackPanel>
 
     <TextBlock Grid.Row="2" x:Name="Problem" FontSize="11" Margin="20 4 20 0" IsVisible="False"

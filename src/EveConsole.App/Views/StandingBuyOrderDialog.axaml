@@ -24,7 +24,7 @@
           <TextBlock Text="{x:Static loc:MarketText.ItemTypeLabel}" FontSize="10" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
           <TextBox x:Name="ItemSearchBox"
-                   Watermark="{x:Static loc:MarketText.HintSearchForItemType}"
+                   PlaceholderText="{x:Static loc:MarketText.HintSearchForItemType}"
                    Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                    CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
                    FontSize="12" Padding="8 5"
@@ -62,7 +62,7 @@
           <TextBlock Text="{x:Static loc:MarketText.StationStructureLabel}" FontSize="10" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
           <TextBox x:Name="StationSearchBox"
-                   Watermark="{x:Static loc:MarketText.HintSearchForStationOrStructure}"
+                   PlaceholderText="{x:Static loc:MarketText.HintSearchForStationOrStructure}"
                    Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                    CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
                    FontSize="12" Padding="8 5"

@@ -27,6 +27,7 @@ static partial class Scenarios
     {
         Console.WriteLine();
         Console.WriteLine("scenarios");
+        await Run("work posted to the screen", PostedWork);
         await Run("theme from the title bar", ThemeFromTitleBar);
         await Run("settings appearance", SettingsAppearance);
         await Run("theme editor", ThemeEditor);
@@ -70,6 +71,32 @@ static partial class Scenarios
     }
 
     private static bool IsLight(ThemeVariant v) => v == ThemeVariant.Light || v.InheritVariant == ThemeVariant.Light;
+
+    // ── Work posted to the screen ────────────────────────────────────────────
+    // Guards the marks that belong to one piece of work: Avalonia 12 carries them along with whatever is posted
+    // from it, so a screen refresh posted from a worklist build would read the build's kept figures for good.
+    private static async Task PostedWork()
+    {
+        var kept = new System.Collections.Concurrent.ConcurrentDictionary<string, bool>();
+        void Note(string way) => kept[way] = EveConsole.Services.Worklist.BuildCache.IsActive;
+        string[] ways = ["OnUi.Post", "OnUi.InvokeAsync", "OnUi.InvokeAsync, a task", "UiThread.Post", "the main-thread scheduler"];
+
+        await Task.Run(async () =>
+        {
+            using var build = EveConsole.Services.Worklist.BuildCache.Begin();
+            Note("the build itself");
+            OnUi.Post(() => Note(ways[0]));
+            await OnUi.InvokeAsync(() => Note(ways[1]));
+            await OnUi.InvokeAsync(async () => { await Task.Yield(); Note(ways[2]); });
+            UiThread.Post(() => Note(ways[3]));
+            ReactiveUI.RxSchedulers.MainThreadScheduler.Schedule(0, (_, _) => { Note(ways[4]); return System.Reactive.Disposables.Disposable.Empty; });
+            Note("the build after posting");
+        });
+
+        await Ui.Expect(() => kept.Count == ways.Length + 2, "something posted to the screen never ran");
+        Check.That(kept["the build itself"] && kept["the build after posting"], "a worklist build lost its own mark");
+        foreach (var way in ways) Check.That(!kept[way], $"{way} took the worklist build's mark to the screen");
+    }
 
     // ── Theme from the title bar ─────────────────────────────────────────────
     // Guards the theme menu on the title bar: picking a theme repaints the whole window at once
@@ -239,7 +266,7 @@ static partial class Scenarios
         Check.That(vm.SelectedCondition is not null, "a new alarm has no check chosen");
 
         // The name emptied: refused, with the reason, and nothing saved.
-        var nameBox = Ui.Find<TextBox>(view, t => t.IsEffectivelyVisible && t.Watermark as string == AlarmsText.HintWhatIsThisAlarmFor);
+        var nameBox = Ui.Find<TextBox>(view, t => t.IsEffectivelyVisible && t.PlaceholderText as string == AlarmsText.HintWhatIsThisAlarmFor);
         if (!Check.That(nameBox is not null, "no name box in the alarm editor")) return;
         await Ui.Type(nameBox!, "");
         await Ui.Click(Ui.ButtonWithText(view, AlarmsText.Save), "Save with no name");
@@ -338,7 +365,7 @@ static partial class Scenarios
 
         Check.That(vm.RootGroups.Any(g => g.Name == "Harness Goods"), "the market tree has no 'Harness Goods' group");
 
-        var search = Ui.Find<TextBox>(view, t => t.IsEffectivelyVisible && t.Watermark as string == AssetsText.HintSearchItems);
+        var search = Ui.Find<TextBox>(view, t => t.IsEffectivelyVisible && t.PlaceholderText as string == AssetsText.HintSearchItems);
         if (!Check.That(search is not null, "no search box")) return;
         await Ui.Type(search!, "harness widget");
         await Ui.Expect(() => vm.SearchResults.Count == 2, $"searching 'harness widget' found {vm.SearchResults.Count} item(s), not 2");

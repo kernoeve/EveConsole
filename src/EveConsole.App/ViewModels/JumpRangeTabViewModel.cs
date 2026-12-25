@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
-using Avalonia.Threading;
 using EveConsole.Controls;
 using EveConsole.Localization;
 using EveConsole.Services;
@@ -73,7 +72,7 @@ public sealed class JumpRangeTabViewModel : MapTabViewModel
         // Anything that changes the answer works it out again, once the changes settle.
         _recompute = this.WhenAnyValue(x => x.From, x => x.SelectedShip, x => x.JdcLevel, x => x.Landing)
             .Throttle(TimeSpan.FromMilliseconds(150))
-            .Subscribe(change => Dispatcher.UIThread.Post(() => _ = ComputeAsync()));
+            .Subscribe(change => OnUi.Post(() => _ = ComputeAsync()));
 
         _ = LoadShipsAsync();
         _ = LoadCharactersAsync();
@@ -130,7 +129,7 @@ public sealed class JumpRangeTabViewModel : MapTabViewModel
                            .OrderByDescending(c => c.Online).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)
                            .ToList();
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 // ⚠️ Changed entry by entry, never cleared and refilled: a ComboBox whose list is
                 // emptied loses its selection.
@@ -207,7 +206,7 @@ public sealed class JumpRangeTabViewModel : MapTabViewModel
         try
         {
             var found = (await _map.SearchPlacesAsync(text, shownNames: true)).Where(p => p.IsSystem).ToList();
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (_settingFrom) return;
                 FromPlaces.Clear();
@@ -255,7 +254,7 @@ public sealed class JumpRangeTabViewModel : MapTabViewModel
         try
         {
             var ships = await Task.Run(() => _service.GetShipsAsync());
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 foreach (var s in ships) Ships.Add(s);
                 SelectedShip ??= Ships.FirstOrDefault();

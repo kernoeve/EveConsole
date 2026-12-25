@@ -56,10 +56,10 @@ public static class UiWork
 public static class UiWorkObservableExtensions
 {
     /// <summary>
-    /// <c>ObserveOn(RxApp.MainThreadScheduler)</c> that names itself. Use this rather than the
+    /// <c>ObserveOn(RxSchedulers.MainThreadScheduler)</c> that names itself. Use this rather than the
     /// bare call for anything periodic — an unnamed timer that blocks the UI thread cannot be
     /// told from the other five in the error log.
     /// </summary>
     public static IObservable<T> ObserveOnUi<T>(this IObservable<T> source, string label)
-        => source.ObserveOn(RxApp.MainThreadScheduler).Do(_ => UiWork.Mark(label));
+        => source.ObserveOn(RxSchedulers.MainThreadScheduler).Do(_ => UiWork.Mark(label));
 }

@@ -73,7 +73,7 @@ public sealed class UiStallMonitor(AppErrorLogger errorLogger)
 
             // Background priority on purpose: it must queue behind real UI work, so what it
             // measures is the thread being genuinely busy rather than this jumping the queue.
-            Dispatcher.UIThread.Post(() =>
+            OnUi.Post(() =>
             {
                 _pending = false;
 

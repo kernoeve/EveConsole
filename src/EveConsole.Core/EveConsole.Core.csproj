@@ -14,12 +14,12 @@
     <!-- D-Bus, which Avalonia already brings on Linux: named here because client layouts ask
          KDE Plasma and KWin where their panels are drawn (Services/ClientLayouts/KdePanels.cs).
          Managed code only; used at run time on KDE, nowhere else. Kept at Avalonia's version. -->
-    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
     <PackageReference Include="KokoroSharp.CPU" Version="0.6.7" />
     <PackageReference Include="PiperSharp" Version="1.0.7" />
 
     <!-- MVVM / Reactive -->
-    <PackageReference Include="ReactiveUI" Version="20.4.1" />
+    <PackageReference Include="ReactiveUI" Version="23.2.28" />
     <PackageReference Include="SharpCompress" Version="0.50.12" />
 
     <!-- HTTP / JSON: System.Net.Http.Json comes with the shared framework, and .NET 10's NuGet
@@ -95,6 +95,10 @@
 
     <!-- Charts drawn to a picture, for the reports a worker posts. The screens' own are in EveConsole.App. -->
     <PackageReference Include="LiveChartsCore.SkiaSharpView" Version="2.2.0" />
+    <!-- What it draws with. ⚠️ Named at Avalonia's version: the charts ask for 2.88, Avalonia brings 3 to the app, and
+         this project would otherwise be built against one and run on the other. The two move together. -->
+    <PackageReference Include="SkiaSharp" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" Version="3.119.4" />
   </ItemGroup>
 
   <ItemGroup>

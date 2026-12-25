@@ -182,7 +182,7 @@ namespace EveConsole.Tools.IntelCheck
             AvaloniaHeadlessPlatform.ForceRenderTimerTick();
             using var frame = window.CaptureRenderedFrame();
             if (frame is null) { Console.WriteLine($"no frame for {path}"); return 1; }
-            frame.Save(path);
+            frame.Save(path, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             Console.WriteLine($"wrote {path}");
             return 0;
         }
@@ -224,7 +224,7 @@ namespace EveConsole.Tools.IntelCheck
                     if (popupFrame is not null)
                         ctx.DrawImage(popupFrame, new Rect(at.X, at.Y, popupFrame.Size.Width, popupFrame.Size.Height));
                 }
-                picture.Save(path);
+                picture.Save(path, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
                 Console.WriteLine($"wrote {path}" + (popupFrame is null ? " (the choice drew in the window itself)" : ""));
                 return 0;
             }

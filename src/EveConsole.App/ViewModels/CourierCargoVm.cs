@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -105,7 +104,7 @@ public sealed class CourierCargoVm : ReactiveObject
                 return (cargo, await _game.ItemsAsync(cargo.Select(c => c.TypeId)));
             });
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 Rows.Clear();
                 foreach (var r in rows.OrderBy(r => items.GetValueOrDefault(r.TypeId)?.Shown ?? "", StringComparer.CurrentCulture))

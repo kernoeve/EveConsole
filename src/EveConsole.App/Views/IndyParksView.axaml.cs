@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Platform.Storage;
 using EveConsole.ViewModels;
 using EveConsole.Localization;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -17,7 +18,7 @@ public partial class IndyParksView : UserControl
         DataContextChanged += (_, _) =>
         {
             if (DataContext is not IndyParksViewModel vm) return;
-            vm.ConfirmDelete = message => Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(async () =>
+            vm.ConfirmDelete = message => OnUi.InvokeAsync(async () =>
                 TopLevel.GetTopLevel(this) is Window owner
                     && await new ConfirmDialog(message, title: IndustryText.TitleRemovalConfirmation).ShowDialog<bool>(owner));
         };

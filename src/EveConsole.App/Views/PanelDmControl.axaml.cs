@@ -5,6 +5,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using EveConsole.ViewModels;
 using ReactiveUI;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -64,7 +65,7 @@ public partial class PanelDmControl : UserControl
         open.SendCommand.Execute().Subscribe(_ => _vm?.MarkRead(), _ => { });
     }
 
-    private void ScrollToEnd() => Dispatcher.UIThread.Post(() =>
+    private void ScrollToEnd() => OnUi.Post(() =>
     {
         if (_watched is { Lines.Count: > 0 } open) LineList.ScrollIntoView(open.Lines[^1]);
     }, DispatcherPriority.Background);

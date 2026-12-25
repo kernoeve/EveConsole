@@ -44,7 +44,7 @@ public partial class PanelTalkPopup : Window
         PutBesideAnchor();
     }
 
-    private void OnPersonMenu(object? sender, Avalonia.Controls.ContextRequestedEventArgs e)
+    private void OnPersonMenu(object? sender, Avalonia.Input.ContextRequestedEventArgs e)
     {
         if (sender is not Control { DataContext: MumbleOverlayLine line }) return;
         e.Handled = true;

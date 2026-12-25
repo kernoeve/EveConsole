@@ -5,7 +5,6 @@ using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
-using Avalonia.Threading;
 using EveConsole.Models;
 using EveConsole.Services;
 using ReactiveUI;
@@ -375,7 +374,7 @@ public sealed class MessageBlockVm : ReactiveObject
         if (fresh && IsParkCompare && _sectionTitle.Length == 0) _sectionTitle = AlarmsText.HeadingParkCompare;
         if (fresh && IsSystemIndex && _sectionTitle.Length == 0) _sectionTitle = AlarmsText.HeadingSystemIndex;
         this.WhenAnyValue(x => x.IndexSearchText).Throttle(TimeSpan.FromMilliseconds(250))
-            .ObserveOn(RxApp.MainThreadScheduler).Subscribe(t => _ = SearchSystemsAsync(t ?? ""));
+            .ObserveOn(RxSchedulers.MainThreadScheduler).Subscribe(t => _ = SearchSystemsAsync(t ?? ""));
         if (IsParkCompare) _ = LoadCompareParksAsync();
         if (IsSystemIndex) _ = LoadIndexSystemsAsync();
 
@@ -960,7 +959,7 @@ public sealed class MessageBlockVm : ReactiveObject
         set
         {
             if (value is not { } pick) return;
-            Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+            OnUi.Post(() =>
             {
                 IndexSearchText = "";
                 if (_indexIds.Contains(pick.SystemId)) return;
@@ -1361,8 +1360,8 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         online.AccountChanged += OnAccountChanged;
     }
 
-    private void OnTasksChanged() => Dispatcher.UIThread.Post(() => _ = LoadAsync());
-    private void OnAccountChanged() => Dispatcher.UIThread.Post(() => _ = RefreshOnlineAsync());
+    private void OnTasksChanged() => OnUi.Post(() => _ = LoadAsync());
+    private void OnAccountChanged() => OnUi.Post(() => _ = RefreshOnlineAsync());
 
     /// <summary>A copy of the tool closed: it stops following the tasks and the sign-in.</summary>
     public void Dispose()

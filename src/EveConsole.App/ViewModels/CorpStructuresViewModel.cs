@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -955,7 +954,7 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
     private async Task LoadRenderAsync(int typeId)
     {
         var bmp = await EveImageCache.GetAsync($"https://images.evetech.net/types/{typeId}/render?size=128");
-        Dispatcher.UIThread.Post(() => { if (Selected?.Info.TypeId == typeId) DetailRender = bmp; });
+        OnUi.Post(() => { if (Selected?.Info.TypeId == typeId) DetailRender = bmp; });
     }
 
     // ── Labels ───────────────────────────────────────────────────────────────

@@ -2,7 +2,6 @@
 using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Media;
-using Avalonia.Threading;
 using EveConsole.Api;
 using EveConsole.Auth;
 using EveConsole.Data;
@@ -276,7 +275,7 @@ public class CharacterViewModel : ReactiveObject
         // A refusal seen by this process shows in the list at once. One seen by another client
         // (the worker on another machine) reaches it through RefreshTokenStateAsync when
         // Settings opens.
-        _esi.OwnerRevoked += (id, type, reason) => Dispatcher.UIThread.Post(() =>
+        _esi.OwnerRevoked += (id, type, reason) => OnUi.Post(() =>
         {
             if (type == "corporation")
             {

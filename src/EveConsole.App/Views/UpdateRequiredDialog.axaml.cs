@@ -1,6 +1,5 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
-using Avalonia.Threading;
 using EveConsole.Services;
 using Velopack;
 using EveConsole.Localization;
@@ -82,7 +81,7 @@ public partial class UpdateRequiredDialog : Window
         try
         {
             // ⚠️ Progress arrives on a download thread, not this one.
-            await _mgr.DownloadUpdatesAsync(_found, p => Dispatcher.UIThread.Post(() =>
+            await _mgr.DownloadUpdatesAsync(_found, p => OnUi.Post(() =>
             {
                 DownloadProgress.Value = p;
                 StatusText.Text        = string.Format(ShellText.UpdateDownloadingVersionPercent, target, p);

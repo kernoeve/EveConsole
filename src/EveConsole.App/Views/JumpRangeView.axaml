@@ -78,7 +78,7 @@
             <AutoCompleteBox Text="{Binding FromText}" ItemsSource="{Binding FromPlaces}" SelectedItem="{Binding From}"
                              FilterMode="None" MinimumPrefixLength="2" FontSize="11"
                              ItemTemplate="{StaticResource PlaceItem}"
-                             Watermark="{x:Static loc:MapText.HintRouteSystem}" />
+                             PlaceholderText="{x:Static loc:MapText.HintRouteSystem}" />
             <Button Grid.Column="1" Classes="tool" Margin="6 0 0 0" Padding="8 4"
                     Content="{x:Static loc:MapText.RouteFromHere}" ToolTip.Tip="{x:Static loc:MapText.TipRouteFromHere}"
                     Command="{Binding FromHereCommand}" IsEnabled="{Binding CanStartHere}" />

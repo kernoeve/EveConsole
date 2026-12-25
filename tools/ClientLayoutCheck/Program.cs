@@ -1155,6 +1155,7 @@ LayoutArea TwoClients(out string first, out string second)
 
 // ---- Where a tab can go ----
 {
+    EveConsole.Services.ReactiveStart.Ensure();   // no window yet, and a tab workspace watches its own properties
     var main = new EveConsole.ViewModels.TabWorkspace(isMain: true);
     var other = new EveConsole.ViewModels.TabWorkspace(isMain: false);
     var tabs = EveConsole.ViewModels.TabWorkspace.Container(showsTabs: true, canSplit: false);

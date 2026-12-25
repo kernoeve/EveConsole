@@ -88,7 +88,7 @@
           </Grid>
 
           <!-- Narrows the tree to fits whose name, or whose hull's name, has every word typed. -->
-          <TextBox Grid.Row="1" Text="{Binding SearchText}" Watermark="{x:Static loc:FittingText.FitSearchWatermark}"
+          <TextBox Grid.Row="1" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:FittingText.FitSearchWatermark}"
                    FontSize="12" Margin="8 0 8 6" />
 
           <ScrollViewer Grid.Row="2" HorizontalScrollBarVisibility="Auto">

@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Input;
 using EveConsole.Controls;
 using EveConsole.Localization;
 using EveConsole.Services;

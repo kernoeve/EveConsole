@@ -1,8 +1,8 @@
 using System.Collections.ObjectModel;
-using Avalonia.Threading;
 using EveConsole.Services.ClientLayouts;
 using EveConsole.Services.Mumble;
 using ReactiveUI;
+using EveConsole.Services;
 
 namespace EveConsole.ViewModels;
 
@@ -37,10 +37,10 @@ public sealed class PanelMumbleListVm(MumbleService service, int serverId) : Rea
 
     private void OnSessionChanged(MumbleSession session)
     {
-        if (session.Server.Id == serverId) Dispatcher.UIThread.Post(Refresh);
+        if (session.Server.Id == serverId) OnUi.Post(Refresh);
     }
 
-    private void OnTalkersChanged() => Dispatcher.UIThread.Post(Refresh);
+    private void OnTalkersChanged() => OnUi.Post(Refresh);
 
     private void Refresh()
     {

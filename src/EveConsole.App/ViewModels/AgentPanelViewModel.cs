@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using Avalonia.Threading;
 using EveConsole.Agent;
 using EveConsole.Agent.Tools.Actions;
 using EveConsole.Models;
@@ -170,7 +169,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
         _ = Task.Delay(LongestHold, guard.Token).ContinueWith(t =>
         {
             if (t.IsCanceled || _speech?.EndCapture() != true) return;
-            Dispatcher.UIThread.Post(() => _ = FinishCaptureAsync());
+            OnUi.Post(() => _ = FinishCaptureAsync());
         }, TaskScheduler.Default);
     }
 
@@ -290,8 +289,8 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
         {
             // ⚠️ The flag flips happen HERE, on the hook's own thread, not after a hop to the UI
             // thread: the capture window is the key hold itself, however busy the window is.
-            _hotkey.OnPress   = () => { if (_speech?.BeginCapture() == true) Dispatcher.UIThread.Post(OnCaptureBegan); };
-            _hotkey.OnRelease = () => { if (_speech?.EndCapture()   == true) Dispatcher.UIThread.Post(() => _ = FinishCaptureAsync()); };
+            _hotkey.OnPress   = () => { if (_speech?.BeginCapture() == true) OnUi.Post(OnCaptureBegan); };
+            _hotkey.OnRelease = () => { if (_speech?.EndCapture()   == true) OnUi.Post(() => _ = FinishCaptureAsync()); };
             ConfigureHotkey(service.Settings.PushToTalkKey);
 
             // For the other places a key is chosen. Lives as long as the panel does.
@@ -361,7 +360,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
         // the panel only opens when there is an agent to open. The voice does not need one.
         var line = new AgentMessage(MessageRole.Assistant, text) { ToolsUsed = "alarm" };
         _history.Add(line);
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             if (_isAgentEnabled) IsOpen = true;
             Messages.Add(line);
@@ -382,7 +381,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
     /// a failover's announcement goes into the chat and the history as the new persona's own
     /// line. (A return is recorded by <see cref="SendAsync"/>, which makes it happen.)
     /// </summary>
-    private void OnVoiceChanged(VoiceChange change) => Dispatcher.UIThread.Post(() =>
+    private void OnVoiceChanged(VoiceChange change) => OnUi.Post(() =>
     {
         // The voices may have been configured after this panel was made; the first choice,
         // announced as Initial, is when the volume and mute controls learn there is speech.
@@ -483,7 +482,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
             await Task.Delay(500, CancellationToken.None);
         if (IsBusy) return;
 
-        await Dispatcher.UIThread.InvokeAsync(async () =>
+        await OnUi.InvokeAsync(async () =>
         {
             IsOpen = true;
             Input  = message;
@@ -676,7 +675,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
 
                     failure = error is OperationCanceledException && ct.IsCancellationRequested ? "cancelled" : error.Message;
                     if (failure != "cancelled")
-                        await Dispatcher.UIThread.InvokeAsync(() => ErrorText = string.Format(CommonText.ErrorWithMessage, error.Message));
+                        await OnUi.InvokeAsync(() => ErrorText = string.Format(CommonText.ErrorWithMessage, error.Message));
                 }
 
                 answered = result.Answered;
@@ -687,7 +686,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
         catch (Exception ex)
         {
             failure = ex.Message;
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 StreamingText = "";
                 ErrorText     = string.Format(CommonText.ErrorWithMessage, ex.Message);
@@ -708,7 +707,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
                 var noteMsg = new AgentMessage(MessageRole.Assistant, note);
                 FlushDeferredNotes();
                 _history.Add(noteMsg);
-                await Dispatcher.UIThread.InvokeAsync(() =>
+                await OnUi.InvokeAsync(() =>
                 {
                     Messages.Add(noteMsg);
                     StreamingText = "";
@@ -716,7 +715,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
                 SaveHistory();
             }
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 StatusText = "";
                 IsBusy     = false;
@@ -781,7 +780,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
             void PostStreamingText()
             {
                 if (Interlocked.Exchange(ref postQueued, 1) == 1) return;   // one already waiting
-                Dispatcher.UIThread.Post(() =>
+                OnUi.Post(() =>
                 {
                     Interlocked.Exchange(ref postQueued, 0);
                     string current;
@@ -826,7 +825,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
             // into the history — the queued update above may not have run yet.
             string finalText;
             lock (sb) finalText = sb.ToString();
-            Dispatcher.UIThread.Post(() => StreamingText = finalText);
+            OnUi.Post(() => StreamingText = finalText);
 
             // Whatever is left has no closing punctuation and never will.
             if (speaking) SpeakCompleteSentences(pending, flush: true);
@@ -856,7 +855,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
             // A voice or a model that took over mid-answer said so before this answer ended.
             FlushDeferredNotes();
             _history.Add(assistantMsg);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 Messages.Add(assistantMsg);
                 StreamingText = "";
@@ -883,13 +882,13 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
         catch (OperationCanceledException) when (Volatile.Read(ref handedOff) == 1 && !turn.IsCancellationRequested)
         {
             failure = "handed off";
-            await Dispatcher.UIThread.InvokeAsync(() => StreamingText = "");
+            await OnUi.InvokeAsync(() => StreamingText = "");
             return new Attempt(false, true, null, Acted: false);
         }
         catch (Exception ex)
         {
             failure = ex is OperationCanceledException && turn.IsCancellationRequested ? "cancelled" : ex.Message;
-            await Dispatcher.UIThread.InvokeAsync(() => StreamingText = "");
+            await OnUi.InvokeAsync(() => StreamingText = "");
             bool acted;
             lock (sb) acted = sb.Length > 0;
             lock (toolCounts) acted |= toolCounts.Count > 0;
@@ -1008,7 +1007,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
     {
         if (change.Announcement.Length == 0) return;   // the role says nothing; the tag under the reply still shows it
         var line = new AgentMessage(MessageRole.Assistant, change.Announcement) { ToolsUsed = "model change" };
-        await Dispatcher.UIThread.InvokeAsync(() => Messages.Add(line));
+        await OnUi.InvokeAsync(() => Messages.Add(line));
         lock (_deferredNotes) _deferredNotes.Add(line);
         if (_tts?.IsSpeaking == true) _tts.SpeakAsync(change.Announcement);
     }
@@ -1047,7 +1046,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
     }
 
     /// <summary>Status is bound to the UI, and tool callbacks arrive on a pool thread.</summary>
-    private void SetStatus(string text) => Dispatcher.UIThread.Post(() => StatusText = text);
+    private void SetStatus(string text) => OnUi.Post(() => StatusText = text);
 
     /// <summary>
     /// What a tool is doing, in the capsuleer's terms rather than the tool's name. "query_database"
@@ -1159,7 +1158,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
         _history.AddRange(recentMessages);
 
         // Update the UI on the UI thread.
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             Messages.Clear();
             Messages.Add(summary);

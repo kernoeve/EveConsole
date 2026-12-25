@@ -626,7 +626,7 @@
                             MinWidth="200" FontSize="11" />
                   <TextBlock Text="{x:Static loc:CorpText.NameLabel}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextFaintBrush}"
                              VerticalAlignment="Center" Margin="8 0 0 0" />
-                  <TextBox Text="{Binding IncomeNameFilter}" Watermark="{x:Static loc:CorpText.HintContains}"
+                  <TextBox Text="{Binding IncomeNameFilter}" PlaceholderText="{x:Static loc:CorpText.HintContains}"
                            MinWidth="180" FontSize="11" />
                   <TextBlock Text="{Binding IncomeDetailCount, StringFormat={x:Static loc:CorpText.FmtRows}}"
                              FontSize="10" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"
@@ -757,7 +757,7 @@
                             MinWidth="200" FontSize="11" />
                   <TextBlock Text="{x:Static loc:CorpText.NameLabel}" FontSize="10" FontWeight="SemiBold" Foreground="{DynamicResource TextFaintBrush}"
                              VerticalAlignment="Center" Margin="8 0 0 0" />
-                  <TextBox Text="{Binding ExpenseNameFilter}" Watermark="{x:Static loc:CorpText.HintContains}"
+                  <TextBox Text="{Binding ExpenseNameFilter}" PlaceholderText="{x:Static loc:CorpText.HintContains}"
                            MinWidth="180" FontSize="11" />
                   <TextBlock Text="{Binding ExpenseDetailCount, StringFormat={x:Static loc:CorpText.FmtRows}}"
                              FontSize="10" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"

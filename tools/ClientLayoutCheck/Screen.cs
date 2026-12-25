@@ -4,7 +4,7 @@ using System.Reactive.Threading.Tasks;
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Media;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
@@ -23,7 +23,9 @@ public static class LayoutsHeadless
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<Application>()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = true })
-            .UseReactiveUI();
+            .UseReactiveUI(_ => { })
+            // ⚠️ By hand: the checks before this one started ReactiveUI with no window, and it takes no scheduler after that.
+            .AfterSetup(_ => ReactiveUI.RxSchedulers.MainThreadScheduler = AvaloniaScheduler.Instance);
 }
 
 /// <summary>
@@ -74,14 +76,11 @@ internal static class ClientLayoutScreen
                 await db.SaveChangesAsync();
             }
 
-            using var session = HeadlessUnitTestSession.StartNew(typeof(LayoutsHeadless));
-            using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(4));
-            await session.Dispatch(async () =>
+            await HeadlessRun.RunAsync(typeof(LayoutsHeadless), (TimeSpan.FromMinutes(4), async () =>
             {
                 try { await ScreenAsync(dbFactory, store, service, errors); }
                 catch (Exception ex) { Check(false, "the client layouts screen: " + ex); }
-                return 0;
-            }, limit.Token);
+            }));
         }
         finally
         {

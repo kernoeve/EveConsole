@@ -2,6 +2,7 @@ using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using EveConsole.ViewModels;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -37,7 +38,7 @@ public partial class PanelAlertsControl : UserControl
     {
         if ((sender as Control)?.DataContext is not AlertRowVm { NavigateCommand: { } go }) return;
         go.Execute().Subscribe();
-        if (_main is { } main) Dispatcher.UIThread.Post(main.BringForwardLastOpened, DispatcherPriority.Background);
+        if (_main is { } main) OnUi.Post(main.BringForwardLastOpened, DispatcherPriority.Background);
     }
 
     /// <summary>Settings on this panel's monitor, at its Alerts tab.</summary>

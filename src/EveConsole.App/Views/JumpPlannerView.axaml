@@ -111,7 +111,7 @@
                              MinimumPopulateDelay="0:0:0.2"
                              MaxDropDownHeight="260"
                              FontSize="11"
-                             Watermark="{x:Static loc:MapText.HintSystemName}">
+                             PlaceholderText="{x:Static loc:MapText.HintSystemName}">
               <AutoCompleteBox.ItemTemplate>
                 <DataTemplate x:DataType="vm:SystemMatch">
                   <Grid ColumnDefinitions="*,Auto" MinWidth="240">

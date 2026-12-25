@@ -30,7 +30,7 @@ public partial class BattleSessionView : UserControl
         if (list is null || !_watched.Add((grid, list))) return;
         list.Changing += (_, _) =>
         {
-            if (grid.IsKeyboardFocusWithin) TopLevel.GetTopLevel(grid)?.FocusManager?.ClearFocus();
+            if (grid.IsKeyboardFocusWithin) TopLevel.GetTopLevel(grid)?.FocusManager?.Focus(null);
         };
     }
 

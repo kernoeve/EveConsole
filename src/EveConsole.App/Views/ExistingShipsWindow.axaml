@@ -28,7 +28,7 @@
     <!-- Narrows the list as typed: ship, hull, system or owner. -->
     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="0 0 0 8">
       <TextBox x:Name="Filter" Grid.Column="0" Text="{Binding FilterText}" FontSize="12"
-               Watermark="{x:Static loc:FittingText.ShipsFilterWatermark}" />
+               PlaceholderText="{x:Static loc:FittingText.ShipsFilterWatermark}" />
       <TextBlock Grid.Column="1" Text="{Binding CountText}" FontSize="11" Margin="12 0 0 0"
                  Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
     </Grid>

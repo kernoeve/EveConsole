@@ -37,7 +37,7 @@ public partial class SettingsWindow : Window
         // measured only once it shows.
         Avalonia.AvaloniaObjectExtensions.GetObservable(ConnectorChoiceMessage, IsVisibleProperty).Subscribe(shown =>
         {
-            if (shown) Avalonia.Threading.Dispatcher.UIThread.Post(() => ConnectorChoiceMessage.BringIntoView(),
+            if (shown) OnUi.Post(() => ConnectorChoiceMessage.BringIntoView(),
                                                                    Avalonia.Threading.DispatcherPriority.Background);
         });
     }
@@ -52,7 +52,7 @@ public partial class SettingsWindow : Window
     {
         if (e.Source is not ComboBox || DataContext is not SettingsViewModel vm) return;
         // Posted: the event can come before the binding has handed the pick to the view model.
-        Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = vm.FlushPendingSavesAsync(),
+        OnUi.Post(() => _ = vm.FlushPendingSavesAsync(),
                                                     Avalonia.Threading.DispatcherPriority.Background);
     }
 

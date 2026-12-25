@@ -197,15 +197,15 @@
         <StackPanel Orientation="Horizontal" Spacing="4" Margin="0 0 8 0" VerticalAlignment="Center">
           <TextBlock Text="{x:Static loc:IndustryText.StartedLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
           <CalendarDatePicker x:Name="FromDatePicker" Width="115" FontSize="11"
-                              Watermark="{x:Static loc:IndustryText.HintFrom}" IsTodayHighlighted="True" SelectedDateFormat="Short"/>
+                              PlaceholderText="{x:Static loc:IndustryText.HintFrom}" IsTodayHighlighted="True" SelectedDateFormat="Short"/>
           <TextBlock Text="–" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center"/>
           <CalendarDatePicker x:Name="ThruDatePicker" Width="115" FontSize="11"
-                              Watermark="{x:Static loc:IndustryText.HintThru}" IsTodayHighlighted="True" SelectedDateFormat="Short"/>
+                              PlaceholderText="{x:Static loc:IndustryText.HintThru}" IsTodayHighlighted="True" SelectedDateFormat="Short"/>
         </StackPanel>
 
         <StackPanel Orientation="Horizontal" Spacing="4" Margin="0 0 8 0" VerticalAlignment="Center">
           <TextBlock Text="{x:Static loc:IndustryText.SearchLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
-          <TextBox x:Name="SearchBox" Watermark="{x:Static loc:IndustryText.HintBlueprintOrProduct}"
+          <TextBox x:Name="SearchBox" PlaceholderText="{x:Static loc:IndustryText.HintBlueprintOrProduct}"
                    Width="180" FontSize="11" KeyDown="OnSearchKeyDown"/>
         </StackPanel>
 

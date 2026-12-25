@@ -9,7 +9,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EveConsole.Localization;
@@ -41,7 +41,7 @@ namespace EveConsole.Tools.IntelCheck
                     // on a pool thread, and a button reading it there throws.
                     AppBuilder.Configure<App>()
                         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = true })
-                        .UseReactiveUI()
+                        .UseReactiveUI(_ => { })
                         .SetupWithoutStarting();
                     _setUp = true;
                 }

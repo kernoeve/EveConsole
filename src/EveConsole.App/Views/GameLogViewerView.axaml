@@ -38,14 +38,14 @@
         </Grid>
         <StackPanel Orientation="Horizontal" Spacing="8">
           <TextBlock Classes="fl" Text="{x:Static loc:DataText.From}" />
-          <TextBox Text="{Binding DateFrom}" Watermark="yyyy-MM-dd" Width="120" />
+          <TextBox Text="{Binding DateFrom}" PlaceholderText="yyyy-MM-dd" Width="120" />
           <TextBlock Classes="fl" Text="{x:Static loc:DataText.Thru}" />
-          <TextBox Text="{Binding DateThru}" Watermark="{x:Static loc:DataText.HintNow}" Width="120" />
+          <TextBox Text="{Binding DateThru}" PlaceholderText="{x:Static loc:DataText.HintNow}" Width="120" />
           <TextBlock Classes="fl" Text="{x:Static loc:DataText.Type}" />
           <ComboBox ItemsSource="{Binding Kinds}" SelectedItem="{Binding SelectedKind}"
                     Width="200" FontSize="11" MaxDropDownHeight="320" />
           <TextBlock Classes="fl" Text="{x:Static loc:DataText.Find}" />
-          <TextBox Text="{Binding Search}" Watermark="{x:Static loc:DataText.HintNameOrText}" Width="170" />
+          <TextBox Text="{Binding Search}" PlaceholderText="{x:Static loc:DataText.HintNameOrText}" Width="170" />
           <Button Command="{Binding RefreshCommand}" Content="{x:Static loc:DataText.Refresh}" FontSize="10" Padding="8 2"
                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                   VerticalAlignment="Center" />

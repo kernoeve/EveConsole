@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -164,7 +163,7 @@ public sealed class JabberViewModel : ReactiveObject
         _ = Task.Delay(TimeSpan.FromMilliseconds(150)).ContinueWith(_ =>
         {
             Interlocked.Exchange(ref _refreshQueued, 0);
-            Dispatcher.UIThread.Post(() => _ = RefreshAsync());
+            OnUi.Post(() => _ = RefreshAsync());
         }, TaskScheduler.Default);
     }
 

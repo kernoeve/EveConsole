@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Reactive.Linq;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Intel;
@@ -52,7 +51,7 @@ public sealed partial class IntelViewModel
 
         // The search box, on the Pilots tab, searches the database: once typing pauses.
         this.WhenAnyValue(x => x.SearchText).Skip(1).Throttle(TimeSpan.FromMilliseconds(300))
-            .Subscribe(_ => Dispatcher.UIThread.Post(() => { if (_onScreen && IsPilotsTab) QueryPilots(); }));
+            .Subscribe(_ => OnUi.Post(() => { if (_onScreen && IsPilotsTab) QueryPilots(); }));
     }
 
     private void TabsOnScreen(bool onScreen)
@@ -65,7 +64,7 @@ public sealed partial class IntelViewModel
         if (onScreen) TabShown();
     }
 
-    private void OnWatchChanged() => Dispatcher.UIThread.Post(() => { if (_onScreen && IsWatchTab) WatchList.Load(); });
+    private void OnWatchChanged() => OnUi.Post(() => { if (_onScreen && IsWatchTab) WatchList.Load(); });
 
     /// <summary>A tab came into view: Pilots shows what came while it was hidden and reads if what it has is old, the
     /// Watch list reads.</summary>
@@ -143,7 +142,7 @@ public sealed partial class IntelViewModel
         // call from the thread that reads.
         var (filter, _) = PilotFilterFor(_snapshot);
         PilotsBusy = true;
-        _ = Task.Run(() => lookup.PilotsAsync(text, since, filter.Judge)).ContinueWith(t => Dispatcher.UIThread.Post(() =>
+        _ = Task.Run(() => lookup.PilotsAsync(text, since, filter.Judge)).ContinueWith(t => OnUi.Post(() =>
         {
             if (Interlocked.Read(ref _pilotQuery) != ticket) return;
             PilotsBusy = false;
@@ -220,7 +219,7 @@ public sealed partial class IntelViewModel
         var actions = Actions;
         var ticket = ++_pilotShow;
         var built = Task.Run(() => BuildPilots(results, filter, snapshot, held, pending, actions, sort, descending, now));
-        _pilotsShown = built.ContinueWith(t => Dispatcher.UIThread.InvokeAsync(() =>
+        _pilotsShown = built.ContinueWith(t => OnUi.InvokeAsync(() =>
         {
             if (ticket != _pilotShow) return;
             if (t.IsFaulted)

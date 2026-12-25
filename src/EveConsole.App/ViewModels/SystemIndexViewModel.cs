@@ -86,7 +86,7 @@ public sealed class SystemIndexViewModel : ReactiveObject
 
         this.WhenAnyValue(x => x.SearchText)
             .Throttle(TimeSpan.FromMilliseconds(250))
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(t => _ = SearchAsync(t ?? ""));
     }
 
@@ -137,7 +137,7 @@ public sealed class SystemIndexViewModel : ReactiveObject
     public SystemSearchResult? PickedResult
     {
         get => null;
-        set { if (value is { } pick) Avalonia.Threading.Dispatcher.UIThread.Post(() => AddCommand.Execute(pick).Subscribe()); }
+        set { if (value is { } pick) OnUi.Post(() => AddCommand.Execute(pick).Subscribe()); }
     }
     public ReactiveCommand<Unit, Unit>               RefreshCommand { get; }
 

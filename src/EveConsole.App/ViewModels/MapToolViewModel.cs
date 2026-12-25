@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
-using Avalonia.Threading;
 using EveConsole.Controls;
 using EveConsole.Localization;
 using EveConsole.Services;
@@ -94,7 +93,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         ShowCampaignsTabCommand   = ReactiveCommand.Create(() => { ShowCampaignsTab(); });
 
         // The avoid list is ringed on every map, whoever changed it.
-        Action onAvoided = () => Dispatcher.UIThread.Post(() =>
+        Action onAvoided = () => OnUi.Post(() =>
         {
             var ids = RouteAvoidList.Ids;
             foreach (var tab in AllTabs.OfType<UniverseTabViewModel>()) tab.Map.Avoided = ids;
@@ -111,7 +110,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
 
         this.WhenAnyValue(x => x.SelectedPlace)
             .Where(p => p is not null)
-            .Subscribe(p => Dispatcher.UIThread.Post(() => OpenPlace(p!)));
+            .Subscribe(p => OnUi.Post(() => OpenPlace(p!)));
 
         // The tool opens on New Eden, as the single map did.
         NewUniverseTab();
@@ -204,7 +203,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         {
             var started = _campaignReads.Start();
             var list = await Task.Run(() => _campaigns.GetAsync(CancellationToken.None), CancellationToken.None);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (!_campaignReads.Take(started)) return;
                 _campaignList = list;
@@ -541,7 +540,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         try
         {
             var matches = await _map.SearchPlacesAsync(text, shownNames: true, ct: CancellationToken.None, constellations: true);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 Places.Clear();
                 foreach (var m in matches) Places.Add(m);
@@ -637,7 +636,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
                     var map = await _live.ToMapAsync(snapshot, cts.Token);
                     var ownMoved = OwnSignature(snapshot) != _ownSignature;
                     _ownSignature = OwnSignature(snapshot);
-                    await Dispatcher.UIThread.InvokeAsync(() =>
+                    await OnUi.InvokeAsync(() =>
                     {
                         _snapshot = map;
                         foreach (var tab in AllTabs.OfType<UniverseTabViewModel>()) tab.ApplyLive(map);
@@ -688,12 +687,12 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
     private async Task RefreshZoneAsync(CancellationToken ct)
     {
         if (_zones is null || (!_zoneDirty && AppClock.UtcNow < _zoneDue)) return;
-        var wanted = await Dispatcher.UIThread.InvokeAsync(() => AllTabs.OfType<UniverseTabViewModel>().Any(t => t.Map.ShowAlertZones));
+        var wanted = await OnUi.InvokeAsync(() => AllTabs.OfType<UniverseTabViewModel>().Any(t => t.Map.ShowAlertZones));
         if (!wanted) return;
         _zoneDue   = AppClock.UtcNow + ZoneEvery;
         _zoneDirty = false;
         var zone = await Task.Run(() => _zones.ZoneAsync(ct), ct);
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             foreach (var tab in AllTabs.OfType<UniverseTabViewModel>()) tab.Map.AlertZone = zone;
         });
@@ -720,7 +719,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
             var started = _bridgeReads.Start();
             var list  = await read();
             var lines = BridgeLines(list);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (!_bridgeReads.Take(started)) return;
                 _bridgeList  = list;
@@ -777,7 +776,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
                     pagesDue = AppClock.UtcNow + PageEvery;
                     // Only a page on screen: a tab behind another one is refreshed when it is
                     // next shown, rather than read every 30 s for nobody.
-                    var pages = await Dispatcher.UIThread.InvokeAsync(() =>
+                    var pages = await OnUi.InvokeAsync(() =>
                         AllTabs.OfType<SystemTabViewModel>().Where(t => t.IsSelected).Select(t => t.Page).ToList());
                     foreach (var page in pages) await Task.Run(page.RefreshAsync, ct);
                 }
@@ -785,7 +784,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
                 if (AppClock.UtcNow >= overlayDue)
                 {
                     overlayDue = AppClock.UtcNow + OverlayEvery;
-                    var maps = await Dispatcher.UIThread.InvokeAsync(() =>
+                    var maps = await OnUi.InvokeAsync(() =>
                         AllTabs.OfType<UniverseTabViewModel>().Select(t => t.Map).ToList());
                     // ⚠️ Off the UI thread. SQLite's async calls complete inline, so awaited from
                     // here a 30-day kill count would hold the window still once a minute; the
@@ -836,7 +835,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
             var enabled = _eveScout.Enabled;
             var list   = enabled ? await Task.Run(() => _eveScout.GetOpenAsync(CancellationToken.None), CancellationToken.None) : [];
             var storms = enabled ? await Task.Run(() => _eveScout.GetStormsAsync(CancellationToken.None), CancellationToken.None) : [];
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (!_holeReads.Take(started)) return;
                 _holeList  = list;
@@ -1494,7 +1493,7 @@ public sealed class JumpPlannerTabViewModel : MapTabViewModel
         // follow it, and Show on map. The planner outlives the tab, so a route planned before is
         // shown again when the tab is reopened.
         _follow = planner.WhenAnyValue(p => p.MapRoute, p => p.ShowOnMap)
-                         .Subscribe(_ => Dispatcher.UIThread.Post(Push));
+                         .Subscribe(_ => OnUi.Post(Push));
     }
 
     public JumpPlannerViewModel Planner { get; }

@@ -127,7 +127,7 @@ public sealed class PostingPlacesViewModel : ReactiveObject
         try
         {
             var nodes = (await _postings.PlacesTreeAsync()).Select(n => new PlaceNodeVm(n, null)).ToList();
-            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 _all = nodes;
                 ApplyFilter();
@@ -140,7 +140,7 @@ public sealed class PostingPlacesViewModel : ReactiveObject
             if (boxes.Count == 0 || _esi is null) return;
             var names = await ExistingShips.NamesAsync(_esi,
                 boxes.Select(b => (b.Node.OwnerId, b.Node.OwnerIsCorporation, b.Node.ItemId)).ToList(), CancellationToken.None);
-            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 foreach (var b in boxes)
                     if (names.TryGetValue(b.Node.ItemId, out var name) && name.Length > 0)
@@ -149,7 +149,7 @@ public sealed class PostingPlacesViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
-            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
                 Status = string.Format(SalesText.PlacesLoadFailed, ex.Message));
         }
     }

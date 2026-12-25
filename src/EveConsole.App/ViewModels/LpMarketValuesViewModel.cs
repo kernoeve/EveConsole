@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
-using Avalonia.Threading;
 using EveConsole.Models;
 using EveConsole.Services;
 using LiveChartsCore;
@@ -183,7 +182,7 @@ public class LpMarketValuesViewModel : ReactiveObject
             var (values, names, typeNames, held) = await _valueService.CurrentAsync();
             if (values.Count == 0)
             {
-                await Dispatcher.UIThread.InvokeAsync(() =>
+                await OnUi.InvokeAsync(() =>
                 {
                     Corps.Clear();
                     this.RaisePropertyChanged(nameof(HasCorps));
@@ -212,7 +211,7 @@ public class LpMarketValuesViewModel : ReactiveObject
                 .ThenByDescending(r => r.IskPerLp)
                 .ToList();
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 Corps.Clear();
                 foreach (var r in rows) Corps.Add(r);
@@ -227,7 +226,7 @@ public class LpMarketValuesViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => Status = string.Format(CommonText.ErrorWithMessage, ex.Message));
+            await OnUi.InvokeAsync(() => Status = string.Format(CommonText.ErrorWithMessage, ex.Message));
         }
     }
 
@@ -286,7 +285,7 @@ public class LpMarketValuesViewModel : ReactiveObject
         {
             var rows = await _valueService.HistoryAsync(corp.CorporationId, period.Days > 0 ? AppClock.UtcDateTime.AddDays(-period.Days) : null);
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (rows.Count == 0)
                 {
@@ -339,7 +338,7 @@ public class LpMarketValuesViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => HistoryStatus = string.Format(CommonText.ErrorWithMessage, ex.Message));
+            await OnUi.InvokeAsync(() => HistoryStatus = string.Format(CommonText.ErrorWithMessage, ex.Message));
         }
     }
 }

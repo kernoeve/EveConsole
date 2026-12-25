@@ -9,7 +9,7 @@
         Topmost="True"
         ShowInTaskbar="False"
         ShowActivated="False"
-        SystemDecorations="None"
+        WindowDecorations="None"
         CanResize="False"
         SizeToContent="WidthAndHeight"
         TransparencyLevelHint="Transparent"

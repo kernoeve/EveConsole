@@ -103,7 +103,7 @@
         <StackPanel Grid.Row="0" Margin="14 10" Spacing="6">
           <TextBlock Text="{Binding AddingTo}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
           <Grid ColumnDefinitions="*,Auto,Auto">
-            <TextBox Text="{Binding RoomFilter}" Watermark="{x:Static loc:GroupChatText.RoomFilterHint}" />
+            <TextBox Text="{Binding RoomFilter}" PlaceholderText="{x:Static loc:GroupChatText.RoomFilterHint}" />
             <TextBlock Grid.Column="1" Text="{x:Static loc:GroupChatText.LabelRoomSort}" FontSize="11" Margin="12 0 6 0" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
             <ComboBox Grid.Column="2" ItemsSource="{Binding RoomSortChoices}" SelectedItem="{Binding RoomSort}" MinWidth="150" VerticalAlignment="Center">
               <ComboBox.ItemTemplate>
@@ -299,7 +299,7 @@
             </Grid>
           </Border>
           <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto" Margin="10 6">
-            <TextBox x:Name="DraftBox" Text="{Binding Draft}" IsEnabled="{Binding CanSend}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" Watermark="{Binding DraftHint}" />
+            <TextBox x:Name="DraftBox" Text="{Binding Draft}" IsEnabled="{Binding CanSend}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" PlaceholderText="{Binding DraftHint}" />
             <views:EmoteButton x:Name="EmoteBox" Grid.Column="1" Emotes="{Binding DraftEmotes}" IsEnabled="{Binding CanSend}" Margin="4 0 0 0" VerticalAlignment="Bottom" />
             <CheckBox Grid.Column="2" IsChecked="{Binding IncludeSubchannels}" IsVisible="{Binding ShowSubchannels}" Content="{x:Static loc:MumbleText.ChatSubchannels}" FontSize="11" Margin="8 0 0 0" VerticalAlignment="Bottom" />
             <Button Grid.Column="3" Content="{x:Static loc:JabberText.AttachFile}" Click="OnAttach" IsVisible="{Binding CanAttach}" IsEnabled="{Binding !IsSendingFile}"

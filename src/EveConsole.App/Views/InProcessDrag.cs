@@ -7,8 +7,7 @@ namespace EveConsole.Views;
 /// the fitting finder — rather than something another program could read.
 /// </summary>
 /// <remarks>
-/// <para>⚠️ Avalonia 11.3's <see cref="DataTransfer"/> (which replaces the obsolete DataObject,
-/// and is the only drag API in Avalonia 12) carries strings and bytes, not objects: a format is
+/// <para>⚠️ Avalonia's <see cref="DataTransfer"/> carries strings and bytes, not objects: a format is
 /// made with <see cref="DataFormat.CreateStringApplicationFormat"/> or its bytes twin, so the view
 /// model a tab drag used to put straight into a DataObject no longer has anywhere to go.</para>
 ///
@@ -25,9 +24,10 @@ internal static class InProcessDrag
     /// <summary>A format for this app's own drags, named as the old string formats were.</summary>
     public static DataFormat<string> Format(string name) => DataFormat.CreateStringApplicationFormat(name);
 
-    /// <summary>Runs a drag of <paramref name="payload"/> until it is dropped or abandoned.</summary>
+    /// <summary>Runs a drag of <paramref name="payload"/> until it is dropped or abandoned. <paramref name="trigger"/>
+    /// is the press it began with, kept until the pointer has moved far enough to call it a drag.</summary>
     public static async Task<DragDropEffects> RunAsync(
-        PointerEventArgs trigger, DataFormat<string> format, object payload, DragDropEffects allowed)
+        PointerPressedEventArgs trigger, DataFormat<string> format, object payload, DragDropEffects allowed)
     {
         var token = Guid.NewGuid().ToString("N");
         (_token, _payload) = (token, payload);

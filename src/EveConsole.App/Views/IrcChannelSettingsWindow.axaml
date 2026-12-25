@@ -39,7 +39,7 @@
           <TextBlock Text="{x:Static loc:IrcText.ModeListEmpty}" IsVisible="{Binding IsEmpty}" Margin="10" Foreground="{DynamicResource TextMutedBrush}" />
         </Panel>
         <Grid Grid.Row="2" ColumnDefinitions="*,Auto" Margin="0 8 0 0">
-          <TextBox Text="{Binding NewMask}" Watermark="{x:Static loc:IrcText.ModeListMaskHint}" MinHeight="26" Padding="6 3" />
+          <TextBox Text="{Binding NewMask}" PlaceholderText="{x:Static loc:IrcText.ModeListMaskHint}" MinHeight="26" Padding="6 3" />
           <Button Grid.Column="1" Content="{x:Static loc:IrcText.ModeListAdd}" Click="OnAddEntry" IsEnabled="{Binding CanAdd}" Margin="6 0 0 0" />
         </Grid>
       </Grid>
@@ -81,7 +81,7 @@
                         <TextBlock Text="{Binding Letter, StringFormat='+{0}'}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11" VerticalAlignment="Center" />
                       </StackPanel>
                     </CheckBox>
-                    <TextBox Grid.Column="1" Text="{Binding Value}" IsEnabled="{Binding IsOn}" Watermark="{Binding Hint}" ToolTip.Tip="{Binding Hint}" MinHeight="26" Padding="6 3" />
+                    <TextBox Grid.Column="1" Text="{Binding Value}" IsEnabled="{Binding IsOn}" PlaceholderText="{Binding Hint}" ToolTip.Tip="{Binding Hint}" MinHeight="26" Padding="6 3" />
                   </Grid>
                 </DataTemplate>
               </ItemsControl.ItemTemplate>
@@ -96,7 +96,7 @@
                   </StackPanel>
                 </CheckBox>
                 <TextBox Grid.Column="1" Text="{Binding NewKey}" IsEnabled="{Binding KeyOn}" PasswordChar="•" RevealPassword="{Binding #ShowKey.IsChecked}"
-                         Watermark="{x:Static loc:IrcText.ModeKeyHint}" MinHeight="26" Padding="6 3" />
+                         PlaceholderText="{x:Static loc:IrcText.ModeKeyHint}" MinHeight="26" Padding="6 3" />
               </Grid>
               <Grid ColumnDefinitions="*,Auto">
                 <TextBlock Classes="note" Text="{Binding KeyNote}" />
@@ -108,7 +108,7 @@
             <StackPanel Margin="0 14 0 0" Spacing="4">
               <TextBlock Text="{x:Static loc:IrcText.ModeCommand}" Foreground="{DynamicResource TextPrimaryBrush}" />
               <TextBlock Classes="note" Text="{x:Static loc:IrcText.ModeCommandTip}" />
-              <TextBox Text="{Binding OtherModes}" Watermark="{x:Static loc:IrcText.ModeCommandHint}" FontFamily="Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, monospace" MinHeight="26" Padding="6 3" />
+              <TextBox Text="{Binding OtherModes}" PlaceholderText="{x:Static loc:IrcText.ModeCommandHint}" FontFamily="Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, monospace" MinHeight="26" Padding="6 3" />
               <TextBlock Classes="note" Text="{Binding AlsoSet}" IsVisible="{Binding HasAlsoSet}" />
             </StackPanel>
           </StackPanel>

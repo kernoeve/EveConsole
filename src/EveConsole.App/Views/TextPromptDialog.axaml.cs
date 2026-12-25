@@ -19,7 +19,7 @@ public partial class TextPromptDialog : Window
 
         Title           = title;
         LabelText.Text  = label.ToUpperInvariant();
-        Entry.Watermark = watermark;
+        Entry.PlaceholderText = watermark;
         Entry.Text      = initial;
 
         OkButton.Click     += (_, _) => Close(Entry.Text?.Trim());

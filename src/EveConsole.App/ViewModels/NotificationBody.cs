@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using EveConsole.Data;
 using EveConsole.Services;
 using ReactiveUI;
@@ -63,7 +62,7 @@ public sealed class NotifValueVm : ReactiveObject
         _iconRequested = true;
         if (string.IsNullOrEmpty(IconUrl)) return;
         var bmp = await EveImageCache.GetAsync($"https://images.evetech.net/{IconUrl}");
-        await Dispatcher.UIThread.InvokeAsync(() => Icon = bmp);
+        await OnUi.InvokeAsync(() => Icon = bmp);
     }
 }
 

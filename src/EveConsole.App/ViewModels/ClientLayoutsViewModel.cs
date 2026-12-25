@@ -258,8 +258,8 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
         this.WhenAnyValue(x => x.Revision).Subscribe(_ => ShowOutline());
         RedoCommand = ReactiveCommand.Create(Redo, this.WhenAnyValue(x => x.CanRedo));
 
-        service.NoticesChanged += () => Dispatcher.UIThread.Post(ShowNotices);
-        service.SeenCharactersChanged += () => Dispatcher.UIThread.Post(ShowCandidates);
+        service.NoticesChanged += () => OnUi.Post(ShowNotices);
+        service.SeenCharactersChanged += () => OnUi.Post(ShowCandidates);
     }
 
     public bool AutoRefreshEnabled

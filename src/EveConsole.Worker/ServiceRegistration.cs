@@ -20,6 +20,7 @@ public static class ServiceRegistration
 {
     public static IServiceCollection AddEveConsole(this IServiceCollection services)
     {
+        ReactiveStart.Ensure();   // some of the services below are ReactiveUI's, with or without a window
         AddDatabase(services);
         services.AddSingleton<DatabaseStartup>();
         services.AddSingleton<SignalRouter>();

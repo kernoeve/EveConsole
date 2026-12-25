@@ -223,7 +223,7 @@
                   PlaceholderText="{x:Static loc:WorklistText.HintType}" HorizontalAlignment="Stretch" Margin="0 0 2 0"
                   ToolTip.Tip="{x:Static loc:WorklistText.TipBuyHaulJobAndThe}"/>
         <TextBox  Grid.Column="2" Text="{Binding DescriptionFilter}" FontSize="11"
-                  Watermark="{x:Static loc:WorklistText.HintSearchTask}" Margin="0 0 2 0"/>
+                  PlaceholderText="{x:Static loc:WorklistText.HintSearchTask}" Margin="0 0 2 0"/>
         <ComboBox Grid.Column="3" ItemsSource="{Binding CharacterOptions}"
                   SelectedItem="{Binding CharacterFilter}" FontSize="11"
                   PlaceholderText="{x:Static loc:WorklistText.HintCharacter}" HorizontalAlignment="Stretch" Margin="0 0 2 0"/>
@@ -234,7 +234,7 @@
                   SelectedItem="{Binding DestFilter}" FontSize="11"
                   PlaceholderText="{x:Static loc:WorklistText.HintDestination}" HorizontalAlignment="Stretch" Margin="0 0 2 0"/>
         <TextBox  Grid.Column="6" Text="{Binding NoteFilter}" FontSize="11"
-                  Watermark="{x:Static loc:WorklistText.HintSearchNote}" Margin="0 0 2 0"
+                  PlaceholderText="{x:Static loc:WorklistText.HintSearchNote}" Margin="0 0 2 0"
                   ToolTip.Tip="{x:Static loc:WorklistText.TipSearchesTheDetailThe}"/>
         <Button   Grid.Column="7" Content="{x:Static loc:WorklistText.Clear}" Command="{Binding ClearFiltersCommand}"
                   IsVisible="{Binding HasFilters}"
@@ -1876,10 +1876,10 @@
               Margin="0 0 0 8">
           <TextBlock Grid.Column="0" Text="{x:Static loc:WorklistText.Completed}" VerticalAlignment="Center"
                      FontSize="11" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 8 0" />
-          <TextBox Grid.Column="1" Text="{Binding From}" Watermark="{x:Static loc:WorklistText.HintFromYyyyMmDd}"
+          <TextBox Grid.Column="1" Text="{Binding From}" PlaceholderText="{x:Static loc:WorklistText.HintFromYyyyMmDd}"
                    FontSize="11" MinWidth="120" Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                    BorderBrush="{DynamicResource BorderDefaultBrush}" />
-          <TextBox Grid.Column="2" Text="{Binding Thru}" Watermark="{x:Static loc:WorklistText.HintThruYyyyMmDd}"
+          <TextBox Grid.Column="2" Text="{Binding Thru}" PlaceholderText="{x:Static loc:WorklistText.HintThruYyyyMmDd}"
                    FontSize="11" MinWidth="120" Margin="6 0 0 0" Background="{DynamicResource SurfaceRaisedBrush}"
                    Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
 
@@ -2056,7 +2056,7 @@
                            AsyncPopulator="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                           FontSize="11" Watermark="{x:Static loc:WorklistText.HintTradeHub}"
+                           FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintTradeHub}"
                            ToolTip.Tip="{x:Static loc:WorklistText.TipWherePurchasesAreRaised}"/>
           <TextBlock Text="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.BuyWarning}"
                      IsVisible="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.HasBuyWarning}"
@@ -2095,13 +2095,13 @@
                            AsyncPopulator="{Binding LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                           FontSize="11" Watermark="{x:Static loc:WorklistText.HintStationOrStructure}"/>
+                           FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintStationOrStructure}"/>
           <ComboBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" FontSize="11"
                     ItemsSource="{Binding Characters}"
                     SelectedItem="{Binding SelectedCharacter}"
                     PlaceholderText="{x:Static loc:WorklistText.HintCharacter2}" HorizontalAlignment="Stretch"/>
           <TextBox Grid.Row="1" Grid.Column="2" Margin="0 0 8 0" FontSize="11"
-                   Text="{Binding Note}" Watermark="{x:Static loc:WorklistText.HintOptional}"/>
+                   Text="{Binding Note}" PlaceholderText="{x:Static loc:WorklistText.HintOptional}"/>
           <Button Grid.Row="1" Grid.Column="3" Content="{x:Static loc:WorklistText.Add}" Command="{Binding AddCommand}"
                   FontSize="11" Padding="10 4"/>
         </Grid>
@@ -2132,7 +2132,7 @@
             <DataGridTemplateColumn x:DataType="vm:MarketAltRow" Header="{x:Static loc:WorklistText.ColNote}" Width="220" SortMemberPath="Note" IsReadOnly="True" ClipboardContentBinding="{Binding Note}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:MarketAltRow">
-                  <TextBox Text="{Binding Note, Mode=TwoWay}" Watermark="{x:Static loc:WorklistText.HintOptional}"
+                  <TextBox Text="{Binding Note, Mode=TwoWay}" PlaceholderText="{x:Static loc:WorklistText.HintOptional}"
                            FontSize="10" Background="Transparent" BorderThickness="0"
                            Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                 </DataTemplate>
@@ -2187,7 +2187,7 @@
                            AsyncPopulator="{Binding LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                           FontSize="11" Watermark="{x:Static loc:WorklistText.HintTypeTwoCharacters}"
+                           FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}"
                            IsVisible="{Binding NeedsLocation}"/>
           <!-- A Build rule runs wherever the park assigns the job, so there is nothing to pick. -->
           <TextBlock Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" FontSize="10" Foreground="{DynamicResource TextDimBrush}"
@@ -2315,7 +2315,7 @@
                                      AsyncPopulator="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).RulesVm.LocationPopulator}"
                                      FilterMode="None" MinimumPrefixLength="2"
                                      MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                                     FontSize="10" Watermark="{x:Static loc:WorklistText.HintTypeTwoCharacters}"
+                                     FontSize="10" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}"
                                      VerticalAlignment="Center"/>
                     <TextBlock IsVisible="{Binding !NeedsLocation}" Text="{Binding LocationDisplay}"
                                FontSize="10" Foreground="{DynamicResource TextDimBrush}" VerticalAlignment="Center"/>
@@ -2363,7 +2363,7 @@
                            AsyncPopulator="{Binding LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                           FontSize="11" Watermark="{x:Static loc:WorklistText.HintNeedNotBeInThe}"/>
+                           FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintNeedNotBeInThe}"/>
           <CheckBox Grid.Row="1" Grid.Column="2" Content="{x:Static loc:WorklistText.AcceptsSurplus}" FontSize="11"
                     Margin="0 0 8 0" IsChecked="{Binding AcceptsSurplus}"
                     ToolTip.Tip="{x:Static loc:WorklistText.TipSpareStockOfThis}"/>
@@ -2425,7 +2425,7 @@
                                    AsyncPopulator="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).StationLevelsVm.LocationPopulator}"
                                    FilterMode="None" MinimumPrefixLength="2"
                                    MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                                   FontSize="10" Watermark="{x:Static loc:WorklistText.HintTypeTwoCharacters}"
+                                   FontSize="10" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}"
                                    VerticalAlignment="Center"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellEditingTemplate>
@@ -2493,7 +2493,7 @@
                            AsyncPopulator="{Binding LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                           FontSize="11" Watermark="{x:Static loc:WorklistText.HintTypeTwoCharacters}"/>
+                           FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}"/>
           <ComboBox Grid.Row="1" Grid.Column="2" Margin="0 0 8 0" FontSize="11"
                     ItemsSource="{Binding Characters}" SelectedItem="{Binding SelectedCharacter}"
                     HorizontalAlignment="Stretch"/>
@@ -2617,7 +2617,7 @@
                                    Minimum="0" Maximum="10000000" Increment="1000" FormatString="N0"
                                    ShowButtonSpinner="False" Width="120" FontSize="11"
                                    IsVisible="{Binding ShowsShip}"
-                                   Watermark="{x:Static loc:WorklistText.HintHullsOwnHold}"
+                                   PlaceholderText="{x:Static loc:WorklistText.HintHullsOwnHold}"
                                    ToolTip.Tip="{x:Static loc:WorklistText.TipHaulHold}"/>
 
                     <!-- A hauling service: the most one contract takes, a bigger trip split by it. -->
@@ -2627,7 +2627,7 @@
                                    Minimum="0" Maximum="100000000" Increment="10000" FormatString="N0"
                                    ShowButtonSpinner="False" Width="140" FontSize="11"
                                    IsVisible="{Binding ShowsContract}"
-                                   Watermark="{x:Static loc:WorklistText.HintContractDefault}"
+                                   PlaceholderText="{x:Static loc:WorklistText.HintContractDefault}"
                                    ToolTip.Tip="{x:Static loc:WorklistText.TipHaulContract}"/>
                   </Grid>
 
@@ -2848,7 +2848,7 @@
                            AsyncPopulator="{Binding ScopePlacePopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                           FontSize="11" Watermark="{x:Static loc:WorklistText.HintTypeTwoCharacters}">
+                           FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintTypeTwoCharacters}">
             <AutoCompleteBox.ItemTemplate>
               <DataTemplate x:DataType="vm:ScopePlaceOption">
                 <!-- A system's region beside it, as every system picker shows it. -->
@@ -2875,7 +2875,7 @@
                              AsyncPopulator="{Binding LocationPopulator}"
                              FilterMode="None" MinimumPrefixLength="2"
                              MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                             FontSize="11" Watermark="{x:Static loc:WorklistText.HintJitaAmarr}"
+                             FontSize="11" PlaceholderText="{x:Static loc:WorklistText.HintJitaAmarr}"
                              ToolTip.Tip="{x:Static loc:WorklistText.TipTradeHubsYouImport}"/>
             <Button Content="{x:Static loc:WorklistText.Add}" Command="{Binding AddScopeStationCommand}" FontSize="11" Padding="10 4"/>
           </StackPanel>
@@ -2920,7 +2920,7 @@
                       ItemsSource="{Binding Characters}" SelectedItem="{Binding SelectedCharacter}"
                       PlaceholderText="{x:Static loc:WorklistText.HintCharacter2}" HorizontalAlignment="Stretch"/>
             <TextBox Grid.Row="1" Grid.Column="2" Margin="0 0 8 0" FontSize="11"
-                     Text="{Binding Note}" Watermark="{x:Static loc:WorklistText.HintOptional}"/>
+                     Text="{Binding Note}" PlaceholderText="{x:Static loc:WorklistText.HintOptional}"/>
             <Button Grid.Row="1" Grid.Column="3" Content="{x:Static loc:WorklistText.Add}" Command="{Binding AddCommand}"
                     FontSize="11" Padding="10 4"/>
           </Grid>
@@ -2950,7 +2950,7 @@
               <DataGridTemplateColumn x:DataType="vm:CorpAltRow" Header="{x:Static loc:WorklistText.ColNote}" Width="220" SortMemberPath="Note" IsReadOnly="True" ClipboardContentBinding="{Binding Note}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:CorpAltRow">
-                    <TextBox Text="{Binding Note, Mode=TwoWay}" Watermark="{x:Static loc:WorklistText.HintOptional}"
+                    <TextBox Text="{Binding Note, Mode=TwoWay}" PlaceholderText="{x:Static loc:WorklistText.HintOptional}"
                              FontSize="10" Background="Transparent" BorderThickness="0"
                              Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center"/>
                   </DataTemplate>

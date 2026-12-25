@@ -83,7 +83,7 @@
                            ValueMemberBinding="{Binding DisplayName, DataType=svc:StationOption}"
                            ItemFilter="{Binding StationFilter}"
                            MinimumPrefixLength="0"
-                           Watermark="{x:Static loc:MarketText.HintTypeToFilter}"
+                           PlaceholderText="{x:Static loc:MarketText.HintTypeToFilter}"
                            Width="220" FontSize="12"
                            Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
             <AutoCompleteBox.ItemTemplate>
@@ -100,7 +100,7 @@
                            ValueMemberBinding="{Binding DisplayName, DataType=svc:StationOption}"
                            ItemFilter="{Binding StationFilter}"
                            MinimumPrefixLength="0"
-                           Watermark="{x:Static loc:MarketText.HintTypeToFilter}"
+                           PlaceholderText="{x:Static loc:MarketText.HintTypeToFilter}"
                            Width="220" FontSize="12"
                            Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
             <AutoCompleteBox.ItemTemplate>
@@ -113,32 +113,32 @@
           <TextBlock Text="{x:Static loc:MarketText.CargoM}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
                      VerticalAlignment="Center" />
           <TextBox Text="{Binding CargoM3}" Width="90" FontSize="12"
-                   Watermark="{x:Static loc:MarketText.HintNoLimit}"
+                   PlaceholderText="{x:Static loc:MarketText.HintNoLimit}"
                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
 
           <TextBlock Text="{x:Static loc:MarketText.IskCap}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
                      VerticalAlignment="Center" />
           <TextBox Text="{Binding IskCap}" Width="110" FontSize="12"
-                   Watermark="{x:Static loc:MarketText.HintNoLimit}"
+                   PlaceholderText="{x:Static loc:MarketText.HintNoLimit}"
                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
 
           <TextBlock Text="{x:Static loc:MarketText.Min30dIskVol}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
                      VerticalAlignment="Center" />
           <TextBox Text="{Binding MinIskVolume}" Width="110" FontSize="12"
-                   Watermark="{x:Static loc:MarketText.HintNoFilter}"
+                   PlaceholderText="{x:Static loc:MarketText.HintNoFilter}"
                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
 
           <TextBlock Text="{x:Static loc:MarketText.Min30dUnitVol}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
                      VerticalAlignment="Center" />
           <TextBox Text="{Binding MinUnitVolume}" Width="110" FontSize="12"
-                   Watermark="{x:Static loc:MarketText.HintNoFilter}"
+                   PlaceholderText="{x:Static loc:MarketText.HintNoFilter}"
                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
 
           <!-- Each buy capped at what the destination sold in this many days; empty for no cap. -->
           <TextBlock Text="{x:Static loc:MarketText.CapDaysLabel}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
                      VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:MarketText.TipCapDays}" />
           <TextBox Text="{Binding CapDays}" Width="70" FontSize="12"
-                   Watermark="{x:Static loc:MarketText.HintNoLimit}" ToolTip.Tip="{x:Static loc:MarketText.TipCapDays}"
+                   PlaceholderText="{x:Static loc:MarketText.HintNoLimit}" ToolTip.Tip="{x:Static loc:MarketText.TipCapDays}"
                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
 
         </StackPanel>
@@ -188,7 +188,7 @@
         <TextBlock Text="{x:Static loc:CommonText.ItemNameFilterLabel}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
                    VerticalAlignment="Center" />
         <TextBox Text="{Binding NameFilter.Text}" Width="260" FontSize="12"
-                 Watermark="{x:Static loc:CommonText.ItemNameFilterHint}"
+                 PlaceholderText="{x:Static loc:CommonText.ItemNameFilterHint}"
                  ToolTip.Tip="{x:Static loc:CommonText.TipItemNameFilter}"
                  Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
         <TextBlock Text="{Binding NameFilter.Shown}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"

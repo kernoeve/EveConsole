@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Text;
 using Avalonia.Media;
-using Avalonia.Threading;
 using EveConsole.Models;
 using EveConsole.Services;
 using Avalonia.Media.Imaging;
@@ -456,7 +455,7 @@ public sealed class ItemValuationViewModel : ReactiveObject
             // are waited for first: text that differs from the pick's makes the box drop the pick.
             await SdeNames.EnsureLoadedAsync();
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 SelectedStation = stations.FirstOrDefault(s => s.LocationId == savedId) ?? (stations is [var first, ..] ? first : null);
                 StationText     = SelectedStation?.DisplayName ?? "";
@@ -471,7 +470,7 @@ public sealed class ItemValuationViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => Status = string.Format(AssetsText.ErrLoadStations, ex.Message));
+            await OnUi.InvokeAsync(() => Status = string.Format(AssetsText.ErrLoadStations, ex.Message));
         }
     }
 
@@ -496,15 +495,15 @@ public sealed class ItemValuationViewModel : ReactiveObject
             var reprocess = SelectedTarget?.Reprocess ?? false;
             var valuation = await Task.Run(() => _service.ValueAsync(text, station, compare, basis, reprocess));
             await SdeNames.EnsureLoadedAsync();   // the rows keep the names they are built with
-            await Dispatcher.UIThread.InvokeAsync(() => Present(valuation));
+            await OnUi.InvokeAsync(() => Present(valuation));
         }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => Status = string.Format(AssetsText.ErrAppraisalFailed, ex.Message));
+            await OnUi.InvokeAsync(() => Status = string.Format(AssetsText.ErrAppraisalFailed, ex.Message));
         }
         finally
         {
-            await Dispatcher.UIThread.InvokeAsync(() => IsBusy = false);
+            await OnUi.InvokeAsync(() => IsBusy = false);
         }
         if (_appraiseAgain) { _appraiseAgain = false; await AppraiseAsync(); }
     }
@@ -558,7 +557,7 @@ public sealed class ItemValuationViewModel : ReactiveObject
             {
                 var bmp = await ItemIcons.GetAsync(group.Key, group.First().Blueprint);
                 if (bmp is null) return;
-                await Dispatcher.UIThread.InvokeAsync(() =>
+                await OnUi.InvokeAsync(() =>
                 {
                     foreach (var r in group)                     r.Icon = bmp;
                     foreach (var c in compareByType[group.Key])  c.Icon = bmp;
@@ -567,7 +566,7 @@ public sealed class ItemValuationViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => Status = AppErrorLogger.Line("Item icons", ex));
+            await OnUi.InvokeAsync(() => Status = AppErrorLogger.Line("Item icons", ex));
         }
     }
 

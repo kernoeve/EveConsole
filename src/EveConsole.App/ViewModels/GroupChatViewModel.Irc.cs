@@ -1,5 +1,4 @@
 using System.Globalization;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -47,21 +46,21 @@ public sealed partial class GroupChatViewModel
             // its count: the same words refused again must show again.
             var (refusal, count) = (session.LastRefusal, session.RefusalCount);
             if (refusal.Length > 0 && _refusalsShown.GetValueOrDefault(session.Server.Id) != count)
-                Dispatcher.UIThread.Post(() =>
+                OnUi.Post(() =>
                 {
                     _refusalsShown[session.Server.Id] = count;
                     if (SelectedRow is { IsIrc: true } open && open.ServerId == session.Server.Id) StatusText = refusal;
                 });
         };
         _irc.UnreadChanged += QueueRefresh;
-        _irc.MessageStored += m => Dispatcher.UIThread.Post(() => { OnIrcMessage(m); RaiseIrcPanelLine(m); });
-        _irc.AlertArrived += m => Dispatcher.UIThread.Post(() => OnIrcAlert(m));
-        _irc.ReactionsChanged += (server, conversation) => Dispatcher.UIThread.Post(() =>
+        _irc.MessageStored += m => OnUi.Post(() => { OnIrcMessage(m); RaiseIrcPanelLine(m); });
+        _irc.AlertArrived += m => OnUi.Post(() => OnIrcAlert(m));
+        _irc.ReactionsChanged += (server, conversation) => OnUi.Post(() =>
         {
             if (SelectedRow is { IsIrc: true, IsRoom: true } row && row.ServerId == server && row.Key == conversation) _ = IrcLoadReactionsAsync(row);
         });
         // A message taken back: the channel open shows it so.
-        _irc.MessagesChanged += (server, conversation) => Dispatcher.UIThread.Post(() =>
+        _irc.MessagesChanged += (server, conversation) => OnUi.Post(() =>
         {
             if (SelectedRow is { IsIrc: true, IsRoom: true } row && row.ServerId == server && row.Key == conversation) _ = OpenSelectedAsync();
         });

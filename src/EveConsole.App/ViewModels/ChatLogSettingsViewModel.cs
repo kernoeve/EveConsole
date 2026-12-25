@@ -367,7 +367,7 @@ public class ChatLogSettingsViewModel : ReactiveObject
             }
             catch (Exception ex) { text = string.Format(SettingsText.LogsCountFailed, ex.Message); }
 
-            Avalonia.Threading.Dispatcher.UIThread.Post(() => EstimateText = text);
+            OnUi.Post(() => EstimateText = text);
         });
     }
 

@@ -1,10 +1,11 @@
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using Avalonia.Threading;
 using Avalonia.Interactivity;
 using EveConsole.ViewModels;
 using ReactiveUI;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -77,7 +78,7 @@ public partial class AgentPanel : ReactiveUserControl<AgentPanelViewModel>
 
     private void ScrollToBottom()
     {
-        Dispatcher.UIThread.Post(() =>
+        OnUi.Post(() =>
         {
             MessageScroller.ScrollToEnd();
             if (FocusesInput) InputBox.Focus();

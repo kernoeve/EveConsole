@@ -8,6 +8,7 @@ using Avalonia.Media;
 using EveConsole.Localization;
 using EveConsole.Services.ClientLayouts;
 using EveConsole.ViewModels;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -315,7 +316,7 @@ public partial class ClientPanelWindow : Window
             AfterNavigate = () =>
             {
                 line?.PutAway();
-                Avalonia.Threading.Dispatcher.UIThread.Post(main.BringForwardLastOpened, Avalonia.Threading.DispatcherPriority.Background);
+                OnUi.Post(main.BringForwardLastOpened, Avalonia.Threading.DispatcherPriority.Background);
             },
             OpenInTool = id =>
             {

@@ -197,7 +197,7 @@
                         <Grid ColumnDefinitions="*,Auto" ColumnSpacing="6">
                           <AutoCompleteBox Grid.Column="0" ItemsSource="{Binding Candidates}"
                                            Text="{Binding NewName}" FilterMode="ContainsOrdinal"
-                                           Watermark="{x:Static loc:ClientLayoutsText.AddCharacterHint}">
+                                           PlaceholderText="{x:Static loc:ClientLayoutsText.AddCharacterHint}">
                             <AutoCompleteBox.KeyBindings>
                               <KeyBinding Gesture="Enter" Command="{Binding AddCommand}" />
                             </AutoCompleteBox.KeyBindings>

@@ -8,6 +8,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using SkiaSharp;
 
+EveConsole.Services.ReactiveStart.Ensure();   // no window here to do it
+
 // ─────────────────────────────────────────────────────────────────────────────
 //  Slack rich format check
 //

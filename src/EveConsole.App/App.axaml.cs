@@ -46,7 +46,7 @@ public class App : Application
     {
         // Before anything a service does can reach for the screen.
         UiThread.Use(
-            (action, background) => Dispatcher.UIThread.Post(action, background ? DispatcherPriority.Background : DispatcherPriority.Default),
+            (action, background) => OnUi.Post(action, background ? DispatcherPriority.Background : DispatcherPriority.Default),
             Dispatcher.UIThread.CheckAccess);
         EntityNavigator.Instance.OpenUrl = ExternalLinks.Open;
 
@@ -147,7 +147,7 @@ public class App : Application
 
         p.Report((88, ShellText.SplashStartingServices));
         await host.StartAsync();
-        Dispatcher.UIThread.Post(() => _mumbleOverlay = new MumbleOverlayController(mainVm.MumbleVm));
+        OnUi.Post(() => _mumbleOverlay = new MumbleOverlayController(mainVm.MumbleVm));
 
         // Bounded: the Overview reads a lot, and on a large database or a slow disk it must not be
         // able to hold the window shut indefinitely. Past the cap it keeps loading behind a window
@@ -203,8 +203,8 @@ public class App : Application
 
         // Installed here, before any view model exists: ObserveOn captures the scheduler when a
         // subscription is created, so anything wired earlier would never be measured.
-        ReactiveUI.RxApp.MainThreadScheduler =
-            new TimedMainThreadScheduler(ReactiveUI.RxApp.MainThreadScheduler, errorLogger);
+        ReactiveUI.RxSchedulers.MainThreadScheduler =
+            new TimedMainThreadScheduler(ReactiveUI.RxSchedulers.MainThreadScheduler, errorLogger);
 
         // The one that can actually prevent a crash. AppDomain.UnhandledException below only
         // observes — the process still dies. An async void event handler that throws posts to

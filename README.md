@@ -252,7 +252,7 @@ Keep in mind this application is still very green.  You are free to play around 
 
 ## Tech stack
 
-- [Avalonia UI](https://avaloniaui.net/) 11 (cross-platform XAML UI framework) — Windows, Linux and macOS, `net10.0`
+- [Avalonia UI](https://avaloniaui.net/) 12 (cross-platform XAML UI framework) — Windows, Linux and macOS, `net10.0`
 - .NET 10, [ReactiveUI](https://www.reactiveui.net/) (MVVM)
 - EF Core 10, with SQLite for local persistence or PostgreSQL for a shared one
 - [LiveChartsCore](https://livecharts.dev/) for charts

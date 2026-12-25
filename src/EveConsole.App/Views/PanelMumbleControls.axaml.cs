@@ -2,12 +2,12 @@ using System.Collections.Specialized;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EveConsole.Localization;
 using EveConsole.Services.ClientLayouts;
 using EveConsole.Services.Mumble;
 using EveConsole.ViewModels;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -95,7 +95,7 @@ public partial class PanelMumbleControl : UserControl
 
     private void OnSessionChanged(MumbleSession session)
     {
-        if (session.Server.Id == _serverId) Dispatcher.UIThread.Post(FindColumn);
+        if (session.Server.Id == _serverId) OnUi.Post(FindColumn);
     }
 
     /// <summary>A server has a column only while connected, and a new one after every reconnect.</summary>
@@ -162,7 +162,7 @@ public partial class PanelMumbleControl : UserControl
         _popup.Show(_column.Talking, this);
     }
 
-    private void OnPersonMenu(object? sender, Avalonia.Controls.ContextRequestedEventArgs e)
+    private void OnPersonMenu(object? sender, Avalonia.Input.ContextRequestedEventArgs e)
     {
         if (sender is not Control { DataContext: MumbleOverlayLine line }) return;
         e.Handled = true;

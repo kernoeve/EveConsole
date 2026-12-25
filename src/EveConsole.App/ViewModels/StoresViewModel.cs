@@ -7,7 +7,6 @@ using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.WebStore;
@@ -387,7 +386,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
         try
         {
             var postings = await _stores.PostingsAsync();
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 PostingOptions.Clear();
                 foreach (var p in postings) PostingOptions.Add(new PostingOption(p.Id, p.Name));
@@ -602,7 +601,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
             if (await _stores.ReplaceListingsAsync(storeId, listings) is not { } store) return;
 
             if (SelectedStore is StoreRowVm row && row.Id == storeId)
-                await Dispatcher.UIThread.InvokeAsync(() => row.Refresh(store));
+                await OnUi.InvokeAsync(() => row.Refresh(store));
 
             // The site shows a new tab on the next call, not the next interval.
             _webSync.Nudge();
@@ -642,7 +641,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
 
         // A box showing the stock message, because the store has none of its own saved, shows it
         // in the new language — set straight on the field, so it is still not saved as the store's.
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             if (!_usageIsStock || !ReferenceEquals(SelectedStore, row)) return;
             _customUsage = DefaultUsageText();
@@ -725,7 +724,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
                 ? string.Format(SalesText.PriceListTooLong, size.Bytes, size.Limit, size.Over, size.Parts)
                 : string.Format(SalesText.PriceListFits, size.Bytes, size.Limit, size.Limit - size.Bytes);
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 PostingSizeText = text;
                 PostingSplits   = size.Splits;
@@ -737,7 +736,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
             Clear();
         }
 
-        void Clear() => Dispatcher.UIThread.Post(() =>
+        void Clear() => OnUi.Post(() =>
         {
             PostingSizeText = "";
             PostingSplits   = false;
@@ -839,7 +838,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
         try
         {
             var names = await _stores.UsageNamesAsync(language);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 _usageNames         = names;
                 _usageNamesLanguage = language;
@@ -1164,7 +1163,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
                 try { preview = new Bitmap(new MemoryStream(asset.Bytes)); }
                 catch (Exception ex) { _errorLogger.Log(nameof(StoresViewModel), "banner preview", ex); }
             }
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (SelectedStore?.Id != storeId) return;
                 HasWebBanner     = asset is not null;
@@ -1281,7 +1280,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
     {
         var secret = WebStoreSigner.NewSecret();
         await SaveAsync(s => s.WebSecret = secret);
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             WebSecret = secret;
             Status    = SalesText.WebSecretGenerated;
@@ -1536,7 +1535,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
         if (_webEveClientId.Trim().Length == 0 || _webEveClientSecret.Trim().Length == 0) return;
         if (!AppConfig.HasCloudflareToken || CloudflareAccount is null) return;
         var r = await _deploy.PutEveKeysAsync(row.Id);
-        await Dispatcher.UIThread.InvokeAsync(() => DeployStatusText = r.Text);
+        await OnUi.InvokeAsync(() => DeployStatusText = r.Text);
         await ProbeSiteSsoAsync(row.Id, force: true);
     }
 
@@ -1607,7 +1606,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
 
     }
 
-    private void SetSiteSso(string text, bool? good) => Dispatcher.UIThread.Post(() =>
+    private void SetSiteSso(string text, bool? good) => OnUi.Post(() =>
     {
         WebSiteSsoText = text;
         WebSiteSsoGood = good == true;
@@ -1800,7 +1799,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
 
             var keepId = SelectedStore?.Id;
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 ListSync.Sync(CharacterOptions, chars.Select(c => new CharacterOption(c.Id, c.Name)).ToList(), c => c.Id);
 
@@ -1842,7 +1841,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
         try
         {
             var chars = await SignedInCharactersAsync();
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
                 ListSync.Sync(CharacterOptions, chars.Select(c => new CharacterOption(c.Id, c.Name)).ToList(), c => c.Id));
         }
         catch (Exception ex) { _errorLogger.Log(nameof(StoresViewModel), nameof(RefreshCharacterOptionsAsync), ex); }
@@ -1859,7 +1858,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
     {
         if (SelectedStore is not StoreRowVm row)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => { Mails.Clear(); Senders.Clear(); });
+            await OnUi.InvokeAsync(() => { Mails.Clear(); Senders.Clear(); });
             return;
         }
 
@@ -1898,7 +1897,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
                     o, details.TypeNames.GetValueOrDefault(o.TypeId, "")))
                 .ToList();
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 Mails.Clear();
                 foreach (var m in details.Mails) Mails.Add(new StoreMailRowVm(m));
@@ -2050,7 +2049,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
 
             // The list shows the name and whether it is open, so it has to follow — in place, so
             // the row the user is editing stays the row that is selected.
-            await Dispatcher.UIThread.InvokeAsync(() => row.Refresh(store));
+            await OnUi.InvokeAsync(() => row.Refresh(store));
 
             // A web setting changed: the site should show it on the next call, not the next
             // interval. Only the lease holder's loop is listening, which is the point.
@@ -2068,7 +2067,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
         var id = await _stores.AddAsync(SalesText.NewStoreName);
 
         await LoadAsync();
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
             SelectedStore = Stores.FirstOrDefault(s => s.Id == id));
     }
 
@@ -2174,7 +2173,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
                 return;
             }
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 SenderName  = "";
                 SenderMatch = null;

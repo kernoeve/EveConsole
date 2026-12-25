@@ -48,7 +48,7 @@
                  Foreground="{DynamicResource BadBrush}" />
       <Grid ColumnDefinitions="*,Auto" Margin="6 4">
         <TextBox x:Name="DraftBox" Text="{Binding Draft}" AcceptsReturn="False" TextWrapping="Wrap" MaxHeight="90" FontSize="12"
-                 Watermark="{x:Static loc:JabberText.MessageHint}" />
+                 PlaceholderText="{x:Static loc:JabberText.MessageHint}" />
         <Button Grid.Column="1" Content="{x:Static loc:JabberText.Send}" Command="{Binding SendCommand}" Margin="6 0 0 0"
                 VerticalAlignment="Bottom" FontSize="12" />
       </Grid>

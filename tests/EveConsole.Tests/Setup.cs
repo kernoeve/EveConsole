@@ -20,5 +20,6 @@ internal static class Setup
         var english = CultureInfo.GetCultureInfo("en-US");
         CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = english;
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = english;
+        ReactiveStart.Ensure();
     }
 }

@@ -1,9 +1,11 @@
 // The Linux desktop's own code, which no other check reaches (they run with made-up sound devices, and none has an X
-// server): the sound server's device list, X errors handed on to the handler before ours, and talk keys.
+// server): the sound server's device list, X errors handed on to the handler before ours, talk keys,
+// and where KDE's panels are drawn.
 //
 // Runs anywhere; the parts that need Linux are skipped elsewhere. The X parts run on a display of their own: an Xvfb
 // this check starts and stops, never the desktop it is run from, so no key it presses reaches anyone's windows.
 //
+//   --require-dbus          no dbus-daemon is a failure, not a skip (CI has it)
 //   --require-x             no Xvfb is a failure, not a skip (CI installs it)
 //   --require-sound-server  no sound server (pactl, ALSA's pulse plugin) is a failure, not a skip (CI starts one)
 using System.Diagnostics;
@@ -11,6 +13,7 @@ using System.Runtime.InteropServices;
 using EveConsole.Services;
 using EveConsole.Services.ClientLayouts;
 using EveConsole.Services.Mumble;
+using EveConsole.Tools.LinuxDesktopCheck;
 using PortAudioSharp;
 
 var requireX = args.Contains("--require-x");
@@ -118,6 +121,28 @@ if (OperatingSystem.IsLinux())
         Check("sound server: both get sound", firstCount() > 0 && secondCount() > 0, $"{firstCount()} and {secondCount()} buffers");
         PortAudioHost.Close(ref first, abort: true);
         PortAudioHost.Close(ref second, abort: true);
+    }
+}
+
+// ── KDE's panels, asked over a D-Bus of this check's own ─────────────────────────────────────────────────
+if (OperatingSystem.IsLinux())
+{
+    using var kde = await KdeDesktop.StartAsync();
+    if (kde is null)
+    {
+        if (args.Contains("--require-dbus")) Check("KDE panels: a D-Bus to ask over (dbus-daemon)", false);
+        else Console.WriteLine("D-Bus: no dbus-daemon here; skipped. --require-dbus makes it a failure.");
+    }
+    else
+    {
+        KdePanels.BusForChecks = kde.Address;
+        await KdePanels.RefreshIfStaleAsync(CancellationToken.None);
+        var screen = new LayoutRect(0, 0, 1920, 1080);
+        var trimmed = KdePanels.Trim(screen, new LayoutRect(0, 0, 1920, 1036));
+        Check("KDE panels: a floating panel ends the work area where it is drawn", trimmed.Bottom == 1028,
+              $"{trimmed.Bottom}, after {string.Join(", ", kde.Asked)}");
+        Check("KDE panels: KWin's script is unloaded again", kde.Asked is [.., "unloadScript"], string.Join(", ", kde.Asked));
+        KdePanels.BusForChecks = null;
     }
 }
 

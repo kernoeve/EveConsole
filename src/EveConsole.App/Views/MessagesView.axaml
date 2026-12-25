@@ -36,7 +36,7 @@
         <StackPanel Spacing="6" IsVisible="{Binding ShowSaved}">
           <Button Content="{x:Static loc:MessagesText.NewConversation}" Command="{Binding NewConversationCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" FontSize="12" />
           <TextBlock Text="{x:Static loc:MessagesText.AllConversations}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
-          <TextBox Text="{Binding Search}" Watermark="{x:Static loc:MessagesText.SearchHint}" FontSize="11" />
+          <TextBox Text="{Binding Search}" PlaceholderText="{x:Static loc:MessagesText.SearchHint}" FontSize="11" />
         </StackPanel>
 
         <StackPanel Spacing="6" IsVisible="{Binding IsFinding}">
@@ -44,7 +44,7 @@
             <TextBlock Text="{x:Static loc:MessagesText.NewConversation}" FontSize="13" FontWeight="SemiBold" VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
             <Button Grid.Column="1" Content="{x:Static loc:JabberText.Cancel}" Command="{Binding CancelNewConversationCommand}" FontSize="11" />
           </Grid>
-          <TextBox x:Name="FindBox" Text="{Binding FindWords}" Watermark="{x:Static loc:MessagesText.FindHint}" FontSize="11" />
+          <TextBox x:Name="FindBox" Text="{Binding FindWords}" PlaceholderText="{x:Static loc:MessagesText.FindHint}" FontSize="11" />
           <TextBlock Text="{Binding FindNote}" IsVisible="{Binding HasFindNote}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
         </StackPanel>
       </StackPanel>
@@ -225,7 +225,7 @@
             </Grid>
           </Border>
           <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="10 6">
-            <TextBox x:Name="DraftBox" Text="{Binding Draft}" IsEnabled="{Binding CanSend}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" Watermark="{x:Static loc:JabberText.MessageHint}" />
+            <TextBox x:Name="DraftBox" Text="{Binding Draft}" IsEnabled="{Binding CanSend}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" PlaceholderText="{x:Static loc:JabberText.MessageHint}" />
             <views:EmoteButton x:Name="EmoteBox" Grid.Column="1" Emotes="{Binding Emotes}" IsEnabled="{Binding CanSend}" Margin="4 0 0 0" VerticalAlignment="Bottom" />
             <Button Grid.Column="2" Content="{x:Static loc:JabberText.AttachFile}" Click="OnAttach" IsVisible="{Binding CanAttach}" IsEnabled="{Binding !IsSendingFile}" ToolTip.Tip="{x:Static loc:JabberText.AttachTip}" Margin="8 0 0 0" VerticalAlignment="Bottom" />
             <Button Grid.Column="3" Content="{x:Static loc:JabberText.Send}" Command="{Binding SendCommand}" Margin="8 0 0 0" VerticalAlignment="Bottom" />

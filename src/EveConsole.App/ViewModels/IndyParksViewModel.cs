@@ -1,5 +1,4 @@
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Reactive;
@@ -82,7 +81,7 @@ public class RigSlotVm : ReactiveObject
                 var bmp = t.Result;
                 // ⚠️ Guard against a stale load. The dropdown can change while this is in flight,
                 // and a slower response must not paint over the newer selection.
-                Dispatcher.UIThread.Post(() => { if (_selected?.TypeId == id) Icon = bmp; });
+                OnUi.Post(() => { if (_selected?.TypeId == id) Icon = bmp; });
             }, TaskScheduler.Default);
     }
 
@@ -796,7 +795,7 @@ public class IndyParksViewModel : ReactiveObject
         // First: a park on screen offers them.
         await LoadFittingOptionsAsync();
         var parks = await _store.ListAsync();
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             Parks.Clear();
             foreach (var p in parks)
@@ -811,7 +810,7 @@ public class IndyParksViewModel : ReactiveObject
         var park = await _store.AddAsync(IndustryText.DefaultParkName);
 
         var item = new IndyParkListItem(park.Id, park.Name, park.IsDefault);
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             Parks.Add(item);
             SelectedPark = item;
@@ -840,7 +839,7 @@ public class IndyParksViewModel : ReactiveObject
 
         await _store.DeleteAsync(id, heir?.Id);
 
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             var item = Parks.FirstOrDefault(p => p.Id == id);
             if (item is not null) Parks.Remove(item);
@@ -859,7 +858,7 @@ public class IndyParksViewModel : ReactiveObject
 
         if (!await _store.SetDefaultAsync(id)) return;
 
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             foreach (var item in Parks)
                 item.IsDefault = item.Id == id;
@@ -885,7 +884,7 @@ public class IndyParksViewModel : ReactiveObject
 
         if (parkId is null)
         {
-            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (seq != Volatile.Read(ref _parkLoadSeq)) return;
                 _suppressSave = true;
@@ -908,7 +907,7 @@ public class IndyParksViewModel : ReactiveObject
         if (detail is null) return;
         var park = detail.Park;
 
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             // A park clicked since this load began has its own load coming; this one is stale.
             if (seq != Volatile.Read(ref _parkLoadSeq)) return;
@@ -979,7 +978,7 @@ public class IndyParksViewModel : ReactiveObject
         var text = name?.Trim() ?? "";
         var hit  = await _store.FindSystemAsync(text);
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             // ⚠️ The box may have moved on while this was being looked up; an answer for older
             // text must not lock the class for newer.
@@ -1159,7 +1158,7 @@ public class IndyParksViewModel : ReactiveObject
     private async Task SaveParkNameAsync(int id, string name)
     {
         if (!await _store.RenameAsync(id, name)) return;
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             if (Parks.FirstOrDefault(p => p.Id == id) is { } item)
                 item.Name = name;
@@ -1363,7 +1362,7 @@ public class IndyParksViewModel : ReactiveObject
             SecurityClass    = "nullsec",
         });
 
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             var vm = BuildStructureVm(s);
             var rigs = GetRigsForType(s.StructureTypeKey);
@@ -1388,7 +1387,7 @@ public class IndyParksViewModel : ReactiveObject
 
         bool wasDefault = vm.IsDefaultFacility;
 
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             Structures.Remove(vm);
             foreach (var a in Assignments)
@@ -1404,7 +1403,7 @@ public class IndyParksViewModel : ReactiveObject
         {
             var successor = Structures.FirstOrDefault();
             if (successor is not null)
-                await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(
+                await OnUi.InvokeAsync(
                     () => successor.IsDefaultFacility = true);
             else
                 await _store.SetDefaultStructureAsync(vm.ParkId, null);
@@ -1539,12 +1538,12 @@ public class IndyParksViewModel : ReactiveObject
     {
         if (text.Length < 2)
         {
-            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => ItemSearchResults.Clear());
+            await OnUi.InvokeAsync(() => ItemSearchResults.Clear());
             return;
         }
         var results = await _gameData.FindItemsAsync(text, ItemsOffered.Any, limit: 200);
 
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             ItemSearchResults.Clear();
             foreach (var r in results) ItemSearchResults.Add(new ItemSearchResult(r.TypeId, r.Name));
@@ -1558,7 +1557,7 @@ public class IndyParksViewModel : ReactiveObject
 
         var entity = await _store.AddExceptionAsync(_selectedPark.Id, item.TypeId, item.Name);
 
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             IReadOnlyList<StructureVm?> options = [null, .. Structures.Cast<StructureVm?>()];
             var vm = new ItemExceptionVm(entity.Id, entity.TypeId, entity.TypeName) { StructureOptions = options };
@@ -1573,7 +1572,7 @@ public class IndyParksViewModel : ReactiveObject
     private async Task RemoveItemExceptionAsync(ItemExceptionVm vm)
     {
         await _store.DeleteExceptionAsync(vm.Id);
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => ItemExceptions.Remove(vm));
+        await OnUi.InvokeAsync(() => ItemExceptions.Remove(vm));
     }
 
     private async Task SaveItemExceptionAsync(ItemExceptionVm vm)
@@ -1611,7 +1610,7 @@ public class IndyParksViewModel : ReactiveObject
             await _polling.Structures.ResolveNowAsync(imported.NewFacilityIds);
 
         var item = new IndyParkListItem(imported.Park.Id, imported.Park.Name, imported.Park.IsDefault);
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             Parks.Add(item);
             SelectedPark = item;

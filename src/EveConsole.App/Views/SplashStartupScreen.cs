@@ -1,5 +1,4 @@
 using Avalonia.Controls;
-using Avalonia.Threading;
 using EveConsole.Hosting;
 using EveConsole.Localization;
 using EveConsole.Services;
@@ -20,7 +19,7 @@ public sealed class SplashStartupScreen(SplashWindow splash) : IStartupScreen
     public IProgress<(double Pct, string Status)> Progress { get; } =
         new Progress<(double Pct, string Status)>(r => splash.ReportProgress(r.Pct, r.Status));
 
-    public Task<bool> PasswordUnreadableAsync(SecretUnreadable why) => OnUi(async () =>
+    public Task<bool> PasswordUnreadableAsync(SecretUnreadable why) => OnUi.InvokeAsync(async () =>
     {
         var ask = new DatabasePasswordDialog(why);
         await ask.ShowDialog(splash);
@@ -32,7 +31,7 @@ public sealed class SplashStartupScreen(SplashWindow splash) : IStartupScreen
     /// same folder as the problem, and the app that would offer it is the app that will not start. Small red text behind
     /// a stalled splash tells the user their data is gone; this tells them where it went and what can be done about it.
     /// </summary>
-    public Task<bool> RecoverDatabaseAsync(string path, string? error) => OnUi(async () =>
+    public Task<bool> RecoverDatabaseAsync(string path, string? error) => OnUi.InvokeAsync(async () =>
     {
         splash.ReportProgress(0, ShellText.SplashWaitingDatabase);
         var recovery = new DatabaseRecoveryDialog(path, error ?? ShellText.RecoveryReasonUnknown);
@@ -40,7 +39,7 @@ public sealed class SplashStartupScreen(SplashWindow splash) : IStartupScreen
         return recovery.Choice != DatabaseRecoveryChoice.Quit;
     });
 
-    public Task<bool> ConfirmUpgradeAsync(string? from, string where) => OnUi(() =>
+    public Task<bool> ConfirmUpgradeAsync(string? from, string where) => OnUi.InvokeAsync(() =>
         new ConfirmDialog(
             string.Format(ShellText.UpgradeDatabaseQuestion, from ?? ShellText.DatabaseVersionUnrecorded, AppVersion.Number, where),
             title: ShellText.UpgradeDatabaseTitle).ShowDialog<bool>(splash));
@@ -74,12 +73,10 @@ public sealed class SplashStartupScreen(SplashWindow splash) : IStartupScreen
             + (backup is null ? "" : "\n\n" + string.Format(ShellText.UpgradeFailedBackup, backup))));
 
     /// <summary>The last thing this start says. The dialogs are made on the UI thread, as every window must be.</summary>
-    private Task SayAsync(Func<Window> dialog) => OnUi(async () =>
+    private Task SayAsync(Func<Window> dialog) => OnUi.InvokeAsync(async () =>
     {
         splash.ReportProgress(0, ShellText.SplashStoppingMismatch);
         await dialog().ShowDialog(splash);
         return true;
     });
-
-    private static Task<T> OnUi<T>(Func<Task<T>> ask) => Dispatcher.UIThread.InvokeAsync(ask);
 }

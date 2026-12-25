@@ -77,7 +77,7 @@ public static class KeyCaptureHook
             window = null;
             (view.DataContext as IKeyCaptureHost)?.CancelKeyCapture();
         };
-        if (view.GetVisualRoot() is not null) Hook();
+        if (view.IsAttachedToVisualTree()) Hook();
     }
 
     /// <summary>The Windows key code for a key pressed in the app. Zero for one that is not offered, or not here.

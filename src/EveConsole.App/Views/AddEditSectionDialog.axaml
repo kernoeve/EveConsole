@@ -32,7 +32,7 @@
         <StackPanel Spacing="5">
           <TextBlock Text="{x:Static loc:SalesText.SectionPrefixOutputOnlyNote}" FontSize="10" FontWeight="SemiBold"
                      Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
-          <TextBox x:Name="PrefixBox" Watermark="{x:Static loc:SalesText.HintEGShips}"
+          <TextBox x:Name="PrefixBox" PlaceholderText="{x:Static loc:SalesText.HintEGShips}"
                    Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                    CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}" FontSize="12" Padding="8 5" />
         </StackPanel>
@@ -72,7 +72,7 @@
           <StackPanel x:Name="LocationPanel" Spacing="5" IsVisible="False">
             <TextBlock x:Name="LocationLabel" Text="{x:Static loc:SalesText.LocationLabel}" FontSize="10" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
-            <TextBox x:Name="LocationSearchBox" Watermark="{x:Static loc:SalesText.HintTypeToSearch}"
+            <TextBox x:Name="LocationSearchBox" PlaceholderText="{x:Static loc:SalesText.HintTypeToSearch}"
                      Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                      CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}" FontSize="12" Padding="8 5" />
             <Border x:Name="LocationResultsBorder" Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"

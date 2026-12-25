@@ -1368,7 +1368,7 @@ public class StructureBrowserViewModel : ReactiveObject
             var bmp = new Avalonia.Media.Imaging.Bitmap(ms);
             _renderCache[id] = bmp;
 
-            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => TypeRender = bmp);
+            await OnUi.InvokeAsync(() => TypeRender = bmp);
         }
         catch
         {

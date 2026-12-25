@@ -83,7 +83,7 @@
                 <StackPanel IsVisible="{Binding IsTts}">
                   <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.WordsToSayOptionalLabel}" />
                   <TextBox Text="{Binding Body}" AcceptsReturn="True" MinHeight="40"
-                           Watermark="{x:Static loc:AlarmsText.HintLeaveEmptyToSay}" />
+                           PlaceholderText="{x:Static loc:AlarmsText.HintLeaveEmptyToSay}" />
                   <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="2 3 0 0"
                              Text="{x:Static loc:AlarmsText.SpokenAtOnceByNote}" />
                 </StackPanel>
@@ -92,7 +92,7 @@
                 <StackPanel IsVisible="{Binding IsAgent}">
                   <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.ExtraInstructionForTheAgent}" />
                   <TextBox Text="{Binding Instruction}"
-                           Watermark="{x:Static loc:AlarmsText.HintEGMentionWhich}" />
+                           PlaceholderText="{x:Static loc:AlarmsText.HintEGMentionWhich}" />
                   <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" Margin="2 3 0 0"
                              Text="{x:Static loc:AlarmsText.TheAgentIsToldNote}" />
                 </StackPanel>
@@ -109,12 +109,12 @@
                   <StackPanel Spacing="6" IsVisible="{Binding !UseDefaultText}">
                     <StackPanel>
                       <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.TitleLabel}" />
-                      <TextBox Text="{Binding Title}" Watermark="{}{alarm}" />
+                      <TextBox Text="{Binding Title}" PlaceholderText="{}{alarm}" />
                     </StackPanel>
                     <StackPanel>
                       <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.MessageLabel}" />
                       <TextBox Text="{Binding Body}" AcceptsReturn="True" MinHeight="54"
-                               Watermark="{}{summary}" />
+                               PlaceholderText="{}{summary}" />
                     </StackPanel>
                     <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                                Text="{x:Static loc:AlarmsText.Placeholders}" />
@@ -157,7 +157,7 @@
                          MinimumPopulateDelay="0:0:0.2"
                          MaxDropDownHeight="260"
                          FontSize="11"
-                         Watermark="{x:Static loc:AlarmsText.HintStartTypingAnItemName}" />
+                         PlaceholderText="{x:Static loc:AlarmsText.HintStartTypingAnItemName}" />
 
         <CheckBox IsChecked="{Binding Flag}" IsVisible="{Binding IsBoolean}"
                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
@@ -174,7 +174,7 @@
                              MinimumPopulateDelay="0:0:0.2"
                              MaxDropDownHeight="260"
                              FontSize="11"
-                             Watermark="{x:Static loc:AlarmsText.HintStartTypingANameThen}">
+                             PlaceholderText="{x:Static loc:AlarmsText.HintStartTypingANameThen}">
               <AutoCompleteBox.KeyBindings>
                 <KeyBinding Gesture="Enter" Command="{Binding AddCommand}" />
               </AutoCompleteBox.KeyBindings>
@@ -368,7 +368,7 @@
             <Grid ColumnDefinitions="*,Auto">
               <StackPanel Grid.Column="0">
                 <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.NameLabel}" />
-                <TextBox Text="{Binding Name}" Watermark="{x:Static loc:AlarmsText.HintWhatIsThisAlarmFor}" />
+                <TextBox Text="{Binding Name}" PlaceholderText="{x:Static loc:AlarmsText.HintWhatIsThisAlarmFor}" />
               </StackPanel>
               <CheckBox Grid.Column="1" IsChecked="{Binding Enabled}" Content="{x:Static loc:AlarmsText.Enabled}"
                         FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Bottom"
@@ -379,11 +379,11 @@
             <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,*">
               <StackPanel Grid.Column="0">
                 <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.ActiveFromLabel}" />
-                <TextBox Text="{Binding ActiveFrom}" Width="80" Watermark="{x:Static loc:AlarmsText.HintAlways}" />
+                <TextBox Text="{Binding ActiveFrom}" Width="80" PlaceholderText="{x:Static loc:AlarmsText.HintAlways}" />
               </StackPanel>
               <StackPanel Grid.Column="1" Margin="8 0 0 0">
                 <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.ThruLabel}" />
-                <TextBox Text="{Binding ActiveThru}" Width="80" Watermark="{x:Static loc:AlarmsText.HintAlways}" />
+                <TextBox Text="{Binding ActiveThru}" Width="80" PlaceholderText="{x:Static loc:AlarmsText.HintAlways}" />
               </StackPanel>
               <TextBlock Grid.Column="2" Margin="10 0 0 6" VerticalAlignment="Bottom" FontSize="9.5"
                          Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"

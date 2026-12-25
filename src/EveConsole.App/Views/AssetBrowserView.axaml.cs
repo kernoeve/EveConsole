@@ -6,12 +6,12 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using Avalonia.VisualTree;
 using EveConsole.ViewModels;
 using EveConsole.Services;
@@ -84,27 +84,27 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         }
 
         ViewModel.WhenAnyValue(vm => vm.Columns)
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(cols => RegenerateColumns(AssetGrid, cols));
 
         // Replaced whole as groups open and close (see DisplayRows), so the grid is handed each.
         ViewModel.WhenAnyValue(vm => vm.DisplayRows)
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(rows => { if (AssetGrid.Columns.Count > 0) AssetGrid.ItemsSource = rows; });
 
         LocationGrid.ItemsSource = ViewModel.LocationRows;
         ViewModel.WhenAnyValue(vm => vm.LocationColumns)
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(cols => RegenerateColumns(LocationGrid, cols, noHide: true));
 
         SystemGrid.ItemsSource = ViewModel.SystemRows;
         ViewModel.WhenAnyValue(vm => vm.SystemColumns)
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(cols => RegenerateColumns(SystemGrid, cols, noHide: true));
 
         RegionGrid.ItemsSource = ViewModel.RegionRows;
         ViewModel.WhenAnyValue(vm => vm.RegionColumns)
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(cols => RegenerateColumns(RegionGrid, cols, noHide: true));
 
         AttachContextMenu(AssetGrid, withItemBrowser: true);
@@ -156,7 +156,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
                 $"https://images.evetech.net/types/{typeId}/{variant}?size=32");
 
             if (bmp is null) continue;
-            Dispatcher.UIThread.Post(() => target.Source = bmp);
+            OnUi.Post(() => target.Source = bmp);
             return;
         }
     }
@@ -574,7 +574,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
 
         var valBox = new TextBox
         {
-            Watermark = AssetsText.HintValue,
+            PlaceholderText = AssetsText.HintValue,
             Width     = 200,
             FontSize  = 11,
         };

@@ -5,7 +5,7 @@
         xmlns:views="using:EveConsole.Views"
         x:Class="EveConsole.Views.PanelTalkPopup"
         Title="EVE Console"
-        SystemDecorations="None"
+        WindowDecorations="None"
         ShowInTaskbar="False"
         CanResize="False"
         ShowActivated="False"

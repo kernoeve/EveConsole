@@ -298,7 +298,7 @@ static class Ui
             top.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
             top.KeyRelease(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
             await Settle(30);
-            if (field.IsKeyboardFocusWithin) top.FocusManager?.ClearFocus();
+            if (field.IsKeyboardFocusWithin) top.FocusManager?.Focus(null);
         }
         await Settle();
     }
@@ -412,7 +412,7 @@ static class Ui
             // ⚠️ Held in a using, not saved straight off the call: with no reference left the GC may
             // finalize the bitmap while Skia is still encoding its pixels, a native crash (#248).
             using var frame = window.CaptureRenderedFrame();
-            frame?.Save(path);
+            frame?.Save(path, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         }
         catch (Exception ex) { Check.Fail($"picture '{name}' could not be saved: {ex.Message}"); }
         return path;

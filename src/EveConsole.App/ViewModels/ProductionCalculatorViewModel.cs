@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
 using System.Reactive.Linq;
-using Avalonia.Threading;
 using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -605,7 +604,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         // Search debounce — skip if the text change was caused by a programmatic selection.
         this.WhenAnyValue(x => x.SearchText)
             .Throttle(TimeSpan.FromMilliseconds(250))
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(t =>
             {
                 if (_suppressSearchCount > 0) { _suppressSearchCount--; return; }
@@ -648,7 +647,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         var parks     = await _parkStore.ListAsync();
         var defaultId = parks.FirstOrDefault(p => p.IsDefault)?.Id;
 
-        await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             // Read before the list is cleared: clearing it can push a null selection back
             // through the dropdown's binding.

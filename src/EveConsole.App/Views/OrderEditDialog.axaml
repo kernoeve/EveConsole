@@ -30,7 +30,7 @@
 
       <TextBlock Classes="lbl" Text="{x:Static loc:SalesText.ItemTypeLabel}" />
       <TextBlock x:Name="SelectedTypeText" Text="{x:Static loc:SalesText.NoneSelected}" Foreground="{DynamicResource AccentBrush}" FontSize="12" />
-      <TextBox x:Name="SearchBox" Watermark="{x:Static loc:SalesText.HintStartTypingItemName}"
+      <TextBox x:Name="SearchBox" PlaceholderText="{x:Static loc:SalesText.HintStartTypingItemName}"
                CornerRadius="3" CaretBrush="{DynamicResource AccentBrush}" Padding="8 5" TextChanged="OnSearchChanged" />
       <Border x:Name="ResultsBox" IsVisible="False"
               Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Height="120">
@@ -70,7 +70,7 @@
       <StackPanel Spacing="5">
         <TextBlock Classes="lbl" Text="{x:Static loc:SalesText.BuyerLabel}" />
         <TextBlock x:Name="SelectedBuyerText" Text="{x:Static loc:SalesText.NoneSelected}" Foreground="{DynamicResource AccentBrush}" FontSize="12" />
-        <TextBox x:Name="BuyerBox" Watermark="{x:Static loc:SalesText.HintStartTypingACharacterOr}"
+        <TextBox x:Name="BuyerBox" PlaceholderText="{x:Static loc:SalesText.HintStartTypingACharacterOr}"
                  CornerRadius="3" CaretBrush="{DynamicResource AccentBrush}" Padding="8 5" TextChanged="OnBuyerSearchChanged" />
         <Border x:Name="BuyerResultsBox" IsVisible="False"
                 Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" Height="110">
@@ -98,12 +98,12 @@
 
       <StackPanel Spacing="5">
         <TextBlock Classes="lbl" Text="{x:Static loc:SalesText.EstimatedDateLabel}" />
-        <TextBox x:Name="EstDateBox" Watermark="yyyy-MM-dd" Padding="8 5" />
+        <TextBox x:Name="EstDateBox" PlaceholderText="yyyy-MM-dd" Padding="8 5" />
       </StackPanel>
 
       <StackPanel Spacing="5">
         <TextBlock Classes="lbl" Text="{x:Static loc:SalesText.CompletedDateLabel}" />
-        <TextBox x:Name="CompletedBox" Watermark="yyyy-MM-dd" Padding="8 5" />
+        <TextBox x:Name="CompletedBox" PlaceholderText="yyyy-MM-dd" Padding="8 5" />
         <TextBlock FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                    Text="{x:Static loc:SalesText.SetAutomaticallyTodayWhenNote}" />
       </StackPanel>
@@ -114,7 +114,7 @@
 
       <StackPanel Spacing="5">
         <TextBlock Classes="lbl" Text="{x:Static loc:SalesText.ContractLabel}" />
-        <TextBox x:Name="ContractBox" Watermark="{x:Static loc:SalesText.HintContractIdsIfThe}" Padding="8 5" />
+        <TextBox x:Name="ContractBox" PlaceholderText="{x:Static loc:SalesText.HintContractIdsIfThe}" Padding="8 5" />
         <TextBlock FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                    Text="{x:Static loc:SalesText.NormallyFilledInAutomaticallyNote}" />
       </StackPanel>

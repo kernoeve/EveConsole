@@ -100,7 +100,7 @@
           <TextBlock Text="{x:Static loc:IndustryText.Min30dIskVol}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
                      VerticalAlignment="Center" />
           <TextBox Text="{Binding MinIskVolume}" Width="110" FontSize="12"
-                   Watermark="{x:Static loc:IndustryText.HintNoFilter}"
+                   PlaceholderText="{x:Static loc:IndustryText.HintNoFilter}"
                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
           </StackPanel>
 
@@ -108,7 +108,7 @@
           <TextBlock Text="{x:Static loc:IndustryText.Min30dUnitVol}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
                      VerticalAlignment="Center" />
           <TextBox Text="{Binding MinUnitVolume}" Width="110" FontSize="12"
-                   Watermark="{x:Static loc:IndustryText.HintNoFilter}"
+                   PlaceholderText="{x:Static loc:IndustryText.HintNoFilter}"
                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
           </StackPanel>
 
@@ -116,7 +116,7 @@
           <TextBlock Text="{x:Static loc:IndustryText.MinMarginPct}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
                      VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:IndustryText.TipMinMargin}" />
           <TextBox Text="{Binding MinMargin}" Width="80" FontSize="12"
-                   Watermark="{x:Static loc:IndustryText.HintNoFilter}"
+                   PlaceholderText="{x:Static loc:IndustryText.HintNoFilter}"
                    ToolTip.Tip="{x:Static loc:IndustryText.TipMinMargin}"
                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
           </StackPanel>
@@ -125,7 +125,7 @@
           <TextBlock Text="{x:Static loc:IndustryText.MinMargin30dPct}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
                      VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:IndustryText.TipMinMargin30d}" />
           <TextBox Text="{Binding MinMargin30d}" Width="80" FontSize="12"
-                   Watermark="{x:Static loc:IndustryText.HintNoFilter}"
+                   PlaceholderText="{x:Static loc:IndustryText.HintNoFilter}"
                    ToolTip.Tip="{x:Static loc:IndustryText.TipMinMargin30d}"
                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
           </StackPanel>
@@ -392,7 +392,7 @@
         <TextBlock Text="{x:Static loc:CommonText.ItemNameFilterLabel}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
                    VerticalAlignment="Center" />
         <TextBox Text="{Binding NameFilter.Text}" Width="260" FontSize="12"
-                 Watermark="{x:Static loc:CommonText.ItemNameFilterHint}"
+                 PlaceholderText="{x:Static loc:CommonText.ItemNameFilterHint}"
                  ToolTip.Tip="{x:Static loc:CommonText.TipItemNameFilter}"
                  Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
         <TextBlock Text="{Binding NameFilter.Shown}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"

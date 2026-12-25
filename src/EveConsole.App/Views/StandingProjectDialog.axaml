@@ -36,7 +36,7 @@
             <TextBlock Text="{x:Static loc:CorpText.ItemTypeLabel}" FontSize="10" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
             <TextBox x:Name="ItemSearchBox"
-                     Watermark="{x:Static loc:CorpText.HintSearchForItemType}"
+                     PlaceholderText="{x:Static loc:CorpText.HintSearchForItemType}"
                      Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                      CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
                      FontSize="12" Padding="8 5"
@@ -73,7 +73,7 @@
             <TextBlock Text="{x:Static loc:CorpText.DestinationStationStructureLabel}" FontSize="10" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
             <TextBox x:Name="StationSearchBox"
-                     Watermark="{x:Static loc:CorpText.HintSearchForStationOrStructure}"
+                     PlaceholderText="{x:Static loc:CorpText.HintSearchForStationOrStructure}"
                      Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                      CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
                      FontSize="12" Padding="8 5"
@@ -119,19 +119,19 @@
               <RadioButton x:Name="ScopeSystem" Content="{x:Static loc:CorpText.SpecificSystem}"
                            GroupName="Scope" IsChecked="True"
                            Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"
-                           Checked="OnScopeChanged" />
+                           IsCheckedChanged="OnScopeChanged" />
               <RadioButton x:Name="ScopeRegionAdm" Content="{x:Static loc:CorpText.AllSystemsInA}"
                            GroupName="Scope"
                            Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"
-                           Checked="OnScopeChanged" />
+                           IsCheckedChanged="OnScopeChanged" />
               <RadioButton x:Name="ScopeConstAdm" Content="{x:Static loc:CorpText.AllSystemsInA2}"
                            GroupName="Scope"
                            Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"
-                           Checked="OnScopeChanged" />
+                           IsCheckedChanged="OnScopeChanged" />
               <RadioButton x:Name="ScopeAllianceSov" Content="{x:Static loc:CorpText.AllSystemsWhereAn}"
                            GroupName="Scope"
                            Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12"
-                           Checked="OnScopeChanged" />
+                           IsCheckedChanged="OnScopeChanged" />
             </StackPanel>
           </StackPanel>
 
@@ -140,7 +140,7 @@
             <TextBlock Text="{x:Static loc:CorpText.SolarSystemLabel}" FontSize="10" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
             <TextBox x:Name="SystemSearchBox"
-                     Watermark="{x:Static loc:CorpText.HintSearchForSolarSystem}"
+                     PlaceholderText="{x:Static loc:CorpText.HintSearchForSolarSystem}"
                      Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                      CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
                      FontSize="12" Padding="8 5"
@@ -183,7 +183,7 @@
             <TextBlock Text="{x:Static loc:CorpText.RegionLabel}" FontSize="10" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
             <TextBox x:Name="RegionSearchBox"
-                     Watermark="{x:Static loc:CorpText.HintSearchForRegion}"
+                     PlaceholderText="{x:Static loc:CorpText.HintSearchForRegion}"
                      Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                      CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
                      FontSize="12" Padding="8 5"
@@ -233,7 +233,7 @@
             <TextBlock Text="{x:Static loc:CorpText.ConstellationLabel}" FontSize="10" FontWeight="SemiBold"
                        Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" />
             <TextBox x:Name="ConstSearchBox"
-                     Watermark="{x:Static loc:CorpText.HintSearchForConstellation}"
+                     PlaceholderText="{x:Static loc:CorpText.HintSearchForConstellation}"
                      Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                      CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
                      FontSize="12" Padding="8 5"

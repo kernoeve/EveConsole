@@ -1,5 +1,4 @@
 ﻿using System.Collections.ObjectModel;
-using Avalonia.Threading;
 using ReactiveUI;
 using EveConsole.Localization;
 using EveConsole.Services;
@@ -267,7 +266,7 @@ public class EsiExplorerViewModel : ReactiveObject
         _offset += newRows.Count;
         var loadedCount = _offset;
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             foreach (var r in newRows)
                 Rows.Add(r);
@@ -314,7 +313,7 @@ public class EsiExplorerViewModel : ReactiveObject
             {
                 written = rows;
                 if (rows % 5000 == 0)
-                    Dispatcher.UIThread.Post(() => { if (IsExporting) StatusText = string.Format(DataText.ExportProgress, rows); });
+                    OnUi.Post(() => { if (IsExporting) StatusText = string.Format(DataText.ExportProgress, rows); });
             }, cts.Token), CancellationToken.None);
             StatusText = string.Format(DataText.ExportDone, written, fileName);
             return true;

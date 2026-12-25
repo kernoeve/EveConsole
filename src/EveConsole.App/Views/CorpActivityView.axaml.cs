@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using EveConsole.Models;
 using EveConsole.ViewModels;
 using EveConsole.Localization;

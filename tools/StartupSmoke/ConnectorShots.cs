@@ -7,7 +7,7 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Logging;
 using Avalonia.LogicalTree;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EveConsole;
@@ -55,7 +55,7 @@ static class ConnectorShots
             .UseSkia()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
             .WithInterFont()
-            .UseReactiveUI()
+            .UseReactiveUI(_ => { })
             .SetupWithoutStarting();
         Logger.Sink = sink;
         AvaloniaSynchronizationContext.InstallIfNeeded();
@@ -251,7 +251,7 @@ static class ConnectorShots
         }
         Pump();
         var path = Path.Combine(outDir, name + ".png");
-        win.CaptureRenderedFrame()?.Save(path);
+        win.CaptureRenderedFrame()?.Save(path, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
         Console.WriteLine($"shot {path}");
         if (scrollToEnd)
         {

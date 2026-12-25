@@ -61,11 +61,11 @@
                        selected line changed, and radio buttons shared between lines set one line's choice on the next. -->
                   <CheckBox IsChecked="{Binding ForUser}" IsEnabled="{Binding IsEditable}" Content="{x:Static loc:MumbleText.AclForUser}" />
                   <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ForGroup}" IsEnabled="{Binding IsEditable}">
-                    <TextBox Text="{Binding Group}" Watermark="{x:Static loc:MumbleText.AclForGroup}" />
+                    <TextBox Text="{Binding Group}" PlaceholderText="{x:Static loc:MumbleText.AclForGroup}" />
                     <ComboBox Grid.Column="1" ItemsSource="{Binding GroupChoices}" PlaceholderText="{x:Static loc:MumbleText.AclPick}" SelectionChanged="OnPickGroup" MinWidth="110" Margin="4 0 0 0" />
                   </Grid>
                   <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding ForUser}" IsEnabled="{Binding IsEditable}">
-                    <TextBox Text="{Binding UserName}" Watermark="{x:Static loc:MumbleText.AclUserHint}" />
+                    <TextBox Text="{Binding UserName}" PlaceholderText="{x:Static loc:MumbleText.AclUserHint}" />
                     <ComboBox Grid.Column="1" ItemsSource="{Binding PeopleChoices}" PlaceholderText="{x:Static loc:MumbleText.AclPick}" SelectionChanged="OnPickPerson" MinWidth="110" Margin="4 0 0 0" />
                   </Grid>
                   <TextBlock Classes="note" IsVisible="{Binding ForGroup}" Text="{x:Static loc:MumbleText.AclGroupHint}" />
@@ -109,7 +109,7 @@
               </ListBox.ItemTemplate>
             </ListBox>
             <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0 6 0 0">
-              <TextBox Text="{Binding NewGroupName}" Watermark="{x:Static loc:MumbleText.AclNewGroupHint}" />
+              <TextBox Text="{Binding NewGroupName}" PlaceholderText="{x:Static loc:MumbleText.AclNewGroupHint}" />
               <Button Grid.Column="1" Content="{x:Static loc:MumbleText.AclAdd}" Command="{Binding AddGroupCommand}" Margin="4 0 0 0" />
             </Grid>
             <Button Grid.Row="2" Content="{Binding SelectedGroup.RemoveText, FallbackValue=''}" Command="{Binding RemoveGroupCommand}" IsVisible="{Binding HasSelectedGroup}" Margin="0 4 0 0" />
@@ -134,7 +134,7 @@
                   </ItemsControl.ItemTemplate>
                 </ItemsControl>
                 <Grid ColumnDefinitions="*,Auto,Auto" Margin="0 4 0 0">
-                  <TextBox Text="{Binding NewMember}" Watermark="{x:Static loc:MumbleText.AclUserHint}" />
+                  <TextBox Text="{Binding NewMember}" PlaceholderText="{x:Static loc:MumbleText.AclUserHint}" />
                   <ComboBox Grid.Column="1" ItemsSource="{Binding PeopleChoices}" PlaceholderText="{x:Static loc:MumbleText.AclPick}" SelectionChanged="OnPickMember" MinWidth="110" Margin="4 0 0 0" />
                   <Button Grid.Column="2" Content="{x:Static loc:MumbleText.AclAddMember}" Command="{Binding AddMemberCommand}" Margin="4 0 0 0" />
                 </Grid>

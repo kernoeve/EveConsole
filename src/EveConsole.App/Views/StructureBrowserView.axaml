@@ -92,17 +92,17 @@
         <StackPanel Grid.Column="0">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.RegionLabel}" />
           <AutoCompleteBox Text="{Binding RegionText}" ItemsSource="{Binding RegionSuggestions}"
-                           FilterMode="Contains" MinimumPrefixLength="0" Watermark="{x:Static loc:MapText.HintAny}" />
+                           FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:MapText.HintAny}" />
         </StackPanel>
         <StackPanel Grid.Column="1">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.ConstellationLabel}" />
           <AutoCompleteBox Text="{Binding ConstellationText}" ItemsSource="{Binding ConstellationSuggestions}"
-                           FilterMode="Contains" MinimumPrefixLength="0" Watermark="{x:Static loc:MapText.HintAny}" />
+                           FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:MapText.HintAny}" />
         </StackPanel>
         <StackPanel Grid.Column="2">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.SystemLabel}" />
           <AutoCompleteBox Text="{Binding SystemText}" ItemsSource="{Binding SystemSuggestions}"
-                           FilterMode="Contains" MinimumPrefixLength="0" Watermark="{x:Static loc:MapText.HintAny}">            <AutoCompleteBox.ItemTemplate>
+                           FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:MapText.HintAny}">            <AutoCompleteBox.ItemTemplate>
               <DataTemplate x:DataType="vm:PickOption">
                 <!-- The region beside the system, as every system picker shows it. -->
                 <Grid ColumnDefinitions="*,Auto" MinWidth="200">
@@ -116,17 +116,17 @@
         <StackPanel Grid.Column="3">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.TypeLabel}" />
           <AutoCompleteBox Text="{Binding TypeText}" ItemsSource="{Binding TypeSuggestions}"
-                           FilterMode="Contains" MinimumPrefixLength="0" Watermark="{x:Static loc:MapText.HintAny}" />
+                           FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:MapText.HintAny}" />
         </StackPanel>
         <StackPanel Grid.Column="4">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.CorpLabel}" />
           <AutoCompleteBox Text="{Binding CorpText}" ItemsSource="{Binding CorpSuggestions}"
-                           FilterMode="Contains" MinimumPrefixLength="0" Watermark="{x:Static loc:MapText.HintAny}" />
+                           FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:MapText.HintAny}" />
         </StackPanel>
         <StackPanel Grid.Column="5">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.AllianceLabel}" />
           <AutoCompleteBox Text="{Binding AllianceText}" ItemsSource="{Binding AllianceSuggestions}"
-                           FilterMode="Contains" MinimumPrefixLength="0" Watermark="{x:Static loc:MapText.HintAny}" />
+                           FilterMode="Contains" MinimumPrefixLength="0" PlaceholderText="{x:Static loc:MapText.HintAny}" />
         </StackPanel>
       </Grid>
     </Border>
@@ -349,7 +349,7 @@
                                        FilterMode="None" MinimumPrefixLength="2"
                                        IsEnabled="{Binding CanEditIdentity}"
                                        Margin="0" FontSize="11.5"
-                                       Watermark="{x:Static loc:MapText.HintTypeTwoLettersOf}">                            <AutoCompleteBox.ItemTemplate>
+                                       PlaceholderText="{x:Static loc:MapText.HintTypeTwoLettersOf}">                            <AutoCompleteBox.ItemTemplate>
                               <DataTemplate x:DataType="vm:PickOption">
                                 <!-- The region beside the system, as every system picker shows it. -->
                                 <Grid ColumnDefinitions="*,Auto" MinWidth="200">
@@ -403,7 +403,7 @@
                     <TextBlock Classes="flabel" Text="{x:Static loc:MapText.NotesLabel}" />
                     <TextBox Text="{Binding EditNotes}" FontSize="11.5"
                              AcceptsReturn="True" TextWrapping="Wrap" Height="80"
-                             Watermark="{x:Static loc:MapText.HintAccessNotesWhoTo}" />
+                             PlaceholderText="{x:Static loc:MapText.HintAccessNotesWhoTo}" />
                   </StackPanel>
 
                   <StackPanel Orientation="Horizontal" Spacing="8">
@@ -458,7 +458,7 @@
                                    Margin="0 0 0 6" />
 
                         <TextBox Grid.Row="1" Text="{Binding ModuleFilter}" FontSize="11"
-                                 Watermark="{x:Static loc:MapText.HintFilterModules}" Margin="0 0 0 6" />
+                                 PlaceholderText="{x:Static loc:MapText.HintFilterModules}" Margin="0 0 0 6" />
 
                         <ListBox Grid.Row="2" ItemsSource="{Binding ModuleOptions}"
                                  SelectedItem="{Binding SelectedModule}"
@@ -662,12 +662,12 @@
                     <StackPanel>
                       <TextBlock Classes="flabel" Text="{x:Static loc:MapText.EndsFromLabel}" />
                       <TextBox Text="{Binding JobFrom}" Width="110" FontSize="11"
-                               Watermark="yyyy-mm-dd" />
+                               PlaceholderText="yyyy-mm-dd" />
                     </StackPanel>
                     <StackPanel>
                       <TextBlock Classes="flabel" Text="{x:Static loc:MapText.EndsThruLabel}" />
                       <TextBox Text="{Binding JobThru}" Width="110" FontSize="11"
-                               Watermark="{x:Static loc:MapText.HintAny}" />
+                               PlaceholderText="{x:Static loc:MapText.HintAny}" />
                     </StackPanel>
                     <StackPanel>
                       <TextBlock Classes="flabel" Text="{x:Static loc:MapText.StatusLabel}" />
@@ -730,7 +730,7 @@
 
           <StackPanel>
             <TextBlock Classes="flabel" Text="{x:Static loc:MapText.LocationIdLabel}" />
-            <TextBox Text="{Binding AddIdText}" FontSize="12" Watermark="e.g. 1035466617946" />
+            <TextBox Text="{Binding AddIdText}" FontSize="12" PlaceholderText="e.g. 1035466617946" />
           </StackPanel>
 
           <TextBlock Text="{Binding AddStatus}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"

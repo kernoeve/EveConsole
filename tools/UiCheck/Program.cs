@@ -5,7 +5,7 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Headless;
 using Avalonia.Logging;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using Avalonia.Threading;
 using EveConsole;
 using EveConsole.Localization;
@@ -183,7 +183,8 @@ try
         .UseSkia()
         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
         .WithInterFont()
-        .UseReactiveUI()
+        .With(new Avalonia.Media.FontManagerOptions { FontFallbacks = UiFonts.Fallbacks() })   // as Program.Main does
+        .UseReactiveUI(_ => { })
         .AfterSetup(_ =>
         {
             Logger.Sink = avaloniaLog;
