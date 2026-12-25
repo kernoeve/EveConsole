@@ -76,7 +76,7 @@ public class SchedulerService(
     /// <summary>Runs whatever is due now. Public so the window can force a pass.</summary>
     public async Task RunDueAsync(CancellationToken ct = default)
     {
-        var now = ClockForChecks?.Invoke() ?? DateTime.UtcNow;
+        var now = ClockForChecks?.Invoke() ?? AppClock.UtcDateTime;
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var tasks = await db.ScheduledTasks.Where(t => t.Enabled).ToListAsync(ct);

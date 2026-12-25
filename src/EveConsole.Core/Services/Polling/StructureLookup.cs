@@ -24,13 +24,13 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
     private void Say(string what) => Working?.Invoke(what);
 
     /// <summary>The poll loop starts: the first sweep is due <see cref="SweepStartupDelay"/> from now, not a full hour.</summary>
-    public void StartClock() => _lastSweepUtc = DateTimeOffset.UtcNow - SweepInterval + SweepStartupDelay;
+    public void StartClock() => _lastSweepUtc = AppClock.UtcNow - SweepInterval + SweepStartupDelay;
 
     /// <summary>The hourly sweep, when its hour has come.</summary>
     public async Task SweepIfDueAsync(CancellationToken ct)
     {
-        if (DateTimeOffset.UtcNow - _lastSweepUtc < SweepInterval) return;
-        _lastSweepUtc = DateTimeOffset.UtcNow;
+        if (AppClock.UtcNow - _lastSweepUtc < SweepInterval) return;
+        _lastSweepUtc = AppClock.UtcNow;
         await ResolveAllAsync(ct);
     }
 
@@ -64,7 +64,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
 
     /// <summary>When the next loop-driven sweep is due.</summary>
     public DateTimeOffset SweepNextAt => _lastSweepUtc == DateTimeOffset.MinValue
-        ? DateTimeOffset.UtcNow
+        ? AppClock.UtcNow
         : _lastSweepUtc + SweepInterval;
 
     private string _sweepSummary = DataText.StructureSweepNotRun;
@@ -140,7 +140,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
     private async Task SweepPublicStructuresAsync(AppDbContext db, CancellationToken ct)
     {
         var lastSwept = prefs.GetLong(AppPreferencesService.PublicStructureSweepKey, 0);
-        var now       = DateTimeOffset.UtcNow;
+        var now       = AppClock.UtcNow;
 
         if (lastSwept > 0 &&
             now - DateTimeOffset.FromUnixTimeSeconds(lastSwept) < PublicStructureSweepEvery)
@@ -167,7 +167,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
         // still refuse the lookup, and those refusals never produce a row in EsiStructureNames —
         // so without this they would look "unknown" forever and fill the daily batch with the
         // same doomed ids, starving the ones that would actually resolve.
-        var failBackoff = DateTimeOffset.UtcNow.AddDays(-30);
+        var failBackoff = AppClock.UtcNow.AddDays(-30);
         var recentlyFailed = (await db.EsiStructureNameFailures
             .Select(f => new { f.StructureId, f.FailedAt })
             .ToListAsync(ct))
@@ -239,7 +239,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
 
         // Pull only the ID + timestamp columns and do the date comparison in memory —
         // EF Core's SQLite provider cannot translate DateTimeOffset comparisons to SQL.
-        var cutoff = DateTimeOffset.UtcNow.AddDays(-30);
+        var cutoff = AppClock.UtcNow.AddDays(-30);
         var fresh = (await db.EsiStructureNames
             .Where(s => candidateIds.Contains(s.StructureId))
             .Select(s => new { s.StructureId, s.PulledAt, s.Status })
@@ -254,7 +254,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
         // we don't re-poll them every cycle. Retried only after a 30-day backoff, in case
         // access is later granted. (DateTimeOffset filter done in memory — SQLite can't
         // translate it.)
-        var failBackoff = DateTimeOffset.UtcNow.AddDays(-30);
+        var failBackoff = AppClock.UtcNow.AddDays(-30);
         var recentlyFailed = (await db.EsiStructureNameFailures
             .Where(f => candidateIds.Contains(f.StructureId))
             .Select(f => new { f.StructureId, f.FailedAt })
@@ -343,7 +343,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
                         fail = new StructureNameFailure { StructureId = structId };
                         db.EsiStructureNameFailures.Add(fail);
                     }
-                    fail.FailedAt   = DateTimeOffset.UtcNow;
+                    fail.FailedAt   = AppClock.UtcNow;
                     fail.StatusCode = sc;
 
                     // Record the structure itself with a status so the Structure Browser still lists
@@ -396,7 +396,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
                 entry.Y             = detail.Position?.Y ?? 0;
                 entry.Z             = detail.Position?.Z ?? 0;
                 entry.Status        = (int)StructureStatus.Resolved;
-                entry.PulledAt      = DateTimeOffset.UtcNow;
+                entry.PulledAt      = AppClock.UtcNow;
 
                 // Access regained — clear any prior failure flag.
                 var oldFail = await db.EsiStructureNameFailures.FindAsync([structId], ct);
@@ -499,7 +499,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
     private async Task<(int Seen, int Filled)> SweepEveRefStructuresAsync(CancellationToken ct)
     {
         var last = prefs.GetLong(AppPreferencesService.EveRefStructureFetchKey, 0);
-        var now  = DateTimeOffset.UtcNow;
+        var now  = AppClock.UtcNow;
 
         if (last > 0 && now - DateTimeOffset.FromUnixTimeSeconds(last) < TimeSpan.FromDays(1))
             return (0, 0);
@@ -754,7 +754,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
 
             SweepSummary = string.Join(" · ", parts);
 
-            SweepAt = DateTimeOffset.UtcNow;
+            SweepAt = AppClock.UtcNow;
 
             Say(structureIds.Count == 0
                 ? "Polling: No structure IDs found in assets"

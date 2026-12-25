@@ -110,7 +110,7 @@ public sealed class PlanetsFeed(EsiClient esi, AppErrorLogger errorLogger, PiSer
                 // Only for a recent save: well past one, no cached copy can predate it, and a
                 // layout is never held back for good.
                 if (r.LastModified is { } made && made < colony.LastUpdate
-                    && DateTimeOffset.UtcNow - colony.LastUpdate < StaleLayoutWindow)
+                    && AppClock.UtcNow - colony.LastUpdate < StaleLayoutWindow)
                 {
                     errorLogger.Warn(nameof(EsiPollingService), $"PI layout for {charId}",
                         $"Planet {colony.PlanetId}: ESI answered with a layout made {made:u}, before the colony was saved at "
@@ -123,7 +123,7 @@ public sealed class PlanetsFeed(EsiClient esi, AppErrorLogger errorLogger, PiSer
                 if (r.ETag is { Length: > 0 } tag && _layoutETags.TryGetValue(layoutKey, out var storedTag) && storedTag == tag
                     && storedAt.TryGetValue(colony.PlanetId, out var storedUpdate) && storedUpdate == colony.LastUpdate)
                 {
-                    var readAt = DateTimeOffset.UtcNow;
+                    var readAt = AppClock.UtcNow;
                     await db.EsiPlanetaryLayouts
                         .Where(l => l.CharacterId == charId && l.PlanetId == colony.PlanetId)
                         .ExecuteUpdateAsync(u => u.SetProperty(l => l.FetchedAt, readAt), ct);
@@ -131,7 +131,7 @@ public sealed class PlanetsFeed(EsiClient esi, AppErrorLogger errorLogger, PiSer
                 }
 
                 await EveConsole.Services.Pi.PiLayoutStore.ReplaceAsync(db, colony, r.Data, sd,
-                    DateTimeOffset.UtcNow, ct);
+                    AppClock.UtcNow, ct);
                 if (r.ETag is { Length: > 0 } stored2) _layoutETags[layoutKey] = stored2;
                 else                                    _layoutETags.TryRemove(layoutKey, out _);
             }

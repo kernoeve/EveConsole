@@ -1006,7 +1006,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
             await using var db = await _dbFactory.CreateDbContextAsync();
             await db.Database.ExecuteSqlRawAsync(
                 """UPDATE "AlarmAlerts" SET "Dismissed" = TRUE, "DismissedAt" = {0} WHERE "Id" = {1}""",
-                DateTimeOffset.UtcNow.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "+00:00",
+                AppClock.UtcNow.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "+00:00",
                 id);
         });
 
@@ -1214,7 +1214,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
             {
                 field.HasZone    = declaresZone;
                 field.UseEveTime = true;
-                var soon = DateTimeOffset.UtcNow.AddMinutes(5);
+                var soon = AppClock.UtcNow.AddMinutes(5);
                 field.Date = soon.Date;
                 field.Time = soon.TimeOfDay;
             }
@@ -1858,7 +1858,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
             bool isNew = id == 0;
             if (isNew)
             {
-                alarm = new Alarm { CreatedAt = DateTimeOffset.Now, CreatedBy = "user" };
+                alarm = new Alarm { CreatedAt = AppClock.Now, CreatedBy = "user" };
                 db.Alarms.Add(alarm);
             }
             else
@@ -1979,7 +1979,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
                     CooldownSeconds = Math.Max(0, e.CooldownSeconds),
                     ActiveFrom      = Alarm.ParseClock(e.ActiveFrom) is { } f ? f.ToString(@"hh\:mm") : null,
                     ActiveThru      = Alarm.ParseClock(e.ActiveThru) is { } t ? t.ToString(@"hh\:mm") : null,
-                    CreatedAt       = DateTimeOffset.Now,
+                    CreatedAt       = AppClock.Now,
                     CreatedBy       = "user",
                 };
                 db.Alarms.Add(alarm);

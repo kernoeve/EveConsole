@@ -115,7 +115,7 @@ public sealed class ZkillboardPollingService(
             return;
         }
 
-        var now       = DateTimeOffset.UtcNow;
+        var now       = AppClock.UtcNow;
         var addedTotal = 0;
         var polledAny   = false;
 

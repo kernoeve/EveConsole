@@ -110,7 +110,7 @@ public class ZkillboardApiClient(IHttpClientFactory httpClientFactory, AppErrorL
     /// <summary>While R2Z2 is refusing this machine, when it may be asked again; otherwise null.</summary>
     public DateTimeOffset? R2Z2PausedUntil
     {
-        get { lock (_r2z2Lock) return _r2z2PausedUntil > DateTimeOffset.UtcNow ? _r2z2PausedUntil : null; }
+        get { lock (_r2z2Lock) return _r2z2PausedUntil > AppClock.UtcNow ? _r2z2PausedUntil : null; }
     }
 
     /// <summary>What came of one R2Z2 request.</summary>
@@ -186,7 +186,7 @@ public class ZkillboardApiClient(IHttpClientFactory httpClientFactory, AppErrorL
         int refusals;
         lock (_r2z2Lock)
         {
-            var now = DateTimeOffset.UtcNow;
+            var now = AppClock.UtcNow;
 
             // The rest of a batch was already in flight when the first refusal came back and
             // began the pause; they are that refusal, not more of them.
@@ -525,7 +525,7 @@ public class ZkillboardApiClient(IHttpClientFactory httpClientFactory, AppErrorL
 
         using var response = await SendR2Z2Async(url, HttpCompletionOption.ResponseHeadersRead, $"GetDailyDumpAsync {date:yyyyMMdd}", ct);
         if (response is null || response.StatusCode == HttpStatusCode.TooManyRequests)
-            throw new R2Z2RefusedException(R2Z2PausedUntil ?? DateTimeOffset.UtcNow);
+            throw new R2Z2RefusedException(R2Z2PausedUntil ?? AppClock.UtcNow);
         if (response.StatusCode == HttpStatusCode.NotFound) yield break;
         response.EnsureSuccessStatusCode();
         if (status is not null) status.Available = true;

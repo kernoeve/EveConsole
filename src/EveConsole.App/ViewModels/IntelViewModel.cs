@@ -150,7 +150,7 @@ public sealed partial class IntelViewModel : ReactiveObject, IDisposable
     public Func<string>? WorkerLine { get; set; }
 
     /// <summary>The clock rows are aged by; a check sets its own.</summary>
-    public Func<DateTimeOffset> Clock { get; set; } = () => DateTimeOffset.UtcNow;
+    public Func<DateTimeOffset> Clock { get; set; } = () => AppClock.UtcNow;
 
     private IntelRowActions Actions => new()
     {

@@ -235,7 +235,7 @@ public static class CorpStructures
         // last read in place, so only its age makes it stale; a refusal stops the reads for good.
         DateTimeOffset? readAt = call is { LastStatusCode: (>= 200 and < 300) or 304 } ? call.LastCalledAt : null;
         var stale = denied || call is null || call.LastStatusCode == 403
-                 || DateTimeOffset.UtcNow - call.LastCalledAt > StaleAfter;
+                 || AppClock.UtcNow - call.LastCalledAt > StaleAfter;
         return new CorpListRead(readAt, denied || call?.LastStatusCode == 403, stale);
     }
 
@@ -323,7 +323,7 @@ public static class CorpStructures
         IDbContextFactory<AppDbContext> dbFactory, long corpId, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
 
         var structures = await db.EsiCorpStructures.AsNoTracking()
             .Where(s => s.CorporationId == corpId).ToListAsync(ct);

@@ -159,7 +159,7 @@ public sealed class MumbleMixer
                 _speakers[key] = speaker = new Speaker { Decoder = OpusCodecFactory.CreateDecoder(SampleRate, 1) };
 
             var hadEnded = speaker.Ended;
-            speaker.LastHeard = DateTime.UtcNow;
+            speaker.LastHeard = AppClock.UtcDateTime;
             speaker.Ended = packet.Last;
             speaker.Target = packet.Target;
             speaker.Priority = priority;
@@ -405,7 +405,7 @@ public sealed class MumbleMixer
     /// <summary>Who is talking right now, by the last time a packet of theirs was seen.</summary>
     public List<(int Server, uint Session)> TalkingNow()
     {
-        var now = DateTime.UtcNow;
+        var now = AppClock.UtcDateTime;
         lock (_gate)
             return [.. _speakers.Where(s => !s.Value.Ended && now - s.Value.LastHeard < HeardFor).Select(s => s.Key)];
     }

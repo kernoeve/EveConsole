@@ -85,7 +85,7 @@ public class ApiActivityLog
     public ActivityCallHandle StartCall(string ownerName, string endpoint)
     {
         var id   = Guid.NewGuid();
-        var call = new InFlightCall(id, ownerName, endpoint, DateTimeOffset.UtcNow);
+        var call = new InFlightCall(id, ownerName, endpoint, AppClock.UtcNow);
         _inFlight[id] = call;
 
         _startedCalls.Enqueue(call);
@@ -98,7 +98,7 @@ public class ApiActivityLog
         if (!_inFlight.TryRemove(id, out var call)) return;
 
         _finishedCalls.Enqueue(call);
-        _newEntries.Enqueue(new ActivityEntry(DateTimeOffset.UtcNow, call.OwnerName, call.Endpoint,
+        _newEntries.Enqueue(new ActivityEntry(AppClock.UtcNow, call.OwnerName, call.Endpoint,
             success, statusCode, error));
         ScheduleFlush();
     }

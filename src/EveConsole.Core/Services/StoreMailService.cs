@@ -105,7 +105,7 @@ public partial class StoreMailService(
                     errorLogger.Log(nameof(StoreMailService), "poll", ex);
                 }
 
-                LastRunAt = DateTimeOffset.UtcNow;
+                LastRunAt = AppClock.UtcNow;
                 NextRunAt = LastRunAt + Interval;
 
                 try { await Task.Delay(Interval, ct); }
@@ -218,7 +218,7 @@ public partial class StoreMailService(
     {
         if (!store.AutoEstimateInStock) return;
 
-        var due = DateTimeOffset.UtcNow.AddDays(Math.Max(0, store.AutoEstimateDays))
+        var due = AppClock.UtcNow.AddDays(Math.Max(0, store.AutoEstimateDays))
                                 .UtcDateTime.ToString("yyyy-MM-dd");
 
         foreach (var o in settled)
@@ -316,7 +316,7 @@ public partial class StoreMailService(
             log.Body    = sb.ToString();
             log.Outcome = ok ? "ok" : "error";
             log.Detail  = ok ? "" : Owner(() => string.Format(SalesText.MailStoreUpdateFailed, error));
-            log.At      = DateTimeOffset.UtcNow;
+            log.At      = AppClock.UtcNow;
             db.StoreMails.Add(log);
 
             // ⚠️ Only marked as told when the mail actually went. A failed send that still moved
@@ -761,7 +761,7 @@ public partial class StoreMailService(
     private static async Task<bool> ToldRecentlyAsync(
         AppDbContext db, Store store, long partyId, CancellationToken ct)
     {
-        var since = DateTimeOffset.UtcNow - HelpSilence;
+        var since = AppClock.UtcNow - HelpSilence;
 
         // ⚠️ In memory: EF cannot translate a DateTimeOffset comparison on SQLite, and putting it
         // in the query throws at runtime rather than failing to compile.
@@ -1148,7 +1148,7 @@ public partial class StoreMailService(
         }
 
         var reference = await OrderReference.NewAsync(db, ct);
-        var now       = DateTimeOffset.UtcNow;
+        var now       = AppClock.UtcNow;
 
         // Who the contract goes to. A dragged link carries the id, so there is no name to
         // resolve and nothing to guess between a character and a corporation.
@@ -1593,7 +1593,7 @@ public partial class StoreMailService(
         foreach (var o in open)
         {
             o.Status      = "canceled";
-            o.CompletedOn = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd");
+            o.CompletedOn = AppClock.UtcNow.ToString("yyyy-MM-dd");
 
             // ⚠️ Marked as told, because this reply IS the telling. Without it the update sweep
             // finds the status changed a minute later and sends a second mail about the same
@@ -1947,7 +1947,7 @@ public partial class StoreMailService(
                 ? (full.Length < Wrap(store, body).Length ? SalesText.MailStoreTrimmed : "")
                 : string.Format(SalesText.MailStoreNotSent, error, full.Length, Weigh(full))),
             OrderRef  = log.OrderRef,
-            At        = DateTimeOffset.UtcNow,
+            At        = AppClock.UtcNow,
         });
         await db.SaveChangesAsync(ct);
     }

@@ -153,7 +153,7 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
                     _wantReload = _wantApply = false;
                 }
 
-                var now = DateTime.UtcNow;
+                var now = AppClock.UtcDateTime;
                 var replan = false;
                 if (reload)
                 {
@@ -297,7 +297,7 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
             var fits = n.Wanted is { } wanted ? ResolutionFor(wanted) : null;
             // Already at the largest resolution that fits its place: nothing is left to change.
             if (n.Kind == PlacementNoticeKind.SizeNotAllowed && n.Got is { } got && fits == (got.Width, got.Height)) continue;
-            adding.Add(new ClientLayoutNotice(DateTimeOffset.Now, n.Kind, n.Character, n.Wanted, n.Got, fits));
+            adding.Add(new ClientLayoutNotice(AppClock.Now, n.Kind, n.Character, n.Wanted, n.Got, fits));
         }
         if (adding.Count == 0) return;
         lock (_gate)

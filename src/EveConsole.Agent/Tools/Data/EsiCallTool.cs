@@ -299,7 +299,7 @@ public sealed class EsiCallTool : IAgentTool
         {
             if (_cache.TryGetValue(key, out var entry))
             {
-                if (entry.Until > DateTimeOffset.UtcNow) { kept = (entry.Result, entry.FetchedAt); return true; }
+                if (entry.Until > AppClock.UtcNow) { kept = (entry.Result, entry.FetchedAt); return true; }
                 _cache.Remove(key);
             }
         }
@@ -310,7 +310,7 @@ public sealed class EsiCallTool : IAgentTool
     private void Keep(string key, EsiClient.RawResult r)
     {
         if (!r.IsSuccess || r.Expires is not { } until) return;
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         if (until <= now.AddSeconds(1)) return;
 
         lock (_cacheLock)

@@ -93,9 +93,9 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
         if (status is not ("active" or "paused" or "ready" or "All Statuses"))
         {
             if (FromDatePicker.SelectedDate is null)
-                FromDatePicker.SelectedDate = DateTime.Today.AddDays(-90);
+                FromDatePicker.SelectedDate = AppClock.LocalToday.AddDays(-90);
             if (ThruDatePicker.SelectedDate is null)
-                ThruDatePicker.SelectedDate = DateTime.Today;
+                ThruDatePicker.SelectedDate = AppClock.LocalToday;
         }
     }
 

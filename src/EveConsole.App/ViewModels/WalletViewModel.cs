@@ -547,7 +547,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
         try
         {
             var owner  = _selectedOwner;
-            var cutoff = DateTimeOffset.UtcNow.AddHours(-_selectedPeriod.Hours);
+            var cutoff = AppClock.UtcNow.AddHours(-_selectedPeriod.Hours);
             await using var db = await _dbFactory.CreateDbContextAsync();
 
             StatusText = FinanceText.LoadingBalances;
@@ -644,7 +644,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
         try
         {
             var owner  = _selectedOwner;
-            var cutoff = DateTimeOffset.UtcNow.AddHours(-_selectedPeriod.Hours);
+            var cutoff = AppClock.UtcNow.AddHours(-_selectedPeriod.Hours);
             await using var db = await _dbFactory.CreateDbContextAsync();
 
             var (where, ps) = await BuildJournalWhereAsync(db, owner, cutoff);
@@ -745,7 +745,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
         try
         {
             var owner  = _selectedOwner;
-            var cutoff = DateTimeOffset.UtcNow.AddHours(-_selectedPeriod.Hours);
+            var cutoff = AppClock.UtcNow.AddHours(-_selectedPeriod.Hours);
             await using var db = await _dbFactory.CreateDbContextAsync();
 
             var (baseInner, ps) = await BuildTxnBaseAsync(db, owner, cutoff);

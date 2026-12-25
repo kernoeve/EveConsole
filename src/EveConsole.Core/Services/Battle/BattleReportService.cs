@@ -237,7 +237,7 @@ public sealed partial class BattleReportService(IDbContextFactory<AppDbContext> 
         if (row is null) db.SavedBattles.Add(row = new SavedBattle());
         row.Name       = name;
         row.Definition = JsonSerializer.Serialize(definition);
-        row.UpdatedAt  = DateTimeOffset.UtcNow;
+        row.UpdatedAt  = AppClock.UtcNow;
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return row.Id;
     }

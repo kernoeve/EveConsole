@@ -1044,7 +1044,7 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
             await RefreshGroupAsync(groupRow);
             updated += groupRow.AllItems.Count;
         }
-        StatusText = Plurals.Format(AssetsText.ResourceManager, nameof(AssetsText.StatusItemsUpdatedOther), updated, DateTime.Now);
+        StatusText = Plurals.Format(AssetsText.ResourceManager, nameof(AssetsText.StatusItemsUpdatedOther), updated, AppClock.LocalDateTime);
     }
 
     private async Task RefreshGroupAsync(InvGroupRow groupRow)

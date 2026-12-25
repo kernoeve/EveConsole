@@ -529,7 +529,7 @@ public sealed record WorklistItem
     public DateTimeOffset? FirstSeenAt  { get; init; }
     public DateTimeOffset? SnoozedUntil { get; init; }
 
-    public bool IsSnoozed => SnoozedUntil is { } s && s > DateTimeOffset.UtcNow;
+    public bool IsSnoozed => SnoozedUntil is { } s && s > AppClock.UtcNow;
 
     /// <summary>
     /// The key under which quantity purchases of one type at one station combine. Station and

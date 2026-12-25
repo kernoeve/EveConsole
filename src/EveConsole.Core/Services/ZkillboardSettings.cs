@@ -116,6 +116,6 @@ public sealed class ZkillboardSettings(AppPreferencesService prefs)
     public void SaveR2Z2Position(long sequenceId)
     {
         R2Z2LastSequence     = sequenceId;
-        R2Z2SequenceSavedAt  = DateTimeOffset.UtcNow;
+        R2Z2SequenceSavedAt  = AppClock.UtcNow;
     }
 }

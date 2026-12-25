@@ -809,13 +809,13 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
     /// on an hour-old order book without knowing it.</summary>
     public string DataAgeText => _item.DataAsOf is { } d ? string.Format(WorklistText.DataAge, Ago(d)) : "";
 
-    public string SnoozeText => _item.SnoozedUntil is { } s && s > DateTimeOffset.UtcNow
+    public string SnoozeText => _item.SnoozedUntil is { } s && s > AppClock.UtcNow
         ? string.Format(WorklistText.SnoozedUntil, s.ToLocalTime())
         : "";
 
     private static string Ago(DateTimeOffset t)
     {
-        var d = DateTimeOffset.UtcNow - t;
+        var d = AppClock.UtcNow - t;
         if (d.TotalMinutes <  1) return WorklistText.AgoJustNow;
         if (d.TotalHours   <  1) return string.Format(WorklistText.AgoMinutes, (int)d.TotalMinutes);
         if (d.TotalDays    <  1) return string.Format(WorklistText.AgoHours, (int)d.TotalHours);
@@ -2367,7 +2367,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
         ClearFiltersCommand = ReactiveCommand.Create(ClearFilters);
         SnoozeCommand  = ReactiveCommand.CreateFromTask<string>(async key =>
         {
-            await _service.SnoozeAsync(key, DateTimeOffset.UtcNow.AddHours(SnoozeHours));
+            await _service.SnoozeAsync(key, AppClock.UtcNow.AddHours(SnoozeHours));
             await RefreshAsync();
         });
 
@@ -2533,7 +2533,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
     {
         lock (_refreshGate)
             if (_refreshRunning is { IsCompleted: false } running) return running;
-        if (_lastRefreshUtc is { } last && (!AutoRefresh || DateTimeOffset.UtcNow - last < maxAge))
+        if (_lastRefreshUtc is { } last && (!AutoRefresh || AppClock.UtcNow - last < maxAge))
             return Task.CompletedTask;
         return AppStartup.IsSettled ? StartRefresh(again: false) : AfterStartupAsync();
 
@@ -3269,9 +3269,9 @@ public class WorklistViewModel : ReactiveObject, IDisposable
                 // ⚠️ Built, before the rows change: what watches them asks whether the list has been
                 // built yet. The other way round, a Worklist control on a character with nothing
                 // ready stayed on "Loading the worklist…", its last change having said "not built".
-                _lastRefreshUtc = DateTimeOffset.UtcNow;
+                _lastRefreshUtc = AppClock.UtcNow;
                 PoolRows.ResetTo(pool.Where(r => r.IsReady && !r.IsSnoozed));
-                RefreshedText   = string.Format(WorklistText.RefreshedAt, DateTime.Now);
+                RefreshedText   = string.Format(WorklistText.RefreshedAt, AppClock.LocalDateTime);
 
                 RebuildFilterOptions();
                 ApplyFilters();

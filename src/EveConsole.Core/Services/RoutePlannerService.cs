@@ -52,7 +52,7 @@ public sealed record RoutePlan(IReadOnlyList<RouteStep> Steps, bool NoRoute)
 /// marked, rather than silently dropped. Capitals cannot use bridges at all bar Rorquals and
 /// freighters; this plans for ships that take gates.</para>
 /// </summary>
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "The SemaphoreSlim never hands out its wait handle, so it holds nothing to release; the map tool that makes this keeps it for the tool's life.")]
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "The SemaphoreSlim never hands out its wait handle, so it holds nothing to release; one is made for the app and kept for its life.")]
 public sealed class RoutePlannerService(
     IDbContextFactory<AppDbContext> dbFactory,
     SystemGraph                     graph,
@@ -254,7 +254,7 @@ public sealed class RoutePlannerService(
         // The route the game now flies, for the intel alarms to watch ahead of the character. The game took the
         // route whatever happens here, so a failure to store it is not the send failing: the alarms then only
         // watch around the character, as for a route set in the game.
-        try { await Intel.CharacterRouteStore.SaveAsync(dbFactory, characterId, [.. plan.Steps.Select(s => s.SystemId)], DateTimeOffset.UtcNow, ct); }
+        try { await Intel.CharacterRouteStore.SaveAsync(dbFactory, characterId, [.. plan.Steps.Select(s => s.SystemId)], AppClock.UtcNow, ct); }
         catch (Exception ex) when (ex is not OperationCanceledException) { }
         return null;
     }

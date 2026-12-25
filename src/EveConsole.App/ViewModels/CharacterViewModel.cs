@@ -593,7 +593,7 @@ public class CharacterViewModel : ReactiveObject
             corpEntity.TokenError           = "";
             corpEntity.GrantedScopes        = string.Join(' ', ScopesOf(tokens, scopes).Granted);
             corpEntity.AccessTokenExpiresAt = tokens.ExpiresAt;
-            corpEntity.LastUpdated          = DateTimeOffset.UtcNow;
+            corpEntity.LastUpdated          = AppClock.UtcNow;
 
             // Flag which corp endpoints this character has no role to poll, so the poller skips
             // them instead of eating 403 "required role" errors. If the character's roles aren't
@@ -648,7 +648,7 @@ public class CharacterViewModel : ReactiveObject
 
             SelectedCharacter.TotalSp       = skills?.TotalSp       ?? SelectedCharacter.TotalSp;
             SelectedCharacter.UnallocatedSp = skills?.UnallocatedSp ?? SelectedCharacter.UnallocatedSp;
-            SelectedCharacter.LastUpdated   = DateTimeOffset.UtcNow;
+            SelectedCharacter.LastUpdated   = AppClock.UtcNow;
             await _db.SaveChangesAsync(CancellationToken.None);
 
             var names = await ResolveTypeNamesAsync(
@@ -945,7 +945,7 @@ public class CharacterViewModel : ReactiveObject
         entity.GrantedScopes        = string.Join(' ', grantedScopes);
         entity.TokenError           = "";
         entity.AccessTokenExpiresAt = tokenExpiresAt;
-        entity.LastUpdated          = DateTimeOffset.UtcNow;
+        entity.LastUpdated          = AppClock.UtcNow;
 
         if (isNew)
         {

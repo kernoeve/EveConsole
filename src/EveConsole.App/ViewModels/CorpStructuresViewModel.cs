@@ -560,7 +560,7 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
                 await CorpStructures.ListReadAsync(_dbFactory, corp.Id, CorpStructures.StarbasesEndpoint)));
             if (seq != _loadSeq) return;
 
-            var now = DateTimeOffset.UtcNow;
+            var now = AppClock.UtcNow;
             _all = [.. infos
                 .Select(i => new CorpStructureRowVm(i, now, i.Kind switch
                 {
@@ -588,7 +588,7 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
                     + (hooks > 0 ? " · " + Plurals.Format(CorpText.ResourceManager, nameof(CorpText.CsSummarySkyhooksOther), hooks) : "")
                     + (unfit > 0 ? " · " + string.Format(CorpText.CsSummaryFit, unfit) : "")
                     + (iskDay > 0 ? " · " + string.Format(CorpText.CsSummaryIskPerDay, IskText.Short(iskDay)) : "");
-            Status  = string.Format(CorpText.CsLoadedAt, DateTime.Now.ToString("t", CultureInfo.CurrentCulture));
+            Status  = string.Format(CorpText.CsLoadedAt, AppClock.LocalDateTime.ToString("t", CultureInfo.CurrentCulture));
 
             var keep = _showStructure ?? Selected?.Info.Id;
             _showStructure = null;
@@ -760,7 +760,7 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
         }
         HasFitCheck = i.FitCheck is not null;
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         DetailTitle    = i.Name;
         DetailSubtitle = i.GroupName.Length > 0 ? $"{i.TypeName} · {i.GroupName}" : i.TypeName;
         DetailRender   = null;

@@ -255,7 +255,7 @@ public sealed class ChatLogImportService : ReactiveObject
         using var scope = _scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        var cutoff   = DateTime.UtcNow.AddMinutes(-TailWindowMinutes);
+        var cutoff   = AppClock.UtcDateTime.AddMinutes(-TailWindowMinutes);
         var imported = 0;
 
         foreach (var dir in dirs)
@@ -296,7 +296,7 @@ public sealed class ChatLogImportService : ReactiveObject
     /// <summary>How many files a history import would open, after the allowlist.</summary>
     public int EstimateHistoryFiles(int days)
     {
-        var cutoff = days <= 0 ? DateTime.MinValue : DateTime.UtcNow.AddDays(-days);
+        var cutoff = days <= 0 ? DateTime.MinValue : AppClock.UtcDateTime.AddDays(-days);
         var count  = 0;
 
         foreach (var dir in _settings.ResolveChatDirectories())
@@ -337,7 +337,7 @@ public sealed class ChatLogImportService : ReactiveObject
 
         try
         {
-            var cutoff = days <= 0 ? DateTime.MinValue : DateTime.UtcNow.AddDays(-days);
+            var cutoff = days <= 0 ? DateTime.MinValue : AppClock.UtcDateTime.AddDays(-days);
             var files  = new List<FileInfo>();
 
             foreach (var dir in _settings.ResolveChatDirectories())
@@ -443,7 +443,7 @@ public sealed class ChatLogImportService : ReactiveObject
         {
             Path                = fi.FullName,
             ChannelName         = channelName,
-            FirstSeenAt         = DateTimeOffset.UtcNow,
+            FirstSeenAt         = AppClock.UtcNow,
             ListenerCharacterId = LogFileCursor.TryParseCharacterId(fi.FullName),
         };
 
@@ -520,7 +520,7 @@ public sealed class ChatLogImportService : ReactiveObject
         record.LastOffset     += chunk.ConsumedBytes;
         record.LastLineNumber  = lineNumber;
         record.LastFileLength  = fi.Length;
-        record.LastParsedAt    = DateTimeOffset.UtcNow;
+        record.LastParsedAt    = AppClock.UtcNow;
 
         if (isNew) db.ChatLogFiles.Add(record);
 

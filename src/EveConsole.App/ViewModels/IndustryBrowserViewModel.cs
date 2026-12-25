@@ -435,7 +435,7 @@ public class IndustryBrowserViewModel : ReactiveObject
             if (dict.TryGetValue("End Date Raw", out var endRaw)
                 && DateTimeOffset.TryParse(endRaw, null, UtcParse, out var endDate))
             {
-                var rem = endDate.ToUniversalTime() - DateTimeOffset.UtcNow;
+                var rem = endDate.ToUniversalTime() - AppClock.UtcNow;
                 var sl  = jobStatus.ToLowerInvariant();
                 if (sl is "active" or "paused")
                     dict["Time Remaining"] = rem > TimeSpan.Zero ? FormatDuration(rem) : IndustryText.JobStatusReady;
@@ -524,7 +524,7 @@ public class IndustryBrowserViewModel : ReactiveObject
         if (string.IsNullOrEmpty(raw)) return long.MaxValue - 1;
         if (!DateTimeOffset.TryParse(raw, null, UtcParse, out var end))
             return long.MaxValue - 1;
-        var secs = (long)(end.ToUniversalTime() - DateTimeOffset.UtcNow).TotalSeconds;
+        var secs = (long)(end.ToUniversalTime() - AppClock.UtcNow).TotalSeconds;
         return secs < 0 ? 0L : secs;
     }
 

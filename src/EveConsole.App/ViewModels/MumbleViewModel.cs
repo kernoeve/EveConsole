@@ -137,7 +137,7 @@ public sealed class MumbleOverlayLine(uint session, string name) : ReactiveObjec
     public string Name => name;
 
     /// <summary>When they last had something to say, for how long they stay listed.</summary>
-    public DateTime LastTalked { get; set; } = DateTime.UtcNow;
+    public DateTime LastTalked { get; set; } = AppClock.UtcDateTime;
 
     private bool _isMuted, _isDeaf;
     private MumbleTalk _mode;
@@ -1708,7 +1708,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
     private void RefreshOverlay()
     {
         var talking = _service.Talkers();
-        var when = DateTime.UtcNow;
+        var when = AppClock.UtcDateTime;
 
         // A column for each server this client is connected to. A reconnection is a new session, and so a new column.
         var mine = _service.Sessions

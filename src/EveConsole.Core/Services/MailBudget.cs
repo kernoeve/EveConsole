@@ -44,7 +44,7 @@ public sealed class MailBudget
     private sealed class Bucket
     {
         public double         Tokens   = MaxTokens;
-        public DateTimeOffset LastFill = DateTimeOffset.UtcNow;
+        public DateTimeOffset LastFill = AppClock.UtcNow;
     }
 
     /// <summary>Records one call against a character's allowance.</summary>
@@ -118,7 +118,7 @@ public sealed class MailBudget
         if (!_buckets.TryGetValue(characterId, out var b))
             _buckets[characterId] = b = new Bucket();
 
-        var now     = DateTimeOffset.UtcNow;
+        var now     = AppClock.UtcNow;
         var elapsed = (now - b.LastFill).TotalSeconds;
         if (elapsed > 0)
         {

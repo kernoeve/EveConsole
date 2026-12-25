@@ -116,7 +116,7 @@ public sealed class IntelWatchList(IDbContextFactory<AppDbContext> dbFactory)
                 db.IntelWatchEntries.Add(new IntelWatchEntry
                 {
                     Kind = kind, EntityId = entityId, Name = name, Mode = mode, Note = string.IsNullOrWhiteSpace(note) ? null : note.Trim(),
-                    AddedBy = Environment.MachineName, AddedAt = IntelLastSeenWriter.Format(DateTimeOffset.UtcNow),
+                    AddedBy = Environment.MachineName, AddedAt = IntelLastSeenWriter.Format(AppClock.UtcNow),
                 });
             }
             else

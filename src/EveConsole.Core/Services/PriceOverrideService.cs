@@ -33,7 +33,7 @@ public class PriceOverrideService(IDbContextFactory<AppDbContext> dbFactory)
     public async Task UpsertAsync(PriceOverride row, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        row.UpdatedAt = DateTimeOffset.UtcNow;
+        row.UpdatedAt = AppClock.UtcNow;
         var existing = await db.PriceOverrides.FirstOrDefaultAsync(o => o.TypeId == row.TypeId, ct);
         if (existing is null)
             db.PriceOverrides.Add(row);

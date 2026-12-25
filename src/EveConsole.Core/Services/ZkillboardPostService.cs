@@ -252,7 +252,7 @@ public sealed class ZkillboardPostService(
         // ⚠️ Compared as dates, not as text. Ordering ISO-8601 strings happens to agree with
         // chronological order, which is why this worked, but the values are handed to SQL as
         // parameters and Postgres will not compare a timestamptz column against text.
-        var byGrace = DateTimeOffset.UtcNow.AddHours(-GraceHours);
+        var byGrace = AppClock.UtcNow.AddHours(-GraceHours);
         var byDump  = new DateTimeOffset(lastFullDay.ToDateTime(new TimeOnly(23, 59, 59)), TimeSpan.Zero);
         var cutoff  = byGrace < byDump ? byGrace : byDump;
 
@@ -340,7 +340,7 @@ public sealed class ZkillboardPostService(
         AppDbContext db, int killMailId, PostOutcome outcome, CancellationToken ct)
     {
         var accepted = outcome.Result is "new" or "duplicate" or "accepted";
-        var now      = DateTimeOffset.UtcNow;
+        var now      = AppClock.UtcNow;
 
         var existing = await db.ZkbKillFlags.FirstOrDefaultAsync(f => f.KillMailId == killMailId, ct);
         if (existing is null)

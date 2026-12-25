@@ -113,7 +113,7 @@ public class GameLogViewerViewModel : ReactiveObject
         _errorLogger = errorLogger;
 
         // Default window is the last 90 days.
-        _dateFrom     = DateTime.Now.AddDays(-90).ToString("yyyy-MM-dd");
+        _dateFrom     = AppClock.LocalDateTime.AddDays(-90).ToString("yyyy-MM-dd");
         _selectedKind = AllKinds;
         Kinds.Add(AllTypes);
 

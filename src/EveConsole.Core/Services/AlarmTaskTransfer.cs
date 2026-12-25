@@ -45,7 +45,7 @@ public static class AlarmTaskTransfer
                                  t.DayOfMonth, t.MonthOfYear, t.SkipIfMissed, t.TaskType, Node(cfg.ToJson()),
                                  cfg.DestinationKind.Length > 0 ? labelOf(cfg.DestinationKind, cfg.DestinationId) : null);
         }).ToList();
-        await JsonSerializer.SerializeAsync(stream, new TasksFile(TasksFormat, 1, DateTimeOffset.UtcNow, entries), Opts);
+        await JsonSerializer.SerializeAsync(stream, new TasksFile(TasksFormat, 1, AppClock.UtcNow, entries), Opts);
     }
 
     /// <summary>The tasks in an export, or null when the file is not one.</summary>
@@ -91,7 +91,7 @@ public static class AlarmTaskTransfer
             x.Alarm.Name, x.Alarm.Enabled, x.Alarm.ConditionType, Node(x.Alarm.ConditionJson), x.Alarm.Repeat,
             x.Alarm.PollSeconds, x.Alarm.CooldownSeconds, x.Alarm.ActiveFrom, x.Alarm.ActiveThru,
             [.. x.Actions.OrderBy(a => a.Ordinal).Select(a => new ActionEntry(a.Kind, Node(a.ConfigJson)))])).ToList();
-        await JsonSerializer.SerializeAsync(stream, new AlarmsFile(AlarmsFormat, 1, DateTimeOffset.UtcNow, entries), Opts);
+        await JsonSerializer.SerializeAsync(stream, new AlarmsFile(AlarmsFormat, 1, AppClock.UtcNow, entries), Opts);
     }
 
     /// <summary>The alarms in an export, or null when the file is not one.</summary>

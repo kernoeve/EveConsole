@@ -23,7 +23,7 @@ public sealed class IndustryFeed(EsiClient esi, AssetActivity assetActivity)
         IEnumerable<IndustryJob> stored, HashSet<int> returnedIds, bool complete)
     {
         if (!complete) return;
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         foreach (var row in stored)
         {
             if (!returnedIds.Contains(row.JobId)

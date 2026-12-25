@@ -132,7 +132,7 @@ public static partial class CourierCargoStore
             have = [];
         }
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         foreach (var (typeId, qty) in lines.GroupBy(l => l.TypeId).Select(g => (g.Key, g.Sum(l => l.Quantity))))
         {
             if (have.FirstOrDefault(c => c.TypeId == typeId) is { } row) row.Quantity += qty;

@@ -2405,7 +2405,7 @@ public class IndyParksViewModel : ReactiveObject
                     Name        = named.RealStructureName,
                     TypeId      = IndyBulkAddService.TypeIdForKey(named.StructureTypeKey),
                     UpdatedBy   = StructureSource.User,
-                    UpdatedAt   = DateTimeOffset.UtcNow,
+                    UpdatedAt   = AppClock.UtcNow,
                 });
             }
 

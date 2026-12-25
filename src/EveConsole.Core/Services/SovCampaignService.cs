@@ -70,11 +70,11 @@ public sealed class SovCampaignService(
     /// <summary>The campaigns, soonest first. The last good list stands in when ESI fails.</summary>
     public async Task<IReadOnlyList<SovCampaign>> GetAsync(CancellationToken ct = default)
     {
-        if (DateTimeOffset.UtcNow - _readAt < Fresh) return _last;
+        if (AppClock.UtcNow - _readAt < Fresh) return _last;
         await _gate.WaitAsync(ct);
         try
         {
-            if (DateTimeOffset.UtcNow - _readAt < Fresh) return _last;
+            if (AppClock.UtcNow - _readAt < Fresh) return _last;
 
             var client = httpFactory.CreateClient("esi-public");
             using var request = new HttpRequestMessage(HttpMethod.Get, Url);
@@ -83,7 +83,7 @@ public sealed class SovCampaignService(
             if (!resp.IsSuccessStatusCode)
             {
                 errors?.Log("SovCampaigns", "read", $"sovereignty/campaigns answered {(int)resp.StatusCode}"); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
-                _readAt = DateTimeOffset.UtcNow;   // not again for a minute
+                _readAt = AppClock.UtcNow;   // not again for a minute
                 return _last;
             }
             var list = await resp.Content.ReadFromJsonAsync<List<CampaignDto>>(ct) ?? [];
@@ -117,7 +117,7 @@ public sealed class SovCampaignService(
                         c.DefenderScore, c.AttackersScore, c.StartTime, c.Participants?.Count ?? 0);
                 })
                 .OrderBy(c => c.Start)];
-            _readAt = DateTimeOffset.UtcNow;
+            _readAt = AppClock.UtcNow;
             return _last;
         }
         catch (OperationCanceledException) { throw; }

@@ -113,7 +113,7 @@ public sealed class EveServerStatusService(
     /// outright when they come in a burst.</summary>
     private void OnGatewayFailure(int statusCode)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         _lastGatewayFailure = now;
         _gatewayFailures.Enqueue(now);
         while (_gatewayFailures.TryPeek(out var oldest) && now - oldest > BurstWindow)
@@ -183,7 +183,7 @@ public sealed class EveServerStatusService(
                 // ⚠️ "Online" from the status endpoint is not taken at its word while the calls
                 // were failing moments ago: it caches for thirty seconds, and that is exactly the
                 // window in which it says online about a server that has just gone down.
-                if (!IsOnline && DateTimeOffset.UtcNow - _lastGatewayFailure < HoldAfterFailure)
+                if (!IsOnline && AppClock.UtcNow - _lastGatewayFailure < HoldAfterFailure)
                     return;
 
                 _consecutiveFailures = 0;
@@ -216,7 +216,7 @@ public sealed class EveServerStatusService(
         }
         finally
         {
-            LastChecked = DateTimeOffset.UtcNow;
+            LastChecked = AppClock.UtcNow;
             _checking.Release();
         }
     }

@@ -320,7 +320,7 @@ public class SystemViewService(
         /// <summary>A structure is invulnerable outside its window; inside it, it can be taken.</summary>
         public SovStructureState State =>
             VulnerableStart is null || VulnerableEnd is null ? SovStructureState.Unknown
-            : DateTimeOffset.UtcNow >= VulnerableStart && DateTimeOffset.UtcNow < VulnerableEnd
+            : AppClock.UtcNow >= VulnerableStart && AppClock.UtcNow < VulnerableEnd
                 ? SovStructureState.Vulnerable
                 : SovStructureState.Invulnerable;
 
@@ -691,7 +691,7 @@ public class SystemViewService(
         int systemId, int hours = 48, CancellationToken ct = default)
     {
         using var db = dbFactory.CreateDbContext();
-        var from = MapStatsService.BucketOf(DateTimeOffset.UtcNow.AddHours(-hours));
+        var from = MapStatsService.BucketOf(AppClock.UtcNow.AddHours(-hours));
 
         #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var jumps = await db.MapSystemJumps.AsNoTracking()

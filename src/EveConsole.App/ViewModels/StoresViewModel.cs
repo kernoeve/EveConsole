@@ -701,7 +701,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
                 // ⚠️ The listening mark moves forward every time the shop opens. Without this,
                 // reopening after a week would answer the week's backlog at once — real mail, to
                 // real people, that cannot be recalled.
-                if (value) s.ListenFrom = DateTimeOffset.UtcNow;
+                if (value) s.ListenFrom = AppClock.UtcNow;
             });
         }
     }
@@ -1226,7 +1226,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
             asset.Width       = prepared.Width;
             asset.Height      = prepared.Height;
             asset.Bytes       = prepared.Bytes;
-            asset.UpdatedAt   = DateTimeOffset.UtcNow;
+            asset.UpdatedAt   = AppClock.UtcNow;
             await db.SaveChangesAsync();
             _webSync.Nudge();
             Status = ReferenceEquals(prepared.Bytes, source)
@@ -1615,8 +1615,8 @@ public class StoresViewModel : ReactiveObject, IDisposable
     /// </summary>
     private async Task ProbeSiteSsoAsync(int storeId, bool force)
     {
-        if (!force && _lastSiteProbe.StoreId == storeId && DateTime.UtcNow - _lastSiteProbe.At < TimeSpan.FromMinutes(5)) return;
-        _lastSiteProbe = (storeId, DateTime.UtcNow);
+        if (!force && _lastSiteProbe.StoreId == storeId && AppClock.UtcDateTime - _lastSiteProbe.At < TimeSpan.FromMinutes(5)) return;
+        _lastSiteProbe = (storeId, AppClock.UtcDateTime);
 
         var url = _webUrl;
         if (url.Length == 0) { SetSiteSso("", null); return; }
@@ -2021,7 +2021,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
             // settled (CompletedOn), so those two are counted by day: everything settled on or
             // after the date 48 hours ago, which can reach back up to a day further. The tile's
             // tooltip says so.
-            var since      = DateTimeOffset.UtcNow.AddHours(-48);
+            var since      = AppClock.UtcNow.AddHours(-48);
             var sinceDay   = since.UtcDateTime.ToString("yyyy-MM-dd");
             bool SettledSince(TrackedOrder o) => string.CompareOrdinal(o.CompletedOn ?? "", sinceDay) >= 0;
             var active48    = orders.Count(o => o.Status == "pending" && o.CreatedAt >= since);
@@ -2265,11 +2265,11 @@ public class StoresViewModel : ReactiveObject, IDisposable
         var store = new Store
         {
             Name       = SalesText.NewStoreName,
-            CreatedAt  = DateTimeOffset.UtcNow,
+            CreatedAt  = AppClock.UtcNow,
             // Closed, with nothing before now to answer. Both are the safe position: a shop is
             // configured first and opened deliberately.
             Enabled    = false,
-            ListenFrom = DateTimeOffset.UtcNow,
+            ListenFrom = AppClock.UtcNow,
         };
         db.Stores.Add(store);
         await db.SaveChangesAsync();

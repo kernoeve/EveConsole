@@ -149,7 +149,7 @@ public class MercenaryDensViewModel : ReactiveObject, IPeriodicRefresh
             });
             if (seq != _loadSeq) return;
 
-            var now  = DateTimeOffset.UtcNow;
+            var now  = AppClock.UtcNow;
             var keep = _showDen ?? Selected?.Info.DenId;
             _showDen = null;
             Rows.Clear();
@@ -163,7 +163,7 @@ public class MercenaryDensViewModel : ReactiveObject, IPeriodicRefresh
             Summary  = Plurals.Format(CorpText.ResourceManager, nameof(CorpText.DenSummaryOther), Rows.Count)
                      + (high > 0 ? " · " + string.Format(CorpText.DenSummaryHigh, high, level) : "")
                      + (ops > 0 ? " · " + Plurals.Format(CorpText.ResourceManager, nameof(CorpText.DenSummaryOpsOther), ops) : "");
-            Status   = string.Format(CorpText.CsLoadedAt, DateTime.Now.ToString("t", CultureInfo.CurrentCulture));
+            Status   = string.Format(CorpText.CsLoadedAt, AppClock.LocalDateTime.ToString("t", CultureInfo.CurrentCulture));
             Selected = Rows.FirstOrDefault(r => r.Info.DenId == keep) ?? Rows.FirstOrDefault();
         }
         catch (Exception ex)
@@ -182,7 +182,7 @@ public class MercenaryDensViewModel : ReactiveObject, IPeriodicRefresh
             return;
         }
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         DetailTitle    = d.Planet;
         DetailSubtitle = d.TypeName.Length > 0 ? $"{d.TypeName} · {d.Owner}" : d.Owner;
 

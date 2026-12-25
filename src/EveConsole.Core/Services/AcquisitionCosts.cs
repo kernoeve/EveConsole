@@ -141,7 +141,7 @@ public static class AcquisitionCosts
     {
         var settings = await db.MarketDefaultSettings.AsNoTracking().FirstOrDefaultAsync(d => d.Id == 1, ct);
         var days  = DaysOf(settings);
-        var since = DateTimeOffset.UtcNow.AddDays(-days);
+        var since = AppClock.UtcNow.AddDays(-days);
 
         var ourChars = (await db.Characters.AsNoTracking().Select(c => (long)c.Id).ToListAsync(ct)).ToHashSet();
         var ourCorps = (await db.Corporations.AsNoTracking().Select(c => (long)c.Id).ToListAsync(ct)).ToHashSet();
@@ -220,7 +220,7 @@ public static class AcquisitionCosts
         }
 
         // ── Replace ───────────────────────────────────────────────────────────
-        var now  = DateTimeOffset.UtcNow;
+        var now  = AppClock.UtcNow;
         var rows = Average(purchases).Select(kv => new AcquisitionCost
         {
             TypeId = kv.Key, UnitCost = kv.Value.UnitCost, Units = kv.Value.Units,

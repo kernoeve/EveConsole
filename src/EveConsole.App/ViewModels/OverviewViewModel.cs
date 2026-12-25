@@ -1010,7 +1010,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                 return;
             }
 
-            var cutoff = DateTimeOffset.UtcNow.AddHours(-_selectedPeriod.Hours);
+            var cutoff = AppClock.UtcNow.AddHours(-_selectedPeriod.Hours);
 
             // Start news fetch in the background immediately — it hits the network and is
             // the slowest step. We await it last so everything else renders first.
@@ -1158,7 +1158,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             int totalKills = 0, totalLosses = 0;
             if (activityOwners.Count > 0 && charIds.Count > 0)
             {
-                var cutoffStr  = DateTimeOffset.UtcNow.AddHours(-SelectedPeriod.Hours)
+                var cutoffStr  = AppClock.UtcNow.AddHours(-SelectedPeriod.Hours)
                     .UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss");
                 var charIdList = string.Join(",", charIds);
 #pragma warning disable EF1002, EF1003
@@ -1297,7 +1297,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
 
             // Honour the Overview period dropdown. EF converts the DateTimeOffset parameter to the
             // stored text format, so this comparison matches the way Timestamp is persisted.
-            object cutoff = DateTimeOffset.UtcNow.AddDays(-CurrentPeriodDays);
+            object cutoff = AppClock.UtcNow.AddDays(-CurrentPeriodDays);
 
             // The period is the real bound; LIMIT is only a safety backstop set well above the
             // notification volume of a normal period, so it doesn't clip the selected window
@@ -1670,8 +1670,8 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             .ToListAsync());
 
         int warnDays   = (int)Math.Max(1, _alertSettings.SkillQueueEmptyDays);
-        var warnCutoff = DateTimeOffset.UtcNow.AddDays(warnDays);
-        var now        = DateTimeOffset.UtcNow;
+        var warnCutoff = AppClock.UtcNow.AddDays(warnDays);
+        var now        = AppClock.UtcNow;
 
         if (checkEmpty || checkPaused || checkDays)
         {
@@ -1898,7 +1898,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         {
             try
             {
-                var utcNow = DateTimeOffset.UtcNow;
+                var utcNow = AppClock.UtcNow;
                 var ready  = (await Off(() => _db.EsiIndustryJobs.AsNoTracking()
                         .Where(j => j.Status == "ready" || j.Status == "active")
                         .Select(j => new { j.Status, j.EndDate })
@@ -1925,7 +1925,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         {
             try
             {
-                var utcNow = DateTimeOffset.UtcNow;
+                var utcNow = AppClock.UtcNow;
                 var mine   = (await Off(() => _db.Characters.AsNoTracking().Select(c => c.Id).ToListAsync()))
                     .Concat(await Off(() => _db.Corporations.AsNoTracking().Where(c => c.IsPersonal).Select(c => (long)c.Id).ToListAsync()))
                     .ToHashSet();
@@ -2076,7 +2076,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             {
                 var wantSlots = _alertSettings.PiFreeSlots;
                 var t         = pi.Settings.Thresholds;
-                var colonies  = await Off(() => pi.ColoniesAsync(DateTimeOffset.UtcNow));
+                var colonies  = await Off(() => pi.ColoniesAsync(AppClock.UtcNow));
                 var piChars   = wantSlots ? await Off(() => pi.CharactersAsync()) : [];
                 var judged    = colonies
                     .Select(c => (C: c, A: PiColonyAttention.For(c.Forecast, t)))
@@ -2180,7 +2180,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                 {
                     _dismissedDuringLoad.Add($"alarm:{alertId}");
                     await ExecuteAsync($"""
-                        UPDATE "AlarmAlerts" SET "Dismissed" = TRUE, "DismissedAt" = {DateTimeOffset.UtcNow}
+                        UPDATE "AlarmAlerts" SET "Dismissed" = TRUE, "DismissedAt" = {AppClock.UtcNow}
                         WHERE "Id" = {alertId}
                         """);
 

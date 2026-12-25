@@ -47,7 +47,7 @@ internal static class TimeRemainingHelper
               | System.Globalization.DateTimeStyles.AdjustToUniversal, out var end))
             return row["Time Remaining"];
 
-        var rem = end.ToUniversalTime() - DateTimeOffset.UtcNow;
+        var rem = end.ToUniversalTime() - AppClock.UtcNow;
         if (rem <= TimeSpan.Zero) return CommonText.JobReady;
 
         if (rem.TotalDays >= 1)  return string.Format(CommonText.DurationDaysHoursMinutes, (int)rem.TotalDays, rem.Hours, rem.Minutes);

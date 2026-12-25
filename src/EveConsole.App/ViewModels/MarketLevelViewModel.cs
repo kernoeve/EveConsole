@@ -937,7 +937,7 @@ public class MarketLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposabl
 
         if (latestFetch.HasValue)
         {
-            var age = DateTimeOffset.Now - latestFetch.Value;
+            var age = AppClock.Now - latestFetch.Value;
             LastRefreshed = age.TotalHours >= 1
                 ? string.Format(MarketText.DataFromHoursAgo, (int)age.TotalHours, age.Minutes)
                 : age.TotalMinutes >= 1

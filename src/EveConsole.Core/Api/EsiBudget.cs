@@ -143,7 +143,7 @@ public sealed partial class EsiBudget
     /// <summary>For tests: a budget of its own.</summary>
     internal EsiBudget() { }
 
-    public EsiGovernorLevel Level { get { lock (_lock) return LevelAt(DateTimeOffset.UtcNow); } } // NOSONAR - computed live so a reset window reads Normal; _level only remembers what LevelChanged last reported
+    public EsiGovernorLevel Level { get { lock (_lock) return LevelAt(AppClock.UtcNow); } } // NOSONAR - computed live so a reset window reads Normal; _level only remembers what LevelChanged last reported
 
     // ── Recording ───────────────────────────────────────────────────────────────
 
@@ -163,7 +163,7 @@ public sealed partial class EsiBudget
                          string? group, string? limit, int? remaining, int? used, int? retryAfter,
                          DateTimeOffset? now = null, long owner = 0)
     {
-        var at    = now ?? DateTimeOffset.UtcNow;
+        var at    = now ?? AppClock.UtcNow;
         var route = EsiClient.RouteTemplate(path);
         (EsiGovernorLevel From, EsiGovernorLevel To, string Why)? change = null;
 
@@ -290,7 +290,7 @@ public sealed partial class EsiBudget
             EsiGovernorLevel level;
             lock (_lock)
             {
-                var now = DateTimeOffset.UtcNow;
+                var now = AppClock.UtcNow;
                 level = LevelAt(now);
                 wait = level == EsiGovernorLevel.Stopped ? _errorResetAt - now + TimeSpan.FromSeconds(1) : TimeSpan.Zero;
             }
@@ -308,7 +308,7 @@ public sealed partial class EsiBudget
         TimeSpan delay;
         lock (_lock)
         {
-            var now = DateTimeOffset.UtcNow;
+            var now = AppClock.UtcNow;
             var level = LevelAt(now);
             var gap = level switch
             {
@@ -397,7 +397,7 @@ public sealed partial class EsiBudget
 
     public EsiBudgetSnapshot Snapshot(DateTimeOffset? at = null)
     {
-        var now = at ?? DateTimeOffset.UtcNow;
+        var now = at ?? AppClock.UtcNow;
         lock (_lock)
         {
             Trim(now);

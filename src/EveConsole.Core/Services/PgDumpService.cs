@@ -90,7 +90,7 @@ public sealed class PgDumpService
         var b = new NpgsqlConnectionStringBuilder(connectionString);
         Directory.CreateDirectory(destinationDirectory);
 
-        var stamp = DateTime.Now.ToString("yyyyMMdd_HHmmss");
+        var stamp = AppClock.LocalDateTime.ToString("yyyyMMdd_HHmmss");
         var file  = Path.Combine(destinationDirectory, $"{b.Database}_backup_{stamp}.dump");
 
         var psi = new ProcessStartInfo(exePath)

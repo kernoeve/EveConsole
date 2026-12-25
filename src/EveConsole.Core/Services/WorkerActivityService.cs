@@ -166,7 +166,7 @@ public sealed class WorkerActivityService
 
     private async Task PublishAsync(CancellationToken ct)
     {
-        var now  = DateTimeOffset.UtcNow;
+        var now  = AppClock.UtcNow;
         var rows = _sample();
 
         var changed = new List<WorkerActivity>();
@@ -274,7 +274,7 @@ public sealed class WorkerActivityService
             var toSend = batch.Skip(dropped).ToList();
             if (dropped > 0)
                 toSend.Insert(0, new ActivityEntry(
-                    DateTimeOffset.UtcNow, "—", Plurals.Format(DataText.ResourceManager, nameof(DataText.CallsNotRelayedOther), dropped), true, 0, null));
+                    AppClock.UtcNow, "—", Plurals.Format(DataText.ResourceManager, nameof(DataText.CallsNotRelayedOther), dropped), true, 0, null));
 
             payload = JsonSerializer.Serialize(new CallsPayload
             {

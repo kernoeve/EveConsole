@@ -101,7 +101,7 @@ public class AssetSafetyGenerator(
             .ToDictionary(g => g.Key, g => g.Select(w => w.ItemId).ToList());
         var matched = Match(byOwner, events, corpOf);
 
-        var now   = DateTimeOffset.UtcNow;
+        var now   = AppClock.UtcNow;
         var items = new List<WorklistItem>();
 
         // One task per owner and deadline. Wraps that went into asset safety at different times

@@ -259,7 +259,7 @@ public class AgentUsageViewModel : ReactiveObject
     {
         _dbFactory = dbFactory;
         _errors    = errors;
-        _dateFrom  = DateTime.Now.Date.AddDays(-29).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        _dateFrom  = AppClock.LocalDateTime.Date.AddDays(-29).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         Pager = new GridPager(() => { FillDetailPage(); return Task.CompletedTask; });
 
@@ -373,8 +373,8 @@ public class AgentUsageViewModel : ReactiveObject
 
     private async Task SyncListedRatesAsync()
     {
-        if (SyncListedRates is null || DateTime.UtcNow - _ratesSyncedAt < TimeSpan.FromMinutes(10)) return;
-        _ratesSyncedAt = DateTime.UtcNow;
+        if (SyncListedRates is null || AppClock.UtcDateTime - _ratesSyncedAt < TimeSpan.FromMinutes(10)) return;
+        _ratesSyncedAt = AppClock.UtcDateTime;
         try
         {
             if (await SyncListedRates(CancellationToken.None) == 0) return;
@@ -666,7 +666,7 @@ public class AgentUsageViewModel : ReactiveObject
                 row.CacheReadPerUnit  = d.Row.CacheReadPerUnit;
                 row.CacheWritePerUnit = d.Row.CacheWritePerUnit;
                 row.Notes             = d.Row.Notes;
-                row.UpdatedAt         = DateTimeOffset.UtcNow;
+                row.UpdatedAt         = AppClock.UtcNow;
                 d.Row.UpdatedAt       = row.UpdatedAt;
             }
 

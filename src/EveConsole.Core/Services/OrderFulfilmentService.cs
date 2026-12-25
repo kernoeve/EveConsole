@@ -92,7 +92,7 @@ public class OrderFulfilmentService(
                     errorLogger.Log(nameof(OrderFulfilmentService), "poll", ex);
                 }
 
-                LastRunAt = DateTimeOffset.UtcNow;
+                LastRunAt = AppClock.UtcNow;
                 NextRunAt = LastRunAt + Interval;
 
                 // The interval, or sooner when nudged.
@@ -237,7 +237,7 @@ public class OrderFulfilmentService(
             j => j.JobId,
             j => (long)j.Runs * perRun.GetValueOrDefault(j.ProductTypeId!.Value, 1));
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
 
         // What each order's contracts carry, worked out for every order before any of them takes
         // stock or a job — see ContractsAsync.

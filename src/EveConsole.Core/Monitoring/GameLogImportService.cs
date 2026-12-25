@@ -174,7 +174,7 @@ public sealed class GameLogImportService : ReactiveObject
         using var scope = _scopeFactory.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
-        var cutoff      = DateTime.UtcNow.AddMinutes(-TailWindowMinutes);
+        var cutoff      = AppClock.UtcDateTime.AddMinutes(-TailWindowMinutes);
         var imported    = 0;
         var unreachable = 0;
 
@@ -217,7 +217,7 @@ public sealed class GameLogImportService : ReactiveObject
     /// process. Shown before the user commits, so the cost is visible up front.</summary>
     public int EstimateHistoryFiles(int days)
     {
-        var cutoff = days <= 0 ? DateTime.MinValue : DateTime.UtcNow.AddDays(-days);
+        var cutoff = days <= 0 ? DateTime.MinValue : AppClock.UtcDateTime.AddDays(-days);
         var count  = 0;
 
         foreach (var dir in _settings.ResolveDirectories())
@@ -254,7 +254,7 @@ public sealed class GameLogImportService : ReactiveObject
 
         try
         {
-            var cutoff = days <= 0 ? DateTime.MinValue : DateTime.UtcNow.AddDays(-days);
+            var cutoff = days <= 0 ? DateTime.MinValue : AppClock.UtcDateTime.AddDays(-days);
 
             var files = new List<FileInfo>();
             foreach (var dir in _settings.ResolveDirectories())
@@ -358,7 +358,7 @@ public sealed class GameLogImportService : ReactiveObject
         record ??= new GameLogFile
         {
             Path        = fi.FullName,
-            FirstSeenAt = DateTimeOffset.UtcNow,
+            FirstSeenAt = AppClock.UtcNow,
             CharacterId = TryParseCharacterIdFromName(fi.FullName),
         };
 
@@ -407,7 +407,7 @@ public sealed class GameLogImportService : ReactiveObject
         record.LastOffset     += chunk.ConsumedBytes;
         record.LastLineNumber  = lineNumber;
         record.LastFileLength  = fi.Length;
-        record.LastParsedAt    = DateTimeOffset.UtcNow;
+        record.LastParsedAt    = AppClock.UtcNow;
 
         if (isNew) db.GameLogFiles.Add(record);
 

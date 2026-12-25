@@ -427,7 +427,7 @@ public class StructureBrowserViewModel : ReactiveObject
 
     /// <summary>Defaults to the last 90 days: a structure that has been running a while holds
     /// thousands of delivered jobs, and the recent ones are what anyone is looking for.</summary>
-    private string _jobFrom = DateTime.Today.AddDays(-90).ToString("yyyy-MM-dd");
+    private string _jobFrom = AppClock.LocalToday.AddDays(-90).ToString("yyyy-MM-dd");
     public string JobFrom
     {
         get => _jobFrom;
@@ -1817,13 +1817,13 @@ public class StructureBrowserViewModel : ReactiveObject
             }
 
             s.UpdatedBy = StructureSource.User;
-            s.UpdatedAt = DateTimeOffset.UtcNow;
+            s.UpdatedAt = AppClock.UtcNow;
 
             await db.SaveChangesAsync();
 
             DetailStatus = CanEditIdentity ? MapText.StatusSaved : MapText.StatusNotesSaved;
             Provenance   = string.Format(MapText.ProvenanceLastWritten, WriterLabel(StructureSource.User),
-                                         DateTimeOffset.Now);
+                                         AppClock.Now);
             await LoadAsync();
         }
         catch (Exception ex) { DetailStatus = string.Format(MapText.StatusSaveFailed, ex.Message); }
@@ -1992,7 +1992,7 @@ public class StructureBrowserViewModel : ReactiveObject
                     {
                         StructureId = id,
                         UpdatedBy   = StructureSource.User,
-                        UpdatedAt   = DateTimeOffset.UtcNow,
+                        UpdatedAt   = AppClock.UtcNow,
                     });
                     await db.SaveChangesAsync();
                 }

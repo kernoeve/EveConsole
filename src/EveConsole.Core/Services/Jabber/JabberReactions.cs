@@ -83,7 +83,7 @@ public sealed partial class JabberService
             if (row is null) db.JabberReactions.Add(row = new JabberReaction { AccountId = accountId, Conversation = conversation, Target = target, Sender = sender });
             row.Emojis = text;
             row.SenderName = senderName ?? sender;
-            row.UpdatedAt = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+            row.UpdatedAt = AppClock.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
         }
         await db.SaveChangesAsync(ct);
 

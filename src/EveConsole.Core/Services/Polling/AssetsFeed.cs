@@ -118,7 +118,7 @@ public sealed class AssetsFeed(EsiClient esi, AssetActivity assetActivity, Struc
 
         // Kept as ESI gave it, with when its copy was current, and what has happened in the
         // game since written on top — in this transaction, so nothing reads the rows without.
-        await assetActivity.TakePollAsync(db, charId, "character", r.LastModified ?? DateTimeOffset.UtcNow, ct);
+        await assetActivity.TakePollAsync(db, charId, "character", r.LastModified ?? AppClock.UtcNow, ct);
         await tx.CommitAsync(ct);
         hold.Dispose();
 
@@ -249,7 +249,7 @@ public sealed class AssetsFeed(EsiClient esi, AssetActivity assetActivity, Struc
 
         // Kept as ESI gave it, with when its copy was current, and what has happened in the
         // game since written on top — in this transaction, so nothing reads the rows without.
-        await assetActivity.TakePollAsync(db, corpId, "corporation", r.LastModified ?? DateTimeOffset.UtcNow, ct);
+        await assetActivity.TakePollAsync(db, corpId, "corporation", r.LastModified ?? AppClock.UtcNow, ct);
         await tx.CommitAsync(ct);
         hold.Dispose();
 
@@ -261,7 +261,7 @@ public sealed class AssetsFeed(EsiClient esi, AssetActivity assetActivity, Struc
         await CorpFuelBays.RecordAsync(db, corpId,
             owned.Concat(fuelBays.Select(a => a.LocationId)).Distinct().ToList(),
             fuelBays.Select(a => (a.LocationId, a.TypeId, (long)a.Quantity)),
-            DateTimeOffset.UtcNow, ct);
+            AppClock.UtcNow, ct);
 
         // Corp offices (OfficeFolder, TypeId=27) and SAG divisions appear as items in the
         // asset list with their own ItemId > 1T. A LocationId > 1T is the actual structure

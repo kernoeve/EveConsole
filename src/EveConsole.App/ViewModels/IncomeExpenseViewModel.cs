@@ -173,7 +173,7 @@ public class IncomeExpenseViewModel : ReactiveObject, IDisposable
 
             var days   = _days;
             var until  = _until;
-            var cutoff = _scoped ? _from ?? OpenStart : DateTimeOffset.UtcNow.AddDays(-days);
+            var cutoff = _scoped ? _from ?? OpenStart : AppClock.UtcNow.AddDays(-days);
 
             // Both leave out ISK moved between the player's own wallets — see WalletJournalTotals
             // for what that is and what it was doing to these figures.
@@ -194,9 +194,9 @@ public class IncomeExpenseViewModel : ReactiveObject, IDisposable
             // The chart runs over the range asked for; an open start begins at the first day with
             // anything on it, rather than in the year one.
             var start = cutoff == OpenStart
-                ? (dailyMap.Count == 0 ? DateTime.UtcNow.Date : DateTime.Parse(dailyMap.Keys.Min()!, System.Globalization.CultureInfo.InvariantCulture))
+                ? (dailyMap.Count == 0 ? AppClock.UtcDateTime.Date : DateTime.Parse(dailyMap.Keys.Min()!, System.Globalization.CultureInfo.InvariantCulture))
                 : cutoff.UtcDateTime.Date;
-            var end = until is { } u ? u.UtcDateTime.Date.AddDays(-1) : DateTime.UtcNow.Date;
+            var end = until is { } u ? u.UtcDateTime.Date.AddDays(-1) : AppClock.UtcDateTime.Date;
             BuildChart(dailyMap, start, end);
             StatusText = owners.Count == 0 ? FinanceText.NoCharacters
                        : _scoped ? ""

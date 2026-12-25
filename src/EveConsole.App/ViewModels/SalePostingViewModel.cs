@@ -965,7 +965,7 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
 
         var guardKey = $"{SlackService.AreaSalePosting}.{pr.PostingId}";
         if (_slack.LastPostAt(guardKey) is { } last
-            && DateTimeOffset.UtcNow - last < SlackRepostWindow
+            && AppClock.UtcNow - last < SlackRepostWindow
             && ConfirmSlackRepost is not null)
         {
             var confirmed = await ConfirmSlackRepost(
@@ -1002,8 +1002,8 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
             }
 
             if (posted == 0) { SlackStatus = SalesText.SlackAllEmpty; return; }
-            await _slack.SetLastPostAsync(guardKey, DateTimeOffset.UtcNow);
-            SlackStatus = string.Format(SalesText.SlackPosted, SlackDestination, DateTimeOffset.Now);
+            await _slack.SetLastPostAsync(guardKey, AppClock.UtcNow);
+            SlackStatus = string.Format(SalesText.SlackPosted, SlackDestination, AppClock.Now);
         }
         finally { IsPostingToSlack = false; }
     }
@@ -1049,7 +1049,7 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
         // about whether the other has it.
         var guardKey = $"{DiscordService.AreaSalePosting}.{pr.PostingId}";
         if (_discord.LastPostAt(guardKey) is { } last
-            && DateTimeOffset.UtcNow - last < SlackRepostWindow
+            && AppClock.UtcNow - last < SlackRepostWindow
             && ConfirmSlackRepost is not null)
         {
             var confirmed = await ConfirmSlackRepost(
@@ -1079,9 +1079,9 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
             }
 
             if (posted == 0) { DiscordStatus = SalesText.SlackAllEmpty; return; }
-            await _discord.SetLastPostAsync(guardKey, DateTimeOffset.UtcNow);
+            await _discord.SetLastPostAsync(guardKey, AppClock.UtcNow);
             DiscordStatus = string.Format(SalesText.SlackPosted,
-                _discord.WebhookName(DiscordService.AreaSalePosting), DateTimeOffset.Now);
+                _discord.WebhookName(DiscordService.AreaSalePosting), AppClock.Now);
         }
         finally { IsPostingToDiscord = false; }
     }

@@ -26,7 +26,7 @@ public sealed class MercenaryFeed(EsiClient esi)
         if (!r.IsSuccess) return PollingResult.From(r);
 
         var listed = r.Data?.MercenaryDens ?? [];
-        var now    = DateTimeOffset.UtcNow;
+        var now    = AppClock.UtcNow;
         var read   = new List<EsiMercenaryDenDetail>();
         foreach (var den in listed)
         {
@@ -89,7 +89,7 @@ public sealed class MercenaryFeed(EsiClient esi)
         var ids    = listed.Select(x => x.Id).ToHashSet(StringComparer.Ordinal);
         db.EsiMercenaryOperations.RemoveRange(stored.Where(x => !ids.Contains(x.OperationId)));
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         foreach (var op in listed)
         {
             var row = stored.FirstOrDefault(x => x.OperationId == op.Id);

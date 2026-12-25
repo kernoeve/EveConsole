@@ -119,8 +119,10 @@ be undone.
    changes with no way back, belongs in this file with its reason.
 9. **ISK on screen is written by `IskText`.** It has a form for each use, so the same amount reads
    the same in every tool.
+10. **The time comes from `AppClock`**, not from `DateTime` or `DateTimeOffset`, so a test can say what
+   time it is.
 
-Tests hold the first two. The app broke both long before they were written down, so
+Tests hold the first two and the last. The app broke the first two long before they were written down, so
 `tests/EveConsole.Tests/Structure/known.txt` lists how often each file still does, and the numbers
 only go down. Go over one and the test names the file and the lines. When you remove some, or move
 code to another file, write the list again:

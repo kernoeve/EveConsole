@@ -240,7 +240,7 @@ public class WorklistFinalProductsViewModel : ReactiveObject
 
         // A year back, so the charts open on something worth looking at. Blank "thru" because the
         // interesting end of this list is the jobs that have not finished yet.
-        _from = DateTime.UtcNow.Date.AddYears(-1).ToString("yyyy-MM-dd");
+        _from = AppClock.UtcDateTime.Date.AddYears(-1).ToString("yyyy-MM-dd");
 
         RefreshCommand = ReactiveCommand.CreateFromTask(LoadAsync);
     }
@@ -351,7 +351,7 @@ public class WorklistFinalProductsViewModel : ReactiveObject
                 .OrderBy(s => s.Date, StringComparer.Ordinal)
                 .ToList());
 
-        var today = DateTime.UtcNow.Date;
+        var today = AppClock.UtcDateTime.Date;
         var list  = new List<RawJob>(jobs.Count);
 
         foreach (var j in jobs)

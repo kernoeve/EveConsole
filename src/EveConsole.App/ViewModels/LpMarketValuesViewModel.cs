@@ -316,7 +316,7 @@ public class LpMarketValuesViewModel : ReactiveObject
 
             if (period.Days > 0)
             {
-                var from = DateTime.UtcNow.AddDays(-period.Days).ToString("yyyy-MM-dd");
+                var from = AppClock.UtcDateTime.AddDays(-period.Days).ToString("yyyy-MM-dd");
 #pragma warning disable CA1309 // In the database: EF Core translates only the two-argument string.Compare.
                 query = query.Where(s => string.Compare(s.Date, from) >= 0);
 #pragma warning restore CA1309

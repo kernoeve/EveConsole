@@ -67,7 +67,7 @@ public static partial class CorpStructureAlerts
             .ToListAsync(ct);
         if (corps.Count == 0) return result;
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
 
         // Kept for the same rules and corporations only: a change to either is worked out at once.
         var key = $"{s.StructureFuel}{s.StructureFuelDays}{s.StructureFitMissing}{s.StructureFitWrong}{s.StructureAmmoLow}"

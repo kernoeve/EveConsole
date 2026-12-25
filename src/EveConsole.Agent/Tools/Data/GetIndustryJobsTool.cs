@@ -138,7 +138,7 @@ public sealed class GetIndustryJobsTool : IAgentTool
                 System.Globalization.DateTimeStyles.AssumeUniversal
               | System.Globalization.DateTimeStyles.AdjustToUniversal, out var end))
             return "Unknown";
-        var remaining = end.ToUniversalTime() - DateTimeOffset.UtcNow;
+        var remaining = end.ToUniversalTime() - AppClock.UtcNow;
         if (remaining.TotalSeconds <= 0) return "Ready";
         if (remaining.TotalDays >= 1)
             return $"{(int)remaining.TotalDays}d {remaining.Hours}h {remaining.Minutes}m";

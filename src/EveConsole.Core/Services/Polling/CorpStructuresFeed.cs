@@ -111,7 +111,7 @@ public sealed class CorpStructuresFeed(EsiClient esi, StructureLookup structures
     private async Task FetchStarbaseDetailsAsync(
         long corpId, List<EsiCorpStarbaseEntry> towers, AppDbContext db, CancellationToken ct)
     {
-        var now      = DateTimeOffset.UtcNow;
+        var now      = AppClock.UtcNow;
         var details  = new List<CorpStarbaseDetail>();
         var fuel     = new List<(long, int, long)>();
         var readIds  = new List<long>();
@@ -194,7 +194,7 @@ public sealed class CorpStructuresFeed(EsiClient esi, StructureLookup structures
             read.Add(d.Data);
         }
 
-        var now    = DateTimeOffset.UtcNow;
+        var now    = AppClock.UtcNow;
         var ids    = listed.Select(s => s.Id).ToList();
         var stored = await db.EsiCorpSkyhooks.Where(s => s.CorporationId == corpId).ToListAsync(ct);
 

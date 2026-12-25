@@ -190,7 +190,7 @@ public sealed class AgentDocumentViewModel : ReactiveObject
     {
         Title    = title;
         Markdown = markdown;
-        SubtitleText = DateTimeOffset.Now.ToString(CommonText.DateTimeLong, CultureInfo.CurrentCulture);
+        SubtitleText = AppClock.Now.ToString(CommonText.DateTimeLong, CultureInfo.CurrentCulture);
 
         CopyCommand = ReactiveCommand.CreateFromTask(async () =>
         {

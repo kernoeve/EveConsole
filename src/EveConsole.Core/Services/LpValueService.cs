@@ -194,8 +194,8 @@ public class LpValueService(IDbContextFactory<AppDbContext> dbFactory, AppErrorL
         }
 
         // ── Persist ──────────────────────────────────────────────────────────
-        var now   = DateTimeOffset.UtcNow;
-        var today = DateTime.UtcNow.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+        var now   = AppClock.UtcNow;
+        var today = AppClock.UtcDateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
         // Every corporation with a store gets a row, including one whose whole catalogue
         // came out at or below zero. A corporation quietly missing from the list would read
@@ -261,6 +261,6 @@ public class LpValueService(IDbContextFactory<AppDbContext> dbFactory, AppErrorL
 
         StatusText = $"LP values: {rowsOut.Count:N0} corporation(s) valued from "
                    + $"{rowsOut.Sum(r => r.ValuedOffers):N0} of {offers.Count:N0} offers "
-                   + $"— {DateTimeOffset.Now:t}";
+                   + $"— {AppClock.Now:t}";
     }
 }

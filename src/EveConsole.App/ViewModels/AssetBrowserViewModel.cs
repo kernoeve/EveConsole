@@ -682,7 +682,7 @@ public class AssetBrowserViewModel : ReactiveObject
                 written = Convert.ToInt64(await cmd.ExecuteScalarAsync(ct) ?? 0);
 
             string Time(DateTimeOffset t) => t.ToLocalTime().ToString(
-                t.ToLocalTime().Date == DateTime.Today ? "t" : "g", CultureInfo.CurrentCulture);
+                t.ToLocalTime().Date == AppClock.LocalToday ? "t" : "g", CultureInfo.CurrentCulture);
             var asOf = oldest == newest || Time(oldest.Value) == Time(newest!.Value)
                 ? string.Format(AssetsText.StatusAsOf, Time(oldest.Value))
                 : string.Format(AssetsText.StatusAsOfRange, Time(oldest.Value), Time(newest!.Value));

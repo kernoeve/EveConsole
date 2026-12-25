@@ -197,7 +197,7 @@ public sealed partial class IrcService
     {
         if (server.StsPort is <= 0 or > 65535 || server.StsHost.Length == 0) return null;
         if (!string.Equals(server.StsHost, server.Host.Trim(), StringComparison.OrdinalIgnoreCase)) return null;
-        return DateTimeOffset.TryParse(server.StsUntil, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var until) && until > DateTimeOffset.UtcNow
+        return DateTimeOffset.TryParse(server.StsUntil, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var until) && until > AppClock.UtcNow
             ? server.StsPort : null;
     }
 
@@ -215,7 +215,7 @@ public sealed partial class IrcService
         {
             stsHost = host;
             stsPort = port;
-            until = (DateTimeOffset.UtcNow + duration).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+            until = (AppClock.UtcNow + duration).ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
         }
         else if (server.StsHost.Length == 0) return;
 

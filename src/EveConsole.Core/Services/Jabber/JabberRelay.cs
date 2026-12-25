@@ -101,7 +101,7 @@ public sealed partial class JabberService : IDisposable
 
                 // ⚠️ From the clock, not from one: a client that read the last worker's rows would take the same numbers
                 // from this one as nothing new.
-                _liveVersion = DateTimeOffset.UtcNow.UtcTicks;
+                _liveVersion = AppClock.UtcNow.UtcTicks;
 
                 // A run left over from an earlier turn as worker is stopped first: replaced without that,
                 // its command loop and live writer would keep going beside the new ones.
@@ -655,7 +655,7 @@ public sealed partial class JabberService : IDisposable
         var row = new JabberCommand
         {
             AccountId = accountId, Kind = kind, Args = JsonSerializer.Serialize(args),
-            CreatedUnix = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            CreatedUnix = AppClock.UtcNow.ToUnixTimeSeconds(),
         };
         db.JabberCommands.Add(row);
         await db.SaveChangesAsync(ct);
@@ -691,7 +691,7 @@ public sealed partial class JabberService : IDisposable
         try
         {
             Tell("cmd");
-            var started = DateTimeOffset.UtcNow;
+            var started = AppClock.UtcNow;
 
             while (true)
             {
@@ -708,7 +708,7 @@ public sealed partial class JabberService : IDisposable
                     return row.Result;
                 }
 
-                var waited = DateTimeOffset.UtcNow - started;
+                var waited = AppClock.UtcNow - started;
 
                 if (row is { State: CommandWaiting } && waited > PickupWait
                     && await db.JabberCommands.Where(c => c.Id == id && c.State == CommandWaiting).ExecuteDeleteAsync(ct) > 0)
@@ -755,7 +755,7 @@ public sealed partial class JabberService : IDisposable
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 
-        var tooOld = DateTimeOffset.UtcNow.Subtract(CommandsExpireAfter).ToUnixTimeSeconds();
+        var tooOld = AppClock.UtcNow.Subtract(CommandsExpireAfter).ToUnixTimeSeconds();
         await db.JabberCommands.Where(c => c.CreatedUnix < tooOld).ExecuteDeleteAsync(ct);
 
         foreach (var command in await db.JabberCommands.AsNoTracking().Where(c => c.State == CommandWaiting).OrderBy(c => c.Id).ToListAsync(ct))

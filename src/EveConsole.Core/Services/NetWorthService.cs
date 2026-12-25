@@ -28,7 +28,7 @@ public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppError
             if (conn.State != System.Data.ConnectionState.Open)
                 await conn.OpenAsync(ct);
 
-            var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+            var today = AppClock.UtcDateTime.ToString("yyyy-MM-dd");
 
             var assets      = Math.Round(await ScalarAsync(conn, AssetValueSql,        ownerId, ownerType, ct), 2);
             var industry    = Math.Round(await ScalarAsync(conn, IndustryJobValueSql,   ownerId, ownerType, ct), 2);
@@ -57,7 +57,7 @@ public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppError
                     ContractCollateral = collateral,
                     ContractValue      = contracts,
                     Total              = total,
-                    ComputedAt         = DateTimeOffset.UtcNow,
+                    ComputedAt         = AppClock.UtcNow,
                 });
             }
             else
@@ -70,7 +70,7 @@ public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppError
                 existing.ContractCollateral = collateral;
                 existing.ContractValue      = contracts;
                 existing.Total              = total;
-                existing.ComputedAt         = DateTimeOffset.UtcNow;
+                existing.ComputedAt         = AppClock.UtcNow;
             }
 
             await db.SaveChangesAsync(ct);

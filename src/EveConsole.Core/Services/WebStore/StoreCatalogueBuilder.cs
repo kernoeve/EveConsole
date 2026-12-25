@@ -80,7 +80,7 @@ public sealed class StoreCatalogueBuilder(
 
         var dto = new CatalogueDto
         {
-            AsOf               = DateTimeOffset.UtcNow,
+            AsOf               = AppClock.UtcNow,
             ShowInStock        = view.ShowInStock,
             ShowInBuild        = view.ShowInBuild,
             ShowReserved       = view.ShowReserved,

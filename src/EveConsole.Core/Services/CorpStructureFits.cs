@@ -111,7 +111,7 @@ public static class CorpStructureFits
         row.FitOwnerId = choice.OwnerId;
         row.FitName    = choice.Name;
         row.Items      = JsonSerializer.Serialize(items ?? [], Json);
-        row.ItemsAt    = DateTimeOffset.UtcNow;
+        row.ItemsAt    = AppClock.UtcNow;
         await db.SaveChangesAsync(ct);
         CorpStructureAlerts.Forget();   // after the save: the next check reads the new fit
     }
@@ -173,7 +173,7 @@ public static class CorpStructureFits
             var json = JsonSerializer.Serialize(items, Json);
             if (!fromCopy && (json != row.Items || name != row.FitName))
             {
-                row.Items = json; row.FitName = name; row.ItemsAt = DateTimeOffset.UtcNow;
+                row.Items = json; row.FitName = name; row.ItemsAt = AppClock.UtcNow;
                 changed = true;
             }
 

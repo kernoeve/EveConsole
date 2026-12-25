@@ -1192,7 +1192,7 @@ public sealed class IntelCondition : IAlarmCondition
             {
                 var names = flying.ToDictionary(f => f.CharacterId, f => f.Name);
                 var at = flying.ToDictionary(f => f.CharacterId, f => f.SystemId);
-                foreach (var r in await CharacterRouteStore.ReadAsync(db, at, now ?? DateTimeOffset.UtcNow, ct))
+                foreach (var r in await CharacterRouteStore.ReadAsync(db, at, now ?? AppClock.UtcNow, ct))
                 {
                     if (!names.TryGetValue(r.CharacterId, out var name)) continue;
                     // ⚠️ Off the route (sent from elsewhere, or the game chose other gates), the jumps along it are not

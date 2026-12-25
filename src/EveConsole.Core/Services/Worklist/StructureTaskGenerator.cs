@@ -56,7 +56,7 @@ public class StructureTaskGenerator(
                 .Select(x => x.CorporationId).Distinct().ToListAsync(ct))
             .ToHashSet();
 
-        var now   = DateTimeOffset.UtcNow;
+        var now   = AppClock.UtcNow;
         var rules = new StructureTaskRules(settings.StructureFuelMinDays, settings.StructureFuelFillDays,
                                            settings.StructurePickupBy, settings.StructurePickupAt);
         var items = new List<WorklistItem>();

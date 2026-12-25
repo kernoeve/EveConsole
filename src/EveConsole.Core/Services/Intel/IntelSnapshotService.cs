@@ -134,7 +134,7 @@ public sealed class IntelSnapshotService : IDisposable
     /// </summary>
     public void KeepWarmFor(TimeSpan span)
     {
-        var until = DateTimeOffset.UtcNow + span;
+        var until = AppClock.UtcNow + span;
         lock (_loopLock)
             if (until > _warmUntil) _warmUntil = until;
         EnsureLoop();
@@ -175,7 +175,7 @@ public sealed class IntelSnapshotService : IDisposable
     /// <summary>The current snapshot when it is newer than <paramref name="maxAge"/>; otherwise a
     /// new one, read now. For a reader that polls on its own schedule (the map's adapter).</summary>
     public async Task<IntelSnapshot> FreshAsync(TimeSpan maxAge, CancellationToken ct = default) =>
-        DateTimeOffset.UtcNow - Current.At <= maxAge ? Current : await RefreshNowAsync(ct).ConfigureAwait(false);
+        AppClock.UtcNow - Current.At <= maxAge ? Current : await RefreshNowAsync(ct).ConfigureAwait(false);
 
     /// <summary>Reads a new snapshot now (one at a time) and returns it. A failed read keeps the
     /// last one and is logged once per distinct failure.</summary>
@@ -258,7 +258,7 @@ public sealed class IntelSnapshotService : IDisposable
     }
 
     /// <summary>Read under <see cref="_loopLock"/>.</summary>
-    private bool Wanted => Volatile.Read(ref _subscribers) > 0 || DateTimeOffset.UtcNow < _warmUntil;
+    private bool Wanted => Volatile.Read(ref _subscribers) > 0 || AppClock.UtcNow < _warmUntil;
 
     private async Task LoopAsync()
     {
@@ -289,7 +289,7 @@ public sealed class IntelSnapshotService : IDisposable
 
     private async Task<IntelSnapshot> BuildAsync(CancellationToken ct)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         await using var db = await _dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
 
         var settings = await SettingsAsync(db, now, ct).ConfigureAwait(false);

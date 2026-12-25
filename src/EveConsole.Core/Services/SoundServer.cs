@@ -136,13 +136,13 @@ public static class SoundServer
     {
         if (!OperatingSystem.IsLinux() || PortAudioHost.ForChecks is not null) return false;
         if (_available) return true;
-        if (DateTime.UtcNow - _checkedAt < RecheckAfter) return false;
+        if (AppClock.UtcDateTime - _checkedAt < RecheckAfter) return false;
         if (!PortAudioHost.EnsureInitialized()) return false;
         var plugin = PortAudioHost.DeviceInfos().Any(d => d.Info.name == "pulse");
         lock (Gate)
         {
             if (_available) return true;
-            _checkedAt = DateTime.UtcNow;
+            _checkedAt = AppClock.UtcDateTime;
             _available = plugin && Read("sources").Count > 0;
             return _available;
         }

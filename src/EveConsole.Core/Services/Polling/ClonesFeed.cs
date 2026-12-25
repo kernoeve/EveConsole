@@ -27,7 +27,7 @@ public sealed class ClonesFeed(EsiClient esi)
                 HomeLocationType      = r.Data.HomeLocation?.LocationType,
                 LastCloneJumpDate     = r.Data.LastCloneJumpDate,
                 LastStationChangeDate = r.Data.LastStationChangeDate,
-                UpdatedAt             = DateTimeOffset.UtcNow,
+                UpdatedAt             = AppClock.UtcNow,
             });
         }
         else
@@ -36,7 +36,7 @@ public sealed class ClonesFeed(EsiClient esi)
             cs.HomeLocationType      = r.Data.HomeLocation?.LocationType;
             cs.LastCloneJumpDate     = r.Data.LastCloneJumpDate;
             cs.LastStationChangeDate = r.Data.LastStationChangeDate;
-            cs.UpdatedAt             = DateTimeOffset.UtcNow;
+            cs.UpdatedAt             = AppClock.UtcNow;
         }
 
         // Replace jump clones (clone IDs change when clones are destroyed/created)
@@ -117,7 +117,7 @@ public sealed class ClonesFeed(EsiClient esi)
                 LastJumpDate             = r.Data!.LastJumpDate,
                 JumpFatigueExpireDate    = r.Data.JumpFatigueExpireDate,
                 LastUpdateDate           = r.Data.LastUpdateDate,
-                UpdatedAt                = DateTimeOffset.UtcNow,
+                UpdatedAt                = AppClock.UtcNow,
             });
         }
         else
@@ -125,7 +125,7 @@ public sealed class ClonesFeed(EsiClient esi)
             existing.LastJumpDate          = r.Data!.LastJumpDate;
             existing.JumpFatigueExpireDate = r.Data.JumpFatigueExpireDate;
             existing.LastUpdateDate        = r.Data.LastUpdateDate;
-            existing.UpdatedAt             = DateTimeOffset.UtcNow;
+            existing.UpdatedAt             = AppClock.UtcNow;
         }
         await db.SaveChangesAsync(ct);
         return PollingResult.From(r);

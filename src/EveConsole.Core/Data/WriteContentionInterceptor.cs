@@ -51,7 +51,7 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
     /// </summary>
     public static string DescribeLongRunning(TimeSpan olderThan)
     {
-        var now    = DateTimeOffset.UtcNow;
+        var now    = AppClock.UtcNow;
         var cutoff = now - olderThan;
 
         var stuck = Running.Values.Where(v => v.StartedAt < cutoff)
@@ -80,7 +80,7 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
     {
         var open = OpenTransactions();
         if (open.Count == 0) return TimeSpan.Zero;
-        return DateTimeOffset.UtcNow - open.Min();
+        return AppClock.UtcNow - open.Min();
     }
 
     /// <summary>
@@ -173,7 +173,7 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
     public DbTransaction TransactionStarted(
         DbConnection connection, TransactionEndEventData eventData, DbTransaction result)
     {
-        Transactions[eventData.TransactionId] = new OpenTransaction(DateTimeOffset.UtcNow, new WeakReference<DbTransaction>(result));
+        Transactions[eventData.TransactionId] = new OpenTransaction(AppClock.UtcNow, new WeakReference<DbTransaction>(result));
         return result;
     }
 
@@ -181,7 +181,7 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
         DbConnection connection, TransactionEndEventData eventData, DbTransaction result,
         CancellationToken ct = default)
     {
-        Transactions[eventData.TransactionId] = new OpenTransaction(DateTimeOffset.UtcNow, new WeakReference<DbTransaction>(result));
+        Transactions[eventData.TransactionId] = new OpenTransaction(AppClock.UtcNow, new WeakReference<DbTransaction>(result));
         return ValueTask.FromResult(result);
     }
 
@@ -203,7 +203,7 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
     {
         if (!Transactions.TryRemove(id, out var open)) return;
 
-        var held = DateTimeOffset.UtcNow - open.StartedAt;
+        var held = AppClock.UtcNow - open.StartedAt;
         if (held.TotalMilliseconds < SlowWriteMs || Logging.Value) return;
 
         Report("slow transaction",
@@ -217,7 +217,7 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
     {
         if (Logging.Value) return;
         Running[eventData.CommandId] =
-            new InFlight(Trim(command.CommandText), DateTimeOffset.UtcNow, IsWrite(command.CommandText));
+            new InFlight(Trim(command.CommandText), AppClock.UtcNow, IsWrite(command.CommandText));
     }
 
     /// <summary>
@@ -240,7 +240,7 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
         if (Logging.Value || !entry.IsWrite) return;
         if (eventData.Duration.TotalMilliseconds < SlowWriteMs) return;
 
-        LastLongHold = new Held(entry.Sql, eventData.Duration.TotalSeconds, DateTimeOffset.UtcNow);
+        LastLongHold = new Held(entry.Sql, eventData.Duration.TotalSeconds, AppClock.UtcNow);
 
         Report("slow write",
             $"Held the write lock {eventData.Duration.TotalSeconds:N1}s: {entry.Sql}");
@@ -255,7 +255,7 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
             return;
 
         var waited = eventData.Duration.TotalSeconds;
-        var began  = DateTimeOffset.UtcNow - eventData.Duration;
+        var began  = AppClock.UtcNow - eventData.Duration;
 
         // ⚠️ A holder that finished DURING our wait is the better answer, and is checked first.
         // The queue behind a long holder is released all at once, so a report written afterwards
@@ -272,9 +272,9 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
         var blocker =
             finished is not null
                 ? $"Blocked by a write that held the lock {finished.Seconds:N1}s and released it " +
-                  $"{(DateTimeOffset.UtcNow - finished.EndedAt).TotalSeconds:N1}s ago: {finished.Sql}"
+                  $"{(AppClock.UtcNow - finished.EndedAt).TotalSeconds:N1}s ago: {finished.Sql}"
           : holder is not null
-                ? $"Blocked by a write running {(DateTimeOffset.UtcNow - holder.StartedAt).TotalSeconds:N1}s " +
+                ? $"Blocked by a write running {(AppClock.UtcNow - holder.StartedAt).TotalSeconds:N1}s " +
                   $"by then: {holder.Sql}"
           : "No holder identified — it had already finished without being slow enough to record, " +
             "or this was a transaction upgrading from a read to a write, which SQLite refuses " +

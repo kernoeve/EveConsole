@@ -49,7 +49,7 @@ internal static class ContractFmt
     // owned contracts that age off ESI are retained as "outstanding" forever; if their expiry
     // has passed they're really gone, so present them as Expired.
     public static bool IsExpired(string status, DateTimeOffset? expired) =>
-        status == "outstanding" && expired is { } e && e < DateTimeOffset.UtcNow;
+        status == "outstanding" && expired is { } e && e < AppClock.UtcNow;
 
     /// <summary>
     /// Still to be dealt with: outstanding and not yet expired, or accepted and in progress.
@@ -514,7 +514,7 @@ public class ContractRowVm
     {
         Record        = c;
         ContractId    = c.ContractId;
-        IsActive      = ContractFmt.IsActive(c, DateTimeOffset.UtcNow);
+        IsActive      = ContractFmt.IsActive(c, AppClock.UtcNow);
         TypeLabel     = ContractFmt.TypeLabel(c.Type);
         Status        = ContractFmt.EffectiveStatusLabel(c.Status, c.DateExpired);
         StatusColor   = ContractFmt.EffectiveStatusColor(c.Status, c.DateExpired);
@@ -842,7 +842,7 @@ public class ContractNameResolver
                     await db.Database.ExecuteSqlInterpolatedAsync(
                         $"""
                          INSERT INTO "UniverseNames" ("EntityId", "Name", "Category", "PulledAt")
-                         VALUES ({f.EntityId}, {f.Name}, {f.Category}, {DateTimeOffset.UtcNow:o}) ON CONFLICT DO NOTHING
+                         VALUES ({f.EntityId}, {f.Name}, {f.Category}, {AppClock.UtcNow:o}) ON CONFLICT DO NOTHING
                          """);
             }
             catch (Exception ex) { _errorLogger.Log("ContractNameResolver", "PersistMoons", ex); }
@@ -1231,7 +1231,7 @@ public class OwnedContractsViewModel : ReactiveObject
         DateTimeOffset? Accepted, DateTimeOffset? Completed, decimal Price, int Items);
 
     private static Seen SeenOf(ContractRecord c, int items) => new(
-        c.OwnerId, c.ContractId, c.Status, ContractFmt.IsActive(c, DateTimeOffset.UtcNow), c.AcceptorId,
+        c.OwnerId, c.ContractId, c.Status, ContractFmt.IsActive(c, AppClock.UtcNow), c.AcceptorId,
         c.DateAccepted, c.DateCompleted, c.Price, items);
 
     private HashSet<Seen> _seen = [];
@@ -1804,7 +1804,7 @@ public class PublicContractsViewModel : ReactiveObject
         // A real date, not a string formatted the way SQLite happens to store one. Postgres has a
         // real timestamptz column and refuses "timestamp with time zone > text"; SQLite binds a
         // DateTimeOffset to exactly this format anyway, so both get what they expect.
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         if (_selectedStatus == "Active")
         {
             parts.Add($"c.\"Status\" = 'outstanding' AND (c.\"DateExpired\" IS NULL OR c.\"DateExpired\" > {{{ps.Count}}})");

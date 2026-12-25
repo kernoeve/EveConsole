@@ -526,7 +526,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
         _selectedType  = SaleTypeOptions[0];                               // All types
         // A year, so the charts open on a trend rather than a quarter of one.
         _grain         = Grains[0];
-        _dateFrom      = DateTime.UtcNow.Date.AddYears(-1).ToString("yyyy-MM-dd");
+        _dateFrom      = AppClock.UtcDateTime.Date.AddYears(-1).ToString("yyyy-MM-dd");
         _periodGrain     = Grains[2];         // monthly: what a summary is read by
         _selectedSplit   = SplitOptions[1];   // by tag
         _selectedShare   = ShareOptions[0];   // on cost
@@ -574,7 +574,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
                     // INSERT OR IGNORE: marking something already marked is not an error, and
                     // a selection can legitimately contain a mix.
                     await db.Database.ExecuteSqlAsync(
-                        $"""INSERT INTO "SaleExclusions" ("Kind","SaleId","MarkedAt") VALUES ({kind},{saleId},{DateTimeOffset.UtcNow}) ON CONFLICT DO NOTHING""");
+                        $"""INSERT INTO "SaleExclusions" ("Kind","SaleId","MarkedAt") VALUES ({kind},{saleId},{AppClock.UtcNow}) ON CONFLICT DO NOTHING""");
                 }
                 else
                 {
@@ -892,7 +892,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
         var split = _selectedSplit.Split;
         DateTime B(DateTime d) => BucketOf(d, grain);
         DateTime S(DateTime d) => StepOf(d, grain);
-        var today = DateTime.UtcNow.Date;
+        var today = AppClock.UtcDateTime.Date;
 
         var sales  = rows.Select(r => new PeriodSale(r.When.UtcDateTime.Date, r.NotForProfit, r.TotalRaw, r.CostRaw, SplitKeys(r, split),
                                                      InGroups(r, groupIds).Sum(p => p.Quantity))).ToList();
@@ -979,7 +979,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
     private string TitleLine()
     {
         var from   = TryDate(_dateFrom, out var f) ? f.ToString("yyyy-MM-dd") : PeriodRows.FirstOrDefault()?.Period ?? "";
-        var thru   = TryDate(_dateThru, out var t) ? t.ToString("yyyy-MM-dd") : DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var thru   = TryDate(_dateThru, out var t) ? t.ToString("yyyy-MM-dd") : AppClock.UtcDateTime.ToString("yyyy-MM-dd");
         var groups = ItemGroups.Count == 0 ? "" : " · " + string.Join(", ", ItemGroups.Select(g => g.Name));
         return string.Format(SalesText.TextSummaryTitle, from, thru) + groups;
     }

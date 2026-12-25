@@ -54,12 +54,12 @@ public sealed class CharacterSummaryRowVm(EveConsole.Services.CharacterSummaryRo
     public string QueueText   => r.QueueLength == 0
         ? CharactersText.QueueEmptyShort
         : r.QueueEnds is { } end
-            ? $"{r.QueueLength} · {Span(end - DateTimeOffset.UtcNow)}"
+            ? $"{r.QueueLength} · {Span(end - AppClock.UtcNow)}"
             : string.Format(CharactersText.QueuePausedShort, r.QueueLength);
 
     /// <summary>Amber once the queue is inside a day, red when it has run dry.</summary>
     public IBrush QueueColor => r.QueueLength == 0 ? Palette.Bad
-        : r.QueueEnds is { } e && e - DateTimeOffset.UtcNow < TimeSpan.FromDays(1) ? Palette.Accent
+        : r.QueueEnds is { } e && e - AppClock.UtcNow < TimeSpan.FromDays(1) ? Palette.Accent
         : Palette.TextPrimary;
 
     // A dash where the worklist is not allowed to use that pool. The character may well have
@@ -168,12 +168,12 @@ public class QueueItemVm
         if (IsTraining)
         {
             var total   = (finishDate!.Value - startDate!.Value).TotalSeconds;
-            var elapsed = (DateTimeOffset.UtcNow - startDate.Value).TotalSeconds;
+            var elapsed = (AppClock.UtcNow - startDate.Value).TotalSeconds;
             Progress = total > 0 ? Math.Clamp(elapsed / total, 0, 1) : 0;
         }
 
         EtaText = finishDate.HasValue
-            ? FormatRemaining(finishDate.Value - DateTimeOffset.UtcNow)
+            ? FormatRemaining(finishDate.Value - AppClock.UtcNow)
             : CharactersText.QueuePaused;
 
         // Remaining time to train just this one skill level — not cumulative with the rest of
@@ -181,7 +181,7 @@ public class QueueItemVm
         // already partway through (only ever the currently-training entry), it's what's left.
         if (startDate.HasValue && finishDate.HasValue)
         {
-            var effectiveStart = startDate.Value > DateTimeOffset.UtcNow ? startDate.Value : DateTimeOffset.UtcNow;
+            var effectiveStart = startDate.Value > AppClock.UtcNow ? startDate.Value : AppClock.UtcNow;
             DurationText = FormatDuration(finishDate.Value - effectiveStart);
         }
         else
@@ -608,7 +608,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
         // reports the old level until they log in (SkillLevels) — the queue below drops it as done.
         var skills = SkillLevels.Settle(
             await _db.EsiSkills.Where(s => s.CharacterId == character.Id).ToListAsync(ct),
-            queue, DateTimeOffset.UtcNow);
+            queue, AppClock.UtcNow);
 
         ct.ThrowIfCancellationRequested();
 
@@ -640,7 +640,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
         // real-world completion yet) — an already-complete skill has no business looking like
         // it's still queued. Renumber the rest so display position starts at 1 again.
         var activeQueue = queue
-            .Where(q => !q.FinishDate.HasValue || q.FinishDate.Value > DateTimeOffset.UtcNow)
+            .Where(q => !q.FinishDate.HasValue || q.FinishDate.Value > AppClock.UtcNow)
             .ToList();
 
         var queueVms = activeQueue.Select((q, idx) =>
@@ -657,7 +657,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
                 : Plurals.Format(CharactersText.ResourceManager, nameof(CharactersText.QueueSkillsPausedOther), activeQueue.Count);
         var queueEtaText = activeQueue.Count == 0 ? ""
             : queueFinish.HasValue
-                ? QueueItemVm.FormatRemaining(queueFinish.Value - DateTimeOffset.UtcNow)
+                ? QueueItemVm.FormatRemaining(queueFinish.Value - AppClock.UtcNow)
                 : CharactersText.QueuePaused;
 
         await Dispatcher.UIThread.InvokeAsync(() =>
@@ -704,7 +704,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
             remapInfo = CharactersText.RemapNoData;
         else if (attrs.BonusRemaps > 0)
             remapInfo = Plurals.Format(CharactersText.ResourceManager, nameof(CharactersText.RemapBonusOther), attrs.BonusRemaps);
-        else if (attrs.AccruingRemapCooldownDate.HasValue && attrs.AccruingRemapCooldownDate > DateTimeOffset.UtcNow)
+        else if (attrs.AccruingRemapCooldownDate.HasValue && attrs.AccruingRemapCooldownDate > AppClock.UtcNow)
             remapInfo = string.Format(CharactersText.RemapAvailableOn, attrs.AccruingRemapCooldownDate.Value.UtcDateTime);
         else
             remapInfo = attrs.LastRemapDate.HasValue

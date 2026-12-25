@@ -1150,7 +1150,7 @@ public class BuildCostService
         // ── Persist results ───────────────────────────────────────────────────
 
         using var handle = _log.StartCall(defaultPark.Name, "build.costs");
-        var now     = DateTime.UtcNow;
+        var now     = AppClock.UtcDateTime;
         // ⚠️ Rounded HERE, once, not wherever a column happens to show it. A chain cost is a
         // division carried through however many tiers the item has — 277493.49010615459901787151515
         // for a rig — and every screen reading the table would otherwise have to remember to trim
@@ -1194,7 +1194,7 @@ public class BuildCostService
         await tx.CommitAsync(ct);
 
         handle.Complete(true, results.Count, $"{results.Count:N0} items");
-        StatusText = string.Format(SettingsText.BuildCostUpdated, DateTimeOffset.Now, results.Count);
+        StatusText = string.Format(SettingsText.BuildCostUpdated, AppClock.Now, results.Count);
 
         // Still within this recalculation's turn, so the next one can't start while these write.
         await FollowUps.RunAsync(AfterRecalculate, ex => _errorLogger.Log("BuildCostService", "AfterRecalculate", ex), ct);

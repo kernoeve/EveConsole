@@ -129,7 +129,7 @@ public partial class SalesTrackerView : ReactiveUserControl<SalesTrackerViewMode
         var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title             = SalesText.ExportSummaryTitle,
-            SuggestedFileName = $"sales-summary-{DateTime.UtcNow:yyyy-MM-dd}.csv",
+            SuggestedFileName = $"sales-summary-{AppClock.UtcDateTime:yyyy-MM-dd}.csv",
             FileTypeChoices   = [new FilePickerFileType("CSV") { Patterns = ["*.csv"] }],
         });
         if (file is null) return;

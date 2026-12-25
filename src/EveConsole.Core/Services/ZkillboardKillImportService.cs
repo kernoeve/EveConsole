@@ -113,15 +113,15 @@ public class ZkillboardKillImportService
         if (known is not null)
         {
             if (known.FlagIds.Add(killMailId))
-                db.ZkbKillFlags.Add(new ZkbKillFlag { KillMailId = killMailId, SeenOnZkbAt = DateTimeOffset.UtcNow });
+                db.ZkbKillFlags.Add(new ZkbKillFlag { KillMailId = killMailId, SeenOnZkbAt = AppClock.UtcNow });
             return;
         }
 
         var existing = await db.ZkbKillFlags.FirstOrDefaultAsync(f => f.KillMailId == killMailId, ct);
         if (existing is null)
-            db.ZkbKillFlags.Add(new ZkbKillFlag { KillMailId = killMailId, SeenOnZkbAt = DateTimeOffset.UtcNow });
+            db.ZkbKillFlags.Add(new ZkbKillFlag { KillMailId = killMailId, SeenOnZkbAt = AppClock.UtcNow });
         else if (existing.SeenOnZkbAt is null)
-            existing.SeenOnZkbAt = DateTimeOffset.UtcNow;
+            existing.SeenOnZkbAt = AppClock.UtcNow;
     }
 
     /// <summary>Stages a killmail (and any matching tracked-owner refs) into

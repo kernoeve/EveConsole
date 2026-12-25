@@ -146,7 +146,7 @@ public sealed class CorpProjectsFeed(EsiClient esi, AppErrorLogger errorLogger, 
                 row.ProgressDesired = project.Progress?.Desired ?? 0;
                 row.RewardInitial   = project.Reward?.Initial ?? 0;
                 row.RewardRemaining = project.Reward?.Remaining ?? 0;
-                row.UpdatedAt       = DateTimeOffset.UtcNow;
+                row.UpdatedAt       = AppClock.UtcNow;
 
                 // Static = terminal-state project whose detail + contributors were fully fetched,
                 // or whose contributors this corporation's token cannot read (see below).
@@ -201,7 +201,7 @@ public sealed class CorpProjectsFeed(EsiClient esi, AppErrorLogger errorLogger, 
                             ProgressDesired = project.Progress?.Desired ?? 0,
                             RewardInitial   = project.Reward?.Initial ?? 0,
                             RewardRemaining = project.Reward?.Remaining ?? 0,
-                            UpdatedAt       = DateTimeOffset.UtcNow,
+                            UpdatedAt       = AppClock.UtcNow,
                         };
                         db.EsiCorpProjects.Add(row);
                         existingProjects[project.Id] = row;
@@ -260,7 +260,7 @@ public sealed class CorpProjectsFeed(EsiClient esi, AppErrorLogger errorLogger, 
                                         ? detail.Configuration.Value.GetRawText() : null,
                     ConfigType        = detail?.Configuration.HasValue == true
                                         ? ExtractConfigType(detail.Configuration.Value) : null,
-                    UpdatedAt         = DateTimeOffset.UtcNow,
+                    UpdatedAt         = AppClock.UtcNow,
                 };
                 db.EsiCorpProjects.Add(row);
                 existingProjects[project.Id] = row;

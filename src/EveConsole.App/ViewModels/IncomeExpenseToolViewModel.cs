@@ -55,7 +55,7 @@ public sealed class IncomeExpenseToolViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private DateTime? _fromDate = DateTime.UtcNow.Date.AddDays(-DefaultDays);
+    private DateTime? _fromDate = AppClock.UtcDateTime.Date.AddDays(-DefaultDays);
     /// <summary>The first day, inclusive, in EVE time. Cleared, the range has no start.</summary>
     public DateTime? FromDate
     {
@@ -63,7 +63,7 @@ public sealed class IncomeExpenseToolViewModel : ReactiveObject, IDisposable
         set { if (value == _fromDate) return; this.RaiseAndSetIfChanged(ref _fromDate, value); Reload(); }
     }
 
-    private DateTime? _thruDate = DateTime.UtcNow.Date;
+    private DateTime? _thruDate = AppClock.UtcDateTime.Date;
     /// <summary>The last day, inclusive, in EVE time. Cleared, the range runs to now.</summary>
     public DateTime? ThruDate
     {

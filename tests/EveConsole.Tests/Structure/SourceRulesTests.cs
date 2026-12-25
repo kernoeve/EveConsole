@@ -29,6 +29,15 @@ public class SourceRulesTests
     public void Only_screens_may_not_open_the_database(string path, string code, int expected) =>
         Assert.Equal(expected, Count(SourceRules.DatabaseInScreen, path, code));
 
+    [Theory]
+    [InlineData("var now = DateTime.UtcNow;", 1)]
+    [InlineData("var now = System.DateTimeOffset.Now;", 1)]
+    [InlineData("var day = DateTime.Today.AddDays(1);", 1)]
+    [InlineData("var now = AppClock.UtcNow;", 0)]
+    [InlineData("var day = DateTime.Parse(text);", 0)]
+    public void The_time_is_read_in_one_place(string code, int expected) =>
+        Assert.Equal(expected, Count(SourceRules.OwnClock, "Services/A.cs", code));
+
     [Fact]
     public void The_line_is_the_one_an_editor_shows() =>
         Assert.Equal([3], SourceRules.Find(SourceRules.EmptyCatch, "A.cs", SourceRules.Parse("class A { void B() {\ntry { }\ncatch { }\n} }")));

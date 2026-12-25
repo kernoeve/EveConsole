@@ -69,7 +69,7 @@ public sealed class IrcConnection : IAsyncDisposable
     private int _start, _end;
 
     private double _tokens = Burst;
-    private DateTime _lastRefill = DateTime.UtcNow;
+    private DateTime _lastRefill = AppClock.UtcDateTime;
 
     public bool IsEncrypted => _stream is SslStream;
 
@@ -254,14 +254,14 @@ public sealed class IrcConnection : IAsyncDisposable
 
     private async Task WaitTurnAsync(CancellationToken ct)
     {
-        var now = DateTime.UtcNow;
+        var now = AppClock.UtcDateTime;
         _tokens = Math.Min(Burst, _tokens + (now - _lastRefill) / Pace);
         _lastRefill = now;
         if (_tokens < 1)
         {
             await Task.Delay(Pace * (1 - _tokens), ct);
             _tokens = 1;
-            _lastRefill = DateTime.UtcNow;
+            _lastRefill = AppClock.UtcDateTime;
         }
         _tokens--;
     }

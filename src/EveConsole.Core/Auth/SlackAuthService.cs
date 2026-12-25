@@ -145,7 +145,7 @@ public class SlackAuthService
             ?? throw new InvalidOperationException("Slack returned no user access token.");
 
         DateTimeOffset? expiresAt = user.TryGetProperty("expires_in", out var exp) && exp.TryGetInt32(out var secs)
-            ? DateTimeOffset.UtcNow.AddSeconds(secs) : null;
+            ? AppClock.UtcNow.AddSeconds(secs) : null;
 
         string? teamName = root.TryGetProperty("team", out var team) ? Str(team, "name") : null;
 

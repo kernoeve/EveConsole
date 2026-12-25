@@ -180,7 +180,7 @@ public class HoboImportService
         // rest back (SQLite): the new revision recorded over the old data, and no update offered.
         db.ChangeTracker.AutoDetectChangesEnabled = true;
         var existing = await db.HoboBuildInfos.FindAsync([1], ct);
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         if (existing is null)
             db.HoboBuildInfos.Add(new HoboBuildInfo { Id = 1, ImportedAt = now, Revision = meta.Revision });
         else

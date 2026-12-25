@@ -265,7 +265,7 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private DateTime? _fromDate = DateTime.Today.AddDays(-30);
+    private DateTime? _fromDate = AppClock.LocalToday.AddDays(-30);
     public DateTime? FromDate
     {
         get => _fromDate;
@@ -333,7 +333,7 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
             _selectedCharacter  = Characters.FirstOrDefault(); this.RaisePropertyChanged(nameof(SelectedCharacter));
             _selectedType       = AllTypes;      this.RaisePropertyChanged(nameof(SelectedType));
             _selectedSenderType = "All senders";  this.RaisePropertyChanged(nameof(SelectedSenderType));
-            _fromDate           = DateTime.Today.AddDays(-30); this.RaisePropertyChanged(nameof(FromDate));
+            _fromDate           = AppClock.LocalToday.AddDays(-30); this.RaisePropertyChanged(nameof(FromDate));
             _thruDate           = null; this.RaisePropertyChanged(nameof(ThruDate));
             _showUnreadOnly     = false; this.RaisePropertyChanged(nameof(ShowUnreadOnly));
             ResetAndReload();

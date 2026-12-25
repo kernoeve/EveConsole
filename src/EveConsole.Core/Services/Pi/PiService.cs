@@ -243,10 +243,10 @@ public sealed class PiService(IDbContextFactory<AppDbContext> dbFactory, PiTaxSe
         await _staticGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            if (_static is not null && DateTimeOffset.UtcNow - _staticAt < StaticDataLife) return _static;
+            if (_static is not null && AppClock.UtcNow - _staticAt < StaticDataLife) return _static;
             await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
             _static   = await PiStaticDataLoader.LoadAsync(db, ct).ConfigureAwait(false);
-            _staticAt = DateTimeOffset.UtcNow;
+            _staticAt = AppClock.UtcNow;
             return _static;
         }
         finally { _staticGate.Release(); }

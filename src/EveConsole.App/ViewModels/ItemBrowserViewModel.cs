@@ -307,7 +307,7 @@ public class OrderRowVm
     {
         get
         {
-            var r = Expires - DateTimeOffset.UtcNow;
+            var r = Expires - AppClock.UtcNow;
             if (r.TotalSeconds <= 0) return AssetsText.OrderExpired;
             if (r.TotalDays    >= 1) return string.Format(AssetsText.ExpiresDaysHours, (int)r.TotalDays, r.Hours);
             return string.Format(AssetsText.ExpiresHoursMinutes, r.Hours, r.Minutes);
@@ -405,7 +405,7 @@ public class ItemContractRowVm
         get
         {
             if (!IsActive || Expires == DateTimeOffset.MaxValue) return "—";
-            var r = Expires - DateTimeOffset.UtcNow;
+            var r = Expires - AppClock.UtcNow;
             if (r.TotalSeconds <= 0) return AssetsText.OrderExpired;
             if (r.TotalDays    >= 1) return string.Format(AssetsText.ExpiresDaysHours, (int)r.TotalDays, r.Hours);
             return string.Format(AssetsText.ExpiresHoursMinutes, r.Hours, r.Minutes);
@@ -960,7 +960,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             // deletes a row, and a DateTimeOffset comparison is not one SQLite can be asked for.
             // So every outstanding row comes back, the ones past their expiry counting as past, and
             // the ones that ended otherwise only the newest — a contract id grows with time.
-            var now = DateTimeOffset.UtcNow;
+            var now = AppClock.UtcNow;
             var withItem = db.EsiContracts.AsNoTracking()
                 .Where(c => c.Type == "item_exchange"
                          && db.EsiContractItems.Any(i => i.ContractId == c.ContractId && i.TypeId == typeId));
@@ -2206,7 +2206,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         IEnumerable<MarketTypeHistory> source = _allHistoryRows;
         if (_selectedPeriod.Days > 0)
         {
-            var cutoff = DateTime.UtcNow.AddDays(-_selectedPeriod.Days).ToString("yyyy-MM-dd");
+            var cutoff = AppClock.UtcDateTime.AddDays(-_selectedPeriod.Days).ToString("yyyy-MM-dd");
             source = source.Where(r => string.CompareOrdinal(r.Date, cutoff) >= 0);
         }
         var filtered = source.ToList();
@@ -2406,7 +2406,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         IEnumerable<DerivedRow> source = _allDerivedRows;
         if (_selectedDerivedPeriod.Days > 0)
         {
-            var cutoff = DateTime.UtcNow.AddDays(-_selectedDerivedPeriod.Days).ToString("yyyy-MM-dd");
+            var cutoff = AppClock.UtcDateTime.AddDays(-_selectedDerivedPeriod.Days).ToString("yyyy-MM-dd");
             source = source.Where(r => string.Compare(r.Date, cutoff, StringComparison.Ordinal) >= 0);
         }
         var filtered = source.ToList();

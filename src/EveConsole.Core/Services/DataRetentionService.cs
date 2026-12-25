@@ -47,9 +47,9 @@ public sealed class RetentionRule(
     /// waiting out a full period first.
     /// </summary>
     public bool IsDue(TimeSpan every)
-        => Enabled && (LastRunUtc is not { } last || DateTimeOffset.UtcNow - last >= every);
+        => Enabled && (LastRunUtc is not { } last || AppClock.UtcNow - last >= every);
 
-    public void MarkRun() => LastRunUtc = DateTimeOffset.UtcNow;
+    public void MarkRun() => LastRunUtc = AppClock.UtcNow;
 }
 
 /// <summary>
@@ -446,7 +446,7 @@ public class DataRetentionService
     public async Task<int> PurgePriceHistoryAsync(int days, CancellationToken ct = default)
     {
         days = Math.Max(PriceHistory.MinimumDays, days);
-        var cutoff = DateTimeOffset.UtcNow.AddDays(-days).UtcDateTime.ToString("yyyy-MM-dd");
+        var cutoff = AppClock.UtcNow.AddDays(-days).UtcDateTime.ToString("yyyy-MM-dd");
 
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
         db.Database.SetCommandTimeout(0);
@@ -643,7 +643,7 @@ public class DataRetentionService
     // TEXT on SQLite but timestamptz on a server, where text will not compare against one.
     // IsoCutoff below is deliberately still a string: the columns IT serves really are text.
     private static DateTimeOffset TimestampCutoff(int days)
-        => DateTimeOffset.UtcNow.AddDays(-days);
+        => AppClock.UtcNow.AddDays(-days);
 
     /// <summary>
     /// A cutoff for the app's own ISO-8601 string columns — ChatMessage and GameLogEvent store
@@ -652,5 +652,5 @@ public class DataRetentionService
     /// compares greater than "2025-08-01T04:07:02Z", so the purge would silently delete nothing.
     /// </summary>
     private static string IsoCutoff(int days)
-        => DateTimeOffset.UtcNow.AddDays(-days).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+        => AppClock.UtcNow.AddDays(-days).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
 }

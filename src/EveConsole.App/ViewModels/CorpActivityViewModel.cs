@@ -1443,7 +1443,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         _selectedIncomePeriod   = TaxPeriods[1];    // default 30 days
         _selectedExpensePeriod  = TaxPeriods[1];    // default 30 days
 
-        var now     = DateTimeOffset.UtcNow;
+        var now     = AppClock.UtcNow;
         Top10Years  = Enumerable.Range(now.Year - 2, 3).OrderByDescending(y => y).ToList();
         Top10Months = Enumerable.Range(1, 12)
             .Select(m => new Top10MonthOption(m, new DateTime(2000, m, 1).ToString("MMMM")))
@@ -1818,7 +1818,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
     private (DateTimeOffset Since, DateTimeOffset Until) GetTop10DateRange()
     {
-        var month = SelectedTop10Month ?? Top10Months[DateTimeOffset.UtcNow.Month - 1];
+        var month = SelectedTop10Month ?? Top10Months[AppClock.UtcNow.Month - 1];
         var since = new DateTimeOffset(SelectedTop10Year, month.Number, 1, 0, 0, 0, TimeSpan.Zero);
         return (since, since.AddMonths(1));
     }
@@ -1892,7 +1892,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
         // Guard against accidental double-posting.
         if (_slack.LastPostAt(SlackService.AreaCorpTop10) is { } last
-            && DateTimeOffset.UtcNow - last < SlackRepostWindow
+            && AppClock.UtcNow - last < SlackRepostWindow
             && ConfirmSlackRepost is not null)
         {
             var confirmed = await ConfirmSlackRepost(
@@ -1909,7 +1909,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         var body  = BuildTop10Export(includeIsk);
         var sent  = await SlackMessageSplitter.PostAsync(plain ? $"```\n{body}\n```" : body,
             (part, ct) => _slack.PostAreaAsync(SlackService.AreaCorpTop10, part, ct: ct), CancellationToken.None);
-        if (sent.Posted > 0) await _slack.SetLastPostAsync(SlackService.AreaCorpTop10, DateTimeOffset.UtcNow);
+        if (sent.Posted > 0) await _slack.SetLastPostAsync(SlackService.AreaCorpTop10, AppClock.UtcNow);
         SlackStatus = SlackPostStatus(sent, SlackDestination(SlackService.AreaCorpTop10));
     }
 
@@ -1924,8 +1924,8 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         sent.AllPosted
             ? sent.Total > 1
                 ? Plurals.Format(CorpText.ResourceManager, nameof(CorpText.SlackPostedInPartsOther),
-                                 sent.Total, where, DateTimeOffset.Now)
-                : string.Format(CorpText.SlackPosted, where, DateTimeOffset.Now)
+                                 sent.Total, where, AppClock.Now)
+                : string.Format(CorpText.SlackPosted, where, AppClock.Now)
         : sent.Posted == 0
             ? string.Format(CorpText.SlackPostFailed, sent.Error)
             : string.Format(CorpText.SlackPostedPartly, sent.Posted, sent.Total, where, sent.Error);
@@ -1945,7 +1945,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         if (string.IsNullOrEmpty(channel) && !viaHook) { SlackStatus = CorpText.SlackNoDestination; return; }
 
         if (_slack.LastPostAt(SlackService.AreaCorpMonthly) is { } last
-            && DateTimeOffset.UtcNow - last < SlackRepostWindow
+            && AppClock.UtcNow - last < SlackRepostWindow
             && ConfirmSlackRepost is not null)
         {
             var confirmed = await ConfirmSlackRepost(
@@ -1959,7 +1959,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         var body  = BuildMonthlySummaryExport();
         var sent  = await SlackMessageSplitter.PostAsync(plain ? $"```\n{body}\n```" : body,
             (part, ct) => _slack.PostAreaAsync(SlackService.AreaCorpMonthly, part, ct: ct), CancellationToken.None);
-        if (sent.Posted > 0) await _slack.SetLastPostAsync(SlackService.AreaCorpMonthly, DateTimeOffset.UtcNow);
+        if (sent.Posted > 0) await _slack.SetLastPostAsync(SlackService.AreaCorpMonthly, AppClock.UtcNow);
         SlackStatus = SlackPostStatus(sent, SlackDestination(SlackService.AreaCorpMonthly));
     }
 
@@ -2014,7 +2014,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
         // The same guard as Slack's, against a stray double-click posting twice.
         if (_discord.LastPostAt(area) is { } last
-            && DateTimeOffset.UtcNow - last < SlackRepostWindow
+            && AppClock.UtcNow - last < SlackRepostWindow
             && ConfirmSlackRepost is not null)
         {
             var confirmed = await ConfirmSlackRepost(
@@ -2024,14 +2024,14 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
         DiscordStatus = CorpText.DiscordPosting;
         var sent = await _discord.PostAreaAsync(area, build(), CancellationToken.None);
-        if (sent.Posted > 0) await _discord.SetLastPostAsync(area, DateTimeOffset.UtcNow);
+        if (sent.Posted > 0) await _discord.SetLastPostAsync(area, AppClock.UtcNow);
 
         var where = _discord.WebhookName(area);
         DiscordStatus = sent.AllPosted
             ? sent.Total > 1
                 ? Plurals.Format(CorpText.ResourceManager, nameof(CorpText.SlackPostedInPartsOther),
-                                 sent.Total, where, DateTimeOffset.Now)
-                : string.Format(CorpText.SlackPosted, where, DateTimeOffset.Now)
+                                 sent.Total, where, AppClock.Now)
+                : string.Format(CorpText.SlackPosted, where, AppClock.Now)
             : sent.Posted == 0
                 ? string.Format(CorpText.DiscordPostFailed, sent.Error)
                 : string.Format(CorpText.DiscordPostedPartly, sent.Posted, sent.Total, where, sent.Error);
@@ -2042,7 +2042,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
     private async Task LoadMonthlySummaryAsync(long corpId, CancellationToken ct = default)
     {
         var year  = SelectedSummaryYear;
-        var month = SelectedSummaryMonth?.Number ?? DateTimeOffset.UtcNow.Month;
+        var month = SelectedSummaryMonth?.Number ?? AppClock.UtcNow.Month;
 
         IsSummaryLoading = true;
         try
@@ -2295,7 +2295,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
     private async Task LoadMiningLedgerAsync(long corpId, CancellationToken ct = default)
     {
-        var since = DateTimeOffset.UtcNow.AddDays(-SelectedMiningPeriod.Days);
+        var since = AppClock.UtcNow.AddDays(-SelectedMiningPeriod.Days);
         var rows  = await _service.GetMiningLedgerAsync(corpId, since, ct);
         MiningLedgerRows.Clear();
         foreach (var r in rows.OrderByDescending(r => r.ReprocessedValue))
@@ -2309,8 +2309,8 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
     private async Task LoadRattingTabAsync(long corpId, CancellationToken ct = default)
     {
-        var since    = DateTimeOffset.UtcNow.AddDays(-SelectedRattingPeriod.Days);
-        var gridRows = await _service.GetRattingTaxPayersAsync(corpId, since, DateTimeOffset.UtcNow, ct);
+        var since    = AppClock.UtcNow.AddDays(-SelectedRattingPeriod.Days);
+        var gridRows = await _service.GetRattingTaxPayersAsync(corpId, since, AppClock.UtcNow, ct);
         RattingTaxRows.Clear();
         foreach (var r in gridRows) RattingTaxRows.Add(new TaxPayerRowVm(r));
 
@@ -2324,8 +2324,8 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
     private async Task LoadDonationTabAsync(long corpId, CancellationToken ct = default)
     {
-        var since    = DateTimeOffset.UtcNow.AddDays(-SelectedDonationPeriod.Days);
-        var gridRows = await _service.GetDonationPayersAsync(corpId, since, DateTimeOffset.UtcNow, ct);
+        var since    = AppClock.UtcNow.AddDays(-SelectedDonationPeriod.Days);
+        var gridRows = await _service.GetDonationPayersAsync(corpId, since, AppClock.UtcNow, ct);
         DonationRows.Clear();
         foreach (var r in gridRows) DonationRows.Add(new TaxPayerRowVm(r));
 
@@ -2339,8 +2339,8 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
     private async Task LoadIndustryTabAsync(long corpId, CancellationToken ct = default)
     {
-        var since    = DateTimeOffset.UtcNow.AddDays(-SelectedIndustryPeriod.Days);
-        var gridRows = await _service.GetIndustryTaxPayersAsync(corpId, since, DateTimeOffset.UtcNow, ct);
+        var since    = AppClock.UtcNow.AddDays(-SelectedIndustryPeriod.Days);
+        var gridRows = await _service.GetIndustryTaxPayersAsync(corpId, since, AppClock.UtcNow, ct);
         IndustryTaxRows.Clear();
         foreach (var r in gridRows) IndustryTaxRows.Add(new TaxPayerRowVm(r));
 

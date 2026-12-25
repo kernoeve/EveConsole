@@ -81,7 +81,7 @@ public sealed class EsiLimitsViewModel : ReactiveObject
 
     public void Refresh(EsiBudget? budget = null)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         var s = (budget ?? EsiBudget.Shared).Snapshot(now);
         var limit = s.ErrorLimit ?? 100;
 

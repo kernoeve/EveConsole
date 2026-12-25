@@ -724,7 +724,7 @@ public sealed class MessageBlockVm : ReactiveObject
     {
         get
         {
-            var when = new DateTime(DateTime.UtcNow.Year, DateTime.UtcNow.Month, 1)
+            var when = new DateTime(AppClock.UtcDateTime.Year, AppClock.UtcDateTime.Month, 1)
                            .AddMonths(-Math.Max(0, MonthsBack));
 
             return MonthsBack == 0
@@ -2288,7 +2288,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
                     : b.IsParkCompare || b.IsSystemIndex ? ScheduledBlockRenderer.PictureTitles(model) : [];
 
                 var follow = pictures.Count > 0 && !b.IsChart && !signedOut ? new HashSet<MessageBlock> { model } : null;
-                var render = await _renderer.RenderAsync([model], DateTime.UtcNow, formatName: format, picturesFollow: follow);
+                var render = await _renderer.RenderAsync([model], AppClock.UtcDateTime, formatName: format, picturesFollow: follow);
 
                 anyDynamic |= render.AnyDynamicContent;
                 characters += render.Text.Length;
@@ -2425,7 +2425,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         if (task is null) return;
 
         var id  = EditingId;
-        var now = DateTime.UtcNow;
+        var now = AppClock.UtcDateTime;
 
         IsRunning  = true;
         StatusText = AlarmsText.Running;

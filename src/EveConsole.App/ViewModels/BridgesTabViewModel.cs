@@ -166,7 +166,7 @@ public sealed class BridgeRowVm
 
         if (b.FuelExpires is { } fuel)
         {
-            var days = (fuel - DateTimeOffset.UtcNow).TotalDays;
+            var days = (fuel - AppClock.UtcNow).TotalDays;
             Fuel     = string.Format(MapText.BridgeFuelDays, Math.Max(0, (int)days), fuel.ToLocalTime().ToString("d", CultureInfo.CurrentCulture));
             FuelLow  = days < 7;
         }

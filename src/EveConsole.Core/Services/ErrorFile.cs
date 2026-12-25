@@ -28,7 +28,7 @@ public static class ErrorFile
     {
         if (!On) return;
 
-        var line = $"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz}  {kind}  [{source}] {context}: {message}"
+        var line = $"{AppClock.Now:yyyy-MM-dd HH:mm:ss zzz}  {kind}  [{source}] {context}: {message}"
                  + (string.IsNullOrWhiteSpace(details) ? "" : $"{Environment.NewLine}    {Indented(details)}")
                  + Environment.NewLine;
         try

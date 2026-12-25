@@ -47,7 +47,7 @@ public sealed class SessionFeed(EsiClient esi, PollingState state)
     /// <summary>True when the stamp is old enough to be worth a write on its own. Null counts as
     /// due, which is what makes a newly created status row save immediately.</summary>
     private static bool StampDue(DateTimeOffset? checkedAt) =>
-        checkedAt is null || DateTimeOffset.UtcNow - checkedAt.Value >= StampWriteEvery;
+        checkedAt is null || AppClock.UtcNow - checkedAt.Value >= StampWriteEvery;
 
     public async Task<PollingResult> FetchOnlineAsync(long charId, AppDbContext db, CancellationToken ct)
     {
@@ -70,7 +70,7 @@ public sealed class SessionFeed(EsiClient esi, PollingState state)
             status.LastLogin       = r.Data.LastLogin;
             status.LastLogout      = r.Data.LastLogout;
             status.LoginCount      = r.Data.Logins;
-            status.OnlineCheckedAt = DateTimeOffset.UtcNow;
+            status.OnlineCheckedAt = AppClock.UtcNow;
             await db.SaveChangesAsync(ct);
         }
 
@@ -121,7 +121,7 @@ public sealed class SessionFeed(EsiClient esi, PollingState state)
             // "docked", so a first poll cannot manufacture one.
             if (status.IsDocked && r.Data.StationId is null && r.Data.StructureId is null)
             {
-                status.UndockedAt         = DateTimeOffset.UtcNow;
+                status.UndockedAt         = AppClock.UtcNow;
                 status.UndockedFromId     = status.StructureId ?? status.StationId;
                 status.UndockedSystemId   = status.SolarSystemId;
                 // The ship they left in, as of the ship poll's last word: what the Ship Undocks
@@ -137,7 +137,7 @@ public sealed class SessionFeed(EsiClient esi, PollingState state)
             // stargate map can say whether a gate could have.
             if (status.SolarSystemId is { } previous && previous != r.Data.SolarSystemId)
             {
-                status.SystemChangedAt  = DateTimeOffset.UtcNow;
+                status.SystemChangedAt  = AppClock.UtcNow;
                 status.PreviousSystemId = previous;
                 state.MoveSeen[charId]       = true;
             }
@@ -145,7 +145,7 @@ public sealed class SessionFeed(EsiClient esi, PollingState state)
             status.SolarSystemId     = r.Data.SolarSystemId;
             status.StationId         = r.Data.StationId;
             status.StructureId       = r.Data.StructureId;
-            status.LocationCheckedAt = DateTimeOffset.UtcNow;
+            status.LocationCheckedAt = AppClock.UtcNow;
             await db.SaveChangesAsync(ct);
         }
 
@@ -170,7 +170,7 @@ public sealed class SessionFeed(EsiClient esi, PollingState state)
             status.ShipTypeId    = r.Data.ShipTypeId;
             status.ShipItemId    = r.Data.ShipItemId;
             status.ShipName      = r.Data.ShipName;
-            status.ShipCheckedAt = DateTimeOffset.UtcNow;
+            status.ShipCheckedAt = AppClock.UtcNow;
             await db.SaveChangesAsync(ct);
         }
 

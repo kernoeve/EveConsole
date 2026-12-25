@@ -314,7 +314,7 @@ public sealed class EntityNameBackfillService(
                 EntityId = g.Key,
                 Name     = g.First().Name,
                 Category = g.First().Category,
-                PulledAt = DateTimeOffset.UtcNow,
+                PulledAt = AppClock.UtcNow,
             })
             .ToList();
 

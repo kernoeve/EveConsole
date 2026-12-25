@@ -62,7 +62,7 @@ public sealed class CorporationFeed(EsiClient esi)
             corpId, $"corporations/{corpId}/membertracking/", ct);
         if (!r.IsSuccess) return PollingResult.From(r);
 
-        var now      = DateTimeOffset.UtcNow;
+        var now      = AppClock.UtcNow;
         var existing = await db.EsiCorpMemberTracking
             .Where(t => t.CorporationId == corpId)
             .ToDictionaryAsync(t => t.CharacterId, ct);

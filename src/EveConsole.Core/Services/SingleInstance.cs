@@ -192,8 +192,8 @@ public static class SingleInstance
     /// </summary>
     private static bool WaitForLockFile()
     {
-        var until = DateTime.UtcNow + HandoverTimeout;
-        while (DateTime.UtcNow < until)
+        var until = AppClock.UtcDateTime + HandoverTimeout;
+        while (AppClock.UtcDateTime < until)
         {
             Thread.Sleep(150);
             if (TryTakeLockFile()) return true;

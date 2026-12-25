@@ -40,7 +40,7 @@ public static class SkillLevels
             queue  = queue.Where(q => wanted.Contains(q.SkillId));
         }
 
-        var settled = Settle(await skills.ToListAsync(ct), await queue.ToListAsync(ct), DateTimeOffset.UtcNow);
+        var settled = Settle(await skills.ToListAsync(ct), await queue.ToListAsync(ct), AppClock.UtcNow);
 
         var result = ids.ToDictionary(id => id, _ => new Dictionary<int, int>());
         foreach (var s in settled) result[s.CharacterId][s.SkillId] = s.ActiveSkillLevel;

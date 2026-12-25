@@ -720,7 +720,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
                 // way it arrived. An order typed in after a conversation is still an order
                 // somebody may ask about by number.
                 OrderRef      = await OrderReference.NewAsync(db),
-                CreatedAt     = DateTimeOffset.UtcNow,
+                CreatedAt     = AppClock.UtcNow,
             });
             if (r.LinkedContractIds is { Count: > 0 } taken)
                 await TakeContractsAsync(db, taken, orderId: 0, r.TypeId);
@@ -805,7 +805,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
     /// </summary>
     private static string? SettledOn(string status, string? existing)
         => status is "completed" or "canceled"
-            ? existing ?? DateTime.Now.ToString("yyyy-MM-dd")
+            ? existing ?? AppClock.LocalDateTime.ToString("yyyy-MM-dd")
             : null;
 
     /// <summary>

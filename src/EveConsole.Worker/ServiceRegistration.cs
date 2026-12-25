@@ -554,6 +554,21 @@ public static class ServiceRegistration
         services.AddSingleton<WalCheckpointService>();
         services.AddSingleton<TimerForceService>();
         services.AddSingleton<ExportFormatSettings>();
+
+        services.AddSingleton<FittingsService>();
+        services.AddSingleton<EntityBrowserService>();
+        services.AddSingleton<PlayerActivityService>();
+        services.AddSingleton<PriceOverrideService>();
+        services.AddSingleton<SlackPictureSearch>();
+        services.AddSingleton<UniverseMapService>();
+        services.AddSingleton<RoutePlannerService>();
+        services.AddSingleton<EveConsole.Services.Intel.IntelZoneService>();
+        services.AddSingleton<EveConsole.Services.Worklist.BottleneckService>();
+        // The two explain the hauling the logistics generator plans, so they ask that one.
+        services.AddSingleton(sp => new EveConsole.Services.Worklist.ItemContentionService(
+            sp.GetRequiredService<IDbContextFactory<AppDbContext>>(), sp.GetRequiredService<EveConsole.Services.Worklist.WorklistSettings>(), Logistics(sp)));
+        services.AddSingleton(sp => new EveConsole.Services.Worklist.HaulPressureService(
+            sp.GetRequiredService<IDbContextFactory<AppDbContext>>(), sp.GetRequiredService<EveConsole.Services.Worklist.WorklistSettings>(), Logistics(sp)));
         return services;
     }
 
@@ -563,6 +578,10 @@ public static class ServiceRegistration
     /// <para>⚠️ Asked for when the first context is made, not here: a worker's database may still be moved, restored
     /// or shrunk after this has run, and a path read now would be the one it was moved from.</para>
     /// </summary>
+    private static EveConsole.Services.Worklist.LogisticsGenerator? Logistics(IServiceProvider sp) =>
+        sp.GetRequiredService<EveConsole.Services.Worklist.WorklistService>().Generators
+          .OfType<EveConsole.Services.Worklist.LogisticsGenerator>().FirstOrDefault();
+
     private static void AddDatabase(IServiceCollection services) =>
         services.AddDbContextFactory<AppDbContext>((sp, options) =>
         {

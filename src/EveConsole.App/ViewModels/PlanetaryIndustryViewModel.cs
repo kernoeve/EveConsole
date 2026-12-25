@@ -171,7 +171,7 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
         if (AskEsi is { } ask)
         {
             ask();
-            _askedEsiAt = DateTimeOffset.UtcNow;
+            _askedEsiAt = AppClock.UtcNow;
         }
         await RefreshAsync();
     }
@@ -189,7 +189,7 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
         _loading = true;
         try
         {
-            var now = DateTimeOffset.UtcNow;
+            var now = AppClock.UtcNow;
             // ⚠️ All of it off the UI thread: layouts, a simulation per colony, prices and names.
             var (colonies, characters, sd, names) = await Task.Run(async () =>
             {
@@ -236,8 +236,8 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
             // is only as current as its owner's last look at it in the game, and that is what
             // the poll can bring.
             var read = colonies.Select(c => c.Forecast.Layout.FetchedAt).Max();
-            if (_askedEsiAt is { } asked && DateTimeOffset.UtcNow - asked > AskEsiPatience) _askedEsiAt = null;
-            var updated = DateTimeOffset.Now.ToString(CommonText.DateMonthDayTime);
+            if (_askedEsiAt is { } asked && AppClock.UtcNow - asked > AskEsiPatience) _askedEsiAt = null;
+            var updated = AppClock.Now.ToString(CommonText.DateMonthDayTime);
             Status = _askedEsiAt is not null ? string.Format(PiText.UpdatedAskingEsi, updated)
                    : read is { } lastRead    ? string.Format(PiText.UpdatedReadFromEsi, updated,
                                                              lastRead.ToLocalTime().ToString(CommonText.DateMonthDayTime))

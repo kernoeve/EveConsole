@@ -708,7 +708,7 @@ public sealed class BattleKillVm : ReactiveObject
         _systemName = systemName;
         _teams = teams;
         _none = Brushes.Transparent;
-        ArrivedAt = arrivedLive ? DateTimeOffset.UtcNow : null;
+        ArrivedAt = arrivedLive ? AppClock.UtcNow : null;
         IsNew = arrivedLive;
 
         OpenVictimCommand    = ReactiveCommand.Create(OpenVictim);
@@ -848,7 +848,7 @@ public sealed class BattleSystemRowVm : ReactiveObject
 
     /// <summary>Marks a row whose end leaves room for more kills.</summary>
     public bool CanWatch =>
-        string.IsNullOrWhiteSpace(ToText) || BattleSessionViewModel.ParseTime(ToText) is not { } end || end > DateTimeOffset.UtcNow;
+        string.IsNullOrWhiteSpace(ToText) || BattleSessionViewModel.ParseTime(ToText) is not { } end || end > AppClock.UtcNow;
 
     private string _killsText = "";
     public string KillsText { get => _killsText; private set => this.RaiseAndSetIfChanged(ref _killsText, value); }
@@ -891,7 +891,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
         _dbFactory  = dbFactory;
         _saved      = saved;
 
-        _fromText = FormatTime(DateTimeOffset.UtcNow.AddHours(-1));
+        _fromText = FormatTime(AppClock.UtcNow.AddHours(-1));
 
         RunCommand      = ReactiveCommand.CreateFromTask(RunAsync);
         ApplyTimesCommand = ReactiveCommand.Create(ApplyTimes);
@@ -1241,7 +1241,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
         _tooMany = loaded.TooMany;
 
         // The stretches that can still gain kills. The rest of the battle is already written.
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         _windows = windows;
         _watching = [.. windows.Where(w => w.IsOpenAt(now))];
         CanWatchLive = _watching.Count > 0;
@@ -1294,7 +1294,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
 
     private void ResumeLive()
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         _watching = [.. _windows.Where(w => w.IsOpenAt(now))];
         CanWatchLive = _watching.Count > 0;
         if (CanWatchLive && !IsLive) StartLive(_runId);
@@ -1344,7 +1344,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
 
                 // A stretch with an end drops out once that has passed; with none left, the report
                 // has nothing more to wait for.
-                var now = DateTimeOffset.UtcNow;
+                var now = AppClock.UtcNow;
                 var open = _watching.Where(w => w.To is not { } end || end + LateMailGrace > now).ToList();
                 if (open.Count != _watching.Count)
                 {
@@ -1741,14 +1741,14 @@ public sealed class BattleSessionViewModel : ReactiveObject
     {
         if (_snapshot?.LastKill is { } last && IsLive)
         {
-            var ago = DateTimeOffset.UtcNow - last;
+            var ago = AppClock.UtcNow - last;
             LastKillText = string.Format(BattleText.LastKillAgo, ago.TotalHours >= 1
                 ? $"{(int)ago.TotalHours}:{ago.Minutes:00}:{ago.Seconds:00}"
                 : $"{(int)ago.TotalMinutes}:{ago.Seconds:00}");
         }
         else LastKillText = "";
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         _fresh.RemoveAll(kill =>
         {
             if (kill.ArrivedAt is { } at && now - at <= NewMarkerFor) return false;

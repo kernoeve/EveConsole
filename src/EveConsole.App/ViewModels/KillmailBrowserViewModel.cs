@@ -622,8 +622,8 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable, IOpensSyste
         Polls = new PolledReload(ReadNewAsync);
 
         // Default date range: last 30 days, by EVE's clock, as the kills' own times are.
-        _filterFrom = DateTime.UtcNow.Date.AddDays(-30);
-        _filterThru = _defaultThru = DateTime.UtcNow.Date;
+        _filterFrom = AppClock.UtcDateTime.Date.AddDays(-30);
+        _filterThru = _defaultThru = AppClock.UtcDateTime.Date;
 
         _ = LoadAsync();
     }
@@ -640,7 +640,7 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable, IOpensSyste
     internal async Task ReadNewAsync()
     {
         // "To today", as the tool opened with it, goes on meaning today.
-        if (_filterThru == _defaultThru && DateTime.UtcNow.Date is var today && today > _defaultThru)
+        if (_filterThru == _defaultThru && AppClock.UtcDateTime.Date is var today && today > _defaultThru)
         {
             _filterThru = _defaultThru = today;
             _quiet = true;

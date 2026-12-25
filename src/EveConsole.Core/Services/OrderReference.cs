@@ -43,6 +43,6 @@ public static class OrderReference
 
         // Fifty collisions against thirty characters to the sixth means something is wrong
         // rather than unlucky. A timestamp is ugly, but it is unique and the order still gets one.
-        return "T" + DateTimeOffset.UtcNow.ToUnixTimeSeconds().ToString()[^5..];
+        return "T" + AppClock.UtcNow.ToUnixTimeSeconds().ToString()[^5..];
     }
 }

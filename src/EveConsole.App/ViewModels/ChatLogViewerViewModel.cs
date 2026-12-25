@@ -59,7 +59,7 @@ public class ChatLogViewerViewModel : ReactiveObject
         _settings    = settings;
 
         // Default window is the last 90 days.
-        _dateFrom = DateTime.Now.AddDays(-90).ToString("yyyy-MM-dd");
+        _dateFrom = AppClock.LocalDateTime.AddDays(-90).ToString("yyyy-MM-dd");
 
         RefreshCommand = ReactiveCommand.Create(() => { _ = LoadChannelsAsync(); });
         _ = LoadChannelsAsync();

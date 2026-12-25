@@ -56,7 +56,7 @@ public sealed class AgentTelemetryService(IServiceScopeFactory scopes, AppErrorL
         public string ConversationId = "";
         public string Provider       = "";
         public string Model          = "";
-        public DateTimeOffset StartedAt = DateTimeOffset.UtcNow;
+        public DateTimeOffset StartedAt = AppClock.UtcNow;
         public long Started = Environment.TickCount64;
         public int  UserChars;
 
@@ -98,7 +98,7 @@ public sealed class AgentTelemetryService(IServiceScopeFactory scopes, AppErrorL
     public void ToolCalled(string toolName, string inputJson, int durationMs, int resultChars, int rowCount, string error)
         => _current.Value?.Add(new AgentToolCall
         {
-            OccurredAt  = DateTimeOffset.UtcNow,
+            OccurredAt  = AppClock.UtcNow,
             ToolName    = toolName,
             DurationMs  = durationMs,
             InputJson   = inputJson,
@@ -138,7 +138,7 @@ public sealed class AgentTelemetryService(IServiceScopeFactory scopes, AppErrorL
 
                 db.ServiceUsage.Add(new ServiceUsage
                 {
-                    OccurredAt        = DateTimeOffset.UtcNow,
+                    OccurredAt        = AppClock.UtcNow,
                     InteractionId     = null,
                     Kind              = kind,
                     Provider          = provider,
@@ -198,7 +198,7 @@ public sealed class AgentTelemetryService(IServiceScopeFactory scopes, AppErrorL
                     CacheReadPerUnit  = any.CacheReadPerUnit,
                     CacheWritePerUnit = any.CacheWritePerUnit,
                     Notes             = CopiedRateNote,
-                    UpdatedAt         = DateTimeOffset.UtcNow,
+                    UpdatedAt         = AppClock.UtcNow,
                 });
                 added++;
             }
@@ -235,7 +235,7 @@ public sealed class AgentTelemetryService(IServiceScopeFactory scopes, AppErrorL
             using var list = await PublishedRates.LoadAsync(ct);
             if (list is null) return 0;
 
-            var now    = DateTimeOffset.UtcNow;
+            var now    = AppClock.UtcNow;
             var priced = 0;
             foreach (var row in copies)
             {
@@ -320,7 +320,7 @@ public sealed class AgentTelemetryService(IServiceScopeFactory scopes, AppErrorL
             {
                 db.ServiceUsage.Add(new ServiceUsage
                 {
-                    OccurredAt        = DateTimeOffset.UtcNow,
+                    OccurredAt        = AppClock.UtcNow,
                     InteractionId     = interaction.Id,
                     Kind              = "llm",
                     Provider          = u.Provider,

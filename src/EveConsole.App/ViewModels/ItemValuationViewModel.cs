@@ -655,7 +655,7 @@ public sealed class ItemValuationViewModel : ReactiveObject
         double market = v.TotalMarket * factor, build = v.TotalBuild * factor, reprocess = v.TotalReprocess * factor;
         int marketPriced = v.Values.Count(x => x.MarketUnit > 0), buildPriced = v.Values.Count(x => x.BuildUnit > 0), reprocessPriced = v.Values.Count(x => x.ReprocessUnit > 0);
         var bestValue  = new[] { (market, marketPriced), (build, buildPriced), (reprocess, reprocessPriced) }.Where(t => t.Item2 > 0).Select(t => t.Item1).DefaultIfEmpty(0).Max();
-        var stationAge = v.Stations[0].AsOf is { } at0 ? DateTimeOffset.UtcNow - at0 : (TimeSpan?)null;
+        var stationAge = v.Stations[0].AsOf is { } at0 ? AppClock.UtcNow - at0 : (TimeSpan?)null;
         var ageText    = stationAge is { } sa ? Age(sa) : AssetsText.AgeNoOrdersHeld;
         var stale      = stationAge is null || stationAge.Value.TotalHours >= 2;
         ValueTotals =
@@ -694,7 +694,7 @@ public sealed class ItemValuationViewModel : ReactiveObject
             var isBest = t > 0 && Math.Abs(t - bestStation) < 0.005;
             var pct    = t > 0 && bestStation > 0 ? (t - bestStation) / bestStation * 100 : 0;
             var priced = v.Values.Count(x => x.Item.TypeId > 0 && s.UnitByType.TryGetValue(x.Item.TypeId, out var u) && u > 0);
-            var age    = s.AsOf is { } at ? DateTimeOffset.UtcNow - at : (TimeSpan?)null;
+            var age    = s.AsOf is { } at ? AppClock.UtcNow - at : (TimeSpan?)null;
             return new CompareTotalVm(s.Station, t > 0 ? IskText.PriceOrDash(t) : "—",
                 t <= 0 ? AssetsText.NoPrices : isBest ? AssetsText.Best : StandingText.Pct(pct),
                 StandingText.Colour(t > 0, isBest, pct),

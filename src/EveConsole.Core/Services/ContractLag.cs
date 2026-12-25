@@ -101,7 +101,7 @@ public static class ContractLag
 
         // Each owner's asset clock — when its list was current, see AssetClock — and whether
         // that is a character's hangar or a corporation's.
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         var snapshot = (await AssetClock.LoadAsync(db, "assets", ct))
             .Where(s => s.Value.At > now - NotPolled)
             .ToDictionary(s => s.Key, s => s.Value);

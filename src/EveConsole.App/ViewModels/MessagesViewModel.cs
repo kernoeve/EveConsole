@@ -421,9 +421,9 @@ public sealed class MessagesTabVm : ReactiveObject
             return;
         }
 
-        if (DateTime.UtcNow - _lastTypingSent < TypingRepeat) return;
+        if (AppClock.UtcDateTime - _lastTypingSent < TypingRepeat) return;
 
-        _lastTypingSent = DateTime.UtcNow;
+        _lastTypingSent = AppClock.UtcDateTime;
         Quietly(_source.SetTypingAsync(Key, true));
     }
 

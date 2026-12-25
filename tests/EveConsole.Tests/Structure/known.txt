@@ -142,3 +142,5 @@ empty-catch	src/EveConsole.Core/Services/ZkillboardBackfillService.cs	1
 empty-catch	src/EveConsole.Core/Services/ZkillboardFirehoseService.cs	1
 empty-catch	src/EveConsole.Core/Services/ZkillboardPollingService.cs	1
 empty-catch	src/EveConsole.Core/Services/ZkillboardPostService.cs	1
+
+# own-clock: 0

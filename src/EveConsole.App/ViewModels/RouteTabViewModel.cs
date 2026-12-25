@@ -368,9 +368,9 @@ public sealed class RouteTabViewModel : MapTabViewModel
             : null;
         var characterId = Character?.Id;
         var marks = intel is null ? new Dictionary<int, IntelRouteMark>()
-                  : await Task.Run(() => IntelMapView.Route(intel, plan.Steps.Select(s => s.SystemId), characterId, DateTimeOffset.UtcNow));
+                  : await Task.Run(() => IntelMapView.Route(intel, plan.Steps.Select(s => s.SystemId), characterId, AppClock.UtcNow));
         var kills = _stats is null ? new Dictionary<int, MapStatsService.SystemActivity>()
-                  : await Task.Run(() => _stats.GetActivityAsync(MapStatsService.BucketOf(DateTimeOffset.UtcNow.AddHours(-1))));
+                  : await Task.Run(() => _stats.GetActivityAsync(MapStatsService.BucketOf(AppClock.UtcNow.AddHours(-1))));
 
         _plan = plan;
         Steps.Clear();
@@ -378,7 +378,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
         foreach (var s in plan.Steps)
             Steps.Add(new RouteStepRowVm(this, s, n++,
                 marks.GetValueOrDefault(s.SystemId),
-                kills.TryGetValue(s.SystemId, out var k) ? k.ShipKills + k.PodKills : 0, intel?.At ?? DateTimeOffset.UtcNow));
+                kills.TryGetValue(s.SystemId, out var k) ? k.ShipKills + k.PodKills : 0, intel?.At ?? AppClock.UtcNow));
         this.RaisePropertyChanged(nameof(HasRoute));
 
         PushRoute();
@@ -413,7 +413,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
         {
             try
             {
-                var marks = IntelMapView.Route(snapshot, systems, characterId, DateTimeOffset.UtcNow);
+                var marks = IntelMapView.Route(snapshot, systems, characterId, AppClock.UtcNow);
                 Dispatcher.UIThread.Post(() =>
                 {
                     // A route planned again meanwhile has rows of its own.

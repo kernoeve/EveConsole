@@ -34,7 +34,7 @@ public class CompletedJobsGenerator(IDbContextFactory<AppDbContext> dbFactory) :
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         // ⚠️ The date test in memory: a DateTimeOffset in a Where does not translate on SQLite.
         // A corp job comes back under the corporation and under its installer: one per job.
         var jobs = (await db.EsiIndustryJobs.AsNoTracking()

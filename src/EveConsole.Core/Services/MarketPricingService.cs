@@ -119,7 +119,7 @@ public class MarketPricingService
             }
 
             if (onlyDue && config.LastRefreshed.HasValue &&
-                (DateTimeOffset.UtcNow - config.LastRefreshed.Value).TotalSeconds < intervalSeconds)
+                (AppClock.UtcNow - config.LastRefreshed.Value).TotalSeconds < intervalSeconds)
                 continue;
 
             StatusText = $"Market: refreshing {config.LocationName}…";
@@ -130,7 +130,7 @@ public class MarketPricingService
         if (configs.Count == 0)
             StatusText = "Market: no sources configured";
         else if (anyRefreshed)
-            StatusText = $"Market: last refresh {DateTimeOffset.Now:t}";
+            StatusText = $"Market: last refresh {AppClock.Now:t}";
         // else: leave StatusText from the previous refresh intact
 
         if (AfterRefresh is not null && !ct.IsCancellationRequested && anyRefreshed)
@@ -194,7 +194,7 @@ public class MarketPricingService
 
             await FillPriceGapsAsync(config.Id, db, ct);
 
-            config.LastRefreshed = DateTimeOffset.UtcNow;
+            config.LastRefreshed = AppClock.UtcNow;
             config.LastStatus    = status;
             handle.Complete(true, 200);
             refreshed = true;
@@ -228,7 +228,7 @@ public class MarketPricingService
             throw new InvalidOperationException(SettingsText.MarketNoSdeTypes);
 
         var http      = _httpFactory.CreateClient("fuzzwork");
-        var fetched   = DateTimeOffset.UtcNow;
+        var fetched   = AppClock.UtcNow;
         var collected = new List<MarketItemPrice>(typeIds.Count);
 
         const int batchSize = 120;
@@ -285,7 +285,7 @@ public class MarketPricingService
         if (!result.IsSuccess)
             throw new InvalidOperationException(string.Format(SettingsText.MarketEsiError, result.StatusCode, result.Error));
 
-        var fetched = DateTimeOffset.UtcNow;
+        var fetched = AppClock.UtcNow;
         var orders  = result.Data ?? [];
 
         await UpsertRawOrdersAsync(config.Id,
@@ -336,7 +336,7 @@ public class MarketPricingService
         if (!result.IsSuccess)
             throw new InvalidOperationException(string.Format(SettingsText.MarketEsiError, result.StatusCode, result.Error));
 
-        var fetched = DateTimeOffset.UtcNow;
+        var fetched = AppClock.UtcNow;
         var orders  = result.Data ?? [];
 
         await UpsertRawOrdersAsync(config.Id,
@@ -699,7 +699,7 @@ public class MarketPricingService
         var defaults = await db.MarketDefaultSettings.AsNoTracking()
             .FirstOrDefaultAsync(d => d.Id == 1, ct);
         double markup  = 1.0 + (double)(defaults?.MissingPriceMarkupPct ?? 15m) / 100.0;
-        var    fetched = DateTimeOffset.UtcNow;
+        var    fetched = AppClock.UtcNow;
 
         // ⚠️ All three steps below ignore BuildCosts rows with Bought = 1, on purpose.
         //

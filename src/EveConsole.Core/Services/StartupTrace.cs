@@ -56,9 +56,9 @@ public static class StartupTrace
         {
             _started = Stopwatch.GetTimestamp();
             _uiThread = CurrentOsThread();
-            FilePath = Path.Combine(Path.GetTempPath(), $"EveConsole-startup-{DateTime.Now:yyyyMMdd-HHmmss}.log");
+            FilePath = Path.Combine(Path.GetTempPath(), $"EveConsole-startup-{AppClock.LocalDateTime:yyyyMMdd-HHmmss}.log");
             _out = new StreamWriter(FilePath, append: false) { AutoFlush = true };
-            Line($"EVE Console {AppVersion.Display} startup trace, {DateTime.Now:yyyy-MM-dd HH:mm:ss}, process up {Uptime():N1}s before this. " +
+            Line($"EVE Console {AppVersion.Display} startup trace, {AppClock.LocalDateTime:yyyy-MM-dd HH:mm:ss}, process up {Uptime():N1}s before this. " +
                  $"Times are seconds since the trace began. UI thread = OS thread {_uiThread}.");
             Snapshot();
             _listener = new AllocationListener();
@@ -237,7 +237,7 @@ public static class StartupTrace
 
     private static double Uptime()
     {
-        try { return (DateTime.Now - Process.GetCurrentProcess().StartTime).TotalSeconds; }
+        try { return (AppClock.LocalDateTime - Process.GetCurrentProcess().StartTime).TotalSeconds; }
         catch { return 0; }
     }
 

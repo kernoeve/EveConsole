@@ -2820,7 +2820,7 @@ public class FitTabViewModel : ReactiveObject
         var fit        = CurrentFit();
         row.Eft        = EftFormat.Write(fit, _data);
         row.State      = FitState.Write(fit, _data);
-        row.UpdatedAt  = DateTimeOffset.UtcNow;
+        row.UpdatedAt  = AppClock.UtcNow;
         await db.SaveChangesAsync(CancellationToken.None);
         SetOrigin(row.Id, null);
         MarkClean();

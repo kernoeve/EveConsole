@@ -249,7 +249,7 @@ public sealed class AlarmService : ReactiveObject
         List<long> ids;
         await using (var db = await _dbFactory.CreateDbContextAsync(ct))
         {
-            var now = DateTimeOffset.Now;
+            var now = AppClock.Now;
             ids = (await db.Alarms
                 .Where(a => a.Enabled && a.ConditionType == conditionType)
                 .ToListAsync(ct))
@@ -288,10 +288,10 @@ public sealed class AlarmService : ReactiveObject
                 DbFactory        = _dbFactory,
                 ConnectionString = _connString,
                 Alarm            = alarm,
-                Now              = DateTimeOffset.Now,
+                Now              = AppClock.Now,
             }, ct);
 
-            if (matches.Count > 0) BankKeys(db, alarmId, matches, await SeenAsync(db, alarmId, ct), DateTimeOffset.Now);
+            if (matches.Count > 0) BankKeys(db, alarmId, matches, await SeenAsync(db, alarmId, ct), AppClock.Now);
             alarm.Primed = true;
             await db.SaveChangesAsync(ct);
         }
@@ -327,7 +327,7 @@ public sealed class AlarmService : ReactiveObject
 
     private async Task TickAsync(CancellationToken ct)
     {
-        var now = DateTimeOffset.Now;
+        var now = AppClock.Now;
 
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
 

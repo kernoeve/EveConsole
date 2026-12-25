@@ -94,7 +94,7 @@ public sealed partial class IrcService
             {
                 ServerId = session.Server.Id, Conversation = conversation, IsChannel = isChannel,
                 Sender = client.Nick, Body = piece, Kind = action ? IrcMessageKind.Action : IrcMessageKind.Said,
-                SentAt = Stamp(DateTimeOffset.UtcNow), IsOutgoing = true, PeerName = isChannel ? "" : target,
+                SentAt = Stamp(AppClock.UtcNow), IsOutgoing = true, PeerName = isChannel ? "" : target,
                 ReplyId = replyTo, DedupeKey = "n:" + Guid.NewGuid().ToString("N"),
             }, fromHistory: false, ct);
     }

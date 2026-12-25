@@ -714,7 +714,7 @@ public sealed partial class IrcService
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var row = await db.IrcReactions.FirstOrDefaultAsync(r => r.ServerId == serverId && r.Conversation == conversation && r.Target == target && r.Sender == sender, ct);
-        var now = DateTimeOffset.UtcNow.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+        var now = AppClock.UtcNow.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
         if (row is null)
         {
             if (!add) return false;

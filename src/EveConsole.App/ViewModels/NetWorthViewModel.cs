@@ -65,7 +65,7 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private string _customFromText = DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd");
+    private string _customFromText = AppClock.UtcDateTime.AddDays(-30).ToString("yyyy-MM-dd");
     public string CustomFromText
     {
         get => _customFromText;
@@ -79,7 +79,7 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private string _customToText = DateTime.UtcNow.ToString("yyyy-MM-dd");
+    private string _customToText = AppClock.UtcDateTime.ToString("yyyy-MM-dd");
     public string CustomToText
     {
         get => _customToText;
@@ -266,7 +266,7 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
 
     private (string From, string To) GetDateRange()
     {
-        var today = DateTime.UtcNow.Date;
+        var today = AppClock.UtcDateTime.Date;
         return _selectedTimeframe.Kind switch
         {
             NetWorthTimeframe.Days90     => (today.AddDays(-90).ToString("yyyy-MM-dd"),                today.ToString("yyyy-MM-dd")),

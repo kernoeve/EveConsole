@@ -55,7 +55,7 @@ public static class ServiceLog
                     File.WriteAllLines(FilePath, kept);
                 }
 
-                File.AppendAllText(FilePath, $"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}  {message}{Environment.NewLine}");
+                File.AppendAllText(FilePath, $"{AppClock.Now:yyyy-MM-dd HH:mm:ss}  {message}{Environment.NewLine}");
             }
         }
         catch { /* a log that cannot be written must not take the worker down with it */ }

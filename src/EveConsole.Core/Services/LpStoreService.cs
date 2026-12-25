@@ -162,7 +162,7 @@ public class LpStoreService : ReactiveObject
         var state = await db.EsiLpStoreCorps.AsNoTracking()
             .ToDictionaryAsync(c => c.CorporationId, ct);
 
-        var now = DateTime.UtcNow;
+        var now = AppClock.UtcDateTime;
 
         // Corporations we hold LP with go first. If the sweep is cut short — cancelled, or
         // the error limit trips — the ones the user can actually spend at are already done.
@@ -238,8 +238,8 @@ public class LpStoreService : ReactiveObject
         }
 
         StatusText = failed > 0
-            ? string.Format(DataText.LpStoreStatusDoneFailed, stores, offers, empty, failed, DateTimeOffset.Now)
-            : string.Format(DataText.LpStoreStatusDone, stores, offers, empty, DateTimeOffset.Now);
+            ? string.Format(DataText.LpStoreStatusDoneFailed, stores, offers, empty, failed, AppClock.Now)
+            : string.Format(DataText.LpStoreStatusDone, stores, offers, empty, AppClock.Now);
     }
 
     /// <summary>

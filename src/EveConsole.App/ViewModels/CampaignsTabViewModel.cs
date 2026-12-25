@@ -109,7 +109,7 @@ public sealed class CampaignsTabViewModel : MapTabViewModel
 
     private void Apply()
     {
-        var now  = DateTimeOffset.UtcNow;
+        var now  = AppClock.UtcNow;
         var rows = _all.Where(c => _region.Value == 0 || c.RegionId == _region.Value)
                        .Select(c => new CampaignRowVm(c, Tool, now))
                        .ToList();

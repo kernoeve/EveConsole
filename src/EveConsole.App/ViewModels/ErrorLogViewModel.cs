@@ -92,7 +92,7 @@ public class ErrorLogViewModel : ReactiveObject
     {
         _dbFactory   = dbFactory;
         _errorLogger = errorLogger;
-        _dateFrom    = DateTime.Now.AddHours(-24).ToString("yyyy-MM-dd HH:mm");   // last 24 hours
+        _dateFrom    = AppClock.LocalDateTime.AddHours(-24).ToString("yyyy-MM-dd HH:mm");   // last 24 hours
 
         RefreshCommand = ReactiveCommand.Create(() => { _ = LoadAsync(); });
 

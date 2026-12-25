@@ -185,7 +185,7 @@ public class PriceOverrideViewModel : ReactiveObject
 
             Status = IndustryText.OverrideStatusSaving;
             await _buildCosts.RecalculateAllAsync();
-            Status = string.Format(IndustryText.OverrideStatusSaved, Rows.Count, DateTimeOffset.Now);
+            Status = string.Format(IndustryText.OverrideStatusSaved, Rows.Count, AppClock.Now);
         }
         catch (Exception ex)
         {

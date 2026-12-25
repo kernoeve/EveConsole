@@ -37,7 +37,7 @@ public sealed class SavedBattleVm : ReactiveObject
     }
 
     /// <summary>Any of it is still open, so it could be watched live.</summary>
-    public bool IsOpenEnded => Row.Definition.Windows.Any(w => w.IsOpenAt(DateTimeOffset.UtcNow));
+    public bool IsOpenEnded => Row.Definition.Windows.Any(w => w.IsOpenAt(AppClock.UtcNow));
 
     public ReactiveCommand<Unit, Unit> OpenCommand   { get; }
     public ReactiveCommand<Unit, Unit> DeleteCommand { get; }

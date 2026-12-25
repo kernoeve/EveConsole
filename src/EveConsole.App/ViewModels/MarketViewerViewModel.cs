@@ -291,7 +291,7 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
     // Date-only here, so no AM/PM to catch it, but the same class of fault and the same cost.
     private string? Cutoff() =>
         _selectedPeriod.Days is int d
-            ? DateTime.UtcNow.AddDays(-d).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
+            ? AppClock.UtcDateTime.AddDays(-d).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
             : null;
 
     private Task LoadActiveAsync() => SelectedTab switch

@@ -98,7 +98,7 @@ internal static class WineHelpers
             ByProcess[pid] = wine?.Key;
             if (wine is null || !File.Exists(HelperPath)) return null;
             if (Running.TryGetValue(wine.Key, out var shared) && shared.IsAlive) return shared;
-            if (Failed.TryGetValue(wine.Key, out var at) && DateTime.UtcNow - at < RetryAfter) return null;
+            if (Failed.TryGetValue(wine.Key, out var at) && AppClock.UtcDateTime - at < RetryAfter) return null;
         }
 
         var started = Helper.Start(wine, HelperPath);
@@ -107,7 +107,7 @@ internal static class WineHelpers
         {
             if (started is null)
             {
-                Failed[wine.Key] = DateTime.UtcNow;
+                Failed[wine.Key] = AppClock.UtcDateTime;
                 return null;
             }
             if (!Running.TryGetValue(wine.Key, out first) || !first.IsAlive)

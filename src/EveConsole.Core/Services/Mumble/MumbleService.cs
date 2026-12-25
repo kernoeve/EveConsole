@@ -535,7 +535,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         _chatSaves.Writer.TryWrite(new MumbleDirectMessage
         {
             ServerId = serverId, PeerKey = UserKey(peer), PeerName = peer.Name, Sender = sender, Body = body,
-            SentAt = DateTimeOffset.UtcNow.UtcDateTime.ToString(StoredDate, CultureInfo.InvariantCulture),
+            SentAt = AppClock.UtcNow.UtcDateTime.ToString(StoredDate, CultureInfo.InvariantCulture),
             IsOutgoing = outgoing, IsRead = outgoing, IsAlert = !outgoing,
         });
 
@@ -789,7 +789,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
 
         while (!ct.IsCancellationRequested)
         {
-            var started = DateTimeOffset.UtcNow;
+            var started = AppClock.UtcNow;
             SetState(session, attempt == 0 ? MumbleState.Connecting : MumbleState.Reconnecting, MumbleProblem.None, session.Detail);
 
             try
@@ -842,12 +842,12 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
             // Told to stop: the failure that just ended the read loop is that, and not worth retrying.
             if (ct.IsCancellationRequested) break;
 
-            if (DateTimeOffset.UtcNow - started > StableAfter) attempt = 0;
+            if (AppClock.UtcNow - started > StableAfter) attempt = 0;
 
             var wait = TimeSpan.FromSeconds(BackoffSeconds[Math.Min(attempt, BackoffSeconds.Length - 1)]);
             attempt++;
 
-            session.NextAttempt = DateTimeOffset.UtcNow + wait;
+            session.NextAttempt = AppClock.UtcNow + wait;
             SetState(session, MumbleState.Reconnecting, MumbleProblem.None, session.Detail);
 
             try { await Task.Delay(wait, ct); }
@@ -1178,7 +1178,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         uint? where = isTree ? text.Trees[0] : text.Channels.Count > 0 ? text.Channels[0] : null;
         var channel = where is { } id ? client.ChannelOf(id)?.Name ?? "" : "";
 
-        Record(session, new MumbleChatLine(DateTimeOffset.UtcNow, sender, words, false) { Channel = channel, IsTree = isTree });
+        Record(session, new MumbleChatLine(AppClock.UtcNow, sender, words, false) { Channel = channel, IsTree = isTree });
     }
 
     /// <summary>To a channel, by default the one this client is in, and if asked the ones under it too.</summary>
@@ -1192,7 +1192,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         if (andSubchannels) await client.SendTextToTreeAsync(target, html, ct);
         else await client.SendTextToChannelAsync(target, html, ct);
 
-        Record(session, new MumbleChatLine(DateTimeOffset.UtcNow, me.Name, message, true) { Channel = client.ChannelOf(target)?.Name ?? "", IsTree = andSubchannels });
+        Record(session, new MumbleChatLine(AppClock.UtcNow, me.Name, message, true) { Channel = client.ChannelOf(target)?.Name ?? "", IsTree = andSubchannels });
     }
 
     /// <summary>To one person, wherever on the server they are.</summary>

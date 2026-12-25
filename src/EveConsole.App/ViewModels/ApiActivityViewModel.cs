@@ -127,7 +127,7 @@ public class ScheduleRowVm
         get
         {
             if (!NextCallAt.HasValue) return "—";
-            var remaining = NextCallAt.Value - DateTimeOffset.UtcNow;
+            var remaining = NextCallAt.Value - AppClock.UtcNow;
             if (remaining <= TimeSpan.Zero) return DataText.ScheduleDue;
             if (remaining.TotalHours >= 1)   return string.Format(DataText.DurationHoursMinutes, (int)remaining.TotalHours, remaining.Minutes);
             if (remaining.TotalMinutes >= 1) return string.Format(DataText.DurationMinutesSeconds, (int)remaining.TotalMinutes, remaining.Seconds);
@@ -561,7 +561,7 @@ public class ApiActivityViewModel : ReactiveObject
     private void MaybeCountBadTokens()
     {
         var revoked = _esi.RevokedThisSession;
-        var now     = DateTimeOffset.UtcNow;
+        var now     = AppClock.UtcNow;
         if (_badTokensCounting) return;
         if (revoked == _revokedSeen && now - _badTokensCheckedAt < BadTokenCheckEvery) return;
         var justRefused     = revoked != _revokedSeen;
@@ -913,10 +913,10 @@ public class ApiActivityViewModel : ReactiveObject
             ? $"{at.ToLocalTime():yyyy-MM-dd HH:mm:ss}"
             : DataText.StructuresNotYet;
 
-        var next = RelayTime(WorkerActivityService.Structures, () => _polling.Structures.SweepNextAt, next: true) ?? DateTimeOffset.UtcNow;
-        StructureNextText = next <= DateTimeOffset.UtcNow
+        var next = RelayTime(WorkerActivityService.Structures, () => _polling.Structures.SweepNextAt, next: true) ?? AppClock.UtcNow;
+        StructureNextText = next <= AppClock.UtcNow
             ? DataText.StructuresDueNow
-            : string.Format(DataText.StructuresNextAt, next.ToLocalTime(), (next - DateTimeOffset.UtcNow).TotalMinutes);
+            : string.Format(DataText.StructuresNextAt, next.ToLocalTime(), (next - AppClock.UtcNow).TotalMinutes);
 
         StructureCountsText   = Relay(WorkerActivityService.Structures, () => _polling.Structures.SweepSummary);
         PublicStructureText   = Relay(WorkerActivityService.PublicStructs, () => _polling.Structures.PublicSummary);

@@ -144,7 +144,7 @@ public class MapStatsBackfillService(
 
         try
         {
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var today = DateOnly.FromDateTime(AppClock.UtcDateTime);
 
             for (var back = days; back >= 0 && !ct.IsCancellationRequested; back--)
             {
@@ -188,7 +188,7 @@ public class MapStatsBackfillService(
         // here means the other 23 are never downloaded either, so this saves the bandwidth as
         // well as the rows — industry alone would otherwise be 23.7M rows over a 30-day
         // backfill, two thirds of all map data, to record a value that drifts 0.05% in 8 hours.
-        if (MapDataset.IsDailyCadence(dataset) && day < DateOnly.FromDateTime(DateTime.UtcNow))
+        if (MapDataset.IsDailyCadence(dataset) && day < DateOnly.FromDateTime(AppClock.UtcDateTime))
             files = [files[0]];
 
         var from = MapStatsService.BucketOf(files[0].FileTime);
@@ -286,7 +286,7 @@ public class MapStatsBackfillService(
                 // already past the hourly window — leaving several hundred MB of hourly jump
                 // and kill rows sitting around for a day for no reason.
                 await stats.RollUpAsync(settings.KeepHourlyDays, ct);
-                settings.LastRollUp = DateTime.UtcNow.ToString("yyyy-MM-dd");
+                settings.LastRollUp = AppClock.UtcDateTime.ToString("yyyy-MM-dd");
                 StatusText = SettingsText.MapStatsBackfillComplete;
                 return;
             }
@@ -302,7 +302,7 @@ public class MapStatsBackfillService(
     /// <summary>Rolls hourly rows past the retention window into daily totals, once a day.</summary>
     public async Task MaybeRollUpAsync(CancellationToken ct = default)
     {
-        var today   = DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var today   = AppClock.UtcDateTime.ToString("yyyy-MM-dd");
         var upgrade = settings.CompactionDone < MapStatsSettings.CurrentCompaction;
 
         // The upgrade pass has to run even if a rollup already happened today, because it is

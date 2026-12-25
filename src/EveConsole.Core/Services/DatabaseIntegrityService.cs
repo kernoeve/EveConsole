@@ -103,7 +103,7 @@ public static class DatabaseIntegrityService
                 if (reported) continue;
                 reported = true;
 
-                onDamaged($"The database stopped being readable at {DateTimeOffset.Now:u}: {error}");
+                onDamaged($"The database stopped being readable at {AppClock.Now:u}: {error}");
             }
         }, ct);
     }
@@ -120,7 +120,7 @@ public static class DatabaseIntegrityService
     {
         var dir   = Path.GetDirectoryName(dbPath) ?? "";
         var stem  = Path.GetFileNameWithoutExtension(dbPath);
-        var stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+        var stamp = AppClock.LocalDateTime.ToString("yyyyMMdd-HHmmss");
         var moved = Path.Combine(dir, $"{stem}.damaged-{stamp}.db");
 
         File.Move(dbPath, moved, overwrite: false);

@@ -93,14 +93,14 @@ public sealed class BattleFinderViewModel : ReactiveObject
         Last24Command = ReactiveCommand.Create(() => SetPeriod(TimeSpan.FromHours(24)));
         Last3DaysCommand = ReactiveCommand.Create(() => SetPeriod(TimeSpan.FromDays(3)));
         Last7DaysCommand = ReactiveCommand.Create(() => SetPeriod(TimeSpan.FromDays(7)));
-        _fromText = Format(DateTimeOffset.UtcNow.AddHours(-24));
+        _fromText = Format(AppClock.UtcNow.AddHours(-24));
     }
 
     private static string Format(DateTimeOffset time) => time.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
     private void SetPeriod(TimeSpan length)
     {
-        FromText = Format(DateTimeOffset.UtcNow - length);
+        FromText = Format(AppClock.UtcNow - length);
         ToText = "";
     }
 
@@ -143,7 +143,7 @@ public sealed class BattleFinderViewModel : ReactiveObject
     private async Task FindAsync()
     {
         if (BattleSessionViewModel.ParseTime(FromText) is not { } from) { SetError(string.Format(BattleText.BadFromTime, BattleText.FindFights)); return; }
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         var to = now;
         if (!string.IsNullOrWhiteSpace(ToText))
         {

@@ -28,7 +28,7 @@ public sealed class ClientLayoutStore(IDbContextFactory<AppDbContext> dbFactory)
         if (row is null) db.ClientLayouts.Add(row = new ClientLayout());
         row.Name = name;
         row.Definition = ClientLayoutJson.Write(root);
-        row.UpdatedAt = DateTimeOffset.UtcNow;
+        row.UpdatedAt = AppClock.UtcNow;
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return row.Id;
     }

@@ -128,7 +128,7 @@ public static class HaulLag
         AppDbContext db, IReadOnlyDictionary<long, long?> ships, CancellationToken ct,
         Func<HaulMark, bool>? replanned = null)
     {
-        var now    = DateTimeOffset.UtcNow;
+        var now    = AppClock.UtcNow;
         var marks  = (await db.HaulMarks.AsNoTracking().ToListAsync(ct))
             .Where(m => now - m.PickedAt <= KeepFor).ToList();
         var clocks = await AssetClocksAsync(db, ct);

@@ -100,7 +100,7 @@ public static partial class NotificationSummary
     // ── Relative age ("45 seconds ago", "3 hours and 14 minutes ago") ─────────────
     public static string Age(DateTimeOffset ts)
     {
-        var d = DateTimeOffset.UtcNow - ts;
+        var d = AppClock.UtcNow - ts;
         if (d < TimeSpan.Zero) d = TimeSpan.Zero;
 
         if (d.TotalSeconds < 60) return string.Format(CommsText.TimeAgo, U((int)d.TotalSeconds, nameof(CommsText.TimeAgoSecondsOther)));

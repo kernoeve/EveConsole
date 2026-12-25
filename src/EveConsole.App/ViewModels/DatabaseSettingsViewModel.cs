@@ -993,7 +993,7 @@ public class DatabaseSettingsViewModel : ReactiveObject
             SizeSummaryText = DbEngine.IsPostgres
                 ? string.Format(SettingsText.DbSizeSummaryPostgres, FormatBytes(report.FileBytes), report.Tables.Count)
                 : string.Format(SettingsText.DbSizeSummarySqlite, FormatBytes(report.FileBytes), report.Tables.Count);
-            SizeStatusText = string.Format(SettingsText.DbSizeLoaded, DateTime.Now);
+            SizeStatusText = string.Format(SettingsText.DbSizeLoaded, AppClock.LocalDateTime);
 
             this.RaisePropertyChanged(nameof(HasTableSizes));
         }

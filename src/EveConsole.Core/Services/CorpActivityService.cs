@@ -207,7 +207,7 @@ public class CorpActivityService
         long corpId, int months = 12, CancellationToken ct = default)
     {
         using var db  = _dbFactory.CreateDbContext();
-        var cutoff    = SqlCutoff(DateTimeOffset.UtcNow.AddMonths(-months));
+        var cutoff    = SqlCutoff(AppClock.UtcNow.AddMonths(-months));
         var rows      = await db.Database.SqlQuery<WalletMonthRaw>($"""
             SELECT
                 substr(CAST("Date" AS TEXT), 1, 7) AS "Month",
@@ -270,7 +270,7 @@ public class CorpActivityService
         long corpId, int days = 90, CancellationToken ct = default)
     {
         using var db  = _dbFactory.CreateDbContext();
-        var cutoff    = SqlCutoff(DateTimeOffset.UtcNow.AddDays(-days));
+        var cutoff    = SqlCutoff(AppClock.UtcNow.AddDays(-days));
         var rows      = await db.Database.SqlQuery<WalletDayRaw>($"""
             SELECT
                 substr(CAST("Date" AS TEXT), 1, 10) AS "Day",
@@ -312,7 +312,7 @@ public class CorpActivityService
         long corpId, int days = 90, CancellationToken ct = default)
     {
         using var db  = _dbFactory.CreateDbContext();
-        var cutoff    = SqlCutoff(DateTimeOffset.UtcNow.AddDays(-days));
+        var cutoff    = SqlCutoff(AppClock.UtcNow.AddDays(-days));
         var rows      = await db.Database.SqlQuery<WalletExpenseDayRaw>($"""
             SELECT
                 substr(CAST("Date" AS TEXT), 1, 10) AS "Day",
@@ -352,7 +352,7 @@ public class CorpActivityService
         long corpId, int days, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddDays(-days));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddDays(-days));
         var rows     = await db.Database.SqlQuery<DailyAmountRaw>($"""
             SELECT substr(CAST("Date" AS TEXT), 1, 10) AS "Day",
                    COALESCE(SUM(CAST("Amount" AS DOUBLE PRECISION)), 0) AS "Amount"
@@ -371,7 +371,7 @@ public class CorpActivityService
         long corpId, int days, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddDays(-days));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddDays(-days));
         var rows     = await db.Database.SqlQuery<DailyAmountRaw>($"""
             SELECT substr(CAST("Date" AS TEXT), 1, 10) AS "Day",
                    COALESCE(SUM(CAST("Amount" AS DOUBLE PRECISION)), 0) AS "Amount"
@@ -417,7 +417,7 @@ public class CorpActivityService
         long corpId, int days, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddDays(-days));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddDays(-days));
         var rows     = await db.Database.SqlQuery<DailyAmountRaw>($"""
             SELECT substr(CAST("Date" AS TEXT), 1, 10) AS "Day",
                    COALESCE(SUM(CAST("Amount" AS DOUBLE PRECISION)), 0) AS "Amount"
@@ -582,7 +582,7 @@ public class CorpActivityService
         long corpId, int months = 6, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddMonths(-months));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddMonths(-months));
         var rows     = await db.Database.SqlQuery<KillMonthRaw>($"""
             SELECT substr(CAST(d."KillMailTime" AS TEXT), 1, 7) AS "Month",
                    CAST(COUNT(DISTINCT CASE WHEN d."VictimCorpId" != {corpId} THEN d."KillMailId" END) AS INTEGER) AS "Kills",
@@ -601,7 +601,7 @@ public class CorpActivityService
         long corpId, int days = 90, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddDays(-days));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddDays(-days));
         var rows     = await db.Database.SqlQuery<KillDayRaw>($"""
             SELECT substr(CAST(d."KillMailTime" AS TEXT), 1, 10) AS "Day",
                    CAST(COUNT(DISTINCT CASE WHEN d."VictimCorpId" != {corpId} THEN d."KillMailId" END) AS INTEGER) AS "Kills",
@@ -620,7 +620,7 @@ public class CorpActivityService
         long corpId, int days = 90, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddDays(-days));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddDays(-days));
 
         var killRows = await db.Database.SqlQuery<CharCountRaw>($"""
             SELECT a."CharacterId", CAST(COUNT(DISTINCT d."KillMailId") AS INTEGER) AS "Count"
@@ -660,7 +660,7 @@ public class CorpActivityService
         var killMonths   = await GetKillMonthsAsync(corpId, months, ct);
 
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddMonths(-months));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddMonths(-months));
 
         var miningRows = await db.Database.SqlQuery<MonthCountRaw>($"""
             SELECT substr(CAST("LastUpdated" AS TEXT), 1, 7) AS "Month",
@@ -1008,7 +1008,7 @@ public class CorpActivityService
     {
         using var db = _dbFactory.CreateDbContext();
 
-        var now   = DateTimeOffset.UtcNow;
+        var now   = AppClock.UtcNow;
         var start = monthStart ?? new DateTimeOffset(now.Year, now.Month, 1, 0, 0, 0, TimeSpan.Zero);
         var end   = monthEnd   ?? start.AddMonths(1);
 
@@ -1166,7 +1166,7 @@ public class CorpActivityService
                                 ?? db.EsiStructureNames.Add(new StructureName { StructureId = sid }).Entity;
                             cached.Name         = detail.Data.Name;
                             cached.SolarSystemId = detail.Data.SolarSystemId;
-                            cached.PulledAt     = DateTimeOffset.UtcNow;
+                            cached.PulledAt     = AppClock.UtcNow;
                             await db.SaveChangesAsync(ct);
                         }
                     }
@@ -1241,7 +1241,7 @@ public class CorpActivityService
                     EntityId = g.Key,
                     Name     = g.First().Name,
                     Category = g.First().Category,
-                    PulledAt = DateTimeOffset.UtcNow,
+                    PulledAt = AppClock.UtcNow,
                 })
                 .ToList();
 
@@ -1358,7 +1358,7 @@ public class CorpActivityService
     public async Task<MonthSummary> GetMonthSummaryAsync(
         long corpId, int year, int month, CancellationToken ct = default)
     {
-        var now       = DateTimeOffset.UtcNow;
+        var now       = AppClock.UtcNow;
         var monthsAgo = (now.Year * 12 + now.Month) - (year * 12 + month);
         // +2 so the preceding month is in range too; floor of 2 covers the current month.
         var lookback  = Math.Max(2, monthsAgo + 2);
@@ -1465,7 +1465,7 @@ public class CorpActivityService
         long corpId, int days, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddDays(-days));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddDays(-days));
         var rows     = await db.Database.SqlQuery<WalletTypeRaw>($"""
             SELECT "RefType",
                    CAST(COUNT(*) AS INTEGER) AS "Count",
@@ -1486,7 +1486,7 @@ public class CorpActivityService
         long corpId, int days, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddDays(-days));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddDays(-days));
         var rows     = await db.Database.SqlQuery<WalletTypeRaw>($"""
             SELECT "RefType",
                    CAST(COUNT(*) AS INTEGER) AS "Count",
@@ -1531,7 +1531,7 @@ public class CorpActivityService
     public async Task<Activity24hSummary> Get24hSummaryAsync(long corpId, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddHours(-24));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddHours(-24));
 
         var walletRaw = await db.Database.SqlQuery<WalletSummaryRaw>($"""
             SELECT
@@ -1566,7 +1566,7 @@ public class CorpActivityService
                                      WHERE "CorporationId" = {corpId})
             """).ToListAsync(ct);
 
-        var miningCutoff = SqlCutoff(DateTimeOffset.UtcNow.AddHours(-48));
+        var miningCutoff = SqlCutoff(AppClock.UtcNow.AddHours(-48));
         var miningIds = await db.Database.SqlQuery<IdRaw>($"""
             SELECT DISTINCT "CharacterId" AS "Id"
             FROM "EsiCorpMiningLedgerDays"
@@ -1607,7 +1607,7 @@ public class CorpActivityService
         long corpId, IReadOnlySet<long> excludeIds, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddHours(-24));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddHours(-24));
         var rows     = await db.Database.SqlQuery<PlayerRaw>($"""
             SELECT "SecondPartyId" AS "CharacterId",
                    COALESCE(SUM(CAST("Amount" AS DOUBLE PRECISION)), 0) AS "Amount"
@@ -1632,7 +1632,7 @@ public class CorpActivityService
         long corpId, IReadOnlySet<long> excludeIds, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddHours(-24));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddHours(-24));
         var rows     = await db.Database.SqlQuery<PlayerRaw>($"""
             SELECT "FirstPartyId" AS "CharacterId",
                    COALESCE(SUM(CAST("Amount" AS DOUBLE PRECISION)), 0) AS "Amount"
@@ -1660,7 +1660,7 @@ public class CorpActivityService
         using var db = _dbFactory.CreateDbContext();
         // Mining ledger LastUpdated is stored at midnight UTC on the date of mining,
         // so use 48h window to reliably capture yesterday's entries.
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddHours(-48));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddHours(-48));
         var rows     = await db.Database.SqlQuery<PlayerRaw>($"""
             SELECT m."CharacterId",
                    COALESCE(SUM(m."Quantity" * COALESCE(r."Value", 0)), 0) AS "Amount"
@@ -1683,7 +1683,7 @@ public class CorpActivityService
         long corpId, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddHours(-24));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddHours(-24));
         var rows     = await db.Database.SqlQuery<Kill24hRaw>($"""
             SELECT d."KillMailId", d."KillMailTime", d."VictimCorpId", d."VictimAllianceId",
                    d."VictimShipTypeId", d."VictimCharId", d."SolarSystemId"
@@ -1797,7 +1797,7 @@ public class CorpActivityService
         long corpId, int days, string? refType = null, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddDays(-days));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddDays(-days));
         var type     = string.IsNullOrWhiteSpace(refType) ? null : refType;
         var rows = await db.Database.SqlQuery<WalletDetailRaw>($"""
             SELECT "Date", "RefType", CAST("Amount" AS DOUBLE PRECISION) AS "Amount",
@@ -1886,7 +1886,7 @@ public class CorpActivityService
         long corpId, int days, string? refType = null, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddDays(-days));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddDays(-days));
         var type     = string.IsNullOrWhiteSpace(refType) ? null : refType;
         var rows = await db.Database.SqlQuery<WalletDetailRaw>($"""
             SELECT "Date", "RefType", ABS(CAST("Amount" AS DOUBLE PRECISION)) AS "Amount",
@@ -1910,7 +1910,7 @@ public class CorpActivityService
         long corpId, int days, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        var cutoff   = SqlCutoff(DateTimeOffset.UtcNow.AddDays(-days));
+        var cutoff   = SqlCutoff(AppClock.UtcNow.AddDays(-days));
         var rows     = await db.Database.SqlQuery<Kill24hRaw>($"""
             SELECT d."KillMailId", d."KillMailTime", d."VictimCorpId", d."VictimAllianceId",
                    d."VictimShipTypeId", d."VictimCharId", d."SolarSystemId"
@@ -2008,7 +2008,7 @@ public class CorpActivityService
         // ⚠️ The literal form, because this query cannot parameterise it: idList below is a list of
         // ids inside an IN clause, which forces SqlQueryRaw — and that means the compiler formats
         // every hole before EF ever sees the string. See SqlCutoffLiteral.
-        var cutoff = SqlCutoffLiteral(DateTimeOffset.UtcNow.AddDays(-days));
+        var cutoff = SqlCutoffLiteral(AppClock.UtcNow.AddDays(-days));
         var idList = string.Join(",", charIds);
 
 #pragma warning disable EF1002
@@ -2315,7 +2315,7 @@ public class CorpActivityService
         long corpId, CancellationToken ct = default)
     {
         if (_officeMapCache is not null && _officeMapCorpId == corpId &&
-            DateTimeOffset.UtcNow - _officeMapCacheTime < TimeSpan.FromMinutes(10))
+            AppClock.UtcNow - _officeMapCacheTime < TimeSpan.FromMinutes(10))
             return _officeMapCache;
 
         // Corp office containers (TypeId 27 = Office) appear in corp assets with
@@ -2337,7 +2337,7 @@ public class CorpActivityService
 
         _officeMapCache     = map;
         _officeMapCorpId    = corpId;
-        _officeMapCacheTime = DateTimeOffset.UtcNow;
+        _officeMapCacheTime = AppClock.UtcNow;
         return _officeMapCache;
     }
 
@@ -2383,7 +2383,7 @@ public class CorpActivityService
         CorpStandingProject p, CancellationToken ct = default)
     {
         using var db = _dbFactory.CreateDbContext();
-        p.CreatedAt = DateTimeOffset.UtcNow;
+        p.CreatedAt = AppClock.UtcNow;
         db.CorpStandingProjects.Add(p);
         await db.SaveChangesAsync(ct);
         return p.Id;
@@ -2640,7 +2640,7 @@ public class CorpActivityService
     public async Task<Dictionary<int, double>> GetSovAdmLevelsAsync(CancellationToken ct = default)
     {
         if (_sovAdmCache is not null &&
-            DateTimeOffset.UtcNow - _sovAdmCacheTime < TimeSpan.FromMinutes(30))
+            AppClock.UtcNow - _sovAdmCacheTime < TimeSpan.FromMinutes(30))
             return _sovAdmCache;
         try
         {
@@ -2668,7 +2668,7 @@ public class CorpActivityService
 
             _sovAdmCache      = dict;
             _sovAllianceCache = owners;
-            _sovAdmCacheTime  = DateTimeOffset.UtcNow;
+            _sovAdmCacheTime  = AppClock.UtcNow;
             return dict;
         }
         catch (Exception ex)
