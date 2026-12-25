@@ -6,8 +6,6 @@ using LiveChartsCore.Kernel;
 using LiveChartsCore.SkiaSharpView.Drawing.Geometries;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using SkiaSharp;
 using EveConsole.Services;

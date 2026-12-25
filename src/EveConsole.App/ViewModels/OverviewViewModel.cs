@@ -18,7 +18,6 @@ using EveConsole.Services.Worklist;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using SkiaSharp;
 using EveConsole.Localization;

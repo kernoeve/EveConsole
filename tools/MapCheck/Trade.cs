@@ -21,13 +21,13 @@ internal static class TradeChecks
     private const int GGoods = 990_801, GParent = 990_803, GJunk = 990_802;
     private const long Dest = 1_099_100_000_900, Nowhere = 1_099_100_000_901;
 
-    private sealed record Parts(MarketHistoryService History, BatchAddService Batch);
+    private sealed record Parts(TradeOpportunitiesService Trades, MarketGroupLists Lists, MarketHistoryService History, BatchAddService Batch);
 
     private static Parts? _parts;
 
     public static async Task SeedAsync(World w)
     {
-        _parts = new Parts(w.Get<MarketHistoryService>(), w.Get<BatchAddService>());
+        _parts = new Parts(w.Get<TradeOpportunitiesService>(), w.Get<MarketGroupLists>(), w.Get<MarketHistoryService>(), w.Get<BatchAddService>());
         await using var db = await w.Db.CreateDbContextAsync();
         // Made at start-up by the app, as it is not in the model.
         await db.Database.ExecuteSqlRawAsync("""
@@ -87,7 +87,7 @@ internal static class TradeChecks
     public static async Task RunAsync()
     {
         var p = _parts!;
-        var vm = new TradeOpportunitiesViewModel(new TradeOpportunitiesService(), new MarketGroupLists(p.Db), p.History, p.Batch);
+        var vm = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.History, p.Batch);
         await vm.InitializeAsync();
         var source = vm.Stations.SingleOrDefault(s => s.LocationId == Station);
         var dest = vm.Stations.SingleOrDefault(s => s.LocationId == Dest);
@@ -166,13 +166,13 @@ internal static class TradeChecks
         Check("trade: a group left out, once", vm.ExcludedMarketGroups.Select(g => g.MarketGroupId).SequenceEqual([GParent]));
         await Calc();
         Check("trade: what is under it left out too", vm.Results.Select(r => r.TypeId).SequenceEqual([TOre]));
-        var again = new TradeOpportunitiesViewModel(new TradeOpportunitiesService(), new MarketGroupLists(p.Db), p.History, p.Batch);
+        var again = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.History, p.Batch);
         await again.InitializeAsync();
         Check("trade: kept for next time, by name", again.ExcludedMarketGroups.SingleOrDefault() is { MarketGroupId: GParent, Name: "Made-up Oddments" });
         vm.ShowMarketGroupPickerDialog = () => Task.FromResult<MarketGroupPickerResult?>(null);
         await vm.AddExcludedGroupCommand.Execute().ToTask();
         await vm.RemoveExcludedGroupCommand.Execute(vm.ExcludedMarketGroups[0]).ToTask();
-        var third = new TradeOpportunitiesViewModel(new TradeOpportunitiesService(), new MarketGroupLists(p.Db), p.History, p.Batch);
+        var third = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.History, p.Batch);
         await third.InitializeAsync();
         Check("trade: taken back out", vm.ExcludedMarketGroups.Count == 0 && third.ExcludedMarketGroups.Count == 0);
 

@@ -28,8 +28,9 @@ internal static class SourceRules
     /// <summary>By folder name anywhere in the path, so the rule still holds once the code moves under src/.</summary>
     private static bool IsScreen(string path) => path.Split('/')[..^1].Any(ScreenFolders.Contains);
 
+    /// <summary>Holding the means to is enough: a screen has no use for a context or a factory but to open one.</summary>
     private static bool OpensDatabase(SimpleNameSyntax name) =>
-        name.Identifier.ValueText is "CreateDbContext" or "CreateDbContextAsync";
+        name.Identifier.ValueText is "CreateDbContext" or "CreateDbContextAsync" or "AppDbContext" or "IDbContextFactory" or "AppDb";
 
     private static bool ReadsTheClock(MemberAccessExpressionSyntax read) =>
         read.Name.Identifier.ValueText is "UtcNow" or "Now" or "Today"

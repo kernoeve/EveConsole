@@ -1,18 +1,6 @@
 # How often each file still breaks a structure rule. Written by StructureTests; the numbers only go down.
 
-# database-in-screen: 71
-database-in-screen	src/EveConsole.App/ViewModels/AlarmsViewModel.cs	17
-database-in-screen	src/EveConsole.App/ViewModels/ContractsViewModel.cs	8
-database-in-screen	src/EveConsole.App/ViewModels/CourierCargoVm.cs	2
-database-in-screen	src/EveConsole.App/ViewModels/LpMarketValuesViewModel.cs	2
-database-in-screen	src/EveConsole.App/ViewModels/MainWindowViewModel.cs	1
-database-in-screen	src/EveConsole.App/ViewModels/OrderTrackerViewModel.cs	5
-database-in-screen	src/EveConsole.App/ViewModels/PostingPlacesViewModel.cs	1
-database-in-screen	src/EveConsole.App/ViewModels/SalesQuery.cs	1
-database-in-screen	src/EveConsole.App/ViewModels/SalesTrackerViewModel.cs	1
-database-in-screen	src/EveConsole.App/ViewModels/SchedulerViewModel.cs	8
-database-in-screen	src/EveConsole.App/ViewModels/StoresViewModel.cs	16
-database-in-screen	src/EveConsole.App/ViewModels/StructureBrowserViewModel.cs	9
+# database-in-screen: 0
 
 # empty-catch: 338
 empty-catch	src/EveConsole.Agent/Providers/ClaudeProvider.cs	1

@@ -21,6 +21,8 @@ public class SourceRulesTests
     [InlineData("ViewModels/A.cs", "await using var db = await _factory.CreateDbContextAsync(token);", 1)]
     [InlineData("ViewModels/Sub/A.cs", "using var db = _factory.CreateDbContext();", 1)]
     [InlineData("src/EveConsole.App/Views/A.cs", "using var db = _factory.CreateDbContext();", 1)]
+    [InlineData("ViewModels/A.cs", "using var conn = AppDb.Connect();", 1)]
+    [InlineData("ViewModels/A.cs", "IDbContextFactory<AppDbContext> factory = null;", 2)]
     [InlineData("Controls/A.cs", "var open = _factory.CreateDbContext;", 1)]
     [InlineData("ViewModels/A.cs", "// _factory.CreateDbContext() was here", 0)]
     [InlineData("ViewModels/A.cs", "var s = \"CreateDbContext()\";", 0)]

@@ -10,7 +10,6 @@ using EveConsole.Models;
 using EveConsole.Monitoring;
 using EveConsole.Localization;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI;
 using Avalonia.Media;
@@ -1646,7 +1645,6 @@ public class MainWindowViewModel : ReactiveObject
     public MainWindowViewModel(
         IServiceProvider                services,
         EsiClient                       esi,
-        IDbContextFactory<AppDbContext> dbFactory,
         CharacterWhereabouts whereabouts,
         EsiPollingService               pollingService,
         WorkerLease                     workerLease,

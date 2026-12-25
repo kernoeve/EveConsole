@@ -7,7 +7,6 @@ using Avalonia.Threading;
 using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using Avalonia.Media;
 using EveConsole.Localization;

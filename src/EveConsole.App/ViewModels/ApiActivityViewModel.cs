@@ -9,7 +9,6 @@ using EveConsole.Models;
 using EveConsole.Monitoring;
 using EveConsole.Services;
 using EveConsole.Services.Jabber;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI;
 using Avalonia.Media;
