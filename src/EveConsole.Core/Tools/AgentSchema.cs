@@ -30,9 +30,13 @@ public sealed class AgentSchema
 
     public sealed record Column(string Name, string Type, bool Nullable, bool IsKey);
 
-    private AgentSchema(Dictionary<string, List<Column>> tables)
+    private readonly HashSet<string> _hidden;
+
+    private AgentSchema(Dictionary<string, List<Column>> tables, HashSet<string> hidden, HashSet<string> secret)
     {
+        TablesWithSecrets = [.. secret.Select(t => (t, (IReadOnlyList<string>)[.. tables[t].Select(c => c.Name)]))];
         _tables = tables;
+        _hidden = hidden;
         Index   = BuildIndex(tables.Keys);
         Core    = BuildCore(tables);
         Prompt  = Index + "\n\n" + Core;
@@ -85,6 +89,25 @@ public sealed class AgentSchema
 
     public bool Has(string table) => _tables.ContainsKey(table);
 
+    /// <summary>A table the database has and this keeps back.</summary>
+    public bool IsHidden(string table) => _hidden.Contains(table);
+
+    /// <summary>
+    /// The tables worth asking about that also hold a token, a secret or a webhook's address, with the columns that may
+    /// be shown. Read from the model, so a new one is covered by what it is called.
+    /// </summary>
+    public IReadOnlyList<(string Table, IReadOnlyList<string> Shown)> TablesWithSecrets { get; }
+
+    /// <summary>
+    /// Whether a column lets whoever reads it act as the owner: never described, and never read for a model
+    /// (<see cref="Tools.Data.ReadOnlyQuery"/>). A webhook's address is one: posting to it needs nothing else.
+    /// </summary>
+    public static bool IsSecret(string table, string column) =>
+        column.EndsWith("Token", StringComparison.OrdinalIgnoreCase)
+        || column.EndsWith("Secret", StringComparison.OrdinalIgnoreCase)
+        || column.EndsWith("Password", StringComparison.OrdinalIgnoreCase)
+        || (table.EndsWith("Webhooks", StringComparison.OrdinalIgnoreCase) && column.Equals("Url", StringComparison.OrdinalIgnoreCase));
+
     public IReadOnlyList<string> TableNames => [.. _tables.Keys];
 
     public IReadOnlyList<Column> Columns(string table)
@@ -121,6 +144,8 @@ public sealed class AgentSchema
     public static AgentSchema Build(AppDbContext db)
     {
         var tables = new Dictionary<string, List<Column>>(StringComparer.OrdinalIgnoreCase);
+        var hidden = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Services.SharedLogins.Table };
+        var secret = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
         foreach (var entity in db.Model.GetEntityTypes())
         {
@@ -138,7 +163,11 @@ public sealed class AgentSchema
                 || table.StartsWith("Emote", StringComparison.OrdinalIgnoreCase)
                 || table.StartsWith("Linked", StringComparison.OrdinalIgnoreCase)
                 || table.Equals(PreferencesTable, StringComparison.OrdinalIgnoreCase)
-                || table.Equals(ConnectorsTable, StringComparison.OrdinalIgnoreCase)) continue;
+                || table.Equals(ConnectorsTable, StringComparison.OrdinalIgnoreCase))
+            {
+                hidden.Add(table);
+                continue;
+            }
 
             var storeObject = StoreObjectIdentifier.Table(table, entity.GetSchema());
             var columns = new List<Column>();
@@ -146,6 +175,11 @@ public sealed class AgentSchema
             foreach (var p in entity.GetProperties())
             {
                 var name = p.GetColumnName(storeObject) ?? p.Name;
+                if (IsSecret(table, name))
+                {
+                    secret.Add(table);
+                    continue;
+                }
                 columns.Add(new Column(
                     name,
                     Friendly(p.ClrType),
@@ -167,7 +201,7 @@ public sealed class AgentSchema
             }
         }
 
-        return new AgentSchema(tables);
+        return new AgentSchema(tables, hidden, secret);
     }
 
     /// <summary>

@@ -55,8 +55,8 @@ public static partial class ReadOnlySql
 
     private static readonly string[] IndirectReads =
     [
-        "query_to_xml", "table_to_xml", "cursor_to_xml", "schema_to_xml", "database_to_xml",
-        "pg_stats", "pg_statistic", "pg_read_file", "pg_read_binary_file", "lo_get", "lo_export", "dblink",
+        "_to_xml", "pg_", "lo_get", "lo_export", "lo_import", "dblink", "ts_stat", "ts_rewrite",
+        "set_config", "current_setting", "load_extension",
     ];
 
     // WITH x AS (...), WITH RECURSIVE x AS (...), and either with its columns named: x(a, b) AS (...).

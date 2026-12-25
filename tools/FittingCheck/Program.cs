@@ -69,6 +69,7 @@ try
     await FormatChecks.RunAsync(world);
     await CatalogChecks.RunAsync(world);
     await GameChecks.RunAsync(world);
+    await AgentToolChecks.RunAsync(world);
 
     // The tool's view model, on a UI thread of its own.
     if (Environment.GetEnvironmentVariable("FITTINGCHECK_TRACE") is { Length: > 0 }) Console.Error.WriteLine("[tool] session");

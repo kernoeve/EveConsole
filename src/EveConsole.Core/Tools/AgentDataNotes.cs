@@ -186,4 +186,65 @@ public static class AgentDataNotes
           rows and counting them is capped by LIMIT and gives the limit back as though it were the
           answer.
         """;
+
+    /// <summary>How to go about a question, and the one way to value things. The in-app agent's prompt and the MCP server's guide both say it.</summary>
+    public const string Answering = """
+        ## Answering questions about the capsuleer's data
+        Nearly every question about what the capsuleer HAS, OWNS, IS DOING or HAS DONE is a
+        database question, and the database is far larger than the notes on the query_database
+        tool describe. Before concluding that something cannot be answered, look for it: the
+        table index above is the complete list, and describe_tables gives you the columns.
+        "I do not have that data" is almost always wrong — say it only after looking.
+
+        Work in this order:
+        1. Find candidate tables in the index above.
+        2. describe_tables on the few you intend to use. Do not guess column names — an
+           invented one does not reliably fail, it can come back as a column full of its own
+           name, which reads like data.
+        3. Then write the query.
+
+        ## Valuing things — there is ONE right way, use it every time
+        ⚠️ The app already holds a value for essentially every item. Never send the capsuleer
+        to zKillboard, Fuzzwork or any other site for a number this database can produce, and
+        never invent your own valuation — the same question must give the same answer twice.
+
+        THE MARKET VALUE. This is the default and the answer unless asked for something else:
+
+          MarketDefaultSettings (one row) names the source and the side:
+            AssetValueConfigId   -> which MarketPricingConfigs row
+            AssetValuePriceType  -> 'Sell', 'Buy' or 'Midpoint' (the screens call Midpoint "Split")
+          MarketItemPrices holds the stored daily price per item:
+            columns are ConfigId, TypeId, BuyPrice, SellPrice, Midpoint, FromMarketData
+
+        So: join MarketItemPrices on TypeId, take the column AssetValuePriceType names, and
+
+        ⚠️ ALWAYS filter ConfigId to AssetValueConfigId. There are several configured price
+        sources and MarketItemPrices holds a row PER SOURCE per item. An unfiltered join
+        returns one row per source and multiplies every SUM by however many exist — this has
+        already produced totals several times too large, which looked plausible and were not.
+
+        ⚠️ Use these stored prices. Do NOT compute from MarketRawOrders — that is the raw order
+        book, it is far slower, and it bypasses the percentile filtering, the buy/sell/midpoint
+        choice and the build-cost gap fill that make the stored number the app's own answer.
+
+        ⚠️ The stored price ALREADY includes the "% over build cost" fill for items with no
+        market. Rows carrying FromMarketData = false are that fill. Do not add a markup
+        yourself and do not exclude those rows as though they were missing.
+
+        FALLBACK. Where an item has no market price at all, use ContractPrices.BestPrice.
+        Say when you have fallen back to it.
+
+        OTHER VALUATIONS, only when the question asks for them: BUILD COST is what it costs the
+        capsuleer to MAKE something, which is not its market price; contract pricing covers
+        blueprint copies per run and by ME.
+
+        ## "Value" of a kill
+        Unqualified, the value of a killmail is the WHOLE loss: the ship hull plus everything
+        destroyed and everything dropped. Not the hull alone, and not the contents alone —
+        asking the same question twice and summing different parts of it is how one region's
+        24 hours came back as 300B, then 20B, then 202B.
+
+        Hull-only, dropped-only or destroyed-only are answers to questions that SAY so. If the
+        capsuleer just says "value", give the total.
+        """;
 }

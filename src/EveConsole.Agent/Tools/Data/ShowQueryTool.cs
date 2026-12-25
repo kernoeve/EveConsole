@@ -124,33 +124,20 @@ public sealed class ShowQueryTool : IAgentTool
             return "No sql was supplied, so there is nothing to show.";
         if (string.IsNullOrWhiteSpace(title)) title = "Results";
 
-        if (ReadOnlySql.Reject(sql, _schema) is { } complaint)
-            return complaint;
-
         string[]       columns;
         List<string[]> rows;
         bool           truncated;
 
         try
         {
-            await using var conn = AppDb.Connect();
-            await conn.OpenAsync(ct);
-            await using var cmd = conn.Command(sql);
-            await using var rdr = await cmd.ExecuteReaderAsync(ct);
-
-            var count = rdr.FieldCount;
-            columns   = Enumerable.Range(0, count).Select(rdr.GetName).ToArray();
-            rows      = [];
-
-            while (rows.Count < MaxRows && await rdr.ReadAsync(ct))
-            {
-                var cells = new string[count];
-                for (int i = 0; i < count; i++)
-                    cells[i] = rdr.IsDBNull(i) ? "" : Cell(rdr.GetValue(i));
-                rows.Add(cells);
-            }
-
-            truncated = rows.Count == MaxRows && await rdr.ReadAsync(ct);
+            var result = await ReadOnlyQuery.RunAsync(sql, _schema, MaxRows, ct: ct);
+            columns   = result.Columns;
+            rows      = [.. result.Rows.Select(r => Array.ConvertAll(r, v => v is null ? "" : Cell(v)))];
+            truncated = result.Truncated;
+        }
+        catch (QueryRefusedException ex)
+        {
+            return ex.Message;
         }
         catch (Exception ex)
         {
