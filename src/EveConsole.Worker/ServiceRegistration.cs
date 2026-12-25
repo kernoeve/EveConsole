@@ -582,6 +582,7 @@ public static class ServiceRegistration
         services.AddSingleton<GameDataBuilds>();
         services.AddSingleton<Services.Intel.IntelLookup>();
         services.AddSingleton<TableBrowser>();
+        services.AddSingleton<AssetList>();
         services.AddSingleton<CharacterSheet>();
         services.AddSingleton<FittingsService>();
         services.AddSingleton<EntityBrowserService>();

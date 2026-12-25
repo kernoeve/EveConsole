@@ -8,7 +8,7 @@ namespace EveConsole.ViewModels;
 /// <para>Read from the Asset Browser's own Base query, filtered to the one type, so the two tools
 /// cannot disagree about where something is, what it is worth or what counts as an asset — that
 /// includes the item a running industry job will deliver, which carries the job flag
-/// (<see cref="AssetBrowserViewModel.IndustryJobFlag"/>).</para>
+/// (<see cref="AssetText.IndustryJobFlag"/>).</para>
 ///
 /// <para>Location, Container and Flag are given as Base wrote them, its markers included. Each
 /// keeps its label, as the Asset Browser shows it; the job check reads the flag as it came.</para>
@@ -21,7 +21,7 @@ public sealed class ItemAssetRowVm
     public string  Location
     {
         get => _location;
-        init => _location = AssetBrowserViewModel.LocationLabel(value);
+        init => _location = AssetText.LocationLabel(value);
     }
     /// <summary>The root location: the station, structure or system the stack is in, however
     /// deep in containers it sits.</summary>
@@ -37,7 +37,7 @@ public sealed class ItemAssetRowVm
     public string  Container
     {
         get => _container;
-        init => _container = AssetBrowserViewModel.ContainerLabel(value);
+        init => _container = AssetText.ContainerLabel(value);
     }
 
     public string  Flag
@@ -45,8 +45,8 @@ public sealed class ItemAssetRowVm
         get => _flag;
         init
         {
-            _flag  = AssetBrowserViewModel.FlagLabel(value);
-            _inJob = value == AssetBrowserViewModel.IndustryJobFlag;
+            _flag  = AssetText.FlagLabel(value);
+            _inJob = value == AssetText.IndustryJobFlag;
         }
     }
 

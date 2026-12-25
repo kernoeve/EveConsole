@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text.RegularExpressions;
 using EveConsole.Localization;
+using EveConsole.Services;
 
 namespace EveConsole.ViewModels;
 
@@ -35,9 +36,6 @@ public sealed class AssetGroupRow : GridRow
 internal sealed record AssetLeaf(
     GridRow Row, long ItemId, long OwnerId, string OwnerType, long RootId, long SystemId,
     string Flag, double Quantity, double Value, double Volume);
-
-/// <summary>One item from the asset table, as the container walk needs it.</summary>
-internal sealed record AssetNode(long ItemId, int TypeId, long LocationId, string Flag);
 
 /// <summary>
 /// Builds and flattens the Detailed View's groups.

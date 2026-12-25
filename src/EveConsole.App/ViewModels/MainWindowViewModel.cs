@@ -2077,7 +2077,7 @@ public class MainWindowViewModel : ReactiveObject
         StartupTrace.Step("new ChatLogViewerVm");
         ChatLogViewerVm      = Make<ChatLogViewerViewModel>();
         StartupTrace.Step("new AssetBrowserVm");
-        AssetBrowserVm       = Make<AssetBrowserViewModel>(connString);
+        AssetBrowserVm       = Make<AssetBrowserViewModel>();
         StartupTrace.Step("new IndustryBrowserVm");
         IndustryBrowserVm    = Make<IndustryBrowserViewModel>();
         StartupTrace.Step("new TradeOpportunitiesVm");
@@ -2092,7 +2092,7 @@ public class MainWindowViewModel : ReactiveObject
         // app's one record of what they show (and chat plays its sounds once per copy). Asked for
         // another of one of these, the one there is moves to where it was asked for (MoveTo).
         CopyOf("characters", () => CharacterViewerVm, () => Make<CharacterViewerViewModel>(CharacterVm.Characters));
-        CopyOf("assets", () => AssetBrowserVm, () => Make<AssetBrowserViewModel>(connString));
+        CopyOf("assets", () => AssetBrowserVm, () => Make<AssetBrowserViewModel>());
         CopyOf("items", () => ItemBrowserVm, () => Make<ItemBrowserViewModel>());
         CopyOf("industry", () => IndustryBrowserVm);
         CopyOf("system_index", () => SystemIndexVm);

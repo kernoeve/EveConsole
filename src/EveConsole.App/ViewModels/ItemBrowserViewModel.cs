@@ -475,6 +475,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     }
 
     private readonly ItemDetailsService      _details;
+    private readonly AssetList _assetList;
     private readonly GameData                _game;
     private readonly MarketSources           _sources;
     private readonly ContractsStore          _contractsStore;
@@ -1058,64 +1059,28 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         }
     }
 
-    /// <summary>
-    /// The Asset Browser's Base rows for one type. On a worker, synchronously: it is one type, a
-    /// few hundred stacks at the very most — Tritanium across every owner is under three hundred,
-    /// and the whole read takes tens of milliseconds on a server.
-    /// </summary>
-    private static List<ItemAssetRowVm> ReadAssets(int typeId, bool personalOnly, CancellationToken ct)
-    {
-        using var conn = AppDb.Connect();
-        conn.Open();
-        using var cmd = conn.Command($"""
-            {AssetBrowserViewModel.QueryPrefix}
-            SELECT "Location Name", "Root Location Id", "Is Station",
-                   "Owner Name", "Owner Id", "Owner Type",
-                   "Container", "Flag", "Quantity",
-                   "Solar System", "Solar System Id", "Region Name", "Security", "Value",
-                   "Region Id"
-            FROM Base
-            WHERE "Type Id" = @t{(personalOnly ? " AND " + AssetBrowserViewModel.PersonalScopeClause : "")}
-            """);
-        cmd.AddWithValue("@t", typeId);
-
-        var rows = new List<ItemAssetRowVm>();
-        using var r = cmd.ExecuteReader();
-        while (r.Read())
+    private List<ItemAssetRowVm> ReadAssets(int typeId, bool personalOnly, CancellationToken ct) =>
+        [.. _assetList.OfType(typeId, personalOnly, ct).Select(a => new ItemAssetRowVm
         {
-            ct.ThrowIfCancellationRequested();
-            rows.Add(new ItemAssetRowVm
-            {
-                // The root place by its id: an NPC station, or the system of a stack in space, in
-                // the interface language; a structure as named. Grouped, sorted and copied as shown.
-                Location           = SdeNames.Location(Long(r, 1), Str(r, 0)),
-                LocationId         = Long(r, 1),
-                IsStation          = Long(r, 2) == 1,
-                Owner              = Str(r, 3),
-                OwnerId            = Long(r, 4),
-                OwnerIsCorporation = Str(r, 5) == "corporation",
-                Container          = Str(r, 6),
-                Flag               = Str(r, 7),
-                Quantity           = Long(r, 8),
-                // The two SDE names in the interface language: shown, sorted and copied as shown,
-                // and nothing reads them back — the links go by SolarSystemId.
-                SolarSystem        = SdeNames.SolarSystem(Long(r, 10), Str(r, 9)),
-                SolarSystemId      = (int)Long(r, 10),
-                Region             = SdeNames.Region(Long(r, 14), Str(r, 11)),
-                Security           = r.IsDBNull(12) ? null : Convert.ToDouble(r.GetValue(12), CultureInfo.InvariantCulture),
-                Value              = r.IsDBNull(13) ? 0    : Convert.ToDouble(r.GetValue(13), CultureInfo.InvariantCulture),
-            });
-        }
-        return rows;
-
-        static string Str(DbDataReader r, int i)  =>
-            r.IsDBNull(i) ? "" : Convert.ToString(r.GetValue(i), CultureInfo.InvariantCulture) ?? "";
-
-        // ⚠️ Convert, not GetInt64: the same column is an integer on one engine and a boolean or
-        // a numeric on the other, and the industry-job branches of Base select literals.
-        static long Long(DbDataReader r, int i) =>
-            r.IsDBNull(i) ? 0 : Convert.ToInt64(r.GetValue(i), CultureInfo.InvariantCulture);
-    }
+            // The root place by its id: an NPC station, or the system of a stack in space, in
+            // the interface language; a structure as named. Grouped, sorted and copied as shown.
+            Location           = SdeNames.Location(a.LocationId, a.Location),
+            LocationId         = a.LocationId,
+            IsStation          = a.IsStation,
+            Owner              = a.Owner,
+            OwnerId            = a.OwnerId,
+            OwnerIsCorporation = a.OwnerType == "corporation",
+            Container          = a.Container,
+            Flag               = a.Flag,
+            Quantity           = a.Quantity,
+            // The two SDE names in the interface language: shown, sorted and copied as shown,
+            // and nothing reads them back — the links go by SolarSystemId.
+            SolarSystem        = SdeNames.SolarSystem(a.SystemId, a.System),
+            SolarSystemId      = a.SystemId,
+            Region             = SdeNames.Region(a.RegionId, a.Region),
+            Security           = a.Security,
+            Value              = a.Value,
+        })];
 
     private static string SummariseAssets(IReadOnlyList<ItemAssetRowVm> rows, AssetScopeOption scope)
     {
@@ -1447,7 +1412,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     // Navigates to any item (blueprint or product) by type ID
     public ReactiveCommand<int, System.Reactive.Unit> NavigateToItemCommand { get; }
 
-    public ItemBrowserViewModel(ItemDetailsService details, GameData game, MarketSources sources, ContractsStore contracts,
+    public ItemBrowserViewModel(ItemDetailsService details, AssetList assets, GameData game, MarketSources sources, ContractsStore contracts,
                                 LpValueService lpValues, MarketHistoryService historyService,
                                 TypePriceHistoryService dailyValues, AppPreferencesService prefs)
     {
@@ -1457,6 +1422,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         ChartPaint.TrackAxesOf(this);
 
         _details        = details;
+        _assetList      = assets;
         _game           = game;
         _sources        = sources;
         _contractsStore = contracts;
