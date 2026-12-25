@@ -65,9 +65,11 @@ public static class AppDb
     /// alone, and it will not touch an identifier such as <c>"Like"</c> or a LIKE that is already
     /// an ILIKE, which makes it safe to apply twice.</para>
     /// </summary>
-    public static string CaseInsensitiveLike(string sql)
+    public static string CaseInsensitiveLike(string sql) => DbEngine.IsPostgres ? LikeToILike(sql) : sql;
+
+    /// <summary>The rewriting itself, whatever the engine.</summary>
+    public static string LikeToILike(string sql)
     {
-        if (!DbEngine.IsPostgres || sql.Length == 0) return sql;
         if (sql.IndexOf("LIKE", StringComparison.OrdinalIgnoreCase) < 0) return sql;
 
         var sb = new System.Text.StringBuilder(sql.Length + 16);
@@ -129,8 +131,9 @@ public static class AppDb
         return sb.ToString();
 
         // The quote counts as a word character so a quoted identifier is never rewritten, and
-        // the I of an existing ILIKE stops it matching a second time.
-        static bool IsWordChar(char c) => char.IsLetterOrDigit(c) || c == '_' || c == '"';
+        // the I of an existing ILIKE stops it matching a second time. ⚠️ And the @ of a parameter:
+        // EF names one after the variable it came from, so a search kept in "like" arrives as @like.
+        static bool IsWordChar(char c) => char.IsLetterOrDigit(c) || c is '_' or '"' or '@';
     }
 
     /// <summary>
