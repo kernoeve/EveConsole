@@ -4216,4 +4216,13 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   <data name="GraphicsModeDxgi" xml:space="preserve">
     <value>DXGI スワップ チェーン</value>
   </data>
+  <data name="SdeUpdatingOn" xml:space="preserve">
+    <value>{0} の EVE Console が更新しています。</value>
+  </data>
+  <data name="SdeAutoApply" xml:space="preserve">
+    <value>新しい SDE と Hoboleaks データを自動的に適用する</value>
+  </data>
+  <data name="SdeAutoApplyNote" xml:space="preserve">
+    <value>バックグラウンド処理を担当する EVE Console が、ウィンドウを開いていなくても適用し、どのクライアントも確認しません。オフの場合は、いずれかが更新を開始するまですべてのクライアントが確認します。SDE の再取り込みが必要なアップグレードでは、どちらの場合も取り込みます。</value>
+  </data>
 </root>

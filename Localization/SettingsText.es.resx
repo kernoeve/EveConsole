@@ -4219,4 +4219,13 @@ La aplicación se reiniciará.</value>
   <data name="GraphicsModeDxgi" xml:space="preserve">
     <value>Cadena de intercambio DXGI</value>
   </data>
+  <data name="SdeUpdatingOn" xml:space="preserve">
+    <value>La está actualizando EVE Console en {0}.</value>
+  </data>
+  <data name="SdeAutoApply" xml:space="preserve">
+    <value>Aplicar automáticamente las nuevas versiones de la SDE y los datos de Hoboleaks</value>
+  </data>
+  <data name="SdeAutoApplyNote" xml:space="preserve">
+    <value>Las aplica la EVE Console que hace el trabajo en segundo plano, incluso sin ventana abierta, y ninguna pregunta. Si está desactivado, todas preguntan hasta que una inicia la actualización. Una actualización del programa que necesite de nuevo la SDE la importa en ambos casos.</value>
+  </data>
 </root>

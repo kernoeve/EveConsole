@@ -93,6 +93,20 @@ public class SdeImportService
     /// <exception cref="ImportVerificationException">
     /// The import ran to the end but lost a table that previously held data. Nothing was committed.
     /// </exception>
+    /// <exception cref="SdeImportRunningException">Another client is importing into this database.</exception>
+    public async Task<IReadOnlyList<string>> ImportAsync(IProgress<SdeImportProgress> progress, CancellationToken ct)
+    {
+        await using var turn = await SdeImportGate.TakeAsync(ct);
+        await _signals.PublishAsync(SdeImportGate.ChangedSignal, ct);
+        try { return await ImportInTurnAsync(progress, ct); }
+        finally
+        {
+            // ⚠️ The turn first: whoever hears that this ended looks to see whether it did.
+            await turn.DisposeAsync();
+            await _signals.PublishAsync(SdeImportGate.ChangedSignal, CancellationToken.None);
+        }
+    }
+
     // Writes that met a locked database and were made again, this import (SQLite).
     private int _busyWaits;
 
@@ -104,7 +118,7 @@ public class SdeImportService
         p.Report(new SdeImportProgress(stage, string.Format(SettingsText.ImportWaitingForDatabase, attempt), frac));
     };
 
-    public async Task<IReadOnlyList<string>> ImportAsync(IProgress<SdeImportProgress> progress, CancellationToken ct)
+    private async Task<IReadOnlyList<string>> ImportInTurnAsync(IProgress<SdeImportProgress> progress, CancellationToken ct)
     {
         _busyWaits = 0;
         Report(progress, SettingsText.ImportStagePreparing, SettingsText.SdeFetchingBuildInfo, 0.01);

@@ -89,6 +89,12 @@
                      VerticalAlignment="Center" Margin="6 0 0 0"
                      ToolTip.Tip="{Binding SdeVm.LatestBuild, StringFormat={x:Static loc:ShellText.FmtNewestFromCcpIs}}" />
 
+          <TextBlock Text="{x:Static loc:ShellText.SdeUpdating}"
+                     IsVisible="{Binding SdeVm.IsUpdating}"
+                     FontSize="11" Foreground="{DynamicResource InfoBrush}"
+                     VerticalAlignment="Center" Margin="6 0 0 0"
+                     ToolTip.Tip="{Binding SdeVm.UpdatingText}" />
+
           <Button x:Name="SdeUpdateLinkButton"
                   IsVisible="{Binding SdeVm.UpdateAvailable}"
                   Content="{x:Static loc:ShellText.UpdateAvailable}"

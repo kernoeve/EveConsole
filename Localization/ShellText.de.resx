@@ -647,7 +647,7 @@ Aktualisieren Sie den Client mit den Hintergrundprozessen auf {1}, oder schließ
   <data name="SchemaBehindWorker" xml:space="preserve">
     <value>Dieser Build erwartet Änderungen, die in der Datenbank noch fehlen: {0}.
 
-Ein anderer Client führt die Hintergrundprozesse aus, und nur dieser Client darf das Schema ändern. Aktualisiere ihn auf diesen Build, oder schließe ihn und starte diesen zuerst, damit er übernimmt und sie anlegt.</value>
+EVE Console auf {1} führt die Hintergrundprozesse aus, und nur dieser Client darf das Schema ändern. Aktualisiere ihn auf diesen Build, oder schließe ihn und starte diesen zuerst, damit er übernimmt und sie anlegt.</value>
   </data>
   <data name="UpgradeDatabaseTitle" xml:space="preserve">
     <value>Datenbank aktualisieren?</value>
@@ -701,7 +701,7 @@ Aktualisieren und starten? Nein schließt EVE Console und lässt die Datenbank u
     <value>Datenbank wird vor der Aktualisierung gesichert…</value>
   </data>
   <data name="SplashWaitingForUpgrade" xml:space="preserve">
-    <value>Warten – ein anderer Client aktualisiert die Datenbank</value>
+    <value>Warten – EVE Console auf {0} muss die Datenbank aktualisieren oder geschlossen werden</value>
   </data>
   <data name="DatabaseInUseElsewhere" xml:space="preserve">
     <value>Ein anderes EVE Console hat diese Datenbank geöffnet und aktualisiert sie möglicherweise gerade. Schließe es und starte dieses erneut.</value>
@@ -807,5 +807,8 @@ Starte einen Client {1}, der sie ausführen darf, oder schalte dies ab: Entferne
   </data>
   <data name="NavIntel" xml:space="preserve">
     <value>Intel</value>
+  </data>
+  <data name="SdeUpdating" xml:space="preserve">
+    <value>wird aktualisiert…</value>
   </data>
 </root>

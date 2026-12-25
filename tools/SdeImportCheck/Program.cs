@@ -31,6 +31,9 @@ using EveConsole.Tools.FakeEsi;
 //      next import goes through
 //    · an import that would empty a table: refused by the verification, rolled back
 //    · a write that meets SQLite's write lock held elsewhere: it waits, says so, and goes through
+//    · an update that applies itself: not offered while the setting is on, imported by the pass that looks for
+//      it, not downloaded over and over when it fails, refilled after an upgrade whatever the setting; and
+//      one import at a time, with the screen saying that another is running
 //    · the old nested SDE (fsd/, bsd/, a folder per region, constellation and system)
 //
 //  ⚠️ No other network. Anything the fake has no route for goes on to a closed local proxy port and

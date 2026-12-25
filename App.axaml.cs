@@ -900,7 +900,8 @@ public class App : Application
         // version with a table added — any development build — passed the check above, found its
         // table missing, and failed inside the worklist generators instead, which is exactly the
         // scattered breakage the version check exists to prevent. Two clients started together also
-        // meet here, while the other is still applying them, so this waits before giving up.
+        // meet here, while the other is still applying them, so this waits before giving up — and takes
+        // the work over, the upgrade with it, if the other is closed meanwhile.
         if (skipSchema && DbEngine.IsPostgres && await MissingMigrationsAsync() is { Count: > 0 } missing)
         {
             var list = string.Join(", ", missing.Take(8)) + (missing.Count > 8 ? ", …" : "");
@@ -911,14 +912,14 @@ public class App : Application
             {
                 splash?.ReportProgress(0, ShellText.SplashStoppingMismatch);
                 await ShowAndWaitAsync(new FatalDialog(ShellText.VersionMismatchHeading,
-                                                       string.Format(ShellText.SchemaBehindWorker, list)), splash);
+                                                       string.Format(ShellText.SchemaBehindWorker, list, await HolderAsync())), splash);
                 stopping.Shutdown();
             }
             else
             {
                 await Console.Error.WriteLineAsync(
                     $"EVE Console: this build expects changes the database does not have ({list}). " +
-                    "Another client is running the background processes, and only it may change the schema: " +
+                    $"EVE Console on {await HolderAsync()} is running the background processes, and only it may change the schema: " +
                     "update it to this build, or stop it and start this one first.");
                 Environment.Exit(1);
             }
@@ -946,10 +947,27 @@ public class App : Application
                     errorLogger.Log("Startup", "checking the database's migrations", ex);
                     return [];
                 }
-                splash?.ReportProgress(3, ShellText.SplashWaitingForUpgrade);
-                await Task.Delay(TimeSpan.FromSeconds(1));
+
+                // Closed instead of updated, the other client leaves the work to whoever asks next, so ask again
+                // each time round: asked once, this one waited beside a free lease and then gave up. ⚠️ Not when
+                // the database has since been taken to a newer version: taking the lease would write ours over it.
+                var holder = await WorkerLease.ReadStatusAsync();
+                if (WorkerLease.MayTakeOver(holder, AppVersion.Number) && await lease.AcquireAsync())
+                {
+                    ownsSchema = true;
+                    skipSchema = false;
+                    return [];
+                }
+
+                splash?.ReportProgress(3, string.Format(ShellText.SplashWaitingForUpgrade, NameOf(holder)));
+                await Task.Delay(TimeSpan.FromSeconds(2));
             }
         }
+
+        static async Task<string> HolderAsync() => NameOf(await WorkerLease.ReadStatusAsync());
+
+        static string NameOf(EveConsole.Models.BackgroundWorkerStatus? holder) =>
+            holder?.HostName is { Length: > 0 } host ? host : "?";
 
         static Task ShowAndWaitAsync(Avalonia.Controls.Window dialog, Avalonia.Controls.Window? owner)
         {
@@ -1338,6 +1356,7 @@ public class App : Application
                     if (activity.TryApplySignal(payload)) return;
                     if (OwnerList.TryApplySignal(payload)) return;
                     if (SdeNames.TryApplySignal(payload)) return;
+                    if (SdeImportGate.TryApplySignal(payload)) return;
                     if (Services.GetRequiredService<EveConsole.Services.Jabber.JabberService>().TryApplySignal(payload)) return;
                     if (Services.GetRequiredService<EveConsole.Services.Irc.IrcService>().TryApplySignal(payload)) return;
                     if (Services.GetRequiredService<IntelService>().TryApplySignal(payload)) return;
@@ -1428,6 +1447,11 @@ public class App : Application
             // Linked characters from the connectors the user set up, if any. Reads the connector list every
             // half hour and does nothing more until one is connected.
             Start("connector",          () => Services.GetRequiredService<EveConsole.Services.Connector.ConnectorService>().Start());
+
+            // A new SDE applied without asking, when Settings says so; and the refill after an upgrade that
+            // added SDE columns, where no main window is there to run it.
+            Start("SDE updates",        () => Services.GetRequiredService<SdeAutoUpdateService>().Start(
+                AppRuntime.IsHeadless && SdeSchemaGrew, AppRuntime.IsHeadless && HoboSchemaGrew));
 
             // Links pending orders to stock, jobs and the contracts that deliver them.
             Start("order fulfilment",   () => Services.GetRequiredService<OrderFulfilmentService>().Start());
@@ -1521,6 +1545,7 @@ public class App : Application
                 Halt("name backfill",       Services.GetRequiredService<EntityNameBackfillService>(), s => s.StopAsync()),
                 Halt("map stats polling",   Services.GetRequiredService<MapStatsPollingService>(),    s => s.StopAsync()),
                 Halt("EVE-Scout",           Services.GetRequiredService<EveScoutService>(),           s => s.StopAsync()),
+                Halt("SDE updates",         Services.GetRequiredService<SdeAutoUpdateService>(),     s => s.StopAsync()),
                 Halt("connector",           Services.GetRequiredService<EveConsole.Services.Connector.ConnectorService>(), s => s.StopAsync()),
                 Halt("order fulfilment",    Services.GetRequiredService<OrderFulfilmentService>(),    s => s.StopAsync()),
                 Halt("store mail",          Services.GetRequiredService<StoreMailService>(),          s => s.StopAsync()),
@@ -1781,6 +1806,7 @@ public class App : Application
         services.AddSingleton<EsiAuthService>();
         services.AddSingleton<SdeImportService>();
         services.AddSingleton<HoboImportService>();
+        services.AddSingleton<SdeAutoUpdateService>();
         services.AddSingleton<ApiActivityLog>();
         services.AddSingleton<AppErrorLogger>();
 

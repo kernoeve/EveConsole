@@ -117,6 +117,8 @@
       <TextBlock Text="{x:Static loc:ShellText.UpToDate}" IsVisible="{Binding SdeVm.SdeUpToDate}" FontSize="11"
                  Foreground="{DynamicResource GoodBrush}" VerticalAlignment="Center"
                  ToolTip.Tip="{Binding SdeVm.LatestBuild, StringFormat={x:Static loc:ShellText.FmtNewestFromCcpIs}}" />
+      <TextBlock Text="{x:Static loc:ShellText.SdeUpdating}" IsVisible="{Binding SdeVm.IsUpdating}" FontSize="11"
+                 Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" ToolTip.Tip="{Binding SdeVm.UpdatingText}" />
       <Button IsVisible="{Binding SdeVm.UpdateAvailable}" Content="{x:Static loc:ShellText.UpdateAvailable}"
               Background="Transparent" BorderThickness="0" Padding="0" MinHeight="0" FontSize="11"
               Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" Cursor="Hand"

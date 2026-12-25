@@ -4219,4 +4219,13 @@ Die Anwendung wird neu gestartet.</value>
   <data name="GraphicsModeDxgi" xml:space="preserve">
     <value>DXGI-Swapchain</value>
   </data>
+  <data name="SdeUpdatingOn" xml:space="preserve">
+    <value>Wird von EVE Console auf {0} aktualisiert.</value>
+  </data>
+  <data name="SdeAutoApply" xml:space="preserve">
+    <value>Neue SDE-Versionen und Hoboleaks-Daten automatisch übernehmen</value>
+  </data>
+  <data name="SdeAutoApplyNote" xml:space="preserve">
+    <value>Das übernimmt die EVE Console, die die Hintergrundarbeit macht, auch ohne offenes Fenster, und keine fragt nach. Ist dies aus, fragen alle, bis eine das Update startet. Ein Upgrade, das die SDE neu braucht, importiert sie in jedem Fall.</value>
+  </data>
 </root>

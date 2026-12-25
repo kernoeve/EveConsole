@@ -659,7 +659,7 @@ PID: {2}
   <data name="SchemaBehindWorker" xml:space="preserve">
     <value>Этой сборке нужны изменения, которых в базе данных ещё нет: {0}.
 
-Фоновые процессы выполняет другой клиент, и только он может менять схему. Обновите его до этой сборки или закройте его и запустите сначала этот клиент, чтобы он взял работу на себя и добавил их.</value>
+Фоновые процессы выполняет EVE Console на {1}, и только он может менять схему. Обновите его до этой сборки или закройте его и запустите сначала этот клиент, чтобы он взял работу на себя и добавил их.</value>
   </data>
   <data name="UpgradeDatabaseTitle" xml:space="preserve">
     <value>Обновить базу данных?</value>
@@ -713,7 +713,7 @@ PID: {2}
     <value>Резервное копирование базы данных перед обновлением…</value>
   </data>
   <data name="SplashWaitingForUpgrade" xml:space="preserve">
-    <value>Ожидание — базу данных обновляет другой клиент</value>
+    <value>Ожидание — EVE Console на {0} должна обновить базу данных или быть закрыта</value>
   </data>
   <data name="DatabaseInUseElsewhere" xml:space="preserve">
     <value>Эта база данных открыта в другом EVE Console, и, возможно, он её обновляет. Закройте его и запустите этот снова.</value>
@@ -819,5 +819,8 @@ PID: {2}
   </data>
   <data name="NavIntel" xml:space="preserve">
     <value>Разведка</value>
+  </data>
+  <data name="SdeUpdating" xml:space="preserve">
+    <value>обновляется…</value>
   </data>
 </root>

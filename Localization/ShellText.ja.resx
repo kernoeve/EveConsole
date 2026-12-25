@@ -641,7 +641,7 @@ PID：{2}
   <data name="SchemaBehindWorker" xml:space="preserve">
     <value>このビルドには、データベースにまだ加えられていない変更が必要です：{0}。
 
-別のクライアントがバックグラウンド処理を実行しており、スキーマを変更できるのはそのクライアントだけです。そのクライアントをこのビルドに更新するか、閉じてからこちらを先に起動し、こちらが引き継いでテーブルを追加できるようにしてください。</value>
+{1} の EVE Console がバックグラウンド処理を実行しており、スキーマを変更できるのはそのクライアントだけです。そのクライアントをこのビルドに更新するか、閉じてからこちらを先に起動し、こちらが引き継いでテーブルを追加できるようにしてください。</value>
   </data>
   <data name="UpgradeDatabaseTitle" xml:space="preserve">
     <value>データベースを更新しますか？</value>
@@ -695,7 +695,7 @@ PID：{2}
     <value>アップグレード前にデータベースをバックアップ中…</value>
   </data>
   <data name="SplashWaitingForUpgrade" xml:space="preserve">
-    <value>待機中 — 別のクライアントがデータベースをアップグレードしています</value>
+    <value>待機中 — {0} の EVE Console がデータベースをアップグレードするか、終了する必要があります</value>
   </data>
   <data name="DatabaseInUseElsewhere" xml:space="preserve">
     <value>別の EVE Console がこのデータベースを開いており、アップグレード中の可能性があります。そちらを閉じてから、もう一度起動してください。</value>
@@ -801,5 +801,8 @@ PID：{2}
   </data>
   <data name="NavIntel" xml:space="preserve">
     <value>インテル</value>
+  </data>
+  <data name="SdeUpdating" xml:space="preserve">
+    <value>更新中…</value>
   </data>
 </root>

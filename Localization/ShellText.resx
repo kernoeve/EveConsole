@@ -812,8 +812,8 @@ Update the client running the background processes to {1}, or close it and start
   <data name="SchemaBehindWorker" xml:space="preserve">
     <value>This build expects changes the database does not have yet: {0}.
 
-Another client is running the background processes, and only that client may change the schema. Update it to this build, or close it and start this one first so that it takes over and adds them.</value>
-    <comment>Shown before the app stops: a client that may not change the schema found tables missing. {0} = the missing tables' names.</comment>
+EVE Console on {1} is running the background processes, and only that client may change the schema. Update it to this build, or close it and start this one first so that it takes over and adds them.</value>
+    <comment>Shown before the app stops: a client that may not change the schema found tables missing. {0} = the missing migrations' names, {1} = the computer it runs on.</comment>
   </data>
   <data name="UpgradeDatabaseTitle" xml:space="preserve">
     <value>Upgrade the database?</value>
@@ -880,8 +880,8 @@ Upgrade it and start? No closes EVE Console and leaves the database as it is.</v
     <value>Backing up the database before upgrading it…</value>
   </data>
   <data name="SplashWaitingForUpgrade" xml:space="preserve">
-    <value>Waiting — another client is upgrading the database</value>
-    <comment>Shown while another client, on the same server, is changing the database for this version.</comment>
+    <value>Waiting — EVE Console on {0} has to upgrade the database, or be closed</value>
+    <comment>Splash screen. {0} = the name of the computer running the other copy, which runs the background processes.</comment>
   </data>
   <data name="DatabaseInUseElsewhere" xml:space="preserve">
     <value>Another EVE Console has this database open and may be upgrading it. Close it, then start this one again.</value>
@@ -1012,5 +1012,9 @@ Start a {1} client that may run them, or turn this off: remove "neverRunBackgrou
   <data name="NavIntel" xml:space="preserve">
     <value>Intel</value>
     <comment>Navigation item and tab title for the Intel tool: live intel by system, the feed, and pastes.</comment>
+  </data>
+  <data name="SdeUpdating" xml:space="preserve">
+    <value>updating…</value>
+    <comment>Title bar, after the SDE's build number: an import is running, here or on another PC.</comment>
   </data>
 </root>

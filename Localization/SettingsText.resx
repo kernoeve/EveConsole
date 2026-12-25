@@ -5549,4 +5549,16 @@ The application will restart.</value>
   <data name="GraphicsModeDxgi" xml:space="preserve">
     <value>DXGI swap chain</value>
   </data>
+  <data name="SdeUpdatingOn" xml:space="preserve">
+    <value>Being updated by EVE Console on {0}.</value>
+    <comment>SDE import status, tooltip. {0} = the name of the computer importing it.</comment>
+  </data>
+  <data name="SdeAutoApply" xml:space="preserve">
+    <value>Apply new SDE versions and Hoboleaks data automatically</value>
+    <comment>Check box on the Settings SDE tab.</comment>
+  </data>
+  <data name="SdeAutoApplyNote" xml:space="preserve">
+    <value>The EVE Console doing the background work applies them, even with no window open, and no copy asks. When off, every copy asks until one of them starts the update. An upgrade that needs the SDE again imports it either way.</value>
+    <comment>Below the check box SdeAutoApply.</comment>
+  </data>
 </root>
