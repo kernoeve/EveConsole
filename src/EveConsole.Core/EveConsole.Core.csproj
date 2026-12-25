@@ -97,8 +97,8 @@
     <PackageReference Include="LiveChartsCore.SkiaSharpView" Version="2.2.0" />
     <!-- What it draws with. ⚠️ Named at Avalonia's version: the charts ask for 2.88, Avalonia brings 3 to the app, and
          this project would otherwise be built against one and run on the other. The two move together. -->
-    <PackageReference Include="SkiaSharp" Version="3.119.4" />
-    <PackageReference Include="SkiaSharp.HarfBuzz" Version="3.119.4" />
+    <PackageReference Include="SkiaSharp" Version="4.159.0" />
+    <PackageReference Include="SkiaSharp.HarfBuzz" Version="4.159.0" />
   </ItemGroup>
 
   <ItemGroup>
