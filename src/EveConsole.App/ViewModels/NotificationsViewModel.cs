@@ -437,7 +437,7 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
 
     private async Task InitAsync()
     {
-        _life.OnOwnersChanged(() => _ = LoadCharacterOptionsAsync());
+        _life.OnChanged(DataArea.Owners, () => _ = LoadCharacterOptionsAsync());
         await LoadCharacterOptionsAsync();
         try
         {

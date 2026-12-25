@@ -386,12 +386,10 @@ public class StoresViewModel : ReactiveObject, IDisposable
             .ObserveOnUi("Stores.AutoRefresh")
             .SubscribeAsyncSafe(_ => LoadSelectedAsync(fields: false), errorLogger, "Stores.AutoRefresh"));
 
-        _life.OnOwnersChanged(() => _ = RefreshCharacterOptionsAsync());
+        _life.OnChanged(DataArea.Owners, () => _ = RefreshCharacterOptionsAsync());
 
         // A posting made, renamed or deleted in the Sale Postings tool is offered here at once.
-        Action postingsChanged = () => _ = RefreshPostingOptionsAsync();
-        SalePostingService.PostingsChanged += postingsChanged;
-        _life.Keep(System.Reactive.Disposables.Disposable.Create(() => SalePostingService.PostingsChanged -= postingsChanged));
+        _life.OnChanged(DataArea.SalePostings, () => _ = RefreshPostingOptionsAsync());
 
         _ = LoadAsync();
     }

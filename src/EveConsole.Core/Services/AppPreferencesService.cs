@@ -40,6 +40,10 @@ public class AppPreferencesService(IServiceScopeFactory factory)
         => _cache.TryGetValue(key, out var v) ? v == "1" || v.Equals("true", StringComparison.OrdinalIgnoreCase)
                                               : defaultValue;
 
+    public T Get<T>(Setting<T> setting) => setting.Read(Get(setting.Key));
+
+    public Task SetAsync<T>(Setting<T> setting, T value) => SetAsync(setting.Key, setting.Write(value));
+
     private readonly object _writeLock = new();
     private Task _writes = Task.CompletedTask;
 

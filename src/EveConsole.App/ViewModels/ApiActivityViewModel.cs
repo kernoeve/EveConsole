@@ -437,7 +437,7 @@ public class ApiActivityViewModel : ReactiveObject
         foreach (var entry in Entries) Offer(entry);
         Entries.CollectionChanged += OnEntriesChanged;
         // Who is ours, for the Entity filter: now, and again as characters come and go.
-        OwnerList.Changed += () => _ = LoadOursAsync();
+        DataChanges.Follow(DataArea.Owners, () => _ = LoadOursAsync());
         ClearLogFiltersCommand = ReactiveCommand.Create(() => { CharacterFilter = AllOption; EndpointFilter = AllOption; });
         UpdateCountText();
         _scopeFactory  = scopeFactory;

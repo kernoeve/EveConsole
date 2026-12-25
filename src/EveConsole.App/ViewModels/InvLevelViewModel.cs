@@ -897,7 +897,7 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
                 ? string.Format(AssetsText.StatusImportedSkipped, r.CollectionName, groups, items,
                       Plurals.Format(rm, nameof(AssetsText.ImportSkippedItemsOther), r.UnknownTypes))
                 : string.Format(AssetsText.StatusImported, r.CollectionName, groups, items);
-            await NotifyGroupsChangedAsync();
+            DataChanges.Announce(DataArea.InventoryLevels);
         }
         catch (Exception ex)
         {
@@ -1313,7 +1313,7 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
 
         RebuildGridRows();
         StatusText = string.Format(AssetsText.StatusGroupAdded, g.Name);
-        await NotifyGroupsChangedAsync();
+        DataChanges.Announce(DataArea.InventoryLevels);
     }
 
     private async Task EditGroupAsync(InvGroupRow row)
@@ -1340,7 +1340,7 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
 
         RebuildGridRows();
         await RefreshGroupAsync(row);
-        await NotifyGroupsChangedAsync();
+        DataChanges.Announce(DataArea.InventoryLevels);
     }
 
     private async Task DeleteGroupAsync(InvGroupRow row)
@@ -1358,20 +1358,8 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
         _allGroups.Remove(row);
         RebuildGridRows();
         StatusText = string.Format(AssetsText.StatusGroupDeleted, row.GroupName);
-        await NotifyGroupsChangedAsync();
+        DataChanges.Announce(DataArea.InventoryLevels);
     }
-
-    /// <summary>
-    /// Tells anything that offers these groups for selection that the list has moved on.
-    ///
-    /// <para>The Worklist's rule and station-level tabs load their group dropdown once. Without
-    /// this, a group added here is missing from them until the app restarts, and one renamed here
-    /// still shows its old name — so a rule appears to point at a group that no longer exists.</para>
-    /// </summary>
-    public Func<Task>? GroupsChanged { get; set; }
-
-    private Task NotifyGroupsChangedAsync() =>
-        GroupsChanged is null ? Task.CompletedTask : GroupsChanged();
 
     // ── Item CRUD ─────────────────────────────────────────────────────────────
 

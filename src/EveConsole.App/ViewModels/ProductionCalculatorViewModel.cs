@@ -162,7 +162,7 @@ public class StationMaterialLine
     public void OpenItem() => EveConsole.Services.EntityNavigator.Instance.Item(MaterialTypeId);
 }
 
-public class ProductionCalculatorViewModel : ReactiveObject
+public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
 {
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly ProductionCalculatorService     _service;
@@ -623,6 +623,15 @@ public class ProductionCalculatorViewModel : ReactiveObject
         };
 
         _ = LoadParksAsync();
+        _life.OnChanged(DataArea.IndyParks, () => _ = LoadParksAsync());
+    }
+
+    private readonly ToolLife _life = new();
+
+    public void Dispose()
+    {
+        _life.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>

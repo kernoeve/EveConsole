@@ -122,7 +122,7 @@ public class WorklistCorpAltsViewModel : ReactiveObject
         });
 
         // Characters or corporations added or removed: the pickers follow without a restart.
-        Life.OnOwnersChanged(() => _ = LoadAsync());
+        Life.OnChanged(DataArea.Owners, () => _ = LoadAsync());
 
         _ = LoadAsync();
     }

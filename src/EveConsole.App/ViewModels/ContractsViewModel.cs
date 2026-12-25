@@ -1117,7 +1117,7 @@ public class OwnedContractsViewModel : ReactiveObject
         _names       = names;
         RefreshCommand = ReactiveCommand.CreateFromTask(LoadAsync);
         Polls = new PolledReload(ReadChangesAsync);
-        Life.OnOwnersChanged(() => _ = RefreshOwnerScopesAsync());
+        Life.OnChanged(DataArea.Owners, () => _ = RefreshOwnerScopesAsync());
         _ = LoadAsync();
     }
 

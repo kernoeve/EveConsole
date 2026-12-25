@@ -87,7 +87,7 @@ public sealed class IncomeExpenseToolViewModel : ReactiveObject, IDisposable
         Income  = new IncomeExpenseJournalVm(this, dbFactory, errorLogger, income: true);
         Expense = new IncomeExpenseJournalVm(this, dbFactory, errorLogger, income: false);
 
-        _life.OnOwnersChanged(() => _ = LoadOwnersAsync());
+        _life.OnChanged(DataArea.Owners, () => _ = LoadOwnersAsync());
         _ = LoadOwnersAsync();
     }
 

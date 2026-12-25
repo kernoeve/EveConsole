@@ -1254,18 +1254,6 @@ public class MainWindowViewModel : ReactiveObject
         }
     }
 
-    /// <summary>
-    /// Parks added, deleted or renamed in Indy Parks, the app's own or a copy. They're chosen in
-    /// Compare, the Production Calculator and the Worklist's Industry tab, which each fill their
-    /// dropdown only once, so every one of them, in every copy, reads them again.
-    /// </summary>
-    private void ParksChanged()
-    {
-        foreach (var parks in AllOf(IndyParksVm)) if (parks.Compare is { } compare) _ = compare.LoadParksAsync();
-        foreach (var calc in AllOf(ProductionCalcVm)) _ = calc.LoadParksAsync();
-        foreach (var worklist in AllOf(WorklistVm)) _ = worklist.IndustryVm.ReloadParksAsync();
-    }
-
     /// <summary>A copy made by <paramref name="make"/>, given what <paramref name="own"/> was given.</summary>
     private void CopyOf<T>(string toolId, Func<T> own, Func<T>? make = null) where T : class
     {
@@ -1926,20 +1914,6 @@ public class MainWindowViewModel : ReactiveObject
         // on the Overview permanently blank.
         OverviewVm.Worklist = WorklistVm;
 
-        // Adding, renaming or deleting an inventory group changes what the Worklist's group
-        // pickers should offer. They load once, so without this a new group is missing until a
-        // restart and a renamed one keeps its old label — making a rule look like it points at a
-        // group that no longer exists.
-        InvLevelVm.GroupsChanged = async () =>
-        {
-            foreach (var worklist in AllOf(WorklistVm))
-            {
-                await worklist.RulesVm.LoadAsync();
-                await worklist.StationLevelsVm.LoadAsync();
-                await worklist.CharacterLevelsVm.LoadAsync();
-            }
-        };
-
         StartupTrace.Step("new LpMarketValuesVm");
         LpMarketValuesVm       = Make<LpMarketValuesViewModel>();
         StartupTrace.Step("new ItemValuationVm");
@@ -2001,10 +1975,6 @@ public class MainWindowViewModel : ReactiveObject
         AlarmsVm               = Make<AlarmsViewModel>();
         StartupTrace.Step("new SchedulerVm");
         SchedulerVm            = Make<SchedulerViewModel>();
-        // Parks are added, deleted and renamed in Indy Parks but chosen in the Production
-        // Calculator and the Worklist's Industry tab, which each fill their dropdown only once.
-        IndyParksVm.ParksChanged += ParksChanged;
-
         // One wiring for every killmail row in the app — browser, corp activity, system
         // page, entity viewers.
         EntityNavigator.Instance.OpenEntity = (kind, id) =>

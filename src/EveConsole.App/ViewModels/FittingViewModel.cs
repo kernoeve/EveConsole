@@ -431,12 +431,12 @@ public sealed class FitSnapshot
 /// </summary>
 public class FittingViewModel : ReactiveObject, IDisposable
 {
-    private readonly Action _onOwners;
+    private readonly IDisposable _owners;
 
     /// <summary>A copy of the tool closed: it stops following the pilot list.</summary>
     public void Dispose()
     {
-        OwnerList.Changed -= _onOwners;
+        _owners.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -465,8 +465,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
         try { _finderVisible = UiState.Get(FinderKey) != "0"; } catch { }
 
         // A character added or removed while the tool is open: the pilot list follows.
-        _onOwners = () => { if (IsReady) _ = RefreshPilotsAsync(); };
-        OwnerList.Changed += _onOwners;
+        _owners = DataChanges.Follow(DataArea.Owners, () => { if (IsReady) _ = RefreshPilotsAsync(); });
 
         ImportEftCommand   = Guarded(ReactiveCommand.CreateFromTask(ImportEftAsync));
         OpenFitCommand     = Guarded(ReactiveCommand.CreateFromTask(OpenFitAsync));

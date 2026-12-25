@@ -926,15 +926,6 @@ public class IndyParksViewModel : ReactiveObject
 
     // ── Park list ─────────────────────────────────────────────────────────
 
-    /// <summary>
-    /// Raised after a park is added, imported, deleted, renamed or made the default.
-    ///
-    /// <para>Parks are chosen elsewhere — the Production Calculator and the Worklist's Industry
-    /// tab each keep a park dropdown, filled once at start — so without this a park added here
-    /// was missing from both until the app was restarted, and a deleted one stayed listed.</para>
-    /// </summary>
-    public event Action? ParksChanged;
-
     /// <summary>Asks before a park or a structure is deleted; set by the view, which has the
     /// window a dialog needs. Returns true to go ahead.</summary>
     public Func<string, Task<bool>>? ConfirmDelete { get; set; }
@@ -974,7 +965,7 @@ public class IndyParksViewModel : ReactiveObject
             SelectedPark = item;
         });
 
-        ParksChanged?.Invoke();
+        DataChanges.Announce(DataArea.IndyParks);
     }
 
     private async Task DeleteParkAsync()
@@ -1043,7 +1034,7 @@ public class IndyParksViewModel : ReactiveObject
             SelectedPark = Parks.FirstOrDefault(p => p.Id == heir?.Id) ?? Parks.FirstOrDefault();
         });
 
-        ParksChanged?.Invoke();
+        DataChanges.Announce(DataArea.IndyParks);
     }
 
     private async Task SetDefaultParkAsync()
@@ -1065,7 +1056,7 @@ public class IndyParksViewModel : ReactiveObject
                 item.IsDefault = item.Id == id;
         });
 
-        ParksChanged?.Invoke();
+        DataChanges.Announce(DataArea.IndyParks);
     }
 
     // ── Park detail ───────────────────────────────────────────────────────
@@ -1707,7 +1698,7 @@ public class IndyParksViewModel : ReactiveObject
                 item.Name = name;
         });
 
-        ParksChanged?.Invoke();
+        DataChanges.Announce(DataArea.IndyParks);
     }
 
     // ── Structure CRUD ────────────────────────────────────────────────────
@@ -2488,7 +2479,7 @@ public class IndyParksViewModel : ReactiveObject
             SelectedPark = item;
         });
 
-        ParksChanged?.Invoke();
+        DataChanges.Announce(DataArea.IndyParks);
     }
 }
 

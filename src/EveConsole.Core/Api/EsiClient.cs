@@ -1583,11 +1583,11 @@ public partial class EsiClient
         OwnerRevoked?.Invoke(ownerId, ownerType, ex.Message);
         // ⚠️ Announced once the refusal is written: lists offering only working owners drop it,
         // on every client — this may be a headless worker nobody is looking at.
-        if (TokenRevoked is not { } hook) { EveConsole.Services.OwnerList.Announce(); return; }
+        if (TokenRevoked is not { } hook) { Services.DataChanges.Announce(Services.DataArea.Owners); return; }
         _ = Task.Run(async () =>
         {
             try { await hook(ownerId, ownerType, ex.Message); } catch { }
-            EveConsole.Services.OwnerList.Announce();
+            Services.DataChanges.Announce(Services.DataArea.Owners);
         });
     }
 }

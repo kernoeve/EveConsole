@@ -176,7 +176,7 @@ public class WorklistIndustryViewModel : ReactiveObject
 
         // A character added or removed: enrolled or dropped here, in Settings → Characters,
         // without a restart.
-        Life.OnOwnersChanged(() => _ = LoadAsync());
+        Life.OnChanged(DataArea.Owners, () => _ = LoadAsync());
 
         _ = LoadAsync();
     }

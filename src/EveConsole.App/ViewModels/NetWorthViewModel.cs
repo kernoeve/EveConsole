@@ -206,7 +206,7 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
 
     public async Task InitializeAsync()
     {
-        _life.OnOwnersChanged(() => _ = LoadOwnerOptionsAsync());
+        _life.OnChanged(DataArea.Owners, () => _ = LoadOwnerOptionsAsync());
         await LoadOwnerOptionsAsync();
         await LoadDataAsync();
     }

@@ -1886,9 +1886,11 @@ public class WorklistViewModel : ReactiveObject, IDisposable
         CorpAltsVm.Life.Dispose();
         IndustryVm.Life.Dispose();
         HaulingVm.Life.Dispose();
+        _life.Dispose();
         GC.SuppressFinalize(this);
     }
 
+    private readonly ToolLife _life = new();
     private readonly WorklistService   _service;
     private readonly BottleneckService     _bottlenecks;
     private readonly ItemContentionService _itemContention;
@@ -2371,11 +2373,23 @@ public class WorklistViewModel : ReactiveObject, IDisposable
             await RefreshAsync();
         });
 
+        // The group and park pickers here load once, so without these a new group or park is missing until a restart,
+        // and a renamed one keeps its old name: a rule would seem to point at a group that no longer exists.
+        _life.OnChanged(DataArea.InventoryLevels, () => _ = ReloadGroupsAsync());
+        _life.OnChanged(DataArea.IndyParks, () => _ = IndustryVm.ReloadParksAsync());
+
         BuildToggles();
         // Built once the app has started, not now: this runs while the app builds its tools, and a
         // first build started here ran the whole time the main window waited for the Overview,
         // slowing every query it made. Never built, the list is stale, so this does build it.
         _ = RefreshIfStaleAsync(TimeSpan.FromMinutes(5));
+    }
+
+    private async Task ReloadGroupsAsync()
+    {
+        await RulesVm.LoadAsync();
+        await StationLevelsVm.LoadAsync();
+        await CharacterLevelsVm.LoadAsync();
     }
 
     /// <summary>

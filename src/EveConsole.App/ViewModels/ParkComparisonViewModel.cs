@@ -97,7 +97,7 @@ public sealed class CompareSummaryRowVm(string title, IReadOnlyList<CompareSumma
 /// <para>The job list and the parks left unticked are remembered on this machine (UiState); a
 /// park defined later starts ticked, as all of them do.</para>
 /// </summary>
-public sealed class ParkComparisonViewModel : ReactiveObject
+public sealed class ParkComparisonViewModel : ReactiveObject, IDisposable
 {
     private readonly ParkComparisonService   _service;
     private readonly CostIndexHistoryService _history;
@@ -116,7 +116,13 @@ public sealed class ParkComparisonViewModel : ReactiveObject
 
         ChartPaint.TrackAxesOf(this);
         this.WhenAnyValue(x => x.ChartChoice).Skip(1).Subscribe(_ => { if (!_refilling) BuildCharts(); });
+
+        _parksFollowed = DataChanges.Follow(DataArea.IndyParks, () => _ = LoadParksAsync());
     }
+
+    private readonly IDisposable _parksFollowed;
+
+    public void Dispose() => _parksFollowed.Dispose();
 
     // ── Parks ────────────────────────────────────────────────────────────────
 

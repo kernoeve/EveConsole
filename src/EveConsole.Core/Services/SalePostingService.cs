@@ -35,13 +35,6 @@ public class SalePostingService(
     IDbContextFactory<AppDbContext> dbFactory,
     InvLevelService                 inv)
 {
-    /// <summary>
-    /// A posting was added, renamed, imported or deleted. Raised off the UI thread. The Stores
-    /// screen picks its listings' postings from a list it loads once, and a posting made after
-    /// that was not offered until the app restarted.
-    /// </summary>
-    public static event Action? PostingsChanged;
-
     // ── Posting CRUD ──────────────────────────────────────────────────────────
 
     public async Task<List<SalePosting>> LoadPostingsAsync(CancellationToken ct = default)
@@ -77,7 +70,7 @@ public class SalePostingService(
         };
         db.SalePostings.Add(p);
         await db.SaveChangesAsync(ct);
-        PostingsChanged?.Invoke();
+        DataChanges.Announce(DataArea.SalePostings);
         return p;
     }
 
@@ -106,7 +99,7 @@ public class SalePostingService(
         p.ColorNone         = r.ColorNone;
         p.ShowNeed          = r.ShowNeed;
         await db.SaveChangesAsync(ct);
-        PostingsChanged?.Invoke();   // its name may have changed
+        DataChanges.Announce(DataArea.SalePostings);   // its name may have changed
     }
 
     public async Task DeletePostingAsync(int postingId, CancellationToken ct = default)
@@ -119,7 +112,7 @@ public class SalePostingService(
         await db.SalePostingPosts.Where(p => p.PostingId == postingId).ExecuteDeleteAsync(ct);
         await db.SalePostingLocations.Where(l => l.PostingId == postingId).ExecuteDeleteAsync(ct);
         await db.SalePostings.Where(p => p.Id == postingId).ExecuteDeleteAsync(ct);
-        PostingsChanged?.Invoke();
+        DataChanges.Announce(DataArea.SalePostings);
     }
 
     // ── Post blocks (the Summary/Detail/Static blocks a posting renders as) ──────
@@ -599,7 +592,7 @@ public class SalePostingService(
         }));
 
         await db.SaveChangesAsync(ct);
-        PostingsChanged?.Invoke();
+        DataChanges.Announce(DataArea.SalePostings);
         return posting;
     }
 

@@ -1,0 +1,190 @@
+using EveConsole.Data;
+using EveConsole.Localization;
+using EveConsole.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace EveConsole.Services;
+
+/// <summary>An item as a list needs it. <see cref="Name"/> is the English; <see cref="Shown"/> is what the screen says.</summary>
+/// <param name="Volume">What one takes up in a hold: packaged, where it has a packaged size.</param>
+public sealed record ItemInfo(int TypeId, string Name, int GroupId, int? MarketGroupId, double Volume)
+{
+    public string Shown => SdeNames.Type(TypeId, Name);
+}
+
+/// <summary>An item found by its name.</summary>
+public sealed record ItemMatch(int TypeId, string Name)
+{
+    public string Shown => SdeNames.Type(TypeId, Name);
+}
+
+/// <summary>A solar system with the region it is in. The names are English; the others are what the screen says.</summary>
+public sealed record SystemInfo(int SystemId, string Name, double Security, int RegionId, string Region)
+{
+    public string Shown       => SdeNames.SolarSystem(SystemId, Name);
+    public string ShownRegion => SdeNames.Region(RegionId, Region);
+}
+
+/// <summary>Which items a search offers. Only published ones, whichever is asked for.</summary>
+public enum ItemsOffered
+{
+    Any,
+    OnTheMarket,
+    /// <summary>What a manufacturing or reaction job makes.</summary>
+    Made,
+    /// <summary>What a job makes, and the blueprints, for copying, invention and research.</summary>
+    MadeOrBlueprint,
+}
+
+/// <summary>
+/// What the game's own data says: names, sizes and where things are. Screens ask here, and a service
+/// that has a context open already asks it directly (<see cref="GameDataQueries"/>).
+/// </summary>
+public sealed class GameData(IDbContextFactory<AppDbContext> dbFactory)
+{
+    /// <summary>An id below this is an NPC station's; from here up, a structure's.</summary>
+    public const long FirstStructureId = 100_000_000;
+
+    public async Task<Dictionary<int, ItemInfo>> ItemsAsync(IEnumerable<int> typeIds, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.ItemsAsync(typeIds, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>English names. One that is not there has no name in the game's data.</summary>
+    public async Task<Dictionary<int, string>> TypeNamesAsync(IEnumerable<int> typeIds, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.TypeNamesAsync(typeIds, ct).ConfigureAwait(false);
+    }
+
+    public async Task<Dictionary<int, SystemInfo>> SystemsAsync(IEnumerable<int> systemIds, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.SystemsAsync(systemIds, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Every region's English name.</summary>
+    public async Task<Dictionary<int, string>> RegionNamesAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.RegionNamesAsync(ct).ConfigureAwait(false);
+    }
+
+    /// <summary>English names of NPC stations and names of player structures.</summary>
+    public async Task<Dictionary<long, string>> PlaceNamesAsync(IEnumerable<long> placeIds, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.PlaceNamesAsync(placeIds, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>
+    /// Items whose name holds <paramref name="text"/>, in English or as the screen shows it: the exact name first,
+    /// then the names that start with it, then the rest, the shorter first.
+    /// <para>⚠️ Ranked in the database, before the limit. The first so many of the alphabet, ranked afterwards, can
+    /// lack the one looked for: "Nanite Repair Paste" is nowhere near the front of everything with "paste" in it.</para>
+    /// </summary>
+    public async Task<List<ItemMatch>> FindItemsAsync(
+        string? text, ItemsOffered offered = ItemsOffered.Any, int limit = 100, CancellationToken ct = default)
+    {
+        var typed = text?.Trim() ?? "";
+        if (typed.Length < 2) return [];
+
+        await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
+        // What the English column can't match. Empty in English.
+        var shown = SdeNames.Find(SdeNameKind.Type, typed).Select(id => (int)id).ToList();
+        var lower = typed.ToLowerInvariant();
+
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var types = db.SdeTypes.AsNoTracking().Where(t => t.Published);
+        if (offered == ItemsOffered.OnTheMarket) types = types.Where(t => t.MarketGroupId != null);
+        if (offered == ItemsOffered.Made)
+            types = types.Where(t => db.SdeBlueprintProducts.Any(p => p.ProductTypeId == t.TypeId
+                                         && (p.Activity == "manufacturing" || p.Activity == "reaction")));
+        if (offered == ItemsOffered.MadeOrBlueprint)
+            types = types.Where(t => db.SdeBlueprints.Any(b => b.TypeId == t.TypeId)
+                                  || db.SdeBlueprintProducts.Any(p => p.ProductTypeId == t.TypeId
+                                         && (p.Activity == "manufacturing" || p.Activity == "reaction")));
+
+        // EF Core translates only the parameterless ToLower, so the text is folded the same way first.
+#pragma warning disable CA1311, CA1862
+        var found = await types
+            .Where(t => t.Name.ToLower().Contains(lower) || shown.Contains(t.TypeId))
+            .OrderBy(t => t.Name.ToLower() == lower ? 0 : t.Name.ToLower().StartsWith(lower) ? 1 : 2)
+            .ThenBy(t => t.Name.Length).ThenBy(t => t.Name)
+            .Take(limit)
+            .Select(t => new ItemMatch(t.TypeId, t.Name))
+            .ToListAsync(ct).ConfigureAwait(false);
+#pragma warning restore CA1311, CA1862
+
+        // The database could rank only by the English. Each counts by whichever of its names answers better.
+        return shown.Count == 0 ? found :
+        [
+            .. found.OrderBy(i => Math.Min(Rank(i.Name, typed), Rank(i.Shown, typed)))
+                    .ThenBy(i => i.Shown.Length)
+                    .ThenBy(i => i.Shown, StringComparer.CurrentCulture),
+        ];
+    }
+
+    /// <summary>How well a name answers what was typed: 0 is the name itself, 1 starts with it, 2 has it somewhere.</summary>
+    internal static int Rank(string name, string typed) =>
+        name.Equals(typed, StringComparison.OrdinalIgnoreCase)     ? 0 :
+        name.StartsWith(typed, StringComparison.OrdinalIgnoreCase) ? 1 : 2;
+}
+
+/// <summary>The lookups of <see cref="GameData"/>, on a context the caller has open.</summary>
+public static class GameDataQueries
+{
+    public static async Task<Dictionary<int, ItemInfo>> ItemsAsync(this AppDbContext db, IEnumerable<int> typeIds, CancellationToken ct = default)
+    {
+        var ids = typeIds.Distinct().ToList();
+        return ids.Count == 0 ? [] : await db.SdeTypes.AsNoTracking()
+            .Where(t => ids.Contains(t.TypeId))
+            .Select(t => new ItemInfo(t.TypeId, t.Name, t.GroupId, t.MarketGroupId, t.PackagedVolume > 0 ? t.PackagedVolume : t.Volume))
+            .ToDictionaryAsync(t => t.TypeId, ct).ConfigureAwait(false);
+    }
+
+    public static async Task<Dictionary<int, string>> TypeNamesAsync(this AppDbContext db, IEnumerable<int> typeIds, CancellationToken ct = default)
+    {
+        var ids = typeIds.Distinct().ToList();
+        return ids.Count == 0 ? [] : await db.SdeTypes.AsNoTracking()
+            .Where(t => ids.Contains(t.TypeId))
+            .Select(t => new { t.TypeId, t.Name })
+            .ToDictionaryAsync(t => t.TypeId, t => t.Name, ct).ConfigureAwait(false);
+    }
+
+    public static async Task<Dictionary<int, SystemInfo>> SystemsAsync(this AppDbContext db, IEnumerable<int> systemIds, CancellationToken ct = default)
+    {
+        var ids = systemIds.Distinct().ToList();
+        return ids.Count == 0 ? [] : await (
+            from s in db.SdeSolarSystems.AsNoTracking()
+            where ids.Contains(s.SolarSystemId)
+            join r in db.SdeRegions.AsNoTracking() on s.RegionId equals r.RegionId into regions
+            from r in regions.DefaultIfEmpty()
+            select new SystemInfo(s.SolarSystemId, s.Name, s.Security, s.RegionId, r == null ? "" : r.Name))
+            .ToDictionaryAsync(s => s.SystemId, ct).ConfigureAwait(false);
+    }
+
+    public static Task<Dictionary<int, string>> RegionNamesAsync(this AppDbContext db, CancellationToken ct = default) =>
+        db.SdeRegions.AsNoTracking().Select(r => new { r.RegionId, r.Name }).ToDictionaryAsync(r => r.RegionId, r => r.Name, ct);
+
+    public static async Task<Dictionary<long, string>> PlaceNamesAsync(this AppDbContext db, IEnumerable<long> placeIds, CancellationToken ct = default)
+    {
+        var names = new Dictionary<long, string>();
+        var ids = placeIds.Where(id => id > 0).Distinct().ToList();
+
+        var stations = ids.Where(id => id < GameData.FirstStructureId).Select(id => (int)id).ToList();
+        if (stations.Count > 0)
+            foreach (var s in await db.SdeStations.AsNoTracking().Where(s => stations.Contains(s.StationId))
+                         .Select(s => new { s.StationId, s.Name }).ToListAsync(ct).ConfigureAwait(false))
+                names[s.StationId] = s.Name;
+
+        var structures = ids.Where(id => id >= GameData.FirstStructureId).ToList();
+        if (structures.Count > 0)
+            foreach (var s in await db.EsiStructureNames.AsNoTracking().Where(s => structures.Contains(s.StructureId))
+                         .Select(s => new { s.StructureId, s.Name }).ToListAsync(ct).ConfigureAwait(false))
+                names[s.StructureId] = s.Name;
+
+        return names;
+    }
+}

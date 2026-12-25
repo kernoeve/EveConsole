@@ -121,7 +121,7 @@ public class WorklistMarketAltsViewModel : ReactiveObject
         });
 
         // Characters added or removed: the combo's list follows without a restart.
-        Life.OnOwnersChanged(() => _ = LoadAsync());
+        Life.OnChanged(DataArea.Owners, () => _ = LoadAsync());
 
         _ = LoadAsync();
     }

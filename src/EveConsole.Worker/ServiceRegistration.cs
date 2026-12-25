@@ -555,6 +555,7 @@ public static class ServiceRegistration
         services.AddSingleton<TimerForceService>();
         services.AddSingleton<ExportFormatSettings>();
 
+        services.AddSingleton<GameData>();
         services.AddSingleton<FittingsService>();
         services.AddSingleton<EntityBrowserService>();
         services.AddSingleton<PlayerActivityService>();

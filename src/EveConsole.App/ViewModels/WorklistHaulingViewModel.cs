@@ -411,7 +411,7 @@ public sealed class WorklistHaulingViewModel : ReactiveObject
         _nearJumps = settings.HaulNearJumps;
 
         // A character added or removed: in the pilot boxes without a restart.
-        Life.OnOwnersChanged(() => _ = LoadAsync());
+        Life.OnChanged(DataArea.Owners, () => _ = LoadAsync());
 
         _ = LoadAsync();
     }

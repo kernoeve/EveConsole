@@ -498,7 +498,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
 
     private async Task InitAsync()
     {
-        _life.OnOwnersChanged(() => _ = LoadOwnersAsync());
+        _life.OnChanged(DataArea.Owners, () => _ = LoadOwnersAsync());
         await LoadOwnersAsync();
     }
 

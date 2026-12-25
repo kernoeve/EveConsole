@@ -206,7 +206,7 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
             .Subscribe(tick => { _ = LoadAsync(); }));
 
         // Characters or corporations added or removed: read again now, not at the next tick.
-        _life.OnOwnersChanged(() => _ = LoadAsync());
+        _life.OnChanged(DataArea.Owners, () => _ = LoadAsync());
 
         _ = LoadAsync();
     }
