@@ -114,7 +114,7 @@ internal static class MapToolChecks
         var planner = new JumpPlannerViewModel(p.Planner);
         SystemPageViewModel NewPage() => new(p.SystemView, p.Kills);
         var tool = new MapToolViewModel(p.Universe, p.Stats, p.Prefs, NewPage, p.Live, p.Errors, p.Bridges, p.Router,
-                                        planner, p.Db, p.EveScout, p.Campaigns, p.Zones);
+                                        planner, new CharacterWhereabouts(p.Db), new GameData(p.Db), p.EveScout, p.Campaigns, p.Zones);
         try
         {
             Check("tool: every part present", tool.HasBridges && tool.HasRoutes && tool.HasCampaigns && tool.HasJumpPlanner && tool.HasTab && !tool.IsSplit);

@@ -22,8 +22,7 @@ public class AssetBrowserViewModel : ReactiveObject
     private string? _sortColumn;
     private bool    _sortDescending;
 
-    private record ActiveFilter(string Column, FilterOp Op, string Value);
-    private readonly List<ActiveFilter> _activeFilters = [];
+    private readonly List<ColumnFilter> _activeFilters = [];
 
     // ── Scope: whose assets at all, before any filter ─────────────────────────
     //
@@ -317,7 +316,7 @@ public class AssetBrowserViewModel : ReactiveObject
         foreach (var (col, op, val) in filters)
         {
             if (!string.IsNullOrWhiteSpace(col) && op is not null && !string.IsNullOrWhiteSpace(val))
-                _activeFilters.Add(new ActiveFilter(col, op, val));
+                _activeFilters.Add(new ColumnFilter(col, op, val));
         }
         _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
@@ -861,7 +860,7 @@ public class AssetBrowserViewModel : ReactiveObject
     /// the screen shows: the SQL goes on comparing the English, and the ids whose name in the
     /// interface language matches are added beside it — and excluded as well, for a negated match.
     /// </summary>
-    private static string FilterClause(ActiveFilter f, int index)
+    private static string FilterClause(ColumnFilter f, int index)
     {
         var clause = SqlFilter.Clause(f.Column, f.Op, index);
 

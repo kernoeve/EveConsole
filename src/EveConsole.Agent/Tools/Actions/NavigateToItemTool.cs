@@ -6,7 +6,6 @@ namespace EveConsole.Agent.Tools.Actions;
 
 public sealed class NavigateToItemTool : IAgentTool
 {
-    private readonly string _connString;
     private readonly Action<int, string>? _callback;
 
     public string Name        => "navigate_to_item";
@@ -24,10 +23,9 @@ public sealed class NavigateToItemTool : IAgentTool
         required = new[] { "item_name" },
     };
 
-    public NavigateToItemTool(string connString, Action<int, string>? callback)
+    public NavigateToItemTool(Action<int, string>? callback)
     {
-        _connString = connString;
-        _callback   = callback;
+        _callback = callback;
     }
 
     public async Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)

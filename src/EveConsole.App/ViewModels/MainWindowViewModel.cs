@@ -105,11 +105,8 @@ public class MainWindowViewModel : ReactiveObject
                 var cs = AppConfig.GetPostgresConnection() ?? "";
                 var b  = new Npgsql.NpgsqlConnectionStringBuilder(cs);
 
-                await using var conn = new Npgsql.NpgsqlConnection(AppDb.PostgresConnectionString(cs));
-                await conn.OpenAsync().ConfigureAwait(false);
-                await using var cmd = new Npgsql.NpgsqlCommand(
-                    "SELECT pg_size_pretty(pg_database_size(current_database()))", conn);
-                var size = (await cmd.ExecuteScalarAsync().ConfigureAwait(false))?.ToString() ?? ShellText.DbSizeUnknown;
+                var size = await PostgresSetup.SizeAsync(cs).ConfigureAwait(false);
+                if (size.Length == 0) size = ShellText.DbSizeUnknown;
 
                 return string.Format(ShellText.TipDbPostgres, b.Host, b.Database, size);
             }
@@ -605,12 +602,12 @@ public class MainWindowViewModel : ReactiveObject
         return GroupChatVm.HasUnread ? GroupChatVm.ShowUnreadAsync() : Task.CompletedTask;
     }
 
-    private void StartOnlineCharactersWatch(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
+    private void StartOnlineCharactersWatch(CharacterWhereabouts whereabouts, AppErrorLogger errorLogger)
     {
-        _ = RefreshOnlineCharactersAsync(dbFactory, errorLogger);
+        _ = RefreshOnlineCharactersAsync(whereabouts, errorLogger);
 
         var timer = new System.Timers.Timer(TimeSpan.FromSeconds(30)) { AutoReset = true };
-        timer.Elapsed += (_, _) => _ = RefreshOnlineCharactersAsync(dbFactory, errorLogger);
+        timer.Elapsed += (_, _) => _ = RefreshOnlineCharactersAsync(whereabouts, errorLogger);
         timer.Start();
     }
 
@@ -620,17 +617,13 @@ public class MainWindowViewModel : ReactiveObject
     /// <summary>Who each row of <see cref="OnlineCharacters"/> is, in the same order.</summary>
     private List<long> _onlineCharacterIds = [];
 
-    private async Task RefreshOnlineCharactersAsync(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
+    private async Task RefreshOnlineCharactersAsync(CharacterWhereabouts whereabouts, AppErrorLogger errorLogger)
     {
         try
         {
             // Off the UI thread: SQLite has no real async I/O, and awaiting it here would freeze
             // the window.
-            var rows = await Task.Run(async () =>
-            {
-                await using var db = await dbFactory.CreateDbContextAsync();
-                return await EveConsole.Services.OnlineCharacters.ReadAsync(db);
-            });
+            var rows = await Task.Run(() => whereabouts.OnlineAsync());
 
             var online = rows.Where(r => r.Online).OrderBy(r => r.Name).ToList();
 
@@ -1654,6 +1647,7 @@ public class MainWindowViewModel : ReactiveObject
         IServiceProvider                services,
         EsiClient                       esi,
         IDbContextFactory<AppDbContext> dbFactory,
+        CharacterWhereabouts whereabouts,
         EsiPollingService               pollingService,
         WorkerLease                     workerLease,
         WorkerActivityService           workerActivity,
@@ -1740,7 +1734,7 @@ public class MainWindowViewModel : ReactiveObject
         StartupTrace.Step("new CharacterVm");
         CharacterVm       = Make<CharacterViewModel>();
         StartupTrace.Step("new SdeVm");
-        SdeVm             = Make<SdeViewModel>(dbFactory.CreateDbContext());
+        SdeVm             = Make<SdeViewModel>();
 
         // Not awaited: the engine name is right immediately, and only the hover detail is late.
         _ = LoadDbEngineTipAsync();
@@ -2069,7 +2063,7 @@ public class MainWindowViewModel : ReactiveObject
         using var tmpDb      = dbFactory.CreateDbContext();
         var connString       = tmpDb.Database.GetConnectionString()!;
         StartupTrace.Step("new ExplorerVm");
-        ExplorerVm           = Make<EsiExplorerViewModel>(connString);
+        ExplorerVm           = Make<EsiExplorerViewModel>();
         StartupTrace.Step("new ErrorLogVm");
         ErrorLogVm           = Make<ErrorLogViewModel>();
         StartupTrace.Step("new AgentUsageVm");
@@ -2141,15 +2135,14 @@ public class MainWindowViewModel : ReactiveObject
         CopyOf("battle_report", () => BattleReportVm, () => Make<BattleReportViewModel>(nameLookup));
         CopyOf("eve_mail", () => EveMailVm, () => Make<EveMailViewModel>(CharacterVm.Characters));
         CopyOf("notifications", () => NotificationsVm);
-        CopyOf("data", () => ExplorerVm, () => Make<EsiExplorerViewModel>(connString));
+        CopyOf("data", () => ExplorerVm, () => Make<EsiExplorerViewModel>());
         CopyOf("error_log", () => ErrorLogVm);
         CopyOf("ai_usage", () => AgentUsageVm);
         CopyOf("game_log", () => GameLogViewerVm);
         CopyOf("chat_log", () => ChatLogViewerVm);
 
         agentService.AlarmToolFactory =
-            () => new EveConsole.Agent.Tools.Actions.ManageAlarmsTool(
-                dbFactory, alarmService.Registry, alarmService);
+            () => Make<EveConsole.Agent.Tools.Actions.ManageAlarmsTool>(alarmService.Registry);
         // Set before Initialize — that is where the tool list is built.
         agentService.EntityBrowser = entityBrowser;
         agentService.MapService    = universeMapService;
@@ -2158,7 +2151,7 @@ public class MainWindowViewModel : ReactiveObject
         // capsuleer's shared settings are laid over the local file here, before the first prompt
         // is built from them.
         agentService.ApplyShared();
-        agentService.Initialize(connString);
+        agentService.Initialize();
         TtsService         = ttsService;
         SpeechInputService = speechInputService;
         HotkeyService      = hotkeyService;
@@ -2177,7 +2170,7 @@ public class MainWindowViewModel : ReactiveObject
         AgentVm = Make<AgentPanelViewModel>();
 
         StartEveTimeClock();
-        StartOnlineCharactersWatch(dbFactory, errorLogger);
+        StartOnlineCharactersWatch(whereabouts, errorLogger);
         BindAlarmLight(alarmService, workerActivity);
 
         // The status bar's lines on the background processes, once a second whatever tab is

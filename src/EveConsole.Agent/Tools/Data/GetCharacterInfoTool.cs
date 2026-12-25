@@ -6,8 +6,6 @@ namespace EveConsole.Agent.Tools.Data;
 
 public sealed class GetCharacterInfoTool : IAgentTool
 {
-    private readonly string _connString;
-
     public string Name        => "get_character_info";
     public string Description => "Returns character data: corporation, wallet balance, total skill points. " +
                                  "When character_name is provided, ALSO returns the full skill training queue " +
@@ -22,8 +20,6 @@ public sealed class GetCharacterInfoTool : IAgentTool
             character_name = new { type = "string", description = "Optional character name to filter by (partial match). Omit to get all." },
         },
     };
-
-    public GetCharacterInfoTool(string connString) => _connString = connString;
 
     public async Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)
     {

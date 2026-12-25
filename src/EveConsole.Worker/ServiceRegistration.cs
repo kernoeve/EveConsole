@@ -568,6 +568,10 @@ public static class ServiceRegistration
         services.AddSingleton<MonitorData>();
         services.AddSingleton<OverviewData>();
         services.AddSingleton<OwnerAccounts>();
+        services.AddSingleton<CharacterWhereabouts>();
+        services.AddSingleton<GameDataBuilds>();
+        services.AddSingleton<Services.Intel.IntelLookup>();
+        services.AddSingleton<TableBrowser>();
         services.AddSingleton<CharacterSheet>();
         services.AddSingleton<FittingsService>();
         services.AddSingleton<EntityBrowserService>();

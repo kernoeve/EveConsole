@@ -133,7 +133,7 @@ internal static class ClientLayoutScreen
 
     private static async Task ScreenAsync(IDbContextFactory<AppDbContext> f, ClientLayoutStore store, ClientLayoutService service, AppErrorLogger errors)
     {
-        var vm = new ClientLayoutsViewModel(store, service, f, errors,
+        var vm = new ClientLayoutsViewModel(store, service, errors,
             mumbleServers: () => [new MumbleServerChoice(1, "Made-up voice")],
             tools: () => [new ToolChoice("overview", "Overview"), new ToolChoice("market", "Market"), new ToolChoice("intel", "Intel")],
             groupRooms: () => [new PanelRoomChoice("room-1", "Made-up room")]);

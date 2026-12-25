@@ -6,8 +6,6 @@ namespace EveConsole.Agent.Tools.Data;
 
 public sealed class GetMarketPricesTool : IAgentTool
 {
-    private readonly string _connString;
-
     public string Name        => "get_market_prices";
     public string Description => "Returns cached market prices for one or more EVE items by name. " +
                                  "Prices come from whichever price sources the capsuleer has configured (Jita, trade hubs, etc.). " +
@@ -27,8 +25,6 @@ public sealed class GetMarketPricesTool : IAgentTool
         },
         required = new[] { "item_names" },
     };
-
-    public GetMarketPricesTool(string connString) => _connString = connString;
 
     public async Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)
     {

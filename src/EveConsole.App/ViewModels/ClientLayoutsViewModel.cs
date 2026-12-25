@@ -3,13 +3,11 @@ using System.Globalization;
 using System.Reactive;
 using Avalonia.Media;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.ClientLayouts;
 using EveConsole.Views;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -208,7 +206,6 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
 {
     private readonly ClientLayoutStore _store;
     private readonly ClientLayoutService _service;
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly AppErrorLogger _errorLogger;
 
     private string _deviceId = "";
@@ -227,7 +224,7 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
     private readonly Func<IReadOnlyList<ToolChoice>>? _tools;
     private readonly Func<IReadOnlyList<PanelRoomChoice>>? _groupRooms;
 
-    public ClientLayoutsViewModel(ClientLayoutStore store, ClientLayoutService service, IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger,
+    public ClientLayoutsViewModel(ClientLayoutStore store, ClientLayoutService service, AppErrorLogger errorLogger,
         Func<IReadOnlyList<MumbleServerChoice>>? mumbleServers = null, Func<IReadOnlyList<ToolChoice>>? tools = null,
         Func<IReadOnlyList<PanelRoomChoice>>? groupRooms = null)
     {
@@ -237,7 +234,6 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
         AddToolCommand = ReactiveCommand.Create(AddTool);
         _store = store;
         _service = service;
-        _dbFactory = dbFactory;
         _errorLogger = errorLogger;
 
         PanelStarts =
@@ -1212,8 +1208,7 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
                 PreviewChoices.Add(new PanelPreviewChoice(MonitorLabel(monitor, number), monitor.Work));
             PreviewOn ??= PreviewChoices.FirstOrDefault(p => p.Space == _monitors.FirstOrDefault(m => m.Primary)?.Work) ?? PreviewChoices.FirstOrDefault();
 
-            await using (var db = await _dbFactory.CreateDbContextAsync())
-                _appCharacters = await db.Characters.AsNoTracking().Select(c => c.Name).ToListAsync();
+            _appCharacters = await _store.AppCharactersAsync();
 
             var devices = await _store.ListDevicesAsync();
             OtherDevices.Clear();
@@ -1589,7 +1584,7 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
     {
         try
         {
-            return await LayoutTemplates.ListAsync(await MumbleServerRowsAsync());
+            return await LayoutTemplates.ListAsync(await _store.MumbleServersAsync());
         }
         catch (Exception ex)
         {
@@ -1637,7 +1632,7 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
         if (SelectedLayout is not { } row) return;
         await SaveTypedNowAsync();
         await using var stream = await open();
-        await ClientLayoutFile.WriteAsync(stream, row.Name, row.Root, await MumbleServerRowsAsync());
+        await ClientLayoutFile.WriteAsync(stream, row.Name, row.Root, await _store.MumbleServersAsync());
         Status = string.Format(CultureInfo.CurrentCulture, ClientLayoutsText.StatusLayoutExported, row.Name);
     });
 
@@ -1648,7 +1643,7 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
         try
         {
             await using var stream = await open();
-            read = await ClientLayoutFile.ReadAsync(stream, await MumbleServerRowsAsync());
+            read = await ClientLayoutFile.ReadAsync(stream, await _store.MumbleServersAsync());
         }
         catch (LayoutFileException e)
         {
@@ -1658,12 +1653,6 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
         var name = await AddLayoutAsync(read.Name.Length > 0 ? read.Name : ClientLayoutsText.NewLayoutName, read.Root);
         Status = string.Format(CultureInfo.CurrentCulture, ClientLayoutsText.StatusLayoutImported, name);
     });
-
-    private async Task<List<MumbleServer>> MumbleServerRowsAsync()
-    {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        return await db.MumbleServers.AsNoTracking().ToListAsync();
-    }
 
     private async Task DeleteLayoutAsync()
     {

@@ -9,14 +9,12 @@ using Avalonia.Collections;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Battle;
 using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -877,18 +875,16 @@ public sealed class BattleSessionViewModel : ReactiveObject
     private readonly BattleReportService _service;
     private readonly Func<IReadOnlyList<long>, Task<Dictionary<long, string>>> _nameLookup;
     private readonly ZkillboardSettings  _zkb;
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly DispatcherTimer _ticker;
     private readonly Func<BattleSessionViewModel, Task> _saved;
 
     public BattleSessionViewModel(BattleReportService service, Func<IReadOnlyList<long>, Task<Dictionary<long, string>>> nameLookup,
-                                  ZkillboardSettings zkb, IDbContextFactory<AppDbContext> dbFactory,
+                                  ZkillboardSettings zkb,
                                   Func<BattleSessionViewModel, Task> saved, Action<BattleSessionViewModel> close)
     {
         _service    = service;
         _nameLookup = nameLookup;
         _zkb        = zkb;
-        _dbFactory  = dbFactory;
         _saved      = saved;
 
         _fromText = FormatTime(AppClock.UtcNow.AddHours(-1));
@@ -1055,7 +1051,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
         SearchResults.Clear();
         if (text.Length < 2) { ShowResults = false; return; }
 
-        var systems = await Task.Run(() => SystemIndexReport.SearchAsync(_dbFactory, text, CancellationToken.None), CancellationToken.None);
+        var systems = await Task.Run(() => _service.SearchSystemsAsync(text, CancellationToken.None), CancellationToken.None);
         var constellations = await Task.Run(() => _service.SearchConstellationsAsync(text, CancellationToken.None), CancellationToken.None);
         if (SearchText.Trim() != text) return;
 
@@ -1114,7 +1110,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
         var anchor = await Task.Run(() => _service.KillAnchorAsync(killMailId, CancellationToken.None), CancellationToken.None);
         if (anchor is not { } a) { SetError(string.Format(BattleText.KillNotHeld, killMailId)); return; }
 
-        var names = await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, [a.SystemId], CancellationToken.None), CancellationToken.None);
+        var names = await Task.Run(() => _service.SystemsAsync([a.SystemId], CancellationToken.None), CancellationToken.None);
         KillText = "";
         FromText = FormatTime(a.Time.AddMinutes(-30));
         ToText   = FormatTime(a.Time.AddMinutes(30));
@@ -1135,7 +1131,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(WatchLive));
         _restored = saved.Definition;
 
-        var names = (await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, [.. saved.Definition.Windows.Select(w => w.SystemId).Distinct()], CancellationToken.None), CancellationToken.None))
+        var names = (await Task.Run(() => _service.SystemsAsync([.. saved.Definition.Windows.Select(w => w.SystemId).Distinct()], CancellationToken.None), CancellationToken.None))
             .ToDictionary(s => s.SystemId);
         foreach (var w in saved.Definition.Windows)
             if (names.TryGetValue(w.SystemId, out var s))
@@ -1147,7 +1143,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
     /// times left showing, since those are only a suggestion to adjust.</summary>
     public async Task LoadSuggestedAsync(IReadOnlyList<BattleWindow> windows)
     {
-        var names = (await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, [.. windows.Select(w => w.SystemId).Distinct()], CancellationToken.None), CancellationToken.None))
+        var names = (await Task.Run(() => _service.SystemsAsync([.. windows.Select(w => w.SystemId).Distinct()], CancellationToken.None), CancellationToken.None))
             .ToDictionary(s => s.SystemId);
         foreach (var w in windows)
             if (names.TryGetValue(w.SystemId, out var s))
@@ -1679,7 +1675,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
 
         var missingSystems = snapshot.Kills.Select(k => k.SystemId).Where(id => !_systemNames.ContainsKey(id)).Distinct().ToList();
         if (missingSystems.Count > 0)
-            foreach (var s in await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, missingSystems, CancellationToken.None), CancellationToken.None))
+            foreach (var s in await Task.Run(() => _service.SystemsAsync(missingSystems, CancellationToken.None), CancellationToken.None))
                 _systemNames[s.SystemId] = s.Name;
     }
 

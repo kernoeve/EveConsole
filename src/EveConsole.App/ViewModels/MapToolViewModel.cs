@@ -4,11 +4,9 @@ using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Threading;
 using EveConsole.Controls;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Intel;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -41,7 +39,8 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
     private readonly JumpBridgeService?         _bridges;
     private readonly RoutePlannerService?       _routes;
     private readonly JumpPlannerViewModel?      _jumpPlanner;
-    private readonly IDbContextFactory<AppDbContext>? _db;
+    private readonly CharacterWhereabouts?      _whereabouts;
+    private readonly GameData?                  _gameData;
     private readonly EveScoutService?           _eveScout;
     private readonly SovCampaignService?        _campaigns;
 
@@ -59,7 +58,8 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         JumpBridgeService?        bridges = null,
         RoutePlannerService?      routes  = null,
         JumpPlannerViewModel?     jumpPlanner = null,
-        IDbContextFactory<AppDbContext>? db = null,
+        CharacterWhereabouts?     whereabouts = null,
+        GameData?                 gameData = null,
         EveScoutService?          eveScout = null,
         SovCampaignService?       campaigns = null,
         IntelZoneService?         zones = null)
@@ -71,7 +71,8 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         _bridges       = bridges;
         _routes        = routes;
         _jumpPlanner   = jumpPlanner;
-        _db            = db;
+        _whereabouts   = whereabouts;
+        _gameData      = gameData;
         if (bridges is not null) _life.Follow(() => bridges.Changed += OnBridgesChanged, () => bridges.Changed -= OnBridgesChanged);
         _map           = map;
         _stats         = stats;
@@ -254,7 +255,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
             SelectedTab = open;
             return open;
         }
-        var tab = new RouteTabViewModel(this, _routes, _map, _db, _stats);
+        var tab = new RouteTabViewModel(this, _routes, _map, _whereabouts, _gameData, _stats);
         Add(tab);
         return tab;
     }
@@ -282,7 +283,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
             SelectedTab = open;
             return open;
         }
-        var tab = new JumpRangeTabViewModel(this, _jumpPlanner.Service, _map, _db);
+        var tab = new JumpRangeTabViewModel(this, _jumpPlanner.Service, _map, _whereabouts);
         Add(tab);
         return tab;
     }

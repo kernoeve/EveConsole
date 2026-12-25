@@ -166,14 +166,13 @@ sealed partial class Scenarios
 
     private async Task WithdrawnToolsAsync()
     {
-        var conn = AppDb.ConnectionString;
         async Task<string> Run(IAgentTool tool, object input)
         {
             using var doc = JsonDocument.Parse(JsonSerializer.Serialize(input));
             return await Ui.Wait(Task.Run(() => tool.ExecuteAsync(doc.RootElement.Clone())), $"{tool.Name} {JsonSerializer.Serialize(input)}") ?? "";
         }
 
-        var assets = new EveConsole.Agent.Tools.Data.GetAssetsTool(conn);
+        var assets = new EveConsole.Agent.Tools.Data.GetAssetsTool();
         var r = await Run(assets, new { character_name = "Pilot Alpha" });
         Check.Has(r, "Pilot Alpha", "get_assets: Pilot Alpha's assets");
         r = await Run(assets, new { item_name = "Testhull", location_name = "Sys-Alpha", limit = 5 });
@@ -181,7 +180,7 @@ sealed partial class Scenarios
         r = await Run(assets, new { character_name = "Pilot Nobody" });
         Check.That(r.Length > 0, "get_assets: nobody");
 
-        var jobs = new EveConsole.Agent.Tools.Data.GetIndustryJobsTool(conn);
+        var jobs = new EveConsole.Agent.Tools.Data.GetIndustryJobsTool();
         r = await Run(jobs, new { });
         Check.That(r.Length > 2, "get_industry_jobs: all");
         foreach (var status in new[] { "active", "ready", "delivered", "history", "nonsense" })
@@ -189,19 +188,19 @@ sealed partial class Scenarios
         r = await Run(jobs, new { character_name = "Pilot Alpha" });
         Check.That(r.Length > 0, "get_industry_jobs: by the older parameter name");
 
-        var info = new EveConsole.Agent.Tools.Data.GetCharacterInfoTool(conn);
+        var info = new EveConsole.Agent.Tools.Data.GetCharacterInfoTool();
         r = await Run(info, new { });
         Check.Has(r, "Pilot Alpha", "get_character_info: everyone");
         r = await Run(info, new { character_name = "bravo" });
         Check.Has(r, "Pilot Bravo", "get_character_info: one");
 
-        var prices = new EveConsole.Agent.Tools.Data.GetMarketPricesTool(conn);
+        var prices = new EveConsole.Agent.Tools.Data.GetMarketPricesTool();
         r = await Run(prices, new { item_names = new[] { "Testhull", "Mineral Alpha", "Unobtainium" } });
         Check.Has(r, "Testhull", "get_market_prices: a ship");
         r = await Run(prices, new { item_names = "Testhull" });
         Check.That(r.Length > 0, "get_market_prices: not an array");
 
-        var search = new EveConsole.Agent.Tools.Data.SearchItemsTool(conn);
+        var search = new EveConsole.Agent.Tools.Data.SearchItemsTool();
         r = await Run(search, new { query = "Test Skill", limit = 3 });
         Check.Has(r, "Test Skill", "search_items: by name");
         r = await Run(search, new { query = "" });

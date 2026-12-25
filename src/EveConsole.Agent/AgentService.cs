@@ -466,12 +466,12 @@ public sealed class AgentService : ReactiveObject
     /// </summary>
     public Action<string>? ToolActivity { get; set; }
 
-    public void Initialize(string dbConnectionString)
+    public void Initialize()
     {
         Tools =
         [
             // ── Generic data access ───────────────────────────────────────────
-            new QueryDatabaseTool(dbConnectionString, Schema),
+            new QueryDatabaseTool(Schema),
 
             // Who is on, where and in what. Deliberately NOT one of DataToolNames: the
             // conversation model gets it too, so it stops answering from stale alarm text.
@@ -501,7 +501,7 @@ public sealed class AgentService : ReactiveObject
             // ── UI action tools ───────────────────────────────────────────────
             new OpenWindowTool(name => WindowOpenRequested?.Invoke(name)),
             new RefreshDataTool(() => DataRefreshRequested?.Invoke()),
-            new NavigateToItemTool(dbConnectionString,
+            new NavigateToItemTool(
                 (id, name) => NavigateItemCallback?.Invoke(id, name)),
             new ConfigureItemBrowserTool(
                 (tab, src, reg) => ConfigureItemBrowserCallback?.Invoke(tab, src, reg)

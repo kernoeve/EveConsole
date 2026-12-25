@@ -11,6 +11,20 @@ public sealed class ClientLayoutStore(IDbContextFactory<AppDbContext> dbFactory)
     // ---- Layouts ----
 
     /// <summary>All layouts by name. Sorted here: SQLite and PostgreSQL order text differently.</summary>
+    /// <summary>The names of the characters signed in to the app.</summary>
+    public async Task<List<string>> AppCharactersAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return await db.Characters.AsNoTracking().Select(c => c.Name).ToListAsync(ct);
+    }
+
+    /// <summary>The voice servers set up here, for an area that shows one.</summary>
+    public async Task<List<MumbleServer>> MumbleServersAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return await db.MumbleServers.AsNoTracking().ToListAsync(ct);
+    }
+
     public async Task<List<ClientLayout>> ListLayoutsAsync(CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);

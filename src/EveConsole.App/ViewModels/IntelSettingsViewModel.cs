@@ -1,9 +1,8 @@
 using System.Collections.ObjectModel;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Localization;
+using EveConsole.Services;
 using EveConsole.Services.Intel;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -26,14 +25,16 @@ public sealed class IntelSettingsViewModel : ReactiveObject
 {
     private readonly IntelSettings _settings;
     private readonly IntelSnapshotService _snapshots;
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly IntelLookup _lookup;
+    private readonly OwnerDirectory _owners;
     private bool _loading;
 
-    public IntelSettingsViewModel(IntelSettings settings, IntelSnapshotService snapshots, IDbContextFactory<AppDbContext> dbFactory)
+    public IntelSettingsViewModel(IntelSettings settings, IntelSnapshotService snapshots, IntelLookup lookup, OwnerDirectory owners)
     {
         _settings  = settings;
         _snapshots = snapshots;
-        _dbFactory = dbFactory;
+        _lookup = lookup;
+        _owners = owners;
         StandingsChoices.Add(new IntelStandingsChoice(0, IntelText.SettingsStandingsEachClient));
         Apply(settings.Cached);
     }
@@ -57,13 +58,8 @@ public sealed class IntelSettingsViewModel : ReactiveObject
     {
         try
         {
-            var (values, chars) = await Task.Run(async () =>
-            {
-                await using var db = await _dbFactory.CreateDbContextAsync();
-                var v = await IntelSettings.ReadAsync(db);
-                var c = await db.Characters.AsNoTracking().Select(x => new { x.Id, x.Name }).ToListAsync();
-                return (v, c);
-            });
+            var values = await Task.Run(() => _lookup.SettingsAsync());
+            var chars  = await Task.Run(() => _owners.CharactersAsync());
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 while (StandingsChoices.Count > 1) StandingsChoices.RemoveAt(1);

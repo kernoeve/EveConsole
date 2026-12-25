@@ -4,12 +4,10 @@ using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Media;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Intel;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -452,13 +450,13 @@ public sealed class IntelWatchEntryVm : ReactiveObject
 public sealed class IntelWatchTabVm : ReactiveObject
 {
     private readonly IntelWatchList? _list;
-    private readonly IDbContextFactory<AppDbContext>? _dbFactory;
+    private readonly IntelLookup? _lookup;
     private long _loads;
 
-    public IntelWatchTabVm(IntelWatchList? list, IDbContextFactory<AppDbContext>? dbFactory)
+    public IntelWatchTabVm(IntelWatchList? list, IntelLookup? lookup)
     {
         _list = list;
-        _dbFactory = dbFactory;
+        _lookup = lookup;
         KindChoices = [.. IntelWatchKind.All.Select(k => new IntelChoice<string>(k, KindName(k)))];
         ModeChoices =
         [
@@ -688,89 +686,21 @@ public sealed class IntelWatchTabVm : ReactiveObject
     private async Task SuggestAsync(string? text)
     {
         var term = (text ?? "").Trim();
-        if (_dbFactory is null || term.Length < 2 || term == SelectedCandidate?.Label) return;
+        if (_lookup is null || term.Length < 2 || term == SelectedCandidate?.Label) return;
         var kind = SelectedKind.Value;
         try
         {
-            var found = await Task.Run(() => CandidatesAsync(_dbFactory, kind, term)).ConfigureAwait(false);
+            var found = await Task.Run(() => _lookup.CandidatesAsync(kind, term)).ConfigureAwait(false);
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 if (kind != SelectedKind.Value || SearchText.Trim() != term) return;
                 Candidates.Clear();
-                foreach (var c in found) Candidates.Add(c);
+                foreach (var c in found) Candidates.Add(new IntelWatchCandidate(c.Kind, c.Id, c.Name, c.Label, KindName(kind)));
             });
         }
         catch
         {
             // The old suggestions stay; the next keystroke asks again.
         }
-    }
-
-    private const int ShipCategoryId = 6;
-    private const int MaxCandidates = 30;
-
-    public static async Task<List<IntelWatchCandidate>> CandidatesAsync(IDbContextFactory<AppDbContext> dbFactory, string kind, string term,
-                                                                         CancellationToken ct = default)
-    {
-        var lower = term.ToLowerInvariant();
-        var detail = KindName(kind);
-        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
-        var found = new List<IntelWatchCandidate>();
-        // These run in the database. EF Core translates only the parameterless ToLower (to SQL
-        // LOWER), not a culture overload or a StringComparison.
-#pragma warning disable CA1311, CA1862
-        switch (kind)
-        {
-            case IntelWatchKind.Pilot:
-            {
-                var named = await db.UniverseNames.AsNoTracking()
-                    .Where(u => u.Category == "character" && u.Name.ToLower().StartsWith(lower))
-                    .Select(u => new { u.EntityId, u.Name }).Take(MaxCandidates).ToListAsync(ct).ConfigureAwait(false);
-                var seen = await db.IntelLastSeens.AsNoTracking()
-                    .Where(r => r.Name != null && r.Name.ToLower().StartsWith(lower))
-                    .Select(r => new { EntityId = r.CharacterId, Name = r.Name! }).Take(MaxCandidates).ToListAsync(ct).ConfigureAwait(false);
-                found.AddRange(named.Concat(seen).GroupBy(n => n.EntityId).Select(g => g.First())
-                    .Select(n => new IntelWatchCandidate(kind, n.EntityId, n.Name, n.Name, detail)));
-                break;
-            }
-            case IntelWatchKind.Corporation or IntelWatchKind.Alliance:
-            {
-                var category = kind == IntelWatchKind.Corporation ? "corporation" : "alliance";
-                var contains = term.Length >= IntelPilotSearch.ContainsFrom;
-                var rows = await db.UniverseNames.AsNoTracking()
-                    .Where(u => u.Category == category && (contains ? u.Name.ToLower().Contains(lower) : u.Name.ToLower().StartsWith(lower)))
-                    .Select(u => new { u.EntityId, u.Name }).Take(MaxCandidates * 2).ToListAsync(ct).ConfigureAwait(false);
-                found.AddRange(rows.Select(n => new IntelWatchCandidate(kind, n.EntityId, n.Name, n.Name, detail)));
-                break;
-            }
-            case IntelWatchKind.Hull:
-            {
-                await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
-                var shown = SdeNames.Find(SdeNameKind.Type, term).Select(id => (int)id).ToList();
-                var rows = await (from t in db.SdeTypes.AsNoTracking()
-                                  join g in db.SdeGroups.AsNoTracking() on t.GroupId equals g.GroupId
-                                  where g.CategoryId == ShipCategoryId && t.Published
-                                        && (t.Name.ToLower().Contains(lower) || shown.Contains(t.TypeId))
-                                  select new { t.TypeId, t.Name }).Take(MaxCandidates * 2).ToListAsync(ct).ConfigureAwait(false);
-                found.AddRange(rows.Select(t => new IntelWatchCandidate(kind, t.TypeId, t.Name, SdeNames.Type(t.TypeId, t.Name), detail)));
-                break;
-            }
-            default:
-            {
-                await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
-                var shown = SdeNames.Find(SdeNameKind.Group, term).Select(id => (int)id).ToList();
-                var rows = await db.SdeGroups.AsNoTracking()
-                    .Where(g => g.CategoryId == ShipCategoryId && g.Published && (g.Name.ToLower().Contains(lower) || shown.Contains(g.GroupId)))
-                    .Select(g => new { g.GroupId, g.Name }).Take(MaxCandidates).ToListAsync(ct).ConfigureAwait(false);
-                found.AddRange(rows.Select(g => new IntelWatchCandidate(IntelWatchKind.Group, g.GroupId, g.Name, SdeNames.Group(g.GroupId, g.Name), detail)));
-                break;
-            }
-        }
-#pragma warning restore CA1311, CA1862
-        // Names starting with what was typed first, then the rest, each alphabetical.
-        return [.. found
-            .OrderBy(c => c.Label.StartsWith(term, StringComparison.CurrentCultureIgnoreCase) ? 0 : 1)
-            .ThenBy(c => c.Label, StringComparer.CurrentCultureIgnoreCase)
-            .Take(MaxCandidates)];
     }
 }

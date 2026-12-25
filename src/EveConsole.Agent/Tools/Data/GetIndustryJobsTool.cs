@@ -6,8 +6,6 @@ namespace EveConsole.Agent.Tools.Data;
 
 public sealed class GetIndustryJobsTool : IAgentTool
 {
-    private readonly string _connString;
-
     public string Name        => "get_industry_jobs";
     public string Description => "Returns industry jobs (manufacturing, invention, research, reactions) from the local database. " +
                                  "Includes time remaining. " +
@@ -42,8 +40,6 @@ public sealed class GetIndustryJobsTool : IAgentTool
         "Material Efficiency Research", "Copying", "Unknown", "Reverse Engineering",
         "Invention", "Reactions",
     ];
-
-    public GetIndustryJobsTool(string connString) => _connString = connString;
 
     public async Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)
     {
