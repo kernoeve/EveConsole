@@ -284,7 +284,7 @@ internal static class ScreenChecks
     private static async Task BrowserAsync(Parts p)
     {
         UiState.SetBool(UiState.StructuresShowUnknown, false);
-        var vm = new StructureBrowserViewModel(p.Db, p.Polling, p.Esi, new FittingOptionService(p.Db), p.Prefs, p.IndyLink);
+        var vm = new StructureBrowserViewModel(new StructureStore(p.Db, p.Esi), p.Polling, new FittingOptionService(p.Db), p.Prefs, p.IndyLink);
         Check("browser: loaded, those ESI will not describe hidden", await Until(() => !vm.Busy && vm.Rows.Count > 0) && vm.Rows.All(r => r.IsKnown)
                                                                      && vm.Rows.Any(r => r.StructureId == Hall), vm.Status);
         var hidden = await ReadAsync(p, db => db.Structures.CountAsync(s => s.Status != (int)StructureStatus.Resolved));

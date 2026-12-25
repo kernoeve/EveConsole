@@ -4,10 +4,8 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Reactive;
 using System.Threading.Tasks;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -167,9 +165,8 @@ public class StructureJobRow
     Justification = "The detail gate is a SemaphoreSlim used only with WaitAsync, which never makes a wait handle; there is nothing to free.")]
 public class StructureBrowserViewModel : ReactiveObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly StructureStore                  _store;
     private readonly EsiPollingService               _polling;
-    private readonly Api.EsiClient                   _esi;
     private readonly FittingOptionService            _fittingOptions;
     private readonly AppPreferencesService           _prefs;
     private readonly IndyStructureLinkService        _indyLink;
@@ -678,34 +675,7 @@ public class StructureBrowserViewModel : ReactiveObject
     {
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var band     = slot.Band.ToString();
-            var existing = await db.StructureFittings
-                .FirstOrDefaultAsync(f => f.StructureId == structureId
-                                       && f.Band == band
-                                       && f.SlotIndex == slot.Index);
-
-            if (typeId == 0)
-            {
-                if (existing is not null) db.StructureFittings.Remove(existing);
-            }
-            else if (existing is null)
-            {
-                db.StructureFittings.Add(new StructureFitting
-                {
-                    StructureId = structureId,
-                    Band        = band,
-                    SlotIndex   = slot.Index,
-                    TypeId      = typeId,
-                });
-            }
-            else
-            {
-                existing.TypeId = typeId;
-            }
-
-            await db.SaveChangesAsync();
+            await _store.SetFittingAsync(structureId, slot.Band.ToString(), slot.Index, typeId);
 
             PickerOpen  = false;
             PickingSlot = null;
@@ -793,13 +763,12 @@ public class StructureBrowserViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> CommitAddCommand { get; }
     public ReactiveCommand<Unit, Unit> CancelAddCommand { get; }
 
-    public StructureBrowserViewModel(IDbContextFactory<AppDbContext> dbFactory, EsiPollingService polling,
-                                     Api.EsiClient esi, FittingOptionService fittingOptions,
+    public StructureBrowserViewModel(StructureStore store, EsiPollingService polling,
+                                     FittingOptionService fittingOptions,
                                      AppPreferencesService prefs, IndyStructureLinkService indyLink)
     {
-        _dbFactory      = dbFactory;
+        _store          = store;
         _polling        = polling;
-        _esi            = esi;
         _fittingOptions = fittingOptions;
         _prefs          = prefs;
         _indyLink       = indyLink;
@@ -878,74 +847,22 @@ public class StructureBrowserViewModel : ReactiveObject
             // after an SDE import without a full ESI resolve.
             try { await _polling.Structures.RefreshNearestCelestialsAsync(); } catch { }
 
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            // ⚠️ Structures, not EsiStructureNames. That table belongs to the polling service and
-            // is rewritten on every resolve; this one is ours, and is what the editing below
-            // writes to. Reading the ESI table here would show values the user cannot change and
-            // hide the ones they have.
-            var structs = await db.Structures.AsNoTracking().ToListAsync();
-
-            var sys   = await db.SdeSolarSystems.AsNoTracking()
-                .ToDictionaryAsync(s => s.SolarSystemId, s => new { s.Name, s.ConstellationId, s.RegionId });
-            var cons  = await db.SdeConstellations.AsNoTracking().ToDictionaryAsync(c => c.ConstellationId, c => c.Name);
-            var regs  = await db.SdeRegions.AsNoTracking().ToDictionaryAsync(r => r.RegionId, r => r.Name);
-            // Resolve the nearest-celestial name live from the celestial table (by stored id) so
-            // updated names (e.g. "Stargate to Jita" after a re-import) show without recomputing.
-            var nearIds = structs.Where(s => s.NearestCelestialId != 0)
-                                 .Select(s => s.NearestCelestialId).Distinct().ToList();
-            var nearNames = await db.SdeCelestials.AsNoTracking()
-                .Where(c => nearIds.Contains(c.ItemId))
-                .ToDictionaryAsync(c => c.ItemId, c => c.Name);
-
-            var allTypeIds = structs.Where(s => s.TypeId > 0).Select(s => s.TypeId).Distinct().ToList();
-            var typeNames = await db.SdeTypes.AsNoTracking()
-                .Where(t => allTypeIds.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
-
-            var nameIds = structs.SelectMany(s => new[] { s.OwnerId, s.AllianceId })
-                                 .Where(id => id > 0).Distinct().ToList();
-            var names = await db.UniverseNames.AsNoTracking()
-                .Where(u => nameIds.Contains(u.EntityId))
-                .ToDictionaryAsync(u => u.EntityId, u => u.Name);
-
-            // Resolve any corp/alliance names we don't have yet (immutable — cache them).
-            var missing = nameIds.Where(id => !names.ContainsKey(id)).ToList();
-            if (missing.Count > 0)
-            {
-                try
-                {
-                    var resolved = await _esi.GetNamesAsync(missing);
-                    var toAdd = resolved
-                        .Where(r => !names.ContainsKey(r.Id))
-                        .GroupBy(r => r.Id).Select(g => g.First())
-                        .Select(r => new UniverseName { EntityId = r.Id, Name = r.Name, Category = r.Category })
-                        .ToList();
-                    if (toAdd.Count > 0)
-                    {
-                        db.UniverseNames.AddRange(toAdd);
-                        await db.SaveChangesAsync();
-                        foreach (var u in toAdd) names[u.EntityId] = u.Name;
-                    }
-                }
-                catch { /* names are best-effort; fall back to "Corp {id}" labels */ }
-            }
+            var (structs, systems, constellations, nearNames, typeNames, names) = await _store.ListAsync();
 
             string CorpN(long id)  => id > 0 ? names.GetValueOrDefault(id, string.Format(MapText.CorpNumbered, id)) : "";
             string AllyN(long id)  => id > 0 ? names.GetValueOrDefault(id, string.Format(MapText.AllianceNumbered, id)) : "";
 
             _all = structs.Select(s =>
             {
-                sys.TryGetValue(s.SolarSystemId, out var sinfo);
-                long constId = sinfo?.ConstellationId ?? 0;
-                long regId   = sinfo?.RegionId ?? 0;
+                systems.TryGetValue(s.SolarSystemId, out var sinfo);
+                constellations.TryGetValue(s.SolarSystemId, out var constellation);
                 return new StructureRow
                 {
                     StructureId     = s.StructureId,
                     Name            = string.IsNullOrEmpty(s.Name) ? string.Format(MapText.StructureNumbered, s.StructureId) : s.Name,
                     SystemName      = sinfo?.Name ?? "",
-                    Constellation   = constId > 0 ? cons.GetValueOrDefault((int)constId, "") : "",
-                    Region          = regId > 0 ? regs.GetValueOrDefault((int)regId, "") : "",
+                    Constellation   = constellation.Name ?? "",
+                    Region          = sinfo?.Region ?? "",
                     CorpName        = CorpN(s.OwnerId),
                     AllianceName    = AllyN(s.AllianceId),
                     TypeName        = s.TypeId > 0 ? typeNames.GetValueOrDefault(s.TypeId, string.Format(MapText.TypeNumbered, s.TypeId)) : "",
@@ -959,8 +876,8 @@ public class StructureBrowserViewModel : ReactiveObject
                     CorpId          = s.OwnerId,
                     AllianceId      = s.AllianceId,
                     SystemId        = s.SolarSystemId,
-                    ConstellationId = constId,
-                    RegionId        = regId,
+                    ConstellationId = constellation.Id,
+                    RegionId        = sinfo?.RegionId ?? 0,
                     TypeId          = s.TypeId,
                 };
             }).ToList();
@@ -1012,15 +929,14 @@ public class StructureBrowserViewModel : ReactiveObject
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var s = await db.Structures.AsNoTracking()
-                .FirstOrDefaultAsync(x => x.StructureId == row.StructureId);
+            var seq      = _detailSeq;
+            var identity = await _store.IdentityAsync(row.StructureId, (int)row.SystemId);
+            var s        = identity.Structure;
 
             EditName   = s?.Name  ?? "";
             EditNotes  = s?.Notes ?? "";
 
-            await LoadFacingAsync(db, row, s);
+            ShowFacing(identity, seq);
 
             // Assigned through the backing fields: the EditType setter reloads the render, which
             // is wasted work when the load above is already fetching the same image.
@@ -1047,26 +963,21 @@ public class StructureBrowserViewModel : ReactiveObject
                     : string.Format(MapText.ProvenanceLastWritten, WriterLabel(s.UpdatedBy),
                                     s.UpdatedAt.ToLocalTime());
 
-            EveRefNote = await BuildEveRefNoteAsync(db, row, s);
+            EveRefNote = EveRefNoteOf(row, identity);
 
-            var typeNames = await db.SdeTypes.AsNoTracking()
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
+            var inside    = await _store.ContentsAsync(row.StructureId, (int)row.TypeId);
+            var typeNames = inside.TypeNames;
 
             // ── Fitting ──────────────────────────────────────────────────────
             // From assets where we have them: LocationId is the structure, LocationFlag is the
             // slot. Coverage is "structures we own", which is why the hand-entered rows below
             // are merged in rather than replaced.
-            var fitted = await db.EsiAssets.AsNoTracking()
-                .Where(a => a.LocationId == row.StructureId && a.LocationFlag.Contains("Slot"))
-                .Select(a => new { a.LocationFlag, a.TypeId })
-                .ToListAsync();
-
             // A type as the interface names it, for the fitting list and ring, the container paths
             // and the jobs. An asset row's own item keeps the English (see StructureAssetRow).
             string Shown(int typeId) =>
                 SdeNames.Type(typeId, typeNames.GetValueOrDefault(typeId, string.Format(MapText.TypeNumbered, typeId)));
 
-            foreach (var f in fitted.OrderBy(f => f.LocationFlag))
+            foreach (var f in inside.Fitted.OrderBy(f => f.LocationFlag))
                 Fitting.Add(new FittingRow
                 {
                     Slot       = f.LocationFlag,
@@ -1080,8 +991,7 @@ public class StructureBrowserViewModel : ReactiveObject
             // from — the Source column is what distinguishes them, not the slot label.
             var seen = Fitting.Select(f => f.Slot).ToHashSet();
 
-            foreach (var f in await db.StructureFittings.AsNoTracking()
-                         .Where(f => f.StructureId == row.StructureId).ToListAsync())
+            foreach (var f in inside.ByHand)
             {
                 var slot = $"{BandFlagPrefix(f.Band)}{f.SlotIndex}";
                 if (f.TypeId <= 0 || !seen.Add(slot)) continue;
@@ -1094,42 +1004,24 @@ public class StructureBrowserViewModel : ReactiveObject
                 });
             }
 
-            await BuildFittingSlotsAsync(db, row, typeNames);
+            BuildFittingSlots(row, inside);
 
             // ── Assets stored here ───────────────────────────────────────────
-            // ⚠️ RootLocationId, not LocationId. An item inside a container has the CONTAINER as
-            // its LocationId, so matching on that alone shows only what sits loose in the
-            // structure and silently hides everything packed away. RootLocationId is the
-            // structure however deep the item is nested.
-            var assets = await db.EsiAssets.AsNoTracking()
-                .Where(a => (a.RootLocationId == row.StructureId || a.LocationId == row.StructureId)
-                            && !a.LocationFlag.Contains("Slot"))
-                .Select(a => new { a.ItemId, a.TypeId, a.Quantity, a.LocationId, a.LocationFlag,
-                                   a.OwnerId, a.OwnerType })
-                .Take(5000)
-                .ToListAsync();
+            var assets = inside.Assets;
 
             // Containers are themselves assets, so both their names and their place in the chain
             // come from this same list.
             var byItem = assets.ToDictionary(a => a.ItemId);
 
             // Owner names rather than "character"/"corporation", which said nothing useful.
-            var charNames = await db.Characters.AsNoTracking()
-                .ToDictionaryAsync(c => (long)c.Id, c => c.Name);
-            var corpNames = await db.Corporations.AsNoTracking()
-                .ToDictionaryAsync(c => (long)c.Id, c => c.Name);
-
             string OwnerName(long id, string type) => type == "corporation"
-                ? corpNames.GetValueOrDefault(id, string.Format(MapText.CorpNumbered, id))
-                : charNames.GetValueOrDefault(id, string.Format(MapText.CharacterNumbered, id));
+                ? inside.Corporations.GetValueOrDefault(id, string.Format(MapText.CorpNumbered, id))
+                : inside.Characters.GetValueOrDefault(id, string.Format(MapText.CharacterNumbered, id));
 
             // Corp hangar divisions are named by the corp, and the name is the only thing that
             // says what a division is for — "CorpSAG3" tells you nothing, "Reactions" tells you
             // everything. Keyed by corp because two corps number their divisions differently.
-            var divisions = (await db.EsiCorpDivisions.AsNoTracking()
-                .Where(d => d.DivisionType == "hangar")
-                .ToListAsync())
-                .ToDictionary(d => (d.CorporationId, d.Division), d => d.Name);
+            var divisions = inside.HangarDivisions;
 
             // The division a CorpSAG flag names, or null when the flag is not one.
             string? DivisionName(long ownerId, string ownerType, string flag)
@@ -1228,21 +1120,7 @@ public class StructureBrowserViewModel : ReactiveObject
             }
 
             // ── Industry jobs run here ───────────────────────────────────────
-            // ⚠️ Ordered in memory. EF Core's SQLite provider cannot translate a DateTimeOffset
-            // into an ORDER BY and throws rather than degrading — the same trap that bites any
-            // date comparison against these tables. Jobs at one structure are few enough that
-            // fetching them all and sorting here costs nothing.
-            // ⚠️ FacilityId, not StationId. StationId is 0 on every row we hold — measured across
-            // 1,470 jobs, FacilityId matched a structure 1,320 times and StationId never once.
-            var jobs = (await db.EsiIndustryJobs.AsNoTracking()
-                .Where(j => j.FacilityId == row.StructureId)
-                .Select(j => new { j.ActivityId, j.ProductTypeId, j.Runs, j.Status, j.EndDate })
-                .ToListAsync())
-                .OrderByDescending(j => j.EndDate)
-                .Take(500)
-                .ToList();
-
-            _allJobs = jobs.Select(j => new StructureJobRow
+            _allJobs = inside.Jobs.Select(j => new StructureJobRow
             {
                 Activity = ActivityName(j.ActivityId),
                 // Nullable: research and copying jobs produce no item type.
@@ -1316,31 +1194,20 @@ public class StructureBrowserViewModel : ReactiveObject
     private static string BandFlagPrefix(string band) =>
         Enum.TryParse<FittingBand>(band, out var b) ? BandFlagPrefix(b) : band;
 
-    private async Task BuildFittingSlotsAsync(
-        AppDbContext db, StructureRow row, Dictionary<int, string> typeNames)
+    private void BuildFittingSlots(StructureRow row, StructureContents inside)
     {
         if (row.TypeId <= 0) { FittingSlots = null; return; }
 
-        var attrs = await db.SdeTypeDogmaAttributes.AsNoTracking()
-            .Where(a => a.TypeId == row.TypeId)
-            .ToDictionaryAsync(a => a.AttributeId, a => (int)a.Value);
-
-        int Cap(int attr) => attrs.GetValueOrDefault(attr, 0);
+        int Cap(int attr) => inside.HullAttributes.GetValueOrDefault(attr, 0);
 
         // Fitted, from assets: LocationFlag names the band and the index.
-        var fitted = await db.EsiAssets.AsNoTracking()
-            .Where(a => a.LocationId == row.StructureId && a.LocationFlag.Contains("Slot"))
-            .Select(a => new { a.LocationFlag, a.TypeId })
-            .ToListAsync();
-
-        var byFlag = fitted
+        var byFlag = inside.Fitted
             .GroupBy(f => f.LocationFlag)
             .ToDictionary(g => g.Key, g => g.First().TypeId);
 
         // Hand-entered, for the structures assets never reach. Keyed by band and slot, so a typed
         // module lands back in the slot it was put in rather than the first free one.
-        var hand = (await db.StructureFittings.AsNoTracking()
-                .Where(f => f.StructureId == row.StructureId).ToListAsync())
+        var hand = inside.ByHand
             .ToDictionary(f => (f.Band, f.SlotIndex), f => f.TypeId);
 
         var slots = new List<EveConsole.Controls.FittingSlot>();
@@ -1360,7 +1227,7 @@ public class StructureBrowserViewModel : ReactiveObject
                 slots.Add(new EveConsole.Controls.FittingSlot(
                     band, i, typeId,
                     typeId > 0
-                        ? SdeNames.Type(typeId, typeNames.GetValueOrDefault(typeId, string.Format(MapText.TypeNumbered, typeId)))
+                        ? SdeNames.Type(typeId, inside.TypeNames.GetValueOrDefault(typeId, string.Format(MapText.TypeNumbered, typeId)))
                         : "",
                     Icon: null,
                     FromAssets: fromAssets));
@@ -1534,14 +1401,9 @@ public class StructureBrowserViewModel : ReactiveObject
     /// blanks and never stamps UpdatedBy, so a match against a field ESI left empty is exactly the
     /// evidence that EVE Ref is where it came from.</para>
     /// </summary>
-    private static async Task<string> BuildEveRefNoteAsync(
-        AppDbContext db, StructureRow row, Structure? s)
+    private static string EveRefNoteOf(StructureRow row, StructureIdentity identity)
     {
-        if (s is null || row.IsKnown) return "";
-
-        var t = await db.EveRefStructures.AsNoTracking()
-            .FirstOrDefaultAsync(x => x.StructureId == row.StructureId);
-        if (t is null) return "";
+        if (row.IsKnown || identity is not { Structure: { } s, EveRef: { } t }) return "";
 
         var fields = new List<string>();
         if (t.Name.Length > 0   && s.Name == t.Name)                   fields.Add(MapText.EveRefFieldName);
@@ -1578,42 +1440,30 @@ public class StructureBrowserViewModel : ReactiveObject
                 // the names are waited for first.
                 await SdeNames.EnsureLoadedAsync();
 
-                await using var db = await _dbFactory.CreateDbContextAsync();
-
-                var regs = await db.SdeRegions.AsNoTracking()
-                    .ToDictionaryAsync(r => r.RegionId, r => r.Name);
+                var (allSystems, hulls) = await _store.PickListsAsync();
 
                 static string Place(string system, string region) =>
                     region.Length > 0 ? $"{system} — {region}" : system;
 
                 // Shown in the interface language, and matched in English too.
-                var sys = (await db.SdeSolarSystems.AsNoTracking()
-                        .Select(s => new { s.SolarSystemId, s.Name, s.RegionId })
-                        .ToListAsync())
+                var sys = allSystems
                     .Select(s =>
                     {
                         // The system as the label, its region beside it in the list (as every
                         // system picker shows it) rather than inside the text the box keeps.
                         // The English carries the region too, so typing a region still finds its
                         // systems.
-                        var region = regs.GetValueOrDefault(s.RegionId, "");
                         return new PickOption(
-                            s.SolarSystemId,
-                            SdeNames.SolarSystem(s.SolarSystemId, s.Name),
-                            Place(s.Name, region),
-                            region.Length > 0 ? SdeNames.Region(s.RegionId, region) : "");
+                            s.SystemId,
+                            s.Shown,
+                            Place(s.Name, s.Region),
+                            s.Region.Length > 0 ? s.ShownRegion : "");
                     })
                     .OrderBy(o => o.Label, StringComparer.CurrentCulture)
                     .ToList();
 
-                // Category 65 is what makes a type a structure, the same test the non-structure
-                // purge uses. Unpublished types are test/removed hulls that cannot be anchored.
-                var tps = (await db.SdeTypes.AsNoTracking()
-                        .Join(db.SdeGroups.AsNoTracking().Where(g => g.CategoryId == StructureCategory),
-                              t => t.GroupId, g => g.GroupId, (t, g) => new { t.TypeId, t.Name, t.Published })
-                        .Where(t => t.Published)
-                        .ToListAsync())
-                    .Select(t => new PickOption(t.TypeId, SdeNames.Type(t.TypeId, t.Name), t.Name))
+                var tps = hulls
+                    .Select(t => new PickOption(t.TypeId, t.Shown, t.Name))
                     .OrderBy(o => o.Label, StringComparer.CurrentCulture)
                     .ToList();
 
@@ -1630,8 +1480,6 @@ public class StructureBrowserViewModel : ReactiveObject
         }
         catch (Exception ex) { DetailStatus = string.Format(MapText.StatusPickersFailed, ex.Message); }
     }
-
-    private const int StructureCategory = 65;
 
     /// <summary>The "no type recorded" row, so the dropdown can express what an empty text box can.</summary>
     private static readonly PickOption NoType = new(0, MapText.PickNoType);
@@ -1661,18 +1509,17 @@ public class StructureBrowserViewModel : ReactiveObject
     /// an entry of its own rather than shown blank, for the same reason as the type and system
     /// boxes: an empty box cannot be told apart from "not set".</para>
     /// </summary>
-    private async Task LoadFacingAsync(AppDbContext db, StructureRow row, Structure? s)
+    private void ShowFacing(StructureIdentity identity, int seq)
     {
-        var seq     = _detailSeq;
+        var s       = identity.Structure;
         var options = new List<FacingOption>();
 
         // What "not set" means for this structure: the closest stargate, which the hauling plan
         // assumes when nothing is recorded — most structures by a gate are anchored facing it.
         var unset = NoFacing;
 
-        if (s is not null && row.SystemId > 0)
+        if (s is not null)
         {
-            var sys    = (int)row.SystemId;
             var placed = s.X != 0 || s.Y != 0 || s.Z != 0;
 
             // Metres from this structure, or none when either end has no position.
@@ -1681,38 +1528,23 @@ public class StructureBrowserViewModel : ReactiveObject
                 : Math.Sqrt((x - s.X) * (x - s.X) + (y - s.Y) * (y - s.Y) + (z - s.Z) * (z - s.Z));
             string Away(double? m) => m is { } v ? string.Format(MapText.FacingDistanceKm, v / 1000) : "";
 
-            var others = await db.Structures.AsNoTracking()
-                .Where(x => x.SolarSystemId == sys && x.StructureId != s.StructureId)
-                .Select(x => new { x.StructureId, x.Name, x.X, x.Y, x.Z })
-                .ToListAsync();
-
-            // A gate is named by where it goes, as the game names it.
-            var gates = await (
-                from g  in db.SdeStargates.AsNoTracking()
-                where g.SolarSystemId == sys
-                join c  in db.SdeCelestials.AsNoTracking()   on (long)g.StargateId     equals c.ItemId
-                join d  in db.SdeStargates.AsNoTracking()    on g.DestinationStargateId equals d.StargateId
-                join ds in db.SdeSolarSystems.AsNoTracking() on d.SolarSystemId         equals ds.SolarSystemId
-                select new { g.StargateId, c.X, c.Y, c.Z, ds.SolarSystemId, ds.Name })
-                .ToListAsync();
-
-            options.AddRange(others
+            options.AddRange(identity.Neighbours
                 .Select(o => (Far: Metres(o.X, o.Y, o.Z),
                               Id: o.StructureId,
                               Label: o.Name.Length > 0 ? o.Name : string.Format(MapText.FacingStructureNumbered, o.StructureId)))
-                .Concat(gates.Select(g => (Far: Metres(g.X, g.Y, g.Z),
-                                           Id: (long)g.StargateId,
-                                           Label: string.Format(MapText.FacingStargateTo, SdeNames.SolarSystem(g.SolarSystemId, g.Name)))))
+                .Concat(identity.Gates.Select(g => (Far: Metres(g.X, g.Y, g.Z),
+                                           Id: g.StargateId,
+                                           Label: string.Format(MapText.FacingStargateTo, SdeNames.SolarSystem(g.ToSystemId, g.ToSystem)))))
                 .OrderBy(x => x.Far ?? double.MaxValue).ThenBy(x => x.Label)
                 .Select(x => new FacingOption(x.Id, x.Label, Away(x.Far))));
 
-            var byDistance = gates.Select(g => (Gate: g, Far: Metres(g.X, g.Y, g.Z)))
+            var byDistance = identity.Gates.Select(g => (Gate: g, Far: Metres(g.X, g.Y, g.Z)))
                 .Where(x => x.Far is not null).OrderBy(x => x.Far).ToList();
             if (byDistance.Count > 0)
                 unset = new FacingOption(0,
                     string.Format(MapText.FacingClosestGateDefault,
                         string.Format(MapText.FacingStargateTo,
-                                      SdeNames.SolarSystem(byDistance[0].Gate.SolarSystemId, byDistance[0].Gate.Name))),
+                                      SdeNames.SolarSystem(byDistance[0].Gate.ToSystemId, byDistance[0].Gate.ToSystem))),
                     Away(byDistance[0].Far));
         }
 
@@ -1750,18 +1582,8 @@ public class StructureBrowserViewModel : ReactiveObject
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var s = await db.Structures.FindAsync(row.StructureId);
-            if (s is null)
-            {
-                DetailStatus = MapText.StatusStructureGone;
-                return;
-            }
-
-            s.FacesTowardId = towardId;
-            await db.SaveChangesAsync();
-            DetailStatus = MapText.StatusFacingSaved;
+            DetailStatus = await _store.SetFacingAsync(row.StructureId, towardId)
+                ? MapText.StatusFacingSaved : MapText.StatusStructureGone;
         }
         catch (Exception ex) { DetailStatus = string.Format(MapText.StatusSaveFailed, ex.Message); }
     }
@@ -1780,46 +1602,30 @@ public class StructureBrowserViewModel : ReactiveObject
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var s = await db.Structures.FindAsync(row.StructureId);
-            if (s is null)
-            {
-                DetailStatus = MapText.StatusStructureGone;
-                return;
-            }
-
-            s.Notes = EditNotes;
-
+            (string Name, int SystemId, int TypeId)? identity = null;
             if (CanEditIdentity)
             {
-                // Cleared means cleared. The earlier "only write what is set" guard could not tell
-                // an emptied box from an untouched one, so clearing a system silently did nothing.
-                if (string.IsNullOrWhiteSpace(EditSystemText))
+                // Text with no selection is a half-finished edit. Refusing is better than
+                // guessing: writing 0 would erase a system the user was mid-way through
+                // retyping, and keeping the old one would ignore what they typed.
+                if (!string.IsNullOrWhiteSpace(EditSystemText) && EditSystem is null)
                 {
-                    s.SolarSystemId = 0;
-                }
-                else if (EditSystem is not null)
-                {
-                    s.SolarSystemId = EditSystem.Id;
-                }
-                else
-                {
-                    // Text with no selection is a half-finished edit. Refusing is better than
-                    // guessing: writing 0 would erase a system the user was mid-way through
-                    // retyping, and keeping the old one would ignore what they typed.
                     DetailStatus = MapText.StatusPickSystem;
                     return;
                 }
 
-                s.Name   = EditName.Trim();
-                s.TypeId = EditType?.Id ?? 0;
+                // Cleared means cleared. The earlier "only write what is set" guard could not tell
+                // an emptied box from an untouched one, so clearing a system silently did nothing.
+                identity = (EditName.Trim(),
+                            string.IsNullOrWhiteSpace(EditSystemText) ? 0 : EditSystem!.Id,
+                            EditType?.Id ?? 0);
             }
 
-            s.UpdatedBy = StructureSource.User;
-            s.UpdatedAt = AppClock.UtcNow;
-
-            await db.SaveChangesAsync();
+            if (!await _store.SaveAsync(row.StructureId, EditNotes, identity))
+            {
+                DetailStatus = MapText.StatusStructureGone;
+                return;
+            }
 
             DetailStatus = CanEditIdentity ? MapText.StatusSaved : MapText.StatusNotesSaved;
             Provenance   = string.Format(MapText.ProvenanceLastWritten, WriterLabel(StructureSource.User),
@@ -1883,15 +1689,12 @@ public class StructureBrowserViewModel : ReactiveObject
             return;
         }
 
-        await using (var db = await _dbFactory.CreateDbContextAsync())
+        if (await _store.HasAsync(id))
         {
-            if (await db.Structures.AnyAsync(s => s.StructureId == id))
-            {
-                AddStatus = MapText.AddAlreadyInTable;
-                AddOpen   = false;
-                SelectById(id);
-                return;
-            }
+            AddStatus = MapText.AddAlreadyInTable;
+            AddOpen   = false;
+            SelectById(id);
+            return;
         }
 
         // A warning rather than a refusal. Station ids and the like are far below this, and the
@@ -1943,21 +1746,11 @@ public class StructureBrowserViewModel : ReactiveObject
     /// the point is to let someone recognise the place.</summary>
     private async Task<string> DescribeAsync(StructureName row)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
+        var (systemName, typeName, ownerName) = await _store.NamesOfAsync(row);
 
-        var system = await db.SdeSolarSystems.AsNoTracking()
-            .Where(s => s.SolarSystemId == row.SolarSystemId)
-            .Select(s => s.Name).FirstOrDefaultAsync() ?? string.Format(MapText.SystemNumbered, row.SolarSystemId);
-
-        var type = row.TypeId > 0
-            ? await db.SdeTypes.AsNoTracking().Where(t => t.TypeId == row.TypeId)
-                  .Select(t => t.Name).FirstOrDefaultAsync() ?? string.Format(MapText.TypeNumbered, row.TypeId)
-            : MapText.PreviewUnknownType;
-
-        var owner = row.OwnerId > 0
-            ? await db.UniverseNames.AsNoTracking().Where(u => u.EntityId == row.OwnerId)
-                  .Select(u => u.Name).FirstOrDefaultAsync() ?? string.Format(MapText.CorpNumbered, row.OwnerId)
-            : MapText.PreviewUnknownOwner;
+        var system = systemName ?? string.Format(MapText.SystemNumbered, row.SolarSystemId);
+        var type   = row.TypeId > 0  ? typeName  ?? string.Format(MapText.TypeNumbered, row.TypeId)  : MapText.PreviewUnknownType;
+        var owner  = row.OwnerId > 0 ? ownerName ?? string.Format(MapText.CorpNumbered, row.OwnerId) : MapText.PreviewUnknownOwner;
 
         // Read before committing, so the type and system as the interface names them; the name
         // and owner are the players' own.
@@ -1981,22 +1774,10 @@ public class StructureBrowserViewModel : ReactiveObject
             // it has seen — so for anything the look-up reached, resolved or not, this is enough.
             await _polling.Structures.SyncAsync();
 
-            await using (var db = await _dbFactory.CreateDbContextAsync())
-            {
-                if (!await db.Structures.AnyAsync(s => s.StructureId == id))
-                {
-                    // ESI never answered at all, so there is no row for the sync to have copied.
-                    // Record it anyway: a structure we cannot read is precisely the one worth
-                    // keeping by hand, which is the whole reason this dialog exists.
-                    db.Structures.Add(new Structure
-                    {
-                        StructureId = id,
-                        UpdatedBy   = StructureSource.User,
-                        UpdatedAt   = AppClock.UtcNow,
-                    });
-                    await db.SaveChangesAsync();
-                }
-            }
+            // ESI may never have answered at all, so there is no row for the sync to have copied.
+            // Record it anyway: a structure we cannot read is precisely the one worth keeping by
+            // hand, which is the whole reason this dialog exists.
+            await _store.AddByHandAsync(id);
 
             AddOpen = false;
             await LoadAsync();

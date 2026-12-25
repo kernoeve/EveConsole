@@ -588,6 +588,7 @@ public static class ServiceRegistration
         services.AddSingleton<Services.Intel.IntelLookup>();
         services.AddSingleton<TableBrowser>();
         services.AddSingleton<AssetList>();
+        services.AddSingleton<StructureStore>();
         services.AddSingleton<AppraisalService>();
         services.AddSingleton<MarketGroupLists>();
         services.AddSingleton<TradeOpportunitiesService>();
