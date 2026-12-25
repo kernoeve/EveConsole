@@ -239,8 +239,8 @@ public sealed class MumbleOverlayColumn(MumbleViewModel owner, MumbleSession ses
     Justification = "Lives as long as the app (made once by the main window's view model), and so does its overlay timer.")]
 public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
 {
-    public const string OverlayPref = "mumble.overlay";
-    public const string ShowPeoplePref = "mumble.tree.people";
+    public static readonly Setting<bool> OverlayPref = Setting.Bool("mumble.overlay");
+    public static readonly Setting<bool> ShowPeoplePref = Setting.Bool("mumble.tree.people");
     public const string OverlayXPref = "mumble.overlay.x";
     public const string OverlayYPref = "mumble.overlay.y";
 
@@ -306,20 +306,20 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
                  })
             c.ThrownExceptions.Subscribe(e => StatusText = e.Message);
 
-        _speakerVolume = _prefs.GetLong(MumbleService.OutputVolumePref, 100);
-        _micGain       = _prefs.GetLong(MumbleService.MicGainPref, 100);
-        _autoLevel     = _prefs.GetBool(MumbleService.AutoLevelPref, true);
+        _speakerVolume = _prefs.Get(MumbleService.OutputVolumePref);
+        _micGain       = _prefs.Get(MumbleService.MicGainPref);
+        _autoLevel     = _prefs.Get(MumbleService.AutoLevelPref);
         _service.AutoLevel = _autoLevel;
-        _echoCancel    = _prefs.GetBool(MumbleService.EchoCancelPref);
-        _noiseReduce   = _prefs.GetBool(MumbleService.NoiseReducePref);
+        _echoCancel    = _prefs.Get(MumbleService.EchoCancelPref);
+        _noiseReduce   = _prefs.Get(MumbleService.NoiseReducePref);
         _service.EchoCancel = _echoCancel;
         _service.NoiseReduce = _noiseReduce;
-        _talkTone      = _prefs.GetBool(MumbleService.TalkTonePref);
+        _talkTone      = _prefs.Get(MumbleService.TalkTonePref);
         _service.TalkTone = _talkTone;
-        _voiceLevel    = _prefs.GetLong(MumbleService.VoiceLevelPref, (long)MumbleService.DefaultVoiceLevelDb);
+        _voiceLevel    = _prefs.Get(MumbleService.VoiceLevelPref);
         _service.VoiceLevelDb = _voiceLevel;
-        _showOverlay   = _prefs.GetBool(OverlayPref);
-        _showPeople    = _prefs.GetBool(ShowPeoplePref);
+        _showOverlay   = _prefs.Get(OverlayPref);
+        _showPeople    = _prefs.Get(ShowPeoplePref);
 
         _service.InputDevice   = _prefs.Get(MumbleService.InputDevicePref) ?? "";
         _service.OutputDevice  = _prefs.Get(MumbleService.OutputDevicePref) ?? "";
@@ -423,7 +423,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
         {
             if (_showPeople == value) return;
             this.RaiseAndSetIfChanged(ref _showPeople, value);
-            _ = _prefs.SetBoolAsync(ShowPeoplePref, value);
+            _ = _prefs.SetAsync(ShowPeoplePref, value);
             _ = RefreshAsync();
         }
     }
@@ -1595,7 +1595,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
         {
             this.RaiseAndSetIfChanged(ref _speakerVolume, value);
             _service.OutputVolume = value / 100.0;
-            _ = _prefs.SetLongAsync(MumbleService.OutputVolumePref, (long)value);
+            _ = _prefs.SetAsync(MumbleService.OutputVolumePref, (long)value);
         }
     }
 
@@ -1607,7 +1607,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
         {
             this.RaiseAndSetIfChanged(ref _talkTone, value);
             _service.TalkTone = value;
-            _ = _prefs.SetBoolAsync(MumbleService.TalkTonePref, value);
+            _ = _prefs.SetAsync(MumbleService.TalkTonePref, value);
         }
     }
 
@@ -1624,7 +1624,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
         {
             this.RaiseAndSetIfChanged(ref _echoCancel, value);
             _service.EchoCancel = value;
-            _ = _prefs.SetBoolAsync(MumbleService.EchoCancelPref, value);
+            _ = _prefs.SetAsync(MumbleService.EchoCancelPref, value);
         }
     }
 
@@ -1635,7 +1635,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
         {
             this.RaiseAndSetIfChanged(ref _noiseReduce, value);
             _service.NoiseReduce = value;
-            _ = _prefs.SetBoolAsync(MumbleService.NoiseReducePref, value);
+            _ = _prefs.SetAsync(MumbleService.NoiseReducePref, value);
         }
     }
 
@@ -1648,7 +1648,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
             this.RaiseAndSetIfChanged(ref _voiceLevel, value);
             this.RaisePropertyChanged(nameof(VoiceLevelText));
             _service.VoiceLevelDb = value;
-            _ = _prefs.SetLongAsync(MumbleService.VoiceLevelPref, (long)value);
+            _ = _prefs.SetAsync(MumbleService.VoiceLevelPref, (long)value);
         }
     }
     public string VoiceLevelText => $"{VoiceLevel:N0} dB";
@@ -1662,7 +1662,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
         {
             this.RaiseAndSetIfChanged(ref _autoLevel, value);
             _service.AutoLevel = value;
-            _ = _prefs.SetBoolAsync(MumbleService.AutoLevelPref, value);
+            _ = _prefs.SetAsync(MumbleService.AutoLevelPref, value);
         }
     }
 
@@ -1673,7 +1673,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
         {
             this.RaiseAndSetIfChanged(ref _micGain, value);
             _service.MicrophoneGain = value / 100.0;
-            _ = _prefs.SetLongAsync(MumbleService.MicGainPref, (long)value);
+            _ = _prefs.SetAsync(MumbleService.MicGainPref, (long)value);
         }
     }
 
@@ -1686,7 +1686,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
         set
         {
             this.RaiseAndSetIfChanged(ref _showOverlay, value);
-            _ = _prefs.SetBoolAsync(OverlayPref, value);
+            _ = _prefs.SetAsync(OverlayPref, value);
         }
     }
 

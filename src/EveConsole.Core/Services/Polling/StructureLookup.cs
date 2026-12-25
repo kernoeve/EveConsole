@@ -139,7 +139,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
     /// </summary>
     private async Task SweepPublicStructuresAsync(AppDbContext db, CancellationToken ct)
     {
-        var lastSwept = prefs.GetLong(AppPreferencesService.PublicStructureSweepKey, 0);
+        var lastSwept = prefs.Get(AppPreferencesService.PublicStructureSweepKey);
         var now       = AppClock.UtcNow;
 
         if (lastSwept > 0 &&
@@ -154,7 +154,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
         // Stamp the sweep even if the batch below is capped or the resolve loop stops early on
         // the error limit: the timer's job is the daily cadence, and any remainder is picked up
         // on the next sweep.
-        await prefs.SetLongAsync(AppPreferencesService.PublicStructureSweepKey,
+        await prefs.SetAsync(AppPreferencesService.PublicStructureSweepKey,
                                   now.ToUnixTimeSeconds());
 
         // Only ones we have never resolved at all. The resolver filters again itself, but doing
@@ -498,7 +498,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
     /// </summary>
     private async Task<(int Seen, int Filled)> SweepEveRefStructuresAsync(CancellationToken ct)
     {
-        var last = prefs.GetLong(AppPreferencesService.EveRefStructureFetchKey, 0);
+        var last = prefs.Get(AppPreferencesService.EveRefStructureFetchKey);
         var now  = AppClock.UtcNow;
 
         if (last > 0 && now - DateTimeOffset.FromUnixTimeSeconds(last) < TimeSpan.FromDays(1))
@@ -509,7 +509,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
         // Stamped only on a real answer, so a failed fetch is retried on the next sweep rather
         // than parked for a day.
         if (imported > 0)
-            await prefs.SetLongAsync(AppPreferencesService.EveRefStructureFetchKey,
+            await prefs.SetAsync(AppPreferencesService.EveRefStructureFetchKey,
                                       now.ToUnixTimeSeconds());
 
         return (imported, filled);

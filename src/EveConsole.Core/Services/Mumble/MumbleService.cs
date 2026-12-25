@@ -155,13 +155,13 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
     public const int MaxChatLines = 5000;
     public const string InputDevicePref = "mumble.input_device";
     public const string OutputDevicePref = "mumble.output_device";
-    public const string OutputVolumePref = "mumble.output_volume";
-    public const string MicGainPref = "mumble.mic_gain";
-    public const string AutoLevelPref = "mumble.auto_level";
-    public const string EchoCancelPref = "mumble.echo_cancel";
-    public const string NoiseReducePref = "mumble.noise_reduce";
-    public const string VoiceLevelPref = "mumble.voice_level";
-    public const string TalkTonePref = "mumble.talk_tone";
+    public static readonly Setting<long> OutputVolumePref = Setting.Long("mumble.output_volume", 100);
+    public static readonly Setting<long> MicGainPref = Setting.Long("mumble.mic_gain", 100);
+    public static readonly Setting<bool> AutoLevelPref = Setting.Bool("mumble.auto_level", true);
+    public static readonly Setting<bool> EchoCancelPref = Setting.Bool("mumble.echo_cancel");
+    public static readonly Setting<bool> NoiseReducePref = Setting.Bool("mumble.noise_reduce");
+    public static readonly Setting<long> VoiceLevelPref = Setting.Long("mumble.voice_level", (long)MumbleService.DefaultVoiceLevelDb);
+    public static readonly Setting<bool> TalkTonePref = Setting.Bool("mumble.talk_tone");
 
     /// <summary>A tone on pressing and letting go of a talk key.</summary>
     public bool TalkTone { get; set; }

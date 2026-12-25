@@ -285,7 +285,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
     // Station mode asks "what do I still have to haul in", asset mode asks "what do I
     // have to buy at all". The choice sticks between sessions because a given player
     // almost always wants the same one.
-    private const string RawMissingModeKey = "prodcalc.raw_missing_by_station";
+    private static readonly Setting<bool> RawMissingModeKey = Setting.Bool("prodcalc.raw_missing_by_station", true);
 
     private readonly AppPreferencesService? _prefs;
 
@@ -307,7 +307,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         : IndustryText.CalcMissingByAssets;
 
     // ── Jobs tab: by hierarchy or by station ──────────────────────────────
-    private const string JobsByStationKey = "prodcalc.jobs_by_station";
+    private static readonly Setting<bool> JobsByStationKey = Setting.Bool("prodcalc.jobs_by_station");
 
     private bool _jobsByStation;
     /// <summary>The Jobs tab groups its jobs under the facility each runs at, instead of under the
@@ -319,7 +319,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         {
             if (_jobsByStation == value) return;
             this.RaiseAndSetIfChanged(ref _jobsByStation, value);
-            if (_prefs is not null) _ = _prefs.SetBoolAsync(JobsByStationKey, value);
+            if (_prefs is not null) _ = _prefs.SetAsync(JobsByStationKey, value);
         }
     }
 
@@ -331,7 +331,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
     private async Task OnMissingModeChangedAsync()
     {
         if (_prefs is not null)
-            await _prefs.SetBoolAsync(RawMissingModeKey, _rawMissingByStation);
+            await _prefs.SetAsync(RawMissingModeKey, _rawMissingByStation);
 
         // Recompute in place. The raw material rows notify, so the grid updates without
         // reassigning Plan — which would rebuild and collapse the Jobs tree.
@@ -589,8 +589,8 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         _parkStore = parkStore;
         _service   = service;
         _prefs     = prefs;
-        _rawMissingByStation = prefs?.GetBool(RawMissingModeKey, true) ?? true;
-        _jobsByStation       = prefs?.GetBool(JobsByStationKey, false) ?? false;
+        _rawMissingByStation = prefs?.Get(RawMissingModeKey) ?? true;
+        _jobsByStation       = prefs?.Get(JobsByStationKey) ?? false;
 
         var canAdd  = this.WhenAnyValue(x => x.CanAdd);
         var canCalc = this.WhenAnyValue(x => x.IsBusy, x => x.Queue.Count, (b, c) => !b && c > 0);

@@ -56,15 +56,15 @@ public class DatabaseBackupService(AppPreferencesService prefs)
 
     public const string KeyEnabled    = "db.backup.enabled";
     public const string KeyInterval   = "db.backup.interval";   // hourly|daily|weekly|monthly
-    public const string KeyKeepCount  = "db.backup.keep";
+    public static readonly Setting<long> KeyKeepCount  = Setting.Long("db.backup.keep", 7);
     public const string KeyLastTime   = "db.backup.last_time";  // ticks UTC
-    public const string KeyLastSize   = "db.backup.last_size";  // bytes
+    public static readonly Setting<long> KeyLastSize   = Setting.Long("db.backup.last_size");  // bytes
 
     public bool   BackupEnabled  => prefs.Get(KeyEnabled)   != "false";
     public string Interval       => prefs.Get(KeyInterval) ?? "daily";
-    public int    KeepCount      => (int)prefs.GetLong(KeyKeepCount, 7);
+    public int    KeepCount      => (int)prefs.Get(KeyKeepCount);
     public long   LastTimeTicks  => prefs.GetLong(KeyLastTime, 0);
-    public long   LastSizeBytes  => prefs.GetLong(KeyLastSize, 0);
+    public long   LastSizeBytes  => prefs.Get(KeyLastSize);
 
     public DateTime? LastBackupUtc =>
         LastTimeTicks > 0 ? new DateTime(LastTimeTicks, DateTimeKind.Utc) : null;
@@ -109,7 +109,7 @@ public class DatabaseBackupService(AppPreferencesService prefs)
 
         var size = new FileInfo(backupPath).Length;
         await prefs.SetLongAsync(KeyLastTime,  AppClock.UtcDateTime.Ticks);
-        await prefs.SetLongAsync(KeyLastSize,  size);
+        await prefs.SetAsync(KeyLastSize,  size);
 
         // Prune old backups
         CleanupOldBackups(dir, stem);
@@ -140,7 +140,7 @@ public class DatabaseBackupService(AppPreferencesService prefs)
 
         var size = new FileInfo(file).Length;
         await prefs.SetLongAsync(KeyLastTime, AppClock.UtcDateTime.Ticks);
-        await prefs.SetLongAsync(KeyLastSize, size);
+        await prefs.SetAsync(KeyLastSize, size);
 
         CleanupOldDumps();
         return file;

@@ -289,7 +289,7 @@ public class DatabaseSettingsViewModel : ReactiveObject
         set
         {
             this.RaiseAndSetIfChanged(ref _backupsToKeep, value);
-            _ = _prefs.SetLongAsync(DatabaseBackupService.KeyKeepCount, value);
+            _ = _prefs.SetAsync(DatabaseBackupService.KeyKeepCount, value);
         }
     }
 
