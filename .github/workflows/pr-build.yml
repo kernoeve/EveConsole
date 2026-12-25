@@ -49,10 +49,10 @@ jobs:
       # Locked mode: exactly the packages and content hashes packages.lock.json pins, or a failure.
       # A PR that changes a PackageReference must bring the lock file a plain restore writes.
       - name: Restore
-        run: dotnet restore EveConsole.csproj --locked-mode
+        run: dotnet restore src/EveConsole.App/EveConsole.App.csproj --locked-mode
 
       - name: Build
-        run: dotnet build EveConsole.csproj -c Release --no-restore
+        run: dotnet build src/EveConsole.App/EveConsole.App.csproj -c Release --no-restore
 
       # The unit tests, first because they take seconds. They also hold the structure rules in
       # CONTRIBUTING.md: a screen that opens the database, or a new empty catch, fails here.
@@ -95,7 +95,7 @@ jobs:
         if: matrix.part == 'build'
         run: dotnet run --project tools/AgentStreamCheck/AgentStreamCheck.csproj -c Release
 
-      # ⚠️ Does the web store's copy of the palette still match Themes/Palette.axaml? A store's
+      # ⚠️ Does the web store's copy of the palette still match src/EveConsole.App/Themes/Palette.axaml? A store's
       # site is themed from WebThemes, a table of the XAML's colours — a copy, because the site
       # wears the STORE's theme resolved by key, never the desktop's, and the client pushing it
       # may be headless with no resource dictionary loaded. A colour adjusted in one and not the
@@ -317,13 +317,15 @@ jobs:
       # could show it. Last in the job, because it restores for win-x64.
       - name: Publish (self-contained win-x64)
         if: matrix.part == 'build'
-        run: dotnet publish EveConsole.csproj -c Release -r win-x64 --self-contained true -p:RestoreLockedMode=true -o publish-win
+        run: dotnet publish src/EveConsole.App/EveConsole.App.csproj -c Release -r win-x64 --self-contained true -p:RestoreLockedMode=true -o publish-win
 
       - name: Everything in the Windows build can be signed
         if: matrix.part == 'build'
         shell: pwsh
         run: |
           $files = @(Get-ChildItem publish-win -Recurse -File | Where-Object { $_.Extension -in '.dll', '.exe' })
+          # ⚠️ The program keeps its name whatever its project is called: shortcuts, the updater and the service start it by it.
+          if (-not (Test-Path publish-win/EveConsole.exe)) { Write-Output "::error::The Windows build has no EveConsole.exe"; exit 1 }
           if ($files.Count -lt 100) { Write-Output "::error::Only $($files.Count) .dll and .exe files in publish-win"; exit 1 }
           $bad = 0
           foreach ($f in $files) {
@@ -369,7 +371,7 @@ jobs:
   # once develop has already reached main.
   #
   # A real runner rather than `-r linux-x64` from the Windows one: the piper download
-  # targets in EveConsole.csproj are conditioned on the build HOST, so cross-compiling
+  # targets in EveConsole.App.csproj are conditioned on the build HOST, so cross-compiling
   # produces an artifact that is not the one the release job produces.
   linux-parts:
     name: linux (${{ matrix.part }})
@@ -394,10 +396,10 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libvlc-dev xvfb libxtst6 pulseaudio pulseaudio-utils libasound2-plugins
 
       - name: Restore
-        run: dotnet restore EveConsole.csproj --locked-mode
+        run: dotnet restore src/EveConsole.App/EveConsole.App.csproj --locked-mode
 
       - name: Build
-        run: dotnet build EveConsole.csproj -c Release --no-restore
+        run: dotnet build src/EveConsole.App/EveConsole.App.csproj -c Release --no-restore
 
       # ⚠️ Does --headless start where there is no display? It did not: the worker set Avalonia up
       # on the desktop platform, which opens an X11 display on Linux, and under Docker it died
@@ -418,8 +420,10 @@ jobs:
       - name: Publish (self-contained linux-x64)
         if: matrix.part == 'build'
         run: |
-          rm -rf obj/wine-placement
-          dotnet publish EveConsole.csproj -c Release -r linux-x64 --self-contained true -p:RestoreLockedMode=true -o publish-linux
+          rm -rf src/EveConsole.App/obj/wine-placement
+          dotnet publish src/EveConsole.App/EveConsole.App.csproj -c Release -r linux-x64 --self-contained true -p:RestoreLockedMode=true -o publish-linux
+          # ⚠️ The program keeps its name whatever its project is called: the updater, the service and the tarball start it by it.
+          [ -x publish-linux/EveConsole ] || { echo "::error::The Linux build has no EveConsole program"; exit 1; }
           [ -s publish-linux/wine/EveConsole.WinePlacement.exe ] || { echo "::error::The Wine helper is missing from the Linux build"; exit 1; }
 
       # ⚠️ Every Linux build shipped without Piper until #163, and nothing noticed: the download
@@ -649,10 +653,10 @@ jobs:
           dotnet-version: '10.0.x'
 
       - name: Restore
-        run: dotnet restore EveConsole.csproj --locked-mode
+        run: dotnet restore src/EveConsole.App/EveConsole.App.csproj --locked-mode
 
       - name: Build
-        run: dotnet build EveConsole.csproj -c Release --no-restore
+        run: dotnet build src/EveConsole.App/EveConsole.App.csproj -c Release --no-restore
 
       # The real App on a fresh data folder, Avalonia's headless platform with real drawing: the
       # main window has to open, and a secret has to come back out of the Keychain. Passing prints
@@ -689,9 +693,9 @@ jobs:
         run: |
           mkdir EveConsole.iconset
           for size in 16 32 128 256 512; do
-            sips -z $size $size Assets/logo_mark.png --out EveConsole.iconset/icon_${size}x${size}.png > /dev/null
+            sips -z $size $size src/EveConsole.App/Assets/logo_mark.png --out EveConsole.iconset/icon_${size}x${size}.png > /dev/null
             double=$((size * 2))
-            [ $double -le 512 ] && sips -z $double $double Assets/logo_mark.png --out EveConsole.iconset/icon_${size}x${size}@2x.png > /dev/null
+            [ $double -le 512 ] && sips -z $double $double src/EveConsole.App/Assets/logo_mark.png --out EveConsole.iconset/icon_${size}x${size}@2x.png > /dev/null
           done
           iconutil -c icns EveConsole.iconset -o EveConsole.icns
 
@@ -703,12 +707,12 @@ jobs:
       # the last release is older, and the real release of this version newer.
       - name: Package (unsigned) for Apple Silicon and Intel
         run: |
-          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' EveConsole.csproj | head -1)
-          [ -n "$version" ] || { echo "::error::no <Version> in EveConsole.csproj"; exit 1; }
+          version=$(sed -n 's:.*<Version>\(.*\)</Version>.*:\1:p' src/Directory.Build.props | head -1)
+          [ -n "$version" ] || { echo "::error::no <Version> in src/Directory.Build.props"; exit 1; }
           pack="$version-ci.${{ github.run_number }}"
           echo "Packaging $pack"
           for rid in osx-arm64 osx-x64; do
-            dotnet publish EveConsole.csproj -c Release -r $rid --self-contained true -p:RestoreLockedMode=true -o publish-$rid
+            dotnet publish src/EveConsole.App/EveConsole.App.csproj -c Release -r $rid --self-contained true -p:RestoreLockedMode=true -o publish-$rid
             # CFBundleVersion is numbers only to macOS: the run goes on as a fourth part there.
             sed -e "s/@VERSION@/$version.${{ github.run_number }}/" -e "s/@SHORT_VERSION@/$version/" packaging/macos/Info.plist > Info-$rid.plist
             vpk pack --packId EveConsole --packTitle "EVE Console" --packVersion $pack \

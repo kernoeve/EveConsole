@@ -1,8 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- The unit tests: see "Tests" in CONTRIBUTING.md. Quick, and needing no window, server or
-       network. The larger checks, which start the app or a server, are still programs under tools/.
-       Excluded from the app by the <Compile Remove="tests/**" /> in EveConsole.csproj. -->
+       network. The larger checks, which start the app or a server, are still programs under tools/. -->
 
   <PropertyGroup>
     <OutputType>Exe</OutputType>
@@ -26,7 +25,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\EveConsole.csproj" />
+    <ProjectReference Include="..\..\src\EveConsole.App\EveConsole.App.csproj" />
   </ItemGroup>
 
 </Project>

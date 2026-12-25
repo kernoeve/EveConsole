@@ -38,7 +38,7 @@ static class Program
     {
         var write = args.Contains("--write");
         var repo = FindRepo();
-        if (repo is null) { Console.Error.WriteLine("Run from inside the repository: EveConsole.csproj not found."); return 2; }
+        if (repo is null) { Console.Error.WriteLine("Run from inside the repository: EveConsole.slnx not found."); return 2; }
 
         var scratch = Path.Combine(Path.GetTempPath(), "noticescheck-" + Guid.NewGuid().ToString("N")[..8]);
         try
@@ -50,7 +50,7 @@ static class Program
             {
                 var obj = Path.Combine(scratch, rid) + Path.DirectorySeparatorChar;
                 if (!Restore(repo, rid, obj)) return 2;
-                ReadAssets(Path.Combine(obj, "project.assets.json"), rid, name, packages, runtimes);
+                ReadAssets(Path.Combine(obj, "EveConsole.App", "project.assets.json"), rid, name, packages, runtimes);
             }
 
             var output = Build(repo, packages, runtimes, out var problems);
@@ -71,7 +71,7 @@ static class Program
     private static string? FindRepo()
     {
         for (var dir = new DirectoryInfo(Directory.GetCurrentDirectory()); dir is not null; dir = dir.Parent)
-            if (File.Exists(Path.Combine(dir.FullName, "EveConsole.csproj"))) return dir.FullName;
+            if (File.Exists(Path.Combine(dir.FullName, "EveConsole.slnx"))) return dir.FullName;
         return null;
     }
 
@@ -85,8 +85,8 @@ static class Program
             RedirectStandardOutput = true,
             RedirectStandardError = true,
         };
-        foreach (var a in new[] { "restore", "EveConsole.csproj", $"-p:RuntimeIdentifier={rid}", "-p:SelfContained=true",
-                                  $"-p:MSBuildProjectExtensionsPath={obj}", "-v", "q" })
+        foreach (var a in new[] { "restore", "src/EveConsole.App/EveConsole.App.csproj", $"-p:RuntimeIdentifier={rid}", "-p:SelfContained=true",
+                                  $"-p:NoticesObj={obj}", "-v", "q" })
             start.ArgumentList.Add(a);
 
         using var p = Process.Start(start)!;

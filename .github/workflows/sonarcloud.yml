@@ -113,7 +113,7 @@ jobs:
 
       - name: Build the app and the checks
         run: |
-          dotnet build EveConsole.csproj -c Release
+          dotnet build src/EveConsole.App/EveConsole.App.csproj -c Release
           # The libraries the checks share, before the checks: --no-dependencies builds none of them.
           dotnet build tools/FakeEsi/FakeEsi.csproj -c Release --no-dependencies
           dotnet build tools/FakeVoice/FakeVoice.csproj -c Release --no-dependencies
@@ -201,7 +201,7 @@ jobs:
       # runs under the profiler. The app once, then each check alone against it.
       - name: Build the app and the checks
         run: |
-          dotnet build EveConsole.csproj -c Release
+          dotnet build src/EveConsole.App/EveConsole.App.csproj -c Release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           # The libraries the checks share, before the checks: --no-dependencies builds none of them.
           dotnet build tools/FakeEsi/FakeEsi.csproj -c Release --no-dependencies
@@ -337,10 +337,10 @@ jobs:
           $coverage = Join-Path $env:RUNNER_TEMP 'coverage/coverage.xml'
           $coverageLinux = Join-Path $env:RUNNER_TEMP 'coverage/coverage-linux.xml'
           # Data/Migrations is generated, and Data/Legacy is the schema's old patches, which are never edited.
-          $exclusions = 'Data/Migrations/**,Data/Legacy/**,tools/**,tests/**,**/obj/**,**/bin/**,**/*.g.cs,**/*.Designer.cs,media/**,packaging/**'
+          $exclusions = '**/Data/Migrations/**,**/Data/Legacy/**,tools/**,tests/**,**/obj/**,**/bin/**,**/*.g.cs,**/*.Designer.cs,media/**,packaging/**'
           # The app version, so "new code" (what the quality gate judges) is what changed since the
           # version last moved; with none sent it was everything since the first analysis.
-          $version = ([xml](Get-Content EveConsole.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $version = ([xml](Get-Content src/Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
           $begin = @(
             "/k:$env:SONAR_PROJECT_KEY",
             "/v:$version",
@@ -349,19 +349,21 @@ jobs:
             "/d:sonar.host.url=$env:SONAR_HOST_URL",
             "/d:sonar.cs.vscoveragexml.reportsPaths=$coverage,$coverageLinux",
             "/d:sonar.exclusions=$exclusions",
+            # Paths as in the repository; the scanner would otherwise start them at src/, the folder the projects share.
+            "/d:sonar.projectBaseDir=$env:GITHUB_WORKSPACE",
             # Screens (Views, Controls) are drawing and clicks only a person or a UI rig exercises:
             # still analysed for issues, left out of the coverage figure.
             # ⚠️ Said rather than worked out from the run: on a release's pull request the scanner would measure a
             # pull request to main, a branch SonarQube Cloud has never seen.
             "/d:sonar.branch.name=develop",
-            "/d:sonar.coverage.exclusions=tools/**,tests/**,Views/**,Controls/**,Program.cs"
+            "/d:sonar.coverage.exclusions=tools/**,tests/**,**/Views/**,**/Controls/**,**/Program.cs"
             # ⚠️ Rules to leave out of SonarQube are switched off in .editorconfig: its issue
             # exclusions (sonar.issue.ignore.multicriteria) do not reach findings it imports
             # from the build's analyzers.
           )
           dotnet-sonarscanner begin @begin
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          dotnet build EveConsole.csproj -c Release --no-incremental
+          dotnet build src/EveConsole.App/EveConsole.App.csproj -c Release --no-incremental
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           dotnet-sonarscanner end "/d:sonar.token=$env:SONAR_TOKEN"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

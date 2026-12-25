@@ -14,8 +14,8 @@ var dir = AppContext.BaseDirectory;
 string? palette = null;
 for (var d = new DirectoryInfo(dir); d is not null; d = d.Parent)
 {
-    var candidate = Path.Combine(d.FullName, "Themes", "Palette.axaml");
-    if (File.Exists(candidate) && File.Exists(Path.Combine(d.FullName, "EveConsole.csproj")))
+    var candidate = Path.Combine(d.FullName, "src", "EveConsole.App", "Themes", "Palette.axaml");
+    if (File.Exists(candidate))
     {
         palette = candidate;
         break;

@@ -1,4 +1,10 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EveConsole.Agent/EveConsole.Agent.csproj" />
+    <Project Path="src/EveConsole.App/EveConsole.App.csproj" />
+    <Project Path="src/EveConsole.Core/EveConsole.Core.csproj" />
+    <Project Path="src/EveConsole.Worker/EveConsole.Worker.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/EveConsole.Tests/EveConsole.Tests.csproj" />
   </Folder>
@@ -38,8 +44,7 @@
     <Project Path="tools/UpgradeCheck/UpgradeCheck.csproj" />
     <Project Path="tools/WebThemesCheck/WebThemesCheck.csproj" />
   </Folder>
-  <Project Path="EveConsole.csproj" />
-  <!-- Not built with the solution: EveConsole.csproj publishes it itself, on Linux. -->
+  <!-- Not built with the solution: EveConsole.App.csproj publishes it itself, on Linux. -->
   <Project Path="WinePlacement/WinePlacement.csproj">
     <Build Project="false" />
   </Project>

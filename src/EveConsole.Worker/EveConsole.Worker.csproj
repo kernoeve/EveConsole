@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The host: which services there are, and which work runs in the background, in the app and in a worker alike. -->
+  <ItemGroup>
+    <ProjectReference Include="..\EveConsole.Agent\EveConsole.Agent.csproj" />
+    <ProjectReference Include="..\EveConsole.Core\EveConsole.Core.csproj" />
+  </ItemGroup>
+
+</Project>

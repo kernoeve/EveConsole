@@ -25,6 +25,14 @@ public class StructureTests
     public void No_catch_is_empty() => Hold(SourceRules.EmptyCatch,
         "has an empty catch. Log the error, or say in a comment inside it why ignoring it is safe");
 
+    /// <summary>What a worker runs has no screen, and neither has what a phone or another program would be built on.</summary>
+    [Theory]
+    [InlineData(typeof(EveConsole.Services.AppVersion))]
+    [InlineData(typeof(EveConsole.Agent.AgentService))]
+    [InlineData(typeof(global::EveConsole.Hosting.AppHost))]
+    public void Only_the_app_itself_knows_Avalonia(Type any) =>
+        Assert.DoesNotContain(any.Assembly.GetReferencedAssemblies(), a => a.Name!.Contains("Avalonia", StringComparison.Ordinal));
+
     private static void Hold(string rule, string what)
     {
         var known = ReadKnown();
@@ -105,7 +113,7 @@ public class StructureTests
     private static string FindRoot()
     {
         for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
-            if (File.Exists(Path.Combine(dir.FullName, "EveConsole.csproj"))) return dir.FullName;
-        throw new DirectoryNotFoundException($"EveConsole.csproj is in no folder above {AppContext.BaseDirectory}");
+            if (File.Exists(Path.Combine(dir.FullName, "EveConsole.slnx"))) return dir.FullName;
+        throw new DirectoryNotFoundException($"EveConsole.slnx is in no folder above {AppContext.BaseDirectory}");
     }
 }

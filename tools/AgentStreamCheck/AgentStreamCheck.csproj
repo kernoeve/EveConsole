@@ -1,8 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Excluded from the app: EveConsole.csproj sits at the repo root and globs **/*.cs, so
-       without the matching <Compile Remove="tools/**" /> there this file's code would be
-       compiled into the shipped application. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -14,7 +11,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\EveConsole.csproj" />
+    <ProjectReference Include="..\..\src\EveConsole.App\EveConsole.App.csproj" />
   </ItemGroup>
 
 </Project>
