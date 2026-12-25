@@ -876,7 +876,7 @@ public class StructureBrowserViewModel : ReactiveObject
 
             // Compute nearest celestials for anything pending (local-only, fast) so the column fills
             // after an SDE import without a full ESI resolve.
-            try { await _polling.RefreshNearestCelestialsAsync(); } catch { }
+            try { await _polling.Structures.RefreshNearestCelestialsAsync(); } catch { }
 
             await using var db = await _dbFactory.CreateDbContextAsync();
 
@@ -1844,7 +1844,7 @@ public class StructureBrowserViewModel : ReactiveObject
         Busy = true;
         try
         {
-            var status = await _polling.RetryStructureAsync(id);
+            var status = await _polling.Structures.RetryAsync(id);
 
             var answer = status switch
             {
@@ -1903,7 +1903,7 @@ public class StructureBrowserViewModel : ReactiveObject
         Busy = true;
         try
         {
-            var row = await _polling.LookupStructureAsync(id);
+            var row = await _polling.Structures.LookupAsync(id);
 
             _addLookedUpId = id;
             AddCanCommit   = true;
@@ -1979,7 +1979,7 @@ public class StructureBrowserViewModel : ReactiveObject
         {
             // The sync owns the mapping from ESI's row onto ours, and inserts a row for every id
             // it has seen — so for anything the look-up reached, resolved or not, this is enough.
-            await _polling.SyncStructuresAsync();
+            await _polling.Structures.SyncAsync();
 
             await using (var db = await _dbFactory.CreateDbContextAsync())
             {
@@ -2096,7 +2096,7 @@ public class StructureBrowserViewModel : ReactiveObject
         Status = MapText.StatusResolving;
         try
         {
-            await _polling.ForceResolveStructureNamesAsync();
+            await _polling.Structures.ResolveAllAsync();
             await LoadAsync();
         }
         catch (Exception ex) { Status = string.Format(MapText.StatusResolveFailed, ex.Message); }

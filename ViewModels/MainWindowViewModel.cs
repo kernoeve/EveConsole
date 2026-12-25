@@ -2518,7 +2518,7 @@ public class MainWindowViewModel : ReactiveObject
     }
 
     public Task ForceResolveNamesAsync() =>
-        _pollingService.ForceResolveStructureNamesAsync();
+        _pollingService.Structures.ResolveAllAsync();
 }
 
 /// <summary>Who is doing the background work, as far as the title bar cares.</summary>

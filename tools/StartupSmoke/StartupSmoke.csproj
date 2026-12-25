@@ -26,4 +26,9 @@
     <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Draws the app with no display: only the checks do. -->
+    <PackageReference Include="Avalonia.Headless" Version="11.3.24" />
+  </ItemGroup>
+
 </Project>

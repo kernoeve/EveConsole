@@ -6,6 +6,7 @@ using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Monitoring;
 using EveConsole.Services;
+using EveConsole.Services.Polling;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -170,6 +171,27 @@ public static class ServiceRegistration
         services.AddSingleton<EveConsole.Services.Pi.PiTaxService>();
         services.AddSingleton<EveConsole.Services.Pi.PiSettings>();
         services.AddSingleton<EveConsole.Services.Pi.PiService>();
+        services.AddSingleton<PollingState>();
+        services.AddSingleton<StructureLookup>();
+        services.AddSingleton<SkillsFeed>();
+        services.AddSingleton<WalletFeed>();
+        services.AddSingleton<IndustryFeed>();
+        services.AddSingleton<MarketOrdersFeed>();
+        services.AddSingleton<AssetsFeed>();
+        services.AddSingleton<ContractsFeed>();
+        services.AddSingleton<ClonesFeed>();
+        services.AddSingleton<SessionFeed>();
+        services.AddSingleton<MercenaryFeed>();
+        services.AddSingleton<MiningFeed>();
+        services.AddSingleton<MessagesFeed>();
+        services.AddSingleton<ContactsFeed>();
+        services.AddSingleton<KillMailsFeed>();
+        services.AddSingleton<PlanetsFeed>();
+        services.AddSingleton<CharacterRecordFeed>();
+        services.AddSingleton<CorporationFeed>();
+        services.AddSingleton<CorpStructuresFeed>();
+        services.AddSingleton<CorpProjectsFeed>();
+        services.AddSingleton<EsiEndpoints>();
         services.AddSingleton<EsiPollingService>();
         services.AddSingleton<NetWorthService>();
         services.AddSingleton<TypePriceHistoryService>();
@@ -471,12 +493,12 @@ public static class ServiceRegistration
                     new WorkerActivity { Key    = WorkerActivityService.Polling,
                                          Status = polling.StatusText },
                     new WorkerActivity { Key        = WorkerActivityService.Structures,
-                                         Status     = polling.StructureSweepSummary,
-                                         Running    = polling.StructureSweepRunning,
-                                         LastRunUtc = polling.StructureSweepAt,
-                                         NextRunUtc = polling.StructureSweepNextAt },
+                                         Status     = polling.Structures.SweepSummary,
+                                         Running    = polling.Structures.SweepRunning,
+                                         LastRunUtc = polling.Structures.SweepAt,
+                                         NextRunUtc = polling.Structures.SweepNextAt },
                     new WorkerActivity { Key    = WorkerActivityService.PublicStructs,
-                                         Status = polling.PublicStructureSummary },
+                                         Status = polling.Structures.PublicSummary },
                     new WorkerActivity { Key     = WorkerActivityService.MarketHistory,
                                          Running = sp.GetRequiredService<MarketHistoryService>().IsSweeping },
                     new WorkerActivity { Key    = WorkerActivityService.ZkbPolling,

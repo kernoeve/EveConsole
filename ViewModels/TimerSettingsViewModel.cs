@@ -1,4 +1,5 @@
-﻿using System.Collections.ObjectModel;
+﻿using EveConsole.Services.Polling;
+using System.Collections.ObjectModel;
 using System.Reactive;
 using System.Reactive.Linq;
 using EveConsole.Services;

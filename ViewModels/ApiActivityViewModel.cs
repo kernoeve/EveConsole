@@ -494,7 +494,7 @@ public class ApiActivityViewModel : ReactiveObject
         // the summary lines, so the command does not need to await it to keep the UI honest.
         RunStructureSweep = ReactiveCommand.Create(() =>
         {
-            _ = _polling.ForceResolveStructureNamesAsync();
+            _ = _polling.Structures.ResolveAllAsync();
         });
 
         RunStructureSweep.ThrownExceptions.Subscribe(_ => { });
@@ -905,22 +905,22 @@ public class ApiActivityViewModel : ReactiveObject
         // Structures. The work is a side task of the polling loop rather than a declared
         // endpoint, so without this it appears in neither the call schedule nor the activity log
         // except during the brief bursts when it is actually resolving.
-        StructureState = RelayRunning(WorkerActivityService.Structures, () => _polling.StructureSweepRunning)
+        StructureState = RelayRunning(WorkerActivityService.Structures, () => _polling.Structures.SweepRunning)
             ? DataText.StructuresSweeping
             : DataText.StructuresWatching;
 
-        StructureSweepText = RelayTime(WorkerActivityService.Structures, () => _polling.StructureSweepAt, next: false) is { } at
+        StructureSweepText = RelayTime(WorkerActivityService.Structures, () => _polling.Structures.SweepAt, next: false) is { } at
             ? $"{at.ToLocalTime():yyyy-MM-dd HH:mm:ss}"
             : DataText.StructuresNotYet;
 
-        var next = RelayTime(WorkerActivityService.Structures, () => _polling.StructureSweepNextAt, next: true) ?? DateTimeOffset.UtcNow;
+        var next = RelayTime(WorkerActivityService.Structures, () => _polling.Structures.SweepNextAt, next: true) ?? DateTimeOffset.UtcNow;
         StructureNextText = next <= DateTimeOffset.UtcNow
             ? DataText.StructuresDueNow
             : string.Format(DataText.StructuresNextAt, next.ToLocalTime(), (next - DateTimeOffset.UtcNow).TotalMinutes);
 
-        StructureCountsText   = Relay(WorkerActivityService.Structures, () => _polling.StructureSweepSummary);
-        PublicStructureText   = Relay(WorkerActivityService.PublicStructs, () => _polling.PublicStructureSummary);
-        StructureSweepRunning = RelayRunning(WorkerActivityService.Structures, () => _polling.StructureSweepRunning);
+        StructureCountsText   = Relay(WorkerActivityService.Structures, () => _polling.Structures.SweepSummary);
+        PublicStructureText   = Relay(WorkerActivityService.PublicStructs, () => _polling.Structures.PublicSummary);
+        StructureSweepRunning = RelayRunning(WorkerActivityService.Structures, () => _polling.Structures.SweepRunning);
 
         // Alarms. Nothing is defined out of the box, so "no alarms" is the normal resting
         // state rather than a fault.

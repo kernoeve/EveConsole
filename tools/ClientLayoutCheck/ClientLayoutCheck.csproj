@@ -16,4 +16,9 @@
     <ProjectReference Include="..\..\EveConsole.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Draws the app with no display: only the checks do. -->
+    <PackageReference Include="Avalonia.Headless" Version="11.3.24" />
+  </ItemGroup>
+
 </Project>

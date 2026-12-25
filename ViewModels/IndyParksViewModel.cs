@@ -2448,7 +2448,7 @@ public class IndyParksViewModel : ReactiveObject
         // same as every other structure. A structure the importer cannot dock at keeps the name
         // and hull the export carried, which is what those are for.
         if (newFacilityIds.Count > 0 && _polling is not null)
-            await _polling.ResolveStructuresNowAsync(newFacilityIds);
+            await _polling.Structures.ResolveNowAsync(newFacilityIds);
 
         foreach (var a in dto.Assignments)
         {

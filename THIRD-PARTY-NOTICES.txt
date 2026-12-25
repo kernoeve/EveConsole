@@ -17,9 +17,8 @@ PACKAGES
 
 * Avalonia 11.3.24, Avalonia.Controls.ColorPicker 11.3.24, Avalonia.Controls.DataGrid 11.3.13,
   Avalonia.Desktop 11.3.24, Avalonia.Fonts.Inter 11.3.24, Avalonia.FreeDesktop 11.3.24,
-  Avalonia.Headless 11.3.24, Avalonia.Native 11.3.24, Avalonia.Remote.Protocol 11.3.24,
-  Avalonia.Skia 11.3.24, Avalonia.Themes.Fluent 11.3.24, Avalonia.Win32 11.3.24, Avalonia.X11
-  11.3.24
+  Avalonia.Native 11.3.24, Avalonia.Remote.Protocol 11.3.24, Avalonia.Skia 11.3.24,
+  Avalonia.Themes.Fluent 11.3.24, Avalonia.Win32 11.3.24, Avalonia.X11 11.3.24
     License: MIT, text [MIT] below
     Copyright 2013-2026 © The AvaloniaUI Project (authors: Avalonia Team)
     Source: https://avaloniaui.net/
@@ -139,12 +138,20 @@ PACKAGES
 
 * Microsoft.Extensions.Caching.Abstractions, Microsoft.Extensions.Caching.Memory,
   Microsoft.Extensions.Configuration, Microsoft.Extensions.Configuration.Abstractions,
-  Microsoft.Extensions.Configuration.Binder, Microsoft.Extensions.DependencyInjection,
+  Microsoft.Extensions.Configuration.Binder, Microsoft.Extensions.Configuration.CommandLine,
+  Microsoft.Extensions.Configuration.EnvironmentVariables,
+  Microsoft.Extensions.Configuration.FileExtensions, Microsoft.Extensions.Configuration.Json,
+  Microsoft.Extensions.Configuration.UserSecrets, Microsoft.Extensions.DependencyInjection,
   Microsoft.Extensions.DependencyInjection.Abstractions, Microsoft.Extensions.DependencyModel,
   Microsoft.Extensions.Diagnostics, Microsoft.Extensions.Diagnostics.Abstractions,
-  Microsoft.Extensions.Http, Microsoft.Extensions.Logging,
-  Microsoft.Extensions.Logging.Abstractions, Microsoft.Extensions.Logging.Configuration,
-  Microsoft.Extensions.Logging.Console, Microsoft.Extensions.Options,
+  Microsoft.Extensions.FileProviders.Abstractions, Microsoft.Extensions.FileProviders.Physical,
+  Microsoft.Extensions.FileSystemGlobbing, Microsoft.Extensions.Hosting,
+  Microsoft.Extensions.Hosting.Abstractions, Microsoft.Extensions.Hosting.Systemd,
+  Microsoft.Extensions.Hosting.WindowsServices, Microsoft.Extensions.Http,
+  Microsoft.Extensions.Logging, Microsoft.Extensions.Logging.Abstractions,
+  Microsoft.Extensions.Logging.Configuration, Microsoft.Extensions.Logging.Console,
+  Microsoft.Extensions.Logging.Debug, Microsoft.Extensions.Logging.EventLog,
+  Microsoft.Extensions.Logging.EventSource, Microsoft.Extensions.Options,
   Microsoft.Extensions.Options.ConfigurationExtensions, Microsoft.Extensions.Primitives,
   System.Diagnostics.EventLog, System.Security.Cryptography.ProtectedData,
   System.ServiceProcess.ServiceController 10.0.16

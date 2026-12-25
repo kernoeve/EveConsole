@@ -602,7 +602,7 @@ public class CharacterViewModel : ReactiveObject
             var authRoles = await _db.EsiRoles.Where(rr => rr.CharacterId == characterId)
                 .Select(rr => rr.Role).ToListAsync(CancellationToken.None);
             if (authRoles.Count > 0)
-                corpEntity.DeniedEndpoints = EsiPollingService.ComputeDeniedCorpEndpoints(authRoles);
+                corpEntity.DeniedEndpoints = EveConsole.Services.Polling.EsiEndpoints.ComputeDeniedCorpEndpoints(authRoles);
 
             if (isNew)
             {

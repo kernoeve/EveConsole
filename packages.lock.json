@@ -54,15 +54,6 @@
           "Avalonia": "11.3.24"
         }
       },
-      "Avalonia.Headless": {
-        "type": "Direct",
-        "requested": "[11.3.24, )",
-        "resolved": "11.3.24",
-        "contentHash": "C/ermW/2d20daKgMDEDFyW+mXEnPuUfTaLwfQ4q4gbjuhjHR6e35Ccu2Kn56jprZ0PoM9M1mWpsGPoXGSuSpoA==",
-        "dependencies": {
-          "Avalonia": "11.3.24"
-        }
-      },
       "Avalonia.ReactiveUI": {
         "type": "Direct",
         "requested": "[11.3.9, )",
