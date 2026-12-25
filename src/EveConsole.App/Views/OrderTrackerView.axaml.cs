@@ -5,6 +5,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.ReactiveUI;
 using Avalonia.VisualTree;
+using EveConsole.Services;
 using EveConsole.ViewModels;
 using EveConsole.Localization;
 

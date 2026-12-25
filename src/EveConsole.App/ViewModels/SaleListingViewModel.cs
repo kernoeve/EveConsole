@@ -3,9 +3,7 @@ using System.Globalization;
 using System.Reactive.Linq;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using EveConsole.Data;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -127,10 +125,9 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly AppErrorLogger      _errorLogger;
-    private readonly CorpActivityService _names;
-    private readonly SaleCostBasis       _basis;
+    private readonly SalesHistory   _sales;
+    private readonly AppErrorLogger _errorLogger;
+    private readonly SaleCostBasis  _basis;
 
     private readonly List<SaleRowVm> _all = new();
     public ObservableCollection<SaleListingRowVm> Rows { get; } = new();
@@ -188,12 +185,10 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
     private string _statusText = "";
     public string StatusText { get => _statusText; private set => this.RaiseAndSetIfChanged(ref _statusText, value); }
 
-    public SaleListingViewModel(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger,
-        CorpActivityService names, SaleCostBasis basis)
+    public SaleListingViewModel(SalesHistory sales, AppErrorLogger errorLogger, SaleCostBasis basis)
     {
-        _dbFactory   = dbFactory;
+        _sales       = sales;
         _errorLogger = errorLogger;
-        _names       = names;
         _basis       = basis;
         Title = basis == SaleCostBasis.BuildCost ? SalesText.TitleSaleListingBuild : SalesText.TitleSaleListingMarket;
 
@@ -229,13 +224,13 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
         StatusText = CommonText.Loading;
         try
         {
-            var result = await SalesQuery.LoadAsync(_dbFactory, _names, _errorLogger);
+            var result = await _sales.LoadAsync();
             BuildOwnerOptions(result.Chars, result.Corps);
             _all.Clear();
 
             // These tools price future listings off past margins, so a sale the user has said
             // was not for profit has no business in them.
-            _all.AddRange(result.Rows.Where(r => !r.NotForProfit));
+            _all.AddRange(result.Sales.Where(s => !s.NotForProfit).Select(SaleRowVm.Of));
             ApplyFilters();
         }
         catch (Exception ex)

@@ -3,18 +3,14 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
-using System.Security.Cryptography;
-using System.Text.Json;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.WebStore;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -194,8 +190,8 @@ public class StoresViewModel : ReactiveObject, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly EveConsole.Api.EsiClient?       _esi;
+    private readonly StoreDirectory                  _stores;
+    private readonly OwnerDirectory                  _owners;
     private readonly SalePostingService              _postings;
     private readonly StoreMailService                _storeMail;
     private readonly OrderLabelService               _labels;
@@ -221,14 +217,6 @@ public class StoresViewModel : ReactiveObject, IDisposable
     {
         get => _showWebVisits;
         set { this.RaiseAndSetIfChanged(ref _showWebVisits, value); FillWebEvents(); }
-    }
-
-    /// <summary>The app's id for the order a web cancellation is for, from what the site sent.</summary>
-    private static int? CancelledOrderId(StoreWebEvent e)
-    {
-        if (e.Payload.Length == 0) return null;
-        try { return JsonSerializer.Deserialize<SiteEventDto>(e.Payload, WebStoreProtocol.Json)?.OrderId; }
-        catch (JsonException) { return null; }
     }
 
     private void FillWebEvents()
@@ -331,19 +319,18 @@ public class StoresViewModel : ReactiveObject, IDisposable
     }
 
     public StoresViewModel(
-        IDbContextFactory<AppDbContext> dbFactory,
+        StoreDirectory                  stores,
+        OwnerDirectory                  owners,
         SalePostingService              postings,
         StoreMailService                storeMail,
         OrderLabelService               labels,
         AppErrorLogger                  errorLogger,
         WebStoreSyncService             webSync,
         WorkerLease                     lease,
-        CloudflareDeployService         deploy,
-        EveConsole.Api.EsiClient?       esi = null)
-
+        CloudflareDeployService         deploy)
     {
-        _esi         = esi;
-        _dbFactory   = dbFactory;
+        _stores      = stores;
+        _owners      = owners;
         _postings    = postings;
         _storeMail   = storeMail;
         _labels      = labels;
@@ -399,9 +386,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
     {
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var postings = await db.SalePostings.AsNoTracking()
-                .Select(p => new { p.Id, p.Name }).OrderBy(p => p.Name).ToListAsync();
+            var postings = await _stores.PostingsAsync();
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 PostingOptions.Clear();
@@ -614,11 +599,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
         try { await previous; } catch { /* reported where it happened */ }
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var store = await db.Stores.FirstOrDefaultAsync(s => s.Id == storeId);
-            if (store is null) return;
-
-            await StorePostings.ReplaceAsync(db, store, listings);
+            if (await _stores.ReplaceListingsAsync(storeId, listings) is not { } store) return;
 
             if (SelectedStore is StoreRowVm row && row.Id == storeId)
                 await Dispatcher.UIThread.InvokeAsync(() => row.Refresh(store));
@@ -735,9 +716,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var store = await db.Stores.AsNoTracking().FirstOrDefaultAsync(s => s.Id == row.Id);
-            if (store is null) { Clear(); return; }
+            if (await _stores.FindAsync(row.Id) is not { } store) { Clear(); return; }
 
             var size = await _storeMail.MeasurePriceListAsync(store);
             if (size is null) { Clear(); return; }
@@ -859,8 +838,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
     {
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var names = await StoreMailService.ExampleNamesAsync(db, language);
+            var names = await _stores.UsageNamesAsync(language);
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 _usageNames         = names;
@@ -1179,9 +1157,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
     {
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var asset = await db.StoreWebAssets.AsNoTracking()
-                .FirstOrDefaultAsync(a => a.StoreId == storeId && a.Kind == StoreWebAsset.Banner);
+            var asset = await _stores.BannerAsync(storeId);
             Bitmap? preview = null;
             if (asset is not null)
             {
@@ -1214,18 +1190,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
         try
         {
             var prepared = await Task.Run(() => BannerImage.Prepare(source));
-            var sha = Convert.ToHexString(SHA256.HashData(prepared.Bytes)).ToLowerInvariant();
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var asset = await db.StoreWebAssets.FirstOrDefaultAsync(a => a.StoreId == row.Id && a.Kind == StoreWebAsset.Banner);
-            if (asset is null) db.StoreWebAssets.Add(asset = new StoreWebAsset { StoreId = row.Id, Kind = StoreWebAsset.Banner });
-            asset.ContentType = prepared.ContentType;
-            asset.Sha256      = sha;
-            asset.FileName    = fileName;
-            asset.Width       = prepared.Width;
-            asset.Height      = prepared.Height;
-            asset.Bytes       = prepared.Bytes;
-            asset.UpdatedAt   = AppClock.UtcNow;
-            await db.SaveChangesAsync();
+            await _stores.SetBannerAsync(row.Id, prepared, fileName);
             _webSync.Nudge();
             Status = ReferenceEquals(prepared.Bytes, source)
                 ? SalesText.BannerSaved
@@ -1244,8 +1209,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
         if (SelectedStore is not StoreRowVm row) return;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            await db.StoreWebAssets.Where(a => a.StoreId == row.Id && a.Kind == StoreWebAsset.Banner).ExecuteDeleteAsync();
+            await _stores.RemoveBannerAsync(row.Id);
             _webSync.Nudge();
             Status = SalesText.BannerRemoved;
         }
@@ -1765,24 +1729,8 @@ public class StoresViewModel : ReactiveObject, IDisposable
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync(ct);
-
-            // ⚠️ LIKE, not ==. SQLite compares text with = case-sensitively, which is the whole
-            // reason this box needed fixing; LIKE is case-insensitive for ASCII and is what makes
-            // "ytiri" find "Ytiri". A contained match rather than a prefix because the
-            // distinctive word of a corporation name is often not its first.
-            //
-            // No index exists on this table, so this is a scan — but LIMIT stops it early and it
-            // measured between 1 and 28 ms across the categories, which is well inside what a
-            // keystroke can absorb.
-            var hits = await db.UniverseNames.AsNoTracking()
-                .Where(n => n.Category == category && EF.Functions.Like(n.Name, $"%{needle}%"))
-                .OrderBy(n => n.Name)
-                .Take(NameMatchLimit)
-                .Select(n => new { n.EntityId, n.Name })
-                .ToListAsync(ct);
-
-            return hits.Select(h => (object)new SenderOption(h.EntityId, h.Name)).ToList();
+            var hits = await _stores.FindNamesAsync(needle, category, NameMatchLimit, ct);
+            return hits.Select(h => (object)new SenderOption(h.Id, h.Name)).ToList();
         }
         catch (OperationCanceledException) { return []; }
         catch (Exception ex)
@@ -1827,11 +1775,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
     {
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var stores = await db.Stores.AsNoTracking()
-                .Where(s => !s.IsDeleted)
-                .OrderBy(s => s.Name).ToListAsync();
+            var stores = await _stores.ListAsync();
 
             // Offered in the label box below. Loaded here rather than on demand because this list
             // barely changes and the box needs it the moment a store is selected.
@@ -1841,30 +1785,17 @@ public class StoresViewModel : ReactiveObject, IDisposable
 
             // Only characters we hold a token for: a shop's address has to be a mailbox we can
             // read and send from, and one we cannot is a store that silently never answers.
-            var chars = await db.Characters.AsNoTracking()
-                .Where(c => c.RefreshToken != "")
-                .Select(c => new { c.Id, c.Name })
-                .OrderBy(c => c.Name).ToListAsync();
+            var chars = await SignedInCharactersAsync();
 
-            var postings = await db.SalePostings.AsNoTracking()
-                .Select(p => new { p.Id, p.Name }).OrderBy(p => p.Name).ToListAsync();
+            var postings = await _stores.PostingsAsync();
 
             // Who Buy contracts may go to: a character we hold, a corporation we poll, or the
             // alliance of one — see AssigneeOptions.
-            var polledCorps = await db.Corporations.AsNoTracking()
-                .Where(c => c.RefreshToken != "")
-                .Select(c => new { Id = (long)c.Id, c.Name }).OrderBy(c => c.Name).ToListAsync();
-            var corpIds  = polledCorps.Select(c => (int)c.Id).ToList();
-            var allIds   = (await db.Characters.AsNoTracking()
-                    .Where(c => c.AllianceId != null && corpIds.Contains(c.CorporationId))
-                    .Select(c => c.AllianceId!.Value).Distinct().ToListAsync())
-                .Select(a => (long)a).ToList();
-            var allNames = await db.UniverseNames.AsNoTracking()
-                .Where(n => n.Category == "alliance" && allIds.Contains(n.EntityId))
-                .ToDictionaryAsync(n => n.EntityId, n => n.Name);
+            var polledCorps = (await _owners.CorporationsAsync()).Where(c => c.SignedIn).ToList();
+            var alliances   = await _stores.PolledAlliancesAsync();
             var assignees = chars.Select(c => new AssigneeOption(c.Id, "character", c.Name))
                 .Concat(polledCorps.Select(c => new AssigneeOption(c.Id, "corporation", c.Name)))
-                .Concat(allIds.Select(a => new AssigneeOption(a, "alliance", allNames.GetValueOrDefault(a, a.ToString()))))
+                .Concat(alliances.Select(a => new AssigneeOption(a.Id, "alliance", a.Name)))
                 .ToList();
 
             var keepId = SelectedStore?.Id;
@@ -1910,16 +1841,15 @@ public class StoresViewModel : ReactiveObject, IDisposable
     {
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var chars = await db.Characters.AsNoTracking()
-                .Where(c => c.RefreshToken != "")
-                .Select(c => new { c.Id, c.Name })
-                .OrderBy(c => c.Name).ToListAsync();
+            var chars = await SignedInCharactersAsync();
             await Dispatcher.UIThread.InvokeAsync(() =>
                 ListSync.Sync(CharacterOptions, chars.Select(c => new CharacterOption(c.Id, c.Name)).ToList(), c => c.Id));
         }
         catch (Exception ex) { _errorLogger.Log(nameof(StoresViewModel), nameof(RefreshCharacterOptionsAsync), ex); }
     }
+
+    private async Task<List<OwnCharacter>> SignedInCharactersAsync() =>
+        [.. (await _owners.CharactersAsync()).Where(c => c.SignedIn)];
 
     /// <param name="fields">Whether to fill the editable fields from the database as well as the
     /// log, the orders and the status. ⚠️ The half-minute refresh passes false: those fields hold
@@ -1935,140 +1865,22 @@ public class StoresViewModel : ReactiveObject, IDisposable
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var store = await db.Stores.AsNoTracking().FirstOrDefaultAsync(s => s.Id == row.Id);
-            if (store is null) return;
+            if (await _stores.DetailsAsync(row.Id) is not { } details) return;
+            var store = details.Store;
 
             // The stock usage's example items in the store's language, for the usage box.
-            var usageNames = fields ? await StoreMailService.ExampleNamesAsync(db, store.Language) : null;
-
-            var mails = await db.StoreMails.AsNoTracking()
-                .Where(m => m.StoreId == row.Id)
-                .OrderByDescending(m => m.Id)
-                .Take(200)
-                .ToListAsync();
-
-            var senders = await db.StoreSenders.AsNoTracking()
-                .Where(s => s.StoreId == row.Id).OrderBy(s => s.Name).ToListAsync();
-
-            var listings = await StorePostings.ListAsync(db, store);
-
-            // Visits come by the dozen and would push every order off a list of the latest
-            // hundred, so they have an allowance of their own and are merged in by arrival.
-            var webEvents = await db.StoreWebEvents.AsNoTracking()
-                .Where(e => e.StoreId == row.Id && e.Kind != "visit")
-                .OrderByDescending(e => e.Id)
-                .Take(100)
-                .ToListAsync();
-            var webVisits = await db.StoreWebEvents.AsNoTracking()
-                .Where(e => e.StoreId == row.Id && e.Kind == "visit")
-                .OrderByDescending(e => e.Id)
-                .Take(50)
-                .ToListAsync();
-            webEvents = webEvents.Concat(webVisits).OrderByDescending(e => e.Id).ToList();
-
-            // ⚠️ Counted off orders, not off the mail log. A mail says what was asked for; only
-            // the order says what became of it, and an order cancelled in the Order Tracker by
-            // hand never produced a mail at all.
-            // ⚠️ Only StoreId is pushed into SQL. CreatedAt is a DateTimeOffset, which EF cannot
-            // translate against SQLite, so every date decision below happens in memory.
-            var orders = await db.TrackedOrders.AsNoTracking()
-                .Where(o => o.StoreId == row.Id)
-                .ToListAsync();
-
-            // What each web event concerns. An order's lines are only in the payload the site
-            // sent; a cancellation names the app's order, whose item is in the list just read.
-            var webOrderLines = new Dictionary<int, List<SiteOrderLineDto>>();
-            foreach (var e in webEvents.Where(e => e.Kind == "order" && e.Payload.Length > 0))
-            {
-                try
-                {
-                    if (JsonSerializer.Deserialize<SiteEventDto>(e.Payload, WebStoreProtocol.Json) is { Lines.Count: > 0 } ev)
-                        webOrderLines[e.Id] = ev.Lines;
-                }
-                catch (JsonException) { }   // a payload this build cannot read names nothing
-            }
-            var ordersById = orders.ToDictionary(o => o.Id);
-
-            var orderTypeIds = orders.Select(o => o.TypeId)
-                .Concat(webOrderLines.Values.SelectMany(l => l).Select(l => l.TypeId))
-                .Distinct().ToList();
-            var orderTypeNames = await db.SdeTypes.AsNoTracking()
-                .Where(t => orderTypeIds.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
+            var usageNames = fields ? await _stores.UsageNamesAsync(store.Language) : null;
 
             // The order rows name their items in the interface language (OrderSummaryRowVm).
             await SdeNames.EnsureLoadedAsync();
-
-            // ⚠️ By item, not by order reference. A reference is how the mail tool addresses a
-            // conversation — a buyer who asked for three things in one message gets one — and it
-            // is not a unit of anything worth counting. Everything else that summarises this
-            // data, the Order Tracker and the Sales Tracker both, counts items.
-            //
-            // Grouping by it also gave an order with one item delivered and another cancelled
-            // nowhere to go: "all completed" and "all cancelled" were both false, so it fell out
-            // of the counts entirely and a store whose only order was that showed zeroes.
-            var active    = orders.Count(o => o.Status == "pending");
-            var completed = orders.Count(o => o.Status == "completed");
-            var cancelled = orders.Count(o => o.Status == "canceled");
-
-            // ── The last 48 hours ──
-            //
-            // ⚠️ Dates compared in memory, as above. A settled order keeps only the UTC DATE it
-            // settled (CompletedOn), so those two are counted by day: everything settled on or
-            // after the date 48 hours ago, which can reach back up to a day further. The tile's
-            // tooltip says so.
-            var since      = AppClock.UtcNow.AddHours(-48);
-            var sinceDay   = since.UtcDateTime.ToString("yyyy-MM-dd");
-            bool SettledSince(TrackedOrder o) => string.CompareOrdinal(o.CompletedOn ?? "", sinceDay) >= 0;
-            var active48    = orders.Count(o => o.Status == "pending" && o.CreatedAt >= since);
-            var completed48 = orders.Count(o => o.Status == "completed" && SettledSince(o));
-            var cancelled48 = orders.Count(o => o.Status == "canceled" && SettledSince(o));
-
-            // ⚠️ Every inquiry, not the 200 latest messages the log shows: the count used to stop
-            // at whatever the log had loaded.
-            var inquiryTimes = await db.StoreMails.AsNoTracking()
-                .Where(m => m.StoreId == row.Id && m.Direction == "in")
-                .Select(m => m.At)
-                .ToListAsync();
-            var inquiries   = inquiryTimes.Count;
-            var inquiries48 = inquiryTimes.Count(at => at >= since);
-
-            // A visit is a buyer signing in to the site, or coming back after a while away; a
-            // visitor is a buyer, however many times they came.
-            var visits = await db.StoreWebEvents.AsNoTracking()
-                .Where(e => e.StoreId == row.Id && e.Kind == "visit")
-                .Select(e => new { e.BuyerId, e.ReceivedAt })
-                .ToListAsync();
-            var visits48   = visits.Where(v => v.ReceivedAt >= since).ToList();
-            var visitors   = visits.Select(v => v.BuyerId).Distinct().Count();
-            var visitors48 = visits48.Select(v => v.BuyerId).Distinct().Count();
 
             string Last48(int n) => string.Format(SalesText.StatLast48h, n);
 
             // Lines as "Rhea × 1, Ark × 2", in the interface language.
             string Named(int typeId) => SdeNames.Type(typeId,
-                orderTypeNames.GetValueOrDefault(typeId, string.Format(SalesText.TypeNumbered, typeId)));
-            var webItems = new Dictionary<int, string>();
-            foreach (var e in webEvents)
-            {
-                if (webOrderLines.TryGetValue(e.Id, out var lines))
-                    webItems[e.Id] = string.Join(CommonText.ListSeparator,
-                        lines.Select(l => string.Format(SalesText.WebEventItem, Named(l.TypeId), l.Units)));
-                else if (e.Kind == "cancel")
-                {
-                    // By the app's order id; a site from before it sent one is matched by the
-                    // order reference instead, which can name several lines.
-                    List<TrackedOrder> forOrders =
-                        CancelledOrderId(e) is int id && ordersById.TryGetValue(id, out var o) ? [o]
-                        : e.OrderRef.Length > 0 ? orders.Where(x => x.OrderRef == e.OrderRef).ToList()
-                        : [];
-                    if (forOrders.Count > 0)
-                        webItems[e.Id] = string.Join(CommonText.ListSeparator,
-                            forOrders.Select(x => string.Format(SalesText.WebEventItem, Named(x.TypeId), x.Units)));
-                }
-            }
+                details.TypeNames.GetValueOrDefault(typeId, string.Format(SalesText.TypeNumbered, typeId)));
+            var webItems = details.WebEventItems.ToDictionary(e => e.Key, e => string.Join(CommonText.ListSeparator,
+                e.Value.Select(i => string.Format(SalesText.WebEventItem, Named(i.TypeId), i.Units))));
 
             // ⚠️ Built from the same list the "Active items" count above is built from, so the
             // number and the rows behind it cannot drift apart.
@@ -2077,43 +1889,43 @@ public class StoresViewModel : ReactiveObject, IDisposable
             // an order nobody has dated sorts last rather than sorting as blank-is-earliest, and
             // sits together with the others nobody has answered. Every column is click-sortable
             // for any other question.
-            var orderRows = orders
+            var orderRows = details.Orders
                 .Where(o => o.Status == "pending")
                 .OrderBy(o => o.EstimatedDate is { Length: > 0 } ? 0 : 1)
                 .ThenBy(o => o.EstimatedDate, StringComparer.Ordinal)
                 .ThenBy(o => o.CreatedAt)
                 .Select(o => new OrderSummaryRowVm(
-                    o, orderTypeNames.GetValueOrDefault(o.TypeId, "")))
+                    o, details.TypeNames.GetValueOrDefault(o.TypeId, "")))
                 .ToList();
 
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 Mails.Clear();
-                foreach (var m in mails) Mails.Add(new StoreMailRowVm(m));
+                foreach (var m in details.Mails) Mails.Add(new StoreMailRowVm(m));
 
                 Orders.Clear();
                 foreach (var o in orderRows) Orders.Add(o);
 
                 Senders.Clear();
-                foreach (var s in senders) Senders.Add(new StoreSenderRowVm(s));
+                foreach (var s in details.Senders) Senders.Add(new StoreSenderRowVm(s));
 
-                _webEventRows  = webEvents;
+                _webEventRows  = details.WebEvents;
                 _webEventItems = webItems;
                 FillWebEvents();
 
-                StatInquiries = inquiries.ToString("N0");
-                StatActive    = active.ToString("N0");
-                StatCompleted = completed.ToString("N0");
-                StatCancelled = cancelled.ToString("N0");
-                StatVisits    = visits.Count.ToString("N0");
-                StatVisitors  = visitors.ToString("N0");
+                StatInquiries = details.Ever.Inquiries.ToString("N0");
+                StatActive    = details.Ever.Active.ToString("N0");
+                StatCompleted = details.Ever.Completed.ToString("N0");
+                StatCancelled = details.Ever.Cancelled.ToString("N0");
+                StatVisits    = details.Ever.Visits.ToString("N0");
+                StatVisitors  = details.Ever.Visitors.ToString("N0");
 
-                StatInquiries48 = Last48(inquiries48);
-                StatActive48    = Last48(active48);
-                StatCompleted48 = Last48(completed48);
-                StatCancelled48 = Last48(cancelled48);
-                StatVisits48    = Last48(visits48.Count);
-                StatVisitors48  = Last48(visitors48);
+                StatInquiries48 = Last48(details.Last48h.Inquiries);
+                StatActive48    = Last48(details.Last48h.Active);
+                StatCompleted48 = Last48(details.Last48h.Completed);
+                StatCancelled48 = Last48(details.Last48h.Cancelled);
+                StatVisits48    = Last48(details.Last48h.Visits);
+                StatVisitors48  = Last48(details.Last48h.Visitors);
 
                 WebStatusText = DescribeWeb(store);
                 WebHasError   = store.WebEnabled && store.WebLastError.Length > 0;
@@ -2127,7 +1939,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
                     StoreName      = store.Name;
                     StoreCharacter = CharacterOptions.FirstOrDefault(c => c.Id == store.CharacterId);
                     Listings.Clear();
-                    foreach (var l in listings)
+                    foreach (var l in details.Listings)
                         Listings.Add(NewListing(PostingOptions.FirstOrDefault(p => p.Id == l.PostingId), l.Side, l.Title, l.TrackNeed));
                     this.RaisePropertyChanged(nameof(HasBuyListing));
                     _buyAssignee = store.BuyAssigneeId == 0 ? null
@@ -2163,7 +1975,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
                     CustomUsage        = store.CustomUsage.Length > 0
                                        ? store.CustomUsage
                                        : StoreMailService.DefaultUsageForEditing(store, usageNames,
-                                                                                 listings.Any(l => l.IsBuy));
+                                                                                 details.Listings.Any(l => l.IsBuy));
                     _usageIsStock      = store.CustomUsage.Length == 0;
                     MessageHeader      = store.MessageHeader;
                     MessageHeaderColor = store.MessageHeaderColor;
@@ -2234,12 +2046,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var store = await db.Stores.FirstOrDefaultAsync(s => s.Id == row.Id);
-            if (store is null) return;
-
-            apply(store);
-            await db.SaveChangesAsync();
+            if (await _stores.SaveAsync(row.Id, apply) is not { } store) return;
 
             // The list shows the name and whether it is open, so it has to follow — in place, so
             // the row the user is editing stays the row that is selected.
@@ -2258,23 +2065,11 @@ public class StoresViewModel : ReactiveObject, IDisposable
 
     private async Task AddStoreAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        var store = new Store
-        {
-            Name       = SalesText.NewStoreName,
-            CreatedAt  = AppClock.UtcNow,
-            // Closed, with nothing before now to answer. Both are the safe position: a shop is
-            // configured first and opened deliberately.
-            Enabled    = false,
-            ListenFrom = AppClock.UtcNow,
-        };
-        db.Stores.Add(store);
-        await db.SaveChangesAsync();
+        var id = await _stores.AddAsync(SalesText.NewStoreName);
 
         await LoadAsync();
         await Dispatcher.UIThread.InvokeAsync(() =>
-            SelectedStore = Stores.FirstOrDefault(s => s.Id == store.Id));
+            SelectedStore = Stores.FirstOrDefault(s => s.Id == id));
     }
 
     /// <summary>
@@ -2332,23 +2127,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
             if (!confirmed) return;
         }
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        var store = await db.Stores.FirstOrDefaultAsync(s => s.Id == row.Id);
-        if (store is null) return;
-
-        // ⚠️ Hidden, not removed. Orders keep their StoreId for life — they outlive the shop on
-        // purpose — and deleting the row left that id pointing at nothing, so an order could no
-        // longer say which shop took it. The senders and the message log stay for the same
-        // reason: they are the record of what was agreed and with whom.
-        store.IsDeleted = true;
-
-        // Closed as well as hidden. The poll already skips deleted stores, but a shop that is
-        // invisible and still marked open is a state waiting to be misread by the next thing
-        // that queries this table.
-        store.Enabled = false;
-
-        await db.SaveChangesAsync();
+        if (!await _stores.HideAsync(row.Id)) return;
         await LoadAsync();
     }
 
@@ -2361,8 +2140,6 @@ public class StoresViewModel : ReactiveObject, IDisposable
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
             // Resolved to an id now rather than matched by name later. Not because names change
             // — in EVE they cannot, short of a petition — but because a name is not unique
             // across categories and is easy to mistype. An id either matches the sender or does
@@ -2377,7 +2154,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
             var resolved = SenderMatch is { } picked
                         && string.Equals(picked.Name, typed, StringComparison.OrdinalIgnoreCase)
                 ? (picked.Id, picked.Name)
-                : await ResolveAsync(db, typed, kind) ?? await ResolveFromEsiAsync(typed, kind);
+                : await _stores.ResolveAsync(typed, kind);
             if (resolved is null)
             {
                 Status = string.Format(kind switch
@@ -2391,17 +2168,11 @@ public class StoresViewModel : ReactiveObject, IDisposable
 
             var (id, name) = resolved.Value;
 
-            if (await db.StoreSenders.AnyAsync(s => s.StoreId == row.Id && s.EntityId == id))
+            if (!await _stores.AddSenderAsync(row.Id, id, kind, name))
             {
                 Status = string.Format(SalesText.AllowAlreadyListed, name);
                 return;
             }
-
-            db.StoreSenders.Add(new StoreSender
-            {
-                StoreId = row.Id, EntityId = id, EntityType = kind, Name = name,
-            });
-            await db.SaveChangesAsync();
 
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
@@ -2420,67 +2191,8 @@ public class StoresViewModel : ReactiveObject, IDisposable
 
     public async Task RemoveSenderAsync(StoreSenderRowVm sender)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        await db.StoreSenders.Where(s => s.Id == sender.Id).ExecuteDeleteAsync();
+        await _stores.RemoveSenderAsync(sender.Id);
         await LoadSelectedAsync();
-    }
-
-    /// <summary>
-    /// A name to an id, from what the app already knows.
-    ///
-    /// <para>UniverseNames is the app's own cache of every id it has ever resolved, which for a
-    /// corporation or alliance the user deals with is almost always a hit. It is checked before
-    /// anything is asked of ESI.</para>
-    /// </summary>
-    private static async Task<(long Id, string Name)?> ResolveAsync(
-        AppDbContext db, string name, string kind)
-    {
-        // ⚠️ NOT `n.Name == name`. SQLite compares TEXT with = case-sensitively, so "ytiri" found
-        // nothing while "Ytiri" found the corporation — the box appeared to reject a name that
-        // was perfectly correct apart from a capital letter. LIKE with no wildcards is an exact
-        // match that ignores ASCII case, which is what a name box should do.
-        //
-        // ⚠️ Escaped first: a name containing % or _ would otherwise become a pattern and match
-        // something else entirely. EVE allows neither today, but a lookup that silently matches
-        // the wrong entity is not a thing to leave resting on that.
-        var category = kind switch
-        {
-            "corporation" => "corporation",
-            "alliance"    => "alliance",
-            _             => "character",
-        };
-
-        var pattern = name.Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_");
-
-        var hits = await db.UniverseNames.AsNoTracking()
-            .Where(n => n.Category == category && EF.Functions.Like(n.Name, pattern, "\\"))
-            .Select(n => new { n.EntityId, n.Name })
-            .Take(5)
-            .ToListAsync();
-
-        if (hits.Count == 0) return null;
-
-        // An exact-case match wins if there is one; otherwise the single case-insensitive hit.
-        // Two entities differing only in case is not something EVE allows, so more than one hit
-        // means the pattern escaped — and picking arbitrarily between them would be a guess.
-        var exact = hits.FirstOrDefault(h => h.Name == name);
-        if (exact is not null) return (exact.EntityId, exact.Name);
-
-        return hits.Count == 1 ? (hits[0].EntityId, hits[0].Name) : null;
-    }
-
-    /// <summary>
-    /// A name the app has never seen, asked of EVE itself (the public /universe/ids/, exact name,
-    /// any case). The app's own cache only holds who it has met — killmails, contacts, mail — so
-    /// a new buyer's name was "not found" although EVE knew it perfectly well.
-    /// </summary>
-    private async Task<(long Id, string Name)?> ResolveFromEsiAsync(string name, string kind)
-    {
-        if (_esi is null) return null;
-        var category = kind is "corporation" or "alliance" ? kind : "character";
-        var found = await _esi.LookupEntityIdsAsync([name]);
-        var hit = found.FirstOrDefault(f => f.Category == category);
-        return hit.Id == 0 ? null : (hit.Id, hit.Name);
     }
 
     private async Task CheckMailNowAsync()

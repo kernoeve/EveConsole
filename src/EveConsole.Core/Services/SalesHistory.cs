@@ -1,21 +1,39 @@
 using System.Globalization;
 using EveConsole.Data;
 using EveConsole.Models;
-using EveConsole.Services;
 using Microsoft.EntityFrameworkCore;
 using EveConsole.Localization;
 
-namespace EveConsole.ViewModels;
+namespace EveConsole.Services;
 
+/// <summary>One item of a sale: the type, how many, its market group two levels up (the name the
+/// rollups use) and every market group it sits under.</summary>
+public sealed record SalePart(int TypeId, string Name, long Quantity, string MarketGroup, IReadOnlyList<int> MarketGroupPath);
+
+/// <summary>A market sale, or a contract sold for ISK. Names are as the screen shows them.</summary>
+/// <param name="Kind">"Market" or "Contract".</param>
+/// <param name="SaleId">A wallet transaction's id for a market sale, the contract's for the other.</param>
+/// <param name="OwnerIsPersonal">Sold by a corporation that is the user's own.</param>
+/// <param name="LocationIsStation">An NPC station, rather than a player structure.</param>
+/// <param name="Build">What building the lot cost on the day; null when nothing says. Likewise <paramref name="Market"/>.</param>
+/// <param name="Parts">What was sold, the most valuable first: one for a market sale.</param>
+/// <param name="NotForProfit">Marked by the user as such.</param>
+public sealed record Sale(DateTimeOffset When, string Kind, long SaleId, string OwnerType, long OwnerId, bool OwnerIsPersonal, string Owner,
+    long LocationId, bool LocationIsStation, string Location, long BuyerId, EntityKind BuyerKind, string Buyer, string ContractTitle,
+    double Total, double? Build, double? Market, IReadOnlyList<SalePart> Parts, bool NotForProfit);
+
+/// <summary>Every sale, the newest first, and the characters and corporations there are to have made them.</summary>
 public sealed record SalesLoadResult(
-    List<SaleRowVm> Rows,
+    List<Sale> Sales,
     IReadOnlyList<(long Id, string Name)> Chars,
     IReadOnlyList<(long Id, string Name)> Corps);
 
-// Shared sales loader used by the Sales Tracker and the two Sale Listing tools. Lists market
-// sales (wallet transactions) and contract sales (item-exchange contracts sold for ISK), with
-// build/market value pulled from TypePriceSnapshots (nearest day).
-internal static class SalesQuery
+/// <summary>
+/// The user's sales, for the Sales Tracker and the two Sale Listing tools: market sales (wallet
+/// transactions) and contract sales (item-exchange contracts sold for ISK), with build/market value
+/// pulled from TypePriceSnapshots (nearest day).
+/// </summary>
+public sealed class SalesHistory(IDbContextFactory<AppDbContext> dbFactory, CorpActivityService names, AppErrorLogger errorLogger)
 {
     // ⚠️ The two date columns are CAST to TEXT because both queries read them into a string
     // and parse it. On SQLite that was free: dates ARE text there, and the cast is a no-op. On a
@@ -73,33 +91,29 @@ internal static class SalesQuery
              OR (c."OwnerType" = 'corporation' AND c."IssuerCorporationId" = c."OwnerId") )
         """;
 
-    public static async Task<SalesLoadResult> LoadAsync(
-        IDbContextFactory<AppDbContext> dbFactory, CorpActivityService names, AppErrorLogger errorLogger)
+    public async Task<SalesLoadResult> LoadAsync(CancellationToken ct = default)
     {
-        await using var db = await dbFactory.CreateDbContextAsync();
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
 
-        var market    = await db.Database.SqlQueryRaw<MarketSaleDto>(MarketSql).ToListAsync();
-        var contracts = (await db.Database.SqlQueryRaw<ContractSaleDto>(ContractSql).ToListAsync())
+        var market    = await db.Database.SqlQueryRaw<MarketSaleDto>(MarketSql).ToListAsync(ct).ConfigureAwait(false);
+        var contracts = (await db.Database.SqlQueryRaw<ContractSaleDto>(ContractSql).ToListAsync(ct).ConfigureAwait(false))
                         .DistinctBy(c => c.SaleId).ToList();
-        var citems    = await db.Database.SqlQueryRaw<ContractItemDto>(ContractItemSql).ToListAsync();
+        var citems    = await db.Database.SqlQueryRaw<ContractItemDto>(ContractItemSql).ToListAsync(ct).ConfigureAwait(false);
 
         // Item names.
         var typeIds = market.Select(m => m.TypeId).Concat(citems.Select(i => i.TypeId)).Distinct().ToList();
-        var typeNames = await db.SdeTypes.AsNoTracking().Where(t => typeIds.Contains(t.TypeId))
-            .ToDictionaryAsync(t => t.TypeId, t => t.Name);
+        var items   = await db.ItemsAsync(typeIds, ct).ConfigureAwait(false);
 
         // Market group two levels up (item → its group [1 up] → that group's parent [2 up]),
         // e.g. Revelation → Amarr → "Standard Dreadnoughts". Used by the Sales Tracker rollups.
-        var typeMg = await db.SdeTypes.AsNoTracking().Where(t => typeIds.Contains(t.TypeId))
-            .ToDictionaryAsync(t => t.TypeId, t => t.MarketGroupId);
         var mgAll = await db.SdeMarketGroups.AsNoTracking()
-            .ToDictionaryAsync(g => g.MarketGroupId, g => new { g.ParentGroupId, g.Name });
+            .ToDictionaryAsync(g => g.MarketGroupId, g => new { g.ParentGroupId, g.Name }, ct).ConfigureAwait(false);
 
         // ⚠️ The item, market-group and NPC station names on these rows are only ever shown — in the
         // grids, and in the rollups and pies, which group by what the reader sees — so they are put
         // in the interface language here, where the rows are built. The ids travel with them for
         // the links. A player structure keeps the name its owner gave it.
-        await SdeNames.EnsureLoadedAsync();
+        await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
 
         // Which table named the place (IsStation) decides, as it does for the link.
         static string Place(long id, bool isStation, string? name) =>
@@ -107,11 +121,11 @@ internal static class SalesQuery
 
         string GroupTwoUp(int typeId)
         {
-            if (!typeMg.TryGetValue(typeId, out var mgId) || mgId is null) return "—";
-            if (!mgAll.TryGetValue(mgId.Value, out var mg)) return "—";
+            if (items.GetValueOrDefault(typeId)?.MarketGroupId is not { } own) return "—";
+            if (!mgAll.TryGetValue(own, out var mg)) return "—";
             if (mg.ParentGroupId is int pid && mgAll.TryGetValue(pid, out var parent))
                 return SdeNames.MarketGroup(pid, parent.Name);
-            return SdeNames.MarketGroup(mgId.Value, mg.Name);   // item's group is already top-level
+            return SdeNames.MarketGroup(own, mg.Name);   // item's group is already top-level
         }
 
         // Every market group an item sits under, its own first, up to the root: what the item
@@ -121,7 +135,7 @@ internal static class SalesQuery
         {
             if (paths.TryGetValue(typeId, out var known)) return known;
             var path = new List<int>();
-            var at = typeMg.TryGetValue(typeId, out var mgId) ? mgId : null;
+            var at = items.GetValueOrDefault(typeId)?.MarketGroupId;
             // Bounded: the tree is a few levels deep, and a cycle in bad data must not hang the load.
             while (at is int id && path.Count < 16 && !path.Contains(id) && mgAll.TryGetValue(id, out var g))
             {
@@ -134,7 +148,7 @@ internal static class SalesQuery
         // Nearest-day price snapshots for the sold types (resolved in memory — a correlated
         // "nearest date" subquery can't reference the outer sale date in SQLite).
         var snaps = await db.TypePriceSnapshots.AsNoTracking().Where(s => typeIds.Contains(s.TypeId))
-            .Select(s => new { s.TypeId, s.Date, s.BuildCost, s.MarketValue }).ToListAsync();
+            .Select(s => new { s.TypeId, s.Date, s.BuildCost, s.MarketValue }).ToListAsync(ct).ConfigureAwait(false);
 
         // Build and market are resolved separately, each from the days that actually carry that
         // figure. They used to be read off one nearest-by-distance row, so a snapshot with a market
@@ -164,8 +178,8 @@ internal static class SalesQuery
         }
 
         // Owner names + the personal-corp flag.
-        var allChars = await db.Characters.AsNoTracking().Select(c => new { c.Id, c.Name }).ToListAsync();
-        var allCorps = await db.Corporations.AsNoTracking().Select(c => new { c.Id, c.Name, c.IsPersonal }).ToListAsync();
+        var allChars = await db.Characters.AsNoTracking().Select(c => new { c.Id, c.Name }).ToListAsync(ct).ConfigureAwait(false);
+        var allCorps = await db.Corporations.AsNoTracking().Select(c => new { c.Id, c.Name, c.IsPersonal }).ToListAsync(ct).ConfigureAwait(false);
         var charNames    = allChars.ToDictionary(c => (long)c.Id, c => c.Name);
         var corpNames    = allCorps.ToDictionary(c => (long)c.Id, c => c.Name);
         var corpPersonal = allCorps.ToDictionary(c => (long)c.Id, c => c.IsPersonal);
@@ -180,13 +194,15 @@ internal static class SalesQuery
         string OwnerName(long id, string type) => type == "corporation"
             ? (corpNames.TryGetValue(id, out var cn) ? cn : string.Format(SalesText.CorpNumbered, id))
             : (charNames.TryGetValue(id, out var pn) ? pn : string.Format(SalesText.CharNumbered, id));
-        string TypeName(int id) => typeNames.TryGetValue(id, out var n) ? SdeNames.Type(id, n) : string.Format(SalesText.TypeNumbered, id);
+        string TypeName(int id) => items.GetValueOrDefault(id)?.Shown ?? string.Format(SalesText.TypeNumbered, id);
+
+        SalePart Part(int id, long quantity) => new(id, TypeName(id), quantity, GroupTwoUp(id), PathOf(id));
 
         // Buyer names — external players. Resolve from local caches, fall back to ESI once and
         // persist to the shared UniverseNames cache so later loads stay offline.
         var buyerIds = market.Select(m => m.BuyerId)
             .Concat(contracts.Select(c => c.BuyerId)).Where(id => id > 0).Distinct().ToList();
-        var buyerNames = await ResolveBuyersAsync(db, buyerIds, charNames, corpNames, names, errorLogger);
+        var buyerNames = await ResolveBuyersAsync(db, buyerIds, charNames, corpNames, ct).ConfigureAwait(false);
         string BuyerName(long id) => id <= 0 ? "" : (buyerNames.TryGetValue(id, out var n) ? n : id.ToString());
 
         // Which browser page a buyer's name should open. The cached category is authoritative
@@ -195,7 +211,7 @@ internal static class SalesQuery
         // came back from a bulk resolve that did not record a category.
         var buyerCats = await db.UniverseNames.AsNoTracking()
             .Where(u => buyerIds.Contains(u.EntityId) && u.Category != "")
-            .ToDictionaryAsync(u => u.EntityId, u => u.Category);
+            .ToDictionaryAsync(u => u.EntityId, u => u.Category, ct).ConfigureAwait(false);
 
         EntityKind BuyerKind(long id) =>
             buyerCats.TryGetValue(id, out var cat) && cat.Length > 0 ? EntityLinks.KindOf(id, cat)
@@ -203,29 +219,32 @@ internal static class SalesQuery
           : corpNames.ContainsKey(id) ? EntityKind.PlayerCorp
           : EntityLinks.KindOf(id);
 
+        // Rows the user has marked as not for profit. Loaded as a flag rather than filtered out
+        // here, because the Sales Tracker grid can still be asked to show them; every consumer
+        // that reckons profit filters on it.
+        var excluded = (await db.SaleExclusions.AsNoTracking()
+                .Select(x => new { x.Kind, x.SaleId }).ToListAsync(ct).ConfigureAwait(false))
+            .Select(x => (x.Kind, x.SaleId))
+            .ToHashSet();
+
         var itemsByContract = citems.GroupBy(i => i.ContractId).ToDictionary(g => g.Key, g => g.ToList());
-        var rows = new List<SaleRowVm>(market.Count + contracts.Count);
+        var sales = new List<Sale>(market.Count + contracts.Count);
 
         foreach (var m in market)
         {
             if (NotASale(m.OwnerId, m.BuyerId, ours)) continue;
             var (bu, mv) = Snap(m.TypeId, ParseDate(m.DateStr));
-            rows.Add(new SaleRowVm(
-                ParseDate(m.DateStr), "Market", m.OwnerType, m.OwnerId, IsPersonal(m.OwnerId, m.OwnerType),
-                OwnerName(m.OwnerId, m.OwnerType), Place(m.LocationId, m.IsStation > 0, m.Location), BuyerName(m.BuyerId),
-                TypeName(m.TypeId), m.Quantity.ToString("N0"), m.Quantity * m.UnitPrice,
-                bu is double b ? b * m.Quantity : null, mv is double v ? v * m.Quantity : null,
-                m.TypeId, GroupTwoUp(m.TypeId), m.SaleId,
-                m.LocationId, m.IsStation > 0, m.BuyerId, BuyerKind(m.BuyerId))
-            {
-                MarketGroupPath = PathOf(m.TypeId),
-                Parts           = [new SalePart(m.TypeId, TypeName(m.TypeId), m.Quantity, GroupTwoUp(m.TypeId), PathOf(m.TypeId))],
-            });
+            sales.Add(new Sale(
+                ParseDate(m.DateStr), "Market", m.SaleId, m.OwnerType, m.OwnerId, IsPersonal(m.OwnerId, m.OwnerType), OwnerName(m.OwnerId, m.OwnerType),
+                m.LocationId, m.IsStation > 0, Place(m.LocationId, m.IsStation > 0, m.Location),
+                m.BuyerId, BuyerKind(m.BuyerId), BuyerName(m.BuyerId), "",
+                m.Quantity * m.UnitPrice, bu is double b ? b * m.Quantity : null, mv is double v ? v * m.Quantity : null,
+                [Part(m.TypeId, m.Quantity)], excluded.Contains(("Market", m.SaleId))));
         }
 
         // CCP's adjusted prices: the last word on what an item is worth when no snapshot has one.
         var adjusted = await db.EsiAdjustedPrices.AsNoTracking().Where(p => typeIds.Contains(p.TypeId))
-            .ToDictionaryAsync(p => p.TypeId, p => p.AdjustedPrice);
+            .ToDictionaryAsync(p => p.TypeId, p => p.AdjustedPrice, ct).ConfigureAwait(false);
 
         // What one line of a contract is worth, only to decide which item the contract is named
         // after: market value, else build cost, else the adjusted price.
@@ -246,53 +265,50 @@ internal static class SalesQuery
             // rigs went down as a rig sale.
             var its  = itemsByContract.TryGetValue(c.SaleId, out var list)
                 ? list.OrderByDescending(i => Worth(i, when)).ThenBy(i => i.TypeId).ToList() : [];
-            string namesText, units;
-            if (its.Count == 0)      { namesText = SalesText.NoItems; units = ""; }
-            else if (its.Count == 1) { namesText = TypeName(its[0].TypeId); units = its[0].Quantity.ToString("N0"); }
-            else                     { namesText = Plurals.Format(SalesText.ResourceManager, nameof(SalesText.ItemsAndMoreOther), its.Count - 1, TypeName(its[0].TypeId)); units = SalesText.UnitsMultiple; }
             var build = SumOrNull(its.Select(i => Snap(i.TypeId, when).Build is double b ? b * i.Quantity : (double?)null));
             var mkt   = SumOrNull(its.Select(i => Snap(i.TypeId, when).Market is double m ? m * i.Quantity : (double?)null));
-            var firstType = its.Count > 0 ? its[0].TypeId : 0;
-            rows.Add(new SaleRowVm(
-                when, "Contract", c.OwnerType, c.OwnerId, IsPersonal(c.OwnerId, c.OwnerType),
-                OwnerName(c.OwnerId, c.OwnerType), Place(c.LocationId, c.IsStation > 0, c.Location), BuyerName(c.BuyerId),
-                namesText, units, c.Price, build, mkt,
-                firstType, firstType > 0 ? GroupTwoUp(firstType) : "—", c.SaleId,
-                c.LocationId, c.IsStation > 0, c.BuyerId, BuyerKind(c.BuyerId), c.Title ?? "")
-            {
-                ItemHead = its.Count > 1 ? TypeName(its[0].TypeId) : "",
-                ItemMore = Math.Max(0, its.Count - 1),
-                MarketGroupPath = firstType > 0 ? PathOf(firstType) : [],
-                Parts = its.Select(i => new SalePart(i.TypeId, TypeName(i.TypeId), i.Quantity, GroupTwoUp(i.TypeId), PathOf(i.TypeId))).ToList(),
-            });
+            sales.Add(new Sale(
+                when, "Contract", c.SaleId, c.OwnerType, c.OwnerId, IsPersonal(c.OwnerId, c.OwnerType), OwnerName(c.OwnerId, c.OwnerType),
+                c.LocationId, c.IsStation > 0, Place(c.LocationId, c.IsStation > 0, c.Location),
+                c.BuyerId, BuyerKind(c.BuyerId), BuyerName(c.BuyerId), c.Title ?? "",
+                c.Price, build, mkt, [.. its.Select(i => Part(i.TypeId, i.Quantity))], excluded.Contains(("Contract", c.SaleId))));
         }
 
-        // Rows the user has marked as not for profit. Loaded as a flag rather than filtered out
-        // here, because the Sales Tracker grid can still be asked to show them; every consumer
-        // that reckons profit filters on it.
-        var excluded = (await db.SaleExclusions.AsNoTracking()
-                .Select(x => new { x.Kind, x.SaleId }).ToListAsync())
-            .Select(x => (x.Kind, x.SaleId))
-            .ToHashSet();
-
-        if (excluded.Count > 0)
-            foreach (var r in rows)
-                if (excluded.Contains((r.Kind, r.SaleId))) r.NotForProfit = true;
-
         return new SalesLoadResult(
-            rows.OrderByDescending(r => r.WhenSort).ToList(),
+            sales.OrderByDescending(x => x.When.UtcTicks).ToList(),
             allChars.Select(c => ((long)c.Id, c.Name)).ToList(),
             allCorps.Select(c => ((long)c.Id, c.Name)).ToList());
     }
 
-    private static async Task<Dictionary<long, string>> ResolveBuyersAsync(
-        AppDbContext db, List<long> ids, Dictionary<long, string> chars, Dictionary<long, string> corps,
-        CorpActivityService names, AppErrorLogger errorLogger)
+    /// <summary>Marks sales as not for profit, or takes the mark off, by their kind and id.</summary>
+    public async Task SetNotForProfitAsync(IReadOnlyCollection<(string Kind, long SaleId)> sales, bool notForProfit, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+
+        foreach (var (kind, saleId) in sales)
+        {
+            if (notForProfit)
+            {
+                // INSERT OR IGNORE: marking something already marked is not an error, and
+                // a selection can legitimately contain a mix.
+                await db.Database.ExecuteSqlAsync(
+                    $"""INSERT INTO "SaleExclusions" ("Kind","SaleId","MarkedAt") VALUES ({kind},{saleId},{AppClock.UtcNow}) ON CONFLICT DO NOTHING""", ct).ConfigureAwait(false);
+            }
+            else
+            {
+                await db.Database.ExecuteSqlAsync(
+                    $"""DELETE FROM "SaleExclusions" WHERE "Kind" = {kind} AND "SaleId" = {saleId}""", ct).ConfigureAwait(false);
+            }
+        }
+    }
+
+    private async Task<Dictionary<long, string>> ResolveBuyersAsync(
+        AppDbContext db, List<long> ids, Dictionary<long, string> chars, Dictionary<long, string> corps, CancellationToken ct)
     {
         var resolvedNames = new Dictionary<long, string>();
         if (ids.Count == 0) return resolvedNames;
 
-        foreach (var u in await db.UniverseNames.AsNoTracking().Where(u => ids.Contains(u.EntityId)).ToListAsync())
+        foreach (var u in await db.UniverseNames.AsNoTracking().Where(u => ids.Contains(u.EntityId)).ToListAsync(ct).ConfigureAwait(false))
             resolvedNames[u.EntityId] = u.Name;
         foreach (var id in ids)
             if (!resolvedNames.ContainsKey(id) && chars.TryGetValue(id, out var cn)) resolvedNames[id] = cn;
@@ -304,24 +320,23 @@ internal static class SalesQuery
 
         try
         {
-            var resolved = await names.ResolveNamesAsync(missing);
+            var resolved = await names.ResolveNamesAsync(missing, ct).ConfigureAwait(false);
             foreach (var kv in resolved)
             {
                 resolvedNames[kv.Key] = kv.Value;
                 // INSERT OR IGNORE: the Sales Tracker and Sale Listing tools (and their refresh
-                // timers) run SalesQuery concurrently, so two loads can resolve the same buyer at
+                // timers) load concurrently, so two loads can resolve the same buyer at
                 // once — a plain Add + SaveChanges then races on the unique EntityId. This makes the
                 // shared-cache write idempotent and race-safe.
                 await db.Database.ExecuteSqlAsync(
-                    $"INSERT INTO \"UniverseNames\" (\"EntityId\", \"Name\", \"Category\") VALUES ({kv.Key}, {kv.Value}, '') ON CONFLICT DO NOTHING");
+                    $"INSERT INTO \"UniverseNames\" (\"EntityId\", \"Name\", \"Category\") VALUES ({kv.Key}, {kv.Value}, '') ON CONFLICT DO NOTHING", ct).ConfigureAwait(false);
             }
         }
-        catch (Exception ex) { errorLogger.Log("SalesQuery", "ResolveBuyers", ex); }
+        catch (Exception ex) { errorLogger.Log(nameof(SalesHistory), "ResolveBuyers", ex); }
 
         return resolvedNames;
     }
 
-    // Sum of the present values; null only when every item lacked a snapshot.
     /// <summary>
     /// Whether ISK moving from <paramref name="buyer"/> to <paramref name="seller"/> is only the
     /// user paying themselves: the same party on both sides, or both sides <paramref name="ours"/>
@@ -335,6 +350,7 @@ internal static class SalesQuery
     internal static bool NotASale(long seller, long buyer, IReadOnlySet<long> ours) =>
         buyer > 0 && (buyer == seller || (ours.Contains(seller) && ours.Contains(buyer)));
 
+    // Sum of the present values; null only when every item lacked a snapshot.
     private static double? SumOrNull(IEnumerable<double?> values)
     {
         double sum = 0; var any = false;
@@ -345,9 +361,6 @@ internal static class SalesQuery
     private static DateTimeOffset ParseDate(string s) =>
         DateTimeOffset.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var d)
             ? d : DateTimeOffset.MinValue;
-
-    private static DateTime ParseDay(string s) =>
-        DateTime.TryParse(s, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d.Date : DateTime.MinValue;
 
     private sealed class MarketSaleDto
     {
