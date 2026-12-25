@@ -2313,7 +2313,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 Name           = "ISK",
                 LabelsPaint    = ChartPaint.AccentLabels,
                 SeparatorsPaint = ChartPaint.Separators,
-                Labeler        = v => FormatIsk(v),
+                Labeler        = v => IskText.Axis(v),
                 Position       = LiveChartsCore.Measure.AxisPosition.Start,
             },
             new Axis
@@ -2483,18 +2483,10 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 Name            = "ISK",
                 LabelsPaint     = ChartPaint.AccentLabels,
                 SeparatorsPaint = ChartPaint.Separators,
-                Labeler         = v => FormatIsk(v),
+                Labeler         = v => IskText.Axis(v),
             }
         ];
     }
-
-    private static string FormatIsk(double v) => v switch
-    {
-        >= 1_000_000_000 => $"{v / 1_000_000_000:N1}B",
-        >= 1_000_000     => $"{v / 1_000_000:N1}M",
-        >= 1_000         => $"{v / 1_000:N1}K",
-        _                => $"{v:N0}",
-    };
 
     private async Task LoadItemAsync(int typeId)
     {
@@ -2565,7 +2557,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                     };
                     if (raw > 0)
                     {
-                        marketValueText  = FormatIsk(raw);
+                        marketValueText  = IskText.Price(raw);
                         marketValueLabel = string.Format(AssetsText.MarketValueWithPriceType, MarketPriceType.Label(defaults.AssetValuePriceType));
                     }
                 }
@@ -2575,7 +2567,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             var buildCost = await db.BuildCosts.AsNoTracking()
                 .FirstOrDefaultAsync(b => b.TypeId == typeId, ct);
             string buildCostText = buildCost is { TotalCost: > 0 }
-                ? FormatIsk((double)buildCost.TotalCost)
+                ? IskText.Price((double)buildCost.TotalCost)
                 : "";
             bool hasBuildCost = buildCost != null;
 
@@ -2586,7 +2578,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 var copy = await new ProductionCalculatorService(_dbFactory).CopyRunPricesAsync([typeId], ct);
                 if (copy.TryGetValue(typeId, out var run) && run.Build is > 0m)
                 {
-                    buildCostText = string.Format(AssetsText.IskPerRun, FormatIsk((double)run.Build.Value));
+                    buildCostText = string.Format(AssetsText.IskPerRun, IskText.Price((double)run.Build.Value));
                     hasBuildCost  = true;
                 }
             }
@@ -2595,7 +2587,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             var reprVal = await db.ReprocessingItemValues.AsNoTracking()
                 .FirstOrDefaultAsync(v => v.TypeId == typeId, ct);
             string reprValueText = reprVal is { Value: > 0 }
-                ? FormatIsk(reprVal.Value)
+                ? IskText.Price(reprVal.Value)
                 : "";
 
             // The description in the interface language, where the SDE has it: one row, read as the

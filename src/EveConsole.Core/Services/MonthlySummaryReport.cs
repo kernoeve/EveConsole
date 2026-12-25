@@ -57,7 +57,7 @@ public static class MonthlySummaryReport
         // ISK line: value, signed absolute change, and the same change as a percentage.
         void Isk(string label, decimal cur, decimal prev, string? color = null, bool total = false) =>
             lines.Add(new SummaryLine(
-                label, FormatIsk(cur), SignedIsk(cur - prev), Pct(cur, prev),
+                label, IskText.Short(cur), SignedIsk(cur - prev), Pct(cur, prev),
                 ValueColor: color ?? "#ccccdd", IsTotal: total));
 
         void Count(string label, long cur, long prev, string? color = null) =>
@@ -270,18 +270,8 @@ public static class MonthlySummaryReport
     private static string Pct(long current, long previous) => Pct((decimal)current, previous);
 
     private static string SignedIsk(decimal delta) =>
-        delta == 0m ? "—" : $"{(delta > 0 ? "+" : "-")}{FormatIsk(Math.Abs(delta))}";
+        delta == 0m ? "—" : $"{(delta > 0 ? "+" : "-")}{IskText.Short(Math.Abs(delta))}";
 
     private static string SignedCount(long delta) =>
         delta == 0 ? "—" : $"{(delta > 0 ? "+" : "-")}{Math.Abs(delta):N0}";
-
-    private static string FormatIsk(decimal value)
-    {
-        var v   = (double)value;
-        var abs = Math.Abs(v);
-        if (abs >= 1_000_000_000) return $"{v / 1_000_000_000:F2}B";
-        if (abs >= 1_000_000)     return $"{v / 1_000_000:F2}M";
-        if (abs >= 1_000)         return $"{v / 1_000:F1}K";
-        return $"{v:N0}";
-    }
 }

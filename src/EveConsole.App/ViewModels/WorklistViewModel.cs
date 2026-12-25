@@ -187,7 +187,7 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
 
             string Total(IReadOnlyList<WorklistStopLine> lines, string format) => lines.Count == 0 ? ""
                 : string.Format(format, M3(lines.Sum(l => l.Volume)) is { Length: > 0 } m ? m : "0 m³",
-                                StationNeedRowVm.Isk(lines.Sum(l => l.Value)));
+                                IskText.Short(lines.Sum(l => l.Value)));
             var totals = string.Join("     ", new[]
             {
                 Total(st.DropOff, WorklistText.HaulStopDropTotal),
@@ -204,7 +204,7 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
                     qty:    l.Quantity.ToString("N0"),
                     other:  string.Format(pickUp ? WorklistText.HaulStopFor : WorklistText.HaulStopFrom, Short(l.OtherName)),
                     volume: M3(l.Volume),
-                    value:  l.Value > 0 ? StationNeedRowVm.Isk(l.Value) : ""));
+                    value:  l.Value > 0 ? IskText.Short(l.Value) : ""));
 
             foreach (var l in st.DropOff) Line(l, pickUp: false);
             foreach (var l in st.PickUp)  Line(l, pickUp: true);
@@ -726,7 +726,7 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
     /// <para>Blank rather than zero when unpriced. Science jobs are the case that matters: a
     /// blueprint copy has no stored value per ME level, so the honest answer is nothing at all
     /// rather than a confident 0 ISK.</para></summary>
-    public string ValueText => IsChild ? _childValue : _item.Value > 0 ? StationNeedRowVm.Isk(_item.Value) : "";
+    public string ValueText => IsChild ? _childValue : _item.Value > 0 ? IskText.Short(_item.Value) : "";
 
     /// <summary>
     /// Everything the row knows that is not worth a line of its own, gathered for one tooltip.
@@ -1848,7 +1848,7 @@ public sealed class StationNeedRowVm : ReactiveObject, IExpandableRow, IFamilyRo
     // Priced and sized on the shortfall, so the columns answer "what does closing this cost, and
     // what does it take to carry" rather than restating stock already sitting there.
     public double ShortValueRaw  => n.ShortfallValue;
-    public string ShortValue     => n.Shortfall > 0 ? Isk(n.ShortfallValue) : "";
+    public string ShortValue     => n.Shortfall > 0 ? IskText.Short(n.ShortfallValue) : "";
     public double ShortVolumeRaw => n.ShortfallVolume;
     public string ShortVolume    => n.Shortfall > 0 ? $"{n.ShortfallVolume:N0} m³" : "";
 
@@ -1868,15 +1868,6 @@ public sealed class StationNeedRowVm : ReactiveObject, IExpandableRow, IFamilyRo
     public string StnLevels => Some(n.StationLevels);
 
     private static string Some(long v) => v > 0 ? v.ToString("N0") : "";
-
-    internal static string Isk(double v) => v switch
-    {
-        >= 1_000_000_000_000 => $"{v / 1_000_000_000_000:N2}T",
-        >= 1_000_000_000     => $"{v / 1_000_000_000:N2}B",
-        >= 1_000_000         => $"{v / 1_000_000:N1}M",
-        >= 1_000             => $"{v / 1_000:N0}k",
-        _                    => v.ToString("N0"),
-    };
 }
 
 /// <summary>

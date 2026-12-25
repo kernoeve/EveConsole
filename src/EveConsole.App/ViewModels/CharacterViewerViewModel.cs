@@ -36,16 +36,16 @@ public sealed class CharacterSummaryRowVm(EveConsole.Services.CharacterSummaryRo
     public string HomeStation => r.HomeStation;
 
     public double PodValueRaw => r.PodValue;
-    public string PodValue    => Isk(r.PodValue);
+    public string PodValue    => IskText.Short(r.PodValue);
 
     public long   TotalSpRaw  => r.TotalSp;
     public string TotalSp     => r.TotalSp.ToString("N0");
 
     public decimal IskRaw     => r.Isk;
-    public string  Isk_       => Isk((double)r.Isk);
+    public string  Isk_       => IskText.Short((double)r.Isk);
 
     public double AssetValueRaw => r.AssetValue;
-    public string AssetValue    => Isk(r.AssetValue);
+    public string AssetValue    => IskText.Short(r.AssetValue);
 
     /// <summary>Sorted on time remaining, which is what "is this queue about to run dry" asks.
     /// An empty queue sorts as if it ended long ago, so it lands at the urgent end.</summary>
@@ -93,15 +93,6 @@ public sealed class CharacterSummaryRowVm(EveConsole.Services.CharacterSummaryRo
         free <= 0                ? Palette.Bad
         : total > 0 && free * 2 > total ? Palette.Good
         : Palette.Warn;
-
-    private static string Isk(double v) => v switch
-    {
-        >= 1_000_000_000_000 => $"{v / 1_000_000_000_000:N2}T",
-        >= 1_000_000_000     => $"{v / 1_000_000_000:N2}B",
-        >= 1_000_000         => $"{v / 1_000_000:N1}M",
-        >= 1_000             => $"{v / 1_000:N0}k",
-        _                    => v.ToString("N0"),
-    };
 
     private static string Span(TimeSpan t) => t.TotalSeconds <= 0 ? CharactersText.SpanDone
         : t.TotalDays >= 1 ? string.Format(CharactersText.SpanDays, t.TotalDays)

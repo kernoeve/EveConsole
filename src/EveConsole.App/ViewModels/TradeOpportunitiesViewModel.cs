@@ -40,30 +40,22 @@ public class TradeRow
     /// what it costs to build: 0.25 is 25 %.</summary>
     public double Margin => BestSell > 0 ? ProfitPerUnit / BestSell : 0;
 
-    public string BestSellDisplay    => FormatIsk(BestSell);
+    public string BestSellDisplay    => IskText.Exact(BestSell);
     public string MarginDisplay      => $"{Margin * 100:N1}%";
-    public string DestPriceDisplay   => FormatIsk(DestPrice);
-    public string ProfitUnitDisplay  => FormatIsk(ProfitPerUnit);
-    public string ProfitM3Display    => FormatIsk(ProfitPerM3);
+    public string DestPriceDisplay   => IskText.Exact(DestPrice);
+    public string ProfitUnitDisplay  => IskText.Exact(ProfitPerUnit);
+    public string ProfitM3Display    => IskText.Exact(ProfitPerM3);
     public string QuantityDisplay    => $"{Quantity:N0}";
     public string TotalVolumeDisplay => $"{TotalVolume:N1}";
-    public string TotalCostDisplay   => FormatIsk(TotalCost);
-    public string TotalProfitDisplay => FormatIsk(TotalProfit);
+    public string TotalCostDisplay   => IskText.Exact(TotalCost);
+    public string TotalProfitDisplay => IskText.Exact(TotalProfit);
     public string DestUnitVol30dDisplay => $"{DestUnitVol30d:N0}";
-    public string DestIskVol30dDisplay  => FormatIsk(DestIskVol30d);
+    public string DestIskVol30dDisplay  => IskText.Exact(DestIskVol30d);
 
     /// <summary>Single-click opens the Item Browser. Double-clicking the row still routes
     /// through the tool's own RequestItemNavigation, which keeps the trade context.</summary>
     public bool HasItemLink => TypeId > 0 && TypeName.Length > 0;
     public void OpenItem() => EntityNavigator.Instance.Item(TypeId);
-
-    private static string FormatIsk(double v) => v switch
-    {
-        >= 1_000_000_000_000 => $"{v / 1_000_000_000_000:N2}T",
-        >= 1_000_000_000     => $"{v / 1_000_000_000:N2}B",
-        >= 1_000_000         => $"{v / 1_000_000:N2}M",
-        _                    => $"{v:N2}",
-    };
 }
 
 public class TradeOpportunitiesViewModel : ReactiveObject
@@ -422,8 +414,8 @@ public class TradeOpportunitiesViewModel : ReactiveObject
             if (list.Count > 0)
             {
                 SummaryVolume  = cargoM3 is { } hold ? $"{totalVol:N1} / {hold:N0} m³" : $"{totalVol:N1} m³";
-                SummaryCost    = FormatIsk(totalCost);
-                SummaryProfit  = FormatIsk(totalProfit);
+                SummaryCost    = IskText.Exact(totalCost);
+                SummaryProfit  = IskText.Exact(totalProfit);
                 HasSummary     = true;
                 StatusText     = Plurals.Format(MarketText.ResourceManager,
                                      nameof(MarketText.StatusItemTypesLoadedOther), list.Count, totalVol);
@@ -610,14 +602,6 @@ public class TradeOpportunitiesViewModel : ReactiveObject
     }
 
     // ── Formatting ────────────────────────────────────────────────────────────
-
-    private static string FormatIsk(double v) => v switch
-    {
-        >= 1_000_000_000_000 => $"{v / 1_000_000_000_000:N2}T",
-        >= 1_000_000_000     => $"{v / 1_000_000_000:N2}B",
-        >= 1_000_000         => $"{v / 1_000_000:N2}M",
-        _                    => $"{v:N2}",
-    };
 
     // ── SQL ───────────────────────────────────────────────────────────────────
 

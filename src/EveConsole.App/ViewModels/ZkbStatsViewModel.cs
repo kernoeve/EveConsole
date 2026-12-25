@@ -136,7 +136,7 @@ public class ZkbStatsVm : ReactiveObject
                      Efficiency(p.ShipsDestroyed, p.ShipsLost));
         Points = new(Count(p.PointsDestroyed), RankOf(r?.PointsDestroyed), Count(p.PointsLost), RankOf(r?.PointsLost),
                      Efficiency(p.PointsDestroyed, p.PointsLost));
-        Isk    = new(ShortIsk(p.IskDestroyed), RankOf(r?.IskDestroyed),    ShortIsk(p.IskLost), RankOf(r?.IskLost),
+        Isk    = new(IskText.Short(p.IskDestroyed), RankOf(r?.IskDestroyed),    IskText.Short(p.IskLost), RankOf(r?.IskLost),
                      Efficiency(p.IskDestroyed, p.IskLost));
 
         RankText   = r?.Overall is long overall ? string.Format(CorpText.ZkbRankOverall, overall) : "";
@@ -161,14 +161,4 @@ public class ZkbStatsVm : ReactiveObject
     /// <summary>Destroyed as a share of both, zKillboard's "Eff. %". A dash when there is neither.</summary>
     private static string Efficiency(double destroyed, double lost) =>
         destroyed + lost > 0 ? $"{100 * destroyed / (destroyed + lost):0.0}%" : "—";
-
-    /// <summary>ISK in the short form zKillboard uses: 1.49T, 2.23B.</summary>
-    internal static string ShortIsk(double v) => Math.Abs(v) switch
-    {
-        >= 1e12 => $"{v / 1e12:0.##}T",
-        >= 1e9  => $"{v / 1e9:0.##}B",
-        >= 1e6  => $"{v / 1e6:0.##}M",
-        >= 1e3  => $"{v / 1e3:0.#}K",
-        _       => $"{v:N0}",
-    };
 }

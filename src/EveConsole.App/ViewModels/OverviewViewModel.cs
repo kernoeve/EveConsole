@@ -1080,9 +1080,9 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                 }
             }
             MktSellCount = mktSellCnt.ToString("N0");
-            MktSellIsk   = FormatIsk(mktSellTotal);
+            MktSellIsk   = IskText.Short(mktSellTotal);
             MktBuyCount  = mktBuyCnt.ToString("N0");
-            MktBuyIsk    = FormatIsk(mktBuyTotal);
+            MktBuyIsk    = IskText.Short(mktBuyTotal);
 
             // ── Active market orders ───────────────────────────────────────────
             Step(OverviewText.StepMarketOrders);
@@ -1104,9 +1104,9 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                 else       { sellOrderCnt++; sellOrderIsk += price * vol; }
             }
             SellOrderCount = sellOrderCnt.ToString("N0");
-            SellOrderIsk   = FormatIsk(sellOrderIsk);
+            SellOrderIsk   = IskText.Short(sellOrderIsk);
             BuyOrderCount  = buyOrderCnt.ToString("N0");
-            BuyOrderIsk    = FormatIsk(buyOrderIsk);
+            BuyOrderIsk    = IskText.Short(buyOrderIsk);
 
             // ── Contracts ─────────────────────────────────────────────────────
             Step(OverviewText.StepContracts);
@@ -1412,7 +1412,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             HasPersonalKills = false;
             this.RaisePropertyChanged(nameof(NoPersonalKills));
             PersonalKillCount = PersonalLossCount = "0";
-            PersonalKillIsk = PersonalLossIsk = CorpActivityViewModel.FormatIskStatic(0m);
+            PersonalKillIsk = PersonalLossIsk = IskText.Short(0m);
             return;
         }
 
@@ -1424,8 +1424,8 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         int losses = rows.Count(r => r.IsLoss);
         PersonalKillCount = kills.ToString("N0");
         PersonalLossCount = losses.ToString("N0");
-        PersonalKillIsk   = CorpActivityViewModel.FormatIskStatic(rows.Where(r => !r.IsLoss).Sum(r => r.IskValue));
-        PersonalLossIsk   = CorpActivityViewModel.FormatIskStatic(rows.Where(r => r.IsLoss).Sum(r => r.IskValue));
+        PersonalKillIsk   = IskText.Short(rows.Where(r => !r.IsLoss).Sum(r => r.IskValue));
+        PersonalLossIsk   = IskText.Short(rows.Where(r => r.IsLoss).Sum(r => r.IskValue));
 
         // If the set of killmails is unchanged since the last refresh, keep the existing rows
         // (and their already-loaded images) instead of rebuilding + re-downloading every 60s.
@@ -1638,7 +1638,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                 DataLabelsPaint       = null,
                 AnimationsSpeed       = TimeSpan.Zero,
                 EasingFunction        = null,
-                ToolTipLabelFormatter = cp => $"{c.Name}: {FormatIsk((decimal)cp.Coordinate.PrimaryValue)}",
+                ToolTipLabelFormatter = cp => $"{c.Name}: {IskText.Short((decimal)cp.Coordinate.PrimaryValue)}",
             };
 
         var inc = cats.Where(c => c.IsIncome).ToList();
@@ -1651,8 +1651,8 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
 
         var incomeTotal  = inc.Sum(c => c.Amount);
         var expenseTotal = exp.Sum(c => c.Amount);
-        IncomeTotalText  = incomeTotal  > 0 ? FormatIsk(incomeTotal)  : "";
-        ExpenseTotalText = expenseTotal > 0 ? FormatIsk(expenseTotal) : "";
+        IncomeTotalText  = incomeTotal  > 0 ? IskText.Short(incomeTotal)  : "";
+        ExpenseTotalText = expenseTotal > 0 ? IskText.Short(expenseTotal) : "";
     }
 
     private async Task EvaluateAlertsAsync(List<long> charIds)
@@ -2299,12 +2299,4 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     /// <summary>A counted phrase, in the form <paramref name="n"/> needs. The family is named by
     /// its Other entry, as <see cref="Plurals"/> names them.</summary>
     private static string Counted(string family, long n) => Plurals.Format(OverviewText.ResourceManager, family, n);
-
-    private static string FormatIsk(decimal v) => v switch
-    {
-        >= 1_000_000_000m => $"{v / 1_000_000_000m:N2}B",
-        >= 1_000_000m     => $"{v / 1_000_000m:N2}M",
-        >= 1_000m         => $"{v / 1_000m:N1}K",
-        _                 => $"{v:N0}",
-    };
 }

@@ -143,7 +143,7 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
     [
         new Axis
         {
-            Labeler         = FormatIskAxis,
+            Labeler         = IskText.Axis,
             TextSize        = 11,
             MinLimit        = 0,
             LabelsPaint     = ChartPaint.Labels,
@@ -359,8 +359,8 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
 
         YAxes[0].MinLimit = _autoRange && !_isLogScale ? null : (double?)0;
         YAxes[0].Labeler  = _isLogScale
-            ? v => FormatIskAxis(Math.Pow(10, v))
-            : FormatIskAxis;
+            ? v => IskText.Axis(Math.Pow(10, v))
+            : IskText.Axis;
 
         bool log = _isLogScale;
         Series =
@@ -414,34 +414,17 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
             return;
         }
         CurrentDate       = string.Format(FinanceText.AsOfDate, row.Date);
-        CurrentTotal      = FormatIskKpi(row.Total);
-        CurrentAssets     = FormatIskKpi(row.Assets);
-        CurrentIndustry   = FormatIskKpi(row.Industry);
-        CurrentWallet     = FormatIskKpi(row.Wallet);
-        CurrentSellOrders = FormatIskKpi(row.SellOrders);
-        CurrentBuyEscrow  = FormatIskKpi(row.BuyEscrow);
-        CurrentCollateral = FormatIskKpi(row.Collateral);
-        CurrentContracts  = FormatIskKpi(row.Contracts);
+        CurrentTotal      = IskText.Exact(row.Total);
+        CurrentAssets     = IskText.Exact(row.Assets);
+        CurrentIndustry   = IskText.Exact(row.Industry);
+        CurrentWallet     = IskText.Exact(row.Wallet);
+        CurrentSellOrders = IskText.Exact(row.SellOrders);
+        CurrentBuyEscrow  = IskText.Exact(row.BuyEscrow);
+        CurrentCollateral = IskText.Exact(row.Collateral);
+        CurrentContracts  = IskText.Exact(row.Contracts);
     }
 
     // ── Formatting ────────────────────────────────────────────────────────────
-
-    private static string FormatIskAxis(double v) => v switch
-    {
-        >= 1_000_000_000_000 => $"{v / 1_000_000_000_000:F1}T",
-        >= 1_000_000_000     => $"{v / 1_000_000_000:F1}B",
-        >= 1_000_000         => $"{v / 1_000_000:F1}M",
-        >= 1_000             => $"{v / 1_000:F1}K",
-        _                    => $"{v:F0}",
-    };
-
-    private static string FormatIskKpi(double v) => v switch
-    {
-        >= 1_000_000_000_000 => $"{v / 1_000_000_000_000:N2}T",
-        >= 1_000_000_000     => $"{v / 1_000_000_000:N2}B",
-        >= 1_000_000         => $"{v / 1_000_000:N2}M",
-        _                    => $"{v:N2}",
-    };
 
     private static string FormatIskFull(double v) => $"{v:N2}";
 

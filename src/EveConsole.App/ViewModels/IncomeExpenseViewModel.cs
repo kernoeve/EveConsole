@@ -125,7 +125,7 @@ public class IncomeExpenseViewModel : ReactiveObject, IDisposable
     [
         new Axis
         {
-            Labeler         = FormatIskAxis,
+            Labeler         = IskText.Axis,
             TextSize        = 11,
             LabelsPaint     = ChartPaint.Labels,
             SeparatorsPaint = ChartPaint.Separators,
@@ -262,17 +262,4 @@ public class IncomeExpenseViewModel : ReactiveObject, IDisposable
             LineSmoothness = 0.2,
             YToolTipLabelFormatter = p => $"{name}: {p.Coordinate.PrimaryValue:N0} ISK",
         };
-
-    private static string FormatIskAxis(double v)
-    {
-        var a = Math.Abs(v);
-        return a switch
-        {
-            >= 1_000_000_000_000 => $"{v / 1_000_000_000_000:F1}T",
-            >= 1_000_000_000     => $"{v / 1_000_000_000:F1}B",
-            >= 1_000_000         => $"{v / 1_000_000:F1}M",
-            >= 1_000             => $"{v / 1_000:F1}K",
-            _                    => $"{v:F0}",
-        };
-    }
 }
