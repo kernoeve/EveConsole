@@ -52,10 +52,117 @@ public class SdeViewModel : ReactiveObject
 
     public string StatusText      { get => _statusText;      private set => this.RaiseAndSetIfChanged(ref _statusText,      value); }
     public double Fraction        { get => _fraction;        private set => this.RaiseAndSetIfChanged(ref _fraction,        value); }
-    public bool   IsBusy          { get => _isBusy;          private set => this.RaiseAndSetIfChanged(ref _isBusy,          value); }
+    public bool   IsBusy          { get => _isBusy;          private set { this.RaiseAndSetIfChanged(ref _isBusy, value); Work(); } }
     public string LoadedBuild     { get => _loadedBuild;     private set => this.RaiseAndSetIfChanged(ref _loadedBuild,     value); }
     public string LatestBuild     { get => _latestBuild;     private set => this.RaiseAndSetIfChanged(ref _latestBuild,     value); }
     public bool   UpdateAvailable { get => _updateAvailable; private set => this.RaiseAndSetIfChanged(ref _updateAvailable, value); }
+
+    // ── What the other clients of the database are doing ───────────────────
+    //
+    // Several PCs share one database, so an update offered here may be applied there. Read when one of them
+    // says something changed, and every minute besides: a signal is not repeated for a client that missed
+    // it, and one that crashed half way never sends its last.
+
+    private int     _latestNumber;
+    private string? _runningOn;
+
+    /// <summary>An SDE import is running into this database, here or on another PC.</summary>
+    public bool IsUpdating => IsBusy || _runningOn is not null;
+
+    /// <summary>One is running that this screen did not start, so it has no progress to show for it.</summary>
+    public bool   IsUpdatingElsewhere => !IsBusy && _runningOn is not null;
+    public string UpdatingText        => string.Format(SettingsText.SdeUpdatingOn, _runningOn ?? Environment.MachineName);
+
+    private bool _autoApply;
+    private int  _savingAutoApply;
+
+    /// <summary>
+    /// Whether the client doing the background work imports a new SDE by itself (<see cref="SdeAutoUpdateService"/>).
+    /// One answer for every client of the database. None of them offers the update while it is on.
+    /// </summary>
+    public bool AutoApply
+    {
+        get => _autoApply;
+        set
+        {
+            if (value == _autoApply) return;
+            this.RaiseAndSetIfChanged(ref _autoApply, value);
+            Work();
+            _ = SaveAutoApplyAsync(value);
+        }
+    }
+
+    private async Task SaveAutoApplyAsync(bool value)
+    {
+        // ⚠️ A read already on its way would bring the old value back and untick the box.
+        Interlocked.Increment(ref _savingAutoApply);
+        try
+        {
+            await _prefs.SetBoolAsync(SdeAutoUpdateService.PrefKey, value);
+        }
+        catch (Exception ex) { _errors.Log("SdeImport", "saving whether updates apply themselves", ex); }
+        finally { Interlocked.Decrement(ref _savingAutoApply); }
+        await SdeImportGate.AnnounceAsync();
+    }
+
+    /// <summary>Works out what to offer from what is known: the builds, the setting, and whether one is running.</summary>
+    private void Work()
+    {
+        // ⚠️ Older than, not different from: another PC may have imported a build newer than the newest this one
+        // has heard of, and that is no reason to offer it an update.
+        var behind = _sdeChecked && (_loadedBuildNumber == 0 || _loadedBuildNumber < _latestNumber);
+        UpdateAvailable = behind && !AutoApply && !IsUpdating;
+
+        this.RaisePropertyChanged(nameof(IsUpdating));
+        this.RaisePropertyChanged(nameof(IsUpdatingElsewhere));
+        this.RaisePropertyChanged(nameof(UpdatingText));
+        this.RaisePropertyChanged(nameof(SdeUpToDate));
+    }
+
+    private bool _reading, _readAgain;
+
+    /// <summary>Reads the database's state again. On the UI thread; one at a time, and once more if asked meanwhile.</summary>
+    private async Task ReadStateAsync()
+    {
+        if (_reading) { _readAgain = true; return; }
+        _reading = true;
+        try
+        {
+            do
+            {
+                _readAgain = false;
+                var saving  = Volatile.Read(ref _savingAutoApply) > 0;
+                var auto    = await Task.Run(() => _prefs.ReadFreshAsync(SdeAutoUpdateService.PrefKey)) == "1";
+                var running = await Task.Run(() => SdeImportGate.RunningOnAsync());
+
+                if (!saving && Volatile.Read(ref _savingAutoApply) == 0 && auto != _autoApply)
+                {
+                    _autoApply = auto;
+                    this.RaisePropertyChanged(nameof(AutoApply));
+                }
+
+                // ⚠️ The build before the running flag comes off: the other way round an update just applied
+                // on another PC is offered here for as long as the read takes.
+                await LoadStoredBuildAsync();
+                await LoadHoboInfoAsync();
+                _runningOn = running;
+                Work();
+
+                if (_sdeChecked && _loadedBuildNumber > _latestNumber) await CheckLatestAsync();
+            }
+            while (_readAgain);
+        }
+        catch (Exception ex)
+        {
+            // Said once, not every minute the server is away; the app says that elsewhere.
+            if (!_readFailed) _errors.Log("SdeImport", "reading whether an update is running", ex);
+            _readFailed = true;
+            return;
+        }
+        finally { _reading = false; }
+        _readFailed = false;
+    }
+    private bool _readFailed;
 
     private string _hoboLatest = SettingsText.SdeChecking;
     private bool   _hoboUpdateAvailable;
@@ -85,7 +192,7 @@ public class SdeViewModel : ReactiveObject
     /// shows neither state.</para>
     /// </summary>
     private bool _sdeChecked;
-    public bool SdeUpToDate => _sdeChecked && !UpdateAvailable && _loadedBuildNumber > 0;
+    public bool SdeUpToDate => _sdeChecked && !IsUpdating && _loadedBuildNumber > 0 && _loadedBuildNumber >= _latestNumber;
 
     // ── Hoboleaks state ───────────────────────────────────────────────────
     private string _hoboStatusText  = SettingsText.SdeHoboNotImported;
@@ -102,13 +209,19 @@ public class SdeViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> RefreshSdeCommand  { get; }
     public ReactiveCommand<Unit, Unit> RefreshHoboCommand { get; }
 
-    public SdeViewModel(SdeImportService sde, HoboImportService hobo, AppDbContext db)
+    private readonly AppPreferencesService _prefs;
+    private readonly AppErrorLogger        _errors;
+
+    public SdeViewModel(SdeImportService sde, HoboImportService hobo, AppDbContext db, AppPreferencesService prefs, AppErrorLogger errors)
     {
+        _prefs     = prefs;
+        _errors    = errors;
+        _autoApply = prefs.GetBool(SdeAutoUpdateService.PrefKey);
         _sde  = sde;
         _hobo = hobo;
         _db   = db;
 
-        var canRunSde  = this.WhenAnyValue(x => x.IsBusy,     busy => !busy);
+        var canRunSde  = this.WhenAnyValue(x => x.IsUpdating, busy => !busy);
         var canRunHobo = this.WhenAnyValue(x => x.HoboIsBusy, busy => !busy);
 
         RefreshSdeCommand = ReactiveCommand.CreateFromTask(RunImportAsync, canRunSde);
@@ -132,7 +245,12 @@ public class SdeViewModel : ReactiveObject
     {
         try
         {
-            await LoadStoredBuildAsync();
+            SdeImportGate.Changed += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = ReadStateAsync());
+            Observable.Interval(TimeSpan.FromMinutes(1))
+                .ObserveOnUi("Sde.State")
+                .Subscribe(tick => _ = ReadStateAsync());
+
+            await ReadStateAsync();
             await LoadHoboInfoAsync();
 
             await CheckLatestAsync();
@@ -157,7 +275,7 @@ public class SdeViewModel : ReactiveObject
         }
     }
 
-    private async Task CheckLatestAsync()
+    internal async Task CheckLatestAsync()
     {
         try
         {
@@ -166,12 +284,12 @@ public class SdeViewModel : ReactiveObject
 
             LatestBuild = FormatBuild(latest.BuildNumber, latest.ReleaseDate);
 
-            var stored = await ReadAsync(db => db.SdeBuildInfos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1, CancellationToken.None));
-            UpdateAvailable = stored is null || stored.BuildNumber != latest.BuildNumber;
+            await LoadStoredBuildAsync();
 
-            // Only here, where a real build number came back and was compared against ours.
-            _sdeChecked = true;
-            this.RaisePropertyChanged(nameof(SdeUpToDate));
+            // Only here, where a real build number came back to compare against ours.
+            _latestNumber = latest.BuildNumber;
+            _sdeChecked   = true;
+            Work();
         }
         catch (Exception ex)
         {
@@ -220,6 +338,9 @@ public class SdeViewModel : ReactiveObject
             : FormatBuild(info.BuildNumber, info.ReleaseDate);
 
         _loadedBuildNumber = info?.BuildNumber ?? 0;
+
+        // What the line says until an import has something to say, and wrong beside a loaded build.
+        if (info is not null && StatusText == SettingsText.SdeNotLoaded) StatusText = "";
         this.RaisePropertyChanged(nameof(SdeShortText));
     }
 
@@ -296,8 +417,13 @@ public class SdeViewModel : ReactiveObject
                 : string.Format(SettingsText.SdeImportCompleteWarnings, warnings.Count))
                 + NamesStored(_sde.LastNamesByLanguage);
             Fraction        = 1;
-            UpdateAvailable = false;
             await LoadStoredBuildAsync();
+        }
+        catch (SdeImportRunningException ex)
+        {
+            // Started on another PC in the moment before this one was.
+            StatusText = ex.Message;
+            Fraction   = 0;
         }
         catch (SdeCompatibilityException ex)
         {

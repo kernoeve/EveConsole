@@ -808,4 +808,7 @@ Inicia un cliente {1} que pueda ejecutarlos, o desactiva esto: quita "neverRunBa
   <data name="NavIntel" xml:space="preserve">
     <value>Inteligencia</value>
   </data>
+  <data name="SdeUpdating" xml:space="preserve">
+    <value>actualizando…</value>
+  </data>
 </root>

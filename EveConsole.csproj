@@ -37,6 +37,8 @@
     <InternalsVisibleTo Include="ServicesCheck" />
     <!-- The Linux desktop check reads made-up pactl lists, and chains X error handlers as Avalonia's and ours do. -->
     <InternalsVisibleTo Include="LinuxDesktopCheck" />
+    <!-- The SDE import check runs the automatic update's look, and the screen's, without waiting an hour for each. -->
+    <InternalsVisibleTo Include="SdeImportCheck" />
   </ItemGroup>
 
   <!--

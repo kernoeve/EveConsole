@@ -4225,4 +4225,13 @@ EVE Console сразу перезапустится, потому что баз�
   <data name="GraphicsModeDxgi" xml:space="preserve">
     <value>Цепочка буферов DXGI</value>
   </data>
+  <data name="SdeUpdatingOn" xml:space="preserve">
+    <value>Обновляет EVE Console на {0}.</value>
+  </data>
+  <data name="SdeAutoApply" xml:space="preserve">
+    <value>Применять новые версии SDE и данные Hoboleaks автоматически</value>
+  </data>
+  <data name="SdeAutoApplyNote" xml:space="preserve">
+    <value>Их применяет та EVE Console, что выполняет фоновую работу, даже без открытого окна, и ни одна не спрашивает. Если выключено, спрашивают все, пока одна не начнёт обновление. Обновление программы, которому снова нужна SDE, импортирует её в любом случае.</value>
+  </data>
 </root>

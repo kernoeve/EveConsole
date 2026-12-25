@@ -403,6 +403,12 @@
                 <TextBlock Text="{Binding SdeVm.StatusText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
                 <Button Content="{x:Static loc:SettingsText.UpdateSde}" Command="{Binding SdeVm.RefreshSdeCommand}" Padding="14 4" HorizontalAlignment="Left"
                         ToolTip.Tip="{x:Static loc:SettingsText.TipDownloadAndImportThe}" />
+                <TextBlock Text="{Binding SdeVm.UpdatingText}" IsVisible="{Binding SdeVm.IsUpdatingElsewhere}"
+                           FontSize="11" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" />
+                <CheckBox IsChecked="{Binding SdeVm.AutoApply, Mode=TwoWay}" Content="{x:Static loc:SettingsText.SdeAutoApply}"
+                          FontSize="11" Margin="0 6 0 0" />
+                <TextBlock Text="{x:Static loc:SettingsText.SdeAutoApplyNote}" FontSize="11"
+                           Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" />
               </StackPanel>
             </Grid>
           </Border>

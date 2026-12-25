@@ -11,6 +11,18 @@ public partial class SdeUpdateDialog : Window
     public SdeUpdateDialog()
     {
         InitializeComponent();
+
+        // The question answers itself when the update is applied, or started, on another PC sharing the
+        // database, or when somebody has it apply by itself: then there is nothing left to ask.
+        Opened += (_, _) =>
+        {
+            if (DataContext is not SdeViewModel vm) return;
+            var watch = vm.WhenAnyValue(x => x.UpdateAvailable, x => x.HoboIsBusy, (available, hobo) => !available && !hobo)
+                .Where(nothingToAsk => nothingToAsk)
+                .ObserveOn(RxApp.MainThreadScheduler)
+                .Subscribe(_ => { if (PromptPanel.IsVisible) Close(); });
+            Closed += (_, _) => watch.Dispose();
+        };
     }
 
     private void OnUpdateNow(object? sender, RoutedEventArgs e)

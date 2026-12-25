@@ -1013,4 +1013,8 @@ Start a {1} client that may run them, or turn this off: remove "neverRunBackgrou
     <value>Intel</value>
     <comment>Navigation item and tab title for the Intel tool: live intel by system, the feed, and pastes.</comment>
   </data>
+  <data name="SdeUpdating" xml:space="preserve">
+    <value>updating…</value>
+    <comment>Title bar, after the SDE's build number: an import is running, here or on another PC.</comment>
+  </data>
 </root>

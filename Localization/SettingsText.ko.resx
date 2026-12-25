@@ -4216,4 +4216,13 @@ SQLite 데이터베이스는 읽기만 하고 변경하지 않습니다. 데이�
   <data name="GraphicsModeDxgi" xml:space="preserve">
     <value>DXGI 스왑 체인</value>
   </data>
+  <data name="SdeUpdatingOn" xml:space="preserve">
+    <value>{0}의 EVE Console이 업데이트하고 있습니다.</value>
+  </data>
+  <data name="SdeAutoApply" xml:space="preserve">
+    <value>새 SDE 버전과 Hoboleaks 데이터를 자동으로 적용</value>
+  </data>
+  <data name="SdeAutoApplyNote" xml:space="preserve">
+    <value>백그라운드 작업을 담당하는 EVE Console이 창이 열려 있지 않아도 적용하며, 어느 클라이언트도 묻지 않습니다. 끄면 하나가 업데이트를 시작할 때까지 모든 클라이언트가 묻습니다. SDE가 다시 필요한 업그레이드는 어느 쪽이든 가져옵니다.</value>
+  </data>
 </root>

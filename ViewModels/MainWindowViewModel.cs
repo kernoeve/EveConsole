@@ -1885,7 +1885,7 @@ public class MainWindowViewModel : ReactiveObject
         StartupTrace.Step("new CharacterVm");
         CharacterVm       = new CharacterViewModel(auth, esi, dbFactory.CreateDbContext(), errorLogger);
         StartupTrace.Step("new SdeVm");
-        SdeVm             = new SdeViewModel(sdeService, hoboService, dbFactory.CreateDbContext());
+        SdeVm             = new SdeViewModel(sdeService, hoboService, dbFactory.CreateDbContext(), appPrefs, errorLogger);
 
         // Not awaited: the engine name is right immediately, and only the hover detail is late.
         _ = LoadDbEngineTipAsync();
@@ -1925,9 +1925,9 @@ public class MainWindowViewModel : ReactiveObject
         var fittingsService = new FittingsService(esi);
         StartupTrace.Step("new FittingVm");
         FittingVm         = new FittingViewModel(dbFactory, fittingsService, CharacterVm.Characters, esi);
-        // When an SDE import finishes — by hand, or the one a schema change starts by itself — the
+        // When an SDE import finishes — by hand, by itself, or on another PC sharing the database — the
         // fitting tool reads the new game data; one that loaded during the import gets its second try.
-        SdeVm.WhenAnyValue(x => x.IsBusy).Skip(1).Where(busy => !busy)
+        SdeVm.WhenAnyValue(x => x.IsUpdating).Skip(1).Where(busy => !busy)
             .Subscribe(idle => { foreach (var fitting in AllOf(FittingVm)) _ = fitting.ReloadGameDataAsync(); });
         StartupTrace.Step("new MarketLevelVm");
         MarketLevelVm     = new MarketLevelViewModel(marketLevelService, dbFactory, fittingsService,

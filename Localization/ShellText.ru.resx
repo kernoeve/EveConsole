@@ -820,4 +820,7 @@ PID: {2}
   <data name="NavIntel" xml:space="preserve">
     <value>Разведка</value>
   </data>
+  <data name="SdeUpdating" xml:space="preserve">
+    <value>обновляется…</value>
+  </data>
 </root>

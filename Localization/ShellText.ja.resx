@@ -802,4 +802,7 @@ PID：{2}
   <data name="NavIntel" xml:space="preserve">
     <value>インテル</value>
   </data>
+  <data name="SdeUpdating" xml:space="preserve">
+    <value>更新中…</value>
+  </data>
 </root>

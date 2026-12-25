@@ -808,4 +808,7 @@ Starte einen Client {1}, der sie ausführen darf, oder schalte dies ab: Entferne
   <data name="NavIntel" xml:space="preserve">
     <value>Intel</value>
   </data>
+  <data name="SdeUpdating" xml:space="preserve">
+    <value>wird aktualisiert…</value>
+  </data>
 </root>

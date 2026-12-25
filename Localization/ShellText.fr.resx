@@ -808,4 +808,7 @@ Démarrez un client {1} autorisé à les exécuter, ou désactivez ce réglage :
   <data name="NavIntel" xml:space="preserve">
     <value>Renseignements</value>
   </data>
+  <data name="SdeUpdating" xml:space="preserve">
+    <value>mise à jour…</value>
+  </data>
 </root>

@@ -4216,4 +4216,13 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   <data name="GraphicsModeDxgi" xml:space="preserve">
     <value>DXGI 交换链</value>
   </data>
+  <data name="SdeUpdatingOn" xml:space="preserve">
+    <value>{0} 上的 EVE Console 正在更新。</value>
+  </data>
+  <data name="SdeAutoApply" xml:space="preserve">
+    <value>自动应用新的 SDE 版本和 Hoboleaks 数据</value>
+  </data>
+  <data name="SdeAutoApplyNote" xml:space="preserve">
+    <value>由负责后台工作的 EVE Console 应用，即使没有打开窗口，且所有客户端都不会询问。关闭时，所有客户端都会询问，直到其中一个开始更新。需要重新导入 SDE 的升级在两种情况下都会导入。</value>
+  </data>
 </root>

@@ -1356,6 +1356,7 @@ public class App : Application
                     if (activity.TryApplySignal(payload)) return;
                     if (OwnerList.TryApplySignal(payload)) return;
                     if (SdeNames.TryApplySignal(payload)) return;
+                    if (SdeImportGate.TryApplySignal(payload)) return;
                     if (Services.GetRequiredService<EveConsole.Services.Jabber.JabberService>().TryApplySignal(payload)) return;
                     if (Services.GetRequiredService<EveConsole.Services.Irc.IrcService>().TryApplySignal(payload)) return;
                     if (Services.GetRequiredService<IntelService>().TryApplySignal(payload)) return;
@@ -1446,6 +1447,11 @@ public class App : Application
             // Linked characters from the connectors the user set up, if any. Reads the connector list every
             // half hour and does nothing more until one is connected.
             Start("connector",          () => Services.GetRequiredService<EveConsole.Services.Connector.ConnectorService>().Start());
+
+            // A new SDE applied without asking, when Settings says so; and the refill after an upgrade that
+            // added SDE columns, where no main window is there to run it.
+            Start("SDE updates",        () => Services.GetRequiredService<SdeAutoUpdateService>().Start(
+                AppRuntime.IsHeadless && SdeSchemaGrew, AppRuntime.IsHeadless && HoboSchemaGrew));
 
             // Links pending orders to stock, jobs and the contracts that deliver them.
             Start("order fulfilment",   () => Services.GetRequiredService<OrderFulfilmentService>().Start());
@@ -1539,6 +1545,7 @@ public class App : Application
                 Halt("name backfill",       Services.GetRequiredService<EntityNameBackfillService>(), s => s.StopAsync()),
                 Halt("map stats polling",   Services.GetRequiredService<MapStatsPollingService>(),    s => s.StopAsync()),
                 Halt("EVE-Scout",           Services.GetRequiredService<EveScoutService>(),           s => s.StopAsync()),
+                Halt("SDE updates",         Services.GetRequiredService<SdeAutoUpdateService>(),     s => s.StopAsync()),
                 Halt("connector",           Services.GetRequiredService<EveConsole.Services.Connector.ConnectorService>(), s => s.StopAsync()),
                 Halt("order fulfilment",    Services.GetRequiredService<OrderFulfilmentService>(),    s => s.StopAsync()),
                 Halt("store mail",          Services.GetRequiredService<StoreMailService>(),          s => s.StopAsync()),
@@ -1799,6 +1806,7 @@ public class App : Application
         services.AddSingleton<EsiAuthService>();
         services.AddSingleton<SdeImportService>();
         services.AddSingleton<HoboImportService>();
+        services.AddSingleton<SdeAutoUpdateService>();
         services.AddSingleton<ApiActivityLog>();
         services.AddSingleton<AppErrorLogger>();
 

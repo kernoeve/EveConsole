@@ -4219,4 +4219,13 @@ L'application va redémarrer.</value>
   <data name="GraphicsModeDxgi" xml:space="preserve">
     <value>Chaîne d'échange DXGI</value>
   </data>
+  <data name="SdeUpdatingOn" xml:space="preserve">
+    <value>Mise à jour en cours par EVE Console sur {0}.</value>
+  </data>
+  <data name="SdeAutoApply" xml:space="preserve">
+    <value>Appliquer automatiquement les nouvelles versions du SDE et les données Hoboleaks</value>
+  </data>
+  <data name="SdeAutoApplyNote" xml:space="preserve">
+    <value>L'EVE Console qui effectue le travail en arrière-plan les applique, même sans fenêtre ouverte, et aucune ne pose la question. Si l'option est désactivée, toutes la posent jusqu'à ce que l'une lance la mise à jour. Une mise à niveau qui a de nouveau besoin du SDE l'importe dans tous les cas.</value>
+  </data>
 </root>
