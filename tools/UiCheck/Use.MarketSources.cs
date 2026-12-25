@@ -26,7 +26,8 @@ static partial class Use
         var pricing = s.GetRequiredService<MarketPricingService>();
         var afterRefresh = pricing.AfterRefresh;
         pricing.AfterRefresh = null;
-        var vm = new MarketSettingsViewModel(Ui.Db, pricing, s.GetRequiredService<EsiClient>(),
+        var vm = new MarketSettingsViewModel(s.GetRequiredService<MarketSources>(), s.GetRequiredService<GameData>(),
+            s.GetRequiredService<IndyParkStore>(), pricing, s.GetRequiredService<EsiClient>(),
             Ui.Vm.CharacterVm.Characters, s.GetService<BuildCostService>(), s.GetService<AppPreferencesService>());
         var markupBefore = 0m;
         try

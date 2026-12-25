@@ -6,6 +6,14 @@ using ReactiveUI;
 
 namespace EveConsole.Services;
 
+/// <summary>An LP store offer of one item, and what it comes to.</summary>
+/// <param name="Corporation">Whose store, by its English name; null when the game's data has none.</param>
+/// <param name="LpHeld">The most LP one of the user's characters has with that corporation.</param>
+/// <param name="Required">What the offer takes besides LP and ISK. A null name is one the game's data lacks.</param>
+/// <param name="IskPerLp">Null when something in it has no price.</param>
+public sealed record ItemLpOffer(LpStoreOffer Offer, string? Corporation, int LpHeld,
+    List<(int TypeId, string? Name, long Quantity)> Required, double? IskPerLp);
+
 /// <summary>
 /// Works out what a loyalty point is worth, per corporation.
 ///
@@ -49,6 +57,97 @@ public class LpValueService(IDbContextFactory<AppDbContext> dbFactory, AppErrorL
         double result      = (unitValue.Value - costPerUnit) / lpPerUnit;
 
         return double.IsNaN(result) || double.IsInfinity(result) ? null : result;
+    }
+
+    /// <summary>Every corporation's offer of an item: which corporation you have LP with decides the one that matters.</summary>
+    public async Task<List<ItemLpOffer>> OffersOfItemAsync(int typeId, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var offers = await db.EsiLpStoreOffers.AsNoTracking()
+            .Where(o => o.TypeId == typeId)
+            .ToListAsync(ct).ConfigureAwait(false);
+        if (offers.Count == 0) return [];
+
+        var corpIds  = offers.Select(o => o.CorporationId).Distinct().ToList();
+        var offerIds = offers.Select(o => o.OfferId).Distinct().ToList();
+
+        // Both halves of the key. Offer ids repeat across corporations, so matching on
+        // the id alone would attach another store's required items to this offer.
+        var reqs = await db.EsiLpStoreOfferItems.AsNoTracking()
+            .Where(i => offerIds.Contains(i.OfferId) && corpIds.Contains(i.CorporationId))
+            .ToListAsync(ct).ConfigureAwait(false);
+
+        var corpNames = await db.SdeNpcCorporations.AsNoTracking()
+            .Where(c => corpIds.Contains(c.CorporationId))
+            .ToDictionaryAsync(c => c.CorporationId, c => c.Name, ct).ConfigureAwait(false);
+        var reqTypeIds = reqs.Select(i => i.TypeId).Distinct().ToList();
+        var reqNames   = await db.TypeNamesAsync(reqTypeIds, ct).ConfigureAwait(false);
+
+        // LP the logged-in characters actually hold with each corporation, so the list
+        // can say whether an offer is reachable rather than only what it costs.
+        var lpHeld = (await db.EsiLoyaltyPoints.AsNoTracking()
+                .Where(l => corpIds.Contains(l.CorporationId))
+                .ToListAsync(ct).ConfigureAwait(false))
+            .GroupBy(l => l.CorporationId)
+            .ToDictionary(g => g.Key, g => g.Max(l => l.Points));
+
+        // Prices for the ISK/LP estimate: the item itself and everything an offer also
+        // consumes. Same asset-value configuration the corporation averages use, so a
+        // row here and the tool's average are the same measurement.
+        var settings  = await db.MarketDefaultSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Id == 1, ct).ConfigureAwait(false);
+        var priceType = settings?.AssetValuePriceType ?? "Midpoint";
+        var priceIds  = reqTypeIds.Append(typeId).Distinct().ToList();
+
+        var market = new Dictionary<int, double>();
+        if (settings?.AssetValueConfigId is { } cfg)
+            foreach (var p in await db.MarketItemPrices.AsNoTracking()
+                         .Where(p => p.ConfigId == cfg && priceIds.Contains(p.TypeId))
+                         .Select(p => new { p.TypeId, p.BuyPrice, p.SellPrice, p.Midpoint })
+                         .ToListAsync(ct).ConfigureAwait(false))
+            {
+                double v = priceType switch { "Buy" => p.BuyPrice, "Sell" => p.SellPrice, _ => p.Midpoint };
+                if (v > 0) market[p.TypeId] = v;
+            }
+
+        // Not used when Settings → Market says not to use contract prices in place of market ones.
+        var contractRule = await ContractPricing.RuleAsync(db, ct).ConfigureAwait(false);
+        var contractPx = !contractRule.InPlaceOfMarket ? []
+            : (await db.ContractPrices.AsNoTracking()
+                .Where(c => priceIds.Contains(c.TypeId)).ToListAsync(ct).ConfigureAwait(false))
+            .Select(cp => new { cp.TypeId, Price = ContractPricing.EffectivePrice(cp, contractRule) })
+            .Where(x => x.Price is > 0m)
+            .ToDictionary(x => x.TypeId, x => (double)x.Price!.Value);
+
+        // Blueprint copies trade by contract, never on the market, so their price is in
+        // ContractBpcPrices — per run, per ME. Lowest ME, since LP store blueprints are
+        // unresearched. Without this every BPC offer showed no estimate at all.
+        var bpcPx = (await db.ContractBpcPrices.AsNoTracking()
+                .Where(b => priceIds.Contains(b.TypeId)).ToListAsync(ct).ConfigureAwait(false))
+            .Select(b => new { b.TypeId, b.Me, Price = ContractPricing.EffectivePerRun(b, contractRule) })
+            .Where(x => x.Price is > 0m)
+            .GroupBy(x => x.TypeId)
+            .ToDictionary(g => g.Key, g => (double)g.OrderBy(x => x.Me).First().Price!.Value);
+
+        double? ValueOf(int id) =>
+            market.TryGetValue(id, out var m) ? m
+            : contractPx.TryGetValue(id, out var c) ? c
+            : bpcPx.TryGetValue(id, out var b) ? b
+            : null;
+
+        var unitValue = ValueOf(typeId);
+
+        return [.. offers.Select(o =>
+        {
+            var mine = reqs.Where(i => i.OfferId == o.OfferId && i.CorporationId == o.CorporationId).ToList();
+
+            // One unpriced required item makes the whole estimate wrong rather than
+            // approximate, so there is none instead.
+            var values = mine.Select(i => ValueOf(i.TypeId) * i.Quantity).ToList();
+            return new ItemLpOffer(o, corpNames.GetValueOrDefault(o.CorporationId), lpHeld.GetValueOrDefault(o.CorporationId),
+                [.. mine.Select(i => (i.TypeId, reqNames.GetValueOrDefault(i.TypeId), (long)i.Quantity))],
+                values.Contains(null) ? null
+                    : IskPerLp(unitValue, o.IskCost, o.Quantity, o.LpCost, values.Sum(v => v!.Value)));
+        })];
     }
 
     /// <summary>

@@ -1,17 +1,17 @@
 using System.Collections.ObjectModel;
 using System.Reactive.Linq;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
-using Microsoft.EntityFrameworkCore;
+using EveConsole.Services;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
 
 public class PriceHistorySettingsViewModel : ReactiveObject
 {
-    private readonly AppDbContext _db;
+    private readonly MarketHistoryService _history;
+    private readonly GameData             _game;
 
     public ObservableCollection<PriceHistoryRegion> ConfiguredRegions { get; } = [];
 
@@ -32,9 +32,10 @@ public class PriceHistorySettingsViewModel : ReactiveObject
     public ReactiveCommand<System.Reactive.Unit, System.Reactive.Unit> AddCommand    { get; }
     public ReactiveCommand<PriceHistoryRegion, System.Reactive.Unit>   RemoveCommand { get; }
 
-    public PriceHistorySettingsViewModel(AppDbContext db)
+    public PriceHistorySettingsViewModel(MarketHistoryService history, GameData game)
     {
-        _db = db;
+        _history = history;
+        _game    = game;
 
         var canAdd = this.WhenAnyValue(x => x.SelectedNewRegion)
                          .Select(r => r is not null);
@@ -48,22 +49,12 @@ public class PriceHistorySettingsViewModel : ReactiveObject
     {
         // Both lists by the name shown, so they wait for the interface language's names first.
         await SdeNames.EnsureLoadedAsync();
-        var all = (await _db.SdeRegions.AsNoTracking()
-                .Where(r => !r.IsWormhole)
-                .Select(r => new SdeRegionOption(r.RegionId, r.Name))
-                .ToListAsync())
+        var all = (await _game.KnownSpaceRegionNamesAsync())
+            .Select(r => new SdeRegionOption(r.Key, r.Value))
             .OrderBy(r => r.DisplayName, StringComparer.CurrentCulture)
             .ToList();
 
-        // Fallback seed (startup normally does this): The Forge and Domain.
-        if (!await _db.PriceHistoryRegions.AnyAsync())
-        {
-            _db.PriceHistoryRegions.Add(new PriceHistoryRegion { RegionId = 10000002, RegionName = "The Forge" });
-            _db.PriceHistoryRegions.Add(new PriceHistoryRegion { RegionId = 10000043, RegionName = "Domain" });
-            await _db.SaveChangesAsync();
-        }
-
-        var configured = await _db.PriceHistoryRegions.ToListAsync();
+        var configured = await _history.RegionsOrFirstAsync();
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -81,17 +72,14 @@ public class PriceHistorySettingsViewModel : ReactiveObject
         var entry = new PriceHistoryRegion
             { RegionId = SelectedNewRegion.RegionId, RegionName = SelectedNewRegion.Name };
 
-        _db.PriceHistoryRegions.Add(entry);
-        await _db.SaveChangesAsync();
+        await _history.AddRegionsAsync(entry);
 
         ConfiguredRegions.Add(entry);
     }
 
     private async Task RemoveRegionAsync(PriceHistoryRegion region)
     {
-        _db.PriceHistoryRegions.Remove(
-            _db.PriceHistoryRegions.Local.First(r => r.RegionId == region.RegionId));
-        await _db.SaveChangesAsync();
+        await _history.RemoveRegionAsync(region.RegionId);
 
         ConfiguredRegions.Remove(region);
     }
