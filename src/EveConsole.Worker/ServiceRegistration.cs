@@ -566,6 +566,7 @@ public static class ServiceRegistration
         services.AddSingleton<CourierCargoStore>();
         services.AddSingleton<TrackedOrderStore>();
         services.AddSingleton<SalesHistory>();
+        services.AddSingleton<StoreDirectory>();
         services.AddSingleton<InvLevelCollectionTransfer>();
         services.AddSingleton<EveConsole.Services.Fitting.FittingWorkshop>();
         services.AddSingleton<FittingsService>();
