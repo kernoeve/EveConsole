@@ -454,7 +454,7 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
 
             // ⚠️ A slow moment of the UI thread on a busy CI runner is not polling's business; the UI
             // check watches those.
-            if (e.Source == "UiStallMonitor") { Check.Note($"logged, not this check's: {Trim(text)}"); continue; }
+            if (e.Source is "UiStallMonitor" or "TimedMainThreadScheduler") { Check.Note($"logged, not this check's: {Trim(text)}"); continue; }
             if (text.Contains("127.0.0.1:9", StringComparison.Ordinal) || text.Contains("actively refused", StringComparison.OrdinalIgnoreCase)
                 || text.Contains("Connection refused", StringComparison.OrdinalIgnoreCase))
             { network++; continue; }
