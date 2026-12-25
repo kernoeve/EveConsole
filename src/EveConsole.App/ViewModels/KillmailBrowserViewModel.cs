@@ -625,7 +625,7 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable, IOpensSyste
         _filterFrom = AppClock.UtcDateTime.Date.AddDays(-30);
         _filterThru = _defaultThru = AppClock.UtcDateTime.Date;
 
-        _ = LoadAsync();
+        _firstLoad = LoadAsync();
     }
 
     /// <summary>New kills stored while the app runs.</summary>
@@ -804,8 +804,13 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable, IOpensSyste
     /// <summary>
     /// Show a kill that arrived from somewhere else — an entity viewer, the map, corp activity.
     /// </summary>
+    private readonly Task _firstLoad;
+
     private async Task SelectByIdAsync(int killMailId)
     {
+        // Opened on a kill: the list is still coming, and would land on top of what is picked here.
+        await _firstLoad;
+
         var row = KillmailRows.FirstOrDefault(r => r.KillMailId == killMailId);
         if (row is not null) { SelectedKillmail = row; return; }
 

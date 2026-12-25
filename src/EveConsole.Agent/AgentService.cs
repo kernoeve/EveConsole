@@ -70,7 +70,7 @@ public sealed class AgentService : ReactiveObject
     public Action<string>?                             SelectCharacterCallback { get; set; }
 
     // (tab, marketSource, historyRegion) -> status message. Set by MainWindow.
-    public Func<string?, string?, string?, string>?    ConfigureItemBrowserCallback { get; set; }
+    public Func<string?, string?, string?, Task<string>>? ConfigureItemBrowserCallback { get; set; }
 
     // Tab screenshot callback: (tabName) → (pngBytes, description). Set by MainWindow.
     public Func<string, Task<(byte[]? image, string description)>>? CaptureTabCallback { get; set; }
@@ -505,7 +505,7 @@ public sealed class AgentService : ReactiveObject
                 (id, name) => NavigateItemCallback?.Invoke(id, name)),
             new ConfigureItemBrowserTool(
                 (tab, src, reg) => ConfigureItemBrowserCallback?.Invoke(tab, src, reg)
-                                   ?? "Item Browser is not available."),
+                                   ?? Task.FromResult("Item Browser is not available.")),
             new SetAssetFilterTool(
                 (loc, ch, item) => FilterAssetsCallback?.Invoke(loc, ch, item)),
             new SetIndustryFilterTool(

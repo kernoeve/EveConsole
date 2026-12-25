@@ -1463,8 +1463,11 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 _ = RunSearchAsync(text);
             });
 
-        _ = InitialLoadsAsync();
+        Loaded = InitialLoadsAsync();
     }
+
+    /// <summary>The first load: the tree, and the market sources and price history regions to pick from.</summary>
+    public Task Loaded { get; }
 
     private async Task InitialLoadsAsync()
     {
@@ -1554,6 +1557,8 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 foreach (var r in roots) RootGroups.Add(r);
+                // Opened on an item before there was a tree to find it in.
+                if (_currentTypeId is { } shown && _searchText.Length == 0) ExpandAndSelectTreeNode(shown);
                 IsLoading = false;
                 Status = string.Format(AssetsText.StatusItemsAcrossCategories,
                     Plurals.Format(AssetsText.ResourceManager, nameof(AssetsText.TreeItemsOther),      types.Count),

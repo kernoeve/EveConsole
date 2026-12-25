@@ -216,6 +216,11 @@ public class NotificationBoxVm : ReactiveObject
     public void Open() => EntityNavigator.Instance.Notification(NotificationId);
 }
 
+/// <summary>The tools the Overview's sections can show, each made by being asked for.</summary>
+public sealed record OverviewEmbedded(
+    Func<SaleListingViewModel> SaleListingBuild, Func<SaleListingViewModel> SaleListingMarket,
+    Func<IncomeExpenseViewModel> IncomeExpense, Func<WorklistViewModel> Worklist);
+
 public sealed class OverviewViewModel : ReactiveObject, IDisposable
 {
     private readonly OverviewData           _data;
@@ -443,29 +448,40 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         NavigateToMercenaryDens     = main.NavigateToMercenaryDens;
         Pi                          = main.Pi;
         OpenAlertSettingsRequested  = main.OpenAlertSettingsRequested;
-        SaleListingBuild            = main.SaleListingBuild;
-        SaleListingMarket           = main.SaleListingMarket;
-        IncomeExpense               = main.IncomeExpense;
-        Worklist                    = main.Worklist;
+        Embedded                    = main.Embedded;
     }
 
-    // Shared Sale Listing tool VMs, injected by MainWindowViewModel, so the Overview can embed
-    // those grids as sections without loading the data a second time.
+    /// <summary>
+    /// The tools some sections show, shared so their data is not loaded a second time. ⚠️ Asking for
+    /// one makes it, so each is asked for only once a section that shows it is on.
+    /// </summary>
+    public OverviewEmbedded? Embedded { get; set; }
+
+    private void TakeShownTools()
+    {
+        if (Embedded is not { } tools) return;
+        if (SaleListingBuild is null  && Shown("SaleListingBuild"))  SaleListingBuild  = tools.SaleListingBuild();
+        if (SaleListingMarket is null && Shown("SaleListingMarket")) SaleListingMarket = tools.SaleListingMarket();
+        if (IncomeExpense is null     && Shown("IncomeExpense"))     IncomeExpense     = tools.IncomeExpense();
+        if (Worklist is null          && WorklistShown)              Worklist          = tools.Worklist();
+    }
+
+    private bool WorklistShown =>
+        Shown("WorklistAll") || Shown("WorklistBuy") || Shown("WorklistHaul") || Shown("WorklistJobs") || Shown("WorklistNeeds");
+
     private SaleListingViewModel? _saleListingBuild;
     public SaleListingViewModel? SaleListingBuild
     {
         get => _saleListingBuild;
-        set { this.RaiseAndSetIfChanged(ref _saleListingBuild, value); value?.SetPeriodDays(CurrentPeriodDays); }
+        set { if (value == _saleListingBuild) return; this.RaiseAndSetIfChanged(ref _saleListingBuild, value); value?.SetPeriodDays(CurrentPeriodDays); }
     }
     private SaleListingViewModel? _saleListingMarket;
     public SaleListingViewModel? SaleListingMarket
     {
         get => _saleListingMarket;
-        set { this.RaiseAndSetIfChanged(ref _saleListingMarket, value); value?.SetPeriodDays(CurrentPeriodDays); }
+        set { if (value == _saleListingMarket) return; this.RaiseAndSetIfChanged(ref _saleListingMarket, value); value?.SetPeriodDays(CurrentPeriodDays); }
     }
 
-    // The Income & Expense tool VM, injected by MainWindowViewModel so it can be embedded as a
-    // section. It keeps its own period selector.
     private IncomeExpenseViewModel? _incomeExpense;
     public IncomeExpenseViewModel? IncomeExpense
     {
@@ -754,7 +770,6 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     //
     // The tool's own view model, shared rather than re-queried: a worklist run walks every
     // generator, and a second copy on the Overview would double that cost to show the same rows.
-    // Set by MainWindowViewModel, like the sale-listing and income panels.
 
     private WorklistViewModel? _worklist;
     public WorklistViewModel? Worklist
@@ -902,6 +917,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             do
             {
                 _loadPending = false;
+                TakeShownTools();
                 await LoadCoreAsync();
             } while (_loadPending && !_disposed);
         }
@@ -1080,9 +1096,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             // ── Standing buy orders section ─────────────────────────────────────
             // Worklist sections. Staleness-guarded rather than run every time: a worklist run walks
             // every generator, and the Overview reloads once a minute.
-            if (Worklist is not null &&
-                (Shown("WorklistAll") || Shown("WorklistBuy") || Shown("WorklistHaul") ||
-                 Shown("WorklistJobs") || Shown("WorklistNeeds")))
+            if (Worklist is not null && WorklistShown)
             {
                 Step(OverviewText.StepWorklist);
                 // ⚠️ Started, not waited for. The sections fill themselves as the list's rows

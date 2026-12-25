@@ -10,7 +10,6 @@ using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Avalonia.Media;
 using EveConsole.Api;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
 using ReactiveUI;

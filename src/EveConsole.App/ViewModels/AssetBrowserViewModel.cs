@@ -290,7 +290,7 @@ public class AssetBrowserViewModel : ReactiveObject
         var grouping = UiState.Get(UiState.AssetGroupBy);
         _groupBy = GroupByOptions.FirstOrDefault(g => g.Value.ToString() == grouping) ?? GroupByOptions[0];
         _displayRows = Rows;
-        _ = LoadAsync(CancellationToken.None);
+        _ = LoadAsync(_cts.Token);   // a filter applied before it is in takes its place
     }
 
     // ── Public API ────────────────────────────────────────────────────────────

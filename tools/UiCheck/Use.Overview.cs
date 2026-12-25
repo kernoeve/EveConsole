@@ -61,7 +61,8 @@ static partial class Use
         try
         {
             vm.WireLike(Ui.Vm.OverviewVm);
-            Check.That(vm.Worklist == Ui.Vm.OverviewVm.Worklist && vm.Pi == Ui.Vm.OverviewVm.Pi, "a second Overview does not take the main one's tools");
+            Check.That(vm.Pi == Ui.Vm.OverviewVm.Pi && vm.Embedded == Ui.Vm.OverviewVm.Embedded, "a second Overview does not take the main one's tools");
+            Check.That(vm.Worklist is null && vm.SaleListingBuild is null, "an Overview asked for its sections' tools before it was loaded");
             vm.NavigateToCharacterSkills = n => went.Add("skills");
             vm.NavigateToStandingProjects = () => went.Add("projects");
             vm.NavigateToStandingBuyOrders = () => went.Add("buy orders");
@@ -77,6 +78,9 @@ static partial class Use
             Check.That(vm.Layout.Sections.Count == OverviewLayout.KnownSections.Length && vm.LayoutChoices.Count == 1, "the Overview's layout is not the one with every section");
 
             await vm.LoadAsync();
+            Check.That(vm.Worklist == Ui.Vm.WorklistVm && vm.SaleListingBuild == Ui.Vm.SaleListingBuildVm
+                       && vm.SaleListingMarket == Ui.Vm.SaleListingMarketVm && vm.IncomeExpense == Ui.Vm.IncomeExpenseVm,
+                       "an Overview showing every section does not have the app's own tools in them");
             Check.That(!vm.HasLoadError && vm.LoadStatus.Length > 0 && vm.HasLoadStatus, $"the Overview did not load: {vm.LoadStatus}");
             Check.That(!vm.LoadStatus.Contains(OverviewText.StatusPanelsFailed.Split("{0}")[^1], StringComparison.Ordinal), $"a panel failed: {vm.LoadStatus}");
             await OverviewFiguresAsync(vm);
