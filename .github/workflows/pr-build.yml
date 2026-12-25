@@ -4,13 +4,34 @@ on:
   pull_request:
     branches: [main, develop]
 
+# A newer push makes the run for the older one worthless, and it holds runners the new one is waiting for.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
 # Read-only token: every job here only checks out, builds, checks and uploads artifacts.
 permissions:
   contents: read
 
 jobs:
-  build:
+  # The Windows checks, in parts that run side by side, each on a runner of its own. In one job after another they
+  # took 36 minutes. A new check goes in the part with the least to do; each step says which part it is in.
+  #
+  # ⚠️ "build" and "linux", further down, are the names develop and main require. They hold no checks of their own:
+  # each waits for its parts and passes only when every one of them did.
+  windows:
+    name: windows (${{ matrix.part }})
     runs-on: windows-latest
+    timeout-minutes: 40
+    strategy:
+      # Every part says what it found, whichever failed first.
+      fail-fast: false
+      matrix:
+        part: [build, industry, agent, chat, esi]
+        include:
+          - { part: ui-1, ui: 1/3 }
+          - { part: ui-2, ui: 2/3 }
+          - { part: ui-3, ui: 3/3 }
     steps:
       # ⚠️ fetch-depth: 0 is load-bearing, not tidiness. The upgrade check below reads the
       # previous releases' schema out of their tags with `git show`, and the default shallow
@@ -36,6 +57,7 @@ jobs:
       # The unit tests, first because they take seconds. They also hold the structure rules in
       # CONTRIBUTING.md: a screen that opens the database, or a new empty catch, fails here.
       - name: Unit tests
+        if: matrix.part == 'build'
         run: dotnet test --project tests/EveConsole.Tests -c Release
 
       # Would this build start for someone who has never run EveConsole before, and for someone who
@@ -45,6 +67,7 @@ jobs:
       # no database, on an empty file and on databases made by the releases from before the
       # migrations, and holds each against a new one. The linux job does it on PostgreSQL too.
       - name: Upgrade check
+        if: matrix.part == 'build'
         run: dotnet run --project tools/UpgradeCheck/UpgradeCheck.csproj -c Release
 
       # ⚠️ The agent's instructions are prose, and prose is code no compiler reads. The schema
@@ -57,6 +80,7 @@ jobs:
       # said CharacterAffiliations gives a character's current corporation, every identifier in
       # that claim was real, and the claim was wrong.
       - name: Agent context check
+        if: matrix.part == 'build'
         run: dotnet run --project tools/AgentContextCheck/AgentContextCheck.csproj -c Release
 
       # ⚠️ Does a streamed agent turn stay off the UI thread? This has failed twice the same way:
@@ -68,6 +92,7 @@ jobs:
       # with a synchronization context installed, and fails on the first continuation posted
       # back to it.
       - name: Agent stream check
+        if: matrix.part == 'build'
         run: dotnet run --project tools/AgentStreamCheck/AgentStreamCheck.csproj -c Release
 
       # ⚠️ Does the web store's copy of the palette still match Themes/Palette.axaml? A store's
@@ -76,6 +101,7 @@ jobs:
       # may be headless with no resource dictionary loaded. A colour adjusted in one and not the
       # other would ship silently; this reads the XAML as XML and fails on the first difference.
       - name: Web themes check
+        if: matrix.part == 'build'
         run: dotnet run --project tools/WebThemesCheck/WebThemesCheck.csproj -c Release
 
       # ⚠️ Is every translation safe to show? A translation that drops a placeholder — "{0} jobs"
@@ -85,6 +111,7 @@ jobs:
       # does not have, empty entries and files named for a culture .NET does not know. It also
       # reports how much of each language is done, and how much text is still in the XAML.
       - name: Translations check
+        if: matrix.part == 'build'
         run: dotnet run --project tools/LocCheck/LocCheck.csproj -c Release
 
       # ⚠️ Do the third-party notices still match what the releases ship? Every package bump or new
@@ -93,6 +120,7 @@ jobs:
       # fails when THIRD-PARTY-NOTICES.txt or licenses/ differ from what the packages now say, when
       # a package names no license, or when a hand-written entry's package has gone.
       - name: Third-party notices check
+        if: matrix.part == 'build'
         run: dotnet run --project tools/NoticesCheck/NoticesCheck.csproj -c Release
 
       # ⚠️ Do the Planetary Industry forecasts still add up? ESI shows a colony only as of the
@@ -102,12 +130,14 @@ jobs:
       # colonies against the published yield formula, hand arithmetic and conservation, and
       # learns a tax rate through a throwaway database.
       - name: PI engine check
+        if: matrix.part == 'industry'
         run: dotnet run --project tools/PiEngineCheck/PiEngineCheck.csproj -c Release
 
       # ⚠️ Does the haul plan still move the right things? A plan that draws a station below its own
       # need, hauls what is already in transit, or ranks a far source over a near one still looks
       # like a list of trips. Constructed map, stock, jobs and settings on a throwaway SQLite file.
       - name: Logistics generator check
+        if: matrix.part == 'industry'
         run: dotnet run --project tools/LogisticsGeneratorCheck/LogisticsGeneratorCheck.csproj -c Release
 
       # ⚠️ Are the industry figures still right? A material quantity one short is a job that will not
@@ -116,6 +146,7 @@ jobs:
       # calculator, the stored build costs, the Worklist's jobs, purchases and invention, and order
       # fulfilment, on a made-up industry in a throwaway SQLite file, against figures worked by hand.
       - name: Industry check
+        if: matrix.part == 'industry'
         run: dotnet run --project tools/IndustryCheck/IndustryCheck.csproj -c Release
 
       # ⚠️ Do alarms still fire, and do all their actions run? An undock check that misreads the fit,
@@ -124,6 +155,7 @@ jobs:
       # Every check against made-up rows, the loop, every action on worker and client, the agent's
       # tool, export and import, and the scheduler on a clock of the check's own.
       - name: Alarm check
+        if: matrix.part == 'industry'
         run: dotnet run --project tools/AlarmCheck/AlarmCheck.csproj -c Release
 
       # ⚠️ Do the map tools still plan the right way, and do structure alerts still say what is wrong?
@@ -131,12 +163,14 @@ jobs:
       # it, a burn worked per module instead of for the whole structure, or an attack put to the wrong
       # structure all look like answers. A made-up cluster whose distances are worked by hand.
       - name: Map check
+        if: matrix.part == 'industry'
         run: dotnet run --project tools/MapCheck/MapCheck.csproj -c Release
 
       # ⚠️ Does the fitting tool still add up? A stacking penalty applied to a skill, a reload left out
       # of sustained DPS, a fighter's rearm forgotten, a charge that will not fit offered anyway, or an
       # EFT line read into the wrong bay all look like a fit. Made-up game data, figures worked by hand.
       - name: Fitting check
+        if: matrix.part == 'industry'
         run: dotnet run --project tools/FittingCheck/FittingCheck.csproj -c Release
 
       # ⚠️ Do the app's background services still do their work? A game log line the rules no longer
@@ -144,11 +178,13 @@ jobs:
       # leaving its intel behind all look like a quiet evening. A made-up EVE logs folder and the
       # made-up web, nothing of this computer's own.
       - name: Services check
+        if: matrix.part == 'industry'
         run: dotnet run --project tools/ServicesCheck/ServicesCheck.csproj -c Release
 
       # ⚠️ Are structure fuel tasks and the Corp Structures fuel columns right? Fuel due at the
       # wrong level, the wrong number of blocks, or a list no longer read showing out of fuel.
       - name: Structure task check
+        if: matrix.part == 'industry'
         run: dotnet run --project tools/StructureTaskCheck/StructureTaskCheck.csproj -c Release
 
       # ⚠️ Are a battle report's sides, sums and live reading right? Two alliances on the wrong side,
@@ -156,6 +192,7 @@ jobs:
       # picks up all look like a finished report. This builds battles whose answers are known, on
       # constructed kills and a throwaway database.
       - name: Battle report check
+        if: matrix.part == 'agent'
         run: dotnet run --project tools/BattleReportCheck/BattleReportCheck.csproj -c Release
 
       # ⚠️ Does a connector's answer store exactly what it says, and nothing for an install that never
@@ -163,6 +200,7 @@ jobs:
       # links, or drops the cache when the connector blinks leaves tables that look fine. Also: the EVE
       # sign-in is the connector's own, confirmed by its code, and plain http is refused off this PC.
       - name: Linked characters check
+        if: matrix.part == 'agent'
         run: dotnet run --project tools/LinkedCharactersCheck/LinkedCharactersCheck.csproj -c Release
 
       # ⚠️ Do the scheduled posts' rich Slack lists still line up, on a phone as well as a PC?
@@ -172,6 +210,7 @@ jobs:
       # finished post. This checks the padding, Slack's block limits, and the lists from a
       # throwaway database.
       - name: Slack rich format check
+        if: matrix.part == 'agent'
         run: dotnet run --project tools/SlackRichCheck/SlackRichCheck.csproj -c Release
 
       # ⚠️ Do the client layout rules still leave a client alone when they must? A rule gone wrong
@@ -179,18 +218,21 @@ jobs:
       # feature in a quick try. This checks the layouts' arithmetic and the placement rules with
       # constructed windows: no game, no real window and no database.
       - name: Client layout check
+        if: matrix.part == 'agent'
         run: dotnet run --project tools/ClientLayoutCheck/ClientLayoutCheck.csproj -c Release
 
       # ⚠️ Does the Jabber client still refuse what it must? A server offering no encryption gets no
       # password, a forged carbon puts no words in anyone's mouth, a reconnect's replayed history sets off
       # no alerts, and private conversations stay out of the agent's reach. None of it shows from outside.
       - name: Jabber check
+        if: matrix.part == 'chat'
         run: dotnet run --project tools/JabberCheck/JabberCheck.csproj -c Release
 
       # ⚠️ Does the Mumble client still read what servers send, and refuse what it must? No password to a
       # server whose certificate was not accepted, each key on one server only, and voice that comes out as
       # it went in. None of it shows from outside until a fleet can't hear each other.
       - name: Mumble check
+        if: matrix.part == 'chat'
         run: dotnet run --project tools/MumbleCheck/MumbleCheck.csproj -c Release
 
       # ⚠️ Does IRC still read what servers send, and keep what it should? The wire format and its tags, the
@@ -198,6 +240,7 @@ jobs:
       # service against a scripted server: history that must not undo a join, the same message saved once, and
       # a run of malformed lines that must not end the connection. None of it shows until a real server sends it.
       - name: IRC check
+        if: matrix.part == 'chat'
         run: dotnet run --project tools/IrcCheck/IrcCheck.csproj -c Release
 
       # ⚠️ Does intel still survive more than one PC, and the next start? A paste deleted by the next start because
@@ -208,6 +251,7 @@ jobs:
       # second goes kill > pasted Local > chat report, a pilot named twice in a batch, the stay and the affiliation
       # rules, the kills the importers hand on and the one-time seed. The Linux job runs it again against PostgreSQL.
       - name: Intel check
+        if: matrix.part == 'esi'
         run: dotnet run --project tools/IntelCheck/IntelCheck.csproj -c Release
 
       # ⚠️ Does every screen still open, and do the main ones still work when used? The real App,
@@ -216,13 +260,17 @@ jobs:
       # Stores, Item Browser, Corp Activity, Worklist, Fitting). A picture of every screen is kept
       # when it fails.
       - name: UI check
+        if: startsWith(matrix.part, 'ui-')
+        env:
+          # A third of the screens each: "ui-1" of the matrix is UICHECK_PART 1/3.
+          UICHECK_PART: ${{ matrix.ui }}
         run: dotnet run --project tools/UiCheck/UiCheck.csproj -c Release -- "${{ runner.temp }}/uicheck"
 
       - name: The screens the UI check drew
-        if: failure()
+        if: failure() && startsWith(matrix.part, 'ui-')
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: uicheck
+          name: uicheck-${{ matrix.part }}
           path: ${{ runner.temp }}/uicheck/
           retention-days: 7
           if-no-files-found: warn
@@ -232,10 +280,11 @@ jobs:
       # what the fake served, area by area, and so is how the app takes a 503, a 403 for a missing scope, a 429
       # with Retry-After, a 420 error limit, a token refresh that rotates, a revoked token, and a 304.
       - name: ESI polling check
+        if: matrix.part == 'esi'
         run: dotnet run --project tools/EsiPollingCheck/EsiPollingCheck.csproj -c Release -- "${{ runner.temp }}/esipolling"
 
       - name: The ESI requests the polling check saw
-        if: failure()
+        if: failure() && matrix.part == 'esi'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: esipolling
@@ -248,15 +297,18 @@ jobs:
       # and values for every stage, the old nested format, a missing file, a malformed one, a cancel, a table
       # emptied by the verification, and a write held up by another connection's lock.
       - name: SDE import check
+        if: matrix.part == 'esi'
         run: dotnet run --project tools/SdeImportCheck/SdeImportCheck.csproj -c Release -- "${{ runner.temp }}/sdeimport"
 
       # ⚠️ Does the AI agent still work end to end? The real App, headless and signed in to the made-up ESI, with
       # made-up model services (Anthropic, OpenAI, a local server) behind the providers: settings, every tool
       # through the tool-call loop with its effect in the app, errors, failover, and the hand-off between models.
       - name: Agent check
+        if: matrix.part == 'agent'
         run: dotnet run --project tools/AgentCheck/AgentCheck.csproj -c Release
 
       - name: Store check
+        if: matrix.part == 'agent'
         run: dotnet run --project tools/StoreCheck/StoreCheck.csproj -c Release
 
       # ⚠️ Can everything in the Windows release be signed? Velopack signs every .dll and .exe, and one
@@ -264,9 +316,11 @@ jobs:
       # and macOS libraries, which are named .dll too. Only the release signs, so only the release
       # could show it. Last in the job, because it restores for win-x64.
       - name: Publish (self-contained win-x64)
+        if: matrix.part == 'build'
         run: dotnet publish EveConsole.csproj -c Release -r win-x64 --self-contained true -p:RestoreLockedMode=true -o publish-win
 
       - name: Everything in the Windows build can be signed
+        if: matrix.part == 'build'
         shell: pwsh
         run: |
           $files = @(Get-ChildItem publish-win -Recurse -File | Where-Object { $_.Extension -in '.dll', '.exe' })
@@ -288,6 +342,21 @@ jobs:
           if ($bad) { exit 1 }
           Write-Output "$($files.Count) files, all of them Windows files"
 
+  # What develop and main require of Windows: every part above passed. ⚠️ always(), or a failed part would leave this
+  # skipped, and GitHub counts a skipped required check as passed.
+  build:
+    needs: windows
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        env:
+          RESULT: ${{ needs.windows.result }}
+        run: |
+          echo "windows: $RESULT"
+          [ "$RESULT" = success ]
+
   # ⚠️ Does the Linux target still compile?
   #
   # The job above answers that for Windows only — it is a windows-latest runner with no
@@ -302,8 +371,14 @@ jobs:
   # A real runner rather than `-r linux-x64` from the Windows one: the piper download
   # targets in EveConsole.csproj are conditioned on the build HOST, so cross-compiling
   # produces an artifact that is not the one the release job produces.
-  linux:
+  linux-parts:
+    name: linux (${{ matrix.part }})
     runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [build, chat, rest]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
@@ -341,6 +416,7 @@ jobs:
       # above had made it without locked mode and the publish reused it, so a helper that could not
       # be built in locked mode passed here and stopped 0.9.20's Linux release.
       - name: Publish (self-contained linux-x64)
+        if: matrix.part == 'build'
         run: |
           rm -rf obj/wine-placement
           dotnet publish EveConsole.csproj -c Release -r linux-x64 --self-contained true -p:RestoreLockedMode=true -o publish-linux
@@ -351,6 +427,7 @@ jobs:
       # published folder, where the app looks (piper/piper beside it), and runs the binary: it
       # must be executable, find every library it links against, and start.
       - name: Piper is in the Linux build and starts
+        if: matrix.part == 'build'
         run: |
           piper=publish-linux/piper/piper
           [ -x "$piper" ] || { echo "::error::$piper is missing or not executable"; ls -la publish-linux/piper 2>&1 | head; exit 1; }
@@ -361,9 +438,11 @@ jobs:
           echo "piper: $(du -sh publish-linux/piper | cut -f1), starts"
 
       - name: Docker compose file is valid
+        if: matrix.part == 'build'
         run: POSTGRES_PASSWORD=ci docker compose -f packaging/docker/docker-compose.yml config -q
 
       - name: Headless worker runs against the compose file's PostgreSQL
+        if: matrix.part == 'build'
         working-directory: packaging/docker
         env:
           POSTGRES_PASSWORD: ci-only
@@ -395,6 +474,7 @@ jobs:
       # from before the migrations, each held against a new one. In databases of its own on the
       # worker's server, dropped after; --require-pg makes a server it cannot use a failure.
       - name: Upgrade check on PostgreSQL
+        if: matrix.part == 'build'
         env:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
         run: dotnet run --project tools/UpgradeCheck/UpgradeCheck.csproj -c Release -- --require-pg
@@ -403,6 +483,7 @@ jobs:
       # and its times are TIMESTAMPTZ. It makes a database of its own on the worker's server and
       # drops it after; --require-pg makes a server it cannot use a failure, not a skip.
       - name: Linked characters on PostgreSQL
+        if: matrix.part == 'build'
         env:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
         run: dotnet run --project tools/LinkedCharactersCheck/LinkedCharactersCheck.csproj -c Release -- --require-pg
@@ -418,6 +499,7 @@ jobs:
       # one it meant. No schema this build can make shows that, so the pass gives every Sde table
       # a column for every name the code quotes, checks everything again, and rolls it all back.
       - name: SQL typechecks on PostgreSQL and survives new SDE columns
+        if: matrix.part == 'build'
         env:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
         run: dotnet run --project tools/PgSqlCheck/PgSqlCheck.csproj -c Release --property:RestoreLockedMode=true -- --collisions .
@@ -427,6 +509,7 @@ jobs:
       # nothing on one machine shows it. The last-seen upsert runs here too: PostgreSQL refuses a statement that
       # touches one pilot twice. The check makes a database of its own on this server and drops it after.
       - name: Intel check on PostgreSQL
+        if: matrix.part == 'build'
         env:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
         run: dotnet run --project tools/IntelCheck/IntelCheck.csproj -c Release
@@ -434,15 +517,19 @@ jobs:
       # The alarm, map, fitting and services checks again on Linux: the alarm loop's timers, the sound player's absence,
       # the scheduler's clock and the way a folder lists its files differ by platform, and the checks are quick.
       - name: Alarm check on Linux
+        if: matrix.part == 'rest'
         run: dotnet run --project tools/AlarmCheck/AlarmCheck.csproj -c Release
 
       - name: Map check on Linux
+        if: matrix.part == 'rest'
         run: dotnet run --project tools/MapCheck/MapCheck.csproj -c Release
 
       - name: Fitting check on Linux
+        if: matrix.part == 'rest'
         run: dotnet run --project tools/FittingCheck/FittingCheck.csproj -c Release
 
       - name: Services check on Linux
+        if: matrix.part == 'rest'
         run: dotnet run --project tools/ServicesCheck/ServicesCheck.csproj -c Release
 
       # ⚠️ The Linux desktop's own code, which nothing else here reaches: the sound server's microphones (shared, where
@@ -450,16 +537,20 @@ jobs:
       # talk keys (a crash on changing one, nothing at all under Xfce, a voice chopped by key repeat). On an Xvfb the
       # check starts itself, and a PulseAudio with a made-up microphone; --require-* makes either missing a failure.
       - name: Start a sound server
+        if: matrix.part == 'chat'
         run: .github/scripts/start-sound-server.sh
 
       - name: Linux desktop check
+        if: matrix.part == 'chat'
         run: dotnet run --project tools/LinuxDesktopCheck/LinuxDesktopCheck.csproj -c Release -- --require-x --require-sound-server
 
       # Voice and client layouts on Linux too: the device lists and the window rules take Linux's own paths.
       - name: Mumble check on Linux
+        if: matrix.part == 'chat'
         run: dotnet run --project tools/MumbleCheck/MumbleCheck.csproj -c Release
 
       - name: Client layout check on Linux
+        if: matrix.part == 'chat'
         run: dotnet run --project tools/ClientLayoutCheck/ClientLayoutCheck.csproj -c Release
 
       # The Windows job's other checks again on Linux, which reach paths, files and timers the way Linux has them: a
@@ -467,49 +558,79 @@ jobs:
       # EsiPollingCheck or SdeImportCheck (minutes each; they pass on Linux, run by hand), nor LocCheck and
       # NoticesCheck, which read files and run none of the app. UpgradeCheck ran above.
       - name: AgentContextCheck on Linux
+        if: matrix.part == 'build'
         run: dotnet run --project tools/AgentContextCheck/AgentContextCheck.csproj -c Release
 
       - name: AgentStreamCheck on Linux
+        if: matrix.part == 'chat'
         run: dotnet run --project tools/AgentStreamCheck/AgentStreamCheck.csproj -c Release
 
       - name: WebThemesCheck on Linux
+        if: matrix.part == 'build'
         run: dotnet run --project tools/WebThemesCheck/WebThemesCheck.csproj -c Release
 
       - name: PiEngineCheck on Linux
+        if: matrix.part == 'rest'
         run: dotnet run --project tools/PiEngineCheck/PiEngineCheck.csproj -c Release
 
       - name: Unit tests on Linux
+        if: matrix.part == 'rest'
         run: dotnet test --project tests/EveConsole.Tests -c Release
 
       - name: StructureTaskCheck on Linux
+        if: matrix.part == 'rest'
         run: dotnet run --project tools/StructureTaskCheck/StructureTaskCheck.csproj -c Release
 
       - name: BattleReportCheck on Linux
+        if: matrix.part == 'rest'
         run: dotnet run --project tools/BattleReportCheck/BattleReportCheck.csproj -c Release
 
       - name: SlackRichCheck on Linux
+        if: matrix.part == 'rest'
         run: dotnet run --project tools/SlackRichCheck/SlackRichCheck.csproj -c Release
 
       - name: JabberCheck on Linux
+        if: matrix.part == 'chat'
         run: dotnet run --project tools/JabberCheck/JabberCheck.csproj -c Release
 
       - name: IrcCheck on Linux
+        if: matrix.part == 'chat'
         run: dotnet run --project tools/IrcCheck/IrcCheck.csproj -c Release
 
       - name: SdeUndoCheck on Linux
+        if: matrix.part == 'rest'
         run: dotnet run --project tools/SdeUndoCheck/SdeUndoCheck.csproj -c Release
 
       - name: LogisticsGeneratorCheck on Linux
+        if: matrix.part == 'rest'
         run: dotnet run --project tools/LogisticsGeneratorCheck/LogisticsGeneratorCheck.csproj -c Release
 
       - name: IndustryCheck on Linux
+        if: matrix.part == 'rest'
         run: dotnet run --project tools/IndustryCheck/IndustryCheck.csproj -c Release
 
       - name: AgentCheck on Linux
+        if: matrix.part == 'rest'
         run: dotnet run --project tools/AgentCheck/AgentCheck.csproj -c Release
 
       - name: StoreCheck on Linux
+        if: matrix.part == 'rest'
         run: dotnet run --project tools/StoreCheck/StoreCheck.csproj -c Release
+
+  # What develop and main require of Linux: every part above passed. ⚠️ always(), or a failed part would leave this
+  # skipped, and GitHub counts a skipped required check as passed.
+  linux:
+    needs: linux-parts
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Every part passed
+        env:
+          RESULT: ${{ needs.linux-parts.result }}
+        run: |
+          echo "linux-parts: $RESULT"
+          [ "$RESULT" = success ]
 
   # ── macOS ──────────────────────────────────────────────────────────────────────────
   #
