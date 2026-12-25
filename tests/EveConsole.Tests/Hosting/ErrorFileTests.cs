@@ -42,6 +42,28 @@ public sealed class ErrorFileTests : IDisposable
     }
 
     [Fact]
+    public async Task DebugWritesOnlyWhileTurnedOn()
+    {
+        var asked    = 0;
+        var services = new ServiceCollection().AddTransient(_ => { asked++; return (EveConsole.Data.AppDbContext)null!; }).BuildServiceProvider();
+        var errors   = new AppErrorLogger(services.GetRequiredService<IServiceScopeFactory>());
+        try
+        {
+            PerfDiagnostics.DebugLogging = false;
+            errors.Debug("Here", "slow", "took a while");
+            await Task.Delay(200, TestContext.Current.CancellationToken);
+            Assert.Equal(0, asked);
+
+            PerfDiagnostics.DebugLogging = true;
+            errors.Debug("Here", "slow", "took a while");
+            await Task.Delay(200, TestContext.Current.CancellationToken);
+            Assert.Equal(1, asked);
+            Assert.False(File.Exists(ErrorFile.FilePath));   // a note, not an error
+        }
+        finally { PerfDiagnostics.DebugLogging = false; }
+    }
+
+    [Fact]
     public void AFullFileIsPutAsideOnce()
     {
         Directory.CreateDirectory(Path.GetDirectoryName(ErrorFile.FilePath)!);

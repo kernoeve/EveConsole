@@ -111,8 +111,8 @@ public sealed class ZkillboardSettings(AppPreferencesService prefs)
         set => _ = prefs.SetAsync(KeyR2Z2SequenceSaved, value?.ToString("O"));
     }
 
-    /// <summary>Persist the current stream position. The timestamp is kept for display
-    /// and diagnostics only — nothing branches on it.</summary>
+    /// <summary>Persist the current stream position, and when: a place saved within the last day is
+    /// resumed from without looking anything up (ZkillboardFirehoseService).</summary>
     public void SaveR2Z2Position(long sequenceId)
     {
         R2Z2LastSequence     = sequenceId;

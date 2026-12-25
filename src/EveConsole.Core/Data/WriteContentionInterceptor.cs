@@ -206,7 +206,7 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
         var held = AppClock.UtcNow - open.StartedAt;
         if (held.TotalMilliseconds < SlowWriteMs || Logging.Value) return;
 
-        Report("slow transaction",
+        ReportSlow("slow transaction",
             $"A transaction {how} after {held.TotalSeconds:N1}s. Anything else trying to write " +
             $"was queued behind it for that whole time.");
     }
@@ -242,7 +242,7 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
 
         LastLongHold = new Held(entry.Sql, eventData.Duration.TotalSeconds, AppClock.UtcNow);
 
-        Report("slow write",
+        ReportSlow("slow write",
             $"Held the write lock {eventData.Duration.TotalSeconds:N1}s: {entry.Sql}");
     }
 
@@ -284,10 +284,17 @@ public sealed class WriteContentionInterceptor(AppErrorLogger log)
             $"Waited {waited:N1}s then gave up. {blocker} Wanted: {Trim(command.CommandText)}");
     }
 
-    private void Report(string context, string message)
+    // Slow, but it went through: for whoever is looking into it. Giving up is an error.
+    private void ReportSlow(string context, string message) => Report(context, message, slow: true);
+
+    private void Report(string context, string message, bool slow = false)
     {
         Logging.Value = true;
-        try { log.Log("SqliteWriteLock", context, message, null); }
+        try
+        {
+            if (slow) log.Debug("SqliteWriteLock", context, message);
+            else      log.Log("SqliteWriteLock", context, message, null);
+        }
         catch { /* diagnostics must never be the reason something fails */ }
         finally { Logging.Value = false; }
     }

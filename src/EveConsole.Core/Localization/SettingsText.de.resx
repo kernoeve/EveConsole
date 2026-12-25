@@ -1714,6 +1714,12 @@
   <data name="TheErrorLogIsNote" xml:space="preserve">
     <value>Das Fehlerprotokoll dient zum Lesen der letzten Stunden, nicht zum Aufbewahren von Verlauf. Unbeaufsichtigt wächst es auf über hunderttausend Einträge, und dann sieht niemand mehr hinein. Es macht weniger als 1 % einer gemessenen 4-GB-Datenbank aus; diese Regel hält das Protokoll also lesbar, statt Platz zurückzugewinnen.</value>
   </data>
+  <data name="DebugLogging" xml:space="preserve">
+    <value>Debug-Protokollierung</value>
+  </data>
+  <data name="DebugLoggingNote" xml:space="preserve">
+    <value>Hält im Fehlerprotokoll zusätzlich fest, wann das Fenster nicht mehr reagiert hat und welche Arbeit langsam war. Gedacht für die Suche nach der Ursache, wenn die App langsam ist oder einfriert; sonst ausgeschaltet lassen. Gilt für diesen PC und sofort.</value>
+  </data>
   <data name="PurgeEntriesOlderThan" xml:space="preserve">
     <value>Einträge löschen, wenn älter als</value>
   </data>

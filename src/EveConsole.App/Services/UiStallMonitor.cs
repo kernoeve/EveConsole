@@ -13,8 +13,7 @@ namespace EveConsole.Services;
 /// being blamed, and it cannot miss a stall caused by something we never suspected.</para>
 ///
 /// <para>Deliberately not a diagnostic left running for its own sake: it costs one queued
-/// callback every half second, and it writes to the error log only when a stall exceeds the
-/// threshold, so a healthy session logs nothing at all.</para>
+/// callback every half second, and that only while Debug logging is on in Settings.</para>
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001", Justification = "App-lifetime singleton from DI: its timer lives until the process exits.")]
 public sealed class UiStallMonitor(AppErrorLogger errorLogger)
@@ -45,7 +44,7 @@ public sealed class UiStallMonitor(AppErrorLogger errorLogger)
         _timer = new System.Timers.Timer(PingEvery.TotalMilliseconds) { AutoReset = true };
         _timer.Elapsed += (_, _) =>
         {
-            if (_pending) return;
+            if (_pending || !PerfDiagnostics.DebugLogging) return;
 
             _pending = true;
             var sent = Stopwatch.GetTimestamp();
@@ -105,7 +104,7 @@ public sealed class UiStallMonitor(AppErrorLogger errorLogger)
                   : gen2Runs > 0 && allocMb > 200          ? "UI thread allocating hard"
                   :                                         "UI thread ran code";
 
-                errorLogger.Log(nameof(UiStallMonitor), $"UI stalled — {cause}",
+                errorLogger.Debug(nameof(UiStallMonitor), $"UI stalled — {cause}",
                     $"Blocked {waited:N0} ms. Allocated {allocMb:N0} MB. " +
                     $"GC paused {gcMs:N0} ms ({gen2Runs} gen2, {gen0Runs} gen0). " +
                     $"Pool: {freeWorkers} free workers (was {freeWorkersBefore}), " +

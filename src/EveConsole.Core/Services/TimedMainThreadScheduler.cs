@@ -5,7 +5,7 @@ using System.Reactive.Concurrency;
 namespace EveConsole.Services;
 
 /// <summary>
-/// Wraps ReactiveUI's main-thread scheduler and reports any single piece of work that occupies
+/// Wraps ReactiveUI's main-thread scheduler and, while Debug logging is on, reports any single piece of work that occupies
 /// the UI thread for too long, naming the type responsible.
 ///
 /// <para>Companion to <see cref="UiStallMonitor"/>, which can say the UI thread was blocked but
@@ -56,8 +56,8 @@ public sealed class TimedMainThreadScheduler(IScheduler inner, AppErrorLogger lo
         finally
         {
             var ms = (int)Stopwatch.GetElapsedTime(started).TotalMilliseconds;
-            if (ms >= ReportAboveMs)
-                log.Log(nameof(TimedMainThreadScheduler), "Slow UI-thread work",
+            if (ms >= ReportAboveMs && PerfDiagnostics.DebugLogging)
+                log.Debug(nameof(TimedMainThreadScheduler), "Slow UI-thread work",
                     $"{ms:N0} ms in {UiWork.Current ?? "(unlabelled)"} — {Describe(action, state)}");
             UiWork.Clear();
         }

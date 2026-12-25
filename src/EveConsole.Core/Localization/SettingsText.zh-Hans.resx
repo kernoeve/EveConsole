@@ -1714,6 +1714,12 @@
   <data name="TheErrorLogIsNote" xml:space="preserve">
     <value>错误日志是用来查看最近几个小时的，而不是用来保存历史的。放任不管的话，它会增长到十万条以上，到那时就没有人会去看了。它在一个实测 4 GB 的数据库中占比不到 1%，所以此项是为了让日志保持可读，而不是为了回收空间。</value>
   </data>
+  <data name="DebugLogging" xml:space="preserve">
+    <value>调试日志</value>
+  </data>
+  <data name="DebugLoggingNote" xml:space="preserve">
+    <value>在错误日志中额外记录窗口何时停止响应以及哪些操作较慢。用于排查应用缓慢或卡死的原因；平时请保持关闭。仅对本机生效，立即应用。</value>
+  </data>
   <data name="PurgeEntriesOlderThan" xml:space="preserve">
     <value>清除旧条目，仅保留最近</value>
   </data>

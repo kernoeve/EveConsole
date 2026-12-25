@@ -43,6 +43,26 @@ public sealed class ContactsFeed(EsiClient esi, AppErrorLogger errorLogger)
     private static readonly ConcurrentDictionary<long, SemaphoreSlim>  _allianceContactsGate = new();
     private static readonly TimeSpan AllianceContactsEvery = TimeSpan.FromMinutes(5);
 
+    // Who was refused which alliance's contacts, and when: not asked again through them for a day.
+    private static readonly ConcurrentDictionary<(long Character, long Alliance), DateTimeOffset> _allianceRefused = new();
+    private static readonly TimeSpan RefusalStands = TimeSpan.FromDays(1);
+
+    private static readonly TimeSpan MembershipEvery = TimeSpan.FromHours(1);
+    private static readonly SemaphoreSlim _membershipTurn = new(1, 1);
+    private static DateTimeOffset _membershipAsOf = DateTimeOffset.MinValue;
+
+    /// <summary>Whose contacts to ask for is decided by the alliance a character is in now.</summary>
+    private async Task KeepMembershipAsync(AppDbContext db, CancellationToken ct)
+    {
+        await _membershipTurn.WaitAsync(ct);
+        try
+        {
+            if (AppClock.UtcNow - _membershipAsOf >= MembershipEvery && await Membership.UpdateAsync(db, esi, ct))
+                _membershipAsOf = AppClock.UtcNow;
+        }
+        finally { _membershipTurn.Release(); }
+    }
+
     /// <summary>
     /// The alliance's contacts, read through one of its member characters, stored with
     /// <c>OwnerType = "alliance"</c> beside the characters' and corporations' own.
@@ -53,22 +73,23 @@ public sealed class ContactsFeed(EsiClient esi, AppErrorLogger errorLogger)
     /// intel alarm would have called them in as they killed a target. Everything that asks "is
     /// this one blue" reads EsiContacts by standing, whoever set it, so these count at once.</para>
     ///
-    /// <para>Best effort, and never the character poll's failure: a character without the
-    /// alliance scope (granted with the others since it was added) or a refused read leaves
-    /// the alliance's stored contacts as they were.</para>
+    /// <para>Best effort, and never the character poll's failure: a refused read leaves the
+    /// alliance's stored contacts as they were, says so once, and is left to the other members.
+    /// A character without the alliance scope is not asked through at all.</para>
     ///
     /// <para>⚠️ Replaced in one transaction. Deleting and then inserting left a moment with no
     /// alliance blues at all, and a map or alarm reading then would see every ally as hostile.</para>
     /// </summary>
     private async Task FetchAllianceContactsAsync(long charId, AppDbContext db, CancellationToken ct)
     {
-        var allianceId = await db.Characters.AsNoTracking()
-            .Where(c => c.Id == charId).Select(c => c.AllianceId).FirstOrDefaultAsync(ct);
-        if (allianceId is not > 0) return;
-        long alliance = allianceId.Value;
+        await KeepMembershipAsync(db, ct);
+        var member = await db.Characters.AsNoTracking().FirstOrDefaultAsync(c => c.Id == charId, ct);
+        if (member?.AllianceId is not > 0 || !member.HasScope("esi-alliances.read_contacts.v1")) return;
+        long alliance = member.AllianceId.Value;
+        if (_allianceRefused.TryGetValue((charId, alliance), out var refused) && AppClock.UtcNow - refused < RefusalStands) return;
 
         var gate = _allianceContactsGate.GetOrAdd(alliance, _ => new SemaphoreSlim(1, 1));
-        if (!await gate.WaitAsync(0, ct)) return;   // another member is reading them now
+        await gate.WaitAsync(ct);   // another member may be reading them now, or be refused them
         try
         {
             if (_allianceContactsRead.TryGetValue(alliance, out var last)
@@ -77,7 +98,21 @@ public sealed class ContactsFeed(EsiClient esi, AppErrorLogger errorLogger)
 
             var r = await esi.ExecuteAllPagesAsync<EsiContactData>(charId,
                 $"alliances/{alliance}/contacts/", ct);
-            if (!r.IsSuccess || r.Data is null) return;
+            if (r.StatusCode == 403)
+            {
+                var said = _allianceRefused.Any(p => p.Key.Alliance == alliance && AppClock.UtcNow - p.Value < RefusalStands);
+                _allianceRefused[(charId, alliance)] = AppClock.UtcNow;
+                if (!said)
+                    errorLogger.Warn(nameof(EsiPollingService), $"alliance contacts for {alliance}",
+                        $"ESI refused them to {member.Name}, who is not asked through again for a day. Without them, who is blue by the alliance's standings is not known.", r.Error);
+                return;
+            }
+            if (!r.IsSuccess || r.Data is null)
+            {
+                if (r.StatusCode is not (420 or 429))
+                    errorLogger.LogCall(esi, nameof(EsiPollingService), $"alliance contacts for {alliance}", r.StatusCode, r.NotSent, $"HTTP {r.StatusCode}", r.Error);
+                return;
+            }
 
             await using var tx = await db.Database.BeginTransactionAsync(ct);
             await db.EsiContacts
@@ -99,7 +134,7 @@ public sealed class ContactsFeed(EsiClient esi, AppErrorLogger errorLogger)
         catch (OperationCanceledException) { throw; }
         catch (Exception ex)
         {
-            errorLogger?.Log(nameof(EsiPollingService), $"alliance contacts for {alliance}", ex.Message); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
+            errorLogger.Log(nameof(EsiPollingService), $"alliance contacts for {alliance}", ex.Message); // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
         }
         finally { gate.Release(); }
     }

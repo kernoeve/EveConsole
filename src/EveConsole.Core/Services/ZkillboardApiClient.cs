@@ -92,6 +92,9 @@ public class ZkillboardApiClient(IHttpClientFactory httpClientFactory, AppErrorL
     //   • A 429 stops them all. Nothing is sent until the pause is over — Retry-After when R2Z2
     //     gives one; otherwise five minutes, doubling while it goes on refusing, up to an hour —
     //     and the pause is logged once, not once per refused request.
+    //   • Where the stream is now, sequence.json, is asked once in ten minutes at most. zKillboard
+    //     wants it "no more often than once every few minutes" and blocks an IP that asks more: on
+    //     2026-12-25 a quiet stream had this asking every 35 seconds, and it was blocked for hours.
 
     /// <summary>R2Z2 requests that may start in any one second. R2Z2 allows 15 an IP.</summary>
     public const int R2Z2PerSecond = 4;
@@ -106,6 +109,13 @@ public class ZkillboardApiClient(IHttpClientFactory httpClientFactory, AppErrorL
     private readonly object        _r2z2Lock   = new();
     private DateTimeOffset _r2z2PausedUntil;
     private int            _r2z2Refusals;                 // in a row, without an answer between
+
+    /// <summary>How long an answer about where the stream is now stands in for asking again.</summary>
+    internal static readonly TimeSpan HeadInterval = TimeSpan.FromMinutes(10);
+
+    private readonly SemaphoreSlim _headTurn = new(1, 1);
+    private DateTimeOffset? _headAskedAt;
+    private long?           _head;
 
     /// <summary>While R2Z2 is refusing this machine, when it may be asked again; otherwise null.</summary>
     public DateTimeOffset? R2Z2PausedUntil
@@ -649,20 +659,29 @@ public class ZkillboardApiClient(IHttpClientFactory httpClientFactory, AppErrorL
         return lo > head.Value ? head.Value : lo;
     }
 
-    /// <summary>Current R2Z2 stream position ("now"). Used to seed the firehose cursor
-    /// when there is no saved position, or the saved one has gone stale. Null when it could
-    /// not be read — <see cref="R2Z2PausedUntil"/> says whether R2Z2 is refusing.</summary>
+    /// <summary>Where the R2Z2 stream is now, or was up to <see cref="HeadInterval"/> ago: asked no
+    /// more often than that, whoever wants it. Used to seed the firehose cursor when there is no
+    /// saved position, or the saved one has gone stale. Null when it could not be read —
+    /// <see cref="R2Z2PausedUntil"/> says whether R2Z2 is refusing.</summary>
     public async Task<long?> GetSequenceAsync(CancellationToken ct = default)
     {
+        await _headTurn.WaitAsync(ct);
         try
         {
+            if (R2Z2PausedUntil is not null) return null;
+            if (_headAskedAt is { } asked && AppClock.UtcNow - asked < HeadInterval) return _head;
+
             using var response = await SendR2Z2Async("https://r2z2.zkillboard.com/ephemeral/sequence.json",
                 HttpCompletionOption.ResponseContentRead, nameof(GetSequenceAsync), ct);
-            if (response is null || response.StatusCode == HttpStatusCode.TooManyRequests) return null;
+            if (response is null) return null;   // not sent
+
+            // Any answer counts as asked, an error too: R2Z2 counts them all.
+            _headAskedAt = AppClock.UtcNow;
+            if (response.StatusCode == HttpStatusCode.TooManyRequests) return null;
             response.EnsureSuccessStatusCode();
 
             var result = await response.Content.ReadFromJsonAsync<ZkbSequence>(JsonOptions, ct);
-            return result?.Sequence;
+            return _head = result?.Sequence ?? _head;
         }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
@@ -674,6 +693,10 @@ public class ZkillboardApiClient(IHttpClientFactory httpClientFactory, AppErrorL
         {
             errorLogger.Log(nameof(ZkillboardApiClient), nameof(GetSequenceAsync), ex);
             return null;
+        }
+        finally
+        {
+            _headTurn.Release();
         }
     }
 

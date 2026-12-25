@@ -1714,6 +1714,12 @@
   <data name="TheErrorLogIsNote" xml:space="preserve">
     <value>El registro de errores sirve para leer las últimas horas, no para guardar historial. Si no se atiende, supera las cien mil entradas, y entonces nadie lo mira. Supone menos del 1 % de una base de datos medida de 4 GB, así que esto mantiene el registro legible más que recuperar espacio.</value>
   </data>
+  <data name="DebugLogging" xml:space="preserve">
+    <value>Registro de depuración</value>
+  </data>
+  <data name="DebugLoggingNote" xml:space="preserve">
+    <value>Anota también en el registro de errores cuándo dejó de responder la ventana y qué trabajo fue lento. Sirve para investigar por qué la aplicación va lenta o se bloquea; si no, déjalo desactivado. Se aplica a este PC, de inmediato.</value>
+  </data>
   <data name="PurgeEntriesOlderThan" xml:space="preserve">
     <value>Purgar las entradas de más de</value>
   </data>

@@ -1714,6 +1714,12 @@
   <data name="TheErrorLogIsNote" xml:space="preserve">
     <value>오류 로그는 최근 몇 시간의 기록을 읽기 위한 것이지, 기록을 보관하기 위한 것이 아닙니다. 그대로 두면 항목이 10만 개를 넘게 쌓이고, 그러면 아무도 들여다보지 않습니다. 측정한 4 GB 데이터베이스의 1% 미만이므로, 이 규칙은 공간을 확보하기보다는 로그를 읽기 쉽게 유지하기 위한 것입니다.</value>
   </data>
+  <data name="DebugLogging" xml:space="preserve">
+    <value>디버그 로깅</value>
+  </data>
+  <data name="DebugLoggingNote" xml:space="preserve">
+    <value>창이 응답하지 않은 때와 느렸던 작업도 오류 로그에 기록합니다. 앱이 느리거나 멈추는 원인을 찾을 때 사용하고, 그 외에는 꺼 두세요. 이 PC에 바로 적용됩니다.</value>
+  </data>
   <data name="PurgeEntriesOlderThan" xml:space="preserve">
     <value>다음보다 오래된 항목 삭제:</value>
   </data>

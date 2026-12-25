@@ -34,6 +34,7 @@
     <InternalsVisibleTo Include="EveConsole.Tests" />
     <!-- The intel check builds the Universe Map's marks from a snapshot it makes up, and draws them. -->
     <InternalsVisibleTo Include="IntelCheck" />
+    <InternalsVisibleTo Include="EsiPollingCheck" />
     <!-- The alarm and map checks reach a condition's config upgrade, a bridge name's parse and the like. -->
     <InternalsVisibleTo Include="AlarmCheck" />
     <InternalsVisibleTo Include="MapCheck" />

@@ -307,10 +307,8 @@ public class App : Application
         services.AddTransient<MainWindowViewModel>();
         services.AddTransient<CharacterViewModel>();
 
-        // Diagnostic only, and the error log is the sole place it reports — so when the switch
-        // is off it is not started at all, which also drops its half-second heartbeat.
-        if (PerfDiagnostics.UiStalls)
-            services.AddJob<UiStallMonitor>(JobGroup.EveryClient, "UI stall monitor", s => s.Start());
+        // Always there and mostly idle: it measures only while Debug logging is on in Settings.
+        services.AddJob<UiStallMonitor>(JobGroup.EveryClient, "UI stall monitor", s => s.Start());
 
         // Reads this machine's windows, so every client has its own. Does nothing until the
         // user turns placement on for this desktop, and nothing at all where it can't work.

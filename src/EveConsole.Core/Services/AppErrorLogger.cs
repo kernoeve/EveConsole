@@ -49,8 +49,17 @@ public class AppErrorLogger
     public void Note(string source, string context, string message, string? details = null)
         => _ = LogAsync(source, context, message, details, LogSeverity.Note);
 
+    /// <summary>
+    /// How the app is doing, for whoever is looking into it: slow, held up, not what was expected of
+    /// ESI. Nothing failed. Written as a note, and only while Debug logging is on in Settings.
+    /// </summary>
+    public void Debug(string source, string context, string message, string? details = null)
+    {
+        if (PerfDiagnostics.DebugLogging) Note(source, context, message, details);
+    }
+
     public async Task LogAsync(string source, string context, string message, string? innerMessage = null,
-        LogSeverity severity = LogSeverity.Error)
+        LogSeverity severity = LogSeverity.Error, DateTimeOffset? at = null)
     {
         // ⚠️ First, and whatever becomes of the row. Not the notes, which are a record and not a fault.
         if (severity != LogSeverity.Note)
@@ -62,7 +71,7 @@ public class AppErrorLogger
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             db.AppErrors.Add(new AppErrorEntry
             {
-                OccurredAt   = AppClock.UtcNow,
+                OccurredAt   = at ?? AppClock.UtcNow,
                 Source       = source,
                 Context      = context,
                 Message      = message,

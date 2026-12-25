@@ -362,9 +362,9 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
                 }
                 // 403/404/502 are expected ESI responses — not app errors.
                 else if (sc is not (420 or 429))
-                    errorLogger.Log( // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
+                    errorLogger.LogCall(esi,
                         "GetStructureAsync",
-                        $"StructureId={structId}",
+                        $"StructureId={structId}", sc, lastResult?.NotSent == true,
                         $"HTTP {sc}: all {charIds.Count} character(s) failed",
                         lastResult?.Error);
             }

@@ -1714,6 +1714,12 @@
   <data name="TheErrorLogIsNote" xml:space="preserve">
     <value>エラーログは直近数時間の内容を読むためのもので、履歴を残すためのものではありません。放っておくと10万件を超えて増え、そうなると誰も見なくなります。測定した4 GBのデータベースの1%未満なので、このルールは容量を取り戻すためではなく、ログを読みやすく保つためのものです。</value>
   </data>
+  <data name="DebugLogging" xml:space="preserve">
+    <value>デバッグログ</value>
+  </data>
+  <data name="DebugLoggingNote" xml:space="preserve">
+    <value>ウィンドウが応答しなくなった時刻や、時間のかかった処理もエラーログに記録します。アプリが遅い、または固まる原因を調べるときに使い、それ以外はオフにしておいてください。この PC にすぐ適用されます。</value>
+  </data>
   <data name="PurgeEntriesOlderThan" xml:space="preserve">
     <value>次の日数より古いエントリを削除：</value>
   </data>

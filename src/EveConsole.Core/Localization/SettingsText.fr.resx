@@ -1714,6 +1714,12 @@
   <data name="TheErrorLogIsNote" xml:space="preserve">
     <value>Le journal des erreurs sert à lire les dernières heures, pas à conserver un historique. Laissé à lui-même, il dépasse les cent mille entrées, et plus personne ne le consulte. Il représente moins de 1 % d'une base de données mesurée à 4 Go : cette règle garde donc le journal lisible plutôt qu'elle ne libère de l'espace.</value>
   </data>
+  <data name="DebugLogging" xml:space="preserve">
+    <value>Journalisation de débogage</value>
+  </data>
+  <data name="DebugLoggingNote" xml:space="preserve">
+    <value>Note aussi dans le journal des erreurs quand la fenêtre a cessé de répondre et quel travail a été lent. Utile pour comprendre pourquoi l’application est lente ou se fige ; sinon, laissez cette option désactivée. S’applique à ce PC, immédiatement.</value>
+  </data>
   <data name="PurgeEntriesOlderThan" xml:space="preserve">
     <value>Purger les entrées de plus de</value>
   </data>

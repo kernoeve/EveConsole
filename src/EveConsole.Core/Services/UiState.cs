@@ -68,6 +68,8 @@ public static class UiState
     /// <summary>How frames reach Windows: a GraphicsMode key; absent for Automatic. Read once at
     /// startup — see GraphicsMode.</summary>
     public const string GraphicsMode          = "ui.graphics_mode";
+    /// <summary>"1" while debug logging is on: see PerfDiagnostics.DebugLogging.</summary>
+    public const string DebugLogging          = "log.debug";
     /// <summary>"0" once the user has ticked "don't ask again" on the external-link warning.</summary>
     public const string ConfirmExternalLinks  = "links.confirm_external";
 

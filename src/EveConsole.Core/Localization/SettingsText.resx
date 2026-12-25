@@ -2262,6 +2262,14 @@
     <value>The error log is for reading the last few hours, not for keeping history. Left unattended it grows past a hundred thousand entries, at which point nobody looks at it. Under 1% of a measured 4 GB database, so this keeps the log readable rather than reclaiming space.</value>
     <comment>Note in SettingsWindow.</comment>
   </data>
+  <data name="DebugLogging" xml:space="preserve">
+    <value>Debug logging</value>
+    <comment>Checkbox in the Error Log card of SettingsWindow.</comment>
+  </data>
+  <data name="DebugLoggingNote" xml:space="preserve">
+    <value>Also notes in the error log when the window stopped responding and which work was slow. For looking into a slow or freezing app; leave it off otherwise. Applies to this PC, at once.</value>
+    <comment>Note under the Debug logging checkbox in SettingsWindow.</comment>
+  </data>
   <data name="PurgeEntriesOlderThan" xml:space="preserve">
     <value>Purge entries older than</value>
     <comment>Button or option in SettingsWindow.</comment>

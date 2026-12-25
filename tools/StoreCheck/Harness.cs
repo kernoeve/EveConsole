@@ -270,18 +270,16 @@ static class AppLog
             || text.Contains("made-up web has none", StringComparison.Ordinal);
     }
 
-    private static bool IsTiming(AppErrorEntry e) => e.Source is "UiStallMonitor" or "TimedMainThreadScheduler";
-
     /// <summary>Fails the check for each error logged since the last read, and anything unhandled;
-    /// network refusals, stall timings and the made-up world's own faults are only counted.</summary>
+    /// network refusals and the made-up world's own faults are only counted.</summary>
     public static async Task ExpectNoneAsync(string during)
     {
         foreach (var e in await NewAsync())
         {
             if (e.Severity != (int)LogSeverity.Error) continue;
-            if (IsNetwork(e) || IsTiming(e))
+            if (IsNetwork(e))
             {
-                var key = IsTiming(e) ? "UI stall reports (timing)" : $"network refused: {e.Source}";
+                var key = $"network refused: {e.Source}";
                 Tolerated[key] = Tolerated.GetValueOrDefault(key) + 1;
                 continue;
             }
