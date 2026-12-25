@@ -166,7 +166,7 @@ Keep in mind this application is still very green.  You are free to play around 
 - Eight interface languages, picked under Settings > Other.  Game names (items, stations and the like) come out of the SDE in the chosen language, and search boxes find both that name and the English one
 - UI scale from 50% to 200%, per machine
 - The main window splits into two sides with tabs dragged between them, and any tool can be dragged out into a window of its own
-- Optional Online Services sign-in with one EVE character, so scheduled posts to a Slack webhook can carry charts.  It only hosts those pictures
+- Optional Online Services sign-in with one EVE character: comments on items, solar systems and stations; articles, fits and client layouts shared with other EVE Console users; and charts in scheduled posts to a Slack webhook.  Nothing of yours is shared unless you publish it
 - Connectors (preview) -- link EVE Console to services your corporation or alliance runs, such as which characters belong to one player, without it holding anyone else's EVE tokens.  The interface is open: see [docs/connector](docs/connector/README.md)
 
 ### Industry / Trade
