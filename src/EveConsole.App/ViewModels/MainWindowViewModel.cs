@@ -1870,7 +1870,7 @@ public class MainWindowViewModel : ReactiveObject
         _buildCostService = buildCostService;
 
         StartupTrace.Step("new PriceHistorySettingsVm");
-        PriceHistorySettingsVm = Make<PriceHistorySettingsViewModel>(dbFactory.CreateDbContext());
+        PriceHistorySettingsVm = Make<PriceHistorySettingsViewModel>();
         StartupTrace.Step("new PollingSettingsVm");
         PollingSettingsVm      = Make<PollingSettingsViewModel>();
         StartupTrace.Step("new CorpTop10SettingsVm");

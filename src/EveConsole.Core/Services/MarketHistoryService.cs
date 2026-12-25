@@ -95,6 +95,36 @@ public class MarketHistoryService : ReactiveObject
         _timerSettings = timerSettings;
     }
 
+    // ── The regions whose history is kept ───────────────────────────────────────
+
+    public async Task<List<PriceHistoryRegion>> RegionsAsync(CancellationToken ct = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.PriceHistoryRegions.AsNoTracking().ToListAsync(ct).ConfigureAwait(false);
+    }
+
+    /// <summary>The regions, for Settings: The Forge and Domain when there are none, as a new database starts with.</summary>
+    public async Task<List<PriceHistoryRegion>> RegionsOrFirstAsync()
+    {
+        if (await RegionsAsync().ConfigureAwait(false) is { Count: > 0 } regions) return regions;
+        await AddRegionsAsync(new() { RegionId = 10000002, RegionName = "The Forge" },
+                              new() { RegionId = 10000043, RegionName = "Domain" }).ConfigureAwait(false);
+        return await RegionsAsync().ConfigureAwait(false);
+    }
+
+    public async Task AddRegionsAsync(params PriceHistoryRegion[] regions)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync().ConfigureAwait(false);
+        db.PriceHistoryRegions.AddRange(regions);
+        await db.SaveChangesAsync().ConfigureAwait(false);
+    }
+
+    public async Task RemoveRegionAsync(int regionId)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync().ConfigureAwait(false);
+        await db.PriceHistoryRegions.Where(r => r.RegionId == regionId).ExecuteDeleteAsync().ConfigureAwait(false);
+    }
+
     // ── Background sweep loop ───────────────────────────────────────────────────
 
     public void Start()

@@ -71,6 +71,14 @@ public sealed class GameData(IDbContextFactory<AppDbContext> dbFactory)
         return await db.RegionNamesAsync(ct).ConfigureAwait(false);
     }
 
+    /// <summary>The English names of the regions with a market: those outside wormhole space.</summary>
+    public async Task<Dictionary<int, string>> KnownSpaceRegionNamesAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.SdeRegions.AsNoTracking().Where(r => !r.IsWormhole)
+            .Select(r => new { r.RegionId, r.Name }).ToDictionaryAsync(r => r.RegionId, r => r.Name, ct).ConfigureAwait(false);
+    }
+
     /// <summary>Every group of the market's tree, by id.</summary>
     public async Task<Dictionary<int, SdeMarketGroup>> MarketGroupsAsync(CancellationToken ct = default)
     {

@@ -10,7 +10,12 @@ namespace EveConsole.Services;
 /// <param name="Name">As stored; <paramref name="Shown"/> is as Settings names it.</param>
 public sealed record MarketSource(int Id, string Name, string Shown, string Method, long LocationId, bool IsEnabled);
 
-/// <summary>The sources of market prices set up in Settings, in their order there.</summary>
+/// <summary>What Settings saves of a source.</summary>
+/// <param name="LocationId">Null when what was typed is no id: the one stored is kept.</param>
+public sealed record MarketSourceEdit(int Id, string Method, string LocationName, long? LocationId, string PriceType,
+    long? AuthCharId, bool IsEnabled, long? StationFilter, bool UsePercentileFilter, double PercentilePercent);
+
+/// <summary>The sources of market prices set up in Settings, in their order there, and the default pricing that uses them.</summary>
 public sealed class MarketSources(IDbContextFactory<AppDbContext> dbFactory)
 {
     public async Task<List<MarketSource>> ListAsync(CancellationToken ct = default)
@@ -23,6 +28,132 @@ public sealed class MarketSources(IDbContextFactory<AppDbContext> dbFactory)
         var places = await MarketSourceNames.PlacesAsync(db, rows.Select(c => c.LocationId), ct).ConfigureAwait(false);
         return [.. rows.Select(c => new MarketSource(c.Id, c.LocationName,
             MarketSourceNames.Shown(c.LocationId, c.LocationName, places.GetValueOrDefault(c.LocationId)), c.Method, c.LocationId, c.IsEnabled))];
+    }
+
+    // ── For Settings, which edits them ──────────────────────────────────────
+
+    /// <summary>The sources as stored, and the English names of the stations and regions they read.</summary>
+    public async Task<(List<MarketPricingConfig> Sources, Dictionary<long, string> Places)> StoredAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var rows = await db.MarketPricingConfigs.AsNoTracking()
+            .OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
+            .ToListAsync(ct).ConfigureAwait(false);
+        return (rows, await MarketSourceNames.PlacesAsync(db, rows.Select(r => r.LocationId), ct).ConfigureAwait(false));
+    }
+
+    public async Task<MarketPricingConfig?> FindAsync(int id, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.MarketPricingConfigs.AsNoTracking().FirstOrDefaultAsync(c => c.Id == id, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Stores a new source, which has its id afterwards.</summary>
+    public async Task<MarketPricingConfig> AddAsync(MarketPricingConfig config)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync().ConfigureAwait(false);
+        db.MarketPricingConfigs.Add(config);
+        await db.SaveChangesAsync().ConfigureAwait(false);
+        return config;
+    }
+
+    /// <summary>Writes these sources as edited, together. One removed since is left out.</summary>
+    public async Task SaveAsync(IReadOnlyList<MarketSourceEdit> edits)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync().ConfigureAwait(false);
+        foreach (var r in edits)
+        {
+            if (await db.MarketPricingConfigs.FindAsync(r.Id).ConfigureAwait(false) is not { } config) continue;
+
+            config.Method               = r.Method;
+            config.LocationName         = r.LocationName;
+            if (r.LocationId is { } id) config.LocationId = id;
+            config.PriceType            = r.PriceType;
+            config.AuthCharId           = r.AuthCharId;
+            config.IsEnabled            = r.IsEnabled;
+            config.StationFilter        = r.StationFilter;
+            config.UsePercentileFilter  = r.UsePercentileFilter;
+            config.PercentilePercent    = r.PercentilePercent;
+        }
+        await db.SaveChangesAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>Takes a source away with the prices and orders read for it.</summary>
+    public async Task RemoveAsync(int id)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync().ConfigureAwait(false);
+        if (await db.MarketPricingConfigs.FindAsync(id).ConfigureAwait(false) is not { } config) return;
+
+        await db.MarketItemPrices.Where(p => p.ConfigId == id).ExecuteDeleteAsync().ConfigureAwait(false);
+        // Its orders too: left behind, they went on being read by what lists every source's orders.
+        await MarketPricingService.DeleteRawOrdersAsync(id, db).ConfigureAwait(false);
+        db.MarketPricingConfigs.Remove(config);
+        await db.SaveChangesAsync().ConfigureAwait(false);
+    }
+
+    /// <summary>The stations and structures something is on sale at, in what a source last read.</summary>
+    public async Task<List<long>> SellLocationsAsync(int configId, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.MarketRawOrders.AsNoTracking()
+            .Where(o => o.ConfigId == configId && !o.IsBuyOrder)
+            .Select(o => o.LocationId).Distinct().OrderBy(id => id)
+            .ToListAsync(ct).ConfigureAwait(false);
+    }
+
+    /// <summary>The default pricing; null when none was ever saved.</summary>
+    public async Task<MarketDefaultSettings?> DefaultsAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.MarketDefaultSettings.AsNoTracking().FirstOrDefaultAsync(d => d.Id == 1, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Writes the whole of the default pricing.</summary>
+    public async Task SaveDefaultsAsync(MarketDefaultSettings d)
+    {
+        // ⚠️ The yes-or-no ones go in as bool, never 1/0: BOOLEAN on PostgreSQL, which refuses an integer
+        // and so failed the whole save there. SQLite stores a bool as 1/0 anyway.
+        await using var db = await dbFactory.CreateDbContextAsync().ConfigureAwait(false);
+        await db.Database.ExecuteSqlInterpolatedAsync(
+            $"""
+            INSERT INTO "MarketDefaultSettings"
+                ("Id", "AssetValueConfigId", "AssetValuePriceType",
+                 "ManufacturingConfigId", "ManufacturingPriceType", "MissingPriceMarkupPct",
+                 "FilterLowballBuyOrders", "LowballBuyOrderThresholdPct",
+                 "PurchaseWhenCheaper", "PurchaseThresholdPct",
+                 "ContractAverageDays", "ContractCheckEnabled", "ContractCheckPct",
+                 "ContractMinCountEnabled", "ContractMinCount",
+                 "NetWorthBuildCapEnabled", "NetWorthBuildCapPct", "AcquisitionDays",
+                 "IgnoreContractPrices")
+            VALUES
+                (1, {d.AssetValueConfigId}, {d.AssetValuePriceType},
+                 {d.ManufacturingConfigId}, {d.ManufacturingPriceType}, {d.MissingPriceMarkupPct},
+                 {d.FilterLowballBuyOrders}, {d.LowballBuyOrderThresholdPct},
+                 {d.PurchaseWhenCheaper}, {d.PurchaseThresholdPct},
+                 {d.ContractAverageDays}, {d.ContractCheckEnabled}, {d.ContractCheckPct},
+                 {d.ContractMinCountEnabled}, {d.ContractMinCount},
+                 {d.NetWorthBuildCapEnabled}, {d.NetWorthBuildCapPct}, {d.AcquisitionDays},
+                 {d.IgnoreContractPrices})
+            ON CONFLICT("Id") DO UPDATE SET
+                "IgnoreContractPrices"         = excluded."IgnoreContractPrices",
+                "AcquisitionDays"              = excluded."AcquisitionDays",
+                "ContractAverageDays"          = excluded."ContractAverageDays",
+                "ContractCheckEnabled"         = excluded."ContractCheckEnabled",
+                "ContractCheckPct"             = excluded."ContractCheckPct",
+                "ContractMinCountEnabled"      = excluded."ContractMinCountEnabled",
+                "ContractMinCount"             = excluded."ContractMinCount",
+                "NetWorthBuildCapEnabled"      = excluded."NetWorthBuildCapEnabled",
+                "NetWorthBuildCapPct"          = excluded."NetWorthBuildCapPct",
+                "AssetValueConfigId"          = excluded."AssetValueConfigId",
+                "AssetValuePriceType"         = excluded."AssetValuePriceType",
+                "ManufacturingConfigId"        = excluded."ManufacturingConfigId",
+                "ManufacturingPriceType"       = excluded."ManufacturingPriceType",
+                "MissingPriceMarkupPct"        = excluded."MissingPriceMarkupPct",
+                "FilterLowballBuyOrders"       = excluded."FilterLowballBuyOrders",
+                "LowballBuyOrderThresholdPct"  = excluded."LowballBuyOrderThresholdPct",
+                "PurchaseWhenCheaper"          = excluded."PurchaseWhenCheaper",
+                "PurchaseThresholdPct"         = excluded."PurchaseThresholdPct"
+            """).ConfigureAwait(false);
     }
 }
 
