@@ -595,6 +595,13 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
     }
 
     /// <summary>
+    /// Whether a client of <paramref name="version"/> may take the work over from what the last holder left:
+    /// always, but from a newer build. The same rule as at start-up, where no version at all is no objection either.
+    /// </summary>
+    internal static bool MayTakeOver(BackgroundWorkerStatus? last, string version) =>
+        !(Version.TryParse(last?.Version, out var theirs) && Version.TryParse(version, out var ours) && theirs > ours);
+
+    /// <summary>
     /// What the database says about the worker, for a client deciding whether to go on.
     ///
     /// <para>⚠️ Returns the row whether or not anyone is alive. Liveness is the caller's judgement

@@ -950,9 +950,9 @@ public class App : Application
 
                 // Closed instead of updated, the other client leaves the work to whoever asks next, so ask again
                 // each time round: asked once, this one waited beside a free lease and then gave up. ⚠️ Not when
-                // the database has since been taken to another version: taking the lease would write ours over it.
+                // the database has since been taken to a newer version: taking the lease would write ours over it.
                 var holder = await WorkerLease.ReadStatusAsync();
-                if (holder?.Version == AppVersion.Number && await lease.AcquireAsync())
+                if (WorkerLease.MayTakeOver(holder, AppVersion.Number) && await lease.AcquireAsync())
                 {
                     ownsSchema = true;
                     skipSchema = false;
