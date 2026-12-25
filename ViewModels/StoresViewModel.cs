@@ -175,6 +175,12 @@ public class StoreSenderRowVm(StoreSender s)
 /// <summary>
 /// The shop front: which stores exist, who may write to them, and everything that has been said.
 ///
+/// <summary>One suggestion in the name box.</summary>
+public sealed record SenderOption(long Id, string Name)
+{
+    public override string ToString() => Name;
+}
+
 /// <para>Deliberately not a place where an order is edited. Orders live in the Order Tracker and
 /// always have — a store order is an ordinary tracked order with a reference on it — and a second
 /// screen that edited them would be a second set of rules about what an order is.</para>
@@ -1726,12 +1732,6 @@ public class StoresViewModel : ReactiveObject, IDisposable
             _senderKind = value.Value;
             this.RaisePropertyChanged();
         }
-    }
-
-    /// <summary>One suggestion in the name box.</summary>
-    public sealed record SenderOption(long Id, string Name)
-    {
-        public override string ToString() => Name;
     }
 
     /// <summary>What the user picked from the dropdown, if they picked rather than typed.</summary>

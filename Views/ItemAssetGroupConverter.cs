@@ -3,6 +3,7 @@ using System.Globalization;
 using Avalonia.Data.Converters;
 using EveConsole.Localization;
 using EveConsole.ViewModels;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 

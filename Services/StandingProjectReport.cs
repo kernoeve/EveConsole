@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Linq;
 using System.Text;
 using EveConsole.Localization;
-using EveConsole.ViewModels;
 
 namespace EveConsole.Services;
 

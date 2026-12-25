@@ -86,9 +86,9 @@ public class KillmailListRowVm : ReactiveObject
         _fbAllianceId     = r.FbAllianceId;
 
         var sec       = r.SecurityStatus;
-        SecurityText  = EveConsole.Services.SecurityColors.Text(sec);
-        SecurityColor = EveConsole.Services.SecurityColors.Hex(sec);
-        SecurityTip   = EveConsole.Services.SecurityColors.Tip(sec);
+        SecurityText  = EveConsole.Services.SecurityLevel.Text(sec);
+        SecurityColor = EveConsole.Services.SecurityLevel.Hex(sec);
+        SecurityTip   = EveConsole.Services.SecurityLevel.Tip(sec);
 
         OpenVictimCommand         = ReactiveCommand.Create(OpenVictim);
         OpenVictimCorpCommand     = ReactiveCommand.Create(OpenVictimCorp);
@@ -454,8 +454,14 @@ public sealed class KillmailCharacterOption
     public override string ToString() => Name;
 }
 
+/// <summary>A screen whose killmail rows open their system on the map: the row's template is shared by two.</summary>
+public interface IOpensSystemMap
+{
+    ReactiveUI.ReactiveCommand<int, System.Reactive.Unit> OpenSystemMapCommand { get; }
+}
+
 // ── Main ViewModel ────────────────────────────────────────────────────────────
-public class KillmailBrowserViewModel : ReactiveObject, IDisposable
+public class KillmailBrowserViewModel : ReactiveObject, IDisposable, IOpensSystemMap
 {
     public const int PersonalTab = 0;
     public const int AllTab      = 1;

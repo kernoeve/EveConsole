@@ -200,7 +200,7 @@ public sealed class CorpStructureRowVm : ReactiveObject
             : CorpStructuresViewModel.StateLabel(info.State);
         (FitText, FitUrgency) = CorpStructuresViewModel.FitSummary(info.FitCheck);
         Location     = info.Security is { } sec
-            ? $"{info.SystemName} {SecurityColors.Text(sec)}"
+            ? $"{info.SystemName} {SecurityLevel.Text(sec)}"
             : info.SystemName;
         SecuritySort = info.Security ?? 0;
     }
@@ -777,7 +777,7 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
         _ = LoadRenderAsync(i.TypeId);
 
         // Location.
-        LocationFields.Add(new(CorpText.CsSystem, i.Security is { } sec ? $"{i.SystemName} ({SecurityColors.Text(sec)})" : i.SystemName));
+        LocationFields.Add(new(CorpText.CsSystem, i.Security is { } sec ? $"{i.SystemName} ({SecurityLevel.Text(sec)})" : i.SystemName));
         if (i.RegionName.Length > 0) LocationFields.Add(new(CorpText.CsRegion, i.RegionName));
         if (i.Place.Length > 0)
             LocationFields.Add(new(i.Kind switch

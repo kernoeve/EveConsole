@@ -12,6 +12,9 @@
     <AssemblyName>EveConsole</AssemblyName>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <NoWarn>$(NoWarn);AVLN3001</NoWarn>
+    <!-- A binding to a property that is not there fails the build. The few places that bind by name at run time
+         instead say x:CompileBindings="False", with the reason. -->
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <Version>0.9.20</Version>
   </PropertyGroup>
 
@@ -234,7 +237,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <AvaloniaResource Include="Assets\**" />
+    <AvaloniaResource Include="Assets\**" Exclude="Assets\Sounds\**" />
+    <!-- Read by name rather than as Avalonia's: a worker with no screen plays them too (AlarmSoundService). -->
+    <EmbeddedResource Include="Assets\Sounds\*.wav" LogicalName="Sounds/%(Filename)%(Extension)" />
   </ItemGroup>
 
   <!-- The app's own license and everyone else's, beside the executable in every build and release; the About window

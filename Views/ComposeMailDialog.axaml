@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="clr-namespace:EveConsole.Services"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.ComposeMailDialog"
         Title="{x:Static loc:CommsText.TitleComposeMail}"
@@ -47,13 +48,13 @@
           </ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
         <ItemsControl.ItemTemplate>
-          <DataTemplate>
+          <DataTemplate x:DataType="svc:EveMailResolvedRecipient">
             <Border Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1"
                     CornerRadius="3" Padding="6 2" Margin="0 2 4 2">
               <StackPanel Orientation="Horizontal" Spacing="6">
-                <TextBlock x:CompileBindings="False" Text="{Binding Name}"
+                <TextBlock Text="{Binding Name}"
                            FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
-                <Button x:CompileBindings="False" Tag="{Binding}"
+                <Button Tag="{Binding}"
                         Content="×" FontSize="12"
                         Background="Transparent" BorderThickness="0"
                         Foreground="{DynamicResource TextFaintBrush}" Padding="0" Cursor="Hand"

@@ -47,7 +47,7 @@ public static class KeyCaptureHook
 
             e.Handled = true;
             if (e.Key == Key.Escape) host.CancelKeyCapture();
-            else host.TakeCapturedKey(GlobalHotkeyService.VkOf(e.Key));
+            else host.TakeCapturedKey(VkOf(e.Key));
         }
 
         // The same for a mouse button. The left one never counts: it is how anything is clicked, so it cancels.
@@ -79,4 +79,12 @@ public static class KeyCaptureHook
         };
         if (view.GetVisualRoot() is not null) Hook();
     }
+
+    /// <summary>The Windows key code for a key pressed in the app. Zero for one that is not offered, or not here.
+    /// ⚠️ By value: some keys have two names, and which one ToString() gives is not promised.</summary>
+    public static int VkOf(Key key) =>
+        key != Key.None && ByKey.TryGetValue(key, out var name) ? GlobalHotkeyService.VkOf(name) : 0;
+
+    private static readonly Dictionary<Key, string> ByKey = GlobalHotkeyService.AnyKeys
+        .Where(k => k.UiKey.Length > 0).DistinctBy(k => Enum.Parse<Key>(k.UiKey)).ToDictionary(k => Enum.Parse<Key>(k.UiKey), k => k.UiKey);
 }

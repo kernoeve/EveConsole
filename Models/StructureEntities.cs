@@ -83,7 +83,7 @@ public class StructureFitting
     public int    Id          { get; set; }
     public long   StructureId { get; set; }
 
-    /// <summary><see cref="EveConsole.Controls.FittingBand"/> as a string.</summary>
+    /// <summary><see cref="FittingBand"/> as a string.</summary>
     public string Band        { get; set; } = "";
 
     public int    SlotIndex   { get; set; }

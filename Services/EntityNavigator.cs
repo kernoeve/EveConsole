@@ -36,6 +36,9 @@ public class EntityNavigator
     /// <summary>A public contract, on the Contracts tool's public tab, listed on its own.</summary>
     public Action<int>?              OpenPublicContract { get; set; }
 
+    /// <summary>Opens a web address, which asks first. Set by the app.</summary>
+    public Action<string>?           OpenUrl      { get; set; }
+
     /// <summary>A player structure, by location id, in the Structure Browser. Separate from
     /// <see cref="OpenEntity"/> because a structure is not one of the entity kinds — it has a
     /// tool of its own, where an NPC station belongs to the entity browser.</summary>

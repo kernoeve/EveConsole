@@ -337,7 +337,7 @@ public class UniverseMapService(IDbContextFactory<AppDbContext> dbFactory)
             .Select(r => new PlaceMatch(r.Name, MapText.GoToRegion, r.RegionId, 0))
             .Concat(constellationMatches)
             .Concat(systems.Select(s => new PlaceMatch(
-                s.Name, $"{SecurityColors.Rounded(s.Security):F1}  ·  {SdeNames.Region(s.RegionId, s.Region)}",
+                s.Name, $"{SecurityLevel.Rounded(s.Security):F1}  ·  {SdeNames.Region(s.RegionId, s.Region)}",
                 s.RegionId, s.SolarSystemId)))
             .OrderByDescending(p => p.Name.StartsWith(q, StringComparison.OrdinalIgnoreCase)
                                  || Ranked(p).StartsWith(q, StringComparison.OrdinalIgnoreCase))

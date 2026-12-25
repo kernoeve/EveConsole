@@ -128,7 +128,7 @@
                 CanUserReorderColumns="False" CanUserSortColumns="True"
                 Background="{DynamicResource SurfaceBaseBrush}">
         <DataGrid.Columns>
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColSystem}" Width="170" SortMemberPath="Name"
+          <DataGridTemplateColumn x:DataType="vm:JumpRangeRowVm" Header="{x:Static loc:MapText.ColSystem}" Width="170" SortMemberPath="Name"
                                   ClipboardContentBinding="{Binding Name}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:JumpRangeRowVm">
@@ -139,8 +139,8 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Header="{x:Static loc:MapText.ColRegion}" Binding="{Binding Region}" Width="170" />
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColSec}" Width="60" SortMemberPath="Security"
+          <DataGridTextColumn x:DataType="vm:JumpRangeRowVm" Header="{x:Static loc:MapText.ColRegion}" Binding="{Binding Region}" Width="170" />
+          <DataGridTemplateColumn x:DataType="vm:JumpRangeRowVm" Header="{x:Static loc:MapText.ColSec}" Width="60" SortMemberPath="Security"
                                   ClipboardContentBinding="{Binding Security}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:JumpRangeRowVm">
@@ -148,7 +148,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Header="{x:Static loc:MapText.JumpRangeColLy}" Binding="{Binding Ly}" SortMemberPath="Distance" Width="70" />
+          <DataGridTextColumn x:DataType="vm:JumpRangeRowVm" Header="{x:Static loc:MapText.JumpRangeColLy}" Binding="{Binding Ly}" SortMemberPath="Distance" Width="70" />
         </DataGrid.Columns>
       </DataGrid>
     </Grid>

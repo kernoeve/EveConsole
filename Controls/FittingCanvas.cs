@@ -11,21 +11,6 @@ using EveConsole.Localization;
 namespace EveConsole.Controls;
 
 /// <summary>
-/// A band of slots. Named after the game's own grouping rather than after structures, because the
-/// same control fits ships: a hull uses High/Mid/Low/Rig and adds Subsystem, a structure uses the
-/// same four and adds Service.
-/// </summary>
-public enum FittingBand
-{
-    High,
-    Mid,
-    Low,
-    Rig,
-    Service,
-    Subsystem,
-}
-
-/// <summary>
 /// One slot, filled or empty. <see cref="TypeId"/> of 0 means empty — an empty slot is still a
 /// slot and must be drawn, because "this hull has three free mid slots" is exactly what a fitting
 /// view exists to show.

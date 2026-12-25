@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="clr-namespace:EveConsole.Services"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.AddEditInvGroupDialog"
         Title="{x:Static loc:AssetsText.TitleGroup}"
@@ -65,7 +66,7 @@
                      Background="Transparent" BorderThickness="0"
                      FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}">
               <ListBox.ItemTemplate>
-                <DataTemplate>
+                <DataTemplate x:DataType="svc:ShownPlace">
                   <!-- A system's region beside it, as every system picker shows it. -->
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Grid.Column="0" Text="{Binding Name}" />

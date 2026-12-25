@@ -48,8 +48,8 @@
       <TextBlock Text="{x:Static loc:DataText.EsiGroupsNone}" IsVisible="{Binding NoGroups}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
       <DataGrid ItemsSource="{Binding Groups}" Classes="monitor" IsVisible="{Binding !NoGroups}" MaxHeight="320">
         <DataGrid.Columns>
-          <DataGridTextColumn Header="{x:Static loc:DataText.ColEsiGroup}" Binding="{Binding Group}"     Width="170" />
-          <DataGridTextColumn Header="{x:Static loc:DataText.ColEsiLimit}" Binding="{Binding LimitText}" Width="110" />
+          <DataGridTextColumn x:DataType="vm:EsiGroupRowVm" Header="{x:Static loc:DataText.ColEsiGroup}" Binding="{Binding Group}"     Width="170" />
+          <DataGridTextColumn x:DataType="vm:EsiGroupRowVm" Header="{x:Static loc:DataText.ColEsiLimit}" Binding="{Binding LimitText}" Width="110" />
           <DataGridTemplateColumn Header="{x:Static loc:DataText.ColEsiLeft}" Width="150" x:DataType="vm:EsiGroupRowVm">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:EsiGroupRowVm">
@@ -61,12 +61,12 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Header="{x:Static loc:DataText.ColEsiLowest}"  Binding="{Binding LowestText}" Width="220" />
-          <DataGridTextColumn Header="{x:Static loc:DataText.ColEsiSpentHere}"      Binding="{Binding SpentHereText}"      Width="110" CellStyleClasses="num" />
-          <DataGridTextColumn Header="{x:Static loc:DataText.ColEsiSpentElsewhere}" Binding="{Binding SpentElsewhereText}" Width="120" CellStyleClasses="num" />
-          <DataGridTextColumn Header="{x:Static loc:DataText.ColEsiRefused}" Binding="{Binding Refusals}"   Width="80" CellStyleClasses="num" />
-          <DataGridTextColumn Header="{x:Static loc:DataText.ColEsiState}"   Binding="{Binding StateText}"  Width="140" />
-          <DataGridTextColumn Header="{x:Static loc:DataText.ColEsiRoutes}"  Binding="{Binding RoutesText}" Width="*" />
+          <DataGridTextColumn x:DataType="vm:EsiGroupRowVm" Header="{x:Static loc:DataText.ColEsiLowest}"  Binding="{Binding LowestText}" Width="220" />
+          <DataGridTextColumn x:DataType="vm:EsiGroupRowVm" Header="{x:Static loc:DataText.ColEsiSpentHere}"      Binding="{Binding SpentHereText}"      Width="110" CellStyleClasses="num" />
+          <DataGridTextColumn x:DataType="vm:EsiGroupRowVm" Header="{x:Static loc:DataText.ColEsiSpentElsewhere}" Binding="{Binding SpentElsewhereText}" Width="120" CellStyleClasses="num" />
+          <DataGridTextColumn x:DataType="vm:EsiGroupRowVm" Header="{x:Static loc:DataText.ColEsiRefused}" Binding="{Binding Refusals}"   Width="80" CellStyleClasses="num" />
+          <DataGridTextColumn x:DataType="vm:EsiGroupRowVm" Header="{x:Static loc:DataText.ColEsiState}"   Binding="{Binding StateText}"  Width="140" />
+          <DataGridTextColumn x:DataType="vm:EsiGroupRowVm" Header="{x:Static loc:DataText.ColEsiRoutes}"  Binding="{Binding RoutesText}" Width="*" />
         </DataGrid.Columns>
       </DataGrid>
 

@@ -67,11 +67,11 @@
         </DataGrid.Styles>
 
         <DataGrid.Columns>
-          <DataGridTextColumn Header="{x:Static loc:CharactersText.ColCharacter}" Binding="{Binding Name}"     Width="150"/>
-          <DataGridTextColumn Header="{x:Static loc:CharactersText.ColCorp}"      Binding="{Binding CorpName}" Width="150"/>
-          <DataGridTextColumn Header="{x:Static loc:CharactersText.ColAlliance}"  Binding="{Binding Alliance}" Width="140"/>
+          <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColCharacter}" Binding="{Binding Name}"     Width="150"/>
+          <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColCorp}"      Binding="{Binding CorpName}" Width="150"/>
+          <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColAlliance}"  Binding="{Binding Alliance}" Width="140"/>
 
-          <DataGridTemplateColumn Header="{x:Static loc:CharactersText.ColStatus}" Width="70" SortMemberPath="Online" ClipboardContentBinding="{Binding OnlineText}">
+          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColStatus}" Width="70" SortMemberPath="Online" ClipboardContentBinding="{Binding OnlineText}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CharacterSummaryRowVm">
                 <TextBlock Text="{Binding OnlineText}" Foreground="{Binding OnlineColor}"
@@ -81,7 +81,7 @@
           </DataGridTemplateColumn>
 
           <!-- Tooltips on the wide text columns: a structure name rarely fits. -->
-          <DataGridTemplateColumn Header="{x:Static loc:CharactersText.ColLocation}" Width="200" SortMemberPath="Location" ClipboardContentBinding="{Binding Location}">
+          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColLocation}" Width="200" SortMemberPath="Location" ClipboardContentBinding="{Binding Location}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CharacterSummaryRowVm">
                 <TextBlock Text="{Binding Location}" ToolTip.Tip="{Binding Location}"
@@ -90,7 +90,7 @@
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
 
-          <DataGridTemplateColumn Header="{x:Static loc:CharactersText.ColShip}" Width="150" SortMemberPath="Ship" ClipboardContentBinding="{Binding Ship}">
+          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColShip}" Width="150" SortMemberPath="Ship" ClipboardContentBinding="{Binding Ship}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CharacterSummaryRowVm">
                 <TextBlock Text="{Binding Ship}" ToolTip.Tip="{Binding Ship}"
@@ -99,10 +99,10 @@
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
 
-          <DataGridTextColumn Header="{x:Static loc:CharactersText.ColPodValue}" Binding="{Binding PodValue}"
+          <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColPodValue}" Binding="{Binding PodValue}"
                               SortMemberPath="PodValueRaw" Width="90"/>
 
-          <DataGridTemplateColumn Header="{x:Static loc:CharactersText.ColHomeStation}" Width="190" SortMemberPath="HomeStation" ClipboardContentBinding="{Binding HomeStation}">
+          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColHomeStation}" Width="190" SortMemberPath="HomeStation" ClipboardContentBinding="{Binding HomeStation}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CharacterSummaryRowVm">
                 <TextBlock Text="{Binding HomeStation}" ToolTip.Tip="{Binding HomeStation}"
@@ -111,7 +111,7 @@
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
 
-          <DataGridTemplateColumn Header="{x:Static loc:CharactersText.ColSkillQueue}" Width="100" SortMemberPath="QueueEndsRaw" ClipboardContentBinding="{Binding QueueText}">
+          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColSkillQueue}" Width="100" SortMemberPath="QueueEndsRaw" ClipboardContentBinding="{Binding QueueText}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CharacterSummaryRowVm">
                 <TextBlock Text="{Binding QueueText}" Foreground="{Binding QueueColor}"
@@ -121,16 +121,16 @@
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
 
-          <DataGridTextColumn Header="{x:Static loc:CharactersText.ColTotalSp}"  Binding="{Binding TotalSp}"
+          <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColTotalSp}"  Binding="{Binding TotalSp}"
                               SortMemberPath="TotalSpRaw" Width="100"/>
-          <DataGridTextColumn Header="ISK"       Binding="{Binding Isk_}"
+          <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="ISK"       Binding="{Binding Isk_}"
                               SortMemberPath="IskRaw" Width="90"/>
-          <DataGridTextColumn Header="{x:Static loc:CharactersText.ColAssets}"    Binding="{Binding AssetValue}"
+          <DataGridTextColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColAssets}"    Binding="{Binding AssetValue}"
                               SortMemberPath="AssetValueRaw" Width="90"/>
 
           <!-- Coloured by how much room is left, as a share of that character's own capacity —
                two free is comfortable on three and nearly nothing on eleven. -->
-          <DataGridTemplateColumn Header="{x:Static loc:CharactersText.ColMfg}" Width="70" SortMemberPath="ManufacturingFreeRaw" ClipboardContentBinding="{Binding Manufacturing}">
+          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColMfg}" Width="70" SortMemberPath="ManufacturingFreeRaw" ClipboardContentBinding="{Binding Manufacturing}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CharacterSummaryRowVm">
                 <TextBlock Text="{Binding Manufacturing}" Foreground="{Binding ManufacturingColor}"
@@ -140,7 +140,7 @@
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
 
-          <DataGridTemplateColumn Header="{x:Static loc:CharactersText.ColRxn}" Width="70" SortMemberPath="ReactionFreeRaw" ClipboardContentBinding="{Binding Reaction}">
+          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColRxn}" Width="70" SortMemberPath="ReactionFreeRaw" ClipboardContentBinding="{Binding Reaction}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CharacterSummaryRowVm">
                 <TextBlock Text="{Binding Reaction}" Foreground="{Binding ReactionColor}"
@@ -150,7 +150,7 @@
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
 
-          <DataGridTemplateColumn Header="{x:Static loc:CharactersText.ColSci}" Width="*" SortMemberPath="ScienceFreeRaw" ClipboardContentBinding="{Binding Science}">
+          <DataGridTemplateColumn x:DataType="vm:CharacterSummaryRowVm" Header="{x:Static loc:CharactersText.ColSci}" Width="*" SortMemberPath="ScienceFreeRaw" ClipboardContentBinding="{Binding Science}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CharacterSummaryRowVm">
                 <TextBlock Text="{Binding Science}" Foreground="{Binding ScienceColor}"
@@ -320,7 +320,7 @@
                   <Grid ColumnDefinitions="*,Auto,Auto" Margin="4 2">
                     <Button Grid.Column="0"
                             Classes="skilllink"
-                            Command="{Binding $parent[UserControl].DataContext.OpenInItemBrowserCommand}"
+                            Command="{Binding $parent[UserControl].((vm:CharacterViewerViewModel)DataContext).OpenInItemBrowserCommand}"
                             CommandParameter="{Binding TypeId}"
                             ToolTip.Tip="{x:Static loc:CharactersText.TipOpenInItemBrowser}">
                       <TextBlock Text="{Binding Name}"
@@ -383,9 +383,8 @@
                                    Foreground="{DynamicResource BorderStrongBrush}"
                                    VerticalAlignment="Center" />
                         <Button Grid.Column="1"
-                                x:CompileBindings="False"
                                 Classes="skilllink"
-                                Command="{Binding $parent[UserControl].DataContext.OpenInItemBrowserCommand}"
+                                Command="{Binding $parent[UserControl].((vm:CharacterViewerViewModel)DataContext).OpenInItemBrowserCommand}"
                                 CommandParameter="{Binding TypeId}"
                                 ToolTip.Tip="{x:Static loc:CharactersText.TipOpenInItemBrowser}">
                           <TextBlock Text="{Binding SkillName}"

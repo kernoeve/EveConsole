@@ -172,7 +172,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColBuyer}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
+              <DataGridTemplateColumn x:DataType="vm:GroupRowVm" Header="{x:Static loc:SalesText.ColBuyer}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:GroupRowVm">
                     <Panel>
@@ -186,9 +186,9 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:SalesText.ColSales}"  Binding="{Binding Sales}"  SortMemberPath="SalesRaw"  Width="Auto" CellStyleClasses="num" />
-              <DataGridTextColumn Header="{x:Static loc:SalesText.ColProfit}" Binding="{Binding Profit}" SortMemberPath="ProfitRaw" Width="Auto" CellStyleClasses="num" />
-              <DataGridTextColumn Header="%"      Binding="{Binding Share}"  SortMemberPath="ShareRaw"  Width="Auto" CellStyleClasses="num" />
+              <DataGridTextColumn x:DataType="vm:GroupRowVm" Header="{x:Static loc:SalesText.ColSales}"  Binding="{Binding Sales}"  SortMemberPath="SalesRaw"  Width="Auto" CellStyleClasses="num" />
+              <DataGridTextColumn x:DataType="vm:GroupRowVm" Header="{x:Static loc:SalesText.ColProfit}" Binding="{Binding Profit}" SortMemberPath="ProfitRaw" Width="Auto" CellStyleClasses="num" />
+              <DataGridTextColumn x:DataType="vm:GroupRowVm" Header="%"      Binding="{Binding Share}"  SortMemberPath="ShareRaw"  Width="Auto" CellStyleClasses="num" />
             </DataGrid.Columns>
           </DataGrid>
         </Grid>
@@ -231,7 +231,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColItem}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
+              <DataGridTemplateColumn x:DataType="vm:GroupRowVm" Header="{x:Static loc:SalesText.ColItem}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:GroupRowVm">
                     <Panel>
@@ -245,9 +245,9 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:SalesText.ColSales}"  Binding="{Binding Sales}"  SortMemberPath="SalesRaw"  Width="Auto" CellStyleClasses="num" />
-              <DataGridTextColumn Header="{x:Static loc:SalesText.ColProfit}" Binding="{Binding Profit}" SortMemberPath="ProfitRaw" Width="Auto" CellStyleClasses="num" />
-              <DataGridTextColumn Header="%"      Binding="{Binding Share}"  SortMemberPath="ShareRaw"  Width="Auto" CellStyleClasses="num" />
+              <DataGridTextColumn x:DataType="vm:GroupRowVm" Header="{x:Static loc:SalesText.ColSales}"  Binding="{Binding Sales}"  SortMemberPath="SalesRaw"  Width="Auto" CellStyleClasses="num" />
+              <DataGridTextColumn x:DataType="vm:GroupRowVm" Header="{x:Static loc:SalesText.ColProfit}" Binding="{Binding Profit}" SortMemberPath="ProfitRaw" Width="Auto" CellStyleClasses="num" />
+              <DataGridTextColumn x:DataType="vm:GroupRowVm" Header="%"      Binding="{Binding Share}"  SortMemberPath="ShareRaw"  Width="Auto" CellStyleClasses="num" />
             </DataGrid.Columns>
           </DataGrid>
         </Grid>
@@ -383,16 +383,16 @@
                   GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource BorderSubtleBrush}"
                   Background="{DynamicResource SurfacePanelBrush}" LoadingRow="OnPeriodLoadingRow">
           <DataGrid.Columns>
-            <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColPeriod}" Width="190" ClipboardContentBinding="{Binding Label}">
+            <DataGridTemplateColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColPeriod}" Width="190" ClipboardContentBinding="{Binding Label}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PeriodRowVm">
                   <TextBlock Text="{Binding Label}" Margin="{Binding Indent}" VerticalAlignment="Center" Padding="6 0" TextTrimming="CharacterEllipsis" />
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:SalesText.ColUnits}"   Binding="{Binding Units}"   Width="64"  CellStyleClasses="num ga gs" />
-            <DataGridTextColumn Header="{x:Static loc:SalesText.ColSaleIsk}" Binding="{Binding SaleIsk}" Width="110" CellStyleClasses="num ga" />
-            <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColFpShare}" Width="130" CellStyleClasses="ga" ClipboardContentBinding="{Binding Share}">
+            <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColUnits}"   Binding="{Binding Units}"   Width="64"  CellStyleClasses="num ga gs" />
+            <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColSaleIsk}" Binding="{Binding SaleIsk}" Width="110" CellStyleClasses="num ga" />
+            <DataGridTemplateColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColFpShare}" Width="130" CellStyleClasses="ga" ClipboardContentBinding="{Binding Share}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PeriodRowVm">
                   <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="6 0">
@@ -404,13 +404,13 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:SalesText.ColUnits}"   Binding="{Binding FpUnits}"     Width="64"  CellStyleClasses="num gb gs" />
-            <DataGridTextColumn Header="{x:Static loc:SalesText.ColSaleIsk}" Binding="{Binding FpSaleIsk}"   Width="110" CellStyleClasses="num gb" />
-            <DataGridTextColumn Header="{x:Static loc:SalesText.ColCost}"    Binding="{Binding FpCost}"      Width="110" CellStyleClasses="num gb" />
-            <DataGridTextColumn Header="{x:Static loc:SalesText.ColProfit}"  Binding="{Binding FpProfit}"    Width="100" CellStyleClasses="num gb" />
-            <DataGridTextColumn Header="{x:Static loc:SalesText.ColProfit2}" Binding="{Binding FpProfitPct}" Width="84" CellStyleClasses="num gb" />
-            <DataGridTextColumn Header="{x:Static loc:SalesText.ColUnits}"   Binding="{Binding NfpUnits}"    Width="64"  CellStyleClasses="num gc gs" />
-            <DataGridTextColumn Header="{x:Static loc:SalesText.ColSaleIsk}" Binding="{Binding NfpSaleIsk}"  Width="110" CellStyleClasses="num gc" />
+            <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColUnits}"   Binding="{Binding FpUnits}"     Width="64"  CellStyleClasses="num gb gs" />
+            <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColSaleIsk}" Binding="{Binding FpSaleIsk}"   Width="110" CellStyleClasses="num gb" />
+            <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColCost}"    Binding="{Binding FpCost}"      Width="110" CellStyleClasses="num gb" />
+            <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColProfit}"  Binding="{Binding FpProfit}"    Width="100" CellStyleClasses="num gb" />
+            <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColProfit2}" Binding="{Binding FpProfitPct}" Width="84" CellStyleClasses="num gb" />
+            <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColUnits}"   Binding="{Binding NfpUnits}"    Width="64"  CellStyleClasses="num gc gs" />
+            <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColSaleIsk}" Binding="{Binding NfpSaleIsk}"  Width="110" CellStyleClasses="num gc" />
           </DataGrid.Columns>
         </DataGrid>
 
@@ -458,14 +458,14 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="" Binding="{Binding NotForProfitMark}" Width="24"
+        <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="" Binding="{Binding NotForProfitMark}" Width="24"
                             CanUserSort="False" />
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColDateTime}"  Binding="{Binding WhenText}" SortMemberPath="WhenSort" Width="130" />
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColType}"         Binding="{Binding Kind}"     Width="80" />
+        <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColDateTime}"  Binding="{Binding WhenText}" SortMemberPath="WhenSort" Width="130" />
+        <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColType}"         Binding="{Binding Kind}"     Width="80" />
         <!-- Owner, Location, Buyer and Item(s) are links: each one names something with a page of
              its own, and a sale is mostly a set of pointers at those four things. A row whose id
              is missing renders the same text without the button rather than a dead link. -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColOwner}" SortMemberPath="Owner" Width="150" ClipboardContentBinding="{Binding Owner}">
+        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColOwner}" SortMemberPath="Owner" Width="150" ClipboardContentBinding="{Binding Owner}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
               <Panel>
@@ -480,7 +480,7 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColLocation}" SortMemberPath="Location" Width="220" ClipboardContentBinding="{Binding Location}">
+        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColLocation}" SortMemberPath="Location" Width="220" ClipboardContentBinding="{Binding Location}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
               <Panel>
@@ -495,7 +495,7 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColBuyer}" SortMemberPath="Buyer" Width="150" ClipboardContentBinding="{Binding Buyer}">
+        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColBuyer}" SortMemberPath="Buyer" Width="150" ClipboardContentBinding="{Binding Buyer}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
               <Panel>
@@ -510,7 +510,7 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColItemS}" SortMemberPath="Items" Width="220" ClipboardContentBinding="{Binding Items}">
+        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColItemS}" SortMemberPath="Items" Width="220" ClipboardContentBinding="{Binding Items}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
               <Panel>
@@ -524,11 +524,11 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColUnits}"        Binding="{Binding Units}"    Width="90"  CellStyleClasses="num" />
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColTotalSale}"   Binding="{Binding Total}"    SortMemberPath="TotalRaw"     Width="110" CellStyleClasses="num" />
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColBuildPrice}"  Binding="{Binding Build}"    SortMemberPath="BuildRaw"     Width="110" CellStyleClasses="num" />
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColMarketPrice}" Binding="{Binding Market}"   SortMemberPath="MarketRaw"    Width="110" CellStyleClasses="num" />
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColProfit}" SortMemberPath="ProfitRaw" Width="110" ClipboardContentBinding="{Binding Profit}">
+        <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColUnits}"        Binding="{Binding Units}"    Width="90"  CellStyleClasses="num" />
+        <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColTotalSale}"   Binding="{Binding Total}"    SortMemberPath="TotalRaw"     Width="110" CellStyleClasses="num" />
+        <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColBuildPrice}"  Binding="{Binding Build}"    SortMemberPath="BuildRaw"     Width="110" CellStyleClasses="num" />
+        <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColMarketPrice}" Binding="{Binding Market}"   SortMemberPath="MarketRaw"    Width="110" CellStyleClasses="num" />
+        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColProfit}" SortMemberPath="ProfitRaw" Width="110" ClipboardContentBinding="{Binding Profit}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
               <TextBlock Text="{Binding Profit}" Foreground="{Binding ProfitBrush}" FontSize="11"
@@ -536,7 +536,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColProfit2}" SortMemberPath="ProfitPctRaw" Width="90" ClipboardContentBinding="{Binding ProfitPct}">
+        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColProfit2}" SortMemberPath="ProfitPctRaw" Width="90" ClipboardContentBinding="{Binding ProfitPct}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
               <TextBlock Text="{Binding ProfitPct}" Foreground="{Binding ProfitBrush}" FontSize="11"
@@ -547,7 +547,7 @@
 
         <!-- Read-only chips, same colours as the Order Tracker: one tag looks the same wherever
              it appears. Added and removed by right-click. -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColLabels}" Width="180" ClipboardContentBinding="{Binding Labels}">
+        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColLabels}" Width="180" ClipboardContentBinding="{Binding Labels}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
               <ItemsControl ItemsSource="{Binding LabelChips}" Margin="0 2" VerticalAlignment="Center">
@@ -570,7 +570,7 @@
 
         <!-- The contract behind the sale, carrying its description where it has one. Blank on
              market rows. Opens in the Contracts tool, the same jump the Order Tracker offers. -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColContract}" SortMemberPath="Contract" Width="220" ClipboardContentBinding="{Binding Contract}">
+        <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColContract}" SortMemberPath="Contract" Width="220" ClipboardContentBinding="{Binding Contract}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
               <Panel>

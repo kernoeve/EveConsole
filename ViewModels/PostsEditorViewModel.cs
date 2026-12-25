@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reactive;
 using ReactiveUI;
 using EveConsole.Localization;
+using EveConsole.Services;
 
 namespace EveConsole.ViewModels;
 

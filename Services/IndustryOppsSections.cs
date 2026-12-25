@@ -1,5 +1,4 @@
 using EveConsole.Localization;
-using EveConsole.ViewModels;
 
 namespace EveConsole.Services;
 

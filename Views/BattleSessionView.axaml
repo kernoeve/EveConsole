@@ -251,7 +251,7 @@
                           LoadingRow="OnRowLoading" Tapped="OnSideTapped" DoubleTapped="OnSideDoubleTapped"
                           Background="{DynamicResource SurfaceBaseBrush}">
                   <DataGrid.Columns>
-                    <DataGridTemplateColumn Width="26" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Name}">
+                    <DataGridTemplateColumn x:DataType="vm:BattleSideVm" Width="26" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Name}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:BattleSideVm">
                           <Button Classes="small" Command="{Binding MoveLeftCommand}" IsVisible="{Binding CanMoveLeft}" Padding="5 4"
@@ -261,7 +261,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Width="26" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Name}">
+                    <DataGridTemplateColumn x:DataType="vm:BattleSideVm" Width="26" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Name}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:BattleSideVm">
                           <Button Classes="small" Command="{Binding MoveRightCommand}" IsVisible="{Binding CanMoveRight}" Padding="5 4"
@@ -271,14 +271,14 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Width="26" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Name}">
+                    <DataGridTemplateColumn x:DataType="vm:BattleSideVm" Width="26" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Name}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:BattleSideVm">
                           <Image Source="{Binding Logo}" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColName}" Width="*" MinWidth="90"
+                    <DataGridTemplateColumn x:DataType="vm:BattleSideVm" Header="{x:Static loc:BattleText.ColName}" Width="*" MinWidth="90"
                                             SortMemberPath="SortName" ClipboardContentBinding="{Binding Name}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:BattleSideVm">
@@ -301,11 +301,11 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:BattleText.ColPilots}" Binding="{Binding Pilots, StringFormat={}{0:N0}}" SortMemberPath="SortPilots" Width="52" CellStyleClasses="num" />
-                    <DataGridTextColumn Header="{x:Static loc:BattleText.ColKills}" Binding="{Binding Kills, StringFormat={}{0:N0}}" SortMemberPath="SortKills" Width="48" CellStyleClasses="num" />
-                    <DataGridTextColumn Header="{x:Static loc:BattleText.ColLost}" Binding="{Binding Lost, StringFormat={}{0:N0}}" SortMemberPath="SortLost" Width="44" CellStyleClasses="num" />
-                    <DataGridTextColumn Header="{x:Static loc:BattleText.ColIskLost}" Binding="{Binding IskText}" SortMemberPath="SortIsk" Width="72" CellStyleClasses="num" />
-                    <DataGridTextColumn Header="{x:Static loc:BattleText.ColDamage}" Binding="{Binding DamageText}" SortMemberPath="SortDamage" Width="66" CellStyleClasses="num" />
+                    <DataGridTextColumn x:DataType="vm:BattleSideVm" Header="{x:Static loc:BattleText.ColPilots}" Binding="{Binding Pilots, StringFormat={}{0:N0}}" SortMemberPath="SortPilots" Width="52" CellStyleClasses="num" />
+                    <DataGridTextColumn x:DataType="vm:BattleSideVm" Header="{x:Static loc:BattleText.ColKills}" Binding="{Binding Kills, StringFormat={}{0:N0}}" SortMemberPath="SortKills" Width="48" CellStyleClasses="num" />
+                    <DataGridTextColumn x:DataType="vm:BattleSideVm" Header="{x:Static loc:BattleText.ColLost}" Binding="{Binding Lost, StringFormat={}{0:N0}}" SortMemberPath="SortLost" Width="44" CellStyleClasses="num" />
+                    <DataGridTextColumn x:DataType="vm:BattleSideVm" Header="{x:Static loc:BattleText.ColIskLost}" Binding="{Binding IskText}" SortMemberPath="SortIsk" Width="72" CellStyleClasses="num" />
+                    <DataGridTextColumn x:DataType="vm:BattleSideVm" Header="{x:Static loc:BattleText.ColDamage}" Binding="{Binding DamageText}" SortMemberPath="SortDamage" Width="66" CellStyleClasses="num" />
                   </DataGrid.Columns>
                 </DataGrid>
               </DataTemplate>
@@ -337,7 +337,7 @@
                 <DataGrid.Columns>
                   <!-- A click on a pilot with several hulls opens them. Their name is the link to the
                        entity viewer; a double-click anywhere is the kill, and only ever the kill. -->
-                  <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColPilot}" Width="*" MinWidth="140"
+                  <DataGridTemplateColumn x:DataType="vm:BattlePilotVm" Header="{x:Static loc:BattleText.ColPilot}" Width="*" MinWidth="140"
                                           SortMemberPath="SortPilot" ClipboardContentBinding="{Binding Pilot}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:BattlePilotVm">
@@ -363,7 +363,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColShip}" Width="130"
+                  <DataGridTemplateColumn x:DataType="vm:BattlePilotVm" Header="{x:Static loc:BattleText.ColShip}" Width="130"
                                           SortMemberPath="SortShip" ClipboardContentBinding="{Binding Ship}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:BattlePilotVm">
@@ -376,9 +376,9 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:BattleText.ColDamage}" Binding="{Binding DamageText}" SortMemberPath="SortDamage" Width="62" CellStyleClasses="num" />
-                  <DataGridTextColumn Header="{x:Static loc:BattleText.ColKills}" Binding="{Binding Kills, StringFormat={}{0:N0}}" SortMemberPath="SortKills" Width="44" CellStyleClasses="num" />
-                  <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColLost}" Width="44" SortMemberPath="SortLost" ClipboardContentBinding="{Binding LostText}">
+                  <DataGridTextColumn x:DataType="vm:BattlePilotVm" Header="{x:Static loc:BattleText.ColDamage}" Binding="{Binding DamageText}" SortMemberPath="SortDamage" Width="62" CellStyleClasses="num" />
+                  <DataGridTextColumn x:DataType="vm:BattlePilotVm" Header="{x:Static loc:BattleText.ColKills}" Binding="{Binding Kills, StringFormat={}{0:N0}}" SortMemberPath="SortKills" Width="44" CellStyleClasses="num" />
+                  <DataGridTemplateColumn x:DataType="vm:BattlePilotVm" Header="{x:Static loc:BattleText.ColLost}" Width="44" SortMemberPath="SortLost" ClipboardContentBinding="{Binding LostText}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:BattlePilotVm">
                         <Button IsVisible="{Binding HasLoss}" Click="OnLostClicked" Background="Transparent" BorderThickness="0" Padding="0 0 8 0"
@@ -389,8 +389,8 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:BattleText.ColIskLost}" Binding="{Binding IskText}" SortMemberPath="SortIsk" Width="68" CellStyleClasses="num" />
-                  <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColCorp}" Width="124" SortMemberPath="SortCorp" ClipboardContentBinding="{Binding Corp}">
+                  <DataGridTextColumn x:DataType="vm:BattlePilotVm" Header="{x:Static loc:BattleText.ColIskLost}" Binding="{Binding IskText}" SortMemberPath="SortIsk" Width="68" CellStyleClasses="num" />
+                  <DataGridTemplateColumn x:DataType="vm:BattlePilotVm" Header="{x:Static loc:BattleText.ColCorp}" Width="124" SortMemberPath="SortCorp" ClipboardContentBinding="{Binding Corp}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:BattlePilotVm">
                         <Grid ColumnDefinitions="22,*" Margin="4 0">
@@ -402,7 +402,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColAlliance}" Width="124" SortMemberPath="SortAlliance" ClipboardContentBinding="{Binding Alliance}">
+                  <DataGridTemplateColumn x:DataType="vm:BattlePilotVm" Header="{x:Static loc:BattleText.ColAlliance}" Width="124" SortMemberPath="SortAlliance" ClipboardContentBinding="{Binding Alliance}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:BattlePilotVm">
                         <Grid ColumnDefinitions="22,*" Margin="4 0">
@@ -437,7 +437,7 @@
                 <DataGrid.Columns>
                   <!-- A click opens a hull into who flew it, and an alliance into its corporations. The
                        name is the link: the hull to the Item Browser, who flew it to entities. -->
-                  <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColShip}" Width="*" MinWidth="170"
+                  <DataGridTemplateColumn x:DataType="vm:BattleShipVm" Header="{x:Static loc:BattleText.ColShip}" Width="*" MinWidth="170"
                                           SortMemberPath="SortName" ClipboardContentBinding="{Binding Name}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:BattleShipVm">
@@ -461,11 +461,11 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:BattleText.ColGroup}" Binding="{Binding Group}" SortMemberPath="SortGroup" Width="110" />
-                  <DataGridTextColumn Header="{x:Static loc:BattleText.ColPilots}" Binding="{Binding Pilots, StringFormat={}{0:N0}}" SortMemberPath="SortPilots" Width="52" CellStyleClasses="num" />
-                  <DataGridTextColumn Header="{x:Static loc:BattleText.ColLost}" Binding="{Binding LostText}" SortMemberPath="SortLost" Width="44" CellStyleClasses="num" />
-                  <DataGridTextColumn Header="{x:Static loc:BattleText.ColIskLost}" Binding="{Binding IskText}" SortMemberPath="SortIsk" Width="72" CellStyleClasses="num" />
-                  <DataGridTextColumn Header="{x:Static loc:BattleText.ColDamage}" Binding="{Binding DamageText}" SortMemberPath="SortDamage" Width="66" CellStyleClasses="num" />
+                  <DataGridTextColumn x:DataType="vm:BattleShipVm" Header="{x:Static loc:BattleText.ColGroup}" Binding="{Binding Group}" SortMemberPath="SortGroup" Width="110" />
+                  <DataGridTextColumn x:DataType="vm:BattleShipVm" Header="{x:Static loc:BattleText.ColPilots}" Binding="{Binding Pilots, StringFormat={}{0:N0}}" SortMemberPath="SortPilots" Width="52" CellStyleClasses="num" />
+                  <DataGridTextColumn x:DataType="vm:BattleShipVm" Header="{x:Static loc:BattleText.ColLost}" Binding="{Binding LostText}" SortMemberPath="SortLost" Width="44" CellStyleClasses="num" />
+                  <DataGridTextColumn x:DataType="vm:BattleShipVm" Header="{x:Static loc:BattleText.ColIskLost}" Binding="{Binding IskText}" SortMemberPath="SortIsk" Width="72" CellStyleClasses="num" />
+                  <DataGridTextColumn x:DataType="vm:BattleShipVm" Header="{x:Static loc:BattleText.ColDamage}" Binding="{Binding DamageText}" SortMemberPath="SortDamage" Width="66" CellStyleClasses="num" />
                 </DataGrid.Columns>
               </DataGrid>
             </DataTemplate>
@@ -488,7 +488,7 @@
                     Background="{DynamicResource SurfaceBaseBrush}">
             <DataGrid.Columns>
               <!-- Marks a kill that came in while watching, for a little while. -->
-              <DataGridTemplateColumn Width="18" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Time}">
+              <DataGridTemplateColumn x:DataType="vm:BattleKillVm" Width="18" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Time}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BattleKillVm">
                     <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" IsVisible="{Binding IsNew}"
@@ -496,8 +496,8 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:BattleText.ColTime}" Binding="{Binding Time}" SortMemberPath="TimeRaw" Width="72" />
-              <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColTeam}" Width="84" SortMemberPath="TeamName" ClipboardContentBinding="{Binding TeamName}">
+              <DataGridTextColumn x:DataType="vm:BattleKillVm" Header="{x:Static loc:BattleText.ColTime}" Binding="{Binding Time}" SortMemberPath="TimeRaw" Width="72" />
+              <DataGridTemplateColumn x:DataType="vm:BattleKillVm" Header="{x:Static loc:BattleText.ColTeam}" Width="84" SortMemberPath="TeamName" ClipboardContentBinding="{Binding TeamName}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BattleKillVm">
                     <StackPanel Orientation="Horizontal" Spacing="5" Margin="6 0" VerticalAlignment="Center">
@@ -507,7 +507,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColShip}" Width="170"
+              <DataGridTemplateColumn x:DataType="vm:BattleKillVm" Header="{x:Static loc:BattleText.ColShip}" Width="170"
                                       SortMemberPath="Ship" ClipboardContentBinding="{Binding Ship}">
                 <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:BattleKillVm">
@@ -520,7 +520,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColVictim}" Width="*" MinWidth="150"
+              <DataGridTemplateColumn x:DataType="vm:BattleKillVm" Header="{x:Static loc:BattleText.ColVictim}" Width="*" MinWidth="150"
                                       SortMemberPath="Victim" ClipboardContentBinding="{Binding Victim}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BattleKillVm">
@@ -534,7 +534,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColVictimCorp}" Width="170"
+              <DataGridTemplateColumn x:DataType="vm:BattleKillVm" Header="{x:Static loc:BattleText.ColVictimCorp}" Width="170"
                                       SortMemberPath="Corp" ClipboardContentBinding="{Binding Corp}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BattleKillVm">
@@ -547,7 +547,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColVictimAlliance}" Width="170"
+              <DataGridTemplateColumn x:DataType="vm:BattleKillVm" Header="{x:Static loc:BattleText.ColVictimAlliance}" Width="170"
                                       SortMemberPath="Alliance" ClipboardContentBinding="{Binding Alliance}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BattleKillVm">
@@ -561,7 +561,7 @@
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
               <!-- Who landed the last hit, beside who it landed on. -->
-              <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColFinalBlow}" Width="160"
+              <DataGridTemplateColumn x:DataType="vm:BattleKillVm" Header="{x:Static loc:BattleText.ColFinalBlow}" Width="160"
                                       SortMemberPath="FinalBlow" ClipboardContentBinding="{Binding FinalBlow}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BattleKillVm">
@@ -575,7 +575,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColFinalBlowCorp}" Width="170"
+              <DataGridTemplateColumn x:DataType="vm:BattleKillVm" Header="{x:Static loc:BattleText.ColFinalBlowCorp}" Width="170"
                                       SortMemberPath="FinalBlowCorp" ClipboardContentBinding="{Binding FinalBlowCorp}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BattleKillVm">
@@ -588,7 +588,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:BattleText.ColFinalBlowAlliance}" Width="170"
+              <DataGridTemplateColumn x:DataType="vm:BattleKillVm" Header="{x:Static loc:BattleText.ColFinalBlowAlliance}" Width="170"
                                       SortMemberPath="FinalBlowAlliance" ClipboardContentBinding="{Binding FinalBlowAlliance}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:BattleKillVm">
@@ -601,9 +601,9 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:BattleText.ColSystem}" Binding="{Binding System}" Width="100" />
-              <DataGridTextColumn Header="{x:Static loc:BattleText.ColAttackers}" Binding="{Binding Attackers, StringFormat={}{0:N0}}" SortMemberPath="Attackers" Width="72" CellStyleClasses="num" />
-              <DataGridTextColumn Header="{x:Static loc:BattleText.ColValue}" Binding="{Binding ValueText}" SortMemberPath="Value" Width="86" CellStyleClasses="num" />
+              <DataGridTextColumn x:DataType="vm:BattleKillVm" Header="{x:Static loc:BattleText.ColSystem}" Binding="{Binding System}" Width="100" />
+              <DataGridTextColumn x:DataType="vm:BattleKillVm" Header="{x:Static loc:BattleText.ColAttackers}" Binding="{Binding Attackers, StringFormat={}{0:N0}}" SortMemberPath="Attackers" Width="72" CellStyleClasses="num" />
+              <DataGridTextColumn x:DataType="vm:BattleKillVm" Header="{x:Static loc:BattleText.ColValue}" Binding="{Binding ValueText}" SortMemberPath="Value" Width="86" CellStyleClasses="num" />
             </DataGrid.Columns>
           </DataGrid>
         </Grid>

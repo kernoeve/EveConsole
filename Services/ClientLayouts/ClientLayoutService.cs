@@ -81,7 +81,7 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
         _cts = new CancellationTokenSource();
         var token = _cts.Token;
         _loop = Task.Run(() => RunAsync(token), token);
-        UiScaleService.Changed += OnUiScaleChanged;
+        UiScaleSetting.Changed += OnUiScaleChanged;
     }
 
     /// <summary>
@@ -92,7 +92,7 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
 
     public async Task StopAsync()
     {
-        UiScaleService.Changed -= OnUiScaleChanged;
+        UiScaleSetting.Changed -= OnUiScaleChanged;
         var cts = _cts;
         var loop = _loop;
         _cts = null;
@@ -206,7 +206,7 @@ public sealed class ClientLayoutService(ClientLayoutStore store, AppErrorLogger 
                 }
                 if (replan)
                 {
-                    plan = ClientLayoutPlanner.Build(applied, monitors, UiScaleService.Scale, TaskbarCover.Available);
+                    plan = ClientLayoutPlanner.Build(applied, monitors, UiScaleSetting.Scale, TaskbarCover.Available);
                     engine.UsePlan(plan.Placement);
                     // Everyone set for the same place, by each of them.
                     groups = plan.Placement.Positions

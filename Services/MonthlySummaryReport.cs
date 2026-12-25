@@ -6,7 +6,6 @@ using System.Text;
 // OutputFormat lives with the view models because the export dropdown is where it was first
 // needed. A scheduled post that formatted its own fences differently from the button on the
 // screen would be worse than the tidier namespace.
-using EveConsole.ViewModels;
 using EveConsole.Localization;
 
 namespace EveConsole.Services;

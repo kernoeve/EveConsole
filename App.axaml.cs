@@ -10,8 +10,6 @@ using EveConsole.Services.ClientLayouts;
 using EveConsole.Services.Mumble;
 using EveConsole.ViewModels;
 using EveConsole.Views;
-using LiveChartsCore;
-using LiveChartsCore.SkiaSharpView;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
@@ -34,7 +32,7 @@ public class App : Application
     /// </summary>
     private bool _started;
 
-    public static IServiceProvider Services => AppHost.Services!;
+    public static IServiceProvider Services => AppServices.Current!;
 
     /// <summary>
     /// For the check programs under tools/ only, and null in the app itself: called with the service
@@ -50,19 +48,9 @@ public class App : Application
         UiThread.Use(
             (action, background) => Dispatcher.UIThread.Post(action, background ? DispatcherPriority.Background : DispatcherPriority.Default),
             Dispatcher.UIThread.CheckAccess);
+        EntityNavigator.Instance.OpenUrl = ExternalLinks.Open;
 
-        LiveCharts.Configure(config =>
-        {
-            config.AddSkiaSharp().AddDefaultMappers();
-
-            // Charts draw their text with Skia, outside Avalonia's font fallback. LiveCharts
-            // finds a face for a character its own lacks, but by the character alone — and
-            // Chinese, Japanese and Korean share characters with different shapes, so a
-            // Chinese label could come out in a Japanese face. The language's own face, when
-            // it has one.
-            if (Languages.ChartTypeface() is { } face)
-                config.HasTextSettings(new TextSettings { DefaultTypeface = face });
-        });
+        ChartSetup.Apply();
         AvaloniaXamlLoader.Load(this);
 
         // Every chart's legend and tooltip in the theme's colours; see ChartPaint.

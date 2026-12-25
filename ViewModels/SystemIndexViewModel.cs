@@ -42,8 +42,8 @@ public sealed class SystemIndexRowVm : ReactiveObject
 
     /// <summary>The dot beside its name: its colour in all six charts, the charts' one legend.
     /// Clear past the eighth, which the charts leave off.</summary>
-    public Avalonia.Media.IBrush Swatch => Slot < ChartPaint.MaxSeries
-        ? new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(ChartPaint.SeriesHex[Slot]))
+    public Avalonia.Media.IBrush Swatch => Slot < ChartSeries.Max
+        ? new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(ChartSeries.Hex[Slot]))
         : Avalonia.Media.Brushes.Transparent;
 
     public ReactiveCommand<Unit, Unit> RemoveCommand { get; }
@@ -222,11 +222,11 @@ public sealed class SystemIndexViewModel : ReactiveObject
         foreach (var chart in Charts) chart.Build(Systems, _daily, days);
 
         var withHistory = Systems.Any(s => _daily.Keys.Any(k => k.SystemId == s.SystemId));
-        var left = Systems.Count(s => s.Slot >= ChartPaint.MaxSeries);
+        var left = Systems.Count(s => s.Slot >= ChartSeries.Max);
         ChartNote = Systems.Count == 0 ? ""
                   : !withHistory || days.Count == 0 ? IndustryText.IndexNoHistory
                   : string.Format(IndustryText.IndexChartsNote, days[0], days[^1])
-                    + (left > 0 ? "  " + string.Format(IndustryText.CompareChartTooMany, ChartPaint.MaxSeries) : "");
+                    + (left > 0 ? "  " + string.Format(IndustryText.CompareChartTooMany, ChartSeries.Max) : "");
     }
 }
 

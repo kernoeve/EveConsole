@@ -2,7 +2,6 @@ using System.Text;
 using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
-using EveConsole.ViewModels;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
@@ -47,7 +46,7 @@ public static class SystemIndexReport
         Func<SolidColorPaint> labels, Func<SolidColorPaint> separators, double textSize = 9)
     {
         var days  = daily.Values.SelectMany(v => v.Keys).Distinct().OrderBy(d => d).ToList();
-        var drawn = systems.Where(s => s.Slot < ChartPaint.MaxSeries && daily.ContainsKey((s.SystemId, activity))).ToList();
+        var drawn = systems.Where(s => s.Slot < ChartSeries.Max && daily.ContainsKey((s.SystemId, activity))).ToList();
         if (drawn.Count == 0 || days.Count == 0) return null;
 
         return new CompareChart(
@@ -60,7 +59,7 @@ public static class SystemIndexReport
                     Values         = days.Select(d => series.TryGetValue(d, out var v) ? v * 100 : (double?)null).ToArray(),
                     GeometrySize   = 0,
                     LineSmoothness = 0,
-                    Stroke         = ChartPaint.Series(s.Slot),
+                    Stroke         = ChartSeries.Line(s.Slot),
                     Fill           = null,
                 };
             })],
@@ -105,7 +104,7 @@ public static class SystemIndexReport
     {
         const int Across = 3, PanelW = 440, PanelH = 270, TitleH = 36, Pad = 12, LegendRowH = 36;
 
-        var drawn = systems.Where(s => s.Slot < ChartPaint.MaxSeries).ToList();
+        var drawn = systems.Where(s => s.Slot < ChartSeries.Max).ToList();
         var acts  = CostIndexHistoryService.Activities;
         var (labels, separators) = ParkCompareReport.PostPaints();
 
@@ -140,7 +139,7 @@ public static class SystemIndexReport
         foreach (var (s, x, r) in entries)
         {
             var mid = 8 + r * LegendRowH + LegendRowH / 2f;
-            paint.Color = SKColor.Parse(ChartPaint.SeriesHex[s.Slot]);
+            paint.Color = SKColor.Parse(ChartSeries.Hex[s.Slot]);
             paint.StrokeWidth = 5;
             canvas.DrawLine(x, mid, x + Swatch, mid, paint);
             paint.Color = new SKColor(220, 220, 232);

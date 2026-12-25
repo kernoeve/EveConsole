@@ -127,7 +127,7 @@
                     BorderThickness="0"
                     ContextRequested="OnTreeContextRequested">
             <TreeView.Styles>
-              <Style Selector="TreeViewItem">
+              <Style Selector="TreeViewItem" x:DataType="vm:IMarketTreeNode">
                 <!-- Binds IsExpanded so code can expand ancestor nodes programmatically -->
                 <Setter Property="IsExpanded" Value="{Binding IsExpanded}" />
                 <Setter Property="Padding"    Value="2 2" />
@@ -175,7 +175,7 @@
                       BorderThickness="0"
                       ContextRequested="OnQuickbarContextRequested">
               <TreeView.Styles>
-                <Style Selector="TreeViewItem">
+                <Style Selector="TreeViewItem" x:DataType="vm:QuickbarNodeVm">
                   <Setter Property="IsExpanded" Value="{Binding IsExpanded}" />
                   <Setter Property="Padding"    Value="2 2" />
                   <Setter Property="FontSize"   Value="12" />
@@ -374,8 +374,8 @@
                     <ItemsControl.ItemTemplate>
                       <DataTemplate x:DataType="vm:BpSkillVm">
                         <Grid ColumnDefinitions="*,Auto" Margin="4 3">
-                          <Button Grid.Column="0" x:CompileBindings="False"
-                                  Command="{Binding $parent[UserControl].DataContext.NavigateToItemCommand}"
+                          <Button Grid.Column="0"
+                                  Command="{Binding $parent[UserControl].((vm:ItemBrowserViewModel)DataContext).NavigateToItemCommand}"
                                   CommandParameter="{Binding SkillTypeId}"
                                   Background="Transparent" BorderThickness="0"
                                   Padding="0" Cursor="Hand" HorizontalAlignment="Left">
@@ -448,8 +448,8 @@
                             <ItemsControl ItemsSource="{Binding Items}">
                               <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:RequiredForItemVm">
-                                  <Button x:CompileBindings="False"
-                                          Command="{Binding $parent[UserControl].DataContext.NavigateToItemCommand}"
+                                  <Button
+                                          Command="{Binding $parent[UserControl].((vm:ItemBrowserViewModel)DataContext).NavigateToItemCommand}"
                                           CommandParameter="{Binding TypeId}"
                                           Background="Transparent" BorderThickness="0"
                                           Padding="4 3" Cursor="Hand" HorizontalContentAlignment="Left"
@@ -482,7 +482,7 @@
                   <StackPanel IsVisible="{Binding SelectedItem.IsBlueprint}" Spacing="0">
 
                     <!-- Activity selector tabs -->
-                    <ListBox x:CompileBindings="False"
+                    <ListBox
                              ItemsSource="{Binding SelectedItem.BlueprintDetail.Activities}"
                              SelectedItem="{Binding SelectedBpActivity}"
                              IsVisible="{Binding SelectedItem.BlueprintDetail.HasMultipleActivities}"
@@ -528,7 +528,7 @@
                     <Rectangle Height="1" Fill="{DynamicResource SurfaceRaisedBrush}" Margin="0 0 0 16" />
 
                     <!-- Outcome / Products -->
-                    <StackPanel x:CompileBindings="False"
+                    <StackPanel
                                 IsVisible="{Binding SelectedBpActivity.HasProducts}"
                                 Spacing="6" Margin="0 0 0 20">
                       <TextBlock Text="{x:Static loc:AssetsText.OutcomeLabel}" FontSize="10" FontWeight="SemiBold"
@@ -538,8 +538,7 @@
                           <DataTemplate x:DataType="vm:BpProductVm">
                             <Grid ColumnDefinitions="*,Auto,Auto" Margin="4 3">
                               <Button Grid.Column="0"
-                                      x:CompileBindings="False"
-                                      Command="{Binding $parent[UserControl].DataContext.NavigateToItemCommand}"
+                                      Command="{Binding $parent[UserControl].((vm:ItemBrowserViewModel)DataContext).NavigateToItemCommand}"
                                       CommandParameter="{Binding ProductTypeId}"
                                       Background="Transparent" BorderThickness="0"
                                       Padding="0" Cursor="Hand"
@@ -564,7 +563,7 @@
                     </StackPanel>
 
                     <!-- Required Skills -->
-                    <StackPanel x:CompileBindings="False"
+                    <StackPanel
                                 IsVisible="{Binding SelectedBpActivity.HasSkills}"
                                 Spacing="6" Margin="0 0 0 20">
                       <TextBlock Text="{x:Static loc:AssetsText.RequiredSkillsLabel}" FontSize="10" FontWeight="SemiBold"
@@ -573,8 +572,8 @@
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:BpSkillVm">
                             <Grid ColumnDefinitions="*,Auto" Margin="4 3">
-                              <Button Grid.Column="0" x:CompileBindings="False"
-                                      Command="{Binding $parent[UserControl].DataContext.NavigateToItemCommand}"
+                              <Button Grid.Column="0"
+                                      Command="{Binding $parent[UserControl].((vm:ItemBrowserViewModel)DataContext).NavigateToItemCommand}"
                                       CommandParameter="{Binding SkillTypeId}"
                                       Background="Transparent" BorderThickness="0"
                                       Padding="0" Cursor="Hand" HorizontalAlignment="Left">
@@ -591,7 +590,7 @@
                     </StackPanel>
 
                     <!-- Input Materials -->
-                    <StackPanel x:CompileBindings="False"
+                    <StackPanel
                                 IsVisible="{Binding SelectedBpActivity.HasMaterials}"
                                 Spacing="6">
                       <TextBlock Text="{x:Static loc:AssetsText.InputMaterialsLabel}" FontSize="10" FontWeight="SemiBold"
@@ -600,8 +599,8 @@
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:BlueprintMatVm">
                             <Grid ColumnDefinitions="*,Auto" Margin="4 3">
-                              <Button Grid.Column="0" x:CompileBindings="False"
-                                      Command="{Binding $parent[UserControl].DataContext.NavigateToItemCommand}"
+                              <Button Grid.Column="0"
+                                      Command="{Binding $parent[UserControl].((vm:ItemBrowserViewModel)DataContext).NavigateToItemCommand}"
                                       CommandParameter="{Binding MaterialTypeId}"
                                       Background="Transparent" BorderThickness="0"
                                       Padding="0" Cursor="Hand" HorizontalAlignment="Left">
@@ -636,8 +635,8 @@
                             <Border Background="{DynamicResource SurfacePanelBrush}" CornerRadius="4" Padding="12 10" Margin="0 4">
                               <StackPanel Spacing="8">
                                 <!-- Blueprint name — click to navigate to the blueprint item -->
-                                <Button x:CompileBindings="False"
-                                        Command="{Binding $parent[UserControl].DataContext.NavigateToItemCommand}"
+                                <Button
+                                        Command="{Binding $parent[UserControl].((vm:ItemBrowserViewModel)DataContext).NavigateToItemCommand}"
                                         CommandParameter="{Binding BlueprintTypeId}"
                                         Background="Transparent" BorderThickness="0"
                                         Padding="0" Cursor="Hand" HorizontalAlignment="Left">
@@ -650,8 +649,8 @@
                                   <ItemsControl.ItemTemplate>
                                     <DataTemplate x:DataType="vm:BlueprintMatVm">
                                       <Grid ColumnDefinitions="*,Auto" Margin="8 2">
-                                        <Button Grid.Column="0" x:CompileBindings="False"
-                                                Command="{Binding $parent[UserControl].DataContext.NavigateToItemCommand}"
+                                        <Button Grid.Column="0"
+                                                Command="{Binding $parent[UserControl].((vm:ItemBrowserViewModel)DataContext).NavigateToItemCommand}"
                                                 CommandParameter="{Binding MaterialTypeId}"
                                                 Background="Transparent" BorderThickness="0"
                                                 Padding="0" Cursor="Hand" HorizontalAlignment="Left">
@@ -694,8 +693,7 @@
                           <DataTemplate x:DataType="vm:ReprocessSourceVm">
                             <Grid ColumnDefinitions="*,Auto" Margin="4 3">
                               <Button Grid.Column="0"
-                                      x:CompileBindings="False"
-                                      Command="{Binding $parent[UserControl].DataContext.NavigateToItemCommand}"
+                                      Command="{Binding $parent[UserControl].((vm:ItemBrowserViewModel)DataContext).NavigateToItemCommand}"
                                       CommandParameter="{Binding SourceTypeId}"
                                       Background="Transparent" BorderThickness="0"
                                       Padding="0" Cursor="Hand" HorizontalAlignment="Left">
@@ -732,8 +730,7 @@
                           <DataTemplate x:DataType="vm:ReprocessOutputVm">
                             <Grid ColumnDefinitions="*,Auto" Margin="4 3">
                               <Button Grid.Column="0"
-                                      x:CompileBindings="False"
-                                      Command="{Binding $parent[UserControl].DataContext.NavigateToItemCommand}"
+                                      Command="{Binding $parent[UserControl].((vm:ItemBrowserViewModel)DataContext).NavigateToItemCommand}"
                                       CommandParameter="{Binding OutputTypeId}"
                                       Background="Transparent" BorderThickness="0"
                                       Padding="0" Cursor="Hand" HorizontalAlignment="Left">
@@ -760,8 +757,7 @@
                           <DataTemplate x:DataType="vm:MaterialUseVm">
                             <Grid ColumnDefinitions="*,Auto" Margin="4 3">
                               <Button Grid.Column="0"
-                                      x:CompileBindings="False"
-                                      Command="{Binding $parent[UserControl].DataContext.NavigateToItemCommand}"
+                                      Command="{Binding $parent[UserControl].((vm:ItemBrowserViewModel)DataContext).NavigateToItemCommand}"
                                       CommandParameter="{Binding BlueprintTypeId}"
                                       Background="Transparent" BorderThickness="0"
                                       Padding="0" Cursor="Hand" HorizontalAlignment="Left">
@@ -840,7 +836,7 @@
                     </Style>
                   </DataGrid.Styles>
                   <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColLocation}" Width="2*" SortMemberPath="Location" ClipboardContentBinding="{Binding Location}">
+                    <DataGridTemplateColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColLocation}" Width="2*" SortMemberPath="Location" ClipboardContentBinding="{Binding Location}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:ItemAssetRowVm">
                           <Panel Margin="6 0">
@@ -856,7 +852,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColOwner}" Width="170" SortMemberPath="Owner" ClipboardContentBinding="{Binding Owner}">
+                    <DataGridTemplateColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColOwner}" Width="170" SortMemberPath="Owner" ClipboardContentBinding="{Binding Owner}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:ItemAssetRowVm">
                           <Panel Margin="6 0">
@@ -872,7 +868,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColQty}" Width="90" SortMemberPath="Quantity" ClipboardContentBinding="{Binding QuantityText}">
+                    <DataGridTemplateColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColQty}" Width="90" SortMemberPath="Quantity" ClipboardContentBinding="{Binding QuantityText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:ItemAssetRowVm">
                           <TextBlock Text="{Binding QuantityText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
@@ -883,9 +879,9 @@
                     <!-- ⚠️ FontSize on each text column: a DataGridTextColumn does not take the
                          grid's FontSize, it has its own larger default — the templated columns
                          around these set 11 on their TextBlocks. -->
-                    <DataGridTextColumn Header="{x:Static loc:AssetsText.ColContainer}" Binding="{Binding Container}" Width="1.5*" FontSize="11"/>
-                    <DataGridTextColumn Header="{x:Static loc:AssetsText.ColFlag}"      Binding="{Binding Flag}"      Width="110"  FontSize="11"/>
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColValue}" Width="90" SortMemberPath="Value" ClipboardContentBinding="{Binding ValueText}">
+                    <DataGridTextColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColContainer}" Binding="{Binding Container}" Width="1.5*" FontSize="11"/>
+                    <DataGridTextColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColFlag}"      Binding="{Binding Flag}"      Width="110"  FontSize="11"/>
+                    <DataGridTemplateColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColValue}" Width="90" SortMemberPath="Value" ClipboardContentBinding="{Binding ValueText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:ItemAssetRowVm">
                           <TextBlock Text="{Binding ValueText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
@@ -893,7 +889,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColSystem}" Width="120" SortMemberPath="SolarSystem" ClipboardContentBinding="{Binding SolarSystem}">
+                    <DataGridTemplateColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColSystem}" Width="120" SortMemberPath="SolarSystem" ClipboardContentBinding="{Binding SolarSystem}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:ItemAssetRowVm">
                           <Panel Margin="6 0">
@@ -908,7 +904,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColSec}" Width="60" MinWidth="60" SortMemberPath="Security" ClipboardContentBinding="{Binding SecurityText}">
+                    <DataGridTemplateColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColSec}" Width="60" MinWidth="60" SortMemberPath="Security" ClipboardContentBinding="{Binding SecurityText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:ItemAssetRowVm">
                           <TextBlock Text="{Binding SecurityText}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
@@ -916,7 +912,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:AssetsText.ColRegion}" Binding="{Binding Region}" Width="120" FontSize="11"/>
+                    <DataGridTextColumn x:DataType="vm:ItemAssetRowVm" Header="{x:Static loc:AssetsText.ColRegion}" Binding="{Binding Region}" Width="120" FontSize="11"/>
                   </DataGrid.Columns>
                 </DataGrid>
               </Grid>
@@ -934,7 +930,7 @@
                           Background="Transparent" GridLinesVisibility="None"
                           RowBackground="Transparent">
                   <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColCorporation}" Width="220" SortMemberPath="CorporationName" ClipboardContentBinding="{Binding CorporationName}">
+                    <DataGridTemplateColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColCorporation}" Width="220" SortMemberPath="CorporationName" ClipboardContentBinding="{Binding CorporationName}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:LpOfferVm">
                           <Button Classes="link" Click="OnOpenLpCorp" Padding="0"
@@ -946,7 +942,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColQty}" Width="60" SortMemberPath="Quantity" ClipboardContentBinding="{Binding QuantityText}">
+                    <DataGridTemplateColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColQty}" Width="60" SortMemberPath="Quantity" ClipboardContentBinding="{Binding QuantityText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:LpOfferVm">
                           <TextBlock Text="{Binding QuantityText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
@@ -954,7 +950,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColLpCost}" Width="110" SortMemberPath="LpCost" ClipboardContentBinding="{Binding LpText}">
+                    <DataGridTemplateColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColLpCost}" Width="110" SortMemberPath="LpCost" ClipboardContentBinding="{Binding LpText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:LpOfferVm">
                           <TextBlock Text="{Binding LpText}" FontSize="11" Foreground="{DynamicResource AccentBrush}"
@@ -962,7 +958,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColIskCost}" Width="140" SortMemberPath="IskCost" ClipboardContentBinding="{Binding IskText}">
+                    <DataGridTemplateColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColIskCost}" Width="140" SortMemberPath="IskCost" ClipboardContentBinding="{Binding IskText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:LpOfferVm">
                           <TextBlock Text="{Binding IskText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
@@ -970,7 +966,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColYourLp}" Width="110" SortMemberPath="LpHeld" ClipboardContentBinding="{Binding HeldText}">
+                    <DataGridTemplateColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColYourLp}" Width="110" SortMemberPath="LpHeld" ClipboardContentBinding="{Binding HeldText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:LpOfferVm">
                           <TextBlock Text="{Binding HeldText}" FontSize="11"
@@ -979,7 +975,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColLpEstValue}" Width="130" SortMemberPath="IskPerLp" ClipboardContentBinding="{Binding IskPerLpText}">
+                    <DataGridTemplateColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColLpEstValue}" Width="130" SortMemberPath="IskPerLp" ClipboardContentBinding="{Binding IskPerLpText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:LpOfferVm">
                           <TextBlock Text="{Binding IskPerLpText}" FontSize="11"
@@ -990,8 +986,8 @@
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
                     <!-- FontSize on each: text columns ignore the grid's (see the Assets grid). -->
-                    <DataGridTextColumn Header="{x:Static loc:AssetsText.ColRequiredItems}" Binding="{Binding RequiredText}" Width="*"  FontSize="11"/>
-                    <DataGridTextColumn Header="AK" Binding="{Binding AkText}" Width="80" FontSize="11"/>
+                    <DataGridTextColumn x:DataType="vm:LpOfferVm" Header="{x:Static loc:AssetsText.ColRequiredItems}" Binding="{Binding RequiredText}" Width="*"  FontSize="11"/>
+                    <DataGridTextColumn x:DataType="vm:LpOfferVm" Header="AK" Binding="{Binding AkText}" Width="80" FontSize="11"/>
                   </DataGrid.Columns>
                 </DataGrid>
               </Grid>
@@ -1038,15 +1034,15 @@
                       </Style>
                     </DataGrid.Styles>
                     <DataGrid.Columns>
-                      <DataGridTextColumn Header="{x:Static loc:AssetsText.ColQty}"
-                                          Binding="{ReflectionBinding VolumeRemainText}"
+                      <DataGridTextColumn x:DataType="vm:OrderRowVm" Header="{x:Static loc:AssetsText.ColQty}"
+                                          Binding="{Binding VolumeRemainText}"
                                           SortMemberPath="VolumeRemain"
                                           Width="80" />
-                      <DataGridTextColumn Header="{x:Static loc:AssetsText.ColPriceIsk}"
-                                          Binding="{ReflectionBinding PriceText}"
+                      <DataGridTextColumn x:DataType="vm:OrderRowVm" Header="{x:Static loc:AssetsText.ColPriceIsk}"
+                                          Binding="{Binding PriceText}"
                                           SortMemberPath="Price"
                                           Width="130" />
-                      <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColLocation}" SortMemberPath="LocationName" Width="*" ClipboardContentBinding="{Binding LocationName}">
+                      <DataGridTemplateColumn x:DataType="vm:OrderRowVm" Header="{x:Static loc:AssetsText.ColLocation}" SortMemberPath="LocationName" Width="*" ClipboardContentBinding="{Binding LocationName}">
                         <DataGridTemplateColumn.CellTemplate>
                           <DataTemplate x:DataType="vm:OrderRowVm">
                             <Panel>
@@ -1062,18 +1058,18 @@
                           </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                       </DataGridTemplateColumn>
-                      <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColSec}" SortMemberPath="Security" Width="60" MinWidth="60" ClipboardContentBinding="{ReflectionBinding SecurityText}">
+                      <DataGridTemplateColumn x:DataType="vm:OrderRowVm" Header="{x:Static loc:AssetsText.ColSec}" SortMemberPath="Security" Width="60" MinWidth="60" ClipboardContentBinding="{Binding SecurityText}">
                         <DataGridTemplateColumn.CellTemplate>
-                          <DataTemplate>
-                            <TextBlock Text="{ReflectionBinding SecurityText}"
-                                       Foreground="{ReflectionBinding SecurityColor}"
-                                       ToolTip.Tip="{ReflectionBinding SecurityTip}"
+                          <DataTemplate x:DataType="vm:OrderRowVm">
+                            <TextBlock Text="{Binding SecurityText}"
+                                       Foreground="{Binding SecurityColor}"
+                                       ToolTip.Tip="{Binding SecurityTip}"
                                        FontWeight="SemiBold" VerticalAlignment="Center" />
                           </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                       </DataGridTemplateColumn>
-                      <DataGridTextColumn Header="{x:Static loc:AssetsText.ColExpires}"
-                                          Binding="{ReflectionBinding ExpiresText}"
+                      <DataGridTextColumn x:DataType="vm:OrderRowVm" Header="{x:Static loc:AssetsText.ColExpires}"
+                                          Binding="{Binding ExpiresText}"
                                           SortMemberPath="Expires"
                                           Width="90" />
                     </DataGrid.Columns>
@@ -1099,23 +1095,23 @@
                       </Style>
                     </DataGrid.Styles>
                     <DataGrid.Columns>
-                      <DataGridTextColumn Header="{x:Static loc:AssetsText.ColQty}"
-                                          Binding="{ReflectionBinding VolumeRemainText}"
+                      <DataGridTextColumn x:DataType="vm:OrderRowVm" Header="{x:Static loc:AssetsText.ColQty}"
+                                          Binding="{Binding VolumeRemainText}"
                                           SortMemberPath="VolumeRemain"
                                           Width="80" />
-                      <DataGridTextColumn Header="{x:Static loc:AssetsText.ColPriceIsk}"
-                                          Binding="{ReflectionBinding PriceText}"
+                      <DataGridTextColumn x:DataType="vm:OrderRowVm" Header="{x:Static loc:AssetsText.ColPriceIsk}"
+                                          Binding="{Binding PriceText}"
                                           SortMemberPath="Price"
                                           Width="130" />
-                      <DataGridTextColumn Header="{x:Static loc:AssetsText.ColRange}"
-                                          Binding="{ReflectionBinding RangeDisplay}"
+                      <DataGridTextColumn x:DataType="vm:OrderRowVm" Header="{x:Static loc:AssetsText.ColRange}"
+                                          Binding="{Binding RangeDisplay}"
                                           SortMemberPath="Range"
                                           Width="90" />
-                      <DataGridTextColumn Header="{x:Static loc:AssetsText.ColMinQty}"
-                                          Binding="{ReflectionBinding MinVolumeText}"
+                      <DataGridTextColumn x:DataType="vm:OrderRowVm" Header="{x:Static loc:AssetsText.ColMinQty}"
+                                          Binding="{Binding MinVolumeText}"
                                           SortMemberPath="MinVolume"
                                           Width="75" />
-                      <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColLocation}" SortMemberPath="LocationName" Width="*" ClipboardContentBinding="{Binding LocationName}">
+                      <DataGridTemplateColumn x:DataType="vm:OrderRowVm" Header="{x:Static loc:AssetsText.ColLocation}" SortMemberPath="LocationName" Width="*" ClipboardContentBinding="{Binding LocationName}">
                         <DataGridTemplateColumn.CellTemplate>
                           <DataTemplate x:DataType="vm:OrderRowVm">
                             <Panel>
@@ -1131,18 +1127,18 @@
                           </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                       </DataGridTemplateColumn>
-                      <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColSec}" SortMemberPath="Security" Width="60" MinWidth="60" ClipboardContentBinding="{ReflectionBinding SecurityText}">
+                      <DataGridTemplateColumn x:DataType="vm:OrderRowVm" Header="{x:Static loc:AssetsText.ColSec}" SortMemberPath="Security" Width="60" MinWidth="60" ClipboardContentBinding="{Binding SecurityText}">
                         <DataGridTemplateColumn.CellTemplate>
-                          <DataTemplate>
-                            <TextBlock Text="{ReflectionBinding SecurityText}"
-                                       Foreground="{ReflectionBinding SecurityColor}"
-                                       ToolTip.Tip="{ReflectionBinding SecurityTip}"
+                          <DataTemplate x:DataType="vm:OrderRowVm">
+                            <TextBlock Text="{Binding SecurityText}"
+                                       Foreground="{Binding SecurityColor}"
+                                       ToolTip.Tip="{Binding SecurityTip}"
                                        FontWeight="SemiBold" VerticalAlignment="Center" />
                           </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                       </DataGridTemplateColumn>
-                      <DataGridTextColumn Header="{x:Static loc:AssetsText.ColExpires}"
-                                          Binding="{ReflectionBinding ExpiresText}"
+                      <DataGridTextColumn x:DataType="vm:OrderRowVm" Header="{x:Static loc:AssetsText.ColExpires}"
+                                          Binding="{Binding ExpiresText}"
                                           SortMemberPath="Expires"
                                           Width="90" />
                     </DataGrid.Columns>
@@ -1188,7 +1184,7 @@
                     </Style>
                   </DataGrid.Styles>
                   <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColContract}" SortMemberPath="ContractLabel" Width="150" ClipboardContentBinding="{Binding ContractLabel}">
+                    <DataGridTemplateColumn x:DataType="vm:ItemContractRowVm" Header="{x:Static loc:SalesText.ColContract}" SortMemberPath="ContractLabel" Width="150" ClipboardContentBinding="{Binding ContractLabel}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:ItemContractRowVm">
                           <Button Classes="link" Click="OnOpenItemContract" ToolTip.Tip="{x:Static loc:SalesText.TipOpenContract}">
@@ -1198,14 +1194,14 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:AssetsText.ColSide}"      Binding="{ReflectionBinding SideText}"     SortMemberPath="Offered"     Width="70" />
-                    <DataGridTextColumn Header="{x:Static loc:AssetsText.ColQty}"       Binding="{ReflectionBinding QuantityText}" SortMemberPath="Quantity"    Width="70" />
-                    <DataGridTextColumn Header="{x:Static loc:AssetsText.ColBlueprint}" Binding="{ReflectionBinding Blueprint}"    SortMemberPath="Blueprint"   Width="150" />
-                    <DataGridTextColumn Header="{x:Static loc:MarketText.ColPrice}"     Binding="{ReflectionBinding PriceText}"    SortMemberPath="Price"       Width="120" />
-                    <DataGridTextColumn Header="{x:Static loc:MarketText.ColReward}"    Binding="{ReflectionBinding RewardText}"   SortMemberPath="Reward"      Width="100" />
-                    <DataGridTextColumn Header="{x:Static loc:AssetsText.ColPerUnit}"   Binding="{ReflectionBinding PerUnitText}"  SortMemberPath="PerUnitSort" Width="110" />
-                    <DataGridTextColumn Header="{x:Static loc:AssetsText.ColRestOfContract}" Binding="{ReflectionBinding Rest}"    SortMemberPath="Rest"        Width="2*" />
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColLocation}" SortMemberPath="LocationName" Width="*" ClipboardContentBinding="{Binding LocationName}">
+                    <DataGridTextColumn x:DataType="vm:ItemContractRowVm" Header="{x:Static loc:AssetsText.ColSide}"      Binding="{Binding SideText}"     SortMemberPath="Offered"     Width="70" />
+                    <DataGridTextColumn x:DataType="vm:ItemContractRowVm" Header="{x:Static loc:AssetsText.ColQty}"       Binding="{Binding QuantityText}" SortMemberPath="Quantity"    Width="70" />
+                    <DataGridTextColumn x:DataType="vm:ItemContractRowVm" Header="{x:Static loc:AssetsText.ColBlueprint}" Binding="{Binding Blueprint}"    SortMemberPath="Blueprint"   Width="150" />
+                    <DataGridTextColumn x:DataType="vm:ItemContractRowVm" Header="{x:Static loc:MarketText.ColPrice}"     Binding="{Binding PriceText}"    SortMemberPath="Price"       Width="120" />
+                    <DataGridTextColumn x:DataType="vm:ItemContractRowVm" Header="{x:Static loc:MarketText.ColReward}"    Binding="{Binding RewardText}"   SortMemberPath="Reward"      Width="100" />
+                    <DataGridTextColumn x:DataType="vm:ItemContractRowVm" Header="{x:Static loc:AssetsText.ColPerUnit}"   Binding="{Binding PerUnitText}"  SortMemberPath="PerUnitSort" Width="110" />
+                    <DataGridTextColumn x:DataType="vm:ItemContractRowVm" Header="{x:Static loc:AssetsText.ColRestOfContract}" Binding="{Binding Rest}"    SortMemberPath="Rest"        Width="2*" />
+                    <DataGridTemplateColumn x:DataType="vm:ItemContractRowVm" Header="{x:Static loc:AssetsText.ColLocation}" SortMemberPath="LocationName" Width="*" ClipboardContentBinding="{Binding LocationName}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:ItemContractRowVm">
                           <Panel>
@@ -1221,22 +1217,22 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColSec}" SortMemberPath="Security" Width="60" MinWidth="60" ClipboardContentBinding="{ReflectionBinding SecurityText}">
+                    <DataGridTemplateColumn x:DataType="vm:ItemContractRowVm" Header="{x:Static loc:AssetsText.ColSec}" SortMemberPath="Security" Width="60" MinWidth="60" ClipboardContentBinding="{Binding SecurityText}">
                       <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                          <TextBlock Text="{ReflectionBinding SecurityText}"
-                                     Foreground="{ReflectionBinding SecurityColor}"
-                                     ToolTip.Tip="{ReflectionBinding SecurityTip}"
+                        <DataTemplate x:DataType="vm:ItemContractRowVm">
+                          <TextBlock Text="{Binding SecurityText}"
+                                     Foreground="{Binding SecurityColor}"
+                                     ToolTip.Tip="{Binding SecurityTip}"
                                      FontWeight="SemiBold" VerticalAlignment="Center" />
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:AssetsText.ColRegion}"  Binding="{ReflectionBinding Region}"      Width="110" />
-                    <DataGridTextColumn Header="{x:Static loc:AssetsText.ColExpires}" Binding="{ReflectionBinding ExpiresText}" SortMemberPath="Expires" Width="90" />
-                    <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColStatus}" SortMemberPath="Ended" Width="150" ClipboardContentBinding="{ReflectionBinding StatusText}">
+                    <DataGridTextColumn x:DataType="vm:ItemContractRowVm" Header="{x:Static loc:AssetsText.ColRegion}"  Binding="{Binding Region}"      Width="110" />
+                    <DataGridTextColumn x:DataType="vm:ItemContractRowVm" Header="{x:Static loc:AssetsText.ColExpires}" Binding="{Binding ExpiresText}" SortMemberPath="Expires" Width="90" />
+                    <DataGridTemplateColumn x:DataType="vm:ItemContractRowVm" Header="{x:Static loc:MarketText.ColStatus}" SortMemberPath="Ended" Width="150" ClipboardContentBinding="{Binding StatusText}">
                       <DataGridTemplateColumn.CellTemplate>
-                        <DataTemplate>
-                          <TextBlock Text="{ReflectionBinding StatusText}" Foreground="{ReflectionBinding StatusColor}"
+                        <DataTemplate x:DataType="vm:ItemContractRowVm">
+                          <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusColor}"
                                      VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
@@ -1256,7 +1252,7 @@
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10">
                   <TextBlock Text="{x:Static loc:AssetsText.RegionLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}"
                              VerticalAlignment="Center" />
-                  <ComboBox x:CompileBindings="False"
+                  <ComboBox
                             ItemsSource="{Binding HistoryRegions}"
                             SelectedItem="{Binding SelectedHistoryRegion}"
                             MinWidth="180">
@@ -1268,7 +1264,7 @@
                   </ComboBox>
                   <TextBlock Text="{x:Static loc:AssetsText.PeriodLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}"
                              VerticalAlignment="Center" />
-                  <ComboBox x:CompileBindings="False"
+                  <ComboBox
                             ItemsSource="{Binding PeriodOptions}"
                             SelectedItem="{Binding SelectedPeriod}"
                             MinWidth="130">
@@ -1319,19 +1315,19 @@
                   </TabItem>
 
                   <TabItem Header="{x:Static loc:AssetsText.TabGrid}">
-                    <DataGrid x:CompileBindings="False"
+                    <DataGrid
                               ItemsSource="{Binding HistoryRows}"
                               AutoGenerateColumns="False"
                               IsReadOnly="True"
                               CanUserSortColumns="True"
                               CanUserResizeColumns="True">
                       <DataGrid.Columns>
-                        <DataGridTextColumn Header="{x:Static loc:AssetsText.ColDate}"       Binding="{ReflectionBinding Date}"                                    Width="115" />
-                        <DataGridTextColumn Header="{x:Static loc:AssetsText.ColVolume}"     Binding="{ReflectionBinding Volume,    StringFormat=N0}"              Width="120" SortMemberPath="Volume" />
-                        <DataGridTextColumn Header="{x:Static loc:AssetsText.ColAvgPrice}"  Binding="{ReflectionBinding Average,   StringFormat=N2}"              Width="140" SortMemberPath="Average" />
-                        <DataGridTextColumn Header="{x:Static loc:AssetsText.ColHigh}"       Binding="{ReflectionBinding Highest,   StringFormat=N2}"              Width="140" SortMemberPath="Highest" />
-                        <DataGridTextColumn Header="{x:Static loc:AssetsText.ColLow}"        Binding="{ReflectionBinding Lowest,    StringFormat=N2}"              Width="140" SortMemberPath="Lowest" />
-                        <DataGridTextColumn Header="{x:Static loc:AssetsText.ColOrders}"     Binding="{ReflectionBinding OrderCount}"                              Width="95"  SortMemberPath="OrderCount" />
+                        <DataGridTextColumn Header="{x:Static loc:AssetsText.ColDate}"       Binding="{Binding Date}"                                    Width="115" />
+                        <DataGridTextColumn Header="{x:Static loc:AssetsText.ColVolume}"     Binding="{Binding Volume,    StringFormat=N0}"              Width="120" SortMemberPath="Volume" />
+                        <DataGridTextColumn Header="{x:Static loc:AssetsText.ColAvgPrice}"  Binding="{Binding Average,   StringFormat=N2}"              Width="140" SortMemberPath="Average" />
+                        <DataGridTextColumn Header="{x:Static loc:AssetsText.ColHigh}"       Binding="{Binding Highest,   StringFormat=N2}"              Width="140" SortMemberPath="Highest" />
+                        <DataGridTextColumn Header="{x:Static loc:AssetsText.ColLow}"        Binding="{Binding Lowest,    StringFormat=N2}"              Width="140" SortMemberPath="Lowest" />
+                        <DataGridTextColumn Header="{x:Static loc:AssetsText.ColOrders}"     Binding="{Binding OrderCount}"                              Width="95"  SortMemberPath="OrderCount" />
                       </DataGrid.Columns>
                     </DataGrid>
                   </TabItem>
@@ -1349,7 +1345,7 @@
                 <StackPanel Grid.Row="0" Orientation="Horizontal" Spacing="10">
                   <TextBlock Text="{x:Static loc:AssetsText.PeriodLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}"
                              VerticalAlignment="Center" />
-                  <ComboBox x:CompileBindings="False"
+                  <ComboBox
                             ItemsSource="{Binding PeriodOptions}"
                             SelectedItem="{Binding SelectedDerivedPeriod}"
                             MinWidth="130">

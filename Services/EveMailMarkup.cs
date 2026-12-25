@@ -249,7 +249,7 @@ public abstract partial record MailLink
             case Structure st: nav.OpenStructure?.Invoke(st.StructureId); break;
             case Killmail km: nav.OpenKillmail?.Invoke(km.KillmailId); break;
             case Contract ct: nav.OpenContract?.Invoke(ct.ContractId); break;
-            case Url u:       ExternalLinks.Open(u.Address); break;
+            case Url u:       nav.OpenUrl?.Invoke(u.Address); break;
             case Unsupported: break;
         }
     }

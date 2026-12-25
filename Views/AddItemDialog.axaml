@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:EveConsole.Views"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.AddItemDialog"
         Title="{x:Static loc:CommonText.TitleAddItem}"
@@ -51,7 +52,7 @@
               </Style>
             </ListBox.Styles>
             <ListBox.ItemTemplate>
-              <DataTemplate>
+              <DataTemplate x:DataType="views:Shown">
                 <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
               </DataTemplate>
             </ListBox.ItemTemplate>

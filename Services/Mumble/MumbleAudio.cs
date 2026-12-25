@@ -624,7 +624,7 @@ public sealed class MumbleAudioDevices : IDisposable
     /// </summary>
     private static int Rank(int hostApi)
     {
-        var name = SpeechInputService.HostApiName(hostApi);
+        var name = SoundFormat.HostApiName(hostApi);
         if (name.Contains("WDM-KS", StringComparison.OrdinalIgnoreCase)) return int.MaxValue;
         if (name.Contains("DirectSound", StringComparison.OrdinalIgnoreCase)) return 0;
         if (name.Contains("MME", StringComparison.OrdinalIgnoreCase)) return 1;

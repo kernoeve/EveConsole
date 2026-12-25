@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Security.Cryptography;
-using Avalonia.Media.Imaging;
 using EveConsole.Data;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
@@ -23,14 +22,11 @@ public sealed class AvatarService
     private static readonly TimeSpan LookAgain = TimeSpan.FromSeconds(30);
     public const int MostBytes = 512 * 1024;
     public const int MostSide = 2048;
-    private const int ShownSize = 96;
 
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly AppErrorLogger _errors;
     private readonly Lock _gate = new();
     private Dictionary<(string, int, string), string> _owners = [];
-    private readonly Dictionary<string, Bitmap?> _images = [];
-    private readonly HashSet<string> _loading = [];
     private readonly HashSet<string> _fetching = [];
     private readonly HashSet<(string, int, string)> _asked = [];
     private readonly Dictionary<(string, int, string), string> _announced = [];
@@ -51,20 +47,29 @@ public sealed class AvatarService
 
     // ── Showing ───────────────────────────────────────────────────────────────
 
-    /// <summary>The picture to draw for someone, or null for an initial: none known, or not read yet.</summary>
-    public Bitmap? ImageFor(AvatarRef who)
+    /// <summary>Which picture someone has, or null: none known, or not read yet.</summary>
+    public string? HashOf(AvatarRef who)
     {
         Start();
-        string? hash;
-        lock (_gate)
-        {
-            if (!_owners.TryGetValue((who.Service, who.ServerId, who.Person), out hash)) return null;
-            if (_images.TryGetValue(hash, out var image)) return image;
-            if (!_loading.Add(hash)) return null;
-        }
-        _ = LoadImageAsync(hash);
-        return null;
+        lock (_gate) return _owners.GetValueOrDefault((who.Service, who.ServerId, who.Person));
     }
+
+    /// <summary>A picture as it was sent. Null when it cannot be had.</summary>
+    public async Task<byte[]?> BytesAsync(string hash)
+    {
+        try
+        {
+            await using var db = await _dbFactory.CreateDbContextAsync();
+            return await db.ChatAvatars.AsNoTracking().Where(a => a.Hash == hash).Select(a => a.Bytes).FirstOrDefaultAsync();
+        }
+        catch (Exception e)
+        {
+            ShowFailed(e);
+            return null;
+        }
+    }
+
+    public void ShowFailed(Exception e) => _errors.Log(nameof(AvatarService), "show a picture", e);
 
     private void Start()
     {
@@ -108,34 +113,8 @@ public sealed class AvatarService
         }
     }
 
-    private async Task LoadImageAsync(string hash)
-    {
-        Bitmap? image = null;
-        try
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var bytes = await db.ChatAvatars.AsNoTracking().Where(a => a.Hash == hash).Select(a => a.Bytes).FirstOrDefaultAsync();
-            if (bytes is { Length: > 0 })
-                image = await Task.Run(() =>
-                {
-                    using var stream = new MemoryStream(bytes);
-                    return Bitmap.DecodeToWidth(stream, ShownSize, BitmapInterpolationMode.HighQuality);
-                });
-        }
-        catch (Exception e)
-        {
-            _errors.Log(nameof(AvatarService), "show a picture", e);
-        }
-
-        lock (_gate)
-        {
-            _images[hash] = image;
-            _loading.Remove(hash);
-        }
-        if (image is not null) Tell();
-    }
-
-    private void Tell()
+    /// <summary>Says there is something new to draw.</summary>
+    public void Tell()
     {
         if (UiThread.IsHere) Changed?.Invoke();
         else UiThread.Post(() => Changed?.Invoke());

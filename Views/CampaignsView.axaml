@@ -44,14 +44,14 @@
               AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
               CanUserReorderColumns="False" Background="{DynamicResource SurfaceBaseBrush}">
       <DataGrid.Columns>
-        <DataGridTemplateColumn Header="{x:Static loc:MapText.ColCampaignState}" Width="90" SortMemberPath="Running" ClipboardContentBinding="{Binding State}">
+        <DataGridTemplateColumn x:DataType="vm:CampaignRowVm" Header="{x:Static loc:MapText.ColCampaignState}" Width="90" SortMemberPath="Running" ClipboardContentBinding="{Binding State}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:CampaignRowVm">
               <TextBlock Text="{Binding State}" VerticalAlignment="Center" Classes.running="{Binding Running}" FontWeight="SemiBold" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static loc:MapText.ColSystem}" Width="120" SortMemberPath="SystemLabel" ClipboardContentBinding="{Binding SystemLabel}">
+        <DataGridTemplateColumn x:DataType="vm:CampaignRowVm" Header="{x:Static loc:MapText.ColSystem}" Width="120" SortMemberPath="SystemLabel" ClipboardContentBinding="{Binding SystemLabel}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:CampaignRowVm">
               <Button Classes="link" Command="{Binding OpenCommand}" ToolTip.Tip="{x:Static loc:MapText.TipOpenThisSystem}">
@@ -60,12 +60,12 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static loc:MapText.ColRegion}"         Binding="{Binding RegionLabel}" Width="140" />
-        <DataGridTextColumn Header="{x:Static loc:MapText.ColCampaignWhen}"   Binding="{Binding When}"        Width="170" />
-        <DataGridTextColumn Header="{x:Static loc:MapText.ColCampaignStart}"  Binding="{Binding Start}"       Width="300" />
-        <DataGridTextColumn Header="{x:Static loc:MapText.ColCampaignKind}"   Binding="{Binding Kind}"        Width="150" />
-        <DataGridTextColumn Header="{x:Static loc:MapText.ColCampaignDefender}" Binding="{Binding Defender}"  Width="200" />
-        <DataGridTextColumn Header="{x:Static loc:MapText.ColCampaignScores}" Binding="{Binding Scores}"      Width="220" />
+        <DataGridTextColumn x:DataType="vm:CampaignRowVm" Header="{x:Static loc:MapText.ColRegion}"         Binding="{Binding RegionLabel}" Width="140" />
+        <DataGridTextColumn x:DataType="vm:CampaignRowVm" Header="{x:Static loc:MapText.ColCampaignWhen}"   Binding="{Binding When}"        Width="170" />
+        <DataGridTextColumn x:DataType="vm:CampaignRowVm" Header="{x:Static loc:MapText.ColCampaignStart}"  Binding="{Binding Start}"       Width="300" />
+        <DataGridTextColumn x:DataType="vm:CampaignRowVm" Header="{x:Static loc:MapText.ColCampaignKind}"   Binding="{Binding Kind}"        Width="150" />
+        <DataGridTextColumn x:DataType="vm:CampaignRowVm" Header="{x:Static loc:MapText.ColCampaignDefender}" Binding="{Binding Defender}"  Width="200" />
+        <DataGridTextColumn x:DataType="vm:CampaignRowVm" Header="{x:Static loc:MapText.ColCampaignScores}" Binding="{Binding Scores}"      Width="220" />
       </DataGrid.Columns>
     </DataGrid>
   </Grid>

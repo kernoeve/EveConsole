@@ -1,7 +1,6 @@
 using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
-using EveConsole.ViewModels;
 
 namespace EveConsole.Services;
 

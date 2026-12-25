@@ -712,8 +712,8 @@ public sealed record SystemMatch(int Id, string Name, string Region, double Secu
     public string RegionLabel => SdeNames.Region(RegionId, Region);
 
     // The security level, not true security to one decimal: they differ just above 0.0, where
-    // the game shows 0.1 (see SecurityColors.Rounded).
+    // the game shows 0.1 (see SecurityLevel.Rounded).
     public string SecurityText =>
-        EveConsole.Services.SecurityColors.Rounded(Security).ToString("N1", CultureInfo.InvariantCulture);
+        EveConsole.Services.SecurityLevel.Rounded(Security).ToString("N1", CultureInfo.InvariantCulture);
     public override string ToString() => Label;
 }

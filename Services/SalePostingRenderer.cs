@@ -2,7 +2,6 @@ using System.Globalization;
 using System.Text;
 using EveConsole.Localization;
 using EveConsole.Models;
-using EveConsole.ViewModels;
 
 namespace EveConsole.Services;
 

@@ -752,9 +752,9 @@ public sealed class Activity24hKillRowVm : ReactiveObject
         _fbAllianceId     = r.FbAllianceId;
 
         var sec       = r.SecurityStatus;
-        SecurityText  = EveConsole.Services.SecurityColors.Text(sec);
-        SecurityColor = EveConsole.Services.SecurityColors.Hex(sec);
-        SecurityTip   = EveConsole.Services.SecurityColors.Tip(sec);
+        SecurityText  = EveConsole.Services.SecurityLevel.Text(sec);
+        SecurityColor = EveConsole.Services.SecurityLevel.Hex(sec);
+        SecurityTip   = EveConsole.Services.SecurityLevel.Tip(sec);
         TotalIskText  = r.IskValue > 0 ? CorpActivityViewModel.FormatIskStatic(r.IskValue) : "";
     }
 

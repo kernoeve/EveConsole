@@ -1734,12 +1734,12 @@ public class FitTabViewModel : ReactiveObject
                 var r = group.Rows[i];
                 var band = r.Slot switch
                 {
-                    FitSlot.High      => Controls.FittingBand.High,
-                    FitSlot.Mid       => Controls.FittingBand.Mid,
-                    FitSlot.Low       => Controls.FittingBand.Low,
-                    FitSlot.Rig       => Controls.FittingBand.Rig,
-                    FitSlot.Subsystem => Controls.FittingBand.Subsystem,
-                    _                 => Controls.FittingBand.Service,
+                    FitSlot.High      => FittingBand.High,
+                    FitSlot.Mid       => FittingBand.Mid,
+                    FitSlot.Low       => FittingBand.Low,
+                    FitSlot.Rig       => FittingBand.Rig,
+                    FitSlot.Subsystem => FittingBand.Subsystem,
+                    _                 => FittingBand.Service,
                 };
                 var activity = r.IsEmpty || !r.CanToggle ? Controls.SlotActivity.None : r.State switch
                 {

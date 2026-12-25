@@ -175,7 +175,7 @@
               </StackPanel>
 
               <StackPanel Grid.Column="6" Spacing="2" VerticalAlignment="Center">
-                <Button Command="{Binding $parent[UserControl].DataContext.OpenInItemBrowserCommand}"
+                <Button Command="{Binding $parent[UserControl].((vm:KillmailBrowserViewModel)DataContext).OpenInItemBrowserCommand}"
                         CommandParameter="{Binding Detail.VictimShipTypeId}"
                         Background="Transparent" BorderThickness="0" Padding="0"
                         HorizontalContentAlignment="Left" Cursor="Hand"
@@ -200,7 +200,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="0" Margin="0 2 0 0">
                   <TextBlock Text="{Binding Detail.TimeText}" FontSize="10" Foreground="{DynamicResource BorderStrongBrush}" />
                   <TextBlock Text="  ·  " FontSize="10" Foreground="{DynamicResource BorderStrongBrush}" />
-                  <Button Command="{Binding $parent[UserControl].DataContext.OpenSystemMapCommand}"
+                  <Button Command="{Binding $parent[UserControl].((vm:KillmailBrowserViewModel)DataContext).OpenSystemMapCommand}"
                           CommandParameter="{Binding Detail.SystemId}"
                           Background="Transparent" BorderThickness="0" Padding="0"
                           HorizontalContentAlignment="Left" Cursor="Hand"
@@ -286,7 +286,7 @@
                                              VerticalAlignment="Center"
                                              Margin="0 0 2 0" />
                                       <Button Grid.Column="1"
-                                              Command="{Binding $parent[UserControl].DataContext.OpenInItemBrowserCommand}"
+                                              Command="{Binding $parent[UserControl].((vm:KillmailBrowserViewModel)DataContext).OpenInItemBrowserCommand}"
                                               CommandParameter="{Binding TypeId}"
                                               Background="Transparent" BorderThickness="0" Padding="0"
                                               HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"

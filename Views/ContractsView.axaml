@@ -85,9 +85,9 @@
                     CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
                     Background="{DynamicResource SurfaceBaseBrush}">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="#"        Binding="{Binding ContractId}" Width="80" />
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColType}"     Binding="{Binding TypeLabel}"  Width="110" />
-              <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColStatus}" Width="100" SortMemberPath="Status" ClipboardContentBinding="{Binding Status}">
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="#"        Binding="{Binding ContractId}" Width="80" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColType}"     Binding="{Binding TypeLabel}"  Width="110" />
+              <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColStatus}" Width="100" SortMemberPath="Status" ClipboardContentBinding="{Binding Status}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:ContractRowVm">
                     <TextBlock Text="{Binding Status}" Foreground="{Binding StatusColor}"
@@ -95,7 +95,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColContents}" Width="*" SortMemberPath="Contents" ClipboardContentBinding="{Binding Contents}">
+              <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColContents}" Width="*" SortMemberPath="Contents" ClipboardContentBinding="{Binding Contents}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:ContractRowVm">
                     <Panel>
@@ -111,7 +111,7 @@
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
               <!-- From: whose contract it is — the corporation when issued on its behalf, else the character; the character who clicked is in the tooltip. -->
-              <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColFrom}" Width="150" SortMemberPath="From" ClipboardContentBinding="{Binding From}">
+              <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColFrom}" Width="150" SortMemberPath="From" ClipboardContentBinding="{Binding From}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:ContractRowVm">
                     <Panel>
@@ -126,7 +126,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColAssignee}" Width="140" SortMemberPath="Assignee" ClipboardContentBinding="{Binding Assignee}">
+              <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColAssignee}" Width="140" SortMemberPath="Assignee" ClipboardContentBinding="{Binding Assignee}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:ContractRowVm">
                     <Panel>
@@ -141,11 +141,11 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColAcceptor}" Binding="{Binding Acceptor}" Width="140" />
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColPrice}"    Binding="{Binding Price}"  SortMemberPath="PriceRaw"  Width="90" CellStyleClasses="num" />
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColReward}"   Binding="{Binding Reward}" SortMemberPath="RewardRaw" Width="90" CellStyleClasses="num" />
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColIssued}"   Binding="{Binding DateIssued}"  SortMemberPath="DateIssuedRaw"  Width="130" />
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColExpires}"  Binding="{Binding DateExpires}" SortMemberPath="DateExpiresRaw" Width="130" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColAcceptor}" Binding="{Binding Acceptor}" Width="140" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColPrice}"    Binding="{Binding Price}"  SortMemberPath="PriceRaw"  Width="90" CellStyleClasses="num" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColReward}"   Binding="{Binding Reward}" SortMemberPath="RewardRaw" Width="90" CellStyleClasses="num" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColIssued}"   Binding="{Binding DateIssued}"  SortMemberPath="DateIssuedRaw"  Width="130" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColExpires}"  Binding="{Binding DateExpires}" SortMemberPath="DateExpiresRaw" Width="130" />
             </DataGrid.Columns>
           </DataGrid>
 
@@ -222,9 +222,9 @@
                     CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="False"
                     Background="{DynamicResource SurfaceBaseBrush}">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="#"        Binding="{Binding ContractId}" Width="80" />
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColType}"     Binding="{Binding TypeLabel}"  Width="110" />
-              <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColStatus}" Width="90" ClipboardContentBinding="{Binding Status}">
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="#"        Binding="{Binding ContractId}" Width="80" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColType}"     Binding="{Binding TypeLabel}"  Width="110" />
+              <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColStatus}" Width="90" ClipboardContentBinding="{Binding Status}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:ContractRowVm">
                     <TextBlock Text="{Binding Status}" Foreground="{Binding StatusColor}"
@@ -232,7 +232,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColContents}" Width="*" SortMemberPath="Contents" ClipboardContentBinding="{Binding Contents}">
+              <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColContents}" Width="*" SortMemberPath="Contents" ClipboardContentBinding="{Binding Contents}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:ContractRowVm">
                     <Panel>
@@ -247,9 +247,9 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColRegion}"   Binding="{Binding Region}"     Width="140" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColRegion}"   Binding="{Binding Region}"     Width="140" />
               <!-- From: whose contract it is — the corporation when issued on its behalf, else the character; the character who clicked is in the tooltip. -->
-              <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColFrom}" Width="150" SortMemberPath="From" ClipboardContentBinding="{Binding From}">
+              <DataGridTemplateColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColFrom}" Width="150" SortMemberPath="From" ClipboardContentBinding="{Binding From}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:ContractRowVm">
                     <Panel>
@@ -264,11 +264,11 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColPrice}"    Binding="{Binding Price}"  SortMemberPath="PriceRaw"  Width="90" CellStyleClasses="num" />
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColReward}"   Binding="{Binding Reward}" SortMemberPath="RewardRaw" Width="90" CellStyleClasses="num" />
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColVolM}"   Binding="{Binding Volume}"     Width="80" CellStyleClasses="num" />
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColIssued}"   Binding="{Binding DateIssued}"  SortMemberPath="DateIssuedRaw"  Width="130" />
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColExpires}"  Binding="{Binding DateExpires}" SortMemberPath="DateExpiresRaw" Width="130" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColPrice}"    Binding="{Binding Price}"  SortMemberPath="PriceRaw"  Width="90" CellStyleClasses="num" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColReward}"   Binding="{Binding Reward}" SortMemberPath="RewardRaw" Width="90" CellStyleClasses="num" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColVolM}"   Binding="{Binding Volume}"     Width="80" CellStyleClasses="num" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColIssued}"   Binding="{Binding DateIssued}"  SortMemberPath="DateIssuedRaw"  Width="130" />
+              <DataGridTextColumn x:DataType="vm:ContractRowVm" Header="{x:Static loc:MarketText.ColExpires}"  Binding="{Binding DateExpires}" SortMemberPath="DateExpiresRaw" Width="130" />
             </DataGrid.Columns>
           </DataGrid>
 

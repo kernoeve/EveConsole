@@ -26,7 +26,6 @@ public sealed record EmotePackInfo(int Id, string Name, string Description, stri
 public sealed class EmoteService
 {
     private static readonly TimeSpan LookAgain = TimeSpan.FromMinutes(2);
-    private const long MostDecodedBytes = 160L * 1024 * 1024;
 
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly AppErrorLogger _errors;
@@ -36,10 +35,6 @@ public sealed class EmoteService
     private bool _started;
     private readonly SemaphoreSlim _loadGate = new(1, 1);
     private Timer? _timer;
-
-    private readonly Dictionary<string, (EmoteFrames Frames, long Used)> _frames = [];
-    private readonly Dictionary<string, Task<EmoteFrames?>> _decoding = [];
-    private long _decodedBytes, _use;
 
     public EmoteService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errors)
     {
@@ -301,62 +296,18 @@ public sealed class EmoteService
 
     // ── Pictures ──────────────────────────────────────────────────────────────
 
-    /// <summary>
-    /// A picture ready to draw: every frame, or with <paramref name="still"/> only the first, as the picker shows them.
-    /// Null when it cannot be had. Decoded once, and kept while there is room.
-    /// </summary>
-    public Task<EmoteFrames?> FramesAsync(string hash, bool still = false)
+    /// <summary>A picture as its pack has it. Null when it cannot be had.</summary>
+    public async Task<byte[]?> PictureAsync(string hash)
     {
-        var key = still ? hash + "#still" : hash;
-        lock (_gate)
+        try { return await BytesAsync(hash); }
+        catch (Exception e)
         {
-            if (_frames.TryGetValue(key, out var kept))
-            {
-                _frames[key] = (kept.Frames, ++_use);
-                return Task.FromResult<EmoteFrames?>(kept.Frames);
-            }
-            if (_decoding.TryGetValue(key, out var running)) return running;
-
-            var task = Task.Run(async () =>
-            {
-                try
-                {
-                    var bytes = await BytesAsync(hash);
-                    var frames = bytes is null ? null : EmoteFrames.Decode(bytes, still);
-                    if (frames is not null) Keep(key, frames);
-                    return frames;
-                }
-                catch (Exception e)
-                {
-                    _errors.Log(nameof(EmoteService), "show an emote", e);
-                    return null;
-                }
-                finally
-                {
-                    lock (_gate) _decoding.Remove(key);
-                }
-            });
-            _decoding[key] = task;
-            return task;
+            ShowFailed(e);
+            return null;
         }
     }
 
-    private void Keep(string key, EmoteFrames frames)
-    {
-        lock (_gate)
-        {
-            _frames[key] = (frames, ++_use);
-            _decodedBytes += frames.Bytes;
-
-            // The ones shown longest ago go first. Anything still on screen holds its own and carries on.
-            while (_decodedBytes > MostDecodedBytes && _frames.Count > 1)
-            {
-                var oldest = _frames.MinBy(f => f.Value.Used);
-                _frames.Remove(oldest.Key);
-                _decodedBytes -= oldest.Value.Frames.Bytes;
-            }
-        }
-    }
+    public void ShowFailed(Exception e) => _errors.Log(nameof(EmoteService), "show an emote", e);
 
     private async Task<byte[]?> BytesAsync(string hash)
     {

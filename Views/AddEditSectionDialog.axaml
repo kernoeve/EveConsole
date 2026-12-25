@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="clr-namespace:EveConsole.Services"
         xmlns:loc="using:EveConsole.Localization"
         xmlns:views="clr-namespace:EveConsole.Views"
         xmlns:controls="using:EveConsole.Controls"
@@ -79,7 +80,7 @@
               <ListBox x:Name="LocationListBox" Background="Transparent" BorderThickness="0"
                        FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}">
               <ListBox.ItemTemplate>
-                <DataTemplate>
+                <DataTemplate x:DataType="svc:ShownPlace">
                   <!-- A system's region beside it, as every system picker shows it. -->
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Grid.Column="0" Text="{Binding Name}" />
@@ -118,7 +119,7 @@
             <ComboBox x:Name="MarketStationBox" Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                       FontSize="12" HorizontalAlignment="Stretch">
               <ComboBox.ItemTemplate>
-                <DataTemplate><TextBlock Text="{Binding Name}" /></DataTemplate>
+                <DataTemplate x:DataType="views:Shown"><TextBlock Text="{Binding Name}" /></DataTemplate>
               </ComboBox.ItemTemplate>
             </ComboBox>
             <TextBlock x:Name="NoStationsText"
@@ -130,7 +131,7 @@
                       FontSize="12" HorizontalAlignment="Stretch">
               <!-- The keys are what a section stores; the midpoint of buy and sell shows as "Split". -->
               <ComboBox.ItemTemplate>
-                <DataTemplate x:CompileBindings="False">
+                <DataTemplate x:DataType="x:String">
                   <TextBlock Text="{Binding Converter={x:Static views:PriceTypeLabelConverter.Instance}}" />
                 </DataTemplate>
               </ComboBox.ItemTemplate>

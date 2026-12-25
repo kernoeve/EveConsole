@@ -1,6 +1,5 @@
 using System.Text;
 using EveConsole.Localization;
-using EveConsole.ViewModels;
 
 namespace EveConsole.Services;
 

@@ -394,15 +394,15 @@
              supplies kills the characters were not on, live and by daily dump; and posts go back. -->
         <DataGrid Grid.Row="2" ItemsSource="{Binding KillmailStages}" Classes="monitor">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="{x:Static loc:DataText.ColStage}" Binding="{Binding Stage}" Width="190" />
-            <DataGridTemplateColumn Header="{x:Static loc:DataText.ColState}" Width="110" ClipboardContentBinding="{Binding State}">
+            <DataGridTextColumn x:DataType="vm:StageRowVm" Header="{x:Static loc:DataText.ColStage}" Binding="{Binding Stage}" Width="190" />
+            <DataGridTemplateColumn x:DataType="vm:StageRowVm" Header="{x:Static loc:DataText.ColState}" Width="110" ClipboardContentBinding="{Binding State}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StageRowVm">
                   <TextBlock Text="{Binding State}" Foreground="{Binding StateColor}" VerticalAlignment="Center" />
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:DataText.ColDetail}" Binding="{Binding Detail}" Width="*" />
+            <DataGridTextColumn x:DataType="vm:StageRowVm" Header="{x:Static loc:DataText.ColDetail}" Binding="{Binding Detail}" Width="*" />
           </DataGrid.Columns>
         </DataGrid>
       </Grid>
@@ -447,17 +447,17 @@
                    FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" Margin="0 0 0 10" />
         <DataGrid Grid.Row="1" ItemsSource="{Binding JabberRows}" Classes="monitor">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="{x:Static loc:DataText.ColJabberName}" Binding="{Binding Stage}" Width="280" />
-            <DataGridTemplateColumn Header="{x:Static loc:DataText.ColState}" Width="130" ClipboardContentBinding="{Binding State}" SortMemberPath="State">
+            <DataGridTextColumn x:DataType="vm:StageRowVm" Header="{x:Static loc:DataText.ColJabberName}" Binding="{Binding Stage}" Width="280" />
+            <DataGridTemplateColumn x:DataType="vm:StageRowVm" Header="{x:Static loc:DataText.ColState}" Width="130" ClipboardContentBinding="{Binding State}" SortMemberPath="State">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StageRowVm">
                   <TextBlock Text="{Binding State}" Foreground="{Binding StateColor}" VerticalAlignment="Center" />
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:DataText.ColLastMessage}" Binding="{Binding LastRun}" Width="150" />
-            <DataGridTextColumn Header="{x:Static loc:DataText.ColLastDay}" Binding="{Binding NextRun}" Width="90" />
-            <DataGridTextColumn Header="{x:Static loc:DataText.ColDetail}" Binding="{Binding Detail}" Width="*" />
+            <DataGridTextColumn x:DataType="vm:StageRowVm" Header="{x:Static loc:DataText.ColLastMessage}" Binding="{Binding LastRun}" Width="150" />
+            <DataGridTextColumn x:DataType="vm:StageRowVm" Header="{x:Static loc:DataText.ColLastDay}" Binding="{Binding NextRun}" Width="90" />
+            <DataGridTextColumn x:DataType="vm:StageRowVm" Header="{x:Static loc:DataText.ColDetail}" Binding="{Binding Detail}" Width="*" />
           </DataGrid.Columns>
         </DataGrid>
       </Grid>
@@ -544,17 +544,17 @@
              daily walk of the public list. -->
         <DataGrid Grid.Row="1" ItemsSource="{Binding StructureSweeps}" Classes="monitor">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="{x:Static loc:DataText.ColSweep}" Binding="{Binding Stage}" Width="150" />
-            <DataGridTemplateColumn Header="{x:Static loc:DataText.ColState}" Width="100" ClipboardContentBinding="{Binding State}">
+            <DataGridTextColumn x:DataType="vm:StageRowVm" Header="{x:Static loc:DataText.ColSweep}" Binding="{Binding Stage}" Width="150" />
+            <DataGridTemplateColumn x:DataType="vm:StageRowVm" Header="{x:Static loc:DataText.ColState}" Width="100" ClipboardContentBinding="{Binding State}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StageRowVm">
                   <TextBlock Text="{Binding State}" Foreground="{Binding StateColor}" VerticalAlignment="Center" />
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:DataText.ColLastRun}" Binding="{Binding LastRun}" Width="150" />
-            <DataGridTextColumn Header="{x:Static loc:DataText.ColNextRun}" Binding="{Binding NextRun}" Width="140" />
-            <DataGridTextColumn Header="{x:Static loc:DataText.ColResult}"   Binding="{Binding Detail}"  Width="*" />
+            <DataGridTextColumn x:DataType="vm:StageRowVm" Header="{x:Static loc:DataText.ColLastRun}" Binding="{Binding LastRun}" Width="150" />
+            <DataGridTextColumn x:DataType="vm:StageRowVm" Header="{x:Static loc:DataText.ColNextRun}" Binding="{Binding NextRun}" Width="140" />
+            <DataGridTextColumn x:DataType="vm:StageRowVm" Header="{x:Static loc:DataText.ColResult}"   Binding="{Binding Detail}"  Width="*" />
           </DataGrid.Columns>
         </DataGrid>
 

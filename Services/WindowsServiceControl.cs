@@ -289,7 +289,7 @@ public static class WindowsServiceControl
             MachineConfig.Write(connection, AppConfig.GetGameLogDirs(), AppConfig.GetChatLogDirs());
 
             var exe = Environment.ProcessPath!;
-            var create = Sc($"create {ServiceName} binPath= \"\\\"{exe}\\\" {Program.ServiceArgument}\" "
+            var create = Sc($"create {ServiceName} binPath= \"\\\"{exe}\\\" {AppRuntime.ServiceArgument}\" "
                           + $"start= auto obj= LocalSystem DisplayName= \"{DisplayName}\"");
             if (create != 0) return Fail($"sc create failed ({create}).");
 
@@ -319,7 +319,7 @@ public static class WindowsServiceControl
 
             var exe = Environment.ProcessPath!;
             var configured = Sc($"config {ServiceName} "
-                              + $"binPath= \"\\\"{exe}\\\" {Program.ServiceArgument}\"");
+                              + $"binPath= \"\\\"{exe}\\\" {AppRuntime.ServiceArgument}\"");
             if (configured != 0) return Fail($"sc config failed ({configured}).");
 
             // ⚠️ Restarted, because sc config changes what will be launched NEXT time. A running

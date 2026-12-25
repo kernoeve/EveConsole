@@ -25,7 +25,13 @@ namespace EveConsole.ViewModels;
 
 // ── Tree node types ───────────────────────────────────────────────────────────
 
-public class MarketGroupNode : ReactiveObject
+/// <summary>A row of the market tree: a group, or an item, which has nothing to open.</summary>
+public interface IMarketTreeNode
+{
+    bool IsExpanded { get; set; }
+}
+
+public class MarketGroupNode : ReactiveObject, IMarketTreeNode
 {
     public int    GroupId  { get; init; }
     public string Name     { get; init; } = "";
@@ -40,8 +46,9 @@ public class MarketGroupNode : ReactiveObject
     }
 }
 
-public class TypeNode
+public class TypeNode : IMarketTreeNode
 {
+    public bool   IsExpanded    { get; set; }
     public int    TypeId        { get; init; }
     public string Name          { get; init; } = "";
     public int    MarketGroupId { get; init; }
@@ -289,9 +296,9 @@ public class OrderRowVm
     public double?        Security     { get; init; }
     public DateTimeOffset Expires      { get; init; }
 
-    public string SecurityText  => Security is { } s ? EveConsole.Services.SecurityColors.Text(s) : "";
-    public string SecurityColor => Security is { } s ? EveConsole.Services.SecurityColors.Hex(s) : "#8a8a99";
-    public string SecurityTip   => Security is { } s ? EveConsole.Services.SecurityColors.Tip(s) : "";
+    public string SecurityText  => Security is { } s ? EveConsole.Services.SecurityLevel.Text(s) : "";
+    public string SecurityColor => Security is { } s ? EveConsole.Services.SecurityLevel.Hex(s) : "#8a8a99";
+    public string SecurityTip   => Security is { } s ? EveConsole.Services.SecurityLevel.Tip(s) : "";
 
     public string PriceText        => Price.ToString("N2");
     public string VolumeRemainText => VolumeRemain.ToString("N0");
@@ -374,9 +381,9 @@ public class ItemContractRowVm
     }
 
     public double? Security     { get; init; }
-    public string  SecurityText  => Security is { } s ? EveConsole.Services.SecurityColors.Text(s) : "";
-    public string  SecurityColor => Security is { } s ? EveConsole.Services.SecurityColors.Hex(s) : "#8a8a99";
-    public string  SecurityTip   => Security is { } s ? EveConsole.Services.SecurityColors.Tip(s) : "";
+    public string  SecurityText  => Security is { } s ? EveConsole.Services.SecurityLevel.Text(s) : "";
+    public string  SecurityColor => Security is { } s ? EveConsole.Services.SecurityLevel.Hex(s) : "#8a8a99";
+    public string  SecurityTip   => Security is { } s ? EveConsole.Services.SecurityLevel.Tip(s) : "";
 
     public string  Region       { get; init; } = "";
 

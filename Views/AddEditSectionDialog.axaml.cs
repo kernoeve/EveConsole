@@ -18,13 +18,6 @@ public partial class AddEditSectionDialog : Window
     private string _selectedLocationName = "";
     private bool   _loaded;
 
-    /// <summary>
-    /// A market as the box lists it: the station named as the screen names it, which the item
-    /// template binds, over the station. ⚠️ The station keeps the English, and that is what the
-    /// section saves.
-    /// </summary>
-    private sealed record ShownMarket(StationOption Station, string Name);
-
     public AddEditSectionDialog(
         SectionDialogResult? existing,
         Func<string, string, Task<IReadOnlyList<LocationOption>>> searchFn,
@@ -35,7 +28,7 @@ public partial class AddEditSectionDialog : Window
         Title = existing == null ? SalesText.TitleAddSection : SalesText.TitleEditSection;
 
         var markets = marketStations
-            .Select(s => new ShownMarket(s, SdeNames.Location(s.LocationId, s.Name)))
+            .Select(s => new Shown<StationOption>(s, SdeNames.Location(s.LocationId, s.Name)))
             .OrderBy(m => m.Name, StringComparer.CurrentCulture)
             .ToList();
         MarketStationBox.ItemsSource = markets;
@@ -90,7 +83,7 @@ public partial class AddEditSectionDialog : Window
                 default:         BasisBuild.IsChecked    = true; break;
             }
             if (existing.MarketStationId.HasValue)
-                MarketStationBox.SelectedItem = markets.FirstOrDefault(m => m.Station.LocationId == existing.MarketStationId.Value);
+                MarketStationBox.SelectedItem = markets.FirstOrDefault(m => m.Result.LocationId == existing.MarketStationId.Value);
             if (!string.IsNullOrEmpty(existing.MarketPriceType))
                 PriceTypeBox.SelectedItem = PriceTypeChoice(existing.MarketPriceType);
             PercentBox.Value = (decimal)existing.PricePercent;
@@ -170,7 +163,7 @@ public partial class AddEditSectionDialog : Window
 
         bool ovPrice = OverridePricingBox.IsChecked == true;
         var basis = ovPrice ? GetBasis() : "Build";
-        var station = (MarketStationBox.SelectedItem as ShownMarket)?.Station;
+        var station = (MarketStationBox.SelectedItem as Shown<StationOption>)?.Result;
         if (ovPrice && basis == "Market" && station is null)
         {
             ErrorText.Text = SalesText.SelectMarketForBasis;

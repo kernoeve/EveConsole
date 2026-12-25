@@ -1,7 +1,6 @@
 using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
-using EveConsole.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace EveConsole.Services.Intel;
@@ -635,7 +634,7 @@ public sealed class IntelSnapshotService : IDisposable
     {
         await ReadChatPositionsAsync(db, sde, now, ct).ConfigureAwait(false);
 
-        var rows = await MainWindowViewModel.ReadOnlineCharactersAsync(db, ct).ConfigureAwait(false);
+        var rows = await OnlineCharacters.ReadAsync(db, ct).ConfigureAwait(false);
         var checks = await db.CharacterStatuses.AsNoTracking()
             .Select(s => new { s.CharacterId, s.LocationCheckedAt, s.OnlineCheckedAt })
             .ToListAsync(ct).ConfigureAwait(false);

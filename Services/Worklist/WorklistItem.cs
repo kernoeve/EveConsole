@@ -142,10 +142,6 @@ public sealed record WorklistWaitingJob(
               : string.Format(WorklistText.WaitTipStillShort, string.Join(CommonText.ListSeparator, StillShortOf)))
           ;
 
-    public Avalonia.Media.IBrush StatusColor =>
-        Unblocked      ? EveConsole.Services.Palette.Good
-        : WithOtherLoops ? EveConsole.Services.Palette.Accent
-        :                  EveConsole.Services.Palette.TextFaint;
 }
 
 /// <summary>Output of a finished job: what, how much, and the facility it lands in.</summary>

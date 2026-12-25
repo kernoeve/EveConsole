@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="clr-namespace:EveConsole.ViewModels"
+             xmlns:svc="clr-namespace:EveConsole.Services"
              x:Class="EveConsole.Views.TradeOpportunitiesView"
              x:DataType="vm:TradeOpportunitiesViewModel"
              Background="{DynamicResource SurfaceBaseBrush}">
@@ -86,7 +87,7 @@
                            Width="220" FontSize="12"
                            Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
             <AutoCompleteBox.ItemTemplate>
-              <DataTemplate DataType="vm:StationOption">
+              <DataTemplate DataType="svc:StationOption">
                 <TextBlock Text="{Binding DisplayName}" />
               </DataTemplate>
             </AutoCompleteBox.ItemTemplate>
@@ -103,7 +104,7 @@
                            Width="220" FontSize="12"
                            Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
             <AutoCompleteBox.ItemTemplate>
-              <DataTemplate DataType="vm:StationOption">
+              <DataTemplate DataType="svc:StationOption">
                 <TextBlock Text="{Binding DisplayName}" />
               </DataTemplate>
             </AutoCompleteBox.ItemTemplate>
@@ -159,9 +160,9 @@
               <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                       CornerRadius="3" Padding="6 3" Margin="0 0 6 4">
                 <StackPanel Orientation="Horizontal" Spacing="5">
-                  <Button x:CompileBindings="False"
+                  <Button
                           Content="✕"
-                          Command="{Binding $parent[UserControl].DataContext.RemoveExcludedGroupCommand}"
+                          Command="{Binding $parent[UserControl].((vm:TradeOpportunitiesViewModel)DataContext).RemoveExcludedGroupCommand}"
                           CommandParameter="{Binding}"
                           Background="Transparent" BorderThickness="0"
                           Foreground="{DynamicResource BadBrush}" FontSize="10" Padding="0"
@@ -245,7 +246,7 @@
     <Grid>
 
     <!-- ResultsView, not Results: the name filter narrows what the grid shows through it. -->
-    <DataGrid x:CompileBindings="False"
+    <DataGrid
               ItemsSource="{Binding ResultsView}"
               DoubleTapped="OnGridDoubleTapped"
               AutoGenerateColumns="False"
@@ -257,9 +258,9 @@
 
       <DataGrid.Columns>
 
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColItem}" Width="*" MinWidth="150" SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:MarketText.ColItem}" Width="*" MinWidth="150" SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="vm:TradeRow">
               <Panel>
                 <Button Classes="link" Click="OnOpenItem" IsVisible="{Binding HasItemLink}"
                         ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
@@ -273,9 +274,9 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColSellPrice}" Width="110" SortMemberPath="BestSell" ClipboardContentBinding="{Binding BestSellDisplay}">
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:MarketText.ColSellPrice}" Width="110" SortMemberPath="BestSell" ClipboardContentBinding="{Binding BestSellDisplay}">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="vm:TradeRow">
               <TextBlock Text="{Binding BestSellDisplay}"
                          HorizontalAlignment="Right" Padding="0 0 8 0"
                          VerticalAlignment="Center" />
@@ -283,9 +284,9 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColDestPrice}" Width="110" SortMemberPath="DestPrice" ClipboardContentBinding="{Binding DestPriceDisplay}">
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:MarketText.ColDestPrice}" Width="110" SortMemberPath="DestPrice" ClipboardContentBinding="{Binding DestPriceDisplay}">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="vm:TradeRow">
               <TextBlock Text="{Binding DestPriceDisplay}"
                          HorizontalAlignment="Right" Padding="0 0 8 0"
                          VerticalAlignment="Center" />
@@ -293,9 +294,9 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColProfitUnit}" Width="110" SortMemberPath="ProfitPerUnit" ClipboardContentBinding="{Binding ProfitUnitDisplay}">
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:MarketText.ColProfitUnit}" Width="110" SortMemberPath="ProfitPerUnit" ClipboardContentBinding="{Binding ProfitUnitDisplay}">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="vm:TradeRow">
               <TextBlock Text="{Binding ProfitUnitDisplay}"
                          Foreground="{DynamicResource GoodBrush}"
                          HorizontalAlignment="Right" Padding="0 0 8 0"
@@ -304,9 +305,9 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColMargin}" Width="80" SortMemberPath="Margin" ClipboardContentBinding="{Binding MarginDisplay}">
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:IndustryText.ColMargin}" Width="80" SortMemberPath="Margin" ClipboardContentBinding="{Binding MarginDisplay}">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="vm:TradeRow">
               <TextBlock Text="{Binding MarginDisplay}"
                          Foreground="{DynamicResource AccentBrush}"
                          HorizontalAlignment="Right" Padding="0 0 8 0"
@@ -315,9 +316,9 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColProfitM}" Width="100" SortMemberPath="ProfitPerM3" ClipboardContentBinding="{Binding ProfitM3Display}">
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:MarketText.ColProfitM}" Width="100" SortMemberPath="ProfitPerM3" ClipboardContentBinding="{Binding ProfitM3Display}">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="vm:TradeRow">
               <TextBlock Text="{Binding ProfitM3Display}"
                          Foreground="{DynamicResource AccentBrush}"
                          HorizontalAlignment="Right" Padding="0 0 8 0"
@@ -326,9 +327,9 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColQty}" Width="80" SortMemberPath="Quantity" ClipboardContentBinding="{Binding QuantityDisplay}">
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:MarketText.ColQty}" Width="80" SortMemberPath="Quantity" ClipboardContentBinding="{Binding QuantityDisplay}">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="vm:TradeRow">
               <TextBlock Text="{Binding QuantityDisplay}"
                          HorizontalAlignment="Right" Padding="0 0 8 0"
                          VerticalAlignment="Center" />
@@ -336,9 +337,9 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColVolumeM2}" Width="100" SortMemberPath="TotalVolume" ClipboardContentBinding="{Binding TotalVolumeDisplay}">
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:MarketText.ColVolumeM2}" Width="100" SortMemberPath="TotalVolume" ClipboardContentBinding="{Binding TotalVolumeDisplay}">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="vm:TradeRow">
               <TextBlock Text="{Binding TotalVolumeDisplay}"
                          HorizontalAlignment="Right" Padding="0 0 8 0"
                          VerticalAlignment="Center" />
@@ -346,9 +347,9 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColTotalCost}" Width="110" SortMemberPath="TotalCost" ClipboardContentBinding="{Binding TotalCostDisplay}">
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:MarketText.ColTotalCost}" Width="110" SortMemberPath="TotalCost" ClipboardContentBinding="{Binding TotalCostDisplay}">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="vm:TradeRow">
               <TextBlock Text="{Binding TotalCostDisplay}"
                          Foreground="{DynamicResource InfoBrush}"
                          HorizontalAlignment="Right" Padding="0 0 8 0"
@@ -357,9 +358,9 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColTotalProfit}" Width="110" SortMemberPath="TotalProfit" ClipboardContentBinding="{Binding TotalProfitDisplay}">
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:MarketText.ColTotalProfit}" Width="110" SortMemberPath="TotalProfit" ClipboardContentBinding="{Binding TotalProfitDisplay}">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="vm:TradeRow">
               <TextBlock Text="{Binding TotalProfitDisplay}"
                          Foreground="{DynamicResource GoodBrush}"
                          HorizontalAlignment="Right" Padding="0 0 8 0"
@@ -369,9 +370,9 @@
         </DataGridTemplateColumn>
 
         <!-- What the destination's region traded over 30 days: how much room a sell order has. -->
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColDestUnitsSold30d}" Width="140" SortMemberPath="DestUnitVol30d" ClipboardContentBinding="{Binding DestUnitVol30dDisplay}">
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:MarketText.ColDestUnitsSold30d}" Width="140" SortMemberPath="DestUnitVol30d" ClipboardContentBinding="{Binding DestUnitVol30dDisplay}">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="vm:TradeRow">
               <TextBlock Text="{Binding DestUnitVol30dDisplay}"
                          Foreground="{DynamicResource TextMutedBrush}"
                          HorizontalAlignment="Right" Padding="0 0 8 0"
@@ -380,9 +381,9 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
 
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColDestIskSold30d}" Width="140" SortMemberPath="DestIskVol30d" ClipboardContentBinding="{Binding DestIskVol30dDisplay}">
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:MarketText.ColDestIskSold30d}" Width="140" SortMemberPath="DestIskVol30d" ClipboardContentBinding="{Binding DestIskVol30dDisplay}">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="vm:TradeRow">
               <TextBlock Text="{Binding DestIskVol30dDisplay}"
                          Foreground="{DynamicResource TextMutedBrush}"
                          HorizontalAlignment="Right" Padding="0 0 8 0"

@@ -159,8 +159,8 @@
           </Style>
         </DataGrid.Styles>
         <DataGrid.Columns>
-          <DataGridTextColumn Header="{x:Static loc:MapText.ColStructure}" Binding="{Binding Name}" Width="2*" />
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColType}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
+          <DataGridTextColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColStructure}" Binding="{Binding Name}" Width="2*" />
+          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColType}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:StructureRow">
                 <Panel>
@@ -174,7 +174,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColSystem}" SortMemberPath="SystemLabel" Width="*" ClipboardContentBinding="{Binding SystemLabel}">
+          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColSystem}" SortMemberPath="SystemLabel" Width="*" ClipboardContentBinding="{Binding SystemLabel}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:StructureRow">
                 <Panel>
@@ -188,7 +188,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColConstellation}" SortMemberPath="ConstellationLabel" Width="*" ClipboardContentBinding="{Binding ConstellationLabel}">
+          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColConstellation}" SortMemberPath="ConstellationLabel" Width="*" ClipboardContentBinding="{Binding ConstellationLabel}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:StructureRow">
                 <Panel>
@@ -202,7 +202,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColRegion}" SortMemberPath="RegionLabel" Width="*" ClipboardContentBinding="{Binding RegionLabel}">
+          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColRegion}" SortMemberPath="RegionLabel" Width="*" ClipboardContentBinding="{Binding RegionLabel}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:StructureRow">
                 <Panel>
@@ -216,7 +216,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColCorp}" SortMemberPath="CorpName" Width="1.4*" ClipboardContentBinding="{Binding CorpName}">
+          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColCorp}" SortMemberPath="CorpName" Width="1.4*" ClipboardContentBinding="{Binding CorpName}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:StructureRow">
                 <Panel>
@@ -230,7 +230,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColAlliance}" SortMemberPath="AllianceName" Width="1.4*" ClipboardContentBinding="{Binding AllianceName}">
+          <DataGridTemplateColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColAlliance}" SortMemberPath="AllianceName" Width="1.4*" ClipboardContentBinding="{Binding AllianceName}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:StructureRow">
                 <Panel>
@@ -244,8 +244,8 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Header="{x:Static loc:MapText.ColNearest}" Binding="{Binding NearestCelestial}" Width="*" />
-          <DataGridTextColumn Header="{x:Static loc:MapText.ColStatus}" Binding="{Binding StatusText}" Width="Auto" />
+          <DataGridTextColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColNearest}" Binding="{Binding NearestCelestial}" Width="*" />
+          <DataGridTextColumn x:DataType="vm:StructureRow" Header="{x:Static loc:MapText.ColStatus}" Binding="{Binding StatusText}" Width="Auto" />
         </DataGrid.Columns>
       </DataGrid>
 
@@ -345,7 +345,7 @@
                       <AutoCompleteBox AsyncPopulator="{Binding SystemPopulator}"
                                        SelectedItem="{Binding EditSystem}"
                                        Text="{Binding EditSystemText}"
-                                       ValueMemberBinding="{Binding Label}"
+                                       ValueMemberBinding="{Binding Label, DataType=vm:PickOption}"
                                        FilterMode="None" MinimumPrefixLength="2"
                                        IsEnabled="{Binding CanEditIdentity}"
                                        Margin="0" FontSize="11.5"
@@ -499,8 +499,8 @@
                           BorderBrush="{DynamicResource BorderSubtleBrush}"
                           GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}">
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="{x:Static loc:MapText.ColSlot}"   Binding="{Binding Slot}"     Width="100" />
-                    <DataGridTemplateColumn Header="{x:Static loc:MapText.ColModule}" SortMemberPath="TypeName" Width="*" ClipboardContentBinding="{Binding TypeName}">
+                    <DataGridTextColumn x:DataType="vm:FittingRow" Header="{x:Static loc:MapText.ColSlot}"   Binding="{Binding Slot}"     Width="100" />
+                    <DataGridTemplateColumn x:DataType="vm:FittingRow" Header="{x:Static loc:MapText.ColModule}" SortMemberPath="TypeName" Width="*" ClipboardContentBinding="{Binding TypeName}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:FittingRow">
                           <Panel>
@@ -514,7 +514,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:MapText.ColFittingSource}" Binding="{Binding Source}" Width="70" />
+                    <DataGridTextColumn x:DataType="vm:FittingRow" Header="{x:Static loc:MapText.ColFittingSource}" Binding="{Binding Source}" Width="70" />
                   </DataGrid.Columns>
                 </DataGrid>
               </Grid>
@@ -530,7 +530,7 @@
                   <!-- The item as the interface names it, and copied as shown, like every grid's copy.
                        English for appraisal tools is Item Valuation's Copy button. The same on the
                        three tabs below. -->
-                  <DataGridTemplateColumn Header="{x:Static loc:MapText.ColItem}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
+                  <DataGridTemplateColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColItem}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:StructureAssetRow">
                         <Panel>
@@ -544,11 +544,11 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:MapText.ColContainer}" Binding="{Binding Container}" Width="200" />
-                  <DataGridTextColumn Header="{x:Static loc:MapText.ColWhere}"     Binding="{Binding Location}"  Width="170" />
-                  <DataGridTextColumn Header="{x:Static loc:MapText.ColQty}"       Binding="{Binding QuantityText}" SortMemberPath="Quantity"
+                  <DataGridTextColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColContainer}" Binding="{Binding Container}" Width="200" />
+                  <DataGridTextColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColWhere}"     Binding="{Binding Location}"  Width="170" />
+                  <DataGridTextColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColQty}"       Binding="{Binding QuantityText}" SortMemberPath="Quantity"
                                       Width="90" CellStyleClasses="num" />
-                  <DataGridTemplateColumn Header="{x:Static loc:MapText.ColOwner}" SortMemberPath="Owner" Width="130" ClipboardContentBinding="{Binding Owner}">
+                  <DataGridTemplateColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColOwner}" SortMemberPath="Owner" Width="130" ClipboardContentBinding="{Binding Owner}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:StructureAssetRow">
                         <Panel>
@@ -574,7 +574,7 @@
                         GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}">
                 <!-- No owner column: it is always the corp that owns the structure. -->
                 <DataGrid.Columns>
-                  <DataGridTemplateColumn Header="{x:Static loc:MapText.ColItem}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
+                  <DataGridTemplateColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColItem}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:StructureAssetRow">
                         <Panel>
@@ -588,8 +588,8 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:MapText.ColContainer}" Binding="{Binding Container}" Width="220" />
-                  <DataGridTextColumn Header="{x:Static loc:MapText.ColQty}"       Binding="{Binding QuantityText}" SortMemberPath="Quantity"
+                  <DataGridTextColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColContainer}" Binding="{Binding Container}" Width="220" />
+                  <DataGridTextColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColQty}"       Binding="{Binding QuantityText}" SortMemberPath="Quantity"
                                       Width="110" CellStyleClasses="num" />
                 </DataGrid.Columns>
               </DataGrid>
@@ -602,7 +602,7 @@
                         Background="{DynamicResource SurfaceBaseBrush}" RowBackground="{DynamicResource SurfaceBaseBrush}" BorderThickness="0"
                         GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}">
                 <DataGrid.Columns>
-                  <DataGridTemplateColumn Header="{x:Static loc:MapText.ColItem}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
+                  <DataGridTemplateColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColItem}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:StructureAssetRow">
                         <Panel>
@@ -616,7 +616,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:MapText.ColQty}"  Binding="{Binding QuantityText}" SortMemberPath="Quantity"
+                  <DataGridTextColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColQty}"  Binding="{Binding QuantityText}" SortMemberPath="Quantity"
                                       Width="140" CellStyleClasses="num" />
                 </DataGrid.Columns>
               </DataGrid>
@@ -629,7 +629,7 @@
                         Background="{DynamicResource SurfaceBaseBrush}" RowBackground="{DynamicResource SurfaceBaseBrush}" BorderThickness="0"
                         GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}">
                 <DataGrid.Columns>
-                  <DataGridTemplateColumn Header="{x:Static loc:MapText.ColFighter}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
+                  <DataGridTemplateColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColFighter}" SortMemberPath="TypeLabel" Width="*" ClipboardContentBinding="{Binding TypeLabel}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:StructureAssetRow">
                         <Panel>
@@ -643,8 +643,8 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:MapText.ColWhere}"   Binding="{Binding Location}" Width="180" />
-                  <DataGridTextColumn Header="{x:Static loc:MapText.ColQty}"     Binding="{Binding QuantityText}" SortMemberPath="Quantity"
+                  <DataGridTextColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColWhere}"   Binding="{Binding Location}" Width="180" />
+                  <DataGridTextColumn x:DataType="vm:StructureAssetRow" Header="{x:Static loc:MapText.ColQty}"     Binding="{Binding QuantityText}" SortMemberPath="Quantity"
                                       Width="110" CellStyleClasses="num" />
                 </DataGrid.Columns>
               </DataGrid>
@@ -685,8 +685,8 @@
                           Background="{DynamicResource SurfaceBaseBrush}" RowBackground="{DynamicResource SurfaceBaseBrush}" BorderThickness="0"
                           GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}">
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="{x:Static loc:MapText.ColActivity}" Binding="{Binding Activity}" Width="130" />
-                    <DataGridTemplateColumn Header="{x:Static loc:MapText.ColProduct}" SortMemberPath="Product" Width="*" ClipboardContentBinding="{Binding Product}">
+                    <DataGridTextColumn x:DataType="vm:StructureJobRow" Header="{x:Static loc:MapText.ColActivity}" Binding="{Binding Activity}" Width="130" />
+                    <DataGridTemplateColumn x:DataType="vm:StructureJobRow" Header="{x:Static loc:MapText.ColProduct}" SortMemberPath="Product" Width="*" ClipboardContentBinding="{Binding Product}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:StructureJobRow">
                           <Panel>
@@ -700,9 +700,9 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:MapText.ColRuns}"     Binding="{Binding Runs}"     Width="70" />
-                    <DataGridTextColumn Header="{x:Static loc:MapText.ColStatus}"   Binding="{Binding Status}"   Width="100" />
-                    <DataGridTextColumn Header="{x:Static loc:MapText.ColEnds}"     Binding="{Binding EndDate}"  Width="140" />
+                    <DataGridTextColumn x:DataType="vm:StructureJobRow" Header="{x:Static loc:MapText.ColRuns}"     Binding="{Binding Runs}"     Width="70" />
+                    <DataGridTextColumn x:DataType="vm:StructureJobRow" Header="{x:Static loc:MapText.ColStatus}"   Binding="{Binding Status}"   Width="100" />
+                    <DataGridTextColumn x:DataType="vm:StructureJobRow" Header="{x:Static loc:MapText.ColEnds}"     Binding="{Binding EndDate}"  Width="140" />
                   </DataGrid.Columns>
                 </DataGrid>
               </Grid>

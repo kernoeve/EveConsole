@@ -1,5 +1,7 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:EveConsole.ViewModels"
+        xmlns:views="clr-namespace:EveConsole.Views"
         xmlns:loc="using:EveConsole.Localization"
         xmlns:ctl="clr-namespace:EveConsole.Controls"
         x:Class="EveConsole.Views.OrderEditDialog"
@@ -42,7 +44,7 @@
               </Style>
             </ListBox.Styles>
             <ListBox.ItemTemplate>
-              <DataTemplate><TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" /></DataTemplate>
+              <DataTemplate x:DataType="views:Shown"><TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" /></DataTemplate>
             </ListBox.ItemTemplate>
           </ListBox>
         </ScrollViewer>
@@ -82,7 +84,7 @@
                 </Style>
               </ListBox.Styles>
               <ListBox.ItemTemplate>
-                <DataTemplate>
+                <DataTemplate x:DataType="vm:BuyerResultVm">
                   <StackPanel Spacing="1">
                     <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
                     <TextBlock Text="{Binding Subtitle}" FontSize="10" Foreground="{DynamicResource TextDimBrush}" />

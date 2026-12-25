@@ -167,7 +167,7 @@
                   <DataTemplate>
                     <Grid ColumnDefinitions="*,110,110,140,140,170,70,*" Margin="0 1">
                       <Button Grid.Column="0" Content="{Binding DisplayName}"
-                              Command="{Binding $parent[UserControl].DataContext.OpenInItemBrowserCommand}"
+                              Command="{Binding $parent[UserControl].((vm:ProductionCalculatorViewModel)DataContext).OpenInItemBrowserCommand}"
                               CommandParameter="{Binding MaterialTypeId}"
                               Background="Transparent" BorderThickness="0" Padding="0"
                               FontSize="11" Foreground="{DynamicResource AccentBrush}" Cursor="Hand"
@@ -566,7 +566,7 @@
                         <StackPanel Grid.Column="0" Spacing="4">
                           <StackPanel Orientation="Horizontal" Spacing="8">
                             <Button Content="{Binding DisplayName}"
-                                    Command="{Binding $parent[UserControl].DataContext.OpenInItemBrowserCommand}"
+                                    Command="{Binding $parent[UserControl].((vm:ProductionCalculatorViewModel)DataContext).OpenInItemBrowserCommand}"
                                     CommandParameter="{Binding TypeId}"
                                     Background="Transparent" BorderThickness="0"
                                     Padding="0" FontSize="13" FontWeight="SemiBold"
@@ -655,7 +655,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColMaterial}" SortMemberPath="DisplayName" Width="*" ClipboardContentBinding="{Binding DisplayName}">
+                <DataGridTemplateColumn x:DataType="models:PlanRawMaterial" Header="{x:Static loc:IndustryText.ColMaterial}" SortMemberPath="DisplayName" Width="*" ClipboardContentBinding="{Binding DisplayName}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanRawMaterial">
                       <Panel>
@@ -670,7 +670,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColQuantity}" Width="90" SortMemberPath="Quantity" ClipboardContentBinding="{Binding Quantity, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanRawMaterial" Header="{x:Static loc:IndustryText.ColQuantity}" Width="90" SortMemberPath="Quantity" ClipboardContentBinding="{Binding Quantity, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanRawMaterial">
                       <TextBlock Text="{Binding Quantity, StringFormat=N0}" FontSize="10"
@@ -678,7 +678,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColVolume}" Width="100" SortMemberPath="Volume" ClipboardContentBinding="{Binding VolumeText}">
+                <DataGridTemplateColumn x:DataType="models:PlanRawMaterial" Header="{x:Static loc:IndustryText.ColVolume}" Width="100" SortMemberPath="Volume" ClipboardContentBinding="{Binding VolumeText}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanRawMaterial">
                       <TextBlock Text="{Binding VolumeText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"
@@ -687,7 +687,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColMissing}" Width="90" SortMemberPath="Missing" ClipboardContentBinding="{Binding MissingDisplay}">
+                <DataGridTemplateColumn x:DataType="models:PlanRawMaterial" Header="{x:Static loc:IndustryText.ColMissing}" Width="90" SortMemberPath="Missing" ClipboardContentBinding="{Binding MissingDisplay}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanRawMaterial">
                       <TextBlock Text="{Binding MissingDisplay}" FontSize="10"
@@ -696,7 +696,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColUnitPrice}" Width="100" SortMemberPath="UnitPrice" ClipboardContentBinding="{Binding UnitPrice, StringFormat=N2}">
+                <DataGridTemplateColumn x:DataType="models:PlanRawMaterial" Header="{x:Static loc:IndustryText.ColUnitPrice}" Width="100" SortMemberPath="UnitPrice" ClipboardContentBinding="{Binding UnitPrice, StringFormat=N2}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanRawMaterial">
                       <TextBlock Text="{Binding UnitPrice, StringFormat=N2}" FontSize="10"
@@ -704,7 +704,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColTotalCost}" Width="110" SortMemberPath="TotalCost" ClipboardContentBinding="{Binding TotalCost, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanRawMaterial" Header="{x:Static loc:IndustryText.ColTotalCost}" Width="110" SortMemberPath="TotalCost" ClipboardContentBinding="{Binding TotalCost, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanRawMaterial">
                       <TextBlock Text="{Binding TotalCost, StringFormat=N0}" FontSize="10"
@@ -735,7 +735,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColItem}" SortMemberPath="DisplayName" Width="*" ClipboardContentBinding="{Binding DisplayName}">
+                <DataGridTemplateColumn x:DataType="models:PlanIntermediate" Header="{x:Static loc:IndustryText.ColItem}" SortMemberPath="DisplayName" Width="*" ClipboardContentBinding="{Binding DisplayName}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanIntermediate">
                       <Panel>
@@ -750,7 +750,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColNeeded}" Width="80" SortMemberPath="QuantityNeeded" ClipboardContentBinding="{Binding QuantityNeeded, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanIntermediate" Header="{x:Static loc:IndustryText.ColNeeded}" Width="80" SortMemberPath="QuantityNeeded" ClipboardContentBinding="{Binding QuantityNeeded, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanIntermediate">
                       <TextBlock Text="{Binding QuantityNeeded, StringFormat=N0}" FontSize="10"
@@ -758,7 +758,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColProduced}" Width="80" SortMemberPath="QuantityProduced" ClipboardContentBinding="{Binding QuantityProduced, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanIntermediate" Header="{x:Static loc:IndustryText.ColProduced}" Width="80" SortMemberPath="QuantityProduced" ClipboardContentBinding="{Binding QuantityProduced, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanIntermediate">
                       <TextBlock Text="{Binding QuantityProduced, StringFormat=N0}" FontSize="10"
@@ -766,7 +766,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColLeftover}" Width="80" SortMemberPath="Leftover" ClipboardContentBinding="{Binding Leftover, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanIntermediate" Header="{x:Static loc:IndustryText.ColLeftover}" Width="80" SortMemberPath="Leftover" ClipboardContentBinding="{Binding Leftover, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanIntermediate">
                       <TextBlock Text="{Binding Leftover, StringFormat=N0}" FontSize="10"
@@ -774,7 +774,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColProducedValue}" Width="110" SortMemberPath="ProducedValue" ClipboardContentBinding="{Binding ProducedValue, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanIntermediate" Header="{x:Static loc:IndustryText.ColProducedValue}" Width="110" SortMemberPath="ProducedValue" ClipboardContentBinding="{Binding ProducedValue, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanIntermediate">
                       <TextBlock Text="{Binding ProducedValue, StringFormat=N0}" FontSize="10"
@@ -783,7 +783,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColLeftoverValue}" Width="110" SortMemberPath="LeftoverValue" ClipboardContentBinding="{Binding LeftoverValue, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanIntermediate" Header="{x:Static loc:IndustryText.ColLeftoverValue}" Width="110" SortMemberPath="LeftoverValue" ClipboardContentBinding="{Binding LeftoverValue, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanIntermediate">
                       <TextBlock Text="{Binding LeftoverValue, StringFormat=N0}" FontSize="10"
@@ -815,7 +815,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColItem}" SortMemberPath="DisplayName" Width="*" ClipboardContentBinding="{Binding DisplayName}">
+                <DataGridTemplateColumn x:DataType="models:PlanLeftoverItem" Header="{x:Static loc:IndustryText.ColItem}" SortMemberPath="DisplayName" Width="*" ClipboardContentBinding="{Binding DisplayName}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanLeftoverItem">
                       <Panel>
@@ -830,8 +830,8 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="{x:Static loc:IndustryText.ColSource}" Binding="{Binding Source}"   Width="110"/>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColQuantity}" Width="80" SortMemberPath="Quantity" ClipboardContentBinding="{Binding Quantity, StringFormat=N0}">
+                <DataGridTextColumn x:DataType="models:PlanLeftoverItem" Header="{x:Static loc:IndustryText.ColSource}" Binding="{Binding Source}"   Width="110"/>
+                <DataGridTemplateColumn x:DataType="models:PlanLeftoverItem" Header="{x:Static loc:IndustryText.ColQuantity}" Width="80" SortMemberPath="Quantity" ClipboardContentBinding="{Binding Quantity, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanLeftoverItem">
                       <TextBlock Text="{Binding Quantity, StringFormat=N0}" FontSize="10"
@@ -839,7 +839,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColBuildValue}" Width="100" SortMemberPath="UnitPrice" ClipboardContentBinding="{Binding UnitPrice, StringFormat=N2}">
+                <DataGridTemplateColumn x:DataType="models:PlanLeftoverItem" Header="{x:Static loc:IndustryText.ColBuildValue}" Width="100" SortMemberPath="UnitPrice" ClipboardContentBinding="{Binding UnitPrice, StringFormat=N2}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanLeftoverItem">
                       <TextBlock Text="{Binding UnitPrice, StringFormat=N2}" FontSize="10"
@@ -847,7 +847,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColTotalValue}" Width="100" SortMemberPath="TotalValue" ClipboardContentBinding="{Binding TotalValue, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanLeftoverItem" Header="{x:Static loc:IndustryText.ColTotalValue}" Width="100" SortMemberPath="TotalValue" ClipboardContentBinding="{Binding TotalValue, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanLeftoverItem">
                       <TextBlock Text="{Binding TotalValue, StringFormat=N0}" FontSize="10"
@@ -880,7 +880,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColItem}" SortMemberPath="DisplayName" Width="*" ClipboardContentBinding="{Binding DisplayName}">
+                <DataGridTemplateColumn x:DataType="models:PlanFinalProduct" Header="{x:Static loc:IndustryText.ColItem}" SortMemberPath="DisplayName" Width="*" ClipboardContentBinding="{Binding DisplayName}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanFinalProduct">
                       <Panel>
@@ -895,7 +895,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColReq}" Width="70" SortMemberPath="QuantityRequested" ClipboardContentBinding="{Binding QuantityRequested, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanFinalProduct" Header="{x:Static loc:IndustryText.ColReq}" Width="70" SortMemberPath="QuantityRequested" ClipboardContentBinding="{Binding QuantityRequested, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanFinalProduct">
                       <TextBlock Text="{Binding QuantityRequested, StringFormat=N0}" FontSize="10"
@@ -903,7 +903,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColProduced}" Width="75" SortMemberPath="QuantityProduced" ClipboardContentBinding="{Binding QuantityProduced, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanFinalProduct" Header="{x:Static loc:IndustryText.ColProduced}" Width="75" SortMemberPath="QuantityProduced" ClipboardContentBinding="{Binding QuantityProduced, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanFinalProduct">
                       <TextBlock Text="{Binding QuantityProduced, StringFormat=N0}" FontSize="10"
@@ -911,7 +911,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColMe}" Width="50" SortMemberPath="MeLevel" ClipboardContentBinding="{Binding MeLevel}">
+                <DataGridTemplateColumn x:DataType="models:PlanFinalProduct" Header="{x:Static loc:IndustryText.ColMe}" Width="50" SortMemberPath="MeLevel" ClipboardContentBinding="{Binding MeLevel}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanFinalProduct">
                       <TextBlock Text="{Binding MeLevel}" FontSize="10"
@@ -919,7 +919,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColMatCost}" Width="100" SortMemberPath="TotalMaterialCost" ClipboardContentBinding="{Binding TotalMaterialCost, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanFinalProduct" Header="{x:Static loc:IndustryText.ColMatCost}" Width="100" SortMemberPath="TotalMaterialCost" ClipboardContentBinding="{Binding TotalMaterialCost, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanFinalProduct">
                       <TextBlock Text="{Binding TotalMaterialCost, StringFormat=N0}" FontSize="10"
@@ -927,7 +927,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColJobCost}" Width="90" SortMemberPath="TotalJobCost" ClipboardContentBinding="{Binding TotalJobCost, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanFinalProduct" Header="{x:Static loc:IndustryText.ColJobCost}" Width="90" SortMemberPath="TotalJobCost" ClipboardContentBinding="{Binding TotalJobCost, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanFinalProduct">
                       <TextBlock Text="{Binding TotalJobCost, StringFormat=N0}" FontSize="10"
@@ -935,7 +935,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColUnitCost}" Width="100" SortMemberPath="UnitCost" ClipboardContentBinding="{Binding UnitCost, StringFormat=N2}">
+                <DataGridTemplateColumn x:DataType="models:PlanFinalProduct" Header="{x:Static loc:IndustryText.ColUnitCost}" Width="100" SortMemberPath="UnitCost" ClipboardContentBinding="{Binding UnitCost, StringFormat=N2}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanFinalProduct">
                       <TextBlock Text="{Binding UnitCost, StringFormat=N2}" FontSize="10"
@@ -943,7 +943,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColTotalCost}" Width="100" SortMemberPath="TotalCost" ClipboardContentBinding="{Binding TotalCost, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanFinalProduct" Header="{x:Static loc:IndustryText.ColTotalCost}" Width="100" SortMemberPath="TotalCost" ClipboardContentBinding="{Binding TotalCost, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanFinalProduct">
                       <TextBlock Text="{Binding TotalCost, StringFormat=N0}" FontSize="10"
@@ -951,7 +951,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColMarketUnit}" Width="100" SortMemberPath="MarketUnitPrice" ClipboardContentBinding="{Binding MarketUnitPrice, StringFormat=N2}">
+                <DataGridTemplateColumn x:DataType="models:PlanFinalProduct" Header="{x:Static loc:IndustryText.ColMarketUnit}" Width="100" SortMemberPath="MarketUnitPrice" ClipboardContentBinding="{Binding MarketUnitPrice, StringFormat=N2}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanFinalProduct">
                       <TextBlock Text="{Binding MarketUnitPrice, StringFormat=N2}" FontSize="10"
@@ -959,7 +959,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColProfit}" Width="90" SortMemberPath="Profit" ClipboardContentBinding="{Binding Profit, StringFormat=N0}">
+                <DataGridTemplateColumn x:DataType="models:PlanFinalProduct" Header="{x:Static loc:IndustryText.ColProfit}" Width="90" SortMemberPath="Profit" ClipboardContentBinding="{Binding Profit, StringFormat=N0}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanFinalProduct">
                       <TextBlock Text="{Binding Profit, StringFormat=N0}" FontSize="10"
@@ -968,7 +968,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColMargin}" Width="70" SortMemberPath="ProfitMargin" ClipboardContentBinding="{Binding ProfitMargin, StringFormat='{}{0:F1}%'}">
+                <DataGridTemplateColumn x:DataType="models:PlanFinalProduct" Header="{x:Static loc:IndustryText.ColMargin}" Width="70" SortMemberPath="ProfitMargin" ClipboardContentBinding="{Binding ProfitMargin, StringFormat='{}{0:F1}%'}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="models:PlanFinalProduct">
                       <TextBlock Text="{Binding ProfitMargin, StringFormat='{}{0:F1}%'}" FontSize="10"

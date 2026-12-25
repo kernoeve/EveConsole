@@ -43,7 +43,7 @@ public sealed class UiScaleService
     /// the ratio rather than compounding.</summary>
     private static readonly ConditionalWeakTable<Window, StrongBox<double>> SizedFor = new();
 
-    private static double _scale = DefaultScale;
+    private static double _scale { get => UiScaleSetting.Scale; set => UiScaleSetting.Scale = value; }
 
     public static double Scale => _scale;
 
@@ -54,7 +54,11 @@ public sealed class UiScaleService
 
     /// <summary>Raised after the scale changes, from whichever control changed it, so every label
     /// and picker that names it can follow.</summary>
-    public static event Action? Changed;
+    public static event Action? Changed
+    {
+        add => UiScaleSetting.Changed += value;
+        remove => UiScaleSetting.Changed -= value;
+    }
 
     public static readonly AttachedProperty<bool> IsEnabledProperty =
         AvaloniaProperty.RegisterAttached<UiScaleService, Window, bool>("IsEnabled");
@@ -109,7 +113,7 @@ public sealed class UiScaleService
             if (TopLevel.GetTopLevel(host) is Window window) ResizeFor(window);
         }
 
-        Changed?.Invoke();
+        UiScaleSetting.Announce();
     }
 
     public static double Clamp(double scale) => Math.Clamp(scale, MinimumScale, MaximumScale);

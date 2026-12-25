@@ -1,6 +1,6 @@
 using EveConsole.Models;
 
-namespace EveConsole.ViewModels;
+namespace EveConsole.Services;
 
 /// <summary>
 /// One entry in a list the user picks from: the value the code keeps, saves and compares, and the

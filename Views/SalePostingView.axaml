@@ -79,7 +79,9 @@
     <Rectangle Grid.Row="1" Fill="{DynamicResource BorderSubtleBrush}" />
 
     <!-- ── Data grid ─────────────────────────────────────────────────── -->
-    <DataGrid Grid.Row="2"
+    <!-- Bound by name at run time, not checked by the build: its rows are postings, sections, places and items, four classes
+         with the same property names and no common one to give as the row type. -->
+    <DataGrid Grid.Row="2" x:CompileBindings="False"
               x:Name="MainGrid"
               ItemsSource="{Binding GridRows}"
               SelectedItem="{Binding SelectedRow}"
@@ -160,7 +162,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColPostingSectionItem}" Width="*" MinWidth="340" IsReadOnly="True" ClipboardContentBinding="{Binding PostingName}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <Canvas x:CompileBindings="False" ClipToBounds="False" Height="25">
+              <Canvas ClipToBounds="False" Height="25">
 
                 <!-- Posting row -->
                 <StackPanel IsVisible="{Binding IsPosting}" Orientation="Horizontal" Spacing="6"
@@ -274,7 +276,7 @@
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <!-- On a place row, its section's heading: empty for the last step of the path. -->
-              <Panel x:CompileBindings="False">
+              <Panel>
                 <TextBox Classes="cell"
                          IsVisible="{Binding IsItem}"
                          Watermark="—"
@@ -292,7 +294,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColPrefix}" Width="110" MinWidth="80" ClipboardContentBinding="{Binding NamePrefix}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <TextBox x:CompileBindings="False" Classes="cell"
+              <TextBox Classes="cell"
                        IsVisible="{Binding IsItem}"
                        Watermark="—"
                        Text="{Binding NamePrefix, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
@@ -305,7 +307,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColColour}" Width="90" MinWidth="70" ClipboardContentBinding="{Binding ColorHex}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <TextBox x:CompileBindings="False" Classes="cell"
+              <TextBox Classes="cell"
                        IsVisible="{Binding IsItem}"
                        Watermark="{x:Static loc:SalesText.HintRrggbb}"
                        Text="{Binding ColorHex, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
@@ -317,7 +319,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColInStock}" Width="94" MinWidth="94" IsReadOnly="True" ClipboardContentBinding="{Binding InStockText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <TextBlock x:CompileBindings="False" IsVisible="{Binding IsItem}" Text="{Binding InStockText}"
+              <TextBlock IsVisible="{Binding IsItem}" Text="{Binding InStockText}"
                          Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -327,7 +329,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColStockOvr}" Width="94" MinWidth="94" ClipboardContentBinding="{Binding InStockOverrideText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <TextBox x:CompileBindings="False" Classes="cell" TextAlignment="Right"
+              <TextBox Classes="cell" TextAlignment="Right"
                        IsVisible="{Binding IsItem}" Watermark="—"
                        Text="{Binding InStockOverrideText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
             </DataTemplate>
@@ -338,7 +340,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColInBuild}" Width="94" MinWidth="94" IsReadOnly="True" ClipboardContentBinding="{Binding InBuildText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <TextBlock x:CompileBindings="False" IsVisible="{Binding IsItem}" Text="{Binding InBuildText}"
+              <TextBlock IsVisible="{Binding IsItem}" Text="{Binding InBuildText}"
                          Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -348,7 +350,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColBuildOvr}" Width="94" MinWidth="94" ClipboardContentBinding="{Binding InBuildOverrideText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <TextBox x:CompileBindings="False" Classes="cell" TextAlignment="Right"
+              <TextBox Classes="cell" TextAlignment="Right"
                        IsVisible="{Binding IsItem}" Watermark="—"
                        Text="{Binding InBuildOverrideText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
             </DataTemplate>
@@ -359,7 +361,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColReserved}" Width="94" MinWidth="94" IsReadOnly="True" ClipboardContentBinding="{Binding ReservedText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <TextBlock x:CompileBindings="False" IsVisible="{Binding IsItem}" Text="{Binding ReservedText}"
+              <TextBlock IsVisible="{Binding IsItem}" Text="{Binding ReservedText}"
                          Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -369,7 +371,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColRsrvOvr}" Width="94" MinWidth="94" ClipboardContentBinding="{Binding ReservedOverrideText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <TextBox x:CompileBindings="False" Classes="cell" TextAlignment="Right"
+              <TextBox Classes="cell" TextAlignment="Right"
                        IsVisible="{Binding IsItem}" Watermark="—"
                        Text="{Binding ReservedOverrideText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
             </DataTemplate>
@@ -381,7 +383,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColNeeded}" Width="94" MinWidth="80" IsReadOnly="True" ClipboardContentBinding="{Binding NeededText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <TextBlock x:CompileBindings="False" IsVisible="{Binding IsItem}" Text="{Binding NeededText}"
+              <TextBlock IsVisible="{Binding IsItem}" Text="{Binding NeededText}"
                          ToolTip.Tip="{Binding NeedTip}"
                          Foreground="{DynamicResource InfoBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
             </DataTemplate>
@@ -392,7 +394,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColBuildCost2}" Width="95" MinWidth="85" IsReadOnly="True" ClipboardContentBinding="{Binding BuildCostText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <TextBlock x:CompileBindings="False" IsVisible="{Binding IsItem}" Text="{Binding BuildCostText}"
+              <TextBlock IsVisible="{Binding IsItem}" Text="{Binding BuildCostText}"
                          Foreground="{DynamicResource GoodBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -402,7 +404,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColMktValue}" Width="95" MinWidth="85" IsReadOnly="True" ClipboardContentBinding="{Binding MarketValueText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <TextBlock x:CompileBindings="False" IsVisible="{Binding IsItem}" Text="{Binding MarketValueText}"
+              <TextBlock IsVisible="{Binding IsItem}" Text="{Binding MarketValueText}"
                          Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -412,7 +414,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColContract2}" Width="95" MinWidth="85" IsReadOnly="True" ClipboardContentBinding="{Binding ContractValueText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <TextBlock x:CompileBindings="False" IsVisible="{Binding IsItem}" Text="{Binding ContractValueText}"
+              <TextBlock IsVisible="{Binding IsItem}" Text="{Binding ContractValueText}"
                          Foreground="{DynamicResource TextSecondaryBrush}" HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -422,7 +424,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColSalePrice}" Width="105" MinWidth="95" IsReadOnly="True" ClipboardContentBinding="{Binding SalePriceText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <Panel x:CompileBindings="False">
+              <Panel>
                 <TextBlock IsVisible="{Binding IsItem}" Text="{Binding SalePriceText}"
                            Foreground="{DynamicResource WarnBrush}" FontWeight="SemiBold"
                            HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
@@ -441,7 +443,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColProfit3}" Width="100" MinWidth="90" IsReadOnly="True" ClipboardContentBinding="{Binding ProfitText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <Panel x:CompileBindings="False">
+              <Panel>
                 <TextBlock IsVisible="{Binding IsItem}" Text="{Binding ProfitText}"
                            Foreground="{Binding ProfitColor}" FontWeight="SemiBold"
                            HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
@@ -460,7 +462,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColProfit4}" Width="85" MinWidth="75" IsReadOnly="True" ClipboardContentBinding="{Binding ProfitPctText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <Panel x:CompileBindings="False">
+              <Panel>
                 <TextBlock IsVisible="{Binding IsItem}" Text="{Binding ProfitPctText}"
                            Foreground="{Binding ProfitColor}"
                            HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
@@ -479,7 +481,7 @@
         <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColReadyEst}" Width="130" MinWidth="110" IsReadOnly="True" ClipboardContentBinding="{Binding CompletionDateText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
-              <TextBlock x:CompileBindings="False" IsVisible="{Binding IsItem}" Text="{Binding CompletionDateText}"
+              <TextBlock IsVisible="{Binding IsItem}" Text="{Binding CompletionDateText}"
                          Foreground="{DynamicResource GoodBrush}"
                          HorizontalAlignment="Right" VerticalAlignment="Center" Padding="4 0" />
             </DataTemplate>
@@ -502,7 +504,7 @@
                  Background="{DynamicResource SurfaceBaseBrush}" BorderThickness="0" FontSize="12">
           <ListBox.ItemTemplate>
             <DataTemplate>
-              <TextBlock x:CompileBindings="False" Text="{Binding PostingName}"
+              <TextBlock Text="{Binding PostingName}"
                          Foreground="{DynamicResource AccentBrush}" FontSize="12" Padding="4 3" />
             </DataTemplate>
           </ListBox.ItemTemplate>
@@ -575,7 +577,7 @@
             <ItemsControl ItemsSource="{Binding RenderedBlocks}" Margin="14">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
-                <Border x:CompileBindings="False"
+                <Border
                         Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
                         CornerRadius="4" Margin="0 0 0 12" Padding="10 8">
                   <StackPanel Spacing="6">

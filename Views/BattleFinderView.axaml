@@ -54,7 +54,7 @@
               IsReadOnly="True" RowHeight="26" CanUserReorderColumns="False" SelectionMode="Single" Margin="0 8 0 0"
               DoubleTapped="OnFightDoubleTapped" Background="{DynamicResource SurfaceBaseBrush}">
       <DataGrid.Columns>
-        <DataGridTemplateColumn Width="66" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Started}">
+        <DataGridTemplateColumn x:DataType="vm:BattleFightVm" Width="66" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Started}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:BattleFightVm">
               <Button Content="{x:Static loc:BattleText.OpenFight}" Command="{Binding OpenCommand}" Padding="8 1" FontSize="11"
@@ -62,7 +62,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Width="16" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Started}">
+        <DataGridTemplateColumn x:DataType="vm:BattleFightVm" Width="16" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Started}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:BattleFightVm">
               <Ellipse Width="7" Height="7" Fill="{DynamicResource AccentBrush}" IsVisible="{Binding IsOurs}"
@@ -70,13 +70,13 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static loc:BattleText.ColStarted}" Binding="{Binding Started}" SortMemberPath="StartRaw" Width="120" />
-        <DataGridTextColumn Header="{x:Static loc:BattleText.ColDuration}" Binding="{Binding Duration}" SortMemberPath="DurationRaw" Width="84" />
-        <DataGridTextColumn Header="{x:Static loc:BattleText.ColSystems}" Binding="{Binding Systems}" Width="220" />
-        <DataGridTextColumn Header="{x:Static loc:BattleText.ColKills}" Binding="{Binding Kills, StringFormat={}{0:N0}}" SortMemberPath="Kills" Width="64" CellStyleClasses="num" />
-        <DataGridTextColumn Header="{x:Static loc:BattleText.ColPilots}" Binding="{Binding Pilots, StringFormat={}{0:N0}}" SortMemberPath="Pilots" Width="64" CellStyleClasses="num" />
-        <DataGridTextColumn Header="{x:Static loc:BattleText.ColIskLost}" Binding="{Binding IskText}" SortMemberPath="IskLost" Width="82" CellStyleClasses="num" />
-        <DataGridTextColumn Header="{x:Static loc:BattleText.ColLargestSides}" Binding="{Binding Who}" Width="*" MinWidth="200" />
+        <DataGridTextColumn x:DataType="vm:BattleFightVm" Header="{x:Static loc:BattleText.ColStarted}" Binding="{Binding Started}" SortMemberPath="StartRaw" Width="120" />
+        <DataGridTextColumn x:DataType="vm:BattleFightVm" Header="{x:Static loc:BattleText.ColDuration}" Binding="{Binding Duration}" SortMemberPath="DurationRaw" Width="84" />
+        <DataGridTextColumn x:DataType="vm:BattleFightVm" Header="{x:Static loc:BattleText.ColSystems}" Binding="{Binding Systems}" Width="220" />
+        <DataGridTextColumn x:DataType="vm:BattleFightVm" Header="{x:Static loc:BattleText.ColKills}" Binding="{Binding Kills, StringFormat={}{0:N0}}" SortMemberPath="Kills" Width="64" CellStyleClasses="num" />
+        <DataGridTextColumn x:DataType="vm:BattleFightVm" Header="{x:Static loc:BattleText.ColPilots}" Binding="{Binding Pilots, StringFormat={}{0:N0}}" SortMemberPath="Pilots" Width="64" CellStyleClasses="num" />
+        <DataGridTextColumn x:DataType="vm:BattleFightVm" Header="{x:Static loc:BattleText.ColIskLost}" Binding="{Binding IskText}" SortMemberPath="IskLost" Width="82" CellStyleClasses="num" />
+        <DataGridTextColumn x:DataType="vm:BattleFightVm" Header="{x:Static loc:BattleText.ColLargestSides}" Binding="{Binding Who}" Width="*" MinWidth="200" />
       </DataGrid.Columns>
     </DataGrid>
   </Grid>

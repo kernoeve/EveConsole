@@ -176,7 +176,7 @@ public sealed class LocalWhisperService : IDisposable
     public async Task WarmUpAsync(string modelId, string? language, CancellationToken ct = default)
     {
         if (!IsModelDownloaded(modelId)) return;
-        var silence = SpeechInputService.BuildWav(new byte[16000 * 2]);
+        var silence = SoundFormat.BuildWav(new byte[16000 * 2]);
         try { await TranscribeAsync(silence, modelId, language, ct).ConfigureAwait(false); }
         catch (OperationCanceledException) { }
         catch (Exception ex) { System.Diagnostics.Debug.WriteLine($"[LocalWhisper] warm-up: {ex.Message}"); }

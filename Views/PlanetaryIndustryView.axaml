@@ -74,7 +74,7 @@
                   CanUserReorderColumns="False" SelectionMode="Single"
                   DoubleTapped="OnColonyDoubleTapped">
           <DataGrid.Columns>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColCharacter}" Width="160" SortMemberPath="CharacterName"
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColCharacter}" Width="160" SortMemberPath="CharacterName"
                                     ClipboardContentBinding="{Binding CharacterName}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -85,7 +85,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColPlanet}" Width="150" SortMemberPath="PlanetName"
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColPlanet}" Width="150" SortMemberPath="PlanetName"
                                     ClipboardContentBinding="{Binding PlanetName}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -96,8 +96,8 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:PiText.ColType}" Binding="{Binding PlanetType}" Width="Auto" MinWidth="80" SortMemberPath="PlanetType" />
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColSystem}" Width="130" SortMemberPath="SystemName"
+            <DataGridTextColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColType}" Binding="{Binding PlanetType}" Width="Auto" MinWidth="80" SortMemberPath="PlanetType" />
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColSystem}" Width="130" SortMemberPath="SystemName"
                                     ClipboardContentBinding="{Binding SystemName}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -108,9 +108,9 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:AssetsText.ColRegion}" Binding="{Binding RegionName}" Width="Auto" MinWidth="90" SortMemberPath="RegionName" />
-            <DataGridTextColumn Header="{x:Static loc:PiText.ColKind}" Binding="{Binding KindText}" Width="Auto" MinWidth="80" SortMemberPath="KindText" />
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColImports}" Width="180" SortMemberPath="ImportsText"
+            <DataGridTextColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:AssetsText.ColRegion}" Binding="{Binding RegionName}" Width="Auto" MinWidth="90" SortMemberPath="RegionName" />
+            <DataGridTextColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColKind}" Binding="{Binding KindText}" Width="Auto" MinWidth="80" SortMemberPath="KindText" />
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColImports}" Width="180" SortMemberPath="ImportsText"
                                     ClipboardContentBinding="{Binding ImportsText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -119,7 +119,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColExports}" Width="180" SortMemberPath="ExportsText"
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColExports}" Width="180" SortMemberPath="ExportsText"
                                     ClipboardContentBinding="{Binding ExportsText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -128,7 +128,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColWaitingVolume}" Width="Auto" MinWidth="90" SortMemberPath="WaitingVolume"
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColWaitingVolume}" Width="Auto" MinWidth="90" SortMemberPath="WaitingVolume"
                                     ClipboardContentBinding="{Binding WaitingVolumeText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -137,7 +137,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColWaitingValue}" Width="Auto" MinWidth="90" SortMemberPath="WaitingValue"
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColWaitingValue}" Width="Auto" MinWidth="90" SortMemberPath="WaitingValue"
                                     ClipboardContentBinding="{Binding WaitingValueText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -146,7 +146,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColCc}" Width="60" SortMemberPath="CcLevel"
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColCc}" Width="60" SortMemberPath="CcLevel"
                                     ClipboardContentBinding="{Binding CcLevelText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -155,7 +155,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColExtractorsEnd}" Width="120" SortMemberPath="ExtractorsSort"
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColExtractorsEnd}" Width="120" SortMemberPath="ExtractorsSort"
                                     ClipboardContentBinding="{Binding ExtractorsText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -166,7 +166,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColStorageFull}" Width="120" SortMemberPath="StorageSort"
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColStorageFull}" Width="120" SortMemberPath="StorageSort"
                                     ClipboardContentBinding="{Binding StorageText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -177,7 +177,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColInputsRunOut}" Width="120" SortMemberPath="InputsSort"
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColInputsRunOut}" Width="120" SortMemberPath="InputsSort"
                                     ClipboardContentBinding="{Binding InputsText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -188,7 +188,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColStatus}" Width="110" SortMemberPath="StateSort"
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColStatus}" Width="110" SortMemberPath="StateSort"
                                     ClipboardContentBinding="{Binding StateText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -204,7 +204,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColDataAge}" Width="100" SortMemberPath="AgeHours"
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColDataAge}" Width="100" SortMemberPath="AgeHours"
                                     ClipboardContentBinding="{Binding AgeText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -213,7 +213,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColEfficiency}" Width="Auto" MinWidth="70" SortMemberPath="EfficiencySort"
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColEfficiency}" Width="Auto" MinWidth="70" SortMemberPath="EfficiencySort"
                                     ClipboardContentBinding="{Binding EfficiencyText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -222,7 +222,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColProfit}" Width="*" MinWidth="100" SortMemberPath="ProfitPerDay"
+            <DataGridTemplateColumn x:DataType="vm:PiColonyRowVm" Header="{x:Static loc:PiText.ColProfit}" Width="*" MinWidth="100" SortMemberPath="ProfitPerDay"
                                     ClipboardContentBinding="{Binding ProfitText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiColonyRowVm">
@@ -413,10 +413,10 @@
                           Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent" MaxHeight="320"
                           CanUserReorderColumns="False">
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="{x:Static loc:PiText.ColSchematic}" Binding="{Binding SchematicName}" Width="220" />
-                    <DataGridTextColumn Header="{x:Static loc:PiText.ColOutput}" Binding="{Binding OutputName}" Width="180" />
-                    <DataGridTextColumn Header="{x:Static loc:PiText.ColFacility}" Binding="{Binding PinName}" Width="220" />
-                    <DataGridTemplateColumn Header="{x:Static loc:PiText.ColStateEstimated}" Width="*" MinWidth="160"
+                    <DataGridTextColumn x:DataType="vm:PiProcessorRowVm" Header="{x:Static loc:PiText.ColSchematic}" Binding="{Binding SchematicName}" Width="220" />
+                    <DataGridTextColumn x:DataType="vm:PiProcessorRowVm" Header="{x:Static loc:PiText.ColOutput}" Binding="{Binding OutputName}" Width="180" />
+                    <DataGridTextColumn x:DataType="vm:PiProcessorRowVm" Header="{x:Static loc:PiText.ColFacility}" Binding="{Binding PinName}" Width="220" />
+                    <DataGridTemplateColumn x:DataType="vm:PiProcessorRowVm" Header="{x:Static loc:PiText.ColStateEstimated}" Width="*" MinWidth="160"
                                             ClipboardContentBinding="{Binding StateText}" SortMemberPath="StateText">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:PiProcessorRowVm">
@@ -437,8 +437,8 @@
                           Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                           CanUserReorderColumns="False">
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="{x:Static loc:PiText.ColPin}" Binding="{Binding KindText}" Width="Auto" MinWidth="110" />
-                    <DataGridTemplateColumn Header="{x:Static loc:PiText.ColFill}" Width="130" SortMemberPath="Fill"
+                    <DataGridTextColumn x:DataType="vm:PiStorageRowVm" Header="{x:Static loc:PiText.ColPin}" Binding="{Binding KindText}" Width="Auto" MinWidth="110" />
+                    <DataGridTemplateColumn x:DataType="vm:PiStorageRowVm" Header="{x:Static loc:PiText.ColFill}" Width="130" SortMemberPath="Fill"
                                             ClipboardContentBinding="{Binding FillText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:PiStorageRowVm">
@@ -450,8 +450,8 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:PiText.ColVolume}" Binding="{Binding VolumeText}" Width="150" />
-                    <DataGridTemplateColumn Header="{x:Static loc:PiText.ColFullEstimated}" Width="120"
+                    <DataGridTextColumn x:DataType="vm:PiStorageRowVm" Header="{x:Static loc:PiText.ColVolume}" Binding="{Binding VolumeText}" Width="150" />
+                    <DataGridTemplateColumn x:DataType="vm:PiStorageRowVm" Header="{x:Static loc:PiText.ColFullEstimated}" Width="120"
                                             ClipboardContentBinding="{Binding FullText}" SortMemberPath="FullText">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:PiStorageRowVm">
@@ -459,7 +459,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:PiText.ColContents}" Width="*" MinWidth="200"
+                    <DataGridTemplateColumn x:DataType="vm:PiStorageRowVm" Header="{x:Static loc:PiText.ColContents}" Width="*" MinWidth="200"
                                             ClipboardContentBinding="{Binding ContentsText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:PiStorageRowVm">
@@ -534,7 +534,7 @@
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                   CanUserReorderColumns="False">
           <DataGrid.Columns>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColCharacter}" Width="180" SortMemberPath="Name"
+            <DataGridTemplateColumn x:DataType="vm:PiCharacterRowVm" Header="{x:Static loc:PiText.ColCharacter}" Width="180" SortMemberPath="Name"
                                     ClipboardContentBinding="{Binding Name}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiCharacterRowVm">
@@ -545,8 +545,8 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:PiText.ColColonies}" Binding="{Binding ColoniesText}" Width="90" SortMemberPath="ColoniesUsed" />
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColFreeSlots}" Width="110" SortMemberPath="FreeSlots"
+            <DataGridTextColumn x:DataType="vm:PiCharacterRowVm" Header="{x:Static loc:PiText.ColColonies}" Binding="{Binding ColoniesText}" Width="90" SortMemberPath="ColoniesUsed" />
+            <DataGridTemplateColumn x:DataType="vm:PiCharacterRowVm" Header="{x:Static loc:PiText.ColFreeSlots}" Width="110" SortMemberPath="FreeSlots"
                                     ClipboardContentBinding="{Binding FreeText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiCharacterRowVm">
@@ -554,7 +554,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColSkills}" Width="110" SortMemberPath="SkillsText"
+            <DataGridTemplateColumn x:DataType="vm:PiCharacterRowVm" Header="{x:Static loc:PiText.ColSkills}" Width="110" SortMemberPath="SkillsText"
                                     ClipboardContentBinding="{Binding SkillsText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiCharacterRowVm">
@@ -562,7 +562,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:PiText.ColCommandCenters}" Width="*" MinWidth="240" SortMemberPath="Headroom"
+            <DataGridTemplateColumn x:DataType="vm:PiCharacterRowVm" Header="{x:Static loc:PiText.ColCommandCenters}" Width="*" MinWidth="240" SortMemberPath="Headroom"
                                     ClipboardContentBinding="{Binding SlotsText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:PiCharacterRowVm">

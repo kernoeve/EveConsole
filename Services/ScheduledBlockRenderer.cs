@@ -13,7 +13,6 @@ using Microsoft.EntityFrameworkCore;
 // MarketFmt formats ISK the way every other surface in the app does. It lives with the view
 // models because that is where it was first needed; a scheduled post quoting different figures
 // from the same numbers would be worse than the tidier namespace.
-using EveConsole.ViewModels;
 using EveConsole.Localization;
 
 namespace EveConsole.Services;

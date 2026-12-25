@@ -17,21 +17,6 @@ namespace EveConsole.ViewModels;
 
 // ── Dialog results ─────────────────────────────────────────────────────────────
 
-public record InvGroupDialogResult(
-    string Name,
-    string Scope,
-    long?  LocationId,
-    string LocationName,
-    bool   IncludeAssets,
-    bool   IncludeIndustryJobs,
-    bool   IncludeMarketBuyOrders,
-    bool   IncludeContractsBuying,
-    bool   PackagedOnly,
-    int    Multiplier,
-    int?   CollectionId = null,
-    bool   IncludeMarketSellOrders = false,
-    bool   IncludeContractsSelling = false);
-
 public record CollectionOption(int? CollectionId, string Name)
 {
     public override string ToString() => Name;

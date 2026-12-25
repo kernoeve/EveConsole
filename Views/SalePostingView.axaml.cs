@@ -7,6 +7,7 @@ using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using EveConsole.ViewModels;
 using EveConsole.Localization;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 

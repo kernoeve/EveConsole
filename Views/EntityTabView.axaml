@@ -292,7 +292,7 @@
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                     DoubleTapped="OnMemberDoubleTapped">
             <DataGrid.Columns>
-              <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColName2}" Width="320" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}">
+              <DataGridTemplateColumn x:DataType="svc:EntityMemberRow" Header="{x:Static loc:CorpText.ColName2}" Width="320" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="svc:EntityMemberRow">
                     <Button Content="{Binding Name}"
@@ -304,13 +304,13 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColDetails}"  Binding="{Binding Subtitle}" FontSize="10" Width="*"
+              <DataGridTextColumn x:DataType="svc:EntityMemberRow" Header="{x:Static loc:CorpText.ColDetails}"  Binding="{Binding Subtitle}" FontSize="10" Width="*"
                                   IsVisible="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).ShowMemberSubtitle}"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColLvl}"      Binding="{Binding Level}"    FontSize="10" Width="55"
+              <DataGridTextColumn x:DataType="svc:EntityMemberRow" Header="{x:Static loc:CorpText.ColLvl}"      Binding="{Binding Level}"    FontSize="10" Width="55"
                                   IsVisible="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).ShowAgentColumns}" CellStyleClasses="num"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColDivision}" Binding="{Binding Division}" FontSize="10" Width="140"
+              <DataGridTextColumn x:DataType="svc:EntityMemberRow" Header="{x:Static loc:CorpText.ColDivision}" Binding="{Binding Division}" FontSize="10" Width="140"
                                   IsVisible="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).ShowAgentColumns}"/>
-              <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColStation}" Width="*" SortMemberPath="Station"
+              <DataGridTemplateColumn x:DataType="svc:EntityMemberRow" Header="{x:Static loc:CorpText.ColStation}" Width="*" SortMemberPath="Station"
                                       IsVisible="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).ShowAgentStation}" ClipboardContentBinding="{Binding Station}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="svc:EntityMemberRow">
@@ -324,7 +324,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="ID"      Binding="{Binding Id}" FontSize="10"       Width="110" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:EntityMemberRow" Header="ID"      Binding="{Binding Id}" FontSize="10"       Width="110" CellStyleClasses="num"/>
             </DataGrid.Columns>
           </DataGrid>
         </Grid>
@@ -340,7 +340,7 @@
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                     DoubleTapped="OnHistoryDoubleTapped">
             <DataGrid.Columns>
-              <DataGridTemplateColumn Width="*" SortMemberPath="Alliance"
+              <DataGridTemplateColumn x:DataType="svc:EntityHistoryRow" Width="*" SortMemberPath="Alliance"
                   Header="{Binding $parent[UserControl].((vm:EntityTabViewModel)DataContext).HistoryEntityHeader}" ClipboardContentBinding="{Binding Alliance}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="svc:EntityHistoryRow">
@@ -354,9 +354,9 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColFrom}"     Binding="{Binding From}" FontSize="10"     Width="130"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColUntil}"    Binding="{Binding Until}" FontSize="10"    Width="130"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColDuration}" Binding="{Binding Duration}" FontSize="10" Width="130"/>
+              <DataGridTextColumn x:DataType="svc:EntityHistoryRow" Header="{x:Static loc:CorpText.ColFrom}"     Binding="{Binding From}" FontSize="10"     Width="130"/>
+              <DataGridTextColumn x:DataType="svc:EntityHistoryRow" Header="{x:Static loc:CorpText.ColUntil}"    Binding="{Binding Until}" FontSize="10"    Width="130"/>
+              <DataGridTextColumn x:DataType="svc:EntityHistoryRow" Header="{x:Static loc:CorpText.ColDuration}" Binding="{Binding Duration}" FontSize="10" Width="130"/>
             </DataGrid.Columns>
           </DataGrid>
 
@@ -405,10 +405,10 @@
                     IsReadOnly="True" AutoGenerateColumns="False" FontSize="10" CanUserSortColumns="True" CanUserResizeColumns="True"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColIssued}" Binding="{Binding IssuedText}" SortMemberPath="Issued" Width="130"/>
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColType}"   Binding="{Binding TypeText}"   SortMemberPath="TypeText" Width="100"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColRole}"     Binding="{Binding RoleText}"   SortMemberPath="RoleText" Width="120"/>
-              <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColContents}" Width="2*" SortMemberPath="Contents" ClipboardContentBinding="{Binding Contents}">
+              <DataGridTextColumn x:DataType="vm:EntityContractRowVm" Header="{x:Static loc:MarketText.ColIssued}" Binding="{Binding IssuedText}" SortMemberPath="Issued" Width="130"/>
+              <DataGridTextColumn x:DataType="vm:EntityContractRowVm" Header="{x:Static loc:MarketText.ColType}"   Binding="{Binding TypeText}"   SortMemberPath="TypeText" Width="100"/>
+              <DataGridTextColumn x:DataType="vm:EntityContractRowVm" Header="{x:Static loc:CorpText.ColRole}"     Binding="{Binding RoleText}"   SortMemberPath="RoleText" Width="120"/>
+              <DataGridTemplateColumn x:DataType="vm:EntityContractRowVm" Header="{x:Static loc:MarketText.ColContents}" Width="2*" SortMemberPath="Contents" ClipboardContentBinding="{Binding Contents}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:EntityContractRowVm">
                     <Button Command="{Binding OpenContract}" Background="Transparent" BorderThickness="0" Padding="0"
@@ -419,9 +419,9 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColPrice}"  Binding="{Binding PriceText}"  SortMemberPath="Price"  Width="110" CellStyleClasses="num"/>
-              <DataGridTextColumn Header="{x:Static loc:MarketText.ColReward}" Binding="{Binding RewardText}" SortMemberPath="Reward" Width="100" CellStyleClasses="num"/>
-              <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColOtherParty}" Width="*" SortMemberPath="OtherParty" ClipboardContentBinding="{Binding OtherParty}">
+              <DataGridTextColumn x:DataType="vm:EntityContractRowVm" Header="{x:Static loc:MarketText.ColPrice}"  Binding="{Binding PriceText}"  SortMemberPath="Price"  Width="110" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="vm:EntityContractRowVm" Header="{x:Static loc:MarketText.ColReward}" Binding="{Binding RewardText}" SortMemberPath="Reward" Width="100" CellStyleClasses="num"/>
+              <DataGridTemplateColumn x:DataType="vm:EntityContractRowVm" Header="{x:Static loc:CorpText.ColOtherParty}" Width="*" SortMemberPath="OtherParty" ClipboardContentBinding="{Binding OtherParty}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:EntityContractRowVm">
                     <Button Content="{Binding OtherParty}" Command="{Binding OpenOtherParty}" IsEnabled="{Binding HasOtherParty}"
@@ -431,14 +431,14 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColStatus}" Width="110" SortMemberPath="StatusText" ClipboardContentBinding="{Binding StatusText}">
+              <DataGridTemplateColumn x:DataType="vm:EntityContractRowVm" Header="{x:Static loc:MarketText.ColStatus}" Width="110" SortMemberPath="StatusText" ClipboardContentBinding="{Binding StatusText}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:EntityContractRowVm">
                     <TextBlock Text="{Binding StatusText}" Foreground="{Binding StatusColor}" FontSize="10" VerticalAlignment="Center"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColLocation}" Width="*" SortMemberPath="Location" ClipboardContentBinding="{Binding Location}">
+              <DataGridTemplateColumn x:DataType="vm:EntityContractRowVm" Header="{x:Static loc:AssetsText.ColLocation}" Width="*" SortMemberPath="Location" ClipboardContentBinding="{Binding Location}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:EntityContractRowVm">
                     <Button Content="{Binding Location}" Command="{Binding OpenLocation}" IsEnabled="{Binding HasLocationLink}"
@@ -448,7 +448,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:AssetsText.ColRegion}" Binding="{Binding Region}" Width="110"/>
+              <DataGridTextColumn x:DataType="vm:EntityContractRowVm" Header="{x:Static loc:AssetsText.ColRegion}" Binding="{Binding Region}" Width="110"/>
             </DataGrid.Columns>
           </DataGrid>
         </Grid>
@@ -469,8 +469,8 @@
                     IsReadOnly="True" AutoGenerateColumns="False" FontSize="10" CanUserSortColumns="True" CanUserResizeColumns="True"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColDate}" Binding="{Binding DateText}" SortMemberPath="Date" Width="130"/>
-              <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColItem}" Width="2*" SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
+              <DataGridTextColumn x:DataType="vm:EntityTradeRowVm" Header="{x:Static loc:CorpText.ColDate}" Binding="{Binding DateText}" SortMemberPath="Date" Width="130"/>
+              <DataGridTemplateColumn x:DataType="vm:EntityTradeRowVm" Header="{x:Static loc:CorpText.ColItem}" Width="2*" SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:EntityTradeRowVm">
                     <Button Content="{Binding TypeName}" Command="{Binding OpenItem}"
@@ -481,17 +481,17 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColSide}" Width="70" SortMemberPath="TheyBought" ClipboardContentBinding="{Binding SideText}">
+              <DataGridTemplateColumn x:DataType="vm:EntityTradeRowVm" Header="{x:Static loc:AssetsText.ColSide}" Width="70" SortMemberPath="TheyBought" ClipboardContentBinding="{Binding SideText}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:EntityTradeRowVm">
                     <TextBlock Text="{Binding SideText}" Foreground="{Binding SideColor}" FontSize="10" VerticalAlignment="Center"/>
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColQty}"        Binding="{Binding QuantityText}"  SortMemberPath="Quantity"  Width="70"  CellStyleClasses="num"/>
-              <DataGridTextColumn Header="{x:Static loc:FinanceText.ColUnitPrice}" Binding="{Binding UnitPriceText}" SortMemberPath="UnitPrice" Width="110" CellStyleClasses="num"/>
-              <DataGridTextColumn Header="{x:Static loc:FinanceText.ColTotal}"   Binding="{Binding TotalText}"     SortMemberPath="Total"     Width="120" CellStyleClasses="num"/>
-              <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColOtherParty}" Width="*" SortMemberPath="OtherParty" ClipboardContentBinding="{Binding OtherParty}">
+              <DataGridTextColumn x:DataType="vm:EntityTradeRowVm" Header="{x:Static loc:CorpText.ColQty}"        Binding="{Binding QuantityText}"  SortMemberPath="Quantity"  Width="70"  CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="vm:EntityTradeRowVm" Header="{x:Static loc:FinanceText.ColUnitPrice}" Binding="{Binding UnitPriceText}" SortMemberPath="UnitPrice" Width="110" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="vm:EntityTradeRowVm" Header="{x:Static loc:FinanceText.ColTotal}"   Binding="{Binding TotalText}"     SortMemberPath="Total"     Width="120" CellStyleClasses="num"/>
+              <DataGridTemplateColumn x:DataType="vm:EntityTradeRowVm" Header="{x:Static loc:CorpText.ColOtherParty}" Width="*" SortMemberPath="OtherParty" ClipboardContentBinding="{Binding OtherParty}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:EntityTradeRowVm">
                     <Button Content="{Binding OtherParty}" Command="{Binding OpenOtherParty}" IsEnabled="{Binding HasOtherParty}"
@@ -501,7 +501,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:AssetsText.ColLocation}" Binding="{Binding Location}" Width="*"/>
+              <DataGridTextColumn x:DataType="vm:EntityTradeRowVm" Header="{x:Static loc:AssetsText.ColLocation}" Binding="{Binding Location}" Width="*"/>
             </DataGrid.Columns>
           </DataGrid>
         </Grid>
@@ -516,8 +516,8 @@
                     IsReadOnly="True" AutoGenerateColumns="False" FontSize="10" CanUserSortColumns="True" CanUserResizeColumns="True"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColMonth}" Binding="{Binding MonthText}" SortMemberPath="SortKey" Width="90"/>
-              <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColCorporation}" Width="*" SortMemberPath="Corporation" ClipboardContentBinding="{Binding Corporation}">
+              <DataGridTextColumn x:DataType="vm:EntityTaxMonthRowVm" Header="{x:Static loc:CorpText.ColMonth}" Binding="{Binding MonthText}" SortMemberPath="SortKey" Width="90"/>
+              <DataGridTemplateColumn x:DataType="vm:EntityTaxMonthRowVm" Header="{x:Static loc:AssetsText.ColCorporation}" Width="*" SortMemberPath="Corporation" ClipboardContentBinding="{Binding Corporation}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:EntityTaxMonthRowVm">
                     <Button Content="{Binding Corporation}" Command="{Binding OpenCorporation}"
@@ -527,9 +527,9 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.EntityRattingTax}"  Binding="{Binding RattingText}"  SortMemberPath="Ratting"  Width="140" CellStyleClasses="num"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.EntityIndustryTax}" Binding="{Binding IndustryText}" SortMemberPath="Industry" Width="140" CellStyleClasses="num"/>
-              <DataGridTextColumn Header="{x:Static loc:FinanceText.ColTotal}"    Binding="{Binding TotalText}"    SortMemberPath="Total"    Width="140" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="vm:EntityTaxMonthRowVm" Header="{x:Static loc:CorpText.EntityRattingTax}"  Binding="{Binding RattingText}"  SortMemberPath="Ratting"  Width="140" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="vm:EntityTaxMonthRowVm" Header="{x:Static loc:CorpText.EntityIndustryTax}" Binding="{Binding IndustryText}" SortMemberPath="Industry" Width="140" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="vm:EntityTaxMonthRowVm" Header="{x:Static loc:FinanceText.ColTotal}"    Binding="{Binding TotalText}"    SortMemberPath="Total"    Width="140" CellStyleClasses="num"/>
             </DataGrid.Columns>
           </DataGrid>
         </Grid>
@@ -542,7 +542,7 @@
                     IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
-              <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColStation}" Width="*" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}">
+              <DataGridTemplateColumn x:DataType="svc:EntityStationRow" Header="{x:Static loc:CorpText.ColStation}" Width="*" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="svc:EntityStationRow">
                     <Button Content="{Binding Name}"
@@ -555,9 +555,9 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColSystem}"   Binding="{Binding System}" FontSize="10"   Width="130"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColRegion}"   Binding="{Binding Region}" FontSize="10"   Width="150"/>
-              <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColSec}" Width="60" SortMemberPath="Security" CellStyleClasses="num" ClipboardContentBinding="{Binding SecurityText}">
+              <DataGridTextColumn x:DataType="svc:EntityStationRow" Header="{x:Static loc:CorpText.ColSystem}"   Binding="{Binding System}" FontSize="10"   Width="130"/>
+              <DataGridTextColumn x:DataType="svc:EntityStationRow" Header="{x:Static loc:CorpText.ColRegion}"   Binding="{Binding Region}" FontSize="10"   Width="150"/>
+              <DataGridTemplateColumn x:DataType="svc:EntityStationRow" Header="{x:Static loc:CorpText.ColSec}" Width="60" SortMemberPath="Security" CellStyleClasses="num" ClipboardContentBinding="{Binding SecurityText}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="svc:EntityStationRow">
                     <TextBlock Text="{Binding SecurityText}" Foreground="{Binding SecurityColor}"
@@ -566,7 +566,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColAgents}"   Binding="{Binding Agents}" FontSize="10"   Width="70" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:EntityStationRow" Header="{x:Static loc:CorpText.ColAgents}"   Binding="{Binding Agents}" FontSize="10"   Width="70" CellStyleClasses="num"/>
             </DataGrid.Columns>
           </DataGrid>
         </Grid>
@@ -585,7 +585,7 @@
                         IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
                         Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
                 <DataGrid.Columns>
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColItem}" Width="*" SortMemberPath="Item" ClipboardContentBinding="{Binding Item}">
+                  <DataGridTemplateColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColItem}" Width="*" SortMemberPath="Item" ClipboardContentBinding="{Binding Item}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="svc:NpcOrderItemRow">
                         <Button Content="{Binding Item}"
@@ -598,8 +598,8 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColLowPrice}"  Binding="{Binding LowText}"  SortMemberPath="LowPrice"  FontSize="10" Width="110" CellStyleClasses="num"/>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColHighPrice}" Binding="{Binding HighText}" SortMemberPath="HighPrice" FontSize="10" Width="110" CellStyleClasses="num"/>
+                  <DataGridTextColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColLowPrice}"  Binding="{Binding LowText}"  SortMemberPath="LowPrice"  FontSize="10" Width="110" CellStyleClasses="num"/>
+                  <DataGridTextColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColHighPrice}" Binding="{Binding HighText}" SortMemberPath="HighPrice" FontSize="10" Width="110" CellStyleClasses="num"/>
                 </DataGrid.Columns>
               </DataGrid>
             </Grid>
@@ -611,7 +611,7 @@
                         IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
                         Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
                 <DataGrid.Columns>
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColItem}" Width="*" SortMemberPath="Item" ClipboardContentBinding="{Binding Item}">
+                  <DataGridTemplateColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColItem}" Width="*" SortMemberPath="Item" ClipboardContentBinding="{Binding Item}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="svc:NpcOrderItemRow">
                         <Button Content="{Binding Item}"
@@ -624,8 +624,8 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColLowPrice}"  Binding="{Binding LowText}"  SortMemberPath="LowPrice"  FontSize="10" Width="110" CellStyleClasses="num"/>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColHighPrice}" Binding="{Binding HighText}" SortMemberPath="HighPrice" FontSize="10" Width="110" CellStyleClasses="num"/>
+                  <DataGridTextColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColLowPrice}"  Binding="{Binding LowText}"  SortMemberPath="LowPrice"  FontSize="10" Width="110" CellStyleClasses="num"/>
+                  <DataGridTextColumn x:DataType="svc:NpcOrderItemRow" Header="{x:Static loc:CorpText.ColHighPrice}" Binding="{Binding HighText}" SortMemberPath="HighPrice" FontSize="10" Width="110" CellStyleClasses="num"/>
                 </DataGrid.Columns>
               </DataGrid>
             </Grid>
@@ -640,7 +640,7 @@
                     IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
-              <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColItem}" Width="*" SortMemberPath="Item" ClipboardContentBinding="{Binding Item}">
+              <DataGridTemplateColumn x:DataType="svc:LpOfferRow" Header="{x:Static loc:CorpText.ColItem}" Width="*" SortMemberPath="Item" ClipboardContentBinding="{Binding Item}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="svc:LpOfferRow">
                     <Button Content="{Binding Item}"
@@ -653,10 +653,10 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColQty}"      Binding="{Binding Quantity}" FontSize="10" Width="80" CellStyleClasses="num"/>
-              <DataGridTextColumn Header="LP"       Binding="{Binding LpText}" SortMemberPath="LpCost" FontSize="10"   Width="110" CellStyleClasses="num"/>
-              <DataGridTextColumn Header="ISK"      Binding="{Binding IskText}" SortMemberPath="IskCost" FontSize="10"  Width="130" CellStyleClasses="num"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColRequires}" Binding="{Binding Required}" FontSize="10" Width="300"/>
+              <DataGridTextColumn x:DataType="svc:LpOfferRow" Header="{x:Static loc:CorpText.ColQty}"      Binding="{Binding Quantity}" FontSize="10" Width="80" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:LpOfferRow" Header="LP"       Binding="{Binding LpText}" SortMemberPath="LpCost" FontSize="10"   Width="110" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:LpOfferRow" Header="ISK"      Binding="{Binding IskText}" SortMemberPath="IskCost" FontSize="10"  Width="130" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:LpOfferRow" Header="{x:Static loc:CorpText.ColRequires}" Binding="{Binding Required}" FontSize="10" Width="300"/>
             </DataGrid.Columns>
           </DataGrid>
         </Grid>
@@ -669,12 +669,12 @@
                     IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColSystem}"    Binding="{Binding System}" FontSize="10"    Width="140"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColRegion}"    Binding="{Binding Region}" FontSize="10"    Width="150"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColRole}"      Binding="{Binding Role}" FontSize="10"      Width="80"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColOwner}"     Binding="{Binding Owner}" FontSize="10"     Width="150"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColSystem}"    Binding="{Binding System}" FontSize="10"    Width="140"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColRegion}"    Binding="{Binding Region}" FontSize="10"    Width="150"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColRole}"      Binding="{Binding Role}" FontSize="10"      Width="80"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColOwner}"     Binding="{Binding Owner}" FontSize="10"     Width="150"/>
               <!-- Red when it differs from the owner: the system has been taken and not reset. -->
-              <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColHeldBy}" SortMemberPath="Occupier" Width="150" ClipboardContentBinding="{Binding Occupier}">
+              <DataGridTemplateColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColHeldBy}" SortMemberPath="Occupier" Width="150" ClipboardContentBinding="{Binding Occupier}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="svc:FactionWarfareRow">
                     <TextBlock Text="{Binding Occupier}" Foreground="{Binding OccupierColor}"
@@ -682,10 +682,10 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColContested}" Binding="{Binding Contested}" FontSize="10" Width="100"/>
-              <DataGridTextColumn Header="%"         Binding="{Binding ContestedPercent}" SortMemberPath="ContestedFraction" FontSize="10" Width="70" CellStyleClasses="num"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColPoints}"    Binding="{Binding PointsText}"    SortMemberPath="Points"    FontSize="10" Width="90" CellStyleClasses="num"/>
-              <DataGridTextColumn Header="{x:Static loc:CorpText.ColThreshold}" Binding="{Binding ThresholdText}" SortMemberPath="Threshold" FontSize="10" Width="*" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColContested}" Binding="{Binding Contested}" FontSize="10" Width="100"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="%"         Binding="{Binding ContestedPercent}" SortMemberPath="ContestedFraction" FontSize="10" Width="70" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColPoints}"    Binding="{Binding PointsText}"    SortMemberPath="Points"    FontSize="10" Width="90" CellStyleClasses="num"/>
+              <DataGridTextColumn x:DataType="svc:FactionWarfareRow" Header="{x:Static loc:CorpText.ColThreshold}" Binding="{Binding ThresholdText}" SortMemberPath="Threshold" FontSize="10" Width="*" CellStyleClasses="num"/>
             </DataGrid.Columns>
           </DataGrid>
         </Grid>

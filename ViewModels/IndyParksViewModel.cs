@@ -1947,7 +1947,7 @@ public class IndyParksViewModel : ReactiveObject
     {
         // Wormhole systems sit above 30000000 in their own id range and take no rig bonus band.
         if (systemId >= 31000000) return "wormhole";
-        if (SecurityColors.Rounded(security) >= 0.5) return "highsec";
+        if (SecurityLevel.Rounded(security) >= 0.5) return "highsec";
         return security > 0.0 ? "lowsec" : "nullsec";
     }
 

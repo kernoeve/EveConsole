@@ -365,12 +365,12 @@ public class GateVm(SystemViewService.GateRow r)
     public string RegionName  { get; } = SdeNames.Region(r.RegionId, r.RegionName);
     public bool   OutOfRegion { get; } = r.OutOfRegion;
     /// <summary>The rounded band — the number that decides high / low / null.</summary>
-    public string Security      { get; } = EveConsole.Services.SecurityColors.Text(r.Security);
+    public string Security      { get; } = EveConsole.Services.SecurityLevel.Text(r.Security);
 
     /// <summary>True security, shown beside the band rather than instead of it.</summary>
-    public string SecurityTrue  { get; } = EveConsole.Services.SecurityColors.TrueText(r.Security);
-    public string SecurityColor { get; } = EveConsole.Services.SecurityColors.Hex(r.Security);
-    public string SecurityTip   { get; } = EveConsole.Services.SecurityColors.Tip(r.Security);
+    public string SecurityTrue  { get; } = EveConsole.Services.SecurityLevel.TrueText(r.Security);
+    public string SecurityColor { get; } = EveConsole.Services.SecurityLevel.Hex(r.Security);
+    public string SecurityTip   { get; } = EveConsole.Services.SecurityLevel.Tip(r.Security);
 
     /// <summary>Where the gate goes. Opening it navigates the map to that system, which is the
     /// same thing clicking the node would do.</summary>
@@ -779,10 +779,10 @@ public class SystemPageViewModel : ReactiveObject
         Name          = SdeNames.SolarSystem(header.SystemId, header.Name);
         Region        = SdeNames.Region(header.RegionId, header.Region);
         Constellation = SdeNames.Constellation(header.ConstellationId, header.Constellation);
-        Security      = EveConsole.Services.SecurityColors.Text(header.Security);
-        SecurityTrue  = EveConsole.Services.SecurityColors.TrueText(header.Security);
-        SecurityColor = EveConsole.Services.SecurityColors.Hex(header.Security);
-        SecurityTip   = EveConsole.Services.SecurityColors.Tip(header.Security);
+        Security      = EveConsole.Services.SecurityLevel.Text(header.Security);
+        SecurityTrue  = EveConsole.Services.SecurityLevel.TrueText(header.Security);
+        SecurityColor = EveConsole.Services.SecurityLevel.Hex(header.Security);
+        SecurityTip   = EveConsole.Services.SecurityLevel.Tip(header.Security);
         SecurityClass = header.SecurityClass;
         LocalPirates  = SdeNames.Faction(header.LocalPirateFactionId, header.LocalPirates);
 

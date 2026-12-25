@@ -38,7 +38,7 @@ public sealed class GlobalHotkeyService : IDisposable
     ];
 
     /// <summary>A key or button someone can press to talk.</summary>
-    public sealed record AnyKey(string Name, int WinVk, uint X11Keysym, uint MacKeyCode, Avalonia.Input.Key Key = Avalonia.Input.Key.None);
+    public sealed record AnyKey(string Name, int WinVk, uint X11Keysym, uint MacKeyCode, string UiKey = "");
 
     public const int VkMouseMiddle = 0x04, VkMouseBack = 0x05, VkMouseForward = 0x06;
 
@@ -58,58 +58,58 @@ public sealed class GlobalHotkeyService : IDisposable
 
         var keys = new List<AnyKey>();
         for (var i = 0; i < 26; i++)
-            keys.Add(new(((char)('A' + i)).ToString(), 0x41 + i, (uint)(0x61 + i), macLetters[i], Avalonia.Input.Key.A + i));
+            keys.Add(new(((char)('A' + i)).ToString(), 0x41 + i, (uint)(0x61 + i), macLetters[i], ((char)('A' + i)).ToString()));
         for (var i = 0; i < 10; i++)
-            keys.Add(new(i.ToString(System.Globalization.CultureInfo.InvariantCulture), 0x30 + i, (uint)(0x30 + i), macDigits[i], Avalonia.Input.Key.D0 + i));
+            keys.Add(new(i.ToString(System.Globalization.CultureInfo.InvariantCulture), 0x30 + i, (uint)(0x30 + i), macDigits[i], $"D{i}"));
         for (var i = 0; i < 10; i++)
-            keys.Add(new($"Numpad {i}", 0x60 + i, (uint)(0xFFB0 + i), macKeypad[i], Avalonia.Input.Key.NumPad0 + i));
+            keys.Add(new($"Numpad {i}", 0x60 + i, (uint)(0xFFB0 + i), macKeypad[i], $"NumPad{i}"));
         for (var i = 0; i < 24; i++)
-            keys.Add(new($"F{i + 1}", 0x70 + i, (uint)(0xFFBE + i), i < macF.Length ? macF[i] : NoMacKey, Avalonia.Input.Key.F1 + i));
+            keys.Add(new($"F{i + 1}", 0x70 + i, (uint)(0xFFBE + i), i < macF.Length ? macF[i] : NoMacKey, $"F{i + 1}"));
 
         keys.AddRange(
         [
-            new("Numpad *", 0x6A, 0xFFAA, 0x43, Avalonia.Input.Key.Multiply),
-            new("Numpad +", 0x6B, 0xFFAB, 0x45, Avalonia.Input.Key.Add),
-            new("Numpad -", 0x6D, 0xFFAD, 0x4E, Avalonia.Input.Key.Subtract),
-            new("Numpad .", 0x6E, 0xFFAE, 0x41, Avalonia.Input.Key.Decimal),
-            new("Numpad /", 0x6F, 0xFFAF, 0x4B, Avalonia.Input.Key.Divide),
-            new("Space",       0x20, 0x0020, 0x31, Avalonia.Input.Key.Space),
-            new("Tab",         0x09, 0xFF09, 0x30, Avalonia.Input.Key.Tab),
-            new("Enter",       0x0D, 0xFF0D, 0x24, Avalonia.Input.Key.Enter),
-            new("Backspace",   0x08, 0xFF08, 0x33, Avalonia.Input.Key.Back),
-            new("Caps Lock",   0x14, 0xFFE5, NoMacKey, Avalonia.Input.Key.CapsLock),
-            new("Left",        0x25, 0xFF51, 0x7B, Avalonia.Input.Key.Left),
-            new("Up",          0x26, 0xFF52, 0x7E, Avalonia.Input.Key.Up),
-            new("Right",       0x27, 0xFF53, 0x7C, Avalonia.Input.Key.Right),
-            new("Down",        0x28, 0xFF54, 0x7D, Avalonia.Input.Key.Down),
-            new("Insert",      0x2D, 0xFF63, 0x72, Avalonia.Input.Key.Insert),
-            new("Delete",      0x2E, 0xFFFF, 0x75, Avalonia.Input.Key.Delete),
-            new("Home",        0x24, 0xFF50, 0x73, Avalonia.Input.Key.Home),
-            new("End",         0x23, 0xFF57, 0x77, Avalonia.Input.Key.End),
-            new("Page Up",     0x21, 0xFF55, 0x74, Avalonia.Input.Key.PageUp),
-            new("Page Down",   0x22, 0xFF56, 0x79, Avalonia.Input.Key.PageDown),
-            new("Pause",       0x13, 0xFF13, NoMacKey, Avalonia.Input.Key.Pause),
-            new("Scroll Lock", 0x91, 0xFF14, NoMacKey, Avalonia.Input.Key.Scroll),
-            new("Num Lock",    0x90, 0xFF7F, NoMacKey, Avalonia.Input.Key.NumLock),
-            new("Left Shift",  0xA0, 0xFFE1, NoMacKey, Avalonia.Input.Key.LeftShift),
-            new("Right Shift", 0xA1, 0xFFE2, NoMacKey, Avalonia.Input.Key.RightShift),
-            new("Left Ctrl",   0xA2, 0xFFE3, NoMacKey, Avalonia.Input.Key.LeftCtrl),
-            new("Right Ctrl",  0xA3, 0xFFE4, NoMacKey, Avalonia.Input.Key.RightCtrl),
-            new("Left Alt",    0xA4, 0xFFE9, NoMacKey, Avalonia.Input.Key.LeftAlt),
-            new("Right Alt",   0xA5, 0xFFEA, NoMacKey, Avalonia.Input.Key.RightAlt),
-            new("Left Win",    0x5B, 0xFFEB, NoMacKey, Avalonia.Input.Key.LWin),
-            new("Right Win",   0x5C, 0xFFEC, NoMacKey, Avalonia.Input.Key.RWin),
-            new(";",           0xBA, 0x003B, 0x29, Avalonia.Input.Key.OemSemicolon),
-            new("=",           0xBB, 0x003D, 0x18, Avalonia.Input.Key.OemPlus),
-            new(",",           0xBC, 0x002C, 0x2B, Avalonia.Input.Key.OemComma),
-            new("-",           0xBD, 0x002D, 0x1B, Avalonia.Input.Key.OemMinus),
-            new(".",           0xBE, 0x002E, 0x2F, Avalonia.Input.Key.OemPeriod),
-            new("/",           0xBF, 0x002F, 0x2C, Avalonia.Input.Key.OemQuestion),
-            new("`",           0xC0, 0x0060, 0x32, Avalonia.Input.Key.OemTilde),
-            new("[",           0xDB, 0x005B, 0x21, Avalonia.Input.Key.OemOpenBrackets),
-            new("\\",          0xDC, 0x005C, 0x2A, Avalonia.Input.Key.OemPipe),
-            new("]",           0xDD, 0x005D, 0x1E, Avalonia.Input.Key.OemCloseBrackets),
-            new("'",           0xDE, 0x0027, 0x27, Avalonia.Input.Key.OemQuotes),
+            new("Numpad *", 0x6A, 0xFFAA, 0x43, "Multiply"),
+            new("Numpad +", 0x6B, 0xFFAB, 0x45, "Add"),
+            new("Numpad -", 0x6D, 0xFFAD, 0x4E, "Subtract"),
+            new("Numpad .", 0x6E, 0xFFAE, 0x41, "Decimal"),
+            new("Numpad /", 0x6F, 0xFFAF, 0x4B, "Divide"),
+            new("Space",       0x20, 0x0020, 0x31, "Space"),
+            new("Tab",         0x09, 0xFF09, 0x30, "Tab"),
+            new("Enter",       0x0D, 0xFF0D, 0x24, "Enter"),
+            new("Backspace",   0x08, 0xFF08, 0x33, "Back"),
+            new("Caps Lock",   0x14, 0xFFE5, NoMacKey, "CapsLock"),
+            new("Left",        0x25, 0xFF51, 0x7B, "Left"),
+            new("Up",          0x26, 0xFF52, 0x7E, "Up"),
+            new("Right",       0x27, 0xFF53, 0x7C, "Right"),
+            new("Down",        0x28, 0xFF54, 0x7D, "Down"),
+            new("Insert",      0x2D, 0xFF63, 0x72, "Insert"),
+            new("Delete",      0x2E, 0xFFFF, 0x75, "Delete"),
+            new("Home",        0x24, 0xFF50, 0x73, "Home"),
+            new("End",         0x23, 0xFF57, 0x77, "End"),
+            new("Page Up",     0x21, 0xFF55, 0x74, "PageUp"),
+            new("Page Down",   0x22, 0xFF56, 0x79, "PageDown"),
+            new("Pause",       0x13, 0xFF13, NoMacKey, "Pause"),
+            new("Scroll Lock", 0x91, 0xFF14, NoMacKey, "Scroll"),
+            new("Num Lock",    0x90, 0xFF7F, NoMacKey, "NumLock"),
+            new("Left Shift",  0xA0, 0xFFE1, NoMacKey, "LeftShift"),
+            new("Right Shift", 0xA1, 0xFFE2, NoMacKey, "RightShift"),
+            new("Left Ctrl",   0xA2, 0xFFE3, NoMacKey, "LeftCtrl"),
+            new("Right Ctrl",  0xA3, 0xFFE4, NoMacKey, "RightCtrl"),
+            new("Left Alt",    0xA4, 0xFFE9, NoMacKey, "LeftAlt"),
+            new("Right Alt",   0xA5, 0xFFEA, NoMacKey, "RightAlt"),
+            new("Left Win",    0x5B, 0xFFEB, NoMacKey, "LWin"),
+            new("Right Win",   0x5C, 0xFFEC, NoMacKey, "RWin"),
+            new(";",           0xBA, 0x003B, 0x29, "OemSemicolon"),
+            new("=",           0xBB, 0x003D, 0x18, "OemPlus"),
+            new(",",           0xBC, 0x002C, 0x2B, "OemComma"),
+            new("-",           0xBD, 0x002D, 0x1B, "OemMinus"),
+            new(".",           0xBE, 0x002E, 0x2F, "OemPeriod"),
+            new("/",           0xBF, 0x002F, 0x2C, "OemQuestion"),
+            new("`",           0xC0, 0x0060, 0x32, "OemTilde"),
+            new("[",           0xDB, 0x005B, 0x21, "OemOpenBrackets"),
+            new("\\",          0xDC, 0x005C, 0x2A, "OemPipe"),
+            new("]",           0xDD, 0x005D, 0x1E, "OemCloseBrackets"),
+            new("'",           0xDE, 0x0027, 0x27, "OemQuotes"),
             new("Mouse Middle",  VkMouseMiddle,  0, NoMacKey),
             new("Mouse Back",    VkMouseBack,    0, NoMacKey),
             new("Mouse Forward", VkMouseForward, 0, NoMacKey),
@@ -117,9 +117,10 @@ public sealed class GlobalHotkeyService : IDisposable
         return keys;
     }
 
-    /// <summary>The Windows key code for a key pressed in the app. Zero for one that is not offered, or not here.</summary>
-    public static int VkOf(Avalonia.Input.Key key) =>
-        key != Avalonia.Input.Key.None && AnyKeys.FirstOrDefault(k => k.Key == key) is { } found && AvailableHere(found.WinVk) ? found.WinVk : 0;
+    /// <summary>The Windows key code for a key pressed in the app, by its <see cref="AnyKey.UiKey"/>. Zero for one that is
+    /// not offered, or not here.</summary>
+    public static int VkOf(string uiKey) =>
+        uiKey.Length > 0 && AnyKeys.FirstOrDefault(k => k.UiKey == uiKey) is { } found && AvailableHere(found.WinVk) ? found.WinVk : 0;
 
     /// <summary>Whether this machine can take a key as the push-to-talk key: on a Mac, only the
     /// ones its keyboard has; off Windows, not a mouse button.</summary>
@@ -259,11 +260,7 @@ public sealed class GlobalHotkeyService : IDisposable
     /// <summary>Why the last attempt to register the Mac hot key failed, or null.</summary>
     public string? MacError { get; private set; }
 
-    private static void OnUiThread(Action action)
-    {
-        if (Avalonia.Threading.Dispatcher.UIThread.CheckAccess()) action();
-        else Avalonia.Threading.Dispatcher.UIThread.Invoke(action);
-    }
+    private static void OnUiThread(Action action) => UiThread.InvokeAsync(action).GetAwaiter().GetResult();
 
     private void MacInstall() => OnUiThread(() =>
     {

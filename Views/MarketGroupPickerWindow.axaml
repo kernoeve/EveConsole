@@ -33,7 +33,7 @@
           </TreeDataTemplate>
         </TreeView.ItemTemplate>
         <TreeView.Styles>
-          <Style Selector="TreeViewItem">
+          <Style Selector="TreeViewItem" x:DataType="vm:MarketGroupPickerNode">
             <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
             <Setter Property="Padding"    Value="2 1" />
           </Style>

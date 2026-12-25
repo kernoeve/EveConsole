@@ -28,12 +28,6 @@ public partial class StandingBuyOrderDialog : Window
 
     private CancellationTokenSource? _cts;
 
-    /// <summary>
-    /// An item result as the list shows it: the name in the interface language, which the item
-    /// template binds, over the result. ⚠️ The result keeps the English, and that is what is saved.
-    /// </summary>
-    private sealed record ShownType(SdeTypeResult Result, string Name);
-
     // Parameterless ctor for the XAML designer only.
     public StandingBuyOrderDialog() : this(null!, null) { }
 
@@ -98,7 +92,7 @@ public partial class StandingBuyOrderDialog : Window
             if (ct.IsCancellationRequested) return;
             // Named, and listed, as the screen shows them.
             ItemResultsList.ItemsSource = results
-                .Select(r => new ShownType(r, SdeNames.Type(r.TypeId, r.Name)))
+                .Select(r => new Shown<SdeTypeResult>(r, SdeNames.Type(r.TypeId, r.Name)))
                 .OrderBy(s => s.Name, StringComparer.CurrentCulture)
                 .ToList();
             ItemResultsBorder.IsVisible = results.Count > 0;
@@ -108,7 +102,7 @@ public partial class StandingBuyOrderDialog : Window
 
     private void OnItemSelected(object? sender, SelectionChangedEventArgs e)
     {
-        if (ItemResultsList.SelectedItem is not ShownType { Result: var r } shown) return;
+        if (ItemResultsList.SelectedItem is not Shown<SdeTypeResult> { Result: var r } shown) return;
         _selectedTypeId   = r.TypeId;
         _selectedTypeName = r.Name;
         ItemResultsBorder.IsVisible = false;

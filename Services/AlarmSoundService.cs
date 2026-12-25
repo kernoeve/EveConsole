@@ -1,4 +1,3 @@
-using Avalonia.Platform;
 using EveConsole.Localization;
 using LibVLCSharp.Shared;
 
@@ -169,10 +168,9 @@ public sealed class AlarmSoundService
 
         try
         {
-            var uri = new Uri($"avares://EveConsole/Assets/Sounds/{key}.wav");
-            if (!AssetLoader.Exists(uri)) { LastError = string.Format(AlarmsText.SoundBundledMissing, key + ".wav"); return null; }
+            using var src = typeof(AlarmSoundService).Assembly.GetManifestResourceStream($"Sounds/{key}.wav");
+            if (src is null) { LastError = string.Format(AlarmsText.SoundBundledMissing, key + ".wav"); return null; }
 
-            using var src = AssetLoader.Open(uri);
             var bundled = new MemoryStream();
             src.CopyTo(bundled);
             var bytes = bundled.ToArray();

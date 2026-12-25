@@ -4,6 +4,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Media;
 using EveConsole.ViewModels;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 

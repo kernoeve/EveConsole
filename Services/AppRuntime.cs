@@ -22,6 +22,13 @@ public static class AppRuntime
     public static void MarkHeadless() => IsHeadless = true;
 
     /// <summary>
+    /// Run under the Windows service control manager. Implies headless, and additionally sends the
+    /// app to <see cref="MachineConfig"/> for its database — a service is LocalSystem and has never
+    /// seen the profile the desktop app saves into.
+    /// </summary>
+    public const string ServiceArgument = "--service";
+
+    /// <summary>
     /// True when running under the Windows service control manager.
     ///
     /// <para>⚠️ Narrower than <see cref="IsHeadless"/>, which it implies. A service runs as

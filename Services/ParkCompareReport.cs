@@ -1,7 +1,6 @@
 using System.Text;
 using EveConsole.Localization;
 using EveConsole.Models;
-using EveConsole.ViewModels;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
@@ -236,7 +235,7 @@ public static class ParkCompareReport
                        .Distinct().OrderBy(d => d).ToList();
         if (byPark.Count == 0 || days.Count == 0) return null;
 
-        var drawn  = byPark.Where(g => g.Key.Slot < ChartPaint.MaxSeries).ToList();
+        var drawn  = byPark.Where(g => g.Key.Slot < ChartSeries.Max).ToList();
         var series = drawn.Select(g => (g.Key, Values: days.Select(d => (double?)(double)g.Sum(x => TotalAt(x,
                          (sys, act) => CostIndexHistoryService.On(history.GetValueOrDefault((sys, act)), d)))).ToArray())).ToList();
 
@@ -253,7 +252,7 @@ public static class ParkCompareReport
                 Values         = l.Values,
                 GeometrySize   = 0,
                 LineSmoothness = 0,
-                Stroke         = ChartPaint.Series(l.Key.Slot),
+                Stroke         = ChartSeries.Line(l.Key.Slot),
                 Fill           = null,
             })],
             [new Axis
@@ -267,7 +266,7 @@ public static class ParkCompareReport
                 SeparatorsPaint = separators(),
             }],
             string.Format(IndustryText.CompareChartNote, days[0], days[^1])
-                + (left > 0 ? "  " + string.Format(IndustryText.CompareChartTooMany, ChartPaint.MaxSeries) : ""));
+                + (left > 0 ? "  " + string.Format(IndustryText.CompareChartTooMany, ChartSeries.Max) : ""));
     }
 
     private static decimal TotalAt(ParkCost cost, Func<int, string, double?> indexOn) => ParkComparisonService.TotalAt(cost, indexOn);
@@ -282,7 +281,7 @@ public static class ParkCompareReport
         Func<SolidColorPaint> labels, Func<SolidColorPaint> separators)
     {
         var lines = line is { } only ? [only] : Enumerable.Range(0, lineLabels.Count).ToList();
-        var parks = costs.Where(x => x.Buildable && x.Slot < ChartPaint.MaxSeries && (line is null || x.Job.Line == line))
+        var parks = costs.Where(x => x.Buildable && x.Slot < ChartSeries.Max && (line is null || x.Job.Line == line))
                          .GroupBy(x => (x.ParkId, x.ParkName, x.Slot))
                          .Where(g => g.Any(x => x.Seconds is not null))
                          .OrderBy(g => g.Key.Slot).ToList();
@@ -294,7 +293,7 @@ public static class ParkCompareReport
                 Name        = g.Key.ParkName,
                 Values      = [.. lines.Select(l => g.FirstOrDefault(x => x.Job.Line == l)?.Seconds is { } sec ? sec / 3600.0 : (double?)null)],
                 YToolTipLabelFormatter = p => $"{g.Key.ParkName}: {PlanTime.Format(p.Coordinate.PrimaryValue * 3600)}",
-                Fill        = new SolidColorPaint(SKColor.Parse(ChartPaint.SeriesHex[g.Key.Slot])),
+                Fill        = new SolidColorPaint(SKColor.Parse(ChartSeries.Hex[g.Key.Slot])),
                 Stroke      = null,
                 MaxBarWidth = 48,
                 Padding     = 4,

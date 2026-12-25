@@ -188,7 +188,7 @@ public sealed partial class SpeechInputService : IDisposable
     /// whatever order the APIs initialise and are not a fixed enumeration, so a hard-coded number
     /// would silently mean a different API on another machine.</para>
     /// </summary>
-    private static int HostApiRank(int hostApi) => HostApiName(hostApi) switch
+    private static int HostApiRank(int hostApi) => SoundFormat.HostApiName(hostApi) switch
     {
         var n when n.Contains("DirectSound", StringComparison.OrdinalIgnoreCase) => 0,
         var n when n.Contains("MME",         StringComparison.OrdinalIgnoreCase) => 1,
@@ -240,7 +240,7 @@ public sealed partial class SpeechInputService : IDisposable
     }
 
     /// <summary>
-    /// The two PortAudio entry points PortAudioSharp2 1.0.6 does not wrap.
+    /// A PortAudio entry point PortAudioSharp2 1.0.6 does not wrap.
     ///
     /// <para>⚠️ "portaudio" is the same library name PortAudioSharp itself imports, so this
     /// resolves to the library it has already loaded — portaudio.dll on Windows, libportaudio.so
@@ -250,41 +250,9 @@ public sealed partial class SpeechInputService : IDisposable
     {
         private const string Lib = "portaudio";
 
-        [StructLayout(LayoutKind.Sequential)]
-        internal struct HostApiInfo
-        {
-            public int    structVersion;
-            public int    type;
-            public IntPtr name;
-            public int    deviceCount;
-            public int    defaultInputDevice;
-            public int    defaultOutputDevice;
-        }
-
         /// <summary>Returns 0 (paNoError) when a stream of this shape could be opened.</summary>
         [DllImport(Lib, EntryPoint = "Pa_IsFormatSupported")]
         internal static extern int IsFormatSupported(IntPtr inputParams, IntPtr outputParams, double sampleRate);
-
-        [DllImport(Lib, EntryPoint = "Pa_GetHostApiInfo")]
-        internal static extern IntPtr GetHostApiInfo(int hostApi);
-    }
-
-    /// <remarks>⚠️ Read under PortAudio's lock, through <see cref="PortAudioHost.Read"/>: the name is a pointer into
-    /// PortAudio's own table, which a refresh frees. Read outside it, opening the sound popup during a device change
-    /// read freed memory.</remarks>
-    internal static string HostApiName(int hostApi)
-    {
-        if (PortAudioHost.ForChecks is { } fake) return PortAudioHost.Read(() => fake.HostApiName(hostApi), "");
-        try
-        {
-            return PortAudioHost.Read(() =>
-            {
-                var p = NativePa.GetHostApiInfo(hostApi);
-                if (p == IntPtr.Zero) return "";
-                return Marshal.PtrToStringAnsi(Marshal.PtrToStructure<NativePa.HostApiInfo>(p).name) ?? "";
-            }, "");
-        }
-        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException) { return ""; }
     }
 
     [GeneratedRegex(@"\((\d+)- ")] private static partial Regex HostApiNumber { get; }
@@ -536,7 +504,7 @@ public sealed partial class SpeechInputService : IDisposable
     {
         if (pcm.Length / 2 < SampleRate / 5) return null; // < 0.2 s — too short
 
-        var wav = BuildWav(pcm);
+        var wav = SoundFormat.BuildWav(pcm);
 
         // ⚠️ Transcription bills by AUDIO DURATION, not by characters or tokens — so the unit here
         // is seconds, and it is known from the PCM itself: two bytes per sample at SampleRate. It
@@ -585,30 +553,6 @@ public sealed partial class SpeechInputService : IDisposable
         if (!EndCapture()) return null;
         var pcm = await CollectAsync(ct);
         return pcm is null ? null : await TranscribeAsync(pcm, ct);
-    }
-
-    internal static byte[] BuildWav(byte[] pcmBytes)
-    {
-        int dataLen = pcmBytes.Length;
-        using var ms = new MemoryStream(44 + dataLen);
-        using var bw = new BinaryWriter(ms, Encoding.Latin1, leaveOpen: true);
-
-        bw.Write(Encoding.ASCII.GetBytes("RIFF"));
-        bw.Write(36 + dataLen);
-        bw.Write(Encoding.ASCII.GetBytes("WAVE"));
-        bw.Write(Encoding.ASCII.GetBytes("fmt "));
-        bw.Write(16);
-        bw.Write((short)1);        // PCM
-        bw.Write((short)1);        // mono
-        bw.Write(SampleRate);
-        bw.Write(SampleRate * 2);  // byte rate
-        bw.Write((short)2);        // block align
-        bw.Write((short)16);       // bits per sample
-        bw.Write(Encoding.ASCII.GetBytes("data"));
-        bw.Write(dataLen);
-        bw.Write(pcmBytes);
-
-        return ms.ToArray();
     }
 
     // Instance rather than static so a failure can reach the error log through Fail; the state

@@ -14,11 +14,6 @@ namespace EveConsole.Hosting;
 /// </summary>
 public static class AppHost
 {
-    /// <summary>
-    /// The running host's services, for the few places nothing can hand them to. Null until it is built.
-    /// </summary>
-    public static IServiceProvider? Services { get; private set; }
-
     /// <param name="add">What this process has beyond the services and the background work.</param>
     public static IHost Build(Action<HostApplicationBuilder> add)
     {
@@ -50,7 +45,7 @@ public static class AppHost
         add(builder);
 
         var host = builder.Build();
-        Services = host.Services;
+        AppServices.Current = host.Services;
         return host;
     }
 }

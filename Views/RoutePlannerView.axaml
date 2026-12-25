@@ -199,8 +199,8 @@
                 ContextRequested="OnStepContextRequested"
                 Background="{DynamicResource SurfaceBaseBrush}">
         <DataGrid.Columns>
-          <DataGridTextColumn Header="#" Binding="{Binding Number}" Width="40" />
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColSystem}" Width="150" ClipboardContentBinding="{Binding Step.Name}">
+          <DataGridTextColumn x:DataType="vm:RouteStepRowVm" Header="#" Binding="{Binding Number}" Width="40" />
+          <DataGridTemplateColumn x:DataType="vm:RouteStepRowVm" Header="{x:Static loc:MapText.ColSystem}" Width="150" ClipboardContentBinding="{Binding Step.Name}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:RouteStepRowVm">
                 <Button Classes="link" Command="{Binding OpenCommand}" ToolTip.Tip="{x:Static loc:MapText.TipOpenThisSystem}">
@@ -209,8 +209,8 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Header="{x:Static loc:MapText.ColRegion}" Binding="{Binding RegionLabel}" Width="150" />
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColSec}" Width="60" ClipboardContentBinding="{Binding SecurityText}">
+          <DataGridTextColumn x:DataType="vm:RouteStepRowVm" Header="{x:Static loc:MapText.ColRegion}" Binding="{Binding RegionLabel}" Width="150" />
+          <DataGridTemplateColumn x:DataType="vm:RouteStepRowVm" Header="{x:Static loc:MapText.ColSec}" Width="60" ClipboardContentBinding="{Binding SecurityText}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:RouteStepRowVm">
                 <TextBlock Text="{Binding SecurityText}" VerticalAlignment="Center"
@@ -218,7 +218,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColVia}" Width="300" ClipboardContentBinding="{Binding Via}">
+          <DataGridTemplateColumn x:DataType="vm:RouteStepRowVm" Header="{x:Static loc:MapText.ColVia}" Width="300" ClipboardContentBinding="{Binding Via}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:RouteStepRowVm">
                 <TextBlock Text="{Binding Via}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
@@ -226,7 +226,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColHostiles}" Width="80" ClipboardContentBinding="{Binding HostilesText}">
+          <DataGridTemplateColumn x:DataType="vm:RouteStepRowVm" Header="{x:Static loc:MapText.ColHostiles}" Width="80" ClipboardContentBinding="{Binding HostilesText}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:RouteStepRowVm">
                 <TextBlock Text="{Binding HostilesText}" VerticalAlignment="Center" FontWeight="SemiBold"
@@ -234,7 +234,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Header="{x:Static loc:MapText.ColKillsHour}" Binding="{Binding KillsText}" Width="90" />
+          <DataGridTextColumn x:DataType="vm:RouteStepRowVm" Header="{x:Static loc:MapText.ColKillsHour}" Binding="{Binding KillsText}" Width="90" />
         </DataGrid.Columns>
       </DataGrid>
     </Grid>

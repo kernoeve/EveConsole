@@ -72,7 +72,7 @@
                   </ItemsPanelTemplate>
                 </ListBox.ItemsPanel>
                 <ListBox.ItemTemplate>
-                  <DataTemplate x:DataType="vm:ToolTab" x:CompileBindings="False">
+                  <DataTemplate x:DataType="vm:ToolTab">
                     <StackPanel Orientation="Horizontal" Spacing="0"
                                 PointerPressed="OnTabPointerPressed"
                                 PointerMoved="OnTabPointerMoved"
@@ -90,8 +90,7 @@
                       <TextBlock Text="{Binding Title}" FontSize="12" Foreground="{DynamicResource TextDimBrush}"
                                  Padding="14 8 4 8" VerticalAlignment="Center" />
                       <Button IsVisible="{Binding CanClose}"
-                              x:CompileBindings="False"
-                              Command="{Binding $parent[Window].DataContext.CloseTabCommand}"
+                              Command="{Binding $parent[Window].((vm:MainWindowViewModel)DataContext).CloseTabCommand}"
                               CommandParameter="{Binding}"
                               Content="×" FontSize="13"
                               Background="Transparent" BorderThickness="0"

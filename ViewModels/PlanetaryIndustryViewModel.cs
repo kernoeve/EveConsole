@@ -422,9 +422,9 @@ public sealed class PiColonyRowVm : ReactiveObject
         PlanetName    = PiNames.Planet(c);
         SystemName    = PiNames.System(c.SolarSystemId, c.SystemName);
         RegionName    = c.RegionId > 0 ? SdeNames.Region(c.RegionId, c.RegionName) : c.RegionName;
-        SecurityText  = SecurityColors.Text(c.Security);
-        SecurityColor = SecurityColors.Hex(c.Security);
-        SecurityTip   = SecurityColors.Tip(c.Security);
+        SecurityText  = SecurityLevel.Text(c.Security);
+        SecurityColor = SecurityLevel.Hex(c.Security);
+        SecurityTip   = SecurityLevel.Tip(c.Security);
         PlanetType    = PiNames.PlanetType(c.PlanetTypeId, c.PlanetTypeName, f.Layout.PlanetType);
         KindText      = KindName(f.Kind);
 

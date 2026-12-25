@@ -1,4 +1,3 @@
-using EveConsole.Controls;
 using EveConsole.Data;
 using EveConsole.Localization;
 using Microsoft.EntityFrameworkCore;

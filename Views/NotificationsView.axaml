@@ -133,9 +133,9 @@
               CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="False"
               Background="{DynamicResource SurfaceBaseBrush}">
       <DataGrid.Columns>
-        <DataGridTextColumn Header="{x:Static loc:CommsText.ColDate}"        Binding="{Binding DateText}"   Width="130" />
-        <DataGridTextColumn Header="{x:Static loc:CommsText.ColType}"        Binding="{Binding TypeLabel}"  Width="220" />
-        <DataGridTemplateColumn Header="{x:Static loc:CommsText.ColCharacter}" Width="150" SortMemberPath="Character" ClipboardContentBinding="{Binding Character}">
+        <DataGridTextColumn x:DataType="vm:NotificationRowVm" Header="{x:Static loc:CommsText.ColDate}"        Binding="{Binding DateText}"   Width="130" />
+        <DataGridTextColumn x:DataType="vm:NotificationRowVm" Header="{x:Static loc:CommsText.ColType}"        Binding="{Binding TypeLabel}"  Width="220" />
+        <DataGridTemplateColumn x:DataType="vm:NotificationRowVm" Header="{x:Static loc:CommsText.ColCharacter}" Width="150" SortMemberPath="Character" ClipboardContentBinding="{Binding Character}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:NotificationRowVm">
               <Panel>
@@ -150,7 +150,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static loc:CommsText.ColSender}" Width="160" SortMemberPath="Sender" ClipboardContentBinding="{Binding Sender}">
+        <DataGridTemplateColumn x:DataType="vm:NotificationRowVm" Header="{x:Static loc:CommsText.ColSender}" Width="160" SortMemberPath="Sender" ClipboardContentBinding="{Binding Sender}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:NotificationRowVm">
               <Panel>
@@ -165,8 +165,8 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static loc:CommsText.ColSenderType}" Binding="{Binding SenderType}" Width="100" />
-        <DataGridTextColumn Header="{x:Static loc:CommsText.ColRead}"        Binding="{Binding ReadText}"   Width="70" />
+        <DataGridTextColumn x:DataType="vm:NotificationRowVm" Header="{x:Static loc:CommsText.ColSenderType}" Binding="{Binding SenderType}" Width="100" />
+        <DataGridTextColumn x:DataType="vm:NotificationRowVm" Header="{x:Static loc:CommsText.ColRead}"        Binding="{Binding ReadText}"   Width="70" />
       </DataGrid.Columns>
     </DataGrid>
 

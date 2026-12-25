@@ -200,9 +200,9 @@
                       CanUserResizeColumns="True"
                       CanUserSortColumns="False">
               <DataGrid.Columns>
-                <DataGridTextColumn Header="{x:Static loc:FinanceText.ColDate}"        Binding="{Binding DateText}"    Width="130" />
-                <DataGridTextColumn Header="{x:Static loc:FinanceText.ColType}"        Binding="{Binding RefTypeText}" Width="180" />
-                <DataGridTemplateColumn Header="{x:Static loc:FinanceText.ColAmount}"  Width="110" SortMemberPath="AmountRaw" ClipboardContentBinding="{Binding AmountText}">
+                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColDate}"        Binding="{Binding DateText}"    Width="130" />
+                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColType}"        Binding="{Binding RefTypeText}" Width="180" />
+                <DataGridTemplateColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColAmount}"  Width="110" SortMemberPath="AmountRaw" ClipboardContentBinding="{Binding AmountText}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:WalletJournalRowVm">
                       <TextBlock Text="{Binding AmountText}"
@@ -214,8 +214,8 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="{x:Static loc:FinanceText.ColBalance}"     Binding="{Binding BalanceText}" SortMemberPath="BalanceRaw" Width="110" />
-                <DataGridTemplateColumn Header="{x:Static loc:FinanceText.ColOwner}" Width="140" SortMemberPath="OwnerText" ClipboardContentBinding="{Binding OwnerText}">
+                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColBalance}"     Binding="{Binding BalanceText}" SortMemberPath="BalanceRaw" Width="110" />
+                <DataGridTemplateColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColOwner}" Width="140" SortMemberPath="OwnerText" ClipboardContentBinding="{Binding OwnerText}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:WalletJournalRowVm">
                       <Panel>
@@ -230,8 +230,8 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="{x:Static loc:FinanceText.ColDiv}"         Binding="{Binding DivisionText}" Width="100" />
-                <DataGridTextColumn Header="{x:Static loc:FinanceText.ColDescription}" Binding="{Binding Description}" Width="*" />
+                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColDiv}"         Binding="{Binding DivisionText}" Width="100" />
+                <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColDescription}" Binding="{Binding Description}" Width="*" />
               </DataGrid.Columns>
             </DataGrid>
             <Border Grid.Row="2" Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0" Padding="8 5">
@@ -293,8 +293,8 @@
                       CanUserResizeColumns="True"
                       CanUserSortColumns="False">
               <DataGrid.Columns>
-                <DataGridTextColumn Header="{x:Static loc:FinanceText.ColDate}"       Binding="{Binding DateText}"  Width="130" />
-                <DataGridTemplateColumn Header="{x:Static loc:FinanceText.ColItem}" Width="220" SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
+                <DataGridTextColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColDate}"       Binding="{Binding DateText}"  Width="130" />
+                <DataGridTemplateColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColItem}" Width="220" SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:WalletTransactionRowVm">
                       <Panel>
@@ -309,9 +309,9 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="{x:Static loc:FinanceText.ColQty}"        Binding="{Binding Quantity}"  SortMemberPath="QuantityRaw"  Width="80" />
-                <DataGridTextColumn Header="{x:Static loc:FinanceText.ColUnitPrice}" Binding="{Binding UnitPrice}" SortMemberPath="UnitPriceRaw" Width="110" />
-                <DataGridTemplateColumn Header="{x:Static loc:FinanceText.ColTotal}"  Width="120" SortMemberPath="TotalRaw" ClipboardContentBinding="{Binding Total}">
+                <DataGridTextColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColQty}"        Binding="{Binding Quantity}"  SortMemberPath="QuantityRaw"  Width="80" />
+                <DataGridTextColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColUnitPrice}" Binding="{Binding UnitPrice}" SortMemberPath="UnitPriceRaw" Width="110" />
+                <DataGridTemplateColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColTotal}"  Width="120" SortMemberPath="TotalRaw" ClipboardContentBinding="{Binding Total}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:WalletTransactionRowVm">
                       <TextBlock Text="{Binding Total}"
@@ -323,8 +323,8 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="{x:Static loc:FinanceText.ColBuySell}"        Binding="{Binding Direction}"    Width="68" />
-                <DataGridTemplateColumn Header="{x:Static loc:FinanceText.ColLocation}" Width="200" SortMemberPath="LocationName" ClipboardContentBinding="{Binding LocationName}">
+                <DataGridTextColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColBuySell}"        Binding="{Binding Direction}"    Width="68" />
+                <DataGridTemplateColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColLocation}" Width="200" SortMemberPath="LocationName" ClipboardContentBinding="{Binding LocationName}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:WalletTransactionRowVm">
                       <Panel>
@@ -339,7 +339,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTemplateColumn Header="{x:Static loc:FinanceText.ColOwner}" Width="140" SortMemberPath="OwnerText" ClipboardContentBinding="{Binding OwnerText}">
+                <DataGridTemplateColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColOwner}" Width="140" SortMemberPath="OwnerText" ClipboardContentBinding="{Binding OwnerText}">
                   <DataGridTemplateColumn.CellTemplate>
                     <DataTemplate x:DataType="vm:WalletTransactionRowVm">
                       <Panel>
@@ -354,7 +354,7 @@
                     </DataTemplate>
                   </DataGridTemplateColumn.CellTemplate>
                 </DataGridTemplateColumn>
-                <DataGridTextColumn Header="{x:Static loc:FinanceText.ColDiv}"        Binding="{Binding DivisionText}" Width="100" />
+                <DataGridTextColumn x:DataType="vm:WalletTransactionRowVm" Header="{x:Static loc:FinanceText.ColDiv}"        Binding="{Binding DivisionText}" Width="100" />
               </DataGrid.Columns>
             </DataGrid>
             <Border Grid.Row="2" Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0" Padding="8 5">

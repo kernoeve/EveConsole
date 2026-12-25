@@ -276,11 +276,11 @@
                         IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
                         Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
                 <DataGrid.Columns>
-                  <DataGridTextColumn Header="{x:Static loc:SettingsText.ColCharacter}" Binding="{Binding CharacterName}" FontSize="11" Width="200"
+                  <DataGridTextColumn x:DataType="vm:IndyCharRow" Header="{x:Static loc:SettingsText.ColCharacter}" Binding="{Binding CharacterName}" FontSize="11" Width="200"
                                       IsReadOnly="True" />
 
                   <!-- Editable in place, saving on change. -->
-                  <DataGridTemplateColumn Header="{x:Static loc:SettingsText.ColSlotsUsedFor}" Width="260" SortMemberPath="Activities" IsReadOnly="True" ClipboardContentBinding="{Binding Activities}">
+                  <DataGridTemplateColumn x:DataType="vm:IndyCharRow" Header="{x:Static loc:SettingsText.ColSlotsUsedFor}" Width="260" SortMemberPath="Activities" IsReadOnly="True" ClipboardContentBinding="{Binding Activities}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:IndyCharRow">
                         <StackPanel Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
@@ -295,10 +295,10 @@
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
 
-                  <DataGridTextColumn Header="{x:Static loc:SettingsText.ColFreeTotal}" Binding="{Binding Slots}" FontSize="11" Width="*"
+                  <DataGridTextColumn x:DataType="vm:IndyCharRow" Header="{x:Static loc:SettingsText.ColFreeTotal}" Binding="{Binding Slots}" FontSize="11" Width="*"
                                       IsReadOnly="True" />
 
-                  <DataGridTemplateColumn Header="{x:Static loc:SettingsText.ColSkillQueue}" Width="110" SortMemberPath="SkillQueue"
+                  <DataGridTemplateColumn x:DataType="vm:IndyCharRow" Header="{x:Static loc:SettingsText.ColSkillQueue}" Width="110" SortMemberPath="SkillQueue"
                                           IsReadOnly="True" ClipboardContentBinding="{Binding SkillQueue}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:IndyCharRow">
@@ -310,7 +310,7 @@
                   </DataGridTemplateColumn>
 
                   <!-- Planetary Industry: cleared, the character is not in the PI tool at all. -->
-                  <DataGridTemplateColumn Header="{x:Static loc:SettingsText.ColPi}" Width="70" SortMemberPath="PlanetaryIndustry"
+                  <DataGridTemplateColumn x:DataType="vm:IndyCharRow" Header="{x:Static loc:SettingsText.ColPi}" Width="70" SortMemberPath="PlanetaryIndustry"
                                           IsReadOnly="True" ClipboardContentBinding="{Binding PlanetaryIndustry}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:IndyCharRow">
@@ -346,11 +346,11 @@
                         IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
                         Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
                 <DataGrid.Columns>
-                  <DataGridTextColumn Header="{x:Static loc:SettingsText.ColTicker}" Binding="{Binding Ticker}" FontSize="11" Width="80" />
-                  <DataGridTextColumn Header="{x:Static loc:SettingsText.ColCorporation}" Binding="{Binding Name}" FontSize="11" Width="*" />
+                  <DataGridTextColumn x:DataType="vm:CorpSettingsRowVm" Header="{x:Static loc:SettingsText.ColTicker}" Binding="{Binding Ticker}" FontSize="11" Width="80" />
+                  <DataGridTextColumn x:DataType="vm:CorpSettingsRowVm" Header="{x:Static loc:SettingsText.ColCorporation}" Binding="{Binding Name}" FontSize="11" Width="*" />
 
                   <!-- Editable in place, saving on change. -->
-                  <DataGridTemplateColumn Header="{x:Static loc:SettingsText.ColPersonal}" Width="90" SortMemberPath="IsPersonal"
+                  <DataGridTemplateColumn x:DataType="vm:CorpSettingsRowVm" Header="{x:Static loc:SettingsText.ColPersonal}" Width="90" SortMemberPath="IsPersonal"
                                           IsReadOnly="True" ClipboardContentBinding="{Binding IsPersonal}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:CorpSettingsRowVm">
@@ -361,7 +361,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
 
-                  <DataGridTemplateColumn Header="{x:Static loc:SettingsText.ColStructureAlerts}" Width="130" SortMemberPath="StructureAlerts"
+                  <DataGridTemplateColumn x:DataType="vm:CorpSettingsRowVm" Header="{x:Static loc:SettingsText.ColStructureAlerts}" Width="130" SortMemberPath="StructureAlerts"
                                           IsReadOnly="True" ClipboardContentBinding="{Binding StructureAlerts}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:CorpSettingsRowVm">
@@ -698,7 +698,7 @@
                         SelectedItem="{Binding MarketVm.AssetValuePriceType}"
                         HorizontalAlignment="Stretch">
                 <ComboBox.ItemTemplate>
-                  <DataTemplate x:CompileBindings="False">
+                  <DataTemplate>
                     <TextBlock Text="{Binding Converter={x:Static views:PriceTypeLabelConverter.Instance}}" FontSize="12" />
                   </DataTemplate>
                 </ComboBox.ItemTemplate>
@@ -724,7 +724,7 @@
                         SelectedItem="{Binding MarketVm.ManufacturingPriceType}"
                         HorizontalAlignment="Stretch">
                 <ComboBox.ItemTemplate>
-                  <DataTemplate x:CompileBindings="False">
+                  <DataTemplate>
                     <TextBlock Text="{Binding Converter={x:Static views:PriceTypeLabelConverter.Instance}}" FontSize="12" />
                   </DataTemplate>
                 </ComboBox.ItemTemplate>
@@ -926,13 +926,13 @@
                   CanUserResizeColumns="True"
                   MaxHeight="200">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="{x:Static loc:SettingsText.ColRegionId}"   Binding="{ReflectionBinding RegionId}"   Width="100" />
-            <DataGridTextColumn Header="{x:Static loc:SettingsText.ColRegionName}" Binding="{ReflectionBinding DisplayName}" Width="*" />
+            <DataGridTextColumn Header="{x:Static loc:SettingsText.ColRegionId}"   Binding="{Binding RegionId}"   Width="100" />
+            <DataGridTextColumn Header="{x:Static loc:SettingsText.ColRegionName}" Binding="{Binding DisplayName}" Width="*" />
             <DataGridTemplateColumn Header="" Width="80">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="models:PriceHistoryRegion">
                   <Button Content="{x:Static loc:SettingsText.Remove}"
-                          Command="{Binding $parent[Window].DataContext.PriceHistoryVm.RemoveCommand}"
+                          Command="{Binding $parent[Window].((vm:SettingsViewModel)DataContext).PriceHistoryVm.RemoveCommand}"
                           CommandParameter="{Binding}"
                           Padding="6 2" FontSize="11"
                           Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}"
@@ -1152,7 +1152,7 @@
                                  FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"
                                  VerticalAlignment="Center" />
                       <TextBox Grid.Column="1"
-                               Text="{ReflectionBinding Interval, Mode=TwoWay}"
+                               Text="{Binding Interval, Mode=TwoWay}"
                                FontSize="12" Padding="4 3"
                                HorizontalContentAlignment="Right"
                                VerticalContentAlignment="Center" />
@@ -1190,7 +1190,7 @@
                                  FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"
                                  VerticalAlignment="Center" />
                       <TextBox Grid.Column="1"
-                               Text="{ReflectionBinding Interval, Mode=TwoWay}"
+                               Text="{Binding Interval, Mode=TwoWay}"
                                FontSize="12" Padding="4 3"
                                HorizontalContentAlignment="Right"
                                VerticalContentAlignment="Center" />
@@ -1228,7 +1228,7 @@
                                  FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}"
                                  VerticalAlignment="Center" />
                       <TextBox Grid.Column="1"
-                               Text="{ReflectionBinding Interval, Mode=TwoWay}"
+                               Text="{Binding Interval, Mode=TwoWay}"
                                FontSize="12" Padding="4 3"
                                HorizontalContentAlignment="Right"
                                VerticalContentAlignment="Center" />
@@ -2220,7 +2220,7 @@
                                  AsyncPopulator="{Binding SearchPopulator}"
                                  SelectedItem="{Binding SearchMatch}"
                                  Text="{Binding SearchText}"
-                                 ValueMemberBinding="{Binding EntityName}"
+                                 ValueMemberBinding="{Binding EntityName, DataType=vm:CorpTop10ExcludeRowVm}"
                                  FilterMode="None" MinimumPrefixLength="2"
                                  Watermark="{x:Static loc:SettingsText.HintTypeTwoLettersOfThe}"
                                  FontSize="11" Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
@@ -4292,7 +4292,7 @@
                     </Style>
                   </DataGrid.Styles>
                   <DataGrid.Columns>
-                    <DataGridTemplateColumn Header="{x:Static loc:SettingsText.ColTable}" Width="*" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}">
+                    <DataGridTemplateColumn x:DataType="vm:TableSizeVm" Header="{x:Static loc:SettingsText.ColTable}" Width="*" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:TableSizeVm">
                           <TextBlock Text="{Binding Name}" VerticalAlignment="Center"
@@ -4301,14 +4301,14 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:SettingsText.ColRows}"    Binding="{Binding RowsText}"  Width="110" />
-                    <DataGridTextColumn Header="{x:Static loc:SettingsText.ColData}"    Binding="{Binding TableText}" Width="90"  />
-                    <DataGridTextColumn Header="{x:Static loc:SettingsText.ColIndexes}" Binding="{Binding IndexText}" Width="90"  />
-                    <DataGridTextColumn Header="{x:Static loc:SettingsText.ColTotal}"   Binding="{Binding TotalText}" Width="90"
+                    <DataGridTextColumn x:DataType="vm:TableSizeVm" Header="{x:Static loc:SettingsText.ColRows}"    Binding="{Binding RowsText}"  Width="110" />
+                    <DataGridTextColumn x:DataType="vm:TableSizeVm" Header="{x:Static loc:SettingsText.ColData}"    Binding="{Binding TableText}" Width="90"  />
+                    <DataGridTextColumn x:DataType="vm:TableSizeVm" Header="{x:Static loc:SettingsText.ColIndexes}" Binding="{Binding IndexText}" Width="90"  />
+                    <DataGridTextColumn x:DataType="vm:TableSizeVm" Header="{x:Static loc:SettingsText.ColTotal}"   Binding="{Binding TotalText}" Width="90"
                                         SortMemberPath="SharePercent" />
-                    <DataGridTextColumn Header="{x:Static loc:SettingsText.ColShare}"   Binding="{Binding ShareText}" Width="80"
+                    <DataGridTextColumn x:DataType="vm:TableSizeVm" Header="{x:Static loc:SettingsText.ColShare}"   Binding="{Binding ShareText}" Width="80"
                                         SortMemberPath="SharePercent" />
-                    <DataGridTextColumn Header="{x:Static loc:SettingsText.ColMethod}"  Binding="{Binding Method}"    Width="80"  />
+                    <DataGridTextColumn x:DataType="vm:TableSizeVm" Header="{x:Static loc:SettingsText.ColMethod}"  Binding="{Binding Method}"    Width="80"  />
                   </DataGrid.Columns>
                 </DataGrid>
 

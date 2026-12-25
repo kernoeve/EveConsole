@@ -1225,7 +1225,12 @@ public sealed class WorklistWaitingJobVm : ReactiveObject
     public int    TypeId      => _w.TypeId;
     public string StatusText  => _w.StatusText;
     public string StatusTip   => _w.StatusTip;
-    public IBrush StatusColor => _w.StatusColor;
+    public IBrush StatusColor => ColorOf(_w);
+
+    /// <summary>Green for a job the haul starts, amber for one it starts only with the other loops, faint for one still waiting.</summary>
+    internal static IBrush ColorOf(WorklistWaitingJob w) =>
+        w.Unblocked ? Palette.Good : w.WithOtherLoops ? Palette.Accent : Palette.TextFaint;
+
     /// <summary>What the line's jobs still lack between them, for its tooltip.</summary>
     public IReadOnlyList<WorklistLine> Missing { get; }
     public PrintKind Print => _w.Print;

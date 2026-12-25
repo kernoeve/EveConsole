@@ -4,7 +4,6 @@ using System.Text.Json;
 using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
-using EveConsole.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace EveConsole.Services.WebStore;

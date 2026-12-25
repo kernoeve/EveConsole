@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:svc="clr-namespace:EveConsole.Services"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.BlueprintPickerDialog"
         Title="{x:Static loc:CommonText.TitleAddItemsFromBlueprint}"
@@ -26,7 +27,7 @@
                  Background="Transparent"
                  SelectionChanged="OnResultSelected">
           <ListBox.ItemTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="svc:BlueprintSearchResult">
               <TextBlock Text="{Binding DisplayName}"
                          FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" Padding="4 2" />
             </DataTemplate>

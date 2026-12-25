@@ -385,13 +385,6 @@ public sealed class AlarmActionVm : ReactiveObject
 {
     private readonly AlarmSoundService _sounds;
 
-    /// <summary>Shown above the alarm list when this machine cannot play a sound at all.</summary>
-    public bool   AudioUnavailable     => !AlarmSoundService.IsAvailable
-                                        || AlarmSoundService.LastError is not null;
-    public string AudioUnavailableText => AlarmSoundService.IsAvailable
-                                        ? AlarmSoundService.LastError ?? ""
-                                        : AlarmSoundService.UnavailableReason;
-
     public AlarmActionVm(
         AlarmSoundService                 sounds,
         ObservableCollection<AlarmSound>  catalog,
@@ -421,6 +414,7 @@ public sealed class AlarmActionVm : ReactiveObject
         PreviewCommand = ReactiveCommand.CreateFromTask(async () =>
         {
             if (Sound is { } s) await _sounds.PlayAsync(s.Key, Volume);
+            OnPlayed?.Invoke();
         });
 
         RemoveCommand = ReactiveCommand.Create(() => OnRemove?.Invoke(this));
@@ -517,6 +511,9 @@ public sealed class AlarmActionVm : ReactiveObject
 
     /// <summary>Takes this action out of whichever list owns it. Set by that list.</summary>
     public Action<AlarmActionVm>? OnRemove { get; set; }
+
+    /// <summary>Called after a preview, which may have failed.</summary>
+    public Action? OnPlayed { get; set; }
     public ReactiveCommand<Unit, Unit> RemoveCommand { get; }
 
     // ── Stages ──
@@ -780,7 +777,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         new(_sounds, SoundCatalog,
             () => PickSoundFileCallback?.Invoke() ?? Task.FromResult<string?>(null),
             kind, cfg)
-        { StageCount = Condition?.Stages ?? 0, OnRemove = a => Actions.Remove(a) };
+        { StageCount = Condition?.Stages ?? 0, OnRemove = a => Actions.Remove(a), OnPlayed = AudioChanged };
 
     /// <summary>A new action for a stage's list — a sound, like the flat list's default, to be changed.</summary>
     private AlarmActionVm NewStageActionVm(int stage)
@@ -2050,6 +2047,20 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
             if (a.IsSound && a.Sound is { } s) await _sounds.PlayAsync(s.Key, a.Volume);
         }
         StatusText = AlarmsText.PlayedSounds;
+        AudioChanged();
+    }
+
+    /// <summary>Shown beside the test button when this machine cannot play a sound, or the last one failed.</summary>
+    public bool   AudioUnavailable     => !AlarmSoundService.IsAvailable
+                                        || AlarmSoundService.LastError is not null;
+    public string AudioUnavailableText => AlarmSoundService.IsAvailable
+                                        ? AlarmSoundService.LastError ?? ""
+                                        : AlarmSoundService.UnavailableReason;
+
+    private void AudioChanged()
+    {
+        this.RaisePropertyChanged(nameof(AudioUnavailable));
+        this.RaisePropertyChanged(nameof(AudioUnavailableText));
     }
 
     private static string Humanise(string name)

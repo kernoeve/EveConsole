@@ -46,8 +46,8 @@
         <DataGrid Grid.Row="1" ItemsSource="{Binding Rows}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
                   CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="False">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="{x:Static loc:FinanceText.ColDate}" Binding="{Binding DateText}" Width="130" />
-            <DataGridTemplateColumn Header="{x:Static loc:FinanceText.ColOwner}" Width="170" ClipboardContentBinding="{Binding OwnerText}">
+            <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColDate}" Binding="{Binding DateText}" Width="130" />
+            <DataGridTemplateColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColOwner}" Width="170" ClipboardContentBinding="{Binding OwnerText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:WalletJournalRowVm">
                   <Panel>
@@ -61,9 +61,9 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:FinanceText.ColDiv}" Binding="{Binding DivisionText}" Width="110" />
-            <DataGridTextColumn Header="{x:Static loc:FinanceText.ColType}" Binding="{Binding RefTypeText}" Width="190" />
-            <DataGridTemplateColumn Header="{x:Static loc:FinanceText.ColAmount}" Width="120" ClipboardContentBinding="{Binding AmountText}">
+            <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColDiv}" Binding="{Binding DivisionText}" Width="110" />
+            <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColType}" Binding="{Binding RefTypeText}" Width="190" />
+            <DataGridTemplateColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColAmount}" Width="120" ClipboardContentBinding="{Binding AmountText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:WalletJournalRowVm">
                   <TextBlock Text="{Binding AmountText}" Foreground="{Binding AmountColor}" HorizontalAlignment="Right"
@@ -71,7 +71,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:FinanceText.ColDescription}" Binding="{Binding Description}" Width="*" />
+            <DataGridTextColumn x:DataType="vm:WalletJournalRowVm" Header="{x:Static loc:FinanceText.ColDescription}" Binding="{Binding Description}" Width="*" />
           </DataGrid.Columns>
         </DataGrid>
         <Border Grid.Row="2" Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"

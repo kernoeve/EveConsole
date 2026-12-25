@@ -9,7 +9,7 @@
   <UserControl.Styles>
     <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="11" /></Style>
     <!-- A settled order quotes the cost from the day it settled, so the cell says which day. -->
-    <Style Selector="DataGridCell.build"><Setter Property="ToolTip.Tip" Value="{Binding BuildBasis}" /></Style>
+    <Style Selector="DataGridCell.build" x:DataType="vm:TrackedOrderRowVm"><Setter Property="ToolTip.Tip" Value="{Binding BuildBasis}" /></Style>
     <Style Selector="DataGridColumnHeader">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
       <Setter Property="FontSize" Value="10" /><Setter Property="FontWeight" Value="SemiBold" />
@@ -111,8 +111,8 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColCreated}"        Binding="{Binding CreatedText}" SortMemberPath="CreatedSort" Width="120" />
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColType}" SortMemberPath="Type" Width="230" ClipboardContentBinding="{Binding Type}">
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColCreated}"        Binding="{Binding CreatedText}" SortMemberPath="CreatedSort" Width="120" />
+        <DataGridTemplateColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColType}" SortMemberPath="Type" Width="230" ClipboardContentBinding="{Binding Type}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:TrackedOrderRowVm">
               <Panel>
@@ -126,11 +126,11 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColUnits}"          Binding="{Binding UnitsText}"   SortMemberPath="Units"       Width="90"  CellStyleClasses="num" />
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColSide}"           Binding="{Binding SideText}"    SortMemberPath="IsBuy"       Width="60" />
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColUnits}"          Binding="{Binding UnitsText}"   SortMemberPath="Units"       Width="90"  CellStyleClasses="num" />
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColSide}"           Binding="{Binding SideText}"    SortMemberPath="IsBuy"       Width="60" />
         <!-- A buy order whose contracts ask more than was quoted is marked here, in red, with the
              amounts in the tip: the one thing to see before accepting them. -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColPurchasePrice}" SortMemberPath="PurchaseRaw" Width="120" ClipboardContentBinding="{Binding Purchase}">
+        <DataGridTemplateColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColPurchasePrice}" SortMemberPath="PurchaseRaw" Width="120" ClipboardContentBinding="{Binding Purchase}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:TrackedOrderRowVm">
               <TextBlock Text="{Binding Purchase}" HorizontalAlignment="Right" VerticalAlignment="Center"
@@ -140,7 +140,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColBuyer}" SortMemberPath="Buyer" Width="150" ClipboardContentBinding="{Binding Buyer}">
+        <DataGridTemplateColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColBuyer}" SortMemberPath="Buyer" Width="150" ClipboardContentBinding="{Binding Buyer}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:TrackedOrderRowVm">
               <Panel>
@@ -156,11 +156,11 @@
         </DataGridTemplateColumn>
         <!-- Shared by every row of one order, so several rows repeating a code is a multi-item
              order rather than a duplicate. -->
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColOrder}" Binding="{Binding OrderRef}" Width="90" />
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColOrder}" Binding="{Binding OrderRef}" Width="90" />
         <!-- Chips rather than a comma-separated string: colour is what makes a column of tags
              readable at a glance, which is the only reason to have the column at all. Read-only
              here — labels are added by right-click or in the edit window. -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColLabels}" Width="180" ClipboardContentBinding="{Binding Labels}">
+        <DataGridTemplateColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColLabels}" Width="180" ClipboardContentBinding="{Binding Labels}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <ItemsControl ItemsSource="{Binding LabelChips}" Margin="0 2" VerticalAlignment="Center">
@@ -181,10 +181,10 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
         <!-- Blank means entered by hand rather than taken by mail. -->
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColStore}" Binding="{Binding Store}" Width="130" />
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColStore}" Binding="{Binding Store}" Width="130" />
         <!-- Blank means the buyer, not "unknown": a contract with nobody named goes to whoever
              ordered. Only orders where someone said otherwise carry a name here. -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColContractTo}" SortMemberPath="ContractTo" Width="150" ClipboardContentBinding="{Binding ContractTo}">
+        <DataGridTemplateColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColContractTo}" SortMemberPath="ContractTo" Width="150" ClipboardContentBinding="{Binding ContractTo}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:TrackedOrderRowVm">
               <Panel>
@@ -201,20 +201,20 @@
         <!-- Three separate facts, deliberately not one "source" field: what is on the shelf, what
              is making it, and what delivered it. Folding them together meant linking a contract
              erased the job that built the thing. -->
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColStock}" Binding="{Binding FromStock}" Width="55"
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColStock}" Binding="{Binding FromStock}" Width="55"
                             SortMemberPath="FromStock" />
 
         <!-- The tick is all-or-nothing and stays that way; this is what it cannot say. Sorted on
              the number so 9 of 50 does not outrank 19 of 50. -->
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColOnHand}" Binding="{Binding StockText}" Width="80"
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColOnHand}" Binding="{Binding StockText}" Width="80"
                             SortMemberPath="StockOnHand" CellStyleClasses="num" />
 
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColIndyJob}" Binding="{Binding IndyJob}" Width="110"
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColIndyJob}" Binding="{Binding IndyJob}" Width="110"
                             SortMemberPath="UnitsInBuild" />
 
         <!-- What is still unaccounted for once the shelf and the jobs are counted. Red only when
              there is something to show: a column of zeroes in red trains the eye to ignore it. -->
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColShort}" Width="80" SortMemberPath="Shortfall" ClipboardContentBinding="{Binding ShortfallText}">
+        <DataGridTemplateColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColShort}" Width="80" SortMemberPath="Shortfall" ClipboardContentBinding="{Binding ShortfallText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:TrackedOrderRowVm">
               <TextBlock Text="{Binding ShortfallText}"
@@ -227,12 +227,12 @@
         <!-- What contracts say about the order, apart from what the shelf and the jobs say: units
              made out and waiting on the buyer, and units they have accepted, of all ordered. An
              order can go out over several contracts, and these are what it has come to. -->
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColOnContract}" Binding="{Binding OnContractText}" Width="95"
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColOnContract}" Binding="{Binding OnContractText}" Width="95"
                             SortMemberPath="OnContract" CellStyleClasses="num" />
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColDelivered}" Binding="{Binding DeliveredText}" Width="85"
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColDelivered}" Binding="{Binding DeliveredText}" Width="85"
                             SortMemberPath="Delivered" CellStyleClasses="num" />
 
-        <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColContract}" Width="220" SortMemberPath="Contract" ClipboardContentBinding="{Binding Contract}">
+        <DataGridTemplateColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColContract}" Width="220" SortMemberPath="Contract" ClipboardContentBinding="{Binding Contract}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:TrackedOrderRowVm">
               <Panel>
@@ -247,13 +247,13 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColEstDate}"      Binding="{Binding EstDate}"     Width="100" />
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColPri}"            Binding="{Binding PriorityMark}" SortMemberPath="IsPriority" Width="60" />
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColStatus}"         Binding="{Binding Status}"      Width="100" />
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColCompleted}"      Binding="{Binding CompletedOn}" Width="100" />
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColBuildCost}"     Binding="{Binding Build}"       SortMemberPath="BuildRaw"    Width="120" CellStyleClasses="num build" />
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColProfit}"         Binding="{Binding Profit}"      SortMemberPath="ProfitRaw"   Width="120" CellStyleClasses="num" />
-        <DataGridTextColumn Header="{x:Static loc:SalesText.ColProfit2}"       Binding="{Binding ProfitPct}"   SortMemberPath="ProfitPctRaw" Width="90" CellStyleClasses="num" />
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColEstDate}"      Binding="{Binding EstDate}"     Width="100" />
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColPri}"            Binding="{Binding PriorityMark}" SortMemberPath="IsPriority" Width="60" />
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColStatus}"         Binding="{Binding Status}"      Width="100" />
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColCompleted}"      Binding="{Binding CompletedOn}" Width="100" />
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColBuildCost}"     Binding="{Binding Build}"       SortMemberPath="BuildRaw"    Width="120" CellStyleClasses="num build" />
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColProfit}"         Binding="{Binding Profit}"      SortMemberPath="ProfitRaw"   Width="120" CellStyleClasses="num" />
+        <DataGridTextColumn x:DataType="vm:TrackedOrderRowVm" Header="{x:Static loc:SalesText.ColProfit2}"       Binding="{Binding ProfitPct}"   SortMemberPath="ProfitPctRaw" Width="90" CellStyleClasses="num" />
       </DataGrid.Columns>
     </DataGrid>
 

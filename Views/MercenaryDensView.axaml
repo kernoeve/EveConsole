@@ -73,27 +73,27 @@
                 RowHeight="26" CanUserReorderColumns="False" SelectionMode="Single"
                 Background="{DynamicResource SurfaceBaseBrush}">
         <DataGrid.Columns>
-          <DataGridTemplateColumn Width="30" CanUserSort="False" ClipboardContentBinding="{Binding Info.TypeName}">
+          <DataGridTemplateColumn x:DataType="vm:MercenaryDenRowVm" Width="30" CanUserSort="False" ClipboardContentBinding="{Binding Info.TypeName}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:MercenaryDenRowVm">
                 <Image Source="{Binding Icon}" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Header="{x:Static loc:CorpText.DenColOwner}"       Binding="{Binding Owner}"       Width="150" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.DenColPlanet}"      Binding="{Binding Planet}"      Width="150" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.CsColSystem}"       Binding="{Binding Location}"    Width="110" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.CsColRegion}"       Binding="{Binding Region}"      Width="110" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.DenColSkyhookOwner}" Binding="{Binding SkyhookCorp}" Width="170" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.CsColState}"        Binding="{Binding StateText}"   Width="80" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.DenColInfomorphs}"  Binding="{Binding Infomorphs}"  Width="90"
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColOwner}"       Binding="{Binding Owner}"       Width="150" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColPlanet}"      Binding="{Binding Planet}"      Width="150" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.CsColSystem}"       Binding="{Binding Location}"    Width="110" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.CsColRegion}"       Binding="{Binding Region}"      Width="110" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColSkyhookOwner}" Binding="{Binding SkyhookCorp}" Width="170" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.CsColState}"        Binding="{Binding StateText}"   Width="80" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColInfomorphs}"  Binding="{Binding Infomorphs}"  Width="90"
                               SortMemberPath="InfomorphsSort" CellStyleClasses="num" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.DenColPerHour}"     Binding="{Binding PerHour}"     Width="80"
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColPerHour}"     Binding="{Binding PerHour}"     Width="80"
                               SortMemberPath="PerHourSort" CellStyleClasses="num" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.DenColDevelopment}" Binding="{Binding Development}" Width="95"
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColDevelopment}" Binding="{Binding Development}" Width="95"
                               SortMemberPath="DevelopmentSort" CellStyleClasses="num" />
           <!-- Anarchy: red at or above the level the alert is raised at. -->
-          <DataGridTemplateColumn Header="{x:Static loc:CorpText.DenColAnarchy}" Width="85"
+          <DataGridTemplateColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColAnarchy}" Width="85"
                                   SortMemberPath="AnarchySort" ClipboardContentBinding="{Binding Anarchy}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:MercenaryDenRowVm">
@@ -102,8 +102,8 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Header="{x:Static loc:CorpText.CsReinforcedUntil}" Binding="{Binding Reinforced}"  Width="170" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.DenColOperations}"  Binding="{Binding Operations}"  Width="80"
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.CsReinforcedUntil}" Binding="{Binding Reinforced}"  Width="170" />
+          <DataGridTextColumn x:DataType="vm:MercenaryDenRowVm" Header="{x:Static loc:CorpText.DenColOperations}"  Binding="{Binding Operations}"  Width="80"
                               CellStyleClasses="num" />
         </DataGrid.Columns>
       </DataGrid>

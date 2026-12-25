@@ -1,5 +1,6 @@
 using EveConsole.Models;
 using ReactiveUI;
+using EveConsole.Services;
 
 namespace EveConsole.ViewModels;
 

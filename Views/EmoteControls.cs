@@ -109,7 +109,7 @@ public sealed class EmoteView : Control
         InvalidateVisual();
         if (emote is null || Service is not { } service || !this.IsAttachedToVisualTree()) return;
 
-        _ = service.FramesAsync(emote.Hash, still).ContinueWith(t => Dispatcher.UIThread.Post(() =>
+        _ = EmoteImages.FramesAsync(service, emote.Hash, still).ContinueWith(t => Dispatcher.UIThread.Post(() =>
         {
             if (!ReferenceEquals(Emote, emote) || Still != still || t.Result is not { } frames) return;
             _frames = frames;

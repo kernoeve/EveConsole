@@ -3,8 +3,7 @@
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="clr-namespace:EveConsole.ViewModels"
              x:Class="EveConsole.Views.ContractDetailView"
-             x:DataType="vm:ContractDetailVm"
-             x:CompileBindings="True">
+             x:DataType="vm:ContractDetailVm">
 
   <UserControl.Styles>
     <Style Selector="TextBlock.lbl">
@@ -280,7 +279,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColQty}"          Binding="{Binding Quantity}"    Width="Auto" CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:ContractItemRowVm" Header="{x:Static loc:MarketText.ColQty}"          Binding="{Binding Quantity}"    Width="Auto" CellStyleClasses="num" />
             <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColMarketValue}" Width="110" x:DataType="vm:ContractItemRowVm" ClipboardContentBinding="{Binding MarketValue}" CellStyleClasses="num">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:ContractItemRowVm">
@@ -295,7 +294,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColDetails}" Binding="{Binding Details}" Width="Auto" />
+            <DataGridTextColumn x:DataType="vm:ContractItemRowVm" Header="{x:Static loc:MarketText.ColDetails}" Binding="{Binding Details}" Width="Auto" />
           </DataGrid.Columns>
         </DataGrid>
       </StackPanel>
@@ -327,7 +326,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColQty}"          Binding="{Binding Quantity}"    Width="Auto" CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:ContractItemRowVm" Header="{x:Static loc:MarketText.ColQty}"          Binding="{Binding Quantity}"    Width="Auto" CellStyleClasses="num" />
             <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColMarketValue}" Width="110" x:DataType="vm:ContractItemRowVm" ClipboardContentBinding="{Binding MarketValue}" CellStyleClasses="num">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:ContractItemRowVm">
@@ -342,7 +341,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColDetails}" Binding="{Binding Details}" Width="Auto" />
+            <DataGridTextColumn x:DataType="vm:ContractItemRowVm" Header="{x:Static loc:MarketText.ColDetails}" Binding="{Binding Details}" Width="Auto" />
           </DataGrid.Columns>
         </DataGrid>
       </StackPanel>

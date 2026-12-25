@@ -566,11 +566,11 @@ public class StructureBrowserViewModel : ReactiveObject
     public string PickerTitle => PickingSlot is { } s
         ? string.Format(s.Band switch
           {
-              EveConsole.Controls.FittingBand.High    => MapText.PickerTitleHigh,
-              EveConsole.Controls.FittingBand.Mid     => MapText.PickerTitleMid,
-              EveConsole.Controls.FittingBand.Low     => MapText.PickerTitleLow,
-              EveConsole.Controls.FittingBand.Rig     => MapText.PickerTitleRig,
-              EveConsole.Controls.FittingBand.Service => MapText.PickerTitleService,
+              FittingBand.High    => MapText.PickerTitleHigh,
+              FittingBand.Mid     => MapText.PickerTitleMid,
+              FittingBand.Low     => MapText.PickerTitleLow,
+              FittingBand.Rig     => MapText.PickerTitleRig,
+              FittingBand.Service => MapText.PickerTitleService,
               _                                       => MapText.PickerTitleSubsystem,
           }, s.Index + 1)
         : "";
@@ -640,11 +640,11 @@ public class StructureBrowserViewModel : ReactiveObject
         DetailStatus = _allModuleOptions.Count == 0
             ? slot.Band switch
               {
-                  EveConsole.Controls.FittingBand.High    => MapText.StatusNothingFitsHigh,
-                  EveConsole.Controls.FittingBand.Mid     => MapText.StatusNothingFitsMid,
-                  EveConsole.Controls.FittingBand.Low     => MapText.StatusNothingFitsLow,
-                  EveConsole.Controls.FittingBand.Rig     => MapText.StatusNothingFitsRig,
-                  EveConsole.Controls.FittingBand.Service => MapText.StatusNothingFitsService,
+                  FittingBand.High    => MapText.StatusNothingFitsHigh,
+                  FittingBand.Mid     => MapText.StatusNothingFitsMid,
+                  FittingBand.Low     => MapText.StatusNothingFitsLow,
+                  FittingBand.Rig     => MapText.StatusNothingFitsRig,
+                  FittingBand.Service => MapText.StatusNothingFitsService,
                   _                                       => MapText.StatusNothingFitsSubsystem,
               }
             : string.Format(MapText.StatusModulesFit, _allModuleOptions.Count);
@@ -1301,20 +1301,20 @@ public class StructureBrowserViewModel : ReactiveObject
     /// two cannot disagree about what a slot is called — they are read side by side, and a hand
     /// entry labelled differently from an asset one would read as a different kind of thing.
     /// </summary>
-    private static string BandFlagPrefix(EveConsole.Controls.FittingBand band) => band switch
+    private static string BandFlagPrefix(FittingBand band) => band switch
     {
-        EveConsole.Controls.FittingBand.High    => "HiSlot",
-        EveConsole.Controls.FittingBand.Mid     => "MedSlot",
-        EveConsole.Controls.FittingBand.Low     => "LoSlot",
-        EveConsole.Controls.FittingBand.Rig     => "RigSlot",
-        EveConsole.Controls.FittingBand.Service => "ServiceSlot",
+        FittingBand.High    => "HiSlot",
+        FittingBand.Mid     => "MedSlot",
+        FittingBand.Low     => "LoSlot",
+        FittingBand.Rig     => "RigSlot",
+        FittingBand.Service => "ServiceSlot",
         _                                       => band.ToString(),
     };
 
     /// <summary>As above, from the stored band name. Falls back to the raw text if it no longer
     /// parses, so a row written by an older build still shows rather than vanishing.</summary>
     private static string BandFlagPrefix(string band) =>
-        Enum.TryParse<EveConsole.Controls.FittingBand>(band, out var b) ? BandFlagPrefix(b) : band;
+        Enum.TryParse<FittingBand>(band, out var b) ? BandFlagPrefix(b) : band;
 
     private async Task BuildFittingSlotsAsync(
         AppDbContext db, StructureRow row, Dictionary<int, string> typeNames)
@@ -1346,7 +1346,7 @@ public class StructureBrowserViewModel : ReactiveObject
         var slots = new List<EveConsole.Controls.FittingSlot>();
         var wanted = new List<int>();
 
-        void Band(EveConsole.Controls.FittingBand band, int count, Func<int, int> manual)
+        void Band(FittingBand band, int count, Func<int, int> manual)
         {
             for (var i = 0; i < count; i++)
             {
@@ -1367,19 +1367,19 @@ public class StructureBrowserViewModel : ReactiveObject
             }
         }
 
-        int Hand(EveConsole.Controls.FittingBand band, int slot) =>
+        int Hand(FittingBand band, int slot) =>
             hand.GetValueOrDefault((band.ToString(), slot));
 
-        Band(EveConsole.Controls.FittingBand.High,    Cap(AttrHiSlots),
-             i => Hand(EveConsole.Controls.FittingBand.High, i));
-        Band(EveConsole.Controls.FittingBand.Mid,     Cap(AttrMedSlots),
-             i => Hand(EveConsole.Controls.FittingBand.Mid, i));
-        Band(EveConsole.Controls.FittingBand.Low,     Cap(AttrLowSlots),
-             i => Hand(EveConsole.Controls.FittingBand.Low, i));
-        Band(EveConsole.Controls.FittingBand.Rig,     Cap(AttrRigSlots),
-             i => Hand(EveConsole.Controls.FittingBand.Rig, i));
-        Band(EveConsole.Controls.FittingBand.Service, Cap(AttrServiceSlots),
-             i => Hand(EveConsole.Controls.FittingBand.Service, i));
+        Band(FittingBand.High,    Cap(AttrHiSlots),
+             i => Hand(FittingBand.High, i));
+        Band(FittingBand.Mid,     Cap(AttrMedSlots),
+             i => Hand(FittingBand.Mid, i));
+        Band(FittingBand.Low,     Cap(AttrLowSlots),
+             i => Hand(FittingBand.Low, i));
+        Band(FittingBand.Rig,     Cap(AttrRigSlots),
+             i => Hand(FittingBand.Rig, i));
+        Band(FittingBand.Service, Cap(AttrServiceSlots),
+             i => Hand(FittingBand.Service, i));
 
         // Show the ring immediately, then fill the icons in.
         FittingSlots = slots;

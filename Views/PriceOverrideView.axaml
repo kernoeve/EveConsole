@@ -117,7 +117,7 @@
       </DataGrid.Styles>
 
       <DataGrid.Columns>
-        <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColType}" SortMemberPath="DisplayName" IsReadOnly="True" Width="2*" ClipboardContentBinding="{Binding DisplayName}">
+        <DataGridTemplateColumn x:DataType="vm:PriceOverrideRow" Header="{x:Static loc:IndustryText.ColType}" SortMemberPath="DisplayName" IsReadOnly="True" Width="2*" ClipboardContentBinding="{Binding DisplayName}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:PriceOverrideRow">
               <Panel>
@@ -132,13 +132,13 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static loc:IndustryText.ColTypeId}" Binding="{Binding TypeId}"
+        <DataGridTextColumn x:DataType="vm:PriceOverrideRow" Header="{x:Static loc:IndustryText.ColTypeId}" Binding="{Binding TypeId}"
                             IsReadOnly="True" Width="Auto" />
-        <DataGridTextColumn Header="{x:Static loc:IndustryText.ColBuildCost}" Binding="{Binding BuildCostText}"
+        <DataGridTextColumn x:DataType="vm:PriceOverrideRow" Header="{x:Static loc:IndustryText.ColBuildCost}" Binding="{Binding BuildCostText}"
                             Width="*" />
-        <DataGridTextColumn Header="{x:Static loc:IndustryText.ColMarketValue}" Binding="{Binding MarketValueText}"
+        <DataGridTextColumn x:DataType="vm:PriceOverrideRow" Header="{x:Static loc:IndustryText.ColMarketValue}" Binding="{Binding MarketValueText}"
                             Width="*" />
-        <DataGridTextColumn Header="{x:Static loc:IndustryText.ColContractValuePerRunFor}"
+        <DataGridTextColumn x:DataType="vm:PriceOverrideRow" Header="{x:Static loc:IndustryText.ColContractValuePerRunFor}"
                             Binding="{Binding ContractValueText}" Width="1.4*" />
       </DataGrid.Columns>
     </DataGrid>

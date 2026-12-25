@@ -422,7 +422,7 @@
       <Border Grid.Column="0" Width="190" Background="{DynamicResource SurfaceBaseBrush}" IsVisible="{Binding IsNavVisible}">
         <ScrollViewer VerticalScrollBarVisibility="Auto"
                       HorizontalScrollBarVisibility="Disabled">
-          <ItemsControl x:Name="NavList" x:CompileBindings="False" ItemsSource="{Binding NavGroups}"
+          <ItemsControl x:Name="NavList" ItemsSource="{Binding NavGroups}"
                         Margin="0 10 0 10">
             <ItemsControl.ItemTemplate>
               <DataTemplate>
@@ -430,7 +430,7 @@
 
                   <!-- Group label: click to fold the section away or open it again. Remembered
                        on this machine. Folded, a dot says one of its tools is open. -->
-                  <Button x:CompileBindings="False" Command="{Binding ToggleCommand}"
+                  <Button Command="{Binding ToggleCommand}"
                           Background="Transparent" BorderThickness="0" Cursor="Hand"
                           HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                           Padding="14 3 14 3" Margin="0 0 0 1">
@@ -460,10 +460,10 @@
                   </Button>
 
                   <!-- Tool entries -->
-                  <ItemsControl x:CompileBindings="False" ItemsSource="{Binding Items}" IsVisible="{Binding IsExpanded}">
+                  <ItemsControl ItemsSource="{Binding Items}" IsVisible="{Binding IsExpanded}">
                     <ItemsControl.ItemTemplate>
-                      <DataTemplate>
-                        <Button x:CompileBindings="False"
+                      <DataTemplate x:DataType="vm:NavItem">
+                        <Button
                                 Click="OnNavToolClick"
                                 Background="Transparent" BorderThickness="0"
                                 HorizontalAlignment="Stretch"

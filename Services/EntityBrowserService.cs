@@ -57,9 +57,9 @@ public record EntityHistoryRow(string Alliance, string From, string Until, strin
 public record EntityStationRow(string Name, string System, string Region, double Security, int Agents,
                                long StationId = 0)
 {
-    public string SecurityText  => SecurityColors.Text(Security);
-    public string SecurityColor => SecurityColors.Hex(Security);
-    public string SecurityTip   => SecurityColors.Tip(Security);
+    public string SecurityText  => SecurityLevel.Text(Security);
+    public string SecurityColor => SecurityLevel.Hex(Security);
+    public string SecurityTip   => SecurityLevel.Tip(Security);
 }
 
 /// <summary>
@@ -1444,7 +1444,7 @@ public partial class EntityBrowserService(IDbContextFactory<AppDbContext> dbFact
                         new(CorpText.FactSystem,        SdeNames.SolarSystem(r.SolarSystemId, r.System), SystemId: r.SolarSystemId),
                         new(CorpText.FactConstellation, SdeNames.Constellation(r.ConstellationId, r.Constellation)),
                         new(CorpText.FactRegion,        SdeNames.Region(r.RegionId, r.Region), RegionId: r.RegionId),
-                        new(CorpText.FactSecurity,      string.Format(CorpText.FactSecurityValue, SecurityColors.Text(r.Security), SecurityColors.TrueText(r.Security))),
+                        new(CorpText.FactSecurity,      string.Format(CorpText.FactSecurityValue, SecurityLevel.Text(r.Security), SecurityLevel.TrueText(r.Security))),
                         new(CorpText.FactCorporation,   SdeNames.NpcCorporation(r.CorporationId, r.Corporation),
                             EntityKind.NpcCorp, r.CorporationId),
                         new(CorpText.FactFaction,       SdeNames.Faction(r.FactionId, r.Faction), EntityKind.Faction, r.FactionId),

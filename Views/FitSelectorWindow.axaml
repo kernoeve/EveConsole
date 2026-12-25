@@ -3,7 +3,7 @@
         xmlns:loc="using:EveConsole.Localization"
         xmlns:vm="clr-namespace:EveConsole.ViewModels"
         x:Class="EveConsole.Views.FitSelectorWindow"
-        x:CompileBindings="False"
+        x:DataType="vm:FitSelectorViewModel"
         Title="{Binding WindowTitle}"
         Width="800" Height="600"
         MinWidth="600" MinHeight="440"
@@ -21,7 +21,7 @@
     </Style>
 
     <!-- TreeViewItem defaults -->
-    <Style Selector="TreeViewItem">
+    <Style Selector="TreeViewItem" x:DataType="vm:FitTreeNode">
       <Setter Property="IsExpanded" Value="{Binding IsExpanded}" />
       <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
       <Setter Property="FontSize" Value="12" />
@@ -58,7 +58,7 @@
                 Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                 FontSize="12" HorizontalAlignment="Left" MinWidth="220">
         <ComboBox.ItemTemplate>
-          <DataTemplate>
+          <DataTemplate x:DataType="vm:FitGroupOption">
             <TextBlock Text="{Binding GroupName}" FontSize="12" />
           </DataTemplate>
         </ComboBox.ItemTemplate>

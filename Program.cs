@@ -14,13 +14,6 @@ class Program
     public const string HeadlessArgument = "--headless";
 
     /// <summary>
-    /// Run under the Windows service control manager. Implies headless, and additionally sends the
-    /// app to <see cref="MachineConfig"/> for its database — a service is LocalSystem and has never
-    /// seen the profile the desktop app saves into.
-    /// </summary>
-    public const string ServiceArgument = "--service";
-
-    /// <summary>
     /// What started the old notification-area process at logon. It now only takes that start
     /// away: the desktop app shows the icon itself (see <see cref="TrayIconController"/>).
     /// </summary>
@@ -105,7 +98,7 @@ class Program
             return;
         }
 
-        var asService = args.Any(a => string.Equals(a, ServiceArgument, StringComparison.OrdinalIgnoreCase));
+        var asService = args.Any(a => string.Equals(a, AppRuntime.ServiceArgument, StringComparison.OrdinalIgnoreCase));
         var headless  = asService
                      || args.Any(a => string.Equals(a, HeadlessArgument, StringComparison.OrdinalIgnoreCase));
 
@@ -170,7 +163,7 @@ class Program
         // The interface language's own fonts, ahead of the system's pick, for every character
         // Inter lacks — all of Chinese, Japanese and Korean. None for a language Inter covers,
         // which leaves the fallback exactly as it was. See Languages.FontFallbacks.
-        if (Languages.FontFallbacks() is { Count: > 0 } fallbacks)
+        if (UiFonts.Fallbacks() is { Count: > 0 } fallbacks)
             builder = builder.With(new FontManagerOptions { FontFallbacks = fallbacks });
 
         // The Graphics setting (#285). Automatic gives nothing here, which leaves Avalonia's own

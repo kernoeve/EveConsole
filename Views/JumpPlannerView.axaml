@@ -105,7 +105,7 @@
             <AutoCompleteBox Grid.Column="0"
                              Text="{Binding SystemSearch}"
                              AsyncPopulator="{Binding SystemPopulator}"
-                             ValueMemberBinding="{Binding Label}"
+                             ValueMemberBinding="{Binding Label, DataType=vm:SystemMatch}"
                              FilterMode="None"
                              MinimumPrefixLength="2"
                              MinimumPopulateDelay="0:0:0.2"
@@ -232,10 +232,10 @@
                 CanUserReorderColumns="False" CanUserSortColumns="False"
                 Background="{DynamicResource SurfaceBaseBrush}">
         <DataGrid.Columns>
-          <DataGridTextColumn Header="#"        Binding="{Binding Number}"       Width="44" />
+          <DataGridTextColumn x:DataType="vm:JumpLegVm" Header="#"        Binding="{Binding Number}"       Width="44" />
           <!-- Names shown in the interface language; the clipboard keeps the English, so a route
                copied out of here reads the same wherever it is pasted. -->
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColFrom}" Width="130" SortMemberPath="FromLabel" ClipboardContentBinding="{Binding From}">
+          <DataGridTemplateColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColFrom}" Width="130" SortMemberPath="FromLabel" ClipboardContentBinding="{Binding From}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:JumpLegVm">
                 <Panel>
@@ -250,7 +250,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColJumpTo}" Width="130" SortMemberPath="ToLabel" ClipboardContentBinding="{Binding To}">
+          <DataGridTemplateColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColJumpTo}" Width="130" SortMemberPath="ToLabel" ClipboardContentBinding="{Binding To}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:JumpLegVm">
                 <Panel>
@@ -265,7 +265,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="{x:Static loc:MapText.ColRegion}" Width="160" SortMemberPath="ToRegionLabel" ClipboardContentBinding="{Binding ToRegion}">
+          <DataGridTemplateColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColRegion}" Width="160" SortMemberPath="ToRegionLabel" ClipboardContentBinding="{Binding ToRegion}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:JumpLegVm">
                 <Panel>
@@ -280,9 +280,9 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Header="{x:Static loc:MapText.ColSec}"      Binding="{Binding SecurityText}" Width="70" />
-          <DataGridTextColumn Header="{x:Static loc:MapText.ColDistance}" Binding="{Binding DistanceText}" Width="110" />
-          <DataGridTextColumn Header="{x:Static loc:MapText.ColFuel}"     Binding="{Binding FuelText}"     Width="110" />
+          <DataGridTextColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColSec}"      Binding="{Binding SecurityText}" Width="70" />
+          <DataGridTextColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColDistance}" Binding="{Binding DistanceText}" Width="110" />
+          <DataGridTextColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColFuel}"     Binding="{Binding FuelText}"     Width="110" />
         </DataGrid.Columns>
       </DataGrid>
     </Grid>

@@ -29,13 +29,6 @@ public partial class OrderEditDialog : Window
     private string _buyerType = "";
     private string _buyerName = "";
 
-    /// <summary>
-    /// A type result as the list shows it: the name in the interface language, which the item
-    /// template binds, over the result. ⚠️ The result keeps the English, which is what the dialog
-    /// hands back.
-    /// </summary>
-    private sealed record ShownType(TypeResultVm Result, string Name);
-
     // Parameterless ctor for the XAML previewer only.
     public OrderEditDialog() : this(_ => Task.FromResult(new List<TypeResultVm>()), null) { }
 
@@ -101,7 +94,7 @@ public partial class OrderEditDialog : Window
             var results = await _searchFunc(text);
             if (ct.IsCancellationRequested) return;
             // Named as the screen shows them, in the order the search ranked them.
-            ResultsList.ItemsSource = results.Select(r => new ShownType(r, SdeNames.Type(r.TypeId, r.Name))).ToList();
+            ResultsList.ItemsSource = results.Select(r => new Shown<TypeResultVm>(r, SdeNames.Type(r.TypeId, r.Name))).ToList();
             ResultsBox.IsVisible = results.Count > 0;
         }
         catch (OperationCanceledException) { }
@@ -109,7 +102,7 @@ public partial class OrderEditDialog : Window
 
     private void OnResultSelected(object? sender, SelectionChangedEventArgs e)
     {
-        if (ResultsList.SelectedItem is ShownType { Result: var t } shown)
+        if (ResultsList.SelectedItem is Shown<TypeResultVm> { Result: var t } shown)
         {
             _typeId = t.TypeId;
             _typeName = t.Name;

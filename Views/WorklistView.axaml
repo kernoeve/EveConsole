@@ -1,5 +1,6 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:svc="clr-namespace:EveConsole.Services"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="clr-namespace:EveConsole.ViewModels"
              xmlns:views="clr-namespace:EveConsole.Views"
@@ -351,7 +352,7 @@
              one of 147 rows, which is a column that says nothing in the position that costs most.
              As a bar it is read peripherally: you notice the amber and red, and the rest recedes.
              The text is still available on hover, and the filter dropdown above still names it. -->
-        <DataGridTemplateColumn Header="" Width="4" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding ReadinessText}"
+        <DataGridTemplateColumn x:DataType="vm:WorklistRowVm" Header="" Width="4" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding ReadinessText}"
                                 CellStyleClasses="child">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:WorklistRowVm">
@@ -366,7 +367,7 @@
              that header is gone the moment the list is sorted on something else, and a shape is
              read faster than a word when scanning. Stroked rather than filled so it stays legible
              at row height and takes its weight from the theme. -->
-        <DataGridTemplateColumn Header="" Width="22" CanUserResize="False"
+        <DataGridTemplateColumn x:DataType="vm:WorklistRowVm" Header="" Width="22" CanUserResize="False"
                                 SortMemberPath="KindSort" ClipboardContentBinding="{Binding KindGlyphTip}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:WorklistRowVm">
@@ -402,7 +403,7 @@
         </DataGridTemplateColumn>
 
         <!-- Sort here to get back to the tool's own ranking after sorting on anything else. -->
-        <DataGridTextColumn Header="#" Binding="{Binding SequenceText}" SortMemberPath="Sequence" FontSize="12" Width="44"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Header="#" Binding="{Binding SequenceText}" SortMemberPath="Sequence" FontSize="12" Width="44"
                             IsReadOnly="True"/>
 
         <!-- No Task column: it is the group header now. -->
@@ -419,7 +420,7 @@
         <DataGridTemplateColumn Header="" Width="30" IsReadOnly="True" CanUserSort="False"
                                 CanUserResize="False" CellStyleClasses="child">
           <DataGridTemplateColumn.CellTemplate>
-            <DataTemplate>
+            <DataTemplate x:DataType="vm:WorklistRowVm">
               <Image Source="{Binding Icon}" Width="24" Height="24"
                      VerticalAlignment="Center" HorizontalAlignment="Center" />
             </DataTemplate>
@@ -438,7 +439,7 @@
              so sorting on the title ordered those rows by text nobody can see — which reads as no
              ordering at all. The Overview's sections were fixed this way already; the tool's own
              grid kept the old path. -->
-        <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColTask}" Width="*" SortMemberPath="TaskSortText" ClipboardContentBinding="{Binding RouteText}"
+        <DataGridTemplateColumn x:DataType="vm:WorklistRowVm" Header="{x:Static loc:WorklistText.ColTask}" Width="*" SortMemberPath="TaskSortText" ClipboardContentBinding="{Binding RouteText}"
                                 CellStyleClasses="child">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:WorklistRowVm">
@@ -688,15 +689,15 @@
              moment "why is this above that" comes up, because nothing else can answer it.
              ⚠️ SortPriority is NOT debug-only — the row order itself sorts on it, since the
              stamped priority and the one the planner used are different numbers. -->
-        <DataGridTextColumn Binding="{Binding DbgPriority}" FontSize="11" Width="55"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgPriority}" FontSize="11" Width="55"
                             CellStyleClasses="num" Header="{x:Static loc:WorklistText.ColPrio}" IsVisible="False" />
-        <DataGridTextColumn Binding="{Binding DbgFinal}" FontSize="11" Width="50"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgFinal}" FontSize="11" Width="50"
                             CellStyleClasses="num" Header="{x:Static loc:WorklistText.ColFin}" IsVisible="False" />
-        <DataGridTextColumn Binding="{Binding DbgBlocked}" FontSize="11" Width="55"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgBlocked}" FontSize="11" Width="55"
                             CellStyleClasses="num" Header="{x:Static loc:WorklistText.ColBlkd}" IsVisible="False" />
-        <DataGridTextColumn Binding="{Binding DbgCoverage}" FontSize="11" Width="65"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgCoverage}" FontSize="11" Width="65"
                             CellStyleClasses="num" Header="{x:Static loc:WorklistText.ColCover}" IsVisible="False" />
-        <DataGridTextColumn Binding="{Binding DbgSeq}" FontSize="11" Width="50"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding DbgSeq}" FontSize="11" Width="50"
                             CellStyleClasses="num" Header="{x:Static loc:WorklistText.ColSeq}" IsVisible="False" />
 
         <!-- How many stopped tasks this row would release: the key that separates hauls and
@@ -705,19 +706,19 @@
              priority a haul or purchase inherits. Switch it on with them when asking why one
              delivery or market order outranks another. Sorted on the number so 9 does not
              outrank 50. -->
-        <DataGridTextColumn Binding="{Binding UnblocksText}" FontSize="11" Width="70"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding UnblocksText}" FontSize="11" Width="70"
                             SortMemberPath="Unblocks" CellStyleClasses="num" Header="{x:Static loc:WorklistText.ColFrees}" IsVisible="False" />
 
         <!-- Value and Volume: the two figures worth comparing across every kind, and the pair a
              hauler and a buyer each reach for. Blank rather than zero when unpriced — a science
              job has no stored blueprint value per ME level. -->
-        <DataGridTextColumn Binding="{Binding ValueText}" FontSize="12" Width="100"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding ValueText}" FontSize="12" Width="100"
                             CellStyleClasses="num child" SortMemberPath="Value">
           <DataGridTextColumn.Header>
             <TextBlock Text="{x:Static loc:WorklistText.Value}" HorizontalAlignment="Right"/>
           </DataGridTextColumn.Header>
         </DataGridTextColumn>
-        <DataGridTextColumn Binding="{Binding VolumeText}" FontSize="12" Width="110"
+        <DataGridTextColumn x:DataType="vm:WorklistRowVm" Binding="{Binding VolumeText}" FontSize="12" Width="110"
                             CellStyleClasses="num child" SortMemberPath="VolumeRaw">
           <DataGridTextColumn.Header>
             <TextBlock Text="{x:Static loc:WorklistText.Volume}" HorizontalAlignment="Right"/>
@@ -805,7 +806,7 @@
           <DataGrid.Columns>
             <!-- ⚠️ A dash rather than an empty cell when nothing itemised the need. Blank reads
                  as "the feature is broken"; a dash says "asked, and there is nothing to show". -->
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColWhy}" Width="58" MinWidth="34" CanUserSort="False" ClipboardContentBinding="{Binding Glyph}">
+            <DataGridTemplateColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColWhy}" Width="58" MinWidth="34" CanUserSort="False" ClipboardContentBinding="{Binding Glyph}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StationNeedRowVm">
                   <Panel>
@@ -832,7 +833,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColStation}" Width="230" SortMemberPath="Station" ClipboardContentBinding="{Binding Station}"
+            <DataGridTemplateColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColStation}" Width="230" SortMemberPath="Station" ClipboardContentBinding="{Binding Station}"
                                     CellStyleClasses="child">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StationNeedRowVm">
@@ -854,7 +855,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColItem}" Width="230" SortMemberPath="Item" ClipboardContentBinding="{Binding Item}"
+            <DataGridTemplateColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColItem}" Width="230" SortMemberPath="Item" ClipboardContentBinding="{Binding Item}"
                                     CellStyleClasses="child">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StationNeedRowVm">
@@ -879,11 +880,11 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColTotal}"   Binding="{Binding Total}"  SortMemberPath="TotalRaw"  Width="110"
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColTotal}"   Binding="{Binding Total}"  SortMemberPath="TotalRaw"  Width="110"
                                 CellStyleClasses="child"/>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColOnHand}" Binding="{Binding OnHand}" SortMemberPath="OnHandRaw" Width="110"/>
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColOnHand}" Binding="{Binding OnHand}" SortMemberPath="OnHandRaw" Width="110"/>
 
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColShort}" Width="110" SortMemberPath="ShortRaw" ClipboardContentBinding="{Binding Short}">
+            <DataGridTemplateColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColShort}" Width="110" SortMemberPath="ShortRaw" ClipboardContentBinding="{Binding Short}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StationNeedRowVm">
                   <TextBlock Text="{Binding Short}" Foreground="{Binding ShortColor}"
@@ -892,16 +893,16 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColShortValue}"  Binding="{Binding ShortValue}"
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColShortValue}"  Binding="{Binding ShortValue}"
                                 SortMemberPath="ShortValueRaw"  Width="100"/>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColShortVolume}" Binding="{Binding ShortVolume}"
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColShortVolume}" Binding="{Binding ShortVolume}"
                                 SortMemberPath="ShortVolumeRaw" Width="110"/>
 
             <!-- The breakdown. These four always add back to Total. -->
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColOrderJobs}"       Binding="{Binding OrderJobs}" SortMemberPath="OrderJobsRaw" Width="110"/>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColJobs}"             Binding="{Binding Jobs}"      SortMemberPath="JobsRaw"      Width="110"/>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColInventoryLevels}" Binding="{Binding InvLevels}" SortMemberPath="InvLevelsRaw" Width="120"/>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColStationLevels}"   Binding="{Binding StnLevels}" SortMemberPath="StnLevelsRaw" Width="*"/>
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColOrderJobs}"       Binding="{Binding OrderJobs}" SortMemberPath="OrderJobsRaw" Width="110"/>
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColJobs}"             Binding="{Binding Jobs}"      SortMemberPath="JobsRaw"      Width="110"/>
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColInventoryLevels}" Binding="{Binding InvLevels}" SortMemberPath="InvLevelsRaw" Width="120"/>
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColStationLevels}"   Binding="{Binding StnLevels}" SortMemberPath="StnLevelsRaw" Width="*"/>
           </DataGrid.Columns>
 
           <!-- The third level: what is asking for this item HERE. A need is a number until you
@@ -976,7 +977,7 @@
           <DataGrid.Columns>
             <!-- ⚠️ A dash rather than an empty cell when nothing itemised the need. Blank reads
                  as "the feature is broken"; a dash says "asked, and there is nothing to show". -->
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColWhy}" Width="58" MinWidth="34" CanUserSort="False" ClipboardContentBinding="{Binding Glyph}">
+            <DataGridTemplateColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColWhy}" Width="58" MinWidth="34" CanUserSort="False" ClipboardContentBinding="{Binding Glyph}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StationNeedRowVm">
                   <Panel>
@@ -1003,7 +1004,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColStation}" Width="230" SortMemberPath="Station" ClipboardContentBinding="{Binding Station}"
+            <DataGridTemplateColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColStation}" Width="230" SortMemberPath="Station" ClipboardContentBinding="{Binding Station}"
                                     CellStyleClasses="child">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StationNeedRowVm">
@@ -1025,7 +1026,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColItem}" Width="230" SortMemberPath="Item" ClipboardContentBinding="{Binding Item}"
+            <DataGridTemplateColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColItem}" Width="230" SortMemberPath="Item" ClipboardContentBinding="{Binding Item}"
                                     CellStyleClasses="child">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StationNeedRowVm">
@@ -1050,16 +1051,16 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColTotal}"   Binding="{Binding Total}"  SortMemberPath="TotalRaw"  Width="110"
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColTotal}"   Binding="{Binding Total}"  SortMemberPath="TotalRaw"  Width="110"
                                 CellStyleClasses="child"/>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColOnHand}" Binding="{Binding OnHand}" SortMemberPath="OnHandRaw" Width="110"/>
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColOnHand}" Binding="{Binding OnHand}" SortMemberPath="OnHandRaw" Width="110"/>
 
             <!-- ⚠️ Item Needs only. This tab asks what still has to be MADE, so production
                  counts; Station Needs asks what a station holds against what it wants, and a
                  job three days from delivering does not fill a hangar today. -->
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColInBuild}" Binding="{Binding InBuild}"
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColInBuild}" Binding="{Binding InBuild}"
                                 SortMemberPath="InBuildRaw" Width="110"/>
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColShort}" Width="110" SortMemberPath="ShortAfterBuildRaw" ClipboardContentBinding="{Binding ShortAfterBuild}">
+            <DataGridTemplateColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColShort}" Width="110" SortMemberPath="ShortAfterBuildRaw" ClipboardContentBinding="{Binding ShortAfterBuild}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StationNeedRowVm">
                   <TextBlock Text="{Binding ShortAfterBuild}" Foreground="{Binding ShortColor}"
@@ -1068,16 +1069,16 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColShortValue}"  Binding="{Binding ShortValue}"
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColShortValue}"  Binding="{Binding ShortValue}"
                                 SortMemberPath="ShortValueRaw"  Width="100"/>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColShortVolume}" Binding="{Binding ShortVolume}"
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColShortVolume}" Binding="{Binding ShortVolume}"
                                 SortMemberPath="ShortVolumeRaw" Width="110"/>
 
             <!-- The breakdown. These four always add back to Total. -->
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColOrderJobs}"       Binding="{Binding OrderJobs}" SortMemberPath="OrderJobsRaw" Width="110"/>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColJobs}"             Binding="{Binding Jobs}"      SortMemberPath="JobsRaw"      Width="110"/>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColInventoryLevels}" Binding="{Binding InvLevels}" SortMemberPath="InvLevelsRaw" Width="120"/>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColStationLevels}"   Binding="{Binding StnLevels}" SortMemberPath="StnLevelsRaw" Width="*"/>
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColOrderJobs}"       Binding="{Binding OrderJobs}" SortMemberPath="OrderJobsRaw" Width="110"/>
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColJobs}"             Binding="{Binding Jobs}"      SortMemberPath="JobsRaw"      Width="110"/>
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColInventoryLevels}" Binding="{Binding InvLevels}" SortMemberPath="InvLevelsRaw" Width="120"/>
+            <DataGridTextColumn x:DataType="vm:StationNeedRowVm" Header="{x:Static loc:WorklistText.ColStationLevels}"   Binding="{Binding StnLevels}" SortMemberPath="StnLevelsRaw" Width="*"/>
           </DataGrid.Columns>
 
           <!-- The third level: what is asking for this item HERE. A need is a number until you
@@ -1298,7 +1299,7 @@
                 <DataGrid.Columns>
                   <!-- Expander. Only drawn where there are tasks to show, so an empty cell reads
                        as "nothing to open" rather than as a control that does nothing. -->
-                  <DataGridTemplateColumn Header="" Width="24" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Glyph}">
+                  <DataGridTemplateColumn x:DataType="vm:ItemShortageRowVm" Header="" Width="24" CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Glyph}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:ItemShortageRowVm">
                         <Panel>
@@ -1316,7 +1317,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTemplateColumn SortMemberPath="Item" Width="230" ClipboardContentBinding="{Binding Item}" CellStyleClasses="child">
+                  <DataGridTemplateColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="Item" Width="230" ClipboardContentBinding="{Binding Item}" CellStyleClasses="child">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Material}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipTheItemThatRan}"/>
                     </DataGridTemplateColumn.Header>
@@ -1345,17 +1346,17 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn SortMemberPath="UsedSort"     Binding="{Binding Used}"    Width="75">
+                  <DataGridTextColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="UsedSort"     Binding="{Binding Used}"    Width="75">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Used}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipConsumedPerDayOver}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="MadeSort"     Binding="{Binding Made}"    Width="75">
+                  <DataGridTextColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="MadeSort"     Binding="{Binding Made}"    Width="75">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Made}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipProducedPerDayOver}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTemplateColumn SortMemberPath="BalanceSort" Width="75" ClipboardContentBinding="{Binding Balance}">
+                  <DataGridTemplateColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="BalanceSort" Width="75" ClipboardContentBinding="{Binding Balance}">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Balance}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipMadePerUnitConsumed}"/>
                     </DataGridTemplateColumn.Header>
@@ -1366,17 +1367,17 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn SortMemberPath="LevelSort"    Binding="{Binding Level}"   Width="70">
+                  <DataGridTextColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="LevelSort"    Binding="{Binding Level}"   Width="70">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Level}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipWhatTheInventoryLevels}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="OnHandSort"  Binding="{Binding OnHand}"  Width="80">
+                  <DataGridTextColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="OnHandSort"  Binding="{Binding OnHand}"  Width="80">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.OnHand}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipUnitsTheIndustryScope}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTemplateColumn SortMemberPath="NeedSort" Width="80" ClipboardContentBinding="{Binding Need}">
+                  <DataGridTemplateColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="NeedSort" Width="80" ClipboardContentBinding="{Binding Need}">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Need}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipWhatTheWorkOn}"/>
                     </DataGridTemplateColumn.Header>
@@ -1387,37 +1388,37 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn SortMemberPath="CoverSort"    Binding="{Binding Cover}"   Width="65">
+                  <DataGridTextColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="CoverSort"    Binding="{Binding Cover}"   Width="65">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Cover}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipTheLevelMeasuredIn}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="SurgeSort"    Binding="{Binding Surge}"   Width="60">
+                  <DataGridTextColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="SurgeSort"    Binding="{Binding Surge}"   Width="60">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Surge}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipHowMuchHarderThis}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="BlockingSort" Binding="{Binding Blocking}" Width="75">
+                  <DataGridTextColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="BlockingSort" Binding="{Binding Blocking}" Width="75">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Blocking}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipTasksThisShortageIs}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="MakeRunningSort"  Binding="{Binding MakeRunning}" Width="70">
+                  <DataGridTextColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="MakeRunningSort"  Binding="{Binding MakeRunning}" Width="70">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Running}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipJobsMakingThisItem}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="MakeReadySort"    Binding="{Binding MakeReady}"   Width="60">
+                  <DataGridTextColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="MakeReadySort"    Binding="{Binding MakeReady}"   Width="60">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Ready}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipTasksToMakeThis}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="MakeWaitingSort"  Binding="{Binding MakeWaiting}" Width="70">
+                  <DataGridTextColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="MakeWaitingSort"  Binding="{Binding MakeWaiting}" Width="70">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Waiting}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipTasksToMakeThis2}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTemplateColumn SortMemberPath="MakeBlockedSort" Width="60" ClipboardContentBinding="{Binding MakeBlocked}">
+                  <DataGridTemplateColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="MakeBlockedSort" Width="60" ClipboardContentBinding="{Binding MakeBlocked}">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Stuck}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipTasksToMakeThis3}"/>
                     </DataGridTemplateColumn.Header>
@@ -1428,7 +1429,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTemplateColumn SortMemberPath="Verdict" Width="110" ClipboardContentBinding="{Binding Verdict}" CellStyleClasses="child">
+                  <DataGridTemplateColumn x:DataType="vm:ItemShortageRowVm" SortMemberPath="Verdict" Width="110" ClipboardContentBinding="{Binding Verdict}" CellStyleClasses="child">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Verdict}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipWhatTheRowAmounts}"/>
                     </DataGridTemplateColumn.Header>
@@ -1446,7 +1447,7 @@
                   <!-- One line, the whole of it on hover and in the rows the row opens into, a
                        sentence each. It used to wrap and grow the row, but every row has to be the
                        same height for the grid to scroll true — see IFamilyRow. -->
-                  <DataGridTemplateColumn Width="*" MinWidth="260"
+                  <DataGridTemplateColumn x:DataType="vm:ItemShortageRowVm" Width="*" MinWidth="260"
                                           CanUserSort="False" ClipboardContentBinding="{Binding Advice}" CellStyleClasses="child">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Suggestion}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipWhatIsHappeningAnd}"/>
@@ -1492,7 +1493,7 @@
 
                 <!-- The tasks the counts are made of, same shape as Item Contention. -->
                 <DataGrid.Columns>
-                  <DataGridTemplateColumn Header="" Width="24" MinWidth="24"
+                  <DataGridTemplateColumn x:DataType="vm:PrintPressureRowVm" Header="" Width="24" MinWidth="24"
                                           CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Glyph}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:PrintPressureRowVm">
@@ -1511,7 +1512,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTemplateColumn SortMemberPath="Product" Width="220" ClipboardContentBinding="{Binding Product}" CellStyleClasses="child">
+                  <DataGridTemplateColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="Product" Width="220" ClipboardContentBinding="{Binding Product}" CellStyleClasses="child">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Product}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipWhatThisBlueprintOr}"/>
                     </DataGridTemplateColumn.Header>
@@ -1540,42 +1541,42 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Binding="{Binding Use}" Width="95">
+                  <DataGridTextColumn x:DataType="vm:PrintPressureRowVm" Binding="{Binding Use}" Width="95">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.ColPrintUse}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipPrintUse}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="CycleSort"     Binding="{Binding Cycle}"    Width="70">
+                  <DataGridTextColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="CycleSort"     Binding="{Binding Cycle}"    Width="70">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Cycle}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipHowLongOneRun}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="PrintsSort"       Binding="{Binding Prints}"  Width="55">
+                  <DataGridTextColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="PrintsSort"       Binding="{Binding Prints}"  Width="55">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="BPO" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipOriginalsOwnedCopiesAre}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="BusySort" Binding="{Binding Busy}"     Width="75">
+                  <DataGridTextColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="BusySort" Binding="{Binding Busy}"     Width="75">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Installed}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipHowManyOfThose}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="CapacitySort"   Binding="{Binding Capacity}"    Width="85">
+                  <DataGridTextColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="CapacitySort"   Binding="{Binding Capacity}"    Width="85">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Ceiling}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipUnitsADayThe}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="MadeSort"      Binding="{Binding Demand}"      Width="85">
+                  <DataGridTextColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="MadeSort"      Binding="{Binding Demand}"      Width="85">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Made}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipUnitsADayActually}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="UsedSort" Binding="{Binding Used}" Width="60" Foreground="{DynamicResource TextDimBrush}">
+                  <DataGridTextColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="UsedSort" Binding="{Binding Used}" Width="60" Foreground="{DynamicResource TextDimBrush}">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Used}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipShareOfEachOriginals}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTemplateColumn SortMemberPath="CoverSort" Width="75" ClipboardContentBinding="{Binding Cover}">
+                  <DataGridTemplateColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="CoverSort" Width="75" ClipboardContentBinding="{Binding Cover}">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.AllBusy}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipShareOfTheLast}"/>
                     </DataGridTemplateColumn.Header>
@@ -1586,17 +1587,17 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn SortMemberPath="RankSort" Binding="{Binding Rank}" Width="70" Foreground="{DynamicResource TextDimBrush}">
+                  <DataGridTextColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="RankSort" Binding="{Binding Rank}" Width="70" Foreground="{DynamicResource TextDimBrush}">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Rank}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipWhereThisSitsAmong}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="RecentSort" Binding="{Binding Recent}" Width="55" Foreground="{DynamicResource TextDimBrush}">
+                  <DataGridTextColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="RecentSort" Binding="{Binding Recent}" Width="55" Foreground="{DynamicResource TextDimBrush}">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.ColRecent30d}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipTheSameAllBusy}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTemplateColumn SortMemberPath="TrendSort" Width="70" ClipboardContentBinding="{Binding Trend}">
+                  <DataGridTemplateColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="TrendSort" Width="70" ClipboardContentBinding="{Binding Trend}">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Trend}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipWhetherTheRecentSqueeze}"/>
                     </DataGridTemplateColumn.Header>
@@ -1607,27 +1608,27 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn SortMemberPath="WithOneMoreSort" Binding="{Binding WithOneMore}" Width="85">
+                  <DataGridTextColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="WithOneMoreSort" Binding="{Binding WithOneMore}" Width="85">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.N1Print}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipWhatTheCeilingBecomes}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="WantedSort"  Binding="{Binding Wanted}"  Width="65">
+                  <DataGridTextColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="WantedSort"  Binding="{Binding Wanted}"  Width="65">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Queued}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipJobsForThisProduct}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="BlockedSort" Binding="{Binding Blocked}" Width="95">
+                  <DataGridTextColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="BlockedSort" Binding="{Binding Blocked}" Width="95">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.BlockedNow}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipJobsHeldUpBy}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTextColumn SortMemberPath="BlockingSort" Binding="{Binding Blocking}" Width="75">
+                  <DataGridTextColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="BlockingSort" Binding="{Binding Blocking}" Width="75">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Blocking}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipTasksWaitingOnWhat}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
-                  <DataGridTemplateColumn SortMemberPath="Verdict" Width="80" ClipboardContentBinding="{Binding Verdict}" CellStyleClasses="child">
+                  <DataGridTemplateColumn x:DataType="vm:PrintPressureRowVm" SortMemberPath="Verdict" Width="80" ClipboardContentBinding="{Binding Verdict}" CellStyleClasses="child">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Verdict}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipWhatTheRowAmounts2}"/>
                     </DataGridTemplateColumn.Header>
@@ -1643,7 +1644,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
                   <!-- Wraps, and the row grows to fit; see the Item Contention grid. -->
-                  <DataGridTemplateColumn Width="*" MinWidth="260"
+                  <DataGridTemplateColumn x:DataType="vm:PrintPressureRowVm" Width="*" MinWidth="260"
                                           CanUserSort="False" ClipboardContentBinding="{Binding Advice}" CellStyleClasses="child">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Suggestion}" Background="Transparent" ToolTip.Tip="{x:Static loc:WorklistText.TipWhatIsHappeningAnd2}"/>
@@ -1708,7 +1709,7 @@
                         Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
 
                 <DataGrid.Columns>
-                  <DataGridTemplateColumn Width="24" MinWidth="24"
+                  <DataGridTemplateColumn x:DataType="vm:HaulPressureRowVm" Width="24" MinWidth="24"
                                           CanUserSort="False" CanUserResize="False" ClipboardContentBinding="{Binding Glyph}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:HaulPressureRowVm">
@@ -1728,7 +1729,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
 
-                  <DataGridTemplateColumn SortMemberPath="Task" Width="250" ClipboardContentBinding="{Binding Task}" CellStyleClasses="child">
+                  <DataGridTemplateColumn x:DataType="vm:HaulPressureRowVm" SortMemberPath="Task" Width="250" ClipboardContentBinding="{Binding Task}" CellStyleClasses="child">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Job}" Background="Transparent"
                                  ToolTip.Tip="{x:Static loc:WorklistText.TipTheStoppedJobIt}"/>
@@ -1759,7 +1760,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
 
-                  <DataGridTemplateColumn SortMemberPath="Station" Width="230" ClipboardContentBinding="{Binding Station}">
+                  <DataGridTemplateColumn x:DataType="vm:HaulPressureRowVm" SortMemberPath="Station" Width="230" ClipboardContentBinding="{Binding Station}">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.WaitingAt}" Background="Transparent"
                                  ToolTip.Tip="{x:Static loc:WorklistText.TipWhereTheJobWould}"/>
@@ -1778,42 +1779,42 @@
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
 
-                  <DataGridTextColumn SortMemberPath="BlockingSort" Binding="{Binding Blocking}" Width="80">
+                  <DataGridTextColumn x:DataType="vm:HaulPressureRowVm" SortMemberPath="BlockingSort" Binding="{Binding Blocking}" Width="80">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Blocking}" Background="Transparent"
                                  ToolTip.Tip="{x:Static loc:WorklistText.TipJobsStoppedBehindThis}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
 
-                  <DataGridTextColumn SortMemberPath="ItemsSort" Binding="{Binding Items}" Width="65">
+                  <DataGridTextColumn x:DataType="vm:HaulPressureRowVm" SortMemberPath="ItemsSort" Binding="{Binding Items}" Width="65">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Items}" Background="Transparent"
                                  ToolTip.Tip="{x:Static loc:WorklistText.TipDistinctItemTypesThis}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
 
-                  <DataGridTextColumn SortMemberPath="VolumeSort" Binding="{Binding Volume}" Width="90">
+                  <DataGridTextColumn x:DataType="vm:HaulPressureRowVm" SortMemberPath="VolumeSort" Binding="{Binding Volume}" Width="90">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Volume}" Background="Transparent"
                                  ToolTip.Tip="{x:Static loc:WorklistText.TipCubicMetresThisJob}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
 
-                  <DataGridTextColumn SortMemberPath="SourcesSort" Binding="{Binding Sources}" Width="80">
+                  <DataGridTextColumn x:DataType="vm:HaulPressureRowVm" SortMemberPath="SourcesSort" Binding="{Binding Sources}" Width="80">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Stops}" Background="Transparent"
                                  ToolTip.Tip="{x:Static loc:WorklistText.TipStopsAHaulerWould}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
 
-                  <DataGridTextColumn SortMemberPath="HaulsSort" Binding="{Binding Hauls}" Width="70">
+                  <DataGridTextColumn x:DataType="vm:HaulPressureRowVm" SortMemberPath="HaulsSort" Binding="{Binding Hauls}" Width="70">
                     <DataGridTextColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Hauls}" Background="Transparent"
                                  ToolTip.Tip="{x:Static loc:WorklistText.TipHaulsAlreadyOnThe}"/>
                     </DataGridTextColumn.Header>
                   </DataGridTextColumn>
 
-                  <DataGridTemplateColumn SortMemberPath="Verdict" Width="120" ClipboardContentBinding="{Binding Verdict}" CellStyleClasses="child">
+                  <DataGridTemplateColumn x:DataType="vm:HaulPressureRowVm" SortMemberPath="Verdict" Width="120" ClipboardContentBinding="{Binding Verdict}" CellStyleClasses="child">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Verdict}" Background="Transparent"
                                  ToolTip.Tip="{x:Static loc:WorklistText.TipWhatTheRowAmounts2}"/>
@@ -1830,7 +1831,7 @@
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
 
-                  <DataGridTemplateColumn Width="*" MinWidth="260" CanUserSort="False" ClipboardContentBinding="{Binding Advice}" CellStyleClasses="child">
+                  <DataGridTemplateColumn x:DataType="vm:HaulPressureRowVm" Width="*" MinWidth="260" CanUserSort="False" ClipboardContentBinding="{Binding Advice}" CellStyleClasses="child">
                     <DataGridTemplateColumn.Header>
                       <TextBlock Text="{x:Static loc:WorklistText.Suggestion}" Background="Transparent"
                                  ToolTip.Tip="{x:Static loc:WorklistText.TipWhatIsHappeningAnd2}"/>
@@ -1920,22 +1921,22 @@
                   CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
                   Background="Transparent" HeadersVisibility="Column">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColItem}"   Binding="{Binding Item}"   Width="*" />
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColWhy}"    Binding="{Binding Source}" Width="120" />
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColStatus}" Binding="{Binding Status}" Width="90" />
+            <DataGridTextColumn x:DataType="vm:FinalProductJobVm" Header="{x:Static loc:WorklistText.ColItem}"   Binding="{Binding Item}"   Width="*" />
+            <DataGridTextColumn x:DataType="vm:FinalProductJobVm" Header="{x:Static loc:WorklistText.ColWhy}"    Binding="{Binding Source}" Width="120" />
+            <DataGridTextColumn x:DataType="vm:FinalProductJobVm" Header="{x:Static loc:WorklistText.ColStatus}" Binding="{Binding Status}" Width="90" />
             <!-- Sorted on the number: 9 does not outrank 50. -->
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColUnits}"  Binding="{Binding UnitsText}"
+            <DataGridTextColumn x:DataType="vm:FinalProductJobVm" Header="{x:Static loc:WorklistText.ColUnits}"  Binding="{Binding UnitsText}"
                                 SortMemberPath="Units" Width="90" CellStyleClasses="num" />
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColStarted}" Binding="{Binding StartedText}" Width="100" />
+            <DataGridTextColumn x:DataType="vm:FinalProductJobVm" Header="{x:Static loc:WorklistText.ColStarted}" Binding="{Binding StartedText}" Width="100" />
             <!-- ⚠️ Sorted on the tick count, not the text: the column shows a date, and two jobs
                  finishing on one day are not interchangeable. -->
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColCompleted}" Binding="{Binding CompletedText}"
+            <DataGridTextColumn x:DataType="vm:FinalProductJobVm" Header="{x:Static loc:WorklistText.ColCompleted}" Binding="{Binding CompletedText}"
                                 SortMemberPath="CompletedSort" Width="110" />
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColBuildCost}" Binding="{Binding BuildText}"
+            <DataGridTextColumn x:DataType="vm:FinalProductJobVm" Header="{x:Static loc:WorklistText.ColBuildCost}" Binding="{Binding BuildText}"
                                 SortMemberPath="BuildCost" Width="120" CellStyleClasses="num" />
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColMarketValue}" Binding="{Binding MarketText}"
+            <DataGridTextColumn x:DataType="vm:FinalProductJobVm" Header="{x:Static loc:WorklistText.ColMarketValue}" Binding="{Binding MarketText}"
                                 SortMemberPath="MarketValue" Width="120" CellStyleClasses="num" />
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColPotentialProfit}" Width="130"
+            <DataGridTemplateColumn x:DataType="vm:FinalProductJobVm" Header="{x:Static loc:WorklistText.ColPotentialProfit}" Width="130"
                                     SortMemberPath="PotentialProfit" CellStyleClasses="num" ClipboardContentBinding="{Binding ProfitText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:FinalProductJobVm">
@@ -1944,7 +1945,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColPotential}" Binding="{Binding ProfitPct}"
+            <DataGridTextColumn x:DataType="vm:FinalProductJobVm" Header="{x:Static loc:WorklistText.ColPotential}" Binding="{Binding ProfitPct}"
                                 SortMemberPath="ProfitPctRaw" Width="90" CellStyleClasses="num" />
           </DataGrid.Columns>
         </DataGrid>
@@ -2043,8 +2044,7 @@
                    Margin="0 0 0 10"
                    Text="{x:Static loc:WorklistText.WhereShortfallsAreBoughtNote}"/>
 
-        <StackPanel Grid.Row="1" Spacing="4" HorizontalAlignment="Left" Margin="0 0 0 4"
-                    x:CompileBindings="False">
+        <StackPanel Grid.Row="1" Spacing="4" HorizontalAlignment="Left" Margin="0 0 0 4">
           <TextBlock Text="{x:Static loc:WorklistText.BuyShortfallsAt}" Classes="fieldLabel"/>
           <!-- The list and the box name each station as the screen does (ValueMemberBinding); a
                pick saves the result's English, and nothing reads the box's text back. So do the
@@ -2052,7 +2052,7 @@
           <AutoCompleteBox Width="260"
                            Text="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.BuyLocationText}"
                            SelectedItem="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.SelectedBuyLocation}"
-                           ValueMemberBinding="{Binding DisplayName}"
+                           ValueMemberBinding="{Binding DisplayName, DataType=svc:SdeStationResult}"
                            AsyncPopulator="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).IndustryVm.LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
@@ -2088,10 +2088,10 @@
           <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:WorklistText.StationOrStructure}" Classes="fieldLabel"/>
           <TextBlock Grid.Row="0" Grid.Column="1" Text="{x:Static loc:WorklistText.Character}"           Classes="fieldLabel"/>
           <TextBlock Grid.Row="0" Grid.Column="2" Text="{x:Static loc:WorklistText.Note}"                Classes="fieldLabel"/>
-          <AutoCompleteBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" x:CompileBindings="False"
+          <AutoCompleteBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0"
                            Text="{Binding LocationText}"
                            SelectedItem="{Binding SelectedLocation}"
-                           ValueMemberBinding="{Binding DisplayName}"
+                           ValueMemberBinding="{Binding DisplayName, DataType=svc:SdeStationResult}"
                            AsyncPopulator="{Binding LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
@@ -2113,12 +2113,12 @@
                   IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColLocation}" Binding="{Binding LocationName}" FontSize="10" Width="*"
+            <DataGridTextColumn x:DataType="vm:MarketAltRow" Header="{x:Static loc:WorklistText.ColLocation}" Binding="{Binding LocationName}" FontSize="10" Width="*"
                                 IsReadOnly="True"/>
 
             <!-- Character and note edit in place and save on change. The station does not: it is
                  the row's identity, and repointing it is what the form above is for. -->
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColCharacter}" Width="200" SortMemberPath="CharacterName" IsReadOnly="True" ClipboardContentBinding="{Binding CharacterName}">
+            <DataGridTemplateColumn x:DataType="vm:MarketAltRow" Header="{x:Static loc:WorklistText.ColCharacter}" Width="200" SortMemberPath="CharacterName" IsReadOnly="True" ClipboardContentBinding="{Binding CharacterName}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:MarketAltRow">
                   <ComboBox ItemsSource="{Binding CharacterOptions}"
@@ -2129,7 +2129,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColNote}" Width="220" SortMemberPath="Note" IsReadOnly="True" ClipboardContentBinding="{Binding Note}">
+            <DataGridTemplateColumn x:DataType="vm:MarketAltRow" Header="{x:Static loc:WorklistText.ColNote}" Width="220" SortMemberPath="Note" IsReadOnly="True" ClipboardContentBinding="{Binding Note}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:MarketAltRow">
                   <TextBox Text="{Binding Note, Mode=TwoWay}" Watermark="{x:Static loc:WorklistText.HintOptional}"
@@ -2180,10 +2180,10 @@
           <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" FontSize="11"
                     ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}"
                     PlaceholderText="{x:Static loc:WorklistText.HintPickAGroup}" HorizontalAlignment="Stretch"/>
-          <AutoCompleteBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" Classes="selectall" x:CompileBindings="False"
+          <AutoCompleteBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" Classes="selectall"
                            Text="{Binding LocationText}"
                            SelectedItem="{Binding SelectedLocation}"
-                           ValueMemberBinding="{Binding DisplayName}"
+                           ValueMemberBinding="{Binding DisplayName, DataType=svc:SdeStationResult}"
                            AsyncPopulator="{Binding LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
@@ -2220,7 +2220,7 @@
           <!-- Editable in place. Each cell is a live control rather than a click-to-edit one, so a
                rule can be corrected where it is read, and every change saves immediately. -->
           <DataGrid.Columns>
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColGroup}" Width="200" SortMemberPath="GroupName" IsReadOnly="True" ClipboardContentBinding="{Binding GroupName}">
+            <DataGridTemplateColumn x:DataType="vm:InvRuleRow" Header="{x:Static loc:WorklistText.ColGroup}" Width="200" SortMemberPath="GroupName" IsReadOnly="True" ClipboardContentBinding="{Binding GroupName}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:InvRuleRow">
                   <ComboBox ItemsSource="{Binding GroupOptions}"
@@ -2231,7 +2231,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColAction}" Width="80" SortMemberPath="Action" IsReadOnly="True" ClipboardContentBinding="{Binding Action}">
+            <DataGridTemplateColumn x:DataType="vm:InvRuleRow" Header="{x:Static loc:WorklistText.ColAction}" Width="80" SortMemberPath="Action" IsReadOnly="True" ClipboardContentBinding="{Binding Action}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:InvRuleRow">
                   <ComboBox ItemsSource="{Binding ActionOptions}"
@@ -2243,7 +2243,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColTriggerBelow}" Width="110" SortMemberPath="Threshold" IsReadOnly="True" ClipboardContentBinding="{Binding Threshold, Converter={StaticResource PctConv}}">
+            <DataGridTemplateColumn x:DataType="vm:InvRuleRow" Header="{x:Static loc:WorklistText.ColTriggerBelow}" Width="110" SortMemberPath="Threshold" IsReadOnly="True" ClipboardContentBinding="{Binding Threshold, Converter={StaticResource PctConv}}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:InvRuleRow">
                   <NumericUpDown Value="{Binding Threshold, Mode=TwoWay, Converter={StaticResource PctConv}}"
@@ -2256,7 +2256,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColFillTo}" Width="100" SortMemberPath="Fill" IsReadOnly="True" ClipboardContentBinding="{Binding Fill, Converter={StaticResource PctConv}}">
+            <DataGridTemplateColumn x:DataType="vm:InvRuleRow" Header="{x:Static loc:WorklistText.ColFillTo}" Width="100" SortMemberPath="Fill" IsReadOnly="True" ClipboardContentBinding="{Binding Fill, Converter={StaticResource PctConv}}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:InvRuleRow">
                   <NumericUpDown Value="{Binding Fill, Mode=TwoWay, Converter={StaticResource PctConv}}"
@@ -2273,7 +2273,7 @@
                  next thing can be built. Work that unblocks a final product outranks work that
                  only refills a buffer, and nothing in the data can tell them apart: the answer
                  is per operation, hulls here and rigs or modules elsewhere. -->
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColFinal}" Width="60" SortMemberPath="IsFinal"
+            <DataGridTemplateColumn x:DataType="vm:InvRuleRow" Header="{x:Static loc:WorklistText.ColFinal}" Width="60" SortMemberPath="IsFinal"
                                     IsReadOnly="False" ClipboardContentBinding="{Binding IsFinal}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:InvRuleRow">
@@ -2293,7 +2293,7 @@
                  while the cell is actually being edited removes the problem at the source.
                  Shown, sorted and copied as the screen names the station (LocationShown); the rule
                  saves LocationName, the English. -->
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColLocation}" Width="*" SortMemberPath="LocationShown" IsReadOnly="False" ClipboardContentBinding="{Binding LocationShown}">
+            <DataGridTemplateColumn x:DataType="vm:InvRuleRow" Header="{x:Static loc:WorklistText.ColLocation}" Width="*" SortMemberPath="LocationShown" IsReadOnly="False" ClipboardContentBinding="{Binding LocationShown}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:InvRuleRow">
                   <Panel>
@@ -2309,9 +2309,9 @@
                 <DataTemplate x:DataType="vm:InvRuleRow">
                   <Panel>
                     <!-- No Text binding at all, so nothing can be mistaken for typing. -->
-                    <AutoCompleteBox x:CompileBindings="False" IsVisible="{Binding NeedsLocation}"
+                    <AutoCompleteBox IsVisible="{Binding NeedsLocation}"
                                      SelectedItem="{Binding PickedLocation, Mode=TwoWay}"
-                                     ValueMemberBinding="{Binding DisplayName}"
+                                     ValueMemberBinding="{Binding DisplayName, DataType=svc:SdeStationResult}"
                                      AsyncPopulator="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).RulesVm.LocationPopulator}"
                                      FilterMode="None" MinimumPrefixLength="2"
                                      MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
@@ -2324,9 +2324,9 @@
               </DataGridTemplateColumn.CellEditingTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColCharacter}" Binding="{Binding AltText}" FontSize="10" Width="160"
+            <DataGridTextColumn x:DataType="vm:InvRuleRow" Header="{x:Static loc:WorklistText.ColCharacter}" Binding="{Binding AltText}" FontSize="10" Width="160"
                                 IsReadOnly="True"/>
-            <DataGridTemplateColumn Header="" Width="80">
+            <DataGridTemplateColumn x:DataType="vm:InvRuleRow" Header="" Width="80">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:InvRuleRow">
                   <Button Content="{x:Static loc:WorklistText.Remove}"
@@ -2356,10 +2356,10 @@
           <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" FontSize="11"
                     ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}"
                     PlaceholderText="{x:Static loc:WorklistText.HintGroup}" HorizontalAlignment="Stretch"/>
-          <AutoCompleteBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" Classes="selectall" x:CompileBindings="False"
+          <AutoCompleteBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" Classes="selectall"
                            Text="{Binding LocationText}"
                            SelectedItem="{Binding SelectedLocation}"
-                           ValueMemberBinding="{Binding DisplayName}"
+                           ValueMemberBinding="{Binding DisplayName, DataType=svc:SdeStationResult}"
                            AsyncPopulator="{Binding LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
@@ -2396,7 +2396,7 @@
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
           <!-- Editable in place, saving on change, as on the Inventory Rules tab. -->
           <DataGrid.Columns>
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColInventoryGroup}" Width="240" SortMemberPath="GroupName" IsReadOnly="True" ClipboardContentBinding="{Binding GroupName}">
+            <DataGridTemplateColumn x:DataType="vm:StationLevelRow" Header="{x:Static loc:WorklistText.ColInventoryGroup}" Width="240" SortMemberPath="GroupName" IsReadOnly="True" ClipboardContentBinding="{Binding GroupName}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StationLevelRow">
                   <ComboBox ItemsSource="{Binding GroupOptions}"
@@ -2409,7 +2409,7 @@
 
             <!-- Click-to-edit, as on the Inventory Rules tab and for the same reason. Shown, sorted
                  and copied as the screen names the station; the level saves the English. -->
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColStation}" Width="*" SortMemberPath="LocationShown" IsReadOnly="False" ClipboardContentBinding="{Binding LocationShown}">
+            <DataGridTemplateColumn x:DataType="vm:StationLevelRow" Header="{x:Static loc:WorklistText.ColStation}" Width="*" SortMemberPath="LocationShown" IsReadOnly="False" ClipboardContentBinding="{Binding LocationShown}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StationLevelRow">
                   <TextBlock Text="{Binding LocationShown}" FontSize="10" Foreground="{DynamicResource TextPrimaryBrush}"
@@ -2419,9 +2419,9 @@
               </DataGridTemplateColumn.CellTemplate>
               <DataGridTemplateColumn.CellEditingTemplate>
                 <DataTemplate x:DataType="vm:StationLevelRow">
-                  <AutoCompleteBox x:CompileBindings="False"
+                  <AutoCompleteBox
                                    SelectedItem="{Binding PickedLocation, Mode=TwoWay}"
-                                   ValueMemberBinding="{Binding DisplayName}"
+                                   ValueMemberBinding="{Binding DisplayName, DataType=svc:SdeStationResult}"
                                    AsyncPopulator="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).StationLevelsVm.LocationPopulator}"
                                    FilterMode="None" MinimumPrefixLength="2"
                                    MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
@@ -2431,7 +2431,7 @@
               </DataGridTemplateColumn.CellEditingTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColAcceptsSurplus}" Width="120" SortMemberPath="AcceptsSurplus" IsReadOnly="True" ClipboardContentBinding="{Binding AcceptsSurplus}">
+            <DataGridTemplateColumn x:DataType="vm:StationLevelRow" Header="{x:Static loc:WorklistText.ColAcceptsSurplus}" Width="120" SortMemberPath="AcceptsSurplus" IsReadOnly="True" ClipboardContentBinding="{Binding AcceptsSurplus}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StationLevelRow">
                   <CheckBox IsChecked="{Binding AcceptsSurplus, Mode=TwoWay}"
@@ -2440,7 +2440,7 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTemplateColumn Header="" Width="80">
+            <DataGridTemplateColumn x:DataType="vm:StationLevelRow" Header="" Width="80">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:StationLevelRow">
                   <Button Content="{x:Static loc:WorklistText.Remove}"
@@ -2486,10 +2486,10 @@
           <ComboBox Grid.Row="1" Grid.Column="0" Margin="0 0 8 0" FontSize="11"
                     ItemsSource="{Binding Groups}" SelectedItem="{Binding SelectedGroup}"
                     PlaceholderText="{x:Static loc:WorklistText.HintGroup}" HorizontalAlignment="Stretch"/>
-          <AutoCompleteBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" Classes="selectall" x:CompileBindings="False"
+          <AutoCompleteBox Grid.Row="1" Grid.Column="1" Margin="0 0 8 0" Classes="selectall"
                            Text="{Binding LocationText}"
                            SelectedItem="{Binding SelectedLocation}"
-                           ValueMemberBinding="{Binding DisplayName}"
+                           ValueMemberBinding="{Binding DisplayName, DataType=svc:SdeStationResult}"
                            AsyncPopulator="{Binding LocationPopulator}"
                            FilterMode="None" MinimumPrefixLength="2"
                            MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
@@ -2526,18 +2526,18 @@
                   IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
           <DataGrid.Columns>
-            <DataGridTemplateColumn Header="{x:Static loc:WorklistText.CharacterLevelColOn}" Width="50" SortMemberPath="Enabled" ClipboardContentBinding="{Binding Enabled}">
+            <DataGridTemplateColumn x:DataType="vm:CharacterLevelRow" Header="{x:Static loc:WorklistText.CharacterLevelColOn}" Width="50" SortMemberPath="Enabled" ClipboardContentBinding="{Binding Enabled}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:CharacterLevelRow">
                   <CheckBox IsChecked="{Binding Enabled, Mode=TwoWay}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColCharacter}" Width="180" Binding="{Binding CharacterName}"/>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColStation}" Width="*" Binding="{Binding LocationShown}"/>
-            <DataGridTextColumn Header="{x:Static loc:WorklistText.ColInventoryGroup}" Width="220" Binding="{Binding GroupName}"/>
-            <DataGridTextColumn Header="" Width="220" Binding="{Binding Note}" Foreground="{DynamicResource TextFaintBrush}"/>
-            <DataGridTemplateColumn Header="" Width="80">
+            <DataGridTextColumn x:DataType="vm:CharacterLevelRow" Header="{x:Static loc:WorklistText.ColCharacter}" Width="180" Binding="{Binding CharacterName}"/>
+            <DataGridTextColumn x:DataType="vm:CharacterLevelRow" Header="{x:Static loc:WorklistText.ColStation}" Width="*" Binding="{Binding LocationShown}"/>
+            <DataGridTextColumn x:DataType="vm:CharacterLevelRow" Header="{x:Static loc:WorklistText.ColInventoryGroup}" Width="220" Binding="{Binding GroupName}"/>
+            <DataGridTextColumn x:DataType="vm:CharacterLevelRow" Header="" Width="220" Binding="{Binding Note}" Foreground="{DynamicResource TextFaintBrush}"/>
+            <DataGridTemplateColumn x:DataType="vm:CharacterLevelRow" Header="" Width="80">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:CharacterLevelRow">
                   <Button Content="{x:Static loc:WorklistText.Remove}"
@@ -2868,10 +2868,10 @@
           <TextBlock Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="2" Margin="0 10 0 0"
                      Text="{x:Static loc:WorklistText.AlsoCountTheseStations}" Classes="fieldLabel"/>
           <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="2" Orientation="Horizontal" Spacing="6">
-            <AutoCompleteBox Width="290" x:CompileBindings="False"
+            <AutoCompleteBox Width="290"
                              Text="{Binding ExtraStationText}"
                              SelectedItem="{Binding SelectedExtraStation}"
-                             ValueMemberBinding="{Binding DisplayName}"
+                             ValueMemberBinding="{Binding DisplayName, DataType=svc:SdeStationResult}"
                              AsyncPopulator="{Binding LocationPopulator}"
                              FilterMode="None" MinimumPrefixLength="2"
                              MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
@@ -2904,7 +2904,7 @@
              industry settings. -->
         <TextBlock Text="{x:Static loc:WorklistText.CorpProjects}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}"/>
 
-        <StackPanel Spacing="6" x:CompileBindings="False"
+        <StackPanel Spacing="6"
                     DataContext="{Binding $parent[UserControl].((vm:WorklistViewModel)DataContext).CorpAltsVm}">
           <TextBlock FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
                      Text="{x:Static loc:WorklistText.StandingProjectsAreDefinedNote}"/>
@@ -2932,11 +2932,11 @@
                     IsReadOnly="True" AutoGenerateColumns="False" FontSize="10"
                     Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent">
             <DataGrid.Columns>
-              <DataGridTextColumn Header="{x:Static loc:WorklistText.ColCorporation}" Binding="{Binding CorporationName}" FontSize="10" Width="*"
+              <DataGridTextColumn x:DataType="vm:CorpAltRow" Header="{x:Static loc:WorklistText.ColCorporation}" Binding="{Binding CorporationName}" FontSize="10" Width="*"
                                   IsReadOnly="True"/>
 
               <!-- Character and note edit in place and save on change, as on Market. -->
-              <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColCharacter}" Width="200" SortMemberPath="CharacterName" IsReadOnly="True" ClipboardContentBinding="{Binding CharacterName}">
+              <DataGridTemplateColumn x:DataType="vm:CorpAltRow" Header="{x:Static loc:WorklistText.ColCharacter}" Width="200" SortMemberPath="CharacterName" IsReadOnly="True" ClipboardContentBinding="{Binding CharacterName}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:CorpAltRow">
                     <ComboBox ItemsSource="{Binding CharacterOptions}"
@@ -2947,7 +2947,7 @@
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
 
-              <DataGridTemplateColumn Header="{x:Static loc:WorklistText.ColNote}" Width="220" SortMemberPath="Note" IsReadOnly="True" ClipboardContentBinding="{Binding Note}">
+              <DataGridTemplateColumn x:DataType="vm:CorpAltRow" Header="{x:Static loc:WorklistText.ColNote}" Width="220" SortMemberPath="Note" IsReadOnly="True" ClipboardContentBinding="{Binding Note}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:CorpAltRow">
                     <TextBox Text="{Binding Note, Mode=TwoWay}" Watermark="{x:Static loc:WorklistText.HintOptional}"
@@ -2956,7 +2956,7 @@
                   </DataTemplate>
                 </DataGridTemplateColumn.CellTemplate>
               </DataGridTemplateColumn>
-              <DataGridTemplateColumn Header="" Width="80">
+              <DataGridTemplateColumn x:DataType="vm:CorpAltRow" Header="" Width="80">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="vm:CorpAltRow">
                     <Button Content="{x:Static loc:WorklistText.Remove}"

@@ -41,7 +41,7 @@
                                  ToolTip.Tip="{Binding SecurityTip}"
                                  Foreground="{Binding SecurityColor}" />
                       <!-- The system name opens that system on the Universe map. -->
-                      <Button Grid.Column="1" Command="{Binding $parent[UserControl].DataContext.OpenSystemMapCommand}"
+                      <Button Grid.Column="1" Command="{Binding $parent[UserControl].((vm:IOpensSystemMap)DataContext).OpenSystemMapCommand}"
                               CommandParameter="{Binding SystemId}"
                               Background="Transparent" BorderThickness="0" Padding="0"
                               HorizontalContentAlignment="Left" Cursor="Hand"

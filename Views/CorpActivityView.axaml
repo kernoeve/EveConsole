@@ -148,7 +148,7 @@
                   </Style>
                 </DataGrid.Styles>
                 <DataGrid.Columns>
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColCharacter}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
+                  <DataGridTemplateColumn x:DataType="vm:Activity24hPlayerRowVm" Header="{x:Static loc:CorpText.ColCharacter}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:Activity24hPlayerRowVm">
                         <Panel>
@@ -163,7 +163,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColValue}"     Binding="{Binding ValueText}" SortMemberPath="ValueRaw" Width="90"  />
+                  <DataGridTextColumn x:DataType="vm:Activity24hPlayerRowVm" Header="{x:Static loc:CorpText.ColValue}"     Binding="{Binding ValueText}" SortMemberPath="ValueRaw" Width="90"  />
                 </DataGrid.Columns>
               </DataGrid>
             </Grid>
@@ -191,7 +191,7 @@
                   </Style>
                 </DataGrid.Styles>
                 <DataGrid.Columns>
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColCharacter}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
+                  <DataGridTemplateColumn x:DataType="vm:Activity24hPlayerRowVm" Header="{x:Static loc:CorpText.ColCharacter}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:Activity24hPlayerRowVm">
                         <Panel>
@@ -206,7 +206,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColValue}"     Binding="{Binding ValueText}" SortMemberPath="ValueRaw" Width="90"  />
+                  <DataGridTextColumn x:DataType="vm:Activity24hPlayerRowVm" Header="{x:Static loc:CorpText.ColValue}"     Binding="{Binding ValueText}" SortMemberPath="ValueRaw" Width="90"  />
                 </DataGrid.Columns>
               </DataGrid>
             </Grid>
@@ -234,7 +234,7 @@
                   </Style>
                 </DataGrid.Styles>
                 <DataGrid.Columns>
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColCharacter}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
+                  <DataGridTemplateColumn x:DataType="vm:Activity24hPlayerRowVm" Header="{x:Static loc:CorpText.ColCharacter}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:Activity24hPlayerRowVm">
                         <Panel>
@@ -249,7 +249,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColValue}"     Binding="{Binding ValueText}" SortMemberPath="ValueRaw" Width="90"  />
+                  <DataGridTextColumn x:DataType="vm:Activity24hPlayerRowVm" Header="{x:Static loc:CorpText.ColValue}"     Binding="{Binding ValueText}" SortMemberPath="ValueRaw" Width="90"  />
                 </DataGrid.Columns>
               </DataGrid>
             </Grid>
@@ -650,10 +650,10 @@
                   <!-- Binds the text, sorts the instant: two string columns could not be put in
                        chronological order, because the time sorted 23:59 above 00:01
                        whatever the day. -->
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColDateTime}" Binding="{Binding WhenText}"
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColDateTime}" Binding="{Binding WhenText}"
                                       SortMemberPath="When" Width="150" />
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColType}"   Binding="{Binding TypeName}"   Width="160" />
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColType}"   Binding="{Binding TypeName}"   Width="160" />
+                  <DataGridTemplateColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:WalletDetailRowVm">
                         <Panel>
@@ -668,8 +668,8 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColAmount}" Binding="{Binding AmountText}" SortMemberPath="AmountRaw" Width="110" />
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColReason}" Binding="{Binding ReasonText}" Width="*" />
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColAmount}" Binding="{Binding AmountText}" SortMemberPath="AmountRaw" Width="110" />
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColReason}" Binding="{Binding ReasonText}" Width="*" />
                 </DataGrid.Columns>
               </DataGrid>
               </Grid>
@@ -781,10 +781,10 @@
                   <!-- Binds the text, sorts the instant: two string columns could not be put in
                        chronological order, because the time sorted 23:59 above 00:01
                        whatever the day. -->
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColDateTime}" Binding="{Binding WhenText}"
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColDateTime}" Binding="{Binding WhenText}"
                                       SortMemberPath="When" Width="150" />
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColType}"   Binding="{Binding TypeName}"   Width="160" />
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColType}"   Binding="{Binding TypeName}"   Width="160" />
+                  <DataGridTemplateColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:WalletDetailRowVm">
                         <Panel>
@@ -799,8 +799,8 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColAmount}" Binding="{Binding AmountText}" SortMemberPath="AmountRaw" Width="110" />
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColReason}" Binding="{Binding ReasonText}" Width="*" />
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColAmount}" Binding="{Binding AmountText}" SortMemberPath="AmountRaw" Width="110" />
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColReason}" Binding="{Binding ReasonText}" Width="*" />
                 </DataGrid.Columns>
               </DataGrid>
               </Grid>
@@ -861,8 +861,8 @@
                     </Style>
                   </DataGrid.Styles>
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="#"      Binding="{Binding Rank}"   Width="40"  />
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
+                    <DataGridTextColumn x:DataType="vm:TaxPayerRowVm" Header="#"      Binding="{Binding Rank}"   Width="40"  />
+                  <DataGridTemplateColumn x:DataType="vm:TaxPayerRowVm" Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:TaxPayerRowVm">
                         <Panel>
@@ -877,7 +877,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColAmount}" Binding="{Binding Amount}" SortMemberPath="AmountRaw" Width="110" />
+                    <DataGridTextColumn x:DataType="vm:TaxPayerRowVm" Header="{x:Static loc:CorpText.ColAmount}" Binding="{Binding Amount}" SortMemberPath="AmountRaw" Width="110" />
                   </DataGrid.Columns>
                 </DataGrid>
                 <Border Grid.Row="1" Background="{DynamicResource SurfacePanelBrush}" Padding="10 6 10 4"
@@ -908,10 +908,10 @@
                   <!-- Binds the text, sorts the instant: two string columns could not be put in
                        chronological order, because the time sorted 23:59 above 00:01
                        whatever the day. -->
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColDateTime}" Binding="{Binding WhenText}"
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColDateTime}" Binding="{Binding WhenText}"
                                       SortMemberPath="When" Width="150" />
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColType}"   Binding="{Binding TypeName}"   Width="160" />
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColType}"   Binding="{Binding TypeName}"   Width="160" />
+                  <DataGridTemplateColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:WalletDetailRowVm">
                         <Panel>
@@ -926,8 +926,8 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColAmount}" Binding="{Binding AmountText}" SortMemberPath="AmountRaw" Width="110" />
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColReason}" Binding="{Binding ReasonText}" Width="*" />
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColAmount}" Binding="{Binding AmountText}" SortMemberPath="AmountRaw" Width="110" />
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColReason}" Binding="{Binding ReasonText}" Width="*" />
                 </DataGrid.Columns>
               </DataGrid>
             </TabItem>
@@ -987,8 +987,8 @@
                     </Style>
                   </DataGrid.Styles>
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="#"      Binding="{Binding Rank}"   Width="40"  />
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
+                    <DataGridTextColumn x:DataType="vm:TaxPayerRowVm" Header="#"      Binding="{Binding Rank}"   Width="40"  />
+                  <DataGridTemplateColumn x:DataType="vm:TaxPayerRowVm" Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:TaxPayerRowVm">
                         <Panel>
@@ -1003,7 +1003,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColAmount}" Binding="{Binding Amount}" SortMemberPath="AmountRaw" Width="110" />
+                    <DataGridTextColumn x:DataType="vm:TaxPayerRowVm" Header="{x:Static loc:CorpText.ColAmount}" Binding="{Binding Amount}" SortMemberPath="AmountRaw" Width="110" />
                   </DataGrid.Columns>
                 </DataGrid>
                 <Border Grid.Row="1" Background="{DynamicResource SurfacePanelBrush}" Padding="10 6 10 4"
@@ -1034,10 +1034,10 @@
                   <!-- Binds the text, sorts the instant: two string columns could not be put in
                        chronological order, because the time sorted 23:59 above 00:01
                        whatever the day. -->
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColDateTime}" Binding="{Binding WhenText}"
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColDateTime}" Binding="{Binding WhenText}"
                                       SortMemberPath="When" Width="150" />
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColType}"   Binding="{Binding TypeName}"   Width="160" />
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColType}"   Binding="{Binding TypeName}"   Width="160" />
+                  <DataGridTemplateColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:WalletDetailRowVm">
                         <Panel>
@@ -1052,8 +1052,8 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColAmount}" Binding="{Binding AmountText}" SortMemberPath="AmountRaw" Width="110" />
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColReason}" Binding="{Binding ReasonText}" Width="*" />
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColAmount}" Binding="{Binding AmountText}" SortMemberPath="AmountRaw" Width="110" />
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColReason}" Binding="{Binding ReasonText}" Width="*" />
                 </DataGrid.Columns>
               </DataGrid>
             </TabItem>
@@ -1113,8 +1113,8 @@
                     </Style>
                   </DataGrid.Styles>
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="#"       Binding="{Binding Rank}"   Width="40"  />
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
+                    <DataGridTextColumn x:DataType="vm:TaxPayerRowVm" Header="#"       Binding="{Binding Rank}"   Width="40"  />
+                  <DataGridTemplateColumn x:DataType="vm:TaxPayerRowVm" Header="{x:Static loc:CorpText.ColName}" SortMemberPath="Name" Width="*" ClipboardContentBinding="{Binding Name}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:TaxPayerRowVm">
                         <Panel>
@@ -1129,7 +1129,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColDonated}" Binding="{Binding Amount}" SortMemberPath="AmountRaw" Width="110" />
+                    <DataGridTextColumn x:DataType="vm:TaxPayerRowVm" Header="{x:Static loc:CorpText.ColDonated}" Binding="{Binding Amount}" SortMemberPath="AmountRaw" Width="110" />
                   </DataGrid.Columns>
                 </DataGrid>
                 <Border Grid.Row="1" Background="{DynamicResource SurfacePanelBrush}" Padding="10 6 10 4"
@@ -1160,10 +1160,10 @@
                   <!-- Binds the text, sorts the instant: two string columns could not be put in
                        chronological order, because the time sorted 23:59 above 00:01
                        whatever the day. -->
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColDateTime}" Binding="{Binding WhenText}"
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColDateTime}" Binding="{Binding WhenText}"
                                       SortMemberPath="When" Width="150" />
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColType}"    Binding="{Binding TypeName}"   Width="120" />
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColDonor}" SortMemberPath="Name" Width="160" ClipboardContentBinding="{Binding Name}">
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColType}"    Binding="{Binding TypeName}"   Width="120" />
+                  <DataGridTemplateColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColDonor}" SortMemberPath="Name" Width="160" ClipboardContentBinding="{Binding Name}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:WalletDetailRowVm">
                         <Panel>
@@ -1178,8 +1178,8 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColAmount}"  Binding="{Binding AmountText}" SortMemberPath="AmountRaw" Width="110" />
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColReason}"  Binding="{Binding ReasonText}" Width="*"   />
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColAmount}"  Binding="{Binding AmountText}" SortMemberPath="AmountRaw" Width="110" />
+                  <DataGridTextColumn x:DataType="vm:WalletDetailRowVm" Header="{x:Static loc:CorpText.ColReason}"  Binding="{Binding ReasonText}" Width="*"   />
                 </DataGrid.Columns>
               </DataGrid>
             </TabItem>
@@ -1243,8 +1243,8 @@
                     </Style>
                   </DataGrid.Styles>
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColDate}"               Binding="{Binding Date}"                  Width="90"  />
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColCharacter}" SortMemberPath="CharacterName" Width="140" ClipboardContentBinding="{Binding CharacterName}">
+                    <DataGridTextColumn x:DataType="vm:MiningLedgerRowVm" Header="{x:Static loc:CorpText.ColDate}"               Binding="{Binding Date}"                  Width="90"  />
+                  <DataGridTemplateColumn x:DataType="vm:MiningLedgerRowVm" Header="{x:Static loc:CorpText.ColCharacter}" SortMemberPath="CharacterName" Width="140" ClipboardContentBinding="{Binding CharacterName}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:MiningLedgerRowVm">
                         <Panel>
@@ -1259,7 +1259,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColOreType}" SortMemberPath="TypeName" Width="*" ClipboardContentBinding="{Binding TypeName}">
+                  <DataGridTemplateColumn x:DataType="vm:MiningLedgerRowVm" Header="{x:Static loc:CorpText.ColOreType}" SortMemberPath="TypeName" Width="*" ClipboardContentBinding="{Binding TypeName}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:MiningLedgerRowVm">
                         <Panel>
@@ -1274,8 +1274,8 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColQuantity}"           Binding="{Binding QuantityText}"          Width="100" SortMemberPath="Quantity" />
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColReprocessedValue}"  Binding="{Binding ReprocessedValueText}"  Width="130" SortMemberPath="ReprocessedValue" />
+                    <DataGridTextColumn x:DataType="vm:MiningLedgerRowVm" Header="{x:Static loc:CorpText.ColQuantity}"           Binding="{Binding QuantityText}"          Width="100" SortMemberPath="Quantity" />
+                    <DataGridTextColumn x:DataType="vm:MiningLedgerRowVm" Header="{x:Static loc:CorpText.ColReprocessedValue}"  Binding="{Binding ReprocessedValueText}"  Width="130" SortMemberPath="ReprocessedValue" />
                   </DataGrid.Columns>
                 </DataGrid>
               </Grid>
@@ -1296,8 +1296,8 @@
                   </Style>
                 </DataGrid.Styles>
                 <DataGrid.Columns>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColDate}"               Binding="{Binding Date}"                  Width="90"  />
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColCharacter}" SortMemberPath="CharacterName" Width="140" ClipboardContentBinding="{Binding CharacterName}">
+                  <DataGridTextColumn x:DataType="vm:MiningLedgerRowVm" Header="{x:Static loc:CorpText.ColDate}"               Binding="{Binding Date}"                  Width="90"  />
+                  <DataGridTemplateColumn x:DataType="vm:MiningLedgerRowVm" Header="{x:Static loc:CorpText.ColCharacter}" SortMemberPath="CharacterName" Width="140" ClipboardContentBinding="{Binding CharacterName}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:MiningLedgerRowVm">
                         <Panel>
@@ -1312,7 +1312,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColOreType}" SortMemberPath="TypeName" Width="*" ClipboardContentBinding="{Binding TypeName}">
+                  <DataGridTemplateColumn x:DataType="vm:MiningLedgerRowVm" Header="{x:Static loc:CorpText.ColOreType}" SortMemberPath="TypeName" Width="*" ClipboardContentBinding="{Binding TypeName}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:MiningLedgerRowVm">
                         <Panel>
@@ -1327,8 +1327,8 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColQuantity}"           Binding="{Binding QuantityText}"          Width="100" SortMemberPath="Quantity" />
-                  <DataGridTextColumn Header="{x:Static loc:CorpText.ColReprocessedValue}"  Binding="{Binding ReprocessedValueText}"  Width="130" SortMemberPath="ReprocessedValue" />
+                  <DataGridTextColumn x:DataType="vm:MiningLedgerRowVm" Header="{x:Static loc:CorpText.ColQuantity}"           Binding="{Binding QuantityText}"          Width="100" SortMemberPath="Quantity" />
+                  <DataGridTextColumn x:DataType="vm:MiningLedgerRowVm" Header="{x:Static loc:CorpText.ColReprocessedValue}"  Binding="{Binding ReprocessedValueText}"  Width="130" SortMemberPath="ReprocessedValue" />
                 </DataGrid.Columns>
               </DataGrid>
             </TabItem>
@@ -1389,7 +1389,7 @@
                     </Style>
                   </DataGrid.Styles>
                   <DataGrid.Columns>
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColCharacter}" SortMemberPath="CharacterName" Width="*" ClipboardContentBinding="{Binding CharacterName}">
+                  <DataGridTemplateColumn x:DataType="vm:CorpKillCharRowVm" Header="{x:Static loc:CorpText.ColCharacter}" SortMemberPath="CharacterName" Width="*" ClipboardContentBinding="{Binding CharacterName}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:CorpKillCharRowVm">
                         <Panel>
@@ -1404,8 +1404,8 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColKills}"     Binding="{Binding KillsText}"     SortMemberPath="KillsRaw"  Width="80" />
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColLosses}"    Binding="{Binding LossesText}"    SortMemberPath="LossesRaw" Width="80" />
+                    <DataGridTextColumn x:DataType="vm:CorpKillCharRowVm" Header="{x:Static loc:CorpText.ColKills}"     Binding="{Binding KillsText}"     SortMemberPath="KillsRaw"  Width="80" />
+                    <DataGridTextColumn x:DataType="vm:CorpKillCharRowVm" Header="{x:Static loc:CorpText.ColLosses}"    Binding="{Binding LossesText}"    SortMemberPath="LossesRaw" Width="80" />
                   </DataGrid.Columns>
                 </DataGrid>
                 <Border Grid.Row="1" Background="{DynamicResource SurfacePanelBrush}" Padding="10 6 10 4"
@@ -1612,12 +1612,12 @@
                     </Style>
                   </DataGrid.Styles>
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColType}"     Binding="{Binding ConfigType}"   Width="130" />
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColName}"     Binding="{Binding Name}"         Width="*"   />
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColCareer}"   Binding="{Binding Career}"       Width="100" />
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColProgress}" Binding="{Binding ProgressText}" Width="170" />
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColRemReward}" Binding="{Binding RemainingRewardText}" Width="95" />
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColCreator}" SortMemberPath="CreatorText" Width="120" ClipboardContentBinding="{Binding CreatorText}">
+                    <DataGridTextColumn x:DataType="vm:CorpProjectRowVm" Header="{x:Static loc:CorpText.ColType}"     Binding="{Binding ConfigType}"   Width="130" />
+                    <DataGridTextColumn x:DataType="vm:CorpProjectRowVm" Header="{x:Static loc:CorpText.ColName}"     Binding="{Binding Name}"         Width="*"   />
+                    <DataGridTextColumn x:DataType="vm:CorpProjectRowVm" Header="{x:Static loc:CorpText.ColCareer}"   Binding="{Binding Career}"       Width="100" />
+                    <DataGridTextColumn x:DataType="vm:CorpProjectRowVm" Header="{x:Static loc:CorpText.ColProgress}" Binding="{Binding ProgressText}" Width="170" />
+                    <DataGridTextColumn x:DataType="vm:CorpProjectRowVm" Header="{x:Static loc:CorpText.ColRemReward}" Binding="{Binding RemainingRewardText}" Width="95" />
+                  <DataGridTemplateColumn x:DataType="vm:CorpProjectRowVm" Header="{x:Static loc:CorpText.ColCreator}" SortMemberPath="CreatorText" Width="120" ClipboardContentBinding="{Binding CreatorText}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:CorpProjectRowVm">
                         <Panel>
@@ -1632,7 +1632,7 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColCreated}"  Binding="{Binding CreatedText}"  Width="90"  />
+                    <DataGridTextColumn x:DataType="vm:CorpProjectRowVm" Header="{x:Static loc:CorpText.ColCreated}"  Binding="{Binding CreatedText}"  Width="90"  />
                   </DataGrid.Columns>
                 </DataGrid>
               </Grid>
@@ -1736,11 +1736,11 @@
                     </Style>
                   </DataGrid.Styles>
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColType}"        Binding="{Binding TypeDisplay}"    Width="95" />
+                    <DataGridTextColumn x:DataType="vm:StandingProjectRowVm" Header="{x:Static loc:CorpText.ColType}"        Binding="{Binding TypeDisplay}"    Width="95" />
                     <!-- The description is the item on a delivery project, so this is the cell
                          that opens the Item Browser; the location beside it is the station the
                          delivery goes to. Projects that name no item stay plain text. -->
-                    <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColDescription}" SortMemberPath="DescriptionText" Width="*" ClipboardContentBinding="{Binding DescriptionText}">
+                    <DataGridTemplateColumn x:DataType="vm:StandingProjectRowVm" Header="{x:Static loc:CorpText.ColDescription}" SortMemberPath="DescriptionText" Width="*" ClipboardContentBinding="{Binding DescriptionText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:StandingProjectRowVm">
                           <Panel>
@@ -1760,7 +1760,7 @@
                     </DataGridTemplateColumn>
                     <!-- Only a delivery has a destination you can dock at. A destroy-NPC project's
                          location names a region or constellation, so it stays plain text. -->
-                    <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColLocation}" SortMemberPath="LocationText" Width="130" ClipboardContentBinding="{Binding LocationText}">
+                    <DataGridTemplateColumn x:DataType="vm:StandingProjectRowVm" Header="{x:Static loc:CorpText.ColLocation}" SortMemberPath="LocationText" Width="130" ClipboardContentBinding="{Binding LocationText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:StandingProjectRowVm">
                           <Panel>
@@ -1778,7 +1778,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColProjectStatus}" Width="200" ClipboardContentBinding="{Binding ProjectStatusText}">
+                    <DataGridTemplateColumn x:DataType="vm:StandingProjectRowVm" Header="{x:Static loc:CorpText.ColProjectStatus}" Width="200" ClipboardContentBinding="{Binding ProjectStatusText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:StandingProjectRowVm">
                           <TextBlock Text="{Binding ProjectStatusText}"
@@ -1788,7 +1788,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColRemaining}" Width="90" ClipboardContentBinding="{Binding RemainingText}">
+                    <DataGridTemplateColumn x:DataType="vm:StandingProjectRowVm" Header="{x:Static loc:CorpText.ColRemaining}" Width="90" ClipboardContentBinding="{Binding RemainingText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:StandingProjectRowVm">
                           <!-- ⚠️ TextAlignment, not HorizontalAlignment. A template column's cell
@@ -1800,7 +1800,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColRem}" Width="70" ClipboardContentBinding="{Binding RemainingPercentText}">
+                    <DataGridTemplateColumn x:DataType="vm:StandingProjectRowVm" Header="{x:Static loc:CorpText.ColRem}" Width="70" ClipboardContentBinding="{Binding RemainingPercentText}">
                       <DataGridTemplateColumn.CellTemplate>
                         <DataTemplate x:DataType="vm:StandingProjectRowVm">
                           <TextBlock Text="{Binding RemainingPercentText}" Foreground="{Binding RemainingColor}"
@@ -1809,7 +1809,7 @@
                         </DataTemplate>
                       </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColPayout}"      Binding="{Binding RemainingPayoutText}" Width="110"
+                    <DataGridTextColumn x:DataType="vm:StandingProjectRowVm" Header="{x:Static loc:CorpText.ColPayout}"      Binding="{Binding RemainingPayoutText}" Width="110"
                                         CellStyleClasses="num" />
                     <DataGridTemplateColumn Header="" Width="120" IsReadOnly="True">
                       <DataGridTemplateColumn.CellTemplate>
@@ -1947,8 +1947,8 @@
                     </Style>
                   </DataGrid.Styles>
                   <DataGrid.Columns>
-                    <DataGridTextColumn Header="#"           Binding="{Binding Rank}"          Width="36"  />
-                  <DataGridTemplateColumn Header="{x:Static loc:CorpText.ColName}" SortMemberPath="CharacterName" Width="*" ClipboardContentBinding="{Binding CharacterName}">
+                    <DataGridTextColumn x:DataType="vm:ProjectContributorVm" Header="#"           Binding="{Binding Rank}"          Width="36"  />
+                  <DataGridTemplateColumn x:DataType="vm:ProjectContributorVm" Header="{x:Static loc:CorpText.ColName}" SortMemberPath="CharacterName" Width="*" ClipboardContentBinding="{Binding CharacterName}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:ProjectContributorVm">
                         <Panel>
@@ -1963,9 +1963,9 @@
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColContributed}" Binding="{Binding Contributed}"   Width="100" />
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColOfTarget}" Binding="{Binding PercentText}"   Width="80"  />
-                    <DataGridTextColumn Header="{x:Static loc:CorpText.ColPayout}"      Binding="{Binding PayoutText}"    Width="110" />
+                    <DataGridTextColumn x:DataType="vm:ProjectContributorVm" Header="{x:Static loc:CorpText.ColContributed}" Binding="{Binding Contributed}"   Width="100" />
+                    <DataGridTextColumn x:DataType="vm:ProjectContributorVm" Header="{x:Static loc:CorpText.ColOfTarget}" Binding="{Binding PercentText}"   Width="80"  />
+                    <DataGridTextColumn x:DataType="vm:ProjectContributorVm" Header="{x:Static loc:CorpText.ColPayout}"      Binding="{Binding PayoutText}"    Width="110" />
                   </DataGrid.Columns>
                 </DataGrid>
               </TabItem>

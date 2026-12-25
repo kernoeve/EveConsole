@@ -158,16 +158,16 @@
               <DataGrid ItemsSource="{Binding Mails}" AutoGenerateColumns="False" IsReadOnly="True"
                         Background="Transparent" HeadersVisibility="Column" FontSize="11">
                 <DataGrid.Columns>
-                  <DataGridTextColumn Header="{x:Static loc:SalesText.ColWhen}"      Binding="{Binding When}"      Width="130" />
-                  <DataGridTextColumn Header="{x:Static loc:SalesText.ColDirection}" Binding="{Binding Direction}" Width="80" />
-                  <DataGridTextColumn Header="{x:Static loc:SalesText.ColWho}"       Binding="{Binding Party}"     Width="150" />
-                  <DataGridTextColumn Header="{x:Static loc:SalesText.ColCommand}"   Binding="{Binding Command}"   Width="80" />
-                  <DataGridTextColumn Header="{x:Static loc:SalesText.ColSubject}"   Binding="{Binding Subject}"   Width="*" />
-                  <DataGridTextColumn Header="{x:Static loc:SalesText.ColOrder2}"     Binding="{Binding OrderRef}"  Width="80" />
-                  <DataGridTextColumn Header="{x:Static loc:SalesText.ColOutcome}"   Binding="{Binding Outcome}"   Width="80" />
+                  <DataGridTextColumn x:DataType="vm:StoreMailRowVm" Header="{x:Static loc:SalesText.ColWhen}"      Binding="{Binding When}"      Width="130" />
+                  <DataGridTextColumn x:DataType="vm:StoreMailRowVm" Header="{x:Static loc:SalesText.ColDirection}" Binding="{Binding Direction}" Width="80" />
+                  <DataGridTextColumn x:DataType="vm:StoreMailRowVm" Header="{x:Static loc:SalesText.ColWho}"       Binding="{Binding Party}"     Width="150" />
+                  <DataGridTextColumn x:DataType="vm:StoreMailRowVm" Header="{x:Static loc:SalesText.ColCommand}"   Binding="{Binding Command}"   Width="80" />
+                  <DataGridTextColumn x:DataType="vm:StoreMailRowVm" Header="{x:Static loc:SalesText.ColSubject}"   Binding="{Binding Subject}"   Width="*" />
+                  <DataGridTextColumn x:DataType="vm:StoreMailRowVm" Header="{x:Static loc:SalesText.ColOrder2}"     Binding="{Binding OrderRef}"  Width="80" />
+                  <DataGridTextColumn x:DataType="vm:StoreMailRowVm" Header="{x:Static loc:SalesText.ColOutcome}"   Binding="{Binding Outcome}"   Width="80" />
                   <!-- Wrapped, not truncated: the note is where a rejection explains itself, and
                        an ellipsis in the one column that says why is the column doing nothing. -->
-                  <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColNote}" Width="320" ClipboardContentBinding="{Binding Detail}">
+                  <DataGridTemplateColumn x:DataType="vm:StoreMailRowVm" Header="{x:Static loc:SalesText.ColNote}" Width="320" ClipboardContentBinding="{Binding Detail}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:StoreMailRowVm">
                         <TextBlock Text="{Binding Detail}" TextWrapping="Wrap"
@@ -194,21 +194,21 @@
               <DataGrid ItemsSource="{Binding WebEvents}" AutoGenerateColumns="False" IsReadOnly="True"
                         Background="Transparent" HeadersVisibility="Column" FontSize="11">
                 <DataGrid.Columns>
-                  <DataGridTextColumn Header="{x:Static loc:SalesText.ColWhen}"    Binding="{Binding When}"     Width="130" />
-                  <DataGridTextColumn Header="{x:Static loc:SalesText.ColKind}"    Binding="{Binding Kind}"     Width="70" />
-                  <DataGridTextColumn Header="{x:Static loc:SalesText.ColBuyer}"   Binding="{Binding Buyer}"    Width="150" />
+                  <DataGridTextColumn x:DataType="vm:StoreWebEventRowVm" Header="{x:Static loc:SalesText.ColWhen}"    Binding="{Binding When}"     Width="130" />
+                  <DataGridTextColumn x:DataType="vm:StoreWebEventRowVm" Header="{x:Static loc:SalesText.ColKind}"    Binding="{Binding Kind}"     Width="70" />
+                  <DataGridTextColumn x:DataType="vm:StoreWebEventRowVm" Header="{x:Static loc:SalesText.ColBuyer}"   Binding="{Binding Buyer}"    Width="150" />
                   <!-- What was ordered, or what the cancelled order was for: the first thing an owner
                        wants to know about an event and the one thing the row did not say. -->
-                  <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColItem}" Width="220" ClipboardContentBinding="{Binding Item}">
+                  <DataGridTemplateColumn x:DataType="vm:StoreWebEventRowVm" Header="{x:Static loc:SalesText.ColItem}" Width="220" ClipboardContentBinding="{Binding Item}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:StoreWebEventRowVm">
                         <TextBlock Text="{Binding Item}" TextWrapping="Wrap" FontSize="11" Margin="4 2" />
                       </DataTemplate>
                     </DataGridTemplateColumn.CellTemplate>
                   </DataGridTemplateColumn>
-                  <DataGridTextColumn Header="{x:Static loc:SalesText.ColOutcome}" Binding="{Binding Outcome}"  Width="120" />
-                  <DataGridTextColumn Header="{x:Static loc:SalesText.ColOrder2}"   Binding="{Binding OrderRef}" Width="80" />
-                  <DataGridTemplateColumn Header="{x:Static loc:SalesText.ColNote}" Width="*" ClipboardContentBinding="{Binding Detail}">
+                  <DataGridTextColumn x:DataType="vm:StoreWebEventRowVm" Header="{x:Static loc:SalesText.ColOutcome}" Binding="{Binding Outcome}"  Width="120" />
+                  <DataGridTextColumn x:DataType="vm:StoreWebEventRowVm" Header="{x:Static loc:SalesText.ColOrder2}"   Binding="{Binding OrderRef}" Width="80" />
+                  <DataGridTemplateColumn x:DataType="vm:StoreWebEventRowVm" Header="{x:Static loc:SalesText.ColNote}" Width="*" ClipboardContentBinding="{Binding Detail}">
                     <DataGridTemplateColumn.CellTemplate>
                       <DataTemplate x:DataType="vm:StoreWebEventRowVm">
                         <TextBlock Text="{Binding Detail}" TextWrapping="Wrap" FontSize="11" Margin="4 2" />
@@ -469,7 +469,7 @@
                                      AsyncPopulator="{Binding SenderPopulator}"
                                      SelectedItem="{Binding SenderMatch}"
                                      Text="{Binding SenderName}"
-                                     ValueMemberBinding="{Binding Name}"
+                                     ValueMemberBinding="{Binding Name, DataType=vm:SenderOption}"
                                      FilterMode="None" MinimumPrefixLength="2"
                                      Watermark="{x:Static loc:SalesText.HintTypeTwoLettersOfThe}"
                                      FontSize="11" Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"

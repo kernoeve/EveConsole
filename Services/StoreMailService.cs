@@ -6,7 +6,6 @@ using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services.WebStore;
-using EveConsole.ViewModels;
 using Microsoft.EntityFrameworkCore;
 
 namespace EveConsole.Services;

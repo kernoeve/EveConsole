@@ -141,7 +141,7 @@
                 RowHeight="26" CanUserReorderColumns="False" SelectionMode="Single"
                 Background="{DynamicResource SurfaceBaseBrush}">
         <DataGrid.Columns>
-          <DataGridTemplateColumn Width="30" CanUserSort="False" ClipboardContentBinding="{Binding TypeName}">
+          <DataGridTemplateColumn x:DataType="vm:CorpStructureRowVm" Width="30" CanUserSort="False" ClipboardContentBinding="{Binding TypeName}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CorpStructureRowVm">
                 <Image Source="{Binding Icon}" Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center" />
@@ -150,7 +150,7 @@
           </DataGridTemplateColumn>
           <!-- Name, type, system and region open what they name: the structure (a tower or
                skyhook, its system), the item, the system and the region. -->
-          <DataGridTemplateColumn Header="{x:Static loc:CorpText.CsColName}" Width="260"
+          <DataGridTemplateColumn x:DataType="vm:CorpStructureRowVm" Header="{x:Static loc:CorpText.CsColName}" Width="260"
                                   SortMemberPath="Name" ClipboardContentBinding="{Binding Name}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CorpStructureRowVm">
@@ -160,7 +160,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="{x:Static loc:CorpText.CsColType}" Width="150"
+          <DataGridTemplateColumn x:DataType="vm:CorpStructureRowVm" Header="{x:Static loc:CorpText.CsColType}" Width="150"
                                   SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CorpStructureRowVm">
@@ -170,7 +170,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="{x:Static loc:CorpText.CsColSystem}" Width="120"
+          <DataGridTemplateColumn x:DataType="vm:CorpStructureRowVm" Header="{x:Static loc:CorpText.CsColSystem}" Width="120"
                                   SortMemberPath="Location" ClipboardContentBinding="{Binding Location}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CorpStructureRowVm">
@@ -180,7 +180,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="{x:Static loc:CorpText.CsColRegion}" Width="120"
+          <DataGridTemplateColumn x:DataType="vm:CorpStructureRowVm" Header="{x:Static loc:CorpText.CsColRegion}" Width="120"
                                   SortMemberPath="Region" ClipboardContentBinding="{Binding Region}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CorpStructureRowVm">
@@ -190,13 +190,13 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Header="{x:Static loc:CorpText.CsColState}"    Binding="{Binding StateText}"    Width="150" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.CsColStateEnds}" Binding="{Binding StateEnds}"   Width="190"
+          <DataGridTextColumn x:DataType="vm:CorpStructureRowVm" Header="{x:Static loc:CorpText.CsColState}"    Binding="{Binding StateText}"    Width="150" />
+          <DataGridTextColumn x:DataType="vm:CorpStructureRowVm" Header="{x:Static loc:CorpText.CsColStateEnds}" Binding="{Binding StateEnds}"   Width="190"
                               SortMemberPath="StateEndsSort" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.CsColServices}" Binding="{Binding ServicesText}" Width="70" />
+          <DataGridTextColumn x:DataType="vm:CorpStructureRowVm" Header="{x:Static loc:CorpText.CsColServices}" Binding="{Binding ServicesText}" Width="70" />
           <!-- Info: a red icon where the structure is off the fit set for its type on the Config
                tab (a module missing or wrong, ammo or fighters low); what is wrong on hover. -->
-          <DataGridTemplateColumn Width="34" CanUserResize="False"
+          <DataGridTemplateColumn x:DataType="vm:CorpStructureRowVm" Width="34" CanUserResize="False"
                                   SortMemberPath="FitSort" ClipboardContentBinding="{Binding FitTip}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CorpStructureRowVm">
@@ -210,7 +210,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn Header="{x:Static loc:CorpText.CsColFuelLeft}" Width="110"
+          <DataGridTemplateColumn x:DataType="vm:CorpStructureRowVm" Header="{x:Static loc:CorpText.CsColFuelLeft}" Width="110"
                                   SortMemberPath="FuelSort" ClipboardContentBinding="{Binding FuelLeft}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:CorpStructureRowVm">
@@ -219,11 +219,11 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTextColumn Header="{x:Static loc:CorpText.CsColRunsOut}"  Binding="{Binding RunsOutText}"  Width="130" SortMemberPath="FuelSort" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.CsColBlocksPerDay}" Binding="{Binding PerDay}"       Width="90"  SortMemberPath="PerDaySort" CellStyleClasses="num" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.CsColIskPerDay}" Binding="{Binding IskPerDay}"  Width="90" SortMemberPath="IskPerDaySort" CellStyleClasses="num" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.CsColPickupValue}"  Binding="{Binding PickupValue}"  Width="100" SortMemberPath="PickupValueSort"  CellStyleClasses="num" />
-          <DataGridTextColumn Header="{x:Static loc:CorpText.CsColPickupVolume}" Binding="{Binding PickupVolume}" Width="110" SortMemberPath="PickupVolumeSort" CellStyleClasses="num" />
+          <DataGridTextColumn x:DataType="vm:CorpStructureRowVm" Header="{x:Static loc:CorpText.CsColRunsOut}"  Binding="{Binding RunsOutText}"  Width="130" SortMemberPath="FuelSort" />
+          <DataGridTextColumn x:DataType="vm:CorpStructureRowVm" Header="{x:Static loc:CorpText.CsColBlocksPerDay}" Binding="{Binding PerDay}"       Width="90"  SortMemberPath="PerDaySort" CellStyleClasses="num" />
+          <DataGridTextColumn x:DataType="vm:CorpStructureRowVm" Header="{x:Static loc:CorpText.CsColIskPerDay}" Binding="{Binding IskPerDay}"  Width="90" SortMemberPath="IskPerDaySort" CellStyleClasses="num" />
+          <DataGridTextColumn x:DataType="vm:CorpStructureRowVm" Header="{x:Static loc:CorpText.CsColPickupValue}"  Binding="{Binding PickupValue}"  Width="100" SortMemberPath="PickupValueSort"  CellStyleClasses="num" />
+          <DataGridTextColumn x:DataType="vm:CorpStructureRowVm" Header="{x:Static loc:CorpText.CsColPickupVolume}" Binding="{Binding PickupVolume}" Width="110" SortMemberPath="PickupVolumeSort" CellStyleClasses="num" />
         </DataGrid.Columns>
       </DataGrid>
       </DockPanel>

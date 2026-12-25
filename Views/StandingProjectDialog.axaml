@@ -1,5 +1,6 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:views="clr-namespace:EveConsole.Views"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.StandingProjectDialog"
         Title="{x:Static loc:CorpText.TitleStandingProject}"
@@ -57,7 +58,7 @@
                     </Style>
                   </ListBox.Styles>
                   <ListBox.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="views:Shown">
                       <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>
@@ -94,7 +95,7 @@
                     </Style>
                   </ListBox.Styles>
                   <ListBox.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="views:Shown">
                       <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>
@@ -161,7 +162,7 @@
                     </Style>
                   </ListBox.Styles>
                   <ListBox.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="views:Shown">
                       <!-- The region beside the system, as every system picker shows it. -->
                       <Grid ColumnDefinitions="*,Auto">
                         <TextBlock Grid.Column="0" Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
@@ -204,7 +205,7 @@
                     </Style>
                   </ListBox.Styles>
                   <ListBox.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="views:Shown">
                       <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>
@@ -254,7 +255,7 @@
                     </Style>
                   </ListBox.Styles>
                   <ListBox.ItemTemplate>
-                    <DataTemplate>
+                    <DataTemplate x:DataType="views:Shown">
                       <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
                     </DataTemplate>
                   </ListBox.ItemTemplate>

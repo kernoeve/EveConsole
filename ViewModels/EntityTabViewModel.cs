@@ -17,7 +17,7 @@ namespace EveConsole.ViewModels;
 /// </summary>
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
     Justification = "Owned by an entities view model for the app's lifetime; the token source is cancelled and replaced per load and holds no unmanaged resources.")]
-public class EntityTabViewModel : ReactiveObject
+public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
 {
     private readonly EntityBrowserService  _service;
     private readonly KillmailBrowserService _killmails;

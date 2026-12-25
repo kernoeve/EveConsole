@@ -19,13 +19,6 @@ public partial class AddEditPostingDialog : Window
     private string _selectedLocationName = "";
     private bool   _loaded;
 
-    /// <summary>
-    /// A market as the box lists it: the station named as the screen names it, which the item
-    /// template binds, over the station. ⚠️ The station keeps the English, and that is what the
-    /// posting saves.
-    /// </summary>
-    private sealed record ShownMarket(StationOption Station, string Name);
-
     public AddEditPostingDialog(
         PostingDialogResult? existing,
         Func<string, string, Task<IReadOnlyList<LocationOption>>> searchFn,
@@ -40,7 +33,7 @@ public partial class AddEditPostingDialog : Window
         DataContext = _postsVm;
 
         var markets = marketStations
-            .Select(s => new ShownMarket(s, SdeNames.Location(s.LocationId, s.Name)))
+            .Select(s => new Shown<StationOption>(s, SdeNames.Location(s.LocationId, s.Name)))
             .OrderBy(m => m.Name, StringComparer.CurrentCulture)
             .ToList();
         MarketStationBox.ItemsSource = markets;
@@ -85,7 +78,7 @@ public partial class AddEditPostingDialog : Window
             if (existing.MarketStationId.HasValue)
             {
                 MarketStationBox.SelectedItem = markets
-                    .FirstOrDefault(m => m.Station.LocationId == existing.MarketStationId.Value);
+                    .FirstOrDefault(m => m.Result.LocationId == existing.MarketStationId.Value);
             }
             if (!string.IsNullOrEmpty(existing.MarketPriceType))
                 PriceTypeBox.SelectedItem = PriceTypeChoice(existing.MarketPriceType);
@@ -187,7 +180,7 @@ public partial class AddEditPostingDialog : Window
         }
 
         var basis   = GetBasis();
-        var station = (MarketStationBox.SelectedItem as ShownMarket)?.Station;
+        var station = (MarketStationBox.SelectedItem as Shown<StationOption>)?.Result;
         if (basis == "Market" && station is null)
         {
             ErrorText.Text = SalesText.SelectMarketForBasis;

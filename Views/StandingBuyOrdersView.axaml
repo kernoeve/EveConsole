@@ -71,7 +71,7 @@
               CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
               Background="{DynamicResource SurfaceBaseBrush}">
       <DataGrid.Columns>
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColStatus}" Width="80" SortMemberPath="Status" ClipboardContentBinding="{Binding Status}">
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColStatus}" Width="80" SortMemberPath="Status" ClipboardContentBinding="{Binding Status}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
               <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold"
@@ -79,7 +79,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColItem}" SortMemberPath="TypeName" Width="220" ClipboardContentBinding="{Binding TypeName}">
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColItem}" SortMemberPath="TypeName" Width="220" ClipboardContentBinding="{Binding TypeName}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
               <Panel>
@@ -93,7 +93,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColLocation}" SortMemberPath="LocationName" Width="*" ClipboardContentBinding="{Binding LocationName}">
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColLocation}" SortMemberPath="LocationName" Width="*" ClipboardContentBinding="{Binding LocationName}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
               <Panel>
@@ -107,7 +107,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColHeldBy}" Width="180" SortMemberPath="Owner" ClipboardContentBinding="{Binding Owner}">
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColHeldBy}" Width="180" SortMemberPath="Owner" ClipboardContentBinding="{Binding Owner}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
               <!-- Linked only where a single owner holds the order; an aggregated "3 owners" cell
@@ -126,7 +126,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColOurBid}" Width="150" SortMemberPath="Price" ClipboardContentBinding="{Binding Price}">
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColOurBid}" Width="150" SortMemberPath="Price" ClipboardContentBinding="{Binding Price}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
               <TextBlock Text="{Binding Price}" FontSize="11" Foreground="{Binding PriceColor}"
@@ -134,7 +134,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColStationBestBid}" Width="150" SortMemberPath="StationBid" ClipboardContentBinding="{Binding StationBid}">
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColStationBestBid}" Width="150" SortMemberPath="StationBid" ClipboardContentBinding="{Binding StationBid}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
               <TextBlock Text="{Binding StationBid}" FontSize="11" Foreground="{Binding StationBidColor}"
@@ -143,7 +143,7 @@
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
         <!-- Where the buying price stands against what the item costs to build and is worth. -->
-        <DataGridTemplateColumn Header="{x:Static loc:IndustryText.ColBuildCost}" Width="130" SortMemberPath="BuildCost" ClipboardContentBinding="{Binding BuildCostText}">
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:IndustryText.ColBuildCost}" Width="130" SortMemberPath="BuildCost" ClipboardContentBinding="{Binding BuildCostText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
               <TextBlock Text="{Binding BuildCostText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
@@ -151,7 +151,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColMarketValue}" Width="140" SortMemberPath="MarketValue" ClipboardContentBinding="{Binding MarketValueText}">
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColMarketValue}" Width="140" SortMemberPath="MarketValue" ClipboardContentBinding="{Binding MarketValueText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
               <TextBlock Text="{Binding MarketValueText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
@@ -159,7 +159,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColBidVsValue}" Width="110" SortMemberPath="BidVsValue" ClipboardContentBinding="{Binding BidVsValueText}">
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColBidVsValue}" Width="110" SortMemberPath="BidVsValue" ClipboardContentBinding="{Binding BidVsValueText}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
               <TextBlock Text="{Binding BidVsValueText}" FontSize="11" Foreground="{Binding BidVsValueColor}"
@@ -167,9 +167,9 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static loc:MarketText.ColRemaining}"  Binding="{Binding Remaining}"    Width="150" />
-        <DataGridTextColumn Header="%"          Binding="{Binding RemainingPct}" Width="70"  />
-        <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColExpires}" Width="180" SortMemberPath="Expiry" ClipboardContentBinding="{Binding Expiry}">
+        <DataGridTextColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColRemaining}"  Binding="{Binding Remaining}"    Width="150" />
+        <DataGridTextColumn x:DataType="vm:StandingBuyOrderRowVm" Header="%"          Binding="{Binding RemainingPct}" Width="70"  />
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColExpires}" Width="180" SortMemberPath="Expiry" ClipboardContentBinding="{Binding Expiry}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
               <TextBlock Text="{Binding Expiry}" FontSize="11"
@@ -177,7 +177,7 @@
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
         </DataGridTemplateColumn>
-        <DataGridTextColumn Header="{x:Static loc:MarketText.ColNote}"       Binding="{Binding Note}"         Width="320" />
+        <DataGridTextColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColNote}"       Binding="{Binding Note}"         Width="320" />
       </DataGrid.Columns>
     </DataGrid>
 

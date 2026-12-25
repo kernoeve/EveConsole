@@ -1,5 +1,4 @@
 using System.Globalization;
-using Avalonia.Media;
 using EveConsole.Services;
 using SkiaSharp;
 
@@ -203,14 +202,6 @@ public static class Languages
     /// <summary>The app's own formats for dates and numbers, as decided at startup: what
     /// <see cref="LanguageScope.App"/> goes back to from inside a store's language.</summary>
     public static CultureInfo Formats { get; private set; } = CultureInfo.CurrentCulture;
-
-    /// <summary>
-    /// The families the interface falls back to, in order, for characters its own font lacks —
-    /// the active language's list, tried before the system's own choice. Empty for a language
-    /// the interface font covers, which leaves the system's fallback exactly as it was.
-    /// </summary>
-    public static IReadOnlyList<FontFallback> FontFallbacks() =>
-        Active.Fonts.Select(f => new FontFallback { FontFamily = new FontFamily(f) }).ToList();
 
     /// <summary>
     /// The face charts draw their text in, for a language the charts' default cannot show; null

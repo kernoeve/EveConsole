@@ -944,7 +944,7 @@
                             <StackPanel Orientation="Horizontal" Spacing="3" Margin="0 1" Height="18">
                               <Image Source="{Binding ShipIcon}" Width="16" Height="16"
                                      VerticalAlignment="Center" />
-                              <Button Command="{Binding $parent[UserControl].DataContext.OpenInItemBrowserCommand}"
+                              <Button Command="{Binding $parent[UserControl].((vm:SystemPageViewModel)DataContext).OpenInItemBrowserCommand}"
                                       CommandParameter="{Binding ShipTypeId}"
                                       Background="Transparent" BorderThickness="0" Padding="0"
                                       HorizontalContentAlignment="Left" Cursor="Hand"

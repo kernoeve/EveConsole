@@ -1,8 +1,11 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:EveConsole.ViewModels"
+        xmlns:svc="clr-namespace:EveConsole.Services"
         xmlns:loc="using:EveConsole.Localization"
         xmlns:views="clr-namespace:EveConsole.Views"
         xmlns:controls="using:EveConsole.Controls"
+        x:DataType="vm:PostsEditorViewModel"
         x:Class="EveConsole.Views.AddEditPostingDialog"
         Title="{x:Static loc:SalesText.TitlePosting}"
         Width="560" Height="720"
@@ -58,7 +61,7 @@
             <ListBox x:Name="LocationListBox" Background="Transparent" BorderThickness="0"
                      FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}">
               <ListBox.ItemTemplate>
-                <DataTemplate>
+                <DataTemplate x:DataType="svc:ShownPlace">
                   <!-- A system's region beside it, as every system picker shows it. -->
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBlock Grid.Column="0" Text="{Binding Name}" />
@@ -96,7 +99,7 @@
                     Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                     FontSize="12" HorizontalAlignment="Stretch">
             <ComboBox.ItemTemplate>
-              <DataTemplate>
+              <DataTemplate x:DataType="views:Shown">
                 <TextBlock Text="{Binding Name}" />
               </DataTemplate>
             </ComboBox.ItemTemplate>
@@ -111,7 +114,7 @@
                     FontSize="12" HorizontalAlignment="Stretch">
             <!-- The keys are what a posting stores; the midpoint of buy and sell shows as "Split". -->
             <ComboBox.ItemTemplate>
-              <DataTemplate x:CompileBindings="False">
+              <DataTemplate x:DataType="x:String">
                 <TextBlock Text="{Binding Converter={x:Static views:PriceTypeLabelConverter.Instance}}" />
               </DataTemplate>
             </ComboBox.ItemTemplate>
@@ -208,7 +211,7 @@
 
           <ItemsControl ItemsSource="{Binding Posts}">
             <ItemsControl.ItemTemplate>
-              <DataTemplate>
+              <DataTemplate x:DataType="vm:PostBlockRow">
                 <Border Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1"
                         CornerRadius="3" Padding="6" Margin="0 0 0 6">
                   <StackPanel Spacing="5">
@@ -219,15 +222,15 @@
                       <TextBox Text="{Binding Name}" Watermark="{x:Static loc:SalesText.HintName}" Width="210" FontSize="12"
                                Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextBrightBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="6 3" />
                       <Button Content="▲" ToolTip.Tip="{x:Static loc:SalesText.TipMoveUp}"
-                              Command="{Binding $parent[Window].DataContext.MoveUpCommand}" CommandParameter="{Binding}"
+                              Command="{Binding $parent[Window].((vm:PostsEditorViewModel)DataContext).MoveUpCommand}" CommandParameter="{Binding}"
                               Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                               Padding="7 2" FontSize="10" />
                       <Button Content="▼" ToolTip.Tip="{x:Static loc:SalesText.TipMoveDown}"
-                              Command="{Binding $parent[Window].DataContext.MoveDownCommand}" CommandParameter="{Binding}"
+                              Command="{Binding $parent[Window].((vm:PostsEditorViewModel)DataContext).MoveDownCommand}" CommandParameter="{Binding}"
                               Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                               Padding="7 2" FontSize="10" />
                       <Button Content="✕" ToolTip.Tip="{x:Static loc:SalesText.TipDelete}"
-                              Command="{Binding $parent[Window].DataContext.DeletePostCommand}" CommandParameter="{Binding}"
+                              Command="{Binding $parent[Window].((vm:PostsEditorViewModel)DataContext).DeletePostCommand}" CommandParameter="{Binding}"
                               Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}" BorderBrush="{DynamicResource BadSurfaceBrush}" BorderThickness="1"
                               Padding="7 2" FontSize="10" />
                     </StackPanel>

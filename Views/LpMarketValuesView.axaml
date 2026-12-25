@@ -52,7 +52,7 @@
                   Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
                   DoubleTapped="OnCorpDoubleTapped">
           <DataGrid.Columns>
-            <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColCorporation}" Width="240" SortMemberPath="CorporationName" ClipboardContentBinding="{Binding CorporationName}">
+            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColCorporation}" Width="240" SortMemberPath="CorporationName" ClipboardContentBinding="{Binding CorporationName}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
                   <Panel>
@@ -68,7 +68,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColIskLp}" Width="130" SortMemberPath="IskPerLp" ClipboardContentBinding="{Binding IskPerLpText}">
+            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColIskLp}" Width="130" SortMemberPath="IskPerLp" ClipboardContentBinding="{Binding IskPerLpText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
                   <TextBlock Text="{Binding IskPerLpText}" FontSize="11" Foreground="{DynamicResource AccentBrush}"
@@ -78,7 +78,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColMedian}" Width="120" SortMemberPath="MedianIskPerLp" ClipboardContentBinding="{Binding MedianText}">
+            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColMedian}" Width="120" SortMemberPath="MedianIskPerLp" ClipboardContentBinding="{Binding MedianText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
                   <TextBlock Text="{Binding MedianText}" FontSize="11"
@@ -89,7 +89,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColBestOffer}" Width="110" SortMemberPath="BestIskPerLp" ClipboardContentBinding="{Binding BestText}">
+            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColBestOffer}" Width="110" SortMemberPath="BestIskPerLp" ClipboardContentBinding="{Binding BestText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
                   <TextBlock Text="{Binding BestText}" FontSize="11" Foreground="{DynamicResource GoodBrush}"
@@ -98,7 +98,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColBestItem}" Width="*" SortMemberPath="BestOfferName" ClipboardContentBinding="{Binding BestOfferName}">
+            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColBestItem}" Width="*" SortMemberPath="BestOfferName" ClipboardContentBinding="{Binding BestOfferName}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
                   <Button Content="{Binding BestOfferName}"
@@ -112,7 +112,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColCounted}" Width="90" SortMemberPath="ValuedOffers" ClipboardContentBinding="{Binding CoverageText}">
+            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColCounted}" Width="90" SortMemberPath="ValuedOffers" ClipboardContentBinding="{Binding CoverageText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
                   <TextBlock Text="{Binding CoverageText}" FontSize="11"
@@ -123,7 +123,7 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColYourLp}" Width="110" SortMemberPath="LpHeld" ClipboardContentBinding="{Binding HeldText}">
+            <DataGridTemplateColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColYourLp}" Width="110" SortMemberPath="LpHeld" ClipboardContentBinding="{Binding HeldText}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:LpCorpValueVm">
                   <TextBlock Text="{Binding HeldText}" FontSize="11" Foreground="{Binding HeldColor}"
@@ -132,11 +132,11 @@
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
 
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColHoldingWorth}" Binding="{Binding HoldingValueText}" Width="150"
+            <DataGridTextColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColHoldingWorth}" Binding="{Binding HoldingValueText}" Width="150"
                                 SortMemberPath="HoldingValue"/>
             <!-- Sorted on the timestamp, not the "d MMM HH:mm" text, which would order by day
                  number and put 1 April ahead of 2 March. -->
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColUpdated}"       Binding="{Binding UpdatedText}"      Width="130"
+            <DataGridTextColumn x:DataType="vm:LpCorpValueVm" Header="{x:Static loc:MarketText.ColUpdated}"       Binding="{Binding UpdatedText}"      Width="130"
                                 SortMemberPath="ComputedAt"/>
           </DataGrid.Columns>
         </DataGrid>

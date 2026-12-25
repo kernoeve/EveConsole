@@ -1046,9 +1046,9 @@ public static partial class NotificationBody
                     var known = _systemInfo.TryGetValue(id, out var s);
                     return new NotifValueVm
                     {
-                        Text    = known ? $"{SdeNames.SolarSystem(id, s.Name)} ({SecurityColors.Text(s.Sec)})" : string.Format(CommsText.NotifSystemNumbered, id),
+                        Text    = known ? $"{SdeNames.SolarSystem(id, s.Name)} ({SecurityLevel.Text(s.Sec)})" : string.Format(CommsText.NotifSystemNumbered, id),
                         IconUrl = "",
-                        Tip     = known ? string.Format(CommsText.NotifTipSecOpenMap, SecurityColors.Tip(s.Sec)) : CommsText.NotifTipOpenMap,
+                        Tip     = known ? string.Format(CommsText.NotifTipSecOpenMap, SecurityLevel.Tip(s.Sec)) : CommsText.NotifTipOpenMap,
                         Open    = () => EntityNavigator.Instance.System(id),
                     };
                 }

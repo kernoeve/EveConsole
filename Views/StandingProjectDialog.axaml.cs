@@ -29,20 +29,6 @@ public partial class StandingProjectDialog : Window
     private int?   _selectedConstId;
     private string _selectedConstName   = "";
 
-    /// <summary>One alliance in the picker. Named rather than shown as an id, obviously.</summary>
-    private sealed record AllianceRow(long Id, string Name)
-    {
-        public override string ToString() => Name;
-    }
-
-    /// <summary>
-    /// A search result as a list shows it: the name in the interface language, which the item
-    /// template binds, over the result. ⚠️ The result keeps the English, and that is what the
-    /// project saves — it is also what the posted report prints.
-    /// </summary>
-    /// <param name="Detail">Shown to the right of the name: a system's region.</param>
-    private sealed record Shown<T>(T Result, string Name, string Detail = "");
-
     /// <summary>Results named, and listed, as the screen shows them.</summary>
     private static List<Shown<T>> ShownAll<T>(IEnumerable<T> results, Func<T, string> name, Func<T, string>? detail = null) =>
         [.. results.Select(r => new Shown<T>(r, name(r), detail?.Invoke(r) ?? "")).OrderBy(s => s.Name, StringComparer.CurrentCulture)];
@@ -69,15 +55,15 @@ public partial class StandingProjectDialog : Window
         try   { rows = await _service.GetTrackedAlliancesAsync(CancellationToken.None); }
         catch { rows = []; }
 
-        AllianceCombo.ItemsSource = rows.Select(a => new AllianceRow(a.Id, a.Name)).ToList();
+        AllianceCombo.ItemsSource = rows.Select(a => new Shown<long>(a.Id, a.Name)).ToList();
 
         // Said plainly rather than left as an empty dropdown, which reads as "still loading".
         AllianceEmptyLabel.IsVisible = rows.Count == 0;
         AllianceCombo.IsVisible      = rows.Count > 0;
 
-        if (AllianceCombo.ItemsSource is IEnumerable<AllianceRow> list)
+        if (AllianceCombo.ItemsSource is IEnumerable<Shown<long>> list)
             AllianceCombo.SelectedItem = selectId is > 0
-                ? list.FirstOrDefault(a => a.Id == selectId.Value)
+                ? list.FirstOrDefault(a => a.Result == selectId.Value)
                 : list.FirstOrDefault();
     }
 
@@ -420,7 +406,7 @@ public partial class StandingProjectDialog : Window
             }
             else if (ScopeAllianceSov.IsChecked == true)
             {
-                if (AllianceCombo.SelectedItem is not AllianceRow alliance)
+                if (AllianceCombo.SelectedItem is not Shown<long> alliance)
                 {
                     ShowValidation(CorpText.ErrSelectAlliance);
                     return;
@@ -432,7 +418,7 @@ public partial class StandingProjectDialog : Window
                     // ⚠️ Stored in ScopeEntityId like the other scoped types. Alliance ids are
                     // well inside int range, and giving this scope its own column would leave
                     // three places to look for "what is this project scoped to".
-                    ScopeEntityId   = (int)alliance.Id,
+                    ScopeEntityId   = (int)alliance.Result,
                     ScopeEntityName = alliance.Name,
                     MinAdm          = (double)(AllianceAdmBox.Value ?? 4.0m),
                 });

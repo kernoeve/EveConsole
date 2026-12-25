@@ -20,7 +20,7 @@ public sealed class MercenaryDenRowVm : ReactiveObject
     {
         Info = info;
         if (info.TypeId > 0) _ = ItemIcons.LoadAsync(info.TypeId, b => Icon = b);
-        Location      = info.Security is { } sec ? $"{info.SystemName} {SecurityColors.Text(sec)}" : info.SystemName;
+        Location      = info.Security is { } sec ? $"{info.SystemName} {SecurityLevel.Text(sec)}" : info.SystemName;
         StateText     = CorpStructuresViewModel.DenStateLabel(info.State);
         Infomorphs    = info.ReadAt is null ? "" : info.Infomorphs.ToString("N0", CultureInfo.CurrentCulture);
         PerHour       = info.InfomorphsPerHour is { } h ? h.ToString(h < 10 ? "N1" : "N0", CultureInfo.CurrentCulture) : "";

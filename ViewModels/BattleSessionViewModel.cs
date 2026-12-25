@@ -39,7 +39,7 @@ public sealed class BattleTeamVm : ReactiveObject
         Team     = team;
         RemoveCommand = ReactiveCommand.Create(() => remove(Team));
         Title    = string.Format(BattleText.TeamName, (char)('A' + team));
-        Swatch   = new SolidColorBrush(Color.Parse(ChartPaint.SeriesHex[team % ChartPaint.MaxSeries]));
+        Swatch   = new SolidColorBrush(Color.Parse(ChartSeries.Hex[team % ChartSeries.Max]));
     }
 
     public ReactiveCommand<Unit, Unit> RemoveCommand { get; }
@@ -1798,7 +1798,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
                 return (ISeries)new StepLineSeries<ObservablePoint>
                 {
                     Name = team.Title, Values = points, GeometrySize = 0, Fill = null,
-                    Stroke = ChartPaint.Series(team.Team),
+                    Stroke = Services.ChartSeries.Line(team.Team),
                     AnimationsSpeed = TimeSpan.Zero,
                 };
             }),

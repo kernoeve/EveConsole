@@ -27,7 +27,7 @@ public static class OwnerList
     /// <summary>Tells every client — this one included — that the lists need reading again.</summary>
     public static void Announce()
     {
-        var signals = EveConsole.Hosting.AppHost.Services?.GetService<ClientSignals>();
+        var signals = AppServices.Current?.GetService<ClientSignals>();
         if (signals is null) { Raise(); return; }
         _ = Task.Run(async () =>
         {

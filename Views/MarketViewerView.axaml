@@ -174,7 +174,7 @@
                   CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
                   Background="{DynamicResource SurfaceBaseBrush}">
           <DataGrid.Columns>
-            <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColType}" SortMemberPath="Type" Width="260" ClipboardContentBinding="{Binding Type}">
+            <DataGridTemplateColumn x:DataType="vm:MarketTypeSummaryVm" Header="{x:Static loc:MarketText.ColType}" SortMemberPath="Type" Width="260" ClipboardContentBinding="{Binding Type}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:MarketTypeSummaryVm">
                   <Panel>
@@ -188,12 +188,12 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColSellOrderUnits}" Binding="{Binding SellUnits}"  SortMemberPath="SellUnitsRaw"  Width="130" CellStyleClasses="num" />
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColSellOrderIsk}"   Binding="{Binding SellIsk}"    SortMemberPath="SellIskRaw"    Width="130" CellStyleClasses="num" />
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColBuyOrderUnits}"  Binding="{Binding BuyUnits}"   SortMemberPath="BuyUnitsRaw"   Width="130" CellStyleClasses="num" />
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColBuyOrderIsk}"    Binding="{Binding BuyIsk}"     SortMemberPath="BuyIskRaw"     Width="130" CellStyleClasses="num" />
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColSalesUnits}"      Binding="{Binding SalesUnits}" SortMemberPath="SalesUnitsRaw" Width="110" CellStyleClasses="num" />
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColSalesIsk}"        Binding="{Binding SalesIsk}"   SortMemberPath="SalesIskRaw"   Width="110" CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:MarketTypeSummaryVm" Header="{x:Static loc:MarketText.ColSellOrderUnits}" Binding="{Binding SellUnits}"  SortMemberPath="SellUnitsRaw"  Width="130" CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:MarketTypeSummaryVm" Header="{x:Static loc:MarketText.ColSellOrderIsk}"   Binding="{Binding SellIsk}"    SortMemberPath="SellIskRaw"    Width="130" CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:MarketTypeSummaryVm" Header="{x:Static loc:MarketText.ColBuyOrderUnits}"  Binding="{Binding BuyUnits}"   SortMemberPath="BuyUnitsRaw"   Width="130" CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:MarketTypeSummaryVm" Header="{x:Static loc:MarketText.ColBuyOrderIsk}"    Binding="{Binding BuyIsk}"     SortMemberPath="BuyIskRaw"     Width="130" CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:MarketTypeSummaryVm" Header="{x:Static loc:MarketText.ColSalesUnits}"      Binding="{Binding SalesUnits}" SortMemberPath="SalesUnitsRaw" Width="110" CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:MarketTypeSummaryVm" Header="{x:Static loc:MarketText.ColSalesIsk}"        Binding="{Binding SalesIsk}"   SortMemberPath="SalesIskRaw"   Width="110" CellStyleClasses="num" />
           </DataGrid.Columns>
         </DataGrid>
       </TabItem>
@@ -205,7 +205,7 @@
                   CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
                   Background="{DynamicResource SurfaceBaseBrush}">
           <DataGrid.Columns>
-            <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColType}" SortMemberPath="Type" Width="280" ClipboardContentBinding="{Binding Type}">
+            <DataGridTemplateColumn x:DataType="vm:MarketOrderByTypeVm" Header="{x:Static loc:MarketText.ColType}" SortMemberPath="Type" Width="280" ClipboardContentBinding="{Binding Type}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:MarketOrderByTypeVm">
                   <Panel>
@@ -219,8 +219,8 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColUnits}" Binding="{Binding Units}" SortMemberPath="UnitsRaw" Width="140" CellStyleClasses="num" />
-            <DataGridTextColumn Header="ISK"   Binding="{Binding Isk}"   SortMemberPath="IskRaw"   Width="140" CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:MarketOrderByTypeVm" Header="{x:Static loc:MarketText.ColUnits}" Binding="{Binding Units}" SortMemberPath="UnitsRaw" Width="140" CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:MarketOrderByTypeVm" Header="ISK"   Binding="{Binding Isk}"   SortMemberPath="IskRaw"   Width="140" CellStyleClasses="num" />
           </DataGrid.Columns>
         </DataGrid>
       </TabItem>
@@ -232,7 +232,7 @@
                   CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
                   Background="{DynamicResource SurfaceBaseBrush}">
           <DataGrid.Columns>
-            <DataGridTemplateColumn Header="{x:Static loc:MarketText.ColType}" SortMemberPath="Type" Width="280" ClipboardContentBinding="{Binding Type}">
+            <DataGridTemplateColumn x:DataType="vm:MarketOrderByTypeVm" Header="{x:Static loc:MarketText.ColType}" SortMemberPath="Type" Width="280" ClipboardContentBinding="{Binding Type}">
               <DataGridTemplateColumn.CellTemplate>
                 <DataTemplate x:DataType="vm:MarketOrderByTypeVm">
                   <Panel>
@@ -246,8 +246,8 @@
                 </DataTemplate>
               </DataGridTemplateColumn.CellTemplate>
             </DataGridTemplateColumn>
-            <DataGridTextColumn Header="{x:Static loc:MarketText.ColUnits}" Binding="{Binding Units}" SortMemberPath="UnitsRaw" Width="140" CellStyleClasses="num" />
-            <DataGridTextColumn Header="ISK"   Binding="{Binding Isk}"   SortMemberPath="IskRaw"   Width="140" CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:MarketOrderByTypeVm" Header="{x:Static loc:MarketText.ColUnits}" Binding="{Binding Units}" SortMemberPath="UnitsRaw" Width="140" CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:MarketOrderByTypeVm" Header="ISK"   Binding="{Binding Isk}"   SortMemberPath="IskRaw"   Width="140" CellStyleClasses="num" />
           </DataGrid.Columns>
         </DataGrid>
       </TabItem>

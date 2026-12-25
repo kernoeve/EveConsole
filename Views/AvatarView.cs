@@ -57,7 +57,7 @@ public sealed class AvatarView : Control
         var box = new Rect(0, 0, Size, Size);
         var circle = new EllipseGeometry(box);
 
-        if (AvatarService.Shared?.ImageFor(who) is { } image)
+        if (AvatarService.Shared is { } service && AvatarImages.For(service, who) is { } image)
         {
             // The middle of it, square, so a wide or tall picture is not squashed.
             var (w, h) = (image.Size.Width, image.Size.Height);

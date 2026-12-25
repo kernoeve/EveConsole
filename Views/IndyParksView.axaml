@@ -205,7 +205,7 @@
             <!-- As many columns as fit at the cards' least width, two or three on most screens,
                  filled across and then down; a row's cards are as tall as its tallest. The right
                  margin is the scroll bar's, which is drawn over the content, not beside it. -->
-            <ItemsControl x:CompileBindings="False" ItemsSource="{Binding Structures}" Margin="0 0 14 0">
+            <ItemsControl ItemsSource="{Binding Structures}" Margin="0 0 14 0">
               <ItemsControl.ItemsPanel>
                 <ItemsPanelTemplate>
                   <controls:ColumnFlowPanel MinColumnWidth="520" ColumnSpacing="10" RowSpacing="10" />
@@ -243,8 +243,8 @@
                                   Content="{x:Static loc:IndustryText.Default}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
                                   VerticalAlignment="Center" Margin="10 0 0 0"
                                   ToolTip.Tip="{x:Static loc:IndustryText.TipCatchAllFacilityItems}" />
-                        <Button Grid.Column="3" x:CompileBindings="False"
-                                Command="{Binding $parent[UserControl].DataContext.RemoveStructureCommand}"
+                        <Button Grid.Column="3"
+                                Command="{Binding $parent[UserControl].((vm:IndyParksViewModel)DataContext).RemoveStructureCommand}"
                                 CommandParameter="{Binding}"
                                 Content="✕" Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}"
                                 BorderBrush="{DynamicResource BadSurfaceBrush}" BorderThickness="1"
@@ -262,10 +262,10 @@
                            ValueMemberBinding). A whole name typed as the interface shows it is
                            swapped for the English too, by ResolveTypedSystemAsync. -->
                       <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0 0 0 10">
-                        <AutoCompleteBox Grid.Column="0" x:CompileBindings="False"
+                        <AutoCompleteBox Grid.Column="0"
                                          Text="{Binding SystemName}"
-                                         ValueMemberBinding="{Binding Name}"
-                                         AsyncPopulator="{Binding $parent[UserControl].DataContext.ParkSystemPopulator}"
+                                         ValueMemberBinding="{Binding Name, DataType=services:SdeSystemResult}"
+                                         AsyncPopulator="{Binding $parent[UserControl].((vm:IndyParksViewModel)DataContext).ParkSystemPopulator}"
                                          FilterMode="None" MinimumPrefixLength="2"
                                          MinimumPopulateDelay="0:0:0.3" MaxDropDownHeight="300"
                                          IsEnabled="{Binding SystemEditable}"
@@ -301,7 +301,7 @@
                                   Margin="0 0 0 10" VerticalAlignment="Center">
                         <TextBlock Text="{x:Static loc:IndustryText.TaxPercentageLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}"
                                    VerticalAlignment="Center" />
-                        <NumericUpDown x:CompileBindings="False"
+                        <NumericUpDown
                                        Value="{Binding FacilityTax}"
                                        IsEnabled="{Binding TaxEditable}"
                                        ToolTip.ShowOnDisabled="True"
@@ -339,8 +339,8 @@
                                        TextTrimming="CharacterEllipsis"
                                        Foreground="{DynamicResource TextSecondaryBrush}" />
                           </Panel>
-                          <Button Grid.Column="1" x:CompileBindings="False"
-                                  Command="{Binding $parent[UserControl].DataContext.UnlinkFacilityCommand}"
+                          <Button Grid.Column="1"
+                                  Command="{Binding $parent[UserControl].((vm:IndyParksViewModel)DataContext).UnlinkFacilityCommand}"
                                   CommandParameter="{Binding}"
                                   Content="{x:Static loc:IndustryText.Unlink}" FontSize="10" Padding="8 2" Margin="8 0 0 0"
                                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"
@@ -354,8 +354,8 @@
                                    Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                                    CornerRadius="3" Foreground="{DynamicResource TextPrimaryBrush}" CaretBrush="{DynamicResource AccentBrush}"
                                    FontSize="11" Padding="8 4" />
-                          <Button Grid.Column="1" x:CompileBindings="False"
-                                  Command="{Binding $parent[UserControl].DataContext.SearchFacilityCommand}"
+                          <Button Grid.Column="1"
+                                  Command="{Binding $parent[UserControl].((vm:IndyParksViewModel)DataContext).SearchFacilityCommand}"
                                   CommandParameter="{Binding}"
                                   Content="{x:Static loc:IndustryText.Search}" FontSize="10" Padding="10 3" Margin="8 0 0 0"
                                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"
@@ -369,8 +369,8 @@
                             <ItemsControl ItemsSource="{Binding FacilityResults}">
                               <ItemsControl.ItemTemplate>
                                 <DataTemplate x:DataType="vm:FacilityResultVm">
-                                  <Button x:CompileBindings="False"
-                                          Command="{Binding $parent[UserControl].DataContext.LinkFacilityCommand}"
+                                  <Button
+                                          Command="{Binding $parent[UserControl].((vm:IndyParksViewModel)DataContext).LinkFacilityCommand}"
                                           CommandParameter="{Binding Pick}"
                                           HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
                                           Background="Transparent" BorderThickness="0" Padding="8 3">
@@ -407,8 +407,8 @@
                                 </Button>
                                 <!-- Locked when the game reports this structure's fitting: an
                                      edit here would be reverted by the next sweep. -->
-                                <ComboBox Grid.Column="2" x:CompileBindings="False"
-                                          IsEnabled="{Binding $parent[ItemsControl].DataContext.FittingEditable}"
+                                <ComboBox Grid.Column="2"
+                                          IsEnabled="{Binding $parent[ItemsControl].((vm:StructureVm)DataContext).FittingEditable}"
                                           ItemsSource="{Binding AvailableRigs}"
                                           SelectedItem="{Binding Selected}"
                                           PlaceholderText="{x:Static loc:IndustryText.HintEmpty}"
@@ -440,9 +440,9 @@
                               <!-- The remove button leads the row, beside the name it removes,
                                    rather than out at the far edge of the card. -->
                               <Grid ColumnDefinitions="Auto,*" Margin="0 2">
-                                <Button Grid.Column="0" x:CompileBindings="False"
+                                <Button Grid.Column="0"
                                         IsEnabled="{Binding Owner.FittingEditable}"
-                                        Command="{Binding $parent[UserControl].DataContext.RemoveServiceCommand}"
+                                        Command="{Binding $parent[UserControl].((vm:IndyParksViewModel)DataContext).RemoveServiceCommand}"
                                         CommandParameter="{Binding}"
                                         Content="✕" FontSize="10" Padding="6 1" Margin="0 0 8 0"
                                         VerticalAlignment="Center"
@@ -479,8 +479,8 @@
                               </DataTemplate>
                             </ComboBox.ItemTemplate>
                           </ComboBox>
-                          <Button x:CompileBindings="False"
-                                  Command="{Binding $parent[UserControl].DataContext.AddServiceCommand}"
+                          <Button
+                                  Command="{Binding $parent[UserControl].((vm:IndyParksViewModel)DataContext).AddServiceCommand}"
                                   CommandParameter="{Binding}"
                                   Content="{x:Static loc:IndustryText.Add}" FontSize="10" Padding="10 3" VerticalAlignment="Center"
                                   Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextMutedBrush}"
@@ -519,9 +519,9 @@
                        IsVisible="{Binding AutoAssignStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
             <Border Background="{DynamicResource SurfacePanelBrush}" CornerRadius="4" Padding="0" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
-              <ItemsControl x:CompileBindings="False" ItemsSource="{Binding Assignments}">
+              <ItemsControl ItemsSource="{Binding Assignments}">
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate x:CompileBindings="False" x:DataType="vm:CategoryAssignmentVm">
+                  <DataTemplate x:DataType="vm:CategoryAssignmentVm">
                     <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 0 0 1" Padding="14 8">
                       <Grid ColumnDefinitions="220,*">
                         <TextBlock Grid.Column="0" Text="{Binding CategoryLabel}"
@@ -534,7 +534,7 @@
                                   Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
                           <ComboBox.ItemTemplate>
                             <DataTemplate>
-                              <TextBlock x:CompileBindings="False"
+                              <TextBlock
                                          Text="{Binding DisplayHeader, FallbackValue={x:Static loc:IndustryText.HintNotAssigned}}"
                                          FontSize="12" />
                             </DataTemplate>
@@ -567,11 +567,11 @@
                     Background="{DynamicResource SurfacePanelBrush}" CornerRadius="4" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                     MaxHeight="200">
               <ScrollViewer VerticalScrollBarVisibility="Auto">
-                <ItemsControl x:CompileBindings="False" ItemsSource="{Binding ItemSearchResults}">
+                <ItemsControl ItemsSource="{Binding ItemSearchResults}">
                   <ItemsControl.ItemTemplate>
-                    <DataTemplate x:CompileBindings="False">
-                      <Button x:CompileBindings="False"
-                              Command="{Binding $parent[UserControl].DataContext.AddItemExceptionCommand}"
+                    <DataTemplate>
+                      <Button
+                              Command="{Binding $parent[UserControl].((vm:IndyParksViewModel)DataContext).AddItemExceptionCommand}"
                               CommandParameter="{Binding}"
                               Background="Transparent" BorderThickness="0"
                               HorizontalAlignment="Stretch" HorizontalContentAlignment="Left"
@@ -587,9 +587,9 @@
             <!-- Exceptions list -->
             <Border IsVisible="{Binding ItemExceptions.Count}"
                     Background="{DynamicResource SurfacePanelBrush}" CornerRadius="4" Padding="0" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
-              <ItemsControl x:CompileBindings="False" ItemsSource="{Binding ItemExceptions}">
+              <ItemsControl ItemsSource="{Binding ItemExceptions}">
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate x:CompileBindings="False" x:DataType="vm:ItemExceptionVm">
+                  <DataTemplate x:DataType="vm:ItemExceptionVm">
                     <Border BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 0 0 1" Padding="14 8">
                       <Grid ColumnDefinitions="220,*,Auto">
                         <TextBlock Grid.Column="0" Text="{Binding DisplayName}"
@@ -602,14 +602,14 @@
                                   Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
                           <ComboBox.ItemTemplate>
                             <DataTemplate>
-                              <TextBlock x:CompileBindings="False"
+                              <TextBlock
                                          Text="{Binding DisplayHeader, FallbackValue={x:Static loc:IndustryText.HintNotAssigned}}"
                                          FontSize="12" />
                             </DataTemplate>
                           </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <Button Grid.Column="2" x:CompileBindings="False"
-                                Command="{Binding $parent[UserControl].DataContext.RemoveItemExceptionCommand}"
+                        <Button Grid.Column="2"
+                                Command="{Binding $parent[UserControl].((vm:IndyParksViewModel)DataContext).RemoveItemExceptionCommand}"
                                 CommandParameter="{Binding}"
                                 Content="✕" Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}"
                                 BorderBrush="{DynamicResource BadSurfaceBrush}" BorderThickness="1"

@@ -35,20 +35,20 @@
 
     <Border Grid.Row="1" BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="1" CornerRadius="3">
       <Panel>
-        <DataGrid x:CompileBindings="False"
+        <DataGrid
                   ItemsSource="{Binding RowsView}" SelectedItem="{Binding Selected}"
                   IsReadOnly="True" AutoGenerateColumns="False" CanUserSortColumns="True"
                   CanUserResizeColumns="True" CanUserReorderColumns="False" SelectionMode="Single"
                   Background="Transparent" GridLinesVisibility="None"
                   DoubleTapped="OnGridDoubleTapped">
           <DataGrid.Columns>
-            <DataGridTextColumn Header="{x:Static loc:FittingText.ColShip}"   Binding="{Binding ShipName}"   Width="2*" SortMemberPath="ShipName" />
-            <DataGridTextColumn Header="{x:Static loc:FittingText.ColHull}"   Binding="{Binding HullName}"   Width="1.4*" SortMemberPath="HullName" />
-            <DataGridTextColumn Header="{x:Static loc:FittingText.ColOwner}"  Binding="{Binding OwnerName}"  Width="1.4*" SortMemberPath="OwnerName" />
-            <DataGridTextColumn Header="{x:Static loc:FittingText.ColSystem}" Binding="{Binding SystemName}" Width="*"    SortMemberPath="SystemName" />
-            <DataGridTextColumn Header="{x:Static loc:FittingText.ColHullValue}"  Binding="{Binding HullValueText}"  Width="100" SortMemberPath="HullValue"  CellStyleClasses="num" />
-            <DataGridTextColumn Header="{x:Static loc:FittingText.ColFitValue}"   Binding="{Binding FitValueText}"   Width="100" SortMemberPath="FitValue"   CellStyleClasses="num" />
-            <DataGridTextColumn Header="{x:Static loc:FittingText.ColTotalValue}" Binding="{Binding TotalValueText}" Width="100" SortMemberPath="TotalValue" CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:ExistingShipRowVm" Header="{x:Static loc:FittingText.ColShip}"   Binding="{Binding ShipName}"   Width="2*" SortMemberPath="ShipName" />
+            <DataGridTextColumn x:DataType="vm:ExistingShipRowVm" Header="{x:Static loc:FittingText.ColHull}"   Binding="{Binding HullName}"   Width="1.4*" SortMemberPath="HullName" />
+            <DataGridTextColumn x:DataType="vm:ExistingShipRowVm" Header="{x:Static loc:FittingText.ColOwner}"  Binding="{Binding OwnerName}"  Width="1.4*" SortMemberPath="OwnerName" />
+            <DataGridTextColumn x:DataType="vm:ExistingShipRowVm" Header="{x:Static loc:FittingText.ColSystem}" Binding="{Binding SystemName}" Width="*"    SortMemberPath="SystemName" />
+            <DataGridTextColumn x:DataType="vm:ExistingShipRowVm" Header="{x:Static loc:FittingText.ColHullValue}"  Binding="{Binding HullValueText}"  Width="100" SortMemberPath="HullValue"  CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:ExistingShipRowVm" Header="{x:Static loc:FittingText.ColFitValue}"   Binding="{Binding FitValueText}"   Width="100" SortMemberPath="FitValue"   CellStyleClasses="num" />
+            <DataGridTextColumn x:DataType="vm:ExistingShipRowVm" Header="{x:Static loc:FittingText.ColTotalValue}" Binding="{Binding TotalValueText}" Width="100" SortMemberPath="TotalValue" CellStyleClasses="num" />
           </DataGrid.Columns>
         </DataGrid>
         <TextBlock Text="{x:Static loc:FittingText.ShipsLoading}" IsVisible="{Binding IsLoading}"
