@@ -2060,8 +2060,6 @@ public class MainWindowViewModel : ReactiveObject
             MapVm.OpenSystem(systemId);
         };
 
-        using var tmpDb      = dbFactory.CreateDbContext();
-        var connString       = tmpDb.Database.GetConnectionString()!;
         StartupTrace.Step("new ExplorerVm");
         ExplorerVm           = Make<EsiExplorerViewModel>();
         StartupTrace.Step("new ErrorLogVm");
@@ -2081,9 +2079,9 @@ public class MainWindowViewModel : ReactiveObject
         StartupTrace.Step("new IndustryBrowserVm");
         IndustryBrowserVm    = Make<IndustryBrowserViewModel>();
         StartupTrace.Step("new TradeOpportunitiesVm");
-        TradeOpportunitiesVm = Make<TradeOpportunitiesViewModel>(connString);
+        TradeOpportunitiesVm = Make<TradeOpportunitiesViewModel>();
         StartupTrace.Step("new IndustryOpportunitiesVm");
-        IndustryOpportunitiesVm = Make<IndustryOpportunitiesViewModel>(connString);
+        IndustryOpportunitiesVm = Make<IndustryOpportunitiesViewModel>();
 
         // ── Copies: each tool made again as its own was above, given what its own was given ──
         // A copy is released when its tab closes (Forget), so each of these undoes what it follows.
@@ -2107,8 +2105,8 @@ public class MainWindowViewModel : ReactiveObject
         CopyOf("intel", () => IntelVm, () => Make<IntelViewModel>(CharacterVm.Characters));
         CopyOf("alarms", () => AlarmsVm);
         CopyOf("scheduler", () => SchedulerVm);
-        CopyOf("trade", () => TradeOpportunitiesVm, () => Make<TradeOpportunitiesViewModel>(connString));
-        CopyOf("industry_opps", () => IndustryOpportunitiesVm, () => Make<IndustryOpportunitiesViewModel>(connString));
+        CopyOf("trade", () => TradeOpportunitiesVm);
+        CopyOf("industry_opps", () => IndustryOpportunitiesVm);
         CopyOf("market_levels", () => MarketLevelVm, () => Make<MarketLevelViewModel>(CharacterVm.Characters));
         CopyOf("inv_levels", () => InvLevelVm, () => Make<InvLevelViewModel>(CharacterVm.Characters));
         CopyOf("sale_posting", () => SalePostingVm);

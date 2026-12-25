@@ -14,6 +14,10 @@ namespace EveConsole.Services;
 public sealed record ItemLpOffer(LpStoreOffer Offer, string? Corporation, int LpHeld,
     List<(int TypeId, string? Name, long Quantity)> Required, double? IskPerLp);
 
+/// <summary>What a loyalty point is worth at each corporation now.</summary>
+public sealed record LpValues(
+    List<LpCorpValue> Values, Dictionary<int, string> Corporations, Dictionary<int, string> TypeNames, Dictionary<int, int> MostHeld);
+
 /// <summary>
 /// Works out what a loyalty point is worth, per corporation.
 ///
@@ -170,6 +174,37 @@ public class LpValueService(IDbContextFactory<AppDbContext> dbFactory, AppErrorL
     {
         get => _statusText;
         private set => this.RaiseAndSetIfChanged(ref _statusText, value);
+    }
+
+    /// <summary>Every corporation's current value, with the names it needs (English) and the most LP any one character holds there.</summary>
+    public async Task<LpValues> CurrentAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var values = await db.LpCorpValues.AsNoTracking().ToListAsync(ct).ConfigureAwait(false);
+        var corpIds = values.Select(v => v.CorporationId).ToList();
+        var corporations = await db.SdeNpcCorporations.AsNoTracking().Where(c => corpIds.Contains(c.CorporationId))
+            .ToDictionaryAsync(c => c.CorporationId, c => c.Name, ct).ConfigureAwait(false);
+        // Highest balance any one character holds: LP cannot be pooled to spend.
+        var held = (await db.EsiLoyaltyPoints.AsNoTracking().Where(l => corpIds.Contains(l.CorporationId)).ToListAsync(ct).ConfigureAwait(false))
+            .GroupBy(l => l.CorporationId)
+            .ToDictionary(g => g.Key, g => g.Max(l => l.Points));
+        return new LpValues(values, corporations, await db.TypeNamesAsync(values.Select(v => v.BestTypeId), ct).ConfigureAwait(false), held);
+    }
+
+    /// <summary>One corporation's values by day, oldest first, from a day on or all there are.</summary>
+    public async Task<List<LpCorpValueSnapshot>> HistoryAsync(int corporationId, DateTime? from, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        // Dates are stored as "yyyy-MM-dd" strings and compared as such: the ISO form sorts correctly.
+        var query = db.LpCorpValueSnapshots.AsNoTracking().Where(s => s.CorporationId == corporationId);
+        if (from is { } day)
+        {
+            var first = day.ToString("yyyy-MM-dd");
+#pragma warning disable CA1309 // In the database: EF Core translates only the two-argument string.Compare.
+            query = query.Where(s => string.Compare(s.Date, first) >= 0);
+#pragma warning restore CA1309
+        }
+        return await query.OrderBy(s => s.Date).ToListAsync(ct).ConfigureAwait(false);
     }
 
     public async Task RecalculateAsync(CancellationToken ct = default)

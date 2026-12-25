@@ -3,10 +3,8 @@ using System.Globalization;
 using System.Text;
 using Avalonia.Media;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using Avalonia.Media.Imaging;
 using ReactiveUI;
 using EveConsole.Localization;
@@ -227,9 +225,9 @@ public sealed class ItemValuationViewModel : ReactiveObject
     private readonly AppraisalService _service;
     private bool _loaded;
 
-    public ItemValuationViewModel(IDbContextFactory<AppDbContext> dbFactory)
+    public ItemValuationViewModel(AppraisalService service)
     {
-        _service = new AppraisalService(dbFactory);
+        _service = service;
     }
 
     /// <summary>Set by the view: puts text on the clipboard.</summary>
