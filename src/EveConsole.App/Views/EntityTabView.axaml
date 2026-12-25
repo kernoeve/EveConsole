@@ -717,6 +717,11 @@
         </Grid>
       </TabItem>
 
+      <!-- What everybody signed in to the online services has said and shared. ⚠️ Last: the tabs before it are known by their place. -->
+      <TabItem Header="{Binding Community.Title}" IsVisible="{Binding Community, Converter={x:Static ObjectConverters.IsNotNull}}">
+        <views:CommunityPanelView DataContext="{Binding Community}" />
+      </TabItem>
+
     </TabControl>
   </Grid>
 </UserControl>

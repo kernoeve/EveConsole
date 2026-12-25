@@ -1,6 +1,7 @@
 using System.Reactive.Linq;
 using System.Text;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using Avalonia;
 using System;
 using System.Linq;
@@ -618,6 +619,9 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 
             await new WelcomeWindow().ShowDialog(this);
             await OpenSettingsAsync(vm);
+
+            // Settings has the sign-in too, so this asks only if they came out without it.
+            _ = OfferOnlineServicesAsync(vm);
         }
         else
         {
@@ -638,9 +642,10 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                     .ObserveOn(RxSchedulers.MainThreadScheduler)
                     .Subscribe(async _ =>
                     {
-                        var dialog = new SdeUpdateDialog { DataContext = vm.SdeVm };
-                        await dialog.ShowDialog(this);
+                        await AskAtStartAsync(() => new SdeUpdateDialog { DataContext = vm.SdeVm }.ShowDialog(this));
                     });
+
+            _ = OfferOnlineServicesAsync(vm);
         }
 
         // App update prompt (Velopack) — only when a new version is found and not already declined.
@@ -650,8 +655,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(async _ =>
             {
-                var dialog = new UpdateDialog { DataContext = vm.UpdateVm };
-                await dialog.ShowDialog(this);
+                await AskAtStartAsync(() => new UpdateDialog { DataContext = vm.UpdateVm }.ShowDialog(this));
             });
 
         vm.OverviewVm.OpenAlertSettingsRequested = () => _ = OpenSettingsAsync(vm, EveConsole.Localization.SettingsText.TabAlerts);
@@ -663,6 +667,48 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         // Normally already done during startup, while the splash was up; the cached task makes this
         // a no-op in that case.
         _ = vm.OverviewVm.EnsureLoadedAsync();
+    }
+
+    private Task _askedAtStart = Task.CompletedTask;
+
+    /// <summary>One question at a time: what a start has to ask waits for the one before it.</summary>
+    private Task AskAtStartAsync(Func<Task> ask)
+    {
+        return _askedAtStart = AfterAsync(_askedAtStart);
+
+        async Task AfterAsync(Task before)
+        {
+            // However the one before ended: its failure is its own caller's to report.
+            await before.ConfigureAwait(ConfigureAwaitOptions.SuppressThrowing | ConfigureAwaitOptions.ContinueOnCapturedContext);
+            await ask();
+        }
+    }
+
+    /// <summary>
+    /// Asks whether the user would like the online services, if they have none and have not said no.
+    /// A yes goes to Settings, where the sign-in is; a no is kept; closed without an answer, it asks
+    /// again at the next start.
+    /// </summary>
+    private async Task OfferOnlineServicesAsync(MainWindowViewModel vm)
+    {
+        var online = App.Services.GetRequiredService<OnlineServices>();
+        try
+        {
+            bool? answer = null;
+            await AskAtStartAsync(async () =>
+            {
+                // Looked at once it is this question's turn: another client on this database may
+                // have answered while an earlier one was up.
+                if (await online.ShouldOfferAsync()) answer = await new OnlineOfferDialog().ShowDialog<bool?>(this);
+            });
+
+            if (answer == true) await OpenSettingsAsync(vm, EveConsole.Localization.SettingsText.TabOnlineServices);
+            else if (answer == false) await online.DeclineAsync();
+        }
+        catch (Exception ex)
+        {
+            App.Services.GetRequiredService<AppErrorLogger>().Log("Startup", "offering the online services", ex);
+        }
     }
 
     // ── Agent navigation ──────────────────────────────────────────────────────

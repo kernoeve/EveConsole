@@ -9,6 +9,7 @@ using Avalonia.Media.Imaging;
 using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
@@ -625,6 +626,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             "contracts"                      => 8,
             "price_history" or "history" or "price" => PriceHistoryTab,
             "derived_history" or "derived" => 10,
+            "community" or "comments" => 11,
             _ => null,
         };
         if (idx is null) return $"Unknown Item Browser tab '{tabKey}'.";
@@ -1411,15 +1413,19 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     // Navigates to any item (blueprint or product) by type ID
     public ReactiveCommand<int, System.Reactive.Unit> NavigateToItemCommand { get; }
 
+    /// <summary>What everybody has said about the item, and shared.</summary>
+    public CommunityPanelViewModel Community { get; }
+
     public ItemBrowserViewModel(ItemDetailsService details, AssetList assets, GameData game, MarketSources sources, ContractsStore contracts,
                                 LpValueService lpValues, MarketHistoryService historyService,
-                                TypePriceHistoryService dailyValues, AppPreferencesService prefs)
+                                TypePriceHistoryService dailyValues, AppPreferencesService prefs, CommunityService community)
     {
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
         ChartPaint.TrackAxesOf(this);
 
+        Community       = new CommunityPanelViewModel(community);
         _details        = details;
         _assetList      = assets;
         _game           = game;
@@ -2326,6 +2332,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             {
                 if (ct.IsCancellationRequested) return;
                 SelectedItem       = vm;
+                Community.Show(new OnlineSubject(OnlineSubject.Type, vm.TypeId), vm.Name);
                 SelectedBpActivity = blueprintDetail?.Activities is [var first, ..] ? first : null;
                 RequiredForLevel   = 1;
                 RebuildRequiredForGroups(); // always rebuild — RequiredForLevel may already have been 1

@@ -1,0 +1,14 @@
+using Avalonia.Controls;
+using EveConsole.Services.Online;
+
+namespace EveConsole.Views;
+
+/// <summary>What the community screens ask, over the window they are in.</summary>
+internal static class CommunityDialogs
+{
+    public static (Func<string, Task<bool>> Confirm, Func<string, Task<ReportRequest?>> AskReport) For(Control view) =>
+    (
+        async message => TopLevel.GetTopLevel(view) is Window owner && await new ConfirmDialog(message).ShowDialog<bool>(owner),
+        async author => TopLevel.GetTopLevel(view) is Window owner ? await new ReportDialog(author).ShowDialog<ReportRequest?>(owner) : null
+    );
+}

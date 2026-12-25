@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.Avalonia;assembly=LiveChartsCore.SkiaSharpView.Avalonia"
              x:Class="EveConsole.Views.SystemPageView"
              x:DataType="vm:SystemPageViewModel"
@@ -1006,6 +1007,11 @@
             </ItemsControl>
           </StackPanel>
         </ScrollViewer>
+      </TabItem>
+
+      <!-- What everybody signed in to the online services has said and shared. ⚠️ Last: the tabs before it are known by their place. -->
+      <TabItem Header="{Binding Community.Title}">
+        <views:CommunityPanelView DataContext="{Binding Community}" />
       </TabItem>
 
     </TabControl>

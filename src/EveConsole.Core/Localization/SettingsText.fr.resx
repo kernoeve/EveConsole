@@ -3794,7 +3794,7 @@ L'application va redémarrer.</value>
     <value>Services en ligne d'EVE Console</value>
   </data>
   <data name="OnlineServicesNote" xml:space="preserve">
-    <value>Facultatif. EVE Console fonctionne sans cela, mais les services d'eveconsole.com, comme l'affichage de graphiques dans les publications par webhook Slack, ne sont disponibles qu'après connexion. Vous vous connectez avec un personnage EVE, sur la page d'EVE, et aucune autorisation n'est demandée. La connexion couvre chaque EVE Console relié à cette base de données. En vous connectant, vous acceptez les conditions.</value>
+    <value>Facultatif. EVE Console fonctionne sans cela, mais les services d'eveconsole.com ne sont disponibles qu'après connexion : commentaires sur les objets, systèmes et stations ; articles, montages et dispositions partagés ; et graphiques dans les publications par webhook Slack. Vous vous connectez avec un personnage EVE, sur la page d'EVE, et aucune autorisation n'est demandée. La connexion couvre chaque EVE Console relié à cette base de données. Tant que vous êtes connecté, eveconsole.com est informé quand EVE Console fonctionne, et de sa version. En vous connectant, vous acceptez les conditions.</value>
   </data>
   <data name="OnlineSignIn" xml:space="preserve">
     <value>Se connecter avec EVE</value>
@@ -3854,7 +3854,7 @@ L'application va redémarrer.</value>
     <value>La limite de stockage est atteinte. Les images libèrent de la place à leur expiration.</value>
   </data>
   <data name="OnlineErrDailyLimit" xml:space="preserve">
-    <value>La limite d'envois du jour est atteinte.</value>
+    <value>La limite du jour est atteinte.</value>
   </data>
   <data name="OnlineErrTooLarge" xml:space="preserve">
     <value>L'image est trop volumineuse pour être envoyée.</value>

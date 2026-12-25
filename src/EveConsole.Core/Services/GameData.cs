@@ -96,6 +96,14 @@ public sealed class GameData(IDbContextFactory<AppDbContext> dbFactory)
         return await db.RegionNamesAsync(ct).ConfigureAwait(false);
     }
 
+    public async Task<Dictionary<int, string>> ConstellationNamesAsync(IEnumerable<int> constellationIds, CancellationToken ct = default)
+    {
+        var ids = constellationIds.Distinct().ToList();
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.SdeConstellations.AsNoTracking().Where(c => ids.Contains(c.ConstellationId))
+            .Select(c => new { c.ConstellationId, c.Name }).ToDictionaryAsync(c => c.ConstellationId, c => c.Name, ct).ConfigureAwait(false);
+    }
+
     /// <summary>The English names of the regions with a market: those outside wormhole space.</summary>
     public async Task<Dictionary<int, string>> KnownSpaceRegionNamesAsync(CancellationToken ct = default)
     {

@@ -3791,7 +3791,7 @@ SQLite 데이터베이스는 읽기만 하고 변경하지 않습니다. 데이�
     <value>EVE Console 온라인 서비스</value>
   </data>
   <data name="OnlineServicesNote" xml:space="preserve">
-    <value>선택 사항입니다. EVE Console은 이것 없이도 작동하지만, Slack 웹훅 게시물에 차트를 표시하는 등 eveconsole.com의 서비스는 로그인해야 사용할 수 있습니다. EVE 페이지에서 EVE 캐릭터 하나로 로그인하며, 권한은 요청하지 않습니다. 로그인은 이 데이터베이스에 연결된 모든 EVE Console에 적용됩니다. 로그인하면 약관에 동의하는 것입니다.</value>
+    <value>선택 사항입니다. EVE Console은 이것 없이도 작동하지만, eveconsole.com의 서비스는 로그인해야 사용할 수 있습니다. 아이템, 항성계, 정거장에 대한 댓글, 공유된 글, 피팅, 레이아웃, Slack 웹훅 게시물의 차트가 포함됩니다. EVE 페이지에서 EVE 캐릭터 하나로 로그인하며, 권한은 요청하지 않습니다. 로그인은 이 데이터베이스에 연결된 모든 EVE Console에 적용됩니다. 로그인되어 있는 동안 EVE Console이 실행 중인지와 그 버전이 eveconsole.com에 전달됩니다. 로그인하면 약관에 동의하는 것입니다.</value>
   </data>
   <data name="OnlineSignIn" xml:space="preserve">
     <value>EVE로 로그인</value>
@@ -3851,7 +3851,7 @@ SQLite 데이터베이스는 읽기만 하고 변경하지 않습니다. 데이�
     <value>저장 한도에 도달했습니다. 이미지가 만료되면 공간이 확보됩니다.</value>
   </data>
   <data name="OnlineErrDailyLimit" xml:space="preserve">
-    <value>오늘의 업로드 한도에 도달했습니다.</value>
+    <value>오늘의 한도에 도달했습니다.</value>
   </data>
   <data name="OnlineErrTooLarge" xml:space="preserve">
     <value>이미지가 너무 커서 업로드할 수 없습니다.</value>

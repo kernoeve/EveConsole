@@ -2,6 +2,7 @@ using EveConsole.Alarms;
 using EveConsole.Mcp;
 using EveConsole.Monitoring;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using EveConsole.Services.Connector;
 using EveConsole.Services.Intel;
 using EveConsole.Services.Irc;
@@ -85,6 +86,9 @@ public static class BackgroundWork
         // For AI programs on this PC, so every kind of process on it may be the one that answers. Listens on nothing
         // until it is turned on in Settings.
         services.AddJob<McpServerService>(every, "MCP server", s => s.Start(), s => s.StopAsync());
+
+        // Tells the online services this client is open, once signed in to them. Each open window says so for itself.
+        services.AddJob<OnlinePresence>(every, "online presence", s => s.Start(), s => s.StopAsync());
     }
 
     private static void AddForLeader(IServiceCollection services)

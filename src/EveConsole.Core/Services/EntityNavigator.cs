@@ -1,3 +1,5 @@
+using EveConsole.Services.Online;
+
 namespace EveConsole.Services;
 
 /// <summary>
@@ -48,6 +50,21 @@ public class EntityNavigator
     /// falls, and its detail open below — what an Overview card opens.</summary>
     public Action<long>?             OpenNotification { get; set; }
 
+    /// <summary>A shared article, fit or layout, by its id, in the Community tool.</summary>
+    public Action<string>?           OpenDocument { get; set; }
+
+    /// <summary>Something to share, in the Community tool, for the user to look over and publish.</summary>
+    public Action<NewDocument>?      ShareDocument { get; set; }
+
+    /// <summary>A fit from its EFT text, in a new tab of the Fitting tool.</summary>
+    public Action<string>?           OpenFit { get; set; }
+
+    /// <summary>A shared layout, added to the user's own in Client Layouts. Null where there are none.</summary>
+    public Action<string>?           AddLayout { get; set; }
+
+    /// <summary>Settings, where the online services are signed in to.</summary>
+    public Action?                   OpenOnlineSettings { get; set; }
+
     /// <summary>Map overlay by key — "security", "sovereignty", "adm" and so on.</summary>
     public Func<string, string>?     SetOverlay   { get; set; }
 
@@ -61,6 +78,11 @@ public class EntityNavigator
     public void Contract(int contractId)         { if (contractId > 0) OpenContract?.Invoke(contractId); }
     public void PublicContract(int contractId)   { if (contractId > 0) OpenPublicContract?.Invoke(contractId); }
     public void Structure(long structureId)      { if (structureId > 0) OpenStructure?.Invoke(structureId); }
+    public void Document(string id)              { if (id.Length > 0) OpenDocument?.Invoke(id); }
+    public void Share(NewDocument document)      => ShareDocument?.Invoke(document);
+    public void Fit(string eft)                  { if (eft.Length > 0) OpenFit?.Invoke(eft); }
+    public void Layout(string shared)            { if (shared.Length > 0) AddLayout?.Invoke(shared); }
+    public void OnlineSettings()                 => OpenOnlineSettings?.Invoke();
     public void Notification(long notificationId) { if (notificationId > 0) OpenNotification?.Invoke(notificationId); }
 
     /// <summary>

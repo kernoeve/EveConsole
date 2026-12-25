@@ -8,7 +8,7 @@ using EveConsole.Data;
 using EveConsole.Localization;
 using Microsoft.EntityFrameworkCore;
 
-namespace EveConsole.Services;
+namespace EveConsole.Services.Online;
 
 /// <summary>The character this database is signed in to the online services as.</summary>
 public sealed record OnlineAccount(long CharacterId, string CharacterName);
@@ -22,9 +22,16 @@ public sealed record OnlineUpload(string? Id, string? Url, string? Error)
     public bool Ok => Url is not null;
 }
 
+/// <summary>A call's answer: what was asked for, or why not in words fit to show, and the service's code for it.</summary>
+public sealed record OnlineAnswer<T>(T? Value, string? Error = null, string? Code = null) where T : class
+{
+    public bool Ok => Value is not null;
+}
+
 /// <summary>
 /// EVE Console's online services on eveconsole.com: signing in, and hosting images so a Slack
-/// webhook can show them. Optional, and nothing here is available until signed in.
+/// webhook can show them. <see cref="CommunityService"/> has the comments and shared documents.
+/// Optional, and nothing here is available until signed in.
 ///
 /// <para>⚠️ The sign-in belongs to the database, not to the machine. Everyone attached to one
 /// database is the same person on different devices, and a scheduled task may run on whichever of
@@ -42,6 +49,7 @@ public class OnlineServices(
     private const string KeyPref       = "online.key";
     private const string CharacterPref = "online.character_id";
     private const string NamePref      = "online.character_name";
+    private const string DeclinedPref  = "online.declined";
 
     public const string ClientName = "online-services";
     public const string TermsUrl   = "https://eveconsole.com/services/terms";
@@ -74,6 +82,24 @@ public class OnlineServices(
         await prefs.SetAsync(NamePref, null);
         AccountChanged?.Invoke();
     }
+
+    // ── Offering it ──────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Whether to ask if the user would like these services: not signed in, and not yet said no.
+    ///
+    /// <para>⚠️ The answer belongs to the database, as the sign-in does, and is read from it: a no on
+    /// one device is a no on them all.</para>
+    /// </summary>
+    public async Task<bool> ShouldOfferAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        return !await db.AppPreferences.AnyAsync(p =>
+            (p.Key == KeyPref && p.Value != "") || (p.Key == DeclinedPref && p.Value == "true"), ct);
+    }
+
+    /// <summary>The user said no, and is not asked again. Settings still has it.</summary>
+    public Task DeclineAsync() => prefs.SetAsync(DeclinedPref, "true");
 
     // ── Signing in and out ───────────────────────────────────────────────────
 
@@ -137,6 +163,9 @@ public class OnlineServices(
             }
         }
         await ForgetAsync();
+
+        // Having had it and left it is an answer too.
+        await DeclineAsync();
     }
 
     // ── Usage ────────────────────────────────────────────────────────────────
@@ -156,7 +185,7 @@ public class OnlineServices(
         {
             using var http = Authorised(key);
             using var res = await http.GetAsync("v1/me", ct);
-            if (res.StatusCode == HttpStatusCode.Unauthorized) { await ForgetAsync(); return null; }
+            if (res.StatusCode == HttpStatusCode.Unauthorized) { await ForgetAsync(key); return null; }
             if (!res.IsSuccessStatusCode) return null;
 
             var me = JsonSerializer.Deserialize<MeAnswer>(await res.Content.ReadAsStringAsync(ct), Json);
@@ -168,6 +197,54 @@ public class OnlineServices(
             errors.Log(nameof(OnlineServices), "usage", ex);
             return null;
         }
+    }
+
+    // ── Any other call ───────────────────────────────────────────────────────
+
+    /// <summary>
+    /// One call as the signed-in character, its answer read from JSON. Never throws for a refusal or
+    /// an outage: the answer says what went wrong, in words fit to show.
+    /// </summary>
+    /// <param name="quiet">Leaves a call that got no answer out of the error log.</param>
+    internal async Task<OnlineAnswer<T>> CallAsync<T>(
+        HttpMethod method, string path, object? send = null, bool quiet = false, CancellationToken ct = default) where T : class
+    {
+        try
+        {
+            var (_, key) = await ReadAsync(ct);
+            if (key is null) return new OnlineAnswer<T>(null, SettingsText.OnlineErrNotSignedIn, NotSignedIn);
+
+            using var http    = Authorised(key);
+            using var request = new HttpRequestMessage(method, path);
+            if (send is not null)
+                request.Content = new StringContent(JsonSerializer.Serialize(send, send.GetType(), Json), Encoding.UTF8, "application/json");
+
+            using var res = await http.SendAsync(request, ct);
+            var body = await res.Content.ReadAsStringAsync(ct);
+            if (res.IsSuccessStatusCode)
+                return JsonSerializer.Deserialize<T>(body, Json) is { } value
+                    ? new OnlineAnswer<T>(value)
+                    : new OnlineAnswer<T>(null, SettingsText.OnlineErrUnreachable);
+
+            if (res.StatusCode == HttpStatusCode.Unauthorized) await ForgetAsync(key);
+            return new OnlineAnswer<T>(null, ErrorText(body, res.StatusCode), CodeOf(body));
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            if (!quiet) errors.Log(nameof(OnlineServices), $"{method} {path.Split('?')[0]}", ex);
+            return new OnlineAnswer<T>(null, SettingsText.OnlineErrUnreachable);
+        }
+    }
+
+    /// <summary>
+    /// Forgets a key the service refused.
+    ///
+    /// <para>⚠️ Only while it is still the one stored. Another client on this database may have signed
+    /// in again since the call went out, and that sign-in is good.</para>
+    /// </summary>
+    private async Task ForgetAsync(string refused)
+    {
+        if ((await ReadAsync(CancellationToken.None)).Key == refused) await ForgetAsync();
     }
 
     // ── Images ───────────────────────────────────────────────────────────────
@@ -244,28 +321,41 @@ public class OnlineServices(
     /// is English, and only shown for a code this build does not know.</summary>
     private static string ErrorText(string body, HttpStatusCode status)
     {
-        string? code = null, message = null;
-        try
-        {
-            var error = JsonSerializer.Deserialize<ErrorAnswer>(body, Json);
-            code    = error?.Error;
-            message = error?.Message;
-        }
-        catch (JsonException) { /* A page from something in between, not the service. */ }
-
-        return code switch
+        var error   = ReadError(body);
+        var message = error?.Message;
+        return error?.Error switch
         {
             "not_signed_in"   => SettingsText.OnlineErrNotSignedIn,
             "banned"          => SettingsText.OnlineErrBanned,
             "storage_limit"   => SettingsText.OnlineErrStorageFull,
             "daily_limit"     => SettingsText.OnlineErrDailyLimit,
+            "not_found"       => CommunityText.ErrNotThere,
+            "changed"         => CommunityText.ErrChanged,
+            "empty"           => CommunityText.ErrEmpty,
+            "no_title"        => CommunityText.ErrNoTitle,
+            "too_long"        => CommunityText.ErrTooLong,
+            "too_many_links"  => CommunityText.ErrTooManyLinks,
+            "bad_tags"        => CommunityText.ErrTags,
+            "outside_picture" => CommunityText.ErrOutsidePicture,
+            "not_a_fit"       => CommunityText.ErrNotAFit,
             "image_too_large" => SettingsText.OnlineErrTooLarge,
             "eve_unavailable" => SettingsText.OnlineErrEveUnavailable,
             _ => message is { Length: > 0 } ? message : string.Format(SettingsText.OnlineErrStatus, (int)status),
         };
     }
 
-    private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
+    private static ErrorAnswer? ReadError(string body)
+    {
+        try { return JsonSerializer.Deserialize<ErrorAnswer>(body, Json); }
+        catch (JsonException) { return null; }   // A page from something in between, not the service.
+    }
+
+    private static string? CodeOf(string body) => ReadError(body)?.Error;
+
+    /// <summary>The code of an answer that needs a sign-in first.</summary>
+    public const string NotSignedIn = "not_signed_in";
+
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
 
     private sealed record SignInAnswer(string? Key, CharacterAnswer? Character);
     private sealed record CharacterAnswer(long Id, string Name);

@@ -46,6 +46,7 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
           <TextBox Text="{Binding FitName}" PlaceholderText="{x:Static loc:FittingText.FitNameWatermark}" FontSize="12" />
           <Button Grid.Column="1" Classes="tool" Content="{x:Static loc:FittingText.CopyEft}" Command="{Binding CopyEftCommand}" Margin="6 0 0 0"
@@ -55,6 +56,8 @@
                   ToolTip.Tip="{x:Static loc:FittingText.TipSaveFit}" ToolTip.ShowOnDisabled="True" />
           <Button Grid.Column="3" Classes="tool" Content="{x:Static loc:FittingText.SaveFitAs}" Command="{Binding SaveAsCommand}" Margin="6 0 0 0"
                   ToolTip.Tip="{x:Static loc:FittingText.TipSaveFitAs}" />
+          <Button Grid.Column="4" Classes="tool" Content="{x:Static loc:CommunityText.Share}" Command="{Binding ShareCommand}" Margin="6 0 0 0"
+                  ToolTip.Tip="{x:Static loc:CommunityText.TipShareFit}" />
         </Grid>
         <!-- Where Save writes: EVE Console, a character's fittings in the game, or nowhere yet. -->
         <TextBlock Grid.Row="2" Grid.Column="1" Text="{Binding SaveLocationText}" FontSize="11" Margin="0 4 0 0"

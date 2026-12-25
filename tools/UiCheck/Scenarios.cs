@@ -43,6 +43,7 @@ static partial class Scenarios
         await Run("fitting new fit and EFT", FittingNewFitAndEft);
         await Run("tabs and windows", TabsAndWindows);
         await Run("tool containers", ToolContainers);
+        await Run("community", Community);
     }
 
     private static async Task Run(string name, Func<Task> body)

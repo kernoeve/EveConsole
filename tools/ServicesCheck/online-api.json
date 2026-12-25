@@ -1,0 +1,1589 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "EVE Console online services",
+  "version": "0.2.0"
+ },
+ "servers": [
+  {
+   "url": "https://api.eveconsole.com"
+  }
+ ],
+ "security": [
+  {
+   "key": []
+  }
+ ],
+ "paths": {
+  "/v1/auth/eve": {
+   "post": {
+    "summary": "Signs in with an EVE access token that carries no scopes",
+    "security": [],
+    "requestBody": {
+     "$ref": "#/components/requestBodies/SignIn"
+    },
+    "responses": {
+     "200": {
+      "description": "Signed in",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignedIn"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/auth/sign-out": {
+   "post": {
+    "summary": "Ends this key",
+    "responses": {
+     "200": {
+      "description": "Ended",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SignedOut"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/me": {
+   "get": {
+    "summary": "The character, its limits and its usage",
+    "responses": {
+     "200": {
+      "description": "The character",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Me"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/presence": {
+   "post": {
+    "summary": "Says the app is running. Call again after nextInSeconds",
+    "requestBody": {
+     "$ref": "#/components/requestBodies/Presence"
+    },
+    "responses": {
+     "200": {
+      "description": "Noted",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PresenceAnswer"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/images": {
+   "get": {
+    "summary": "This character's images that have not expired, newest first",
+    "parameters": [
+     {
+      "$ref": "#/components/parameters/limit"
+     },
+     {
+      "$ref": "#/components/parameters/cursor"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "A page",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ImagePage"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "post": {
+    "summary": "Uploads the request body, a PNG or JPEG",
+    "parameters": [
+     {
+      "name": "expiresInDays",
+      "in": "query",
+      "schema": {
+       "type": "integer",
+       "minimum": 1
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "image/png": {},
+      "image/jpeg": {}
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Stored",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/StoredImage"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "413": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "415": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/images/delete": {
+   "post": {
+    "summary": "Deletes up to 90 of this character's images",
+    "requestBody": {
+     "$ref": "#/components/requestBodies/DeleteImages"
+    },
+    "responses": {
+     "200": {
+      "description": "What went",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DeletedImages"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/subjects/{kind}": {
+   "get": {
+    "summary": "Every subject of a kind that has comments or documents, with how many",
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "$ref": "#/components/schemas/SubjectKind"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "The counts",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SubjectCounts"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/comments": {
+   "get": {
+    "summary": "The comments on one subject, newest first",
+    "parameters": [
+     {
+      "name": "subject",
+      "in": "query",
+      "required": true,
+      "description": "kind:id, such as type:587",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/limit"
+     },
+     {
+      "$ref": "#/components/parameters/cursor"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "A page",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CommentPage"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "post": {
+    "summary": "Posts a comment",
+    "requestBody": {
+     "$ref": "#/components/requestBodies/NewComment"
+    },
+    "responses": {
+     "201": {
+      "description": "Posted",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Comment"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/comments/{id}": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/id"
+    }
+   ],
+   "put": {
+    "summary": "Changes one of the caller's own comments",
+    "requestBody": {
+     "$ref": "#/components/requestBodies/CommentEdit"
+    },
+    "responses": {
+     "200": {
+      "description": "As it is now",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Comment"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Removes one of the caller's own comments",
+    "responses": {
+     "200": {
+      "description": "Removed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Removed"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/documents": {
+   "get": {
+    "summary": "Shared articles, fits and layouts, newest first, without their text",
+    "parameters": [
+     {
+      "name": "type",
+      "in": "query",
+      "schema": {
+       "$ref": "#/components/schemas/DocumentType"
+      }
+     },
+     {
+      "name": "subject",
+      "in": "query",
+      "description": "kind:id, such as type:587",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "author",
+      "in": "query",
+      "description": "A character id, or me",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "tag",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "name": "q",
+      "in": "query",
+      "description": "Words in the title",
+      "schema": {
+       "type": "string"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/limit"
+     },
+     {
+      "$ref": "#/components/parameters/cursor"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "A page",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/DocumentPage"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "post": {
+    "summary": "Shares a document",
+    "requestBody": {
+     "$ref": "#/components/requestBodies/NewDocument"
+    },
+    "responses": {
+     "201": {
+      "description": "Shared",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Document"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/documents/{id}": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/id"
+    }
+   ],
+   "get": {
+    "summary": "One document with its text",
+    "responses": {
+     "200": {
+      "description": "The document",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Document"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "put": {
+    "summary": "Changes one of the caller's own documents, from the version they last read",
+    "requestBody": {
+     "$ref": "#/components/requestBodies/DocumentEdit"
+    },
+    "responses": {
+     "200": {
+      "description": "As it is now",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Document"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Removes one of the caller's own documents",
+    "responses": {
+     "200": {
+      "description": "Removed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Removed"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/content/mine": {
+   "delete": {
+    "summary": "Removes everything the caller has posted",
+    "responses": {
+     "200": {
+      "description": "Removed",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Removed"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/content/{id}/report": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/id"
+    }
+   ],
+   "post": {
+    "summary": "Reports somebody else's comment or document",
+    "requestBody": {
+     "$ref": "#/components/requestBodies/Report"
+    },
+    "responses": {
+     "200": {
+      "description": "In the queue",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Reported"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "securitySchemes": {
+   "key": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  },
+  "parameters": {
+   "id": {
+    "name": "id",
+    "in": "path",
+    "required": true,
+    "schema": {
+     "type": "string",
+     "pattern": "^[0-9a-f]{32}$"
+    }
+   },
+   "limit": {
+    "name": "limit",
+    "in": "query",
+    "schema": {
+     "type": "integer",
+     "minimum": 1
+    }
+   },
+   "cursor": {
+    "name": "cursor",
+    "in": "query",
+    "description": "nextCursor from the page before",
+    "schema": {
+     "type": "string"
+    }
+   }
+  },
+  "requestBodies": {
+   "SignIn": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/SignInRequest"
+      }
+     }
+    }
+   },
+   "Presence": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/PresenceRequest"
+      }
+     }
+    }
+   },
+   "DeleteImages": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/DeleteImagesRequest"
+      }
+     }
+    }
+   },
+   "NewComment": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/NewComment"
+      }
+     }
+    }
+   },
+   "CommentEdit": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/CommentEdit"
+      }
+     }
+    }
+   },
+   "NewDocument": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/NewDocument"
+      }
+     }
+    }
+   },
+   "DocumentEdit": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/DocumentEdit"
+      }
+     }
+    }
+   },
+   "Report": {
+    "required": true,
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/ReportRequest"
+      }
+     }
+    }
+   }
+  },
+  "responses": {
+   "Refused": {
+    "description": "Refused, and why",
+    "content": {
+     "application/json": {
+      "schema": {
+       "$ref": "#/components/schemas/Refusal"
+      }
+     }
+    }
+   }
+  },
+  "schemas": {
+   "Refusal": {
+    "type": "object",
+    "required": [
+     "error",
+     "message"
+    ],
+    "description": "error is a code to choose words by. Some refusals carry limits and usage as well",
+    "properties": {
+     "error": {
+      "type": "string"
+     },
+     "message": {
+      "type": "string"
+     },
+     "limits": {
+      "$ref": "#/components/schemas/Limits"
+     },
+     "usage": {
+      "$ref": "#/components/schemas/Usage"
+     },
+     "maxImageBytes": {
+      "type": "integer"
+     }
+    },
+    "additionalProperties": false
+   },
+   "Character": {
+    "type": "object",
+    "required": [
+     "id",
+     "name"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "name": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "Limits": {
+    "type": "object",
+    "required": [
+     "maxImageBytes",
+     "maxStoredBytes",
+     "maxUploadsPerDay",
+     "maxExpiresInDays",
+     "maxCommentLength",
+     "maxCommentLinks",
+     "maxArticleLength",
+     "maxFitLength",
+     "maxLayoutLength",
+     "maxCommentsPerDay",
+     "maxDocumentsPerDay",
+     "maxEditsPerDay",
+     "maxReportsPerDay"
+    ],
+    "properties": {
+     "maxImageBytes": {
+      "type": "integer"
+     },
+     "maxStoredBytes": {
+      "type": "integer"
+     },
+     "maxUploadsPerDay": {
+      "type": "integer"
+     },
+     "maxExpiresInDays": {
+      "type": "integer"
+     },
+     "maxCommentLength": {
+      "type": "integer"
+     },
+     "maxCommentLinks": {
+      "type": "integer"
+     },
+     "maxArticleLength": {
+      "type": "integer"
+     },
+     "maxFitLength": {
+      "type": "integer"
+     },
+     "maxLayoutLength": {
+      "type": "integer"
+     },
+     "maxCommentsPerDay": {
+      "type": "integer"
+     },
+     "maxDocumentsPerDay": {
+      "type": "integer"
+     },
+     "maxEditsPerDay": {
+      "type": "integer"
+     },
+     "maxReportsPerDay": {
+      "type": "integer"
+     }
+    },
+    "additionalProperties": false
+   },
+   "Usage": {
+    "type": "object",
+    "required": [
+     "storedBytes",
+     "activeImages",
+     "uploadsToday"
+    ],
+    "properties": {
+     "storedBytes": {
+      "type": "integer"
+     },
+     "activeImages": {
+      "type": "integer"
+     },
+     "uploadsToday": {
+      "type": "integer"
+     }
+    },
+    "additionalProperties": false
+   },
+   "SignInRequest": {
+    "type": "object",
+    "required": [
+     "accessToken"
+    ],
+    "properties": {
+     "accessToken": {
+      "type": "string"
+     }
+    }
+   },
+   "SignedIn": {
+    "type": "object",
+    "required": [
+     "key",
+     "character",
+     "limits",
+     "usage"
+    ],
+    "properties": {
+     "key": {
+      "type": "string"
+     },
+     "character": {
+      "$ref": "#/components/schemas/Character"
+     },
+     "limits": {
+      "$ref": "#/components/schemas/Limits"
+     },
+     "usage": {
+      "$ref": "#/components/schemas/Usage"
+     }
+    },
+    "additionalProperties": false
+   },
+   "SignedOut": {
+    "type": "object",
+    "required": [
+     "signedOut"
+    ],
+    "properties": {
+     "signedOut": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "Me": {
+    "type": "object",
+    "required": [
+     "character",
+     "limits",
+     "usage"
+    ],
+    "properties": {
+     "character": {
+      "$ref": "#/components/schemas/Character"
+     },
+     "limits": {
+      "$ref": "#/components/schemas/Limits"
+     },
+     "usage": {
+      "$ref": "#/components/schemas/Usage"
+     }
+    },
+    "additionalProperties": false
+   },
+   "PresenceRequest": {
+    "type": "object",
+    "properties": {
+     "version": {
+      "type": "string",
+      "description": "The app's version"
+     }
+    }
+   },
+   "PresenceAnswer": {
+    "type": "object",
+    "required": [
+     "nextInSeconds"
+    ],
+    "properties": {
+     "nextInSeconds": {
+      "type": "integer"
+     }
+    },
+    "additionalProperties": false
+   },
+   "Image": {
+    "type": "object",
+    "required": [
+     "id",
+     "url",
+     "type",
+     "size",
+     "width",
+     "height",
+     "createdAt",
+     "expiresAt"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "size": {
+      "type": "integer"
+     },
+     "width": {
+      "type": "integer"
+     },
+     "height": {
+      "type": "integer"
+     },
+     "createdAt": {
+      "type": "string"
+     },
+     "expiresAt": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "StoredImage": {
+    "type": "object",
+    "required": [
+     "id",
+     "url",
+     "type",
+     "size",
+     "width",
+     "height",
+     "createdAt",
+     "expiresAt",
+     "usage"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "url": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "size": {
+      "type": "integer"
+     },
+     "width": {
+      "type": "integer"
+     },
+     "height": {
+      "type": "integer"
+     },
+     "createdAt": {
+      "type": "string"
+     },
+     "expiresAt": {
+      "type": "string"
+     },
+     "usage": {
+      "$ref": "#/components/schemas/Usage"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ImagePage": {
+    "type": "object",
+    "required": [
+     "images",
+     "nextCursor",
+     "limits",
+     "usage"
+    ],
+    "properties": {
+     "images": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Image"
+      }
+     },
+     "nextCursor": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "limits": {
+      "$ref": "#/components/schemas/Limits"
+     },
+     "usage": {
+      "$ref": "#/components/schemas/Usage"
+     }
+    },
+    "additionalProperties": false
+   },
+   "DeleteImagesRequest": {
+    "type": "object",
+    "required": [
+     "ids"
+    ],
+    "properties": {
+     "ids": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "maxItems": 90
+     }
+    }
+   },
+   "DeletedImages": {
+    "type": "object",
+    "required": [
+     "deleted",
+     "notFound",
+     "usage"
+    ],
+    "properties": {
+     "deleted": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "notFound": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "usage": {
+      "$ref": "#/components/schemas/Usage"
+     }
+    },
+    "additionalProperties": false
+   },
+   "SubjectKind": {
+    "type": "string",
+    "enum": [
+     "type",
+     "system",
+     "constellation",
+     "region",
+     "station"
+    ]
+   },
+   "Subject": {
+    "type": "object",
+    "required": [
+     "kind",
+     "id"
+    ],
+    "description": "What something is about, by EVE's own id. A player's structure cannot be one",
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/SubjectKind"
+     },
+     "id": {
+      "type": "integer"
+     }
+    },
+    "additionalProperties": false
+   },
+   "SubjectCount": {
+    "type": "object",
+    "required": [
+     "id",
+     "comments",
+     "documents"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "comments": {
+      "type": "integer"
+     },
+     "documents": {
+      "type": "integer"
+     }
+    },
+    "additionalProperties": false
+   },
+   "SubjectCounts": {
+    "type": "object",
+    "required": [
+     "kind",
+     "subjects"
+    ],
+    "properties": {
+     "kind": {
+      "$ref": "#/components/schemas/SubjectKind"
+     },
+     "subjects": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/SubjectCount"
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "Comment": {
+    "type": "object",
+    "required": [
+     "id",
+     "subject",
+     "author",
+     "body",
+     "createdAt",
+     "editedAt",
+     "version",
+     "mine"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "subject": {
+      "$ref": "#/components/schemas/Subject"
+     },
+     "author": {
+      "$ref": "#/components/schemas/Character"
+     },
+     "body": {
+      "type": "string"
+     },
+     "createdAt": {
+      "type": "string"
+     },
+     "editedAt": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "version": {
+      "type": "integer"
+     },
+     "mine": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "CommentPage": {
+    "type": "object",
+    "required": [
+     "subject",
+     "counts",
+     "comments",
+     "nextCursor"
+    ],
+    "properties": {
+     "subject": {
+      "$ref": "#/components/schemas/Subject"
+     },
+     "counts": {
+      "$ref": "#/components/schemas/SubjectCount"
+     },
+     "comments": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Comment"
+      }
+     },
+     "nextCursor": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "NewComment": {
+    "type": "object",
+    "required": [
+     "subject",
+     "body"
+    ],
+    "properties": {
+     "subject": {
+      "$ref": "#/components/schemas/Subject"
+     },
+     "body": {
+      "type": "string"
+     }
+    }
+   },
+   "CommentEdit": {
+    "type": "object",
+    "required": [
+     "body"
+    ],
+    "properties": {
+     "body": {
+      "type": "string"
+     }
+    }
+   },
+   "DocumentType": {
+    "type": "string",
+    "enum": [
+     "article",
+     "fit",
+     "layout"
+    ]
+   },
+   "ListedDocument": {
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "title",
+     "excerpt",
+     "tags",
+     "subjects",
+     "author",
+     "createdAt",
+     "updatedAt",
+     "version",
+     "mine"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "type": {
+      "$ref": "#/components/schemas/DocumentType"
+     },
+     "title": {
+      "type": "string"
+     },
+     "excerpt": {
+      "type": "string",
+      "description": "The start of an article. Empty for the others"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "subjects": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Subject"
+      }
+     },
+     "author": {
+      "$ref": "#/components/schemas/Character"
+     },
+     "createdAt": {
+      "type": "string"
+     },
+     "updatedAt": {
+      "type": "string"
+     },
+     "version": {
+      "type": "integer"
+     },
+     "mine": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "Document": {
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "title",
+     "excerpt",
+     "tags",
+     "subjects",
+     "author",
+     "createdAt",
+     "updatedAt",
+     "version",
+     "mine",
+     "body"
+    ],
+    "description": "body is Markdown for an article, EFT text for a fit and JSON for a layout",
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "type": {
+      "$ref": "#/components/schemas/DocumentType"
+     },
+     "title": {
+      "type": "string"
+     },
+     "excerpt": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "subjects": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Subject"
+      }
+     },
+     "author": {
+      "$ref": "#/components/schemas/Character"
+     },
+     "createdAt": {
+      "type": "string"
+     },
+     "updatedAt": {
+      "type": "string"
+     },
+     "version": {
+      "type": "integer"
+     },
+     "mine": {
+      "type": "boolean"
+     },
+     "body": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "DocumentPage": {
+    "type": "object",
+    "required": [
+     "documents",
+     "nextCursor"
+    ],
+    "properties": {
+     "documents": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ListedDocument"
+      }
+     },
+     "nextCursor": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "NewDocument": {
+    "type": "object",
+    "required": [
+     "type",
+     "title",
+     "body"
+    ],
+    "properties": {
+     "type": {
+      "$ref": "#/components/schemas/DocumentType"
+     },
+     "title": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "subjects": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Subject"
+      }
+     }
+    }
+   },
+   "DocumentEdit": {
+    "type": "object",
+    "required": [
+     "title",
+     "body",
+     "version"
+    ],
+    "properties": {
+     "title": {
+      "type": "string"
+     },
+     "body": {
+      "type": "string"
+     },
+     "tags": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "subjects": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Subject"
+      }
+     },
+     "version": {
+      "type": "integer",
+      "description": "The version this change was made from"
+     }
+    }
+   },
+   "Removed": {
+    "type": "object",
+    "required": [
+     "removed"
+    ],
+    "properties": {
+     "removed": {
+      "type": "integer"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ReportRequest": {
+    "type": "object",
+    "required": [
+     "reason"
+    ],
+    "properties": {
+     "reason": {
+      "type": "string",
+      "enum": [
+       "spam",
+       "abuse",
+       "personal_info",
+       "scam",
+       "wrong",
+       "other"
+      ]
+     },
+     "note": {
+      "type": "string"
+     }
+    }
+   },
+   "Reported": {
+    "type": "object",
+    "required": [
+     "reported"
+    ],
+    "properties": {
+     "reported": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   }
+  }
+ }
+}

@@ -7,6 +7,7 @@ using EveConsole.Api;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using EveConsole.Tools.FakeEsi;
 using EveConsole.ViewModels;
 using Microsoft.EntityFrameworkCore;

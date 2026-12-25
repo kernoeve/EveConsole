@@ -1,0 +1,153 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
+             x:Class="EveConsole.Views.CommunityView"
+             x:DataType="vm:CommunityViewModel">
+
+  <UserControl.Styles>
+    <StyleInclude Source="avares://EveConsole/Views/MarkdownStyles.axaml" />
+    <Style Selector="Button.bar">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="12 5" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="TextBlock.note">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+    </Style>
+    <Style Selector="SelectableTextBlock.fixed">
+      <Setter Property="FontFamily" Value="Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, monospace" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <!-- Not signed in -->
+    <StackPanel IsVisible="{Binding IsSignedOut}" Spacing="12" MaxWidth="440" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20">
+      <TextBlock Text="{x:Static loc:CommunityText.SignedOutNote}" TextWrapping="Wrap" TextAlignment="Center" FontSize="12"
+                 Foreground="{DynamicResource TextMutedBrush}" />
+      <Button Classes="bar" Content="{x:Static loc:CommunityText.OfferYes}" Command="{Binding SetUpCommand}" HorizontalAlignment="Center" />
+    </StackPanel>
+
+    <Grid IsVisible="{Binding IsSignedIn}" ColumnDefinitions="340,4,*">
+
+      <!-- ── What there is ─────────────────────────────────────────────── -->
+      <Grid Grid.Column="0" RowDefinitions="Auto,*,Auto" IsEnabled="{Binding !IsEditing}" Margin="10">
+        <StackPanel Spacing="8">
+          <TextBox Text="{Binding Search}" PlaceholderText="{x:Static loc:CommunityText.SearchHint}" FontSize="12" />
+          <Grid ColumnDefinitions="*,Auto">
+            <ComboBox ItemsSource="{x:Static vm:CommunityViewModel.Kinds}" SelectedItem="{Binding Kind}" HorizontalAlignment="Stretch" FontSize="12" />
+            <CheckBox Grid.Column="1" Content="{x:Static loc:CommunityText.MineOnly}" IsChecked="{Binding MineOnly}" FontSize="12" Margin="10 0 0 0" />
+          </Grid>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="bar" Content="{x:Static loc:CommunityText.WriteArticle}" Command="{Binding WriteCommand}" />
+            <Button Classes="bar" Content="{x:Static loc:CommunityText.Refresh}" Command="{Binding RefreshCommand}" />
+          </StackPanel>
+          <TextBlock Classes="note" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+
+        <ListBox Grid.Row="1" ItemsSource="{Binding Documents}" SelectedItem="{Binding Selected}" Background="Transparent" Margin="0 8 0 0"
+                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:DocumentRowVm">
+              <StackPanel Spacing="2" Margin="0 2">
+                <Grid ColumnDefinitions="*,Auto">
+                  <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Kind}" FontSize="11" Margin="8 0 0 0" Foreground="{DynamicResource TextFaintBrush}" />
+                </Grid>
+                <TextBlock Text="{Binding Excerpt}" IsVisible="{Binding HasExcerpt}" FontSize="11" MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
+                           Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock Classes="note" Text="{Binding Byline}" />
+              </StackPanel>
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Button Grid.Row="2" Classes="bar" Content="{x:Static loc:CommunityText.LoadMore}" Command="{Binding LoadMoreCommand}" IsVisible="{Binding HasMore}" Margin="0 8 0 0" />
+      </Grid>
+
+      <GridSplitter Grid.Column="1" Background="{DynamicResource SurfaceRaisedBrush}" />
+
+      <TextBlock Grid.Column="2" IsVisible="{Binding IsNothing}" Text="{x:Static loc:CommunityText.PickSomething}" VerticalAlignment="Center" HorizontalAlignment="Center"
+                 TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center" FontSize="12" Foreground="{DynamicResource TextFaintBrush}" />
+
+      <!-- ── Reading one ───────────────────────────────────────────────── -->
+      <Grid Grid.Column="2" IsVisible="{Binding IsReading}" RowDefinitions="Auto,*">
+        <StackPanel Margin="24 16 24 8" Spacing="6">
+          <SelectableTextBlock Text="{Binding Title}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextBrightBrush}" />
+          <TextBlock Classes="note" Text="{Binding Byline}" />
+          <ItemsControl ItemsSource="{Binding Subjects}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SubjectVm">
+                <Button Classes="link" Content="{Binding Name}" Command="{Binding OpenCommand}" Margin="0 0 14 0" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Classes="note" Text="{Binding TagsLine}" IsVisible="{Binding HasTags}" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="0 4 0 0">
+            <Button Classes="bar" Content="{Binding TakeLabel}" Command="{Binding TakeCommand}" IsVisible="{Binding CanTake}" />
+            <Button Classes="bar" Content="{x:Static loc:CommunityText.Edit}" Command="{Binding EditCommand}" IsVisible="{Binding IsMine}" />
+            <Button Classes="bar" Content="{x:Static loc:CommunityText.Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding IsMine}" />
+            <Button Classes="bar" Content="{x:Static loc:CommunityText.Report}" Command="{Binding ReportCommand}" IsVisible="{Binding IsNotMine}" />
+          </StackPanel>
+        </StackPanel>
+        <ScrollViewer Grid.Row="1">
+          <Panel Margin="24 4 24 24">
+            <views:MarkdownView Source="{Binding Article}" MaxWidth="820" HorizontalAlignment="Left" />
+            <SelectableTextBlock Classes="fixed" Text="{Binding FitText}" IsVisible="{Binding HasFitText}" />
+            <TextBlock Text="{x:Static loc:CommunityText.LayoutTakeNote}" IsVisible="{Binding IsLayout}" FontSize="12" TextWrapping="Wrap" MaxWidth="600" HorizontalAlignment="Left"
+                       Foreground="{DynamicResource TextMutedBrush}" />
+          </Panel>
+        </ScrollViewer>
+      </Grid>
+
+      <!-- ── Writing one ───────────────────────────────────────────────── -->
+      <Grid Grid.Column="2" IsVisible="{Binding IsEditing}" RowDefinitions="Auto,*,Auto" Margin="24 16">
+        <StackPanel Spacing="8">
+          <TextBlock Text="{Binding EditHeading}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+          <TextBlock Classes="note" Text="{Binding EditNote}" />
+          <TextBox Text="{Binding EditTitle}" PlaceholderText="{x:Static loc:CommunityText.TitleHint}" MaxLength="120" FontSize="13" />
+          <TextBox Text="{Binding EditTags}" PlaceholderText="{x:Static loc:CommunityText.TagsHint}" FontSize="12" />
+          <ItemsControl ItemsSource="{Binding EditSubjects}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:SubjectVm">
+                <TextBlock Text="{Binding Name}" FontSize="12" Margin="0 0 14 0" Foreground="{DynamicResource AccentBrush}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <CheckBox Content="{x:Static loc:CommunityText.Preview}" IsChecked="{Binding IsPreview}" IsVisible="{Binding IsEditingArticle}" FontSize="12" />
+        </StackPanel>
+
+        <Panel Grid.Row="1" Margin="0 8" IsVisible="{Binding IsEditingArticle}">
+          <TextBox Text="{Binding EditBody}" IsVisible="{Binding IsWritingBody}" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
+                   MaxLength="{x:Static vm:CommunityViewModel.LongestArticle}" PlaceholderText="{x:Static loc:CommunityText.BodyHint}" VerticalContentAlignment="Top" />
+          <ScrollViewer IsVisible="{Binding IsPreview}"><views:MarkdownView Source="{Binding EditBody}" MaxWidth="820" HorizontalAlignment="Left" /></ScrollViewer>
+        </Panel>
+        <ScrollViewer Grid.Row="1" Margin="0 8" IsVisible="{Binding IsSharingFit}">
+          <SelectableTextBlock Classes="fixed" Text="{Binding EditBody}" />
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="2" Spacing="8">
+          <TextBlock Text="{Binding EditStatus}" IsVisible="{Binding EditStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" FontSize="12" TextWrapping="Wrap"
+                     Foreground="{DynamicResource BadBrush}" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <Button Classes="bar" Content="{Binding PublishLabel}" Command="{Binding PublishCommand}" />
+            <Button Classes="bar" Content="{x:Static loc:CommonText.Cancel}" Command="{Binding CancelCommand}" />
+          </StackPanel>
+        </StackPanel>
+      </Grid>
+    </Grid>
+  </Panel>
+</UserControl>

@@ -3791,7 +3791,7 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
     <value>EVE Console オンラインサービス</value>
   </data>
   <data name="OnlineServicesNote" xml:space="preserve">
-    <value>任意です。EVE Console はこれがなくても動作しますが、Slack Webhook の投稿にチャートを表示するなどの eveconsole.com のサービスは、サインインするまで利用できません。EVE 自身のページで EVE キャラクター 1 人でサインインします。権限は要求されません。サインインは、このデータベースに接続しているすべての EVE Console に適用されます。サインインすると、利用規約に同意したことになります。</value>
+    <value>任意です。EVE Console はこれがなくても動作しますが、eveconsole.com のサービスはサインインするまで利用できません。アイテム・システム・ステーションへのコメント、共有された記事・装備・レイアウト、Slack Webhook の投稿のチャートが含まれます。EVE 自身のページで EVE キャラクター 1 人でサインインします。権限は要求されません。サインインは、このデータベースに接続しているすべての EVE Console に適用されます。サインイン中は、EVE Console が動作していることとそのバージョンが eveconsole.com に伝わります。サインインすると、利用規約に同意したことになります。</value>
   </data>
   <data name="OnlineSignIn" xml:space="preserve">
     <value>EVE でサインイン</value>
@@ -3851,7 +3851,7 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
     <value>保存容量の上限に達しました。画像は期限切れになると空きが増えます。</value>
   </data>
   <data name="OnlineErrDailyLimit" xml:space="preserve">
-    <value>本日のアップロード上限に達しました。</value>
+    <value>本日の上限に達しました。</value>
   </data>
   <data name="OnlineErrTooLarge" xml:space="preserve">
     <value>画像が大きすぎてアップロードできません。</value>

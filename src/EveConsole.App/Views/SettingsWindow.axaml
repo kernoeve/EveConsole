@@ -3379,6 +3379,12 @@
                     Padding="12 5" FontSize="12"
                     Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}"
                     BorderBrush="{DynamicResource BadSurfaceBrush}" BorderThickness="1" />
+            <Button Content="{x:Static loc:CommunityText.DeleteAllMine}"
+                    Command="{Binding OnlineVm.DeleteMineCommand}"
+                    IsVisible="{Binding OnlineVm.IsSignedIn}"
+                    Padding="12 5" FontSize="12"
+                    Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource BadBrush}"
+                    BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1" />
             <Button Content="{x:Static loc:SettingsText.OnlineReadTerms}"
                     Command="{Binding OnlineVm.OpenTermsCommand}"
                     Padding="12 5" FontSize="12"

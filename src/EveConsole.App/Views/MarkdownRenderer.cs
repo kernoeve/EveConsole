@@ -1,3 +1,4 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Layout;
@@ -18,7 +19,7 @@ namespace EveConsole.Views;
 /// means unreadable.</para>
 ///
 /// <para>⚠️ Every control produced here is given a class and NO literal colours or sizes. The
-/// appearance lives in AgentDocumentView.axaml as DynamicResource setters, so a report follows a
+/// appearance lives in MarkdownStyles.axaml as DynamicResource setters, so a report follows a
 /// theme change like the rest of the application.</para>
 ///
 /// <para>Deliberately a subset: headings, paragraphs, emphasis, code, lists, block quotes, rules
@@ -195,7 +196,34 @@ public static class MarkdownRenderer
         if (inline is not null)
             foreach (var child in inline)
                 AddInline(block.Inlines!, child);
+
+        // Its links, where they landed in the text. Clicked, one asks before it opens, and shows
+        // the address: what a link says is not always where it goes.
+        var links = new List<(int, int, string)>();
+        FindLinks(block.Inlines!, 0, links);
+        if (links.Count > 0) LinkText.Attach(block, links);
         return block;
+    }
+
+    /// <summary>Where a link goes, on the span that shows it.</summary>
+    private static readonly AttachedProperty<string?> TargetProperty =
+        AvaloniaProperty.RegisterAttached<Span, string?>("Target", typeof(MarkdownRenderer));
+
+    private static int FindLinks(InlineCollection inlines, int at, List<(int, int, string)> links)
+    {
+        foreach (var inline in inlines)
+        {
+            var start = at;
+            at = inline switch
+            {
+                Run run     => at + (run.Text?.Length ?? 0),
+                LineBreak   => at + Environment.NewLine.Length,
+                Span span   => FindLinks(span.Inlines, at, links),
+                _           => at,
+            };
+            if (inline is Span link && link.GetValue(TargetProperty) is { } url) links.Add((start, at, url));
+        }
+        return at;
     }
 
     private static void AddInline(InlineCollection host, Markdig.Syntax.Inlines.Inline inline)
@@ -234,6 +262,10 @@ public static class MarkdownRenderer
                 // Nothing inside it produced text, so show the target — a link that renders as
                 // nothing at all is worse than one that renders as its URL.
                 if (span.Inlines.Count == 0) span.Inlines.Add(new Run(link.Url ?? ""));
+                // ⚠️ The web only. A file: or a program's own address, in text somebody else wrote,
+                // is not for opening.
+                if (Uri.TryCreate(link.Url, UriKind.Absolute, out var to) && (to.Scheme == Uri.UriSchemeHttp || to.Scheme == Uri.UriSchemeHttps))
+                    span.SetValue(TargetProperty, to.AbsoluteUri);
                 host.Add(span);
                 break;
             }

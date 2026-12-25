@@ -1,0 +1,54 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:EveConsole.Localization"
+        x:Class="EveConsole.Views.OnlineOfferDialog"
+        Title="{x:Static loc:SettingsText.OnlineServicesTitle}"
+        Icon="avares://EveConsole/Assets/ec.ico"
+        Width="500"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource SurfaceBaseBrush}">
+
+  <Window.Styles>
+    <Style Selector="TextBlock.name">
+      <Setter Property="FontSize" Value="13" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="TextBlock.body">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="LineHeight" Value="18" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <StackPanel Margin="30 24" Spacing="14">
+    <TextBlock Text="{x:Static loc:CommunityText.OfferHeading}" FontSize="18" FontWeight="SemiBold" TextWrapping="Wrap"
+               Foreground="{DynamicResource AccentBrush}" />
+    <TextBlock Classes="body" Text="{x:Static loc:CommunityText.OfferIntro}" />
+
+    <StackPanel Spacing="2">
+      <TextBlock Classes="name" Text="{x:Static loc:CommunityText.OfferComments}" />
+      <TextBlock Classes="body" Text="{x:Static loc:CommunityText.OfferCommentsNote}" />
+    </StackPanel>
+    <StackPanel Spacing="2">
+      <TextBlock Classes="name" Text="{x:Static loc:CommunityText.OfferSharing}" />
+      <TextBlock Classes="body" Text="{x:Static loc:CommunityText.OfferSharingNote}" />
+    </StackPanel>
+    <StackPanel Spacing="2">
+      <TextBlock Classes="name" Text="{x:Static loc:CommunityText.OfferImages}" />
+      <TextBlock Classes="body" Text="{x:Static loc:CommunityText.OfferImagesNote}" />
+    </StackPanel>
+
+    <Rectangle Height="1" Fill="{DynamicResource BorderSubtleBrush}" />
+    <TextBlock Classes="body" Text="{x:Static loc:CommunityText.OfferSent}" />
+
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10">
+      <Button x:Name="NoButton" Content="{x:Static loc:CommunityText.OfferNo}" Click="OnNo" Padding="16 6" FontSize="12" />
+      <Button x:Name="YesButton" Content="{x:Static loc:CommunityText.OfferYes}" Click="OnYes" Padding="16 6" FontSize="12"
+              Background="{DynamicResource AccentBrush}" Foreground="{DynamicResource SurfaceBaseBrush}" FontWeight="SemiBold" />
+    </StackPanel>
+  </StackPanel>
+</Window>

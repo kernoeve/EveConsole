@@ -7,6 +7,7 @@ using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using EveConsole.Services.Fitting;
 using ReactiveUI;
 
@@ -1027,7 +1028,15 @@ public class FittingViewModel : ReactiveObject, IDisposable
     {
         if (Data is null) return;
         var text = await AskEft.Handle(Unit.Default);
-        if (string.IsNullOrWhiteSpace(text)) return;
+        if (!string.IsNullOrWhiteSpace(text)) await OpenEftAsync(text);
+    }
+
+    /// <summary>A fit from its EFT text, in a new tab.</summary>
+    public async Task OpenEftAsync(string text)
+    {
+        // Not loaded yet, when it comes from another tool.
+        if (Data is null) await EnsureLoadedAsync();
+        if (Data is null) return;
         var parsed = await EftFormat.ParseAsync(text, Data);
         await NewTab().LoadFitAsync(parsed.Fit);
         Status = parsed.Unknown.Count == 0
@@ -1257,6 +1266,7 @@ public class FitTabViewModel : ReactiveObject
         CloseCommand   = ReactiveCommand.Create(() => Tool.CloseTab(this));
         SelectCommand  = ReactiveCommand.Create(() => { Tool.SelectedTab = this; });
         CopyEftCommand = Tool.Guarded(ReactiveCommand.CreateFromTask(CopyEftAsync));
+        ShareCommand   = Tool.Guarded(ReactiveCommand.Create(Share));
         SaveCommand    = Tool.Guarded(ReactiveCommand.CreateFromTask(SaveAsync, this.WhenAnyValue(x => x.CanSave)));
         SaveAsCommand  = Tool.Guarded(ReactiveCommand.CreateFromTask(async () => { await SaveAsInteractiveAsync(); }));
     }
@@ -1264,6 +1274,7 @@ public class FitTabViewModel : ReactiveObject
     /// <summary>The side of the tool this tab is on.</summary>
     public FitPaneViewModel Pane { get; internal set; } = null!;
     public ReactiveCommand<Unit, Unit> CopyEftCommand { get; }
+    public ReactiveCommand<Unit, Unit> ShareCommand   { get; }
     /// <summary>Saves over the fit this one was opened from or last saved as — in EVE Console or a
     /// character's fittings in the game — without asking. Off for a fit never saved.</summary>
     public ReactiveCommand<Unit, Unit> SaveCommand    { get; }
@@ -2754,6 +2765,17 @@ public class FitTabViewModel : ReactiveObject
     }
 
     // ── Export and load ─────────────────────────────────────────────────────────
+
+    /// <summary>Offers the fit to the Community tool, where it is looked over and published.</summary>
+    private void Share()
+    {
+        if (_data is null || _shipTypeId == 0) { Status = FittingText.StatusNothingToCopy; return; }
+        var name = FitName.Trim().Length > 0 ? FitName.Trim() : string.Format(FittingText.DefaultFitName, ShipName);
+        var fit = CurrentFit();
+        fit.Name = name;
+        EntityNavigator.Instance.Share(new NewDocument(OnlineDocumentType.Fit, name, EftFormat.Write(fit, _data), [],
+            [new OnlineSubject(OnlineSubject.Type, _shipTypeId)]));
+    }
 
     public async Task CopyEftAsync()
     {

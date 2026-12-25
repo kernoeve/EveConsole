@@ -9,6 +9,7 @@ using Avalonia.Media.Imaging;
 using EveConsole.Controls;
 using EveConsole.Models;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
@@ -386,13 +387,17 @@ public class SystemPageViewModel : ReactiveObject
     private readonly SystemViewService     _svc;
     private readonly KillmailBrowserService _kills;
 
-    public SystemPageViewModel(SystemViewService svc, KillmailBrowserService kills)
+    /// <summary>What everybody has said about the system, and shared.</summary>
+    public CommunityPanelViewModel Community { get; }
+
+    public SystemPageViewModel(SystemViewService svc, KillmailBrowserService kills, CommunityService community)
     {
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
         ChartPaint.TrackAxesOf(this);
 
+        Community = new CommunityPanelViewModel(community);
         _svc   = svc;
         _kills = kills;
 
@@ -710,6 +715,7 @@ public class SystemPageViewModel : ReactiveObject
         {
             ApplyHeader(header);
             ApplyIncursion(incursion, header.SystemId);
+            Community.Show(new OnlineSubject(OnlineSubject.System, header.SystemId), Name);
 
             Fill(SovStructures, sovStructs.Select(s => new SovStructureVm(s)));
             Fill(Events,     events.Select(e => new SystemEventVm(e)));
