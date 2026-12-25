@@ -75,6 +75,7 @@ internal static class ServerChecks
             var guide = await AskAsync(client, McpTools.GuideName);
             Check("the guide lists the tables", !guide.Failed && guide.Text.Contains("Characters", StringComparison.Ordinal) && guide.Text.Length > 10_000, $"{guide.Text.Length} characters");
             Check("and not what is kept back", !guide.Text.Contains("RefreshToken", StringComparison.Ordinal) && !guide.Text.Contains("JabberMessages", StringComparison.Ordinal));
+            Check("and says which tools it names are not here", guide.Text.Contains("esi_call and manage_alarms, are that agent's alone", StringComparison.Ordinal));
             var resource = (await client.ListResourcesAsync()).Single();
             Check("the same text as a resource", (await client.ReadResourceAsync(resource.Uri)).Contents.OfType<TextResourceContents>().Single().Text == guide.Text);
 
@@ -172,6 +173,7 @@ internal static class ServerChecks
         await UntilAsync(server, McpState.Off);
         Check("settings that cannot be read: closed", server.State == McpState.Off && settings.Clients.Count == 0, server.State.ToString());
 
+        settings.SetPort(FreePort());   // back on the default one, which an EVE Console on this machine may have
         settings.SetEnabled(true);
         await UntilAsync(server, McpState.Running);
         var last = settings.Port;

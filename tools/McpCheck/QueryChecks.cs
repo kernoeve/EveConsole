@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Text.RegularExpressions;
 using EveConsole.Agent.Tools.Data;
 using EveConsole.Services;
 using static EveConsole.Tools.McpCheck.Checks;
@@ -14,6 +15,18 @@ internal static class QueryChecks
         {
             try { return (await ReadOnlyQuery.RunAsync(sql, w.Schema, rows, TimeSpan.FromSeconds(seconds)), ""); }
             catch (Exception ex) { return (null, ex.Message); }
+        }
+
+        // ── The notes on the tables name columns there are ──
+        // A wrong one costs whoever follows it a failed query, or on SQLite a column full of its own name.
+        foreach (Match note in Regex.Matches(new QueryDatabaseTool().Description, @"^([A-Z]\w+): ((?:.*,\r?\n +)*.*)$", RegexOptions.Multiline))
+        {
+            var table = note.Groups[1].Value;
+            if (!w.Schema.Has(table) || !note.Groups[2].Value.Contains(',')) continue;
+            var real   = w.Schema.Columns(table).Select(c => c.Name).ToHashSet();
+            var named  = Regex.Replace(note.Groups[2].Value, @"\([^()]*\)?", "").Split(',').Select(c => c.Trim()).Where(c => Regex.IsMatch(c, @"^[A-Z]\w+$"));
+            var wrong  = named.Where(c => !real.Contains(c)).ToList();
+            Check($"the notes on {table}", wrong.Count == 0, $"no such column: {string.Join(", ", wrong)}");
         }
 
         // ── What it is for ──

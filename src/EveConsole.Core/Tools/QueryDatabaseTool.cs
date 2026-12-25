@@ -43,9 +43,9 @@ public sealed class QueryDatabaseTool : IAgentTool
         EsiCloneStates: CharacterId, LastCloneJumpDate, LastStationChangeDate
 
         EsiIndustryJobs: OwnerId, OwnerType, JobId, BlueprintTypeId, ProductTypeId,
-            ActivityId(1=Manufacturing 3=TE 4=ME 5=Copying 8=Invention),
+            ActivityId(1=Manufacturing 3=TE 4=ME 5=Copying 8=Invention 9=Reactions),
             Status('active'|'ready'|'delivered'|'cancelled'|'paused'),
-            Runs, BlueprintRuns, MaterialEfficiency, TimeEfficiency, StartDate, EndDate
+            Runs, LicensedRuns, SuccessfulRuns, Cost, StationId, InstallerId, StartDate, EndDate
 
         EsiAssets: OwnerId, OwnerType, ItemId, TypeId, LocationId, LocationFlag, Quantity, IsSingleton
         EsiBlueprints: OwnerId, OwnerType, ItemId, TypeId, Runs(-1=BPO), MaterialEfficiency, TimeEfficiency
@@ -56,27 +56,27 @@ public sealed class QueryDatabaseTool : IAgentTool
         EsiWalletTransactions: OwnerId, OwnerType, TransactionId, Date, TypeId, Quantity, UnitPrice, IsBuy, ClientId, LocationId
 
         EsiContracts: OwnerId, OwnerType, ContractId, Type, Status, DateExpired, DateCompleted, Price, Reward, Collateral, Title, StartLocationId, EndLocationId
-        EsiLoyaltyPoints: CharacterId, CorporationId, LoyaltyPoints
+        EsiLoyaltyPoints: CharacterId, CorporationId, Points
         EsiStandings: OwnerId, OwnerType, FromId, FromType, Standing
         EsiMining: CharacterId, Date, SolarSystemId, TypeId, Quantity
         EsiKillMailRefs: OwnerId, OwnerType, KillMailId, KillMailHash
         EsiNotifications: CharacterId, NotificationId, Type, SenderId, SenderType, Timestamp, IsRead, Text
         EsiContacts: OwnerId, OwnerType, ContactId, ContactType, Standing, IsWatched, IsBlocked
         EsiFittings: CharacterId, FittingId, Name, Description, ShipTypeId
-        EsiFittingItems: Id, FittingId, CharacterId, TypeId, Quantity, Flag
+        EsiFittingItems: Id, FittingId, TypeId, Quantity, Flag
 
-        EsiCorpMembers: CorporationId, CharacterId, Title (note: character name not stored here — join via Characters)
+        EsiCorpMembers: CorporationId, CharacterId (note: character name not stored here — join via Characters)
         EsiCorpDivisions: CorporationId, Division, DivisionType('wallet'|'hangar'), Name
 
         SdeTypes: TypeId, Name, GroupId, Published, Description, Mass, Volume
         SdeGroups: GroupId, Name, CategoryId, Published
         SdeCategories: CategoryId, Name, Published
-        SdeSolarSystems: SolarSystemId, Name, ConstellationId, RegionId, SecurityStatus, SunTypeId
+        SdeSolarSystems: SolarSystemId, Name, ConstellationId, RegionId, Security, StarId
         SdeRegions: RegionId, Name, FactionId
         SdeConstellations: ConstellationId, Name, RegionId
-        SdeStations: StationId, Name, SolarSystemId, CorporationId, TypeId
+        SdeStations: StationId, Name, SolarSystemId, CorporationId, StationTypeId
         SdeBlueprints: TypeId, MaxProductionLimit
-        SdeBlueprintMaterials: TypeId, Activity, MaterialTypeId, Quantity, IsConsumed
+        SdeBlueprintMaterials: TypeId, Activity, MaterialTypeId, Quantity
         SdeBlueprintProducts: TypeId, Activity, ProductTypeId, Quantity, Probability
         SdeBlueprintSkills: TypeId, Activity, SkillTypeId, Level
 

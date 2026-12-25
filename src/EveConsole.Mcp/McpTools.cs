@@ -64,6 +64,9 @@ public sealed class McpTools(IDbContextFactory<AppDbContext> dbFactory, AgentSch
         public object InputSchema => new { type = "object", properties = new { } };
 
         public string Text { get; } = string.Join("\n\n",
+            // The notes are the in-app agent's, which has more to reach for.
+            "These notes also serve the agent inside EVE Console, the \"capsuleer\" being its player. Two tools they mention, esi_call and "
+            + "manage_alarms, are that agent's alone: what they would be needed for cannot be answered here, so say so.",
             schema.Prompt, AgentDataNotes.Notes, AgentDataNotes.Answering, "# Notes for query_database\n\n" + new QueryDatabaseTool().Description);
 
         public Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default) => Task.FromResult(Text);
