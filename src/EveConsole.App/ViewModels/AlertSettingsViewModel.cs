@@ -1,7 +1,7 @@
-using EveConsole.Data;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
+using EveConsole.Models;
+using EveConsole.Services;
 
 namespace EveConsole.ViewModels;
 
@@ -10,8 +10,8 @@ namespace EveConsole.ViewModels;
 /// </summary>
 public class AlertSettingsViewModel : ReactiveObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly AutoSave                        _autoSave;
+    private readonly AlertSettingsStore _store;
+    private readonly AutoSave           _autoSave;
 
     private bool    _skillQueueEmpty       = true;
     private bool    _skillQueuePaused      = true;
@@ -157,12 +157,10 @@ public class AlertSettingsViewModel : ReactiveObject
         private set => this.RaiseAndSetIfChanged(ref _status, value);
     }
 
-    /// <param name="dbFactory">⚠️ A context per load and per save, not one held: the Overview
-    /// reloads these while the Settings tab may be saving them, and one context cannot run both.</param>
-    public AlertSettingsViewModel(IDbContextFactory<AppDbContext> dbFactory)
+    public AlertSettingsViewModel(AlertSettingsStore store)
     {
-        _dbFactory = dbFactory;
-        _autoSave  = new AutoSave(SaveAsync,
+        _store    = store;
+        _autoSave = new AutoSave(SaveAsync,
             ex => Status = string.Format(CommonText.ErrorWithMessage, ex.Message));
 
         // Every rule is a tick box or a number picker, so each change is saved at once.
@@ -174,11 +172,7 @@ public class AlertSettingsViewModel : ReactiveObject
 
     public async Task LoadAsync()
     {
-        var s = await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync().ConfigureAwait(false);
-            return await db.AlertSettings.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1).ConfigureAwait(false);
-        });
+        var s = await Task.Run(() => _store.LoadAsync());
         if (s is null) return;
 
         // ⚠️ Not over a change still being saved: the tab is newer than what was just read, and
@@ -219,87 +213,40 @@ public class AlertSettingsViewModel : ReactiveObject
 
     private async Task SaveAsync()
     {
-        int days      = (int)Math.Clamp(SkillQueueEmptyDays, 1, 365);
-        // ⚠️ bool, never 1/0: these columns are BOOLEAN on PostgreSQL, which refuses an integer
-        // for one, so every save of this tab failed there — every box came back ticked on the next
-        // open. SQLite stores a bool as 1/0 anyway.
-        bool empty     = SkillQueueEmpty;
-        bool paused    = SkillQueuePaused;
-        bool emptyDay  = SkillQueueEmptyInDays;
-        bool safety    = AssetSafety;
-        bool inactive  = InactiveStandingProjects;
-        bool buyOrders = StandingBuyOrdersAttention;
-        bool unrigged  = UnriggedIndustryJobs;
-        bool ready     = IndustryJobsReady;
-        bool outstanding = OutstandingContracts;
-        bool expiring  = ExpiringContracts;
-        bool piExtract = PiExtractors;
-        bool piStorage = PiStorage;
-        bool piInputs  = PiInputs;
-        bool piSlots   = PiFreeSlots;
-        bool mail      = UnreadMail;
-        bool stFuel    = StructureFuel;
-        int  stDays    = (int)Math.Clamp(StructureFuelDays, 1, 60);
-        bool stAttack  = StructureAttacked;
-        bool stMissing = StructureFitMissing;
-        bool stWrong   = StructureFitWrong;
-        bool stAmmo    = StructureAmmoLow;
-        int  stAmmoPct = (int)Math.Clamp(StructureAmmoPct, 1, 100);
-        bool stFighter = StructureFightersLow;
-        int  stFighterPct = (int)Math.Clamp(StructureFightersPct, 1, 100);
-        bool denAnarchy = DenAnarchy;
-        int  denLevel   = (int)Math.Clamp(DenAnarchyLevel, 0, 4);
-        bool denAttack  = DenAttacked;
-        bool denMto     = DenNewMto;
-
-        // Read above, on the UI thread; written off it.
-        await Task.Run(async () =>
+        // Read here, on the UI thread; written off it.
+        var settings = new AlertSettings
         {
-            await using var db = await _dbFactory.CreateDbContextAsync().ConfigureAwait(false);
-            // "PiStaleData" is retired (see AlertSettings) but still NOT NULL, so a first save names it.
-            await db.Database.ExecuteSqlInterpolatedAsync($"""
-                INSERT INTO "AlertSettings"
-                    ("Id","SkillQueueEmpty","SkillQueuePaused","SkillQueueEmptyInDays","SkillQueueEmptyDays","AssetSafety","InactiveStandingProjects","StandingBuyOrdersAttention","UnriggedIndustryJobs","IndustryJobsReady","OutstandingContracts","ExpiringContracts",
-                     "PiExtractors","PiStorage","PiInputs","PiFreeSlots","PiStaleData","UnreadMail",
-                     "StructureFuel","StructureFuelDays","StructureAttacked","StructureFitMissing","StructureFitWrong",
-                     "StructureAmmoLow","StructureAmmoPct","StructureFightersLow","StructureFightersPct",
-                     "DenAnarchy","DenAnarchyLevel","DenAttacked","DenNewMto")
-                VALUES (1,{empty},{paused},{emptyDay},{days},{safety},{inactive},{buyOrders},{unrigged},{ready},{outstanding},{expiring},
-                        {piExtract},{piStorage},{piInputs},{piSlots},{false},{mail},
-                        {stFuel},{stDays},{stAttack},{stMissing},{stWrong},{stAmmo},{stAmmoPct},{stFighter},{stFighterPct},
-                        {denAnarchy},{denLevel},{denAttack},{denMto})
-                ON CONFLICT("Id") DO UPDATE SET
-                    "SkillQueueEmpty"             = excluded."SkillQueueEmpty",
-                    "SkillQueuePaused"            = excluded."SkillQueuePaused",
-                    "SkillQueueEmptyInDays"       = excluded."SkillQueueEmptyInDays",
-                    "SkillQueueEmptyDays"         = excluded."SkillQueueEmptyDays",
-                    "AssetSafety"                 = excluded."AssetSafety",
-                    "InactiveStandingProjects"    = excluded."InactiveStandingProjects",
-                    "StandingBuyOrdersAttention"  = excluded."StandingBuyOrdersAttention",
-                    "UnriggedIndustryJobs"        = excluded."UnriggedIndustryJobs",
-                    "IndustryJobsReady"           = excluded."IndustryJobsReady",
-                    "OutstandingContracts"        = excluded."OutstandingContracts",
-                    "ExpiringContracts"           = excluded."ExpiringContracts",
-                    "PiExtractors"                = excluded."PiExtractors",
-                    "PiStorage"                   = excluded."PiStorage",
-                    "PiInputs"                    = excluded."PiInputs",
-                    "PiFreeSlots"                 = excluded."PiFreeSlots",
-                    "UnreadMail"                  = excluded."UnreadMail",
-                    "StructureFuel"               = excluded."StructureFuel",
-                    "StructureFuelDays"           = excluded."StructureFuelDays",
-                    "StructureAttacked"           = excluded."StructureAttacked",
-                    "StructureFitMissing"         = excluded."StructureFitMissing",
-                    "StructureFitWrong"           = excluded."StructureFitWrong",
-                    "StructureAmmoLow"            = excluded."StructureAmmoLow",
-                    "StructureAmmoPct"            = excluded."StructureAmmoPct",
-                    "StructureFightersLow"        = excluded."StructureFightersLow",
-                    "StructureFightersPct"        = excluded."StructureFightersPct",
-                    "DenAnarchy"                  = excluded."DenAnarchy",
-                    "DenAnarchyLevel"             = excluded."DenAnarchyLevel",
-                    "DenAttacked"                 = excluded."DenAttacked",
-                    "DenNewMto"                   = excluded."DenNewMto"
-                """).ConfigureAwait(false);
-        });
+            SkillQueueEmptyDays        = (int)Math.Clamp(SkillQueueEmptyDays, 1, 365),
+            SkillQueueEmpty            = SkillQueueEmpty,
+            SkillQueuePaused           = SkillQueuePaused,
+            SkillQueueEmptyInDays      = SkillQueueEmptyInDays,
+            AssetSafety                = AssetSafety,
+            InactiveStandingProjects   = InactiveStandingProjects,
+            StandingBuyOrdersAttention = StandingBuyOrdersAttention,
+            UnriggedIndustryJobs       = UnriggedIndustryJobs,
+            IndustryJobsReady          = IndustryJobsReady,
+            OutstandingContracts       = OutstandingContracts,
+            ExpiringContracts          = ExpiringContracts,
+            PiExtractors               = PiExtractors,
+            PiStorage                  = PiStorage,
+            PiInputs                   = PiInputs,
+            PiFreeSlots                = PiFreeSlots,
+            UnreadMail                 = UnreadMail,
+            StructureFuel              = StructureFuel,
+            StructureFuelDays          = (int)Math.Clamp(StructureFuelDays, 1, 60),
+            StructureAttacked          = StructureAttacked,
+            StructureFitMissing        = StructureFitMissing,
+            StructureFitWrong          = StructureFitWrong,
+            StructureAmmoLow           = StructureAmmoLow,
+            StructureAmmoPct           = (int)Math.Clamp(StructureAmmoPct, 1, 100),
+            StructureFightersLow       = StructureFightersLow,
+            StructureFightersPct       = (int)Math.Clamp(StructureFightersPct, 1, 100),
+            DenAnarchy                 = DenAnarchy,
+            DenAnarchyLevel            = (int)Math.Clamp(DenAnarchyLevel, 0, 4),
+            DenAttacked                = DenAttacked,
+            DenNewMto                  = DenNewMto,
+        };
+        await Task.Run(() => _store.SaveAsync(settings));
 
         _ = _autoSave.FlashAsync(s => Status = s, SettingsText.Saved);
     }

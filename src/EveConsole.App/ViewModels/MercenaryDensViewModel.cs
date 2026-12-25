@@ -2,11 +2,9 @@
 using System.Globalization;
 using System.Reactive;
 using Avalonia.Media.Imaging;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Pi;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -81,7 +79,7 @@ public class MercenaryDensViewModel : ReactiveObject, IPeriodicRefresh
     }
     private bool _opened;
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly MercenaryDenStore _store;
     private readonly AppErrorLogger? _errorLogger;
     private int _loadSeq;
     private long? _showDen;
@@ -118,9 +116,9 @@ public class MercenaryDensViewModel : ReactiveObject, IPeriodicRefresh
 
     public ReactiveCommand<Unit, Unit> RefreshCommand { get; }
 
-    public MercenaryDensViewModel(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger? errorLogger = null)
+    public MercenaryDensViewModel(MercenaryDenStore store, AppErrorLogger? errorLogger = null)
     {
-        _dbFactory   = dbFactory;
+        _store       = store;
         _errorLogger = errorLogger;
         RefreshCommand = ReactiveCommand.CreateFromTask(LoadAsync);
         RefreshCommand.ThrownExceptions.Subscribe(_ => { });
@@ -139,14 +137,7 @@ public class MercenaryDensViewModel : ReactiveObject, IPeriodicRefresh
         Status = CorpText.CsLoading;
         try
         {
-            var (dens, level) = await Task.Run(async () =>
-            {
-                var list = await MercenaryDens.LoadAsync(_dbFactory);
-                await using var db = await _dbFactory.CreateDbContextAsync();
-                var lv = await db.AlertSettings.AsNoTracking().Where(a => a.Id == 1)
-                    .Select(a => (int?)a.DenAnarchyLevel).FirstOrDefaultAsync() ?? 3;
-                return (list, lv);
-            });
+            var (dens, level) = await Task.Run(() => _store.LoadAsync());
             if (seq != _loadSeq) return;
 
             var now  = AppClock.UtcNow;

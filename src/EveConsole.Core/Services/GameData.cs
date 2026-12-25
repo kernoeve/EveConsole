@@ -71,6 +71,14 @@ public sealed class GameData(IDbContextFactory<AppDbContext> dbFactory)
         return await db.SystemsAsync(systemIds, ct).ConfigureAwait(false);
     }
 
+    /// <summary>Systems named as the screen names them, in the order given. One the game's data lacks is left out.</summary>
+    public Task<List<IndexSystem>> SystemsInOrderAsync(IReadOnlyList<int> systemIds, CancellationToken ct = default) =>
+        SystemIndexReport.LookUpAsync(dbFactory, systemIds, ct);
+
+    /// <summary>Up to 30 systems whose name starts with <paramref name="text"/>, or whose name on the screen holds it.</summary>
+    public Task<List<IndexSystem>> FindSystemsAsync(string text, CancellationToken ct = default) =>
+        SystemIndexReport.SearchAsync(dbFactory, text, ct);
+
     /// <summary>Every region's English name.</summary>
     public async Task<Dictionary<int, string>> RegionNamesAsync(CancellationToken ct = default)
     {

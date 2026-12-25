@@ -1,14 +1,12 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
 using System.Reactive.Linq;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -73,13 +71,13 @@ public sealed class SystemIndexRowVm : ReactiveObject
 /// </summary>
 public sealed class SystemIndexViewModel : ReactiveObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly CostIndexHistoryService         _history;
+    private readonly GameData                _gameData;
+    private readonly CostIndexHistoryService _history;
 
-    public SystemIndexViewModel(IDbContextFactory<AppDbContext> dbFactory, CostIndexHistoryService history)
+    public SystemIndexViewModel(GameData gameData, CostIndexHistoryService history)
     {
-        _dbFactory = dbFactory;
-        _history   = history;
+        _gameData = gameData;
+        _history  = history;
 
         Charts = [.. CostIndexHistoryService.Activities.Select(a => new IndexChartVm(a))];
 
@@ -153,7 +151,7 @@ public sealed class SystemIndexViewModel : ReactiveObject
     }
 
     private async Task<List<SystemSearchResult>> LookUpAsync(IReadOnlyCollection<int> ids) =>
-        [.. (await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, [.. ids]))).Select(Result)];
+        [.. (await Task.Run(() => _gameData.SystemsInOrderAsync([.. ids]))).Select(Result)];
 
     private static SystemSearchResult Result(IndexSystem s) => new() { SystemId = s.SystemId, Name = s.Name, Region = s.Region };
 
@@ -173,7 +171,7 @@ public sealed class SystemIndexViewModel : ReactiveObject
         SearchResults.Clear();
         if (text.Length < 2) { ShowResults = false; return; }
 
-        var found = await Task.Run(() => SystemIndexReport.SearchAsync(_dbFactory, text));
+        var found = await Task.Run(() => _gameData.FindSystemsAsync(text));
         if (SearchText.Trim() != text) return;
 
         foreach (var r in found) SearchResults.Add(Result(r));

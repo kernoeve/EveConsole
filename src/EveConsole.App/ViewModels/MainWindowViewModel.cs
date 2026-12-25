@@ -2085,7 +2085,7 @@ public class MainWindowViewModel : ReactiveObject
         StartupTrace.Step("new AssetBrowserVm");
         AssetBrowserVm       = Make<AssetBrowserViewModel>(connString);
         StartupTrace.Step("new IndustryBrowserVm");
-        IndustryBrowserVm    = Make<IndustryBrowserViewModel>(connString);
+        IndustryBrowserVm    = Make<IndustryBrowserViewModel>();
         StartupTrace.Step("new TradeOpportunitiesVm");
         TradeOpportunitiesVm = Make<TradeOpportunitiesViewModel>(connString);
         StartupTrace.Step("new IndustryOpportunitiesVm");
@@ -2100,7 +2100,7 @@ public class MainWindowViewModel : ReactiveObject
         CopyOf("characters", () => CharacterViewerVm, () => Make<CharacterViewerViewModel>(dbFactory.CreateDbContext(), CharacterVm.Characters));
         CopyOf("assets", () => AssetBrowserVm, () => Make<AssetBrowserViewModel>(connString));
         CopyOf("items", () => ItemBrowserVm, () => Make<ItemBrowserViewModel>(dbFactory.CreateDbContext()));
-        CopyOf("industry", () => IndustryBrowserVm, () => Make<IndustryBrowserViewModel>(connString));
+        CopyOf("industry", () => IndustryBrowserVm);
         CopyOf("system_index", () => SystemIndexVm);
         CopyOf("prod_calc", () => ProductionCalcVm);
         CopyOf("fitting", () => FittingVm, () => Make<FittingViewModel>(CharacterVm.Characters));

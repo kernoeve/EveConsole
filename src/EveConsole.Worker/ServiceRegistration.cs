@@ -559,6 +559,10 @@ public static class ServiceRegistration
         services.AddSingleton<ExportFormatSettings>();
 
         services.AddSingleton<GameData>();
+        services.AddSingleton<IndustryJobBrowser>();
+        services.AddSingleton<CorpStructureStore>();
+        services.AddSingleton<AlertSettingsStore>();
+        services.AddSingleton<MercenaryDenStore>();
         services.AddSingleton<OwnerDirectory>();
         services.AddSingleton<IndyParkStore>();
         services.AddSingleton<MarketSources>();
