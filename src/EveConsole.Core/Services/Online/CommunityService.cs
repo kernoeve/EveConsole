@@ -1,5 +1,3 @@
-using System.Collections.Concurrent;
-
 namespace EveConsole.Services.Online;
 
 /// <summary>How many comments and documents a subject has.</summary>
@@ -38,13 +36,14 @@ public class CommunityService(OnlineServices online)
 
     // One call covers every subject of a kind, so moving from item to item asks for nothing.
     private static readonly TimeSpan CountsKept = TimeSpan.FromMinutes(10);
-    private readonly ConcurrentDictionary<string, KeptCounts> _counts = new();
+    private readonly Dictionary<string, KeptCounts> _counts = [];
+    private readonly Lock _countsLock = new();
     private static readonly TimeSpan FailureKept = TimeSpan.FromMinutes(1);
     private sealed record KeptCounts(DateTimeOffset At, Task<Dictionary<long, CommunityCount>?> Read)
     {
         /// <summary>A read that failed is tried again sooner, though not for each item looked at meanwhile.</summary>
         public bool IsFresh(DateTimeOffset now) =>
-            now - At < (Read is { IsCompletedSuccessfully: true, Result: null } ? FailureKept : CountsKept);
+            now - At < (Read.IsFaulted || Read is { IsCompletedSuccessfully: true, Result: null } ? FailureKept : CountsKept);
     }
 
     /// <summary>How much a subject has, or null when that is not known: signed out, or no answer.</summary>
@@ -52,10 +51,14 @@ public class CommunityService(OnlineServices online)
     {
         if (await online.AccountAsync(ct) is null) return null;
 
-        var now  = AppClock.UtcNow;
-        var kept = _counts.AddOrUpdate(subject.Kind,
-            kind => new KeptCounts(now, ReadCountsAsync(kind)),
-            (kind, was) => was.IsFresh(now) ? was : new KeptCounts(now, ReadCountsAsync(kind)));
+        // Several panels ask at once, and one call answers them all.
+        KeptCounts? kept;
+        lock (_countsLock)
+        {
+            var now = AppClock.UtcNow;
+            if (!_counts.TryGetValue(subject.Kind, out kept) || !kept.IsFresh(now))
+                _counts[subject.Kind] = kept = new KeptCounts(now, Task.Run(() => ReadCountsAsync(subject.Kind)));
+        }
 
         return await kept.Read.WaitAsync(ct) is { } counts ? counts.GetValueOrDefault(subject.Id) : null;
     }
@@ -63,12 +66,20 @@ public class CommunityService(OnlineServices online)
     private async Task<Dictionary<long, CommunityCount>?> ReadCountsAsync(string kind)
     {
         var answer = await online.CallAsync<SubjectCounts>(HttpMethod.Get, $"v1/subjects/{kind}");
-        return answer.Value?.Subjects.ToDictionary(s => s.Id, s => new CommunityCount(s.Comments, s.Documents));
+        if (answer.Value is not { } read) return null;
+
+        // Not ToDictionary: an id sent twice is no reason to have no counts at all.
+        var counts = new Dictionary<long, CommunityCount>();
+        foreach (var s in read.Subjects) counts[s.Id] = new CommunityCount(s.Comments, s.Documents);
+        return counts;
     }
 
     private void RaiseChanged(params IReadOnlyList<OnlineSubject> subjects)
     {
-        foreach (var subject in subjects) _counts.TryRemove(subject.Kind, out _);
+        lock (_countsLock)
+        {
+            foreach (var subject in subjects) _counts.Remove(subject.Kind);
+        }
         Changed?.Invoke(subjects);
     }
 
@@ -133,7 +144,7 @@ public class CommunityService(OnlineServices online)
         var answer = await online.CallAsync<RemovedAnswer>(HttpMethod.Delete, "v1/content/mine", ct: ct);
         if (answer.Ok)
         {
-            _counts.Clear();
+            lock (_countsLock) _counts.Clear();
             Changed?.Invoke([]);
         }
         return answer;

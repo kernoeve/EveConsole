@@ -162,7 +162,10 @@ internal static class OnlineChecks
         try
         {
             var theirs = fake.AddComment(Ship, Other, "Fits a scram & web? 50%+", DateTimeOffset.UtcNow.AddHours(-2));
-            Equal("count: one comment", new CommunityCount(1, 0), await community.CountAsync(Ship));
+            fake.RepeatCounts = true;
+            var asked = await Task.WhenAll(Enumerable.Range(0, 8).Select(_ => Task.Run(() => community.CountAsync(Ship))));
+            fake.RepeatCounts = false;
+            Check("count: one comment, for all who ask at once, though it is sent twice", asked.All(c => c == new CommunityCount(1, 0)));
             Equal("count: another subject has none", new CommunityCount(0, 0), await community.CountAsync(new OnlineSubject(OnlineSubject.Type, 588)));
             Equal("count: one call for the whole kind", 1, World.Web.Seen.Count(s => s.Route == "v1/subjects/{}"));
 

@@ -30,6 +30,9 @@ public sealed class FakeOnline
     /// <summary>What a call is refused with, until set back to null: a status and one of the services' codes.</summary>
     public (int Status, string Code)? Refuse { get; set; }
 
+    /// <summary>Whether the counts name each subject twice, as they should never do.</summary>
+    public bool RepeatCounts { get; set; }
+
     public int NextInSeconds { get; set; } = 600;
     public List<string> Versions { get; } = [];
     public List<(string Id, ReportRequest Report)> Reports { get; } = [];
@@ -89,7 +92,8 @@ public sealed class FakeOnline
         });
 
         On(HttpMethod.Get, "v1/subjects/{}", call => Ok(new SubjectCounts(call.Args[0],
-            [.. _comments.Select(c => c.Subject).Concat(_documents.SelectMany(d => d.Subjects)).Where(s => s.Kind == call.Args[0]).Distinct().Select(Count)])));
+            [.. _comments.Select(c => c.Subject).Concat(_documents.SelectMany(d => d.Subjects)).Where(s => s.Kind == call.Args[0]).Distinct()
+                .SelectMany(s => Enumerable.Repeat(Count(s), RepeatCounts ? 2 : 1))])));
 
         On(HttpMethod.Get, "v1/comments", call =>
         {
