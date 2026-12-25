@@ -30,7 +30,7 @@ public sealed class ConfigureItemBrowserTool : IAgentTool
                 description = "Detail tab to show.",
                 @enum = new[]
                 {
-                    "description", "attributes", "requirements", "required_for",
+                    "description", "attributes", "requirements", "required_for", "community",
                     "industry", "market_orders", "contracts", "price_history",
                 },
             },

@@ -28,7 +28,7 @@ internal static class MapToolChecks
         UniverseMapService Universe, MapStatsService Stats, AppPreferencesService Prefs, LiveIntelService Live,
         AppErrorLogger Errors, JumpBridgeService Bridges, RoutePlannerService Router, JumpPlannerService Planner,
         EveScoutService EveScout, SovCampaignService Campaigns, IntelZoneService Zones,
-        SystemViewService SystemView, KillmailBrowserService Kills, IDbContextFactory<AppDbContext> Db);
+        SystemViewService SystemView, KillmailBrowserService Kills, EveConsole.Services.Online.CommunityService Community, IDbContextFactory<AppDbContext> Db);
 
     public static Parts Resolve(World w) => new(
         new UniverseMapService(w.Db), w.Get<MapStatsService>(), w.Get<AppPreferencesService>(), w.Get<LiveIntelService>(),
@@ -36,7 +36,7 @@ internal static class MapToolChecks
         new RoutePlannerService(w.Db, w.Get<SystemGraph>(), w.Get<JumpBridgeService>()), w.Get<JumpPlannerService>(),
         w.Get<EveScoutService>(), new SovCampaignService(w.Get<IHttpClientFactory>(), w.Db),
         new IntelZoneService(w.Db, w.Get<SystemGraph>(), w.Get<AppErrorLogger>(), w.Get<IntelDistanceService>(), w.Get<IntelSnapshotService>()),
-        w.Get<SystemViewService>(), w.Get<KillmailBrowserService>(), w.Db);
+        w.Get<SystemViewService>(), w.Get<KillmailBrowserService>(), w.Get<EveConsole.Services.Online.CommunityService>(), w.Db);
 
     /// <summary>Thera and Turnur's holes and a storm, stored as the EVE-Scout poll stores them, and
     /// the campaigns the made-up ESI answers with. Run before the UI thread starts.</summary>
@@ -112,7 +112,7 @@ internal static class MapToolChecks
     public static async Task RunAsync(Parts p)
     {
         var planner = new JumpPlannerViewModel(p.Planner);
-        SystemPageViewModel NewPage() => new(p.SystemView, p.Kills);
+        SystemPageViewModel NewPage() => new(p.SystemView, p.Kills, p.Community);
         var tool = new MapToolViewModel(p.Universe, p.Stats, p.Prefs, NewPage, p.Live, p.Errors, p.Bridges, p.Router,
                                         planner, new CharacterWhereabouts(p.Db), new GameData(p.Db), p.EveScout, p.Campaigns, p.Zones);
         try

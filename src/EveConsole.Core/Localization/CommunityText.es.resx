@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabCommunity" xml:space="preserve">
+    <value>Comunidad</value>
+  </data>
+  <data name="TabCommunityCount" xml:space="preserve">
+    <value>Comunidad ({0})</value>
+  </data>
+  <data name="WhenEdited" xml:space="preserve">
+    <value>{0}, editado</value>
+  </data>
+  <data name="Byline" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="KindAndByline" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="KindArticle" xml:space="preserve">
+    <value>Artículo</value>
+  </data>
+  <data name="KindFit" xml:space="preserve">
+    <value>Equipamiento</value>
+  </data>
+  <data name="KindLayout" xml:space="preserve">
+    <value>Diseño</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>Todo</value>
+  </data>
+  <data name="FilterArticles" xml:space="preserve">
+    <value>Artículos</value>
+  </data>
+  <data name="FilterFits" xml:space="preserve">
+    <value>Equipamientos</value>
+  </data>
+  <data name="FilterLayouts" xml:space="preserve">
+    <value>Diseños</value>
+  </data>
+  <data name="NoComments" xml:space="preserve">
+    <value>Aún no hay comentarios.</value>
+  </data>
+  <data name="NoDocuments" xml:space="preserve">
+    <value>No se encontró nada.</value>
+  </data>
+  <data name="SignedOutNote" xml:space="preserve">
+    <value>Los comentarios, y los artículos, equipamientos y diseños compartidos por otros usuarios de EVE Console, forman parte de los servicios en línea opcionales. Inicia sesión con un personaje de EVE para leerlos y publicar los tuyos.</value>
+  </data>
+  <data name="CommentHint" xml:space="preserve">
+    <value>Escribe un comentario</value>
+  </data>
+  <data name="EverybodyNote" xml:space="preserve">
+    <value>Todos los que hayan iniciado sesión en los servicios en línea de EVE Console pueden leer esto, con el nombre de tu personaje.</value>
+  </data>
+  <data name="TipLeft" xml:space="preserve">
+    <value>Caracteres restantes</value>
+  </data>
+  <data name="WriteArticle" xml:space="preserve">
+    <value>Escribir un artículo</value>
+  </data>
+  <data name="TipWriteArticle" xml:space="preserve">
+    <value>Empieza un artículo sobre esto en la herramienta Comunidad.</value>
+  </data>
+  <data name="PostComment" xml:space="preserve">
+    <value>Publicar</value>
+  </data>
+  <data name="LoadMore" xml:space="preserve">
+    <value>Mostrar más</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Actualizar</value>
+  </data>
+  <data name="MineOnly" xml:space="preserve">
+    <value>Solo lo mío</value>
+  </data>
+  <data name="SearchHint" xml:space="preserve">
+    <value>Buscar por título</value>
+  </data>
+  <data name="PickSomething" xml:space="preserve">
+    <value>Elige algo a la izquierda para leerlo.</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>Denunciar</value>
+  </data>
+  <data name="SaveChanges" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>Compartir…</value>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>Publicar</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Vista previa</value>
+  </data>
+  <data name="ConfirmDeleteComment" xml:space="preserve">
+    <value>¿Eliminar este comentario?</value>
+  </data>
+  <data name="ConfirmDeleteDocument" xml:space="preserve">
+    <value>¿Eliminar «{0}»? Nadie podrá volver a leerlo.</value>
+  </data>
+  <data name="ConfirmDiscard" xml:space="preserve">
+    <value>¿Descartar lo que has escrito?</value>
+  </data>
+  <data name="FinishEditing" xml:space="preserve">
+    <value>Primero publica o cancela lo que estás escribiendo.</value>
+  </data>
+  <data name="ReportSent" xml:space="preserve">
+    <value>Denunciado. Gracias: alguien lo revisará.</value>
+  </data>
+  <data name="TitleReport" xml:space="preserve">
+    <value>Denunciar</value>
+  </data>
+  <data name="ReportAbout" xml:space="preserve">
+    <value>¿Qué hay de malo en esta publicación de {0}? Lo leen quienes gestionan eveconsole.com; no se le dice a {0} quién lo envió.</value>
+  </data>
+  <data name="ReasonLabel" xml:space="preserve">
+    <value>Motivo</value>
+  </data>
+  <data name="ReportNoteLabel" xml:space="preserve">
+    <value>¿Algo que añadir? (opcional)</value>
+  </data>
+  <data name="SendReport" xml:space="preserve">
+    <value>Enviar denuncia</value>
+  </data>
+  <data name="ReasonSpam" xml:space="preserve">
+    <value>Spam o publicidad</value>
+  </data>
+  <data name="ReasonAbuse" xml:space="preserve">
+    <value>Insultos, amenazas u odio</value>
+  </data>
+  <data name="ReasonPersonalInfo" xml:space="preserve">
+    <value>Datos personales de alguien</value>
+  </data>
+  <data name="ReasonScam" xml:space="preserve">
+    <value>Una estafa o un enlace dañino</value>
+  </data>
+  <data name="ReasonWrong" xml:space="preserve">
+    <value>Incorrecto o engañoso</value>
+  </data>
+  <data name="ReasonOther" xml:space="preserve">
+    <value>Otra cosa</value>
+  </data>
+  <data name="OpenInFitting" xml:space="preserve">
+    <value>Abrir en Equipamiento</value>
+  </data>
+  <data name="AddLayout" xml:space="preserve">
+    <value>Añadir a mis diseños</value>
+  </data>
+  <data name="LayoutTakeNote" xml:space="preserve">
+    <value>Un diseño de clientes. Al añadirlo, se guarda una copia entre los tuyos en Diseños de clientes, y ningún monitor lo usa hasta que lo elijas para uno. Los servidores de Mumble y las salas de chat no se comparten: elige allí los tuyos.</value>
+  </data>
+  <data name="HeadingChange" xml:space="preserve">
+    <value>Editar</value>
+  </data>
+  <data name="HeadingShareFit" xml:space="preserve">
+    <value>Compartir un equipamiento</value>
+  </data>
+  <data name="HeadingShareLayout" xml:space="preserve">
+    <value>Compartir un diseño</value>
+  </data>
+  <data name="HeadingWrite" xml:space="preserve">
+    <value>Escribir un artículo</value>
+  </data>
+  <data name="LayoutNote" xml:space="preserve">
+    <value>Los nombres que diste a sus paneles se incluyen. Los servidores de Mumble, las salas de chat y tus personajes, no.</value>
+  </data>
+  <data name="TitleHint" xml:space="preserve">
+    <value>Título</value>
+  </data>
+  <data name="TagsHint" xml:space="preserve">
+    <value>Etiquetas, separadas por comas (opcional)</value>
+  </data>
+  <data name="BodyHint" xml:space="preserve">
+    <value>Escribe en Markdown: # Título, **negrita**, *cursiva*, - lista, [enlace](https://…)</value>
+  </data>
+  <data name="TipShareFit" xml:space="preserve">
+    <value>Comparte este equipamiento con todos en la herramienta Comunidad. Allí lo revisas antes de publicarlo.</value>
+  </data>
+  <data name="TipShareLayout" xml:space="preserve">
+    <value>Comparte este diseño con todos en la herramienta Comunidad. Allí lo revisas antes de publicarlo.</value>
+  </data>
+  <data name="OfferHeading" xml:space="preserve">
+    <value>¿Quieres activar los servicios en línea?</value>
+  </data>
+  <data name="OfferIntro" xml:space="preserve">
+    <value>Son opcionales, y EVE Console funciona sin ellos. Inicias sesión una vez con un personaje de EVE, en la propia página de EVE, y no se pide ningún permiso. Después tienes:</value>
+  </data>
+  <data name="OfferComments" xml:space="preserve">
+    <value>Comentarios</value>
+  </data>
+  <data name="OfferCommentsNote" xml:space="preserve">
+    <value>Lee lo que otros dicen de un artículo, un sistema solar o una estación, y añade lo tuyo.</value>
+  </data>
+  <data name="OfferSharing" xml:space="preserve">
+    <value>Artículos, equipamientos y diseños compartidos</value>
+  </data>
+  <data name="OfferSharingNote" xml:space="preserve">
+    <value>Usa lo que otros han compartido y comparte lo tuyo cuando quieras. Nada tuyo se comparte por sí solo.</value>
+  </data>
+  <data name="OfferImages" xml:space="preserve">
+    <value>Gráficos en publicaciones de Slack</value>
+  </data>
+  <data name="OfferImagesNote" xml:space="preserve">
+    <value>Las publicaciones programadas a través de un webhook de Slack pueden mostrar gráficos y tablas como imágenes.</value>
+  </data>
+  <data name="OfferSent" xml:space="preserve">
+    <value>eveconsole.com sabrá entonces el nombre de ese personaje, cuándo estuvo EVE Console en marcha por última vez y su versión. No se le dice nada más sobre tus personajes, bienes o ISK. Puedes cerrar sesión en cualquier momento en Ajustes.</value>
+  </data>
+  <data name="OfferNo" xml:space="preserve">
+    <value>No, no volver a preguntar</value>
+  </data>
+  <data name="OfferYes" xml:space="preserve">
+    <value>Configurar servicios en línea</value>
+  </data>
+  <data name="ErrNotThere" xml:space="preserve">
+    <value>Ya no está disponible.</value>
+  </data>
+  <data name="ErrChanged" xml:space="preserve">
+    <value>Se modificó en otro lugar desde que lo abriste. Copia lo que escribiste, ábrelo de nuevo y haz el cambio ahí.</value>
+  </data>
+  <data name="ErrEmpty" xml:space="preserve">
+    <value>Está vacío.</value>
+  </data>
+  <data name="ErrNoTitle" xml:space="preserve">
+    <value>Necesita un título.</value>
+  </data>
+  <data name="ErrTooLong" xml:space="preserve">
+    <value>Es demasiado largo.</value>
+  </data>
+  <data name="ErrTooManyLinks" xml:space="preserve">
+    <value>Tiene demasiados enlaces.</value>
+  </data>
+  <data name="ErrTags" xml:space="preserve">
+    <value>Usa como máximo 8 etiquetas de hasta 30 caracteres cada una.</value>
+  </data>
+  <data name="ErrOutsidePicture" xml:space="preserve">
+    <value>Un artículo no puede mostrar una imagen de otro sitio. Pon un enlace en su lugar.</value>
+  </data>
+  <data name="ErrNotAFit" xml:space="preserve">
+    <value>No es un equipamiento de nave.</value>
+  </data>
+  <data name="DeleteAllMine" xml:space="preserve">
+    <value>Eliminar mis publicaciones</value>
+  </data>
+  <data name="ConfirmDeleteAllMine" xml:space="preserve">
+    <value>¿Eliminar todos los comentarios, artículos, equipamientos y diseños que ha publicado {0}? No se puede deshacer.</value>
+  </data>
+  <data name="DeletedAllMine" xml:space="preserve">
+    <value>Publicaciones eliminadas: {0:N0}</value>
+  </data>
+</root>

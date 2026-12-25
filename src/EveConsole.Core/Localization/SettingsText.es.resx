@@ -3794,7 +3794,7 @@ La aplicación se reiniciará.</value>
     <value>Servicios en línea de EVE Console</value>
   </data>
   <data name="OnlineServicesNote" xml:space="preserve">
-    <value>Opcional. EVE Console funciona sin esto, pero los servicios de eveconsole.com, como mostrar gráficos en publicaciones de webhooks de Slack, no están disponibles hasta que inicies sesión. Inicias sesión con un personaje de EVE, en la propia página de EVE, y no se pide ningún permiso. El inicio de sesión cubre todos los EVE Console conectados a esta base de datos. Al iniciar sesión, aceptas las condiciones.</value>
+    <value>Opcional. EVE Console funciona sin esto, pero los servicios de eveconsole.com no están disponibles hasta que inicies sesión: comentarios sobre artículos, sistemas y estaciones; artículos, equipamientos y diseños compartidos; y gráficos en publicaciones de webhooks de Slack. Inicias sesión con un personaje de EVE, en la propia página de EVE, y no se pide ningún permiso. El inicio de sesión cubre todos los EVE Console conectados a esta base de datos. Mientras tengas la sesión iniciada, se informa a eveconsole.com de cuándo está en marcha EVE Console y de su versión. Al iniciar sesión, aceptas las condiciones.</value>
   </data>
   <data name="OnlineSignIn" xml:space="preserve">
     <value>Iniciar sesión con EVE</value>
@@ -3854,7 +3854,7 @@ La aplicación se reiniciará.</value>
     <value>Se alcanzó el límite de almacenamiento. Las imágenes liberan espacio al caducar.</value>
   </data>
   <data name="OnlineErrDailyLimit" xml:space="preserve">
-    <value>Se alcanzó el límite de subidas de hoy.</value>
+    <value>Se alcanzó el límite de hoy.</value>
   </data>
   <data name="OnlineErrTooLarge" xml:space="preserve">
     <value>La imagen es demasiado grande para subirla.</value>

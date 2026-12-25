@@ -1,0 +1,116 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
+             x:Class="EveConsole.Views.CommunityPanelView"
+             x:DataType="vm:CommunityPanelViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="Button.quiet">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource TextDimBrush}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Button.bar">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="12 5" />
+    </Style>
+    <Style Selector="TextBlock.note">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <!-- Not signed in -->
+    <StackPanel IsVisible="{Binding IsSignedOut}" Spacing="12" MaxWidth="440" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20">
+      <TextBlock Text="{x:Static loc:CommunityText.SignedOutNote}" TextWrapping="Wrap" TextAlignment="Center" FontSize="12"
+                 Foreground="{DynamicResource TextMutedBrush}" />
+      <Button Classes="bar" Content="{x:Static loc:CommunityText.OfferYes}" Command="{Binding SetUpCommand}" HorizontalAlignment="Center" />
+    </StackPanel>
+
+    <Grid IsVisible="{Binding IsSignedIn}" RowDefinitions="Auto,*">
+
+      <!-- Writing one -->
+      <StackPanel Grid.Row="0" Margin="16 12 16 6" Spacing="6">
+        <TextBox x:Name="DraftBox" Text="{Binding Draft}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="160" FontSize="12"
+                 PlaceholderText="{x:Static loc:CommunityText.CommentHint}" />
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+          <TextBlock Classes="note" Text="{x:Static loc:CommunityText.EverybodyNote}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Classes="note" Text="{Binding DraftLeft}" ToolTip.Tip="{x:Static loc:CommunityText.TipLeft}" VerticalAlignment="Center" Margin="10 0" />
+          <Button Grid.Column="2" Classes="bar" Content="{x:Static loc:CommunityText.WriteArticle}" Command="{Binding WriteCommand}"
+                  ToolTip.Tip="{x:Static loc:CommunityText.TipWriteArticle}" Margin="0 0 8 0" />
+          <Button Grid.Column="3" Classes="bar" Content="{x:Static loc:CommunityText.PostComment}" Command="{Binding PostCommand}" />
+        </Grid>
+        <TextBlock Classes="note" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+
+      <ScrollViewer Grid.Row="1">
+        <StackPanel Margin="16 4 16 16" Spacing="12">
+
+          <!-- What has been shared about it -->
+          <Border IsVisible="{Binding HasDocuments}" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}"
+                  BorderThickness="1" CornerRadius="4" Padding="12 8">
+            <ItemsControl ItemsSource="{Binding Documents}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:DocumentRowVm">
+                  <Button Classes="quiet" Command="{Binding OpenCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0 3">
+                    <Grid ColumnDefinitions="Auto,*,Auto">
+                      <TextBlock Text="{Binding Kind}" FontSize="11" MinWidth="60" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 10 0" />
+                      <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="2" Text="{Binding Byline}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" Margin="10 0 0 0" />
+                    </Grid>
+                  </Button>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+          </Border>
+
+          <ItemsControl ItemsSource="{Binding Comments}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:CommentRowVm">
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Margin="0 0 0 14">
+                  <Border Grid.RowSpan="3" Width="32" Height="32" CornerRadius="4" ClipToBounds="True" VerticalAlignment="Top" Margin="0 2 10 0"
+                          Background="{DynamicResource SurfaceRaisedBrush}">
+                    <Image Source="{Binding Portrait}" />
+                  </Border>
+                  <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10">
+                    <Button Classes="quiet" Command="{Binding AuthorCommand}">
+                      <TextBlock Text="{Binding Author}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+                    </Button>
+                    <TextBlock Classes="note" Text="{Binding When}" VerticalAlignment="Center" />
+                  </StackPanel>
+
+                  <!-- ⚠️ Somebody else's words: plain text, and a link in it asks before it opens. -->
+                  <SelectableTextBlock Grid.Row="1" Grid.Column="1" views:LinkText.Text="{Binding Body}" IsVisible="{Binding !IsEditing}"
+                                       FontSize="12" LineHeight="18" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0 3" />
+                  <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding EditText}" IsVisible="{Binding IsEditing}" AcceptsReturn="True" TextWrapping="Wrap"
+                           MinHeight="56" MaxHeight="200" FontSize="12" Margin="0 4" />
+
+                  <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="14">
+                    <StackPanel Orientation="Horizontal" Spacing="14" IsVisible="{Binding IsEditing}">
+                      <Button Classes="quiet" Content="{x:Static loc:CommunityText.SaveChanges}" Command="{Binding SaveCommand}" />
+                      <Button Classes="quiet" Content="{x:Static loc:CommonText.Cancel}" Command="{Binding CancelCommand}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="14" IsVisible="{Binding !IsEditing}">
+                      <Button Classes="quiet" Content="{x:Static loc:CommunityText.Edit}" Command="{Binding EditCommand}" IsVisible="{Binding IsMine}" />
+                      <Button Classes="quiet" Content="{x:Static loc:CommunityText.Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding IsMine}" />
+                      <Button Classes="quiet" Content="{x:Static loc:CommunityText.Report}" Command="{Binding ReportCommand}" IsVisible="{Binding !IsMine}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Button Classes="bar" Content="{x:Static loc:CommunityText.LoadMore}" Command="{Binding LoadMoreCommand}" IsVisible="{Binding HasMore}" />
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+  </Panel>
+</UserControl>

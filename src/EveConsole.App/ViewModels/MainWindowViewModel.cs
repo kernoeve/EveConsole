@@ -1448,6 +1448,7 @@ public partial class MainWindowViewModel : ReactiveObject
             "client_layouts" => (ShellText.NavClientLayouts,  ClientLayoutsVm,   true),
             "killmails"      => (ShellText.NavKillmails,      KillmailBrowserVm, true),
             "battle_report"  => (ShellText.NavBattleReport,   BattleReportVm,    true),
+            "community"      => (CommunityText.TabCommunity,  CommunityVm,      true),
             "eve_mail"       => (ShellText.NavEveMail,       EveMailVm,         true),
             "messages"       => (ShellText.NavMessages,      MessagesVm,        true),
             "group_chat"     => (ShellText.NavGroupChat,     GroupChatVm,       true),
@@ -1741,6 +1742,15 @@ public partial class MainWindowViewModel : ReactiveObject
         EntityNavigator.Instance.OpenContract  = id => { OpenTool("contracts"); ContractsVm.SelectById(id); };
         EntityNavigator.Instance.OpenPublicContract = id => { OpenTool("contracts"); ContractsVm.SelectPublicById(id); };
         EntityNavigator.Instance.OpenNotification = id => { OpenTool("notifications"); NotificationsVm.ShowNotification(id); };
+        EntityNavigator.Instance.OpenDocument  = id => { OpenTool("community"); CommunityVm.Open(id); };
+        EntityNavigator.Instance.ShareDocument = draft => { OpenTool("community"); _ = CommunityVm.ShareAsync(draft); };
+        EntityNavigator.Instance.OpenFit       = eft => { OpenTool("fitting"); _ = FittingVm.OpenEftAsync(eft); };
+        EntityNavigator.Instance.AddLayout     = shared =>
+        {
+            OpenTool("client_layouts");
+            _ = ClientLayoutsVm.ImportLayoutAsync(() => Task.FromResult<Stream>(new MemoryStream(System.Text.Encoding.UTF8.GetBytes(shared))));
+        };
+        EntityNavigator.Instance.OpenOnlineSettings = () => OpenSettingsTab?.Invoke(SettingsText.TabOnlineServices);
         // A region or constellation is territory you zoom to on a map: the map tab used last,
         // framed on it, or a new map tab if none is open.
         EntityNavigator.Instance.OpenRegion   = id => { OpenTool("universe"); _ = MapVm.FocusRegionAsync(id); };
@@ -1813,6 +1823,7 @@ public partial class MainWindowViewModel : ReactiveObject
         CopyOf("mercenary_dens", () => MercenaryDensVm);
         CopyOf("killmails", () => KillmailBrowserVm, () => Make<KillmailBrowserViewModel>(CharacterVm.Characters));
         CopyOf("battle_report", () => BattleReportVm, NewBattleReport);
+        CopyOf("community", () => CommunityVm);
         CopyOf("eve_mail", () => EveMailVm, () => Make<EveMailViewModel>(CharacterVm.Characters));
         CopyOf("notifications", () => NotificationsVm);
         CopyOf("data", () => ExplorerVm, () => Make<EsiExplorerViewModel>());
@@ -1941,6 +1952,7 @@ public partial class MainWindowViewModel : ReactiveObject
                 // Group Chat is reached from its icon at the top of the window, which carries its counts.
                 new NavItem("messages", ShellText.NavMessages),
                 new NavItem("eve_mail", ShellText.NavEveMail),
+                new NavItem("community", CommunityText.TabCommunity),
                 new NavItem("notifications", ShellText.NavNotifications),
             ]),
             new("data", ShellText.NavGroupData,

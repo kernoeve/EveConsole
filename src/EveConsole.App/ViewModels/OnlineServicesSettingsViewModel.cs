@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Reactive;
 using EveConsole.Localization;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -13,6 +14,7 @@ namespace EveConsole.ViewModels;
 public class OnlineServicesSettingsViewModel : ReactiveObject
 {
     private readonly OnlineServices _online;
+    private readonly CommunityService _community;
 
     // EVE's page sends nothing back if its tab is simply closed, so the wait is always bounded,
     // and can be abandoned.
@@ -20,13 +22,15 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
 
     private CancellationTokenSource? _signInCts;
 
-    public OnlineServicesSettingsViewModel(OnlineServices online)
+    public OnlineServicesSettingsViewModel(OnlineServices online, CommunityService community)
     {
-        _online = online;
+        _online    = online;
+        _community = community;
 
         SignInCommand    = ReactiveCommand.CreateFromTask(SignInAsync);
         CancelCommand    = ReactiveCommand.Create(() => { _signInCts?.Cancel(); });
         SignOutCommand   = ReactiveCommand.CreateFromTask(SignOutAsync);
+        DeleteMineCommand = ReactiveCommand.CreateFromTask(DeleteMineAsync);
         OpenTermsCommand = ReactiveCommand.Create(() => OpenUrl(OnlineServices.TermsUrl));
     }
 
@@ -34,6 +38,10 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> CancelCommand    { get; }
     public ReactiveCommand<Unit, Unit> SignOutCommand   { get; }
     public ReactiveCommand<Unit, Unit> OpenTermsCommand { get; }
+    public ReactiveCommand<Unit, Unit> DeleteMineCommand { get; }
+
+    /// <summary>Asks a yes or no. Set by the window.</summary>
+    public Func<string, Task<bool>>? Confirm { get; set; }
 
     private bool _isSignedIn;
     public bool IsSignedIn
@@ -131,6 +139,14 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
     {
         await _online.SignOutAsync(CancellationToken.None);
         await RefreshAsync();
+    }
+
+    private async Task DeleteMineAsync()
+    {
+        if (Confirm is null || await _online.AccountAsync() is not { } account) return;
+        if (!await Confirm(string.Format(CommunityText.ConfirmDeleteAllMine, account.CharacterName))) return;
+        var answer = await _community.RemoveAllMineAsync();
+        Status = answer.Value is { } gone ? string.Format(CommunityText.DeletedAllMine, gone.Removed) : answer.Error ?? "";
     }
 
     private static void OpenUrl(string url)

@@ -62,6 +62,12 @@ public sealed partial class LinkText
         }
         if (at < text.Length) tb.Inlines.Add(new Run(text[at..]));
 
+        Attach(tb, links);
+    }
+
+    /// <summary>Makes ranges of a text block's characters open an address when clicked.</summary>
+    internal static void Attach(SelectableTextBlock tb, List<(int Start, int End, string Url)> links)
+    {
         // Wired once per control, and only when it has had a link — most messages never do.
         if (links.Count > 0 && tb.GetValue(LinksProperty) is null)
         {

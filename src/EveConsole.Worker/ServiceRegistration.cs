@@ -7,6 +7,7 @@ using EveConsole.Mcp;
 using EveConsole.Models;
 using EveConsole.Monitoring;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using EveConsole.Services.Polling;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -154,6 +155,9 @@ public static class ServiceRegistration
         services.AddSingleton<SlackService>();
         services.AddSingleton<OnlineSignInService>();
         services.AddSingleton<OnlineServices>();
+        services.AddSingleton<CommunityService>();
+        services.AddSingleton<SubjectNames>();
+        services.AddSingleton<OnlinePresence>();
         services.AddSingleton<DiscordService>();
         services.AddSingleton<IndustryOpportunitiesService>();
         // Indy Parks Compare and the System Index tool, on screen and in scheduled posts.

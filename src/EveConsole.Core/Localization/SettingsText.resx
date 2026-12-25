@@ -5024,7 +5024,7 @@ The application will restart.</value>
     <comment>Settings, Online Services tab, heading.</comment>
   </data>
   <data name="OnlineServicesNote" xml:space="preserve">
-    <value>Optional. EVE Console works without this, but services on eveconsole.com, such as showing charts in Slack webhook posts, are not available until you sign in. You sign in with one EVE character, on EVE's own page, and it asks for no permissions. The sign-in covers every EVE Console connected to this database. By signing in, you agree to the terms.</value>
+    <value>Optional. EVE Console works without this, but the services on eveconsole.com are not available until you sign in: comments on items, systems and stations; articles, fits and layouts people have shared; and charts in Slack webhook posts. You sign in with one EVE character, on EVE's own page, and it asks for no permissions. The sign-in covers every EVE Console connected to this database. While you are signed in, eveconsole.com is told when EVE Console is running and its version. By signing in, you agree to the terms.</value>
     <comment>Settings, Online Services tab, explains the optional sign-in.</comment>
   </data>
   <data name="OnlineSignIn" xml:space="preserve">
@@ -5104,8 +5104,8 @@ The application will restart.</value>
     <comment>Online Services: an image would go over the character's storage limit.</comment>
   </data>
   <data name="OnlineErrDailyLimit" xml:space="preserve">
-    <value>Today's upload limit has been reached.</value>
-    <comment>Online Services: the character has used today's uploads.</comment>
+    <value>Today's limit has been reached.</value>
+    <comment>Online Services: the character has used up what may be uploaded or posted today.</comment>
   </data>
   <data name="OnlineErrTooLarge" xml:space="preserve">
     <value>The image is too large to upload.</value>

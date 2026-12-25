@@ -43,6 +43,7 @@ static class Sweep
         ["corp_activity"] = "CorpActivityViewModel", ["corp_structures"] = "CorpStructuresViewModel",
         ["mercenary_dens"] = "MercenaryDensViewModel", ["client_layouts"] = "ClientLayoutsViewModel",
         ["killmails"] = "KillmailBrowserViewModel",  ["battle_report"] = "BattleReportViewModel",
+        ["community"] = "CommunityViewModel",
         ["eve_mail"] = "EveMailViewModel",           ["messages"] = "MessagesViewModel",
         ["group_chat"] = "GroupChatViewModel",       ["notifications"] = "NotificationsViewModel",
         ["background"] = "ApiActivityViewModel", ["data"] = "EsiExplorerViewModel",

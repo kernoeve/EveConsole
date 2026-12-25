@@ -196,6 +196,8 @@ public partial class MainWindowViewModel
     public CorpStructuresViewModel CorpStructuresVm => Screen(() => Make<CorpStructuresViewModel>(CharacterVm.Corporations));
     public MercenaryDensViewModel MercenaryDensVm => Screen(() => Make<MercenaryDensViewModel>());
 
+    public CommunityViewModel CommunityVm => Screen(() => Make<CommunityViewModel>());
+
     public ClientLayoutsViewModel ClientLayoutsVm => Screen(() =>
     {
         Func<IReadOnlyList<MumbleServerChoice>> mumbleServers =

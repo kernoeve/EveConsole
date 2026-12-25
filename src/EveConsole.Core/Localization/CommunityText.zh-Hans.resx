@@ -1,0 +1,262 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabCommunity" xml:space="preserve">
+    <value>社区</value>
+  </data>
+  <data name="TabCommunityCount" xml:space="preserve">
+    <value>社区 ({0})</value>
+  </data>
+  <data name="WhenEdited" xml:space="preserve">
+    <value>{0}，已编辑</value>
+  </data>
+  <data name="Byline" xml:space="preserve">
+    <value>{0}，{1}</value>
+  </data>
+  <data name="KindAndByline" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="KindArticle" xml:space="preserve">
+    <value>文章</value>
+  </data>
+  <data name="KindFit" xml:space="preserve">
+    <value>装配</value>
+  </data>
+  <data name="KindLayout" xml:space="preserve">
+    <value>布局</value>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>全部</value>
+  </data>
+  <data name="FilterArticles" xml:space="preserve">
+    <value>文章</value>
+  </data>
+  <data name="FilterFits" xml:space="preserve">
+    <value>装配</value>
+  </data>
+  <data name="FilterLayouts" xml:space="preserve">
+    <value>布局</value>
+  </data>
+  <data name="NoComments" xml:space="preserve">
+    <value>还没有评论。</value>
+  </data>
+  <data name="NoDocuments" xml:space="preserve">
+    <value>未找到任何内容。</value>
+  </data>
+  <data name="SignedOutNote" xml:space="preserve">
+    <value>评论以及其他 EVE Console 用户分享的文章、装配和布局属于可选的在线服务。用一个 EVE 角色登录即可阅读并发布自己的内容。</value>
+  </data>
+  <data name="CommentHint" xml:space="preserve">
+    <value>写评论</value>
+  </data>
+  <data name="EverybodyNote" xml:space="preserve">
+    <value>所有登录 EVE Console 在线服务的人都能看到这些内容以及你的角色名。</value>
+  </data>
+  <data name="TipLeft" xml:space="preserve">
+    <value>剩余字数</value>
+  </data>
+  <data name="WriteArticle" xml:space="preserve">
+    <value>写文章</value>
+  </data>
+  <data name="TipWriteArticle" xml:space="preserve">
+    <value>在“社区”工具中开始写一篇相关文章。</value>
+  </data>
+  <data name="PostComment" xml:space="preserve">
+    <value>发布</value>
+  </data>
+  <data name="LoadMore" xml:space="preserve">
+    <value>显示更多</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>刷新</value>
+  </data>
+  <data name="MineOnly" xml:space="preserve">
+    <value>仅我的</value>
+  </data>
+  <data name="SearchHint" xml:space="preserve">
+    <value>搜索标题</value>
+  </data>
+  <data name="PickSomething" xml:space="preserve">
+    <value>在左侧选择一项以阅读。</value>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>举报</value>
+  </data>
+  <data name="SaveChanges" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>分享…</value>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>发布</value>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>预览</value>
+  </data>
+  <data name="ConfirmDeleteComment" xml:space="preserve">
+    <value>删除这条评论？</value>
+  </data>
+  <data name="ConfirmDeleteDocument" xml:space="preserve">
+    <value>删除“{0}”？之后将没有人能再看到它。</value>
+  </data>
+  <data name="ConfirmDiscard" xml:space="preserve">
+    <value>放弃已写的内容？</value>
+  </data>
+  <data name="FinishEditing" xml:space="preserve">
+    <value>请先发布或取消正在编写的内容。</value>
+  </data>
+  <data name="ReportSent" xml:space="preserve">
+    <value>已举报。谢谢，会有人查看。</value>
+  </data>
+  <data name="TitleReport" xml:space="preserve">
+    <value>举报</value>
+  </data>
+  <data name="ReportAbout" xml:space="preserve">
+    <value>{0} 发布的这条内容有什么问题？eveconsole.com 的运营者会阅读此举报，{0} 不会得知是谁提交的。</value>
+  </data>
+  <data name="ReasonLabel" xml:space="preserve">
+    <value>原因</value>
+  </data>
+  <data name="ReportNoteLabel" xml:space="preserve">
+    <value>补充说明（可选）</value>
+  </data>
+  <data name="SendReport" xml:space="preserve">
+    <value>提交举报</value>
+  </data>
+  <data name="ReasonSpam" xml:space="preserve">
+    <value>垃圾信息或广告</value>
+  </data>
+  <data name="ReasonAbuse" xml:space="preserve">
+    <value>侮辱、威胁或仇恨</value>
+  </data>
+  <data name="ReasonPersonalInfo" xml:space="preserve">
+    <value>他人的个人信息</value>
+  </data>
+  <data name="ReasonScam" xml:space="preserve">
+    <value>诈骗或有害链接</value>
+  </data>
+  <data name="ReasonWrong" xml:space="preserve">
+    <value>错误或误导</value>
+  </data>
+  <data name="ReasonOther" xml:space="preserve">
+    <value>其他</value>
+  </data>
+  <data name="OpenInFitting" xml:space="preserve">
+    <value>在装配中打开</value>
+  </data>
+  <data name="AddLayout" xml:space="preserve">
+    <value>添加到我的布局</value>
+  </data>
+  <data name="LayoutTakeNote" xml:space="preserve">
+    <value>客户端布局。添加后，会在“客户端布局”中你自己的布局里放入一份副本，在你为某个显示器选用之前不会生效。Mumble 服务器和聊天室不会被分享，请在那里选择你自己的。</value>
+  </data>
+  <data name="HeadingChange" xml:space="preserve">
+    <value>编辑</value>
+  </data>
+  <data name="HeadingShareFit" xml:space="preserve">
+    <value>分享装配</value>
+  </data>
+  <data name="HeadingShareLayout" xml:space="preserve">
+    <value>分享布局</value>
+  </data>
+  <data name="HeadingWrite" xml:space="preserve">
+    <value>写文章</value>
+  </data>
+  <data name="LayoutNote" xml:space="preserve">
+    <value>你为面板起的名称会一并分享。Mumble 服务器、聊天室和你的角色不会。</value>
+  </data>
+  <data name="TitleHint" xml:space="preserve">
+    <value>标题</value>
+  </data>
+  <data name="TagsHint" xml:space="preserve">
+    <value>标签，用逗号分隔（可选）</value>
+  </data>
+  <data name="BodyHint" xml:space="preserve">
+    <value>使用 Markdown 编写：# 标题，**粗体**，*斜体*，- 列表，[链接](https://…)</value>
+  </data>
+  <data name="TipShareFit" xml:space="preserve">
+    <value>在“社区”工具中与所有人分享此装配。发布之前你可以在那里检查。</value>
+  </data>
+  <data name="TipShareLayout" xml:space="preserve">
+    <value>在“社区”工具中与所有人分享此布局。发布之前你可以在那里检查。</value>
+  </data>
+  <data name="OfferHeading" xml:space="preserve">
+    <value>要启用在线服务吗？</value>
+  </data>
+  <data name="OfferIntro" xml:space="preserve">
+    <value>它们是可选的，没有它们 EVE Console 也能正常工作。你在 EVE 自己的页面上用一个 EVE 角色登录一次，不会请求任何权限。之后你可以使用：</value>
+  </data>
+  <data name="OfferComments" xml:space="preserve">
+    <value>评论</value>
+  </data>
+  <data name="OfferCommentsNote" xml:space="preserve">
+    <value>查看其他人对物品、恒星系或空间站的评论，并发表自己的评论。</value>
+  </data>
+  <data name="OfferSharing" xml:space="preserve">
+    <value>分享的文章、装配和布局</value>
+  </data>
+  <data name="OfferSharingNote" xml:space="preserve">
+    <value>使用他人分享的内容，并在你愿意时分享自己的。不会自动分享你的任何内容。</value>
+  </data>
+  <data name="OfferImages" xml:space="preserve">
+    <value>Slack 帖子中的图表</value>
+  </data>
+  <data name="OfferImagesNote" xml:space="preserve">
+    <value>通过 Slack Webhook 发送的定时帖子可以用图片显示图表和表格。</value>
+  </data>
+  <data name="OfferSent" xml:space="preserve">
+    <value>此后 eveconsole.com 会知道该角色的名称、EVE Console 上次运行的时间及其版本。不会告知有关你的角色、资产或 ISK 的其他任何信息。你可以随时在“设置”中退出登录。</value>
+  </data>
+  <data name="OfferNo" xml:space="preserve">
+    <value>不用，不再询问</value>
+  </data>
+  <data name="OfferYes" xml:space="preserve">
+    <value>设置在线服务</value>
+  </data>
+  <data name="ErrNotThere" xml:space="preserve">
+    <value>该内容已不存在。</value>
+  </data>
+  <data name="ErrChanged" xml:space="preserve">
+    <value>打开之后它已在别处被更改。请复制你写的内容，重新打开后再修改。</value>
+  </data>
+  <data name="ErrEmpty" xml:space="preserve">
+    <value>内容为空。</value>
+  </data>
+  <data name="ErrNoTitle" xml:space="preserve">
+    <value>需要标题。</value>
+  </data>
+  <data name="ErrTooLong" xml:space="preserve">
+    <value>内容过长。</value>
+  </data>
+  <data name="ErrTooManyLinks" xml:space="preserve">
+    <value>链接过多。</value>
+  </data>
+  <data name="ErrTags" xml:space="preserve">
+    <value>最多使用 8 个标签，每个不超过 30 个字符。</value>
+  </data>
+  <data name="ErrOutsidePicture" xml:space="preserve">
+    <value>文章不能显示其他网站的图片。请改用链接。</value>
+  </data>
+  <data name="ErrNotAFit" xml:space="preserve">
+    <value>这不是舰船装配。</value>
+  </data>
+  <data name="DeleteAllMine" xml:space="preserve">
+    <value>删除我发布的内容</value>
+  </data>
+  <data name="ConfirmDeleteAllMine" xml:space="preserve">
+    <value>删除 {0} 发布的所有评论、文章、装配和布局？此操作无法撤销。</value>
+  </data>
+  <data name="DeletedAllMine" xml:space="preserve">
+    <value>已删除的内容：{0:N0}</value>
+  </data>
+</root>

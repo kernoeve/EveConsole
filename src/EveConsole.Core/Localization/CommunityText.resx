@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="TabCommunity" xml:space="preserve">
+    <value>Community</value>
+    <comment>The Community tool, and the tab on an item, system or station with everybody's comments.</comment>
+  </data>
+  <data name="TabCommunityCount" xml:space="preserve">
+    <value>Community ({0})</value>
+    <comment>The same tab, with how many comments and shared documents there are: {0}.</comment>
+  </data>
+  <data name="WhenEdited" xml:space="preserve">
+    <value>{0}, edited</value>
+    <comment>{0} is when a comment was posted. It has been changed since.</comment>
+  </data>
+  <data name="Byline" xml:space="preserve">
+    <value>{0}, {1}</value>
+    <comment>{0} is the author's name, {1} a date and time.</comment>
+  </data>
+  <data name="KindAndByline" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>{0} is what it is (Article, Fit, Layout), {1} the author and date.</comment>
+  </data>
+  <data name="KindArticle" xml:space="preserve">
+    <value>Article</value>
+    <comment>What a shared document is.</comment>
+  </data>
+  <data name="KindFit" xml:space="preserve">
+    <value>Fit</value>
+    <comment>What a shared document is: a ship fit.</comment>
+  </data>
+  <data name="KindLayout" xml:space="preserve">
+    <value>Layout</value>
+    <comment>What a shared document is: a client layout.</comment>
+  </data>
+  <data name="FilterAll" xml:space="preserve">
+    <value>Everything</value>
+    <comment>Community tool, filter: every kind of document.</comment>
+  </data>
+  <data name="FilterArticles" xml:space="preserve">
+    <value>Articles</value>
+    <comment>Community tool, filter.</comment>
+  </data>
+  <data name="FilterFits" xml:space="preserve">
+    <value>Fits</value>
+    <comment>Community tool, filter: ship fits.</comment>
+  </data>
+  <data name="FilterLayouts" xml:space="preserve">
+    <value>Layouts</value>
+    <comment>Community tool, filter: client layouts.</comment>
+  </data>
+  <data name="NoComments" xml:space="preserve">
+    <value>No comments yet.</value>
+    <comment>Community tab with nothing posted yet.</comment>
+  </data>
+  <data name="NoDocuments" xml:space="preserve">
+    <value>Nothing found.</value>
+    <comment>Community tool, when nothing matches the search and filters.</comment>
+  </data>
+  <data name="SignedOutNote" xml:space="preserve">
+    <value>Comments, and articles, fits and layouts that other EVE Console users have shared, are part of the optional online services. Sign in with one EVE character to read them and to post your own.</value>
+    <comment>Shown in place of the comments and shared documents when not signed in to the online services.</comment>
+  </data>
+  <data name="CommentHint" xml:space="preserve">
+    <value>Write a comment</value>
+    <comment>In the empty box a comment is written in.</comment>
+  </data>
+  <data name="EverybodyNote" xml:space="preserve">
+    <value>Everybody signed in to EVE Console's online services can read this, with your character's name on it.</value>
+    <comment>Beside where a comment or document is written: who will be able to read it.</comment>
+  </data>
+  <data name="TipLeft" xml:space="preserve">
+    <value>Characters left</value>
+    <comment>Tooltip on a number: how many more characters (letters) fit in the comment.</comment>
+  </data>
+  <data name="WriteArticle" xml:space="preserve">
+    <value>Write an Article</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="TipWriteArticle" xml:space="preserve">
+    <value>Starts an article about this, in the Community tool.</value>
+    <comment>Tooltip on Write an Article, on an item's, system's or station's Community tab.</comment>
+  </data>
+  <data name="PostComment" xml:space="preserve">
+    <value>Post</value>
+    <comment>Button that posts the comment written.</comment>
+  </data>
+  <data name="LoadMore" xml:space="preserve">
+    <value>Show More</value>
+    <comment>Button below a list: the next ones.</comment>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Refresh</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="MineOnly" xml:space="preserve">
+    <value>Mine Only</value>
+    <comment>Community tool, checkbox: only what the user has shared.</comment>
+  </data>
+  <data name="SearchHint" xml:space="preserve">
+    <value>Search titles</value>
+    <comment>Community tool, in the empty search box. It searches titles.</comment>
+  </data>
+  <data name="PickSomething" xml:space="preserve">
+    <value>Pick something on the left to read it.</value>
+    <comment>Community tool, before anything is picked.</comment>
+  </data>
+  <data name="Edit" xml:space="preserve">
+    <value>Edit</value>
+    <comment>Button: change what one has posted.</comment>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Button: take down what one has posted.</comment>
+  </data>
+  <data name="Report" xml:space="preserve">
+    <value>Report</value>
+    <comment>Button: tell the people running the service that something is wrong with a comment or document.</comment>
+  </data>
+  <data name="SaveChanges" xml:space="preserve">
+    <value>Save</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="Share" xml:space="preserve">
+    <value>Share…</value>
+    <comment>Button in Fitting and Client Layouts: opens the fit or layout in the Community tool, to publish it.</comment>
+  </data>
+  <data name="Publish" xml:space="preserve">
+    <value>Publish</value>
+    <comment>Button: publishes the article, fit or layout for everybody.</comment>
+  </data>
+  <data name="Preview" xml:space="preserve">
+    <value>Preview</value>
+    <comment>Checkbox: shows the article as it will be read.</comment>
+  </data>
+  <data name="ConfirmDeleteComment" xml:space="preserve">
+    <value>Delete this comment?</value>
+    <comment>Asked before a comment is taken down.</comment>
+  </data>
+  <data name="ConfirmDeleteDocument" xml:space="preserve">
+    <value>Delete "{0}"? Nobody will be able to read it any more.</value>
+    <comment>Asked before a document is taken down. {0} is its title.</comment>
+  </data>
+  <data name="ConfirmDiscard" xml:space="preserve">
+    <value>Discard what you have written?</value>
+    <comment>Asked when leaving an article, fit or layout that was changed and not published.</comment>
+  </data>
+  <data name="FinishEditing" xml:space="preserve">
+    <value>Publish or cancel what you are writing first.</value>
+    <comment>Status, when something else is opened while writing.</comment>
+  </data>
+  <data name="ReportSent" xml:space="preserve">
+    <value>Reported. Thank you: somebody will look at it.</value>
+    <comment>Status, after a report was sent.</comment>
+  </data>
+  <data name="TitleReport" xml:space="preserve">
+    <value>Report</value>
+    <comment>Title of the dialog that reports a comment or document.</comment>
+  </data>
+  <data name="ReportAbout" xml:space="preserve">
+    <value>What is wrong with this post by {0}? The people who run eveconsole.com read this; {0} is not told who sent it.</value>
+    <comment>{0} is the name of whoever posted what is being reported.</comment>
+  </data>
+  <data name="ReasonLabel" xml:space="preserve">
+    <value>Reason</value>
+    <comment>Above the list of reasons for a report.</comment>
+  </data>
+  <data name="ReportNoteLabel" xml:space="preserve">
+    <value>Anything to add? (optional)</value>
+    <comment>Above a box in the report dialog.</comment>
+  </data>
+  <data name="SendReport" xml:space="preserve">
+    <value>Send Report</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="ReasonSpam" xml:space="preserve">
+    <value>Spam or advertising</value>
+    <comment>Reason for a report.</comment>
+  </data>
+  <data name="ReasonAbuse" xml:space="preserve">
+    <value>Insults, threats or hate</value>
+    <comment>Reason for a report.</comment>
+  </data>
+  <data name="ReasonPersonalInfo" xml:space="preserve">
+    <value>Somebody's personal information</value>
+    <comment>Reason for a report.</comment>
+  </data>
+  <data name="ReasonScam" xml:space="preserve">
+    <value>A scam or a harmful link</value>
+    <comment>Reason for a report.</comment>
+  </data>
+  <data name="ReasonWrong" xml:space="preserve">
+    <value>Wrong or misleading</value>
+    <comment>Reason for a report.</comment>
+  </data>
+  <data name="ReasonOther" xml:space="preserve">
+    <value>Something else</value>
+    <comment>Reason for a report.</comment>
+  </data>
+  <data name="OpenInFitting" xml:space="preserve">
+    <value>Open in Fitting</value>
+    <comment>Button on a shared fit: opens it in the Fitting tool.</comment>
+  </data>
+  <data name="AddLayout" xml:space="preserve">
+    <value>Add to My Layouts</value>
+    <comment>Button on a shared client layout: adds it to the user's own.</comment>
+  </data>
+  <data name="LayoutTakeNote" xml:space="preserve">
+    <value>A client layout. Adding it puts a copy among your own in Client Layouts, and no monitor uses it until you choose it for one. Mumble servers and chat rooms are not part of what is shared: pick yours there.</value>
+    <comment>Shown on a shared client layout, which has nothing to read.</comment>
+  </data>
+  <data name="HeadingChange" xml:space="preserve">
+    <value>Edit</value>
+    <comment>Heading, changing something already shared.</comment>
+  </data>
+  <data name="HeadingShareFit" xml:space="preserve">
+    <value>Share a Fit</value>
+    <comment>Heading, sharing a ship fit.</comment>
+  </data>
+  <data name="HeadingShareLayout" xml:space="preserve">
+    <value>Share a Layout</value>
+    <comment>Heading, sharing a client layout.</comment>
+  </data>
+  <data name="HeadingWrite" xml:space="preserve">
+    <value>Write an Article</value>
+    <comment>Heading, writing an article.</comment>
+  </data>
+  <data name="LayoutNote" xml:space="preserve">
+    <value>The names you gave its panels go with it. Mumble servers, chat rooms and your characters do not.</value>
+    <comment>After the note on who can read it, when sharing a client layout.</comment>
+  </data>
+  <data name="TitleHint" xml:space="preserve">
+    <value>Title</value>
+    <comment>In the empty title box.</comment>
+  </data>
+  <data name="TagsHint" xml:space="preserve">
+    <value>Tags, separated by commas (optional)</value>
+    <comment>In the empty tags box.</comment>
+  </data>
+  <data name="BodyHint" xml:space="preserve">
+    <value>Write in Markdown: # Heading, **bold**, *italic*, - list, [link](https://…)</value>
+    <comment>In the empty box an article is written in. The marks are typed as shown.</comment>
+  </data>
+  <data name="TipShareFit" xml:space="preserve">
+    <value>Shares this fit with everybody in the Community tool. You look it over there before it is published.</value>
+    <comment>Tooltip on Share in the Fitting tool.</comment>
+  </data>
+  <data name="TipShareLayout" xml:space="preserve">
+    <value>Shares this layout with everybody in the Community tool. You look it over there before it is published.</value>
+    <comment>Tooltip on Share in Client Layouts.</comment>
+  </data>
+  <data name="OfferHeading" xml:space="preserve">
+    <value>Would you like to turn on the online services?</value>
+    <comment>Dialog at the first start: heading.</comment>
+  </data>
+  <data name="OfferIntro" xml:space="preserve">
+    <value>They are optional, and EVE Console works without them. You sign in once with one EVE character, on EVE's own page, and it asks for no permissions. You then have:</value>
+    <comment>The same dialog, below the heading.</comment>
+  </data>
+  <data name="OfferComments" xml:space="preserve">
+    <value>Comments</value>
+    <comment>The same dialog: name of a service.</comment>
+  </data>
+  <data name="OfferCommentsNote" xml:space="preserve">
+    <value>Read what others say about an item, a solar system or a station, and add your own.</value>
+    <comment>What Comments does.</comment>
+  </data>
+  <data name="OfferSharing" xml:space="preserve">
+    <value>Shared articles, fits and layouts</value>
+    <comment>The same dialog: name of a service.</comment>
+  </data>
+  <data name="OfferSharingNote" xml:space="preserve">
+    <value>Use what others have shared, and share your own when you choose to. Nothing of yours is shared by itself.</value>
+    <comment>What sharing does.</comment>
+  </data>
+  <data name="OfferImages" xml:space="preserve">
+    <value>Charts in Slack posts</value>
+    <comment>The same dialog: name of a service.</comment>
+  </data>
+  <data name="OfferImagesNote" xml:space="preserve">
+    <value>Scheduled posts through a Slack webhook can show charts and tables as pictures.</value>
+    <comment>What hosting images does.</comment>
+  </data>
+  <data name="OfferSent" xml:space="preserve">
+    <value>eveconsole.com then knows that character's name, and when EVE Console was last running and its version. It is told nothing else about your characters, assets or ISK. You can sign out at any time in Settings.</value>
+    <comment>The same dialog, at the bottom: what the service is told.</comment>
+  </data>
+  <data name="OfferNo" xml:space="preserve">
+    <value>No, Don't Ask Again</value>
+    <comment>Button: does not want them, and is not asked again.</comment>
+  </data>
+  <data name="OfferYes" xml:space="preserve">
+    <value>Set Up Online Services</value>
+    <comment>Button: opens Settings, where one signs in.</comment>
+  </data>
+  <data name="ErrNotThere" xml:space="preserve">
+    <value>It is no longer there.</value>
+    <comment>Online services: a comment or document that has been taken down.</comment>
+  </data>
+  <data name="ErrChanged" xml:space="preserve">
+    <value>It was changed somewhere else since you opened it. Copy what you wrote, open it again, and make your change there.</value>
+    <comment>Online services: the document was changed elsewhere since it was opened.</comment>
+  </data>
+  <data name="ErrEmpty" xml:space="preserve">
+    <value>There is nothing in it.</value>
+    <comment>Online services: nothing was written.</comment>
+  </data>
+  <data name="ErrNoTitle" xml:space="preserve">
+    <value>It needs a title.</value>
+    <comment>Online services: a document without a title.</comment>
+  </data>
+  <data name="ErrTooLong" xml:space="preserve">
+    <value>It is too long.</value>
+    <comment>Online services: a comment or document over the limit.</comment>
+  </data>
+  <data name="ErrTooManyLinks" xml:space="preserve">
+    <value>It has too many links.</value>
+    <comment>Online services: more links than a comment may have.</comment>
+  </data>
+  <data name="ErrTags" xml:space="preserve">
+    <value>Use at most 8 tags of up to 30 characters each.</value>
+    <comment>Online services: the tags are not allowed.</comment>
+  </data>
+  <data name="ErrOutsidePicture" xml:space="preserve">
+    <value>An article cannot show a picture from another site. Link to it instead.</value>
+    <comment>Online services: an article with a picture from another site.</comment>
+  </data>
+  <data name="ErrNotAFit" xml:space="preserve">
+    <value>It is not a ship fit.</value>
+    <comment>Online services: a fit that does not start with its hull and name.</comment>
+  </data>
+  <data name="DeleteAllMine" xml:space="preserve">
+    <value>Delete My Posts</value>
+    <comment>Settings, Online Services: button that deletes every comment, article, fit and layout this character has posted.</comment>
+  </data>
+  <data name="ConfirmDeleteAllMine" xml:space="preserve">
+    <value>Delete every comment, article, fit and layout {0} has posted? This cannot be undone.</value>
+    <comment>Asked before everything this character has posted is deleted. {0} is the character's name.</comment>
+  </data>
+  <data name="DeletedAllMine" xml:space="preserve">
+    <value>Posts deleted: {0:N0}</value>
+    <comment>Status after deleting everything posted. {0} is how many there were.</comment>
+  </data>
+</root>

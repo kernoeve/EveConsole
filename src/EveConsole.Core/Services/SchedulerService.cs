@@ -1,3 +1,4 @@
+using EveConsole.Services.Online;
 using System;
 using System.Linq;
 using System.Threading;

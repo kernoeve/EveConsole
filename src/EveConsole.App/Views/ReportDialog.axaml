@@ -1,0 +1,24 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:EveConsole.Localization"
+        x:Class="EveConsole.Views.ReportDialog"
+        Title="{x:Static loc:CommunityText.TitleReport}"
+        Icon="avares://EveConsole/Assets/ec.ico"
+        Width="420"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource SurfaceBaseBrush}">
+
+  <StackPanel Margin="20" Spacing="10">
+    <TextBlock x:Name="AboutText" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+    <TextBlock Text="{x:Static loc:CommunityText.ReasonLabel}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+    <ComboBox x:Name="Reason" HorizontalAlignment="Stretch" FontSize="12" />
+    <TextBlock Text="{x:Static loc:CommunityText.ReportNoteLabel}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+    <TextBox x:Name="Note" AcceptsReturn="True" TextWrapping="Wrap" Height="80" MaxLength="500" FontSize="12" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0 6 0 0">
+      <Button Content="{x:Static loc:CommonText.Cancel}" Click="OnCancel" Padding="20 5" IsCancel="True" />
+      <Button Content="{x:Static loc:CommunityText.SendReport}" Click="OnSend" Padding="20 5" />
+    </StackPanel>
+  </StackPanel>
+</Window>

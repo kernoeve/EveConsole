@@ -281,6 +281,7 @@ static class Start
                 s.Close();
                 await Ui.Expect(() => !Ui.Windows.OfType<SettingsWindow>().Any(), "Settings did not close");
             }
+            await OnlineOfferAsync();
         }
 
         await Ui.Settle(300);
@@ -288,5 +289,30 @@ static class Start
         await AppLog.ExpectNoneAsync("start-up");
         Console.WriteLine($"first run    {clock.Elapsed.TotalSeconds:0.0} s");
         return true;
+    }
+
+    /// <summary>Once Settings is closed, a first run asks about the online services: a yes opens Settings
+    /// where they are, and a no is kept (see also tools/ServicesCheck).</summary>
+    private static async Task OnlineOfferAsync()
+    {
+        if (!await Ui.Expect(() => Ui.Windows.OfType<OnlineOfferDialog>().Any(), "the online services were not offered after Settings", 10)) return;
+        var offer = Ui.Windows.OfType<OnlineOfferDialog>().First();
+        await Ui.Settle(200);
+        Ui.Shot(offer, "00-online-offer");
+        await Ui.Click(Ui.Named<Avalonia.Controls.Button>(offer, "YesButton"), "the offer's yes");
+        if (!await Ui.Expect(() => Ui.Windows.OfType<SettingsWindow>().Any(), "a yes to the online services did not open Settings", 10)) return;
+        var settings = Ui.Windows.OfType<SettingsWindow>().First();
+        await Ui.Settle(200);
+        Check.That(Ui.Find<Avalonia.Controls.TabItem>(settings, t => t.IsSelected && t.Header as string == EveConsole.Localization.SettingsText.TabOnlineServices) is not null,
+                   "a yes to the online services did not open Settings on their tab");
+        Ui.Shot(settings, "00-online-settings");
+        settings.Close();
+        await Ui.Expect(() => !Ui.Windows.OfType<SettingsWindow>().Any(), "Settings did not close after the offer");
+
+        var no = new OnlineOfferDialog();
+        var answer = no.ShowDialog<bool?>(Ui.Main);
+        await Ui.Click(Ui.Named<Avalonia.Controls.Button>(no, "NoButton"), "the offer's no");
+        await Ui.Wait(answer, "the offer closing");
+        Check.Equal((bool?)false, answer.IsCompletedSuccessfully ? answer.Result : null, "the offer's no");
     }
 }

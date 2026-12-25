@@ -1,0 +1,362 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using System.Reactive;
+using System.Reactive.Linq;
+using System.Text.RegularExpressions;
+using Avalonia.Media.Imaging;
+using EveConsole.Localization;
+using EveConsole.Services;
+using EveConsole.Services.Online;
+using ReactiveUI;
+
+namespace EveConsole.ViewModels;
+
+/// <summary>
+/// The comments on one thing, an item, a system or a station, and what has been shared about it. A
+/// screen that shows such a thing has one of these on a tab, and says what it is showing.
+///
+/// <para>Its title carries how many there are, read once for every item at a time. The comments
+/// themselves are asked for only while the tab is open.</para>
+/// </summary>
+public sealed class CommunityPanelViewModel : ReactiveObject
+{
+    public const int LongestComment = 2000;
+
+    private readonly CommunityService _community;
+
+    // What was typed and not yet posted, for each thing: moving to another and back keeps it.
+    private readonly Dictionary<OnlineSubject, string> _drafts = [];
+
+    private OnlineSubject? _subject;
+    private string? _next;
+    private bool _open;
+    private int _shown;   // Goes up with each load, so an answer for what was shown before is dropped.
+
+    public CommunityPanelViewModel(CommunityService community)
+    {
+        _community = community;
+
+        PostCommand     = ReactiveCommand.CreateFromTask(PostAsync, this.WhenAnyValue(x => x.CanPost));
+        LoadMoreCommand = ReactiveCommand.CreateFromTask(LoadMoreAsync);
+        RefreshCommand  = ReactiveCommand.CreateFromTask(LoadAsync);
+        SetUpCommand    = ReactiveCommand.Create(EntityNavigator.Instance.OnlineSettings);
+        WriteCommand    = ReactiveCommand.Create(() =>
+        {
+            if (_subject is { } about) EntityNavigator.Instance.Share(new NewDocument(OnlineDocumentType.Article, "", "", [], [about]));
+        });
+    }
+
+    public ReactiveCommand<Unit, Unit> PostCommand     { get; }
+    public ReactiveCommand<Unit, Unit> LoadMoreCommand { get; }
+    public ReactiveCommand<Unit, Unit> RefreshCommand  { get; }
+    public ReactiveCommand<Unit, Unit> SetUpCommand    { get; }
+    public ReactiveCommand<Unit, Unit> WriteCommand    { get; }
+
+    /// <summary>Asks a yes or no, and why something is reported. Set by the view.</summary>
+    public Func<string, Task<bool>>? Confirm { get; set; }
+    public Func<string, Task<ReportRequest?>>? AskReport { get; set; }
+
+    public ObservableCollection<CommentRowVm> Comments { get; } = [];
+    public ObservableCollection<DocumentRowVm> Documents { get; } = [];
+    public bool HasDocuments => Documents.Count > 0;
+
+    private string _title = CommunityText.TabCommunity;
+    /// <summary>The tab's heading, with how many comments and documents there are.</summary>
+    public string Title { get => _title; private set => this.RaiseAndSetIfChanged(ref _title, value); }
+
+    private string _heading = "";
+    public string Heading { get => _heading; private set => this.RaiseAndSetIfChanged(ref _heading, value); }
+
+    private bool _isSignedOut;
+    public bool IsSignedOut { get => _isSignedOut; private set { this.RaiseAndSetIfChanged(ref _isSignedOut, value); this.RaisePropertyChanged(nameof(IsSignedIn)); } }
+    public bool IsSignedIn => !IsSignedOut;
+
+    private string _status = "";
+    public string Status { get => _status; private set => this.RaiseAndSetIfChanged(ref _status, value); }
+
+    private bool _hasMore;
+    public bool HasMore { get => _hasMore; private set => this.RaiseAndSetIfChanged(ref _hasMore, value); }
+
+    private string _draft = "";
+    public string Draft
+    {
+        get => _draft;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _draft, value ?? "");
+            if (_subject is { } about) _drafts[about] = _draft;
+            this.RaisePropertyChanged(nameof(DraftLeft));
+            this.RaisePropertyChanged(nameof(CanPost));
+        }
+    }
+
+    /// <summary>How many more characters fit.</summary>
+    public string DraftLeft => (LongestComment - Draft.Trim().Length).ToString("N0", CultureInfo.CurrentCulture);
+
+    private bool _posting;
+    public bool CanPost => !_posting && Draft.Trim().Length is > 0 and <= LongestComment;
+
+    // ── What it is about ─────────────────────────────────────────────────────
+
+    /// <summary>Turns to another thing, or to none.</summary>
+    public void Show(OnlineSubject? subject, string name)
+    {
+        Heading = name;
+        if (subject == _subject) return;
+
+        _subject = subject;
+        _shown++;
+        Clear();
+        Title = CommunityText.TabCommunity;
+        Draft = subject is null ? "" : _drafts.GetValueOrDefault(subject, "");
+
+        _ = CountAsync();
+        if (_open) _ = LoadAsync();
+    }
+
+    /// <summary>The tab came on screen: reads the comments, and follows changes while it is there.</summary>
+    public void Opened()
+    {
+        if (_open) return;
+        _open = true;
+        _community.Changed        += OnChanged;
+        _community.AccountChanged += OnAccountChanged;
+        _ = LoadAsync();
+    }
+
+    public void Closed()
+    {
+        if (!_open) return;
+        _open = false;
+        _community.Changed        -= OnChanged;
+        _community.AccountChanged -= OnAccountChanged;
+    }
+
+    private void OnAccountChanged() => OnUi.Post(() => { _ = CountAsync(); _ = LoadAsync(); });
+
+    // Something was posted or removed, from this panel or another: none named means anything may have been.
+    private void OnChanged(IReadOnlyList<OnlineSubject> subjects) => OnUi.Post(() =>
+    {
+        if (_subject is null || (subjects.Count > 0 && !subjects.Contains(_subject))) return;
+        _ = CountAsync();
+        _ = LoadAsync();
+    });
+
+    private void Clear()
+    {
+        Comments.Clear();
+        Documents.Clear();
+        this.RaisePropertyChanged(nameof(HasDocuments));
+        _next = null;
+        HasMore = false;
+        Status = "";
+    }
+
+    private async Task CountAsync()
+    {
+        if (_subject is not { } about) return;
+        var count = await _community.CountAsync(about);
+        if (about != _subject) return;
+        Title = count is { Total: > 0 } c
+            ? string.Format(CultureInfo.CurrentCulture, CommunityText.TabCommunityCount, c.Total)
+            : CommunityText.TabCommunity;
+    }
+
+    private async Task LoadAsync()
+    {
+        if (_subject is not { } about) return;
+        var mine = ++_shown;
+
+        IsSignedOut = await _community.AccountAsync() is null;
+        if (mine != _shown) return;
+        if (IsSignedOut) { Clear(); return; }
+
+        if (Comments.Count == 0) Status = CommonText.Loading;
+        var asked = (Comments: _community.CommentsAsync(about), Documents: _community.DocumentsAsync(new DocumentQuery(Subject: about)));
+        var comments  = await asked.Comments;
+        var documents = await asked.Documents;
+        if (mine != _shown) return;
+
+        // The key may have been refused just now, which signs this database out.
+        if (comments.Code == OnlineServices.NotSignedIn) { IsSignedOut = true; Clear(); return; }
+
+        Clear();
+        if (comments.Value is not { } page) { Status = comments.Error ?? ""; return; }
+
+        foreach (var c in page.Comments) Comments.Add(Row(c));
+        foreach (var d in documents.Value?.Documents ?? []) Documents.Add(new DocumentRowVm(d));
+        this.RaisePropertyChanged(nameof(HasDocuments));
+        SetNext(page.NextCursor);
+        Status = documents.Error ?? (Comments.Count == 0 ? CommunityText.NoComments : "");
+    }
+
+    private void SetNext(string? cursor)
+    {
+        _next = cursor;
+        HasMore = cursor is not null;
+    }
+
+    private async Task LoadMoreAsync()
+    {
+        if (_subject is not { } about || _next is not { } cursor) return;
+        var mine = _shown;
+        var answer = await _community.CommentsAsync(about, cursor);
+        if (mine != _shown) return;
+        if (answer.Value is not { } page) { Status = answer.Error ?? ""; return; }
+        foreach (var c in page.Comments) Comments.Add(Row(c));
+        SetNext(page.NextCursor);
+    }
+
+    // ── Doing something ──────────────────────────────────────────────────────
+
+    private CommentRowVm Row(OnlineComment comment) => new(comment, SaveEditAsync, RemoveAsync, ReportAsync);
+
+    private async Task PostAsync()
+    {
+        if (_subject is not { } about) return;
+        SetPosting(true);
+        try
+        {
+            var answer = await _community.PostCommentAsync(about, Draft.Trim());
+            if (!answer.Ok) { if (about == _subject) Status = answer.Error ?? ""; return; }
+
+            // Posted: gone from where it was typed, wherever the panel has since turned to.
+            _drafts.Remove(about);
+            if (about == _subject) Draft = "";
+        }
+        finally { SetPosting(false); }
+    }
+
+    private void SetPosting(bool posting)
+    {
+        _posting = posting;
+        this.RaisePropertyChanged(nameof(CanPost));
+    }
+
+    private async Task SaveEditAsync(CommentRowVm row, string text)
+    {
+        var answer = await _community.EditCommentAsync(row.Comment.Id, text);
+        if (answer.Value is { } saved) row.Take(saved);
+        else Status = answer.Error ?? "";
+    }
+
+    private async Task RemoveAsync(CommentRowVm row)
+    {
+        if (Confirm is null || !await Confirm(CommunityText.ConfirmDeleteComment)) return;
+        var answer = await _community.RemoveCommentAsync(row.Comment);
+        if (!answer.Ok) Status = answer.Error ?? "";
+    }
+
+    private async Task ReportAsync(CommentRowVm row)
+    {
+        if (AskReport is null || await AskReport(row.Comment.Author.Name) is not { } report) return;
+        var answer = await _community.ReportAsync(row.Comment.Id, report.Reason, report.Note);
+        Status = answer.Ok ? CommunityText.ReportSent : answer.Error ?? "";
+    }
+}
+
+/// <summary>One comment.</summary>
+public sealed class CommentRowVm : ReactiveObject
+{
+    public CommentRowVm(OnlineComment comment, Func<CommentRowVm, string, Task> save, Func<CommentRowVm, Task> remove, Func<CommentRowVm, Task> report)
+    {
+        Comment = comment;
+
+        EditCommand   = ReactiveCommand.Create(() => { EditText = Comment.Body; IsEditing = true; });
+        CancelCommand = ReactiveCommand.Create(() => { IsEditing = false; });
+        SaveCommand   = ReactiveCommand.CreateFromTask(() => save(this, EditText.Trim()),
+            this.WhenAnyValue(x => x.EditText, text => text.Trim().Length is > 0 and <= CommunityPanelViewModel.LongestComment));
+        DeleteCommand = ReactiveCommand.CreateFromTask(() => remove(this));
+        ReportCommand = ReactiveCommand.CreateFromTask(() => report(this));
+        AuthorCommand = ReactiveCommand.Create(() => EntityNavigator.Instance.Entity(EntityKind.Pilot, Comment.Author.Id));
+
+        _ = LoadPortraitAsync();
+    }
+
+    public OnlineComment Comment { get; private set; }
+
+    public ReactiveCommand<Unit, Unit> EditCommand   { get; }
+    public ReactiveCommand<Unit, Unit> CancelCommand { get; }
+    public ReactiveCommand<Unit, Unit> SaveCommand   { get; }
+    public ReactiveCommand<Unit, Unit> DeleteCommand { get; }
+    public ReactiveCommand<Unit, Unit> ReportCommand { get; }
+    public ReactiveCommand<Unit, Unit> AuthorCommand { get; }
+
+    public string Author => Comment.Author.Name;
+    public string Body   => Comment.Body;
+    public bool   IsMine => Comment.Mine;
+
+    public string When => Comment.EditedAt is null
+        ? CommunityDates.Shown(Comment.CreatedAt)
+        : string.Format(CultureInfo.CurrentCulture, CommunityText.WhenEdited, CommunityDates.Shown(Comment.CreatedAt));
+
+    private bool _isEditing;
+    public bool IsEditing { get => _isEditing; private set => this.RaiseAndSetIfChanged(ref _isEditing, value); }
+
+    private string _editText = "";
+    public string EditText { get => _editText; set => this.RaiseAndSetIfChanged(ref _editText, value ?? ""); }
+
+    private Bitmap? _portrait;
+    public Bitmap? Portrait { get => _portrait; private set => this.RaiseAndSetIfChanged(ref _portrait, value); }
+
+    /// <summary>The comment as it was saved.</summary>
+    public void Take(OnlineComment saved)
+    {
+        Comment = saved;
+        IsEditing = false;
+        this.RaisePropertyChanged(nameof(Body));
+        this.RaisePropertyChanged(nameof(When));
+    }
+
+    private async Task LoadPortraitAsync() =>
+        Portrait = await EveImageCache.GetAsync($"https://images.evetech.net/characters/{Comment.Author.Id}/portrait?size=64");
+}
+
+/// <summary>One shared article, fit or layout, in a list.</summary>
+public sealed partial class DocumentRowVm
+{
+    public DocumentRowVm(ListedDocument document)
+    {
+        Document    = document;
+        OpenCommand = ReactiveCommand.Create(() => EntityNavigator.Instance.Document(Document.Id));
+    }
+
+    public ListedDocument Document { get; }
+    public ReactiveCommand<Unit, Unit> OpenCommand { get; }
+
+    public string Title   => Document.Title;
+    public string Kind    => KindOf(Document.Type);
+    public string Excerpt => Document.Type == OnlineDocumentType.Article ? Plain(Document.Excerpt) : "";
+    public bool   HasExcerpt => Excerpt.Length > 0;
+
+    /// <summary>An article's start as plain words: a list shows it without its Markdown marks.</summary>
+    private static string Plain(string markdown)
+    {
+        var text = LinkMark().Replace(markdown, "$1");
+        text = LineMark().Replace(text, "");
+        text = WordMark().Replace(text, "");
+        return string.Join(' ', text.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+    }
+
+    // The last may be cut short by where the excerpt ends.
+    [GeneratedRegex(@"!?\[([^\]\n]*)\](?:\([^)\n]*(?:\)|$)|$)")]
+    private static partial Regex LinkMark();
+    [GeneratedRegex(@"^[ \t]*(?:#{1,6}|>|[-*+]|\d+\.)[ \t]+|^[ \t]*[-*_|: ]{3,}[ \t]*$", RegexOptions.Multiline)]
+    private static partial Regex LineMark();
+    [GeneratedRegex(@"\*{1,3}|`+|~~|\|")]
+    private static partial Regex WordMark();
+    public string Byline  => string.Format(CultureInfo.CurrentCulture, CommunityText.Byline, Document.Author.Name, CommunityDates.Shown(Document.UpdatedAt));
+
+    internal static string KindOf(string type) => type switch
+    {
+        OnlineDocumentType.Article => CommunityText.KindArticle,
+        OnlineDocumentType.Fit     => CommunityText.KindFit,
+        OnlineDocumentType.Layout  => CommunityText.KindLayout,
+        _                          => type,
+    };
+}
+
+internal static class CommunityDates
+{
+    public static string Shown(DateTimeOffset at) => at.ToLocalTime().ToString(CommonText.DateTimeFull, CultureInfo.CurrentCulture);
+}

@@ -110,6 +110,12 @@ public partial class SettingsWindow : Window
             _disposables.Add(Disposable.Create(() => connectorVm.ShowConfirmDialog = null));
         }
 
+        if (vm.OnlineVm is { } onlineVm)
+        {
+            onlineVm.Confirm = async message => await new ConfirmDialog(message).ShowDialog<bool>(this);
+            _disposables.Add(Disposable.Create(() => onlineVm.Confirm = null));
+        }
+
         if (vm.McpVm is { } mcpVm)
         {
             mcpVm.ShowConfirmDialog = async (title, message) => await new ConfirmDialog(message) { Title = title }.ShowDialog<bool>(this);

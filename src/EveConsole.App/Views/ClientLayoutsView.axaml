@@ -256,6 +256,8 @@
                       ToolTip.Tip="{x:Static loc:ClientLayoutsText.TipExportLayout}" />
               <Button Margin="0 0 4 4" Content="{x:Static loc:ClientLayoutsText.ImportLayout}" Click="ImportLayout_Click"
                       ToolTip.Tip="{x:Static loc:ClientLayoutsText.TipImportLayout}" />
+              <Button Margin="0 0 4 4" Content="{x:Static loc:CommunityText.Share}" Command="{Binding ShareLayoutCommand}" IsEnabled="{Binding HasLayout}"
+                      ToolTip.Tip="{x:Static loc:CommunityText.TipShareLayout}" />
             </WrapPanel>
 
             <!-- The layout as a tree: the way to reach what's nested, or covered by what it holds. -->

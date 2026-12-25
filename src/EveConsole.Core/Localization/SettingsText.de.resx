@@ -3794,7 +3794,7 @@ Die Anwendung wird neu gestartet.</value>
     <value>EVE Console Onlinedienste</value>
   </data>
   <data name="OnlineServicesNote" xml:space="preserve">
-    <value>Optional. EVE Console funktioniert auch ohne, aber Dienste auf eveconsole.com, etwa Diagramme in Slack-Webhook-Beiträgen, sind erst nach der Anmeldung verfügbar. Du meldest dich mit einem EVE-Charakter auf der Seite von EVE an, und es werden keine Berechtigungen angefordert. Die Anmeldung gilt für jedes EVE Console, das mit dieser Datenbank verbunden ist. Mit der Anmeldung stimmst du den Bedingungen zu.</value>
+    <value>Optional. EVE Console funktioniert auch ohne, aber die Dienste auf eveconsole.com sind erst nach der Anmeldung verfügbar: Kommentare zu Gegenständen, Systemen und Stationen, geteilte Artikel, Ausrüstungen und Layouts sowie Diagramme in Slack-Webhook-Beiträgen. Du meldest dich mit einem EVE-Charakter auf der Seite von EVE an, und es werden keine Berechtigungen angefordert. Die Anmeldung gilt für jedes EVE Console, das mit dieser Datenbank verbunden ist. Solange du angemeldet bist, erfährt eveconsole.com, wann EVE Console läuft und in welcher Version. Mit der Anmeldung stimmst du den Bedingungen zu.</value>
   </data>
   <data name="OnlineSignIn" xml:space="preserve">
     <value>Mit EVE anmelden</value>
@@ -3854,7 +3854,7 @@ Die Anwendung wird neu gestartet.</value>
     <value>Das Speicherlimit ist erreicht. Bilder geben Platz frei, wenn sie ablaufen.</value>
   </data>
   <data name="OnlineErrDailyLimit" xml:space="preserve">
-    <value>Das heutige Upload-Limit ist erreicht.</value>
+    <value>Das heutige Limit ist erreicht.</value>
   </data>
   <data name="OnlineErrTooLarge" xml:space="preserve">
     <value>Das Bild ist zu groß zum Hochladen.</value>

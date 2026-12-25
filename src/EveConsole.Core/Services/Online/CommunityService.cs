@@ -1,0 +1,152 @@
+using System.Collections.Concurrent;
+
+namespace EveConsole.Services.Online;
+
+/// <summary>How many comments and documents a subject has.</summary>
+public readonly record struct CommunityCount(int Comments, int Documents)
+{
+    public int Total => Comments + Documents;
+}
+
+/// <summary>What to list of the shared documents.</summary>
+public sealed record DocumentQuery(
+    string? Type = null, OnlineSubject? Subject = null, bool Mine = false, string? Text = null, string? Tag = null, string? Cursor = null);
+
+/// <summary>
+/// Comments, and shared articles, fits and layouts, on eveconsole.com. What is posted is there for
+/// everybody signed in to read.
+///
+/// <para>⚠️ Everything read here was written by strangers. It is shown as text and goes nowhere
+/// else: it is not kept in the database, where the AI agent's queries would find it and could take
+/// it for the user's own words.</para>
+/// </summary>
+public class CommunityService(OnlineServices online)
+{
+    /// <summary>Raised after something is posted, changed or removed here, with what it was about.</summary>
+    public event Action<IReadOnlyList<OnlineSubject>>? Changed;
+
+    /// <summary>Raised when who is signed in changes.</summary>
+    public event Action? AccountChanged
+    {
+        add    => online.AccountChanged += value;
+        remove => online.AccountChanged -= value;
+    }
+
+    public Task<OnlineAccount?> AccountAsync(CancellationToken ct = default) => online.AccountAsync(ct);
+
+    // ── What has anything ────────────────────────────────────────────────────
+
+    // One call covers every subject of a kind, so moving from item to item asks for nothing.
+    private static readonly TimeSpan CountsKept = TimeSpan.FromMinutes(10);
+    private readonly ConcurrentDictionary<string, KeptCounts> _counts = new();
+    private static readonly TimeSpan FailureKept = TimeSpan.FromMinutes(1);
+    private sealed record KeptCounts(DateTimeOffset At, Task<Dictionary<long, CommunityCount>?> Read)
+    {
+        /// <summary>A read that failed is tried again sooner, though not for each item looked at meanwhile.</summary>
+        public bool IsFresh(DateTimeOffset now) =>
+            now - At < (Read is { IsCompletedSuccessfully: true, Result: null } ? FailureKept : CountsKept);
+    }
+
+    /// <summary>How much a subject has, or null when that is not known: signed out, or no answer.</summary>
+    public async Task<CommunityCount?> CountAsync(OnlineSubject subject, CancellationToken ct = default)
+    {
+        if (await online.AccountAsync(ct) is null) return null;
+
+        var now  = AppClock.UtcNow;
+        var kept = _counts.AddOrUpdate(subject.Kind,
+            kind => new KeptCounts(now, ReadCountsAsync(kind)),
+            (kind, was) => was.IsFresh(now) ? was : new KeptCounts(now, ReadCountsAsync(kind)));
+
+        return await kept.Read.WaitAsync(ct) is { } counts ? counts.GetValueOrDefault(subject.Id) : null;
+    }
+
+    private async Task<Dictionary<long, CommunityCount>?> ReadCountsAsync(string kind)
+    {
+        var answer = await online.CallAsync<SubjectCounts>(HttpMethod.Get, $"v1/subjects/{kind}");
+        return answer.Value?.Subjects.ToDictionary(s => s.Id, s => new CommunityCount(s.Comments, s.Documents));
+    }
+
+    private void RaiseChanged(params IReadOnlyList<OnlineSubject> subjects)
+    {
+        foreach (var subject in subjects) _counts.TryRemove(subject.Kind, out _);
+        Changed?.Invoke(subjects);
+    }
+
+    // ── Comments ─────────────────────────────────────────────────────────────
+
+    public Task<OnlineAnswer<CommentPage>> CommentsAsync(OnlineSubject subject, string? cursor = null, CancellationToken ct = default) =>
+        online.CallAsync<CommentPage>(HttpMethod.Get, "v1/comments" + Query(("subject", subject.ToString()), ("cursor", cursor)), ct: ct);
+
+    public async Task<OnlineAnswer<OnlineComment>> PostCommentAsync(OnlineSubject subject, string body, CancellationToken ct = default)
+    {
+        var answer = await online.CallAsync<OnlineComment>(HttpMethod.Post, "v1/comments", new NewComment(subject, body), ct: ct);
+        if (answer.Ok) RaiseChanged(subject);
+        return answer;
+    }
+
+    public Task<OnlineAnswer<OnlineComment>> EditCommentAsync(string id, string body, CancellationToken ct = default) =>
+        online.CallAsync<OnlineComment>(HttpMethod.Put, $"v1/comments/{id}", new CommentEdit(body), ct: ct);
+
+    public async Task<OnlineAnswer<RemovedAnswer>> RemoveCommentAsync(OnlineComment comment, CancellationToken ct = default)
+    {
+        var answer = await online.CallAsync<RemovedAnswer>(HttpMethod.Delete, $"v1/comments/{comment.Id}", ct: ct);
+        if (answer.Ok) RaiseChanged(comment.Subject);
+        return answer;
+    }
+
+    // ── Documents ────────────────────────────────────────────────────────────
+
+    public Task<OnlineAnswer<DocumentPage>> DocumentsAsync(DocumentQuery query, CancellationToken ct = default) =>
+        online.CallAsync<DocumentPage>(HttpMethod.Get, "v1/documents" + Query(
+            ("type", query.Type), ("subject", query.Subject?.ToString()), ("author", query.Mine ? "me" : null),
+            ("q", query.Text), ("tag", query.Tag), ("cursor", query.Cursor)), ct: ct);
+
+    public Task<OnlineAnswer<OnlineDocument>> DocumentAsync(string id, CancellationToken ct = default) =>
+        online.CallAsync<OnlineDocument>(HttpMethod.Get, $"v1/documents/{Uri.EscapeDataString(id)}", ct: ct);
+
+    public async Task<OnlineAnswer<OnlineDocument>> ShareAsync(NewDocument document, CancellationToken ct = default)
+    {
+        var answer = await online.CallAsync<OnlineDocument>(HttpMethod.Post, "v1/documents", document, ct: ct);
+        if (answer.Ok) RaiseChanged(document.Subjects);
+        return answer;
+    }
+
+    public async Task<OnlineAnswer<OnlineDocument>> EditDocumentAsync(OnlineDocument was, DocumentEdit edit, CancellationToken ct = default)
+    {
+        var answer = await online.CallAsync<OnlineDocument>(HttpMethod.Put, $"v1/documents/{was.Id}", edit, ct: ct);
+        if (answer.Ok) RaiseChanged([.. was.Subjects.Union(edit.Subjects)]);
+        return answer;
+    }
+
+    public async Task<OnlineAnswer<RemovedAnswer>> RemoveDocumentAsync(OnlineDocument document, CancellationToken ct = default)
+    {
+        var answer = await online.CallAsync<RemovedAnswer>(HttpMethod.Delete, $"v1/documents/{document.Id}", ct: ct);
+        if (answer.Ok) RaiseChanged(document.Subjects);
+        return answer;
+    }
+
+    // ── Everything of mine, and reports ──────────────────────────────────────
+
+    /// <summary>Removes everything this character has posted.</summary>
+    public async Task<OnlineAnswer<RemovedAnswer>> RemoveAllMineAsync(CancellationToken ct = default)
+    {
+        var answer = await online.CallAsync<RemovedAnswer>(HttpMethod.Delete, "v1/content/mine", ct: ct);
+        if (answer.Ok)
+        {
+            _counts.Clear();
+            Changed?.Invoke([]);
+        }
+        return answer;
+    }
+
+    /// <summary>Tells whoever runs the service that something is wrong with a comment or document.</summary>
+    public Task<OnlineAnswer<ReportedAnswer>> ReportAsync(string id, string reason, string note = "", CancellationToken ct = default) =>
+        online.CallAsync<ReportedAnswer>(HttpMethod.Post, $"v1/content/{id}/report", new ReportRequest(reason, note), ct: ct);
+
+    private static string Query(params (string Name, string? Value)[] parts)
+    {
+        var given = parts.Where(p => !string.IsNullOrEmpty(p.Value)).Select(p => $"{p.Name}={Uri.EscapeDataString(p.Value!)}");
+        var query = string.Join('&', given);
+        return query.Length == 0 ? "" : "?" + query;
+    }
+}

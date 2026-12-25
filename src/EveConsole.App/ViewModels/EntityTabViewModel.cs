@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using Avalonia.Media.Imaging;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -34,12 +35,16 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
     /// viewer, which has none of them.</summary>
     private readonly PlayerActivityService? _activity;
 
+    /// <summary>What everybody has said about it, for the kinds that have comments: stations.</summary>
+    public CommunityPanelViewModel? Community { get; }
+
     public EntityTabViewModel(EntityBrowserService service, KillmailBrowserService killmails, EntityKind kind,
-                              PlayerActivityService? activity = null)
+                              PlayerActivityService? activity = null, CommunityPanelViewModel? community = null)
     {
         _service   = service;
         _killmails = killmails;
         _activity  = activity;
+        Community  = community;
         Kind       = kind;
         OpenFactCommand    = ReactiveCommand.Create<EntityFact>(OpenFact);
         OpenMemberCommand  = ReactiveCommand.Create<EntityMemberRow>(r => Open(MemberLinkKind, r.Id));
@@ -591,6 +596,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
                     if (!string.IsNullOrWhiteSpace(f.Value)) Facts.Add(f);
 
                 HasSelection = true;
+                Community?.Show(new OnlineSubject(OnlineSubject.Station, id), shown);
                 this.RaisePropertyChanged(nameof(NoSelection));
                 this.RaisePropertyChanged(nameof(HasDescription));
                 Status = "";

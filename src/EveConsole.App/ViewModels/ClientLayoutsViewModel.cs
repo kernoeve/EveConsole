@@ -6,6 +6,7 @@ using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using EveConsole.Services.ClientLayouts;
 using EveConsole.Views;
 using ReactiveUI;
@@ -250,6 +251,7 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
         NewLayoutCommand = ReactiveCommand.CreateFromTask(() => Run(NewLayoutAsync));
         DuplicateLayoutCommand = ReactiveCommand.CreateFromTask(() => Run(DuplicateLayoutAsync));
         DeleteLayoutCommand = ReactiveCommand.CreateFromTask(() => Run(DeleteLayoutAsync));
+        ShareLayoutCommand = ReactiveCommand.CreateFromTask(ShareLayoutAsync);
         NewProfileCommand = ReactiveCommand.CreateFromTask(() => Run(NewProfileAsync));
         DuplicateProfileCommand = ReactiveCommand.CreateFromTask(() => Run(DuplicateProfileAsync));
         DeleteProfileCommand = ReactiveCommand.CreateFromTask(() => Run(DeleteProfileAsync));
@@ -310,6 +312,7 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
     public ReactiveCommand<Unit, Unit> NewLayoutCommand { get; }
     public ReactiveCommand<Unit, Unit> DuplicateLayoutCommand { get; }
     public ReactiveCommand<Unit, Unit> DeleteLayoutCommand { get; }
+    public ReactiveCommand<Unit, Unit> ShareLayoutCommand { get; }
     public ReactiveCommand<Unit, Unit> UndoCommand { get; }
     public ReactiveCommand<Unit, Unit> RedoCommand { get; }
 
@@ -1634,6 +1637,15 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
         await using var stream = await open();
         await ClientLayoutFile.WriteAsync(stream, row.Name, row.Root, await _store.MumbleServersAsync());
         Status = string.Format(CultureInfo.CurrentCulture, ClientLayoutsText.StatusLayoutExported, row.Name);
+    });
+
+    /// <summary>Offers the selected layout to the Community tool, where it is looked over and published.</summary>
+    public Task ShareLayoutAsync() => Run(async () =>
+    {
+        if (SelectedLayout is not { } row) return;
+        await SaveTypedNowAsync();
+        var shared = await SharedLayout.WriteAsync(row.Name, row.Root);
+        EntityNavigator.Instance.Share(new NewDocument(OnlineDocumentType.Layout, row.Name, shared, [], []));
     });
 
     /// <summary>A layout from a file, kept as a new one beside the others and selected.</summary>

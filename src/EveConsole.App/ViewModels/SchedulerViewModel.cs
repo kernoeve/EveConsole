@@ -7,6 +7,7 @@ using System.Reactive.Linq;
 using System.Threading.Tasks;
 using EveConsole.Models;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using ReactiveUI;
 using EveConsole.Localization;
 
