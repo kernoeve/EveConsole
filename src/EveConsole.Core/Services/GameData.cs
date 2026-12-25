@@ -61,6 +61,13 @@ public sealed class GameData(IDbContextFactory<AppDbContext> dbFactory)
         return await db.ItemsAsync(typeIds, ct).ConfigureAwait(false);
     }
 
+    /// <summary>The item each name is, in English or as the screen shows it, ignoring case. A name that is neither is left out.</summary>
+    public async Task<Dictionary<string, int>> ItemsNamedAsync(IEnumerable<string> names, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await CourierCargoStore.ResolveAsync(db, names, ct).ConfigureAwait(false);
+    }
+
     /// <summary>English names. One that is not there has no name in the game's data.</summary>
     public async Task<Dictionary<int, string>> TypeNamesAsync(IEnumerable<int> typeIds, CancellationToken ct = default)
     {
@@ -73,6 +80,14 @@ public sealed class GameData(IDbContextFactory<AppDbContext> dbFactory)
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         return await db.SystemsAsync(systemIds, ct).ConfigureAwait(false);
     }
+
+    /// <summary>Systems named as the screen names them, in the order given. One the game's data lacks is left out.</summary>
+    public Task<List<IndexSystem>> SystemsInOrderAsync(IReadOnlyList<int> systemIds, CancellationToken ct = default) =>
+        SystemIndexReport.LookUpAsync(dbFactory, systemIds, ct);
+
+    /// <summary>Up to 30 systems whose name starts with <paramref name="text"/>, or whose name on the screen holds it.</summary>
+    public Task<List<IndexSystem>> FindSystemsAsync(string text, CancellationToken ct = default) =>
+        SystemIndexReport.SearchAsync(dbFactory, text, ct);
 
     /// <summary>Every region's English name.</summary>
     public async Task<Dictionary<int, string>> RegionNamesAsync(CancellationToken ct = default)

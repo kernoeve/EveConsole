@@ -1,11 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -96,9 +94,9 @@ public class WorklistMarketAltsViewModel : ReactiveObject
     /// <summary>Ended with the Worklist it belongs to (<see cref="WorklistViewModel.Dispose"/>).</summary>
     internal ToolLife Life { get; } = new();
 
-    private readonly WorklistMarketAltService             _marketAlts;
-    private readonly CorpActivityService             _stations;
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly WorklistMarketAltService _marketAlts;
+    private readonly CorpActivityService      _stations;
+    private readonly OwnerDirectory           _owners;
 
     public ObservableCollection<MarketAltRow>     MarketAlts { get; } = [];
     public ObservableCollection<CharacterOption>  Characters { get; } = [];
@@ -107,11 +105,11 @@ public class WorklistMarketAltsViewModel : ReactiveObject
     public ReactiveCommand<MarketAltRow, Unit>  DeleteCommand { get; }
 
     public WorklistMarketAltsViewModel(WorklistMarketAltService marketAlts, CorpActivityService stations,
-                                  IDbContextFactory<AppDbContext> dbFactory)
+                                  OwnerDirectory owners)
     {
-        _marketAlts     = marketAlts;
-        _stations  = stations;
-        _dbFactory = dbFactory;
+        _marketAlts = marketAlts;
+        _stations   = stations;
+        _owners     = owners;
 
         AddCommand    = ReactiveCommand.CreateFromTask(AddAsync);
         DeleteCommand = ReactiveCommand.CreateFromTask<MarketAltRow>(async d =>
@@ -178,12 +176,7 @@ public class WorklistMarketAltsViewModel : ReactiveObject
             .OrderBy(d => SdeNames.Location(d.LocationId, d.LocationName), StringComparer.CurrentCulture)
             .ToList();
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var chars = await db.Characters.AsNoTracking()
-            .OrderBy(c => c.Name)
-            .Select(c => new { c.Id, c.Name })
-            .ToListAsync();
-        var options = chars.Select(c => new CharacterOption(c.Id, c.Name)).ToList();
+        var options = (await _owners.CharactersAsync()).Select(c => new CharacterOption(c.Id, c.Name)).ToList();
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -227,13 +220,7 @@ public class WorklistMarketAltsViewModel : ReactiveObject
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            await db.WorklistMarketAlts
-                .Where(x => x.Id == row.Id)
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(x => x.CharacterId,   row.Alt.CharacterId)
-                    .SetProperty(x => x.CharacterName, row.Alt.CharacterName)
-                    .SetProperty(x => x.Note,          row.Alt.Note));
+            await _marketAlts.UpdateAsync(row.Alt);
 
             Status = WorklistText.StatusSaved;
             if (MarketAltsChanged is not null) await MarketAltsChanged();

@@ -156,7 +156,7 @@ internal static class ScreenChecks
     {
         var corps = new ObservableCollection<Corporation>(p.Corps);
         var mine = corps.Single(c => c.Id == (int)Corp);
-        using var vm = new CorpStructuresViewModel(p.Db, corps, p.Errors);
+        using var vm = new CorpStructuresViewModel(new CorpStructureStore(p.Db), new GameData(p.Db), corps, p.Errors);
         Check("corp structures: a corporation picked, nothing read before the tool is opened", vm.SelectedCorp is not null && vm.Rows.Count == 0 && vm.Status == CorpText.StatusSelectCorp);
         vm.SelectedCorp = mine;
         Check("corp structures: the choice remembered", UiState.GetLong(UiState.CorpStructuresCorp, 0) == Corp);

@@ -1,12 +1,5 @@
-﻿using System.Data.Common;
-using EveConsole.Data;
-using System.Collections.ObjectModel;
-using System.Net.Http;
-using System.Text;
-using System.Text.Json;
-using System.Text.Json.Serialization;
+﻿using System.Collections.ObjectModel;
 using Avalonia.Threading;
-using Microsoft.Data.Sqlite;
 using EveConsole.Services;
 using ReactiveUI;
 using EveConsole.Localization;
@@ -17,9 +10,8 @@ namespace EveConsole.ViewModels;
     Justification = "The token source is cancelled and replaced on every load and holds no unmanaged resources; disposing it when a copy's tab closes could make a late binding update throw.")]
 public class IndustryBrowserViewModel : ReactiveObject
 {
-    private readonly string _connectionString;
+    private readonly IndustryJobBrowser _jobs;
     private CancellationTokenSource _cts = new();
-    private static readonly HttpClient _esiHttp = new() { Timeout = TimeSpan.FromSeconds(15) };
 
     // ── Display data ─────────────────────────────────────────────────────────
 
@@ -197,13 +189,13 @@ public class IndustryBrowserViewModel : ReactiveObject
     /// <summary>Optional the same way: an invention job then simply shows no output levels.</summary>
     private readonly Services.Worklist.InventionService? _invention;
 
-    public IndustryBrowserViewModel(string connectionString,
+    public IndustryBrowserViewModel(IndustryJobBrowser jobs,
                                     IndyFacilityCheckService? facilityCheck = null,
                                     Services.Worklist.InventionService? invention = null)
     {
-        _connectionString = connectionString;
-        _facilityCheck    = facilityCheck;
-        _invention        = invention;
+        _jobs          = jobs;
+        _facilityCheck = facilityCheck;
+        _invention     = invention;
     }
 
     /// <summary>The copy an invention row's job makes on success, or null if it cannot be known.</summary>
@@ -274,20 +266,22 @@ public class IndustryBrowserViewModel : ReactiveObject
             await SdeNames.EnsureLoadedAsync(ct);
 
             var (rows, unresolvedIds) = await Task.Run(
-                () => RunQuery(activity, status, search, startedFrom, startedThru, owner, ct), ct);
+                () => RunQueryAsync(activity, status, search, startedFrom, startedThru, owner, ct), ct);
 
             // Resolve unknown names (installers + product types) via ESI /universe/names/
             if (unresolvedIds.Count > 0)
             {
-                bool anyNew = await EnsureInstallerNamesAsync(unresolvedIds, ct);
+                bool anyNew = await _jobs.EnsureNamesAsync(unresolvedIds, ct);
                 if (anyNew && !ct.IsCancellationRequested)
                     (rows, _) = await Task.Run(
-                        () => RunQuery(activity, status, search, startedFrom, startedThru, owner, ct), ct);
+                        () => RunQueryAsync(activity, status, search, startedFrom, startedThru, owner, ct), ct);
             }
 
             if (ct.IsCancellationRequested) return;
 
-            var ownerOpts = await Task.Run(() => LoadOwnerOptions(), ct);
+            var owners    = await Task.Run(() => _jobs.OwnersAsync(ct), ct);
+            var ownerOpts = new List<Choice<string>> { AllOwners };
+            ownerOpts.AddRange(owners.Select(o => new Choice<string>(o, o)));
 
             await ApplyFacilityRigNotesAsync(rows, ct);
 
@@ -347,87 +341,24 @@ public class IndustryBrowserViewModel : ReactiveObject
     /// the view layer.</summary>
     private const string GridWarningColumn = "Row Warning";
 
-    private (List<GridRow>, List<long>) RunQuery(
+    private async Task<(List<GridRow> Rows, List<long> Unresolved)> RunQueryAsync(
         string? activity, string? status, string? search,
         DateTimeOffset? startedFrom, DateTimeOffset? startedThru, string? owner,
         CancellationToken ct)
     {
-        var conds = new List<string>();
-        if (!string.IsNullOrEmpty(activity) && activity != "All Activities")
-            conds.Add("Base.\"Activity\" = @activity");
-        if (!string.IsNullOrEmpty(status) && status != "All Statuses")
-            conds.Add("Base.\"Status\" = @status");
-        if (!string.IsNullOrEmpty(search))
-        {
-            // ⚠️ QUOTED, like every other condition here. These are quoted aliases in the select
-            // list, and PostgreSQL folds an unquoted Blueprint to "blueprint", which does not
-            // exist — the query threw and the grid kept whatever it was already showing, which
-            // looks exactly like a filter that does nothing. SQLite matched it case-insensitively
-            // and hid the bug.
-            //
-            // ⚠️ LOWER on both sides too: PostgreSQL LIKE is case-SENSITIVE where SQLite is not,
-            // so "isotropic" would still have missed "Isotropic Neofullerene".
-            //
-            // The columns are English. A name typed as the grid shows it, in the interface
-            // language, finds its types by id instead — written into the statement, as they are
-            // numbers the app produced rather than anything typed.
-            var shown = SdeNames.Find(Models.SdeNameKind.Type, search);
-            var ids   = string.Join(",", shown.Select(id => id.ToString(System.Globalization.CultureInfo.InvariantCulture)));
-            var byId  = shown.Count > 0
-                ? $" OR Base.\"Blueprint Type Id\" IN ({ids}) OR Base.\"Product Type Id\" IN ({ids})"
-                : "";
-            conds.Add($"(LOWER(Base.\"Blueprint\") LIKE LOWER(@search) OR LOWER(Base.\"Product\") LIKE LOWER(@search){byId})");
-        }
-        // ⚠️ Every column named through Base. These go into a query that joins Base to four other
-        // tables, and a bare name there is one column added to any of them away from "ambiguous".
-        if (startedFrom.HasValue)
-            conds.Add("Base.\"Start Date\" >= @startedFrom");
-        if (startedThru.HasValue)
-            conds.Add("Base.\"Start Date\" < @startedThru");
-        if (!string.IsNullOrEmpty(owner))
-            conds.Add("Base.\"Owner\" = @owner");
+        var found = await _jobs.FindAsync(new IndustryJobFilter(
+            activity == "All Activities" ? null : activity, status == "All Statuses" ? null : status,
+            search, startedFrom, startedThru, owner), ct).ConfigureAwait(false);
 
-        var where = conds.Count > 0 ? "WHERE " + string.Join(" AND ", conds) : "";
+        var rows          = new List<GridRow>();
+        var unresolvedIds = new List<long>();
 
-        using var conn = AppDb.Connect();
-        conn.Open();
-        using var cmd = conn.Command(BuildSql(where));
-
-        if (!string.IsNullOrEmpty(activity) && activity != "All Activities")
-            cmd.AddWithValue("@activity", activity);
-        if (!string.IsNullOrEmpty(status) && status != "All Statuses")
-            cmd.AddWithValue("@status", status);
-        if (!string.IsNullOrEmpty(search))
-            cmd.AddWithValue("@search", $"%{search}%");
-        // ⚠️ A timestamp on PostgreSQL, text on SQLite. The column is timestamptz there, and a text
-        // parameter against it fails outright ("operator does not exist: timestamp with time zone
-        // >= text") — the date filters never worked on PostgreSQL. SQLite stores the date as text,
-        // which is what it is compared with.
-        object When(DateTimeOffset d) => DbEngine.IsPostgres ? d.ToUniversalTime() : d.UtcDateTime.ToString("O");
-        if (startedFrom.HasValue)
-            cmd.AddWithValue("@startedFrom", When(startedFrom.Value));
-        if (startedThru.HasValue)
-            cmd.AddWithValue("@startedThru", When(startedThru.Value.AddDays(1)));
-        if (!string.IsNullOrEmpty(owner))
-            cmd.AddWithValue("@owner", owner);
-
-        ct.ThrowIfCancellationRequested();
-
-        using var reader       = cmd.ExecuteReader();
-        var rows               = new List<GridRow>();
-        var unresolvedIds      = new List<long>();
-
-        while (reader.Read())
+        foreach (var job in found)
         {
             ct.ThrowIfCancellationRequested();
 
-            var dict = new Dictionary<string, string>(reader.FieldCount + 1);
-            for (int i = 0; i < reader.FieldCount; i++)
-            {
-                var col = reader.GetName(i);
-                var val = reader.IsDBNull(i) ? null : reader.GetValue(i);
-                dict[col] = FormatValue(col, val);
-            }
+            var dict = new Dictionary<string, string>(job.Count + 2);
+            foreach (var (col, val) in job) dict[col] = FormatValue(col, val);
 
             // Compute time remaining in C# for initial render; SelectableCell recomputes live
             var jobStatus = dict.GetValueOrDefault("Status", "");
@@ -532,97 +463,6 @@ public class IndustryBrowserViewModel : ReactiveObject
     private static double ParseNum(string s) =>
         NumberText.TryParse(s, out double v) ? v : double.MinValue;
 
-    // ── Name resolution ───────────────────────────────────────────────────────
-
-    private async Task<bool> EnsureInstallerNamesAsync(List<long> ids, CancellationToken ct)
-    {
-        var toResolve = new List<long>();
-
-        // Asynchronous throughout: this runs on the UI thread, which a synchronous read would hold.
-        await using (var conn = AppDb.Connect())
-        {
-            await conn.OpenAsync(ct);
-            foreach (var id in ids.Distinct())
-            {
-                await using var chk = conn.Command(
-                    "SELECT 1 FROM \"UniverseNames\" WHERE \"EntityId\"=@id LIMIT 1");
-                chk.AddWithValue("@id", id);
-                if (await chk.ExecuteScalarAsync(ct) is null) toResolve.Add(id);
-            }
-        }
-
-        if (toResolve.Count == 0) return false;
-
-        bool anyStored = false;
-        const string EsiNames = "https://esi.evetech.net/latest/universe/names/?datasource=tranquility";
-
-        for (int i = 0; i < toResolve.Count; i += 1000)
-        {
-            ct.ThrowIfCancellationRequested();
-            var batch = toResolve.Skip(i).Take(1000).ToList();
-            try
-            {
-                var json  = JsonSerializer.Serialize(batch);
-                using var body = new StringContent(json, Encoding.UTF8, "application/json");
-                using var resp = await _esiHttp.PostAsync(EsiNames, body, ct);
-                if (!resp.IsSuccessStatusCode) continue;
-
-                var raw     = await resp.Content.ReadAsStringAsync(ct);
-                var entries = JsonSerializer.Deserialize<List<UniverseNameEntry>>(raw);
-                if (entries is null || entries.Count == 0) continue;
-
-                await using var conn = AppDb.Connect();
-                await conn.OpenAsync(ct);
-                await using var tx = await conn.BeginTransactionAsync(ct);
-                foreach (var e in entries)
-                {
-                    await using var ins = conn.Command("""
-                        INSERT INTO "UniverseNames" ("EntityId", "Name", "Category")
-                        VALUES (@id, @name, @cat)
-                        ON CONFLICT ("EntityId") DO UPDATE SET
-                            "Name"     = excluded."Name",
-                            "Category" = excluded."Category"
-                        """, tx);
-                    ins.AddWithValue("@id",   e.Id);
-                    ins.AddWithValue("@name", e.Name);
-                    ins.AddWithValue("@cat",  e.Category);
-                    await ins.ExecuteNonQueryAsync(ct);
-                    anyStored = true;
-                }
-                await tx.CommitAsync(ct);
-            }
-            catch { /* network error — ignore, show ID */ }
-        }
-
-        return anyStored;
-    }
-
-    private sealed record UniverseNameEntry(
-        [property: JsonPropertyName("id")]       long   Id,
-        [property: JsonPropertyName("name")]     string Name,
-        [property: JsonPropertyName("category")] string Category
-    );
-
-    // ── Owner filter options ──────────────────────────────────────────────────
-
-    private List<Choice<string>> LoadOwnerOptions()
-    {
-        using var conn = AppDb.Connect();
-        conn.Open();
-        using var cmd = conn.Command("""
-            SELECT DISTINCT COALESCE(ch."Name", co."Name", CAST(j."OwnerId" AS TEXT)) AS Owner
-            FROM "EsiIndustryJobs" j
-            LEFT JOIN "Characters"   ch ON ch."Id" = j."OwnerId" AND j."OwnerType" = 'character'
-            LEFT JOIN "Corporations" co ON co."Id"  = j."OwnerId" AND j."OwnerType" = 'corporation'
-            ORDER BY Owner
-            """);
-
-        var list = new List<Choice<string>> { AllOwners };
-        using var r = cmd.ExecuteReader();
-        while (r.Read()) { var s = r.IsDBNull(0) ? "" : r.GetString(0); if (s.Length > 0) list.Add(new(s, s)); }
-        return list;
-    }
-
     // ── Formatting ────────────────────────────────────────────────────────────
 
     /// <summary>
@@ -722,133 +562,4 @@ public class IndustryBrowserViewModel : ReactiveObject
         if (ts.TotalMinutes >= 1) return $"{(int)ts.TotalMinutes}m {ts.Seconds}s";
         return $"{ts.Seconds}s";
     }
-
-    // ── SQL ───────────────────────────────────────────────────────────────────
-
-    private static string BuildSql(string where) => $"""
-        WITH Base AS (
-            SELECT
-                j."JobId"                                                                       AS "Job Id",
-                CASE j."ActivityId"
-                    WHEN 1  THEN 'Manufacturing'
-                    WHEN 3  THEN 'TE Research'
-                    WHEN 4  THEN 'ME Research'
-                    WHEN 5  THEN 'Copying'
-                    WHEN 7  THEN 'Reverse Eng.'
-                    WHEN 8  THEN 'Invention'
-                    WHEN 9  THEN 'Reactions'
-                    WHEN 11 THEN 'Reactions'
-                    ELSE CAST(j."ActivityId" AS TEXT)
-                END                                                                           AS "Activity",
-                COALESCE(bp."Name", CAST(j."BlueprintTypeId" AS TEXT))                           AS "Blueprint",
-                COALESCE(prod."Name", un_prod."Name", CAST(j."ProductTypeId" AS TEXT), '')         AS "Product",
-                j."Runs"                                                                        AS "Runs",
-                j."LicensedRuns"                                                                AS "Max Runs",
-                j."SuccessfulRuns"                                                              AS "Successful Runs",
-                -- Items produced = qty per run × runs (from SDE blueprint products)
-                CASE
-                    WHEN j."ActivityId" IN (1, 9, 11) THEN
-                        COALESCE((
-                            SELECT p2."Quantity" FROM "SdeBlueprintProducts" p2
-                            WHERE p2."TypeId" = j."BlueprintTypeId"
-                              AND p2."Activity" = CASE j."ActivityId"
-                                  WHEN 1  THEN 'manufacturing'
-                                  WHEN 9  THEN 'reaction'
-                                  WHEN 11 THEN 'reaction'
-                              END
-                              AND (j."ProductTypeId" IS NULL OR p2."ProductTypeId" = j."ProductTypeId")
-                            LIMIT 1
-                        ), 1) * j."Runs"
-                    WHEN j."ActivityId" IN (5, 8) THEN j."Runs"
-                    ELSE NULL
-                END                                                                           AS "Items Produced",
-                COALESCE(NULLIF(sn."Name", ''), st."Name", CAST(j."FacilityId" AS TEXT))          AS "Facility",
-                COALESCE(ss_st."Name", ss_sn."Name")                                             AS "Solar System",
-                ROUND(CAST(COALESCE(ss_st."Security", ss_sn."Security", 0.0) AS NUMERIC), 1)                     AS "Security",
-                COALESCE(r_st."Name",  r_sn."Name")                                              AS "Region",
-                COALESCE(ch_inst."Name", un_inst."Name", CAST(j."InstallerId" AS TEXT))            AS "Installer",
-                COALESCE(ch_own."Name", co."Name", CAST(j."OwnerId" AS TEXT))                      AS "Owner",
-                j."Cost"                                                                        AS "Cost",
-                j."Status"                                                                      AS "Status",
-                j."StartDate"                                                                   AS "Start Date",
-                j."EndDate"                                                                     AS "End Date",
-                j."EndDate"                                                                     AS "End Date Raw",
-                j."CompletedDate"                                                               AS "Completed Date",
-                j."StartDate"                                                                   AS "Created",
-                -- Actual completion if delivered, otherwise the projected end date (active jobs)
-                COALESCE(j."CompletedDate", j."EndDate")                                           AS "Completed",
-                -- Hidden: detail panel only
-                j."BlueprintTypeId"                                                             AS "Blueprint Type Id",
-                COALESCE(j."ProductTypeId", 0)                                                 AS "Product Type Id",
-                COALESCE(st."StationTypeId", cs."TypeId")                                        AS "Facility Type Id",
-                COALESCE(bl."MaterialEfficiency", 0)                                           AS "ME",
-                COALESCE(bl."TimeEfficiency", 0)                                               AS "TE",
-                -- Started with a copy: the print's own row says so (ESI's quantity -2) for as long
-                -- as the job holds it, which is every live job. Invention takes nothing else. A
-                -- finished job whose copy was used up has no row left to ask, and reads as an
-                -- original, as before.
-                CASE WHEN bl."Quantity" = -2 OR j."ActivityId" = 8 THEN 1 ELSE 0 END             AS "Blueprint Is Copy",
-                COALESCE(ch_comp."Name", '')                                                   AS "Completed By",
-                j."ActivityId"                                                                  AS "Activity Id",
-                -- As text: the grid rounds a number to two places on SQLite, which turned 23.2% into
-                -- 23.0% and could misread the decryptor a low chance points to.
-                CAST(j."Probability" AS TEXT)                                                   AS "Probability",
-                j."OwnerId"                                                                     AS "Owner Id",
-                j."OwnerType"                                                                   AS "Owner Type",
-                -- Hidden: what the names in the grid and the detail panel open.
-                j."InstallerId"                                                                 AS "Installer Id",
-                j."FacilityId"                                                                  AS "Facility Id",
-                -- Only an NPC station is named by SdeStations, which is also what decides whether
-                -- the facility link opens the entity browser or the Structure Browser.
-                CASE WHEN st."StationId" IS NULL THEN 0 ELSE 1 END                              AS "Facility Is Station",
-                COALESCE(ss_st."SolarSystemId", ss_sn."SolarSystemId", 0)                         AS "Solar System Id",
-                COALESCE(r_st."RegionId", r_sn."RegionId", 0)                                     AS "Region Id"
-            FROM "EsiIndustryJobs" j
-            LEFT JOIN "Characters"       ch_inst  ON ch_inst."Id"        = j."InstallerId"
-            LEFT JOIN "UniverseNames"    un_inst  ON un_inst."EntityId"   = j."InstallerId"
-            LEFT JOIN "UniverseNames"    un_prod  ON un_prod."EntityId"   = j."ProductTypeId"
-            LEFT JOIN "Characters"       ch_own   ON ch_own."Id"          = j."OwnerId"  AND j."OwnerType" = 'character'
-            LEFT JOIN "Corporations"     co       ON co."Id"               = j."OwnerId"  AND j."OwnerType" = 'corporation'
-            LEFT JOIN "SdeTypes"         bp       ON bp."TypeId"           = j."BlueprintTypeId"
-            LEFT JOIN "SdeTypes"         prod     ON prod."TypeId"         = j."ProductTypeId"
-            LEFT JOIN "SdeStations"      st       ON st."StationId"        = j."FacilityId"
-            LEFT JOIN "EsiStructureNames" sn      ON sn."StructureId"      = j."FacilityId"
-            LEFT JOIN "SdeSolarSystems"  ss_st    ON ss_st."SolarSystemId" = st."SolarSystemId"
-            LEFT JOIN "SdeSolarSystems"  ss_sn    ON ss_sn."SolarSystemId" = sn."SolarSystemId"
-            LEFT JOIN "SdeRegions"       r_st     ON r_st."RegionId"       = COALESCE(st."RegionId", ss_st."RegionId")
-            LEFT JOIN "SdeRegions"       r_sn     ON r_sn."RegionId"       = ss_sn."RegionId"
-            LEFT JOIN "EsiBlueprints"    bl       ON bl."ItemId"           = j."BlueprintId"
-                                               AND bl."OwnerId"          = j."OwnerId"
-                                               AND bl."OwnerType"        = j."OwnerType"
-            LEFT JOIN "Characters"       ch_comp  ON ch_comp."Id"          = j."CompletedCharacterId"
-            LEFT JOIN (SELECT DISTINCT "StructureId", "TypeId" FROM "EsiCorpStructures") cs
-                                                ON cs."StructureId"      = j."FacilityId"
-        )
-        SELECT Base.*,
-            CAST(bc."TotalCost" AS DOUBLE PRECISION) * Base."Items Produced"                          AS "Build Cost",
-            -- Copying (5) / invention (8) output blueprint COPIES, valued from contracts (the
-            -- ContractPrices effective price); everything else uses the market price of the product.
-            CASE WHEN Base."Activity Id" IN (5, 8) THEN
-                {ContractPricing.EffectivePriceSql} * Base."Items Produced"
-            ELSE
-                (CASE COALESCE(mds."AssetValuePriceType", 'Midpoint')
-                    WHEN 'Buy'  THEN mp."BuyPrice"
-                    WHEN 'Sell' THEN mp."SellPrice"
-                    ELSE             mp."Midpoint"
-                 END) * Base."Items Produced"
-            END                                                                            AS "Market Value"
-        FROM Base
-        LEFT JOIN "BuildCosts"            bc  ON bc."TypeId" = Base."Product Type Id"
-        LEFT JOIN "ContractPrices"        cp  ON cp."TypeId" = Base."Product Type Id"
-        LEFT JOIN "MarketDefaultSettings" mds ON mds."Id" = 1
-        LEFT JOIN "MarketItemPrices"      mp  ON mds."AssetValueConfigId" IS NOT NULL
-                                             AND mp."ConfigId" = mds."AssetValueConfigId"
-                                             AND mp."TypeId"   = Base."Product Type Id"
-        {where}
-        ORDER BY
-            CASE WHEN Base."Status" IN ('active', 'paused') THEN 0
-                 WHEN Base."Status" = 'ready'               THEN 1
-                 ELSE 2 END,
-            Base."End Date" ASC
-        """;
 }

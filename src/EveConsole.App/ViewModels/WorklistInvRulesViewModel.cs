@@ -1,11 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -218,7 +216,7 @@ public sealed class InvRuleRow : ReactiveObject
 /// </summary>
 public class WorklistInvRulesViewModel : ReactiveObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly WorklistRules                   _rules;
     private readonly CorpActivityService             _stations;
     private readonly WorklistMarketAltService             _marketAlts;
 
@@ -228,19 +226,18 @@ public class WorklistInvRulesViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit>      AddCommand    { get; }
     public ReactiveCommand<InvRuleRow, Unit> DeleteCommand { get; }
 
-    public WorklistInvRulesViewModel(IDbContextFactory<AppDbContext> dbFactory,
+    public WorklistInvRulesViewModel(WorklistRules rules,
                                      CorpActivityService stations,
                                      WorklistMarketAltService marketAlts)
     {
-        _dbFactory = dbFactory;
+        _rules     = rules;
         _stations  = stations;
         _marketAlts     = marketAlts;
 
         AddCommand    = ReactiveCommand.CreateFromTask(AddAsync);
         DeleteCommand = ReactiveCommand.CreateFromTask<InvRuleRow>(async r =>
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            await db.WorklistInvRules.Where(x => x.Id == r.Id).ExecuteDeleteAsync();
+            await _rules.DeleteInvRuleAsync(r.Id);
             await LoadAsync();
             if (RulesChanged is not null) await RulesChanged();
         });
@@ -355,10 +352,8 @@ public class WorklistInvRulesViewModel : ReactiveObject
 
     public async Task LoadAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        var rules  = await db.WorklistInvRules.AsNoTracking().ToListAsync();
-        var groups = await db.InvLevelGroups.AsNoTracking().OrderBy(g => g.Name).ToListAsync();
+        var rules  = await _rules.InvRulesAsync();
+        var groups = await _rules.GroupsAsync();
         var altMap = await _marketAlts.GetByLocationAsync();
 
         var groupNames = groups.ToDictionary(g => g.Id, g => g.Name);
@@ -437,17 +432,7 @@ public class WorklistInvRulesViewModel : ReactiveObject
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            await db.WorklistInvRules
-                .Where(x => x.Id == row.Id)
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(x => x.GroupId,           row.Rule.GroupId)
-                    .SetProperty(x => x.Action,            row.Rule.Action)
-                    .SetProperty(x => x.ThresholdPercent,  row.Rule.ThresholdPercent)
-                    .SetProperty(x => x.FillTargetPercent, row.Rule.FillTargetPercent)
-                    .SetProperty(x => x.LocationId,        row.Rule.LocationId)
-                    .SetProperty(x => x.LocationName,      row.Rule.LocationName)
-                    .SetProperty(x => x.IsFinalProduct,    row.Rule.IsFinalProduct));
+            await _rules.SaveInvRuleAsync(row.Rule);
 
             Status = WorklistText.StatusSaved;
             if (RulesChanged is not null) await RulesChanged();
@@ -470,8 +455,7 @@ public class WorklistInvRulesViewModel : ReactiveObject
         if (!double.TryParse(Fill, out var fill) || fill <= 0)
                                                { Status = WorklistText.FillNotPositive; return; }
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        db.WorklistInvRules.Add(new WorklistInvRule
+        await _rules.AddInvRuleAsync(new WorklistInvRule
         {
             GroupId           = SelectedGroup.Id,
             ThresholdPercent  = threshold,
@@ -481,7 +465,6 @@ public class WorklistInvRulesViewModel : ReactiveObject
             Enabled           = true,
             Action            = _action,
         });
-        await db.SaveChangesAsync();
 
         // The station is left as it was: rules are written a station at a time, so clearing it
         // after each add threw away the field the player was about to reuse. The field selects its

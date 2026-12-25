@@ -1,9 +1,8 @@
 using System.Collections.ObjectModel;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Localization;
+using EveConsole.Services;
 using EveConsole.Services.Worklist;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -37,7 +36,7 @@ public sealed record StructurePickupOption(StructurePickupMeasure Measure, strin
 /// </summary>
 public sealed class WorklistStructuresViewModel : ReactiveObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly OwnerDirectory   _owners;
     private readonly WorklistSettings _settings;
     private bool _loaded;
 
@@ -53,10 +52,10 @@ public sealed class WorklistStructuresViewModel : ReactiveObject
         new(StructurePickupMeasure.MarketValue, WorklistText.StructurePickupByValue),
     ];
 
-    public WorklistStructuresViewModel(IDbContextFactory<AppDbContext> dbFactory, WorklistSettings settings)
+    public WorklistStructuresViewModel(OwnerDirectory owners, WorklistSettings settings)
     {
-        _dbFactory = dbFactory;
-        _settings  = settings;
+        _owners   = owners;
+        _settings = settings;
 
         _fuelOn   = settings.RaisesStructureTask(StructureTaskKind.Fuel);
         _pickupOn = settings.RaisesStructureTask(StructureTaskKind.Pickup);
@@ -73,17 +72,12 @@ public sealed class WorklistStructuresViewModel : ReactiveObject
 
     private async Task LoadAsync()
     {
-        var corps = await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
-            return await db.Corporations.AsNoTracking()
-                .Select(c => new { Id = (long)c.Id, c.Name }).ToListAsync(CancellationToken.None);
-        }, CancellationToken.None);
+        var corps  = await Task.Run(() => _owners.CorporationsAsync());
         var chosen = _settings.StructureCorporations;
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
             Corps.Clear();
-            foreach (var c in corps.OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase))
+            foreach (var c in corps)
                 Corps.Add(new StructureCorpOption(c.Id, c.Name, chosen is null || chosen.Contains(c.Id), SaveCorps));
             _loaded = true;
         });

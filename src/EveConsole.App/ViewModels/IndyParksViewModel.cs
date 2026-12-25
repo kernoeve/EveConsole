@@ -4,11 +4,8 @@ using System.Collections.ObjectModel;
 using System.IO;
 using System.Reactive;
 using System.Reactive.Linq;
-using System.Text.Json;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -181,13 +178,13 @@ public class StructureVm : ReactiveObject
 
     public string? TaxLockTip => TaxEditable
         ? null
-        : string.Format(IndustryText.TipNpcFixedTax, IndyParksViewModel.NpcFacilityTax);
+        : string.Format(IndustryText.TipNpcFixedTax, IndyParkStore.NpcFacilityTax);
 
     /// <summary>
     /// An NPC station takes no rigs and no service modules — its services are the station's own —
     /// so both are locked, and its service list is filled in from what the station offers.
     /// </summary>
-    public bool IsNpcStation => _structureTypeKey == IndyParksViewModel.NpcStationKey;
+    public bool IsNpcStation => _structureTypeKey == IndyParkStore.NpcStationKey;
 
     /// <summary>
     /// The linked facility's hull as a park type key, when the park has a key for it. Set by the
@@ -576,33 +573,6 @@ public class IndyParksViewModel : ReactiveObject
 {
     // ── Predefined data ───────────────────────────────────────────────────
 
-    public static readonly string[] StructureTypeKeys   = ["raitaru", "azbel", "sotiyo", "athanor", "tatara", "npc_station"];
-    public const string NpcStationKey = "npc_station";
-
-    /// <summary>The facility tax at every NPC station, in percent — fixed by the game, not set by
-    /// an owner, so an NPC station's tax is this and cannot be edited.</summary>
-    public const decimal NpcFacilityTax = 0.25m;
-
-    /// <summary>
-    /// An NPC station's services as the Upwell service modules that do the same job, so a park
-    /// says what the station is good for in the same terms as its structures.
-    ///
-    /// <para>Only services with an Upwell equivalent appear. A laboratory stands for both labs,
-    /// since an NPC lab researches, copies and invents; no NPC station offers reactions or a
-    /// capital shipyard, and so none is given one.</para>
-    /// </summary>
-    private static readonly (int ServiceId, int ModuleTypeId)[] NpcServiceModules =
-    [
-        (StationServiceIds.Factory,           35878),   // Standup Manufacturing Plant I
-        (StationServiceIds.Laboratory,        35891),   // Standup Research Lab I
-        (StationServiceIds.Laboratory,        35886),   // Standup Invention Lab I
-        (StationServiceIds.ReprocessingPlant, 35899),   // Standup Reprocessing Facility I
-        (StationServiceIds.Refinery,          35899),
-        (StationServiceIds.Market,            35892),   // Standup Market Hub I
-        (StationServiceIds.Cloning,           35894),   // Standup Cloning Center I
-        (StationServiceIds.JumpCloneFacility, 35894),
-    ];
-
     /// <summary>
     /// The structure type picker: the key a park structure saves, and the name shown — a hull by
     /// its name in the game, in the interface language.
@@ -618,7 +588,7 @@ public class IndyParksViewModel : ReactiveObject
         Hull("sotiyo",  "Sotiyo"),
         Hull("athanor", "Athanor"),
         Hull("tatara",  "Tatara"),
-        new(NpcStationKey, IndustryText.StructureTypeNpcStation),
+        new(IndyParkStore.NpcStationKey, IndustryText.StructureTypeNpcStation),
     ];
 
     private static Choice<string> Hull(string key, string english) =>
@@ -634,64 +604,10 @@ public class IndyParksViewModel : ReactiveObject
         new("wormhole", IndustryText.SecurityWormhole),
     ];
 
-    public static readonly (string Key, string Label)[] ProductionCategories =
-    [
-        // Manufacturing
-        ("large_ships",        IndustryText.CategoryLargeShips),
-        ("medium_ships",       IndustryText.CategoryMediumShips),
-        ("small_ships",        IndustryText.CategorySmallShips),
-        ("capital_ships",      IndustryText.CategoryCapitalShips),
-        ("adv_large_ships",    IndustryText.CategoryAdvLargeShips),
-        ("adv_medium_ships",   IndustryText.CategoryAdvMediumShips),
-        ("adv_small_ships",    IndustryText.CategoryAdvSmallShips),
-        ("capital_components", IndustryText.CategoryCapitalComponents),
-        ("adv_components",     IndustryText.CategoryAdvComponents),
-        ("cap_adv_components", IndustryText.CategoryCapAdvComponents),
-        ("drones_fighters",    IndustryText.CategoryDronesFighters),
-        ("ammo_charges",       IndustryText.CategoryAmmoCharges),
-        ("modules_equipment",  IndustryText.CategoryModulesEquipment),
-        // Named for what it actually routes: structures, their components, deployables and fuel
-        // blocks. It never carried ammo — that is "Ammo and Charges" above — and the old label
-        // had players assigning it as though it did.
-        ("structure_ammo",     IndustryText.CategoryStructuresFuel),
-        // Reactions
-        ("react_composite",    IndustryText.CategoryCompositeReactions),
-        ("react_biochemical",  IndustryText.CategoryMoonReactions),
-        ("react_bio_gas",      IndustryText.CategoryBioGasReactions),
-        // "react_structure" was listed here and nothing ever mapped to it — no rig, no item, in
-        // any of the three matchers. A facility assigned to it received no work, and its name
-        // read like the home for structures, so it drew the assignment that belonged above.
-        // Science. Separate entries rather than one "science" row because they are separately
-        // rigged and usually separately housed — a copy farm and an invention structure are
-        // rigged differently, and a park that could only name one would send work to the wrong
-        // facility.
-        ("bp_research",        IndustryText.CategoryBpResearch),
-        ("bp_copying",         IndustryText.CategoryBpCopying),
-        ("bp_invention",       IndustryText.CategoryBpInvention),
-        // Reprocessing. Split three ways because the rigs are: there is an Asteroid Ore, a Moon
-        // Ore and an Ice Grading Processor, and a refinery carrying two of the three refines the
-        // third at no bonus. A park that could name only one facility would route ore to a
-        // structure rigged for ice.
-        //
-        // Gas is the odd one out and has no rig at all — compressed gas decompresses one for one
-        // at any refinery. It is listed so the park can still say where that happens, since the
-        // hauling has to be aimed somewhere.
-        ("refine_ore",         IndustryText.CategoryRefineOre),
-        ("refine_moon_ore",    IndustryText.CategoryRefineMoonOre),
-        ("refine_ice",         IndustryText.CategoryRefineIce),
-        ("decompress_gas",     IndustryText.CategoryDecompressGas),
-    ];
-
-    /// <summary>
-    /// The old single reprocessing key, still honoured when none of the four specific ones is
-    /// assigned. Parks built before the split named one facility for all of it, and that answer
-    /// is still better than none.
-    /// </summary>
-    public const string LegacyReprocessingKey = "reprocessing";
-
     // ── Pre-loaded rig options per structure type ─────────────────────────
 
     private readonly Dictionary<string, IReadOnlyList<SdeRigOption>> _rigsByType = new();
+    private IReadOnlyList<SdeRigOption> _services = [];
 
     // ── Parks list ────────────────────────────────────────────────────────
 
@@ -749,7 +665,8 @@ public class IndyParksViewModel : ReactiveObject
 
     // ── Private ───────────────────────────────────────────────────────────
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly IndyParkStore _store;
+    private readonly GameData      _gameData;
     private bool _suppressSave;
 
     // ── Constructor ───────────────────────────────────────────────────────
@@ -772,21 +689,21 @@ public class IndyParksViewModel : ReactiveObject
     /// <summary>The Compare tab: the same items built in every park, side by side. Set by MainWindow.</summary>
     public ParkComparisonViewModel? Compare { get; set; }
 
-    public IndyParksViewModel(IDbContextFactory<AppDbContext> dbFactory,
+    public IndyParksViewModel(IndyParkStore store,
+                              GameData gameData,
                               CorpActivityService? corpActivity = null,
                               AppErrorLogger? errorLogger = null,
                               IndyStructureLinkService? indyLink = null,
                               IndyBulkAddService? bulkAdd = null,
                               EsiPollingService? polling = null)
     {
-        _dbFactory    = dbFactory;
+        _store        = store;
+        _gameData     = gameData;
         _corpActivity = corpActivity;
         _errorLogger  = errorLogger;
         _indyLink     = indyLink;
         _bulkAdd      = bulkAdd;
         _polling      = polling;
-
-        LoadRigsFromSde();
 
         AddParkCommand            = ReactiveCommand.CreateFromTask(AddParkAsync);
         DeleteParkCommand         = ReactiveCommand.CreateFromTask(DeleteParkAsync);
@@ -844,77 +761,21 @@ public class IndyParksViewModel : ReactiveObject
 
     // ── Rig loading ───────────────────────────────────────────────────────
 
-    private void LoadRigsFromSde()
+    private async Task LoadFittingOptionsAsync()
     {
-        const int attrRigSize   = 1547;
-        const int attrMfgME     = 2594;
-        const int attrMfgTE     = 2593;
-        const int attrMfgCost   = 2595;
-        const int attrRxnME     = 2714;
-        const int attrReprYield = 717;    // refiningYieldMultiplier — reprocessing rigs
-
-        using var db = _dbFactory.CreateDbContext();
-        _rigsByType["raitaru"]     = LoadRigs(db, attrRigSize, 2, [attrMfgME, attrMfgTE, attrMfgCost]);
-        _rigsByType["azbel"]       = LoadRigs(db, attrRigSize, 3, [attrMfgME, attrMfgTE, attrMfgCost]);
-        _rigsByType["sotiyo"]      = LoadRigs(db, attrRigSize, 4, [attrMfgME, attrMfgTE, attrMfgCost]);
-        _rigsByType["athanor"]     = LoadRigs(db, attrRigSize, 2, [attrRxnME, attrReprYield]);
-        _rigsByType["tatara"]      = LoadRigs(db, attrRigSize, 3, [attrRxnME, attrReprYield]);
-        _rigsByType["npc_station"] = [];
-
-        LoadServiceOptions(db);
+        var options = await _store.FittingOptionsAsync();
+        foreach (var (key, rigs) in options.RigsByHull)
+            _rigsByType[key] = [.. rigs.Select(r => new SdeRigOption(r.TypeId, r.Name))];
+        _services = [.. options.Services.Select(s => new SdeRigOption(s.TypeId, s.Name))];
     }
-
-    /// <summary>
-    /// Service modules, shared by every Upwell hull.
-    ///
-    /// <para>Unlike rigs there is no size restriction to apply — a service module declares the
-    /// serviceSlot effect and that is the whole test, which is also how the Structure Browser's
-    /// picker decides. NPC stations get none: their services are not something anyone fits.</para>
-    /// </summary>
-    private void LoadServiceOptions(AppDbContext db)
-    {
-        const int effServiceSlot = 6306;   // dogma effect, verified against the SDE
-        const int structureModuleCategory = 66;
-
-        var services = (from te in db.SdeTypeDogmaEffects
-                        join t in db.SdeTypes  on te.TypeId  equals t.TypeId
-                        join g in db.SdeGroups on t.GroupId equals g.GroupId
-                        where te.EffectId == effServiceSlot
-                              && t.Published
-                              && g.CategoryId == structureModuleCategory
-                        select new { t.TypeId, t.Name })
-                       .ToList()
-                       .OrderBy(t => t.Name, StringComparer.OrdinalIgnoreCase)
-                       .Select(t => new SdeRigOption(t.TypeId, t.Name))
-                       .ToList();
-
-        foreach (var key in StructureTypeKeys)
-            _servicesByType[key] = key == "npc_station" ? [] : services;
-    }
-
-    private readonly Dictionary<string, IReadOnlyList<SdeRigOption>> _servicesByType = new();
 
     /// <summary>The service modules a hull can take, by the name shown. Sorted when asked for
     /// rather than when loaded, which is at start, before the names have.</summary>
     public IReadOnlyList<SdeRigOption> GetServicesForType(string structureTypeKey)
-        => _servicesByType.TryGetValue(structureTypeKey, out var s) ? ByShownName(s) : [];
+        => structureTypeKey == IndyParkStore.NpcStationKey ? [] : ByShownName(_services);
 
     private static List<SdeRigOption> ByShownName(IEnumerable<SdeRigOption> options)
         => [.. options.OrderBy(o => o.DisplayName, StringComparer.CurrentCulture)];
-
-    private static IReadOnlyList<SdeRigOption> LoadRigs(AppDbContext db, int sizeAttrId, double sizeValue, int[] bonusAttrIds)
-    {
-        return db.SdeTypes
-            .Where(t => t.Published)
-            .Where(t => !t.Name.EndsWith("Output Rig") && !t.Name.Contains("Outpost Rig"))
-            .Where(t => db.SdeTypeDogmaAttributes.Any(a =>
-                a.TypeId == t.TypeId && a.AttributeId == sizeAttrId && a.Value == sizeValue))   // NOSONAR - SQL equality on the whole-number rig size the SDE stores.
-            .Where(t => db.SdeTypeDogmaAttributes.Any(a =>
-                a.TypeId == t.TypeId && bonusAttrIds.Contains(a.AttributeId)))
-            .OrderBy(t => t.Name)
-            .Select(t => new SdeRigOption(t.TypeId, t.Name))
-            .ToList();
-    }
 
     /// <summary>The rigs a hull can fit, led by <see cref="SdeRigOption.None"/> so that a fitted
     /// slot can be emptied again, then by the name shown. A hull that fits no rigs gets no list at
@@ -932,8 +793,9 @@ public class IndyParksViewModel : ReactiveObject
 
     private async Task LoadParksAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var parks = await db.IndyParks.AsNoTracking().OrderBy(p => p.Name).ToListAsync();
+        // First: a park on screen offers them.
+        await LoadFittingOptionsAsync();
+        var parks = await _store.ListAsync();
         await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
         {
             Parks.Clear();
@@ -946,17 +808,7 @@ public class IndyParksViewModel : ReactiveObject
 
     private async Task AddParkAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        // The first park is the default. With one park there is nothing else it could be, and
-        // everything that plans against "the default park" would otherwise find none at all.
-        var park = new IndyPark { Name = IndustryText.DefaultParkName, IsDefault = !await db.IndyParks.AnyAsync() };
-        db.IndyParks.Add(park);
-        await db.SaveChangesAsync();
-
-        foreach (var (key, _) in ProductionCategories)
-            db.IndyCategoryAssignments.Add(new IndyCategoryAssignment { ParkId = park.Id, CategoryKey = key });
-        await db.SaveChangesAsync();
+        var park = await _store.AddAsync(IndustryText.DefaultParkName);
 
         var item = new IndyParkListItem(park.Id, park.Name, park.IsDefault);
         await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
@@ -964,8 +816,6 @@ public class IndyParksViewModel : ReactiveObject
             Parks.Add(item);
             SelectedPark = item;
         });
-
-        DataChanges.Announce(DataArea.IndyParks);
     }
 
     private async Task DeleteParkAsync()
@@ -974,26 +824,13 @@ public class IndyParksViewModel : ReactiveObject
         var id   = _selectedPark.Id;
         var name = _selectedPark.Name;
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        var structIds = await db.IndyStructures.Where(s => s.ParkId == id)
-            .Select(s => s.Id).ToListAsync();
-
-        // ⚠️ The default is passed on, never left with the deleted park. Everything that plans
-        // against "the default park" — the Worklist on <Default>, the build-cost engine — would
-        // otherwise find none while other parks still exist. It goes to the first park left, by
-        // name, which is also the one the list lands on.
-        var isDefault = await db.IndyParks.Where(p => p.Id == id).Select(p => p.IsDefault).FirstOrDefaultAsync();
-        var heir = isDefault
-            ? await db.IndyParks.Where(p => p.Id != id).OrderBy(p => p.Name)
-                .Select(p => new { p.Id, p.Name }).FirstOrDefaultAsync()
-            : null;
+        var (structureCount, heir) = await _store.DeletionOfAsync(id);
 
         // A whole sentence for each case, a paragraph apiece: the park, what goes with it, and
         // which park becomes the default.
-        var goesWithIt = structIds.Count > 0
+        var goesWithIt = structureCount > 0
             ? Plurals.Format(IndustryText.ResourceManager, nameof(IndustryText.ConfirmDeleteParkStructuresOther),
-                             structIds.Count)
+                             structureCount)
             : IndustryText.ConfirmDeleteParkNoStructures;
         var question = string.Format(IndustryText.ConfirmDeletePark, name) + "\n\n" + goesWithIt
                      + (heir is not null ? "\n\n" + string.Format(IndustryText.ConfirmDeleteParkNewDefault, heir.Name) : "");
@@ -1001,27 +838,7 @@ public class IndyParksViewModel : ReactiveObject
         if (ConfirmDelete is not null && !await ConfirmDelete(question))
             return;
 
-        // ⚠️ One transaction, not six. Each ExecuteDelete takes the write lock on its own, so a
-        // park deleted while the pollers are busy could fail partway and leave a park stripped of
-        // its assignments but still listed. It also took the lock once per structure for the rigs,
-        // which is where a fourteen-facility park spent its time.
-        await using var tx = await db.Database.BeginTransactionAsync();
-
-        await db.IndyCategoryAssignments.Where(a => a.ParkId == id).ExecuteDeleteAsync();
-        await db.IndyItemExceptions.Where(e => e.ParkId == id).ExecuteDeleteAsync();
-        await db.IndyStructureRigs.Where(r => structIds.Contains(r.StructureId)).ExecuteDeleteAsync();
-        // Services were never deleted here, so every park removed since they were added left its
-        // service rows behind, orphaned against structure ids that no longer exist.
-        await db.IndyStructureServices.Where(v => structIds.Contains(v.StructureId)).ExecuteDeleteAsync();
-        await db.IndyStructures.Where(s => s.ParkId == id).ExecuteDeleteAsync();
-        await db.IndyParks.Where(p => p.Id == id).ExecuteDeleteAsync();
-
-        // In the same transaction, so there is never a moment with parks and no default.
-        if (heir is not null)
-            await db.IndyParks.Where(p => p.Id == heir.Id)
-                .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsDefault, true));
-
-        await tx.CommitAsync();
+        await _store.DeleteAsync(id, heir?.Id);
 
         await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -1033,8 +850,6 @@ public class IndyParksViewModel : ReactiveObject
 
             SelectedPark = Parks.FirstOrDefault(p => p.Id == heir?.Id) ?? Parks.FirstOrDefault();
         });
-
-        DataChanges.Announce(DataArea.IndyParks);
     }
 
     private async Task SetDefaultParkAsync()
@@ -1042,21 +857,13 @@ public class IndyParksViewModel : ReactiveObject
         if (_selectedPark is null) return;
         var id = _selectedPark.Id;
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        await db.IndyParks.Where(p => p.IsDefault)
-            .ExecuteUpdateAsync(s => s.SetProperty(p => p.IsDefault, false));
-        var park = await db.IndyParks.FindAsync(id);
-        if (park is null) return;
-        park.IsDefault = true;
-        await db.SaveChangesAsync();
+        if (!await _store.SetDefaultAsync(id)) return;
 
         await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
         {
             foreach (var item in Parks)
                 item.IsDefault = item.Id == id;
         });
-
-        DataChanges.Announce(DataArea.IndyParks);
     }
 
     // ── Park detail ───────────────────────────────────────────────────────
@@ -1097,47 +904,9 @@ public class IndyParksViewModel : ReactiveObject
         // so the names are waited for — once — rather than shown in English.
         await SdeNames.EnsureLoadedAsync();
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var park = await db.IndyParks.AsNoTracking().FirstOrDefaultAsync(p => p.Id == id);
-        if (park is null) return;
-
-        var structures = await db.IndyStructures.AsNoTracking()
-            .Where(s => s.ParkId == id).OrderBy(s => s.Id).ToListAsync();
-
-        // What each structure's link and system decide for it — the facility's name and hull, the
-        // system and its security class, and an NPC station's services. A stored value that
-        // disagrees is put right here rather than only on screen: rig strength, job costs and the
-        // planners all read what is stored.
-        var systems    = await ResolveSystemsAsync(db, structures);
-        var facilities = await ResolveFacilitiesAsync(db, structures);
-        await CorrectDerivedAsync(structures, systems, facilities);
-
-        var structIds = structures.Select(s => s.Id).ToList();
-        var rigs = await db.IndyStructureRigs.AsNoTracking()
-            .Where(r => structIds.Contains(r.StructureId)).ToListAsync();
-
-        var services = await db.IndyStructureServices.AsNoTracking()
-            .Where(s => structIds.Contains(s.StructureId)).ToListAsync();
-
-        var serviceNames = await db.SdeTypes.AsNoTracking()
-            .Where(t => services.Select(s => s.TypeId).Contains(t.TypeId))
-            .ToDictionaryAsync(t => t.TypeId, t => t.Name);
-
-        // Which linked structures the game is describing for us. Read once for the whole park
-        // rather than per structure, and by the same test the sync uses to pick a direction.
-        var linkedIds = structures.Where(s => s.RealStructureId != null)
-                                  .Select(s => s.RealStructureId!.Value).ToList();
-        var assetFed = linkedIds.Count == 0
-            ? []
-            : (await db.EsiAssets.AsNoTracking()
-                .Where(a => linkedIds.Contains(a.LocationId) && a.LocationFlag.Contains("Slot"))
-                .Select(a => a.LocationId).Distinct().ToListAsync()).ToHashSet();
-
-        var assignments = await db.IndyCategoryAssignments.AsNoTracking()
-            .Where(a => a.ParkId == id).ToListAsync();
-
-        var exceptions = await db.IndyItemExceptions.AsNoTracking()
-            .Where(e => e.ParkId == id).OrderBy(e => e.TypeName).ToListAsync();
+        var detail = await _store.LoadAsync(id);
+        if (detail is null) return;
+        var park = detail.Park;
 
         await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -1149,30 +918,29 @@ public class IndyParksViewModel : ReactiveObject
             ParkName = park.Name;
             Structures.Clear();
 
-            foreach (var s in structures)
+            foreach (var structure in detail.Structures)
             {
+                var s  = structure.Row;
                 var vm = BuildStructureVm(s);
-                vm.SystemId      = systems.TryGetValue(s.Id, out var system) ? system.SystemId : null;
-                vm.LinkedTypeKey = facilities.TryGetValue(s.Id, out var facility) ? facility.TypeKey : null;
-                var structureRigs = rigs.Where(r => r.StructureId == s.Id).ToList();
+                vm.SystemId      = structure.SystemId;
+                vm.LinkedTypeKey = structure.LinkedTypeKey;
                 var availableRigs = GetRigsForType(s.StructureTypeKey);
-                for (int slot = 0; slot < 3; slot++)
+                for (int slot = 0; slot < IndyParkStore.RigSlots; slot++)
                 {
-                    var saved = structureRigs.FirstOrDefault(r => r.SlotIndex == slot);
+                    var saved = structure.Rigs.FirstOrDefault(r => r.SlotIndex == slot);
                     var selectedRig = saved is null ? null
                         : availableRigs.FirstOrDefault(r => r.TypeId == saved.RigTypeId);
                     vm.RigSlots.Add(new RigSlotVm(slot, availableRigs, selectedRig));
                 }
 
                 vm.AvailableServices = GetServicesForType(s.StructureTypeKey);
-                foreach (var module in services.Where(x => x.StructureId == s.Id)
+                foreach (var module in structure.Services
                              .Select(x => new ServiceModuleVm(
-                                 vm, x.TypeId, serviceNames.GetValueOrDefault(x.TypeId, string.Format(IndustryText.ServiceTypeNumbered, x.TypeId))))
+                                 vm, x.TypeId, x.Name ?? string.Format(IndustryText.ServiceTypeNumbered, x.TypeId)))
                              .OrderBy(m => m.DisplayName, StringComparer.CurrentCulture))
                     vm.Services.Add(module);
 
-                vm.FittingFromAssets =
-                    s.RealStructureId is { } realId && assetFed.Contains(realId);
+                vm.FittingFromAssets = structure.FittingFromAssets;
 
                 WireStructureVm(vm);
                 Structures.Add(vm);
@@ -1186,10 +954,10 @@ public class IndyParksViewModel : ReactiveObject
                       ?? Structures.FirstOrDefault();
             foreach (var v in Structures) v.IsDefaultFacility = ReferenceEquals(v, marked);
             if (marked is not null && park.DefaultStructureId != marked.Id)
-                _ = PersistDefaultStructureAsync(id, marked.Id);
+                _ = _store.SetDefaultStructureAsync(id, marked.Id);
 
-            RebuildAssignments(assignments);
-            RebuildItemExceptions(exceptions);
+            RebuildAssignments(detail.Assignments);
+            RebuildItemExceptions(detail.Exceptions);
 
             _suppressSave = false;
         });
@@ -1198,259 +966,6 @@ public class IndyParksViewModel : ReactiveObject
     private StructureVm BuildStructureVm(IndyStructure s)
         => new(s.Id, s.ParkId, s.DisplayName, s.StructureTypeKey, s.SystemName, s.SecurityClass,
                s.FacilityTax, s.RealStructureId, s.RealStructureName);
-
-    // ── Which system a structure is in ────────────────────────────────────
-
-    /// <summary>A structure's system as the SDE has it, with the security class that follows.</summary>
-    private readonly record struct ResolvedSystem(int SystemId, string Name, string SecurityClass);
-
-    /// <summary>
-    /// The system each structure is in, where that can be known: a linked facility's own system,
-    /// otherwise the system its name names. Structures with neither are left out, which is what
-    /// leaves their security class to be chosen by hand.
-    ///
-    /// <para>⚠️ A linked facility wins over the typed name. The link says which structure this
-    /// is, and that structure is in exactly one system — so the name is corrected to it, not the
-    /// other way round.</para>
-    /// </summary>
-    private static async Task<Dictionary<int, ResolvedSystem>> ResolveSystemsAsync(
-        AppDbContext db, IReadOnlyList<IndyStructure> structures)
-    {
-        // Linked facility → system, from whichever table knows the facility. NPC stations are in
-        // the SDE; player structures in the formal table, the name cache or the corp's own list.
-        var facilityIds = structures.Where(s => s.RealStructureId is > 0)
-                                    .Select(s => s.RealStructureId!.Value).Distinct().ToList();
-        var facilitySystem = new Dictionary<long, int>();
-
-        var stationIds = facilityIds.Where(f => f <= int.MaxValue).Select(f => (int)f).ToList();
-        if (stationIds.Count > 0)
-            foreach (var st in await db.SdeStations.AsNoTracking()
-                         .Where(s => stationIds.Contains(s.StationId))
-                         .Select(s => new { s.StationId, s.SolarSystemId }).ToListAsync())
-                facilitySystem[st.StationId] = st.SolarSystemId;
-
-        var playerIds = facilityIds.Where(f => f > int.MaxValue).ToList();
-        if (playerIds.Count > 0)
-        {
-            foreach (var r in await db.Structures.AsNoTracking()
-                         .Where(s => playerIds.Contains(s.StructureId) && s.SolarSystemId > 0)
-                         .Select(s => new { s.StructureId, s.SolarSystemId }).ToListAsync())
-                facilitySystem.TryAdd(r.StructureId, r.SolarSystemId);
-
-            foreach (var r in await db.EsiStructureNames.AsNoTracking()
-                         .Where(s => playerIds.Contains(s.StructureId) && s.SolarSystemId > 0)
-                         .Select(s => new { s.StructureId, s.SolarSystemId }).ToListAsync())
-                facilitySystem.TryAdd(r.StructureId, r.SolarSystemId);
-
-            foreach (var r in await db.EsiCorpStructures.AsNoTracking()
-                         .Where(s => playerIds.Contains(s.StructureId) && s.SystemId > 0)
-                         .Select(s => new { s.StructureId, s.SystemId }).ToListAsync())
-                facilitySystem.TryAdd(r.StructureId, r.SystemId);
-        }
-
-        // Unlinked → the system of that exact name. Names are unique; case is not trusted.
-        var typedNames = structures
-            .Where(s => s.RealStructureId is not > 0 && !string.IsNullOrWhiteSpace(s.SystemName))
-            .Select(s => s.SystemName.Trim().ToLowerInvariant()).Distinct().ToList();
-
-        var systemIds = facilitySystem.Values.Distinct().ToList();
-        // In the database: EF Core translates only the parameterless ToLower (to SQL LOWER).
-#pragma warning disable CA1311
-        var known = await db.SdeSolarSystems.AsNoTracking()
-            .Where(s => systemIds.Contains(s.SolarSystemId) || typedNames.Contains(s.Name.ToLower()))
-            .Select(s => new { s.SolarSystemId, s.Name, s.Security })
-            .ToListAsync();
-#pragma warning restore CA1311
-
-        var byId   = known.ToDictionary(s => s.SolarSystemId);
-        var byName = known.GroupBy(s => s.Name.ToLowerInvariant()).ToDictionary(g => g.Key, g => g.First());
-
-        var result = new Dictionary<int, ResolvedSystem>();
-        foreach (var s in structures)
-        {
-            var sys = s.RealStructureId is > 0
-                ? (facilitySystem.TryGetValue(s.RealStructureId.Value, out var sid) ? byId.GetValueOrDefault(sid) : null)
-                : byName.GetValueOrDefault((s.SystemName ?? "").Trim().ToLowerInvariant());
-
-            if (sys is not null)
-                result[s.Id] = new ResolvedSystem(
-                    sys.SolarSystemId, sys.Name, SecurityClassFor(sys.SolarSystemId, sys.Security));
-        }
-
-        return result;
-    }
-
-    /// <summary>What a linked facility is: its name, the park's key for its hull (null where the
-    /// park has none), and for an NPC station the operation that decides its services.</summary>
-    private sealed record ResolvedFacility(string? Name, string? TypeKey, int? OperationId);
-
-    /// <summary>
-    /// What each linked structure's facility is, from whichever table knows it. Unlinked
-    /// structures are left out.
-    ///
-    /// <para>A facility no table knows keeps the name it was linked under and gets no hull, so its
-    /// type stays the park's to choose.</para>
-    /// </summary>
-    private static async Task<Dictionary<int, ResolvedFacility>> ResolveFacilitiesAsync(
-        AppDbContext db, IReadOnlyList<IndyStructure> structures)
-    {
-        var linked = structures.Where(s => s.RealStructureId is > 0).ToList();
-        if (linked.Count == 0) return [];
-
-        var ids   = linked.Select(s => s.RealStructureId!.Value).Distinct().ToList();
-        var known = new Dictionary<long, (string? Name, int TypeId, int? OperationId, bool Npc)>();
-
-        var stationIds = ids.Where(f => f <= int.MaxValue).Select(f => (int)f).ToList();
-        if (stationIds.Count > 0)
-            foreach (var st in await db.SdeStations.AsNoTracking()
-                         .Where(s => stationIds.Contains(s.StationId))
-                         .Select(s => new { s.StationId, s.Name, s.OperationId }).ToListAsync())
-                known[st.StationId] = (st.Name, 0, st.OperationId, true);
-
-        // Player structures, the formal table first: the first name found is kept, and a later
-        // source can still supply a hull an earlier one lacked.
-        void Merge(long id, string name, int typeId)
-        {
-            known.TryGetValue(id, out var k);
-            known[id] = (string.IsNullOrWhiteSpace(k.Name) ? name : k.Name,
-                         k.TypeId > 0 ? k.TypeId : typeId, null, false);
-        }
-
-        var playerIds = ids.Where(f => f > int.MaxValue).ToList();
-        if (playerIds.Count > 0)
-        {
-            foreach (var r in await db.Structures.AsNoTracking()
-                         .Where(s => playerIds.Contains(s.StructureId))
-                         .Select(s => new { s.StructureId, s.Name, s.TypeId }).ToListAsync())
-                Merge(r.StructureId, r.Name, r.TypeId);
-
-            foreach (var r in await db.EsiStructureNames.AsNoTracking()
-                         .Where(s => playerIds.Contains(s.StructureId))
-                         .Select(s => new { s.StructureId, s.Name, s.TypeId }).ToListAsync())
-                Merge(r.StructureId, r.Name, r.TypeId);
-
-            foreach (var r in await db.EsiCorpStructures.AsNoTracking()
-                         .Where(s => playerIds.Contains(s.StructureId))
-                         .Select(s => new { s.StructureId, s.Name, s.TypeId }).ToListAsync())
-                Merge(r.StructureId, r.Name, r.TypeId);
-        }
-
-        var result = new Dictionary<int, ResolvedFacility>();
-        foreach (var s in linked)
-        {
-            var found = known.TryGetValue(s.RealStructureId!.Value, out var f);
-            var name  = found && !string.IsNullOrWhiteSpace(f.Name) ? f.Name
-                      : string.IsNullOrWhiteSpace(s.RealStructureName) ? null
-                      : s.RealStructureName;
-            var key   = !found ? null : f.Npc ? NpcStationKey : IndyBulkAddService.KeyForTypeId(f.TypeId);
-
-            result[s.Id] = new ResolvedFacility(name, key, found && f.Npc ? f.OperationId : null);
-        }
-        return result;
-    }
-
-    /// <summary>
-    /// Writes back what a structure's link and system decide for it wherever the stored row
-    /// disagrees, and updates the loaded rows to match: a linked facility's name and hull, the
-    /// system name and security class, and for an NPC station its services and empty rigs.
-    ///
-    /// <para>Nothing is written for a park that already agrees, which is every park after the
-    /// first load.</para>
-    /// </summary>
-    private async Task CorrectDerivedAsync(
-        List<IndyStructure>               structures,
-        Dictionary<int, ResolvedSystem>   systems,
-        Dictionary<int, ResolvedFacility> facilities)
-    {
-        void Derive(IndyStructure s)
-        {
-            if (facilities.TryGetValue(s.Id, out var f))
-            {
-                if (f.Name is { } name)   { s.DisplayName = name; s.RealStructureName = name; }
-                if (f.TypeKey is { } key) s.StructureTypeKey = key;
-            }
-            if (systems.TryGetValue(s.Id, out var r))
-            {
-                s.SystemName    = r.Name;
-                s.SecurityClass = r.SecurityClass;
-            }
-            // After the hull, which the link may just have made an NPC station.
-            if (s.StructureTypeKey == NpcStationKey) s.FacilityTax = NpcFacilityTax;
-        }
-
-        var changed = new List<int>();
-        var retyped = new List<int>();
-        foreach (var s in structures)
-        {
-            var before = (s.DisplayName, s.RealStructureName, s.StructureTypeKey, s.SystemName, s.SecurityClass, s.FacilityTax);
-            Derive(s);
-            if (before != (s.DisplayName, s.RealStructureName, s.StructureTypeKey, s.SystemName, s.SecurityClass, s.FacilityTax))
-                changed.Add(s.Id);
-            if (before.StructureTypeKey != s.StructureTypeKey)
-                retyped.Add(s.Id);
-        }
-
-        var npc    = structures.Where(s => s.StructureTypeKey == NpcStationKey).ToList();
-        var npcIds = npc.Select(s => s.Id).ToList();
-        if (changed.Count == 0 && npc.Count == 0) return;
-
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        if (changed.Count > 0)
-            foreach (var entity in await db.IndyStructures.Where(s => changed.Contains(s.Id)).ToListAsync())
-                Derive(entity);
-
-        // Rigs a structure cannot carry come off: all of an NPC station's, and those that do not
-        // fit a hull the link has just changed — as choosing another type by hand does. A hull
-        // with no rig list at all (the SDE not imported) is left alone rather than stripped.
-        var typeOf = structures.ToDictionary(s => s.Id, s => s.StructureTypeKey);
-        foreach (var rig in await db.IndyStructureRigs
-                     .Where(r => r.RigTypeId > 0 && (retyped.Contains(r.StructureId) || npcIds.Contains(r.StructureId)))
-                     .ToListAsync())
-        {
-            var key  = typeOf[rig.StructureId];
-            var fits = GetRigsForType(key);
-            if (key == NpcStationKey || (fits.Count > 0 && fits.All(o => o.TypeId != rig.RigTypeId)))
-                rig.RigTypeId = 0;
-        }
-
-        // An NPC station's services are the station's own: what its operation offers, as the
-        // Upwell modules that do the same job — and none while it is not linked to a station.
-        if (npc.Count > 0)
-        {
-            var opIds = npc.Select(s => facilities.GetValueOrDefault(s.Id)?.OperationId)
-                           .OfType<int>().Distinct().ToList();
-
-            var offered = (await db.SdeStationOperationServices.AsNoTracking()
-                    .Where(o => opIds.Contains(o.OperationId)).ToListAsync())
-                .GroupBy(o => o.OperationId)
-                .ToDictionary(g => g.Key, g => g.Select(o => o.ServiceId).ToHashSet());
-
-            var stored = (await db.IndyStructureServices.AsNoTracking()
-                    .Where(v => npcIds.Contains(v.StructureId)).ToListAsync())
-                .GroupBy(v => v.StructureId)
-                .ToDictionary(g => g.Key, g => g.Select(v => v.TypeId).ToHashSet());
-
-            foreach (var s in npc)
-            {
-                var services = facilities.GetValueOrDefault(s.Id)?.OperationId is int op
-                            && offered.TryGetValue(op, out var ids)
-                    ? ids
-                    : new HashSet<int>();
-
-                var wanted = NpcServiceModules.Where(m => services.Contains(m.ServiceId))
-                                              .Select(m => m.ModuleTypeId).ToHashSet();
-
-                if ((stored.GetValueOrDefault(s.Id) ?? new HashSet<int>()).SetEquals(wanted)) continue;
-
-                await db.IndyStructureServices.Where(v => v.StructureId == s.Id).ExecuteDeleteAsync();
-                foreach (var typeId in wanted)
-                    db.IndyStructureServices.Add(new IndyStructureService { StructureId = s.Id, TypeId = typeId });
-            }
-        }
-
-        await db.SaveChangesAsync();
-    }
 
     /// <summary>
     /// Looks up what was typed or picked in a structure's system box. A real system brings its
@@ -1462,36 +977,7 @@ public class IndyParksViewModel : ReactiveObject
         if (vm.RealStructureId is not null) return;
 
         var text = name?.Trim() ?? "";
-        ResolvedSystem? hit = null;
-
-        if (text.Length > 0)
-        {
-            var lower = text.ToLowerInvariant();
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            // In the database: EF Core translates only the parameterless ToLower (to SQL LOWER),
-            // not a culture overload or a StringComparison.
-#pragma warning disable CA1311, CA1862
-            var sys = await db.SdeSolarSystems.AsNoTracking()
-                .Where(s => s.Name.ToLower() == lower)
-                .Select(s => new { s.SolarSystemId, s.Name, s.Security })
-                .FirstOrDefaultAsync();
-#pragma warning restore CA1311, CA1862
-
-            // A system's whole name as the interface shows it is the same system, and the box then
-            // takes its English below, which is what the park saves and is matched by.
-            if (sys is null)
-            {
-                await SdeNames.EnsureLoadedAsync();
-                if (ShownSystemId(text) is int shownId)
-                    sys = await db.SdeSolarSystems.AsNoTracking()
-                        .Where(s => s.SolarSystemId == shownId)
-                        .Select(s => new { s.SolarSystemId, s.Name, s.Security })
-                        .FirstOrDefaultAsync();
-            }
-
-            if (sys is not null)
-                hit = new ResolvedSystem(sys.SolarSystemId, sys.Name, SecurityClassFor(sys.SolarSystemId, sys.Security));
-        }
+        var hit  = await _store.FindSystemAsync(text);
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -1500,23 +986,11 @@ public class IndyParksViewModel : ReactiveObject
             if (!string.Equals((vm.SystemName ?? "").Trim(), text, StringComparison.OrdinalIgnoreCase)) return;
 
             vm.SystemId = hit?.SystemId;
-            if (hit is not { } found) return;
+            if (hit is null) return;
 
-            if (vm.SystemName != found.Name) vm.SystemName = found.Name;
-            vm.SecurityClass = found.SecurityClass;
+            if (vm.SystemName != hit.Name) vm.SystemName = hit.Name;
+            vm.SecurityClass = hit.SecurityClass;
         });
-    }
-
-    /// <summary>The one system whose name in the interface language is <paramref name="text"/>,
-    /// ignoring case. Null when none is — part of a name is still being typed — and when two are,
-    /// since that says nothing about which was meant.</summary>
-    private static int? ShownSystemId(string text)
-    {
-        var ids = SdeNames.Find(SdeNameKind.SolarSystem, text)
-            .Where(id => string.Equals(SdeNames.SolarSystem(id, ""), text, StringComparison.OrdinalIgnoreCase))
-            .Take(2)
-            .ToList();
-        return ids.Count == 1 ? (int)ids[0] : null;
     }
 
     /// <summary>Which structure the visible search results belong to. The results list
@@ -1590,7 +1064,7 @@ public class IndyParksViewModel : ReactiveObject
         var previousType = vm.StructureTypeKey;
         vm.WhenAnyValue(x => x.StructureTypeKey).Skip(1).SubscribeAsyncSafe(async key =>
         {
-            var wasNpc = previousType == NpcStationKey;
+            var wasNpc = previousType == IndyParkStore.NpcStationKey;
             previousType = key;
 
             var rigs = GetRigsForType(key);
@@ -1605,11 +1079,8 @@ public class IndyParksViewModel : ReactiveObject
             // An NPC station's service modules are the station's own, so none carry into that type
             // or out of it. The loader fills a station's in from what the station offers.
             if (wasNpc)
-            {
-                await using var db = await _dbFactory.CreateDbContextAsync();
-                await db.IndyStructureServices.Where(v => v.StructureId == vm.Id).ExecuteDeleteAsync();
-            }
-            if (wasNpc || key == NpcStationKey)
+                await _store.ClearServicesAsync(vm.Id);
+            if (wasNpc || key == IndyParkStore.NpcStationKey)
                 await LoadParkDetailAsync(vm.ParkId);
         }, _errorLogger, "IndyParks.StructureTypeChanged");
 
@@ -1651,7 +1122,7 @@ public class IndyParksViewModel : ReactiveObject
         // Null-entry for "None" in dropdowns
         IReadOnlyList<StructureVm?> options = [null, .. Structures.Cast<StructureVm?>()];
 
-        foreach (var (key, label) in ProductionCategories)
+        foreach (var (key, label) in IndyCategories.All)
         {
             var vm = new CategoryAssignmentVm(key, label) { StructureOptions = options };
             var existing = saved.FirstOrDefault(a => a.CategoryKey == key);
@@ -1687,18 +1158,12 @@ public class IndyParksViewModel : ReactiveObject
     /// <summary>Saves a rename to the park it was typed for, which need no longer be selected.</summary>
     private async Task SaveParkNameAsync(int id, string name)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var park = await db.IndyParks.FindAsync(id);
-        if (park is null || park.Name == name) return;
-        park.Name = name;
-        await db.SaveChangesAsync();
+        if (!await _store.RenameAsync(id, name)) return;
         await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
         {
             if (Parks.FirstOrDefault(p => p.Id == id) is { } item)
                 item.Name = name;
         });
-
-        DataChanges.Announce(DataArea.IndyParks);
     }
 
     // ── Structure CRUD ────────────────────────────────────────────────────
@@ -1865,35 +1330,7 @@ public class IndyParksViewModel : ReactiveObject
             return;
         }
 
-        var securityClass = await SecurityClassOfAsync(sys.SystemId);
-
-        await using (var db = await _dbFactory.CreateDbContextAsync())
-        {
-            // Two writes, not two per structure. Adding a dozen facilities used to take the write
-            // lock twenty-four times in a row, and anything else saving during that window — a
-            // throttled rename, a polling write — queued behind every one of them.
-            var added = toAdd.Select(c => new IndyStructure
-            {
-                ParkId            = parkId,
-                DisplayName       = c.Name,
-                StructureTypeKey  = c.TypeKey,
-                SystemName        = sys.Name,
-                SecurityClass     = securityClass,
-                RealStructureId   = c.StructureId,
-                RealStructureName = c.Name,
-            }).ToList();
-
-            db.IndyStructures.AddRange(added);
-            await db.SaveChangesAsync();   // ids are assigned here, so rigs need a second pass
-
-            foreach (var s in added)
-                for (int slot = 0; slot < 3; slot++)
-                    db.IndyStructureRigs.Add(new IndyStructureRig
-                    {
-                        StructureId = s.Id, SlotIndex = slot, RigTypeId = 0,
-                    });
-            await db.SaveChangesAsync();
-        }
+        await _store.AddFoundAsync(parkId, sys.SystemId, sys.Name, toAdd);
 
         // Pull the real fitting in. Linking is what makes this worth doing in bulk: rigs and
         // service modules arrive from the game rather than being typed in per structure.
@@ -1913,60 +1350,24 @@ public class IndyParksViewModel : ReactiveObject
         };
     }
 
-    /// <summary>The park's security class for a system, which drives rig strength.</summary>
-    private async Task<string> SecurityClassOfAsync(int systemId)
-    {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var sec = await db.SdeSolarSystems.AsNoTracking()
-            .Where(s => s.SolarSystemId == systemId)
-            .Select(s => (double?)s.Security)
-            .FirstOrDefaultAsync();
-
-        return SecurityClassFor(systemId, sec ?? 0);
-    }
-
-    /// <summary>
-    /// A system's security class from its id and true security. One rule for bulk add, the
-    /// system box and the loader, so the three cannot disagree about a border system.
-    ///
-    /// <para>⚠️ Low sec is any true security above 0.0, not a rounded one. A few systems (thirteen
-    /// in the current SDE) sit between 0.0 and 0.05; the game shows them as 0.1 and treats them as
-    /// low sec, but rounded to one decimal they read 0.0 and were classed null sec — the wrong rig
-    /// bonus, and since the class follows the system and is locked, one nobody could correct.</para>
-    /// </summary>
-    private static string SecurityClassFor(int systemId, double security)
-    {
-        // Wormhole systems sit above 30000000 in their own id range and take no rig bonus band.
-        if (systemId >= 31000000) return "wormhole";
-        if (SecurityLevel.Rounded(security) >= 0.5) return "highsec";
-        return security > 0.0 ? "lowsec" : "nullsec";
-    }
-
     private async Task AddStructureAsync()
     {
         if (_selectedPark is null) return;
         var parkId = _selectedPark.Id;
 
-        var s = new IndyStructure
+        var s = await _store.AddStructureAsync(new IndyStructure
         {
             ParkId           = parkId,
             DisplayName      = IndustryText.DefaultStructureName,
             StructureTypeKey = "raitaru",
             SecurityClass    = "nullsec",
-        };
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        db.IndyStructures.Add(s);
-        await db.SaveChangesAsync();
-
-        for (int slot = 0; slot < 3; slot++)
-            db.IndyStructureRigs.Add(new IndyStructureRig { StructureId = s.Id, SlotIndex = slot, RigTypeId = 0 });
-        await db.SaveChangesAsync();
+        });
 
         await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
         {
             var vm = BuildStructureVm(s);
             var rigs = GetRigsForType(s.StructureTypeKey);
-            for (int slot = 0; slot < 3; slot++)
+            for (int slot = 0; slot < IndyParkStore.RigSlots; slot++)
                 vm.RigSlots.Add(new RigSlotVm(slot, rigs, null));
             WireStructureVm(vm);
             Structures.Add(vm);
@@ -1983,16 +1384,7 @@ public class IndyParksViewModel : ReactiveObject
               + "\n\n" + IndustryText.ConfirmRemoveStructureDetail))
             return;
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var asgn = await db.IndyCategoryAssignments
-            .Where(a => a.StructureId == vm.Id).ToListAsync();
-        foreach (var a in asgn) a.StructureId = null;
-        await db.IndyStructureRigs.Where(r => r.StructureId == vm.Id).ExecuteDeleteAsync();
-        // Service modules were never deleted here, so every structure removed since they existed
-        // left its service rows behind against an id nothing uses — as the park delete once did.
-        await db.IndyStructureServices.Where(s => s.StructureId == vm.Id).ExecuteDeleteAsync();
-        await db.IndyStructures.Where(s => s.Id == vm.Id).ExecuteDeleteAsync();
-        await db.SaveChangesAsync();
+        await _store.DeleteStructureAsync(vm.Id);
 
         bool wasDefault = vm.IsDefaultFacility;
 
@@ -2015,7 +1407,7 @@ public class IndyParksViewModel : ReactiveObject
                 await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(
                     () => successor.IsDefaultFacility = true);
             else
-                await PersistDefaultStructureAsync(vm.ParkId, null);
+                await _store.SetDefaultStructureAsync(vm.ParkId, null);
         }
     }
 
@@ -2041,43 +1433,29 @@ public class IndyParksViewModel : ReactiveObject
             other.IsDefaultFacility = ReferenceEquals(other, vm);
         _suppressSave = false;
 
-        await PersistDefaultStructureAsync(_selectedPark.Id, vm.Id);
-    }
-
-    private async Task PersistDefaultStructureAsync(int parkId, int? structureId)
-    {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var park = await db.IndyParks.FindAsync(parkId);
-        if (park is null) return;
-        park.DefaultStructureId = structureId;
-        await db.SaveChangesAsync();
+        await _store.SetDefaultStructureAsync(_selectedPark.Id, vm.Id);
     }
 
     private async Task SaveStructureDbAsync(StructureVm vm)
     {
         if (_suppressSave) return;
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var entity = await db.IndyStructures.FindAsync(vm.Id);
-        if (entity is null) return;
-        entity.DisplayName      = vm.DisplayName;
-        entity.StructureTypeKey = vm.StructureTypeKey;
-        entity.SystemName       = vm.SystemName;
-        entity.SecurityClass    = vm.SecurityClass;
-        entity.FacilityTax        = vm.FacilityTax;
-        entity.RealStructureId    = vm.RealStructureId;
-        entity.RealStructureName  = vm.RealStructureName;
-        await db.SaveChangesAsync();
+        await _store.SaveStructureAsync(new IndyStructure
+        {
+            Id                = vm.Id,
+            DisplayName       = vm.DisplayName,
+            StructureTypeKey  = vm.StructureTypeKey,
+            SystemName        = vm.SystemName,
+            SecurityClass     = vm.SecurityClass,
+            FacilityTax       = vm.FacilityTax,
+            RealStructureId   = vm.RealStructureId,
+            RealStructureName = vm.RealStructureName,
+        });
     }
 
     private async Task SaveRigSlotAsync(StructureVm structure, RigSlotVm slot)
     {
         if (_suppressSave) return;
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var entity = await db.IndyStructureRigs.FirstOrDefaultAsync(r =>
-            r.StructureId == structure.Id && r.SlotIndex == slot.SlotIndex);
-        if (entity is null) return;
-        entity.RigTypeId = slot.Selected?.TypeId ?? 0;
-        await db.SaveChangesAsync();
+        if (!await _store.SaveRigAsync(structure.Id, slot.SlotIndex, slot.Selected?.TypeId ?? 0)) return;
 
         await PushFittingAsync(structure);
     }
@@ -2108,12 +1486,7 @@ public class IndyParksViewModel : ReactiveObject
             return;
         }
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        db.IndyStructureServices.Add(new IndyStructureService
-        {
-            StructureId = structure.Id, TypeId = pick.TypeId,
-        });
-        await db.SaveChangesAsync();
+        await _store.AddServiceAsync(structure.Id, pick.TypeId);
 
         structure.Services.Add(new ServiceModuleVm(structure, pick.TypeId, pick.Name));
         structure.ServiceToAdd = null;
@@ -2123,10 +1496,7 @@ public class IndyParksViewModel : ReactiveObject
 
     private async Task RemoveServiceAsync(StructureVm structure, ServiceModuleVm service)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        await db.IndyStructureServices
-            .Where(s => s.StructureId == structure.Id && s.TypeId == service.TypeId)
-            .ExecuteDeleteAsync();
+        await _store.RemoveServiceAsync(structure.Id, service.TypeId);
 
         structure.Services.Remove(service);
 
@@ -2144,17 +1514,7 @@ public class IndyParksViewModel : ReactiveObject
     private async Task SaveAssignmentAsync(CategoryAssignmentVm vm)
     {
         if (_suppressSave || _selectedPark is null) return;
-        var parkId = _selectedPark.Id;
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var entity = await db.IndyCategoryAssignments.FirstOrDefaultAsync(a =>
-            a.ParkId == parkId && a.CategoryKey == vm.CategoryKey);
-        if (entity is null)
-        {
-            entity = new IndyCategoryAssignment { ParkId = parkId, CategoryKey = vm.CategoryKey };
-            db.IndyCategoryAssignments.Add(entity);
-        }
-        entity.StructureId = vm.Selected?.Id;
-        await db.SaveChangesAsync();
+        await _store.AssignAsync(_selectedPark.Id, vm.CategoryKey, vm.Selected?.Id);
     }
 
     // ── Item exceptions ───────────────────────────────────────────────────
@@ -2182,49 +1542,12 @@ public class IndyParksViewModel : ReactiveObject
             await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => ItemSearchResults.Clear());
             return;
         }
-        // The names are English. What is typed may be the name shown, in the interface language,
-        // which finds the types it names by id.
-        await SdeNames.EnsureLoadedAsync();
-        var shownIds = SdeNames.Find(SdeNameKind.Type, text).Select(id => (int)id).ToList();
-
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var lower = text.ToLowerInvariant();
-        // Ranked, not just alphabetical. A plain A-Z ordering buries the thing being
-        // searched for: "Hel" matches Shield, Helium, Sheltered and hundreds more, and
-        // the ship itself sorts past the cut. Exact match first, then names starting
-        // with the term, then the rest; shorter names win ties, so "Hel" beats
-        // "Hel Blueprint". In the database: EF Core translates only the parameterless ToLower
-        // (to SQL LOWER), not a culture overload or a StringComparison.
-#pragma warning disable CA1311, CA1862
-        var results = await db.SdeTypes
-            .Where(t => t.Published && (t.Name.ToLower().Contains(lower) || shownIds.Contains(t.TypeId)))
-            .OrderBy(t => t.Name.ToLower() == lower            ? 0
-                        : t.Name.ToLower().StartsWith(lower)   ? 1
-                        : 2)
-            .ThenBy(t => t.Name.Length)
-            .ThenBy(t => t.Name)
-            .Take(200)
-            .Select(t => new ItemSearchResult(t.TypeId, t.Name))
-            .ToListAsync();
-#pragma warning restore CA1311, CA1862
-
-        // The SQL can rank only the English. Where the text may be the name shown, each result is
-        // ranked again by the same rule, on whichever of its two names holds the text.
-        if (shownIds.Count > 0)
-            results = [.. results
-                .Select(r => (Result: r,
-                              Name: r.Name.Contains(text, StringComparison.OrdinalIgnoreCase) ? r.Name : r.DisplayName))
-                .OrderBy(x => x.Name.Equals(text, StringComparison.OrdinalIgnoreCase)     ? 0
-                            : x.Name.StartsWith(text, StringComparison.OrdinalIgnoreCase) ? 1
-                            : 2)
-                .ThenBy(x => x.Name.Length)
-                .ThenBy(x => x.Name, StringComparer.CurrentCulture)
-                .Select(x => x.Result)];
+        var results = await _gameData.FindItemsAsync(text, ItemsOffered.Any, limit: 200);
 
         await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
         {
             ItemSearchResults.Clear();
-            foreach (var r in results) ItemSearchResults.Add(r);
+            foreach (var r in results) ItemSearchResults.Add(new ItemSearchResult(r.TypeId, r.Name));
         });
     }
 
@@ -2233,11 +1556,7 @@ public class IndyParksViewModel : ReactiveObject
         if (_selectedPark is null) return;
         if (ItemExceptions.Any(e => e.TypeId == item.TypeId)) return;
 
-        var parkId = _selectedPark.Id;
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var entity = new IndyItemException { ParkId = parkId, TypeId = item.TypeId, TypeName = item.Name };
-        db.IndyItemExceptions.Add(entity);
-        await db.SaveChangesAsync();
+        var entity = await _store.AddExceptionAsync(_selectedPark.Id, item.TypeId, item.Name);
 
         await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -2253,176 +1572,26 @@ public class IndyParksViewModel : ReactiveObject
 
     private async Task RemoveItemExceptionAsync(ItemExceptionVm vm)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        await db.IndyItemExceptions.Where(e => e.Id == vm.Id).ExecuteDeleteAsync();
+        await _store.DeleteExceptionAsync(vm.Id);
         await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() => ItemExceptions.Remove(vm));
     }
 
     private async Task SaveItemExceptionAsync(ItemExceptionVm vm)
     {
         if (_suppressSave) return;
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var entity = await db.IndyItemExceptions.FindAsync(vm.Id);
-        if (entity is null) return;
-        entity.StructureId = vm.Selected?.Id;
-        await db.SaveChangesAsync();
+        await _store.AssignExceptionAsync(vm.Id, vm.Selected?.Id);
     }
 
     // ── Export / Import ───────────────────────────────────────────────────
 
     public async Task ExportCurrentParkAsync(Stream stream)
     {
-        if (_selectedPark is null) return;
-        var parkId = _selectedPark.Id;
-
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var park       = await db.IndyParks.AsNoTracking().FirstOrDefaultAsync(p => p.Id == parkId);
-        if (park is null) return;
-        var structures = await db.IndyStructures.AsNoTracking().Where(s => s.ParkId == parkId).OrderBy(s => s.Id).ToListAsync();
-        var structIds  = structures.Select(s => s.Id).ToList();
-        var rigs       = await db.IndyStructureRigs.AsNoTracking().Where(r => structIds.Contains(r.StructureId)).ToListAsync();
-        var services   = await db.IndyStructureServices.AsNoTracking().Where(s => structIds.Contains(s.StructureId)).ToListAsync();
-        var catAsgn    = await db.IndyCategoryAssignments.AsNoTracking().Where(a => a.ParkId == parkId).ToListAsync();
-        var itemExc    = await db.IndyItemExceptions.AsNoTracking().Where(e => e.ParkId == parkId).ToListAsync();
-
-        var dto = new ParkExportDto(
-            park.Name,
-            structures.Select((s, i) => new StructureExportDto(
-                s.DisplayName, s.StructureTypeKey, s.SystemName, s.SecurityClass,
-                Enumerable.Range(0, 3).Select(slot =>
-                    rigs.FirstOrDefault(r => r.StructureId == s.Id && r.SlotIndex == slot)?.RigTypeId ?? 0
-                ).ToList(),
-                s.RealStructureId, s.RealStructureName,
-                services.Where(v => v.StructureId == s.Id).Select(v => v.TypeId).ToList()
-            )).ToList(),
-            catAsgn.Select(a => new CategoryAssignmentExportDto(
-                a.CategoryKey,
-                a.StructureId is int sid ? structures.FindIndex(s => s.Id == sid) : (int?)-1
-            )).ToList(),
-            itemExc.Select(e => new ItemExceptionExportDto(
-                e.TypeId, e.TypeName,
-                e.StructureId is int sid ? structures.FindIndex(s => s.Id == sid) : (int?)-1
-            )).ToList()
-        );
-
-        await JsonSerializer.SerializeAsync(stream, dto, ExportJson);
+        if (_selectedPark is not null) await _store.ExportAsync(_selectedPark.Id, stream);
     }
-
-    private static readonly JsonSerializerOptions ExportJson = new() { WriteIndented = true };
 
     public async Task ImportParkAsync(Stream stream)
     {
-        ParkExportDto? dto;
-        try { dto = await JsonSerializer.DeserializeAsync<ParkExportDto>(stream); }
-        catch { return; }
-        if (dto is null) return;
-
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        // Imported into an empty list, it is the first park, and so the default — as when added.
-        var park = new IndyPark { Name = dto.Name, IsDefault = !await db.IndyParks.AnyAsync() };
-        db.IndyParks.Add(park);
-        await db.SaveChangesAsync();
-
-        var structureIds = new List<int>();
-        var pendingRigs  = new List<(IndyStructure Structure, List<int> RigTypeIds, List<int> ServiceTypeIds)>();
-
-        foreach (var s in dto.Structures)
-        {
-            var structure = new IndyStructure
-            {
-                ParkId            = park.Id,
-                DisplayName       = s.DisplayName,
-                StructureTypeKey  = s.StructureTypeKey,
-                SystemName        = s.SystemName,
-                SecurityClass     = s.SecurityClass,
-                // Carried so an imported park is usable immediately: without the link there is
-                // no real facility behind it, so nothing can check materials or read its rigs.
-                RealStructureId   = s.RealStructureId,
-                RealStructureName = s.RealStructureName,
-            };
-            db.IndyStructures.Add(structure);
-            pendingRigs.Add((structure, s.RigTypeIds, s.ServiceTypeIds ?? []));
-        }
-
-        // One write for every structure, then one for every rig slot — not two per structure in
-        // the loop. A park with a dozen facilities took the write lock two dozen times in a row,
-        // and anything else saving during that stretch queued behind all of them.
-        await db.SaveChangesAsync();   // assigns the ids the rigs need
-        structureIds.AddRange(pendingRigs.Select(p => p.Structure.Id));
-
-        // ── The facilities the park is linked to ───────────────────────────────
-        //
-        // A park shared with someone else names structures they have very likely never met, and a
-        // link to an id with no row behind it is a link to nothing: the fitting push refuses to
-        // invent a structure record (IndyStructureLinkService.ParkToRealAsync), so the facility
-        // would be missing from the Structure Browser and the park's rigs would never reach it.
-        //
-        // So the import seeds the row itself, the same way the Structure Browser's add-by-id does
-        // for a structure ESI cannot resolve — id, the name the export carried, the hull the park
-        // entry names, and marked as the user's rather than ESI's.
-        //
-        // ⚠️ The system is deliberately NOT taken from the park entry. A park's structures need not
-        // all be in the park's own system: of the fourteen entries in one real park, two link to
-        // structures in two other systems. So SolarSystemId, the owner and the position
-        // stay empty until something that actually knows — ESI, or the EVE Ref snapshot — fills
-        // them in. The resolve kicked off below is what asks.
-        var linkedIds = pendingRigs
-            .Select(p => p.Structure)
-            .Where(s => s.RealStructureId is > 0)
-            .ToList();
-
-        // The facilities this import is the first to mention. Only these are seeded, and only
-        // these are worth an ESI call — a structure already in the table has been through the
-        // lookup once and is kept current by the sweep like any other.
-        var newFacilityIds = new List<long>();
-
-        if (linkedIds.Count > 0)
-        {
-            var wanted = linkedIds.Select(s => s.RealStructureId!.Value).Distinct().ToList();
-            var known  = await db.Structures.AsNoTracking()
-                .Where(s => wanted.Contains(s.StructureId))
-                .Select(s => s.StructureId)
-                .ToListAsync();
-
-            newFacilityIds.AddRange(wanted.Except(known));
-
-            foreach (var missing in newFacilityIds)
-            {
-                var named = linkedIds.First(s => s.RealStructureId == missing);
-                db.Structures.Add(new Structure
-                {
-                    StructureId = missing,
-                    Name        = named.RealStructureName,
-                    TypeId      = IndyBulkAddService.TypeIdForKey(named.StructureTypeKey),
-                    UpdatedBy   = StructureSource.User,
-                    UpdatedAt   = AppClock.UtcNow,
-                });
-            }
-
-            if (newFacilityIds.Count > 0) await db.SaveChangesAsync();
-        }
-
-        foreach (var (structure, rigTypeIds, serviceTypeIds) in pendingRigs)
-        {
-            for (int slot = 0; slot < 3; slot++)
-            {
-                db.IndyStructureRigs.Add(new IndyStructureRig
-                {
-                    StructureId = structure.Id,
-                    SlotIndex   = slot,
-                    RigTypeId   = slot < rigTypeIds.Count ? rigTypeIds[slot] : 0,
-                });
-            }
-
-            foreach (var typeId in serviceTypeIds.Where(t => t > 0).Distinct())
-                db.IndyStructureServices.Add(new IndyStructureService
-                {
-                    StructureId = structure.Id,
-                    TypeId      = typeId,
-                });
-        }
-        await db.SaveChangesAsync();
+        if (await _store.ImportAsync(stream) is not { } imported) return;
 
         // With the rigs and services stored, settle the fitting on each linked facility.
         // AdoptOnLinkAsync rather than a push: this is a link being made, not an edit, so a
@@ -2430,82 +1599,22 @@ public class IndyParksViewModel : ReactiveObject
         // they typed themselves — keeps what it knows, and only one nobody can describe takes the
         // park's word for it. That is also what makes a re-import safe.
         if (_indyLink is not null)
-            foreach (var s in linkedIds)
-                await _indyLink.AdoptOnLinkAsync(s.Id);
+            foreach (var id in imported.LinkedStructureIds)
+                await _indyLink.AdoptOnLinkAsync(id);
 
         // Ask ESI about the facilities this import introduced, and wait for the answer: when the
         // import returns the park should be finished, not still filling itself in. Only the new
         // ones — a facility already in the table needs no call, and the sweep keeps it current the
         // same as every other structure. A structure the importer cannot dock at keeps the name
         // and hull the export carried, which is what those are for.
-        if (newFacilityIds.Count > 0 && _polling is not null)
-            await _polling.Structures.ResolveNowAsync(newFacilityIds);
+        if (imported.NewFacilityIds.Count > 0 && _polling is not null)
+            await _polling.Structures.ResolveNowAsync(imported.NewFacilityIds);
 
-        foreach (var a in dto.Assignments)
-        {
-            db.IndyCategoryAssignments.Add(new IndyCategoryAssignment
-            {
-                ParkId      = park.Id,
-                CategoryKey = a.CategoryKey,
-                StructureId = a.StructureIndex is >= 0 and int idx && idx < structureIds.Count
-                              ? structureIds[idx] : null,
-            });
-        }
-        // Seed any missing category assignments
-        foreach (var (key, _) in ProductionCategories)
-        {
-            if (!dto.Assignments.Any(a => a.CategoryKey == key))
-                db.IndyCategoryAssignments.Add(new IndyCategoryAssignment { ParkId = park.Id, CategoryKey = key });
-        }
-        await db.SaveChangesAsync();
-
-        foreach (var e in dto.ItemExceptions)
-        {
-            db.IndyItemExceptions.Add(new IndyItemException
-            {
-                ParkId      = park.Id,
-                TypeId      = e.TypeId,
-                TypeName    = e.TypeName,
-                StructureId = e.StructureIndex is >= 0 and int idx && idx < structureIds.Count
-                              ? structureIds[idx] : null,
-            });
-        }
-        await db.SaveChangesAsync();
-
-        var item = new IndyParkListItem(park.Id, park.Name, park.IsDefault);
+        var item = new IndyParkListItem(imported.Park.Id, imported.Park.Name, imported.Park.IsDefault);
         await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
         {
             Parks.Add(item);
             SelectedPark = item;
         });
-
-        DataChanges.Announce(DataArea.IndyParks);
     }
 }
-
-// ── Export DTOs (file format) ─────────────────────────────────────────────────
-
-file record ParkExportDto(
-    string Name,
-    List<StructureExportDto> Structures,
-    List<CategoryAssignmentExportDto> Assignments,
-    List<ItemExceptionExportDto> ItemExceptions
-);
-
-file record StructureExportDto(
-    string DisplayName,
-    string StructureTypeKey,
-    string SystemName,
-    string SecurityClass,
-    List<int> RigTypeIds,
-    // Optional with defaults so files written before the link existed still deserialise. They
-    // import unlinked, which is exactly what they were.
-    long? RealStructureId = null,
-    string RealStructureName = "",
-    // Likewise: a file written before services were exported imports with none, which is what it
-    // described. Null rather than an empty list so the two cases stay distinguishable.
-    List<int>? ServiceTypeIds = null
-);
-
-file record CategoryAssignmentExportDto(string CategoryKey, int? StructureIndex);
-file record ItemExceptionExportDto(int TypeId, string TypeName, int? StructureIndex);

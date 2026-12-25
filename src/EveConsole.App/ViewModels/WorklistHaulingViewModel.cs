@@ -1,10 +1,8 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -366,14 +364,11 @@ public sealed class WorklistHaulingViewModel : ReactiveObject
     /// <summary>Ended with the Worklist it belongs to (<see cref="WorklistViewModel.Dispose"/>).</summary>
     internal ToolLife Life { get; } = new();
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly WorklistSettings                _settings;
-    private readonly AppErrorLogger                  _errorLogger;
+    private readonly HaulOptions      _options;
+    private readonly OwnerDirectory   _owners;
+    private readonly WorklistSettings _settings;
+    private readonly AppErrorLogger   _errorLogger;
     private bool _loaded;
-
-    /// <summary>The hulls offered — see <see cref="HaulHulls"/>. The hold override is for the
-    /// space a hull's capacity does not show.</summary>
-    private static readonly int[] HaulerGroups = HaulHulls.Groups;
 
     public IReadOnlyList<HaulLaneVm> Lanes { get; }
 
@@ -398,10 +393,11 @@ public sealed class WorklistHaulingViewModel : ReactiveObject
     /// <summary>Asks for the list to be rebuilt once the settings settle. Set by the worklist.</summary>
     public Func<Task>? HaulingChanged { get; set; }
 
-    public WorklistHaulingViewModel(IDbContextFactory<AppDbContext> dbFactory,
+    public WorklistHaulingViewModel(HaulOptions options, OwnerDirectory owners,
                                     WorklistSettings settings, AppErrorLogger errorLogger)
     {
-        _dbFactory   = dbFactory;
+        _options     = options;
+        _owners      = owners;
         _settings    = settings;
         _errorLogger = errorLogger;
 
@@ -422,27 +418,14 @@ public sealed class WorklistHaulingViewModel : ReactiveObject
         {
             var (hulls, pilots, stations) = await Task.Run(async () =>
             {
-                await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
-
-                var ships = await db.SdeTypes.AsNoTracking()
-                    .Where(t => HaulerGroups.Contains(t.GroupId) && t.Published)
-                    .Select(t => new { t.TypeId, t.GroupId, t.Name, t.Capacity })
-                    .ToListAsync(CancellationToken.None);
-
-                var chars = await db.Characters.AsNoTracking()
-                    .Select(c => new HaulPilotOption(c.Id, c.Name))
-                    .ToListAsync(CancellationToken.None);
-
-                // Grouped as the SDE groups them, smallest first, then by name as shown.
                 var hullList = new List<HaulHullOption> { new(0, WorklistText.HaulHullCurrentShip) };
-                hullList.AddRange(ships
-                    .OrderBy(t => Array.IndexOf(HaulerGroups, t.GroupId))
-                    .ThenBy(t => SdeNames.Type(t.TypeId, t.Name), StringComparer.CurrentCulture)
+                hullList.AddRange((await _options.HullsAsync())
                     .Select(t => new HaulHullOption(t.TypeId, SdeNames.Type(t.TypeId, t.Name),
                                                     string.Format(WorklistText.HaulHoldM3, t.Capacity))));
 
-                return (hullList, chars.OrderBy(c => c.Name, StringComparer.CurrentCulture).ToList(),
-                        await StationsAsync(db));
+                return (hullList,
+                        (await _owners.CharactersAsync()).Select(c => new HaulPilotOption(c.Id, c.Name)).ToList(),
+                        (await _options.StationsAsync()).Select(s => new HaulStationOption(s.Id, s.Name, s.SystemId, s.SystemName)).ToList());
             }, CancellationToken.None);
 
             await Dispatcher.UIThread.InvokeAsync(() =>
@@ -452,44 +435,6 @@ public sealed class WorklistHaulingViewModel : ReactiveObject
             });
         }
         catch (Exception ex) { _errorLogger.Log(nameof(WorklistHaulingViewModel), "load", ex); }
-    }
-
-    /// <summary>
-    /// The stations a trip could be sent to: the structures the Structure Browser knows and the
-    /// corporation's own, and the NPC stations something of ours is in. Not every station in New
-    /// Eden — a staging or drop-off station is one the operation already uses.
-    /// </summary>
-    private static async Task<List<HaulStationOption>> StationsAsync(AppDbContext db)
-    {
-        await SdeNames.EnsureLoadedAsync();
-        var found = new Dictionary<long, (string Name, int System)>();
-
-        foreach (var s in await db.Structures.AsNoTracking()
-                     .Where(s => s.Name != "" && s.SolarSystemId != 0)
-                     .Select(s => new { s.StructureId, s.Name, s.SolarSystemId }).ToListAsync())
-            found[s.StructureId] = (s.Name, s.SolarSystemId);
-
-        foreach (var s in await db.EsiCorpStructures.AsNoTracking()
-                     .Where(s => s.Name != "" && s.SystemId != 0)
-                     .Select(s => new { s.StructureId, s.Name, s.SystemId }).ToListAsync())
-            found.TryAdd(s.StructureId, (s.Name, s.SystemId));
-
-        var roots = (await db.EsiAssets.AsNoTracking().Select(a => a.RootLocationId).Distinct().ToListAsync())
-            .Where(id => id is > 0 and < int.MaxValue).Select(id => (int)id).ToList();
-        foreach (var s in await db.SdeStations.AsNoTracking()
-                     .Where(s => roots.Contains(s.StationId))
-                     .Select(s => new { s.StationId, s.Name, s.SolarSystemId }).ToListAsync())
-            found.TryAdd(s.StationId, (SdeNames.Station(s.StationId, s.Name), s.SolarSystemId));
-
-        var systemIds = found.Values.Select(v => v.System).Distinct().ToList();
-        var systems   = await db.SdeSolarSystems.AsNoTracking()
-            .Where(s => systemIds.Contains(s.SolarSystemId))
-            .ToDictionaryAsync(s => s.SolarSystemId, s => SdeNames.SolarSystem(s.SolarSystemId, s.Name));
-
-        return found
-            .Select(kv => new HaulStationOption(kv.Key, kv.Value.Name, kv.Value.System, systems.GetValueOrDefault(kv.Value.System, "")))
-            .OrderBy(s => s.Name, StringComparer.CurrentCulture)
-            .ToList();
     }
 
     private CancellationTokenSource? _pending;
