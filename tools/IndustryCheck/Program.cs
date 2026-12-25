@@ -18,6 +18,7 @@ using EveConsole.Services;
 // ─────────────────────────────────────────────────────────────────────────────
 
 DbEngine.Pin(DbBackend.Sqlite);
+ReactiveStart.Ensure();   // no window here to do it
 CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
 
 var scratch  = Path.Combine(Path.GetTempPath(), $"industrycheck-{Guid.NewGuid():N}");

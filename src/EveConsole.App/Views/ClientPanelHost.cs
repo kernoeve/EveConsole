@@ -62,8 +62,8 @@ public sealed class ClientPanelHost
     public ClientPanelHost(ClientLayoutService service, AppErrorLogger errorLogger)
     {
         _errorLogger = errorLogger;
-        service.PanelsChanged += states => Dispatcher.UIThread.Post(() => Update(states));
-        service.ClientsChanged += clients => Dispatcher.UIThread.Post(() => UpdateClients(clients));
+        service.PanelsChanged += states => OnUi.Post(() => Update(states));
+        service.ClientsChanged += clients => OnUi.Post(() => UpdateClients(clients));
         // ⚠️ Built stopped: this constructor of DispatcherTimer starts it.
         _reconcileAgain = new DispatcherTimer(TimeSpan.FromMilliseconds(150), DispatcherPriority.Background, (_, _) =>
         {
@@ -71,7 +71,7 @@ public sealed class ClientPanelHost
             Reconcile();
         });
         _reconcileAgain.Stop();
-        FrontWindows.OursRaised += () => Dispatcher.UIThread.Post(ScheduleReconcile);
+        FrontWindows.OursRaised += () => OnUi.Post(ScheduleReconcile);
     }
 
     /// <summary>What panel items read and act through. Set before placement starts.</summary>
@@ -155,7 +155,7 @@ public sealed class ClientPanelHost
         if (!_reconcilePosted)
         {
             _reconcilePosted = true;
-            Dispatcher.UIThread.Post(() => { _reconcilePosted = false; Reconcile(); }, DispatcherPriority.Background);
+            OnUi.Post(() => { _reconcilePosted = false; Reconcile(); }, DispatcherPriority.Background);
         }
         _reconcileAgain.Stop();
         _reconcileAgain.Start();
@@ -385,7 +385,7 @@ public sealed class ClientPanelHost
             finally
             {
                 Volatile.Write(ref _raisingClients, 0);
-                Dispatcher.UIThread.Post(ScheduleReconcile);
+                OnUi.Post(ScheduleReconcile);
             }
         });
     }

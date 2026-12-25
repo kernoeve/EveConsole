@@ -15,7 +15,7 @@ public partial class MapPaneView : UserControl
     /// <summary>The drag payload's format. In-process only: the payload is the tab's view model.</summary>
     public static readonly DataFormat<string> TabFormat = InProcessDrag.Format("EveConsole.MapTab");
 
-    private MapTabViewModel? _pressed;
+    private (MapTabViewModel Tab, PointerPressedEventArgs Press)? _pressed;
     private Point            _pressedAt;
 
     public MapPaneView()
@@ -42,7 +42,7 @@ public partial class MapPaneView : UserControl
             || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
 
         tab.Tool.SelectedTab = tab;
-        _pressed   = tab;
+        _pressed   = (tab, e);
         _pressedAt = e.GetPosition(this);
     }
 
@@ -50,7 +50,7 @@ public partial class MapPaneView : UserControl
 
     private async void OnTabMoved(object? sender, PointerEventArgs e)
     {
-        if (_pressed is not { } tab) return;
+        if (_pressed is not var (tab, press)) return;
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) { _pressed = null; return; }
 
         // A few pixels of wobble while clicking is not a drag.
@@ -61,7 +61,7 @@ public partial class MapPaneView : UserControl
         tab.Tool.IsDraggingTab = true;
         try
         {
-            await InProcessDrag.RunAsync(e, TabFormat, tab, DragDropEffects.Move);
+            await InProcessDrag.RunAsync(press, TabFormat, tab, DragDropEffects.Move);
         }
         finally
         {

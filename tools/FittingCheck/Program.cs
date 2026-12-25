@@ -6,6 +6,7 @@ using EveConsole.Api;
 using EveConsole.Data;
 using EveConsole.Services;
 using EveConsole.Services.Fitting;
+using EveConsole.Tools;
 using EveConsole.Tools.FakeEsi;
 using EveConsole.Tools.FittingCheck;
 using Microsoft.EntityFrameworkCore;
@@ -71,23 +72,18 @@ try
 
     // The tool's view model, on a UI thread of its own.
     if (Environment.GetEnvironmentVariable("FITTINGCHECK_TRACE") is { Length: > 0 }) Console.Error.WriteLine("[tool] session");
-    using (var session = Avalonia.Headless.HeadlessUnitTestSession.StartNew(typeof(Headless)))
-        {
-        var esi = world.Get<EsiClient>();
-        var fittings = new FittingsService(esi);
-        // A run that throws on the UI thread is reported, not left waiting; one that hangs ends.
-        using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(5));
-        await session.Dispatch(async () =>
-        {
-            try { await ToolChecks.RunAsync(world, fittings, esi); }
-            catch (Exception ex) { Checks.Fail("the tool checks", ex.ToString()); }
-            try { await PlacesChecks.RunAsync(world, esi); }
-            catch (Exception ex) { Checks.Fail("the places picker", ex.ToString()); }
-            try { await CargoChecks.RunAsync(world); }
-            catch (Exception ex) { Checks.Fail("a haul's cargo", ex.ToString()); }
-            return 0;
-        }, limit.Token);
-    }
+    var esi = world.Get<EsiClient>();
+    var fittings = new FittingsService(esi);
+    // A run that throws on the UI thread is reported, not left waiting; one that hangs ends.
+    await HeadlessRun.RunAsync(typeof(Headless), (TimeSpan.FromMinutes(5), async () =>
+    {
+        try { await ToolChecks.RunAsync(world, fittings, esi); }
+        catch (Exception ex) { Checks.Fail("the tool checks", ex.ToString()); }
+        try { await PlacesChecks.RunAsync(world, esi); }
+        catch (Exception ex) { Checks.Fail("the places picker", ex.ToString()); }
+        try { await CargoChecks.RunAsync(world); }
+        catch (Exception ex) { Checks.Fail("a haul's cargo", ex.ToString()); }
+    }));
 }
 catch (Exception ex)
 {

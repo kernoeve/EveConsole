@@ -7,7 +7,7 @@ using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Platform.Storage;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using EveConsole.Services;
 using EveConsole.ViewModels;
 using ReactiveUI;
@@ -46,7 +46,7 @@ public partial class EsiExplorerView : ReactiveUserControl<EsiExplorerViewModel>
         }
 
         ViewModel.WhenAnyValue(vm => vm.Columns)
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(RegenerateColumns);
 
         if (!_initialized)
@@ -148,9 +148,9 @@ public partial class EsiExplorerView : ReactiveUserControl<EsiExplorerViewModel>
 
         var valBox = new TextBox
         {
-            Watermark = DataText.HintValue,
-            Width     = 200,
-            FontSize  = 11,
+            PlaceholderText = DataText.HintValue,
+            Width           = 200,
+            FontSize        = 11,
         };
         valBox.KeyDown += OnFilterKeyDown;
 

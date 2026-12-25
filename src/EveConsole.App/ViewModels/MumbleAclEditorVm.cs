@@ -1,10 +1,10 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Services.Mumble;
 using ReactiveUI;
+using EveConsole.Services;
 
 namespace EveConsole.ViewModels;
 
@@ -167,7 +167,7 @@ public sealed class MumbleAclEditorVm : ReactiveObject, IDisposable
     private void OnAcl(MumbleAcl acl)
     {
         if (acl.Channel != _channel) return;
-        Dispatcher.UIThread.Post(() =>
+        OnUi.Post(() =>
         {
             // Only an answer to this window's own question: another window open on the same channel asks its own.
             if (!_waitingForAcl) return;
@@ -178,7 +178,7 @@ public sealed class MumbleAclEditorVm : ReactiveObject, IDisposable
 
     private void OnNames()
     {
-        Dispatcher.UIThread.Post(() =>
+        OnUi.Post(() =>
         {
             _namesArrived?.TrySetResult();
             foreach (var entry in Entries) entry.NamesKnown();
@@ -189,7 +189,7 @@ public sealed class MumbleAclEditorVm : ReactiveObject, IDisposable
 
     private void OnDenied(string why)
     {
-        Dispatcher.UIThread.Post(() =>
+        OnUi.Post(() =>
         {
             // ⚠️ Any refusal on the connection lands here, but one while this window waits is almost surely its own.
             if (!_waitingForAcl && !Busy) return;

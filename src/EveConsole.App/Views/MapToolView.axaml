@@ -49,7 +49,7 @@
                          ItemsSource="{Binding Places}"
                          SelectedItem="{Binding SelectedPlace}"
                          FilterMode="None" MinimumPrefixLength="2"
-                         Watermark="{x:Static loc:MapText.HintSystemConstellationRegion}"
+                         PlaceholderText="{x:Static loc:MapText.HintSystemConstellationRegion}"
                          ToolTip.Tip="{x:Static loc:MapText.TipMapSearch}"
                          FontSize="11" MinWidth="280" VerticalAlignment="Center">
           <AutoCompleteBox.ItemTemplate>

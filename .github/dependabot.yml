@@ -57,8 +57,8 @@ updates:
         update-types: ['version-update:semver-major']
       - dependency-name: 'Npgsql*'
         update-types: ['version-update:semver-major']
-      # Framework moves, planned and tested by hand rather than taken weekly: Avalonia 12 and
-      # ReactiveUI 28 change APIs across the whole UI, Markdig 1.x the renderer.
+      # Framework moves, planned and tested by hand rather than taken weekly: a new Avalonia or
+      # ReactiveUI major changes APIs across the whole UI, Markdig 1.x the renderer.
       - dependency-name: 'Avalonia*'
         update-types: ['version-update:semver-major']
       - dependency-name: 'ReactiveUI*'
@@ -70,9 +70,8 @@ updates:
       # only, anything larger by hand with a listen.
       - dependency-name: 'KokoroSharp*'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
-      # ⚠️ Tmds.DBus.Protocol is 0.x too: 0.95 rewrote the API KdePanels.cs talks to KDE's panels
-      # through (Connection, IMethodHandler), and the build fails. Patch updates only; moving to the
-      # new API is a change of its own, tried on KDE.
+      # ⚠️ Tmds.DBus.Protocol is 0.x too, and Avalonia uses the same copy: a version it was not built
+      # with compiles and then fails at start on Linux. It moves with Avalonia; patch updates only.
       - dependency-name: 'Tmds.DBus.Protocol'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
 

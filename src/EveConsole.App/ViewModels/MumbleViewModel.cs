@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -292,7 +291,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
         ToggleBansCommand       = ReactiveCommand.CreateFromTask(ToggleBansAsync);
 
         // Back from the server, later, in its own time. Blank means it did not say why.
-        _service.Refused += (session, why) => Dispatcher.UIThread.Post(() =>
+        _service.Refused += (session, why) => OnUi.Post(() =>
         {
             if (Session == session || EditSession == session) StatusText = why.Length > 0 ? MumbleService.PlainText(why) : MumbleText.Refused;
         });
@@ -326,11 +325,11 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
         _service.OutputVolume  = _speakerVolume / 100.0;
         _service.MicrophoneGain = _micGain / 100.0;
 
-        _service.SessionChanged += _ => { QueueRefresh(); Dispatcher.UIThread.Post(RefreshOverlay); };
-        _service.TalkersChanged += () => { QueueRefresh(); Dispatcher.UIThread.Post(RefreshOverlay); };
+        _service.SessionChanged += _ => { QueueRefresh(); OnUi.Post(RefreshOverlay); };
+        _service.TalkersChanged += () => { QueueRefresh(); OnUi.Post(RefreshOverlay); };
 
         // Someone stops being listed by time passing, and their mute can change while they are quiet.
-        _overlayTimer = new Timer(_ => Dispatcher.UIThread.Post(() =>
+        _overlayTimer = new Timer(_ => OnUi.Post(() =>
         {
             RefreshOverlay();
             if (IsAudioOpen) this.RaisePropertyChanged(nameof(MicLevelText));
@@ -364,7 +363,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
         _ = Task.Delay(TimeSpan.FromMilliseconds(100)).ContinueWith(_ =>
         {
             Interlocked.Exchange(ref _refreshQueued, 0);
-            Dispatcher.UIThread.Post(() => _ = RefreshAsync());
+            OnUi.Post(() => _ = RefreshAsync());
         }, TaskScheduler.Default);
     }
 
@@ -872,7 +871,7 @@ public sealed class MumbleViewModel : ReactiveObject, IKeyCaptureHost
         if (!ReferenceEquals(_bansFrom, client))
         {
             _bansFrom = client;
-            client.BansReceived += bans => Dispatcher.UIThread.Post(() =>
+            client.BansReceived += bans => OnUi.Post(() =>
             {
                 Bans.Clear();
                 foreach (var ban in bans.OrderBy(b => b.Name, StringComparer.CurrentCultureIgnoreCase)) Bans.Add(ban);

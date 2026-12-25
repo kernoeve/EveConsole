@@ -3,7 +3,6 @@ using Avalonia.Media.Imaging;
 using EveConsole.Services;
 using System.Reactive;
 using Avalonia.Collections;
-using Avalonia.Threading;
 using EveConsole.Services.Worklist;
 using ReactiveUI;
 using Avalonia.Media;
@@ -373,7 +372,7 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
         {
             if (_childTypeId <= 0) return;
             var line = await TypePictureAsync(_childTypeId, _childPrint == PrintKind.None ? "icon" : PrintLabel.Picture(_childPrint));
-            if (line is not null) Dispatcher.UIThread.Post(() => Icon = line);
+            if (line is not null) OnUi.Post(() => Icon = line);
             return;
         }
 
@@ -383,7 +382,7 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
                 : !string.IsNullOrEmpty(_item.IconUrl) ? await EveImageCache.GetAsync(_item.IconUrl)
                 : null;
 
-        if (bmp is not null) Dispatcher.UIThread.Post(() => Icon = bmp);
+        if (bmp is not null) OnUi.Post(() => Icon = bmp);
     }
 
     /// <summary>
@@ -2046,7 +2045,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
             var hauls  = await _haulPressure.PressuresAsync(items);
             var scale  = await _bottlenecks.ContentionScaleAsync();
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 SlotPressure.Clear();
                 foreach (var s in slots) SlotPressure.Add(new SlotPressureRowVm(s));
@@ -2209,7 +2208,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
             await SdeNames.EnsureLoadedAsync();
 
             var rows = await logistics.NeedsAsync();
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 var needRows = rows.OrderByDescending(r => r.Shortfall).ThenBy(r => r.StationName)
                                    .Select((r, i) => new StationNeedRowVm(r, i + 1) { ExpansionChanged = OnNeedExpansionChanged })
@@ -3257,7 +3256,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
                         built.Sections.Where(s => s.Error is not null).ToList());
             });
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 // What the reader had open, carried onto the rebuilt rows before anything binds
                 // to them. Rows are new objects every refresh, so a timed regeneration otherwise
@@ -3330,7 +3329,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
         }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => Status = string.Format(CommonText.ErrorWithMessage, ex.Message));
+            await OnUi.InvokeAsync(() => Status = string.Format(CommonText.ErrorWithMessage, ex.Message));
         }
         finally { IsLoading = false; }
     }

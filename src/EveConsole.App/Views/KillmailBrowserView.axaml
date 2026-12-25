@@ -31,12 +31,12 @@
               <Grid ColumnDefinitions="*,4,*" Margin="0 4 0 0">
                 <TextBox Grid.Column="0"
                          Text="{Binding FilterChar, Mode=TwoWay}"
-                         Watermark="{x:Static loc:CorpText.HintCharacter}" FontSize="11" Height="24"
+                         PlaceholderText="{x:Static loc:CorpText.HintCharacter}" FontSize="11" Height="24"
                          Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                          BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
                 <TextBox Grid.Column="2"
                          Text="{Binding FilterCorp, Mode=TwoWay}"
-                         Watermark="{x:Static loc:CorpText.HintCorp}" FontSize="11" Height="24"
+                         PlaceholderText="{x:Static loc:CorpText.HintCorp}" FontSize="11" Height="24"
                          Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                          BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
               </Grid>
@@ -67,12 +67,12 @@
           <Grid ColumnDefinitions="*,4,*,8,Auto">
             <TextBox Grid.Column="0"
                      Text="{Binding FilterShip, Mode=TwoWay}"
-                     Watermark="{x:Static loc:CorpText.HintShip}" FontSize="11" Height="22"
+                     PlaceholderText="{x:Static loc:CorpText.HintShip}" FontSize="11" Height="22"
                      Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                      BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
             <TextBox Grid.Column="2"
                      Text="{Binding FilterSystem, Mode=TwoWay}"
-                     Watermark="{x:Static loc:CorpText.HintSystemRegion}" FontSize="11" Height="22"
+                     PlaceholderText="{x:Static loc:CorpText.HintSystemRegion}" FontSize="11" Height="22"
                      Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                      BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
             <Button Grid.Column="4"

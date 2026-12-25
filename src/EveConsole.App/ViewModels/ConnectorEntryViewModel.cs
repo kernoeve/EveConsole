@@ -324,7 +324,7 @@ public class ConnectorEntryViewModel : ReactiveObject
         {
             // The code arrives before the browser opens, so it is on screen when the page asks about it.
             var result = await _connector.ConnectAsync(Id, Url,
-                code => Avalonia.Threading.Dispatcher.UIThread.Post(() => Status = string.Format(SettingsText.ConnectorConfirmCode, code)),
+                code => OnUi.Post(() => Status = string.Format(SettingsText.ConnectorConfirmCode, code)),
                 cts.Token);
             IsConnecting = false;
             await _reload();

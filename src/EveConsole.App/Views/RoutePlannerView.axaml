@@ -85,7 +85,7 @@
             <AutoCompleteBox Text="{Binding FromText}" ItemsSource="{Binding FromPlaces}" SelectedItem="{Binding From}"
                              FilterMode="None" MinimumPrefixLength="2" FontSize="11"
                              ItemTemplate="{StaticResource PlaceItem}"
-                             Watermark="{x:Static loc:MapText.HintRouteSystem}" />
+                             PlaceholderText="{x:Static loc:MapText.HintRouteSystem}" />
             <Button Grid.Column="1" Classes="tool" Margin="6 0 0 0" Padding="8 4"
                     Content="{x:Static loc:MapText.RouteFromHere}" ToolTip.Tip="{x:Static loc:MapText.TipRouteFromHere}"
                     Command="{Binding FromHereCommand}" IsEnabled="{Binding CanStartHere}" />
@@ -103,7 +103,7 @@
           <AutoCompleteBox Text="{Binding ToText}" ItemsSource="{Binding ToPlaces}" SelectedItem="{Binding To}"
                            FilterMode="None" MinimumPrefixLength="2" FontSize="11"
                            ItemTemplate="{StaticResource PlaceItem}"
-                           Watermark="{x:Static loc:MapText.HintRouteSystem}" />
+                           PlaceholderText="{x:Static loc:MapText.HintRouteSystem}" />
         </StackPanel>
 
         <StackPanel Spacing="2">
@@ -136,7 +136,7 @@
               <AutoCompleteBox Text="{Binding AvoidText}" ItemsSource="{Binding AvoidPlaces}" SelectedItem="{Binding AvoidPick}"
                                FilterMode="None" MinimumPrefixLength="2" FontSize="11"
                                ItemTemplate="{StaticResource PlaceItem}"
-                               Watermark="{x:Static loc:MapText.HintAvoidAdd}" />
+                               PlaceholderText="{x:Static loc:MapText.HintAvoidAdd}" />
               <ItemsControl ItemsSource="{Binding Avoid}">
                 <ItemsControl.ItemTemplate>
                   <DataTemplate x:DataType="vm:AvoidRowVm">

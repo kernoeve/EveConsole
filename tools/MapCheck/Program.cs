@@ -5,6 +5,7 @@ using EveConsole;
 using EveConsole.Data;
 using EveConsole.Services;
 using EveConsole.Tools.MapCheck;
+using EveConsole.Tools;
 using EveConsole.Tools.FakeEsi;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -69,11 +70,9 @@ try
     await ScreenChecks.SeedAsync(world);
     var screens = ScreenChecks.Resolve(world);
     await TradeChecks.SeedAsync(world);
-    using (var session = Avalonia.Headless.HeadlessUnitTestSession.StartNew(typeof(Headless)))
-    {
-        // A run that throws on the UI thread is reported, not left waiting; one that hangs ends.
-        using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(3));
-        await session.Dispatch(async () =>
+    // A run that throws on the UI thread is reported, not left waiting; one that hangs ends.
+    await HeadlessRun.RunAsync(typeof(Headless),
+        (TimeSpan.FromMinutes(3), async () =>
         {
             EveConsole.ViewModels.MapToolViewModel? tool = null;
             try
@@ -86,11 +85,8 @@ try
             }
             catch (Exception ex) { Checks.Fail("the tab checks", ex.ToString()); }
             finally { tool?.Dispose(); }
-            return 0;
-        }, limit.Token);
-
-        using var screensLimit = new CancellationTokenSource(TimeSpan.FromMinutes(4));
-        await session.Dispatch(async () =>
+        }),
+        (TimeSpan.FromMinutes(4), async () =>
         {
             try { await MapToolChecks.RunAsync(parts); }
             catch (Exception ex) { Checks.Fail("the map tool checks", ex.ToString()); }
@@ -98,9 +94,7 @@ try
             catch (Exception ex) { Checks.Fail("the structure screens", ex.ToString()); }
             try { await TradeChecks.RunAsync(); }
             catch (Exception ex) { Checks.Fail("trade opportunities", ex.ToString()); }
-            return 0;
-        }, screensLimit.Token);
-    }
+        }));
 
     // What the app logged along the way: each one a scenario's own doing, or a fault to look at.
     await Task.Delay(500);   // the logger writes on a task of its own

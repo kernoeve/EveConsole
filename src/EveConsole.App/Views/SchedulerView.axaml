@@ -148,7 +148,7 @@
               <Grid ColumnDefinitions="*,Auto">
                 <StackPanel Grid.Column="0" Margin="0 0 12 0">
                   <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.NameLabel}" />
-                  <TextBox Text="{Binding Name}" Watermark="{x:Static loc:AlarmsText.HintWhatDoesThisTaskDo}" />
+                  <TextBox Text="{Binding Name}" PlaceholderText="{x:Static loc:AlarmsText.HintWhatDoesThisTaskDo}" />
                 </StackPanel>
                 <CheckBox Grid.Column="1" IsChecked="{Binding Enabled}" Content="{x:Static loc:AlarmsText.Enabled}"
                           VerticalAlignment="Bottom" Margin="0 0 0 5" />
@@ -236,7 +236,7 @@
                      the one control whose meaning changes with it. -->
                 <StackPanel Width="125" IsVisible="{Binding HasClock}">
                   <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.AtHhMmEveLabel}" />
-                  <TextBox Text="{Binding TimeOfDay}" Watermark="00:01" />
+                  <TextBox Text="{Binding TimeOfDay}" PlaceholderText="00:01" />
                 </StackPanel>
 
                 <CheckBox IsVisible="{Binding CanSkipIfMissed}" IsChecked="{Binding SkipIfMissed}"
@@ -327,7 +327,7 @@
                               <!-- Static text -->
                               <TextBox IsVisible="{Binding IsText}" Text="{Binding Text}"
                                        AcceptsReturn="True" TextWrapping="Wrap" MinHeight="70"
-                                       Watermark="{x:Static loc:AlarmsText.HintWhatToSaySlack}" />
+                                       PlaceholderText="{x:Static loc:AlarmsText.HintWhatToSaySlack}" />
 
                               <!-- Text on Slack: optionally in a box, and then optionally with a picture. -->
                               <StackPanel IsVisible="{Binding IsText}" Spacing="4">
@@ -398,7 +398,7 @@
                                 <Grid ColumnDefinitions="*,12,*">
                                   <StackPanel Grid.Column="0">
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.SectionTitleLabel}" />
-                                    <TextBox Text="{Binding SectionTitle}" Watermark="{x:Static loc:AlarmsText.HeadingParkCompare}" />
+                                    <TextBox Text="{Binding SectionTitle}" PlaceholderText="{x:Static loc:AlarmsText.HeadingParkCompare}" />
                                   </StackPanel>
                                   <StackPanel Grid.Column="2">
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.SectionParksLabel}" />
@@ -443,7 +443,7 @@
                                 <Grid ColumnDefinitions="*,12,*">
                                   <StackPanel Grid.Column="0">
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.SectionTitleLabel}" />
-                                    <TextBox Text="{Binding SectionTitle}" Watermark="{x:Static loc:AlarmsText.HeadingSystemIndex}" />
+                                    <TextBox Text="{Binding SectionTitle}" PlaceholderText="{x:Static loc:AlarmsText.HeadingSystemIndex}" />
                                   </StackPanel>
                                   <StackPanel Grid.Column="2">
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.SectionPostLabel}" />
@@ -452,7 +452,7 @@
                                 </Grid>
                                 <StackPanel Spacing="3">
                                   <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.SectionSystemsLabel}" />
-                                  <TextBox Text="{Binding IndexSearchText}" Watermark="{x:Static loc:IndustryText.IndexSearchHint}" />
+                                  <TextBox Text="{Binding IndexSearchText}" PlaceholderText="{x:Static loc:IndustryText.IndexSearchHint}" />
                                   <Border IsVisible="{Binding ShowIndexResults}" MaxHeight="180"
                                           Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                                           BorderThickness="1" CornerRadius="3">
@@ -483,15 +483,15 @@
                                 <Grid ColumnDefinitions="*,12,*,12,*">
                                   <StackPanel Grid.Column="0">
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.IndexEmojiBest}" />
-                                    <TextBox Text="{Binding IndexBestEmoji}" Watermark=":large_green_circle:" />
+                                    <TextBox Text="{Binding IndexBestEmoji}" PlaceholderText=":large_green_circle:" />
                                   </StackPanel>
                                   <StackPanel Grid.Column="2">
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.IndexEmojiUp}" />
-                                    <TextBox Text="{Binding IndexUpEmoji}" Watermark=":small_red_triangle:" />
+                                    <TextBox Text="{Binding IndexUpEmoji}" PlaceholderText=":small_red_triangle:" />
                                   </StackPanel>
                                   <StackPanel Grid.Column="4">
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.IndexEmojiDown}" />
-                                    <TextBox Text="{Binding IndexDownEmoji}" Watermark=":small_red_triangle_down:" />
+                                    <TextBox Text="{Binding IndexDownEmoji}" PlaceholderText=":small_red_triangle_down:" />
                                   </StackPanel>
                                 </Grid>
                                 <TextBlock Classes="hint" Text="{x:Static loc:AlarmsText.IndexEmojiNote}" />
@@ -552,7 +552,7 @@
                                   <StackPanel Grid.Column="0">
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.SectionTitleLabel}" />
                                     <TextBox Text="{Binding SectionTitle}"
-                                             Watermark="{x:Static loc:AlarmsText.HintNoTitle}" />
+                                             PlaceholderText="{x:Static loc:AlarmsText.HintNoTitle}" />
                                   </StackPanel>
                                   <CheckBox Grid.Column="2" IsChecked="{Binding ShowHeaders}"
                                             Content="{x:Static loc:AlarmsText.ColumnHeaders}"
@@ -633,22 +633,22 @@
                                   <StackPanel>
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.OppsMinIskVolLabel}" />
                                     <TextBox Text="{Binding OppsMinIskVol}" Width="110"
-                                             Watermark="{x:Static loc:IndustryText.HintNoFilter}" />
+                                             PlaceholderText="{x:Static loc:IndustryText.HintNoFilter}" />
                                   </StackPanel>
                                   <StackPanel>
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.OppsMinUnitVolLabel}" />
                                     <TextBox Text="{Binding OppsMinUnitVol}" Width="110"
-                                             Watermark="{x:Static loc:IndustryText.HintNoFilter}" />
+                                             PlaceholderText="{x:Static loc:IndustryText.HintNoFilter}" />
                                   </StackPanel>
                                   <StackPanel>
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.OppsMinMarginLabel}" ToolTip.Tip="{x:Static loc:IndustryText.TipMinMargin}" />
                                     <TextBox Text="{Binding OppsMinMargin}" Width="90"
-                                             Watermark="{x:Static loc:IndustryText.HintNoFilter}" />
+                                             PlaceholderText="{x:Static loc:IndustryText.HintNoFilter}" />
                                   </StackPanel>
                                   <StackPanel>
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.OppsMinMargin30dLabel}" ToolTip.Tip="{x:Static loc:IndustryText.TipMinMargin30d}" />
                                     <TextBox Text="{Binding OppsMinMargin30d}" Width="90"
-                                             Watermark="{x:Static loc:IndustryText.HintNoFilter}" />
+                                             PlaceholderText="{x:Static loc:IndustryText.HintNoFilter}" />
                                   </StackPanel>
                                   <StackPanel>
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.OppsMetaGroupsLabel}"
@@ -726,7 +726,7 @@
                                   <StackPanel Grid.Column="0">
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.SectionTitleLabel}" />
                                     <TextBox Text="{Binding SectionTitle}"
-                                             Watermark="{x:Static loc:AlarmsText.HintNoTitle}" />
+                                             PlaceholderText="{x:Static loc:AlarmsText.HintNoTitle}" />
                                   </StackPanel>
                                   <CheckBox Grid.Column="2" IsChecked="{Binding ShowHeaders}"
                                             Content="{x:Static loc:AlarmsText.ColumnHeaders}"
@@ -744,7 +744,7 @@
                                           <TextBlock Grid.Column="0" Text="{Binding Name}" VerticalAlignment="Center"
                                                      FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
                                                      TextTrimming="CharacterEllipsis" Margin="2 0 8 0" />
-                                          <TextBox Grid.Column="1" Text="{Binding Header}" Watermark="{Binding Name}"
+                                          <TextBox Grid.Column="1" Text="{Binding Header}" PlaceholderText="{Binding Name}"
                                                    ToolTip.Tip="{x:Static loc:AlarmsText.TipColumnHeader}" />
                                           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4" Margin="6 0 0 0"
                                                       IsVisible="{Binding CanMove}">
@@ -784,7 +784,7 @@
                                   <StackPanel Grid.Column="4">
                                     <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.RowLimitLabel}" />
                                     <TextBox Text="{Binding OppsRowLimit}"
-                                             Watermark="{x:Static loc:AlarmsText.HintAllRows}" />
+                                             PlaceholderText="{x:Static loc:AlarmsText.HintAllRows}" />
                                   </StackPanel>
                                 </Grid>
 
@@ -835,13 +835,13 @@
               <StackPanel MaxWidth="820" HorizontalAlignment="Left">
                 <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.HeadlineLabel}" />
                 <TextBox Text="{Binding AlertTitle}"
-                         Watermark="{x:Static loc:AlarmsText.HintLeaveEmptyToUse}" />
+                         PlaceholderText="{x:Static loc:AlarmsText.HintLeaveEmptyToUse}" />
               </StackPanel>
 
               <StackPanel MaxWidth="820" HorizontalAlignment="Left">
                 <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.TextLabel}" />
                 <TextBox Text="{Binding AlertText}" AcceptsReturn="True" TextWrapping="Wrap"
-                         MinHeight="170" Watermark="{x:Static loc:AlarmsText.HintWhatTheAlertShouldSay}" />
+                         MinHeight="170" PlaceholderText="{x:Static loc:AlarmsText.HintWhatTheAlertShouldSay}" />
               </StackPanel>
 
               <TextBlock Classes="hint" MaxWidth="820" HorizontalAlignment="Left"

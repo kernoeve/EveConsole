@@ -14,6 +14,8 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
+EveConsole.Services.ReactiveStart.Ensure();   // no window here to do it
+
 // ─────────────────────────────────────────────────────────────────────────────
 //  Linked characters check
 //

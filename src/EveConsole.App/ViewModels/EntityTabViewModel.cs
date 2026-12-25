@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using EveConsole.Services;
 using ReactiveUI;
 using EveConsole.Localization;
@@ -70,10 +69,10 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
             if (hits.Count >= EntityBrowserService.MaxMatches)
             {
                 var total = await _service.CountMatchesAsync(Kind, text ?? "", ct);
-                await Dispatcher.UIThread.InvokeAsync(() =>
+                await OnUi.InvokeAsync(() =>
                     SearchNote = string.Format(CorpText.EntitySearchTruncated, hits.Count, total));
             }
-            else await Dispatcher.UIThread.InvokeAsync(() => SearchNote = "");
+            else await OnUi.InvokeAsync(() => SearchNote = "");
 
             return hits.Cast<object>().ToList();
         };
@@ -269,7 +268,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
             var rows    = await _service.NpcCorpStationsAsync(id, ct);
             var militia = rows.Count == 0 ? await _service.MilitiaFactionAsync(id, ct) : null;
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 Stations.Clear();
                 foreach (var r in rows) Stations.Add(r);
@@ -299,7 +298,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         try
         {
             var rows = await load();
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 target.Clear();
                 foreach (var r in rows) target.Add(r);
@@ -323,7 +322,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         {
             if (!await _service.IsNpcCorpAsync(id, ct))
             {
-                await Dispatcher.UIThread.InvokeAsync(() =>
+                await OnUi.InvokeAsync(() =>
                     { Sells.Clear(); Buys.Clear(); HasOrders = false; });
                 return;
             }
@@ -332,7 +331,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
             var (covered, total) = await _service.NpcCorpOrderCoverageAsync(id, ct);
             if (ct.IsCancellationRequested) return;
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 Sells.Clear();
                 Buys.Clear();
@@ -440,7 +439,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
     {
         if (_activity is null) return;
         var (from, thru) = ActivityRange();
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             ContractsStatus = CorpText.Loading;
             TradesStatus    = CorpText.Loading;
@@ -462,7 +461,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         try
         {
             var rows = await Task.Run(load, ct);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (ct.IsCancellationRequested) return;
                 target.Clear();
@@ -473,7 +472,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => setStatus(string.Format(CommonText.ErrorWithMessage, ex.Message)));
+            await OnUi.InvokeAsync(() => setStatus(string.Format(CommonText.ErrorWithMessage, ex.Message)));
         }
     }
 
@@ -483,7 +482,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         try
         {
             var months = await Task.Run(() => _activity.TaxesAsync(id, ct), ct);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (ct.IsCancellationRequested) return;
                 Taxes.Clear();
@@ -497,7 +496,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 HasTaxes    = true;
                 TaxesStatus = string.Format(CommonText.ErrorWithMessage, ex.Message);
@@ -534,7 +533,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         try
         {
             var s = await Task.Run(() => _activity.StintSummaryAsync(id, row.LinkId, row.Start, row.End, ct), ct);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (ct.IsCancellationRequested || !ReferenceEquals(_selectedHistory, row)) return;
                 Stint       = new EntityStintSummaryVm(row, s);
@@ -544,7 +543,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => StintStatus = string.Format(CommonText.ErrorWithMessage, ex.Message));
+            await OnUi.InvokeAsync(() => StintStatus = string.Format(CommonText.ErrorWithMessage, ex.Message));
         }
     }
 
@@ -570,7 +569,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
 
             var shown = EntityBrowserService.ShownName(Kind, id, detail.Name);
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 _loadedId = id;
 
@@ -642,7 +641,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => Status = string.Format(CommonText.ErrorWithMessage, ex.Message));
+            await OnUi.InvokeAsync(() => Status = string.Format(CommonText.ErrorWithMessage, ex.Message));
         }
     }
 
@@ -658,7 +657,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
             var (facts, description, esiName) = await _service.EnrichAsync(Kind, id, ct);
             if (ct.IsCancellationRequested) return;
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (ct.IsCancellationRequested) return;
 
@@ -724,7 +723,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
                 EntityKind.Station  => await _service.StationAgentsAsync(id, ct),
                 _                   => await _service.FactionCorpsAsync(id, ct),
             };
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (ct.IsCancellationRequested) return;
                 Members.Clear();
@@ -752,7 +751,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
             var rows = Kind is EntityKind.Pilot
                 ? await _service.CharacterCorpHistoryAsync(id, ct)
                 : await _service.CorpAllianceHistoryAsync(id, ct);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (ct.IsCancellationRequested) return;
                 History.Clear();
@@ -774,7 +773,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
             var bytes = await _http.GetByteArrayAsync(url, ct);
             using var ms = new MemoryStream(bytes);
             var bmp = new Bitmap(ms);
-            await Dispatcher.UIThread.InvokeAsync(() => { if (!ct.IsCancellationRequested) set(bmp); });
+            await OnUi.InvokeAsync(() => { if (!ct.IsCancellationRequested) set(bmp); });
         }
         catch { /* decoration */ }
     }
@@ -786,7 +785,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
             var bytes = await _http.GetByteArrayAsync(url, ct);
             using var ms = new MemoryStream(bytes);
             var bmp = new Bitmap(ms);
-            await Dispatcher.UIThread.InvokeAsync(() => { if (!ct.IsCancellationRequested) Image = bmp; });
+            await OnUi.InvokeAsync(() => { if (!ct.IsCancellationRequested) Image = bmp; });
         }
         catch { /* portraits are decoration — a missing one is not worth reporting */ }
     }
@@ -798,7 +797,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
             var page = await _killmails.GetListAsync(0, EntityBrowserService.MaxDetailRows,
                 entityKind: Kind, entityId: id, ct: ct);
             var rows = page.Rows.Select(r => new KillmailListRowVm(r)).ToList();
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 // ⚠️ Nor once a zKillboard page is on screen: that list is complete back to its
                 // oldest kill, and this one is only what happened to be stored.
@@ -848,7 +847,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         try
         {
             var answer = await Task.Run(() => _killmails.ZkbStatsAsync(Kind, id, ct), ct);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (ct.IsCancellationRequested || _loadedId != id) return;
                 if (answer.Problem is { } problem)
@@ -868,7 +867,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (_loadedId == id) ZkbStatsStatus = string.Format(CorpText.ZkbStatsFailed, ex.Message);
             });
@@ -983,7 +982,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
             }, ct);
             if (ct.IsCancellationRequested) return;
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (ct.IsCancellationRequested || _loadedId != id || _zkbFor != id) return;
 
@@ -1033,7 +1032,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (_loadedId != id) return;
                 KillsStatus       = string.Format(CorpText.KillsPageFailed, ex.Message);
@@ -1043,7 +1042,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         }
         finally
         {
-            await Dispatcher.UIThread.InvokeAsync(() => { if (_zkbBusyFor == id) _zkbBusyFor = 0; });
+            await OnUi.InvokeAsync(() => { if (_zkbBusyFor == id) _zkbBusyFor = 0; });
         }
     }
 
@@ -1051,12 +1050,12 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
     {
         try
         {
-            await Dispatcher.UIThread.InvokeAsync(() => { LastSeenText = ""; _lastSeenSystemId = 0; });
+            await OnUi.InvokeAsync(() => { LastSeenText = ""; _lastSeenSystemId = 0; });
             var seen = await _service.LastSeenAsync(id, ct);
             if (seen is { } s && !ct.IsCancellationRequested)
             {
                 var line = LastSeenLine(s.Row, s.System, AppClock.UtcNow);
-                await Dispatcher.UIThread.InvokeAsync(() =>
+                await OnUi.InvokeAsync(() =>
                 {
                     if (ct.IsCancellationRequested) return;
                     LastSeenText = line;
@@ -1065,7 +1064,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
             }
 
             var rows = await _service.IntelAsync(id, ct);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (ct.IsCancellationRequested) return;
                 Intel.Clear();

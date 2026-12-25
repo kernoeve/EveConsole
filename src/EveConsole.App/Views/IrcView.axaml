@@ -62,7 +62,7 @@
           <TextBlock Classes="label" Text="{x:Static loc:JabberText.LabelName}" />
           <TextBox Text="{Binding EditName}" />
           <TextBlock Classes="label" Text="{x:Static loc:IrcText.LabelHost}" />
-          <TextBox Text="{Binding EditHost}" Watermark="irc.example.org" />
+          <TextBox Text="{Binding EditHost}" PlaceholderText="irc.example.org" />
           <TextBlock Classes="label" Text="{x:Static loc:JabberText.LabelPort}" />
           <NumericUpDown Value="{Binding EditPort}" Minimum="1" Maximum="65535" Increment="1" FormatString="0" Width="130" HorizontalAlignment="Left" />
           <CheckBox IsChecked="{Binding EditTls}" Content="{x:Static loc:IrcText.LabelTls}" Margin="0 8 0 0" />
@@ -99,7 +99,7 @@
               <TextBlock Classes="label" Text="{x:Static loc:IrcText.LabelRealName}" />
               <TextBox Text="{Binding EditReal}" />
               <TextBlock Classes="label" Text="{x:Static loc:IrcText.LabelOnConnect}" />
-              <TextBox Text="{Binding EditOnConnect}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" Watermark="/msg NickServ ..." />
+              <TextBox Text="{Binding EditOnConnect}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" PlaceholderText="/msg NickServ ..." />
               <TextBlock Classes="note" Text="{x:Static loc:IrcText.OnConnectNote}" />
             </StackPanel>
           </Expander>
@@ -137,7 +137,7 @@
           <StackPanel IsVisible="{Binding IsConnected}" Spacing="6">
             <TextBlock Classes="label" Text="{x:Static loc:IrcText.LabelAway}" />
             <StackPanel Orientation="Horizontal" Spacing="8">
-              <TextBox Text="{Binding AwayMessage}" Watermark="{x:Static loc:IrcText.AwayHint}" MaxLength="300" Width="320" />
+              <TextBox Text="{Binding AwayMessage}" PlaceholderText="{x:Static loc:IrcText.AwayHint}" MaxLength="300" Width="320" />
               <Button Content="{x:Static loc:IrcText.SetAway}" Command="{Binding SetAwayCommand}" />
               <Button Content="{x:Static loc:IrcText.SetBack}" Command="{Binding SetBackCommand}" />
             </StackPanel>
@@ -154,7 +154,7 @@
           <Grid ColumnDefinitions="Auto,*">
             <views:AvatarView Of="{Binding MyPicture}" Size="48" VerticalAlignment="Top" Margin="0 2 12 0" />
             <StackPanel Grid.Column="1" Spacing="6">
-              <TextBox Text="{Binding PictureLink}" Watermark="{x:Static loc:IrcText.PictureHint}" MaxLength="400" Width="420" HorizontalAlignment="Left" />
+              <TextBox Text="{Binding PictureLink}" PlaceholderText="{x:Static loc:IrcText.PictureHint}" MaxLength="400" Width="420" HorizontalAlignment="Left" />
               <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding HasPortraits}">
                 <TextBlock Text="{x:Static loc:IrcText.PictureUseEve}" FontSize="12" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
                 <ComboBox ItemsSource="{Binding Portraits}" SelectedItem="{Binding Portrait}" MinWidth="200" FontSize="12">

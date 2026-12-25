@@ -70,7 +70,7 @@ public class MapStatsSettingsViewModel : ReactiveObject
                     if (v) { await _eveScout.PollOnceAsync(); await _eveScout.PollStormsAsync(); }
                     else   await _eveScout.ClearAsync();
                 }
-                catch (Exception ex) { Avalonia.Threading.Dispatcher.UIThread.Post(() => Status = string.Format(CommonText.ErrorWithMessage, ex.Message)); }
+                catch (Exception ex) { OnUi.Post(() => Status = string.Format(CommonText.ErrorWithMessage, ex.Message)); }
             });
         });
         this.WhenAnyValue(x => x.BackfillDays).Skip(1).Subscribe(v =>

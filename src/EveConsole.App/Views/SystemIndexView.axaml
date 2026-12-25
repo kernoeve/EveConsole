@@ -41,7 +41,7 @@
       <StackPanel Orientation="Horizontal" Spacing="8">
         <TextBlock Classes="flabel" Text="{x:Static loc:IndustryText.IndexAddSystem}" />
         <TextBox Text="{Binding SearchText}" Width="240" FontSize="12"
-                 Watermark="{x:Static loc:IndustryText.IndexSearchHint}" />
+                 PlaceholderText="{x:Static loc:IndustryText.IndexSearchHint}" />
       </StackPanel>
       <Button Content="{x:Static loc:IndustryText.IndexRefresh}" Command="{Binding RefreshCommand}"
               Padding="12 4" FontSize="12" />

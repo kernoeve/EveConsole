@@ -237,7 +237,7 @@
           <TextBlock Text="{Binding TotalsText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
 
           <TextBox Text="{Binding PasteText}" AcceptsReturn="True" TextWrapping="NoWrap" Height="90" FontSize="11"
-                   Watermark="{x:Static loc:MarketText.CourierCargoPasteHint}" />
+                   PlaceholderText="{x:Static loc:MarketText.CourierCargoPasteHint}" />
           <StackPanel Orientation="Horizontal" Spacing="8">
             <Button Content="{x:Static loc:MarketText.CourierCargoAdd}" Command="{Binding AddPastedAsync}"
                     FontSize="11" Padding="10 3" ToolTip.Tip="{x:Static loc:MarketText.TipCourierCargoAdd}" />

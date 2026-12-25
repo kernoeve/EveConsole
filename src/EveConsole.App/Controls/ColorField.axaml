@@ -10,7 +10,7 @@
          a seven-character hex value needs, so every one of them showed a truncated colour. The
          floor keeps the value readable however the dialog is squeezed. -->
     <TextBox x:Name="HexBox" Grid.Column="0" MinWidth="92"
-             Watermark="{x:Static loc:CommonText.HintRrggbb}"
+             PlaceholderText="{x:Static loc:CommonText.HintRrggbb}"
              Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
              CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
              FontSize="12" Padding="8 5" />

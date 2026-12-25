@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Intel;
@@ -77,7 +76,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
         this.WhenAnyValue(x => x.AvoidText).Skip(1).Throttle(TimeSpan.FromMilliseconds(180))
             .SelectMany(t => Observable.FromAsync(() => SuggestAsync(t, AvoidPlaces))).Subscribe();
         this.WhenAnyValue(x => x.AvoidPick).Where(p => p is not null)
-            .Subscribe(_ => Dispatcher.UIThread.Post(AddAvoid));
+            .Subscribe(_ => OnUi.Post(AddAvoid));
 
         RouteAvoidList.Changed += OnAvoidChanged;
         _ = ShowAvoidAsync();
@@ -90,7 +89,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
 
     private readonly IDisposable _characterRefresh;
 
-    private void OnAvoidChanged() => Dispatcher.UIThread.Post(() => _ = ShowAvoidAsync());
+    private void OnAvoidChanged() => OnUi.Post(() => _ = ShowAvoidAsync());
 
     /// <summary>Closed: the refresh stops and the avoid list is no longer followed. The map tool
     /// takes the route off the maps.</summary>
@@ -129,7 +128,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
                            .Select(c => new RouteCharacter(c.Id, c.Name, c.AllianceId, c.SystemId, c.System, c.Online))
                            .OrderByDescending(c => c.Online).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)
                            .ToList();
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 // ⚠️ Changed entry by entry, never cleared and refilled: a ComboBox whose list is
                 // emptied loses its selection. Unchanged — the usual case every 30 s — touches nothing.
@@ -197,7 +196,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
         try
         {
             var found = (await _map.SearchPlacesAsync(text, shownNames: true)).Where(p => p.IsSystem).ToList();
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 into.Clear();
                 foreach (var p in found) into.Add(p);
@@ -275,7 +274,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
             }
             catch { /* the list shows what it can */ }
         }
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             Avoid.Clear();
             foreach (var r in rows.OrderBy(r => r.Label, StringComparer.CurrentCultureIgnoreCase)) Avoid.Add(r);
@@ -400,14 +399,14 @@ public sealed class RouteTabViewModel : MapTabViewModel
             try
             {
                 var marks = IntelMapView.Route(snapshot, systems, characterId, AppClock.UtcNow);
-                Dispatcher.UIThread.Post(() =>
+                OnUi.Post(() =>
                 {
                     // A route planned again meanwhile has rows of its own.
                     if (!ReferenceEquals(_plan, plan)) return;
                     foreach (var row in Steps) row.ApplyIntel(marks.GetValueOrDefault(row.Step.SystemId), snapshot.At);
                 });
             }
-            catch (Exception ex) { Dispatcher.UIThread.Post(() => Message = string.Format(CommonText.ErrorWithMessage, ex.Message)); }
+            catch (Exception ex) { OnUi.Post(() => Message = string.Format(CommonText.ErrorWithMessage, ex.Message)); }
             finally { Volatile.Write(ref _intelBusy, 0); }
         });
     }

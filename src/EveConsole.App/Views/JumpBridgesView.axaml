@@ -119,7 +119,7 @@
         <TextBlock Classes="flabel" Text="{x:Static loc:MapText.AddBridgeLabel}" />
         <AutoCompleteBox Text="{Binding FromText}" ItemsSource="{Binding FromPlaces}" SelectedItem="{Binding From}"
                          FilterMode="None" MinimumPrefixLength="2" FontSize="11"
-                         Watermark="{x:Static loc:MapText.HintBridgeFrom}">          <AutoCompleteBox.ItemTemplate>
+                         PlaceholderText="{x:Static loc:MapText.HintBridgeFrom}">          <AutoCompleteBox.ItemTemplate>
             <DataTemplate x:DataType="svc:PlaceMatch">
               <!-- The region beside the system, as every system picker shows it. -->
               <StackPanel Orientation="Horizontal" Spacing="8">
@@ -132,7 +132,7 @@
         </AutoCompleteBox>
         <AutoCompleteBox Text="{Binding ToText}" ItemsSource="{Binding ToPlaces}" SelectedItem="{Binding To}"
                          FilterMode="None" MinimumPrefixLength="2" FontSize="11"
-                         Watermark="{x:Static loc:MapText.HintBridgeTo}">          <AutoCompleteBox.ItemTemplate>
+                         PlaceholderText="{x:Static loc:MapText.HintBridgeTo}">          <AutoCompleteBox.ItemTemplate>
             <DataTemplate x:DataType="svc:PlaceMatch">
               <!-- The region beside the system, as every system picker shows it. -->
               <StackPanel Orientation="Horizontal" Spacing="8">
@@ -143,7 +143,7 @@
             </DataTemplate>
           </AutoCompleteBox.ItemTemplate>
         </AutoCompleteBox>
-        <TextBox Text="{Binding Note}" FontSize="11" Watermark="{x:Static loc:MapText.HintBridgeNote}" />
+        <TextBox Text="{Binding Note}" FontSize="11" PlaceholderText="{x:Static loc:MapText.HintBridgeNote}" />
         <Button Classes="action" Content="{x:Static loc:MapText.AddBridge}" Command="{Binding AddCommand}"
                 HorizontalAlignment="Left" />
 
@@ -151,7 +151,7 @@
 
         <TextBlock Classes="flabel" Text="{x:Static loc:MapText.PasteBridgesLabel}" />
         <TextBox Text="{Binding PasteText}" AcceptsReturn="True" TextWrapping="NoWrap" Height="160" FontSize="11"
-                 Watermark="{x:Static loc:MapText.HintPasteBridges}" />
+                 PlaceholderText="{x:Static loc:MapText.HintPasteBridges}" />
         <Button Classes="action" Content="{x:Static loc:MapText.ImportBridges}" Command="{Binding ImportCommand}"
                 HorizontalAlignment="Left" />
 

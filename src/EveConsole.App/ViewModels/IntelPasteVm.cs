@@ -243,7 +243,7 @@ public sealed class IntelPasteVm : ReactiveObject
         try
         {
             var found = (await _map.SearchPlacesAsync(text, shownNames: true)).Where(p => p.IsSystem).ToList();
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 OtherPlaces.Clear();
                 foreach (var p in found) OtherPlaces.Add(p);

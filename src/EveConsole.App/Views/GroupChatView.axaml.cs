@@ -101,7 +101,7 @@ public partial class GroupChatView : UserControl
     private void OnWindowActivated(object? sender, EventArgs e) { if (_vm is not null) _vm.IsBeingLookedAt = true; }
     private void OnWindowDeactivated(object? sender, EventArgs e) { if (_vm is not null) _vm.IsBeingLookedAt = false; }
 
-    private void ScrollToEnd() => Dispatcher.UIThread.Post(() =>
+    private void ScrollToEnd() => OnUi.Post(() =>
     {
         if (_vm is { Lines.Count: > 0 } vm) LineList.ScrollIntoView(vm.Lines[^1]);
     }, DispatcherPriority.Background);

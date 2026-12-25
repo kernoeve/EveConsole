@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
-using Avalonia.Threading;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
@@ -380,7 +379,7 @@ public class WorklistInvRulesViewModel : ReactiveObject
                 AltFor))
             .ToList();
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             // Groups first, always. The rows carry a group each and the grid's combo boxes bind
             // their ItemsSource to this collection — realise a row against an empty one and the

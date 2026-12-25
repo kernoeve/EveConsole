@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using EveConsole.ViewModels;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -41,7 +42,7 @@ public partial class MumbleOverlayWindow : Window
 
     private MumbleViewModel? _listening;
 
-    private void FitToContent() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+    private void FitToContent() => OnUi.Post(() =>
     {
         SizeToContent = SizeToContent.Manual;
         ClearValue(WidthProperty);

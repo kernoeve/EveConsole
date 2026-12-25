@@ -3,7 +3,6 @@ using System.Collections.ObjectModel;
 using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
@@ -483,7 +482,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
 
         this.WhenAnyValue(x => x.SearchText, x => x.KindFilter, x => x.FitsOnly)
             .Throttle(TimeSpan.FromMilliseconds(150))
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(__ => _ = RunSearchAsync());
     }
 
@@ -1660,7 +1659,7 @@ public class FitTabViewModel : ReactiveObject
         row.RemoveCommand = ReactiveCommand.Create(() => { Cargo.Remove(row); ScheduleRecalc(); });
         row.WhenAnyValue(r => r.Quantity).Skip(1).Subscribe(_ => ScheduleRecalc());
         Cargo.Add(row);
-        _ = Task.Run(async () => { var b = await TypeIcons.GetAsync(typeId); Dispatcher.UIThread.Post(() => row.Icon = b); }, CancellationToken.None);
+        _ = Task.Run(async () => { var b = await TypeIcons.GetAsync(typeId); OnUi.Post(() => row.Icon = b); }, CancellationToken.None);
     }
 
     private FittingDroneRowVm AddDrone(int typeId, string name, int count, int active, IReadOnlyList<int>? abilities = null)
@@ -1688,7 +1687,7 @@ public class FitTabViewModel : ReactiveObject
             ScheduleRecalc();
         });
         Drones.Add(row);
-        _ = Task.Run(async () => { var b = await TypeIcons.GetAsync(typeId); Dispatcher.UIThread.Post(() => row.Icon = b); }, CancellationToken.None);
+        _ = Task.Run(async () => { var b = await TypeIcons.GetAsync(typeId); OnUi.Post(() => row.Icon = b); }, CancellationToken.None);
         return row;
     }
 
@@ -2167,7 +2166,7 @@ public class FitTabViewModel : ReactiveObject
             try
             {
                 await Task.Delay(60, ct);
-                await Dispatcher.UIThread.InvokeAsync(() => RecalculateAsync(ct));
+                await OnUi.InvokeAsync(() => RecalculateAsync(ct));
             }
             catch (OperationCanceledException) { }
         }, CancellationToken.None);

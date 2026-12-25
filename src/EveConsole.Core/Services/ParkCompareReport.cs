@@ -552,13 +552,8 @@ public static class ParkCompareReport
     /// <summary>A column's tint, in turn, so neighbours can be told apart.</summary>
     internal static SKColor Wash(int column) => SolidWashes[column % SolidWashes.Length];
 
-    /// <summary>How wide a text is in a font. ⚠️ Through a paint: SkiaSharp 2.88's SKFont measures
-    /// glyph ids only, not a string.</summary>
-    internal static float Measure(SKFont font, string text)
-    {
-        using var paint = new SKPaint(font);
-        return paint.MeasureText(text);
-    }
+    /// <summary>How wide a text is in a font.</summary>
+    internal static float Measure(SKFont font, string text) => font.MeasureText(text);
 
     /// <summary>
     /// A face that has every character to be drawn: the usual sans first, and where a name in the

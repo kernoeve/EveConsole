@@ -320,7 +320,7 @@ static class Exercise
         private async Task FilterAsync(Control root, TextBox box)
         {
             if (box.IsReadOnly || box.AcceptsReturn) return;
-            var hint = $"{box.Name} {box.Watermark}";
+            var hint = $"{box.Name} {box.PlaceholderText}";
             if (!Regex.IsMatch(hint, "search|filter|find", RegexOptions.IgnoreCase)) return;
             var was = box.Text ?? "";
             var before = RowCount(root);
@@ -334,7 +334,7 @@ static class Exercise
             await Busy();
             if (narrowed)
                 await Ui.Expect(() => RowCount(root) >= before,
-                    $"the rows did not come back after emptying the filter '{box.Name ?? box.Watermark}' ({before} before, {RowCount(root)} after)", 10);
+                    $"the rows did not come back after emptying the filter '{box.Name ?? box.PlaceholderText}' ({before} before, {RowCount(root)} after)", 10);
             Done.Filters++;
         }
 

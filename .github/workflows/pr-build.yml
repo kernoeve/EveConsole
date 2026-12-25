@@ -546,7 +546,7 @@ jobs:
 
       - name: Linux desktop check
         if: matrix.part == 'chat'
-        run: dotnet run --project tools/LinuxDesktopCheck/LinuxDesktopCheck.csproj -c Release -- --require-x --require-sound-server
+        run: dotnet run --project tools/LinuxDesktopCheck/LinuxDesktopCheck.csproj -c Release -- --require-x --require-sound-server --require-dbus
 
       # Voice and client layouts on Linux too: the device lists and the window rules take Linux's own paths.
       - name: Mumble check on Linux

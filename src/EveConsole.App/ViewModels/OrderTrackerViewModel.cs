@@ -412,7 +412,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
             .SubscribeAsyncSafe(_ => LoadAsync(), errorLogger, "OrderTracker.AutoRefresh"));
         if (fulfilment is not null)
         {
-            Action onPass = () => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = LoadAsync());
+            Action onPass = () => OnUi.Post(() => _ = LoadAsync());
             _life.Follow(() => fulfilment.PassChanged += onPass, () => fulfilment.PassChanged -= onPass);
         }
 
@@ -492,7 +492,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
                 row.SetLabels(labels.GetValueOrDefault(row.Id, []));
 
             var known = await _labels.AllAsync();
-            await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 var keep = LabelFilter;
                 LabelOptions.ResetTo([AnyLabel, HasAnyLabel, .. known]);

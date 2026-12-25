@@ -5,12 +5,12 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Layout;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.ViewModels;
 using ReactiveUI;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -59,8 +59,8 @@ public partial class CharacterView : UserControl
         _vmSub = vm.WhenAnyValue(x => x.HasIncomeData, x => x.HasExpenseData)
             .Subscribe(_ =>
             {
-                Dispatcher.UIThread.Post(() =>
-                    Dispatcher.UIThread.Post(() =>
+                OnUi.Post(() =>
+                    OnUi.Post(() =>
                     {
                         IncomeChart?.InvalidateMeasure();
                         IncomeChart?.InvalidateVisual();
@@ -147,8 +147,8 @@ public partial class CharacterView : UserControl
         // wrong one. LiveCharts showed this first by measuring to 0×0. The double Post is
         // deliberate: the first gets past the layout pass this method triggers, the second past
         // the one that settles it.
-        Dispatcher.UIThread.Post(() =>
-            Dispatcher.UIThread.Post(() =>
+        OnUi.Post(() =>
+            OnUi.Post(() =>
             {
                 IncomeChart?.InvalidateMeasure();
                 IncomeChart?.InvalidateVisual();

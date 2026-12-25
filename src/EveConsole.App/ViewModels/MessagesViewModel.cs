@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
 using System.Text.Json;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Jabber;
@@ -445,7 +444,7 @@ public sealed class MessagesTabVm : ReactiveObject
 
         // A notice nobody follows up on stops counting: their client may have just gone away.
         if (typing)
-            _ = Task.Delay(TypingForgotten).ContinueWith(_ => Dispatcher.UIThread.Post(() =>
+            _ = Task.Delay(TypingForgotten).ContinueWith(_ => OnUi.Post(() =>
             {
                 if (stamp == _theirTypingStamp) TypingText = "";
             }), TaskScheduler.Default);
@@ -493,10 +492,10 @@ public sealed class MessagesViewModel : ReactiveObject
 
         _service.Changed += QueueRefresh;
         _service.UnreadChanged += QueueRefresh;
-        _service.Arrived += (key, line, alert) => Dispatcher.UIThread.Post(() => OnArrived(key, line, alert));
-        _service.Edited += key => Dispatcher.UIThread.Post(() => { if (TabOf(key) is { } tab) _ = tab.LoadAsync(); });
-        _service.ReactionsChanged += key => Dispatcher.UIThread.Post(() => { if (TabOf(key) is { } tab) _ = tab.LoadReactionsAsync(); });
-        _service.Typing += (key, typing) => Dispatcher.UIThread.Post(() => TabOf(key)?.TheyAreTyping(typing));
+        _service.Arrived += (key, line, alert) => OnUi.Post(() => OnArrived(key, line, alert));
+        _service.Edited += key => OnUi.Post(() => { if (TabOf(key) is { } tab) _ = tab.LoadAsync(); });
+        _service.ReactionsChanged += key => OnUi.Post(() => { if (TabOf(key) is { } tab) _ = tab.LoadReactionsAsync(); });
+        _service.Typing += (key, typing) => OnUi.Post(() => TabOf(key)?.TheyAreTyping(typing));
 
         QueueRefresh();
     }
@@ -867,7 +866,7 @@ public sealed class MessagesViewModel : ReactiveObject
         _ = Task.Delay(TimeSpan.FromMilliseconds(200)).ContinueWith(_ =>
         {
             Interlocked.Exchange(ref _refreshQueued, 0);
-            Dispatcher.UIThread.Post(() => _ = RefreshAsync());
+            OnUi.Post(() => _ = RefreshAsync());
         }, TaskScheduler.Default);
     }
 

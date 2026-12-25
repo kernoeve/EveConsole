@@ -30,11 +30,11 @@
       <Button Content="{x:Static loc:BattleText.Last7Days}" Command="{Binding Last7DaysCommand}" Padding="10 4" FontSize="12" />
       <StackPanel Orientation="Horizontal" Spacing="6">
         <TextBlock Classes="flabel" Text="{x:Static loc:BattleText.FromLabel}" />
-        <TextBox Text="{Binding FromText}" Width="130" FontSize="12" Watermark="{x:Static loc:BattleText.TimeHint}" />
+        <TextBox Text="{Binding FromText}" Width="130" FontSize="12" PlaceholderText="{x:Static loc:BattleText.TimeHint}" />
       </StackPanel>
       <StackPanel Orientation="Horizontal" Spacing="6">
         <TextBlock Classes="flabel" Text="{x:Static loc:BattleText.ToLabel}" />
-        <TextBox Text="{Binding ToText}" Width="130" FontSize="12" Watermark="{x:Static loc:BattleText.UpToNowHint}" />
+        <TextBox Text="{Binding ToText}" Width="130" FontSize="12" PlaceholderText="{x:Static loc:BattleText.UpToNowHint}" />
       </StackPanel>
       <StackPanel Orientation="Horizontal" Spacing="6">
         <TextBlock Classes="flabel" Text="{x:Static loc:BattleText.MinPilotsLabel}" />

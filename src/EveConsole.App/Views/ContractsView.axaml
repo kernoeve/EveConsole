@@ -196,7 +196,7 @@
             <ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"
                       MinWidth="180" FontSize="11" VerticalAlignment="Center" />
             <TextBlock Classes="flabel" Text="{x:Static loc:MarketText.ItemLabel}" />
-            <TextBox Text="{Binding TypeFilter, Mode=TwoWay}" Watermark="{x:Static loc:MarketText.HintTypeName}"
+            <TextBox Text="{Binding TypeFilter, Mode=TwoWay}" PlaceholderText="{x:Static loc:MarketText.HintTypeName}"
                      FontSize="11" Width="160" Height="24"
                      Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2"
                      VerticalAlignment="Center" />

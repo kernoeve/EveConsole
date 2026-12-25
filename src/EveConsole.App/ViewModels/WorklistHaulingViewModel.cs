@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
-using Avalonia.Threading;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
 using ReactiveUI;
@@ -157,7 +156,7 @@ public sealed class HaulLaneVm : ReactiveObject
             if (value is null || _loading) return;
             _ids.Add(value.Id);
             SavePilots();
-            Dispatcher.UIThread.Post(() => this.RaiseAndSetIfChanged(ref _toAdd, null, nameof(PilotToAdd)));
+            OnUi.Post(() => this.RaiseAndSetIfChanged(ref _toAdd, null, nameof(PilotToAdd)));
         }
     }
 
@@ -205,7 +204,7 @@ public sealed class HaulLaneVm : ReactiveObject
             if (value is null || _loading || value.SystemId <= 0) return;
             _drops[value.SystemId] = value.Id;
             SaveDrops();
-            Dispatcher.UIThread.Post(() => this.RaiseAndSetIfChanged(ref _dropToAdd, null, nameof(DropToAdd)));
+            OnUi.Post(() => this.RaiseAndSetIfChanged(ref _dropToAdd, null, nameof(DropToAdd)));
         }
     }
 
@@ -428,7 +427,7 @@ public sealed class WorklistHaulingViewModel : ReactiveObject
                         (await _options.StationsAsync()).Select(s => new HaulStationOption(s.Id, s.Name, s.SystemId, s.SystemName)).ToList());
             }, CancellationToken.None);
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 foreach (var lane in Lanes) lane.Load(hulls, pilots, stations);
                 _loaded = true;
@@ -451,7 +450,7 @@ public sealed class WorklistHaulingViewModel : ReactiveObject
         {
             try { await Task.Delay(TimeSpan.FromSeconds(2), cts.Token); }
             catch (OperationCanceledException) { return; }
-            if (HaulingChanged is { } refresh) await Dispatcher.UIThread.InvokeAsync(refresh);
+            if (HaulingChanged is { } refresh) await OnUi.InvokeAsync(refresh);
         }, CancellationToken.None);
     }
 }

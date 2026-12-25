@@ -292,7 +292,7 @@
                                         SelectedItem="{Binding Side}" FontSize="11" MinWidth="90"
                                         Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
                               <TextBox Text="{Binding Title, UpdateSourceTrigger=LostFocus}" Width="180" FontSize="11"
-                                       Watermark="{x:Static loc:SalesText.ListingTitleWatermark}"
+                                       PlaceholderText="{x:Static loc:SalesText.ListingTitleWatermark}"
                                        Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
                               <CheckBox IsChecked="{Binding TrackNeed}" IsVisible="{Binding IsBuy}" FontSize="11"
                                         Content="{x:Static loc:SalesText.ListingTrackNeed}"
@@ -351,7 +351,7 @@
                           <TextBlock Text="{x:Static loc:SalesText.BuyContractsAt}" FontSize="11"
                                      Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Top" Margin="0 5 0 0" />
                           <StackPanel Spacing="2">
-                            <TextBox Text="{Binding BuyLocationSearch}" Watermark="{x:Static loc:SalesText.BuyLocationHint}"
+                            <TextBox Text="{Binding BuyLocationSearch}" PlaceholderText="{x:Static loc:SalesText.BuyLocationHint}"
                                      FontSize="11" MinWidth="280"
                                      Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
                             <Border IsVisible="{Binding HasBuyLocationResults}" MaxHeight="140" MinWidth="280"
@@ -471,7 +471,7 @@
                                      Text="{Binding SenderName}"
                                      ValueMemberBinding="{Binding Name, DataType=vm:SenderOption}"
                                      FilterMode="None" MinimumPrefixLength="2"
-                                     Watermark="{x:Static loc:SalesText.HintTypeTwoLettersOfThe}"
+                                     PlaceholderText="{x:Static loc:SalesText.HintTypeTwoLettersOfThe}"
                                      FontSize="11" Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
                                      BorderBrush="{DynamicResource BorderDefaultBrush}" Margin="8 0" />
                     <Button Grid.Column="2" Command="{Binding AddSenderCommand}" Content="{x:Static loc:SalesText.Add}"
@@ -561,7 +561,7 @@
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBox Grid.Column="0" Text="{Binding MessageHeader, UpdateSourceTrigger=LostFocus}"
                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44" MaxHeight="110"
-                             Watermark="{x:Static loc:SalesText.HintEGThanksFor}" FontSize="11"
+                             PlaceholderText="{x:Static loc:SalesText.HintEGThanksFor}" FontSize="11"
                              ToolTip.Tip="{x:Static loc:SalesText.TipEveMarkupWorksHere}"
                              Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
                     <controls:ColorField Grid.Column="1" Width="160" Margin="8 0 0 0"
@@ -576,7 +576,7 @@
                   <Grid ColumnDefinitions="*,Auto">
                     <TextBox Grid.Column="0" Text="{Binding MessageFooter, UpdateSourceTrigger=LostFocus}"
                              AcceptsReturn="True" TextWrapping="Wrap" MinHeight="44" MaxHeight="110"
-                             Watermark="{x:Static loc:SalesText.HintEGContractsAre}" FontSize="11"
+                             PlaceholderText="{x:Static loc:SalesText.HintEGContractsAre}" FontSize="11"
                              Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
                     <controls:ColorField Grid.Column="1" Width="160" Margin="8 0 0 0"
                                          VerticalAlignment="Top"
@@ -608,7 +608,7 @@
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SalesText.SiteAddress}" FontSize="11"
                                Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0 0 0 6" />
                     <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding WebUrl, UpdateSourceTrigger=LostFocus}"
-                             Watermark="https://your-shop.your-account.workers.dev" FontSize="11" Margin="0 0 0 6"
+                             PlaceholderText="https://your-shop.your-account.workers.dev" FontSize="11" Margin="0 0 0 6"
                              Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
     
                     <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:SalesText.Secret}" FontSize="11"
@@ -674,7 +674,7 @@
                              FontWeight="SemiBold" Foreground="{DynamicResource TextFaintBrush}" LetterSpacing="1" Margin="0 4 0 0" />
                   <TextBox Text="{Binding WebBlurb, UpdateSourceTrigger=LostFocus}"
                            AcceptsReturn="True" TextWrapping="Wrap" MinHeight="60" MaxHeight="220"
-                           Watermark="{x:Static loc:SalesText.HintContractTermsPickupWhatever}"
+                           PlaceholderText="{x:Static loc:SalesText.HintContractTermsPickupWhatever}"
                            FontSize="11" FontFamily="Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, monospace"
                            Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
                   <TextBlock FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
@@ -728,7 +728,7 @@
                                Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0 0 0 6" />
                     <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="*,Auto" Margin="0 0 0 6">
                       <TextBox Grid.Column="0" Text="{Binding WebCallbackUrl}" IsReadOnly="True" FontSize="11"
-                               Watermark="{x:Static loc:SalesText.HintKnownOnceTheSite}"
+                               PlaceholderText="{x:Static loc:SalesText.HintKnownOnceTheSite}"
                                FontFamily="Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, monospace"
                                Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
                       <Button Grid.Column="1" Click="OnCopyCallback" Content="{x:Static loc:SalesText.Copy}" Margin="6 0 0 0" Padding="10 4" FontSize="11"
@@ -738,13 +738,13 @@
                     <TextBlock Grid.Row="1" Grid.Column="0" Text="{x:Static loc:SalesText.ClientId}" FontSize="11"
                                Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0 0 0 6" />
                     <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding WebEveClientId, UpdateSourceTrigger=LostFocus}" FontSize="11" Margin="0 0 0 6"
-                             Watermark="{x:Static loc:SalesText.HintFromTheApplicationsPage}"
+                             PlaceholderText="{x:Static loc:SalesText.HintFromTheApplicationsPage}"
                              Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
     
                     <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SalesText.SecretKey}" FontSize="11"
                                Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0 0 0 6" />
                     <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding WebEveClientSecret, UpdateSourceTrigger=LostFocus}" PasswordChar="•" FontSize="11" Margin="0 0 0 6"
-                             Watermark="{x:Static loc:SalesText.HintShownOnceWhenThe}"
+                             PlaceholderText="{x:Static loc:SalesText.HintShownOnceWhenThe}"
                              Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
                   </Grid>
     
@@ -776,7 +776,7 @@
                     <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SalesText.ApiToken}" FontSize="11"
                                Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0 0 0 6" />
                     <Grid Grid.Row="0" Grid.Column="1" ColumnDefinitions="*,Auto,Auto" Margin="0 0 0 6">
-                      <TextBox Grid.Column="0" Text="{Binding CloudflareToken}" PasswordChar="•" Watermark="{x:Static loc:SalesText.HintPasteATokenTo}" FontSize="11"
+                      <TextBox Grid.Column="0" Text="{Binding CloudflareToken}" PasswordChar="•" PlaceholderText="{x:Static loc:SalesText.HintPasteATokenTo}" FontSize="11"
                                Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
                       <Button Grid.Column="1" Command="{Binding SaveCloudflareTokenCommand}" Content="{x:Static loc:SalesText.SaveToken}" Margin="6 0 0 0" Padding="10 4" FontSize="11"
                               Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}" BorderBrush="{DynamicResource InfoSurfaceBrush}" BorderThickness="1" />
@@ -821,7 +821,7 @@
                       <RadioButton GroupName="siteAddress" IsChecked="{Binding WebUsesOwnDomain}" Content="{x:Static loc:SalesText.ADomainOfMy2}"
                                    FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
                       <TextBox Text="{Binding WebCustomHostname, UpdateSourceTrigger=LostFocus}" IsEnabled="{Binding WebUsesOwnDomain}"
-                               Watermark="store.example.com" FontSize="11" MinWidth="220"
+                               PlaceholderText="store.example.com" FontSize="11" MinWidth="220"
                                Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
                     </StackPanel>
                     <TextBlock FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" MaxWidth="640" HorizontalAlignment="Left"

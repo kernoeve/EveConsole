@@ -8,7 +8,6 @@ using System.Reactive.Threading.Tasks;
 using System.Threading.Tasks;
 using Avalonia;
 using Avalonia.Media;
-using Avalonia.Threading;
 using EveConsole.Controls;
 using EveConsole.Services;
 using ReactiveUI;
@@ -215,7 +214,7 @@ public class UniverseViewModel : ReactiveObject
     /// ItemsControls.
     /// </summary>
     private static Task OnUiAsync(Action action) =>
-        Dispatcher.UIThread.InvokeAsync(action).GetTask();
+        OnUi.InvokeAsync(action).GetTask();
 
     // ── State ────────────────────────────────────────────────────────────────
 

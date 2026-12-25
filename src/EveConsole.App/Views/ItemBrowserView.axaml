@@ -75,7 +75,7 @@
         <!-- Search box -->
         <Border Grid.Row="1" Background="{DynamicResource SurfacePanelBrush}" Padding="10 8" BorderThickness="0 0 0 1" BorderBrush="{DynamicResource BorderSubtleBrush}">
           <TextBox Text="{Binding SearchText}"
-                   Watermark="{x:Static loc:AssetsText.HintSearchItems}"
+                   PlaceholderText="{x:Static loc:AssetsText.HintSearchItems}"
                    Background="{DynamicResource SurfaceRaisedBrush}"
                    BorderBrush="{DynamicResource BorderDefaultBrush}"
                    BorderThickness="1"

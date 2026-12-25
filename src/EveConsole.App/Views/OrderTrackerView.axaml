@@ -73,12 +73,12 @@
           <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Status}" />
           <ComboBox ItemsSource="{Binding StatusFilters}" SelectedItem="{Binding StatusFilter}" MinWidth="110" />
           <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Created}" Margin="8 0 0 0" />
-          <TextBox Text="{Binding CreatedFrom}" Watermark="{x:Static loc:SalesText.HintFromYyyyMmDd}" Width="115" />
-          <TextBox Text="{Binding CreatedThru}" Watermark="{x:Static loc:SalesText.HintThruYyyyMmDd}" Width="115" />
+          <TextBox Text="{Binding CreatedFrom}" PlaceholderText="{x:Static loc:SalesText.HintFromYyyyMmDd}" Width="115" />
+          <TextBox Text="{Binding CreatedThru}" PlaceholderText="{x:Static loc:SalesText.HintThruYyyyMmDd}" Width="115" />
           <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Type}" Margin="8 0 0 0" />
-          <TextBox Text="{Binding TypeFilter}" Watermark="{x:Static loc:SalesText.HintItemName}" Width="150" />
+          <TextBox Text="{Binding TypeFilter}" PlaceholderText="{x:Static loc:SalesText.HintItemName}" Width="150" />
           <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Buyer}" Margin="8 0 0 0" />
-          <TextBox Text="{Binding BuyerFilter}" Watermark="{x:Static loc:SalesText.HintBuyer}" Width="130" />
+          <TextBox Text="{Binding BuyerFilter}" PlaceholderText="{x:Static loc:SalesText.HintBuyer}" Width="130" />
           <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Label}" Margin="8 0 0 0" />
           <!-- "(any)" is no filter at all; "(labelled)" is anything tagged, whatever the tag —
                the two questions people actually ask, alongside picking one label. -->

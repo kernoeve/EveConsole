@@ -3,7 +3,6 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Reactive.Linq;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using EveConsole.Models;
 using EveConsole.Services;
 using ReactiveUI;
@@ -147,7 +146,7 @@ public class KillmailListRowVm : ReactiveObject
     private static async Task LoadAsync(string url, Action<Bitmap?> set)
     {
         var bmp = await EveImageCache.GetAsync(url);
-        Dispatcher.UIThread.Post(() => set(bmp));
+        OnUi.Post(() => set(bmp));
     }
 }
 
@@ -190,7 +189,7 @@ public class KillmailItemVm : ReactiveObject
         return EveImageCache.GetAsync(url).ContinueWith(t =>
         {
             var bmp = t.Result;
-            Dispatcher.UIThread.Post(() => Icon = bmp);
+            OnUi.Post(() => Icon = bmp);
         }, TaskScheduler.Default);
     }
 }
@@ -295,7 +294,7 @@ public class KillmailAttackerVm : ReactiveObject
     private static async Task LoadAsync(Action clear, string url, Action<Bitmap?> set)
     {
         var bmp = await EveImageCache.GetAsync(url);
-        Dispatcher.UIThread.Post(() => set(bmp));
+        OnUi.Post(() => set(bmp));
     }
 }
 
@@ -411,7 +410,7 @@ public class KillmailDetailVm : ReactiveObject
     private static async Task LoadAsync(string url, Action<Bitmap?> set)
     {
         var bmp = await EveImageCache.GetAsync(url);
-        Dispatcher.UIThread.Post(() => set(bmp));
+        OnUi.Post(() => set(bmp));
     }
 }
 
@@ -615,8 +614,8 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable, IOpensSyste
             .Merge(this.WhenAnyValue(x => x.SelectedTab, x => x.SelectedCharacter).Skip(1).Select(_ => Unit.Default))
             .Merge(_charactersChanged.Where(_ => _selectedTab == PersonalTab && _selectedCharacter?.IsAllCharacters != false))
             .Where(_ => !_quiet)
-            .Throttle(TimeSpan.FromMilliseconds(400), RxApp.TaskpoolScheduler)
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .Throttle(TimeSpan.FromMilliseconds(400), RxSchedulers.TaskpoolScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ => { var task = LoadAsync(); });
 
         Polls = new PolledReload(ReadNewAsync);

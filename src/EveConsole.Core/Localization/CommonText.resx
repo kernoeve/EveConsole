@@ -180,6 +180,10 @@
     <value>No colour</value>
     <comment>Button or option in ColorField.</comment>
   </data>
+  <data name="HintAddLabel" xml:space="preserve">
+    <value>add a label…</value>
+    <comment>Hint in the empty entry of LabelsBox.</comment>
+  </data>
   <data name="TipShowEveryLabelAlreadyIn" xml:space="preserve">
     <value>Show every label already in use</value>
     <comment>Tooltip in LabelsBox.</comment>

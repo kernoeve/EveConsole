@@ -4,7 +4,6 @@ using System.Reactive;
 using System.Reactive.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
-using Avalonia.Threading;
 using EveConsole.Alarms;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -725,7 +724,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     private IEnumerable<AlarmActionVm> AllActions =>
         IsStaged ? Stages.SelectMany(s => s.Actions) : Actions;
 
-    private void OnFired() => Dispatcher.UIThread.Post(() => _ = LoadAsync());
+    private void OnFired() => OnUi.Post(() => _ = LoadAsync());
 
     private void OnMuteChanged()
     {

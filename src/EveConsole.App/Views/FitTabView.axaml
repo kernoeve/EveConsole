@@ -47,7 +47,7 @@
             <ColumnDefinition Width="Auto" />
             <ColumnDefinition Width="Auto" />
           </Grid.ColumnDefinitions>
-          <TextBox Text="{Binding FitName}" Watermark="{x:Static loc:FittingText.FitNameWatermark}" FontSize="12" />
+          <TextBox Text="{Binding FitName}" PlaceholderText="{x:Static loc:FittingText.FitNameWatermark}" FontSize="12" />
           <Button Grid.Column="1" Classes="tool" Content="{x:Static loc:FittingText.CopyEft}" Command="{Binding CopyEftCommand}" Margin="6 0 0 0"
                   ToolTip.Tip="{x:Static loc:FittingText.TipCopyEft}" />
           <!-- Save writes back where the fit came from, without asking; Save As asks where. -->

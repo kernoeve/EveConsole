@@ -163,7 +163,7 @@
                                AsyncPopulator="{Binding SystemPopulator}"
                                FilterMode="None" MinimumPrefixLength="2"
                                MinimumPopulateDelay="0:0:0.35" MaxDropDownHeight="300"
-                               FontSize="11" Watermark="{x:Static loc:IndustryText.HintSystem}">
+                               FontSize="11" PlaceholderText="{x:Static loc:IndustryText.HintSystem}">
                 <AutoCompleteBox.ItemTemplate>
                   <DataTemplate x:DataType="services:SdeSystemResult">
                     <!-- The region beside the system, as every system picker shows it. -->
@@ -227,7 +227,7 @@
                                  IsEnabled="{Binding NameEditable}"
                                  ToolTip.ShowOnDisabled="True"
                                  ToolTip.Tip="{Binding NameLockTip}"
-                                 Watermark="{x:Static loc:IndustryText.HintStructureName}"
+                                 PlaceholderText="{x:Static loc:IndustryText.HintStructureName}"
                                  Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                                  CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
                                  FontSize="13" FontWeight="SemiBold" Padding="8 4" />
@@ -271,7 +271,7 @@
                                          IsEnabled="{Binding SystemEditable}"
                                          ToolTip.ShowOnDisabled="True"
                                          ToolTip.Tip="{Binding SystemLockTip}"
-                                         Watermark="{x:Static loc:IndustryText.HintSolarSystem}"
+                                         PlaceholderText="{x:Static loc:IndustryText.HintSolarSystem}"
                                          Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                                          CornerRadius="3" Foreground="{DynamicResource TextPrimaryBrush}"
                                          FontSize="12" Padding="8 4">
@@ -350,7 +350,7 @@
 
                         <Grid ColumnDefinitions="*,Auto">
                           <TextBox Grid.Column="0" Text="{Binding FacilitySearch}"
-                                   Watermark="{x:Static loc:IndustryText.HintSearchStationOrStructureTo}"
+                                   PlaceholderText="{x:Static loc:IndustryText.HintSearchStationOrStructureTo}"
                                    Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                                    CornerRadius="3" Foreground="{DynamicResource TextPrimaryBrush}" CaretBrush="{DynamicResource AccentBrush}"
                                    FontSize="11" Padding="8 4" />
@@ -557,7 +557,7 @@
 
             <!-- Search box -->
             <TextBox Text="{Binding ItemSearchText}"
-                     Watermark="{x:Static loc:IndustryText.HintSearchForAnItem}"
+                     PlaceholderText="{x:Static loc:IndustryText.HintSearchForAnItem}"
                      Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                      CornerRadius="3" Foreground="{DynamicResource TextBrightBrush}" CaretBrush="{DynamicResource AccentBrush}"
                      FontSize="12" Padding="8 5" />

@@ -1,7 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -392,18 +391,18 @@ public sealed partial class GroupChatViewModel : ReactiveObject
 
         _jabber.SessionChanged += _ => QueueRefresh();
         _jabber.UnreadChanged += QueueRefresh;
-        _jabber.MessageStored += m => Dispatcher.UIThread.Post(() => { OnRoomMessage(m); RaisePanelLine(m); });
+        _jabber.MessageStored += m => OnUi.Post(() => { OnRoomMessage(m); RaisePanelLine(m); });
         _jabber.AlertArrived += OnRoomAlert;
-        _jabber.ConversationEdited += (account, conversation) => Dispatcher.UIThread.Post(() =>
+        _jabber.ConversationEdited += (account, conversation) => OnUi.Post(() =>
         {
             if (SelectedRow is { IsRoom: true } row && row.ServerId == account && row.Key == conversation) _ = OpenSelectedAsync();
         });
-        _jabber.ReactionsChanged += (account, conversation) => Dispatcher.UIThread.Post(() =>
+        _jabber.ReactionsChanged += (account, conversation) => OnUi.Post(() =>
         {
             if (SelectedRow is { IsRoom: true } row && row.ServerId == account && row.Key == conversation) _ = LoadReactionsAsync();
         });
         _mumble.SessionChanged += _ => QueueRefresh();
-        _mumble.ChatReceived += (session, line) => Dispatcher.UIThread.Post(() => { OnMumbleChat(session, line); RaisePanelLine(session, line); });
+        _mumble.ChatReceived += (session, line) => OnUi.Post(() => { OnMumbleChat(session, line); RaisePanelLine(session, line); });
         HookIrc();
 
         QueueRefresh();
@@ -492,7 +491,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         _ = Task.Delay(TimeSpan.FromMilliseconds(150)).ContinueWith(_ =>
         {
             Interlocked.Exchange(ref _refreshQueued, 0);
-            Dispatcher.UIThread.Post(() => _ = RefreshAsync());
+            OnUi.Post(() => _ = RefreshAsync());
         }, TaskScheduler.Default);
     }
 

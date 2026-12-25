@@ -92,3 +92,5 @@ empty-catch	src/EveConsole.Core/Services/ZkillboardPollingService.cs	1
 empty-catch	src/EveConsole.Core/Services/ZkillboardPostService.cs	1
 
 # own-clock: 0
+
+# own-post: 0

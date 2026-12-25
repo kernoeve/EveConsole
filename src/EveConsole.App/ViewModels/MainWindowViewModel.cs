@@ -50,7 +50,7 @@ public sealed class OnlineCharacterVm(string name, string location, string ship,
     private async Task LoadPortraitAsync()
     {
         var bmp = await EveImageCache.GetAsync($"https://images.evetech.net/characters/{characterId}/portrait?size=32");
-        if (bmp is not null) Dispatcher.UIThread.Post(() => Portrait = bmp);
+        if (bmp is not null) OnUi.Post(() => Portrait = bmp);
     }
 }
 
@@ -157,7 +157,7 @@ public partial class MainWindowViewModel : ReactiveObject
     }
 
     /// <summary>⚠️ The lease raises its events from its own loop, never the UI thread.</summary>
-    private void OnLeaseChanged() => Dispatcher.UIThread.Post(() => _ = RefreshWorkerAsync());
+    private void OnLeaseChanged() => OnUi.Post(() => _ = RefreshWorkerAsync());
 
     /// <summary>
     /// Re-reads who holds the lease.
@@ -321,7 +321,7 @@ public partial class MainWindowViewModel : ReactiveObject
 
         Tick();
         var timer = new System.Timers.Timer(1000) { AutoReset = true };
-        timer.Elapsed += (_, _) => Avalonia.Threading.Dispatcher.UIThread.Post(Tick);
+        timer.Elapsed += (_, _) => OnUi.Post(Tick);
         timer.Start();
     }
 
@@ -383,7 +383,7 @@ public partial class MainWindowViewModel : ReactiveObject
     /// and the badge vanished while the Alarms tab, which relays the worker, correctly said one was
     /// armed. Two readouts of the same fact, disagreeing, and the more prominent one wrong.</para>
     /// </summary>
-    private void SetAlarmLight(int count) => Dispatcher.UIThread.Post(() =>
+    private void SetAlarmLight(int count) => OnUi.Post(() =>
     {
         ActiveAlarmCount = count;
         HasActiveAlarms  = count > 0;
@@ -484,7 +484,7 @@ public partial class MainWindowViewModel : ReactiveObject
             _ = Task.Delay(TimeSpan.FromSeconds(1)).ContinueWith(_ =>
             {
                 Interlocked.Exchange(ref queued, 0);
-                Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+                OnUi.Post(() =>
                 {
                     foreach (var overview in AllTabs.Select(t => t.ViewModel).OfType<OverviewViewModel>().Append(OverviewVm).Distinct())
                         _ = overview.LoadAsync();
@@ -567,7 +567,7 @@ public partial class MainWindowViewModel : ReactiveObject
                 return new OnlineCharacterVm(r.Name, where, ship, r.Docked, r.CharacterId, r.ShipTypeId ?? 0);
             }).ToList();
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 var was = OnlineCharacters.Zip(_onlineCharacterIds).ToDictionary(x => x.Second, x => x.First);
                 _onlineCharacterIds = [.. online.Select(r => r.CharacterId)];
@@ -651,7 +651,7 @@ public partial class MainWindowViewModel : ReactiveObject
     /// changes from its own polling task, so everything here is marshalled explicitly.</summary>
     private void BindServerStatus(EveServerStatusService status)
     {
-        void Apply() => Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        void Apply() => OnUi.Post(() =>
         {
             ServerStatusText   = status.StatusText;
             ServerStatusColor  = status.IsOnline ? Palette.Good : Palette.Bad;
@@ -935,7 +935,7 @@ public partial class MainWindowViewModel : ReactiveObject
         if (_containers.Values.FirstOrDefault(e => e.Workspace == ws) is not { } entry) return;
         entry.Claims--;
         if (entry.Claims > 0) return;
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        OnUi.Post(() =>
         {
             if (entry.Claims <= 0 && _containers.TryGetValue(entry.Key, out var now) && now == entry) CloseContainer(entry);
         }, Avalonia.Threading.DispatcherPriority.Background);
@@ -1672,7 +1672,7 @@ public partial class MainWindowViewModel : ReactiveObject
         OpenMessagesCommand = ReactiveCommand.CreateFromTask(OpenMessagesAsync);
         OpenGroupChatCommand = ReactiveCommand.CreateFromTask(OpenGroupChatAsync);
         OpenEveMailCommand = ReactiveCommand.Create(OpenEveMail);
-        MessagesVm.ShowRequested += () => Avalonia.Threading.Dispatcher.UIThread.Post(() => OpenTool("messages"));
+        MessagesVm.ShowRequested += () => OnUi.Post(() => OpenTool("messages"));
         GroupChatVm.OpenDirect = (account, peer, name) => MessagesVm.Open(new EveConsole.Services.Messages.DmKey(EveConsole.Services.Messages.JabberDmSource.Name, account, peer), name);
         MumbleVm.OpenDirect = (server, peer, name) => MessagesVm.Open(new EveConsole.Services.Messages.DmKey(EveConsole.Services.Messages.MumbleDmSource.Name, server, peer), name);
         GroupChatVm.OpenIrcDirect = (server, nick) => MessagesVm.Open(new EveConsole.Services.Messages.DmKey(EveConsole.Services.Messages.IrcDmSource.Name, server,
@@ -1711,12 +1711,12 @@ public partial class MainWindowViewModel : ReactiveObject
         pollingService.EndpointPolled += key =>
         {
             if (key == "char.planets.layouts")
-                Dispatcher.UIThread.Post(() => { foreach (var pi in AllOf<PlanetaryIndustryViewModel>()) pi.EsiPolled(); });
+                OnUi.Post(() => { foreach (var pi in AllOf<PlanetaryIndustryViewModel>()) pi.EsiPolled(); });
             if (key is "char.contracts" or "corp.contracts")
-                Dispatcher.UIThread.Post(() => { foreach (var contracts in AllOf<ContractsViewModel>()) contracts.Owned.Polls.Polled(IsOpen(contracts)); });
+                OnUi.Post(() => { foreach (var contracts in AllOf<ContractsViewModel>()) contracts.Owned.Polls.Polled(IsOpen(contracts)); });
         };
         killMailService.Stored += () =>
-            Dispatcher.UIThread.Post(() => { foreach (var kills in AllOf<KillmailBrowserViewModel>()) kills.Polls.Polled(IsOpen(kills)); });
+            OnUi.Post(() => { foreach (var kills in AllOf<KillmailBrowserViewModel>()) kills.Polls.Polled(IsOpen(kills)); });
         // The Overview's PI alerts open the colony they are about, or the list for several.
         OverviewVm.Pi                     = piService;
         OverviewVm.NavigateToPi           = (character, planet) => { OpenTool("planetary_industry"); PlanetaryIndustryVm.ShowColony(character, planet); };

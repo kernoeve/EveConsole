@@ -2,7 +2,6 @@ using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Pi;
@@ -114,7 +113,7 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
 
         // Names arrive in the interface language once they are loaded; until then a list built at
         // start reads English.
-        _onNames = () => Dispatcher.UIThread.Post(() => { if (AutoRefreshEnabled) _ = RefreshAsync(); });
+        _onNames = () => OnUi.Post(() => { if (AutoRefreshEnabled) _ = RefreshAsync(); });
         SdeNames.Changed += _onNames;
     }
 
@@ -563,13 +562,13 @@ public sealed class PiColonyRowVm : ReactiveObject
     public async Task LoadPortraitAsync()
     {
         var bmp = await EveImageCache.GetAsync($"https://images.evetech.net/characters/{CharacterId}/portrait?size=32");
-        if (bmp is not null) Dispatcher.UIThread.Post(() => Portrait = bmp);
+        if (bmp is not null) OnUi.Post(() => Portrait = bmp);
 
         // The planet's own type (wormhole and "scorched" variants included), so the icon is the
         // one the game shows for this planet.
         if (Colony.PlanetTypeId > 0
             && await EveImageCache.GetAsync($"https://images.evetech.net/types/{Colony.PlanetTypeId}/icon?size=32") is { } icon)
-            Dispatcher.UIThread.Post(() => PlanetIcon = icon);
+            OnUi.Post(() => PlanetIcon = icon);
     }
 }
 
@@ -617,7 +616,7 @@ public sealed class PiCharacterRowVm : ReactiveObject
     public async Task LoadPortraitAsync()
     {
         var bmp = await EveImageCache.GetAsync($"https://images.evetech.net/characters/{CharacterId}/portrait?size=32");
-        if (bmp is not null) Dispatcher.UIThread.Post(() => Portrait = bmp);
+        if (bmp is not null) OnUi.Post(() => Portrait = bmp);
     }
 }
 

@@ -178,7 +178,7 @@ namespace EveConsole.Tools.IntelCheck
                     AvaloniaHeadlessPlatform.ForceRenderTimerTick();
                     using var frame = window.CaptureRenderedFrame();
                     var path = Path.Combine(outDir, $"map-{label}-{zoom}.png");
-                    frame?.Save(path);
+                    frame?.Save(path, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
                     Console.WriteLine(frame is null ? $"no frame for {zoom}" : $"wrote {path}");
                     window.Close();
                 }

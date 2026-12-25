@@ -3,9 +3,10 @@ using Avalonia.Collections;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EveConsole.Services;
@@ -114,7 +115,7 @@ public partial class WorklistView : ReactiveUserControl<WorklistViewModel>
     }
 
     // Posted: the grid builds its groups from the same Reset, after this hears of it.
-    private void CloseItemNeedsLater() => Dispatcher.UIThread.Post(CloseItemNeeds, DispatcherPriority.Background);
+    private void CloseItemNeedsLater() => OnUi.Post(CloseItemNeeds, DispatcherPriority.Background);
 
     private void CloseItemNeeds()
     {
@@ -177,7 +178,7 @@ public partial class WorklistView : ReactiveUserControl<WorklistViewModel>
         // has its height needs nothing more from it.
         _pinning.Remove(grid);
         var height = Math.Ceiling(heights.Max());
-        Dispatcher.UIThread.Post(() => grid.RowHeight = height);
+        OnUi.Post(() => grid.RowHeight = height);
     }
 
     private void OnRowLoading(object? sender, DataGridRowEventArgs e)
@@ -210,7 +211,7 @@ public partial class WorklistView : ReactiveUserControl<WorklistViewModel>
     /// </summary>
     private static void DropRowFocus(DataGrid grid)
     {
-        if (grid.IsKeyboardFocusWithin) TopLevel.GetTopLevel(grid)?.FocusManager?.ClearFocus();
+        if (grid.IsKeyboardFocusWithin) TopLevel.GetTopLevel(grid)?.FocusManager?.Focus(null);
     }
 
     /// <summary>Grids whose row height is waiting to be pinned.</summary>
@@ -243,7 +244,7 @@ public partial class WorklistView : ReactiveUserControl<WorklistViewModel>
     /// places the caret, which clears whatever was selected here — so a pointer-driven focus is
     /// remembered and reapplied in <see cref="OnPointerReleased"/> once the click is done.</para>
     /// </summary>
-    private void OnFieldFocused(object? sender, GotFocusEventArgs e)
+    private void OnFieldFocused(object? sender, FocusChangedEventArgs e)
     {
         if (e.Source is not TextBox { Text.Length: > 0 } box || !IsSelectAll(box)) return;
 

@@ -4,7 +4,7 @@
         x:Class="EveConsole.Views.SplashWindow"
         Width="900" Height="360"
         Icon="avares://EveConsole/Assets/ec.ico"
-        SystemDecorations="None"
+        WindowDecorations="None"
         WindowStartupLocation="CenterScreen"
         CanResize="False"
         Background="{DynamicResource SurfaceBaseBrush}">

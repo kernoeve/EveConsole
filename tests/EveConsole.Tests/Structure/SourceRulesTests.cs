@@ -40,6 +40,14 @@ public class SourceRulesTests
     public void The_time_is_read_in_one_place(string code, int expected) =>
         Assert.Equal(expected, Count(SourceRules.OwnClock, "Services/A.cs", code));
 
+    [Theory]
+    [InlineData("Dispatcher.UIThread.Post(Work);", 1)]
+    [InlineData("await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(Work);", 1)]
+    [InlineData("OnUi.Post(Work);", 0)]
+    [InlineData("var here = Dispatcher.UIThread.CheckAccess();", 0)]
+    public void Work_is_posted_to_the_UI_thread_in_one_place(string code, int expected) =>
+        Assert.Equal(expected, Count(SourceRules.OwnPost, "Views/A.cs", code));
+
     [Fact]
     public void The_line_is_the_one_an_editor_shows() =>
         Assert.Equal([3], SourceRules.Find(SourceRules.EmptyCatch, "A.cs", SourceRules.Parse("class A { void B() {\ntry { }\ncatch { }\n} }")));

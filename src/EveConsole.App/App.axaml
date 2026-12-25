@@ -142,6 +142,23 @@
         <Setter Property="SelectionBrush"  Value="{DynamicResource AccentSurfaceBrush}" />
         <Setter Property="MinHeight"       Value="26" />
       </Style>
+      <!-- The hint in an empty box, which Fluent draws at half strength: the text colour, not Fluent's own
+           grey, which halved can hardly be read on this app's fields. A drop-down's is a grey already. -->
+      <Style Selector="TextBox">
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource TextPrimaryBrush}" />
+      </Style>
+      <Style Selector="AutoCompleteBox">
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource TextPrimaryBrush}" />
+      </Style>
+      <Style Selector="NumericUpDown">
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource TextPrimaryBrush}" />
+      </Style>
+      <Style Selector="CalendarDatePicker">
+        <Setter Property="PlaceholderForeground" Value="{DynamicResource TextPrimaryBrush}" />
+      </Style>
+      <Style Selector="ComboBox /template/ TextBlock#PlaceholderTextBlock">
+        <Setter Property="Opacity" Value="1" />
+      </Style>
 
       <!-- ── ListBox / ListBoxItem ────────────────────────────────────────── -->
       <Style Selector="ListBox">

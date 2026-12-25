@@ -25,7 +25,7 @@
 
   <Grid RowDefinitions="Auto,Auto,*">
     <TextBox Grid.Row="0" Text="{Binding SearchText}" FontSize="12"
-             Watermark="{x:Static loc:IndustryText.CompareSearchHint}" />
+             PlaceholderText="{x:Static loc:IndustryText.CompareSearchHint}" />
     <Border Grid.Row="1" IsVisible="{Binding ShowResults}" MaxHeight="200" Margin="0 3 0 0"
             Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
             BorderThickness="1" CornerRadius="3">

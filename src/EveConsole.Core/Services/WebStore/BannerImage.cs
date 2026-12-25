@@ -46,7 +46,7 @@ public static class BannerImage
         {
             var w = Math.Min(width, bitmap.Width);
             var h = Math.Max(1, (int)Math.Round(bitmap.Height * (double)w / bitmap.Width));
-            using var scaled = w == bitmap.Width ? bitmap.Copy() : bitmap.Resize(new SKImageInfo(w, h), SKFilterQuality.High);
+            using var scaled = w == bitmap.Width ? bitmap.Copy() : bitmap.Resize(new SKImageInfo(w, h), new SKSamplingOptions(SKFilterMode.Linear, SKMipmapMode.Linear));
             if (scaled is null) break;
             using var image   = SKImage.FromBitmap(scaled);
             using var encoded = image.Encode(SKEncodedImageFormat.Webp, quality);

@@ -71,7 +71,7 @@
     </Panel>
 
     <TextBox Grid.Row="4" Text="{Binding PasteText}" AcceptsReturn="True" TextWrapping="NoWrap" Height="90" FontSize="11"
-             Margin="0 8 0 0" Watermark="{x:Static loc:MarketText.CourierCargoPasteHint}" />
+             Margin="0 8 0 0" PlaceholderText="{x:Static loc:MarketText.CourierCargoPasteHint}" />
     <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="8" Margin="0 6 0 0">
       <Button Content="{x:Static loc:MarketText.CourierCargoAdd}" Command="{Binding AddPastedAsync}"
               FontSize="11" Padding="10 3" ToolTip.Tip="{x:Static loc:WorklistText.TipContractedAdd}" />

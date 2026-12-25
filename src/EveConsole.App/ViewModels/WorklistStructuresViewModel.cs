@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
@@ -74,7 +73,7 @@ public sealed class WorklistStructuresViewModel : ReactiveObject
     {
         var corps  = await Task.Run(() => _owners.CorporationsAsync());
         var chosen = _settings.StructureCorporations;
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             Corps.Clear();
             foreach (var c in corps)
@@ -180,7 +179,7 @@ public sealed class WorklistStructuresViewModel : ReactiveObject
         {
             try { await Task.Delay(TimeSpan.FromSeconds(2), cts.Token); }
             catch (OperationCanceledException) { return; }
-            if (StructuresChanged is { } refresh) await Dispatcher.UIThread.InvokeAsync(refresh);
+            if (StructuresChanged is { } refresh) await OnUi.InvokeAsync(refresh);
         }, CancellationToken.None);
     }
 }

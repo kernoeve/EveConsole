@@ -3,7 +3,6 @@ using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Media;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -544,11 +543,11 @@ public sealed class IntelWatchTabVm : ReactiveObject
             try
             {
                 var rows = await _list.ReadAsync().ConfigureAwait(false);
-                Dispatcher.UIThread.Post(() => { if (Interlocked.Read(ref _loads) == ticket) Show(rows); });
+                OnUi.Post(() => { if (Interlocked.Read(ref _loads) == ticket) Show(rows); });
             }
             catch (Exception ex)
             {
-                Dispatcher.UIThread.Post(() => StatusText = string.Format(CultureInfo.CurrentCulture, IntelText.WatchFailed, ex.Message));
+                OnUi.Post(() => StatusText = string.Format(CultureInfo.CurrentCulture, IntelText.WatchFailed, ex.Message));
             }
         });
     }
@@ -672,13 +671,13 @@ public sealed class IntelWatchTabVm : ReactiveObject
         try
         {
             await change().ConfigureAwait(false);
-            Dispatcher.UIThread.Post(() => StatusText = "");
+            OnUi.Post(() => StatusText = "");
         }
         catch (Exception ex)
         {
-            Dispatcher.UIThread.Post(() => StatusText = string.Format(CultureInfo.CurrentCulture, IntelText.WatchFailed, ex.Message));
+            OnUi.Post(() => StatusText = string.Format(CultureInfo.CurrentCulture, IntelText.WatchFailed, ex.Message));
         }
-        Dispatcher.UIThread.Post(Load);
+        OnUi.Post(Load);
     });
 
     /// <summary>What the box offers for the kind chosen: names starting with what was typed, then (from three
@@ -691,7 +690,7 @@ public sealed class IntelWatchTabVm : ReactiveObject
         try
         {
             var found = await Task.Run(() => _lookup.CandidatesAsync(kind, term)).ConfigureAwait(false);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (kind != SelectedKind.Value || SearchText.Trim() != term) return;
                 Candidates.Clear();

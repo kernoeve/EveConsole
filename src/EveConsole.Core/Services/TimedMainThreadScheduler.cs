@@ -10,7 +10,7 @@ namespace EveConsole.Services;
 ///
 /// <para>Companion to <see cref="UiStallMonitor"/>, which can say the UI thread was blocked but
 /// not by what. Nearly all of this app's UI updates arrive through
-/// <c>ObserveOn(RxApp.MainThreadScheduler)</c> or a ReactiveCommand, so decorating that one
+/// <c>ObserveOn(RxSchedulers.MainThreadScheduler)</c> or a ReactiveCommand, so decorating that one
 /// scheduler covers most of the surface without touching a single call site.</para>
 ///
 /// <para>⚠️ Only work scheduled AFTER this is installed is measured — ObserveOn captures the
@@ -26,15 +26,23 @@ public sealed class TimedMainThreadScheduler(IScheduler inner, AppErrorLogger lo
 
     public IDisposable Schedule<TState>(
         TState state, Func<IScheduler, TState, IDisposable> action)
-        => inner.Schedule(state, (s, st) => Timed(action, s, st));
+        => Apart(() => inner.Schedule(state, (s, st) => Timed(action, s, st)));
 
     public IDisposable Schedule<TState>(
         TState state, TimeSpan dueTime, Func<IScheduler, TState, IDisposable> action)
-        => inner.Schedule(state, dueTime, (s, st) => Timed(action, s, st));
+        => Apart(() => inner.Schedule(state, dueTime, (s, st) => Timed(action, s, st)));
 
     public IDisposable Schedule<TState>(
         TState state, DateTimeOffset dueTime, Func<IScheduler, TState, IDisposable> action)
-        => inner.Schedule(state, dueTime, (s, st) => Timed(action, s, st));
+        => Apart(() => inner.Schedule(state, dueTime, (s, st) => Timed(action, s, st)));
+
+    /// <summary>⚠️ From another thread, without the caller's AsyncLocal values, which Avalonia would carry to the UI thread;
+    /// the app's OnUi says why. On the UI thread it may run at once, and then the flow is the caller's own.</summary>
+    private static IDisposable Apart(Func<IDisposable> schedule)
+    {
+        if (UiThread.IsHere || ExecutionContext.IsFlowSuppressed()) return schedule();
+        using (ExecutionContext.SuppressFlow()) return schedule();
+    }
 
     private IDisposable Timed<TState>(
         Func<IScheduler, TState, IDisposable> action, IScheduler scheduler, TState state)

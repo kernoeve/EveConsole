@@ -34,7 +34,7 @@ internal static class KdePanels
     private static volatile IReadOnlyList<DrawnPanel> _drawn = [];
     private static DateTime _readAt = DateTime.MinValue;
     private static DateTime _failedAt = DateTime.MinValue;
-    private static Connection? _bus;
+    private static DBusConnection? _bus;
     private static TaskCompletionSource<string>? _waiting;
     private static string? _kwin;
 
@@ -43,7 +43,10 @@ internal static class KdePanels
     /// <param name="Screen">Its screen, as Plasma gives it.</param>
     private readonly record struct DrawnPanel(string Edge, LayoutRect Screen, int Inner);
 
-    private static bool Applies => OperatingSystem.IsLinux() && TaskbarCover.Way == TaskbarCoverWay.KeepAbove;
+    /// <summary>For LinuxDesktopCheck: a bus of its own, with a made-up Plasma and KWin on it, in place of the desktop's.</summary>
+    internal static string? BusForChecks { get; set; }
+
+    private static bool Applies => BusForChecks is not null || OperatingSystem.IsLinux() && TaskbarCover.Way == TaskbarCoverWay.KeepAbove;
 
     /// <summary>Reads the panels again if what is known is old. Never throws; a failure keeps the work area as X gives it.</summary>
     public static async Task RefreshIfStaleAsync(CancellationToken ct)
@@ -185,7 +188,7 @@ internal static class KdePanels
     /// The panels' surfaces, from KWin. A KWin script can't return anything, so it calls back with
     /// them (<see cref="ReportHandler"/>); only KWin's own answer, while one is awaited, is taken.
     /// </summary>
-    private static async Task<List<LayoutRect>> KWinSurfacesAsync(Connection bus, CancellationToken ct)
+    private static async Task<List<LayoutRect>> KWinSurfacesAsync(DBusConnection bus, CancellationToken ct)
     {
         _kwin = await CallStringAsync(bus, "org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus",
             "GetNameOwner", "org.kde.KWin").ConfigureAwait(false);
@@ -202,7 +205,7 @@ internal static class KdePanels
             {
                 // KWin 6 names a loaded script /Scripting/Script<n>; KWin 5 named it /<n>.
                 try { await CallAsync(bus, "org.kde.KWin", $"/Scripting/Script{id}", "org.kde.kwin.Script", "run").ConfigureAwait(false); }
-                catch (DBusException) { await CallAsync(bus, "org.kde.KWin", $"/{id}", "org.kde.kwin.Script", "run").ConfigureAwait(false); }
+                catch (DBusErrorReplyException) { await CallAsync(bus, "org.kde.KWin", $"/{id}", "org.kde.kwin.Script", "run").ConfigureAwait(false); }
                 return ParseSurfaces(await answer.Task.WaitAsync(AnswerWithin, ct).ConfigureAwait(false));
             }
             finally
@@ -240,11 +243,11 @@ internal static class KdePanels
     }
 
     /// <summary>Takes KWin's answer to the script. Anyone else's, or one not awaited, is ignored.</summary>
-    private sealed class ReportHandler : IMethodHandler
+    private sealed class ReportHandler : IPathMethodHandler
     {
         public string Path => ReportPath;
 
-        public bool RunMethodHandlerSynchronously(Message message) => true;
+        public bool HandlesChildPaths => false;
 
         public ValueTask HandleMethodAsync(MethodContext context)
         {
@@ -264,18 +267,18 @@ internal static class KdePanels
     // ─── D-Bus ────────────────────────────────────────────────────────────────────────────────
 
     /// <summary>A session bus connection of our own, so our callback path sits on no one else's.</summary>
-    private static async Task<Connection> BusAsync()
+    private static async Task<DBusConnection> BusAsync()
     {
         if (_bus is { } bus) return bus;
-        var address = Address.Session ?? throw new InvalidOperationException("no session bus");
-        bus = new Connection(address);
+        var address = BusForChecks ?? DBusAddress.Session ?? throw new InvalidOperationException("no session bus");
+        bus = new DBusConnection(address);
         await bus.ConnectAsync().ConfigureAwait(false);
         bus.AddMethodHandler(new ReportHandler());
         _bus = bus;
         return bus;
     }
 
-    private static MessageBuffer Request(Connection bus, string destination, string path, string iface, string member, string[] args)
+    private static MessageBuffer Request(DBusConnection bus, string destination, string path, string iface, string member, string[] args)
     {
         using var writer = bus.GetMessageWriter();
         writer.WriteMethodCallHeader(destination, path, iface, member,
@@ -284,12 +287,12 @@ internal static class KdePanels
         return writer.CreateMessage();
     }
 
-    private static Task CallAsync(Connection bus, string destination, string path, string iface, string member, params string[] args) =>
+    private static Task CallAsync(DBusConnection bus, string destination, string path, string iface, string member, params string[] args) =>
         bus.CallMethodAsync(Request(bus, destination, path, iface, member, args));
 
-    private static Task<string> CallStringAsync(Connection bus, string destination, string path, string iface, string member, params string[] args) =>
+    private static Task<string> CallStringAsync(DBusConnection bus, string destination, string path, string iface, string member, params string[] args) =>
         bus.CallMethodAsync(Request(bus, destination, path, iface, member, args), static (m, _) => m.GetBodyReader().ReadString(), null);
 
-    private static Task<int> CallIntAsync(Connection bus, string destination, string path, string iface, string member, params string[] args) =>
+    private static Task<int> CallIntAsync(DBusConnection bus, string destination, string path, string iface, string member, params string[] args) =>
         bus.CallMethodAsync(Request(bus, destination, path, iface, member, args), static (m, _) => m.GetBodyReader().ReadInt32(), null);
 }

@@ -6,7 +6,6 @@ using Avalonia.Input;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Media.Immutable;
-using Avalonia.Threading;
 using EveConsole.Services;
 using EveConsole.Localization;
 
@@ -375,7 +374,7 @@ public class MapCanvas : Control
     }
 
     /// <summary>Raised on a background thread, so the relayout is posted to the UI thread.</summary>
-    private void OnSdeNamesChanged() => Dispatcher.UIThread.Post(() =>
+    private void OnSdeNamesChanged() => OnUi.Post(() =>
     {
         _built         = null;
         _builtBoxGraph = null;
@@ -1899,7 +1898,7 @@ public class MapCanvas : Control
         if (Pictures.TryGetValue(url, out var bitmap)) return bitmap;
         if (!Fetching.Add(url)) return null;
 
-        _ = EveImageCache.GetAsync(url).ContinueWith(t => Dispatcher.UIThread.Post(() =>
+        _ = EveImageCache.GetAsync(url).ContinueWith(t => OnUi.Post(() =>
         {
             Fetching.Remove(url);
             // A failure is not remembered: the next hover asks again.

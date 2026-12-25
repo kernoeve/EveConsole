@@ -193,7 +193,7 @@ public sealed class CompareJobListVm : ReactiveObject
 
         this.WhenAnyValue(x => x.SearchText)
             .Throttle(TimeSpan.FromMilliseconds(250))
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(t => _ = SearchAsync(t ?? ""));
     }
 
@@ -243,7 +243,7 @@ public sealed class CompareJobListVm : ReactiveObject
     public ProdTypeSearchResult? PickedResult
     {
         get => null;
-        set { if (value is { } pick) Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = AddAsync(pick)); }
+        set { if (value is { } pick) OnUi.Post(() => _ = AddAsync(pick)); }
     }
 
     /// <summary>

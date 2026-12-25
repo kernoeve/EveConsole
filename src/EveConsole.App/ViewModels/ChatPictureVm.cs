@@ -1,5 +1,4 @@
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using EveConsole.Services;
 using ReactiveUI;
 
@@ -70,7 +69,7 @@ public sealed class ChatPictureVm : ReactiveObject
         get
         {
             // ⚠️ Posted: this is read while the screen binds, and starting raises changes it must not hear mid-read.
-            if (_state == PictureState.Waiting && !_started) Dispatcher.UIThread.Post(Start);
+            if (_state == PictureState.Waiting && !_started) OnUi.Post(Start);
             return _picture;
         }
     }
@@ -109,7 +108,7 @@ public sealed class ChatPictureVm : ReactiveObject
         }
         var picture = await loading;
         lock (Gate) Loading.Remove(Url);
-        Dispatcher.UIThread.Post(() =>
+        OnUi.Post(() =>
         {
             if (picture is null) SetState(PictureState.Failed);
             else Take(picture, true);

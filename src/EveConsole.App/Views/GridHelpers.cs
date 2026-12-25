@@ -8,6 +8,7 @@ using Avalonia.Media;
 using Avalonia.VisualTree;
 using EveConsole.ViewModels;
 using EveConsole.Localization;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -22,7 +23,7 @@ internal static class ClockService
     {
         _timer = new System.Timers.Timer(1000) { AutoReset = true };
         _timer.Elapsed += (_, _) =>
-            Avalonia.Threading.Dispatcher.UIThread.Post(() => Tick?.Invoke());
+            OnUi.Post(() => Tick?.Invoke());
         _timer.Start();
     }
 }
@@ -120,7 +121,7 @@ internal sealed class CellSelectionService
 /// </summary>
 internal static class GridRowCopy
 {
-    public static IBinding Binding(string column) => new Binding
+    public static BindingBase Binding(string column) => new Binding
     {
         Converter = new FuncValueConverter<GridRow?, string>(row =>
             row is null ? "" : column == "Time Remaining" ? TimeRemainingHelper.Compute(row) : row[column]),

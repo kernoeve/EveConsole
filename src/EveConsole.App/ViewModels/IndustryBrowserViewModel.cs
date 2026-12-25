@@ -1,5 +1,4 @@
 ﻿using System.Collections.ObjectModel;
-using Avalonia.Threading;
 using EveConsole.Services;
 using ReactiveUI;
 using EveConsole.Localization;
@@ -285,7 +284,7 @@ public class IndustryBrowserViewModel : ReactiveObject
 
             await ApplyFacilityRigNotesAsync(rows, ct);
 
-            Dispatcher.UIThread.Post(() =>
+            OnUi.Post(() =>
             {
                 Rows        = new ObservableCollection<GridRow>(rows);
                 OwnerOptions = ownerOpts;
@@ -442,7 +441,7 @@ public class IndustryBrowserViewModel : ReactiveObject
                               : rows.OrderBy(r => r[column]));
         }
 
-        Dispatcher.UIThread.Post(() => Rows = new ObservableCollection<GridRow>(sorted));
+        OnUi.Post(() => Rows = new ObservableCollection<GridRow>(sorted));
     }
 
     // Sort key for Time Remaining: Ready=0, active jobs by seconds left, done jobs last.

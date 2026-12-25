@@ -4,7 +4,7 @@ using System.Net;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Headless;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using Avalonia.Threading;
 using EveConsole;
 using EveConsole.Localization;
@@ -130,7 +130,7 @@ try
         .UseSkia()
         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
         .WithInterFont()
-        .UseReactiveUI()
+        .UseReactiveUI(_ => { })
         .AfterSetup(builder => { _ = Task.Run(RunAsync); })
         .StartWithClassicDesktopLifetime([]);
 }

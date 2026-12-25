@@ -4,6 +4,7 @@ using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Data;
 using Avalonia.Media;
+using EveConsole.Localization;
 using EveConsole.Services;
 
 namespace EveConsole.Controls;
@@ -69,7 +70,7 @@ public partial class LabelsBox : UserControl
             MinWidth          = 90,
             Padding           = new Thickness(3, 1),
             VerticalAlignment = VerticalAlignment.Center,
-            Watermark         = "add a label…",
+            PlaceholderText   = CommonText.HintAddLabel,
         };
 
         _entry.KeyDown     += OnEntryKey;

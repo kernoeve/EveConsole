@@ -124,7 +124,7 @@
                    Foreground="{DynamicResource AccentBrush}" Margin="0 0 0 8" />
         <ComboBox DockPanel.Dock="Top" ItemsSource="{x:Static vm:FittingViewModel.KindFilters}"
                   SelectedItem="{Binding SelectedKindFilter}" HorizontalAlignment="Stretch" Margin="0 0 0 6" />
-        <TextBox DockPanel.Dock="Top" Text="{Binding SearchText}" Watermark="{x:Static loc:FittingText.SearchWatermark}" Margin="0 0 0 6" />
+        <TextBox DockPanel.Dock="Top" Text="{Binding SearchText}" PlaceholderText="{x:Static loc:FittingText.SearchWatermark}" Margin="0 0 0 6" />
         <CheckBox DockPanel.Dock="Top" IsChecked="{Binding FitsOnly}" Content="{x:Static loc:FittingText.FitsOnly}"
                   FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0 0 0 6" />
         <!-- Set by clicking an empty slot on the ring. -->
@@ -209,7 +209,7 @@
           </ToggleButton>
           <TextBlock Text="{x:Static loc:FittingText.NewFitLabel}" Classes="section" Margin="0 0 8 4" VerticalAlignment="Center" />
           <AutoCompleteBox x:Name="HullPicker" Width="260" Margin="0 0 6 4" FontSize="12" GotFocus="OnHullPickerFocused"
-                           Watermark="{x:Static loc:FittingText.HullWatermark}"
+                           PlaceholderText="{x:Static loc:FittingText.HullWatermark}"
                            ItemsSource="{Binding Hulls}" FilterMode="Custom" ItemFilter="{Binding HullFilter}"
                            MinimumPrefixLength="1" MaxDropDownHeight="420"
                            ValueMemberBinding="{Binding DisplayName, x:DataType=fit:CatalogEntry}"

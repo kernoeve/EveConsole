@@ -136,6 +136,9 @@
   <data name="NoColour" xml:space="preserve">
     <value>无颜色</value>
   </data>
+  <data name="HintAddLabel" xml:space="preserve">
+    <value>添加标签…</value>
+  </data>
   <data name="TipShowEveryLabelAlreadyIn" xml:space="preserve">
     <value>显示所有已在使用的标签</value>
   </data>

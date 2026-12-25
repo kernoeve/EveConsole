@@ -2,10 +2,12 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Data.Converters;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using EveConsole.Localization;
 using EveConsole.ViewModels;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -44,7 +46,7 @@ public partial class IntelToolView : UserControl
     protected override void OnDataContextChanged(EventArgs e)
     {
         base.OnDataContextChanged(e);
-        if (VisualRoot is not null) Show(Vm);
+        if (this.IsAttachedToVisualTree()) Show(Vm);
     }
 
     private void Show(IntelViewModel? vm)
@@ -64,7 +66,7 @@ public partial class IntelToolView : UserControl
     }
 
     private void OnFocusRequested(IntelBoardRowVm row) =>
-        Avalonia.Threading.Dispatcher.UIThread.Post(() =>
+        OnUi.Post(() =>
         {
             if (BoardList.ContainerFromItem(row) is { } container) container.BringIntoView();
         }, Avalonia.Threading.DispatcherPriority.Background);

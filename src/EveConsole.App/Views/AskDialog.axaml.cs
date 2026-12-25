@@ -17,7 +17,7 @@ public partial class AskDialog : Window
         MessageText.Text = message;
         MessageText.IsVisible = message.Length > 0;
         LabelText.Text = label;
-        Entry.Watermark = hint;
+        Entry.PlaceholderText = hint;
         Entry.ItemsSource = choices;
 
         // ⚠️ Handled ones too: the box takes Enter and Escape for its own list. Only these two make it a one-key dialog.

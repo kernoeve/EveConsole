@@ -60,7 +60,7 @@
                        AsyncPopulator="{Binding StationPopulator}"
                        ValueMemberBinding="{Binding DisplayName, DataType=services:MarketStation}"
                        FilterMode="None" MinimumPrefixLength="0" MinimumPopulateDelay="0:0:0.15" MaxDropDownHeight="300"
-                       Watermark="{x:Static loc:AssetsText.HintTypeAStationOrStructure}"
+                       PlaceholderText="{x:Static loc:AssetsText.HintTypeAStationOrStructure}"
                        ToolTip.Tip="{x:Static loc:AssetsText.TipAnyStationOrStructure}">
         <AutoCompleteBox.ItemTemplate>
           <DataTemplate x:DataType="services:MarketStation">
@@ -106,7 +106,7 @@
                AcceptsReturn="True" AcceptsTab="True" TextWrapping="NoWrap"
                FontFamily="Consolas, Courier New, monospace" FontSize="12"
                VerticalContentAlignment="Top"
-               Watermark="{x:Static loc:AssetsText.HintPasteAListOf}"
+               PlaceholderText="{x:Static loc:AssetsText.HintPasteAListOf}"
                />
       <!-- Dragged to give the list or the tables more room; the width is remembered on this machine. -->
       <GridSplitter Grid.Column="1" x:Name="ListSplitter" Width="4" Margin="4 0" Background="{DynamicResource BorderSubtleBrush}" />
@@ -128,7 +128,7 @@
                 <TextBlock Text="{Binding ItemsText}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource TextSecondaryBrush}" />
                 <TextBlock Text="{x:Static loc:AssetsText.ItemsUnits}" FontSize="10" Foreground="{DynamicResource TextDimBrush}" />
               </StackPanel>
-              <TextBox Text="{Binding Filter}" Watermark="{x:Static loc:AssetsText.HintFilterByItemName}" Width="220" FontSize="12" VerticalAlignment="Center"
+              <TextBox Text="{Binding Filter}" PlaceholderText="{x:Static loc:AssetsText.HintFilterByItemName}" Width="220" FontSize="12" VerticalAlignment="Center"
                        Background="{DynamicResource SurfaceInputBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                        ToolTip.Tip="{x:Static loc:AssetsText.TipShowOnlyTheItems}" />
             </StackPanel>
@@ -322,7 +322,7 @@
                                  AsyncPopulator="{Binding ComparePopulator}"
                                  ValueMemberBinding="{Binding DisplayName, DataType=services:MarketStation}"
                                  FilterMode="None" MinimumPrefixLength="0" MinimumPopulateDelay="0:0:0.15" MaxDropDownHeight="300"
-                                 Watermark="{x:Static loc:AssetsText.HintTypeAStationOr}"
+                                 PlaceholderText="{x:Static loc:AssetsText.HintTypeAStationOr}"
                                  KeyDown="OnCompareKeyDown">
                   <AutoCompleteBox.ItemTemplate>
                     <DataTemplate x:DataType="services:MarketStation">
@@ -331,7 +331,7 @@
                   </AutoCompleteBox.ItemTemplate>
                 </AutoCompleteBox>
                 <Button Grid.Column="2" Content="{x:Static loc:AssetsText.Add}" Click="OnAddCompareClick" Padding="12 4" FontSize="12" Margin="6 0 0 0" HorizontalAlignment="Left" />
-                <TextBox Grid.Column="3" Text="{Binding Filter}" Watermark="{x:Static loc:AssetsText.HintFilterByItemName}" Width="220" FontSize="12" HorizontalAlignment="Left" Margin="16 0 0 0"
+                <TextBox Grid.Column="3" Text="{Binding Filter}" PlaceholderText="{x:Static loc:AssetsText.HintFilterByItemName}" Width="220" FontSize="12" HorizontalAlignment="Left" Margin="16 0 0 0"
                          Background="{DynamicResource SurfaceInputBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
                          ToolTip.Tip="{x:Static loc:AssetsText.TipShowOnlyTheItems}" />
               </Grid>

@@ -227,7 +227,7 @@ public class FitSelectorViewModel : ReactiveObject
         // Typing narrows the tree after a pause, not on every key.
         this.WhenAnyValue(x => x.SearchText).Skip(1)
             .Throttle(TimeSpan.FromMilliseconds(250))
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(text => { if (_allFits is not null) _ = BuildTreeAsync(Filtered(), CancellationToken.None); });
 
         _ = LoadAsync(CancellationToken.None);

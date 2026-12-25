@@ -692,7 +692,7 @@ public class InvItemRow : ReactiveObject
         var bmp = await EveImageCache.GetAsync(
             $"https://images.evetech.net/types/{TypeId}/{variant}?size=32");
 
-        if (bmp is not null) Avalonia.Threading.Dispatcher.UIThread.Post(() => Icon = bmp);
+        if (bmp is not null) OnUi.Post(() => Icon = bmp);
     }
 
     public void UpdateAvailable(InvAvailability avail)

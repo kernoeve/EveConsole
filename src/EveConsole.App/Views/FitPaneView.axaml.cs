@@ -13,7 +13,7 @@ public partial class FitPaneView : UserControl
     /// <summary>The drag-and-drop format carrying a fit's tab, within this app only.</summary>
     public static readonly DataFormat<string> TabFormat = InProcessDrag.Format("EveConsole.FitTab");
 
-    private FitTabViewModel? _pressed;
+    private (FitTabViewModel Tab, PointerPressedEventArgs Press)? _pressed;
     private Point _pressedAt;
 
     public FitPaneView()
@@ -34,7 +34,7 @@ public partial class FitPaneView : UserControl
     {
         if ((sender as Control)?.DataContext is not FitTabViewModel tab || !e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) return;
         tab.Tool.SelectedTab = tab;
-        _pressed   = tab;
+        _pressed   = (tab, e);
         _pressedAt = e.GetPosition(this);
     }
 
@@ -42,14 +42,14 @@ public partial class FitPaneView : UserControl
 
     private async void OnTabMoved(object? sender, PointerEventArgs e)
     {
-        if (_pressed is not { } tab) return;
+        if (_pressed is not var (tab, press)) return;
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) { _pressed = null; return; }
         var d = e.GetPosition(this) - _pressedAt;
         if (Math.Abs(d.X) < 6 && Math.Abs(d.Y) < 6) return;
         _pressed = null;
 
         tab.Tool.IsDraggingTab = true;
-        try { await InProcessDrag.RunAsync(e, TabFormat, tab, DragDropEffects.Move); }
+        try { await InProcessDrag.RunAsync(press, TabFormat, tab, DragDropEffects.Move); }
         finally
         {
             tab.Tool.IsDraggingTab = false;

@@ -19,7 +19,7 @@
 
     <Border Grid.Row="1" Grid.Column="0" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3">
       <Grid RowDefinitions="Auto,*,Auto">
-        <TextBox Text="{Binding Filter}" Watermark="{x:Static loc:SalesText.PlacesFilterWatermark}" FontSize="11" Margin="6"
+        <TextBox Text="{Binding Filter}" PlaceholderText="{x:Static loc:SalesText.PlacesFilterWatermark}" FontSize="11" Margin="6"
                  Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
         <TreeView Grid.Row="1" ItemsSource="{Binding Nodes}" SelectedItem="{Binding Selected}" DoubleTapped="OnTreeDoubleTapped"
                   Background="{DynamicResource SurfacePanelBrush}" FontSize="11">

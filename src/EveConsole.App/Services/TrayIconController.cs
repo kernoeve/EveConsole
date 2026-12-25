@@ -195,7 +195,7 @@ public sealed class TrayIconController
         var tip = $"EVE Console\n{worker}";
 
         // The tooltip only: the menu is fixed (see BuildMenu).
-        Dispatcher.UIThread.Post(() =>
+        OnUi.Post(() =>
         {
             if (_icon is not null) _icon.ToolTipText = tip;
         });

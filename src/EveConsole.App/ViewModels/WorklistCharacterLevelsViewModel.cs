@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -237,7 +236,7 @@ public class WorklistCharacterLevelsViewModel : ReactiveObject
         var corpOptions = new List<OwnerOption> { new(0, WorklistText.DefaultCorpNone) };
         corpOptions.AddRange(corps.Select(c => new OwnerOption(c.Id, c.Name)));
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             Groups.Clear();
             foreach (var g in groups) Groups.Add(g);

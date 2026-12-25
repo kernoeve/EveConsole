@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Threading;
 using EveConsole.Views;
 
 namespace EveConsole.Services;
@@ -33,7 +32,7 @@ public static class ExternalLinks
          && !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
             url = "https://" + url;
 
-        Dispatcher.UIThread.Post(() => _ = OpenAsync(url));
+        OnUi.Post(() => _ = OpenAsync(url));
     }
 
     private static async Task OpenAsync(string url)

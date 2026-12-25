@@ -10,7 +10,7 @@ using Avalonia.Interactivity;
 using Avalonia.LogicalTree;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EveConsole.ViewModels;
@@ -382,8 +382,8 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             AgentDock.Width = savedWidth;
 
         var agentService = vm.AgentVm.Service;
-        agentService.WindowOpenRequested  += name => Dispatcher.UIThread.Post(() => OpenToolByName(vm, name));
-        agentService.DataRefreshRequested += ()   => Dispatcher.UIThread.Post(() => vm.ForceResolveNamesAsync());
+        agentService.WindowOpenRequested  += name => OnUi.Post(() => OpenToolByName(vm, name));
+        agentService.DataRefreshRequested += ()   => OnUi.Post(() => vm.ForceResolveNamesAsync());
         agentService.ContextProvider       = () => BuildAgentContext(vm);
         agentService.OnScreenProvider      = () => OnScreenName(vm.SelectedTab);
 
@@ -449,7 +449,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             () => agentService.Settings.Enabled && agentService.Roles.Conversation is { CanAnswer: true };
 
         agentService.NavigateEntityCallback = (kind, id, _) =>
-            Dispatcher.UIThread.Post(() =>
+            OnUi.Post(() =>
             {
                 var player = kind is EveConsole.Services.EntityKind.Pilot
                                   or EveConsole.Services.EntityKind.PlayerCorp
@@ -460,14 +460,14 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             });
 
         agentService.NavigateItemCallback = (typeId, name) =>
-            Dispatcher.UIThread.Post(() =>
+            OnUi.Post(() =>
             {
                 vm.OpenTool("items");
                 _ = vm.ItemBrowserVm.NavigateToTypeAsync(typeId, name);
             });
 
         agentService.ConfigureItemBrowserCallback = (tab, src, reg) =>
-            Dispatcher.UIThread.InvokeAsync(async () =>
+            OnUi.InvokeAsync(async () =>
             {
                 vm.OpenTool("items");
 
@@ -494,7 +494,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         // standing order, the user left where they are and told so. Only with no order yet is a
         // station asked for, on the first item.
         void AddToBuyOrders(IReadOnlyList<int> typeIds) =>
-            Dispatcher.UIThread.Post(async () =>
+            OnUi.Post(async () =>
             {
                 try
                 {
@@ -528,7 +528,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         // after what is queued, the calculator opened behind, the user left where they are and told
         // so — and told when an item was left out because nothing builds it.
         void AddToProduction(IReadOnlyList<int> typeIds) =>
-            Dispatcher.UIThread.Post(async () =>
+            OnUi.Post(async () =>
             {
                 try
                 {
@@ -552,7 +552,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         vm.WhenMade<ItemBrowserViewModel>(x => x.AddToProductionQueue = AddToProduction);
 
         void OpenInItemBrowser(int typeId, string name) =>
-            Dispatcher.UIThread.Post(() =>
+            OnUi.Post(() =>
             {
                 vm.OpenTool("items");
                 _ = vm.ItemBrowserVm.NavigateToTypeAsync(typeId, name);
@@ -566,7 +566,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         vm.WhenMade<AssetBrowserViewModel>(x => x.OpenInItemBrowser = OpenInItemBrowser);
 
         agentService.FilterAssetsCallback = (location, character, item) =>
-            Dispatcher.UIThread.Post(() =>
+            OnUi.Post(() =>
             {
                 vm.OpenTool("assets");
 
@@ -578,14 +578,14 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             });
 
         agentService.FilterIndustryCallback = (activity, status, search, owner) =>
-            Dispatcher.UIThread.Post(() =>
+            OnUi.Post(() =>
             {
                 vm.OpenTool("industry");
                 _ = vm.IndustryBrowserVm.ApplyAgentFilterAsync(activity, status, search, owner);
             });
 
         agentService.SelectCharacterCallback = name =>
-            Dispatcher.UIThread.Post(() =>
+            OnUi.Post(() =>
             {
                 vm.OpenTool("characters");
 
@@ -635,7 +635,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 vm.SdeVm.WhenAnyValue(x => x.UpdateAvailable)
                     .Where(available => available)
                     .Take(1)
-                    .ObserveOn(RxApp.MainThreadScheduler)
+                    .ObserveOn(RxSchedulers.MainThreadScheduler)
                     .Subscribe(async _ =>
                     {
                         var dialog = new SdeUpdateDialog { DataContext = vm.SdeVm };
@@ -647,7 +647,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         vm.UpdateVm.WhenAnyValue(x => x.ShouldPrompt)
             .Where(prompt => prompt)
             .Take(1)
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(async _ =>
             {
                 var dialog = new UpdateDialog { DataContext = vm.UpdateVm };
@@ -792,7 +792,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         }
 
         // ⚠️ Messaging someone from the Jabber or Mumble tab shows the conversation in this window, which a dialog would leave it behind.
-        void ToConversation() => Avalonia.Threading.Dispatcher.UIThread.Post(settingsWin.Close);
+        void ToConversation() => OnUi.Post(settingsWin.Close);
         vm.MessagesVm.ShowRequested += ToConversation;
         try
         {
@@ -1157,7 +1157,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
     {
         // ⚠️ The DataContext inside, not before: the agent asks from the provider's thread, and
         // reading a property of the window there throws.
-        return Dispatcher.UIThread.InvokeAsync(() =>
+        return OnUi.InvokeAsync(() =>
         {
             var vm = DataContext as MainWindowViewModel;
             try
@@ -1185,7 +1185,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 bmp.Render(target);
 
                 using var ms = new MemoryStream();
-                bmp.Save(ms);
+                bmp.Save(ms, PngBitmapEncoderOptions.Default);
 
                 // ⚠️ Named from the tab's id, not its title: the title is in the interface
                 // language, and the agent's guide knows every tool by its English name.

@@ -279,11 +279,11 @@
               <Panel>
                 <TextBox Classes="cell"
                          IsVisible="{Binding IsItem}"
-                         Watermark="—"
+                         PlaceholderText="—"
                          Text="{Binding NameOverride, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
                 <TextBox Classes="cell"
                          IsVisible="{Binding IsLocation}"
-                         Watermark="{x:Static loc:SalesText.PlaceHeadingWatermark}"
+                         PlaceholderText="{x:Static loc:SalesText.PlaceHeadingWatermark}"
                          Text="{Binding NameOverride, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
               </Panel>
             </DataTemplate>
@@ -296,7 +296,7 @@
             <DataTemplate>
               <TextBox Classes="cell"
                        IsVisible="{Binding IsItem}"
-                       Watermark="—"
+                       PlaceholderText="—"
                        Text="{Binding NamePrefix, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -309,7 +309,7 @@
             <DataTemplate>
               <TextBox Classes="cell"
                        IsVisible="{Binding IsItem}"
-                       Watermark="{x:Static loc:SalesText.HintRrggbb}"
+                       PlaceholderText="{x:Static loc:SalesText.HintRrggbb}"
                        Text="{Binding ColorHex, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -330,7 +330,7 @@
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBox Classes="cell" TextAlignment="Right"
-                       IsVisible="{Binding IsItem}" Watermark="—"
+                       IsVisible="{Binding IsItem}" PlaceholderText="—"
                        Text="{Binding InStockOverrideText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -351,7 +351,7 @@
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBox Classes="cell" TextAlignment="Right"
-                       IsVisible="{Binding IsItem}" Watermark="—"
+                       IsVisible="{Binding IsItem}" PlaceholderText="—"
                        Text="{Binding InBuildOverrideText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -372,7 +372,7 @@
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate>
               <TextBox Classes="cell" TextAlignment="Right"
-                       IsVisible="{Binding IsItem}" Watermark="—"
+                       IsVisible="{Binding IsItem}" PlaceholderText="—"
                        Text="{Binding ReservedOverrideText, Mode=TwoWay, UpdateSourceTrigger=LostFocus}" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>

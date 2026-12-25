@@ -2,7 +2,7 @@ using System.Reactive.Threading.Tasks;
 using System.Text;
 using Avalonia;
 using Avalonia.Headless;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using EveConsole.Api;
 using EveConsole.Localization;
 using EveConsole.Models;
@@ -20,7 +20,7 @@ public static class SchedulerHeadless
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<Application>()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = true })
-            .UseReactiveUI();
+            .UseReactiveUI(_ => { });
 }
 
 /// <summary>
@@ -76,16 +76,13 @@ internal static class SchedulerScreenChecks
             w.Get<CorpActivityService>(), w.Get<SalePostingService>(), w.Get<AppErrorLogger>(), w.Get<BatchAddService>(), w.Get<ParkComparisonService>(),
             w.Get<OnlineServices>(), new SlackPictureSearch(new EntityBrowserService(db, w.Get<EsiClient>()), db));
 
-        using var session = HeadlessUnitTestSession.StartNew(typeof(SchedulerHeadless));
-        using var limit = new CancellationTokenSource(TimeSpan.FromMinutes(4));
-        await session.Dispatch(async () =>
+        await HeadlessRun.RunAsync(typeof(SchedulerHeadless), (TimeSpan.FromMinutes(4), async () =>
         {
             try { await ScreenAsync(w, parts); }
             catch (Exception ex) { Fail("the scheduler screen", ex.ToString()); }
             try { await SlackSettingsChecks.RunAsync(w); }
             catch (Exception ex) { Fail("Settings, Slack", ex.ToString()); }
-            return 0;
-        }, limit.Token);
+        }));
     }
 
     private static async Task<bool> Until(Func<bool> done, double seconds = 10)

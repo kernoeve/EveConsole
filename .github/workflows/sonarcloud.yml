@@ -129,7 +129,7 @@ jobs:
           for check in $COVERAGE_CHECKS; do
             echo "::group::$check"
             args=""
-            [ "$check" = LinuxDesktopCheck ] && args="-- --require-x --require-sound-server"
+            [ "$check" = LinuxDesktopCheck ] && args="-- --require-x --require-sound-server --require-dbus"
             dotnet-coverage collect --settings coverage.settings.xml --output "$out/$check.coverage" \
               "dotnet run --project tools/$check/$check.csproj -c Release --no-build $args" \
               || echo "::warning title=Check failed under coverage::$check (Linux) failed"

@@ -127,7 +127,7 @@ public class EveMailRowVm : ReactiveObject
     {
         if (PartyImageUrl is not { } url) return Task.CompletedTask;
         return EveImageCache.GetAsync(url)
-            .ContinueWith(t => Dispatcher.UIThread.Post(() => Portrait = t.Result),
+            .ContinueWith(t => OnUi.Post(() => Portrait = t.Result),
                 TaskScheduler.Default);
     }
 }
@@ -315,7 +315,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
         try
         {
             var count = await Task.Run(() => _svc.CountUnreadAsync(CancellationToken.None), CancellationToken.None);
-            await Dispatcher.UIThread.InvokeAsync(() => UnreadCount = count);
+            await OnUi.InvokeAsync(() => UnreadCount = count);
         }
         catch (Exception ex) when (ex is InvalidOperationException or System.Data.Common.DbException or Microsoft.EntityFrameworkCore.DbUpdateException)
         {
@@ -577,7 +577,7 @@ public class EveMailViewModel : ReactiveObject, IDisposable
         // Use the 32px portrait already in-flight/cached from the list to avoid a second fetch.
         if (vm.PartyImageUrl is not { } url) return;
         var bmp   = await EveImageCache.GetAsync(url);
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             if (_selectedMail == vm)
                 SelectedFromPortrait = bmp;

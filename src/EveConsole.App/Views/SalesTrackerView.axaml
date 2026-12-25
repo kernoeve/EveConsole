@@ -107,9 +107,9 @@
             </Style>
           </StackPanel.Styles>
           <TextBlock Classes="fl" Text="{x:Static loc:SalesText.From}" />
-          <TextBox Text="{Binding DateFrom}" Watermark="yyyy-MM-dd" Width="105" />
+          <TextBox Text="{Binding DateFrom}" PlaceholderText="yyyy-MM-dd" Width="105" />
           <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Thru}" />
-          <TextBox Text="{Binding DateThru}" Watermark="yyyy-MM-dd" Width="105" />
+          <TextBox Text="{Binding DateThru}" PlaceholderText="yyyy-MM-dd" Width="105" />
           <TextBlock Classes="fl" Text="{x:Static loc:SalesText.Owner}" Margin="8 0 0 0" />
           <ComboBox ItemsSource="{Binding OwnerOptions}" SelectedItem="{Binding SelectedOwner}" MinWidth="140" />
           <TextBlock Classes="fl" Text="{x:Static loc:SalesText.SaleType}" Margin="8 0 0 0" />

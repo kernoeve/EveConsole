@@ -138,7 +138,7 @@ static partial class Scenarios
         {
             using var picture = new RenderTargetBitmap(new PixelSize(width, height));
             using var stream = new MemoryStream();
-            picture.Save(stream);
+            picture.Save(stream, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             return stream.ToArray();
         }
 

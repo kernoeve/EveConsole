@@ -5,7 +5,7 @@
         x:Class="EveConsole.Views.ClientPanelWindow"
         services:UiScaleService.IsEnabled="False"
         Title="EVE Console"
-        SystemDecorations="None"
+        WindowDecorations="None"
         ShowInTaskbar="False"
         CanResize="False"
         ShowActivated="False"

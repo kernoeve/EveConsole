@@ -207,7 +207,7 @@ public static class BattleImages
     private static async Task LoadAsync(string url, Action<Bitmap?> set)
     {
         var bmp = await EveImageCache.GetAsync(url).ConfigureAwait(false);
-        Dispatcher.UIThread.Post(() => set(bmp));
+        OnUi.Post(() => set(bmp));
     }
 }
 
@@ -903,7 +903,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
 
         this.WhenAnyValue(x => x.SearchText)
             .Throttle(TimeSpan.FromMilliseconds(250))
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(t => _ = SearchAsync(t ?? ""));
 
         // Once a second on the screen only: how long ago the last kill was, and the markers fading.
@@ -917,7 +917,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
         // A name typed into a saved battle is kept once typing stops.
         this.WhenAnyValue(x => x.Name).Skip(1)
             .Throttle(TimeSpan.FromMilliseconds(600))
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(__ => { _ = KeepAsync(); });
     }
 
@@ -1019,7 +1019,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
     public BattleSearchResult? PickedResult
     {
         get => null;
-        set { if (value is { } pick) Dispatcher.UIThread.Post(() => AddPlace(pick)); }
+        set { if (value is { } pick) OnUi.Post(() => AddPlace(pick)); }
     }
 
     /// <summary>Adds what was picked, with the times in the boxes above. One system may be added
@@ -1345,7 +1345,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
                 if (open.Count != _watching.Count)
                 {
                     _watching = open;
-                    Dispatcher.UIThread.Post(() =>
+                    OnUi.Post(() =>
                     {
                         if (run != _runId) return;
                         if (open.Count == 0) { StopLive(); CanWatchLive = false; }
@@ -1358,7 +1358,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
                 lock (_engineLock) known = [.. engine.KnownKillIds];
 
                 var (kills, tooMany) = await _service.LoadNewAsync(open, known, ct).ConfigureAwait(false);
-                if (failed) { failed = false; Dispatcher.UIThread.Post(UpdateStatus); }
+                if (failed) { failed = false; OnUi.Post(UpdateStatus); }
                 if (kills.Count == 0) continue;
 
                 BattleSnapshot snapshot;
@@ -1369,7 +1369,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
                 }
 
                 var teamCount = engine.TeamCount;
-                await Dispatcher.UIThread.InvokeAsync(async () =>
+                await OnUi.InvokeAsync(async () =>
                 {
                     if (run != _runId || ct.IsCancellationRequested) return;
                     _tooMany = tooMany;
@@ -1382,7 +1382,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
             {
                 // Say so and keep trying: a dropped connection mid-fight should not end the watch.
                 failed = true;
-                Dispatcher.UIThread.Post(() => { LiveProblem = string.Format(BattleText.LiveReadFailed, ex.Message); UpdateStatus(); });
+                OnUi.Post(() => { LiveProblem = string.Format(BattleText.LiveReadFailed, ex.Message); UpdateStatus(); });
             }
         }
     }

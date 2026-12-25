@@ -66,12 +66,12 @@
         <TextBlock Text="{x:Static loc:FinanceText.From}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
                    VerticalAlignment="Center" />
         <TextBox Text="{Binding CustomFromText}"
-                 Watermark="yyyy-MM-dd" Width="110" FontSize="11"
+                 PlaceholderText="yyyy-MM-dd" Width="110" FontSize="11"
                  Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
         <TextBlock Text="{x:Static loc:FinanceText.To}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
                    VerticalAlignment="Center" Margin="8 0 0 0" />
         <TextBox Text="{Binding CustomToText}"
-                 Watermark="yyyy-MM-dd" Width="110" FontSize="11"
+                 PlaceholderText="yyyy-MM-dd" Width="110" FontSize="11"
                  Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
       </StackPanel>
     </Border>

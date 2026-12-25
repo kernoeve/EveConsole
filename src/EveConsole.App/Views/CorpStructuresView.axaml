@@ -90,7 +90,7 @@
           </ComboBox.ItemTemplate>
         </ComboBox>
         <TextBox Grid.Column="4" Text="{Binding Search}" Width="220" FontSize="11"
-                 Watermark="{x:Static loc:CorpText.CsSearchHint}" />
+                 PlaceholderText="{x:Static loc:CorpText.CsSearchHint}" />
         <CheckBox Grid.Column="6" IsChecked="{Binding ShowUpwell}" Content="{x:Static loc:CorpText.CsShowUpwell}"
                   FontSize="11" Margin="0 0 12 0" />
         <StackPanel Grid.Column="7" Orientation="Horizontal" Spacing="12">

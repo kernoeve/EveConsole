@@ -192,7 +192,7 @@
         <TextBox x:Name="InputBox"
                  Grid.Column="0"
                  Text="{Binding Input}"
-                 Watermark="{Binding AskWatermark}"
+                 PlaceholderText="{Binding AskWatermark}"
                  AcceptsReturn="False"
                  Background="{DynamicResource SurfaceInputBrush}"
                  Foreground="{DynamicResource TextPrimaryBrush}"

@@ -164,15 +164,15 @@
               <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <TextBlock Text="{x:Static loc:FinanceText.TypeLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
                 <TextBox Text="{Binding JournalTypeFilter, Mode=TwoWay}"
-                         Watermark="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="130" Height="22"
+                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="130" Height="22"
                          Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
                 <TextBlock Text="{x:Static loc:FinanceText.OwnerLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
                 <TextBox Text="{Binding JournalOwnerFilter, Mode=TwoWay}"
-                         Watermark="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="120" Height="22"
+                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="120" Height="22"
                          Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
                 <TextBlock Text="{x:Static loc:FinanceText.DivLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
                 <TextBox Text="{Binding JournalDivFilter, Mode=TwoWay}"
-                         Watermark="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="90" Height="22"
+                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="90" Height="22"
                          Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
                 <TextBlock Text="{x:Static loc:FinanceText.FromLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
                 <CalendarDatePicker SelectedDate="{Binding JournalFromDate, Mode=TwoWay}"
@@ -255,7 +255,7 @@
               <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
                 <TextBlock Text="{x:Static loc:FinanceText.ItemLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
                 <TextBox Text="{Binding TxnItemFilter, Mode=TwoWay}"
-                         Watermark="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="160" Height="22"
+                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="160" Height="22"
                          Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
                 <TextBlock Text="{x:Static loc:FinanceText.BuySellLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
                 <ComboBox ItemsSource="{Binding DirectionOptions}"
@@ -263,15 +263,15 @@
                           FontSize="11" Width="70" Height="22" />
                 <TextBlock Text="{x:Static loc:FinanceText.LocationLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
                 <TextBox Text="{Binding TxnLocationFilter, Mode=TwoWay}"
-                         Watermark="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="150" Height="22"
+                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="150" Height="22"
                          Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
                 <TextBlock Text="{x:Static loc:FinanceText.OwnerLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
                 <TextBox Text="{Binding TxnOwnerFilter, Mode=TwoWay}"
-                         Watermark="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="120" Height="22"
+                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="120" Height="22"
                          Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
                 <TextBlock Text="{x:Static loc:FinanceText.DivLabel}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
                 <TextBox Text="{Binding TxnDivFilter, Mode=TwoWay}"
-                         Watermark="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="90" Height="22"
+                         PlaceholderText="{x:Static loc:FinanceText.HintFilter}" FontSize="11" Width="90" Height="22"
                          Background="{DynamicResource SurfacePanelBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Padding="5 2" />
                 <Button Content="{x:Static loc:FinanceText.Clear}" Command="{Binding ClearTxnFiltersCommand}"
                         FontSize="10" Padding="8 2" Height="22"

@@ -1,5 +1,5 @@
 using Avalonia.Controls;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using LiveChartsCore.Kernel;
 using LiveChartsCore.Kernel.Sketches;
 using EveConsole.ViewModels;

@@ -51,7 +51,7 @@ public class ConnectorSettingsViewModel : ReactiveObject
     private string _listStatus = "";
     public string ListStatus { get => _listStatus; private set => this.RaiseAndSetIfChanged(ref _listStatus, value); }
 
-    private void Follow() => Avalonia.Threading.Dispatcher.UIThread.Post(() => _ = LoadAsync());
+    private void Follow() => OnUi.Post(() => _ = LoadAsync());
 
     /// <summary>Reads the connectors and what is stored again: the window opening, and after a change. A
     /// connector set up from another client on this database turns up here. Asks no connector anything.</summary>

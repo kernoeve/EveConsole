@@ -1,6 +1,6 @@
 using Avalonia.Controls;
-using Avalonia.Threading;
 using System.Reflection;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -25,7 +25,7 @@ public partial class SplashWindow : Window
 
     public void ReportProgress(double percent, string status)
     {
-        Dispatcher.UIThread.Post(() =>
+        OnUi.Post(() =>
         {
             StatusText.Text = status;
             UpdateFill(percent);

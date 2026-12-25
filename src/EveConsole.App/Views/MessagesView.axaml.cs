@@ -51,7 +51,7 @@ public partial class MessagesView : UserControl
 
         // The point of pressing the button is to type a name.
         if (e.PropertyName == nameof(MessagesViewModel.IsFinding) && _vm is { IsFinding: true })
-            Dispatcher.UIThread.Post(() => FindBox.Focus(), DispatcherPriority.Background);
+            OnUi.Post(() => FindBox.Focus(), DispatcherPriority.Background);
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -128,7 +128,7 @@ public partial class MessagesView : UserControl
         }
     }
 
-    private void ScrollToEnd() => Dispatcher.UIThread.Post(() =>
+    private void ScrollToEnd() => OnUi.Post(() =>
     {
         if (_watching is { Lines.Count: > 0 } tab) LineList.ScrollIntoView(tab.Lines[^1]);
     }, DispatcherPriority.Background);

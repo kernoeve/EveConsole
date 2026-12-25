@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Intel;
@@ -60,7 +59,7 @@ public sealed class IntelSettingsViewModel : ReactiveObject
         {
             var values = await Task.Run(() => _lookup.SettingsAsync());
             var chars  = await Task.Run(() => _owners.CharactersAsync());
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 while (StandingsChoices.Count > 1) StandingsChoices.RemoveAt(1);
                 foreach (var c in chars.OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase))
@@ -107,11 +106,11 @@ public sealed class IntelSettingsViewModel : ReactiveObject
             {
                 await write();
                 _snapshots.SettingsChanged();
-                Dispatcher.UIThread.Post(() => Status = "");
+                OnUi.Post(() => Status = "");
             }
             catch (Exception ex)
             {
-                Dispatcher.UIThread.Post(() => Status = string.Format(IntelText.SettingsSaveFailed, ex.Message));
+                OnUi.Post(() => Status = string.Format(IntelText.SettingsSaveFailed, ex.Message));
             }
         });
     }

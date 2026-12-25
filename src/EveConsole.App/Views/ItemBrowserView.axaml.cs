@@ -1,13 +1,14 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Controls.Templates;
 using Avalonia.Media;
-using Avalonia.ReactiveUI;
-using Avalonia.Threading;
+using ReactiveUI.Avalonia;
 using EveConsole.ViewModels;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
 using EveConsole.Localization;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -43,7 +44,7 @@ public partial class ItemBrowserView : ReactiveUserControl<ItemBrowserViewModel>
 
                 // Deferred: this fires mid-way through applying the new item's bindings,
                 // and a selection set during that pass gets overwritten by the rest of it.
-                Dispatcher.UIThread.Post(() =>
+                OnUi.Post(() =>
                 {
                     if (captured.IsVisible || !ReferenceEquals(tabs.SelectedItem, captured)) return;
                     tabs.SelectedItem = tabs.Items.OfType<TabItem>().FirstOrDefault(t => t.IsVisible);

@@ -3,7 +3,7 @@ using System.Reactive.Linq;
 using System.Reactive.Threading.Tasks;
 using Avalonia;
 using Avalonia.Headless;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using EveConsole.Api;
 using EveConsole.Localization;
 using EveConsole.Models;
@@ -23,7 +23,7 @@ public static class Headless
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<Application>()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = true })
-            .UseReactiveUI();
+            .UseReactiveUI(_ => { });
 }
 
 /// <summary>
@@ -413,6 +413,7 @@ internal static class ToolChecks
         using (vm.AskEft.RegisterHandler(ctx => ctx.SetOutput("not a fit")))
             try { await vm.ImportEftCommand.Execute().ToTask(); }
             catch (FormatException) { /* the command's failure goes to the status line, as the screen shows it */ }
+        await Until(() => vm.Status == FittingText.EftErrFirstLine);   // a command's failure is told a turn later
         Equal("eft: not a fit, said", FittingText.EftErrFirstLine, vm.Status);
         using (vm.AskEft.RegisterHandler(ctx => ctx.SetOutput(null)))
             await vm.ImportEftCommand.Execute().ToTask();

@@ -289,7 +289,7 @@ public class ContractDetailVm : ReactiveObject
             EntityKind.Alliance                         => $"https://images.evetech.net/alliances/{id}/logo?size=64",
             _                                           => $"https://images.evetech.net/characters/{id}/portrait?size=64",
         };
-        if (await EveImageCache.GetAsync(url) is { } bmp) Avalonia.Threading.Dispatcher.UIThread.Post(() => apply(bmp));
+        if (await EveImageCache.GetAsync(url) is { } bmp) OnUi.Post(() => apply(bmp));
     }
 
     /// <summary>A location's picture: its station or structure type's icon.</summary>

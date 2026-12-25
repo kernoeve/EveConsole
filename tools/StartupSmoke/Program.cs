@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Headless;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using Avalonia.Threading;
 using EveConsole;
 using EveConsole.Localization;
@@ -128,7 +128,7 @@ async void Check()
         {
             var w    = windows[i];
             var path = Path.Combine(outDir, $"window-{i}-{w.GetType().Name}.png");
-            w.CaptureRenderedFrame()?.Save(path);
+            w.CaptureRenderedFrame()?.Save(path, Avalonia.Media.Imaging.PngBitmapEncoderOptions.Default);
             Console.WriteLine($"  {w.GetType().Name,-28} '{w.Title}'  {w.Bounds.Width:0}×{w.Bounds.Height:0}  {path}");
         }
 
@@ -170,7 +170,7 @@ try
         .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false })
         .WithInterFont()
         .LogToTrace()
-        .UseReactiveUI()
+        .UseReactiveUI(_ => { })
         .AfterSetup(_ => DispatcherTimer.RunOnce(Check, TimeSpan.FromSeconds(seconds)))
         .StartWithClassicDesktopLifetime([]);
 }

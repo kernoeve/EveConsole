@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Services;
 using ReactiveUI;
@@ -100,7 +99,7 @@ public sealed class BridgesTabViewModel : MapTabViewModel
         try
         {
             var found = (await _map.SearchPlacesAsync(text, shownNames: true)).Where(p => p.IsSystem).ToList();
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 into.Clear();
                 foreach (var p in found) into.Add(p);

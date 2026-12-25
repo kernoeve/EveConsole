@@ -1,13 +1,14 @@
 using System.Reactive;
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Threading;
 using EveConsole.Services.Fitting;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.ViewModels;
 using ReactiveUI;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -80,7 +81,7 @@ public partial class FittingView : UserControl
     }
 
     /// <summary>The hull box with no hulls to offer means the game data is not loaded: try again.</summary>
-    private void OnHullPickerFocused(object? sender, GotFocusEventArgs e)
+    private void OnHullPickerFocused(object? sender, FocusChangedEventArgs e)
     {
         if (Vm is { IsReady: false } vm) _ = vm.EnsureLoadedAsync();
     }
@@ -90,7 +91,7 @@ public partial class FittingView : UserControl
     {
         if (Vm is not { } vm || HullPicker.SelectedItem is not CatalogEntry hull) return;
         _ = vm.NewFitAsync(hull);
-        Dispatcher.UIThread.Post(() => { HullPicker.SelectedItem = null; HullPicker.Text = ""; });
+        OnUi.Post(() => { HullPicker.SelectedItem = null; HullPicker.Text = ""; });
     }
 
     /// <summary>Double-clicking an item adds it. In the tree, double-clicking a group only opens it.</summary>
@@ -104,13 +105,13 @@ public partial class FittingView : UserControl
     /// <summary>The drag-and-drop format carrying an item from the finder, within this app only.</summary>
     public static readonly DataFormat<string> ItemFormat = InProcessDrag.Format("EveConsole.FitItem");
 
-    private CatalogEntry? _pressedEntry;
+    private (CatalogEntry Entry, PointerPressedEventArgs Press)? _pressedEntry;
     private Point _pressedAt;
 
     private void OnEntryPressed(object? sender, PointerPressedEventArgs e)
     {
         if (sender is not Control { DataContext: CatalogEntry entry } c || !e.GetCurrentPoint(c).Properties.IsLeftButtonPressed) return;
-        _pressedEntry = entry;
+        _pressedEntry = (entry, e);
         _pressedAt    = e.GetPosition(this);
     }
 
@@ -119,11 +120,11 @@ public partial class FittingView : UserControl
     /// <summary>Past a few pixels with the button held, the item is dragged; the fit's slots take it.</summary>
     private async void OnEntryMoved(object? sender, PointerEventArgs e)
     {
-        if (_pressedEntry is not { } entry) return;
+        if (_pressedEntry is not var (entry, press)) return;
         if (!e.GetCurrentPoint(this).Properties.IsLeftButtonPressed) { _pressedEntry = null; return; }
         var d = e.GetPosition(this) - _pressedAt;
         if (Math.Abs(d.X) < 6 && Math.Abs(d.Y) < 6) return;
         _pressedEntry = null;
-        await InProcessDrag.RunAsync(e, ItemFormat, entry, DragDropEffects.Copy);
+        await InProcessDrag.RunAsync(press, ItemFormat, entry, DragDropEffects.Copy);
     }
 }

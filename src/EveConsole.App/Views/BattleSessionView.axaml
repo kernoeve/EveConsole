@@ -78,7 +78,7 @@
 
     <!-- This battle: its name, opening it, keeping it, and its own switch for watching live -->
     <WrapPanel Grid.Row="0" Orientation="Horizontal" ItemSpacing="10" LineSpacing="6">
-      <TextBox Text="{Binding Name}" Width="220" FontSize="12" Watermark="{x:Static loc:BattleText.NameHint}" />
+      <TextBox Text="{Binding Name}" Width="220" FontSize="12" PlaceholderText="{x:Static loc:BattleText.NameHint}" />
       <Button Content="{x:Static loc:BattleText.OpenReport}" Command="{Binding RunCommand}" Padding="12 4" FontSize="12" />
       <Button Content="{x:Static loc:BattleText.Save}" Command="{Binding SaveCommand}" IsVisible="{Binding !IsSaved}"
               Padding="12 4" FontSize="12" ToolTip.Tip="{x:Static loc:BattleText.SaveTip}" />
@@ -109,23 +109,23 @@
           <StackPanel Orientation="Horizontal" Spacing="6">
             <TextBlock Classes="flabel" Text="{x:Static loc:BattleText.SystemLabel}" />
             <TextBox Text="{Binding SearchText}" Width="190" FontSize="12"
-                     Watermark="{x:Static loc:BattleText.SystemHint}" />
+                     PlaceholderText="{x:Static loc:BattleText.SystemHint}" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="6">
             <TextBlock Classes="flabel" Text="{x:Static loc:BattleText.FromLabel}" />
             <TextBox Text="{Binding FromText}" Width="130" FontSize="12"
-                     Watermark="{x:Static loc:BattleText.TimeHint}" />
+                     PlaceholderText="{x:Static loc:BattleText.TimeHint}" />
           </StackPanel>
           <StackPanel Orientation="Horizontal" Spacing="6">
             <TextBlock Classes="flabel" Text="{x:Static loc:BattleText.ToLabel}" />
             <TextBox Text="{Binding ToText}" Width="130" FontSize="12"
-                     Watermark="{x:Static loc:BattleText.ToHint}" />
+                     PlaceholderText="{x:Static loc:BattleText.ToHint}" />
           </StackPanel>
           <Button Content="{x:Static loc:BattleText.ApplyTimes}" Command="{Binding ApplyTimesCommand}"
                   Padding="10 4" FontSize="12" ToolTip.Tip="{x:Static loc:BattleText.ApplyTimesTip}" />
           <StackPanel Orientation="Horizontal" Spacing="6">
             <TextBox Text="{Binding KillText}" Width="170" FontSize="12"
-                     Watermark="{x:Static loc:BattleText.KillHint}" />
+                     PlaceholderText="{x:Static loc:BattleText.KillHint}" />
             <Button Content="{x:Static loc:BattleText.UseKill}" Command="{Binding FromKillCommand}"
                     Padding="10 4" FontSize="12" />
           </StackPanel>
@@ -153,9 +153,9 @@
                   <TextBlock Text="{Binding Label}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
                              Foreground="{DynamicResource TextPrimaryBrush}" />
                   <TextBox Grid.Column="1" Text="{Binding FromText}" FontSize="12" Margin="0 0 6 0" MinHeight="26" Padding="6 3"
-                           Watermark="{x:Static loc:BattleText.TimeHint}" />
+                           PlaceholderText="{x:Static loc:BattleText.TimeHint}" />
                   <TextBox Grid.Column="2" Text="{Binding ToText}" FontSize="12" Margin="0 0 6 0" MinHeight="26" Padding="6 3"
-                           Watermark="{x:Static loc:BattleText.ToHint}" />
+                           PlaceholderText="{x:Static loc:BattleText.ToHint}" />
                   <TextBlock Grid.Column="3" Text="{x:Static loc:BattleText.LiveWord}" IsVisible="{Binding CanWatch}" FontSize="11"
                              VerticalAlignment="Center" Foreground="{DynamicResource BadBrush}"
                              ToolTip.Tip="{x:Static loc:BattleText.TipOpenEnded}" />

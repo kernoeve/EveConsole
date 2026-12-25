@@ -6,7 +6,6 @@ using System.Reactive;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using EveConsole.Controls;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -36,7 +35,7 @@ public abstract class IconRowVm : ReactiveObject
         var url = IconUrl;
         if (string.IsNullOrEmpty(url)) return Task.CompletedTask;
         return EveImageCache.GetAsync(url).ContinueWith(
-            t => Dispatcher.UIThread.Post(() => Icon = t.Result), TaskScheduler.Default);
+            t => OnUi.Post(() => Icon = t.Result), TaskScheduler.Default);
     }
 }
 
@@ -707,7 +706,7 @@ public class SystemPageViewModel : ReactiveObject
         // whose name contains this one.
         var killPage = await _kills.GetListAsync(0, 50, solarSystemId: header.SystemId);
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             ApplyHeader(header);
             ApplyIncursion(incursion, header.SystemId);
@@ -860,7 +859,7 @@ public class SystemPageViewModel : ReactiveObject
             KillmailListRowVm[] kills  = [];
             IntelRowVm[]        intel  = [];
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 sov   = [.. SovStructures];
                 cel   = [.. Celestials.Where(c => c.Icon is null).Take(120)];
@@ -885,7 +884,7 @@ public class SystemPageViewModel : ReactiveObject
                     : null;
 
             var logo = url is null ? null : await EveImageCache.GetAsync(url);
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (generation == _loadGeneration) HolderLogo = logo;
             });
@@ -1180,7 +1179,7 @@ public class SystemPageViewModel : ReactiveObject
             if (generation != _loadGeneration) return;
 
             var added = new List<object>();
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 ApplyHeader(header);
                 ApplyIncursion(incursion, header.SystemId);
@@ -1342,7 +1341,7 @@ public class SystemPageViewModel : ReactiveObject
         if (generation != _loadGeneration) return;
 
         var id = _systemId;
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             if (extras.Zone is { } z)
             {

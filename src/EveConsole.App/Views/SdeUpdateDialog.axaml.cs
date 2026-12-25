@@ -19,7 +19,7 @@ public partial class SdeUpdateDialog : Window
             if (DataContext is not SdeViewModel vm) return;
             var watch = vm.WhenAnyValue(x => x.UpdateAvailable, x => x.HoboIsBusy, (available, hobo) => !available && !hobo)
                 .Where(nothingToAsk => nothingToAsk)
-                .ObserveOn(RxApp.MainThreadScheduler)
+                .ObserveOn(RxSchedulers.MainThreadScheduler)
                 .Subscribe(_ => { if (PromptPanel.IsVisible) Close(); });
             Closed += (_, _) => watch.Dispose();
         };
@@ -36,7 +36,7 @@ public partial class SdeUpdateDialog : Window
             .Skip(1)
             .Where(busy => !busy)
             .Take(1)
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ =>
             {
                 ProgressPanel.IsVisible = false;
@@ -57,7 +57,7 @@ public partial class SdeUpdateDialog : Window
             .Skip(1)
             .Where(busy => !busy)
             .Take(1)
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(_ =>
             {
                 HoboProgressPanel.IsVisible = false;

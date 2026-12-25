@@ -1,6 +1,6 @@
 using Avalonia;
 using Avalonia.Media;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using EveConsole.Hosting;
 using EveConsole.Localization;
 using EveConsole.Services;
@@ -158,11 +158,10 @@ class Program
             .UsePlatformDetect()
             .WithInterFont()
             .LogToTrace()
-            .UseReactiveUI();
+            .UseReactiveUI(_ => { });
 
         // The interface language's own fonts, ahead of the system's pick, for every character
-        // Inter lacks — all of Chinese, Japanese and Korean. None for a language Inter covers,
-        // which leaves the fallback exactly as it was. See Languages.FontFallbacks.
+        // Inter lacks — all of Chinese, Japanese and Korean — and Windows' symbols. See UiFonts.
         if (UiFonts.Fallbacks() is { Count: > 0 } fallbacks)
             builder = builder.With(new FontManagerOptions { FontFallbacks = fallbacks });
 

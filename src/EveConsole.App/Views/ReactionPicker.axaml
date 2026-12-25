@@ -29,7 +29,7 @@
       </ItemsControl.ItemTemplate>
     </ItemsControl>
 
-    <TextBox x:Name="SearchBox" Grid.Row="1" Classes="clearButton" Margin="2 0 2 6" FontSize="12" Watermark="{x:Static loc:JabberText.ReactionSearchHint}" />
+    <TextBox x:Name="SearchBox" Grid.Row="1" Classes="clearButton" Margin="2 0 2 6" FontSize="12" PlaceholderText="{x:Static loc:JabberText.ReactionSearchHint}" />
 
     <ListBox x:Name="RowList" Grid.Row="2" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
       <ListBox.DataTemplates>

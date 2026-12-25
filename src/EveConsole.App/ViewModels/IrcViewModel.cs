@@ -1,11 +1,11 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services.Irc;
 using ReactiveUI;
+using EveConsole.Services;
 
 namespace EveConsole.ViewModels;
 
@@ -129,7 +129,7 @@ public sealed class IrcViewModel : ReactiveObject
         _ = Task.Delay(150).ContinueWith(_ =>
         {
             Interlocked.Exchange(ref _refreshQueued, 0);
-            Dispatcher.UIThread.Post(Refresh);
+            OnUi.Post(Refresh);
         }, TaskScheduler.Default);
     }
 

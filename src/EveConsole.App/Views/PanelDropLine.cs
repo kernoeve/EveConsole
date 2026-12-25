@@ -4,6 +4,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Markup.Xaml.MarkupExtensions;
 using Avalonia.Media;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -105,7 +106,7 @@ public class PanelDropLine : Border
     /// any more, so a click on the game wouldn't say so.</para>
     /// </summary>
     private void OnWindowDeactivated(object? sender, EventArgs e) =>
-        Avalonia.Threading.Dispatcher.UIThread.Post(PutAwayIfElsewhere, Avalonia.Threading.DispatcherPriority.Background);
+        OnUi.Post(PutAwayIfElsewhere, Avalonia.Threading.DispatcherPriority.Background);
 
     private Avalonia.Threading.DispatcherTimer? _watch;
 

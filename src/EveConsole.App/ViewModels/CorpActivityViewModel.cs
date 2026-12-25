@@ -757,7 +757,7 @@ public sealed class Activity24hKillRowVm : ReactiveObject
     private static async Task LoadAsync(string url, Action<Bitmap?> set)
     {
         var bmp = await EveImageCache.GetAsync(url);
-        Avalonia.Threading.Dispatcher.UIThread.Post(() => set(bmp));
+        OnUi.Post(() => set(bmp));
     }
 }
 

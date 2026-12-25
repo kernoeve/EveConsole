@@ -8,6 +8,7 @@ using EveConsole.Models;
 using EveConsole.Services.ClientLayouts;
 using EveConsole.Services.Intel;
 using ReactiveUI;
+using EveConsole.Services;
 
 namespace EveConsole.ViewModels;
 
@@ -103,7 +104,7 @@ public sealed class PanelIntelVm : ReactiveObject, IDisposable
             // A ComboBox reports null while its list is being changed; that isn't a choice.
             if (value == null || _selectedName == value) return;
             // ⚠️ Acted on once the dropdown has finished choosing: choosing can reorder its names.
-            Dispatcher.UIThread.Post(() => _focus.Choose(_monitor, value));
+            OnUi.Post(() => _focus.Choose(_monitor, value));
         }
     }
 
@@ -208,14 +209,14 @@ public sealed class PanelIntelVm : ReactiveObject, IDisposable
         Project();
     }
 
-    private void OnSnapshot(IntelSnapshot snapshot) => Dispatcher.UIThread.Post(() =>
+    private void OnSnapshot(IntelSnapshot snapshot) => OnUi.Post(() =>
     {
         if (!_started || snapshot.Version < _snapshot.Version) return;
         _snapshot = snapshot;
         Project();
     });
 
-    private void OnDistancesChanged() => Dispatcher.UIThread.Post(() => { if (_started) Project(); });
+    private void OnDistancesChanged() => OnUi.Post(() => { if (_started) Project(); });
 
     private void OnFocusChanged(string monitor)
     {
@@ -291,7 +292,7 @@ public sealed class PanelIntelVm : ReactiveObject, IDisposable
         {
             if (t.IsFaulted || Interlocked.Read(ref _projection) != ticket) return;
             var view = t.Result;
-            Dispatcher.UIThread.Post(() =>
+            OnUi.Post(() =>
             {
                 if (Interlocked.Read(ref _projection) != ticket) return;
                 Show(snapshot, view, name, id, own, now);
@@ -309,7 +310,7 @@ public sealed class PanelIntelVm : ReactiveObject, IDisposable
             var walked = false;
             try { await distances.JumpsFromAsync(systemId, IntelGraphMode.Threat).ConfigureAwait(false); walked = true; }
             catch { /* The next snapshot asks again; asking again here at once would only fail again. */ }
-            Dispatcher.UIThread.Post(() =>
+            OnUi.Post(() =>
             {
                 _walking.Remove(systemId);
                 if (walked && _started) Project();

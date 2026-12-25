@@ -1,7 +1,8 @@
 using Avalonia.Controls;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia;
 using Avalonia.Threading;
 using EveConsole.ViewModels;
+using EveConsole.Services;
 
 namespace EveConsole.Views;
 
@@ -16,7 +17,7 @@ public partial class NotificationsView : ReactiveUserControl<NotificationsViewMo
         NotifGrid.SelectionChanged += (_, _) =>
         {
             if (NotifGrid.SelectedItem is { } row)
-                Dispatcher.UIThread.Post(() => NotifGrid.ScrollIntoView(row, null), DispatcherPriority.Background);
+                OnUi.Post(() => NotifGrid.ScrollIntoView(row, null), DispatcherPriority.Background);
         };
     }
 

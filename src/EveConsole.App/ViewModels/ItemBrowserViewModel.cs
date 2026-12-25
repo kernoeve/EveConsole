@@ -6,7 +6,6 @@ using System.Reactive.Linq;
 using Avalonia.Collections;
 using System.Text.RegularExpressions;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -690,7 +689,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 .ThenBy(r => r.LpCost)
                 .ToList();
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 LpOffers.Clear();
                 foreach (var r in rows) LpOffers.Add(r);
@@ -700,7 +699,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => Status = string.Format(AssetsText.ErrLpStore, ex.Message));
+            await OnUi.InvokeAsync(() => Status = string.Format(AssetsText.ErrLpStore, ex.Message));
         }
     }
 
@@ -819,7 +818,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
     private async Task LoadContractsAsync(int typeId, CancellationToken ct)
     {
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             _contractsLoaded = []; _contractHistoryCapped = false; Contracts = []; IsLoadingContracts = true;
         });
@@ -921,7 +920,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             }
 
             if (ct.IsCancellationRequested) return;
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (ct.IsCancellationRequested) return;
                 _contractsLoaded       = rows;
@@ -932,13 +931,13 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => Status = string.Format(AssetsText.ErrContracts, ex.Message));
+            await OnUi.InvokeAsync(() => Status = string.Format(AssetsText.ErrContracts, ex.Message));
         }
         finally
         {
             // Not for a load the next item has replaced, which has its own spinner running.
             if (!ct.IsCancellationRequested)
-                await Dispatcher.UIThread.InvokeAsync(() => IsLoadingContracts = false);
+                await OnUi.InvokeAsync(() => IsLoadingContracts = false);
         }
     }
 
@@ -1042,7 +1041,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         {
             var rows = await Task.Run(() => ReadAssets(typeId, scope.Key == "personal", ct), ct);
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (ct.IsCancellationRequested) return;
                 _assetRows = rows;
@@ -1054,7 +1053,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
                 AssetsSummary = AppErrorLogger.Line("Could not load the assets", ex));
         }
     }
@@ -1453,7 +1452,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         // Debounced search
         this.WhenAnyValue(x => x.SearchText)
             .Throttle(TimeSpan.FromMilliseconds(200))
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(text =>
             {
                 this.RaisePropertyChanged(nameof(IsSearching));
@@ -1554,7 +1553,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             _groupNodeMap = nodeMap;
             _typeNodeMap  = typeNodeMap;
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 foreach (var r in roots) RootGroups.Add(r);
                 // Opened on an item before there was a tree to find it in.
@@ -1567,7 +1566,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 IsLoading = false;
                 Status = string.Format(AssetsText.ErrLoadingTree, ex.Message);
@@ -1734,7 +1733,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 .OrderBy(n => n.IsFolder ? 0 : 1)
                 .ThenBy(n => n.Name, StringComparer.CurrentCultureIgnoreCase);
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             Quickbar.Clear();
             foreach (var n in Nodes(root)) Quickbar.Add(n);
@@ -1843,7 +1842,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         _currentTypeId = typeId;
         UpdateHistoryState();
 
-        await Dispatcher.UIThread.InvokeAsync(() => ExpandAndSelectTreeNode(typeId));
+        await OnUi.InvokeAsync(() => ExpandAndSelectTreeNode(typeId));
         await LoadItemAsync(typeId);
     }
 
@@ -1860,7 +1859,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         _currentTypeId = prevId;
         UpdateHistoryState();
 
-        await Dispatcher.UIThread.InvokeAsync(() => ExpandAndSelectTreeNode(prevId));
+        await OnUi.InvokeAsync(() => ExpandAndSelectTreeNode(prevId));
         await LoadItemAsync(prevId);
     }
 
@@ -1881,7 +1880,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         _currentTypeId = nextId;
         UpdateHistoryState();
 
-        await Dispatcher.UIThread.InvokeAsync(() => ExpandAndSelectTreeNode(nextId));
+        await OnUi.InvokeAsync(() => ExpandAndSelectTreeNode(nextId));
         await LoadItemAsync(nextId);
     }
 
@@ -1925,7 +1924,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     {
         var regions = (await _historyService.RegionsAsync()).OrderBy(r => r.RegionName, StringComparer.Ordinal).ToList();
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             HistoryRegions.Clear();
             foreach (var r in regions) HistoryRegions.Add(r);
@@ -1963,7 +1962,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
             if (ct.IsCancellationRequested) return;
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 _allHistoryRows = rows;
                 ApplyPeriodFilter();
@@ -2128,7 +2127,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
             if (ct.IsCancellationRequested) return;
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 _allDerivedRows = rows;
                 ApplyDerivedPeriodFilter();
@@ -2137,7 +2136,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 // Set inside the callback, not outside it: this runs off the UI thread, and
                 // Status is bound.
@@ -2323,7 +2322,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 RequiredForByLevel = BuildRequiredFor(item.RequiredFor),
             };
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 if (ct.IsCancellationRequested) return;
                 SelectedItem       = vm;
@@ -2352,7 +2351,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => Status = string.Format(CommonText.ErrorWithMessage, ex.Message));
+            await OnUi.InvokeAsync(() => Status = string.Format(CommonText.ErrorWithMessage, ex.Message));
         }
     }
 
@@ -2369,7 +2368,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
         var remembered = UiState.Get(UiState.MarketSource, _prefs);
 
-        await Dispatcher.UIThread.InvokeAsync(() =>
+        await OnUi.InvokeAsync(() =>
         {
             MarketConfigs.Clear();
 
@@ -2449,7 +2448,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                      : UnnamedStructure(place);
             }
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 BuyOrders.Clear();
                 SellOrders.Clear();
@@ -2488,7 +2487,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            await Dispatcher.UIThread.InvokeAsync(() => Status = string.Format(AssetsText.ErrOrders, ex.Message));
+            await OnUi.InvokeAsync(() => Status = string.Format(AssetsText.ErrOrders, ex.Message));
         }
         finally { IsLoadingOrders = false; }
     }
@@ -2680,7 +2679,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             var bytes = await _http.GetByteArrayAsync(url, ct);
             using var ms = new MemoryStream(bytes);
             var bmp = new Bitmap(ms);
-            await Dispatcher.UIThread.InvokeAsync(() => vm.Icon = bmp);
+            await OnUi.InvokeAsync(() => vm.Icon = bmp);
         }
         catch { /* icon is optional */ }
     }

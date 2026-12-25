@@ -70,6 +70,15 @@ SQLitePCL.Batteries_V2.Init();
 
 try
 {
+    // ── The Intel tool's grids, headless: the Pilots tab's standings filter, header sorts, virtualized lists ─────────
+    // ⚠️ First: whichever thread touches the UI dispatcher first owns it, and the checks below run on pool threads.
+    if (Run("grids")) ToolGridChecks.Run(c);
+
+    // ⚠️ The headless setup above put the UI dispatcher's synchronization context on this thread, and nothing pumps that
+    // dispatcher from here on: every await below would post its continuation there and wait forever (the PostgreSQL
+    // checks hung on their first connection). The grids pump it themselves; everything after runs without it.
+    SynchronizationContext.SetSynchronizationContext(null);
+
     // ── The signals between PCs ──────────────────────────────────────────────────────────────────────────────
     if (Run("signals"))
     {
@@ -202,14 +211,6 @@ try
         await using (var db = new AppDbContext(pasteOptions)) await db.Database.EnsureCreatedAsync();
         await PasteChecks.DatabaseAsync(c, "SQLite", pasteOptions);
     }
-
-    // ── The Intel tool's grids, headless: the Pilots tab's standings filter, header sorts, virtualized lists ─────────
-    if (Run("grids")) ToolGridChecks.Run(c);
-
-    // ⚠️ The headless setup above put the UI dispatcher's synchronization context on this thread, and nothing pumps that
-    // dispatcher from here on: every await below would post its continuation there and wait forever (the PostgreSQL
-    // checks hung on their first connection). The grids pump it themselves; everything after runs without it.
-    SynchronizationContext.SetSynchronizationContext(null);
 
     // ── PostgreSQL ───────────────────────────────────────────────────────────────────────────────────────────
     // ⚠️ From the environment, not an argument: a connection string carries a password.

@@ -212,14 +212,14 @@ public sealed partial class IntelViewModel : ReactiveObject, IDisposable
 
     public IntelSnapshot Snapshot => _snapshot;
 
-    private void OnSnapshot(IntelSnapshot snapshot) => Dispatcher.UIThread.Post(() =>
+    private void OnSnapshot(IntelSnapshot snapshot) => OnUi.Post(() =>
     {
         if (!_onScreen || snapshot.Version < _snapshot.Version) return;
         _snapshot = snapshot;
         Project();
     });
 
-    private void OnDistancesChanged() => Dispatcher.UIThread.Post(() => { if (_onScreen) Project(); });
+    private void OnDistancesChanged() => OnUi.Post(() => { if (_onScreen) Project(); });
 
     /// <summary>Every system's region, read once: the Board names it beside the system.</summary>
     private async Task ReadRegionsAsync()
@@ -381,7 +381,7 @@ public sealed partial class IntelViewModel : ReactiveObject, IDisposable
         try
         {
             var found = (await _map.SearchPlacesAsync(text, shownNames: true)).Where(p => p.IsSystem).ToList();
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 FromPlaces.Clear();
                 foreach (var p in found) FromPlaces.Add(p);
@@ -711,7 +711,7 @@ public sealed partial class IntelViewModel : ReactiveObject, IDisposable
             {
                 if (t.IsFaulted || Interlocked.Read(ref _projection) != ticket) return;
                 var (boardView, feedView, camps) = t.Result;
-                Dispatcher.UIThread.Post(() =>
+                OnUi.Post(() =>
                 {
                     if (Interlocked.Read(ref _projection) != ticket) return;
                     Show(snapshot, boardView, feedView, now);
@@ -731,7 +731,7 @@ public sealed partial class IntelViewModel : ReactiveObject, IDisposable
             var walked = false;
             try { await distances.JumpsFromAsync(origin.SystemId, mode, alliance).ConfigureAwait(false); walked = true; }
             catch { /* The next snapshot asks again. */ }
-            Dispatcher.UIThread.Post(() =>
+            OnUi.Post(() =>
             {
                 _walking.Remove((origin.SystemId, mode, alliance ?? 0));
                 if (walked && _onScreen) Project();
@@ -1108,7 +1108,7 @@ public sealed class IntelBoardRowVm : ReactiveObject
             loads.Add(Task.Run(async () =>
             {
                 var bitmap = await EveImageCache.GetAsync($"https://images.evetech.net/characters/{NearestId}/portrait?size=32").ConfigureAwait(false);
-                if (bitmap is not null) Dispatcher.UIThread.Post(() => NearestPicture = bitmap);
+                if (bitmap is not null) OnUi.Post(() => NearestPicture = bitmap);
             }));
         await Task.WhenAll(loads).ConfigureAwait(false);
     }

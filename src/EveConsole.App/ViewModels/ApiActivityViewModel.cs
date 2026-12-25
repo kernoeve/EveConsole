@@ -2,7 +2,6 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Globalization;
 using System.Reactive;
-using Avalonia.Threading;
 using EveConsole.Localization;
 using EveConsole.Data;
 using EveConsole.Models;
@@ -292,7 +291,7 @@ public class ApiActivityViewModel : ReactiveObject
                 return chars.Concat(corps).Where(n => n.Length > 0).ToHashSet(StringComparer.Ordinal);
             });
 
-            await Dispatcher.UIThread.InvokeAsync(() =>
+            await OnUi.InvokeAsync(() =>
             {
                 _ours = names;
                 var wanted = Entries.Select(e => e.OwnerName).Where(_ours.Contains).Distinct()
@@ -470,7 +469,7 @@ public class ApiActivityViewModel : ReactiveObject
         // ⚠️ Pushed, not polled. The worker signals whenever one of its loops says something new,
         // so a window on a client that is not the worker keeps pace with one that is — about a
         // millisecond behind rather than however long a poll interval happened to be.
-        activity.Changed += () => Dispatcher.UIThread.Post(() =>
+        activity.Changed += () => OnUi.Post(() =>
         {
             SyncStatusBar();
             SyncBackgroundProcesses();
@@ -480,7 +479,7 @@ public class ApiActivityViewModel : ReactiveObject
         // The price-history regions and the LP store's NPC corporations keep their rows, so names
         // in the interface language that load after a row was made — the first load, an SDE
         // import — are drawn again in place. Raised on a background thread.
-        SdeNames.Changed += () => Dispatcher.UIThread.Post(() =>
+        SdeNames.Changed += () => OnUi.Post(() =>
         {
             foreach (var r in HistoryRegions) r.NamesChanged();
             foreach (var r in LpStoreCorps)   r.NamesChanged();
@@ -579,7 +578,7 @@ public class ApiActivityViewModel : ReactiveObject
                 count = await _owners.RefusedTokensAsync();
             }
             catch { count = -1; }
-            Dispatcher.UIThread.Post(() =>
+            OnUi.Post(() =>
             {
                 _badTokensCounting = false;
                 if (count < 0) return;

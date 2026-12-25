@@ -330,7 +330,7 @@ public class GroupRowVm : ReactiveObject
     {
         if (_iconUrl is null) return;
         var bmp = await EveImageCache.GetAsync(_iconUrl);
-        if (bmp is not null) Avalonia.Threading.Dispatcher.UIThread.Post(() => Icon = bmp);
+        if (bmp is not null) OnUi.Post(() => Icon = bmp);
     }
 
     /// <summary>Where the group's name goes when clicked, or null when it names nothing with a

@@ -1,5 +1,4 @@
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using EveConsole.Services;
 
 namespace EveConsole.ViewModels;
@@ -44,7 +43,7 @@ public static class ItemIcons
     public static async Task LoadAsync(int typeId, Action<Bitmap> apply, PrintKind print)
     {
         var bmp = await GetAsync(typeId, print);
-        if (bmp is not null) Dispatcher.UIThread.Post(() => apply(bmp));
+        if (bmp is not null) OnUi.Post(() => apply(bmp));
     }
 
     /// <summary>
@@ -56,7 +55,7 @@ public static class ItemIcons
     public static async Task LoadAsync(int typeId, Action<Bitmap> apply, bool blueprint = false)
     {
         var bmp = await GetAsync(typeId, blueprint);
-        if (bmp is not null) Dispatcher.UIThread.Post(() => apply(bmp));
+        if (bmp is not null) OnUi.Post(() => apply(bmp));
     }
 
     /// <summary>A reaction formula's picture, from its product's icon: see <see cref="FormulaPicture"/>.
@@ -64,6 +63,6 @@ public static class ItemIcons
     public static async Task LoadFormulaAsync(int productTypeId, Action<Bitmap> apply)
     {
         var bmp = await GetAsync(productTypeId);
-        if (bmp is not null) Dispatcher.UIThread.Post(() => apply(FormulaPicture.Compose(bmp, 32)));
+        if (bmp is not null) OnUi.Post(() => apply(FormulaPicture.Compose(bmp, 32)));
     }
 }

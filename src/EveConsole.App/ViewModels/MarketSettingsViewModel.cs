@@ -618,7 +618,7 @@ public class MarketSettingsViewModel : ReactiveObject
                 : s.WhenAnyValue(x => x.LocationIdText))
             .Switch()
             .Throttle(TimeSpan.FromMilliseconds(600))
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Subscribe(id => { _ = LookupLocationAsync(); });
 
         _ = LoadAsync();
