@@ -207,6 +207,13 @@ public class SalePostingService(
     }
 
     /// <summary>A posting's places, written as given and in that order.</summary>
+    /// <summary>Where our things are, to pick a posting's places from.</summary>
+    public async Task<List<PostingLocations.Node>> PlacesTreeAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await PostingLocations.TreeAsync(db, ct).ConfigureAwait(false);
+    }
+
     public async Task ReplaceLocationsAsync(int postingId, IReadOnlyList<SalePostingLocation> places, CancellationToken ct = default)
     {
         await using var db = dbFactory.CreateDbContext();

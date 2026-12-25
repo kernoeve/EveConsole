@@ -2,12 +2,10 @@ using System.Collections.ObjectModel;
 using System.Reactive;
 using System.Reactive.Linq;
 using EveConsole.Api;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Fitting;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -56,13 +54,13 @@ public sealed class PlaceChoiceVm(SalePostingLocation model)
 /// </summary>
 public sealed class PostingPlacesViewModel : ReactiveObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly SalePostingService _postings;
     private readonly EsiClient? _esi;
 
-    public PostingPlacesViewModel(IDbContextFactory<AppDbContext> dbFactory, EsiClient? esi, IReadOnlyList<SalePostingLocation> current)
+    public PostingPlacesViewModel(SalePostingService postings, EsiClient? esi, IReadOnlyList<SalePostingLocation> current)
     {
-        _dbFactory = dbFactory;
-        _esi       = esi;
+        _postings = postings;
+        _esi      = esi;
         foreach (var l in current) Chosen.Add(new PlaceChoiceVm(Copy(l)));
 
         AddCommand = ReactiveCommand.Create(Add, this.WhenAnyValue(v => v.Selected).Select(s => s is not null));
@@ -128,11 +126,7 @@ public sealed class PostingPlacesViewModel : ReactiveObject
     {
         try
         {
-            List<PostingLocations.Node> tree;
-            await using (var db = await _dbFactory.CreateDbContextAsync())
-                tree = await PostingLocations.TreeAsync(db);
-
-            var nodes = tree.Select(n => new PlaceNodeVm(n, null)).ToList();
+            var nodes = (await _postings.PlacesTreeAsync()).Select(n => new PlaceNodeVm(n, null)).ToList();
             await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
             {
                 _all = nodes;

@@ -140,7 +140,7 @@ public partial class SalesTrackerView : ReactiveUserControl<SalesTrackerViewMode
         vm.NoteExported(file.Name);
     }
 
-    // Click rather than Command. A sale row is a plain object built inside SalesQuery, not a
+    // Click rather than Command. A sale row is a plain object built from a loaded sale, not a
     // ReactiveObject, and giving several thousand of them four ICommands each would cost more
     // than reaching the row back through the button's own DataContext here.
     private void OnOpenOwner(object? sender, RoutedEventArgs e)    => Row(sender)?.OpenOwner();

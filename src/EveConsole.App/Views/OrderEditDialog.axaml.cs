@@ -4,6 +4,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
+using EveConsole.Services;
 using EveConsole.ViewModels;
 using EveConsole.Localization;
 

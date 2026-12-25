@@ -1,4 +1,5 @@
 using EveConsole.Localization;
+using EveConsole.Services;
 using EveConsole.ViewModels;
 using static EveConsole.Tests.Expect;
 
@@ -143,12 +144,12 @@ public class PeriodSummaryTests
     public void A_trade_between_the_users_own_wallets_is_no_sale()
     {
         var ours = new HashSet<long> { 1, 2, 10 };   // two characters and a personal corporation
-        Check(SalesQuery.NotASale(1, 10, ours), "a character selling to its own personal corporation");
-        Check(SalesQuery.NotASale(10, 2, ours), "a personal corporation selling to another character of the user's");
-        Check(SalesQuery.NotASale(50, 50, ours), "a corporation selling to itself");
-        Check(!SalesQuery.NotASale(50, 1, ours), "a corporation that is not personal selling to the user is a sale");
-        Check(!SalesQuery.NotASale(10, 50, ours), "and the other way round");
-        Check(!SalesQuery.NotASale(1, 999, ours), "a stranger buying is a sale");
-        Check(!SalesQuery.NotASale(1, 0, ours), "no buyer recorded is left as it was");
+        Check(SalesHistory.NotASale(1, 10, ours), "a character selling to its own personal corporation");
+        Check(SalesHistory.NotASale(10, 2, ours), "a personal corporation selling to another character of the user's");
+        Check(SalesHistory.NotASale(50, 50, ours), "a corporation selling to itself");
+        Check(!SalesHistory.NotASale(50, 1, ours), "a corporation that is not personal selling to the user is a sale");
+        Check(!SalesHistory.NotASale(10, 50, ours), "and the other way round");
+        Check(!SalesHistory.NotASale(1, 999, ours), "a stranger buying is a sale");
+        Check(!SalesHistory.NotASale(1, 0, ours), "no buyer recorded is left as it was");
     }
 }

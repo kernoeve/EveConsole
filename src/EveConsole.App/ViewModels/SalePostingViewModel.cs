@@ -654,21 +654,19 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
     /// <summary>The places picker: the posting's places as they are, and as they should be, or null.</summary>
     public Func<IReadOnlyList<SalePostingLocation>, Task<List<SalePostingLocation>?>>? ShowPlacesDialog;
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly EsiClient? _esi;
 
     /// <summary>The places picker's model, on a posting's places as they are.</summary>
-    public PostingPlacesViewModel CreatePlacesPicker(IReadOnlyList<SalePostingLocation> current) => new(_dbFactory, _esi, current);
+    public PostingPlacesViewModel CreatePlacesPicker(IReadOnlyList<SalePostingLocation> current) => new(_svc, _esi, current);
     public Action<int, string>?                                     OpenInItemBrowser;
 
-    public SalePostingViewModel(SalePostingService svc, IDbContextFactory<AppDbContext> dbFactory,
+    public SalePostingViewModel(SalePostingService svc,
         BatchAddService? batchSvc = null, SlackService? slack = null,
         ExportFormatSettings? exportFormat = null, DiscordService? discord = null, EsiClient? esi = null,
         StoreNeedService? needs = null)
     {
         _svc          = svc;
         _needs        = needs;
-        _dbFactory    = dbFactory;
         _esi          = esi;
         _batchSvc     = batchSvc;
         _slack        = slack;
