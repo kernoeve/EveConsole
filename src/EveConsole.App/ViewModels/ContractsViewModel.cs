@@ -1,11 +1,7 @@
-using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
 using System.Reactive;
-using EveConsole.Api;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
@@ -99,39 +95,6 @@ internal static class ContractFmt
 }
 
 // ── Row / detail view-models ────────────────────────────────────────────────────
-
-/// <summary>
-/// The unit prices the contract items are valued at: the asset-value market source on its
-/// price type, and the app's build cost. Loaded once per contract load for every type on any
-/// item, so building a detail pane stays a lookup.
-/// </summary>
-public sealed record ContractItemValues(IReadOnlyDictionary<int, double> MarketUnit, IReadOnlyDictionary<int, double> BuildUnit)
-{
-    public static readonly ContractItemValues None = new(new Dictionary<int, double>(), new Dictionary<int, double>());
-
-    public static async Task<ContractItemValues> LoadAsync(AppDbContext db, IReadOnlyCollection<int> typeIds, CancellationToken ct = default)
-    {
-        if (typeIds.Count == 0) return None;
-        var market = new Dictionary<int, double>();
-        var settings = await db.MarketDefaultSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Id == 1, ct);
-        if (settings?.AssetValueConfigId is int configId)
-        {
-            var priceType = settings.AssetValuePriceType;
-            market = await db.MarketItemPrices.AsNoTracking()
-                .Where(p => p.ConfigId == configId && typeIds.Contains(p.TypeId))
-                .ToDictionaryAsync(p => p.TypeId, p => priceType switch
-                {
-                    "Buy"  => p.BuyPrice,
-                    "Sell" => p.SellPrice,
-                    _      => p.Midpoint,
-                }, ct);
-        }
-        var build = await db.BuildCosts.AsNoTracking()
-            .Where(b => typeIds.Contains(b.TypeId) && b.TotalCost > 0)
-            .ToDictionaryAsync(b => b.TypeId, b => (double)b.TotalCost, ct);
-        return new ContractItemValues(market, build);
-    }
-}
 
 public class ContractItemRowVm : ReactiveObject
 {
@@ -619,280 +582,6 @@ public class ContractScopeOption
     }
 }
 
-// ── Name / location resolver (shared by both tabs) ──────────────────────────────
-
-[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
-    Justification = "The gate is a SemaphoreSlim used only with WaitAsync, which never makes a wait handle; there is nothing to free.")]
-public class ContractNameResolver
-{
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly EsiClient                       _esi;
-    private readonly AppErrorLogger                  _errorLogger;
-    /// <summary>
-    /// Concurrent because one resolver instance serves the Contracts tab and the Overview's
-    /// notification detail, and the latter formats four notifications at once. As a plain
-    /// Dictionary, simultaneous writes corrupted it — and a torn dictionary does not merely throw
-    /// once, it goes on losing entries and returning wrong names for the life of the view model.
-    /// </summary>
-    private readonly ConcurrentDictionary<long, string> _names = new();
-
-    /// <summary>What each resolved id is, as the name cache or ESI said — "character",
-    /// "corporation", "alliance", "faction". Kept apart from the persisted copy because that write
-    /// can fail, and the answer is still right for this session.</summary>
-    private readonly ConcurrentDictionary<long, string> _categories = new();
-
-    /// <summary>
-    /// What an id resolved as, or null when nothing said. Asked after <see cref="ResolveAsync"/>.
-    ///
-    /// <para>⚠️ Better than any id-range guess: older alliances and corporations were numbered
-    /// from the character range, so only the category tells a logo from a portrait.</para>
-    /// </summary>
-    public string? CategoryOf(long id) =>
-        _categories.TryGetValue(id, out var c) && c.Length > 0 && c != "_unresolved" ? c : null;
-
-    /// <summary>
-    /// Only one resolve runs at a time.
-    ///
-    /// <para>The concurrent dictionary makes each individual write safe; it does not make the
-    /// method's check-fetch-store cycle atomic. Two callers still both find an id missing, both
-    /// wait on the database and ESI, and both fetch it — which matters here because the
-    /// bad-id binary split deliberately spends 400s against ESI's shared error limit, and paying
-    /// that twice for the same ids is exactly what the limit exists to discourage. Holding the
-    /// gate across the whole cycle means the second caller finds the answer already cached.</para>
-    /// </summary>
-    private readonly SemaphoreSlim _resolveGate = new(1, 1);
-
-    public ContractNameResolver(IDbContextFactory<AppDbContext> dbFactory, EsiClient esi, AppErrorLogger errorLogger)
-    {
-        _dbFactory   = dbFactory;
-        _esi         = esi;
-        _errorLogger = errorLogger;
-    }
-
-    // Resolves character / corp / alliance IDs to names. Order: in-memory cache → persistent
-    // UniverseNames table → local Characters/Corporations → ESI. Names are immutable, so anything
-    // fetched from ESI is written to UniverseNames and never fetched again (this session or future).
-    public async Task<IReadOnlyDictionary<long, string>> ResolveAsync(IEnumerable<long> ids)
-    {
-        await _resolveGate.WaitAsync();
-        try
-        {
-        var need = ids.Where(id => id > 0 && !_names.ContainsKey(id)).Distinct().ToList();
-        if (need.Count > 0)
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            // 1. Persistent name cache — populated across sessions.
-            foreach (var u in await db.UniverseNames.AsNoTracking()
-                         .Where(u => need.Contains(u.EntityId))
-                         .Select(u => new { u.EntityId, u.Name, u.Category })
-                         .ToListAsync())
-            {
-                _names[u.EntityId] = u.Name;
-                if (u.Category.Length > 0) _categories[u.EntityId] = u.Category;
-            }
-
-            // 2. Local (authoritative) tables for anything the cache missed.
-            var miss = need.Where(id => !_names.ContainsKey(id)).ToList();
-            if (miss.Count > 0)
-            {
-                foreach (var kv in await db.Characters.Where(c => miss.Contains(c.Id))
-                             .ToDictionaryAsync(c => c.Id, c => c.Name))
-                {
-                    _names[kv.Key]      = kv.Value;
-                    _categories[kv.Key] = "character";
-                }
-
-                var intMiss = miss.Where(id => id <= int.MaxValue).Select(id => (int)id).ToList();
-                foreach (var kv in await db.Corporations.Where(c => intMiss.Contains(c.Id))
-                             .ToDictionaryAsync(c => (long)c.Id, c => c.Name))
-                {
-                    _names[kv.Key]      = kv.Value;
-                    _categories[kv.Key] = "corporation";
-                }
-            }
-
-            // 3. ESI for the remainder (int64-capable). universe/names returns 404 for the WHOLE
-            // batch if any single id is invalid (a deleted entity), so a naive batch of 1000 blanks
-            // everyone when one id is bad. universe/names rejects such a batch with 400 (or 404 on
-            // older gateways). Resolve with binary-split fallback: on 400/404, split and recurse to
-            // isolate the bad id(s); a genuinely-invalid id (isolated to size 1) is cached with an
-            // empty name so it isn't re-fetched. Transient failures (420/5xx/network) skip the chunk
-            // without blacklisting, to be retried on a later load.
-            var fetch = need.Where(id => !_names.ContainsKey(id)).Distinct().ToList();
-            var resolved = new List<UniverseName>();
-
-            async Task ResolveChunkAsync(List<long> chunk)
-            {
-                if (chunk.Count == 0) return;
-                if (chunk.Count > 1000)
-                {
-                    for (int i = 0; i < chunk.Count; i += 1000)
-                        await ResolveChunkAsync(chunk.Skip(i).Take(1000).ToList());
-                    return;
-                }
-
-                // Splitting bad-id batches generates 400s that count against ESI's shared error
-                // limit — back off rather than push over it (bounded: the limit resets ~60s).
-                for (int waited = 0; _esi.IsErrorLimitBlocked && waited < 40; waited++)
-                    try { await Task.Delay(2000); } catch { return; }
-
-                try
-                {
-                    foreach (var n in await _esi.GetNamesAsync(chunk))
-                    {
-                        _names[n.Id] = n.Name;
-                        if (n.Category is { Length: > 0 }) _categories[n.Id] = n.Category;
-                        resolved.Add(new UniverseName { EntityId = n.Id, Name = n.Name, Category = n.Category });
-                    }
-                }
-                catch (System.Net.Http.HttpRequestException ex)
-                    when (ex.StatusCode is System.Net.HttpStatusCode.NotFound
-                                        or System.Net.HttpStatusCode.BadRequest)
-                {
-                    if (chunk.Count == 1)
-                    {
-                        // Definitively invalid id (deleted character etc.) — cache empty so we
-                        // stop retrying it this session and in future ones.
-                        _names[chunk[0]] = "";
-                        resolved.Add(new UniverseName { EntityId = chunk[0], Name = "", Category = "_unresolved" });
-                        return;
-                    }
-                    int mid = chunk.Count / 2;
-                    await ResolveChunkAsync(chunk.Take(mid).ToList());
-                    await ResolveChunkAsync(chunk.Skip(mid).ToList());
-                }
-                catch (Exception ex) { _errorLogger.Log("ContractNameResolver", "GetNames", ex); }
-            }
-
-            await ResolveChunkAsync(fetch);
-
-            // Persist newly-resolved names so future sessions skip the ESI round-trip.
-            if (resolved.Count > 0)   // NOSONAR - the local function ResolveChunkAsync above fills "resolved"; the analyser does not follow it.
-            {
-                try
-                {
-                    var have = (await db.UniverseNames.AsNoTracking()
-                            .Where(u => resolved.Select(r => r.EntityId).Contains(u.EntityId))
-                            .Select(u => u.EntityId).ToListAsync())
-                        .ToHashSet();
-                    var fresh = resolved.Where(r => !have.Contains(r.EntityId))
-                        .GroupBy(r => r.EntityId).Select(g => g.First()).ToList();
-                    if (fresh.Count > 0)
-                    {
-                        db.UniverseNames.AddRange(fresh);
-                        await db.SaveChangesAsync();
-                    }
-                }
-                catch (Exception ex) { _errorLogger.Log("ContractNameResolver", "PersistNames", ex); }
-            }
-        }
-
-        var map = new Dictionary<long, string>();
-        foreach (var id in ids.Where(id => id > 0).Distinct())
-            map[id] = _names.TryGetValue(id, out var n) ? n : "";
-        return map;
-        }
-        finally { _resolveGate.Release(); }
-    }
-
-    // Resolves moon IDs to names via /universe/moons/{id}/ (universe/names can't) — cached in
-    // UniverseNames (category "moon"), one ESI call per new moon.
-    public async Task<IReadOnlyDictionary<int, string>> ResolveMoonsAsync(IEnumerable<int> moonIds)
-    {
-        var ids = moonIds.Where(m => m > 0).Distinct().ToList();
-        var result = new Dictionary<int, string>();
-        if (ids.Count == 0) return result;
-
-        var longIds = ids.Select(i => (long)i).ToList();
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        foreach (var kv in await db.UniverseNames.AsNoTracking()
-                     .Where(u => longIds.Contains(u.EntityId))
-                     .ToDictionaryAsync(u => (int)u.EntityId, u => u.Name))
-            result[kv.Key] = kv.Value;
-
-        var fresh = new List<UniverseName>();
-        foreach (var m in ids.Where(i => !result.ContainsKey(i)))
-        {
-            try
-            {
-                var moon = await _esi.GetMoonAsync(m);
-                if (moon is { Name.Length: > 0 })
-                {
-                    result[m] = moon.Name;
-                    fresh.Add(new UniverseName { EntityId = m, Name = moon.Name, Category = "moon" });
-                }
-            }
-            catch (Exception ex) { _errorLogger.Log("ContractNameResolver", "GetMoon", ex); }
-        }
-
-        if (fresh.Count > 0)
-        {
-            try
-            {
-                // INSERT OR IGNORE rather than read-then-add. The old form asked which ids were
-                // already stored and inserted the rest, which is only safe if nothing else writes
-                // in between — and something does: two resolvers running together both saw a moon
-                // missing and both tried to add it, failing on the primary key a millisecond
-                // apart. Letting the database settle it removes the window entirely.
-                //
-                // Every NOT NULL column is named. PulledAt is the only nullable one, and it is
-                // given a value rather than skipped so the row records when it was fetched.
-                foreach (var f in fresh.GroupBy(x => x.EntityId).Select(g => g.First()))
-                    await db.Database.ExecuteSqlInterpolatedAsync(
-                        $"""
-                         INSERT INTO "UniverseNames" ("EntityId", "Name", "Category", "PulledAt")
-                         VALUES ({f.EntityId}, {f.Name}, {f.Category}, {AppClock.UtcNow:o}) ON CONFLICT DO NOTHING
-                         """);
-            }
-            catch (Exception ex) { _errorLogger.Log("ContractNameResolver", "PersistMoons", ex); }
-        }
-        return result;
-    }
-
-    // Resolves station / structure location IDs to names.
-    public async Task<IReadOnlyDictionary<long, string>> ResolveLocationsAsync(IEnumerable<long> ids)
-    {
-        var result = new Dictionary<long, string>();
-        var idList = ids.Where(id => id > 0).Distinct().ToList();
-        if (idList.Count == 0) return result;
-
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        var stationIds = idList.Where(id => id < 100_000_000L).Select(id => (int)id).ToList();
-        if (stationIds.Count > 0)
-            foreach (var kv in await db.SdeStations.Where(s => stationIds.Contains(s.StationId))
-                         .ToDictionaryAsync(s => (long)s.StationId, s => s.Name))
-                result[kv.Key] = kv.Value;
-
-        var structIds = idList.Where(id => id >= 100_000_000L).ToList();
-        if (structIds.Count > 0)
-            foreach (var kv in await db.EsiStructureNames.Where(s => structIds.Contains(s.StructureId))
-                         .ToDictionaryAsync(s => s.StructureId, s => s.Name))
-                result[kv.Key] = kv.Value;
-
-        return result;
-    }
-
-    /// <summary>
-    /// What a station or structure is, for its picture: an NPC station's type from the SDE, a
-    /// structure's as ESI named it (an Astrahus, a Keepstar). 0 when neither knows it.
-    /// </summary>
-    public async Task<int> LocationTypeAsync(long id)
-    {
-        if (id <= 0) return 0;
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        if (id < 100_000_000L)
-        {
-            var station = (int)id;
-            return await db.SdeStations.AsNoTracking().Where(s => s.StationId == station)
-                       .Select(s => s.StationTypeId).FirstOrDefaultAsync() ?? 0;
-        }
-        return await db.EsiStructureNames.AsNoTracking().Where(s => s.StructureId == id)
-                   .Select(s => s.TypeId).FirstOrDefaultAsync();
-    }
-}
-
 // ── Parent view-model (hosts the two tabs) ──────────────────────────────────────
 
 public class ContractsViewModel : ReactiveObject, IDisposable
@@ -934,11 +623,11 @@ public class ContractsViewModel : ReactiveObject, IDisposable
     }
 
     public ContractsViewModel(
-        IDbContextFactory<AppDbContext> dbFactory, EsiClient esi, AppErrorLogger errorLogger, ContractsService? contracts = null)
+        ContractsStore store, GameData game, OwnerDirectory owners, CourierCargoStore cargo, AppErrorLogger errorLogger,
+        ContractNameResolver names, ContractsService? contracts = null)
     {
-        var names = new ContractNameResolver(dbFactory, esi, errorLogger);
-        Owned  = new OwnedContractsViewModel(dbFactory, errorLogger, names, contracts);
-        Public = new PublicContractsViewModel(dbFactory, errorLogger, names, contracts);
+        Owned  = new OwnedContractsViewModel(store, game, owners, cargo, errorLogger, names, contracts);
+        Public = new PublicContractsViewModel(store, game, errorLogger, names, contracts);
     }
 
     /// <summary>What an alert opens: the corporation and personal tab, on every character and
@@ -957,9 +646,12 @@ public class OwnedContractsViewModel : ReactiveObject
     /// <summary>Ended with the tool (<see cref="ContractsViewModel.Dispose"/>).</summary>
     internal ToolLife Life { get; } = new();
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly AppErrorLogger                  _errorLogger;
-    private readonly ContractNameResolver            _names;
+    private readonly ContractsStore       _store;
+    private readonly GameData             _game;
+    private readonly OwnerDirectory       _owners;
+    private readonly CourierCargoStore    _cargo;
+    private readonly AppErrorLogger       _errorLogger;
+    private readonly ContractNameResolver _names;
     private bool _initialized;
 
     private List<ContractRowVm> _all = [];
@@ -1108,11 +800,14 @@ public class OwnedContractsViewModel : ReactiveObject
     }
 
     public OwnedContractsViewModel(
-        IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger, ContractNameResolver names,
-        ContractsService? contracts = null)
+        ContractsStore store, GameData game, OwnerDirectory owners, CourierCargoStore cargo, AppErrorLogger errorLogger,
+        ContractNameResolver names, ContractsService? contracts = null)
     {
         _contracts   = contracts;
-        _dbFactory   = dbFactory;
+        _store       = store;
+        _game        = game;
+        _owners      = owners;
+        _cargo       = cargo;
         _errorLogger = errorLogger;
         _names       = names;
         RefreshCommand = ReactiveCommand.CreateFromTask(LoadAsync);
@@ -1137,9 +832,8 @@ public class OwnedContractsViewModel : ReactiveObject
         if (!_initialized || IsLoading || Scopes.Count < 2) return;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var chars = await db.Characters.AsNoTracking().Select(c => new { c.Id, c.Name }).ToListAsync();
-            var corps = await db.Corporations.AsNoTracking().Select(c => new { c.Id, c.Name, c.Ticker, c.IsPersonal }).ToListAsync();
+            var chars = await _owners.CharactersAsync();
+            var corps = await _owners.CorporationsAsync();
 
             var mine = chars.Select(c => c.Id)
                 .Concat(corps.Where(c => c.IsPersonal).Select(c => (long)c.Id))
@@ -1147,8 +841,8 @@ public class OwnedContractsViewModel : ReactiveObject
             var allMine = new ContractScopeOption(MarketText.ScopeAllCharsCorps, mine);
 
             var wanted = new List<ContractScopeOption> { Scopes[0], allMine };
-            wanted.AddRange(chars.OrderBy(c => c.Name).Select(c => new ContractScopeOption(c.Name, new HashSet<long> { c.Id })));
-            wanted.AddRange(corps.OrderBy(c => c.Name).Select(c => new ContractScopeOption($"{c.Name} [{c.Ticker}]", new HashSet<long> { c.Id })));
+            wanted.AddRange(chars.Select(c => new ContractScopeOption(c.Name, new HashSet<long> { c.Id })));
+            wanted.AddRange(corps.Select(c => new ContractScopeOption($"{c.Name} [{c.Ticker}]", new HashSet<long> { c.Id })));
             wanted.AddRange(Scopes.Where(o => o.Ids is { Count: 1 } ids && o.Label != MarketText.ScopeAllCharsCorps
                                               && EntityLinks.KindOf(ids.First()) == EntityKind.Alliance));
 
@@ -1238,31 +932,17 @@ public class OwnedContractsViewModel : ReactiveObject
 
     private async Task ReadAsync(bool keepView)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        var contracts = await db.EsiContracts.AsNoTracking()
-            .Where(c => c.OwnerType == "character" || c.OwnerType == "corporation")
-            .ToListAsync();
-
-        var cids = contracts.Select(c => c.ContractId).Distinct().ToList();
-        var items = await db.EsiContractItems.AsNoTracking()
-            .Where(i => cids.Contains(i.ContractId))
-            .ToListAsync();
-        var itemsByContract = items.GroupBy(i => i.ContractId)
-            .ToDictionary(g => g.Key, g => g.ToList());
+        var (contracts, itemsByContract) = await _store.OwnedAsync();
 
         var seen = contracts.Select(c => SeenOf(c, itemsByContract.GetValueOrDefault(c.ContractId)?.Count ?? 0)).ToHashSet();
         if (keepView && seen.SetEquals(_seen)) return;
 
-        var typeIds = items.Select(i => i.TypeId).Distinct().ToList();
-        var typeNames = await db.SdeTypes.Where(t => typeIds.Contains(t.TypeId))
-            .ToDictionaryAsync(t => t.TypeId, t => t.Name);
-        var values = await ContractItemValues.LoadAsync(db, typeIds);
+        var (typeNames, values) = await _store.ItemFactsAsync(itemsByContract.Values.SelectMany(i => i));
 
         // The parties the scope filter offers: every character and corporation the app
         // knows, and which corporations are the user's own.
-        var chars = await db.Characters.AsNoTracking().Select(c => new { c.Id, c.Name }).ToListAsync();
-        var corps = await db.Corporations.AsNoTracking().Select(c => new { c.Id, c.Name, c.Ticker, c.IsPersonal }).ToListAsync();
+        var chars = await _owners.CharactersAsync();
+        var corps = await _owners.CorporationsAsync();
 
         // Resolve party names (issuer / assignee / acceptor / issuer corp).
         var partyIds = contracts.SelectMany(c => new[]
@@ -1300,9 +980,9 @@ public class OwnedContractsViewModel : ReactiveObject
             new(MarketText.ScopeAllOwners, null),
             new(MarketText.ScopeAllCharsCorps, mine),
         };
-        foreach (var c in chars.OrderBy(c => c.Name))
+        foreach (var c in chars)
             scopes.Add(new ContractScopeOption(c.Name, new HashSet<long> { c.Id }));
-        foreach (var c in corps.OrderBy(c => c.Name))
+        foreach (var c in corps)
             scopes.Add(new ContractScopeOption($"{c.Name} [{c.Ticker}]", new HashSet<long> { c.Id }));
 
         // Then every alliance a stored contract is made out to: most outstanding contracts
@@ -1442,7 +1122,7 @@ public class OwnedContractsViewModel : ReactiveObject
         // A courier made by the character or corporation this row is for: its cargo, entered by
         // hand — not one we were handed to carry.
         var cargo = c.Type == "courier" && (c.IssuerId == c.OwnerId || c.IssuerCorporationId == c.OwnerId)
-            ? new CourierCargoVm(_dbFactory, c) : null;
+            ? new CourierCargoVm(_cargo, _game, c) : null;
         Detail = new ContractDetailVm(c, items, _typeNames, _partyNames, _locations, _values, PullItemsAsync, cargo, _names);
     }
 }
@@ -1455,9 +1135,10 @@ public class PublicContractsViewModel : ReactiveObject
 {
     private const int PageSize = 200;
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly AppErrorLogger                  _errorLogger;
-    private readonly ContractNameResolver            _names;
+    private readonly ContractsStore       _store;
+    private readonly GameData             _game;
+    private readonly AppErrorLogger       _errorLogger;
+    private readonly ContractNameResolver _names;
     private bool _initialized;
 
     private IReadOnlyDictionary<int, List<ContractItem>> _itemsByContract = new Dictionary<int, List<ContractItem>>();
@@ -1490,24 +1171,17 @@ public class PublicContractsViewModel : ReactiveObject
         new("All",        MarketText.FilterAllContracts),
     ];
 
-    // Matches the Contents column: the title if any, else the first item's type name (included
-    // items first, then by record). The subquery is a PK-indexed seek per row, so it's cheap.
-    private const string ContentsSortExpr =
-        "COALESCE(NULLIF(TRIM(c.\"Title\"), ''), " +
-        "(SELECT t.\"Name\" FROM \"EsiContractItems\" i JOIN \"SdeTypes\" t ON t.\"TypeId\" = i.\"TypeId\" " +
-        "WHERE i.\"ContractId\" = c.\"ContractId\" ORDER BY i.\"IsIncluded\" DESC, i.\"RecordId\" LIMIT 1), '')";
-
     // Sort is server-side (whole table), driven by this combo — the grid's own column sort would
     // only reorder the current page, which is the confusing behaviour we're replacing.
     public IReadOnlyList<ContractSortOption> SortOptions { get; } =
     [
-        new(MarketText.SortPriceLowHigh,  "CAST(c.\"Price\" AS DOUBLE PRECISION) ASC, c.\"ContractId\" DESC"),
-        new(MarketText.SortPriceHighLow,  "CAST(c.\"Price\" AS DOUBLE PRECISION) DESC, c.\"ContractId\" DESC"),
-        new(MarketText.SortNewest,       "c.\"DateIssued\" DESC"),
-        new(MarketText.SortOldest,       "c.\"DateIssued\" ASC"),
-        new(MarketText.SortRewardHighLow, "CAST(c.\"Reward\" AS DOUBLE PRECISION) DESC, c.\"ContractId\" DESC"),
-        new(MarketText.SortVolumeHighLow, "CAST(c.\"Volume\" AS DOUBLE PRECISION) DESC, c.\"ContractId\" DESC"),
-        new(MarketText.SortContentsAz,   ContentsSortExpr + " ASC, c.\"ContractId\" DESC"),
+        new(MarketText.SortPriceLowHigh,  ContractSort.PriceLowHigh),
+        new(MarketText.SortPriceHighLow,  ContractSort.PriceHighLow),
+        new(MarketText.SortNewest,        ContractSort.Newest),
+        new(MarketText.SortOldest,        ContractSort.Oldest),
+        new(MarketText.SortRewardHighLow, ContractSort.RewardHighLow),
+        new(MarketText.SortVolumeHighLow, ContractSort.VolumeHighLow),
+        new(MarketText.SortContentsAz,    ContractSort.Contents),
     ];
 
     private ContractSortOption _selectedSort;
@@ -1651,11 +1325,12 @@ public class PublicContractsViewModel : ReactiveObject
     }
 
     public PublicContractsViewModel(
-        IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger, ContractNameResolver names,
+        ContractsStore store, GameData game, AppErrorLogger errorLogger, ContractNameResolver names,
         ContractsService? contracts = null)
     {
         _contracts   = contracts;
-        _dbFactory   = dbFactory;
+        _store       = store;
+        _game        = game;
         _errorLogger = errorLogger;
         _names       = names;
         _selectedSort = SortOptions[0];
@@ -1730,9 +1405,7 @@ public class PublicContractsViewModel : ReactiveObject
     {
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var mgs = await db.SdeMarketGroups.AsNoTracking().ToListAsync();
+            var mgs = (await _game.MarketGroupsAsync()).Values.ToList();
             _parentOf = mgs.ToDictionary(g => g.MarketGroupId, g => g.ParentGroupId);
             _mgName   = mgs.ToDictionary(g => g.MarketGroupId, g => g.Name);
             _childrenOf = mgs.Where(g => g.ParentGroupId is not null)
@@ -1750,14 +1423,12 @@ public class PublicContractsViewModel : ReactiveObject
                          .OrderBy(c => c.Label, StringComparer.CurrentCulture))
                 Categories.Add(category);
 
-            var regionIds = await db.EsiContracts.Where(c => c.OwnerType == "public")
-                .Select(c => c.RegionId).Distinct().ToListAsync();
-            var regionNames = await db.SdeRegions.Where(r => regionIds.Contains(r.RegionId))
-                .ToDictionaryAsync(r => r.RegionId, r => r.Name);
+            var regionIds   = await _store.PublicRegionsAsync();
+            var regionNames = await _game.RegionNamesAsync();
 
             Regions.Clear();
             Regions.Add(new ContractRegionOption(MarketText.AllRegions, null));
-            foreach (var option in regionNames
+            foreach (var option in regionNames.Where(kv => regionIds.Contains(kv.Key))
                          .Select(kv => new ContractRegionOption(SdeNames.Region(kv.Key, kv.Value), kv.Key))
                          .OrderBy(o => o.Label, StringComparer.CurrentCulture))
                 Regions.Add(option);
@@ -1774,71 +1445,10 @@ public class PublicContractsViewModel : ReactiveObject
         }
     }
 
-    // Builds the WHERE clause + positional parameters ({0},{1}…) from the current filters. Item-based
-    // filters (type name, category) use EXISTS against the item table; the category set is a bounded
-    // list of the selected root's descendant market-group ids, inlined as safe integer literals.
-    private (string Where, object[] Parameters) BuildFilter()
-    {
-        var parts = new List<string> { "c.\"OwnerType\" = 'public'" };
-        var ps    = new List<object>();
-
-        if (_onlyContract is { } only)
-        {
-            parts.Add($"c.\"ContractId\" = {{{ps.Count}}}");
-            ps.Add(only);
-        }
-
-        if (_selectedRegion?.RegionId is int rid)
-        {
-            parts.Add($"c.\"RegionId\" = {{{ps.Count}}}");
-            ps.Add(rid);
-        }
-
-        var contractType = _selectedContractType.Length > 0 ? _selectedContractType : null;
-        if (contractType is not null)
-        {
-            parts.Add($"c.\"Type\" = {{{ps.Count}}}");
-            ps.Add(contractType);
-        }
-
-        // A real date, not a string formatted the way SQLite happens to store one. Postgres has a
-        // real timestamptz column and refuses "timestamp with time zone > text"; SQLite binds a
-        // DateTimeOffset to exactly this format anyway, so both get what they expect.
-        var now = AppClock.UtcNow;
-        if (_selectedStatus == "Active")
-        {
-            parts.Add($"c.\"Status\" = 'outstanding' AND (c.\"DateExpired\" IS NULL OR c.\"DateExpired\" > {{{ps.Count}}})");
-            ps.Add(now);
-        }
-        else if (_selectedStatus == "Historical")
-        {
-            parts.Add($"NOT (c.\"Status\" = 'outstanding' AND (c.\"DateExpired\" IS NULL OR c.\"DateExpired\" > {{{ps.Count}}}))");
-            ps.Add(now);
-        }
-
-        var typeF = _typeFilter.Trim();
-        if (typeF.Length > 0)
-        {
-            // The English name, or the name the screen shows: the types whose name in the
-            // interface language holds the text are added by id, as integer literals.
-            var shownIds = SdeNames.Find(SdeNameKind.Type, typeF);
-            var orShown  = shownIds.Count == 0 ? ""
-                : $" OR i.\"TypeId\" IN ({string.Join(",", shownIds.Select(id => id.ToString(System.Globalization.CultureInfo.InvariantCulture)))})";
-            parts.Add($"EXISTS (SELECT 1 FROM \"EsiContractItems\" i JOIN \"SdeTypes\" t ON t.\"TypeId\" = i.\"TypeId\" "
-                    + $"WHERE i.\"ContractId\" = c.\"ContractId\" AND (t.\"Name\" LIKE {{{ps.Count}}}{orShown}))");
-            ps.Add($"%{typeF}%");
-        }
-
-        if (_selectedCategory.Value > 0)
-        {
-            var ids = DescendantGroupIds(_selectedCategory.Value);
-            if (ids.Count > 0)
-                parts.Add($"EXISTS (SELECT 1 FROM \"EsiContractItems\" i JOIN \"SdeTypes\" t ON t.\"TypeId\" = i.\"TypeId\" "
-                        + $"WHERE i.\"ContractId\" = c.\"ContractId\" AND t.\"MarketGroupId\" IN ({string.Join(",", ids)}))");
-        }
-
-        return (string.Join(" AND ", parts), ps.ToArray());
-    }
+    private PublicContractFilter Filter() => new(
+        _onlyContract, _selectedRegion?.RegionId, _selectedContractType,
+        _selectedStatus switch { "Active" => true, "Historical" => false, _ => null },
+        _typeFilter.Trim(), _selectedCategory.Value > 0 ? DescendantGroupIds(_selectedCategory.Value) : [], _selectedSort.Sort);
 
     private List<int> DescendantGroupIds(int rootId)
     {
@@ -1862,48 +1472,16 @@ public class PublicContractsViewModel : ReactiveObject
         StatusText = CommonText.Loading;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
+            var page = await _store.PublicPageAsync(Filter(), _currentPage, PageSize);
+            TotalCount = page.Total;
+            if (_currentPage != page.Page) { _currentPage = page.Page; this.RaisePropertyChanged(nameof(CurrentPage)); RaisePaging(); }
 
-            var (where, ps) = BuildFilter();
-
-            // Filter values (type name, region) are passed as parameters via `ps`; only the
-            // placeholder string, the fixed sort expression and computed integers are interpolated,
-            // so this is not an injection vector despite EF1002.
-#pragma warning disable EF1002, EF1003
-            // Count of the WHOLE filtered set (no ORDER BY/LIMIT so EF can wrap it in COUNT).
-            int total = await db.EsiContracts   // NOSONAR - the WHERE is BuildFilter's fixed SQL: chosen values are parameters, ids are integers.
-                .FromSqlRaw($"SELECT * FROM \"EsiContracts\" AS c WHERE {where}", ps)
-                .AsNoTracking().CountAsync();
-            TotalCount = total;
-
-            int pages = Math.Max(1, (int)Math.Ceiling(total / (double)PageSize));
-            if (_currentPage > pages) { _currentPage = pages; this.RaisePropertyChanged(nameof(CurrentPage)); RaisePaging(); }
-            int offset = (_currentPage - 1) * PageSize;
-
-            // One page, sorted DB-side.
-            var contracts = total == 0
-                ? new List<ContractRecord>()
-                : await db.EsiContracts.FromSqlRaw(   // NOSONAR - BuildFilter's WHERE (values as parameters), a sort from SortOptions, paging as ints.
-                        $"SELECT * FROM \"EsiContracts\" AS c WHERE {where} " +
-                        $"ORDER BY {_selectedSort.Sql} LIMIT {PageSize} OFFSET {offset}", ps)
-                    .AsNoTracking().ToListAsync();
-#pragma warning restore EF1002, EF1003
-
-            var cids = contracts.Select(c => c.ContractId).Distinct().ToList();
-            var items = cids.Count == 0 ? new List<ContractItem>()
-                : await db.EsiContractItems.AsNoTracking().Where(i => cids.Contains(i.ContractId)).ToListAsync();
-            _itemsByContract = items.GroupBy(i => i.ContractId).ToDictionary(g => g.Key, g => g.ToList());
-
-            var typeIds = items.Select(i => i.TypeId).Distinct().ToList();
-            var types = await db.SdeTypes.Where(t => typeIds.Contains(t.TypeId))
-                .Select(t => new { t.TypeId, t.Name, t.MarketGroupId }).ToListAsync();
-            _typeNames = types.ToDictionary(t => t.TypeId, t => t.Name);
-            _values    = await ContractItemValues.LoadAsync(db, typeIds);
-            var typeCategory = types.ToDictionary(t => t.TypeId, t => RootCategory(t.MarketGroupId));
-
-            var regionIds = contracts.Select(c => c.RegionId).Distinct().ToList();
-            var regionNames = await db.SdeRegions.Where(r => regionIds.Contains(r.RegionId))
-                .ToDictionaryAsync(r => r.RegionId, r => r.Name);
+            var contracts    = page.Contracts;
+            _itemsByContract = page.Items;
+            _typeNames       = page.ItemTypes.ToDictionary(t => t.Key, t => t.Value.Name);
+            _values          = page.Values;
+            var typeCategory = page.ItemTypes.ToDictionary(t => t.Key, t => RootCategory(t.Value.MarketGroupId));
+            var regionNames  = await _game.RegionNamesAsync();
 
             // Names only for this page's issuers — cheap, and cached across pages/sessions.
             _partyNames = await _names.ResolveAsync(
@@ -1965,8 +1543,8 @@ public class ContractRegionOption
 
 public class ContractSortOption
 {
-    public string Label { get; }
-    public string Sql   { get; }   // ORDER BY expression (trusted, not user input)
-    public ContractSortOption(string label, string sql) { Label = label; Sql = sql; }
+    public string       Label { get; }
+    public ContractSort Sort  { get; }
+    public ContractSortOption(string label, ContractSort sort) { Label = label; Sort = sort; }
     public override string ToString() => Label;
 }

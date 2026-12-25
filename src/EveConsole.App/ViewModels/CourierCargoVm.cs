@@ -1,10 +1,8 @@
 using System.Collections.ObjectModel;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -72,7 +70,8 @@ public sealed class CourierCargoRowVm : ReactiveObject
 /// </summary>
 public sealed class CourierCargoVm : ReactiveObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly CourierCargoStore _cargo;
+    private readonly GameData _game;
     private readonly ContractRecord _contract;
 
     public ObservableCollection<CourierCargoRowVm> Rows { get; } = [];
@@ -88,9 +87,10 @@ public sealed class CourierCargoVm : ReactiveObject
     /// <summary>The entered cargo's volume against the contract's own, a check that nothing is missing.</summary>
     public string TotalsText { get => _totalsText; private set => this.RaiseAndSetIfChanged(ref _totalsText, value); }
 
-    public CourierCargoVm(IDbContextFactory<AppDbContext> dbFactory, ContractRecord contract)
+    public CourierCargoVm(CourierCargoStore cargo, GameData game, ContractRecord contract)
     {
-        _dbFactory = dbFactory;
+        _cargo     = cargo;
+        _game      = game;
         _contract  = contract;
         _ = LoadAsync();
     }
@@ -99,24 +99,18 @@ public sealed class CourierCargoVm : ReactiveObject
     {
         try
         {
-            var (rows, names, volumes) = await Task.Run(async () =>
+            var (rows, items) = await Task.Run(async () =>
             {
-                var cargo = await CourierCargoStore.ForContractAsync(_dbFactory, _contract.ContractId);
-                await using var db = await _dbFactory.CreateDbContextAsync();
-                var ids   = cargo.Select(c => c.TypeId).Distinct().ToList();
-                var types = await db.SdeTypes.AsNoTracking().Where(t => ids.Contains(t.TypeId))
-                    .Select(t => new { t.TypeId, t.Name, t.Volume, t.PackagedVolume }).ToListAsync();
-                return (cargo,
-                        types.ToDictionary(t => t.TypeId, t => SdeNames.Type(t.TypeId, t.Name)),
-                        types.ToDictionary(t => t.TypeId, t => t.PackagedVolume > 0 ? t.PackagedVolume : t.Volume));
+                var cargo = await _cargo.ForContractAsync(_contract.ContractId);
+                return (cargo, await _game.ItemsAsync(cargo.Select(c => c.TypeId)));
             });
 
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 Rows.Clear();
-                foreach (var r in rows.OrderBy(r => names.GetValueOrDefault(r.TypeId, ""), StringComparer.CurrentCulture))
-                    Rows.Add(new CourierCargoRowVm(this, r, names.GetValueOrDefault(r.TypeId, string.Format(MarketText.TypeNumbered, r.TypeId)),
-                                                   volumes.GetValueOrDefault(r.TypeId)));
+                foreach (var r in rows.OrderBy(r => items.GetValueOrDefault(r.TypeId)?.Shown ?? "", StringComparer.CurrentCulture))
+                    Rows.Add(new CourierCargoRowVm(this, r, items.GetValueOrDefault(r.TypeId)?.Shown ?? string.Format(MarketText.TypeNumbered, r.TypeId),
+                                                   items.GetValueOrDefault(r.TypeId)?.Volume ?? 0));
                 this.RaisePropertyChanged(nameof(HasRows));
                 Totals();
             });
@@ -135,7 +129,7 @@ public sealed class CourierCargoVm : ReactiveObject
     {
         try
         {
-            await CourierCargoStore.SetQuantityAsync(_dbFactory, row.Id, quantity);
+            await _cargo.SetQuantityAsync(row.Id, quantity);
             if (quantity <= 0) await LoadAsync();
         }
         catch (Exception ex) { Message = AppErrorLogger.Line(MarketText.CourierCargoFailed, ex); }
@@ -145,7 +139,7 @@ public sealed class CourierCargoVm : ReactiveObject
     {
         try
         {
-            await Task.Run(() => CourierCargoStore.SetQuantityAsync(_dbFactory, row.Id, 0));
+            await Task.Run(() => _cargo.SetQuantityAsync(row.Id, 0));
             await LoadAsync();
         }
         catch (Exception ex) { Message = AppErrorLogger.Line(MarketText.CourierCargoFailed, ex); }
@@ -165,12 +159,11 @@ public sealed class CourierCargoVm : ReactiveObject
         {
             var unknown = await Task.Run(async () =>
             {
-                await using var db = await _dbFactory.CreateDbContextAsync();
-                var ids = await CourierCargoStore.ResolveAsync(db, lines.Select(l => l.Name));
+                var ids = await _game.ItemsNamedAsync(lines.Select(l => l.Name));
                 var known = lines.Where(l => ids.ContainsKey(l.Name)).Select(l => (ids[l.Name], l.Quantity)).ToList();
                 // ⚠️ Nothing written when nothing was recognised: a replace would empty the cargo.
                 if (known.Count > 0)
-                    await CourierCargoStore.AddAsync(_dbFactory, _contract, known, replace);
+                    await _cargo.AddAsync(_contract, known, replace);
                 return lines.Where(l => !ids.ContainsKey(l.Name)).Select(l => l.Name).ToList();
             });
 
