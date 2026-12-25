@@ -25,16 +25,16 @@ public sealed class ValueCellVm(double? unit, long quantity, double factor)
     public bool   IsBest  { get; set; }
     public double Pct     { get; set; }   // 0 for the best, negative below it
 
-    public string UnitText   => Has ? IskText.Compact(Unit!.Value)  : "—";
-    public string TotalText  => Has ? IskText.Compact(Total!.Value) : "—";
-    public string UnitExact  => Has ? IskText.Exact(Unit!.Value)    : AssetsText.NoPrice;
-    public string TotalExact => Has ? IskText.Exact(Total!.Value)   : AssetsText.NoPrice;
-    public string PctText    => !Has ? "—" : IsBest ? AssetsText.Best : IskText.Pct(Pct);
+    public string UnitText   => Has ? IskText.PriceOrDash(Unit!.Value)  : "—";
+    public string TotalText  => Has ? IskText.PriceOrDash(Total!.Value) : "—";
+    public string UnitExact  => Has ? IskText.Full(Unit!.Value)    : AssetsText.NoPrice;
+    public string TotalExact => Has ? IskText.Full(Total!.Value)   : AssetsText.NoPrice;
+    public string PctText    => !Has ? "—" : IsBest ? AssetsText.Best : StandingText.Pct(Pct);
     /// <summary>The standing's colour: green for the best, red a long way behind.</summary>
-    public IBrush Color      => IskText.Colour(Has, IsBest, Pct);
+    public IBrush Color      => StandingText.Colour(Has, IsBest, Pct);
     /// <summary>The figures' colour: plain, faint with no price. The standing beside them wears
     /// the colour, so a table is not columns of red.</summary>
-    public IBrush FigureColor => IskText.FigureColour(Has);
+    public IBrush FigureColor => StandingText.FigureColour(Has);
 }
 
 /// <summary>One item on the Values tab: what it is worth three ways at the primary station.</summary>
@@ -119,13 +119,13 @@ public sealed class CompareCellVm(double? unit, long quantity, double factor)
     public bool    IsBest { get; set; }
     public double  Pct    { get; set; }
 
-    public string UnitText   => Has ? IskText.Compact(Unit!.Value)  : "—";
-    public string TotalText  => Has ? IskText.Compact(Total!.Value) : "—";
-    public string UnitExact  => Has ? IskText.Exact(Unit!.Value)    : AssetsText.NoPrice;
-    public string TotalExact => Has ? IskText.Exact(Total!.Value)   : AssetsText.NoPrice;
-    public string PctText    => !Has ? "—" : IsBest ? AssetsText.Best : IskText.Pct(Pct);
-    public IBrush Color      => IskText.Colour(Has, IsBest, Pct);
-    public IBrush FigureColor => IskText.FigureColour(Has);
+    public string UnitText   => Has ? IskText.PriceOrDash(Unit!.Value)  : "—";
+    public string TotalText  => Has ? IskText.PriceOrDash(Total!.Value) : "—";
+    public string UnitExact  => Has ? IskText.Full(Unit!.Value)    : AssetsText.NoPrice;
+    public string TotalExact => Has ? IskText.Full(Total!.Value)   : AssetsText.NoPrice;
+    public string PctText    => !Has ? "—" : IsBest ? AssetsText.Best : StandingText.Pct(Pct);
+    public IBrush Color      => StandingText.Colour(Has, IsBest, Pct);
+    public IBrush FigureColor => StandingText.FigureColour(Has);
 }
 
 /// <summary>One item on the compare tab: its price at every station, best marked.</summary>
@@ -180,23 +180,11 @@ public sealed record CompareTotalVm(MarketStation Station, string TotalText, str
 public sealed record ValueTotalVm(string Name, string TotalText, string Exact, string PctText, IBrush Color,
                                   string CoverageText, string AgeText, bool Stale);
 
-/// <summary>ISK as the tool prints it: compact in a cell, exact in a tip; and the colour of a
-/// standing against the best of its row — the best in green, red only a long way behind, the
-/// rest plain. The standing alone wears it and the figures beside it stay plain, so a row of four
+/// <summary>How a figure stands against the best of its row, as a percentage and as a colour: the best in
+/// green, red only a long way behind, the rest plain. The standing alone wears it and the figures beside it stay plain, so a row of four
 /// stations is not three red cells and one green.</summary>
-public static class IskText
+public static class StandingText
 {
-    /// <summary>1.23B, 45.6M, 18.3K; below ten thousand the figure itself, pennies only under a thousand.</summary>
-    public static string Compact(double v) =>
-        v >= 1e12 ? $"{v / 1e12:N2}T" :
-        v >= 1e9  ? $"{v / 1e9:N2}B" :
-        v >= 1e6  ? $"{v / 1e6:N2}M" :
-        v >= 1e4  ? $"{v / 1e3:N1}K" :
-        v >= 1e3  ? v.ToString("N0") :
-        v > 0     ? v.ToString("N2") : "—";
-
-    public static string Exact(double v) => $"{v:N2} ISK";
-
     /// <summary>"-18.2%"; a hair under nought is "0.0%", not "-0.0%".</summary>
     public static string Pct(double pct)
     {
@@ -694,7 +682,7 @@ public sealed class ItemValuationViewModel : ReactiveObject
         HasOutput          = OutputRows.Count > 0;
         OutputVolumeText   = $"{OutputRows.Sum(r => r.TotalVolume):N0} m³";
         var outputMarket   = OutputRows.Sum(r => r.Market.Total ?? 0);
-        OutputMarketText   = outputMarket > 0 ? IskText.Compact(outputMarket) : "—";
+        OutputMarketText   = outputMarket > 0 ? IskText.PriceOrDash(outputMarket) : "—";
         OutputCoverageText = string.Format(AssetsText.CoveragePriced, OutputRows.Count(r => r.Market.Has), OutputRows.Count);
 
         _ = LoadIconsAsync([.. _allValueRows, .. OutputRows], _allCompareRows);
@@ -707,9 +695,9 @@ public sealed class ItemValuationViewModel : ReactiveObject
             var pct    = t > 0 && bestStation > 0 ? (t - bestStation) / bestStation * 100 : 0;
             var priced = v.Values.Count(x => x.Item.TypeId > 0 && s.UnitByType.TryGetValue(x.Item.TypeId, out var u) && u > 0);
             var age    = s.AsOf is { } at ? DateTimeOffset.UtcNow - at : (TimeSpan?)null;
-            return new CompareTotalVm(s.Station, t > 0 ? IskText.Compact(t) : "—",
-                t <= 0 ? AssetsText.NoPrices : isBest ? AssetsText.Best : IskText.Pct(pct),
-                IskText.Colour(t > 0, isBest, pct),
+            return new CompareTotalVm(s.Station, t > 0 ? IskText.PriceOrDash(t) : "—",
+                t <= 0 ? AssetsText.NoPrices : isBest ? AssetsText.Best : StandingText.Pct(pct),
+                StandingText.Colour(t > 0, isBest, pct),
                 string.Format(AssetsText.CoveragePriced, priced, v.Values.Count),
                 age is { } a ? Age(a) : AssetsText.AgeNoOrdersHeld,
                 Stale:     age is null || age.Value.TotalHours >= 2,
@@ -740,10 +728,10 @@ public sealed class ItemValuationViewModel : ReactiveObject
         var isBest = has && Math.Abs(total - best) < 0.005;
         var pct    = has && best > 0 ? (total - best) / best * 100 : 0;
         return new ValueTotalVm(name,
-            has ? IskText.Compact(total) : "—",
-            has ? IskText.Exact(total)   : AssetsText.NothingToValue,
-            !has ? "" : isBest ? AssetsText.Best : IskText.Pct(pct),
-            IskText.Colour(has, isBest, pct),
+            has ? IskText.PriceOrDash(total) : "—",
+            has ? IskText.Full(total)   : AssetsText.NothingToValue,
+            !has ? "" : isBest ? AssetsText.Best : StandingText.Pct(pct),
+            StandingText.Colour(has, isBest, pct),
             string.Format(AssetsText.CoveragePriced, priced, of),
             ageText, stale);
     }

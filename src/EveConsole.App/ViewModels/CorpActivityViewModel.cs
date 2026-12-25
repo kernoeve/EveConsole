@@ -47,30 +47,20 @@ public sealed class CorpWalletMonthRowVm
     public CorpWalletMonthRowVm(WalletMonthRow r)
     {
         Month                = r.Month;
-        RattingTaxText       = Fmt(r.RattingTax);
-        MiningTaxText        = Fmt(r.MiningTax);
-        DonationsText        = Fmt(r.Donations);
-        IndustryTaxText      = Fmt(r.IndustryTax);
-        ContractIncText      = Fmt(r.ContractIncome);
-        MarketIncText        = Fmt(r.MarketIncome);
-        OtherIncText         = Fmt(r.OtherIncome);
-        TotalIncText         = Fmt(r.TotalIncome);
-        MarketExpText        = Fmt(r.MarketExpense);
-        ContractExpText      = Fmt(r.ContractExpense);
-        AcctWithdrawText     = Fmt(r.AccountWithdraw);
-        ProjectPayoutsText   = Fmt(r.ProjectPayouts);
-        OtherExpText         = Fmt(r.OtherExpense);
-        TotalExpText         = Fmt(r.TotalExpense);
-    }
-
-    private static string Fmt(decimal v)
-    {
-        if (v == 0) return "—";
-        var abs = Math.Abs(v);
-        if (abs >= 1_000_000_000m) return $"{v / 1_000_000_000m:F2}B";
-        if (abs >= 1_000_000m)     return $"{v / 1_000_000m:F2}M";
-        if (abs >= 1_000m)         return $"{v / 1_000m:F1}K";
-        return $"{v:N0}";
+        RattingTaxText       = IskText.ShortOrDash(r.RattingTax);
+        MiningTaxText        = IskText.ShortOrDash(r.MiningTax);
+        DonationsText        = IskText.ShortOrDash(r.Donations);
+        IndustryTaxText      = IskText.ShortOrDash(r.IndustryTax);
+        ContractIncText      = IskText.ShortOrDash(r.ContractIncome);
+        MarketIncText        = IskText.ShortOrDash(r.MarketIncome);
+        OtherIncText         = IskText.ShortOrDash(r.OtherIncome);
+        TotalIncText         = IskText.ShortOrDash(r.TotalIncome);
+        MarketExpText        = IskText.ShortOrDash(r.MarketExpense);
+        ContractExpText      = IskText.ShortOrDash(r.ContractExpense);
+        AcctWithdrawText     = IskText.ShortOrDash(r.AccountWithdraw);
+        ProjectPayoutsText   = IskText.ShortOrDash(r.ProjectPayouts);
+        OtherExpText         = IskText.ShortOrDash(r.OtherExpense);
+        TotalExpText         = IskText.ShortOrDash(r.TotalExpense);
     }
 }
 
@@ -168,28 +158,18 @@ public sealed class MonthlyActivityRowVm
         KillsRaw          = r.Kills;
         LossesRaw         = r.Losses;
         PlayersActiveRaw  = r.PlayersActive;
-        TotalIncomeText   = FmtIsk(r.TotalIncome);
-        TotalExpenseText  = FmtIsk(r.TotalExpense);
-        RattingTaxText    = FmtIsk(r.RattingTax);
-        IndustryTaxText   = FmtIsk(r.IndustryTax);
-        ProjPayoutsText   = FmtIsk(r.ProjectPayouts);
+        TotalIncomeText   = IskText.ShortOrDash(r.TotalIncome);
+        TotalExpenseText  = IskText.ShortOrDash(r.TotalExpense);
+        RattingTaxText    = IskText.ShortOrDash(r.RattingTax);
+        IndustryTaxText   = IskText.ShortOrDash(r.IndustryTax);
+        ProjPayoutsText   = IskText.ShortOrDash(r.ProjectPayouts);
         UnitsMinedText    = r.UnitsMined.ToString("N0");
-        MinedValueText    = FmtIsk(r.MinedValue);
+        MinedValueText    = IskText.ShortOrDash(r.MinedValue);
         KillsText         = r.Kills.ToString("N0");
         LossesText        = r.Losses.ToString("N0");
         PlayersActiveText = r.PlayersActive > 0 ? r.PlayersActive.ToString("N0") : "—";
         IskEffRaw         = r.IskEfficiency ?? -1;
         IskEffText        = r.IskEfficiency is double e ? $"{e:F1}%" : "—";
-    }
-
-    private static string FmtIsk(decimal v)
-    {
-        if (v == 0) return "—";
-        var abs = Math.Abs(v);
-        if (abs >= 1_000_000_000m) return $"{v / 1_000_000_000m:F2}B";
-        if (abs >= 1_000_000m)     return $"{v / 1_000_000m:F2}M";
-        if (abs >= 1_000m)         return $"{v / 1_000m:F1}K";
-        return $"{v:N0}";
     }
 }
 
@@ -460,7 +440,7 @@ public sealed class MiningLedgerRowVm
         QuantityText         = r.Quantity.ToString("N0");
         ReprocessedValue     = r.ReprocessedValue;
         ReprocessedValueText = r.ReprocessedValue > 0
-            ? CorpActivityViewModel.FormatIskStatic((decimal)r.ReprocessedValue)
+            ? IskText.Short((decimal)r.ReprocessedValue)
             : "";
     }
 }
@@ -536,7 +516,7 @@ public sealed class TaxPayerRowVm
         Rank      = r.Rank;
         Name      = r.Name;
         AmountRaw = r.Amount;
-        Amount    = CorpActivityViewModel.FormatIskStatic(r.Amount);
+        Amount    = IskText.Short(r.Amount);
     }
 }
 
@@ -587,7 +567,7 @@ public sealed class WalletDetailRowVm
         // often as a player, and an NPC is named in the interface language.
         Name       = EntityLinks.ShownName(r.PartyId, r.PartyName);
         AmountRaw  = r.Amount;
-        AmountText = CorpActivityViewModel.FormatIskStatic(r.Amount);
+        AmountText = IskText.Short(r.Amount);
         ReasonText = r.Reason;
     }
 }
@@ -607,7 +587,7 @@ public sealed class WalletTypeRowVm
         CountRaw   = r.Count;
         CountText  = r.Count.ToString("N0");
         AmountRaw  = r.Amount;
-        AmountText = CorpActivityViewModel.FormatIskStatic(r.Amount);
+        AmountText = IskText.Short(r.Amount);
     }
 }
 
@@ -627,7 +607,7 @@ public sealed class Activity24hPlayerRowVm
         CharacterId = r.CharacterId;
         Name      = r.CharacterName;
         ValueRaw  = r.Value;
-        ValueText = CorpActivityViewModel.FormatIskStatic(r.Value);
+        ValueText = IskText.Short(r.Value);
     }
 }
 
@@ -755,7 +735,7 @@ public sealed class Activity24hKillRowVm : ReactiveObject
         SecurityText  = EveConsole.Services.SecurityLevel.Text(sec);
         SecurityColor = EveConsole.Services.SecurityLevel.Hex(sec);
         SecurityTip   = EveConsole.Services.SecurityLevel.Tip(sec);
-        TotalIskText  = r.IskValue > 0 ? CorpActivityViewModel.FormatIskStatic(r.IskValue) : "";
+        TotalIskText  = r.IskValue > 0 ? IskText.Short(r.IskValue) : "";
     }
 
     public Task LoadImagesAsync() => Task.WhenAll(
@@ -1811,7 +1791,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
                     TextSize        = 10,
                     LabelsPaint     = ChartPaint.Labels,
                     SeparatorsPaint = ChartPaint.Separators,
-                    Labeler         = v => FormatIsk(v),
+                    Labeler         = v => IskText.Axis(v),
                 },
             ]
         );
@@ -2489,7 +2469,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
                 Name   = CorpText.SeriesAmount,
                 Values = amounts,
                 Fill   = new SolidColorPaint(color),
-                YToolTipLabelFormatter = p => FormatIsk(p.Coordinate.PrimaryValue),
+                YToolTipLabelFormatter = p => IskText.Short(p.Coordinate.PrimaryValue),
             }
         ];
         xAxes = [
@@ -2509,7 +2489,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
                 MinLimit        = 0,
                 LabelsPaint     = ChartPaint.Labels,
                 SeparatorsPaint = ChartPaint.Separators,
-                Labeler         = v => FormatIsk(v),
+                Labeler         = v => IskText.Axis(v),
             }
         ];
     }
@@ -2540,8 +2520,8 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         catch (Exception ex) { StepFailed("24h kills", CorpText.Step24hKills, ex); }
 
         Activity24hPlayerCountText = summary.PlayerCount.ToString("N0");
-        Activity24hIncomeText      = FormatIskStatic(summary.TotalIncome);
-        Activity24hExpenseText     = FormatIskStatic(summary.TotalExpense);
+        Activity24hIncomeText      = IskText.Short(summary.TotalIncome);
+        Activity24hExpenseText     = IskText.Short(summary.TotalExpense);
 
         Activity24hRatters.Clear();
         foreach (var r in ratters)  Activity24hRatters.Add(new Activity24hPlayerRowVm(r));
@@ -2584,7 +2564,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
                 GeometryFill   = null,
                 GeometryStroke = null,
                 LineSmoothness = 0,
-                YToolTipLabelFormatter = p => FormatIsk(p.Coordinate.PrimaryValue),
+                YToolTipLabelFormatter = p => IskText.Short(p.Coordinate.PrimaryValue),
             }
         ];
         var (xAxes, yAxes) = BuildChartAxes(rows.Count);
@@ -2749,8 +2729,8 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
         var sumTotal     = (decimal)active.Sum(p => p.RewardInitial);
         var sumRemaining = (decimal)active.Sum(p => p.RewardRemaining);
-        ActiveTotalRewardText     = active.Count > 0 ? FormatIskStatic(sumTotal)     + " ISK" : "";
-        ActiveRemainingRewardText = active.Count > 0 ? FormatIskStatic(sumRemaining) + " ISK" : "";
+        ActiveTotalRewardText     = active.Count > 0 ? IskText.Short(sumTotal)     + " ISK" : "";
+        ActiveRemainingRewardText = active.Count > 0 ? IskText.Short(sumRemaining) + " ISK" : "";
 
         _ = LoadStandingProjectsAsync(corpId, ct);
     }
@@ -2773,8 +2753,8 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
             ProjectInfoFields.Add(new(CorpText.FieldCreator,   p.CreatorName));
         ProjectInfoFields.Add(new(CorpText.FieldProgress,         $"{p.ProgressCurrent:N0} / {p.ProgressDesired:N0}"));
         if (p.RewardInitial > 0)
-            ProjectInfoFields.Add(new(CorpText.FieldTotalReward,     FormatIskStatic((decimal)p.RewardInitial) + " ISK"));
-        ProjectInfoFields.Add(new(CorpText.FieldRemainingReward, p.RewardRemaining > 0 ? FormatIskStatic((decimal)p.RewardRemaining) + " ISK" : "—"));
+            ProjectInfoFields.Add(new(CorpText.FieldTotalReward,     IskText.Short((decimal)p.RewardInitial) + " ISK"));
+        ProjectInfoFields.Add(new(CorpText.FieldRemainingReward, p.RewardRemaining > 0 ? IskText.Short((decimal)p.RewardRemaining) + " ISK" : "—"));
         if (!string.IsNullOrEmpty(p.Description))
             ProjectInfoFields.Add(new(CorpText.FieldDescription, p.Description));
 
@@ -2810,7 +2790,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
                      ? $"{(double)c.Contributed / p.ProgressDesired * 100:F1}%"
                      : "—";
             var payout = p.RewardPerContrib > 0
-                       ? FormatIskStatic((decimal)(c.Contributed * p.RewardPerContrib)) + " ISK"
+                       ? IskText.Short((decimal)(c.Contributed * p.RewardPerContrib)) + " ISK"
                        : "—";
             ProjectContributors.Add(new(i + 1, name, c.Contributed.ToString("N0"), pct, payout, c.CharacterId));
         }
@@ -3124,17 +3104,6 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         list.Clear();
         foreach (var r in rows)
             list.Add(new CorpTopPlayerRowVm(r.Rank, resolveName(r.CharacterId), r.Amount, isCount, r.Percent, r.CharacterId));
-    }
-
-    internal static string FormatIskStatic(decimal v) => FormatIsk((double)v);
-
-    private static string FormatIsk(double v)
-    {
-        var abs = Math.Abs(v);
-        if (abs >= 1_000_000_000) return $"{v / 1_000_000_000:F2}B";
-        if (abs >= 1_000_000)     return $"{v / 1_000_000:F2}M";
-        if (abs >= 1_000)         return $"{v / 1_000:F1}K";
-        return $"{v:N0}";
     }
 
     // ── Standing projects load ─────────────────────────────────────────────────

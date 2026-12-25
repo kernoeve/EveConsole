@@ -42,7 +42,7 @@ public sealed class JobRunner(IServiceProvider services, IEnumerable<HostedJob> 
     /// How long a group may take to stop when the process is closing. A worker's is short: Docker kills a container
     /// ten seconds after asking, and a worker killed with the lease leaves the next one waiting for the server to notice.
     /// </summary>
-    private static TimeSpan MostWaitAtExit => TimeSpan.FromSeconds(AppRuntime.IsHeadless ? 4 : 15);
+    internal TimeSpan MostWaitAtExit { get; init; } = TimeSpan.FromSeconds(AppRuntime.IsHeadless ? 4 : 15);
 
     public Task StartAsync(JobGroup group) => UiThread.InvokeAsync(() =>
     {

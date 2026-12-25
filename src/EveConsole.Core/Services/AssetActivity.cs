@@ -113,6 +113,9 @@ public sealed class AssetActivity(
     /// <summary>The instance <see cref="Nudge"/> wakes: the app's own, set once at start on every PC.</summary>
     public static void UseForNudges(AssetActivity app) => s_instance = app;
 
+    /// <summary>What <see cref="Nudge"/> wakes now, for a test.</summary>
+    internal static AssetActivity? ForNudges => s_instance;
+
     /// <summary><see cref="Nudge"/>, for a caller that is about to read the assets again: done once the rows are
     /// written. Never throws (see <see cref="RefreshAsync"/>).</summary>
     public static Task NudgeAsync() => s_instance is { } me ? Task.Run(() => me.RefreshAsync()) : Task.CompletedTask;
@@ -323,7 +326,7 @@ public sealed class AssetActivity(
     /// </summary>
     public async Task UpgradeAsync(CancellationToken ct = default)
     {
-        s_instance ??= this;   // the app's own; set already where the window starts, but not on every start path
+        s_instance ??= this;   // the app's own; set already by the wiring, but not in a check that has none
         try
         {
             await using var db = await dbFactory.CreateDbContextAsync(ct);

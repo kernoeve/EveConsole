@@ -69,7 +69,7 @@ public sealed class CompareSummaryCellVm(RankedCost? ranked)
     /// <summary>The cost cell's tip; none where there is nothing to say, so no empty tip shows.</summary>
     public string? Detail      => string.IsNullOrEmpty(_r?.Cost.Detail) ? null : _r.Cost.Detail;
 
-    public IBrush FigureColor => IskText.FigureColour(Has);
+    public IBrush FigureColor => StandingText.FigureColour(Has);
     public IBrush OverColor   => Colour(_r?.CostStanding ?? Standing.None);
     public IBrush SlowerColor => Colour(_r?.TimeStanding ?? Standing.None);
 

@@ -39,6 +39,13 @@ public static class WorkerHost
             await host.StartAsync();
         }
         catch (StartStoppedException) { return 1; }   // said already
+        catch (OperationCanceledException) when (ToldToStop(host))
+        {
+            // Told to stop before it was up. Nothing has started that needs stopping, but the lease may have been taken.
+            host.Services.GetRequiredService<WorkerLease>().Stop();
+            LetGoOfLifetime(host);
+            return 0;
+        }
         catch (Exception ex)
         {
             // ⚠️ Loud and fatal. A worker whose start threw and which then sat there looking perfectly alive cannot be
@@ -52,13 +59,22 @@ public static class WorkerHost
             return 1;
         }
 
-        await host.WaitForShutdownAsync();
+        // It has done its work and is on its way out: a stop that ran over its time is a line in the log, not a crash.
+        try { await host.WaitForShutdownAsync(); }
+        catch (Exception ex) { ErrorFile.Write("Shutdown", "stopping", ex.Message, ex.ToString()); }
 
-        // ⚠️ The lifetime alone is let go of, not the host: under the service control manager, the stop is only reported
-        // done once it is. The services end with the process, as they always have.
-        (host.Services.GetService<IHostLifetime>() as IDisposable)?.Dispose();
+        LetGoOfLifetime(host);
         return 0;
     }
+
+    private static bool ToldToStop(IHost host) =>
+        host.Services.GetRequiredService<IHostApplicationLifetime>().ApplicationStopping.IsCancellationRequested;
+
+    /// <summary>
+    /// ⚠️ The lifetime alone, not the host: under the service control manager, the stop is only reported done once it
+    /// is. The services end with the process, as they always have.
+    /// </summary>
+    private static void LetGoOfLifetime(IHost host) => (host.Services.GetService<IHostLifetime>() as IDisposable)?.Dispose();
 
     private static string FirstLine(Exception e) => e.Message.Split('\n')[0].TrimEnd();
 
@@ -70,6 +86,9 @@ public static class WorkerHost
     ///
     /// <para>⚠️ Inside the host rather than before it: the service control manager wants an answer within half a minute,
     /// and an upgrade or a wait for another client can take longer.</para>
+    ///
+    /// <para>⚠️ It has to give up when told to stop, or a stop asked for during those minutes is answered by starting all
+    /// of it first. Docker kills it after ten seconds, still holding the lease.</para>
     /// </summary>
     private sealed class WorkerStart(IServiceProvider services, IHostApplicationLifetime life) : IHostedService
     {
@@ -79,11 +98,12 @@ public static class WorkerHost
 
             var screen = new ConsoleStartupScreen(services);
             if (await DatabaseStartup.PrepareFilesAsync(screen) != StartupOutcome.Ready) throw new StartStoppedException();
+            cancellationToken.ThrowIfCancellationRequested();
 
             GlobalErrors.Watch(services.GetRequiredService<AppErrorLogger>());
             services.GetRequiredService<ServiceWiring>().Connect();
 
-            if (await services.GetRequiredService<DatabaseStartup>().OpenAsync(screen) != StartupOutcome.Ready)
+            if (await services.GetRequiredService<DatabaseStartup>().OpenAsync(screen, cancellationToken) != StartupOutcome.Ready)
                 throw new StartStoppedException();
             AppStartup.Settled();   // no window to wait for
         }

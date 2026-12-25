@@ -478,11 +478,11 @@ static class AppLog
     }
 
     /// <summary>
-    /// The UI-stall monitor's reports: how long the UI thread was held, which on a cold headless
+    /// The UI-stall monitor's reports, and the timed scheduler's: how long the UI thread was held, which on a cold headless
     /// start (everything compiled on first use) or a busy CI runner says more about the machine
     /// than the app. Counted, not failed; a real hang still fails the wait that it holds up.
     /// </summary>
-    public static bool IsTiming(AppErrorEntry e) => e.Source == "UiStallMonitor";
+    public static bool IsTiming(AppErrorEntry e) => e.Source is "UiStallMonitor" or "TimedMainThreadScheduler";
 
     /// <summary>
     /// Errors the made-up world is built to cause (OnData.cs adds them once it signs in): a pilot

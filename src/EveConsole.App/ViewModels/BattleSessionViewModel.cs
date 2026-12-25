@@ -171,7 +171,7 @@ public sealed class BattleTeamVm : ReactiveObject
 /// <summary>ISK and large counts, as a battle report shows them.</summary>
 public static class BattleFormat
 {
-    public static string Isk(double v) => IndustryOppsReport.Isk(v);
+    public static string Isk(double v) => IskText.Short(v);
 
     public static string Count(long v) => v switch
     {

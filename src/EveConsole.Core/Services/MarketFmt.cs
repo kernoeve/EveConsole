@@ -30,7 +30,7 @@ internal static class MarketFmt
     }
     public static string Num(double v)
     {
-        var a = Math.Abs(v);
+        var a = Math.Abs(RoundToDisplay(v));   // the unit it reaches once rounded: 999,999 is 1.00M, not 1,000.00K
         if (a >= 1e12) return $"{v / 1e12:N2}T";
         if (a >= 1e9)  return $"{v / 1e9:N2}B";
         if (a >= 1e6)  return $"{v / 1e6:N2}M";

@@ -243,7 +243,7 @@ public class MarketItemRow : ReactiveObject
     public double? StationMax  => _stationMax;
     public double? BuildPrice  => _buildPrice;
     public string  VolumeText     => _volume > 0 ? _volume.ToString("N2")         : "—";
-    public string  BuildPriceText => _buildPrice.HasValue ? Isk(_buildPrice.Value) : "—";
+    public string  BuildPriceText => _buildPrice.HasValue ? IskText.Price(_buildPrice.Value) : "—";
 
     // Derived
     public int    TargetTotal => _targetQty * _groupMultiplier;
@@ -262,15 +262,15 @@ public class MarketItemRow : ReactiveObject
     public string TargetTotalText => TargetTotal.ToString("N0");
     public string DiffText        => FormatQty(Diff);
     public string DiffPctText     => TargetTotal > 0 ? $"{DiffPct:+0.0;-0.0}%" : "—";
-    public string MktPriceText   => _marketPrice.HasValue ? Isk(_marketPrice.Value) : "—";
-    public string StMinText      => _stationMin.HasValue  ? Isk(_stationMin.Value)  : "—";
-    public string StAvgText      => _stationAvg.HasValue  ? Isk(_stationAvg.Value)  : "—";
-    public string StMaxText      => _stationMax.HasValue  ? Isk(_stationMax.Value)  : "—";
-    public string MinDeltaText   => MinDelta.HasValue    ? IskDiff(MinDelta.Value)            : "—";
+    public string MktPriceText   => _marketPrice.HasValue ? IskText.Price(_marketPrice.Value) : "—";
+    public string StMinText      => _stationMin.HasValue  ? IskText.Price(_stationMin.Value)  : "—";
+    public string StAvgText      => _stationAvg.HasValue  ? IskText.Price(_stationAvg.Value)  : "—";
+    public string StMaxText      => _stationMax.HasValue  ? IskText.Price(_stationMax.Value)  : "—";
+    public string MinDeltaText   => MinDelta.HasValue    ? IskText.PriceDifference(MinDelta.Value)            : "—";
     public string MinDeltaPctText=> MinDeltaPct.HasValue ? $"{MinDeltaPct.Value:+0.0;-0.0}%" : "—";
-    public string AvgDeltaText   => AvgDelta.HasValue    ? IskDiff(AvgDelta.Value)            : "—";
+    public string AvgDeltaText   => AvgDelta.HasValue    ? IskText.PriceDifference(AvgDelta.Value)            : "—";
     public string AvgDeltaPctText=> AvgDeltaPct.HasValue ? $"{AvgDeltaPct.Value:+0.0;-0.0}%" : "—";
-    public string MaxDeltaText   => MaxDelta.HasValue    ? IskDiff(MaxDelta.Value)            : "—";
+    public string MaxDeltaText   => MaxDelta.HasValue    ? IskText.PriceDifference(MaxDelta.Value)            : "—";
     public string MaxDeltaPctText=> MaxDeltaPct.HasValue ? $"{MaxDeltaPct.Value:+0.0;-0.0}%" : "—";
 
     // Colors
@@ -341,25 +341,6 @@ public class MarketItemRow : ReactiveObject
         this.RaisePropertyChanged(nameof(DiffText));
         this.RaisePropertyChanged(nameof(DiffPctText));
         this.RaisePropertyChanged(nameof(DiffColor));
-    }
-
-    private static string Isk(double v)
-    {
-        double abs = Math.Abs(v);
-        if (abs >= 1e9) return $"{v / 1e9:N2}B";
-        if (abs >= 1e6) return $"{v / 1e6:N2}M";
-        if (abs >= 1e3) return $"{v / 1e3:N2}K";
-        return $"{v:N2}";
-    }
-
-    private static string IskDiff(double v)
-    {
-        string sign = v >= 0 ? "+" : "";
-        double abs  = Math.Abs(v);
-        if (abs >= 1e9) return $"{sign}{v / 1e9:N2}B";
-        if (abs >= 1e6) return $"{sign}{v / 1e6:N2}M";
-        if (abs >= 1e3) return $"{sign}{v / 1e3:N2}K";
-        return $"{sign}{v:N2}";
     }
 
     private static string FormatQty(int v)

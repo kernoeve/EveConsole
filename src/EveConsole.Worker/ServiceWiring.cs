@@ -17,6 +17,7 @@ public sealed class ServiceWiring(IServiceProvider services)
     {
         ConnectReports();
         services.GetRequiredService<EsiTokenStore>().Connect();
+        AssetActivity.UseForNudges(services.GetRequiredService<AssetActivity>());   // ⚠️ in every client, not only the one with the lease
         ConnectIntelAndAlarms();
         ConnectPrices();
     }

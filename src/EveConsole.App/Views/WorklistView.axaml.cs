@@ -8,6 +8,7 @@ using Avalonia.LogicalTree;
 using Avalonia.ReactiveUI;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
+using EveConsole.Services;
 using EveConsole.ViewModels;
 using EveConsole.Localization;
 
@@ -71,7 +72,7 @@ public partial class WorklistView : ReactiveUserControl<WorklistViewModel>
             nameof(StationNeedRowVm.ShortAfterBuildRaw) => rows.Sum(r => r.ShortAfterBuildRaw) is var s and > 0
                 ? new ColumnTotal(s.ToString("N0"), EveConsole.Services.Palette.Bad) : null,
             nameof(StationNeedRowVm.ShortValueRaw)  => shortRows.Count == 0 ? null
-                : new ColumnTotal(StationNeedRowVm.Isk(shortRows.Sum(r => r.ShortValueRaw))),
+                : new ColumnTotal(IskText.Short(shortRows.Sum(r => r.ShortValueRaw))),
             nameof(StationNeedRowVm.ShortVolumeRaw) => shortRows.Count == 0 ? null
                 : new ColumnTotal($"{shortRows.Sum(r => r.ShortVolumeRaw):N0} m³"),
             nameof(StationNeedRowVm.OrderJobsRaw) => new ColumnTotal(Some(rows.Sum(r => r.OrderJobsRaw))),

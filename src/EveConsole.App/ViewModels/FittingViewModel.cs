@@ -2059,7 +2059,7 @@ public class FitTabViewModel : ReactiveObject
             .Concat(fit.Modules.Where(m => m.ChargeTypeId is not null).Select(m => m.ChargeTypeId!.Value));
         var prices = await FitPricing.LoadAsync(_dbFactory, ids, CancellationToken.None);
 
-        string Isk(double? v) => v is { } x ? IskText.Compact(x) : "";
+        string Isk(double? v) => v is { } x ? IskText.PriceOrDash(x) : "";
         foreach (var m in _modules) m.Price = Isk(prices.Of(m.TypeId));
         foreach (var d in Drones)   d.Price = prices.Of(d.TypeId) is { } p ? Isk(p * d.Count) : "";
         foreach (var c in Cargo)    c.Price = prices.Of(c.TypeId) is { } p ? Isk(p * c.Quantity) : "";
@@ -2078,12 +2078,12 @@ public class FitTabViewModel : ReactiveObject
             ValueBasis = FittingText.ValueNoPrices;
             return;
         }
-        ValueText      = $"{IskText.Compact(hull + fitted + bays + cargo)} ISK";
-        ValueBreakdown = string.Format(FittingText.ValueHull, IskText.Compact(hull))
-                       + "    " + string.Format(FittingText.ValueModules, IskText.Compact(fitted))
-                       + (bays  > 0 ? "    " + string.Format(FittingText.ValueDrones, IskText.Compact(bays)) : "")
-                       + (cargo > 0 ? "    " + string.Format(FittingText.ValueCargo, IskText.Compact(cargo)) : "")
-                       + (implant > 0 ? "\n" + string.Format(FittingText.ValueImplants, IskText.Compact(implant)) : "");
+        ValueText      = $"{IskText.PriceOrDash(hull + fitted + bays + cargo)} ISK";
+        ValueBreakdown = string.Format(FittingText.ValueHull, IskText.PriceOrDash(hull))
+                       + "    " + string.Format(FittingText.ValueModules, IskText.PriceOrDash(fitted))
+                       + (bays  > 0 ? "    " + string.Format(FittingText.ValueDrones, IskText.PriceOrDash(bays)) : "")
+                       + (cargo > 0 ? "    " + string.Format(FittingText.ValueCargo, IskText.PriceOrDash(cargo)) : "")
+                       + (implant > 0 ? "\n" + string.Format(FittingText.ValueImplants, IskText.PriceOrDash(implant)) : "");
         ValueBasis     = unpriced > 0
             ? Plurals.Format(FittingText.ResourceManager, nameof(FittingText.ValuePricesUnpricedOther), unpriced, prices.Basis)
             : string.Format(FittingText.ValuePrices, prices.Basis);

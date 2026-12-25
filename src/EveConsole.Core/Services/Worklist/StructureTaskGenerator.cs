@@ -214,7 +214,7 @@ public class StructureTaskGenerator(
                                      StructureTasks.PercentFull(volume, capacity).ToString("0.#", CultureInfo.CurrentCulture)),
             Detail   = string.Format(WorklistText.StructurePickupDetail, i.TypeName, corp,
                                      volume.ToString("N0", CultureInfo.CurrentCulture),
-                                     IndustryOppsReport.Isk(value)),
+                                     IskText.Short(value)),
             Lines    = [.. i.MoonBay.Select(b => new WorklistLine(b.TypeId, eng(b.TypeId, b.Name), b.Quantity))],
             Priority = WorklistPriority.StructurePickup,
         };

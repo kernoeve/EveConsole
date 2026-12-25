@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Globalization;
 using Avalonia.Data.Converters;
+using EveConsole.Services;
 using EveConsole.Localization;
 using EveConsole.ViewModels;
 
@@ -35,7 +36,7 @@ public sealed class GroupTotalConverter : IValueConverter
             // written out, and so a single-item group reads "1 Task" rather than "1 Tasks".
             "Count"  => Plurals.Format(WorklistText.ResourceManager, nameof(WorklistText.TasksOther), rows.Count),
             "Volume" => Volume(rows.Sum(r => r.VolumeRaw)),
-            "Value"  => Isk(rows.Sum(r => r.Value)),
+            "Value"  => rows.Sum(r => r.Value) is > 0 and var isk ? IskText.Short(isk) : "",
             _        => "",
         };
     }
@@ -48,10 +49,4 @@ public sealed class GroupTotalConverter : IValueConverter
         : v >= 1_000_000  ? $"{v / 1_000_000:N1}M m³"
         : v >= 1_000      ? $"{v / 1_000:N0}k m³"
                           : $"{v:N0} m³";
-
-    private static string Isk(double v) =>
-        v <= 0                 ? ""
-        : v >= 1_000_000_000   ? $"{v / 1_000_000_000:N2}B"
-        : v >= 1_000_000       ? $"{v / 1_000_000:N1}M"
-                               : $"{v:N0}";
 }
