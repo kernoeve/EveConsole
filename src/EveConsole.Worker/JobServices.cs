@@ -37,7 +37,7 @@ public sealed class LeaderJobs(IServiceProvider services) : IHostedService
 {
     private readonly SemaphoreSlim _gate = new(1, 1);
     private bool _running;
-    private bool _closing;
+    private volatile bool _closing;
 
     public Task StartAsync(CancellationToken cancellationToken)
     {
@@ -63,17 +63,23 @@ public sealed class LeaderJobs(IServiceProvider services) : IHostedService
     /// while this one is still finishing a pass, which is precisely the overlap the lease exists to prevent. The server
     /// would drop the lock on exit anyway; doing it here is what makes a handover take a tick instead of however long
     /// the OS takes to notice the process is gone.</para>
+    ///
+    /// <para>⚠️ For so long and no longer, the gate too. A lease lost just before waits behind it for every job to end,
+    /// and a backup under way takes as long as it takes.</para>
     /// </summary>
     public async Task StopAsync(CancellationToken cancellationToken)
     {
-        await _gate.WaitAsync(CancellationToken.None);
-        try
-        {
-            _closing = true;
-            if (_running) await services.GetRequiredService<JobRunner>().StopAtExitAsync(JobGroup.Leader);
-            _running = false;
-        }
-        finally { _gate.Release(); }
+        _closing = true;
+        var runner = services.GetRequiredService<JobRunner>();
+        if (await _gate.WaitAsync(runner.MostWaitAtExit, CancellationToken.None))
+            try
+            {
+                if (_running) await runner.StopAtExitAsync(JobGroup.Leader);
+                _running = false;
+            }
+            finally { _gate.Release(); }
+        else
+            services.GetRequiredService<AppErrorLogger>().Warn("Shutdown", "still stopping the background work at exit", "the lease was lost just before");
 
         var lease = services.GetRequiredService<WorkerLease>();
         if (lease.IsHolder) ServiceLog.Write("closing — letting go of the lease");

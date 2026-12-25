@@ -173,9 +173,9 @@ public class App : Application
         // that's closed with the app kept running (AppConfig.GetKeepRunningInTray).
         TrayIconController.RetireLogonTray();
         var tray  = Services.GetRequiredService<TrayIconController>();
-                tray.ShowWindow = () => mainWindow.ShowFromTray();
+        tray.ShowWindow = () => mainWindow.ShowFromTray();
         tray.ShowBackgroundProcesses = () => mainVm.ShowTool("background");
-        tray.Quit = () => desktop.Shutdown();
+        tray.Quit = () => desktop.TryShutdown();   // ⚠️ not Shutdown, which ends the app without asking StopWith to stop the work
         tray.Show();
         MainWindow.TrayShowing = () => tray.IsVisible;
 

@@ -119,7 +119,11 @@ public sealed class DatabaseStartup(IServiceProvider services)
     /// <para>⚠️ Bringing the schema up IS the start of background processing, so the right to do it belongs to
     /// whichever client holds the worker lease — not to whoever happened to start first.</para>
     /// </summary>
-    public async Task<StartupOutcome> OpenAsync(IStartupScreen screen)
+    /// <param name="ct">
+    /// A worker told to stop while it starts. It gives up between one step and the next, and while it waits for another
+    /// client; an upgrade that has begun is finished.
+    /// </param>
+    public async Task<StartupOutcome> OpenAsync(IStartupScreen screen, CancellationToken ct = default)
     {
         var errors = services.GetRequiredService<AppErrorLogger>();
         var lease  = services.GetRequiredService<WorkerLease>();
@@ -134,7 +138,7 @@ public sealed class DatabaseStartup(IServiceProvider services)
         //
         // On SQLite there is no lease row; the file records its own version (DatabaseVersion), and a file from before
         // it did reads as "unrecorded" — older, and asked about.
-        var holder = await WorkerLease.ReadStatusAsync();
+        var holder = await WorkerLease.ReadStatusAsync(ct);
         string? dbVersion;
         var unrecorded = false;
         if (DbEngine.IsPostgres)
@@ -148,15 +152,16 @@ public sealed class DatabaseStartup(IServiceProvider services)
 
         if (!await MayUpgradeAsync(screen, holder, dbVersion, unrecorded)) return StartupOutcome.Quit;
 
-        var owns = await lease.AcquireAsync();
+        ct.ThrowIfCancellationRequested();
+        var owns = await lease.AcquireAsync(ct);
 
         // Two clients started together on a new version: the version was read before either had the lease, and the one
         // that got it has recorded its own since. Read again, or this one stops over an old version that is no longer
         // there. Safe only here: a client that lost stamps nothing.
         for (var i = 0; i < 5 && !owns && DbEngine.IsPostgres && dbVersion != AppVersion.Number; i++)
         {
-            if (i > 0) await Task.Delay(TimeSpan.FromSeconds(1));
-            dbVersion = (await WorkerLease.ReadStatusAsync())?.Version ?? dbVersion;
+            if (i > 0) await Task.Delay(TimeSpan.FromSeconds(1), ct);
+            dbVersion = (await WorkerLease.ReadStatusAsync(ct))?.Version ?? dbVersion;
         }
 
         if (MismatchOf(dbVersion, AppVersion.Number, owns) is { } mismatch)
@@ -176,22 +181,23 @@ public sealed class DatabaseStartup(IServiceProvider services)
         // takes the work over, the upgrade with it, if the other is closed meanwhile.
         if (!owns && DbEngine.IsPostgres)
         {
-            (var missing, owns) = await WaitForMigrationsAsync(screen, lease, errors);
+            (var missing, owns) = await WaitForMigrationsAsync(screen, lease, errors, ct);
             if (missing.Count > 0)
             {
                 errors.Log("Startup", "the database lacks migrations this build expects",
                     new InvalidOperationException($"missing migrations: {string.Join(", ", missing)}"));
                 await screen.ChangesMissingAsync(
-                    string.Join(", ", missing.Take(8)) + (missing.Count > 8 ? ", …" : ""), NameOf(await WorkerLease.ReadStatusAsync()));
+                    string.Join(", ", missing.Take(8)) + (missing.Count > 8 ? ", …" : ""), NameOf(await WorkerLease.ReadStatusAsync(ct)));
                 return StartupOutcome.Failed;
             }
         }
 
+        ct.ThrowIfCancellationRequested();
         var p = StartupTrace.Marking(screen.Progress);
         p.Report((5, ShellText.SplashInitializingDatabase));
 
         // On a thread-pool thread: it takes seconds, minutes for a large upgrade, and there may be a window to draw.
-        try { await Task.Run(() => BringUp(owns, p, errors)); }
+        try { await Task.Run(() => BringUp(owns, p, errors), ct); }
         catch (UpgradeFailedException failed)
         {
             // ⚠️ The app stops. Everything after this reads a schema that is not there.
@@ -201,8 +207,10 @@ public sealed class DatabaseStartup(IServiceProvider services)
             return StartupOutcome.Failed;
         }
 
+        ct.ThrowIfCancellationRequested();
         p.Report((80, ShellText.SplashLoadingSettings));
         await LoadSettingsAsync(errors);
+        ct.ThrowIfCancellationRequested();
         return StartupOutcome.Ready;
     }
 
@@ -284,7 +292,7 @@ public sealed class DatabaseStartup(IServiceProvider services)
     /// never stops a start.
     /// </summary>
     private async Task<(IReadOnlyList<string> Missing, bool TookOver)> WaitForMigrationsAsync(
-        IStartupScreen screen, WorkerLease lease, AppErrorLogger errors)
+        IStartupScreen screen, WorkerLease lease, AppErrorLogger errors, CancellationToken ct)
     {
         var until = DateTime.UtcNow.AddMinutes(2);
         while (true)
@@ -307,11 +315,11 @@ public sealed class DatabaseStartup(IServiceProvider services)
             // Closed instead of updated, the other client leaves the work to whoever asks next, so ask again each time
             // round: asked once, this one waited beside a free lease and then gave up. ⚠️ Not when the database has
             // since been taken to a newer version: taking the lease would write ours over it.
-            var holder = await WorkerLease.ReadStatusAsync();
-            if (WorkerLease.MayTakeOver(holder, AppVersion.Number) && await lease.AcquireAsync()) return ([], true);
+            var holder = await WorkerLease.ReadStatusAsync(ct);
+            if (WorkerLease.MayTakeOver(holder, AppVersion.Number) && await lease.AcquireAsync(ct)) return ([], true);
 
             screen.Progress.Report((3, string.Format(ShellText.SplashWaitingForUpgrade, NameOf(holder))));
-            await Task.Delay(TimeSpan.FromSeconds(2));
+            await Task.Delay(TimeSpan.FromSeconds(2), ct);
         }
     }
 
