@@ -25,7 +25,7 @@ cd "$(dirname "$0")/.."
 # database and lock every other client out until they are upgraded too.
 #
 # Build test copies at the same version as everything else unless you mean otherwise.
-CSPROJ_VERSION=$(sed -n 's|.*<Version>\([^<]*\)</Version>.*|\1|p' EveConsole.csproj | head -1)
+CSPROJ_VERSION=$(sed -n 's|.*<Version>\([^<]*\)</Version>.*|\1|p' src/Directory.Build.props | head -1)
 VERSION="${1:-$CSPROJ_VERSION}"
 
 if [ "$VERSION" != "$CSPROJ_VERSION" ]; then
@@ -108,7 +108,7 @@ fi
 
 echo "== Publishing"
 rm -rf publish-linux
-dotnet publish EveConsole.csproj \
+dotnet publish src/EveConsole.App/EveConsole.App.csproj \
   -c Release \
   -r linux-x64 \
   --self-contained true \
@@ -139,7 +139,7 @@ vpk pack \
   --packVersion "$VERSION" \
   --packDir publish-linux \
   --mainExe EveConsole \
-  --icon Assets/logo_mark.png
+  --icon src/EveConsole.App/Assets/logo_mark.png
 
 echo
 echo "== Done"

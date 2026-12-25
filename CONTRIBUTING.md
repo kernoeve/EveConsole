@@ -65,8 +65,8 @@ codebase leans hard on explaining reasoning, and the commit log is part of that.
 
 ## What happens to your pull request
 
-**CI builds the app and runs its tests on Windows and Linux.** Both must pass; the whole run takes
-about 35 minutes. A macOS build runs too, but is not required. [Tests](#tests) says what there is
+**CI builds the app and runs its tests on Windows and Linux.** Both must pass; each is split
+into parts that run side by side. A macOS build runs too, but is not required. [Tests](#tests) says what there is
 and how to run it yourself first.
 
 A green check is not the whole story. Say in the PR what you exercised by hand, and on which
@@ -83,10 +83,21 @@ why; it is one click at the other end.
 
 ## How the code is laid out
 
-EVE Console began as one project where anything could reach anything, and it shows: screens that
-query the database, one startup method that does everything, errors swallowed without a word. It is
-being put right in steps — schema migrations (done), background work on a host, a core library that
-knows nothing of the screens — and these rules keep new code from adding to what has to be undone.
+The source is in `src/`, one program in four projects:
+
+| Project | What is in it | It may use |
+| --- | --- | --- |
+| `EveConsole.Core` | Game data, the database and its migrations, ESI, every service, the interface text | nothing of ours |
+| `EveConsole.Agent` | The in-app AI agent, its providers and tools, speaking and listening | Core |
+| `EveConsole.Worker` | The host: which services there are, and which work runs in the background | Core, Agent |
+| `EveConsole.App` | The screens (Avalonia), and the program itself, `EveConsole` | all of them |
+
+Only the app knows Avalonia, so a service that reaches for a window does not build. The namespaces
+do not follow the projects: a service is in `EveConsole.Services` wherever it lives.
+
+It began as one project where anything could reach anything, and it still shows: screens that query
+the database, errors swallowed without a word. These rules keep new code from adding to what has to
+be undone.
 
 1. **Screens do not open the database.** Nothing in `ViewModels/`, `Views/` or `Controls/` calls
    `CreateDbContext`. Queries and calculations go in a service the screen calls, where they can be
@@ -94,8 +105,11 @@ knows nothing of the screens — and these rules keep new code from adding to wh
 2. **No empty `catch`.** Log the error, or say in a comment inside it why ignoring it is safe.
 3. **No new code in `App.axaml.cs`** beyond the line that starts something. A startup step or a
    background job is a class of its own.
-4. **New services do not refer to Avalonia or to a view model.** They are what becomes the core
-   library. Some existing ones still do.
+4. **A binding names a property the build can check.** They are compiled, so a wrong name is a build
+   error. A `DataGrid` column says its row's class (`x:DataType`), and so does an
+   `AutoCompleteBox`'s `ValueMemberBinding`: left out, it can take the class around it without a
+   word, and stays blank. The few bindings looked up at run time
+   say why, beside them.
 5. **What a class needs comes through its constructor**, not from `App.Services`.
 6. **These names never change:** the executable (`EveConsole`), the Velopack package id, the macOS
    bundle id and the data folder. Installed copies update themselves by them.
@@ -146,11 +160,12 @@ So a dropped, renamed or repurposed column is not a change a user can back out o
 run the build that made it, the previous build will never open their database again, and their data
 is wherever that change left it. Add new columns and tables instead.
 
-To change the schema, change the entity (`Models/`) and, for a key, an index or a name, its setup
-(`Data/Model/`). Then make a migration for **each** engine, with the same name:
+All of this is in `src/EveConsole.Core`. To change the schema, change the entity (`Models/`) and, for
+a key, an index or a name, its setup (`Data/Model/`). Then make a migration for **each** engine, with the same name:
 
 ```
 dotnet tool install --global dotnet-ef
+cd src/EveConsole.Core
 dotnet ef migrations add AddMoonNotes --context SqliteMigrationsContext --output-dir Data/Migrations/Sqlite
 dotnet ef migrations add AddMoonNotes --context PostgresMigrationsContext --output-dir Data/Migrations/Postgres
 ```
@@ -169,9 +184,9 @@ once more, on a database last used by 0.9.20 or earlier, to take it to the basel
 
 The rows a new database starts with are in `Data/DatabaseSeeds.cs`. Name every `NOT NULL` column there.
 
-The migrations live in the app's own project, one set for each engine tied to a context of its own
+The migrations live in `EveConsole.Core` too, one set for each engine tied to a context of its own
 (`Data/MigrationContexts.cs`): `AppDbContext` is in it, and a separate project could not refer to it
-without the app referring back.
+without Core referring back.
 
 (Several clients can share one PostgreSQL database, but they must all be on the same build; the
 same check enforces that.)
@@ -180,11 +195,11 @@ same check enforces that.)
 
 ## Interface text and translations
 
-Text people read goes in `Localization/<Area>Text.resx`, not straight into the XAML or the code, so
+Text people read goes in `src/EveConsole.Core/Localization/<Area>Text.resx`, not straight into the XAML or the code, so
 the app can be translated: `{x:Static loc:SettingsText.ThemeLabel}` in XAML, `SettingsText.ThemeLabel`
 in code. Whole sentences with placeholders, never pieces glued together. Translations sit beside the
 English as `<Area>Text.<language>.resx`, and `tools/LocCheck` checks them on every pull request.
-Both are covered in [Localization/README.md](Localization/README.md).
+Both are covered in [Localization/README.md](src/EveConsole.Core/Localization/README.md).
 
 ---
 

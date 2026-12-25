@@ -522,6 +522,7 @@ sealed class AvaloniaLog : ILogSink
 {
     public readonly List<string> Lines = [];
     public readonly Dictionary<string, int> PerStep = [];
+    private readonly HashSet<string> WrongRow = [];
 
     public bool IsEnabled(LogEventLevel level, string area) => level >= LogEventLevel.Warning;
 
@@ -539,6 +540,10 @@ sealed class AvaloniaLog : ILogSink
         {
             Lines.Add($"[{Check.Where}] [{level} {area}] {sb}: {text}");
             PerStep[Check.Where] = PerStep.GetValueOrDefault(Check.Where) + 1;
+
+            // ⚠️ A binding built for another class than the row it is on: what it shows stays blank, and the build does
+            // not say so when the other class happens to have a property of the same name.
+            if (text.Contains("Unable to cast object of type") && WrongRow.Add(text)) Check.Fail($"a binding for the wrong class, on {sb}: {text}");
         }
     }
 }

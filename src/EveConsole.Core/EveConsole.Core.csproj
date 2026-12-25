@@ -1,0 +1,124 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Everything the app knows and does without a screen: game data, the database, ESI, and the services on top.
+       ⚠️ No Avalonia here, which is what keeps it so: a service that reaches for a window does not build. -->
+
+  <!-- ⚠️ Set only by release-build.yml (-p:OfficialRelease=true). It is how a binary knows it is a
+       release rather than a development build — Services/BuildInfo.cs says why being installed
+       is not the same question. -->
+  <ItemGroup Condition="'$(OfficialRelease)' == 'true'">
+    <AssemblyMetadata Include="OfficialRelease" Value="true" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- D-Bus, which Avalonia already brings on Linux: named here because client layouts ask
+         KDE Plasma and KWin where their panels are drawn (Services/ClientLayouts/KdePanels.cs).
+         Managed code only; used at run time on KDE, nowhere else. Kept at Avalonia's version. -->
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.21.3" />
+    <PackageReference Include="KokoroSharp.CPU" Version="0.6.7" />
+    <PackageReference Include="PiperSharp" Version="1.0.7" />
+
+    <!-- MVVM / Reactive -->
+    <PackageReference Include="ReactiveUI" Version="20.4.1" />
+    <PackageReference Include="SharpCompress" Version="0.50.12" />
+
+    <!-- HTTP / JSON: System.Net.Http.Json comes with the shared framework, and .NET 10's NuGet
+         asks for the package reference to go (NU1510). -->
+
+    <!-- DPAPI, for SecretStore's Windows key protection.
+
+         ⚠️ Referenced on every target, not only Windows. The API throws
+         PlatformNotSupportedException elsewhere and SecretStore gates every call on
+         OperatingSystem.IsWindows(), but that is a runtime guard: it does not remove the
+         compile-time reference. Conditioned on IsWindowsTarget it only reached linux-x64
+         transitively, through some other package's dependencies, and vanished the moment
+         the graph shifted — 4 CS0103s in SecretStore.cs. -->
+    <!-- Windows service hosting and control. Referenced on every target, like ProtectedData
+         above: the API throws PlatformNotSupportedException off Windows and every call site is
+         gated on OperatingSystem.IsWindows(), but a runtime guard does not remove the
+         compile-time reference. -->
+    <PackageReference Include="System.ServiceProcess.ServiceController" Version="10.0.16" />
+    <!-- Microsoft.Win32.Registry is not referenced: it is part of the shared framework on every
+         target, so unlike ProtectedData it cannot drop out of the graph, and .NET 10's NuGet asks
+         for the package reference to go (NU1510). -->
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
+
+    <!-- SQLite / EF Core -->
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
+    <!-- ⚠️ Unconditioned, and must stay that way. Npgsql is cross-platform and everything
+         using it — AppDb, DatabaseCopyService, PgDump/PgRestore, SingleInstance — compiles on every
+         target. Sitting in the Windows-only group above, it took the linux-x64 build down with
+         12 CS0246s while the Windows build stayed green. -->
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.4" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16">
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
+      <PrivateAssets>all</PrivateAssets>
+    </PackageReference>
+    <PackageReference Include="Velopack" Version="1.2.161" />
+    <!-- Not used here, only by packages that are, which ask for an older one. -->
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
+    <!-- YAML (SDE parsing) -->
+    <PackageReference Include="YamlDotNet" Version="18.1.2" />
+
+    <!-- Dependency Injection -->
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
+    <!-- The background work runs as hosted services, and the host is what a Windows service or a systemd unit talks to. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" />
+
+    <!-- Audio playback for alarms and TTS.
+         ⚠️ There is no VideoLAN.LibVLC.Linux on nuget — a comment here used to say to add
+         one for Linux builds, and it has never existed. VideoLAN ships native packages for
+         Windows, Android, iOS and macOS only; on Linux LibVLCSharp loads the system libvlc, so
+         the distro package is the dependency (apt: libvlc-dev, or vlc). -->
+    <PackageReference Include="LibVLCSharp" Version="3.10.2" />
+
+    <!-- Cross-platform microphone recording (includes win-x64, linux-x64, osx runtimes) -->
+    <PackageReference Include="PortAudioSharp2" Version="1.0.6" />
+
+    <!-- Opus for Mumble voice, and the SRV lookups that find a Jabber server. -->
+    <PackageReference Include="Concentus" Version="2.2.3" />
+    <PackageReference Include="DnsClient" Version="1.8.0" />
+
+    <!-- WebRTC's echo canceller for Mumble voice, with its native libraries. The wrapper is all that is called: the audio
+         framework it lists as a dependency, and that framework's own native libraries, are left out of what ships. -->
+    <PackageReference Include="SoundFlow.Extensions.WebRtc.Apm" Version="1.4.2" />
+    <PackageReference Include="SoundFlow" Version="1.4.2" ExcludeAssets="all" />
+
+    <!-- Local Whisper STT.
+         ⚠️ Whisper.net.Runtime.Linux does not exist either, and is not needed: the main
+         runtime package already carries linux-x64, linux-arm and linux-arm64 natives. -->
+    <PackageReference Include="Whisper.net" Version="1.9.6" />
+
+    <!-- Charts drawn to a picture, for the reports a worker posts. The screens' own are in EveConsole.App. -->
+    <PackageReference Include="LiveChartsCore.SkiaSharpView" Version="2.2.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <EmbeddedResource Include="Assets\Sounds\*.wav" LogicalName="Sounds/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <!-- ═══ Interface text, one class per file ════════════════════════════════
+       Localization/ShellText.resx is the English, and becomes the class ShellText: one property
+       per string, so XAML reads {x:Static loc:ShellText.NavOverview} and code ShellText.NavOverview,
+       and a mistyped name is a BUILD error rather than a blank label. Generated at build time
+       by MSBuild itself, into obj/ — no IDE step, nothing generated to commit.
+       ⚠️ Only the English files, which end in "Text.resx". A translation (ShellText.zh-Hans.resx)
+       is not a class; it becomes the zh-Hans/EveConsole.Core.resources.dll the build puts beside the
+       app, and ShellText reads it when the interface language is Chinese.
+       ⚠️ Public: Avalonia's XAML compiler resolves x:Static only against public members, and an
+       internal class fails every label with AVLN2000 "Unable to resolve … as static field". -->
+  <ItemGroup>
+    <EmbeddedResource Update="Localization\*Text.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)%(Filename).g.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>EveConsole.Localization</StronglyTypedNamespace>
+      <StronglyTypedClassName>%(Filename)</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+
+</Project>

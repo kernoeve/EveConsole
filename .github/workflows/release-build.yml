@@ -53,7 +53,7 @@ jobs:
       # and content hashes packages.lock.json pins, or fails, rather than resolve anything new.
       - name: Publish (self-contained win-x64)
         run: >
-          dotnet publish EveConsole.csproj
+          dotnet publish src/EveConsole.App/EveConsole.App.csproj
           -c Release
           -r win-x64
           --self-contained true
@@ -105,7 +105,7 @@ jobs:
           $sign = if (Test-Path signing.json) { @('--azureTrustedSignFile', 'signing.json') } else { @() }
           vpk pack --packId EveConsole --packTitle "EVE Console" `
             --packVersion ${{ steps.version.outputs.version }} `
-            --packDir publish --mainExe EveConsole.exe --icon Assets\ec.ico @sign
+            --packDir publish --mainExe EveConsole.exe --icon src\EveConsole.App\Assets\ec.ico @sign
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       # ⚠️ Signing on means signed: a release that should carry the signature and does not stops
@@ -229,7 +229,7 @@ jobs:
 
       - name: Publish (self-contained linux-x64)
         run: >
-          dotnet publish EveConsole.csproj
+          dotnet publish src/EveConsole.App/EveConsole.App.csproj
           -c Release
           -r linux-x64
           --self-contained true
@@ -270,7 +270,7 @@ jobs:
           --packVersion ${{ needs.build.outputs.version }}
           --packDir publish-linux
           --mainExe EveConsole
-          --icon Assets/logo_mark.png
+          --icon src/EveConsole.App/Assets/logo_mark.png
 
       # ⚠️ --merge, or this step fails the release. Without it `vpk upload github` insists on
       # CREATING the release, and the windows job has already created and published this tag by
@@ -327,9 +327,9 @@ jobs:
         run: |
           mkdir EveConsole.iconset
           for size in 16 32 128 256 512; do
-            sips -z $size $size Assets/logo_mark.png --out EveConsole.iconset/icon_${size}x${size}.png > /dev/null
+            sips -z $size $size src/EveConsole.App/Assets/logo_mark.png --out EveConsole.iconset/icon_${size}x${size}.png > /dev/null
             double=$((size * 2))
-            [ $double -le 512 ] && sips -z $double $double Assets/logo_mark.png --out EveConsole.iconset/icon_${size}x${size}@2x.png > /dev/null
+            [ $double -le 512 ] && sips -z $double $double src/EveConsole.App/Assets/logo_mark.png --out EveConsole.iconset/icon_${size}x${size}@2x.png > /dev/null
           done
           iconutil -c icns EveConsole.iconset -o EveConsole.icns
 
@@ -338,7 +338,7 @@ jobs:
           VERSION: ${{ needs.build.outputs.version }}
         run: |
           for rid in osx-arm64 osx-x64; do
-            dotnet publish EveConsole.csproj -c Release -r $rid --self-contained true \
+            dotnet publish src/EveConsole.App/EveConsole.App.csproj -c Release -r $rid --self-contained true \
                            -p:Version=$VERSION -p:OfficialRelease=true -p:RestoreLockedMode=true -o publish-$rid
             vpk download github --repoUrl https://github.com/${{ github.repository }} --token ${{ github.token }} \
                                 --channel $rid --outputDir releases-$rid || true

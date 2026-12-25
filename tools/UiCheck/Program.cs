@@ -110,9 +110,21 @@ async void Run()
             // UICHECK_USE_ONLY=1 skips straight to the use pass, and UICHECK_CHAT_ONLY=1 to the chat
             // pass, for working on them; CI sets neither.
             // UICHECK_SCENARIO=<name> runs that scenario alone.
+            // UICHECK_PART=1/3 .. 3/3 runs a third of it all: CI runs the three side by side (see Part).
             var chatOnly = Environment.GetEnvironmentVariable("UICHECK_CHAT_ONLY") == "1";
             var oneScenario = Environment.GetEnvironmentVariable("UICHECK_SCENARIO") is { Length: > 0 };
             if (oneScenario) await Scenarios.RunAsync();
+            else if (Part.Of > 1)
+            {
+                if (Part.IsFirst)
+                {
+                    await Sweep.RunAsync();
+                    await Scenarios.RunAsync();
+                    await Chat.RunAsync();
+                }
+                else if (await OnData.SignInAsync())
+                    await Use.RunAsync();
+            }
             else
             {
                 if (!chatOnly && Environment.GetEnvironmentVariable("UICHECK_USE_ONLY") != "1")
@@ -188,6 +200,32 @@ catch (Exception ex)
 }
 
 AppLauncher.ExitNow(exitCode);
+
+/// <summary>
+/// Which part of the check this run is, of UICHECK_PART's "1/3". The first is the sweep, the scenarios and the chat pass;
+/// the others share the tools of the use pass between them. All of it with none given.
+/// </summary>
+static class Part
+{
+    public static int Number { get; } = Read(0);
+    public static int Of     { get; } = Read(1);
+    public static bool IsFirst => Number == 1;
+
+    /// <summary>Whether the use pass's n-th tool, counted from 0, is this run's to do.</summary>
+    public static bool Has(int n) => Of < 2 || n % (Of - 1) == Number - 2;
+
+    /// <summary>What belongs to no tool goes with the last part.</summary>
+    public static bool IsLast => Number == Of;
+
+    private static int Read(int which)
+    {
+        if (Environment.GetEnvironmentVariable("UICHECK_PART") is not { Length: > 0 } given) return 1;
+        var parts = given.Split('/');
+        if (parts.Length != 2 || !int.TryParse(parts[0], out var n) || !int.TryParse(parts[1], out var of) || n < 1 || of < 2 || n > of)
+            throw new ArgumentException($"UICHECK_PART is \"{given}\", not a part such as 1/3");
+        return which == 0 ? n : of;
+    }
+}
 
 /// <summary>Start-up: the app up, settled, and the first run's windows out of the way.</summary>
 static class Start

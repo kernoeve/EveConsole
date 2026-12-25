@@ -1640,8 +1640,8 @@ ClientPlacementEngine Engine(out LayoutRect cell1, out LayoutRect cell2, out Lay
 {
     // The templates that ship with the app: each one a layout, and nothing in it from one person's setup.
     var repo = new DirectoryInfo(Directory.GetCurrentDirectory());
-    while (repo != null && !File.Exists(Path.Combine(repo.FullName, "EveConsole.csproj"))) repo = repo.Parent;
-    var folder = repo is null ? null : Path.Combine(repo.FullName, "LayoutTemplates");
+    while (repo != null && !File.Exists(Path.Combine(repo.FullName, "EveConsole.slnx"))) repo = repo.Parent;
+    var folder = repo is null ? null : Path.Combine(repo.FullName, "src", "EveConsole.App", "LayoutTemplates");
     var files = folder != null && Directory.Exists(folder) ? Directory.GetFiles(folder, "*.json") : [];
     Check(files.Length > 0, "the shipped layout templates are found (run from the repository)");
     foreach (var path in files)

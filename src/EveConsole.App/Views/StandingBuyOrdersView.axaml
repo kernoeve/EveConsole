@@ -1,0 +1,185 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:vm="using:EveConsole.ViewModels"
+             x:Class="EveConsole.Views.StandingBuyOrdersView"
+             x:DataType="vm:StandingBuyOrdersViewModel"
+             Background="{DynamicResource SurfaceBaseBrush}">
+
+  <UserControl.Styles>
+    <Style Selector="DataGridCell TextBlock"><Setter Property="FontSize" Value="11" /></Style>
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+      <Setter Property="FontSize"   Value="10" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding"    Value="6 5 2 5" />
+    </Style>
+    <Style Selector="Button.tool">
+      <Setter Property="FontSize" Value="10" /><Setter Property="Padding" Value="10 3" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" /><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderDefaultBrush}" /><Setter Property="BorderThickness" Value="1" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <!-- A name that opens something. ⚠️ No Foreground: a link keeps whatever colour its column
+         already had, with the cursor and a hover underline as the only cues — the same rule the
+         Killmail tool, Corp Activity and the system page follow. -->
+    <Style Selector="Button.link">
+      <Setter Property="Background"          Value="Transparent" />
+      <Setter Property="BorderThickness"     Value="0" />
+      <Setter Property="Padding"             Value="0" />
+      <Setter Property="MinHeight"           Value="0" />
+      <Setter Property="Cursor"              Value="Hand" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment"   Value="Center" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.link:pointerover TextBlock.linktext">
+      <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*">
+
+    <Border Grid.Row="0" Background="{DynamicResource SurfaceBaseBrush}" Padding="10 6"
+            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+      <StackPanel Spacing="7">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{x:Static loc:MarketText.StandingBuyOrders}" FontSize="13" FontWeight="SemiBold"
+                     Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Text="{Binding StatusText}" FontSize="11"
+                     Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+        </Grid>
+
+        <TextBlock FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+                   Text="{x:Static loc:MarketText.BuyOrdersYouIntendNote}" />
+
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Classes="tool" Content="{x:Static loc:MarketText.Add}"     Command="{Binding AddCommand}" />
+          <Button Classes="tool" Content="{x:Static loc:MarketText.Edit}"    Command="{Binding EditCommand}" />
+          <Button Classes="tool" Content="{x:Static loc:MarketText.Delete}"  Command="{Binding DeleteCommand}" />
+          <Button Classes="tool" Content="{x:Static loc:MarketText.Refresh2}" Command="{Binding RefreshCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Border>
+
+    <DataGrid Grid.Row="1" ItemsSource="{Binding Rows}" SelectedItem="{Binding Selected}"
+              AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24"
+              CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True"
+              Background="{DynamicResource SurfaceBaseBrush}">
+      <DataGrid.Columns>
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColStatus}" Width="80" SortMemberPath="Status" ClipboardContentBinding="{Binding Status}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
+              <TextBlock Text="{Binding Status}" FontSize="11" FontWeight="SemiBold"
+                         Foreground="{Binding StatusColor}" VerticalAlignment="Center" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColItem}" SortMemberPath="TypeName" Width="220" ClipboardContentBinding="{Binding TypeName}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
+              <Panel>
+                <Button Classes="link" Click="OnOpenRowItem" IsVisible="{Binding HasItemLink}" ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
+                  <TextBlock Text="{Binding TypeName}" Classes="linktext"
+                             VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Button>
+                <TextBlock Text="{Binding TypeName}" IsVisible="{Binding !HasItemLink}"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </Panel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColLocation}" SortMemberPath="LocationName" Width="*" ClipboardContentBinding="{Binding LocationName}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
+              <Panel>
+                <Button Classes="link" Click="OnOpenRowLocation" IsVisible="{Binding HasLocationLink}" ToolTip.Tip="{x:Static loc:MarketText.TipOpenThisStationOrStructure}">
+                  <TextBlock Text="{Binding LocationName}" Classes="linktext"
+                             VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </Button>
+                <TextBlock Text="{Binding LocationName}" IsVisible="{Binding !HasLocationLink}"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </Panel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColHeldBy}" Width="180" SortMemberPath="Owner" ClipboardContentBinding="{Binding Owner}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
+              <!-- Linked only where a single owner holds the order; an aggregated "3 owners" cell
+                   names nobody to open, so it stays plain and keeps its breakdown tooltip. -->
+              <Panel>
+                <Button Classes="link" Click="OnOpenRowOwner" IsVisible="{Binding HasOwnerLink}"
+                        ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheEntityBrowser}">
+                  <TextBlock Text="{Binding Owner}" Classes="linktext" FontSize="11"
+                             Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                </Button>
+                <TextBlock Text="{Binding Owner}" IsVisible="{Binding !HasOwnerLink}"
+                           FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
+                           VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                           ToolTip.Tip="{Binding OwnerTooltip}" />
+              </Panel>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColOurBid}" Width="150" SortMemberPath="Price" ClipboardContentBinding="{Binding Price}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
+              <TextBlock Text="{Binding Price}" FontSize="11" Foreground="{Binding PriceColor}"
+                         VerticalAlignment="Center" ToolTip.Tip="{Binding PriceTooltip}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColStationBestBid}" Width="150" SortMemberPath="StationBid" ClipboardContentBinding="{Binding StationBid}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
+              <TextBlock Text="{Binding StationBid}" FontSize="11" Foreground="{Binding StationBidColor}"
+                         VerticalAlignment="Center" ToolTip.Tip="{Binding PriceTooltip}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <!-- Where the buying price stands against what the item costs to build and is worth. -->
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:IndustryText.ColBuildCost}" Width="130" SortMemberPath="BuildCost" ClipboardContentBinding="{Binding BuildCostText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
+              <TextBlock Text="{Binding BuildCostText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
+                         VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:MarketText.TipBuildCost}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColMarketValue}" Width="140" SortMemberPath="MarketValue" ClipboardContentBinding="{Binding MarketValueText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
+              <TextBlock Text="{Binding MarketValueText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}"
+                         VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:MarketText.TipMarketValue}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColBidVsValue}" Width="110" SortMemberPath="BidVsValue" ClipboardContentBinding="{Binding BidVsValueText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
+              <TextBlock Text="{Binding BidVsValueText}" FontSize="11" Foreground="{Binding BidVsValueColor}"
+                         VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:MarketText.TipBidVsValue}" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColRemaining}"  Binding="{Binding Remaining}"    Width="150" />
+        <DataGridTextColumn x:DataType="vm:StandingBuyOrderRowVm" Header="%"          Binding="{Binding RemainingPct}" Width="70"  />
+        <DataGridTemplateColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColExpires}" Width="180" SortMemberPath="Expiry" ClipboardContentBinding="{Binding Expiry}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:StandingBuyOrderRowVm">
+              <TextBlock Text="{Binding Expiry}" FontSize="11"
+                         Foreground="{Binding ExpiryColor}" VerticalAlignment="Center" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+        <DataGridTextColumn x:DataType="vm:StandingBuyOrderRowVm" Header="{x:Static loc:MarketText.ColNote}"       Binding="{Binding Note}"         Width="320" />
+      </DataGrid.Columns>
+    </DataGrid>
+
+  </Grid>
+</UserControl>

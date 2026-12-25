@@ -1,6 +1,6 @@
 root = true
 
-# ── .NET code analysis (AnalysisLevel latest-recommended in EveConsole.csproj) ──
+# ── .NET code analysis (AnalysisLevel latest-recommended in src/Directory.Build.props) ──
 #
 # The recommended set, less the rules that only add noise to this codebase. Anything left on
 # is a warning and gets fixed, or suppressed at the site with a reason, so the build stays at
@@ -41,5 +41,5 @@ dotnet_diagnostic.SYSLIB1054.severity = none
 dotnet_diagnostic.SYSLIB1096.severity = none
 
 # Written by "dotnet ef migrations add", and not edited afterwards.
-[Data/Migrations/{Sqlite,Postgres}/*.cs]
+[src/EveConsole.Core/Data/Migrations/{Sqlite,Postgres}/*.cs]
 generated_code = true

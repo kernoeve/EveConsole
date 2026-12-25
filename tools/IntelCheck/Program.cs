@@ -54,7 +54,7 @@ var root = args.Where((a, i) => !a.StartsWith('-') && (onlyAt < 0 || i != onlyAt
            && Directory.Exists(given) ? given : FindRepoRoot();
 if (root is null)
 {
-    Console.Error.WriteLine("Could not locate EveConsole.csproj.");
+    Console.Error.WriteLine("Could not locate EveConsole.slnx.");
     return 2;
 }
 
@@ -238,7 +238,7 @@ static string? FindRepoRoot()
     var dir = new DirectoryInfo(AppContext.BaseDirectory);
     while (dir is not null)
     {
-        if (File.Exists(Path.Combine(dir.FullName, "EveConsole.csproj"))) return dir.FullName;
+        if (File.Exists(Path.Combine(dir.FullName, "EveConsole.slnx"))) return dir.FullName;
         dir = dir.Parent;
     }
     return null;

@@ -24,6 +24,6 @@ EveConsole-linux-x64.tar.gz
 
 # The compose file's secrets. .env.example is the template.
 packaging/docker/.env
-# Where Linux builds used to unpack Piper. The build now keeps it in obj/ (EveConsole.csproj),
+# Where Linux builds used to unpack Piper. The build now keeps it in obj/ (EveConsole.App.csproj),
 # but an older checkout may still have the folder.
 Resources/piper-linux/

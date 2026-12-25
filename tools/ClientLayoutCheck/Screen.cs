@@ -59,7 +59,7 @@ internal static class ClientLayoutScreen
                              .UseSqlite($"Data Source={AppConfig.GetDbPath()};Pooling=False", AppDb.KeepCollectionParameter).Options))
                 await db.Database.EnsureCreatedAsync();
             var collection = new ServiceCollection();
-            typeof(App).GetMethod("ConfigureServices", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [collection]);
+            App.AddServices(collection);
             services = collection.BuildServiceProvider();
 
             var dbFactory = services.GetRequiredService<IDbContextFactory<AppDbContext>>();

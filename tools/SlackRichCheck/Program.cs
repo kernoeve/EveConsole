@@ -583,7 +583,7 @@ List<SlackRichRow> Rows(int n) => [.. Enumerable.Range(1, n).Select(i => Row(i))
 // ── Items in a box ────────────────────────────────────────────────────────────
 
 {
-    EveConsole.ViewModels.IndustryRow Made(int i, double scale = 1) => new()
+    EveConsole.Services.IndustryRow Made(int i, double scale = 1) => new()
     {
         TypeId = 600 + i, TypeName = $"Hull {i}", BuildCost = 40_040_000 * scale, SellPrice = 50_000_000, Margin = 0.25,
         UnitVol30d = 136 + i, IskVol30d = 6_280_000_000 * scale,
@@ -611,8 +611,8 @@ List<SlackRichRow> Rows(int n) => [.. Enumerable.Range(1, n).Select(i => Row(i))
     Check("top: a margin today is not a 30-day one", shuffled.Before.Any(f => f.Label == "Margin") && !shuffled.InPeriod.Any(f => f.Label == "Margin"));
     Check("top: no 30-day columns, none there", Listed(2, ["build_cost"]).InPeriod.Count == 0);
 
-    Check("note: for a price from history", IndustryOppsReport.NeedsHistoryNote([new EveConsole.ViewModels.IndustryRow { HasSellOrders = false }], ["sell_price"]));
-    Check("note: not when no such column shows", !IndustryOppsReport.NeedsHistoryNote([new EveConsole.ViewModels.IndustryRow { HasSellOrders = false }], ["margin"]));
+    Check("note: for a price from history", IndustryOppsReport.NeedsHistoryNote([new EveConsole.Services.IndustryRow { HasSellOrders = false }], ["sell_price"]));
+    Check("note: not when no such column shows", !IndustryOppsReport.NeedsHistoryNote([new EveConsole.Services.IndustryRow { HasSellOrders = false }], ["margin"]));
     Check("note: not when every price is an order's", !IndustryOppsReport.NeedsHistoryNote([Made(1)], ["sell_price"]));
 
     Check("items: nothing for no rows", SlackRichBlocks.ItemBoxes(Listed(0)).Count == 0);
@@ -704,12 +704,12 @@ List<SlackRichRow> Rows(int n) => [.. Enumerable.Range(1, n).Select(i => Row(i))
         IndustryOppsReport.SlackBoxKeys(saved, false, new Dictionary<string, string> { ["build_cost"] = new string('W', 40) }).Count == 6);
     Check("fit: the item is never counted as one of them", !IndustryOppsReport.SlackBoxKeys(everything, true).Contains(IndustryOppsReport.Item));
     Check("fit: real rows decide at post time", IndustryOppsReport.SlackBoxKeys([Made(1), Made(2)], everything, true).Count == crowded.Columns.Count - 1);
-    EveConsole.ViewModels.IndustryRow small = new() { BuildCost = 1, SellPrice = 1, UnitVol30d = 1, IskVol30d = 1 };
-    EveConsole.ViewModels.IndustryRow huge = new()
+    EveConsole.Services.IndustryRow small = new() { BuildCost = 1, SellPrice = 1, UnitVol30d = 1, IskVol30d = 1 };
+    EveConsole.Services.IndustryRow huge = new()
     {
         BuildCost = 1e15, SellPrice = 1e15, ProfitPerUnit = 1e15, ProfitPerSlotDay = 1e15, Margin = 99.9, UnitVol30d = 1e9, IskVol30d = 1e18,
     };
-    int FittedCount(params EveConsole.ViewModels.IndustryRow[] fitted) => IndustryOppsReport.SlackBoxKeys(fitted, everything, false).Count;
+    int FittedCount(params EveConsole.Services.IndustryRow[] fitted) => IndustryOppsReport.SlackBoxKeys(fitted, everything, false).Count;
     Check("fit: number 1's figures take no room in the columns", FittedCount(huge, small) == FittedCount(small, small), $"{FittedCount(huge, small)} vs {FittedCount(small, small)}");
     Check("fit: the rows under it do", FittedCount(small, huge) < FittedCount(small, small), $"{FittedCount(small, huge)} vs {FittedCount(small, small)}");
 
@@ -719,12 +719,12 @@ List<SlackRichRow> Rows(int n) => [.. Enumerable.Range(1, n).Select(i => Row(i))
     Check("fit: two columns, with the 600 between them", SlackRichBlocks.ItemColumnsFit([16488, 16488]));
     Check("fit: two columns, and not past it", !SlackRichBlocks.ItemColumnsFit([16488, 16489]));
 
-    var soldOut = new EveConsole.ViewModels.IndustryRow { TypeId = 800, TypeName = "No Orders", HasSellOrders = false, BuildCost = 1, SellPrice = 2 };
+    var soldOut = new EveConsole.Services.IndustryRow { TypeId = 800, TypeName = "No Orders", HasSellOrders = false, BuildCost = 1, SellPrice = 2 };
     string[] sellLast = ["build_cost", "profit_unit", "margin", "build_time", "slot_days", "profit_slot_day", "units_30d", "avg_price_30d", "margin_30d", "sales_30d", "profit_30d", "sell_price"];
     Check("history note: not for a column the box had no room for",
         !IndustryOppsReport.NeedsHistoryNote([soldOut, soldOut], IndustryOppsReport.SlackBoxKeys([soldOut, soldOut], sellLast, true)));
 
-    EveConsole.ViewModels.IndustryRow LongName = new() { TypeId = 700, TypeName = new string('W', 90), BuildCost = 1, UnitVol30d = 1, IskVol30d = 1 };
+    EveConsole.Services.IndustryRow LongName = new() { TypeId = 700, TypeName = new string('W', 90), BuildCost = 1, UnitVol30d = 1, IskVol30d = 1 };
     var cutList = IndustryOppsReport.SlackList([Made(1), LongName, Made(3)], keys, "T", "profit_30d", true, "p", renamed);
     var cutBox = Json(SlackRichBlocks.ItemBoxes(cutList)[0].Block);
     var cutRow = cutBox.GetProperty("child_blocks")[1].GetProperty("elements")[2].GetProperty("text").GetString()!;
@@ -734,7 +734,7 @@ List<SlackRichRow> Rows(int n) => [.. Enumerable.Range(1, n).Select(i => Row(i))
     Check("number 1's name is not cut", cutBox.GetProperty("child_blocks")[0].GetProperty("rows")[0].GetProperty("items")[1].GetProperty("block").GetProperty("text").GetProperty("text").GetString()!.Contains("Hull 1"));
 
     // A name is anyone's only if they name their own items, but a type's can hold an ampersand.
-    var markup = new EveConsole.ViewModels.IndustryRow { TypeId = 1, TypeName = "A&B", BuildCost = 1, UnitVol30d = 1, IskVol30d = 1 };
+    var markup = new EveConsole.Services.IndustryRow { TypeId = 1, TypeName = "A&B", BuildCost = 1, UnitVol30d = 1, IskVol30d = 1 };
     var escaped = Json(SlackRichBlocks.ItemBoxes(IndustryOppsReport.SlackList([markup, markup], keys, "T", "profit_30d", true, "p"))[0].Block).GetProperty("child_blocks");
     Check("escape: in number 1's name", escaped[0].GetProperty("rows")[0].GetProperty("items")[1].GetProperty("block").GetProperty("text").GetProperty("text").GetString()!.Contains("A&amp;B"));
     Check("escape: in a row", escaped[1].GetProperty("elements")[2].GetProperty("text").GetString()!.Contains("A&amp;B"));

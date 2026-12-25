@@ -197,7 +197,7 @@ static string? FindRepoRoot()
     var dir = new DirectoryInfo(Directory.GetCurrentDirectory());
     while (dir is not null)
     {
-        if (File.Exists(Path.Combine(dir.FullName, "EveConsole.csproj"))) return dir.FullName;
+        if (File.Exists(Path.Combine(dir.FullName, "EveConsole.slnx"))) return dir.FullName;
         dir = dir.Parent;
     }
     return null;

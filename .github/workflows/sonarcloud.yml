@@ -11,11 +11,14 @@ name: SonarQube Cloud
 # no secrets) the analysis is skipped with a notice, not failed: the checks still build and run
 # under coverage, and the report is kept as the "coverage" artifact so its collection can be checked.
 
+# ⚠️ Not on pull requests to develop: it runs every check a second time, under the profiler, and took 40 minutes of
+# each one. Once a night on develop instead, when develop has changed, which keeps the score and the README's badges
+# current; and on the release's pull request, so a release is measured before it goes out.
 on:
-  push:
-    branches: [develop]
+  schedule:
+    - cron: '17 9 * * *'
   pull_request:
-    branches: [develop]
+    branches: [main]
     types: [opened, synchronize, reopened]
   workflow_dispatch:
 
@@ -37,10 +40,40 @@ env:
   DOTNET_CLI_TELEMETRY_OPTOUT: 'true'
 
 jobs:
+  # Whether there is anything to measure: not a night after a day with nothing merged, and not a pull request to main
+  # from anywhere but develop, whose result would be recorded as develop's.
+  due:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      run: ${{ steps.due.outputs.run }}
+    steps:
+      - id: due
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FROM: ${{ github.event.pull_request.head.repo.full_name }}:${{ github.head_ref }}
+        run: |
+          run=true
+          if [ "$GITHUB_EVENT_NAME" = schedule ]; then
+            # The commit measured last, by a run that finished: a failed night is tried again the next.
+            last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/sonarcloud.yml/runs?branch=develop&status=success&per_page=20" \
+              --jq '[.workflow_runs[] | select(.event != "pull_request")][0].head_sha // ""')
+            [ "$last" = "$GITHUB_SHA" ] && run=false
+          elif [ "$GITHUB_EVENT_NAME" = pull_request ]; then
+            [ "$FROM" = "$GITHUB_REPOSITORY:develop" ] || run=false
+          elif [ "$GITHUB_REF" != refs/heads/develop ]; then
+            run=false   # started by hand on another branch: the same
+          fi
+          echo "run=$run" | tee -a "$GITHUB_OUTPUT"
+
   # ⚠️ The Linux desktop's own code (its sound server, X errors, talk keys) runs only on Linux: measured on Windows
   # alone, every line of it counted as never run. So the checks that reach it run here under coverage too, and the
   # analysis below takes both reports: a line run on either counts.
   linux-coverage:
+    needs: due
+    if: needs.due.outputs.run == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     env:
@@ -49,7 +82,10 @@ jobs:
       COVERAGE_CHECKS: >-
         LinuxDesktopCheck MumbleCheck ClientLayoutCheck AlarmCheck MapCheck FittingCheck ServicesCheck
     steps:
+      # A release's pull request: develop as it is, not merged into main, as the result is develop's.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Setup .NET 10
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -77,7 +113,7 @@ jobs:
 
       - name: Build the app and the checks
         run: |
-          dotnet build EveConsole.csproj -c Release
+          dotnet build src/EveConsole.App/EveConsole.App.csproj -c Release
           # The libraries the checks share, before the checks: --no-dependencies builds none of them.
           dotnet build tools/FakeEsi/FakeEsi.csproj -c Release --no-dependencies
           dotnet build tools/FakeVoice/FakeVoice.csproj -c Release --no-dependencies
@@ -140,6 +176,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha }}
 
       - name: Setup .NET 10
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
@@ -164,7 +201,7 @@ jobs:
       # runs under the profiler. The app once, then each check alone against it.
       - name: Build the app and the checks
         run: |
-          dotnet build EveConsole.csproj -c Release
+          dotnet build src/EveConsole.App/EveConsole.App.csproj -c Release
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           # The libraries the checks share, before the checks: --no-dependencies builds none of them.
           dotnet build tools/FakeEsi/FakeEsi.csproj -c Release --no-dependencies
@@ -179,7 +216,7 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       # Each check exactly as pr-build.yml runs it, from the repository root, under the profiler.
-      # coverage.settings.xml limits the recording to EveConsole.dll. A failing check is a warning
+      # coverage.settings.xml limits the recording to the app's own assemblies. A failing check is a warning
       # here, not a failure: the PR build is the gate, and what it covered still counts.
       - name: Run the checks under coverage
         run: |
@@ -300,10 +337,10 @@ jobs:
           $coverage = Join-Path $env:RUNNER_TEMP 'coverage/coverage.xml'
           $coverageLinux = Join-Path $env:RUNNER_TEMP 'coverage/coverage-linux.xml'
           # Data/Migrations is generated, and Data/Legacy is the schema's old patches, which are never edited.
-          $exclusions = 'Data/Migrations/**,Data/Legacy/**,tools/**,tests/**,**/obj/**,**/bin/**,**/*.g.cs,**/*.Designer.cs,media/**,packaging/**'
+          $exclusions = '**/Data/Migrations/**,**/Data/Legacy/**,tools/**,tests/**,**/obj/**,**/bin/**,**/*.g.cs,**/*.Designer.cs,media/**,packaging/**'
           # The app version, so "new code" (what the quality gate judges) is what changed since the
           # version last moved; with none sent it was everything since the first analysis.
-          $version = ([xml](Get-Content EveConsole.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          $version = ([xml](Get-Content src/Directory.Build.props)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
           $begin = @(
             "/k:$env:SONAR_PROJECT_KEY",
             "/v:$version",
@@ -312,16 +349,21 @@ jobs:
             "/d:sonar.host.url=$env:SONAR_HOST_URL",
             "/d:sonar.cs.vscoveragexml.reportsPaths=$coverage,$coverageLinux",
             "/d:sonar.exclusions=$exclusions",
+            # Paths as in the repository; the scanner would otherwise start them at src/, the folder the projects share.
+            "/d:sonar.projectBaseDir=$env:GITHUB_WORKSPACE",
             # Screens (Views, Controls) are drawing and clicks only a person or a UI rig exercises:
             # still analysed for issues, left out of the coverage figure.
-            "/d:sonar.coverage.exclusions=tools/**,tests/**,Views/**,Controls/**,Program.cs"
+            # ⚠️ Said rather than worked out from the run: on a release's pull request the scanner would measure a
+            # pull request to main, a branch SonarQube Cloud has never seen.
+            "/d:sonar.branch.name=develop",
+            "/d:sonar.coverage.exclusions=tools/**,tests/**,**/Views/**,**/Controls/**,**/Program.cs"
             # ⚠️ Rules to leave out of SonarQube are switched off in .editorconfig: its issue
             # exclusions (sonar.issue.ignore.multicriteria) do not reach findings it imports
             # from the build's analyzers.
           )
           dotnet-sonarscanner begin @begin
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          dotnet build EveConsole.csproj -c Release --no-incremental
+          dotnet build src/EveConsole.App/EveConsole.App.csproj -c Release --no-incremental
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           dotnet-sonarscanner end "/d:sonar.token=$env:SONAR_TOKEN"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }

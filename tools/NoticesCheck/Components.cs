@@ -22,7 +22,7 @@ static class Known
     public static readonly Dictionary<string, string> NotShipped = new(StringComparer.OrdinalIgnoreCase)
     {
         ["Avalonia.BuildServices"] = "build-time only",
-        // ExcludeAssets="all" in EveConsole.csproj: the WebRTC extension depends on it, and none of it is used or shipped.
+        // ExcludeAssets="all" in EveConsole.Core.csproj: the WebRTC extension depends on it, and none of it is used or shipped.
         ["SoundFlow"] = "excluded from the build",
     };
 

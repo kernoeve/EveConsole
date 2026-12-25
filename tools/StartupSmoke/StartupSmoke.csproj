@@ -1,8 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Excluded from the app: EveConsole.csproj sits at the repo root and globs **/*.cs, so
-       without the matching <Compile Remove="tools/**" /> there this file's code would be
-       compiled into the shipped application. -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
@@ -14,16 +11,21 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\EveConsole.csproj" />
+    <ProjectReference Include="..\..\src\EveConsole.App\EveConsole.App.csproj" />
   </ItemGroup>
 
   <!-- ⚠️ VLC's Windows natives are copied by that package's own build targets, and build assets do
        not flow through a project reference (they are private by default), so the app's libvlc
        folder never reached this output: on a clean Windows build VLC failed to load. Referenced
        here as well, for Windows only; the smoke test runs on the machine that builds it, so the
-       host decides. Keep the version in step with EveConsole.csproj. -->
+       host decides. Keep the version in step with EveConsole.App.csproj. -->
   <ItemGroup Condition="$([MSBuild]::IsOSPlatform('Windows'))">
     <PackageReference Include="VideoLAN.LibVLC.Windows" Version="3.0.24" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Draws the app with no display: only the checks do. -->
+    <PackageReference Include="Avalonia.Headless" Version="11.3.24" />
   </ItemGroup>
 
 </Project>

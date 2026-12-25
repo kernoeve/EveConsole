@@ -118,7 +118,7 @@ namespace EveConsole.Tools.IntelCheck
             c.Check("arrows: the whole-universe map hands its canvas every one, for the canvas to cap on screen",
                 universe.Count == 42 && universe.Take(IntelMapView.MaxArrows).Select(a => (a.FromId, a.ToId)).SequenceEqual(expected),
                 universe.Count.ToString());
-            var canvas = File.ReadAllText(Path.Combine(root, "Controls", "MapCanvas.cs"));
+            var canvas = File.ReadAllText(Path.Combine(root, "src", "EveConsole.App", "Controls", "MapCanvas.cs"));
             c.Check("arrows: the canvas counts only arrows it drew towards the cap",
                 canvas.Contains("if (drawnArrows >= EveConsole.Services.Intel.IntelMapView.MaxArrows) break;", StringComparison.Ordinal)
                 && canvas.Contains("if (DrawIntelArrow(ctx, arrow)) drawnArrows++;", StringComparison.Ordinal));
@@ -138,8 +138,8 @@ namespace EveConsole.Tools.IntelCheck
                 IntelMapView.Route(snap, [S2], Alpha, Now).Keys.SequenceEqual([S2]));
 
             // ── The alert zone is the alarm's own set ────────────────────────────────────────────────────────
-            var condition = File.ReadAllText(Path.Combine(root, "Alarms", "Conditions", "IntelCondition.cs"));
-            var zone      = File.ReadAllText(Path.Combine(root, "Services", "Intel", "IntelZoneService.cs"));
+            var condition = File.ReadAllText(Path.Combine(root, "src", "EveConsole.Core", "Alarms", "Conditions", "IntelCondition.cs"));
+            var zone      = File.ReadAllText(Path.Combine(root, "src", "EveConsole.Core", "Services", "Intel", "IntelZoneService.cs"));
             c.Check("zone: the alarm's check matches against WatchedSystemsAsync",
                 condition.Contains("await WatchedSystemsAsync(config, _graph, ctx.DbFactory, _distances, OwnOf(snapshot), ct)", StringComparison.Ordinal)
                 && !condition.Contains("_graph.DistancesWithinAsync", StringComparison.Ordinal));
