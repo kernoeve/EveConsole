@@ -1,6 +1,5 @@
 using System.Collections.ObjectModel;
 using System.Reactive.Linq;
-using EveConsole.Data;
 using EveConsole.Services;
 using LiveChartsCore;
 using LiveChartsCore.Defaults;
@@ -8,19 +7,11 @@ using LiveChartsCore.Kernel;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Drawing.Geometries;
 using LiveChartsCore.SkiaSharpView.Painting;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using SkiaSharp;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
-
-// ⚠️ EF1003 (EF Core 10: SQL built by concatenation) is suppressed for this file, for what is
-// concatenated: the const fragments below (OrdersFrom, RegionExpr, PlayerOrders, MgTopCte), an int
-// region id, TRUE/FALSE from a bool, and Cutoff()'s date — DateTime.UtcNow formatted yyyy-MM-dd
-// with the invariant culture. Nothing a user types, or a server sends, reaches these strings.
-// Anything added here that concatenates something else does NOT inherit that argument.
-#pragma warning disable EF1003
 
 public class MarketPeriodOption
 {
@@ -112,8 +103,7 @@ public class MarketOrderByTypeVm
     }
 }
 
-// Region-level market views. Orders map to a region via the order's solar system, or — for player
-// structures (null-sec), where the order has no system id — via the structure's system.
+// Region-level market views.
 public class MarketViewerViewModel : ReactiveObject, IDisposable
 {
     private readonly ToolLife _life = new();
@@ -123,28 +113,9 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly AppErrorLogger                  _errorLogger;
+    private readonly MarketTotalsService _markets;
+    private readonly AppErrorLogger      _errorLogger;
     private bool _initialized;
-
-    // Region derivation: order → system → region, else order → structure → system → region.
-    private const string OrdersFrom =
-        "FROM \"MarketRawOrders\" o " +
-        "LEFT JOIN \"SdeSolarSystems\" ssSys ON ssSys.\"SolarSystemId\" = o.\"SystemId\" " +
-        "LEFT JOIN \"EsiStructureNames\" sn   ON sn.\"StructureId\"     = o.\"LocationId\" " +
-        "LEFT JOIN \"SdeSolarSystems\" ssStr  ON ssStr.\"SolarSystemId\" = sn.\"SolarSystemId\"";
-    private const string RegionExpr = "COALESCE(ssSys.\"RegionId\", ssStr.\"RegionId\")";
-    // Exclude NPC market orders: NPC seeded/buy orders use a 365-day duration, while player
-    // orders cap at 90 days (no order falls between 91 and 364), so this keeps players only.
-    private const string PlayerOrders = "o.\"Duration\" <= 90";
-
-    // Maps every market group to its top-level ancestor (TopId/TopName).
-    private const string MgTopCte =
-        "WITH RECURSIVE mg_top(\"MarketGroupId\", \"TopId\", \"TopName\") AS (" +
-        "SELECT \"MarketGroupId\", \"MarketGroupId\", \"Name\" FROM \"SdeMarketGroups\" WHERE \"ParentGroupId\" IS NULL " +
-        "UNION ALL " +
-        "SELECT g.\"MarketGroupId\", t.\"TopId\", t.\"TopName\" FROM \"SdeMarketGroups\" g " +
-        "JOIN mg_top t ON g.\"ParentGroupId\" = t.\"MarketGroupId\") ";
 
     // Palette for pie slices (last entry — grey — is reserved for the "Other" bucket).
     private static SKColor[] PiePalette => ChartPalette.Pie;
@@ -267,14 +238,14 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
     private string _statusText = "";
     public string StatusText { get => _statusText; private set => this.RaiseAndSetIfChanged(ref _statusText, value); }
 
-    public MarketViewerViewModel(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
+    public MarketViewerViewModel(MarketTotalsService markets, AppErrorLogger errorLogger)
     {
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
         ChartPaint.TrackAxesOf(this);
 
-        _dbFactory      = dbFactory;
+        _markets        = markets;
         _errorLogger    = errorLogger;
         _selectedPeriod = Periods[3];   // Last 30 Days
 
@@ -285,14 +256,6 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
 
         _ = InitAsync();
     }
-
-    // ⚠️ Invariant culture: this goes into raw SQL as a literal, and a culture-formatted date is
-    // how the Overview's killmail panel broke on Linux — see CorpActivityService.SqlCutoffLiteral.
-    // Date-only here, so no AM/PM to catch it, but the same class of fault and the same cost.
-    private string? Cutoff() =>
-        _selectedPeriod.Days is int d
-            ? AppClock.UtcDateTime.AddDays(-d).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture)
-            : null;
 
     private Task LoadActiveAsync() => SelectedTab switch
     {
@@ -311,22 +274,15 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
             // them once, before the first rows (at once in English). The loads all run after this.
             await SdeNames.EnsureLoadedAsync();
 
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
             // Regions we have data for (orders and/or any history).
-            var ids = await db.Database.SqlQueryRaw<int>(
-                $"SELECT DISTINCT {RegionExpr} AS \"Value\" {OrdersFrom} WHERE {RegionExpr} IS NOT NULL " +
-                "UNION SELECT DISTINCT \"RegionId\" AS \"Value\" FROM \"MarketTypeHistories\"").ToListAsync();
-            var names = await db.SdeRegions.AsNoTracking()
-                .Where(r => ids.Contains(r.RegionId))
-                .ToDictionaryAsync(r => r.RegionId, r => r.Name);
+            var regions = await _markets.RegionsAsync();
 
             // By the name shown. Nothing but the id is kept of a choice.
             Regions.Clear();
             Regions.Add(new MarketRegionOption(MarketText.AllRegions, null));
-            foreach (var option in ids
-                         .Select(id => new MarketRegionOption(names.TryGetValue(id, out var n)
-                             ? SdeNames.Region(id, n) : string.Format(MarketText.RegionNumbered, id), id))
+            foreach (var option in regions
+                         .Select(r => new MarketRegionOption(r.Name is { } n
+                             ? SdeNames.Region(r.RegionId, n) : string.Format(MarketText.RegionNumbered, r.RegionId), r.RegionId))
                          .OrderBy(o => o.Label, StringComparer.CurrentCulture))
                 Regions.Add(option);
             _selectedRegion = Regions.FirstOrDefault();
@@ -350,37 +306,8 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
         StatusText = CommonText.Loading;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            int? region = _selectedRegion?.RegionId;
-            var  cutoff = Cutoff();
-
-            // Order KPIs — current open orders (not period-dependent).
-            var orderWhere = region is int r1
-                ? $"WHERE {PlayerOrders} AND {RegionExpr} = {r1}"
-                : $"WHERE {PlayerOrders} AND {RegionExpr} IS NOT NULL";
-            // Every SUM is wrapped: an ungrouped SUM over zero matching rows is NULL, not zero,
-            // and these columns map to non-nullable properties. COUNT is left alone — it already
-            // returns zero. Before this the whole summary threw on any empty order book, which
-            // every new install has until the first market poll lands.
-            var o = (await db.Database.SqlQueryRaw<KpiOrderAgg>(
-                "SELECT " +
-                "COALESCE(SUM(CASE WHEN o.\"IsBuyOrder\" = FALSE THEN 1 ELSE 0 END), 0)                        AS SellCount, " +
-                "COALESCE(SUM(CASE WHEN o.\"IsBuyOrder\" = FALSE THEN o.\"Price\" * o.\"VolumeRemain\" ELSE 0 END), 0) AS SellIsk, " +
-                "COUNT(DISTINCT CASE WHEN o.\"IsBuyOrder\" = FALSE THEN o.\"TypeId\" END)                          AS SellTypes, " +
-                "COALESCE(SUM(CASE WHEN o.\"IsBuyOrder\" = TRUE THEN 1 ELSE 0 END), 0)                        AS BuyCount, " +
-                "COALESCE(SUM(CASE WHEN o.\"IsBuyOrder\" = TRUE THEN o.\"Price\" * o.\"VolumeRemain\" ELSE 0 END), 0) AS BuyIsk, " +
-                "COUNT(DISTINCT CASE WHEN o.\"IsBuyOrder\" = TRUE THEN o.\"TypeId\" END)                          AS BuyTypes " +
-                OrdersFrom + " " + orderWhere).ToListAsync()).FirstOrDefault() ?? new KpiOrderAgg();
-
-            // Sales KPIs — driven by the selected period.
-            var saleConds = new List<string>();
-            if (region is int r2)      saleConds.Add($"\"RegionId\" = {r2}");
-            if (cutoff is not null)     saleConds.Add($"\"Date\" >= '{cutoff}'");
-            var saleWhere = saleConds.Count > 0 ? "WHERE " + string.Join(" AND ", saleConds) + " " : "";
-            var s = (await db.Database.SqlQueryRaw<KpiSalesAgg>(
-                "SELECT COALESCE(SUM(\"Volume\"), 0) AS \"Units\", COALESCE(SUM(\"Volume\" * \"Average\"), 0) AS Isk, " +
-                "COUNT(DISTINCT CASE WHEN \"Volume\" > 0 THEN \"TypeId\" END) AS Types " +
-                "FROM \"MarketTypeHistories\" " + saleWhere).ToListAsync()).FirstOrDefault() ?? new KpiSalesAgg();
+            var summary = await _markets.SummaryAsync(_selectedRegion?.RegionId, _selectedPeriod.Days);
+            var (o, s)  = (summary.Orders, summary.Sales);
 
             KpiSellCount  = o.SellCount.ToString("N0");
             KpiSellIsk    = MarketFmt.Isk(o.SellIsk);
@@ -392,28 +319,13 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
             KpiSalesIsk   = MarketFmt.Isk(s.Isk);
             KpiSalesTypes = s.Types.ToString("N0");
 
-            // Sell/Buy orders by type — from the public order book (same source as the KPI order
-            // ISK, so the slices sum to it); current open orders, selected region.
-            var byType = await db.Database.SqlQueryRaw<TypeIskAgg>(
-                "SELECT o.\"TypeId\" AS \"TypeId\", o.\"IsBuyOrder\" AS \"IsBuyOrder\", SUM(o.\"Price\" * o.\"VolumeRemain\") AS Isk " +
-                OrdersFrom + " " + orderWhere + " GROUP BY o.\"TypeId\", o.\"IsBuyOrder\"").ToListAsync();
+            // Sell/Buy orders by type — current open orders, selected region.
+            var sellByType = summary.OrdersByType.Where(x => !x.IsBuyOrder).ToList();
+            var buyByType  = summary.OrdersByType.Where(x =>  x.IsBuyOrder).ToList();
 
-            // ⚠️ Read as a bool, which is what the column is. It was a long, because on
-            // SQLite a boolean IS an integer and 0/1 read back happily; PostgreSQL hands over a
-            // real boolean and refuses: "Reading as System.Int64 is not supported for fields
-            // having DataTypeName boolean".
-            var sellByType = byType.Where(x => !x.IsBuyOrder).Select(x => (x.TypeId, x.Isk)).ToList();
-            var buyByType  = byType.Where(x =>  x.IsBuyOrder).Select(x => (x.TypeId, x.Isk)).ToList();
-
-            // Only the top slices ever show a name; the rest collapse into "Other".
-            var needIds = sellByType.OrderByDescending(x => x.Isk).Take(10)
-                .Concat(buyByType.OrderByDescending(x => x.Isk).Take(10))
-                .Select(x => x.TypeId).Distinct().ToList();
-            var typeNames = await db.SdeTypes.AsNoTracking().Where(t => needIds.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
             // As shown on the slice. A click comes back with that same label, which is all the
             // slice-to-item map below is keyed on.
-            string TName(int id) => typeNames.TryGetValue(id, out var n) ? SdeNames.Type(id, n) : string.Format(MarketText.TypeNumbered, id);
+            string TName(int id) => TypeShown(id, summary.TypeNames.GetValueOrDefault(id));
 
             var sellPie    = BuildTypePie(sellByType.Select(x => (TName(x.TypeId), x.Isk, x.TypeId)));
             SellCorpSeries = sellPie.Series;
@@ -426,26 +338,11 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
             HasBuyCorp     = BuyCorpSeries.Length > 0;
 
             // Sales by top-level market group — selected region and period.
-            var groups = await db.Database.SqlQueryRaw<GroupSalesFlat>(
-                MgTopCte +
-                "SELECT mt.\"TopId\" AS \"GroupId\", mt.\"TopName\" AS \"Name\", SUM(h.\"Volume\" * h.\"Average\") AS Isk " +
-                "FROM \"MarketTypeHistories\" h " +
-                "JOIN \"SdeTypes\" ty ON ty.\"TypeId\" = h.\"TypeId\" " +
-                "JOIN mg_top mt ON mt.\"MarketGroupId\" = ty.\"MarketGroupId\" " +
-                (region is int r4 || cutoff is not null
-                    ? "WHERE " + string.Join(" AND ",
-                        new[] { region is int r5 ? $"h.\"RegionId\" = {r5}" : null, cutoff is not null ? $"h.\"Date\" >= '{cutoff}'" : null }
-                        .Where(x => x is not null)) + " "
-                    : "") +
-                "GROUP BY mt.\"TopId\", mt.\"TopName\"").ToListAsync();
-            SalesGroupSeries = BuildPie(groups.Select(g => (SdeNames.MarketGroup(g.GroupId, g.Name), g.Isk)));
+            SalesGroupSeries = BuildPie(summary.ByGroup.Select(g => (SdeNames.MarketGroup(g.GroupId, g.Name), g.Isk)));
             HasSalesGroup    = SalesGroupSeries.Length > 0;
 
             // Daily sales ISK across the period.
-            var days = await db.Database.SqlQueryRaw<DayIsk>(
-                "SELECT \"Date\" AS \"Date\", SUM(\"Volume\" * \"Average\") AS Isk FROM \"MarketTypeHistories\" " +
-                saleWhere + "GROUP BY \"Date\" ORDER BY \"Date\"").ToListAsync();
-            var points = days
+            var points = summary.ByDay
                 .Select(d => new DateTimePoint(DateTime.ParseExact(d.Date, "yyyy-MM-dd", null), d.Isk))
                 .ToArray();
             SalesLineSeries = points.Length == 0 ? [] :
@@ -535,6 +432,9 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
         return [.. series];
     }
 
+    private static string TypeShown(int id, string? name) =>
+        name is null ? string.Format(MarketText.TypeNumbered, id) : SdeNames.Type(id, name);
+
     // ── By Market Group (one row per top-level market group; selected region or all) ──
     private async Task LoadByMarketGroupAsync()
     {
@@ -543,54 +443,9 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
         StatusText = CommonText.Loading;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            int? region = _selectedRegion?.RegionId;
-
-            var orderWhere = region is int r1
-                ? $"WHERE {PlayerOrders} AND {RegionExpr} = {r1}"
-                : $"WHERE {PlayerOrders} AND {RegionExpr} IS NOT NULL";
-#pragma warning disable EF1002 // region is an inlined int from a fixed, DB-derived set — no injection risk
-            var orders = await db.Database.SqlQueryRaw<GroupOrderAgg>(
-                MgTopCte +
-                "SELECT mt.\"TopId\" AS \"GroupId\", mt.\"TopName\" AS GroupName, " +
-                "SUM(CASE WHEN o.\"IsBuyOrder\" = FALSE THEN o.\"VolumeRemain\" ELSE 0 END)           AS SellUnits, " +
-                "SUM(CASE WHEN o.\"IsBuyOrder\" = FALSE THEN o.\"Price\" * o.\"VolumeRemain\" ELSE 0 END) AS SellIsk, " +
-                "SUM(CASE WHEN o.\"IsBuyOrder\" = TRUE THEN o.\"VolumeRemain\" ELSE 0 END)           AS BuyUnits, " +
-                "SUM(CASE WHEN o.\"IsBuyOrder\" = TRUE THEN o.\"Price\" * o.\"VolumeRemain\" ELSE 0 END) AS BuyIsk " +
-                OrdersFrom + " " +
-                "JOIN \"SdeTypes\" ty ON ty.\"TypeId\" = o.\"TypeId\" " +
-                "JOIN mg_top mt ON mt.\"MarketGroupId\" = ty.\"MarketGroupId\" " +
-                orderWhere + " GROUP BY mt.\"TopId\", mt.\"TopName\"").ToListAsync();
-#pragma warning restore EF1002
-
-            var cutoff = Cutoff();
-            var conds = new List<string>();
-            if (region is int r2) conds.Add($"h.\"RegionId\" = {r2}");
-            if (cutoff is not null) conds.Add($"h.\"Date\" >= '{cutoff}'");
-            var salesWhere = conds.Count > 0 ? "WHERE " + string.Join(" AND ", conds) : "";
-            var sales = await db.Database.SqlQueryRaw<GroupSalesAgg>(
-                MgTopCte +
-                "SELECT mt.\"TopId\" AS \"GroupId\", mt.\"TopName\" AS GroupName, " +
-                "SUM(h.\"Volume\") AS \"Units\", SUM(h.\"Volume\" * h.\"Average\") AS Isk " +
-                "FROM \"MarketTypeHistories\" h " +
-                "JOIN \"SdeTypes\" ty ON ty.\"TypeId\" = h.\"TypeId\" " +
-                "JOIN mg_top mt ON mt.\"MarketGroupId\" = ty.\"MarketGroupId\" " +
-                salesWhere + " GROUP BY mt.\"TopId\", mt.\"TopName\"").ToListAsync();
-
-            var names = new Dictionary<int, string>();
-            foreach (var o in orders) names[o.GroupId] = o.GroupName;
-            foreach (var s in sales)   names.TryAdd(s.GroupId, s.GroupName);
-            var oByG = orders.ToDictionary(o => o.GroupId);
-            var sByG = sales.ToDictionary(s => s.GroupId);
-
-            var rows = names.Keys.Select(gid =>
-            {
-                oByG.TryGetValue(gid, out var o); sByG.TryGetValue(gid, out var s);
-                return new MarketGroupSummaryVm(
-                    names.TryGetValue(gid, out var n) ? SdeNames.MarketGroup(gid, n) : string.Format(MarketText.GroupNumbered, gid),
-                    o?.SellUnits ?? 0, o?.SellIsk ?? 0, o?.BuyUnits ?? 0, o?.BuyIsk ?? 0,
-                    s?.Units ?? 0, s?.Isk ?? 0);
-            }).OrderByDescending(g => g.SalesIskRaw).ToList();
+            var totals = await _markets.ByGroupAsync(_selectedRegion?.RegionId, _selectedPeriod.Days);
+            var rows   = totals.Select(g => new MarketGroupSummaryVm(SdeNames.MarketGroup(g.Id, g.Name ?? ""),
+                g.SellUnits, g.SellIsk, g.BuyUnits, g.BuyIsk, g.SalesUnits, g.SalesIsk)).ToList();
 
             GroupRows.Clear();
             foreach (var g in rows) GroupRows.Add(g);
@@ -612,49 +467,9 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
         StatusText = CommonText.Loading;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            int? region = _selectedRegion?.RegionId;
-
-            var orderWhere = region is int r1
-                ? $"WHERE {PlayerOrders} AND {RegionExpr} = {r1}"
-                : $"WHERE {PlayerOrders} AND {RegionExpr} IS NOT NULL";
-#pragma warning disable EF1002 // region is an inlined int from a fixed, DB-derived set — no injection risk
-            var orders = await db.Database.SqlQueryRaw<TypeOrderAgg>(
-                $"""
-                 SELECT o."TypeId" AS "TypeId",
-                        SUM(CASE WHEN o."IsBuyOrder" = FALSE THEN o."VolumeRemain" ELSE 0 END)           AS SellUnits,
-                        SUM(CASE WHEN o."IsBuyOrder" = FALSE THEN o."Price" * o."VolumeRemain" ELSE 0 END) AS SellIsk,
-                        SUM(CASE WHEN o."IsBuyOrder" = TRUE THEN o."VolumeRemain" ELSE 0 END)           AS BuyUnits,
-                        SUM(CASE WHEN o."IsBuyOrder" = TRUE THEN o."Price" * o."VolumeRemain" ELSE 0 END) AS BuyIsk
-                 {OrdersFrom}
-                 {orderWhere}
-                 GROUP BY o."TypeId"
-                 """).ToListAsync();
-#pragma warning restore EF1002
-
-            var cutoff = Cutoff();
-            var conds = new List<string>();
-            if (region is int r2) conds.Add($"\"RegionId\" = {r2}");
-            if (cutoff is not null) conds.Add($"\"Date\" >= '{cutoff}'");
-            var salesWhere = conds.Count > 0 ? "WHERE " + string.Join(" AND ", conds) : "";
-            var sales = await db.Database.SqlQueryRaw<TypeSalesAgg>(
-                $"SELECT \"TypeId\" AS \"TypeId\", SUM(\"Volume\") AS \"Units\", SUM(\"Volume\" * \"Average\") AS Isk " +
-                $"FROM \"MarketTypeHistories\" {salesWhere} GROUP BY \"TypeId\"").ToListAsync();
-
-            var typeIds = orders.Select(o => o.TypeId).Concat(sales.Select(s => s.TypeId)).Distinct().ToList();
-            var typeNames = await db.SdeTypes.AsNoTracking().Where(t => typeIds.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
-            var oByT = orders.ToDictionary(o => o.TypeId);
-            var sByT = sales.ToDictionary(s => s.TypeId);
-
-            var rows = typeIds.Select(tid =>
-            {
-                oByT.TryGetValue(tid, out var o); sByT.TryGetValue(tid, out var s);
-                return new MarketTypeSummaryVm(
-                    typeNames.TryGetValue(tid, out var n) ? SdeNames.Type(tid, n) : string.Format(MarketText.TypeNumbered, tid),
-                    o?.SellUnits ?? 0, o?.SellIsk ?? 0, o?.BuyUnits ?? 0, o?.BuyIsk ?? 0,
-                    s?.Units ?? 0, s?.Isk ?? 0) { TypeId = tid };
-            }).OrderByDescending(t => t.SalesIskRaw).ToList();
+            var totals = await _markets.ByTypeAsync(_selectedRegion?.RegionId, _selectedPeriod.Days);
+            var rows   = totals.Select(t => new MarketTypeSummaryVm(TypeShown(t.Id, t.Name),
+                t.SellUnits, t.SellIsk, t.BuyUnits, t.BuyIsk, t.SalesUnits, t.SalesIsk) { TypeId = t.Id }).ToList();
 
             TypeRows.Clear();
             foreach (var t in rows) TypeRows.Add(t);
@@ -676,32 +491,9 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
         StatusText = CommonText.Loading;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            int? region = _selectedRegion?.RegionId;
-
-            // ⚠️ Quoted, and TRUE rather than 1. Two faults in one expression: PostgreSQL folds an
-            // unquoted identifier to lower case, so o.IsBuyOrder became o.isbuyorder and no such
-            // column exists — and IsBuyOrder is a boolean there, which cannot be compared to an
-            // integer at all. Every other reference in this file already had both right, which is
-            // how one line went unnoticed until the last two tabs were opened on PostgreSQL.
-            var conds = new List<string> { PlayerOrders, $"o.\"IsBuyOrder\" = {(buy ? "TRUE" : "FALSE")}" };
-            conds.Add(region is int r ? $"{RegionExpr} = {r}" : $"{RegionExpr} IS NOT NULL");
-            var where = "WHERE " + string.Join(" AND ", conds);
-
-            var rows = await db.Database.SqlQueryRaw<TypeUnitIskAgg>(
-                "SELECT o.\"TypeId\" AS \"TypeId\", SUM(o.\"VolumeRemain\") AS \"Units\", " +
-                "SUM(o.\"Price\" * o.\"VolumeRemain\") AS Isk " +
-                OrdersFrom + " " + where + " GROUP BY o.\"TypeId\"").ToListAsync();
-
-            var typeIds   = rows.Select(x => x.TypeId).ToList();
-            var typeNames = await db.SdeTypes.AsNoTracking().Where(t => typeIds.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
-
-            var vms = rows
-                .Select(x => new MarketOrderByTypeVm(
-                    typeNames.TryGetValue(x.TypeId, out var n) ? SdeNames.Type(x.TypeId, n) : string.Format(MarketText.TypeNumbered, x.TypeId), x.Units, x.Isk)
-                    { TypeId = x.TypeId })
-                .OrderByDescending(v => v.IskRaw).ToList();
+            var vms = (await _markets.OrdersByTypeAsync(_selectedRegion?.RegionId, buy))
+                .Select(x => new MarketOrderByTypeVm(TypeShown(x.TypeId, x.Name), x.Units, x.Isk) { TypeId = x.TypeId })
+                .ToList();
 
             var target = buy ? BuyByTypeRows : SellByTypeRows;
             target.Clear();
@@ -714,52 +506,5 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
             StatusText = AppErrorLogger.Line("Error loading orders-by-type data", ex);
         }
         finally { IsLoading = false; }
-    }
-
-    private sealed class TypeUnitIskAgg
-    {
-        public int TypeId { get; set; } public double Units { get; set; } public double Isk { get; set; }
-    }
-    private sealed class KpiOrderAgg
-    {
-        public long SellCount { get; set; } public double SellIsk { get; set; } public long SellTypes { get; set; }
-        public long BuyCount  { get; set; } public double BuyIsk  { get; set; } public long BuyTypes  { get; set; }
-    }
-    private sealed class KpiSalesAgg
-    {
-        public double Units { get; set; } public double Isk { get; set; } public long Types { get; set; }
-    }
-    private sealed class TypeIskAgg
-    {
-        public int TypeId { get; set; } public bool IsBuyOrder { get; set; } public double Isk { get; set; }
-    }
-    private sealed class GroupSalesFlat
-    {
-        public int GroupId { get; set; } public string Name { get; set; } = ""; public double Isk { get; set; }
-    }
-    private sealed class DayIsk
-    {
-        public string Date { get; set; } = ""; public double Isk { get; set; }
-    }
-    private sealed class GroupOrderAgg
-    {
-        public int GroupId { get; set; } public string GroupName { get; set; } = "";
-        public double SellUnits { get; set; } public double SellIsk { get; set; }
-        public double BuyUnits  { get; set; } public double BuyIsk  { get; set; }
-    }
-    private sealed class GroupSalesAgg
-    {
-        public int GroupId { get; set; } public string GroupName { get; set; } = "";
-        public double Units { get; set; } public double Isk { get; set; }
-    }
-    private sealed class TypeOrderAgg
-    {
-        public int TypeId { get; set; }
-        public double SellUnits { get; set; } public double SellIsk { get; set; }
-        public double BuyUnits  { get; set; } public double BuyIsk  { get; set; }
-    }
-    private sealed class TypeSalesAgg
-    {
-        public int TypeId { get; set; } public double Units { get; set; } public double Isk { get; set; }
     }
 }
