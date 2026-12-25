@@ -14,6 +14,7 @@ using Avalonia.ReactiveUI;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EveConsole.ViewModels;
+using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI;
 
 namespace EveConsole.Views;
@@ -656,14 +657,15 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         {
             // This build added SDE or Hobo columns that the startup pass created empty. Refill
             // them the way a first launch fills everything: in the background, no dialog.
-            if (App.SdeSchemaGrew || App.HoboSchemaGrew)
-                _ = vm.SdeVm.RunSchemaRefreshAsync(App.SdeSchemaGrew, App.HoboSchemaGrew);
+            var upgrade = App.Services.GetRequiredService<EveConsole.Hosting.DatabaseStartup>();
+            if (upgrade.SdeSchemaGrew || upgrade.HoboSchemaGrew)
+                _ = vm.SdeVm.RunSchemaRefreshAsync(upgrade.SdeSchemaGrew, upgrade.HoboSchemaGrew);
 
             // The "newer build available" prompt — unless the SDE import is already running in
             // the background, in which case what the dialog would offer is what is happening,
             // and the import fetches the newest build regardless. A Hobo-only refresh does not
             // touch the SDE, so the prompt still stands for that.
-            if (!App.SdeSchemaGrew)
+            if (!upgrade.SdeSchemaGrew)
                 vm.SdeVm.WhenAnyValue(x => x.UpdateAvailable)
                     .Where(available => available)
                     .Take(1)

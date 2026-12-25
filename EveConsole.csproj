@@ -175,6 +175,10 @@
     <!-- Dependency Injection -->
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.16" />
+    <!-- The background work runs as hosted services, and the host is what a Windows service or a systemd unit talks to. -->
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Systemd" Version="10.0.16" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Logging.Console" Version="10.0.16" />
 
     <!-- Audio playback for alarms and TTS.

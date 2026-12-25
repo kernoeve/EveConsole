@@ -151,7 +151,7 @@ namespace EveConsole.Tools.FittingCheck
                 await db.Database.EnsureCreatedAsync();
 
             var collection = new ServiceCollection();
-            typeof(App).GetMethod("ConfigureServices", BindingFlags.NonPublic | BindingFlags.Static)!.Invoke(null, [collection]);
+            App.AddServices(collection);
             EveConsole.Tools.FakeEsi.FakeEsi.Create(world).Install(collection);
             var provider = collection.BuildServiceProvider();
             await provider.GetRequiredService<AppPreferencesService>().LoadAsync();

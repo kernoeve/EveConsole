@@ -1,6 +1,5 @@
 using System.Text;
 using System.Text.Json;
-using Avalonia.Threading;
 using EveConsole.Alarms;
 using EveConsole.Data;
 using EveConsole.Localization;
@@ -293,7 +292,7 @@ public sealed class AlarmActionRunner
         if (s.DialogTitle is not null && ShowDialogCallback is { } show)
         {
             Func<Task>? onAcknowledge = ack is not null ? () => AcknowledgeAsync(ack, CancellationToken.None) : null;
-            Dispatcher.UIThread.Post(() =>
+            UiThread.Post(() =>
             {
                 try { show(s.DialogTitle, s.DialogBody ?? "", s.DialogButton, onAcknowledge); }
                 catch { /* a closed window is not an error */ }
@@ -507,7 +506,7 @@ public sealed class AlarmActionRunner
         // spoken, as a word in the chat does.
         var sounding = soundKey is not null;
         if (SoundStartedCallback is { } started)
-            Dispatcher.UIThread.Post(() =>
+            UiThread.Post(() =>
             {
                 try
                 {
@@ -536,7 +535,7 @@ public sealed class AlarmActionRunner
         }
 
         if (removed && tellWindow && SoundStoppedCallback is { } stopped)
-            Dispatcher.UIThread.Post(() =>
+            UiThread.Post(() =>
             {
                 try { stopped(new AlarmAck(key.AlarmId, key.ScopeKey, "", 0)); }
                 catch (Exception ex) { _errors.Log("AlarmActionRunner", "sound window", ex); }

@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Avalonia.Threading;
 using EveConsole.Services;
 
 namespace EveConsole.Agent.Tools.Actions;
@@ -66,14 +65,14 @@ public sealed class OpenMapTool : IAgentTool
         {
             if (best.RegionId <= 0) return $"'{best.Name}' has no region to open.";
             // ⚠️ On the UI thread: the navigator opens a tab, and a tool runs on the provider's.
-            await Dispatcher.UIThread.InvokeAsync(() => nav.Region(best.RegionId));
+            await UiThread.InvokeAsync(() => nav.Region(best.RegionId));
             opened = best.SystemId == 0
                 ? $"Opening the region map for '{best.Name}'."
                 : $"Opening the region map containing '{best.Name}'.";
         }
         else
         {
-            await Dispatcher.UIThread.InvokeAsync(() => nav.System(best.SystemId));
+            await UiThread.InvokeAsync(() => nav.System(best.SystemId));
             opened = $"Opening the system view for '{best.Name}'.";
         }
 

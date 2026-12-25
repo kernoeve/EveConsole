@@ -3,7 +3,6 @@ using System.Diagnostics;
 using System.Diagnostics.Tracing;
 using System.Globalization;
 using System.Runtime.InteropServices;
-using Avalonia.Threading;
 
 namespace EveConsole.Services;
 
@@ -160,7 +159,7 @@ public static class StartupTrace
         if (_pinging || _out is null) return;
         _pinging = true;
         var sent = Stopwatch.GetTimestamp();
-        Dispatcher.UIThread.Post(() =>
+        UiThread.Post(() =>
         {
             _pinging = false;
             var lag = (int)Stopwatch.GetElapsedTime(sent).TotalMilliseconds;
@@ -168,7 +167,7 @@ public static class StartupTrace
             if (lag >= ReportLagAboveMs)
                 Line($"lag   UI thread {lag:N0} ms late. Last named UI work: {UiWork.Last ?? "(none)"}" +
                      (UiWork.MsSinceLast is { } ago ? $", {ago:N0} ms ago" : ""));
-        }, DispatcherPriority.Background);
+        }, background: true);
     }
 
     /// <summary>Every couple of seconds: what was allocated, and by which thread, and what that cost.</summary>

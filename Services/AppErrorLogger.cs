@@ -52,6 +52,10 @@ public class AppErrorLogger
     public async Task LogAsync(string source, string context, string message, string? innerMessage = null,
         LogSeverity severity = LogSeverity.Error)
     {
+        // ⚠️ First, and whatever becomes of the row. Not the notes, which are a record and not a fault.
+        if (severity != LogSeverity.Note)
+            ErrorFile.Write(source, context, message, innerMessage, severity == LogSeverity.Warning ? "warning" : "error");
+
         try
         {
             using var scope = _scopeFactory.CreateScope();

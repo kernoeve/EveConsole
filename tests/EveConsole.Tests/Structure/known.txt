@@ -54,11 +54,10 @@ database-in-screen	ViewModels/WorklistMarketAltsViewModel.cs	2
 database-in-screen	ViewModels/WorklistStationLevelsViewModel.cs	4
 database-in-screen	ViewModels/WorklistStructuresViewModel.cs	1
 
-# empty-catch: 342
+# empty-catch: 338
 empty-catch	Agent/Providers/ClaudeProvider.cs	1
 empty-catch	Api/EsiBudget.cs	2
 empty-catch	Api/EsiClient.cs	2
-empty-catch	App.axaml.cs	4
 empty-catch	Data/Legacy/LegacySqliteSchema.cs	161
 empty-catch	Monitoring/ChatLogImportService.cs	1
 empty-catch	Monitoring/GameLogImportService.cs	1

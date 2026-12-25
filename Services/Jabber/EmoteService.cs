@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Security.Cryptography;
-using Avalonia.Threading;
 using EveConsole.Data;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
@@ -36,7 +35,7 @@ public sealed class EmoteService
     private string _signature = "";
     private bool _started;
     private readonly SemaphoreSlim _loadGate = new(1, 1);
-    private DispatcherTimer? _timer;
+    private Timer? _timer;
 
     private readonly Dictionary<string, (EmoteFrames Frames, long Used)> _frames = [];
     private readonly Dictionary<string, Task<EmoteFrames?>> _decoding = [];
@@ -78,10 +77,8 @@ public sealed class EmoteService
 
     private void StartLooking()
     {
-        if (_timer is not null || Avalonia.Application.Current is null || !Dispatcher.UIThread.CheckAccess()) return;
-        _timer = new DispatcherTimer { Interval = LookAgain };
-        _timer.Tick += (_, _) => _ = LoadAsync(force: false);
-        _timer.Start();
+        if (!UiThread.Exists) return;   // nothing draws them
+        lock (_gate) _timer ??= new Timer(_ => _ = LoadAsync(force: false), null, LookAgain, LookAgain);
     }
 
     /// <summary>Reads every server's packs again: at once after a change here, or when they look different.</summary>
@@ -151,8 +148,7 @@ public sealed class EmoteService
             }
 
             // The sets are drawn from, so they change on the UI thread. A check run with no app has none to wait for.
-            if (Avalonia.Application.Current is null || Dispatcher.UIThread.CheckAccess()) Apply();
-            else await Dispatcher.UIThread.InvokeAsync(Apply);
+            await UiThread.InvokeAsync(Apply);
         }
         catch (Exception e)
         {

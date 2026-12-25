@@ -1,6 +1,5 @@
 ﻿using System.Collections.Concurrent;
 using System.Collections.ObjectModel;
-using Avalonia.Threading;
 using EveConsole.Localization;
 
 namespace EveConsole.Services;
@@ -124,8 +123,7 @@ public class ApiActivityLog
 
         // Background priority: real interaction and rendering go first. This is a diagnostic
         // readout and must never be what makes the window feel slow.
-        DispatcherTimer.RunOnce(Flush, TimeSpan.FromMilliseconds(FlushMs),
-                                DispatcherPriority.Background);
+        UiThread.PostLater(Flush, TimeSpan.FromMilliseconds(FlushMs), background: true);
     }
 
     private void Flush()
@@ -181,22 +179,22 @@ public class ApiActivityLog
     {
         if (entries.Count == 0) return;
 
-        Dispatcher.UIThread.Post(() =>
+        UiThread.Post(() =>
         {
             foreach (var e in entries) Entries.Insert(0, e);
             while (Entries.Count > MaxEntries) Entries.RemoveAt(Entries.Count - 1);
-        }, DispatcherPriority.Background);
+        }, background: true);
     }
 
     /// <summary>Replaces the in-flight list with another client's. Whole, because it is a snapshot
     /// of what is happening right now rather than a stream of things that happened.</summary>
     public void ReplaceInFlight(IReadOnlyList<InFlightCall> calls)
     {
-        Dispatcher.UIThread.Post(() =>
+        UiThread.Post(() =>
         {
             InFlightCalls.Clear();
             foreach (var c in calls) InFlightCalls.Add(c);
-        }, DispatcherPriority.Background);
+        }, background: true);
     }
 
     /// <summary>
@@ -218,10 +216,10 @@ public class ApiActivityLog
     {
         var mine = _inFlight.Values.ToList();
 
-        Dispatcher.UIThread.Post(() =>
+        UiThread.Post(() =>
         {
             InFlightCalls.Clear();
             foreach (var c in mine) InFlightCalls.Add(c);
-        }, DispatcherPriority.Background);
+        }, background: true);
     }
 }

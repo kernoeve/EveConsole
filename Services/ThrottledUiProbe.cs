@@ -1,5 +1,3 @@
-using Avalonia.Threading;
-
 namespace EveConsole.Services;
 
 /// <summary>
@@ -46,7 +44,7 @@ public sealed class ThrottledUiProbe(TimeSpan interval, Func<string> probe, Acti
             try { result = probe(); }
             catch (Exception ex) { result = $"Could not check — {ex.Message}"; }
 
-            Dispatcher.UIThread.Post(() =>
+            UiThread.Post(() =>
             {
                 apply(result);
                 _lastFinishedUtc = DateTime.UtcNow;

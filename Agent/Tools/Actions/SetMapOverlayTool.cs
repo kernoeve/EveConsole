@@ -1,5 +1,4 @@
 using System.Text.Json;
-using Avalonia.Threading;
 using EveConsole.Services;
 
 namespace EveConsole.Agent.Tools.Actions;
@@ -39,19 +38,20 @@ public sealed class SetMapOverlayTool : IAgentTool
         required = new[] { "overlay" },
     };
 
-    public Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)
+    public async Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)
     {
         var overlay = input.TryGetProperty("overlay", out var o) ? o.GetString() ?? "" : "";
-        if (string.IsNullOrWhiteSpace(overlay)) return Task.FromResult("No overlay provided.");
+        if (string.IsNullOrWhiteSpace(overlay)) return "No overlay provided.";
 
         var set = EntityNavigator.Instance.SetOverlay;
-        if (set is null) return Task.FromResult("The map is not available right now.");
+        if (set is null) return "The map is not available right now.";
 
         // ⚠️ On the UI thread: it opens the map and switches what it shows, and a tool runs on
         // the provider's thread.
-        var result = Dispatcher.UIThread.Invoke(() => set(overlay));
-        return Task.FromResult(string.IsNullOrEmpty(result)
+        var result = "";
+        await UiThread.InvokeAsync(() => result = set(overlay));
+        return string.IsNullOrEmpty(result)
             ? $"No overlay matching '{overlay}'."
-            : result);
+            : result;
     }
 }

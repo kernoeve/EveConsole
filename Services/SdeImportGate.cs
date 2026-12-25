@@ -51,7 +51,7 @@ public static class SdeImportGate
     /// <summary>Tells every client, this one included, to read the state again.</summary>
     public static async Task AnnounceAsync()
     {
-        if (App.Services?.GetService<ClientSignals>() is { } signals) await signals.PublishAsync(ChangedSignal);
+        if (EveConsole.Hosting.AppHost.Services?.GetService<ClientSignals>() is { } signals) await signals.PublishAsync(ChangedSignal);
         else Changed?.Invoke();
     }
 

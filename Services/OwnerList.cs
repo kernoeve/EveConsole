@@ -1,4 +1,3 @@
-using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace EveConsole.Services;
@@ -28,7 +27,7 @@ public static class OwnerList
     /// <summary>Tells every client — this one included — that the lists need reading again.</summary>
     public static void Announce()
     {
-        var signals = App.Services?.GetService<ClientSignals>();
+        var signals = EveConsole.Hosting.AppHost.Services?.GetService<ClientSignals>();
         if (signals is null) { Raise(); return; }
         _ = Task.Run(async () =>
         {
@@ -46,5 +45,5 @@ public static class OwnerList
         return true;
     }
 
-    private static void Raise() => Dispatcher.UIThread.Post(() => Changed?.Invoke());
+    private static void Raise() => UiThread.Post(() => Changed?.Invoke());
 }

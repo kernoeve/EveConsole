@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.Security.Cryptography;
 using Avalonia.Media.Imaging;
-using Avalonia.Threading;
 using EveConsole.Data;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
@@ -36,8 +35,7 @@ public sealed class AvatarService
     private readonly HashSet<(string, int, string)> _asked = [];
     private readonly Dictionary<(string, int, string), string> _announced = [];
     private string _signature = "";
-    private bool _started;
-    private DispatcherTimer? _timer;
+    private Timer? _timer;
 
     public AvatarService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errors)
     {
@@ -71,16 +69,8 @@ public sealed class AvatarService
     private void Start()
     {
         _ = OwnersReadAsync();
-        // The timer is the UI thread's, so made the first time this is reached there — not only the
-        // first time at all, which could be a connection noting someone on another thread.
-        lock (_gate)
-        {
-            if (_started || Avalonia.Application.Current is null || !Dispatcher.UIThread.CheckAccess()) return;
-            _started = true;
-        }
-        _timer = new DispatcherTimer { Interval = LookAgain };
-        _timer.Tick += (_, _) => _ = ReadOwnersAsync(force: false);
-        _timer.Start();
+        if (!UiThread.Exists) return;   // nothing draws them
+        lock (_gate) _timer ??= new Timer(_ => _ = ReadOwnersAsync(force: false), null, LookAgain, LookAgain);
     }
 
     private Task? _firstRead;
@@ -147,8 +137,8 @@ public sealed class AvatarService
 
     private void Tell()
     {
-        if (Avalonia.Application.Current is null || Dispatcher.UIThread.CheckAccess()) Changed?.Invoke();
-        else Dispatcher.UIThread.Post(() => Changed?.Invoke());
+        if (UiThread.IsHere) Changed?.Invoke();
+        else UiThread.Post(() => Changed?.Invoke());
     }
 
     /// <summary>What to show for someone with no picture: the first letter or digit of their name, in capitals.</summary>
