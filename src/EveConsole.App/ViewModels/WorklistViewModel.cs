@@ -2729,7 +2729,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
         if (!stopRow.IsCourierTick || stopRow.Stop is not { } stop || stopRow.Marked) return null;
         var item = stopRow.Item;
         return new ContractedCargoVm(
-            _service.DbFactory,
+            new GameData(_service.DbFactory),
             string.Format(WorklistText.ContractedRoute, item.LocationName, item.DestinationName),
             _service.Settings.HaulLaneFor(item.Lane).ContractM3,
             stop.DropOff.Where(l => l.Quantity > 0).Select(l => (l.TypeId, SdeNames.Type(l.TypeId, l.TypeName), l.Quantity)));

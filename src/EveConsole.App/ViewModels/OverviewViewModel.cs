@@ -657,7 +657,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                              AppPreferencesService? prefs = null,
                              CorpActivityService? corpActivity = null,
                              IDbContextFactory<AppDbContext>? dbFactory = null,
-                             EsiClient? esi = null,
+                             ContractNameResolver? names = null,
                              StandingBuyOrderService? standingBuyOrders = null,
                              IndyFacilityCheckService? indyFacilityCheck = null,
                              OverviewLayoutStore? layouts = null,
@@ -681,8 +681,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         _layout         = _layouts.Get(_layoutKey);
         FillLayoutChoices();
         _layouts.Changed += OnLayoutsChanged;
-        if (dbFactory is not null && esi is not null)
-            _names = new ContractNameResolver(dbFactory, esi, errorLogger);
+        _names          = names;
 
         // Restore saved period, defaulting to 30 days
         var savedHours  = UiState.GetLong(UiState.OverviewPeriodHours, 720, prefs);

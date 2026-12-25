@@ -562,6 +562,8 @@ public static class ServiceRegistration
         services.AddSingleton<MarketTotalsService>();
         services.AddSingleton<ItemDetailsService>();
         services.AddSingleton<ContractsStore>();
+        services.AddSingleton<ContractNameResolver>();
+        services.AddSingleton<CourierCargoStore>();
         services.AddSingleton<InvLevelCollectionTransfer>();
         services.AddSingleton<EveConsole.Services.Fitting.FittingWorkshop>();
         services.AddSingleton<FittingsService>();

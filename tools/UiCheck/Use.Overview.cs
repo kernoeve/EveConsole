@@ -57,7 +57,7 @@ static partial class Use
         var s = Ui.Services;
         var alertSettings = new AlertSettingsViewModel(Ui.Db);
         var vm = new OverviewViewModel(Ui.Db.CreateDbContext(), alertSettings, s.GetRequiredService<AppErrorLogger>(), s.GetRequiredService<NewsService>(),
-            s.GetService<AppPreferencesService>(), s.GetService<CorpActivityService>(), Ui.Db, s.GetService<EsiClient>(),
+            s.GetService<AppPreferencesService>(), s.GetService<CorpActivityService>(), Ui.Db, s.GetService<ContractNameResolver>(),
             s.GetService<StandingBuyOrderService>(), s.GetService<IndyFacilityCheckService>(), store, isMain: false);
         var went = new List<string>();
         try

@@ -319,11 +319,11 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
     public ReactiveCommand<Unit, Unit> ClearFiltersCommand { get; }
 
     public NotificationsViewModel(
-        IDbContextFactory<AppDbContext> dbFactory, EsiClient esi, AppErrorLogger errorLogger)
+        IDbContextFactory<AppDbContext> dbFactory, ContractNameResolver names, AppErrorLogger errorLogger)
     {
         _dbFactory   = dbFactory;
         _errorLogger = errorLogger;
-        _names       = new ContractNameResolver(dbFactory, esi, errorLogger);
+        _names       = names;
         _selectedSort = SortOptions[0];
         Pager = new GridPager(ReloadPageAsync);
 
