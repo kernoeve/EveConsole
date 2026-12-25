@@ -1,0 +1,926 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "ModelContextProtocol.AspNetCore": {
+        "type": "Direct",
+        "requested": "[2.5.0, )",
+        "resolved": "2.5.0",
+        "contentHash": "lRyNbh5CJ4Emyr8ddaAQQKIxnclpg+troV4+HRfwTpxhbBPwKJl8jLgT3RYX4tbFkJayQyz8+Pn/ComoBwtKuA==",
+        "dependencies": {
+          "ModelContextProtocol": "[2.5.0]"
+        }
+      },
+      "Concentus": {
+        "type": "Transitive",
+        "resolved": "2.2.3",
+        "contentHash": "iZ0O8Ri3wJzITCUmdUGQl4AySd6kAYbHC5Oq5vHpc8mnsbRY7JX8+LPAdy4rS4zrtMuAfQ9CtjPP6Pxzhuyy9Q=="
+      },
+      "DnsClient": {
+        "type": "Transitive",
+        "resolved": "1.8.0",
+        "contentHash": "RRwtaCXkXWsx0mmsReGDqCbRLtItfUbkRJlet1FpdciVhyMGKcPd57T1+8Jki9ojHlq9fntVhXQroOOgRak8DQ=="
+      },
+      "DynamicData": {
+        "type": "Transitive",
+        "resolved": "9.4.31",
+        "contentHash": "w2bT92Z5ADtnmtKiC9mzk21h7MtXtZEQKWFyytuHqhPBo7rKPWnvFk/xy1M/VA6XQTbCjRWMNV795w+RizFn4g==",
+        "dependencies": {
+          "System.Reactive": "6.1.0"
+        }
+      },
+      "HarfBuzzSharp": {
+        "type": "Transitive",
+        "resolved": "8.3.1.5",
+        "contentHash": "K0+U7592Ne10BCuHZrZYIbaYUQy20CsYM9A3+Xjz3UpLPjs6nosbQtDYp2PueWJ7AQ5/htbyO8WqnUe+uf8AAQ==",
+        "dependencies": {
+          "HarfBuzzSharp.NativeAssets.Win32": "8.3.1.5",
+          "HarfBuzzSharp.NativeAssets.macOS": "8.3.1.5"
+        }
+      },
+      "HarfBuzzSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "8.3.1.5",
+        "contentHash": "TWSbMOIBiGvCTnR2MUlmhnP92L7qwYmpDXSNOkYQUh6Iuc7W7Y3z/Q+X3N6scvbZbDmfbZjqbNUqDEz/JzpwBg=="
+      },
+      "HarfBuzzSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "8.3.1.5",
+        "contentHash": "p95FW4SwP50qD4cq6e2/P5DP7As6c6aQU5qHvsdCKorX5GFLHUMIx/zQgiLvB871xQrhdN24sZyMbCufnTHvsQ=="
+      },
+      "KokoroSharp": {
+        "type": "Transitive",
+        "resolved": "0.6.7",
+        "contentHash": "WqtNHTEsmqV5DyxROY8wqnaNDEF05KA6XkBrSADn0CF5gFvKmDzeZq9pYGxDhGnCLQOqjuWSo8K1as/h42P1Nw==",
+        "dependencies": {
+          "Microsoft.ML.OnnxRuntime.Managed": "1.22.0",
+          "NAudio": "2.2.1",
+          "NumSharp": "0.30.0",
+          "OpenTK.Audio.OpenAL": "5.0.0-pre.13",
+          "System.Numerics.Tensors": "9.0.5"
+        }
+      },
+      "KokoroSharp.CPU": {
+        "type": "Transitive",
+        "resolved": "0.6.7",
+        "contentHash": "ErH/yeVpOEOMbvi6oQ5nXSyYadj1T7d8vc+HOksolHLHjIiu0hU/p8KiRTkDirdV2clsoqCSsAKjKApSiS9Pgg==",
+        "dependencies": {
+          "KokoroSharp": "0.6.7",
+          "Microsoft.ML.OnnxRuntime": "1.22.0"
+        }
+      },
+      "LibVLCSharp": {
+        "type": "Transitive",
+        "resolved": "3.10.2",
+        "contentHash": "WNLHBIK5QcOH0kNGBGupKC9Ds3hksPthHyp6ueE8zG5Hy/6EBwAU0BbMqukBCdLatCOY+V9DYHDwSVSXSmPGSA=="
+      },
+      "LiveChartsCore": {
+        "type": "Transitive",
+        "resolved": "2.2.0",
+        "contentHash": "7eBSjKr9GgrOzUPe3wwOs2B50KEIpFkYxRpYW6GWdmQJYrNn9y7PzLxL/jTQk+wbhahDnNZ281yIJsoqqxzhgw=="
+      },
+      "LiveChartsCore.SkiaSharpView": {
+        "type": "Transitive",
+        "resolved": "2.2.0",
+        "contentHash": "mfffHDIJfxHRiIqWa4Hwsq4NPYmwp9rThOW8TsrJrAZGAqtSigzTBWJtUAxYYGb2ZJI+Q0jd2qYpxnqGBoAGsA==",
+        "dependencies": {
+          "LiveChartsCore": "2.2.0",
+          "SkiaSharp": "2.88.9",
+          "SkiaSharp.HarfBuzz": "2.88.9"
+        }
+      },
+      "Microsoft.Data.Sqlite.Core": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "urQtOA8DwfmcgTXWWyXznvk1UkVkYDz8it3AT/6G6EZ5CREjBnPUFnX0OTB43qVeLRYau5ns1CZy5xsi9VA5zw==",
+        "dependencies": {
+          "SQLitePCLRaw.core": "2.1.14"
+        }
+      },
+      "Microsoft.EntityFrameworkCore": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "qwoVrgJ22rLp++53XnK5LFG8xlPjIGggfjOITfwnOlzKdq5toumDSDMQED89e7m7q5N3esanEqkUaanW5EaYTw==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Abstractions": "10.0.16",
+          "Microsoft.EntityFrameworkCore.Analyzers": "10.0.16"
+        }
+      },
+      "Microsoft.EntityFrameworkCore.Abstractions": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "T2kfP0qUwgENbmSFgWUhzFeUw8UPXd+RVFju3lQCcGtYhTWZ3XSUy/jypA/FSVagvb1zqZzVPtLMmSJRGQIFlA=="
+      },
+      "Microsoft.EntityFrameworkCore.Analyzers": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "dsNCStcFi8YYnW3XYCdhNaMtba5AGmSbTFM0VYxz6rzWGVffxkGn7o2QdMBIGdhv3foexwbWhXRkgkXP5btdVg=="
+      },
+      "Microsoft.EntityFrameworkCore.Relational": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "tIg2/qG9bgBhksejMon7Qm79H6p+pQZms28Z9u7qKaSFLExEzgLiPyYtjb0rn2ENkUHshtuNDYnCfBvSa/EwJA==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "10.0.16"
+        }
+      },
+      "Microsoft.EntityFrameworkCore.Sqlite": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "aAKzVE4WzVBPi2Vaf1+LXsOG8vC6qe4Z1QZK/+psCF9OqHowOoN8yDxAbtO49C3c/qqKqtNLOMUHmSr4Q5ycOw==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore.Sqlite.Core": "10.0.16",
+          "Microsoft.Extensions.DependencyModel": "10.0.16",
+          "SQLitePCLRaw.bundle_e_sqlite3": "2.1.14",
+          "SQLitePCLRaw.core": "2.1.14"
+        }
+      },
+      "Microsoft.EntityFrameworkCore.Sqlite.Core": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "3/uuI00ekuPAqqWhnKRHQNzaPgNkoar+L01WI/Wi482giAzQ6DZGUeo4H7s9TVbpxoy3cwKm7Yf5FeJ6hshR8g==",
+        "dependencies": {
+          "Microsoft.Data.Sqlite.Core": "10.0.16",
+          "Microsoft.EntityFrameworkCore.Relational": "10.0.16",
+          "Microsoft.Extensions.DependencyModel": "10.0.16",
+          "SQLitePCLRaw.core": "2.1.14"
+        }
+      },
+      "Microsoft.Extensions.AI.Abstractions": {
+        "type": "Transitive",
+        "resolved": "11.1.0",
+        "contentHash": "LM+MEQoOk7r+QPXSWPePg6WY9qYKLa2kDyzsV6lkpoMCSifrrO5+XlqFmOPKRnqRQKjssVznBtRc2KkAC9U23A=="
+      },
+      "Microsoft.Extensions.Caching.Abstractions": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "irqICUrhTeHEyP6X9+TkNUO5ycKbgOIkZRRSAHdQzmSMVkfCRLCW1d1eGH1Vqc884xBFqjZRtazu6q+mW8K+kw==",
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Configuration.Abstractions": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "CI0iTr43i1xSmieuS8CqlQ/8zDM8vqMaa2j7kIM7yAodxqVuC+t8J1B9WCqbJ7EGOMwSWg0lQVAP6xAANuVuVg==",
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.DependencyInjection.Abstractions": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "mvuQFlzKlwR+g6igrL1So6G1IpOCDwbAHe46fMoynN1nE9G9QS8v6AZYiefkUYS0wq91kr69AgMufn0MuvvDig=="
+      },
+      "Microsoft.Extensions.DependencyModel": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "MTCvZDWqNy4bLfR2fHpndBnbBEz518Ptme0rpIZC1RFY1j5juGv8TLjk8JDlpF1s424bqza/50aGfPTOQqR/1g=="
+      },
+      "Microsoft.Extensions.Diagnostics.Abstractions": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "H3uU/Gro38Mipeq9/fXmOdaN9dECn36OM+KI1EbGspdAGsA532yXmjbJjbi15SMBxQKWUsFT8lfVbZq8UArJGg==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "11.0.1",
+          "Microsoft.Extensions.Options": "11.0.1",
+          "System.Diagnostics.DiagnosticSource": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.FileProviders.Abstractions": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "VDaQcup3yB36H7Yn9hfc6zwY1fWNNk/3rwNUpe/AzrvBUDTlIGVhsepzJkQe9iuHMwAZKjMkLrE3T+H34qr6eQ==",
+        "dependencies": {
+          "Microsoft.Extensions.Primitives": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Hosting.Abstractions": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "VTtIzYt2ktNtdznfFQdEMMzGYZ9F0h+MPy5scfTjWKj3dIYb6EX5GNcbpK7XHoFl/SxQ+0RpLHo8T4h9Ar5org==",
+        "dependencies": {
+          "Microsoft.Extensions.Configuration.Abstractions": "11.0.1",
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "11.0.1",
+          "Microsoft.Extensions.Diagnostics.Abstractions": "11.0.1",
+          "Microsoft.Extensions.FileProviders.Abstractions": "11.0.1",
+          "Microsoft.Extensions.Logging.Abstractions": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Hosting.Systemd": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "hCp0hklUbupqraSa0LmT0lpv+mx4Th9HyOu88plO2N4ElfNfXuhnm3hxiwrhCLh0tpU5nIzDZj50pDL0i9aJNA=="
+      },
+      "Microsoft.Extensions.Hosting.WindowsServices": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "R9p+JGIbFyalZe1UPtDk6T+cT0r7KIvnBsMi94xZNrIr0nj6txlKyr52aCL2zXBxHkskxhH4q4p9Hg7IUQSV5w==",
+        "dependencies": {
+          "System.ServiceProcess.ServiceController": "10.0.16"
+        }
+      },
+      "Microsoft.Extensions.Logging.Abstractions": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "j+PCC0f+zoadnp5WKUi3nEXgKRzT9YngpHyxxcYeWyf9HnJIbnOYRKXfLnrUwtDhwuBvIiBcNMTNxs7tdeWo/A==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "11.0.1",
+          "System.Diagnostics.DiagnosticSource": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Options": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "MQAQINdGDKuq+vblUVlk+og3IvZJcrMW7ZsFwEIJpjH3sDnexYcDSN5Uwan1buKbqe/YENtZOqqVQDZhrNk+4Q==",
+        "dependencies": {
+          "Microsoft.Extensions.DependencyInjection.Abstractions": "11.0.1",
+          "Microsoft.Extensions.Primitives": "11.0.1"
+        }
+      },
+      "Microsoft.Extensions.Primitives": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "zaBYNedf9nbR/cezCxCbkvAanHcvonSnqZLnp0NbcxrRF4QrweXNVcJdzYgDdy17GjB8hu3D4sMWb0IOw+lh4Q=="
+      },
+      "Microsoft.ML.OnnxRuntime": {
+        "type": "Transitive",
+        "resolved": "1.22.0",
+        "contentHash": "IC5jOaU6YZ7qcLl7JiR2yL6+NznthdCPwW8XgN2XkbvDERRFqMLIVtwfzu2H110fhms59VIyyMOxHXHl2iVzCg==",
+        "dependencies": {
+          "Microsoft.ML.OnnxRuntime.Managed": "1.22.0"
+        }
+      },
+      "Microsoft.ML.OnnxRuntime.Managed": {
+        "type": "Transitive",
+        "resolved": "1.22.0",
+        "contentHash": "zlG3eY5mJnx1BhYAxRwpuHCGHzl3B+cY5/se0RmlVBw6Yh6QTGjPAXdjhlBIcw6BPFhgMn9lxWPE/U3Fvis+BQ==",
+        "dependencies": {
+          "System.Numerics.Tensors": "9.0.0"
+        }
+      },
+      "ModelContextProtocol": {
+        "type": "Transitive",
+        "resolved": "2.5.0",
+        "contentHash": "hydlspxh+1M1DcSS0Ayag6XP2/91zi9dHvhlahilul0U1tRIsDGVHQeTappiY8+c+ICPBWha8k85nwCbKwGH7Q==",
+        "dependencies": {
+          "Microsoft.Extensions.Caching.Abstractions": "11.0.1",
+          "Microsoft.Extensions.Hosting.Abstractions": "11.0.1",
+          "ModelContextProtocol.Core": "[2.5.0]"
+        }
+      },
+      "ModelContextProtocol.Core": {
+        "type": "Transitive",
+        "resolved": "2.5.0",
+        "contentHash": "GoiMvkmhSmjaE8ZpxbVjCXvtbPV7iR8bqmNZ+GwtGA9t17MXzXv2lEsy6BW1JhivkXFAJYhJ5Ph8cd+rc11FTw==",
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "11.1.0",
+          "Microsoft.Extensions.Logging.Abstractions": "11.0.1"
+        }
+      },
+      "NAudio": {
+        "type": "Transitive",
+        "resolved": "2.2.1",
+        "contentHash": "c0DzwiyyklM0TP39Y7RObwO3QkWecgM6H60ikiEnsV/aEAJPbj5MFCLaD8BSfKuZe0HGuh9GRGWWlJmSxDc9MA==",
+        "dependencies": {
+          "NAudio.Asio": "2.2.1",
+          "NAudio.Core": "2.2.1",
+          "NAudio.Midi": "2.2.1",
+          "NAudio.Wasapi": "2.2.1",
+          "NAudio.WinMM": "2.2.1"
+        }
+      },
+      "NAudio.Asio": {
+        "type": "Transitive",
+        "resolved": "2.2.1",
+        "contentHash": "hQglyOT5iT3XuGpBP8ZG0+aoqwRfidHjTNehpoWwX0g6KJEgtH2VaqM2nuJ2mheKZa/IBqB4YQTZVvrIapzfOA==",
+        "dependencies": {
+          "NAudio.Core": "2.2.1"
+        }
+      },
+      "NAudio.Core": {
+        "type": "Transitive",
+        "resolved": "2.2.1",
+        "contentHash": "GgkdP6K/7FqXFo7uHvoqGZTJvW4z8g2IffhOO4JHaLzKCdDOUEzVKtveoZkCuUX8eV2HAINqi7VFqlFndrnz/g=="
+      },
+      "NAudio.Midi": {
+        "type": "Transitive",
+        "resolved": "2.2.1",
+        "contentHash": "6r23ylGo5aeP02WFXsPquz0T0hFJWyh+7t++tz19tc3Kr38NHm+Z9j+FiAv+xkH8tZqXJqus9Q8p6u7bidIgbw==",
+        "dependencies": {
+          "NAudio.Core": "2.2.1"
+        }
+      },
+      "NAudio.Wasapi": {
+        "type": "Transitive",
+        "resolved": "2.2.1",
+        "contentHash": "lFfXoqacZZe0WqNChJgGYI+XV/n/61LzPHT3C1CJp4khoxeo2sziyX5wzNYWeCMNbsWxFvT3b3iXeY1UYjBhZw==",
+        "dependencies": {
+          "NAudio.Core": "2.2.1"
+        }
+      },
+      "NAudio.WinMM": {
+        "type": "Transitive",
+        "resolved": "2.2.1",
+        "contentHash": "xFHRFwH4x6aq3IxRbewvO33ugJRvZFEOfO62i7uQJRUNW2cnu6BeBTHUS0JD5KBucZbHZaYqxQG8dwZ47ezQuQ==",
+        "dependencies": {
+          "NAudio.Core": "2.2.1"
+        }
+      },
+      "Newtonsoft.Json": {
+        "type": "Transitive",
+        "resolved": "13.0.4",
+        "contentHash": "pdgNNMai3zv51W5aq268sujXUyx7SNdE2bj1wZcWjAQrKMFZV260lbqYop1d2GM67JI1huLRwxo9ZqnfF/lC6A=="
+      },
+      "Npgsql": {
+        "type": "Transitive",
+        "resolved": "10.0.4",
+        "contentHash": "m2VCpcU9MKD8lLxTn+YaNIRWd+Gz3y/9wIaM+2ifDF24xZ2Kvvjx4CDB2BIgobr1Gj6a/gsdmfz1sQ+kmd7liw=="
+      },
+      "Npgsql.EntityFrameworkCore.PostgreSQL": {
+        "type": "Transitive",
+        "resolved": "10.0.4",
+        "contentHash": "KRFbmHOn260bgSSQTKZsKtvEFW1k1AaZUtb/IPmW31M47qMkzAOglP7FHQgMeqpZeMJ2rjRwczfEUP5lyWUAdA==",
+        "dependencies": {
+          "Microsoft.EntityFrameworkCore": "[10.0.15, 11.0.0)",
+          "Microsoft.EntityFrameworkCore.Relational": "[10.0.15, 11.0.0)",
+          "Npgsql": "10.0.4"
+        }
+      },
+      "NumSharp": {
+        "type": "Transitive",
+        "resolved": "0.30.0",
+        "contentHash": "1f8m2B/m/ZSsICaqLszspCyA9/sTHK7wBKEH5KsxGg/r3QCYTc2HnfYOGMeCytvo8/j0v/umn5umLOLhdExlFA=="
+      },
+      "OpenTK.Audio.OpenAL": {
+        "type": "Transitive",
+        "resolved": "5.0.0-pre.13",
+        "contentHash": "q+YYwBHlP54/wjlapXRmv8Wy6IiCfoL8nz/+laMKXrlCxIBQ807dh2GowOc5Z6Sllr9I45GRQlqL8xbeniqrIQ==",
+        "dependencies": {
+          "OpenTK.Core": "[5.0.0-pre.13, 6.0.0-pre)",
+          "OpenTK.Mathematics": "[5.0.0-pre.13, 6.0.0-pre)"
+        }
+      },
+      "OpenTK.Core": {
+        "type": "Transitive",
+        "resolved": "5.0.0-pre.13",
+        "contentHash": "NohlYrmuR/H8dMMFzTEdTD7GgWa+mLpXzgnVa1Wixp8tzojdoalO+HYW/ixG1lzzYyBSMoENrZyRgt6njZxnkw=="
+      },
+      "OpenTK.Mathematics": {
+        "type": "Transitive",
+        "resolved": "5.0.0-pre.13",
+        "contentHash": "65qbZS49AfrTM6jtZ2RDTWAzLe13ywCXIiSP5QrAJLmZT6sQqHGd1LfFXLhx8Ccp77qy7qh/LHsxpUOlkgZTCg=="
+      },
+      "org.k2fsa.portaudio.runtime.linux-aarch64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "kha8bJ1Cqte5pe+V+IWK79OVfdgu0jeRFGlAVd1Iw0JBv04X238t7FVR3GPHK2ix7c1Vqb8yJhneEAkVfrEeeQ=="
+      },
+      "org.k2fsa.portaudio.runtime.linux-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "0D0ECSNhKIAGWjrZuDkBS2GGuQD5l+Kqbfg/DSGQYxaVu/6Zc4fCOEf9uTwOHLyaSp3vINWH8Nw68nqctcqtRw=="
+      },
+      "org.k2fsa.portaudio.runtime.osx-arm64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "BvxoZ5VtvC+R/gZSh5pzOAeoCDd6/1kfO4HKYavpuD179ZCOTwFZF3Zy6x5TDe0smX+NOwqqcHYswTf8IK5U0g=="
+      },
+      "org.k2fsa.portaudio.runtime.osx-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "RuhJuQ1PXD6XEP/C3JqGkBXkYMDrG248Xkfo7TKUj9anOjhEWrf+B+TAuWImwbtPpYOv2v/MC0wDh/E80o/Chw=="
+      },
+      "org.k2fsa.portaudio.runtime.win-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "IUmJ8Nw9G+D09OETUD39GLuFD3+uuZrXhy5iWS6Md0VZVtnKcC2gHweVUyOSIr/MZRLgSA+58PfixFLiIo8YUQ=="
+      },
+      "PiperSharp": {
+        "type": "Transitive",
+        "resolved": "1.0.7",
+        "contentHash": "aOFdL9l8LKsMliUcUoDQ4io2OuTwMs60mtdMsFWA7fv5/Gd8guPlGA3FuLhBmbUClpUBU3ah8piOV3iZGl/E+A==",
+        "dependencies": {
+          "NAudio": "2.2.1",
+          "NAudio.Core": "2.2.1",
+          "Newtonsoft.Json": "13.0.1",
+          "SharpCompress": "0.50.1"
+        }
+      },
+      "PortAudioSharp2": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "8wjpXYVi9G0xp04veuOOSqu5YHekf4ZfuC77vESj2Ccv1SJ6SUxk33NEGTzS1No4INNucZ7864hdDCimbKvHqQ==",
+        "dependencies": {
+          "org.k2fsa.portaudio.runtime.linux-aarch64": "1.0.6",
+          "org.k2fsa.portaudio.runtime.linux-x64": "1.0.6",
+          "org.k2fsa.portaudio.runtime.osx-arm64": "1.0.6",
+          "org.k2fsa.portaudio.runtime.osx-x64": "1.0.6",
+          "org.k2fsa.portaudio.runtime.win-x64": "1.0.6"
+        }
+      },
+      "ReactiveUI": {
+        "type": "Transitive",
+        "resolved": "23.2.28",
+        "contentHash": "9sSuHnMcLTLhgMTQpQO6Jhz9Cbub3Pg44i6FS4Ot4UtbV8dpwMH3JGzGjT72oav4aSrJlmzbFyI87gX55oPzLA==",
+        "dependencies": {
+          "DynamicData": "9.4.31",
+          "Splat": "19.4.1",
+          "System.Reactive": "6.1.0"
+        }
+      },
+      "SharpCompress": {
+        "type": "Transitive",
+        "resolved": "0.50.12",
+        "contentHash": "mWQN8nU4VTF0LMJSQsKLpMScgWzVuF9OE17r9y/kiXb6ssW2JIgWaCjWeNmD1Jt6N5u6Hs1aksJoRdLbb7jTcw=="
+      },
+      "SkiaSharp": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "53NOSUZ1Us+91Sm0uCkIivh/k7jOowRErZT2sIWwPFN9mLUvdxnE6rS4sWo4255+Rd2MWUSF+j0NMZHD6Cke+Q==",
+        "dependencies": {
+          "SkiaSharp.NativeAssets.Win32": "3.119.4",
+          "SkiaSharp.NativeAssets.macOS": "3.119.4"
+        }
+      },
+      "SkiaSharp.HarfBuzz": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "YkN+X5fW9hXFlkoYaxDfYHuSE7SzIHlYMdWarmk03WOad1Rur8zJqGp1dkYp69FGpFxBVgnd/euiJnDPfr3WZQ==",
+        "dependencies": {
+          "HarfBuzzSharp": "8.3.1.5",
+          "SkiaSharp": "3.119.4"
+        }
+      },
+      "SkiaSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "fgBOWEqbY012x7gMfJU4ezgz6dfhJb30Z6YdW35h85Zoe39+a8YNbAAwL29ihPfWoppg5AjvyKNzD1oCvlqWwA=="
+      },
+      "SkiaSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
+      },
+      "SoundFlow": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "f9rldhD+hKQ+4TsOXHpXQxZdwausqUECGKmfpUCRwhbhXSWwKSR5v5uLulTpHdT8ZQmq/58gKep/wPuO9Qd02A=="
+      },
+      "SoundFlow.Extensions.WebRtc.Apm": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "uQGfMCstogp4rHuD37JPDWYgfYwrLrGM6rbsj8MNokKjo3mUpPKn61czHuNQ5IO1Tc+rqfW/gCLmGKyO3ko2FA==",
+        "dependencies": {
+          "SoundFlow": "1.4.2"
+        }
+      },
+      "Splat": {
+        "type": "Transitive",
+        "resolved": "19.4.1",
+        "contentHash": "3VJOloRQA3bgbAxyNAi4mvLAR/mKH3h1agN5pIrUXvp9lAA2/rvUgxOYjt+GZ4suouLfXxkeKcS/bRjSclo1LQ==",
+        "dependencies": {
+          "Splat.Builder": "19.4.1",
+          "Splat.Logging": "19.4.1"
+        }
+      },
+      "Splat.Builder": {
+        "type": "Transitive",
+        "resolved": "19.4.1",
+        "contentHash": "9i0RLWEwfheI8aI17WaW8AJmNlFVi7LaX3XQwAavGqUaJJi7Vp5Eh9umWqVQYBLjs87ztVLmax/OMzMyW2igKQ==",
+        "dependencies": {
+          "Splat.Core": "19.4.1"
+        }
+      },
+      "Splat.Core": {
+        "type": "Transitive",
+        "resolved": "19.4.1",
+        "contentHash": "fOjcUDP9YzJPZnSDI2eBO+NwRoEJVFEkTGlh/tFa7GUXc5mtMcQdwak60Ju4DWvPSAfsxlu2geObmhZAQe1VLg=="
+      },
+      "Splat.Logging": {
+        "type": "Transitive",
+        "resolved": "19.4.1",
+        "contentHash": "bvudJQxxMnHIa9dtZaUUCpvmd96rQxA0yjrZLoB4OSiAJpIxMCDCwnDmG6RhDyW2pS3O0xef2e1STY/oL1PqRw==",
+        "dependencies": {
+          "Splat.Core": "19.4.1"
+        }
+      },
+      "SQLitePCLRaw.bundle_e_sqlite3": {
+        "type": "Transitive",
+        "resolved": "2.1.14",
+        "contentHash": "Y6K7m+7ODFmGwAC/ApJY3c68Rq4WPgoIj4GOceagaTow5tLzaJwD9invSWzU8bSMTcKOR101a1ZaU0LQ5SoX/Q==",
+        "dependencies": {
+          "SQLitePCLRaw.lib.e_sqlite3": "2.1.14",
+          "SQLitePCLRaw.provider.e_sqlite3": "2.1.14"
+        }
+      },
+      "SQLitePCLRaw.core": {
+        "type": "Transitive",
+        "resolved": "2.1.14",
+        "contentHash": "LqyPmc38sTnZGivatrJ918DhnohR4SUg+I+9ps+nYrh3VC1sRakjpbJfiRLHRstRT7O9l+BOP/zser8vw+qPPw=="
+      },
+      "SQLitePCLRaw.lib.e_sqlite3": {
+        "type": "Transitive",
+        "resolved": "2.1.14",
+        "contentHash": "h32f78UhMGzr3l2kO8t1+qp7ItqfbmyAFTLjBHqL13/kNeKOR6K6FhOQe/gOzlHnUSFAYNUt3JoVPAEjFRIB9g=="
+      },
+      "SQLitePCLRaw.provider.e_sqlite3": {
+        "type": "Transitive",
+        "resolved": "2.1.14",
+        "contentHash": "53lrHTKoz5jCmwUjiiYD/mZUr34XCAk+Cd2T5fBrCGs7zI956cBSouWoX5owO67QA45YlzsWKSUJE/Ajc5h1bQ==",
+        "dependencies": {
+          "SQLitePCLRaw.core": "2.1.14"
+        }
+      },
+      "System.Diagnostics.DiagnosticSource": {
+        "type": "Transitive",
+        "resolved": "11.0.1",
+        "contentHash": "ZoXxzRlqESIeIQTa849ROokip2026g20rvyfA5ogrOmhrxXqn7Sqs8Y2iI2vlVVBxACbKlGmIdxGGeRYlauikA=="
+      },
+      "System.Numerics.Tensors": {
+        "type": "Transitive",
+        "resolved": "9.0.5",
+        "contentHash": "hS5G2PmTFHt534LfQB1WIKALMHrZu2rNdzzRr1UfDBSpFcJrKBL38ShOr/yy5s11GFzZKyLp55jdLN5LRA5t2A=="
+      },
+      "System.Reactive": {
+        "type": "Transitive",
+        "resolved": "6.1.0",
+        "contentHash": "M5cCC1ZMkZr9jbSQGTHnVkb5TDN67qWCV7AP8TAHdGkvDlu0puT5NzemESNn9+HkYIDpWpocP68/i+/ame2/2w=="
+      },
+      "System.Security.Cryptography.ProtectedData": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "OQ//5KAkMYVd4qboo5sUKfYZW+BDprAgx7wzLNBkNXB1+hmh8u0GIglDwakZ2rEDUHpczbIipqlIfNscAPV2tw=="
+      },
+      "System.ServiceProcess.ServiceController": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA=="
+      },
+      "Tmds.DBus.Protocol": {
+        "type": "Transitive",
+        "resolved": "0.94.1",
+        "contentHash": "11YMr7FnAbL83bQmVxlhbIKHvSLxjO81D12Ej0QMSGXMDTxNA9MTOa4MQxx43nv5el/efuPHwzyrj6a5ha2gug=="
+      },
+      "Velopack": {
+        "type": "Transitive",
+        "resolved": "1.2.161",
+        "contentHash": "OpHNacIumnkhaaX3ZlQ/TCR4YPOJvud2/PAOoWb6o+mIrLwIVA275I5wAgt4q/1O2VrJeDwR1qFQyqzG4lUArg=="
+      },
+      "Whisper.net": {
+        "type": "Transitive",
+        "resolved": "1.9.6",
+        "contentHash": "Kk/X4OZiDGbw2f/5e8oApZLSSCu1CK+t6yOUBIHsyrt/kID6KtbzHU2Us75Dqr7XUOE+sLWQFgXM2FxtNnebYA==",
+        "dependencies": {
+          "Microsoft.Extensions.AI.Abstractions": "11.1.0"
+        }
+      },
+      "YamlDotNet": {
+        "type": "Transitive",
+        "resolved": "18.1.2",
+        "contentHash": "tICOyA2dfHxfaz1zYUQuos988sMUk/EMjmZ+BR97Y0I6vdjwSdAsIiZM5ev8abxYc+8Sbej1mYCYT2J3sjJ98w=="
+      },
+      "eveconsole.core": {
+        "type": "Project",
+        "dependencies": {
+          "Concentus": "[2.2.3, )",
+          "DnsClient": "[1.8.0, )",
+          "KokoroSharp.CPU": "[0.6.7, )",
+          "LibVLCSharp": "[3.10.2, )",
+          "LiveChartsCore.SkiaSharpView": "[2.2.0, )",
+          "Microsoft.EntityFrameworkCore.Sqlite": "[10.0.16, )",
+          "Microsoft.Extensions.Hosting.Systemd": "[10.0.16, )",
+          "Microsoft.Extensions.Hosting.WindowsServices": "[10.0.16, )",
+          "Newtonsoft.Json": "[13.0.4, )",
+          "Npgsql.EntityFrameworkCore.PostgreSQL": "[10.0.4, )",
+          "PiperSharp": "[1.0.7, )",
+          "PortAudioSharp2": "[1.0.6, )",
+          "ReactiveUI": "[23.2.28, )",
+          "SharpCompress": "[0.50.12, )",
+          "SkiaSharp": "[3.119.4, )",
+          "SkiaSharp.HarfBuzz": "[3.119.4, )",
+          "SoundFlow": "[1.4.2, )",
+          "SoundFlow.Extensions.WebRtc.Apm": "[1.4.2, )",
+          "System.Security.Cryptography.ProtectedData": "[10.0.16, )",
+          "System.ServiceProcess.ServiceController": "[10.0.16, )",
+          "Tmds.DBus.Protocol": "[0.94.1, )",
+          "Velopack": "[1.2.161, )",
+          "Whisper.net": "[1.9.6, )",
+          "YamlDotNet": "[18.1.2, )"
+        }
+      }
+    },
+    "net10.0/linux-x64": {
+      "HarfBuzzSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "8.3.1.5",
+        "contentHash": "TWSbMOIBiGvCTnR2MUlmhnP92L7qwYmpDXSNOkYQUh6Iuc7W7Y3z/Q+X3N6scvbZbDmfbZjqbNUqDEz/JzpwBg=="
+      },
+      "HarfBuzzSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "8.3.1.5",
+        "contentHash": "p95FW4SwP50qD4cq6e2/P5DP7As6c6aQU5qHvsdCKorX5GFLHUMIx/zQgiLvB871xQrhdN24sZyMbCufnTHvsQ=="
+      },
+      "Microsoft.ML.OnnxRuntime": {
+        "type": "Transitive",
+        "resolved": "1.22.0",
+        "contentHash": "IC5jOaU6YZ7qcLl7JiR2yL6+NznthdCPwW8XgN2XkbvDERRFqMLIVtwfzu2H110fhms59VIyyMOxHXHl2iVzCg==",
+        "dependencies": {
+          "Microsoft.ML.OnnxRuntime.Managed": "1.22.0"
+        }
+      },
+      "org.k2fsa.portaudio.runtime.linux-aarch64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "kha8bJ1Cqte5pe+V+IWK79OVfdgu0jeRFGlAVd1Iw0JBv04X238t7FVR3GPHK2ix7c1Vqb8yJhneEAkVfrEeeQ=="
+      },
+      "org.k2fsa.portaudio.runtime.linux-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "0D0ECSNhKIAGWjrZuDkBS2GGuQD5l+Kqbfg/DSGQYxaVu/6Zc4fCOEf9uTwOHLyaSp3vINWH8Nw68nqctcqtRw=="
+      },
+      "org.k2fsa.portaudio.runtime.osx-arm64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "BvxoZ5VtvC+R/gZSh5pzOAeoCDd6/1kfO4HKYavpuD179ZCOTwFZF3Zy6x5TDe0smX+NOwqqcHYswTf8IK5U0g=="
+      },
+      "org.k2fsa.portaudio.runtime.osx-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "RuhJuQ1PXD6XEP/C3JqGkBXkYMDrG248Xkfo7TKUj9anOjhEWrf+B+TAuWImwbtPpYOv2v/MC0wDh/E80o/Chw=="
+      },
+      "org.k2fsa.portaudio.runtime.win-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "IUmJ8Nw9G+D09OETUD39GLuFD3+uuZrXhy5iWS6Md0VZVtnKcC2gHweVUyOSIr/MZRLgSA+58PfixFLiIo8YUQ=="
+      },
+      "SkiaSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "fgBOWEqbY012x7gMfJU4ezgz6dfhJb30Z6YdW35h85Zoe39+a8YNbAAwL29ihPfWoppg5AjvyKNzD1oCvlqWwA=="
+      },
+      "SkiaSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
+      },
+      "SoundFlow": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "f9rldhD+hKQ+4TsOXHpXQxZdwausqUECGKmfpUCRwhbhXSWwKSR5v5uLulTpHdT8ZQmq/58gKep/wPuO9Qd02A=="
+      },
+      "SoundFlow.Extensions.WebRtc.Apm": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "uQGfMCstogp4rHuD37JPDWYgfYwrLrGM6rbsj8MNokKjo3mUpPKn61czHuNQ5IO1Tc+rqfW/gCLmGKyO3ko2FA==",
+        "dependencies": {
+          "SoundFlow": "1.4.2"
+        }
+      },
+      "SQLitePCLRaw.lib.e_sqlite3": {
+        "type": "Transitive",
+        "resolved": "2.1.14",
+        "contentHash": "h32f78UhMGzr3l2kO8t1+qp7ItqfbmyAFTLjBHqL13/kNeKOR6K6FhOQe/gOzlHnUSFAYNUt3JoVPAEjFRIB9g=="
+      },
+      "System.ServiceProcess.ServiceController": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA=="
+      }
+    },
+    "net10.0/osx-arm64": {
+      "HarfBuzzSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "8.3.1.5",
+        "contentHash": "TWSbMOIBiGvCTnR2MUlmhnP92L7qwYmpDXSNOkYQUh6Iuc7W7Y3z/Q+X3N6scvbZbDmfbZjqbNUqDEz/JzpwBg=="
+      },
+      "HarfBuzzSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "8.3.1.5",
+        "contentHash": "p95FW4SwP50qD4cq6e2/P5DP7As6c6aQU5qHvsdCKorX5GFLHUMIx/zQgiLvB871xQrhdN24sZyMbCufnTHvsQ=="
+      },
+      "Microsoft.ML.OnnxRuntime": {
+        "type": "Transitive",
+        "resolved": "1.22.0",
+        "contentHash": "IC5jOaU6YZ7qcLl7JiR2yL6+NznthdCPwW8XgN2XkbvDERRFqMLIVtwfzu2H110fhms59VIyyMOxHXHl2iVzCg==",
+        "dependencies": {
+          "Microsoft.ML.OnnxRuntime.Managed": "1.22.0"
+        }
+      },
+      "org.k2fsa.portaudio.runtime.linux-aarch64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "kha8bJ1Cqte5pe+V+IWK79OVfdgu0jeRFGlAVd1Iw0JBv04X238t7FVR3GPHK2ix7c1Vqb8yJhneEAkVfrEeeQ=="
+      },
+      "org.k2fsa.portaudio.runtime.linux-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "0D0ECSNhKIAGWjrZuDkBS2GGuQD5l+Kqbfg/DSGQYxaVu/6Zc4fCOEf9uTwOHLyaSp3vINWH8Nw68nqctcqtRw=="
+      },
+      "org.k2fsa.portaudio.runtime.osx-arm64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "BvxoZ5VtvC+R/gZSh5pzOAeoCDd6/1kfO4HKYavpuD179ZCOTwFZF3Zy6x5TDe0smX+NOwqqcHYswTf8IK5U0g=="
+      },
+      "org.k2fsa.portaudio.runtime.osx-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "RuhJuQ1PXD6XEP/C3JqGkBXkYMDrG248Xkfo7TKUj9anOjhEWrf+B+TAuWImwbtPpYOv2v/MC0wDh/E80o/Chw=="
+      },
+      "org.k2fsa.portaudio.runtime.win-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "IUmJ8Nw9G+D09OETUD39GLuFD3+uuZrXhy5iWS6Md0VZVtnKcC2gHweVUyOSIr/MZRLgSA+58PfixFLiIo8YUQ=="
+      },
+      "SkiaSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "fgBOWEqbY012x7gMfJU4ezgz6dfhJb30Z6YdW35h85Zoe39+a8YNbAAwL29ihPfWoppg5AjvyKNzD1oCvlqWwA=="
+      },
+      "SkiaSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
+      },
+      "SoundFlow": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "f9rldhD+hKQ+4TsOXHpXQxZdwausqUECGKmfpUCRwhbhXSWwKSR5v5uLulTpHdT8ZQmq/58gKep/wPuO9Qd02A=="
+      },
+      "SoundFlow.Extensions.WebRtc.Apm": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "uQGfMCstogp4rHuD37JPDWYgfYwrLrGM6rbsj8MNokKjo3mUpPKn61czHuNQ5IO1Tc+rqfW/gCLmGKyO3ko2FA==",
+        "dependencies": {
+          "SoundFlow": "1.4.2"
+        }
+      },
+      "SQLitePCLRaw.lib.e_sqlite3": {
+        "type": "Transitive",
+        "resolved": "2.1.14",
+        "contentHash": "h32f78UhMGzr3l2kO8t1+qp7ItqfbmyAFTLjBHqL13/kNeKOR6K6FhOQe/gOzlHnUSFAYNUt3JoVPAEjFRIB9g=="
+      },
+      "System.ServiceProcess.ServiceController": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA=="
+      }
+    },
+    "net10.0/osx-x64": {
+      "HarfBuzzSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "8.3.1.5",
+        "contentHash": "TWSbMOIBiGvCTnR2MUlmhnP92L7qwYmpDXSNOkYQUh6Iuc7W7Y3z/Q+X3N6scvbZbDmfbZjqbNUqDEz/JzpwBg=="
+      },
+      "HarfBuzzSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "8.3.1.5",
+        "contentHash": "p95FW4SwP50qD4cq6e2/P5DP7As6c6aQU5qHvsdCKorX5GFLHUMIx/zQgiLvB871xQrhdN24sZyMbCufnTHvsQ=="
+      },
+      "Microsoft.ML.OnnxRuntime": {
+        "type": "Transitive",
+        "resolved": "1.22.0",
+        "contentHash": "IC5jOaU6YZ7qcLl7JiR2yL6+NznthdCPwW8XgN2XkbvDERRFqMLIVtwfzu2H110fhms59VIyyMOxHXHl2iVzCg==",
+        "dependencies": {
+          "Microsoft.ML.OnnxRuntime.Managed": "1.22.0"
+        }
+      },
+      "org.k2fsa.portaudio.runtime.linux-aarch64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "kha8bJ1Cqte5pe+V+IWK79OVfdgu0jeRFGlAVd1Iw0JBv04X238t7FVR3GPHK2ix7c1Vqb8yJhneEAkVfrEeeQ=="
+      },
+      "org.k2fsa.portaudio.runtime.linux-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "0D0ECSNhKIAGWjrZuDkBS2GGuQD5l+Kqbfg/DSGQYxaVu/6Zc4fCOEf9uTwOHLyaSp3vINWH8Nw68nqctcqtRw=="
+      },
+      "org.k2fsa.portaudio.runtime.osx-arm64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "BvxoZ5VtvC+R/gZSh5pzOAeoCDd6/1kfO4HKYavpuD179ZCOTwFZF3Zy6x5TDe0smX+NOwqqcHYswTf8IK5U0g=="
+      },
+      "org.k2fsa.portaudio.runtime.osx-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "RuhJuQ1PXD6XEP/C3JqGkBXkYMDrG248Xkfo7TKUj9anOjhEWrf+B+TAuWImwbtPpYOv2v/MC0wDh/E80o/Chw=="
+      },
+      "org.k2fsa.portaudio.runtime.win-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "IUmJ8Nw9G+D09OETUD39GLuFD3+uuZrXhy5iWS6Md0VZVtnKcC2gHweVUyOSIr/MZRLgSA+58PfixFLiIo8YUQ=="
+      },
+      "SkiaSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "fgBOWEqbY012x7gMfJU4ezgz6dfhJb30Z6YdW35h85Zoe39+a8YNbAAwL29ihPfWoppg5AjvyKNzD1oCvlqWwA=="
+      },
+      "SkiaSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
+      },
+      "SoundFlow": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "f9rldhD+hKQ+4TsOXHpXQxZdwausqUECGKmfpUCRwhbhXSWwKSR5v5uLulTpHdT8ZQmq/58gKep/wPuO9Qd02A=="
+      },
+      "SoundFlow.Extensions.WebRtc.Apm": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "uQGfMCstogp4rHuD37JPDWYgfYwrLrGM6rbsj8MNokKjo3mUpPKn61czHuNQ5IO1Tc+rqfW/gCLmGKyO3ko2FA==",
+        "dependencies": {
+          "SoundFlow": "1.4.2"
+        }
+      },
+      "SQLitePCLRaw.lib.e_sqlite3": {
+        "type": "Transitive",
+        "resolved": "2.1.14",
+        "contentHash": "h32f78UhMGzr3l2kO8t1+qp7ItqfbmyAFTLjBHqL13/kNeKOR6K6FhOQe/gOzlHnUSFAYNUt3JoVPAEjFRIB9g=="
+      },
+      "System.ServiceProcess.ServiceController": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA=="
+      }
+    },
+    "net10.0/win-x64": {
+      "HarfBuzzSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "8.3.1.5",
+        "contentHash": "TWSbMOIBiGvCTnR2MUlmhnP92L7qwYmpDXSNOkYQUh6Iuc7W7Y3z/Q+X3N6scvbZbDmfbZjqbNUqDEz/JzpwBg=="
+      },
+      "HarfBuzzSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "8.3.1.5",
+        "contentHash": "p95FW4SwP50qD4cq6e2/P5DP7As6c6aQU5qHvsdCKorX5GFLHUMIx/zQgiLvB871xQrhdN24sZyMbCufnTHvsQ=="
+      },
+      "Microsoft.ML.OnnxRuntime": {
+        "type": "Transitive",
+        "resolved": "1.22.0",
+        "contentHash": "IC5jOaU6YZ7qcLl7JiR2yL6+NznthdCPwW8XgN2XkbvDERRFqMLIVtwfzu2H110fhms59VIyyMOxHXHl2iVzCg==",
+        "dependencies": {
+          "Microsoft.ML.OnnxRuntime.Managed": "1.22.0"
+        }
+      },
+      "org.k2fsa.portaudio.runtime.linux-aarch64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "kha8bJ1Cqte5pe+V+IWK79OVfdgu0jeRFGlAVd1Iw0JBv04X238t7FVR3GPHK2ix7c1Vqb8yJhneEAkVfrEeeQ=="
+      },
+      "org.k2fsa.portaudio.runtime.linux-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "0D0ECSNhKIAGWjrZuDkBS2GGuQD5l+Kqbfg/DSGQYxaVu/6Zc4fCOEf9uTwOHLyaSp3vINWH8Nw68nqctcqtRw=="
+      },
+      "org.k2fsa.portaudio.runtime.osx-arm64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "BvxoZ5VtvC+R/gZSh5pzOAeoCDd6/1kfO4HKYavpuD179ZCOTwFZF3Zy6x5TDe0smX+NOwqqcHYswTf8IK5U0g=="
+      },
+      "org.k2fsa.portaudio.runtime.osx-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "RuhJuQ1PXD6XEP/C3JqGkBXkYMDrG248Xkfo7TKUj9anOjhEWrf+B+TAuWImwbtPpYOv2v/MC0wDh/E80o/Chw=="
+      },
+      "org.k2fsa.portaudio.runtime.win-x64": {
+        "type": "Transitive",
+        "resolved": "1.0.6",
+        "contentHash": "IUmJ8Nw9G+D09OETUD39GLuFD3+uuZrXhy5iWS6Md0VZVtnKcC2gHweVUyOSIr/MZRLgSA+58PfixFLiIo8YUQ=="
+      },
+      "SkiaSharp.NativeAssets.macOS": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "fgBOWEqbY012x7gMfJU4ezgz6dfhJb30Z6YdW35h85Zoe39+a8YNbAAwL29ihPfWoppg5AjvyKNzD1oCvlqWwA=="
+      },
+      "SkiaSharp.NativeAssets.Win32": {
+        "type": "Transitive",
+        "resolved": "3.119.4",
+        "contentHash": "XOpbx/4CReO2wYsq2s6rbvdauc6dntG4Zv499sHGTJ87bwZaFXszFkwql3+FIZMc8kUPeaj3Mx2ezIJmo8a1Kg=="
+      },
+      "SoundFlow": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "f9rldhD+hKQ+4TsOXHpXQxZdwausqUECGKmfpUCRwhbhXSWwKSR5v5uLulTpHdT8ZQmq/58gKep/wPuO9Qd02A=="
+      },
+      "SoundFlow.Extensions.WebRtc.Apm": {
+        "type": "Transitive",
+        "resolved": "1.4.2",
+        "contentHash": "uQGfMCstogp4rHuD37JPDWYgfYwrLrGM6rbsj8MNokKjo3mUpPKn61czHuNQ5IO1Tc+rqfW/gCLmGKyO3ko2FA==",
+        "dependencies": {
+          "SoundFlow": "1.4.2"
+        }
+      },
+      "SQLitePCLRaw.lib.e_sqlite3": {
+        "type": "Transitive",
+        "resolved": "2.1.14",
+        "contentHash": "h32f78UhMGzr3l2kO8t1+qp7ItqfbmyAFTLjBHqL13/kNeKOR6K6FhOQe/gOzlHnUSFAYNUt3JoVPAEjFRIB9g=="
+      },
+      "System.ServiceProcess.ServiceController": {
+        "type": "Transitive",
+        "resolved": "10.0.16",
+        "contentHash": "EWa8OLhEQfLMfAfPlGvZZeahZCmNB4FMbXf75gpsZO1QX9w3V2v0sNujKkFB4Kh20qmhGCU0OeY4Vt4BqeMcMA=="
+      }
+    }
+  }
+}

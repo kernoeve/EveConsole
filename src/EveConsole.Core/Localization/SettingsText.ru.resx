@@ -1714,6 +1714,12 @@
   <data name="TheErrorLogIsNote" xml:space="preserve">
     <value>Журнал ошибок нужен, чтобы читать последние несколько часов, а не чтобы хранить историю. Без присмотра он разрастается за сто тысяч записей, и тогда его никто не смотрит. Он занимает меньше 1% измеренной базы данных в 4 GB, так что это правило поддерживает журнал читаемым, а не освобождает место.</value>
   </data>
+  <data name="DebugLogging" xml:space="preserve">
+    <value>Отладочные записи</value>
+  </data>
+  <data name="DebugLoggingNote" xml:space="preserve">
+    <value>Дополнительно отмечает в журнале ошибок, когда окно переставало отвечать и какая работа шла медленно. Нужно, чтобы разобраться, почему приложение тормозит или зависает; в остальное время не включайте. Действует на этом ПК и сразу.</value>
+  </data>
   <data name="PurgeEntriesOlderThan" xml:space="preserve">
     <value>Удалять записи старше</value>
   </data>
@@ -3942,6 +3948,99 @@ EVE Console сразу перезапустится, потому что баз�
   </data>
   <data name="TabConnector" xml:space="preserve">
     <value>Коннекторы</value>
+  </data>
+  <data name="TabMcp" xml:space="preserve">
+    <value>Сервер MCP</value>
+  </data>
+  <data name="McpNote" xml:space="preserve">
+    <value>Позволяет программе с ИИ на этом ПК, например Claude Code, спрашивать EVE Console о ваших данных и рассчитывать производство и фиты. Используется Model Context Protocol (MCP). Работает только на этом ПК: с других машин к серверу не подключиться, а включение здесь не включает его где-либо ещё.</value>
+  </data>
+  <data name="McpReadsNote" xml:space="preserve">
+    <value>Разрешённая программа может читать то же, что и агент в приложении, включая ваших персонажей, имущество, кошельки и игровую почту, и передаёт это сервису ИИ, которым пользуется. Изменить она ничего не может и никогда не видит токены входа, пароли, адреса вебхуков, ваши коннекторы и сообщения Jabber, Mumble и IRC.</value>
+  </data>
+  <data name="McpEnable" xml:space="preserve">
+    <value>Запускать сервер MCP на этом ПК</value>
+  </data>
+  <data name="McpPort" xml:space="preserve">
+    <value>Порт</value>
+  </data>
+  <data name="McpStateOff" xml:space="preserve">
+    <value>Выключен.</value>
+  </data>
+  <data name="McpStateStarting" xml:space="preserve">
+    <value>Запускается…</value>
+  </data>
+  <data name="McpStateRunning" xml:space="preserve">
+    <value>Работает по адресу {0}</value>
+  </data>
+  <data name="McpStatePortTaken" xml:space="preserve">
+    <value>Порт {0} на этом ПК уже занят, возможно, другой EVE Console или её фоновой службой. Попытка повторяется каждую минуту.</value>
+  </data>
+  <data name="McpStateFailed" xml:space="preserve">
+    <value>Не удалось запустить: {0}</value>
+  </data>
+  <data name="McpPortInvalid" xml:space="preserve">
+    <value>Порт должен быть числом от 1024 до 65535.</value>
+  </data>
+  <data name="McpPrograms" xml:space="preserve">
+    <value>Разрешённые программы</value>
+  </data>
+  <data name="McpNoPrograms" xml:space="preserve">
+    <value>Пока нет. Добавьте программу ниже, чтобы получить токен для подключения.</value>
+  </data>
+  <data name="McpNameHint" xml:space="preserve">
+    <value>Название программы, например Claude Code на этом ПК</value>
+  </data>
+  <data name="McpNameNeeded" xml:space="preserve">
+    <value>Сначала дайте программе название.</value>
+  </data>
+  <data name="McpNameTaken" xml:space="preserve">
+    <value>Программа с таким названием уже есть.</value>
+  </data>
+  <data name="McpLastUsed" xml:space="preserve">
+    <value>Последнее использование: {0}</value>
+  </data>
+  <data name="McpNeverUsed" xml:space="preserve">
+    <value>Добавлена: {0}, ещё не использовалась</value>
+  </data>
+  <data name="McpRemoveTitle" xml:space="preserve">
+    <value>Удалить программу</value>
+  </data>
+  <data name="McpRemoveConfirm" xml:space="preserve">
+    <value>Удалить «{0}»? Её токен сразу перестанет работать.</value>
+  </data>
+  <data name="McpTokenTitle" xml:space="preserve">
+    <value>Токен для {0}</value>
+  </data>
+  <data name="McpTokenNote" xml:space="preserve">
+    <value>Скопируйте его сейчас: он показывается только один раз. Любой, у кого он есть на этом ПК, сможет читать ваши данные, поэтому храните его как пароль.</value>
+  </data>
+  <data name="McpSetupFor" xml:space="preserve">
+    <value>Настроить для</value>
+  </data>
+  <data name="McpSetupCommand" xml:space="preserve">
+    <value>Выполните эту команду в терминале. Если {0} открыт, затем перезапустите его.</value>
+  </data>
+  <data name="McpSetupFile" xml:space="preserve">
+    <value>Вставьте это в файл {0}, а если его нет, создайте. Если в нём уже есть другие серверы, добавьте к ним только часть «eve-console». Затем перезапустите {1}.</value>
+  </data>
+  <data name="McpSetupInProgram" xml:space="preserve">
+    <value>В {0} откройте список серверов через {1} и вставьте это. Если в нём уже есть другие серверы, добавьте к ним только часть «eve-console».</value>
+  </data>
+  <data name="McpSetupOther" xml:space="preserve">
+    <value>Программа должна поддерживать MCP по HTTP, он же Streamable HTTP. Укажите ей этот адрес и этот заголовок, который нужно отправлять с каждым запросом.</value>
+  </data>
+  <data name="McpSetupOtherProgram" xml:space="preserve">
+    <value>Другая программа</value>
+  </data>
+  <data name="McpCopyToken" xml:space="preserve">
+    <value>Копировать токен</value>
+  </data>
+  <data name="McpCopySetup" xml:space="preserve">
+    <value>Копировать настройку</value>
+  </data>
+  <data name="McpCopied" xml:space="preserve">
+    <value>Скопировано.</value>
   </data>
   <data name="ConnectorTitle" xml:space="preserve">
     <value>Коннекторы</value>

@@ -82,7 +82,7 @@ public sealed class CorpProjectsFeed(EsiClient esi, AppErrorLogger errorLogger, 
             {
                 if (lastListResult.StatusCode == 404)
                     return new PollingResult(true, 404, null);
-                errorLogger.Log("EsiPollingService", $"corp.projects.url:{corpId}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
+                errorLogger.LogCall(esi, "EsiPollingService", $"corp.projects.url:{corpId}", lastListResult.StatusCode, lastListResult.NotSent,
                     $"HTTP {lastListResult.StatusCode}", lastListResult.Error);
                 return PollingResult.From(lastListResult);
             }
@@ -180,7 +180,9 @@ public sealed class CorpProjectsFeed(EsiClient esi, AppErrorLogger errorLogger, 
 
             if (!detailResult.IsSuccess)
             {
-                if (detailResult.StatusCode is 420 or 429) { finished = false; break; } // rate-limited — stop cleanly
+                // Rate-limited, or standing down for downtime: no other project fares better, so
+                // what is read so far is kept and the rest waits for the next poll.
+                if (detailResult.NotSent || detailResult.StatusCode is 420 or 429) { finished = false; break; }
 
                 // 404 = the detail endpoint doesn't serve this project (not visible to us). It's
                 // listed but perpetually 404s, so mark it DetailUnavailable and stop retrying —
@@ -210,7 +212,7 @@ public sealed class CorpProjectsFeed(EsiClient esi, AppErrorLogger errorLogger, 
                     continue;
                 }
 
-                errorLogger.Log("EsiPollingService", $"corp.projects.detail:{corpId}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
+                errorLogger.LogCall(esi, "EsiPollingService", $"corp.projects.detail:{corpId}", detailResult.StatusCode, detailResult.NotSent,
                     $"HTTP {detailResult.StatusCode} project={project.Id}", detailResult.Error);
                 finished = false;
                 continue; // non-fatal — try the next project
@@ -233,7 +235,7 @@ public sealed class CorpProjectsFeed(EsiClient esi, AppErrorLogger errorLogger, 
                     row.ConfigurationJson = cfg.GetRawText();
                     row.ConfigType = ExtractConfigType(cfg);
                     if (row.ConfigType is null)
-                        errorLogger.Log("EsiPollingService", "corp.projects.config", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
+                        errorLogger.Debug("EsiPollingService", "corp.projects.config",
                             $"project={project.Id} config_json={row.ConfigurationJson}", null);
                 }
             }

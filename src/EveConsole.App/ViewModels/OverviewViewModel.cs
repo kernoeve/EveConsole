@@ -973,8 +973,8 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             // Timing still runs — it costs a subtraction — but reporting is behind the switch,
             // because a section over the threshold is a lead for someone investigating, not a
             // fault worth a row in the log of every session. See PerfDiagnostics.
-            if (PerfDiagnostics.OverviewSections && took >= SlowSectionMs)
-                _errorLogger.Log(nameof(OverviewViewModel), "Slow Overview section",
+            if (took >= SlowSectionMs)
+                _errorLogger.Debug(nameof(OverviewViewModel), "Slow Overview section",
                     $"\"{sectionName}\" took {took:N0} ms (wall clock, background queries included).");
             if (took >= 100) StartupTrace.Mark($"Overview section \"{sectionName}\": {took:N0} ms");
 

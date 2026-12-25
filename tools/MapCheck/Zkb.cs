@@ -144,7 +144,26 @@ internal static class ZkbChecks
         catch (ZkillboardApiClient.R2Z2RefusedException ex) { threw = ex.Until == until; }
         Check("refused: a dump read says until when", threw);
 
+        // Where the stream is now is asked once in ten minutes, whoever wants it: R2Z2 blocks an IP that asks more.
+        var calm = new ZkillboardApiClient(w.Get<IHttpClientFactory>(), w.Get<AppErrorLogger>());
+        var before = HeadRequests();
+        await calm.GetSequenceAsync();
+        var again = await calm.GetSequenceAsync();
+        await calm.FindSequenceAtAsync(Base.AddMinutes(100));
+        Check("stream: the head asked for once, then remembered", again == 200 && HeadRequests() - before == 1, $"{again}, {HeadRequests() - before}");
+        using (AppClock.Use(new Later(TimeSpan.FromMinutes(11)))) await calm.GetSequenceAsync();
+        Check("stream: the head asked for again ten minutes on", HeadRequests() - before == 2, $"{HeadRequests() - before}");
+
         await BrowserAsync(w);
+    }
+
+    /// <summary>How often the stream's head has been asked for.</summary>
+    internal static int HeadRequests() => World.Web.Seen.Count(r => r.PathAndQuery.EndsWith("ephemeral/sequence.json", StringComparison.Ordinal));
+
+    /// <summary>The clock, so much later than it is.</summary>
+    internal sealed class Later(TimeSpan by) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => base.GetUtcNow() + by;
     }
 
     /// <summary>Every slot and hold a killmail item can sit in, one item each: the detail lists them in the game's order.</summary>

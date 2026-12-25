@@ -3,6 +3,7 @@ using EveConsole.Alarms;
 using EveConsole.Api;
 using EveConsole.Auth;
 using EveConsole.Data;
+using EveConsole.Mcp;
 using EveConsole.Models;
 using EveConsole.Monitoring;
 using EveConsole.Services;
@@ -212,6 +213,11 @@ public static class ServiceRegistration
         // ⚠️ Built once from the entity model, not per question: reflecting over 200 entity types
         // is not free, and the model cannot change while the app is running.
         services.AddSingleton<AgentSchema>(sp => AgentSchema.Build(sp));
+
+        services.AddSingleton<McpSettings>();
+        services.AddSingleton<McpCallLog>();
+        services.AddSingleton<McpTools>();
+        services.AddSingleton<McpServerService>();
 
         services.AddSingleton<AgentService>(sp =>
         {

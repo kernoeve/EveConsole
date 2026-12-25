@@ -1714,6 +1714,12 @@
   <data name="TheErrorLogIsNote" xml:space="preserve">
     <value>错误日志是用来查看最近几个小时的，而不是用来保存历史的。放任不管的话，它会增长到十万条以上，到那时就没有人会去看了。它在一个实测 4 GB 的数据库中占比不到 1%，所以此项是为了让日志保持可读，而不是为了回收空间。</value>
   </data>
+  <data name="DebugLogging" xml:space="preserve">
+    <value>调试日志</value>
+  </data>
+  <data name="DebugLoggingNote" xml:space="preserve">
+    <value>在错误日志中额外记录窗口何时停止响应以及哪些操作较慢。用于排查应用缓慢或卡死的原因；平时请保持关闭。仅对本机生效，立即应用。</value>
+  </data>
   <data name="PurgeEntriesOlderThan" xml:space="preserve">
     <value>清除旧条目，仅保留最近</value>
   </data>
@@ -3933,6 +3939,99 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   </data>
   <data name="TabConnector" xml:space="preserve">
     <value>连接器</value>
+  </data>
+  <data name="TabMcp" xml:space="preserve">
+    <value>MCP 服务器</value>
+  </data>
+  <data name="McpNote" xml:space="preserve">
+    <value>让这台电脑上的 AI 程序（例如 Claude Code）向 EVE Console 查询你的数据，并让它计算制造和装配。它使用 Model Context Protocol（MCP）。仅限这台电脑：其他机器无法访问，在这里开启也不会在别处开启。</value>
+  </data>
+  <data name="McpReadsNote" xml:space="preserve">
+    <value>获准的程序可以读取应用内助手能读取的内容，包括你的角色、资产、钱包和游戏内邮件，并会传给它所使用的 AI 服务。它不能更改任何内容，也绝不会看到登录令牌、密码、Webhook 地址、你的连接器，或 Jabber、Mumble 和 IRC 消息。</value>
+  </data>
+  <data name="McpEnable" xml:space="preserve">
+    <value>在这台电脑上运行 MCP 服务器</value>
+  </data>
+  <data name="McpPort" xml:space="preserve">
+    <value>端口</value>
+  </data>
+  <data name="McpStateOff" xml:space="preserve">
+    <value>已关闭。</value>
+  </data>
+  <data name="McpStateStarting" xml:space="preserve">
+    <value>正在启动…</value>
+  </data>
+  <data name="McpStateRunning" xml:space="preserve">
+    <value>正在运行：{0}</value>
+  </data>
+  <data name="McpStatePortTaken" xml:space="preserve">
+    <value>端口 {0} 在这台电脑上已被占用，可能是另一个 EVE Console 或其后台服务。每分钟会重试一次。</value>
+  </data>
+  <data name="McpStateFailed" xml:space="preserve">
+    <value>无法启动：{0}</value>
+  </data>
+  <data name="McpPortInvalid" xml:space="preserve">
+    <value>端口必须是 1024 到 65535 之间的数字。</value>
+  </data>
+  <data name="McpPrograms" xml:space="preserve">
+    <value>允许连接的程序</value>
+  </data>
+  <data name="McpNoPrograms" xml:space="preserve">
+    <value>还没有。在下面添加一个，以获取它连接所用的令牌。</value>
+  </data>
+  <data name="McpNameHint" xml:space="preserve">
+    <value>程序名称，例如这台电脑上的 Claude Code</value>
+  </data>
+  <data name="McpNameNeeded" xml:space="preserve">
+    <value>请先给程序起个名称。</value>
+  </data>
+  <data name="McpNameTaken" xml:space="preserve">
+    <value>已有同名程序。</value>
+  </data>
+  <data name="McpLastUsed" xml:space="preserve">
+    <value>上次使用：{0}</value>
+  </data>
+  <data name="McpNeverUsed" xml:space="preserve">
+    <value>添加于 {0}，尚未使用</value>
+  </data>
+  <data name="McpRemoveTitle" xml:space="preserve">
+    <value>移除程序</value>
+  </data>
+  <data name="McpRemoveConfirm" xml:space="preserve">
+    <value>移除“{0}”？它的令牌会立即失效。</value>
+  </data>
+  <data name="McpTokenTitle" xml:space="preserve">
+    <value>{0} 的令牌</value>
+  </data>
+  <data name="McpTokenNote" xml:space="preserve">
+    <value>请立即复制：只显示这一次。这台电脑上任何拥有它的人都能读取你的数据，请像密码一样保管。</value>
+  </data>
+  <data name="McpSetupFor" xml:space="preserve">
+    <value>设置对象</value>
+  </data>
+  <data name="McpSetupCommand" xml:space="preserve">
+    <value>在终端中运行此命令。如果 {0} 已打开，请随后重新启动它。</value>
+  </data>
+  <data name="McpSetupFile" xml:space="preserve">
+    <value>将此内容放入文件 {0}，没有该文件就新建一个。如果其中已有其他服务器，只添加“eve-console”部分。然后重新启动 {1}。</value>
+  </data>
+  <data name="McpSetupInProgram" xml:space="preserve">
+    <value>在 {0} 中通过 {1} 打开服务器列表，并放入此内容。如果其中已有其他服务器，只添加“eve-console”部分。</value>
+  </data>
+  <data name="McpSetupOther" xml:space="preserve">
+    <value>该程序必须支持通过 HTTP 的 MCP（也称为 Streamable HTTP）。请填入此地址，以及每次请求都要发送的此标头。</value>
+  </data>
+  <data name="McpSetupOtherProgram" xml:space="preserve">
+    <value>其他程序</value>
+  </data>
+  <data name="McpCopyToken" xml:space="preserve">
+    <value>复制令牌</value>
+  </data>
+  <data name="McpCopySetup" xml:space="preserve">
+    <value>复制设置</value>
+  </data>
+  <data name="McpCopied" xml:space="preserve">
+    <value>已复制。</value>
   </data>
   <data name="ConnectorTitle" xml:space="preserve">
     <value>连接器</value>

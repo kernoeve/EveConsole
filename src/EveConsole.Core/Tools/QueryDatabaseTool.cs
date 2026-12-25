@@ -1,7 +1,6 @@
 using System.Text;
 using EveConsole.Data;
 using System.Text.Json;
-using Microsoft.Data.Sqlite;
 
 namespace EveConsole.Agent.Tools.Data;
 
@@ -44,9 +43,9 @@ public sealed class QueryDatabaseTool : IAgentTool
         EsiCloneStates: CharacterId, LastCloneJumpDate, LastStationChangeDate
 
         EsiIndustryJobs: OwnerId, OwnerType, JobId, BlueprintTypeId, ProductTypeId,
-            ActivityId(1=Manufacturing 3=TE 4=ME 5=Copying 8=Invention),
+            ActivityId(1=Manufacturing 3=TE 4=ME 5=Copying 8=Invention 9=Reactions),
             Status('active'|'ready'|'delivered'|'cancelled'|'paused'),
-            Runs, BlueprintRuns, MaterialEfficiency, TimeEfficiency, StartDate, EndDate
+            Runs, LicensedRuns, SuccessfulRuns, Cost, StationId, InstallerId, StartDate, EndDate
 
         EsiAssets: OwnerId, OwnerType, ItemId, TypeId, LocationId, LocationFlag, Quantity, IsSingleton
         EsiBlueprints: OwnerId, OwnerType, ItemId, TypeId, Runs(-1=BPO), MaterialEfficiency, TimeEfficiency
@@ -57,27 +56,27 @@ public sealed class QueryDatabaseTool : IAgentTool
         EsiWalletTransactions: OwnerId, OwnerType, TransactionId, Date, TypeId, Quantity, UnitPrice, IsBuy, ClientId, LocationId
 
         EsiContracts: OwnerId, OwnerType, ContractId, Type, Status, DateExpired, DateCompleted, Price, Reward, Collateral, Title, StartLocationId, EndLocationId
-        EsiLoyaltyPoints: CharacterId, CorporationId, LoyaltyPoints
+        EsiLoyaltyPoints: CharacterId, CorporationId, Points
         EsiStandings: OwnerId, OwnerType, FromId, FromType, Standing
         EsiMining: CharacterId, Date, SolarSystemId, TypeId, Quantity
         EsiKillMailRefs: OwnerId, OwnerType, KillMailId, KillMailHash
         EsiNotifications: CharacterId, NotificationId, Type, SenderId, SenderType, Timestamp, IsRead, Text
         EsiContacts: OwnerId, OwnerType, ContactId, ContactType, Standing, IsWatched, IsBlocked
         EsiFittings: CharacterId, FittingId, Name, Description, ShipTypeId
-        EsiFittingItems: Id, FittingId, CharacterId, TypeId, Quantity, Flag
+        EsiFittingItems: Id, FittingId, TypeId, Quantity, Flag
 
-        EsiCorpMembers: CorporationId, CharacterId, Title (note: character name not stored here — join via Characters)
+        EsiCorpMembers: CorporationId, CharacterId (note: character name not stored here — join via Characters)
         EsiCorpDivisions: CorporationId, Division, DivisionType('wallet'|'hangar'), Name
 
         SdeTypes: TypeId, Name, GroupId, Published, Description, Mass, Volume
         SdeGroups: GroupId, Name, CategoryId, Published
         SdeCategories: CategoryId, Name, Published
-        SdeSolarSystems: SolarSystemId, Name, ConstellationId, RegionId, SecurityStatus, SunTypeId
+        SdeSolarSystems: SolarSystemId, Name, ConstellationId, RegionId, Security, StarId
         SdeRegions: RegionId, Name, FactionId
         SdeConstellations: ConstellationId, Name, RegionId
-        SdeStations: StationId, Name, SolarSystemId, CorporationId, TypeId
+        SdeStations: StationId, Name, SolarSystemId, CorporationId, StationTypeId
         SdeBlueprints: TypeId, MaxProductionLimit
-        SdeBlueprintMaterials: TypeId, Activity, MaterialTypeId, Quantity, IsConsumed
+        SdeBlueprintMaterials: TypeId, Activity, MaterialTypeId, Quantity
         SdeBlueprintProducts: TypeId, Activity, ProductTypeId, Quantity, Probability
         SdeBlueprintSkills: TypeId, Activity, SkillTypeId, Level
 
@@ -182,17 +181,22 @@ public sealed class QueryDatabaseTool : IAgentTool
             sql = new
             {
                 type = "string",
-                description = "The SELECT query to execute. Only SELECT is allowed. Must be valid SQLite SQL.",
+                description = "The SELECT query to execute. Only SELECT is allowed. One statement, in the engine's own SQL.",
             },
         },
         required = new[] { "sql" },
     };
 
-    private readonly AgentSchema? _schema;
+    private const int MaxRows  = 200;
+    private const int MaxChars = 200_000;
 
-    public QueryDatabaseTool(AgentSchema? schema = null)
+    private readonly AgentSchema? _schema;
+    private readonly TimeSpan?    _timeout;
+
+    public QueryDatabaseTool(AgentSchema? schema = null, TimeSpan? timeout = null)
     {
-        _schema = schema;
+        _schema  = schema;
+        _timeout = timeout;
     }
 
     public async Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)
@@ -204,60 +208,48 @@ public sealed class QueryDatabaseTool : IAgentTool
         if (string.IsNullOrWhiteSpace(sql))
             return """{"error":"SQL query is empty."}""";
 
-        // Read-only, and naming only tables that exist — the same rules show_query applies, from
-        // one place, so the two tools cannot drift apart on what they refuse.
-        if (ReadOnlySql.Reject(sql, _schema) is { } complaint)
-            return JsonSerializer.Serialize(new { error = complaint });
-
         try
         {
-            await using var conn = AppDb.Connect();
-            await conn.OpenAsync(ct);
-            await using var cmd = conn.Command(sql);
-
-            await using var rdr = await cmd.ExecuteReaderAsync(ct);
-
-            var columnCount  = rdr.FieldCount;
-            var columnNames  = Enumerable.Range(0, columnCount).Select(i => rdr.GetName(i)).ToArray();
-            var rows         = new List<Dictionary<string, object?>>();
-            const int maxRows = 200;
-
-            while (rows.Count < maxRows && await rdr.ReadAsync(ct))
-            {
-                var row = new Dictionary<string, object?>(columnCount);
-                for (int i = 0; i < columnCount; i++)
-                    row[columnNames[i]] = rdr.IsDBNull(i) ? null : rdr.GetValue(i);
-                rows.Add(row);
-            }
-
-            var truncated = rows.Count == maxRows && !rdr.IsClosed && await rdr.ReadAsync(ct);
-
-            var sb = new StringBuilder();
-            sb.Append('[');
-            for (int r = 0; r < rows.Count; r++)
-            {
-                if (r > 0) sb.Append(',');
-                sb.Append('{');
-                int c = 0;
-                foreach (var (key, value) in rows[r])
-                {
-                    if (c++ > 0) sb.Append(',');
-                    sb.Append(JsonSerializer.Serialize(key));
-                    sb.Append(':');
-                    sb.Append(value is null ? "null" : JsonSerializer.Serialize(value));
-                }
-                sb.Append('}');
-            }
-            sb.Append(']');
-
-            if (truncated)
-                return $"{{\"rows\":{sb},\"truncated\":true,\"note\":\"Result set was capped at {maxRows} rows. Add LIMIT or more specific WHERE clauses.\"}}";
-
-            return rows.Count == 0 ? "[]" : sb.ToString();
+            return Json(await ReadOnlyQuery.RunAsync(sql, _schema, MaxRows, _timeout, ct));
         }
         catch (Exception ex)
         {
             return JsonSerializer.Serialize(new { error = ex.Message });
         }
+    }
+
+    /// <summary>
+    /// An array of one object per row. A name two columns share gets a number, rather than the second value taking the
+    /// first one's place. ⚠️ Cut by size as well as by rows: two hundred mail bodies are a book.
+    /// </summary>
+    private static string Json(QueryRows result)
+    {
+        var names = new string[result.Columns.Length];
+        for (var i = 0; i < names.Length; i++)
+        {
+            names[i] = result.Columns[i];
+            for (var n = 2; Array.IndexOf(names, names[i]) < i; n++) names[i] = $"{result.Columns[i]}_{n}";
+        }
+
+        var sb = new StringBuilder("[");
+        var written = 0;
+        foreach (var row in result.Rows)
+        {
+            if (sb.Length > MaxChars) break;
+            if (written++ > 0) sb.Append(',');
+            sb.Append('{');
+            for (var c = 0; c < row.Length; c++)
+            {
+                if (c > 0) sb.Append(',');
+                sb.Append(JsonSerializer.Serialize(names[c])).Append(':')
+                  .Append(row[c] is { } value ? JsonSerializer.Serialize(value) : "null");
+            }
+            sb.Append('}');
+        }
+        sb.Append(']');
+
+        return result.Truncated || written < result.Rows.Count
+            ? $"{{\"rows\":{sb},\"truncated\":true,\"note\":\"Result set was capped at {written} rows. Add LIMIT or more specific WHERE clauses.\"}}"
+            : sb.ToString();
     }
 }

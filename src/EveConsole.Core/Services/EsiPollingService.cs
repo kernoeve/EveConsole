@@ -469,7 +469,7 @@ public class EsiPollingService : ReactiveObject
         if (result.Success) Polled(ep.Key);
 
         if (!result.Success && result.StatusCode > 0)
-            _errorLogger.Log("EsiPollingService", $"{ep.Key}:{character.Id}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
+            _errorLogger.LogCall(_esi, "EsiPollingService", $"{ep.Key}:{character.Id}", result.StatusCode, result.NotSent,
                 $"HTTP {result.StatusCode}", result.ErrorMessage);
 
         if (result.Success && s_onlineOnlyEndpoints.Contains(ep.Key))
@@ -817,7 +817,7 @@ public class EsiPollingService : ReactiveObject
             if (result.Success) Polled(ep.Key);
 
             if (!result.Success && result.StatusCode > 0)
-                _errorLogger.Log("EsiPollingService", $"{ep.Key}:{corp.Id}", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
+                _errorLogger.LogCall(_esi, "EsiPollingService", $"{ep.Key}:{corp.Id}", result.StatusCode, result.NotSent,
                     $"HTTP {result.StatusCode}", result.ErrorMessage);
 
             // Self-heal: a role-denied 403 means the auth char can't reach this endpoint — record

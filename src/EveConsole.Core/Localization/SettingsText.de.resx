@@ -1714,6 +1714,12 @@
   <data name="TheErrorLogIsNote" xml:space="preserve">
     <value>Das Fehlerprotokoll dient zum Lesen der letzten Stunden, nicht zum Aufbewahren von Verlauf. Unbeaufsichtigt wächst es auf über hunderttausend Einträge, und dann sieht niemand mehr hinein. Es macht weniger als 1 % einer gemessenen 4-GB-Datenbank aus; diese Regel hält das Protokoll also lesbar, statt Platz zurückzugewinnen.</value>
   </data>
+  <data name="DebugLogging" xml:space="preserve">
+    <value>Debug-Protokollierung</value>
+  </data>
+  <data name="DebugLoggingNote" xml:space="preserve">
+    <value>Hält im Fehlerprotokoll zusätzlich fest, wann das Fenster nicht mehr reagiert hat und welche Arbeit langsam war. Gedacht für die Suche nach der Ursache, wenn die App langsam ist oder einfriert; sonst ausgeschaltet lassen. Gilt für diesen PC und sofort.</value>
+  </data>
   <data name="PurgeEntriesOlderThan" xml:space="preserve">
     <value>Einträge löschen, wenn älter als</value>
   </data>
@@ -3936,6 +3942,99 @@ Die Anwendung wird neu gestartet.</value>
   </data>
   <data name="TabConnector" xml:space="preserve">
     <value>Connectors</value>
+  </data>
+  <data name="TabMcp" xml:space="preserve">
+    <value>MCP-Server</value>
+  </data>
+  <data name="McpNote" xml:space="preserve">
+    <value>Damit kann ein KI-Programm auf diesem PC, zum Beispiel Claude Code, EVE Console nach deinen Daten fragen und Baukosten und Fittings berechnen lassen. Es nutzt das Model Context Protocol (MCP). Es gilt nur für diesen PC: Andere Rechner erreichen den Server nicht, und das Einschalten hier schaltet ihn nirgendwo sonst ein.</value>
+  </data>
+  <data name="McpReadsNote" xml:space="preserve">
+    <value>Ein zugelassenes Programm kann lesen, was auch der Agent in der App lesen kann, darunter deine Charaktere, Besitztümer, Geldbörsen und EVE-Mails, und gibt es an den KI-Dienst weiter, den es nutzt. Es kann nichts ändern und sieht nie Anmelde-Token, Passwörter, Webhook-Adressen, deine Konnektoren oder Nachrichten aus Jabber, Mumble und IRC.</value>
+  </data>
+  <data name="McpEnable" xml:space="preserve">
+    <value>MCP-Server auf diesem PC ausführen</value>
+  </data>
+  <data name="McpPort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="McpStateOff" xml:space="preserve">
+    <value>Aus.</value>
+  </data>
+  <data name="McpStateStarting" xml:space="preserve">
+    <value>Wird gestartet…</value>
+  </data>
+  <data name="McpStateRunning" xml:space="preserve">
+    <value>Läuft unter {0}</value>
+  </data>
+  <data name="McpStatePortTaken" xml:space="preserve">
+    <value>Port {0} wird auf diesem PC bereits verwendet, vielleicht von einer anderen EVE Console oder ihrem Hintergrunddienst. Jede Minute wird es erneut versucht.</value>
+  </data>
+  <data name="McpStateFailed" xml:space="preserve">
+    <value>Start fehlgeschlagen: {0}</value>
+  </data>
+  <data name="McpPortInvalid" xml:space="preserve">
+    <value>Der Port muss eine Zahl von 1024 bis 65535 sein.</value>
+  </data>
+  <data name="McpPrograms" xml:space="preserve">
+    <value>Zugelassene Programme</value>
+  </data>
+  <data name="McpNoPrograms" xml:space="preserve">
+    <value>Noch keine. Füge unten eines hinzu, um das Token zu erhalten, mit dem es sich verbindet.</value>
+  </data>
+  <data name="McpNameHint" xml:space="preserve">
+    <value>Ein Name für das Programm, zum Beispiel Claude Code auf diesem PC</value>
+  </data>
+  <data name="McpNameNeeded" xml:space="preserve">
+    <value>Gib dem Programm zuerst einen Namen.</value>
+  </data>
+  <data name="McpNameTaken" xml:space="preserve">
+    <value>Es gibt bereits ein Programm mit diesem Namen.</value>
+  </data>
+  <data name="McpLastUsed" xml:space="preserve">
+    <value>Zuletzt verwendet: {0}</value>
+  </data>
+  <data name="McpNeverUsed" xml:space="preserve">
+    <value>Hinzugefügt: {0}, noch nicht verwendet</value>
+  </data>
+  <data name="McpRemoveTitle" xml:space="preserve">
+    <value>Programm entfernen</value>
+  </data>
+  <data name="McpRemoveConfirm" xml:space="preserve">
+    <value>„{0}“ entfernen? Das Token funktioniert dann sofort nicht mehr.</value>
+  </data>
+  <data name="McpTokenTitle" xml:space="preserve">
+    <value>Token für {0}</value>
+  </data>
+  <data name="McpTokenNote" xml:space="preserve">
+    <value>Kopiere es jetzt: Es wird nur dieses eine Mal angezeigt. Wer es auf diesem PC hat, kann deine Daten lesen, also behandle es wie ein Passwort.</value>
+  </data>
+  <data name="McpSetupFor" xml:space="preserve">
+    <value>Einrichten für</value>
+  </data>
+  <data name="McpSetupCommand" xml:space="preserve">
+    <value>Führe diesen Befehl in einem Terminal aus. Wenn {0} geöffnet ist, starte es danach neu.</value>
+  </data>
+  <data name="McpSetupFile" xml:space="preserve">
+    <value>Füge dies in die Datei {0} ein und lege sie an, wenn es sie noch nicht gibt. Stehen dort schon andere Server, ergänze nur den Teil „eve-console“. Starte danach {1} neu.</value>
+  </data>
+  <data name="McpSetupInProgram" xml:space="preserve">
+    <value>Öffne in {0} die Serverliste über {1} und füge dies ein. Stehen dort schon andere Server, ergänze nur den Teil „eve-console“.</value>
+  </data>
+  <data name="McpSetupOther" xml:space="preserve">
+    <value>Das Programm muss MCP über HTTP unterstützen, auch Streamable HTTP genannt. Gib ihm diese Adresse und diesen Header, den es mit jeder Anfrage senden muss.</value>
+  </data>
+  <data name="McpSetupOtherProgram" xml:space="preserve">
+    <value>Ein anderes Programm</value>
+  </data>
+  <data name="McpCopyToken" xml:space="preserve">
+    <value>Token kopieren</value>
+  </data>
+  <data name="McpCopySetup" xml:space="preserve">
+    <value>Einrichtung kopieren</value>
+  </data>
+  <data name="McpCopied" xml:space="preserve">
+    <value>Kopiert.</value>
   </data>
   <data name="ConnectorTitle" xml:space="preserve">
     <value>Connectors</value>

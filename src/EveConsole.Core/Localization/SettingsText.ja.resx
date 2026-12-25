@@ -1714,6 +1714,12 @@
   <data name="TheErrorLogIsNote" xml:space="preserve">
     <value>エラーログは直近数時間の内容を読むためのもので、履歴を残すためのものではありません。放っておくと10万件を超えて増え、そうなると誰も見なくなります。測定した4 GBのデータベースの1%未満なので、このルールは容量を取り戻すためではなく、ログを読みやすく保つためのものです。</value>
   </data>
+  <data name="DebugLogging" xml:space="preserve">
+    <value>デバッグログ</value>
+  </data>
+  <data name="DebugLoggingNote" xml:space="preserve">
+    <value>ウィンドウが応答しなくなった時刻や、時間のかかった処理もエラーログに記録します。アプリが遅い、または固まる原因を調べるときに使い、それ以外はオフにしておいてください。この PC にすぐ適用されます。</value>
+  </data>
   <data name="PurgeEntriesOlderThan" xml:space="preserve">
     <value>次の日数より古いエントリを削除：</value>
   </data>
@@ -3933,6 +3939,99 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   </data>
   <data name="TabConnector" xml:space="preserve">
     <value>コネクター</value>
+  </data>
+  <data name="TabMcp" xml:space="preserve">
+    <value>MCPサーバー</value>
+  </data>
+  <data name="McpNote" xml:space="preserve">
+    <value>このPC上のAIプログラム（Claude Codeなど）が、EVE Consoleにあなたのデータについて尋ねたり、製造や装備の計算をさせたりできるようにします。Model Context Protocol（MCP）を使います。このPC専用です。ほかのマシンからは接続できず、ここで有効にしてもほかの場所では有効になりません。</value>
+  </data>
+  <data name="McpReadsNote" xml:space="preserve">
+    <value>許可したプログラムは、アプリ内エージェントと同じ範囲（キャラクター、資産、ウォレット、ゲーム内メールなど）を読み取り、そのプログラムが使うAIサービスに渡します。変更は一切できません。サインイン用トークン、パスワード、Webhookのアドレス、コネクター、Jabber・Mumble・IRCのメッセージが見えることはありません。</value>
+  </data>
+  <data name="McpEnable" xml:space="preserve">
+    <value>このPCでMCPサーバーを動かす</value>
+  </data>
+  <data name="McpPort" xml:space="preserve">
+    <value>ポート</value>
+  </data>
+  <data name="McpStateOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="McpStateStarting" xml:space="preserve">
+    <value>起動しています…</value>
+  </data>
+  <data name="McpStateRunning" xml:space="preserve">
+    <value>{0} で動作中</value>
+  </data>
+  <data name="McpStatePortTaken" xml:space="preserve">
+    <value>ポート {0} はこのPCですでに使われています。別のEVE Consoleか、そのバックグラウンドサービスかもしれません。1分ごとに再試行します。</value>
+  </data>
+  <data name="McpStateFailed" xml:space="preserve">
+    <value>起動できませんでした: {0}</value>
+  </data>
+  <data name="McpPortInvalid" xml:space="preserve">
+    <value>ポートは1024から65535までの数字にしてください。</value>
+  </data>
+  <data name="McpPrograms" xml:space="preserve">
+    <value>接続を許可したプログラム</value>
+  </data>
+  <data name="McpNoPrograms" xml:space="preserve">
+    <value>まだありません。下で追加すると、接続に使うトークンが表示されます。</value>
+  </data>
+  <data name="McpNameHint" xml:space="preserve">
+    <value>プログラムの名前（例: このPCのClaude Code）</value>
+  </data>
+  <data name="McpNameNeeded" xml:space="preserve">
+    <value>先にプログラムの名前を入力してください。</value>
+  </data>
+  <data name="McpNameTaken" xml:space="preserve">
+    <value>同じ名前のプログラムがすでにあります。</value>
+  </data>
+  <data name="McpLastUsed" xml:space="preserve">
+    <value>最終使用: {0}</value>
+  </data>
+  <data name="McpNeverUsed" xml:space="preserve">
+    <value>追加: {0}（未使用）</value>
+  </data>
+  <data name="McpRemoveTitle" xml:space="preserve">
+    <value>プログラムを削除</value>
+  </data>
+  <data name="McpRemoveConfirm" xml:space="preserve">
+    <value>「{0}」を削除しますか？ トークンはすぐに使えなくなります。</value>
+  </data>
+  <data name="McpTokenTitle" xml:space="preserve">
+    <value>{0} のトークン</value>
+  </data>
+  <data name="McpTokenNote" xml:space="preserve">
+    <value>今コピーしてください。表示されるのは今回だけです。このPCでトークンを持つ人は誰でもあなたのデータを読めるので、パスワードと同じように扱ってください。</value>
+  </data>
+  <data name="McpSetupFor" xml:space="preserve">
+    <value>設定するプログラム</value>
+  </data>
+  <data name="McpSetupCommand" xml:space="preserve">
+    <value>ターミナルでこのコマンドを実行してください。{0}が開いている場合は、その後で再起動してください。</value>
+  </data>
+  <data name="McpSetupFile" xml:space="preserve">
+    <value>ファイル{0}にこれを入れてください。ファイルがなければ作成してください。すでにほかのサーバーがある場合は、「eve-console」の部分だけを追加してください。その後、{1}を再起動してください。</value>
+  </data>
+  <data name="McpSetupInProgram" xml:space="preserve">
+    <value>{0}で{1}からサーバー一覧を開き、これを入れてください。すでにほかのサーバーがある場合は、「eve-console」の部分だけを追加してください。</value>
+  </data>
+  <data name="McpSetupOther" xml:space="preserve">
+    <value>プログラムがHTTP経由のMCP（Streamable HTTPとも呼ばれます）に対応している必要があります。このアドレスと、すべてのリクエストで送るこのヘッダーを設定してください。</value>
+  </data>
+  <data name="McpSetupOtherProgram" xml:space="preserve">
+    <value>ほかのプログラム</value>
+  </data>
+  <data name="McpCopyToken" xml:space="preserve">
+    <value>トークンをコピー</value>
+  </data>
+  <data name="McpCopySetup" xml:space="preserve">
+    <value>設定をコピー</value>
+  </data>
+  <data name="McpCopied" xml:space="preserve">
+    <value>コピーしました。</value>
   </data>
   <data name="ConnectorTitle" xml:space="preserve">
     <value>コネクター</value>

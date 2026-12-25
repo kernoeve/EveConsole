@@ -130,8 +130,22 @@ public partial class EsiClient
     public bool ServerOffline
     {
         get => _serverOffline;
-        set => _serverOffline = value;
+        set
+        {
+            if (value || _serverOffline) Interlocked.Exchange(ref _lastOfflineTicks, AppClock.UtcNow.UtcTicks);
+            _serverOffline = value;
+        }
     }
+
+    private long _lastOfflineTicks;   // when Tranquility was last known to be down; 0 = never
+
+    // The gateway goes on refusing calls here and there for a while after the server is back.
+    private static readonly TimeSpan DowntimeTail = TimeSpan.FromMinutes(5);
+
+    /// <summary>Whether a call that failed at that time failed because Tranquility was down: it was
+    /// down then, went down since, or had only just come back.</summary>
+    internal bool WasDowntime(DateTimeOffset failedAt) =>
+        _serverOffline || failedAt.UtcTicks - Interlocked.Read(ref _lastOfflineTicks) < DowntimeTail.Ticks;
 
     private bool IsErrorLimited
     {

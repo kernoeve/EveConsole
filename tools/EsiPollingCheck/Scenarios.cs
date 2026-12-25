@@ -18,6 +18,7 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
     private readonly IDbContextFactory<AppDbContext> _db = App.Services.GetRequiredService<IDbContextFactory<AppDbContext>>();
     private readonly EsiPollingService _polling = App.Services.GetRequiredService<EsiPollingService>();
     private readonly EsiClient _esi = App.Services.GetRequiredService<EsiClient>();
+    private const int OldAlliance = 99_900_009;
     private int _errorsSeen;
 
     private long Alpha => world.Alpha.Id;
@@ -28,6 +29,7 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
     {
         // ── Sign in ──────────────────────────────────────────────────────────
         Check.Where = "sign-in";
+        EsiFailureLog.Hold = TimeSpan.FromSeconds(3);
         await MarkErrorsAsync();   // what start-up logged without a network is not this check's business
 
         // The first standings call for Alpha meets a server in trouble.
@@ -42,7 +44,15 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
         {
             await FakeSeed.MapAsync(db);
             await FakeSeed.OwnersAsync(db, world);
+
+            // Signed in before their corporation changed alliance: the old one on record, and its contacts.
+            await db.Characters.ExecuteUpdateAsync(s => s.SetProperty(c => c.AllianceId, OldAlliance));
+            db.EsiContacts.Add(new ContactEntry { OwnerId = OldAlliance, OwnerType = "alliance", ContactId = 1, ContactType = "alliance", Standing = 10 });
+            await db.SaveChangesAsync();
         }
+
+        // The first member to ask for the alliance's contacts is refused; the next one gets them.
+        web.Arm("alliances/{}/contacts", FakeWorld.AllianceId, () => FakeResponse.Error(403, "Forbidden"));
         FakeSeed.Register(_esi, world);
         var signedIn = DateTimeOffset.UtcNow;
         Console.WriteLine("signed in    Pilot Alpha, Pilot Bravo, Pilot Charlie (revoked), Made-Up Industries");
@@ -92,6 +102,7 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
         await Task.WhenAll(RetryAfter503Async(), NotModifiedAsync(), RateLimitedAsync(), TokensAsync());
         await ErrorLimitAsync();
         await LateWorkAsync();
+        await DowntimeAsync();
 
         Check.Where = "end";
         await ErrorLogAsync();
@@ -184,6 +195,11 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
 
         // The alliance's contacts, read through a member.
         Check.Equal(2, await db.EsiContacts.CountAsync(c => c.OwnerId == FakeWorld.AllianceId && c.OwnerType == "alliance"), "alliance contacts");
+        Check.Equal(0, await db.EsiContacts.CountAsync(c => c.OwnerId == OldAlliance), "contacts of the alliance the corporation left");
+        Check.Equal(0, await db.Characters.CountAsync(c => c.AllianceId == OldAlliance), "characters still on record in the alliance their corporation left");
+        var asked = web.Seen.Where(s => s.Route == "alliances/{}/contacts").Select(s => (s.Owner, s.Status)).ToList();
+        Check.That(asked is [(FakeWorld.AllianceId, 403), (FakeWorld.AllianceId, 200)], $"alliance contacts asked for: {string.Join(", ", asked)}; one refusal, then the next member");
+        Check.Equal(1, await db.AppErrors.CountAsync(e => e.Id > _errorsSeen && e.Context == $"alliance contacts for {FakeWorld.AllianceId}" && e.Severity == (int)LogSeverity.Warning), "the refusal said once, as a warning");
 
         // Where Alpha is: online, in space, in the fake hull.
         var status = await db.CharacterStatuses.AsNoTracking().FirstOrDefaultAsync(s => s.CharacterId == Alpha);
@@ -249,7 +265,7 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
         // Nothing was sent that the fake had to refuse for a reason the app could have known.
         foreach (var refused in web.Seen.Where(s => s.Status == 401).GroupBy(s => s.Route))
             Check.Fail($"{refused.Count()} request(s) to {refused.Key} were sent without a token the SSO issued (401)");
-        foreach (var wrong in web.Seen.Where(s => s.Status == 403 && s.Route is not ("characters/{}/medals" or "corporations/{}/medals")).GroupBy(s => s.Route))
+        foreach (var wrong in web.Seen.Where(s => s.Status == 403 && !s.Faulted && s.Route is not ("characters/{}/medals" or "corporations/{}/medals")).GroupBy(s => s.Route))
             Check.Fail($"{wrong.Count()} request(s) to {wrong.Key} were refused 403 (owner or scope)");
     }
 
@@ -422,6 +438,45 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
         Check.That(items, "Pilot Alpha's contract items were not fetched within 90 s");
     }
 
+    /// <summary>
+    /// Tranquility goes down while the projects are being read: the call that finds it gone, the ones
+    /// not sent after it and the poll they were part of leave nothing in the error log. A 503 that was
+    /// not downtime is still there.
+    /// </summary>
+    private async Task DowntimeAsync()
+    {
+        Check.Where = "downtime";
+        await using (var db = await _db.CreateDbContextAsync())
+            Check.Equal(1, await db.AppErrors.CountAsync(e => e.Id > _errorsSeen && e.Context == $"char.standings:{Alpha}"), "a 503 with the server up: errors logged");
+
+        // The list changed, so its three active projects are read again; the first meets the downtime.
+        var asked = web.Seen.Count(s => s.Route == "corporations/{}/projects/{}");
+        var record = await RecordAsync(Corp, "corporation", "corp.projects");
+        web.Arm("corporations/{}/projects", Corp, () => FakeResponse.Json(new
+        {
+            cursor = new { },
+            projects = world.Corp.Projects.Select(p => new { id = p.Id, name = p.Name, state = p.State, last_modified = p.LastModified }),
+        }));
+        var gone = web.Arm("corporations/{}/projects/{}", Corp, () =>
+        {
+            _esi.ServerOffline = true;
+            return FakeResponse.Error(504, "Timeout contacting tranquility");
+        });
+        _polling.ResetCallTime("corp.projects");
+        if (!Check.That(await Fired(gone, 40), "the corporation's project detail was not asked for within 40 s")) return;
+
+        await Task.Delay(EsiFailureLog.Hold + TimeSpan.FromSeconds(3));
+        Check.Equal(asked + 1, web.Seen.Count(s => s.Route == "corporations/{}/projects/{}"), "project details asked: the one that found the server gone");
+        Check.Equal(record?.LastCalledAt, (await RecordAsync(Corp, "corporation", "corp.projects"))?.LastCalledAt, "the projects poll cut short: when it was last called");
+        await using (var db = await _db.CreateDbContextAsync())
+        {
+            var logged = await db.AppErrors.Where(e => e.Id > _errorsSeen && (e.Message.Contains("HTTP 503 ") || e.Message.Contains("HTTP 504"))).Select(e => e.Context + ": " + e.Message).ToListAsync();
+            Check.That(logged.Count == 0, $"downtime logged as errors: {string.Join("; ", logged)}");
+        }
+        _esi.ServerOffline = false;
+        Console.WriteLine("downtime     nothing logged");
+    }
+
     // ── The error log ────────────────────────────────────────────────────────
 
     /// <summary>Skips what start-up logged, so the end of the run reads only what came after.</summary>
@@ -452,9 +507,6 @@ sealed class Scenarios(FakeWorld world, FakeWeb web)
             var text = $"{e.Source} / {e.Context}: {e.Message} {e.InnerMessage}";
             if (e.Severity != (int)LogSeverity.Error) { Check.Note($"logged ({(LogSeverity)e.Severity}): {Trim(text)}"); continue; }
 
-            // ⚠️ A slow moment of the UI thread on a busy CI runner is not polling's business; the UI
-            // check watches those.
-            if (e.Source is "UiStallMonitor" or "TimedMainThreadScheduler") { Check.Note($"logged, not this check's: {Trim(text)}"); continue; }
             if (text.Contains("127.0.0.1:9", StringComparison.Ordinal) || text.Contains("actively refused", StringComparison.OrdinalIgnoreCase)
                 || text.Contains("Connection refused", StringComparison.OrdinalIgnoreCase))
             { network++; continue; }

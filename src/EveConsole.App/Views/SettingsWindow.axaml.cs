@@ -4,6 +4,7 @@ using System.Linq;
 using System.Reactive.Disposables;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using EveConsole.ViewModels;
@@ -107,6 +108,18 @@ public partial class SettingsWindow : Window
                 return await dlg.ShowDialog<bool>(this);
             };
             _disposables.Add(Disposable.Create(() => connectorVm.ShowConfirmDialog = null));
+        }
+
+        if (vm.McpVm is { } mcpVm)
+        {
+            mcpVm.ShowConfirmDialog = async (title, message) => await new ConfirmDialog(message) { Title = title }.ShowDialog<bool>(this);
+            mcpVm.CopyText = async text => { if (Clipboard is { } clipboard) await clipboard.SetTextAsync(text); };
+            _disposables.Add(Disposable.Create(() =>
+            {
+                mcpVm.ShowConfirmDialog = null;
+                mcpVm.CopyText          = null;
+                mcpVm.ForgetToken();
+            }));
         }
 
         _ = vm.AlertsVm.LoadAsync();

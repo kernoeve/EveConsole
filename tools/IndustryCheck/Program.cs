@@ -40,6 +40,7 @@ try
     await FulfilmentChecks.RunAsync(NewWorld);
     await ParkCompareChecks.RunAsync(NewWorld);
     await PostingPlacesChecks.RunAsync(NewWorld);
+    await AgentToolChecks.RunAsync(NewWorld);
 }
 catch (Exception ex)
 {

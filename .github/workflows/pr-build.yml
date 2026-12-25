@@ -307,6 +307,13 @@ jobs:
         if: matrix.part == 'agent'
         run: dotnet run --project tools/AgentCheck/AgentCheck.csproj -c Release
 
+      # ⚠️ Can a program outside the app only read, and only what it should? A query that quietly returned a sign-in
+      # token would look like a good answer. The real server on a real port, asked by the MCP project's own client:
+      # who gets in, what the tools answer, every call on record, and what the database refuses however it is put.
+      - name: MCP check
+        if: matrix.part == 'agent'
+        run: dotnet run --project tools/McpCheck/McpCheck.csproj -c Release
+
       - name: Store check
         if: matrix.part == 'agent'
         run: dotnet run --project tools/StoreCheck/StoreCheck.csproj -c Release
@@ -491,6 +498,14 @@ jobs:
         env:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
         run: dotnet run --project tools/LinkedCharactersCheck/LinkedCharactersCheck.csproj -c Release -- --require-pg
+
+      # The MCP check on SQLite and PostgreSQL. The two are held to reading by quite different means: SQLite asks about
+      # every table and column as it compiles, PostgreSQL's plan is read before it runs. In a database of its own.
+      - name: MCP check on Linux and PostgreSQL
+        if: matrix.part == 'build'
+        env:
+          EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
+        run: dotnet run --project tools/McpCheck/McpCheck.csproj -c Release -- --require-pg
 
       # The worker has just built the whole schema in an empty database, and that database is
       # still running — the one place in CI with every table PostgreSQL will see. So PgSqlCheck

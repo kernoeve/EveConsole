@@ -478,13 +478,6 @@ static class AppLog
     }
 
     /// <summary>
-    /// The UI-stall monitor's reports, and the timed scheduler's: how long the UI thread was held, which on a cold headless
-    /// start (everything compiled on first use) or a busy CI runner says more about the machine
-    /// than the app. Counted, not failed; a real hang still fails the wait that it holds up.
-    /// </summary>
-    public static bool IsTiming(AppErrorEntry e) => e.Source is "UiStallMonitor" or "TimedMainThreadScheduler";
-
-    /// <summary>
     /// Errors the made-up world is built to cause (OnData.cs adds them once it signs in): a pilot
     /// whose sign-in the SSO revoked, an endpoint a sign-in has no scope for. Each with the name
     /// it is counted under; the app saying so is it working.
@@ -492,15 +485,15 @@ static class AppLog
     public static readonly List<(string What, Func<AppErrorEntry, bool> Is)> ByDesign = [];
 
     /// <summary>Fails the check for each error (not warning or note) logged since the last read, and for
-    /// anything that went unhandled; network refusals and stall timings are only counted.</summary>
+    /// anything that went unhandled; network refusals are only counted.</summary>
     public static async Task ExpectNoneAsync(string during)
     {
         foreach (var e in await NewAsync())
         {
             if (e.Severity != (int)LogSeverity.Error) { Check.Note($"logged during {during}: {Describe(e)}"); continue; }
-            if (IsNetwork(e) || IsTiming(e))
+            if (IsNetwork(e))
             {
-                var key = IsTiming(e) ? "UI stall reports (timing)" : $"network refused: {e.Source}";
+                var key = $"network refused: {e.Source}";
                 Tolerated[key] = Tolerated.GetValueOrDefault(key) + 1;
                 continue;
             }

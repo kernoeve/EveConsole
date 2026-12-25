@@ -151,6 +151,18 @@ public class RetentionSectionVm : ReactiveObject
 /// </summary>
 public class DataRetentionSettingsViewModel : ReactiveObject
 {
+    /// <summary>Whether this machine also records how it is doing in the error log. In force as it is ticked.</summary>
+    public bool DebugLogging
+    {
+        get => PerfDiagnostics.DebugLogging;
+        set
+        {
+            if (value == PerfDiagnostics.DebugLogging) return;
+            PerfDiagnostics.ChooseDebugLogging(value);
+            this.RaisePropertyChanged();
+        }
+    }
+
     public DataRetentionSettingsViewModel(DataRetentionService retention)
     {
         ErrorLog = new RetentionSectionVm(

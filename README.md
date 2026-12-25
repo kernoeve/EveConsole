@@ -155,7 +155,7 @@ Keep in mind this application is still very green.  You are free to play around 
 - Build costs price blueprint copies off actual contracts (per run and by ME), and take the cheaper of building or buying each component
 - Tranquility status sits in the header, and ESI polling pauses on its own while the server is down
 - Database tab reports the size of every table, and can shrink, move or rename the database
-- Data retention rules for the error log, killmails (your own characters' and corporations' kept on a separate window from everyone else's), price history, game logs, chat logs, intel history, and Jabber, Mumble and IRC messages (direct and group apart, never the unread ones), swept in the background at least daily
+- Data retention rules for the error log, killmails (your own characters' and corporations' kept on a separate window from everyone else's), price history, game logs, chat logs, intel history, and Jabber, Mumble and IRC messages (direct and group apart, never the unread ones), swept in the background at least daily; the error log holds errors, with debug logging a switch of its own
 - Optional zKillboard supplement.  ESI only hands you a killmail if you were the victim or got the final blow, so fleet participation is otherwise invisible
 - Runs on SQLite by default, or PostgreSQL if you point it at a server.  On PostgreSQL as many people as you like can run a client against the same data, on as many machines as you like -- one desktop app per user on each machine, and starting it again brings the open one forward
 - Exactly one client does the background work at a time.  It takes the job on a lease, and if you close it another one picks it up within a tick -- nothing is polled twice and nothing stops.  A client can be told never to take it, and the Jabber and IRC connections and intel parsing run with it too
@@ -247,6 +247,7 @@ Keep in mind this application is still very green.  You are free to play around 
 - Optional text-to-speech (Piper or Kokoro locally -- Piper is not available on macOS -- your own speech server, OpenAI or ElevenLabs) and speech-to-text (local Whisper or OpenAI) with a push-to-talk key, for hands-free interaction
 - Customizable name and voices
 - AI Usage - What the agent has cost you, call by call
+- MCP server - Let an AI program on the same PC, such as Claude Code, Cursor, GitHub Copilot, Codex or LM Studio, ask your data its own questions and have it work out builds and fits.  It reads and changes nothing, each program has its own token, and it is off until you turn it on under Settings → MCP Server
 
 ---
 

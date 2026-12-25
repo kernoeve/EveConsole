@@ -83,13 +83,14 @@ why; it is one click at the other end.
 
 ## How the code is laid out
 
-The source is in `src/`, one program in four projects:
+The source is in `src/`, one program in five projects:
 
 | Project | What is in it | It may use |
 | --- | --- | --- |
 | `EveConsole.Core` | Game data, the database and its migrations, ESI, every service, the interface text | nothing of ours |
 | `EveConsole.Agent` | The in-app AI agent, its providers and tools, speaking and listening | Core |
-| `EveConsole.Worker` | The host: which services there are, and which work runs in the background | Core, Agent |
+| `EveConsole.Mcp` | The MCP server, which AI programs outside the app ask: read-only, on this machine only | Core |
+| `EveConsole.Worker` | The host: which services there are, and which work runs in the background | Core, Agent, Mcp |
 | `EveConsole.App` | The screens (Avalonia), and the program itself, `EveConsole` | all of them |
 
 Only the app knows Avalonia, so a service that reaches for a window does not build. The namespaces

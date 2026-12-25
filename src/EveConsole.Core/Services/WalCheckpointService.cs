@@ -108,7 +108,7 @@ public class WalCheckpointService(IDbContextFactory<AppDbContext> dbFactory, App
             StatusText = $"WAL checkpoint: log {LastWalMb} MB";
 
             if (took >= SlowCheckpointMs)
-                errorLogger.Log(nameof(WalCheckpointService), "slow checkpoint", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
+                errorLogger.Debug(nameof(WalCheckpointService), "slow checkpoint",
                     $"A passive checkpoint took {took / 1000.0:N1}s with the log at {before} MB.");
 
             // ⚠️ Reported here rather than at commit, because the case that matters is the one

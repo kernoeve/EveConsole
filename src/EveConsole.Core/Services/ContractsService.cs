@@ -564,8 +564,8 @@ public class ContractsService : ReactiveObject
         // Never sent — the owner is stood down, or ESI is paused — so nothing to report;
         // the contract stays pending for the next sweep.
         if (r.NotSent) return (false, r.Status);
-        _errorLogger.Log("ContractsService", // NOSONAR - fire-and-forget by design: a log write never holds up the caller, nor waits on a lock its own transaction holds
-            $"items contract={contractId} owner={ownerType}", $"HTTP {r.Status}: {r.Error}");
+        _errorLogger.LogCall(_esi, "ContractsService",
+            $"items contract={contractId} owner={ownerType}", r.Status, r.NotSent, $"HTTP {r.Status}: {r.Error}");
         return (false, r.Status);
     }
 

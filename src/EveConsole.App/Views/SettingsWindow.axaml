@@ -3593,6 +3593,85 @@
     </ScrollViewer>
   </TabItem>
 
+  <!-- ── MCP server ────────────────────────────────────────────────────── -->
+  <TabItem Header="{x:Static loc:SettingsText.TabMcp}" IsVisible="{Binding McpVm, Converter={x:Static ObjectConverters.IsNotNull}}">
+    <ScrollViewer>
+      <StackPanel Spacing="16" Margin="24 16" x:DataType="vm:McpSettingsViewModel" DataContext="{Binding McpVm}">
+
+        <TextBlock Text="{x:Static loc:SettingsText.TabMcp}"
+                   FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="12"
+                   Text="{x:Static loc:SettingsText.McpNote}" />
+        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="12"
+                   Text="{x:Static loc:SettingsText.McpReadsNote}" />
+
+        <StackPanel Spacing="8">
+          <CheckBox Name="McpEnabled" IsChecked="{Binding Enabled}" Content="{x:Static loc:SettingsText.McpEnable}" FontSize="12" />
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <TextBlock Text="{x:Static loc:SettingsText.McpPort}" FontSize="12" VerticalAlignment="Center" />
+            <TextBox Name="McpPort" Text="{Binding PortText, UpdateSourceTrigger=LostFocus}" Width="90" FontSize="12" MaxLength="5" />
+          </StackPanel>
+          <TextBlock Name="McpStatus" Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+        </StackPanel>
+
+        <!-- The programs let in -->
+        <Border BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="4">
+          <StackPanel>
+            <Border Background="{DynamicResource SurfaceHeaderBrush}" CornerRadius="4 4 0 0" Padding="10 6">
+              <TextBlock Text="{x:Static loc:SettingsText.McpPrograms}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+            </Border>
+            <TextBlock Text="{x:Static loc:SettingsText.McpNoPrograms}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}"
+                       Margin="10 8" TextWrapping="Wrap" IsVisible="{Binding !HasPrograms}" />
+            <ItemsControl Name="McpPrograms" ItemsSource="{Binding Programs}">
+              <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:McpProgramVm">
+                  <Grid ColumnDefinitions="*,Auto" Margin="10 6">
+                    <StackPanel Spacing="1">
+                      <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Used}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                    </StackPanel>
+                    <Button Grid.Column="1" Content="{x:Static loc:SettingsText.Remove}" FontSize="11" Padding="10 3" VerticalAlignment="Center"
+                            Command="{Binding $parent[ItemsControl].((vm:McpSettingsViewModel)DataContext).RemoveCommand}"
+                            CommandParameter="{Binding}"
+                            Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}"
+                            BorderBrush="{DynamicResource BadSurfaceBrush}" BorderThickness="1" />
+                  </Grid>
+                </DataTemplate>
+              </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Grid ColumnDefinitions="*,Auto" Margin="10 6 10 10">
+              <TextBox Name="McpNewName" Text="{Binding NewName}" PlaceholderText="{x:Static loc:SettingsText.McpNameHint}" FontSize="12" MaxLength="60" />
+              <Button Name="McpAdd" Grid.Column="1" Content="{x:Static loc:SettingsText.Add}" Command="{Binding AddCommand}" Padding="14 4" Margin="8 0 0 0" />
+            </Grid>
+          </StackPanel>
+        </Border>
+
+        <!-- The token just made -->
+        <Border BorderBrush="{DynamicResource WarnBrush}" BorderThickness="1" CornerRadius="4" Padding="10 8" IsVisible="{Binding HasToken}">
+          <StackPanel Spacing="8">
+            <TextBlock Text="{Binding TokenTitle}" FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}" />
+            <TextBlock Text="{x:Static loc:SettingsText.McpTokenNote}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+            <TextBox Name="McpToken" Text="{Binding Token, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas,monospace" FontSize="12" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{x:Static loc:SettingsText.McpSetupFor}" FontSize="12" VerticalAlignment="Center" />
+              <ComboBox Name="McpSetups" ItemsSource="{Binding Setups}" SelectedItem="{Binding Setup}"
+                        DisplayMemberBinding="{Binding Name, DataType=vm:McpSetupVm}" FontSize="12" MinWidth="220" />
+            </StackPanel>
+            <TextBlock Name="McpSetupNote" Text="{Binding SetupNote}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+            <TextBox Name="McpSetupText" Text="{Binding SetupText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" FontFamily="Consolas,monospace" FontSize="12" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <Button Content="{x:Static loc:SettingsText.McpCopyToken}"   Command="{Binding CopyTokenCommand}"   Padding="14 4" />
+              <Button Content="{x:Static loc:SettingsText.McpCopySetup}"   Command="{Binding CopySetupCommand}"   Padding="14 4" />
+            </StackPanel>
+          </StackPanel>
+        </Border>
+
+        <TextBlock Name="McpMessage" Text="{Binding Message}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"
+                   IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+      </StackPanel>
+    </ScrollViewer>
+  </TabItem>
+
   <!-- ── Alerts ────────────────────────────────────────────────────────── -->
   <TabItem Header="{x:Static loc:SettingsText.TabAlerts}">
     <ScrollViewer>
@@ -4329,12 +4408,19 @@
                      Text="{x:Static loc:SettingsText.RetentionIntroNote}" />
 
           <Border BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="4">
-            <StackPanel DataContext="{Binding ErrorLog}" x:DataType="vm:RetentionSectionVm">
+            <StackPanel>
               <Border Background="{DynamicResource SurfaceHeaderBrush}" CornerRadius="4 4 0 0" Padding="10 6">
                 <TextBlock Text="{x:Static loc:SettingsText.ErrorLog}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
               </Border>
 
-              <StackPanel Margin="12 10 12 12" Spacing="10">
+              <StackPanel Margin="12 10 12 0" Spacing="4">
+                <CheckBox IsChecked="{Binding DebugLogging}" Content="{x:Static loc:SettingsText.DebugLogging}"
+                          Foreground="{DynamicResource TextPrimaryBrush}" FontSize="12" />
+                <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"
+                           Text="{x:Static loc:SettingsText.DebugLoggingNote}" />
+              </StackPanel>
+
+              <StackPanel Margin="12 10 12 12" Spacing="10" DataContext="{Binding ErrorLog}" x:DataType="vm:RetentionSectionVm">
 
                 <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"
                            Text="{x:Static loc:SettingsText.TheErrorLogIsNote}" />

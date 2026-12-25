@@ -205,7 +205,7 @@ public class MarketPricingService
             var msg = ex.Message.Length > 200 ? ex.Message[..200] : ex.Message;
             config.LastStatus = msg;
             handle.Complete(false, 0, msg);
-            _errorLogger.Log("MarketPricingService", config.LocationName, ex);
+            _errorLogger.LogCall(_esiClient, "MarketPricingService", config.LocationName, ex);
         }
 
         db.MarketPricingConfigs.Update(config);
@@ -283,7 +283,7 @@ public class MarketPricingService
             $"markets/{config.LocationId}/orders/", ct);
 
         if (!result.IsSuccess)
-            throw new InvalidOperationException(string.Format(SettingsText.MarketEsiError, result.StatusCode, result.Error));
+            throw new EsiCallException(result.StatusCode, result.NotSent, string.Format(SettingsText.MarketEsiError, result.StatusCode, result.Error));
 
         var fetched = AppClock.UtcNow;
         var orders  = result.Data ?? [];
@@ -334,7 +334,7 @@ public class MarketPricingService
             ct);
 
         if (!result.IsSuccess)
-            throw new InvalidOperationException(string.Format(SettingsText.MarketEsiError, result.StatusCode, result.Error));
+            throw new EsiCallException(result.StatusCode, result.NotSent, string.Format(SettingsText.MarketEsiError, result.StatusCode, result.Error));
 
         var fetched = AppClock.UtcNow;
         var orders  = result.Data ?? [];

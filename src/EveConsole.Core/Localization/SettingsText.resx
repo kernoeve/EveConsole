@@ -2262,6 +2262,14 @@
     <value>The error log is for reading the last few hours, not for keeping history. Left unattended it grows past a hundred thousand entries, at which point nobody looks at it. Under 1% of a measured 4 GB database, so this keeps the log readable rather than reclaiming space.</value>
     <comment>Note in SettingsWindow.</comment>
   </data>
+  <data name="DebugLogging" xml:space="preserve">
+    <value>Debug logging</value>
+    <comment>Checkbox in the Error Log card of SettingsWindow.</comment>
+  </data>
+  <data name="DebugLoggingNote" xml:space="preserve">
+    <value>Also notes in the error log when the window stopped responding and which work was slow. For looking into a slow or freezing app; leave it off otherwise. Applies to this PC, at once.</value>
+    <comment>Note under the Debug logging checkbox in SettingsWindow.</comment>
+  </data>
   <data name="PurgeEntriesOlderThan" xml:space="preserve">
     <value>Purge entries older than</value>
     <comment>Button or option in SettingsWindow.</comment>
@@ -5181,6 +5189,130 @@ The application will restart.</value>
   <data name="TabConnector" xml:space="preserve">
     <value>Connectors</value>
     <comment>Settings window, tab header for the connector settings.</comment>
+  </data>
+  <data name="TabMcp" xml:space="preserve">
+    <value>MCP Server</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpNote" xml:space="preserve">
+    <value>Lets an AI program on this PC, such as Claude Code, ask EVE Console about your data and have it work out builds and fits. It uses the Model Context Protocol (MCP). It is for this PC only: other machines cannot reach it, and turning it on here does not turn it on anywhere else.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpReadsNote" xml:space="preserve">
+    <value>A program you let in can read what the in-app agent can, including your characters, assets, wallets and in-game mail, and passes it to the AI service it uses. It cannot change anything, and it never sees sign-in tokens, passwords, webhook addresses, your connectors, or Jabber, Mumble and IRC messages.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpEnable" xml:space="preserve">
+    <value>Run the MCP server on this PC</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpPort" xml:space="preserve">
+    <value>Port</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpStateOff" xml:space="preserve">
+    <value>Off.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpStateStarting" xml:space="preserve">
+    <value>Starting…</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpStateRunning" xml:space="preserve">
+    <value>Running at {0}</value>
+    <comment>Settings, MCP Server tab. {0} is the address.</comment>
+  </data>
+  <data name="McpStatePortTaken" xml:space="preserve">
+    <value>Port {0} is already in use on this PC, perhaps by another EVE Console or its background service. Trying again every minute.</value>
+    <comment>Settings, MCP Server tab. {0} is the port.</comment>
+  </data>
+  <data name="McpStateFailed" xml:space="preserve">
+    <value>Could not start: {0}</value>
+    <comment>Settings, MCP Server tab. {0} is the system's own message.</comment>
+  </data>
+  <data name="McpPortInvalid" xml:space="preserve">
+    <value>The port has to be a number from 1024 to 65535.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpPrograms" xml:space="preserve">
+    <value>Programs allowed to connect</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpNoPrograms" xml:space="preserve">
+    <value>None yet. Add one below to get the token it connects with.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpNameHint" xml:space="preserve">
+    <value>A name for the program, for example Claude Code on this PC</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpNameNeeded" xml:space="preserve">
+    <value>Give the program a name first.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpNameTaken" xml:space="preserve">
+    <value>There is already a program with that name.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpLastUsed" xml:space="preserve">
+    <value>Last used {0}</value>
+    <comment>Settings, MCP Server tab. {0} is a date and time.</comment>
+  </data>
+  <data name="McpNeverUsed" xml:space="preserve">
+    <value>Added {0}, not used yet</value>
+    <comment>Settings, MCP Server tab. {0} is a date and time.</comment>
+  </data>
+  <data name="McpRemoveTitle" xml:space="preserve">
+    <value>Remove program</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpRemoveConfirm" xml:space="preserve">
+    <value>Remove “{0}”? Its token stops working at once.</value>
+    <comment>Settings, MCP Server tab. {0} is the name the user gave the program.</comment>
+  </data>
+  <data name="McpTokenTitle" xml:space="preserve">
+    <value>Token for {0}</value>
+    <comment>Settings, MCP Server tab. {0} is the name the user gave the program.</comment>
+  </data>
+  <data name="McpTokenNote" xml:space="preserve">
+    <value>Copy it now: it is shown only this once. Anyone on this PC who has it can read your data, so keep it as you would a password.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpSetupFor" xml:space="preserve">
+    <value>Set up for</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpSetupCommand" xml:space="preserve">
+    <value>Run this command in a terminal. If {0} is open, restart it afterwards.</value>
+    <comment>Settings, MCP Server tab. {0} is the program.</comment>
+  </data>
+  <data name="McpSetupFile" xml:space="preserve">
+    <value>Put this in the file {0}, and make the file if there is none. If it already lists other servers, add only the “eve-console” part to them. Then restart {1}.</value>
+    <comment>Settings, MCP Server tab. {0} is the file's path, {1} the program.</comment>
+  </data>
+  <data name="McpSetupInProgram" xml:space="preserve">
+    <value>In {0}, open the server list with {1} and put this in it. If it already lists other servers, add only the “eve-console” part to them.</value>
+    <comment>Settings, MCP Server tab. {0} is the program, {1} the names of its own menus.</comment>
+  </data>
+  <data name="McpSetupOther" xml:space="preserve">
+    <value>The program has to support MCP over HTTP, also called Streamable HTTP. Give it this address, and this header to send with every request.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpSetupOtherProgram" xml:space="preserve">
+    <value>Another program</value>
+    <comment>Settings, MCP Server tab. Last in the list of programs.</comment>
+  </data>
+  <data name="McpCopyToken" xml:space="preserve">
+    <value>Copy token</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpCopySetup" xml:space="preserve">
+    <value>Copy setup</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpCopied" xml:space="preserve">
+    <value>Copied.</value>
+    <comment>Settings, MCP Server tab.</comment>
   </data>
   <data name="ConnectorTitle" xml:space="preserve">
     <value>Connectors</value>

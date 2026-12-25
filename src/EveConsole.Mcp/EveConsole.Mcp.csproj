@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The MCP server: what an AI program outside the app may ask it, over HTTP on this machine. -->
+  <ItemGroup>
+    <ProjectReference Include="..\EveConsole.Core\EveConsole.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <PackageReference Include="ModelContextProtocol.AspNetCore" Version="2.5.0" />
+  </ItemGroup>
+</Project>

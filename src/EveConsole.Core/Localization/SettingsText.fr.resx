@@ -1714,6 +1714,12 @@
   <data name="TheErrorLogIsNote" xml:space="preserve">
     <value>Le journal des erreurs sert à lire les dernières heures, pas à conserver un historique. Laissé à lui-même, il dépasse les cent mille entrées, et plus personne ne le consulte. Il représente moins de 1 % d'une base de données mesurée à 4 Go : cette règle garde donc le journal lisible plutôt qu'elle ne libère de l'espace.</value>
   </data>
+  <data name="DebugLogging" xml:space="preserve">
+    <value>Journalisation de débogage</value>
+  </data>
+  <data name="DebugLoggingNote" xml:space="preserve">
+    <value>Note aussi dans le journal des erreurs quand la fenêtre a cessé de répondre et quel travail a été lent. Utile pour comprendre pourquoi l’application est lente ou se fige ; sinon, laissez cette option désactivée. S’applique à ce PC, immédiatement.</value>
+  </data>
   <data name="PurgeEntriesOlderThan" xml:space="preserve">
     <value>Purger les entrées de plus de</value>
   </data>
@@ -3936,6 +3942,99 @@ L'application va redémarrer.</value>
   </data>
   <data name="TabConnector" xml:space="preserve">
     <value>Connecteurs</value>
+  </data>
+  <data name="TabMcp" xml:space="preserve">
+    <value>Serveur MCP</value>
+  </data>
+  <data name="McpNote" xml:space="preserve">
+    <value>Permet à un programme d’IA sur ce PC, comme Claude Code, d’interroger EVE Console sur vos données et de lui faire calculer des productions et des équipements. Il utilise le Model Context Protocol (MCP). Il ne concerne que ce PC : les autres machines ne peuvent pas l’atteindre, et l’activer ici ne l’active nulle part ailleurs.</value>
+  </data>
+  <data name="McpReadsNote" xml:space="preserve">
+    <value>Un programme autorisé peut lire ce que lit l’agent de l’application, y compris vos personnages, vos biens, vos portefeuilles et votre courrier en jeu, et le transmet au service d’IA qu’il utilise. Il ne peut rien modifier et ne voit jamais les jetons de connexion, les mots de passe, les adresses de webhook, vos connecteurs ni les messages Jabber, Mumble et IRC.</value>
+  </data>
+  <data name="McpEnable" xml:space="preserve">
+    <value>Exécuter le serveur MCP sur ce PC</value>
+  </data>
+  <data name="McpPort" xml:space="preserve">
+    <value>Port</value>
+  </data>
+  <data name="McpStateOff" xml:space="preserve">
+    <value>Désactivé.</value>
+  </data>
+  <data name="McpStateStarting" xml:space="preserve">
+    <value>Démarrage…</value>
+  </data>
+  <data name="McpStateRunning" xml:space="preserve">
+    <value>En service à l’adresse {0}</value>
+  </data>
+  <data name="McpStatePortTaken" xml:space="preserve">
+    <value>Le port {0} est déjà utilisé sur ce PC, peut-être par une autre EVE Console ou son service en arrière-plan. Nouvel essai toutes les minutes.</value>
+  </data>
+  <data name="McpStateFailed" xml:space="preserve">
+    <value>Démarrage impossible : {0}</value>
+  </data>
+  <data name="McpPortInvalid" xml:space="preserve">
+    <value>Le port doit être un nombre entre 1024 et 65535.</value>
+  </data>
+  <data name="McpPrograms" xml:space="preserve">
+    <value>Programmes autorisés</value>
+  </data>
+  <data name="McpNoPrograms" xml:space="preserve">
+    <value>Aucun pour l’instant. Ajoutez-en un ci-dessous pour obtenir le jeton avec lequel il se connecte.</value>
+  </data>
+  <data name="McpNameHint" xml:space="preserve">
+    <value>Un nom pour le programme, par exemple Claude Code sur ce PC</value>
+  </data>
+  <data name="McpNameNeeded" xml:space="preserve">
+    <value>Donnez d’abord un nom au programme.</value>
+  </data>
+  <data name="McpNameTaken" xml:space="preserve">
+    <value>Un programme porte déjà ce nom.</value>
+  </data>
+  <data name="McpLastUsed" xml:space="preserve">
+    <value>Dernière utilisation : {0}</value>
+  </data>
+  <data name="McpNeverUsed" xml:space="preserve">
+    <value>Ajouté : {0}, pas encore utilisé</value>
+  </data>
+  <data name="McpRemoveTitle" xml:space="preserve">
+    <value>Retirer le programme</value>
+  </data>
+  <data name="McpRemoveConfirm" xml:space="preserve">
+    <value>Retirer « {0} » ? Son jeton cessera aussitôt de fonctionner.</value>
+  </data>
+  <data name="McpTokenTitle" xml:space="preserve">
+    <value>Jeton pour {0}</value>
+  </data>
+  <data name="McpTokenNote" xml:space="preserve">
+    <value>Copiez-le maintenant : il n’est affiché que cette fois. Quiconque le possède sur ce PC peut lire vos données ; gardez-le comme un mot de passe.</value>
+  </data>
+  <data name="McpSetupFor" xml:space="preserve">
+    <value>Configurer pour</value>
+  </data>
+  <data name="McpSetupCommand" xml:space="preserve">
+    <value>Exécutez cette commande dans un terminal. Si {0} est ouvert, redémarrez-le ensuite.</value>
+  </data>
+  <data name="McpSetupFile" xml:space="preserve">
+    <value>Placez ceci dans le fichier {0}, et créez-le s’il n’existe pas. S’il contient déjà d’autres serveurs, ajoutez-y seulement la partie « eve-console ». Redémarrez ensuite {1}.</value>
+  </data>
+  <data name="McpSetupInProgram" xml:space="preserve">
+    <value>Dans {0}, ouvrez la liste des serveurs avec {1} et placez-y ceci. Si elle contient déjà d’autres serveurs, ajoutez-y seulement la partie « eve-console ».</value>
+  </data>
+  <data name="McpSetupOther" xml:space="preserve">
+    <value>Le programme doit prendre en charge MCP par HTTP, aussi appelé Streamable HTTP. Donnez-lui cette adresse et cet en-tête, à envoyer avec chaque requête.</value>
+  </data>
+  <data name="McpSetupOtherProgram" xml:space="preserve">
+    <value>Un autre programme</value>
+  </data>
+  <data name="McpCopyToken" xml:space="preserve">
+    <value>Copier le jeton</value>
+  </data>
+  <data name="McpCopySetup" xml:space="preserve">
+    <value>Copier la configuration</value>
+  </data>
+  <data name="McpCopied" xml:space="preserve">
+    <value>Copié.</value>
   </data>
   <data name="ConnectorTitle" xml:space="preserve">
     <value>Connecteurs</value>

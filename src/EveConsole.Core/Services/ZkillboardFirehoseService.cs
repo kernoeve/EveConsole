@@ -14,8 +14,9 @@ namespace EveConsole.Services;
 /// only mechanism that can satisfy "All kills" live, at the cost of pulling far more
 /// volume than the targeted per-character/corp poll. There is nothing to configure an
 /// interval for: the stream paces itself — one request at a time at the live edge, 7s
-/// after a 404 as zKillboard asks, batches only while catching up, and nothing at all
-/// while R2Z2 is refusing this machine (see the R2Z2 gate in ZkillboardApiClient).
+/// after a 404 as zKillboard asks and longer while it stays quiet, batches only while
+/// catching up, and nothing at all while R2Z2 is refusing this machine (see the R2Z2 gate
+/// in ZkillboardApiClient).
 ///
 /// Additive-only via ZkillboardKillImportService — every import checks for an existing
 /// row first.
@@ -42,12 +43,21 @@ public sealed class ZkillboardFirehoseService(
     private const int IdleTickSecs     = 15;   // how often we re-check Enabled/Scope while idle
     private const int LongestRetrySecs = 120;  // failures back off 7s, 14s, 28s … up to this
 
+    // R2Z2 promises to keep an entry for a day at least, and kept eight when it was measured.
+    private static readonly TimeSpan SurelyRetained = TimeSpan.FromHours(24);
+
     // A sequence that stays empty while the head moves well past it is a hole in the
     // stream, not the live edge. Without this the cursor would sit on it forever.
-    private const int StallsBeforeSkip = 5;
-    private const int HoleMargin       = 10;
+    //
+    // ⚠️ Not before it has been empty for five minutes, and see HeadInterval. Kills come every
+    // five or six seconds, and R2Z2 moves the head it publishes on only every 51 of them, so
+    // asked sooner it has nothing to say; and it blocks an IP that asks for it often.
+    private static readonly TimeSpan EmptyBeforeSkip = TimeSpan.FromMinutes(5);
+    private const int HoleMargin = 10;
+    private const int DayOfKills = 15_000;
 
-    private int  _consecutiveStalls;
+    private int             _emptyInARow;
+    private DateTimeOffset? _emptySince;
     private int  _failuresInARow;
     private bool _batching;      // behind the live edge: a batch at a time
     private int  _foundInARow;   // one at a time, and each found something
@@ -177,8 +187,9 @@ public sealed class ZkillboardFirehoseService(
             }
         }
 
-        _consecutiveStalls = 0;
-        _failuresInARow    = 0;
+        _emptyInARow    = 0;
+        _emptySince     = null;
+        _failuresInARow = 0;
 
         using (var scope = scopeFactory.CreateScope())
         {
@@ -222,23 +233,26 @@ public sealed class ZkillboardFirehoseService(
     }
 
     /// <summary>Nothing at the cursor: normally just the live edge, so back off and retry.
-    /// But if the stream head has moved well past this position and it is still empty
-    /// after several attempts, it is a hole rather than the edge — step over it, otherwise
-    /// the cursor parks there permanently and live capture silently stops.</summary>
+    /// But if the stream head has moved well past this position and it has been empty for
+    /// minutes, it is a hole rather than the edge — step over it, otherwise the cursor parks
+    /// there permanently and live capture silently stops.</summary>
     private async Task HandleNothingAtCursorAsync(long cursor, CancellationToken ct)
     {
         _failuresInARow = 0;
 
-        // Every StallsBeforeSkip-th empty pass asks where the head is — not every pass after it.
-        if (++_consecutiveStalls >= StallsBeforeSkip)
+        _emptySince ??= AppClock.UtcNow;
+        if (AppClock.UtcNow - _emptySince >= EmptyBeforeSkip)
         {
-            _consecutiveStalls = 0;
             var head = await api.GetSequenceAsync(ct);
             if (api.R2Z2PausedUntil is not null) return; // refused; waited out at the top of the next pass
 
             if (head is not null && head.Value > cursor + HoleMargin)
             {
-                _cursor = cursor + 1;
+                // More than a day behind, it is not one hole but a place R2Z2 no longer keeps.
+                var oldest = head.Value - cursor > DayOfKills ? await api.FindSequenceAtAsync(DateTimeOffset.UnixEpoch, ct) : null;
+                _cursor      = Math.Max(cursor + 1, oldest ?? 0);
+                _emptyInARow = 0;
+                _emptySince  = null;
                 StatusText = string.Format(DataText.ZkbFirehoseSkipped, cursor, head);
                 errorLogger.Log(nameof(ZkillboardFirehoseService), nameof(HandleNothingAtCursorAsync),
                     new InvalidOperationException($"sequence {cursor} stayed empty while head reached {head}; skipping"));
@@ -247,8 +261,24 @@ public sealed class ZkillboardFirehoseService(
         }
 
         StatusText = string.Format(DataText.ZkbFirehoseCaughtUp, cursor);
-        await Task.Delay(TimeSpan.FromSeconds(NoNewBackoffSecs), ct);
+        await Task.Delay(EmptyWait(++_emptyInARow), ct);
     }
+
+    /// <summary>
+    /// How long to wait after the n-th 404 in a row. zKillboard asks for six seconds, and for more
+    /// the longer it goes on: a stream quiet for minutes is a game that is down or asleep, and is
+    /// no less so for being asked every seven seconds.
+    /// </summary>
+    internal static TimeSpan EmptyWait(int inARow) => TimeSpan.FromSeconds(inARow switch
+    {
+        <= 3 => NoNewBackoffSecs,
+        4    => 10,
+        5    => 15,
+        6    => 20,
+        7    => 30,
+        8    => 45,
+        _    => 60,
+    });
 
     /// <summary>
     /// Where to (re)start the stream. The daily dumps import a whole day in about two
@@ -271,9 +301,18 @@ public sealed class ZkillboardFirehoseService(
 
         // First day the dumps have not accounted for. Null when no day has ever been
         // imported, in which case there is nothing to skip past.
-        if (settings.LastFullDay is { } lastFull)
+        var uncoveredFrom = settings.LastFullDay?.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
+
+        // The ordinary restart: read up to a while ago, and past what the dumps cover. Nothing to
+        // look up, so nothing asked: finding a place in the stream takes the head and some twenty
+        // probes, many of them 404s, and R2Z2 blocks an IP for too many of either.
+        if (resume is not null && settings.R2Z2SequenceSavedAt is { } savedAt
+            && AppClock.UtcNow - savedAt < SurelyRetained
+            && (uncoveredFrom is null || savedAt.UtcDateTime >= uncoveredFrom))
+            return resume;
+
+        if (uncoveredFrom is { } firstUncovered)
         {
-            var firstUncovered = lastFull.AddDays(1).ToDateTime(TimeOnly.MinValue, DateTimeKind.Utc);
             var seek = await api.FindSequenceAtAsync(new DateTimeOffset(firstUncovered), ct);
 
             if (seek is not null && (resume is null || seek.Value > resume.Value))

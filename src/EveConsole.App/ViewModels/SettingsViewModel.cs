@@ -21,6 +21,7 @@ public class SettingsViewModel : ReactiveObject
     public DiscordSettingsViewModel       DiscordVm       { get; }
     public OnlineServicesSettingsViewModel OnlineVm       { get; }
     public ConnectorSettingsViewModel?    ConnectorVm    { get; }
+    public McpSettingsViewModel?          McpVm          { get; }
     public GameLogSettingsViewModel       GameLogVm       { get; }
     public ChatLogSettingsViewModel       ChatLogVm       { get; }
     public ZkillboardSettingsViewModel    ZkbVm           { get; }
@@ -74,8 +75,10 @@ public class SettingsViewModel : ReactiveObject
         SpeechInputService?           speech  = null,
         GlobalHotkeyService?          hotkey  = null,
         IrcViewModel?                 ircVm   = null,
-        ConnectorSettingsViewModel?   connectorVm = null)
+        ConnectorSettingsViewModel?   connectorVm = null,
+        McpSettingsViewModel?         mcpVm   = null)
     {
+        McpVm          = mcpVm;
         ConnectorVm    = connectorVm;
         IrcVm          = ircVm;
         JabberVm       = jabberVm;

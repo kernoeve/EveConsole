@@ -92,16 +92,7 @@ public class IndustryAssignmentService(
         {
             if (AppClock.UtcNow - _membershipAsOf < MembershipRefresh) return;
             await using var db = await dbFactory.CreateDbContextAsync(ct);
-            var characters = await db.Characters.ToListAsync(ct);
-            if (characters.Count == 0) return;
-
-            var found = await esi.GetAffiliationsAsync([.. characters.Select(c => c.Id)], ct);
-            if (found.Count == 0) return;   // ESI not answering: try again next build
-
-            var corpOf = found.ToDictionary(f => f.CharacterId, f => f.CorporationId);
-            foreach (var c in characters)
-                if (corpOf.TryGetValue(c.Id, out var corp) && corp != c.CorporationId) c.CorporationId = (int)corp;
-            await db.SaveChangesAsync(ct);
+            if (!await Membership.UpdateAsync(db, esi, ct)) return;   // ESI not answering: try again next build
             _membershipAsOf = AppClock.UtcNow;
         }
         catch (OperationCanceledException) { throw; }

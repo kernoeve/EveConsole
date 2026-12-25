@@ -206,14 +206,23 @@ internal static class ZkbServiceChecks
         settings.Scope = ZkbScope.All;
         settings.LastFullDay = null;
         settings.SaveR2Z2Position(140);
-        var live = NewFirehose(w, backfill);
+        var headsBefore = ZkbChecks.HeadRequests();
+        var live = NewFirehose(w, backfill, new ZkillboardApiClient(w.Get<IHttpClientFactory>(), w.Get<AppErrorLogger>()));
         live.Start();
         var caughtUp = await Until(() => live.StatusText == string.Format(DataText.ZkbFirehoseCaughtUp, 150), 30);
         Check("stream: read up to the edge", caughtUp, live.StatusText);
-        await live.StopAsync();
         Equal("stream: nine kills this run", 9L, live.ImportedThisSession);
         Equal("stream: the place saved", 149L, settings.R2Z2LastSequence);
         Equal("stream: the kills stored", 9, await CountAsync(w, [.. Enumerable.Range(1141, 9)]));
+        Equal("stream: a place saved lately resumed, and the edge reached, without asking where the head is", 0, ZkbChecks.HeadRequests() - headsBefore);
+
+        // Empty for minutes, with the head well past it: a hole, asked about once and stepped over.
+        using (AppClock.Use(new ZkbChecks.Later(TimeSpan.FromMinutes(6))))
+            Check("stream: over the hole, and on to the head", await Until(() => settings.R2Z2LastSequence == 200, 30), $"{settings.R2Z2LastSequence}, {live.StatusText}");
+        await live.StopAsync();
+        Equal("stream: asked once where the head is", 1, ZkbChecks.HeadRequests() - headsBefore);
+        settings.SaveR2Z2Position(149);
+        settings.R2Z2SequenceSavedAt = new DateTimeOffset(2026, 12, 13, 12, 0, 0, TimeSpan.Zero);
 
         // A day the dumps cover already is not read again: from the first day they do not.
         settings.LastFullDay = new DateOnly(2026, 12, 13);
@@ -231,6 +240,7 @@ internal static class ZkbServiceChecks
         // A saved place from before what R2Z2 keeps: from the oldest it still has.
         settings.LastFullDay = null;
         settings.SaveR2Z2Position(5);
+        settings.R2Z2SequenceSavedAt = DateTimeOffset.UtcNow.AddDays(-9);
         var old = NewFirehose(w, backfill);
         old.Start();
         Check("stream: an expired place moved up to what is kept", await Until(() => settings.R2Z2LastSequence >= 40, 20), $"{settings.R2Z2LastSequence}");

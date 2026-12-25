@@ -13,6 +13,9 @@ namespace EveConsole.Models;
 /// </summary>
 public class AgentInteraction
 {
+    /// <summary>The <see cref="Provider"/> of a call made by a program outside, over MCP: no model of ours was asked, and none charged.</summary>
+    public const string OutsideProvider = "mcp";
+
     public long Id { get; set; }
 
     /// <summary>Groups the turns of one conversation, so a thread can be read back in order.</summary>
