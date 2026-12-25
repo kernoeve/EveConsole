@@ -5190,6 +5190,110 @@ The application will restart.</value>
     <value>Connectors</value>
     <comment>Settings window, tab header for the connector settings.</comment>
   </data>
+  <data name="TabMcp" xml:space="preserve">
+    <value>MCP Server</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpNote" xml:space="preserve">
+    <value>Lets an AI program on this PC, such as Claude Code, ask EVE Console about your data and have it work out builds and fits. It uses the Model Context Protocol (MCP). It is for this PC only: other machines cannot reach it, and turning it on here does not turn it on anywhere else.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpReadsNote" xml:space="preserve">
+    <value>A program you let in can read what the in-app agent can, including your characters, assets, wallets and in-game mail, and passes it to the AI service it uses. It cannot change anything, and it never sees sign-in tokens, passwords, webhook addresses, your connectors, or Jabber, Mumble and IRC messages.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpEnable" xml:space="preserve">
+    <value>Run the MCP server on this PC</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpPort" xml:space="preserve">
+    <value>Port</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpStateOff" xml:space="preserve">
+    <value>Off.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpStateStarting" xml:space="preserve">
+    <value>Starting…</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpStateRunning" xml:space="preserve">
+    <value>Running at {0}</value>
+    <comment>Settings, MCP Server tab. {0} is the address.</comment>
+  </data>
+  <data name="McpStatePortTaken" xml:space="preserve">
+    <value>Port {0} is already in use on this PC, perhaps by another EVE Console or its background service. Trying again every minute.</value>
+    <comment>Settings, MCP Server tab. {0} is the port.</comment>
+  </data>
+  <data name="McpStateFailed" xml:space="preserve">
+    <value>Could not start: {0}</value>
+    <comment>Settings, MCP Server tab. {0} is the system's own message.</comment>
+  </data>
+  <data name="McpPortInvalid" xml:space="preserve">
+    <value>The port has to be a number from 1024 to 65535.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpPrograms" xml:space="preserve">
+    <value>Programs allowed to connect</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpNoPrograms" xml:space="preserve">
+    <value>None yet. Add one below to get the token it connects with.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpNameHint" xml:space="preserve">
+    <value>A name for the program, for example Claude Code on this PC</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpNameNeeded" xml:space="preserve">
+    <value>Give the program a name first.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpNameTaken" xml:space="preserve">
+    <value>There is already a program with that name.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpLastUsed" xml:space="preserve">
+    <value>Last used {0}</value>
+    <comment>Settings, MCP Server tab. {0} is a date and time.</comment>
+  </data>
+  <data name="McpNeverUsed" xml:space="preserve">
+    <value>Added {0}, not used yet</value>
+    <comment>Settings, MCP Server tab. {0} is a date and time.</comment>
+  </data>
+  <data name="McpRemoveTitle" xml:space="preserve">
+    <value>Remove program</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpRemoveConfirm" xml:space="preserve">
+    <value>Remove “{0}”? Its token stops working at once.</value>
+    <comment>Settings, MCP Server tab. {0} is the name the user gave the program.</comment>
+  </data>
+  <data name="McpTokenTitle" xml:space="preserve">
+    <value>Token for {0}</value>
+    <comment>Settings, MCP Server tab. {0} is the name the user gave the program.</comment>
+  </data>
+  <data name="McpTokenNote" xml:space="preserve">
+    <value>Copy it now: it is shown only this once. Anyone on this PC who has it can read your data, so keep it as you would a password.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpCommandNote" xml:space="preserve">
+    <value>For Claude Code, run this command. Other programs need the address in it and the token, sent as the header “Authorization: Bearer” followed by the token.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpCopyToken" xml:space="preserve">
+    <value>Copy token</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpCopyCommand" xml:space="preserve">
+    <value>Copy command</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpCopied" xml:space="preserve">
+    <value>Copied.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
   <data name="ConnectorTitle" xml:space="preserve">
     <value>Connectors</value>
     <comment>Settings, Connector tab, section title.</comment>

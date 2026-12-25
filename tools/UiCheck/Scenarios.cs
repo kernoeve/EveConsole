@@ -32,6 +32,7 @@ static partial class Scenarios
         await Run("settings appearance", SettingsAppearance);
         await Run("theme editor", ThemeEditor);
         await Run("settings tabs", SettingsTabs);
+        await Run("settings mcp", SettingsMcp);
         await Run("settings voices", SettingsVoices);
         await Run("chat pictures", ChatPicturesShown);
         await Run("alarms add", AlarmsAdd);
@@ -227,6 +228,48 @@ static partial class Scenarios
             await AppLog.ExpectNoneAsync($"Settings tab '{header}'");
         }
         Check.Note($"{n} Settings tabs shown");
+        await CloseAsync(settings);
+    }
+
+    // ── Settings: the MCP server ─────────────────────────────────────────────
+    // Guards letting a program in: a name is asked for, its token is shown once and is gone when Settings
+    // is opened again, and taking the program off the list asks first. The server itself is McpCheck's.
+    private static async Task SettingsMcp()
+    {
+        var settings = await OpenSettingsAsync(SettingsText.TabMcp);
+        if (settings is null) return;
+        var vm = ((SettingsViewModel)settings.DataContext!).McpVm!;
+        var add = Ui.Named<Button>(settings, "McpAdd")!;
+
+        Check.That(!vm.Enabled && vm.Programs.Count == 0, "the MCP server is on, or lets somebody in, before anyone said so");
+        await Ui.Click(add, "Add, with no name");
+        Check.That(vm.Programs.Count == 0 && vm.Message == SettingsText.McpNameNeeded, "a program with no name was let in, or nothing was said");
+
+        await Ui.Type(Ui.Named<TextBox>(settings, "McpNewName")!, "Example program");
+        await Ui.Click(add, "Add");
+        await Ui.Expect(() => vm.HasToken, "no token was shown for the program added");
+        Check.That(vm.Programs.Count == 1 && vm.NewName.Length == 0, "the program added is not listed");
+        Check.That(Ui.Named<TextBox>(settings, "McpToken") is { IsEffectivelyVisible: true, Text.Length: > 60 }, "the new token is not on screen");
+        Ui.Shot(settings, "scenario-settings-mcp");
+
+        vm.PortText = "80";
+        Check.That(vm.Message == SettingsText.McpPortInvalid && vm.PortText != "80", "a port that cannot be used was taken");
+
+        await CloseAsync(settings);
+        settings = await OpenSettingsAsync(SettingsText.TabMcp);
+        if (settings is null) return;
+        vm = ((SettingsViewModel)settings.DataContext!).McpVm!;
+        await Ui.Expect(() => vm.Programs.Count == 1, "the program let in is not listed when Settings opens again");
+        Check.That(!vm.HasToken, "the token is still shown when Settings opens again");
+
+        vm.ShowConfirmDialog = (_, _) => Task.FromResult(false);
+        vm.RemoveCommand.Execute(vm.Programs[0]).Subscribe();
+        await Ui.Settle(200);
+        Check.That(vm.Programs.Count == 1, "answering No removed the program");
+        vm.ShowConfirmDialog = (_, _) => Task.FromResult(true);
+        vm.RemoveCommand.Execute(vm.Programs[0]).Subscribe();
+        await Ui.Expect(() => vm.Programs.Count == 0, "answering Yes left the program on the list");
+        await AppLog.ExpectNoneAsync("Settings, MCP Server");
         await CloseAsync(settings);
     }
 

@@ -3,6 +3,7 @@
     <Project Path="src/EveConsole.Agent/EveConsole.Agent.csproj" />
     <Project Path="src/EveConsole.App/EveConsole.App.csproj" />
     <Project Path="src/EveConsole.Core/EveConsole.Core.csproj" />
+    <Project Path="src/EveConsole.Mcp/EveConsole.Mcp.csproj" />
     <Project Path="src/EveConsole.Worker/EveConsole.Worker.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -29,6 +30,7 @@
     <Project Path="tools/LocCheck/LocCheck.csproj" />
     <Project Path="tools/LogisticsGeneratorCheck/LogisticsGeneratorCheck.csproj" />
     <Project Path="tools/MapCheck/MapCheck.csproj" />
+    <Project Path="tools/McpCheck/McpCheck.csproj" />
     <Project Path="tools/MumbleCheck/MumbleCheck.csproj" />
     <Project Path="tools/NoticesCheck/NoticesCheck.csproj" />
     <Project Path="tools/PgSqlCheck/PgSqlCheck.csproj" />

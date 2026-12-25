@@ -3940,6 +3940,84 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   <data name="TabConnector" xml:space="preserve">
     <value>连接器</value>
   </data>
+  <data name="TabMcp" xml:space="preserve">
+    <value>MCP 服务器</value>
+  </data>
+  <data name="McpNote" xml:space="preserve">
+    <value>让这台电脑上的 AI 程序（例如 Claude Code）向 EVE Console 查询你的数据，并让它计算制造和装配。它使用 Model Context Protocol（MCP）。仅限这台电脑：其他机器无法访问，在这里开启也不会在别处开启。</value>
+  </data>
+  <data name="McpReadsNote" xml:space="preserve">
+    <value>获准的程序可以读取应用内助手能读取的内容，包括你的角色、资产、钱包和游戏内邮件，并会传给它所使用的 AI 服务。它不能更改任何内容，也绝不会看到登录令牌、密码、Webhook 地址、你的连接器，或 Jabber、Mumble 和 IRC 消息。</value>
+  </data>
+  <data name="McpEnable" xml:space="preserve">
+    <value>在这台电脑上运行 MCP 服务器</value>
+  </data>
+  <data name="McpPort" xml:space="preserve">
+    <value>端口</value>
+  </data>
+  <data name="McpStateOff" xml:space="preserve">
+    <value>已关闭。</value>
+  </data>
+  <data name="McpStateStarting" xml:space="preserve">
+    <value>正在启动…</value>
+  </data>
+  <data name="McpStateRunning" xml:space="preserve">
+    <value>正在运行：{0}</value>
+  </data>
+  <data name="McpStatePortTaken" xml:space="preserve">
+    <value>端口 {0} 在这台电脑上已被占用，可能是另一个 EVE Console 或其后台服务。每分钟会重试一次。</value>
+  </data>
+  <data name="McpStateFailed" xml:space="preserve">
+    <value>无法启动：{0}</value>
+  </data>
+  <data name="McpPortInvalid" xml:space="preserve">
+    <value>端口必须是 1024 到 65535 之间的数字。</value>
+  </data>
+  <data name="McpPrograms" xml:space="preserve">
+    <value>允许连接的程序</value>
+  </data>
+  <data name="McpNoPrograms" xml:space="preserve">
+    <value>还没有。在下面添加一个，以获取它连接所用的令牌。</value>
+  </data>
+  <data name="McpNameHint" xml:space="preserve">
+    <value>程序名称，例如这台电脑上的 Claude Code</value>
+  </data>
+  <data name="McpNameNeeded" xml:space="preserve">
+    <value>请先给程序起个名称。</value>
+  </data>
+  <data name="McpNameTaken" xml:space="preserve">
+    <value>已有同名程序。</value>
+  </data>
+  <data name="McpLastUsed" xml:space="preserve">
+    <value>上次使用：{0}</value>
+  </data>
+  <data name="McpNeverUsed" xml:space="preserve">
+    <value>添加于 {0}，尚未使用</value>
+  </data>
+  <data name="McpRemoveTitle" xml:space="preserve">
+    <value>移除程序</value>
+  </data>
+  <data name="McpRemoveConfirm" xml:space="preserve">
+    <value>移除“{0}”？它的令牌会立即失效。</value>
+  </data>
+  <data name="McpTokenTitle" xml:space="preserve">
+    <value>{0} 的令牌</value>
+  </data>
+  <data name="McpTokenNote" xml:space="preserve">
+    <value>请立即复制：只显示这一次。这台电脑上任何拥有它的人都能读取你的数据，请像密码一样保管。</value>
+  </data>
+  <data name="McpCommandNote" xml:space="preserve">
+    <value>对于 Claude Code，请运行此命令。其他程序需要其中的地址和令牌，令牌放在“Authorization: Bearer”标头之后发送。</value>
+  </data>
+  <data name="McpCopyToken" xml:space="preserve">
+    <value>复制令牌</value>
+  </data>
+  <data name="McpCopyCommand" xml:space="preserve">
+    <value>复制命令</value>
+  </data>
+  <data name="McpCopied" xml:space="preserve">
+    <value>已复制。</value>
+  </data>
   <data name="ConnectorTitle" xml:space="preserve">
     <value>连接器</value>
   </data>

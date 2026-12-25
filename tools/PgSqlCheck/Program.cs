@@ -45,7 +45,7 @@ if (string.IsNullOrWhiteSpace(cs))
     return 2;
 }
 
-var dirs = new[] { "EveConsole.Core", "EveConsole.Agent", "EveConsole.App", "EveConsole.Worker" }
+var dirs = new[] { "EveConsole.Core", "EveConsole.Agent", "EveConsole.App", "EveConsole.Mcp", "EveConsole.Worker" }
     .Select(d => Path.Combine(root, "src", d))
     .Where(Directory.Exists)
     .ToList();

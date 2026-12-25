@@ -223,6 +223,7 @@ public partial class MainWindowViewModel
     public PollingSettingsViewModel PollingSettingsVm => Screen(() => Make<PollingSettingsViewModel>());
     public CorpTop10SettingsViewModel CorpTop10SettingsVm => Screen(() => Make<CorpTop10SettingsViewModel>());
     public SlackSettingsViewModel SlackSettingsVm => Screen(() => Make<SlackSettingsViewModel>());
+    public McpSettingsViewModel McpSettingsVm => Screen(() => Make<McpSettingsViewModel>());
     public OnlineServicesSettingsViewModel OnlineServicesSettingsVm => Screen(() => Make<OnlineServicesSettingsViewModel>());
     public ConnectorSettingsViewModel ConnectorSettingsVm => Screen(() => Make<ConnectorSettingsViewModel>());
     public DiscordSettingsViewModel DiscordSettingsVm => Screen(() => Make<DiscordSettingsViewModel>());

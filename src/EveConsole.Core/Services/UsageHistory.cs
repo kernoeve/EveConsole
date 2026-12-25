@@ -29,7 +29,8 @@ public sealed class UsageHistory(IDbContextFactory<AppDbContext> dbFactory)
         // ⚠️ The turns by the same dates rather than by the ids just read. An id list is the obvious join and does not
         // scale: a wide range yields tens of thousands of distinct ids, and both engines turn that into a parameter list
         // that is slow at best and rejected at worst. The range is one indexed scan and covers the same rows.
-        var turnWhere = where.Replace("\"OccurredAt\"", "\"StartedAt\"");
+        // Without the calls programs outside make over MCP: nothing was charged for those, and they would use up the limit.
+        var turnWhere = $"{(where.Length > 0 ? where.Replace("\"OccurredAt\"", "\"StartedAt\"") + " AND" : "WHERE")} \"Provider\" <> '{AgentInteraction.OutsideProvider}'";
 
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
 #pragma warning disable EF1002

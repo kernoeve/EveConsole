@@ -2,7 +2,8 @@
 
   <!-- What the projects under src/ share. The app is EveConsole.App, whose program is still called EveConsole; the
        others are libraries inside it: EveConsole.Core (data, ESI and every service, with no screen in it),
-       EveConsole.Agent (the in-app agent, and speech) and EveConsole.Worker (the host and the background jobs). -->
+       EveConsole.Agent (the in-app agent, and speech), EveConsole.Mcp (the server AI programs outside it ask) and
+       EveConsole.Worker (the host and the background jobs). -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -24,7 +25,7 @@
 
   <!-- The projects are one program cut up, so what is internal to one is open to the others. -->
   <ItemGroup>
-    <InternalsVisibleTo Include="EveConsole;EveConsole.Agent;EveConsole.Worker" />
+    <InternalsVisibleTo Include="EveConsole;EveConsole.Agent;EveConsole.Mcp;EveConsole.Worker" />
   </ItemGroup>
 
   <!-- The Jabber check sets up a session's rooms as a connection would, to test what a room may and may not do. -->
@@ -45,6 +46,8 @@
     <InternalsVisibleTo Include="LinuxDesktopCheck" />
     <!-- The SDE import check runs the automatic update's look, and the screen's, without waiting an hour for each. -->
     <InternalsVisibleTo Include="SdeImportCheck" />
+    <!-- The MCP check gives the server shorter waits. -->
+    <InternalsVisibleTo Include="McpCheck" />
   </ItemGroup>
 
   <!--

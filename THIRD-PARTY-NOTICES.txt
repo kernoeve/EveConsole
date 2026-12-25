@@ -112,25 +112,31 @@ PACKAGES
     © Microsoft Corporation. All rights reserved.
     Source: https://dot.net/
 
-* Microsoft.Extensions.Caching.Abstractions, Microsoft.Extensions.Caching.Memory,
-  Microsoft.Extensions.Configuration, Microsoft.Extensions.Configuration.Abstractions,
+* Microsoft.Extensions.Caching.Abstractions, Microsoft.Extensions.Configuration.Abstractions,
+  Microsoft.Extensions.DependencyInjection.Abstractions,
+  Microsoft.Extensions.Diagnostics.Abstractions, Microsoft.Extensions.FileProviders.Abstractions,
+  Microsoft.Extensions.Hosting.Abstractions, Microsoft.Extensions.Logging.Abstractions,
+  Microsoft.Extensions.Options, Microsoft.Extensions.Primitives, System.Diagnostics.DiagnosticSource
+  11.0.1
+    License: MIT, text [MIT] below
+    © Microsoft Corporation. All rights reserved.
+    Source: https://dot.net/
+    More notices: licenses/Microsoft.Extensions.Options-THIRD-PARTY-NOTICES.txt
+
+* Microsoft.Extensions.Caching.Memory, Microsoft.Extensions.Configuration,
   Microsoft.Extensions.Configuration.Binder, Microsoft.Extensions.Configuration.CommandLine,
   Microsoft.Extensions.Configuration.EnvironmentVariables,
   Microsoft.Extensions.Configuration.FileExtensions, Microsoft.Extensions.Configuration.Json,
   Microsoft.Extensions.Configuration.UserSecrets, Microsoft.Extensions.DependencyInjection,
-  Microsoft.Extensions.DependencyInjection.Abstractions, Microsoft.Extensions.DependencyModel,
-  Microsoft.Extensions.Diagnostics, Microsoft.Extensions.Diagnostics.Abstractions,
-  Microsoft.Extensions.FileProviders.Abstractions, Microsoft.Extensions.FileProviders.Physical,
-  Microsoft.Extensions.FileSystemGlobbing, Microsoft.Extensions.Hosting,
-  Microsoft.Extensions.Hosting.Abstractions, Microsoft.Extensions.Hosting.Systemd,
+  Microsoft.Extensions.DependencyModel, Microsoft.Extensions.Diagnostics,
+  Microsoft.Extensions.FileProviders.Physical, Microsoft.Extensions.FileSystemGlobbing,
+  Microsoft.Extensions.Hosting, Microsoft.Extensions.Hosting.Systemd,
   Microsoft.Extensions.Hosting.WindowsServices, Microsoft.Extensions.Http,
-  Microsoft.Extensions.Logging, Microsoft.Extensions.Logging.Abstractions,
-  Microsoft.Extensions.Logging.Configuration, Microsoft.Extensions.Logging.Console,
-  Microsoft.Extensions.Logging.Debug, Microsoft.Extensions.Logging.EventLog,
-  Microsoft.Extensions.Logging.EventSource, Microsoft.Extensions.Options,
-  Microsoft.Extensions.Options.ConfigurationExtensions, Microsoft.Extensions.Primitives,
-  System.Diagnostics.EventLog, System.Security.Cryptography.ProtectedData,
-  System.ServiceProcess.ServiceController 10.0.16
+  Microsoft.Extensions.Logging, Microsoft.Extensions.Logging.Configuration,
+  Microsoft.Extensions.Logging.Console, Microsoft.Extensions.Logging.Debug,
+  Microsoft.Extensions.Logging.EventLog, Microsoft.Extensions.Logging.EventSource,
+  Microsoft.Extensions.Options.ConfigurationExtensions, System.Diagnostics.EventLog,
+  System.Security.Cryptography.ProtectedData, System.ServiceProcess.ServiceController 10.0.16
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://dot.net/
@@ -141,6 +147,16 @@ PACKAGES
     © Microsoft Corporation. All rights reserved.
     Source: https://github.com/Microsoft/onnxruntime
     More notices: licenses/Microsoft.ML.OnnxRuntime-ThirdPartyNotices.txt
+
+* ModelContextProtocol 2.5.0
+    License: Apache-2.0, text [Apache-2.0] below
+    © Model Context Protocol a Series of LF Projects, LLC.
+    Source: https://csharp.sdk.modelcontextprotocol.io/
+
+* ModelContextProtocol.AspNetCore, ModelContextProtocol.Core 2.5.0
+    License: Apache-2.0, text [Apache-2.0] below
+    © Model Context Protocol a Series of LF Projects, LLC. (authors: ModelContextProtocol)
+    Source: https://csharp.sdk.modelcontextprotocol.io/
 
 * NAudio 2.2.1
     License: MIT, text [NAudio] below

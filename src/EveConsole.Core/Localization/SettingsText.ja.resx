@@ -3940,6 +3940,84 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   <data name="TabConnector" xml:space="preserve">
     <value>コネクター</value>
   </data>
+  <data name="TabMcp" xml:space="preserve">
+    <value>MCPサーバー</value>
+  </data>
+  <data name="McpNote" xml:space="preserve">
+    <value>このPC上のAIプログラム（Claude Codeなど）が、EVE Consoleにあなたのデータについて尋ねたり、製造や装備の計算をさせたりできるようにします。Model Context Protocol（MCP）を使います。このPC専用です。ほかのマシンからは接続できず、ここで有効にしてもほかの場所では有効になりません。</value>
+  </data>
+  <data name="McpReadsNote" xml:space="preserve">
+    <value>許可したプログラムは、アプリ内エージェントと同じ範囲（キャラクター、資産、ウォレット、ゲーム内メールなど）を読み取り、そのプログラムが使うAIサービスに渡します。変更は一切できません。サインイン用トークン、パスワード、Webhookのアドレス、コネクター、Jabber・Mumble・IRCのメッセージが見えることはありません。</value>
+  </data>
+  <data name="McpEnable" xml:space="preserve">
+    <value>このPCでMCPサーバーを動かす</value>
+  </data>
+  <data name="McpPort" xml:space="preserve">
+    <value>ポート</value>
+  </data>
+  <data name="McpStateOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="McpStateStarting" xml:space="preserve">
+    <value>起動しています…</value>
+  </data>
+  <data name="McpStateRunning" xml:space="preserve">
+    <value>{0} で動作中</value>
+  </data>
+  <data name="McpStatePortTaken" xml:space="preserve">
+    <value>ポート {0} はこのPCですでに使われています。別のEVE Consoleか、そのバックグラウンドサービスかもしれません。1分ごとに再試行します。</value>
+  </data>
+  <data name="McpStateFailed" xml:space="preserve">
+    <value>起動できませんでした: {0}</value>
+  </data>
+  <data name="McpPortInvalid" xml:space="preserve">
+    <value>ポートは1024から65535までの数字にしてください。</value>
+  </data>
+  <data name="McpPrograms" xml:space="preserve">
+    <value>接続を許可したプログラム</value>
+  </data>
+  <data name="McpNoPrograms" xml:space="preserve">
+    <value>まだありません。下で追加すると、接続に使うトークンが表示されます。</value>
+  </data>
+  <data name="McpNameHint" xml:space="preserve">
+    <value>プログラムの名前（例: このPCのClaude Code）</value>
+  </data>
+  <data name="McpNameNeeded" xml:space="preserve">
+    <value>先にプログラムの名前を入力してください。</value>
+  </data>
+  <data name="McpNameTaken" xml:space="preserve">
+    <value>同じ名前のプログラムがすでにあります。</value>
+  </data>
+  <data name="McpLastUsed" xml:space="preserve">
+    <value>最終使用: {0}</value>
+  </data>
+  <data name="McpNeverUsed" xml:space="preserve">
+    <value>追加: {0}（未使用）</value>
+  </data>
+  <data name="McpRemoveTitle" xml:space="preserve">
+    <value>プログラムを削除</value>
+  </data>
+  <data name="McpRemoveConfirm" xml:space="preserve">
+    <value>「{0}」を削除しますか？ トークンはすぐに使えなくなります。</value>
+  </data>
+  <data name="McpTokenTitle" xml:space="preserve">
+    <value>{0} のトークン</value>
+  </data>
+  <data name="McpTokenNote" xml:space="preserve">
+    <value>今コピーしてください。表示されるのは今回だけです。このPCでトークンを持つ人は誰でもあなたのデータを読めるので、パスワードと同じように扱ってください。</value>
+  </data>
+  <data name="McpCommandNote" xml:space="preserve">
+    <value>Claude Codeの場合は、このコマンドを実行してください。ほかのプログラムにはその中のアドレスとトークンが必要です。トークンは「Authorization: Bearer」ヘッダーに続けて送ります。</value>
+  </data>
+  <data name="McpCopyToken" xml:space="preserve">
+    <value>トークンをコピー</value>
+  </data>
+  <data name="McpCopyCommand" xml:space="preserve">
+    <value>コマンドをコピー</value>
+  </data>
+  <data name="McpCopied" xml:space="preserve">
+    <value>コピーしました。</value>
+  </data>
   <data name="ConnectorTitle" xml:space="preserve">
     <value>コネクター</value>
   </data>

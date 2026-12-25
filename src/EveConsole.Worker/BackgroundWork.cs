@@ -1,4 +1,5 @@
 using EveConsole.Alarms;
+using EveConsole.Mcp;
 using EveConsole.Monitoring;
 using EveConsole.Services;
 using EveConsole.Services.Connector;
@@ -80,6 +81,10 @@ public static class BackgroundWork
         // Never blocks: see WalCheckpointService for why that matters. Belongs to whichever process holds the file,
         // which is this one or none.
         services.AddJob<WalCheckpointService>(every, "WAL checkpoint", s => s.Start());
+
+        // For AI programs on this PC, so every kind of process on it may be the one that answers. Listens on nothing
+        // until it is turned on in Settings.
+        services.AddJob<McpServerService>(every, "MCP server", s => s.Start(), s => s.StopAsync());
     }
 
     private static void AddForLeader(IServiceCollection services)
