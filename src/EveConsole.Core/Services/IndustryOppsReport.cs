@@ -26,35 +26,20 @@ public static class IndustryOppsReport
     public static IReadOnlyList<Column> Columns { get; } =
     [
         new(Item,              IndustryText.ColItem,          r => r.TypeName,                null,                   false),
-        new("build_cost",      IndustryText.ColBuildCost,     r => Isk(r.BuildCost),          r => r.BuildCost,       true),
+        new("build_cost",      IndustryText.ColBuildCost,     r => IskText.Exact(r.BuildCost),          r => r.BuildCost,       true),
         // "*": priced from 30-day history, there being no sell orders, as the grid marks it.
-        new("sell_price",      IndustryText.ColSellPrice,     r => Isk(r.SellPrice) + (r.HasSellOrders ? "" : " *"), r => r.SellPrice, true),
-        new("profit_unit",     IndustryText.ColProfitUnit,    r => Isk(r.ProfitPerUnit),      r => r.ProfitPerUnit,   true),
+        new("sell_price",      IndustryText.ColSellPrice,     r => IskText.Exact(r.SellPrice) + (r.HasSellOrders ? "" : " *"), r => r.SellPrice, true),
+        new("profit_unit",     IndustryText.ColProfitUnit,    r => IskText.Exact(r.ProfitPerUnit),      r => r.ProfitPerUnit,   true),
         new("margin",          IndustryText.ColMargin,        r => r.MarginDisplay,           r => r.Margin,          true),
         new("build_time",      IndustryText.ColBuildTime,     r => r.BuildTimeDisplay,        r => r.BuildSeconds,    true),
         new("slot_days",       IndustryText.ColSlotDays,      r => r.SlotDaysDisplay,         r => r.SlotDays,        true),
-        new("profit_slot_day", IndustryText.ColProfitSlotDay, r => Isk(r.ProfitPerSlotDay),   r => r.ProfitPerSlotDay, true),
+        new("profit_slot_day", IndustryText.ColProfitSlotDay, r => IskText.Exact(r.ProfitPerSlotDay),   r => r.ProfitPerSlotDay, true),
         new("units_30d",       IndustryText.ColUnitsSold30d,  r => r.UnitVol30dDisplay,       r => r.UnitVol30d,      true),
-        new("avg_price_30d",   IndustryText.ColAvgPrice30d,   r => r.HasSales30d ? Isk(r.AvgPrice30d) : "–", r => r.AvgPrice30d, true),
+        new("avg_price_30d",   IndustryText.ColAvgPrice30d,   r => r.HasSales30d ? IskText.Exact(r.AvgPrice30d) : "–", r => r.AvgPrice30d, true),
         new("margin_30d",      IndustryText.ColMargin30d,     r => r.Margin30dDisplay,        r => r.Margin30d,       true),
-        new("sales_30d",       IndustryText.ColIskSold30d,    r => Isk(r.IskVol30d),          r => r.IskVol30d,       true),
-        new("profit_30d",      IndustryText.ColProfit30d,     r => r.HasSales30d ? Isk(r.Profit30d) : "–", r => r.Profit30d, true),
+        new("sales_30d",       IndustryText.ColIskSold30d,    r => IskText.Exact(r.IskVol30d),          r => r.IskVol30d,       true),
+        new("profit_30d",      IndustryText.ColProfit30d,     r => r.HasSales30d ? IskText.Exact(r.Profit30d) : "–", r => r.Profit30d, true),
     ];
-
-    /// <summary>ISK as T, B, M or K with two decimals, and as it is under a thousand.</summary>
-    public static string Isk(double v)
-    {
-        var abs  = Math.Abs(v);
-        var sign = v < 0 ? "-" : "";
-        return abs switch
-        {
-            >= 1_000_000_000_000 => $"{sign}{abs / 1_000_000_000_000:N2}T",
-            >= 1_000_000_000     => $"{sign}{abs / 1_000_000_000:N2}B",
-            >= 1_000_000         => $"{sign}{abs / 1_000_000:N2}M",
-            >= 1_000             => $"{sign}{abs / 1_000:N2}K",
-            _                    => $"{sign}{abs:N2}",
-        };
-    }
 
     /// <summary>What a new section prints: what it is, what it makes, and whether it sells.</summary>
     public static readonly string[] DefaultColumns = [Item, "profit_unit", "margin", "units_30d", "sales_30d"];

@@ -181,13 +181,13 @@ public sealed class CorpStructureRowVm : ReactiveObject
         StateEndsSort = ends ?? DateTimeOffset.MaxValue;
         PerDay       = info.BlocksPerHour is { } h ? (h * 24).ToString("N0", CultureInfo.CurrentCulture) : "";
         PerDaySort   = info.BlocksPerHour ?? -1;
-        IskPerDay    = info.FuelIskPerDay is { } isk ? CorpStructuresViewModel.Isk(isk) : "";
+        IskPerDay    = info.FuelIskPerDay is { } isk ? IskText.Short(isk) : "";
         IskPerDaySort = info.FuelIskPerDay ?? -1;
         if (info.MoonBay.Count > 0)
         {
             PickupValueSort  = info.MoonBay.Sum(m => m.Value ?? 0);
             PickupVolumeSort = info.MoonBay.Sum(m => m.Volume);
-            PickupValue      = CorpStructuresViewModel.Isk(PickupValueSort);
+            PickupValue      = IskText.Short(PickupValueSort);
             PickupVolume     = PickupVolumeSort.ToString("N0", CultureInfo.CurrentCulture);
         }
         if (info.FitCheck is { Known: true, HasProblems: true } fc)
@@ -587,7 +587,7 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
             Summary = string.Format(CorpText.CsSummary, upwell, towers, low, outs)
                     + (hooks > 0 ? " · " + Plurals.Format(CorpText.ResourceManager, nameof(CorpText.CsSummarySkyhooksOther), hooks) : "")
                     + (unfit > 0 ? " · " + string.Format(CorpText.CsSummaryFit, unfit) : "")
-                    + (iskDay > 0 ? " · " + string.Format(CorpText.CsSummaryIskPerDay, Isk(iskDay)) : "");
+                    + (iskDay > 0 ? " · " + string.Format(CorpText.CsSummaryIskPerDay, IskText.Short(iskDay)) : "");
             Status  = string.Format(CorpText.CsLoadedAt, DateTime.Now.ToString("t", CultureInfo.CurrentCulture));
 
             var keep = _showStructure ?? Selected?.Info.Id;
@@ -741,16 +741,6 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
         return lines;
     }
 
-    /// <summary>ISK as the other tools abbreviate it: 11.2M, 1.27B, 840k.</summary>
-    internal static string Isk(double v) => v switch
-    {
-        >= 1_000_000_000_000 => $"{v / 1_000_000_000_000:N2}T",
-        >= 1_000_000_000     => $"{v / 1_000_000_000:N2}B",
-        >= 1_000_000         => $"{v / 1_000_000:N1}M",
-        >= 1_000             => $"{v / 1_000:N0}k",
-        _                    => v.ToString("N0"),
-    };
-
     private void BuildDetail()
     {
         StatusFields.Clear(); LocationFields.Clear(); FuelRows.Clear(); Services.Clear();
@@ -811,7 +801,7 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
                               (bph * 24).ToString("N0"), bph.ToString("0.#"))));
         if (i.FuelIskPerDay is { } isk)
             StatusFields.Add(new(CorpText.CsFuelIskPerDay,
-                string.Format(CorpText.CsFuelIskValue, Isk(isk))));
+                string.Format(CorpText.CsFuelIskValue, IskText.Short(isk))));
         if (i.StateTimerEnd is { } te)
             StatusFields.Add(new(CorpText.CsStateTimer,
                 i.StateTimerStart is { } ts
@@ -901,11 +891,11 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
         static string M3(double v) => v.ToString(v < 100 ? "N1" : "N0", CultureInfo.CurrentCulture);
         foreach (var m in i.MoonBay)
             MoonBay.Add(new CorpBayRowVm(m.Name, m.Quantity.ToString("N0", c), M3(m.Volume),
-                m.Value is { } v ? Isk(v) : "—", m.TypeId));
+                m.Value is { } v ? IskText.Short(v) : "—", m.TypeId));
         var bayVolume = i.MoonBay.Sum(m => m.Volume);
         if (i.MoonBay.Count > 1)
             MoonBay.Add(new CorpBayRowVm(CorpText.CsBayTotal, "", M3(bayVolume),
-                Isk(i.MoonBay.Sum(m => m.Value ?? 0)), 0, isTotal: true));
+                IskText.Short(i.MoonBay.Sum(m => m.Value ?? 0)), 0, isTotal: true));
         HasMoonBay = MoonBay.Count > 0;
         // Only where the corporation's assets are read: otherwise an empty list is not an empty bay.
         if (i.MoonBayCapacity is > 0 and var cap && i.FitKnown)

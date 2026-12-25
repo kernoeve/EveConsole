@@ -45,19 +45,19 @@ public class IndustryRow
     public double Margin30d        => HasSales30d ? (AvgPrice30d - BuildCost) / BuildCost : double.NaN;
     public double Profit30d        => HasSales30d ? IskVol30d - BuildCost * UnitVol30d : 0;   // every unit sold, built at BuildCost
 
-    public string BuildCostDisplay     => FormatIsk(BuildCost);
+    public string BuildCostDisplay     => IskText.Exact(BuildCost);
     // "*" marks a sell price derived from 30-day history because there are no sell orders.
-    public string SellPriceDisplay     => HasSellOrders ? FormatIsk(SellPrice) : FormatIsk(SellPrice) + " *";
-    public string ProfitUnitDisplay    => FormatIsk(ProfitPerUnit);
+    public string SellPriceDisplay     => HasSellOrders ? IskText.Exact(SellPrice) : IskText.Exact(SellPrice) + " *";
+    public string ProfitUnitDisplay    => IskText.Exact(ProfitPerUnit);
     public string MarginDisplay        => $"{Margin * 100:N1}%";
     public string BuildTimeDisplay      => FormatDuration(BuildSeconds);
     public string SlotDaysDisplay       => $"{SlotDays:N2}";
-    public string ProfitPerSlotDayDisplay => FormatIsk(ProfitPerSlotDay);
+    public string ProfitPerSlotDayDisplay => IskText.Exact(ProfitPerSlotDay);
     public string UnitVol30dDisplay     => $"{UnitVol30d:N0}";
-    public string IskVol30dDisplay      => FormatIsk(IskVol30d);
-    public string AvgPrice30dDisplay    => HasSales30d ? FormatIsk(AvgPrice30d) : "–";
+    public string IskVol30dDisplay      => IskText.Exact(IskVol30d);
+    public string AvgPrice30dDisplay    => HasSales30d ? IskText.Exact(AvgPrice30d) : "–";
     public string Margin30dDisplay      => HasSales30d ? $"{Margin30d * 100:N1}%" : "–";
-    public string Profit30dDisplay      => HasSales30d ? FormatIsk(Profit30d) : "–";
+    public string Profit30dDisplay      => HasSales30d ? IskText.Exact(Profit30d) : "–";
 
     private static string FormatDuration(double seconds)
     {
@@ -67,18 +67,5 @@ public class IndustryRow
         if (ts.TotalHours >= 1) return $"{(int)ts.TotalHours}h {ts.Minutes}m";
         if (ts.TotalMinutes >= 1) return $"{(int)ts.TotalMinutes}m";
         return $"{(int)ts.TotalSeconds}s";
-    }
-
-    private static string FormatIsk(double v)
-    {
-        var abs = Math.Abs(v);
-        var sign = v < 0 ? "-" : "";
-        return abs switch
-        {
-            >= 1_000_000_000_000 => $"{sign}{abs / 1_000_000_000_000:N2}T",
-            >= 1_000_000_000     => $"{sign}{abs / 1_000_000_000:N2}B",
-            >= 1_000_000         => $"{sign}{abs / 1_000_000:N2}M",
-            _                    => $"{sign}{abs:N2}",
-        };
     }
 }

@@ -200,7 +200,7 @@ public class WorklistFinalProductsViewModel : ReactiveObject
     [
         new Axis
         {
-            Labeler         = FormatIskAxis,
+            Labeler         = IskText.Axis,
             TextSize        = 11,
             LabelsPaint     = ChartPaint.Labels,
             SeparatorsPaint = ChartPaint.Separators,
@@ -535,12 +535,6 @@ public class WorklistFinalProductsViewModel : ReactiveObject
             EasingFunction = null,
             YToolTipLabelFormatter = p => $"{name}: {p.Coordinate.PrimaryValue:N0} ISK",
         };
-    private static string FormatIskAxis(double v) =>
-        Math.Abs(v) >= 1_000_000_000_000 ? $"{v / 1_000_000_000_000:N1}T"
-      : Math.Abs(v) >= 1_000_000_000     ? $"{v / 1_000_000_000:N1}B"
-      : Math.Abs(v) >= 1_000_000         ? $"{v / 1_000_000:N1}M"
-      : Math.Abs(v) >= 1_000             ? $"{v / 1_000:N1}K"
-      :                                    v.ToString("N0");
 
     private static bool TryDate(string s, out DateTime date)
     {

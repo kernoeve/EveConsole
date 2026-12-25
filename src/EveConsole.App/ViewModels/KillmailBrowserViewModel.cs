@@ -60,7 +60,7 @@ public class KillmailListRowVm : ReactiveObject
         TimeRaw           = r.KillMailTime;
         DateText          = r.KillMailTime.UtcDateTime.ToString("yyyy-MM-dd");
         TimeText          = r.KillMailTime.UtcDateTime.ToString("HH:mm");
-        TotalIskText      = r.TotalIsk > 0 ? FmtIsk(r.TotalIsk) : "";
+        TotalIskText      = r.TotalIsk > 0 ? IskText.Short(r.TotalIsk) : "";
 
         // The hull and the places in the interface language, and a corporation where it is an
         // NPC's — a rat's, or a pilot's starter corporation. Only for reading: every link on the
@@ -149,14 +149,6 @@ public class KillmailListRowVm : ReactiveObject
         var bmp = await EveImageCache.GetAsync(url);
         Dispatcher.UIThread.Post(() => set(bmp));
     }
-
-    private static string FmtIsk(double v) => v switch
-    {
-        >= 1_000_000_000 => $"{v / 1_000_000_000:F2}B",
-        >= 1_000_000     => $"{v / 1_000_000:F2}M",
-        >= 1_000         => $"{v / 1_000:F1}K",
-        _                => $"{v:F0}",
-    };
 }
 
 // ── Detail VMs ────────────────────────────────────────────────────────────────
@@ -188,7 +180,7 @@ public class KillmailItemVm : ReactiveObject
         HasDropped   = r.QtyDropped   > 0;
         QtyDestroyed = r.QtyDestroyed > 0 ? string.Format(CorpText.KillQtyDestroyed, r.QtyDestroyed) : "";
         QtyDropped   = r.QtyDropped   > 0 ? string.Format(CorpText.KillQtyDropped, r.QtyDropped) : "";
-        EstValueText = r.EstValue > 0 ? FmtIsk(r.EstValue) : "";
+        EstValueText = r.EstValue > 0 ? IskText.Short(r.EstValue) : "";
     }
 
     public Task LoadIconAsync()
@@ -201,14 +193,6 @@ public class KillmailItemVm : ReactiveObject
             Dispatcher.UIThread.Post(() => Icon = bmp);
         }, TaskScheduler.Default);
     }
-
-    private static string FmtIsk(double v) => v switch
-    {
-        >= 1_000_000_000 => $"{v / 1_000_000_000:F2}B",
-        >= 1_000_000     => $"{v / 1_000_000:F2}M",
-        >= 1_000         => $"{v / 1_000:F1}K",
-        _                => $"{v:F0}",
-    };
 }
 
 /// <summary>One sub-group within a slot section. SubGroupName is empty for every slot
@@ -384,9 +368,9 @@ public class KillmailDetailVm : ReactiveObject
         SystemText     = string.IsNullOrEmpty(d.RegionName) ? system : $"{system}  ({region})";
         LocationText   = d.LocationText;
         DamageTakenText= string.Format(CorpText.DamageTaken, d.VictimDamageTaken);
-        DestroyedText  = FmtIsk(d.DestroyedIsk);
-        DroppedText    = FmtIsk(d.DroppedIsk);
-        TotalIskText   = FmtIsk(d.DestroyedIsk + d.DroppedIsk);
+        DestroyedText  = IskText.Short(d.DestroyedIsk) + " ISK";
+        DroppedText    = IskText.Short(d.DroppedIsk) + " ISK";
+        TotalIskText   = IskText.Short(d.DestroyedIsk + d.DroppedIsk) + " ISK";
         SlotGroups = d.SlotGroups.Select(g => new KillmailSlotGroupVm(g)).ToList();
         Attackers  = d.Attackers.Select(a => new KillmailAttackerVm(a)).ToList();
 
@@ -429,14 +413,6 @@ public class KillmailDetailVm : ReactiveObject
         var bmp = await EveImageCache.GetAsync(url);
         Dispatcher.UIThread.Post(() => set(bmp));
     }
-
-    private static string FmtIsk(double v) => v switch
-    {
-        >= 1_000_000_000 => $"{v / 1_000_000_000:F2}B ISK",
-        >= 1_000_000     => $"{v / 1_000_000:F2}M ISK",
-        >= 1_000         => $"{v / 1_000:F1}K ISK",
-        _                => $"{v:F0} ISK",
-    };
 }
 
 /// <summary>One entry in the Personal tab's character list; id 0 is "All Characters".</summary>

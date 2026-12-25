@@ -71,7 +71,7 @@ public class WalletJournalRowVm
         AmountText   = FormatAmount(e.Amount);
         AmountColor  = e.Amount >= 0 ? Palette.Good : Palette.Bad;
         BalanceRaw   = e.Balance;
-        BalanceText  = FormatIsk(e.Balance);
+        BalanceText  = IskText.Short(e.Balance);
         OwnerText    = ownerNames.TryGetValue(e.OwnerId, out var n) ? n : "";
         _ownerId     = e.OwnerId;
         _ownerType   = e.OwnerType;
@@ -91,15 +91,6 @@ public class WalletJournalRowVm
         if (abs >= 1_000_000m)     return $"{sign}{abs / 1_000_000m:F2}M";
         if (abs >= 1_000m)         return $"{sign}{abs / 1_000m:F1}K";
         return $"{sign}{abs:N0}";
-    }
-
-    private static string FormatIsk(decimal v)
-    {
-        var abs = Math.Abs(v);
-        if (abs >= 1_000_000_000m) return $"{v / 1_000_000_000m:F2}B";
-        if (abs >= 1_000_000m)     return $"{v / 1_000_000m:F2}M";
-        if (abs >= 1_000m)         return $"{v / 1_000m:F1}K";
-        return $"{v:N0}";
     }
 }
 
@@ -157,10 +148,10 @@ public class WalletTransactionRowVm
         QuantityRaw  = t.Quantity;
         Quantity     = t.Quantity.ToString("N0");
         UnitPriceRaw = t.UnitPrice;
-        UnitPrice    = FormatIsk(t.UnitPrice);
+        UnitPrice    = IskText.Short(t.UnitPrice);
         var gross    = (decimal)t.Quantity * t.UnitPrice;
         TotalRaw     = t.IsBuy ? -gross : gross;
-        Total        = FormatIsk(gross);
+        Total        = IskText.Short(gross);
         TotalColor   = t.IsBuy ? Palette.Bad : Palette.Good;
         Direction    = t.IsBuy ? FinanceText.DirBuy : FinanceText.DirSell;
         OwnerText    = ownerNames.TryGetValue(t.OwnerId, out var on) ? on : "";
@@ -176,15 +167,6 @@ public class WalletTransactionRowVm
         _ownerId     = t.OwnerId;
         _ownerType   = t.OwnerType;
     }
-
-    private static string FormatIsk(decimal v)
-    {
-        var abs = Math.Abs(v);
-        if (abs >= 1_000_000_000m) return $"{v / 1_000_000_000m:F2}B";
-        if (abs >= 1_000_000m)     return $"{v / 1_000_000m:F2}M";
-        if (abs >= 1_000m)         return $"{v / 1_000m:F1}K";
-        return $"{v:N0}";
-    }
 }
 
 public class WalletDivisionRowVm
@@ -197,16 +179,7 @@ public class WalletDivisionRowVm
     {
         Division    = division;
         Name        = name;
-        BalanceText = FormatIsk(balance);
-    }
-
-    private static string FormatIsk(decimal v)
-    {
-        var abs = Math.Abs(v);
-        if (abs >= 1_000_000_000m) return $"{v / 1_000_000_000m:F2}B ISK";
-        if (abs >= 1_000_000m)     return $"{v / 1_000_000m:F2}M ISK";
-        if (abs >= 1_000m)         return $"{v / 1_000m:F1}K ISK";
-        return $"{v:N0} ISK";
+        BalanceText = IskText.Short(balance) + " ISK";
     }
 }
 
@@ -658,7 +631,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
             }
             result = new BalanceSummary { Total = total };
         }
-        BalanceText = FormatIsk((decimal)(result?.Total ?? 0.0)) + " ISK";
+        BalanceText = IskText.Short((decimal)(result?.Total ?? 0.0)) + " ISK";
     }
 
     // ── Journal page ────────────────────────────────────────────────────────────
@@ -979,7 +952,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
                 AnimationsSpeed = TimeSpan.Zero,
                 EasingFunction  = null,
                 ToolTipLabelFormatter = cp =>
-                    $"{name}: {FormatIsk((decimal)cp.Coordinate.PrimaryValue)} ISK"
+                    $"{name}: {IskText.Short((decimal)cp.Coordinate.PrimaryValue)} ISK"
             };
 
         var incSlices = new List<ISeries>();
@@ -1003,8 +976,8 @@ public class WalletViewModel : ReactiveObject, IDisposable
 
         var incTotal = mktSell + npcBounty + contractInc + otherIncome;
         var expTotal = mktBuy + contractExp + brokerFee + txnTax + indyTax + otherExpense;
-        IncomeTotalText  = incTotal  > 0 ? FormatIsk(incTotal)  + " ISK" : "";
-        ExpenseTotalText = expTotal  > 0 ? FormatIsk(expTotal)  + " ISK" : "";
+        IncomeTotalText  = incTotal  > 0 ? IskText.Short(incTotal)  + " ISK" : "";
+        ExpenseTotalText = expTotal  > 0 ? IskText.Short(expTotal)  + " ISK" : "";
     }
 
     private async Task LoadDivisionsAsync(AppDbContext db, WalletOwnerOption owner)
@@ -1083,15 +1056,6 @@ public class WalletViewModel : ReactiveObject, IDisposable
         foreach (var kv in corps) result[kv.Key] = kv.Value;
 
         return result;
-    }
-
-    private static string FormatIsk(decimal v)
-    {
-        var abs = Math.Abs(v);
-        if (abs >= 1_000_000_000m) return $"{v / 1_000_000_000m:F2}B";
-        if (abs >= 1_000_000m)     return $"{v / 1_000_000m:F2}M";
-        if (abs >= 1_000m)         return $"{v / 1_000m:F1}K";
-        return $"{v:N0}";
     }
 
     private sealed class BalanceSummary

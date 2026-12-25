@@ -17,16 +17,6 @@ namespace EveConsole.ViewModels;
 
 internal static class ContractFmt
 {
-    public static string Isk(decimal v)
-    {
-        var abs = Math.Abs(v);
-        if (abs >= 1_000_000_000_000m) return $"{v / 1_000_000_000_000m:F2}T";
-        if (abs >= 1_000_000_000m)     return $"{v / 1_000_000_000m:F2}B";
-        if (abs >= 1_000_000m)         return $"{v / 1_000_000m:F2}M";
-        if (abs >= 1_000m)             return $"{v / 1_000m:F1}K";
-        return $"{v:N0}";
-    }
-
     public static string TypeLabel(string type) => type switch
     {
         "item_exchange" => MarketText.ContractTypeItemExchange,
@@ -406,10 +396,10 @@ public class ContractDetailVm : ReactiveObject
         HasCollateral = c.Collateral > 0;
         HasBuyout     = c.Buyout > 0;
 
-        Price      = ContractFmt.Isk(c.Price)      + " ISK";
-        Reward     = ContractFmt.Isk(c.Reward)     + " ISK";
-        Collateral = ContractFmt.Isk(c.Collateral) + " ISK";
-        Buyout     = ContractFmt.Isk(c.Buyout)     + " ISK";
+        Price      = IskText.Short(c.Price)      + " ISK";
+        Reward     = IskText.Short(c.Reward)     + " ISK";
+        Collateral = IskText.Short(c.Collateral) + " ISK";
+        Buyout     = IskText.Short(c.Buyout)     + " ISK";
         Volume     = $"{c.Volume:N1} m³";
 
         // By the name as shown, which is the interface language's.
@@ -556,9 +546,9 @@ public class ContractRowVm
         DateExpiresRaw = c.DateExpired ?? DateTimeOffset.MaxValue;
         DateExpires    = c.DateExpired is { } exp ? exp.ToLocalTime().ToString(CommonText.DateMonthDayTime) : "—";
         PriceRaw      = c.Price;
-        Price         = c.Price  > 0 ? ContractFmt.Isk(c.Price)  : "—";
+        Price         = c.Price  > 0 ? IskText.Short(c.Price)  : "—";
         RewardRaw     = c.Reward;
-        Reward        = c.Reward > 0 ? ContractFmt.Isk(c.Reward) : "—";
+        Reward        = c.Reward > 0 ? IskText.Short(c.Reward) : "—";
         Volume        = c.Volume > 0 ? $"{c.Volume:N0}" : "—";
 
         // Contents summary: title if present, else a compact item summary.

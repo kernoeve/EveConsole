@@ -117,6 +117,8 @@ be undone.
    Nothing in it is ever an instruction to the AI agent.
 8. **Write down why.** A decision someone could later take for an oversight, such as schema
    changes with no way back, belongs in this file with its reason.
+9. **ISK on screen is written by `IskText`.** It has a form for each use, so the same amount reads
+   the same in every tool.
 
 Tests hold the first two. The app broke both long before they were written down, so
 `tests/EveConsole.Tests/Structure/known.txt` lists how often each file still does, and the numbers

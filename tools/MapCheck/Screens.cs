@@ -275,7 +275,7 @@ internal static class ScreenChecks
                                 && CorpStructuresViewModel.StateLabel("made_up") == "made_up");
         Check("labels: dens", CorpStructuresViewModel.DenStateLabel("Paused") == CorpText.CsDenPaused && CorpStructuresViewModel.DenStateLabel("") == CorpText.CsSkyNotRead
                               && CorpStructuresViewModel.DenStateLabel("Odd") == "Odd" && CorpStructuresViewModel.Level(-1) == "?");
-        Check("labels: ISK abbreviated", CorpStructuresViewModel.Isk(1.5e12) == $"{1.5:N2}T" && CorpStructuresViewModel.Isk(2.5e9) == $"{2.5:N2}B" && CorpStructuresViewModel.Isk(840) == "840");
+        Check("labels: ISK abbreviated", EveConsole.Services.IskText.Short(1.5e12) == $"{1.5:N2}T" && EveConsole.Services.IskText.Short(2.5e9) == $"{2.5:N2}B" && EveConsole.Services.IskText.Short(840d) == "840");
         Check("labels: the fit column, nothing checked", CorpStructuresViewModel.FitSummary(null) == ("", FuelUrgency.None));
     }
 
