@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:alarms="using:EveConsole.Alarms"
              xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.AlarmsView"
              x:DataType="vm:AlarmsViewModel"
@@ -126,7 +127,7 @@
 
           <!-- A type-ahead suggestion: the name in the interface language, and the English the
                alarm stores beside it when the two differ. Picking one puts the English in the box. -->
-          <DataTemplate x:Key="NameSuggestionTemplate" x:DataType="vm:AlarmNameSuggestion">
+          <DataTemplate x:Key="NameSuggestionTemplate" x:DataType="alarms:AlarmNameSuggestion">
             <Grid ColumnDefinitions="*,Auto,Auto">
               <TextBlock Grid.Column="0" Text="{Binding Shown}" />
               <TextBlock Grid.Column="1" Text="{Binding English}" IsVisible="{Binding IsTranslated}"
@@ -192,7 +193,7 @@
             <ItemsControl.ItemTemplate>
               <!-- The name in the interface language; the English, which the alarm
                    stores, in the tooltip when the two differ. -->
-              <DataTemplate x:DataType="vm:AlarmNameSuggestion">
+              <DataTemplate x:DataType="alarms:AlarmNameSuggestion">
                 <Border Margin="0 2 4 2" Padding="7 2 4 2" CornerRadius="3"
                         Background="{DynamicResource SurfaceRaisedBrush}"
                         BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
