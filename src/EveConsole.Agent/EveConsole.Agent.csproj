@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The in-app agent: its providers, its tools, and speaking and listening. -->
+  <ItemGroup>
+    <ProjectReference Include="..\EveConsole.Core\EveConsole.Core.csproj" />
+  </ItemGroup>
+
+</Project>

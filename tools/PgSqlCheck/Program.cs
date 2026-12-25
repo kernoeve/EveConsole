@@ -45,8 +45,8 @@ if (string.IsNullOrWhiteSpace(cs))
     return 2;
 }
 
-var dirs = new[] { "Services", "ViewModels", "Agent", "Alarms", "Data" }
-    .Select(d => Path.Combine(root, d))
+var dirs = new[] { "EveConsole.Core", "EveConsole.Agent", "EveConsole.App", "EveConsole.Worker" }
+    .Select(d => Path.Combine(root, "src", d))
     .Where(Directory.Exists)
     .ToList();
 
@@ -56,14 +56,14 @@ if (dirs.Count == 0)
     return 2;
 }
 
-// ⚠️ These run against the SQLite file and only ever will — maintenance, shrink, relocation,
+// ⚠️ These run against the SQLite file and only ever will — old patches, maintenance, shrink, relocation,
 // the copy's own reader. Their SQL is correctly SQLite's, sqlite_master and all, so checking it
 // against PostgreSQL reports five failures that are the code working as intended.
 var sqliteOnly = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
 {
     "DatabaseIntegrityService.cs", "DatabaseRelocationService.cs", "DatabaseShrinkService.cs",
     "DatabaseSizeService.cs", "SqliteMaintenance.cs", "WalCheckpointService.cs",
-    "DisableForeignKeysInterceptor.cs", "DatabaseCopyService.cs",
+    "DisableForeignKeysInterceptor.cs", "DatabaseCopyService.cs", "LegacySqliteSchema.cs",
 };
 
 var files = dirs

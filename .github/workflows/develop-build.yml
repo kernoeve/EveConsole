@@ -21,7 +21,7 @@ jobs:
 
       - name: Publish (self-contained win-x64)
         run: >
-          dotnet publish EveConsole.csproj
+          dotnet publish src/EveConsole.App/EveConsole.App.csproj
           -c Release
           -r win-x64
           --self-contained true

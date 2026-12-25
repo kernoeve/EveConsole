@@ -273,8 +273,7 @@ Keep in mind this application is still very green.  You are free to play around 
 ```bash
 git clone https://github.com/kernoeve/EveConsole.git
 cd EveConsole
-dotnet restore
-dotnet run
+dotnet run --project src/EveConsole.App
 ```
 
 If you would rather not build it, grab a release: an installer on Windows; a `.pkg` installer or a portable zip on macOS (`osx-arm64` for Apple Silicon, `osx-x64` for Intel); and on Linux either the `.AppImage` (`chmod +x` it and run -- it keeps itself updated) or the tarball, which you extract anywhere and run with `./EveConsole`.

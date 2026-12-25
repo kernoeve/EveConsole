@@ -54,7 +54,7 @@ var root = args.Where((a, i) => !a.StartsWith('-') && (onlyAt < 0 || i != onlyAt
            && Directory.Exists(given) ? given : FindRepoRoot();
 if (root is null)
 {
-    Console.Error.WriteLine("Could not locate EveConsole.csproj.");
+    Console.Error.WriteLine("Could not locate EveConsole.slnx.");
     return 2;
 }
 
@@ -80,18 +80,11 @@ try
         c.Check("junk is not a signal, and does not throw", IntelSignals.KindOf("""{"Kind":"intel.""") is null && IntelSignals.KindOf("") is null);
     }
 
-    // ── SQLite: the startup statements, on an existing database and a new one ────────────────────────────────
+    // ── SQLite: what a start makes of an existing database and a new one ─────────────────────────────────────
     if (Run("schema"))
     {
-        var statements = SqliteSchema.IntelStatements(root);
-        c.Check("the startup list has the intel statements this check expects",
-            statements.Any(s => s.Contains("CREATE TABLE IF NOT EXISTS \"IntelLastSeen\""))
-            && statements.Any(s => s.Contains("\"IX_IntelReports_ChatMessage\"") && s.Contains("WHERE \"ChatMessageId\" > 0"))
-            && statements.Count(s => s.StartsWith("DELETE FROM \"IntelReport", StringComparison.Ordinal)) == 2,
-            $"{statements.Count} statement(s) found");
-
-        await SqliteSchema.UpgradeAsync(c, profile, statements);
-        await SqliteSchema.FreshAsync(c, profile, statements);
+        await SqliteSchema.UpgradeAsync(c, profile);
+        await SqliteSchema.FreshAsync(c, profile);
     }
 
     // ── The watermark, on SQLite ────────────────────────────────────────────────────────────────────────────
@@ -245,7 +238,7 @@ static string? FindRepoRoot()
     var dir = new DirectoryInfo(AppContext.BaseDirectory);
     while (dir is not null)
     {
-        if (File.Exists(Path.Combine(dir.FullName, "EveConsole.csproj"))) return dir.FullName;
+        if (File.Exists(Path.Combine(dir.FullName, "EveConsole.slnx"))) return dir.FullName;
         dir = dir.Parent;
     }
     return null;
@@ -330,32 +323,11 @@ namespace EveConsole.Tools.IntelCheck
 
     internal static class SqliteSchema
     {
-        /// <summary>
-        /// The intel statements of the SQLite startup list, as the source has them, in order. Read out of
-        /// App.axaml.cs as text, the way the fresh-install and upgrade checks read it: the list is inline code in
-        /// the app's startup and cannot be called on its own.
-        /// </summary>
-        public static List<string> IntelStatements(string root)
+        /// <summary>What a start of the app does to the database.</summary>
+        private static void Start(DbContextOptions<AppDbContext> options)
         {
-            var src = File.ReadAllText(Path.Combine(root, "App.axaml.cs"));
-            var q3 = new string('"', 3);
-            return [.. Regex.Matches(src, q3 + "(.*?)" + q3, RegexOptions.Singleline)
-                .Select(m => m.Groups[1].Value.Trim())
-                // Index names too ("IX_IntelReports_…"): a DROP names only the index.
-                .Where(s => s.Contains("IntelReports") || s.Contains("IntelLastSeen") || s.Contains("IntelReportCharacters") || s.Contains("IntelWatchEntries") || s.Contains("CharacterRoutes"))
-                // Statements with braces are formatted or interpolated: not the startup list's.
-                .Where(s => !s.Contains('{'))];
-        }
-
-        /// <summary>Runs them as the startup does: each on its own, a failure (a column already there) ignored.</summary>
-        public static void Apply(SqliteConnection conn, IEnumerable<string> statements)
-        {
-            foreach (var sql in statements)
-            {
-                using var cmd = conn.CreateCommand();
-                cmd.CommandText = sql;
-                try { cmd.ExecuteNonQuery(); } catch (SqliteException) { }
-            }
+            using var db = new AppDbContext(options);
+            DatabaseUpgrade.Run(db);
         }
 
         public static void Exec(SqliteConnection conn, string sql)
@@ -452,7 +424,7 @@ namespace EveConsole.Tools.IntelCheck
         }
 
         /// <summary>A database made by the build before this one, then this build's start, twice.</summary>
-        public static async Task UpgradeAsync(Checks c, string profile, List<string> statements)
+        public static async Task UpgradeAsync(Checks c, string profile)
         {
             var path = Path.Combine(profile, "upgrade.db");
             var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite($"Data Source={path}").Options;
@@ -479,24 +451,23 @@ namespace EveConsole.Tools.IntelCheck
             var messageId = (int)Scalar(conn, "SELECT MAX(\"Id\") FROM \"ChatMessages\"");
             Exec(conn, $"""INSERT INTO "IntelReports" ("ReportedAt", "ChannelName", "SystemId", "SystemName", "PlayerCount", "ChatMessageId", "Message") VALUES ('2026-11-12T09:00:00Z', 'intelcheck', 30000001, 'QZ-X77', 1, {messageId}, 'QZ-X77 Hostile Pilot')""");
 
-            Apply(conn, statements);   // the first start of this build
+            Start(options);   // the first start of this build
             Shape(c, "upgrade", conn, options);
             c.Check("upgrade: the old report is kept, as a chat sighting",
                 Scalar(conn, $"SELECT COUNT(*) FROM \"IntelReports\" WHERE \"ChatMessageId\" = {messageId} AND \"Kind\" = 0 AND \"Source\" = 0") == 1);
 
-            await PastesAsync(c, "upgrade", options, conn, messageId, statements);
+            await PastesAsync(c, "upgrade", options, conn, messageId);
         }
 
         /// <summary>A database this build makes from nothing, then its start.</summary>
-        public static async Task FreshAsync(Checks c, string profile, List<string> statements)
+        public static async Task FreshAsync(Checks c, string profile)
         {
             var path = Path.Combine(profile, "fresh.db");
             var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite($"Data Source={path}").Options;
-            await using (var db = new AppDbContext(options)) await db.Database.EnsureCreatedAsync();
+            Start(options);
 
             using var conn = new SqliteConnection($"Data Source={path};Pooling=False");
             conn.Open();
-            Apply(conn, statements);
             Shape(c, "fresh", conn, options);
 
             await using (var db = new AppDbContext(options))
@@ -506,15 +477,16 @@ namespace EveConsole.Tools.IntelCheck
             }
             var messageId = (int)Scalar(conn, "SELECT MAX(\"Id\") FROM \"ChatMessages\"");
             c.Check("fresh: a chat report saves", await Rows.SavedAsync(options, Rows.Report(messageId)));
-            await PastesAsync(c, "fresh", options, conn, messageId, statements);
+            await PastesAsync(c, "fresh", options, conn, messageId);
         }
 
         /// <summary>
         /// Pastes (ChatMessageId 0) next to a chat report: any number of them, a chat message still reported once,
-        /// and every one of them still there after the next start, while a real orphan still goes.
+        /// and every one of them still there after the next start and after the upgrade from before the
+        /// migrations, which sweeps reports whose chat line is gone.
         /// </summary>
         private static async Task PastesAsync(Checks c, string label, DbContextOptions<AppDbContext> options,
-                                              SqliteConnection conn, int messageId, List<string> statements)
+                                              SqliteConnection conn, int messageId)
         {
             c.Check($"{label}: a pasted Local saves with ChatMessageId 0",
                 await Rows.SavedAsync(options, Rows.Report(0, IntelReportSource.LocalPaste)));
@@ -526,23 +498,17 @@ namespace EveConsole.Tools.IntelCheck
             c.Check($"{label}: an orphan to sweep saves",
                 await Rows.SavedAsync(options, Rows.Report(999999, IntelReportSource.Chat, "2026-11-12T11:00:00Z")));
 
-            Apply(conn, statements);   // the next start
+            Start(options);   // the next start
             c.Check($"{label}: a restart keeps both pastes",
                 Scalar(conn, "SELECT COUNT(*) FROM \"IntelReports\" WHERE \"ChatMessageId\" = 0") == 2);
             c.Check($"{label}: and the chat report",
                 Scalar(conn, $"SELECT COUNT(*) FROM \"IntelReports\" WHERE \"ChatMessageId\" = {messageId}") >= 1);
-            c.Check($"{label}: while a real orphan is still swept",
+            Exec(conn, "DROP TABLE \"__EFMigrationsHistory\"");   // as a database from before the migrations
+            Start(options);
+            c.Check($"{label}: the upgrade keeps both pastes too",
+                Scalar(conn, "SELECT COUNT(*) FROM \"IntelReports\" WHERE \"ChatMessageId\" = 0") == 2);
+            c.Check($"{label}: while it sweeps a real orphan",
                 Scalar(conn, "SELECT COUNT(*) FROM \"IntelReports\" WHERE \"ChatMessageId\" = 999999") == 0);
-
-            // ⚠️ Mutation: the same sweep without its guard must take the pastes, or this check proves nothing.
-            var unguarded = statements
-                .Select(s => s.Replace("r.\"ChatMessageId\" > 0 AND ", "", StringComparison.Ordinal)
-                              .Replace("\"ChatMessageId\" > 0 AND NOT EXISTS", "NOT EXISTS", StringComparison.Ordinal))
-                .ToList();
-            c.Check($"{label}: (mutation) the guard is in the source", !unguarded.SequenceEqual(statements));
-            Apply(conn, unguarded);
-            c.Check($"{label}: (mutation) without the guard the start deletes every paste",
-                Scalar(conn, "SELECT COUNT(*) FROM \"IntelReports\" WHERE \"ChatMessageId\" = 0") == 0);
         }
     }
 
@@ -780,8 +746,8 @@ namespace EveConsole.Tools.IntelCheck
                 var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(scratch).Options;
                 await using (var db = new AppDbContext(options))
                 {
-                    await db.Database.EnsureCreatedAsync();
-                    PostgresSchema.Apply(db);
+                    DatabaseUpgrade.Run(db);
+                    DatabaseSeeds.Apply(db);
                 }
 
                 await SchemaAsync(c, "PG fresh", options, scratch);
@@ -901,7 +867,7 @@ namespace EveConsole.Tools.IntelCheck
             c.Check($"{label}: two pastes with ChatMessageId 0 save",
                 await Rows.SavedAsync(options, Rows.Report(0, IntelReportSource.LocalPaste))
                 && await Rows.SavedAsync(options, Rows.Report(0, IntelReportSource.DscanPaste)));
-            await using (var db = new AppDbContext(options)) PostgresSchema.Apply(db);   // the next start
+            await using (var db = new AppDbContext(options)) DatabaseUpgrade.Run(db);   // the next start
             c.Check($"{label}: a restart keeps the pastes", await ScalarAsync(cs, "SELECT COUNT(*) FROM \"IntelReports\" WHERE \"ChatMessageId\" = 0") == 2);
         }
 
@@ -919,8 +885,9 @@ namespace EveConsole.Tools.IntelCheck
                 DROP TABLE "IntelLastSeen";
                 DROP TABLE "IntelWatchEntries";
                 DROP TABLE "CharacterRoutes";
+                DROP TABLE "__EFMigrationsHistory";
                 """);
-            await using (var db = new AppDbContext(options)) PostgresSchema.Apply(db);
+            await using (var db = new AppDbContext(options)) DatabaseUpgrade.Run(db);
             await SchemaAsync(c, "PG upgrade", options, cs);
         }
 

@@ -1,0 +1,645 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:conv="using:EveConsole.Views"
+             x:Class="EveConsole.Views.InvLevelView"
+             x:DataType="vm:InvLevelViewModel"
+             Background="{DynamicResource SurfaceBaseBrush}">
+
+  <UserControl.Resources>
+    <conv:NullableDecimalToPositiveIntConverter x:Key="IntConv" />
+  </UserControl.Resources>
+
+  <UserControl.Styles>
+
+    <!-- A name that opens something. ⚠️ No Foreground: a link keeps whatever colour its column
+         already had, with the cursor and a hover underline as the only cues — the same rule the
+         Killmail tool, Corp Activity and the system page follow. -->
+    <Style Selector="Button.link">
+      <Setter Property="Background"          Value="Transparent" />
+      <Setter Property="BorderThickness"     Value="0" />
+      <Setter Property="Padding"             Value="0" />
+      <Setter Property="MinHeight"           Value="0" />
+      <Setter Property="Cursor"              Value="Hand" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment"   Value="Center" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.link:pointerover TextBlock.linktext">
+      <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,1,*">
+
+    <!-- ── Toolbar ──────────────────────────────────────────────────── -->
+    <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" Padding="12 8"
+            BorderThickness="0 0 0 1" BorderBrush="{DynamicResource BorderSubtleBrush}">
+      <Grid ColumnDefinitions="Auto,Auto,Auto,*">
+
+        <Button Grid.Column="0"
+                Command="{Binding AddGroupCommand}"
+                Content="{x:Static loc:AssetsText.AddGroup}"
+                Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource AccentBrush}"
+                BorderBrush="{DynamicResource AccentSurfaceBrush}" BorderThickness="1"
+                Padding="12 4" FontSize="11" />
+
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8 0 0 0">
+          <Button Command="{Binding AddCollectionCommand}"
+                  Content="{x:Static loc:AssetsText.Collection}"
+                  Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}"
+                  BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1"
+                  Padding="12 4" FontSize="11" />
+          <Button Command="{Binding ImportCollectionCommand}"
+                  Content="{x:Static loc:AssetsText.ImportCollection}"
+                  ToolTip.Tip="{x:Static loc:AssetsText.TipReadACollectionFrom}"
+                  Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}"
+                  BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1"
+                  Padding="12 4" FontSize="11" Margin="8 0 0 0" />
+        </StackPanel>
+
+        <Button Grid.Column="2"
+                Command="{Binding RefreshCommand}"
+                Content="{x:Static loc:AssetsText.Refresh}"
+                Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}"
+                BorderBrush="{DynamicResource InfoSurfaceBrush}" BorderThickness="1"
+                Padding="12 4" FontSize="11" Margin="8 0 0 0" />
+
+        <TextBlock Grid.Column="3"
+                   Text="{Binding StatusText}"
+                   FontSize="11" Foreground="{DynamicResource TextDimBrush}"
+                   VerticalAlignment="Center" Margin="16 0 0 0" />
+      </Grid>
+    </Border>
+
+    <Rectangle Grid.Row="1" Fill="{DynamicResource BorderSubtleBrush}" />
+
+    <!-- ── Data grid ─────────────────────────────────────────────────── -->
+    <!-- Bound by name at run time, not checked by the build: its rows are collections, groups and items, three classes
+         with the same property names and no common one to give as the row type. -->
+    <DataGrid Grid.Row="2" x:CompileBindings="False"
+              x:Name="MainGrid"
+              ItemsSource="{Binding GridRows}"
+              SelectedItem="{Binding SelectedRow}"
+              AutoGenerateColumns="False"
+              CanUserReorderColumns="True"
+              CanUserResizeColumns="True"
+              CanUserSortColumns="True"
+              Sorting="OnGridSorting"
+              IsReadOnly="False"
+              Classes="tinted"
+              Background="{DynamicResource SurfaceBaseBrush}"
+              RowBackground="{DynamicResource SurfaceBaseBrush}"
+              GridLinesVisibility="Horizontal"
+              HorizontalGridLinesBrush="{DynamicResource SurfaceHoverBrush}"
+              HeadersVisibility="Column"
+              FontSize="11"
+              RowHeight="25"
+              BorderThickness="0"
+              KeyDown="OnGridKeyDown"
+              SelectionChanged="OnGridSelectionChanged"
+              ContextRequested="OnGridContextRequested">
+
+      <DataGrid.ContextMenu>
+        <ContextMenu>
+          <MenuItem Header="{x:Static loc:AssetsText.MenuOpenInItemBrowser}"
+                    Command="{Binding OpenInItemBrowserCommand}"
+                    IsEnabled="{Binding IsItemRowSelected}" />
+          <MenuItem Header="{x:Static loc:MarketText.MenuAddToStandingBuyOrders}"
+                    Command="{Binding AddToStandingBuyOrdersCommand}"
+                    IsEnabled="{Binding AreItemRowsSelected}" />
+          <MenuItem Header="{x:Static loc:IndustryText.OppsMenuAddQueue}"
+                    Command="{Binding AddToProductionQueueCommand}"
+                    IsEnabled="{Binding AreItemRowsSelected}" />
+          <Separator />
+          <MenuItem Header="{x:Static loc:AssetsText.MenuAddItemsFromFit}"
+                    Command="{Binding AddFromFitCommand}" />
+          <MenuItem Header="{x:Static loc:AssetsText.MenuAddItemsFromMarketGroup}"
+                    Command="{Binding AddFromMarketGroupCommand}" />
+          <MenuItem Header="{x:Static loc:AssetsText.MenuAddItemsFromBlueprint}"
+                    Command="{Binding AddFromBlueprintCommand}" />
+          <Separator />
+          <MenuItem Header="{x:Static loc:AssetsText.MenuDeleteItem}"
+                    Command="{Binding DeleteSelectedItemCommand}"
+                    IsEnabled="{Binding IsItemRowSelected}" />
+        </ContextMenu>
+      </DataGrid.ContextMenu>
+
+      <DataGrid.Styles>
+        <Style Selector="DataGridColumnHeader">
+          <Setter Property="Background"                Value="{DynamicResource SurfacePanelBrush}" />
+          <Setter Property="Foreground"                Value="{DynamicResource TextFaintBrush}" />
+          <Setter Property="FontSize"                  Value="10" />
+          <Setter Property="FontWeight"                Value="SemiBold" />
+          <Setter Property="Padding"                   Value="6 6 2 6" />
+          <Setter Property="HorizontalContentAlignment" Value="Left" />
+          <Setter Property="BorderBrush"               Value="{DynamicResource BorderSubtleBrush}" />
+          <Setter Property="BorderThickness"           Value="0 0 1 1" />
+        </Style>
+        <Style Selector="DataGridCell">
+          <Setter Property="Padding"         Value="0" />
+          <Setter Property="BorderThickness" Value="0" />
+          <Setter Property="ClipToBounds"    Value="False" />
+          <Setter Property="FontSize"        Value="11" />
+          <Setter Property="MinHeight"       Value="0" />
+        </Style>
+        <Style Selector="DataGridRow">
+          <Setter Property="MinHeight" Value="25" />
+          <!-- Per-row tint: base colour for collection/group/item rows, orange/red when an item
+               is under target. Bound (not set on LoadingRow) so it updates live as stock changes. -->
+          <Setter Property="Background" Value="{Binding RowBackground}" />
+        </Style>
+
+        <!-- A header's actions menu: always there, small and quiet, brighter under the pointer. -->
+        <Style Selector="Button.rowmenu">
+          <Setter Property="Content"         Value="⋯" />
+          <Setter Property="Background"      Value="{DynamicResource SurfaceRaisedBrush}" />
+          <Setter Property="BorderBrush"     Value="{DynamicResource BorderDefaultBrush}" />
+          <Setter Property="BorderThickness" Value="1" />
+          <Setter Property="CornerRadius"    Value="3" />
+          <Setter Property="Padding"         Value="6 -2 6 1" />
+          <Setter Property="MinHeight"       Value="0" />
+          <Setter Property="Height"          Value="18" />
+          <Setter Property="FontSize"        Value="13" />
+          <Setter Property="FontWeight"      Value="Bold" />
+          <Setter Property="Foreground"      Value="{DynamicResource TextSecondaryBrush}" />
+          <Setter Property="Cursor"          Value="Hand" />
+          <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Button.rowmenu:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+          <Setter Property="Background"  Value="{DynamicResource SurfaceHoverBrush}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+          <Setter Property="Foreground"  Value="{DynamicResource TextPrimaryBrush}" />
+        </Style>
+
+        <!-- The bar in the % cell: a track the width of the cell, filled to how much of the
+             target is on hand. -->
+        <Style Selector="ProgressBar.cover">
+          <Setter Property="Minimum"       Value="0" />
+          <Setter Property="Maximum"       Value="100" />
+          <Setter Property="MinWidth"      Value="0" />
+          <Setter Property="MinHeight"     Value="0" />
+          <Setter Property="Height"        Value="17" />
+          <Setter Property="Margin"        Value="3 0" />
+          <Setter Property="CornerRadius"  Value="2" />
+          <!-- An outlined, empty track: a filled one sat too close to the dark fills to tell an
+               80% bar from a full one. -->
+          <Setter Property="Background"      Value="Transparent" />
+          <Setter Property="BorderBrush"     Value="{DynamicResource BorderDefaultBrush}" />
+          <Setter Property="BorderThickness" Value="1" />
+          <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+      </DataGrid.Styles>
+
+      <DataGrid.Columns>
+
+        <!-- GROUP / ITEM / COLLECTION -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColGroupItem}" Width="*" MinWidth="560" Tag="TypeName"
+                                IsReadOnly="True" ClipboardContentBinding="{Binding CollectionName}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <!-- ⚠️ Clipped to the column: header rows carry totals now, and a long group line
+                   (name, multiplier, scope, sources) drawn past the column covered them. -->
+              <Canvas ClipToBounds="True" Height="25">
+
+                <!-- Collection row: toggle + name + action buttons -->
+                <StackPanel IsVisible="{Binding IsCollection}" Orientation="Horizontal" Spacing="6"
+                            Canvas.Left="4" Canvas.Top="2">
+                  <Button Command="{Binding ToggleCommand}"
+                          Content="{Binding ExpanderIcon}"
+                          Background="Transparent" BorderThickness="0"
+                          Foreground="{DynamicResource InfoBrush}" Padding="2 0" FontSize="11"
+                          VerticalAlignment="Center" Cursor="Hand" />
+                  <TextBlock Text="{Binding CollectionName}"
+                             FontSize="12" FontWeight="SemiBold"
+                             Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
+                  <!-- One ⋯ for the actions, shown on mouse-over: a row of buttons ran past the column
+                       and over the totals. -->
+                  <StackPanel VerticalAlignment="Center">
+                    <Button Classes="rowmenu" ToolTip.Tip="{x:Static loc:AssetsText.InvTipActions}">
+                      <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                          <MenuItem Header="{x:Static loc:AssetsText.TipExpandAllGroups}"   Command="{Binding ExpandAllCommand}" />
+                          <MenuItem Header="{x:Static loc:AssetsText.TipCollapseAllGroups}" Command="{Binding CollapseAllCommand}" />
+                          <Separator IsVisible="{Binding !IsSynthetic}" />
+                          <MenuItem Header="{x:Static loc:AssetsText.Rename}" Command="{Binding RenameCommand}" IsVisible="{Binding !IsSynthetic}" />
+                          <MenuItem Header="{x:Static loc:AssetsText.Export}" Command="{Binding ExportCommand}" IsVisible="{Binding !IsSynthetic}"
+                                    ToolTip.Tip="{x:Static loc:AssetsText.TipSaveThisCollectionsGroups}" />
+                          <MenuItem Header="{x:Static loc:AssetsText.Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding !IsSynthetic}"
+                                    Foreground="{DynamicResource BadBrush}" />
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                  </StackPanel>
+                  <!-- What every group in the collection is short of, merged, for the game's multibuy. -->
+                  <Button Content="{x:Static loc:IndustryText.ShoppingList}" Click="OnCopyShoppingList"
+                          FontSize="10" Padding="6 1" MinHeight="0" Margin="8 0 0 0"
+                          VerticalAlignment="Center" Background="Transparent"
+                          BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"
+                          ToolTip.Tip="{x:Static loc:AssetsText.TipInvCollectionShoppingList}" />
+                </StackPanel>
+
+                <!-- Group row: toggle + name + multiplier + action buttons + scope/locality -->
+                <!-- The tooltip: the blue scope and sources in full, which a narrow column cuts off. -->
+                <StackPanel IsVisible="{Binding IsGroup}" Orientation="Horizontal" Spacing="6"
+                            Canvas.Left="20" Canvas.Top="2"
+                            ToolTip.Tip="{Binding ConfigTip}">
+                  <Button Command="{Binding ToggleCommand}"
+                          Content="{Binding ExpanderIcon}"
+                          Background="Transparent" BorderThickness="0"
+                          Foreground="{DynamicResource TextMutedBrush}" Padding="2 0" FontSize="11"
+                          VerticalAlignment="Center" Cursor="Hand" />
+                  <TextBlock Text="{Binding GroupName}"
+                             FontSize="12" FontWeight="SemiBold"
+                             Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+                  <StackPanel VerticalAlignment="Center">
+                    <Button Classes="rowmenu" ToolTip.Tip="{x:Static loc:AssetsText.InvTipActions}">
+                      <Button.Flyout>
+                        <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                          <MenuItem Header="{x:Static loc:AssetsText.InvMenuAddItem}" Command="{Binding AddItemCommand}" />
+                          <MenuItem Header="{x:Static loc:AssetsText.Edit}"           Command="{Binding EditCommand}" />
+                          <Separator />
+                          <MenuItem Header="{x:Static loc:AssetsText.Delete}"         Command="{Binding DeleteCommand}"
+                                    Foreground="{DynamicResource BadBrush}" />
+                        </MenuFlyout>
+                      </Button.Flyout>
+                    </Button>
+                  </StackPanel>
+                  <TextBlock Text="×" FontSize="10" Foreground="{DynamicResource TextFaintBrush}"
+                             VerticalAlignment="Center" Margin="6 0 0 0" />
+                  <NumericUpDown
+                                 Value="{Binding Multiplier, Converter={StaticResource IntConv}}"
+                                 Minimum="1" Maximum="9999"
+                                 ShowButtonSpinner="False"
+                                 Width="52" Height="20" MinHeight="0" FontSize="11"
+                                 Background="Transparent"
+                                 BorderThickness="0"
+                                 VerticalAlignment="Center"
+                                 Foreground="{DynamicResource TextSecondaryBrush}" />
+                  <!-- ScopeDisplay split so the location name can link while the scope word stays
+                       plain. Where it goes depends on the scope: the region, the system, or the
+                       station or structure. An "Everywhere" group has no location, so it falls
+                       back to the joined string and nothing is clickable. -->
+                  <StackPanel Orientation="Horizontal" Spacing="0" Margin="8 0 0 0">
+                    <Button Classes="link" Click="OnOpenGroupLocation"
+                            IsVisible="{Binding HasLocationLink}"
+                            ToolTip.Tip="{Binding LocationLinkTip}">
+                      <TextBlock Text="{Binding LocationDisplay}" Classes="linktext"
+                                 FontSize="10" Foreground="{DynamicResource InfoBrush}" />
+                    </Button>
+                    <TextBlock Text="{Binding ScopeDisplay}" IsVisible="{Binding !HasLocationLink}"
+                               FontSize="10" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding ScopeSuffix}" IsVisible="{Binding HasLocationLink}"
+                               FontSize="10" Foreground="{DynamicResource InfoBrush}" VerticalAlignment="Center" />
+                  </StackPanel>
+                  <TextBlock Text="{Binding IncludeSummary}"
+                             FontSize="10" Foreground="{DynamicResource InfoBrush}"
+                             VerticalAlignment="Center" Margin="4 0 0 0" />
+                  <!-- What the group is short of, for the game's multibuy. -->
+                  <Button Content="{x:Static loc:IndustryText.ShoppingList}" Click="OnCopyShoppingList"
+                          FontSize="10" Padding="6 1" MinHeight="0" Margin="8 0 0 0"
+                          VerticalAlignment="Center" Background="Transparent"
+                          BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" Cursor="Hand"
+                          ToolTip.Tip="{x:Static loc:AssetsText.TipInvShoppingList}" />
+                </StackPanel>
+
+                <!-- Item row. ⚠️ Canvas.Left/Top go on the Button, not the inner TextBlock: the
+                     Canvas positions its direct children, and leaving them on the text would
+                     stack every item name at the origin. -->
+                <Button IsVisible="{Binding IsItem}" Classes="link" Click="OnOpenItem"
+                        Canvas.Left="32" Canvas.Top="2"
+                        ToolTip.Tip="{x:Static loc:AssetsText.TipOpenInTheItemBrowser}">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <!-- Sized to the row rather than the source: the image is fetched at 32 and
+                         drawn at 18, so it stays sharp on a scaled display. No placeholder while
+                         it loads — an empty box that fills in reads worse than a name that gains
+                         a picture. -->
+                    <Image Source="{Binding Icon}" Width="18" Height="18"
+                           VerticalAlignment="Center" />
+                    <TextBlock Text="{Binding DisplayName}" Classes="linktext"
+                               FontSize="11" VerticalAlignment="Center"
+                               Foreground="{DynamicResource TextPrimaryBrush}" />
+                  </StackPanel>
+                </Button>
+              </Canvas>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- TARGET -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColTarget}" Width="90" MinWidth="90" Tag="TargetQty" IsReadOnly="False" ClipboardContentBinding="{Binding TargetQty, Converter={StaticResource IntConv}}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <NumericUpDown
+                             IsVisible="{Binding IsItem}"
+                             Value="{Binding TargetQty, Converter={StaticResource IntConv}}"
+                             Minimum="1" Maximum="999999999"
+                             ShowButtonSpinner="False"
+                             FontSize="11"
+                             Background="Transparent" BorderThickness="0"
+                             Foreground="{DynamicResource TextPrimaryBrush}"
+                             HorizontalAlignment="Stretch"
+                             TextAlignment="Right"
+                             VerticalAlignment="Center" VerticalContentAlignment="Center"
+                             MinHeight="0" Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- TGT TOTAL (target × multiplier) -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColTgtTotal}" Width="95" MinWidth="95" Tag="TargetTotal" IsReadOnly="True" ClipboardContentBinding="{Binding TargetTotalText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding TargetTotalText}"
+                         Foreground="{DynamicResource TextMutedBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- AVAIL -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColAvail}" Width="85" MinWidth="85" Tag="Available" IsReadOnly="True" ClipboardContentBinding="{Binding AvailableText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding AvailableText}"
+                         Foreground="{DynamicResource TextPrimaryBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- DIFF -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColDiff}" Width="80" MinWidth="80" Tag="Diff" IsReadOnly="True" ClipboardContentBinding="{Binding DiffText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding DiffText}"
+                         Foreground="{Binding DiffColor}"
+                         FontWeight="SemiBold"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- % -->
+        <!-- The bar: filled to how much of the target is on hand, coloured by how short. An item
+             shows its own; a group or collection header shows its items' average and how many
+             are short — expanded or folded, it is the header that says whether to look inside. -->
+        <DataGridTemplateColumn Header="%" Width="95" MinWidth="90" Tag="DiffPct" IsReadOnly="True" ClipboardContentBinding="{Binding DiffPctText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <Grid>
+                <ProgressBar Classes="cover"
+                             IsVisible="{Binding HasCover}"
+                             Value="{Binding CoverPct}"
+                             Foreground="{Binding CoverBrush}" />
+                <TextBlock IsVisible="{Binding IsItem}"
+                           Text="{Binding DiffPctText}"
+                           Foreground="{Binding DiffColor}"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Padding="7 0" />
+                <TextBlock IsVisible="{Binding !IsItem}"
+                           Text="{Binding ShortText}"
+                           Foreground="{Binding ShortBrush}"
+                           FontWeight="SemiBold"
+                           HorizontalAlignment="Right" VerticalAlignment="Center"
+                           Padding="7 0" />
+                <!-- On a header with items short: which, on hover, worst first — each with its
+                     picture, its name and its own bar. ⚠️ The bar's look is set here, not by the
+                     grid's ProgressBar.cover style: a tooltip is outside the grid. -->
+                <Border Background="Transparent" IsVisible="{Binding HasShortItems}">
+                  <!-- A ToolTip of its own: the theme's caps a tip at 320 wide, which cut the bars off. -->
+                  <ToolTip.Tip>
+                    <ToolTip MaxWidth="560">
+                    <StackPanel Spacing="2" MinWidth="460" MaxWidth="540">
+                      <!-- The title, then the grid's own Tgt Total and Avail headings over their
+                           columns; the rows below share the column widths. -->
+                      <Grid ColumnDefinitions="20,*,64,64,100" Margin="0 0 0 2">
+                        <TextBlock Grid.ColumnSpan="2" Text="{Binding ShortText}" Foreground="{Binding ShortBrush}"
+                                   FontWeight="SemiBold" FontSize="11" VerticalAlignment="Bottom" />
+                        <TextBlock Grid.Column="2" Text="{x:Static loc:AssetsText.ColTgtTotal}" FontSize="9"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="0 0 6 0" />
+                        <TextBlock Grid.Column="3" Text="{x:Static loc:AssetsText.ColAvail}" FontSize="9"
+                                   Foreground="{DynamicResource TextMutedBrush}"
+                                   HorizontalAlignment="Right" VerticalAlignment="Bottom" Padding="0 0 6 0" />
+                      </Grid>
+                      <ItemsControl ItemsSource="{Binding ShortItems}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate>
+                            <Grid ColumnDefinitions="20,*,64,64,100" Height="20">
+                              <Image Source="{Binding Icon}" Width="16" Height="16" VerticalAlignment="Center" />
+                              <TextBlock Grid.Column="1" Text="{Binding DisplayName}" FontSize="11"
+                                         Margin="4 0 12 0" VerticalAlignment="Center"
+                                         TextTrimming="CharacterEllipsis" />
+                              <TextBlock Grid.Column="2" Text="{Binding TargetTotalText}" FontSize="11"
+                                         Foreground="{DynamicResource TextMutedBrush}"
+                                         HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0 0 6 0" />
+                              <TextBlock Grid.Column="3" Text="{Binding AvailableText}" FontSize="11"
+                                         Foreground="{DynamicResource TextPrimaryBrush}"
+                                         HorizontalAlignment="Right" VerticalAlignment="Center" Padding="0 0 6 0" />
+                              <Grid Grid.Column="4">
+                                <ProgressBar Minimum="0" Maximum="100" MinWidth="0" MinHeight="0" Height="15"
+                                             CornerRadius="2" Background="Transparent"
+                                             BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
+                                             VerticalAlignment="Center"
+                                             Value="{Binding CoverPct}" Foreground="{Binding CoverBrush}" />
+                                <TextBlock Text="{Binding DiffPctText}" Foreground="{Binding DiffColor}" FontSize="10"
+                                           HorizontalAlignment="Right" VerticalAlignment="Center" Padding="5 0" />
+                              </Grid>
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      <TextBlock Text="{Binding ShortMoreText}" IsVisible="{Binding HasShortMore}"
+                                 Foreground="{DynamicResource TextMutedBrush}" FontSize="11" Margin="0 4 0 0" />
+                    </StackPanel>
+                    </ToolTip>
+                  </ToolTip.Tip>
+                </Border>
+              </Grid>
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- ASSETS -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColAssets}" Width="85" MinWidth="85" Tag="AssetsQty" IsReadOnly="True" ClipboardContentBinding="{Binding AssetsText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding AssetsText}"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- IND JOBS -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColIndJobs}" Width="85" MinWidth="85" Tag="IndustryJobs" IsReadOnly="True" ClipboardContentBinding="{Binding IndustryJobsText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding IndustryJobsText}"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- BUY ORDERS -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColBuyOrders}" Width="90" MinWidth="90" Tag="BuyOrders" IsReadOnly="True" ClipboardContentBinding="{Binding BuyOrdersText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding BuyOrdersText}"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- CONTRACTS -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColContracts}" Width="90" MinWidth="90" Tag="Contracts" IsReadOnly="True" ClipboardContentBinding="{Binding ContractsText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding ContractsText}"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- SELL ORDERS -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColSellOrders}" Width="90" MinWidth="90" Tag="SellOrders" IsReadOnly="True" ClipboardContentBinding="{Binding SellOrdersText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding SellOrdersText}"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- CONTRACTS SELLING -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColContractsSelling}" Width="90" MinWidth="90" Tag="ContractsSelling" IsReadOnly="True" ClipboardContentBinding="{Binding ContractsSellingText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding ContractsSellingText}"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- MKT PRICE (TARGET / AVAIL / DIFF): the market price times each, in ISK -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColMktTarget}" Width="170" MinWidth="170" Tag="MarketTarget" IsReadOnly="True" ClipboardContentBinding="{Binding MarketTargetText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding MarketTargetText}"
+                         Foreground="{DynamicResource TextMutedBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColMktAvail}" Width="170" MinWidth="170" Tag="MarketAvailable" IsReadOnly="True" ClipboardContentBinding="{Binding MarketAvailableText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding MarketAvailableText}"
+                         Foreground="{DynamicResource TextSecondaryBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColMktDiff}" Width="170" MinWidth="170" Tag="MarketDiff" IsReadOnly="True" ClipboardContentBinding="{Binding MarketDiffText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding MarketDiffText}"
+                         Foreground="{Binding DiffColor}"
+                         FontWeight="SemiBold"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- BUILD PRICE (DIFF): the build price times Diff — what the gap costs to build -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColBuildDiff}" Width="170" MinWidth="170" Tag="BuildDiff" IsReadOnly="True" ClipboardContentBinding="{Binding BuildDiffText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding BuildDiffText}"
+                         Foreground="{Binding DiffColor}"
+                         FontWeight="SemiBold"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <!-- VOLUME - TARGET / AVAIL / DIFF: the unit volume times each, in m³ -->
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColVolTarget}" Width="145" MinWidth="125" Tag="VolumeTarget" IsReadOnly="True" ClipboardContentBinding="{Binding VolumeTargetText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding VolumeTargetText}"
+                         Foreground="{DynamicResource TextMutedBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColVolAvail}" Width="145" MinWidth="125" Tag="VolumeAvailable" IsReadOnly="True" ClipboardContentBinding="{Binding VolumeAvailableText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding VolumeAvailableText}"
+                         Foreground="{DynamicResource TextPrimaryBrush}"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+        <DataGridTemplateColumn Header="{x:Static loc:AssetsText.ColVolDiff}" Width="145" MinWidth="125" Tag="VolumeDiff" IsReadOnly="True" ClipboardContentBinding="{Binding VolumeDiffText}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate>
+              <TextBlock
+                         Text="{Binding VolumeDiffText}"
+                         Foreground="{Binding DiffColor}"
+                         FontWeight="SemiBold"
+                         HorizontalAlignment="Right" VerticalAlignment="Center"
+                         Padding="4 0" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
+
+      </DataGrid.Columns>
+    </DataGrid>
+
+  </Grid>
+</UserControl>

@@ -138,7 +138,7 @@ namespace EveConsole.Tools.IntelCheck
             }
 
             // ⚠️ No group number written into the detector: it must read the SDE's.
-            var detector = File.ReadAllText(Path.Combine(root, "Services", "Intel", "IntelCampDetector.cs"));
+            var detector = File.ReadAllText(Path.Combine(root, "src", "EveConsole.Core", "Services", "Intel", "IntelCampDetector.cs"));
             var numbers = Regex.Matches(detector, @"\b(29|72|361|541|589|894|899|1405)\b").Select(m => m.Value).ToList();
             c.Check("SDE groups: the camp detector holds no group numbers of its own", numbers.Count == 0, string.Join(",", numbers));
         }

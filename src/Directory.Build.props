@@ -1,0 +1,83 @@
+<Project>
+
+  <!-- What the projects under src/ share. The app is EveConsole.App, whose program is still called EveConsole; the
+       others are libraries inside it: EveConsole.Core (data, ESI and every service, with no screen in it),
+       EveConsole.Agent (the in-app agent, and speech) and EveConsole.Worker (the host and the background jobs). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- .NET's own code analysis at the recommended level; .editorconfig turns off the rules that
+         are only noise here. Everything left on is fixed or suppressed with a reason. -->
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <!-- One namespace for all of them: a class says what it is about, not which file it ships in. -->
+    <RootNamespace>EveConsole</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- ⚠️ The app's version, and every assembly's: AppVersion reads it off EveConsole.Core. -->
+    <Version>0.9.20</Version>
+  </PropertyGroup>
+
+  <!-- tools/NoticesCheck restores for each system beside the usual output, and needs a folder for each project. -->
+  <PropertyGroup Condition="'$(NoticesObj)' != ''">
+    <MSBuildProjectExtensionsPath>$([MSBuild]::EnsureTrailingSlash('$(NoticesObj)'))$(MSBuildProjectName)/</MSBuildProjectExtensionsPath>
+  </PropertyGroup>
+
+  <!-- The projects are one program cut up, so what is internal to one is open to the others. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="EveConsole;EveConsole.Agent;EveConsole.Worker" />
+  </ItemGroup>
+
+  <!-- The Jabber check sets up a session's rooms as a connection would, to test what a room may and may not do. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="JabberCheck" />
+    <!-- The unit tests render price list lines, build the site's catalogue and sum up constructed sales. -->
+    <InternalsVisibleTo Include="EveConsole.Tests" />
+    <!-- The intel check builds the Universe Map's marks from a snapshot it makes up, and draws them. -->
+    <InternalsVisibleTo Include="IntelCheck" />
+    <!-- The alarm and map checks reach a condition's config upgrade, a bridge name's parse and the like. -->
+    <InternalsVisibleTo Include="AlarmCheck" />
+    <InternalsVisibleTo Include="MapCheck" />
+    <InternalsVisibleTo Include="FittingCheck" />
+    <!-- The services check moves made-up data out of a made-up install folder. -->
+    <InternalsVisibleTo Include="ServicesCheck" />
+    <!-- The Linux desktop check reads made-up pactl lists, and chains X error handlers as Avalonia's and ours do. -->
+    <InternalsVisibleTo Include="LinuxDesktopCheck" />
+    <!-- The SDE import check runs the automatic update's look, and the screen's, without waiting an hour for each. -->
+    <InternalsVisibleTo Include="SdeImportCheck" />
+  </ItemGroup>
+
+  <!--
+    ⚠️ Are we BUILDING FOR Windows? Not the same question as $(OS), which describes the
+    machine running MSBuild. Cross-compiling a Linux artifact from a Windows box leaves
+    $(OS) == Windows_NT, so conditioning on it put 198 MB of libvlc/win-x64 and win-x86
+    binaries into the linux-x64 output — and would have dropped them from a Linux artifact
+    built on Linux, so the two hosts disagreed about what they produced.
+
+    The RuntimeIdentifier is the target. Empty means an ordinary local build, which follows
+    the host.
+  -->
+  <PropertyGroup>
+    <IsWindowsTarget Condition="'$(RuntimeIdentifier)' == ''">$([MSBuild]::IsOsPlatform('Windows'))</IsWindowsTarget>
+    <IsWindowsTarget Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier.StartsWith('win'))</IsWindowsTarget>
+    <IsMacTarget Condition="'$(RuntimeIdentifier)' == ''">$([MSBuild]::IsOsPlatform('OSX'))</IsMacTarget>
+    <IsMacTarget Condition="'$(RuntimeIdentifier)' != ''">$(RuntimeIdentifier.StartsWith('osx'))</IsMacTarget>
+  </PropertyGroup>
+
+  <!-- ═══ NuGet lock file ════════════════════════════════════════════════════════════════════
+       Each project's packages.lock.json pins every package, direct and transitive, to a version and a content
+       hash; CI restores with locked mode, which fails rather than resolve anything else. Dependabot
+       rewrites the lock file in its own PRs. After changing a PackageReference by hand, run a plain
+       `dotnet restore` in the repository root and commit the lock files with it, one beside each project.
+
+       ⚠️ The same lock files serve every build, so the package graph must not depend on the target or the
+       host: RuntimeIdentifiers lists every RID a release publishes (each restore then records all
+       of them, and `publish -r` for any of them finds its section already there), and no
+       PackageReference may be conditioned on IsWindowsTarget or IsMacTarget — locked mode fails as
+       soon as a restore's references differ from the lock file's. Keep a platform's native package
+       off the other platforms with ExcludeAssets instead, as LibVLC does in the app's project. -->
+  <PropertyGroup>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+    <RuntimeIdentifiers>win-x64;linux-x64;osx-arm64;osx-x64</RuntimeIdentifiers>
+  </PropertyGroup>
+
+</Project>

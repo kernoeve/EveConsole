@@ -23,7 +23,8 @@ static partial class Use
         // that lists it, the corporation's standing projects), so the Worklist, the Overview and
         // the rest have them to show.
         string[] setUp = ["inv_levels", "market_levels", "indy_parks", "sale_posting", "stores", "corp_activity"];
-        var all   = setUp.Where(Sweep.ToolIds.Contains).Concat(Sweep.ToolIds.Except(setUp)).ToList();
+        // Every part sets things up, and shares only the tools after that.
+        var all   = setUp.Where(Sweep.ToolIds.Contains).Concat(Sweep.ToolIds.Except(setUp).Where((_, n) => Part.Has(n))).ToList();
         var tools = only is { Length: > 0 } ? [.. all.Where(only.Contains)] : all;
         Console.WriteLine();
         Console.WriteLine($"use          {tools.Count} tools on data");
@@ -66,7 +67,7 @@ static partial class Use
             Console.WriteLine($"  {id,-22} {Check.Count - checksBefore,3} checks  {(bad == 0 ? "ok" : $"{bad} failure(s)"),-14} {clock.Elapsed.TotalSeconds,5:0.0} s  {tally}");
         }
 
-        if (only is not { Length: > 0 } || only.Contains("pages")) await PagesAsync();
+        if (only is { Length: > 0 } ? only.Contains("pages") : Part.IsLast) await PagesAsync();
     }
 
     /// <summary>A tool as opened: its id, the window its tab is in, its view and view model.</summary>

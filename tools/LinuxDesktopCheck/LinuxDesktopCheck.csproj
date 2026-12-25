@@ -12,7 +12,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\EveConsole.csproj" />
+    <ProjectReference Include="..\..\src\EveConsole.App\EveConsole.App.csproj" />
   </ItemGroup>
 
 </Project>

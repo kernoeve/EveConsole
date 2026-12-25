@@ -17,9 +17,8 @@ PACKAGES
 
 * Avalonia 11.3.24, Avalonia.Controls.ColorPicker 11.3.24, Avalonia.Controls.DataGrid 11.3.13,
   Avalonia.Desktop 11.3.24, Avalonia.Fonts.Inter 11.3.24, Avalonia.FreeDesktop 11.3.24,
-  Avalonia.Headless 11.3.24, Avalonia.Native 11.3.24, Avalonia.Remote.Protocol 11.3.24,
-  Avalonia.Skia 11.3.24, Avalonia.Themes.Fluent 11.3.24, Avalonia.Win32 11.3.24, Avalonia.X11
-  11.3.24
+  Avalonia.Native 11.3.24, Avalonia.Remote.Protocol 11.3.24, Avalonia.Skia 11.3.24,
+  Avalonia.Themes.Fluent 11.3.24, Avalonia.Win32 11.3.24, Avalonia.X11 11.3.24
     License: MIT, text [MIT] below
     Copyright 2013-2026 © The AvaloniaUI Project (authors: Avalonia Team)
     Source: https://avaloniaui.net/
@@ -76,11 +75,6 @@ PACKAGES
     Windows only.
     More notices: licenses/SkiaSharp-THIRD-PARTY-NOTICES.txt
 
-* Humanizer.Core 2.14.1
-    License: MIT, text [MIT] below
-    Copyright (c) .NET Foundation and Contributors (authors: Mehdi Khalili, Claire Novotny)
-    Source: https://github.com/Humanizr/Humanizer
-
 * KokoroSharp 0.6.7
     License: MIT, text [MIT] below
     Authors: Lyrcaxis
@@ -106,28 +100,13 @@ PACKAGES
     Copyright 2021 © Nikita Tsukanov
     Source: https://github.com/kekekeks/MicroCom
 
-* Microsoft.Build.Framework 18.0.2
-    License: MIT, text [MIT] below
-    © Microsoft Corporation. All rights reserved.
-    Source: http://go.microsoft.com/fwlink/?LinkId=624683
-    More notices: licenses/Microsoft.Build.Framework-THIRDPARTYNOTICES.txt
-
-* Microsoft.CodeAnalysis.Common, Microsoft.CodeAnalysis.CSharp,
-  Microsoft.CodeAnalysis.CSharp.Workspaces, Microsoft.CodeAnalysis.Workspaces.Common,
-  Microsoft.CodeAnalysis.Workspaces.MSBuild 5.0.0
-    License: MIT, text [MIT] below
-    © Microsoft Corporation. All rights reserved.
-    Source: https://github.com/dotnet/roslyn
-    More notices: licenses/Microsoft.CodeAnalysis.Common-ThirdPartyNotices.rtf
-
 * Microsoft.Data.Sqlite.Core 10.0.16
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://docs.microsoft.com/dotnet/standard/data/sqlite/
 
 * Microsoft.EntityFrameworkCore, Microsoft.EntityFrameworkCore.Abstractions,
-  Microsoft.EntityFrameworkCore.Design, Microsoft.EntityFrameworkCore.Relational,
-  Microsoft.EntityFrameworkCore.Sqlite.Core 10.0.16
+  Microsoft.EntityFrameworkCore.Relational, Microsoft.EntityFrameworkCore.Sqlite.Core 10.0.16
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://docs.microsoft.com/ef/core/
@@ -139,12 +118,20 @@ PACKAGES
 
 * Microsoft.Extensions.Caching.Abstractions, Microsoft.Extensions.Caching.Memory,
   Microsoft.Extensions.Configuration, Microsoft.Extensions.Configuration.Abstractions,
-  Microsoft.Extensions.Configuration.Binder, Microsoft.Extensions.DependencyInjection,
+  Microsoft.Extensions.Configuration.Binder, Microsoft.Extensions.Configuration.CommandLine,
+  Microsoft.Extensions.Configuration.EnvironmentVariables,
+  Microsoft.Extensions.Configuration.FileExtensions, Microsoft.Extensions.Configuration.Json,
+  Microsoft.Extensions.Configuration.UserSecrets, Microsoft.Extensions.DependencyInjection,
   Microsoft.Extensions.DependencyInjection.Abstractions, Microsoft.Extensions.DependencyModel,
   Microsoft.Extensions.Diagnostics, Microsoft.Extensions.Diagnostics.Abstractions,
-  Microsoft.Extensions.Http, Microsoft.Extensions.Logging,
-  Microsoft.Extensions.Logging.Abstractions, Microsoft.Extensions.Logging.Configuration,
-  Microsoft.Extensions.Logging.Console, Microsoft.Extensions.Options,
+  Microsoft.Extensions.FileProviders.Abstractions, Microsoft.Extensions.FileProviders.Physical,
+  Microsoft.Extensions.FileSystemGlobbing, Microsoft.Extensions.Hosting,
+  Microsoft.Extensions.Hosting.Abstractions, Microsoft.Extensions.Hosting.Systemd,
+  Microsoft.Extensions.Hosting.WindowsServices, Microsoft.Extensions.Http,
+  Microsoft.Extensions.Logging, Microsoft.Extensions.Logging.Abstractions,
+  Microsoft.Extensions.Logging.Configuration, Microsoft.Extensions.Logging.Console,
+  Microsoft.Extensions.Logging.Debug, Microsoft.Extensions.Logging.EventLog,
+  Microsoft.Extensions.Logging.EventSource, Microsoft.Extensions.Options,
   Microsoft.Extensions.Options.ConfigurationExtensions, Microsoft.Extensions.Primitives,
   System.Diagnostics.EventLog, System.Security.Cryptography.ProtectedData,
   System.ServiceProcess.ServiceController 10.0.16
@@ -158,17 +145,6 @@ PACKAGES
     © Microsoft Corporation. All rights reserved.
     Source: https://github.com/Microsoft/onnxruntime
     More notices: licenses/Microsoft.ML.OnnxRuntime-ThirdPartyNotices.txt
-
-* Microsoft.VisualStudio.SolutionPersistence 1.0.52
-    License: MIT, text [MIT] below
-    © Microsoft Corporation. All rights reserved.
-    Source: https://github.com/microsoft/vs-solutionpersistence
-    More notices: licenses/Microsoft.VisualStudio.SolutionPersistence-NOTICE.txt
-
-* Mono.TextTemplating 3.0.0
-    License: MIT, text [MIT] below
-    Authors: Mikayla Hutchinson
-    Source: https://github.com/mono/t4
 
 * NAudio 2.2.1
     License: MIT, text [NAudio] below
@@ -272,21 +248,13 @@ PACKAGES
     Copyright 2014-2024 SourceGear, LLC (authors: Eric Sink)
     Source: https://github.com/ericsink/SQLitePCL.raw
 
-* System.CodeDom 6.0.0
-    License: MIT, text [MIT] below
-    © Microsoft Corporation. All rights reserved.
-    Source: https://dot.net/
-    More notices: licenses/System.CodeDom-THIRD-PARTY-NOTICES.txt
-
 * System.ComponentModel.Annotations 5.0.0
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://github.com/dotnet/runtime
     More notices: licenses/System.ComponentModel.Annotations-THIRD-PARTY-NOTICES.txt
 
-* System.Composition.AttributedModel 9.0.0, System.Composition.Convention 9.0.0,
-  System.Composition.Hosting 9.0.0, System.Composition.Runtime 9.0.0, System.Composition.TypedParts
-  9.0.0, System.Numerics.Tensors 9.0.5
+* System.Numerics.Tensors 9.0.5
     License: MIT, text [MIT] below
     © Microsoft Corporation. All rights reserved.
     Source: https://dot.net/

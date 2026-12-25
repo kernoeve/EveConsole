@@ -80,7 +80,7 @@ public static class FakeSeed
             Id = world.Corp.Id, Name = world.Corp.Name, Ticker = world.Corp.Ticker, AuthCharacterId = world.Alpha.Id,
             RefreshToken = world.Corp.Account.RefreshToken, GrantedScopes = string.Join(' ', world.Corp.Account.Scopes),
             AccessTokenExpiresAt = now.AddMinutes(20), LastUpdated = now,
-            DeniedEndpoints = EsiPollingService.ComputeDeniedCorpEndpoints(alphaRoles),
+            DeniedEndpoints = EveConsole.Services.Polling.EsiEndpoints.ComputeDeniedCorpEndpoints(alphaRoles),
         });
 
         await db.SaveChangesAsync(ct);

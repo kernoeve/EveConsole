@@ -148,8 +148,8 @@ internal static class CopyChecks
             var options = new DbContextOptionsBuilder<AppDbContext>().UseNpgsql(scratch).Options;
             await using (var db = new AppDbContext(options))
             {
-                await db.Database.EnsureCreatedAsync();
-                PostgresSchema.Apply(db);
+                DatabaseUpgrade.Run(db);
+                DatabaseSeeds.Apply(db);
             }
             await PassAsync(c, "PG", options, lease);
         }

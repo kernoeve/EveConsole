@@ -1,4 +1,10 @@
 <Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EveConsole.Agent/EveConsole.Agent.csproj" />
+    <Project Path="src/EveConsole.App/EveConsole.App.csproj" />
+    <Project Path="src/EveConsole.Core/EveConsole.Core.csproj" />
+    <Project Path="src/EveConsole.Worker/EveConsole.Worker.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/EveConsole.Tests/EveConsole.Tests.csproj" />
   </Folder>
@@ -13,7 +19,6 @@
     <Project Path="tools/FakeEsi/FakeEsi.csproj" />
     <Project Path="tools/FakeVoice/FakeVoice.csproj" />
     <Project Path="tools/FittingCheck/FittingCheck.csproj" />
-    <Project Path="tools/FreshInstallCheck/FreshInstallCheck.csproj" />
     <Project Path="tools/gridsim/gridsim.csproj" />
     <Project Path="tools/IndustryCheck/IndustryCheck.csproj" />
     <Project Path="tools/IntelCheck/IntelCheck.csproj" />
@@ -26,7 +31,6 @@
     <Project Path="tools/MapCheck/MapCheck.csproj" />
     <Project Path="tools/MumbleCheck/MumbleCheck.csproj" />
     <Project Path="tools/NoticesCheck/NoticesCheck.csproj" />
-    <Project Path="tools/PgSchemaCheck/PgSchemaCheck.csproj" />
     <Project Path="tools/PgSqlCheck/PgSqlCheck.csproj" />
     <Project Path="tools/PiEngineCheck/PiEngineCheck.csproj" />
     <Project Path="tools/SdeImportCheck/SdeImportCheck.csproj" />
@@ -40,8 +44,7 @@
     <Project Path="tools/UpgradeCheck/UpgradeCheck.csproj" />
     <Project Path="tools/WebThemesCheck/WebThemesCheck.csproj" />
   </Folder>
-  <Project Path="EveConsole.csproj" />
-  <!-- Not built with the solution: EveConsole.csproj publishes it itself, on Linux. -->
+  <!-- Not built with the solution: EveConsole.App.csproj publishes it itself, on Linux. -->
   <Project Path="WinePlacement/WinePlacement.csproj">
     <Build Project="false" />
   </Project>

@@ -270,7 +270,7 @@ static class AppLog
             || text.Contains("made-up web has none", StringComparison.Ordinal);
     }
 
-    private static bool IsTiming(AppErrorEntry e) => e.Source == "UiStallMonitor";
+    private static bool IsTiming(AppErrorEntry e) => e.Source is "UiStallMonitor" or "TimedMainThreadScheduler";
 
     /// <summary>Fails the check for each error logged since the last read, and anything unhandled;
     /// network refusals, stall timings and the made-up world's own faults are only counted.</summary>

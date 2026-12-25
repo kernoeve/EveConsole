@@ -1,8 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!-- Builds THIRD-PARTY-NOTICES.txt and the licenses folder from what each release ships, and
-       checks that the committed copies still match. Excluded from the app by the
-       <Compile Remove="tools/**" /> in EveConsole.csproj, like every tool here.
+       checks that the committed copies still match.
        No reference to the app: it restores the app's project for each platform into a scratch
        folder and reads the package metadata NuGet already has. -->
   <PropertyGroup>

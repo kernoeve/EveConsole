@@ -478,11 +478,11 @@ static class AppLog
     }
 
     /// <summary>
-    /// The UI-stall monitor's reports: how long the UI thread was held, which on a cold headless
+    /// The UI-stall monitor's reports, and the timed scheduler's: how long the UI thread was held, which on a cold headless
     /// start (everything compiled on first use) or a busy CI runner says more about the machine
     /// than the app. Counted, not failed; a real hang still fails the wait that it holds up.
     /// </summary>
-    public static bool IsTiming(AppErrorEntry e) => e.Source == "UiStallMonitor";
+    public static bool IsTiming(AppErrorEntry e) => e.Source is "UiStallMonitor" or "TimedMainThreadScheduler";
 
     /// <summary>
     /// Errors the made-up world is built to cause (OnData.cs adds them once it signs in): a pilot
@@ -522,6 +522,7 @@ sealed class AvaloniaLog : ILogSink
 {
     public readonly List<string> Lines = [];
     public readonly Dictionary<string, int> PerStep = [];
+    private readonly HashSet<string> WrongRow = [];
 
     public bool IsEnabled(LogEventLevel level, string area) => level >= LogEventLevel.Warning;
 
@@ -539,6 +540,10 @@ sealed class AvaloniaLog : ILogSink
         {
             Lines.Add($"[{Check.Where}] [{level} {area}] {sb}: {text}");
             PerStep[Check.Where] = PerStep.GetValueOrDefault(Check.Where) + 1;
+
+            // ⚠️ A binding built for another class than the row it is on: what it shows stays blank, and the build does
+            // not say so when the other class happens to have a property of the same name.
+            if (text.Contains("Unable to cast object of type") && WrongRow.Add(text)) Check.Fail($"a binding for the wrong class, on {sb}: {text}");
         }
     }
 }

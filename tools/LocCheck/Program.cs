@@ -24,14 +24,14 @@ using System.Xml.Linq;
 
 string? root = null;
 for (var d = new DirectoryInfo(AppContext.BaseDirectory); d is not null; d = d.Parent)
-    if (File.Exists(Path.Combine(d.FullName, "EveConsole.csproj"))) { root = d.FullName; break; }
+    if (File.Exists(Path.Combine(d.FullName, "EveConsole.slnx"))) { root = d.FullName; break; }
 if (root is null)
 {
-    Console.Error.WriteLine("EveConsole.csproj not found above " + AppContext.BaseDirectory);
+    Console.Error.WriteLine("EveConsole.slnx not found above " + AppContext.BaseDirectory);
     return 2;
 }
 
-var dir = Path.Combine(root, "Localization");
+var dir = Path.Combine(root, "src", "EveConsole.Core", "Localization");
 var errors = new List<string>();
 
 // A counted phrase is a family: ItemsOther in English, and ItemsOne/Few/Many beside it in

@@ -1,0 +1,192 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:lvc="using:LiveChartsCore.SkiaSharpView.Avalonia"
+             x:Class="EveConsole.Views.NetWorthView"
+             x:DataType="vm:NetWorthViewModel"
+             Background="{DynamicResource SurfaceBaseBrush}">
+
+  <DockPanel>
+
+    <!-- ── Top bar: owner + timeframe + options ─────────────────────────────── -->
+    <Border DockPanel.Dock="Top"
+            Background="{DynamicResource SurfaceBaseBrush}" Padding="12 8"
+            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+      <DockPanel>
+
+        <!-- Right side: options + date -->
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="16"
+                    VerticalAlignment="Center">
+          <CheckBox IsChecked="{Binding AutoRange}" Content="{x:Static loc:FinanceText.AutoRange}"
+                    Foreground="{DynamicResource TextMutedBrush}" FontSize="11" />
+          <CheckBox IsChecked="{Binding IsLogScale}" Content="{x:Static loc:FinanceText.LogScale}"
+                    Foreground="{DynamicResource TextMutedBrush}" FontSize="11" />
+          <TextBlock Text="{Binding CurrentDate}"
+                     Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+                     VerticalAlignment="Center" Margin="8 0 0 0" />
+        </StackPanel>
+
+        <!-- Left side: owner + timeframe -->
+        <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+          <ComboBox ItemsSource="{Binding OwnerOptions}"
+                    SelectedItem="{Binding SelectedOwner}"
+                    Width="180" FontSize="12"
+                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
+                    Foreground="{DynamicResource TextPrimaryBrush}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate DataType="vm:NetWorthOwnerOption">
+                <TextBlock Text="{Binding DisplayName}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+
+          <ComboBox ItemsSource="{Binding TimeframeOptions}"
+                    SelectedItem="{Binding SelectedTimeframe}"
+                    Width="140" FontSize="12"
+                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}"
+                    Foreground="{DynamicResource TextPrimaryBrush}">
+            <ComboBox.ItemTemplate>
+              <DataTemplate DataType="vm:TimeframeOption">
+                <TextBlock Text="{Binding Label}" />
+              </DataTemplate>
+            </ComboBox.ItemTemplate>
+          </ComboBox>
+        </StackPanel>
+
+      </DockPanel>
+    </Border>
+
+    <!-- ── Custom date range row — only shown when Custom Range is selected ── -->
+    <Border DockPanel.Dock="Top"
+            IsVisible="{Binding IsCustomRange}"
+            Background="{DynamicResource SurfaceBaseBrush}" Padding="12 6"
+            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+      <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <TextBlock Text="{x:Static loc:FinanceText.From}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+                   VerticalAlignment="Center" />
+        <TextBox Text="{Binding CustomFromText}"
+                 Watermark="yyyy-MM-dd" Width="110" FontSize="11"
+                 Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+        <TextBlock Text="{x:Static loc:FinanceText.To}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+                   VerticalAlignment="Center" Margin="8 0 0 0" />
+        <TextBox Text="{Binding CustomToText}"
+                 Watermark="yyyy-MM-dd" Width="110" FontSize="11"
+                 Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+      </StackPanel>
+    </Border>
+
+    <!-- ── KPI strip ──────────────────────────────────────────────────────── -->
+    <Border DockPanel.Dock="Top"
+            Background="{DynamicResource SurfaceBaseBrush}" Padding="8 6"
+            BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+      <WrapPanel Orientation="Horizontal">
+
+        <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1"
+                CornerRadius="4" Padding="14 7" Margin="4 2">
+          <StackPanel>
+            <TextBlock Text="{x:Static loc:FinanceText.NetWorthLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+                       FontWeight="SemiBold" LetterSpacing="1" />
+            <TextBlock Text="{Binding CurrentTotal}" FontSize="18"
+                       Foreground="{DynamicResource AccentBrush}" FontWeight="Bold" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
+                CornerRadius="4" Padding="12 7" Margin="4 2">
+          <StackPanel>
+            <TextBlock Text="{x:Static loc:FinanceText.AssetsLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+                       FontWeight="SemiBold" LetterSpacing="1" />
+            <TextBlock Text="{Binding CurrentAssets}" FontSize="15"
+                       Foreground="{DynamicResource InfoBrush}" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
+                CornerRadius="4" Padding="12 7" Margin="4 2">
+          <StackPanel>
+            <TextBlock Text="{x:Static loc:FinanceText.WalletLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+                       FontWeight="SemiBold" LetterSpacing="1" />
+            <TextBlock Text="{Binding CurrentWallet}" FontSize="15"
+                       Foreground="{DynamicResource GoodBrush}" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
+                CornerRadius="4" Padding="12 7" Margin="4 2">
+          <StackPanel>
+            <TextBlock Text="{x:Static loc:FinanceText.IndustryLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+                       FontWeight="SemiBold" LetterSpacing="1" />
+            <TextBlock Text="{Binding CurrentIndustry}" FontSize="15"
+                       Foreground="{DynamicResource WarnBrush}" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
+                CornerRadius="4" Padding="12 7" Margin="4 2">
+          <StackPanel>
+            <TextBlock Text="{x:Static loc:FinanceText.SellOrdersLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+                       FontWeight="SemiBold" LetterSpacing="1" />
+            <TextBlock Text="{Binding CurrentSellOrders}" FontSize="15"
+                       Foreground="{DynamicResource TextDimBrush}" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
+                CornerRadius="4" Padding="12 7" Margin="4 2">
+          <StackPanel>
+            <TextBlock Text="{x:Static loc:FinanceText.BuyEscrowLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+                       FontWeight="SemiBold" LetterSpacing="1" />
+            <TextBlock Text="{Binding CurrentBuyEscrow}" FontSize="15"
+                       Foreground="{DynamicResource InfoBrush}" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
+                CornerRadius="4" Padding="12 7" Margin="4 2">
+          <StackPanel>
+            <TextBlock Text="{x:Static loc:FinanceText.ContractCollatLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+                       FontWeight="SemiBold" LetterSpacing="1" />
+            <TextBlock Text="{Binding CurrentCollateral}" FontSize="15"
+                       Foreground="{DynamicResource BadBrush}" />
+          </StackPanel>
+        </Border>
+
+        <Border Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
+                CornerRadius="4" Padding="12 7" Margin="4 2">
+          <StackPanel>
+            <TextBlock Text="{x:Static loc:FinanceText.ContractValueLabel}" FontSize="9" Foreground="{DynamicResource TextMutedBrush}"
+                       FontWeight="SemiBold" LetterSpacing="1" />
+            <TextBlock Text="{Binding CurrentContracts}" FontSize="15"
+                       Foreground="{DynamicResource WarnBrush}" />
+          </StackPanel>
+        </Border>
+
+      </WrapPanel>
+    </Border>
+
+    <!-- ── Chart + empty-state overlay ───────────────────────────────────── -->
+    <Grid>
+      <lvc:CartesianChart
+          Series="{Binding Series}"
+          XAxes="{Binding XAxes}"
+          YAxes="{Binding YAxes}"
+          LegendPosition="Hidden"
+          TooltipPosition="Top"
+          EasingFunction="{x:Null}"
+          Margin="4 4 4 0"
+          Background="Transparent" />
+
+      <StackPanel IsVisible="{Binding IsEmpty}"
+                  VerticalAlignment="Center" HorizontalAlignment="Center"
+                  Spacing="8">
+        <TextBlock Text="{x:Static loc:FinanceText.NoNetWorthDataNote}"
+                   Foreground="{DynamicResource TextFaintBrush}" FontSize="16" HorizontalAlignment="Center" />
+        <TextBlock Text="{x:Static loc:FinanceText.DataIsRecordedAutomaticallyNote}"
+                   Foreground="{DynamicResource BorderStrongBrush}" FontSize="12" HorizontalAlignment="Center" TextWrapping="Wrap" />
+      </StackPanel>
+    </Grid>
+
+  </DockPanel>
+
+</UserControl>

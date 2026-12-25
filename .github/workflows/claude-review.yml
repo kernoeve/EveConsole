@@ -76,9 +76,11 @@ jobs:
                (stored or parsed text must use InvariantCulture; identifiers compare Ordinal).
             2. Concurrency: work on the UI thread that should not be, missing ConfigureAwait(false)
                in services, unobserved tasks, cancellation not passed on.
-            3. Data: SQL that only one of SQLite or PostgreSQL accepts; schema changes made in one
-               place only (EF model, the SQLite CREATE/ALTER in App.axaml.cs, and
-               Data/PostgresSchema.cs must all agree, and NOT NULL columns need seed values);
+            3. Data: SQL that only one of SQLite or PostgreSQL accepts; a model change
+               without a migration in both sets (src/EveConsole.Core/Data/Migrations/Sqlite and Postgres), a migration
+               that drops or renames anything, or one that was released and then edited; any change
+               to src/EveConsole.Core/Data/Legacy or a Baseline migration; NOT NULL columns missing from the INSERTs in
+               src/EveConsole.Core/Data/DatabaseSeeds.cs;
                DateTimeOffset in LINQ Where clauses, which SQLite cannot translate.
             4. Security: secrets or tokens logged or stored in plain text, injection, unsafe paths.
             5. Interface text: every new user-visible string must be in all eight Localization

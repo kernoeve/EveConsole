@@ -49,6 +49,7 @@ sealed class Scenarios(Served served, FakeWeb web)
         await LostTableAsync();
         await LockedDatabaseAsync();
         await NestedFormatAsync();
+        await AutomaticAsync();
     }
 
     // ── The first run: the app's own background import, with the site down ───────────────────
@@ -790,6 +791,109 @@ sealed class Scenarios(Served served, FakeWeb web)
         var again = await CountsAsync();
         foreach (var (table, rows) in FakeSde.Expected)
             Check.Equal(rows, again.GetValueOrDefault(table, -1), $"{table} rows");
+    }
+
+    // ── An update that applies itself ─────────────────────────────────────────────────────────
+
+    private async Task AutomaticAsync()
+    {
+        Check.Where = "automatic";
+        var auto = App.Services.GetRequiredService<SdeAutoUpdateService>();
+        await auto.StopAsync();     // the app's own look, every minute, would get there first
+        _logMark = await LastLogIdAsync();
+        var now = DateTimeOffset.UtcNow;
+
+        async Task<int> StoredAsync()
+        {
+            await using var db = await _dbs.CreateDbContextAsync();
+            return (await db.SdeBuildInfos.AsNoTracking().SingleAsync()).BuildNumber;
+        }
+        int Downloads() => web.Seen.Count(s => s.Route == ZipRoute);
+        Task LookAsync() => Dispatcher.UIThread.InvokeAsync(_vm.CheckLatestAsync);
+        async Task<bool> SoonAsync(Func<bool> so)
+        {
+            for (var i = 0; i < 50; i++)
+            {
+                if (await Dispatcher.UIThread.InvokeAsync(so)) return true;
+                await Task.Delay(100);
+            }
+            return false;
+        }
+
+        // Off, a newer build is offered and nothing imports it.
+        served.Build = FakeSde.Build + 5;
+        await LookAsync();
+        Check.That(_vm.UpdateAvailable && !_vm.SdeUpToDate, "a newer build is not offered");
+        Check.That(!await auto.PassAsync(now, CancellationToken.None), "it imported by itself with the setting off");
+        Check.Equal(FakeSde.Build + 4, await StoredAsync(), "the build, with the setting off");
+
+        // On, it is not offered, and the next look imports it.
+        await Dispatcher.UIThread.InvokeAsync(() => _vm.AutoApply = true);
+        Check.That(!_vm.UpdateAvailable, "an update that will apply itself is still offered");
+        Check.That(await SoonAsync(() => _vm.AutoApply && !_vm.UpdateAvailable), "the setting did not stay on");
+        await Task.Delay(300);      // the setting is written off the calling thread
+        Check.That(await auto.PassAsync(now, CancellationToken.None), "the update did not apply itself");
+        Check.Equal(FakeSde.Build + 5, await StoredAsync(), "the build that applied itself");
+        Check.That(await SoonAsync(() => _vm.SdeUpToDate && !_vm.IsUpdating && _vm.SdeShortText == $"SDE {FakeSde.Build + 5}"),
+            $"the title bar after an import it did not start: '{_vm.SdeShortText}', updating {_vm.IsUpdating}, up to date {_vm.SdeUpToDate}");
+        Check.That(!await auto.PassAsync(now.AddMinutes(61), CancellationToken.None), "it imported a build it already has");
+
+        // One that fails: said once, and not downloaded again every minute.
+        served.Build = FakeSde.Build + 6;
+        served.Zip = FakeSde.Zip(new Dictionary<string, string> { ["types.yaml"] = "" });
+        await LogAsync();
+        var before = Downloads();
+        var at = now.AddMinutes(125);
+        Check.That(!await auto.PassAsync(at, CancellationToken.None), "an SDE missing its files counted as imported");
+        Check.Equal(1, Downloads() - before, "downloads, for one try");
+        await auto.PassAsync(at.AddMinutes(59), CancellationToken.None);
+        Check.Equal(1, Downloads() - before, "downloads, before the hour is up");
+        await auto.PassAsync(at.AddMinutes(60), CancellationToken.None);
+        Check.Equal(2, Downloads() - before, "downloads, an hour after the first failure");
+        await auto.PassAsync(at.AddMinutes(179), CancellationToken.None);
+        Check.Equal(2, Downloads() - before, "downloads, before two more hours are up");
+        Check.That((await LogAsync()).Count(e => e.Context.StartsWith("importing by itself", StringComparison.Ordinal)) == 2, "the failures are not in the error log");
+        Check.Equal(FakeSde.Build + 5, await StoredAsync(), "the build, after failures");
+
+        // Off again: offered again. Refilled after an upgrade all the same.
+        await LookAsync();
+        await Dispatcher.UIThread.InvokeAsync(() => _vm.AutoApply = false);
+        Check.That(_vm.UpdateAvailable, "switched off, the update is not offered again");
+        await Task.Delay(300);
+        served.Zip = FakeSde.Zip(FakeSde.Flat());
+        var worker = ActivatorUtilities.CreateInstance<SdeAutoUpdateService>(App.Services);
+        worker.Start(sdeGrew: true);
+        await worker.StopAsync();
+        Check.That(await worker.PassAsync(now, CancellationToken.None), "an upgrade's new columns were not refilled with the setting off");
+        Check.Equal(FakeSde.Build + 6, await StoredAsync(), "the build, refilled after an upgrade");
+        Check.That(!await worker.PassAsync(now.AddMinutes(61), CancellationToken.None), "it refilled them twice");
+
+        // While one runs that the screen did not start, it says so, offers nothing and lets nobody start another.
+        served.Build = FakeSde.Build + 7;
+        await LookAsync();
+        // Not at once: until the screen has read that the last import ended, it still counts as running.
+        Check.That(await SoonAsync(() => _vm.UpdateAvailable), "the build after that is not offered");
+        var looked = false;
+        Exception? second = null;
+        var (_, error, _) = await ImportAsync((_, _) =>
+        {
+            if (looked) return;
+            looked = true;
+            Check.That(SoonAsync(() => _vm.IsUpdatingElsewhere && !_vm.UpdateAvailable && !_vm.SdeUpToDate).GetAwaiter().GetResult(),
+                "the screen does not say that an import it did not start is running");
+            Check.That(!((System.Windows.Input.ICommand)_vm.RefreshSdeCommand).CanExecute(null), "Update SDE can be pressed while an import runs");
+            try { _sde.ImportAsync(new InStep(_ => { }), CancellationToken.None).GetAwaiter().GetResult(); }
+            catch (Exception ex) { second = ex; }
+        });
+        Check.That(error is null, $"the import that was looked at failed: {error?.Message}");
+        Check.That(second is SdeImportRunningException, $"a second import at the same time: {second?.GetType().Name ?? "ran"}");
+        Check.That(await SoonAsync(() => _vm.SdeUpToDate && !_vm.IsUpdating), "the screen still says an import is running after it ended");
+    }
+
+    private async Task<int> LastLogIdAsync()
+    {
+        await using var db = await _dbs.CreateDbContextAsync();
+        return await db.AppErrors.AsNoTracking().MaxAsync(e => (int?)e.Id) ?? 0;
     }
 
     // ── Driving the import ────────────────────────────────────────────────────────────────────

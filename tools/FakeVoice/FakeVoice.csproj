@@ -3,10 +3,7 @@
   <!-- Made-up sound hardware and a made-up Mumble server for the check programs: a microphone that plays a known
        signal and speakers that record what the app plays, behind PortAudioHost.ForChecks, and a voice server on the
        loopback address. A library, not a check: it is referenced by the checks that use it and run by none of the CI
-       lists itself.
-
-       Excluded from the app: EveConsole.csproj sits at the repo root and globs **/*.cs, and the
-       <Compile Remove="tools/**" /> there keeps this out of the shipped application. -->
+       lists itself. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
@@ -17,7 +14,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\EveConsole.csproj" />
+    <ProjectReference Include="..\..\src\EveConsole.App\EveConsole.App.csproj" />
   </ItemGroup>
 
 </Project>

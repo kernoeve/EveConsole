@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
   Settings for dotnet-coverage, used by .github/workflows/sonarcloud.yml while it runs the check
-  programs under tools/. Coverage is recorded for the app's own assembly only: the check programs
+  programs under tools/. Coverage is recorded for the app's own assemblies only: the check programs
   are the tests, not the code under test, so their own assemblies are left out.
 -->
 <Configuration>
   <CodeCoverage>
     <ModulePaths>
       <Include>
-        <ModulePath>.*[\\/]EveConsole\.dll$</ModulePath>
+        <ModulePath>.*[\\/]EveConsole(\.(Core|Agent|Worker))?\.dll$</ModulePath>
       </Include>
     </ModulePaths>
     <Sources>
-      <!-- ⚠️ No rule for the check programs' tools/ folder: EveConsole.csproj never compiles it in,
+      <!-- ⚠️ No rule for the check programs' tools/ folder: nothing under src/ compiles it in,
            and these patterns match without regard to case, so ".*[\\/]tools[\\/].*" also dropped
            the app's own Agent/Tools from the recording, every agent tool shown as never run. -->
       <Exclude>

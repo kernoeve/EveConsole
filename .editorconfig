@@ -1,6 +1,6 @@
 root = true
 
-# ── .NET code analysis (AnalysisLevel latest-recommended in EveConsole.csproj) ──
+# ── .NET code analysis (AnalysisLevel latest-recommended in src/Directory.Build.props) ──
 #
 # The recommended set, less the rules that only add noise to this codebase. Anything left on
 # is a warning and gets fixed, or suppressed at the site with a reason, so the build stays at
@@ -39,3 +39,7 @@ dotnet_diagnostic.CA1859.severity = none
 # audio and window interop, the app's crash-prone area, moved one at a time by hand.
 dotnet_diagnostic.SYSLIB1054.severity = none
 dotnet_diagnostic.SYSLIB1096.severity = none
+
+# Written by "dotnet ef migrations add", and not edited afterwards.
+[src/EveConsole.Core/Data/Migrations/{Sqlite,Postgres}/*.cs]
+generated_code = true
