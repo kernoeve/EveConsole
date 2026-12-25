@@ -17,6 +17,30 @@ internal static class ServerChecks
 {
     private static readonly HttpClient Http = new();
 
+    // What the settings page has people paste. Each program names the address in its own way, and a snippet that
+    // does not read as the kind of file it is for takes the program's other servers down with it.
+    private static void SetupsSay()
+    {
+        const string url = "http://127.0.0.1:21567/mcp", token = "evec_made-up_token";
+        foreach (var setup in McpSetup.All)
+        {
+            var text = setup.Text(url, token);
+            var name = setup.Program.Length > 0 ? setup.Program : "any other program";
+            Check($"setup for {name}: the address and the token", text.Contains(url, StringComparison.Ordinal) && text.Contains("Bearer " + token, StringComparison.Ordinal), text);
+            Check($"setup for {name}: says where, if there is a where", (setup.Kind is McpSetupKind.File or McpSetupKind.InProgram) == (setup.Where.Length > 0), setup.Where);
+            if (!text.StartsWith('{')) continue;
+            try
+            {
+                using var json = JsonDocument.Parse(text);
+                var entry = json.RootElement.GetProperty("mcpServers").GetProperty("eve-console");
+                Check($"setup for {name}: an entry it can read",
+                      entry.TryGetProperty(setup.Program == "Antigravity" ? "serverUrl" : "url", out var at) && at.GetString() == url
+                      && entry.GetProperty("headers").GetProperty("Authorization").GetString() == "Bearer " + token, text);
+            }
+            catch (Exception ex) when (ex is JsonException or KeyNotFoundException) { Check($"setup for {name}: an entry it can read", false, ex.Message); }
+        }
+    }
+
     public static async Task RunAsync(World w)
     {
         File.Delete(Path.Combine(AppConfig.AppDataDir, "mcp-settings.json"));
@@ -25,6 +49,8 @@ internal static class ServerChecks
         {
             Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), CallsAMinute = 25,
         };
+
+        SetupsSay();
 
         // ── Off, and on ──
         Check("off until it is turned on", !settings.Enabled && settings.Clients.Count == 0);

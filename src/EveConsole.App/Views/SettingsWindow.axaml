@@ -3652,11 +3652,16 @@
             <TextBlock Text="{Binding TokenTitle}" FontWeight="SemiBold" Foreground="{DynamicResource WarnBrush}" />
             <TextBlock Text="{x:Static loc:SettingsText.McpTokenNote}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
             <TextBox Name="McpToken" Text="{Binding Token, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas,monospace" FontSize="12" TextWrapping="Wrap" />
-            <TextBlock Text="{x:Static loc:SettingsText.McpCommandNote}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
-            <TextBox Text="{Binding ClaudeCodeCommand, Mode=OneWay}" IsReadOnly="True" FontFamily="Consolas,monospace" FontSize="12" TextWrapping="Wrap" />
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <TextBlock Text="{x:Static loc:SettingsText.McpSetupFor}" FontSize="12" VerticalAlignment="Center" />
+              <ComboBox Name="McpSetups" ItemsSource="{Binding Setups}" SelectedItem="{Binding Setup}"
+                        DisplayMemberBinding="{Binding Name, DataType=vm:McpSetupVm}" FontSize="12" MinWidth="220" />
+            </StackPanel>
+            <TextBlock Name="McpSetupNote" Text="{Binding SetupNote}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+            <TextBox Name="McpSetupText" Text="{Binding SetupText, Mode=OneWay}" IsReadOnly="True" AcceptsReturn="True" FontFamily="Consolas,monospace" FontSize="12" TextWrapping="Wrap" />
             <StackPanel Orientation="Horizontal" Spacing="8">
               <Button Content="{x:Static loc:SettingsText.McpCopyToken}"   Command="{Binding CopyTokenCommand}"   Padding="14 4" />
-              <Button Content="{x:Static loc:SettingsText.McpCopyCommand}" Command="{Binding CopyCommandCommand}" Padding="14 4" />
+              <Button Content="{x:Static loc:SettingsText.McpCopySetup}"   Command="{Binding CopySetupCommand}"   Padding="14 4" />
             </StackPanel>
           </StackPanel>
         </Border>

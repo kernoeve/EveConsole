@@ -5278,16 +5278,36 @@ The application will restart.</value>
     <value>Copy it now: it is shown only this once. Anyone on this PC who has it can read your data, so keep it as you would a password.</value>
     <comment>Settings, MCP Server tab.</comment>
   </data>
-  <data name="McpCommandNote" xml:space="preserve">
-    <value>For Claude Code, run this command. Other programs need the address in it and the token, sent as the header “Authorization: Bearer” followed by the token.</value>
+  <data name="McpSetupFor" xml:space="preserve">
+    <value>Set up for</value>
     <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpSetupCommand" xml:space="preserve">
+    <value>Run this command in a terminal. If {0} is open, restart it afterwards.</value>
+    <comment>Settings, MCP Server tab. {0} is the program.</comment>
+  </data>
+  <data name="McpSetupFile" xml:space="preserve">
+    <value>Put this in the file {0}, and make the file if there is none. If it already lists other servers, add only the “eve-console” part to them. Then restart {1}.</value>
+    <comment>Settings, MCP Server tab. {0} is the file's path, {1} the program.</comment>
+  </data>
+  <data name="McpSetupInProgram" xml:space="preserve">
+    <value>In {0}, open the server list with {1} and put this in it. If it already lists other servers, add only the “eve-console” part to them.</value>
+    <comment>Settings, MCP Server tab. {0} is the program, {1} the names of its own menus.</comment>
+  </data>
+  <data name="McpSetupOther" xml:space="preserve">
+    <value>The program has to support MCP over HTTP, also called Streamable HTTP. Give it this address, and this header to send with every request.</value>
+    <comment>Settings, MCP Server tab.</comment>
+  </data>
+  <data name="McpSetupOtherProgram" xml:space="preserve">
+    <value>Another program</value>
+    <comment>Settings, MCP Server tab. Last in the list of programs.</comment>
   </data>
   <data name="McpCopyToken" xml:space="preserve">
     <value>Copy token</value>
     <comment>Settings, MCP Server tab.</comment>
   </data>
-  <data name="McpCopyCommand" xml:space="preserve">
-    <value>Copy command</value>
+  <data name="McpCopySetup" xml:space="preserve">
+    <value>Copy setup</value>
     <comment>Settings, MCP Server tab.</comment>
   </data>
   <data name="McpCopied" xml:space="preserve">

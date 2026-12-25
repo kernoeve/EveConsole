@@ -4006,14 +4006,29 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   <data name="McpTokenNote" xml:space="preserve">
     <value>今コピーしてください。表示されるのは今回だけです。このPCでトークンを持つ人は誰でもあなたのデータを読めるので、パスワードと同じように扱ってください。</value>
   </data>
-  <data name="McpCommandNote" xml:space="preserve">
-    <value>Claude Codeの場合は、このコマンドを実行してください。ほかのプログラムにはその中のアドレスとトークンが必要です。トークンは「Authorization: Bearer」ヘッダーに続けて送ります。</value>
+  <data name="McpSetupFor" xml:space="preserve">
+    <value>設定するプログラム</value>
+  </data>
+  <data name="McpSetupCommand" xml:space="preserve">
+    <value>ターミナルでこのコマンドを実行してください。{0}が開いている場合は、その後で再起動してください。</value>
+  </data>
+  <data name="McpSetupFile" xml:space="preserve">
+    <value>ファイル{0}にこれを入れてください。ファイルがなければ作成してください。すでにほかのサーバーがある場合は、「eve-console」の部分だけを追加してください。その後、{1}を再起動してください。</value>
+  </data>
+  <data name="McpSetupInProgram" xml:space="preserve">
+    <value>{0}で{1}からサーバー一覧を開き、これを入れてください。すでにほかのサーバーがある場合は、「eve-console」の部分だけを追加してください。</value>
+  </data>
+  <data name="McpSetupOther" xml:space="preserve">
+    <value>プログラムがHTTP経由のMCP（Streamable HTTPとも呼ばれます）に対応している必要があります。このアドレスと、すべてのリクエストで送るこのヘッダーを設定してください。</value>
+  </data>
+  <data name="McpSetupOtherProgram" xml:space="preserve">
+    <value>ほかのプログラム</value>
   </data>
   <data name="McpCopyToken" xml:space="preserve">
     <value>トークンをコピー</value>
   </data>
-  <data name="McpCopyCommand" xml:space="preserve">
-    <value>コマンドをコピー</value>
+  <data name="McpCopySetup" xml:space="preserve">
+    <value>設定をコピー</value>
   </data>
   <data name="McpCopied" xml:space="preserve">
     <value>コピーしました。</value>

@@ -4009,14 +4009,29 @@ Die Anwendung wird neu gestartet.</value>
   <data name="McpTokenNote" xml:space="preserve">
     <value>Kopiere es jetzt: Es wird nur dieses eine Mal angezeigt. Wer es auf diesem PC hat, kann deine Daten lesen, also behandle es wie ein Passwort.</value>
   </data>
-  <data name="McpCommandNote" xml:space="preserve">
-    <value>Für Claude Code führe diesen Befehl aus. Andere Programme brauchen die Adresse darin und das Token, gesendet als Header „Authorization: Bearer“, gefolgt vom Token.</value>
+  <data name="McpSetupFor" xml:space="preserve">
+    <value>Einrichten für</value>
+  </data>
+  <data name="McpSetupCommand" xml:space="preserve">
+    <value>Führe diesen Befehl in einem Terminal aus. Wenn {0} geöffnet ist, starte es danach neu.</value>
+  </data>
+  <data name="McpSetupFile" xml:space="preserve">
+    <value>Füge dies in die Datei {0} ein und lege sie an, wenn es sie noch nicht gibt. Stehen dort schon andere Server, ergänze nur den Teil „eve-console“. Starte danach {1} neu.</value>
+  </data>
+  <data name="McpSetupInProgram" xml:space="preserve">
+    <value>Öffne in {0} die Serverliste über {1} und füge dies ein. Stehen dort schon andere Server, ergänze nur den Teil „eve-console“.</value>
+  </data>
+  <data name="McpSetupOther" xml:space="preserve">
+    <value>Das Programm muss MCP über HTTP unterstützen, auch Streamable HTTP genannt. Gib ihm diese Adresse und diesen Header, den es mit jeder Anfrage senden muss.</value>
+  </data>
+  <data name="McpSetupOtherProgram" xml:space="preserve">
+    <value>Ein anderes Programm</value>
   </data>
   <data name="McpCopyToken" xml:space="preserve">
     <value>Token kopieren</value>
   </data>
-  <data name="McpCopyCommand" xml:space="preserve">
-    <value>Befehl kopieren</value>
+  <data name="McpCopySetup" xml:space="preserve">
+    <value>Einrichtung kopieren</value>
   </data>
   <data name="McpCopied" xml:space="preserve">
     <value>Kopiert.</value>

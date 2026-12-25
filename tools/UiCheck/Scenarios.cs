@@ -252,6 +252,21 @@ static partial class Scenarios
         Check.That(Ui.Named<TextBox>(settings, "McpToken") is { IsEffectivelyVisible: true, Text.Length: > 60 }, "the new token is not on screen");
         Ui.Shot(settings, "scenario-settings-mcp");
 
+        // Each program is told in its own way, and always with the token just made.
+        var setups = Ui.Named<ComboBox>(settings, "McpSetups")!;
+        var seen   = new HashSet<string>();
+        for (var i = 0; i < setups.ItemCount; i++)
+        {
+            setups.SelectedIndex = i;
+            await Ui.Settle(100);
+            var text = Ui.Named<TextBox>(settings, "McpSetupText")!.Text ?? "";
+            Check.That(text.Contains(vm.Token, StringComparison.Ordinal) && seen.Add(vm.Setup!.Name + text),
+                       $"the setup for {vm.Setup!.Name} is not on screen, or has no token in it");
+            Check.That(Ui.Named<TextBlock>(settings, "McpSetupNote") is { IsEffectivelyVisible: true, Text.Length: > 40 }, $"nothing says what to do with the setup for {vm.Setup.Name}");
+            if (i is 1 or 3) Ui.Shot(settings, $"scenario-settings-mcp-{i}");
+        }
+        Check.That(seen.Count >= 8, $"only {seen.Count} programs can be chosen");
+
         vm.PortText = "80";
         Check.That(vm.Message == SettingsText.McpPortInvalid && vm.PortText != "80", "a port that cannot be used was taken");
 

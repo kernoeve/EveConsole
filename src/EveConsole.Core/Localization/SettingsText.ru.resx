@@ -4015,14 +4015,29 @@ EVE Console сразу перезапустится, потому что баз�
   <data name="McpTokenNote" xml:space="preserve">
     <value>Скопируйте его сейчас: он показывается только один раз. Любой, у кого он есть на этом ПК, сможет читать ваши данные, поэтому храните его как пароль.</value>
   </data>
-  <data name="McpCommandNote" xml:space="preserve">
-    <value>Для Claude Code выполните эту команду. Другим программам нужны адрес из неё и токен, который передаётся в заголовке «Authorization: Bearer», а за ним сам токен.</value>
+  <data name="McpSetupFor" xml:space="preserve">
+    <value>Настроить для</value>
+  </data>
+  <data name="McpSetupCommand" xml:space="preserve">
+    <value>Выполните эту команду в терминале. Если {0} открыт, затем перезапустите его.</value>
+  </data>
+  <data name="McpSetupFile" xml:space="preserve">
+    <value>Вставьте это в файл {0}, а если его нет, создайте. Если в нём уже есть другие серверы, добавьте к ним только часть «eve-console». Затем перезапустите {1}.</value>
+  </data>
+  <data name="McpSetupInProgram" xml:space="preserve">
+    <value>В {0} откройте список серверов через {1} и вставьте это. Если в нём уже есть другие серверы, добавьте к ним только часть «eve-console».</value>
+  </data>
+  <data name="McpSetupOther" xml:space="preserve">
+    <value>Программа должна поддерживать MCP по HTTP, он же Streamable HTTP. Укажите ей этот адрес и этот заголовок, который нужно отправлять с каждым запросом.</value>
+  </data>
+  <data name="McpSetupOtherProgram" xml:space="preserve">
+    <value>Другая программа</value>
   </data>
   <data name="McpCopyToken" xml:space="preserve">
     <value>Копировать токен</value>
   </data>
-  <data name="McpCopyCommand" xml:space="preserve">
-    <value>Копировать команду</value>
+  <data name="McpCopySetup" xml:space="preserve">
+    <value>Копировать настройку</value>
   </data>
   <data name="McpCopied" xml:space="preserve">
     <value>Скопировано.</value>

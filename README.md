@@ -247,7 +247,7 @@ Keep in mind this application is still very green.  You are free to play around 
 - Optional text-to-speech (Piper or Kokoro locally -- Piper is not available on macOS -- your own speech server, OpenAI or ElevenLabs) and speech-to-text (local Whisper or OpenAI) with a push-to-talk key, for hands-free interaction
 - Customizable name and voices
 - AI Usage - What the agent has cost you, call by call
-- MCP server - Let an AI program on the same PC, such as Claude Code, ask your data its own questions and have it work out builds and fits.  It reads and changes nothing, each program has its own token, and it is off until you turn it on under Settings → MCP Server
+- MCP server - Let an AI program on the same PC, such as Claude Code, Cursor, GitHub Copilot, Codex or LM Studio, ask your data its own questions and have it work out builds and fits.  It reads and changes nothing, each program has its own token, and it is off until you turn it on under Settings → MCP Server
 
 ---
 

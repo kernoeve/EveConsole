@@ -4006,14 +4006,29 @@ SQLite 데이터베이스는 읽기만 하고 변경하지 않습니다. 데이�
   <data name="McpTokenNote" xml:space="preserve">
     <value>지금 복사하세요. 이번 한 번만 표시됩니다. 이 PC에서 토큰을 가진 사람은 누구나 내 데이터를 읽을 수 있으니 비밀번호처럼 보관하세요.</value>
   </data>
-  <data name="McpCommandNote" xml:space="preserve">
-    <value>Claude Code에서는 이 명령을 실행하세요. 다른 프로그램에는 명령에 있는 주소와 토큰이 필요하며, 토큰은 "Authorization: Bearer" 헤더 뒤에 붙여 보냅니다.</value>
+  <data name="McpSetupFor" xml:space="preserve">
+    <value>설정할 프로그램</value>
+  </data>
+  <data name="McpSetupCommand" xml:space="preserve">
+    <value>터미널에서 이 명령을 실행하세요. {0}이(가) 열려 있으면 그 후에 다시 시작하세요.</value>
+  </data>
+  <data name="McpSetupFile" xml:space="preserve">
+    <value>{0} 파일에 이 내용을 넣으세요. 파일이 없으면 만드세요. 이미 다른 서버가 있으면 "eve-console" 부분만 추가하세요. 그런 다음 {1}을(를) 다시 시작하세요.</value>
+  </data>
+  <data name="McpSetupInProgram" xml:space="preserve">
+    <value>{0}에서 {1}(으)로 서버 목록을 열고 이 내용을 넣으세요. 이미 다른 서버가 있으면 "eve-console" 부분만 추가하세요.</value>
+  </data>
+  <data name="McpSetupOther" xml:space="preserve">
+    <value>프로그램이 HTTP를 통한 MCP(Streamable HTTP라고도 함)를 지원해야 합니다. 이 주소와 모든 요청에 보낼 이 헤더를 입력하세요.</value>
+  </data>
+  <data name="McpSetupOtherProgram" xml:space="preserve">
+    <value>다른 프로그램</value>
   </data>
   <data name="McpCopyToken" xml:space="preserve">
     <value>토큰 복사</value>
   </data>
-  <data name="McpCopyCommand" xml:space="preserve">
-    <value>명령 복사</value>
+  <data name="McpCopySetup" xml:space="preserve">
+    <value>설정 복사</value>
   </data>
   <data name="McpCopied" xml:space="preserve">
     <value>복사했습니다.</value>

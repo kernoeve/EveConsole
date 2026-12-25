@@ -4009,14 +4009,29 @@ L'application va redémarrer.</value>
   <data name="McpTokenNote" xml:space="preserve">
     <value>Copiez-le maintenant : il n’est affiché que cette fois. Quiconque le possède sur ce PC peut lire vos données ; gardez-le comme un mot de passe.</value>
   </data>
-  <data name="McpCommandNote" xml:space="preserve">
-    <value>Pour Claude Code, exécutez cette commande. Les autres programmes ont besoin de l’adresse qu’elle contient et du jeton, envoyé dans l’en-tête « Authorization: Bearer » suivi du jeton.</value>
+  <data name="McpSetupFor" xml:space="preserve">
+    <value>Configurer pour</value>
+  </data>
+  <data name="McpSetupCommand" xml:space="preserve">
+    <value>Exécutez cette commande dans un terminal. Si {0} est ouvert, redémarrez-le ensuite.</value>
+  </data>
+  <data name="McpSetupFile" xml:space="preserve">
+    <value>Placez ceci dans le fichier {0}, et créez-le s’il n’existe pas. S’il contient déjà d’autres serveurs, ajoutez-y seulement la partie « eve-console ». Redémarrez ensuite {1}.</value>
+  </data>
+  <data name="McpSetupInProgram" xml:space="preserve">
+    <value>Dans {0}, ouvrez la liste des serveurs avec {1} et placez-y ceci. Si elle contient déjà d’autres serveurs, ajoutez-y seulement la partie « eve-console ».</value>
+  </data>
+  <data name="McpSetupOther" xml:space="preserve">
+    <value>Le programme doit prendre en charge MCP par HTTP, aussi appelé Streamable HTTP. Donnez-lui cette adresse et cet en-tête, à envoyer avec chaque requête.</value>
+  </data>
+  <data name="McpSetupOtherProgram" xml:space="preserve">
+    <value>Un autre programme</value>
   </data>
   <data name="McpCopyToken" xml:space="preserve">
     <value>Copier le jeton</value>
   </data>
-  <data name="McpCopyCommand" xml:space="preserve">
-    <value>Copier la commande</value>
+  <data name="McpCopySetup" xml:space="preserve">
+    <value>Copier la configuration</value>
   </data>
   <data name="McpCopied" xml:space="preserve">
     <value>Copié.</value>

@@ -4006,14 +4006,29 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   <data name="McpTokenNote" xml:space="preserve">
     <value>请立即复制：只显示这一次。这台电脑上任何拥有它的人都能读取你的数据，请像密码一样保管。</value>
   </data>
-  <data name="McpCommandNote" xml:space="preserve">
-    <value>对于 Claude Code，请运行此命令。其他程序需要其中的地址和令牌，令牌放在“Authorization: Bearer”标头之后发送。</value>
+  <data name="McpSetupFor" xml:space="preserve">
+    <value>设置对象</value>
+  </data>
+  <data name="McpSetupCommand" xml:space="preserve">
+    <value>在终端中运行此命令。如果 {0} 已打开，请随后重新启动它。</value>
+  </data>
+  <data name="McpSetupFile" xml:space="preserve">
+    <value>将此内容放入文件 {0}，没有该文件就新建一个。如果其中已有其他服务器，只添加“eve-console”部分。然后重新启动 {1}。</value>
+  </data>
+  <data name="McpSetupInProgram" xml:space="preserve">
+    <value>在 {0} 中通过 {1} 打开服务器列表，并放入此内容。如果其中已有其他服务器，只添加“eve-console”部分。</value>
+  </data>
+  <data name="McpSetupOther" xml:space="preserve">
+    <value>该程序必须支持通过 HTTP 的 MCP（也称为 Streamable HTTP）。请填入此地址，以及每次请求都要发送的此标头。</value>
+  </data>
+  <data name="McpSetupOtherProgram" xml:space="preserve">
+    <value>其他程序</value>
   </data>
   <data name="McpCopyToken" xml:space="preserve">
     <value>复制令牌</value>
   </data>
-  <data name="McpCopyCommand" xml:space="preserve">
-    <value>复制命令</value>
+  <data name="McpCopySetup" xml:space="preserve">
+    <value>复制设置</value>
   </data>
   <data name="McpCopied" xml:space="preserve">
     <value>已复制。</value>
