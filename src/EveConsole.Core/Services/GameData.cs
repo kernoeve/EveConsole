@@ -25,6 +25,16 @@ public sealed record SystemInfo(int SystemId, string Name, double Security, int 
     public string ShownRegion => SdeNames.Region(RegionId, Region);
 }
 
+/// <summary>An NPC station or a player structure, and the system it is in.</summary>
+/// <param name="Name">English for a station; empty for a structure ESI has not named.</param>
+/// <param name="SystemId">0 when a structure's is not known.</param>
+/// <param name="Status">Whether ESI would tell us about it: what an unnamed one is called says why.</param>
+public sealed record PlaceInfo(long PlaceId, string Name, int SystemId, StructureStatus Status)
+{
+    public bool   IsStation => PlaceId < GameData.FirstStructureId;
+    public string Shown     => SdeNames.Location(PlaceId, Name);
+}
+
 /// <summary>Which items a search offers. Only published ones, whichever is asked for.</summary>
 public enum ItemsOffered
 {
@@ -91,6 +101,22 @@ public sealed class GameData(IDbContextFactory<AppDbContext> dbFactory)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         return await db.PlaceNamesAsync(placeIds, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>NPC stations and player structures, with the system each is in.</summary>
+    public async Task<Dictionary<long, PlaceInfo>> PlacesAsync(IEnumerable<long> placeIds, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.PlacesAsync(placeIds, ct).ConfigureAwait(false);
+    }
+
+    /// <summary>Every published item, on the market or not.</summary>
+    public async Task<List<ItemInfo>> PublishedItemsAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.SdeTypes.AsNoTracking().Where(t => t.Published)
+            .Select(t => new ItemInfo(t.TypeId, t.Name, t.GroupId, t.MarketGroupId, t.PackagedVolume > 0 ? t.PackagedVolume : t.Volume))
+            .ToListAsync(ct).ConfigureAwait(false);
     }
 
     /// <summary>
@@ -201,5 +227,25 @@ public static class GameDataQueries
                 names[s.StructureId] = s.Name;
 
         return names;
+    }
+
+    public static async Task<Dictionary<long, PlaceInfo>> PlacesAsync(this AppDbContext db, IEnumerable<long> placeIds, CancellationToken ct = default)
+    {
+        var places = new Dictionary<long, PlaceInfo>();
+        var ids = placeIds.Where(id => id > 0).Distinct().ToList();
+
+        var stations = ids.Where(id => id < GameData.FirstStructureId).Select(id => (int)id).ToList();
+        if (stations.Count > 0)
+            foreach (var s in await db.SdeStations.AsNoTracking().Where(s => stations.Contains(s.StationId))
+                         .Select(s => new { s.StationId, s.Name, s.SolarSystemId }).ToListAsync(ct).ConfigureAwait(false))
+                places[s.StationId] = new PlaceInfo(s.StationId, s.Name, s.SolarSystemId, StructureStatus.Resolved);
+
+        var structures = ids.Where(id => id >= GameData.FirstStructureId).ToList();
+        if (structures.Count > 0)
+            foreach (var s in await db.EsiStructureNames.AsNoTracking().Where(s => structures.Contains(s.StructureId))
+                         .Select(s => new { s.StructureId, s.Name, s.SolarSystemId, s.Status }).ToListAsync(ct).ConfigureAwait(false))
+                places[s.StructureId] = new PlaceInfo(s.StructureId, s.Name, s.SolarSystemId, (StructureStatus)s.Status);
+
+        return places;
     }
 }

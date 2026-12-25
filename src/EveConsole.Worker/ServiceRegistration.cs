@@ -560,6 +560,8 @@ public static class ServiceRegistration
         services.AddSingleton<IndyParkStore>();
         services.AddSingleton<MarketSources>();
         services.AddSingleton<MarketTotalsService>();
+        services.AddSingleton<ItemDetailsService>();
+        services.AddSingleton<ContractsStore>();
         services.AddSingleton<InvLevelCollectionTransfer>();
         services.AddSingleton<EveConsole.Services.Fitting.FittingWorkshop>();
         services.AddSingleton<FittingsService>();

@@ -1876,7 +1876,7 @@ public class MainWindowViewModel : ReactiveObject
         StartupTrace.Step("new CorpTop10SettingsVm");
         CorpTop10SettingsVm    = Make<CorpTop10SettingsViewModel>();
         StartupTrace.Step("new ItemBrowserVm");
-        ItemBrowserVm          = Make<ItemBrowserViewModel>(dbFactory.CreateDbContext());
+        ItemBrowserVm          = Make<ItemBrowserViewModel>();
         StartupTrace.Step("new IndyParksVm");
         IndyParksVm            = Make<IndyParksViewModel>();
         // Indy Parks, Compare, and the System Index tool: one record of cost indices for both.
@@ -2099,7 +2099,7 @@ public class MainWindowViewModel : ReactiveObject
         // another of one of these, the one there is moves to where it was asked for (MoveTo).
         CopyOf("characters", () => CharacterViewerVm, () => Make<CharacterViewerViewModel>(dbFactory.CreateDbContext(), CharacterVm.Characters));
         CopyOf("assets", () => AssetBrowserVm, () => Make<AssetBrowserViewModel>(connString));
-        CopyOf("items", () => ItemBrowserVm, () => Make<ItemBrowserViewModel>(dbFactory.CreateDbContext()));
+        CopyOf("items", () => ItemBrowserVm, () => Make<ItemBrowserViewModel>());
         CopyOf("industry", () => IndustryBrowserVm, () => Make<IndustryBrowserViewModel>(connString));
         CopyOf("system_index", () => SystemIndexVm);
         CopyOf("prod_calc", () => ProductionCalcVm);
