@@ -65,7 +65,9 @@ public sealed class LeaderJobs(IServiceProvider services) : IHostedService
     /// the OS takes to notice the process is gone.</para>
     ///
     /// <para>⚠️ For so long and no longer, the gate too. A lease lost just before waits behind it for every job to end,
-    /// and a backup under way takes as long as it takes.</para>
+    /// and a backup under way takes as long as it takes. Past the limit the lease is let go of with a job still ending,
+    /// but it was lost before the wait began: the next holder may have started already, and keeping it back would not
+    /// stop that.</para>
     /// </summary>
     public async Task StopAsync(CancellationToken cancellationToken)
     {

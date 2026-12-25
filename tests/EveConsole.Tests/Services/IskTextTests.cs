@@ -30,6 +30,25 @@ public class IskTextTests
     [InlineData(3_710_000_000, "3.71B")]
     public void A_price_keeps_its_cents_while_they_matter(double isk, string text) => Assert.Equal(text, IskText.Price(isk));
 
+    [Theory]
+    [InlineData(999.7, "1.0K")]
+    [InlineData(999_999, "1.00M")]
+    [InlineData(-999_999_999, "-1.00B")]
+    [InlineData(999_949, "999.9K")]
+    [InlineData(999_994_999, "999.99M")]
+    [InlineData(-0.3, "0")]
+    public void What_rounds_up_to_the_next_unit_is_written_in_it(double isk, string text) => Assert.Equal(text, IskText.Short(isk));
+
+    [Fact]
+    public void So_does_a_price_and_an_axis()
+    {
+        Assert.Equal("1.00M", IskText.Price(999_999));
+        Assert.Equal("1.00B", IskText.Price(999_999_999));
+        Assert.Equal("1.0M", IskText.Axis(999_999));
+        Assert.Equal("1.00M", IskText.Exact(999_999.999));
+        Assert.Equal("999,999.00", IskText.Exact(999_999));
+    }
+
     [Fact]
     public void Nothing_is_a_dash_where_a_table_asks_for_one()
     {
