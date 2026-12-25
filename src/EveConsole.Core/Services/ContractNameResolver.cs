@@ -63,19 +63,19 @@ public class ContractNameResolver
     // fetched from ESI is written to UniverseNames and never fetched again (this session or future).
     public async Task<IReadOnlyDictionary<long, string>> ResolveAsync(IEnumerable<long> ids)
     {
-        await _resolveGate.WaitAsync();
+        await _resolveGate.WaitAsync().ConfigureAwait(false);
         try
         {
         var need = ids.Where(id => id > 0 && !_names.ContainsKey(id)).Distinct().ToList();
         if (need.Count > 0)
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
+            await using var db = await _dbFactory.CreateDbContextAsync().ConfigureAwait(false);
 
             // 1. Persistent name cache — populated across sessions.
             foreach (var u in await db.UniverseNames.AsNoTracking()
                          .Where(u => need.Contains(u.EntityId))
                          .Select(u => new { u.EntityId, u.Name, u.Category })
-                         .ToListAsync())
+                         .ToListAsync().ConfigureAwait(false))
             {
                 _names[u.EntityId] = u.Name;
                 if (u.Category.Length > 0) _categories[u.EntityId] = u.Category;
@@ -86,7 +86,7 @@ public class ContractNameResolver
             if (miss.Count > 0)
             {
                 foreach (var kv in await db.Characters.Where(c => miss.Contains(c.Id))
-                             .ToDictionaryAsync(c => c.Id, c => c.Name))
+                             .ToDictionaryAsync(c => c.Id, c => c.Name).ConfigureAwait(false))
                 {
                     _names[kv.Key]      = kv.Value;
                     _categories[kv.Key] = "character";
@@ -94,7 +94,7 @@ public class ContractNameResolver
 
                 var intMiss = miss.Where(id => id <= int.MaxValue).Select(id => (int)id).ToList();
                 foreach (var kv in await db.Corporations.Where(c => intMiss.Contains(c.Id))
-                             .ToDictionaryAsync(c => (long)c.Id, c => c.Name))
+                             .ToDictionaryAsync(c => (long)c.Id, c => c.Name).ConfigureAwait(false))
                 {
                     _names[kv.Key]      = kv.Value;
                     _categories[kv.Key] = "corporation";
@@ -117,18 +117,18 @@ public class ContractNameResolver
                 if (chunk.Count > 1000)
                 {
                     for (int i = 0; i < chunk.Count; i += 1000)
-                        await ResolveChunkAsync(chunk.Skip(i).Take(1000).ToList());
+                        await ResolveChunkAsync(chunk.Skip(i).Take(1000).ToList()).ConfigureAwait(false);
                     return;
                 }
 
                 // Splitting bad-id batches generates 400s that count against ESI's shared error
                 // limit — back off rather than push over it (bounded: the limit resets ~60s).
                 for (int waited = 0; _esi.IsErrorLimitBlocked && waited < 40; waited++)
-                    try { await Task.Delay(2000); } catch { return; }
+                    try { await Task.Delay(2000).ConfigureAwait(false); } catch { return; }
 
                 try
                 {
-                    foreach (var n in await _esi.GetNamesAsync(chunk))
+                    foreach (var n in await _esi.GetNamesAsync(chunk).ConfigureAwait(false))
                     {
                         _names[n.Id] = n.Name;
                         if (n.Category is { Length: > 0 }) _categories[n.Id] = n.Category;
@@ -148,13 +148,13 @@ public class ContractNameResolver
                         return;
                     }
                     int mid = chunk.Count / 2;
-                    await ResolveChunkAsync(chunk.Take(mid).ToList());
-                    await ResolveChunkAsync(chunk.Skip(mid).ToList());
+                    await ResolveChunkAsync(chunk.Take(mid).ToList()).ConfigureAwait(false);
+                    await ResolveChunkAsync(chunk.Skip(mid).ToList()).ConfigureAwait(false);
                 }
                 catch (Exception ex) { _errorLogger.Log("ContractNameResolver", "GetNames", ex); }
             }
 
-            await ResolveChunkAsync(fetch);
+            await ResolveChunkAsync(fetch).ConfigureAwait(false);
 
             // Persist newly-resolved names so future sessions skip the ESI round-trip.
             if (resolved.Count > 0)   // NOSONAR - the local function ResolveChunkAsync above fills "resolved"; the analyser does not follow it.
@@ -163,14 +163,14 @@ public class ContractNameResolver
                 {
                     var have = (await db.UniverseNames.AsNoTracking()
                             .Where(u => resolved.Select(r => r.EntityId).Contains(u.EntityId))
-                            .Select(u => u.EntityId).ToListAsync())
+                            .Select(u => u.EntityId).ToListAsync().ConfigureAwait(false))
                         .ToHashSet();
                     var fresh = resolved.Where(r => !have.Contains(r.EntityId))
                         .GroupBy(r => r.EntityId).Select(g => g.First()).ToList();
                     if (fresh.Count > 0)
                     {
                         db.UniverseNames.AddRange(fresh);
-                        await db.SaveChangesAsync();
+                        await db.SaveChangesAsync().ConfigureAwait(false);
                     }
                 }
                 catch (Exception ex) { _errorLogger.Log("ContractNameResolver", "PersistNames", ex); }
@@ -194,10 +194,10 @@ public class ContractNameResolver
         if (ids.Count == 0) return result;
 
         var longIds = ids.Select(i => (long)i).ToList();
-        await using var db = await _dbFactory.CreateDbContextAsync();
+        await using var db = await _dbFactory.CreateDbContextAsync().ConfigureAwait(false);
         foreach (var kv in await db.UniverseNames.AsNoTracking()
                      .Where(u => longIds.Contains(u.EntityId))
-                     .ToDictionaryAsync(u => (int)u.EntityId, u => u.Name))
+                     .ToDictionaryAsync(u => (int)u.EntityId, u => u.Name).ConfigureAwait(false))
             result[kv.Key] = kv.Value;
 
         var fresh = new List<UniverseName>();
@@ -205,7 +205,7 @@ public class ContractNameResolver
         {
             try
             {
-                var moon = await _esi.GetMoonAsync(m);
+                var moon = await _esi.GetMoonAsync(m).ConfigureAwait(false);
                 if (moon is { Name.Length: > 0 })
                 {
                     result[m] = moon.Name;
@@ -232,7 +232,7 @@ public class ContractNameResolver
                         $"""
                          INSERT INTO "UniverseNames" ("EntityId", "Name", "Category", "PulledAt")
                          VALUES ({f.EntityId}, {f.Name}, {f.Category}, {AppClock.UtcNow:o}) ON CONFLICT DO NOTHING
-                         """);
+                         """).ConfigureAwait(false);
             }
             catch (Exception ex) { _errorLogger.Log("ContractNameResolver", "PersistMoons", ex); }
         }
@@ -246,18 +246,18 @@ public class ContractNameResolver
         var idList = ids.Where(id => id > 0).Distinct().ToList();
         if (idList.Count == 0) return result;
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
+        await using var db = await _dbFactory.CreateDbContextAsync().ConfigureAwait(false);
 
         var stationIds = idList.Where(id => id < 100_000_000L).Select(id => (int)id).ToList();
         if (stationIds.Count > 0)
             foreach (var kv in await db.SdeStations.Where(s => stationIds.Contains(s.StationId))
-                         .ToDictionaryAsync(s => (long)s.StationId, s => s.Name))
+                         .ToDictionaryAsync(s => (long)s.StationId, s => s.Name).ConfigureAwait(false))
                 result[kv.Key] = kv.Value;
 
         var structIds = idList.Where(id => id >= 100_000_000L).ToList();
         if (structIds.Count > 0)
             foreach (var kv in await db.EsiStructureNames.Where(s => structIds.Contains(s.StructureId))
-                         .ToDictionaryAsync(s => s.StructureId, s => s.Name))
+                         .ToDictionaryAsync(s => s.StructureId, s => s.Name).ConfigureAwait(false))
                 result[kv.Key] = kv.Value;
 
         return result;
@@ -270,14 +270,14 @@ public class ContractNameResolver
     public async Task<int> LocationTypeAsync(long id)
     {
         if (id <= 0) return 0;
-        await using var db = await _dbFactory.CreateDbContextAsync();
+        await using var db = await _dbFactory.CreateDbContextAsync().ConfigureAwait(false);
         if (id < 100_000_000L)
         {
             var station = (int)id;
             return await db.SdeStations.AsNoTracking().Where(s => s.StationId == station)
-                       .Select(s => s.StationTypeId).FirstOrDefaultAsync() ?? 0;
+                       .Select(s => s.StationTypeId).FirstOrDefaultAsync().ConfigureAwait(false) ?? 0;
         }
         return await db.EsiStructureNames.AsNoTracking().Where(s => s.StructureId == id)
-                   .Select(s => s.TypeId).FirstOrDefaultAsync();
+                   .Select(s => s.TypeId).FirstOrDefaultAsync().ConfigureAwait(false);
     }
 }

@@ -52,7 +52,7 @@ public static class DataChanges
         if (signals is null) { Raise(area); return; }
         _ = Task.Run(async () =>
         {
-            try { await signals.PublishAsync(Prefix + area); }
+            try { await signals.PublishAsync(Prefix + area).ConfigureAwait(false); }
             // Not sent, so at least this client refreshes: it is the one the user is looking at.
             catch { Raise(area); }
         });

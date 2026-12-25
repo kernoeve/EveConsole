@@ -75,18 +75,18 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
     {
         var text = name.Trim();
         var u    = text.ToUpperInvariant();
-        await SdeNames.EnsureLoadedAsync(ct);
+        await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
 
         var type = await db.SdeTypes.AsNoTracking()
             .Where(t => t.Name.ToUpper() == u).OrderBy(t => t.TypeId)
-            .Select(t => new { t.TypeId, t.Name }).FirstOrDefaultAsync(ct);
+            .Select(t => new { t.TypeId, t.Name }).FirstOrDefaultAsync(ct).ConfigureAwait(false);
         if (type is null)
         {
-            var ids = await OtherLanguageIdsAsync(db, text, SdeNameKind.Type, ct);
+            var ids = await OtherLanguageIdsAsync(db, text, SdeNameKind.Type, ct).ConfigureAwait(false);
             type = await db.SdeTypes.AsNoTracking()
                 .Where(t => ids.Contains(t.TypeId)).OrderBy(t => t.TypeId)
-                .Select(t => new { t.TypeId, t.Name }).FirstOrDefaultAsync(ct);
+                .Select(t => new { t.TypeId, t.Name }).FirstOrDefaultAsync(ct).ConfigureAwait(false);
         }
         return type is null ? null : new AlarmNameSuggestion(type.Name, SdeNames.Type(type.TypeId, type.Name));
     }
@@ -97,7 +97,7 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
     private static async Task<List<int>> OtherLanguageIdsAsync(AppDbContext db, string name, SdeNameKind kind, CancellationToken ct)
     {
         var ids = SdeNames.Named(kind, name).ToHashSet();
-        ids.UnionWith((await OtherLanguageNames.IdsAsync(db, [name], ct, kind))[kind]);
+        ids.UnionWith((await OtherLanguageNames.IdsAsync(db, [name], ct, kind).ConfigureAwait(false))[kind]);
         return [.. ids.Select(id => (int)id)];
     }
 
@@ -114,7 +114,7 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
         if (term.Length < 2) return [];
         var lower = term.ToLowerInvariant();
 
-        await SdeNames.EnsureLoadedAsync(ct);
+        await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
         var regionIds  = ShownMatches(SdeNameKind.Region, term);
         var systemIds  = ShownMatches(SdeNameKind.SolarSystem, term);
         var stationIds = ShownMatches(SdeNameKind.Station, term);
@@ -122,7 +122,7 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
         var hits = new List<AlarmNameSuggestion>();
         hits.AddRange((await db.SdeRegions.AsNoTracking()
                 .Where(r => r.Name.ToLower().Contains(lower) || regionIds.Contains(r.RegionId))
-                .Select(r => new { r.RegionId, r.Name }).Take(20).ToListAsync(ct))
+                .Select(r => new { r.RegionId, r.Name }).Take(20).ToListAsync(ct).ConfigureAwait(false))
             .Select(r => new AlarmNameSuggestion(r.Name, SdeNames.Region(r.RegionId, r.Name))));
         // Systems carry their region, shown beside them as every system picker shows it.
         hits.AddRange((await db.SdeSolarSystems.AsNoTracking()
@@ -130,18 +130,18 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
                 .Take(50)
                 .Join(db.SdeRegions.AsNoTracking(), s => s.RegionId, r => r.RegionId,
                       (s, r) => new { s.SolarSystemId, s.Name, s.RegionId, Region = r.Name })
-                .ToListAsync(ct))
+                .ToListAsync(ct).ConfigureAwait(false))
             .Select(s => new AlarmNameSuggestion(s.Name, SdeNames.SolarSystem(s.SolarSystemId, s.Name),
                                                  SdeNames.Region(s.RegionId, s.Region))));
         hits.AddRange((await db.Structures.AsNoTracking()
-            .Where(s => s.Name.ToLower().Contains(lower)).Select(s => s.Name).Take(50).ToListAsync(ct)).Select(AsIs));
+            .Where(s => s.Name.ToLower().Contains(lower)).Select(s => s.Name).Take(50).ToListAsync(ct).ConfigureAwait(false)).Select(AsIs));
         hits.AddRange((await db.EsiStructureNames.AsNoTracking()
-            .Where(s => s.Name.ToLower().Contains(lower)).Select(s => s.Name).Take(50).ToListAsync(ct)).Select(AsIs));
+            .Where(s => s.Name.ToLower().Contains(lower)).Select(s => s.Name).Take(50).ToListAsync(ct).ConfigureAwait(false)).Select(AsIs));
         hits.AddRange((await db.EsiCorpStructures.AsNoTracking()
-            .Where(s => s.Name.ToLower().Contains(lower)).Select(s => s.Name).Take(50).ToListAsync(ct)).Select(AsIs));
+            .Where(s => s.Name.ToLower().Contains(lower)).Select(s => s.Name).Take(50).ToListAsync(ct).ConfigureAwait(false)).Select(AsIs));
         hits.AddRange((await db.SdeStations.AsNoTracking()
                 .Where(s => s.Name.ToLower().Contains(lower) || stationIds.Contains(s.StationId))
-                .Select(s => new { s.StationId, s.Name }).Take(50).ToListAsync(ct))
+                .Select(s => new { s.StationId, s.Name }).Take(50).ToListAsync(ct).ConfigureAwait(false))
             .Select(s => new AlarmNameSuggestion(s.Name, SdeNames.Station(s.StationId, s.Name))));
         return Rank(hits, term);
     }
@@ -156,35 +156,35 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
     {
         var text = name.Trim();
         var u    = text.ToUpperInvariant();
-        await SdeNames.EnsureLoadedAsync(ct);
+        await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
 
         if (await db.SdeRegions.AsNoTracking().Where(r => r.Name.ToUpper() == u)
-                .Select(r => new { r.RegionId, r.Name }).FirstOrDefaultAsync(ct) is { } region)
+                .Select(r => new { r.RegionId, r.Name }).FirstOrDefaultAsync(ct).ConfigureAwait(false) is { } region)
             return new AlarmNameSuggestion(region.Name, SdeNames.Region(region.RegionId, region.Name));
         if (await db.SdeSolarSystems.AsNoTracking().Where(s => s.Name.ToUpper() == u)
-                .Select(s => new { s.SolarSystemId, s.Name }).FirstOrDefaultAsync(ct) is { } system)
+                .Select(s => new { s.SolarSystemId, s.Name }).FirstOrDefaultAsync(ct).ConfigureAwait(false) is { } system)
             return new AlarmNameSuggestion(system.Name, SdeNames.SolarSystem(system.SolarSystemId, system.Name));
         if (await db.SdeStations.AsNoTracking().Where(s => s.Name.ToUpper() == u)
-                .Select(s => new { s.StationId, s.Name }).FirstOrDefaultAsync(ct) is { } station)
+                .Select(s => new { s.StationId, s.Name }).FirstOrDefaultAsync(ct).ConfigureAwait(false) is { } station)
             return new AlarmNameSuggestion(station.Name, SdeNames.Station(station.StationId, station.Name));
 
-        var structure = await db.Structures.AsNoTracking().Where(s => s.Name.ToUpper() == u).Select(s => s.Name).FirstOrDefaultAsync(ct)
-                     ?? await db.EsiStructureNames.AsNoTracking().Where(s => s.Name.ToUpper() == u).Select(s => s.Name).FirstOrDefaultAsync(ct)
-                     ?? await db.EsiCorpStructures.AsNoTracking().Where(s => s.Name.ToUpper() == u).Select(s => s.Name).FirstOrDefaultAsync(ct);
+        var structure = await db.Structures.AsNoTracking().Where(s => s.Name.ToUpper() == u).Select(s => s.Name).FirstOrDefaultAsync(ct).ConfigureAwait(false)
+                     ?? await db.EsiStructureNames.AsNoTracking().Where(s => s.Name.ToUpper() == u).Select(s => s.Name).FirstOrDefaultAsync(ct).ConfigureAwait(false)
+                     ?? await db.EsiCorpStructures.AsNoTracking().Where(s => s.Name.ToUpper() == u).Select(s => s.Name).FirstOrDefaultAsync(ct).ConfigureAwait(false);
         if (structure is not null) return AsIs(structure);
 
-        var regionIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.Region, ct);
+        var regionIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.Region, ct).ConfigureAwait(false);
         if (await db.SdeRegions.AsNoTracking().Where(r => regionIds.Contains(r.RegionId))
-                .Select(r => new { r.RegionId, r.Name }).FirstOrDefaultAsync(ct) is { } otherRegion)
+                .Select(r => new { r.RegionId, r.Name }).FirstOrDefaultAsync(ct).ConfigureAwait(false) is { } otherRegion)
             return new AlarmNameSuggestion(otherRegion.Name, SdeNames.Region(otherRegion.RegionId, otherRegion.Name));
-        var systemIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.SolarSystem, ct);
+        var systemIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.SolarSystem, ct).ConfigureAwait(false);
         if (await db.SdeSolarSystems.AsNoTracking().Where(s => systemIds.Contains(s.SolarSystemId))
-                .Select(s => new { s.SolarSystemId, s.Name }).FirstOrDefaultAsync(ct) is { } otherSystem)
+                .Select(s => new { s.SolarSystemId, s.Name }).FirstOrDefaultAsync(ct).ConfigureAwait(false) is { } otherSystem)
             return new AlarmNameSuggestion(otherSystem.Name, SdeNames.SolarSystem(otherSystem.SolarSystemId, otherSystem.Name));
-        var stationIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.Station, ct);
+        var stationIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.Station, ct).ConfigureAwait(false);
         if (await db.SdeStations.AsNoTracking().Where(s => stationIds.Contains(s.StationId))
-                .Select(s => new { s.StationId, s.Name }).FirstOrDefaultAsync(ct) is { } otherStation)
+                .Select(s => new { s.StationId, s.Name }).FirstOrDefaultAsync(ct).ConfigureAwait(false) is { } otherStation)
             return new AlarmNameSuggestion(otherStation.Name, SdeNames.Station(otherStation.StationId, otherStation.Name));
         return null;
     }
@@ -200,7 +200,7 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
         if (term.Length < 2) return [];
         var lower = term.ToLowerInvariant();
 
-        await SdeNames.EnsureLoadedAsync(ct);
+        await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
         var systemIds = ShownMatches(SdeNameKind.SolarSystem, term);
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         var hits = (await db.SdeSolarSystems.AsNoTracking()
@@ -208,7 +208,7 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
                 .Take(100)
                 .Join(db.SdeRegions.AsNoTracking(), s => s.RegionId, r => r.RegionId,
                       (s, r) => new { s.SolarSystemId, s.Name, s.RegionId, Region = r.Name })
-                .ToListAsync(ct))
+                .ToListAsync(ct).ConfigureAwait(false))
             .Select(s => new AlarmNameSuggestion(s.Name, SdeNames.SolarSystem(s.SolarSystemId, s.Name),
                                                  SdeNames.Region(s.RegionId, s.Region)));
         return Rank(hits, term);
@@ -221,16 +221,16 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
     {
         var text = name.Trim();
         var u    = text.ToUpperInvariant();
-        await SdeNames.EnsureLoadedAsync(ct);
+        await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
 
         var system = await db.SdeSolarSystems.AsNoTracking().Where(s => s.Name.ToUpper() == u)
-            .Select(s => new { s.SolarSystemId, s.Name }).FirstOrDefaultAsync(ct);
+            .Select(s => new { s.SolarSystemId, s.Name }).FirstOrDefaultAsync(ct).ConfigureAwait(false);
         if (system is null)
         {
-            var ids = await OtherLanguageIdsAsync(db, text, SdeNameKind.SolarSystem, ct);
+            var ids = await OtherLanguageIdsAsync(db, text, SdeNameKind.SolarSystem, ct).ConfigureAwait(false);
             system = await db.SdeSolarSystems.AsNoTracking().Where(s => ids.Contains(s.SolarSystemId))
-                .Select(s => new { s.SolarSystemId, s.Name }).FirstOrDefaultAsync(ct);
+                .Select(s => new { s.SolarSystemId, s.Name }).FirstOrDefaultAsync(ct).ConfigureAwait(false);
         }
         return system is null ? null : new AlarmNameSuggestion(system.Name, SdeNames.SolarSystem(system.SolarSystemId, system.Name));
     }
@@ -245,7 +245,7 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
 
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         var names = await db.Characters.AsNoTracking()
-            .Where(c => c.Name.ToLower().Contains(lower)).Select(c => c.Name).Take(50).ToListAsync(ct);
+            .Where(c => c.Name.ToLower().Contains(lower)).Select(c => c.Name).Take(50).ToListAsync(ct).ConfigureAwait(false);
         return Rank(names.Select(AsIs), term);
     }
 
@@ -256,7 +256,7 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
         var u = name.Trim().ToUpperInvariant();
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         var found = await db.Characters.AsNoTracking().Where(c => c.Name.ToUpper() == u)
-            .Select(c => c.Name).FirstOrDefaultAsync(ct);
+            .Select(c => c.Name).FirstOrDefaultAsync(ct).ConfigureAwait(false);
         return found is null ? null : AsIs(found);
     }
 
@@ -271,7 +271,7 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
         if (term.Length < 2) return [];
         var lower = term.ToLowerInvariant();
 
-        await SdeNames.EnsureLoadedAsync(ct);
+        await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
         var groupIds = ShownMatches(SdeNameKind.Group, term);
         var typeIds  = ShownMatches(SdeNameKind.Type, term);
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
@@ -280,13 +280,13 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
         hits.AddRange((await db.SdeGroups.AsNoTracking()
                 .Where(g => g.CategoryId == ShipCategoryId && g.Published
                          && (g.Name.ToLower().Contains(lower) || groupIds.Contains(g.GroupId)))
-                .Select(g => new { g.GroupId, g.Name }).Take(30).ToListAsync(ct))
+                .Select(g => new { g.GroupId, g.Name }).Take(30).ToListAsync(ct).ConfigureAwait(false))
             .Select(g => new AlarmNameSuggestion(g.Name, SdeNames.Group(g.GroupId, g.Name))));
         hits.AddRange((await (from t in db.SdeTypes.AsNoTracking()
                               join g in db.SdeGroups.AsNoTracking() on t.GroupId equals g.GroupId
                               where g.CategoryId == ShipCategoryId && t.Published
                                     && (t.Name.ToLower().Contains(lower) || typeIds.Contains(t.TypeId))
-                              select new { t.TypeId, t.Name }).Take(100).ToListAsync(ct))
+                              select new { t.TypeId, t.Name }).Take(100).ToListAsync(ct).ConfigureAwait(false))
             .Select(t => new AlarmNameSuggestion(t.Name, SdeNames.Type(t.TypeId, t.Name))));
         return Rank(hits, term);
     }
@@ -303,27 +303,27 @@ public sealed class AlarmNames(IDbContextFactory<AppDbContext> dbFactory, GameDa
         var text = name.Trim();
         if (string.Equals(text, "pod", StringComparison.OrdinalIgnoreCase)) return AsIs("Pod");
         var u = text.ToUpperInvariant();
-        await SdeNames.EnsureLoadedAsync(ct);
+        await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
 
         async Task<AlarmNameSuggestion?> ClassAsync(Expression<Func<SdeGroup, bool>> named) =>
             await db.SdeGroups.AsNoTracking().Where(g => g.CategoryId == ShipCategoryId).Where(named)
-                .Select(g => new { g.GroupId, g.Name }).FirstOrDefaultAsync(ct) is { } shipClass
+                .Select(g => new { g.GroupId, g.Name }).FirstOrDefaultAsync(ct).ConfigureAwait(false) is { } shipClass
                 ? new AlarmNameSuggestion(shipClass.Name, SdeNames.Group(shipClass.GroupId, shipClass.Name)) : null;
         async Task<AlarmNameSuggestion?> HullAsync(Expression<Func<SdeType, bool>> named) =>
             await (from t in db.SdeTypes.AsNoTracking().Where(named)
                    join g in db.SdeGroups.AsNoTracking() on t.GroupId equals g.GroupId
                    where g.CategoryId == ShipCategoryId
                    orderby t.TypeId
-                   select new { t.TypeId, t.Name }).FirstOrDefaultAsync(ct) is { } hull
+                   select new { t.TypeId, t.Name }).FirstOrDefaultAsync(ct).ConfigureAwait(false) is { } hull
                 ? new AlarmNameSuggestion(hull.Name, SdeNames.Type(hull.TypeId, hull.Name)) : null;
 
-        if (await ClassAsync(g => g.Name.ToUpper() == u) is { } englishClass) return englishClass;
-        if (await HullAsync(t => t.Name.ToUpper() == u) is { } englishHull) return englishHull;
-        var classIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.Group, ct);
-        if (classIds.Count > 0 && await ClassAsync(g => classIds.Contains(g.GroupId)) is { } otherClass) return otherClass;
-        var hullIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.Type, ct);
-        return hullIds.Count > 0 ? await HullAsync(t => hullIds.Contains(t.TypeId)) : null;
+        if (await ClassAsync(g => g.Name.ToUpper() == u).ConfigureAwait(false) is { } englishClass) return englishClass;
+        if (await HullAsync(t => t.Name.ToUpper() == u).ConfigureAwait(false) is { } englishHull) return englishHull;
+        var classIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.Group, ct).ConfigureAwait(false);
+        if (classIds.Count > 0 && await ClassAsync(g => classIds.Contains(g.GroupId)).ConfigureAwait(false) is { } otherClass) return otherClass;
+        var hullIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.Type, ct).ConfigureAwait(false);
+        return hullIds.Count > 0 ? await HullAsync(t => hullIds.Contains(t.TypeId)).ConfigureAwait(false) : null;
     }
 #pragma warning restore CA1311, CA1862
 }

@@ -61,7 +61,7 @@ public sealed partial class IndyParkStore
         await using var db = await dbFactory.CreateDbContextAsync().ConfigureAwait(false);
 
         // Imported into an empty list, it is the first park, and so the default — as when added.
-        var park = new IndyPark { Name = dto.Name, IsDefault = !await db.IndyParks.AnyAsync() };
+        var park = new IndyPark { Name = dto.Name, IsDefault = !await db.IndyParks.AnyAsync().ConfigureAwait(false) };
         db.IndyParks.Add(park);
         await db.SaveChangesAsync().ConfigureAwait(false);
 

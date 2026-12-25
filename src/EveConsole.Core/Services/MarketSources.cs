@@ -178,11 +178,11 @@ public static class MarketSourceNames
         var places = new Dictionary<long, string>();
         if (stationIds.Count > 0)
             foreach (var s in await db.SdeStations.AsNoTracking().Where(s => stationIds.Contains(s.StationId))
-                         .Select(s => new { s.StationId, s.Name }).ToListAsync(ct))
+                         .Select(s => new { s.StationId, s.Name }).ToListAsync(ct).ConfigureAwait(false))
                 places[s.StationId] = s.Name;
         if (regionIds.Count > 0)
             foreach (var r in await db.SdeRegions.AsNoTracking().Where(r => regionIds.Contains(r.RegionId))
-                         .Select(r => new { r.RegionId, r.Name }).ToListAsync(ct))
+                         .Select(r => new { r.RegionId, r.Name }).ToListAsync(ct).ConfigureAwait(false))
                 places[r.RegionId] = r.Name;
         return places;
     }
