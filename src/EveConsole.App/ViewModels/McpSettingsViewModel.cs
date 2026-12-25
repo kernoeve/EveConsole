@@ -104,7 +104,8 @@ public class McpSettingsViewModel : ReactiveObject
     }
     public bool HasToken => Token.Length > 0;
 
-    public string ClaudeCodeCommand => $"claude mcp add --transport http eve-console {Address} --header \"Authorization: Bearer {Token}\"";
+    /// <summary>For the user, not the folder it is run in, which is what it would be for by default.</summary>
+    public string ClaudeCodeCommand => $"claude mcp add --transport http --scope user eve-console {Address} --header \"Authorization: Bearer {Token}\"";
 
     public async Task LoadAsync()
     {
