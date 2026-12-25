@@ -32,7 +32,7 @@ public sealed class IncomeExpenseToolViewModel : ReactiveObject, IDisposable
         Summary.Dispose();
     }
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly OwnerDirectory _owners;
     private readonly AppErrorLogger _errorLogger;
 
     public IncomeExpenseViewModel Summary { get; }
@@ -79,13 +79,13 @@ public sealed class IncomeExpenseToolViewModel : ReactiveObject, IDisposable
 
     private bool _initialized;
 
-    public IncomeExpenseToolViewModel(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
+    public IncomeExpenseToolViewModel(WalletLedger ledger, OwnerDirectory owners, AppErrorLogger errorLogger)
     {
-        _dbFactory   = dbFactory;
+        _owners      = owners;
         _errorLogger = errorLogger;
-        Summary = new IncomeExpenseViewModel(dbFactory, errorLogger, scoped: true);
-        Income  = new IncomeExpenseJournalVm(this, dbFactory, errorLogger, income: true);
-        Expense = new IncomeExpenseJournalVm(this, dbFactory, errorLogger, income: false);
+        Summary = new IncomeExpenseViewModel(ledger, errorLogger, scoped: true);
+        Income  = new IncomeExpenseJournalVm(this, ledger, errorLogger, income: true);
+        Expense = new IncomeExpenseJournalVm(this, ledger, errorLogger, income: false);
 
         _life.OnChanged(DataArea.Owners, () => _ = LoadOwnersAsync());
         _ = LoadOwnersAsync();
@@ -95,15 +95,8 @@ public sealed class IncomeExpenseToolViewModel : ReactiveObject, IDisposable
     {
         try
         {
-            var (chars, corps) = await Task.Run(async () =>
-            {
-                await using var db = await _dbFactory.CreateDbContextAsync();
-                var c = await db.Characters.AsNoTracking().Where(x => x.RefreshToken != "").OrderBy(x => x.Name)
-                                .Select(x => new { x.Id, x.Name }).ToListAsync();
-                var p = await db.Corporations.AsNoTracking().Where(x => x.IsPersonal).OrderBy(x => x.Name)
-                                .Select(x => new { x.Id, x.Name, x.Ticker }).ToListAsync();
-                return (c, p);
-            });
+            var chars = (await _owners.CharactersAsync()).Where(c => c.SignedIn);
+            var corps = (await _owners.CorporationsAsync()).Where(c => c.IsPersonal);
 
             var options = new List<WalletOwnerOption> { new(FinanceText.OwnerAllCharsCorps, null, null, false) };
             options.AddRange(chars.Select(c => new WalletOwnerOption(c.Name, c.Id, "character", false)));
@@ -154,7 +147,7 @@ internal sealed record IncomeExpenseScope((string OwnerType, long OwnerId)? Owne
 public sealed class IncomeExpenseJournalVm : ReactiveObject
 {
     private readonly IncomeExpenseToolViewModel      _tool;
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly WalletLedger                    _ledger;
     private readonly AppErrorLogger                  _errorLogger;
     private readonly bool                            _income;
 
@@ -196,11 +189,11 @@ public sealed class IncomeExpenseJournalVm : ReactiveObject
     private bool _isLoading;
     public bool IsLoading { get => _isLoading; private set => this.RaiseAndSetIfChanged(ref _isLoading, value); }
 
-    internal IncomeExpenseJournalVm(IncomeExpenseToolViewModel tool, IDbContextFactory<AppDbContext> dbFactory,
+    internal IncomeExpenseJournalVm(IncomeExpenseToolViewModel tool, WalletLedger ledger,
                                     AppErrorLogger errorLogger, bool income)
     {
         _tool        = tool;
-        _dbFactory   = dbFactory;
+        _ledger      = ledger;
         _errorLogger = errorLogger;
         _income      = income;
         _selectedSort = SortOptions[0];
@@ -220,34 +213,15 @@ public sealed class IncomeExpenseJournalVm : ReactiveObject
         IsLoading = true;
         try
         {
-            var (count, sum, entries, owners, divisions) = await Task.Run(async () =>
-            {
-                await using var db = await _dbFactory.CreateDbContextAsync();
-                var (where, ps) = await WhereAsync(db, scope);
-                var pars = ps.ToArray();
-
-#pragma warning disable EF1002, EF1003
-                // Spliced: the owner ids and the internal-transfer filter are the database's own
-                // integers and this class's own SQL; every value that varies is a parameter.
-                var totals = await db.Database.SqlQueryRaw<TotalRow>(
-                    $"SELECT COUNT(*) AS \"Count\", COALESCE(SUM(CAST(\"Amount\" AS DOUBLE PRECISION)), 0.0) AS \"Sum\" FROM \"EsiWalletJournal\" WHERE {where}",
-                    pars).SingleAsync();
-                var page = totals.Count == 0 ? [] : await db.EsiWalletJournal.FromSqlRaw(   // NOSONAR - owner ids are the database's integers, the sort is one of SortOptions, paging is ints; chosen values are parameters.
-                        $"SELECT * FROM \"EsiWalletJournal\" WHERE {where} ORDER BY {sort} LIMIT {GridPager.PageSize} OFFSET {PagerOffset(totals.Count)}",
-                        pars).AsNoTracking().ToListAsync();
-#pragma warning restore EF1002, EF1003
-
-                var names = await OwnerNamesAsync(db, page.Select(e => e.OwnerId));
-                var divs  = await DivisionNamesAsync(db);
-                return ((int)totals.Count, (decimal)totals.Sum, page, names, divs);
-            });
+            var at   = Pager.CurrentPage;
+            var page = await Task.Run(() => _ledger.FlowPageAsync(scope.Owner, scope.From, scope.Until, _income, sort, at, GridPager.PageSize));
             if (gen != _generation) return;
 
-            Pager.TotalCount = count;
+            Pager.TotalCount = page.Total;
             Pager.ClampToRange();
-            Rows  = entries.Select(e => new WalletJournalRowVm(e, owners, divisions)).ToList();
-            Total = Math.Abs(sum);
-            TotalText = Plurals.Format(FinanceText.ResourceManager, nameof(FinanceText.JournalEntriesTotalOther), count,
+            Rows  = page.Entries.Select(e => new WalletJournalRowVm(e, page.OwnerNames, page.Divisions)).ToList();
+            Total = Math.Abs(page.Sum);
+            TotalText = Plurals.Format(FinanceText.ResourceManager, nameof(FinanceText.JournalEntriesTotalOther), page.Total,
                                        MarketFmt.Isk((double)Total));
         }
         catch (Exception ex)
@@ -257,63 +231,4 @@ public sealed class IncomeExpenseJournalVm : ReactiveObject
         }
         finally { if (gen == _generation) IsLoading = false; }
     }
-
-    /// <summary>The page's offset, with the page pulled back inside a total that has shrunk.</summary>
-    private int PagerOffset(long total)
-    {
-        var pages = Math.Max(1, (int)Math.Ceiling(total / (double)GridPager.PageSize));
-        return (Math.Min(Pager.CurrentPage, pages) - 1) * GridPager.PageSize;
-    }
-
-    /// <summary>The scope as SQL: the owner or owners, the dates, the sign, and no transfers
-    /// between the player's own wallets.</summary>
-    private async Task<(string Where, List<object> Parameters)> WhereAsync(AppDbContext db, IncomeExpenseScope scope)
-    {
-        var parts = new List<string>();
-        var ps    = new List<object>();
-
-        var owners = scope.Owner is { } one ? [one] : await IncomeExpenseViewModel.AllOwnersAsync(db);
-        var chars  = owners.Where(o => o.OwnerType == "character").Select(o => o.OwnerId).ToList();
-        var corps  = owners.Where(o => o.OwnerType == "corporation").Select(o => o.OwnerId).ToList();
-        var conds  = new List<string>();
-        if (chars.Count > 0) conds.Add($"(\"OwnerType\" = 'character' AND \"OwnerId\" IN ({string.Join(",", chars)}))");
-        if (corps.Count > 0) conds.Add($"(\"OwnerType\" = 'corporation' AND \"OwnerId\" IN ({string.Join(",", corps)}))");
-        parts.Add(conds.Count > 0 ? "(" + string.Join(" OR ", conds) + ")" : "1=0");
-
-        if (scope.From  is { } from)  { parts.Add($"\"Date\" >= {{{ps.Count}}}"); ps.Add(from); }
-        if (scope.Until is { } until) { parts.Add($"\"Date\" < {{{ps.Count}}}");  ps.Add(until); }
-
-        parts.Add(_income ? "CAST(\"Amount\" AS DOUBLE PRECISION) > 0" : "CAST(\"Amount\" AS DOUBLE PRECISION) < 0");
-
-        // The same exclusion the summary's totals make, so the two agree to the ISK.
-        var where = string.Join(" AND ", parts)
-                  + WalletJournalTotals.ExcludeInternalTransfers(await WalletJournalTotals.PlayerPartyIdsAsync(db));
-        return (where, ps);
-    }
-
-    private static async Task<Dictionary<long, string>> OwnerNamesAsync(AppDbContext db, IEnumerable<long> ownerIds)
-    {
-        var ids    = ownerIds.Distinct().ToList();
-        var result = new Dictionary<long, string>();
-        foreach (var kv in await db.Characters.AsNoTracking().Where(c => ids.Contains(c.Id)).ToDictionaryAsync(c => c.Id, c => c.Name))
-            result[kv.Key] = kv.Value;
-        var intIds = ids.Select(id => (int)id).ToList();
-        foreach (var kv in await db.Corporations.AsNoTracking().Where(c => intIds.Contains(c.Id)).ToDictionaryAsync(c => (long)c.Id, c => c.Name))
-            result[kv.Key] = kv.Value;
-        return result;
-    }
-
-    private static async Task<Dictionary<(long, int), string>> DivisionNamesAsync(AppDbContext db)
-    {
-        var personal = await db.Corporations.AsNoTracking().Where(c => c.IsPersonal).Select(c => (long)c.Id).ToListAsync();
-        var map = new Dictionary<(long, int), string>();
-        if (personal.Count == 0) return map;
-        foreach (var d in await db.EsiCorpDivisions.AsNoTracking()
-                     .Where(d => personal.Contains(d.CorporationId) && d.DivisionType == "wallet").ToListAsync())
-            if (!string.IsNullOrWhiteSpace(d.Name))
-                map[(d.CorporationId, d.Division)] = d.Name;
-        return map;
-    }
-
-    private sealed class TotalRow { public long Count { get; set; } public double Sum { get; set; } }
 }

@@ -63,8 +63,8 @@ public class ErrorLogRowVm
 // last 24 hours). Errors are low-volume, so the whole filtered set is loaded (capped) each time.
 public class ErrorLogViewModel : ReactiveObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly AppErrorLogger                  _errorLogger;
+    private readonly LogHistory     _history;
+    private readonly AppErrorLogger _errorLogger;
 
     public ObservableCollection<ErrorLogRowVm> Rows { get; } = new();
 
@@ -88,9 +88,9 @@ public class ErrorLogViewModel : ReactiveObject
 
     private bool _isLoading;
 
-    public ErrorLogViewModel(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
+    public ErrorLogViewModel(LogHistory history, AppErrorLogger errorLogger)
     {
-        _dbFactory   = dbFactory;
+        _history     = history;
         _errorLogger = errorLogger;
         _dateFrom    = AppClock.LocalDateTime.AddHours(-24).ToString("yyyy-MM-dd HH:mm");   // last 24 hours
 
@@ -118,23 +118,8 @@ public class ErrorLogViewModel : ReactiveObject
         StatusText = CommonText.Loading;
         try
         {
-            // DateTimeOffset can't be compared in a LINQ Where against SQLite, so filter in raw SQL
-            // with DateTimeOffset parameters — EF converts them to the stored text format.
-            var parts = new List<string>();
-            var ps    = new List<object>();
-            if (TryDate(_dateFrom, out var from))
-            { int i = ps.Count; ps.Add(from); parts.Add($"\"OccurredAt\" >= {{{i}}}"); }
-            if (TryDate(_dateThru, out var thru))
-            { int i = ps.Count; ps.Add(thru); parts.Add($"\"OccurredAt\" < {{{i}}}"); }
-            if (_errorsOnly) parts.Add($"\"Severity\" = {(int)LogSeverity.Error}");
-            var where = parts.Count > 0 ? "WHERE " + string.Join(" AND ", parts) : "";
-
-            await using var db = await _dbFactory.CreateDbContextAsync();
-#pragma warning disable EF1002
-            var list = await db.AppErrors.FromSqlRaw(   // NOSONAR - the WHERE holds placeholders for the date parameters and an enum's integer.
-                    $"SELECT * FROM \"AppErrorLog\" {where} ORDER BY \"OccurredAt\" DESC LIMIT 5000", ps.ToArray())
-                .AsNoTracking().ToListAsync();
-#pragma warning restore EF1002
+            var list = await _history.ErrorsAsync(
+                TryDate(_dateFrom, out var from) ? from : null, TryDate(_dateThru, out var thru) ? thru : null, _errorsOnly);
 
             Rows.Clear();
             foreach (var e in list) Rows.Add(new ErrorLogRowVm(e));

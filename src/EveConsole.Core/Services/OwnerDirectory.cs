@@ -36,4 +36,12 @@ public sealed class OwnerDirectory(IDbContextFactory<AppDbContext> dbFactory)
             .ToListAsync(ct).ConfigureAwait(false);
         return [.. rows.OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)];
     }
+
+    /// <summary>How many of them have a sign-in the server has refused.</summary>
+    public async Task<int> RefusedTokensAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.Characters.CountAsync(c => c.TokenError != "", ct).ConfigureAwait(false)
+             + await db.Corporations.CountAsync(c => c.TokenError != "", ct).ConfigureAwait(false);
+    }
 }

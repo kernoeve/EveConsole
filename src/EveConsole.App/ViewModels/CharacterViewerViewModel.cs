@@ -231,8 +231,7 @@ public record StandingVm(string EntityName, string EntityType, float Standing)
 
 public class CharacterViewerViewModel : ReactiveObject, IDisposable
 {
-    private readonly AppDbContext _db;
-    private const int SkillCategoryId = 16;
+    private readonly EveConsole.Services.CharacterSheet _sheet;
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(15) };
 
     private record SkillGroupData(int GroupId, string GroupName, long TotalSp, List<SkillItem> Skills);
@@ -453,10 +452,10 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
 
     private readonly EveConsole.Services.CharacterSummaryService? _summary;
 
-    public CharacterViewerViewModel(AppDbContext db, ObservableCollection<Character> characters,
+    public CharacterViewerViewModel(EveConsole.Services.CharacterSheet sheet, ObservableCollection<Character> characters,
                                     EveConsole.Services.CharacterSummaryService? summary = null)
     {
-        _db        = db;
+        _sheet     = sheet;
         Characters = characters;
         _summary   = summary;
 
@@ -493,11 +492,10 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
 
     private readonly IDisposable _summaryTimer;
 
-    /// <summary>A copy of the tool closed: its clock stops and its database connection goes.</summary>
+    /// <summary>A copy of the tool closed: its clock stops.</summary>
     public void Dispose()
     {
         _summaryTimer.Dispose();
-        _db.Dispose();
         GC.SuppressFinalize(this);
     }
 
@@ -512,17 +510,8 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
         StatusText = string.Format(CharactersText.StatusLoadingCharacter, character.Name);
         ClearData();
 
-        // ⚠️ One load at a time on the one context: the load being replaced is cancelled above,
-        // but a query of it can still be running, and starting the next beside it threw "a
-        // second operation was started on this context". Picking a second pilot quickly left
-        // their queue and clones empty with that error as the status. A load replaced while it
-        // waits never takes the gate, so leaves it (and the busy flag) to the newer one.
-        try { await _loadGate.WaitAsync(ct); }
-        catch (OperationCanceledException) { return; }
         try
         {
-            if (ct.IsCancellationRequested) return;
-
             // Start portrait download concurrently while DB loads
             var portraitTask = LoadPortraitAsync(character, ct);
 
@@ -549,13 +538,10 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
         }
         finally
         {
-            _loadGate.Release();
             // A load replaced by a newer one leaves the busy flag to that one.
             if (!ct.IsCancellationRequested) IsBusy = false;
         }
     }
-
-    private readonly SemaphoreSlim _loadGate = new(1, 1);
 
     private async Task LoadPortraitAsync(Character character, CancellationToken ct)
     {
@@ -575,40 +561,17 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
 
     private async Task LoadCorpNameAsync(Character character, CancellationToken ct)
     {
-        var corp = await _db.Corporations
-            .Where(c => c.Id == character.CorporationId)
-            .FirstOrDefaultAsync(ct);
-        if (corp is not null) { CorpName = $"[{corp.Ticker}] {corp.Name}"; return; }
-
-        var npc = await _db.SdeNpcCorporations
-            .Where(n => n.CorporationId == character.CorporationId)
-            .FirstOrDefaultAsync(ct);
-        CorpName = npc is not null ? SdeNames.NpcCorporation(npc.CorporationId, npc.Name)
-                                   : string.Format(CharactersText.CorpNumbered, character.CorporationId);
+        CorpName = await _sheet.CorporationAsync(character.CorporationId, ct) switch
+        {
+            { Ticker: { } ticker } own => $"[{ticker}] {own.Name}",
+            { } npc                    => SdeNames.NpcCorporation(character.CorporationId, npc.Name),
+            null                       => string.Format(CharactersText.CorpNumbered, character.CorporationId),
+        };
     }
 
     private async Task LoadSkillsAsync(Character character, CancellationToken ct)
     {
-        var groupMap = await _db.SdeGroups
-            .Where(g => g.CategoryId == SkillCategoryId)
-            .ToDictionaryAsync(g => g.GroupId, g => g.Name, ct);
-
-        var groupIds = groupMap.Keys.ToList();
-        var typeMap = await _db.SdeTypes
-            .Where(t => groupIds.Contains(t.GroupId))
-            .Select(t => new { t.TypeId, t.Name, t.GroupId })
-            .ToDictionaryAsync(t => t.TypeId, t => (t.Name, t.GroupId), ct);
-
-        var queue = await _db.EsiSkillQueue
-            .Where(q => q.CharacterId == character.Id)
-            .OrderBy(q => q.QueuePosition)
-            .ToListAsync(ct);
-
-        // A level the queue finished while the character was logged out is trained, though ESI
-        // reports the old level until they log in (SkillLevels) — the queue below drops it as done.
-        var skills = SkillLevels.Settle(
-            await _db.EsiSkills.Where(s => s.CharacterId == character.Id).ToListAsync(ct),
-            queue, AppClock.UtcNow);
+        var (skills, queue, typeMap, groupMap) = await _sheet.SkillsAsync(character.Id, ct);
 
         ct.ThrowIfCancellationRequested();
 
@@ -695,9 +658,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
 
     private async Task LoadAttributesAsync(Character character, CancellationToken ct)
     {
-        var attrs = await _db.EsiCharacterAttributes
-            .Where(a => a.CharacterId == character.Id)
-            .FirstOrDefaultAsync(ct);
+        var attrs = await _sheet.AttributesAsync(character.Id, ct);
 
         string remapInfo;
         if (attrs is null)
@@ -721,55 +682,21 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
 
     private async Task LoadClonesAsync(Character character, CancellationToken ct)
     {
-        var cloneState = await _db.EsiCloneStates
-            .Where(c => c.CharacterId == character.Id)
-            .FirstOrDefaultAsync(ct);
-
-        var implantTypeIds = await _db.EsiImplants
-            .Where(i => i.CharacterId == character.Id)
-            .Select(i => i.TypeId)
-            .ToListAsync(ct);
-
-        var implantNameMap = await _db.SdeTypes
-            .Where(t => implantTypeIds.Contains(t.TypeId))
-            .ToDictionaryAsync(t => t.TypeId, t => t.Name, ct);
+        var (cloneState, implantTypeIds, jClones, jImplants, typeNames, clonePlaces) = await _sheet.ClonesAsync(character.Id, ct);
 
         // Implants are named in the interface language, and listed in the order of the names shown.
         var activeImplants = implantTypeIds
-            .Select(id => new ActiveImplantVm(implantNameMap.TryGetValue(id, out var n)
+            .Select(id => new ActiveImplantVm(typeNames.TryGetValue(id, out var n)
                 ? SdeNames.Type(id, n)
                 : string.Format(CharactersText.ImplantNumbered, id)))
             .OrderBy(i => i.Name, StringComparer.CurrentCulture)
             .ToList();
 
-        var jClones = await _db.EsiJumpClones
-            .Where(j => j.CharacterId == character.Id)
-            .ToListAsync(ct);
-
-        var jCloneIds = jClones.Select(j => j.JumpCloneId).ToList();
-        var jImplants = await _db.EsiJumpCloneImplants
-            .Where(i => jCloneIds.Contains(i.JumpCloneId))
-            .ToListAsync(ct);
-
-        var jTypeIds = jImplants.Select(i => i.TypeId).Distinct().ToList();
-        var jNameMap = await _db.SdeTypes
-            .Where(t => jTypeIds.Contains(t.TypeId))
-            .ToDictionaryAsync(t => t.TypeId, t => t.Name, ct);
-
-        // Where each clone is: a station by the SDE's name, a structure as its owner named it.
-        var clonePlaceIds   = jClones.Select(j => j.LocationId).Distinct().ToList();
-        var cloneStationIds = clonePlaceIds.Where(id => id is > 60_000_000 and < 70_000_000).Select(id => (int)id).ToList();
-        var clonePlaces = await _db.SdeStations
-            .Where(s => cloneStationIds.Contains(s.StationId))
-            .ToDictionaryAsync(s => (long)s.StationId, s => s.Name, ct);
-        foreach (var s in await _db.EsiStructureNames.Where(s => clonePlaceIds.Contains(s.StructureId)).ToListAsync(ct))
-            clonePlaces[s.StructureId] = s.Name;
-
         var jumpClones = jClones.Select(jc =>
         {
             var implants = jImplants
                 .Where(i => i.JumpCloneId == jc.JumpCloneId)
-                .Select(i => jNameMap.TryGetValue(i.TypeId, out var n)
+                .Select(i => typeNames.TryGetValue(i.TypeId, out var n)
                     ? SdeNames.Type(i.TypeId, n)
                     : string.Format(CharactersText.ImplantNumbered, i.TypeId))
                 .OrderBy(n => n, StringComparer.CurrentCulture)
@@ -798,21 +725,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
 
     private async Task LoadMedalsAsync(Character character, CancellationToken ct)
     {
-        // SQLite doesn't support DateTimeOffset ORDER BY via EF — sort in memory
-        var charMedals = await _db.EsiMedals
-            .Where(m => m.CharacterId == character.Id)
-            .ToListAsync(ct);
-        charMedals.Sort((a, b) => b.Date.CompareTo(a.Date));
-
-        // Try to enrich with corp medal titles — only available when corp data has been polled
-        var corpIds = charMedals.Select(m => (long)m.CorporationId).Distinct().ToList();
-        var corpMedalTitles = new Dictionary<(long, int), string>();
-        if (corpIds.Count > 0)
-        {
-            corpMedalTitles = await _db.EsiCorpMedals
-                .Where(cm => corpIds.Contains(cm.CorporationId))
-                .ToDictionaryAsync(cm => (cm.CorporationId, cm.MedalId), cm => cm.Title, ct);
-        }
+        var (charMedals, corpMedalTitles) = await _sheet.MedalsAsync(character.Id, ct);
 
         var medals = charMedals.Select(m =>
         {
@@ -830,14 +743,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
 
     private async Task LoadTitlesAsync(Character character, CancellationToken ct)
     {
-        var rows = await _db.EsiTitles
-            .Where(t => t.CharacterId == character.Id)
-            .ToListAsync(ct);
-
-        var titles = rows
-            .OrderBy(t => t.Name)
-            .Select(t => new TitleVm(t.Name))
-            .ToList();
+        var titles = (await _sheet.TitlesAsync(character.Id, ct)).Select(t => new TitleVm(t)).ToList();
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -847,9 +753,7 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
 
     private async Task LoadStandingsAsync(Character character, CancellationToken ct)
     {
-        var rows = await _db.EsiStandings
-            .Where(s => s.OwnerId == character.Id && s.OwnerType == "character")
-            .ToListAsync(ct);
+        var (rows, factionMap, npcCorpMap) = await _sheet.StandingsAsync(character.Id, ct);
 
         if (rows.Count == 0)
         {
@@ -859,17 +763,6 @@ public class CharacterViewerViewModel : ReactiveObject, IDisposable
             });
             return;
         }
-
-        var allIds = rows.Select(s => (int)s.FromId).Distinct().ToList();
-
-        // SDE lookups — may return empty names if SDE was imported before the nameID fix
-        var factionMap = await _db.SdeFactions
-            .Where(f => allIds.Contains(f.FactionId))
-            .ToDictionaryAsync(f => (long)f.FactionId, f => f.Name, ct);
-
-        var npcCorpMap = await _db.SdeNpcCorporations
-            .Where(c => allIds.Contains(c.CorporationId))
-            .ToDictionaryAsync(c => (long)c.CorporationId, c => c.Name, ct);
 
         // ESI /universe/names/ resolves ALL entity types (faction, corporation, character)
         // in a single batch — used as fallback when SDE names are absent or empty,

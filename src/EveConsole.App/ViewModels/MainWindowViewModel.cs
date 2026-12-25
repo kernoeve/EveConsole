@@ -1726,19 +1726,19 @@ public class MainWindowViewModel : ReactiveObject
         StartupTrace.Step("new AlertSettingsVm");
         AlertSettingsVm   = Make<AlertSettingsViewModel>();
         StartupTrace.Step("new OverviewVm");
-        OverviewVm        = Make<OverviewViewModel>(dbFactory.CreateDbContext(), AlertSettingsVm);
+        OverviewVm        = Make<OverviewViewModel>(AlertSettingsVm);
         // Another Overview, for a Tool Container: its own layout, everything else as the main one (WireLike).
         _newOverview = (layoutKey, section) =>
         {
-            var overview = layoutKey is null ? Make<OverviewViewModel>(dbFactory.CreateDbContext(), AlertSettingsVm, false)
-                                             : Make<OverviewViewModel>(dbFactory.CreateDbContext(), AlertSettingsVm, false, layoutKey);
+            var overview = layoutKey is null ? Make<OverviewViewModel>(AlertSettingsVm, false)
+                                             : Make<OverviewViewModel>(AlertSettingsVm, false, layoutKey);
             overview.WireLike(OverviewVm);
             if (section is not null) overview.ShowOnlySection(section, load: false);
             _ = LoadAfterMainAsync(overview);
             return overview;
         };
         StartupTrace.Step("new CharacterVm");
-        CharacterVm       = Make<CharacterViewModel>(dbFactory.CreateDbContext());
+        CharacterVm       = Make<CharacterViewModel>();
         StartupTrace.Step("new SdeVm");
         SdeVm             = Make<SdeViewModel>(dbFactory.CreateDbContext());
 
@@ -1767,7 +1767,7 @@ public class MainWindowViewModel : ReactiveObject
         _workerTimer.Start();
         ActivityVm        = activityVm;
         StartupTrace.Step("new CharacterViewerVm");
-        CharacterViewerVm = Make<CharacterViewerViewModel>(dbFactory.CreateDbContext(), CharacterVm.Characters);
+        CharacterViewerVm = Make<CharacterViewerViewModel>(CharacterVm.Characters);
         StartupTrace.Step("new NetWorthVm");
         NetWorthVm        = Make<NetWorthViewModel>();
         StartupTrace.Step("new IncomeExpenseVm");
@@ -2097,7 +2097,7 @@ public class MainWindowViewModel : ReactiveObject
         // layout or park over each other. Not Background Processes, Messages or Group Chat, the
         // app's one record of what they show (and chat plays its sounds once per copy). Asked for
         // another of one of these, the one there is moves to where it was asked for (MoveTo).
-        CopyOf("characters", () => CharacterViewerVm, () => Make<CharacterViewerViewModel>(dbFactory.CreateDbContext(), CharacterVm.Characters));
+        CopyOf("characters", () => CharacterViewerVm, () => Make<CharacterViewerViewModel>(CharacterVm.Characters));
         CopyOf("assets", () => AssetBrowserVm, () => Make<AssetBrowserViewModel>(connString));
         CopyOf("items", () => ItemBrowserVm, () => Make<ItemBrowserViewModel>(dbFactory.CreateDbContext()));
         CopyOf("industry", () => IndustryBrowserVm, () => Make<IndustryBrowserViewModel>(connString));

@@ -194,7 +194,8 @@ public class WalletViewModel : ReactiveObject, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly WalletLedger   _ledger;
+    private readonly OwnerDirectory _owners;
     private readonly AppErrorLogger _errorLogger;
     private bool _initialized;
 
@@ -453,9 +454,10 @@ public class WalletViewModel : ReactiveObject, IDisposable
 
     // ── Constructor ───────────────────────────────────────────────────────────
 
-    public WalletViewModel(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
+    public WalletViewModel(WalletLedger ledger, OwnerDirectory owners, AppErrorLogger errorLogger)
     {
-        _dbFactory   = dbFactory;
+        _ledger      = ledger;
+        _owners      = owners;
         _errorLogger = errorLogger;
 
         Periods =
@@ -506,9 +508,8 @@ public class WalletViewModel : ReactiveObject, IDisposable
     {
         try
         {
-            await using var db   = await _dbFactory.CreateDbContextAsync();
-            var chars = await db.Characters.OrderBy(c => c.Name).ToListAsync();
-            var corps = await db.Corporations.OrderBy(c => c.Name).ToListAsync();
+            var chars = await _owners.CharactersAsync();
+            var corps = await _owners.CorporationsAsync();
 
             var options = new List<WalletOwnerOption>
             {
@@ -548,18 +549,17 @@ public class WalletViewModel : ReactiveObject, IDisposable
         {
             var owner  = _selectedOwner;
             var cutoff = AppClock.UtcNow.AddHours(-_selectedPeriod.Hours);
-            await using var db = await _dbFactory.CreateDbContextAsync();
 
             StatusText = FinanceText.LoadingBalances;
-            await LoadBalanceAsync(db, owner);
+            BalanceText = IskText.Short((decimal)await _ledger.BalanceAsync(KeyOf(owner))) + " ISK";
 
             StatusText = FinanceText.BuildingCharts;
-            await BuildChartsAsync(db, owner, cutoff);
+            await BuildChartsAsync(owner, cutoff);
 
             if (owner?.IsCorp == true)
             {
                 StatusText = FinanceText.LoadingDivisions;
-                await LoadDivisionsAsync(db, owner);
+                await LoadDivisionsAsync(owner);
             }
             else
             {
@@ -583,57 +583,6 @@ public class WalletViewModel : ReactiveObject, IDisposable
         await LoadTxnPageAsync();
     }
 
-    private async Task<(List<long> CharIds, List<long> PersonalCorpIds)> GetAllOwnerIdsAsync(AppDbContext db)
-    {
-        var charIds        = await db.Characters.Select(c => c.Id).ToListAsync();
-        var personalCorpIds = await db.Corporations.Where(c => c.IsPersonal).Select(c => (long)c.Id).ToListAsync();
-        return (charIds, personalCorpIds);
-    }
-
-    private async Task LoadBalanceAsync(AppDbContext db, WalletOwnerOption? owner)
-    {
-        // Balance stored as TEXT in SQLite; must CAST to REAL for SUM.
-        BalanceSummary? result;
-        if (owner?.OwnerId != null)
-        {
-            var oid = owner.OwnerId.Value;
-            var ot  = owner.OwnerType!;
-            result = await db.Database.SqlQuery<BalanceSummary>(
-                $"""
-                 SELECT COALESCE(SUM(CAST("Balance" AS DOUBLE PRECISION)), 0.0) AS "Total"
-                 FROM "EsiWalletBalances"
-                 WHERE "OwnerId" = {oid} AND "OwnerType" = {ot}
-                 """).SingleOrDefaultAsync();
-        }
-        else
-        {
-            var (charIds, corpIds) = await GetAllOwnerIdsAsync(db);
-            double total = 0.0;
-            foreach (var id in charIds)
-            {
-                var r = await db.Database.SqlQuery<BalanceSummary>(
-                    $"""
-                     SELECT COALESCE(SUM(CAST("Balance" AS DOUBLE PRECISION)), 0.0) AS "Total"
-                     FROM "EsiWalletBalances"
-                     WHERE "OwnerId" = {id} AND "OwnerType" = 'character'
-                     """).SingleOrDefaultAsync();
-                total += r?.Total ?? 0.0;
-            }
-            foreach (var id in corpIds)
-            {
-                var r = await db.Database.SqlQuery<BalanceSummary>(
-                    $"""
-                     SELECT COALESCE(SUM(CAST("Balance" AS DOUBLE PRECISION)), 0.0) AS "Total"
-                     FROM "EsiWalletBalances"
-                     WHERE "OwnerId" = {id} AND "OwnerType" = 'corporation'
-                     """).SingleOrDefaultAsync();
-                total += r?.Total ?? 0.0;
-            }
-            result = new BalanceSummary { Total = total };
-        }
-        BalanceText = IskText.Short((decimal)(result?.Total ?? 0.0)) + " ISK";
-    }
-
     // ── Journal page ────────────────────────────────────────────────────────────
     // Filters, sort and paging all run in SQL against the whole (owner + period) set, so they
     // apply to every row — not just a loaded window. Filter values are parameters; only computed
@@ -645,27 +594,15 @@ public class WalletViewModel : ReactiveObject, IDisposable
         {
             var owner  = _selectedOwner;
             var cutoff = AppClock.UtcNow.AddHours(-_selectedPeriod.Hours);
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var (where, ps) = await BuildJournalWhereAsync(db, owner, cutoff);
-            var pars = ps.ToArray();
-            string baseSql = $"SELECT * FROM \"EsiWalletJournal\" WHERE {where}";
-
-#pragma warning disable EF1002, EF1003
-            JournalPager.TotalCount = await db.EsiWalletJournal.FromSqlRaw(baseSql, pars).AsNoTracking().CountAsync();   // NOSONAR - BuildJournalWhereAsync: fixed SQL, chosen values as parameters, owner ids as integers.
+            var page = await _ledger.JournalPageAsync(
+                new WalletJournalFilter(KeyOf(owner), cutoff, _journalTypeFilter, _journalOwnerFilter, _journalDivFilter,
+                                        _journalFromDate is { } from ? UtcMidnight(from) : null,
+                                        _journalThruDate is { } thru ? UtcMidnight(thru.AddDays(1)) : null),
+                _selectedJournalSort.Sql, JournalPager.CurrentPage, GridPager.PageSize);
+            JournalPager.TotalCount = page.Total;
             JournalPager.ClampToRange();
-
-            var entries = JournalPager.TotalCount == 0
-                ? new List<WalletJournalEntry>()
-                : await db.EsiWalletJournal.FromSqlRaw(   // NOSONAR - the same WHERE, a sort from the fixed options and paging as ints.
-                        baseSql + $" ORDER BY {_selectedJournalSort.Sql} LIMIT {GridPager.PageSize} OFFSET {JournalPager.Offset}",
-                        pars).AsNoTracking().ToListAsync();
-#pragma warning restore EF1002, EF1003
-
-            var names  = await BuildOwnerNamesAsync(db, owner, entries.Select(r => r.OwnerId));
-            var divMap = await BuildDivisionMapAsync(db, owner);
             JournalRows.Clear();
-            foreach (var r in entries) JournalRows.Add(new WalletJournalRowVm(r, names, divMap));
+            foreach (var r in page.Entries) JournalRows.Add(new WalletJournalRowVm(r, page.OwnerNames, page.Divisions));
         }
         catch (Exception ex)
         {
@@ -679,65 +616,6 @@ public class WalletViewModel : ReactiveObject, IDisposable
     private static DateTimeOffset UtcMidnight(DateTime d) =>
         new(d.Year, d.Month, d.Day, 0, 0, 0, TimeSpan.Zero);
 
-    private async Task<(string Where, List<object> Parameters)> BuildJournalWhereAsync(
-        AppDbContext db, WalletOwnerOption? owner, DateTimeOffset cutoff)
-    {
-        var parts = new List<string>();
-        var ps    = new List<object>();
-
-        if (owner?.OwnerId != null)
-        {
-            int ti = ps.Count; ps.Add(owner.OwnerType!);       parts.Add($"\"OwnerType\" = {{{ti}}}");
-            int oi = ps.Count; ps.Add(owner.OwnerId.Value);    parts.Add($"\"OwnerId\" = {{{oi}}}");
-        }
-        else
-        {
-            var (charIds, corpIds) = await GetAllOwnerIdsAsync(db);
-            var conds = new List<string>();
-            // ⚠️ Quoted. An unquoted identifier is folded to lower case by PostgreSQL, and
-            // the column is OwnerType, so the query failed with 'column "ownertype" does not
-            // exist' — the lower-case spelling in the error being the tell. SQLite is
-            // case-insensitive about it, which is why these two survived the quoting pass.
-            if (charIds.Count > 0) conds.Add($"(\"OwnerType\"='character' AND \"OwnerId\" IN ({string.Join(",", charIds)}))");
-            if (corpIds.Count > 0) conds.Add($"(\"OwnerType\"='corporation' AND \"OwnerId\" IN ({string.Join(",", corpIds)}))");
-            parts.Add(conds.Count > 0 ? "(" + string.Join(" OR ", conds) + ")" : "1=0");
-        }
-
-        int ci = ps.Count; ps.Add(cutoff); parts.Add($"\"Date\" >= {{{ci}}}");
-
-        var typeF = _journalTypeFilter.Trim();
-        if (typeF.Length > 0)
-        {
-            int i = ps.Count; ps.Add("%" + typeF.Replace(' ', '_') + "%");
-            parts.Add($"\"RefType\" LIKE {{{i}}}");
-        }
-
-        var ownerF = _journalOwnerFilter.Trim();
-        if (ownerF.Length > 0)
-        {
-            int i = ps.Count; ps.Add("%" + ownerF + "%");
-            int j = ps.Count; ps.Add("%" + ownerF + "%");
-            parts.Add($"\"OwnerId\" IN (SELECT \"Id\" FROM \"Characters\" WHERE \"Name\" LIKE {{{i}}} "
-                    + $"UNION SELECT \"Id\" FROM \"Corporations\" WHERE \"Name\" LIKE {{{j}}})");
-        }
-
-        var divF = _journalDivFilter.Trim();
-        if (divF.Length > 0)
-        {
-            int i = ps.Count; ps.Add("%" + divF + "%");
-            int j = ps.Count; ps.Add("%" + divF + "%");
-            parts.Add($"(\"Division\" IN (SELECT \"Division\" FROM \"EsiCorpDivisions\" WHERE \"DivisionType\"='wallet' AND \"Name\" LIKE {{{i}}}) "
-                    + $"OR CAST(\"Division\" AS TEXT) LIKE {{{j}}})");
-        }
-
-        if (_journalFromDate is DateTime fd)
-        { int i = ps.Count; ps.Add(UtcMidnight(fd)); parts.Add($"\"Date\" >= {{{i}}}"); }
-        if (_journalThruDate is DateTime td)
-        { int i = ps.Count; ps.Add(UtcMidnight(td.AddDays(1))); parts.Add($"\"Date\" < {{{i}}}"); }
-
-        return (string.Join(" AND ", parts), ps);
-    }
-
     // ── Transactions page ─────────────────────────────────────────────────────────
     private async Task LoadTxnPageAsync()
     {
@@ -746,38 +624,21 @@ public class WalletViewModel : ReactiveObject, IDisposable
         {
             var owner  = _selectedOwner;
             var cutoff = AppClock.UtcNow.AddHours(-_selectedPeriod.Hours);
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var (baseInner, ps) = await BuildTxnBaseAsync(db, owner, cutoff);
-            string filter = BuildTxnFilter(ps);
-            var pars = ps.ToArray();
-            string wrapped = $"SELECT * FROM ({baseInner}) x WHERE {filter}";
-
-#pragma warning disable EF1002, EF1003
-            TxnPager.TotalCount = await db.EsiWalletTransactions.FromSqlRaw(wrapped, pars).AsNoTracking().CountAsync();   // NOSONAR - BuildTxnBaseAsync/BuildTxnFilter: fixed SQL, chosen values as parameters, ids as integers.
+            var page = await _ledger.TransactionPageAsync(
+                new WalletTransactionFilter(KeyOf(owner), cutoff, _txnItemFilter,
+                                            _txnDirectionFilter == "Buy" ? true : _txnDirectionFilter == "Sell" ? false : null,
+                                            _txnLocationFilter, _txnOwnerFilter, _txnDivFilter),
+                _selectedTxnSort.Sql, TxnPager.CurrentPage, GridPager.PageSize);
+            TxnPager.TotalCount = page.Total;
             TxnPager.ClampToRange();
-
-            var rows = TxnPager.TotalCount == 0
-                ? new List<WalletTransaction>()
-                : await db.EsiWalletTransactions.FromSqlRaw(   // NOSONAR - the same query, a sort from the fixed options and paging as ints.
-                        wrapped + $" ORDER BY {_selectedTxnSort.Sql} LIMIT {GridPager.PageSize} OFFSET {TxnPager.Offset}",
-                        pars).AsNoTracking().ToListAsync();
-#pragma warning restore EF1002, EF1003
-
-            var typeIds   = rows.Select(r => r.TypeId).Distinct().ToList();
-            var typeNames = await db.SdeTypes.Where(t => typeIds.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
-            var ownerNames    = await BuildOwnerNamesAsync(db, owner, rows.Select(r => r.OwnerId));
-            var locationNames = await BuildLocationNamesAsync(db, rows.Select(r => r.LocationId));
-            var divMap        = await BuildDivisionMapAsync(db, owner);
 
             // Item names in the interface language before the rows are built: at once in English,
             // and otherwise a wait for the one background load, the first time.
             await SdeNames.EnsureLoadedAsync();
 
             TransactionRows.Clear();
-            foreach (var r in rows)
-                TransactionRows.Add(new WalletTransactionRowVm(r, typeNames, ownerNames, locationNames, divMap));
+            foreach (var r in page.Entries)
+                TransactionRows.Add(new WalletTransactionRowVm(r, page.TypeNames, page.OwnerNames, page.PlaceNames, page.Divisions));
         }
         catch (Exception ex)
         {
@@ -786,135 +647,9 @@ public class WalletViewModel : ReactiveObject, IDisposable
         }
     }
 
-    // Base row set (owner + period), deduplicated across owners so a shared TransactionId shows once.
-    private async Task<(string Sql, List<object> Parameters)> BuildTxnBaseAsync(
-        AppDbContext db, WalletOwnerOption? owner, DateTimeOffset cutoff)
+    private async Task BuildChartsAsync(WalletOwnerOption? owner, DateTimeOffset cutoff)
     {
-        var ps = new List<object>();
-        if (owner?.OwnerId != null)
-        {
-            int oi = ps.Count; ps.Add(owner.OwnerId.Value);
-            int ti = ps.Count; ps.Add(owner.OwnerType!);
-            int ci = ps.Count; ps.Add(cutoff);
-            return ($"SELECT * FROM \"EsiWalletTransactions\" WHERE \"OwnerId\" = {{{oi}}} AND \"OwnerType\" = {{{ti}}} AND \"Date\" >= {{{ci}}}", ps);
-        }
-
-        var (charIds, corpIds) = await GetAllOwnerIdsAsync(db);
-        var conds = new List<string>();
-        if (charIds.Count > 0) conds.Add($"(\"OwnerType\"='character' AND \"OwnerId\" IN ({string.Join(",", charIds)}))");
-        if (corpIds.Count > 0) conds.Add($"(\"OwnerType\"='corporation' AND \"OwnerId\" IN ({string.Join(",", corpIds)}))");
-        string ownerCond = conds.Count > 0 ? "(" + string.Join(" OR ", conds) + ")" : "1=0";
-        int cix = ps.Count; ps.Add(cutoff);
-
-        // Corp row wins over the character copy of the same transaction. The inner query is
-        // named ("d"): PostgreSQL before 16 refuses a subquery in FROM that has no alias.
-        string sql =
-            "SELECT \"TransactionId\",\"OwnerId\",\"OwnerType\",\"Division\",\"Date\",\"ClientId\"," +
-            "\"LocationId\",\"Quantity\",\"TypeId\",\"UnitPrice\",\"IsBuy\",\"IsPersonal\",\"JournalRefId\" " +
-            "FROM (SELECT *, ROW_NUMBER() OVER (PARTITION BY \"TransactionId\" " +
-            "ORDER BY CASE WHEN \"OwnerType\"='corporation' THEN 0 ELSE 1 END) AS rn " +
-            $"FROM \"EsiWalletTransactions\" WHERE {ownerCond} AND \"Date\" >= {{{cix}}}) d WHERE rn = 1";
-        return (sql, ps);
-    }
-
-    private string BuildTxnFilter(List<object> ps)
-    {
-        var parts = new List<string>();
-
-        var itemF = _txnItemFilter.Trim();
-        if (itemF.Length > 0)
-        {
-            // The English name, or the name the grid shows: the types whose name in the interface
-            // language holds the text are added by id, as integer literals.
-            var shownIds = SdeNames.Find(SdeNameKind.Type, itemF);
-            var orShown  = shownIds.Count == 0 ? ""
-                : $" OR x.\"TypeId\" IN ({string.Join(",", shownIds.Select(id => id.ToString(System.Globalization.CultureInfo.InvariantCulture)))})";
-            int i = ps.Count; ps.Add("%" + itemF + "%");
-            parts.Add($"(x.\"TypeId\" IN (SELECT \"TypeId\" FROM \"SdeTypes\" WHERE \"Name\" LIKE {{{i}}}){orShown})");
-        }
-
-        if (_txnDirectionFilter == "Buy")  parts.Add("x.\"IsBuy\" = TRUE");
-        else if (_txnDirectionFilter == "Sell") parts.Add("x.\"IsBuy\" = FALSE");
-
-        var locF = _txnLocationFilter.Trim();
-        if (locF.Length > 0)
-        {
-            // The English name, or the name the grid shows: the NPC stations whose name in the
-            // interface language holds the text are added by id, as integer literals.
-            var shownIds = SdeNames.Find(SdeNameKind.Station, locF);
-            var orShown  = shownIds.Count == 0 ? ""
-                : $" OR x.\"LocationId\" IN ({string.Join(",", shownIds.Select(id => id.ToString(System.Globalization.CultureInfo.InvariantCulture)))})";
-            int i = ps.Count; ps.Add("%" + locF + "%");
-            int j = ps.Count; ps.Add("%" + locF + "%");
-            parts.Add($"(x.\"LocationId\" IN (SELECT \"StationId\" FROM \"SdeStations\" WHERE \"Name\" LIKE {{{i}}} "
-                    + $"UNION SELECT \"StructureId\" FROM \"EsiStructureNames\" WHERE \"Name\" LIKE {{{j}}}){orShown})");
-        }
-
-        var ownerF = _txnOwnerFilter.Trim();
-        if (ownerF.Length > 0)
-        {
-            int i = ps.Count; ps.Add("%" + ownerF + "%");
-            int j = ps.Count; ps.Add("%" + ownerF + "%");
-            parts.Add($"x.\"OwnerId\" IN (SELECT \"Id\" FROM \"Characters\" WHERE \"Name\" LIKE {{{i}}} "
-                    + $"UNION SELECT \"Id\" FROM \"Corporations\" WHERE \"Name\" LIKE {{{j}}})");
-        }
-
-        var divF = _txnDivFilter.Trim();
-        if (divF.Length > 0)
-        {
-            int i = ps.Count; ps.Add("%" + divF + "%");
-            int j = ps.Count; ps.Add("%" + divF + "%");
-            parts.Add($"(x.\"Division\" IN (SELECT \"Division\" FROM \"EsiCorpDivisions\" WHERE \"DivisionType\"='wallet' AND \"Name\" LIKE {{{i}}}) "
-                    + $"OR CAST(x.\"Division\" AS TEXT) LIKE {{{j}}})");
-        }
-
-        return parts.Count > 0 ? string.Join(" AND ", parts) : "1=1";
-    }
-
-    private async Task<Dictionary<(long, int), string>> BuildDivisionMapAsync(
-        AppDbContext db, WalletOwnerOption? owner)
-    {
-        var map = new Dictionary<(long, int), string>();
-        List<CorpDivision> divs;
-        if (owner?.IsCorp == true && owner.OwnerId.HasValue)
-        {
-            divs = await db.EsiCorpDivisions
-                .Where(d => d.CorporationId == owner.OwnerId.Value && d.DivisionType == "wallet")
-                .ToListAsync();
-        }
-        else
-        {
-            var personalIds = await db.Corporations
-                .Where(c => c.IsPersonal).Select(c => (long)c.Id).ToListAsync();
-            divs = personalIds.Count > 0
-                ? await db.EsiCorpDivisions
-                    .Where(d => personalIds.Contains(d.CorporationId) && d.DivisionType == "wallet")
-                    .ToListAsync()
-                : [];
-        }
-        foreach (var d in divs)
-            if (!string.IsNullOrWhiteSpace(d.Name))
-                map[(d.CorporationId, d.Division)] = d.Name;
-        return map;
-    }
-
-    private async Task BuildChartsAsync(AppDbContext db, WalletOwnerOption? owner, DateTimeOffset cutoff)
-    {
-        // One wallet, or all of the player's. Either way ISK moved between the player's own
-        // wallets is left out: a transfer in from an alt is not this character's income any more
-        // than it is the player's — see WalletJournalTotals.
-        List<(string OwnerType, long OwnerId)> chartOwners;
-        if (owner?.OwnerId != null)
-            chartOwners = [(owner.OwnerType!, owner.OwnerId.Value)];
-        else
-        {
-            var charIds = await db.Characters.Select(c => c.Id).ToListAsync();
-            var corpIds = await db.Corporations.Where(c => c.IsPersonal).Select(c => (long)c.Id).ToListAsync();
-            chartOwners = charIds.Select(id => ("character", id))
-                .Concat(corpIds.Select(id => ("corporation", id))).ToList();
-        }
-
-        var byType = await WalletJournalTotals.ByRefTypeAsync(db, chartOwners, cutoff);
+        var byType = await _ledger.TotalsByTypeAsync(KeyOf(owner), cutoff);
 
         // The same categories as the Overview and the Income & Expense tool, each direction on
         // its own side — see WalletCategorizer. This used to be a third copy of that code.
@@ -980,17 +715,13 @@ public class WalletViewModel : ReactiveObject, IDisposable
         ExpenseTotalText = expTotal  > 0 ? IskText.Short(expTotal)  + " ISK" : "";
     }
 
-    private async Task LoadDivisionsAsync(AppDbContext db, WalletOwnerOption owner)
+    /// <summary>Whose wallet a choice is: null for everybody's.</summary>
+    private static (string OwnerType, long OwnerId)? KeyOf(WalletOwnerOption? owner) =>
+        owner is { OwnerId: { } id, OwnerType: { } type } ? (type, id) : null;
+
+    private async Task LoadDivisionsAsync(WalletOwnerOption owner)
     {
-        var corpId = owner.OwnerId!.Value;
-
-        var divNames = await db.EsiCorpDivisions
-            .Where(d => d.CorporationId == corpId && d.DivisionType == "wallet")
-            .ToDictionaryAsync(d => d.Division, d => d.Name);
-
-        var balances = await db.EsiWalletBalances
-            .Where(b => b.OwnerId == corpId && b.OwnerType == "corporation")
-            .ToDictionaryAsync(b => b.Division, b => b.Balance);
+        var (divNames, balances) = await _ledger.DivisionsAsync(owner.OwnerId!.Value);
 
         DivisionRows.Clear();
         for (int i = 1; i <= 7; i++)
@@ -1006,60 +737,4 @@ public class WalletViewModel : ReactiveObject, IDisposable
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
-
-    private static async Task<Dictionary<long, string>> BuildLocationNamesAsync(
-        AppDbContext db, IEnumerable<long> locationIds)
-    {
-        var ids    = locationIds.Distinct().ToList();
-        var result = new Dictionary<long, string>();
-
-        // NPC stations: IDs are 32-bit ints stored as long (60,000,000 – 64,000,000 range)
-        var stationIds = ids.Where(id => id < 100_000_000L).Select(id => (int)id).ToList();
-        if (stationIds.Count > 0)
-        {
-            var stations = await db.SdeStations
-                .Where(s => stationIds.Contains(s.StationId))
-                .ToDictionaryAsync(s => (long)s.StationId, s => s.Name);
-            foreach (var kv in stations) result[kv.Key] = kv.Value;
-        }
-
-        // Player structures: IDs > 1,000,000,000
-        var structureIds = ids.Where(id => id >= 100_000_000L).ToList();
-        if (structureIds.Count > 0)
-        {
-            var structures = await db.EsiStructureNames
-                .Where(s => structureIds.Contains(s.StructureId))
-                .ToDictionaryAsync(s => s.StructureId, s => s.Name);
-            foreach (var kv in structures) result[kv.Key] = kv.Value;
-        }
-
-        return result;
-    }
-
-    private async Task<Dictionary<long, string>> BuildOwnerNamesAsync(
-        AppDbContext db, WalletOwnerOption? owner, IEnumerable<long> ownerIds)
-    {
-        if (owner?.OwnerId != null) return [];
-
-        var ids    = ownerIds.Distinct().ToList();
-        var result = new Dictionary<long, string>();
-
-        var chars = await db.Characters
-            .Where(c => ids.Contains(c.Id))
-            .ToDictionaryAsync(c => c.Id, c => c.Name);
-        foreach (var kv in chars) result[kv.Key] = kv.Value;
-
-        var intIds = ids.Select(id => (int)id).ToList();
-        var corps  = await db.Corporations
-            .Where(c => intIds.Contains(c.Id))
-            .ToDictionaryAsync(c => (long)c.Id, c => c.Name);
-        foreach (var kv in corps) result[kv.Key] = kv.Value;
-
-        return result;
-    }
-
-    private sealed class BalanceSummary
-    {
-        public double Total { get; set; }
-    }
 }

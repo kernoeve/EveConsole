@@ -561,6 +561,14 @@ public static class ServiceRegistration
         services.AddSingleton<MarketSources>();
         services.AddSingleton<InvLevelCollectionTransfer>();
         services.AddSingleton<EveConsole.Services.Fitting.FittingWorkshop>();
+        services.AddSingleton<WalletLedger>();
+        services.AddSingleton<LogHistory>();
+        services.AddSingleton<UsageHistory>();
+        services.AddSingleton<NotificationLog>();
+        services.AddSingleton<MonitorData>();
+        services.AddSingleton<OverviewData>();
+        services.AddSingleton<OwnerAccounts>();
+        services.AddSingleton<CharacterSheet>();
         services.AddSingleton<FittingsService>();
         services.AddSingleton<EntityBrowserService>();
         services.AddSingleton<PlayerActivityService>();

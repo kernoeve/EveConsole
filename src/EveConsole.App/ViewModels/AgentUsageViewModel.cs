@@ -238,7 +238,7 @@ public class AgentUsageViewModel : ReactiveObject
     /// </summary>
     private const int MaxRows = 100_000;
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly UsageHistory _history;
     private readonly AppErrorLogger                  _errors;
 
     /// <summary>Everything read for the current range, kept so re-bucketing needs no query.</summary>
@@ -255,9 +255,9 @@ public class AgentUsageViewModel : ReactiveObject
 
     public GridPager Pager { get; }
 
-    public AgentUsageViewModel(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errors)
+    public AgentUsageViewModel(UsageHistory history, AppErrorLogger errors)
     {
-        _dbFactory = dbFactory;
+        _history = history;
         _errors    = errors;
         _dateFrom  = AppClock.LocalDateTime.Date.AddDays(-29).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
 
@@ -379,10 +379,7 @@ public class AgentUsageViewModel : ReactiveObject
         {
             if (await SyncListedRates(CancellationToken.None) == 0) return;
 
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var rates = await db.ServiceRates.AsNoTracking()
-                                .OrderBy(r => r.Kind).ThenBy(r => r.Provider).ThenBy(r => r.Model)
-                                .ToListAsync();
+            var rates = await _history.RatesAsync();
             _rates = new RateBook(rates);
 
             // ⚠️ Rows being edited are not thrown away for a refresh: the new ones are added
@@ -416,33 +413,8 @@ public class AgentUsageViewModel : ReactiveObject
         StatusText = CommonText.Loading;
         try
         {
-            var parts = new List<string>();
-            var ps    = new List<object>();
-            if (TryDate(_dateFrom, out var from))
-            { int i = ps.Count; ps.Add(from); parts.Add($"\"OccurredAt\" >= {{{i}}}"); }
-            if (TryDate(_dateThru, out var thru))
-            { int i = ps.Count; ps.Add(thru.AddDays(1)); parts.Add($"\"OccurredAt\" < {{{i}}}"); }
-            var where = parts.Count > 0 ? "WHERE " + string.Join(" AND ", parts) : "";
-
-            await using var db = await _dbFactory.CreateDbContextAsync();
-#pragma warning disable EF1002
-            var usage = await db.ServiceUsage.FromSqlRaw(   // NOSONAR - the WHERE holds only placeholders for the date parameters; MaxRows is a constant.
-                    $"SELECT * FROM \"ServiceUsage\" {where} ORDER BY \"OccurredAt\" DESC LIMIT {MaxRows}", ps.ToArray())
-                .AsNoTracking().ToListAsync();
-#pragma warning restore EF1002
-
-            // The turns those rows served, for the detail list's activity column.
-            //
-            // ⚠️ Fetched by the same date range rather than by the ids just read. An id list is
-            // the obvious join and does not scale — a wide range yields tens of thousands of
-            // distinct ids, and both engines turn that into a parameter list that is slow at best
-            // and rejected at worst. The range is one indexed scan and covers the same rows.
-            var turnWhere = where.Replace("\"OccurredAt\"", "\"StartedAt\"");
-#pragma warning disable EF1002
-            var turns = await db.AgentInteractions.FromSqlRaw(   // NOSONAR - the WHERE holds only placeholders for the date parameters; MaxRows is a constant.
-                    $"SELECT * FROM \"AgentInteractions\" {turnWhere} ORDER BY \"StartedAt\" DESC LIMIT {MaxRows}", ps.ToArray())
-                .AsNoTracking().ToListAsync();
-#pragma warning restore EF1002
+            var (usage, turns) = await _history.UsageAsync(
+                TryDate(_dateFrom, out var from) ? from : null, TryDate(_dateThru, out var thru) ? thru.AddDays(1) : null, MaxRows);
 
             // ⚠️ Read on its own, because it is the one query here that can be missing entirely.
             // On PostgreSQL the schema is applied by whichever client holds the worker lease, so a
@@ -453,9 +425,7 @@ public class AgentUsageViewModel : ReactiveObject
             var ratesMissing = "";
             try
             {
-                rates = await db.ServiceRates.AsNoTracking()
-                                .OrderBy(r => r.Kind).ThenBy(r => r.Provider).ThenBy(r => r.Model)
-                                .ToListAsync();
+                rates = await _history.RatesAsync();
             }
             catch (Exception ex)
             {
@@ -653,24 +623,7 @@ public class AgentUsageViewModel : ReactiveObject
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var ids  = dirty.Select(d => d.Row.Id).ToList();
-            var live = await db.ServiceRates.Where(r => ids.Contains(r.Id)).ToListAsync();
-            var byId = live.ToDictionary(r => r.Id);
-
-            foreach (var d in dirty)
-            {
-                if (!byId.TryGetValue(d.Row.Id, out var row)) continue;
-                row.InputPerUnit      = d.Row.InputPerUnit;
-                row.OutputPerUnit     = d.Row.OutputPerUnit;
-                row.CacheReadPerUnit  = d.Row.CacheReadPerUnit;
-                row.CacheWritePerUnit = d.Row.CacheWritePerUnit;
-                row.Notes             = d.Row.Notes;
-                row.UpdatedAt         = AppClock.UtcNow;
-                d.Row.UpdatedAt       = row.UpdatedAt;
-            }
-
-            await db.SaveChangesAsync();
+            await _history.SaveRatesAsync([.. dirty.Select(d => d.Row)]);
             foreach (var d in dirty) d.MarkSaved();
 
             // Costs are derived, so a saved rate has to be re-applied to what is on screen —
