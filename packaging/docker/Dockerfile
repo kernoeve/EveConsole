@@ -15,7 +15,7 @@
 # Ubuntu 24.04. Everything the self-contained tarball does not carry itself: ICU, OpenSSL, zlib.
 # Pinned by digest (the multi-architecture index), so a build gets exactly this image; Dependabot
 # moves the digest when Microsoft republishes 10.0.
-FROM mcr.microsoft.com/dotnet/runtime-deps:10.0@sha256:77715ec065db6f182bcccc57fe46b35d526b81d31c0bb0ff951ade2d2adcd414
+FROM mcr.microsoft.com/dotnet/runtime-deps:10.0@sha256:14ef568e29509363c849d0817d7cce71220d0c8b14d30911546320c956c09329
 
 # "latest", or a release number such as 0.9.17 (no leading v).
 ARG EVECONSOLE_VERSION=latest
