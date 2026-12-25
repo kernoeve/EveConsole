@@ -14,7 +14,7 @@
     <!-- D-Bus, which Avalonia already brings on Linux: named here because client layouts ask
          KDE Plasma and KWin where their panels are drawn (Services/ClientLayouts/KdePanels.cs).
          Managed code only; used at run time on KDE, nowhere else. Kept at Avalonia's version. -->
-    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.1" />
+    <PackageReference Include="Tmds.DBus.Protocol" Version="0.94.2" />
     <PackageReference Include="KokoroSharp.CPU" Version="0.6.7" />
     <PackageReference Include="PiperSharp" Version="1.0.7" />
 
