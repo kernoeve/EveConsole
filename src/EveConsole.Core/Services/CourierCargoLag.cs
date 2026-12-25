@@ -89,7 +89,7 @@ public static class CourierCargoLag
         var cargo = await db.CourierCargo.AsNoTracking().ToListAsync(ct);
         if (cargo.Count == 0) return [];
 
-        var now      = DateTimeOffset.UtcNow;
+        var now      = AppClock.UtcNow;
         var couriers = await CouriersAsync(db, cargo, ct);
         var matched  = Match(cargo, couriers.Values, now, await UnitVolumesAsync(db, cargo, ct));
 
@@ -189,7 +189,7 @@ public static class CourierCargoLag
         var cargo = await db.CourierCargo.ToListAsync(ct);
         if (cargo.All(c => c.ContractId != 0)) return 0;
 
-        var now     = DateTimeOffset.UtcNow;
+        var now     = AppClock.UtcNow;
         var matched = Match(cargo, (await CouriersAsync(db, cargo, ct)).Values, now, await UnitVolumesAsync(db, cargo, ct));
         foreach (var c in cargo.Where(c => c.ContractId == 0))
         {

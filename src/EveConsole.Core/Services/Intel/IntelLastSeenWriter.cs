@@ -111,7 +111,7 @@ public static class IntelLastSeenWriter
         if (valid.Count == 0) return 0;
 
         var gap = stay ?? await NamedLifetimeAsync(db, ct);
-        var written = Format(now ?? DateTimeOffset.UtcNow);
+        var written = Format(now ?? AppClock.UtcNow);
 
         // A pilot named more than once goes in rounds, oldest first: one statement may not touch a
         // key twice on PostgreSQL. The exact same sighting twice is one.

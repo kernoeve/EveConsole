@@ -113,9 +113,9 @@ public sealed partial class LiveIntelService(IntelSnapshotService snapshots, IDb
     public async Task<LiveMapSnapshot> ToMapAsync(IntelSnapshot snapshot, CancellationToken ct = default)
     {
         Func<string, string> hullName = n => n;
-        if (dbFactory is null) return ToMap(snapshot, DateTimeOffset.UtcNow, hullName);
+        if (dbFactory is null) return ToMap(snapshot, AppClock.UtcNow, hullName);
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         var english = snapshot.Systems.Values.SelectMany(s => IntelDisplay.ParseShips(s.Unnamed?.Ships)).Select(s => s.Name).ToList();
         if (english.Count > 0)

@@ -134,7 +134,7 @@ public sealed class SchedulerCalendarViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> ShowDayCommand   { get; }
 
     /// <summary>Today in EVE time, which is what the whole Scheduler runs on.</summary>
-    private static DateTime Today => DateTime.UtcNow.Date;
+    private static DateTime Today => AppClock.UtcDateTime.Date;
 
     private CalendarMode _mode = CalendarMode.Month;
     public CalendarMode Mode
@@ -259,7 +259,7 @@ public sealed class SchedulerCalendarViewModel : ReactiveObject
 
     private void BuildMonth()
     {
-        var now   = DateTime.UtcNow;
+        var now   = AppClock.UtcDateTime;
         var month = new DateTime(Anchor.Year, Anchor.Month, 1);
         var start = StartOfWeek(month);
         var weeks = (int)Math.Ceiling(((month - start).Days + DateTime.DaysInMonth(month.Year, month.Month)) / 7.0);
@@ -298,7 +298,7 @@ public sealed class SchedulerCalendarViewModel : ReactiveObject
 
     private void BuildHours(DateTime start, int days)
     {
-        var now    = DateTime.UtcNow;
+        var now    = AppClock.UtcDateTime;
         var byHour = RunsBetween(now, start, start.AddDays(days))
             .ToLookup(r => r.Run.Date.AddHours(r.Run.Hour));
 

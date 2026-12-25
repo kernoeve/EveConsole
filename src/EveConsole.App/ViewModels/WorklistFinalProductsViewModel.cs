@@ -6,13 +6,12 @@ using System.Linq;
 using System.Reactive;
 using System.Threading;
 using System.Threading.Tasks;
-using EveConsole.Data;
 using EveConsole.Services;
+using EveConsole.Services.Worklist;
 using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using SkiaSharp;
 using Avalonia.Media;
@@ -88,18 +87,13 @@ public class WorklistFinalProductsViewModel : ReactiveObject
     public const string ValuationKey = "worklist.final_products.valuation";
     public const string OverBuildKey = "worklist.final_products.over_build_pct";
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly FinalProductsService  _finalProducts;
     private readonly AppPreferencesService _prefs;
     private readonly AppErrorLogger _errorLogger;
 
     /// <summary>Everything the database said, before a valuation or a date range is applied. Held
     /// so changing either does not go back for figures that have not moved.</summary>
-    private sealed record RawJob(
-        int JobId, int TypeId, string Item, string Source, string Status,
-        int Runs, long Units, DateTime Started, DateTime Completed,
-        double BuildCost, double MarketValue, PrintKind Print = PrintKind.None);
-
-    private List<RawJob> _all = [];
+    private List<FinalProductJob> _all = [];
 
     public ObservableCollection<FinalProductJobVm> Jobs { get; } = [];
 
@@ -209,7 +203,7 @@ public class WorklistFinalProductsViewModel : ReactiveObject
 
     public ReactiveCommand<Unit, Unit> RefreshCommand { get; }
 
-    public WorklistFinalProductsViewModel(IDbContextFactory<AppDbContext> dbFactory,
+    public WorklistFinalProductsViewModel(FinalProductsService finalProducts,
                                           AppPreferencesService prefs,
                                           AppErrorLogger errorLogger)
     {
@@ -218,9 +212,9 @@ public class WorklistFinalProductsViewModel : ReactiveObject
         // set that was on screen two loads ago. Only a weak reference is kept.
         ChartPaint.TrackAxesOf(this);
 
-        _dbFactory   = dbFactory;
-        _prefs       = prefs;
-        _errorLogger = errorLogger;
+        _finalProducts = finalProducts;
+        _prefs         = prefs;
+        _errorLogger   = errorLogger;
 
         // ⚠️ Weekly, not Daily. Jobs land in ones and twos, so a daily chart is mostly gaps with
         // the occasional spike — true, and unreadable as a trend. A week is the smallest bucket
@@ -240,7 +234,7 @@ public class WorklistFinalProductsViewModel : ReactiveObject
 
         // A year back, so the charts open on something worth looking at. Blank "thru" because the
         // interesting end of this list is the jobs that have not finished yet.
-        _from = DateTime.UtcNow.Date.AddYears(-1).ToString("yyyy-MM-dd");
+        _from = AppClock.UtcDateTime.Date.AddYears(-1).ToString("yyyy-MM-dd");
 
         RefreshCommand = ReactiveCommand.CreateFromTask(LoadAsync);
     }
@@ -252,7 +246,7 @@ public class WorklistFinalProductsViewModel : ReactiveObject
 
         try
         {
-            _all = await Task.Run(() => GatherAsync(ct), ct);
+            _all = await Task.Run(() => _finalProducts.JobsAsync(ct), ct);
 
             // Apply names each row's item in the interface language; wait for the names once, so
             // a tab opened right after start does not show them in English.
@@ -268,146 +262,10 @@ public class WorklistFinalProductsViewModel : ReactiveObject
         finally { IsLoading = false; }
     }
 
-    private async Task<List<RawJob>> GatherAsync(CancellationToken ct)
-    {
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-
-        // ── What counts as a final product ────────────────────────────────────
-        var finalGroups = await db.WorklistInvRules.AsNoTracking()
-            .Where(r => r.Enabled && r.IsFinalProduct)
-            .Select(r => r.GroupId)
-            .Distinct()
-            .ToListAsync(ct);
-
-        var finalTypes = finalGroups.Count == 0
-            ? []
-            : await db.InvLevelItems.AsNoTracking()
-                .Where(i => finalGroups.Contains(i.GroupId))
-                .Select(i => i.TypeId)
-                .Distinct()
-                .ToListAsync(ct);
-
-        var orderTypes = await db.TrackedOrders.AsNoTracking()
-            .Select(o => o.TypeId)
-            .Distinct()
-            .ToListAsync(ct);
-
-        var finalSet = finalTypes.ToHashSet();
-        var orderSet = orderTypes.ToHashSet();
-
-        var typeIds = finalSet.Union(orderSet).ToList();
-        if (typeIds.Count == 0) return [];
-
-        // ── The jobs ──────────────────────────────────────────────────────────
-        // Cancelled jobs produced nothing and cost nothing worth reporting; everything else,
-        // finished or still running, belongs on the record.
-        var jobs = await db.EsiIndustryJobs.AsNoTracking()
-            .Where(j => j.ProductTypeId != null
-                     && typeIds.Contains(j.ProductTypeId!.Value)
-                     && j.Status != "cancelled")
-            .Select(j => new
-            {
-                j.JobId, j.ProductTypeId, j.Runs, j.Status, j.ActivityId,
-                j.StartDate, j.EndDate, j.CompletedDate,
-            })
-            .ToListAsync(ct);
-
-        if (jobs.Count == 0) return [];
-
-        var names = await db.SdeTypes.AsNoTracking()
-            .Where(t => typeIds.Contains(t.TypeId))
-            .ToDictionaryAsync(t => t.TypeId, t => t.Name, ct);
-
-        // A run is not a unit. Reactions especially produce in batches, and pricing a job by its
-        // run count would understate every one of them.
-        var perRun = await db.SdeBlueprintProducts.AsNoTracking()
-            .Where(p => typeIds.Contains(p.ProductTypeId)
-                     && (p.Activity == "manufacturing" || p.Activity == "reaction"))
-            .GroupBy(p => p.ProductTypeId)
-            .Select(g => new { TypeId = g.Key, Qty = g.Max(x => x.Quantity) })
-            .ToDictionaryAsync(x => x.TypeId, x => Math.Max(1, x.Qty), ct);
-
-        // ── Prices, by day ────────────────────────────────────────────────────
-        // ⚠️ Only the type filter goes into SQL. Date is stored as text and the as-of rule is a
-        // walk rather than a comparison, so the series come back whole and are searched here.
-        var snaps = await db.TypePriceSnapshots.AsNoTracking()
-            .Where(s => typeIds.Contains(s.TypeId))
-            .Select(s => new { s.TypeId, s.Date, s.MarketValue, s.BuildCost })
-            .ToListAsync(ct);
-
-        var buildBy = snaps
-            .Where(s => s.BuildCost != null)
-            .GroupBy(s => s.TypeId)
-            .ToDictionary(g => g.Key, g => g
-                .Select(s => (s.Date, Value: s.BuildCost!.Value))
-                .OrderBy(s => s.Date, StringComparer.Ordinal)
-                .ToList());
-
-        var marketBy = snaps
-            .Where(s => s.MarketValue != null)
-            .GroupBy(s => s.TypeId)
-            .ToDictionary(g => g.Key, g => g
-                .Select(s => (s.Date, Value: s.MarketValue!.Value))
-                .OrderBy(s => s.Date, StringComparer.Ordinal)
-                .ToList());
-
-        var today = DateTime.UtcNow.Date;
-        var list  = new List<RawJob>(jobs.Count);
-
-        foreach (var j in jobs)
-        {
-            ct.ThrowIfCancellationRequested();
-
-            var typeId = j.ProductTypeId!.Value;
-
-            // Finished when it says so, otherwise when it is due. A running job's figures are as
-            // good as today's prices.
-            var completed = (j.CompletedDate ?? j.EndDate).UtcDateTime.Date;
-
-            // ⚠️ The same rule the Sales Tracker uses: the day itself, else the next day carrying
-            // a figure, else the last one before it. A price file with a gap on the day a job
-            // landed is normal, and looking only backwards reports nothing at all on a database
-            // whose snapshots all postdate the job.
-            var asOf  = (completed > today ? today : completed).ToString("yyyy-MM-dd");
-            var units = (long)j.Runs * perRun.GetValueOrDefault(typeId, 1);
-
-            var unitBuild  = buildBy.TryGetValue(typeId, out var bs)
-                           ? TypePriceHistoryService.ValueAsOf(bs, asOf) : null;
-            var unitMarket = marketBy.TryGetValue(typeId, out var ms)
-                           ? TypePriceHistoryService.ValueAsOf(ms, asOf) : null;
-
-            list.Add(new RawJob(
-                j.JobId, typeId,
-                names.GetValueOrDefault(typeId, string.Format(WorklistText.TypeWithId, typeId)),
-
-                // Which list put it here. An item on both is a final product that also happens to
-                // have been ordered, and saying so is more use than picking one.
-                finalSet.Contains(typeId) && orderSet.Contains(typeId) ? WorklistText.SourceFinalAndOrdered
-              : finalSet.Contains(typeId)                              ? WorklistText.SourceFinalProduct
-              :                                                          WorklistText.SourceOrdered,
-
-                j.Status.Length > 0 ? char.ToUpper(j.Status[0]) + j.Status[1..] : j.Status,
-                j.Runs, units,
-                j.StartDate.UtcDateTime.Date, completed,
-                (unitBuild  ?? 0) * units,
-                (unitMarket ?? 0) * units,
-                // A final product that is itself a blueprint: copying and invention make copies,
-                // research works on the original. See PrintLabel.
-                j.ActivityId switch
-                {
-                    5 or 8 => PrintKind.Copy,
-                    3 or 4 => PrintKind.Original,
-                    _      => PrintKind.None,
-                }));
-        }
-
-        return list;
-    }
-
     /// <summary>Applies the valuation and date range, re-sorts, and rebuilds both charts.</summary>
     private void Apply()
     {
-        IEnumerable<RawJob> q = _all;
+        IEnumerable<FinalProductJob> q = _all;
 
         if (TryDate(From, out var from)) q = q.Where(r => r.Completed >= from);
         if (TryDate(Thru, out var thru)) q = q.Where(r => r.Completed <= thru);
@@ -420,9 +278,13 @@ public class WorklistFinalProductsViewModel : ReactiveObject
                 JobId     = r.JobId,
                 TypeId    = r.TypeId,
                 // Only ever shown; the raw row keeps the English.
-                Item      = PrintLabel.Name(r.TypeId, r.Item, r.Print),
-                Source    = r.Source,
-                Status    = r.Status,
+                Item      = PrintLabel.Name(r.TypeId, r.Item ?? string.Format(WorklistText.TypeWithId, r.TypeId), r.Print),
+                // Which list put it here. An item on both is a final product that also happens to
+                // have been ordered, and saying so is more use than picking one.
+                Source    = r is { IsFinalProduct: true, IsOrdered: true } ? WorklistText.SourceFinalAndOrdered
+                          : r.IsFinalProduct                               ? WorklistText.SourceFinalProduct
+                          :                                                  WorklistText.SourceOrdered,
+                Status    = r.Status.Length > 0 ? char.ToUpper(r.Status[0]) + r.Status[1..] : r.Status,
                 Runs      = r.Runs,
                 Units     = r.Units,
                 Started   = r.Started,

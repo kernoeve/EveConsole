@@ -109,7 +109,7 @@ public class WebStoreSyncService(
                 {
                     errorLogger.Log(nameof(WebStoreSyncService), "cycle", ex);
                     wait = NoneOpen;
-                    NextRunAt = DateTimeOffset.UtcNow + wait;
+                    NextRunAt = AppClock.UtcNow + wait;
                 }
                 try { await _wake.WaitAsync(wait, ct); }
                 catch (OperationCanceledException) { return; }
@@ -159,12 +159,12 @@ public class WebStoreSyncService(
             if (stores.Count == 0)
             {
                 StatusText = SalesText.WebSyncNoneOpen;
-                NextRunAt  = DateTimeOffset.UtcNow + NoneOpen;
+                NextRunAt  = AppClock.UtcNow + NoneOpen;
                 _due.Clear();
                 return;
             }
 
-            var now = DateTimeOffset.UtcNow;
+            var now = AppClock.UtcNow;
             var synced = 0; var sessions = 0; var booked = 0; var problems = 0;
             foreach (var (id, minutes) in stores)
             {
@@ -172,7 +172,7 @@ public class WebStoreSyncService(
                 if (!every && _due.TryGetValue(id, out var due) && due > now) continue;
 
                 var result = await SyncOneAsync(id, ct);
-                _due[id]  = DateTimeOffset.UtcNow + Interval(minutes);
+                _due[id]  = AppClock.UtcNow + Interval(minutes);
                 synced++;
                 sessions += result.Sessions;
                 booked   += result.Booked;
@@ -184,7 +184,7 @@ public class WebStoreSyncService(
             NextRunAt = stores.Min(s => _due.TryGetValue(s.Id, out var d) ? d : now);
 
             if (synced == 0) return;
-            LastRunAt  = DateTimeOffset.UtcNow;
+            LastRunAt  = AppClock.UtcNow;
             StatusText = problems > 0
                 ? string.Format(SalesText.WebSyncUnreachable, synced, problems)
                 : booked > 0
@@ -203,7 +203,7 @@ public class WebStoreSyncService(
     private TimeSpan UntilNextDue()
     {
         if (NextRunAt is not { } next) return NoneOpen;
-        var wait = next - DateTimeOffset.UtcNow;
+        var wait = next - AppClock.UtcNow;
         return wait < TimeSpan.FromSeconds(1) ? TimeSpan.FromSeconds(1) : wait;
     }
 
@@ -324,7 +324,7 @@ public class WebStoreSyncService(
         }
 
         store.WebSiteVersion = response.SiteVersion;
-        store.WebLastSyncAt  = DateTimeOffset.UtcNow;
+        store.WebLastSyncAt  = AppClock.UtcNow;
         store.WebLastError   = "";
         await db.SaveChangesAsync(ct);
 
@@ -360,7 +360,7 @@ public class WebStoreSyncService(
                 BuyerId    = ev.Buyer.Id,
                 BuyerName  = ev.Buyer.Name,
                 Payload    = JsonSerializer.Serialize(ev, WebStoreProtocol.Json),
-                ReceivedAt = DateTimeOffset.UtcNow,
+                ReceivedAt = AppClock.UtcNow,
             };
 
             try
@@ -425,7 +425,7 @@ public class WebStoreSyncService(
         // before tabs, which shows that one only.
         var listings  = await catalogues.BuildListingsAsync(store, ct);
         var catalogue = listings.FirstOrDefault(l => l.Side == StorePosting.Sell)?.Catalogue
-                     ?? new CatalogueDto { AsOf = DateTimeOffset.UtcNow };
+                     ?? new CatalogueDto { AsOf = AppClock.UtcNow };
 
         var allowed = store.SenderPolicy == "Anyone"
             ? []
@@ -499,7 +499,7 @@ public class WebStoreSyncService(
         var removed = ledger.Keys.Where(id => !current.ContainsKey(id)).OrderBy(id => id).Take(OrdersPerPage).ToList();
 
         // Web orders that never became orders: the buyer is told why they are waiting.
-        var since = DateTimeOffset.UtcNow.AddDays(-30);
+        var since = AppClock.UtcNow.AddDays(-30);
         var held = (await db.StoreWebEvents.AsNoTracking()
                 .Where(e => e.StoreId == store.Id && e.Kind == "order" && e.WebOrderId != ""
                          && (e.Outcome == "review" || e.Outcome == "rejected" || e.Outcome == "error"))
@@ -619,7 +619,7 @@ public class WebStoreSyncService(
     private async Task<(SyncResponse? Response, string? Error)> PostAsync(Store store, SyncRequest request, CancellationToken ct)
     {
         var body = JsonSerializer.SerializeToUtf8Bytes(request, WebStoreProtocol.Json);
-        var now  = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var now  = AppClock.UtcNow.ToUnixTimeSeconds();
 
         if (!Uri.TryCreate(store.WebUrl.TrimEnd('/') + WebStoreProtocol.SyncPath, UriKind.Absolute, out var uri)
             || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
@@ -712,7 +712,7 @@ public class WebStoreSyncService(
         if (!Uri.TryCreate(store.WebUrl.TrimEnd('/') + path, UriKind.Absolute, out var uri)
             || (uri.Scheme != Uri.UriSchemeHttps && uri.Scheme != Uri.UriSchemeHttp))
             return (0, [], CallFailure.BadAddress, "");
-        var now = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var now = AppClock.UtcNow.ToUnixTimeSeconds();
         try
         {
             using var content = new ByteArrayContent(body);
@@ -895,7 +895,7 @@ public class WebStoreSyncService(
         }
 
         var reference = await OrderReference.NewAsync(db, ct);
-        var now       = DateTimeOffset.UtcNow;
+        var now       = AppClock.UtcNow;
 
         // An offer's contract comes from the seller: nobody is named unless the site said so.
         var toId   = ev.ContractTo?.Id   is > 0 and var id ? id : buying ? 0 : ev.Buyer.Id;
@@ -1029,7 +1029,7 @@ public class WebStoreSyncService(
         foreach (var o in open)
         {
             o.Status        = "canceled";
-            o.CompletedOn   = DateTimeOffset.UtcNow.ToString("yyyy-MM-dd");
+            o.CompletedOn   = AppClock.UtcNow.ToString("yyyy-MM-dd");
             o.NotifiedState = StoreMailService.StateOf(o);
         }
         await db.SaveChangesAsync(ct);

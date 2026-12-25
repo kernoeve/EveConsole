@@ -186,7 +186,7 @@ public sealed class ZkillboardBackfillService(
             var (charIds, corpIds) = await ZkillboardKillImportService.GetTrackedIdsAsync(db, ct);
             var known = await ZkillboardKillImportService.KnownIds.LoadAsync(db, ct);
 
-            var today     = DateOnly.FromDateTime(DateTime.UtcNow);
+            var today     = DateOnly.FromDateTime(AppClock.UtcDateTime);
             var startDate = today.AddDays(-days);
             var imported  = 0;
 
@@ -235,7 +235,7 @@ public sealed class ZkillboardBackfillService(
     {
         if (!settings.Enabled || IsImporting) return;
 
-        var today    = DateOnly.FromDateTime(DateTime.UtcNow);
+        var today    = DateOnly.FromDateTime(AppClock.UtcDateTime);
         var lastFull = settings.LastFullDay;
 
         // First run ever — nothing to catch up on; seed the watermark to yesterday so
@@ -330,7 +330,7 @@ public sealed class ZkillboardBackfillService(
 
         // The kills newly stored since the last save, for last seen: only the recent ones, since
         // history feeds it for its last week only (see IntelLastSeenFeed), and most days are older.
-        var recent = DateTimeOffset.UtcNow - Intel.IntelLastSeenFeed.KillHistory;
+        var recent = AppClock.UtcNow - Intel.IntelLastSeenFeed.KillHistory;
         var added  = new List<EsiKillMailFull>();
 
         var dump = unfiltered

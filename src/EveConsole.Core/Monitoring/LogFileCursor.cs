@@ -74,8 +74,8 @@ public static class LogFileCursor
     private static IEnumerable<string> DateStamps()
     {
         var stamps = new HashSet<string>(StringComparer.Ordinal);
-        var utc    = DateTime.UtcNow;
-        var local  = DateTime.Now;
+        var utc    = AppClock.UtcDateTime;
+        var local  = AppClock.LocalDateTime;
 
         for (var back = 0; back <= 1; back++)
         {

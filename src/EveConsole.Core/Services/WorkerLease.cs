@@ -171,7 +171,7 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
     /// </summary>
     private async Task EndDeadSessionsAsync(CancellationToken ct)
     {
-        _lastSweepUtc = DateTimeOffset.UtcNow;
+        _lastSweepUtc = AppClock.UtcNow;
         try
         {
             var cs = AppConfig.GetPostgresConnection();
@@ -355,7 +355,7 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
                 else
                 {
                     // A holder that died is ended by those waiting for it, at the holder's pace.
-                    if (DateTimeOffset.UtcNow - _lastSweepUtc >= Tick) await EndDeadSessionsAsync(ct);
+                    if (AppClock.UtcNow - _lastSweepUtc >= Tick) await EndDeadSessionsAsync(ct);
                     await ContendAsync(ct);
                 }
             }
@@ -393,7 +393,7 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
         {
             await using var cmd = _lock!.CreateCommand();
             cmd.CommandText = """UPDATE "BackgroundWorkerStatus" SET "HeartbeatUtc" = @n WHERE "Id" = 1""";
-            cmd.Parameters.AddWithValue("n", DateTimeOffset.UtcNow);
+            cmd.Parameters.AddWithValue("n", AppClock.UtcNow);
 
             // No row to beat on: the lease was taken on an empty database, before the table
             // existed (see ContendAsync). Recorded now, whole.
@@ -509,7 +509,7 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
         // The lock is ours. Say who we are before claiming to be anyone.
         try
         {
-            _takenUtc = DateTimeOffset.UtcNow;
+            _takenUtc = AppClock.UtcNow;
             await ClaimAsync(ct);
         }
         catch (OperationCanceledException) { throw; }
@@ -652,5 +652,5 @@ public sealed class WorkerLease(AppErrorLogger errorLogger)
     /// nothing here, because this only decides whether to warn about its version.</para>
     /// </summary>
     public static bool IsLive(BackgroundWorkerStatus s) =>
-        DateTimeOffset.UtcNow - s.HeartbeatUtc < Tick * 3;
+        AppClock.UtcNow - s.HeartbeatUtc < Tick * 3;
 }

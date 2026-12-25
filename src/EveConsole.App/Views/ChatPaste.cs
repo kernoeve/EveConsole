@@ -43,7 +43,7 @@ internal static class ChatPaste
                     using var png = new MemoryStream();
                     bitmap.Save(png);
                     png.Position = 0;
-                    var name = $"Pasted picture {DateTime.Now:yyyy-MM-dd HHmmss}.png";
+                    var name = $"Pasted picture {AppClock.LocalDateTime:yyyy-MM-dd HHmmss}.png";
                     await send(png, name, png.Length);
                     return;
                 }

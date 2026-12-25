@@ -809,13 +809,13 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
     /// on an hour-old order book without knowing it.</summary>
     public string DataAgeText => _item.DataAsOf is { } d ? string.Format(WorklistText.DataAge, Ago(d)) : "";
 
-    public string SnoozeText => _item.SnoozedUntil is { } s && s > DateTimeOffset.UtcNow
+    public string SnoozeText => _item.SnoozedUntil is { } s && s > AppClock.UtcNow
         ? string.Format(WorklistText.SnoozedUntil, s.ToLocalTime())
         : "";
 
     private static string Ago(DateTimeOffset t)
     {
-        var d = DateTimeOffset.UtcNow - t;
+        var d = AppClock.UtcNow - t;
         if (d.TotalMinutes <  1) return WorklistText.AgoJustNow;
         if (d.TotalHours   <  1) return string.Format(WorklistText.AgoMinutes, (int)d.TotalMinutes);
         if (d.TotalDays    <  1) return string.Format(WorklistText.AgoHours, (int)d.TotalHours);
@@ -1886,10 +1886,13 @@ public class WorklistViewModel : ReactiveObject, IDisposable
         CorpAltsVm.Life.Dispose();
         IndustryVm.Life.Dispose();
         HaulingVm.Life.Dispose();
+        _life.Dispose();
         GC.SuppressFinalize(this);
     }
 
+    private readonly ToolLife _life = new();
     private readonly WorklistService   _service;
+    private readonly GameData          _gameData;
     private readonly BottleneckService     _bottlenecks;
     private readonly ItemContentionService _itemContention;
     private readonly HaulPressureService   _haulPressure;
@@ -2286,11 +2289,13 @@ public class WorklistViewModel : ReactiveObject, IDisposable
                              WorklistStationLevelsViewModel stationLevels,
                              WorklistFinalProductsViewModel finalProducts,
                              WorklistHaulingViewModel hauling,
+                             WorklistRules levelRules, OwnerDirectory owners, GameData gameData,
                              BottleneckService bottlenecks,
                              ItemContentionService itemContention,
                              HaulPressureService   haulPressure)
     {
         _service        = service;
+        _gameData       = gameData;
         _bottlenecks    = bottlenecks;
         _itemContention = itemContention;
         _haulPressure   = haulPressure;
@@ -2347,13 +2352,13 @@ public class WorklistViewModel : ReactiveObject, IDisposable
         StationLevelsVm = stationLevels;
         FinalProductsVm = finalProducts;
         StationLevelsVm.LevelsChanged = RefreshAsync;
-        CharacterLevelsVm = new WorklistCharacterLevelsViewModel(service.DbFactory, service.Settings, stationLevels.LocationPopulator)
+        CharacterLevelsVm = new WorklistCharacterLevelsViewModel(levelRules, owners, service.Settings, stationLevels.LocationPopulator)
         {
             LevelsChanged = RefreshAsync,
         };
         HaulingVm = hauling;
         HaulingVm.HaulingChanged = RefreshAsync;
-        StructuresVm = new WorklistStructuresViewModel(service.DbFactory, service.Settings)
+        StructuresVm = new WorklistStructuresViewModel(owners, service.Settings)
         {
             StructuresChanged = RefreshAsync,
         };
@@ -2367,15 +2372,27 @@ public class WorklistViewModel : ReactiveObject, IDisposable
         ClearFiltersCommand = ReactiveCommand.Create(ClearFilters);
         SnoozeCommand  = ReactiveCommand.CreateFromTask<string>(async key =>
         {
-            await _service.SnoozeAsync(key, DateTimeOffset.UtcNow.AddHours(SnoozeHours));
+            await _service.SnoozeAsync(key, AppClock.UtcNow.AddHours(SnoozeHours));
             await RefreshAsync();
         });
+
+        // The group and park pickers here load once, so without these a new group or park is missing until a restart,
+        // and a renamed one keeps its old name: a rule would seem to point at a group that no longer exists.
+        _life.OnChanged(DataArea.InventoryLevels, () => _ = ReloadGroupsAsync());
+        _life.OnChanged(DataArea.IndyParks, () => _ = IndustryVm.ReloadParksAsync());
 
         BuildToggles();
         // Built once the app has started, not now: this runs while the app builds its tools, and a
         // first build started here ran the whole time the main window waited for the Overview,
         // slowing every query it made. Never built, the list is stale, so this does build it.
         _ = RefreshIfStaleAsync(TimeSpan.FromMinutes(5));
+    }
+
+    private async Task ReloadGroupsAsync()
+    {
+        await RulesVm.LoadAsync();
+        await StationLevelsVm.LoadAsync();
+        await CharacterLevelsVm.LoadAsync();
     }
 
     /// <summary>
@@ -2533,7 +2550,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
     {
         lock (_refreshGate)
             if (_refreshRunning is { IsCompleted: false } running) return running;
-        if (_lastRefreshUtc is { } last && (!AutoRefresh || DateTimeOffset.UtcNow - last < maxAge))
+        if (_lastRefreshUtc is { } last && (!AutoRefresh || AppClock.UtcNow - last < maxAge))
             return Task.CompletedTask;
         return AppStartup.IsSettled ? StartRefresh(again: false) : AfterStartupAsync();
 
@@ -2715,7 +2732,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
         if (!stopRow.IsCourierTick || stopRow.Stop is not { } stop || stopRow.Marked) return null;
         var item = stopRow.Item;
         return new ContractedCargoVm(
-            _service.DbFactory,
+            _gameData,
             string.Format(WorklistText.ContractedRoute, item.LocationName, item.DestinationName),
             _service.Settings.HaulLaneFor(item.Lane).ContractM3,
             stop.DropOff.Where(l => l.Quantity > 0).Select(l => (l.TypeId, SdeNames.Type(l.TypeId, l.TypeName), l.Quantity)));
@@ -3269,9 +3286,9 @@ public class WorklistViewModel : ReactiveObject, IDisposable
                 // ⚠️ Built, before the rows change: what watches them asks whether the list has been
                 // built yet. The other way round, a Worklist control on a character with nothing
                 // ready stayed on "Loading the worklist…", its last change having said "not built".
-                _lastRefreshUtc = DateTimeOffset.UtcNow;
+                _lastRefreshUtc = AppClock.UtcNow;
                 PoolRows.ResetTo(pool.Where(r => r.IsReady && !r.IsSnoozed));
-                RefreshedText   = string.Format(WorklistText.RefreshedAt, DateTime.Now);
+                RefreshedText   = string.Format(WorklistText.RefreshedAt, AppClock.LocalDateTime);
 
                 RebuildFilterOptions();
                 ApplyFilters();

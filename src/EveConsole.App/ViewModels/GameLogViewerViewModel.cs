@@ -4,7 +4,6 @@ using System.Reactive;
 using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -99,7 +98,7 @@ public class GameLogViewerViewModel : ReactiveObject
     private static readonly Choice<string> AllTypes = new(AllKinds, DataText.GameLogAllTypes);
     private const int RowLimit   = 5000;
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly LogHistory                      _history;
     private readonly AppErrorLogger                  _errorLogger;
     private bool _isLoading;
     private bool _reloadWanted;
@@ -107,13 +106,13 @@ public class GameLogViewerViewModel : ReactiveObject
     public ObservableCollection<GameLogRowVm>   Rows  { get; } = [];
     public ObservableCollection<Choice<string>> Kinds { get; } = [];
 
-    public GameLogViewerViewModel(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
+    public GameLogViewerViewModel(LogHistory history, AppErrorLogger errorLogger)
     {
-        _dbFactory   = dbFactory;
+        _history     = history;
         _errorLogger = errorLogger;
 
         // Default window is the last 90 days.
-        _dateFrom     = DateTime.Now.AddDays(-90).ToString("yyyy-MM-dd");
+        _dateFrom     = AppClock.LocalDateTime.AddDays(-90).ToString("yyyy-MM-dd");
         _selectedKind = AllKinds;
         Kinds.Add(AllTypes);
 
@@ -183,18 +182,8 @@ public class GameLogViewerViewModel : ReactiveObject
             var fromIso = LogViewerDates.ToIso(_dateFrom);
             var thruIso = LogViewerDates.ToIso(_dateThru);
 
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            // OccurredAt is an ISO-8601 string precisely so this comparison translates
-            // to SQL — a DateTimeOffset column could not be filtered here at all.
-            var q = db.GameLogEvents.AsNoTracking().AsQueryable();
-#pragma warning disable CA1309 // In the database: EF Core translates only the two-argument string.Compare.
-            if (fromIso is not null) q = q.Where(e => string.Compare(e.OccurredAt, fromIso) >= 0);
-            if (thruIso is not null) q = q.Where(e => string.Compare(e.OccurredAt, thruIso) < 0);
-#pragma warning restore CA1309
-
             // Type list reflects what's actually in the chosen window.
-            var kinds = await q.Select(e => e.Kind).Distinct().OrderBy(k => k).ToListAsync();
+            var kinds = await _history.GameLogKindsAsync(fromIso, thruIso);
 
             Kinds.Clear();
             Kinds.Add(AllTypes);
@@ -204,20 +193,8 @@ public class GameLogViewerViewModel : ReactiveObject
                 _selectedKind = AllKinds;
             this.RaisePropertyChanged(nameof(SelectedKind));
 
-            var kind = _selectedKind;
-            if (kind != AllKinds)
-                q = q.Where(e => e.Kind == kind);
-
-            if (!string.IsNullOrWhiteSpace(_search))
-            {
-                var s = _search.Trim();
-                q = q.Where(e => (e.RawText != null    && EF.Functions.Like(e.RawText,    $"%{s}%"))
-                              || (e.SourceName != null && EF.Functions.Like(e.SourceName, $"%{s}%"))
-                              || (e.TargetName != null && EF.Functions.Like(e.TargetName, $"%{s}%"))
-                              || (e.CharacterName != null && EF.Functions.Like(e.CharacterName, $"%{s}%")));
-            }
-
-            var list = await q.OrderByDescending(e => e.OccurredAt).Take(RowLimit).ToListAsync();
+            var list = await _history.GameLogAsync(
+                fromIso, thruIso, _selectedKind == AllKinds ? null : _selectedKind, _search, RowLimit);
 
             Rows.Clear();
             foreach (var e in list) Rows.Add(new GameLogRowVm(e));

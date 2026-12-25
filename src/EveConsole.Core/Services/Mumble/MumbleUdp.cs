@@ -347,8 +347,8 @@ public sealed class MumbleUdpChannel : IDisposable
     private readonly Action _onSilent;
     private readonly CancellationTokenSource _stop = new(); // NOSONAR - the send and receive loops read its Token until they see it cancelled; disposed, that read would throw
     private long _lastAnswerTicks;
-    private long _lastGoodTicks = DateTime.UtcNow.Ticks;
-    private long _lastResyncTicks = DateTime.UtcNow.Ticks;
+    private long _lastGoodTicks = AppClock.UtcDateTime.Ticks;
+    private long _lastResyncTicks = AppClock.UtcDateTime.Ticks;
 
     private MumbleUdpChannel(UdpClient socket, MumbleCrypt crypt, Func<byte[], Task> deliver, Action askForResync, Action onSilent)
     {
@@ -360,7 +360,7 @@ public sealed class MumbleUdpChannel : IDisposable
     }
 
     /// <summary>Whether the server has answered here lately, so voice can go this way.</summary>
-    public bool IsWorking => DateTime.UtcNow.Ticks - Interlocked.Read(ref _lastAnswerTicks) < Silence.Ticks;
+    public bool IsWorking => AppClock.UtcDateTime.Ticks - Interlocked.Read(ref _lastAnswerTicks) < Silence.Ticks;
 
     /// <summary>Opens the socket and starts asking. Null if this machine cannot: TCP carries on regardless.</summary>
     public static async Task<MumbleUdpChannel?> OpenAsync(string host, int port, MumbleCrypt crypt, Func<byte[], Task> deliver, Action askForResync, Action onSilent, CancellationToken ct)
@@ -404,7 +404,7 @@ public sealed class MumbleUdpChannel : IDisposable
                 using (var to = new MemoryStream(12))
                 {
                     to.WriteByte(PingType << 5);
-                    MumbleVarint.Write(to, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+                    MumbleVarint.Write(to, AppClock.UtcNow.ToUnixTimeMilliseconds());
                     if (_crypt.Encrypt(to.ToArray()) is { } packet) await _socket.SendAsync(packet, _stop.Token);
                 }
 
@@ -437,7 +437,7 @@ public sealed class MumbleUdpChannel : IDisposable
             if (packet.Length > MaxDatagram) continue;
 
             var plain = _crypt.Decrypt(packet);
-            var now   = DateTime.UtcNow.Ticks;
+            var now   = AppClock.UtcDateTime.Ticks;
 
             if (plain is null)
             {

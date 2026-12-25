@@ -63,7 +63,7 @@ public sealed class PanelIntelVm : ReactiveObject, IDisposable
     public string RangeText => string.Format(CultureInfo.CurrentCulture, IntelText.RangeShort, Range);
 
     /// <summary>The clock rows are aged by; a check sets its own.</summary>
-    public Func<DateTimeOffset> Clock { get; set; } = () => DateTimeOffset.UtcNow;
+    public Func<DateTimeOffset> Clock { get; set; } = () => AppClock.UtcNow;
 
     public IntelRowActions Actions { get; set; } = IntelRowActions.None;
 

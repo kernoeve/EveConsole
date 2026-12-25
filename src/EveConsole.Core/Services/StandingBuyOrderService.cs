@@ -123,7 +123,7 @@ public class StandingBuyOrderService(IDbContextFactory<AppDbContext> dbFactory,
             o => o.TypeId == order.TypeId && o.LocationId == order.LocationId, ct);
         if (clash) return false;
 
-        order.CreatedAt = DateTimeOffset.UtcNow;
+        order.CreatedAt = AppClock.UtcNow;
         db.StandingBuyOrders.Add(order);
         await db.SaveChangesAsync(ct);
         return true;
@@ -340,7 +340,7 @@ public class StandingBuyOrderService(IDbContextFactory<AppDbContext> dbFactory,
 
             // Expiry. Where several orders back one declaration, the earliest is what
             // matters — it is the one that lapses first and leaves a gap.
-            var now = DateTimeOffset.UtcNow;
+            var now = AppClock.UtcNow;
             var soonest = matches
                 .Select(m => new
                 {

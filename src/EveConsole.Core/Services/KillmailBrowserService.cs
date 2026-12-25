@@ -372,11 +372,11 @@ public class KillmailBrowserService(
     {
         if (ZkbType(kind) is not { } type || entityId <= 0) return new ZkillboardApiClient.EntityStats(null, null);
 
-        if (_statsCache.TryGetValue((type, entityId), out var hit) && DateTimeOffset.UtcNow - hit.At < StatsKeep)
+        if (_statsCache.TryGetValue((type, entityId), out var hit) && AppClock.UtcNow - hit.At < StatsKeep)
             return hit.Stats;
 
         var stats = await zkb.GetEntityStatsAsync(type, entityId, ct);
-        if (stats.Problem is null) _statsCache[(type, entityId)] = (DateTimeOffset.UtcNow, stats);
+        if (stats.Problem is null) _statsCache[(type, entityId)] = (AppClock.UtcNow, stats);
         return stats;
     }
 

@@ -9,7 +9,6 @@ using EveConsole.Models;
 using EveConsole.Monitoring;
 using EveConsole.Services;
 using EveConsole.Services.Jabber;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI;
 using Avalonia.Media;
@@ -127,7 +126,7 @@ public class ScheduleRowVm
         get
         {
             if (!NextCallAt.HasValue) return "—";
-            var remaining = NextCallAt.Value - DateTimeOffset.UtcNow;
+            var remaining = NextCallAt.Value - AppClock.UtcNow;
             if (remaining <= TimeSpan.Zero) return DataText.ScheduleDue;
             if (remaining.TotalHours >= 1)   return string.Format(DataText.DurationHoursMinutes, (int)remaining.TotalHours, remaining.Minutes);
             if (remaining.TotalMinutes >= 1) return string.Format(DataText.DurationMinutesSeconds, (int)remaining.TotalMinutes, remaining.Seconds);
@@ -138,7 +137,8 @@ public class ScheduleRowVm
 
 public class ApiActivityViewModel : ReactiveObject
 {
-    private readonly IServiceScopeFactory _scopeFactory;
+    private readonly OwnerDirectory _owners;
+    private readonly MonitorData    _data;
     private readonly BackgroundStatusSampler _sampler;
     private readonly AlarmConditionRegistry  _conditions;
     private readonly EsiPollingService    _polling;
@@ -287,10 +287,8 @@ public class ApiActivityViewModel : ReactiveObject
         {
             var names = await Task.Run(async () =>
             {
-                using var scope = _scopeFactory.CreateScope();
-                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                var chars = await db.Characters.AsNoTracking().Select(c => c.Name).ToListAsync();
-                var corps = await db.Corporations.AsNoTracking().Select(c => c.Name).ToListAsync();
+                var chars = (await _owners.CharactersAsync()).Select(c => c.Name);
+                var corps = (await _owners.CorporationsAsync()).Select(c => c.Name);
                 return chars.Concat(corps).Where(n => n.Length > 0).ToHashSet(StringComparer.Ordinal);
             });
 
@@ -407,7 +405,8 @@ public class ApiActivityViewModel : ReactiveObject
 
     public ApiActivityViewModel(
         ApiActivityLog        log,
-        IServiceScopeFactory  scopeFactory,
+        OwnerDirectory        owners,
+        MonitorData           data,
         BackgroundStatusSampler sampler,
         AlarmConditionRegistry  conditions,
         EsiPollingService     polling,
@@ -437,10 +436,11 @@ public class ApiActivityViewModel : ReactiveObject
         foreach (var entry in Entries) Offer(entry);
         Entries.CollectionChanged += OnEntriesChanged;
         // Who is ours, for the Entity filter: now, and again as characters come and go.
-        OwnerList.Changed += () => _ = LoadOursAsync();
+        DataChanges.Follow(DataArea.Owners, () => _ = LoadOursAsync());
         ClearLogFiltersCommand = ReactiveCommand.Create(() => { CharacterFilter = AllOption; EndpointFilter = AllOption; });
         UpdateCountText();
-        _scopeFactory  = scopeFactory;
+        _owners        = owners;
+        _data          = data;
         _ = LoadOursAsync();
         _sampler       = sampler;
         _conditions    = conditions;
@@ -561,7 +561,7 @@ public class ApiActivityViewModel : ReactiveObject
     private void MaybeCountBadTokens()
     {
         var revoked = _esi.RevokedThisSession;
-        var now     = DateTimeOffset.UtcNow;
+        var now     = AppClock.UtcNow;
         if (_badTokensCounting) return;
         if (revoked == _revokedSeen && now - _badTokensCheckedAt < BadTokenCheckEvery) return;
         var justRefused     = revoked != _revokedSeen;
@@ -576,10 +576,7 @@ public class ApiActivityViewModel : ReactiveObject
             {
                 // The refusal's own database write is fire-and-forget; give it a moment to land.
                 if (justRefused) await Task.Delay(1500);
-                using var scope = _scopeFactory.CreateScope();
-                var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-                count = await db.Characters.CountAsync(c => c.TokenError != "")
-                      + await db.Corporations.CountAsync(c => c.TokenError != "");
+                count = await _owners.RefusedTokensAsync();
             }
             catch { count = -1; }
             Dispatcher.UIThread.Post(() =>
@@ -660,9 +657,7 @@ public class ApiActivityViewModel : ReactiveObject
         List<Alarm> alarms;
         try
         {
-            using var scope = _scopeFactory.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            alarms = await db.Alarms.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
+            alarms = await _data.AlarmsAsync();
         }
         catch { return; /* best-effort monitor */ }
 
@@ -913,10 +908,10 @@ public class ApiActivityViewModel : ReactiveObject
             ? $"{at.ToLocalTime():yyyy-MM-dd HH:mm:ss}"
             : DataText.StructuresNotYet;
 
-        var next = RelayTime(WorkerActivityService.Structures, () => _polling.Structures.SweepNextAt, next: true) ?? DateTimeOffset.UtcNow;
-        StructureNextText = next <= DateTimeOffset.UtcNow
+        var next = RelayTime(WorkerActivityService.Structures, () => _polling.Structures.SweepNextAt, next: true) ?? AppClock.UtcNow;
+        StructureNextText = next <= AppClock.UtcNow
             ? DataText.StructuresDueNow
-            : string.Format(DataText.StructuresNextAt, next.ToLocalTime(), (next - DateTimeOffset.UtcNow).TotalMinutes);
+            : string.Format(DataText.StructuresNextAt, next.ToLocalTime(), (next - AppClock.UtcNow).TotalMinutes);
 
         StructureCountsText   = Relay(WorkerActivityService.Structures, () => _polling.Structures.SweepSummary);
         PublicStructureText   = Relay(WorkerActivityService.PublicStructs, () => _polling.Structures.PublicSummary);
@@ -955,9 +950,7 @@ public class ApiActivityViewModel : ReactiveObject
     {
         try
         {
-            using var scope = _scopeFactory.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var total = await db.UniverseNames.CountAsync();
+            var total = await _data.KnownNamesAsync();
             NameCacheCountText = string.Format(DataText.NameCacheCount, total);
         }
         catch { /* best-effort monitor */ }
@@ -1039,12 +1032,7 @@ public class ApiActivityViewModel : ReactiveObject
         List<(int Id, string Name, bool HasStore, int Offers, DateTime? At)> corps;
         try
         {
-            using var scope = _scopeFactory.CreateScope();
-            var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            var read = await db.EsiLpStoreCorps.AsNoTracking()
-                .Join(db.SdeNpcCorporations.AsNoTracking(), c => c.CorporationId, n => n.CorporationId,
-                      (c, n) => new { c.CorporationId, n.Name, c.HasStore, c.OfferCount, c.LastCheckedAt })
-                .ToListAsync();
+            var read = await _data.LpStoreCorporationsAsync();
 
             // Ordered by the name the grid shows, so the names are waited for once first. The rows
             // keep the English: they look up the shown name themselves (LpStoreCorpRowVm.Name).
@@ -1112,18 +1100,8 @@ public class ApiActivityViewModel : ReactiveObject
 
     public async Task LoadTokenOptionsAsync()
     {
-        using var scope = _scopeFactory.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-        var chars = await db.Characters.AsNoTracking()
-            .Where(c => c.RefreshToken != "")
-            .OrderBy(c => c.Name)
-            .ToListAsync();
-
-        var corps = await db.Corporations.AsNoTracking()
-            .Where(c => c.RefreshToken != "")
-            .OrderBy(c => c.Name)
-            .ToListAsync();
+        var chars = (await _owners.CharactersAsync()).Where(c => c.SignedIn).ToList();
+        var corps = (await _owners.CorporationsAsync()).Where(c => c.SignedIn).ToList();
 
         Limits.CharacterNames = chars.ToDictionary(c => c.Id, c => c.Name);
 
@@ -1139,13 +1117,7 @@ public class ApiActivityViewModel : ReactiveObject
 
     public async Task LoadMarketScheduleAsync()
     {
-        using var scope = _scopeFactory.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-        var configs = await db.MarketPricingConfigs.AsNoTracking()
-            .Where(c => c.IsEnabled)
-            .OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
-            .ToListAsync();
+        var configs = await _data.MarketRefreshesAsync();
 
         int intervalSec = _timerSettings.GetInterval("market.refresh", 3600);
 
@@ -1157,7 +1129,7 @@ public class ApiActivityViewModel : ReactiveObject
                 : null;
             return new ScheduleRowVm
             {
-                DisplayName  = cfg.LocationName,
+                DisplayName  = cfg.Name,
                 Endpoint     = cfg.Method,
                 LastCalledAt = lastCalled,
                 NextCallAt   = nextCall,
@@ -1171,14 +1143,7 @@ public class ApiActivityViewModel : ReactiveObject
 
     private async Task LoadScheduleAsync(TokenOption token)
     {
-        using var scope = _scopeFactory.CreateScope();
-        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-        var records = await db.EsiCallRecords.AsNoTracking()
-            .Where(r => r.OwnerId == token.Id && r.OwnerType == token.OwnerType)
-            .ToListAsync();
-
-        var recordMap = records.ToDictionary(r => r.Endpoint);
+        var recordMap = await _data.EsiCallsAsync(token.OwnerType, token.Id);
 
         var endpointInfos = token.OwnerType == "character"
             ? _polling.CharacterEndpointInfos

@@ -7,8 +7,6 @@ namespace EveConsole.Agent.Tools.Data;
 
 public sealed class SearchItemsTool : IAgentTool
 {
-    private readonly string _connString;
-
     public string Name        => "search_items";
     public string Description => "Searches the EVE static data for items by name. " +
                                  "Returns type ID, name, group, and category. Useful for looking up what an item is before querying prices or assets.";
@@ -23,8 +21,6 @@ public sealed class SearchItemsTool : IAgentTool
         },
         required = new[] { "query" },
     };
-
-    public SearchItemsTool(string connString) => _connString = connString;
 
     public async Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)
     {

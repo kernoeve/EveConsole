@@ -230,7 +230,7 @@ public sealed class AvatarService
 
     private async Task OwnAsync(AppDbContext db, string service, int serverId, IReadOnlyList<string> persons, string hash, CancellationToken ct)
     {
-        var now = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+        var now = AppClock.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
         var wanted = persons.Distinct().ToList();
         var rows = await db.ChatAvatarOwners.Where(o => o.Service == service && o.ServerId == serverId && wanted.Contains(o.Person)).ToListAsync(ct);
         var replaced = rows.Where(r => r.Hash != hash).Select(r => r.Hash).Distinct().ToList();

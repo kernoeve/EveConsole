@@ -417,7 +417,7 @@ public partial class EntityBrowserService(IDbContextFactory<AppDbContext> dbFact
             if (names.Count == 0) return local;
 
             var category = CategoryOf(kind);
-            var now      = DateTimeOffset.UtcNow;
+            var now      = AppClock.UtcNow;
             foreach (var n in names)
             {
                 // INSERT OR IGNORE: another lookup may have cached the same id already,
@@ -607,7 +607,7 @@ public partial class EntityBrowserService(IDbContextFactory<AppDbContext> dbFact
                 // The record has no end date; a membership ran until the next one began.
                 var until = i == 0 ? CorpText.HistoryPresent : ordered[i - 1].StartDate.ToLocalTime().ToString(CommonText.DateFull);
                 var from  = r.StartDate.ToLocalTime().ToString(CommonText.DateFull);
-                var days  = ((i == 0 ? DateTimeOffset.UtcNow : ordered[i - 1].StartDate) - r.StartDate).Days;
+                var days  = ((i == 0 ? AppClock.UtcNow : ordered[i - 1].StartDate) - r.StartDate).Days;
 
                 result.Add(new EntityHistoryRow(name, from, until, days < 0 ? "" : string.Format(CorpText.HistoryDays, days),
                                                 r.IsDeleted == true, r.AllianceId ?? 0));
@@ -642,7 +642,7 @@ public partial class EntityBrowserService(IDbContextFactory<AppDbContext> dbFact
         foreach (var chunk in missing.Chunk(1000))
         {
             var names = await esi.GetNamesAsync(chunk.ToList(), ct);
-            var now   = DateTimeOffset.UtcNow;
+            var now   = AppClock.UtcNow;
             foreach (var n in names)
             {
                 map[n.Id] = n.Name;
@@ -683,7 +683,7 @@ public partial class EntityBrowserService(IDbContextFactory<AppDbContext> dbFact
                     names.GetValueOrDefault(r.CorporationId, string.Format(CorpText.FallbackCorporationName, r.CorporationId))),
                 r.StartDate.ToLocalTime().ToString(CommonText.DateFull),
                 i == 0 ? CorpText.HistoryPresent : ordered[i - 1].StartDate.ToLocalTime().ToString(CommonText.DateFull),
-                string.Format(CorpText.HistoryDays, ((i == 0 ? DateTimeOffset.UtcNow : ordered[i - 1].StartDate) - r.StartDate).Days),
+                string.Format(CorpText.HistoryDays, ((i == 0 ? AppClock.UtcNow : ordered[i - 1].StartDate) - r.StartDate).Days),
                 r.IsDeleted == true,
                 r.CorporationId,
                 r.StartDate,
@@ -786,7 +786,7 @@ public partial class EntityBrowserService(IDbContextFactory<AppDbContext> dbFact
             HomeStationId = live.HomeStationId ?? 0,
             MemberCount   = live.MemberCount,
             TaxRate       = live.TaxRate,
-            FetchedUtc    = DateTimeOffset.UtcNow,
+            FetchedUtc    = AppClock.UtcNow,
         };
 
         db.EsiNpcCorpProfiles.Add(row);
@@ -1173,7 +1173,7 @@ public partial class EntityBrowserService(IDbContextFactory<AppDbContext> dbFact
                 """,
                 [AppDb.Param("@id", id), AppDb.Param("@name", name),
                  AppDb.Param("@cat", category),
-                 AppDb.Param("@at", DateTimeOffset.UtcNow)], ct);
+                 AppDb.Param("@at", AppClock.UtcNow)], ct);
         }
         catch { /* a missing name row is cosmetic — never fail the viewer over it */ }
     }

@@ -79,7 +79,7 @@ public class EveRefStructureService(
 
             await using var db = await dbFactory.CreateDbContextAsync(ct);
 
-            var now      = DateTimeOffset.UtcNow;
+            var now      = AppClock.UtcNow;
             var existing = await db.EveRefStructures.ToDictionaryAsync(s => s.StructureId, ct);
             var imported = 0;
 

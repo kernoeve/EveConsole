@@ -5,7 +5,6 @@ using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -181,12 +180,12 @@ public sealed class CompareJobVm : ReactiveObject
 public sealed class CompareJobListVm : ReactiveObject
 {
     private readonly ParkComparisonService           _service;
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly GameData _gameData;
 
-    public CompareJobListVm(ParkComparisonService service, IDbContextFactory<AppDbContext> dbFactory, IEnumerable<CompareJobSpec> jobs)
+    public CompareJobListVm(ParkComparisonService service, GameData gameData, IEnumerable<CompareJobSpec> jobs)
     {
         _service   = service;
-        _dbFactory = dbFactory;
+        _gameData = gameData;
 
         Decryptors.Add(new LabelledChoice("0", IndustryText.CompareNoDecryptor));
         foreach (var j in jobs)
@@ -278,27 +277,11 @@ public sealed class CompareJobListVm : ReactiveObject
         SearchResults.Clear();
         if (text.Length < 2) { ShowResults = false; return; }
 
-        await SdeNames.EnsureLoadedAsync();
-        var shownIds = SdeNames.Find(SdeNameKind.Type, text).Select(id => (int)id).ToList();
-        var matches = await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            // The products of a manufacturing or reaction blueprint, as the Production Calculator
-            // offers them, and the blueprints themselves, for copying, invention and research.
-            return await db.SdeTypes.AsNoTracking()
-                .Where(t => t.Published
-                         && (EF.Functions.Like(t.Name, $"%{text}%") || shownIds.Contains(t.TypeId))
-                         && (db.SdeBlueprintProducts.Any(p => p.ProductTypeId == t.TypeId
-                                && (p.Activity == "manufacturing" || p.Activity == "reaction"))
-                             || db.SdeBlueprints.Any(b => b.TypeId == t.TypeId)))
-                .OrderBy(t => t.Name).Take(60)
-                .Select(t => new { t.TypeId, t.Name }).ToListAsync();
-        });
+        // What the Production Calculator offers, and the blueprints themselves, for copying, invention and research.
+        var matches = await _gameData.FindItemsAsync(text, ItemsOffered.MadeOrBlueprint, 60);
         if (SearchText.Trim() != text) return;   // typed on since
 
-        foreach (var r in matches.Select(m => new ProdTypeSearchResult { TypeId = m.TypeId, TypeName = m.Name })
-                                 .OrderBy(r => r.DisplayName, StringComparer.CurrentCulture))
-            SearchResults.Add(r);
+        foreach (var m in matches) SearchResults.Add(new ProdTypeSearchResult { TypeId = m.TypeId, TypeName = m.Name });
         ShowResults = SearchResults.Count > 0;
     }
 }

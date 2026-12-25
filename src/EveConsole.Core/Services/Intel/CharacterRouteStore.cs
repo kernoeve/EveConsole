@@ -173,7 +173,7 @@ public static class CharacterRouteStore
         if (row is null) return;
         var systemId = await db.CharacterStatuses.AsNoTracking().Where(s => s.CharacterId == characterId)
             .Select(s => s.SolarSystemId).FirstOrDefaultAsync(ct).ConfigureAwait(false);
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         if (Follow(row, systemId, now) is { } route) await KeepAsync(db, row, route, now, ct).ConfigureAwait(false);
     }
 

@@ -1,11 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -97,8 +95,8 @@ public class WorklistCorpAltsViewModel : ReactiveObject
     /// <summary>Ended with the Worklist it belongs to (<see cref="WorklistViewModel.Dispose"/>).</summary>
     internal ToolLife Life { get; } = new();
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly WorklistCorpAltService          _corpAlts;
+    private readonly OwnerDirectory         _owners;
+    private readonly WorklistCorpAltService _corpAlts;
 
     public ObservableCollection<CorpAltRow>       Alts       { get; } = [];
     public ObservableCollection<CorpOption>       Corps      { get; } = [];
@@ -107,11 +105,11 @@ public class WorklistCorpAltsViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit>             AddCommand    { get; }
     public ReactiveCommand<CorpAltRow, Unit>       DeleteCommand { get; }
 
-    public WorklistCorpAltsViewModel(IDbContextFactory<AppDbContext> dbFactory,
+    public WorklistCorpAltsViewModel(OwnerDirectory owners,
                                      WorklistCorpAltService corpAlts)
     {
-        _dbFactory = dbFactory;
-        _corpAlts  = corpAlts;
+        _owners   = owners;
+        _corpAlts = corpAlts;
 
         AddCommand    = ReactiveCommand.CreateFromTask(AddAsync);
         DeleteCommand = ReactiveCommand.CreateFromTask<CorpAltRow>(async a =>
@@ -122,7 +120,7 @@ public class WorklistCorpAltsViewModel : ReactiveObject
         });
 
         // Characters or corporations added or removed: the pickers follow without a restart.
-        Life.OnOwnersChanged(() => _ = LoadAsync());
+        Life.OnChanged(DataArea.Owners, () => _ = LoadAsync());
 
         _ = LoadAsync();
     }
@@ -143,28 +141,11 @@ public class WorklistCorpAltsViewModel : ReactiveObject
 
     public async Task LoadAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
+        var alts         = await _corpAlts.GetAllAsync();
+        var withProjects = await _corpAlts.CorpsWithProjectsAsync();
+        var charOptions  = (await _owners.CharactersAsync()).Select(c => new CharacterOption(c.Id, c.Name)).ToList();
 
-        var alts = await _corpAlts.GetAllAsync();
-
-        var withProjects = await db.CorpStandingProjects.AsNoTracking()
-            .GroupBy(p => p.CorporationId)
-            .Select(g => new { CorpId = g.Key, Count = g.Count() })
-            .ToListAsync();
-
-        var corpIds   = withProjects.Select(w => w.CorpId).ToList();
-        var corpNames = await db.Corporations.AsNoTracking()
-            .Where(c => corpIds.Contains(c.Id))
-            .ToDictionaryAsync(c => (long)c.Id, c => c.Name);
-
-        var chars = await db.Characters.AsNoTracking()
-            .OrderBy(c => c.Name)
-            .Select(c => new { c.Id, c.Name })
-            .ToListAsync();
-
-        var charOptions = chars.Select(c => new CharacterOption(c.Id, c.Name)).ToList();
-
-        var unassigned = withProjects.Count(w => alts.All(a => a.CorporationId != w.CorpId));
+        var unassigned = withProjects.Count(w => alts.All(a => a.CorporationId != w.CorporationId));
         var totalDefs  = withProjects.Sum(w => w.Count);
 
         await Dispatcher.UIThread.InvokeAsync(() =>
@@ -182,9 +163,8 @@ public class WorklistCorpAltsViewModel : ReactiveObject
                                         Characters, SaveRowAsync));
 
             // In place too: the corporation picked for a new alt stays picked.
-            ListSync.Sync(Corps, withProjects.OrderBy(w => corpNames.GetValueOrDefault(w.CorpId, ""))
-                .Select(w => new CorpOption(w.CorpId, corpNames.GetValueOrDefault(
-                    w.CorpId, string.Format(WorklistText.CorpWithId, w.CorpId)))).ToList(), c => c.Id);
+            ListSync.Sync(Corps, withProjects.Select(w => new CorpOption(
+                w.CorporationId, w.Name ?? string.Format(WorklistText.CorpWithId, w.CorporationId))).ToList(), c => c.Id);
 
             // A sentence for each case, rather than the unassigned count tacked onto the one.
             Status = withProjects.Count == 0
@@ -213,13 +193,7 @@ public class WorklistCorpAltsViewModel : ReactiveObject
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            await db.WorklistCorpAlts
-                .Where(x => x.Id == row.Id)
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(x => x.CharacterId,   row.Alt.CharacterId)
-                    .SetProperty(x => x.CharacterName, row.Alt.CharacterName)
-                    .SetProperty(x => x.Note,          row.Alt.Note));
+            await _corpAlts.UpdateAsync(row.Alt);
 
             Status = WorklistText.StatusSaved;
             if (CorpAltsChanged is not null) await CorpAltsChanged();

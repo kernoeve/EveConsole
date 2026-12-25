@@ -307,7 +307,7 @@ public sealed class MumbleClient : IAsyncDisposable
                     return;
                 }
 
-                await SendAsync(MumbleMessage.Ping, new PbWriter().UInt(1, (ulong)DateTimeOffset.UtcNow.ToUnixTimeMilliseconds()).ToArray(), ct);
+                await SendAsync(MumbleMessage.Ping, new PbWriter().UInt(1, (ulong)AppClock.UtcNow.ToUnixTimeMilliseconds()).ToArray(), ct);
             }
         }
         catch (OperationCanceledException) { /* the session is ending */ }
@@ -880,7 +880,7 @@ public sealed class MumbleClient : IAsyncDisposable
     {
         using var to = new MemoryStream(12);
         to.WriteByte(1 << 5);
-        MumbleVarint.Write(to, DateTimeOffset.UtcNow.ToUnixTimeMilliseconds());
+        MumbleVarint.Write(to, AppClock.UtcNow.ToUnixTimeMilliseconds());
         Quietly(SendAsync(MumbleMessage.UdpTunnel, to.ToArray(), CancellationToken.None));
     }
 
@@ -911,7 +911,7 @@ public sealed class MumbleClient : IAsyncDisposable
         using var rsa = RSA.Create(2048);
         var request = new CertificateRequest($"CN={name.Replace(",", " ").Replace("=", " ")}", rsa, HashAlgorithmName.SHA256, RSASignaturePadding.Pkcs1);
         request.CertificateExtensions.Add(new X509EnhancedKeyUsageExtension([new Oid("1.3.6.1.5.5.7.3.2")], false));
-        using var made = request.CreateSelfSigned(DateTimeOffset.UtcNow.AddDays(-1), DateTimeOffset.UtcNow.AddYears(30));
+        using var made = request.CreateSelfSigned(AppClock.UtcNow.AddDays(-1), AppClock.UtcNow.AddYears(30));
         return LoadIdentity(made.Export(X509ContentType.Pkcs12));
     }
 

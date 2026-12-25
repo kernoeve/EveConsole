@@ -1,11 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -17,8 +15,8 @@ public sealed record ScopeStationRow(int Id, string LocationName);
 
 /// <summary>
 /// A region or system in the scope picker: the id and the English name that are saved, and the
-/// name the list shows. â ï¸ The box writes ToString back into its text when one is picked, which
-/// is why that is the shown name â nothing reads the text back as a choice.
+/// name the list shows. ⚠️ The box writes ToString back into its text when one is picked, which
+/// is why that is the shown name — nothing reads the text back as a choice.
 /// </summary>
 /// <param name="Region">A system's region, shown to its right in the list; empty for a region.</param>
 public sealed record ScopePlaceOption(long Id, string Name, string Shown, string Region = "")
@@ -87,7 +85,7 @@ public sealed class IndyCharRow : ReactiveObject
 
     private bool _pi;
     /// <summary>Whether the character does Planetary Industry. Clear, it is not in the PI tool at
-    /// all and gets no PI alerts or tasks â see PiCharacters.</summary>
+    /// all and gets no PI alerts or tasks — see PiCharacters.</summary>
     public bool PlanetaryIndustry
     {
         get => _pi;
@@ -134,7 +132,8 @@ public class WorklistIndustryViewModel : ReactiveObject
     /// <summary>Ended with the Worklist it belongs to (<see cref="WorklistViewModel.Dispose"/>).</summary>
     internal ToolLife Life { get; } = new();
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly WorklistRules                   _rules;
+    private readonly IndyParkStore                   _parkStore;
     private readonly IndustryAssignmentService       _assignment;
     private readonly WorklistSettings                _settings;
     private readonly AppErrorLogger                  _errorLogger;
@@ -147,14 +146,16 @@ public class WorklistIndustryViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit>            AddScopeStationCommand    { get; }
     public ReactiveCommand<ScopeStationRow, Unit> DeleteScopeStationCommand { get; }
 
-    public WorklistIndustryViewModel(IDbContextFactory<AppDbContext> dbFactory,
+    public WorklistIndustryViewModel(WorklistRules rules,
+                                     IndyParkStore parkStore,
                                      IndustryAssignmentService assignment,
                                      WorklistSettings settings,
                                      AppErrorLogger errorLogger,
                                      CorpActivityService corpActivity,
                                      WorklistMarketAltService marketAlts)
     {
-        _dbFactory    = dbFactory;
+        _rules        = rules;
+        _parkStore    = parkStore;
         _assignment   = assignment;
         _settings     = settings;
         _errorLogger  = errorLogger;
@@ -168,22 +169,21 @@ public class WorklistIndustryViewModel : ReactiveObject
         AddScopeStationCommand    = ReactiveCommand.CreateFromTask(AddScopeStationAsync);
         DeleteScopeStationCommand = ReactiveCommand.CreateFromTask<ScopeStationRow>(async r =>
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            await db.WorklistIndyScopeStations.Where(x => x.Id == r.Id).ExecuteDeleteAsync();
+            await _rules.DeleteScopeStationAsync(r.Id);
             await LoadAsync();
             if (IndustryChanged is not null) await IndustryChanged();
         });
 
         // A character added or removed: enrolled or dropped here, in Settings → Characters,
         // without a restart.
-        Life.OnOwnersChanged(() => _ = LoadAsync());
+        Life.OnChanged(DataArea.Owners, () => _ = LoadAsync());
 
         _ = LoadAsync();
     }
 
     public Func<Task>? IndustryChanged { get; set; }
 
-    // ââ Park ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+    // ── Park ──────────────────────────────────────────────────────────────────
 
     /// <summary>
     /// The "follow the starred park" choice, stored as park id 0.
@@ -216,7 +216,7 @@ public class WorklistIndustryViewModel : ReactiveObject
     /// Rebuilds the park dropdown alone, for when Indy Parks adds, deletes, renames or stars a
     /// park, and re-plans only if the park the worklist plans against has moved.
     ///
-    /// <para>â ï¸ A chosen park that was deleted goes back to &lt;Default&gt; in the setting, not
+    /// <para>⚠️ A chosen park that was deleted goes back to &lt;Default&gt; in the setting, not
     /// only on screen. <see cref="WorklistSettings.ResolveParkIdAsync"/> returns any positive id
     /// as given, so the worklist would otherwise go on planning against a park that no longer
     /// exists while the dropdown read &lt;Default&gt;.</para>
@@ -225,8 +225,7 @@ public class WorklistIndustryViewModel : ReactiveObject
     {
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var parks = await db.IndyParks.AsNoTracking().OrderBy(p => p.Name).ToListAsync();
+            var parks = await _parkStore.ListAsync();
 
             var chosen = _settings.IndustryParkId;
             if (chosen > 0 && parks.All(p => p.Id != chosen))
@@ -281,7 +280,7 @@ public class WorklistIndustryViewModel : ReactiveObject
     private string _parkResolvedText = "";
     public string ParkResolvedText { get => _parkResolvedText; private set => this.RaiseAndSetIfChanged(ref _parkResolvedText, value); }
 
-    // ââ Where industry buys âââââââââââââââââââââââââââââââââââââââââââââââââââ
+    // ── Where industry buys ───────────────────────────────────────────────────
 
     /// <summary>Stations for the buy-location and extra-station boxes, listed in the order of the
     /// names shown, which the boxes show; each result keeps the English that is saved.</summary>
@@ -319,7 +318,7 @@ public class WorklistIndustryViewModel : ReactiveObject
     public string BuyWarning { get => _buyWarning; private set => this.RaiseAndSetIfChanged(ref _buyWarning, value); }
     public bool HasBuyWarning => BuyWarning.Length > 0;
 
-    // ââ How far to look for materials âââââââââââââââââââââââââââââââââââââââââ
+    // ── How far to look for materials ─────────────────────────────────────────
 
     /// <summary>Buy minerals, ice products and gas as ore, ice or compressed gas when cheaper.</summary>
     private bool _buyRefined = true;
@@ -429,7 +428,7 @@ public class WorklistIndustryViewModel : ReactiveObject
 
             // Everywhere needs no place, so it can save immediately. The other two are only
             // half-specified until one is picked, and saving a region scope with no region would
-            // silently mean "nowhere" â every material would read as unowned and every job would
+            // silently mean "nowhere" — every material would read as unowned and every job would
             // raise a purchase.
             if (value.Value == "Everywhere")
                 _ = Fire(async () =>
@@ -463,7 +462,7 @@ public class WorklistIndustryViewModel : ReactiveObject
             this.RaiseAndSetIfChanged(ref _selectedScopePlace, value);
             if (_loading) return;
 
-            // â ï¸ The English name is saved, never the shown one: the worklist reads it back.
+            // ⚠️ The English name is saved, never the shown one: the worklist reads it back.
             (long Id, string Name)? place = value is ScopePlaceOption o ? (o.Id, o.Name) : null;
             if (place is not { } p) return;
 
@@ -479,7 +478,7 @@ public class WorklistIndustryViewModel : ReactiveObject
     private string _scopePlaceText = "";
     public string ScopePlaceText { get => _scopePlaceText; set => this.RaiseAndSetIfChanged(ref _scopePlaceText, value); }
 
-    // ââ Extra stations in scope âââââââââââââââââââââââââââââââââââââââââââââââ
+    // ── Extra stations in scope ───────────────────────────────────────────────
 
     public ObservableCollection<ScopeStationRow> ScopeStations { get; } = [];
 
@@ -497,15 +496,7 @@ public class WorklistIndustryViewModel : ReactiveObject
             return;
         }
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        if (!await db.WorklistIndyScopeStations.AnyAsync(x => x.LocationId == s.StationId))
-        {
-            db.WorklistIndyScopeStations.Add(new WorklistIndyScopeStation
-            {
-                LocationId = s.StationId, LocationName = s.Name,
-            });
-            await db.SaveChangesAsync();
-        }
+        await _rules.AddScopeStationAsync(s.StationId, s.Name);
 
         SelectedExtraStation = null;
         ExtraStationText     = "";
@@ -513,7 +504,7 @@ public class WorklistIndustryViewModel : ReactiveObject
         if (IndustryChanged is not null) await IndustryChanged();
     }
 
-    // ââ Job length ââââââââââââââââââââââââââââââââââââââââââââââââââââââââââââ
+    // ── Job length ────────────────────────────────────────────────────────────
     //
     // Held as text rather than a number so a half-typed value does not momentarily read as zero
     // and turn the cap off. Nothing is saved until the field loses focus or the value parses,
@@ -595,7 +586,7 @@ public class WorklistIndustryViewModel : ReactiveObject
 
     /// <summary>
     /// Runs work started from a property setter. Nothing awaits these, so an escaping exception
-    /// would land unhandled on the thread pool and take the client down â a poor trade for a
+    /// would land unhandled on the thread pool and take the client down — a poor trade for a
     /// save that lost a race with another writer.
     /// </summary>
     private Task Fire(Func<Task> work, string context) => Task.Run(async () =>
@@ -622,37 +613,26 @@ public class WorklistIndustryViewModel : ReactiveObject
             // grid rather than missing until the next worklist refresh.
             await _assignment.EnrolMissingAsync();
 
-            await using var db = await _dbFactory.CreateDbContextAsync();
+            var parks = await _parkStore.ListAsync();
 
-            var parks = await db.IndyParks.AsNoTracking().OrderBy(p => p.Name).ToListAsync();
-
-            // Two ids, deliberately. The dropdown shows what was *chosen* â <Default> stays
-            // selected as <Default> â while every warning below describes the park actually
+            // Two ids, deliberately. The dropdown shows what was *chosen* — <Default> stays
+            // selected as <Default> — while every warning below describes the park actually
             // planned against.
             var chosenParkId = _settings.IndustryParkId;
-            var parkId       = await WorklistSettings.ResolveParkIdAsync(db, chosenParkId);
+            var parkId       = chosenParkId > 0 ? chosenParkId : parks.FirstOrDefault(p => p.IsDefault)?.Id ?? 0;
             _plannedParkId   = parkId;
             var defaultName  = chosenParkId > 0
                 ? ""
                 : parks.FirstOrDefault(p => p.Id == parkId)?.Name ?? "";
 
-            var unlinked = parkId > 0
-                ? await db.IndyStructures.AsNoTracking()
-                    .Where(s => s.ParkId == parkId && s.RealStructureId == null)
-                    .Select(s => s.DisplayName)
-                    .ToListAsync()
-                : [];
-
-            var linkedCount = parkId > 0
-                ? await db.IndyStructures.CountAsync(s => s.ParkId == parkId && s.RealStructureId != null)
-                : 0;
+            var (unlinked, linkedCount) = parkId > 0 ? await _parkStore.LinksAsync(parkId) : ([], 0);
 
             var buyLocId = _settings.IndustryBuyLocationId;
             var buyAlt   = buyLocId > 0
                 ? (await _marketAlts.GetByLocationAsync()).GetValueOrDefault(buyLocId)
                 : null;
 
-            var extraStations = await db.WorklistIndyScopeStations.AsNoTracking().ToListAsync();
+            var extraStations = await _rules.ScopeStationsAsync();
 
             // Slot figures come from the assignment service so the tab and the generator can
             // never disagree about how many slots a character has free.
@@ -706,7 +686,7 @@ public class WorklistIndustryViewModel : ReactiveObject
                 this.RaisePropertyChanged(nameof(HoldForBusyPrintHours));
 
                 // Shown in the interface language; the setting keeps the English. Nothing reads
-                // the box's text back â a pick saves the result's English.
+                // the box's text back — a pick saves the result's English.
                 _buyLocationText = SdeNames.Location(buyLocId, _settings.IndustryBuyLocationName);
                 this.RaisePropertyChanged(nameof(BuyLocationText));
 
@@ -749,13 +729,13 @@ public class WorklistIndustryViewModel : ReactiveObject
 
                 // Which park <Default> currently points at. Shown because the dropdown says
                 // "<Default>" and nothing else on screen would say what that resolved to.
-                ParkResolvedText = defaultName.Length > 0 ? $"â {defaultName}" : "";
+                ParkResolvedText = defaultName.Length > 0 ? $"→ {defaultName}" : "";
             });
         }
         catch (Exception ex)
         {
-            // â ï¸ Every field on this tab is assigned at the end of the try above, so anything that
-            // throws part-way leaves the whole tab blank â park, job lengths, asset scope and the
+            // ⚠️ Every field on this tab is assigned at the end of the try above, so anything that
+            // throws part-way leaves the whole tab blank — park, job lengths, asset scope and the
             // character grid all at once, with no clue why. That happened. Say so instead.
             _errorLogger.Log(nameof(WorklistIndustryViewModel), nameof(LoadAsync), ex);
             Status = string.Format(WorklistText.IndustryLoadFailed, ex.Message);
@@ -768,7 +748,7 @@ public class WorklistIndustryViewModel : ReactiveObject
 
     /// <summary>The first few unlinked structures, for the park warning's parentheses.</summary>
     private static string UnlinkedNames(List<string> unlinked) =>
-        string.Join(CommonText.ListSeparator, unlinked.Take(3)) + (unlinked.Count > 3 ? CommonText.ListSeparator + "â¦" : "");
+        string.Join(CommonText.ListSeparator, unlinked.Take(3)) + (unlinked.Count > 3 ? CommonText.ListSeparator + "…" : "");
 
     /// <summary>
     /// Writes one character's activity switches back.
@@ -781,25 +761,13 @@ public class WorklistIndustryViewModel : ReactiveObject
     {
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            // â ï¸ Every box on this grid must be listed here. ExecuteUpdate writes exactly the
-            // properties named and nothing else, so a new column added to the row above and left
-            // out below saves silently and reverts on the next load â which is what the Skill
-            // queue box did on the day it was added.
-            await db.WorklistIndyChars
-                .Where(x => x.Id == row.Id)
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(x => x.Manufacturing, row.Config.Manufacturing)
-                    .SetProperty(x => x.Reactions,     row.Config.Reactions)
-                    .SetProperty(x => x.Science,       row.Config.Science)
-                    .SetProperty(x => x.SkillQueue,    row.Config.SkillQueue)
-                    .SetProperty(x => x.PlanetaryIndustry, row.Config.PlanetaryIndustry));
+            await _rules.SaveIndustryCharacterAsync(row.Config);
 
             if (IndustryChanged is not null) await IndustryChanged();
         }
         catch (Exception ex)
         {
-            // The grid has no status line of its own â the box the user just clicked is the
+            // The grid has no status line of its own — the box the user just clicked is the
             // feedback. A failed save is a real fault, so it goes to the error log rather than
             // being swallowed to keep the panel quiet.
             _errorLogger.Log(nameof(WorklistIndustryViewModel), nameof(SaveCharAsync), ex);

@@ -467,11 +467,12 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             });
 
         agentService.ConfigureItemBrowserCallback = (tab, src, reg) =>
-            Dispatcher.UIThread.Invoke(() =>
+            Dispatcher.UIThread.InvokeAsync(async () =>
             {
                 vm.OpenTool("items");
 
                 var ib      = vm.ItemBrowserVm;
+                await ib.Loaded;   // its sources and regions, when this is what made it
                 var results = new List<string>();
                 if (!string.IsNullOrWhiteSpace(tab)) results.Add(ib.ShowDetailTab(tab));
                 if (!string.IsNullOrWhiteSpace(src)) results.Add(ib.TrySelectMarketSource(src));
@@ -479,29 +480,15 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 return results.Count > 0 ? string.Join(" ", results) : "Nothing to configure.";
             });
 
-        vm.TradeOpportunitiesVm.ItemNavigationRequested = (typeId, name) =>
-            Dispatcher.UIThread.Post(() =>
-            {
-                vm.OpenTool("items");
-                _ = vm.ItemBrowserVm.NavigateToTypeAsync(typeId, name);
-            });
-
-        vm.IndustryOpportunitiesVm.ItemNavigationRequested = (typeId, name) =>
-            Dispatcher.UIThread.Post(() =>
-            {
-                vm.OpenTool("items");
-                _ = vm.ItemBrowserVm.NavigateToTypeAsync(typeId, name);
-            });
-
         // New: the queue emptied, these put in, the calculator shown. Add: put in after what is
         // there, the calculator opened if it was not but the user left where they are.
-        vm.IndustryOpportunitiesVm.QueueForProduction = async (rows, replace) =>
+        vm.WhenMade<IndustryOpportunitiesViewModel>(x => x.QueueForProduction = async (rows, replace) =>
         {
             var added = await vm.ProductionCalcVm.QueueItemsAsync([.. rows.Select(r => (r.TypeId, r.TypeNameEn))], replace);
             if (replace) vm.OpenTool("prod_calc");
             else         vm.OpenToolInBackground("prod_calc");
             return added;
-        };
+        });
 
         // "Add to Standing Buy Orders" from any tool's item menu: added at the station of the last
         // standing order, the user left where they are and told so. Only with no order yet is a
@@ -530,12 +517,12 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                     _ = ShowToastAsync(string.Format(EveConsole.Localization.CommonText.ErrorWithMessage, ex.Message));
                 }
             });
-        vm.InvLevelVm.AddToStandingBuyOrders              = AddToBuyOrders;
-        vm.MarketLevelVm.AddToStandingBuyOrders           = AddToBuyOrders;
-        vm.SalePostingVm.AddToStandingBuyOrders           = AddToBuyOrders;
-        vm.CorpActivityVm.AddToStandingBuyOrders          = AddToBuyOrders;
-        vm.IndustryOpportunitiesVm.AddToStandingBuyOrders = AddToBuyOrders;
-        vm.ItemBrowserVm.AddToStandingBuyOrders           = AddToBuyOrders;
+        vm.WhenMade<InvLevelViewModel>(x => x.AddToStandingBuyOrders = AddToBuyOrders);
+        vm.WhenMade<MarketLevelViewModel>(x => x.AddToStandingBuyOrders = AddToBuyOrders);
+        vm.WhenMade<SalePostingViewModel>(x => x.AddToStandingBuyOrders = AddToBuyOrders);
+        vm.WhenMade<CorpActivityViewModel>(x => x.AddToStandingBuyOrders = AddToBuyOrders);
+        vm.WhenMade<IndustryOpportunitiesViewModel>(x => x.AddToStandingBuyOrders = AddToBuyOrders);
+        vm.WhenMade<ItemBrowserViewModel>(x => x.AddToStandingBuyOrders = AddToBuyOrders);
 
         // "Add to Production Calc Queue" from a tool that lists anything: what can be built goes in
         // after what is queued, the calculator opened behind, the user left where they are and told
@@ -561,43 +548,22 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                     _ = ShowToastAsync(string.Format(EveConsole.Localization.CommonText.ErrorWithMessage, ex.Message));
                 }
             });
-        vm.InvLevelVm.AddToProductionQueue    = AddToProduction;
-        vm.ItemBrowserVm.AddToProductionQueue = AddToProduction;
+        vm.WhenMade<InvLevelViewModel>(x => x.AddToProductionQueue = AddToProduction);
+        vm.WhenMade<ItemBrowserViewModel>(x => x.AddToProductionQueue = AddToProduction);
 
-        vm.MarketLevelVm.OpenInItemBrowser = (typeId, name) =>
+        void OpenInItemBrowser(int typeId, string name) =>
             Dispatcher.UIThread.Post(() =>
             {
                 vm.OpenTool("items");
                 _ = vm.ItemBrowserVm.NavigateToTypeAsync(typeId, name);
             });
-
-        vm.CorpActivityVm.RequestOpenInItemBrowser = (typeId, name) =>
-            Dispatcher.UIThread.Post(() =>
-            {
-                vm.OpenTool("items");
-                _ = vm.ItemBrowserVm.NavigateToTypeAsync(typeId, name);
-            });
-
-        vm.InvLevelVm.OpenInItemBrowser = (typeId, name) =>
-            Dispatcher.UIThread.Post(() =>
-            {
-                vm.OpenTool("items");
-                _ = vm.ItemBrowserVm.NavigateToTypeAsync(typeId, name);
-            });
-
-        vm.SalePostingVm.OpenInItemBrowser = (typeId, name) =>
-            Dispatcher.UIThread.Post(() =>
-            {
-                vm.OpenTool("items");
-                _ = vm.ItemBrowserVm.NavigateToTypeAsync(typeId, name);
-            });
-
-        vm.AssetBrowserVm.OpenInItemBrowser = (typeId, name) =>
-            Dispatcher.UIThread.Post(() =>
-            {
-                vm.OpenTool("items");
-                _ = vm.ItemBrowserVm.NavigateToTypeAsync(typeId, name);
-            });
+        vm.WhenMade<TradeOpportunitiesViewModel>(x => x.ItemNavigationRequested = OpenInItemBrowser);
+        vm.WhenMade<IndustryOpportunitiesViewModel>(x => x.ItemNavigationRequested = OpenInItemBrowser);
+        vm.WhenMade<MarketLevelViewModel>(x => x.OpenInItemBrowser = OpenInItemBrowser);
+        vm.WhenMade<CorpActivityViewModel>(x => x.RequestOpenInItemBrowser = OpenInItemBrowser);
+        vm.WhenMade<InvLevelViewModel>(x => x.OpenInItemBrowser = OpenInItemBrowser);
+        vm.WhenMade<SalePostingViewModel>(x => x.OpenInItemBrowser = OpenInItemBrowser);
+        vm.WhenMade<AssetBrowserViewModel>(x => x.OpenInItemBrowser = OpenInItemBrowser);
 
         agentService.FilterAssetsCallback = (location, character, item) =>
             Dispatcher.UIThread.Post(() =>
@@ -692,7 +658,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         vm.OpenSettingsTab = header => _ = OpenSettingsAsync(vm, header);
         vm.OpenSettingsOnMonitor = (monitor, tab) => _ = OpenSettingsAsync(vm, tab, nonModalOn: monitor);
         // The PI tool's Characters tab points at the PI switch, which is on Settings → Characters.
-        vm.PlanetaryIndustryVm.OpenPiSettingsRequested = () => _ = OpenSettingsAsync(vm, EveConsole.Localization.SettingsText.TabCharacters);
+        vm.WhenMade<PlanetaryIndustryViewModel>(x => x.OpenPiSettingsRequested = () => _ = OpenSettingsAsync(vm, EveConsole.Localization.SettingsText.TabCharacters));
 
         // Normally already done during startup, while the splash was up; the cached task makes this
         // a no-op in that case.
@@ -844,12 +810,12 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         await settingsWin.PendingSaves;
         // Slack token / channel or a Discord webhook may have changed — re-evaluate the post
         // buttons' visibility.
-        foreach (var corp in vm.AllOf(vm.CorpActivityVm))
+        foreach (var corp in vm.AllOf<CorpActivityViewModel>())
         {
             corp.RefreshSlackState();
             corp.RefreshDiscordState();
         }
-        foreach (var posting in vm.AllOf(vm.SalePostingVm))
+        foreach (var posting in vm.AllOf<SalePostingViewModel>())
         {
             posting.RefreshSlackState();
             posting.RefreshDiscordState();
@@ -1142,7 +1108,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
 
         // The clock, first. Every message in the history carries the time it was sent, and this
         // is what those are measured against — without it the stamps are dates with no "ago".
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         sb.AppendLine(FormattableString.Invariant($"Now: {now:yyyy-MM-dd HH:mm} EVE time ({now.ToLocalTime():d MMM yyyy HH:mm} for the capsuleer, {now.ToLocalTime():dddd})."));
 
         // ⚠️ What is on screen, first and unmistakable, with the guide's own words about it. A
@@ -1178,7 +1144,8 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         // small model lifted names from the list into its description of an unrelated tool.)
         sb.AppendLine("You know what each tool does (see your Tool Reference) — explain and guide from that knowledge; only use capture_tab to read specific on-screen values you cannot get from the data tools.");
 
-        if (vm.CharacterViewerVm.SelectedCharacter is { } ch)
+        // The one picked in the Characters tool, which starts on the first.
+        if ((vm.Made<CharacterViewerViewModel>().FirstOrDefault()?.SelectedCharacter ?? vm.CharacterVm.Characters.FirstOrDefault()) is { } ch)
             sb.AppendLine($"Selected character: {ch.Name} (ID: {ch.Id})");
 
         return sb.ToString().TrimEnd();

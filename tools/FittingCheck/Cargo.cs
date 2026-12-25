@@ -1,5 +1,6 @@
 using EveConsole.Localization;
 using EveConsole.Models;
+using EveConsole.Services;
 using EveConsole.ViewModels;
 using static EveConsole.Tools.FittingCheck.Checks;
 using S = EveConsole.Tools.FittingCheck.Sde;
@@ -39,7 +40,7 @@ internal static class CargoChecks
             db.SdeTypes.Add(new SdeType { TypeId = Barrel, GroupId = 970_090, Name = "Haul Barrel", Published = true, PortionSize = 1, Volume = 2.5 });
         });
 
-        var vm = new ContractedCargoVm(w.Db, "Sys-Alpha → Sys-Bravo", 100, [(Crate, "Haul Crate", 10), (Barrel, "Haul Barrel", 4)]);
+        var vm = new ContractedCargoVm(new GameData(w.Db), "Sys-Alpha → Sys-Bravo", 100, [(Crate, "Haul Crate", 10), (Barrel, "Haul Barrel", 4)]);
         Check("cargo: the route and the limit", vm.Route == "Sys-Alpha → Sys-Bravo" && vm.LimitM3 == 100 && vm.HasRows);
         // 10 crates packaged (40 m3) and 4 barrels (10 m3).
         Check("cargo: the manifest's volume, packaged where it can be", await Until(() => vm.TotalsText == Totals(50)), vm.TotalsText);
@@ -80,7 +81,7 @@ internal static class CargoChecks
         Check("paste: its volume", vm.TotalsText == Totals(15) && !vm.IsOver, vm.TotalsText);
 
         // No limit: never over.
-        var free = new ContractedCargoVm(w.Db, "anywhere", 0, [(S.Ore, "Test Ore", 1_000_000)]);
+        var free = new ContractedCargoVm(new GameData(w.Db), "anywhere", 0, [(S.Ore, "Test Ore", 1_000_000)]);
         Check("cargo: no limit, never over", await Until(() => free.TotalsText == Totals(100_000)) && !free.IsOver, free.TotalsText);
     }
 }

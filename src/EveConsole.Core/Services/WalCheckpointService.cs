@@ -103,7 +103,7 @@ public class WalCheckpointService(IDbContextFactory<AppDbContext> dbFactory, App
 
             var took = (int)started.ElapsedMilliseconds;
 
-            LastRunAt  = DateTimeOffset.UtcNow;
+            LastRunAt  = AppClock.UtcNow;
             LastWalMb  = WalSizeMb();
             StatusText = $"WAL checkpoint: log {LastWalMb} MB";
 

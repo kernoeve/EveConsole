@@ -4,10 +4,8 @@ using System.ComponentModel;
 using System.Reactive;
 using System.Reactive.Linq;
 using EveConsole.Api;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -36,43 +34,6 @@ public class StationFilterOption
     public string DisplayName => LocationId is { } id ? SdeNames.Location(id, Name) : Name;
 
     public override string ToString() => DisplayName;
-}
-
-/// <summary>
-/// A market source's name as the screens show it. The name is the user's to edit and is shown as
-/// stored — except while it is still exactly the English name of the NPC station or region the
-/// source reads, as picking one leaves it: that is shown in the interface language.
-///
-/// <para>⚠️ Display only. A source is saved, remembered and matched by its stored name.</para>
-/// </summary>
-internal static class MarketSourceNames
-{
-    /// <summary>The English names of the NPC stations and regions among these location ids, by id:
-    /// what a stored name is held against.</summary>
-    public static async Task<Dictionary<long, string>> PlacesAsync(
-        AppDbContext db, IEnumerable<long> locationIds, CancellationToken ct = default)
-    {
-        var ids        = locationIds.Distinct().ToList();
-        var stationIds = ids.Where(id => id is >= 60_000_000 and <= 63_999_999).Select(id => (int)id).ToList();
-        var regionIds  = ids.Where(id => id is >= 10_000_000 and <= 10_999_999).Select(id => (int)id).ToList();
-
-        var places = new Dictionary<long, string>();
-        if (stationIds.Count > 0)
-            foreach (var s in await db.SdeStations.AsNoTracking().Where(s => stationIds.Contains(s.StationId))
-                         .Select(s => new { s.StationId, s.Name }).ToListAsync(ct))
-                places[s.StationId] = s.Name;
-        if (regionIds.Count > 0)
-            foreach (var r in await db.SdeRegions.AsNoTracking().Where(r => regionIds.Contains(r.RegionId))
-                         .Select(r => new { r.RegionId, r.Name }).ToListAsync(ct))
-                places[r.RegionId] = r.Name;
-        return places;
-    }
-
-    /// <summary>The name shown for a source reading <paramref name="locationId"/>, stored as
-    /// <paramref name="stored"/>; <paramref name="placeEnglish"/> is that place's English name, when
-    /// it is a station or region.</summary>
-    public static string Shown(long locationId, string stored, string? placeEnglish) =>
-        placeEnglish is not null && stored == placeEnglish ? SdeNames.Location(locationId, stored) : stored;
 }
 
 public class SdeRegionOption
@@ -316,7 +277,9 @@ public class MarketPricingConfigVm : ReactiveObject, INotifyDataErrorInfo
 /// </summary>
 public class MarketSettingsViewModel : ReactiveObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly MarketSources                   _sources;
+    private readonly GameData                        _game;
+    private readonly IndyParkStore                   _parks;
     private readonly MarketPricingService            _svc;
     private readonly EsiClient                       _esiClient;
     private readonly BuildCostService?               _buildCostSvc;
@@ -608,12 +571,10 @@ public class MarketSettingsViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> UseSelectedLocationCommand       { get; }
     public ReactiveCommand<Unit, Unit> RecalculateBuildCostsCommand     { get; }
 
-    // ⚠️ A context of its own for each read and write, never one kept for the screen: picking a
-    // source reads its stations while the place typed is looked up, and a source removed straight
-    // after picking it threw "a second operation was started on this context" — on a command with
-    // nothing to catch it, which took the app down.
     public MarketSettingsViewModel(
-        IDbContextFactory<AppDbContext> dbFactory,
+        MarketSources                   sources,
+        GameData                        game,
+        IndyParkStore                   parks,
         MarketPricingService            svc,
         EsiClient                       esiClient,
         ObservableCollection<Character> characters,
@@ -621,7 +582,9 @@ public class MarketSettingsViewModel : ReactiveObject
         AppPreferencesService?          prefs = null)
     {
         _prefs         = prefs;
-        _dbFactory     = dbFactory;
+        _sources       = sources;
+        _game          = game;
+        _parks         = parks;
         _svc           = svc;
         _esiClient     = esiClient;
         _buildCostSvc  = buildCostSvc;
@@ -689,23 +652,17 @@ public class MarketSettingsViewModel : ReactiveObject
 
     private async Task LoadAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
         // Whatever is waiting is saved before the sources are read back over it.
         await FlushAsync();
 
         // By the name shown, so the picker waits for the interface language's names first.
         await SdeNames.EnsureLoadedAsync();
-        RegionOptions = (await db.SdeRegions.AsNoTracking()
-                .Where(r => !r.IsWormhole)
-                .Select(r => new SdeRegionOption { RegionId = r.RegionId, Name = r.Name })
-                .ToListAsync())
+        RegionOptions = (await _game.KnownSpaceRegionNamesAsync())
+            .Select(r => new SdeRegionOption(r.Key, r.Value))
             .OrderBy(r => r.DisplayName, StringComparer.CurrentCulture)
             .ToList();
 
-        var rows = await db.MarketPricingConfigs.AsNoTracking()
-            .OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
-            .ToListAsync();
-        var places = await MarketSourceNames.PlacesAsync(db, rows.Select(r => r.LocationId));
+        var (rows, places) = await _sources.StoredAsync();
 
         Configs.Clear();
         foreach (var row in rows)
@@ -713,38 +670,34 @@ public class MarketSettingsViewModel : ReactiveObject
 
         Selected = Configs.FirstOrDefault();
 
-        await using (var fdb = _dbFactory.CreateDbContext())
+        var defaults = await _sources.DefaultsAsync();
+        if (defaults is not null)
         {
-            var defaults = await fdb.MarketDefaultSettings.AsNoTracking()
-                .FirstOrDefaultAsync(d => d.Id == 1);
-            if (defaults is not null)
-            {
-                using var loading = _defaultsSave.Suspend();
-                // The two sources by their fields: "none" is a stored value, and the setters
-                // refuse null (see SetDefault).
-                SetDefault(ref _selectedAssetConfig, defaults.AssetValueConfigId.HasValue
-                    ? Configs.FirstOrDefault(c => c.Id == defaults.AssetValueConfigId.Value) : null,
-                    nameof(SelectedAssetConfig));
-                AssetValuePriceType         = defaults.AssetValuePriceType;
-                SetDefault(ref _selectedManufacturingConfig, defaults.ManufacturingConfigId.HasValue
-                    ? Configs.FirstOrDefault(c => c.Id == defaults.ManufacturingConfigId.Value) : null,
-                    nameof(SelectedManufacturingConfig));
-                ManufacturingPriceType      = defaults.ManufacturingPriceType;
-                MissingPriceMarkupPct          = defaults.MissingPriceMarkupPct;
-                FilterLowballBuyOrders         = defaults.FilterLowballBuyOrders;
-                LowballBuyOrderThresholdPct    = defaults.LowballBuyOrderThresholdPct;
-                PurchaseWhenCheaper            = defaults.PurchaseWhenCheaper;
-                PurchaseThresholdPct           = defaults.PurchaseThresholdPct;
-                ContractAverageDays            = ContractPricing.AverageDaysOf(defaults);
-                ContractCheckEnabled           = defaults.ContractCheckEnabled;
-                ContractCheckPct               = defaults.ContractCheckPct;
-                ContractMinCountEnabled        = defaults.ContractMinCountEnabled;
-                ContractMinCount               = defaults.ContractMinCount;
-                NetWorthBuildCapEnabled        = defaults.NetWorthBuildCapEnabled;
-                NetWorthBuildCapPct            = defaults.NetWorthBuildCapPct;
-                AcquisitionDays                = AcquisitionCosts.DaysOf(defaults);
-                IgnoreContractPrices           = defaults.IgnoreContractPrices;
-            }
+            using var loading = _defaultsSave.Suspend();
+            // The two sources by their fields: "none" is a stored value, and the setters
+            // refuse null (see SetDefault).
+            SetDefault(ref _selectedAssetConfig, defaults.AssetValueConfigId.HasValue
+                ? Configs.FirstOrDefault(c => c.Id == defaults.AssetValueConfigId.Value) : null,
+                nameof(SelectedAssetConfig));
+            AssetValuePriceType         = defaults.AssetValuePriceType;
+            SetDefault(ref _selectedManufacturingConfig, defaults.ManufacturingConfigId.HasValue
+                ? Configs.FirstOrDefault(c => c.Id == defaults.ManufacturingConfigId.Value) : null,
+                nameof(SelectedManufacturingConfig));
+            ManufacturingPriceType      = defaults.ManufacturingPriceType;
+            MissingPriceMarkupPct          = defaults.MissingPriceMarkupPct;
+            FilterLowballBuyOrders         = defaults.FilterLowballBuyOrders;
+            LowballBuyOrderThresholdPct    = defaults.LowballBuyOrderThresholdPct;
+            PurchaseWhenCheaper            = defaults.PurchaseWhenCheaper;
+            PurchaseThresholdPct           = defaults.PurchaseThresholdPct;
+            ContractAverageDays            = ContractPricing.AverageDaysOf(defaults);
+            ContractCheckEnabled           = defaults.ContractCheckEnabled;
+            ContractCheckPct               = defaults.ContractCheckPct;
+            ContractMinCountEnabled        = defaults.ContractMinCountEnabled;
+            ContractMinCount               = defaults.ContractMinCount;
+            NetWorthBuildCapEnabled        = defaults.NetWorthBuildCapEnabled;
+            NetWorthBuildCapPct            = defaults.NetWorthBuildCapPct;
+            AcquisitionDays                = AcquisitionCosts.DaysOf(defaults);
+            IgnoreContractPrices           = defaults.IgnoreContractPrices;
         }
     }
 
@@ -755,74 +708,32 @@ public class MarketSettingsViewModel : ReactiveObject
     /// </summary>
     private async Task SaveDefaultsAsync()
     {
-        int?    assetConfigId = SelectedAssetConfig?.Id;
-        string  assetType     = AssetValuePriceType;
-        int?    mfgConfigId   = SelectedManufacturingConfig?.Id;
-        string  mfgType       = ManufacturingPriceType;
-        decimal markup        = MissingPriceMarkupPct;
-        // ⚠️ bool, never 1/0: BOOLEAN on PostgreSQL, which refuses an integer and so failed the
-        // whole save there. SQLite stores a bool as 1/0 anyway.
-        bool    filterLowball = FilterLowballBuyOrders;
-        decimal lowballPct    = LowballBuyOrderThresholdPct;
-        bool    buyCheaper    = PurchaseWhenCheaper;
-        decimal buyThreshold  = PurchaseThresholdPct;
-        int     avgDays       = (int)Math.Clamp(Math.Round(ContractAverageDays),
-                                    ContractPricing.MinAverageDays, ContractPricing.MaxAverageDays);
-        bool    contractCheck = ContractCheckEnabled;
-        decimal contractPct   = ContractCheckPct;
-        bool    minEnabled    = ContractMinCountEnabled;
-        int     contractMin   = (int)Math.Max(1m, Math.Round(ContractMinCount));
-        bool    buildCap      = NetWorthBuildCapEnabled;
-        decimal buildCapPct   = NetWorthBuildCapPct;
-        int     acqDays       = (int)Math.Clamp(Math.Round(AcquisitionDays),
-                                    AcquisitionCosts.MinDays, AcquisitionCosts.MaxDays);
-        bool    ignoreContr   = IgnoreContractPrices;
+        var defaults = new MarketDefaultSettings
+        {
+            AssetValueConfigId          = SelectedAssetConfig?.Id,
+            AssetValuePriceType         = AssetValuePriceType,
+            ManufacturingConfigId       = SelectedManufacturingConfig?.Id,
+            ManufacturingPriceType      = ManufacturingPriceType,
+            MissingPriceMarkupPct       = MissingPriceMarkupPct,
+            FilterLowballBuyOrders      = FilterLowballBuyOrders,
+            LowballBuyOrderThresholdPct = LowballBuyOrderThresholdPct,
+            PurchaseWhenCheaper         = PurchaseWhenCheaper,
+            PurchaseThresholdPct        = PurchaseThresholdPct,
+            ContractAverageDays         = (int)Math.Clamp(Math.Round(ContractAverageDays),
+                                              ContractPricing.MinAverageDays, ContractPricing.MaxAverageDays),
+            ContractCheckEnabled        = ContractCheckEnabled,
+            ContractCheckPct            = ContractCheckPct,
+            ContractMinCountEnabled     = ContractMinCountEnabled,
+            ContractMinCount            = (int)Math.Max(1m, Math.Round(ContractMinCount)),
+            NetWorthBuildCapEnabled     = NetWorthBuildCapEnabled,
+            NetWorthBuildCapPct         = NetWorthBuildCapPct,
+            AcquisitionDays             = (int)Math.Clamp(Math.Round(AcquisitionDays),
+                                              AcquisitionCosts.MinDays, AcquisitionCosts.MaxDays),
+            IgnoreContractPrices        = IgnoreContractPrices,
+        };
 
         // Read above, on the UI thread; written off it.
-        await Task.Run(async () =>
-        {
-            await using var fdb = await _dbFactory.CreateDbContextAsync().ConfigureAwait(false);
-            await fdb.Database.ExecuteSqlInterpolatedAsync(
-                $"""
-                INSERT INTO "MarketDefaultSettings"
-                    ("Id", "AssetValueConfigId", "AssetValuePriceType",
-                     "ManufacturingConfigId", "ManufacturingPriceType", "MissingPriceMarkupPct",
-                     "FilterLowballBuyOrders", "LowballBuyOrderThresholdPct",
-                     "PurchaseWhenCheaper", "PurchaseThresholdPct",
-                     "ContractAverageDays", "ContractCheckEnabled", "ContractCheckPct",
-                     "ContractMinCountEnabled", "ContractMinCount",
-                     "NetWorthBuildCapEnabled", "NetWorthBuildCapPct", "AcquisitionDays",
-                     "IgnoreContractPrices")
-                VALUES
-                    (1, {assetConfigId}, {assetType},
-                     {mfgConfigId}, {mfgType}, {markup},
-                     {filterLowball}, {lowballPct},
-                     {buyCheaper}, {buyThreshold},
-                     {avgDays}, {contractCheck}, {contractPct},
-                     {minEnabled}, {contractMin},
-                     {buildCap}, {buildCapPct}, {acqDays},
-                     {ignoreContr})
-                ON CONFLICT("Id") DO UPDATE SET
-                    "IgnoreContractPrices"         = excluded."IgnoreContractPrices",
-                    "AcquisitionDays"              = excluded."AcquisitionDays",
-                    "ContractAverageDays"          = excluded."ContractAverageDays",
-                    "ContractCheckEnabled"         = excluded."ContractCheckEnabled",
-                    "ContractCheckPct"             = excluded."ContractCheckPct",
-                    "ContractMinCountEnabled"      = excluded."ContractMinCountEnabled",
-                    "ContractMinCount"             = excluded."ContractMinCount",
-                    "NetWorthBuildCapEnabled"      = excluded."NetWorthBuildCapEnabled",
-                    "NetWorthBuildCapPct"          = excluded."NetWorthBuildCapPct",
-                    "AssetValueConfigId"          = excluded."AssetValueConfigId",
-                    "AssetValuePriceType"         = excluded."AssetValuePriceType",
-                    "ManufacturingConfigId"        = excluded."ManufacturingConfigId",
-                    "ManufacturingPriceType"       = excluded."ManufacturingPriceType",
-                    "MissingPriceMarkupPct"        = excluded."MissingPriceMarkupPct",
-                    "FilterLowballBuyOrders"       = excluded."FilterLowballBuyOrders",
-                    "LowballBuyOrderThresholdPct"  = excluded."LowballBuyOrderThresholdPct",
-                    "PurchaseWhenCheaper"          = excluded."PurchaseWhenCheaper",
-                    "PurchaseThresholdPct"         = excluded."PurchaseThresholdPct"
-                """).ConfigureAwait(false);
-        });
+        await Task.Run(() => _sources.SaveDefaultsAsync(defaults));
 
         _ = _defaultsSave.FlashAsync(s => DefaultsStatus = s, SettingsText.Saved);
     }
@@ -852,9 +763,7 @@ public class MarketSettingsViewModel : ReactiveObject
     /// <summary>The parks, and the one build costs use, read again: a park added or renamed since shows here.</summary>
     public async Task LoadBuildCostParksAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var parks = await db.IndyParks.AsNoTracking()
-            .OrderBy(p => p.Name).Select(p => new { p.Id, p.Name, p.IsDefault }).ToListAsync();
+        var parks  = await _parks.ListAsync();
         var chosen = (int)(_prefs?.GetLong(BuildCostService.ParkKey, 0) ?? 0);
         if (chosen != 0 && parks.All(p => p.Id != chosen)) chosen = 0;   // a deleted park: back to the default
 
@@ -978,28 +887,21 @@ public class MarketSettingsViewModel : ReactiveObject
 
     private async Task LoadStationFilterOptionsAsync(MarketPricingConfigVm? config)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
         _loadingStationOptions = true;
         StationFilterOptions.Clear();
         SelectedStationFilter = null;
         if (config is null || config.IsFuzzwork) { _loadingStationOptions = false; return; }
 
-        var locationIds = await db.MarketRawOrders.AsNoTracking()
-            .Where(o => o.ConfigId == config.Id && !o.IsBuyOrder)
-            .Select(o => o.LocationId)
-            .Distinct()
-            .OrderBy(id => id)
-            .ToListAsync();
+        var locationIds = await _sources.SellLocationsAsync(config.Id);
+        var names       = await _game.PlaceNamesAsync(locationIds);
 
         StationFilterOptions.Add(new StationFilterOption { LocationId = null, Name = SettingsText.MarketAllStations });
 
-        var namedOptions = new List<StationFilterOption>();
-        foreach (var locId in locationIds)
+        var namedOptions = locationIds.Select(id => new StationFilterOption
         {
-            var station = await db.SdeStations.AsNoTracking()
-                .FirstOrDefaultAsync(s => s.StationId == (int)locId);
-            namedOptions.Add(new StationFilterOption { LocationId = locId, Name = station?.Name ?? string.Format(SettingsText.MarketLocationFallback, locId) });
-        }
+            LocationId = id,
+            Name       = names.GetValueOrDefault(id) ?? string.Format(SettingsText.MarketLocationFallback, id),
+        });
         foreach (var opt in namedOptions.OrderBy(o => o.DisplayName, StringComparer.CurrentCultureIgnoreCase))
             StationFilterOptions.Add(opt);
 
@@ -1010,8 +912,7 @@ public class MarketSettingsViewModel : ReactiveObject
 
     private async Task AddAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var config = new MarketPricingConfig
+        var config = await _sources.AddAsync(new MarketPricingConfig
         {
             Method       = MarketMethod.EsiRegion,
             LocationName = SettingsText.MarketNewSourceName,
@@ -1020,9 +921,7 @@ public class MarketSettingsViewModel : ReactiveObject
             IsEnabled    = true,
             SortOrder    = Configs.Count,
             LastStatus   = "",
-        };
-        db.MarketPricingConfigs.Add(config);
-        await db.SaveChangesAsync();
+        });
 
         var vm = Watched(ToVm(config));
         Configs.Add(vm);
@@ -1036,10 +935,6 @@ public class MarketSettingsViewModel : ReactiveObject
     ///
     /// <para>Nothing refreshes: a source's prices are fetched at its next refresh — Refresh this,
     /// Refresh all, or the market timer — and read with its new settings then.</para>
-    ///
-    /// <para>⚠️ Through a context of its own, off the UI thread, not the tab's long-lived one: that
-    /// one also serves the station list and the id lookup, which can be running when a save lands,
-    /// and a context runs one thing at a time.</para>
     /// </summary>
     private async Task SaveSourcesAsync()
     {
@@ -1048,35 +943,10 @@ public class MarketSettingsViewModel : ReactiveObject
         if (changed.Count == 0) return;
 
         // Read here, on the UI thread; a change made while these are written is the next save's.
-        var rows = changed.Select(s => new
-        {
-            s.Id, s.MethodKey, s.LocationName, s.LocationId, s.PriceType, s.AuthCharId,
-            s.IsEnabled, s.StationFilter, s.UsePercentileFilter, s.PercentilePercent,
-        }).ToList();
+        var rows = changed.Select(s => new MarketSourceEdit(s.Id, s.MethodKey, s.LocationName, s.LocationId, s.PriceType,
+            s.AuthCharId, s.IsEnabled, s.StationFilter, s.UsePercentileFilter, s.PercentilePercent)).ToList();
 
-        try
-        {
-            await Task.Run(async () =>
-            {
-                await using var db = await _dbFactory.CreateDbContextAsync().ConfigureAwait(false);
-                foreach (var r in rows)
-                {
-                    // Removed since it was changed: nothing to save.
-                    if (await db.MarketPricingConfigs.FindAsync(r.Id).ConfigureAwait(false) is not { } config) continue;
-
-                    config.Method               = r.MethodKey;
-                    config.LocationName         = r.LocationName;
-                    if (r.LocationId is { } id) config.LocationId = id;
-                    config.PriceType            = r.PriceType;
-                    config.AuthCharId           = r.AuthCharId;
-                    config.IsEnabled            = r.IsEnabled;
-                    config.StationFilter        = r.StationFilter;
-                    config.UsePercentileFilter  = r.UsePercentileFilter;
-                    config.PercentilePercent    = r.PercentilePercent;
-                }
-                await db.SaveChangesAsync().ConfigureAwait(false);
-            });
-        }
+        try { await Task.Run(() => _sources.SaveAsync(rows)); }
         catch
         {
             _changedSources.UnionWith(changed);   // tried again with the next change
@@ -1088,20 +958,9 @@ public class MarketSettingsViewModel : ReactiveObject
 
     private async Task RemoveAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
         if (Selected is null) return;
 
-        var config = await db.MarketPricingConfigs.FindAsync(Selected.Id);
-        if (config is not null)
-        {
-            await db.MarketItemPrices
-                .Where(p => p.ConfigId == config.Id)
-                .ExecuteDeleteAsync();
-            // Its orders too: left behind, they went on being read by what lists every source's orders.
-            await MarketPricingService.DeleteRawOrdersAsync(config.Id, db);
-            db.MarketPricingConfigs.Remove(config);
-            await db.SaveChangesAsync();
-        }
+        await _sources.RemoveAsync(Selected.Id);
 
         var removed = Selected;
         _changedSources.Remove(removed);
@@ -1136,7 +995,6 @@ public class MarketSettingsViewModel : ReactiveObject
 
     private async Task RefreshSelectedAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
         if (Selected is null) return;
         await _sourceSave.FlushAsync();   // as Refresh all
         IsBusy = true;
@@ -1145,8 +1003,7 @@ public class MarketSettingsViewModel : ReactiveObject
         {
             var refreshed = await Task.Run(async () => await _svc.RefreshConfigAsync(Selected.Id));
 
-            var updated = await db.MarketPricingConfigs.AsNoTracking()
-                .FirstOrDefaultAsync(c => c.Id == Selected.Id);
+            var updated = await _sources.FindAsync(Selected.Id);
             if (updated is not null)
             {
                 // As the refresh left them, not a change to save back.
@@ -1172,7 +1029,6 @@ public class MarketSettingsViewModel : ReactiveObject
 
     private async Task LookupLocationAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
         if (Selected is null) return;
         if (Selected.IsEsiRegion) return;
         if (!long.TryParse(Selected.LocationIdText, out var id) || id <= 0)
@@ -1201,12 +1057,10 @@ public class MarketSettingsViewModel : ReactiveObject
             {
                 // NPC station — query local SDE first (faster, no network). Shown in the interface
                 // language; its English is what tells a name left as the station's own.
-                var station = await db.SdeStations.AsNoTracking()
-                    .FirstOrDefaultAsync(s => s.StationId == (int)id);
-                if (station is not null)
+                if ((await _game.PlaceNamesAsync([id])).GetValueOrDefault(id) is { } station)
                 {
-                    Selected.ResolvedLocationName = SdeNames.Station(id, station.Name);
-                    Selected.PlaceName            = station.Name;
+                    Selected.ResolvedLocationName = SdeNames.Station(id, station);
+                    Selected.PlaceName            = station;
                 }
                 else
                 {
@@ -1224,7 +1078,6 @@ public class MarketSettingsViewModel : ReactiveObject
         Justification = "The results are sorted for the user by the name shown, in the user's language.")]
     private async Task SearchLocationsAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
         if (string.IsNullOrWhiteSpace(LocationSearch)) return;
 
         long? charId = Selected?.AuthCharId ?? (CharacterOptions is [var first, ..] ? first.CharId : null);
@@ -1244,14 +1097,9 @@ public class MarketSettingsViewModel : ReactiveObject
             // Resolve station IDs from local SDE — with the stations whose name in the interface
             // language holds the text, since ESI searches the English names only.
             var ids = (result?.Station ?? []).Concat(SdeNames.Find(SdeNameKind.Station, LocationSearch.Trim()))
-                .Select(i => (int)i).Distinct().ToList();
-            if (ids.Count > 0)
-            {
-                var stations = await db.SdeStations.AsNoTracking()
-                    .Where(s => ids.Contains(s.StationId))
-                    .ToListAsync();
-                found.AddRange(stations.Select(s => new LocationResult(s.StationId, s.Name, SettingsText.MarketResultStation)));
-            }
+                .Distinct();
+            found.AddRange((await _game.PlaceNamesAsync(ids))
+                .Select(s => new LocationResult(s.Key, s.Value, SettingsText.MarketResultStation)));
 
             // Resolve structure IDs via ESI — fetch up to 100, parallelized with a cap of 10 concurrent.
             if (result?.Structure?.Count > 0)

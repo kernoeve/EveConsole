@@ -314,6 +314,9 @@ public static class ServiceRegistration
         services.AddSingleton<EveConsole.Services.Worklist.IWorklistGenerator,
                               EveConsole.Services.Worklist.InventionGenerator>();
         services.AddSingleton<EveConsole.Services.Worklist.WorklistService>();
+        services.AddSingleton<EveConsole.Services.Worklist.WorklistRules>();
+        services.AddSingleton<EveConsole.Services.Worklist.HaulOptions>();
+        services.AddSingleton<EveConsole.Services.Worklist.FinalProductsService>();
         services.AddSingleton<IndyFacilityCheckService>();
 
         // Game log import — reads EVE's own logs into GameLogEvents for tools to
@@ -554,6 +557,59 @@ public static class ServiceRegistration
         services.AddSingleton<WalCheckpointService>();
         services.AddSingleton<TimerForceService>();
         services.AddSingleton<ExportFormatSettings>();
+
+        services.AddSingleton<GameData>();
+        services.AddSingleton<IndustryJobBrowser>();
+        services.AddSingleton<CorpStructureStore>();
+        services.AddSingleton<AlertSettingsStore>();
+        services.AddSingleton<MercenaryDenStore>();
+        services.AddSingleton<ScheduledTaskStore>();
+        services.AddSingleton<AlarmStore>();
+        services.AddSingleton<EveConsole.Alarms.AlarmNames>();
+        services.AddSingleton<OwnerDirectory>();
+        services.AddSingleton<IndyParkStore>();
+        services.AddSingleton<MarketSources>();
+        services.AddSingleton<MarketTotalsService>();
+        services.AddSingleton<ItemDetailsService>();
+        services.AddSingleton<ContractsStore>();
+        services.AddSingleton<ContractNameResolver>();
+        services.AddSingleton<CourierCargoStore>();
+        services.AddSingleton<TrackedOrderStore>();
+        services.AddSingleton<SalesHistory>();
+        services.AddSingleton<StoreDirectory>();
+        services.AddSingleton<InvLevelCollectionTransfer>();
+        services.AddSingleton<EveConsole.Services.Fitting.FittingWorkshop>();
+        services.AddSingleton<WalletLedger>();
+        services.AddSingleton<LogHistory>();
+        services.AddSingleton<UsageHistory>();
+        services.AddSingleton<NotificationLog>();
+        services.AddSingleton<MonitorData>();
+        services.AddSingleton<OverviewData>();
+        services.AddSingleton<OwnerAccounts>();
+        services.AddSingleton<CharacterWhereabouts>();
+        services.AddSingleton<GameDataBuilds>();
+        services.AddSingleton<Services.Intel.IntelLookup>();
+        services.AddSingleton<TableBrowser>();
+        services.AddSingleton<AssetList>();
+        services.AddSingleton<StructureStore>();
+        services.AddSingleton<AppraisalService>();
+        services.AddSingleton<MarketGroupLists>();
+        services.AddSingleton<TradeOpportunitiesService>();
+        services.AddSingleton<CharacterSheet>();
+        services.AddSingleton<FittingsService>();
+        services.AddSingleton<EntityBrowserService>();
+        services.AddSingleton<PlayerActivityService>();
+        services.AddSingleton<PriceOverrideService>();
+        services.AddSingleton<SlackPictureSearch>();
+        services.AddSingleton<UniverseMapService>();
+        services.AddSingleton<RoutePlannerService>();
+        services.AddSingleton<EveConsole.Services.Intel.IntelZoneService>();
+        services.AddSingleton<EveConsole.Services.Worklist.BottleneckService>();
+        // The two explain the hauling the logistics generator plans, so they ask that one.
+        services.AddSingleton(sp => new EveConsole.Services.Worklist.ItemContentionService(
+            sp.GetRequiredService<IDbContextFactory<AppDbContext>>(), sp.GetRequiredService<EveConsole.Services.Worklist.WorklistSettings>(), Logistics(sp)));
+        services.AddSingleton(sp => new EveConsole.Services.Worklist.HaulPressureService(
+            sp.GetRequiredService<IDbContextFactory<AppDbContext>>(), sp.GetRequiredService<EveConsole.Services.Worklist.WorklistSettings>(), Logistics(sp)));
         return services;
     }
 
@@ -563,6 +619,10 @@ public static class ServiceRegistration
     /// <para>⚠️ Asked for when the first context is made, not here: a worker's database may still be moved, restored
     /// or shrunk after this has run, and a path read now would be the one it was moved from.</para>
     /// </summary>
+    private static EveConsole.Services.Worklist.LogisticsGenerator? Logistics(IServiceProvider sp) =>
+        sp.GetRequiredService<EveConsole.Services.Worklist.WorklistService>().Generators
+          .OfType<EveConsole.Services.Worklist.LogisticsGenerator>().FirstOrDefault();
+
     private static void AddDatabase(IServiceCollection services) =>
         services.AddDbContextFactory<AppDbContext>((sp, options) =>
         {

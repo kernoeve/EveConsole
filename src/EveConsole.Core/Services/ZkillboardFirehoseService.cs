@@ -135,7 +135,7 @@ public sealed class ZkillboardFirehoseService(
             _batching    = false;
             _foundInARow = 0;
 
-            var wait = until - DateTimeOffset.UtcNow;
+            var wait = until - AppClock.UtcNow;
             if (wait > TimeSpan.Zero)
                 await Task.Delay(wait < TimeSpan.FromSeconds(IdleTickSecs) ? wait : TimeSpan.FromSeconds(IdleTickSecs), ct);
             return;

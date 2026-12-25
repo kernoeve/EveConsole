@@ -249,7 +249,7 @@ public class SdeImportService
             if (buildInfo is not null)
             {
                 db.ChangeTracker.AutoDetectChangesEnabled = true;
-                buildInfo.ImportedAt = DateTimeOffset.UtcNow;
+                buildInfo.ImportedAt = AppClock.UtcNow;
                 var existing = await db.SdeBuildInfos.FindAsync([1], ct);
                 if (existing is null)
                     db.SdeBuildInfos.Add(buildInfo);

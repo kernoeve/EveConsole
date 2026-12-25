@@ -10,7 +10,6 @@ using EveConsole.Models;
 using EveConsole.Monitoring;
 using EveConsole.Localization;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using ReactiveUI;
 using Avalonia.Media;
@@ -55,7 +54,7 @@ public sealed class OnlineCharacterVm(string name, string location, string ship,
     }
 }
 
-public class MainWindowViewModel : ReactiveObject
+public partial class MainWindowViewModel : ReactiveObject
 {
     public OverviewViewModel              OverviewVm             { get; }
     public AlertSettingsViewModel         AlertSettingsVm        { get; }
@@ -105,11 +104,8 @@ public class MainWindowViewModel : ReactiveObject
                 var cs = AppConfig.GetPostgresConnection() ?? "";
                 var b  = new Npgsql.NpgsqlConnectionStringBuilder(cs);
 
-                await using var conn = new Npgsql.NpgsqlConnection(AppDb.PostgresConnectionString(cs));
-                await conn.OpenAsync().ConfigureAwait(false);
-                await using var cmd = new Npgsql.NpgsqlCommand(
-                    "SELECT pg_size_pretty(pg_database_size(current_database()))", conn);
-                var size = (await cmd.ExecuteScalarAsync().ConfigureAwait(false))?.ToString() ?? ShellText.DbSizeUnknown;
+                var size = await PostgresSetup.SizeAsync(cs).ConfigureAwait(false);
+                if (size.Length == 0) size = ShellText.DbSizeUnknown;
 
                 return string.Format(ShellText.TipDbPostgres, b.Host, b.Database, size);
             }
@@ -222,7 +218,7 @@ public class MainWindowViewModel : ReactiveObject
         string.Format(ShellText.TipWorkerDetails, headline,
                       s.Headless ? string.Format(ShellText.WorkerHostHeadless, s.HostName) : s.HostName,
                       s.ProcessId, s.Version, s.LeaseTakenUtc.ToLocalTime(),
-                      Ago(DateTimeOffset.UtcNow - s.HeartbeatUtc));
+                      Ago(AppClock.UtcNow - s.HeartbeatUtc));
 
     private static string Ago(TimeSpan t) =>
         t < TimeSpan.FromMinutes(1) ? string.Format(ShellText.AgoSeconds, Math.Max(0, (int)t.TotalSeconds))
@@ -257,24 +253,8 @@ public class MainWindowViewModel : ReactiveObject
     }
 
     public ApiActivityViewModel           ActivityVm             { get; }
-    public EsiExplorerViewModel           ExplorerVm             { get; }
-    public ErrorLogViewModel              ErrorLogVm             { get; }
-    public AgentUsageViewModel            AgentUsageVm           { get; }
-    public GameLogViewerViewModel         GameLogViewerVm        { get; }
-    public ChatLogViewerViewModel         ChatLogViewerVm        { get; }
-    public AssetBrowserViewModel          AssetBrowserVm         { get; }
-    public IndustryBrowserViewModel       IndustryBrowserVm      { get; }
-    public CharacterViewerViewModel       CharacterViewerVm      { get; }
-    public ItemBrowserViewModel           ItemBrowserVm          { get; }
-    public NetWorthViewModel              NetWorthVm             { get; }
-    public IncomeExpenseViewModel         IncomeExpenseVm        { get; }
     /// <summary>The Income &amp; Expense tool. Not <see cref="IncomeExpenseVm"/>, which is the
     /// Overview's section: the tool's owner and dates must not move the Overview.</summary>
-    public IncomeExpenseToolViewModel     IncomeExpenseToolVm    { get; }
-    public TradeOpportunitiesViewModel    TradeOpportunitiesVm   { get; }
-    public IndustryOpportunitiesViewModel IndustryOpportunitiesVm { get; }
-    public IndyParksViewModel             IndyParksVm            { get; }
-    public SystemIndexViewModel           SystemIndexVm          { get; }
     public JabberViewModel                JabberVm               { get; }
     public MumbleViewModel                MumbleVm               { get; }
     public IrcViewModel                   IrcVm                  { get; }
@@ -285,82 +265,12 @@ public class MainWindowViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> OpenMessagesCommand { get; }
     public ReactiveCommand<Unit, Unit> OpenGroupChatCommand { get; }
     public ReactiveCommand<Unit, Unit> OpenEveMailCommand { get; }
-    public ProductionCalculatorViewModel  ProductionCalcVm       { get; }
-    public FittingViewModel               FittingVm              { get; }
-    public PriceOverrideViewModel         PriceOverrideVm        { get; }
-    public StructureBrowserViewModel      StructureBrowserVm     { get; }
-    public PlanetaryIndustryViewModel     PlanetaryIndustryVm    { get; }
     /// <summary>Planetary Industry's one door to the data, for the Settings window's PI boxes.</summary>
     public EveConsole.Services.Pi.PiService Pi                   { get; }
-    public MapToolViewModel                MapVm                  { get; }
 
-    /// <summary>The Intel tool: live intel by system, the feed, and pastes.</summary>
-    public IntelViewModel                  IntelVm                { get; }
-
-    /// <summary>
-    /// What the Intel tool is given to reach beyond itself: Settings (the kill-feed warning's link), the
-    /// map, and who parses intel. A copy inherits the same.
-    /// </summary>
-    private IntelViewModel WireIntel(IntelViewModel intel)
-    {
-        intel.OpenSettingsTab = tab => OpenSettingsTab?.Invoke(tab);
-        intel.ShowOnMap = id =>
-        {
-            ShowTool("universe");
-            MapVm.ShowUniverseTab().Map.FocusSystems([id]);
-        };
-        intel.WorkerLine = () => WorkerState switch
-        {
-            WorkerOwnership.Mine  => IntelText.WorkerHere,
-            WorkerOwnership.Other => string.Format(System.Globalization.CultureInfo.CurrentCulture, IntelText.WorkerOn, WorkerOwner),
-            WorkerOwnership.None  => IntelText.WorkerNone,
-            _                     => "",
-        };
-        return intel;
-    }
-    public AlarmsViewModel                AlarmsVm               { get; }
-    public SchedulerViewModel             SchedulerVm            { get; }
-    public JumpPlannerViewModel           JumpPlannerVm          { get; }
     public AlarmActionRunner              AlarmActions           { get; }
-    public WalletViewModel                WalletVm               { get; }
-    public ContractsViewModel             ContractsVm            { get; }
-    public NotificationsViewModel         NotificationsVm        { get; }
-    public MarketViewerViewModel          MarketViewerVm         { get; }
-    public SalesTrackerViewModel          SalesTrackerVm         { get; }
-    public SaleListingViewModel           SaleListingBuildVm     { get; }
-    public SaleListingViewModel           SaleListingMarketVm    { get; }
-    public OrderTrackerViewModel          OrderTrackerVm         { get; }
-    public StandingBuyOrdersViewModel     StandingBuyOrdersVm    { get; }
-    public WorklistViewModel              WorklistVm             { get; }
-    public LpMarketValuesViewModel        LpMarketValuesVm       { get; }
-    public ItemValuationViewModel         ItemValuationVm        { get; }
-    public PlayerEntitiesViewModel        PlayerEntitiesVm       { get; }
-    public NpcEntitiesViewModel           NpcEntitiesVm          { get; }
-    public MarketSettingsViewModel        MarketVm               { get; }
-    public TimerSettingsViewModel         TimerVm                { get; }
     public AgentPanelViewModel            AgentVm                { get; }
-    public MarketLevelViewModel           MarketLevelVm          { get; }
-    public InvLevelViewModel              InvLevelVm             { get; }
-    public SalePostingViewModel           SalePostingVm          { get; }
-    public StoresViewModel                StoresVm               { get; }
-    public CorpActivityViewModel          CorpActivityVm         { get; }
-    public CorpStructuresViewModel        CorpStructuresVm       { get; }
-    public MercenaryDensViewModel         MercenaryDensVm        { get; }
-    public ClientLayoutsViewModel         ClientLayoutsVm        { get; }
-    public KillmailBrowserViewModel       KillmailBrowserVm      { get; }
-    public BattleReportViewModel          BattleReportVm         { get; }
     public EveMailViewModel               EveMailVm              { get; }
-    public PriceHistorySettingsViewModel  PriceHistorySettingsVm { get; }
-    public PollingSettingsViewModel       PollingSettingsVm      { get; }
-    public CorpTop10SettingsViewModel     CorpTop10SettingsVm    { get; }
-    public SlackSettingsViewModel         SlackSettingsVm        { get; }
-    public OnlineServicesSettingsViewModel OnlineServicesSettingsVm { get; }
-    public ConnectorSettingsViewModel     ConnectorSettingsVm    { get; }
-    public DiscordSettingsViewModel       DiscordSettingsVm      { get; }
-    public GameLogSettingsViewModel       GameLogSettingsVm      { get; }
-    public ChatLogSettingsViewModel       ChatLogSettingsVm      { get; }
-    public ZkillboardSettingsViewModel    ZkbSettingsVm          { get; }
-    public IntelSettingsViewModel         IntelSettingsVm        { get; }
 
     /// <summary>The one shared read side of intel, and the jumps it is measured in: for the panels' Intel controls.</summary>
     public EveConsole.Services.Intel.IntelSnapshotService IntelSnapshots { get; }
@@ -368,7 +278,6 @@ public class MainWindowViewModel : ReactiveObject
 
     /// <summary>The intel watch list, for "Always alert" and "Ignore" on a pilot in a panel.</summary>
     public EveConsole.Services.Intel.IntelWatchList       IntelWatch     { get; }
-    public MapStatsSettingsViewModel      MapStatsSettingsVm     { get; }
     public SlackService                   Slack                  { get; }
     public TtsService                     TtsService             { get; }
     public SpeechInputService             SpeechInputService     { get; }
@@ -406,8 +315,8 @@ public class MainWindowViewModel : ReactiveObject
     {
         void Tick()
         {
-            EveTimeText = DateTimeOffset.UtcNow.ToString("HH:mm:ss");
-            LocalTimeText = DateTimeOffset.Now.ToString("HH:mm:ss");
+            EveTimeText = AppClock.UtcNow.ToString("HH:mm:ss");
+            LocalTimeText = AppClock.Now.ToString("HH:mm:ss");
         }
 
         Tick();
@@ -605,12 +514,12 @@ public class MainWindowViewModel : ReactiveObject
         return GroupChatVm.HasUnread ? GroupChatVm.ShowUnreadAsync() : Task.CompletedTask;
     }
 
-    private void StartOnlineCharactersWatch(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
+    private void StartOnlineCharactersWatch(CharacterWhereabouts whereabouts, AppErrorLogger errorLogger)
     {
-        _ = RefreshOnlineCharactersAsync(dbFactory, errorLogger);
+        _ = RefreshOnlineCharactersAsync(whereabouts, errorLogger);
 
         var timer = new System.Timers.Timer(TimeSpan.FromSeconds(30)) { AutoReset = true };
-        timer.Elapsed += (_, _) => _ = RefreshOnlineCharactersAsync(dbFactory, errorLogger);
+        timer.Elapsed += (_, _) => _ = RefreshOnlineCharactersAsync(whereabouts, errorLogger);
         timer.Start();
     }
 
@@ -620,17 +529,13 @@ public class MainWindowViewModel : ReactiveObject
     /// <summary>Who each row of <see cref="OnlineCharacters"/> is, in the same order.</summary>
     private List<long> _onlineCharacterIds = [];
 
-    private async Task RefreshOnlineCharactersAsync(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
+    private async Task RefreshOnlineCharactersAsync(CharacterWhereabouts whereabouts, AppErrorLogger errorLogger)
     {
         try
         {
             // Off the UI thread: SQLite has no real async I/O, and awaiting it here would freeze
             // the window.
-            var rows = await Task.Run(async () =>
-            {
-                await using var db = await dbFactory.CreateDbContextAsync();
-                return await EveConsole.Services.OnlineCharacters.ReadAsync(db);
-            });
+            var rows = await Task.Run(() => whereabouts.OnlineAsync());
 
             var online = rows.Where(r => r.Online).OrderBy(r => r.Name).ToList();
 
@@ -693,8 +598,6 @@ public class MainWindowViewModel : ReactiveObject
 
     /// <summary>Held here because SettingsViewModel is built by hand when the window is
     /// opened rather than resolved from DI.</summary>
-    public OtherSettingsViewModel OtherSettingsVm { get; private set; } = null!;
-    public DataRetentionSettingsViewModel DataRetentionVm { get; private set; } = null!;
 
     public string EveTimeUrl    => _uiLinks?.EveTimeUrl ?? UiLinkSettings.EveOnlineTimeUrl;
     public string EveTimeLinkTip => string.Format(ShellText.TipEveTimeLink, EveTimeUrl);
@@ -1234,9 +1137,9 @@ public class MainWindowViewModel : ReactiveObject
 
     public bool CanCopy(string toolId) => toolId == "overview" || _newCopy.ContainsKey(toolId);
 
-    /// <summary>The app's own of a tool and every open copy of it, for whatever has to reach them all.</summary>
-    public IEnumerable<T> AllOf<T>(T own) where T : class =>
-        AllTabs.Select(t => t.ViewModel).OfType<T>().Prepend(own).Distinct().ToList();
+    /// <summary>The app's own of a tool, if it has been made, and every open copy of it, for whatever has to reach them all.</summary>
+    public IEnumerable<T> AllOf<T>() where T : class =>
+        AllTabs.Select(t => t.ViewModel).OfType<T>().Union(Made<T>()).ToList();
 
     /// <summary>
     /// What the app's own tool was given to call, here and by the main window (open the Item
@@ -1254,26 +1157,13 @@ public class MainWindowViewModel : ReactiveObject
         }
     }
 
-    /// <summary>
-    /// Parks added, deleted or renamed in Indy Parks, the app's own or a copy. They're chosen in
-    /// Compare, the Production Calculator and the Worklist's Industry tab, which each fill their
-    /// dropdown only once, so every one of them, in every copy, reads them again.
-    /// </summary>
-    private void ParksChanged()
-    {
-        foreach (var parks in AllOf(IndyParksVm)) if (parks.Compare is { } compare) _ = compare.LoadParksAsync();
-        foreach (var calc in AllOf(ProductionCalcVm)) _ = calc.LoadParksAsync();
-        foreach (var worklist in AllOf(WorklistVm)) _ = worklist.IndustryVm.ReloadParksAsync();
-    }
-
     /// <summary>A copy made by <paramref name="make"/>, given what <paramref name="own"/> was given.</summary>
-    private void CopyOf<T>(string toolId, Func<T> own, Func<T> make, Action<T>? wire = null) where T : class
+    private void CopyOf<T>(string toolId, Func<T> own, Func<T>? make = null) where T : class
     {
         _newCopy[toolId] = () =>
         {
-            var copy = make();
+            var copy = make is null ? Make<T>() : make();
             InheritCallbacks(own(), copy);
-            wire?.Invoke(copy);
             return copy;
         };
     }
@@ -1648,55 +1538,38 @@ public class MainWindowViewModel : ReactiveObject
 
     // ── Constructor ───────────────────────────────────────────────────────────
 
+    private readonly IServiceProvider    _services;
+    private readonly AgentService        _agent;
+    private readonly CorpActivityService _corpActivity;
+
+    /// <summary>
+    /// A screen with everything its constructor asks for: the services from the app's own, and
+    /// <paramref name="given"/> for what no service can supply (the characters list, another screen).
+    /// A new need of a screen's is a parameter there, and nothing here.
+    /// </summary>
+    private T Make<T>(params object[] given) where T : class =>
+        ActivatorUtilities.CreateInstance<T>(_services, given);
+
+    private WorklistViewModel NewWorklist() => Make<WorklistViewModel>(
+        Make<WorklistMarketAltsViewModel>(), Make<WorklistInvRulesViewModel>(), Make<WorklistCorpAltsViewModel>(),
+        Make<WorklistIndustryViewModel>(), Make<WorklistStationLevelsViewModel>(), Make<WorklistFinalProductsViewModel>(),
+        Make<WorklistHaulingViewModel>());
+
     public MainWindowViewModel(
-        EsiAuthService                  auth,
+        IServiceProvider                services,
         EsiClient                       esi,
-        IDbContextFactory<AppDbContext> dbFactory,
-        SdeImportService                sdeService,
-        HoboImportService               hoboService,
+        CharacterWhereabouts whereabouts,
         EsiPollingService               pollingService,
         WorkerLease                     workerLease,
-        Services.ClientLayouts.ClientLayoutStore clientLayoutStore,
-        Services.ClientLayouts.ClientLayoutService clientLayoutService,
         WorkerActivityService           workerActivity,
         ApiActivityViewModel            activityVm,
         AlarmMuteState                  alarmMute,
-        ApiActivityLog                  activityLog,
-        MarketPricingService            marketPricing,
-        MarketLevelService              marketLevelService,
-        InvLevelService                 invLevelService,
-        SalePostingService              salePostingService,
-        StoreNeedService                storeNeeds,
-        StoreMailService                storeMailService,
-        EveConsole.Services.WebStore.WebStoreSyncService webStoreSync,
-        EveConsole.Services.WebStore.CloudflareDeployService cloudflareDeploy,
-
-        OrderLabelService               orderLabels,
-        BatchAddService                 batchAddService,
         CorpActivityService             corpActivityService,
-        CharacterSummaryService         characterSummaryService,
-        StandingBuyOrderService         standingBuyOrderService,
-        EveConsole.Services.Worklist.WorklistService worklistService,
-        EveConsole.Services.Worklist.WorklistMarketAltService worklistMarketAltService,
-        EveConsole.Services.Worklist.WorklistCorpAltService worklistCorpAltService,
-        EveConsole.Services.Worklist.IndustryAssignmentService industryAssignmentService,
-        EveConsole.Services.Worklist.IndustryBlueprintService  industryBlueprintService,
-        EveConsole.Services.Worklist.WorklistSettings worklistSettings,
-        IndyFacilityCheckService        indyFacilityCheck,
-        IndyStructureLinkService        indyStructureLink,
-        IndyBulkAddService              indyBulkAdd,
-        KillmailBrowserService          killmailBrowserService,
-        EveConsole.Services.Battle.BattleReportService battleReportService,
         BuildCostService                buildCostService,
-        ProductionCalculatorService     prodCalcService,
         EveConsole.Services.Jabber.JabberService jabberService,
-        EveConsole.Services.Jabber.EmoteService emoteService,
         EveConsole.Services.Mumble.MumbleService mumbleService,
         EveConsole.Services.Irc.IrcService ircService,
         EveConsole.Services.Messages.DirectMessagesService directMessages,
-        IServiceScopeFactory            scopeFactory,
-        TimerSettingsService            timerSettings,
-        TimerForceService               timerForce,
         AgentService                    agentService,
         AppErrorLogger                  errorLogger,
         KillMailService                 killMailService,
@@ -1704,112 +1577,55 @@ public class MainWindowViewModel : ReactiveObject
         TtsService                      ttsService,
         SpeechInputService              speechInputService,
         GlobalHotkeyService             hotkeyService,
-        NewsService                     newsService,
         AppPreferencesService           appPrefs,
         DatabaseBackupService           dbBackup,
-        CorpTop10ExcludeService         corpTop10Exclude,
-        CorpReportTitles                 corpReportTitles,
-        MarketHistoryService            historyService,
-        ContractsService                contractsService,
         SlackService                    slackService,
-        DiscordService                  discordService,
-        OnlineServices                  onlineServices,
-        EveConsole.Services.Connector.ConnectorService connectorService,
-        LinkedCharacterStore            linkedCharacterStore,
-        MonitoringSettings              monitoringSettings,
-        GameLogImportService            gameLogImport,
-        ChatLogImportService            chatLogImport,
-        IntelService                    intelService,
-        ZkillboardSettings              zkillboardSettings,
-        ZkillboardPollingService        zkbPolling,
-        ZkillboardFirehoseService       zkbFirehose,
-        ZkillboardBackfillService       zkbBackfill,
-        MapStatsSettings                mapStatsSettings,
-        MapStatsBackfillService         mapStatsBackfill,
-        MapStatsPollingService          mapStatsPolling,
-        MapStatsService                 mapStatsService,
-        SystemViewService               systemViewService,
-        ZkillboardPostService           zkbPost,
-        EntityNameBackfillService       entityNames,
         EveServerStatusService          serverStatus,
         UiLinkSettings                  uiLinks,
-        DataRetentionService        dataRetention,
-        OrderFulfilmentService      orderFulfilment,
-        ExportFormatSettings            exportFormat,
         AlarmService                    alarmService,
-        AlarmSoundService               alarmSounds,
         AlarmActionRunner               alarmActions,
-        JumpPlannerService              jumpPlanner,
-        LpStoreService                  lpStoreService,
-        LpValueService                  lpValueService,
-        SchedulerService                schedulerService,
-        ScheduledBlockRenderer          blockRenderer,
-        EveScoutService                 eveScout,
-        SystemGraph                     systemGraph,
-        SovCampaignService              sovCampaigns,
         EveConsole.Services.Pi.PiService piService,
-        ParkComparisonService           parkCompare,
-        CostIndexHistoryService         costIndexHistory,
-        LiveIntelService                liveIntel,
-        JumpBridgeService               jumpBridges,
-        EveConsole.Services.Intel.IntelSettings        intelSettings,
         EveConsole.Services.Intel.IntelSnapshotService intelSnapshots,
         EveConsole.Services.Intel.IntelDistanceService intelDistances,
-        EveConsole.Services.Intel.IntelPasteService    intelPaste,
-        EveConsole.Services.Intel.IntelWatchList       intelWatch)
+        EveConsole.Services.Intel.IntelWatchList       intelWatch,
+        EntityBrowserService            entityBrowser,
+        UniverseMapService              universeMapService)
     {
+        _services       = services;
+        _agent          = agentService;
+        _corpActivity   = corpActivityService;
         StartupTrace.Step("main view model: its services resolved, body starts");
         // The main window's selection, as those who ask the main view model for it see it.
         Main.WhenAnyValue(w => w.SelectedTab).Subscribe(_ => this.RaisePropertyChanged(nameof(SelectedTab)));
 
         AlarmActions = alarmActions;
         _uiLinks        = uiLinks;
-        StartupTrace.Step("new OtherSettingsVm");
-        OtherSettingsVm = new OtherSettingsViewModel(uiLinks);
-        StartupTrace.Step("new DataRetentionVm");
-        DataRetentionVm = new DataRetentionSettingsViewModel(dataRetention);
         BindServerStatus(serverStatus);
         ThemeService.Changed   += OnThemeChanged;
         UiScaleService.Changed += OnUiScaleChanged;
 
         Slack             = slackService;
-        StartupTrace.Step("new SlackSettingsVm");
-        SlackSettingsVm   = new SlackSettingsViewModel(slackService);
-        StartupTrace.Step("new OnlineServicesSettingsVm");
-        OnlineServicesSettingsVm = new OnlineServicesSettingsViewModel(onlineServices);
-        ConnectorSettingsVm      = new ConnectorSettingsViewModel(connectorService, linkedCharacterStore);
-        StartupTrace.Step("new DiscordSettingsVm");
-        DiscordSettingsVm = new DiscordSettingsViewModel(discordService);
-        StartupTrace.Step("new GameLogSettingsVm");
-        GameLogSettingsVm = new GameLogSettingsViewModel(monitoringSettings, gameLogImport);
-        StartupTrace.Step("new ChatLogSettingsVm");
-        ChatLogSettingsVm = new ChatLogSettingsViewModel(monitoringSettings, chatLogImport, intelService);
-        StartupTrace.Step("new ZkbSettingsVm");
-        ZkbSettingsVm     = new ZkillboardSettingsViewModel(zkillboardSettings, zkbPolling, zkbFirehose, zkbBackfill, zkbPost);
-        IntelSettingsVm   = new IntelSettingsViewModel(intelSettings, intelSnapshots, dbFactory);
         IntelSnapshots    = intelSnapshots;
         IntelDistances    = intelDistances;
         IntelWatch        = intelWatch;
-        StartupTrace.Step("new MapStatsSettingsVm");
-        MapStatsSettingsVm = new MapStatsSettingsViewModel(mapStatsSettings, mapStatsBackfill, mapStatsPolling, mapStatsService, eveScout);
         StartupTrace.Step("new AlertSettingsVm");
-        AlertSettingsVm   = new AlertSettingsViewModel(dbFactory);
+        AlertSettingsVm   = Make<AlertSettingsViewModel>();
         StartupTrace.Step("new OverviewVm");
-        OverviewVm        = new OverviewViewModel(dbFactory.CreateDbContext(), AlertSettingsVm, errorLogger, newsService, appPrefs, corpActivityService, dbFactory, esi, standingBuyOrderService, indyFacilityCheck);
+        OverviewVm        = Make<OverviewViewModel>(AlertSettingsVm);
         // Another Overview, for a Tool Container: its own layout, everything else as the main one (WireLike).
         _newOverview = (layoutKey, section) =>
         {
-            var overview = new OverviewViewModel(dbFactory.CreateDbContext(), AlertSettingsVm, errorLogger, newsService, appPrefs, corpActivityService,
-                dbFactory, esi, standingBuyOrderService, indyFacilityCheck, isMain: false, layoutKey: layoutKey);
+            var overview = layoutKey is null ? Make<OverviewViewModel>(AlertSettingsVm, false)
+                                             : Make<OverviewViewModel>(AlertSettingsVm, false, layoutKey);
             overview.WireLike(OverviewVm);
             if (section is not null) overview.ShowOnlySection(section, load: false);
             _ = LoadAfterMainAsync(overview);
             return overview;
         };
         StartupTrace.Step("new CharacterVm");
-        CharacterVm       = new CharacterViewModel(auth, esi, dbFactory.CreateDbContext(), errorLogger);
+        CharacterVm       = Make<CharacterViewModel>();
         StartupTrace.Step("new SdeVm");
-        SdeVm             = new SdeViewModel(sdeService, hoboService, dbFactory.CreateDbContext(), appPrefs, errorLogger);
+        SdeVm             = Make<SdeViewModel>();
 
         // Not awaited: the engine name is right immediately, and only the hover detail is late.
         _ = LoadDbEngineTipAsync();
@@ -1835,69 +1651,24 @@ public class MainWindowViewModel : ReactiveObject
         _workerTimer.Tick += (_, _) => _ = RefreshWorkerAsync();
         _workerTimer.Start();
         ActivityVm        = activityVm;
-        StartupTrace.Step("new CharacterViewerVm");
-        CharacterViewerVm = new CharacterViewerViewModel(dbFactory.CreateDbContext(), CharacterVm.Characters,
-            characterSummaryService);
-        StartupTrace.Step("new NetWorthVm");
-        NetWorthVm        = new NetWorthViewModel(dbFactory);
-        StartupTrace.Step("new IncomeExpenseVm");
-        IncomeExpenseVm   = new IncomeExpenseViewModel(dbFactory, errorLogger);
-        StartupTrace.Step("new IncomeExpenseToolVm");
-        IncomeExpenseToolVm = new IncomeExpenseToolViewModel(dbFactory, errorLogger);
-        StartupTrace.Step("new MarketVm");
-        MarketVm          = new MarketSettingsViewModel(dbFactory, marketPricing, esi, CharacterVm.Characters, buildCostService, appPrefs);
-        var fittingsService = new FittingsService(esi);
-        StartupTrace.Step("new FittingVm");
-        FittingVm         = new FittingViewModel(dbFactory, fittingsService, CharacterVm.Characters, esi);
         // When an SDE import finishes — by hand, by itself, or on another PC sharing the database — the
         // fitting tool reads the new game data; one that loaded during the import gets its second try.
         SdeVm.WhenAnyValue(x => x.IsUpdating).Skip(1).Where(busy => !busy)
-            .Subscribe(idle => { foreach (var fitting in AllOf(FittingVm)) _ = fitting.ReloadGameDataAsync(); });
-        StartupTrace.Step("new MarketLevelVm");
-        MarketLevelVm     = new MarketLevelViewModel(marketLevelService, dbFactory, fittingsService,
-            CharacterVm.Characters, batchAddService, prodCalcService);
-        // appPrefs is the constructor parameter, not the AppPrefs property — that is not assigned
-        // until far below this line, and passing it here handed the view model a null.
-        StartupTrace.Step("new InvLevelVm");
-        InvLevelVm        = new InvLevelViewModel(invLevelService, dbFactory, appPrefs,
-            batchAddService, prodCalcService, fittingsService,
-            CharacterVm.Characters);
-        StartupTrace.Step("new SalePostingVm");
-        SalePostingVm     = new SalePostingViewModel(salePostingService, dbFactory, batchAddService, slackService, exportFormat, discordService, esi, storeNeeds);
-        StartupTrace.Step("new StoresVm");
-        StoresVm          = new StoresViewModel(dbFactory, salePostingService, storeMailService, orderLabels, errorLogger, webStoreSync, workerLease, cloudflareDeploy, esi);
-
-        StartupTrace.Step("new CorpActivityVm");
-        CorpActivityVm    = new CorpActivityViewModel(corpActivityService, CharacterVm.Corporations, corpTop10Exclude, corpReportTitles, slackService, exportFormat, errorLogger, discordService);
-        StartupTrace.Step("new CorpStructuresVm");
-        CorpStructuresVm  = new CorpStructuresViewModel(dbFactory, CharacterVm.Corporations, errorLogger);
-        StartupTrace.Step("new MercenaryDensVm");
-        MercenaryDensVm   = new MercenaryDensViewModel(dbFactory, errorLogger);
+            .Subscribe(idle => { foreach (var fitting in AllOf<FittingViewModel>()) _ = fitting.ReloadGameDataAsync(); });
         MumbleService     = mumbleService;
-        StartupTrace.Step("new ClientLayoutsVm");
-        ClientLayoutsVm   = new ClientLayoutsViewModel(clientLayoutStore, clientLayoutService, dbFactory, errorLogger,
-            () => [.. mumbleService.Sessions.Select(s => new MumbleServerChoice(s.Server.Id, s.Server.Name.Length > 0 ? s.Server.Name : s.Server.Host))],
-            () => [.. ContainerToolChoices.Select(i => new ToolChoice(i.ToolId, i.Title))],
-            // ⚠️ Asked for when the editor needs it: Group Chat is made after this.
-            () => [.. (GroupChatVm?.PanelRooms() ?? []).Select(r => new PanelRoomChoice(r.Id, r.Name))]);
-        StartupTrace.Step("new KillmailBrowserVm");
-        KillmailBrowserVm = new KillmailBrowserViewModel(killmailBrowserService, CharacterVm.Characters);
-        StartupTrace.Step("new BattleReportVm");
-        BattleReportVm    = new BattleReportViewModel(battleReportService,
-            ids => corpActivityService.ResolveNamesAsync(ids), zkillboardSettings, dbFactory);
         MailSvc           = eveMailService;
         StartupTrace.Step("new EveMailVm");
-        EveMailVm         = new EveMailViewModel(eveMailService, CharacterVm.Characters);
+        EveMailVm         = Make<EveMailViewModel>(CharacterVm.Characters);
         StartupTrace.Step("new JabberVm");
-        JabberVm          = new JabberViewModel(jabberService, appPrefs, emoteService);
+        JabberVm          = Make<JabberViewModel>();
         StartupTrace.Step("new MumbleVm");
-        MumbleVm          = new MumbleViewModel(mumbleService, appPrefs);
+        MumbleVm          = Make<MumbleViewModel>();
         StartupTrace.Step("new IrcVm");
-        IrcVm             = new IrcViewModel(ircService);
+        IrcVm             = Make<IrcViewModel>();
         StartupTrace.Step("new MessagesVm");
-        MessagesVm        = new MessagesViewModel(directMessages, appPrefs, alarmSounds, alarmMute, emoteService);
+        MessagesVm        = Make<MessagesViewModel>();
         StartupTrace.Step("new GroupChatVm");
-        GroupChatVm       = new GroupChatViewModel(jabberService, mumbleService, appPrefs, alarmSounds, alarmMute, emoteService, ircService);
+        GroupChatVm       = Make<GroupChatViewModel>();
         OpenMessagesCommand = ReactiveCommand.CreateFromTask(OpenMessagesAsync);
         OpenGroupChatCommand = ReactiveCommand.CreateFromTask(OpenGroupChatAsync);
         OpenEveMailCommand = ReactiveCommand.Create(OpenEveMail);
@@ -1906,12 +1677,6 @@ public class MainWindowViewModel : ReactiveObject
         MumbleVm.OpenDirect = (server, peer, name) => MessagesVm.Open(new EveConsole.Services.Messages.DmKey(EveConsole.Services.Messages.MumbleDmSource.Name, server, peer), name);
         GroupChatVm.OpenIrcDirect = (server, nick) => MessagesVm.Open(new EveConsole.Services.Messages.DmKey(EveConsole.Services.Messages.IrcDmSource.Name, server,
             ircService.SessionOf(server)?.Fold(nick) ?? EveConsole.Services.Irc.IrcSupport.Fold(nick, "rfc1459")), nick);
-        CorpActivityVm.RequestOpenKillmail = killMailId =>
-        {
-            OpenTool("killmails");
-            KillmailBrowserVm.SelectById(killMailId);
-        };
-
         OverviewVm.NavigateToCharacterSkills = characterName =>
         {
             OpenTool("characters");
@@ -1924,8 +1689,7 @@ public class MainWindowViewModel : ReactiveObject
         };
         OverviewVm.NavigateToStandingBuyOrders = () => OpenTool("standing_buy_orders");
         OverviewVm.NavigateToIndustryJobs      = () => OpenTool("industry");
-        // ContractsVm is built further down; the lambda runs long after, so the flow analysis is the only thing objecting.
-        OverviewVm.NavigateToActiveContracts   = () => { OpenTool("contracts"); ContractsVm!.ShowActivePersonal(); };
+        OverviewVm.NavigateToActiveContracts   = () => { OpenTool("contracts"); ContractsVm.ShowActivePersonal(); };
         OverviewVm.NavigateToOrderTracker      = () => OpenTool("order_tracker");
         OverviewVm.NavigateToEveMail           = () => { OpenTool("eve_mail"); EveMailVm.ShowUnread(); };
         OverviewVm.NavigateToGroupChat         = () => { OpenTool("group_chat"); _ = GroupChatVm.ShowUnreadAsync(); };
@@ -1937,125 +1701,22 @@ public class MainWindowViewModel : ReactiveObject
             KillmailBrowserVm.SelectById(killMailId);
         };
         OverviewVm.OpenToolRequested = OpenTool;
-        StartupTrace.Step("new TimerVm");
-        TimerVm           = new TimerSettingsViewModel(pollingService, timerSettings, timerForce);
         _pollingService   = pollingService;
         _buildCostService = buildCostService;
 
-        StartupTrace.Step("new PriceHistorySettingsVm");
-        PriceHistorySettingsVm = new PriceHistorySettingsViewModel(dbFactory.CreateDbContext());
-        StartupTrace.Step("new PollingSettingsVm");
-        PollingSettingsVm      = new PollingSettingsViewModel(appPrefs);
-        StartupTrace.Step("new CorpTop10SettingsVm");
-        CorpTop10SettingsVm    = new CorpTop10SettingsViewModel(corpTop10Exclude, corpReportTitles);
-        StartupTrace.Step("new ItemBrowserVm");
-        ItemBrowserVm          = new ItemBrowserViewModel(dbFactory.CreateDbContext(), historyService, dbFactory, appPrefs);
-        StartupTrace.Step("new IndyParksVm");
-        IndyParksVm            = new IndyParksViewModel(dbFactory, corpActivityService, errorLogger,
-                                                        indyStructureLink, indyBulkAdd, pollingService);
-        // Indy Parks, Compare, and the System Index tool: one record of cost indices for both.
-        IndyParksVm.Compare = new ParkComparisonViewModel(parkCompare, costIndexHistory, dbFactory);
-        StartupTrace.Step("new SystemIndexVm");
-        SystemIndexVm       = new SystemIndexViewModel(dbFactory, costIndexHistory);
-        StartupTrace.Step("new WalletVm");
-        WalletVm               = new WalletViewModel(dbFactory, errorLogger);
-        StartupTrace.Step("new ContractsVm");
-        ContractsVm            = new ContractsViewModel(dbFactory, esi, errorLogger, contractsService);
-        StartupTrace.Step("new NotificationsVm");
-        NotificationsVm        = new NotificationsViewModel(dbFactory, esi, errorLogger);
-        StartupTrace.Step("new MarketViewerVm");
-        MarketViewerVm         = new MarketViewerViewModel(dbFactory, errorLogger);
-        StartupTrace.Step("new SalesTrackerVm");
-        SalesTrackerVm         = new SalesTrackerViewModel(dbFactory, errorLogger, corpActivityService, orderLabels);
-        StartupTrace.Step("new SaleListingBuildVm");
-        SaleListingBuildVm     = new SaleListingViewModel(dbFactory, errorLogger, corpActivityService, SaleCostBasis.BuildCost);
-        StartupTrace.Step("new SaleListingMarketVm");
-        SaleListingMarketVm    = new SaleListingViewModel(dbFactory, errorLogger, corpActivityService, SaleCostBasis.MarketValue);
-        OverviewVm.SaleListingBuild  = SaleListingBuildVm;   // let the Overview embed them as sections
-        OverviewVm.SaleListingMarket = SaleListingMarketVm;
-        OverviewVm.IncomeExpense     = IncomeExpenseVm;
-        SaleListingBuildVm.OpenSalesTracker  = () => OpenTool("sales_tracker");
-        SaleListingMarketVm.OpenSalesTracker = () => OpenTool("sales_tracker");
-        // Built here rather than further down: the order tracker's buyer picker needs it, and a
-        // service constructed after its first consumer is a null nobody notices until the box is
-        // typed into.
-        var entityBrowser      = new EntityBrowserService(dbFactory, esi);
-
-        StartupTrace.Step("new OrderTrackerVm");
-        OrderTrackerVm         = new OrderTrackerViewModel(dbFactory, orderLabels, entityBrowser, errorLogger, orderFulfilment);
-        StartupTrace.Step("new StandingBuyOrdersVm");
-        StandingBuyOrdersVm    = new StandingBuyOrdersViewModel(standingBuyOrderService, corpActivityService);
-        StartupTrace.Step("new WorklistVm");
-        WorklistVm             = new WorklistViewModel(worklistService,
-                                     new WorklistMarketAltsViewModel(worklistMarketAltService, corpActivityService, dbFactory),
-                                     new WorklistInvRulesViewModel(dbFactory, corpActivityService, worklistMarketAltService),
-                                     new WorklistCorpAltsViewModel(dbFactory, worklistCorpAltService),
-                                     new WorklistIndustryViewModel(dbFactory, industryAssignmentService, worklistSettings, errorLogger, corpActivityService, worklistMarketAltService),
-                                     new WorklistStationLevelsViewModel(dbFactory, corpActivityService, worklistSettings),
-                                     new WorklistFinalProductsViewModel(dbFactory, appPrefs, errorLogger),
-                                     new WorklistHaulingViewModel(dbFactory, worklistSettings, errorLogger),
-                                     new EveConsole.Services.Worklist.BottleneckService(dbFactory, industryAssignmentService,
-                                                           industryBlueprintService, worklistSettings),
-                                     new EveConsole.Services.Worklist.ItemContentionService(dbFactory, worklistSettings,
-                                         worklistService.Generators.OfType<EveConsole.Services.Worklist.LogisticsGenerator>().FirstOrDefault()),
-                                     new EveConsole.Services.Worklist.HaulPressureService(dbFactory, worklistSettings,
-                                         worklistService.Generators.OfType<EveConsole.Services.Worklist.LogisticsGenerator>().FirstOrDefault()));
-
-        // ⚠️ After construction, not with the other Overview wiring above — WorklistVm does not
-        // exist until this line, so assigning it earlier set null and left every worklist section
-        // on the Overview permanently blank.
-        OverviewVm.Worklist = WorklistVm;
-
-        // Adding, renaming or deleting an inventory group changes what the Worklist's group
-        // pickers should offer. They load once, so without this a new group is missing until a
-        // restart and a renamed one keeps its old label — making a rule look like it points at a
-        // group that no longer exists.
-        InvLevelVm.GroupsChanged = async () =>
-        {
-            foreach (var worklist in AllOf(WorklistVm))
-            {
-                await worklist.RulesVm.LoadAsync();
-                await worklist.StationLevelsVm.LoadAsync();
-                await worklist.CharacterLevelsVm.LoadAsync();
-            }
-        };
-
-        StartupTrace.Step("new LpMarketValuesVm");
-        LpMarketValuesVm       = new LpMarketValuesViewModel(dbFactory, lpValueService);
-        StartupTrace.Step("new ItemValuationVm");
-        ItemValuationVm        = new ItemValuationViewModel(dbFactory);
-        StartupTrace.Step("new PlayerEntitiesVm");
-        PlayerEntitiesVm       = new PlayerEntitiesViewModel(entityBrowser, killmailBrowserService,
-                                     new PlayerActivityService(dbFactory, corpActivityService));
-        StartupTrace.Step("new NpcEntitiesVm");
-        NpcEntitiesVm          = new NpcEntitiesViewModel(entityBrowser, killmailBrowserService);
-        StartupTrace.Step("new ProductionCalcVm");
-        ProductionCalcVm       = new ProductionCalculatorViewModel(dbFactory, prodCalcService, appPrefs);
-        StartupTrace.Step("new PriceOverrideVm");
-        PriceOverrideVm        = new PriceOverrideViewModel(new PriceOverrideService(dbFactory), buildCostService);
-        StartupTrace.Step("new StructureBrowserVm");
-        StructureBrowserVm     = new StructureBrowserViewModel(
-                                     dbFactory, pollingService, esi, new FittingOptionService(dbFactory),
-                                     appPrefs, indyStructureLink);
+        // The tools some of its sections show, each made when such a section is on.
+        OverviewVm.Embedded = new OverviewEmbedded(
+            () => SaleListingBuildVm, () => SaleListingMarketVm, () => IncomeExpenseVm, () => WorklistVm);
         Pi                     = piService;
-        StartupTrace.Step("new PlanetaryIndustryVm");
-        PlanetaryIndustryVm    = new PlanetaryIndustryViewModel(piService, errorLogger);
-        // Refresh in the PI tool reads the colonies from ESI on the poll's next pass, and the
-        // tool shows what that brings as soon as the layouts are in.
-        PlanetaryIndustryVm.AskEsi = () =>
-        {
-            pollingService.ResetCallTime("char.planets");
-            pollingService.ResetCallTime("char.planets.layouts");
-        };
         pollingService.EndpointPolled += key =>
         {
             if (key == "char.planets.layouts")
-                Dispatcher.UIThread.Post(() => { foreach (var pi in AllOf(PlanetaryIndustryVm)) pi.EsiPolled(); });
+                Dispatcher.UIThread.Post(() => { foreach (var pi in AllOf<PlanetaryIndustryViewModel>()) pi.EsiPolled(); });
             if (key is "char.contracts" or "corp.contracts")
-                Dispatcher.UIThread.Post(() => { foreach (var contracts in AllOf(ContractsVm)) contracts.Owned.Polls.Polled(IsOpen(contracts)); });
+                Dispatcher.UIThread.Post(() => { foreach (var contracts in AllOf<ContractsViewModel>()) contracts.Owned.Polls.Polled(IsOpen(contracts)); });
         };
         killMailService.Stored += () =>
-            Dispatcher.UIThread.Post(() => { foreach (var kills in AllOf(KillmailBrowserVm)) kills.Polls.Polled(IsOpen(kills)); });
+            Dispatcher.UIThread.Post(() => { foreach (var kills in AllOf<KillmailBrowserViewModel>()) kills.Polls.Polled(IsOpen(kills)); });
         // The Overview's PI alerts open the colony they are about, or the list for several.
         OverviewVm.Pi                     = piService;
         OverviewVm.NavigateToPi           = (character, planet) => { OpenTool("planetary_industry"); PlanetaryIndustryVm.ShowColony(character, planet); };
@@ -2063,42 +1724,6 @@ public class MainWindowViewModel : ReactiveObject
         // The structure alerts open Corp Structures on the corporation, and the structure they name.
         OverviewVm.NavigateToCorpStructures = (corp, structure) => { OpenTool("corp_structures"); CorpStructuresVm.Show(corp, structure); };
         OverviewVm.NavigateToMercenaryDens  = den => { OpenTool("mercenary_dens"); MercenaryDensVm.Show(den); };
-        var universeMapService = new UniverseMapService(dbFactory);
-        // Each system tab gets a page of its own, wired to the Item Browser like the rest.
-        SystemPageViewModel NewSystemPage() => new(systemViewService, killmailBrowserService)
-        {
-            NavigateToItemAction = typeId =>
-            {
-                OpenTool("items");
-                _ = ItemBrowserVm.NavigateToItemCommand.Execute(typeId).Subscribe();
-            },
-        };
-        // The jump planner and the route planner are tabs of the map tool.
-        StartupTrace.Step("new JumpPlannerVm");
-        JumpPlannerVm          = new JumpPlannerViewModel(jumpPlanner);
-        StartupTrace.Step("new MapVm");
-        // The intel alarms' reach, for the map's alert zone outline: one for every copy of the map.
-        var intelZones         = new EveConsole.Services.Intel.IntelZoneService(dbFactory, systemGraph, errorLogger,
-                                                                                intelDistances, intelSnapshots);
-        MapVm                  = new MapToolViewModel(
-            universeMapService, mapStatsService, appPrefs, NewSystemPage,
-            liveIntel, errorLogger, jumpBridges,
-            new RoutePlannerService(dbFactory, systemGraph, jumpBridges, esi, eveScout),
-            JumpPlannerVm, dbFactory, eveScout, sovCampaigns, intelZones);
-        StartupTrace.Step("new IntelVm");
-        IntelVm                = WireIntel(new IntelViewModel(intelSnapshots, intelDistances, intelPaste, universeMapService,
-                                                              dbFactory, CharacterVm.Characters, intelWatch));
-        StartupTrace.Step("new AlarmsVm");
-        AlarmsVm               = new AlarmsViewModel(dbFactory, alarmService, alarmSounds, alarmMute);
-        StartupTrace.Step("new SchedulerVm");
-        SchedulerVm            = new SchedulerViewModel(dbFactory, schedulerService, blockRenderer, slackService, discordService,
-                                                        corpActivityService, salePostingService, errorLogger, batchAddService,
-                                                        parkCompare, onlineServices,
-                                                        new SlackPictureSearch(entityBrowser, dbFactory));
-        // Parks are added, deleted and renamed in Indy Parks but chosen in the Production
-        // Calculator and the Worklist's Industry tab, which each fill their dropdown only once.
-        IndyParksVm.ParksChanged += ParksChanged;
-
         // One wiring for every killmail row in the app — browser, corp activity, system
         // page, entity viewers.
         EntityNavigator.Instance.OpenEntity = (kind, id) =>
@@ -2140,165 +1765,64 @@ public class MainWindowViewModel : ReactiveObject
             return $"Map overlay set to {mode.Name}.";
         };
 
-        Action<int> showSystem = systemId =>
-        {
-            OpenTool("universe");
-            MapVm.OpenSystem(systemId);
-        };
-        PlayerEntitiesVm.NavigateToSystem = showSystem;
-        NpcEntitiesVm.NavigateToSystem    = showSystem;
-
-        NpcEntitiesVm.NavigateToItem = typeId =>
-        {
-            OpenTool("items");
-            _ = ItemBrowserVm.NavigateToItemCommand.Execute(typeId).Subscribe();
-        };
-        PlayerEntitiesVm.NavigateToNpc = (kind, id) =>
-        {
-            OpenTool("npc_entities");
-            NpcEntitiesVm.Open(kind, id);
-        };
-        ProductionCalcVm.NavigateToItemAction = typeId =>
-        {
-            OpenTool("items");
-            _ = ItemBrowserVm.NavigateToItemCommand.Execute(typeId).Subscribe();
-        };
-        CharacterViewerVm.NavigateToItemAction = typeId =>
-        {
-            OpenTool("items");
-            _ = ItemBrowserVm.NavigateToItemCommand.Execute(typeId).Subscribe();
-        };
-        LpMarketValuesVm.NavigateToItemAction = typeId =>
-        {
-            OpenTool("items");
-            _ = ItemBrowserVm.NavigateToItemCommand.Execute(typeId).Subscribe();
-        };
-        ItemValuationVm.NavigateToItemAction = typeId =>
-        {
-            OpenTool("items");
-            _ = ItemBrowserVm.NavigateToItemCommand.Execute(typeId).Subscribe();
-        };
-        KillmailBrowserVm.NavigateToItemAction = typeId =>
-        {
-            OpenTool("items");
-            _ = ItemBrowserVm.NavigateToItemCommand.Execute(typeId).Subscribe();
-        };
-
-        KillmailBrowserVm.NavigateToSystemAction = systemId =>
-        {
-            OpenTool("universe");
-            MapVm.OpenSystem(systemId);
-        };
-
-        using var tmpDb      = dbFactory.CreateDbContext();
-        var connString       = tmpDb.Database.GetConnectionString()!;
-        StartupTrace.Step("new ExplorerVm");
-        ExplorerVm           = new EsiExplorerViewModel(connString);
-        StartupTrace.Step("new ErrorLogVm");
-        ErrorLogVm           = new ErrorLogViewModel(dbFactory, errorLogger);
-        StartupTrace.Step("new AgentUsageVm");
-        AgentUsageVm         = new AgentUsageViewModel(dbFactory, errorLogger);
-        // A model a paid service has added gets a rate row of its own when the tool is opened.
-        AgentUsageVm.SyncListedRates = ct => agentService.Telemetry is { } telemetry
-            ? EveConsole.Agent.ListedRates.SyncAsync(agentService.Settings, telemetry, ct)
-            : Task.FromResult(0);
-        StartupTrace.Step("new GameLogViewerVm");
-        GameLogViewerVm      = new GameLogViewerViewModel(dbFactory, errorLogger);
-        StartupTrace.Step("new ChatLogViewerVm");
-        ChatLogViewerVm      = new ChatLogViewerViewModel(dbFactory, errorLogger, monitoringSettings);
-        StartupTrace.Step("new AssetBrowserVm");
-        AssetBrowserVm       = new AssetBrowserViewModel(connString);
-        StartupTrace.Step("new IndustryBrowserVm");
-        IndustryBrowserVm    = new IndustryBrowserViewModel(connString, indyFacilityCheck, new Services.Worklist.InventionService(dbFactory));
-        StartupTrace.Step("new TradeOpportunitiesVm");
-        TradeOpportunitiesVm = new TradeOpportunitiesViewModel(connString, historyService, batchAddService);
-        StartupTrace.Step("new IndustryOpportunitiesVm");
-        IndustryOpportunitiesVm = new IndustryOpportunitiesViewModel(connString, historyService, batchAddService);
-
         // ── Copies: each tool made again as its own was above, given what its own was given ──
         // A copy is released when its tab closes (Forget), so each of these undoes what it follows.
         // Not Client Layouts or Indy Parks: two editors would save their own stale copy of the same
         // layout or park over each other. Not Background Processes, Messages or Group Chat, the
         // app's one record of what they show (and chat plays its sounds once per copy). Asked for
         // another of one of these, the one there is moves to where it was asked for (MoveTo).
-        CopyOf("characters", () => CharacterViewerVm, () => new CharacterViewerViewModel(dbFactory.CreateDbContext(), CharacterVm.Characters, characterSummaryService));
-        CopyOf("assets", () => AssetBrowserVm, () => new AssetBrowserViewModel(connString));
-        CopyOf("items", () => ItemBrowserVm, () => new ItemBrowserViewModel(dbFactory.CreateDbContext(), historyService, dbFactory, appPrefs));
-        CopyOf("industry", () => IndustryBrowserVm, () => new IndustryBrowserViewModel(connString, indyFacilityCheck, new Services.Worklist.InventionService(dbFactory)));
-        CopyOf("system_index", () => SystemIndexVm, () => new SystemIndexViewModel(dbFactory, costIndexHistory));
-        CopyOf("prod_calc", () => ProductionCalcVm, () => new ProductionCalculatorViewModel(dbFactory, prodCalcService, appPrefs));
-        CopyOf("fitting", () => FittingVm, () => new FittingViewModel(dbFactory, fittingsService, CharacterVm.Characters, esi));
-        CopyOf("price_overrides", () => PriceOverrideVm, () => new PriceOverrideViewModel(new PriceOverrideService(dbFactory), buildCostService));
-        CopyOf("structure_browser", () => StructureBrowserVm,
-            () => new StructureBrowserViewModel(dbFactory, pollingService, esi, new FittingOptionService(dbFactory), appPrefs, indyStructureLink));
-        CopyOf("planetary_industry", () => PlanetaryIndustryVm, () => new PlanetaryIndustryViewModel(piService, errorLogger));
+        CopyOf("characters", () => CharacterViewerVm, () => Make<CharacterViewerViewModel>(CharacterVm.Characters));
+        CopyOf("assets", () => AssetBrowserVm, () => Make<AssetBrowserViewModel>());
+        CopyOf("items", () => ItemBrowserVm, () => Make<ItemBrowserViewModel>());
+        CopyOf("industry", () => IndustryBrowserVm);
+        CopyOf("system_index", () => SystemIndexVm);
+        CopyOf("prod_calc", () => ProductionCalcVm);
+        CopyOf("fitting", () => FittingVm, () => Make<FittingViewModel>(CharacterVm.Characters));
+        CopyOf("price_overrides", () => PriceOverrideVm);
+        CopyOf("structure_browser", () => StructureBrowserVm);
+        CopyOf("planetary_industry", () => PlanetaryIndustryVm);
         // A jump planner of its own too: the map's tabs are its own.
-        CopyOf("universe", () => MapVm, () => new MapToolViewModel(
-            universeMapService, mapStatsService, appPrefs, NewSystemPage,
-            liveIntel, errorLogger, jumpBridges,
-            new RoutePlannerService(dbFactory, systemGraph, jumpBridges, esi, eveScout),
-            new JumpPlannerViewModel(jumpPlanner), dbFactory, eveScout, sovCampaigns, intelZones));
+        CopyOf("universe", () => MapVm, () => NewMap(Make<JumpPlannerViewModel>()));
         // Another Intel tool, on another monitor perhaps: it opens with the filters kept on this PC.
-        CopyOf("intel", () => IntelVm, () => new IntelViewModel(intelSnapshots, intelDistances, intelPaste, universeMapService,
-                                                               dbFactory, CharacterVm.Characters, intelWatch));
-        CopyOf("alarms", () => AlarmsVm, () => new AlarmsViewModel(dbFactory, alarmService, alarmSounds, alarmMute));
-        CopyOf("scheduler", () => SchedulerVm, () => new SchedulerViewModel(dbFactory, schedulerService, blockRenderer, slackService, discordService,
-            corpActivityService, salePostingService, errorLogger, batchAddService, parkCompare, onlineServices,
-            new SlackPictureSearch(entityBrowser, dbFactory)));
-        CopyOf("trade", () => TradeOpportunitiesVm, () => new TradeOpportunitiesViewModel(connString, historyService, batchAddService));
-        CopyOf("industry_opps", () => IndustryOpportunitiesVm, () => new IndustryOpportunitiesViewModel(connString, historyService, batchAddService));
-        CopyOf("market_levels", () => MarketLevelVm, () => new MarketLevelViewModel(marketLevelService, dbFactory, fittingsService,
-            CharacterVm.Characters, batchAddService, prodCalcService));
-        CopyOf("inv_levels", () => InvLevelVm, () => new InvLevelViewModel(invLevelService, dbFactory, appPrefs,
-            batchAddService, prodCalcService, fittingsService, CharacterVm.Characters));
-        CopyOf("sale_posting", () => SalePostingVm, () => new SalePostingViewModel(salePostingService, dbFactory, batchAddService, slackService, exportFormat, discordService, esi, storeNeeds));
-        CopyOf("stores", () => StoresVm, () => new StoresViewModel(dbFactory, salePostingService, storeMailService, orderLabels, errorLogger, webStoreSync, workerLease, cloudflareDeploy, esi));
-        CopyOf("net_worth", () => NetWorthVm, () => new NetWorthViewModel(dbFactory));
-        CopyOf("income_expense", () => IncomeExpenseToolVm, () => new IncomeExpenseToolViewModel(dbFactory, errorLogger));
-        CopyOf("wallet", () => WalletVm, () => new WalletViewModel(dbFactory, errorLogger));
-        CopyOf("contracts", () => ContractsVm, () => new ContractsViewModel(dbFactory, esi, errorLogger, contractsService));
-        CopyOf("market_viewer", () => MarketViewerVm, () => new MarketViewerViewModel(dbFactory, errorLogger));
-        CopyOf("sales_tracker", () => SalesTrackerVm, () => new SalesTrackerViewModel(dbFactory, errorLogger, corpActivityService, orderLabels));
-        CopyOf("sale_list_build", () => SaleListingBuildVm, () => new SaleListingViewModel(dbFactory, errorLogger, corpActivityService, SaleCostBasis.BuildCost));
-        CopyOf("sale_list_market", () => SaleListingMarketVm, () => new SaleListingViewModel(dbFactory, errorLogger, corpActivityService, SaleCostBasis.MarketValue));
-        CopyOf("order_tracker", () => OrderTrackerVm, () => new OrderTrackerViewModel(dbFactory, orderLabels, entityBrowser, errorLogger, orderFulfilment));
-        CopyOf("standing_buy_orders", () => StandingBuyOrdersVm, () => new StandingBuyOrdersViewModel(standingBuyOrderService, corpActivityService));
-        CopyOf("worklist", () => WorklistVm, () => new WorklistViewModel(worklistService,
-            new WorklistMarketAltsViewModel(worklistMarketAltService, corpActivityService, dbFactory),
-            new WorklistInvRulesViewModel(dbFactory, corpActivityService, worklistMarketAltService),
-            new WorklistCorpAltsViewModel(dbFactory, worklistCorpAltService),
-            new WorklistIndustryViewModel(dbFactory, industryAssignmentService, worklistSettings, errorLogger, corpActivityService, worklistMarketAltService),
-            new WorklistStationLevelsViewModel(dbFactory, corpActivityService, worklistSettings),
-            new WorklistFinalProductsViewModel(dbFactory, appPrefs, errorLogger),
-            new WorklistHaulingViewModel(dbFactory, worklistSettings, errorLogger),
-            new EveConsole.Services.Worklist.BottleneckService(dbFactory, industryAssignmentService, industryBlueprintService, worklistSettings),
-            new EveConsole.Services.Worklist.ItemContentionService(dbFactory, worklistSettings,
-                worklistService.Generators.OfType<EveConsole.Services.Worklist.LogisticsGenerator>().FirstOrDefault()),
-            new EveConsole.Services.Worklist.HaulPressureService(dbFactory, worklistSettings,
-                worklistService.Generators.OfType<EveConsole.Services.Worklist.LogisticsGenerator>().FirstOrDefault())));
-        CopyOf("lp_market_values", () => LpMarketValuesVm, () => new LpMarketValuesViewModel(dbFactory, lpValueService));
-        CopyOf("item_valuation", () => ItemValuationVm, () => new ItemValuationViewModel(dbFactory));
-        CopyOf("player_entities", () => PlayerEntitiesVm, () => new PlayerEntitiesViewModel(entityBrowser, killmailBrowserService,
-            new PlayerActivityService(dbFactory, corpActivityService)));
-        CopyOf("npc_entities", () => NpcEntitiesVm, () => new NpcEntitiesViewModel(entityBrowser, killmailBrowserService));
-        CopyOf("corp_activity", () => CorpActivityVm, () => new CorpActivityViewModel(corpActivityService, CharacterVm.Corporations, corpTop10Exclude,
-            corpReportTitles, slackService, exportFormat, errorLogger, discordService));
-        CopyOf("corp_structures", () => CorpStructuresVm, () => new CorpStructuresViewModel(dbFactory, CharacterVm.Corporations, errorLogger));
-        CopyOf("mercenary_dens", () => MercenaryDensVm, () => new MercenaryDensViewModel(dbFactory, errorLogger));
-        CopyOf("killmails", () => KillmailBrowserVm, () => new KillmailBrowserViewModel(killmailBrowserService, CharacterVm.Characters));
-        CopyOf("battle_report", () => BattleReportVm, () => new BattleReportViewModel(battleReportService,
-            ids => corpActivityService.ResolveNamesAsync(ids), zkillboardSettings, dbFactory));
-        CopyOf("eve_mail", () => EveMailVm, () => new EveMailViewModel(eveMailService, CharacterVm.Characters));
-        CopyOf("notifications", () => NotificationsVm, () => new NotificationsViewModel(dbFactory, esi, errorLogger));
-        CopyOf("data", () => ExplorerVm, () => new EsiExplorerViewModel(connString));
-        CopyOf("error_log", () => ErrorLogVm, () => new ErrorLogViewModel(dbFactory, errorLogger));
-        CopyOf("ai_usage", () => AgentUsageVm, () => new AgentUsageViewModel(dbFactory, errorLogger));
-        CopyOf("game_log", () => GameLogViewerVm, () => new GameLogViewerViewModel(dbFactory, errorLogger));
-        CopyOf("chat_log", () => ChatLogViewerVm, () => new ChatLogViewerViewModel(dbFactory, errorLogger, monitoringSettings));
+        CopyOf("intel", () => IntelVm, () => Make<IntelViewModel>(CharacterVm.Characters));
+        CopyOf("alarms", () => AlarmsVm);
+        CopyOf("scheduler", () => SchedulerVm);
+        CopyOf("trade", () => TradeOpportunitiesVm);
+        CopyOf("industry_opps", () => IndustryOpportunitiesVm);
+        CopyOf("market_levels", () => MarketLevelVm, () => Make<MarketLevelViewModel>(CharacterVm.Characters));
+        CopyOf("inv_levels", () => InvLevelVm, () => Make<InvLevelViewModel>(CharacterVm.Characters));
+        CopyOf("sale_posting", () => SalePostingVm);
+        CopyOf("stores", () => StoresVm);
+        CopyOf("net_worth", () => NetWorthVm);
+        CopyOf("income_expense", () => IncomeExpenseToolVm);
+        CopyOf("wallet", () => WalletVm);
+        CopyOf("contracts", () => ContractsVm);
+        CopyOf("market_viewer", () => MarketViewerVm);
+        CopyOf("sales_tracker", () => SalesTrackerVm);
+        CopyOf("sale_list_build", () => SaleListingBuildVm, () => Make<SaleListingViewModel>(SaleCostBasis.BuildCost));
+        CopyOf("sale_list_market", () => SaleListingMarketVm, () => Make<SaleListingViewModel>(SaleCostBasis.MarketValue));
+        CopyOf("order_tracker", () => OrderTrackerVm);
+        CopyOf("standing_buy_orders", () => StandingBuyOrdersVm);
+        CopyOf("worklist", () => WorklistVm, () => NewWorklist());
+        CopyOf("lp_market_values", () => LpMarketValuesVm);
+        CopyOf("item_valuation", () => ItemValuationVm);
+        CopyOf("player_entities", () => PlayerEntitiesVm);
+        CopyOf("npc_entities", () => NpcEntitiesVm);
+        CopyOf("corp_activity", () => CorpActivityVm, () => Make<CorpActivityViewModel>(CharacterVm.Corporations));
+        CopyOf("corp_structures", () => CorpStructuresVm, () => Make<CorpStructuresViewModel>(CharacterVm.Corporations));
+        CopyOf("mercenary_dens", () => MercenaryDensVm);
+        CopyOf("killmails", () => KillmailBrowserVm, () => Make<KillmailBrowserViewModel>(CharacterVm.Characters));
+        CopyOf("battle_report", () => BattleReportVm, NewBattleReport);
+        CopyOf("eve_mail", () => EveMailVm, () => Make<EveMailViewModel>(CharacterVm.Characters));
+        CopyOf("notifications", () => NotificationsVm);
+        CopyOf("data", () => ExplorerVm, () => Make<EsiExplorerViewModel>());
+        CopyOf("error_log", () => ErrorLogVm);
+        CopyOf("ai_usage", () => AgentUsageVm);
+        CopyOf("game_log", () => GameLogViewerVm);
+        CopyOf("chat_log", () => ChatLogViewerVm);
 
         agentService.AlarmToolFactory =
-            () => new EveConsole.Agent.Tools.Actions.ManageAlarmsTool(
-                dbFactory, alarmService.Registry, alarmService);
+            () => Make<EveConsole.Agent.Tools.Actions.ManageAlarmsTool>(alarmService.Registry);
         // Set before Initialize — that is where the tool list is built.
         agentService.EntityBrowser = entityBrowser;
         agentService.MapService    = universeMapService;
@@ -2307,13 +1831,13 @@ public class MainWindowViewModel : ReactiveObject
         // capsuleer's shared settings are laid over the local file here, before the first prompt
         // is built from them.
         agentService.ApplyShared();
-        agentService.Initialize(connString);
+        agentService.Initialize();
         TtsService         = ttsService;
         SpeechInputService = speechInputService;
         HotkeyService      = hotkeyService;
         AppPrefs           = appPrefs;
         StartupTrace.Step("new UpdateVm");
-        UpdateVm           = new UpdateViewModel(appPrefs, errorLogger);
+        UpdateVm           = Make<UpdateViewModel>();
         DbBackup           = dbBackup;
 
         var s = agentService.Settings;
@@ -2323,10 +1847,10 @@ public class MainWindowViewModel : ReactiveObject
                                      s.OpenAiTranscriptionModel ?? "");
 
         StartupTrace.Step("new AgentVm");
-        AgentVm = new AgentPanelViewModel(agentService, ttsService, speechInputService, hotkeyService);
+        AgentVm = Make<AgentPanelViewModel>();
 
         StartEveTimeClock();
-        StartOnlineCharactersWatch(dbFactory, errorLogger);
+        StartOnlineCharactersWatch(whereabouts, errorLogger);
         BindAlarmLight(alarmService, workerActivity);
 
         // The status bar's lines on the background processes, once a second whatever tab is

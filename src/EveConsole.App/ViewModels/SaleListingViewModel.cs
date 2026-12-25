@@ -3,9 +3,7 @@ using System.Globalization;
 using System.Reactive.Linq;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using EveConsole.Data;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -127,10 +125,9 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly AppErrorLogger      _errorLogger;
-    private readonly CorpActivityService _names;
-    private readonly SaleCostBasis       _basis;
+    private readonly SalesHistory   _sales;
+    private readonly AppErrorLogger _errorLogger;
+    private readonly SaleCostBasis  _basis;
 
     private readonly List<SaleRowVm> _all = new();
     public ObservableCollection<SaleListingRowVm> Rows { get; } = new();
@@ -188,25 +185,23 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
     private string _statusText = "";
     public string StatusText { get => _statusText; private set => this.RaiseAndSetIfChanged(ref _statusText, value); }
 
-    public SaleListingViewModel(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger,
-        CorpActivityService names, SaleCostBasis basis)
+    public SaleListingViewModel(SalesHistory sales, AppErrorLogger errorLogger, SaleCostBasis basis)
     {
-        _dbFactory   = dbFactory;
+        _sales       = sales;
         _errorLogger = errorLogger;
-        _names       = names;
         _basis       = basis;
         Title = basis == SaleCostBasis.BuildCost ? SalesText.TitleSaleListingBuild : SalesText.TitleSaleListingMarket;
 
         _selectedOwner = OwnerOptions[1];
         _selectedType  = SaleTypeOptions[0];
-        _dateFrom      = DateTime.UtcNow.AddDays(-90).ToString("yyyy-MM-dd");
+        _dateFrom      = AppClock.UtcDateTime.AddDays(-90).ToString("yyyy-MM-dd");
 
         _life.Keep(Observable.Interval(TimeSpan.FromMinutes(5))
             .ObserveOnUi("SaleListing.AutoRefresh")
             .Subscribe(tick => { _ = LoadAsync(); }));
 
         // Characters or corporations added or removed: read again now, not at the next tick.
-        _life.OnOwnersChanged(() => _ = LoadAsync());
+        _life.OnChanged(DataArea.Owners, () => _ = LoadAsync());
 
         _ = LoadAsync();
     }
@@ -216,7 +211,7 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
     public void SetPeriodDays(int days)
     {
         _dateThru = "";
-        _dateFrom = DateTime.UtcNow.AddDays(-days).ToString("yyyy-MM-dd");
+        _dateFrom = AppClock.UtcDateTime.AddDays(-days).ToString("yyyy-MM-dd");
         this.RaisePropertyChanged(nameof(DateFrom));
         this.RaisePropertyChanged(nameof(DateThru));
         ApplyFilters();
@@ -229,13 +224,13 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
         StatusText = CommonText.Loading;
         try
         {
-            var result = await SalesQuery.LoadAsync(_dbFactory, _names, _errorLogger);
+            var result = await _sales.LoadAsync();
             BuildOwnerOptions(result.Chars, result.Corps);
             _all.Clear();
 
             // These tools price future listings off past margins, so a sale the user has said
             // was not for profit has no business in them.
-            _all.AddRange(result.Rows.Where(r => !r.NotForProfit));
+            _all.AddRange(result.Sales.Where(s => !s.NotForProfit).Select(SaleRowVm.Of));
             ApplyFilters();
         }
         catch (Exception ex)

@@ -173,7 +173,7 @@ public sealed class TtsService : IDisposable
     public bool IsSpeaking { get { lock (_state) return _speechOn && _voices.Length > 0; } }
 
     /// <summary>Tests replace the clock; everything else uses the real one.</summary>
-    internal Func<DateTimeOffset> Clock { get; set; } = () => DateTimeOffset.UtcNow;
+    internal Func<DateTimeOffset> Clock { get; set; } = () => AppClock.UtcNow;
 
     // ── Runtime state (not persisted except Volume) ────────────────────────────
     private float _volume = 1f;   // 0.0–1.0

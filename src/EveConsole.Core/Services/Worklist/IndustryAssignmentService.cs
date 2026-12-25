@@ -86,11 +86,11 @@ public class IndustryAssignmentService(
     /// </summary>
     public async Task RefreshMembershipAsync(CancellationToken ct = default)
     {
-        if (esi is null || DateTimeOffset.UtcNow - _membershipAsOf < MembershipRefresh) return;
+        if (esi is null || AppClock.UtcNow - _membershipAsOf < MembershipRefresh) return;
         await _enrolGate.WaitAsync(ct);
         try
         {
-            if (DateTimeOffset.UtcNow - _membershipAsOf < MembershipRefresh) return;
+            if (AppClock.UtcNow - _membershipAsOf < MembershipRefresh) return;
             await using var db = await dbFactory.CreateDbContextAsync(ct);
             var characters = await db.Characters.ToListAsync(ct);
             if (characters.Count == 0) return;
@@ -102,7 +102,7 @@ public class IndustryAssignmentService(
             foreach (var c in characters)
                 if (corpOf.TryGetValue(c.Id, out var corp) && corp != c.CorporationId) c.CorporationId = (int)corp;
             await db.SaveChangesAsync(ct);
-            _membershipAsOf = DateTimeOffset.UtcNow;
+            _membershipAsOf = AppClock.UtcNow;
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception ex)

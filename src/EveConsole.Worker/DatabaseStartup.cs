@@ -79,7 +79,7 @@ public sealed class DatabaseStartup(IServiceProvider services)
         // "hung" to anyone watching, and this is precisely the wait that tempts a second
         // launch. The ticker only speaks while that phase is current, so it cannot talk over
         // the steps that do report.
-        var startedAt = DateTime.UtcNow;
+        var startedAt = AppClock.UtcDateTime;
         var lastPct   = 0.0;
 
         var work = Task.Run(() => DatabaseShrinkService.RunIfPending(
@@ -106,7 +106,7 @@ public sealed class DatabaseStartup(IServiceProvider services)
     /// time — a trap worth not leaving in a path that only executes during a shrink.</summary>
     private static string Elapsed(DateTime startedUtc)
     {
-        var span = DateTime.UtcNow - startedUtc;
+        var span = AppClock.UtcDateTime - startedUtc;
         return $"{(int)span.TotalMinutes}:{span.Seconds:00}";
     }
 
@@ -294,7 +294,7 @@ public sealed class DatabaseStartup(IServiceProvider services)
     private async Task<(IReadOnlyList<string> Missing, bool TookOver)> WaitForMigrationsAsync(
         IStartupScreen screen, WorkerLease lease, AppErrorLogger errors, CancellationToken ct)
     {
-        var until = DateTime.UtcNow.AddMinutes(2);
+        var until = AppClock.UtcDateTime.AddMinutes(2);
         while (true)
         {
             try
@@ -304,7 +304,7 @@ public sealed class DatabaseStartup(IServiceProvider services)
                     using var scope = services.CreateScope();
                     return DatabaseUpgrade.Missing(scope.ServiceProvider.GetRequiredService<AppDbContext>());
                 });
-                if (missing.Count == 0 || DateTime.UtcNow > until) return (missing, false);
+                if (missing.Count == 0 || AppClock.UtcDateTime > until) return (missing, false);
             }
             catch (Exception ex)
             {

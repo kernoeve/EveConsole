@@ -4,10 +4,8 @@ using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Threading;
 using EveConsole.Controls;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -44,20 +42,18 @@ public sealed class JumpRangeRowVm(JumpRangeSystem s)
 /// </summary>
 public sealed class JumpRangeTabViewModel : MapTabViewModel
 {
-    private const int JumpDriveCalibration = 21611;
-
     private readonly JumpPlannerService               _service;
     private readonly UniverseMapService               _map;
-    private readonly IDbContextFactory<AppDbContext>? _db;
+    private readonly CharacterWhereabouts?            _whereabouts;
     private readonly IDisposable                      _characterRefresh;
     private readonly IDisposable                      _recompute;
 
     public JumpRangeTabViewModel(MapToolViewModel tool, JumpPlannerService service, UniverseMapService map,
-                                 IDbContextFactory<AppDbContext>? db) : base(tool)
+                                 CharacterWhereabouts? whereabouts) : base(tool)
     {
         _service = service;
         _map     = map;
-        _db      = db;
+        _whereabouts = whereabouts;
 
         Landings =
         [
@@ -126,28 +122,11 @@ public sealed class JumpRangeTabViewModel : MapTabViewModel
 
     private async Task LoadCharactersAsync()
     {
-        if (_db is null) return;
+        if (_whereabouts is null) return;
         try
         {
-            await using var db = await _db.CreateDbContextAsync();
-            var rows = await (from c in db.Characters.AsNoTracking()
-                              join s in db.CharacterStatuses.AsNoTracking() on c.Id equals s.CharacterId into st
-                              from s in st.DefaultIfEmpty()
-                              select new { c.Id, c.Name, Online = s != null && s.Online,
-                                           SystemId = s == null ? null : s.SolarSystemId,
-                                           ShipTypeId = s == null ? null : s.ShipTypeId })
-                             .ToListAsync();
-            var ids    = rows.Select(r => r.Id).ToList();
-            var skills = (await Services.SkillLevels.LoadAsync(db, ids, [JumpDriveCalibration]))
-                .Where(kv => kv.Value.ContainsKey(JumpDriveCalibration))
-                .ToDictionary(kv => kv.Key, kv => kv.Value[JumpDriveCalibration]);
-            var sysIds = rows.Where(r => r.SystemId is not null).Select(r => r.SystemId!.Value).Distinct().ToList();
-            var names  = await db.SdeSolarSystems.AsNoTracking().Where(s => sysIds.Contains(s.SolarSystemId))
-                                 .ToDictionaryAsync(s => s.SolarSystemId, s => s.Name);
-
-            var list = rows.Select(r => new JumpRangeCharacter(r.Id, r.Name, r.SystemId,
-                                            r.SystemId is int sid ? names.GetValueOrDefault(sid, "") : "", r.Online,
-                                            r.ShipTypeId, skills.TryGetValue(r.Id, out var lvl) ? lvl : null))
+            var list = (await _whereabouts.AllAsync())
+                           .Select(c => new JumpRangeCharacter(c.Id, c.Name, c.SystemId, c.System, c.Online, c.ShipTypeId, c.JumpDriveCalibration))
                            .OrderByDescending(c => c.Online).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)
                            .ToList();
 

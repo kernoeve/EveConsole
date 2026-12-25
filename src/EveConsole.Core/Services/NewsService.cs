@@ -28,7 +28,7 @@ public class NewsService(AppErrorLogger errorLogger)
 
     public async Task<List<NewsItem>> GetNewsAsync(CancellationToken ct = default)
     {
-        if (_cache.Count > 0 && DateTimeOffset.UtcNow - _cachedAt < CacheTtl)
+        if (_cache.Count > 0 && AppClock.UtcNow - _cachedAt < CacheTtl)
             return _cache;
 
         try
@@ -66,7 +66,7 @@ public class NewsService(AppErrorLogger errorLogger)
                     DescriptionHtml: item.Element("description")?.Value ?? ""))
                 .ToList();
 
-            _cachedAt = DateTimeOffset.UtcNow;
+            _cachedAt = AppClock.UtcNow;
         }
         catch (OperationCanceledException) { /* cancelled — return cached */ }
         catch (Exception ex)

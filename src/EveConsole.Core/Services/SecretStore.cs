@@ -239,7 +239,7 @@ public static class SecretStore
     /// </summary>
     private static bool KeyringAnswers(bool fresh = false)
     {
-        if (!fresh && _keyringAnswers is { } known && DateTime.UtcNow - _keyringAskedAt < TimeSpan.FromSeconds(30)) return known;
+        if (!fresh && _keyringAnswers is { } known && AppClock.UtcDateTime - _keyringAskedAt < TimeSpan.FromSeconds(30)) return known;
         var answers = false;
         if (SecretTool.Value is { } tool)
         {
@@ -277,7 +277,7 @@ public static class SecretStore
             }
             catch { answers = false; }
         }
-        _keyringAskedAt = DateTime.UtcNow;
+        _keyringAskedAt = AppClock.UtcDateTime;
         return (_keyringAnswers = answers).Value;
     }
 

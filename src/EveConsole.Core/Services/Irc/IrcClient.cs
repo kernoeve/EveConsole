@@ -381,12 +381,12 @@ public sealed class IrcClient : IAsyncDisposable
     {
         Task<string?>? pending = null;
         var pinged = false;
-        var deadline = DateTime.UtcNow + QuietBeforePing;
+        var deadline = AppClock.UtcDateTime + QuietBeforePing;
 
         while (true)
         {
             pending ??= _connection.ReadLineAsync(ct);
-            var wait = deadline - DateTime.UtcNow;
+            var wait = deadline - AppClock.UtcDateTime;
             if (wait > TimeSpan.Zero && await Task.WhenAny(pending, Task.Delay(wait, ct)) != pending)
                 ct.ThrowIfCancellationRequested();
 
@@ -394,7 +394,7 @@ public sealed class IrcClient : IAsyncDisposable
             {
                 if (pinged) throw new IrcException(IrcFailure.Network, "The server stopped answering.");
                 pinged = true;
-                deadline = DateTime.UtcNow + PingAnswerTime;
+                deadline = AppClock.UtcDateTime + PingAnswerTime;
                 _ = SendQuietlyAsync(new IrcMessage("PING", "alive"), urgent: true, ct);
                 continue;
             }
@@ -402,7 +402,7 @@ public sealed class IrcClient : IAsyncDisposable
             var line = await pending;
             pending = null;
             pinged = false;
-            deadline = DateTime.UtcNow + QuietBeforePing;
+            deadline = AppClock.UtcDateTime + QuietBeforePing;
             if (line is null) return "The server closed the connection.";
             Trace?.Invoke(line, false);
             if (IrcMessage.Parse(line) is not { } m) continue;
@@ -518,7 +518,7 @@ public sealed class IrcClient : IAsyncDisposable
     /// <summary>When it was said: the server's time where it gives one, otherwise now.</summary>
     public static DateTimeOffset TimeOf(IrcMessage m) =>
         m.Tag("time") is { } t && DateTimeOffset.TryParse(t, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var at)
-            ? at : DateTimeOffset.UtcNow;
+            ? at : AppClock.UtcNow;
 
     /// <summary>A line this client sent, come back from the server.</summary>
     public bool IsFromMe(IrcMessage m) => m.Nick.Length > 0 && Support.Same(m.Nick, Nick);
@@ -538,7 +538,7 @@ public sealed class IrcClient : IAsyncDisposable
     private void AnswerCtcp(IrcMessage m, string command, string rest, CancellationToken ct)
     {
         // Only to a person, and not too often: a channel full of people asking at once is a flood.
-        if (Support.IsChannel(m[0]) || DateTime.UtcNow - _lastCtcpReply < TimeSpan.FromSeconds(2)) return;
+        if (Support.IsChannel(m[0]) || AppClock.UtcDateTime - _lastCtcpReply < TimeSpan.FromSeconds(2)) return;
         var answer = command switch
         {
             "VERSION" => "VERSION " + ClientVersion,
@@ -547,7 +547,7 @@ public sealed class IrcClient : IAsyncDisposable
             _ => null,
         };
         if (answer is null) return;
-        _lastCtcpReply = DateTime.UtcNow;
+        _lastCtcpReply = AppClock.UtcDateTime;
         _ = SendQuietlyAsync(new IrcMessage("NOTICE", m.Nick, "\x01" + answer + "\x01"), urgent: false, ct);
     }
 
@@ -799,7 +799,7 @@ public sealed class IrcClient : IAsyncDisposable
     public Task HistoryTargetsAsync(DateTimeOffset from, CancellationToken ct) =>
         SendRawAsync(new IrcMessage("CHATHISTORY", "TARGETS",
             "timestamp=" + from.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture),
-            "timestamp=" + DateTimeOffset.UtcNow.AddMinutes(1).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture),
+            "timestamp=" + AppClock.UtcNow.AddMinutes(1).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture),
             Math.Min(50, Support.ChatHistory).ToString(CultureInfo.InvariantCulture)), ct);
 
     /// <summary>Watches names for coming online and going offline (MONITOR), where the server can.</summary>

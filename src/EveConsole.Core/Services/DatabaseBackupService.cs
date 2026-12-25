@@ -56,15 +56,15 @@ public class DatabaseBackupService(AppPreferencesService prefs)
 
     public const string KeyEnabled    = "db.backup.enabled";
     public const string KeyInterval   = "db.backup.interval";   // hourly|daily|weekly|monthly
-    public const string KeyKeepCount  = "db.backup.keep";
+    public static readonly Setting<long> KeyKeepCount  = Setting.Long("db.backup.keep", 7);
     public const string KeyLastTime   = "db.backup.last_time";  // ticks UTC
-    public const string KeyLastSize   = "db.backup.last_size";  // bytes
+    public static readonly Setting<long> KeyLastSize   = Setting.Long("db.backup.last_size");  // bytes
 
     public bool   BackupEnabled  => prefs.Get(KeyEnabled)   != "false";
     public string Interval       => prefs.Get(KeyInterval) ?? "daily";
-    public int    KeepCount      => (int)prefs.GetLong(KeyKeepCount, 7);
+    public int    KeepCount      => (int)prefs.Get(KeyKeepCount);
     public long   LastTimeTicks  => prefs.GetLong(KeyLastTime, 0);
-    public long   LastSizeBytes  => prefs.GetLong(KeyLastSize, 0);
+    public long   LastSizeBytes  => prefs.Get(KeyLastSize);
 
     public DateTime? LastBackupUtc =>
         LastTimeTicks > 0 ? new DateTime(LastTimeTicks, DateTimeKind.Utc) : null;
@@ -75,7 +75,7 @@ public class DatabaseBackupService(AppPreferencesService prefs)
         var last = LastBackupUtc;
         if (last is null) return true;
 
-        var elapsed = DateTime.UtcNow - last.Value;
+        var elapsed = AppClock.UtcDateTime - last.Value;
         return Interval switch
         {
             "hourly"  => elapsed.TotalHours  >= 1,
@@ -99,7 +99,7 @@ public class DatabaseBackupService(AppPreferencesService prefs)
 
         var dir       = Path.GetDirectoryName(dbPath)!;
         var stem      = Path.GetFileNameWithoutExtension(dbPath);
-        var stamp     = DateTime.UtcNow.ToString("yyyyMMdd_HHmmss");
+        var stamp     = AppClock.UtcDateTime.ToString("yyyyMMdd_HHmmss");
         var backupPath = Path.Combine(dir, $"{stem}_backup_{stamp}.db.gz");
 
         await using (var src  = new FileStream(dbPath,    FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
@@ -108,8 +108,8 @@ public class DatabaseBackupService(AppPreferencesService prefs)
             await src.CopyToAsync(gz, ct);
 
         var size = new FileInfo(backupPath).Length;
-        await prefs.SetLongAsync(KeyLastTime,  DateTime.UtcNow.Ticks);
-        await prefs.SetLongAsync(KeyLastSize,  size);
+        await prefs.SetLongAsync(KeyLastTime,  AppClock.UtcDateTime.Ticks);
+        await prefs.SetAsync(KeyLastSize,  size);
 
         // Prune old backups
         CleanupOldBackups(dir, stem);
@@ -139,8 +139,8 @@ public class DatabaseBackupService(AppPreferencesService prefs)
         var file = await PgDumpService.BackupAsync(probe.Path!, cs, AppConfig.AppDataDir, null, ct);
 
         var size = new FileInfo(file).Length;
-        await prefs.SetLongAsync(KeyLastTime, DateTime.UtcNow.Ticks);
-        await prefs.SetLongAsync(KeyLastSize, size);
+        await prefs.SetLongAsync(KeyLastTime, AppClock.UtcDateTime.Ticks);
+        await prefs.SetAsync(KeyLastSize, size);
 
         CleanupOldDumps();
         return file;

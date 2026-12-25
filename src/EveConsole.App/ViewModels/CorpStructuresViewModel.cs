@@ -4,12 +4,10 @@ using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Pi;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -296,7 +294,8 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
     /// <summary>Under this many days left, as critical.</summary>
     public const double CriticalDays = 3;
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly CorpStructureStore _store;
+    private readonly GameData _gameData;
     private readonly AppErrorLogger? _errorLogger;
     private List<CorpStructureRowVm> _all = [];
     private int _loadSeq;
@@ -474,11 +473,13 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
     public ReactiveCommand<Unit, Unit> RefreshCommand { get; }
 
     public CorpStructuresViewModel(
-        IDbContextFactory<AppDbContext> dbFactory,
+        CorpStructureStore store,
+        GameData gameData,
         ObservableCollection<Corporation> corps,
         AppErrorLogger? errorLogger = null)
     {
-        _dbFactory   = dbFactory;
+        _store       = store;
+        _gameData    = gameData;
         _errorLogger = errorLogger;
         Corps        = corps;
 
@@ -554,13 +555,10 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
         Status    = CorpText.CsLoading;
         try
         {
-            var (infos, structuresRead, towersRead) = await Task.Run(async () => (
-                await CorpStructures.LoadAsync(_dbFactory, corp.Id),
-                await CorpStructures.ListReadAsync(_dbFactory, corp.Id, CorpStructures.StructuresEndpoint),
-                await CorpStructures.ListReadAsync(_dbFactory, corp.Id, CorpStructures.StarbasesEndpoint)));
+            var (infos, structuresRead, towersRead) = await Task.Run(() => _store.LoadAsync(corp.Id));
             if (seq != _loadSeq) return;
 
-            var now = DateTimeOffset.UtcNow;
+            var now = AppClock.UtcNow;
             _all = [.. infos
                 .Select(i => new CorpStructureRowVm(i, now, i.Kind switch
                 {
@@ -588,7 +586,7 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
                     + (hooks > 0 ? " · " + Plurals.Format(CorpText.ResourceManager, nameof(CorpText.CsSummarySkyhooksOther), hooks) : "")
                     + (unfit > 0 ? " · " + string.Format(CorpText.CsSummaryFit, unfit) : "")
                     + (iskDay > 0 ? " · " + string.Format(CorpText.CsSummaryIskPerDay, IskText.Short(iskDay)) : "");
-            Status  = string.Format(CorpText.CsLoadedAt, DateTime.Now.ToString("t", CultureInfo.CurrentCulture));
+            Status  = string.Format(CorpText.CsLoadedAt, AppClock.LocalDateTime.ToString("t", CultureInfo.CurrentCulture));
 
             var keep = _showStructure ?? Selected?.Info.Id;
             _showStructure = null;
@@ -635,16 +633,11 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
     private async Task LoadConfigAsync(long corpId, List<CorpStructureInfo> infos, int seq)
     {
         var upwell   = infos.Where(i => i.Kind == CorpStructureKind.Upwell).ToList();
-        var required = await Task.Run(() => CorpStructureFits.RequiredAsync(_dbFactory, corpId));
+        var required = await Task.Run(() => _store.RequiredFitsAsync(corpId));
         var typeIds  = upwell.Select(i => i.TypeId).Concat(required.Keys).Distinct().ToList();
-        var choices  = await Task.Run(() => CorpStructureFits.ChoicesAsync(_dbFactory, typeIds));
+        var choices  = await Task.Run(() => _store.FitChoicesAsync(typeIds));
         var unnamed  = typeIds.Where(id => upwell.All(i => i.TypeId != id)).ToList();
-        Dictionary<int, string> names = unnamed.Count == 0 ? [] : await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            return await db.SdeTypes.AsNoTracking().Where(t => unnamed.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => SdeNames.Type(t.TypeId, t.Name));
-        });
+        var names    = await Task.Run(() => _gameData.TypeNamesAsync(unnamed));
         if (seq != _loadSeq) return;
 
         var rows = new List<CorpFitConfigRowVm>();
@@ -667,7 +660,7 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
                        : mine.Count > 0 && known == 0 ? string.Format(CorpText.CsConfigStatusUnknown, mine.Count)
                        : bad > 0                  ? string.Format(CorpText.CsConfigStatus, mine.Count, bad)
                        :                            string.Format(CorpText.CsConfigStatusAllMatch, mine.Count);
-            var name = mine.FirstOrDefault()?.TypeName ?? names.GetValueOrDefault(typeId) ?? $"#{typeId}";
+            var name = mine.FirstOrDefault()?.TypeName ?? (names.TryGetValue(typeId, out var english) ? SdeNames.Type(typeId, english) : $"#{typeId}");
             rows.Add(new CorpFitConfigRowVm(typeId, name, status, list, selected, SaveFitAsync));
         }
 
@@ -682,7 +675,7 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
         if (SelectedCorp is not { } corp) return;
         try
         {
-            await Task.Run(() => CorpStructureFits.SetAsync(_dbFactory, corp.Id, row.TypeId,
+            await Task.Run(() => _store.SetFitAsync(corp.Id, row.TypeId,
                 choice == CorpFitChoice.None ? null : choice));
             await LoadAsync();
             Status = string.Format(CorpText.CsFitSaved, row.TypeName);
@@ -760,7 +753,7 @@ public class CorpStructuresViewModel : ReactiveObject, IPeriodicRefresh, IDispos
         }
         HasFitCheck = i.FitCheck is not null;
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         DetailTitle    = i.Name;
         DetailSubtitle = i.GroupName.Length > 0 ? $"{i.TypeName} · {i.GroupName}" : i.TypeName;
         DetailRender   = null;

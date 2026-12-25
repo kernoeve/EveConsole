@@ -3,11 +3,9 @@ using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Intel;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -32,15 +30,17 @@ public sealed class RouteTabViewModel : MapTabViewModel
 {
     private readonly RoutePlannerService             _planner;
     private readonly UniverseMapService              _map;
-    private readonly IDbContextFactory<AppDbContext>? _db;
+    private readonly CharacterWhereabouts?          _whereabouts;
+    private readonly GameData?                      _gameData;
     private readonly MapStatsService?                _stats;
 
     public RouteTabViewModel(MapToolViewModel tool, RoutePlannerService planner, UniverseMapService map,
-                             IDbContextFactory<AppDbContext>? db, MapStatsService? stats) : base(tool)
+                             CharacterWhereabouts? whereabouts, GameData? gameData, MapStatsService? stats) : base(tool)
     {
         _planner = planner;
         _map     = map;
-        _db      = db;
+        _whereabouts = whereabouts;
+        _gameData    = gameData;
         _stats   = stats;
 
         Preferences =
@@ -122,21 +122,11 @@ public sealed class RouteTabViewModel : MapTabViewModel
 
     private async Task LoadCharactersAsync()
     {
-        if (_db is null) return;
+        if (_whereabouts is null) return;
         try
         {
-            await using var db = await _db.CreateDbContextAsync();
-            var rows = await (from c in db.Characters.AsNoTracking()
-                              join s in db.CharacterStatuses.AsNoTracking() on c.Id equals s.CharacterId into st
-                              from s in st.DefaultIfEmpty()
-                              select new { c.Id, c.Name, c.AllianceId, Online = s != null && s.Online, SystemId = s == null ? null : s.SolarSystemId })
-                             .ToListAsync();
-            var ids = rows.Where(r => r.SystemId is not null).Select(r => r.SystemId!.Value).Distinct().ToList();
-            var names = await db.SdeSolarSystems.AsNoTracking().Where(s => ids.Contains(s.SolarSystemId))
-                                .ToDictionaryAsync(s => s.SolarSystemId, s => s.Name);
-
-            var list = rows.Select(r => new RouteCharacter(r.Id, r.Name, r.AllianceId, r.SystemId,
-                                                            r.SystemId is int sid ? names.GetValueOrDefault(sid, "") : "", r.Online))
+            var list = (await _whereabouts.AllAsync())
+                           .Select(c => new RouteCharacter(c.Id, c.Name, c.AllianceId, c.SystemId, c.System, c.Online))
                            .OrderByDescending(c => c.Online).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)
                            .ToList();
             await Dispatcher.UIThread.InvokeAsync(() =>
@@ -276,16 +266,12 @@ public sealed class RouteTabViewModel : MapTabViewModel
     {
         var ids = RouteAvoidList.Ids;
         var rows = new List<AvoidRowVm>();
-        if (_db is not null && ids.Count > 0)
+        if (_gameData is not null && ids.Count > 0)
         {
             try
             {
-                await using var db = await _db.CreateDbContextAsync();
-                rows = await (from s in db.SdeSolarSystems.AsNoTracking()
-                              join r in db.SdeRegions.AsNoTracking() on s.RegionId equals r.RegionId
-                              where ids.Contains(s.SolarSystemId)
-                              select new AvoidRowVm(s.SolarSystemId, s.Name, s.RegionId, r.Name, s.Security))
-                             .ToListAsync();
+                rows = [.. (await _gameData.SystemsAsync(ids)).Values
+                    .Select(s => new AvoidRowVm(s.SystemId, s.Name, s.RegionId, s.Region, s.Security))];
             }
             catch { /* the list shows what it can */ }
         }
@@ -368,9 +354,9 @@ public sealed class RouteTabViewModel : MapTabViewModel
             : null;
         var characterId = Character?.Id;
         var marks = intel is null ? new Dictionary<int, IntelRouteMark>()
-                  : await Task.Run(() => IntelMapView.Route(intel, plan.Steps.Select(s => s.SystemId), characterId, DateTimeOffset.UtcNow));
+                  : await Task.Run(() => IntelMapView.Route(intel, plan.Steps.Select(s => s.SystemId), characterId, AppClock.UtcNow));
         var kills = _stats is null ? new Dictionary<int, MapStatsService.SystemActivity>()
-                  : await Task.Run(() => _stats.GetActivityAsync(MapStatsService.BucketOf(DateTimeOffset.UtcNow.AddHours(-1))));
+                  : await Task.Run(() => _stats.GetActivityAsync(MapStatsService.BucketOf(AppClock.UtcNow.AddHours(-1))));
 
         _plan = plan;
         Steps.Clear();
@@ -378,7 +364,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
         foreach (var s in plan.Steps)
             Steps.Add(new RouteStepRowVm(this, s, n++,
                 marks.GetValueOrDefault(s.SystemId),
-                kills.TryGetValue(s.SystemId, out var k) ? k.ShipKills + k.PodKills : 0, intel?.At ?? DateTimeOffset.UtcNow));
+                kills.TryGetValue(s.SystemId, out var k) ? k.ShipKills + k.PodKills : 0, intel?.At ?? AppClock.UtcNow));
         this.RaisePropertyChanged(nameof(HasRoute));
 
         PushRoute();
@@ -413,7 +399,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
         {
             try
             {
-                var marks = IntelMapView.Route(snapshot, systems, characterId, DateTimeOffset.UtcNow);
+                var marks = IntelMapView.Route(snapshot, systems, characterId, AppClock.UtcNow);
                 Dispatcher.UIThread.Post(() =>
                 {
                     // A route planned again meanwhile has rows of its own.

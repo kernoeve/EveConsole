@@ -6,6 +6,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EveConsole.Services;
 
+/// <summary>What was owned on one day, by where it was. The day as yyyy-MM-dd.</summary>
+/// <param name="Owners">How many owners the day is built from: a day still being written has fewer than the one before.</param>
+public sealed record NetWorthDay(
+    string Date, double Assets, double Industry, double Wallet,
+    double SellOrders, double BuyEscrow, double Collateral, double Contracts, double Total,
+    int Owners = 1);
+
 public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
 {
     /// <summary>The last failure logged, so a recalculation failing the same way every poll
@@ -28,7 +35,7 @@ public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppError
             if (conn.State != System.Data.ConnectionState.Open)
                 await conn.OpenAsync(ct);
 
-            var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+            var today = AppClock.UtcDateTime.ToString("yyyy-MM-dd");
 
             var assets      = Math.Round(await ScalarAsync(conn, AssetValueSql,        ownerId, ownerType, ct), 2);
             var industry    = Math.Round(await ScalarAsync(conn, IndustryJobValueSql,   ownerId, ownerType, ct), 2);
@@ -57,7 +64,7 @@ public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppError
                     ContractCollateral = collateral,
                     ContractValue      = contracts,
                     Total              = total,
-                    ComputedAt         = DateTimeOffset.UtcNow,
+                    ComputedAt         = AppClock.UtcNow,
                 });
             }
             else
@@ -70,7 +77,7 @@ public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppError
                 existing.ContractCollateral = collateral;
                 existing.ContractValue      = contracts;
                 existing.Total              = total;
-                existing.ComputedAt         = DateTimeOffset.UtcNow;
+                existing.ComputedAt         = AppClock.UtcNow;
             }
 
             await db.SaveChangesAsync(ct);
@@ -299,5 +306,88 @@ public class NetWorthService(IDbContextFactory<AppDbContext> dbFactory, AppError
               (@ownerType = 'character'   AND "IssuerId"            = @ownerId AND "ForCorporation" = FALSE)
            OR (@ownerType = 'corporation' AND "IssuerCorporationId" = @ownerId)
           )
+        """;
+
+    // ── History ───────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// One corporation's days, or without one the user's own: characters and personal corporations together. Both dates
+    /// (yyyy-MM-dd) are included. The newest day is left out while it is still being written.
+    /// </summary>
+    public async Task<List<NetWorthDay>> HistoryAsync(int? corporationId, string from, string to, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        var conn = db.Database.GetDbConnection();
+        if (conn.State != System.Data.ConnectionState.Open)
+            await conn.OpenAsync(ct);
+
+        using var cmd = conn.Command(corporationId is null ? PersonalSql : CorpSql);
+        cmd.AddWithValue("@fromDate", from);
+        cmd.AddWithValue("@toDate",   to);
+        if (corporationId is { } corp) cmd.AddWithValue("@corpId", corp);
+
+        using var reader = await cmd.ExecuteReaderAsync(ct);
+        var rows = new List<NetWorthDay>();
+        while (await reader.ReadAsync(ct))
+            rows.Add(new NetWorthDay(
+                reader.GetString(0), reader.GetDouble(1), reader.GetDouble(2), reader.GetDouble(3), reader.GetDouble(4),
+                reader.GetDouble(5), reader.GetDouble(6), reader.GetDouble(7), reader.GetDouble(8),
+                reader.FieldCount > 9 ? reader.GetInt32(9) : 1));
+
+        return DropPartialDay(rows);
+    }
+
+    /// <summary>
+    /// Drops the newest day while it is still being written.
+    ///
+    /// <para>⚠️ A day's snapshot is not one write. <see cref="RecalculateAsync"/> does one owner at a time as each
+    /// owner's poll finishes, so at the midnight flip the current date exists with some owners in it and not others, and
+    /// the chart plotted that as a real point. Reading at 00:05, with two of twenty-five owners written, showed net worth
+    /// down 20%; by 00:07 it was whole again and the drop had never happened.</para>
+    ///
+    /// <para>Recognised by owner count rather than by clock: comparing against the previous day needs no assumption about
+    /// how long the write takes or when it starts, and a day that is genuinely smaller (an owner removed) settles on the
+    /// next day's read rather than being hidden forever.</para>
+    /// </summary>
+    private static List<NetWorthDay> DropPartialDay(List<NetWorthDay> rows) =>
+        rows.Count >= 2 && rows[^1].Owners < rows[^2].Owners ? rows[..^1] : rows;
+
+    private const string PersonalSql = """
+        SELECT n."Date",
+               ROUND(CAST(SUM(n."AssetValue") AS NUMERIC),         2),
+               ROUND(CAST(SUM(n."IndustryJobValue") AS NUMERIC),   2),
+               ROUND(CAST(SUM(n."WalletBalance") AS NUMERIC),       2),
+               ROUND(CAST(SUM(n."SellOrderValue") AS NUMERIC),      2),
+               ROUND(CAST(SUM(n."BuyOrderEscrow") AS NUMERIC),      2),
+               ROUND(CAST(SUM(n."ContractCollateral") AS NUMERIC),  2),
+               ROUND(CAST(SUM(n."ContractValue") AS NUMERIC),        2),
+               ROUND(CAST(SUM(n."Total") AS NUMERIC),               2),
+               COUNT(*)
+        FROM "NetWorthSnapshots" n
+        WHERE n."Date" >= @fromDate AND n."Date" <= @toDate
+          AND NOT (
+              n."OwnerType" = 'corporation'
+              AND n."OwnerId" IN (
+                  SELECT CAST("Id" AS BIGINT) FROM "Corporations" WHERE "IsPersonal" = FALSE
+              )
+          )
+        GROUP BY n."Date"
+        ORDER BY n."Date"
+        """;
+
+    private const string CorpSql = """
+        SELECT "Date",
+               ROUND(CAST("AssetValue" AS NUMERIC),         2),
+               ROUND(CAST("IndustryJobValue" AS NUMERIC),   2),
+               ROUND(CAST("WalletBalance" AS NUMERIC),       2),
+               ROUND(CAST("SellOrderValue" AS NUMERIC),      2),
+               ROUND(CAST("BuyOrderEscrow" AS NUMERIC),      2),
+               ROUND(CAST("ContractCollateral" AS NUMERIC),  2),
+               ROUND(CAST("ContractValue" AS NUMERIC),        2),
+               ROUND(CAST("Total" AS NUMERIC),               2)
+        FROM "NetWorthSnapshots"
+        WHERE "OwnerId" = @corpId AND "OwnerType" = 'corporation'
+          AND "Date" >= @fromDate AND "Date" <= @toDate
+        ORDER BY "Date"
         """;
 }

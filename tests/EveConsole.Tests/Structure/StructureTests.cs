@@ -25,6 +25,10 @@ public class StructureTests
     public void No_catch_is_empty() => Hold(SourceRules.EmptyCatch,
         "has an empty catch. Log the error, or say in a comment inside it why ignoring it is safe");
 
+    [Fact]
+    public void The_time_comes_from_AppClock() => Hold(SourceRules.OwnClock,
+        "reads the time from DateTime or DateTimeOffset. Read AppClock, so a test can say what time it is");
+
     /// <summary>What a worker runs has no screen, and neither has what a phone or another program would be built on.</summary>
     [Theory]
     [InlineData(typeof(EveConsole.Services.AppVersion))]

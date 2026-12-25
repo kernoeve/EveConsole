@@ -376,7 +376,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
 
         while (!ct.IsCancellationRequested)
         {
-            var started = DateTimeOffset.UtcNow;
+            var started = AppClock.UtcNow;
             var fatal = false;
             SetState(session, attempt == 0 ? JabberState.Connecting : JabberState.Reconnecting, JabberProblem.None, session.Detail);
 
@@ -431,12 +431,12 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
             // Told to stop: the failure that just ended the read loop is that, and not worth retrying.
             if (ct.IsCancellationRequested) break;
 
-            if (DateTimeOffset.UtcNow - started > StableAfter) attempt = 0;
+            if (AppClock.UtcNow - started > StableAfter) attempt = 0;
 
             var wait = TimeSpan.FromSeconds(BackoffSeconds[Math.Min(attempt, BackoffSeconds.Length - 1)]);
             attempt++;
 
-            session.NextAttempt = DateTimeOffset.UtcNow + wait;
+            session.NextAttempt = AppClock.UtcNow + wait;
             SetState(session, JabberState.Reconnecting, JabberProblem.None, session.Detail);
 
             try { await Task.Delay(wait, ct); }
@@ -572,7 +572,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
     /// <summary>From what is saved, so it reads the same on any client, whichever of them holds the connection. Reads every message: for now and then, not for each tick.</summary>
     public async Task<IReadOnlyList<JabberConversationActivity>> ActivityAsync(CancellationToken ct = default)
     {
-        var since = DateTimeOffset.UtcNow.AddDays(-1).UtcDateTime.ToString(StoredDate, CultureInfo.InvariantCulture);
+        var since = AppClock.UtcNow.AddDays(-1).UtcDateTime.ToString(StoredDate, CultureInfo.InvariantCulture);
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         #pragma warning disable CA1310 // EF Core translates only the one-argument CompareTo to SQL; ISO-8601 text sorts the same under any collation.
@@ -638,7 +638,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
         if (from is null) return null;
 
         var days   = await DataRetentionService.ChatKeepDaysAsync(db, group: true, ct);
-        var oldest = DateTimeOffset.UtcNow.AddDays(-days);
+        var oldest = AppClock.UtcNow.AddDays(-days);
 
         return days > 0 && from < oldest ? oldest : from;
     }
@@ -1144,7 +1144,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
         // ⚠️ Room talk from a room this account is not in has no conversation to go to and could never be read.
         if (message.Type == "groupchat" && known is null) return null;
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         if (room is { HistoryDone: true } && message is { Sent: not null, ArchiveId.Length: 0, DateJudged: false }) message = message with { Sent = null };
         if (message.Sent > now + MostAhead) message = message with { Sent = now };
 

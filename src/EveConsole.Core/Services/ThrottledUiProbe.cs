@@ -23,7 +23,7 @@ public sealed class ThrottledUiProbe(TimeSpan interval, Func<string> probe, Acti
     /// the point of it.</summary>
     public void Poke()
     {
-        if (_running || DateTime.UtcNow - _lastFinishedUtc < interval) return;
+        if (_running || AppClock.UtcDateTime - _lastFinishedUtc < interval) return;
         Run();
     }
 
@@ -47,7 +47,7 @@ public sealed class ThrottledUiProbe(TimeSpan interval, Func<string> probe, Acti
             UiThread.Post(() =>
             {
                 apply(result);
-                _lastFinishedUtc = DateTime.UtcNow;
+                _lastFinishedUtc = AppClock.UtcDateTime;
                 _running         = false;
             });
         });

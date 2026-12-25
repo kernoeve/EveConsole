@@ -341,7 +341,7 @@ public sealed class AlarmActionRunner
         try
         {
             await WriteSnoozeAsync(ack.AlarmId, ack.ScopeKey, ack.Episode,
-                                   DateTimeOffset.UtcNow.AddMinutes(Math.Max(1, ack.SnoozeMinutes)), ct);
+                                   AppClock.UtcNow.AddMinutes(Math.Max(1, ack.SnoozeMinutes)), ct);
         }
         catch (Exception ex)
         {
@@ -393,13 +393,13 @@ public sealed class AlarmActionRunner
             try { StopSpeechCallback?.Invoke(); }
             catch (Exception ex) { _errors.Log("AlarmActionRunner", "stopping speech", ex); }
         }
-        else if (DateTimeOffset.UtcNow - _lastActivityPass < ActivityPassGap) return;
+        else if (AppClock.UtcNow - _lastActivityPass < ActivityPassGap) return;
 
         // One pass at a time. A key with nothing ringing does not queue behind one.
         if (!await _activityGate.WaitAsync(urgent ? Timeout.Infinite : 0, ct)) return;
         try
         {
-            _lastActivityPass = DateTimeOffset.UtcNow;
+            _lastActivityPass = AppClock.UtcNow;
             var written = new HashSet<(long, string)>();
             var rang    = false;
             try
@@ -410,7 +410,7 @@ public sealed class AlarmActionRunner
                     alarms = await db.Alarms.AsNoTracking()
                         .Where(a => a.Enabled && types.Contains(a.ConditionType)).ToListAsync(ct);
 
-                var now = DateTimeOffset.UtcNow;
+                var now = AppClock.UtcNow;
                 foreach (var alarm in alarms)
                 {
                     if (_registry.Find(alarm.ConditionType) is not { } condition) continue;

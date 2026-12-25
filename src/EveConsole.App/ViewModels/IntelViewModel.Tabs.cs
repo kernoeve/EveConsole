@@ -48,7 +48,7 @@ public sealed partial class IntelViewModel
         PilotHeaders = IntelSortHeaderVm<PilotColumn>.For(PilotColumnName, SortPilotsBy, _pilotSort, _pilotSortDescending);
         (_campSort, _campSortDescending) = IntelGridSort.Load(KeyCampsSort, (CampColumn.Status, false));
         CampHeaders = IntelSortHeaderVm<CampColumn>.For(CampColumnName, SortCampsBy, _campSort, _campSortDescending);
-        WatchList = new IntelWatchTabVm(_watchList, _dbFactory);
+        WatchList = new IntelWatchTabVm(_watchList, _lookup);
 
         // The search box, on the Pilots tab, searches the database: once typing pauses.
         this.WhenAnyValue(x => x.SearchText).Skip(1).Throttle(TimeSpan.FromMilliseconds(300))
@@ -134,7 +134,7 @@ public sealed partial class IntelViewModel
     /// chips filter as it reads, so the cap counts the pilots shown.</summary>
     public void QueryPilots()
     {
-        if (_dbFactory is not { } factory) return;
+        if (_lookup is not { } lookup) return;
         var ticket = Interlocked.Increment(ref _pilotQuery);
         var text = SearchText;
         var now = Clock();
@@ -143,11 +143,7 @@ public sealed partial class IntelViewModel
         // call from the thread that reads.
         var (filter, _) = PilotFilterFor(_snapshot);
         PilotsBusy = true;
-        _ = Task.Run(async () =>
-        {
-            await using var db = await factory.CreateDbContextAsync().ConfigureAwait(false);
-            return await IntelPilotSearch.SearchAsync(db, text, since, filter.Judge).ConfigureAwait(false);
-        }).ContinueWith(t => Dispatcher.UIThread.Post(() =>
+        _ = Task.Run(() => lookup.PilotsAsync(text, since, filter.Judge)).ContinueWith(t => Dispatcher.UIThread.Post(() =>
         {
             if (Interlocked.Read(ref _pilotQuery) != ticket) return;
             PilotsBusy = false;

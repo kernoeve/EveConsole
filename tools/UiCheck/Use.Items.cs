@@ -39,11 +39,8 @@ static partial class Use
     // ── Item Browser ─────────────────────────────────────────────────────────
     private static async Task ItemsAsync(Tool t)
     {
-        var prefs   = Ui.Services.GetRequiredService<AppPreferencesService>();
-        var history = Ui.Services.GetRequiredService<MarketHistoryService>();
-        var before  = await ItemsSeedAsync();
-        var started = Ui.Db.CreateDbContext();
-        var vm = new ItemBrowserViewModel(started, history, Ui.Db, prefs);
+        var before = await ItemsSeedAsync();
+        var vm = ActivatorUtilities.CreateInstance<ItemBrowserViewModel>(Ui.Services);
         var opened = new List<(string Kind, long Id)>();
         var nav = EntityNavigator.Instance;
         var (oldItem, oldEntity, oldStructure, oldContract, oldPublic) = (nav.OpenItem, nav.OpenEntity, nav.OpenStructure, nav.OpenContract, nav.OpenPublicContract);
@@ -66,7 +63,7 @@ static partial class Use
             await ItemsAssetsAsync(vm);
             await ItemsNavigationAsync(vm);
             await ItemsQuickbarAsync(vm);
-            await ItemsQuickPicksAsync(vm, started);
+            await ItemsQuickPicksAsync(vm);
         }
         finally
         {
@@ -76,14 +73,9 @@ static partial class Use
         }
     }
 
-    /// <summary>
-    /// Items picked faster than they load: the last one shows, with no error. And none of them reads
-    /// over the connection the browser was started with, which the one before may still be using:
-    /// that one is closed here, so a load that wants it fails.
-    /// </summary>
-    private static async Task ItemsQuickPicksAsync(ItemBrowserViewModel vm, IDisposable started)
+    /// <summary>Items picked faster than they load: the last one shows, with no error.</summary>
+    private static async Task ItemsQuickPicksAsync(ItemBrowserViewModel vm)
     {
-        started.Dispose();
         await ShowItemAsync(vm, FakeWorld.PartPrint, "the component's print");
         var picks = new[] { FakeWorld.Hull, FakeWorld.MinA, FakeWorld.Part, FakeWorld.SkillBase + 1, FakeWorld.Ore, FakeWorld.Hauler };
         await Ui.Wait(Task.WhenAll(picks.Select(vm.SelectTypeAsync)), "picking six items at once", 30);

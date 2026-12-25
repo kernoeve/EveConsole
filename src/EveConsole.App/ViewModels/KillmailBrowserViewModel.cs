@@ -622,10 +622,10 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable, IOpensSyste
         Polls = new PolledReload(ReadNewAsync);
 
         // Default date range: last 30 days, by EVE's clock, as the kills' own times are.
-        _filterFrom = DateTime.UtcNow.Date.AddDays(-30);
-        _filterThru = _defaultThru = DateTime.UtcNow.Date;
+        _filterFrom = AppClock.UtcDateTime.Date.AddDays(-30);
+        _filterThru = _defaultThru = AppClock.UtcDateTime.Date;
 
-        _ = LoadAsync();
+        _firstLoad = LoadAsync();
     }
 
     /// <summary>New kills stored while the app runs.</summary>
@@ -640,7 +640,7 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable, IOpensSyste
     internal async Task ReadNewAsync()
     {
         // "To today", as the tool opened with it, goes on meaning today.
-        if (_filterThru == _defaultThru && DateTime.UtcNow.Date is var today && today > _defaultThru)
+        if (_filterThru == _defaultThru && AppClock.UtcDateTime.Date is var today && today > _defaultThru)
         {
             _filterThru = _defaultThru = today;
             _quiet = true;
@@ -804,8 +804,13 @@ public class KillmailBrowserViewModel : ReactiveObject, IDisposable, IOpensSyste
     /// <summary>
     /// Show a kill that arrived from somewhere else — an entity viewer, the map, corp activity.
     /// </summary>
+    private readonly Task _firstLoad;
+
     private async Task SelectByIdAsync(int killMailId)
     {
+        // Opened on a kill: the list is still coming, and would land on top of what is picked here.
+        await _firstLoad;
+
         var row = KillmailRows.FirstOrDefault(r => r.KillMailId == killMailId);
         if (row is not null) { SelectedKillmail = row; return; }
 

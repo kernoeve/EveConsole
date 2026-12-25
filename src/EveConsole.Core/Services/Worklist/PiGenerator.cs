@@ -26,7 +26,7 @@ public class PiGenerator(PiService pi) : IWorklistGenerator
 
     public async Task<List<WorklistItem>> GenerateAsync(CancellationToken ct = default)
     {
-        var now        = DateTimeOffset.UtcNow;
+        var now        = AppClock.UtcNow;
         var colonies   = await pi.ColoniesAsync(now, ct).ConfigureAwait(false);
         var characters = await pi.CharactersAsync(ct).ConfigureAwait(false);
         if (colonies.Count == 0 && characters.Count == 0) return [];

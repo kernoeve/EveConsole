@@ -27,9 +27,8 @@ public sealed class ToolLife : IDisposable
         _all.Add(Disposable.Create(unfollow));
     }
 
-    /// <summary>Characters or corporations added or removed (<see cref="OwnerList.Changed"/>).</summary>
-    public void OnOwnersChanged(Action changed) =>
-        Follow(() => OwnerList.Changed += changed, () => OwnerList.Changed -= changed);
+    /// <summary>Something stored has changed, here or on another client (<see cref="DataChanges"/>). On the UI thread.</summary>
+    public void OnChanged(DataArea area, Action changed) => Keep(DataChanges.Follow(area, changed));
 
     public void Dispose() => _all.Dispose();
 }

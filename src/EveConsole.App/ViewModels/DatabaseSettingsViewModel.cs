@@ -3,8 +3,6 @@ using System.Diagnostics;
 using ReactiveUI;
 using EveConsole.Data;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
-using Npgsql;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
@@ -291,7 +289,7 @@ public class DatabaseSettingsViewModel : ReactiveObject
         set
         {
             this.RaiseAndSetIfChanged(ref _backupsToKeep, value);
-            _ = _prefs.SetLongAsync(DatabaseBackupService.KeyKeepCount, value);
+            _ = _prefs.SetAsync(DatabaseBackupService.KeyKeepCount, value);
         }
     }
 
@@ -387,39 +385,16 @@ public class DatabaseSettingsViewModel : ReactiveObject
 
         try
         {
-            await using var conn = new NpgsqlConnection(Pg.ToConnectionString());
-            await conn.OpenAsync(CancellationToken.None);
+            var (version, hasPublic, canCreate, tables) = await PostgresSetup.LookAsync(Pg.ToConnectionString(), CancellationToken.None);
 
-            async Task<string> Scalar(string sql)
-            {
-                await using var cmd = new NpgsqlCommand(sql, conn);
-                return (await cmd.ExecuteScalarAsync(CancellationToken.None))?.ToString() ?? "";
-            }
-
-            var version = await Scalar("SHOW server_version");
-
-            // ⚠️ Existence before privilege. has_schema_privilege THROWS when the schema is not
-            // there — 3F000, schema "public" does not exist — and that exception used to
-            // land in the catch below and be reported as "Could not connect", which is both wrong
-            // and unactionable: the connection was fine. Somebody who dropped the schema and did
-            // not put it back needs one statement, so say which one.
-            var hasPublic = await Scalar(
-                "SELECT EXISTS (SELECT 1 FROM information_schema.schemata WHERE schema_name = 'public')");
-
-            if (!string.Equals(hasPublic, "True", StringComparison.OrdinalIgnoreCase))
+            if (!hasPublic)
             {
                 TestResultText =
                     string.Format(SettingsText.DbTestNoPublicSchema, version);
                 return;
             }
 
-            var canCreate = await Scalar(
-                "SELECT has_schema_privilege(current_user, 'public', 'CREATE')");
-            var tables = long.TryParse(await Scalar(
-                "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'public'"),
-                out var t) ? t : 0;
-
-            if (!string.Equals(canCreate, "True", StringComparison.OrdinalIgnoreCase))
+            if (!canCreate)
             {
                 TestResultText =
                     string.Format(SettingsText.DbTestCannotCreate, version, Pg.Username, Pg.Database, Pg.Username);
@@ -622,45 +597,12 @@ public class DatabaseSettingsViewModel : ReactiveObject
         IProgress<string> status = new Progress<string>(s => CopyStatusText = s);
 
         var sqlitePath = AppConfig.GetDbPath();
-        // Through the same helper the app uses, so the copy talks to the server on exactly the
-        // terms everything else does. It makes no difference to a binary COPY, which writes typed
-        // values rather than text — but a discrepancy here is one more thing to reason about
-        // the next time something is added to this path.
-        var pgConn     = AppDb.PostgresConnectionString(Pg.ToConnectionString());
+        var server     = Pg.ToConnectionString();
+        var ct         = _copyCts.Token;
 
         try
         {
-            var rows = await Task.Run(async () =>
-            {
-                // ⚠️ Opened READ-ONLY. Nothing in the copy writes to the source, but saying so
-                // in the connection string makes it a rule SQLite enforces rather than a property
-                // of this code that a later edit could quietly break. Somebody migrating has
-                // every reason to expect the database they are leaving to be untouched, and to be
-                // able to point back at it if the server does not suit them.
-                AppDbContext OpenSqlite() => new(new DbContextOptionsBuilder<AppDbContext>()
-                    .UseSqlite($"Data Source={sqlitePath};Mode=ReadOnly;Pooling=False", AppDb.KeepCollectionParameter).Options);
-                AppDbContext OpenPg() => new(new DbContextOptionsBuilder<AppDbContext>()
-                    .UseNpgsql(pgConn, AppDb.KeepCollectionParameter).Options);
-
-                // ⚠️ Built by the migrations, as a new database is, not by the copy: anything else
-                // would be a second definition of the schema, free to drift from the first. Without
-                // the seed rows, whose fixed keys the copied rows bring too.
-                if (wipeFirst)
-                {
-                    status.Report(SettingsText.DbCopyErasing);
-                    var wiped = await PostgresWipeService.WipeAsync(pgConn, _copyCts.Token);
-                    status.Report(
-                        string.Format(SettingsText.DbCopyErased, wiped.Tables));
-                }
-
-                using (var dst = OpenPg())
-                {
-                    DatabaseUpgrade.Run(dst);
-                }
-
-                return await DatabaseCopyService.CopyAsync(
-                    OpenSqlite, OpenPg, pgConn, progress, _copyCts.Token);
-            }, CancellationToken.None);
+            var rows = await Task.Run(() => PostgresSetup.CopyAsync(sqlitePath, server, wipeFirst, progress, status, ct), CancellationToken.None);
 
             CopyPercent    = 100;
             CopyTableText  = "";
@@ -993,7 +935,7 @@ public class DatabaseSettingsViewModel : ReactiveObject
             SizeSummaryText = DbEngine.IsPostgres
                 ? string.Format(SettingsText.DbSizeSummaryPostgres, FormatBytes(report.FileBytes), report.Tables.Count)
                 : string.Format(SettingsText.DbSizeSummarySqlite, FormatBytes(report.FileBytes), report.Tables.Count);
-            SizeStatusText = string.Format(SettingsText.DbSizeLoaded, DateTime.Now);
+            SizeStatusText = string.Format(SettingsText.DbSizeLoaded, AppClock.LocalDateTime);
 
             this.RaisePropertyChanged(nameof(HasTableSizes));
         }

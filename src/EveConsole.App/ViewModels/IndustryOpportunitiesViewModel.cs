@@ -5,9 +5,7 @@ using System.Reactive.Linq;
 using Avalonia.Collections;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.Data.Sqlite;
 using ReactiveUI;
-using EveConsole.Data;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
@@ -24,7 +22,7 @@ public sealed class OppsSummarySectionVm(string title, List<IndustryRow> rows)
 
 public class IndustryOpportunitiesViewModel : ReactiveObject
 {
-    private readonly string                        _connString;
+    private readonly MarketGroupLists              _groupLists;
     private readonly BatchAddService               _batchSvc;
     private readonly IndustryOpportunitiesService  _service;
 
@@ -202,16 +200,13 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit>                  AddIncludedGroupCommand    { get; }
     public ReactiveCommand<ExcludedMarketGroupVm, Unit> RemoveIncludedGroupCommand { get; }
 
-    private const string ExcludedColumn = "ExcludedMarketGroupIds";
-    private const string IncludedColumn = "IncludedMarketGroupIds";
+    private Task AddExcludedGroupAsync() => AddGroupAsync(ExcludedMarketGroups, MarketGroupList.IndustryExcluded);
+    private Task AddIncludedGroupAsync() => AddGroupAsync(IncludedMarketGroups, MarketGroupList.IndustryIncluded);
 
-    private Task AddExcludedGroupAsync() => AddGroupAsync(ExcludedMarketGroups, ExcludedColumn);
-    private Task AddIncludedGroupAsync() => AddGroupAsync(IncludedMarketGroups, IncludedColumn);
+    private Task RemoveExcludedGroupAsync(ExcludedMarketGroupVm group) => RemoveGroupAsync(ExcludedMarketGroups, MarketGroupList.IndustryExcluded, group);
+    private Task RemoveIncludedGroupAsync(ExcludedMarketGroupVm group) => RemoveGroupAsync(IncludedMarketGroups, MarketGroupList.IndustryIncluded, group);
 
-    private Task RemoveExcludedGroupAsync(ExcludedMarketGroupVm group) => RemoveGroupAsync(ExcludedMarketGroups, ExcludedColumn, group);
-    private Task RemoveIncludedGroupAsync(ExcludedMarketGroupVm group) => RemoveGroupAsync(IncludedMarketGroups, IncludedColumn, group);
-
-    private async Task AddGroupAsync(ObservableCollection<ExcludedMarketGroupVm> list, string column)
+    private async Task AddGroupAsync(ObservableCollection<ExcludedMarketGroupVm> list, MarketGroupList which)
     {
         if (ShowMarketGroupPickerDialog is null) return;
         var pick = await ShowMarketGroupPickerDialog();
@@ -220,71 +215,32 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
 
         list.Add(new ExcludedMarketGroupVm(pick.MarketGroupId,
             SdeNames.MarketGroup(pick.MarketGroupId, pick.GroupName)));
-        await SaveGroupsAsync(list, column);
+        await _groupLists.SaveAsync(which, list.Select(g => g.MarketGroupId));
         await ApplyDetailAsync();
     }
 
-    private async Task RemoveGroupAsync(ObservableCollection<ExcludedMarketGroupVm> list, string column, ExcludedMarketGroupVm group)
+    private async Task RemoveGroupAsync(ObservableCollection<ExcludedMarketGroupVm> list, MarketGroupList which, ExcludedMarketGroupVm group)
     {
         list.Remove(group);
-        await SaveGroupsAsync(list, column);
+        await _groupLists.SaveAsync(which, list.Select(g => g.MarketGroupId));
         await ApplyDetailAsync();
     }
 
     private async Task LoadExcludedGroupsAsync()
     {
-        await LoadGroupsAsync(ExcludedMarketGroups, ExcludedColumn);
-        await LoadGroupsAsync(IncludedMarketGroups, IncludedColumn);
+        await LoadGroupsAsync(ExcludedMarketGroups, MarketGroupList.IndustryExcluded);
+        await LoadGroupsAsync(IncludedMarketGroups, MarketGroupList.IndustryIncluded);
     }
 
-    /// <summary>
-    /// One of the two lists from the settings row.
-    ///
-    /// <para>⚠️ Each statement is written out whole, chosen by the column, never the column name
-    /// spliced in: PgSqlCheck can only typecheck SQL it can read, and took a spliced name for a
-    /// parameter.</para>
-    /// </summary>
-    private static async Task LoadGroupsAsync(ObservableCollection<ExcludedMarketGroupVm> list, string column)
+    private async Task LoadGroupsAsync(ObservableCollection<ExcludedMarketGroupVm> list, MarketGroupList which)
     {
         // The names are shown once and kept, so they wait for the interface language's first.
         await SdeNames.EnsureLoadedAsync();
-
-        using var conn = AppDb.Connect();
-        await conn.OpenAsync();
-        using var cmd = conn.Command(column == IncludedColumn
-            ? """SELECT "IncludedMarketGroupIds" FROM "IndustryOpportunitiesSettings" WHERE "Id" = 1"""
-            : """SELECT "ExcludedMarketGroupIds" FROM "IndustryOpportunitiesSettings" WHERE "Id" = 1""");
-        var raw = (await cmd.ExecuteScalarAsync()) as string ?? "";
-
-        var ids = raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(s => int.TryParse(s, out var id) ? id : (int?)null)
-            .Where(id => id.HasValue)
-            .Select(id => id!.Value)
-            .ToList();
-        if (ids.Count == 0) return;
-
-        using var nameCmd = conn.Command($"""SELECT "MarketGroupId", "Name" FROM "SdeMarketGroups" WHERE "MarketGroupId" IN ({string.Join(",", ids)})""");
-        var names = new Dictionary<int, string>();
-        using (var reader = await nameCmd.ExecuteReaderAsync())
-            while (await reader.ReadAsync())
-                names[reader.GetInt32(0)] = reader.GetString(1);
+        var groups = await _groupLists.ReadAsync(which);
+        if (groups.Count == 0) return;
 
         list.Clear();
-        foreach (var id in ids)
-            if (names.TryGetValue(id, out var name))
-                list.Add(new ExcludedMarketGroupVm(id, SdeNames.MarketGroup(id, name)));
-    }
-
-    private static async Task SaveGroupsAsync(ObservableCollection<ExcludedMarketGroupVm> list, string column)
-    {
-        var csv = string.Join(",", list.Select(g => g.MarketGroupId));
-        using var conn = AppDb.Connect();
-        await conn.OpenAsync();
-        using var cmd = conn.Command(column == IncludedColumn
-            ? """UPDATE "IndustryOpportunitiesSettings" SET "IncludedMarketGroupIds" = @ids WHERE "Id" = 1"""
-            : """UPDATE "IndustryOpportunitiesSettings" SET "ExcludedMarketGroupIds" = @ids WHERE "Id" = 1""");
-        cmd.AddWithValue("@ids", csv);
-        await cmd.ExecuteNonQueryAsync();
+        foreach (var (id, name) in groups) list.Add(new ExcludedMarketGroupVm(id, SdeNames.MarketGroup(id, name)));
     }
 
     // ── Item navigation callback (set by MainWindow) ──────────────────────────
@@ -411,11 +367,11 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
 
     // ── Construction ──────────────────────────────────────────────────────────
 
-    public IndustryOpportunitiesViewModel(string connString, MarketHistoryService historyService, BatchAddService batchSvc)
+    public IndustryOpportunitiesViewModel(IndustryOpportunitiesService service, MarketGroupLists groupLists, BatchAddService batchSvc)
     {
-        _connString     = connString;
+        _groupLists     = groupLists;
         _batchSvc       = batchSvc;
-        _service        = new IndustryOpportunitiesService(historyService, batchSvc);
+        _service        = service;
         _selectedMode   = ModeOptions.FirstOrDefault(m => m.Kind.ToString() == UiState.Get(UiState.IndustryOppsMode))
                        ?? ModeOptions[0];
 

@@ -403,7 +403,7 @@ public class BottleneckService(
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 
-        var since = DateTimeOffset.UtcNow.AddDays(-WindowDays);
+        var since = AppClock.UtcNow.AddDays(-WindowDays);
 
         // What each pool has actually been getting through. Durations included, because a pool
         // running long jobs and one running short jobs are not comparable by job count.
@@ -560,13 +560,13 @@ public class BottleneckService(
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 
-        var since       = DateTimeOffset.UtcNow.AddDays(-WindowDays);
-        var recentSince = DateTimeOffset.UtcNow.AddDays(-RecentWindowDays);
+        var since       = AppClock.UtcNow.AddDays(-WindowDays);
+        var recentSince = AppClock.UtcNow.AddDays(-RecentWindowDays);
 
         // What has actually been made, and how long a run of it takes here. Per RUN, so a ten-run
         // job and a one-run job of the same thing agree about the cycle.
         // ⚠️ Same as above: the date test cannot go in the query. Everything else can, so it does.
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
 
         // ⚠️ EVERY activity, not just the ones that make something. A blueprint in a copy job or
         // an ME research job cannot be used to manufacture — it is occupied exactly as if it were

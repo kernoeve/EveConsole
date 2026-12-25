@@ -10,7 +10,6 @@ using EveConsole.Services;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -97,18 +96,18 @@ public sealed class CompareSummaryRowVm(string title, IReadOnlyList<CompareSumma
 /// <para>The job list and the parks left unticked are remembered on this machine (UiState); a
 /// park defined later starts ticked, as all of them do.</para>
 /// </summary>
-public sealed class ParkComparisonViewModel : ReactiveObject
+public sealed class ParkComparisonViewModel : ReactiveObject, IDisposable
 {
     private readonly ParkComparisonService   _service;
     private readonly CostIndexHistoryService _history;
 
     public ParkComparisonViewModel(ParkComparisonService service, CostIndexHistoryService history,
-                                   IDbContextFactory<AppDbContext> dbFactory)
+                                   GameData gameData)
     {
         _service = service;
         _history = history;
 
-        JobList = new CompareJobListVm(service, dbFactory, LoadJobs());
+        JobList = new CompareJobListVm(service, gameData, LoadJobs());
         JobList.ListChanged += () => UiState.Set(UiState.IndyCompareJobs, JsonSerializer.Serialize(JobList.Specs));
 
         CalculateCommand = ReactiveCommand.CreateFromTask(CalculateAsync);
@@ -116,7 +115,13 @@ public sealed class ParkComparisonViewModel : ReactiveObject
 
         ChartPaint.TrackAxesOf(this);
         this.WhenAnyValue(x => x.ChartChoice).Skip(1).Subscribe(_ => { if (!_refilling) BuildCharts(); });
+
+        _parksFollowed = DataChanges.Follow(DataArea.IndyParks, () => _ = LoadParksAsync());
     }
+
+    private readonly IDisposable _parksFollowed;
+
+    public void Dispose() => _parksFollowed.Dispose();
 
     // ── Parks ────────────────────────────────────────────────────────────────
 

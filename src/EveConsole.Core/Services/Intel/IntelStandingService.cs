@@ -185,20 +185,20 @@ public sealed class IntelStandingService(IDbContextFactory<AppDbContext> dbFacto
     /// changed. Never throws: a failed read keeps the last one.</summary>
     public async Task<IntelStandings> GetAsync(long forcedCharacterId, CancellationToken ct = default)
     {
-        if (DateTimeOffset.UtcNow - _loadedAt < ReloadEvery && forcedCharacterId == _forced) return Current;
+        if (AppClock.UtcNow - _loadedAt < ReloadEvery && forcedCharacterId == _forced) return Current;
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            if (DateTimeOffset.UtcNow - _loadedAt < ReloadEvery && forcedCharacterId == _forced) return Current;
+            if (AppClock.UtcNow - _loadedAt < ReloadEvery && forcedCharacterId == _forced) return Current;
             Current   = await LoadAsync(dbFactory, forcedCharacterId, ct).ConfigureAwait(false);
             _forced   = forcedCharacterId;
-            _loadedAt = DateTimeOffset.UtcNow;
+            _loadedAt = AppClock.UtcNow;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch (Exception ex)
         {
             errors?.Log(nameof(IntelStandingService), "reading contacts", ex);
-            _loadedAt = DateTimeOffset.UtcNow;
+            _loadedAt = AppClock.UtcNow;
         }
         finally { _gate.Release(); }
         return Current;

@@ -531,7 +531,7 @@ public class ItemContentionService(
     private static async Task<(Dictionary<int, double> Used, Dictionary<int, double> Made)>
         RatesAsync(AppDbContext db, int days, CancellationToken ct)
     {
-        var since = DateTimeOffset.UtcNow.AddDays(-days);
+        var since = AppClock.UtcNow.AddDays(-days);
 
         // ⚠️ The window is applied in memory: StartDate is a DateTimeOffset over a TEXT column and
         // EF cannot translate a comparison on one against SQLite.

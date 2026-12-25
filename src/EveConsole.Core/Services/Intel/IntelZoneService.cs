@@ -32,7 +32,7 @@ public sealed class IntelZoneService(
             var rows = await db.Alarms.AsNoTracking()
                 .Where(a => a.Enabled && a.ConditionType == IntelConditionType)
                 .ToListAsync(ct).ConfigureAwait(false);
-            var now = DateTimeOffset.Now;
+            var now = AppClock.Now;
             alarms = [.. rows.Where(a => a.IsActiveAt(now)).Select(a => (a.Id, a.ConditionJson))];
         }
 

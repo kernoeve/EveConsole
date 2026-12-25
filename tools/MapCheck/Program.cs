@@ -80,7 +80,8 @@ try
             {
                 tool = new EveConsole.ViewModels.MapToolViewModel(universe, stats, prefs,
                     () => throw new InvalidOperationException("no system pages in this check"), live: null,
-                    routes: router, jumpPlanner: new EveConsole.ViewModels.JumpPlannerViewModel(planner), db: world.Db);
+                    routes: router, jumpPlanner: new EveConsole.ViewModels.JumpPlannerViewModel(planner),
+                    whereabouts: new CharacterWhereabouts(world.Db), gameData: new GameData(world.Db));
                 await TabChecks.RunAsync(world, tool, router, planner);
             }
             catch (Exception ex) { Checks.Fail("the tab checks", ex.ToString()); }

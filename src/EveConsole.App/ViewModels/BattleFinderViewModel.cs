@@ -1,11 +1,9 @@
 using System.Globalization;
 using System.Reactive;
 using Avalonia.Media.Imaging;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Battle;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -74,18 +72,16 @@ public sealed class BattleFinderViewModel : ReactiveObject
     private readonly BattleReportService _service;
     private readonly Func<IReadOnlyList<long>, Task<Dictionary<long, string>>> _nameLookup;
     private readonly ZkillboardSettings _zkb;
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly Action<FoundFight> _open;
     private readonly BattleNames _names = new();
     private CancellationTokenSource? _cts;
 
     public BattleFinderViewModel(BattleReportService service, Func<IReadOnlyList<long>, Task<Dictionary<long, string>>> nameLookup,
-                                 ZkillboardSettings zkb, IDbContextFactory<AppDbContext> dbFactory, Action<FoundFight> open)
+                                 ZkillboardSettings zkb, Action<FoundFight> open)
     {
         _service    = service;
         _nameLookup = nameLookup;
         _zkb        = zkb;
-        _dbFactory  = dbFactory;
         _open       = open;
 
         FindCommand  = ReactiveCommand.CreateFromTask(FindAsync);
@@ -93,14 +89,14 @@ public sealed class BattleFinderViewModel : ReactiveObject
         Last24Command = ReactiveCommand.Create(() => SetPeriod(TimeSpan.FromHours(24)));
         Last3DaysCommand = ReactiveCommand.Create(() => SetPeriod(TimeSpan.FromDays(3)));
         Last7DaysCommand = ReactiveCommand.Create(() => SetPeriod(TimeSpan.FromDays(7)));
-        _fromText = Format(DateTimeOffset.UtcNow.AddHours(-24));
+        _fromText = Format(AppClock.UtcNow.AddHours(-24));
     }
 
     private static string Format(DateTimeOffset time) => time.UtcDateTime.ToString("yyyy-MM-dd HH:mm", CultureInfo.InvariantCulture);
 
     private void SetPeriod(TimeSpan length)
     {
-        FromText = Format(DateTimeOffset.UtcNow - length);
+        FromText = Format(AppClock.UtcNow - length);
         ToText = "";
     }
 
@@ -143,7 +139,7 @@ public sealed class BattleFinderViewModel : ReactiveObject
     private async Task FindAsync()
     {
         if (BattleSessionViewModel.ParseTime(FromText) is not { } from) { SetError(string.Format(BattleText.BadFromTime, BattleText.FindFights)); return; }
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         var to = now;
         if (!string.IsNullOrWhiteSpace(ToText))
         {
@@ -170,7 +166,7 @@ public sealed class BattleFinderViewModel : ReactiveObject
         if (cts.IsCancellationRequested) return;
 
         var systemIds = fights.SelectMany(f => f.Windows.Select(w => w.SystemId)).Distinct().ToList();
-        var systems = (await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, systemIds, CancellationToken.None), CancellationToken.None)).ToDictionary(s => s.SystemId, s => s.Name);
+        var systems = (await Task.Run(() => _service.SystemsAsync(systemIds, CancellationToken.None), CancellationToken.None)).ToDictionary(s => s.SystemId, s => s.Name);
         if (cts.IsCancellationRequested) return;
 
         Fights.ResetTo([.. fights.Select(f => new BattleFightVm(f, systems, _names, _open))]);

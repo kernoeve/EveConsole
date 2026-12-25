@@ -4,7 +4,6 @@ using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Monitoring;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -38,7 +37,7 @@ public class ChatLogViewerViewModel : ReactiveObject
 {
     private const int RowLimit = 5000;
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly LogHistory                      _history;
     private readonly AppErrorLogger                  _errorLogger;
     private readonly MonitoringSettings              _settings;
     private bool _isLoadingChannels;
@@ -50,16 +49,16 @@ public class ChatLogViewerViewModel : ReactiveObject
     public ObservableCollection<ChatMessageRowVm> Rows     { get; } = [];
 
     public ChatLogViewerViewModel(
-        IDbContextFactory<AppDbContext> dbFactory,
+        LogHistory history,
         AppErrorLogger                  errorLogger,
         MonitoringSettings              settings)
     {
-        _dbFactory   = dbFactory;
+        _history     = history;
         _errorLogger = errorLogger;
         _settings    = settings;
 
         // Default window is the last 90 days.
-        _dateFrom = DateTime.Now.AddDays(-90).ToString("yyyy-MM-dd");
+        _dateFrom = AppClock.LocalDateTime.AddDays(-90).ToString("yyyy-MM-dd");
 
         RefreshCommand = ReactiveCommand.Create(() => { _ = LoadChannelsAsync(); });
         _ = LoadChannelsAsync();
@@ -129,25 +128,11 @@ public class ChatLogViewerViewModel : ReactiveObject
             var fromIso = LogViewerDates.ToIso(_dateFrom);
             var thruIso = LogViewerDates.ToIso(_dateThru);
 
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            // In the database: EF Core translates the two-argument string.Compare to a SQL
-            // comparison, and the ISO dates sort the same in every collation.
-            var q = db.ChatMessages.AsNoTracking().AsQueryable();
-#pragma warning disable CA1309
-            if (fromIso is not null) q = q.Where(m => string.Compare(m.OccurredAt, fromIso) >= 0);
-            if (thruIso is not null) q = q.Where(m => string.Compare(m.OccurredAt, thruIso) < 0);
-#pragma warning restore CA1309
-
-            var grouped = await q.GroupBy(m => m.ChannelName)
-                                 .Select(g => new { Name = g.Key, Count = g.Count() })
-                                 .OrderByDescending(x => x.Count)
-                                 .ToListAsync();
-
+            var grouped  = await _history.ChatChannelsAsync(fromIso, thruIso);
             var previous = _selectedChannel?.Name;
 
             Channels.Clear();
-            foreach (var g in grouped) Channels.Add(new ChatChannelRowVm(g.Name, g.Count));
+            foreach (var g in grouped) Channels.Add(new ChatChannelRowVm(g.Name, g.Messages));
 
             // An empty list almost always means the importer was never switched on, not
             // that the date range is wrong — so say which, rather than leaving the user
@@ -217,25 +202,7 @@ public class ChatLogViewerViewModel : ReactiveObject
             var thruIso = LogViewerDates.ToIso(_dateThru);
             var channel = _selectedChannel.Name;
 
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            // In the database: EF Core translates the two-argument string.Compare to a SQL
-            // comparison, and the ISO dates sort the same in every collation.
-            var q = db.ChatMessages.AsNoTracking().Where(m => m.ChannelName == channel);
-#pragma warning disable CA1309
-            if (fromIso is not null) q = q.Where(m => string.Compare(m.OccurredAt, fromIso) >= 0);
-            if (thruIso is not null) q = q.Where(m => string.Compare(m.OccurredAt, thruIso) < 0);
-#pragma warning restore CA1309
-            if (_hideSystem)         q = q.Where(m => !m.IsSystemMessage);
-
-            if (!string.IsNullOrWhiteSpace(_search))
-            {
-                var s = _search.Trim();
-                q = q.Where(m => EF.Functions.Like(m.Message, $"%{s}%")
-                              || EF.Functions.Like(m.SenderName, $"%{s}%"));
-            }
-
-            var list = await q.OrderByDescending(m => m.OccurredAt).Take(RowLimit).ToListAsync();
+            var list = await _history.ChatAsync(channel, fromIso, thruIso, _hideSystem, _search, RowLimit);
 
             Rows.Clear();
             foreach (var m in list) Rows.Add(new ChatMessageRowVm(m));

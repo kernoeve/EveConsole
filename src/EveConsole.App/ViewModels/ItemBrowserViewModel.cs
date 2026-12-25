@@ -14,8 +14,6 @@ using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using SkiaSharp;
 using Avalonia.Media;
@@ -307,7 +305,7 @@ public class OrderRowVm
     {
         get
         {
-            var r = Expires - DateTimeOffset.UtcNow;
+            var r = Expires - AppClock.UtcNow;
             if (r.TotalSeconds <= 0) return AssetsText.OrderExpired;
             if (r.TotalDays    >= 1) return string.Format(AssetsText.ExpiresDaysHours, (int)r.TotalDays, r.Hours);
             return string.Format(AssetsText.ExpiresHoursMinutes, r.Hours, r.Minutes);
@@ -405,7 +403,7 @@ public class ItemContractRowVm
         get
         {
             if (!IsActive || Expires == DateTimeOffset.MaxValue) return "—";
-            var r = Expires - DateTimeOffset.UtcNow;
+            var r = Expires - AppClock.UtcNow;
             if (r.TotalSeconds <= 0) return AssetsText.OrderExpired;
             if (r.TotalDays    >= 1) return string.Format(AssetsText.ExpiresDaysHours, (int)r.TotalDays, r.Hours);
             return string.Format(AssetsText.ExpiresHoursMinutes, r.Hours, r.Minutes);
@@ -469,37 +467,24 @@ public class ItemDisplayVm : ReactiveObject
 
 public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 {
-    private readonly AppDbContext _db;
-
-    /// <summary>A copy of the tool closed: its database connection goes.</summary>
+    /// <summary>A copy of the tool closed: what it was still reading stops.</summary>
     public void Dispose()
     {
-        _db.Dispose();
+        foreach (var reading in new[] { _itemCts, _ordersCts, _historyCts, _derivedCts, _assetsCts }) { reading.Cancel(); reading.Dispose(); }
         GC.SuppressFinalize(this);
     }
-    private readonly AppPreferencesService? _prefs;
 
-    /// <summary>
-    /// Used by loads that run alongside another one. The tab loads fire together and an
-    /// EF context handles a single operation at a time, so anything sharing _db with
-    /// LoadOrdersAsync would intermittently throw "a second operation was started on this
-    /// context". A short-lived context of its own avoids the race entirely.
-    /// </summary>
-    private readonly IDbContextFactory<AppDbContext>? _dbFactory;
+    private readonly ItemDetailsService      _details;
+    private readonly AssetList _assetList;
+    private readonly GameData                _game;
+    private readonly MarketSources           _sources;
+    private readonly ContractsStore          _contractsStore;
+    private readonly LpValueService          _lpValues;
+    private readonly TypePriceHistoryService _dailyValues;
+    private readonly AppPreferencesService   _prefs;
     private static readonly HttpClient _http = new() { Timeout = TimeSpan.FromSeconds(10) };
     [GeneratedRegex(@"<[^>]+>")]
     private static partial Regex TagRegex { get; }
-    private const int SkillCategoryId = 16;
-
-    // requiredSkillN / requiredSkillNLevel dogma attribute ID pairs (N = 1..6)
-    private static readonly (int SkillAttr, int LevelAttr)[] SkillAttrPairs =
-        [(182, 277), (183, 278), (184, 279), (1285, 1286), (1289, 1287), (1290, 1288)];
-
-    // Categories worth surfacing on the "Required For" tab — mirrors what the EVE client
-    // itself shows, excluding NPC wreck/entity/celestial noise that also carries these
-    // dogma attributes in the SDE.
-    private static readonly HashSet<int> RequiredForCategoryAllowlist =
-        [6, 7, 8, 16, 18, 20, 22, 23, 32, 65, 66];
 
     // ── Tree ─────────────────────────────────────────────────────────────────
     public ObservableCollection<MarketGroupNode> RootGroups { get; } = [];
@@ -693,126 +678,14 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     {
         try
         {
-            // Own context: this runs concurrently with the tab's other loads.
-            await using var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(ct);
-            var db = owned ?? _db;
-
-            var offers = await db.EsiLpStoreOffers.AsNoTracking()
-                .Where(o => o.TypeId == typeId)
-                .ToListAsync(ct);
-            if (offers.Count == 0)
-            {
-                await Dispatcher.UIThread.InvokeAsync(() =>
-                {
-                    LpOffers.Clear();
-                    this.RaisePropertyChanged(nameof(HasLpOffers));
-                });
-                return;
-            }
-
-            var corpIds  = offers.Select(o => o.CorporationId).Distinct().ToList();
-            var offerIds = offers.Select(o => o.OfferId).Distinct().ToList();
-
-            // Both halves of the key. Offer ids repeat across corporations, so matching on
-            // the id alone would attach another store's required items to this offer.
-            var reqs = await db.EsiLpStoreOfferItems.AsNoTracking()
-                .Where(i => offerIds.Contains(i.OfferId) && corpIds.Contains(i.CorporationId))
-                .ToListAsync(ct);
-
-            var corpNames = await db.SdeNpcCorporations.AsNoTracking()
-                .Where(c => corpIds.Contains(c.CorporationId))
-                .ToDictionaryAsync(c => c.CorporationId, c => c.Name, ct);
-
-            var reqTypeIds = reqs.Select(i => i.TypeId).Distinct().ToList();
-            var reqNames = reqTypeIds.Count == 0
-                ? []
-                : await db.SdeTypes.AsNoTracking()
-                    .Where(t => reqTypeIds.Contains(t.TypeId))
-                    .ToDictionaryAsync(t => t.TypeId, t => t.Name, ct);
-
-            // LP the logged-in characters actually hold with each corporation, so the list
-            // can say whether an offer is reachable rather than only what it costs.
-            var lpHeld = (await db.EsiLoyaltyPoints.AsNoTracking()
-                    .Where(l => corpIds.Contains(l.CorporationId))
-                    .ToListAsync(ct))
-                .GroupBy(l => l.CorporationId)
-                .ToDictionary(g => g.Key, g => g.Max(l => l.Points));
-
-            // Prices for the ISK/LP estimate: the item itself and everything an offer also
-            // consumes. Same asset-value configuration the corporation averages use, so a
-            // row here and the tool's average are the same measurement.
-            var settings  = await db.MarketDefaultSettings.AsNoTracking().FirstOrDefaultAsync(s => s.Id == 1, ct);
-            var priceType = settings?.AssetValuePriceType ?? "Midpoint";
-            var priceIds  = reqTypeIds.Append(typeId).Distinct().ToList();
-
-            var market = new Dictionary<int, double>();
-            if (settings?.AssetValueConfigId is { } cfg)
-                foreach (var p in await db.MarketItemPrices.AsNoTracking()
-                             .Where(p => p.ConfigId == cfg && priceIds.Contains(p.TypeId))
-                             .Select(p => new { p.TypeId, p.BuyPrice, p.SellPrice, p.Midpoint })
-                             .ToListAsync(ct))
-                {
-                    double v = priceType switch { "Buy" => p.BuyPrice, "Sell" => p.SellPrice, _ => p.Midpoint };
-                    if (v > 0) market[p.TypeId] = v;
-                }
-
-            // Not used when Settings → Market says not to use contract prices in place of market ones.
-            var contractRule = await ContractPricing.RuleAsync(db, ct);
-            var contractPx = !contractRule.InPlaceOfMarket ? []
-                : (await db.ContractPrices.AsNoTracking()
-                    .Where(c => priceIds.Contains(c.TypeId)).ToListAsync(ct))
-                .Select(cp => new { cp.TypeId, Price = ContractPricing.EffectivePrice(cp, contractRule) })
-                .Where(x => x.Price is > 0m)
-                .ToDictionary(x => x.TypeId, x => (double)x.Price!.Value);
-
-            // Blueprint copies trade by contract, never on the market, so their price is in
-            // ContractBpcPrices — per run, per ME. Lowest ME, since LP store blueprints are
-            // unresearched. Without this every BPC offer showed no estimate at all.
-            var bpcPx = (await db.ContractBpcPrices.AsNoTracking()
-                    .Where(b => priceIds.Contains(b.TypeId)).ToListAsync(ct))
-                .Select(b => new { b.TypeId, b.Me, Price = ContractPricing.EffectivePerRun(b, contractRule) })
-                .Where(x => x.Price is > 0m)
-                .GroupBy(x => x.TypeId)
-                .ToDictionary(g => g.Key, g => (double)g.OrderBy(x => x.Me).First().Price!.Value);
-
-            double? ValueOf(int id) =>
-                market.TryGetValue(id, out var m) ? m
-                : contractPx.TryGetValue(id, out var c) ? c
-                : bpcPx.TryGetValue(id, out var b) ? b
-                : null;
-
-            var unitValue = ValueOf(typeId);
-
-            var rows = offers
-                .Select(o =>
-                {
-                    var mine = reqs
-                        .Where(i => i.OfferId == o.OfferId && i.CorporationId == o.CorporationId)
-                        .ToList();
-
-                    // One unpriced required item makes the whole estimate wrong rather than
-                    // approximate, so the row shows nothing instead.
-                    double reqValue = 0;
-                    bool   priced   = true;
-                    foreach (var i in mine)
-                    {
-                        var v = ValueOf(i.TypeId);
-                        if (v is null) { priced = false; break; }
-                        reqValue += v.Value * i.Quantity;
-                    }
-
-                    return new LpOfferVm(
-                        o.CorporationId,
-                        SdeNames.NpcCorporation(o.CorporationId,
-                            corpNames.GetValueOrDefault(o.CorporationId, string.Format(AssetsText.FallbackCorpName, o.CorporationId))),
-                        o.Quantity, o.LpCost, o.IskCost, o.AkCost,
-                        lpHeld.GetValueOrDefault(o.CorporationId),
-                        mine.Select(i => $"{i.Quantity:N0} × {SdeNames.Type(i.TypeId, reqNames.GetValueOrDefault(i.TypeId, string.Format(AssetsText.FallbackTypeName, i.TypeId)))}")
-                            .ToList(),
-                        priced
-                            ? LpValueService.IskPerLp(unitValue, o.IskCost, o.Quantity, o.LpCost, reqValue)
-                            : null);
-                })
+            var rows = (await _lpValues.OffersOfItemAsync(typeId, ct))
+                .Select(o => new LpOfferVm(
+                    o.Offer.CorporationId,
+                    SdeNames.NpcCorporation(o.Offer.CorporationId,
+                        o.Corporation ?? string.Format(AssetsText.FallbackCorpName, o.Offer.CorporationId)),
+                    o.Offer.Quantity, o.Offer.LpCost, o.Offer.IskCost, o.Offer.AkCost, o.LpHeld,
+                    [.. o.Required.Select(i => $"{i.Quantity:N0} × {SdeNames.Type(i.TypeId, i.Name ?? string.Format(AssetsText.FallbackTypeName, i.TypeId))}")],
+                    o.IskPerLp))
                 .OrderByDescending(r => r.LpHeld >= r.LpCost)   // affordable first
                 .ThenBy(r => r.LpCost)
                 .ToList();
@@ -952,64 +825,10 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         });
         try
         {
-            // Own context: this runs alongside the tab's other loads.
-            await using var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(ct);
-            var db = owned ?? _db;
-
-            // ⚠️ Expiry is checked here rather than in the query: the contract table never
-            // deletes a row, and a DateTimeOffset comparison is not one SQLite can be asked for.
-            // So every outstanding row comes back, the ones past their expiry counting as past, and
-            // the ones that ended otherwise only the newest — a contract id grows with time.
-            var now = DateTimeOffset.UtcNow;
-            var withItem = db.EsiContracts.AsNoTracking()
-                .Where(c => c.Type == "item_exchange"
-                         && db.EsiContractItems.Any(i => i.ContractId == c.ContractId && i.TypeId == typeId));
-            var open  = await withItem.Where(c => c.Status == "outstanding").ToListAsync(ct);
-            var ended = await withItem.Where(c => c.Status != "outstanding")
-                .OrderByDescending(c => c.ContractId).Take(ContractHistoryCap + 1).ToListAsync(ct);
-            var capped = ended.Count > ContractHistoryCap;
-            if (capped) ended.RemoveAt(ended.Count - 1);
-
-            var records = open.Concat(ended)
-                // One listing per contract and side of the owner filter: the public row, and one of
-                // the player's own copies — a character's and its corporation's are the same contract.
-                .GroupBy(c => (c.ContractId, Public: c.OwnerType == "public"))
-                .Select(g => g.First())
-                .ToList();
-
-            var ids   = records.Select(c => c.ContractId).ToList();
-            var items = ids.Count == 0 ? [] : await db.EsiContractItems.AsNoTracking()
-                .Where(i => ids.Contains(i.ContractId)).ToListAsync(ct);
-            var byContract = items.GroupBy(i => i.ContractId).ToDictionary(g => g.Key, g => g.ToList());
-
-            var typeIds   = items.Select(i => i.TypeId).Distinct().ToList();
-            var typeNames = typeIds.Count == 0 ? [] : await db.SdeTypes.AsNoTracking()
-                .Where(t => typeIds.Contains(t.TypeId)).ToDictionaryAsync(t => t.TypeId, t => t.Name, ct);
+            var now = AppClock.UtcNow;
+            var (records, byContract, typeNames, places, systems, regions, capped) =
+                await _contractsStore.WithItemAsync(typeId, ContractHistoryCap, ct);
             string Name(int id) => SdeNames.Type(id, typeNames.GetValueOrDefault(id, string.Format(AssetsText.FallbackTypeName, id)));
-
-            // Where each contract is: an NPC station from the SDE, a structure from the name cache,
-            // and the security and region of the system either sits in.
-            var locIds     = records.Select(c => c.StartLocationId ?? 0).Where(id => id > 0).Distinct().ToList();
-            var stationIds = locIds.Where(id => id < 100_000_000L).Select(id => (int)id).ToList();
-            var stations   = stationIds.Count == 0 ? [] : await db.SdeStations.AsNoTracking()
-                .Where(s => stationIds.Contains(s.StationId))
-                .Select(s => new { s.StationId, s.Name, s.SolarSystemId })
-                .ToDictionaryAsync(s => (long)s.StationId, ct);
-            var structIds  = locIds.Where(id => id >= 100_000_000L).ToList();
-            var structures = structIds.Count == 0 ? [] : await db.EsiStructureNames.AsNoTracking()
-                .Where(s => structIds.Contains(s.StructureId))
-                .Select(s => new { s.StructureId, s.Name, s.SolarSystemId })
-                .ToDictionaryAsync(s => s.StructureId, ct);
-            var systemIds = stations.Values.Select(s => s.SolarSystemId)
-                .Concat(structures.Values.Select(s => s.SolarSystemId)).Where(id => id > 0).Distinct().ToList();
-            var systems   = systemIds.Count == 0 ? [] : await db.SdeSolarSystems.AsNoTracking()
-                .Where(s => systemIds.Contains(s.SolarSystemId))
-                .Select(s => new { s.SolarSystemId, s.Security, s.RegionId })
-                .ToDictionaryAsync(s => s.SolarSystemId, ct);
-            var regionIds = records.Select(c => c.RegionId).Concat(systems.Values.Select(s => s.RegionId))
-                .Where(id => id > 0).Distinct().ToList();
-            var regions   = regionIds.Count == 0 ? [] : await db.SdeRegions.AsNoTracking()
-                .Where(r => regionIds.Contains(r.RegionId)).ToDictionaryAsync(r => r.RegionId, r => r.Name, ct);
 
             // A blueprint as the contract has it. Public listings say what the print is; the
             // player's own contracts only say a copy is a copy (raw quantity -2).
@@ -1045,13 +864,11 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 var all = byContract.GetValueOrDefault(c.ContractId) ?? [];
 
                 long loc = c.StartLocationId ?? 0;
-                string locName = "";
-                int sysId = 0;
-                bool isStation = false;
-                if (stations.TryGetValue(loc, out var st)) { locName = SdeNames.Station(loc, st.Name); sysId = st.SolarSystemId; isStation = true; }
-                else if (structures.TryGetValue(loc, out var sn)) { locName = sn.Name; sysId = sn.SolarSystemId; }
-                else if (loc > 0) locName = loc < 100_000_000L ? string.Format(AssetsText.FallbackStationName, loc) : AssetsText.LocPlayerStructure;
-                var sys      = systems.GetValueOrDefault(sysId);
+                var place   = places.GetValueOrDefault(loc);
+                var locName = place is not null ? place.Shown
+                            : loc <= 0 ? ""
+                            : loc < GameData.FirstStructureId ? string.Format(AssetsText.FallbackStationName, loc) : AssetsText.LocPlayerStructure;
+                var sys      = systems.GetValueOrDefault(place?.SystemId ?? 0);
                 var regionId = c.RegionId > 0 ? c.RegionId : sys?.RegionId ?? 0;
 
                 var active      = ContractFmt.IsActive(c, now);
@@ -1090,7 +907,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                         Rest         = rest.Count > 0 ? string.Join(" · ", rest) : AssetsText.ContractRestNothing,
                         LocationName = locName,
                         LocationId   = loc,
-                        IsStation    = isStation,
+                        IsStation    = place?.IsStation ?? false,
                         Security     = sys?.Security,
                         Region       = regions.TryGetValue(regionId, out var rn) ? SdeNames.Region(regionId, rn) : "",
                         Expires      = c.DateExpired ?? DateTimeOffset.MaxValue,
@@ -1242,64 +1059,28 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         }
     }
 
-    /// <summary>
-    /// The Asset Browser's Base rows for one type. On a worker, synchronously: it is one type, a
-    /// few hundred stacks at the very most — Tritanium across every owner is under three hundred,
-    /// and the whole read takes tens of milliseconds on a server.
-    /// </summary>
-    private static List<ItemAssetRowVm> ReadAssets(int typeId, bool personalOnly, CancellationToken ct)
-    {
-        using var conn = AppDb.Connect();
-        conn.Open();
-        using var cmd = conn.Command($"""
-            {AssetBrowserViewModel.QueryPrefix}
-            SELECT "Location Name", "Root Location Id", "Is Station",
-                   "Owner Name", "Owner Id", "Owner Type",
-                   "Container", "Flag", "Quantity",
-                   "Solar System", "Solar System Id", "Region Name", "Security", "Value",
-                   "Region Id"
-            FROM Base
-            WHERE "Type Id" = @t{(personalOnly ? " AND " + AssetBrowserViewModel.PersonalScopeClause : "")}
-            """);
-        cmd.AddWithValue("@t", typeId);
-
-        var rows = new List<ItemAssetRowVm>();
-        using var r = cmd.ExecuteReader();
-        while (r.Read())
+    private List<ItemAssetRowVm> ReadAssets(int typeId, bool personalOnly, CancellationToken ct) =>
+        [.. _assetList.OfType(typeId, personalOnly, ct).Select(a => new ItemAssetRowVm
         {
-            ct.ThrowIfCancellationRequested();
-            rows.Add(new ItemAssetRowVm
-            {
-                // The root place by its id: an NPC station, or the system of a stack in space, in
-                // the interface language; a structure as named. Grouped, sorted and copied as shown.
-                Location           = SdeNames.Location(Long(r, 1), Str(r, 0)),
-                LocationId         = Long(r, 1),
-                IsStation          = Long(r, 2) == 1,
-                Owner              = Str(r, 3),
-                OwnerId            = Long(r, 4),
-                OwnerIsCorporation = Str(r, 5) == "corporation",
-                Container          = Str(r, 6),
-                Flag               = Str(r, 7),
-                Quantity           = Long(r, 8),
-                // The two SDE names in the interface language: shown, sorted and copied as shown,
-                // and nothing reads them back — the links go by SolarSystemId.
-                SolarSystem        = SdeNames.SolarSystem(Long(r, 10), Str(r, 9)),
-                SolarSystemId      = (int)Long(r, 10),
-                Region             = SdeNames.Region(Long(r, 14), Str(r, 11)),
-                Security           = r.IsDBNull(12) ? null : Convert.ToDouble(r.GetValue(12), CultureInfo.InvariantCulture),
-                Value              = r.IsDBNull(13) ? 0    : Convert.ToDouble(r.GetValue(13), CultureInfo.InvariantCulture),
-            });
-        }
-        return rows;
-
-        static string Str(DbDataReader r, int i)  =>
-            r.IsDBNull(i) ? "" : Convert.ToString(r.GetValue(i), CultureInfo.InvariantCulture) ?? "";
-
-        // ⚠️ Convert, not GetInt64: the same column is an integer on one engine and a boolean or
-        // a numeric on the other, and the industry-job branches of Base select literals.
-        static long Long(DbDataReader r, int i) =>
-            r.IsDBNull(i) ? 0 : Convert.ToInt64(r.GetValue(i), CultureInfo.InvariantCulture);
-    }
+            // The root place by its id: an NPC station, or the system of a stack in space, in
+            // the interface language; a structure as named. Grouped, sorted and copied as shown.
+            Location           = SdeNames.Location(a.LocationId, a.Location),
+            LocationId         = a.LocationId,
+            IsStation          = a.IsStation,
+            Owner              = a.Owner,
+            OwnerId            = a.OwnerId,
+            OwnerIsCorporation = a.OwnerType == "corporation",
+            Container          = a.Container,
+            Flag               = a.Flag,
+            Quantity           = a.Quantity,
+            // The two SDE names in the interface language: shown, sorted and copied as shown,
+            // and nothing reads them back — the links go by SolarSystemId.
+            SolarSystem        = SdeNames.SolarSystem(a.SystemId, a.System),
+            SolarSystemId      = a.SystemId,
+            Region             = SdeNames.Region(a.RegionId, a.Region),
+            Security           = a.Security,
+            Value              = a.Value,
+        })];
 
     private static string SummariseAssets(IReadOnlyList<ItemAssetRowVm> rows, AssetScopeOption scope)
     {
@@ -1471,7 +1252,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
     // ── Price History ─────────────────────────────────────────────────────────
 
-    private readonly MarketHistoryService? _historyService;
+    private readonly MarketHistoryService _historyService;
 
     public ObservableCollection<PriceHistoryRegion> HistoryRegions { get; } = [];
 
@@ -1545,9 +1326,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     // series each. Sourced from the TypePriceSnapshots table for the selected type.
 
     private CancellationTokenSource _derivedCts = new();
-    private record DerivedRow(string Date, double? Market, double? Build, double? Contract, double? Reprocess,
-                              double? Acquisition);
-    private List<DerivedRow> _allDerivedRows = [];
+    private List<TypeDayValues> _allDerivedRows = [];
 
     private PeriodOption _selectedDerivedPeriod;
     public PeriodOption SelectedDerivedPeriod
@@ -1633,18 +1412,23 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     // Navigates to any item (blueprint or product) by type ID
     public ReactiveCommand<int, System.Reactive.Unit> NavigateToItemCommand { get; }
 
-    public ItemBrowserViewModel(AppDbContext db, MarketHistoryService? historyService = null,
-                                IDbContextFactory<AppDbContext>? dbFactory = null,
-                                AppPreferencesService? prefs = null)
+    public ItemBrowserViewModel(ItemDetailsService details, AssetList assets, GameData game, MarketSources sources, ContractsStore contracts,
+                                LpValueService lpValues, MarketHistoryService historyService,
+                                TypePriceHistoryService dailyValues, AppPreferencesService prefs)
     {
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
         ChartPaint.TrackAxesOf(this);
 
-        _db             = db;
+        _details        = details;
+        _assetList      = assets;
+        _game           = game;
+        _sources        = sources;
+        _contractsStore = contracts;
+        _lpValues       = lpValues;
+        _dailyValues    = dailyValues;
         _prefs          = prefs;
-        _dbFactory      = dbFactory;
         _historyService = historyService;
         _selectedPeriod = PeriodOptions[0]; // All Time
         _selectedDerivedPeriod = PeriodOptions[0]; // All Time
@@ -1679,8 +1463,11 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 _ = RunSearchAsync(text);
             });
 
-        _ = InitialLoadsAsync();
+        Loaded = InitialLoadsAsync();
     }
+
+    /// <summary>The first load: the tree, and the market sources and price history regions to pick from.</summary>
+    public Task Loaded { get; }
 
     private async Task InitialLoadsAsync()
     {
@@ -1700,17 +1487,16 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             // English). Its nodes carry the names shown; everything is found by id.
             await SdeNames.EnsureLoadedAsync(CancellationToken.None);
 
-            var groups = await _db.SdeMarketGroups.AsNoTracking().ToListAsync(CancellationToken.None);
+            var groups = (await _game.MarketGroupsAsync()).Values.ToList();
 
             // Everything published, market group or not. Search runs off this list, and
             // restricting it to items with a market group made a large class of real items
             // unfindable by name — faction and LP store blueprints, and anything else CCP
             // never put on the market. Those items open fine when reached by type id from
             // another tool, which is what made the gap look arbitrary.
-            var allPublished = await _db.SdeTypes.AsNoTracking()
-                .Where(t => t.Published)
+            var allPublished = (await _game.PublishedItemsAsync())
                 .Select(t => new TypeSummary(t.TypeId, t.Name, t.MarketGroupId))
-                .ToListAsync(CancellationToken.None);
+                .ToList();
 
             _allTypes = allPublished;
 
@@ -1771,6 +1557,8 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
                 foreach (var r in roots) RootGroups.Add(r);
+                // Opened on an item before there was a tree to find it in.
+                if (_currentTypeId is { } shown && _searchText.Length == 0) ExpandAndSelectTreeNode(shown);
                 IsLoading = false;
                 Status = string.Format(AssetsText.StatusItemsAcrossCategories,
                     Plurals.Format(AssetsText.ResourceManager, nameof(AssetsText.TreeItemsOther),      types.Count),
@@ -1896,18 +1684,16 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
     public async Task LoadQuickbarAsync()
     {
-        if (_dbFactory is null) return;
-        try { await ShowQuickbarAsync(await ItemQuickbar.LoadAsync(_dbFactory, CancellationToken.None)); }
+        try { await ShowQuickbarAsync(await _details.QuickbarAsync()); }
         catch (Exception ex) { Status = string.Format(CommonText.ErrorWithMessage, ex.Message); }
     }
 
     /// <summary>One change, made to the quickbar as the database has it now; then shown.</summary>
     private async Task<bool> ChangeQuickbarAsync(Func<List<QuickbarEntry>, bool> change)
     {
-        if (_dbFactory is null) return false;
         try
         {
-            var (root, changed) = await ItemQuickbar.ChangeAsync(_dbFactory, change, CancellationToken.None);
+            var (root, changed) = await _details.ChangeQuickbarAsync(change);
             await ShowQuickbarAsync(root);
             return changed;
         }
@@ -1921,15 +1707,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     private async Task ShowQuickbarAsync(List<QuickbarEntry> root)
     {
         _quickbar = root;
-        var ids = ItemQuickbar.TypeIds(root).Distinct().ToList();
-        var english = new Dictionary<int, string>();
-        if (ids.Count > 0 && _dbFactory is not null)
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
-            english = await db.SdeTypes.AsNoTracking()
-                .Where(t => ids.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name, CancellationToken.None);
-        }
+        var english = await _game.TypeNamesAsync(ItemQuickbar.TypeIds(root));
         await SdeNames.EnsureLoadedAsync(CancellationToken.None);
 
         IEnumerable<QuickbarNodeVm> Nodes(IEnumerable<QuickbarEntry> entries)
@@ -2145,8 +1923,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
     public async Task LoadHistoryRegionsAsync()
     {
-        var regions = await _db.PriceHistoryRegions
-            .OrderBy(r => r.RegionName).ToListAsync(CancellationToken.None);
+        var regions = (await _historyService.RegionsAsync()).OrderBy(r => r.RegionName, StringComparer.Ordinal).ToList();
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
@@ -2160,7 +1937,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
     public async Task LoadPriceHistoryAsync()
     {
-        if (_historyService is null || SelectedHistoryRegion is null || SelectedItem is null)
+        if (SelectedHistoryRegion is null || SelectedItem is null)
             return;
 
         // Cancel any in-progress load
@@ -2206,7 +1983,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         IEnumerable<MarketTypeHistory> source = _allHistoryRows;
         if (_selectedPeriod.Days > 0)
         {
-            var cutoff = DateTime.UtcNow.AddDays(-_selectedPeriod.Days).ToString("yyyy-MM-dd");
+            var cutoff = AppClock.UtcDateTime.AddDays(-_selectedPeriod.Days).ToString("yyyy-MM-dd");
             source = source.Where(r => string.CompareOrdinal(r.Date, cutoff) >= 0);
         }
         var filtered = source.ToList();
@@ -2347,7 +2124,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         IsLoadingDerived = true;
         try
         {
-            var rows = await Task.Run(() => FetchDerivedRows(typeId), ct);
+            var rows = await Task.Run(() => _dailyValues.DailyAsync(typeId, ct), ct);
 
             if (ct.IsCancellationRequested) return;
 
@@ -2372,41 +2149,12 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         finally { IsLoadingDerived = false; }
     }
 
-    // Read snapshots on a background thread via an independent connection so this
-    // never races the shared _db context (orders/history can be loading at the same time).
-    private List<DerivedRow> FetchDerivedRows(int typeId)
-    {
-        var rows = new List<DerivedRow>();
-        var connStr = _db.Database.GetDbConnection().ConnectionString;
-        using var conn = AppDb.Connect();
-        conn.Open();
-        using var cmd = conn.Command("""
-            SELECT "Date", "MarketValue", "BuildCost", "ContractPrice", "ReprocessValue", "AcquisitionCost"
-            FROM "TypePriceSnapshots"
-            WHERE "TypeId" = @typeId
-            ORDER BY "Date"
-            """);
-        cmd.AddWithValue("@typeId", typeId);
-        using var r = cmd.ExecuteReader();
-        while (r.Read())
-        {
-            rows.Add(new DerivedRow(
-                r.GetString(0),
-                r.IsDBNull(1) ? null : r.GetDouble(1),
-                r.IsDBNull(2) ? null : r.GetDouble(2),
-                r.IsDBNull(3) ? null : r.GetDouble(3),
-                r.IsDBNull(4) ? null : r.GetDouble(4),
-                r.IsDBNull(5) ? null : r.GetDouble(5)));
-        }
-        return rows;
-    }
-
     private void ApplyDerivedPeriodFilter()
     {
-        IEnumerable<DerivedRow> source = _allDerivedRows;
+        IEnumerable<TypeDayValues> source = _allDerivedRows;
         if (_selectedDerivedPeriod.Days > 0)
         {
-            var cutoff = DateTime.UtcNow.AddDays(-_selectedDerivedPeriod.Days).ToString("yyyy-MM-dd");
+            var cutoff = AppClock.UtcDateTime.AddDays(-_selectedDerivedPeriod.Days).ToString("yyyy-MM-dd");
             source = source.Where(r => string.Compare(r.Date, cutoff, StringComparison.Ordinal) >= 0);
         }
         var filtered = source.ToList();
@@ -2422,7 +2170,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private void BuildDerivedChart(List<DerivedRow> rows)
+    private void BuildDerivedChart(List<TypeDayValues> rows)
     {
         if (rows.Count == 0)
         {
@@ -2432,17 +2180,17 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             return;
         }
 
-        static DateTimePoint ToPoint(DerivedRow r, double? v)
+        static DateTimePoint ToPoint(TypeDayValues r, double? v)
         {
             if (!DateTime.TryParse(r.Date, out var dt)) dt = DateTime.MinValue;
             return new DateTimePoint(dt, v);   // null value → gap in the line
         }
 
-        var marketPts   = rows.Select(r => ToPoint(r, r.Market)).ToList();
-        var buildPts    = rows.Select(r => ToPoint(r, r.Build)).ToList();
-        var contractPts  = rows.Select(r => ToPoint(r, r.Contract)).ToList();
-        var reprocessPts = rows.Select(r => ToPoint(r, r.Reprocess)).ToList();
-        var acquirePts   = rows.Select(r => ToPoint(r, r.Acquisition)).ToList();
+        var marketPts   = rows.Select(r => ToPoint(r, r.MarketValue)).ToList();
+        var buildPts    = rows.Select(r => ToPoint(r, r.BuildCost)).ToList();
+        var contractPts  = rows.Select(r => ToPoint(r, r.ContractPrice)).ToList();
+        var reprocessPts = rows.Select(r => ToPoint(r, r.ReprocessValue)).ToList();
+        var acquirePts   = rows.Select(r => ToPoint(r, r.AcquisitionCost)).ToList();
 
         static LineSeries<DateTimePoint> Line(string name, List<DateTimePoint> pts, SKColor c) => new()
         {
@@ -2504,14 +2252,9 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             // a wait for the one background load, the first time.
             await SdeNames.EnsureLoadedAsync(ct);
 
-            // Its own connection: the item clicked before this one can still be finishing a query, and
-            // two at once on one context failed this item's load and left its page empty.
-            await using var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(ct);
-            var db = owned ?? _db;
-
-            var type = await db.SdeTypes.AsNoTracking()
-                .FirstOrDefaultAsync(t => t.TypeId == typeId, ct);
-            if (type == null || ct.IsCancellationRequested) return;
+            var item = await _details.GetAsync(typeId, ct);
+            if (item is null || ct.IsCancellationRequested) return;
+            var type = item.Type;
 
             var groupPath = type.MarketGroupId.HasValue
                 ? BuildGroupPath(type.MarketGroupId.Value) : "";
@@ -2520,75 +2263,33 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             var typeStats = BuildTypeStats(type);
 
             // Dogma attributes (optional)
-            var dogmaAttrs = await LoadDogmaAttrsAsync(db, typeId, ct);
+            var dogmaAttrs = BuildDogmaAttrs(item.Attributes);
 
             // Industry
-            var (producedBy, usedIn, reprocessedFrom, reprocessedTo) = await LoadIndustryAsync(db, typeId, ct);
-            var blueprintDetail       = await LoadBlueprintDetailAsync(db, typeId, ct);
+            var (producedBy, usedIn, reprocessedFrom, reprocessedTo) = BuildIndustry(item);
+            var blueprintDetail = BuildBlueprintDetail(typeId, item.Blueprint);
 
             // Requirements (skills needed to use/build this item — any item can have these)
-            var requirements = await LoadRequirementsAsync(db, typeId, ct);
-
-            // Required For (only meaningful when this item is itself a skill)
-            var isSkill = await db.SdeGroups.AsNoTracking()
-                .Where(g => g.GroupId == type.GroupId)
-                .Select(g => g.CategoryId)
-                .FirstOrDefaultAsync(ct) == SkillCategoryId;
-            var requiredForByLevel = isSkill
-                ? await LoadRequiredForAsync(db, typeId, ct)
-                : new Dictionary<int, List<RequiredForGroupVm>>();
+            IReadOnlyList<BpSkillVm> requirements = [.. item.Requirements.Select(s => new BpSkillVm(
+                SdeNames.Type(s.SkillTypeId, s.Name ?? string.Format(AssetsText.FallbackSkillName, s.SkillTypeId)), s.SkillTypeId, s.Level))];
 
             // Market value (uses the configured asset-value config + price type)
-            var defaults = await db.MarketDefaultSettings.AsNoTracking()
-                .FirstOrDefaultAsync(s => s.Id == 1, ct);
             string marketValueText  = "";
             string marketValueLabel = AssetsText.MarketValueLabel;
-            if (defaults?.AssetValueConfigId is int configId)
+            if (item.MarketValue is > 0)
             {
-                var price = await db.MarketItemPrices.AsNoTracking()
-                    .FirstOrDefaultAsync(p => p.ConfigId == configId && p.TypeId == typeId, ct);
-                if (price != null)
-                {
-                    double raw = defaults.AssetValuePriceType switch
-                    {
-                        MarketPriceType.Buy  => price.BuyPrice,
-                        MarketPriceType.Sell => price.SellPrice,
-                        _                    => price.Midpoint,
-                    };
-                    if (raw > 0)
-                    {
-                        marketValueText  = IskText.Price(raw);
-                        marketValueLabel = string.Format(AssetsText.MarketValueWithPriceType, MarketPriceType.Label(defaults.AssetValuePriceType));
-                    }
-                }
+                marketValueText  = IskText.Price(item.MarketValue.Value);
+                marketValueLabel = string.Format(AssetsText.MarketValueWithPriceType, MarketPriceType.Label(item.MarketPriceType));
             }
 
-            // Build cost
-            var buildCost = await db.BuildCosts.AsNoTracking()
-                .FirstOrDefaultAsync(b => b.TypeId == typeId, ct);
-            string buildCostText = buildCost is { TotalCost: > 0 }
-                ? IskText.Price((double)buildCost.TotalCost)
-                : "";
-            bool hasBuildCost = buildCost != null;
-
-            // A blueprint copy is costed per RUN, at what inventing one costs: that is what the
-            // build costs charge a T2 job for its copy. It has no row of its own in BuildCosts.
-            if (buildCost is null && blueprintDetail is not null && _dbFactory is not null)
-            {
-                var copy = await new ProductionCalculatorService(_dbFactory).CopyRunPricesAsync([typeId], ct);
-                if (copy.TryGetValue(typeId, out var run) && run.Build is > 0m)
-                {
-                    buildCostText = string.Format(AssetsText.IskPerRun, IskText.Price((double)run.Build.Value));
-                    hasBuildCost  = true;
-                }
-            }
+            // Build cost: of one, or of a run for a blueprint copy.
+            var buildCostText = item.BuildCost is > 0 ? IskText.Price((double)item.BuildCost.Value)
+                              : item.CopyRunCost is { } run ? string.Format(AssetsText.IskPerRun, IskText.Price((double)run))
+                              : "";
+            var hasBuildCost  = item.BuildCost is not null || item.CopyRunCost is not null;
 
             // Reprocessing value
-            var reprVal = await db.ReprocessingItemValues.AsNoTracking()
-                .FirstOrDefaultAsync(v => v.TypeId == typeId, ct);
-            string reprValueText = reprVal is { Value: > 0 }
-                ? IskText.Price(reprVal.Value)
-                : "";
+            var reprValueText = item.ReprocessValue is > 0 ? IskText.Price(item.ReprocessValue.Value) : "";
 
             // The description in the interface language, where the SDE has it: one row, read as the
             // item opens — see Localization/SdeTexts.cs. At once in English, and the English column
@@ -2618,9 +2319,8 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 ReprocessedTo    = reprocessedTo,
                 BlueprintDetail  = blueprintDetail,
                 Requirements     = requirements,
-                IsSkill          = isSkill,
-                RequiredForByLevel = requiredForByLevel.ToDictionary(
-                    kv => kv.Key, kv => (IReadOnlyList<RequiredForGroupVm>)kv.Value),
+                IsSkill          = item.IsSkill,
+                RequiredForByLevel = BuildRequiredFor(item.RequiredFor),
             };
 
             await Dispatcher.UIThread.InvokeAsync(() =>
@@ -2660,25 +2360,12 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
     private async Task LoadMarketConfigsAsync()
     {
-        var rows = await _db.MarketPricingConfigs.AsNoTracking()
-            .Where(c => (c.Method == MarketMethod.EsiRegion || c.Method == MarketMethod.PlayerStructure)
-                        && c.IsEnabled)
-            .OrderBy(c => c.SortOrder).ThenBy(c => c.Id)
-            .Select(c => new { c.Id, c.LocationName, c.Method, c.LocationId })
-            .ToListAsync(CancellationToken.None);
-
         // Each source named as Settings names it: a region or station left as picked in the
-        // interface language. Own context: this runs alongside the tab loads.
-        Dictionary<long, string> places;
-        await using (var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(CancellationToken.None))
-            places = await MarketSourceNames.PlacesAsync(owned ?? _db, rows.Select(c => c.LocationId), CancellationToken.None);
-        var configs = rows.Select(c => new MarketConfigOption
-        {
-            Id           = c.Id,
-            LocationName = c.LocationName,
-            Method       = c.Method,
-            DisplayName  = MarketSourceNames.Shown(c.LocationId, c.LocationName, places.GetValueOrDefault(c.LocationId)),
-        }).ToList();
+        // interface language.
+        var configs = (await _sources.ListAsync())
+            .Where(c => c.IsEnabled && c.Method is (MarketMethod.EsiRegion or MarketMethod.PlayerStructure))
+            .Select(c => new MarketConfigOption { Id = c.Id, LocationName = c.Name, Method = c.Method, DisplayName = c.Shown })
+            .ToList();
 
         var remembered = UiState.Get(UiState.MarketSource, _prefs);
 
@@ -2724,139 +2411,42 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         IsLoadingOrders = true;
         try
         {
-            // Own context: the next item's load can start while this one is still
-            // running, and two operations at once on one context failed that item's load.
-            await using var owned = _dbFactory is null ? null : await _dbFactory.CreateDbContextAsync(ct);
-            var db = owned ?? _db;
-
-            List<MarketRawOrder> orders;
-            if (config.Id == AllSourcesId)
-            {
-                // Every configured source at once. Sources can overlap — a public structure
-                // pulled on its own also appears in its region's orders — so the same order
-                // can arrive twice and is collapsed by id. No overlap exists in the current
-                // configuration, but it costs one grouping to not depend on that.
-                var configIds = MarketConfigs.Where(c => c.Id != AllSourcesId).Select(c => c.Id).ToList();
-                orders = await db.MarketRawOrders.AsNoTracking()
-                    .Where(o => configIds.Contains(o.ConfigId) && o.TypeId == item.TypeId)
-                    .ToListAsync(ct);
-                orders = orders.GroupBy(o => o.OrderId).Select(g => g.First()).ToList();
-            }
-            else
-            {
-                orders = await db.MarketRawOrders.AsNoTracking()
-                    .Where(o => o.ConfigId == config.Id && o.TypeId == item.TypeId)
-                    .ToListAsync(ct);
-            }
+            // Every configured source at once, or the one picked.
+            var configIds = config.Id == AllSourcesId
+                ? MarketConfigs.Where(c => c.Id != AllSourcesId).Select(c => c.Id).ToList() : [config.Id];
+            var (orders, places) = await _details.OrdersAsync(configIds, item.TypeId, ct);
 
             if (ct.IsCancellationRequested) return;
-
-            // Resolve NPC station names from SDE (structure IDs ≥ 1T are handled by name below)
-            var stationIds = orders
-                .Select(o => o.LocationId)
-                .Where(id => id < 1_000_000_000_000L)
-                .Select(id => (int)id)
-                .Distinct().ToList();
-
-            var stations = stationIds.Count > 0
-                ? await db.SdeStations.AsNoTracking()
-                    .Where(s => stationIds.Contains(s.StationId))
-                    .Select(s => new { s.StationId, s.Name, s.Security })
-                    .ToListAsync(ct)
-                : [];
-
-            var stationNames = stations.ToDictionary(s => (long)s.StationId, s => s.Name);
-            var stationSec   = stations.ToDictionary(s => (long)s.StationId, s => s.Security);
-
-            // Structures resolve from the name cache the app already fills. Falling back to the
-            // config's own name only works when the source *is* that structure — a region source
-            // returns orders from every public structure in it, and labelling them all
-            // "Player Structure" hides which one each order is actually in.
-            var structureIds = orders
-                .Select(o => o.LocationId)
-                .Where(id => id >= 1_000_000_000_000L)
-                .Distinct().ToList();
-
-            var structures = structureIds.Count > 0
-                ? await db.EsiStructureNames.AsNoTracking()
-                    .Where(s => structureIds.Contains(s.StructureId))
-                    .Select(s => new { s.StructureId, s.Name, s.SolarSystemId, s.Status })
-                    .ToListAsync(ct)
-                : [];
-
-            var structureNames = structures
-                .Where(s => !string.IsNullOrWhiteSpace(s.Name))
-                .ToDictionary(s => s.StructureId, s => s.Name);
-
-            // A structure we have no docking rights to (403) cannot be named — ESI only tells
-            // you what a structure is called if you can dock there. That is permanent, not a
-            // gap waiting to fill, so say so rather than leaving a generic label that reads
-            // like a bug.
-            var structureStatus = structures.ToDictionary(s => s.StructureId, s => s.Status);
-
-            // A structure carries no security of its own — it belongs to the system the
-            // structure is anchored in, with the order's own system id as the fallback.
-            var structureSystemOf = structures
-                .Where(s => s.SolarSystemId > 0)
-                .ToDictionary(s => s.StructureId, s => s.SolarSystemId);
-
-            var structureSystems = orders
-                .Where(o => o.LocationId >= 1_000_000_000_000L)
-                .Select(o => structureSystemOf.TryGetValue(o.LocationId, out var sid) ? sid : o.SystemId)
-                .Where(id => id > 0)
-                .Distinct().ToList();
-
-            var systems = structureSystems.Count > 0
-                ? await db.SdeSolarSystems.AsNoTracking()
-                    .Where(s => structureSystems.Contains(s.SolarSystemId))
-                    .Select(s => new { s.SolarSystemId, s.Name, s.Security })
-                    .ToListAsync(ct)
-                : [];
-
-            var systemSec   = systems.ToDictionary(s => s.SolarSystemId, s => s.Security);
-            var systemNames = systems.ToDictionary(s => s.SolarSystemId, s => s.Name);
-
-            if (ct.IsCancellationRequested) return;
-
-            double? GetSecurity(MarketRawOrder o)
-            {
-                if (stationSec.TryGetValue(o.LocationId, out var ss)) return ss;
-                var sysId = structureSystemOf.TryGetValue(o.LocationId, out var sid) ? sid : o.SystemId;
-                return systemSec.TryGetValue(sysId, out var sy) ? sy : null;
-            }
 
             string configStructureName = config.Method == MarketMethod.PlayerStructure
                 ? config.LocationName : "";
 
             // Falls through name → the config's own name (only right when the source *is* that
             // structure) → a label naming the system and saying why there is no name.
-            string UnnamedStructure(long locId, int sysId)
+            string UnnamedStructure(OrderPlace place)
             {
                 if (configStructureName.Length > 0) return configStructureName;
 
-                var reason = structureStatus.TryGetValue(locId, out var st)
-                    ? (StructureStatus)st switch
-                    {
-                        StructureStatus.NoAccess => AssetsText.LocPrivateStructure,
-                        StructureStatus.NotFound => AssetsText.LocUnanchoredStructure,
-                        _                        => AssetsText.LocPlayerStructure,
-                    }
-                    : AssetsText.LocPlayerStructure;
-
-                return systemNames.TryGetValue(sysId, out var sysName) && sysName.Length > 0
-                    ? $"{SdeNames.SolarSystem(sysId, sysName)} - {reason}"
-                    : reason;
+                // A structure we have no docking rights to (403) cannot be named — ESI only tells
+                // you what a structure is called if you can dock there. That is permanent, not a
+                // gap waiting to fill, so say so rather than leaving a generic label that reads
+                // like a bug.
+                var reason = place.Known?.Status switch
+                {
+                    StructureStatus.NoAccess => AssetsText.LocPrivateStructure,
+                    StructureStatus.NotFound => AssetsText.LocUnanchoredStructure,
+                    _                        => AssetsText.LocPlayerStructure,
+                };
+                return place.System is { Name.Length: > 0 } system ? $"{system.Shown} - {reason}" : reason;
             }
 
             // An NPC station in the interface language (the grid only shows it); a structure as named.
             string GetLocation(MarketRawOrder o)
             {
-                if (stationNames.TryGetValue(o.LocationId, out var n)) return SdeNames.Station(o.LocationId, n);
-                if (structureNames.TryGetValue(o.LocationId, out var sn)) return sn;
-                if (o.LocationId < 1_000_000_000_000L) return string.Format(AssetsText.FallbackStationName, o.LocationId);
-
-                var sysId = structureSystemOf.TryGetValue(o.LocationId, out var sid) ? sid : o.SystemId;
-                return UnnamedStructure(o.LocationId, sysId);
+                var place = places[o.LocationId];
+                return !string.IsNullOrWhiteSpace(place.Known?.Name) ? place.Known.Shown
+                     : o.LocationId < GameData.FirstStructureId ? string.Format(AssetsText.FallbackStationName, o.LocationId)
+                     : UnnamedStructure(place);
             }
 
             await Dispatcher.UIThread.InvokeAsync(() =>
@@ -2874,8 +2464,8 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                         Range        = o.Range,
                         LocationName = GetLocation(o),
                         LocationId   = o.LocationId,
-                        IsStation    = stationNames.ContainsKey(o.LocationId),
-                        Security     = GetSecurity(o),
+                        IsStation    = places[o.LocationId].Known?.IsStation ?? false,
+                        Security     = places[o.LocationId].System?.Security,
                         Expires      = o.Issued.AddDays(o.Duration),
                     });
 
@@ -2889,8 +2479,8 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                         Range        = o.Range,
                         LocationName = GetLocation(o),
                         LocationId   = o.LocationId,
-                        IsStation    = stationNames.ContainsKey(o.LocationId),
-                        Security     = GetSecurity(o),
+                        IsStation    = places[o.LocationId].Known?.IsStation ?? false,
+                        Security     = places[o.LocationId].System?.Security,
                         Expires      = o.Issued.AddDays(o.Duration),
                     });
             });
@@ -2914,21 +2504,6 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         return list;
     }
 
-    private Dictionary<int, string>? _categoryNames;
-
-    private async Task<Dictionary<int, string>> GetCategoryNamesAsync(AppDbContext db, CancellationToken ct)
-    {
-        if (_categoryNames != null) return _categoryNames;
-        try
-        {
-            _categoryNames = await db.SdeDogmaAttributeCategories.AsNoTracking()
-                .ToDictionaryAsync(c => c.CategoryId, c => c.Name, ct);
-        }
-        catch (OperationCanceledException) { throw; }   // only this item left: the next one reads them
-        catch { _categoryNames = []; }
-        return _categoryNames;
-    }
-
     [GeneratedRegex(@"(?<=[a-z])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])")]
     private static partial Regex CamelSplit { get; }
 
@@ -2939,19 +2514,18 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         return char.ToUpper(s[0]) + s[1..];
     }
 
-    private async Task<IReadOnlyList<AttrGroupVm>> LoadDogmaAttrsAsync(AppDbContext db, int typeId, CancellationToken ct)
+    private static List<AttrGroupVm> BuildDogmaAttrs(ItemAttributes attrs)
     {
-        var raw = await db.SdeTypeDogmaAttributes.AsNoTracking()
-            .Where(a => a.TypeId == typeId)
-            .Join(db.SdeDogmaAttributes, a => a.AttributeId, d => d.AttributeId,
-                  (a, d) => new { d.AttributeId, d.Name, d.DisplayName, d.CategoryId, d.UnitId, d.Published, a.Value })
-            .Where(a => a.Published)
-            .ToListAsync(ct);
+        // The units, and the groups, types and attributes that some of the values are, as the screen
+        // shows them: the game's own unit names ("米", not "m", in Chinese).
+        var units = new UnitNames(
+            attrs.Units.ToDictionary(u => u.Key, u => SdeNames.DogmaUnit(u.Key, u.Value)),
+            attrs.Groups.ToDictionary(g => g.Key, g => SdeNames.Group(g.Key, g.Value)),
+            attrs.Types.ToDictionary(x => x.Key, x => SdeNames.Type(x.Key, x.Value)),
+            attrs.Attributes.ToDictionary(d => d.Key, d => SdeNames.DogmaAttribute(d.Key,
+                d.Value.DisplayName.Length > 0 ? d.Value.DisplayName : PrettyName(d.Value.Name))));
 
-        var categories = await GetCategoryNamesAsync(db, ct);
-        var units      = await GetUnitNamesAsync(db, [.. raw.Select(a => (a.UnitId, a.Value))], ct);
-
-        return raw
+        return attrs.Shown
             .Select(a =>
             {
                 // The display name in the interface language, where the SDE has one; the English,
@@ -2965,145 +2539,46 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             .OrderBy(g => g.Key ?? int.MaxValue)
             .Select(g =>
             {
-                var catName = g.Key.HasValue && categories.TryGetValue(g.Key.Value, out var n)
+                var catName = g.Key.HasValue && attrs.Categories.TryGetValue(g.Key.Value, out var n)
                     ? SdeNames.Get(SdeNameKind.DogmaAttributeCategory, g.Key.Value, n) : "";
-                var attrs = g.OrderBy(x => x.Attr.Name, StringComparer.CurrentCulture).Select(x => x.Attr).ToList();
-                return new AttrGroupVm(catName, attrs);
+                return new AttrGroupVm(catName, [.. g.OrderBy(x => x.Attr.Name, StringComparer.CurrentCulture).Select(x => x.Attr)]);
             })
             .ToList();
     }
 
-    /// <summary>
-    /// The three ways this item meets industry: what makes it, what it goes into, and what it
-    /// falls out of when something else is reprocessed.
-    ///
-    /// <para>⚠️ Bulk queries, one per relationship, joined in memory. This ran a name lookup and a
-    /// product lookup PER blueprint, which was survivable only because the lists were capped at
-    /// ten and thirty. Tritanium is an input to 1,689 blueprints; uncapped, the old shape would
-    /// have been three and a half thousand round trips to draw one tab.</para>
-    ///
-    /// <para>⚠️ And the caps are gone, which is the point. "… and 23 more blueprints" is the
-    /// answer to a question nobody asked — the list is there to be searched and read, and a
-    /// truncation hides exactly the entry somebody scrolled down for.</para>
-    /// </summary>
-    private async Task<(IReadOnlyList<BlueprintVm>, IReadOnlyList<MaterialUseVm>,
-                        IReadOnlyList<ReprocessSourceVm>, IReadOnlyList<ReprocessOutputVm>)>
-        LoadIndustryAsync(AppDbContext db, int typeId, CancellationToken ct)
+    /// <summary>The three ways this item meets industry, each list by the name shown or the yield.</summary>
+    private static (IReadOnlyList<BlueprintVm>, IReadOnlyList<MaterialUseVm>,
+                    IReadOnlyList<ReprocessSourceVm>, IReadOnlyList<ReprocessOutputVm>) BuildIndustry(ItemDetails item)
     {
-        // ── Blueprints and formulas that produce this item ────────────────────
-        //
-        // ⚠️ Reactions count. A reaction formula is a blueprint with its own activity, and this
-        // tab asked only about manufacturing — so every one of the 120 reaction products said
-        // nothing about what makes it, and a moon material used only in reactions said nothing
-        // about what it goes into. The rest of the app has always paired the two activities;
-        // this is the one place that did not.
-        var bpIds = await db.SdeBlueprintProducts.AsNoTracking()
-            .Where(p => p.ProductTypeId == typeId
-                     && (p.Activity == "manufacturing" || p.Activity == "reaction"))
-            .Select(p => p.TypeId)
-            .Distinct()
-            .ToListAsync(ct);
+        static string Print(int id, string? name) => SdeNames.Type(id, name ?? string.Format(AssetsText.FallbackBlueprintName, id));
 
-        var bpNames = await db.SdeTypes.AsNoTracking()
-            .Where(t => bpIds.Contains(t.TypeId))
-            .Select(t => new { t.TypeId, t.Name })
-            .ToDictionaryAsync(t => t.TypeId, t => t.Name, ct);
-
-        var matsByBp = (await db.SdeBlueprintMaterials.AsNoTracking()
-                .Where(m => bpIds.Contains(m.TypeId)
-                         && (m.Activity == "manufacturing" || m.Activity == "reaction"))
-                .Join(db.SdeTypes, m => m.MaterialTypeId, t => t.TypeId,
-                      (m, t) => new { m.TypeId, t.Name, m.MaterialTypeId, m.Quantity })
-                .ToListAsync(ct))
-            .GroupBy(x => x.TypeId)
-            .ToDictionary(
-                g => g.Key,
-                g => (IReadOnlyList<BlueprintMatVm>)[.. g
-                        .Select(x => new BlueprintMatVm(SdeNames.Type(x.MaterialTypeId, x.Name), x.MaterialTypeId, x.Quantity))
-                        .OrderBy(m => m.MaterialName, StringComparer.CurrentCulture)]);
-
-        var producedBy = bpIds
-            .Select(id => new BlueprintVm(
-                SdeNames.Type(id, bpNames.GetValueOrDefault(id, string.Format(AssetsText.FallbackBlueprintName, id))), id,
-                matsByBp.GetValueOrDefault(id, [])))
+        var producedBy = item.Industry.ProducedBy
+            .Select(b => new BlueprintVm(Print(b.BlueprintTypeId, b.Name), b.BlueprintTypeId, Materials(b.Materials)))
             .OrderBy(b => b.BlueprintName, StringComparer.CurrentCulture)
             .ToList();
 
-        // ── Blueprints this item is an input to ───────────────────────────────
-        var usedInIds = await db.SdeBlueprintMaterials.AsNoTracking()
-            .Where(m => m.MaterialTypeId == typeId
-                     && (m.Activity == "manufacturing" || m.Activity == "reaction"))
-            .Select(m => m.TypeId)
-            .Distinct()
-            .ToListAsync(ct);
-
-        var usedInNames = await db.SdeTypes.AsNoTracking()
-            .Where(t => usedInIds.Contains(t.TypeId))
-            .Select(t => new { t.TypeId, t.Name })
-            .ToDictionaryAsync(t => t.TypeId, t => t.Name, ct);
-
-        var productOf = (await db.SdeBlueprintProducts.AsNoTracking()
-                .Where(p => usedInIds.Contains(p.TypeId)
-                         && (p.Activity == "manufacturing" || p.Activity == "reaction"))
-                .Join(db.SdeTypes, p => p.ProductTypeId, t => t.TypeId,
-                      (p, t) => new { p.TypeId, p.ProductTypeId, t.Name })
-                .ToListAsync(ct))
-            .GroupBy(x => x.TypeId)
-            .ToDictionary(g => g.Key, g => g.Select(x => SdeNames.Type(x.ProductTypeId, x.Name)).First());
-
-        var usedIn = usedInIds
-            .Select(id => new MaterialUseVm(
-                SdeNames.Type(id, usedInNames.GetValueOrDefault(id, string.Format(AssetsText.FallbackBlueprintName, id))), id,
-                productOf.GetValueOrDefault(id, "")))
+        var usedIn = item.Industry.UsedIn
+            .Select(u => new MaterialUseVm(Print(u.BlueprintTypeId, u.Name), u.BlueprintTypeId,
+                u.Product is { } p ? SdeNames.Type(p.TypeId, p.Name) : ""))
             .OrderBy(u => u.BlueprintName, StringComparer.CurrentCulture)
             .ToList();
-
-        // ── Reprocessing, both directions ─────────────────────────────────────
-        //
-        // ⚠️ The tab said nothing about this at all, and for a great many items it is the ONLY way
-        // they are produced: nothing on Helium Isotopes told you they come out of Clear Icicle.
-        // SdeTypeMaterials is the yield table and reads both ways — rows keyed on this type are
-        // what it becomes, rows naming it as the material are what it comes from.
-
-        var sourceRows = await db.SdeTypeMaterials.AsNoTracking()
-            .Where(m => m.MaterialTypeId == typeId)
-            .Join(db.SdeTypes, m => m.TypeId, t => t.TypeId,
-                  (m, t) => new { t.Name, SourceTypeId = m.TypeId, t.GroupId, t.PortionSize, m.Quantity })
-            .ToListAsync(ct);
 
         // ⚠️ Each source is judged against its OWN ceiling. A list mixing Clear Icicle with Helium
         // Fuel Block is a list mixing 90.6% ore with 55% scrapmetal, and one rate across both
         // would be wrong for half the rows.
-        var sourceGroupIds = sourceRows.Select(x => x.GroupId).Distinct().ToList();
-        var sourceCats = await db.SdeGroups.AsNoTracking()
-            .Where(g => sourceGroupIds.Contains(g.GroupId))
-            .Select(g => new { g.GroupId, g.CategoryId })
-            .ToDictionaryAsync(g => g.GroupId, g => g.CategoryId, ct);
-
-        var reprocessedFrom = sourceRows
+        var reprocessedFrom = item.Industry.ReprocessedFrom
             .Select(x => new ReprocessSourceVm(
-                SdeNames.Type(x.SourceTypeId, x.Name), x.SourceTypeId, x.PortionSize, x.Quantity,
-                RefineYield.For(x.GroupId, sourceCats.GetValueOrDefault(x.GroupId)),
-                sourceCats.GetValueOrDefault(x.GroupId) == RefineYield.AsteroidCategoryId))
+                SdeNames.Type(x.TypeId, x.Name), x.TypeId, x.PortionSize, x.Quantity,
+                RefineYield.For(x.GroupId, x.CategoryId), x.CategoryId == RefineYield.AsteroidCategoryId))
             .OrderByDescending(x => x.Yield)
             .ThenBy(x => x.SourceName, StringComparer.CurrentCulture)
             .ToList();
 
         // What this item itself yields. One rate for the whole section, because it is one item
         // going in — the caption says which and why.
-        var own = await db.SdeTypes.AsNoTracking()
-            .Where(t => t.TypeId == typeId)
-            .Join(db.SdeGroups, t => t.GroupId, g => g.GroupId, (t, g) => new { t.GroupId, g.CategoryId })
-            .FirstOrDefaultAsync(ct);
-
-        var ownRate = RefineYield.For(own?.GroupId ?? 0, own?.CategoryId ?? 0);
-
-        var reprocessedTo = (await db.SdeTypeMaterials.AsNoTracking()
-                .Where(m => m.TypeId == typeId)
-                .Join(db.SdeTypes, m => m.MaterialTypeId, t => t.TypeId,
-                      (m, t) => new { t.Name, OutputTypeId = m.MaterialTypeId, m.Quantity })
-                .ToListAsync(ct))
-            .Select(x => new ReprocessOutputVm(SdeNames.Type(x.OutputTypeId, x.Name), x.OutputTypeId, x.Quantity, ownRate))
+        var ownRate = RefineYield.For(item.Type.GroupId, item.CategoryId);
+        var reprocessedTo = item.Industry.ReprocessedTo
+            .Select(x => new ReprocessOutputVm(SdeNames.Type(x.TypeId, x.Name), x.TypeId, x.Quantity, ownRate))
             .OrderByDescending(x => x.Yield)
             .ThenBy(x => x.OutputName, StringComparer.CurrentCulture)
             .ToList();
@@ -3111,30 +2586,13 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         return (producedBy, usedIn, reprocessedFrom, reprocessedTo);
     }
 
-    private async Task<BlueprintDetailVm?> LoadBlueprintDetailAsync(AppDbContext db, int typeId, CancellationToken ct)
+    private static List<BlueprintMatVm> Materials(IEnumerable<ItemAmount> materials) =>
+        [.. materials.Select(m => new BlueprintMatVm(SdeNames.Type(m.TypeId, m.Name), m.TypeId, m.Quantity))
+            .OrderBy(m => m.MaterialName, StringComparer.CurrentCulture)];
+
+    private static BlueprintDetailVm? BuildBlueprintDetail(int typeId, ItemBlueprint? bp)
     {
-        var bp = await db.SdeBlueprints.AsNoTracking()
-            .FirstOrDefaultAsync(b => b.TypeId == typeId, ct);
         if (bp is null) return null;
-
-        // Three bulk queries — one per data type — then split by activity in memory
-        var allProducts = await db.SdeBlueprintProducts.AsNoTracking()
-            .Where(p => p.TypeId == typeId)
-            .Join(db.SdeTypes, p => p.ProductTypeId, t => t.TypeId,
-                  (p, t) => new { p.Activity, t.Name, p.ProductTypeId, p.Quantity, p.Probability })
-            .ToListAsync(ct);
-
-        var allMaterials = await db.SdeBlueprintMaterials.AsNoTracking()
-            .Where(m => m.TypeId == typeId)
-            .Join(db.SdeTypes, m => m.MaterialTypeId, t => t.TypeId,
-                  (m, t) => new { m.Activity, t.Name, m.MaterialTypeId, m.Quantity })
-            .ToListAsync(ct);
-
-        var allSkills = await db.SdeBlueprintSkills.AsNoTracking()
-            .Where(s => s.TypeId == typeId)
-            .Join(db.SdeTypes, s => s.SkillTypeId, t => t.TypeId,
-                  (s, t) => new { s.Activity, t.Name, s.SkillTypeId, s.Level })
-            .ToListAsync(ct);
 
         var activityOrder = new[] { "manufacturing", "reaction", "invention", "copying", "research_material", "research_time" };
         var activities = new List<BpActivityVm>();
@@ -3142,17 +2600,14 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         // Each list by the name shown.
         foreach (var key in activityOrder)
         {
-            var prods = allProducts.Where(p => p.Activity == key)
+            var prods = bp.Products.Where(p => p.Activity == key)
                 // Invention makes a copy of the T2 print: "(Copy)", as everywhere a print is named.
                 .Select(p => new BpProductVm(PrintLabel.Name(p.ProductTypeId, p.Name, key == "invention" ? PrintKind.Copy : PrintKind.None),
                                              p.ProductTypeId, p.Quantity, p.Probability))
                 .OrderBy(p => p.ProductName, StringComparer.CurrentCulture)
                 .ToList();
-            var mats = allMaterials.Where(m => m.Activity == key)
-                .Select(m => new BlueprintMatVm(SdeNames.Type(m.MaterialTypeId, m.Name), m.MaterialTypeId, m.Quantity))
-                .OrderBy(m => m.MaterialName, StringComparer.CurrentCulture)
-                .ToList();
-            var skills = allSkills.Where(s => s.Activity == key)
+            var mats = Materials(bp.Materials.Where(m => m.Activity == key).Select(m => m.Item));
+            var skills = bp.Skills.Where(s => s.Activity == key)
                 .Select(s => new BpSkillVm(SdeNames.Type(s.SkillTypeId, s.Name), s.SkillTypeId, s.Level))
                 .OrderBy(s => s.SkillName, StringComparer.CurrentCulture)
                 .ToList();
@@ -3175,90 +2630,21 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         return activities.Count == 0 ? null : new BlueprintDetailVm(typeId, activities, bp.MaxProductionLimit);
     }
 
-    // Skills required to use/build this item, read from the requiredSkillN / requiredSkillNLevel
-    // dogma attribute pairs (works for ships, modules, other skills — anything can have these).
-    private async Task<IReadOnlyList<BpSkillVm>> LoadRequirementsAsync(AppDbContext db, int typeId, CancellationToken ct)
-    {
-        var attrs = await db.SdeTypeDogmaAttributes.AsNoTracking()
-            .Where(a => a.TypeId == typeId)
-            .ToDictionaryAsync(a => a.AttributeId, a => a.Value, ct);
-
-        var results = new List<BpSkillVm>();
-        foreach (var (skillAttr, levelAttr) in SkillAttrPairs)
-        {
-            if (!attrs.TryGetValue(skillAttr, out var skillIdVal)) continue;
-            var skillTypeId = (int)skillIdVal;
-            var level = attrs.TryGetValue(levelAttr, out var lv) ? (int)lv : 1;
-
-            var skillName = await db.SdeTypes.AsNoTracking()
-                .Where(t => t.TypeId == skillTypeId)
-                .Select(t => t.Name)
-                .FirstOrDefaultAsync(ct) ?? string.Format(AssetsText.FallbackSkillName, skillTypeId);
-
-            results.Add(new BpSkillVm(SdeNames.Type(skillTypeId, skillName), skillTypeId, level));
-        }
-        return results;
-    }
-
-    // Reverse lookup: what items require this skill, grouped by category, keyed by the
+    // What items require this skill, grouped by category, keyed by the
     // level at which they require it (I-V) so the view can filter to one level at a time.
-    private async Task<Dictionary<int, List<RequiredForGroupVm>>> LoadRequiredForAsync(AppDbContext db, int skillTypeId, CancellationToken ct)
+    private static Dictionary<int, IReadOnlyList<RequiredForGroupVm>> BuildRequiredFor(IEnumerable<SkillUse> uses)
     {
-        var byLevel = new Dictionary<int, List<(string CategoryName, string ItemName, int ItemTypeId)>>();
-
-        foreach (var (skillAttr, levelAttr) in SkillAttrPairs)
-        {
-            var skillRows = db.SdeTypeDogmaAttributes.AsNoTracking()
-                .Where(a => a.AttributeId == skillAttr && (int)a.Value == skillTypeId);
-            var levelRows = db.SdeTypeDogmaAttributes.AsNoTracking()
-                .Where(a => a.AttributeId == levelAttr);
-
-            var rows = await skillRows
-                .Join(levelRows, s => s.TypeId, l => l.TypeId, (s, l) => new { s.TypeId, Level = (int)l.Value })
-                .Join(db.SdeTypes.AsNoTracking().Where(t => t.Published), x => x.TypeId, t => t.TypeId,
-                      (x, t) => new { x.TypeId, x.Level, TypeName = t.Name, t.GroupId })
-                .Join(db.SdeGroups.AsNoTracking(), x => x.GroupId, g => g.GroupId,
-                      (x, g) => new { x.TypeId, x.Level, x.TypeName, g.CategoryId })
-                .Where(x => RequiredForCategoryAllowlist.Contains(x.CategoryId))
-                .Join(db.SdeCategories.AsNoTracking(), x => x.CategoryId, c => c.CategoryId,
-                      (x, c) => new { x.TypeId, x.Level, x.TypeName, x.CategoryId, CategoryName = c.Name })
-                .ToListAsync(ct);
-
-            // Names as shown: the group headings and the items under them.
-            foreach (var r in rows)
-            {
-                if (!byLevel.TryGetValue(r.Level, out var list))
-                    byLevel[r.Level] = list = [];
-                list.Add((SdeNames.Category(r.CategoryId, r.CategoryName), SdeNames.Type(r.TypeId, r.TypeName), r.TypeId));
-            }
-        }
-
-        // ── Blueprints that need this skill to run ────────────────────────────
-        //
-        // ⚠️ A second source, not a wider allowlist. The loop above reads dogma attributes, which
-        // say "this skill is needed to USE the item" — which is why Industry listed only other
-        // skills: nothing is fitted or flown with Industry, it is spent at a job. Those
-        // requirements live in SdeBlueprintSkills, keyed by blueprint and activity, and no
-        // category filter reaches them.
-        //
-        // Grouped by activity rather than folded in with the categories above, because
+        // Names as shown: the group headings and the items under them. The blueprints that need the skill
+        // to run are grouped by activity rather than folded in with the categories, because
         // "Manufacturing" and "Ship" answer different questions about the same skill.
-        var bpRows = await db.SdeBlueprintSkills.AsNoTracking()
-            .Where(s => s.SkillTypeId == skillTypeId)
-            .Join(db.SdeTypes.AsNoTracking().Where(t => t.Published), s => s.TypeId, t => t.TypeId,
-                  (s, t) => new { s.Level, s.Activity, TypeName = t.Name, t.TypeId })
-            .ToListAsync(ct);
-
-        foreach (var r in bpRows)
-        {
-            if (!byLevel.TryGetValue(r.Level, out var bpList))
-                byLevel[r.Level] = bpList = [];
-            bpList.Add((ActivityGroupName(r.Activity), SdeNames.Type(r.TypeId, r.TypeName), r.TypeId));
-        }
+        var byLevel = uses.GroupBy(u => u.Level).ToDictionary(g => g.Key, g => g.Select(u => (
+            CategoryName: u.Activity is { } activity ? ActivityGroupName(activity) : SdeNames.Category(u.CategoryId, u.Category),
+            ItemName:     SdeNames.Type(u.TypeId, u.Name),
+            ItemTypeId:   u.TypeId)));
 
         return byLevel.ToDictionary(
             kv => kv.Key,
-            kv => kv.Value
+            kv => (IReadOnlyList<RequiredForGroupVm>)[.. kv.Value
                 // ⚠️ Distinct first. One blueprint can name the same skill at the same level on
                 // more than one activity — manufacturing and copying both wanting Industry I —
                 // and those rows land in one group looking like a duplicated entry.
@@ -3268,8 +2654,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 .Select(g => new RequiredForGroupVm(g.Key,
                     g.OrderBy(i => i.ItemName, StringComparer.CurrentCulture)
                      .Select(i => new RequiredForItemVm(i.ItemName, i.ItemTypeId, kv.Key))
-                     .ToList()))
-                .ToList());
+                     .ToList()))]);
     }
 
     /// <summary>The SDE's activity keys, as a reader would name them.</summary>
@@ -3316,10 +2701,10 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     private const int UnitInverseAbsolutePercent  = 108;   // a resonance: 0.6 → 40 %
     private const int UnitModifierPercent         = 109;   // 1.1 → 10 %
     private const int UnitInversedModifierPercent = 111;   // 0.85 → 15 %
-    private const int UnitGroupId                 = 115;
-    private const int UnitTypeId                  = 116;
+    private const int UnitGroupId                 = ItemAttributes.GroupIdUnit;
+    private const int UnitTypeId                  = ItemAttributes.TypeIdUnit;
     private const int UnitSizeClass               = 117;
-    private const int UnitAttributeId             = 119;
+    private const int UnitAttributeId             = ItemAttributes.AttributeIdUnit;
     private const int UnitFittingSlots            = 122;
     private const int UnitAbsolutePercent         = 127;   // 0.25 → 25 %
     private const int UnitHours                   = 129;
@@ -3338,56 +2723,6 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         IReadOnlyDictionary<int, string> Groups,
         IReadOnlyDictionary<int, string> Types,
         IReadOnlyDictionary<int, string> Attributes);
-
-    private Dictionary<int, string>? _unitDisplayNames;
-
-    /// <summary>
-    /// The unit display names (read once), and the names of the groups, types and attributes that
-    /// these attributes' values point at — one query each, for this item's values only.
-    /// </summary>
-    private async Task<UnitNames> GetUnitNamesAsync(
-        AppDbContext db, IReadOnlyCollection<(int? UnitId, double Value)> attrs, CancellationToken ct)
-    {
-        if (_unitDisplayNames is null)
-        {
-            try
-            {
-                // In the interface language: the game's own unit names ("米", not "m", in Chinese).
-                // Read after LoadItemAsync has waited for the names, and kept for the run.
-                _unitDisplayNames = (await db.SdeDogmaUnits.AsNoTracking()
-                        .Select(u => new { u.UnitId, u.DisplayName })
-                        .ToListAsync(ct))
-                    .ToDictionary(u => u.UnitId, u => SdeNames.DogmaUnit(u.UnitId, u.DisplayName));
-            }
-            catch (OperationCanceledException) { throw; }
-            catch { _unitDisplayNames = []; }
-        }
-
-        List<int> ValuesOf(int unit) =>
-            [.. attrs.Where(a => a.UnitId == unit).Select(a => (int)a.Value).Distinct()];
-        var groupIds = ValuesOf(UnitGroupId);
-        var typeIds  = ValuesOf(UnitTypeId);
-        var attrIds  = ValuesOf(UnitAttributeId);
-
-        var groups = groupIds.Count == 0 ? [] : (await db.SdeGroups.AsNoTracking()
-                .Where(g => groupIds.Contains(g.GroupId))
-                .Select(g => new { g.GroupId, g.Name })
-                .ToListAsync(ct))
-            .ToDictionary(g => g.GroupId, g => SdeNames.Group(g.GroupId, g.Name));
-        var types = typeIds.Count == 0 ? [] : (await db.SdeTypes.AsNoTracking()
-                .Where(t => typeIds.Contains(t.TypeId))
-                .Select(t => new { t.TypeId, t.Name })
-                .ToListAsync(ct))
-            .ToDictionary(t => t.TypeId, t => SdeNames.Type(t.TypeId, t.Name));
-        var attributes = attrIds.Count == 0 ? [] : (await db.SdeDogmaAttributes.AsNoTracking()
-                .Where(d => attrIds.Contains(d.AttributeId))
-                .Select(d => new { d.AttributeId, d.Name, d.DisplayName })
-                .ToListAsync(ct))
-            .ToDictionary(d => d.AttributeId, d => SdeNames.DogmaAttribute(d.AttributeId,
-                d.DisplayName.Length > 0 ? d.DisplayName : PrettyName(d.Name)));
-
-        return new UnitNames(_unitDisplayNames, groups, types, attributes);
-    }
 
     private static string FormatAttrValue(double value, int? unitId, UnitNames names)
     {

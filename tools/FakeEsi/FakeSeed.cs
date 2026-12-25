@@ -93,6 +93,6 @@ public static class FakeSeed
         esi.RegisterCharacter(world.Bravo.Id, world.Bravo.Account.RefreshToken);
         esi.RegisterCharacter(world.Charlie.CharacterId, world.Charlie.RefreshToken);
         esi.RegisterCorporation(world.Corp.Id, world.Corp.Account.RefreshToken);
-        OwnerList.Announce();
+        DataChanges.Announce(DataArea.Owners);
     }
 }

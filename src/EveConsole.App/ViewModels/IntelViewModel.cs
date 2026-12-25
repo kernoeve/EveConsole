@@ -4,12 +4,10 @@ using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Media;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Intel;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -65,7 +63,7 @@ public sealed partial class IntelViewModel : ReactiveObject, IDisposable
 
     private readonly IntelSnapshotService? _snapshots;
     private readonly IntelDistanceService? _distances;
-    private readonly IDbContextFactory<AppDbContext>? _dbFactory;
+    private readonly IntelLookup? _lookup;
     private readonly UniverseMapService? _map;
     private readonly DispatcherTimer _clock;
     private IDisposable? _subscription;
@@ -77,12 +75,12 @@ public sealed partial class IntelViewModel : ReactiveObject, IDisposable
     private bool _regionsRead;
 
     public IntelViewModel(IntelSnapshotService? snapshots, IntelDistanceService? distances, IntelPasteService? paste,
-                          UniverseMapService? map, IDbContextFactory<AppDbContext>? dbFactory,
+                          UniverseMapService? map, IntelLookup? lookup,
                           ObservableCollection<Character> characters, IntelWatchList? watch = null)
     {
         _snapshots = snapshots;
         _distances = distances;
-        _dbFactory = dbFactory;
+        _lookup = lookup;
         _map = map;
         _watchList = watch;
         _clock = new DispatcherTimer(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => Tick());
@@ -150,7 +148,7 @@ public sealed partial class IntelViewModel : ReactiveObject, IDisposable
     public Func<string>? WorkerLine { get; set; }
 
     /// <summary>The clock rows are aged by; a check sets its own.</summary>
-    public Func<DateTimeOffset> Clock { get; set; } = () => DateTimeOffset.UtcNow;
+    public Func<DateTimeOffset> Clock { get; set; } = () => AppClock.UtcNow;
 
     private IntelRowActions Actions => new()
     {
@@ -226,20 +224,11 @@ public sealed partial class IntelViewModel : ReactiveObject, IDisposable
     /// <summary>Every system's region, read once: the Board names it beside the system.</summary>
     private async Task ReadRegionsAsync()
     {
-        if (_regionsRead || _dbFactory is null) return;
+        if (_regionsRead || _lookup is null) return;
         _regionsRead = true;
         try
         {
-            var regions = await Task.Run(async () =>
-            {
-                await using var db = await _dbFactory.CreateDbContextAsync();
-                var names = await db.SdeRegions.AsNoTracking().Select(r => new { r.RegionId, r.Name }).ToListAsync();
-                var byId = names.ToDictionary(r => r.RegionId, r => SdeNames.Region(r.RegionId, r.Name));
-                return (await db.SdeSolarSystems.AsNoTracking().Select(s => new { s.SolarSystemId, s.RegionId }).ToListAsync())
-                    .Where(s => byId.ContainsKey(s.RegionId))
-                    .ToDictionary(s => s.SolarSystemId, s => byId[s.RegionId]);
-            });
-            _regions = regions;
+            _regions = await Task.Run(() => _lookup.RegionsOfSystemsAsync());
             if (_onScreen) Project();
         }
         catch

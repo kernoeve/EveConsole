@@ -4,13 +4,11 @@ using System.Reactive.Linq;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using EveConsole.Controls;
-using EveConsole.Data;
 using EveConsole.Services;
 using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using SkiaSharp;
 using EveConsole.Localization;
@@ -167,7 +165,7 @@ public class SaleRowVm : ReactiveObject
     public bool HasItemLink     => TypeId     > 0;
 
     // ⚠️ Routed through the shared EntityNavigator rather than a callback threaded in from the
-    // host. These rows are built inside SalesQuery and rendered by the Sales Tracker, both Sale
+    // host. These rows are built from SalesHistory's sales and rendered by the Sales Tracker, both Sale
     // Listing tools and the Overview; a per-host callback would be four copies to keep in step.
     public void OpenOwner() => EntityNavigator.Instance.Entity(
         OwnerType == "corporation" ? EntityKind.PlayerCorp : EntityKind.Pilot, OwnerId);
@@ -230,6 +228,27 @@ public class SaleRowVm : ReactiveObject
         ApplyBasis(SaleCostBasis.BuildCost);   // default; Sales Tracker can switch to market value
     }
 
+    public static SaleRowVm Of(Sale s)
+    {
+        var first = s.Parts.Count > 0 ? s.Parts[0] : null;
+        var (items, units) = s.Parts.Count switch
+        {
+            0 => (SalesText.NoItems, ""),
+            1 => (first!.Name, first.Quantity.ToString("N0")),
+            _ => (Plurals.Format(SalesText.ResourceManager, nameof(SalesText.ItemsAndMoreOther), s.Parts.Count - 1, first!.Name), SalesText.UnitsMultiple),
+        };
+        return new SaleRowVm(s.When, s.Kind, s.OwnerType, s.OwnerId, s.OwnerIsPersonal, s.Owner, s.Location, s.Buyer, items, units,
+            s.Total, s.Build, s.Market, first?.TypeId ?? 0, first?.MarketGroup ?? "—", s.SaleId,
+            s.LocationId, s.LocationIsStation, s.BuyerId, s.BuyerKind, s.ContractTitle)
+        {
+            ItemHead        = s.Parts.Count > 1 ? first!.Name : "",
+            ItemMore        = Math.Max(0, s.Parts.Count - 1),
+            MarketGroupPath = first?.MarketGroupPath ?? [],
+            Parts           = s.Parts,
+            NotForProfit    = s.NotForProfit,
+        };
+    }
+
     // Recompute profit (sale price − cost basis) against build cost or market value. The Sales
     // Tracker calls this when the "Profit based on" selection changes; the main grid reads Profit/
     // ProfitPct/ProfitBrush and the rollups read ProfitRaw/ProfitPctRaw.
@@ -263,10 +282,6 @@ public class SaleRowVm : ReactiveObject
         this.RaisePropertyChanged(nameof(ProfitBrush));
     }
 }
-
-/// <summary>One item of a sale: the type, how many, its market group two levels up (the name the
-/// rollups use) and every market group it sits under.</summary>
-public sealed record SalePart(int TypeId, string Name, long Quantity, string MarketGroup, IReadOnlyList<int> MarketGroupPath);
 
 public enum OwnerScope { All, CharsAndPersonalCorps, Specific }
 public record SalesOwnerOption(string Label, OwnerScope Scope, long OwnerId = 0, string OwnerType = "")
@@ -335,7 +350,7 @@ public class GroupRowVm : ReactiveObject
 }
 
 // Sales Tracker — lists market sales and contract sales with build/market value and build-based
-// profit. Data is loaded by the shared SalesQuery.
+// profit. Data is loaded by the shared SalesHistory.
 public class SalesTrackerViewModel : ReactiveObject, IDisposable
 {
     private readonly ToolLife _life = new();
@@ -345,9 +360,9 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly AppErrorLogger                  _errorLogger;
-    private readonly CorpActivityService             _names;
+    private readonly SalesHistory    _sales;
+    private readonly BatchAddService _batchAdd;
+    private readonly AppErrorLogger  _errorLogger;
 
     private readonly List<SaleRowVm> _all = new();
 
@@ -510,23 +525,22 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
 
     private readonly OrderLabelService _labels;
 
-    public SalesTrackerViewModel(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger,
-        CorpActivityService names, OrderLabelService labels)
+    public SalesTrackerViewModel(SalesHistory sales, BatchAddService batchAdd, AppErrorLogger errorLogger, OrderLabelService labels)
     {
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
         ChartPaint.TrackAxesOf(this);
 
-        _dbFactory   = dbFactory;
+        _sales       = sales;
+        _batchAdd    = batchAdd;
         _errorLogger = errorLogger;
-        _names       = names;
         _labels      = labels;
         _selectedOwner = OwnerOptions[1];                                  // All Characters and Personal Corps
         _selectedType  = SaleTypeOptions[0];                               // All types
         // A year, so the charts open on a trend rather than a quarter of one.
         _grain         = Grains[0];
-        _dateFrom      = DateTime.UtcNow.Date.AddYears(-1).ToString("yyyy-MM-dd");
+        _dateFrom      = AppClock.UtcDateTime.Date.AddYears(-1).ToString("yyyy-MM-dd");
         _periodGrain     = Grains[2];         // monthly: what a summary is read by
         _selectedSplit   = SplitOptions[1];   // by tag
         _selectedShare   = ShareOptions[0];   // on cost
@@ -537,7 +551,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
             .Subscribe(tick => { _ = LoadAsync(); }));
 
         // Characters or corporations added or removed: read again now, not at the next tick.
-        _life.OnOwnersChanged(() => _ = LoadAsync());
+        _life.OnChanged(DataArea.Owners, () => _ = LoadAsync());
 
         _ = LoadAsync();
     }
@@ -565,23 +579,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            foreach (var (kind, saleId) in keys)
-            {
-                if (notForProfit)
-                {
-                    // INSERT OR IGNORE: marking something already marked is not an error, and
-                    // a selection can legitimately contain a mix.
-                    await db.Database.ExecuteSqlAsync(
-                        $"""INSERT INTO "SaleExclusions" ("Kind","SaleId","MarkedAt") VALUES ({kind},{saleId},{DateTimeOffset.UtcNow}) ON CONFLICT DO NOTHING""");
-                }
-                else
-                {
-                    await db.Database.ExecuteSqlAsync(
-                        $"""DELETE FROM "SaleExclusions" WHERE "Kind" = {kind} AND "SaleId" = {saleId}""");
-                }
-            }
+            await _sales.SetNotForProfitAsync(keys, notForProfit);
         }
         catch (Exception ex)
         {
@@ -798,7 +796,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
     private HashSet<int> ItemGroupIds() => ItemGroups.Select(g => g.MarketGroupId).ToHashSet();
 
     /// <summary>The market group tree, for picking an item group: no quantity, nothing is added.</summary>
-    public MarketGroupPickerViewModel NewGroupPicker() => new(new BatchAddService(_dbFactory), showQuantity: false);
+    public MarketGroupPickerViewModel NewGroupPicker() => new(_batchAdd, showQuantity: false);
 
     /// <summary>The By period tab's own period length: separate from the charts', which are
     /// usually wanted finer than the month a summary is read by.</summary>
@@ -892,7 +890,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
         var split = _selectedSplit.Split;
         DateTime B(DateTime d) => BucketOf(d, grain);
         DateTime S(DateTime d) => StepOf(d, grain);
-        var today = DateTime.UtcNow.Date;
+        var today = AppClock.UtcDateTime.Date;
 
         var sales  = rows.Select(r => new PeriodSale(r.When.UtcDateTime.Date, r.NotForProfit, r.TotalRaw, r.CostRaw, SplitKeys(r, split),
                                                      InGroups(r, groupIds).Sum(p => p.Quantity))).ToList();
@@ -979,7 +977,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
     private string TitleLine()
     {
         var from   = TryDate(_dateFrom, out var f) ? f.ToString("yyyy-MM-dd") : PeriodRows.FirstOrDefault()?.Period ?? "";
-        var thru   = TryDate(_dateThru, out var t) ? t.ToString("yyyy-MM-dd") : DateTime.UtcNow.ToString("yyyy-MM-dd");
+        var thru   = TryDate(_dateThru, out var t) ? t.ToString("yyyy-MM-dd") : AppClock.UtcDateTime.ToString("yyyy-MM-dd");
         var groups = ItemGroups.Count == 0 ? "" : " · " + string.Join(", ", ItemGroups.Select(g => g.Name));
         return string.Format(SalesText.TextSummaryTitle, from, thru) + groups;
     }
@@ -1132,10 +1130,10 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
             // changed. See OrderLabelService.SyncByContractAsync.
             await _labels.SyncByContractAsync();
 
-            var result = await SalesQuery.LoadAsync(_dbFactory, _names, _errorLogger);
+            var result = await _sales.LoadAsync();
             BuildOwnerOptions(result.Chars, result.Corps);
             _all.Clear();
-            _all.AddRange(result.Rows);
+            _all.AddRange(result.Sales.Select(SaleRowVm.Of));
 
             var labels = await _labels.ForSalesAsync(
                 _all.Select(r => (r.Kind, r.SaleId)).Distinct().ToList());

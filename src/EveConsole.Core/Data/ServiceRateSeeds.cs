@@ -74,7 +74,7 @@ public static class ServiceRateSeeds
                 CacheReadPerUnit  = cr,
                 CacheWritePerUnit = cw,
                 Notes             = note,
-                UpdatedAt         = DateTimeOffset.UtcNow,
+                UpdatedAt         = AppClock.UtcNow,
             });
             added = true;
         }

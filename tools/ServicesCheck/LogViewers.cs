@@ -37,7 +37,7 @@ internal static class LogViewerChecks
             new GameLogEvent { OccurredAt = At(16), Kind = "unmatched", RawText = "A line no rule reads", SourceFile = file, LineNumber = 7 },
             new GameLogEvent { OccurredAt = "2026-10-01T12:00:00Z", Kind = "combat.bounty", Amount = 1, SourceFile = @"C:\logs\old.txt", LineNumber = 1 }));
 
-        var vm = new GameLogViewerViewModel(world.Db, world.Get<AppErrorLogger>());
+        var vm = new GameLogViewerViewModel(new LogHistory(world.Db), world.Get<AppErrorLogger>());
         Check("game log: the last 90 days to start with", vm.DateFrom == DateTime.Now.AddDays(-90).ToString("yyyy-MM-dd") && vm.DateThru == "" && vm.Search == "");
         vm.DateFrom = "2026-11-01";
         vm.DateThru = "2026-12-01";
@@ -106,7 +106,7 @@ internal static class LogViewerChecks
         try
         {
             settings.ChatEnabled = false;
-            var empty = new ChatLogViewerViewModel(world.Db, world.Get<AppErrorLogger>(), settings);
+            var empty = new ChatLogViewerViewModel(new LogHistory(world.Db), world.Get<AppErrorLogger>(), settings);
             Check("chat log: nothing, and the importer off", await Until(() => empty.ChannelStatus == DataText.ChatImportOff && empty.StatusText == DataText.ChatImportOff),
                   $"{empty.ChannelStatus} | {empty.StatusText}");
             settings.ChatEnabled = true;
@@ -130,7 +130,7 @@ internal static class LogViewerChecks
                 Msg(20, "Fleet", "Pilot Lima", "Back home"),
                 new ChatMessage { OccurredAt = "2026-10-01T12:00:00Z", ChannelName = "Old", SenderName = "Someone", Message = "long ago", SourceFile = @"C:\chat\Old.txt", LineNumber = 1 }));
 
-            var vm = new ChatLogViewerViewModel(world.Db, world.Get<AppErrorLogger>(), settings);
+            var vm = new ChatLogViewerViewModel(new LogHistory(world.Db), world.Get<AppErrorLogger>(), settings);
             vm.DateFrom = "2026-11-01";
             vm.DateThru = "2026-11-15";
             Check("chat log: the channels in the window, busiest first", await Until(() => vm.Channels.Select(c => c.Name).SequenceEqual(["Fleet", "Intel"]) && vm.ChannelStatus != CommonText.Loading),

@@ -124,7 +124,7 @@ public static class PurchaseLimit
     private static async Task<(Dictionary<string, long> Taken, Func<int, string> Key)> TakenAsync(
         AppDbContext db, Store store, long buyerId, IEnumerable<int> typeIds, CancellationToken ct)
     {
-        var since   = Since(store, DateTimeOffset.UtcNow);
+        var since   = Since(store, AppClock.UtcNow);
         var history = (await db.TrackedOrders.AsNoTracking()
                 // The limit is on what a buyer takes from the shelf; what they sell to a Buy listing is not it.
                 .Where(o => o.StoreId == store.Id && o.BuyerId == buyerId && o.Status != "canceled"

@@ -13,15 +13,15 @@ public sealed class MonitoringSettings(AppPreferencesService prefs)
 {
     public const string KeyGameLogEnabled   = "gamelog.enabled";
     public const string KeyGameLogDirs      = "gamelog.dirs";
-    public const string KeyFirstImportDays  = "gamelog.first_import_days";
-    public const string KeyStoreUnmatched   = "gamelog.store_unmatched";
-    public const string KeyScanSeconds      = "gamelog.scan_seconds";
-    public const string KeyHistoryImported  = "gamelog.history_imported";
+    public static readonly Setting<long> KeyFirstImportDays  = Setting.Long("gamelog.first_import_days", 30);
+    public static readonly Setting<bool> KeyStoreUnmatched   = Setting.Bool("gamelog.store_unmatched", true);
+    public static readonly Setting<long> KeyScanSeconds      = Setting.Long("gamelog.scan_seconds", 5);
+    public static readonly Setting<bool> KeyHistoryImported  = Setting.Bool("gamelog.history_imported");
 
     public const string KeyChatEnabled       = "chatlog.enabled";
     public const string KeyChatChannels      = "chatlog.channels";
     public const string KeyChatDiscovered    = "chatlog.discovered_channels";
-    public const string KeyChatHistoryDays   = "chatlog.history_days";
+    public static readonly Setting<long> KeyChatHistoryDays   = Setting.Long("chatlog.history_days", 7);
     public const string KeyChatDirs          = "chatlog.dirs";
     public const string KeyChatIntelChannels = "chatlog.intel_channels";
     public const string KeyIntelRegions      = "chatlog.intel_regions";
@@ -71,16 +71,16 @@ public sealed class MonitoringSettings(AppPreferencesService prefs)
     /// </summary>
     public int HistoryImportDays
     {
-        get => Math.Clamp((int)prefs.GetLong(KeyFirstImportDays, 30), 0, 3650);
-        set => _ = prefs.SetLongAsync(KeyFirstImportDays, Math.Clamp(value, 0, 3650));
+        get => Math.Clamp((int)prefs.Get(KeyFirstImportDays), 0, 3650);
+        set => _ = prefs.SetAsync(KeyFirstImportDays, Math.Clamp(value, 0, 3650));
     }
 
     /// <summary>Set once a history import has completed, so the first-run prompt stops
     /// being offered.</summary>
     public bool HistoryImported
     {
-        get => prefs.GetBool(KeyHistoryImported, false);
-        set => _ = prefs.SetBoolAsync(KeyHistoryImported, value);
+        get => prefs.Get(KeyHistoryImported);
+        set => _ = prefs.SetAsync(KeyHistoryImported, value);
     }
 
     /// <summary>
@@ -96,14 +96,14 @@ public sealed class MonitoringSettings(AppPreferencesService prefs)
     /// </summary>
     public bool StoreUnmatched
     {
-        get => prefs.GetBool(KeyStoreUnmatched, true);
-        set => _ = prefs.SetBoolAsync(KeyStoreUnmatched, value);
+        get => prefs.Get(KeyStoreUnmatched);
+        set => _ = prefs.SetAsync(KeyStoreUnmatched, value);
     }
 
     public int ScanSeconds
     {
-        get => Math.Clamp((int)prefs.GetLong(KeyScanSeconds, 5), 2, 300);
-        set => _ = prefs.SetLongAsync(KeyScanSeconds, Math.Clamp(value, 2, 300));
+        get => Math.Clamp((int)prefs.Get(KeyScanSeconds), 2, 300);
+        set => _ = prefs.SetAsync(KeyScanSeconds, Math.Clamp(value, 2, 300));
     }
 
     // ── Chat logs ────────────────────────────────────────────────────────────
@@ -230,8 +230,8 @@ public sealed class MonitoringSettings(AppPreferencesService prefs)
 
     public int ChatHistoryDays
     {
-        get => Math.Clamp((int)prefs.GetLong(KeyChatHistoryDays, 7), 0, 3650);
-        set => _ = prefs.SetLongAsync(KeyChatHistoryDays, Math.Clamp(value, 0, 3650));
+        get => Math.Clamp((int)prefs.Get(KeyChatHistoryDays), 0, 3650);
+        set => _ = prefs.SetAsync(KeyChatHistoryDays, Math.Clamp(value, 0, 3650));
     }
 
     /// <summary>Chat log folders. Empty means the auto-detected local one.</summary>

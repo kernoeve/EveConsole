@@ -1,12 +1,10 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -67,8 +65,9 @@ public sealed class CharacterLevelRow : ReactiveObject
 /// </summary>
 public class WorklistCharacterLevelsViewModel : ReactiveObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly WorklistSettings                _settings;
+    private readonly WorklistRules    _rules;
+    private readonly OwnerDirectory   _owners;
+    private readonly WorklistSettings _settings;
     private bool _settingsLoaded;
 
     public ObservableCollection<CharacterLevelRow> Levels      { get; } = [];
@@ -84,10 +83,11 @@ public class WorklistCharacterLevelsViewModel : ReactiveObject
 
     public Func<Task>? LevelsChanged { get; set; }
 
-    public WorklistCharacterLevelsViewModel(IDbContextFactory<AppDbContext> dbFactory, WorklistSettings settings,
+    public WorklistCharacterLevelsViewModel(WorklistRules rules, OwnerDirectory owners, WorklistSettings settings,
                                             Func<string?, CancellationToken, Task<IEnumerable<object>>> locationPopulator)
     {
-        _dbFactory        = dbFactory;
+        _rules            = rules;
+        _owners           = owners;
         _settings         = settings;
         LocationPopulator = locationPopulator;
         _fromOtherCorps   = settings.DefaultCorpFromOtherCorps;
@@ -97,8 +97,7 @@ public class WorklistCharacterLevelsViewModel : ReactiveObject
         AddCommand    = ReactiveCommand.CreateFromTask(AddAsync);
         DeleteCommand = ReactiveCommand.CreateFromTask<CharacterLevelRow>(async r =>
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            await db.WorklistCharacterLevels.Where(x => x.Id == r.Level.Id).ExecuteDeleteAsync();
+            await _rules.DeleteCharacterLevelAsync(r.Level.Id);
             await LoadAsync();
             if (LevelsChanged is not null) await LevelsChanged();
         });
@@ -194,27 +193,7 @@ public class WorklistCharacterLevelsViewModel : ReactiveObject
         if (SelectedLocation is not SdeStationResult loc) { Status = WorklistText.PickStationOrStructure; return; }
         if (SelectedCharacter is not { } who) { Status = WorklistText.CharacterLevelPickCharacter; return; }
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var existing = await db.WorklistCharacterLevels.FirstOrDefaultAsync(x =>
-            x.GroupId == SelectedGroup.Id && x.LocationId == loc.StationId && x.CharacterId == who.Id);
-        if (existing is not null)
-        {
-            existing.Enabled       = true;
-            existing.LocationName  = loc.Name;
-            existing.CharacterName = who.Name;
-        }
-        else
-        {
-            db.WorklistCharacterLevels.Add(new WorklistCharacterLevel
-            {
-                GroupId       = SelectedGroup.Id,
-                LocationId    = loc.StationId,
-                LocationName  = loc.Name,
-                CharacterId   = who.Id,
-                CharacterName = who.Name,
-            });
-        }
-        await db.SaveChangesAsync();
+        await _rules.SetCharacterLevelAsync(SelectedGroup.Id, loc.StationId, loc.Name, who.Id, who.Name);
 
         // The station and character are left as they were: levels are entered a character and a
         // station at a time, several groups each.
@@ -226,9 +205,7 @@ public class WorklistCharacterLevelsViewModel : ReactiveObject
     {
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            await db.WorklistCharacterLevels.Where(x => x.Id == row.Level.Id)
-                .ExecuteUpdateAsync(s => s.SetProperty(x => x.Enabled, row.Level.Enabled));
+            await _rules.EnableCharacterLevelAsync(row.Level.Id, row.Level.Enabled);
             Status = WorklistText.StatusSaved;
             if (LevelsChanged is not null) await LevelsChanged();
         }
@@ -237,21 +214,15 @@ public class WorklistCharacterLevelsViewModel : ReactiveObject
 
     public async Task LoadAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        var groups = (await db.InvLevelGroups.AsNoTracking().OrderBy(g => g.Name)
-                .Select(g => new { g.Id, g.Name }).ToListAsync())
-            .Select(g => new InvGroupOption(g.Id, g.Name)).ToList();
-        var characters = await db.Characters.AsNoTracking()
-            .Select(c => new { c.Id, c.Name, Corp = (long)c.CorporationId }).ToListAsync();
-        var corps = await db.Corporations.AsNoTracking()
-            .Select(c => new { Id = (long)c.Id, c.Name }).ToListAsync();
-        var levels = await db.WorklistCharacterLevels.AsNoTracking().ToListAsync();
+        var groups     = (await _rules.GroupsAsync()).Select(g => new InvGroupOption(g.Id, g.Name)).ToList();
+        var characters = await _owners.CharactersAsync();
+        var corps      = await _owners.CorporationsAsync();
+        var levels     = await _rules.CharacterLevelsAsync();
 
         await SdeNames.EnsureLoadedAsync();
 
         var home = _settings.DefaultCorporationId;
-        var corpOf = characters.ToDictionary(c => c.Id, c => c.Corp);
+        var corpOf = characters.ToDictionary(c => c.Id, c => (long)c.CorporationId);
         var rows = levels
             .Select(l => new CharacterLevelRow(
                 l,
@@ -264,14 +235,14 @@ public class WorklistCharacterLevelsViewModel : ReactiveObject
             .ToList();
 
         var corpOptions = new List<OwnerOption> { new(0, WorklistText.DefaultCorpNone) };
-        corpOptions.AddRange(corps.OrderBy(c => c.Name, StringComparer.CurrentCulture).Select(c => new OwnerOption(c.Id, c.Name)));
+        corpOptions.AddRange(corps.Select(c => new OwnerOption(c.Id, c.Name)));
 
         await Dispatcher.UIThread.InvokeAsync(() =>
         {
             Groups.Clear();
             foreach (var g in groups) Groups.Add(g);
             Characters.Clear();
-            foreach (var c in characters.OrderBy(c => c.Name, StringComparer.CurrentCulture)) Characters.Add(new OwnerOption(c.Id, c.Name));
+            foreach (var c in characters) Characters.Add(new OwnerOption(c.Id, c.Name));
 
             _settingsLoaded = false;
             Corporations.Clear();

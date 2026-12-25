@@ -487,7 +487,7 @@ public sealed class ConnectorService
                 return (null, string.Format(SettingsText.ConnectorErrBadLoginPage, a.LoginUrl));
 
             var every = TimeSpan.FromSeconds(Math.Clamp(a.Interval ?? 2, 0.5, 10));
-            var until = DateTimeOffset.UtcNow + TimeSpan.FromSeconds(Math.Clamp(a.ExpiresIn ?? 600, 30, LongestSignIn.TotalSeconds));
+            var until = AppClock.UtcNow + TimeSpan.FromSeconds(Math.Clamp(a.ExpiresIn ?? 600, 30, LongestSignIn.TotalSeconds));
             return (new Login(a.LoginId, a.PollSecret, page, a.Code.Trim(), every, until), null);
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
@@ -504,7 +504,7 @@ public sealed class ConnectorService
     private async Task<(SignedIn? SignedIn, string? Error)> PollAsync(Uri url, Login login, CancellationToken ct)
     {
         var unreachable = 0;
-        while (DateTimeOffset.UtcNow < login.Until)
+        while (AppClock.UtcNow < login.Until)
         {
             await Task.Delay(login.Every, ct);
             try

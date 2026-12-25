@@ -221,7 +221,7 @@ public class PlayerActivityService(IDbContextFactory<AppDbContext> dbFactory, Co
     public async Task<EntityStintSummary> StintSummaryAsync(
         long pilotId, long corpId, DateTimeOffset start, DateTimeOffset? end, CancellationToken ct = default)
     {
-        var until = end ?? DateTimeOffset.UtcNow.AddDays(1);
+        var until = end ?? AppClock.UtcNow.AddDays(1);
 
         int kills, losses;
         decimal? ratting = null, industry = null;

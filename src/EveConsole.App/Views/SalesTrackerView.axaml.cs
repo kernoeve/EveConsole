@@ -129,7 +129,7 @@ public partial class SalesTrackerView : ReactiveUserControl<SalesTrackerViewMode
         var file = await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title             = SalesText.ExportSummaryTitle,
-            SuggestedFileName = $"sales-summary-{DateTime.UtcNow:yyyy-MM-dd}.csv",
+            SuggestedFileName = $"sales-summary-{AppClock.UtcDateTime:yyyy-MM-dd}.csv",
             FileTypeChoices   = [new FilePickerFileType("CSV") { Patterns = ["*.csv"] }],
         });
         if (file is null) return;
@@ -140,7 +140,7 @@ public partial class SalesTrackerView : ReactiveUserControl<SalesTrackerViewMode
         vm.NoteExported(file.Name);
     }
 
-    // Click rather than Command. A sale row is a plain object built inside SalesQuery, not a
+    // Click rather than Command. A sale row is a plain object built from a loaded sale, not a
     // ReactiveObject, and giving several thousand of them four ICommands each would cost more
     // than reaching the row back through the button's own DataContext here.
     private void OnOpenOwner(object? sender, RoutedEventArgs e)    => Row(sender)?.OpenOwner();

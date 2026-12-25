@@ -10,7 +10,6 @@ using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using SkiaSharp;
 using EveConsole.Localization;
@@ -38,7 +37,7 @@ public class IncomeExpenseViewModel : ReactiveObject, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly WalletLedger _ledger;
     private readonly AppErrorLogger _errorLogger;
 
     public ObservableCollection<IncomeExpenseRowVm> IncomeRows  { get; } = new();
@@ -138,7 +137,7 @@ public class IncomeExpenseViewModel : ReactiveObject, IDisposable
     public string StatusText { get => _statusText; private set => this.RaiseAndSetIfChanged(ref _statusText, value); }
 
     /// <param name="scoped">The tool's Summary: nothing loads until <see cref="SetScope"/> says what to.</param>
-    public IncomeExpenseViewModel(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger, bool scoped = false)
+    public IncomeExpenseViewModel(WalletLedger ledger, AppErrorLogger errorLogger, bool scoped = false)
     {
         _scoped = scoped;
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
@@ -146,7 +145,7 @@ public class IncomeExpenseViewModel : ReactiveObject, IDisposable
         // set that was on screen two loads ago. Only a weak reference is kept.
         ChartPaint.TrackAxesOf(this);
 
-        _dbFactory      = dbFactory;
+        _ledger         = ledger;
         _errorLogger    = errorLogger;
 
         _life.Keep(Observable.Interval(TimeSpan.FromMinutes(5))
@@ -167,20 +166,16 @@ public class IncomeExpenseViewModel : ReactiveObject, IDisposable
         StatusText = CommonText.Loading;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var owners = _owner is { } one ? [one] : await AllOwnersAsync(db);
-
             var days   = _days;
             var until  = _until;
-            var cutoff = _scoped ? _from ?? OpenStart : DateTimeOffset.UtcNow.AddDays(-days);
+            var cutoff = _scoped ? _from ?? OpenStart : AppClock.UtcNow.AddDays(-days);
 
             // Both leave out ISK moved between the player's own wallets — see WalletJournalTotals
             // for what that is and what it was doing to these figures.
-            var refTotals = await WalletJournalTotals.ByRefTypeAsync(db, owners, cutoff, until: until);
-            var dailyMap  = await WalletJournalTotals.ByDayAsync(db, owners, cutoff, until: until);
+            var flows    = await _ledger.FlowsAsync(_owner, cutoff, until);
+            var dailyMap = flows.ByDay;
 
-            var cats = WalletCategorizer.CategorizeDetailed(refTotals);
+            var cats = WalletCategorizer.CategorizeDetailed(flows.ByType);
             _incFull = cats.Where(c => c.IsIncome).OrderByDescending(c => c.Amount).ToList();
             _expFull = cats.Where(c => !c.IsIncome).OrderByDescending(c => c.Amount).ToList();
             ApplyMaxRows();
@@ -194,11 +189,11 @@ public class IncomeExpenseViewModel : ReactiveObject, IDisposable
             // The chart runs over the range asked for; an open start begins at the first day with
             // anything on it, rather than in the year one.
             var start = cutoff == OpenStart
-                ? (dailyMap.Count == 0 ? DateTime.UtcNow.Date : DateTime.Parse(dailyMap.Keys.Min()!, System.Globalization.CultureInfo.InvariantCulture))
+                ? (dailyMap.Count == 0 ? AppClock.UtcDateTime.Date : DateTime.Parse(dailyMap.Keys.Min()!, System.Globalization.CultureInfo.InvariantCulture))
                 : cutoff.UtcDateTime.Date;
-            var end = until is { } u ? u.UtcDateTime.Date.AddDays(-1) : DateTime.UtcNow.Date;
+            var end = until is { } u ? u.UtcDateTime.Date.AddDays(-1) : AppClock.UtcDateTime.Date;
             BuildChart(dailyMap, start, end);
-            StatusText = owners.Count == 0 ? FinanceText.NoCharacters
+            StatusText = flows.Owners == 0 ? FinanceText.NoCharacters
                        : _scoped ? ""
                        : Plurals.Format(FinanceText.ResourceManager, nameof(FinanceText.LastDaysNoteOther), days);
         }
@@ -215,15 +210,6 @@ public class IncomeExpenseViewModel : ReactiveObject, IDisposable
     /// <summary>A range with no start begins here: before any wallet journal there could be. Not
     /// DateTimeOffset.MinValue, which PostgreSQL's timestamp cannot hold.</summary>
     public static readonly DateTimeOffset OpenStart = new(2003, 1, 1, 0, 0, 0, TimeSpan.Zero);
-
-    /// <summary>Every wallet the player has: authenticated characters and personal corporations.
-    /// The Income &amp; Expense tool lists the same ones in its owner picker.</summary>
-    public static async Task<List<(string OwnerType, long OwnerId)>> AllOwnersAsync(AppDbContext db)
-    {
-        var charIds = await db.Characters.AsNoTracking().Where(c => c.RefreshToken != "").Select(c => c.Id).ToListAsync();
-        var corpIds = await db.Corporations.AsNoTracking().Where(c => c.IsPersonal).Select(c => c.Id).ToListAsync();
-        return [.. charIds.Select(id => ("character", (long)id)).Concat(corpIds.Select(id => ("corporation", (long)id)))];
-    }
 
     private void BuildChart(Dictionary<string, (decimal Income, decimal Expense)> dailyMap, DateTime start, DateTime end)
     {

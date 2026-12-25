@@ -85,8 +85,8 @@ public class MapStatsPollingService(
             (b, d) => MapStatsIngest.Incursions(b, d), ct);
 
         StatusText = stored > 0
-            ? string.Format(SettingsText.MapStatsPollStored, stored, DateTime.Now)
-            : string.Format(SettingsText.MapStatsPollUpToDate, DateTime.Now);
+            ? string.Format(SettingsText.MapStatsPollStored, stored, AppClock.LocalDateTime)
+            : string.Format(SettingsText.MapStatsPollUpToDate, AppClock.LocalDateTime);
     }
 
     /// <summary>

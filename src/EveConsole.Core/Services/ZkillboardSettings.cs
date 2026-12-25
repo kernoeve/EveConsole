@@ -23,12 +23,12 @@ public sealed class ZkillboardSettings(AppPreferencesService prefs)
 {
     public const string KeyEnabled           = "zkb.enabled";
     public const string KeyScope             = "zkb.scope";
-    public const string KeyPollIntervalSecs  = "zkb.poll_interval_seconds";
-    public const string KeyBackfillDays      = "zkb.backfill_days";
+    public static readonly Setting<long> KeyPollIntervalSecs  = Setting.Long("zkb.poll_interval_seconds", 300);
+    public static readonly Setting<long> KeyBackfillDays      = Setting.Long("zkb.backfill_days", 30);
     public const string KeyLastFullDay       = "zkb.last_full_day";
-    public const string KeyR2Z2LastSequence  = "zkb.r2z2_last_sequence";
+    public static readonly Setting<long> KeyR2Z2LastSequence  = Setting.Long("zkb.r2z2_last_sequence");
     public const string KeyR2Z2SequenceSaved = "zkb.r2z2_sequence_saved_at";
-    public const string KeyPostEnabled       = "zkb.post_enabled";
+    public static readonly Setting<bool> KeyPostEnabled       = Setting.Bool("zkb.post_enabled");
 
     /// <summary>
     /// ON by default. ESI's own killmail endpoints only return a kill when the tracked character
@@ -57,16 +57,16 @@ public sealed class ZkillboardSettings(AppPreferencesService prefs)
     /// the R2Z2 firehose paces itself instead.</summary>
     public int PollIntervalSeconds
     {
-        get => Math.Clamp((int)prefs.GetLong(KeyPollIntervalSecs, 300), 60, 3600);
-        set => _ = prefs.SetLongAsync(KeyPollIntervalSecs, Math.Clamp(value, 60, 3600));
+        get => Math.Clamp((int)prefs.Get(KeyPollIntervalSecs), 60, 3600);
+        set => _ = prefs.SetAsync(KeyPollIntervalSecs, Math.Clamp(value, 60, 3600));
     }
 
     /// <summary>Day window most recently chosen for a manual backfill. Only a
     /// remembered UI value — the backfill itself is explicit and user-initiated.</summary>
     public int BackfillDays
     {
-        get => Math.Clamp((int)prefs.GetLong(KeyBackfillDays, 30), 1, 3650);
-        set => _ = prefs.SetLongAsync(KeyBackfillDays, Math.Clamp(value, 1, 3650));
+        get => Math.Clamp((int)prefs.Get(KeyBackfillDays), 1, 3650);
+        set => _ = prefs.SetAsync(KeyBackfillDays, Math.Clamp(value, 1, 3650));
     }
 
     /// <summary>The last calendar day (UTC) whose daily dump has been fully imported by
@@ -84,8 +84,8 @@ public sealed class ZkillboardSettings(AppPreferencesService prefs)
     /// <see cref="CoverageFrom"/>.</summary>
     public bool PostEnabled
     {
-        get => prefs.GetBool(KeyPostEnabled, false);
-        set => _ = prefs.SetBoolAsync(KeyPostEnabled, value);
+        get => prefs.Get(KeyPostEnabled);
+        set => _ = prefs.SetAsync(KeyPostEnabled, value);
     }
 
     /// <summary>R2Z2 stream position to resume from. 0 = unset (start at "now" via the
@@ -101,8 +101,8 @@ public sealed class ZkillboardSettings(AppPreferencesService prefs)
     /// rather than assuming a window.</summary>
     public long R2Z2LastSequence
     {
-        get => prefs.GetLong(KeyR2Z2LastSequence, 0);
-        set => _ = prefs.SetLongAsync(KeyR2Z2LastSequence, value);
+        get => prefs.Get(KeyR2Z2LastSequence);
+        set => _ = prefs.SetAsync(KeyR2Z2LastSequence, value);
     }
 
     public DateTimeOffset? R2Z2SequenceSavedAt
@@ -116,6 +116,6 @@ public sealed class ZkillboardSettings(AppPreferencesService prefs)
     public void SaveR2Z2Position(long sequenceId)
     {
         R2Z2LastSequence     = sequenceId;
-        R2Z2SequenceSavedAt  = DateTimeOffset.UtcNow;
+        R2Z2SequenceSavedAt  = AppClock.UtcNow;
     }
 }

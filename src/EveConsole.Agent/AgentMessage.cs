@@ -118,7 +118,7 @@ public sealed record AgentMessage
     }
 
     public AgentMessage(MessageRole role, string content)
-        : this(role, content, DateTimeOffset.UtcNow) { }
+        : this(role, content, AppClock.UtcNow) { }
 
     public static AgentMessage Summary(string content) =>
         new(MessageRole.Assistant, content) { IsSummary = true };

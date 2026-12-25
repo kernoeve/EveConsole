@@ -251,7 +251,7 @@ public class SlackService
         var refresh = _prefs.Get(RefreshKey);
         if (string.IsNullOrEmpty(refresh)) return;
         if (!DateTimeOffset.TryParse(_prefs.Get(ExpiresKey), out var expiresAt)) return;
-        if (DateTimeOffset.UtcNow < expiresAt.AddMinutes(-5)) return;
+        if (AppClock.UtcNow < expiresAt.AddMinutes(-5)) return;
 
         try { await StoreAsync(await _auth.RefreshAsync(refresh, ct)); }
         catch (Exception ex) { _errors.Log("SlackService", "RefreshToken", ex); }

@@ -6,8 +6,6 @@ using LiveChartsCore.Kernel;
 using LiveChartsCore.SkiaSharpView.Drawing.Geometries;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using Microsoft.Data.Sqlite;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using SkiaSharp;
 using EveConsole.Services;
@@ -29,7 +27,8 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly NetWorthService _netWorth;
+    private readonly OwnerDirectory  _owners;
 
     // ── Owner dropdown ────────────────────────────────────────────────────────
 
@@ -65,7 +64,7 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private string _customFromText = DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd");
+    private string _customFromText = AppClock.UtcDateTime.AddDays(-30).ToString("yyyy-MM-dd");
     public string CustomFromText
     {
         get => _customFromText;
@@ -79,7 +78,7 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private string _customToText = DateTime.UtcNow.ToString("yyyy-MM-dd");
+    private string _customToText = AppClock.UtcDateTime.ToString("yyyy-MM-dd");
     public string CustomToText
     {
         get => _customToText;
@@ -189,24 +188,25 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
         private set => this.RaiseAndSetIfChanged(ref _isLoading, value);
     }
 
-    private List<DayRow> _cachedRows = [];
+    private List<NetWorthDay> _cachedRows = [];
 
     // ── Construction ─────────────────────────────────────────────────────────
 
-    public NetWorthViewModel(IDbContextFactory<AppDbContext> dbFactory)
+    public NetWorthViewModel(NetWorthService netWorth, OwnerDirectory owners)
     {
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
         ChartPaint.TrackAxesOf(this);
 
-        _dbFactory = dbFactory;
+        _netWorth = netWorth;
+        _owners   = owners;
         _selectedTimeframe = TimeframeOptions[0];
     }
 
     public async Task InitializeAsync()
     {
-        _life.OnOwnersChanged(() => _ = LoadOwnerOptionsAsync());
+        _life.OnChanged(DataArea.Owners, () => _ = LoadOwnerOptionsAsync());
         await LoadOwnerOptionsAsync();
         await LoadDataAsync();
     }
@@ -215,12 +215,7 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
     /// corporations are added or removed (<see cref="OwnerList"/>), so the owner picked stays picked.</summary>
     private async Task LoadOwnerOptionsAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var corps = await db.Corporations
-            .Where(c => !c.IsPersonal)
-            .OrderBy(c => c.Name)
-            .AsNoTracking()
-            .ToListAsync();
+        var corps = (await _owners.CorporationsAsync()).Where(c => !c.IsPersonal);
 
         var options = new List<NetWorthOwnerOption> { new(FinanceText.OwnerPersonal, IsPersonal: true, CorpId: null) };
         options.AddRange(corps.Select(c => new NetWorthOwnerOption(c.Name, IsPersonal: false, CorpId: c.Id)));
@@ -238,13 +233,6 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
 
     // ── Data loading ──────────────────────────────────────────────────────────
 
-    /// <param name="Owners">How many owner rows the day is built from. Carried so a day still
-    /// being written can be told from a day that is genuinely smaller.</param>
-    private record DayRow(
-        string Date, double Assets, double Industry, double Wallet,
-        double SellOrders, double BuyEscrow, double Collateral, double Contracts, double Total,
-        int Owners = 1);
-
     private async Task LoadDataAsync()
     {
         if (_selectedOwner is null) return;
@@ -252,7 +240,8 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
 
         try
         {
-            var rows = await FetchRowsAsync(_selectedOwner);
+            var (from, to) = GetDateRange();
+            var rows = await _netWorth.HistoryAsync(_selectedOwner.IsPersonal ? null : (int?)_selectedOwner.CorpId, from, to);
             _cachedRows = rows;
             IsEmpty = rows.Count == 0;
             BuildSeries(rows);
@@ -266,7 +255,7 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
 
     private (string From, string To) GetDateRange()
     {
-        var today = DateTime.UtcNow.Date;
+        var today = AppClock.UtcDateTime.Date;
         return _selectedTimeframe.Kind switch
         {
             NetWorthTimeframe.Days90     => (today.AddDays(-90).ToString("yyyy-MM-dd"),                today.ToString("yyyy-MM-dd")),
@@ -284,64 +273,6 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
         };
     }
 
-    private async Task<List<DayRow>> FetchRowsAsync(NetWorthOwnerOption owner)
-    {
-        var (fromDate, toDate) = GetDateRange();
-
-        await using var db   = await _dbFactory.CreateDbContextAsync();
-        // ⚠️ See NetWorthService: the connection is an NpgsqlConnection on a server, and
-        // nothing here needs the derived type.
-        var conn = db.Database.GetDbConnection();
-        if (conn.State != System.Data.ConnectionState.Open)
-            await conn.OpenAsync();
-
-        var sql = owner.IsPersonal ? PersonalSql : CorpSql;
-
-        using var cmd = conn.Command(sql);
-        cmd.AddWithValue("@fromDate", fromDate);
-        cmd.AddWithValue("@toDate",   toDate);
-        if (!owner.IsPersonal)
-            cmd.AddWithValue("@corpId", owner.CorpId!.Value);
-
-        using var reader = await cmd.ExecuteReaderAsync();
-        var rows = new List<DayRow>();
-        while (await reader.ReadAsync())
-        {
-            rows.Add(new DayRow(
-                reader.GetString(0),
-                reader.GetDouble(1),
-                reader.GetDouble(2),
-                reader.GetDouble(3),
-                reader.GetDouble(4),
-                reader.GetDouble(5),
-                reader.GetDouble(6),
-                reader.GetDouble(7),
-                reader.GetDouble(8),
-                reader.FieldCount > 9 ? reader.GetInt32(9) : 1));
-        }
-
-        return DropPartialDay(rows);
-    }
-
-    /// <summary>
-    /// Drops the newest day while it is still being written.
-    ///
-    /// <para>⚠️ A day's snapshot is not one write. NetWorthService recalculates one owner
-    /// at a time as each owner's poll finishes, so at the midnight flip the current date
-    /// exists with some owners in it and not others — and the chart plotted that as a real
-    /// point. Reading at 00:05, with two of twenty-five owners written, showed net worth
-    /// down 20%; by 00:07 it was whole again and the drop had never happened.</para>
-    ///
-    /// <para>Recognised by owner count rather than by clock: comparing against the previous
-    /// day needs no assumption about how long the write takes or when it starts, and a day
-    /// that is genuinely smaller — an owner removed — settles on the next day's read rather
-    /// than being hidden forever.</para>
-    /// </summary>
-    private static List<DayRow> DropPartialDay(List<DayRow> rows) =>
-        rows.Count >= 2 && rows[^1].Owners < rows[^2].Owners
-            ? rows[..^1]
-            : rows;
-
     // ── Chart building ────────────────────────────────────────────────────
 
     private void ApplyAxisOptions()
@@ -349,7 +280,7 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
         YAxes[0].MinLimit = _autoRange && !_isLogScale ? null : (double?)0;
     }
 
-    private void BuildSeries(List<DayRow> rows)
+    private void BuildSeries(List<NetWorthDay> rows)
     {
         if (rows.Count == 0) { Series = []; return; }
 
@@ -377,7 +308,7 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
     }
 
     private static LineSeries<DateTimePoint> MakeLine(
-        string name, List<DayRow> rows, Func<DayRow, double> selector,
+        string name, List<NetWorthDay> rows, Func<NetWorthDay, double> selector,
         byte r, byte g, byte b, float thickness = 1.5f, bool logScale = false)
     {
         var color  = new SKColor(r, g, b);
@@ -404,7 +335,7 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
 
     // ── KPI strip ─────────────────────────────────────────────────────────────
 
-    private void UpdateKpi(DayRow? row)
+    private void UpdateKpi(NetWorthDay? row)
     {
         if (row is null)
         {
@@ -427,45 +358,4 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
     // ── Formatting ────────────────────────────────────────────────────────────
 
     private static string FormatIskFull(double v) => $"{v:N2}";
-
-    // ── SQL ───────────────────────────────────────────────────────────────────
-
-    private const string PersonalSql = """
-        SELECT n."Date",
-               ROUND(CAST(SUM(n."AssetValue") AS NUMERIC),         2),
-               ROUND(CAST(SUM(n."IndustryJobValue") AS NUMERIC),   2),
-               ROUND(CAST(SUM(n."WalletBalance") AS NUMERIC),       2),
-               ROUND(CAST(SUM(n."SellOrderValue") AS NUMERIC),      2),
-               ROUND(CAST(SUM(n."BuyOrderEscrow") AS NUMERIC),      2),
-               ROUND(CAST(SUM(n."ContractCollateral") AS NUMERIC),  2),
-               ROUND(CAST(SUM(n."ContractValue") AS NUMERIC),        2),
-               ROUND(CAST(SUM(n."Total") AS NUMERIC),               2),
-               COUNT(*)
-        FROM "NetWorthSnapshots" n
-        WHERE n."Date" >= @fromDate AND n."Date" <= @toDate
-          AND NOT (
-              n."OwnerType" = 'corporation'
-              AND n."OwnerId" IN (
-                  SELECT CAST("Id" AS BIGINT) FROM "Corporations" WHERE "IsPersonal" = FALSE
-              )
-          )
-        GROUP BY n."Date"
-        ORDER BY n."Date"
-        """;
-
-    private const string CorpSql = """
-        SELECT "Date",
-               ROUND(CAST("AssetValue" AS NUMERIC),         2),
-               ROUND(CAST("IndustryJobValue" AS NUMERIC),   2),
-               ROUND(CAST("WalletBalance" AS NUMERIC),       2),
-               ROUND(CAST("SellOrderValue" AS NUMERIC),      2),
-               ROUND(CAST("BuyOrderEscrow" AS NUMERIC),      2),
-               ROUND(CAST("ContractCollateral" AS NUMERIC),  2),
-               ROUND(CAST("ContractValue" AS NUMERIC),        2),
-               ROUND(CAST("Total" AS NUMERIC),               2)
-        FROM "NetWorthSnapshots"
-        WHERE "OwnerId" = @corpId AND "OwnerType" = 'corporation'
-          AND "Date" >= @fromDate AND "Date" <= @toDate
-        ORDER BY "Date"
-        """;
 }

@@ -28,7 +28,7 @@ public sealed class SignalRouter(
     private void Route(string payload)
     {
         if (activity.TryApplySignal(payload)) return;
-        if (OwnerList.TryApplySignal(payload)) return;
+        if (DataChanges.TryApplySignal(payload)) return;
 
         // An SDE import on any client means new names for every client, each in its own language.
         if (SdeNames.TryApplySignal(payload)) return;

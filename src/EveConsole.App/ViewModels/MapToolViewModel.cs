@@ -4,11 +4,9 @@ using System.Reactive;
 using System.Reactive.Linq;
 using Avalonia.Threading;
 using EveConsole.Controls;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Intel;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -41,7 +39,8 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
     private readonly JumpBridgeService?         _bridges;
     private readonly RoutePlannerService?       _routes;
     private readonly JumpPlannerViewModel?      _jumpPlanner;
-    private readonly IDbContextFactory<AppDbContext>? _db;
+    private readonly CharacterWhereabouts?      _whereabouts;
+    private readonly GameData?                  _gameData;
     private readonly EveScoutService?           _eveScout;
     private readonly SovCampaignService?        _campaigns;
 
@@ -59,7 +58,8 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         JumpBridgeService?        bridges = null,
         RoutePlannerService?      routes  = null,
         JumpPlannerViewModel?     jumpPlanner = null,
-        IDbContextFactory<AppDbContext>? db = null,
+        CharacterWhereabouts?     whereabouts = null,
+        GameData?                 gameData = null,
         EveScoutService?          eveScout = null,
         SovCampaignService?       campaigns = null,
         IntelZoneService?         zones = null)
@@ -71,7 +71,8 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         _bridges       = bridges;
         _routes        = routes;
         _jumpPlanner   = jumpPlanner;
-        _db            = db;
+        _whereabouts   = whereabouts;
+        _gameData      = gameData;
         if (bridges is not null) _life.Follow(() => bridges.Changed += OnBridgesChanged, () => bridges.Changed -= OnBridgesChanged);
         _map           = map;
         _stats         = stats;
@@ -222,7 +223,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
     {
         var marks = new Dictionary<int, MapCampaignMark>();
         if (campaigns.Count == 0) return marks;
-        var now     = DateTimeOffset.UtcNow;
+        var now     = AppClock.UtcNow;
         var nodes   = graph.Nodes.Where(n => !n.IsRegion || !graph.IsContinuous).GroupBy(n => n.Id).ToDictionary(g => g.Key, g => g.First());
         var regions = graph.Nodes.Where(n => n.IsRegion && graph.IsContinuous).GroupBy(n => n.RegionId).ToDictionary(g => g.Key, g => g.First());
 
@@ -254,7 +255,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
             SelectedTab = open;
             return open;
         }
-        var tab = new RouteTabViewModel(this, _routes, _map, _db, _stats);
+        var tab = new RouteTabViewModel(this, _routes, _map, _whereabouts, _gameData, _stats);
         Add(tab);
         return tab;
     }
@@ -282,7 +283,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
             SelectedTab = open;
             return open;
         }
-        var tab = new JumpRangeTabViewModel(this, _jumpPlanner.Service, _map, _db);
+        var tab = new JumpRangeTabViewModel(this, _jumpPlanner.Service, _map, _whereabouts);
         Add(tab);
         return tab;
     }
@@ -686,10 +687,10 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
     /// nothing is read while none does.</summary>
     private async Task RefreshZoneAsync(CancellationToken ct)
     {
-        if (_zones is null || (!_zoneDirty && DateTimeOffset.UtcNow < _zoneDue)) return;
+        if (_zones is null || (!_zoneDirty && AppClock.UtcNow < _zoneDue)) return;
         var wanted = await Dispatcher.UIThread.InvokeAsync(() => AllTabs.OfType<UniverseTabViewModel>().Any(t => t.Map.ShowAlertZones));
         if (!wanted) return;
-        _zoneDue   = DateTimeOffset.UtcNow + ZoneEvery;
+        _zoneDue   = AppClock.UtcNow + ZoneEvery;
         _zoneDirty = false;
         var zone = await Task.Run(() => _zones.ZoneAsync(ct), ct);
         await Dispatcher.UIThread.InvokeAsync(() =>
@@ -758,8 +759,8 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
 
     private async Task LiveLoopAsync(CancellationToken ct)
     {
-        var overlayDue = DateTimeOffset.UtcNow + OverlayEvery;
-        var pagesDue   = DateTimeOffset.UtcNow + PageEvery;
+        var overlayDue = AppClock.UtcNow + OverlayEvery;
+        var pagesDue   = AppClock.UtcNow + PageEvery;
         await ReloadCampaignsAsync();
         await ReloadBridgesAsync();
         using var timer = new PeriodicTimer(LiveEvery);
@@ -771,9 +772,9 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
                 // things: the alert zone, the system pages, and the overlays.
                 await RefreshZoneAsync(ct);
 
-                if (DateTimeOffset.UtcNow >= pagesDue)
+                if (AppClock.UtcNow >= pagesDue)
                 {
-                    pagesDue = DateTimeOffset.UtcNow + PageEvery;
+                    pagesDue = AppClock.UtcNow + PageEvery;
                     // Only a page on screen: a tab behind another one is refreshed when it is
                     // next shown, rather than read every 30 s for nobody.
                     var pages = await Dispatcher.UIThread.InvokeAsync(() =>
@@ -781,9 +782,9 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
                     foreach (var page in pages) await Task.Run(page.RefreshAsync, ct);
                 }
 
-                if (DateTimeOffset.UtcNow >= overlayDue)
+                if (AppClock.UtcNow >= overlayDue)
                 {
-                    overlayDue = DateTimeOffset.UtcNow + OverlayEvery;
+                    overlayDue = AppClock.UtcNow + OverlayEvery;
                     var maps = await Dispatcher.UIThread.InvokeAsync(() =>
                         AllTabs.OfType<UniverseTabViewModel>().Select(t => t.Map).ToList());
                     // ⚠️ Off the UI thread. SQLite's async calls complete inline, so awaited from
@@ -891,8 +892,8 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
     /// <summary>How long a hole has left, in whole hours; "" when EVE-Scout does not say.</summary>
     internal static string HoleLeft(DateTimeOffset? expires) =>
         expires is not { } end ? ""
-        : (end - DateTimeOffset.UtcNow).TotalHours < 1 ? MapText.HoleUnderHour
-        : string.Format(MapText.HoleHoursLeft, (int)(end - DateTimeOffset.UtcNow).TotalHours);
+        : (end - AppClock.UtcNow).TotalHours < 1 ? MapText.HoleUnderHour
+        : string.Format(MapText.HoleHoursLeft, (int)(end - AppClock.UtcNow).TotalHours);
 
     /// <summary>
     /// What a system page shows from the map: the system's Ansiblex zone, its jump bridges, its
@@ -934,7 +935,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
 
         var nodes   = graph.Nodes.Where(n => !n.IsRegion || !graph.IsContinuous).GroupBy(n => n.Id).ToDictionary(g => g.Key, g => g.First());
         var regions = graph.Nodes.Where(n => n.IsRegion && graph.IsContinuous).GroupBy(n => n.RegionId).ToDictionary(g => g.Key, g => g.First());
-        var now     = DateTimeOffset.UtcNow;
+        var now     = AppClock.UtcNow;
 
         static bool IsThera(EveConsole.Models.EveScoutConnection c) => c.HubSystemId == 31000005;   // Thera
         static string Glyph(IEnumerable<EveConsole.Models.EveScoutConnection> cs) =>

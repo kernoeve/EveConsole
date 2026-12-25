@@ -362,12 +362,12 @@ public record TokenSet(
     string RefreshToken,
     DateTimeOffset ExpiresAt)
 {
-    public bool IsExpired => DateTimeOffset.UtcNow >= ExpiresAt.AddSeconds(-30);
+    public bool IsExpired => AppClock.UtcNow >= ExpiresAt.AddSeconds(-30);
 
     public static TokenSet FromResponse(TokenResponse r) => new(
         r.AccessToken,
         r.RefreshToken,
-        DateTimeOffset.UtcNow.AddSeconds(r.ExpiresIn));
+        AppClock.UtcNow.AddSeconds(r.ExpiresIn));
 }
 
 public class TokenResponse

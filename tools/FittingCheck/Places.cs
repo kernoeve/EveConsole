@@ -2,6 +2,7 @@ using EveConsole.Api;
 using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
+using EveConsole.Services;
 using EveConsole.ViewModels;
 using EveConsole.Tools.FakeEsi;
 using Microsoft.EntityFrameworkCore;
@@ -32,13 +33,15 @@ internal static class PlacesChecks
         return true;
     }
 
+    private static SalePostingService Postings(IDbContextFactory<AppDbContext> db) => new(db, new InvLevelService(db));
+
     public static async Task RunAsync(World w, EsiClient esi)
     {
         // Nothing of ours at a station yet (the ships elsewhere here sit nowhere in particular).
-        var none = new PostingPlacesViewModel(w.Db, esi, []);
+        var none = new PostingPlacesViewModel(Postings(w.Db), esi, []);
         Check("places: nothing anywhere, and it says so", await Until(() => none.Status == SalesText.PlacesNone), none.Status);
 
-        var broken = new PostingPlacesViewModel(new Unreachable(), esi, []);
+        var broken = new PostingPlacesViewModel(Postings(new Unreachable()), esi, []);
         Check("places: a database it cannot read, said", await Until(() => broken.Status == string.Format(SalesText.PlacesLoadFailed, Unreachable.Why)), broken.Status);
 
         await w.WithAsync(db =>
@@ -63,7 +66,7 @@ internal static class PlacesChecks
         try
         {
             var earlier = new SalePostingLocation { StationId = Station, Path = "Picked before", Title = "Kept title" };
-            var vm = new PostingPlacesViewModel(w.Db, esi, [earlier]);
+            var vm = new PostingPlacesViewModel(Postings(w.Db), esi, [earlier]);
             Check("places: what was picked before, a copy", vm.Chosen.Count == 1 && vm.Chosen[0].Model != earlier && vm.Chosen[0].Path == "Picked before"
                                                              && vm.Chosen[0].Model.Title == "Kept title");
             Check("places: the tree", await Until(() => vm.Status == "" && vm.Nodes.Count == 1), $"{vm.Status} {vm.Nodes.Count}");
@@ -111,7 +114,7 @@ internal static class PlacesChecks
             Check("places: what it closes with, in order", result.Select(r => r.ContainerId).SequenceEqual([BlueBox, CorpCrate])
                                                          && result[1] is { OwnerType: "corporation", OwnerId: FakeWorld.CorpId, Flag: "CorpSAG1" });
 
-            var noEsi = new PostingPlacesViewModel(w.Db, null, []);
+            var noEsi = new PostingPlacesViewModel(Postings(w.Db), null, []);
             Check("places: no ESI, the boxes by their kind", await Until(() => noEsi.Nodes.Count == 1)
                   && noEsi.Nodes[0].Self().Where(n => n.Node.Kind == "container").All(n => n.Label == n.Node.Label));
         }

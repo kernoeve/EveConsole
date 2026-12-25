@@ -115,7 +115,7 @@ public class MapStatsService(IDbContextFactory<AppDbContext> dbFactory, AppError
             {
                 Dataset  = dataset,
                 Bucket   = bucket,
-                StoredAt = DateTimeOffset.UtcNow,
+                StoredAt = AppClock.UtcNow,
                 Source   = source,
                 RowCount = rows.Count,
             });
@@ -169,7 +169,7 @@ public class MapStatsService(IDbContextFactory<AppDbContext> dbFactory, AppError
     {
         using var db = dbFactory.CreateDbContext();
 
-        var fromDay    = DateTimeOffset.UtcNow.AddDays(-days).ToString("yyyy-MM-dd");
+        var fromDay    = AppClock.UtcNow.AddDays(-days).ToString("yyyy-MM-dd");
         var fromBucket = fromDay + " 00";
 
         var earliestJump = await db.MapSystemJumps.AsNoTracking()
@@ -546,7 +546,7 @@ public class MapStatsService(IDbContextFactory<AppDbContext> dbFactory, AppError
     public async Task<int> RollUpAsync(int keepHourlyDays, CancellationToken ct = default)
     {
         using var db = dbFactory.CreateDbContext();
-        var cutoff = DateTimeOffset.UtcNow.AddDays(-keepHourlyDays).ToString("yyyy-MM-dd");
+        var cutoff = AppClock.UtcNow.AddDays(-keepHourlyDays).ToString("yyyy-MM-dd");
 
         // Aggregate and delete in one transaction so a crash cannot drop hourly rows whose
         // totals were never written.
@@ -600,7 +600,7 @@ public class MapStatsService(IDbContextFactory<AppDbContext> dbFactory, AppError
         // The daily-cadence tables are thinned from yesterday rather than from the retention
         // window, because they are the ones that actually cost anything. Today keeps all its
         // hours so the current value stays fresh.
-        var yesterday = DateTimeOffset.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
+        var yesterday = AppClock.UtcNow.AddDays(-1).ToString("yyyy-MM-dd");
 
         foreach (var (table, from) in
                  DailyThinnedTables.Select(t => (t, yesterday))

@@ -70,7 +70,7 @@ public sealed class AgentService : ReactiveObject
     public Action<string>?                             SelectCharacterCallback { get; set; }
 
     // (tab, marketSource, historyRegion) -> status message. Set by MainWindow.
-    public Func<string?, string?, string?, string>?    ConfigureItemBrowserCallback { get; set; }
+    public Func<string?, string?, string?, Task<string>>? ConfigureItemBrowserCallback { get; set; }
 
     // Tab screenshot callback: (tabName) → (pngBytes, description). Set by MainWindow.
     public Func<string, Task<(byte[]? image, string description)>>? CaptureTabCallback { get; set; }
@@ -466,12 +466,12 @@ public sealed class AgentService : ReactiveObject
     /// </summary>
     public Action<string>? ToolActivity { get; set; }
 
-    public void Initialize(string dbConnectionString)
+    public void Initialize()
     {
         Tools =
         [
             // ── Generic data access ───────────────────────────────────────────
-            new QueryDatabaseTool(dbConnectionString, Schema),
+            new QueryDatabaseTool(Schema),
 
             // Who is on, where and in what. Deliberately NOT one of DataToolNames: the
             // conversation model gets it too, so it stops answering from stale alarm text.
@@ -501,11 +501,11 @@ public sealed class AgentService : ReactiveObject
             // ── UI action tools ───────────────────────────────────────────────
             new OpenWindowTool(name => WindowOpenRequested?.Invoke(name)),
             new RefreshDataTool(() => DataRefreshRequested?.Invoke()),
-            new NavigateToItemTool(dbConnectionString,
+            new NavigateToItemTool(
                 (id, name) => NavigateItemCallback?.Invoke(id, name)),
             new ConfigureItemBrowserTool(
                 (tab, src, reg) => ConfigureItemBrowserCallback?.Invoke(tab, src, reg)
-                                   ?? "Item Browser is not available."),
+                                   ?? Task.FromResult("Item Browser is not available.")),
             new SetAssetFilterTool(
                 (loc, ch, item) => FilterAssetsCallback?.Invoke(loc, ch, item)),
             new SetIndustryFilterTool(

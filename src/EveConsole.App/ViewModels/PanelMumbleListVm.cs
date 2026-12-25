@@ -57,7 +57,7 @@ public sealed class PanelMumbleListVm(MumbleService service, int serverId) : Rea
         var talkers = service.Talkers().Where(t => t.ServerId == serverId).ToDictionary(t => t.Session, t => t.Mode);
         var inChannel = client.UsersIn(me.ChannelId);
         _order.KeepOnly(inChannel.Select(u => u.Session));
-        _order.Heard(talkers.Keys, DateTime.UtcNow);
+        _order.Heard(talkers.Keys, AppClock.UtcDateTime);
 
         var ordered = _order.Order(inChannel, u => u.Session, u => u.Name);
         foreach (var gone in Users.Where(line => ordered.All(u => u.Session != line.Session)).ToList()) Users.Remove(gone);

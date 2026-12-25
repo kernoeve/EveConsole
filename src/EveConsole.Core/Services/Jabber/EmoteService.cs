@@ -211,7 +211,7 @@ public sealed class EmoteService
         if (pack is null) db.EmotePacks.Add(pack = new EmotePack { Name = name });
         pack.Description = file.Theme.Description;
         pack.Author = file.Theme.Author;
-        pack.AddedAt = DateTime.UtcNow.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
+        pack.AddedAt = AppClock.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
         await db.SaveChangesAsync(ct);
 
         if (replaced) await db.EmoteCodes.Where(c => c.PackId == pack.Id).ExecuteDeleteAsync(ct);

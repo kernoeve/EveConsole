@@ -386,7 +386,7 @@ public static class SdeNames
             // One at a time. A load already running looks again when it finishes, so an import
             // that lands while it runs is not missed.
             if (_loading is not null) return;
-            if (DateTime.UtcNow < _retryAfterUtc) return;
+            if (AppClock.UtcDateTime < _retryAfterUtc) return;
 
             var snapshot = _snapshot;
             if (snapshot is not null && snapshot.Lang == lang && snapshot.Generation == _generation) return;
@@ -423,7 +423,7 @@ public static class SdeNames
             else
             {
                 // No database yet, or it failed: English, and another try on a later call.
-                _retryAfterUtc = DateTime.UtcNow + RetryAfter;
+                _retryAfterUtc = AppClock.UtcDateTime + RetryAfter;
                 if (failure is not null && failure == _lastFailure) failure = null;
                 else if (failure is not null) _lastFailure = failure;
             }

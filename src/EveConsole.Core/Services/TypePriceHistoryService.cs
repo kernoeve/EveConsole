@@ -5,6 +5,18 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EveConsole.Services;
 
+/// <summary>What one of an item was worth on a day; null where there was no such value.</summary>
+public sealed class TypeDayValues
+{
+    /// <summary>yyyy-MM-dd.</summary>
+    public string  Date            { get; set; } = "";
+    public double? MarketValue     { get; set; }
+    public double? BuildCost       { get; set; }
+    public double? ContractPrice   { get; set; }
+    public double? ReprocessValue  { get; set; }
+    public double? AcquisitionCost { get; set; }
+}
+
 // Records a daily point-in-time snapshot of each type's market value, build cost, contract price
 // and reprocessing value. Like NetWorthService, the current UTC day's rows are recomputed/overwritten each time
 // prices refresh; once the day rolls over, prior days are left untouched (a frozen history).
@@ -15,6 +27,19 @@ namespace EveConsole.Services;
 // written for every type that has any of the four on the day (union of the four source tables).
 public class TypePriceHistoryService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
 {
+    /// <summary>An item's values on every day kept, the oldest first.</summary>
+    public async Task<List<TypeDayValues>> DailyAsync(int typeId, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.Database.SqlQuery<TypeDayValues>(
+            $"""
+            SELECT "Date", "MarketValue", "BuildCost", "ContractPrice", "ReprocessValue", "AcquisitionCost"
+            FROM "TypePriceSnapshots"
+            WHERE "TypeId" = {typeId}
+            ORDER BY "Date"
+            """).ToListAsync(ct).ConfigureAwait(false);
+    }
+
     public async Task RecalculateAsync(CancellationToken ct = default)
     {
         try
@@ -39,7 +64,7 @@ public class TypePriceHistoryService(IDbContextFactory<AppDbContext> dbFactory, 
                 _      => "mp.\"Midpoint\"",
             };
 
-            var today = DateTime.UtcNow.ToString("yyyy-MM-dd");
+            var today = AppClock.UtcDateTime.ToString("yyyy-MM-dd");
 
             // ⚠️ Passed as a DateTimeOffset, not as text. ComputedAt is a timestamptz on a
             // server, and PostgreSQL will not implicitly read text into one inside INSERT ...
@@ -48,7 +73,7 @@ public class TypePriceHistoryService(IDbContextFactory<AppDbContext> dbFactory, 
             // string was indistinguishable from the real thing there.
             //
             // Date stays a string: that column really is text in both engines, holding a day.
-            var now   = DateTimeOffset.UtcNow;
+            var now   = AppClock.UtcNow;
 
             // ⚠️ ON CONFLICT rather than INSERT OR REPLACE, which is SQLite's alone. Both
             // engines have understood this form since SQLite 3.24, and it says what the older

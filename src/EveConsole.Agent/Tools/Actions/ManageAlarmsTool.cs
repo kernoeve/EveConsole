@@ -312,7 +312,7 @@ public sealed class ManageAlarmsTool : IAgentTool
             ActiveFrom      = Alarm.ParseClock(Str(input, "active_from")) is { } af ? af.ToString(@"hh\:mm") : null,
             ActiveThru      = Alarm.ParseClock(Str(input, "active_thru")) is { } at ? at.ToString(@"hh\:mm") : null,
             CreatedBy       = "agent",
-            CreatedAt       = DateTimeOffset.Now,
+            CreatedAt       = AppClock.Now,
         };
 
         await using (var db = await _dbFactory.CreateDbContextAsync(ct))

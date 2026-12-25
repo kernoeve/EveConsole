@@ -356,8 +356,8 @@ public partial class DiscordService
 
         for (var attempt = 1; ; attempt++)
         {
-            if (_notBefore.TryGetValue(url, out var until) && until > DateTimeOffset.UtcNow)
-                await Task.Delay(Cap(until - DateTimeOffset.UtcNow), ct).ConfigureAwait(false);
+            if (_notBefore.TryGetValue(url, out var until) && until > AppClock.UtcNow)
+                await Task.Delay(Cap(until - AppClock.UtcNow), ct).ConfigureAwait(false);
 
             HttpResponseMessage? res = null;
             string body;
@@ -427,7 +427,7 @@ public partial class DiscordService
 
         if (double.TryParse(Header(res, "X-RateLimit-Reset-After"), NumberStyles.Float,
                             CultureInfo.InvariantCulture, out var secs) && secs > 0)
-            _notBefore[url] = DateTimeOffset.UtcNow + Cap(TimeSpan.FromSeconds(secs));
+            _notBefore[url] = AppClock.UtcNow + Cap(TimeSpan.FromSeconds(secs));
     }
 
     /// <summary>How long a 429 asks to wait: the body's <c>retry_after</c> (fractional seconds)

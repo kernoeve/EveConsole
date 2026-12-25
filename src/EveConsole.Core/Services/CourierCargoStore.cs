@@ -10,7 +10,7 @@ namespace EveConsole.Services;
 /// Reading and writing a courier contract's cargo, entered by hand — see <see cref="CourierCargo"/>
 /// — and reading it out of text pasted from the game.
 /// </summary>
-public static partial class CourierCargoStore
+public sealed partial class CourierCargoStore(IDbContextFactory<AppDbContext> dbFactory)
 {
     /// <summary>One line read out of pasted text: the name as written, and how many.</summary>
     public sealed record PastedLine(string Name, long Quantity);
@@ -85,19 +85,19 @@ public static partial class CourierCargoStore
         foreach (var t in (await db.SdeTypes.AsNoTracking()
                      .Where(t => lower.Contains(t.Name.ToLower()))
                      .Select(t => new { t.TypeId, t.Name, t.Published })
-                     .ToListAsync(ct))
+                     .ToListAsync(ct).ConfigureAwait(false))
                  .OrderByDescending(t => t.Published).ThenBy(t => t.TypeId))
             found.TryAdd(t.Name, t.TypeId);
         #pragma warning restore CA1311
 
         // Then as the client shows it in another language.
-        await SdeNames.EnsureLoadedAsync(ct);
+        await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
         foreach (var name in wanted.Where(n => !found.ContainsKey(n)))
         {
             var ids = SdeNames.Find(SdeNameKind.Type, name).Select(id => (int)id).ToList();
             if (ids.Count == 0) continue;
             var english = await db.SdeTypes.AsNoTracking().Where(t => ids.Contains(t.TypeId))
-                .Select(t => new { t.TypeId, t.Name, t.Published }).ToListAsync(ct);
+                .Select(t => new { t.TypeId, t.Name, t.Published }).ToListAsync(ct).ConfigureAwait(false);
             if (english.Where(t => string.Equals(SdeNames.Type(t.TypeId, t.Name), name, StringComparison.OrdinalIgnoreCase))
                        .OrderByDescending(t => t.Published).ThenBy(t => t.TypeId)
                        .FirstOrDefault() is { } hit)
@@ -107,32 +107,30 @@ public static partial class CourierCargoStore
     }
 
     /// <summary>A contract's cargo as entered, with any tick waiting for it attached first.</summary>
-    public static async Task<List<CourierCargo>> ForContractAsync(
-        IDbContextFactory<AppDbContext> dbFactory, int contractId, CancellationToken ct = default)
+    public async Task<List<CourierCargo>> ForContractAsync(int contractId, CancellationToken ct = default)
     {
-        await using var db = await dbFactory.CreateDbContextAsync(ct);
-        await CourierCargoLag.AttachAsync(db, ct);
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        await CourierCargoLag.AttachAsync(db, ct).ConfigureAwait(false);
         return await db.CourierCargo.AsNoTracking().Where(c => c.ContractId == contractId)
-            .OrderBy(c => c.Id).ToListAsync(ct);
+            .OrderBy(c => c.Id).ToListAsync(ct).ConfigureAwait(false);
     }
 
     /// <summary>
     /// Puts lines on a contract: added to what is there, the same item's quantities summed, or in
     /// place of all of it.
     /// </summary>
-    public static async Task AddAsync(
-        IDbContextFactory<AppDbContext> dbFactory, ContractRecord contract,
-        IReadOnlyList<(int TypeId, long Quantity)> lines, bool replace, CancellationToken ct = default)
+    public async Task AddAsync(
+        ContractRecord contract, IReadOnlyList<(int TypeId, long Quantity)> lines, bool replace, CancellationToken ct = default)
     {
-        await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var have = await db.CourierCargo.Where(c => c.ContractId == contract.ContractId).ToListAsync(ct);
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var have = await db.CourierCargo.Where(c => c.ContractId == contract.ContractId).ToListAsync(ct).ConfigureAwait(false);
         if (replace)
         {
             db.CourierCargo.RemoveRange(have);
             have = [];
         }
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         foreach (var (typeId, qty) in lines.GroupBy(l => l.TypeId).Select(g => (g.Key, g.Sum(l => l.Quantity))))
         {
             if (have.FirstOrDefault(c => c.TypeId == typeId) is { } row) row.Quantity += qty;
@@ -148,19 +146,18 @@ public static partial class CourierCargoStore
                 AddedAt    = now,
             });
         }
-        await db.SaveChangesAsync(ct);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
         AssetActivity.Nudge();   // NOSONAR - not waited for: its delivery, if it has been, into the assets now, while the caller goes on
     }
 
     /// <summary>One line's quantity; 0 or less takes the line off.</summary>
-    public static async Task SetQuantityAsync(
-        IDbContextFactory<AppDbContext> dbFactory, long id, long quantity, CancellationToken ct = default)
+    public async Task SetQuantityAsync(long id, long quantity, CancellationToken ct = default)
     {
-        await using var db = await dbFactory.CreateDbContextAsync(ct);
-        if (await db.CourierCargo.FirstOrDefaultAsync(c => c.Id == id, ct) is not { } row) return;
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        if (await db.CourierCargo.FirstOrDefaultAsync(c => c.Id == id, ct).ConfigureAwait(false) is not { } row) return;
         if (quantity <= 0) db.CourierCargo.Remove(row);
         else row.Quantity = quantity;
-        await db.SaveChangesAsync(ct);
+        await db.SaveChangesAsync(ct).ConfigureAwait(false);
         AssetActivity.Nudge();   // NOSONAR - not waited for: its delivery, if it has been, into the assets now, while the caller goes on
     }
 }

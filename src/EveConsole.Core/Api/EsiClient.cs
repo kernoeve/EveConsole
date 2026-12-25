@@ -138,7 +138,7 @@ public partial class EsiClient
         get
         {
             var ticks = Interlocked.Read(ref _errorLimitBlockedTicks);
-            return ticks > 0 && DateTimeOffset.UtcNow.UtcTicks < ticks;
+            return ticks > 0 && AppClock.UtcNow.UtcTicks < ticks;
         }
     }
 
@@ -153,7 +153,7 @@ public partial class EsiClient
         {
             var ticks = Interlocked.Read(ref _errorLimitBlockedTicks);
             if (ticks == 0) return 0;
-            var left = new DateTimeOffset(ticks, TimeSpan.Zero) - DateTimeOffset.UtcNow;
+            var left = new DateTimeOffset(ticks, TimeSpan.Zero) - AppClock.UtcNow;
             return Math.Max(0, (int)Math.Ceiling(left.TotalSeconds));
         }
     }
@@ -214,7 +214,7 @@ public partial class EsiClient
             && _routeBlocks.TryGetValue(GroupPrefix + group, out var byGroup) && byGroup > until)
             until = byGroup;
 
-        var wait = until - DateTimeOffset.UtcNow;
+        var wait = until - AppClock.UtcNow;
         return wait > TimeSpan.Zero ? (int)Math.Ceiling(wait.TotalSeconds) : null;
     }
 
@@ -225,7 +225,7 @@ public partial class EsiClient
         if (group is not null) _routeGroups[template] = group;
         if (statusCode != 429) return;
 
-        var until = DateTimeOffset.UtcNow.AddSeconds((retryAfter ?? errorLimitReset ?? 60) + 1);
+        var until = AppClock.UtcNow.AddSeconds((retryAfter ?? errorLimitReset ?? 60) + 1);
         _routeBlocks[template] = until;
         if (group is not null) _routeBlocks[GroupPrefix + group] = until;
     }
@@ -246,10 +246,10 @@ public partial class EsiClient
 
         if (statusCode == 420)
             Interlocked.Exchange(ref _errorLimitBlockedTicks,
-                DateTimeOffset.UtcNow.AddSeconds((errorLimitReset ?? 30) + 1).UtcTicks);
+                AppClock.UtcNow.AddSeconds((errorLimitReset ?? 30) + 1).UtcTicks);
         else if (errorLimitRemain.HasValue && errorLimitRemain.Value < 20 && errorLimitReset.HasValue)
             Interlocked.Exchange(ref _errorLimitBlockedTicks,
-                DateTimeOffset.UtcNow.AddSeconds(errorLimitReset.Value).UtcTicks);
+                AppClock.UtcNow.AddSeconds(errorLimitReset.Value).UtcTicks);
         else if (errorLimitRemain.HasValue && errorLimitRemain.Value > 30)
             Interlocked.Exchange(ref _errorLimitBlockedTicks, 0L);
     }
@@ -1583,11 +1583,11 @@ public partial class EsiClient
         OwnerRevoked?.Invoke(ownerId, ownerType, ex.Message);
         // ⚠️ Announced once the refusal is written: lists offering only working owners drop it,
         // on every client — this may be a headless worker nobody is looking at.
-        if (TokenRevoked is not { } hook) { EveConsole.Services.OwnerList.Announce(); return; }
+        if (TokenRevoked is not { } hook) { Services.DataChanges.Announce(Services.DataArea.Owners); return; }
         _ = Task.Run(async () =>
         {
             try { await hook(ownerId, ownerType, ex.Message); } catch { }
-            EveConsole.Services.OwnerList.Announce();
+            Services.DataChanges.Announce(Services.DataArea.Owners);
         });
     }
 }

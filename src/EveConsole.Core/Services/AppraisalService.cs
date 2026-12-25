@@ -105,7 +105,7 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
     /// first, so the trade hubs lead. Cached for a while: it is a pass over every order.</summary>
     public async Task<IReadOnlyList<MarketStation>> StationsAsync(CancellationToken ct = default)
     {
-        if (_stations is not null && DateTime.UtcNow - _stationsAt < TimeSpan.FromMinutes(10)) return _stations;
+        if (_stations is not null && AppClock.UtcDateTime - _stationsAt < TimeSpan.FromMinutes(10)) return _stations;
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var counts = await db.MarketRawOrders.AsNoTracking()
@@ -144,7 +144,7 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
         if (list.Count > 0)
         {
             _stations   = list;
-            _stationsAt = DateTime.UtcNow;
+            _stationsAt = AppClock.UtcDateTime;
         }
         return list;
     }

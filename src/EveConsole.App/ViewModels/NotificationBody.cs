@@ -4,7 +4,6 @@ using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using EveConsole.Data;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using YamlDotNet.Serialization;
 using EveConsole.Localization;
@@ -385,8 +384,8 @@ public static partial class NotificationBody
     /// <summary>Lays out one notification. Text it cannot read comes back whole, as a note,
     /// rather than as an empty pane. Icons are fetched when first shown.</summary>
     public static async Task<NotificationBodyVm> BuildAsync(
-        string type, string? text, ContractNameResolver names, IDbContextFactory<AppDbContext> dbFactory) =>
-        (await BuildManyAsync([(type, text)], names, dbFactory))[0];
+        string type, string? text, ContractNameResolver names, NotificationLog log) =>
+        (await BuildManyAsync([(type, text)], names, log))[0];
 
     /// <summary>
     /// Lays out many at once — the Overview's whole list — with every name, item, system,
@@ -395,11 +394,11 @@ public static partial class NotificationBody
     /// </summary>
     public static async Task<IReadOnlyList<NotificationBodyVm>> BuildManyAsync(
         IReadOnlyList<(string Type, string? Text)> notifications,
-        ContractNameResolver names, IDbContextFactory<AppDbContext> dbFactory)
+        ContractNameResolver names, NotificationLog log)
     {
         var r        = new Resolution();
         var prepared = notifications.Select(n => Prepare(n.Type, n.Text, r)).ToList();
-        await r.ResolveAsync(names, dbFactory);
+        await r.ResolveAsync(names, log);
 
         // Items, systems, NPC stations and NPCs are named in the interface language as each value is built.
         // Waited for once, so a list laid out right after start does not show English and keep it.
@@ -881,7 +880,7 @@ public static partial class NotificationBody
         private Dictionary<int, (string Name, double Sec)>  _systemInfo  = [];
         private IReadOnlyDictionary<int, string>            _moonNames   = new Dictionary<int, string>();
         private Dictionary<long, (string Name, int TypeId)> _stationInfo = [];
-        private readonly Dictionary<long, (string Name, int TypeId)> _structureInfo = [];
+        private Dictionary<long, (string Name, int TypeId)> _structureInfo = [];
 
         public Pending Entity(long id, K kind)  { _entities.Add(id); return new(null, new Ref(kind, id)); }
         public Pending Type(int id)             { _types.Add(id);    return new(null, new Ref(K.Type, id)); }
@@ -937,81 +936,22 @@ public static partial class NotificationBody
             };
         }
 
-        public async Task ResolveAsync(ContractNameResolver names, IDbContextFactory<AppDbContext> dbFactory)
+        public async Task ResolveAsync(ContractNameResolver names, NotificationLog log)
         {
             if (_entities.Count > 0) _entityNames = await names.ResolveAsync(_entities);
             if (_moons.Count > 0)    _moonNames   = await names.ResolveMoonsAsync(_moons);
             if (_entities.Count + _types.Count + _systems.Count + _stations.Count + _structures.Count == 0) return;
 
-            await using var db = await dbFactory.CreateDbContextAsync();
-
-            if (_entities.Count > 0)
-            {
-                // What each entity is, where anything knows: the name cache keeps ESI's own
-                // category, the resolver remembers what ESI just said, and our own characters
-                // and corporations are certain.
-                var ids = _entities.ToList();
-                foreach (var u in await db.UniverseNames.AsNoTracking().Where(u => ids.Contains(u.EntityId))
-                             .Select(u => new { u.EntityId, u.Category }).ToListAsync())
-                    _categories[u.EntityId] = u.Category;
-                foreach (var id in ids)
-                    if (names.CategoryOf(id) is { } said) _categories[id] = said;
-                foreach (var c in await db.Characters.AsNoTracking().Where(c => ids.Contains(c.Id)).Select(c => c.Id).ToListAsync())
-                    _categories[c] = "character";
-                var intIds = ids.Where(i => i <= int.MaxValue).Select(i => (int)i).ToList();
-                foreach (var c in await db.Corporations.AsNoTracking().Where(c => intIds.Contains(c.Id)).Select(c => c.Id).ToListAsync())
-                    _categories[c] = "corporation";
-            }
-
-            if (_types.Count > 0)
-            {
-                var ids = _types.ToList();
-                _typeNames = await db.SdeTypes.AsNoTracking().Where(t => ids.Contains(t.TypeId))
-                    .ToDictionaryAsync(t => t.TypeId, t => t.Name);
-            }
-
-            if (_oreVolumes.Count > 0)
-            {
-                // ISK per m³ of each ore: the reprocessed value of a unit (ReprocessingValueService
-                // — the app's yields and asset-value prices, the same Item Valuation uses) over the
-                // unit's volume. An ore with no value yet (prices not read) shows none.
-                var ids     = _oreVolumes.Keys.ToList();
-                var perUnit = await db.ReprocessingItemValues.AsNoTracking().Where(v => ids.Contains(v.TypeId))
-                    .ToDictionaryAsync(v => v.TypeId, v => v.Value);
-                var volume  = await db.SdeTypes.AsNoTracking().Where(t => ids.Contains(t.TypeId))
-                    .ToDictionaryAsync(t => t.TypeId, t => t.Volume);
-                _orePerM3 = ids
-                    .Where(id => perUnit.ContainsKey(id) && volume.GetValueOrDefault(id) > 0)
-                    .ToDictionary(id => id, id => perUnit[id] / volume[id]);
-            }
-
-            if (_systems.Count > 0)
-            {
-                var ids = _systems.ToList();
-                _systemInfo = (await db.SdeSolarSystems.AsNoTracking().Where(s => ids.Contains(s.SolarSystemId))
-                        .Select(s => new { s.SolarSystemId, s.Name, s.Security }).ToListAsync())
-                    .ToDictionary(s => s.SolarSystemId, s => (s.Name, s.Security));
-            }
-
-            if (_stations.Count > 0)
-            {
-                var ids = _stations.Select(i => (int)i).ToList();
-                _stationInfo = (await db.SdeStations.AsNoTracking().Where(s => ids.Contains(s.StationId))
-                        .Select(s => new { s.StationId, s.Name, s.StationTypeId }).ToListAsync())
-                    .ToDictionary(s => (long)s.StationId, s => (s.Name, s.StationTypeId ?? 0));
-            }
-
-            if (_structures.Count > 0)
-            {
-                var ids = _structures.ToList();
-                foreach (var s in await db.Structures.AsNoTracking().Where(s => ids.Contains(s.StructureId))
-                             .Select(s => new { s.StructureId, s.Name, s.TypeId }).ToListAsync())
-                    _structureInfo[s.StructureId] = (s.Name, s.TypeId);
-                foreach (var s in await db.EsiStructureNames.AsNoTracking().Where(s => ids.Contains(s.StructureId))
-                             .Select(s => new { s.StructureId, s.Name, s.TypeId }).ToListAsync())
-                    if (!_structureInfo.TryGetValue(s.StructureId, out var have) || have.Name.Length == 0)
-                        _structureInfo[s.StructureId] = (s.Name, have.TypeId > 0 ? have.TypeId : s.TypeId);
-            }
+            var facts = await log.FactsAsync(_entities, _types, _oreVolumes.Keys, _systems, _stations, _structures);
+            foreach (var (id, category) in facts.Categories) _categories[id] = category;
+            // What ESI has just said an entity is, unless it is one of the user's own: those are certain.
+            foreach (var id in _entities.Where(id => !facts.Ours.Contains(id)))
+                if (names.CategoryOf(id) is { } said) _categories[id] = said;
+            _typeNames     = facts.TypeNames;
+            _orePerM3      = facts.OrePerM3;
+            _systemInfo    = facts.Systems;
+            _stationInfo   = facts.Stations;
+            _structureInfo = facts.Structures;
         }
 
         public NotifValueVm Build(Ref x)

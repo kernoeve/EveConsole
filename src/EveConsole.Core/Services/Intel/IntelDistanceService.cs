@@ -196,18 +196,18 @@ public sealed class IntelDistanceService
 
     private async Task EnsureEdgesAsync(CancellationToken ct)
     {
-        if (_gates is not null && DateTimeOffset.UtcNow - _edgesAt < EdgesEvery) return;
+        if (_gates is not null && AppClock.UtcNow - _edgesAt < EdgesEvery) return;
         if (_graph is null || _dbFactory is null) return;
 
         await _edgesGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            if (_gates is not null && DateTimeOffset.UtcNow - _edgesAt < EdgesEvery) return;
+            if (_gates is not null && AppClock.UtcNow - _edgesAt < EdgesEvery) return;
             _gates ??= await _graph.AdjacencyAsync(ct).ConfigureAwait(false);
             _positions ??= await PositionsAsync(ct).ConfigureAwait(false);
 
             var edges = await ReadEdgesAsync(ct).ConfigureAwait(false);
-            _edgesAt = DateTimeOffset.UtcNow;
+            _edgesAt = AppClock.UtcNow;
             if (!Same(edges, _edges))
             {
                 _edges = edges;
@@ -220,7 +220,7 @@ public sealed class IntelDistanceService
         {
             // The walk goes on over whatever was read last; asked again in a minute.
             _errors?.Log(nameof(IntelDistanceService), "reading holes and bridges", ex);
-            _edgesAt = DateTimeOffset.UtcNow;
+            _edgesAt = AppClock.UtcNow;
         }
         finally { _edgesGate.Release(); }
     }

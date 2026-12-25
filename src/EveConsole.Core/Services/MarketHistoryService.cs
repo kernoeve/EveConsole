@@ -95,6 +95,36 @@ public class MarketHistoryService : ReactiveObject
         _timerSettings = timerSettings;
     }
 
+    // ── The regions whose history is kept ───────────────────────────────────────
+
+    public async Task<List<PriceHistoryRegion>> RegionsAsync(CancellationToken ct = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.PriceHistoryRegions.AsNoTracking().ToListAsync(ct).ConfigureAwait(false);
+    }
+
+    /// <summary>The regions, for Settings: The Forge and Domain when there are none, as a new database starts with.</summary>
+    public async Task<List<PriceHistoryRegion>> RegionsOrFirstAsync()
+    {
+        if (await RegionsAsync().ConfigureAwait(false) is { Count: > 0 } regions) return regions;
+        await AddRegionsAsync(new() { RegionId = 10000002, RegionName = "The Forge" },
+                              new() { RegionId = 10000043, RegionName = "Domain" }).ConfigureAwait(false);
+        return await RegionsAsync().ConfigureAwait(false);
+    }
+
+    public async Task AddRegionsAsync(params PriceHistoryRegion[] regions)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync().ConfigureAwait(false);
+        db.PriceHistoryRegions.AddRange(regions);
+        await db.SaveChangesAsync().ConfigureAwait(false);
+    }
+
+    public async Task RemoveRegionAsync(int regionId)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync().ConfigureAwait(false);
+        await db.PriceHistoryRegions.Where(r => r.RegionId == regionId).ExecuteDeleteAsync().ConfigureAwait(false);
+    }
+
     // ── Background sweep loop ───────────────────────────────────────────────────
 
     public void Start()
@@ -241,7 +271,7 @@ public class MarketHistoryService : ReactiveObject
             SetStatus(rw.RegionId, rw.Name, refreshedNow, rw.TypeIds.Count - refreshedNow);
         }
 
-        StatusText = $"Price history: {fetched:N0} fetched — {DateTimeOffset.Now:t}";
+        StatusText = $"Price history: {fetched:N0} fetched — {AppClock.Now:t}";
     }
 
     // Per-region stale queue used to round-robin the sweep.
@@ -261,7 +291,7 @@ public class MarketHistoryService : ReactiveObject
     private static async Task<HashSet<int>> GetFreshTypeIdsAsync(
         AppDbContext db, int regionId, CancellationToken ct)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         var rows = await db.MarketHistoryFetches.AsNoTracking()
             .Where(f => f.RegionId == regionId)
             .Select(f => new { f.TypeId, f.FetchedAt, f.HadData })
@@ -343,7 +373,7 @@ public class MarketHistoryService : ReactiveObject
         var fetch = await db.MarketHistoryFetches.FindAsync([regionId, typeId], ct);
 
         if (fetch is not null &&
-            DateTimeOffset.UtcNow - fetch.FetchedAt < (fetch.HadData ? CacheAge : EmptyCacheAge))
+            AppClock.UtcNow - fetch.FetchedAt < (fetch.HadData ? CacheAge : EmptyCacheAge))
             return false; // already fresh
 
         var (entries, status) = await _esi.GetMarketHistoryAsync(regionId, typeId, ct);
@@ -360,7 +390,7 @@ public class MarketHistoryService : ReactiveObject
                     fetch = new MarketHistoryFetch { RegionId = regionId, TypeId = typeId };
                     db.MarketHistoryFetches.Add(fetch);
                 }
-                fetch.FetchedAt = DateTimeOffset.UtcNow;
+                fetch.FetchedAt = AppClock.UtcNow;
                 fetch.HadData   = false;
                 await db.SaveChangesAsync(ct);
                 return true;
@@ -404,7 +434,7 @@ public class MarketHistoryService : ReactiveObject
             fetch = new MarketHistoryFetch { RegionId = regionId, TypeId = typeId };
             db.MarketHistoryFetches.Add(fetch);
         }
-        fetch.FetchedAt = DateTimeOffset.UtcNow;
+        fetch.FetchedAt = AppClock.UtcNow;
         // Items that returned no history (marketable but untraded here) are re-checked on the
         // longer EmptyCacheAge instead of every 24h, to bound wasted empty fetches.
         fetch.HadData   = entries.Count > 0;
@@ -418,7 +448,7 @@ public class MarketHistoryService : ReactiveObject
     // window — not the 30 most recent rows — matters for illiquid items: an item that trades
     // a couple of times a month would otherwise sum ~30 *trading days* spanning a year and
     // hugely overcount its "30-day" volume.
-    private static string ThirtyDayCutoff() => DateTime.UtcNow.AddDays(-30).ToString("yyyy-MM-dd");
+    private static string ThirtyDayCutoff() => AppClock.UtcDateTime.AddDays(-30).ToString("yyyy-MM-dd");
 
     /// <summary>
     /// ISK value traded over the last 30 calendar days. Reads the background-swept cache.
@@ -454,7 +484,7 @@ public class MarketHistoryService : ReactiveObject
     {
         await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
         var cutoff     = ThirtyDayCutoff();
-        var daysCutoff = DateTime.UtcNow.AddDays(-Math.Max(1, days)).ToString("yyyy-MM-dd");
+        var daysCutoff = AppClock.UtcDateTime.AddDays(-Math.Max(1, days)).ToString("yyyy-MM-dd");
         var from       = string.CompareOrdinal(cutoff, daysCutoff) <= 0 ? cutoff : daysCutoff;   // the earlier of the two
         #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         var recent = await db.MarketTypeHistories

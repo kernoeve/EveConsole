@@ -5,7 +5,6 @@ using EveConsole.Api;
 using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -171,7 +170,8 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly NotificationLog _log;
+    private readonly OwnerDirectory  _owners;
     private readonly AppErrorLogger                  _errorLogger;
     private readonly ContractNameResolver            _names;
     private bool _initialized;
@@ -197,40 +197,16 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
     [
         new(CommsText.SortDateNewest, "\"Timestamp\" DESC, \"NotificationId\" DESC"),
         new(CommsText.SortDateOldest, "\"Timestamp\" ASC, \"NotificationId\" ASC"),
-        new(CommsText.SortTypeAz,       TypeOrderToken + " ASC, \"Timestamp\" DESC, \"NotificationId\" DESC"),
+        new(CommsText.SortTypeAz,       NotificationLog.TypeOrder + " ASC, \"Timestamp\" DESC, \"NotificationId\" DESC"),
     ];
-
-    /// <summary>
-    /// The chosen order as SQL, and <paramref name="ps"/> with the type ranks' parameters added
-    /// after its own. ⚠️ The type names are ESI's text, so they go in as parameters, never into
-    /// the SQL itself.
-    /// </summary>
-    private (string Sql, object[] Parameters) SortSql(object[] ps)
-    {
-        if (!_selectedSort.Sql.Contains(TypeOrderToken, StringComparison.Ordinal)) return (_selectedSort.Sql, ps);
-        if (_typeRanks.Count == 0) return (_selectedSort.Sql.Replace(TypeOrderToken, "\"Type\"", StringComparison.Ordinal), ps);
-
-        var all   = new List<object>(ps);
-        var whens = new System.Text.StringBuilder();
-        foreach (var (type, rank) in _typeRanks)
-        {
-            whens.Append($" WHEN {{{all.Count}}} THEN {rank}");
-            all.Add(type);
-        }
-        var order = $"CASE \"Type\"{whens} ELSE {_typeRankLast} END";
-        return (_selectedSort.Sql.Replace(TypeOrderToken, order, StringComparison.Ordinal), [.. all]);
-    }
 
     /// <summary>
     /// Types in the order of the names they are shown by. Sorting on ESI's identifier would put
     /// "New corporation application" (CorpAppNewMsg) among the C's; this ranks each type by its
     /// place in the type list instead, in SQL, so the sort still runs in the database. Stands in
-    /// for <see cref="TypeOrderToken"/> in the sort; a type first seen after start-up sorts last,
-    /// at <see cref="_typeRankLast"/>.
+    /// for <see cref="NotificationLog.TypeOrder"/> in the sort; a type first seen after start-up sorts last.
     /// </summary>
     private IReadOnlyList<(string Type, int Rank)> _typeRanks = [];
-    private int _typeRankLast;
-    private const string TypeOrderToken = "{type-order}";
     private GridSortOption _selectedSort;
     public GridSortOption SelectedSort
     {
@@ -265,7 +241,7 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private DateTime? _fromDate = DateTime.Today.AddDays(-30);
+    private DateTime? _fromDate = AppClock.LocalToday.AddDays(-30);
     public DateTime? FromDate
     {
         get => _fromDate;
@@ -319,11 +295,12 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
     public ReactiveCommand<Unit, Unit> ClearFiltersCommand { get; }
 
     public NotificationsViewModel(
-        IDbContextFactory<AppDbContext> dbFactory, EsiClient esi, AppErrorLogger errorLogger)
+        NotificationLog log, OwnerDirectory owners, ContractNameResolver names, AppErrorLogger errorLogger)
     {
-        _dbFactory   = dbFactory;
+        _log         = log;
+        _owners      = owners;
         _errorLogger = errorLogger;
-        _names       = new ContractNameResolver(dbFactory, esi, errorLogger);
+        _names       = names;
         _selectedSort = SortOptions[0];
         Pager = new GridPager(ReloadPageAsync);
 
@@ -333,7 +310,7 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
             _selectedCharacter  = Characters.FirstOrDefault(); this.RaisePropertyChanged(nameof(SelectedCharacter));
             _selectedType       = AllTypes;      this.RaisePropertyChanged(nameof(SelectedType));
             _selectedSenderType = "All senders";  this.RaisePropertyChanged(nameof(SelectedSenderType));
-            _fromDate           = DateTime.Today.AddDays(-30); this.RaisePropertyChanged(nameof(FromDate));
+            _fromDate           = AppClock.LocalToday.AddDays(-30); this.RaisePropertyChanged(nameof(FromDate));
             _thruDate           = null; this.RaisePropertyChanged(nameof(ThruDate));
             _showUnreadOnly     = false; this.RaisePropertyChanged(nameof(ShowUnreadOnly));
             ResetAndReload();
@@ -372,15 +349,8 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-#pragma warning disable EF1002, EF1003
-            var (baseWhere, ps) = BuildFilter();
-            var where = baseWhere + (_showUnreadOnly ? " AND \"IsRead\" = FALSE" : "");
-
-            var shown = await db.EsiNotifications   // NOSONAR - the WHERE is BuildFilter's fixed SQL with every chosen value a parameter; id is a long.
-                .FromSqlRaw($"SELECT * FROM \"EsiNotifications\" WHERE {where} AND \"NotificationId\" = {id}", ps)
-                .AsNoTracking().AnyAsync();
-            if (!shown)
+            var position = await _log.PositionAsync(id, Filter(), _selectedSort.Sql, _typeRanks);
+            if (position is null)
             {
                 _selectedCharacter  = Characters.FirstOrDefault(); this.RaisePropertyChanged(nameof(SelectedCharacter));
                 _selectedType       = AllTypes;      this.RaisePropertyChanged(nameof(SelectedType));
@@ -388,22 +358,9 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
                 _fromDate           = null;          this.RaisePropertyChanged(nameof(FromDate));
                 _thruDate           = null;          this.RaisePropertyChanged(nameof(ThruDate));
                 _showUnreadOnly     = false;         this.RaisePropertyChanged(nameof(ShowUnreadOnly));
-                (where, ps) = BuildFilter();
+                position = await _log.PositionAsync(id, Filter(), _selectedSort.Sql, _typeRanks);
             }
-
-            // Where it falls in the current order, counted the way the page query orders —
-            // one row per notification, the same sort — so the page it is counted onto is the
-            // page it is served on.
-            var (sort, sortPs) = SortSql(ps);
-            var position = await db.Database.SqlQueryRaw<long>(
-                    "SELECT x.\"rn\" AS \"Value\" FROM (" +
-                    $"SELECT g.\"NotificationId\", ROW_NUMBER() OVER (ORDER BY {sort}) AS \"rn\" FROM (" +
-                    $"SELECT \"NotificationId\", \"Type\", \"Timestamp\" FROM \"EsiNotifications\" WHERE {where} " +
-                    "GROUP BY \"NotificationId\", \"Type\", \"Timestamp\") g" +
-                    $") x WHERE x.\"NotificationId\" = {id}", sortPs)
-                .ToListAsync();
-#pragma warning restore EF1002, EF1003
-            Pager.SetPage(position.Count > 0 ? (int)((position[0] - 1) / GridPager.PageSize) + 1 : 1);
+            Pager.SetPage(position is { } at ? (int)((at - 1) / GridPager.PageSize) + 1 : 1);
         }
         catch (Exception ex)
         {
@@ -420,9 +377,7 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
     {
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var chars = await db.Characters.OrderBy(c => c.Name)
-                .Select(c => new { c.Id, c.Name }).ToListAsync();
+            var chars = await _owners.CharactersAsync();
             var options = new List<ContractPartyOption> { new(CommsText.AllCharactersLower, null) };
             options.AddRange(chars.Select(c => new ContractPartyOption(c.Name, c.Id)));
             ListSync.Sync(Characters, options, o => o.Id ?? 0);
@@ -437,15 +392,13 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
 
     private async Task InitAsync()
     {
-        _life.OnOwnersChanged(() => _ = LoadCharacterOptionsAsync());
+        _life.OnChanged(DataArea.Owners, () => _ = LoadCharacterOptionsAsync());
         await LoadCharacterOptionsAsync();
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
             // By the name each type is shown under, so the list reads like the grid; types
             // that share a name are one choice.
-            var types = await db.EsiNotifications.Select(n => n.Type).Distinct().ToListAsync();
+            var types = await _log.TypesAsync();
             Types.Clear();
             Types.Add(AllTypes);
             foreach (var g in types.GroupBy(NotificationTitles.For)
@@ -461,8 +414,7 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
                 foreach (var t in option.Types) ranks.Add((t, rank));
                 rank++;
             }
-            _typeRanks    = ranks;
-            _typeRankLast = rank;
+            _typeRanks = ranks;
 
             _initialized = true;
             if (_focusId is not null) await FocusAsync();   // opened on a notification before it was ready
@@ -475,37 +427,11 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private (string Where, object[] Parameters) BuildFilter()
-    {
-        var parts = new List<string> { "1=1" };
-        var ps    = new List<object>();
-
-        if (_selectedCharacter?.Id is long cid)
-        { parts.Add($"\"CharacterId\" = {{{ps.Count}}}"); ps.Add(cid); }
-
-        if (!_selectedType.IsAll)
-        {
-            var marks = new List<string>();
-            foreach (var t in _selectedType.Types) { marks.Add($"{{{ps.Count}}}"); ps.Add(t); }
-            parts.Add($"\"Type\" IN ({string.Join(", ", marks)})");
-        }
-
-        var senderType = _selectedSenderType switch
-        {
-            "Corporation" => "corporation",
-            "Character"   => "character",
-            _             => null,
-        };
-        if (senderType is not null)
-        { parts.Add($"\"SenderType\" = {{{ps.Count}}}"); ps.Add(senderType); }
-
-        if (_fromDate is DateTime fd)
-        { parts.Add($"\"Timestamp\" >= {{{ps.Count}}}"); ps.Add(UtcMidnight(fd)); }
-        if (_thruDate is DateTime td)
-        { parts.Add($"\"Timestamp\" < {{{ps.Count}}}"); ps.Add(UtcMidnight(td.AddDays(1))); }
-
-        return (string.Join(" AND ", parts), ps.ToArray());
-    }
+    private NotificationFilter Filter() => new(
+        _selectedCharacter?.Id, _selectedType.IsAll ? null : _selectedType.Types,
+        _selectedSenderType switch { "Corporation" => "corporation", "Character" => "character", _ => null },
+        _fromDate is { } from ? UtcMidnight(from) : null, _thruDate is { } thru ? UtcMidnight(thru.AddDays(1)) : null,
+        _showUnreadOnly);
 
     // Treats a picked calendar date as UTC midnight. Building a DateTimeOffset with a zero offset
     // directly from a Local-kind DateTime (what the date picker returns) throws, so use components.
@@ -519,58 +445,13 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
         StatusText = CommonText.Loading;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var (baseWhere, ps) = BuildFilter();
-            string where = baseWhere + (_showUnreadOnly ? " AND \"IsRead\" = FALSE" : "");
-
-            // The same notification is delivered to multiple characters; the grid shows one row per
-            // NotificationId, so counts and paging are over DISTINCT NotificationId.
-#pragma warning disable EF1002, EF1003
-            // Unread count = distinct notifications with any unread recipient (ignores the toggle).
-            UnreadCount = await db.EsiNotifications   // NOSONAR - the WHERE is BuildFilter's fixed SQL with every chosen value a parameter.
-                .FromSqlRaw($"SELECT * FROM \"EsiNotifications\" WHERE {baseWhere} AND \"IsRead\" = FALSE", ps)
-                .AsNoTracking().Select(n => n.NotificationId).Distinct().CountAsync();
-
-            Pager.TotalCount = await db.EsiNotifications   // NOSONAR - the WHERE is BuildFilter's fixed SQL with every chosen value a parameter.
-                .FromSqlRaw($"SELECT * FROM \"EsiNotifications\" WHERE {where}", ps)
-                .AsNoTracking().Select(n => n.NotificationId).Distinct().CountAsync();
+            var page = await _log.PageAsync(Filter(), _selectedSort.Sql, _typeRanks, Pager.CurrentPage, GridPager.PageSize);
+            UnreadCount      = page.Unread;
+            Pager.TotalCount = page.Total;
             Pager.ClampToRange();
 
-            // One representative row per NotificationId (shared fields are identical across
-            // recipients); IsRead is MIN so the group reads as unread if any recipient is unread.
-            var (sort, sortPs) = SortSql(ps);
-            var rows = Pager.TotalCount == 0
-                ? new List<CharacterNotification>()
-            // ⚠️ Every selected column is either aggregated or grouped. SQLite allows a
-            // bare column beside a GROUP BY and picks it from an arbitrary row in the group;
-            // PostgreSQL rejects it outright unless the grouping key is the table's primary key,
-            // and NotificationId is not — a notification has one row per recipient.
-            //
-            // Adding them to the key rather than wrapping them in an aggregate is not a
-            // workaround: they are genuinely identical across a notification's rows, because it
-            // is one notification delivered to several characters. Only CharacterId and IsRead
-            // actually vary, and those two are the ones that stay aggregated.
-                : await db.EsiNotifications.FromSqlRaw(   // NOSONAR - BuildFilter and SortSql give fixed SQL with chosen values and type names as parameters; paging is ints.
-                        "SELECT MIN(\"CharacterId\") AS \"CharacterId\", \"NotificationId\", \"Type\", \"SenderId\", " +
-                        "\"SenderType\", \"Timestamp\", " + AppDb.AllTrue("\"IsRead\"") + " AS \"IsRead\", \"Text\" FROM \"EsiNotifications\" " +
-                        $"WHERE {where} " +
-                        "GROUP BY \"NotificationId\", \"Type\", \"SenderId\", \"SenderType\", " +
-                        "\"Timestamp\", \"Text\" " +
-                        $"ORDER BY {sort} " +
-                        $"LIMIT {GridPager.PageSize} OFFSET {Pager.Offset}", sortPs)
-                    .AsNoTracking().ToListAsync();
-
-            // All characters each page notification arrived under (respecting the character/date/etc.
-            // filters, but not the unread toggle — we want every recipient's name).
-            var pageIds = rows.Select(r => r.NotificationId).Distinct().ToList();
-            var recipients = pageIds.Count == 0
-                ? new List<(long NotificationId, long CharacterId)>()
-                : (await db.EsiNotifications.FromSqlRaw(   // NOSONAR - the WHERE is BuildFilter's fixed SQL with chosen values as parameters; the ids are the database's longs.
-                        $"SELECT * FROM \"EsiNotifications\" WHERE {baseWhere} " +
-                        $"AND \"NotificationId\" IN ({string.Join(",", pageIds)})", ps)
-                    .AsNoTracking().Select(n => new { n.NotificationId, n.CharacterId }).ToListAsync())
-                  .Select(x => (x.NotificationId, x.CharacterId)).ToList();
-#pragma warning restore EF1002, EF1003
+            var rows       = page.Rows;
+            var recipients = page.Recipients;
 
             var recipientsByNotif = recipients
                 .GroupBy(x => x.NotificationId)
@@ -612,7 +493,7 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
         if (row is null) { Detail = null; return; }
         try
         {
-            var body = await NotificationBody.BuildAsync(row.Record.Type, row.Record.Text, _names, _dbFactory);
+            var body = await NotificationBody.BuildAsync(row.Record.Type, row.Record.Text, _names, _log);
 
             // The icon sits beside the sender: a structure notification shows the structure,
             // anything else the sender.

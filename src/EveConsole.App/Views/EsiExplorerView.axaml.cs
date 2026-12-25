@@ -8,6 +8,7 @@ using Avalonia.Interactivity;
 using Avalonia.Layout;
 using Avalonia.Platform.Storage;
 using Avalonia.ReactiveUI;
+using EveConsole.Services;
 using EveConsole.ViewModels;
 using ReactiveUI;
 using EveConsole.Localization;

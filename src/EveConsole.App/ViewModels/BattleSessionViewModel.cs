@@ -9,14 +9,12 @@ using Avalonia.Collections;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Battle;
 using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -708,7 +706,7 @@ public sealed class BattleKillVm : ReactiveObject
         _systemName = systemName;
         _teams = teams;
         _none = Brushes.Transparent;
-        ArrivedAt = arrivedLive ? DateTimeOffset.UtcNow : null;
+        ArrivedAt = arrivedLive ? AppClock.UtcNow : null;
         IsNew = arrivedLive;
 
         OpenVictimCommand    = ReactiveCommand.Create(OpenVictim);
@@ -848,7 +846,7 @@ public sealed class BattleSystemRowVm : ReactiveObject
 
     /// <summary>Marks a row whose end leaves room for more kills.</summary>
     public bool CanWatch =>
-        string.IsNullOrWhiteSpace(ToText) || BattleSessionViewModel.ParseTime(ToText) is not { } end || end > DateTimeOffset.UtcNow;
+        string.IsNullOrWhiteSpace(ToText) || BattleSessionViewModel.ParseTime(ToText) is not { } end || end > AppClock.UtcNow;
 
     private string _killsText = "";
     public string KillsText { get => _killsText; private set => this.RaiseAndSetIfChanged(ref _killsText, value); }
@@ -877,21 +875,19 @@ public sealed class BattleSessionViewModel : ReactiveObject
     private readonly BattleReportService _service;
     private readonly Func<IReadOnlyList<long>, Task<Dictionary<long, string>>> _nameLookup;
     private readonly ZkillboardSettings  _zkb;
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly DispatcherTimer _ticker;
     private readonly Func<BattleSessionViewModel, Task> _saved;
 
     public BattleSessionViewModel(BattleReportService service, Func<IReadOnlyList<long>, Task<Dictionary<long, string>>> nameLookup,
-                                  ZkillboardSettings zkb, IDbContextFactory<AppDbContext> dbFactory,
+                                  ZkillboardSettings zkb,
                                   Func<BattleSessionViewModel, Task> saved, Action<BattleSessionViewModel> close)
     {
         _service    = service;
         _nameLookup = nameLookup;
         _zkb        = zkb;
-        _dbFactory  = dbFactory;
         _saved      = saved;
 
-        _fromText = FormatTime(DateTimeOffset.UtcNow.AddHours(-1));
+        _fromText = FormatTime(AppClock.UtcNow.AddHours(-1));
 
         RunCommand      = ReactiveCommand.CreateFromTask(RunAsync);
         ApplyTimesCommand = ReactiveCommand.Create(ApplyTimes);
@@ -1055,7 +1051,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
         SearchResults.Clear();
         if (text.Length < 2) { ShowResults = false; return; }
 
-        var systems = await Task.Run(() => SystemIndexReport.SearchAsync(_dbFactory, text, CancellationToken.None), CancellationToken.None);
+        var systems = await Task.Run(() => _service.SearchSystemsAsync(text, CancellationToken.None), CancellationToken.None);
         var constellations = await Task.Run(() => _service.SearchConstellationsAsync(text, CancellationToken.None), CancellationToken.None);
         if (SearchText.Trim() != text) return;
 
@@ -1114,7 +1110,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
         var anchor = await Task.Run(() => _service.KillAnchorAsync(killMailId, CancellationToken.None), CancellationToken.None);
         if (anchor is not { } a) { SetError(string.Format(BattleText.KillNotHeld, killMailId)); return; }
 
-        var names = await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, [a.SystemId], CancellationToken.None), CancellationToken.None);
+        var names = await Task.Run(() => _service.SystemsAsync([a.SystemId], CancellationToken.None), CancellationToken.None);
         KillText = "";
         FromText = FormatTime(a.Time.AddMinutes(-30));
         ToText   = FormatTime(a.Time.AddMinutes(30));
@@ -1135,7 +1131,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
         this.RaisePropertyChanged(nameof(WatchLive));
         _restored = saved.Definition;
 
-        var names = (await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, [.. saved.Definition.Windows.Select(w => w.SystemId).Distinct()], CancellationToken.None), CancellationToken.None))
+        var names = (await Task.Run(() => _service.SystemsAsync([.. saved.Definition.Windows.Select(w => w.SystemId).Distinct()], CancellationToken.None), CancellationToken.None))
             .ToDictionary(s => s.SystemId);
         foreach (var w in saved.Definition.Windows)
             if (names.TryGetValue(w.SystemId, out var s))
@@ -1147,7 +1143,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
     /// times left showing, since those are only a suggestion to adjust.</summary>
     public async Task LoadSuggestedAsync(IReadOnlyList<BattleWindow> windows)
     {
-        var names = (await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, [.. windows.Select(w => w.SystemId).Distinct()], CancellationToken.None), CancellationToken.None))
+        var names = (await Task.Run(() => _service.SystemsAsync([.. windows.Select(w => w.SystemId).Distinct()], CancellationToken.None), CancellationToken.None))
             .ToDictionary(s => s.SystemId);
         foreach (var w in windows)
             if (names.TryGetValue(w.SystemId, out var s))
@@ -1241,7 +1237,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
         _tooMany = loaded.TooMany;
 
         // The stretches that can still gain kills. The rest of the battle is already written.
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         _windows = windows;
         _watching = [.. windows.Where(w => w.IsOpenAt(now))];
         CanWatchLive = _watching.Count > 0;
@@ -1294,7 +1290,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
 
     private void ResumeLive()
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         _watching = [.. _windows.Where(w => w.IsOpenAt(now))];
         CanWatchLive = _watching.Count > 0;
         if (CanWatchLive && !IsLive) StartLive(_runId);
@@ -1344,7 +1340,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
 
                 // A stretch with an end drops out once that has passed; with none left, the report
                 // has nothing more to wait for.
-                var now = DateTimeOffset.UtcNow;
+                var now = AppClock.UtcNow;
                 var open = _watching.Where(w => w.To is not { } end || end + LateMailGrace > now).ToList();
                 if (open.Count != _watching.Count)
                 {
@@ -1679,7 +1675,7 @@ public sealed class BattleSessionViewModel : ReactiveObject
 
         var missingSystems = snapshot.Kills.Select(k => k.SystemId).Where(id => !_systemNames.ContainsKey(id)).Distinct().ToList();
         if (missingSystems.Count > 0)
-            foreach (var s in await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, missingSystems, CancellationToken.None), CancellationToken.None))
+            foreach (var s in await Task.Run(() => _service.SystemsAsync(missingSystems, CancellationToken.None), CancellationToken.None))
                 _systemNames[s.SystemId] = s.Name;
     }
 
@@ -1741,14 +1737,14 @@ public sealed class BattleSessionViewModel : ReactiveObject
     {
         if (_snapshot?.LastKill is { } last && IsLive)
         {
-            var ago = DateTimeOffset.UtcNow - last;
+            var ago = AppClock.UtcNow - last;
             LastKillText = string.Format(BattleText.LastKillAgo, ago.TotalHours >= 1
                 ? $"{(int)ago.TotalHours}:{ago.Minutes:00}:{ago.Seconds:00}"
                 : $"{(int)ago.TotalMinutes}:{ago.Seconds:00}");
         }
         else LastKillText = "";
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         _fresh.RemoveAll(kill =>
         {
             if (kill.ArrivedAt is { } at && now - at <= NewMarkerFor) return false;

@@ -311,7 +311,7 @@ public class EsiPollingService : ReactiveObject
         foreach (var ch in characters)
             _state.PilotNames[ch.Id] = ch.Name;
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         if (Interlocked.Read(ref _errorLimitBlockedUntilTicks) is var bt and > 0 && now.UtcTicks < bt)
             return;
 
@@ -458,7 +458,7 @@ public class EsiPollingService : ReactiveObject
         // handle's disposal takes it off the in-progress list without an entry in the log.
         if (result.NotSent) return result;
 
-        var callTime = DateTimeOffset.UtcNow;
+        var callTime = AppClock.UtcNow;
         _lastCallTimes[callKey] = callTime;
         RecordExpiry(callKey, result);
         await PersistCallRecordAsync(character.Id, "character", ep.Key, callTime, result.StatusCode,
@@ -479,7 +479,7 @@ public class EsiPollingService : ReactiveObject
     }
 
     private bool ErrorLimited()
-        => Interlocked.Read(ref _errorLimitBlockedUntilTicks) is var bt and > 0 && DateTimeOffset.UtcNow.UtcTicks < bt;
+        => Interlocked.Read(ref _errorLimitBlockedUntilTicks) is var bt and > 0 && AppClock.UtcNow.UtcTicks < bt;
 
     /// <summary>Fires <see cref="CharacterUndocked"/> and <see cref="CharacterMoved"/> once for a
     /// pass that saw the undock or the move — after the pass, so the ship poll that follows the
@@ -526,7 +526,7 @@ public class EsiPollingService : ReactiveObject
             {
                 if (!_esi.ServerOffline && !ErrorLimited())
                 {
-                    var now = DateTimeOffset.UtcNow;
+                    var now = AppClock.UtcNow;
                     if (now - rosterAt >= SessionRosterEvery)
                     {
                         using var scope = _scopeFactory.CreateScope();
@@ -657,7 +657,7 @@ public class EsiPollingService : ReactiveObject
         if (result.StatusCode is 420 or 429)
         {
             var wait = result.RetryAfterSeconds ?? result.ErrorLimitReset ?? 60;
-            _endpointBlocks[endpointKey] = DateTimeOffset.UtcNow.AddSeconds(wait);
+            _endpointBlocks[endpointKey] = AppClock.UtcNow.AddSeconds(wait);
         }
         else
         {
@@ -672,7 +672,7 @@ public class EsiPollingService : ReactiveObject
             if (result.StatusCode is 420 or 429)
             {
                 var waitSecs = result.RetryAfterSeconds ?? result.ErrorLimitReset ?? 60;
-                blockedUntil = DateTimeOffset.UtcNow.AddSeconds(waitSecs);
+                blockedUntil = AppClock.UtcNow.AddSeconds(waitSecs);
             }
 
             _rateLimits[result.RateLimitGroup] = new GroupState(
@@ -687,14 +687,14 @@ public class EsiPollingService : ReactiveObject
             // Error limit exhausted — block for the full reset window plus a small buffer.
             var resetSecs = result.ErrorLimitReset ?? 30;
             Interlocked.Exchange(ref _errorLimitBlockedUntilTicks,
-                DateTimeOffset.UtcNow.AddSeconds(resetSecs + 1).UtcTicks);
+                AppClock.UtcNow.AddSeconds(resetSecs + 1).UtcTicks);
         }
         else if (result.ErrorLimitRemain.HasValue && result.ErrorLimitRemain.Value < 20 &&
                  result.ErrorLimitReset.HasValue)
         {
             // Pre-emptively throttle when approaching the error limit.
             Interlocked.Exchange(ref _errorLimitBlockedUntilTicks,
-                DateTimeOffset.UtcNow.AddSeconds(result.ErrorLimitReset.Value).UtcTicks);
+                AppClock.UtcNow.AddSeconds(result.ErrorLimitReset.Value).UtcTicks);
         }
         else if (result.ErrorLimitRemain.HasValue && result.ErrorLimitRemain.Value > 30)
         {
@@ -746,7 +746,7 @@ public class EsiPollingService : ReactiveObject
 
         if (corps.Count == 0) return;
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         if (Interlocked.Read(ref _errorLimitBlockedUntilTicks) is var bt and > 0 && now.UtcTicks < bt)
             return;
 
@@ -784,7 +784,7 @@ public class EsiPollingService : ReactiveObject
                 continue;
 
             // Re-check global error limit — a parallel task may have tripped it since cycle start.
-            if (Interlocked.Read(ref _errorLimitBlockedUntilTicks) is var bt and > 0 && DateTimeOffset.UtcNow.UtcTicks < bt)
+            if (Interlocked.Read(ref _errorLimitBlockedUntilTicks) is var bt and > 0 && AppClock.UtcNow.UtcTicks < bt)
                 return;
 
             using var scope  = _scopeFactory.CreateScope();
@@ -806,7 +806,7 @@ public class EsiPollingService : ReactiveObject
 
             if (result.NotSent) continue;   // standing down: nothing happened, and the call is still owed
 
-            var callTime = DateTimeOffset.UtcNow;
+            var callTime = AppClock.UtcNow;
             _lastCallTimes[callKey] = callTime;
             RecordExpiry(callKey, result);
             await PersistCallRecordAsync(corp.Id, "corporation", ep.Key, callTime, result.StatusCode,

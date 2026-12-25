@@ -157,10 +157,10 @@ public sealed class PiCondition : IAlarmCondition
         await StaticGate.WaitAsync(ct);
         try
         {
-            if (_static is null || DateTimeOffset.UtcNow - _staticAt > TimeSpan.FromMinutes(10))
+            if (_static is null || AppClock.UtcNow - _staticAt > TimeSpan.FromMinutes(10))
             {
                 _static   = await PiStaticDataLoader.LoadAsync(db, ct);
-                _staticAt = DateTimeOffset.UtcNow;
+                _staticAt = AppClock.UtcNow;
             }
             return _static;
         }

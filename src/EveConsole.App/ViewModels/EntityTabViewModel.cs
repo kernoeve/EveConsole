@@ -413,7 +413,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
 
     // The Contracts and Market tabs' dates: the past twelve months unless changed, kept across
     // entities so a wider range set for one stays for the next.
-    private DateTime? _activityFrom = DateTime.Today.AddMonths(-12);
+    private DateTime? _activityFrom = AppClock.LocalToday.AddMonths(-12);
     private DateTime? _activityThru;
     public DateTime? ActivityFrom
     {
@@ -1055,7 +1055,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
             var seen = await _service.LastSeenAsync(id, ct);
             if (seen is { } s && !ct.IsCancellationRequested)
             {
-                var line = LastSeenLine(s.Row, s.System, DateTimeOffset.UtcNow);
+                var line = LastSeenLine(s.Row, s.System, AppClock.UtcNow);
                 await Dispatcher.UIThread.InvokeAsync(() =>
                 {
                     if (ct.IsCancellationRequested) return;

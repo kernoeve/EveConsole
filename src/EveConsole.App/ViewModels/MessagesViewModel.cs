@@ -421,9 +421,9 @@ public sealed class MessagesTabVm : ReactiveObject
             return;
         }
 
-        if (DateTime.UtcNow - _lastTypingSent < TypingRepeat) return;
+        if (AppClock.UtcDateTime - _lastTypingSent < TypingRepeat) return;
 
-        _lastTypingSent = DateTime.UtcNow;
+        _lastTypingSent = AppClock.UtcDateTime;
         Quietly(_source.SetTypingAsync(Key, true));
     }
 
@@ -461,7 +461,7 @@ public sealed class MessagesViewModel : ReactiveObject
     public const string SoundPref = "messages.alert_sound";
     public const string OpenTabsPref = "messages.open_tabs";
     public const string SelectedTabPref = "messages.selected_tab";
-    public const string ShowListPref = "messages.show_list";
+    public static readonly Setting<bool> ShowListPref = Setting.Bool("messages.show_list", true);
 
     private readonly DirectMessagesService _service;
     private readonly AppPreferencesService _prefs;
@@ -485,7 +485,7 @@ public sealed class MessagesViewModel : ReactiveObject
         _mute = mute;
 
         _soundOn = _prefs.GetBool(SoundPref, true);
-        _showList = _prefs.GetBool(ShowListPref, true);
+        _showList = _prefs.Get(ShowListPref);
 
         ToggleListCommand = ReactiveCommand.Create(() => { ShowList = !ShowList; });
         NewConversationCommand = ReactiveCommand.Create(BeginNewConversation);
@@ -641,7 +641,7 @@ public sealed class MessagesViewModel : ReactiveObject
         set
         {
             this.RaiseAndSetIfChanged(ref _showList, value);
-            _ = _prefs.SetBoolAsync(ShowListPref, value);
+            _ = _prefs.SetAsync(ShowListPref, value);
         }
     }
 

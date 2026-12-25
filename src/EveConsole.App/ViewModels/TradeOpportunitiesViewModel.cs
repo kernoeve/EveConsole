@@ -2,9 +2,7 @@ using System.Collections.ObjectModel;
 using System.Reactive;
 using Avalonia.Collections;
 using EveConsole.Services;
-using Microsoft.Data.Sqlite;
 using ReactiveUI;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
 
@@ -60,7 +58,8 @@ public class TradeRow
 
 public class TradeOpportunitiesViewModel : ReactiveObject
 {
-    private readonly string               _connString;
+    private readonly TradeOpportunitiesService _trades;
+    private readonly MarketGroupLists     _groupLists;
     private readonly MarketHistoryService _historyService;
     private readonly BatchAddService      _batchSvc;
 
@@ -174,39 +173,15 @@ public class TradeOpportunitiesViewModel : ReactiveObject
         // The names are shown once and kept, so they wait for the interface language's first.
         await SdeNames.EnsureLoadedAsync();
 
-        using var conn = AppDb.Connect();
-        await conn.OpenAsync();
-        using var cmd = conn.Command("""SELECT "ExcludedMarketGroupIds" FROM "TradeOpportunitiesSettings" WHERE "Id" = 1""");
-        var raw = (await cmd.ExecuteScalarAsync()) as string ?? "";
-
-        var ids = raw.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
-            .Select(s => int.TryParse(s, out var id) ? id : (int?)null)
-            .Where(id => id.HasValue)
-            .Select(id => id!.Value)
-            .ToList();
-        if (ids.Count == 0) return;
-
-        using var nameCmd = conn.Command($"""SELECT "MarketGroupId", "Name" FROM "SdeMarketGroups" WHERE "MarketGroupId" IN ({string.Join(",", ids)})""");
-        var names = new Dictionary<int, string>();
-        using (var reader = await nameCmd.ExecuteReaderAsync())
-            while (await reader.ReadAsync())
-                names[reader.GetInt32(0)] = reader.GetString(1);
+        var groups = await _groupLists.ReadAsync(MarketGroupList.TradeExcluded);
+        if (groups.Count == 0) return;
 
         ExcludedMarketGroups.Clear();
-        foreach (var id in ids)
-            if (names.TryGetValue(id, out var name))
-                ExcludedMarketGroups.Add(new ExcludedMarketGroupVm(id, SdeNames.MarketGroup(id, name)));
+        foreach (var (id, name) in groups) ExcludedMarketGroups.Add(new ExcludedMarketGroupVm(id, SdeNames.MarketGroup(id, name)));
     }
 
-    private async Task SaveExcludedGroupsAsync()
-    {
-        var csv = string.Join(",", ExcludedMarketGroups.Select(g => g.MarketGroupId));
-        using var conn = AppDb.Connect();
-        await conn.OpenAsync();
-        using var cmd = conn.Command("""UPDATE "TradeOpportunitiesSettings" SET "ExcludedMarketGroupIds" = @ids WHERE "Id" = 1""");
-        cmd.AddWithValue("@ids", csv);
-        await cmd.ExecuteNonQueryAsync();
-    }
+    private Task SaveExcludedGroupsAsync() =>
+        _groupLists.SaveAsync(MarketGroupList.TradeExcluded, ExcludedMarketGroups.Select(g => g.MarketGroupId));
 
     private async Task<HashSet<int>> GetExcludedGroupIdsRecursiveAsync()
     {
@@ -263,9 +238,10 @@ public class TradeOpportunitiesViewModel : ReactiveObject
 
     // ── Construction ──────────────────────────────────────────────────────────
 
-    public TradeOpportunitiesViewModel(string connString, MarketHistoryService historyService, BatchAddService batchSvc)
+    public TradeOpportunitiesViewModel(TradeOpportunitiesService trades, MarketGroupLists groupLists, MarketHistoryService historyService, BatchAddService batchSvc)
     {
-        _connString     = connString;
+        _trades         = trades;
+        _groupLists     = groupLists;
         _historyService = historyService;
         _batchSvc       = batchSvc;
         _selectedMode   = ModeOptions[0];
@@ -290,21 +266,10 @@ public class TradeOpportunitiesViewModel : ReactiveObject
         // Sorted by the names shown, so they are waited for first (at once in English).
         await SdeNames.EnsureLoadedAsync();
 
-        using var conn = AppDb.Connect();
-        await conn.OpenAsync();
-
-        using var cmd = conn.Command(StationsSql);
-
         // A location with no name is named here, not in the SQL, so the words can be translated;
         // and sorted here, so it sorts by the words shown.
-        var found = new List<StationOption>();
-        using var reader = await cmd.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
-        {
-            var id = reader.GetInt64(0);
-            found.Add(new StationOption(id,
-                reader.IsDBNull(1) ? string.Format(MarketText.StationUnknown, id) : reader.GetString(1)));
-        }
+        var found = (await _trades.StationsAsync())
+            .Select(s => new StationOption(s.LocationId, s.Name ?? string.Format(MarketText.StationUnknown, s.LocationId))).ToList();
         Stations.Clear();
         foreach (var s in found.OrderBy(s => s.DisplayName, StringComparer.CurrentCultureIgnoreCase)) Stations.Add(s);
     }
@@ -388,13 +353,14 @@ public class TradeOpportunitiesViewModel : ReactiveObject
 
         try
         {
-            var candidates = await FetchCandidatesAsync(
-                SourceStation.LocationId, DestinationStation.LocationId);
+            var candidates = await _trades.CandidatesAsync(
+                SourceStation.LocationId, DestinationStation.LocationId, SelectedMode.Kind == TradeMode.UndercutSellOrder,
+                await GetExcludedGroupIdsRecursiveAsync());
 
             bool needsVolume  = minIskVol.HasValue || minUnitVol.HasValue;
             // Always looked up: the 30-day destination columns show it whether or not a volume
             // filter is set. Without it the columns read 0, and only a filter makes that an error.
-            int? destRegionId = await GetRegionIdAsync(DestinationStation.LocationId);
+            int? destRegionId = await _trades.RegionOfAsync(DestinationStation.LocationId);
 
             if (needsVolume && !destRegionId.HasValue)
             {
@@ -437,46 +403,8 @@ public class TradeOpportunitiesViewModel : ReactiveObject
 
     // ── Core algorithm ────────────────────────────────────────────────────────
 
-    private record Candidate(
-        int TypeId, string TypeName,
-        double BestSell, double DestPrice,
-        double ProfitPerUnit, double M3PerUnit, double ProfitPerM3,
-        long MaxQty);
-
-    private async Task<List<Candidate>> FetchCandidatesAsync(long sourceId, long destId)
-    {
-        var excludedGroupIds = await GetExcludedGroupIdsRecursiveAsync();
-        var exclusionClause  = excludedGroupIds.Count > 0
-            ? $"""AND (t."MarketGroupId" IS NULL OR t."MarketGroupId" NOT IN ({string.Join(",", excludedGroupIds)})) """
-            : "";
-
-        using var conn = AppDb.Connect();
-        await conn.OpenAsync();
-
-        using var cmd = conn.Command((SelectedMode.Kind == TradeMode.UndercutSellOrder
-            ? UndercutSql : CandidateSql).Replace("/*EXCLUSION*/", exclusionClause));
-        cmd.AddWithValue("@sourceId", sourceId);
-        cmd.AddWithValue("@destId",   destId);
-
-        var list = new List<Candidate>();
-        using var reader = await cmd.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
-        {
-            list.Add(new Candidate(
-                reader.GetInt32(0),
-                reader.GetString(1),
-                reader.GetDouble(2),
-                reader.GetDouble(3),
-                reader.GetDouble(4),
-                reader.GetDouble(5),
-                reader.GetDouble(6),
-                reader.GetInt64(7)));
-        }
-        return list;
-    }
-
     private async Task<List<TradeRow>> BuildShoppingListAsync(
-        List<Candidate> candidates, double? cargoM3, double? iskCap,
+        List<TradeCandidate> candidates, double? cargoM3, double? iskCap,
         int? destRegionId, double? minIskVol30d, double? minUnitVol30d, int? capDays = 30)
     {
         var result    = new List<TradeRow>();
@@ -543,148 +471,4 @@ public class TradeOpportunitiesViewModel : ReactiveObject
 
         return result;
     }
-
-    private async Task<int?> GetRegionIdAsync(long locationId)
-    {
-        using var conn = AppDb.Connect();
-        await conn.OpenAsync();
-
-        using var cmd = conn.CreateCommand();
-
-        // NPC station: resolve via the station's solar system. SdeStations.RegionId is
-        // populated now (by the importer, and by a startup repair for databases imported
-        // before that fix), but the join is kept deliberately — it is correct whatever
-        // state the column is in.
-        cmd.CommandText = AppDb.CaseInsensitiveLike("""
-            SELECT ss."RegionId"
-            FROM "SdeStations"     s
-            JOIN "SdeSolarSystems" ss ON ss."SolarSystemId" = s."SolarSystemId"
-            WHERE s."StationId" = @id AND s."SolarSystemId" != 0
-            """);
-        cmd.AddWithValue("@id", (int)Math.Min(locationId, int.MaxValue));
-        var region = ToRegionId(await cmd.ExecuteScalarAsync());
-        if (region.HasValue) return region;
-
-        // Player structure path 1: resolved name record already has SolarSystemId
-        cmd.CommandText = AppDb.CaseInsensitiveLike("""
-            SELECT ss."RegionId"
-            FROM "EsiStructureNames" sn
-            JOIN "SdeSolarSystems"   ss ON ss."SolarSystemId" = sn."SolarSystemId"
-            WHERE sn."StructureId" = @sid AND sn."SolarSystemId" != 0
-            """);
-        cmd.Parameters.Clear();
-        cmd.AddWithValue("@sid", locationId);
-        region = ToRegionId(await cmd.ExecuteScalarAsync());
-        if (region.HasValue) return region;
-
-        // Player structure path 2: derive from any cached order at that location
-        cmd.CommandText = AppDb.CaseInsensitiveLike("""
-            SELECT ss."RegionId"
-            FROM "MarketRawOrders" o
-            JOIN "SdeSolarSystems" ss ON ss."SolarSystemId" = o."SystemId"
-            WHERE o."LocationId" = @lid AND o."SystemId" != 0
-            LIMIT 1
-            """);
-        cmd.Parameters.Clear();
-        cmd.AddWithValue("@lid", locationId);
-        region = ToRegionId(await cmd.ExecuteScalarAsync());
-        if (region.HasValue) return region;
-
-        return null;
-    }
-
-    // Treats NULL/DBNull and a 0 region id as "unresolved" so callers fall through.
-    private static int? ToRegionId(object? scalar)
-    {
-        if (scalar is null or DBNull) return null;
-        var id = Convert.ToInt32(scalar);
-        return id != 0 ? id : null;
-    }
-
-    // ── Formatting ────────────────────────────────────────────────────────────
-
-    // ── SQL ───────────────────────────────────────────────────────────────────
-
-    private const string StationsSql = """
-        SELECT o."LocationId",
-               COALESCE(s."Name", sn."Name") AS "StationName"
-        FROM (
-            SELECT DISTINCT "LocationId" FROM "MarketRawOrders"
-        ) o
-        LEFT JOIN "SdeStations"       s  ON s."StationId"   = CAST(o."LocationId" AS BIGINT)
-        LEFT JOIN "EsiStructureNames" sn ON sn."StructureId" = o."LocationId"
-        """;
-
-    // ⚠️ A property, not a const: it interpolates the engine-correct scalar-min function.
-    private static string CandidateSql => $$"""
-        WITH src AS (
-            SELECT "TypeId",
-                   MIN("Price")        AS BestSell,
-                   SUM("VolumeRemain") AS AvailSell
-            FROM "MarketRawOrders"
-            WHERE "LocationId" = @sourceId AND "IsBuyOrder" = FALSE
-            GROUP BY "TypeId"
-        ),
-        dst AS (
-            -- Only count buy-order volume where that individual order's price
-            -- exceeds the source sell price — avoids mixing in junk 1-ISK orders.
-            SELECT d."TypeId",
-                   MAX(d."Price")        AS BestBuy,
-                   SUM(d."VolumeRemain") AS AvailBuy
-            FROM "MarketRawOrders" d
-            JOIN src s ON s."TypeId" = d."TypeId"
-                       AND d."Price" > s.BestSell
-            WHERE d."LocationId" = @destId AND d."IsBuyOrder" = TRUE
-            GROUP BY d."TypeId"
-        )
-        SELECT
-            s."TypeId",
-            t."Name",
-            CAST(s.BestSell AS DOUBLE PRECISION)                                 AS BestSell,
-            CAST(d.BestBuy  AS DOUBLE PRECISION)                                 AS BestBuy,
-            CAST(d.BestBuy - s.BestSell AS DOUBLE PRECISION)                     AS ProfitPerUnit,
-            CAST(t."Volume" AS DOUBLE PRECISION)                                 AS M3PerUnit,
-            CAST((d.BestBuy - s.BestSell) / t."Volume" AS DOUBLE PRECISION)     AS ProfitPerM3,
-            {{AppDb.LeastFn}}(s.AvailSell, d.AvailBuy)                             AS MaxQty
-        FROM src s
-        JOIN dst d ON d."TypeId" = s."TypeId"
-        JOIN "SdeTypes" t ON t."TypeId" = s."TypeId"
-        WHERE t."Volume" > 0
-        /*EXCLUSION*/
-        ORDER BY ProfitPerM3 DESC
-        """;
-
-    private const string UndercutSql = """
-        WITH src AS (
-            SELECT "TypeId",
-                   MIN("Price")        AS BestSell,
-                   SUM("VolumeRemain") AS AvailSell
-            FROM "MarketRawOrders"
-            WHERE "LocationId" = @sourceId AND "IsBuyOrder" = FALSE
-            GROUP BY "TypeId"
-        ),
-        dst AS (
-            SELECT "TypeId",
-                   MIN("Price") AS DestSell
-            FROM "MarketRawOrders"
-            WHERE "LocationId" = @destId AND "IsBuyOrder" = FALSE
-            GROUP BY "TypeId"
-        )
-        SELECT
-            s."TypeId",
-            t."Name",
-            CAST(s.BestSell  AS DOUBLE PRECISION)                                AS BestSell,
-            CAST(d.DestSell  AS DOUBLE PRECISION)                                AS DestSell,
-            CAST(d.DestSell - s.BestSell AS DOUBLE PRECISION)                    AS ProfitPerUnit,
-            CAST(t."Volume"  AS DOUBLE PRECISION)                                AS M3PerUnit,
-            CAST((d.DestSell - s.BestSell) / t."Volume" AS DOUBLE PRECISION)    AS ProfitPerM3,
-            s.AvailSell                                              AS MaxQty
-        FROM src s
-        JOIN dst d ON d."TypeId" = s."TypeId"
-        JOIN "SdeTypes" t ON t."TypeId" = s."TypeId"
-        WHERE d.DestSell > s.BestSell
-          AND t."Volume" > 0
-        /*EXCLUSION*/
-        ORDER BY ProfitPerM3 DESC
-        """;
 }

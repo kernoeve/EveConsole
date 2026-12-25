@@ -9,7 +9,6 @@ using Avalonia.Media;
 using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -791,7 +790,7 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
 
     private readonly InvLevelService              _svc;
     private readonly InvLevelCollectionTransfer   _transfer;
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly GameData _gameData;
     private readonly BatchAddService?             _batchSvc;
     private readonly ProductionCalculatorService? _prodCalc;
     private readonly FittingsService?             _fittings;
@@ -897,7 +896,7 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
                 ? string.Format(AssetsText.StatusImportedSkipped, r.CollectionName, groups, items,
                       Plurals.Format(rm, nameof(AssetsText.ImportSkippedItemsOther), r.UnknownTypes))
                 : string.Format(AssetsText.StatusImported, r.CollectionName, groups, items);
-            await NotifyGroupsChangedAsync();
+            DataChanges.Announce(DataArea.InventoryLevels);
         }
         catch (Exception ex)
         {
@@ -916,7 +915,8 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
     /// constructor, so it silently arrived null and the saved expansion state never loaded or
     /// saved. Sitting among the required parameters, that cannot happen again.</param>
     public InvLevelViewModel(InvLevelService svc,
-        IDbContextFactory<AppDbContext>   dbFactory,
+        GameData                          gameData,
+        InvLevelCollectionTransfer        transfer,
         AppPreferencesService              prefs,
         BatchAddService?             batchSvc      = null,
         ProductionCalculatorService? prodCalc      = null,
@@ -924,9 +924,9 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
         ObservableCollection<Character>?   characters   = null)
     {
         _svc          = svc;
-        _dbFactory    = dbFactory;
+        _gameData     = gameData;
         _prefs        = prefs;
-        _transfer     = new InvLevelCollectionTransfer(dbFactory);
+        _transfer     = transfer;
         _batchSvc     = batchSvc;
         _prodCalc     = prodCalc;
         _fittings     = fittings;
@@ -1044,7 +1044,7 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
             await RefreshGroupAsync(groupRow);
             updated += groupRow.AllItems.Count;
         }
-        StatusText = Plurals.Format(AssetsText.ResourceManager, nameof(AssetsText.StatusItemsUpdatedOther), updated, DateTime.Now);
+        StatusText = Plurals.Format(AssetsText.ResourceManager, nameof(AssetsText.StatusItemsUpdatedOther), updated, AppClock.LocalDateTime);
     }
 
     private async Task RefreshGroupAsync(InvGroupRow groupRow)
@@ -1093,7 +1093,7 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
             InvItemRow  i => i.GroupId,
             _             => groupOptions.Count > 0 ? groupOptions[0].GroupId : 0
         };
-        return new FitSelectorViewModel(_fittings!, _dbFactory, _characters!, groupOptions, preselectedId);
+        return new FitSelectorViewModel(_fittings!, _gameData, _characters!, groupOptions, preselectedId);
     }
 
     private async Task AddFromFitInvokeAsync()
@@ -1313,7 +1313,7 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
 
         RebuildGridRows();
         StatusText = string.Format(AssetsText.StatusGroupAdded, g.Name);
-        await NotifyGroupsChangedAsync();
+        DataChanges.Announce(DataArea.InventoryLevels);
     }
 
     private async Task EditGroupAsync(InvGroupRow row)
@@ -1340,7 +1340,7 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
 
         RebuildGridRows();
         await RefreshGroupAsync(row);
-        await NotifyGroupsChangedAsync();
+        DataChanges.Announce(DataArea.InventoryLevels);
     }
 
     private async Task DeleteGroupAsync(InvGroupRow row)
@@ -1358,20 +1358,8 @@ public class InvLevelViewModel : ReactiveObject, IPeriodicRefresh, IDisposable
         _allGroups.Remove(row);
         RebuildGridRows();
         StatusText = string.Format(AssetsText.StatusGroupDeleted, row.GroupName);
-        await NotifyGroupsChangedAsync();
+        DataChanges.Announce(DataArea.InventoryLevels);
     }
-
-    /// <summary>
-    /// Tells anything that offers these groups for selection that the list has moved on.
-    ///
-    /// <para>The Worklist's rule and station-level tabs load their group dropdown once. Without
-    /// this, a group added here is missing from them until the app restarts, and one renamed here
-    /// still shows its old name — so a rule appears to point at a group that no longer exists.</para>
-    /// </summary>
-    public Func<Task>? GroupsChanged { get; set; }
-
-    private Task NotifyGroupsChangedAsync() =>
-        GroupsChanged is null ? Task.CompletedTask : GroupsChanged();
 
     // ── Item CRUD ─────────────────────────────────────────────────────────────
 

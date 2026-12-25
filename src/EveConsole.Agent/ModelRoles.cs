@@ -83,7 +83,7 @@ public sealed class ModelRoles : IDisposable
     private Task? _watcher;
 
     /// <summary>Tests replace the clock; everything else uses the real one.</summary>
-    internal Func<DateTimeOffset> Clock { get; set; } = () => DateTimeOffset.UtcNow;
+    internal Func<DateTimeOffset> Clock { get; set; } = () => AppClock.UtcNow;
 
     /// <summary>Where the one real word before a return is costed, like any other call to a model.</summary>
     public AgentTelemetryService? Telemetry { get; set; }

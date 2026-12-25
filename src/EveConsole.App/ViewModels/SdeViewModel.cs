@@ -1,8 +1,6 @@
 using System.Reactive;
 using System.Reactive.Linq;
-using EveConsole.Data;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -14,32 +12,7 @@ public class SdeViewModel : ReactiveObject
 {
     private readonly SdeImportService  _sde;
     private readonly HoboImportService _hobo;
-    /// <summary>
-    /// ⚠️ Long-lived: created once for the window and never replaced, so its change tracker
-    /// outlives every import. Read through <c>AsNoTracking()</c> only.
-    ///
-    /// <para>FindAsync answers from the tracker BEFORE it touches the database, so the first read
-    /// of SdeBuildInfos pinned the values this screen showed for the life of the process. An
-    /// import writes through its own scope and context, which this one never hears about — so the
-    /// loaded build and Hoboleaks revision went on reporting whatever was true at startup, and
-    /// only a restart appeared to fix it.</para>
-    /// </summary>
-    private readonly AppDbContext      _db;
-
-    // ⚠️ One context, several callers: the constructor fires InitializeAsync, MainWindow asks
-    // IsSdeImportedAsync at the same moment, and the hourly re-check runs whenever it runs. A
-    // DbContext allows one operation at a time, and two of these landing together is "A second
-    // operation was started on this context instance" in the Latest line — which is what a
-    // fresh install showed, where nothing takes long enough to keep them apart. Every read
-    // goes through this gate.
-    private readonly SemaphoreSlim _dbGate = new(1, 1);
-
-    private async Task<T> ReadAsync<T>(Func<AppDbContext, Task<T>> query)
-    {
-        await _dbGate.WaitAsync(CancellationToken.None);
-        try { return await query(_db); }
-        finally { _dbGate.Release(); }
-    }
+    private readonly GameDataBuilds    _builds;
 
     // ── SDE state ─────────────────────────────────────────────────────────
     private string _statusText      = SettingsText.SdeNotLoaded;
@@ -212,14 +185,14 @@ public class SdeViewModel : ReactiveObject
     private readonly AppPreferencesService _prefs;
     private readonly AppErrorLogger        _errors;
 
-    public SdeViewModel(SdeImportService sde, HoboImportService hobo, AppDbContext db, AppPreferencesService prefs, AppErrorLogger errors)
+    public SdeViewModel(SdeImportService sde, HoboImportService hobo, GameDataBuilds builds, AppPreferencesService prefs, AppErrorLogger errors)
     {
         _prefs     = prefs;
         _errors    = errors;
         _autoApply = prefs.GetBool(SdeAutoUpdateService.PrefKey);
         _sde  = sde;
         _hobo = hobo;
-        _db   = db;
+        _builds = builds;
 
         var canRunSde  = this.WhenAnyValue(x => x.IsUpdating, busy => !busy);
         var canRunHobo = this.WhenAnyValue(x => x.HoboIsBusy, busy => !busy);
@@ -318,7 +291,7 @@ public class SdeViewModel : ReactiveObject
 
             HoboLatest = string.Format(SettingsText.SdeHoboRevision, meta.Revision);
 
-            var stored = await ReadAsync(db => db.HoboBuildInfos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1, CancellationToken.None));
+            var stored = await _builds.HoboleaksAsync();
             HoboUpdateAvailable = stored is null
                 || (stored.Revision > 0 && stored.Revision != meta.Revision);
         }
@@ -332,7 +305,7 @@ public class SdeViewModel : ReactiveObject
 
     private async Task LoadStoredBuildAsync()
     {
-        var info = await ReadAsync(db => db.SdeBuildInfos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1, CancellationToken.None));
+        var info = await _builds.SdeAsync();
         LoadedBuild = info is null
             ? SettingsText.SdeNotImported
             : FormatBuild(info.BuildNumber, info.ReleaseDate);
@@ -346,7 +319,7 @@ public class SdeViewModel : ReactiveObject
 
     private async Task LoadHoboInfoAsync()
     {
-        var info = await ReadAsync(db => db.HoboBuildInfos.AsNoTracking().FirstOrDefaultAsync(x => x.Id == 1, CancellationToken.None));
+        var info = await _builds.HoboleaksAsync();
 
         // ⚠️ Revision 0 means "imported before the app recorded one", not "revision zero". Saying
         // that is better than printing a number nobody wrote.
@@ -364,7 +337,7 @@ public class SdeViewModel : ReactiveObject
 
     // True once the SDE has been imported at least once.
     public async Task<bool> IsSdeImportedAsync()
-        => await ReadAsync(db => db.SdeBuildInfos.AsNoTracking().AnyAsync(x => x.Id == 1, CancellationToken.None));
+        => await _builds.SdeAsync() is not null;
 
     // Runs the SDE import followed by the Hoboleaks import, back to back. Used to
     // populate game data automatically the first time the application is launched.

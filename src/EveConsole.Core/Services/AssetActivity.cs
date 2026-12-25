@@ -151,7 +151,7 @@ public sealed class AssetActivity(
     /// <param name="asOf">ESI's Last-Modified for the copy; the poll time when it sent none.</param>
     public async Task TakePollAsync(AppDbContext db, long ownerId, string ownerType, DateTimeOffset asOf, CancellationToken ct)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         if (asOf > now) asOf = now;
         await LockOwnerAsync(db, ownerId, ct);
 
@@ -218,7 +218,7 @@ public sealed class AssetActivity(
     /// </summary>
     public static async Task RecordBlueprintsAsync(AppDbContext db, long ownerId, string ownerType, DateTimeOffset? lastModified, CancellationToken ct)
     {
-        var now  = DateTimeOffset.UtcNow;
+        var now  = AppClock.UtcNow;
         var asOf = lastModified is { } at && at < now ? at : now;
         var snap = await db.AssetSnapshots.FirstOrDefaultAsync(
             s => s.OwnerId == ownerId && s.OwnerType == ownerType && s.Kind == "blueprints", ct);
@@ -239,7 +239,7 @@ public sealed class AssetActivity(
     public static async Task SeeOrdersAsync(AppDbContext db, long ownerId, string ownerType,
         IReadOnlyCollection<long> orderIds, DateTimeOffset? lastModified, CancellationToken ct)
     {
-        var now  = DateTimeOffset.UtcNow;
+        var now  = AppClock.UtcNow;
         var seen = lastModified is { } at && at < now ? at : now;
 
         var first = await db.AssetSnapshots.FirstOrDefaultAsync(
@@ -349,7 +349,7 @@ public sealed class AssetActivity(
                 await db.Database.ExecuteSqlRawAsync(
                     $$"""INSERT INTO "EsiAssetsPolled" ({{Columns}}) SELECT {{Columns}} FROM "EsiAssets" WHERE "OwnerId" = {0} AND "OwnerType" = {1}""",
                     [owner, type], ct);
-                var at = polled.TryGetValue(owner, out var c) ? c.At : DateTimeOffset.UtcNow;
+                var at = polled.TryGetValue(owner, out var c) ? c.At : AppClock.UtcNow;
                 db.AssetSnapshots.Add(new AssetSnapshot
                 {
                     OwnerId = owner, OwnerType = type, Kind = "assets", AsOf = at, PolledAt = at, AppliedKey = "",

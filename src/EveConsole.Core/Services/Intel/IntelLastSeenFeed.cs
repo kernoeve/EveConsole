@@ -101,7 +101,7 @@ public sealed class IntelLastSeenFeed(
         if (kills.Count == 0) return 0;
         try
         {
-            var since = DateTimeOffset.UtcNow - KillHistory;
+            var since = AppClock.UtcNow - KillHistory;
             var fed = live ? kills.ToList() : kills.Where(k => k.At >= since).ToList();
             if (fed.Count == 0) return 0;
 
@@ -228,7 +228,7 @@ public sealed class IntelLastSeenFeed(
     private static async Task<int> SeedKillsAsync(AppDbContext db, CancellationToken ct)
     {
         // ⚠️ Raw SQL for the date: a DateTimeOffset in a LINQ Where does not translate on SQLite.
-        var since = DateTimeOffset.UtcNow - KillHistory;
+        var since = AppClock.UtcNow - KillHistory;
         var ids = await db.Database
             .SqlQueryRaw<int>("""SELECT "KillMailId" AS "Value" FROM "KillMailDetails" WHERE "KillMailTime" >= {0}""", since)
             .ToListAsync(ct);

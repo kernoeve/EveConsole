@@ -1,16 +1,13 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
-using System.Linq.Expressions;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Text.Json;
 using System.Text.Json.Nodes;
 using Avalonia.Threading;
 using EveConsole.Alarms;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -364,22 +361,6 @@ public sealed partial class AlarmFieldVm : ReactiveObject
     public double MinHeight => IsMultiline ? 96 : 0;
 }
 
-/// <summary>
-/// A name as the alarm stores it, the English the checks match on, and as the screen shows it, in
-/// the interface language: a type-ahead suggestion, and each entry of a list of names.
-///
-/// <para>⚠️ The box takes <see cref="ToString"/> — the English — when one is picked, so the saved
-/// config keeps the name the checks match on, whatever language the list was read in.</para>
-/// </summary>
-/// <param name="Region">A system's region, shown to its right in the list; "" for anything else.</param>
-public sealed record AlarmNameSuggestion(string English, string Shown, string Region = "")
-{
-    /// <summary>The English, beside the shown name, when the two differ.</summary>
-    public bool IsTranslated => !string.Equals(English, Shown, StringComparison.Ordinal);
-
-    public override string ToString() => English;
-}
-
 /// <summary>One action attached to the alarm being edited.</summary>
 public sealed class AlarmActionVm : ReactiveObject
 {
@@ -654,9 +635,10 @@ public sealed class AlarmAlertVm : ReactiveObject
 
 public sealed class AlarmsViewModel : ReactiveObject, IDisposable
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly AlarmService                    _service;
-    private readonly AlarmSoundService               _sounds;
+    private readonly AlarmStore        _store;
+    private readonly AlarmNames        _names;
+    private readonly AlarmService      _service;
+    private readonly AlarmSoundService _sounds;
 
     // ── Muting this machine ───────────────────────────────────────────────────
 
@@ -672,17 +654,19 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     public void ToggleMute() => _mute.Toggle();
 
     public AlarmsViewModel(
-        IDbContextFactory<AppDbContext> dbFactory,
-        AlarmService                    service,
-        AlarmSoundService               sounds,
-        AlarmMuteState                  mute)
+        AlarmStore        store,
+        AlarmNames        names,
+        AlarmService      service,
+        AlarmSoundService sounds,
+        AlarmMuteState    mute)
     {
         _mute = mute;
         mute.Changed += OnMuteChanged;
 
-        _dbFactory = dbFactory;
-        _service   = service;
-        _sounds    = sounds;
+        _store   = store;
+        _names   = names;
+        _service = service;
+        _sounds  = sounds;
 
         Conditions = service.Registry.All.Select(c => new AlarmConditionChoice(c)).ToList();
         foreach (var s in sounds.List()) SoundCatalog.Add(s);
@@ -928,21 +912,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     public async Task LoadAsync()
     {
         // SQLite has no real async I/O — awaiting it on the UI thread still blocks the UI.
-        var (rows, events, alerts) = await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var alarms = await db.Alarms.AsNoTracking().OrderBy(a => a.Name).ToListAsync();
-
-            var evts = await db.AlarmEvents.AsNoTracking()
-                .OrderByDescending(e => e.Id).Take(200).ToListAsync();
-
-            var alts = await db.AlarmAlerts.AsNoTracking()
-                .Where(a => !a.Dismissed)
-                .OrderByDescending(a => a.Id).Take(200).ToListAsync();
-
-            return (alarms, evts, alts);
-        });
+        var (rows, events, alerts) = await Task.Run(() => _store.LoadAsync());
 
         var byId = rows.ToDictionary(a => a.Id);
 
@@ -1001,14 +971,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
 
     private async Task DismissAlertAsync(long id)
     {
-        await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            await db.Database.ExecuteSqlRawAsync(
-                """UPDATE "AlarmAlerts" SET "Dismissed" = TRUE, "DismissedAt" = {0} WHERE "Id" = {1}""",
-                DateTimeOffset.UtcNow.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture) + "+00:00",
-                id);
-        });
+        await Task.Run(() => _store.DismissAlertAsync(id));
 
         if (Alerts.FirstOrDefault(a => a.Id == id) is { } row) Alerts.Remove(row);
         HasAlerts  = Alerts.Count > 0;
@@ -1040,14 +1003,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
 
     private async Task LoadEditorAsync(long id)
     {
-        var (alarm, actions) = await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var a  = await db.Alarms.AsNoTracking().FirstOrDefaultAsync(x => x.Id == id);
-            var ac = await db.AlarmActions.AsNoTracking()
-                .Where(x => x.AlarmId == id).OrderBy(x => x.Ordinal).ToListAsync();
-            return (a, ac);
-        });
+        var (alarm, actions) = await Task.Run(() => _store.FindAsync(id));
 
         if (alarm is null) return;
 
@@ -1214,12 +1170,12 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
             {
                 field.HasZone    = declaresZone;
                 field.UseEveTime = true;
-                var soon = DateTimeOffset.UtcNow.AddMinutes(5);
+                var soon = AppClock.UtcNow.AddMinutes(5);
                 field.Date = soon.Date;
                 field.Time = soon.TimeOfDay;
             }
 
-            if (kind == "item") (field.Populator, field.Resolver) = (SearchItemNamesAsync, ResolveItemAsync);
+            if (kind == "item") (field.Populator, field.Resolver) = (Offer(_names.ItemsAsync), Resolve(_names.ItemAsync));
 
             // A list's type-ahead and its gatekeeper come from the format: the same source
             // that suggests a name says whether a typed one is real, and what it is in English.
@@ -1227,12 +1183,12 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
             {
                 (field.Populator, field.Resolver) = format switch
                 {
-                    "place-name"     => (SearchPlaceNamesAsync, ResolvePlaceAsync),
-                    "system-name"    => (SearchSystemNamesAsync, ResolveSystemAsync),
-                    "character-name" => (SearchCharacterNamesAsync, ResolveCharacterAsync),
-                    "ship-name"  => (SearchShipNamesAsync,  ResolveShipAsync),
-                    "item-name"  => (SearchItemNamesAsync,  ResolveItemAsync),
-                    _            => ((Func<string?, CancellationToken, Task<IEnumerable<object>>>?)null,
+                    "place-name"     => (Offer(_names.PlacesAsync), Resolve(_names.PlaceAsync)),
+                    "system-name"    => (Offer(_names.SystemsAsync), Resolve(_names.SystemAsync)),
+                    "character-name" => (Offer(_names.CharactersAsync), Resolve(_names.CharacterAsync)),
+                    "ship-name"      => (Offer(_names.ShipsAsync), Resolve(_names.ShipAsync)),
+                    "item-name"      => (Offer(_names.ItemsAsync), Resolve(_names.ItemAsync)),
+                    _                => ((Func<string?, CancellationToken, Task<IEnumerable<object>>>?)null,
                                      (Func<string, CancellationToken, Task<AlarmNameSuggestion?>>?)null),
                 };
             }
@@ -1279,332 +1235,14 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         UpdateDefaultTextPreview();
     }
 
-    /// <summary>
-    /// Type-ahead over published item names. Exact matches first, then names starting with what
-    /// was typed, then the rest — so "Sigil" leads with the Sigil rather than the Sigil Blueprint.
-    /// Finds a name typed in English or as the list shows it; the one picked goes in as English.
-    /// </summary>
-    private async Task<IEnumerable<object>> SearchItemNamesAsync(string? text, CancellationToken ct)
-    {
-        var term = text?.Trim() ?? "";
-        if (term.Length < 2) return [];
+    /// <summary>A name search as the box asks for it, off the UI thread.</summary>
+    private static Func<string?, CancellationToken, Task<IEnumerable<object>>> Offer(
+        Func<string?, CancellationToken, Task<List<AlarmNameSuggestion>>> search) =>
+        async (text, ct) => await Task.Run(() => search(text, ct), ct);
 
-        return await Task.Run(async () =>
-        {
-            await SdeNames.EnsureLoadedAsync(ct);
-            var shownIds = ShownMatches(SdeNameKind.Type, term);
-            await using var db = await _dbFactory.CreateDbContextAsync(ct);
-
-            var hits = await db.SdeTypes.AsNoTracking()
-                .Where(t => t.Published && (t.Name.Contains(term) || shownIds.Contains(t.TypeId)))
-                .Select(t => new { t.TypeId, t.Name })
-                .Take(200)
-                .ToListAsync(ct);
-
-            return Rank(hits.Select(t => new AlarmNameSuggestion(t.Name, SdeNames.Type(t.TypeId, t.Name))), term);
-        }, ct);
-    }
-
-    /// <summary>The ids of one kind whose name in the interface language contains the term: the
-    /// matches a search of the English column misses. Empty in English.</summary>
-    private static List<int> ShownMatches(SdeNameKind kind, string term) =>
-        [.. SdeNames.Find(kind, term).Select(id => (int)id)];
-
-    /// <summary>A name with nothing to translate — a player structure, "Pod".</summary>
-    private static AlarmNameSuggestion AsIs(string name) => new(name, name);
-
-    /// <summary>Exact match, then names starting with the term, then the rest; short before long.
-    /// Judged on the English and the shown name alike, so a name typed either way leads.</summary>
-    private static List<object> Rank(IEnumerable<AlarmNameSuggestion> names, string term) =>
-        names
-            .DistinctBy(n => n.English, StringComparer.OrdinalIgnoreCase)
-            .OrderBy(n => Math.Min(Closeness(n.English, term), Closeness(n.Shown, term)))
-            .ThenBy(n => n.Shown.Length)
-            .ThenBy(n => n.Shown, StringComparer.CurrentCulture)
-            .Take(50)
-            .Cast<object>()
-            .ToList();
-
-    private static int Closeness(string name, string term) =>
-        string.Equals(name, term, StringComparison.OrdinalIgnoreCase) ? 0
-        : name.StartsWith(term, StringComparison.OrdinalIgnoreCase) ? 1 : 2;
-
-    // The lookups below run in the database. EF Core translates only the parameterless ToUpper and
-    // ToLower (to SQL UPPER and LOWER); a culture overload or a StringComparison would not
-    // translate, so the typed text is folded the same way, invariantly, before it goes in.
-#pragma warning disable CA1311, CA1862
-    /// <summary>
-    /// A typed item name as the alarm stores it and as the screen shows it: by its English, or by
-    /// its name in the interface language or another of the game client's — "三钛合金" is stored
-    /// as "Tritanium". Null for a name that names no item.
-    /// </summary>
-    private Task<AlarmNameSuggestion?> ResolveItemAsync(string name, CancellationToken ct) => Task.Run(async () =>
-    {
-        var text = name.Trim();
-        var u    = text.ToUpperInvariant();
-        await SdeNames.EnsureLoadedAsync(ct);
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-
-        var type = await db.SdeTypes.AsNoTracking()
-            .Where(t => t.Name.ToUpper() == u).OrderBy(t => t.TypeId)
-            .Select(t => new { t.TypeId, t.Name }).FirstOrDefaultAsync(ct);
-        if (type is null)
-        {
-            var ids = await OtherLanguageIdsAsync(db, text, SdeNameKind.Type, ct);
-            type = await db.SdeTypes.AsNoTracking()
-                .Where(t => ids.Contains(t.TypeId)).OrderBy(t => t.TypeId)
-                .Select(t => new { t.TypeId, t.Name }).FirstOrDefaultAsync(ct);
-        }
-        return type is null ? null : new AlarmNameSuggestion(type.Name, SdeNames.Type(type.TypeId, type.Name));
-    }, ct);
-
-    /// <summary>The ids of one kind that a name names in a language other than English: the
-    /// interface language's in memory, ignoring case in any script, and the client's other
-    /// languages from the SDE's names.</summary>
-    private static async Task<List<int>> OtherLanguageIdsAsync(AppDbContext db, string name, SdeNameKind kind, CancellationToken ct)
-    {
-        var ids = SdeNames.Named(kind, name).ToHashSet();
-        ids.UnionWith((await OtherLanguageNames.IdsAsync(db, [name], ct, kind))[kind]);
-        return [.. ids.Select(id => (int)id)];
-    }
-
-    /// <summary>
-    /// Places an undock can be from: regions and systems from the SDE, NPC stations from the
-    /// SDE, player structures from every table that names one. Lower-cased on both sides
-    /// because a server's LIKE is case-sensitive and SQLite's is not. Regions, systems and NPC
-    /// stations are also found and listed in the interface language; the one picked goes in as
-    /// English.
-    /// </summary>
-    private async Task<IEnumerable<object>> SearchPlaceNamesAsync(string? text, CancellationToken ct)
-    {
-        var term = text?.Trim() ?? "";
-        if (term.Length < 2) return [];
-        var lower = term.ToLowerInvariant();
-
-        return await Task.Run(async () =>
-        {
-            await SdeNames.EnsureLoadedAsync(ct);
-            var regionIds  = ShownMatches(SdeNameKind.Region, term);
-            var systemIds  = ShownMatches(SdeNameKind.SolarSystem, term);
-            var stationIds = ShownMatches(SdeNameKind.Station, term);
-            await using var db = await _dbFactory.CreateDbContextAsync(ct);
-            var hits = new List<AlarmNameSuggestion>();
-            hits.AddRange((await db.SdeRegions.AsNoTracking()
-                    .Where(r => r.Name.ToLower().Contains(lower) || regionIds.Contains(r.RegionId))
-                    .Select(r => new { r.RegionId, r.Name }).Take(20).ToListAsync(ct))
-                .Select(r => new AlarmNameSuggestion(r.Name, SdeNames.Region(r.RegionId, r.Name))));
-            // Systems carry their region, shown beside them as every system picker shows it.
-            hits.AddRange((await db.SdeSolarSystems.AsNoTracking()
-                    .Where(s => s.Name.ToLower().Contains(lower) || systemIds.Contains(s.SolarSystemId))
-                    .Take(50)
-                    .Join(db.SdeRegions.AsNoTracking(), s => s.RegionId, r => r.RegionId,
-                          (s, r) => new { s.SolarSystemId, s.Name, s.RegionId, Region = r.Name })
-                    .ToListAsync(ct))
-                .Select(s => new AlarmNameSuggestion(s.Name, SdeNames.SolarSystem(s.SolarSystemId, s.Name),
-                                                     SdeNames.Region(s.RegionId, s.Region))));
-            hits.AddRange((await db.Structures.AsNoTracking()
-                .Where(s => s.Name.ToLower().Contains(lower)).Select(s => s.Name).Take(50).ToListAsync(ct)).Select(AsIs));
-            hits.AddRange((await db.EsiStructureNames.AsNoTracking()
-                .Where(s => s.Name.ToLower().Contains(lower)).Select(s => s.Name).Take(50).ToListAsync(ct)).Select(AsIs));
-            hits.AddRange((await db.EsiCorpStructures.AsNoTracking()
-                .Where(s => s.Name.ToLower().Contains(lower)).Select(s => s.Name).Take(50).ToListAsync(ct)).Select(AsIs));
-            hits.AddRange((await db.SdeStations.AsNoTracking()
-                    .Where(s => s.Name.ToLower().Contains(lower) || stationIds.Contains(s.StationId))
-                    .Select(s => new { s.StationId, s.Name }).Take(50).ToListAsync(ct))
-                .Select(s => new AlarmNameSuggestion(s.Name, SdeNames.Station(s.StationId, s.Name))));
-            return Rank(hits, term);
-        }, ct);
-    }
-
-    /// <summary>
-    /// A typed place as the alarm stores it and as the screen shows it: a region, system or NPC
-    /// station by its English or by its name in the interface language or another of the game
-    /// client's, or a player structure by the name its owner gave it. Null for a name that names
-    /// no place.
-    /// </summary>
-    private Task<AlarmNameSuggestion?> ResolvePlaceAsync(string name, CancellationToken ct) => Task.Run(async () =>
-    {
-        var text = name.Trim();
-        var u    = text.ToUpperInvariant();
-        await SdeNames.EnsureLoadedAsync(ct);
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-
-        if (await db.SdeRegions.AsNoTracking().Where(r => r.Name.ToUpper() == u)
-                .Select(r => new { r.RegionId, r.Name }).FirstOrDefaultAsync(ct) is { } region)
-            return new AlarmNameSuggestion(region.Name, SdeNames.Region(region.RegionId, region.Name));
-        if (await db.SdeSolarSystems.AsNoTracking().Where(s => s.Name.ToUpper() == u)
-                .Select(s => new { s.SolarSystemId, s.Name }).FirstOrDefaultAsync(ct) is { } system)
-            return new AlarmNameSuggestion(system.Name, SdeNames.SolarSystem(system.SolarSystemId, system.Name));
-        if (await db.SdeStations.AsNoTracking().Where(s => s.Name.ToUpper() == u)
-                .Select(s => new { s.StationId, s.Name }).FirstOrDefaultAsync(ct) is { } station)
-            return new AlarmNameSuggestion(station.Name, SdeNames.Station(station.StationId, station.Name));
-
-        var structure = await db.Structures.AsNoTracking().Where(s => s.Name.ToUpper() == u).Select(s => s.Name).FirstOrDefaultAsync(ct)
-                     ?? await db.EsiStructureNames.AsNoTracking().Where(s => s.Name.ToUpper() == u).Select(s => s.Name).FirstOrDefaultAsync(ct)
-                     ?? await db.EsiCorpStructures.AsNoTracking().Where(s => s.Name.ToUpper() == u).Select(s => s.Name).FirstOrDefaultAsync(ct);
-        if (structure is not null) return AsIs(structure);
-
-        var regionIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.Region, ct);
-        if (await db.SdeRegions.AsNoTracking().Where(r => regionIds.Contains(r.RegionId))
-                .Select(r => new { r.RegionId, r.Name }).FirstOrDefaultAsync(ct) is { } otherRegion)
-            return new AlarmNameSuggestion(otherRegion.Name, SdeNames.Region(otherRegion.RegionId, otherRegion.Name));
-        var systemIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.SolarSystem, ct);
-        if (await db.SdeSolarSystems.AsNoTracking().Where(s => systemIds.Contains(s.SolarSystemId))
-                .Select(s => new { s.SolarSystemId, s.Name }).FirstOrDefaultAsync(ct) is { } otherSystem)
-            return new AlarmNameSuggestion(otherSystem.Name, SdeNames.SolarSystem(otherSystem.SolarSystemId, otherSystem.Name));
-        var stationIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.Station, ct);
-        if (await db.SdeStations.AsNoTracking().Where(s => stationIds.Contains(s.StationId))
-                .Select(s => new { s.StationId, s.Name }).FirstOrDefaultAsync(ct) is { } otherStation)
-            return new AlarmNameSuggestion(otherStation.Name, SdeNames.Station(otherStation.StationId, otherStation.Name));
-        return null;
-    }, ct);
-
-    /// <summary>
-    /// Solar systems only, from the SDE, each with its region beside it as every system picker
-    /// shows it. Found and listed in the interface language too; the one picked goes in as
-    /// English.
-    /// </summary>
-    private async Task<IEnumerable<object>> SearchSystemNamesAsync(string? text, CancellationToken ct)
-    {
-        var term = text?.Trim() ?? "";
-        if (term.Length < 2) return [];
-        var lower = term.ToLowerInvariant();
-
-        return await Task.Run(async () =>
-        {
-            await SdeNames.EnsureLoadedAsync(ct);
-            var systemIds = ShownMatches(SdeNameKind.SolarSystem, term);
-            await using var db = await _dbFactory.CreateDbContextAsync(ct);
-            var hits = (await db.SdeSolarSystems.AsNoTracking()
-                    .Where(s => s.Name.ToLower().Contains(lower) || systemIds.Contains(s.SolarSystemId))
-                    .Take(100)
-                    .Join(db.SdeRegions.AsNoTracking(), s => s.RegionId, r => r.RegionId,
-                          (s, r) => new { s.SolarSystemId, s.Name, s.RegionId, Region = r.Name })
-                    .ToListAsync(ct))
-                .Select(s => new AlarmNameSuggestion(s.Name, SdeNames.SolarSystem(s.SolarSystemId, s.Name),
-                                                     SdeNames.Region(s.RegionId, s.Region)));
-            return Rank(hits, term);
-        }, ct);
-    }
-
-    /// <summary>A typed system as the alarm stores it and as the screen shows it: by its English,
-    /// or its name in the interface language or another of the game client's. Null for a name
-    /// that names no system.</summary>
-    private Task<AlarmNameSuggestion?> ResolveSystemAsync(string name, CancellationToken ct) => Task.Run(async () =>
-    {
-        var text = name.Trim();
-        var u    = text.ToUpperInvariant();
-        await SdeNames.EnsureLoadedAsync(ct);
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-
-        var system = await db.SdeSolarSystems.AsNoTracking().Where(s => s.Name.ToUpper() == u)
-            .Select(s => new { s.SolarSystemId, s.Name }).FirstOrDefaultAsync(ct);
-        if (system is null)
-        {
-            var ids = await OtherLanguageIdsAsync(db, text, SdeNameKind.SolarSystem, ct);
-            system = await db.SdeSolarSystems.AsNoTracking().Where(s => ids.Contains(s.SolarSystemId))
-                .Select(s => new { s.SolarSystemId, s.Name }).FirstOrDefaultAsync(ct);
-        }
-        return system is null ? null : new AlarmNameSuggestion(system.Name, SdeNames.SolarSystem(system.SolarSystemId, system.Name));
-    }, ct);
-
-    /// <summary>The capsuleer's own characters: the ones an alarm can watch around. A name is
-    /// a name in every language.</summary>
-    private async Task<IEnumerable<object>> SearchCharacterNamesAsync(string? text, CancellationToken ct)
-    {
-        var term = text?.Trim() ?? "";
-        if (term.Length < 2) return [];
-        var lower = term.ToLowerInvariant();
-
-        return await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync(ct);
-            var names = await db.Characters.AsNoTracking()
-                .Where(c => c.Name.ToLower().Contains(lower)).Select(c => c.Name).Take(50).ToListAsync(ct);
-            return Rank(names.Select(AsIs), term);
-        }, ct);
-    }
-
-    /// <summary>One of the capsuleer's characters by name, as they spell it. Null for anyone
-    /// else: an alarm can only watch where its own characters are.</summary>
-    private Task<AlarmNameSuggestion?> ResolveCharacterAsync(string name, CancellationToken ct) => Task.Run(async () =>
-    {
-        var u = name.Trim().ToUpperInvariant();
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var found = await db.Characters.AsNoTracking().Where(c => c.Name.ToUpper() == u)
-            .Select(c => c.Name).FirstOrDefaultAsync(ct);
-        return found is null ? null : AsIs(found);
-    }, ct);
-
-    /// <summary>
-    /// Hulls and ship classes: every published type in the Ship category and every group in it
-    /// ("Cruiser", "Titan"), plus "Pod", which is what everyone calls the Capsule group. Also
-    /// found and listed in the interface language; the one picked goes in as English.
-    /// </summary>
-    private async Task<IEnumerable<object>> SearchShipNamesAsync(string? text, CancellationToken ct)
-    {
-        var term = text?.Trim() ?? "";
-        if (term.Length < 2) return [];
-        var lower = term.ToLowerInvariant();
-
-        return await Task.Run(async () =>
-        {
-            await SdeNames.EnsureLoadedAsync(ct);
-            var groupIds = ShownMatches(SdeNameKind.Group, term);
-            var typeIds  = ShownMatches(SdeNameKind.Type, term);
-            await using var db = await _dbFactory.CreateDbContextAsync(ct);
-            var hits = new List<AlarmNameSuggestion>();
-            if ("pod".StartsWith(lower, StringComparison.Ordinal)) hits.Add(AsIs("Pod"));
-            hits.AddRange((await db.SdeGroups.AsNoTracking()
-                    .Where(g => g.CategoryId == ShipCategoryId && g.Published
-                             && (g.Name.ToLower().Contains(lower) || groupIds.Contains(g.GroupId)))
-                    .Select(g => new { g.GroupId, g.Name }).Take(30).ToListAsync(ct))
-                .Select(g => new AlarmNameSuggestion(g.Name, SdeNames.Group(g.GroupId, g.Name))));
-            hits.AddRange((await (from t in db.SdeTypes.AsNoTracking()
-                                  join g in db.SdeGroups.AsNoTracking() on t.GroupId equals g.GroupId
-                                  where g.CategoryId == ShipCategoryId && t.Published
-                                        && (t.Name.ToLower().Contains(lower) || typeIds.Contains(t.TypeId))
-                                  select new { t.TypeId, t.Name }).Take(100).ToListAsync(ct))
-                .Select(t => new AlarmNameSuggestion(t.Name, SdeNames.Type(t.TypeId, t.Name))));
-            return Rank(hits, term);
-        }, ct);
-    }
-
-    private const int ShipCategoryId = 6;
-
-    /// <summary>
-    /// A typed ship name as the alarm stores it and as the screen shows it: a ship class or a hull
-    /// by its English or by its name in the interface language or another of the game client's,
-    /// or "Pod". Null for a name that names no ship.
-    /// </summary>
-    private Task<AlarmNameSuggestion?> ResolveShipAsync(string name, CancellationToken ct) => Task.Run(async () =>
-    {
-        var text = name.Trim();
-        if (string.Equals(text, "pod", StringComparison.OrdinalIgnoreCase)) return AsIs("Pod");
-        var u = text.ToUpperInvariant();
-        await SdeNames.EnsureLoadedAsync(ct);
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-
-        async Task<AlarmNameSuggestion?> ClassAsync(Expression<Func<SdeGroup, bool>> named) =>
-            await db.SdeGroups.AsNoTracking().Where(g => g.CategoryId == ShipCategoryId).Where(named)
-                .Select(g => new { g.GroupId, g.Name }).FirstOrDefaultAsync(ct) is { } shipClass
-                ? new AlarmNameSuggestion(shipClass.Name, SdeNames.Group(shipClass.GroupId, shipClass.Name)) : null;
-        async Task<AlarmNameSuggestion?> HullAsync(Expression<Func<SdeType, bool>> named) =>
-            await (from t in db.SdeTypes.AsNoTracking().Where(named)
-                   join g in db.SdeGroups.AsNoTracking() on t.GroupId equals g.GroupId
-                   where g.CategoryId == ShipCategoryId
-                   orderby t.TypeId
-                   select new { t.TypeId, t.Name }).FirstOrDefaultAsync(ct) is { } hull
-                ? new AlarmNameSuggestion(hull.Name, SdeNames.Type(hull.TypeId, hull.Name)) : null;
-
-        if (await ClassAsync(g => g.Name.ToUpper() == u) is { } englishClass) return englishClass;
-        if (await HullAsync(t => t.Name.ToUpper() == u) is { } englishHull) return englishHull;
-        var classIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.Group, ct);
-        if (classIds.Count > 0 && await ClassAsync(g => classIds.Contains(g.GroupId)) is { } otherClass) return otherClass;
-        var hullIds = await OtherLanguageIdsAsync(db, text, SdeNameKind.Type, ct);
-        return hullIds.Count > 0 ? await HullAsync(t => hullIds.Contains(t.TypeId)) : null;
-    }, ct);
-#pragma warning restore CA1311, CA1862
+    private static Func<string, CancellationToken, Task<AlarmNameSuggestion?>> Resolve(
+        Func<string, CancellationToken, Task<AlarmNameSuggestion?>> resolve) =>
+        (name, ct) => Task.Run(() => resolve(name, ct), ct);
 
     /// <summary>Shows what the default alert wording would look like for the chosen check.</summary>
     private void UpdateDefaultTextPreview()
@@ -1816,7 +1454,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         foreach (var field in Fields.Where(f => f.IsItem && !string.IsNullOrWhiteSpace(f.Text)))
         {
             var typed = field.Text.Trim();
-            if (await ResolveItemAsync(typed, CancellationToken.None) is not { } item)
+            if (await Resolve(_names.ItemAsync)(typed, CancellationToken.None) is not { } item)
             {
                 StatusText = string.Format(AlarmsText.NotAnItem, typed);
                 return;
@@ -1844,69 +1482,22 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
                 return;
             }
 
-        var conditionType = Condition.TypeKey;
-        var conditionJson = BuildConfigJson(itemNames);
-        var repeat        = _repeat;
-        var actionRows    = AllActions.Select((a, i) => (a.Kind, Json: a.ToConfigJson(), Ordinal: i)).ToList();
-
-        var id = EditingId;
-        var (savedId, wasNew) = await Task.Run(async () =>
+        var alarm = new Alarm
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            Alarm alarm;
-            bool isNew = id == 0;
-            if (isNew)
-            {
-                alarm = new Alarm { CreatedAt = DateTimeOffset.Now, CreatedBy = "user" };
-                db.Alarms.Add(alarm);
-            }
-            else
-            {
-                alarm = await db.Alarms.FirstAsync(a => a.Id == id);
-            }
-
-            var conditionChanged = alarm.ConditionType != conditionType
-                                || alarm.ConditionJson != conditionJson;
-
-            alarm.Name            = Name.Trim();
-            alarm.ActiveFrom      = Alarm.ParseClock(ActiveFrom) is { } f ? f.ToString(@"hh\:mm") : null;
-            alarm.ActiveThru      = Alarm.ParseClock(ActiveThru) is { } t ? t.ToString(@"hh\:mm") : null;
-            alarm.Enabled         = Enabled;
-            alarm.ConditionType   = conditionType;
-            alarm.ConditionJson   = conditionJson;
-            alarm.Repeat          = repeat;
-            // Two seconds is the service's own tick; anything lower would be a promise it cannot keep.
-            alarm.PollSeconds     = Math.Max(2, PollSeconds);
-            alarm.CooldownSeconds = Math.Max(0, CooldownSeconds);
-            alarm.LastError       = null;
-
-            // Changing what an alarm watches for makes its old seen-keys meaningless, so it
-            // re-primes against the new condition instead of firing on the whole backlog.
-            if (conditionChanged && !isNew)
-            {
-                alarm.Primed = false;
-                await db.Database.ExecuteSqlRawAsync(
-                    """DELETE FROM "AlarmSeenKeys" WHERE "AlarmId" = {0}""", id);
-            }
-
-            await db.SaveChangesAsync();
-
-            await db.Database.ExecuteSqlRawAsync(
-                """DELETE FROM "AlarmActions" WHERE "AlarmId" = {0}""", alarm.Id);
-
-            foreach (var (kind, json, ordinal) in actionRows)
-                db.AlarmActions.Add(new AlarmAction
-                {
-                    AlarmId    = alarm.Id,
-                    Kind       = kind,
-                    ConfigJson = json,
-                    Ordinal    = ordinal,
-                });
-
-            await db.SaveChangesAsync();
-            return (alarm.Id, isNew);
-        });
+            Id              = EditingId,
+            Name            = Name,
+            ActiveFrom      = ActiveFrom,
+            ActiveThru      = ActiveThru,
+            Enabled         = Enabled,
+            ConditionType   = Condition.TypeKey,
+            ConditionJson   = BuildConfigJson(itemNames),
+            Repeat          = _repeat,
+            PollSeconds     = PollSeconds,
+            CooldownSeconds = CooldownSeconds,
+        };
+        var actions = AllActions.Select((a, i) => new AlarmAction { Kind = a.Kind, ConfigJson = a.ToConfigJson(), Ordinal = i }).ToList();
+        var wasNew  = EditingId == 0;
+        var savedId = await Task.Run(() => _store.SaveAsync(alarm, actions));
 
         EditingId = savedId;
 
@@ -1927,15 +1518,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     public async Task ExportAsync(Stream stream)
     {
         var ids = _selectedIds.ToList();
-        var all = await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var query   = db.Alarms.AsNoTracking();
-            if (ids.Count > 0) query = query.Where(a => ids.Contains(a.Id));
-            var alarms  = await query.OrderBy(a => a.Name).ToListAsync();
-            var actions = (await db.AlarmActions.AsNoTracking().ToListAsync()).ToLookup(a => a.AlarmId);
-            return alarms.Select(a => (a, actions[a.Id].AsEnumerable())).ToList();
-        });
+        var all = await Task.Run(() => _store.WithActionsAsync(ids));
 
         await AlarmTaskTransfer.WriteAlarmsAsync(stream, all);
         StatusText = string.Format(AlarmsText.StatusAlarmsExported, all.Count);
@@ -1957,45 +1540,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         var known   = entries.Where(e => _service.Registry.Find(e.ConditionType) is not null).ToList();
         var unknown = entries.Count - known.Count;
 
-        var newIds = await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var here = (await db.Alarms.AsNoTracking().ToListAsync())
-                       .Select(a => (a.Name, a.ConditionType, a.ConditionJson)).ToHashSet();
-            var ids = new List<long>();
-            foreach (var e in known)
-            {
-                var conditionJson = AlarmTaskTransfer.Text(e.Condition);
-                if (!here.Add((e.Name, e.ConditionType, conditionJson))) continue;
-
-                var alarm = new Alarm
-                {
-                    Name            = e.Name,
-                    Enabled         = e.Enabled,
-                    ConditionType   = e.ConditionType,
-                    ConditionJson   = conditionJson,
-                    Repeat          = e.Repeat,
-                    PollSeconds     = Math.Max(2, e.PollSeconds),
-                    CooldownSeconds = Math.Max(0, e.CooldownSeconds),
-                    ActiveFrom      = Alarm.ParseClock(e.ActiveFrom) is { } f ? f.ToString(@"hh\:mm") : null,
-                    ActiveThru      = Alarm.ParseClock(e.ActiveThru) is { } t ? t.ToString(@"hh\:mm") : null,
-                    CreatedAt       = DateTimeOffset.Now,
-                    CreatedBy       = "user",
-                };
-                db.Alarms.Add(alarm);
-                await db.SaveChangesAsync();
-
-                var ordinal = 0;
-                foreach (var a in e.Actions ?? [])
-                    db.AlarmActions.Add(new AlarmAction
-                    {
-                        AlarmId = alarm.Id, Kind = a.Kind, ConfigJson = AlarmTaskTransfer.Text(a.Config), Ordinal = ordinal++,
-                    });
-                await db.SaveChangesAsync();
-                ids.Add(alarm.Id);
-            }
-            return ids;
-        });
+        var newIds = await Task.Run(() => _store.AddNewAsync(known));
 
         foreach (var id in newIds)
         {
@@ -2007,27 +1552,12 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         StatusText = string.Format(AlarmsText.StatusAlarmsImported, newIds.Count, known.Count - newIds.Count, unknown);
     }
 
-    /// <summary>Everything an alarm owns, then the alarm itself; {0} is its id.</summary>
-    private static readonly string[] DeleteAlarmSql =
-    [
-        """DELETE FROM "AlarmActions"  WHERE "AlarmId" = {0}""",
-        """DELETE FROM "AlarmSeenKeys" WHERE "AlarmId" = {0}""",
-        """DELETE FROM "AlarmEvents"   WHERE "AlarmId" = {0}""",
-        """DELETE FROM "AlarmAlerts"   WHERE "AlarmId" = {0}""",
-        """DELETE FROM "Alarms"        WHERE "Id"      = {0}""",
-    ];
-
     private async Task DeleteAsync()
     {
         var id = EditingId;
         if (id == 0) return;
 
-        await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            foreach (var sql in DeleteAlarmSql)
-                await db.Database.ExecuteSqlRawAsync(sql, id);
-        });
+        await Task.Run(() => _store.DeleteAsync(id));
 
         _service.Invalidate(id);
         HasEditor = false;

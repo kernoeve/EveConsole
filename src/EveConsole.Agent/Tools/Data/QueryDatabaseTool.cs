@@ -11,7 +11,6 @@ namespace EveConsole.Agent.Tools.Data;
 /// </summary>
 public sealed class QueryDatabaseTool : IAgentTool
 {
-    private readonly string _connString;
 
     public string Name        => "query_database";
     public string Description =>
@@ -191,10 +190,9 @@ public sealed class QueryDatabaseTool : IAgentTool
 
     private readonly AgentSchema? _schema;
 
-    public QueryDatabaseTool(string connString, AgentSchema? schema = null)
+    public QueryDatabaseTool(AgentSchema? schema = null)
     {
-        _connString = connString;
-        _schema     = schema;
+        _schema = schema;
     }
 
     public async Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)

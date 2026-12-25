@@ -49,7 +49,7 @@ internal static class KdePanels
     public static async Task RefreshIfStaleAsync(CancellationToken ct)
     {
         if (!Applies) return;
-        var now = DateTime.UtcNow;
+        var now = AppClock.UtcDateTime;
         if (now - _readAt < Fresh || now - _failedAt < RetryAfter) return;
         if (!await Reading.WaitAsync(0, ct).ConfigureAwait(false)) return;
         try

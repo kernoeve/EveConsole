@@ -18,7 +18,6 @@ using EveConsole.Services.Worklist;
 using LiveChartsCore;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using SkiaSharp;
 using EveConsole.Localization;
@@ -217,14 +216,19 @@ public class NotificationBoxVm : ReactiveObject
     public void Open() => EntityNavigator.Instance.Notification(NotificationId);
 }
 
+/// <summary>The tools the Overview's sections can show, each made by being asked for.</summary>
+public sealed record OverviewEmbedded(
+    Func<SaleListingViewModel> SaleListingBuild, Func<SaleListingViewModel> SaleListingMarket,
+    Func<IncomeExpenseViewModel> IncomeExpense, Func<WorklistViewModel> Worklist);
+
 public sealed class OverviewViewModel : ReactiveObject, IDisposable
 {
-    private readonly AppDbContext           _db;
+    private readonly OverviewData           _data;
+    private readonly NotificationLog        _notifications;
     private readonly AlertSettingsViewModel _alertSettings;
     private readonly AppErrorLogger         _errorLogger;
     private readonly NewsService            _newsService;
-    private readonly IDbContextFactory<AppDbContext>? _dbFactory;
-    private readonly ContractNameResolver?  _names;
+    private readonly ContractNameResolver   _names;
 
     // ── Period selection ──────────────────────────────────────────────────────
     public IReadOnlyList<ActivityPeriodOption> Periods { get; } =
@@ -388,9 +392,9 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     public bool IsLoading { get => _isLoading; private set => this.RaiseAndSetIfChanged(ref _isLoading, value); }
 
     // Local: the period this screen is showing is a view choice, not a shared setting.
-    private readonly CorpActivityService?     _corpActivity;
-    private readonly StandingBuyOrderService?  _standingBuyOrders;
-    private readonly IndyFacilityCheckService? _indyFacilityCheck;
+    private readonly CorpActivityService      _corpActivity;
+    private readonly StandingBuyOrderService   _standingBuyOrders;
+    private readonly IndyFacilityCheckService  _indyFacilityCheck;
 
     // Wired by MainWindowViewModel after construction — lets alert rows jump to the
     // relevant UI (character skills tab, corp activity standing projects tab).
@@ -444,29 +448,40 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         NavigateToMercenaryDens     = main.NavigateToMercenaryDens;
         Pi                          = main.Pi;
         OpenAlertSettingsRequested  = main.OpenAlertSettingsRequested;
-        SaleListingBuild            = main.SaleListingBuild;
-        SaleListingMarket           = main.SaleListingMarket;
-        IncomeExpense               = main.IncomeExpense;
-        Worklist                    = main.Worklist;
+        Embedded                    = main.Embedded;
     }
 
-    // Shared Sale Listing tool VMs, injected by MainWindowViewModel, so the Overview can embed
-    // those grids as sections without loading the data a second time.
+    /// <summary>
+    /// The tools some sections show, shared so their data is not loaded a second time. ⚠️ Asking for
+    /// one makes it, so each is asked for only once a section that shows it is on.
+    /// </summary>
+    public OverviewEmbedded? Embedded { get; set; }
+
+    private void TakeShownTools()
+    {
+        if (Embedded is not { } tools) return;
+        if (SaleListingBuild is null  && Shown("SaleListingBuild"))  SaleListingBuild  = tools.SaleListingBuild();
+        if (SaleListingMarket is null && Shown("SaleListingMarket")) SaleListingMarket = tools.SaleListingMarket();
+        if (IncomeExpense is null     && Shown("IncomeExpense"))     IncomeExpense     = tools.IncomeExpense();
+        if (Worklist is null          && WorklistShown)              Worklist          = tools.Worklist();
+    }
+
+    private bool WorklistShown =>
+        Shown("WorklistAll") || Shown("WorklistBuy") || Shown("WorklistHaul") || Shown("WorklistJobs") || Shown("WorklistNeeds");
+
     private SaleListingViewModel? _saleListingBuild;
     public SaleListingViewModel? SaleListingBuild
     {
         get => _saleListingBuild;
-        set { this.RaiseAndSetIfChanged(ref _saleListingBuild, value); value?.SetPeriodDays(CurrentPeriodDays); }
+        set { if (value == _saleListingBuild) return; this.RaiseAndSetIfChanged(ref _saleListingBuild, value); value?.SetPeriodDays(CurrentPeriodDays); }
     }
     private SaleListingViewModel? _saleListingMarket;
     public SaleListingViewModel? SaleListingMarket
     {
         get => _saleListingMarket;
-        set { this.RaiseAndSetIfChanged(ref _saleListingMarket, value); value?.SetPeriodDays(CurrentPeriodDays); }
+        set { if (value == _saleListingMarket) return; this.RaiseAndSetIfChanged(ref _saleListingMarket, value); value?.SetPeriodDays(CurrentPeriodDays); }
     }
 
-    // The Income & Expense tool VM, injected by MainWindowViewModel so it can be embedded as a
-    // section. It keeps its own period selector.
     private IncomeExpenseViewModel? _incomeExpense;
     public IncomeExpenseViewModel? IncomeExpense
     {
@@ -652,14 +667,15 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     /// </summary>
     public void ApplyLayoutEdits(OverviewLayoutEdits edits) => ShowLayout(_layouts.Apply(edits));
 
-    public OverviewViewModel(AppDbContext db, AlertSettingsViewModel alertSettings,
+    public OverviewViewModel(AlertSettingsViewModel alertSettings,
                              AppErrorLogger errorLogger, NewsService newsService,
+                             OverviewData data,
+                             NotificationLog notifications,
+                             ContractNameResolver names,
+                             CorpActivityService corpActivity,
+                             StandingBuyOrderService standingBuyOrders,
+                             IndyFacilityCheckService indyFacilityCheck,
                              AppPreferencesService? prefs = null,
-                             CorpActivityService? corpActivity = null,
-                             IDbContextFactory<AppDbContext>? dbFactory = null,
-                             EsiClient? esi = null,
-                             StandingBuyOrderService? standingBuyOrders = null,
-                             IndyFacilityCheckService? indyFacilityCheck = null,
                              OverviewLayoutStore? layouts = null,
                              bool isMain = true,
                              string? layoutKey = null)
@@ -667,13 +683,14 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         _layouts = layouts ?? OverviewLayoutStore.Shared;
         _isMain = isMain;
         _indyFacilityCheck = indyFacilityCheck;
-        _db             = db;
+        _data           = data;
+        _notifications  = notifications;
+        _names          = names;
         _alertSettings  = alertSettings;
         _errorLogger    = errorLogger;
         _newsService    = newsService;
         _corpActivity   = corpActivity;
         _standingBuyOrders = standingBuyOrders;
-        _dbFactory      = dbFactory;
         // Default is the layout there always was, seeded from the old shared row if need be; every
         // layout, Default included, is then read through the store.
         LoadLayout(prefs);
@@ -681,8 +698,6 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         _layout         = _layouts.Get(_layoutKey);
         FillLayoutChoices();
         _layouts.Changed += OnLayoutsChanged;
-        if (dbFactory is not null && esi is not null)
-            _names = new ContractNameResolver(dbFactory, esi, errorLogger);
 
         // Restore saved period, defaulting to 30 days
         var savedHours  = UiState.GetLong(UiState.OverviewPeriodHours, 720, prefs);
@@ -734,7 +749,6 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             _worklist.PoolRows.CollectionChanged -= OnWorklistPoolChanged;
             _worklist.Needs.CollectionChanged -= OnWorklistNeedsChanged;
         }
-        _db.Dispose();
     }
 
     private void OnWorklistPoolChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) => RebuildWorklistSections();
@@ -756,7 +770,6 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     //
     // The tool's own view model, shared rather than re-queried: a worklist run walks every
     // generator, and a second copy on the Overview would double that cost to show the same rows.
-    // Set by MainWindowViewModel, like the sale-listing and income panels.
 
     private WorklistViewModel? _worklist;
     public WorklistViewModel? Worklist
@@ -904,6 +917,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             do
             {
                 _loadPending = false;
+                TakeShownTools();
                 await LoadCoreAsync();
             } while (_loadPending && !_disposed);
         }
@@ -930,21 +944,6 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     /// back for a minute. Never pruned: a dismissed alert does not come undone, and the set is tiny.
     /// </summary>
     private readonly HashSet<string> _dismissedDuringLoad = new(StringComparer.Ordinal);
-
-    /// <summary>
-    /// A write made from a click, on a context of its own.
-    ///
-    /// <para>⚠️ Not on the shared context: the refresh runs its queries on that from a pool thread
-    /// for seconds at a time, and a dismissal landing in the middle of one threw "a second
-    /// operation was started on this context" — the click did nothing and the alert stayed.</para>
-    /// </summary>
-    private async Task ExecuteAsync(FormattableString sql)
-    {
-        if (_dbFactory is null) { await _db.Database.ExecuteSqlInterpolatedAsync(sql); return; }
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        await db.Database.ExecuteSqlInterpolatedAsync(sql);
-    }
-
 
     private async Task LoadCoreAsync()
     {
@@ -991,17 +990,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
 
             // ── Scope ─────────────────────────────────────────────────────────
             // Only characters we have auth tokens for (i.e. authenticated characters).
-            var charIds = await Off(() => _db.Characters.AsNoTracking()
-                .Where(c => c.RefreshToken != "")
-                .Select(c => c.Id)
-                .ToListAsync());
-
-            // Only personal corporations (IsPersonal = true). Corp data is stored
-            // with OwnerType = "corporation" (not "corp").
-            var corpIds = await Off(() => _db.Corporations.AsNoTracking()
-                .Where(c => c.IsPersonal)
-                .Select(c => (long)c.Id)
-                .ToListAsync());
+            var (charIds, corpIds) = await Off(() => _data.OwnersAsync());
 
             if (charIds.Count == 0 && corpIds.Count == 0)
             {
@@ -1010,7 +999,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                 return;
             }
 
-            var cutoff = DateTimeOffset.UtcNow.AddHours(-_selectedPeriod.Hours);
+            var cutoff = AppClock.UtcNow.AddHours(-_selectedPeriod.Hours);
 
             // Start news fetch in the background immediately — it hits the network and is
             // the slowest step. We await it last so everything else renders first.
@@ -1051,34 +1040,8 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             // actually reckoned — the Sales Tracker's own totals and the Sale Posting tool.
             decimal mktSellTotal = 0m, mktBuyTotal = 0m;
             int     mktSellCnt   = 0,  mktBuyCnt   = 0;
-            // ⚠️ One query for every owner, not one each. Run one after another, thirty-odd owners
-            // took seconds on a database busy with everything else the app reads as it starts, and
-            // this section was the longest part of the Overview's first load. The owners are ids we
-            // hold, written in as numbers, the same way the kills query below does.
             if (activityOwners.Count > 0)
-            {
-#pragma warning disable EF1002, EF1003
-                var s = await Off(() => _db.Database.SqlQueryRaw<TxnSummary>(
-                    $"""
-                    SELECT
-                        COALESCE(SUM(CASE WHEN "IsBuy" = FALSE THEN "Quantity" * CAST("UnitPrice" AS DOUBLE PRECISION) ELSE 0.0 END), 0.0) AS "SellTotal",
-                        COALESCE(SUM(CASE WHEN "IsBuy" = FALSE THEN 1 ELSE 0 END), 0)                                          AS "SellCount",
-                        COALESCE(SUM(CASE WHEN "IsBuy" = TRUE THEN "Quantity" * CAST("UnitPrice" AS DOUBLE PRECISION) ELSE 0.0 END), 0.0) AS "BuyTotal",
-                        COALESCE(SUM(CASE WHEN "IsBuy" = TRUE THEN 1 ELSE 0 END), 0)                                          AS "BuyCount"
-                    FROM "EsiWalletTransactions"
-                    WHERE ({OwnersSql(activityOwners)}) AND "Date" >= {"{0}"}
-                    """, cutoff
-                ).FirstOrDefaultAsync());
-#pragma warning restore EF1002, EF1003
-
-                if (s != null)
-                {
-                    mktSellTotal = (decimal)s.SellTotal;
-                    mktSellCnt   = s.SellCount;
-                    mktBuyTotal  = (decimal)s.BuyTotal;
-                    mktBuyCnt    = s.BuyCount;
-                }
-            }
+                (mktSellTotal, mktSellCnt, mktBuyTotal, mktBuyCnt) = await Off(() => _data.TradingAsync(activityOwners, cutoff));
             MktSellCount = mktSellCnt.ToString("N0");
             MktSellIsk   = IskText.Short(mktSellTotal);
             MktBuyCount  = mktBuyCnt.ToString("N0");
@@ -1086,15 +1049,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
 
             // ── Active market orders ───────────────────────────────────────────
             Step(OverviewText.StepMarketOrders);
-            // One query for every owner, as the transactions above.
-            var (orderChars, orderCorps) = OwnerIds(activityOwners);
-            var orders = activityOwners.Count == 0 ? [] : (await Off(() => _db.EsiMarketOrders.AsNoTracking()
-                    .Where(o => !o.IsHistory
-                             && (o.OwnerType == "character" && orderChars.Contains(o.OwnerId)
-                              || o.OwnerType == "corporation" && orderCorps.Contains(o.OwnerId)))
-                    .Select(o => new { o.IsBuyOrder, o.VolumeRemain, o.Price })
-                    .ToListAsync()))
-                .Select(o => (IsBuy: o.IsBuyOrder, VolRemain: o.VolumeRemain, o.Price)).ToList();
+            var orders = activityOwners.Count == 0 ? [] : await Off(() => _data.OpenOrdersAsync(activityOwners));
 
             decimal sellOrderIsk = 0m, buyOrderIsk = 0m;
             int     sellOrderCnt = 0,  buyOrderCnt  = 0;
@@ -1110,39 +1065,11 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
 
             // ── Contracts ─────────────────────────────────────────────────────
             Step(OverviewText.StepContracts);
-            //
-            // ⚠️ Only contracts WE issued. ESI returns every contract an owner could act on, and
-            // for a corporation that includes everything assigned to its alliance: 73 of the 77
-            // "outstanding" this once showed were other people's alliance contracts, fetched
-            // through the personal corporation. A summary of our activity is what we are doing,
-            // not what we could accept.
-            //
-            // Deduped by contract id, because a corp contract issued by one of our characters
-            // comes back under the character and under the corporation.
-            var contracts = new HashSet<int>();
-            foreach (var (ot, oid) in activityOwners)
-            {
-                var corpId = (int)oid;
-                var open = _db.EsiContracts.AsNoTracking()
-                    .Where(c => c.OwnerType == ot && c.OwnerId == oid && c.Status == "outstanding");
-                open = ot == "character"
-                    ? open.Where(c => c.IssuerId == oid)
-                    : open.Where(c => c.ForCorporation && c.IssuerCorporationId == corpId);
-
-                contracts.UnionWith(await Off(() => open.Select(c => c.ContractId).ToListAsync()));
-            }
-
-            CtrActiveCount = contracts.Count.ToString("N0");
+            CtrActiveCount = (await Off(() => _data.OutstandingContractsAsync(activityOwners))).ToString("N0");
 
             // ── Industry jobs ──────────────────────────────────────────────────
             Step(OverviewText.StepIndustryJobs);
-            // One query for every owner, as the transactions above.
-            var jobs = activityOwners.Count == 0 ? [] : (await Off(() => _db.EsiIndustryJobs.AsNoTracking()
-                    .Where(j => j.OwnerType == "character" && orderChars.Contains(j.OwnerId)
-                             || j.OwnerType == "corporation" && orderCorps.Contains(j.OwnerId))
-                    .Select(j => new { j.Status, j.CompletedDate })
-                    .ToListAsync()))
-                .Select(j => (j.Status, Completed: j.CompletedDate)).ToList();
+            var jobs = activityOwners.Count == 0 ? [] : await Off(() => _data.JobsAsync(activityOwners));
 
             ActiveJobCount    = jobs.Count(j => j.Status == "active").ToString("N0");
             CompletedJobCount = jobs.Count(j => j.Status == "delivered" &&
@@ -1150,41 +1077,10 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                                     .ToString("N0");
 
             // ── Kill mails ─────────────────────────────────────────────────────
-            // Losses = distinct killmails where one of our characters is the victim; kills =
-            // where one of our characters is an attacker but not the victim. KillMailDetails
-            // only exist for killmails we hold (from character OR corp refs), so two aggregate
-            // queries replace the old per-character/per-corp loop (much faster).
             Step(OverviewText.StepKillsLosses);
-            int totalKills = 0, totalLosses = 0;
-            if (activityOwners.Count > 0 && charIds.Count > 0)
-            {
-                var cutoffStr  = DateTimeOffset.UtcNow.AddHours(-SelectedPeriod.Hours)
-                    .UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss");
-                var charIdList = string.Join(",", charIds);
-#pragma warning disable EF1002, EF1003
-                totalLosses = await Off(() => _db.Database.SqlQueryRaw<int>($"""
-                    SELECT CAST(COUNT(DISTINCT d."KillMailId") AS INTEGER) AS "Value"
-                    FROM "KillMailDetails" d
-                    WHERE d."KillMailTime" >= '{cutoffStr}' AND d."VictimCharId" IN ({charIdList})
-                    """).FirstAsync());
-                // Non-correlated IN-subquery: computes the attacker killmail set once. A
-                // correlated EXISTS here scans the attackers table per killmail (~26s at the
-                // 100k rows it had then).
-                //
-                // That table is now 7.8M rows, and the sub-query below was itself a full scan
-                // costing ~600 ms on every 60-second refresh until
-                // IX_KillMailAttackers_CharacterId (CharacterId, KillMailId) was added — it
-                // covers this query outright, taking it under a millisecond.
-                totalKills = await Off(() => _db.Database.SqlQueryRaw<int>($"""
-                    SELECT CAST(COUNT(DISTINCT d."KillMailId") AS INTEGER) AS "Value"
-                    FROM "KillMailDetails" d
-                    WHERE d."KillMailTime" >= '{cutoffStr}'
-                      AND d."VictimCharId" NOT IN ({charIdList})
-                      AND d."KillMailId" IN (SELECT a."KillMailId" FROM "KillMailAttackers" a
-                                             WHERE a."CharacterId" IN ({charIdList}))
-                    """).FirstAsync());
-#pragma warning restore EF1002, EF1003
-            }
+            var (totalKills, totalLosses) = activityOwners.Count > 0 && charIds.Count > 0
+                ? await Off(() => _data.KillsAsync(charIds, cutoff))
+                : (0, 0);
 
             ShipKillCount = totalKills.ToString("N0");
             ShipLossCount = totalLosses.ToString("N0");
@@ -1200,9 +1096,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             // ── Standing buy orders section ─────────────────────────────────────
             // Worklist sections. Staleness-guarded rather than run every time: a worklist run walks
             // every generator, and the Overview reloads once a minute.
-            if (Worklist is not null &&
-                (Shown("WorklistAll") || Shown("WorklistBuy") || Shown("WorklistHaul") ||
-                 Shown("WorklistJobs") || Shown("WorklistNeeds")))
+            if (Worklist is not null && WorklistShown)
             {
                 Step(OverviewText.StepWorklist);
                 // ⚠️ Started, not waited for. The sections fill themselves as the list's rows
@@ -1236,7 +1130,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             Step(OverviewText.StepJournal);
             // Summed per RefType in SQL, across every owner, with ISK moved between the player's
             // own wallets left out — the same figures the Income & Expense tool shows.
-            var journalByType = await Off(() => WalletJournalTotals.ByRefTypeAsync(_db, pieOwners, cutoff));
+            var journalByType = await Off(() => _data.WalletTotalsAsync(pieOwners, cutoff));
 
             Step(OverviewText.StepCharts);
             BuildPieCharts(WalletCategorizer.Categorize(journalByType));
@@ -1290,36 +1184,15 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     /// </summary>
     private async Task<List<NotificationBoxVm>?> BuildNotificationBoxesAsync()
     {
-        if (_names is null || _dbFactory is null) return null;   // not wired for name resolution/formatting
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            // Honour the Overview period dropdown. EF converts the DateTimeOffset parameter to the
-            // stored text format, so this comparison matches the way Timestamp is persisted.
-            object cutoff = DateTimeOffset.UtcNow.AddDays(-CurrentPeriodDays);
-
-            // The period is the real bound; LIMIT is only a safety backstop set well above the
-            // notification volume of a normal period, so it doesn't clip the selected window
-            // (previously LIMIT 200 clipped a 30-day view to ~8-9 days for busy corps). It still
-            // caps a pathological volume, since the list isn't virtualized and every loaded row is
-            // formatted on each refresh.
-#pragma warning disable EF1002, EF1003
-            // ⚠️ "Unread if unread for anyone" needs a different function per engine.
-            // IsRead is an INTEGER on SQLite, where MIN over 0 and 1 says exactly that; on
-            // PostgreSQL it is a real boolean and min(boolean) does not exist. bool_and is the
-            // same statement in that engine's terms, and returns a boolean, which is what the
-            // entity's property expects to read back.
-            var anyUnread = AppDb.AllTrue("\"IsRead\"");
-
-            var rows = await db.EsiNotifications.FromSqlRaw(   // NOSONAR - AppDb.AllTrue is one of two fixed SQL functions; the cutoff is a parameter.
-                    "SELECT MIN(\"CharacterId\") AS \"CharacterId\", \"NotificationId\", \"Type\", \"SenderId\", \"SenderType\", " +
-                    "\"Timestamp\", " + anyUnread + " AS \"IsRead\", \"Text\" FROM \"EsiNotifications\" " +
-                    "WHERE \"Timestamp\" >= {0} " +
-                    "GROUP BY \"NotificationId\", \"Type\", \"SenderId\", \"SenderType\", " +
-                    "\"Timestamp\", \"Text\" " +
-                    "ORDER BY \"Timestamp\" DESC LIMIT 1000", cutoff)
-                .AsNoTracking().ToListAsync();
+            // The period is the real bound; the limit is only a safety backstop set well above the notification volume of a
+            // normal period, so it doesn't clip the selected window (200 clipped a 30-day view to ~8-9 days for busy
+            // corps). It still caps a pathological volume: the list isn't virtualized and every row is formatted on each
+            // refresh.
+            var page = await _notifications.PageAsync(
+                new NotificationFilter(From: AppClock.UtcNow.AddDays(-CurrentPeriodDays)), "\"Timestamp\" DESC", [], page: 1, pageSize: 1000);
+            var rows = page.Rows;
 
             // Nothing new? Then neither the formatting below nor the collection rebuild that
             // follows it is worth doing. Read state is included so marking one read still shows.
@@ -1327,25 +1200,16 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             if (signature == _notificationSignature) return null;
             _notificationSignature = signature;
 
-            var ids = rows.Select(r => r.NotificationId).ToList();
-            var recipients = ids.Count == 0
-                ? new List<(long NotificationId, long CharacterId)>()
-                : (await db.EsiNotifications.FromSqlRaw(   // NOSONAR - the ids are the database's longs.
-                        $"SELECT * FROM \"EsiNotifications\" WHERE \"NotificationId\" IN ({string.Join(",", ids)})")
-                    .AsNoTracking().Select(n => new { n.NotificationId, n.CharacterId }).ToListAsync())
-                  .Select(x => (x.NotificationId, x.CharacterId)).ToList();
-#pragma warning restore EF1002, EF1003
-
-            var recipientsByNotif = recipients.GroupBy(x => x.NotificationId)
+            var recipientsByNotif = page.Recipients.GroupBy(x => x.NotificationId)
                 .ToDictionary(g => g.Key, g => g.Select(x => x.CharacterId).Distinct().ToList());
 
             // Every card's facts — names, items, systems, stations, structures — worked out in one
             // pass for the whole list, the same way the Notifications tool reads each one.
             var bodies = await NotificationBody.BuildManyAsync(
-                [.. rows.Select(r => (r.Type, (string?)r.Text))], _names, _dbFactory);
+                [.. rows.Select(r => (r.Type, (string?)r.Text))], _names, _notifications);
 
             // The character each came to, for the cards that say whom it was for (standings).
-            var characterNames = await _names.ResolveAsync(recipients.Select(x => x.CharacterId).Distinct());
+            var characterNames = await _names.ResolveAsync(page.Recipients.Select(x => x.CharacterId).Distinct());
 
             var boxes = new List<NotificationBoxVm>(rows.Count);
             for (var i = 0; i < rows.Count; i++)
@@ -1405,7 +1269,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     private async Task LoadPersonalKillsAsync(List<long> charIds, int days)
     {
         // Skip the (heavier) listing query entirely unless the section is on the grid.
-        if (!Shown("PersonalKillmails") || _corpActivity is null || charIds.Count == 0)
+        if (!Shown("PersonalKillmails") || charIds.Count == 0)
         {
             _lastPersonalKillIds = [];
             PersonalKills.Clear();
@@ -1451,7 +1315,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     // ── Standing projects ─────────────────────────────────────────────────────
     private async Task LoadStandingProjectsAsync()
     {
-        if (_corpActivity is null || !Shown("StandingProjects"))
+        if (!Shown("StandingProjects"))
         {
             StandingProjects.Clear();
             HasStandingProjects = false;
@@ -1468,12 +1332,11 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             // Off() like every other query in this view model: awaited directly, SQLite's
             // synchronous-underneath async would run both this and the per-corp grid builds on
             // the UI thread.
-            var corpIds = await Off(() => _db.CorpStandingProjects.AsNoTracking()
-                .Select(sp => sp.CorporationId).Distinct().ToListAsync());
+            var corpIds = await Off(() => _data.StandingProjectCorporationsAsync());
 
             var rows = new List<StandingProjectGridRow>();
             foreach (var corpId in corpIds)
-                rows.AddRange(await Off(() => _corpActivity!.BuildMaintainGridRowsAsync(corpId)));
+                rows.AddRange(await Off(() => _corpActivity.BuildMaintainGridRowsAsync(corpId)));
 
             // Sorted by SeverityRank, matching the Standing Buy Orders panel: red
             // first, orange second, then grey, then healthy. The rank is derived
@@ -1504,8 +1367,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     /// </summary>
     private async Task LoadOrdersAsync()
     {
-        bool enabled = _dbFactory is not null
-                    && _layout.Sections.Any(s => s.Key == "Orders" && s.Enabled);
+        bool enabled = _layout.Sections.Any(s => s.Key == "Orders" && s.Enabled);
         if (!enabled)
         {
             Orders.Clear();
@@ -1521,18 +1383,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             // a hitch on every overview refresh.
             var rows = await Off(async () =>
             {
-                await using var db = await _dbFactory!.CreateDbContextAsync();
-
-                // ⚠️ Only Status is pushed into SQL. CreatedAt is a DateTimeOffset, which EF
-                // cannot translate against SQLite, so the ordering below happens in memory.
-                var open = await db.TrackedOrders.AsNoTracking()
-                    .Where(o => o.Status == "pending")
-                    .ToListAsync();
-
-                var typeIds = open.Select(o => o.TypeId).Distinct().ToList();
-                var names = await db.SdeTypes.AsNoTracking()
-                    .Where(t => typeIds.Contains(t.TypeId))
-                    .ToDictionaryAsync(t => t.TypeId, t => t.Name);
+                var (open, names) = await _data.OpenStoreOrdersAsync();
 
                 // The item in the interface language: the row only shows it (sort and copy
                 // follow the shown name), and the order itself keys on TypeId.
@@ -1558,8 +1409,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
 
     private async Task LoadStandingBuyOrdersAsync()
     {
-        bool enabled = _standingBuyOrders is not null
-                    && _layout.Sections.Any(s => s.Key == "StandingBuyOrders" && s.Enabled);
+        bool enabled = _layout.Sections.Any(s => s.Key == "StandingBuyOrders" && s.Enabled);
         if (!enabled)
         {
             StandingBuyOrders.Clear();
@@ -1573,7 +1423,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             // ⚠️ Off() like every other section: awaiting the service directly ran its queries on
             // the UI thread, which showed up as a quarter-second hitch once a minute and grows
             // with every standing order defined.
-            var rows = await Off(() => _standingBuyOrders!.BuildGridRowsAsync());
+            var rows = await Off(() => _standingBuyOrders.BuildGridRowsAsync());
 
             // Anything wrong floats to the top: missing first, then running low or
             // nearly expired, then the healthy ones. A panel this size is only worth
@@ -1596,33 +1446,6 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
     }
 
     // ── DTOs for raw SQL results ──────────────────────────────────────────────
-
-    /// <summary>The character and corporation ids among <paramref name="owners"/>, for one query over them all.</summary>
-    private static (List<long> Characters, List<long> Corporations) OwnerIds(List<(string Type, long Id)> owners) =>
-        ([.. owners.Where(o => o.Type == "character").Select(o => o.Id)],
-         [.. owners.Where(o => o.Type == "corporation").Select(o => o.Id)]);
-
-    /// <summary>
-    /// A WHERE condition matching any of <paramref name="owners"/>, for raw SQL. Only ever our own
-    /// owner ids, written in as numbers; the two owner types are this class's own constants.
-    /// </summary>
-    private static string OwnersSql(List<(string Type, long Id)> owners)
-    {
-        var (characters, corporations) = OwnerIds(owners);
-        var parts = new List<string>();
-        if (characters.Count > 0)   parts.Add($"(\"OwnerType\" = 'character' AND \"OwnerId\" IN ({string.Join(",", characters)}))");
-        if (corporations.Count > 0) parts.Add($"(\"OwnerType\" = 'corporation' AND \"OwnerId\" IN ({string.Join(",", corporations)}))");
-        return parts.Count == 0 ? "FALSE" : string.Join(" OR ", parts);
-    }
-
-    private sealed class TxnSummary
-    {
-        public double SellTotal { get; set; }
-        public int    SellCount { get; set; }
-        public double BuyTotal  { get; set; }
-        public int    BuyCount  { get; set; }
-    }
-
 
     // ── Helpers ───────────────────────────────────────────────────────────────
 
@@ -1665,13 +1488,11 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         bool checkSafety   = _alertSettings.AssetSafety;
         bool checkInactive = _alertSettings.InactiveStandingProjects;
 
-        var characters = await Off(() => _db.Characters.AsNoTracking()
-            .Where(c => charIds.Contains(c.Id))
-            .ToListAsync());
+        var characters = await Off(() => _data.CharactersAsync(charIds));
 
         int warnDays   = (int)Math.Max(1, _alertSettings.SkillQueueEmptyDays);
-        var warnCutoff = DateTimeOffset.UtcNow.AddDays(warnDays);
-        var now        = DateTimeOffset.UtcNow;
+        var warnCutoff = AppClock.UtcNow.AddDays(warnDays);
+        var now        = AppClock.UtcNow;
 
         if (checkEmpty || checkPaused || checkDays)
         {
@@ -1679,19 +1500,13 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             // two places disagreeing about whether a queue is a problem is worse than either
             // alone. Only an existing row saying false silences a character; no row means the
             // character has never been configured, not that it should be ignored.
-            var muted = (await Off(() => _db.WorklistIndyChars.AsNoTracking()
-                    .Where(c => !c.SkillQueue)
-                    .Select(c => c.CharacterId)
-                    .ToListAsync()))
-                .ToHashSet();
+            var muted = await Off(() => _data.SkillQueueMutedAsync());
 
             // Every character's queue in one query, grouped here. It was one query per
             // character, run sequentially, each with its own hop back to the UI thread — at 18
             // authenticated characters that was 18 round trips for what the database can answer
             // once. Ordering moves in-memory for the same reason.
-            var queuesByChar = (await Off(() => _db.EsiSkillQueue.AsNoTracking()
-                    .Where(q => charIds.Contains(q.CharacterId) && q.QueuePosition >= 0)
-                    .ToListAsync()))
+            var queuesByChar = (await Off(() => _data.SkillQueuesAsync(charIds)))
                 .GroupBy(q => q.CharacterId)
                 .ToDictionary(g => g.Key,
                               g => g.OrderByDescending(q => q.QueuePosition).ToList());
@@ -1755,18 +1570,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
 
         if (checkSafety)
         {
-            var dismissedIds = await Off(() => _db.DismissedAlerts.AsNoTracking()
-                .Where(d => charIds.Contains(d.CharacterId))
-                .Select(d => d.NotificationId)
-                .ToHashSetAsync());
-
-            var safetyNotifs = (await Off(() => _db.EsiNotifications.AsNoTracking()
-                .Where(n => charIds.Contains(n.CharacterId) &&
-                            // "MovedToSafety", not "MovedIntoSafety". The latter is not a type ESI
-                            // ever sends, so this alert matched nothing at all until it was fixed.
-                            n.Type == AssetSafetyGenerator.SafetyNotification &&
-                            !dismissedIds.Contains(n.NotificationId))
-                .ToListAsync()))
+            var safetyNotifs = (await Off(() => _data.OpenAssetSafetyAsync(charIds)))
                 // Only while the items are still in safety. The delivery deadline is in the
                 // notification body, and once it has passed the game has already moved them —
                 // there is nothing left to decide, so it is history rather than an alert. Without
@@ -1795,10 +1599,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                     DismissCommand = ReactiveCommand.CreateFromTask(async () =>
                     {
                         _dismissedDuringLoad.Add($"notif:{charId}:{notifId}");
-                        await ExecuteAsync($"""
-                            INSERT INTO "DismissedAlerts" ("CharacterId","NotificationId")
-                            VALUES ({charId},{notifId}) ON CONFLICT DO NOTHING
-                            """);
+                        await _data.DismissNotificationAsync(charId, notifId);
 
                         var toRemove = Alerts.FirstOrDefault(a => ReferenceEquals(a, row));
                         if (toRemove is not null)
@@ -1813,14 +1614,11 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             }
         }
 
-        if (checkInactive && _corpActivity is not null)
+        if (checkInactive)
         {
             // Scope to corps that actually have standing projects configured, not just
             // "personal" ones — the corp running standing projects may not be flagged personal.
-            var standingCorpIds = await Off(() => _db.CorpStandingProjects.AsNoTracking()
-                .Select(sp => sp.CorporationId)
-                .Distinct()
-                .ToListAsync());
+            var standingCorpIds = await Off(() => _data.StandingProjectCorporationsAsync());
 
             int inactiveCount = 0;
             foreach (var corpId in standingCorpIds)
@@ -1837,7 +1635,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         }
 
         // Standing buy orders that are missing, nearly exhausted or nearly expired.
-        if (_alertSettings.StandingBuyOrdersAttention && _standingBuyOrders is not null)
+        if (_alertSettings.StandingBuyOrdersAttention)
         {
             try
             {
@@ -1873,7 +1671,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
 
         // Running jobs in a facility with no rig bonus for them. Active only — a
         // finished job cannot be moved, so flagging it is noise rather than a task.
-        if (_alertSettings.UnriggedIndustryJobs && _indyFacilityCheck is not null)
+        if (_alertSettings.UnriggedIndustryJobs)
         {
             try
             {
@@ -1891,19 +1689,12 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         }
 
         // Jobs finished and waiting to be delivered — the output is sitting there and the slot
-        // is held until someone collects. ESI marks a finished job "ready" only sometimes; more
-        // often it stays "active" past its end date, so both are counted. The date test is done
-        // here: a DateTimeOffset in a LINQ Where does not translate on SQLite.
+        // is held until someone collects.
         if (_alertSettings.IndustryJobsReady)
         {
             try
             {
-                var utcNow = DateTimeOffset.UtcNow;
-                var ready  = (await Off(() => _db.EsiIndustryJobs.AsNoTracking()
-                        .Where(j => j.Status == "ready" || j.Status == "active")
-                        .Select(j => new { j.Status, j.EndDate })
-                        .ToListAsync()))
-                    .Count(j => j.Status == "ready" || j.EndDate <= utcNow);
+                var ready = await Off(() => _data.JobsReadyAsync());
 
                 if (ready > 0)
                     newAlerts.Add(new AlertRowVm
@@ -1919,23 +1710,13 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
 
         // Contracts on the user's side of the table: the active ones assigned to a character or
         // personal corporation, which are waiting on them; and, of those and the ones they
-        // issued, any in the last 15% of its life. Expiry is judged here rather than in SQL: a
-        // DateTimeOffset in a LINQ Where does not translate on SQLite, and the set is small.
+        // issued, any in the last 15% of its life.
         if (_alertSettings.OutstandingContracts || _alertSettings.ExpiringContracts)
         {
             try
             {
-                var utcNow = DateTimeOffset.UtcNow;
-                var mine   = (await Off(() => _db.Characters.AsNoTracking().Select(c => c.Id).ToListAsync()))
-                    .Concat(await Off(() => _db.Corporations.AsNoTracking().Where(c => c.IsPersonal).Select(c => (long)c.Id).ToListAsync()))
-                    .ToHashSet();
-                var active = (await Off(() => _db.EsiContracts.AsNoTracking()
-                        .Where(c => c.Status == "outstanding" && (c.OwnerType == "character" || c.OwnerType == "corporation"))
-                        .Select(c => new { c.ContractId, c.IssuerId, c.IssuerCorporationId, c.ForCorporation, c.AssigneeId, c.DateIssued, c.DateExpired })
-                        .ToListAsync()))
-                    .Where(c => c.DateExpired is null || c.DateExpired > utcNow)
-                    .GroupBy(c => c.ContractId).Select(g => g.First())   // every party that sees one stores a copy
-                    .ToList();
+                var utcNow = AppClock.UtcNow;
+                var (mine, active) = await Off(() => _data.LiveContractsAsync(utcNow));
 
                 if (_alertSettings.OutstandingContracts)
                 {
@@ -1979,10 +1760,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         {
             try
             {
-                var unread = await Off(() => _db.EsiMailHeaders.AsNoTracking()
-                    .Where(m => !m.IsRead && _db.Characters.Any(c => c.Id == m.CharacterId))
-                    .Select(m => m.MailId).Distinct()
-                    .CountAsync());
+                var unread = await Off(() => _data.UnreadMailAsync());
                 if (unread > 0)
                     newAlerts.Add(new AlertRowVm
                     {
@@ -1996,12 +1774,11 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         // Direct messages waiting to be read, from every service. Opening the conversation is what clears this.
         try
         {
-            var jabber = await Off(() => _db.JabberMessages.AsNoTracking().CountAsync(m => !m.IsRead && m.IsAlert && !m.IsRoom));
-            var mumble = await Off(() => _db.MumbleDirectMessages.AsNoTracking().CountAsync(m => !m.IsRead && m.IsAlert));
-            if (jabber + mumble > 0)
+            var direct = await Off(() => _data.UnreadDirectMessagesAsync());
+            if (direct > 0)
                 newAlerts.Add(new AlertRowVm
                 {
-                    Message = Counted(nameof(OverviewText.AlertUnreadDirectOther), jabber + mumble),
+                    Message = Counted(nameof(OverviewText.AlertUnreadDirectOther), direct),
                     NavigateCommand = NavigateToMessages is not null ? ReactiveCommand.Create(NavigateToMessages) : null,
                 });
         }
@@ -2010,7 +1787,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         // Jabber rooms that named this person. Opening the room is what clears this.
         try
         {
-            var waiting = await Off(() => _db.JabberMessages.AsNoTracking().CountAsync(m => !m.IsRead && m.IsAlert && m.IsRoom));
+            var waiting = await Off(() => _data.UnreadRoomMentionsAsync());
             if (waiting > 0)
                 newAlerts.Add(new AlertRowVm
                 {
@@ -2022,8 +1799,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
 
         // Structures — fuel, attacks and fit — for the corporations with structure alerts on.
         // An attack is dismissed like an asset safety alert: every copy of it, for good.
-        if (_dbFactory is { } factory
-            && (_alertSettings.StructureFuel || _alertSettings.StructureAttacked || _alertSettings.StructureFitMissing
+        if ((_alertSettings.StructureFuel || _alertSettings.StructureAttacked || _alertSettings.StructureFitMissing
                 || _alertSettings.StructureFitWrong || _alertSettings.StructureAmmoLow || _alertSettings.StructureFightersLow))
         {
             try
@@ -2040,15 +1816,14 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                     StructureFightersLow = _alertSettings.StructureFightersLow,
                     StructureFightersPct = (int)_alertSettings.StructureFightersPct,
                 };
-                foreach (var a in await Off(() => CorpStructureAlerts.EvaluateAsync(factory, settings)))
+                foreach (var a in await Off(() => _data.StructureAlertsAsync(settings)))
                     newAlerts.Add(StructureAlertRow(a));
             }
             catch (Exception ex) { _errorLogger.Log("OverviewViewModel", "StructureAlerts", ex); }
         }
 
         // Mercenary dens — anarchy, attacks and new operations — on the user's characters' own dens.
-        if (_dbFactory is { } denFactory
-            && (_alertSettings.DenAnarchy || _alertSettings.DenAttacked || _alertSettings.DenNewMto))
+        if ((_alertSettings.DenAnarchy || _alertSettings.DenAttacked || _alertSettings.DenNewMto))
         {
             try
             {
@@ -2059,7 +1834,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                     DenAttacked     = _alertSettings.DenAttacked,
                     DenNewMto       = _alertSettings.DenNewMto,
                 };
-                foreach (var a in await Off(() => MercenaryDenAlerts.EvaluateAsync(denFactory, settings)))
+                foreach (var a in await Off(() => _data.DenAlertsAsync(settings)))
                     newAlerts.Add(DenAlertRow(a));
             }
             catch (Exception ex) { _errorLogger.Log("OverviewViewModel", "DenAlerts", ex); }
@@ -2076,7 +1851,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             {
                 var wantSlots = _alertSettings.PiFreeSlots;
                 var t         = pi.Settings.Thresholds;
-                var colonies  = await Off(() => pi.ColoniesAsync(DateTimeOffset.UtcNow));
+                var colonies  = await Off(() => pi.ColoniesAsync(AppClock.UtcNow));
                 var piChars   = wantSlots ? await Off(() => pi.CharactersAsync()) : [];
                 var judged    = colonies
                     .Select(c => (C: c, A: PiColonyAttention.For(c.Forecast, t)))
@@ -2156,11 +1931,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
         // Alerts raised by the user's own alarms. Listed first and unconditionally: unlike the
         // checks above there is nothing to enable, because the user asked for each of these
         // explicitly when they built the alarm.
-        var alarmAlerts = await Off(() => _db.AlarmAlerts.AsNoTracking()
-            .Where(a => !a.Dismissed)
-            .OrderByDescending(a => a.Id)
-            .Take(50)
-            .ToListAsync());
+        var alarmAlerts = await Off(() => _data.AlarmAlertsAsync());
 
         var alarmRows = new List<AlertRowVm>();
         foreach (var alert in alarmAlerts)
@@ -2179,10 +1950,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
                 DismissCommand = ReactiveCommand.CreateFromTask(async () =>
                 {
                     _dismissedDuringLoad.Add($"alarm:{alertId}");
-                    await ExecuteAsync($"""
-                        UPDATE "AlarmAlerts" SET "Dismissed" = TRUE, "DismissedAt" = {DateTimeOffset.UtcNow}
-                        WHERE "Id" = {alertId}
-                        """);
+                    await _data.DismissAlarmAlertAsync(alertId);
 
                     var toRemove = Alerts.FirstOrDefault(a => ReferenceEquals(a, row));
                     if (toRemove is not null)
@@ -2231,10 +1999,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             {
                 _dismissedDuringLoad.Add(key);
                 foreach (var (charId, notifId) in a.Notifications)
-                    await ExecuteAsync($"""
-                        INSERT INTO "DismissedAlerts" ("CharacterId","NotificationId")
-                        VALUES ({charId},{notifId}) ON CONFLICT DO NOTHING
-                        """);
+                    await _data.DismissNotificationAsync(charId, notifId);
                 if (Alerts.FirstOrDefault(x => ReferenceEquals(x, row)) is { } toRemove)
                 {
                     Alerts.Remove(toRemove);
@@ -2266,10 +2031,7 @@ public sealed class OverviewViewModel : ReactiveObject, IDisposable
             {
                 _dismissedDuringLoad.Add(key);
                 foreach (var (charId, notifId) in a.Notifications)
-                    await ExecuteAsync($"""
-                        INSERT INTO "DismissedAlerts" ("CharacterId","NotificationId")
-                        VALUES ({charId},{notifId}) ON CONFLICT DO NOTHING
-                        """);
+                    await _data.DismissNotificationAsync(charId, notifId);
                 if (Alerts.FirstOrDefault(x => ReferenceEquals(x, row)) is { } toRemove)
                 {
                     Alerts.Remove(toRemove);

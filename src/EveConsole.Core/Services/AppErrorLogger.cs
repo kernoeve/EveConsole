@@ -62,7 +62,7 @@ public class AppErrorLogger
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
             db.AppErrors.Add(new AppErrorEntry
             {
-                OccurredAt   = DateTimeOffset.UtcNow,
+                OccurredAt   = AppClock.UtcNow,
                 Source       = source,
                 Context      = context,
                 Message      = message,

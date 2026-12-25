@@ -5,7 +5,6 @@ using Avalonia.Threading;
 using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -162,9 +161,10 @@ public class StationMaterialLine
     public void OpenItem() => EveConsole.Services.EntityNavigator.Instance.Item(MaterialTypeId);
 }
 
-public class ProductionCalculatorViewModel : ReactiveObject
+public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly GameData      _gameData;
+    private readonly IndyParkStore _parkStore;
     private readonly ProductionCalculatorService     _service;
 
     // ── Search ────────────────────────────────────────────────────────────
@@ -285,7 +285,7 @@ public class ProductionCalculatorViewModel : ReactiveObject
     // Station mode asks "what do I still have to haul in", asset mode asks "what do I
     // have to buy at all". The choice sticks between sessions because a given player
     // almost always wants the same one.
-    private const string RawMissingModeKey = "prodcalc.raw_missing_by_station";
+    private static readonly Setting<bool> RawMissingModeKey = Setting.Bool("prodcalc.raw_missing_by_station", true);
 
     private readonly AppPreferencesService? _prefs;
 
@@ -307,7 +307,7 @@ public class ProductionCalculatorViewModel : ReactiveObject
         : IndustryText.CalcMissingByAssets;
 
     // ── Jobs tab: by hierarchy or by station ──────────────────────────────
-    private const string JobsByStationKey = "prodcalc.jobs_by_station";
+    private static readonly Setting<bool> JobsByStationKey = Setting.Bool("prodcalc.jobs_by_station");
 
     private bool _jobsByStation;
     /// <summary>The Jobs tab groups its jobs under the facility each runs at, instead of under the
@@ -319,7 +319,7 @@ public class ProductionCalculatorViewModel : ReactiveObject
         {
             if (_jobsByStation == value) return;
             this.RaiseAndSetIfChanged(ref _jobsByStation, value);
-            if (_prefs is not null) _ = _prefs.SetBoolAsync(JobsByStationKey, value);
+            if (_prefs is not null) _ = _prefs.SetAsync(JobsByStationKey, value);
         }
     }
 
@@ -331,7 +331,7 @@ public class ProductionCalculatorViewModel : ReactiveObject
     private async Task OnMissingModeChangedAsync()
     {
         if (_prefs is not null)
-            await _prefs.SetBoolAsync(RawMissingModeKey, _rawMissingByStation);
+            await _prefs.SetAsync(RawMissingModeKey, _rawMissingByStation);
 
         // Recompute in place. The raw material rows notify, so the grid updates without
         // reassigning Plan — which would rebuild and collapse the Jobs tree.
@@ -580,15 +580,17 @@ public class ProductionCalculatorViewModel : ReactiveObject
     private int _suppressSearchCount;
 
     public ProductionCalculatorViewModel(
-        IDbContextFactory<AppDbContext> dbFactory,
+        GameData                        gameData,
+        IndyParkStore                   parkStore,
         ProductionCalculatorService     service,
         AppPreferencesService?          prefs = null)
     {
-        _dbFactory = dbFactory;
+        _gameData  = gameData;
+        _parkStore = parkStore;
         _service   = service;
         _prefs     = prefs;
-        _rawMissingByStation = prefs?.GetBool(RawMissingModeKey, true) ?? true;
-        _jobsByStation       = prefs?.GetBool(JobsByStationKey, false) ?? false;
+        _rawMissingByStation = prefs?.Get(RawMissingModeKey) ?? true;
+        _jobsByStation       = prefs?.Get(JobsByStationKey) ?? false;
 
         var canAdd  = this.WhenAnyValue(x => x.CanAdd);
         var canCalc = this.WhenAnyValue(x => x.IsBusy, x => x.Queue.Count, (b, c) => !b && c > 0);
@@ -623,6 +625,15 @@ public class ProductionCalculatorViewModel : ReactiveObject
         };
 
         _ = LoadParksAsync();
+        _life.OnChanged(DataArea.IndyParks, () => _ = LoadParksAsync());
+    }
+
+    private readonly ToolLife _life = new();
+
+    public void Dispose()
+    {
+        _life.Dispose();
+        GC.SuppressFinalize(this);
     }
 
     /// <summary>
@@ -634,8 +645,7 @@ public class ProductionCalculatorViewModel : ReactiveObject
     /// </summary>
     public async Task LoadParksAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        var parks     = await db.IndyParks.AsNoTracking().OrderBy(p => p.Name).ToListAsync();
+        var parks     = await _parkStore.ListAsync();
         var defaultId = parks.FirstOrDefault(p => p.IsDefault)?.Id;
 
         await Avalonia.Threading.Dispatcher.UIThread.InvokeAsync(() =>
@@ -660,28 +670,10 @@ public class ProductionCalculatorViewModel : ReactiveObject
         PendingType = null;
         if (text.Length < 2) { ShowResults = false; return; }
 
-        // The English name or the one shown: a name typed in the interface language matches by
-        // the ids of the types it names.
-        await SdeNames.EnsureLoadedAsync();
-        var shownIds = SdeNames.Find(SdeNameKind.Type, text).Select(id => (int)id).ToList();
-
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        // Only offer items that can actually be produced — i.e. types that are the output of a
-        // manufacturing or reaction blueprint. This excludes BPOs, raw materials, etc.
-        var matches = await db.SdeTypes.AsNoTracking()
-            .Where(t => t.Published
-                     && (EF.Functions.Like(t.Name, $"%{text}%") || shownIds.Contains(t.TypeId))
-                     && db.SdeBlueprintProducts.Any(p => p.ProductTypeId == t.TypeId
-                            && (p.Activity == "manufacturing" || p.Activity == "reaction")))
-            .OrderBy(t => t.Name)
-            .Take(100)
-            .Select(t => new { t.TypeId, t.Name })
-            .ToListAsync();
-
-        // Listed by the name shown. The hundred are still the first hundred in English order.
-        foreach (var r in matches.Select(m => new ProdTypeSearchResult { TypeId = m.TypeId, TypeName = m.Name })
-                                 .OrderBy(r => r.DisplayName, StringComparer.CurrentCulture))
-            SearchResults.Add(r);
+        // Only what can be made: no blueprints, no raw materials.
+        var matches = await _gameData.FindItemsAsync(text, ItemsOffered.Made, 100);
+        if (SearchText != text) return;   // typed on since
+        foreach (var m in matches) SearchResults.Add(new ProdTypeSearchResult { TypeId = m.TypeId, TypeName = m.Name });
         ShowResults = SearchResults.Count > 0;
     }
 

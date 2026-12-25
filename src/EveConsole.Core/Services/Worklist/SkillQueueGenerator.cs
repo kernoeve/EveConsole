@@ -72,7 +72,7 @@ public class SkillQueueGenerator(IDbContextFactory<AppDbContext> dbFactory) : IW
             .GroupBy(q => q.CharacterId)
             .ToDictionary(g => g.Key, g => g.Select(x => x.FinishDate).ToList());
 
-        var now      = DateTimeOffset.UtcNow;
+        var now      = AppClock.UtcNow;
         var warnDays = Math.Max(1, alerts.SkillQueueEmptyDays);
         var cutoff   = now.AddDays(warnDays);
 

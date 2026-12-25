@@ -270,9 +270,9 @@ public sealed class IntelService(
         // this cannot wait for new chat the way the chat-to-chat supersede does. Once a minute
         // is enough: the live map works out who is where itself; this is for the reports' own
         // "superseded" mark.
-        if (written > 0 || DateTimeOffset.UtcNow - _lastKillSupersede > TimeSpan.FromMinutes(1))
+        if (written > 0 || AppClock.UtcNow - _lastKillSupersede > TimeSpan.FromMinutes(1))
         {
-            _lastKillSupersede = DateTimeOffset.UtcNow;
+            _lastKillSupersede = AppClock.UtcNow;
             try
             {
                 using var db = dbFactory.CreateDbContext();
@@ -311,7 +311,7 @@ public sealed class IntelService(
     /// </summary>
     private static async Task SupersedeByKillmailsAsync(AppDbContext db, CancellationToken ct)
     {
-        var since     = DateTimeOffset.UtcNow - KillSupersedeWindow;
+        var since     = AppClock.UtcNow - KillSupersedeWindow;
         var sinceText = since.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
 
         #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
@@ -350,7 +350,7 @@ public sealed class IntelService(
             .Select(s => s.Id).Distinct().ToList();
         if (superseded.Count == 0) return;
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         await db.IntelReports
             .Where(r => superseded.Contains(r.Id) && !r.Obsolete)
             .ExecuteUpdateAsync(s => s.SetProperty(r => r.Obsolete, true)
@@ -671,7 +671,7 @@ public sealed class IntelService(
 
                 pending.Add(built);
                 if (basis is null) threads.AddNew(report, built.Pilots);
-                else threads.AddFollowUp(basis, report, built.Pilots, DateTimeOffset.UtcNow);
+                else threads.AddFollowUp(basis, report, built.Pilots, AppClock.UtcNow);
 
                 // A clear is a row now (Kind 1), standing for its own time; it still retires what
                 // was standing in its system before it. A relay of a clear already held does not: stamped later, it
@@ -967,7 +967,7 @@ public sealed class IntelService(
         await db.SaveChangesAsync(ct);
 
         // What the batch's follow-ups restated from earlier batches is superseded by them.
-        await threads.SupersedeRestatedAsync(db, DateTimeOffset.UtcNow, ct);
+        await threads.SupersedeRestatedAsync(db, AppClock.UtcNow, ct);
 
         db.ChangeTracker.Clear();
         return pending.Count;
@@ -1010,7 +1010,7 @@ public sealed class IntelService(
     {
         if (clears.Count == 0) return;
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
         foreach (var (systemId, at) in clears)
             await db.IntelReports
@@ -1039,11 +1039,11 @@ public sealed class IntelService(
     /// </summary>
     private static Task SupersedeAllAsync(AppDbContext db, CancellationToken ct)
     {
-        var since = DateTimeOffset.UtcNow - SupersedeWindow;
+        var since = AppClock.UtcNow - SupersedeWindow;
         var sinceText = since.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", System.Globalization.CultureInfo.InvariantCulture);
         // ⚠️ The value, not a rendering of it. ObsoleteSetOn is a timestamptz on a server,
         // and text does not implicitly convert into one. The bound is text: ReportedAt is.
-        return db.Database.ExecuteSqlRawAsync(SupersedeSql, [DateTimeOffset.UtcNow, sinceText], ct);
+        return db.Database.ExecuteSqlRawAsync(SupersedeSql, [AppClock.UtcNow, sinceText], ct);
     }
 
     /// <summary>How far back one report can still supersede another.</summary>
@@ -1117,7 +1117,7 @@ public sealed class IntelService(
         var known = await db.CharacterAffiliations
             .Where(a => wanted.Contains(a.CharacterId))
             .ToListAsync(ct);
-        var stale = DateTimeOffset.UtcNow - AffiliationRefresh;
+        var stale = AppClock.UtcNow - AffiliationRefresh;
 
         // Never seen, or seen again more than a week after the last look: people change corp,
         // and a hostile shown under last year's ticker is a wrong call.
@@ -1132,7 +1132,7 @@ public sealed class IntelService(
             if (found.Count == 0) { db.ChangeTracker.Clear(); return; }
 
             var byId = known.ToDictionary(k => k.CharacterId);
-            var now  = DateTimeOffset.UtcNow;
+            var now  = AppClock.UtcNow;
             foreach (var f in found)
             {
                 if (byId.TryGetValue(f.CharacterId, out var row))
@@ -1215,7 +1215,7 @@ public sealed class IntelService(
         var named = setRegions.TryGetValue(channel, out var list) ? list : null;
         var key   = named is null ? "" : string.Join('\n', named);
         if (_hints.TryGetValue(channel, out var cached) && cached.Regions == key
-            && DateTimeOffset.UtcNow - cached.At < TimeSpan.FromHours(1))
+            && AppClock.UtcNow - cached.At < TimeSpan.FromHours(1))
             return cached.Hints;
 
         var (frequency, learned) = await LearnAsync(db, vocabulary, channel, ct);
@@ -1229,7 +1229,7 @@ public sealed class IntelService(
         }
 
         var hints = new IntelChannelHints(regions, frequency);
-        _hints[channel] = (DateTimeOffset.UtcNow, key, hints);
+        _hints[channel] = (AppClock.UtcNow, key, hints);
         return hints;
     }
 
@@ -1238,7 +1238,7 @@ public sealed class IntelService(
     private static async Task<(Dictionary<int, int> Frequency, HashSet<int> Regions)> LearnAsync(
         AppDbContext db, IntelVocabulary vocabulary, string channel, CancellationToken ct)
     {
-        var since = DateTimeOffset.UtcNow.AddDays(-365).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ");
+        var since = AppClock.UtcNow.AddDays(-365).UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ");
 
         // Relayed copies count, on purpose: what is counted is the systems THIS channel names, one channel at a time,
         // so nothing is counted twice. A relay room's lines are mostly copies, and they are what it talks about; left
@@ -1351,7 +1351,7 @@ public sealed class IntelService(
         // Names already found to be nobody, recently: not asked about again.
         // ⚠️ The age is checked in memory: a DateTimeOffset comparison does not translate on SQLite.
         var left = wanted.Where(n => !found.ContainsKey(n)).ToList();
-        var recheck = DateTimeOffset.UtcNow - MissRecheck;
+        var recheck = AppClock.UtcNow - MissRecheck;
         foreach (var chunk in left.Chunk(500))
             foreach (var m in await db.NameLookupMisses.AsNoTracking().Where(m => chunk.Contains(m.Name))
                          .Select(m => new { m.Name, m.CheckedAt }).ToListAsync(ct))
@@ -1410,7 +1410,7 @@ public sealed class IntelService(
         // re-parse asks ESI again about every ship type, gate name and stray word in the
         // channel history, which is the bulk of what a re-parse costs.
         // ⚠️ The age is checked in memory: a DateTimeOffset comparison does not translate on SQLite.
-        var fresh = DateTimeOffset.UtcNow - MissRecheck;
+        var fresh = AppClock.UtcNow - MissRecheck;
         var misses = await db.NameLookupMisses.AsNoTracking()
             .Where(m => unknown.Contains(m.Name)).Select(m => new { m.Name, m.CheckedAt }).ToListAsync(ct);
         foreach (var m in misses.Where(m => m.CheckedAt >= fresh)) _nameCache[m.Name] = null;
@@ -1464,7 +1464,7 @@ public sealed class IntelService(
         var existing = await db.NameLookupMisses.AsNoTracking()
             .Where(m => names.Contains(m.Name)).Select(m => m.Name).ToListAsync(ct);
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         if (existing.Count > 0)
             await db.NameLookupMisses.Where(m => existing.Contains(m.Name))
                 .ExecuteUpdateAsync(s => s.SetProperty(m => m.CheckedAt, now), ct);
@@ -1496,7 +1496,7 @@ public sealed class IntelService(
             .GroupBy(f => f.Id).Select(g => g.First())
             .Select(f => new UniverseName
             {
-                EntityId = f.Id, Name = f.Name, Category = f.Category, PulledAt = DateTimeOffset.UtcNow,
+                EntityId = f.Id, Name = f.Name, Category = f.Category, PulledAt = AppClock.UtcNow,
             })
             .ToList();
 

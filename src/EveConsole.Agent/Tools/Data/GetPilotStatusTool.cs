@@ -99,7 +99,7 @@ public sealed class GetPilotStatusTool : IAgentTool
         if (pilots.Count == 0)
             return "No character has a status yet — none is set up, or the first poll has not run.";
 
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         var sb  = new StringBuilder();
 
         if (name.Length > 0)

@@ -24,13 +24,13 @@ public sealed class WalletFeed(EsiClient esi, AssetActivity assetActivity)
                 OwnerType = "character",
                 Division  = 0,
                 Balance   = (decimal)r.Data,
-                UpdatedAt = DateTimeOffset.UtcNow,
+                UpdatedAt = AppClock.UtcNow,
             });
         }
         else
         {
             existing.Balance   = (decimal)r.Data;
-            existing.UpdatedAt = DateTimeOffset.UtcNow;
+            existing.UpdatedAt = AppClock.UtcNow;
         }
         await db.SaveChangesAsync(ct);
         return PollingResult.From(r);
@@ -229,7 +229,7 @@ public sealed class WalletFeed(EsiClient esi, AssetActivity assetActivity)
             OwnerType = "corporation",
             Division  = b.Division,
             Balance   = (decimal)b.Balance,
-            UpdatedAt = DateTimeOffset.UtcNow,
+            UpdatedAt = AppClock.UtcNow,
         }));
         await db.SaveChangesAsync(ct);
         return PollingResult.From(r);

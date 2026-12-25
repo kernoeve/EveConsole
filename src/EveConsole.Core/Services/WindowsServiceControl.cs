@@ -495,7 +495,7 @@ public static class WindowsServiceControl
         try
         {
             Directory.CreateDirectory(MachineConfig.Folder);
-            File.AppendAllText(InstallLogPath, $"{DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss}  {message}{Environment.NewLine}");
+            File.AppendAllText(InstallLogPath, $"{AppClock.Now:yyyy-MM-dd HH:mm:ss}  {message}{Environment.NewLine}");
         }
         catch { /* nothing left to try */ }
 

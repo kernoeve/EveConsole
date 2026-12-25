@@ -36,9 +36,6 @@ public class WorklistService(
 
     public WorklistSettings Settings => settings;
 
-    /// <summary>For the dialogs that look items up before a tick is recorded.</summary>
-    public IDbContextFactory<AppDbContext> DbFactory => dbFactory;
-
     public async Task<WorklistRun> BuildAsync(CancellationToken ct = default)
     {
         // Every load the generators share — the production context, the delivery-lag snapshot,
@@ -93,7 +90,7 @@ public class WorklistService(
         await ApplyVolumeAsync(sections, ct);
         await ApplyStateAsync(sections, ct);
 
-        return new WorklistRun(sections, DateTimeOffset.UtcNow);
+        return new WorklistRun(sections, AppClock.UtcNow);
     }
 
     /// <summary>
@@ -757,7 +754,7 @@ public class WorklistService(
             .Where(s => keys.Contains(s.Key))
             .ToDictionaryAsync(s => s.Key, ct);
 
-        var now      = DateTimeOffset.UtcNow;
+        var now      = AppClock.UtcNow;
         var newState = new List<WorklistItemState>();
         var seen     = new HashSet<string>();
 
@@ -849,7 +846,7 @@ public class WorklistService(
                                           CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var now  = DateTimeOffset.UtcNow;
+        var now  = AppClock.UtcNow;
         var from = trip.DropOff.Select(l => l.OtherId).FirstOrDefault(id => id > 0);
         if (from <= 0 || trip.StationId <= 0) return;
 
@@ -883,7 +880,7 @@ public class WorklistService(
     public async Task MarkHauledAsync(long pilotId, WorklistHaulStop stop, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
 
         // The table is an hour or two of ticks: read whole, and old ones let go of on the way.
         var marks = await db.HaulMarks.ToListAsync(ct);
@@ -988,7 +985,7 @@ public class WorklistService(
         var row = await db.WorklistItemStates.FirstOrDefaultAsync(s => s.Key == key, ct);
         if (row is null)
         {
-            row = new WorklistItemState { Key = key, FirstSeenAt = DateTimeOffset.UtcNow };
+            row = new WorklistItemState { Key = key, FirstSeenAt = AppClock.UtcNow };
             db.WorklistItemStates.Add(row);
         }
 

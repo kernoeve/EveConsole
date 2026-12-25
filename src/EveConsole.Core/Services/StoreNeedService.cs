@@ -121,9 +121,9 @@ public sealed class StoreNeedService(
         await _gate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            if (_plan is not null && DateTime.UtcNow - _planAt < PlanAge) return _plan;
+            if (_plan is not null && AppClock.UtcDateTime - _planAt < PlanAge) return _plan;
             _plan = await GatherAsync(ct).ConfigureAwait(false);
-            _planAt = DateTime.UtcNow;
+            _planAt = AppClock.UtcDateTime;
             return _plan;
         }
         finally

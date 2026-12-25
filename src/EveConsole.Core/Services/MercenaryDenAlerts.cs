@@ -34,7 +34,7 @@ public static class MercenaryDenAlerts
         if (!s.DenAnarchy && !s.DenAttacked && !s.DenNewMto) return result;
 
         var dens = await MercenaryDens.LoadAsync(dbFactory, ct);
-        var now  = DateTimeOffset.UtcNow;
+        var now  = AppClock.UtcNow;
 
         string Name(MercenaryDenInfo d) => string.Format(OverviewText.AlertDenName, d.Owner, d.Planet);
 

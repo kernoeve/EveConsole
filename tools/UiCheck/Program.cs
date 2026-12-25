@@ -253,6 +253,12 @@ static class Start
         await Ui.Settle(300);
         Console.WriteLine($"started      {clock.Elapsed.TotalSeconds:0.0} s");
 
+        // Screens are made when first opened: a start makes only what the Overview shows of them.
+        var made = Ui.Vm.Made<object>().Select(s => s.GetType().Name).Distinct().Order().ToList();
+        Check.That(made.All(n => n is nameof(SaleListingViewModel) or nameof(IncomeExpenseViewModel) or nameof(WorklistViewModel)),
+                   $"starting made screens nobody opened: {string.Join(", ", made)}");
+        Console.WriteLine($"made         {(made.Count == 0 ? "no screens" : string.Join(", ", made))}");
+
         // A size of its own for every picture.
         Ui.Main.Width = 1600; Ui.Main.Height = 1000;
 

@@ -34,7 +34,7 @@ public sealed class SysBridgeVm
                         ?? (b.IsManual ? MapText.BridgeSourceManual : "");
         Access        = BridgeRowVm.AccessText(b);
         Fuel          = b.FuelExpires is { } f
-            ? string.Format(MapText.BridgeFuelDays, Math.Max(0, (int)(f - DateTimeOffset.UtcNow).TotalDays),
+            ? string.Format(MapText.BridgeFuelDays, Math.Max(0, (int)(f - AppClock.UtcNow).TotalDays),
                             f.ToLocalTime().ToString("d", CultureInfo.CurrentCulture))
             : "";
         Signature     = $"{Gate}|{Access}|{Fuel}";

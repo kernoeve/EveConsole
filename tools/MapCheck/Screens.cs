@@ -156,7 +156,7 @@ internal static class ScreenChecks
     {
         var corps = new ObservableCollection<Corporation>(p.Corps);
         var mine = corps.Single(c => c.Id == (int)Corp);
-        using var vm = new CorpStructuresViewModel(p.Db, corps, p.Errors);
+        using var vm = new CorpStructuresViewModel(new CorpStructureStore(p.Db), new GameData(p.Db), corps, p.Errors);
         Check("corp structures: a corporation picked, nothing read before the tool is opened", vm.SelectedCorp is not null && vm.Rows.Count == 0 && vm.Status == CorpText.StatusSelectCorp);
         vm.SelectedCorp = mine;
         Check("corp structures: the choice remembered", UiState.GetLong(UiState.CorpStructuresCorp, 0) == Corp);
@@ -284,7 +284,7 @@ internal static class ScreenChecks
     private static async Task BrowserAsync(Parts p)
     {
         UiState.SetBool(UiState.StructuresShowUnknown, false);
-        var vm = new StructureBrowserViewModel(p.Db, p.Polling, p.Esi, new FittingOptionService(p.Db), p.Prefs, p.IndyLink);
+        var vm = new StructureBrowserViewModel(new StructureStore(p.Db, p.Esi), p.Polling, new FittingOptionService(p.Db), p.Prefs, p.IndyLink);
         Check("browser: loaded, those ESI will not describe hidden", await Until(() => !vm.Busy && vm.Rows.Count > 0) && vm.Rows.All(r => r.IsKnown)
                                                                      && vm.Rows.Any(r => r.StructureId == Hall), vm.Status);
         var hidden = await ReadAsync(p, db => db.Structures.CountAsync(s => s.Status != (int)StructureStatus.Resolved));

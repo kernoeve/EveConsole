@@ -578,7 +578,7 @@ public sealed class IntelPasteService(
         // chip off): past it, everything left out is a friend, so the replace below is right, and the text below
         // holds only names kept or confirmed to be nobody.
         if (!preview.CanSave) throw new InvalidOperationException("Nothing to save.");
-        var when = at ?? DateTimeOffset.UtcNow;
+        var when = at ?? AppClock.UtcNow;
         var whenText = IntelLastSeenWriter.Format(when);
         var local = preview.Kind == IntelPasteKind.Local;
         var clear = preview.IsClear;

@@ -1,14 +1,12 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
 using LiveChartsCore;
 using LiveChartsCore.Defaults;
 using LiveChartsCore.SkiaSharpView;
 using LiveChartsCore.SkiaSharpView.Painting;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using SkiaSharp;
 using Avalonia.Media;
@@ -94,8 +92,7 @@ public record LpHistoryPeriod(string Label, int Days);   // Days = -1 → all ti
 /// </summary>
 public class LpMarketValuesViewModel : ReactiveObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly LpValueService?                 _valueService;
+    private readonly LpValueService _valueService;
 
     public ObservableCollection<LpCorpValueVm> Corps { get; } = [];
 
@@ -107,15 +104,13 @@ public class LpMarketValuesViewModel : ReactiveObject
         new(MarketText.PeriodAllTime,     -1),
     ];
 
-    public LpMarketValuesViewModel(IDbContextFactory<AppDbContext> dbFactory,
-                                   LpValueService? valueService = null)
+    public LpMarketValuesViewModel(LpValueService valueService)
     {
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
         ChartPaint.TrackAxesOf(this);
 
-        _dbFactory      = dbFactory;
         _valueService   = valueService;
         _selectedPeriod = Periods[2];        // Past 365 Days
 
@@ -142,11 +137,11 @@ public class LpMarketValuesViewModel : ReactiveObject
         }
     }
 
-    public bool CanRecalculate => _valueService is not null && !IsRecalculating;
+    public bool CanRecalculate => !IsRecalculating;
 
     public async Task RecalculateAsync()
     {
-        if (_valueService is null || IsRecalculating) return;
+        if (IsRecalculating) return;
 
         IsRecalculating = true;
         Status = MarketText.StatusRecalculatingLp;
@@ -185,9 +180,7 @@ public class LpMarketValuesViewModel : ReactiveObject
     {
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var values = await db.LpCorpValues.AsNoTracking().ToListAsync();
+            var (values, names, typeNames, held) = await _valueService.CurrentAsync();
             if (values.Count == 0)
             {
                 await Dispatcher.UIThread.InvokeAsync(() =>
@@ -199,25 +192,9 @@ public class LpMarketValuesViewModel : ReactiveObject
                 return;
             }
 
-            var corpIds = values.Select(v => v.CorporationId).ToList();
-            var names = await db.SdeNpcCorporations.AsNoTracking()
-                .Where(c => corpIds.Contains(c.CorporationId))
-                .ToDictionaryAsync(c => c.CorporationId, c => c.Name);
-
             // The rows carry the corporations' and items' names as shown (display only: they are
             // opened and matched by id), so they wait for the interface language's first.
             await SdeNames.EnsureLoadedAsync();
-
-            var typeIds = values.Select(v => v.BestTypeId).Distinct().ToList();
-            var typeNames = await db.SdeTypes.AsNoTracking()
-                .Where(t => typeIds.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
-
-            // Highest balance any one character holds — LP cannot be pooled to spend.
-            var held = (await db.EsiLoyaltyPoints.AsNoTracking()
-                    .Where(l => corpIds.Contains(l.CorporationId)).ToListAsync())
-                .GroupBy(l => l.CorporationId)
-                .ToDictionary(g => g.Key, g => g.Max(l => l.Points));
 
             var rows = values
                 .Select(v => new LpCorpValueVm(
@@ -307,22 +284,7 @@ public class LpMarketValuesViewModel : ReactiveObject
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            // Dates are stored as "yyyy-MM-dd" strings and compared as such — SQLite cannot
-            // translate a DateTimeOffset comparison, and the ISO form sorts correctly anyway.
-            var query = db.LpCorpValueSnapshots.AsNoTracking()
-                .Where(s => s.CorporationId == corp.CorporationId);
-
-            if (period.Days > 0)
-            {
-                var from = DateTime.UtcNow.AddDays(-period.Days).ToString("yyyy-MM-dd");
-#pragma warning disable CA1309 // In the database: EF Core translates only the two-argument string.Compare.
-                query = query.Where(s => string.Compare(s.Date, from) >= 0);
-#pragma warning restore CA1309
-            }
-
-            var rows = await query.OrderBy(s => s.Date).ToListAsync();
+            var rows = await _valueService.HistoryAsync(corp.CorporationId, period.Days > 0 ? AppClock.UtcDateTime.AddDays(-period.Days) : null);
 
             await Dispatcher.UIThread.InvokeAsync(() =>
             {

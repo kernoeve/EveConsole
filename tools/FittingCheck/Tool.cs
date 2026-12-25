@@ -69,7 +69,7 @@ internal static class ToolChecks
         await using (var db = await w.Db.CreateDbContextAsync())
             pilots = await db.Characters.AsNoTracking().Where(c => c.Id == w.Fake.Alpha.Id || c.Id == w.Fake.Bravo.Id).ToListAsync();
         Step("pilots added");
-        var vm = new FittingViewModel(w.Db, fittings, new ObservableCollection<Character>(pilots), esi);
+        var vm = new FittingViewModel(new FittingWorkshop(w.Db, esi), new GameData(w.Db), new OwnerDirectory(w.Db), fittings, new ObservableCollection<Character>(pilots), esi);
         Step("vm");
         try
         {

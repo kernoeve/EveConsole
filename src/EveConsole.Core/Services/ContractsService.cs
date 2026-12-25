@@ -221,7 +221,7 @@ public class ContractsService : ReactiveObject
 
             try { await Task.Delay(CallDelayMs, ct); } catch (OperationCanceledException) { break; }
         }
-        StatusText = $"Contracts: public list updated ({total:N0}) — {DateTimeOffset.Now:t}";
+        StatusText = $"Contracts: public list updated ({total:N0}) — {AppClock.Now:t}";
     }
 
     // Upsert a region's public contracts. Existing rows are updated and missing ones inserted;
@@ -233,7 +233,7 @@ public class ContractsService : ReactiveObject
     private static async Task UpsertPublicContractsAsync(
         AppDbContext db, int regionId, List<EsiPublicContract> data, bool complete, CancellationToken ct)
     {
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         var existing = (await db.EsiContracts
                 .Where(c => c.OwnerType == "public" && c.OwnerId == regionId)
                 .ToListAsync(ct))
@@ -496,7 +496,7 @@ public class ContractsService : ReactiveObject
         }, ct)));
 
         StatusText = $"Contracts: item pass done ({done:N0} pulled, {refused:N0} refused, "
-                   + $"{skipped:N0} skipped, {gone:N0} closed before they were read) — {DateTimeOffset.Now:t}";
+                   + $"{skipped:N0} skipped, {gone:N0} closed before they were read) — {AppClock.Now:t}";
     }
 
     // Fetches a contract's items via the right endpoint and stores them (dedup by RecordId).
@@ -691,7 +691,7 @@ public class ContractsService : ReactiveObject
             .Select(g => g.First())
             .ToList();
 
-        var now      = DateTimeOffset.UtcNow;
+        var now      = AppClock.UtcNow;
         var todayUtc = now.UtcDateTime.Date;
         // The averaging period (Settings → Market; 30 days unless changed). The average and the
         // contract count are both taken over it, so the minimum means "in the same period".
@@ -831,7 +831,7 @@ public class ContractsService : ReactiveObject
         var staleBpcs = bpcResults.Count(b => b.BestPerRun is null && b.Avg30PerRun is null);
         StatusText = $"Contracts: priced {results.Count:N0} types, {bpcResults.Count:N0} BPCs"
                    + (staleBpcs > 0 ? $" ({staleBpcs:N0} from older contracts)" : "")
-                   + $" — {DateTimeOffset.Now:t}";
+                   + $" — {AppClock.Now:t}";
 
         await FollowUps.RunAsync(AfterPricing, ex => _errorLogger.Log("ContractsService", "AfterPricing", ex), ct);
     }

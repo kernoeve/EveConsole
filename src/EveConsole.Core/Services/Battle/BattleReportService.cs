@@ -47,6 +47,12 @@ public sealed partial class BattleReportService(IDbContextFactory<AppDbContext> 
 
     private const int ChunkSize = 5_000;
 
+    /// <summary>Systems by id, named for the screen, in the order given; one the game data does not know is left out.</summary>
+    public Task<List<IndexSystem>> SystemsAsync(IReadOnlyList<int> ids, CancellationToken ct = default) => SystemIndexReport.LookUpAsync(dbFactory, ids, ct);
+
+    /// <summary>Systems a search box offers for what was typed.</summary>
+    public Task<List<IndexSystem>> SearchSystemsAsync(string text, CancellationToken ct = default) => SystemIndexReport.SearchAsync(dbFactory, text, ct);
+
     private const int CategoryStarbase = 23, CategorySovereignty = 40, CategoryOrbitals = 46,
                       CategoryDeployable = 22, CategoryStructure = 65, CategoryInfrastructure = 39;
     private const int GroupCapsule = 29;
@@ -237,7 +243,7 @@ public sealed partial class BattleReportService(IDbContextFactory<AppDbContext> 
         if (row is null) db.SavedBattles.Add(row = new SavedBattle());
         row.Name       = name;
         row.Definition = JsonSerializer.Serialize(definition);
-        row.UpdatedAt  = DateTimeOffset.UtcNow;
+        row.UpdatedAt  = AppClock.UtcNow;
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         return row.Id;
     }

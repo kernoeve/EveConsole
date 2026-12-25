@@ -1310,7 +1310,7 @@ public class IndustryJobGenerator(
                         var holdHours = settings.HoldForBusyPrintHours;
                         if (holdHours > 0 && allInUse && onPrint)
                         {
-                            var freeBy   = DateTimeOffset.UtcNow.AddHours(holdHours);
+                            var freeBy   = AppClock.UtcNow.AddHours(holdHours);
                             var freeSoon = printsByType.GetValueOrDefault(product.TypeId, [])
                                 .Count(b => b.LockedInJob && b.LocationId == siteId.Value
                                          && b.BusyUntil is { } until && until <= freeBy

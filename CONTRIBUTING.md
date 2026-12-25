@@ -99,8 +99,8 @@ It began as one project where anything could reach anything, and it still shows:
 the database, errors swallowed without a word. These rules keep new code from adding to what has to
 be undone.
 
-1. **Screens do not open the database.** Nothing in `ViewModels/`, `Views/` or `Controls/` calls
-   `CreateDbContext`. Queries and calculations go in a service the screen calls, where they can be
+1. **Screens do not open the database.** Nothing in `ViewModels/`, `Views/` or `Controls/` runs SQL
+   or takes a database context or the factory that makes one. Queries and calculations go in a service the screen calls, where they can be
    tested without a window.
 2. **No empty `catch`.** Log the error, or say in a comment inside it why ignoring it is safe.
 3. **No new code in `App.axaml.cs`** beyond the line that starts something. A startup step or a
@@ -119,8 +119,14 @@ be undone.
    changes with no way back, belongs in this file with its reason.
 9. **ISK on screen is written by `IskText`.** It has a form for each use, so the same amount reads
    the same in every tool.
+10. **The time comes from `AppClock`**, not from `DateTime` or `DateTimeOffset`, so a test can say what
+   time it is.
+11. **A tool's screen is made when it is first opened.** It is a property in
+   `MainWindowViewModel.Screens.cs`, and asking for it makes it. To reach one only if it is there, use
+   `AllOf<T>()`; to give it something once it is, `WhenMade<T>()`. What has to run while nobody has the
+   tool open is a service, not the screen.
 
-Tests hold the first two. The app broke both long before they were written down, so
+Tests hold the first two and the tenth. The app broke the second long before it was written down, so
 `tests/EveConsole.Tests/Structure/known.txt` lists how often each file still does, and the numbers
 only go down. Go over one and the test names the file and the lines. When you remove some, or move
 code to another file, write the list again:

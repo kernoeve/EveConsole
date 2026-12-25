@@ -21,6 +21,8 @@ public class SourceRulesTests
     [InlineData("ViewModels/A.cs", "await using var db = await _factory.CreateDbContextAsync(token);", 1)]
     [InlineData("ViewModels/Sub/A.cs", "using var db = _factory.CreateDbContext();", 1)]
     [InlineData("src/EveConsole.App/Views/A.cs", "using var db = _factory.CreateDbContext();", 1)]
+    [InlineData("ViewModels/A.cs", "using var conn = AppDb.Connect();", 1)]
+    [InlineData("ViewModels/A.cs", "IDbContextFactory<AppDbContext> factory = null;", 2)]
     [InlineData("Controls/A.cs", "var open = _factory.CreateDbContext;", 1)]
     [InlineData("ViewModels/A.cs", "// _factory.CreateDbContext() was here", 0)]
     [InlineData("ViewModels/A.cs", "var s = \"CreateDbContext()\";", 0)]
@@ -28,6 +30,15 @@ public class SourceRulesTests
     [InlineData("Services/ViewModels.cs", "using var db = _factory.CreateDbContext();", 0)]
     public void Only_screens_may_not_open_the_database(string path, string code, int expected) =>
         Assert.Equal(expected, Count(SourceRules.DatabaseInScreen, path, code));
+
+    [Theory]
+    [InlineData("var now = DateTime.UtcNow;", 1)]
+    [InlineData("var now = System.DateTimeOffset.Now;", 1)]
+    [InlineData("var day = DateTime.Today.AddDays(1);", 1)]
+    [InlineData("var now = AppClock.UtcNow;", 0)]
+    [InlineData("var day = DateTime.Parse(text);", 0)]
+    public void The_time_is_read_in_one_place(string code, int expected) =>
+        Assert.Equal(expected, Count(SourceRules.OwnClock, "Services/A.cs", code));
 
     [Fact]
     public void The_line_is_the_one_an_editor_shows() =>

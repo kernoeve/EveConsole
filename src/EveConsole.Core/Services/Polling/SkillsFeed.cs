@@ -78,7 +78,7 @@ public sealed class SkillsFeed(EsiClient esi)
                 BonusRemaps              = r.Data.BonusRemaps,
                 LastRemapDate            = r.Data.LastRemapDate,
                 AccruingRemapCooldownDate = r.Data.AccruingRemapCooldownDate,
-                UpdatedAt                = DateTimeOffset.UtcNow,
+                UpdatedAt                = AppClock.UtcNow,
             });
         }
         else
@@ -91,7 +91,7 @@ public sealed class SkillsFeed(EsiClient esi)
             existing.BonusRemaps              = r.Data.BonusRemaps;
             existing.LastRemapDate            = r.Data.LastRemapDate;
             existing.AccruingRemapCooldownDate = r.Data.AccruingRemapCooldownDate;
-            existing.UpdatedAt                = DateTimeOffset.UtcNow;
+            existing.UpdatedAt                = AppClock.UtcNow;
         }
         await db.SaveChangesAsync(ct);
         return PollingResult.From(r);

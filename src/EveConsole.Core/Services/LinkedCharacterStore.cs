@@ -106,7 +106,7 @@ public sealed class LinkedCharacterStore(IDbContextFactory<AppDbContext> dbFacto
             current ??= db.LinkedSources.Add(new LinkedSource { Source = key }).Entity;
             current.Label       = snapshot.Source;
             current.GeneratedAt = snapshot.GeneratedAt;
-            current.ImportedAt  = DateTimeOffset.UtcNow;
+            current.ImportedAt  = AppClock.UtcNow;
             current.Accounts    = snapshot.Accounts.Count;
             current.Characters  = snapshot.Characters.Count;
 

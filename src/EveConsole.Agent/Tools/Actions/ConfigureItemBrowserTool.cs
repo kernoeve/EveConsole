@@ -9,7 +9,7 @@ namespace EveConsole.Agent.Tools.Actions;
 /// </summary>
 public sealed class ConfigureItemBrowserTool : IAgentTool
 {
-    private readonly Func<string?, string?, string?, string> _callback;
+    private readonly Func<string?, string?, string?, Task<string>> _callback;
 
     public string Name => "configure_item_browser";
     public string Description =>
@@ -47,7 +47,7 @@ public sealed class ConfigureItemBrowserTool : IAgentTool
         },
     };
 
-    public ConfigureItemBrowserTool(Func<string?, string?, string?, string> callback) => _callback = callback;
+    public ConfigureItemBrowserTool(Func<string?, string?, string?, Task<string>> callback) => _callback = callback;
 
     public Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)
     {
@@ -58,6 +58,6 @@ public sealed class ConfigureItemBrowserTool : IAgentTool
         if (string.IsNullOrWhiteSpace(tab) && string.IsNullOrWhiteSpace(src) && string.IsNullOrWhiteSpace(reg))
             return Task.FromResult("Specify at least one of: tab, market_source, history_region.");
 
-        return Task.FromResult(_callback(tab, src, reg));
+        return _callback(tab, src, reg);
     }
 }

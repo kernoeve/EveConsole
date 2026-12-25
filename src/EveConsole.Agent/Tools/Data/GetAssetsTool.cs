@@ -6,8 +6,6 @@ namespace EveConsole.Agent.Tools.Data;
 
 public sealed class GetAssetsTool : IAgentTool
 {
-    private readonly string _connString;
-
     public string Name        => "get_assets";
     public string Description => "Returns the capsuleer's assets stored in the local EVE Console database. " +
                                  "Can filter by character, item name, or location. " +
@@ -24,8 +22,6 @@ public sealed class GetAssetsTool : IAgentTool
             limit          = new { type = "integer", description = "Max rows to return (default 50, max 200)." },
         },
     };
-
-    public GetAssetsTool(string connString) => _connString = connString;
 
     public async Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)
     {

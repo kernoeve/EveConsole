@@ -69,10 +69,10 @@ public sealed class EveScoutService(
 
             try
             {
-                if (settings.EveScoutEnabled && DateTimeOffset.UtcNow >= _stormsDue)
+                if (settings.EveScoutEnabled && AppClock.UtcNow >= _stormsDue)
                 {
                     await PollStormsAsync(ct);
-                    _stormsDue = DateTimeOffset.UtcNow + StormEvery;
+                    _stormsDue = AppClock.UtcNow + StormEvery;
                 }
             }
             catch (OperationCanceledException) { }
@@ -116,7 +116,7 @@ public sealed class EveScoutService(
         }
 
         var list = await resp.Content.ReadFromJsonAsync<List<SignatureDto>>(ct) ?? [];
-        var now  = DateTimeOffset.UtcNow;
+        var now  = AppClock.UtcNow;
         var rows = list
             .Where(s => s.SignatureType == "wormhole" && s.OutSystemId > 0 && s.InSystemId > 0 && s.Id.Length > 0)
             .DistinctBy(s => s.Id)
@@ -185,7 +185,7 @@ public sealed class EveScoutService(
             return 0;
         }
         var list = await resp.Content.ReadFromJsonAsync<List<ObservationDto>>(ct) ?? [];
-        var now  = DateTimeOffset.UtcNow;
+        var now  = AppClock.UtcNow;
         var rows = list
             .Where(o => o.Category == "storm" && o.SystemId > 0 && o.Id.Length > 0)
             .DistinctBy(o => o.Id)
@@ -242,7 +242,7 @@ public sealed class EveScoutService(
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var all = await db.EveScoutConnections.AsNoTracking().ToListAsync(ct);
-        var now = DateTimeOffset.UtcNow;
+        var now = AppClock.UtcNow;
         return [.. all.Where(c => c.ExpiresAt is null || c.ExpiresAt > now)];
     }
 

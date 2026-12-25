@@ -68,7 +68,7 @@ public sealed class SdeAutoUpdateService(
         await Task.Delay(TimeSpan.FromSeconds(15), ct);
         while (true)
         {
-            try { await PassAsync(DateTimeOffset.UtcNow, ct); }
+            try { await PassAsync(AppClock.UtcNow, ct); }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { return; }
             catch (Exception ex) { errors.Log("SdeImport", "looking for a new SDE", ex); }
             await Task.Delay(Pass, ct);

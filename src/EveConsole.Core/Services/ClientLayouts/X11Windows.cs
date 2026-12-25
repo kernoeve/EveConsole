@@ -676,10 +676,10 @@ internal static class X11Windows
     /// <summary>Whether the window manager says it offers this (_NET_SUPPORTED), read again now and then.</summary>
     private static bool Supports(string atom)
     {
-        if (_supported is null || DateTime.UtcNow - _supportedReadAt > TimeSpan.FromMinutes(1))
+        if (_supported is null || AppClock.UtcDateTime - _supportedReadAt > TimeSpan.FromMinutes(1))
         {
             _supported = [.. Longs(_root, "_NET_SUPPORTED")];
-            _supportedReadAt = DateTime.UtcNow;
+            _supportedReadAt = AppClock.UtcDateTime;
         }
         return _supported.Contains((long)Atom(atom));
     }

@@ -1,11 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Battle;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -37,7 +35,7 @@ public sealed class SavedBattleVm : ReactiveObject
     }
 
     /// <summary>Any of it is still open, so it could be watched live.</summary>
-    public bool IsOpenEnded => Row.Definition.Windows.Any(w => w.IsOpenAt(DateTimeOffset.UtcNow));
+    public bool IsOpenEnded => Row.Definition.Windows.Any(w => w.IsOpenAt(AppClock.UtcNow));
 
     public ReactiveCommand<Unit, Unit> OpenCommand   { get; }
     public ReactiveCommand<Unit, Unit> DeleteCommand { get; }
@@ -54,18 +52,16 @@ public sealed class BattleReportViewModel : ReactiveObject
     private readonly BattleReportService _service;
     private readonly Func<IReadOnlyList<long>, Task<Dictionary<long, string>>> _nameLookup;
     private readonly ZkillboardSettings _zkb;
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
 
     public BattleReportViewModel(BattleReportService service, Func<IReadOnlyList<long>, Task<Dictionary<long, string>>> nameLookup,
-                                 ZkillboardSettings zkb, IDbContextFactory<AppDbContext> dbFactory)
+                                 ZkillboardSettings zkb)
     {
         _service    = service;
         _nameLookup = nameLookup;
         _zkb        = zkb;
-        _dbFactory  = dbFactory;
         NewCommand  = ReactiveCommand.Create(() => { Selected = NewSession(); });
         ToggleFinderCommand = ReactiveCommand.Create(() => { ShowFinder = !ShowFinder; });
-        Finder = new BattleFinderViewModel(service, nameLookup, zkb, dbFactory, OpenFound);
+        Finder = new BattleFinderViewModel(service, nameLookup, zkb, OpenFound);
     }
 
     public ObservableCollection<SavedBattleVm> Saved { get; } = [];
@@ -148,7 +144,7 @@ public sealed class BattleReportViewModel : ReactiveObject
 
     private BattleSessionViewModel NewSession()
     {
-        var session = new BattleSessionViewModel(_service, _nameLookup, _zkb, _dbFactory, SaveAsync, Close);
+        var session = new BattleSessionViewModel(_service, _nameLookup, _zkb, SaveAsync, Close);
         Open.Add(session);
         ShowFinder = false;
         return session;

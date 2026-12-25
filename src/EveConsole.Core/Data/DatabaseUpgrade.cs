@@ -193,7 +193,7 @@ public static class DatabaseUpgrade
     private static (string? Path, string? Problem) BackUp(string file)
     {
         var target = Path.Combine(Path.GetDirectoryName(file)!,
-            $"{Path.GetFileNameWithoutExtension(file)}_backup_{DateTime.UtcNow:yyyyMMdd_HHmmss}.db.gz");
+            $"{Path.GetFileNameWithoutExtension(file)}_backup_{AppClock.UtcDateTime:yyyyMMdd_HHmmss}.db.gz");
         var partial = target + ".partial";
         try
         {
@@ -244,7 +244,7 @@ public static class DatabaseUpgrade
         target.Pooling        = false;
         target.DefaultTimeout = 1;
 
-        var until = DateTime.UtcNow + (patience ?? TimeSpan.FromSeconds(60));
+        var until = AppClock.UtcDateTime + (patience ?? TimeSpan.FromSeconds(60));
         while (true)
         {
             SqliteConnection.ClearAllPools();   // our own idle connections hold the file too
@@ -255,7 +255,7 @@ public static class DatabaseUpgrade
                 if (Scalar(conn, $"SELECT count(*) FROM sqlite_master WHERE type = 'table' AND name = '{LockTable}'") == 0) return false;
                 if (Scalar(conn, $"SELECT count(*) FROM \"{LockTable}\"") == 0) return false;
             }
-            catch (SqliteException ex) when (SqliteBusy.IsBusy(ex) && DateTime.UtcNow < until) { Thread.Sleep(500); continue; }
+            catch (SqliteException ex) when (SqliteBusy.IsBusy(ex) && AppClock.UtcDateTime < until) { Thread.Sleep(500); continue; }
 
             try
             {
@@ -273,7 +273,7 @@ public static class DatabaseUpgrade
             }
             catch (SqliteException ex) when (SqliteBusy.IsBusy(ex))
             {
-                if (DateTime.UtcNow >= until)
+                if (AppClock.UtcDateTime >= until)
                     throw new DatabaseUpgradeException(ShellText.DatabaseInUseElsewhere, null, ex);
                 Thread.Sleep(500);
             }

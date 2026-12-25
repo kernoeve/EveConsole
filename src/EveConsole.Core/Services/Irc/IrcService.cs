@@ -445,7 +445,7 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
         int? upgradeTo = null;
         while (!ct.IsCancellationRequested)
         {
-            var started = DateTimeOffset.UtcNow;
+            var started = AppClock.UtcNow;
             SetState(session, attempt == 0 ? IrcState.Connecting : IrcState.Reconnecting, IrcProblem.None, "");
 
             try
@@ -496,11 +496,11 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
             }
 
             if (ct.IsCancellationRequested) break;
-            if (DateTimeOffset.UtcNow - started > StableAfter) attempt = 0;
+            if (AppClock.UtcNow - started > StableAfter) attempt = 0;
 
             var wait = TimeSpan.FromSeconds(BackoffSeconds[Math.Min(attempt, BackoffSeconds.Length - 1)]);
             attempt++;
-            session.NextAttempt = DateTimeOffset.UtcNow + wait;
+            session.NextAttempt = AppClock.UtcNow + wait;
             SetState(session, IrcState.Reconnecting, IrcProblem.None, session.Detail);
 
             try { await Task.Delay(wait, ct); }
@@ -631,7 +631,7 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
         {
             var since = await db.IrcMessages.AsNoTracking().Where(m => m.ServerId == server.Id && !m.IsChannel)
                                 .OrderByDescending(m => m.Id).Select(m => m.SentAt).FirstOrDefaultAsync(ct);
-            var from = since is { Length: > 0 } && DateTimeOffset.TryParse(since, out var at) ? at.AddMinutes(-1) : DateTimeOffset.UtcNow.AddDays(-7);
+            var from = since is { Length: > 0 } && DateTimeOffset.TryParse(since, out var at) ? at.AddMinutes(-1) : AppClock.UtcNow.AddDays(-7);
             await client.HistoryTargetsAsync(from, ct);
         }
     }

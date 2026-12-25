@@ -1,12 +1,8 @@
-﻿using System.Data.Common;
-using System.Globalization;
-using System.Collections.ObjectModel;
-using System.Text;
+﻿using System.Collections.ObjectModel;
 using Avalonia.Threading;
-using Microsoft.Data.Sqlite;
 using ReactiveUI;
-using EveConsole.Data;
 using EveConsole.Localization;
+using EveConsole.Services;
 
 namespace EveConsole.ViewModels;
 
@@ -34,54 +30,11 @@ public class GridRow
     public string? IndentColumn { get; set; }
 }
 
-public class FilterOp(string label, string sql, bool useLike = false)
-{
-    public string Label   { get; } = label;
-    public string Sql     { get; } = sql;
-    public bool   UseLike { get; } = useLike;
-    public override string ToString() => Label;
-}
-
-/// <summary>
-/// Turning one typed-in filter into SQL that both engines accept.
-///
-/// <para>⚠️ The value always arrives as a string — it was typed into a box — while the column it
-/// is compared against may be bigint, double, boolean or a timestamp. SQLite does not mind, and
-/// this shape worked there for years. PostgreSQL does: filtering Location Id gave
-/// <c>42883: operator does not exist: bigint = text</c>.</para>
-///
-/// <para>Two rules, and which one applies is decided by the OPERATOR, not by guessing at the
-/// column's type from the value. Contains, Equal and their negations are text questions about
-/// what is on screen, so the column is cast to text and the comparison is textual on any column.
-/// Greater and Less are ordering questions, where text would sort 9 after 10 — those keep the
-/// column as it is and type the PARAMETER instead, so a number is bound as a number.</para>
-/// </summary>
-internal static class SqlFilter
-{
-    private static bool IsTextual(FilterOp op) => op.UseLike || op.Sql is "=" or "!=";
-
-public static string Clause(string column, FilterOp op, int index) =>
-        op.UseLike
-            // ⚠️ LOWER on both sides. PostgreSQL LIKE is case-SENSITIVE where SQLite is not, so
-            // "isotropic" matched nothing against "Isotropic Neofullerene" on one engine only.
-            ? $"LOWER(CAST(\"{column}\" AS TEXT)) {op.Sql} LOWER(@fv{index})"
-            : IsTextual(op)
-                ? $"CAST(\"{column}\" AS TEXT) {op.Sql} @fv{index}"
-                : $"\"{column}\" {op.Sql} @fv{index}";
-
-    public static object Value(FilterOp op, string value) =>
-        op.UseLike     ? $"%{value}%"
-      : IsTextual(op)  ? value
-      : long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var l) ? l
-      : double.TryParse(value, NumberStyles.Float, CultureInfo.InvariantCulture, out var d) ? d
-      : value;
-}
-
 [System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
     Justification = "The token source is cancelled and replaced on every load and holds no unmanaged resources; disposing it when a copy's tab closes could make a late binding update throw.")]
 public class EsiExplorerViewModel : ReactiveObject
 {
-    private readonly string _connectionString;
+    private readonly TableBrowser _tables;
     private CancellationTokenSource _cts = new();
     private const int PageSize = 5000;
     private int _offset;
@@ -89,8 +42,7 @@ public class EsiExplorerViewModel : ReactiveObject
     private string?   _sortColumn;
     private bool      _sortDescending;
 
-    private record ActiveFilter(string Column, FilterOp Op, string Value);
-    private readonly List<ActiveFilter> _activeFilters = [];
+    private readonly List<ColumnFilter> _activeFilters = [];
 
     public static readonly List<FilterOp> Operators =
     [
@@ -212,9 +164,9 @@ public class EsiExplorerViewModel : ReactiveObject
 
     // ── Constructor ──────────────────────────────────────────────────────────
 
-    public EsiExplorerViewModel(string connectionString)
+    public EsiExplorerViewModel(TableBrowser tables)
     {
-        _connectionString = connectionString;
+        _tables = tables;
     }
 
     // ── Filter ────────────────────────────────────────────────────────────────
@@ -226,7 +178,7 @@ public class EsiExplorerViewModel : ReactiveObject
         foreach (var (col, op, val) in filters)
         {
             if (!string.IsNullOrWhiteSpace(col) && op is not null && !string.IsNullOrWhiteSpace(val))
-                _activeFilters.Add(new ActiveFilter(col, op, val));
+                _activeFilters.Add(new ColumnFilter(col, op, val));
         }
 
         if (_currentEntry is null) return;
@@ -280,18 +232,7 @@ public class EsiExplorerViewModel : ReactiveObject
 
         try
         {
-            await using var conn = AppDb.Connect();
-            await conn.OpenAsync(ct);
-
-            int total;
-            using (var cmd = conn.CreateCommand())
-            {
-                cmd.CommandText = AppDb.CaseInsensitiveLike($"""SELECT COUNT(*) FROM "{entry.SqlTable}" {BuildWhere()}""");
-                AddFilterParams(cmd);
-                total = Convert.ToInt32(await cmd.ExecuteScalarAsync(ct) ?? 0);
-            }
-
-            await AppendPageAsync(conn, entry, total, ct);
+            await AppendPageAsync(entry, ct);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { StatusText = string.Format(CommonText.ErrorWithMessage, ex.Message); }
@@ -309,45 +250,19 @@ public class EsiExplorerViewModel : ReactiveObject
 
         try
         {
-            await using var conn = AppDb.Connect();
-            await conn.OpenAsync(ct);
-
-            int total;
-            using (var cmd = conn.CreateCommand())
-            {
-                cmd.CommandText = AppDb.CaseInsensitiveLike($"""SELECT COUNT(*) FROM "{_currentEntry.SqlTable}" {BuildWhere()}""");
-                AddFilterParams(cmd);
-                total = Convert.ToInt32(await cmd.ExecuteScalarAsync(ct) ?? 0);
-            }
-
-            await AppendPageAsync(conn, _currentEntry, total, ct);
+            await AppendPageAsync(_currentEntry, ct);
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { StatusText = string.Format(CommonText.ErrorWithMessage, ex.Message); }
     }
 
-    private async Task AppendPageAsync(DbConnection conn, TableEntry entry, int total, CancellationToken ct)
+    private async Task AppendPageAsync(TableEntry entry, CancellationToken ct)
     {
-        using var cmd = conn.Command($"""
-            SELECT * FROM "{entry.SqlTable}" {BuildWhere()} {BuildOrder(entry)}
-            LIMIT {PageSize} OFFSET {_offset}
-            """);
-        AddFilterParams(cmd);
+        var page  = await _tables.PageAsync(QueryOf(entry), _offset, PageSize, ct);
+        var total = page.Total;
 
-        using var reader = await cmd.ExecuteReaderAsync(ct);
-
-        List<string>? newColumns = null;
-        if (_offset == 0)
-            newColumns = Enumerable.Range(0, reader.FieldCount).Select(reader.GetName).ToList();
-
-        var newRows = new List<GridRow>();
-        while (await reader.ReadAsync(ct))
-        {
-            var row = new Dictionary<string, string>(reader.FieldCount);
-            for (int i = 0; i < reader.FieldCount; i++)
-                row[reader.GetName(i)] = reader.IsDBNull(i) ? "" : reader.GetValue(i).ToString()!;
-            newRows.Add(new GridRow(row));
-        }
+        var newColumns = _offset == 0 ? page.Columns : null;
+        var newRows    = page.Rows.Select(r => new GridRow(r)).ToList();
 
         _offset += newRows.Count;
         var loadedCount = _offset;
@@ -387,8 +302,7 @@ public class EsiExplorerViewModel : ReactiveObject
     {
         if (_currentEntry is null || IsExporting) return false;
         var entry = _currentEntry;
-        var sql   = $"""SELECT * FROM "{entry.SqlTable}" {BuildWhere()} {BuildOrder(entry)}""";
-        var args  = _activeFilters.Select(f => SqlFilter.Value(f.Op, f.Value)).ToList();
+        var query = QueryOf(entry);
         var cts   = new CancellationTokenSource();
         _exportCts  = cts;
         IsExporting = true;
@@ -396,33 +310,12 @@ public class EsiExplorerViewModel : ReactiveObject
         var written = 0;
         try
         {
-            await Task.Run(async () =>
+            await Task.Run(() => _tables.ExportCsvAsync(query, stream, rows =>
             {
-                var ct = cts.Token;
-                await using var conn = AppDb.Connect();
-                await conn.OpenAsync(ct);
-                using var cmd = conn.Command(sql);
-                for (var i = 0; i < args.Count; i++) cmd.AddWithValue($"@fv{i}", args[i]);
-                using var reader = await cmd.ExecuteReaderAsync(ct);
-
-                await using var writer = new StreamWriter(stream, new UTF8Encoding(false), 1 << 16) { NewLine = "\r\n" };
-                var fields = new string[reader.FieldCount];
-                for (var i = 0; i < fields.Length; i++) fields[i] = CsvField(reader.GetName(i));
-                await writer.WriteLineAsync(string.Join(",", fields));
-                while (await reader.ReadAsync(ct))
-                {
-                    ct.ThrowIfCancellationRequested();   // the SQLite reader does not look at the token itself
-                    for (var i = 0; i < fields.Length; i++)
-                        fields[i] = reader.IsDBNull(i) ? "" : CsvField(CsvValue(reader.GetValue(i)));
-                    await writer.WriteLineAsync(string.Join(",", fields));
-                    if (++written % 5000 == 0)
-                    {
-                        var soFar = written;
-                        await Dispatcher.UIThread.InvokeAsync(() => StatusText = string.Format(DataText.ExportProgress, soFar));
-                    }
-                }
-                await writer.FlushAsync(ct);
-            }, CancellationToken.None);
+                written = rows;
+                if (rows % 5000 == 0)
+                    Dispatcher.UIThread.Post(() => { if (IsExporting) StatusText = string.Format(DataText.ExportProgress, rows); });
+            }, cts.Token), CancellationToken.None);
             StatusText = string.Format(DataText.ExportDone, written, fileName);
             return true;
         }
@@ -443,42 +336,8 @@ public class EsiExplorerViewModel : ReactiveObject
         }
     }
 
-    private static readonly char[] CsvSpecial = ['"', ',', '\r', '\n'];
-
-    /// <summary>A field as RFC 4180 has it: quoted when it holds a comma, a quote or a line break,
-    /// a quote inside doubled.</summary>
-    private static string CsvField(string s) =>
-        s.IndexOfAny(CsvSpecial) < 0 ? s : "\"" + s.Replace("\"", "\"\"") + "\"";
-
-    /// <summary>A value as a tool reads it: invariant numbers, UTC dates, whatever the engine gave otherwise.</summary>
-    private static string CsvValue(object v) => v switch
-    {
-        DateTime d       => d.ToUniversalTime().ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
-        DateTimeOffset d => d.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture),
-        IFormattable f   => f.ToString(null, CultureInfo.InvariantCulture),
-        _                => v.ToString() ?? "",
-    };
-
     // ── Helpers ───────────────────────────────────────────────────────────────
 
-    /// <summary>The grid's order: the column clicked, else the table's own.</summary>
-    private string BuildOrder(TableEntry entry) =>
-        _sortColumn is not null ? $"ORDER BY \"{_sortColumn}\" {(_sortDescending ? "DESC" : "ASC")}"
-        : entry.OrderBy is not null ? $"ORDER BY {entry.OrderBy}" : "";
-
-    private string BuildWhere()
-    {
-        if (_activeFilters.Count == 0) return "";
-        var clauses = _activeFilters.Select((f, i) => SqlFilter.Clause(f.Column, f.Op, i));
-        return $"WHERE {string.Join(" AND ", clauses)}";
-    }
-
-    private void AddFilterParams(DbCommand cmd)
-    {
-        for (int i = 0; i < _activeFilters.Count; i++)
-        {
-            var f   = _activeFilters[i];
-            cmd.AddWithValue($"@fv{i}", SqlFilter.Value(f.Op, f.Value));
-        }
-    }
+    /// <summary>What the grid shows: the table, narrowed by the filters, in the order of the column clicked, else the table's own.</summary>
+    private TableQuery QueryOf(TableEntry entry) => new(entry.SqlTable, [.. _activeFilters], _sortColumn, _sortDescending, entry.OrderBy);
 }

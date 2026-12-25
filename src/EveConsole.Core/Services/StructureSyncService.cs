@@ -194,7 +194,7 @@ public class StructureSyncService(IDbContextFactory<AppDbContext> dbFactory, App
             if (all.Count == 0) { LastSynced = 0; return 0; }
 
             var existing = await db.Structures.ToDictionaryAsync(s => s.StructureId, ct);
-            var now      = DateTimeOffset.UtcNow;
+            var now      = AppClock.UtcNow;
             var written  = 0;
 
             foreach (var s in all)

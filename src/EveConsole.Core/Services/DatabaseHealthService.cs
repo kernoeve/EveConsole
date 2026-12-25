@@ -290,7 +290,7 @@ public sealed class DatabaseHealthService(AppErrorLogger errorLogger)
                 await set.ExecuteNonQueryAsync(ct);
             }
 
-            var started = DateTimeOffset.UtcNow;
+            var started = AppClock.UtcNow;
             await using (var vac = conn.CreateCommand())
             {
                 // âš ï¸ No command timeout: rewriting a few gigabytes takes as long as it takes, and abandoning it
@@ -306,7 +306,7 @@ public sealed class DatabaseHealthService(AppErrorLogger errorLogger)
             var after = (double)(await size.ExecuteScalarAsync(ct) ?? 0d);
             _compactedTo[table] = after;
 
-            line = $"compacted {table} from {Gb(total)} to {Gb(after)} in {(DateTimeOffset.UtcNow - started).TotalSeconds:0} s";
+            line = $"compacted {table} from {Gb(total)} to {Gb(after)} in {(AppClock.UtcNow - started).TotalSeconds:0} s";
             if (AppRuntime.IsHeadless) await Console.Error.WriteLineAsync($"EVE Console: {line}");
             ServiceLog.Write(line);
             await errorLogger.LogAsync(nameof(DatabaseHealthService), $"compacting {table}", line, severity: Models.LogSeverity.Note);

@@ -72,7 +72,7 @@ public sealed class ContactsFeed(EsiClient esi, AppErrorLogger errorLogger)
         try
         {
             if (_allianceContactsRead.TryGetValue(alliance, out var last)
-                && DateTimeOffset.UtcNow - last < AllianceContactsEvery)
+                && AppClock.UtcNow - last < AllianceContactsEvery)
                 return;
 
             var r = await esi.ExecuteAllPagesAsync<EsiContactData>(charId,
@@ -94,7 +94,7 @@ public sealed class ContactsFeed(EsiClient esi, AppErrorLogger errorLogger)
             await db.SaveChangesAsync(ct);
             await tx.CommitAsync(ct);
 
-            _allianceContactsRead[alliance] = DateTimeOffset.UtcNow;
+            _allianceContactsRead[alliance] = AppClock.UtcNow;
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception ex)

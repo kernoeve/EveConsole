@@ -703,7 +703,7 @@ public class UniverseMapService(IDbContextFactory<AppDbContext> dbFactory)
 
         // KillMailTime is a DateTimeOffset, which SQLite cannot compare in a LINQ Where — EF
         // throws "could not be translated". The stored format is sortable, so compare as text.
-        var cutoff = DateTimeOffset.UtcNow.AddDays(-days);
+        var cutoff = AppClock.UtcNow.AddDays(-days);
 
         // Built into a variable rather than interpolated at the call: SqlQueryRaw warns (EF1002)
         // on an interpolated argument. The only interpolated part is a compile-time constant.
@@ -853,7 +853,7 @@ public class UniverseMapService(IDbContextFactory<AppDbContext> dbFactory)
 
         // ReportedAt is an ISO-8601 string, sortable, and compared as text for the same reason
         // killmail times are — SQLite cannot translate a DateTimeOffset comparison.
-        var cutoff = DateTimeOffset.UtcNow.AddMinutes(-minutes)
+        var cutoff = AppClock.UtcNow.AddMinutes(-minutes)
             .UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ");
 
         // Sightings only: a clear is a row in the same table and counts nobody.

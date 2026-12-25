@@ -128,3 +128,14 @@ public static class MercenaryDens
         })];
     }
 }
+
+/// <summary>Every den, and the anarchy level the alert is raised at (Settings → Alerts).</summary>
+public sealed record MercenaryDenList(List<MercenaryDenInfo> Dens, int AnarchyAlertLevel);
+
+/// <summary>What the Mercenary Dens tool shows.</summary>
+public sealed class MercenaryDenStore(IDbContextFactory<AppDbContext> dbFactory, AlertSettingsStore alerts)
+{
+    public async Task<MercenaryDenList> LoadAsync(CancellationToken ct = default) => new(
+        await MercenaryDens.LoadAsync(dbFactory, ct).ConfigureAwait(false),
+        (await alerts.LoadAsync(ct).ConfigureAwait(false) ?? new()).DenAnarchyLevel);
+}

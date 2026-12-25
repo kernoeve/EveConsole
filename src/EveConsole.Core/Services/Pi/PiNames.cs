@@ -71,7 +71,7 @@ public static class PiFormat
     public static string When(DateTimeOffset at)
     {
         var local = at.ToLocalTime();
-        return local.Year == DateTimeOffset.Now.Year
+        return local.Year == AppClock.Now.Year
             ? local.ToString(CommonText.DateMonthDayTime)
             : local.ToString(CommonText.DateMonthDayYearTime);
     }

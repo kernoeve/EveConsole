@@ -118,7 +118,7 @@ public sealed partial class JumpBridgeService(
     private async Task<(Dictionary<int, long> Holder, Dictionary<long, int> Capital)?> SovereigntyAsync(CancellationToken ct)
     {
         if (sovereignty is null) return _sov;
-        if (_sov is not null && DateTimeOffset.UtcNow - _sovAt < TimeSpan.FromMinutes(30)) return _sov;
+        if (_sov is not null && AppClock.UtcNow - _sovAt < TimeSpan.FromMinutes(30)) return _sov;
         try
         {
             var systems = await sovereignty(ct) ?? [];
@@ -131,13 +131,13 @@ public sealed partial class JumpBridgeService(
                     if (a.IsCapitalSystem) capital[a.AllianceId] = s.SolarSystemId;
                 }
             _sov   = (holder, capital);
-            _sovAt = DateTimeOffset.UtcNow;
+            _sovAt = AppClock.UtcNow;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
         catch
         {
             // Kept as it was; asked again on the next reading.
-            _sovAt = DateTimeOffset.UtcNow - TimeSpan.FromMinutes(25);
+            _sovAt = AppClock.UtcNow - TimeSpan.FromMinutes(25);
         }
         return _sov;
     }
@@ -373,7 +373,7 @@ public sealed partial class JumpBridgeService(
 
         db.ManualJumpBridges.Add(new ManualJumpBridge
         {
-            FromSystemId = from, ToSystemId = to, Note = note?.Trim() ?? "", CreatedAt = DateTimeOffset.UtcNow,
+            FromSystemId = from, ToSystemId = to, Note = note?.Trim() ?? "", CreatedAt = AppClock.UtcNow,
         });
         await db.SaveChangesAsync(ct);
         Changed?.Invoke();
@@ -431,7 +431,7 @@ public sealed partial class JumpBridgeService(
         if (pending.Count > 0)
         {
             using var db = dbFactory.CreateDbContext();
-            var now = DateTimeOffset.UtcNow;
+            var now = AppClock.UtcNow;
             db.ManualJumpBridges.AddRange(pending.Select(p => new ManualJumpBridge
             {
                 FromSystemId = p.Item1, ToSystemId = p.Item2, Note = p.Item3 ?? "", CreatedAt = now,

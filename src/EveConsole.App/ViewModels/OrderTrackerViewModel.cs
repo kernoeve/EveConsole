@@ -3,31 +3,14 @@ using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
 using EveConsole.Controls;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
 using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
-
-// Result returned by the add/edit order dialog.
-/// <param name="BuyerId">Zero when the buyer was typed rather than picked — an order predating
-/// the picker, or a name the search could not reach.</param>
-public record OrderDialogResult(int TypeId, string TypeName, int Units, string Buyer,
-    string? EstimatedDate, double PurchasePrice, string Status, bool IsPriority = false,
-    long BuyerId = 0, string BuyerType = "",
-    /// <summary>The order's contracts, oldest first: those the match found, and any typed in by
-    /// hand when it could not — several for an order delivered over several contracts. Empty
-    /// removes them all.</summary>
-    IReadOnlyList<int>? LinkedContractIds = null,
-    /// <summary>Overrides the automatic settled date when the real one differs.</summary>
-    string? CompletedOn = null,
-    /// <summary>Free tags on the order. Null means "not edited here" and leaves them alone.</summary>
-    IReadOnlyList<string>? Labels = null);
 
 /// <summary>One candidate in the buyer picker. Subtitle disambiguates two similar names the way
 /// the entity browser's own dropdown does.</summary>
@@ -329,7 +312,8 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
         GC.SuppressFinalize(this);
     }
 
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly TrackedOrderStore _orders;
+    private readonly GameData _game;
     private readonly EntityBrowserService            _entities;
     private readonly AppErrorLogger                  _errorLogger;
     private readonly OrderFulfilmentService? _fulfilment;
@@ -391,13 +375,15 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
 
     private readonly OrderLabelService _labels;
 
-    public OrderTrackerViewModel(IDbContextFactory<AppDbContext> dbFactory,
+    public OrderTrackerViewModel(TrackedOrderStore orders,
+                                 GameData game,
                                  OrderLabelService labels,
                                  EntityBrowserService entities,
                                  AppErrorLogger errorLogger,
                                  OrderFulfilmentService? fulfilment = null)
     {
-        _dbFactory     = dbFactory;
+        _orders        = orders;
+        _game          = game;
         _labels        = labels;
         _entities      = entities;
         _errorLogger   = errorLogger;
@@ -444,73 +430,10 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
         _loading = true;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var orders = await db.TrackedOrders.AsNoTracking().ToListAsync();
-
-            var typeIds = orders.Select(o => o.TypeId).Distinct().ToList();
-            // ⚠️ Includes deleted stores. A soft-deleted shop keeps its row precisely so its
-            // orders can still name it; filtering them out here would undo that.
-            var storeNames = await db.Stores.AsNoTracking()
-                .Select(s => new { s.Id, s.Name })
-                .ToDictionaryAsync(s => s.Id, s => s.Name);
-
-            var typeNames = await db.SdeTypes.AsNoTracking().Where(t => typeIds.Contains(t.TypeId))
-                .ToDictionaryAsync(t => t.TypeId, t => t.Name);
-            var buildCosts = await db.BuildCosts.AsNoTracking().Where(b => typeIds.Contains(b.TypeId))
-                .ToDictionaryAsync(b => b.TypeId, b => (double)b.TotalCost);
+            var (orders, contractInfo) = await _orders.ListAsync();
 
             // The rows name their items in the interface language, and this first runs at start.
             await SdeNames.EnsureLoadedAsync();
-
-            // Build cost is a moving number, so an order that has settled is judged against what the
-            // item cost on the day it settled. Otherwise the profit shown against a months-old order
-            // drifts every time its materials move, and stops describing the deal that was done.
-            // Orders still open keep tracking the current cost.
-            var settledTypeIds = orders.Where(o => o.CompletedOn is { Length: > 0 })
-                                       .Select(o => o.TypeId).Distinct().ToList();
-
-            // ⚠️ Only the type filter is pushed into SQL. Date is stored as text, so bounding it in
-            // the query would mean leaning on string.CompareTo translation — for no gain, since what
-            // comes back is one row per settled type per day.
-            var history = await db.TypePriceSnapshots.AsNoTracking()
-                .Where(s => settledTypeIds.Contains(s.TypeId) && s.BuildCost != null)
-                .Select(s => new { s.TypeId, s.Date, s.BuildCost })
-                .ToListAsync();
-
-            var asOf = history.GroupBy(s => s.TypeId).ToDictionary(
-                g => g.Key,
-                g => g.Where(s => s.BuildCost is not null)
-                      .Select(s => (s.Date, Value: s.BuildCost!.Value))
-                      .OrderBy(s => s.Date, StringComparer.Ordinal)
-                      .ToList());
-
-            // That day, else the next day carrying a cost, else the last one before — the shared
-            // rule, so this and the Sales Tracker cannot answer the same question differently.
-            //
-            // This used to look only backwards, which reports nothing at all on a database whose
-            // snapshots all postdate the order. That is every new install, and it is why a build
-            // cost went missing and a market price took its place.
-            double? CostAsOf(int typeId, string? date)
-                => date is { Length: > 0 } && asOf.TryGetValue(typeId, out var rows)
-                    ? TypePriceHistoryService.ValueAsOf(rows, date)
-                    : null;
-
-            // Every linked contract's title and where it stands, so the column can name one
-            // rather than print a bare number and the tip can say what each carries. A contract
-            // without a title falls back to its id alone.
-            var contractIds = orders.SelectMany(OrderContractLinks.Ids).Distinct().ToList();
-            var contractInfo = contractIds.Count == 0
-                ? new Dictionary<int, (string Title, string Status, DateTimeOffset? Accepted)>()
-                : (await db.EsiContracts.AsNoTracking()
-                    .Where(c => contractIds.Contains(c.ContractId))
-                    .Select(c => new { c.ContractId, c.Title, c.Status, c.DateAccepted })
-                    .ToListAsync())
-                    .GroupBy(c => c.ContractId)
-                    .ToDictionary(g => g.Key, g => (
-                        Title: g.Select(x => x.Title).FirstOrDefault(t => !string.IsNullOrEmpty(t)) ?? "",
-                        // ⚠️ The most settled owner row: rows are only as fresh as each owner's poll.
-                        Status: g.OrderBy(x => OrderFulfilmentService.Settledness(x.Status)).First().Status,
-                        Accepted: g.Max(x => x.DateAccepted)));
 
             string Named(int id) =>
                 contractInfo.TryGetValue(id, out var c) && c.Title.Length > 0 ? $"{c.Title} ({id})" : string.Format(SalesText.ContractNumbered, id);
@@ -526,14 +449,8 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
                 : SalesText.ContractNotPolled;
 
             _all.Clear();
-            foreach (var o in orders)
+            foreach (var (o, typeName, storeName, unit, settled) in orders)
             {
-                // As of the settled day when there is one, today's cost when there is not. A settled
-                // order with no snapshot that far back — an order older than price history — falls
-                // back to the current cost rather than showing nothing.
-                var settled = CostAsOf(o.TypeId, o.CompletedOn);
-                var unit = settled
-                        ?? (buildCosts.TryGetValue(o.TypeId, out var bc) ? (double?)bc : null);
                 double? build = unit > 0 ? unit * o.Units : null;
 
                 // One contract is named as it always was; several are counted and listed, and the
@@ -556,10 +473,10 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
                 // and puts the store's name in the Contract column, which is exactly what
                 // happened when the Store column was added.
                 _all.Add(new TrackedOrderRowVm(
-                    o, typeNames.TryGetValue(o.TypeId, out var n) ? n : string.Format(SalesText.TypeNumbered, o.TypeId), build,
-                    storeName:     storeNames.GetValueOrDefault(o.StoreId, ""),
+                    o, typeName ?? string.Format(SalesText.TypeNumbered, o.TypeId), build,
+                    storeName:     storeName,
                     contractLabel: label,
-                    buildAsOf:     settled is not null ? o.CompletedOn ?? "" : "",
+                    buildAsOf:     settled ? o.CompletedOn ?? "" : "",
                     contractTip:   tip));
             }
             // ⚠️ A contract linked since the last look is an order and a sale that have only just
@@ -697,43 +614,11 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
         if (r is null) return;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            db.TrackedOrders.Add(new TrackedOrder
-            {
-                TypeId        = r.TypeId,
-                Units         = r.Units,
-                Buyer         = r.Buyer,
-                BuyerId       = r.BuyerId,
-                BuyerType     = r.BuyerType,
-                EstimatedDate = r.EstimatedDate,
-                PurchasePrice = r.PurchasePrice,
-                Status        = r.Status,
-                IsPriority    = r.IsPriority,
-                CompletedOn   = r.CompletedOn ?? SettledOn(r.Status, null),
-                // ⚠️ Kept. The dialog offers the box on a new order as on an edited one, and a
-                // contract typed in here was silently dropped — the order then waited to be
-                // matched against a contract the user had already named. Bare ids: the pass
-                // counts what each carries.
-                LinkedContracts  = OrderContractLinks.Format((r.LinkedContractIds ?? []).Select(id => new ContractLink(id, null))),
-                LinkedContractId = r.LinkedContractIds is { Count: > 0 } typed ? typed[0] : null,
-                // ⚠️ From the same pool as the store's, so a code identifies one order whichever
-                // way it arrived. An order typed in after a conversation is still an order
-                // somebody may ask about by number.
-                OrderRef      = await OrderReference.NewAsync(db),
-                CreatedAt     = DateTimeOffset.UtcNow,
-            });
-            if (r.LinkedContractIds is { Count: > 0 } taken)
-                await TakeContractsAsync(db, taken, orderId: 0, r.TypeId);
-            await db.SaveChangesAsync();
+            var id = await _orders.AddAsync(r);
             _fulfilment?.Nudge();   // a new order is matched against stock, jobs and contracts now, not at the next pass
 
             // ⚠️ After the save, because the labels key off the id the insert just assigned.
-            if (r.Labels is { Count: > 0 })
-            {
-                var added = await db.TrackedOrders.OrderByDescending(o => o.Id)
-                    .Select(o => o.Id).FirstAsync();
-                await _labels.SetAsync(added, r.Labels);
-            }
+            if (r.Labels is { Count: > 0 }) await _labels.SetAsync(id, r.Labels);
 
             await LoadAsync();
         }
@@ -747,47 +632,13 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
         if (r is null) return;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var o = await db.TrackedOrders.FindAsync(Selected.Id);
-            if (o is null) return;
-            o.TypeId        = r.TypeId;
-            o.Units         = r.Units;
-            o.Buyer         = r.Buyer;
-            o.BuyerId       = r.BuyerId;
-            o.BuyerType     = r.BuyerType;
-            o.EstimatedDate = r.EstimatedDate;
-            o.PurchasePrice = r.PurchasePrice;
-            // A date typed into the dialog wins outright; otherwise the automatic stamp applies.
-            o.CompletedOn   = r.CompletedOn
-                           ?? SettledOn(r.Status, o.Status == r.Status ? o.CompletedOn : null);
-            o.Status        = r.Status;
-            o.IsPriority    = r.IsPriority;
-
-            // Contracts typed in by hand join those the poll found — the point of the field is the
-            // case where the automatic match cannot see one, usually because it was cut before
-            // the order was entered — and any taken out of the box are let go. The ones kept
-            // keep the units the pass counted; a new one is a bare id until the pass counts it.
-            var typed   = r.LinkedContractIds ?? [];
-            var current = OrderContractLinks.Of(o);
-            if (!typed.SequenceEqual(current.Select(l => l.ContractId)))
-            {
-                var added = typed.Where(id => current.All(l => l.ContractId != id)).ToList();
-                var next  = current.Where(l => typed.Contains(l.ContractId))
-                                   .Concat(added.Select(id => new ContractLink(id, null)))
-                                   .ToList();
-                o.LinkedContracts  = OrderContractLinks.Format(next);
-                o.LinkedContractId = next.Count > 0 ? next[0].ContractId : null;
-                // Unlinking drops the date the contracts supplied — unless the user typed one
-                // in this same edit, which is an explicit instruction to keep that date.
-                if (next.Count == 0 && r.CompletedOn is null) o.CompletedOn = null;
-                if (added.Count > 0) await TakeContractsAsync(db, added, o.Id, o.TypeId);
-            }
-            await db.SaveChangesAsync();
+            var id = Selected.Id;
+            if (!await _orders.SaveAsync(id, r)) return;
             _fulfilment?.Nudge();
 
             // Null means the dialog did not touch them; a list — empty included — is what the
             // box was left holding, so clearing every chip really does clear the labels.
-            if (r.Labels is not null) await _labels.SetAsync(o.Id, r.Labels);
+            if (r.Labels is not null) await _labels.SetAsync(id, r.Labels);
 
             await LoadAsync();
         }
@@ -795,127 +646,20 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
     }
 
 
-    /// <summary>
-    /// The settled date for a hand-set status: today when the user marks an order completed or
-    /// cancelled, nothing while it is pending.
-    ///
-    /// <para>⚠️ An existing date is kept rather than re-stamped, so editing something else about a
-    /// completed order does not move the day it was settled — and a date the fulfilment poll took
-    /// from a contract's acceptance survives an unrelated edit.</para>
-    /// </summary>
-    private static string? SettledOn(string status, string? existing)
-        => status is "completed" or "canceled"
-            ? existing ?? DateTime.Now.ToString("yyyy-MM-dd")
-            : null;
-
-    /// <summary>
-    /// Contracts attached by hand: each comes off any other PENDING order that holds every unit
-    /// of it, to be matched or forecast afresh at the next pass. One with units to spare stays
-    /// where it is as well — a contract of two can carry two orders for one.
-    ///
-    /// <para>⚠️ Attaching by hand is usually a correction — the match put the contract on the
-    /// wrong order, or could not see it at all — and the pass honours every link it finds, so
-    /// leaving a full one in place would have the new link count nothing, the units all being
-    /// spoken for. A settled order is left alone: reopening history is the user's call, not a
-    /// side effect of an edit.</para>
-    /// </summary>
-    private static async Task TakeContractsAsync(
-        AppDbContext db, IReadOnlyCollection<int> contractIds, int orderId, int typeId)
-    {
-        var others = (await db.TrackedOrders
-                .Where(x => x.Id != orderId && x.Status == "pending" && x.LinkedContractId != null)
-                .ToListAsync())
-            .Where(x => OrderContractLinks.Ids(x).Any(contractIds.Contains))
-            .ToList();
-        if (others.Count == 0) return;
-
-        var offered = await db.EsiContractItems.AsNoTracking()
-            .Where(i => contractIds.Contains(i.ContractId) && i.TypeId == typeId && i.IsIncluded)
-            .GroupBy(i => i.ContractId)
-            .Select(g => new { ContractId = g.Key, Units = g.Sum(i => i.Quantity) })
-            .ToDictionaryAsync(x => x.ContractId, x => x.Units);
-
-        foreach (var id in contractIds)
-        {
-            // What the others hold of it; a link not yet counted holds all of it.
-            var held = others.Where(x => x.TypeId == typeId)
-                .SelectMany(x => OrderContractLinks.Of(x).Where(l => l.ContractId == id))
-                .Sum(l => l.Units is int units ? (long)units : long.MaxValue / 4);
-            if (offered.GetValueOrDefault(id) - held > 0) continue;
-
-            foreach (var other in others.Where(x => x.TypeId == typeId))
-            {
-                var links = OrderContractLinks.Of(other);
-                var left  = links.Where(l => l.ContractId != id).ToList();
-                if (left.Count == links.Count) continue;
-                other.LinkedContracts  = OrderContractLinks.Format(left);
-                other.LinkedContractId = left.Count > 0 ? left[0].ContractId : null;
-            }
-        }
-    }
     private async Task DeleteAsync()
     {
         if (Selected is null) return;
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var o = await db.TrackedOrders.FindAsync(Selected.Id);
-            if (o is not null) { db.TrackedOrders.Remove(o); await db.SaveChangesAsync(); }
+            await _orders.DeleteAsync(Selected.Id);
             await LoadAsync();
         }
         catch (Exception ex) { _errorLogger.Log("OrderTrackerViewModel", "Delete", ex); StatusText = AppErrorLogger.Line("Error deleting order", ex); }
     }
 
-    // Type search for the add/edit dialog.
-    /// <summary>
-    /// Item types whose name contains what was typed, best match first.
-    ///
-    /// <para>⚠️ Ranked in SQL, not after the fact. Taking the alphabetically first N and then
-    /// sorting those is not the same thing: "Nanite Repair Paste" is nowhere near the front of
-    /// the alphabet among everything containing "paste", so a limit applied before ranking can
-    /// drop the one row the user was reaching for.</para>
-    /// </summary>
-    public async Task<List<TypeResultVm>> SearchTypesAsync(string text)
-    {
-        var trimmed = (text ?? "").Trim();
-        if (trimmed.Length < 2) return [];
-
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        var exact  = trimmed;
-        var prefix = $"{trimmed}%";
-        var any    = $"%{trimmed}%";
-
-        // And the types whose name as the screen shows it contains what was typed, which the
-        // English LIKE cannot see. Empty in English.
-        await SdeNames.EnsureLoadedAsync();
-        var shown = SdeNames.Find(SdeNameKind.Type, trimmed).Select(id => (int)id).ToList();
-
-        var results = await db.SdeTypes.AsNoTracking()
-            .Where(t => (EF.Functions.Like(t.Name, any) || shown.Contains(t.TypeId)) && t.Published)
-            // LIKE is case-insensitive for ASCII in SQLite, which is what a name search wants.
-            .OrderByDescending(t => EF.Functions.Like(t.Name, exact))
-            .ThenByDescending(t => EF.Functions.Like(t.Name, prefix))
-            .ThenBy(t => t.Name.Length)   // the shorter name is the commoner item
-            .ThenBy(t => t.Name)
-            .Take(TypeSearchLimit)
-            .Select(t => new { t.TypeId, t.Name }).ToListAsync();
-
-        // ⚠️ Ranked again where a shown name matched: the SQL could only rank by the English, and
-        // a name typed in the interface language is none of exact, prefix or short there. Each row
-        // counts by whichever of its two names answers what was typed better. The set is the one
-        // the SQL chose, so nothing the limit kept is lost; only the order changes.
-        if (shown.Count > 0)
-            results = results
-                .Select(r => (Row: r, Shown: SdeNames.Type(r.TypeId, r.Name)))
-                .OrderBy(x => Math.Min(NameRank(x.Row.Name, trimmed), NameRank(x.Shown, trimmed)))
-                .ThenBy(x => x.Shown.Length)
-                .ThenBy(x => x.Shown, StringComparer.CurrentCulture)
-                .Select(x => x.Row)
-                .ToList();
-
-        return results.Select(r => new TypeResultVm(r.TypeId, r.Name)).ToList();
-    }
+    /// <summary>Type search for the add/edit dialog: best match first (<see cref="GameData.FindItemsAsync"/>).</summary>
+    public async Task<List<TypeResultVm>> SearchTypesAsync(string text) =>
+        [.. (await _game.FindItemsAsync(text, limit: TypeSearchLimit)).Select(r => new TypeResultVm(r.TypeId, r.Name))];
 
     /// <summary>
     /// ⚠️ Deep enough that a short common word still reaches the item wanted. At the old fifty
@@ -959,21 +703,10 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
             .GroupBy(b => b.Id).Select(g => g.First())
             // ⚠️ Re-ranked across both lists. Each arrives sorted within itself, so simply
             // concatenating them puts every character ahead of a corporation that matches better.
-            .OrderBy(b => NameRank(b.Name, trimmed))
+            .OrderBy(b => GameData.Rank(b.Name, trimmed))
             .ThenBy(b => b.Name.Length)
             .ThenBy(b => b.Name)
             .Take(50)
             .ToList();
     }
-
-    /// <summary>
-    /// How well a name answers what was typed: 0 exact, 1 starts with it, 2 merely contains it.
-    ///
-    /// <para>⚠️ Alphabetical alone buries the obvious answer. Type a name in full and a pure
-    /// A-Z sort over everything containing it can still put a dozen longer names first.</para>
-    /// </summary>
-    private static int NameRank(string name, string text) =>
-        string.Equals(name, text, StringComparison.OrdinalIgnoreCase) ? 0
-        : name.StartsWith(text, StringComparison.OrdinalIgnoreCase)   ? 1
-        : 2;
 }

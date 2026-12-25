@@ -43,7 +43,7 @@ public static class PublishedRates
         try
         {
             var cached = new FileInfo(CachePath);
-            if (!cached.Exists || DateTime.UtcNow - cached.LastWriteTimeUtc > KeepFor)
+            if (!cached.Exists || AppClock.UtcDateTime - cached.LastWriteTimeUtc > KeepFor)
             {
                 try
                 {

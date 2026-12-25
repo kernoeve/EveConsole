@@ -579,7 +579,7 @@ public sealed class ShipAdriftCondition : IAlarmCondition
 
         var snooze = await db.AlarmSnoozes.AsNoTracking()
             .FirstOrDefaultAsync(x => x.AlarmId == alarmId && x.ScopeKey == scopeKey, ct);
-        return snooze is null || snooze.Episode != episode || snooze.Until <= DateTimeOffset.UtcNow;
+        return snooze is null || snooze.Episode != episode || snooze.Until <= AppClock.UtcNow;
     }
 
     /// <summary>

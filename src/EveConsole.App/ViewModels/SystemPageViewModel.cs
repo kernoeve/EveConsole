@@ -344,7 +344,7 @@ public class IntelRowVm(SystemViewService.IntelRow r)
     /// simply stale, and emphasising the handful that happen not to be superseded highlights an
     /// accident of which pilots were seen again rather than anything about the report.
     /// </summary>
-    private bool IsRecent { get; } = DateTimeOffset.UtcNow - r.When < TimeSpan.FromHours(2);
+    private bool IsRecent { get; } = AppClock.UtcNow - r.When < TimeSpan.FromHours(2);
 
     /// <summary>Uniform: the grid is a log of past activity, and dimming most of it made the
     /// few rows nothing had superseded look significant when they were not.</summary>
@@ -1363,7 +1363,7 @@ public class SystemPageViewModel : ReactiveObject
                     + (h.Count > 8 ? ", …" : ""))
                 : "";
             Campaign = extras.Campaigns is { Count: > 0 } fights
-                ? string.Join("  ·  ", fights.Select(c => $"{CampaignText.Line(c, DateTimeOffset.UtcNow)} · {CampaignText.Times(c)}"))
+                ? string.Join("  ·  ", fights.Select(c => $"{CampaignText.Line(c, AppClock.UtcNow)} · {CampaignText.Times(c)}"))
                 : "";
             Weather = extras.Storms is { Count: > 0 } storms
                 ? string.Join(" · ", storms.Select(MapToolViewModel.StormLine))
