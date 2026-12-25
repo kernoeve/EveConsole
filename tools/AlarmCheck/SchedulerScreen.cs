@@ -108,7 +108,7 @@ internal static class SchedulerScreenChecks
 
     private static async Task ScreenAsync(World w, Parts p)
     {
-        using var vm = new SchedulerViewModel(p.Db, p.Scheduler, p.Renderer, p.Slack, p.Discord, p.Corp, p.Sales, p.Errors, p.Batch, p.Parks, p.Online, p.Pictures, w.Get<GameData>());
+        using var vm = new SchedulerViewModel(w.Get<ScheduledTaskStore>(), w.Get<OwnerDirectory>(), p.Scheduler, p.Renderer, p.Slack, p.Discord, p.Corp, p.Sales, p.Errors, p.Batch, p.Parks, p.Online, p.Pictures, w.Get<GameData>());
         var asked = new List<string>();
         var answer = false;
         vm.ConfirmDiscard = q => { asked.Add(q); return Task.FromResult(answer); };

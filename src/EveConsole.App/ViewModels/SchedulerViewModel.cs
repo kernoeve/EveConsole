@@ -6,10 +6,8 @@ using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -253,14 +251,13 @@ public sealed class MessageBlockVm : ReactiveObject
         IReadOnlyList<MarketConfigChoice>?           markets   = null,
         Func<Task<MarketGroupPickerResult?>>?        pickGroup = null,
         ParkComparisonService?                       parkCompare = null,
-        IDbContextFactory<AppDbContext>?             dbFactory   = null,
         GameData?                                    gameData    = null,
         Func<bool>?                                  picturesGoOnline = null,
         SlackPictureSearch?                          pictures = null)
     {
         _pictures    = pictures;
         _parkCompare = parkCompare;
-        _dbFactory   = dbFactory;
+        _gameData    = gameData;
         _destinationIsWebhook = destinationIsWebhook ?? (() => false);
         _picturesGoOnline     = picturesGoOnline ?? (() => false);
         Markets       = markets ?? [];
@@ -840,8 +837,8 @@ public sealed class MessageBlockVm : ReactiveObject
 
     // ── Indy Park Compare ────────────────────────────────────────────────────
 
-    private readonly ParkComparisonService?           _parkCompare;
-    private readonly IDbContextFactory<AppDbContext>? _dbFactory;
+    private readonly ParkComparisonService? _parkCompare;
+    private readonly GameData?              _gameData;
 
     /// <summary>The parks ticked, kept apart from the dropdown so a save before the park list has
     /// loaded still keeps them.</summary>
@@ -924,9 +921,9 @@ public sealed class MessageBlockVm : ReactiveObject
 
     private async Task LoadIndexSystemsAsync()
     {
-        if (_dbFactory is null || _indexIds.Count == 0) return;
+        if (_gameData is null || _indexIds.Count == 0) return;
         List<IndexSystem> found;
-        try { found = await Task.Run(() => SystemIndexReport.LookUpAsync(_dbFactory, _indexIds)); }
+        try { found = await Task.Run(() => _gameData.SystemsInOrderAsync(_indexIds)); }
         catch { return; }
         IndexSystems.Clear();
         foreach (var s in found) IndexSystems.Add(SystemChoice(s));
@@ -949,8 +946,8 @@ public sealed class MessageBlockVm : ReactiveObject
     private async Task SearchSystemsAsync(string text)
     {
         IndexSearchResults.Clear();
-        if (_dbFactory is null || text.Trim().Length < 2) { ShowIndexResults = false; return; }
-        var found = await Task.Run(() => SystemIndexReport.SearchAsync(_dbFactory, text));
+        if (_gameData is null || text.Trim().Length < 2) { ShowIndexResults = false; return; }
+        var found = await Task.Run(() => _gameData.FindSystemsAsync(text));
         if (IndexSearchText.Trim() != text.Trim()) return;   // typed on since
         foreach (var s in found) IndexSearchResults.Add(s);
         ShowIndexResults = IndexSearchResults.Count > 0;
@@ -1258,8 +1255,9 @@ public sealed class MessageBlockVm : ReactiveObject
 /// </summary>
 public sealed class SchedulerViewModel : ReactiveObject, IDisposable
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
-    private readonly GameData _gameData;
+    private readonly ScheduledTaskStore              _store;
+    private readonly OwnerDirectory                  _owners;
+    private readonly GameData                        _gameData;
     private readonly SchedulerService                _scheduler;
     private readonly ScheduledBlockRenderer          _renderer;
     private readonly ParkComparisonService           _parkCompare;
@@ -1282,7 +1280,8 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
     private readonly SlackPictureSearch _pictures;
 
     public SchedulerViewModel(
-        IDbContextFactory<AppDbContext> dbFactory,
+        ScheduledTaskStore              store,
+        OwnerDirectory                  owners,
         SchedulerService                scheduler,
         ScheduledBlockRenderer          renderer,
         SlackService                    slack,
@@ -1301,7 +1300,8 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         _online      = online;
         _parkCompare = parkCompare;
         Batch      = batch;
-        _dbFactory = dbFactory;
+        _store     = store;
+        _owners    = owners;
         _scheduler = scheduler;
         _renderer  = renderer;
         _slack     = slack;
@@ -1743,13 +1743,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         // round trip to redraw a list that has not moved. Refresh is how you ask for a new one.
         if (Destinations.Count == 0) await LoadDestinationsAsync();
 
-        var rows = await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            return await db.ScheduledTasks.AsNoTracking()
-                           .OrderBy(t => t.Name)
-                           .ToListAsync();
-        });
+        var rows = await Task.Run(() => _store.ListAsync());
 
         var keep = SelectedTask?.Id ?? 0;
 
@@ -1785,14 +1779,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
     /// </summary>
     private async Task LoadCorpsAsync()
     {
-        var corps = await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            return await db.Corporations.AsNoTracking()
-                           .OrderBy(c => c.Name)
-                           .Select(c => new { c.Id, c.Name })
-                           .ToListAsync();
-        });
+        var corps = await Task.Run(() => _owners.CorporationsAsync());
 
         foreach (var c in corps)
             if (Corps.All(x => x.Id != c.Id)) Corps.Add(new CorpChoice(c.Id, c.Name));
@@ -1883,11 +1870,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         // anyone means it to.
         if (id == _editorLoadedFor && HasEditor) return;
 
-        var task = await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            return await db.ScheduledTasks.AsNoTracking().FirstOrDefaultAsync(t => t.Id == id);
-        });
+        var task = await Task.Run(() => _store.FindAsync(id));
 
         if (task is null) return;
 
@@ -1976,7 +1959,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         new(model, Corps, Postings, LoadStandingProjectsAsync, fresh,
             () => Destination?.IsWebhook == true && !_onlineSignedIn, Markets,
             () => PickMarketGroup?.Invoke() ?? Task.FromResult<MarketGroupPickerResult?>(null),
-            _parkCompare, _dbFactory, _gameData,
+            _parkCompare, _gameData,
             () => Destination?.IsWebhook == true && _onlineSignedIn, _pictures);
 
     private void AddSection()
@@ -2149,36 +2132,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         var edited = Collect();
         if (edited is null) return;
 
-        var id = await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            ScheduledTask row;
-            if (edited.Id == 0)
-            {
-                row = new ScheduledTask();
-                db.ScheduledTasks.Add(row);
-            }
-            else
-            {
-                row = await db.ScheduledTasks.FirstAsync(t => t.Id == edited.Id);
-            }
-
-            row.Name             = edited.Name;
-            row.Enabled          = edited.Enabled;
-            row.Kind             = edited.Kind;
-            row.IntervalMinutes  = edited.IntervalMinutes;
-            row.DaysOfWeek       = edited.DaysOfWeek;
-            row.TimeOfDayMinutes = edited.TimeOfDayMinutes;
-            row.DayOfMonth       = edited.DayOfMonth;
-            row.MonthOfYear      = edited.MonthOfYear;
-            row.SkipIfMissed     = edited.SkipIfMissed;
-            row.TaskType         = edited.TaskType;
-            row.Config           = edited.Config;
-
-            await db.SaveChangesAsync();
-            return row.Id;
-        });
+        var id = await Task.Run(() => _store.SaveAsync(edited));
 
         // On disk now, so a section stops ticking projects it has not been told about.
         foreach (var b in Blocks) b.MarkSaved();
@@ -2241,14 +2195,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         if (EditingId == 0) { HasEditor = false; return; }
 
         var id = EditingId;
-        await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var row = await db.ScheduledTasks.FirstOrDefaultAsync(t => t.Id == id);
-            if (row is null) return;
-            db.ScheduledTasks.Remove(row);
-            await db.SaveChangesAsync();
-        });
+        await Task.Run(() => _store.DeleteAsync(id));
 
         HasEditor        = false;
         EditingId        = 0;
@@ -2328,11 +2275,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
     /// <summary>Every task, as saved, to a JSON file.</summary>
     public async Task ExportAsync(Stream stream)
     {
-        var rows = await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            return await db.ScheduledTasks.AsNoTracking().OrderBy(t => t.Name).ToListAsync();
-        });
+        var rows = await Task.Run(() => _store.ListAsync());
 
         await AlarmTaskTransfer.WriteTasksAsync(stream, rows,
             (kind, id) => Destinations.FirstOrDefault(d => d.Kind == kind && d.Id == id)?.Label);
@@ -2370,24 +2313,10 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
             added.Add(task);
         }
 
-        var (imported, skipped) = await Task.Run(async () =>
-        {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            var here = (await db.ScheduledTasks.AsNoTracking().ToListAsync())
-                       .Select(t => (t.Name, t.TaskType, t.Config)).ToHashSet();
-            var n = 0;
-            foreach (var t in added)
-            {
-                if (!here.Add((t.Name, t.TaskType, t.Config))) continue;
-                db.ScheduledTasks.Add(t);
-                n++;
-            }
-            await db.SaveChangesAsync();
-            return (n, added.Count - n);
-        });
+        var imported = await Task.Run(() => _store.AddNewAsync(added));
 
         await LoadAsync();
-        StatusText = string.Format(AlarmsText.StatusTasksImported, imported, skipped);
+        StatusText = string.Format(AlarmsText.StatusTasksImported, imported, added.Count - imported);
     }
 
     /// <summary>
@@ -2441,15 +2370,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         // send counts, a refusal does not. Nothing to stamp on a task that has never been saved.
         if (ok && id != 0)
         {
-            await Task.Run(async () =>
-            {
-                await using var db = await _dbFactory.CreateDbContextAsync();
-                var row = await db.ScheduledTasks.FirstOrDefaultAsync(t => t.Id == id);
-                if (row is null) return;
-                row.LastRunUtc = now;
-                row.LastResult = message;
-                await db.SaveChangesAsync();
-            });
+            await Task.Run(() => _store.RecordRunAsync(id, now, message));
         }
 
         await LoadAsync();

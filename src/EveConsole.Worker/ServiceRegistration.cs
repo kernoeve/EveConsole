@@ -563,6 +563,9 @@ public static class ServiceRegistration
         services.AddSingleton<CorpStructureStore>();
         services.AddSingleton<AlertSettingsStore>();
         services.AddSingleton<MercenaryDenStore>();
+        services.AddSingleton<ScheduledTaskStore>();
+        services.AddSingleton<AlarmStore>();
+        services.AddSingleton<EveConsole.Alarms.AlarmNames>();
         services.AddSingleton<OwnerDirectory>();
         services.AddSingleton<IndyParkStore>();
         services.AddSingleton<MarketSources>();
