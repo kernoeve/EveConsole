@@ -58,6 +58,18 @@ public class WorklistMarketAltService(IDbContextFactory<AppDbContext> dbFactory)
         await db.SaveChangesAsync(ct);
     }
 
+    /// <summary>Saves what the grid edits: who, and the note. One deleted meanwhile stays deleted.</summary>
+    public async Task UpdateAsync(WorklistMarketAlt alt, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        await db.WorklistMarketAlts
+            .Where(x => x.Id == alt.Id)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(x => x.CharacterId,   alt.CharacterId)
+                .SetProperty(x => x.CharacterName, alt.CharacterName)
+                .SetProperty(x => x.Note,          alt.Note), ct);
+    }
+
     public async Task DeleteAsync(int id, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);

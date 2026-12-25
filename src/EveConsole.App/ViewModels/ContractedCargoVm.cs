@@ -1,9 +1,7 @@
 using System.Collections.ObjectModel;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Services;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -65,7 +63,7 @@ public sealed class ContractedLineVm : ReactiveObject
 /// </summary>
 public sealed class ContractedCargoVm : ReactiveObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly GameData _gameData;
 
     public ObservableCollection<ContractedLineVm> Rows { get; } = [];
     public bool HasRows => Rows.Any(r => r.Units > 0);
@@ -94,10 +92,10 @@ public sealed class ContractedCargoVm : ReactiveObject
     public IReadOnlyList<(int TypeId, long Quantity)> Cargo =>
         [.. Rows.Where(r => r.Units > 0).Select(r => (r.TypeId, r.Units))];
 
-    public ContractedCargoVm(IDbContextFactory<AppDbContext> dbFactory, string route, double limitM3,
+    public ContractedCargoVm(GameData gameData, string route, double limitM3,
                              IEnumerable<(int TypeId, string TypeName, long Quantity)> manifest)
     {
-        _dbFactory = dbFactory;
+        _gameData  = gameData;
         Route      = route;
         LimitM3    = limitM3;
         foreach (var (typeId, name, qty) in manifest)
@@ -111,22 +109,14 @@ public sealed class ContractedCargoVm : ReactiveObject
         try
         {
             var ids     = Rows.Select(r => r.TypeId).Distinct().ToList();
-            var volumes = await Task.Run(() => VolumesAsync(ids));
+            var items   = await Task.Run(() => _gameData.ItemsAsync(ids));
             await Dispatcher.UIThread.InvokeAsync(() =>
             {
-                foreach (var r in Rows) r.UnitM3 = volumes.GetValueOrDefault(r.TypeId);
+                foreach (var r in Rows) r.UnitM3 = items.GetValueOrDefault(r.TypeId)?.Volume ?? 0;
                 Totals();
             });
         }
         catch (Exception ex) { Message = AppErrorLogger.Line(MarketText.CourierCargoFailed, ex); }
-    }
-
-    private async Task<Dictionary<int, double>> VolumesAsync(List<int> ids)
-    {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-        return await db.SdeTypes.AsNoTracking().Where(t => ids.Contains(t.TypeId))
-            .Select(t => new { t.TypeId, t.Volume, t.PackagedVolume })
-            .ToDictionaryAsync(t => t.TypeId, t => t.PackagedVolume > 0 ? t.PackagedVolume : t.Volume);
     }
 
     internal void Totals()
@@ -157,16 +147,10 @@ public sealed class ContractedCargoVm : ReactiveObject
         if (lines.Count == 0) { Message = MarketText.CourierCargoNothingPasted; return; }
         try
         {
-            var (ids, names, volumes) = await Task.Run(async () =>
+            var (ids, items) = await Task.Run(async () =>
             {
-                await using var db = await _dbFactory.CreateDbContextAsync();
-                var found = await CourierCargoStore.ResolveAsync(db, lines.Select(l => l.Name));
-                var types = found.Values.Distinct().ToList();
-                var rows  = await db.SdeTypes.AsNoTracking().Where(t => types.Contains(t.TypeId))
-                    .Select(t => new { t.TypeId, t.Name, t.Volume, t.PackagedVolume }).ToListAsync();
-                return (found,
-                        rows.ToDictionary(t => t.TypeId, t => SdeNames.Type(t.TypeId, t.Name)),
-                        rows.ToDictionary(t => t.TypeId, t => t.PackagedVolume > 0 ? t.PackagedVolume : t.Volume));
+                var found = await _gameData.ItemsNamedAsync(lines.Select(l => l.Name));
+                return (found, await _gameData.ItemsAsync(found.Values));
             });
 
             var known   = lines.Where(l => ids.ContainsKey(l.Name)).ToList();
@@ -183,8 +167,8 @@ public sealed class ContractedCargoVm : ReactiveObject
                         row.Quantity = row.Units + qty;
                     else
                         Rows.Add(new ContractedLineVm(this, g.Key,
-                                                      names.GetValueOrDefault(g.Key, string.Format(MarketText.TypeNumbered, g.Key)),
-                                                      qty, volumes.GetValueOrDefault(g.Key)));
+                                                      items.GetValueOrDefault(g.Key)?.Shown ?? string.Format(MarketText.TypeNumbered, g.Key),
+                                                      qty, items.GetValueOrDefault(g.Key)?.Volume ?? 0));
                 }
                 Totals();
             }

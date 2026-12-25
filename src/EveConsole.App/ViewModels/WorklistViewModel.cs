@@ -1892,6 +1892,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
 
     private readonly ToolLife _life = new();
     private readonly WorklistService   _service;
+    private readonly GameData          _gameData;
     private readonly BottleneckService     _bottlenecks;
     private readonly ItemContentionService _itemContention;
     private readonly HaulPressureService   _haulPressure;
@@ -2288,11 +2289,13 @@ public class WorklistViewModel : ReactiveObject, IDisposable
                              WorklistStationLevelsViewModel stationLevels,
                              WorklistFinalProductsViewModel finalProducts,
                              WorklistHaulingViewModel hauling,
+                             WorklistRules levelRules, OwnerDirectory owners, GameData gameData,
                              BottleneckService bottlenecks,
                              ItemContentionService itemContention,
                              HaulPressureService   haulPressure)
     {
         _service        = service;
+        _gameData       = gameData;
         _bottlenecks    = bottlenecks;
         _itemContention = itemContention;
         _haulPressure   = haulPressure;
@@ -2349,13 +2352,13 @@ public class WorklistViewModel : ReactiveObject, IDisposable
         StationLevelsVm = stationLevels;
         FinalProductsVm = finalProducts;
         StationLevelsVm.LevelsChanged = RefreshAsync;
-        CharacterLevelsVm = new WorklistCharacterLevelsViewModel(service.DbFactory, service.Settings, stationLevels.LocationPopulator)
+        CharacterLevelsVm = new WorklistCharacterLevelsViewModel(levelRules, owners, service.Settings, stationLevels.LocationPopulator)
         {
             LevelsChanged = RefreshAsync,
         };
         HaulingVm = hauling;
         HaulingVm.HaulingChanged = RefreshAsync;
-        StructuresVm = new WorklistStructuresViewModel(service.DbFactory, service.Settings)
+        StructuresVm = new WorklistStructuresViewModel(owners, service.Settings)
         {
             StructuresChanged = RefreshAsync,
         };
@@ -2729,7 +2732,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
         if (!stopRow.IsCourierTick || stopRow.Stop is not { } stop || stopRow.Marked) return null;
         var item = stopRow.Item;
         return new ContractedCargoVm(
-            _service.DbFactory,
+            _gameData,
             string.Format(WorklistText.ContractedRoute, item.LocationName, item.DestinationName),
             _service.Settings.HaulLaneFor(item.Lane).ContractM3,
             stop.DropOff.Where(l => l.Quantity > 0).Select(l => (l.TypeId, SdeNames.Type(l.TypeId, l.TypeName), l.Quantity)));

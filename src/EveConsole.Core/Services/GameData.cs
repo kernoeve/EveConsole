@@ -51,6 +51,13 @@ public sealed class GameData(IDbContextFactory<AppDbContext> dbFactory)
         return await db.ItemsAsync(typeIds, ct).ConfigureAwait(false);
     }
 
+    /// <summary>The item each name is, in English or as the screen shows it, ignoring case. A name that is neither is left out.</summary>
+    public async Task<Dictionary<string, int>> ItemsNamedAsync(IEnumerable<string> names, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await CourierCargoStore.ResolveAsync(db, names, ct).ConfigureAwait(false);
+    }
+
     /// <summary>English names. One that is not there has no name in the game's data.</summary>
     public async Task<Dictionary<int, string>> TypeNamesAsync(IEnumerable<int> typeIds, CancellationToken ct = default)
     {

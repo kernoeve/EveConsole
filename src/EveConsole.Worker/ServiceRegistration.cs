@@ -314,6 +314,9 @@ public static class ServiceRegistration
         services.AddSingleton<EveConsole.Services.Worklist.IWorklistGenerator,
                               EveConsole.Services.Worklist.InventionGenerator>();
         services.AddSingleton<EveConsole.Services.Worklist.WorklistService>();
+        services.AddSingleton<EveConsole.Services.Worklist.WorklistRules>();
+        services.AddSingleton<EveConsole.Services.Worklist.HaulOptions>();
+        services.AddSingleton<EveConsole.Services.Worklist.FinalProductsService>();
         services.AddSingleton<IndyFacilityCheckService>();
 
         // Game log import — reads EVE's own logs into GameLogEvents for tools to

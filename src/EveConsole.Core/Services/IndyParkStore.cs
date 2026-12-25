@@ -258,6 +258,17 @@ public sealed partial class IndyParkStore(IDbContextFactory<AppDbContext> dbFact
             assignments, exceptions);
     }
 
+    /// <summary>The structures of a park with no facility behind them, by name, and how many have one.</summary>
+    public async Task<(List<string> Unlinked, int Linked)> LinksAsync(int parkId)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync().ConfigureAwait(false);
+        var unlinked = await db.IndyStructures.AsNoTracking()
+            .Where(s => s.ParkId == parkId && s.RealStructureId == null)
+            .Select(s => s.DisplayName).ToListAsync().ConfigureAwait(false);
+        var linked = await db.IndyStructures.CountAsync(s => s.ParkId == parkId && s.RealStructureId != null).ConfigureAwait(false);
+        return (unlinked, linked);
+    }
+
     // ── Structures ────────────────────────────────────────────────────────
 
     /// <summary>Adds a structure with its rig slots empty, and returns it with its id.</summary>

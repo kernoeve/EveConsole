@@ -36,9 +36,6 @@ public class WorklistService(
 
     public WorklistSettings Settings => settings;
 
-    /// <summary>For the dialogs that look items up before a tick is recorded.</summary>
-    public IDbContextFactory<AppDbContext> DbFactory => dbFactory;
-
     public async Task<WorklistRun> BuildAsync(CancellationToken ct = default)
     {
         // Every load the generators share — the production context, the delivery-lag snapshot,

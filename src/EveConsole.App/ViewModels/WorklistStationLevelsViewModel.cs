@@ -1,11 +1,9 @@
 using System.Collections.ObjectModel;
 using System.Reactive;
 using Avalonia.Threading;
-using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Worklist;
-using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -118,7 +116,7 @@ public sealed class StationLevelRow : ReactiveObject
 /// </summary>
 public class WorklistStationLevelsViewModel : ReactiveObject
 {
-    private readonly IDbContextFactory<AppDbContext> _dbFactory;
+    private readonly WorklistRules                   _rules;
     private readonly CorpActivityService             _stations;
     private readonly WorklistSettings                _settings;
 
@@ -128,11 +126,11 @@ public class WorklistStationLevelsViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit>            AddCommand    { get; }
     public ReactiveCommand<StationLevelRow, Unit> DeleteCommand { get; }
 
-    public WorklistStationLevelsViewModel(IDbContextFactory<AppDbContext> dbFactory,
+    public WorklistStationLevelsViewModel(WorklistRules rules,
                                           CorpActivityService stations,
                                           WorklistSettings settings)
     {
-        _dbFactory = dbFactory;
+        _rules     = rules;
         _stations  = stations;
         _settings  = settings;
 
@@ -143,8 +141,7 @@ public class WorklistStationLevelsViewModel : ReactiveObject
         AddCommand    = ReactiveCommand.CreateFromTask(AddAsync);
         DeleteCommand = ReactiveCommand.CreateFromTask<StationLevelRow>(async r =>
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-            await db.WorklistStationLevels.Where(x => x.Id == r.Id).ExecuteDeleteAsync();
+            await _rules.DeleteStationLevelAsync(r.Id);
             await LoadAsync();
             if (LevelsChanged is not null) await LevelsChanged();
         });
@@ -237,23 +234,11 @@ public class WorklistStationLevelsViewModel : ReactiveObject
 
         try
         {
-            await using var db = await _dbFactory.CreateDbContextAsync();
-
-            var clash = await db.WorklistStationLevels.AsNoTracking().AnyAsync(x =>
-                x.Id != row.Id && x.GroupId == row.Level.GroupId && x.LocationId == row.Level.LocationId);
-            if (clash)
+            if (!await _rules.SaveStationLevelAsync(row.Level))
             {
                 Status = string.Format(WorklistText.LevelClash, row.GroupName, row.LocationShown);
                 return;
             }
-
-            await db.WorklistStationLevels
-                .Where(x => x.Id == row.Id)
-                .ExecuteUpdateAsync(s => s
-                    .SetProperty(x => x.GroupId,        row.Level.GroupId)
-                    .SetProperty(x => x.LocationId,     row.Level.LocationId)
-                    .SetProperty(x => x.LocationName,   row.Level.LocationName)
-                    .SetProperty(x => x.AcceptsSurplus, row.Level.AcceptsSurplus));
 
             Status = WorklistText.StatusSaved;
             if (LevelsChanged is not null) await LevelsChanged();
@@ -273,28 +258,7 @@ public class WorklistStationLevelsViewModel : ReactiveObject
             return;
         }
 
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        var existing = await db.WorklistStationLevels
-            .FirstOrDefaultAsync(x => x.GroupId == SelectedGroup.Id && x.LocationId == loc.StationId);
-
-        if (existing is not null)
-        {
-            existing.AcceptsSurplus = AcceptsSurplus;
-            existing.LocationName   = loc.Name;
-        }
-        else
-        {
-            db.WorklistStationLevels.Add(new WorklistStationLevel
-            {
-                GroupId        = SelectedGroup.Id,
-                LocationId     = loc.StationId,
-                LocationName   = loc.Name,
-                AcceptsSurplus = AcceptsSurplus,
-            });
-        }
-
-        await db.SaveChangesAsync();
+        await _rules.SetStationLevelAsync(SelectedGroup.Id, loc.StationId, loc.Name, AcceptsSurplus);
 
         // The station is left as it was. Levels are entered a station at a time — several groups
         // for one station, then the next — so clearing it after each add threw away the field the
@@ -306,15 +270,8 @@ public class WorklistStationLevelsViewModel : ReactiveObject
 
     public async Task LoadAsync()
     {
-        await using var db = await _dbFactory.CreateDbContextAsync();
-
-        var groups = await db.InvLevelGroups.AsNoTracking()
-            .OrderBy(g => g.Name)
-            .Select(g => new { g.Id, g.Name })
-            .ToListAsync();
-        var options = groups.Select(g => new InvGroupOption(g.Id, g.Name)).ToList();
-
-        var levels = await db.WorklistStationLevels.AsNoTracking().ToListAsync();
+        var options = (await _rules.GroupsAsync()).Select(g => new InvGroupOption(g.Id, g.Name)).ToList();
+        var levels  = await _rules.StationLevelsAsync();
 
         // The rows name their stations as the screen does, and sort by that; this first runs at
         // start, so wait for the names once rather than show and order the English.
