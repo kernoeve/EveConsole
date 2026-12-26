@@ -1,0 +1,19 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             x:Class="EveConsole.Views.PictureViewer"
+             Focusable="True" KeyboardNavigation.TabNavigation="Cycle"
+             AutomationProperties.Name="{x:Static loc:EveChatText.Picture}">
+  <Panel>
+    <Border x:Name="Behind" Background="{DynamicResource SurfaceBaseBrush}" Opacity="0.94" />
+    <Image x:Name="Shown" Stretch="Uniform" StretchDirection="DownOnly" Margin="32 52 32 32" />
+    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Spacing="6" Margin="12">
+      <Button x:Name="SaveButton" Classes="icon" Click="OnSave" IsEnabled="False" Padding="8" ToolTip.Tip="{x:Static loc:EveChatText.SavePicture}">
+        <Viewbox Width="18" Height="18"><Path Width="20" Height="20" Data="M10 3 V12.5 M6 8.8 L10 12.8 L14 8.8 M3.5 13.5 V17 H16.5 V13.5" /></Viewbox>
+      </Button>
+      <Button x:Name="CloseButton" Classes="icon" Click="OnClose" Padding="8" ToolTip.Tip="{x:Static loc:ShellText.Close}">
+        <Viewbox Width="18" Height="18"><Path Width="20" Height="20" Data="M4.5 4.5 L15.5 15.5 M15.5 4.5 L4.5 15.5" /></Viewbox>
+      </Button>
+    </StackPanel>
+  </Panel>
+</UserControl>

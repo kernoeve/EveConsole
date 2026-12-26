@@ -92,7 +92,7 @@ public partial class MessagesView : UserControl
 
     private void OnOpenPicture(object? sender, RoutedEventArgs e)
     {
-        if (sender is Control { DataContext: ChatPictureVm picture } at) _ = PictureWindow.OpenAsync(picture, at);
+        if (sender is Control { DataContext: ChatPictureVm picture } at) _ = PictureViewer.OpenAsync(picture, at);
     }
 
     /// <summary>A picture arriving grows its line: a chat read at its end stays there, one scrolled back is left alone.</summary>

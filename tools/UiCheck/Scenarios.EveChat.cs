@@ -161,6 +161,25 @@ static partial class Scenarios
         await Ui.Expect(() => fake.Said[^1] is { Images.Count: 1 } && fake.Said[^1].Body == "Two _things_ 🎉\n- bring **drones**\n- and `ammo` ~~not~~", $"what was sent, with {fake.Said[^1].Images.Count} pictures: {fake.Said[^1].Body}");
         await Ui.Expect(() => box.Text?.Length is null or 0 && !vm.Attachments.Any, "the box still holds what was sent");
 
+        // A picture enlarged stays in the window, and goes with Escape or a click beside it.
+        var windows = Ui.Windows.Count();
+        var small   = Ui.All<Button>(view).Last(x => x is { IsEffectivelyVisible: true, DataContext: ChatPictureVm { IsShown: true } });
+        await Ui.Click(small, "enlarging a picture");
+        PictureViewer? Viewer() => Avalonia.Controls.Primitives.OverlayLayer.GetOverlayLayer(view)!.Children.OfType<PictureViewer>().FirstOrDefault();
+        if (!await Ui.Expect(() => Viewer() is { } v && Ui.Named<Button>(v, "SaveButton") is { IsEnabled: true }, "a picture clicked is not enlarged")) return;
+        Check.That(Ui.Windows.Count() == windows, "a picture enlarged opens a window");
+        Check.That(Viewer()!.Bounds.Size == window.ClientSize, $"the enlarged picture has {Viewer()!.Bounds.Size} of the window's {window.ClientSize}");
+        Ui.Shot(window, "scenario-evechat-picture");
+        Press(Viewer()!, Key.Escape);
+        await Ui.Expect(() => Viewer() is null, "Escape does not put a picture away");
+        await Ui.Click(small, "enlarging it again");
+        Ui.Tick();
+        await Ui.Settle(60);
+        window.MouseDown(new Point(300, 500), MouseButton.Left);
+        window.MouseUp(new Point(300, 500), MouseButton.Left);
+        await Ui.Expect(() => Viewer() is null, "a click beside a picture does not put it away");
+        box.Focus();
+
         // Changed where it stands, with what is being written below left alone.
         await Letters(box, "Meanwhile");
         var mine = vm.Lines[^1];
