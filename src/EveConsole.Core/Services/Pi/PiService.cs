@@ -183,6 +183,10 @@ public sealed record PiColonyStatus(
     /// estimate whenever the forecast is after the snapshot, like every storage figure.</summary>
     public IReadOnlyList<PiWaitingExport> Waiting { get; init; } = [];
 
+    /// <summary>CPU and powergrid used against what its command center gives; null until the
+    /// SDE's figures have been read.</summary>
+    public PiCapacity? Capacity { get; init; }
+
     public double WaitingVolume => Waiting.Sum(w => w.Volume);
     public double WaitingValue  => Waiting.Sum(w => w.Value);
 }
@@ -237,13 +241,13 @@ public sealed class PiService(IDbContextFactory<AppDbContext> dbFactory, PiTaxSe
     }
 
     /// <summary>The SDE's PI data, read at most every ten minutes — it changes only with an SDE
-    /// import.</summary>
+    /// import. Read before the first import it is empty, and that is not kept.</summary>
     public async Task<PiStaticData> StaticDataAsync(CancellationToken ct = default)
     {
         await _staticGate.WaitAsync(ct).ConfigureAwait(false);
         try
         {
-            if (_static is not null && AppClock.UtcNow - _staticAt < StaticDataLife) return _static;
+            if (_static is { PinTypes.Count: > 0 } && AppClock.UtcNow - _staticAt < StaticDataLife) return _static;
             await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
             _static   = await PiStaticDataLoader.LoadAsync(db, ct).ConfigureAwait(false);
             _staticAt = AppClock.UtcNow;
@@ -329,7 +333,7 @@ public sealed class PiService(IDbContextFactory<AppDbContext> dbFactory, PiTaxSe
             {
                 var l = f.Layout;
                 var (systemName, security, regionId, regionName) = systems.GetValueOrDefault(l.SolarSystemId, ("", 0, 0, ""));
-                var (planetName, planetTypeId) = planetNames.GetValueOrDefault(l.PlanetId, ("", 0));
+                var (planetName, planetTypeId, radius) = planetNames.GetValueOrDefault(l.PlanetId, ("", 0, 0));
                 return new PiColonyStatus(
                     l.CharacterId, names.GetValueOrDefault(l.CharacterId, l.CharacterId.ToString()),
                     l.PlanetId, planetName,
@@ -343,6 +347,7 @@ public sealed class PiService(IDbContextFactory<AppDbContext> dbFactory, PiTaxSe
                     RegionName     = regionName,
                     Period         = PiPeriodEconomics.For(f, prices),
                     Waiting        = PiWaitingExport.For(f, sd, prices),
+                    Capacity       = PiCapacity.For(l, sd, radius),
                 };
             })
             .ToList();
@@ -360,9 +365,9 @@ public sealed class PiService(IDbContextFactory<AppDbContext> dbFactory, PiTaxSe
             .ToDictionaryAsync(t => t.TypeId, t => t.Name, ct).ConfigureAwait(false);
     }
 
-    /// <summary>Planets' English names and SDE types; systems' English names, security and region
+    /// <summary>Planets' English names, SDE types and radius in metres; systems' English names, security and region
     /// (with the region's English name — wormhole space has its own regions, "A-R00001" and the like).</summary>
-    private static async Task<(Dictionary<int, (string Name, int TypeId)> Planets,
+    private static async Task<(Dictionary<int, (string Name, int TypeId, double Radius)> Planets,
                                Dictionary<int, (string Name, double Security, int RegionId, string RegionName)> Systems)>
         PlaceNamesAsync(AppDbContext db, IEnumerable<(int PlanetId, int SolarSystemId)> places, CancellationToken ct)
     {
@@ -372,9 +377,9 @@ public sealed class PiService(IDbContextFactory<AppDbContext> dbFactory, PiTaxSe
 
         var planets = (await db.SdeCelestials.AsNoTracking()
                 .Where(c => planetIds.Contains(c.ItemId))
-                .Select(c => new { c.ItemId, c.Name, c.TypeId })
+                .Select(c => new { c.ItemId, c.Name, c.TypeId, c.Radius })
                 .ToListAsync(ct).ConfigureAwait(false))
-            .ToDictionary(c => (int)c.ItemId, c => (c.Name, c.TypeId));
+            .ToDictionary(c => (int)c.ItemId, c => (c.Name, c.TypeId, c.Radius ?? 0));
         var rows = await db.SdeSolarSystems.AsNoTracking()
             .Where(s => systemIds.Contains(s.SolarSystemId))
             .Select(s => new { s.SolarSystemId, s.Name, s.Security, s.RegionId })

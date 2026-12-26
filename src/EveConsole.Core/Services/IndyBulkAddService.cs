@@ -1,5 +1,6 @@
 using EveConsole.Data;
 using Microsoft.EntityFrameworkCore;
+using EveConsole.Localization;
 
 namespace EveConsole.Services;
 
@@ -96,7 +97,7 @@ public class IndyBulkAddService(IDbContextFactory<AppDbContext> dbFactory)
 
                 return new BulkAddCandidate(
                     r.StructureId,
-                    r.Name.Length > 0 ? r.Name : $"Structure {r.StructureId}",
+                    r.Name.Length > 0 ? r.Name : string.Format(AssetsText.FallbackStructureName, r.StructureId),
                     r.TypeId, key, label,
                     onMoon,
                     cel?.Name ?? "",

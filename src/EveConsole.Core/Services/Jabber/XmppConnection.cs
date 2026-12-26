@@ -5,6 +5,7 @@ using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using System.Xml;
 using System.Xml.Linq;
+using EveConsole.Localization;
 
 namespace EveConsole.Services.Jabber;
 
@@ -154,7 +155,7 @@ public sealed class XmppConnection : IAsyncDisposable
     {
         var address = XmppAddress.Parse(_login.Address);
         if (address.Local.Length == 0 || address.Domain.Length == 0)
-            throw new XmppException(XmppFailure.Login, "The address must look like name@domain.");
+            throw new XmppException(XmppFailure.Login, JabberText.ErrBadAddress);
 
         // A host someone typed is the only place to go. Otherwise the domain's DNS says where its server
         // is, and each is tried in turn: only a place that could not be reached moves on to the next. A
@@ -198,13 +199,13 @@ public sealed class XmppConnection : IAsyncDisposable
             if (_stream is not SslStream)
             {
                 if (features.Element(Tls + "starttls") is null)
-                    throw new XmppException(XmppFailure.NoEncryption, "The server does not offer encryption.");
+                    throw new XmppException(XmppFailure.NoEncryption, JabberText.ErrNoEncryption);
 
                 await WriteAsync(new XElement(Tls + "starttls"), timeout.Token);
                 var answer = await ReadStanzaAsync(timeout.Token)
-                             ?? throw new XmppException(XmppFailure.Network, "The server closed the connection.");
+                             ?? throw new XmppException(XmppFailure.Network, CommonText.NetClosed);
                 if (answer.Name != Tls + "proceed")
-                    throw new XmppException(XmppFailure.NoEncryption, "The server refused to start encryption.");
+                    throw new XmppException(XmppFailure.NoEncryption, JabberText.ErrEncryptionRefused);
 
                 await StartTlsAsync(address.Domain, timeout.Token);
                 features = await OpenStreamAsync(address.Domain, timeout.Token);
@@ -224,7 +225,7 @@ public sealed class XmppConnection : IAsyncDisposable
         {
             CloseSocket();
             throw new XmppException(XmppFailure.Network, timeout.IsCancellationRequested
-                ? "The server did not answer in time." : e.Message, e);
+                ? CommonText.NetNoAnswer : e.Message, e);
         }
     }
 
@@ -259,7 +260,7 @@ public sealed class XmppConnection : IAsyncDisposable
         }
         catch (Exception e) when (e is System.Security.Authentication.AuthenticationException && fingerprint is not null)
         {
-            throw new XmppException(XmppFailure.Certificate, "The server's certificate is not trusted.", e)
+            throw new XmppException(XmppFailure.Certificate, CommonText.NetBadCertificate, e)
             {
                 CertificateFingerprint = fingerprint,
                 CertificateSubject     = subject,
@@ -305,17 +306,17 @@ public sealed class XmppConnection : IAsyncDisposable
                 && _reader.LocalName == "stream" && _reader.NamespaceURI == Streams.NamespaceName)
             {
                 var first = await ReadStanzaAsync(ct)
-                            ?? throw new XmppException(XmppFailure.Network, "The server closed the connection.");
+                            ?? throw new XmppException(XmppFailure.Network, CommonText.NetClosed);
 
                 if (first.Name == Streams + "error") throw StreamError(first);
                 if (first.Name != Streams + "features")
-                    throw new XmppException(XmppFailure.Protocol, "The server sent no list of features.");
+                    throw new XmppException(XmppFailure.Protocol, JabberText.ErrNoFeatures);
 
                 return first;
             }
         }
 
-        throw new XmppException(XmppFailure.Network, "The server closed the connection.");
+        throw new XmppException(XmppFailure.Network, CommonText.NetClosed);
     }
 
     /// <summary>
@@ -351,7 +352,7 @@ public sealed class XmppConnection : IAsyncDisposable
     {
         try
         {
-            var reader = _reader ?? throw new InvalidOperationException("Not connected.");
+            var reader = _reader ?? throw new InvalidOperationException(CommonText.NetNotConnected);
             ct.ThrowIfCancellationRequested();
 
             while (await reader.ReadAsync())
@@ -369,7 +370,7 @@ public sealed class XmppConnection : IAsyncDisposable
                         continue;      // its keep-alive: nothing to hand on
 
                     default:
-                        throw new XmppException(XmppFailure.Protocol, $"Unexpected {reader.NodeType} between stanzas.");
+                        throw new XmppException(XmppFailure.Protocol, string.Format(JabberText.ErrUnexpected, reader.NodeType));
                 }
             }
             return null;
@@ -404,7 +405,7 @@ public sealed class XmppConnection : IAsyncDisposable
                     current.Add(child);
                     if (childEmpty) break;
 
-                    if (++depth > MaxDepth) throw new XmlException("A message from the server was nested too deeply.");
+                    if (++depth > MaxDepth) throw new XmlException(JabberText.ErrTooDeep);
                     current = child;
                     break;
 
@@ -419,7 +420,7 @@ public sealed class XmppConnection : IAsyncDisposable
             }
         }
 
-        throw new IOException("The server closed the connection part way through a message.");
+        throw new IOException(JabberText.ErrCutOff);
     }
 
     private static XElement StartElement(XmlReader reader, out bool empty)
@@ -463,7 +464,7 @@ public sealed class XmppConnection : IAsyncDisposable
             await _writeLock.WaitAsync(limit.Token);
             try
             {
-                var stream = _stream ?? throw new XmppException(XmppFailure.Network, "Not connected.");
+                var stream = _stream ?? throw new XmppException(XmppFailure.Network, CommonText.NetNotConnected);
 
                 // Counted in the order written, which is the order the server counts. A message asks at once whether it
                 // arrived, as other clients do: it is what someone would miss.
@@ -488,7 +489,7 @@ public sealed class XmppConnection : IAsyncDisposable
         {
             try { _tcp?.Close(); }
             catch (Exception e) when (e is IOException or SocketException or ObjectDisposedException) { /* closing it was the point */ }
-            throw new XmppException(XmppFailure.Network, "The server stopped taking data.");
+            throw new XmppException(XmppFailure.Network, CommonText.NetStoppedTaking);
         }
         catch (Exception e) when (e is IOException or ObjectDisposedException or SocketException)
         {
@@ -505,7 +506,7 @@ public sealed class XmppConnection : IAsyncDisposable
 
         var mechanism = Preferred.FirstOrDefault(offered.Contains)
             ?? throw new XmppException(XmppFailure.Login,
-                   $"The server offers no login method this client knows ({string.Join(", ", offered)}).");
+                   string.Format(JabberText.ErrNoLoginMethod, string.Join(", ", offered)));
 
         if (mechanism == "PLAIN")
         {
@@ -525,7 +526,7 @@ public sealed class XmppConnection : IAsyncDisposable
         while (true)
         {
             var answer = await ReadStanzaAsync(ct)
-                         ?? throw new XmppException(XmppFailure.Network, "The server closed the connection.");
+                         ?? throw new XmppException(XmppFailure.Network, CommonText.NetClosed);
 
             if (answer.Name == Sasl + "challenge" && scram is not null)
             {
@@ -535,23 +536,23 @@ public sealed class XmppConnection : IAsyncDisposable
             else if (answer.Name == Sasl + "success")
             {
                 if (scram is not null && !scram.ServerIsGenuine(FromBase64(answer.Value)))
-                    throw new XmppException(XmppFailure.Login, "The server could not prove it knows the password.");
+                    throw new XmppException(XmppFailure.Login, JabberText.ErrServerUnproven);
                 return;
             }
             else if (answer.Name == Sasl + "failure")
             {
                 var why = answer.Elements().FirstOrDefault(e => e.Name.LocalName != "text")?.Name.LocalName ?? "not-authorized";
-                throw new XmppException(XmppFailure.Login, $"The server refused the login ({why}).");
+                throw new XmppException(XmppFailure.Login, string.Format(JabberText.ErrLoginRefused, why));
             }
             else if (answer.Name == Streams + "error") throw StreamError(answer);
-            else throw new XmppException(XmppFailure.Protocol, $"Unexpected answer to the login: {answer.Name.LocalName}.");
+            else throw new XmppException(XmppFailure.Protocol, string.Format(JabberText.ErrUnexpected, answer.Name.LocalName));
         }
     }
 
     private async Task BindAsync(XElement features, CancellationToken ct)
     {
         if (features.Element(BindNs + "bind") is null)
-            throw new XmppException(XmppFailure.Protocol, "The server does not offer a session.");
+            throw new XmppException(XmppFailure.Protocol, JabberText.ErrNoSession);
 
         var bind = new XElement(BindNs + "bind");
         if (_login.Resource.Length > 0) bind.Add(new XElement(BindNs + "resource", _login.Resource));
@@ -559,7 +560,7 @@ public sealed class XmppConnection : IAsyncDisposable
         var answer = await QueryDuringSetupAsync("bind", bind, ct);
         var jid    = answer.Element(BindNs + "bind")?.Element(BindNs + "jid")?.Value;
         if (string.IsNullOrEmpty(jid))
-            throw new XmppException(XmppFailure.Protocol, "The server did not say what address it bound.");
+            throw new XmppException(XmppFailure.Protocol, JabberText.ErrNoAddress);
         Bound = XmppAddress.Parse(jid);
 
         // Older servers ask for this and say so; a server marking it optional, or not at all, does not need it.
@@ -576,7 +577,7 @@ public sealed class XmppConnection : IAsyncDisposable
         await WriteAsync(new XElement(Sm + "enable", new XAttribute("resume", "true")), ct);
         while (true)
         {
-            var answer = await ReadStanzaAsync(ct) ?? throw new XmppException(XmppFailure.Network, "The server closed the connection.");
+            var answer = await ReadStanzaAsync(ct) ?? throw new XmppException(XmppFailure.Network, CommonText.NetClosed);
             if (answer.Name == Streams + "error") throw StreamError(answer);
             if (answer.Name == Sm + "failed") return;
             if (answer.Name != Sm + "enabled") continue;
@@ -600,7 +601,7 @@ public sealed class XmppConnection : IAsyncDisposable
     {
         await WriteAsync(new XElement(Sm + "resume", new XAttribute("previd", from.Id), new XAttribute("h", from.Inbound)), ct);
 
-        var answer = await ReadStanzaAsync(ct) ?? throw new XmppException(XmppFailure.Network, "The server closed the connection.");
+        var answer = await ReadStanzaAsync(ct) ?? throw new XmppException(XmppFailure.Network, CommonText.NetClosed);
         if (answer.Name == Streams + "error") throw StreamError(answer);
 
         uint? h = uint.TryParse((string?)answer.Attribute("h"), out var got) ? got : null;
@@ -643,12 +644,12 @@ public sealed class XmppConnection : IAsyncDisposable
         while (true)
         {
             var answer = await ReadStanzaAsync(ct)
-                         ?? throw new XmppException(XmppFailure.Network, "The server closed the connection.");
+                         ?? throw new XmppException(XmppFailure.Network, CommonText.NetClosed);
 
             if (answer.Name == Streams + "error") throw StreamError(answer);
             if (answer.Name != Client + "iq" || (string?)answer.Attribute("id") != id) continue;
             if ((string?)answer.Attribute("type") == "error")
-                throw new XmppException(XmppFailure.Protocol, $"The server refused the {id}.");
+                throw new XmppException(XmppFailure.Protocol, string.Format(JabberText.ErrRefusedStep, id));
             return answer;
         }
     }
@@ -662,7 +663,7 @@ public sealed class XmppConnection : IAsyncDisposable
             "not-authorized" => XmppFailure.Login,
             _                => XmppFailure.Network,
         };
-        return new XmppException(failure, $"The server ended the connection ({why}).");
+        return new XmppException(failure, string.Format(JabberText.ErrServerEnded, why));
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -672,7 +673,7 @@ public sealed class XmppConnection : IAsyncDisposable
     private static string FromBase64(string text)
     {
         try { return Encoding.UTF8.GetString(Convert.FromBase64String(text.Trim())); }
-        catch (FormatException e) { throw new XmppException(XmppFailure.Protocol, "The server sent bad login data.", e); }
+        catch (FormatException e) { throw new XmppException(XmppFailure.Protocol, JabberText.ErrBadLoginData, e); }
     }
 
     private static string Escape(string text) =>
@@ -713,7 +714,7 @@ public sealed class XmppConnection : IAsyncDisposable
         private int Count(int n)
         {
             _read += n;
-            if (_read > limit) throw new IOException("A single message from the server was far too large.");
+            if (_read > limit) throw new IOException(JabberText.ErrTooLarge);
             return n;
         }
 

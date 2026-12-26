@@ -50,6 +50,23 @@ public sealed partial class IndyParkStore(IDbContextFactory<AppDbContext> dbFact
             .Select(p => new ParkChoice(p.Id, p.Name, p.IsDefault)).ToListAsync(ct).ConfigureAwait(false);
     }
 
+    /// <summary>The parks with a structure whose gap makes costs or jobs wrong, by <see cref="ParkGaps"/>' rules.</summary>
+    public async Task<HashSet<int>> IncompleteAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var structures = await db.IndyStructures.AsNoTracking().ToListAsync(ct).ConfigureAwait(false);
+        var systems    = await ResolveSystemsAsync(db, structures).ConfigureAwait(false);
+        var facilities = await ResolveFacilitiesAsync(db, structures).ConfigureAwait(false);
+        var serviced   = (await db.IndyStructureServices.AsNoTracking().Select(v => v.StructureId).Distinct().ToListAsync(ct).ConfigureAwait(false)).ToHashSet();
+        return [.. structures.Where(s => !HasSystem(s.RealStructureId, systems.GetValueOrDefault(s.Id)?.SystemId, s.SystemName)
+                                      || ParkGaps.NoServices(facilities.GetValueOrDefault(s.Id)?.TypeKey ?? s.StructureTypeKey, serviced.Contains(s.Id) ? 1 : 0))
+                             .Select(s => s.ParkId)];
+    }
+
+    /// <summary>Whether the costs find a structure's system. A linked facility the app can't see may still carry the name it was imported with.</summary>
+    public static bool HasSystem(long? linkedId, int? systemId, string systemName) =>
+        systemId is not null || (linkedId is not null && !string.IsNullOrWhiteSpace(systemName));
+
     // ── What can be fitted ────────────────────────────────────────────────
 
     public async Task<ParkFittingOptions> FittingOptionsAsync()
@@ -350,11 +367,10 @@ public sealed partial class IndyParkStore(IDbContextFactory<AppDbContext> dbFact
     /// <summary>The facility that takes what no category does. Null when the park has no structures left.</summary>
     public async Task SetDefaultStructureAsync(int parkId, int? structureId)
     {
+        // One statement: a park opened and deleted at once can go between a read and a save.
         await using var db = await dbFactory.CreateDbContextAsync().ConfigureAwait(false);
-        var park = await db.IndyParks.FindAsync(parkId).ConfigureAwait(false);
-        if (park is null) return;
-        park.DefaultStructureId = structureId;
-        await db.SaveChangesAsync().ConfigureAwait(false);
+        await db.IndyParks.Where(p => p.Id == parkId)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.DefaultStructureId, structureId)).ConfigureAwait(false);
     }
 
     /// <summary>Puts a rig in a slot, or empties it with 0. False when the structure is gone.</summary>

@@ -1,4 +1,5 @@
 using System.Net.Http.Headers;
+using EveConsole.Localization;
 
 namespace EveConsole.Services;
 
@@ -12,7 +13,7 @@ public sealed class OpenAiWhisperService
     {
         if (string.IsNullOrEmpty(apiKey) || wavBytes.Length == 0) return null;
         if (string.IsNullOrWhiteSpace(model))
-            throw new InvalidOperationException("No transcription model is chosen — choose one in Settings → Speech Input.");
+            throw new InvalidOperationException(string.Format(SettingsText.TranscriptionNotChosen, SettingsText.TabSpeechInput));
 
         using var content = new MultipartFormDataContent();
 

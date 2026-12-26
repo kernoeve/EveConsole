@@ -102,6 +102,8 @@ static class BuildCostChecks
             var mod1 = costs.GetValueOrDefault(Map.ModI);
             Check("module II: dearer than the module I and five Mineral B it takes", mod2 is not null && mod1 is not null && mod2.TotalCost > mod1.TotalCost + 60m,
                   $"{mod2?.TotalCost} {mod1?.TotalCost}");
+            Check("incomplete: nothing whose materials all have a price", part is { Incomplete: false } && frig is { Incomplete: false } && poly is { Incomplete: false });
+            Check("incomplete: the silo, which counts the one it takes at nothing", costs.GetValueOrDefault(Map.Silo) is { Incomplete: true });
             Check("capital: costed", costs.GetValueOrDefault(Map.Dread) is { TotalCost: > 0m });
 
             // The silo makes itself: the poisoned cost and price are purged before anything reads
@@ -132,6 +134,12 @@ static class BuildCostChecks
             var costs = await CostsAsync(w);
             Check("cheaper to buy: the component is bought at 100", costs.GetValueOrDefault(Map.Part) is { Bought: true, TotalCost: 100m, JobCost: 0m },
                   $"{costs.GetValueOrDefault(Map.Part)?.TotalCost} {costs.GetValueOrDefault(Map.Part)?.Bought}");
+            // Without a price of its own, Mineral C leaves the frigate and the navy hull too cheap; what takes none of it is whole.
+            await w.ReadAsync(db => db.MarketItemPrices.Where(p => p.TypeId == Map.MinC).ExecuteDeleteAsync());
+            await svc.RecalculateAllAsync();
+            var lacking = await CostsAsync(w);
+            Check("incomplete: whatever a mineral with no price goes into", lacking[Map.Frig].Incomplete && lacking[Map.Navy].Incomplete
+                  && !lacking[Map.Part].Incomplete && !lacking[Map.Polymer].Incomplete);
             // ⚠️ Stored as pinned, all of it material. The chain recompute used to cost the polymer
             // again from its recipe and store 9.45 over the override.
             Check("build override: the polymer pinned at 5", costs.GetValueOrDefault(Map.Polymer) is { TotalCost: 5m, MaterialCost: 5m, JobCost: 0m, Bought: false },

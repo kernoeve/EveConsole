@@ -1,5 +1,6 @@
 using System.Threading.Channels;
 using EveConsole.Data;
+using EveConsole.Localization;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -473,8 +474,11 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
                     case IrcFailure.Nickname:
                         SetState(session, IrcState.Failed, IrcProblem.Nickname, e.Message);
                         return;
+                    case IrcFailure.NoEncryption:
+                        SetState(session, IrcState.Failed, IrcProblem.NoEncryption, e.Message);
+                        return;
                     case IrcFailure.Refused:
-                        // A ban or a refusal says the same next time. Encryption missing too.
+                        // A ban or a refusal says the same next time. Encryption missing too, which a server says in its own words.
                         SetState(session, IrcState.Failed, e.Message.Contains("encrypt", StringComparison.OrdinalIgnoreCase) ? IrcProblem.NoEncryption : IrcProblem.Refused, e.Message);
                         return;
                     default:
@@ -519,8 +523,8 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
             password = await Task.Run(() => AppConfig.GetServicePassword(PasswordReference(server.Id)), ct) ?? "";
             if (password.Length == 0)
                 throw new IrcException(IrcFailure.Login, await Task.Run(() => AppConfig.HasServicePassword(PasswordReference(server.Id)), ct)
-                    ? "The saved password cannot be opened, which is what happens after the database password changes. Type it again."
-                    : "No password is saved.");
+                    ? CommonText.SavedPasswordUnreadable
+                    : CommonText.NoPasswordSaved);
         }
 
         // Encrypted where the server has asked to be (STS), on the port it named, whatever is set: just now, or kept from before.
@@ -596,7 +600,7 @@ public sealed partial class IrcService(IDbContextFactory<AppDbContext> dbFactory
         var safe = client.IsEncrypted || IrcClient.IsThisMachine(server.Host.Trim());
         foreach (var line in server.OnConnect.Split('\n', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries))
         {
-            if (!safe && CarriesSecret(line)) { session.Detail = "A command once connected was not sent: it looks like a password, and the connection is not encrypted."; continue; }
+            if (!safe && CarriesSecret(line)) { session.Detail = IrcText.ErrCommandHeldBack; continue; }
             if (CommandLine(line) is { } m) await client.SendRawAsync(m, ct);
         }
 

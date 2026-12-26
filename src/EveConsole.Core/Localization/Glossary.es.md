@@ -167,6 +167,7 @@ they belong, so every screen picks them up.
 | net worth | valor neto | The client's word ("Valor total neto"). |
 | loyalty points / LP store | puntos de lealtad (PL) / tienda de PL | The client's words. |
 | skill / skill queue / skill points | habilidad / cola de habilidades / puntos de habilidad (PH) | The client's words. To train a skill = desarrollar, training = desarrollo, training queue = cola de desarrollo (all the client's); never "entrenar". |
+| skill plan / clone (Alpha, Omega) | plan de habilidades / clon (Alfa, Omega) | The Skill Plans tool. |
 | implant | implante | The client's word. |
 | killmail | informe de muertes | The client's word (its Kill Report window). |
 | kill / loss | muerte / pérdida | The client's words. |

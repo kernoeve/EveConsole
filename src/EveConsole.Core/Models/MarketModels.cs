@@ -57,6 +57,9 @@ public class MarketItemPrice
     // True = row came from real market orders; false = gap-filled from build cost.
     // Only false rows are overwritten when build costs change (Step 3 of FillPriceGapsAsync).
     public bool   FromMarketData { get; set; }
+    // True = the market had no sell order, so the sell price is build cost plus the markup, on a row
+    // that is otherwise from the market. Until the next refresh, which writes the row anew.
+    public bool   SellEstimated  { get; set; }
 }
 
 public class MarketDefaultSettings

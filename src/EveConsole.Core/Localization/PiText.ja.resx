@@ -571,4 +571,286 @@
   <data name="SummaryWaiting" xml:space="preserve">
     <value>搬出待ちの輸出品 {0} m³（{1} ISK 相当）</value>
   </data>
+  <data name="TabVisits" xml:space="preserve">
+    <value>訪問</value>
+  </data>
+  <data name="VisitsLogInBy" xml:space="preserve">
+    <value>{0}（{1}）までにログイン：{2}</value>
+  </data>
+  <data name="VisitsNeedNow" xml:space="preserve">
+    <value>今すぐ対応が必要です：{0}</value>
+  </data>
+  <data name="VisitsNothingComing" xml:space="preserve">
+    <value>今後30日間に予定はありません。</value>
+  </data>
+  <data name="VisitsWhatWhere" xml:space="preserve">
+    <value>{0} — {1}、{2}</value>
+  </data>
+  <data name="VisitsComing" xml:space="preserve">
+    <value>今後の予定</value>
+  </data>
+  <data name="ComingExtractor" xml:space="preserve">
+    <value>エクストラクター停止：{0}</value>
+  </data>
+  <data name="ComingStorage" xml:space="preserve">
+    <value>{0}が満杯</value>
+  </data>
+  <data name="ComingInput" xml:space="preserve">
+    <value>{0}が枯渇</value>
+  </data>
+  <data name="TimeExact" xml:space="preserve">
+    <value>正確</value>
+  </data>
+  <data name="TimeEstimate" xml:space="preserve">
+    <value>推定</value>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>日時</value>
+  </data>
+  <data name="ColTimeLeft" xml:space="preserve">
+    <value>残り時間</value>
+  </data>
+  <data name="ColWhat" xml:space="preserve">
+    <value>内容</value>
+  </data>
+  <data name="ColAccuracy" xml:space="preserve">
+    <value>精度</value>
+  </data>
+  <data name="VisitsPlan" xml:space="preserve">
+    <value>ログインを計画</value>
+  </data>
+  <data name="VisitsLogin" xml:space="preserve">
+    <value>ログイン日時</value>
+  </data>
+  <data name="VisitsDays" xml:space="preserve">
+    <value>カバーする日数</value>
+  </data>
+  <data name="TipVisitsDays" xml:space="preserve">
+    <value>このログイン後にコロニーを稼働させる期間です。それより早く止まるエクストラクターは再開し、投入資源はこの期間分を運びます。</value>
+  </data>
+  <data name="VisitsNow" xml:space="preserve">
+    <value>現在</value>
+  </data>
+  <data name="VisitsUseLogInBy" xml:space="preserve">
+    <value>期限の時刻</value>
+  </data>
+  <data name="TipVisitsUseLogInBy" xml:space="preserve">
+    <value>いずれかのコロニーで最初に対応が必要になる時刻</value>
+  </data>
+  <data name="VisitsAllCharacters" xml:space="preserve">
+    <value>すべてのキャラクター</value>
+  </data>
+  <data name="VisitsPlanForOther" xml:space="preserve">
+    <value>{1}（{2}）にログイン、{0}日分をカバー</value>
+  </data>
+  <data name="VisitsNothingToDo" xml:space="preserve">
+    <value>その時点ですることはありません。</value>
+  </data>
+  <data name="ColRestart" xml:space="preserve">
+    <value>再開</value>
+  </data>
+  <data name="VisitsRestart" xml:space="preserve">
+    <value>エクストラクター</value>
+  </data>
+  <data name="ColTakeOff" xml:space="preserve">
+    <value>運び出す（推定）</value>
+  </data>
+  <data name="ColBring" xml:space="preserve">
+    <value>運び込む（推定）</value>
+  </data>
+  <data name="ColLasts" xml:space="preserve">
+    <value>持続</value>
+  </data>
+  <data name="VisitsLastsOther" xml:space="preserve">
+    <value>{0}日</value>
+  </data>
+  <data name="VisitsLastsOnly" xml:space="preserve">
+    <value>{1}日中{0}日分：これ以上入りません</value>
+  </data>
+  <data name="VisitsNoRoom" xml:space="preserve">
+    <value>惑星に空きなし</value>
+  </data>
+  <data name="VisitsBring" xml:space="preserve">
+    <value>運び込むもの</value>
+  </data>
+  <data name="VisitsFetch" xml:space="preserve">
+    <value>運び出すもの</value>
+  </data>
+  <data name="VisitsTotal" xml:space="preserve">
+    <value>{0} m³、{1} ISK</value>
+  </data>
+  <data name="ColUnits" xml:space="preserve">
+    <value>個数</value>
+  </data>
+  <data name="ColVolumeM3" xml:space="preserve">
+    <value>m³</value>
+  </data>
+  <data name="ColIsk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="ColInAssets" xml:space="preserve">
+    <value>所有資産</value>
+  </data>
+  <data name="ColOnColonies" xml:space="preserve">
+    <value>自分のコロニー</value>
+  </data>
+  <data name="ColMissing" xml:space="preserve">
+    <value>不足</value>
+  </data>
+  <data name="TipHave" xml:space="preserve">
+    <value>全キャラクターの訪問に必要な合計に対して</value>
+  </data>
+  <data name="VisitsNoneInAssets" xml:space="preserve">
+    <value>所有していません</value>
+  </data>
+  <data name="VisitsStockAt" xml:space="preserve">
+    <value>{1}：{0:N0}</value>
+  </data>
+  <data name="VisitsCopy" xml:space="preserve">
+    <value>リストをコピー</value>
+  </data>
+  <data name="TipVisitsCopy" xml:space="preserve">
+    <value>1行に1アイテムと数量</value>
+  </data>
+  <data name="VisitsCopied" xml:space="preserve">
+    <value>リストをコピーしました</value>
+  </data>
+  <data name="SectionStorageAhead" xml:space="preserve">
+    <value>保管量の推移（推定）</value>
+  </data>
+  <data name="StorageFillsAt" xml:space="preserve">
+    <value>{0}は{1}（{2}）に満杯になります。</value>
+  </data>
+  <data name="StorageFullSince" xml:space="preserve">
+    <value>{0}は{1}から満杯です。</value>
+  </data>
+  <data name="StorageLostUntil" xml:space="preserve">
+    <value>{0}までに{1} ISK相当の品が失われます。</value>
+  </data>
+  <data name="StorageNeverFills" xml:space="preserve">
+    <value>30日以内に満杯になるものはありません。</value>
+  </data>
+  <data name="CapacityCpu" xml:space="preserve">
+    <value>CPU：{1:N0} tf中{0:N0} tf使用（{3}%）、空き{2:N0} tf</value>
+  </data>
+  <data name="CapacityPower" xml:space="preserve">
+    <value>パワーグリッド：{1:N0} MW中{0:N0} MW使用（{3}%）、空き{2:N0} MW</value>
+  </data>
+  <data name="CapacityCpuFirst" xml:space="preserve">
+    <value>先に不足するのはCPUです。</value>
+  </data>
+  <data name="CapacityPowerFirst" xml:space="preserve">
+    <value>先に不足するのはパワーグリッドです。</value>
+  </data>
+  <data name="CapacityEstimate" xml:space="preserve">
+    <value>推定値です：アップグレードしたリンクの消費量は公開されていません。</value>
+  </data>
+  <data name="TabFinder" xml:space="preserve">
+    <value>惑星を探す</value>
+  </data>
+  <data name="FinderIntro" xml:space="preserve">
+    <value>製品に必要な資源がある惑星と、1つの星系だけで生産できるものを調べます。惑星の資源量はゲーム内でしか確認できません。建設前にゲーム内でスキャンしてください。</value>
+  </data>
+  <data name="FinderProduct" xml:space="preserve">
+    <value>製品</value>
+  </data>
+  <data name="FinderAnything" xml:space="preserve">
+    <value>すべて</value>
+  </data>
+  <data name="FinderProductTier" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="FinderAroundSystem" xml:space="preserve">
+    <value>星系の周辺</value>
+  </data>
+  <data name="FinderWhere" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="FinderSystemHint" xml:space="preserve">
+    <value>星系を変更…</value>
+  </data>
+  <data name="FinderJumps" xml:space="preserve">
+    <value>ジャンプ数</value>
+  </data>
+  <data name="TipFinderJumps" xml:space="preserve">
+    <value>検索するゲートジャンプ数。0は星系自体のみ。</value>
+  </data>
+  <data name="FinderCompleteOnly" xml:space="preserve">
+    <value>すべて生産できる星系のみ</value>
+  </data>
+  <data name="FinderNeeds" xml:space="preserve">
+    <value>原材料：{0}</value>
+  </data>
+  <data name="FinderNoData" xml:space="preserve">
+    <value>ゲームデータがまだインポートされていません。設定からインポートしてください。</value>
+  </data>
+  <data name="FinderPickSystem" xml:space="preserve">
+    <value>星系またはリージョンを選択してください。</value>
+  </data>
+  <data name="FinderNoPlanets" xml:space="preserve">
+    <value>コロニーを置ける惑星がありません。</value>
+  </data>
+  <data name="FinderSystemsOther" xml:space="preserve">
+    <value>{0}星系</value>
+  </data>
+  <data name="FinderCompleteOther" xml:space="preserve">
+    <value>{1}星系中{0}星系ですべて生産可能</value>
+  </data>
+  <data name="FinderProductsOther" xml:space="preserve">
+    <value>{0}種類の製品</value>
+  </data>
+  <data name="FinderAllOther" xml:space="preserve">
+    <value>すべて（惑星{0}個）</value>
+  </data>
+  <data name="FinderMissing" xml:space="preserve">
+    <value>不足：{0}</value>
+  </data>
+  <data name="FinderNoHighTech" xml:space="preserve">
+    <value>ハイテク生産プラント用の惑星</value>
+  </data>
+  <data name="ColCanMake" xml:space="preserve">
+    <value>生産可能</value>
+  </data>
+  <data name="ColJumps" xml:space="preserve">
+    <value>ジャンプ</value>
+  </data>
+  <data name="ColPlanets" xml:space="preserve">
+    <value>惑星</value>
+  </data>
+  <data name="ColPlanetTypes" xml:space="preserve">
+    <value>惑星タイプ</value>
+  </data>
+  <data name="FinderPlanetsIn" xml:space="preserve">
+    <value>{0}の惑星</value>
+  </data>
+  <data name="FinderMadeIn" xml:space="preserve">
+    <value>{0}だけで生産できるもの</value>
+  </data>
+  <data name="ColSupplies" xml:space="preserve">
+    <value>供給</value>
+  </data>
+  <data name="TipSupplies" xml:space="preserve">
+    <value>すべての資源：{0}</value>
+  </data>
+  <data name="ColFirstStep" xml:space="preserve">
+    <value>単独で生産（P1）</value>
+  </data>
+  <data name="ColHighTech" xml:space="preserve">
+    <value>P4プラント</value>
+  </data>
+  <data name="TipHighTech" xml:space="preserve">
+    <value>ハイテク生産プラントを建設できるか</value>
+  </data>
+  <data name="ColRadius" xml:space="preserve">
+    <value>半径（km）</value>
+  </data>
+  <data name="ColYourColonies" xml:space="preserve">
+    <value>自分のコロニー</value>
+  </data>
+  <data name="ColFewest" xml:space="preserve">
+    <value>最少惑星数</value>
+  </data>
+  <data name="TipLookFor" xml:space="preserve">
+    <value>ダブルクリックでこの製品を検索</value>
+  </data>
 </root>

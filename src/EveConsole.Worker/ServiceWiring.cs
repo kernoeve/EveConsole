@@ -153,6 +153,10 @@ public sealed class ServiceWiring(IServiceProvider services)
                     or "char.contracts"     or "corp.contracts"
                     or "char.assets"        or "corp.assets")
                 services.GetRequiredService<OrderFulfilmentService>().Nudge();
+            // A skill trained or an implant changed alters what a character reprocesses at. Read every few minutes, so
+            // a rig fitted or a structure moved to another system is noticed here too.
+            if (key is "char.skills" or "char.implants")
+                _ = Task.Run(() => services.GetRequiredService<ReprocessingValueService>().FollowYieldsAsync());
         };
     }
 

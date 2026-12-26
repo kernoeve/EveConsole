@@ -67,8 +67,14 @@ public class NotificationRowVm
                 ? SdeNames.ForEsiCategory(n.SenderType, n.SenderId, sn)
                 : $"ID {n.SenderId}")
             : "—";
-        SenderType     = n.SenderType.Length > 0
-            ? char.ToUpperInvariant(n.SenderType[0]) + n.SenderType[1..] : "";
+        SenderType     = n.SenderType switch
+        {
+            "character"   => CommsText.SenderCharacter,
+            "corporation" => CommsText.SenderCorporation,
+            "alliance"    => MarketText.AvailabilityAlliance,
+            { Length: > 0 } other => char.ToUpperInvariant(other[0]) + other[1..],
+            _ => "",
+        };
         // n.IsRead here is MIN(IsRead) across recipients → Unread if any recipient hasn't read it.
         ReadText       = n.IsRead ? CommsText.NotifRead : CommsText.NotifUnread;
         _characterId     = n.CharacterId;
@@ -269,7 +275,7 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
         private set { this.RaiseAndSetIfChanged(ref _unreadCount, value); this.RaisePropertyChanged(nameof(UnreadText)); }
     }
     // Unread among the current character/type/sender/date filters (ignores the unread-only toggle).
-    public string UnreadText => $"{UnreadCount:N0} unread";
+    public string UnreadText => string.Format(CommsText.UnreadCount, UnreadCount);
 
     private NotificationRowVm? _selectedRow;
     public NotificationRowVm? SelectedRow
@@ -365,7 +371,7 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("NotificationsViewModel", "FocusAsync", ex);
-            StatusText = AppErrorLogger.Line("Could not find that notification", ex);
+            StatusText = AppErrorLogger.Line(CommsText.NotifNotFound, ex);
         }
         _focusId = id;   // a reload that slipped in meanwhile will have spent it
         await ReloadPageAsync();
@@ -423,7 +429,7 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("NotificationsViewModel", "InitAsync", ex);
-            StatusText = AppErrorLogger.Line("Error initialising notifications", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
     }
 
@@ -482,7 +488,7 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("NotificationsViewModel", "ReloadPageAsync", ex);
-            StatusText = AppErrorLogger.Line("Error loading notifications", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { IsLoading = false; }
     }
@@ -515,7 +521,7 @@ public class NotificationsViewModel : ReactiveObject, IDisposable
                 {
                     Notes = [new NotifFieldVm
                     {
-                        Label  = AppErrorLogger.Line("Could not lay this notification out", ex),
+                        Label  = AppErrorLogger.Line(CommsText.NotifNotShown, ex),
                         Values = [new NotifValueVm { Text = row.Record.Text?.Trim() ?? "" }],
                     }],
                 }, null, "✉");

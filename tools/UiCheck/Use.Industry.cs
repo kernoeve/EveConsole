@@ -1,4 +1,6 @@
 using System.Reactive.Threading.Tasks;
+using Avalonia.Controls;
+using Avalonia.Input.Platform;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -519,12 +521,170 @@ static partial class Use
         Check.That(detail.CommandCenterText.Length > 0, "the colony's command centre says nothing");
         Check.That(detail.Title.Length > 0 && detail.Subtitle.Contains("Pilot Alpha", StringComparison.Ordinal), $"the detail's heading: '{detail.Title}' / '{detail.Subtitle}'");
 
+        // CPU and powergrid are not in the made-up world for its structures, so the tab says nothing of them.
+        Check.That(!detail.HasCapacity && detail.StorageAhead.Text.Length > 0, $"the colony without the structures' figures: '{detail.CpuText}', storage '{detail.StorageAhead.Text}'");
+        await PiVisitsAsync(vm, t.View);
+        await PiFinderAsync(vm, t.View);
+
         vm.ShowCharacters();
         await Ui.Expect(() => vm.Characters.Any(c => c.CharacterId == FakeWorld.AlphaId), "the characters tab does not list Pilot Alpha", 20);
         vm.ShowColony(FakeWorld.AlphaId, FakeWorld.Planet);
         await Ui.Expect(() => vm.Detail?.PlanetId == FakeWorld.Planet, "showing Pilot Alpha's colony by id did not open it", 20);
         vm.ShowColony(null, null);
         await Ui.Settle(200);
+    }
+
+    internal const int PiPlant = 900_220, PiPad = 900_221, PiInput = 900_222, PiOutput = 900_223, PiSchematic = 990,
+                       PiAlgae = 900_224, PiSlag = 900_225, PiIngots = 900_226, PiDevice = 900_227;
+
+    // ── Planetary industry: Find planets ─────────────────────────────────────
+    // Two systems a jump apart, algae in one and slag in the other: what each makes, what each lacks
+    // for the device neither can make, and the tab as it was left when the tool is opened again.
+    private static async Task PiFinderAsync(PlanetaryIndustryViewModel vm, Control view)
+    {
+        var f = vm.Finder;
+        vm.SelectedTabIndex = PlanetaryIndustryViewModel.TabFinder;
+        string Say() => $"{f.Status} / {string.Join(" | ", f.Systems.Select(s => $"{s.SystemName} {s.JumpsText} {s.TypesText}: {s.ResultText}"))}";
+        // With nothing searched for before, it starts where the colonies are.
+        if (!await Ui.Expect(() => f.Systems.Count == 2, $"the systems around the colonies: {Say()}", 30)) return;
+        Check.That(f.SystemText.StartsWith("Sys-Alpha", StringComparison.Ordinal) && f.Product?.Value == 0, $"the search starts at '{f.SystemText}', for '{f.Product}'");
+        Check.That(f.Systems[0] is { SystemName: "Sys-Alpha", JumpsText: "0", Rank: 2 } && f.Systems[1] is { SystemName: "Sys-Bravo", JumpsText: "1", Rank: 1 }, $"what each system makes: {Say()}");
+        Check.That(f.System == f.Systems[0] && f.Planets.Count == 1 && f.Planets[0] is { GivesText: "Test Algae", MakesText: "Test Biocells", PlanetType: "Temperate", ColoniesText: "Pilot Alpha" }
+                   && f.Planets[0].HighTechText.Length > 0, $"the planet of Sys-Alpha: {string.Join(" | ", f.Planets.Select(p => $"{p.PlanetName} {p.PlanetType} {p.GivesText} {p.MakesText} {p.HighTechText} {p.ColoniesText}"))}");
+        Check.That(f.MadeHere.Select(p => p.Name).SequenceEqual(["Test Alloy", "Test Biocells"]), $"made in Sys-Alpha: {string.Join(", ", f.MadeHere.Select(p => p.Name))}");
+
+        f.Product = f.Products.First(p => p.Value == PiDevice);
+        await Ui.Settle(200);
+        Check.That(f.Needs.Contains("Test Algae", StringComparison.Ordinal) && f.Needs.Contains("Test Slag", StringComparison.Ordinal), $"what the device takes: '{f.Needs}'");
+        Check.That(f.Systems[0].SystemName == "Sys-Alpha" && f.Systems[0].ResultText.Contains("Test Slag", StringComparison.Ordinal)
+                   && f.Systems[1].ResultText.Contains("Test Algae", StringComparison.Ordinal) && f.Systems[1].ResultText.Contains(PiText.FinderNoHighTech, StringComparison.Ordinal), $"what each lacks for the device: {Say()}");
+        if (TopLevel.GetTopLevel(view) is { } window) Ui.Shot(window, "pi-finder");
+        f.CompleteOnly = true;
+        await Ui.Settle(100);
+        Check.That(f.Systems.Count == 0 && f.Planets.Count == 0 && f.MadeHeading.Length == 0, $"no system makes the device: {Say()}");
+
+        f.Product = f.Products.First(p => p.Value == PiIngots);
+        await Ui.Settle(200);
+        Check.That(f.Systems.Count == 1 && f.Systems[0] is { SystemName: "Sys-Bravo", Fewest: 1 } && f.Planets.Count == 1 && f.Planets[0].RadiusText == $"{4_200:N0}", $"only Sys-Bravo makes ingots: {Say()}");
+        f.CompleteOnly = false;
+        f.LookFor(new PiFinderProductRow(PiOutput, "", "", 1));
+        Check.That(f.Product?.Value == PiOutput && f.Systems is [{ SystemName: "Sys-Alpha", Fewest: 1 }, _], $"looking for the alloy: {Say()}");
+
+        f.Jumps = 0;
+        await Ui.Expect(() => f.Systems.Count == 1, $"no jumps away is the system itself: {Say()}", 20);
+        f.SearchText = "sys-b";
+        await Ui.Expect(() => f.ShowSuggestions && f.Suggestions.Count == 1, $"typing a system: {f.Suggestions.Count} suggestion(s)", 20);
+        await Ui.Wait(f.TakeFirstCommand.Execute().ToTask(), "taking the first suggestion");
+        await Ui.Expect(() => f.Systems is [{ SystemName: "Sys-Bravo" }] && f.SearchText.Length == 0 && !f.ShowSuggestions, $"around Sys-Bravo: {Say()}", 20);
+        f.Region = f.Regions.First(r => r.Value == FakeWorld.Region);
+        await Ui.Expect(() => f.Systems.Count == 2 && !f.AroundSystem && f.Systems.All(s => s.JumpsText.Length == 0), $"the whole region: {Say()}", 20);
+
+        // Kept on this PC: a copy of the tool opens on the same search.
+        Check.Equal($"{PiOutput},{FakeWorld.Region},{FakeWorld.SysBravo},0,0", UiState.Get(UiState.PiFinder), "the search as it is kept");
+        UiState.Set(UiState.PiFinder, null);
+    }
+
+    // ── Planetary industry: Visits ───────────────────────────────────────────
+    // Pilot Alpha's second colony, a factory planet saved an hour and a half ago with 200 biocells,
+    // forty an hour: two cycles have drawn theirs, and it runs dry three and a half hours from now.
+    // That is the time to log in by. Then 960 a day, less what is there at the time chosen.
+    private static async Task PiVisitsAsync(PlanetaryIndustryViewModel vm, Control view)
+    {
+        const int planet = FakeWorld.Planet + 1;
+        var saved = DateTimeOffset.UtcNow.AddMinutes(-90);
+        var layout = new EsiPlanetLayout(
+            [],
+            [
+                new EsiPlanetPin(1, FakeWorld.CommandCenter, 1.2, 0.4, null, null, null, null, [], null, null),
+                new EsiPlanetPin(2, PiPlant, 1.21, 0.41, PiSchematic, null, null, null, [], null, null),
+                new EsiPlanetPin(3, PiPad, 1.22, 0.42, null, null, null, null, [new EsiPlanetContent(PiInput, 200)], null, null),
+            ],
+            [new EsiPlanetRoute(1, 3, 2, PiInput, 40, null), new EsiPlanetRoute(2, 2, 3, PiOutput, 5, null)]);
+        // In the made-up world as well as stored: the poll may come round while this runs, and what
+        // the game does not list it takes away.
+        var known = new Colony(planet, "temperate", FakeWorld.SysAlpha, FakeWorld.AlphaId, saved.UtcDateTime, 3, 1);
+        W.Layouts[planet] = layout;
+        W.Alpha.Colonies.Add(known);
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            var colony = new PlanetaryColony { CharacterId = FakeWorld.AlphaId, PlanetId = planet, PlanetType = "temperate", SolarSystemId = FakeWorld.SysAlpha,
+                                               LastUpdate = saved, NumPins = 3, UpgradeLevel = 1 };
+            db.EsiPlanetaryColonies.Add(colony);
+            await db.SaveChangesAsync();
+            db.ChangeTracker.Clear();
+            await EveConsole.Services.Pi.PiLayoutStore.ReplaceAsync(db, colony, layout, null, saved);
+        }
+
+        var v = vm.Visits;
+        PiVisitRow? Row() => v.Visits.FirstOrDefault(r => r.PlanetName.Length > 0 && r.BringText.Contains("Test Biocells", StringComparison.Ordinal));
+        long Bring() => v.Bring.FirstOrDefault(g => g.TypeId == PiInput)?.Units ?? 0;
+        v.Days = 7;
+        vm.SelectedTabIndex = PlanetaryIndustryViewModel.TabVisits;
+        await Ui.Wait(vm.RefreshAsync(), "reading the colonies with the factory planet", 30);
+        await Ui.Expect(() => Bring() == 7 * 960, $"a login when the factory runs dry: {Bring()} biocells to bring, not seven days of 960", 20);
+        var dry = saved.AddHours(5);
+        Check.That(v.Coming.Count == 2 && Math.Abs((v.Coming[0].At - dry).TotalSeconds) < 2 && v.Coming[0].SureText == PiText.TimeEstimate && v.Coming[1].SureText == PiText.TimeExact,
+            $"what is coming: {string.Join(" | ", v.Coming.Select(c => $"{c.WhenText} {c.What} {c.SureText}"))}");
+        Check.That(v.LogInByText.Contains(v.Coming[0].WhenText, StringComparison.Ordinal) && v.LogInByText.Contains("Pilot Alpha", StringComparison.Ordinal), $"the time to log in by: '{v.LogInByText}'");
+        Check.Equal(2, v.Visits.Count, "planets with something to do in seven days: the factory and the extractor");
+        Check.That(Row() is { RestartText.Length: 0 } factory && factory.TakeOffText.Contains("Test Alloy", StringComparison.Ordinal), $"the factory's visit: take off '{Row()?.TakeOffText}'");
+        Check.That(v.Fetch.SingleOrDefault(g => g.TypeId == PiOutput)?.Units == 25, $"alloys to take off after five cycles: {v.Fetch.FirstOrDefault(g => g.TypeId == PiOutput)?.Units}");
+        Check.That(v.Bring[0].Missing == 7 * 960 && v.BringTotal.Length > 0, $"nobody owns any: {v.Bring[0].MissingText} missing, total '{v.BringTotal}'");
+        await Ui.Settle(300);
+        if (TopLevel.GetTopLevel(view) is { } window)
+        {
+            Ui.Shot(window, "pi-visits");
+            if (Ui.Named<Button>(view, "CopyBring") is { } copy)
+            {
+                copy.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                await Ui.Settle(200);
+                Check.Equal("Test Biocells\t6720", (await window.Clipboard!.TryGetTextAsync() ?? "").Trim(), "the copied list");
+            }
+            else Check.Fail("no button to copy what to bring");
+        }
+
+        v.Days = 1;
+        await Ui.Expect(() => Bring() == 960 && v.Visits.Count == 1, $"for one day: {Bring()} biocells, {v.Visits.Count} planet(s)", 20);
+        await Ui.Wait(v.NowCommand.Execute().ToTask(), "planning for now");
+        await Ui.Expect(() => Bring() == 960 - 120, $"now, with 120 still there: {Bring()} biocells", 20);
+        v.Date = DateTimeOffset.Now.AddDays(-3);
+        await Ui.Settle(400);
+        Check.Equal(840L, Bring(), "a time already past counts as now");
+        v.Date = new DateTimeOffset(DateTimeOffset.Now.AddDays(1).Date);
+        await Ui.Expect(() => Bring() == 960 && v.Visits.Count == 2, $"tomorrow, for one day: {Bring()} biocells, {v.Visits.Count} planet(s)", 20);
+        await Ui.Wait(v.LogInByCommand.Execute().ToTask(), "back to the time to log in by");
+        await Ui.Expect(() => v.Visits.Count == 1, "back at the time to log in by, still tomorrow's visits", 20);
+        v.Character = v.Characters.Last();
+        await Ui.Expect(() => v.Visits.All(r => r.CharacterName == "Pilot Alpha"), "one character's visits list another's", 10);
+        v.Days = 7;
+        await Ui.Settle(300);
+
+        // The colony itself: its storage over time, and what its structures take.
+        vm.ShowColony(FakeWorld.AlphaId, planet);
+        if (await Ui.Expect(() => vm.Detail?.PlanetId == planet, $"the factory planet did not open: {string.Join(", ", vm.Colonies.Select(c => c.PlanetId))} listed, {vm.Detail?.PlanetId} open; {vm.Status}", 20))
+        {
+            var d = vm.Detail!;
+            Check.That(d.HasCapacity && d.CpuText.Contains($"{4_100:N0}", StringComparison.Ordinal) && d.CpuText.Contains($"{7_057:N0}", StringComparison.Ordinal)
+                       && d.PowerText.Contains($"{1_400:N0}", StringComparison.Ordinal) && d.FirstText.StartsWith(PiText.CapacityCpuFirst, StringComparison.Ordinal),
+                $"CPU and powergrid: '{d.CpuText}' '{d.PowerText}' '{d.FirstText}'");
+            Check.That(d.StorageAhead is { HasChart: true, HasLegend: false, IsFull: false } && d.StorageAhead.Text == PiText.StorageNeverFills, $"the storage ahead: '{d.StorageAhead.Text}'");
+            await Ui.Settle(400);
+            if (TopLevel.GetTopLevel(view) is { } shown)
+            {
+                Ui.Named<Control>(view, "StorageChart")?.BringIntoView();
+                await Ui.Settle(300);
+                Ui.Shot(shown, "pi-storage-ahead");
+            }
+        }
+
+        W.Alpha.Colonies.Remove(known);
+        W.Layouts.TryRemove(planet, out _);
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            await EveConsole.Services.Pi.PiLayoutStore.DeleteAsync(db, FakeWorld.AlphaId, planet);
+            await db.EsiPlanetaryColonies.Where(c => c.PlanetId == planet).ExecuteDeleteAsync();
+        }
+        await Ui.Wait(vm.RefreshAsync(), "reading the colonies without the factory planet", 30);
     }
 
     // ── Standing buy orders ──────────────────────────────────────────────────

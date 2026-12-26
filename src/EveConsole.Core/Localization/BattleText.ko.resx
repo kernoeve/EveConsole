@@ -194,7 +194,7 @@
     <value>종료 (EVE 시간):</value>
   </data>
   <data name="TimeHint" xml:space="preserve">
-    <value>yyyy-mm-dd hh:mm</value>
+    <value>연-월-일 시:분</value>
   </data>
   <data name="WatchLive" xml:space="preserve">
     <value>실시간 보기</value>

@@ -139,6 +139,7 @@ public partial class DiscordService
         db.DiscordWebhooks.Add(row);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
         InvalidateWebhooks();
+        DataChanges.Announce(DataArea.AlarmDestinations);
         return row;
     }
 
@@ -149,6 +150,20 @@ public partial class DiscordService
         if (row is null) return;
         db.DiscordWebhooks.Remove(row);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        InvalidateWebhooks();
+        DataChanges.Announce(DataArea.AlarmDestinations);
+    }
+
+    /// <summary>A user's id as Discord writes one, for a mention.</summary>
+    public static bool IsUserId(string id) => UserIdPattern.IsMatch(id);
+
+    [GeneratedRegex("^[0-9]{17,20}$")] private static partial Regex UserIdPattern { get; }
+
+    /// <summary>Whom an alarm sent through a webhook mentions; empty for nobody.</summary>
+    public async Task SetMentionAsync(int id, string userId, CancellationToken ct = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        await db.DiscordWebhooks.Where(w => w.Id == id).ExecuteUpdateAsync(s => s.SetProperty(w => w.MentionId, userId), ct).ConfigureAwait(false);
         InvalidateWebhooks();
     }
 
@@ -305,18 +320,29 @@ public partial class DiscordService
         return await SendMessageAsync(hook.Url, SettingsText.DiscordTestMessage, hook.Name, ct).ConfigureAwait(false);
     }
 
+    /// <summary>One message, which must already fit, with the webhook's own mention before it when it has one.</summary>
+    public Task<DiscordPostResult> NotifyAsync(Models.DiscordWebhook hook, string content, CancellationToken ct = default)
+    {
+        var who = hook.MentionId;
+        return SendAsync(hook.Url, () => new StringContent(
+                JsonSerializer.Serialize(Payload(who.Length > 0 ? $"<@{who}> {content}" : content, who)), Encoding.UTF8, "application/json"),
+            hook.Name, ct);
+    }
+
     /// <summary>
     /// The JSON every post carries.
     ///
     /// <para>⚠️ <c>allowed_mentions.parse</c> is always sent, and always empty. Left out, Discord
     /// resolves @everyone, @here, roles and users in the content — and none of what this app posts
-    /// is meant to ping anybody.</para>
+    /// is meant to ping anybody but the user, by the id they entered.</para>
     /// </summary>
-    private static Dictionary<string, object> Payload(string? content)
+    private static Dictionary<string, object> Payload(string? content, string mention = "")
     {
+        var allowed = new Dictionary<string, object> { ["parse"] = Array.Empty<string>() };
+        if (mention.Length > 0) allowed["users"] = new[] { mention };
         var payload = new Dictionary<string, object>
         {
-            ["allowed_mentions"] = new Dictionary<string, object> { ["parse"] = Array.Empty<string>() },
+            ["allowed_mentions"] = allowed,
         };
         if (!string.IsNullOrEmpty(content)) payload["content"] = content;
         return payload;

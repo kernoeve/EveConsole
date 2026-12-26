@@ -216,4 +216,92 @@
     <value>model change</value>
     <comment>Line above an agent message, where its tool calls would be: the message announces that another AI model is answering.</comment>
   </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>Your OK is needed</value>
+    <comment>Window asking whether the assistant may do something. Its title.</comment>
+  </data>
+  <data name="ConfirmAlarmSends" xml:space="preserve">
+    <value>{0} wants to set up an alarm that sends outside this app</value>
+    <comment>Window asking whether the assistant may do something. {0} is the assistant's name. "Outside this app" is a Slack or Discord webhook, an ntfy topic or an EVEChat channel.</comment>
+  </data>
+  <data name="ConfirmAlarmInstructed" xml:space="preserve">
+    <value>{0} wants to set up an alarm with an instruction it follows each time</value>
+    <comment>Window asking whether the assistant may do something. {0} is the assistant's name. The instruction is for the assistant, each time the alarm fires.</comment>
+  </data>
+  <data name="ConfirmGuidance" xml:space="preserve">
+    <value>{0} wants to change its standing instructions</value>
+    <comment>Window asking whether the assistant may do something. {0} is the assistant's name. Standing instructions are what it follows in every conversation.</comment>
+  </data>
+  <data name="ConfirmAlarmName" xml:space="preserve">
+    <value>Name</value>
+    <comment>Window asking whether the assistant may do something. Label over the new alarm's name.</comment>
+  </data>
+  <data name="ConfirmAlarmWatches" xml:space="preserve">
+    <value>Watches for</value>
+    <comment>Window asking whether the assistant may do something. Label over what the new alarm watches for: a kind of check and its details, or a database query.</comment>
+  </data>
+  <data name="ConfirmAlarmSendsTo" xml:space="preserve">
+    <value>Sends to</value>
+    <comment>Window asking whether the assistant may do something. Label over where the new alarm sends: a Slack or Discord webhook, an ntfy topic, an EVEChat channel.</comment>
+  </data>
+  <data name="ConfirmAlarmText" xml:space="preserve">
+    <value>With this text</value>
+    <comment>Window asking whether the assistant may do something. Label over the words the new alarm sends.</comment>
+  </data>
+  <data name="ConfirmAlarmOwnText" xml:space="preserve">
+    <value>What the alarm finds, in its own words</value>
+    <comment>Window asking whether the assistant may do something. Under "With this text", when no text was written: the alarm describes what it found.</comment>
+  </data>
+  <data name="ConfirmInstruction" xml:space="preserve">
+    <value>Instruction</value>
+    <comment>Window asking whether the assistant may do something. Label over the instruction the assistant follows each time the alarm fires.</comment>
+  </data>
+  <data name="ConfirmAlarmNote" xml:space="preserve">
+    <value>It runs until you turn it off in the Alarms tool, without asking again.</value>
+    <comment>Window asking whether the assistant may do something. Under the details of a new alarm. Alarms is a tool's name.</comment>
+  </data>
+  <data name="ConfirmAlarmSendsNote" xml:space="preserve">
+    <value>It runs until you turn it off in the Alarms tool, without asking again. Text other players wrote can be part of what it sends.</value>
+    <comment>Window asking whether the assistant may do something. Under the details of a new alarm that sends outside the app. Alarms is a tool's name.</comment>
+  </data>
+  <data name="ConfirmGuidanceAdds" xml:space="preserve">
+    <value>Adds</value>
+    <comment>Window asking whether the assistant may do something. Label over the lines added to the assistant's standing instructions.</comment>
+  </data>
+  <data name="ConfirmGuidanceRemoves" xml:space="preserve">
+    <value>Removes</value>
+    <comment>Window asking whether the assistant may do something. Label over the lines taken out of the assistant's standing instructions.</comment>
+  </data>
+  <data name="ConfirmGuidanceNote" xml:space="preserve">
+    <value>It follows them in every conversation. You can edit them in Settings → AI Agent → Personalisation.</value>
+    <comment>Window asking whether the assistant may do something. Under a change to the standing instructions. Settings, AI Agent and Personalisation are names on screen.</comment>
+  </data>
+  <data name="ConfirmAllow" xml:space="preserve">
+    <value>Allow</value>
+    <comment>Window asking whether the assistant may do something. Button.</comment>
+  </data>
+  <data name="ConfirmDeny" xml:space="preserve">
+    <value>Don't allow</value>
+    <comment>Window asking whether the assistant may do something. Button.</comment>
+  </data>
+  <data name="StatusWaitingForYou" xml:space="preserve">
+    <value>Waiting for your OK…</value>
+    <comment>Agent panel, while the window asking for the user's agreement is open.</comment>
+  </data>
+  <data name="TurnFailed" xml:space="preserve">
+    <value>That did not complete: {0}</value>
+    <comment>AI panel, in place of an answer. {0} is what went wrong.</comment>
+  </data>
+  <data name="TurnEmpty" xml:space="preserve">
+    <value>That finished without producing an answer. Worth asking again — the detail of what happened is in Settings → Error Log.</value>
+    <comment>AI panel, in place of an answer.</comment>
+  </data>
+  <data name="ModelNotSetUp" xml:space="preserve">
+    <value>{0} is not set up — it needs its key or its server's address in Settings → {1}.</value>
+    <comment>AI panel, in place of an answer. {0} is the model, {1} the name of the settings tab.</comment>
+  </data>
+  <data name="ServiceAnswered" xml:space="preserve">
+    <value>{0} answered {1}: {2}</value>
+    <comment>AI panel or Settings, a model could not be reached. {0} is the service, {1} the number it answered with, {2} its own reason, in English.</comment>
+  </data>
 </root>

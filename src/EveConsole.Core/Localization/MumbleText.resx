@@ -724,4 +724,48 @@ Most Mumble servers use their own certificate. Trust it only if you expect this 
   <data name="KeyUseTarget" xml:space="preserve">
     <value>channel target {0}</value>
   </data>
+  <data name="ErrTheyAreGone" xml:space="preserve">
+    <value>They are not connected.</value>
+    <comment>Voice: a private message to somebody who has left the server.</comment>
+  </data>
+  <data name="ErrIdentityLocked" xml:space="preserve">
+    <value>This server's saved identity cannot be opened. If the database password changed, put the old one back, or remove this server and add it again to start with a new identity.</value>
+    <comment>Status of a server. The identity is the certificate the server knows the user by.</comment>
+  </data>
+  <data name="ErrIdentityUnreadable" xml:space="preserve">
+    <value>This server's saved identity cannot be opened right now.</value>
+    <comment>Status of a server. The identity is the certificate the server knows the user by.</comment>
+  </data>
+  <data name="ErrEnded" xml:space="preserve">
+    <value>The connection ended.</value>
+    <comment>Status of a server.</comment>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>Mumble has no way to send a file.</value>
+    <comment>Messages: a file cannot be sent to a person on a voice server.</comment>
+  </data>
+  <data name="ErrNoMicrophone" xml:space="preserve">
+    <value>No microphone.</value>
+    <comment>Status of a server's sound.</comment>
+  </data>
+  <data name="ErrNoOutput" xml:space="preserve">
+    <value>No output device.</value>
+    <comment>Status of a server's sound.</comment>
+  </data>
+  <data name="ErrSoundNotStarted" xml:space="preserve">
+    <value>PortAudio could not start.</value>
+    <comment>Status of a server's sound. PortAudio is the part of the app that plays and records sound.</comment>
+  </data>
+  <data name="ErrMessageTooLarge" xml:space="preserve">
+    <value>The server sent a message far too large.</value>
+    <comment>Why the voice connection ended.</comment>
+  </data>
+  <data name="ErrDevicesChanged" xml:space="preserve">
+    <value>The device list changed; trying again.</value>
+    <comment>A microphone or speaker was plugged in or out while the sound was starting.</comment>
+  </data>
+  <data name="ErrUnreadable" xml:space="preserve">
+    <value>The server sent something that could not be read.</value>
+    <comment>Why the voice connection ended: the server broke the rules of the protocol.</comment>
+  </data>
 </root>

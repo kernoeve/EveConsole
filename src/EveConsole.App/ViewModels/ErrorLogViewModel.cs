@@ -128,7 +128,7 @@ public class ErrorLogViewModel : ReactiveObject
         catch (Exception ex)
         {
             _errorLogger.Log("ErrorLogViewModel", "Load", ex);
-            StatusText = AppErrorLogger.Line("Error loading log", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { _isLoading = false; }
     }

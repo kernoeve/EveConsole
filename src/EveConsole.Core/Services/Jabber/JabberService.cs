@@ -4,6 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Threading.Channels;
 using EveConsole.Data;
+using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Monitoring;
 using Microsoft.EntityFrameworkCore;
@@ -451,8 +452,8 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
         var password = await Task.Run(() => AppConfig.GetServicePassword(PasswordReference(account.Id)), ct);
         if (password is null)
             throw new XmppException(XmppFailure.Login, await Task.Run(() => AppConfig.HasServicePassword(PasswordReference(account.Id)), ct)
-                ? "The saved password cannot be opened, which is what happens after the database password changes. Type it again."
-                : "No password is saved.");
+                ? CommonText.SavedPasswordUnreadable
+                : CommonText.NoPasswordSaved);
 
         var connection = new XmppConnection(new XmppLogin(
             account.Address, password, account.Host, account.Port,
@@ -1503,7 +1504,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
             return;
         }
 
-        var client = session.Client ?? throw new XmppException(XmppFailure.Network, "Not connected.");
+        var client = session.Client ?? throw new XmppException(XmppFailure.Network, CommonText.NetNotConnected);
         var text   = XmppClient.Clean(body);
         var id     = await client.SendMessageAsync(conversation, isRoom ? "groupchat" : "chat", text, ct, extras: extras);
 
@@ -1533,7 +1534,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
             return;
         }
 
-        var client = session.Client ?? throw new XmppException(XmppFailure.Network, "Not connected.");
+        var client = session.Client ?? throw new XmppException(XmppFailure.Network, CommonText.NetNotConnected);
         await client.SendRetractionAsync(conversation, isRoom, target, ownId, Localization.JabberText.RetractFallback, ct);
         if (isRoom) return;
 
@@ -1592,10 +1593,10 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
         var slot = ActsHere
             ? await UploadSlotAsync(session, fileName, size, contentType, ct)
             : JsonSerializer.Deserialize<XmppUploadSlot>(await AskWorkerAsync(session.Account.Id, "slot", new CommandArgs(Name: fileName, Size: size, ContentType: contentType), ct))
-              ?? throw new XmppException(XmppFailure.Protocol, "The server did not say where to put the file.");
+              ?? throw new XmppException(XmppFailure.Protocol, JabberText.ErrNoUploadPlace);
 
         if (!IsSafeUploadUrl(slot.PutUrl) || !IsSafeUploadUrl(slot.GetUrl))
-            throw new XmppException(XmppFailure.Protocol, "The server offered an unencrypted address for the file.");
+            throw new XmppException(XmppFailure.Protocol, JabberText.ErrUploadPlain);
 
         using var body = new StreamContent(content);
         body.Headers.ContentType = new System.Net.Http.Headers.MediaTypeHeaderValue(contentType);
@@ -1613,15 +1614,15 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
 
     private static async Task<XmppUploadSlot> UploadSlotAsync(JabberSession session, string fileName, long size, string contentType, CancellationToken ct)
     {
-        var client  = session.Client ?? throw new XmppException(XmppFailure.Network, "Not connected.");
-        var service = session.UploadService ?? throw new XmppException(XmppFailure.Protocol, "This server does not take files.");
+        var client  = session.Client ?? throw new XmppException(XmppFailure.Network, CommonText.NetNotConnected);
+        var service = session.UploadService ?? throw new XmppException(XmppFailure.Protocol, JabberText.ErrNoFiles);
         return await client.RequestUploadSlotAsync(service.Jid, XmppClient.Clean(Path.GetFileName(fileName)), size, contentType, ct);
     }
 
     /// <summary>Sends the address of a file now on the server.</summary>
     private async Task SendUrlAsync(JabberSession session, string conversation, bool isRoom, string url, CancellationToken ct)
     {
-        var client = session.Client ?? throw new XmppException(XmppFailure.Network, "Not connected.");
+        var client = session.Client ?? throw new XmppException(XmppFailure.Network, CommonText.NetNotConnected);
         var id = await client.SendMessageAsync(conversation, isRoom ? "groupchat" : "chat", url, ct, url);
         if (!isRoom)
             await StoreAsync(session, new XmppMessage(client.Self, XmppAddress.Parse(conversation), "chat", url, "", id, null, "", true), ct);
@@ -1806,12 +1807,12 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
     public Task AddContactAsync(JabberSession session, string jid, string name, CancellationToken ct = default) =>
         !ActsHere ? AskWorkerAsync(session.Account.Id, "addcontact", new CommandArgs(jid, Name: name), ct)
         : session.Client?.AddContactAsync(XmppAddress.Parse(jid).Bare, name, ct)
-          ?? throw new XmppException(XmppFailure.Network, "Not connected.");
+          ?? throw new XmppException(XmppFailure.Network, CommonText.NetNotConnected);
 
     public Task RemoveContactAsync(JabberSession session, string jid, CancellationToken ct = default) =>
         !ActsHere ? AskWorkerAsync(session.Account.Id, "removecontact", new CommandArgs(jid), ct)
         : session.Client?.RemoveContactAsync(jid, ct)
-          ?? throw new XmppException(XmppFailure.Network, "Not connected.");
+          ?? throw new XmppException(XmppFailure.Network, CommonText.NetNotConnected);
 
     public async Task AnswerRequestAsync(JabberSession session, string jid, bool accept, CancellationToken ct = default)
     {
@@ -1854,7 +1855,7 @@ public sealed partial class JabberService(IDbContextFactory<AppDbContext> dbFact
         if (!ActsHere)
             return JsonSerializer.Deserialize<List<XmppRoomInfo>>(await AskWorkerAsync(session.Account.Id, "browse", new CommandArgs(service), ct)) ?? [];
 
-        return await (session.Client?.ItemsOfAsync(service, ct) ?? throw new XmppException(XmppFailure.Network, "Not connected."));
+        return await (session.Client?.ItemsOfAsync(service, ct) ?? throw new XmppException(XmppFailure.Network, CommonText.NetNotConnected));
     }
 
     // ── History ───────────────────────────────────────────────────────────────

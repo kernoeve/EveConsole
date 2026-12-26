@@ -82,6 +82,9 @@ public sealed class FakeResponse
     /// <summary>The body's media type; JSON unless said otherwise.</summary>
     public string ContentType { get; init; } = "application/json";
 
+    /// <summary>The answer is written at once, and gets there only when this is done.</summary>
+    public Task? Held { get; init; }
+
     /// <summary>A file, as a download host serves one: its bytes and a length.</summary>
     public static FakeResponse File(byte[] bytes, string contentType = "application/octet-stream") =>
         new() { Bytes = bytes, ContentType = contentType, CacheSeconds = 0 };
@@ -239,7 +242,7 @@ public sealed class FakeWeb
         lock (_lock)
         {
             _hosts.Add(host);
-            _routes.Add(new Route(host, method, template.Split('/'), template, auth, scope, answer));
+            _routes.Add(new Route(host, method, template.Split('/', StringSplitOptions.RemoveEmptyEntries), template, auth, scope, answer));
         }
     }
 
@@ -321,6 +324,7 @@ public sealed class FakeWeb
         var response = Build(answer, route.Host, ifNone, now, out var etag);
         _seen.Enqueue(new SeenRequest(now, request.Method.Method, uri.Host, route.Template, uri.PathAndQuery,
                                       (int)response.StatusCode, owner, token?.CharacterId, ifNone, etag, faulted, body));
+        if (answer.Held is { } held) await held.WaitAsync(ct).ConfigureAwait(false);
         return response;
     }
 

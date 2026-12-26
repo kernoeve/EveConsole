@@ -226,7 +226,7 @@ public sealed class IncomeExpenseJournalVm : ReactiveObject
         catch (Exception ex)
         {
             _errorLogger.Log("IncomeExpenseToolViewModel", _income ? "income entries" : "expense entries", ex);
-            TotalText = AppErrorLogger.Line("Error loading the journal", ex);
+            TotalText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { if (gen == _generation) IsLoading = false; }
     }

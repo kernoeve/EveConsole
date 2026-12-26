@@ -1348,4 +1348,32 @@ Open in the Structure Browser</value>
     <value>{0} days</value>
     <comment>A number of days, inside TimeAgo, several. {0} is the number.</comment>
   </data>
+  <data name="UnreadCount" xml:space="preserve">
+    <value>{0:N0} unread</value>
+    <comment>Notifications, toolbar: how many are unread. {0} is the number.</comment>
+  </data>
+  <data name="MailBodyNotLoaded" xml:space="preserve">
+    <value>(could not load mail body)</value>
+    <comment>EVE Mail, in place of a mail's text.</comment>
+  </data>
+  <data name="NotifNotFound" xml:space="preserve">
+    <value>Could not find that notification</value>
+    <comment>Notifications, status line when one asked for from another tool could not be looked up. The reason comes after a colon.</comment>
+  </data>
+  <data name="NotifNotShown" xml:space="preserve">
+    <value>Could not show this notification</value>
+    <comment>Notifications, in place of one whose details could not be shown. The reason comes after a colon.</comment>
+  </data>
+  <data name="MailNeedsSubject" xml:space="preserve">
+    <value>Subject is required.</value>
+    <comment>Sending an EVE mail.</comment>
+  </data>
+  <data name="MailNeedsBody" xml:space="preserve">
+    <value>Body is required.</value>
+    <comment>Sending an EVE mail.</comment>
+  </data>
+  <data name="MailNeedsRecipient" xml:space="preserve">
+    <value>At least one recipient is required.</value>
+    <comment>Sending an EVE mail.</comment>
+  </data>
 </root>

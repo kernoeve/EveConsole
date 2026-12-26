@@ -249,7 +249,7 @@ public class StandingBuyOrderService(IDbContextFactory<AppDbContext> dbFactory,
         foreach (var sbo in standing)
         {
             var tracked  = bids.IsTracked(sbo.LocationId);
-            var rivalBid = bids.BestBuy(sbo.TypeId, sbo.LocationId);
+            var rivalBid = bids.BestPrice(sbo.TypeId, sbo.LocationId);
 
             // Shown even when our order is missing: knowing what the station is paying
             // is exactly what you need in order to place one.
@@ -399,7 +399,7 @@ public class StandingBuyOrderService(IDbContextFactory<AppDbContext> dbFactory,
 
     /// <summary>Absolute date plus how long is left, since "2026-08-14" alone doesn't
     /// say whether that is urgent. The date leads: the grid sorts the column on this text.</summary>
-    private static string FormatExpiry(DateTimeOffset expires, DateTimeOffset now)
+    public static string FormatExpiry(DateTimeOffset expires, DateTimeOffset now)
     {
         var left = expires - now;
         if (left <= TimeSpan.Zero) return string.Format(MarketText.ExpiryExpired, expires.ToLocalTime());

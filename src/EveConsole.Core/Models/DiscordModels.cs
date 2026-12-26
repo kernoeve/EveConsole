@@ -23,4 +23,7 @@ public class DiscordWebhook
     /// channel, which is why the name matters: the link says nothing readable about where it
     /// lands.</summary>
     public string Url  { get; set; } = "";
+
+    /// <summary>The user's own user id, mentioned at the start of an alarm so they are notified. Empty for none.</summary>
+    public string MentionId { get; set; } = "";
 }

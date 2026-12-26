@@ -3,6 +3,7 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using EveConsole.Localization;
 
 namespace EveConsole.Auth;
 
@@ -78,7 +79,7 @@ public class SlackAuthService
     public async Task<SlackTokenSet> LoginAsync(CancellationToken ct = default)
     {
         if (!IsAvailable)
-            throw new InvalidOperationException("No Slack Client ID is configured in this build.");
+            throw new InvalidOperationException(SettingsText.SlackNotInBuild);
 
         var (verifier, challenge) = GeneratePkce();
         var state = GenerateState();
@@ -136,13 +137,13 @@ public class SlackAuthService
 
         // Slack answers 200 even for failures — the envelope carries the verdict.
         if (!(root.TryGetProperty("ok", out var ok) && ok.ValueKind == JsonValueKind.True))
-            throw new InvalidOperationException($"Slack authorization failed: {Str(root, "error") ?? "unknown error"}");
+            throw new InvalidOperationException(string.Format(SettingsText.SlackAuthFailed, Str(root, "error") ?? "unknown error"));
 
         if (!root.TryGetProperty("authed_user", out var user))
-            throw new InvalidOperationException("Slack returned no user token — were User Token Scopes requested?");
+            throw new InvalidOperationException(SettingsText.SlackNoUserToken);
 
         var access = Str(user, "access_token")
-            ?? throw new InvalidOperationException("Slack returned no user access token.");
+            ?? throw new InvalidOperationException(SettingsText.SlackNoUserToken);
 
         DateTimeOffset? expiresAt = user.TryGetProperty("expires_in", out var exp) && exp.TryGetInt32(out var secs)
             ? AppClock.UtcNow.AddSeconds(secs) : null;
@@ -167,7 +168,7 @@ public class SlackAuthService
             // the caller's token (timeout / explicit cancel) is what frees us here.
             // Observe the abandoned listener task so disposing it can't raise an unobserved fault.
             _ = contextTask.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
-            throw new OperationCanceledException("Slack authorization was cancelled or timed out.");
+            throw new OperationCanceledException(SettingsText.SlackAuthTimedOut);
         }
 
         var context = await contextTask;
@@ -178,13 +179,13 @@ public class SlackAuthService
         {
             await RespondAsync(context, FailureHtml, ct);
             listener.Stop();
-            throw new InvalidOperationException($"Slack authorization failed: {err}");
+            throw new InvalidOperationException(string.Format(SettingsText.SlackAuthFailed, err));
         }
 
-        var code  = query["code"]  ?? throw new InvalidOperationException("No code in Slack callback.");
-        var state = query["state"] ?? throw new InvalidOperationException("No state in Slack callback.");
+        var code  = query["code"]  ?? throw new InvalidOperationException(CommonText.LoginBadAnswer);
+        var state = query["state"] ?? throw new InvalidOperationException(CommonText.LoginBadAnswer);
         if (state != expectedState)
-            throw new InvalidOperationException("State mismatch — possible CSRF.");
+            throw new InvalidOperationException(CommonText.LoginBadAnswer);
 
         await RespondAsync(context, SuccessHtml, ct);
         listener.Stop();

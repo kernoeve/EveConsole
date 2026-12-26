@@ -1732,4 +1732,37 @@
   <data name="JabberPresent" xml:space="preserve">
     <value>{0}명 참여 중</value>
   </data>
+  <data name="EsiPollNotStarted" xml:space="preserve">
+    <value>폴링: 시작 안 됨</value>
+  </data>
+  <data name="EsiPollStopped" xml:space="preserve">
+    <value>폴링: 중지됨</value>
+  </data>
+  <data name="EsiPollRunning" xml:space="preserve">
+    <value>폴링: 실행 중</value>
+  </data>
+  <data name="EsiPollOffline" xml:space="preserve">
+    <value>폴링: 일시 중지 — 트랭퀼리티 오프라인</value>
+  </data>
+  <data name="EsiPollError" xml:space="preserve">
+    <value>폴링: 오류 — {0}</value>
+  </data>
+  <data name="EsiPollResolvingPublicOther" xml:space="preserve">
+    <value>폴링: 공개 구조물 {0}개 확인 중…</value>
+  </data>
+  <data name="EsiPollResolvingOther" xml:space="preserve">
+    <value>폴링: 구조물 {0}개 확인 중…</value>
+  </data>
+  <data name="EsiPollResolvingNames" xml:space="preserve">
+    <value>구조물 이름 확인 중…</value>
+  </data>
+  <data name="EsiPollNoStructures" xml:space="preserve">
+    <value>폴링: 자산에서 구조물 ID를 찾지 못함</value>
+  </data>
+  <data name="EsiPollResolved" xml:space="preserve">
+    <value>폴링: 구조물 이름 확인 완료 (ID {0}개)</value>
+  </data>
+  <data name="EsiPollResolveFailed" xml:space="preserve">
+    <value>폴링: 구조물 이름 확인 실패</value>
+  </data>
 </root>

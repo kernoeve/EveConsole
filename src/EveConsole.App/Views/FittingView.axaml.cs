@@ -45,6 +45,13 @@ public partial class FittingView : UserControl
             var owner = TopLevel.GetTopLevel(this) as Window;
             ctx.SetOutput(owner is null ? null : await new EftPasteDialog().ShowDialog<string?>(owner));
         }));
+        _handlers.Add(vm.ShowSkills.RegisterHandler(ctx =>
+        {
+            // Beside the fit rather than over it: what it says is worth having open while changing it.
+            var window = new SkillsNeededWindow { DataContext = ctx.Input };
+            if (TopLevel.GetTopLevel(this) is Window owner) window.Show(owner);
+            ctx.SetOutput(Unit.Default);
+        }));
         _handlers.Add(vm.CopyText.RegisterHandler(async ctx =>
         {
             if (TopLevel.GetTopLevel(this)?.Clipboard is { } clip) await clip.SetTextAsync(ctx.Input);

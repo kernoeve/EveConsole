@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using System.Globalization;
 using System.Xml.Linq;
+using EveConsole.Localization;
 
 namespace EveConsole.Services.Jabber;
 
@@ -712,7 +713,7 @@ public sealed partial class XmppClient(XmppConnection connection) : IAsyncDispos
             {
                 var why = result.Element(Client + "error")?.Elements()
                                 .FirstOrDefault(e => e.Name.Namespace == Stanzas && e.Name.LocalName != "text")?.Name.LocalName;
-                throw new XmppException(XmppFailure.Protocol, $"The server refused: {why ?? "unknown"}.");
+                throw new XmppException(XmppFailure.Protocol, string.Format(JabberText.ErrRefused, why ?? "unknown"));
             }
             return result;
         }
@@ -1086,7 +1087,7 @@ public sealed partial class XmppClient(XmppConnection connection) : IAsyncDispos
         var answer = await QueryAsync("get", service, new XElement(Upload + "request",
             new XAttribute("filename", fileName), new XAttribute("size", size), new XAttribute("content-type", contentType)), ct);
 
-        return ParseUploadSlot(answer) ?? throw new XmppException(XmppFailure.Protocol, "The server gave nowhere to put the file.");
+        return ParseUploadSlot(answer) ?? throw new XmppException(XmppFailure.Protocol, JabberText.ErrNoUploadPlace);
     }
 
     /// <summary>Tells someone this account has started or stopped typing to them. Never stored for later.</summary>

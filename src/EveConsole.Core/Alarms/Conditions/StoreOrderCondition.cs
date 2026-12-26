@@ -87,10 +87,9 @@ public sealed class StoreOrderCondition : IAlarmCondition
     {
         var kinds = Kinds(config).Where(k => k.On).Select(k => k.Label).ToList();
         var store = ReadStr(config, "store");
-        var sb    = new StringBuilder("Store orders");
-        if (!string.IsNullOrWhiteSpace(store)) sb.Append(" at ").Append(store.Trim());
-        sb.Append(kinds.Count == 0 ? " — nothing switched on" : " — " + string.Join(", ", kinds));
-        return sb.ToString();
+        var list  = kinds.Count == 0 ? AlarmsText.StoreDescNone : string.Join(CommonText.ListSeparator, kinds);
+        return string.IsNullOrWhiteSpace(store) ? string.Format(AlarmsText.StoreDescAll, list)
+                                                : string.Format(AlarmsText.StoreDescAt, store.Trim(), list);
     }
 
     public (string Title, string Body) DefaultText(
@@ -102,7 +101,7 @@ public sealed class StoreOrderCondition : IAlarmCondition
         return (string.IsNullOrEmpty(title) ? alarmName : title, IAlarmCondition.JoinSummaries(matches));
     }
 
-    /// <summary>Said as written; the sentences are the summaries with the ISK read as a number one can hear.</summary>
+    /// <summary>Said as written: the summaries' news, with the ISK as a number one can hear.</summary>
     public string? Announcement(JsonElement config, IReadOnlyList<AlarmMatch> matches)
     {
         if (matches.Count == 0) return null;
@@ -128,7 +127,7 @@ public sealed class StoreOrderCondition : IAlarmCondition
 
         var reff      = Str(d, "order_ref");
         var buyer     = Str(d, "buyer");
-        var item      = Str(d, "item");
+        var item      = ItemName(d);
         var units     = Num(d, "units");
         var what      = units == 1 ? item : $"{units:N0}× {item}";
         var delivered = Num(d, "units_delivered");
@@ -194,6 +193,10 @@ public sealed class StoreOrderCondition : IAlarmCondition
             => d.TryGetValue(key, out var v) && v is int n ? n : 0;
     }
 
+    /// <summary>The item in the interface language; the detail keeps its English for the agent.</summary>
+    private static string ItemName(IReadOnlyDictionary<string, object?> d)
+        => d.GetValueOrDefault("type_id") is int id ? SdeNames.Type(id, Str(d, "item")) : Str(d, "item");
+
     public async Task<IReadOnlyList<AlarmMatch>> EvaluateAsync(
         JsonElement config, AlarmEvaluationContext ctx, CancellationToken ct = default)
     {
@@ -229,7 +232,7 @@ public sealed class StoreOrderCondition : IAlarmCondition
         foreach (var o in orders.OrderBy(o => o.CreatedAt))
         {
             var item   = types.GetValueOrDefault(o.TypeId) ?? $"type {o.TypeId}";
-            var store  = stores.GetValueOrDefault(o.StoreId) ?? $"store {o.StoreId}";
+            var store  = stores.GetValueOrDefault(o.StoreId) ?? string.Format(AlarmsText.StoreNumbered, o.StoreId);
             var reff   = string.IsNullOrWhiteSpace(o.OrderRef) ? $"#{o.Id}" : o.OrderRef;
             var what   = o.Units == 1 ? item : $"{o.Units:N0}× {item}";
             var recent = o.CreatedAt >= now - RecentOrder;
@@ -244,6 +247,7 @@ public sealed class StoreOrderCondition : IAlarmCondition
                 ["buyer"]       = o.Buyer,
                 ["contract_to"] = string.IsNullOrEmpty(o.ContractToName) ? null : o.ContractToName,
                 ["item"]        = item,
+                ["type_id"]     = o.TypeId,
                 ["units"]       = o.Units,
                 ["price"]       = o.PurchasePrice,
                 ["status"]      = o.Status,
@@ -257,12 +261,17 @@ public sealed class StoreOrderCondition : IAlarmCondition
                 ["asks_more"]   = o.IsBuy && o.AsksMore,
             };
 
+            // The summary is the person's, in the interface language; the headline and the sentence in the
+            // detail are the agent's, in English.
+            var local = ItemName(detail);
+            var shown = o.Units == 1 ? local : $"{o.Units:N0}× {local}";
+
             // ⚠️ An offer to sell to a Buy listing goes the other way: the party is a seller, the
             // goods come in, and the contract to accept is theirs. Said in its own words, never
             // as stock to contract or a build to start.
             if (o.IsBuy)
             {
-                matches.AddRange(OfferEvents(o, reff, store, what, recent, isNew, newKey, kinds, detail));
+                matches.AddRange(OfferEvents(o, reff, store, what, shown, recent, isNew, newKey, kinds, detail));
                 continue;
             }
 
@@ -271,15 +280,14 @@ public sealed class StoreOrderCondition : IAlarmCondition
             {
                 if (isNew)
                 {
-                    var state = o.FulfilmentSource switch
+                    var (state, summary) = o.FulfilmentSource switch
                     {
-                        OrderFulfilmentService.SourceStock    => "in stock — contract it",
-                        OrderFulfilmentService.SourceJob      => "in build",
-                        OrderFulfilmentService.SourceContract => "already contracted",
-                        _                                     => "not in stock and not in build — a new build",
+                        OrderFulfilmentService.SourceStock    => ("in stock — contract it", AlarmsText.StoreSumNewInStock),
+                        OrderFulfilmentService.SourceJob      => ("in build", AlarmsText.StoreSumNewInBuild),
+                        OrderFulfilmentService.SourceContract => ("already contracted", AlarmsText.StoreSumNewContracted),
+                        _                                     => ("not in stock and not in build — a new build", AlarmsText.StoreSumNewToBuild),
                     };
-                    var summary = $"New order {reff} at {store}: {what} for {o.Buyer}, {o.PurchasePrice:N0} ISK — {state}";
-                    matches.Add(Match(newKey, summary,
+                    matches.Add(Match(newKey, string.Format(summary, reff, store, shown, o.Buyer, o.PurchasePrice),
                         $"New order at {store}: {what} for {o.Buyer}, {Isk(o.PurchasePrice)}. {Cap(state)}.",
                         $"New order: {what} for {o.Buyer}", detail, silent: !kinds["new_orders"]));
                 }
@@ -289,16 +297,14 @@ public sealed class StoreOrderCondition : IAlarmCondition
                 var sourceKey = o.FulfilmentSource switch
                 {
                     OrderFulfilmentService.SourceStock => ("in_stock", $"order:{o.Id}:source:stock",
-                        $"Order {reff} ({what} for {o.Buyer}) can now be filled from stock",
-                        $"Order for {what} for {o.Buyer} can now be filled from stock."),
+                        string.Format(AlarmsText.StoreSumInStock, reff, shown, o.Buyer), "can now be filled from stock"),
                     OrderFulfilmentService.SourceJob   => ("in_build", $"order:{o.Id}:source:job",
-                        $"Order {reff} ({what} for {o.Buyer}) is now in build",
-                        $"Order for {what} for {o.Buyer} is now in build."),
+                        string.Format(AlarmsText.StoreSumInBuild, reff, shown, o.Buyer), "is now in build"),
                     _ => default,
                 };
                 if (sourceKey != default)
-                    matches.Add(Match(sourceKey.Item2, sourceKey.Item3, sourceKey.Item4,
-                        $"Order {reff}: {sourceKey.Item3.Split(") ")[^1]}", detail,
+                    matches.Add(Match(sourceKey.Item2, sourceKey.Item3, $"Order for {what} for {o.Buyer} {sourceKey.Item4}.",
+                        $"Order {reff}: {sourceKey.Item4}", detail,
                         silent: isNew || !kinds[sourceKey.Item1]));
             }
 
@@ -311,7 +317,8 @@ public sealed class StoreOrderCondition : IAlarmCondition
                 var part = o.UnitsContracted > 0 && o.UnitsContracted < o.Units
                     ? $"{o.UnitsContracted:N0} of {o.Units:N0} " : "";
                 matches.Add(Match($"order:{o.Id}:contract:{contractId}",
-                    $"Order {reff} ({what} for {o.Buyer}) {part}contracted — awaiting acceptance",
+                    string.Format(part.Length == 0 ? AlarmsText.StoreSumContracted : AlarmsText.StoreSumContractedPart,
+                                  reff, shown, o.Buyer, o.UnitsContracted, o.Units),
                     $"Order for {what} for {o.Buyer}: {part}contracted and awaiting acceptance.",
                     $"Order {reff} contracted", detail, silent: isNew || !kinds["contracted"]));
             }
@@ -320,7 +327,7 @@ public sealed class StoreOrderCondition : IAlarmCondition
             // new count, so the second hull of three is news in its own right.
             if (o.Status == "pending" && o.UnitsDelivered > 0)
                 matches.Add(Match($"order:{o.Id}:delivered:{o.UnitsDelivered}",
-                    $"Order {reff} ({what} for {o.Buyer}): {o.UnitsDelivered:N0} of {o.Units:N0} delivered",
+                    string.Format(AlarmsText.StoreSumDelivered, reff, shown, o.Buyer, o.UnitsDelivered, o.Units),
                     $"{o.Buyer} accepted a contract for part of {what}: {o.UnitsDelivered:N0} of {o.Units:N0} delivered.",
                     $"Order {reff}: {o.UnitsDelivered:N0} of {o.Units:N0} delivered", detail,
                     silent: isNew || !kinds["accepted"]));
@@ -329,13 +336,13 @@ public sealed class StoreOrderCondition : IAlarmCondition
             {
                 case "completed":
                     matches.Add(Match($"order:{o.Id}:completed",
-                        $"Order {reff} accepted by {o.Buyer} — {what} delivered, order complete",
+                        string.Format(AlarmsText.StoreSumComplete, reff, shown, o.Buyer),
                         $"{o.Buyer} accepted the contract for {what}. Order complete.",
                         $"Order {reff} complete", detail, silent: isNew || !kinds["accepted"]));
                     break;
                 case "canceled":
                     matches.Add(Match($"order:{o.Id}:canceled",
-                        $"Order {reff} ({what} for {o.Buyer}) canceled",
+                        string.Format(AlarmsText.StoreSumCanceled, reff, shown, o.Buyer),
                         $"Order for {what} for {o.Buyer} was canceled.",
                         $"Order {reff} canceled", detail, silent: isNew || !kinds["canceled"]));
                     break;
@@ -346,40 +353,41 @@ public sealed class StoreOrderCondition : IAlarmCondition
 
     /// <summary>An offer to sell to a store's Buy listing: offered, contracted to us, paid, cancelled.</summary>
     private static IEnumerable<AlarmMatch> OfferEvents(
-        TrackedOrder o, string reff, string store, string what, bool recent, bool isNew, string newKey,
+        TrackedOrder o, string reff, string store, string what, string shown, bool recent, bool isNew, string newKey,
         Dictionary<string, bool> kinds, Dictionary<string, object?> detail)
     {
         if (recent && isNew)
             yield return Match(newKey,
-                $"New offer {reff} at {store}: {what} from {o.Buyer}, {o.PurchasePrice:N0} ISK — waiting for their contract",
+                string.Format(AlarmsText.StoreSumOfferNew, reff, store, shown, o.Buyer, o.PurchasePrice),
                 $"New offer at {store}: {o.Buyer} will sell {what} for {Isk(o.PurchasePrice)}.",
                 $"New offer: {what} from {o.Buyer}", detail, silent: !kinds["new_orders"]);
 
         if (o.Status == "pending" && o.UnitsContracted > 0 && o.LinkedContractId is { } contractId)
         {
             var part = o.UnitsContracted < o.Units ? $"{o.UnitsContracted:N0} of {o.Units:N0} " : "";
-            var asks = o.AsksMore ? $" — it asks {o.ContractedPrice:N0} ISK against {o.PurchasePrice:N0} quoted" : "";
+            var said = string.Format(part.Length == 0 ? AlarmsText.StoreSumOfferContracted : AlarmsText.StoreSumOfferContractedPart,
+                                     reff, shown, o.Buyer, o.UnitsContracted, o.Units);
             yield return Match($"order:{o.Id}:contract:{contractId}",
-                $"Offer {reff} ({what} from {o.Buyer}) {part}contracted to us — accept it in game{asks}",
+                o.AsksMore ? string.Format(AlarmsText.StoreSumOfferAsksMore, said, o.ContractedPrice, o.PurchasePrice) : said,
                 $"{o.Buyer} sent the contract for {part}{what}" + (o.AsksMore ? ", asking more than was quoted." : ". Accept it in game."),
                 $"Offer {reff} contracted", detail, silent: isNew || !kinds["contracted"]);
         }
 
         if (o.Status == "pending" && o.UnitsDelivered > 0)
             yield return Match($"order:{o.Id}:delivered:{o.UnitsDelivered}",
-                $"Offer {reff} ({what} from {o.Buyer}): {o.UnitsDelivered:N0} of {o.Units:N0} received",
+                string.Format(AlarmsText.StoreSumOfferReceived, reff, shown, o.Buyer, o.UnitsDelivered, o.Units),
                 $"Received {o.UnitsDelivered:N0} of {o.Units:N0} of {what} from {o.Buyer}.",
                 $"Offer {reff}: {o.UnitsDelivered:N0} of {o.Units:N0} received", detail,
                 silent: isNew || !kinds["accepted"]);
 
         if (o.Status == "completed")
             yield return Match($"order:{o.Id}:completed",
-                $"Offer {reff} complete — {what} from {o.Buyer} received and paid",
+                string.Format(AlarmsText.StoreSumOfferComplete, reff, shown, o.Buyer),
                 $"The contract for {what} from {o.Buyer} was accepted. Offer complete.",
                 $"Offer {reff} complete", detail, silent: isNew || !kinds["accepted"]);
         else if (o.Status == "canceled")
             yield return Match($"order:{o.Id}:canceled",
-                $"Offer {reff} ({what} from {o.Buyer}) canceled",
+                string.Format(AlarmsText.StoreSumOfferCanceled, reff, shown, o.Buyer),
                 $"The offer of {what} from {o.Buyer} was canceled.",
                 $"Offer {reff} canceled", detail, silent: isNew || !kinds["canceled"]);
     }
@@ -401,12 +409,12 @@ public sealed class StoreOrderCondition : IAlarmCondition
 
     private static IEnumerable<(string Key, string Label, bool On)> Kinds(JsonElement config) =>
     [
-        ("new_orders", "new orders",  ReadBool(config, "new_orders", true)),
-        ("in_stock",   "in stock",    ReadBool(config, "in_stock",   true)),
-        ("in_build",   "in build",    ReadBool(config, "in_build",   true)),
-        ("contracted", "contracted",  ReadBool(config, "contracted", true)),
-        ("accepted",   "accepted",    ReadBool(config, "accepted",   true)),
-        ("canceled",   "canceled",    ReadBool(config, "canceled",   true)),
+        ("new_orders", AlarmsText.StoreKindNew,        ReadBool(config, "new_orders", true)),
+        ("in_stock",   AlarmsText.StoreKindInStock,    ReadBool(config, "in_stock",   true)),
+        ("in_build",   AlarmsText.StoreKindInBuild,    ReadBool(config, "in_build",   true)),
+        ("contracted", AlarmsText.StoreKindContracted, ReadBool(config, "contracted", true)),
+        ("accepted",   AlarmsText.StoreKindAccepted,   ReadBool(config, "accepted",   true)),
+        ("canceled",   AlarmsText.StoreKindCanceled,   ReadBool(config, "canceled",   true)),
     ];
 
     /// <summary>"12.4 billion ISK": a price one can hear, rather than ten digits read out.

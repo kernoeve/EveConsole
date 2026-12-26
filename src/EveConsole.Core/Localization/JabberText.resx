@@ -539,4 +539,96 @@ Trust it only if this matches what the server's admin published. From then on, o
   <data name="RefusedUnknown" xml:space="preserve">
     <value>The room refused, without saying why.</value>
   </data>
+  <data name="ErrAccountGone" xml:space="preserve">
+    <value>That account is gone.</value>
+    <comment>A chat line or status: the account was removed meanwhile.</comment>
+  </data>
+  <data name="ErrNoUploadPlace" xml:space="preserve">
+    <value>The server did not say where to put the file.</value>
+    <comment>A chat line or status, sending a file.</comment>
+  </data>
+  <data name="ErrUploadPlain" xml:space="preserve">
+    <value>The server offered an unencrypted address for the file.</value>
+    <comment>A chat line or status, sending a file.</comment>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>This server does not take files.</value>
+    <comment>A chat line or status, sending a file.</comment>
+  </data>
+  <data name="ErrRefused" xml:space="preserve">
+    <value>The server refused: {0}.</value>
+    <comment>A chat line or status. {0} is the server's own reason, in English.</comment>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>The address must look like name@domain.</value>
+    <comment>A chat line or status. name@domain is the form of a Jabber address.</comment>
+  </data>
+  <data name="ErrNoEncryption" xml:space="preserve">
+    <value>The server does not offer encryption.</value>
+    <comment>A chat line or status.</comment>
+  </data>
+  <data name="ErrEncryptionRefused" xml:space="preserve">
+    <value>The server refused to start encryption.</value>
+    <comment>A chat line or status.</comment>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>The server refused the login ({0}).</value>
+    <comment>A chat line or status. {0} is the server's own reason, in English.</comment>
+  </data>
+  <data name="ErrNoFeatures" xml:space="preserve">
+    <value>The server sent no list of features.</value>
+    <comment>Why the chat connection failed: the server broke the rules of the protocol.</comment>
+  </data>
+  <data name="ErrUnexpected" xml:space="preserve">
+    <value>The server sent something unexpected ({0}).</value>
+    <comment>Why the chat connection failed. {0} is a technical word for what came.</comment>
+  </data>
+  <data name="ErrTooDeep" xml:space="preserve">
+    <value>A message from the server was nested too deeply.</value>
+    <comment>Why the chat connection failed.</comment>
+  </data>
+  <data name="ErrTooLarge" xml:space="preserve">
+    <value>A single message from the server was far too large.</value>
+    <comment>Why the chat connection failed.</comment>
+  </data>
+  <data name="ErrCutOff" xml:space="preserve">
+    <value>The server closed the connection part way through a message.</value>
+    <comment>Why the chat connection failed.</comment>
+  </data>
+  <data name="ErrNoLoginMethod" xml:space="preserve">
+    <value>The server offers no login method this client knows ({0}).</value>
+    <comment>Why the chat login failed. {0} is technical names, such as "GSSAPI".</comment>
+  </data>
+  <data name="ErrServerUnproven" xml:space="preserve">
+    <value>The server could not prove it knows the password.</value>
+    <comment>Why the chat login was broken off: it may not be the real server.</comment>
+  </data>
+  <data name="ErrNoSession" xml:space="preserve">
+    <value>The server does not offer a session.</value>
+    <comment>Why the chat login failed.</comment>
+  </data>
+  <data name="ErrNoAddress" xml:space="preserve">
+    <value>The server did not say what address it bound.</value>
+    <comment>Why the chat login failed.</comment>
+  </data>
+  <data name="ErrRefusedStep" xml:space="preserve">
+    <value>The server refused the {0}.</value>
+    <comment>Why the chat login failed. {0} is a technical word for the step, such as "bind".</comment>
+  </data>
+  <data name="ErrServerEnded" xml:space="preserve">
+    <value>The server ended the connection ({0}).</value>
+    <comment>Why the chat connection ended. {0} is the server's own technical word, such as "conflict".</comment>
+  </data>
+  <data name="ErrBadLoginData" xml:space="preserve">
+    <value>The server sent bad login data.</value>
+    <comment>Why the chat login failed.</comment>
+  </data>
+  <data name="ErrChallengeMismatch" xml:space="preserve">
+    <value>The server's login challenge does not match.</value>
+    <comment>Why the chat login failed. The challenge is what the server sends for the login to answer.</comment>
+  </data>
+  <data name="ErrChallengeMalformed" xml:space="preserve">
+    <value>The server's login challenge is malformed.</value>
+    <comment>Why the chat login failed.</comment>
+  </data>
 </root>

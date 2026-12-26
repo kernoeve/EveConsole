@@ -125,7 +125,7 @@ public partial class ItemValuationView : UserControl
         }
         catch (Exception ex)
         {
-            _vm?.ShowStatus(AppErrorLogger.Line("Paste", ex));
+            _vm?.ShowStatus(AppErrorLogger.Line(CommonText.CouldNotPaste, ex));
         }
     }
 

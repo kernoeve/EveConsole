@@ -25,7 +25,7 @@ public sealed class TypeDayValues
 // type. Build cost and contract price are config-independent per-type values; the reprocessing
 // value is what ReprocessingValueService last worked out, which runs just before this. A row is
 // written for every type that has any of the four on the day (union of the four source tables).
-public class TypePriceHistoryService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errorLogger)
+public class TypePriceHistoryService(IDbContextFactory<AppDbContext> dbFactory, ReprocessingYields yields, AppErrorLogger errorLogger)
 {
     /// <summary>An item's values on every day kept, the oldest first.</summary>
     public async Task<List<TypeDayValues>> DailyAsync(int typeId, CancellationToken ct = default)
@@ -49,7 +49,7 @@ public class TypePriceHistoryService(IDbContextFactory<AppDbContext> dbFactory, 
             // Today's acquisition costs first, so the snapshot below records them. Their own
             // failure is logged and the snapshot goes ahead with whatever the table last held: the
             // market, build, contract and reprocessing history should not stop for it.
-            try { await AcquisitionCosts.RecalculateAsync(db, ct); }
+            try { await AcquisitionCosts.RecalculateAsync(db, await yields.LoadAsync(ct), ct); }
             catch (OperationCanceledException) { throw; }
             catch (Exception ex) { errorLogger.Log("TypePriceHistoryService", "Acquisition costs", ex); }
 

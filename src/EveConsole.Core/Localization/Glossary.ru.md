@@ -164,6 +164,7 @@ this list is where they belong, so every screen picks them up.
 | loyalty points / LP store | наградные баллы (LP) / магазин наград | The client's words (its station service and journal type; its Neocom window is «Наградной отдел»); «LP» where short. |
 | required items (an LP offer's) | Требуется | The column header over an LP offer's items, on both LP tabs. The client's LP store column says «Необходимые предметы», which does not fit the Item Browser's column. |
 | skill / skill queue / skill points | навык / план освоения навыков / очки навыков (СП) | The client's words; «план навыков» where short. |
+| skill plan / clone (Alpha, Omega) | план обучения / клон («Альфа», «Омега») | The Skill Plans tool; «план навыков» is the game's own queue. |
 | implant | имплантат | The client's word. |
 | expert system | экспертная система | The client's word. |
 | killmail | отчёт о бое | The client's word (its "Kill Report"). |

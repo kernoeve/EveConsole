@@ -112,11 +112,12 @@ public static class ScienceCost
     /// </summary>
     /// <param name="priceOf">A material's price — the plan's, so a price override on a datacore
     /// counts here as it does everywhere else.</param>
-    public static InventedCopyCost? Invention(ProductionContext ctx, int inventedBlueprintTypeId, Func<int, decimal> priceOf)
+    /// <param name="chosen">The decryptor to use instead of the Worklist's.</param>
+    public static InventedCopyCost? Invention(ProductionContext ctx, int inventedBlueprintTypeId, Func<int, decimal> priceOf, Decryptor? chosen = null)
     {
         if (!ctx.InventionRecipes.TryGetValue(inventedBlueprintTypeId, out var recipe)) return null;
 
-        var decryptor = InventionService.DecryptorFor(
+        var decryptor = chosen ?? InventionService.DecryptorFor(
             recipe.ManufacturedTypeId, ctx, ctx.Decryptors, ctx.ShipDecryptor, ctx.OtherDecryptor);
         var chance = InventionService.Chance(recipe, decryptor, SkillsAtFive(recipe));
         var runs   = Math.Max(1, recipe.BaseRunsPerSuccess + decryptor.RunModifier);

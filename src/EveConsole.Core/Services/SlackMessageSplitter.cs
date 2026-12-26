@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
+using EveConsole.Localization;
 
 namespace EveConsole.Services;
 
@@ -66,7 +67,7 @@ public static class SlackMessageSplitter
         CancellationToken ct = default)
     {
         var parts = Split(text);
-        if (parts.Count == 0) return new SlackPartsResult(0, 0, 0, "Nothing to post.");
+        if (parts.Count == 0) return new SlackPartsResult(0, 0, 0, CommonText.NothingToPost);
 
         var characters = 0;
 

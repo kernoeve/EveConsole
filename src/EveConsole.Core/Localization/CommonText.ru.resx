@@ -154,6 +154,24 @@
   <data name="ErrorWithMessage" xml:space="preserve">
     <value>Ошибка: {0}</value>
   </data>
+  <data name="SalesTaxPct" xml:space="preserve">
+    <value>Налог с продаж %</value>
+  </data>
+  <data name="BrokerFeePct" xml:space="preserve">
+    <value>Гонорар брокера %</value>
+  </data>
+  <data name="TipSalesTaxPct" xml:space="preserve">
+    <value>Вычитается из всей прибыли здесь: его платит любая продажа на рынке. Если поле пустое, берётся ставка, которую вы обычно платите по данным кошелька, или 7,5, если данных нет.</value>
+  </data>
+  <data name="TipBrokerFeePct" xml:space="preserve">
+    <value>Вычитается из прибыли, когда вы выставляете ордер на продажу; при продаже по ордеру на покупку не платится. Сооружения игроков устанавливают свой. Если поле пустое, берётся ставка, которую вы обычно платите по данным кошелька, или 3, если данных нет.</value>
+  </data>
+  <data name="ErrSalesTaxPct" xml:space="preserve">
+    <value>Введите налог с продаж от 0 до 100 процентов (или оставьте пустым, чтобы взять ставку из кошелька).</value>
+  </data>
+  <data name="ErrBrokerFeePct" xml:space="preserve">
+    <value>Введите гонорар брокера от 0 до 100 процентов (или оставьте пустым, чтобы взять ставку из кошелька).</value>
+  </data>
   <data name="PriceTypeBuy" xml:space="preserve">
     <value>Покупка</value>
   </data>
@@ -192,6 +210,9 @@
   </data>
   <data name="AlarmActionDialog" xml:space="preserve">
     <value>Окно</value>
+  </data>
+  <data name="AlarmActionSend" xml:space="preserve">
+    <value>Отправить в Slack, Discord или ntfy</value>
   </data>
   <data name="PagerNoResults" xml:space="preserve">
     <value>Нет результатов</value>
@@ -378,5 +399,197 @@
   </data>
   <data name="AlarmActionEveChat" xml:space="preserve">
     <value>Канал EVEChat</value>
+  </data>
+  <data name="Cut" xml:space="preserve">
+    <value>Вырезать</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Вставить</value>
+  </data>
+  <data name="ScrollHere" xml:space="preserve">
+    <value>Прокрутить сюда</value>
+  </data>
+  <data name="ScrollTop" xml:space="preserve">
+    <value>В начало</value>
+  </data>
+  <data name="ScrollBottom" xml:space="preserve">
+    <value>В конец</value>
+  </data>
+  <data name="ScrollLeftEdge" xml:space="preserve">
+    <value>К левому краю</value>
+  </data>
+  <data name="ScrollRightEdge" xml:space="preserve">
+    <value>К правому краю</value>
+  </data>
+  <data name="ScrollPageUp" xml:space="preserve">
+    <value>На страницу вверх</value>
+  </data>
+  <data name="ScrollPageDown" xml:space="preserve">
+    <value>На страницу вниз</value>
+  </data>
+  <data name="ScrollPageLeft" xml:space="preserve">
+    <value>На страницу влево</value>
+  </data>
+  <data name="ScrollPageRight" xml:space="preserve">
+    <value>На страницу вправо</value>
+  </data>
+  <data name="ScrollUp" xml:space="preserve">
+    <value>Прокрутить вверх</value>
+  </data>
+  <data name="ScrollDown" xml:space="preserve">
+    <value>Прокрутить вниз</value>
+  </data>
+  <data name="ScrollLeft" xml:space="preserve">
+    <value>Прокрутить влево</value>
+  </data>
+  <data name="ScrollRight" xml:space="preserve">
+    <value>Прокрутить вправо</value>
+  </data>
+  <data name="HintDate" xml:space="preserve">
+    <value>гггг-мм-дд</value>
+  </data>
+  <data name="HintDateTime" xml:space="preserve">
+    <value>гггг-мм-дд чч:мм</value>
+  </data>
+  <data name="CouldNotLoad" xml:space="preserve">
+    <value>Не удалось загрузить</value>
+  </data>
+  <data name="CouldNotAdd" xml:space="preserve">
+    <value>Не удалось добавить</value>
+  </data>
+  <data name="CouldNotSave" xml:space="preserve">
+    <value>Не удалось сохранить</value>
+  </data>
+  <data name="CouldNotDelete" xml:space="preserve">
+    <value>Не удалось удалить</value>
+  </data>
+  <data name="CouldNotPaste" xml:space="preserve">
+    <value>Не удалось вставить</value>
+  </data>
+  <data name="EsiNotAvailable" xml:space="preserve">
+    <value>ESI недоступен.</value>
+  </data>
+  <data name="EsiPaused" xml:space="preserve">
+    <value>ESI сейчас приостановлен; повторите попытку чуть позже.</value>
+  </data>
+  <data name="NetNotConnected" xml:space="preserve">
+    <value>Нет подключения.</value>
+  </data>
+  <data name="NetClosed" xml:space="preserve">
+    <value>Сервер закрыл соединение.</value>
+  </data>
+  <data name="NetNoAnswer" xml:space="preserve">
+    <value>Сервер не ответил вовремя.</value>
+  </data>
+  <data name="NetBadCertificate" xml:space="preserve">
+    <value>Сертификат сервера не является доверенным.</value>
+  </data>
+  <data name="NetStoppedTaking" xml:space="preserve">
+    <value>Сервер перестал принимать данные.</value>
+  </data>
+  <data name="NetNoBackground" xml:space="preserve">
+    <value>Фоновые процессы нигде не запущены, поэтому это не выполнено.</value>
+  </data>
+  <data name="NetBackgroundSilent" xml:space="preserve">
+    <value>Фоновый процесс не ответил, возможно, это не выполнено.</value>
+  </data>
+  <data name="NetUnknownCommand" xml:space="preserve">
+    <value>Выполнить {0} некому.</value>
+  </data>
+  <data name="SavedPasswordUnreadable" xml:space="preserve">
+    <value>Сохранённый пароль не удаётся открыть: так бывает после смены пароля базы данных. Введите его снова.</value>
+  </data>
+  <data name="NoPasswordSaved" xml:space="preserve">
+    <value>Пароль не сохранён.</value>
+  </data>
+  <data name="LoginTimedOut" xml:space="preserve">
+    <value>Вход отменён, или время ожидания истекло.</value>
+  </data>
+  <data name="LoginBadAnswer" xml:space="preserve">
+    <value>Ответ страницы входа не относится к этому входу. Попробуйте ещё раз.</value>
+  </data>
+  <data name="NoDatabasePassword" xml:space="preserve">
+    <value>Этот вход нельзя сохранить: у базы данных нет пароля, которым его можно защитить.</value>
+  </data>
+  <data name="CouldNotCheck" xml:space="preserve">
+    <value>Не удалось проверить: {0}</value>
+  </data>
+  <data name="KeyNumpad" xml:space="preserve">
+    <value>Цифр. блок {0}</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Пробел</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>Стрелка влево</value>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>Стрелка вверх</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>Стрелка вправо</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>Стрелка вниз</value>
+  </data>
+  <data name="KeyLeftOf" xml:space="preserve">
+    <value>Левый {0}</value>
+  </data>
+  <data name="KeyRightOf" xml:space="preserve">
+    <value>Правый {0}</value>
+  </data>
+  <data name="KeyMouseMiddle" xml:space="preserve">
+    <value>Средняя кнопка мыши</value>
+  </data>
+  <data name="KeyMouseBack" xml:space="preserve">
+    <value>Кнопка мыши «Назад»</value>
+  </data>
+  <data name="KeyMouseForward" xml:space="preserve">
+    <value>Кнопка мыши «Вперёд»</value>
+  </data>
+  <data name="EsiOffline" xml:space="preserve">
+    <value>Tranquility не в сети; запросы к ESI приостановлены.</value>
+  </data>
+  <data name="EsiErrorLimit" xml:space="preserve">
+    <value>Достигнут предел ошибок ESI; запросы приостановлены на {0} с.</value>
+  </data>
+  <data name="EsiErrorLimitReset" xml:space="preserve">
+    <value>Достигнут предел ошибок ESI; запросы приостановлены до его сброса.</value>
+  </data>
+  <data name="EsiRouteLimited" xml:space="preserve">
+    <value>ESI только что ограничил этот запрос; он не отправлен. Повторите через {0} с.</value>
+  </data>
+  <data name="EsiTokenRefused" xml:space="preserve">
+    <value>SSO отклонил токен ({0}); авторизуйте этого владельца заново.</value>
+  </data>
+  <data name="EsiNoTokenCorporation" xml:space="preserve">
+    <value>Для корпорации {0} нет сохранённого токена.</value>
+  </data>
+  <data name="EsiNoTokenCharacter" xml:space="preserve">
+    <value>Для персонажа {0} нет сохранённого токена.</value>
+  </data>
+  <data name="SsoRefreshFailed" xml:space="preserve">
+    <value>Не удалось обновить токен SSO: HTTP {0}</value>
+  </data>
+  <data name="SsoTokenUnreadable" xml:space="preserve">
+    <value>Не удалось прочитать ответ службы входа EVE.</value>
+  </data>
+  <data name="BackgroundStopping" xml:space="preserve">
+    <value>Фоновый процесс останавливается.</value>
+  </data>
+  <data name="AppPathUnknown" xml:space="preserve">
+    <value>Не удалось определить путь к этому приложению.</value>
+  </data>
+  <data name="LoginsUnreadable" xml:space="preserve">
+    <value>Не удалось прочитать сохранённые данные входа из {0}.</value>
+  </data>
+  <data name="NothingToPost" xml:space="preserve">
+    <value>Нечего публиковать.</value>
+  </data>
+  <data name="BackupUnreadable" xml:space="preserve">
+    <value>Сама резервная копия не читается: {0}</value>
   </data>
 </root>

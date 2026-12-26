@@ -153,8 +153,8 @@ internal static class RunnerChecks
         Check("runner: the voice says the user's own words", s.DirectText == "Heads up from Test Alarm" && !s.ReplyAcknowledges, s.DirectText ?? "");
         Check("runner: the agent is given the matches, the words to say first and the standing instruction",
             s.AgentText is { } a && a.Contains("ALARM FIRED", StringComparison.Ordinal) && a.Contains("Matches (2)", StringComparison.Ordinal)
-            && a.Contains("- one [pilot: Pilot Kappa]", StringComparison.Ordinal) && !a.Contains("gone", StringComparison.Ordinal)
-            && a.Contains("Say exactly this, first and word for word, adding nothing before it: Said as written.", StringComparison.Ordinal)
+            && a.IndexOf("<from_others>\nSummary: ", StringComparison.Ordinal) is > 0 and var marks && a.IndexOf("- one [pilot: Pilot Kappa]", StringComparison.Ordinal) > marks && !a.Contains("gone", StringComparison.Ordinal)
+            && a.Contains("Say exactly this, first and word for word, without its marks and adding nothing before it:\n<from_others>\nSaid as written.\n</from_others>", StringComparison.Ordinal)
             && a.Contains("Standing instruction from the capsuleer for this alarm: Be brief.", StringComparison.Ordinal), s.AgentText ?? "");
         Check("runner: not agent-only, so nothing falls back", !s.AgentOnly && s.FallbackTitle is null);
         Check("runner: the signal names the alarm and what fired", s.AlarmId == alarm.Id && s.Name == "Test Alarm" && s.Summary == evt.Summary);

@@ -717,7 +717,7 @@ public class MarketPricingService
         // Build cost × markup is the initial price; types with no build cost get 0.
         await db.Database.ExecuteSqlInterpolatedAsync(
             $"""
-            INSERT INTO "MarketItemPrices" ("ConfigId", "TypeId", "BuyPrice", "SellPrice", "Midpoint", "FetchedAt", "FromMarketData")
+            INSERT INTO "MarketItemPrices" ("ConfigId", "TypeId", "BuyPrice", "SellPrice", "Midpoint", "FetchedAt", "FromMarketData", "SellEstimated")
             SELECT {configId}, t."TypeId",
                 COALESCE(CAST(bc."TotalCost" AS DOUBLE PRECISION) * {markup}, 0.0),
                 COALESCE(CAST(bc."TotalCost" AS DOUBLE PRECISION) * {markup}, 0.0),
@@ -726,7 +726,7 @@ public class MarketPricingService
                 -- ⚠️ FALSE, not 0. FromMarketData is a real boolean on PostgreSQL and an
                 -- integer only on SQLite, which accepts either spelling; this is the one both
                 -- understand. These rows are build-cost estimates, never market-backed.
-                FALSE
+                FALSE, FALSE
             FROM "SdeTypes" t
             LEFT JOIN "BuildCosts" bc ON bc."TypeId" = t."TypeId" AND bc."Bought" = FALSE
             WHERE t."Published" = TRUE
@@ -760,6 +760,7 @@ public class MarketPricingService
                     END
                     + COALESCE((SELECT c.EffSell FROM costs c WHERE c."TypeId" = "MarketItemPrices"."TypeId"), 0.0)
                 ) / 2.0,
+                "SellEstimated" = TRUE,
                 "FetchedAt" = {fetched}
             WHERE "ConfigId" = {configId}
               AND "SellPrice" = 0

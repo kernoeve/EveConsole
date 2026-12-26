@@ -4,6 +4,7 @@ using System.Net;
 using System.Security.Cryptography.X509Certificates;
 using System.Threading.Channels;
 using EveConsole.Data;
+using EveConsole.Localization;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -611,8 +612,8 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
     /// <summary>To someone by what their conversation is filed under. ⚠️ They have to be connected: a server holds nothing for later.</summary>
     public Task SendDirectAsync(int serverId, string peerKey, string message, CancellationToken ct = default)
     {
-        if (SessionOf(serverId) is not { } session) throw new MumbleException(MumbleFailure.Network, "Not connected.");
-        var person = PersonOf(serverId, peerKey) ?? throw new MumbleException(MumbleFailure.Network, "They are not connected.");
+        if (SessionOf(serverId) is not { } session) throw new MumbleException(MumbleFailure.Network, CommonText.NetNotConnected);
+        var person = PersonOf(serverId, peerKey) ?? throw new MumbleException(MumbleFailure.Network, MumbleText.ErrTheyAreGone);
         return SendPrivateTextAsync(session, person, message, ct);
     }
 
@@ -722,14 +723,14 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         // ⚠️ Saved but not readable right now, as with a locked keychain or a changed database password, is not the same
         // as never saved. Making a new one would throw away the registered name for good, so this waits and tries again.
         if (saved is null && AppConfig.HasServicePassword(reference))
-            throw new MumbleException(MumbleFailure.Network, "This server's saved identity cannot be opened. If the database password changed, put the old one back, or remove this server and add it again to start with a new identity.");
+            throw new MumbleException(MumbleFailure.Network, MumbleText.ErrIdentityLocked);
 
         if (saved is not null)
         {
             try { return MumbleClient.LoadIdentity(Convert.FromBase64String(saved)); }
             catch (System.Security.Cryptography.CryptographicException e)
             {
-                throw new MumbleException(MumbleFailure.Network, "This server's saved identity cannot be opened right now.", e);
+                throw new MumbleException(MumbleFailure.Network, MumbleText.ErrIdentityUnreadable, e);
             }
             catch (FormatException) { /* not a certificate at all, so nothing is lost by making one */ }
         }
@@ -932,7 +933,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
         await client.RunAsync(ct);
 
         if (!ct.IsCancellationRequested)
-            throw new MumbleException(MumbleFailure.Network, "The connection ended.");
+            throw new MumbleException(MumbleFailure.Network, MumbleText.ErrEnded);
     }
 
     /// <summary>Tells the server any saved target that has changed, whether in Settings or by things moving on the server.</summary>
@@ -1184,7 +1185,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
     /// <summary>To a channel, by default the one this client is in, and if asked the ones under it too.</summary>
     public async Task SendTextAsync(MumbleSession session, string message, uint? channel = null, bool andSubchannels = false, CancellationToken ct = default)
     {
-        if (session.Client is not { Me: { } me } client) throw new MumbleException(MumbleFailure.Network, "Not connected.");
+        if (session.Client is not { Me: { } me } client) throw new MumbleException(MumbleFailure.Network, CommonText.NetNotConnected);
 
         var target = channel ?? me.ChannelId;
         var html = WebUtility.HtmlEncode(message).Replace("\n", "<br>", StringComparison.Ordinal);
@@ -1198,7 +1199,7 @@ public sealed class MumbleService(IDbContextFactory<AppDbContext> dbFactory, App
     /// <summary>To one person, wherever on the server they are.</summary>
     public async Task SendPrivateTextAsync(MumbleSession session, MumbleUser to, string message, CancellationToken ct = default)
     {
-        if (session.Client is not { Me: { } me } client) throw new MumbleException(MumbleFailure.Network, "Not connected.");
+        if (session.Client is not { Me: { } me } client) throw new MumbleException(MumbleFailure.Network, CommonText.NetNotConnected);
 
         await client.SendTextToUserAsync(to.Session, WebUtility.HtmlEncode(message).Replace("\n", "<br>", StringComparison.Ordinal), ct);
 

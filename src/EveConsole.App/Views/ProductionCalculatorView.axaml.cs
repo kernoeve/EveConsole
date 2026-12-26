@@ -1,10 +1,12 @@
 using System.Text;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
 using EveConsole.Models;
+using EveConsole.Services;
 using EveConsole.ViewModels;
 using EveConsole.Localization;
 
@@ -15,6 +17,51 @@ public partial class ProductionCalculatorView : UserControl
     public ProductionCalculatorView()
     {
         InitializeComponent();
+        DataContextChanged += (_, _) =>
+        {
+            if (DataContext is ProductionCalculatorViewModel vm)
+                vm.Saved.Confirm = (title, message) => OnUi.InvokeAsync(async () => TopLevel.GetTopLevel(this) is Window owner
+                    && await new ConfirmDialog(message, title: title).ShowDialog<bool>(owner));
+        };
+    }
+
+    // ── Saved plans, choices and prices ──────────────────────────────────
+
+    private void OnSavedPlansOpened(object? sender, EventArgs e)  => _ = (DataContext as ProductionCalculatorViewModel)?.Saved.RefreshAsync();
+    private void OnCompareListOpened(object? sender, EventArgs e) => _ = (DataContext as ProductionCalculatorViewModel)?.Compare.RefreshAsync();
+
+    /// <summary>The small window a row's button opened, to close once something is picked in it.</summary>
+    private FlyoutBase? _picking;
+
+    private void OnDecryptorsClick(object? sender, RoutedEventArgs e)
+    {
+        if (sender is not Button { DataContext: PlanComponentRow row } button) return;
+        _picking = button.Flyout;
+        _ = row.CompareDecryptorsAsync();
+    }
+
+    private void OnUseDecryptor(object? sender, RoutedEventArgs e)
+    {
+        ((sender as Control)?.DataContext as PlanDecryptorRow)?.Use();
+        _picking?.Hide();
+    }
+
+    private void OnFollowDecryptor(object? sender, RoutedEventArgs e)
+    {
+        ((sender as Control)?.DataContext as PlanComponentRow)?.ChooseDecryptor(null);
+        _picking?.Hide();
+    }
+
+    private void OnPriceFromClick(object? sender, RoutedEventArgs e) => _picking = (sender as Button)?.Flyout;
+
+    private void OnUsePaid(object? sender, RoutedEventArgs e)    => SetPaid(sender, forget: false);
+    private void OnForgetPaid(object? sender, RoutedEventArgs e) => SetPaid(sender, forget: true);
+
+    private void SetPaid(object? sender, bool forget)
+    {
+        if (DataContext is ProductionCalculatorViewModel vm && (sender as Control)?.DataContext is PlanRawMaterial row)
+            vm.ChoosePaid(row.TypeId, forget ? null : row.PaidEntry);
+        _picking?.Hide();
     }
 
     // ── DataGrid double-click → Item Browser ─────────────────────────────
@@ -192,6 +239,7 @@ public partial class ProductionCalculatorView : UserControl
             case PlanIntermediate r: r.OpenItem(); break;
             case PlanFinalProduct r: r.OpenItem(); break;
             case PlanLeftoverItem r: r.OpenItem(); break;
+            case PlanComponentRow r: r.OpenItem(); break;
         }
     }
 

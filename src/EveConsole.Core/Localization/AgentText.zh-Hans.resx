@@ -157,4 +157,70 @@
   <data name="MetaModelChange" xml:space="preserve">
     <value>模型切换</value>
   </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>需要您的确认</value>
+  </data>
+  <data name="ConfirmAlarmSends" xml:space="preserve">
+    <value>{0} 想要设置一个会向本应用之外发送内容的警报</value>
+  </data>
+  <data name="ConfirmAlarmInstructed" xml:space="preserve">
+    <value>{0} 想要设置一个带有指令的警报，每次触发时都会遵循该指令</value>
+  </data>
+  <data name="ConfirmGuidance" xml:space="preserve">
+    <value>{0} 想要更改其长期指令</value>
+  </data>
+  <data name="ConfirmAlarmName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="ConfirmAlarmWatches" xml:space="preserve">
+    <value>监视内容</value>
+  </data>
+  <data name="ConfirmAlarmSendsTo" xml:space="preserve">
+    <value>发送至</value>
+  </data>
+  <data name="ConfirmAlarmText" xml:space="preserve">
+    <value>发送的文字</value>
+  </data>
+  <data name="ConfirmAlarmOwnText" xml:space="preserve">
+    <value>警报发现的内容，使用其默认文字</value>
+  </data>
+  <data name="ConfirmInstruction" xml:space="preserve">
+    <value>指令</value>
+  </data>
+  <data name="ConfirmAlarmNote" xml:space="preserve">
+    <value>它会一直运行且不再询问，直到您在“警报”工具中将其关闭。</value>
+  </data>
+  <data name="ConfirmAlarmSendsNote" xml:space="preserve">
+    <value>它会一直运行且不再询问，直到您在“警报”工具中将其关闭。发送的内容可能包含其他玩家所写的文字。</value>
+  </data>
+  <data name="ConfirmGuidanceAdds" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="ConfirmGuidanceRemoves" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="ConfirmGuidanceNote" xml:space="preserve">
+    <value>它们适用于每次对话。您可以在 设置 → AI 助手 → 个性化 中编辑。</value>
+  </data>
+  <data name="ConfirmAllow" xml:space="preserve">
+    <value>允许</value>
+  </data>
+  <data name="ConfirmDeny" xml:space="preserve">
+    <value>不允许</value>
+  </data>
+  <data name="StatusWaitingForYou" xml:space="preserve">
+    <value>等待您的确认…</value>
+  </data>
+  <data name="TurnFailed" xml:space="preserve">
+    <value>未能完成：{0}</value>
+  </data>
+  <data name="TurnEmpty" xml:space="preserve">
+    <value>已结束，但没有给出回答。建议再问一次；详细信息见“设置 → 错误日志”。</value>
+  </data>
+  <data name="ModelNotSetUp" xml:space="preserve">
+    <value>{0} 尚未设置：需要在“设置 → {1}”中填写其密钥或服务器地址。</value>
+  </data>
+  <data name="ServiceAnswered" xml:space="preserve">
+    <value>{0} 返回 {1}：{2}</value>
+  </data>
 </root>

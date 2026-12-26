@@ -1822,4 +1822,49 @@
   <data name="JabberPresent" xml:space="preserve">
     <value>Присутствуют: {0}</value>
   </data>
+  <data name="EsiPollNotStarted" xml:space="preserve">
+    <value>Опрос: не запущен</value>
+  </data>
+  <data name="EsiPollStopped" xml:space="preserve">
+    <value>Опрос: остановлен</value>
+  </data>
+  <data name="EsiPollRunning" xml:space="preserve">
+    <value>Опрос: выполняется</value>
+  </data>
+  <data name="EsiPollOffline" xml:space="preserve">
+    <value>Опрос: приостановлен — Tranquility не в сети</value>
+  </data>
+  <data name="EsiPollError" xml:space="preserve">
+    <value>Опрос: ошибка — {0}</value>
+  </data>
+  <data name="EsiPollResolvingPublicOne" xml:space="preserve">
+    <value>Опрос: определяется {0} публичная структура…</value>
+  </data>
+  <data name="EsiPollResolvingPublicFew" xml:space="preserve">
+    <value>Опрос: определяются {0} публичные структуры…</value>
+  </data>
+  <data name="EsiPollResolvingPublicOther" xml:space="preserve">
+    <value>Опрос: определяется {0} публичных структур…</value>
+  </data>
+  <data name="EsiPollResolvingOne" xml:space="preserve">
+    <value>Опрос: определяется {0} структура…</value>
+  </data>
+  <data name="EsiPollResolvingFew" xml:space="preserve">
+    <value>Опрос: определяются {0} структуры…</value>
+  </data>
+  <data name="EsiPollResolvingOther" xml:space="preserve">
+    <value>Опрос: определяется {0} структур…</value>
+  </data>
+  <data name="EsiPollResolvingNames" xml:space="preserve">
+    <value>Определяются названия структур…</value>
+  </data>
+  <data name="EsiPollNoStructures" xml:space="preserve">
+    <value>Опрос: в имуществе нет ID структур</value>
+  </data>
+  <data name="EsiPollResolved" xml:space="preserve">
+    <value>Опрос: названия структур определены (ID: {0})</value>
+  </data>
+  <data name="EsiPollResolveFailed" xml:space="preserve">
+    <value>Опрос: не удалось определить названия структур</value>
+  </data>
 </root>

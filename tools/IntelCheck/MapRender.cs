@@ -190,7 +190,7 @@ namespace EveConsole.Tools.IntelCheck
             }
         }
 
-        /// <summary>Everything the map draws from intel besides the marks, every layer switched on: the camped
+        /// <summary>Everything else the map draws, every layer switched on: the camped
         /// gates, both kinds of arrow, and an alert zone of QZ-X77 and its neighbours (what an alarm 1 jump
         /// round the character there would watch).</summary>
         private static void Dress(MapCanvas canvas, LiveMapSnapshot live, MapGraph graph)
@@ -198,6 +198,16 @@ namespace EveConsole.Tools.IntelCheck
             canvas.CampedGates = MapToolViewModel.BuildCamps(live, graph);
             canvas.IntelArrows = MapToolViewModel.BuildArrows(live, graph);
             canvas.AlertZone   = new HashSet<int> { MapScene.S1, MapScene.S2, MapScene.S3 };
+
+            // The marks on one system each, then all of them on one, where they must not cover each other.
+            const int all = MapScene.S4;
+            canvas.Holes     = new Dictionary<int, MapHoleMark> { [MapScene.S9] = new("Θ", "", ""), [all] = new("ΘT", "", "") };
+            canvas.Storms    = new Dictionary<int, MapHoleMark> { [MapScene.S10] = new("⚡", "", ""), [all] = new("⚡", "", "") };
+            canvas.Campaigns = new Dictionary<int, MapCampaignMark> { [MapScene.S11] = new("", "", true), [all] = new("", "", false) };
+            canvas.Skyhooks  = new Dictionary<int, MapSkyhookMark>
+            {
+                [MapScene.S12] = new("", "", 1, true), [MapScene.S6] = new("", "", 1, false), [MapScene.S5] = new("", "", 2, false), [all] = new("", "", 3, true),
+            };
         }
     }
 }

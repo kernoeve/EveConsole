@@ -137,16 +137,4 @@ public static class PiHauls
         }
         return capacity > 0 && used / capacity >= CollectAtFill;
     }
-
-    /// <summary>
-    /// What to bring so the colony has <paramref name="days"/> days of each input it is brought:
-    /// a day's use at full rate times the days, less what is already on hand (estimated). Types
-    /// already covered for that long are left out.
-    /// </summary>
-    public static List<(int TypeId, long Quantity)> InputToBring(PiColonyForecast f, int days)
-        => f.Inputs
-            .Select(i => (i.TypeId, Quantity: Math.Max(0, (long)Math.Ceiling(i.PerDay * days) - i.OnHandAt)))
-            .Where(i => i.Quantity > 0)
-            .OrderBy(i => i.TypeId)
-            .ToList();
 }

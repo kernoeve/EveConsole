@@ -1386,4 +1386,8 @@ Replace '{1}' with '{0}'?</value>
     <value>You have {0} unread direct message.</value>
     <comment>An alert on the Overview. {0} = how many.</comment>
   </data>
+  <data name="NewsNoTitle" xml:space="preserve">
+    <value>(no title)</value>
+    <comment>Overview, news list: an entry that came without a title.</comment>
+  </data>
 </root>

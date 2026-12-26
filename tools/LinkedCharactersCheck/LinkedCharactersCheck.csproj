@@ -14,4 +14,9 @@
     <ProjectReference Include="..\..\src\EveConsole.App\EveConsole.App.csproj" />
   </ItemGroup>
 
+  <!-- A database as one from before the migrations: written once, for both checks that upgrade one. -->
+  <ItemGroup>
+    <Compile Include="..\IntelCheck\OldDatabase.cs" Link="OldDatabase.cs" />
+  </ItemGroup>
+
 </Project>

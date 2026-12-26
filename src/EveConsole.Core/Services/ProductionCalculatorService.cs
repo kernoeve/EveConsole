@@ -386,6 +386,11 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
     /// rather than at the market. Items we have not bought in the period keep the market price, and
     /// a price pinned in the overrides still wins over both.
     /// </param>
+    /// <param name="choices">What the plan decides item by item (see <see cref="PlanChoices"/>); null follows the settings throughout.</param>
+    /// <param name="asParts">
+    /// The items asked for are costed as the components of another plan they are: a blueprint copy only where one is needed, not the
+    /// final product's that <paramref name="includeBpcCost"/> adds.
+    /// </param>
     public ProductionPlan Calculate(
         List<ProductionQueueEntry> requests,
         ProductionContext ctx,
@@ -393,7 +398,9 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
         IReadOnlyDictionary<int, int>? meOverrides = null,
         bool bpcFollowsToggle = false,
         bool inventionCost = false,
-        bool acquisitionCost = false)
+        bool acquisitionCost = false,
+        PlanChoices? choices = null,
+        bool asParts = false)
     {
         // Bound back to the names the body below already uses, so the planning logic is the same
         // code it was when it and the loading lived in one method.
@@ -500,12 +507,19 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
             if (o.ContractValue.HasValue) bpcPerRunChanges[o.TypeId] = [(0, o.ContractValue.Value)];
             // Pin a sub-component's build cost as a fixed-value leaf. Skip requested final products —
             // their build cost is computed from the tree, and unitCosts drives their market value read.
-            if (o.BuildCost.HasValue && !boughtSet.Contains(o.TypeId) && !requestedIds.Contains(o.TypeId))
+            // Nor one the plan itself decides: it is built for real, or bought at what it costs to buy.
+            if (o.BuildCost.HasValue && !boughtSet.Contains(o.TypeId) && !requestedIds.Contains(o.TypeId)
+                && choices?.Build.ContainsKey(o.TypeId) != true)
             {
                 unitCostChanges[o.TypeId] = o.BuildCost.Value;   // PriceOf → pinned build cost (a consumed leaf)
                 pinnedBuild.Add(o.TypeId);
             }
         }
+
+        // Bought rather than built: the plan's own choice, else the build costs' or a pinned cost.
+        bool Buys(int typeId) =>
+            choices is not null && choices.Build.TryGetValue(typeId, out var build) ? !build
+            : boughtSet.Contains(typeId) || pinnedBuild.Contains(typeId);
 
         // Returns the market price for a type, falling back to build cost × markup when no
         // market order exists for it. Returns 0 only when both market and build cost are absent.
@@ -519,13 +533,15 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
 
         // What a bought input costs at the build site: its price, and hauling where a rate is set.
         // ⚠️ A pinned build cost is the user's figure for the item, hauling and all, so it stays.
-        decimal InputPriceOf(int typeId) =>
-            pinnedBuild.Contains(typeId) ? PriceOf(typeId) : ctx.Delivered(typeId, PriceOf(typeId));
+        // So does what the plan itself says: a price typed in is what was paid, and a locked one was this one.
+        decimal InputPriceOf(int typeId) => choices?.InputPrice(typeId) ?? TodaysPriceOf(typeId);
+        decimal TodaysPriceOf(int typeId) => pinnedBuild.Contains(typeId) ? PriceOf(typeId) : ctx.Delivered(typeId, PriceOf(typeId));
 
         // What a finished product fetches: always the market's figure. ⚠️ Not PriceOf, which with
         // acquisition cost on would value a product we happen to have bought at what we paid.
         decimal MarketPriceOf(int typeId)
         {
+            if (choices?.Locked is { } locked && locked.TryGetValue(typeId, out var was) && was.Out > 0) return was.Out;
             if ((unitCostChanges.TryGetValue(typeId, out var p) || ctx.UnitCosts.TryGetValue(typeId, out p)) && p > 0)
                 return p;
             if (buildCostLookup.TryGetValue(typeId, out var bc) && bc > 0)
@@ -541,7 +557,7 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
         {
             if (overrides.TryGetValue(bpTypeId, out var o) && o.ContractValue.HasValue) return null;
             if (!inventedCopies.TryGetValue(bpTypeId, out var c))
-                inventedCopies[bpTypeId] = c = ScienceCost.Invention(ctx, bpTypeId, InputPriceOf);
+                inventedCopies[bpTypeId] = c = ScienceCost.Invention(ctx, bpTypeId, InputPriceOf, ChosenDecryptor(ctx, bpTypeId, choices));
             return c;
         }
 
@@ -743,7 +759,7 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
             // Cheaper to buy than build (per the build-cost calc), or pinned to a fixed build cost by
             // a price override → treat as a raw material with no job. The final product is always
             // built. Keeps this calc consistent with build costs.
-            if (!isFinal && (boughtSet.Contains(typeId) || pinnedBuild.Contains(typeId)))
+            if (!isFinal && Buys(typeId))
             {
                 rawPool[typeId] = rawPool.GetValueOrDefault(typeId, 0) + qty;
                 return;
@@ -817,6 +833,9 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
                                 ? ov
                                 : (isFinal && !isReaction && finalMeLevels.TryGetValue(typeId, out var ml))
                                 ? ml
+                                // A blueprint invented with a decryptor the plan chose comes out at that one's ME.
+                                : !isReaction && ChosenDecryptor(ctx, bpProd.TypeId, choices) is { } decryptor
+                                ? InventionService.BaseInventedMe + decryptor.MeModifier
                                 : IndustryMe.DefaultMe(isReaction, !isReaction && !BlueprintIsBpoSourced(bpProd.TypeId),
                                       t2TypeIds.Contains(typeId), titanKeepstarIds.Contains(typeId));
             var    structure  = StructureFor(catKey, typeId);
@@ -911,9 +930,7 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
                         BaseQtyPerRun  = basePerRun,
                         EffQtyPerRun   = (int)Math.Ceiling(perRunAdj),
                         TotalQty       = totalQty,
-                        IsBought       = !blueprintByProduct.ContainsKey(mat.MaterialTypeId)
-                                          || boughtSet.Contains(mat.MaterialTypeId)
-                                          || pinnedBuild.Contains(mat.MaterialTypeId),
+                        IsBought       = !blueprintByProduct.ContainsKey(mat.MaterialTypeId) || Buys(mat.MaterialTypeId),
                         FormulaDisplay = string.Format(IndustryText.FormulaMaterial, basePerRun, meFactor, runs, perRunAdj, totalQty),
                     });
                     ExpandItem(mat.MaterialTypeId, totalQty, false);
@@ -943,7 +960,7 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
                 // to see the build without the copies. Everywhere else — the stored build cost,
                 // the worklist — a BPC-only item always pays for its copy, as it must in fact.
                 bool wantsBpc = bpcFollowsToggle
-                    ? alwaysBpc || (!isReaction && includeBpcCost && (copyCosts || isFinal))
+                    ? alwaysBpc || (!isReaction && includeBpcCost && (copyCosts || (isFinal && !asParts)))
                     : copyCosts || alwaysBpc || (!isReaction && isFinal && includeBpcCost);
                 if (copyCosts && !wantsBpc)
                 {
@@ -955,7 +972,7 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
                 {
                     // Overlay the BPC's PER-RUN price (at this item's ME) into the price table so both
                     // the raw-material total and the job-material line value it identically.
-                    var bpcPerRunPrice = inventedCopy?.PerRun ?? BpcPerRunAt(bpProd.TypeId, meLevel);
+                    var bpcPerRunPrice = inventedCopy?.PerRun ?? choices?.InputPrice(bpProd.TypeId) ?? BpcPerRunAt(bpProd.TypeId, meLevel);
                     unitCostChanges[bpProd.TypeId] = bpcPerRunPrice;
 
                     // ⚠️ Zero is the right fallback — the rest of the plan is worth having,
@@ -1159,6 +1176,13 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
             job.CostIndexSystemId = structure is not null && systemIds.TryGetValue(structure.SystemName, out var ciSys) ? ciSys : 0;
         }
 
+        // Where each bought item's price came from, shown beside it wherever it is used.
+        PriceFrom PriceSourceOf(int typeId) =>
+            choices?.PriceSource(typeId)
+            ?? (acquisitionCost && !unitCostChanges.ContainsKey(typeId) && ctx.AcquisitionCosts.ContainsKey(typeId) ? PriceFrom.OwnPurchases : PriceFrom.Market);
+        foreach (var mat in jobPool.Values.SelectMany(j => j.Materials).Where(m => m.IsBought))
+            mat.PriceFrom = PriceSourceOf(mat.MaterialTypeId);
+
         // ── Build raw materials list ────────────────────────────────────────
         // A blueprint bought here is a copy, by the run: see PrintLabel.
         var printIds = ctx.BpTypeIds.ToHashSet();
@@ -1171,6 +1195,7 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
                 Quantity  = kvp.Value,
                 UnitPrice = InputPriceOf(kvp.Key),
                 TotalCost = kvp.Value * InputPriceOf(kvp.Key),
+                PriceFrom = PriceSourceOf(kvp.Key),
             })
             .OrderByDescending(r => r.TotalCost)
             .ToList();
@@ -1184,7 +1209,8 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
             .Where(j => !j.IsFinalProduct && !j.IsCopying)
             .Select(j =>
             {
-                decimal buildVal = buildCostLookup.TryGetValue(j.OutputTypeId, out var bc) ? bc
+                decimal buildVal = choices?.Locked is { } locked && locked.TryGetValue(j.OutputTypeId, out var was) && was.Left > 0 ? was.Left
+                                   : buildCostLookup.TryGetValue(j.OutputTypeId, out var bc) ? bc
                                    : PriceOf(j.OutputTypeId);
                 return new PlanIntermediate
                 {
@@ -1322,6 +1348,16 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
                            * ctx.TypeVolumes.GetValueOrDefault(j.OutputTypeId, 0.0);
         }
 
+        // The prices the plan was worked out at, for one that can be locked at them.
+        var prices = new Dictionary<int, PlanPrice>();
+        if (choices is not null)
+        {
+            var left = intermediates.ToDictionary(i => i.TypeId, i => i.BuildUnitValue);
+            foreach (var id in jobPool.Values.SelectMany(j => j.Materials.Select(m => m.MaterialTypeId).Append(j.OutputTypeId)).Concat(rawPool.Keys).Distinct())
+                // Not one typed in: that is kept beside these, and the price under it comes back when it is taken away.
+                prices[id] = new PlanPrice(choices.Locked?.GetValueOrDefault(id) is { In: > 0 } was ? was.In : TodaysPriceOf(id), requestedIds.Contains(id) ? MarketPriceOf(id) : 0m, left.GetValueOrDefault(id));
+        }
+
         // ── Totals ─────────────────────────────────────────────────────────
         decimal totalRawMat   = rawMaterials.Sum(r => r.TotalCost);
 
@@ -1350,8 +1386,17 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
             TotalJobCost         = totalJobCost,
             TotalLeftoverValue   = totalLeftover,
             NetCost              = totalRawMat + totalJobCost - totalLeftover,
+            Prices               = prices,
         };
     }
+
+    /// <summary>The decryptor a plan's own choice invents this blueprint with, or null when it makes none and the settings decide.</summary>
+    private static Decryptor? ChosenDecryptor(ProductionContext ctx, int blueprintTypeId, PlanChoices? choices) =>
+        choices is { Decryptors.Count: > 0 }
+        && ctx.InventionRecipes.TryGetValue(blueprintTypeId, out var recipe)
+        && choices.Decryptors.TryGetValue(recipe.ManufacturedTypeId, out var chosen)
+            ? ctx.Decryptors.FirstOrDefault(d => d.TypeId == chosen) ?? Decryptor.None
+            : null;
 
     /// <summary>
     /// The default ME for a product, from a context that already holds everything the rule
@@ -1514,18 +1559,29 @@ public class ProductionCalculatorService(IDbContextFactory<AppDbContext> dbFacto
     /// character and the print, are the same formula.</para>
     /// </summary>
     public async Task ApplyDurationsAsync(ProductionPlan plan, int parkId, CancellationToken ct = default)
+        => ApplyDurations(plan, await new IndustryTimeService(dbFactory).LoadAsync(parkId, ct));
+
+    /// <inheritdoc cref="ApplyDurationsAsync"/>
+    /// <param name="times">
+    /// Instead of all-V skills and the usual pairing: a character's skills, and the TE of the blueprint each job would really use. An
+    /// invented copy has its invention's TE, another the best owned, and one nobody owns keeps the pairing.
+    /// </param>
+    public static void ApplyDurations(ProductionPlan plan, IndustryTimeService.TimeContext time, PlanTimes? times = null)
     {
-        var time = await new EveConsole.Services.Worklist.IndustryTimeService(dbFactory).LoadAsync(parkId, ct);
+        var inventedTe = times is null ? [] : plan.AllJobs.Where(j => j.Invention is not null).ToDictionary(j => j.OutputTypeId, j => j.Invention!.Te);
         foreach (var job in plan.AllJobs)
         {
-            var te  = job.IsReaction ? 0 : Math.Clamp(job.MeLevel * 2, 0, 20);
+            var te  = job.IsReaction ? 0
+                    : inventedTe.TryGetValue(job.BlueprintTypeId, out var invented) ? invented
+                    : times is not null && times.Te.TryGetValue(job.BlueprintTypeId, out var owned) ? owned
+                    : Math.Clamp(job.MeLevel * 2, 0, 20);
             // A science job runs off the T1 blueprint, per attempt or per copy run.
             var per = job.IsScience
                 ? IndustryTimeService.PerScienceUnitSeconds(time, job.BlueprintTypeId,
                       job.IsInvention ? IndustryTimeService.InventionActivity : IndustryTimeService.CopyingActivity,
-                      job.Structure, job.CategoryKey, ScienceCost.SkillsAtFive(null))
+                      job.Structure, job.CategoryKey, times?.Skills ?? ScienceCost.SkillsAtFive(null))
                 : IndustryTimeService.PerRunSeconds(
-                      time, job.BlueprintTypeId, job.IsReaction, te, job.Structure, job.CategoryKey, SkillsAtFive);
+                      time, job.BlueprintTypeId, job.IsReaction, te, job.Structure, job.CategoryKey, times?.Skills ?? SkillsAtFive);
             job.DurationSeconds = per is { } s ? s * job.Runs : null;
         }
 

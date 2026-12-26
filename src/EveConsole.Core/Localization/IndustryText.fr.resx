@@ -136,6 +136,9 @@
   <data name="OppsReportHistoryPriced" xml:space="preserve">
     <value>* Aucun ordre de vente : prix établi sur la moyenne sur 30 jours.</value>
   </data>
+  <data name="OppsReportDoubts" xml:space="preserve">
+    <value>⚠ À vérifier avant de s'y fier : survolez la marque dans Opportunités industrielles pour savoir pourquoi.</value>
+  </data>
   <data name="MetaGroupsLabel" xml:space="preserve">
     <value>Méta-groupes</value>
   </data>
@@ -973,6 +976,225 @@
   <data name="TabJobs" xml:space="preserve">
     <value>Travaux</value>
   </data>
+  <data name="SavedPlanLabel" xml:space="preserve">
+    <value>Plan de production enregistré</value>
+  </data>
+  <data name="SavedPlanNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="SavedPlanUpdate" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="SavedPlanMenu" xml:space="preserve">
+    <value>Enregistrer…</value>
+  </data>
+  <data name="SavedPlanNameHint" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SavedPlanSaveNew" xml:space="preserve">
+    <value>Enregistrer comme nouveau</value>
+  </data>
+  <data name="SavedPlanRename" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="SavedPlanDelete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="SavedPlanNoName" xml:space="preserve">
+    <value>Saisissez d'abord un nom.</value>
+  </data>
+  <data name="SavedPlanNothing" xml:space="preserve">
+    <value>Ajoutez d'abord quelque chose à la file.</value>
+  </data>
+  <data name="SavedPlanNameTaken" xml:space="preserve">
+    <value>Il existe déjà un plan de production nommé « {0} ».</value>
+  </data>
+  <data name="TitleDeleteSavedPlan" xml:space="preserve">
+    <value>Supprimer le plan de production</value>
+  </data>
+  <data name="ConfirmDeleteSavedPlan" xml:space="preserve">
+    <value>Supprimer le plan de production « {0} » ?</value>
+  </data>
+  <data name="TitleOpenSavedPlan" xml:space="preserve">
+    <value>Ouvrir le plan de production</value>
+  </data>
+  <data name="ConfirmOpenSavedPlan" xml:space="preserve">
+    <value>Le contenu de la file n'est pas enregistré. Ouvrir « {0} » à sa place ?</value>
+  </data>
+  <data name="TitleSavedPlanChanged" xml:space="preserve">
+    <value>Le plan de production a changé</value>
+  </data>
+  <data name="ConfirmSavedPlanChanged" xml:space="preserve">
+    <value>« {0} » a été enregistré à nouveau après son ouverture, ici ou sur un autre PC. L'écraser ?</value>
+  </data>
+  <data name="PlanParkGone" xml:space="preserve">
+    <value>Le parc industriel « {0} » n'existe plus. Ce plan de production utilise maintenant {1}.</value>
+  </data>
+  <data name="PlanCantBuild" xml:space="preserve">
+    <value>Ces objets ne peuvent plus être produits et sont laissés de côté : {0}</value>
+  </data>
+  <data name="QueueCantBuild" xml:space="preserve">
+    <value>Ne peut plus être produit</value>
+  </data>
+  <data name="FmtWhenSaved" xml:space="preserve">
+    <value>{0} à l'enregistrement</value>
+  </data>
+  <data name="KpiCashNeeded" xml:space="preserve">
+    <value>ISK encore nécessaires</value>
+  </data>
+  <data name="TipCashNeeded" xml:space="preserve">
+    <value>Ce que coûterait l'achat des seuls matériaux manquants, aux prix de ce plan de production. Les coûts des travaux n'y sont pas. Ce qui compte comme manquant se choisit dans l'onglet des matières premières.</value>
+  </data>
+  <data name="CashUpperBound" xml:space="preserve">
+    <value>Au plus : certains stocks sont inconnus</value>
+  </data>
+  <data name="TimesForLabel" xml:space="preserve">
+    <value>Durées des travaux pour</value>
+  </data>
+  <data name="TimesAllV" xml:space="preserve">
+    <value>Toutes les compétences au niveau V</value>
+  </data>
+  <data name="TipTimesFor" xml:space="preserve">
+    <value>Calcule les durées avec les compétences de ce personnage et la TE du meilleur plan de construction possédé pour chaque travail. Les chances d'invention supposent toujours toutes les compétences au niveau V.</value>
+  </data>
+  <data name="LockPrices" xml:space="preserve">
+    <value>Figer les prix</value>
+  </data>
+  <data name="FmtLockPricesSince" xml:space="preserve">
+    <value>Figer les prix ({0:d})</value>
+  </data>
+  <data name="TipLockPrices" xml:space="preserve">
+    <value>Garde pour ce plan de production les prix actuels des matériaux et des produits. Les coûts des travaux suivent toujours les indices de coût du jour.</value>
+  </data>
+  <data name="TabComponents" xml:space="preserve">
+    <value>Composants</value>
+  </data>
+  <data name="ComponentsNote" xml:space="preserve">
+    <value>Un choix vaut partout où ce plan de production utilise l'objet, et nulle part ailleurs dans l'application.</value>
+  </data>
+  <data name="OwnedMe" xml:space="preserve">
+    <value>ME des plans de construction possédés</value>
+  </data>
+  <data name="TipOwnedMe" xml:space="preserve">
+    <value>Les composants utilisent la ME du meilleur plan de construction possédé. Sans plan, ils gardent la ME habituelle. Une ME saisie ci-dessous passe avant.</value>
+  </data>
+  <data name="ClearChoices" xml:space="preserve">
+    <value>Effacer les choix</value>
+  </data>
+  <data name="TipClearChoices" xml:space="preserve">
+    <value>Remet tous les objets aux paramètres : produire ou acheter, ME, décrypteurs et prix saisis.</value>
+  </data>
+  <data name="ChoicesUnused" xml:space="preserve">
+    <value>Choix conservés pour des objets que ce plan de production n'utilise pas : {0}</value>
+  </data>
+  <data name="ColNow" xml:space="preserve">
+    <value>Actuel</value>
+  </data>
+  <data name="ColChoice" xml:space="preserve">
+    <value>Produire ou acheter</value>
+  </data>
+  <data name="ChoiceFollow" xml:space="preserve">
+    <value>Selon les paramètres</value>
+  </data>
+  <data name="ColBuyOne" xml:space="preserve">
+    <value>Achat unitaire</value>
+  </data>
+  <data name="ColBuildOne" xml:space="preserve">
+    <value>Production unitaire</value>
+  </data>
+  <data name="ColBuildSaves" xml:space="preserve">
+    <value>Produire économise</value>
+  </data>
+  <data name="TipBuildSaves" xml:space="preserve">
+    <value>Pour tout ce dont ce plan de production a besoin. Négatif : acheter revient moins cher.</value>
+  </data>
+  <data name="TipComponentMe" xml:space="preserve">
+    <value>La ME utilisée par ce plan de production. Vide : la ME habituelle, ou celle du plan de construction possédé si la case ci-dessus est cochée.</value>
+  </data>
+  <data name="ColDecryptor" xml:space="preserve">
+    <value>Décrypteur</value>
+  </data>
+  <data name="TipDecryptor" xml:space="preserve">
+    <value>Comparer les décrypteurs pour cet objet et en choisir un</value>
+  </data>
+  <data name="DecryptorsNote" xml:space="preserve">
+    <value>Le plus rentable en premier. Par heure : production, invention et copie de cet objet. Les chances supposent toutes les compétences au niveau V.</value>
+  </data>
+  <data name="ColChance" xml:space="preserve">
+    <value>Chance</value>
+  </data>
+  <data name="ColCopyRuns" xml:space="preserve">
+    <value>Séries</value>
+  </data>
+  <data name="ColProfitEach" xml:space="preserve">
+    <value>Bénéfice unitaire</value>
+  </data>
+  <data name="ColProfitHour" xml:space="preserve">
+    <value>Bénéfice / heure</value>
+  </data>
+  <data name="DecryptorUse" xml:space="preserve">
+    <value>Utiliser</value>
+  </data>
+  <data name="ColPriceFrom" xml:space="preserve">
+    <value>Prix issu de</value>
+  </data>
+  <data name="PriceFromMarket" xml:space="preserve">
+    <value>Marché</value>
+  </data>
+  <data name="PriceFromOwn" xml:space="preserve">
+    <value>Achats personnels</value>
+  </data>
+  <data name="PriceFromTyped" xml:space="preserve">
+    <value>Saisi</value>
+  </data>
+  <data name="PriceFromLocked" xml:space="preserve">
+    <value>Figé</value>
+  </data>
+  <data name="TipPriceFrom" xml:space="preserve">
+    <value>Saisir ce que vous avez payé</value>
+  </data>
+  <data name="PaidLabel" xml:space="preserve">
+    <value>Prix payé à l'unité, dans ce plan de production</value>
+  </data>
+  <data name="PaidUse" xml:space="preserve">
+    <value>Utiliser ce prix</value>
+  </data>
+  <data name="PaidForget" xml:space="preserve">
+    <value>Oublier</value>
+  </data>
+  <data name="ComparePlanWith" xml:space="preserve">
+    <value>Comparer avec</value>
+  </data>
+  <data name="ComparePlanAt" xml:space="preserve">
+    <value>Dans</value>
+  </data>
+  <data name="CompareThisPlan" xml:space="preserve">
+    <value>Ce plan de production</value>
+  </data>
+  <data name="CompareThisBought" xml:space="preserve">
+    <value>Ce plan de production, composants achetés</value>
+  </data>
+  <data name="CompareOwnPark" xml:space="preserve">
+    <value>Son propre parc</value>
+  </data>
+  <data name="CompareColOther" xml:space="preserve">
+    <value>L'autre</value>
+  </data>
+  <data name="CompareColDifference" xml:space="preserve">
+    <value>Différence</value>
+  </data>
+  <data name="ComparePlanHint" xml:space="preserve">
+    <value>Choisissez un plan de production enregistré ou un autre parc, puis comparez.</value>
+  </data>
+  <data name="SavedPlanUnreadable" xml:space="preserve">
+    <value>Ce plan de production a été supprimé ou est illisible.</value>
+  </data>
+  <data name="ComparePlansGo" xml:space="preserve">
+    <value>Comparer</value>
+  </data>
+  <data name="CompareAllJobTime" xml:space="preserve">
+    <value>Durée cumulée des travaux</value>
+  </data>
   <data name="TipPackedVolumeThisJob" xml:space="preserve">
     <value>Volume emballé que consomme ce travail — ce qui doit parvenir à l'installation.</value>
   </data>
@@ -1172,7 +1394,7 @@
     <value>Classe de sécurité déterminée par la sécurité du système lui-même. Effacez ou changez le système pour la choisir à la main.</value>
   </data>
   <data name="FittingNpcUnlinked" xml:space="preserve">
-    <value>Station PNJ — elle n'accepte aucun module d'optimisation. Liez la station pour afficher les services qu'elle propose.</value>
+    <value>Station PNJ — elle n'accepte aucun module d'optimisation. Liez la station pour afficher les services qu'elle propose. Pour une structure de joueurs, choisissez son type ci-dessus.</value>
   </data>
   <data name="FittingNpcLinked" xml:space="preserve">
     <value>Station PNJ — elle n'accepte aucun module d'optimisation, et ses modules de service représentent les services propres à la station.</value>
@@ -1182,6 +1404,33 @@
   </data>
   <data name="FittingByHand" xml:space="preserve">
     <value>Saisi à la main — ce montage est aussi enregistré sur la structure liée.</value>
+  </data>
+  <data name="GapNoSystem" xml:space="preserve">
+    <value>Aucun système solaire connu : les coûts des travaux ne comptent pas l'indice de coût du système.</value>
+  </data>
+  <data name="GapNoServices" xml:space="preserve">
+    <value>Aucun module de service : aucun travail ne pourrait tourner ici. Les plans l'utilisent quand même.</value>
+  </data>
+  <data name="GapStillNpc" xml:space="preserve">
+    <value>Le type est station PNJ, mais cela ressemble à une structure de joueurs. Ses modules d'optimisation et ses bonus ne sont pas comptés.</value>
+  </data>
+  <data name="GapEmptyRigs" xml:space="preserve">
+    <value>Emplacements d'optimisation vides : {0} sur {1}. Ils n'apportent aucun bonus.</value>
+  </data>
+  <data name="GapNotLinked" xml:space="preserve">
+    <value>Aucune installation réelle liée : les travaux en cours ne peuvent pas lui être associés.</value>
+  </data>
+  <data name="GapNoTax" xml:space="preserve">
+    <value>La taxe est de 0 %. Vérifiez que le propriétaire n'en prélève pas.</value>
+  </data>
+  <data name="TipGapMustFix" xml:space="preserve">
+    <value>À corriger : sans cela, les coûts ou les travaux sont faux.</value>
+  </data>
+  <data name="TipGapWorthChecking" xml:space="preserve">
+    <value>À vérifier. Cela peut être voulu.</value>
+  </data>
+  <data name="TipParkHasGap" xml:space="preserve">
+    <value>Il manque quelque chose à une structure de ce parc, ce qui fausse les coûts ou les travaux. Ouvrez le parc pour voir quoi.</value>
   </data>
   <data name="FacilityNotLinked" xml:space="preserve">
     <value>Non liée — pas de contrôle des optimisations pour les travaux ici</value>
@@ -1683,6 +1932,12 @@
   </data>
   <data name="TipUseAcquisitionCost" xml:space="preserve">
     <value>Valorise les matériaux à ce que nos propres achats ont payé par unité sur la période du coût d'acquisition (Paramètres → Marché). Les objets que nous n'avons pas achetés sur cette période gardent le prix du marché. La valeur des produits reste au prix du marché.</value>
+  </data>
+  <data name="CalcFeePct" xml:space="preserve">
+    <value>Frais %</value>
+  </data>
+  <data name="TipCalcSellingPct" xml:space="preserve">
+    <value>Ce que la vente prendra, selon la façon dont vous comptez vendre : déduit du bénéfice et de la marge seulement, jamais un coût. 0 ne déduit rien. S'applique au prochain calcul.</value>
   </data>
   <data name="OwnedIncludeInvented" xml:space="preserve">
     <value>Inclure ce que je peux inventer</value>

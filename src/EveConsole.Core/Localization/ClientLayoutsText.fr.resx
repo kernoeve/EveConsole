@@ -233,6 +233,8 @@
     <value>En creux</value>
   </data>
   <data name="StyleRidge" xml:space="preserve">
+    <value>Arête</value>
+  </data>
   <data name="OutlineTitle" xml:space="preserve"><value>Plan</value></data>
   <data name="StyleCard" xml:space="preserve"><value>Carte</value><comment>A panel's edge: a lighter rounded box, as the Overview's sections are.</comment></data>
   <data name="OutlineCell" xml:space="preserve"><value>ligne {0}, colonne {1}</value></data>
@@ -256,8 +258,6 @@
   <data name="PaddingRight" xml:space="preserve"><value>Droite</value></data>
   <data name="PaddingBottom" xml:space="preserve"><value>Bas</value></data>
   <data name="PaddingNote" xml:space="preserve"><value>Pixels à 100 %, laissés libres à l&apos;intérieur du panneau, ou autour des cellules d&apos;une grille et entre elles. Un bord en relief, en creux ou en arête en laisse 4 de plus, une carte 5, pour que rien n&apos;atteigne ses coins arrondis.</value></data>
-    <value>Arête</value>
-  </data>
   <data name="MenuDockControl" xml:space="preserve">
     <value>Ancrer un contrôle</value>
   </data>
@@ -560,5 +560,14 @@
   </data>
   <data name="PageNameHint" xml:space="preserve">
     <value>Vide : le nom du site</value>
+  </data>
+  <data name="NewBlankLayout" xml:space="preserve">
+    <value>Vide</value>
+  </data>
+  <data name="OpenTemplatesFolder" xml:space="preserve">
+    <value>Ouvrir le dossier des modèles</value>
+  </data>
+  <data name="TipNewLayout" xml:space="preserve">
+    <value>Commencer une nouvelle disposition vide ou à partir d'un modèle. Une disposition exportée dans le dossier des modèles devient un modèle.</value>
   </data>
 </root>

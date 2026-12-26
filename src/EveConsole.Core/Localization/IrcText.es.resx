@@ -712,4 +712,52 @@
   <data name="FileCutOff" xml:space="preserve">
     <value>El alojamiento del servidor dejó de recibir el archivo a mitad. Puede que sea demasiado grande.</value>
   </data>
+  <data name="ErrNeedsTls" xml:space="preserve">
+    <value>Una contraseña solo se envía por una conexión cifrada. Activa el cifrado (TLS) para este servidor.</value>
+  </data>
+  <data name="ErrLoginSlow" xml:space="preserve">
+    <value>El servidor no terminó el inicio de sesión a tiempo.</value>
+  </data>
+  <data name="ErrClosedLoggingIn" xml:space="preserve">
+    <value>El servidor cerró la conexión durante el inicio de sesión.</value>
+  </data>
+  <data name="ErrNoSasl" xml:space="preserve">
+    <value>El servidor no ofrece inicio de sesión con cuenta (SASL). Prueba con NickServ.</value>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>El servidor rechazó el inicio de sesión.</value>
+  </data>
+  <data name="ErrSaslKind" xml:space="preserve">
+    <value>El inicio de sesión con cuenta del servidor no acepta una contraseña de esta forma ({0}).</value>
+  </data>
+  <data name="ErrNickRefused" xml:space="preserve">
+    <value>El servidor no acepta ese apodo: {0}</value>
+  </data>
+  <data name="ErrNicksTaken" xml:space="preserve">
+    <value>Todos los apodos probados están en uso.</value>
+  </data>
+  <data name="ErrPasswordRefused" xml:space="preserve">
+    <value>El servidor rechazó su contraseña.</value>
+  </data>
+  <data name="ErrConnectionRefused" xml:space="preserve">
+    <value>El servidor rechazó esta conexión.</value>
+  </data>
+  <data name="ErrWantsTls" xml:space="preserve">
+    <value>El servidor pide una conexión cifrada.</value>
+  </data>
+  <data name="ErrStoppedAnswering" xml:space="preserve">
+    <value>El servidor dejó de responder.</value>
+  </data>
+  <data name="ErrServerGone" xml:space="preserve">
+    <value>Ese servidor ya no está.</value>
+  </data>
+  <data name="ErrCommandHeldBack" xml:space="preserve">
+    <value>No se envió una de las órdenes de después de conectar: parece una contraseña y la conexión no está cifrada.</value>
+  </data>
+  <data name="KickedBy" xml:space="preserve">
+    <value>Expulsado por {0}</value>
+  </data>
+  <data name="KickedByWhy" xml:space="preserve">
+    <value>Expulsado por {0}: {1}</value>
+  </data>
 </root>

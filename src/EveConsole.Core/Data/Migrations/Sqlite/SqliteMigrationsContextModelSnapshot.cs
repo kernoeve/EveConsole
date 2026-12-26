@@ -235,6 +235,9 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.Property<int>("Repeat")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SendError")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Enabled");
@@ -633,6 +636,9 @@ namespace EveConsole.Data.Migrations.Sqlite
 
                     b.Property<double>("BuildSeconds")
                         .HasColumnType("REAL");
+
+                    b.Property<bool>("Incomplete")
+                        .HasColumnType("INTEGER");
 
                     b.Property<decimal>("JobCost")
                         .HasColumnType("TEXT");
@@ -2539,6 +2545,12 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("MentionId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -5117,6 +5129,9 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.Property<double>("Midpoint")
                         .HasColumnType("REAL");
 
+                    b.Property<bool>("SellEstimated")
+                        .HasColumnType("INTEGER");
+
                     b.Property<double>("SellPrice")
                         .HasColumnType("REAL");
 
@@ -5222,6 +5237,9 @@ namespace EveConsole.Data.Migrations.Sqlite
 
                     b.Property<DateTimeOffset>("Issued")
                         .HasColumnType("TEXT");
+
+                    b.Property<long?>("IssuedByCharacterId")
+                        .HasColumnType("INTEGER");
 
                     b.Property<long>("LocationId")
                         .HasColumnType("INTEGER");
@@ -5641,6 +5659,33 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.HasKey("CorporationId");
 
                     b.ToTable("EsiNpcCorpProfiles", (string)null);
+                });
+
+            modelBuilder.Entity("EveConsole.Models.NtfyTopic", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Server")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("NtfyTopics", (string)null);
                 });
 
             modelBuilder.Entity("EveConsole.Models.OrderLabel", b =>
@@ -6278,6 +6323,34 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.ToTable("SavedBattles", (string)null);
                 });
 
+            modelBuilder.Entity("EveConsole.Models.SavedFilter", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Rows")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Tool")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Tool");
+
+                    b.ToTable("SavedFilters");
+                });
+
             modelBuilder.Entity("EveConsole.Models.SavedFit", b =>
                 {
                     b.Property<long>("Id")
@@ -6307,6 +6380,79 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.HasIndex("ShipTypeId");
 
                     b.ToTable("SavedFits");
+                });
+
+            modelBuilder.Entity("EveConsole.Models.SavedProductionPlan", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("MarketValue")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("NetCost")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SavedProductionPlans");
+                });
+
+            modelBuilder.Entity("EveConsole.Models.SavedRoute", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Jumps")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Preference")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("ReturnsToStart")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ShipSize")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Stops")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("UseBridges")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("UseWormholes")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SavedRoutes");
                 });
 
             modelBuilder.Entity("EveConsole.Models.ScheduledTask", b =>
@@ -8011,11 +8157,62 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.ToTable("ServiceUsage");
                 });
 
+            modelBuilder.Entity("EveConsole.Models.SkillPlan", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("CharacterId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharacterId");
+
+                    b.ToTable("SkillPlans");
+                });
+
+            modelBuilder.Entity("EveConsole.Models.SkillPlanLevel", b =>
+                {
+                    b.Property<long>("PlanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SkillId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("PlanId", "Position");
+
+                    b.ToTable("SkillPlanLevels");
+                });
+
             modelBuilder.Entity("EveConsole.Models.SlackWebhook", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("MentionId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -8842,6 +9039,55 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.HasKey("StructureId");
 
                     b.ToTable("EsiStructureNameFailures", (string)null);
+                });
+
+            modelBuilder.Entity("EveConsole.Models.SystemSignature", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("FirstSeen")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("GoneAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsWormhole")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("LastSeen")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LeadsTo")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SystemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("WormholeType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SystemId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("SystemSignatures");
                 });
 
             modelBuilder.Entity("EveConsole.Models.TrackedOrder", b =>

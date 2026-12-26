@@ -146,6 +146,12 @@ namespace EveConsole.Tools.IntelCheck
             var joined = CharacterRouteStore.Follow(Row(atIndex: -1), S1, Now);
             c.Check("route: and once seen on its first step, that step is theirs",
                 joined is { AtIndex: 0, OnRoute: true, Here: S1, Next: S2 } && Ahead(joined) == "102:1,103:2,104:3,105:4,106:5,107:6", Ahead(joined));
+            // There and back by the same way: which time a system is passed is told by where they were.
+            CharacterRoute Round(int at) { var r = Row(atIndex: at); r.SystemIds = CharacterRouteStore.Encode([S1, S2, S3, S2, S1]); return r; }
+            c.Check("route: a round trip starts at its start", CharacterRouteStore.Follow(Round(-1), S1, Now) is { AtIndex: 0, Arrived: false });
+            c.Check("route: on the way out", CharacterRouteStore.Follow(Round(0), S2, Now) is { AtIndex: 1, Next: S3 });
+            c.Check("route: on the way back", CharacterRouteStore.Follow(Round(2), S2, Now) is { AtIndex: 3, Next: S1 });
+            c.Check("route: a round trip ends at its start", CharacterRouteStore.Follow(Round(3), S1, Now) is { Arrived: true });
             c.Check("route: at the destination it has arrived", CharacterRouteStore.Follow(row, S7, Now) is { Arrived: true });
             c.Check("route: six hours after it was sent it is ignored",
                 CharacterRouteStore.Follow(Row(setAgo: 6 * 60 + 1), S3, Now) is null

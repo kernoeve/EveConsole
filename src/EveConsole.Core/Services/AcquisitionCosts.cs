@@ -50,8 +50,7 @@ public static class AcquisitionCosts
 
     /// <summary>
     /// Each purchase of ore, ice or compressed gas as purchases of what it turns into, at the
-    /// yields the rest of the app assumes (MaterialSubstitutionService: 90.63% refining, 95%
-    /// gas decompression).
+    /// yields the rest of the app works with (<see cref="ReprocessingYields"/>).
     ///
     /// <para>Ore gives several things at once, so the price paid is split between them by what
     /// each share is worth on the market now: an ore whose output is 80% Tritanium by value puts
@@ -86,7 +85,7 @@ public static class AcquisitionCosts
     }
 
     private static async Task<Dictionary<int, Refining>> LoadRefiningAsync(
-        AppDbContext db, HashSet<int> bought, CancellationToken ct)
+        AppDbContext db, HashSet<int> bought, YieldSet yields, CancellationToken ct)
     {
         if (bought.Count == 0) return [];
         var ids = bought.ToList();
@@ -95,7 +94,7 @@ public static class AcquisitionCosts
             .Where(t => ids.Contains(t.TypeId)
                      && (t.GroupId == CompressedGasGroup
                          || db.SdeGroups.Any(g => g.GroupId == t.GroupId && g.CategoryId == AsteroidCategory)))
-            .Select(t => new { t.TypeId, t.GroupId, t.PortionSize })
+            .Select(t => new { t.TypeId, t.GroupId, t.PortionSize, CategoryId = db.SdeGroups.Where(g => g.GroupId == t.GroupId).Select(g => g.CategoryId).FirstOrDefault() })
             .ToListAsync(ct);
         if (sources.Count == 0) return [];
 
@@ -111,10 +110,7 @@ public static class AcquisitionCosts
         foreach (var s in sources)
         {
             if (!materials.TryGetValue(s.TypeId, out var outs)) continue;
-            var yieldRate = s.GroupId == CompressedGasGroup
-                ? MaterialSubstitutionService.DecompressionYield
-                : MaterialSubstitutionService.RefiningYield;
-            result[s.TypeId] = new Refining(Math.Max(1, s.PortionSize), yieldRate, outs);
+            result[s.TypeId] = new Refining(Math.Max(1, s.PortionSize), yields.For(s.TypeId, s.GroupId, s.CategoryId), outs);
         }
         return result;
     }
@@ -137,7 +133,7 @@ public static class AcquisitionCosts
         });
     }
 
-    public static async Task RecalculateAsync(AppDbContext db, CancellationToken ct = default)
+    public static async Task RecalculateAsync(AppDbContext db, YieldSet yields, CancellationToken ct = default)
     {
         var settings = await db.MarketDefaultSettings.AsNoTracking().FirstOrDefaultAsync(d => d.Id == 1, ct);
         var days  = DaysOf(settings);
@@ -211,7 +207,7 @@ public static class AcquisitionCosts
         // ── Refined ───────────────────────────────────────────────────────────
         // Minerals, moon materials, ice products and gas mostly arrive as ore or compressed gas
         // bought at a hub, so those purchases also count toward what they turn into.
-        var refining = await LoadRefiningAsync(db, purchases.Select(p => p.TypeId).ToHashSet(), ct);
+        var refining = await LoadRefiningAsync(db, purchases.Select(p => p.TypeId).ToHashSet(), yields, ct);
         if (refining.Count > 0)
         {
             var outputs = refining.Values.SelectMany(r => r.Outputs.Select(o => o.TypeId)).ToHashSet();

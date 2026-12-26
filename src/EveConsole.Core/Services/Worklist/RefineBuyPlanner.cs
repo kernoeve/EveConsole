@@ -8,7 +8,7 @@ namespace EveConsole.Services.Worklist;
 /// move than to buy, and uncompressed gas is ten times the volume of compressed. So each need is
 /// priced two ways, both delivered (unit price plus volume times the haul rate): bought as it is,
 /// or refined out of something that yields it, at the yields the rest of the worklist assumes
-/// (<see cref="MaterialSubstitutionService"/>: 90.63% refining, 95% gas decompression).</para>
+/// (<see cref="ReprocessingYields"/>).</para>
 ///
 /// <para><b>The cheapest mix, solved as a whole.</b> Batches of each source and units bought
 /// directly are chosen together to cover every need at the least cost (a small linear program).

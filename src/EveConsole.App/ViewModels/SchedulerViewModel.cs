@@ -1792,7 +1792,7 @@ public sealed class SchedulerViewModel : ReactiveObject, IDisposable
         List<Models.SalePosting> rows;
         try   { rows = await _sales.LoadPostingsAsync(); }
         catch (Exception ex) { _errors.Log(nameof(SchedulerViewModel), "postings", ex);
-            StatusText = AppErrorLogger.Line("Error loading postings", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
             return; }
 
         foreach (var p in rows)

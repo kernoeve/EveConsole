@@ -55,6 +55,9 @@ internal static class TabChecks
     {
         await JumpRangeAsync(tool, planner);
         await RouteAsync(tool, router);
+        await TripChecks.PlansAsync(router);
+        await TripChecks.AvoidListAsync(router);
+        await TripChecks.TabAsync(tool);
     }
 
     private static UniverseViewModel Map(MapToolViewModel tool) => tool.AllTabs.OfType<UniverseTabViewModel>().First().Map;
@@ -132,7 +135,7 @@ internal static class TabChecks
         {
             tab.Preference = tab.Preferences.First(p => p.Value == preference);
             await tab.PlanCommand.Execute().ToTask();
-            var plan = await router.PlanAsync(new RouteRequest(tab.From!.SystemId, tab.To!.SystemId, preference, RouteAvoidList.Ids, true, null, true, "large"));
+            var plan = await router.PlanAsync(new RouteRequest(tab.From!.SystemId, tab.To!.SystemId, preference, RouteAvoidList.Entries, true, null, true, "large"));
             Check($"route tab: {what}", tab.Steps.Select(s => s.Step.SystemId).SequenceEqual(plan.Steps.Select(s => s.SystemId)),
                 $"expected [{string.Join(", ", plan.Steps.Select(s => s.SystemId))}], got [{string.Join(", ", tab.Steps.Select(s => s.Step.SystemId))}]");
         }
@@ -153,7 +156,7 @@ internal static class TabChecks
         tab.AvoidText = "ls-t";
         Check("route tab: suggestions to avoid", await Until(() => tab.AvoidPlaces.Any(p => p.SystemId == S2)));
         tab.AvoidPick = tab.AvoidPlaces.First(p => p.SystemId == S2);
-        Check("route tab: avoided", await Until(() => tab.Avoid.Count == 1) && tab.Avoid[0] is { SystemId: S2, Label: "Ls-Two", RegionLabel: "Reg-Alpha" }
+        Check("route tab: avoided", await Until(() => tab.Avoid.Count == 1) && tab.Avoid[0] is { Entry: S2, Label: "Ls-Two", Detail: "Reg-Alpha" }
             && tab.AvoidSummary == string.Format(MapText.AvoidSummary, 1) && tab.AvoidText == "" && tab.AvoidPick is null);
         await Same("round what is avoided", RoutePreference.Shortest);
         Check("route tab: Ls-Two not on it", tab.Steps.All(s => s.Step.SystemId != S2));

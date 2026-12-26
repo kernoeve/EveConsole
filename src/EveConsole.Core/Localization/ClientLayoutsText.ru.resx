@@ -233,6 +233,8 @@
     <value>Вдавленный</value>
   </data>
   <data name="StyleRidge" xml:space="preserve">
+    <value>Рельефный</value>
+  </data>
   <data name="OutlineTitle" xml:space="preserve"><value>Структура</value></data>
   <data name="StyleCard" xml:space="preserve"><value>Карточка</value><comment>A panel's edge: a lighter rounded box, as the Overview's sections are.</comment></data>
   <data name="OutlineCell" xml:space="preserve"><value>строка {0}, столбец {1}</value></data>
@@ -256,8 +258,6 @@
   <data name="PaddingRight" xml:space="preserve"><value>Справа</value></data>
   <data name="PaddingBottom" xml:space="preserve"><value>Снизу</value></data>
   <data name="PaddingNote" xml:space="preserve"><value>Пиксели при 100 %, свободные внутри панели или вокруг ячеек сетки и между ними. Выпуклый, вдавленный или рельефный край оставляет ещё 4, карточка — 5, чтобы ничего не заходило в её скруглённые углы.</value></data>
-    <value>Рельефный</value>
-  </data>
   <data name="MenuDockControl" xml:space="preserve">
     <value>Пристыковать элемент</value>
   </data>
@@ -560,5 +560,14 @@
   </data>
   <data name="PageNameHint" xml:space="preserve">
     <value>Если пусто, по имени сайта</value>
+  </data>
+  <data name="NewBlankLayout" xml:space="preserve">
+    <value>Пустой</value>
+  </data>
+  <data name="OpenTemplatesFolder" xml:space="preserve">
+    <value>Открыть папку шаблонов</value>
+  </data>
+  <data name="TipNewLayout" xml:space="preserve">
+    <value>Начать новый макет с нуля или по шаблону. Макет, экспортированный в папку шаблонов, становится шаблоном.</value>
   </data>
 </root>

@@ -115,22 +115,21 @@ public sealed class GameLogEventCondition : IAlarmCondition
 
     public string Describe(JsonElement config)
     {
-        var events = Wanted(config).Select(e => e switch
+        var wanted = Wanted(config);
+        var events = wanted.Select(e => e switch
         {
-            Decloaked => "decloaked",
-            Scrambled => "warp scrambled",
-            _         => "under attack",
+            Decloaked => AlarmsText.GameLogWordDecloaked,
+            Scrambled => AlarmsText.GameLogWordScrambled,
+            _         => AlarmsText.GameLogWordAttacked,
         }).ToList();
         var chars = ReadList(config, "characters");
 
-        var sb = new StringBuilder(events.Count == 0 ? "No events ticked" : Cap(string.Join(", ", events)));
-        sb.Append(chars.Count == 0 ? ", any character" : $", {Few(chars)}");
-        if (ReadBool(config, "players_only", true) && (events.Contains("warp scrambled") || events.Contains("under attack")))
-            sb.Append("; players only");
-        return sb.ToString();
+        var text = string.Join(CommonText.ListSeparator,
+            events.Count == 0 ? AlarmsText.GameLogNoEvents : Cap(string.Join(CommonText.ListSeparator, events)),
+            chars.Count == 0 ? AlarmsText.GameLogAnyCharacter : AlarmWords.Few(chars));
+        return ReadBool(config, "players_only", true) && (wanted.Contains(Scrambled) || wanted.Contains(Attacked))
+            ? string.Format(AlarmsText.GameLogPlayersOnly, text) : text;
 
-        static string Few(List<string> items) =>
-            items.Count <= 3 ? string.Join(", ", items) : $"{string.Join(", ", items.Take(3))} +{items.Count - 3}";
         static string Cap(string s) => s.Length == 0 ? s : char.ToUpperInvariant(s[0]) + s[1..];
     }
 
@@ -204,15 +203,15 @@ public sealed class GameLogEventCondition : IAlarmCondition
         var where   = await (from s in db.CharacterStatuses.AsNoTracking()
                              join sys in db.SdeSolarSystems.AsNoTracking() on s.SolarSystemId equals sys.SolarSystemId
                              where charIds.Contains(s.CharacterId)
-                             select new { s.CharacterId, sys.Name })
-                            .ToDictionaryAsync(x => x.CharacterId, x => x.Name, ct);
+                             select new { s.CharacterId, sys.SolarSystemId, sys.Name })
+                            .ToDictionaryAsync(x => x.CharacterId, x => (Id: x.SolarSystemId, x.Name), ct);
 
         var matches = new List<AlarmMatch>();
         foreach (var group in rows.GroupBy(r => (r.Event, Char: r.Row.CharacterId!.Value)))
         {
             var (ev, charId) = group.Key;
-            var character    = names.GetValueOrDefault(charId) ?? $"Character {charId}";
-            var system       = where.GetValueOrDefault(charId);
+            var character    = names.GetValueOrDefault(charId) ?? string.Format(AlarmsText.CharacterNumbered, charId);
+            var system       = where.TryGetValue(charId, out var here) ? here : ((int Id, string Name)?)null;
 
             if (ev == Decloaked)
             {
@@ -308,7 +307,7 @@ public sealed class GameLogEventCondition : IAlarmCondition
         #pragma warning restore CA1309
     }
 
-    private static AlarmMatch Make(string ev, long charId, string character, string? system,
+    private static AlarmMatch Make(string ev, long charId, string character, (int Id, string Name)? system,
                                    string startedAt, IReadOnlyList<GameLogEvent> rows, string near)
     {
         // Who did it: players by name and ship, NPCs by name; the busiest first.
@@ -317,7 +316,7 @@ public sealed class GameLogEventCondition : IAlarmCondition
                      .OrderByDescending(g => g.Count())
                      .Select(g => g.First().SourceShip is { Length: > 0 } ship ? $"{g.Key} ({ship})" : g.Key)
                      .ToList();
-        var byText = by.Count <= 3 ? string.Join(", ", by) : $"{string.Join(", ", by.Take(3))} +{by.Count - 3}";
+        var byText = AlarmWords.Few(by);
         var damage = ev == Attacked ? rows.Sum(r => r.Amount ?? 0) : 0;
 
         var detail = new Dictionary<string, object?>
@@ -325,7 +324,7 @@ public sealed class GameLogEventCondition : IAlarmCondition
             ["event"]        = ev,
             ["character_id"] = charId,
             ["character"]    = character,
-            ["system"]       = system,
+            ["system"]       = system?.Name,
             ["near"]         = ev == Decloaked ? near : null,
             ["by"]           = ev == Decloaked ? null : byText,
             ["lines"]        = rows.Count,
@@ -334,13 +333,17 @@ public sealed class GameLogEventCondition : IAlarmCondition
             ["last_at"]      = rows[^1].OccurredAt,
         };
 
-        var at = system is null ? "" : $" in {system}";
+        var at = system is { } s ? SdeNames.SolarSystem(s.Id, s.Name) : null;
         var summary = ev switch
         {
-            Decloaked => $"{character} decloaked near {near}{at}",
-            Scrambled => $"{character} warp scrambled by {byText}{at}",
-            _         => $"{character} under attack by {byText}{at} — {damage:N0} damage in {rows.Count} hits",
+            Decloaked => at is null ? string.Format(AlarmsText.GameLogSumDecloaked, character, near)
+                                    : string.Format(AlarmsText.GameLogSumDecloakedIn, character, near, at),
+            Scrambled => at is null ? string.Format(AlarmsText.GameLogSumScrambled, character, byText)
+                                    : string.Format(AlarmsText.GameLogSumScrambledIn, character, byText, at),
+            _         => Hit(Plurals.Format(AlarmsText.ResourceManager, nameof(AlarmsText.GameLogDamageOther), rows.Count, damage)),
         };
+        string Hit(string harm) => at is null ? string.Format(AlarmsText.GameLogSumAttacked, character, byText, harm)
+                                              : string.Format(AlarmsText.GameLogSumAttackedIn, character, byText, harm, at);
         return new AlarmMatch($"{ev}:{charId.ToString(CultureInfo.InvariantCulture)}|{startedAt}", summary) { Detail = detail };
     }
 

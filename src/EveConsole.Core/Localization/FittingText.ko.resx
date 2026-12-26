@@ -232,6 +232,18 @@
   <data name="NotSavedYet" xml:space="preserve">
     <value>아직 저장되지 않음</value>
   </data>
+  <data name="SkillsWhoCanFly" xml:space="preserve">
+    <value>이 피팅을 사용할 수 있는 캐릭터는?</value>
+  </data>
+  <data name="SkillsCanFly" xml:space="preserve">
+    <value>{0} 캐릭터는 이 피팅에 필요한 스킬이 있습니다</value>
+  </data>
+  <data name="SkillsLackingOther" xml:space="preserve">
+    <value>{1} 캐릭터가 아직 사용할 수 없는 항목 {0}개: 훈련 {2}</value>
+  </data>
+  <data name="TipSkillLine" xml:space="preserve">
+    <value>각 캐릭터에게 부족한 스킬과 소요 시간을 표시합니다</value>
+  </data>
   <data name="TitleOverwriteFit" xml:space="preserve">
     <value>피팅 덮어쓰기</value>
   </data>

@@ -11,6 +11,14 @@
 
   <UserControl.Styles>
 
+    <!-- What a structure is missing: plain where it can be right, in the warning colour where it must be fixed. -->
+    <Style Selector="TextBlock.gap">
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    </Style>
+    <Style Selector="TextBlock.gap.mustfix">
+      <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+    </Style>
+
     <!-- A name that opens something. ⚠️ No Foreground: a link keeps whatever colour its column
          already had, with the cursor and a hover underline as the only cues — the same rule the
          Killmail tool, Corp Activity and the system page follow. -->
@@ -97,6 +105,9 @@
                          IsVisible="{Binding IsDefault}" VerticalAlignment="Center" />
               <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}"
                          VerticalAlignment="Center" />
+              <TextBlock Text="⚠" FontSize="11" Foreground="{DynamicResource WarnBrush}" Background="Transparent"
+                         IsVisible="{Binding HasGap}" VerticalAlignment="Center"
+                         ToolTip.Tip="{x:Static loc:IndustryText.TipParkHasGap}" />
             </StackPanel>
           </DataTemplate>
         </ListBox.ItemTemplate>
@@ -215,14 +226,16 @@
                 <DataTemplate x:DataType="vm:StructureVm">
                   <Border Background="{DynamicResource SurfacePanelBrush}" CornerRadius="4" Padding="14 12"
                           BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1">
-                    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
 
                       <!-- Row 0: Name + Type + Default + Remove button.
                            A linked facility names itself and decides its own hull, so both lock
                            with the link, as the system and security class below do. NameText is
                            a linked NPC station's name in the interface language; the English is
-                           what the park saves. -->
-                      <Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto,Auto" Margin="0 0 0 10">
+                           what the park saves.
+                           Under them, what the structure is missing: a hint, which blocks nothing. -->
+                      <StackPanel Grid.Row="0" Margin="0 0 0 10" Spacing="8">
+                      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
                         <TextBox Grid.Column="0" Text="{Binding NameText}"
                                  IsEnabled="{Binding NameEditable}"
                                  ToolTip.ShowOnDisabled="True"
@@ -250,6 +263,18 @@
                                 BorderBrush="{DynamicResource BadSurfaceBrush}" BorderThickness="1"
                                 Padding="6 4" Margin="8 0 0 0" FontSize="11" />
                       </Grid>
+                      <ItemsControl ItemsSource="{Binding Gaps}" IsVisible="{Binding Gaps.Count}">
+                        <ItemsControl.ItemTemplate>
+                          <DataTemplate x:DataType="vm:StructureGapVm">
+                            <Grid ColumnDefinitions="18,*" Margin="0 1" Background="Transparent" ToolTip.Tip="{Binding Tip}">
+                              <TextBlock Text="{Binding Mark}" FontSize="11" Classes.mustfix="{Binding MustFix}" Classes="gap" />
+                              <TextBlock Grid.Column="1" Text="{Binding Text}" FontSize="11" TextWrapping="Wrap"
+                                         Classes.mustfix="{Binding MustFix}" Classes="gap" />
+                            </Grid>
+                          </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                      </ItemsControl>
+                      </StackPanel>
 
                       <!-- Row 1: System + Security.
                            The system is picked from the SDE by partial name; a known system sets
@@ -387,6 +412,10 @@
                       <StackPanel Grid.Row="4" Spacing="6">
                         <TextBlock Text="{x:Static loc:IndustryText.RigsLabel}" FontSize="10" FontWeight="SemiBold"
                                    Foreground="{DynamicResource BorderStrongBrush}" LetterSpacing="1" />
+                        <!-- Who owns this fitting, and why the slots are locked when they are. -->
+                        <TextBlock Text="{Binding FittingSourceText}"
+                                   IsVisible="{Binding FittingSourceText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                   FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
                         <ItemsControl ItemsSource="{Binding RigSlots}">
                           <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="vm:RigSlotVm">
@@ -487,12 +516,6 @@
                                   BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" />
                         </StackPanel>
                       </StackPanel>
-
-                      <!-- Row 6: who owns this fitting -->
-                      <TextBlock Grid.Row="6" Text="{Binding FittingSourceText}"
-                                 IsVisible="{Binding FittingSourceText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
-                                 FontSize="10" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
-                                 Margin="0 8 0 0" />
 
                     </Grid>
                   </Border>

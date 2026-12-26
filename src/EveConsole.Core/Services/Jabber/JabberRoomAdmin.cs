@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Xml.Linq;
+using EveConsole.Localization;
 
 namespace EveConsole.Services.Jabber;
 
@@ -126,7 +127,7 @@ public sealed partial class XmppClient
 public sealed partial class JabberService
 {
     private static XmppClient Connected(JabberSession session) =>
-        session.Client ?? throw new XmppException(XmppFailure.Network, "Not connected.");
+        session.Client ?? throw new XmppException(XmppFailure.Network, CommonText.NetNotConnected);
 
     public async Task SetRoomRoleAsync(JabberSession session, string room, string nick, string role, string reason, CancellationToken ct = default)
     {

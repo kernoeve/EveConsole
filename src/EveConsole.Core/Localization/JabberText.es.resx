@@ -468,4 +468,73 @@ Confía en él solo si coincide con lo que publicó el administrador del servido
   <data name="RefusedUnknown" xml:space="preserve">
     <value>La sala lo rechazó sin decir por qué.</value>
   </data>
+  <data name="ErrAccountGone" xml:space="preserve">
+    <value>Esa cuenta ya no está.</value>
+  </data>
+  <data name="ErrNoUploadPlace" xml:space="preserve">
+    <value>El servidor no dijo dónde poner el archivo.</value>
+  </data>
+  <data name="ErrUploadPlain" xml:space="preserve">
+    <value>El servidor ofreció una dirección sin cifrar para el archivo.</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>Este servidor no acepta archivos.</value>
+  </data>
+  <data name="ErrRefused" xml:space="preserve">
+    <value>El servidor lo rechazó: {0}.</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>La dirección debe tener la forma nombre@dominio.</value>
+  </data>
+  <data name="ErrNoEncryption" xml:space="preserve">
+    <value>El servidor no ofrece cifrado.</value>
+  </data>
+  <data name="ErrEncryptionRefused" xml:space="preserve">
+    <value>El servidor rechazó iniciar el cifrado.</value>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>El servidor rechazó el inicio de sesión ({0}).</value>
+  </data>
+  <data name="ErrNoFeatures" xml:space="preserve">
+    <value>El servidor no envió su lista de funciones.</value>
+  </data>
+  <data name="ErrUnexpected" xml:space="preserve">
+    <value>El servidor envió algo inesperado ({0}).</value>
+  </data>
+  <data name="ErrTooDeep" xml:space="preserve">
+    <value>Un mensaje del servidor tenía demasiados niveles anidados.</value>
+  </data>
+  <data name="ErrTooLarge" xml:space="preserve">
+    <value>Un solo mensaje del servidor era demasiado grande.</value>
+  </data>
+  <data name="ErrCutOff" xml:space="preserve">
+    <value>El servidor cerró la conexión a mitad de un mensaje.</value>
+  </data>
+  <data name="ErrNoLoginMethod" xml:space="preserve">
+    <value>El servidor no ofrece ningún método de inicio de sesión que este cliente conozca ({0}).</value>
+  </data>
+  <data name="ErrServerUnproven" xml:space="preserve">
+    <value>El servidor no pudo demostrar que conoce la contraseña.</value>
+  </data>
+  <data name="ErrNoSession" xml:space="preserve">
+    <value>El servidor no ofrece ninguna sesión.</value>
+  </data>
+  <data name="ErrNoAddress" xml:space="preserve">
+    <value>El servidor no indicó qué dirección asignó.</value>
+  </data>
+  <data name="ErrRefusedStep" xml:space="preserve">
+    <value>El servidor rechazó un paso: {0}.</value>
+  </data>
+  <data name="ErrServerEnded" xml:space="preserve">
+    <value>El servidor puso fin a la conexión ({0}).</value>
+  </data>
+  <data name="ErrBadLoginData" xml:space="preserve">
+    <value>El servidor envió datos de inicio de sesión incorrectos.</value>
+  </data>
+  <data name="ErrChallengeMismatch" xml:space="preserve">
+    <value>El desafío de inicio de sesión del servidor no coincide.</value>
+  </data>
+  <data name="ErrChallengeMalformed" xml:space="preserve">
+    <value>El desafío de inicio de sesión del servidor no es válido.</value>
+  </data>
 </root>

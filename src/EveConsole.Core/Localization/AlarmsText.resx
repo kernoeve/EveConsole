@@ -2837,6 +2837,86 @@
     <value>{0} jumps ahead on {1}&apos;s route</value>
     <comment>Spoken by an intel alarm: how far along a watched character&apos;s route a system is, for one still ahead on the route the Route Planner sent. {0} is the number of jumps; {1} the character&apos;s name.</comment>
   </data>
+  <data name="NtfyDestination" xml:space="preserve">
+    <value>ntfy: {0}</value>
+    <comment>A destination an alarm can be sent to. {0} is the name the user gave the topic; ntfy is the service.</comment>
+  </data>
+  <data name="SendToLabel" xml:space="preserve">
+    <value>Send to</value>
+    <comment>Alarm action "Send to Slack, Discord or ntfy": where to.</comment>
+  </data>
+  <data name="SendNoDestinations" xml:space="preserve">
+    <value>No destinations yet. Add one in Settings, on the ntfy, Slack or Discord tab.</value>
+    <comment>Alarm action: nothing to pick from.</comment>
+  </data>
+  <data name="PriorityLabel" xml:space="preserve">
+    <value>Urgency</value>
+    <comment>Alarm action, ntfy only: how much noise the phone makes.</comment>
+  </data>
+  <data name="PriorityMin" xml:space="preserve">
+    <value>Lowest: no sound, out of the way</value>
+    <comment>Urgency 1 of 5: no sound, at the bottom of the phone's list.</comment>
+  </data>
+  <data name="PriorityLow" xml:space="preserve">
+    <value>Low: no sound</value>
+    <comment>Urgency 2 of 5.</comment>
+  </data>
+  <data name="PriorityNormal" xml:space="preserve">
+    <value>Normal</value>
+    <comment>Urgency 3 of 5.</comment>
+  </data>
+  <data name="PriorityHigh" xml:space="preserve">
+    <value>High: long vibration</value>
+    <comment>Urgency 4 of 5.</comment>
+  </data>
+  <data name="PriorityMax" xml:space="preserve">
+    <value>Urgent: keeps vibrating</value>
+    <comment>Urgency 5 of 5.</comment>
+  </data>
+  <data name="HoldLabel" xml:space="preserve">
+    <value>Gather more for</value>
+    <comment>Alarm action: how long further messages of the same alarm wait, to go together.</comment>
+  </data>
+  <data name="HoldNone" xml:space="preserve">
+    <value>Not at all</value>
+    <comment>Alarm action: further messages do not wait.</comment>
+  </data>
+  <data name="HoldMinutes" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>Alarm action. {0} is a number of minutes.</comment>
+  </data>
+  <data name="SendNote" xml:space="preserve">
+    <value>The first one goes at once. More from the same alarm within that time go together in one message afterwards, and one that says the same again is dropped. Slack channels from your own sign-in aren't offered: Slack doesn't notify you about your own messages.</value>
+    <comment>Alarm action: how it works.</comment>
+  </data>
+  <data name="SendTest" xml:space="preserve">
+    <value>Send Test</value>
+    <comment>Alarm action: sends a sample now.</comment>
+  </data>
+  <data name="SendTestText" xml:space="preserve">
+    <value>This is a test of the alarm.</value>
+    <comment>Text of the sample.</comment>
+  </data>
+  <data name="SendTestSent" xml:space="preserve">
+    <value>Sent to {0}.</value>
+    <comment>After Send Test. {0} is the destination.</comment>
+  </data>
+  <data name="SendFailed" xml:space="preserve">
+    <value>Not sent to {0}: {1}</value>
+    <comment>On an alarm and after Send Test. {0} is the destination's name, {1} a sentence saying why.</comment>
+  </data>
+  <data name="SendRemoved" xml:space="preserve">
+    <value>Its destination was removed in Settings. Pick another.</value>
+    <comment>On an alarm and in its editor: where it sent to is no longer in Settings.</comment>
+  </data>
+  <data name="SendEarlier" xml:space="preserve">
+    <value>Earlier ones left out: {0}</value>
+    <comment>In a message that gathers many. {0} is how many older ones it leaves out.</comment>
+  </data>
+  <data name="ErrSendNowhere" xml:space="preserve">
+    <value>Pick where the alarm is sent to.</value>
+    <comment>Saving an alarm whose Send action has no destination.</comment>
+  </data>
   <data name="EveChatChannel" xml:space="preserve">
     <value>Channel to post in</value>
   </data>
@@ -2846,5 +2926,653 @@
   </data>
   <data name="EveChatNote" xml:space="preserve">
     <value>Posted as your character, for everyone in that channel to read.</value>
+  </data>
+  <data name="ErrUnknownCondition" xml:space="preserve">
+    <value>Unknown condition type '{0}'.</value>
+    <comment>Alerts, error of an alert: made with a newer version of the app. {0} is the name of what it watches for.</comment>
+  </data>
+  <data name="ErrBadCondition" xml:space="preserve">
+    <value>Bad condition config: {0}</value>
+    <comment>Alerts, error of an alert: what it watches for is saved in a form that cannot be read. {0} is what the system said.</comment>
+  </data>
+  <data name="ErrNoChannel" xml:space="preserve">
+    <value>No channel was chosen.</value>
+    <comment>Alerts, error of an alert that posts to EVEChat.</comment>
+  </data>
+  <data name="TimeEve" xml:space="preserve">
+    <value>{0:ddd d MMM HH:mm} EVE</value>
+    <comment>A moment in EVE time (UTC), inside an alarm's text. {0} is the date and time; put its parts in your language's order.</comment>
+  </data>
+  <data name="TimeLocal" xml:space="preserve">
+    <value>{0:ddd d MMM HH:mm} local</value>
+    <comment>The same on this computer's own clock.</comment>
+  </data>
+  <data name="TimeYearEve" xml:space="preserve">
+    <value>{0:ddd d MMM yyyy HH:mm} EVE</value>
+    <comment>A moment in EVE time with its year.</comment>
+  </data>
+  <data name="TimeYearLocal" xml:space="preserve">
+    <value>{0:ddd d MMM yyyy HH:mm} local</value>
+    <comment>A moment with its year, on this computer's own clock.</comment>
+  </data>
+  <data name="CharacterNumbered" xml:space="preserve">
+    <value>Character {0}</value>
+    <comment>A character whose name is unknown. {0} is its id.</comment>
+  </data>
+  <data name="SummaryNew" xml:space="preserve">
+    <value>{0} new: {1}</value>
+    <comment>History line of an alarm that found several things at once. {0} is how many, {1} the first of them.</comment>
+  </data>
+  <data name="SummaryMore" xml:space="preserve">
+    <value>+{0} more</value>
+    <comment>Ends a list that was cut short. {0} is how many more there are.</comment>
+  </data>
+  <data name="GameLogWordDecloaked" xml:space="preserve">
+    <value>decloaked</value>
+    <comment>One of the things a game log alarm watches for, in a list.</comment>
+  </data>
+  <data name="GameLogWordScrambled" xml:space="preserve">
+    <value>warp scrambled</value>
+    <comment>One of the things a game log alarm watches for, in a list.</comment>
+  </data>
+  <data name="GameLogWordAttacked" xml:space="preserve">
+    <value>under attack</value>
+    <comment>One of the things a game log alarm watches for, in a list.</comment>
+  </data>
+  <data name="GameLogNoEvents" xml:space="preserve">
+    <value>No events ticked</value>
+    <comment>What a game log alarm watches for, when nothing is ticked.</comment>
+  </data>
+  <data name="GameLogAnyCharacter" xml:space="preserve">
+    <value>any character</value>
+    <comment>After what a game log alarm watches for: every character of the player's own.</comment>
+  </data>
+  <data name="GameLogPlayersOnly" xml:space="preserve">
+    <value>{0}; players only</value>
+    <comment>What a game log alarm watches for ({0}), when NPCs do not count.</comment>
+  </data>
+  <data name="GameLogSumDecloaked" xml:space="preserve">
+    <value>{0} decloaked near {1}</value>
+    <comment>Alarm summary. {0} is the character, {1} what it came near.</comment>
+  </data>
+  <data name="GameLogSumDecloakedIn" xml:space="preserve">
+    <value>{0} decloaked near {1} in {2}</value>
+    <comment>Alarm summary. {0} is the character, {1} what it came near, {2} the solar system.</comment>
+  </data>
+  <data name="GameLogSumScrambled" xml:space="preserve">
+    <value>{0} warp scrambled by {1}</value>
+    <comment>Alarm summary. {0} is the character, {1} who did it.</comment>
+  </data>
+  <data name="GameLogSumScrambledIn" xml:space="preserve">
+    <value>{0} warp scrambled by {1} in {2}</value>
+    <comment>Alarm summary. {0} is the character, {1} who did it, {2} the solar system.</comment>
+  </data>
+  <data name="GameLogSumAttacked" xml:space="preserve">
+    <value>{0} under attack by {1} — {2}</value>
+    <comment>Alarm summary. {0} is the character, {1} who attacks, {2} the damage, such as "250 damage in 2 hits".</comment>
+  </data>
+  <data name="GameLogSumAttackedIn" xml:space="preserve">
+    <value>{0} under attack by {1} in {3} — {2}</value>
+    <comment>Alarm summary. {0} is the character, {1} who attacks, {2} the damage, {3} the solar system.</comment>
+  </data>
+  <data name="GameLogDamageOne" xml:space="preserve">
+    <value>{1:N0} damage in {0} hit</value>
+    <comment>Damage taken in one hit. {0} is 1, {1} the damage.</comment>
+  </data>
+  <data name="GameLogDamageOther" xml:space="preserve">
+    <value>{1:N0} damage in {0} hits</value>
+    <comment>Damage taken. {0} is the number of hits, {1} the damage.</comment>
+  </data>
+  <data name="MarketDescUnset" xml:space="preserve">
+    <value>Market / contract (not configured)</value>
+    <comment>A market price alarm with no item chosen, in the list of alarms.</comment>
+  </data>
+  <data name="MarketDescNoPrice" xml:space="preserve">
+    <value>{0} (no price set)</value>
+    <comment>A market price alarm with no price. {0} is the item.</comment>
+  </data>
+  <data name="MarketDescMarket" xml:space="preserve">
+    <value>{0} at or below {1:N0} ISK on the market</value>
+    <comment>What a price alarm watches. {0} is the item, perhaps with an amount ("100+ Tritanium"), {1} the price.</comment>
+  </data>
+  <data name="MarketDescContracts" xml:space="preserve">
+    <value>{0} at or below {1:N0} ISK in contracts</value>
+    <comment>The same, in contracts only.</comment>
+  </data>
+  <data name="MarketDescBoth" xml:space="preserve">
+    <value>{0} at or below {1:N0} ISK on market or contracts</value>
+    <comment>The same, on the market or in contracts.</comment>
+  </data>
+  <data name="MarketSumOrder" xml:space="preserve">
+    <value>{0} × {1:N0} at {2:N2} ISK on the market in {3}</value>
+    <comment>Alarm summary. {0} is the item, {1} how many, {2} the price of one, {3} where.</comment>
+  </data>
+  <data name="MarketSumContract" xml:space="preserve">
+    <value>{0} × {1:N0} at {2:N2} ISK each on a contract ({3:N2} ISK total)</value>
+    <comment>Alarm summary. {0} is the item, {1} how many, {2} the price of one, {3} the contract's whole price.</comment>
+  </data>
+  <data name="PiDescExtractors" xml:space="preserve">
+    <value>PI: extractors stopping</value>
+    <comment>What a Planetary Industry alarm watches for, in the list of alarms.</comment>
+  </data>
+  <data name="PiDescStorage" xml:space="preserve">
+    <value>PI: storage filling</value>
+    <comment>What a Planetary Industry alarm watches for.</comment>
+  </data>
+  <data name="PiDescInputs" xml:space="preserve">
+    <value>PI: inputs running out</value>
+    <comment>What a Planetary Industry alarm watches for.</comment>
+  </data>
+  <data name="PiDescAll" xml:space="preserve">
+    <value>PI: extractors, storage and inputs</value>
+    <comment>What a Planetary Industry alarm watches for: all three.</comment>
+  </data>
+  <data name="PiDescAhead" xml:space="preserve">
+    <value>{0}, {1} h ahead</value>
+    <comment>{0} is what the alarm watches for, {1} how many hours before it happens it fires.</comment>
+  </data>
+  <data name="PiPlanetNumbered" xml:space="preserve">
+    <value>planet {0}</value>
+    <comment>A planet whose name is unknown. {0} is its id.</comment>
+  </data>
+  <data name="PiSumExtractorsStopped" xml:space="preserve">
+    <value>Extractors on {0} stopped at {1}</value>
+    <comment>Alarm summary. {0} is the planet and its owner, {1} the date and time.</comment>
+  </data>
+  <data name="PiSumExtractorsStop" xml:space="preserve">
+    <value>Extractors on {0} stop at {1}</value>
+    <comment>Alarm summary, before it happens. {0} is the planet and its owner, {1} the date and time.</comment>
+  </data>
+  <data name="PiSumStorageFull" xml:space="preserve">
+    <value>Storage on {0} is full (estimated, since {1})</value>
+    <comment>Alarm summary. {0} is the planet and its owner, {1} since when.</comment>
+  </data>
+  <data name="PiSumStorageFills" xml:space="preserve">
+    <value>Storage on {0} fills at {1} (estimated)</value>
+    <comment>Alarm summary, before it happens. {0} is the planet and its owner, {1} the date and time.</comment>
+  </data>
+  <data name="PiSumInputRanOut" xml:space="preserve">
+    <value>Input on {0} ran out (estimated, at {1})</value>
+    <comment>Alarm summary: a factory has no raw material left. {0} is the planet and its owner, {1} the date and time.</comment>
+  </data>
+  <data name="PiSumInputRunsOut" xml:space="preserve">
+    <value>Input on {0} runs out at {1} (estimated)</value>
+    <comment>Alarm summary, before it happens. {0} is the planet and its owner, {1} the date and time.</comment>
+  </data>
+  <data name="TimerDescUnset" xml:space="preserve">
+    <value>Timer (not configured)</value>
+    <comment>A date and time alarm with no time set, in the list of alarms.</comment>
+  </data>
+  <data name="TimerDescAt" xml:space="preserve">
+    <value>At {0}</value>
+    <comment>When a date and time alarm fires. {0} is the date and time.</comment>
+  </data>
+  <data name="TimerDescEvery" xml:space="preserve">
+    <value>At {0}, then every {1}</value>
+    <comment>When a repeating alarm fires. {0} is the first date and time, {1} the time between, such as "15 min".</comment>
+  </data>
+  <data name="IntervalSeconds" xml:space="preserve">
+    <value>{0}s</value>
+    <comment>A short time in seconds.</comment>
+  </data>
+  <data name="IntervalMinutes" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>A short time in minutes.</comment>
+  </data>
+  <data name="IntervalHours" xml:space="preserve">
+    <value>{0} h</value>
+    <comment>A time in hours.</comment>
+  </data>
+  <data name="IntervalDays" xml:space="preserve">
+    <value>{0} d</value>
+    <comment>A time in days, shortened.</comment>
+  </data>
+  <data name="TimerSum" xml:space="preserve">
+    <value>Timer due {0}</value>
+    <comment>Alarm summary. {0} is the date and time it was set for.</comment>
+  </data>
+  <data name="SqlDescUnset" xml:space="preserve">
+    <value>Query (not configured)</value>
+    <comment>A database query alarm with no query, in the list of alarms.</comment>
+  </data>
+  <data name="SqlDescNoRows" xml:space="preserve">
+    <value>No rows from: {0}</value>
+    <comment>What a query alarm watches for: nothing coming back. {0} is the start of the query.</comment>
+  </data>
+  <data name="SqlDescRows" xml:space="preserve">
+    <value>Rows from: {0}</value>
+    <comment>What a query alarm watches for: rows coming back. {0} is the start of the query.</comment>
+  </data>
+  <data name="SqlSumNoRows" xml:space="preserve">
+    <value>The watched query returned no rows.</value>
+    <comment>Alarm summary, when the alarm watches for a query to return nothing.</comment>
+  </data>
+  <data name="SqlSelectOnly" xml:space="preserve">
+    <value>Only SELECT queries are permitted in an alarm.</value>
+    <comment>Error shown on an alarm. SELECT is the SQL keyword and stays.</comment>
+  </data>
+  <data name="AdriftAnyJumpHull" xml:space="preserve">
+    <value>Any jump-capable hull</value>
+    <comment>Which ships an alarm watches, when none are named and it watches jump arrivals.</comment>
+  </data>
+  <data name="AdriftNoClasses" xml:space="preserve">
+    <value>No ship classes set</value>
+    <comment>Which ships an alarm watches, when none are named: it watches nothing.</comment>
+  </data>
+  <data name="AdriftDescLanded" xml:space="preserve">
+    <value>{0} landed and not docked</value>
+    <comment>What the alarm watches for. {0} is the ships.</comment>
+  </data>
+  <data name="AdriftDescUndocked" xml:space="preserve">
+    <value>{0} undocked too long</value>
+    <comment>What the alarm watches for. {0} is the ships.</comment>
+  </data>
+  <data name="AdriftDescAfterLanding" xml:space="preserve">
+    <value>{0} — {1} after landing</value>
+    <comment>{0} is what the alarm watches for, {1} the times of its stages, such as "60s, 120s".</comment>
+  </data>
+  <data name="AdriftDescAfterUndock" xml:space="preserve">
+    <value>{0} — {1} after undock</value>
+    <comment>{0} is what the alarm watches for, {1} the times of its stages, such as "60s, 120s".</comment>
+  </data>
+  <data name="AdriftDescQuiet" xml:space="preserve">
+    <value>{0}; quiet {1} min after a reply</value>
+    <comment>{0} is what the alarm watches for, {1} how many minutes it stays quiet once answered.</comment>
+  </data>
+  <data name="AdriftDescStopEnds" xml:space="preserve">
+    <value>{0}; stopping the ship ends it</value>
+    <comment>{0} is what the alarm watches for.</comment>
+  </data>
+  <data name="AdriftSumLanded" xml:space="preserve">
+    <value>{0} — {1} landed in {2} {3} ago, not docked (stage {4})</value>
+    <comment>Alarm summary. {0} is the character, {1} the ship, {2} the solar system, {3} how long, such as "45 seconds", {4} the alarm's stage, 1 to 3.</comment>
+  </data>
+  <data name="AdriftSumUndocked" xml:space="preserve">
+    <value>{0} — {1} undocked in {2} for {3} min, not docked (stage {4})</value>
+    <comment>Alarm summary. {0} is the character, {1} the ship, {2} the solar system, {3} minutes, {4} the alarm's stage, 1 to 3.</comment>
+  </data>
+  <data name="UndockDescAny" xml:space="preserve">
+    <value>Undock in any ship, anywhere</value>
+    <comment>What an undock alarm watches for, with no filter set.</comment>
+  </data>
+  <data name="UndockDescFrom" xml:space="preserve">
+    <value>Undock from {0}</value>
+    <comment>{0} is places, such as stations, systems or regions.</comment>
+  </data>
+  <data name="UndockDescIn" xml:space="preserve">
+    <value>Undock in {0}</value>
+    <comment>{0} is ships or ship classes.</comment>
+  </data>
+  <data name="UndockDescFromIn" xml:space="preserve">
+    <value>Undock from {0} in {1}</value>
+    <comment>{0} is places, {1} ships or ship classes.</comment>
+  </data>
+  <data name="UndockCheckNotFit" xml:space="preserve">
+    <value>not fit</value>
+    <comment>A filter of an undock alarm: a ship with no modules.</comment>
+  </data>
+  <data name="UndockCheckFit" xml:space="preserve">
+    <value>fit</value>
+    <comment>A filter of an undock alarm: a ship with modules.</comment>
+  </data>
+  <data name="UndockCheckFuelUnder" xml:space="preserve">
+    <value>jump fuel under {0:N0}</value>
+    <comment>A filter of an undock alarm. {0} is a number of units.</comment>
+  </data>
+  <data name="UndockCheckFuelAtLeast" xml:space="preserve">
+    <value>jump fuel at least {0:N0}</value>
+    <comment>A filter of an undock alarm. {0} is a number of units.</comment>
+  </data>
+  <data name="UndockCheckAmmoUnder" xml:space="preserve">
+    <value>ammo under {0:N0}</value>
+    <comment>A filter of an undock alarm. {0} is a number of rounds.</comment>
+  </data>
+  <data name="UndockCheckAmmoAtLeast" xml:space="preserve">
+    <value>ammo at least {0:N0}</value>
+    <comment>A filter of an undock alarm. {0} is a number of rounds.</comment>
+  </data>
+  <data name="UndockSum" xml:space="preserve">
+    <value>{0} undocked in {1}, flying {2}</value>
+    <comment>Alarm summary. {0} is the character, {1} the solar system, {2} the ship, such as "a Rifter".</comment>
+  </data>
+  <data name="UndockSumFrom" xml:space="preserve">
+    <value>{0} undocked from {1} in {2}, flying {3}</value>
+    <comment>Alarm summary. {0} is the character, {1} the station or structure, {2} the solar system, {3} the ship, such as "a Rifter".</comment>
+  </data>
+  <data name="UndockSumCargoAsOf" xml:space="preserve">
+    <value>{0} (cargo as of {1:HH:mm} EVE)</value>
+    <comment>{0} is an undock alarm's summary, {1} when the ship's contents were last read, in EVE time.</comment>
+  </data>
+  <data name="UndockFuelNone" xml:space="preserve">
+    <value>no {0}</value>
+    <comment>{0} is the kind of fuel a ship needs and does not have.</comment>
+  </data>
+  <data name="UndockFuelShort" xml:space="preserve">
+    <value>{0:N0} {1}, under {2:N0}</value>
+    <comment>Too little fuel aboard. {0} is the units, {1} the kind of fuel, {2} the least wanted.</comment>
+  </data>
+  <data name="UndockFuelAboard" xml:space="preserve">
+    <value>{0:N0} {1} aboard</value>
+    <comment>{0} is the units, {1} the kind of fuel.</comment>
+  </data>
+  <data name="UndockFuelFallback" xml:space="preserve">
+    <value>jump fuel</value>
+    <comment>The fuel a jump drive burns, when its name is unknown.</comment>
+  </data>
+  <data name="UndockWeaponNoCrystal" xml:space="preserve">
+    <value>{0} without a crystal</value>
+    <comment>{0} is a laser weapon, which needs a frequency crystal.</comment>
+  </data>
+  <data name="UndockWeaponNoAmmo" xml:space="preserve">
+    <value>{0} without ammunition</value>
+    <comment>{0} is a weapon.</comment>
+  </data>
+  <data name="UndockWeaponLow" xml:space="preserve">
+    <value>{0} down to {1:N0} rounds</value>
+    <comment>{0} is a weapon, {1} how many rounds are left.</comment>
+  </data>
+  <data name="UndockMoreWeaponsOne" xml:space="preserve">
+    <value>{0} more weapon short</value>
+    <comment>After the first two weapons that are short of ammunition.</comment>
+  </data>
+  <data name="UndockMoreWeaponsOther" xml:space="preserve">
+    <value>{0} more weapons short</value>
+    <comment>After the first two weapons that are short of ammunition. {0} is how many more.</comment>
+  </data>
+  <data name="StoreDescAll" xml:space="preserve">
+    <value>Store orders — {0}</value>
+    <comment>What a store alarm watches for. {0} is the kinds of event, such as "new orders, in stock".</comment>
+  </data>
+  <data name="StoreDescAt" xml:space="preserve">
+    <value>Store orders at {0} — {1}</value>
+    <comment>The same for one store. {0} is the store, {1} the kinds of event.</comment>
+  </data>
+  <data name="StoreDescNone" xml:space="preserve">
+    <value>nothing switched on</value>
+    <comment>In place of the kinds of event, when all are off.</comment>
+  </data>
+  <data name="StoreKindNew" xml:space="preserve">
+    <value>new orders</value>
+    <comment>A kind of store event, in a list.</comment>
+  </data>
+  <data name="StoreKindInStock" xml:space="preserve">
+    <value>in stock</value>
+    <comment>A kind of store event, in a list: an order that can be filled from stock.</comment>
+  </data>
+  <data name="StoreKindInBuild" xml:space="preserve">
+    <value>in build</value>
+    <comment>A kind of store event, in a list: an order being built.</comment>
+  </data>
+  <data name="StoreKindContracted" xml:space="preserve">
+    <value>contracted</value>
+    <comment>A kind of store event, in a list: the contract was made.</comment>
+  </data>
+  <data name="StoreKindAccepted" xml:space="preserve">
+    <value>accepted</value>
+    <comment>A kind of store event, in a list: the contract was accepted.</comment>
+  </data>
+  <data name="StoreKindCanceled" xml:space="preserve">
+    <value>canceled</value>
+    <comment>A kind of store event, in a list.</comment>
+  </data>
+  <data name="StoreSumNewInStock" xml:space="preserve">
+    <value>New order {0} at {1}: {2} for {3}, {4:N0} ISK — in stock — contract it</value>
+    <comment>Alarm summary. {0} is the order's number, {1} the store, {2} the item, {3} the buyer, {4} the price.</comment>
+  </data>
+  <data name="StoreSumNewInBuild" xml:space="preserve">
+    <value>New order {0} at {1}: {2} for {3}, {4:N0} ISK — in build</value>
+    <comment>Alarm summary. {0} is the order's number, {1} the store, {2} the item, {3} the buyer, {4} the price.</comment>
+  </data>
+  <data name="StoreSumNewContracted" xml:space="preserve">
+    <value>New order {0} at {1}: {2} for {3}, {4:N0} ISK — already contracted</value>
+    <comment>Alarm summary. {0} is the order's number, {1} the store, {2} the item, {3} the buyer, {4} the price.</comment>
+  </data>
+  <data name="StoreSumNewToBuild" xml:space="preserve">
+    <value>New order {0} at {1}: {2} for {3}, {4:N0} ISK — not in stock and not in build — a new build</value>
+    <comment>Alarm summary. {0} is the order's number, {1} the store, {2} the item, {3} the buyer, {4} the price.</comment>
+  </data>
+  <data name="StoreSumInStock" xml:space="preserve">
+    <value>Order {0} ({1} for {2}) can now be filled from stock</value>
+    <comment>Alarm summary. {0} is the order's number, {1} the item, {2} the buyer.</comment>
+  </data>
+  <data name="StoreSumInBuild" xml:space="preserve">
+    <value>Order {0} ({1} for {2}) is now in build</value>
+    <comment>Alarm summary. {0} is the order's number, {1} the item, {2} the buyer.</comment>
+  </data>
+  <data name="StoreSumContracted" xml:space="preserve">
+    <value>Order {0} ({1} for {2}) contracted — awaiting acceptance</value>
+    <comment>Alarm summary. {0} is the order's number, {1} the item, {2} the buyer.</comment>
+  </data>
+  <data name="StoreSumContractedPart" xml:space="preserve">
+    <value>Order {0} ({1} for {2}) {3:N0} of {4:N0} contracted — awaiting acceptance</value>
+    <comment>Alarm summary. {0} is the order's number, {1} the item, {2} the buyer, {3} how many of {4} are on the contract.</comment>
+  </data>
+  <data name="StoreSumDelivered" xml:space="preserve">
+    <value>Order {0} ({1} for {2}): {3:N0} of {4:N0} delivered</value>
+    <comment>Alarm summary. {0} is the order's number, {1} the item, {2} the buyer, {3} how many of {4}.</comment>
+  </data>
+  <data name="StoreSumComplete" xml:space="preserve">
+    <value>Order {0} accepted by {2} — {1} delivered, order complete</value>
+    <comment>Alarm summary. {0} is the order's number, {1} the item, {2} the buyer.</comment>
+  </data>
+  <data name="StoreSumCanceled" xml:space="preserve">
+    <value>Order {0} ({1} for {2}) canceled</value>
+    <comment>Alarm summary. {0} is the order's number, {1} the item, {2} the buyer.</comment>
+  </data>
+  <data name="StoreSumOfferNew" xml:space="preserve">
+    <value>New offer {0} at {1}: {2} from {3}, {4:N0} ISK — waiting for their contract</value>
+    <comment>Alarm summary: somebody offers to sell to the store. {0} is the offer's number, {1} the store, {2} the item, {3} the seller, {4} the price.</comment>
+  </data>
+  <data name="StoreSumOfferContracted" xml:space="preserve">
+    <value>Offer {0} ({1} from {2}) contracted to us — accept it in game</value>
+    <comment>Alarm summary. {0} is the offer's number, {1} the item, {2} the seller.</comment>
+  </data>
+  <data name="StoreSumOfferContractedPart" xml:space="preserve">
+    <value>Offer {0} ({1} from {2}) {3:N0} of {4:N0} contracted to us — accept it in game</value>
+    <comment>Alarm summary. {0} is the offer's number, {1} the item, {2} the seller, {3} how many of {4} are on the contract.</comment>
+  </data>
+  <data name="StoreSumOfferAsksMore" xml:space="preserve">
+    <value>{0} — it asks {1:N0} ISK against {2:N0} quoted</value>
+    <comment>{0} is the summary of a seller's contract, {1} the price it asks, {2} the price that was agreed.</comment>
+  </data>
+  <data name="StoreSumOfferReceived" xml:space="preserve">
+    <value>Offer {0} ({1} from {2}): {3:N0} of {4:N0} received</value>
+    <comment>Alarm summary. {0} is the offer's number, {1} the item, {2} the seller, {3} how many of {4}.</comment>
+  </data>
+  <data name="StoreSumOfferComplete" xml:space="preserve">
+    <value>Offer {0} complete — {1} from {2} received and paid</value>
+    <comment>Alarm summary. {0} is the offer's number, {1} the item, {2} the seller.</comment>
+  </data>
+  <data name="StoreSumOfferCanceled" xml:space="preserve">
+    <value>Offer {0} ({1} from {2}) canceled</value>
+    <comment>Alarm summary. {0} is the offer's number, {1} the item, {2} the seller.</comment>
+  </data>
+  <data name="StoreNumbered" xml:space="preserve">
+    <value>store {0}</value>
+    <comment>A store whose name is unknown. {0} is its number.</comment>
+  </data>
+  <data name="IntelReachFromTo" xml:space="preserve">
+    <value>{0} to {1} jumps</value>
+    <comment>How far out an intel alarm watches. {0} and {1} are numbers of jumps.</comment>
+  </data>
+  <data name="IntelReachJumpsOne" xml:space="preserve">
+    <value>{0} jump</value>
+    <comment>How far out an intel alarm watches.</comment>
+  </data>
+  <data name="IntelReachJumpsOther" xml:space="preserve">
+    <value>{0} jumps</value>
+    <comment>How far out an intel alarm watches. {0} is a number of jumps.</comment>
+  </data>
+  <data name="IntelReachLy" xml:space="preserve">
+    <value>{0} ly</value>
+    <comment>How far out an intel alarm watches. {0} is a number of light years.</comment>
+  </data>
+  <data name="IntelReachOr" xml:space="preserve">
+    <value>{0} or {1}</value>
+    <comment>Two distances, either of which counts, such as "5 jumps or 3 ly".</comment>
+  </data>
+  <data name="IntelDescNoSystems" xml:space="preserve">
+    <value>Intel (no systems chosen)</value>
+    <comment>An intel alarm that watches around systems, with none chosen.</comment>
+  </data>
+  <data name="IntelDescWithin" xml:space="preserve">
+    <value>Intel within {0} of {1}</value>
+    <comment>What an intel alarm watches. {0} is a distance, such as "5 jumps", {1} systems or characters.</comment>
+  </data>
+  <data name="IntelDescInSystems" xml:space="preserve">
+    <value>Intel in {0}</value>
+    <comment>What an intel alarm watches. {0} is solar systems.</comment>
+  </data>
+  <data name="IntelDescWithCharacters" xml:space="preserve">
+    <value>Intel in the system of {0}</value>
+    <comment>What an intel alarm watches. {0} is characters.</comment>
+  </data>
+  <data name="IntelDescYourCharacters" xml:space="preserve">
+    <value>your characters</value>
+    <comment>In place of names, when an intel alarm watches around all the player's characters.</comment>
+  </data>
+  <data name="IntelDescWhileUndocked" xml:space="preserve">
+    <value>{0} while undocked</value>
+    <comment>{0} is characters, watched around only while in space.</comment>
+  </data>
+  <data name="IntelDescMin" xml:space="preserve">
+    <value>{0}+ pilots</value>
+    <comment>A filter of an intel alarm: only this many pilots or more.</comment>
+  </data>
+  <data name="IntelDescNoFlags" xml:space="preserve">
+    <value>no flag-only reports</value>
+    <comment>A setting of an intel alarm: reports with only a warning in them do not fire it.</comment>
+  </data>
+  <data name="IntelDescSameLoudness" xml:space="preserve">
+    <value>same loudness near or far</value>
+    <comment>A setting of an intel alarm.</comment>
+  </data>
+  <data name="IntelDescRedOnly" xml:space="preserve">
+    <value>red only</value>
+    <comment>A setting of an intel alarm: only pilots with red (terrible) standing.</comment>
+  </data>
+  <data name="IntelDescNegativeOnly" xml:space="preserve">
+    <value>negative only</value>
+    <comment>A setting of an intel alarm: only pilots with negative standing.</comment>
+  </data>
+  <data name="IntelDescNoWatchList" xml:space="preserve">
+    <value>no watch list</value>
+    <comment>A setting of an intel alarm.</comment>
+  </data>
+  <data name="IntelDescWatchListOne" xml:space="preserve">
+    <value>watch list within {0} jump</value>
+    <comment>How far out the watch list counts.</comment>
+  </data>
+  <data name="IntelDescWatchListOther" xml:space="preserve">
+    <value>watch list within {0} jumps</value>
+    <comment>How far out the watch list counts. {0} is a number of jumps.</comment>
+  </data>
+  <data name="IntelDescPriorityOne" xml:space="preserve">
+    <value>{0} priority system</value>
+    <comment>How many systems are always watched.</comment>
+  </data>
+  <data name="IntelDescPriorityOther" xml:space="preserve">
+    <value>{0} priority systems</value>
+    <comment>How many systems are always watched.</comment>
+  </data>
+  <data name="IntelDescNoRoute" xml:space="preserve">
+    <value>not the route ahead</value>
+    <comment>A setting of an intel alarm: the systems still ahead on a route are not watched.</comment>
+  </data>
+  <data name="IntelDescNoCamps" xml:space="preserve">
+    <value>no gate camps</value>
+    <comment>A setting of an intel alarm.</comment>
+  </data>
+  <data name="IntelSumLyFrom" xml:space="preserve">
+    <value>{0} ly from {1}</value>
+    <comment>How far away something was seen. {0} is light years, {1} the character or system it is measured from.</comment>
+  </data>
+  <data name="IntelSumLyOut" xml:space="preserve">
+    <value>{0} ly out</value>
+    <comment>How far away something was seen. {0} is light years.</comment>
+  </data>
+  <data name="IntelSumThrough" xml:space="preserve">
+    <value>{0} through Thera or Turnur</value>
+    <comment>{0} is how far away something was seen, by the shortest way, which uses a wormhole at Thera or Turnur.</comment>
+  </data>
+  <data name="IntelPilotsOne" xml:space="preserve">
+    <value>{0} pilot</value>
+    <comment>Pilots whose names are unknown.</comment>
+  </data>
+  <data name="IntelPilotsOther" xml:space="preserve">
+    <value>{0} pilots</value>
+    <comment>Pilots whose names are unknown. {0} is how many.</comment>
+  </data>
+  <data name="IntelSumKill" xml:space="preserve">
+    <value>Kill in {0}: {1} lost to {2}</value>
+    <comment>Alarm summary. {0} is the solar system and how far it is, {1} the ship lost, {2} the attackers' ships, or how many pilots.</comment>
+  </data>
+  <data name="IntelSumCamp" xml:space="preserve">
+    <value>Gate camp in {0} on the {1} gate{2}: {3}</value>
+    <comment>Alarm summary. {0} is the solar system, {1} the system its gate leads to, {2} how far it is in brackets, or nothing, {3} the kills there.</comment>
+  </data>
+  <data name="IntelSumCampKillsOne" xml:space="preserve">
+    <value>{0} kill in {1} min</value>
+    <comment>Kills at a gate camp. {1} is minutes.</comment>
+  </data>
+  <data name="IntelSumCampKillsOther" xml:space="preserve">
+    <value>{0} kills in {1} min</value>
+    <comment>Kills at a gate camp. {0} is how many, {1} minutes.</comment>
+  </data>
+  <data name="IntelSumSeen" xml:space="preserve">
+    <value>{0} in {1}</value>
+    <comment>Alarm summary. {0} is who or what was reported, {1} the solar system and how far it is.</comment>
+  </data>
+  <data name="IntelSumHeadingTo" xml:space="preserve">
+    <value>approaching (heading to {0})</value>
+    <comment>Which way a pilot is going: nearer. {0} is a solar system.</comment>
+  </data>
+  <data name="IntelSumWasOne" xml:space="preserve">
+    <value>approaching (was {0} jump out)</value>
+    <comment>Which way a pilot is going: seen farther away before.</comment>
+  </data>
+  <data name="IntelSumWasOther" xml:space="preserve">
+    <value>approaching (was {0} jumps out)</value>
+    <comment>Which way a pilot is going: seen farther away before. {0} is a number of jumps.</comment>
+  </data>
+  <data name="IntelSumHeadingAway" xml:space="preserve">
+    <value>heading away to {0}</value>
+    <comment>Which way a pilot is going: farther away. {0} is a solar system.</comment>
+  </data>
+  <data name="IntelNoSnapshot" xml:space="preserve">
+    <value>The intel check has no intel snapshot to read.</value>
+    <comment>Error shown on an intel alarm: nothing has been read yet.</comment>
+  </data>
+  <data name="QueryNoSchema" xml:space="preserve">
+    <value>Query not run — the database's tables are not known yet.</value>
+    <comment>A database query was refused.</comment>
+  </data>
+  <data name="QueryTooLong" xml:space="preserve">
+    <value>Query stopped after {0:0} seconds. Narrow it: a shorter period, fewer owners, or a filter on an indexed column.</value>
+    <comment>A database query was stopped. {0} is seconds.</comment>
+  </data>
+  <data name="QueryOneStatement" xml:space="preserve">
+    <value>Query not run — one statement at a time.</value>
+    <comment>A database query was refused.</comment>
+  </data>
+  <data name="QueryNoTable" xml:space="preserve">
+    <value>Query not run — no such table: {0}.</value>
+    <comment>A database query was refused. {0} is the table it names.</comment>
+  </data>
+  <data name="QueryReadOnly" xml:space="preserve">
+    <value>Query not run — only reading is allowed.</value>
+    <comment>A database query was refused.</comment>
+  </data>
+  <data name="QueryNoPlan" xml:space="preserve">
+    <value>Query not run — the database gave no plan for it.</value>
+    <comment>A database query was refused: the database would not say how it would run it.</comment>
+  </data>
+  <data name="QueryNoSchemaNames" xml:space="preserve">
+    <value>Query not run — name tables without their schema.</value>
+    <comment>A database query was refused: it named a table as schema.table.</comment>
+  </data>
+  <data name="QueryNotAvailable" xml:space="preserve">
+    <value>Query not run — it uses something that is not available to queries.</value>
+    <comment>A database query was refused: it names something queries may not use.</comment>
   </data>
 </root>

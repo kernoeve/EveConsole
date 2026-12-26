@@ -31,9 +31,9 @@ sealed partial class Scenarios
         var fallback = Agent.Settings.ConversationRole.FallbackId;
         Configure(s => s.ConversationRole.FallbackId = "");
 
-        await FailedTurnAsync("500", Claude.Http(500, "api_error", "Internal server error"), "Claude returned 500");
+        await FailedTurnAsync("500", Claude.Http(500, "api_error", "Internal server error"), "Claude answered 500");
         await FailedTurnAsync("401", Claude.Http(401, "authentication_error", "invalid x-api-key"), "invalid x-api-key");
-        await FailedTurnAsync("429", Claude.Http(429, "rate_limit_error", "Number of request tokens has exceeded your per-minute rate limit", ("Retry-After", "30")), "Claude returned 429");
+        await FailedTurnAsync("429", Claude.Http(429, "rate_limit_error", "Number of request tokens has exceeded your per-minute rate limit", ("Retry-After", "30")), "Claude answered 429");
         await FailedTurnAsync("overloaded mid-stream", Claude.StreamError("Let me lo", "overloaded_error", "Overloaded"), "Overloaded");
         Check.Lacks(Panel.Messages[^1].Content, "Let me lo", "overloaded mid-stream: the half answer kept as a reply");
 

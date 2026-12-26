@@ -372,8 +372,10 @@ public sealed class AlarmActionVm : ReactiveObject
         Func<Task<string?>>               pickFile,
         AlarmActionKind                   kind,
         JsonElement                       cfg,
+        AlarmSendVm                       send,
         IReadOnlyList<EveChatService.Target>? channels = null)
     {
+        Send            = send;
         _sounds         = sounds;
         AvailableSounds = catalog;      // shared, so an imported file shows up in every picker
         _kind           = kind;
@@ -467,13 +469,15 @@ public sealed class AlarmActionVm : ReactiveObject
             this.RaisePropertyChanged(nameof(IsAgent));
             this.RaisePropertyChanged(nameof(IsAlert));
             this.RaisePropertyChanged(nameof(IsDialog));
+            this.RaisePropertyChanged(nameof(IsSend));
             this.RaisePropertyChanged(nameof(IsEveChat));
             this.RaisePropertyChanged(nameof(HasText));
         }
     }
 
     public IReadOnlyList<AlarmActionKind> AvailableKinds { get; } =
-        [AlarmActionKind.Sound, AlarmActionKind.TtsDirect, AlarmActionKind.AgentNotify, AlarmActionKind.Alert, AlarmActionKind.Dialog, AlarmActionKind.EveChat];
+        [AlarmActionKind.Sound, AlarmActionKind.TtsDirect, AlarmActionKind.AgentNotify, AlarmActionKind.Alert, AlarmActionKind.Dialog, AlarmActionKind.EveChat,
+         AlarmActionKind.Send];
 
     public ObservableCollection<AlarmSound> AvailableSounds { get; }
 
@@ -497,7 +501,12 @@ public sealed class AlarmActionVm : ReactiveObject
     public bool IsAgent  => Kind == AlarmActionKind.AgentNotify;
     public bool IsAlert  => Kind == AlarmActionKind.Alert;
     public bool IsDialog => Kind == AlarmActionKind.Dialog;
-    public bool HasText  => IsAlert || IsDialog;
+    public bool IsSend   => Kind == AlarmActionKind.Send;
+    public bool HasText  => IsAlert || IsDialog || IsSend;
+
+    /// <summary>Where it is sent, for that kind of action.</summary>
+    public AlarmSendVm Send { get; }
+
     public bool IsEveChat => Kind == AlarmActionKind.EveChat;
 
     /// <summary>The EVEChat channels this character may post in.</summary>
@@ -569,7 +578,9 @@ public sealed class AlarmActionVm : ReactiveObject
                     if (!string.IsNullOrWhiteSpace(Body))  o["body"]  = Body;
                 }
                 break;
+            case AlarmActionKind.Send:
             case AlarmActionKind.Dialog:
+                if (Kind == AlarmActionKind.Send) Send.WriteTo(o);
                 if (!UseDefaultText)
                 {
                     if (!string.IsNullOrWhiteSpace(Title)) o["title"]   = Title;
@@ -663,6 +674,8 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     // ── Muting this machine ───────────────────────────────────────────────────
 
     private readonly AlarmMuteState _mute;
+    private readonly AlarmPoster    _poster;
+    private readonly IDisposable    _destinationsFollowed;
     private readonly EveChatService? _eveChat;
 
     /// <summary>
@@ -680,11 +693,17 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         AlarmService      service,
         AlarmSoundService sounds,
         AlarmMuteState    mute,
+        AlarmPoster       poster,
         EveChatService?   eveChat = null)
     {
         _eveChat = eveChat;
         _mute = mute;
         mute.Changed += OnMuteChanged;
+
+        _poster = poster;
+        // Its error shows on the alarm; the lists come with it.
+        poster.Reported += OnFired;
+        _destinationsFollowed = DataChanges.Follow(DataArea.AlarmDestinations, () => _ = LoadDestinationsAsync());
 
         _store   = store;
         _names   = names;
@@ -759,8 +778,10 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     /// <summary>A copy of the tool closed: it stops following the alarms and the mute.</summary>
     public void Dispose()
     {
-        _mute.Changed  -= OnMuteChanged;
-        _service.Fired -= OnFired;
+        _mute.Changed    -= OnMuteChanged;
+        _service.Fired   -= OnFired;
+        _poster.Reported -= OnFired;
+        _destinationsFollowed.Dispose();
     }
 
     public IReadOnlyList<AlarmConditionChoice> Conditions { get; }
@@ -774,6 +795,15 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     /// <summary>Shared by every sound picker, so an imported file appears in all of them at once.</summary>
     public ObservableCollection<AlarmSound> SoundCatalog { get; } = [];
 
+    /// <summary>Where an alarm can be sent, shared by every action.</summary>
+    public ObservableCollection<AlarmDestination> Destinations { get; } = [];
+
+    private async Task LoadDestinationsAsync()
+    {
+        ListSync.Sync(Destinations, await Task.Run(() => _poster.DestinationsAsync()), d => d);
+        foreach (var action in AllActions) action.Send.Find();
+    }
+
     /// <summary>
     /// Opens a file picker and returns the chosen path. Set by the view, which is the only
     /// thing with a TopLevel to hang a dialog off.
@@ -783,7 +813,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     private AlarmActionVm NewActionVm(AlarmActionKind kind, JsonElement cfg) =>
         new(_sounds, SoundCatalog,
             () => PickSoundFileCallback?.Invoke() ?? Task.FromResult<string?>(null),
-            kind, cfg, _eveChat?.Targets())
+            kind, cfg, new AlarmSendVm(Destinations, _poster, () => Name, cfg), _eveChat?.Targets())
         { StageCount = Condition?.Stages ?? 0, OnRemove = a => Actions.Remove(a), OnPlayed = AudioChanged };
 
     /// <summary>A new action for a stage's list — a sound, like the flat list's default, to be changed.</summary>
@@ -934,6 +964,8 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
 
     public async Task LoadAsync()
     {
+        await LoadDestinationsAsync();
+
         // SQLite has no real async I/O — awaiting it on the UI thread still blocks the UI.
         var (rows, events, alerts) = await Task.Run(() => _store.LoadAsync());
 
@@ -960,7 +992,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
                 Enabled     = a.Enabled,
                 FireCount   = a.FireCount,
                 LastFiredAt = a.LastFiredAt,
-                Error       = a.LastError,
+                Error       = string.Join('\n', new[] { a.LastError, AlarmPoster.ErrorText(a.SendError) }.Where(e => !string.IsNullOrEmpty(e))) is { Length: > 0 } error ? error : null,
             });
         }
 
@@ -1491,6 +1523,8 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
             StatusText = string.Format(AlarmsText.ErrAddListEntry, emptyList.Label);
             return;
         }
+
+        if (AllActions.Any(a => a.IsSend && !a.Send.IsReady)) { StatusText = AlarmsText.ErrSendNowhere; return; }
 
         // A window half-typed is a window nobody meant: refuse rather than guess. One whole
         // sentence per box, not "Active {from|thru}".

@@ -711,15 +711,18 @@ public class WorklistService(
                 // Stamped onto each line as well, off the same two lookups. The manifest shows a
                 // per-item value and volume, and taking them from anywhere else would let the
                 // lines disagree with the total they add up to.
-                var lines = item.Lines.Count == 0 ? item.Lines
-                    : item.Lines.Select(l => l with
-                      {
-                          Volume = volumes.GetValueOrDefault(l.TypeId) * l.Quantity,
-                          Value  = prices.GetValueOrDefault(l.TypeId)  * l.Quantity,
-                      }).ToList();
+                List<WorklistLine> Stamped(IReadOnlyList<WorklistLine> of) => of.Select(l => l with
+                {
+                    Volume = volumes.GetValueOrDefault(l.TypeId) * l.Quantity,
+                    Value  = prices.GetValueOrDefault(l.TypeId)  * l.Quantity,
+                }).ToList();
 
                 if (m3 > 0 || isk > 0)
-                    section.Items[i] = item with { Volume = m3, Value = isk, Lines = lines };
+                    section.Items[i] = item with
+                    {
+                        Volume = m3, Value = isk, Lines = Stamped(item.Lines),
+                        Planets = item.Planets.Select(p => p with { TakeOff = Stamped(p.TakeOff), Bring = Stamped(p.Bring) }).ToList(),
+                    };
 
                 if (item.WaitingJobs.Any(w => w.MissingLines.Any(l => l.Volume == 0)))
                     section.Items[i] = section.Items[i] with
@@ -745,7 +748,7 @@ public class WorklistService(
     /// </summary>
     private async Task ApplyStateAsync(List<WorklistSection> sections, CancellationToken ct)
     {
-        var keys = sections.SelectMany(s => s.Items).Select(i => i.Key).Distinct().ToList();
+        var keys = sections.SelectMany(s => s.Items).SelectMany(i => i.FormerKeys.Append(i.Key)).Distinct().ToList();
         if (keys.Count == 0) return;
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
@@ -764,6 +767,15 @@ public class WorklistService(
             for (int i = 0; i < section.Items.Count; i++)
             {
                 var item = section.Items[i];
+                var former = item.FormerKeys.Where(states.ContainsKey).Select(k => states[k]).ToList();
+                var snoozed = former.Where(f => f.SnoozedUntil > now).Select(f => f.SnoozedUntil!.Value).ToList();
+                var all     = snoozed.Count > 0 && snoozed.Count == item.FormerKeys.Count;
+                if (snoozed.Count > 0 && !all)
+                {
+                    var note = string.Format(WorklistText.PartlySnoozed, snoozed.Max().ToLocalTime().ToString(CommonText.DateMonthDayTime));
+                    item = section.Items[i] = item with { Note = note, Detail = $"{item.MarkedDetail} {note}" };
+                }
+
                 if (states.TryGetValue(item.Key, out var st))
                 {
                     section.Items[i] = item with
@@ -774,7 +786,9 @@ public class WorklistService(
                 }
                 else
                 {
-                    section.Items[i] = item with { FirstSeenAt = now };
+                    DateTimeOffset  since = former.Count > 0 ? former.Min(f => f.FirstSeenAt) : now;
+                    DateTimeOffset? until = all ? snoozed.Min() : null;
+                    section.Items[i] = item with { FirstSeenAt = since, SnoozedUntil = until };
 
                     // ⚠️ Only once per key. The same suggestion can appear in more than one
                     // section — the key is what makes it the same suggestion — and adding a row
@@ -783,7 +797,7 @@ public class WorklistService(
                     // first-seen stamp, not just the repeated one, and the "age" column stayed
                     // empty for all of them.
                     if (seen.Add(item.Key))
-                        newState.Add(new WorklistItemState { Key = item.Key, FirstSeenAt = now });
+                        newState.Add(new WorklistItemState { Key = item.Key, FirstSeenAt = since, SnoozedUntil = until });
                 }
             }
         }

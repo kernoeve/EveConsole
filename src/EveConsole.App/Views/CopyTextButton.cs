@@ -82,9 +82,6 @@ public class CopyTextButton : Button
     {
         if (string.IsNullOrEmpty(text) || TopLevel.GetTopLevel(from)?.Clipboard is not { } clipboard) return;
         await clipboard.SetTextAsync(text);
-        // The main window, even from a tool in a window of its own.
-        var main = TopLevel.GetTopLevel(from) as MainWindow
-                   ?? (Application.Current?.ApplicationLifetime as IClassicDesktopStyleApplicationLifetime)?.MainWindow as MainWindow;
-        _ = main?.ShowToastAsync(string.Format(AssetsText.ToastNameCopied, text));
+        _ = MainWindow.From(from)?.ShowToastAsync(string.Format(AssetsText.ToastNameCopied, text));
     }
 }

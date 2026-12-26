@@ -308,6 +308,26 @@
     <value>Not saved yet</value>
     <comment>Fitting tool, under the fit's name: the fit has never been saved, so Save is off until Save As is used.</comment>
   </data>
+  <data name="SkillsWhoCanFly" xml:space="preserve">
+    <value>Who can use this fit?</value>
+    <comment>Fitting tool, the line under the fit's name. No character is chosen; a click shows all of them.</comment>
+  </data>
+  <data name="SkillsCanFly" xml:space="preserve">
+    <value>{0} has the skills for this fit</value>
+    <comment>Fitting tool, the line under the fit's name. {0} the pilot.</comment>
+  </data>
+  <data name="SkillsLackingOne" xml:space="preserve">
+    <value>{1} can't use {0} thing on it yet: {2} to train</value>
+    <comment>Fitting tool, the line under the fit's name. {0} how many things on the fit the pilot can't use, {1} the pilot, {2} how long training for them takes.</comment>
+  </data>
+  <data name="SkillsLackingOther" xml:space="preserve">
+    <value>{1} can't use {0} things on it yet: {2} to train</value>
+    <comment>Fitting tool, the line under the fit's name. {0} how many things on the fit the pilot can't use, {1} the pilot, {2} how long training for them takes.</comment>
+  </data>
+  <data name="TipSkillLine" xml:space="preserve">
+    <value>Shows which skills are missing, for each of your characters, and how long they take</value>
+    <comment>Fitting tool, the line under the fit's name. Tooltip.</comment>
+  </data>
   <data name="TitleOverwriteFit" xml:space="preserve">
     <value>Overwrite fit</value>
     <comment>Fitting tool: title of the yes/no question asked before Save As overwrites a fit.</comment>

@@ -228,8 +228,9 @@ public static class AgentDataNotes
         choice and the build-cost gap fill that make the stored number the app's own answer.
 
         ⚠️ The stored price ALREADY includes the "% over build cost" fill for items with no
-        market. Rows carrying FromMarketData = false are that fill. Do not add a markup
-        yourself and do not exclude those rows as though they were missing.
+        market. FromMarketData = false marks that fill; SellEstimated = true
+        marks a SellPrice alone filled so. Do not add a markup
+        yourself or leave those rows out as missing.
 
         FALLBACK. Where an item has no market price at all, use ContractPrices.BestPrice.
         Say when you have fallen back to it.

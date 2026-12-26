@@ -92,7 +92,8 @@ public record EsiMarketOrder(
     [property: JsonPropertyName("escrow")]        double? Escrow,
     [property: JsonPropertyName("is_corporation")]bool?   IsCorporation,
     [property: JsonPropertyName("region_id")]     int?    RegionId,
-    [property: JsonPropertyName("state")]         string? State
+    [property: JsonPropertyName("state")]         string? State,
+    [property: JsonPropertyName("issued_by")]     long?   IssuedBy = null
 );
 
 // ── Contracts ─────────────────────────────────────────────────────────────────
@@ -881,6 +882,14 @@ public record EsiStructureDetail(
     [property: JsonPropertyName("owner_id")]        long   OwnerId,
     [property: JsonPropertyName("type_id")]         int?   TypeId,
     [property: JsonPropertyName("position")]        EsiStructurePosition? Position
+);
+
+/// <summary>A character's search: the ids of each kind asked for, a kind left out when it found none.</summary>
+public record EsiSearchIds(
+    [property: JsonPropertyName("character")]   IReadOnlyList<long>? Character,
+    [property: JsonPropertyName("corporation")] IReadOnlyList<long>? Corporation,
+    [property: JsonPropertyName("alliance")]    IReadOnlyList<long>? Alliance,
+    [property: JsonPropertyName("structure")]   IReadOnlyList<long>? Structure
 );
 
 public record EsiLocationSearch(

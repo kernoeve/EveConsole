@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text.Json;
+using EveConsole.Localization;
 
 namespace EveConsole.Services.WebStore;
 
@@ -66,7 +67,7 @@ public sealed class SiteReleases(HttpClient github, bool prereleases = false, st
     {
         var entries = await ListAsync(ct);
         if (entries.Count == 0)
-            throw new NoReleaseException(NoReleaseException.Reason.None, $"No release of the site was found at https://github.com/{repository}/releases.");
+            throw new NoReleaseException(NoReleaseException.Reason.None, string.Format(SalesText.ReleaseNone, $"https://github.com/{repository}/releases"));
 
         int? newest = null;
         foreach (var e in entries)
@@ -76,17 +77,17 @@ public sealed class SiteReleases(HttpClient github, bool prereleases = false, st
             newest ??= manifest.Protocol;
             if (manifest.Protocol != protocol) continue;
 
-            progress?.Report($"Downloading site {manifest.Version}…");
+            progress?.Report(string.Format(SalesText.ReleaseDownloading, manifest.Version));
             var module = await github.GetByteArrayAsync(e.ModuleUrl, ct);
             var hash   = Convert.ToHexString(SHA256.HashData(module)).ToLowerInvariant();
             if (!hash.Equals(manifest.Sha256, StringComparison.OrdinalIgnoreCase))
-                throw new NoReleaseException(NoReleaseException.Reason.Damaged, $"The module in release {e.Tag} does not match its manifest (SHA-256 differs). Not deployed.");
+                throw new NoReleaseException(NoReleaseException.Reason.Damaged, string.Format(SalesText.ReleaseDamaged, e.Tag));
             return new Release(e.Tag, manifest, module);
         }
 
         throw new NoReleaseException(newest > protocol ? NoReleaseException.Reason.NeedsNewerApp : NoReleaseException.Reason.TooOld, newest is { } n && n > protocol
-            ? $"The site's newest release speaks protocol {n}; this EVE Console speaks {protocol}. Update EVE Console, then deploy."
-            : $"No release of the site speaks protocol {protocol}.");
+            ? string.Format(SalesText.ReleaseNeedsNewerApp, n, protocol)
+            : string.Format(SalesText.ReleaseNoneFits, protocol));
     }
 
     /// <summary>The newest release, whatever protocol it speaks, or null when there is none.</summary>

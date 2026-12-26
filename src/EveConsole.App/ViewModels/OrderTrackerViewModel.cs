@@ -225,7 +225,14 @@ public class TrackedOrderRowVm : ReactiveObject
         StatusRaw   = o.Status;
         IsPriority  = o.IsPriority;
         PriorityMark = o.IsPriority ? "★" : "";
-        Status      = o.Status.Length > 0 ? char.ToUpper(o.Status[0]) + o.Status[1..] : o.Status;
+        Status      = o.Status switch
+        {
+            "pending"   => SalesText.OrderStatusPending,
+            "completed" => SalesText.OrderStatusCompleted,
+            "canceled"  => SalesText.OrderStatusCanceled,
+            { Length: > 0 } other => char.ToUpper(other[0]) + other[1..],
+            _ => "",
+        };
 
         LinkedJobId      = o.LinkedJobId;
         LinkedContractId = o.LinkedContractId;
@@ -361,10 +368,10 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
     public ReactiveCommand<Unit, Unit> RefreshCommand { get; }
 
     /// <summary>Shown in the filter for "do not filter" and "anything tagged at all".</summary>
-    public const string AnyLabel    = "(any)";
-    public const string HasAnyLabel = "(labelled)";
+    public static string AnyLabel    => WorklistText.FilterAny;
+    public static string HasAnyLabel => SalesText.FilterLabelled;
 
-    public BulkObservableCollection<string> LabelOptions { get; } = [];
+    public BulkObservableCollection<string> LabelOptions { get; } = [AnyLabel, HasAnyLabel];
 
     private string _labelFilter = AnyLabel;
     public string LabelFilter
@@ -495,7 +502,9 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
             await OnUi.InvokeAsync(() =>
             {
                 var keep = LabelFilter;
-                LabelOptions.ResetTo([AnyLabel, HasAnyLabel, .. known]);
+                List<string> options = [AnyLabel, HasAnyLabel, .. known];
+                if (options.SequenceEqual(LabelOptions)) return;   // refilling it for nothing leaves the box blank
+                LabelOptions.ResetTo(options);
                 // Held even when the label has just stopped existing, so a filter does not
                 // silently widen to everything the moment its last order is untagged.
                 _labelFilter = LabelOptions.Contains(keep) ? keep : AnyLabel;
@@ -508,7 +517,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("OrderTrackerViewModel", "Load", ex);
-            StatusText = AppErrorLogger.Line("Error loading orders", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { _loading = false; }
     }
@@ -547,7 +556,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
         Rows.SyncTo(list, r => r.Id, r => r.Signature);
 
         if (keepId is { } id) Selected = Rows.FirstOrDefault(r => r.Id == id);
-        StatusText = $"{list.Count:N0} order(s)";
+        StatusText = Plurals.Format(SalesText.ResourceManager, nameof(SalesText.OrdersShownOther), list.Count);
     }
 
     private static bool TryDate(string s, out DateTime date)
@@ -622,7 +631,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
 
             await LoadAsync();
         }
-        catch (Exception ex) { _errorLogger.Log("OrderTrackerViewModel", "Add", ex); StatusText = AppErrorLogger.Line("Error adding order", ex); }
+        catch (Exception ex) { _errorLogger.Log("OrderTrackerViewModel", "Add", ex); StatusText = AppErrorLogger.Line(CommonText.CouldNotAdd, ex); }
     }
 
     private async Task EditAsync()
@@ -642,7 +651,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
 
             await LoadAsync();
         }
-        catch (Exception ex) { _errorLogger.Log("OrderTrackerViewModel", "Edit", ex); StatusText = AppErrorLogger.Line("Error saving order", ex); }
+        catch (Exception ex) { _errorLogger.Log("OrderTrackerViewModel", "Edit", ex); StatusText = AppErrorLogger.Line(CommonText.CouldNotSave, ex); }
     }
 
 
@@ -654,7 +663,7 @@ public class OrderTrackerViewModel : ReactiveObject, IDisposable
             await _orders.DeleteAsync(Selected.Id);
             await LoadAsync();
         }
-        catch (Exception ex) { _errorLogger.Log("OrderTrackerViewModel", "Delete", ex); StatusText = AppErrorLogger.Line("Error deleting order", ex); }
+        catch (Exception ex) { _errorLogger.Log("OrderTrackerViewModel", "Delete", ex); StatusText = AppErrorLogger.Line(CommonText.CouldNotDelete, ex); }
     }
 
     /// <summary>Type search for the add/edit dialog: best match first (<see cref="GameData.FindItemsAsync"/>).</summary>

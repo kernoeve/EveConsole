@@ -963,4 +963,7 @@
     <value>你有 {0} 条未读私信。</value>
     <comment>An alert on the Overview. {0} = how many.</comment>
   </data>
+  <data name="NewsNoTitle" xml:space="preserve">
+    <value>（无标题）</value>
+  </data>
 </root>

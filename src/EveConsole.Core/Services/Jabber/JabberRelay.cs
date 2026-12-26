@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using EveConsole.Localization;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -712,10 +713,10 @@ public sealed partial class JabberService : IDisposable
 
                 if (row is { State: CommandWaiting } && waited > PickupWait
                     && await db.JabberCommands.Where(c => c.Id == id && c.State == CommandWaiting).ExecuteDeleteAsync(ct) > 0)
-                    throw new XmppException(XmppFailure.Network, "Nothing is running the background processes, so this was not done.");
+                    throw new XmppException(XmppFailure.Network, CommonText.NetNoBackground);
 
                 if (row is null || waited > NoFinalAnswerAfter)
-                    throw new XmppException(XmppFailure.Network, "The background process did not answer, so this may not have been done.");
+                    throw new XmppException(XmppFailure.Network, CommonText.NetBackgroundSilent);
             }
         }
         finally { _waiting.TryRemove(id, out _); }
@@ -777,7 +778,7 @@ public sealed partial class JabberService : IDisposable
         var error = "";
 
         try { result = await DoCommandAsync(command, ct); }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { error = "The background process is stopping."; }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { error = CommonText.BackgroundStopping; }
         catch (Exception e) { error = e.Message; }
 
         // The answer is written even when stopping, so whoever asked is not left waiting.
@@ -797,7 +798,7 @@ public sealed partial class JabberService : IDisposable
     private async Task<string> DoCommandAsync(JabberCommand command, CancellationToken ct)
     {
         if (SessionOf(command.AccountId) is null) await LoadAccountsAsync(ct);
-        var session = SessionOf(command.AccountId) ?? throw new XmppException(XmppFailure.Network, "That account is gone.");
+        var session = SessionOf(command.AccountId) ?? throw new XmppException(XmppFailure.Network, JabberText.ErrAccountGone);
         var a = JsonSerializer.Deserialize<CommandArgs>(command.Args) ?? new CommandArgs();
 
         switch (command.Kind)
@@ -827,7 +828,7 @@ public sealed partial class JabberService : IDisposable
             case "details":       return JsonSerializer.Serialize(await RoomDetailsAsync(session, a.Conversation, ct));
             case "browse":        return JsonSerializer.Serialize(await BrowseRoomsAsync(session, a.Conversation, ct));
             case "slot":          return JsonSerializer.Serialize(await UploadSlotAsync(session, a.Name, a.Size, a.ContentType, ct));
-            default:              throw new InvalidOperationException($"Nothing knows how to do {command.Kind}.");
+            default:              throw new InvalidOperationException(string.Format(CommonText.NetUnknownCommand, command.Kind));
         }
 
         return "";

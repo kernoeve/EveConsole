@@ -200,7 +200,7 @@ public class IncomeExpenseViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("IncomeExpenseViewModel", "Load", ex);
-            StatusText = AppErrorLogger.Line("Error loading data", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { IsLoading = false; }
 

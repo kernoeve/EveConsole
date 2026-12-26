@@ -72,7 +72,7 @@ public class InvLevelCollectionTransfer(IDbContextFactory<AppDbContext> dbFactor
 
         var collection = await db.InvLevelCollections.AsNoTracking()
             .FirstOrDefaultAsync(c => c.Id == collectionId, ct)
-            ?? throw new InvalidOperationException("That collection no longer exists.");
+            ?? throw new InvalidOperationException(AssetsText.InvCollectionGone);
 
         var groups = await db.InvLevelGroups.AsNoTracking()
             .Where(g => g.CollectionId == collectionId)
@@ -134,9 +134,9 @@ public class InvLevelCollectionTransfer(IDbContextFactory<AppDbContext> dbFactor
     public async Task<ImportResult> ImportAsync(Stream input, CancellationToken ct = default)
     {
         var file = await JsonSerializer.DeserializeAsync<InvCollectionFile>(input, Json, ct)
-                   ?? throw new InvalidOperationException("That file is not a collection export.");
+                   ?? throw new InvalidOperationException(AssetsText.InvCollectionNotAFile);
         if (file.Groups.Count == 0)
-            throw new InvalidOperationException("That file contains no groups.");
+            throw new InvalidOperationException(AssetsText.InvCollectionNoGroups);
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 

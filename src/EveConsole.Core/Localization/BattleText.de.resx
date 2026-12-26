@@ -194,7 +194,7 @@
     <value>Bis (EVE-Zeit):</value>
   </data>
   <data name="TimeHint" xml:space="preserve">
-    <value>jjjj-mm-tt hh:mm</value>
+    <value>JJJJ-MM-TT hh:mm</value>
   </data>
   <data name="WatchLive" xml:space="preserve">
     <value>Live verfolgen</value>

@@ -100,13 +100,14 @@ public sealed class AgentSchema
 
     /// <summary>
     /// Whether a column lets whoever reads it act as the owner: never described, and never read for a model
-    /// (<see cref="Tools.Data.ReadOnlyQuery"/>). A webhook's address is one: posting to it needs nothing else.
+    /// (<see cref="Tools.Data.ReadOnlyQuery"/>). A webhook's address is one: posting to it needs nothing else. So is an ntfy topic: whoever knows it reads what is sent there.
     /// </summary>
     public static bool IsSecret(string table, string column) =>
         column.EndsWith("Token", StringComparison.OrdinalIgnoreCase)
         || column.EndsWith("Secret", StringComparison.OrdinalIgnoreCase)
         || column.EndsWith("Password", StringComparison.OrdinalIgnoreCase)
-        || (table.EndsWith("Webhooks", StringComparison.OrdinalIgnoreCase) && column.Equals("Url", StringComparison.OrdinalIgnoreCase));
+        || (table.EndsWith("Webhooks", StringComparison.OrdinalIgnoreCase) && column.Equals("Url", StringComparison.OrdinalIgnoreCase))
+        || (table.Equals("NtfyTopics", StringComparison.OrdinalIgnoreCase) && column.Equals("Topic", StringComparison.OrdinalIgnoreCase));
 
     public IReadOnlyList<string> TableNames => [.. _tables.Keys];
 
@@ -141,7 +142,8 @@ public sealed class AgentSchema
     /// </summary>
     public const string ConnectorsTable = "Connectors";
 
-    public static AgentSchema Build(AppDbContext db)
+    /// <param name="conversations">Whether the private conversations are in it. For a query of the owner's own, never for a model's.</param>
+    public static AgentSchema Build(AppDbContext db, bool conversations = false)
     {
         var tables = new Dictionary<string, List<Column>>(StringComparer.OrdinalIgnoreCase);
         var hidden = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { Services.SharedLogins.Table };
@@ -157,11 +159,11 @@ public sealed class AgentSchema
             // and for the emote packs their groups pass around, which are pictures and nothing to ask about.
             // Linked characters too: which characters are whose, for other people, given to this install
             // by somewhere they registered them — not the owner's to hand to a provider.
-            if (table.StartsWith("Jabber", StringComparison.OrdinalIgnoreCase)
-                || table.StartsWith("Irc", StringComparison.OrdinalIgnoreCase)
-                || table.StartsWith("Mumble", StringComparison.OrdinalIgnoreCase)
-                || table.StartsWith("Emote", StringComparison.OrdinalIgnoreCase)
-                || table.StartsWith("Linked", StringComparison.OrdinalIgnoreCase)
+            if ((!conversations && (table.StartsWith("Jabber", StringComparison.OrdinalIgnoreCase)
+                                    || table.StartsWith("Irc", StringComparison.OrdinalIgnoreCase)
+                                    || table.StartsWith("Mumble", StringComparison.OrdinalIgnoreCase)
+                                    || table.StartsWith("Emote", StringComparison.OrdinalIgnoreCase)
+                                    || table.StartsWith("Linked", StringComparison.OrdinalIgnoreCase)))
                 || table.Equals(PreferencesTable, StringComparison.OrdinalIgnoreCase)
                 || table.Equals(ConnectorsTable, StringComparison.OrdinalIgnoreCase))
             {

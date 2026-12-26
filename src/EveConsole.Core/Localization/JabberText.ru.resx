@@ -468,4 +468,73 @@
   <data name="RefusedUnknown" xml:space="preserve">
     <value>Комната отказала без объяснения.</value>
   </data>
+  <data name="ErrAccountGone" xml:space="preserve">
+    <value>Этой учётной записи больше нет.</value>
+  </data>
+  <data name="ErrNoUploadPlace" xml:space="preserve">
+    <value>Сервер не сообщил, куда поместить файл.</value>
+  </data>
+  <data name="ErrUploadPlain" xml:space="preserve">
+    <value>Сервер предложил для файла незашифрованный адрес.</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>Этот сервер не принимает файлы.</value>
+  </data>
+  <data name="ErrRefused" xml:space="preserve">
+    <value>Сервер отказал: {0}.</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>Адрес должен иметь вид имя@домен.</value>
+  </data>
+  <data name="ErrNoEncryption" xml:space="preserve">
+    <value>Сервер не предлагает шифрование.</value>
+  </data>
+  <data name="ErrEncryptionRefused" xml:space="preserve">
+    <value>Сервер отказался включить шифрование.</value>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>Сервер отклонил вход ({0}).</value>
+  </data>
+  <data name="ErrNoFeatures" xml:space="preserve">
+    <value>Сервер не прислал список возможностей.</value>
+  </data>
+  <data name="ErrUnexpected" xml:space="preserve">
+    <value>Сервер прислал нечто неожиданное ({0}).</value>
+  </data>
+  <data name="ErrTooDeep" xml:space="preserve">
+    <value>Сообщение сервера имеет слишком глубокую вложенность.</value>
+  </data>
+  <data name="ErrTooLarge" xml:space="preserve">
+    <value>Одно из сообщений сервера слишком велико.</value>
+  </data>
+  <data name="ErrCutOff" xml:space="preserve">
+    <value>Сервер закрыл соединение посреди сообщения.</value>
+  </data>
+  <data name="ErrNoLoginMethod" xml:space="preserve">
+    <value>Сервер не предлагает ни одного известного этой программе способа входа ({0}).</value>
+  </data>
+  <data name="ErrServerUnproven" xml:space="preserve">
+    <value>Сервер не смог доказать, что знает пароль.</value>
+  </data>
+  <data name="ErrNoSession" xml:space="preserve">
+    <value>Сервер не предлагает сеанс.</value>
+  </data>
+  <data name="ErrNoAddress" xml:space="preserve">
+    <value>Сервер не сообщил, какой адрес он назначил.</value>
+  </data>
+  <data name="ErrRefusedStep" xml:space="preserve">
+    <value>Сервер отклонил шаг: {0}.</value>
+  </data>
+  <data name="ErrServerEnded" xml:space="preserve">
+    <value>Сервер завершил соединение ({0}).</value>
+  </data>
+  <data name="ErrBadLoginData" xml:space="preserve">
+    <value>Сервер прислал неверные данные входа.</value>
+  </data>
+  <data name="ErrChallengeMismatch" xml:space="preserve">
+    <value>Проверочный запрос сервера не совпадает.</value>
+  </data>
+  <data name="ErrChallengeMalformed" xml:space="preserve">
+    <value>Проверочный запрос сервера имеет неверный формат.</value>
+  </data>
 </root>

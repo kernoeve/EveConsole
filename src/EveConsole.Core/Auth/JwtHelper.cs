@@ -1,5 +1,6 @@
 ﻿using System.Text;
 using System.Text.Json;
+using EveConsole.Localization;
 
 namespace EveConsole.Auth;
 
@@ -13,19 +14,27 @@ public static class JwtHelper
     /// Returns the Eve character ID from an ESI JWT access token.
     /// ESI encodes it in the "sub" claim as "CHARACTER:EVE:{id}".
     /// </summary>
+    /// <exception cref="InvalidOperationException">It holds none: a sentence for the person signing in, with the technical reason inside.</exception>
     public static long GetCharacterId(string accessToken)
     {
-        var payload = DecodePayload(accessToken);
+        try { return CharacterIdIn(DecodePayload(accessToken)); }
+        catch (Exception ex) when (ex is FormatException or JsonException or ArgumentException or InvalidOperationException)
+        {
+            throw new InvalidOperationException(CommonText.SsoTokenUnreadable, ex);
+        }
+    }
 
+    private static long CharacterIdIn(JsonElement payload)
+    {
         if (!payload.TryGetProperty("sub", out var sub))
-            throw new InvalidOperationException("JWT has no 'sub' claim.");
+            throw new FormatException("JWT has no 'sub' claim.");
 
         var subValue = sub.GetString() ?? "";
 
         // Format: "CHARACTER:EVE:12345678"
         var parts = subValue.Split(':');
         if (parts.Length != 3 || !long.TryParse(parts[2], out var id))
-            throw new InvalidOperationException($"Unexpected 'sub' format: {subValue}");
+            throw new FormatException($"Unexpected 'sub' format: {subValue}");
 
         return id;
     }

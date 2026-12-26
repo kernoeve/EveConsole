@@ -233,6 +233,8 @@
     <value>Vertieft</value>
   </data>
   <data name="StyleRidge" xml:space="preserve">
+    <value>Grat</value>
+  </data>
   <data name="OutlineTitle" xml:space="preserve"><value>Gliederung</value></data>
   <data name="StyleCard" xml:space="preserve"><value>Karte</value><comment>A panel's edge: a lighter rounded box, as the Overview's sections are.</comment></data>
   <data name="OutlineCell" xml:space="preserve"><value>Zeile {0}, Spalte {1}</value></data>
@@ -256,8 +258,6 @@
   <data name="PaddingRight" xml:space="preserve"><value>Rechts</value></data>
   <data name="PaddingBottom" xml:space="preserve"><value>Unten</value></data>
   <data name="PaddingNote" xml:space="preserve"><value>Pixel bei 100 %, frei gehalten innerhalb des Panels oder um die Zellen eines Rasters und zwischen ihnen. Ein erhabener, vertiefter oder gerippter Rand hält 4 weitere frei, eine Karte 5, damit nichts in ihre runden Ecken reicht.</value></data>
-    <value>Grat</value>
-  </data>
   <data name="MenuDockControl" xml:space="preserve">
     <value>Element andocken</value>
   </data>
@@ -560,5 +560,14 @@
   </data>
   <data name="PageNameHint" xml:space="preserve">
     <value>Leer: Name der Website</value>
+  </data>
+  <data name="NewBlankLayout" xml:space="preserve">
+    <value>Leer</value>
+  </data>
+  <data name="OpenTemplatesFolder" xml:space="preserve">
+    <value>Vorlagenordner öffnen</value>
+  </data>
+  <data name="TipNewLayout" xml:space="preserve">
+    <value>Ein neues Layout leer oder aus einer Vorlage beginnen. Ein in den Vorlagenordner exportiertes Layout wird zur Vorlage.</value>
   </data>
 </root>

@@ -99,7 +99,7 @@ public sealed class ElevenLabsTtsService : IDisposable
         using var resp = await _http.SendAsync(req, timeout.Token);
         var body = await resp.Content.ReadAsStringAsync(timeout.Token);
         if (!resp.IsSuccessStatusCode)
-            throw new HttpRequestException($"ElevenLabs answered {(int)resp.StatusCode}: {Reason(body)}", null, resp.StatusCode);
+            throw new HttpRequestException(string.Format(SettingsText.VoiceServiceAnswered, "ElevenLabs", (int)resp.StatusCode, Reason(body)), null, resp.StatusCode);
         return JsonDocument.Parse(body);
     }
 
@@ -185,9 +185,9 @@ public sealed class ElevenLabsTtsService : IDisposable
     public async Task<Func<CancellationToken, Task>> PrepareAsync(string text, CancellationToken ct = default)
     {
         var vlc = GetVlc() ?? throw new InvalidOperationException(SettingsText.PiperNoVlc);
-        if (string.IsNullOrEmpty(_apiKey)) throw new InvalidOperationException("No ElevenLabs API key is set.");
+        if (string.IsNullOrEmpty(_apiKey)) throw new InvalidOperationException(string.Format(SettingsText.VoiceNoKey, "ElevenLabs"));
         if (_voiceId.Length == 0 || _model.Length == 0)
-            throw new InvalidOperationException("No ElevenLabs voice or model is chosen for this voice — choose them in Settings.");
+            throw new InvalidOperationException(string.Format(SettingsText.VoiceNotChosen, "ElevenLabs"));
         var stripped = SpeechText.EngineMarkdown(text);
         if (string.IsNullOrWhiteSpace(stripped)) return _ => Task.CompletedTask;
 
@@ -214,11 +214,11 @@ public sealed class ElevenLabsTtsService : IDisposable
         {
             var detail = await resp.Content.ReadAsStringAsync(CancellationToken.None);
             throw new HttpRequestException(
-                $"ElevenLabs answered {(int)resp.StatusCode} {resp.ReasonPhrase}: {(detail.Length > 200 ? detail[..200] + "…" : detail)}");
+                string.Format(SettingsText.VoiceServiceAnswered, "ElevenLabs", $"{(int)resp.StatusCode} {resp.ReasonPhrase}", detail.Length > 200 ? detail[..200] + "…" : detail));
         }
 
         var bytes = await resp.Content.ReadAsByteArrayAsync(ct);
-        if (bytes.Length == 0) throw new InvalidOperationException("ElevenLabs returned no audio.");
+        if (bytes.Length == 0) throw new InvalidOperationException(string.Format(SettingsText.VoiceNoAudio, "ElevenLabs"));
         bytes = SpeechLoudness.Level(bytes);
         LastSynthesis = made.Elapsed;
         LastAudio     = bytes;

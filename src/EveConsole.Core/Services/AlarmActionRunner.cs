@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using EveConsole.Agent;
 using EveConsole.Alarms;
 using EveConsole.Data;
 using EveConsole.Localization;
@@ -22,6 +23,7 @@ public sealed class AlarmActionRunner
     private readonly ClientSignals                   _signals;
     private readonly AlarmMuteState                  _mute;
     private readonly AlarmConditionRegistry          _registry;
+    private readonly AlarmPoster                     _poster;
     private readonly Online.EveChatService?          _eveChat;
 
     public AlarmActionRunner(
@@ -31,6 +33,7 @@ public sealed class AlarmActionRunner
         ClientSignals                   signals,
         AlarmMuteState                  mute,
         AlarmConditionRegistry          registry,
+        AlarmPoster                     poster,
         Online.EveChatService?          eveChat = null)
     {
         _dbFactory = dbFactory;
@@ -39,6 +42,7 @@ public sealed class AlarmActionRunner
         _signals   = signals;
         _mute      = mute;
         _registry  = registry;
+        _poster    = poster;
         _eveChat   = eveChat;
     }
 
@@ -84,9 +88,9 @@ public sealed class AlarmActionRunner
     /// <summary>
     /// Turns a firing into its effects. Runs on the client holding the worker lease.
     ///
-    /// <para>⚠️ Only the Alert action happens here. The other three — a sound, a dialog, the agent
+    /// <para>⚠️ Only the Alert and Send actions happen here. The others — a sound, a dialog, the agent
     /// speaking — happen at a person's machine, and the worker may be headless or on a server in
-    /// another room. So it does the one thing that is a database write, resolves the wording for
+    /// another room. So it does the two that must happen once for all clients, resolves the wording for
     /// the rest while it still has the matches in hand, and publishes. Every client, this one
     /// included, then performs whatever it is willing to.</para>
     ///
@@ -156,6 +160,17 @@ public sealed class AlarmActionRunner
                         somethingElse = true;
                         break;
 
+                    case AlarmActionKind.Send:
+                        // Not waited for: a slow service must not hold up the sound, nor the other alarms.
+                        var (service, destination, _) = AlarmPoster.ReadConfig(action.ConfigJson);
+                        _poster.Post(alarm, new AlarmPost(service, destination,
+                            Expand(Str(cfg, "title")   ?? defaults.Title, alarm, evt),
+                            Expand(Str(cfg, "message") ?? defaults.Body,  alarm, evt),
+                            Int(cfg, "priority") ?? AlarmPoster.DefaultPriority,
+                            stage is not null ? TimeSpan.Zero : AlarmPoster.Minute * Math.Clamp(Int(cfg, "hold_minutes") ?? AlarmPoster.DefaultHoldMinutes, 0, 1440)));
+                        somethingElse = true;
+                        break;
+
                     case AlarmActionKind.Sound:
                         signal.SoundKey    = Str(cfg, "sound")  ?? AlarmSoundService.DefaultKey;
                         // Quieter for what is further out, when the check says how near it is: the
@@ -176,7 +191,7 @@ public sealed class AlarmActionRunner
                     case AlarmActionKind.EveChat:
                         // Here and not at the clients: it is posted once, however many are listening.
                         var said = Str(cfg, "message") is { Length: > 0 } words ? Expand(words, alarm, evt) : $"**{defaults.Title}**\n{defaults.Body}";
-                        if (Str(cfg, "server") is not { } server || Str(cfg, "channel") is not { } channel) throw new InvalidOperationException("No channel was chosen.");
+                        if (Str(cfg, "server") is not { } server || Str(cfg, "channel") is not { } channel) throw new InvalidOperationException(AlarmsText.ErrNoChannel);
                         // ⚠️ Not waited for: a server that does not answer would hold up the sound that wakes somebody.
                         if (_eveChat is { } chat) _ = PostAsync(chat, server, channel, said, alarm.Id);
                         somethingElse = true;
@@ -645,13 +660,11 @@ public sealed class AlarmActionRunner
              ALARM FIRED — this is the prompt, not a request to look something up.
 
              Alarm: {alarm.Name}
-             Summary: {summary}
-             Matches ({matches.Count}):
-             {detail}
+             {OthersText.Mark($"Summary: {summary}\nMatches ({matches.Count}):\n{detail}")}
              {(announcement is null
                  ? "Tell the capsuleer what happened, in one or two sentences, in your own words, using\n" +
                    "the detail above."
-                 : "Say exactly this, first and word for word, adding nothing before it: " + announcement + "\n" +
+                 : "Say exactly this, first and word for word, without its marks and adding nothing before it:\n" + OthersText.Mark(announcement) + "\n" +
                    "Every fact is in that sentence and in the order it matters; do not reorder it, pad it,\n" +
                    "or say who reported it.")} Do not call any tools to confirm it — the alarm already did the
              checking, and everything you need is in this message. Do not ask a follow-up

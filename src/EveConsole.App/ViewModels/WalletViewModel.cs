@@ -531,7 +531,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("WalletViewModel", "LoadOwnersAsync", ex);
-            StatusText = AppErrorLogger.Line("Error preparing the wallet view", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
 
         _initialized = true;
@@ -570,7 +570,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("WalletViewModel", "LoadAsync", ex);
-            StatusText = AppErrorLogger.Line("Error loading wallet data", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { IsLoading = false; }
 
@@ -606,7 +606,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("WalletViewModel", "LoadJournalPageAsync", ex);
-            StatusText = AppErrorLogger.Line("Error loading the journal", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
     }
 
@@ -642,7 +642,7 @@ public class WalletViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("WalletViewModel", "LoadTxnPageAsync", ex);
-            StatusText = AppErrorLogger.Line("Error loading transactions", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
     }
 

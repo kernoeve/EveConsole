@@ -218,14 +218,34 @@ public sealed class CorpProjectRowVm
     public bool HasCreatorLink => CreatorId > 0 && CreatorText.Length > 0;
     public void OpenCreator() => EntityNavigator.Instance.Entity(EntityKind.Pilot, CreatorId);
 
+    /// <summary>A project's state as shown; ESI's own word for one not listed.</summary>
+    private static string StateLabel(string state) => state.ToLowerInvariant() switch
+    {
+        "active"    => CorpText.ProjectStateActive,
+        "closed"    => CorpText.ProjectStateClosed,
+        "completed" => CorpText.ProjectStateCompleted,
+        "expired"   => CorpText.ProjectStateExpired,
+        "deleted"   => CorpText.ProjectStateDeleted,
+        _           => state,
+    };
+
+    private static string CareerLabel(string? career) => (career ?? "").Replace("_", "", StringComparison.Ordinal).ToLowerInvariant() switch
+    {
+        "explorer"         => CorpText.CareerExplorer,
+        "industrialist"    => CorpText.CareerIndustrialist,
+        "enforcer"         => CorpText.CareerEnforcer,
+        "soldieroffortune" => CorpText.CareerSoldierOfFortune,
+        _                  => career ?? "",
+    };
+
     public CorpProjectRowVm(CorpProject p)
     {
         Source     = p;
         CreatorId  = p.CreatorId ?? 0;
         Name       = p.Name;
-        State      = p.State;
+        State      = StateLabel(p.State);
         ConfigType = CorpActivityViewModel.FormatConfigType(p.ConfigType);
-        Career     = p.Career ?? "";
+        Career     = CareerLabel(p.Career);
 
         double pct = p.ProgressDesired > 0
             ? (double)p.ProgressCurrent / p.ProgressDesired * 100.0
@@ -1034,6 +1054,12 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
     // ── Mining ledger ─────────────────────────────────────────────────────────
     public ObservableCollection<MiningLedgerRowVm>  MiningLedgerRows  { get; } = [];
+
+    private readonly ReprocessingYields? _yields;
+    private string _yieldsText = "";
+    /// <summary>The yields the mined ore is valued at.</summary>
+    public string YieldsText { get => _yieldsText; private set => this.RaiseAndSetIfChanged(ref _yieldsText, value); }
+
     public ObservableCollection<MiningLedgerRowVm>  MiningDetailRows  { get; } = [];
 
     private ChartPeriodOption _selectedMiningPeriod = null!;
@@ -1411,8 +1437,10 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
                                  SlackService? slack = null,
                                  ExportFormatSettings? exportFormat = null,
                                  AppErrorLogger? errorLogger = null,
-                                 DiscordService? discord = null)
+                                 DiscordService? discord = null,
+                                 ReprocessingYields? yields = null)
     {
+        _yields       = yields;
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
@@ -2253,22 +2281,22 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         List<(long CharacterId, string Name, decimal IskPayout, double Percent)> contribRows = [];
 
         try { rattingRows  = await _service.GetTopRattersAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 ratters", CorpText.StepTop10Ratters, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 ratters", CorpText.StepTop10Ratters, ex); }
 
         try { industryRows = await _service.GetTopIndustryAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 industry", CorpText.StepTop10Industry, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 industry", CorpText.StepTop10Industry, ex); }
 
         try { killerRows   = await _service.GetTopKillersAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 killers", CorpText.StepTop10Killers, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 killers", CorpText.StepTop10Killers, ex); }
 
         try { soloRows     = await _service.GetTopSoloKillersAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 solo killers", CorpText.StepTop10SoloKillers, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 solo killers", CorpText.StepTop10SoloKillers, ex); }
 
         try { minerRows   = await _service.GetTopMinersAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 miners", CorpText.StepTop10Miners, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 miners", CorpText.StepTop10Miners, ex); }
 
         try { contribRows  = await _service.GetTopProjectContributorsAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 contributors", CorpText.StepTop10Contributors, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 contributors", CorpText.StepTop10Contributors, ex); }
 
         var walletIds  = rattingRows.Concat(industryRows).Concat(killerRows).Concat(soloRows)
                                     .Select(r => r.CharacterId);
@@ -2297,6 +2325,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
     {
         var since = AppClock.UtcNow.AddDays(-SelectedMiningPeriod.Days);
         var rows  = await _service.GetMiningLedgerAsync(corpId, since, ct);
+        if (_yields is not null) YieldsText = YieldText.InUse(await _yields.LoadAsync(ct));
         MiningLedgerRows.Clear();
         foreach (var r in rows.OrderByDescending(r => r.ReprocessedValue))
             MiningLedgerRows.Add(new MiningLedgerRowVm(r));
@@ -2743,9 +2772,9 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         // Common info fields
         ProjectInfoFields.Clear();
         ProjectInfoFields.Add(new(CorpText.FieldName,         p.Name));
-        ProjectInfoFields.Add(new(CorpText.FieldState,         p.State));
+        ProjectInfoFields.Add(new(CorpText.FieldState,         vm.State));
         ProjectInfoFields.Add(new(CorpText.FieldType,          FormatConfigType(p.ConfigType)));
-        ProjectInfoFields.Add(new(CorpText.FieldCareer,        string.IsNullOrEmpty(p.Career) ? "—" : p.Career));
+        ProjectInfoFields.Add(new(CorpText.FieldCareer,        vm.Career.Length == 0 ? "—" : vm.Career));
         if (p.Created.HasValue)
             ProjectInfoFields.Add(new(CorpText.FieldCreated,   p.Created.Value.UtcDateTime.ToString("yyyy-MM-dd HH:mm")));
         ProjectInfoFields.Add(new(CorpText.FieldLastModified, p.LastModified.UtcDateTime.ToString("yyyy-MM-dd HH:mm")));

@@ -40,7 +40,7 @@ public sealed partial class IrcService
     /// </remarks>
     public async Task SendFileAsync(IrcSession session, string target, Stream content, string fileName, long size, string contentType, CancellationToken ct = default)
     {
-        if (session.State != IrcState.Connected) throw new IrcException(IrcFailure.Network, "Not connected.");
+        if (session.State != IrcState.Connected) throw new IrcException(IrcFailure.Network, CommonText.NetNotConnected);
         var host = session.FileHost;
         if (host.Length == 0) throw new IrcException(IrcFailure.Refused, IrcText.FileNoHost);
         if (!IsUsableFileHost(host, session.IsEncrypted)) throw new IrcException(IrcFailure.Refused, IrcText.FileHostUnencrypted);

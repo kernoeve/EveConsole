@@ -60,6 +60,8 @@ public sealed class EveChatSession
     private long? _caughtUp;    // ⚠️ Everything up to this has been asked for. Not by what is heard: that can come out of order, or not at all.
     private int _failures;
     private bool _refreshing;
+    private int _reads;         // How often something here was read, and how many of those the server is still being told of.
+    private int _telling;
 
     internal EveChatSession(EveChatService service, ServerConnection connection, OnlineAccount me)
     {
@@ -285,11 +287,12 @@ public sealed class EveChatSession
 
     private async Task<OnlineAnswer<ChatState>> ReadStateAsync(CancellationToken ct)
     {
+        var asked = Asked();
         var read = await CallAsync<ChatState>(HttpMethod.Get, "v1/chat", quiet: true, ct: ct);
         if (read.Value is not { } state) return read;
         lock (_gate)
         {
-            _state = state;
+            _state = _state is { } was && MayBeBehind(asked) ? KeepingRead(state, was) : state;
             if (_since < 0) _since = state.Seq;
             _online.Clear();
             _online.UnionWith(state.Online ?? []);
@@ -297,6 +300,33 @@ public sealed class EveChatSession
         _service.RaiseChanged(this);
         _service.RaiseUnread();
         return read;
+    }
+
+    /// <summary>What had been read when the server was asked something. Null when it was still being told of some of it.</summary>
+    private int? Asked() { lock (_gate) return _telling > 0 ? null : _reads; }
+
+    /// <summary>⚠️ Whether an answer may be from before something was read here. It would then show that as unread again, and nothing would put it right.</summary>
+    private bool MayBeBehind(int? asked) => asked != _reads;
+
+    /// <summary>The state as the server gave it, but for what has been read here since it wrote it.</summary>
+    private static ChatState KeepingRead(ChatState state, ChatState was)
+    {
+        var channels = was.Channels.ToDictionary(c => c.Id);
+        var directs  = was.Directs.ToDictionary(d => d.Id);
+        return state with
+        {
+            Channels = [.. state.Channels.Select(c => channels.GetValueOrDefault(c.Id) is { } w && w.ReadId > c.ReadId
+                ? c with { ReadId = w.ReadId, LastId = Math.Max(w.LastId, c.LastId), Unread = w.Unread, Mentions = w.Mentions } : c)],
+            Directs = [.. state.Directs.Select(d => directs.GetValueOrDefault(d.Id) is { } w && w.ReadId > d.ReadId
+                ? d with { ReadId = w.ReadId, LastId = Math.Max(w.LastId, d.LastId), Unread = w.Unread, Mentions = w.Mentions } : d)],
+        };
+    }
+
+    /// <summary>Tells the server that something here has been read. ⚠️ Counted in <see cref="_telling"/> by whoever calls, in the same breath as it is read here.</summary>
+    private async Task TellReadAsync(string path, long upTo, CancellationToken ct)
+    {
+        try { await CallAsync<ChatRead>(HttpMethod.Put, path, new ChatReadSet(upTo), quiet: true, ct); }
+        finally { lock (_gate) _telling--; }
     }
 
     /// <summary>Reads again what there is, soon, and once however often it is asked for.</summary>
@@ -402,7 +432,7 @@ public sealed class EveChatSession
     private void Follow(ChatMessage m, IReadOnlyList<ChatMessage> with)
     {
         if (m.ThreadId is not { } thread || m.RemovedBy is not null) return;
-        if (m.Author.Id == Me.CharacterId) { _threads[thread] = (m.Id, 0); return; }
+        if (m.Author.Id == Me.CharacterId) { _threads[thread] = (m.Id, 0); _reads++; return; }
         var root = with.FirstOrDefault(x => x.Id == thread) ?? _seen.GetValueOrDefault(thread);
         if (!_threads.TryGetValue(thread, out var now))
         {
@@ -419,7 +449,7 @@ public sealed class EveChatSession
         var part = false;
         lock (_gate)
         {
-            if (thread is { } t) { if (_threads.TryGetValue(t, out var now)) _threads[t] = (Math.Max(now.ReadId, readId), 0); }
+            if (thread is { } t) { if (_threads.TryGetValue(t, out var now)) { _threads[t] = (Math.Max(now.ReadId, readId), 0); _reads++; } }
             else part = !SetRead(channelId, readId);
         }
         if (part) RefreshSoon();
@@ -431,6 +461,7 @@ public sealed class EveChatSession
     private bool SetRead(string channelId, long readId)
     {
         if (_state is not { } s) return true;
+        _reads++;
         if (s.Channels.FirstOrDefault(c => c.Id == channelId) is { } ch)
         {
             if (readId < ch.LastId) return ch.Unread == 0;
@@ -542,10 +573,11 @@ public sealed class EveChatSession
             last = ch?.LastId ?? direct?.LastId ?? 0;
             if (last == 0 || (ch?.Unread ?? direct?.Unread ?? 0) == 0 && (ch?.ReadId ?? direct?.ReadId ?? 0) >= last) return;
             SetRead(channelId, last);
+            _telling++;
         }
         _service.RaiseChanged(this);
         _service.RaiseUnread();
-        await CallAsync<ChatRead>(HttpMethod.Put, $"v1/chat/channels/{channelId}/read", new ChatReadSet(last), quiet: true, ct);
+        await TellReadAsync($"v1/chat/channels/{channelId}/read", last, ct);
     }
 
     /// <summary>A thread has been read up to a message.</summary>
@@ -555,21 +587,29 @@ public sealed class EveChatSession
         {
             if (!_threads.TryGetValue(thread, out var now) || now.ReadId >= upTo && now.Unread == 0) return;
             _threads[thread] = (Math.Max(now.ReadId, upTo), 0);
+            _reads++;
+            _telling++;
         }
         _service.RaiseChanged(this);
         _service.RaiseUnread();
-        await CallAsync<ChatRead>(HttpMethod.Put, $"v1/chat/messages/{thread}/read", new ChatReadSet(upTo), quiet: true, ct);
+        await TellReadAsync($"v1/chat/messages/{thread}/read", upTo, ct);
     }
 
     /// <summary>The threads this character is in, the one last answered first.</summary>
     public async Task<OnlineAnswer<ChatThreads>> ThreadsAsync(CancellationToken ct = default)
     {
+        var asked  = Asked();
         var answer = await CallAsync<ChatThreads>(HttpMethod.Get, "v1/chat/threads", quiet: true, ct: ct);
         if (answer.Value is not { } found) return answer;
         lock (_gate)
         {
+            var was = MayBeBehind(asked) ? new Dictionary<long, (long ReadId, int Unread)>(_threads) : [];
             _threads.Clear();
-            foreach (var t in found.Threads) { _threads[t.Root.Id] = (t.ReadId, t.Unread); Remember(t.Root); }
+            foreach (var t in found.Threads)
+            {
+                _threads[t.Root.Id] = was.TryGetValue(t.Root.Id, out var w) && w.ReadId > t.ReadId ? w : (t.ReadId, t.Unread);
+                Remember(t.Root);
+            }
         }
         _service.RaiseChanged(this);
         _service.RaiseUnread();

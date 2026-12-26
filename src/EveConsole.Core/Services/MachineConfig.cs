@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using EveConsole.Localization;
 
 namespace EveConsole.Services;
 
@@ -88,9 +89,9 @@ public static class MachineConfig
         try
         {
             var b = new Npgsql.NpgsqlConnectionStringBuilder(connection);
-            return $"{b.Database} on {b.Host}";
+            return string.Format(SettingsText.DatabaseOnHost, b.Database, b.Host);
         }
-        catch { return "unreadable"; }
+        catch { return SettingsText.DatabaseUnreadable; }
     }
 
     /// <summary>

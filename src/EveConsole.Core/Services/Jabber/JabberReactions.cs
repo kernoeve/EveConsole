@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Xml.Linq;
 using EveConsole.Data;
+using EveConsole.Localization;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -132,7 +133,7 @@ public sealed partial class JabberService
             return;
         }
 
-        var client = session.Client ?? throw new XmppException(XmppFailure.Network, "Not connected.");
+        var client = session.Client ?? throw new XmppException(XmppFailure.Network, CommonText.NetNotConnected);
         await client.SendReactionsAsync(conversation, isRoom, target, kept, ct);
 
         if (!isRoom)

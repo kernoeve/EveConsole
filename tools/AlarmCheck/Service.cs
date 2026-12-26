@@ -1,6 +1,8 @@
 using System.Text.Json;
+using EveConsole.Agent;
 using EveConsole.Agent.Tools.Actions;
 using EveConsole.Alarms;
+using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
 using Microsoft.EntityFrameworkCore;
@@ -251,10 +253,13 @@ internal static class ServiceChecks
 
     // ── The agent's tool ───────────────────────────────────────────────────────
 
+    private static readonly List<AgentRequest> _asked = [];
+
     private static async Task AgentToolAsync()
     {
+        _asked.Clear();
         await _w.ClearAsync("AlarmActions", "AlarmEvents", "AlarmAlerts", "AlarmSeenKeys", "Alarms");
-        var tool = new ManageAlarmsTool(_w.Db, _w.Get<AlarmConditionRegistry>(), Service);
+        var tool = new ManageAlarmsTool(_w.Db, _w.Get<AlarmConditionRegistry>(), Service, _w.Get<AlarmPoster>(), Asked.Yes(_asked));
         async Task<JsonElement> Do(string json) => JsonElement.Parse(await tool.ExecuteAsync(JsonElement.Parse(json)));
         static string? Err(JsonElement e) => e.TryGetProperty("error", out var x) ? x.GetString() : null;
 
@@ -280,6 +285,8 @@ internal static class ServiceChecks
         Check("tool: the alarm as the agent asked, within the limits",
             row is { Name: "Agent timer", ConditionType: "timer", Repeat: AlarmRepeat.OneShot, PollSeconds: 10, CooldownSeconds: 0, ActiveFrom: "09:05", ActiveThru: null, CreatedBy: "agent", Primed: true },
             row is null ? "" : JsonSerializer.Serialize(row));
+        Check("tool: an instruction for the agent is asked about, in full", _asked is [{ } one]
+            && one.Facts.Any(f => f.Value == "Agent timer") && one.Facts.Any(f => f.Value == "Keep it short") && one.Note == AgentText.ConfirmAlarmNote);
         var acts = await _w.ReadAsync(db => db.AlarmActions.AsNoTracking().Where(a => a.AlarmId == id).OrderBy(a => a.Ordinal).ToListAsync());
         Check("tool: every action, in order, each with its own settings",
             acts.Select(a => a.Kind).SequenceEqual([AlarmActionKind.TtsDirect, AlarmActionKind.AgentNotify, AlarmActionKind.Sound, AlarmActionKind.Alert, AlarmActionKind.Dialog])

@@ -2656,4 +2656,31 @@
   <data name="CsColStateEnds" xml:space="preserve">
     <value>Конец состояния</value>
   </data>
+  <data name="ProjectStateActive" xml:space="preserve">
+    <value>Активен</value>
+  </data>
+  <data name="ProjectStateClosed" xml:space="preserve">
+    <value>Закрыт</value>
+  </data>
+  <data name="ProjectStateCompleted" xml:space="preserve">
+    <value>Завершён</value>
+  </data>
+  <data name="ProjectStateExpired" xml:space="preserve">
+    <value>Истёк</value>
+  </data>
+  <data name="ProjectStateDeleted" xml:space="preserve">
+    <value>Удалён</value>
+  </data>
+  <data name="CareerExplorer" xml:space="preserve">
+    <value>Исследователь</value>
+  </data>
+  <data name="CareerIndustrialist" xml:space="preserve">
+    <value>Промышленник</value>
+  </data>
+  <data name="CareerEnforcer" xml:space="preserve">
+    <value>Страж порядка</value>
+  </data>
+  <data name="CareerSoldierOfFortune" xml:space="preserve">
+    <value>Солдат удачи</value>
+  </data>
 </root>

@@ -27,6 +27,12 @@ public sealed record AgentMessage
     public bool ShowInChat { get; init; } = true;
 
     /// <summary>
+    /// The app wrote this one, not the capsuleer: an alarm's report, or a note on what a reply answers. The model is told
+    /// so, as nothing else sets it apart from their own words: a model's conversation has two sides and no third.
+    /// </summary>
+    public bool FromApp { get; init; }
+
+    /// <summary>
     /// What the agent's turn called to produce this reply, as <see cref="ToolUseSummary"/> words
     /// it. Null on a message written before this was recorded; empty never — a turn that called
     /// nothing says so, which is the case worth seeing.
@@ -106,10 +112,22 @@ public sealed record AgentMessage
     /// because a stamp on the model's own past replies teaches it to write one.</para>
     /// </summary>
     [JsonIgnore]
-    public string ContentForModel =>
-        Role == MessageRole.User && !IsSummary
-            ? $"[{EveTimeText}{(string.IsNullOrWhiteSpace(OnScreen) ? "" : $", looking at {OnScreen}")}] {Content}"
-            : Content;
+    public string ContentForModel => this switch
+    {
+        { IsAlarmLine: true } => $"[{EveTimeText}{AppSays}] The app said this aloud for an alarm:\n{OthersText.Mark(Content)}",
+        { Role: MessageRole.User, IsSummary: false, FromApp: true } => $"[{EveTimeText}{AppSays}] {Content}",
+        { Role: MessageRole.User, IsSummary: false } => $"[{EveTimeText}{(string.IsNullOrWhiteSpace(OnScreen) ? "" : $", looking at {OnScreen}")}] {Content}",
+        _ => Content,
+    };
+
+    private const string AppSays = ", from EVE Console itself, not the capsuleer";
+
+    /// <summary>What an alarm had said aloud. Shown as the agent's own line, but an intel report can be quoted in it.</summary>
+    private bool IsAlarmLine => Role == MessageRole.Assistant && ToolsUsed == "alarm";
+
+    /// <summary>Whose side the model gets it on. ⚠️ Not its own for an alarm's line: it would trust another player's words as something it said itself.</summary>
+    [JsonIgnore]
+    public MessageRole RoleForModel => IsAlarmLine ? MessageRole.User : Role;
 
     [JsonConstructor]
     public AgentMessage(MessageRole role, string content, DateTimeOffset timestamp)

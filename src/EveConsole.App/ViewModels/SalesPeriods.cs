@@ -32,7 +32,7 @@ public sealed record ItemGroupFilter(int MarketGroupId, string Name);
 /// every figure a sale lands on. The split keys are just text — a tag, a buyer's name — and are
 /// counted, never interpreted.</para>
 /// </summary>
-internal readonly record struct PeriodSale(DateTime Day, bool NotForProfit, double Sale, double? Cost, IReadOnlyList<string> Keys, long Units = 1);
+internal readonly record struct PeriodSale(DateTime Day, bool NotForProfit, double Sale, double? Cost, IReadOnlyList<string> Keys, long Units = 1, double Fees = 0);
 
 /// <summary>Units of one key (a market group, an item…) in one sale.</summary>
 internal readonly record struct PeriodUnits(DateTime Day, bool NotForProfit, IReadOnlyList<(string Key, long Units)> Units);
@@ -44,9 +44,11 @@ internal sealed class PeriodFigures
     /// <summary>Units sold: what the screen counts. A sale of three hulls is three.</summary>
     public long   Units, FpUnits, NfpUnits;
     public double Sales, FpSales, NfpSales;
-    /// <summary>Cost, and the sale ISK of the same sales: only sales with a cost basis. Profit is
+    /// <summary>What selling took, of every for-profit sale.</summary>
+    public double FpFees;
+    /// <summary>Cost, and what was kept (sale ISK less fees) of the same sales: only sales with a cost basis. Profit is
     /// the one less the other, so a sale with no cost cannot add a profit that never existed.</summary>
-    public double FpCost, FpCostedSales, NfpCost, NfpCostedSales;
+    public double FpCost, FpCostedKept, NfpCost;
 
     public double Cost => FpCost + NfpCost;
 
@@ -59,20 +61,20 @@ internal sealed class PeriodFigures
         if (s.NotForProfit)
         {
             NfpCount++; NfpUnits += s.Units; NfpSales += s.Sale;
-            if (s.Cost is double c) { NfpCost += c; NfpCostedSales += s.Sale; }
+            if (s.Cost is double c) NfpCost += c;
         }
         else
         {
-            FpCount++; FpUnits += s.Units; FpSales += s.Sale;
-            if (s.Cost is double c) { FpCost += c; FpCostedSales += s.Sale; }
+            FpCount++; FpUnits += s.Units; FpSales += s.Sale; FpFees += s.Fees;
+            if (s.Cost is double c) { FpCost += c; FpCostedKept += s.Sale - s.Fees; }
         }
     }
 
     /// <summary>Profit on the for-profit sales with a cost, or null when none had one.</summary>
-    public double? FpProfit => FpCost > 0 || FpCostedSales > 0 ? FpCostedSales - FpCost : null;
+    public double? FpProfit => FpCost > 0 || FpCostedKept > 0 ? FpCostedKept - FpCost : null;
 
     /// <summary>That profit over its cost, as the Detail grid's Profit % is.</summary>
-    public double? FpProfitPct => FpCost > 0 ? (FpCostedSales - FpCost) / FpCost : null;
+    public double? FpProfitPct => FpCost > 0 ? (FpCostedKept - FpCost) / FpCost : null;
 
     /// <summary>The for-profit part of the whole, 0 to 1, or null when there is no whole.</summary>
     public double? Share(ShareBasis basis) => basis switch
@@ -207,16 +209,16 @@ internal static class SalesPeriods
         string[] head =
         [
             SalesText.ColPeriod, SalesText.ColUnits, SalesText.ColSaleIsk, SalesText.ColFpShare,
-            SalesText.ColForProfit, SalesText.ColSaleIsk, SalesText.ColCost, SalesText.ColProfit, SalesText.ColProfit2,
+            SalesText.ColForProfit, SalesText.ColSaleIsk, SalesText.ColFees, SalesText.ColCost, SalesText.ColProfit, SalesText.ColProfit2,
             SalesText.ColNotForProfit, SalesText.ColSaleIsk,
         ];
         var table = rows.Select(r => new[]
         {
             (r.IsSplit ? "  " : "") + r.Label, r.Units, r.SaleIsk, r.Share,
-            r.FpUnits, r.FpSaleIsk, r.FpCost, r.FpProfit, r.FpProfitPct,
+            r.FpUnits, r.FpSaleIsk, r.FpFees, r.FpCost, r.FpProfit, r.FpProfitPct,
             r.NfpUnits, r.NfpSaleIsk,
         }).ToList();
-        Columns(sb, head, table, bars: [4, 9]);   // before For profit, and before Not for profit
+        Columns(sb, head, table, bars: [4, 10]);   // before For profit, and before Not for profit
 
         if (units.Count > 0)
         {
@@ -258,7 +260,7 @@ internal static class SalesPeriods
         sb.AppendLine(string.Join(",", new[]
         {
             SalesText.ColPeriod, SalesText.CsvSplit, SalesText.ColUnits, SalesText.ColSaleIsk, SalesText.ColCost,
-            SalesText.ColFpShare, SalesText.ColForProfit, SalesText.CsvForProfitIsk, SalesText.CsvForProfitCost,
+            SalesText.ColFpShare, SalesText.ColForProfit, SalesText.CsvForProfitIsk, SalesText.CsvForProfitFees, SalesText.CsvForProfitCost,
             SalesText.ColProfit, SalesText.ColProfit2, SalesText.ColNotForProfit, SalesText.CsvNotForProfitIsk,
             SalesText.CsvNotForProfitCost, SalesText.CsvNoCost,
         }.Select(Field)));
@@ -268,7 +270,7 @@ internal static class SalesPeriods
             sb.AppendLine(string.Join(",", new[]
             {
                 Field(r.Period), Field(r.IsSplit ? r.Label : ""), f.Units.ToString(inv), Num(f.Sales), Num(f.Cost),
-                f.Share(r.Basis) is double s ? s.ToString("0.####", inv) : "", f.FpUnits.ToString(inv), Num(f.FpSales), Num(f.FpCost),
+                f.Share(r.Basis) is double s ? s.ToString("0.####", inv) : "", f.FpUnits.ToString(inv), Num(f.FpSales), Num(f.FpFees), Num(f.FpCost),
                 f.FpProfit is double p ? Num(p) : "", f.FpProfitPct is double pp ? pp.ToString("0.####", inv) : "",
                 f.NfpUnits.ToString(inv), Num(f.NfpSales), Num(f.NfpCost), f.Uncosted.ToString(inv),
             }));
@@ -317,6 +319,7 @@ public sealed class PeriodRowVm
 
     public string FpUnits     { get; }
     public string FpSaleIsk   { get; }
+    public string FpFees      { get; }
     public string FpCost      { get; }
     public string FpProfit    { get; }
     public string FpProfitPct { get; }
@@ -337,6 +340,7 @@ public sealed class PeriodRowVm
 
         FpUnits     = SalesPeriods.Count(f.FpUnits);
         FpSaleIsk   = f.FpCount == 0 ? "—" : SalesPeriods.Isk(f.FpSales);
+        FpFees      = f.FpCount == 0 ? "—" : SalesPeriods.Isk(f.FpFees);
         FpCost      = f.FpCount == 0 ? "—" : SalesPeriods.Isk(f.FpCost);
         FpProfit    = f.FpProfit is double p ? SalesPeriods.Isk(p) : "—";
         FpProfitPct = SalesPeriods.Pct(f.FpProfitPct);

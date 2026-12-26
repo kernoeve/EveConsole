@@ -124,6 +124,7 @@ welcome — this list is where they belong, so every screen picks them up.
 | neural remap | 神经再造 / 重置 | The client's words: Neural Remapping is 神经再造, a remap 重置 (上次重置, 下次可重置). |
 | home station | 基地空间站 | The client's word. |
 | clone state (Alpha / Omega) | 克隆等级 | The client's word. |
+| skill plan / clone (Alpha, Omega) | 技能计划 / 克隆（阿尔法、欧米伽） | The Skill Plans tool. |
 | implant | 植入体 | |
 | killmail | 击毁报告 | |
 | kill / loss | 击毁 / 损失 | The client's Kills is 击杀; see the check list. |

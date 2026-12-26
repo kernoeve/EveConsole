@@ -989,4 +989,25 @@
   <data name="MailNoUnreadTip" xml:space="preserve">
     <value>EVE 邮件：没有未读邮件</value>
   </data>
+  <data name="UnreadCount" xml:space="preserve">
+    <value>{0:N0} 条未读</value>
+  </data>
+  <data name="MailBodyNotLoaded" xml:space="preserve">
+    <value>（无法加载邮件正文）</value>
+  </data>
+  <data name="NotifNotFound" xml:space="preserve">
+    <value>找不到该通知</value>
+  </data>
+  <data name="NotifNotShown" xml:space="preserve">
+    <value>无法显示该通知</value>
+  </data>
+  <data name="MailNeedsSubject" xml:space="preserve">
+    <value>必须填写主题。</value>
+  </data>
+  <data name="MailNeedsBody" xml:space="preserve">
+    <value>必须填写正文。</value>
+  </data>
+  <data name="MailNeedsRecipient" xml:space="preserve">
+    <value>至少需要一个收件人。</value>
+  </data>
 </root>

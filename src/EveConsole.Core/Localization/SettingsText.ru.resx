@@ -457,6 +457,30 @@
   <data name="LanguagePreviewNote" xml:space="preserve">
     <value>Предварительный перевод: часть приложения ещё не переведена и показывается на английском.</value>
   </data>
+  <data name="ShortcutHeader" xml:space="preserve">
+    <value>Поиск по всему приложению</value>
+  </data>
+  <data name="ShortcutLabel" xml:space="preserve">
+    <value>Сочетание клавиш:</value>
+  </data>
+  <data name="ShortcutHint" xml:space="preserve">
+    <value>Выключено. Щёлкните здесь и нажмите клавиши.</value>
+  </data>
+  <data name="ShortcutOff" xml:space="preserve">
+    <value>Выключить</value>
+  </data>
+  <data name="ShortcutDefault" xml:space="preserve">
+    <value>Вернуть {0}</value>
+  </data>
+  <data name="ShortcutNote" xml:space="preserve">
+    <value>Чтобы изменить, щёлкните поле и нажмите новые клавиши. Работает в окнах приложения на этом ПК и не перехватывает клавиши у игры.</value>
+  </data>
+  <data name="ShortcutNeedsModifier" xml:space="preserve">
+    <value>Используйте Ctrl, Alt или Cmd с другой клавишей или функциональную клавишу.</value>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>{0} уже используется для правки текста.</value>
+  </data>
   <data name="LanguageRestartNote" xml:space="preserve">
     <value>Новый язык будет применён при следующем запуске.</value>
   </data>
@@ -3697,6 +3721,100 @@ EVE Console сразу перезапустится, потому что баз�
   <data name="DiscordErrHttp" xml:space="preserve">
     <value>Discord отклонил запрос (HTTP {0}): {1}</value>
   </data>
+  <data name="TabNtfy" xml:space="preserve">
+    <value>ntfy</value>
+  </data>
+  <data name="NtfyIntegration" xml:space="preserve">
+    <value>Уведомления через ntfy</value>
+  </data>
+  <data name="NtfyIntroNote" xml:space="preserve">
+    <value>ntfy — бесплатный сервис с открытым кодом, который присылает уведомления на телефон или в браузер. Установите его приложение, добавьте здесь тему, подпишитесь на неё в приложении и выберите её в тревоге с действием «Отправить в Slack, Discord или ntfy».</value>
+  </data>
+  <data name="NtfySecretNote" xml:space="preserve">
+    <value>⚠ Тема — это как пароль. На общедоступном сервере любой, кто её знает, может читать отправленное, поэтому приложение создаёт длинную случайную тему и скрывает её. Никому её не сообщайте.</value>
+  </data>
+  <data name="NtfyServerNote" xml:space="preserve">
+    <value>Сообщения проходят через сервер и некоторое время хранятся там: 12 часов на ntfy.sh, который бесплатно принимает 250 сообщений в день. Можно указать и собственный сервер.</value>
+  </data>
+  <data name="NtfyTopics" xml:space="preserve">
+    <value>Темы</value>
+  </data>
+  <data name="NtfyServer" xml:space="preserve">
+    <value>Сервер</value>
+  </data>
+  <data name="NtfyTopicLabel" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="HintNtfyTopic" xml:space="preserve">
+    <value>Тема (пусто — новая случайная)</value>
+  </data>
+  <data name="HintNtfyToken" xml:space="preserve">
+    <value>Токен доступа (необязательно)</value>
+  </data>
+  <data name="NtfyShow" xml:space="preserve">
+    <value>Показать</value>
+  </data>
+  <data name="NtfyHide" xml:space="preserve">
+    <value>Скрыть</value>
+  </data>
+  <data name="NtfyFollowNote" xml:space="preserve">
+    <value>Android: наведите камеру на код — откроется приложение ntfy и подпишется на тему.
+iPhone: добавьте тему в приложении ntfy и введите эту. Если сервер не ntfy.sh, введите там и его адрес.</value>
+  </data>
+  <data name="NtfyNeedsName" xml:space="preserve">
+    <value>Введите название.</value>
+  </data>
+  <data name="NtfyBadServer" xml:space="preserve">
+    <value>Это не адрес сервера. Он выглядит так: https://ntfy.example.com.</value>
+  </data>
+  <data name="NtfyBadTopic" xml:space="preserve">
+    <value>Тема состоит только из букв A–Z, цифр, - и _, не больше 64 знаков.</value>
+  </data>
+  <data name="NtfyTestTitle" xml:space="preserve">
+    <value>Проверка EVE Console</value>
+  </data>
+  <data name="NtfyTestMessage" xml:space="preserve">
+    <value>Тревоги будут приходить сюда.</value>
+  </data>
+  <data name="NtfyTestSent" xml:space="preserve">
+    <value>Сервер принял пробное сообщение для «{0}». Посмотрите на телефон.</value>
+  </data>
+  <data name="NtfyErrUnreachable" xml:space="preserve">
+    <value>Сервер ntfy недоступен.</value>
+  </data>
+  <data name="NtfyErrLimit" xml:space="preserve">
+    <value>Достигнут предел сервера ntfy: пока он больше не принимает сообщений.</value>
+  </data>
+  <data name="NtfyErrLimitUntil" xml:space="preserve">
+    <value>Достигнут предел сервера ntfy: до {0} он не принимает сообщений.</value>
+  </data>
+  <data name="NtfyErrRefused" xml:space="preserve">
+    <value>Сервер ntfy отказал: теме нужен вход, или токен доступа неверен.</value>
+  </data>
+  <data name="NtfyErrHttp" xml:space="preserve">
+    <value>Сервер ntfy отказал (HTTP {0}). {1}</value>
+  </data>
+  <data name="DestinationUsedByAlarms" xml:space="preserve">
+    <value>«{0}» используется в тревогах: {1}. Сначала укажите в них другое место.</value>
+  </data>
+  <data name="ColMentionMe" xml:space="preserve">
+    <value>Упоминать меня (ID)</value>
+  </data>
+  <data name="SlackMentionNote" xml:space="preserve">
+    <value>Упоминать меня: тревоги здесь начинаются с вашего упоминания, и Slack уведомит вас даже в оживлённом канале. Введите свой ID участника (начинается с U): в Slack ваш профиль, меню ⋮, копировать ID участника. Пусто — без упоминания.</value>
+  </data>
+  <data name="DiscordMentionNote" xml:space="preserve">
+    <value>Упоминать меня: тревоги здесь начинаются с вашего упоминания, и Discord уведомит вас даже в оживлённом канале. Введите свой ID пользователя, длинное число: в Discord включите режим разработчика в расширенных настройках, затем скопируйте ID правым щелчком по своему имени. Пусто — без упоминания. Никого другого упомянуть нельзя.</value>
+  </data>
+  <data name="MentionBadSlack" xml:space="preserve">
+    <value>Это не ID участника Slack. Он начинается с U или W и состоит только из заглавных букв и цифр.</value>
+  </data>
+  <data name="MentionBadDiscord" xml:space="preserve">
+    <value>Это не ID пользователя Discord. Это число из 17 или более цифр.</value>
+  </data>
+  <data name="MentionSaved" xml:space="preserve">
+    <value>Сохранено для «{0}».</value>
+  </data>
   <data name="EveScoutHeading" xml:space="preserve">
     <value>Thera и Turnur</value>
   </data>
@@ -3741,6 +3859,83 @@ EVE Console сразу перезапустится, потому что баз�
   </data>
   <data name="PiTaxNote" xml:space="preserve">
     <value>Сколько планета берёт за вывоз товаров с неё и ввоз на неё, пока её собственная ставка не определена по журналу кошелька после экспорта или импорта на ней. Таможни есть в хай-секе, лоу-секе, червоточинах и NPC-нуль-секе; в нуль-секе с правом владения вместо них подъёмники. Ввоз стоит вдвое дешевле вывоза.</value>
+  </data>
+  <data name="ReprocessingTitle" xml:space="preserve">
+    <value>Переработка</value>
+  </data>
+  <data name="ReprocessingNote" xml:space="preserve">
+    <value>Сколько, по расчётам программы, даёт переработка: для руды, льда и газа, которые засчитываются в потребности списка задач, и для любой стоимости переработки («Оценка предметов», «Просмотр предметов», «Активность корпорации», добыча). Налог на переработку не учитывается.</value>
+  </data>
+  <data name="YieldSource" xml:space="preserve">
+    <value>Выход:</value>
+  </data>
+  <data name="TipYieldSource" xml:space="preserve">
+    <value>Максимальный выход: лучшее, что возможно, — Tatara с модификатором Т2 в нуль-секе, все навыки на V и имплантат RX-804.
+Фиксированные проценты: те, что вы введёте.
+По персонажу: рассчитывается по его навыкам, имплантату и объекту.</value>
+  </data>
+  <data name="YieldSourceMax" xml:space="preserve">
+    <value>Максимальный выход</value>
+  </data>
+  <data name="YieldSourceFixed" xml:space="preserve">
+    <value>Фиксированные проценты</value>
+  </data>
+  <data name="YieldSourceCharacter" xml:space="preserve">
+    <value>По персонажу</value>
+  </data>
+  <data name="YieldOre" xml:space="preserve">
+    <value>Руда</value>
+  </data>
+  <data name="YieldIce" xml:space="preserve">
+    <value>Лёд</value>
+  </data>
+  <data name="YieldMoonOre" xml:space="preserve">
+    <value>Руда со спутников</value>
+  </data>
+  <data name="YieldOther" xml:space="preserve">
+    <value>Модули и прочие предметы</value>
+  </data>
+  <data name="YieldGas" xml:space="preserve">
+    <value>Декомпрессия газа</value>
+  </data>
+  <data name="YieldCharacter" xml:space="preserve">
+    <value>Персонаж</value>
+  </data>
+  <data name="YieldFacility" xml:space="preserve">
+    <value>Объект</value>
+  </data>
+  <data name="TipYieldFacility" xml:space="preserve">
+    <value>Перерабатывающие комплексы ваших промпарков с указанными там модификаторами и безопасностью или NPC-станция по её базовому выходу.</value>
+  </data>
+  <data name="YieldImplant" xml:space="preserve">
+    <value>Имплантат</value>
+  </data>
+  <data name="TipYieldImplant" xml:space="preserve">
+    <value>Выберите, если переработка идёт в другом клоне, а не в текущем. На газ и модули не влияет.</value>
+  </data>
+  <data name="YieldImplantCurrent" xml:space="preserve">
+    <value>Установленный сейчас</value>
+  </data>
+  <data name="YieldImplantNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="YieldLines" xml:space="preserve">
+    <value>Используемый выход:</value>
+  </data>
+  <data name="YieldNoGasAtStation" xml:space="preserve">
+    <value>NPC-станция не может распаковывать газ, поэтому газ считается как в сооружении без бонуса.</value>
+  </data>
+  <data name="YieldProblemNoCharacter" xml:space="preserve">
+    <value>Выберите персонажа. До этого используется максимальный выход.</value>
+  </data>
+  <data name="YieldProblemNoSkills" xml:space="preserve">
+    <value>Навыки персонажа {0} ещё не получены. До этого используется максимальный выход.</value>
+  </data>
+  <data name="YieldProblemNoFacility" xml:space="preserve">
+    <value>Выберите объект. До этого используется максимальный выход.</value>
+  </data>
+  <data name="YieldProblemFacilityGone" xml:space="preserve">
+    <value>Выбранного перерабатывающего комплекса больше нет в ваших промпарках. Пока не выбрано другое, используется максимальный выход.</value>
   </data>
   <data name="PiTaxCustomsDefault" xml:space="preserve">
     <value>Налог таможни</value>
@@ -4332,5 +4527,122 @@ EVE Console сразу перезапустится, потому что баз�
   </data>
   <data name="SdeAutoApplyNote" xml:space="preserve">
     <value>Их применяет та EVE Console, что выполняет фоновую работу, даже без открытого окна, и ни одна не спрашивает. Если выключено, спрашивают все, пока одна не начнёт обновление. Обновление программы, которому снова нужна SDE, импортирует её в любом случае.</value>
+  </data>
+  <data name="RatesNotLoaded" xml:space="preserve">
+    <value>Не удалось загрузить список тарифов</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Не удалось проверить обновления</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Не удалось обновить</value>
+  </data>
+  <data name="HintLogFolder" xml:space="preserve">
+    <value>{0}  или  {1}</value>
+  </data>
+  <data name="DatabaseOnHost" xml:space="preserve">
+    <value>{0} на {1}</value>
+  </data>
+  <data name="DatabaseUnreadable" xml:space="preserve">
+    <value>не читается</value>
+  </data>
+  <data name="SlackNotInBuild" xml:space="preserve">
+    <value>В этой сборке не задан Client ID для Slack.</value>
+  </data>
+  <data name="SlackAuthFailed" xml:space="preserve">
+    <value>Авторизация в Slack не удалась: {0}</value>
+  </data>
+  <data name="SlackNoUserToken" xml:space="preserve">
+    <value>Slack не выдал токен пользователя.</value>
+  </data>
+  <data name="SlackAuthTimedOut" xml:space="preserve">
+    <value>Авторизация в Slack отменена, или время ожидания истекло.</value>
+  </data>
+  <data name="SlackNoChannel" xml:space="preserve">
+    <value>Нет канала для отправки.</value>
+  </data>
+  <data name="SlackNothingToUpload" xml:space="preserve">
+    <value>Нечего отправлять.</value>
+  </data>
+  <data name="SlackNoUploadRight" xml:space="preserve">
+    <value>Slack не дал этому подключению права отправлять файлы. Подключите Slack заново в настройках: токен выдан до того, как приложение стало запрашивать это право, а добавить его к старому токену нельзя.</value>
+  </data>
+  <data name="SlackNoUploadUrl" xml:space="preserve">
+    <value>Slack не вернул адрес для отправки.</value>
+  </data>
+  <data name="SlackUploadRejected" xml:space="preserve">
+    <value>Отправка отклонена: HTTP {0}</value>
+  </data>
+  <data name="VoiceServiceAnswered" xml:space="preserve">
+    <value>{0} ответил {1}: {2}</value>
+  </data>
+  <data name="VoiceNoKey" xml:space="preserve">
+    <value>Ключ API для {0} не задан.</value>
+  </data>
+  <data name="VoiceNotChosen" xml:space="preserve">
+    <value>Для этого голоса не выбран голос или модель {0}. Выберите их в настройках.</value>
+  </data>
+  <data name="VoiceNoAudio" xml:space="preserve">
+    <value>{0} не вернул звук.</value>
+  </data>
+  <data name="VoiceServerNoAudio" xml:space="preserve">
+    <value>Голосовой сервер не вернул звук.</value>
+  </data>
+  <data name="VoiceNoEngine" xml:space="preserve">
+    <value>Нет голосового движка для {0}.</value>
+  </data>
+  <data name="TranscriptionNotChosen" xml:space="preserve">
+    <value>Модель распознавания речи не выбрана. Выберите её в разделе «Настройки → {0}».</value>
+  </data>
+  <data name="ImportLostTable" xml:space="preserve">
+    <value>{0}: до импорта строк было {1:N0}, теперь нет ни одной.</value>
+  </data>
+  <data name="LinkedErrJson" xml:space="preserve">
+    <value>нечитаемый JSON: {0}</value>
+  </data>
+  <data name="LinkedErrEmpty" xml:space="preserve">
+    <value>пусто</value>
+  </data>
+  <data name="LinkedErrNoFormat" xml:space="preserve">
+    <value>нет поля «format»: это не связанные персонажи</value>
+  </data>
+  <data name="LinkedErrFormat" xml:space="preserve">
+    <value>format «{0}» вместо «{1}»</value>
+  </data>
+  <data name="LinkedErrVersion" xml:space="preserve">
+    <value>нет допустимого «version»</value>
+  </data>
+  <data name="LinkedErrNewer" xml:space="preserve">
+    <value>версия {0} — для более новой EVE Console; эта читает версию {1}</value>
+  </data>
+  <data name="LinkedErrMissing" xml:space="preserve">
+    <value>нет поля «{0}»</value>
+  </data>
+  <data name="LinkedErrMissingList" xml:space="preserve">
+    <value>нет списка «{0}»</value>
+  </data>
+  <data name="LinkedErrTooLong" xml:space="preserve">
+    <value>«{0}» длиннее {1} символов</value>
+  </data>
+  <data name="LinkedErrAccountNoId" xml:space="preserve">
+    <value>учётная запись без «id»</value>
+  </data>
+  <data name="LinkedErrAccountTwice" xml:space="preserve">
+    <value>учётная запись {0} указана дважды</value>
+  </data>
+  <data name="LinkedErrCharacterNoId" xml:space="preserve">
+    <value>в учётной записи {0} есть персонаж без «id»</value>
+  </data>
+  <data name="LinkedErrCharacterTwice" xml:space="preserve">
+    <value>персонаж {0} указан дважды в учётной записи {1}</value>
+  </data>
+  <data name="LinkedErrCharacterTwoAccounts" xml:space="preserve">
+    <value>персонаж {0} есть и в учётной записи {1}, и в {2}</value>
+  </data>
+  <data name="LinkedErrNegativeCorporation" xml:space="preserve">
+    <value>у персонажа {0} отрицательный «corporationId»</value>
+  </data>
+  <data name="LinkedErrTwoMains" xml:space="preserve">
+    <value>в учётной записи {0} два основных персонажа: {1} и {2}</value>
   </data>
 </root>

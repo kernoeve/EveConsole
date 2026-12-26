@@ -34,6 +34,7 @@ internal sealed class World : IAsyncDisposable
             new Character { Id = 90_000_002, Name = "Example Alt",   CorporationId = 98_000_001, TotalSp = 1_000_000, RefreshToken = $"{Secret}-character", LastUpdated = AppClock.UtcNow });
         db.Corporations.Add(new Corporation { Id = 98_000_001, Name = "Example Corp", Ticker = "EXMPL", RefreshToken = $"{Secret}-corporation", LastUpdated = AppClock.UtcNow });
         db.SlackWebhooks.Add(new SlackWebhook { Name = "Example channel", Url = $"https://example.invalid/{Secret}-webhook" });
+        db.NtfyTopics.Add(new NtfyTopic { Name = "Example phone", Server = "https://ntfy.example.invalid", Topic = $"{Secret}-topic", Token = $"{Secret}-token" });
         db.AppPreferences.Add(new AppPreference { Key = "example.key", Value = $"{Secret}-preference" });
         for (var i = 0; i < Errors; i++) db.AppErrors.Add(new AppErrorEntry { Source = "example", Context = $"row {i}", Message = "x", OccurredAt = AppClock.UtcNow });
         await db.SaveChangesAsync();

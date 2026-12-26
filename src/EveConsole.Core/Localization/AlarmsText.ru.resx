@@ -2260,6 +2260,66 @@
   <data name="IntelSaidOnRouteOther" xml:space="preserve">
     <value>в {0} прыжках впереди на маршруте {1}</value>
   </data>
+  <data name="NtfyDestination" xml:space="preserve">
+    <value>ntfy: {0}</value>
+  </data>
+  <data name="SendToLabel" xml:space="preserve">
+    <value>Куда отправить</value>
+  </data>
+  <data name="SendNoDestinations" xml:space="preserve">
+    <value>Пока некуда отправлять. Добавьте место в настройках на вкладке ntfy, Slack или Discord.</value>
+  </data>
+  <data name="PriorityLabel" xml:space="preserve">
+    <value>Срочность</value>
+  </data>
+  <data name="PriorityMin" xml:space="preserve">
+    <value>Самая низкая: без звука, в стороне</value>
+  </data>
+  <data name="PriorityLow" xml:space="preserve">
+    <value>Низкая: без звука</value>
+  </data>
+  <data name="PriorityNormal" xml:space="preserve">
+    <value>Обычная</value>
+  </data>
+  <data name="PriorityHigh" xml:space="preserve">
+    <value>Высокая: долгая вибрация</value>
+  </data>
+  <data name="PriorityMax" xml:space="preserve">
+    <value>Срочная: вибрирует не переставая</value>
+  </data>
+  <data name="HoldLabel" xml:space="preserve">
+    <value>Собирать следующие</value>
+  </data>
+  <data name="HoldNone" xml:space="preserve">
+    <value>Не собирать</value>
+  </data>
+  <data name="HoldMinutes" xml:space="preserve">
+    <value>{0} мин</value>
+  </data>
+  <data name="SendNote" xml:space="preserve">
+    <value>Первое уходит сразу. Следующие от той же тревоги за это время уйдут потом вместе одним сообщением, а повтор того же самого отбрасывается. Каналы Slack из вашего собственного входа не предлагаются: о ваших же сообщениях Slack не уведомляет.</value>
+  </data>
+  <data name="SendTest" xml:space="preserve">
+    <value>Отправить проверку</value>
+  </data>
+  <data name="SendTestText" xml:space="preserve">
+    <value>Это проверка тревоги.</value>
+  </data>
+  <data name="SendTestSent" xml:space="preserve">
+    <value>Отправлено: {0}.</value>
+  </data>
+  <data name="SendFailed" xml:space="preserve">
+    <value>Не отправлено ({0}): {1}</value>
+  </data>
+  <data name="SendRemoved" xml:space="preserve">
+    <value>Место отправки удалено в настройках. Выберите другое.</value>
+  </data>
+  <data name="SendEarlier" xml:space="preserve">
+    <value>Более ранних пропущено: {0}</value>
+  </data>
+  <data name="ErrSendNowhere" xml:space="preserve">
+    <value>Выберите, куда отправлять тревогу.</value>
+  </data>
   <data name="IntelSaidOnRouteFew" xml:space="preserve">
     <value>в {0} прыжках впереди на маршруте {1}</value>
   </data>
@@ -2274,5 +2334,521 @@
   </data>
   <data name="EveChatNote" xml:space="preserve">
     <value>Публикуется от имени вашего персонажа, видно всем в этом канале.</value>
+  </data>
+  <data name="ErrUnknownCondition" xml:space="preserve">
+    <value>Неизвестный тип условия «{0}».</value>
+  </data>
+  <data name="ErrBadCondition" xml:space="preserve">
+    <value>Сохранённое условие не читается: {0}</value>
+  </data>
+  <data name="ErrNoChannel" xml:space="preserve">
+    <value>Канал не выбран.</value>
+  </data>
+  <data name="TimeEve" xml:space="preserve">
+    <value>{0:ddd d MMM HH:mm} EVE</value>
+  </data>
+  <data name="TimeLocal" xml:space="preserve">
+    <value>{0:ddd d MMM HH:mm} местного времени</value>
+  </data>
+  <data name="TimeYearEve" xml:space="preserve">
+    <value>{0:ddd d MMM yyyy HH:mm} EVE</value>
+  </data>
+  <data name="TimeYearLocal" xml:space="preserve">
+    <value>{0:ddd d MMM yyyy HH:mm} местного времени</value>
+  </data>
+  <data name="CharacterNumbered" xml:space="preserve">
+    <value>Персонаж {0}</value>
+  </data>
+  <data name="SummaryNew" xml:space="preserve">
+    <value>Новых: {0}. {1}</value>
+  </data>
+  <data name="SummaryMore" xml:space="preserve">
+    <value>ещё {0}</value>
+  </data>
+  <data name="GameLogWordDecloaked" xml:space="preserve">
+    <value>снятие маскировки</value>
+  </data>
+  <data name="GameLogWordScrambled" xml:space="preserve">
+    <value>варп заблокирован</value>
+  </data>
+  <data name="GameLogWordAttacked" xml:space="preserve">
+    <value>под атакой</value>
+  </data>
+  <data name="GameLogNoEvents" xml:space="preserve">
+    <value>События не выбраны</value>
+  </data>
+  <data name="GameLogAnyCharacter" xml:space="preserve">
+    <value>любой персонаж</value>
+  </data>
+  <data name="GameLogPlayersOnly" xml:space="preserve">
+    <value>{0}; только игроки</value>
+  </data>
+  <data name="GameLogSumDecloaked" xml:space="preserve">
+    <value>{0}: маскировка снята возле {1}</value>
+  </data>
+  <data name="GameLogSumDecloakedIn" xml:space="preserve">
+    <value>{0}: маскировка снята возле {1} в системе {2}</value>
+  </data>
+  <data name="GameLogSumScrambled" xml:space="preserve">
+    <value>{0}: варп заблокирован, источник — {1}</value>
+  </data>
+  <data name="GameLogSumScrambledIn" xml:space="preserve">
+    <value>{0}: варп заблокирован в системе {2}, источник — {1}</value>
+  </data>
+  <data name="GameLogSumAttacked" xml:space="preserve">
+    <value>{0} под атакой: {1} — {2}</value>
+  </data>
+  <data name="GameLogSumAttackedIn" xml:space="preserve">
+    <value>{0} под атакой в системе {3}: {1} — {2}</value>
+  </data>
+  <data name="GameLogDamageOne" xml:space="preserve">
+    <value>{1:N0} урона за {0} попадание</value>
+  </data>
+  <data name="GameLogDamageFew" xml:space="preserve">
+    <value>{1:N0} урона за {0} попадания</value>
+  </data>
+  <data name="GameLogDamageMany" xml:space="preserve">
+    <value>{1:N0} урона за {0} попаданий</value>
+  </data>
+  <data name="GameLogDamageOther" xml:space="preserve">
+    <value>{1:N0} урона за {0} попадания</value>
+  </data>
+  <data name="MarketDescUnset" xml:space="preserve">
+    <value>Рынок / контракт (не настроено)</value>
+  </data>
+  <data name="MarketDescNoPrice" xml:space="preserve">
+    <value>{0} (цена не задана)</value>
+  </data>
+  <data name="MarketDescMarket" xml:space="preserve">
+    <value>{0} не дороже {1:N0} ISK на рынке</value>
+  </data>
+  <data name="MarketDescContracts" xml:space="preserve">
+    <value>{0} не дороже {1:N0} ISK в контрактах</value>
+  </data>
+  <data name="MarketDescBoth" xml:space="preserve">
+    <value>{0} не дороже {1:N0} ISK на рынке или в контрактах</value>
+  </data>
+  <data name="MarketSumOrder" xml:space="preserve">
+    <value>{0} × {1:N0} по {2:N2} ISK на рынке: {3}</value>
+  </data>
+  <data name="MarketSumContract" xml:space="preserve">
+    <value>{0} × {1:N0} по {2:N2} ISK за штуку в контракте (всего {3:N2} ISK)</value>
+  </data>
+  <data name="PiDescExtractors" xml:space="preserve">
+    <value>PI: остановка экстракторов</value>
+  </data>
+  <data name="PiDescStorage" xml:space="preserve">
+    <value>PI: заполнение хранилищ</value>
+  </data>
+  <data name="PiDescInputs" xml:space="preserve">
+    <value>PI: заканчивается сырьё</value>
+  </data>
+  <data name="PiDescAll" xml:space="preserve">
+    <value>PI: экстракторы, хранилища и сырьё</value>
+  </data>
+  <data name="PiDescAhead" xml:space="preserve">
+    <value>{0}, за {1} ч</value>
+  </data>
+  <data name="PiPlanetNumbered" xml:space="preserve">
+    <value>планета {0}</value>
+  </data>
+  <data name="PiSumExtractorsStopped" xml:space="preserve">
+    <value>Экстракторы на {0} остановились: {1}</value>
+  </data>
+  <data name="PiSumExtractorsStop" xml:space="preserve">
+    <value>Экстракторы на {0} остановятся: {1}</value>
+  </data>
+  <data name="PiSumStorageFull" xml:space="preserve">
+    <value>Хранилище на {0} заполнено (оценка, с {1})</value>
+  </data>
+  <data name="PiSumStorageFills" xml:space="preserve">
+    <value>Хранилище на {0} заполнится: {1} (оценка)</value>
+  </data>
+  <data name="PiSumInputRanOut" xml:space="preserve">
+    <value>Сырьё на {0} закончилось (оценка, {1})</value>
+  </data>
+  <data name="PiSumInputRunsOut" xml:space="preserve">
+    <value>Сырьё на {0} закончится: {1} (оценка)</value>
+  </data>
+  <data name="TimerDescUnset" xml:space="preserve">
+    <value>Таймер (не настроен)</value>
+  </data>
+  <data name="TimerDescAt" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="TimerDescEvery" xml:space="preserve">
+    <value>{0}, затем каждые {1}</value>
+  </data>
+  <data name="IntervalSeconds" xml:space="preserve">
+    <value>{0} с</value>
+  </data>
+  <data name="IntervalMinutes" xml:space="preserve">
+    <value>{0} мин</value>
+  </data>
+  <data name="IntervalHours" xml:space="preserve">
+    <value>{0} ч</value>
+  </data>
+  <data name="IntervalDays" xml:space="preserve">
+    <value>{0} дн.</value>
+  </data>
+  <data name="TimerSum" xml:space="preserve">
+    <value>Таймер сработал: {0}</value>
+  </data>
+  <data name="SqlDescUnset" xml:space="preserve">
+    <value>Запрос (не настроен)</value>
+  </data>
+  <data name="SqlDescNoRows" xml:space="preserve">
+    <value>Нет строк из: {0}</value>
+  </data>
+  <data name="SqlDescRows" xml:space="preserve">
+    <value>Строки из: {0}</value>
+  </data>
+  <data name="SqlSumNoRows" xml:space="preserve">
+    <value>Отслеживаемый запрос не вернул строк.</value>
+  </data>
+  <data name="SqlSelectOnly" xml:space="preserve">
+    <value>В тревоге разрешены только запросы SELECT.</value>
+  </data>
+  <data name="AdriftAnyJumpHull" xml:space="preserve">
+    <value>Любой корабль с прыжковым двигателем</value>
+  </data>
+  <data name="AdriftNoClasses" xml:space="preserve">
+    <value>Классы кораблей не заданы</value>
+  </data>
+  <data name="AdriftDescLanded" xml:space="preserve">
+    <value>{0}: прибытие без входа в док</value>
+  </data>
+  <data name="AdriftDescUndocked" xml:space="preserve">
+    <value>{0}: слишком долго вне дока</value>
+  </data>
+  <data name="AdriftDescAfterLanding" xml:space="preserve">
+    <value>{0} — через {1} после прибытия</value>
+  </data>
+  <data name="AdriftDescAfterUndock" xml:space="preserve">
+    <value>{0} — через {1} после выхода из дока</value>
+  </data>
+  <data name="AdriftDescQuiet" xml:space="preserve">
+    <value>{0}; после ответа молчит {1} мин</value>
+  </data>
+  <data name="AdriftDescStopEnds" xml:space="preserve">
+    <value>{0}; остановка корабля её прекращает</value>
+  </data>
+  <data name="AdriftSumLanded" xml:space="preserve">
+    <value>{0} — {1}: прибытие в {2}, прошло {3}, не в доке (этап {4})</value>
+  </data>
+  <data name="AdriftSumUndocked" xml:space="preserve">
+    <value>{0} — {1}: вне дока в {2} уже {3} мин (этап {4})</value>
+  </data>
+  <data name="UndockDescAny" xml:space="preserve">
+    <value>Выход из дока на любом корабле, где угодно</value>
+  </data>
+  <data name="UndockDescFrom" xml:space="preserve">
+    <value>Выход из дока: {0}</value>
+  </data>
+  <data name="UndockDescIn" xml:space="preserve">
+    <value>Выход из дока на корабле: {0}</value>
+  </data>
+  <data name="UndockDescFromIn" xml:space="preserve">
+    <value>Выход из дока: {0}; корабль: {1}</value>
+  </data>
+  <data name="UndockCheckNotFit" xml:space="preserve">
+    <value>без оснастки</value>
+  </data>
+  <data name="UndockCheckFit" xml:space="preserve">
+    <value>с оснасткой</value>
+  </data>
+  <data name="UndockCheckFuelUnder" xml:space="preserve">
+    <value>топлива для прыжков меньше {0:N0}</value>
+  </data>
+  <data name="UndockCheckFuelAtLeast" xml:space="preserve">
+    <value>топлива для прыжков не меньше {0:N0}</value>
+  </data>
+  <data name="UndockCheckAmmoUnder" xml:space="preserve">
+    <value>боеприпасов меньше {0:N0}</value>
+  </data>
+  <data name="UndockCheckAmmoAtLeast" xml:space="preserve">
+    <value>боеприпасов не меньше {0:N0}</value>
+  </data>
+  <data name="UndockSum" xml:space="preserve">
+    <value>{0}: выход из дока в системе {1}, корабль: {2}</value>
+  </data>
+  <data name="UndockSumFrom" xml:space="preserve">
+    <value>{0}: выход из дока «{1}» в системе {2}, корабль: {3}</value>
+  </data>
+  <data name="UndockSumCargoAsOf" xml:space="preserve">
+    <value>{0} (груз на {1:HH:mm} EVE)</value>
+  </data>
+  <data name="UndockFuelNone" xml:space="preserve">
+    <value>нет топлива ({0})</value>
+  </data>
+  <data name="UndockFuelShort" xml:space="preserve">
+    <value>{1}: {0:N0}, меньше {2:N0}</value>
+  </data>
+  <data name="UndockFuelAboard" xml:space="preserve">
+    <value>{1} на борту: {0:N0}</value>
+  </data>
+  <data name="UndockFuelFallback" xml:space="preserve">
+    <value>топливо для прыжков</value>
+  </data>
+  <data name="UndockWeaponNoCrystal" xml:space="preserve">
+    <value>{0} без кристалла</value>
+  </data>
+  <data name="UndockWeaponNoAmmo" xml:space="preserve">
+    <value>{0} без боеприпасов</value>
+  </data>
+  <data name="UndockWeaponLow" xml:space="preserve">
+    <value>{0}: осталось зарядов — {1:N0}</value>
+  </data>
+  <data name="UndockMoreWeaponsOne" xml:space="preserve">
+    <value>ещё у {0} орудия не хватает</value>
+  </data>
+  <data name="UndockMoreWeaponsOther" xml:space="preserve">
+    <value>ещё у {0} орудий не хватает</value>
+  </data>
+  <data name="StoreDescAll" xml:space="preserve">
+    <value>Заказы магазина — {0}</value>
+  </data>
+  <data name="StoreDescAt" xml:space="preserve">
+    <value>Заказы магазина {0} — {1}</value>
+  </data>
+  <data name="StoreDescNone" xml:space="preserve">
+    <value>ничего не включено</value>
+  </data>
+  <data name="StoreKindNew" xml:space="preserve">
+    <value>новые заказы</value>
+  </data>
+  <data name="StoreKindInStock" xml:space="preserve">
+    <value>есть в запасе</value>
+  </data>
+  <data name="StoreKindInBuild" xml:space="preserve">
+    <value>в производстве</value>
+  </data>
+  <data name="StoreKindContracted" xml:space="preserve">
+    <value>контракт создан</value>
+  </data>
+  <data name="StoreKindAccepted" xml:space="preserve">
+    <value>принято</value>
+  </data>
+  <data name="StoreKindCanceled" xml:space="preserve">
+    <value>отменено</value>
+  </data>
+  <data name="StoreSumNewInStock" xml:space="preserve">
+    <value>Новый заказ {0} в магазине {1}: {2}, покупатель {3}, {4:N0} ISK — есть в запасе — оформите контракт</value>
+  </data>
+  <data name="StoreSumNewInBuild" xml:space="preserve">
+    <value>Новый заказ {0} в магазине {1}: {2}, покупатель {3}, {4:N0} ISK — в производстве</value>
+  </data>
+  <data name="StoreSumNewContracted" xml:space="preserve">
+    <value>Новый заказ {0} в магазине {1}: {2}, покупатель {3}, {4:N0} ISK — контракт уже создан</value>
+  </data>
+  <data name="StoreSumNewToBuild" xml:space="preserve">
+    <value>Новый заказ {0} в магазине {1}: {2}, покупатель {3}, {4:N0} ISK — нет ни в запасе, ни в производстве — нужно изготовить</value>
+  </data>
+  <data name="StoreSumInStock" xml:space="preserve">
+    <value>Заказ {0} ({1}, покупатель {2}) теперь можно выполнить из запаса</value>
+  </data>
+  <data name="StoreSumInBuild" xml:space="preserve">
+    <value>Заказ {0} ({1}, покупатель {2}) теперь в производстве</value>
+  </data>
+  <data name="StoreSumContracted" xml:space="preserve">
+    <value>Заказ {0} ({1}, покупатель {2}): контракт создан — ожидает принятия</value>
+  </data>
+  <data name="StoreSumContractedPart" xml:space="preserve">
+    <value>Заказ {0} ({1}, покупатель {2}): контракт на {3:N0} из {4:N0} — ожидает принятия</value>
+  </data>
+  <data name="StoreSumDelivered" xml:space="preserve">
+    <value>Заказ {0} ({1}, покупатель {2}): доставлено {3:N0} из {4:N0}</value>
+  </data>
+  <data name="StoreSumComplete" xml:space="preserve">
+    <value>Заказ {0} принят покупателем {2} — {1}: доставлено, заказ выполнен</value>
+  </data>
+  <data name="StoreSumCanceled" xml:space="preserve">
+    <value>Заказ {0} ({1}, покупатель {2}) отменён</value>
+  </data>
+  <data name="StoreSumOfferNew" xml:space="preserve">
+    <value>Новое предложение {0} в магазине {1}: {2}, продавец {3}, {4:N0} ISK — ожидается контракт</value>
+  </data>
+  <data name="StoreSumOfferContracted" xml:space="preserve">
+    <value>Предложение {0} ({1}, продавец {2}): контракт нам создан — примите его в игре</value>
+  </data>
+  <data name="StoreSumOfferContractedPart" xml:space="preserve">
+    <value>Предложение {0} ({1}, продавец {2}): нам создан контракт на {3:N0} из {4:N0} — примите его в игре</value>
+  </data>
+  <data name="StoreSumOfferAsksMore" xml:space="preserve">
+    <value>{0} — просят {1:N0} ISK вместо оговорённых {2:N0}</value>
+  </data>
+  <data name="StoreSumOfferReceived" xml:space="preserve">
+    <value>Предложение {0} ({1}, продавец {2}): получено {3:N0} из {4:N0}</value>
+  </data>
+  <data name="StoreSumOfferComplete" xml:space="preserve">
+    <value>Предложение {0} выполнено — {1} от {2}: получено и оплачено</value>
+  </data>
+  <data name="StoreSumOfferCanceled" xml:space="preserve">
+    <value>Предложение {0} ({1}, продавец {2}) отменено</value>
+  </data>
+  <data name="StoreNumbered" xml:space="preserve">
+    <value>магазин {0}</value>
+  </data>
+  <data name="IntelReachFromTo" xml:space="preserve">
+    <value>от {0} до {1} прыжков</value>
+  </data>
+  <data name="IntelReachJumpsOne" xml:space="preserve">
+    <value>{0} прыжок</value>
+  </data>
+  <data name="IntelReachJumpsFew" xml:space="preserve">
+    <value>{0} прыжка</value>
+  </data>
+  <data name="IntelReachJumpsMany" xml:space="preserve">
+    <value>{0} прыжков</value>
+  </data>
+  <data name="IntelReachJumpsOther" xml:space="preserve">
+    <value>{0} прыжка</value>
+  </data>
+  <data name="IntelReachLy" xml:space="preserve">
+    <value>{0} св. г.</value>
+  </data>
+  <data name="IntelReachOr" xml:space="preserve">
+    <value>{0} или {1}</value>
+  </data>
+  <data name="IntelDescNoSystems" xml:space="preserve">
+    <value>Разведка (системы не выбраны)</value>
+  </data>
+  <data name="IntelDescWithin" xml:space="preserve">
+    <value>Разведка: {1}, радиус {0}</value>
+  </data>
+  <data name="IntelDescInSystems" xml:space="preserve">
+    <value>Разведка: {0}</value>
+  </data>
+  <data name="IntelDescWithCharacters" xml:space="preserve">
+    <value>Разведка в системе, где {0}</value>
+  </data>
+  <data name="IntelDescYourCharacters" xml:space="preserve">
+    <value>ваши персонажи</value>
+  </data>
+  <data name="IntelDescWhileUndocked" xml:space="preserve">
+    <value>{0} (вне дока)</value>
+  </data>
+  <data name="IntelDescMin" xml:space="preserve">
+    <value>от {0} пилотов</value>
+  </data>
+  <data name="IntelDescNoFlags" xml:space="preserve">
+    <value>без сообщений только с пометками</value>
+  </data>
+  <data name="IntelDescSameLoudness" xml:space="preserve">
+    <value>одинаковая громкость вблизи и вдали</value>
+  </data>
+  <data name="IntelDescRedOnly" xml:space="preserve">
+    <value>только красные</value>
+  </data>
+  <data name="IntelDescNegativeOnly" xml:space="preserve">
+    <value>только отрицательные</value>
+  </data>
+  <data name="IntelDescNoWatchList" xml:space="preserve">
+    <value>без списка наблюдения</value>
+  </data>
+  <data name="IntelDescWatchListOne" xml:space="preserve">
+    <value>список наблюдения в пределах {0} прыжка</value>
+  </data>
+  <data name="IntelDescWatchListOther" xml:space="preserve">
+    <value>список наблюдения в пределах {0} прыжков</value>
+  </data>
+  <data name="IntelDescPriorityOne" xml:space="preserve">
+    <value>{0} приоритетная система</value>
+  </data>
+  <data name="IntelDescPriorityFew" xml:space="preserve">
+    <value>{0} приоритетные системы</value>
+  </data>
+  <data name="IntelDescPriorityMany" xml:space="preserve">
+    <value>{0} приоритетных систем</value>
+  </data>
+  <data name="IntelDescPriorityOther" xml:space="preserve">
+    <value>{0} приоритетной системы</value>
+  </data>
+  <data name="IntelDescNoRoute" xml:space="preserve">
+    <value>без маршрута впереди</value>
+  </data>
+  <data name="IntelDescNoCamps" xml:space="preserve">
+    <value>без кемпов на гейтах</value>
+  </data>
+  <data name="IntelSumLyFrom" xml:space="preserve">
+    <value>{0} св. г. от {1}</value>
+  </data>
+  <data name="IntelSumLyOut" xml:space="preserve">
+    <value>в {0} св. г.</value>
+  </data>
+  <data name="IntelSumThrough" xml:space="preserve">
+    <value>{0} через Thera или Turnur</value>
+  </data>
+  <data name="IntelPilotsOne" xml:space="preserve">
+    <value>{0} пилот</value>
+  </data>
+  <data name="IntelPilotsFew" xml:space="preserve">
+    <value>{0} пилота</value>
+  </data>
+  <data name="IntelPilotsMany" xml:space="preserve">
+    <value>{0} пилотов</value>
+  </data>
+  <data name="IntelPilotsOther" xml:space="preserve">
+    <value>{0} пилота</value>
+  </data>
+  <data name="IntelSumKill" xml:space="preserve">
+    <value>Уничтожение в {0}: потерян {1}, атакующие — {2}</value>
+  </data>
+  <data name="IntelSumCamp" xml:space="preserve">
+    <value>Кемп в {0} на гейте в {1}{2}: {3}</value>
+  </data>
+  <data name="IntelSumCampKillsOne" xml:space="preserve">
+    <value>{0} уничтожение за {1} мин</value>
+  </data>
+  <data name="IntelSumCampKillsFew" xml:space="preserve">
+    <value>{0} уничтожения за {1} мин</value>
+  </data>
+  <data name="IntelSumCampKillsMany" xml:space="preserve">
+    <value>{0} уничтожений за {1} мин</value>
+  </data>
+  <data name="IntelSumCampKillsOther" xml:space="preserve">
+    <value>{0} уничтожения за {1} мин</value>
+  </data>
+  <data name="IntelSumSeen" xml:space="preserve">
+    <value>{0} в {1}</value>
+  </data>
+  <data name="IntelSumHeadingTo" xml:space="preserve">
+    <value>приближается (направляется в {0})</value>
+  </data>
+  <data name="IntelSumWasOne" xml:space="preserve">
+    <value>приближается (был в {0} прыжке)</value>
+  </data>
+  <data name="IntelSumWasOther" xml:space="preserve">
+    <value>приближается (был в {0} прыжках)</value>
+  </data>
+  <data name="IntelSumHeadingAway" xml:space="preserve">
+    <value>удаляется в {0}</value>
+  </data>
+  <data name="IntelNoSnapshot" xml:space="preserve">
+    <value>Для проверки разведки нет данных.</value>
+  </data>
+  <data name="QueryNoSchema" xml:space="preserve">
+    <value>Запрос не выполнен — таблицы базы данных ещё не известны.</value>
+  </data>
+  <data name="QueryTooLong" xml:space="preserve">
+    <value>Запрос остановлен через {0:0} с. Сузьте его: более короткий период, меньше владельцев или фильтр по индексированному столбцу.</value>
+  </data>
+  <data name="QueryOneStatement" xml:space="preserve">
+    <value>Запрос не выполнен — только одна инструкция за раз.</value>
+  </data>
+  <data name="QueryNoTable" xml:space="preserve">
+    <value>Запрос не выполнен — нет такой таблицы: {0}.</value>
+  </data>
+  <data name="QueryReadOnly" xml:space="preserve">
+    <value>Запрос не выполнен — разрешено только чтение.</value>
+  </data>
+  <data name="QueryNoPlan" xml:space="preserve">
+    <value>Запрос не выполнен — база данных не дала для него плана.</value>
+  </data>
+  <data name="QueryNoSchemaNames" xml:space="preserve">
+    <value>Запрос не выполнен — указывайте таблицы без схемы.</value>
+  </data>
+  <data name="QueryNotAvailable" xml:space="preserve">
+    <value>Запрос не выполнен — он использует то, что запросам недоступно.</value>
   </data>
 </root>

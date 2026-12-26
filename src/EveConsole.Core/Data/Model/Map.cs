@@ -72,5 +72,10 @@ public partial class AppDbContext
             // way round is refused rather than stored twice.
             e.HasIndex(x => new { x.FromSystemId, x.ToSystemId }).IsUnique()
              .HasDatabaseName("IX_ManualJumpBridges_Pair"); });
+
+        mb.Entity<SystemSignature>(e => {
+            e.HasKey(x => x.Id);
+            // A signature once in its system, though two PCs paste the same list at once.
+            e.HasIndex(x => new { x.SystemId, x.Code }).IsUnique(); });
     }
 }

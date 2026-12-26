@@ -88,6 +88,14 @@ public class SystemViewService(
         return new IncursionInfo(i.State, i.Influence, i.HasBoss, i.StagingSystemId, staging, i.FactionId, faction);
     }
 
+    /// <summary>The class and effect of a system in wormhole space; null for any other.</summary>
+    public async Task<WormholeInfo?> GetWormholeAsync(int systemId, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct);
+        var system = await db.SdeSolarSystems.AsNoTracking().FirstOrDefaultAsync(s => s.SolarSystemId == systemId, ct);
+        return system is null ? null : await WormholeSpace.ReadAsync(db, system, ct);
+    }
+
     public async Task<SystemHeader?> GetHeaderAsync(int systemId, CancellationToken ct = default)
     {
         using var db = dbFactory.CreateDbContext();

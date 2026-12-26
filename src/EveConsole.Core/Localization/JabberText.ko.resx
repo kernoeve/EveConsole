@@ -468,4 +468,73 @@
   <data name="RefusedUnknown" xml:space="preserve">
     <value>방에서 이유 없이 거부했습니다.</value>
   </data>
+  <data name="ErrAccountGone" xml:space="preserve">
+    <value>그 계정은 더 이상 없습니다.</value>
+  </data>
+  <data name="ErrNoUploadPlace" xml:space="preserve">
+    <value>서버가 파일을 둘 위치를 알려 주지 않았습니다.</value>
+  </data>
+  <data name="ErrUploadPlain" xml:space="preserve">
+    <value>서버가 파일에 암호화되지 않은 주소를 제시했습니다.</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>이 서버는 파일을 받지 않습니다.</value>
+  </data>
+  <data name="ErrRefused" xml:space="preserve">
+    <value>서버가 거부했습니다: {0}.</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>주소는 name@domain 형식이어야 합니다.</value>
+  </data>
+  <data name="ErrNoEncryption" xml:space="preserve">
+    <value>서버가 암호화를 지원하지 않습니다.</value>
+  </data>
+  <data name="ErrEncryptionRefused" xml:space="preserve">
+    <value>서버가 암호화 시작을 거부했습니다.</value>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>서버가 로그인을 거부했습니다({0}).</value>
+  </data>
+  <data name="ErrNoFeatures" xml:space="preserve">
+    <value>서버가 기능 목록을 보내지 않았습니다.</value>
+  </data>
+  <data name="ErrUnexpected" xml:space="preserve">
+    <value>서버가 예상하지 못한 것을 보냈습니다({0}).</value>
+  </data>
+  <data name="ErrTooDeep" xml:space="preserve">
+    <value>서버의 메시지가 지나치게 깊이 중첩되어 있습니다.</value>
+  </data>
+  <data name="ErrTooLarge" xml:space="preserve">
+    <value>서버의 메시지 하나가 지나치게 컸습니다.</value>
+  </data>
+  <data name="ErrCutOff" xml:space="preserve">
+    <value>메시지 도중에 서버가 연결을 끊었습니다.</value>
+  </data>
+  <data name="ErrNoLoginMethod" xml:space="preserve">
+    <value>서버가 이 클라이언트가 아는 로그인 방식을 제공하지 않습니다({0}).</value>
+  </data>
+  <data name="ErrServerUnproven" xml:space="preserve">
+    <value>서버가 비밀번호를 알고 있음을 증명하지 못했습니다.</value>
+  </data>
+  <data name="ErrNoSession" xml:space="preserve">
+    <value>서버가 세션을 제공하지 않습니다.</value>
+  </data>
+  <data name="ErrNoAddress" xml:space="preserve">
+    <value>서버가 할당한 주소를 알려 주지 않았습니다.</value>
+  </data>
+  <data name="ErrRefusedStep" xml:space="preserve">
+    <value>서버가 단계를 거부했습니다: {0}.</value>
+  </data>
+  <data name="ErrServerEnded" xml:space="preserve">
+    <value>서버가 연결을 종료했습니다({0}).</value>
+  </data>
+  <data name="ErrBadLoginData" xml:space="preserve">
+    <value>서버가 잘못된 로그인 데이터를 보냈습니다.</value>
+  </data>
+  <data name="ErrChallengeMismatch" xml:space="preserve">
+    <value>서버의 로그인 챌린지가 일치하지 않습니다.</value>
+  </data>
+  <data name="ErrChallengeMalformed" xml:space="preserve">
+    <value>서버의 로그인 챌린지 형식이 잘못되었습니다.</value>
+  </data>
 </root>

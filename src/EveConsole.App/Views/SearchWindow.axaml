@@ -1,0 +1,69 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:EveConsole.ViewModels"
+        xmlns:loc="using:EveConsole.Localization"
+        x:Class="EveConsole.Views.SearchWindow"
+        x:DataType="vm:GlobalSearchViewModel"
+        Title="{x:Static loc:ShellText.SearchLabel}"
+        WindowDecorations="None" CanResize="False" ShowInTaskbar="False" ShowActivated="True"
+        Width="680" SizeToContent="Height" WindowStartupLocation="Manual"
+        Background="{DynamicResource SurfacePanelBrush}">
+
+  <!-- What the search box brings up: see GlobalSearchViewModel. Arrow keys move, Enter opens, Esc closes. -->
+  <Window.Styles>
+    <Style Selector="Border.found">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="10 5" />
+      <Setter Property="CornerRadius" Value="3" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="Border.found:pointerover">
+      <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
+    </Style>
+    <Style Selector="Border.found.selected">
+      <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+    </Style>
+  </Window.Styles>
+
+  <Border BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" Padding="10">
+    <DockPanel>
+      <TextBox DockPanel.Dock="Top" x:Name="Box" Text="{Binding Text}" FontSize="16" Padding="10 8"
+               PlaceholderText="{x:Static loc:ShellText.SearchHint}"
+               Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
+
+      <Grid DockPanel.Dock="Bottom" ColumnDefinitions="*,Auto" Margin="4 8 4 0">
+        <TextBlock Text="{x:Static loc:ShellText.SearchKeys}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+        <Button Grid.Column="1" x:Name="ClearRecentButton" Content="{x:Static loc:ShellText.SearchClearRecent}" Command="{Binding ClearRecentCommand}" IsVisible="{Binding ShowsRecent}"
+                FontSize="10" Padding="8 2" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextMutedBrush}" Cursor="Hand" />
+      </Grid>
+
+      <TextBlock DockPanel.Dock="Bottom" Text="{Binding Note}" FontSize="11" TextWrapping="Wrap" Margin="4 8 4 0" Foreground="{DynamicResource TextMutedBrush}"
+                 IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+      <ScrollViewer x:Name="Scroller" MaxHeight="520" Margin="0 6 0 0" HorizontalScrollBarVisibility="Disabled">
+        <ItemsControl x:Name="List" ItemsSource="{Binding Rows}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:FoundRow">
+              <StackPanel>
+                <TextBlock Text="{Binding Heading}" IsVisible="{Binding Heading, Converter={x:Static ObjectConverters.IsNotNull}}"
+                           FontSize="10" FontWeight="SemiBold" Margin="10 8 0 2" Foreground="{DynamicResource AccentBrush}" />
+                <Border Classes="found" Classes.selected="{Binding IsSelected}" PointerPressed="OnRowPressed" Tapped="OnRowTapped" ContextRequested="OnRowMenu">
+                  <Grid ColumnDefinitions="24,Auto,*,Auto" ColumnSpacing="8">
+                    <Panel Width="20" Height="20" VerticalAlignment="Center">
+                      <TextBlock Text="{Binding Symbol}" FontSize="13" HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                      <Image Source="{Binding Picture}" />
+                    </Panel>
+                    <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="13" VerticalAlignment="Center" MaxWidth="400" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Grid.Column="2" Text="{Binding Detail}" FontSize="11" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextMutedBrush}" />
+                    <Button Grid.Column="3" Content="⋯" IsVisible="{Binding IsSelected}" Click="OnMoreClick" FontSize="12" Padding="8 0" VerticalAlignment="Center" Focusable="False"
+                            Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextMutedBrush}" ToolTip.Tip="{x:Static loc:ShellText.SearchMoreTip}" />
+                  </Grid>
+                </Border>
+              </StackPanel>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </ScrollViewer>
+    </DockPanel>
+  </Border>
+</Window>

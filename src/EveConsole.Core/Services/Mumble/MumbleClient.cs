@@ -2,6 +2,7 @@ using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Cryptography;
 using System.Security.Cryptography.X509Certificates;
+using EveConsole.Localization;
 using EveConsole.Services;
 
 namespace EveConsole.Services.Mumble;
@@ -231,7 +232,7 @@ public sealed class MumbleClient : IAsyncDisposable
             }
             catch (System.Security.Authentication.AuthenticationException e) when (fingerprint is not null)
             {
-                throw new MumbleException(MumbleFailure.Certificate, "The server's certificate is not trusted.", e)
+                throw new MumbleException(MumbleFailure.Certificate, CommonText.NetBadCertificate, e)
                 {
                     CertificateFingerprint = fingerprint,
                     CertificateSubject     = subject,
@@ -259,7 +260,7 @@ public sealed class MumbleClient : IAsyncDisposable
         {
             Close();
             throw new MumbleException(MumbleFailure.Network, timeout.IsCancellationRequested
-                ? "The server did not answer in time." : e.Message, e);
+                ? CommonText.NetNoAnswer : e.Message, e);
         }
     }
 
@@ -316,7 +317,7 @@ public sealed class MumbleClient : IAsyncDisposable
 
     private async Task<(MumbleMessage Type, byte[] Body)> ReadAsync(CancellationToken ct)
     {
-        var stream = _stream ?? throw new MumbleException(MumbleFailure.Network, "Not connected.");
+        var stream = _stream ?? throw new MumbleException(MumbleFailure.Network, CommonText.NetNotConnected);
 
         var header = new byte[6];
         await stream.ReadExactlyAsync(header, ct);
@@ -324,7 +325,7 @@ public sealed class MumbleClient : IAsyncDisposable
         var type   = (MumbleMessage)(header[0] << 8 | header[1]);
         var length = header[2] << 24 | header[3] << 16 | header[4] << 8 | header[5];
         if (length is < 0 or > MaxMessage)
-            throw new MumbleException(MumbleFailure.Protocol, "The server sent a message far too large.");
+            throw new MumbleException(MumbleFailure.Protocol, MumbleText.ErrMessageTooLarge);
 
         var body = new byte[length];
         await stream.ReadExactlyAsync(body, ct);
@@ -349,7 +350,7 @@ public sealed class MumbleClient : IAsyncDisposable
             await _writeLock.WaitAsync(limit.Token);
             try
             {
-                var stream = _stream ?? throw new MumbleException(MumbleFailure.Network, "Not connected.");
+                var stream = _stream ?? throw new MumbleException(MumbleFailure.Network, CommonText.NetNotConnected);
                 await stream.WriteAsync(frame, limit.Token);
                 await stream.FlushAsync(limit.Token);
             }
@@ -358,7 +359,7 @@ public sealed class MumbleClient : IAsyncDisposable
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
             Close();   // wakes the read loop, which reports the loss and reconnects
-            throw new MumbleException(MumbleFailure.Network, "The server stopped taking data.");
+            throw new MumbleException(MumbleFailure.Network, CommonText.NetStoppedTaking);
         }
         catch (Exception e) when (e is IOException or ObjectDisposedException or SocketException)
         {
@@ -382,7 +383,7 @@ public sealed class MumbleClient : IAsyncDisposable
 
         PbMessage m;
         try { m = new PbMessage(body); }
-        catch (InvalidDataException e) { throw new MumbleException(MumbleFailure.Protocol, e.Message, e); }
+        catch (InvalidDataException e) { throw new MumbleException(MumbleFailure.Protocol, MumbleText.ErrUnreadable, e); }
 
         switch (type)
         {
