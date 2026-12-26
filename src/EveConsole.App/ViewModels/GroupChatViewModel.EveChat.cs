@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using EveConsole.Localization;
 using EveConsole.Services;
+using EveConsole.Services.Jabber;
 using EveConsole.Services.Messages;
 using EveConsole.Services.Online;
 using ReactiveUI;
@@ -177,7 +178,7 @@ public sealed partial class GroupChatViewModel
         if (!IsOpen(s, m.ChannelId)) return;
         Thread?.Take(m);
         for (var i = 0; i < Lines.Count; i++)
-            if (Lines[i].Id == m.Id) { Lines[i] = ToEveChatLine(new EveChatSaid(s, m)); return; }
+            if (Lines[i].Id == m.Id) { Lines[i] = ToEveChatLine(new EveChatSaid(s, m)); _editing.Keep(); return; }
     }
 
     private async Task<(IReadOnlyList<GroupLineVm>, bool)> EveChatPanelLinesAsync(GroupChatRowVm row)
@@ -202,27 +203,32 @@ public sealed partial class GroupChatViewModel
     /// <summary>Somebody was chosen from the list of names, or is in a message being changed.</summary>
     public void NameChosen(OnlineCharacter who) { if (who.Id > 0) _chosen[who.Id] = who; }
 
-    private async Task EveChatSendAsync(EveChatSession session, GroupChatRowVm row, string text, string? replaces)
+    private async Task EveChatSendAsync(EveChatSession session, GroupChatRowVm row, ChatOutgoing message, Action<string> sending) =>
+        await message.TogetherAsync(session, async (text, pictures) =>
+        {
+            var answer = await session.SendAsync(row.Key, Keep(text), pictures);
+            if (!answer.Ok) throw new InvalidOperationException(answer.Error);
+        }, sending);
+
+    /// <summary>One of this character's messages, being changed.</summary>
+    private ChatLineEdit EveChatEdit(EveChatSaid said)
     {
-        var answer = ChatWords.TryId(replaces, out var was) ? await session.EditAsync(was, Keep(text)) : await session.SendAsync(row.Key, Keep(text), []);
-        if (!answer.Ok) throw new InvalidOperationException(answer.Error);
+        foreach (var who in said.Message.Mentions) NameChosen(who);
+        return new ChatLineEdit(ChatWords.Shown(said.Message), true, EmoteSet.None, async text =>
+        {
+            var answer = await said.Session.EditAsync(said.Message.Id, Keep(text));
+            return answer.Ok ? null : answer.Error ?? "";
+        })
+        { FindPeople = FindPeopleAsync, PersonChosen = NameChosen };
     }
 
-    private async Task EveChatSendPictureAsync(EveChatSession session, GroupChatRowVm row, Stream content, string fileName)
+    /// <summary>Says what the channel open is about, for whoever runs its server. Everything else about it stays.</summary>
+    public async Task SetEveChatTopicAsync(string topic)
     {
-        StatusText  = "";
-        SendingFile = string.Format(CultureInfo.CurrentCulture, JabberText.SendingFile, fileName);
-        try
-        {
-            var picture = await EveChatSaid.UploadAsync(session, content);
-            var sent    = await session.SendAsync(row.Key, "", [picture.Id]);
-            if (!sent.Ok) StatusText = sent.Error ?? "";
-        }
-        catch (Exception e) when (e is not OperationCanceledException)
-        {
-            StatusText = string.Format(CultureInfo.CurrentCulture, JabberText.SendFileFailed, fileName, e.Message);
-        }
-        finally { SendingFile = ""; }
+        if (SelectedRow is not { IsRoom: true } row || EveChatOf(row) is not { } session || session.ChannelOf(row.Key) is not { } channel || ChatChannelEditVm.AsItIs(channel) is not { } edit) return;
+        var answer = await session.SaveChannelAsync(channel.Id, edit with { Topic = topic.Trim() });
+        StatusText = answer.Error ?? "";
+        RefreshDetail();
     }
 
     private async Task EveChatDeleteAsync(GroupLineVm line)
@@ -319,7 +325,7 @@ public sealed partial class GroupChatViewModel
 
     private async Task OpenThreadAsync(EveChatSession session, ChatChannel channel, ChatMessage root)
     {
-        var thread = new EveChatThreadVm(session, channel, root, Keep);
+        var thread = new EveChatThreadVm(session, channel, root, Keep, EveChatEdit);
         Thread = thread;
         await thread.LoadAsync();
         OnEveChatUpdated(session, session.Seen(root.Id) ?? root);   // Its answers are read now, which the channel says too.
@@ -385,7 +391,7 @@ public sealed partial class GroupChatViewModel
                    : !channel.MayPost ? EveChatText.ErrReadOnly
                    : channel.SlowSeconds > 0 && !channel.MayModerate ? string.Format(CultureInfo.CurrentCulture, EveChatText.SlowModeNote, channel.SlowSeconds)
                    : "";
-        Subtitle    = channel.Topic.Length > 0 ? channel.Topic : session.Server.Name;
+        Subtitle    = session.Server.Name;
         ChosenAlert = AlertChoices.FirstOrDefault(c => c.Mode == _eveChat!.AlertModeOf(session, channel.Id));
         ShowOnline(session);
     }

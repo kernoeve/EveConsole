@@ -7,12 +7,6 @@
   <data name="Typing" xml:space="preserve">
     <value>{0} schreibt…</value>
   </data>
-  <data name="AttachFile" xml:space="preserve">
-    <value>Anhängen</value>
-  </data>
-  <data name="AttachTip" xml:space="preserve">
-    <value>Legt die Datei auf diesem Server ab und sendet ihre Adresse. Wer die Adresse hat, kann sie öffnen.</value>
-  </data>
   <data name="SendingFile" xml:space="preserve">
     <value>{0} wird gesendet…</value>
   </data>
@@ -97,9 +91,6 @@
   <data name="SenderYou" xml:space="preserve">
     <value>Du</value>
   </data>
-  <data name="NotConnected" xml:space="preserve">
-    <value>Nicht verbunden, daher nicht gesendet.</value>
-  </data>
   <data name="CertificateAsk" xml:space="preserve">
     <value>Zertifikat für {0}, Fingerabdruck:
 {1}
@@ -171,9 +162,6 @@ Vertraue ihm nur, wenn er mit der Angabe des Server-Admins übereinstimmt. Danac
   </data>
   <data name="Decline" xml:space="preserve">
     <value>Ablehnen</value>
-  </data>
-  <data name="Send" xml:space="preserve">
-    <value>Senden</value>
   </data>
   <data name="LoadEarlier" xml:space="preserve">
     <value>Frühere Nachrichten laden</value>
@@ -419,9 +407,6 @@ Vertraue ihm nur, wenn er mit der Angabe des Server-Admins übereinstimmt. Danac
   </data>
   <data name="ReplyingTo" xml:space="preserve">
     <value>Antwort an {0}</value>
-  </data>
-  <data name="EditingMessage" xml:space="preserve">
-    <value>Du bearbeitest deine Nachricht</value>
   </data>
   <data name="ReplyUnknown" xml:space="preserve">
     <value>eine hier nicht gespeicherte Nachricht</value>

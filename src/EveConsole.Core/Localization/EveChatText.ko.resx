@@ -152,10 +152,7 @@
     <value>시작했거나 답했거나 이름이 언급된 스레드가 여기에 표시됩니다.</value>
   </data>
   <data name="FormatTip" xml:space="preserve">
-    <value>**굵게**   *기울임*   ~~취소선~~   `코드`
-``` 만 있는 줄로 코드 블록을 시작하고 끝냅니다.
-줄 앞에 &gt; 를 쓰면 인용, - 를 쓰면 목록이 됩니다.
-@ 와 이름을 입력하면 그 사람에게 알립니다.</value>
+    <value>서식 도구 표시/숨기기</value>
   </data>
   <data name="PictureTip" xml:space="preserve">
     <value>원본 크기로 보기</value>
@@ -339,5 +336,74 @@
   </data>
   <data name="AlertNamed" xml:space="preserve">
     <value>내 이름이 불리거나 답글이 달릴 때</value>
+  </data>
+  <data name="FormatBold" xml:space="preserve">
+    <value>굵게 (Ctrl+B)</value>
+  </data>
+  <data name="FormatItalic" xml:space="preserve">
+    <value>기울임꼴 (Ctrl+I)</value>
+  </data>
+  <data name="FormatStrike" xml:space="preserve">
+    <value>취소선 (Ctrl+Shift+X)</value>
+  </data>
+  <data name="FormatLink" xml:space="preserve">
+    <value>링크 (Ctrl+K)</value>
+  </data>
+  <data name="FormatNumbers" xml:space="preserve">
+    <value>번호 매기기 목록</value>
+  </data>
+  <data name="FormatBullets" xml:space="preserve">
+    <value>글머리 기호 목록</value>
+  </data>
+  <data name="FormatQuote" xml:space="preserve">
+    <value>인용</value>
+  </data>
+  <data name="FormatCode" xml:space="preserve">
+    <value>코드 (Ctrl+Shift+C)</value>
+  </data>
+  <data name="FormatCodeBlock" xml:space="preserve">
+    <value>코드 블록</value>
+  </data>
+  <data name="AttachTip" xml:space="preserve">
+    <value>파일 첨부(또는 그림 붙여넣기). 메시지와 함께 전송됩니다.</value>
+  </data>
+  <data name="EmojiTip" xml:space="preserve">
+    <value>이모지(또는 :smile: 같은 코드 입력)</value>
+  </data>
+  <data name="SendTip" xml:space="preserve">
+    <value>보내기(Enter). Alt+Enter 또는 Shift+Enter로 줄을 바꿉니다.</value>
+  </data>
+  <data name="RemoveFile" xml:space="preserve">
+    <value>제거</value>
+  </data>
+  <data name="LinkWords" xml:space="preserve">
+    <value>텍스트</value>
+  </data>
+  <data name="LinkAddress" xml:space="preserve">
+    <value>웹 주소</value>
+  </data>
+  <data name="LinkSave" xml:space="preserve">
+    <value>저장</value>
+  </data>
+  <data name="LinkRemove" xml:space="preserve">
+    <value>링크 제거</value>
+  </data>
+  <data name="SaveEdit" xml:space="preserve">
+    <value>저장</value>
+  </data>
+  <data name="EditHint" xml:space="preserve">
+    <value>Enter로 저장, Escape로 취소</value>
+  </data>
+  <data name="AddTopic" xml:space="preserve">
+    <value>주제 추가</value>
+  </data>
+  <data name="TooManyPictures" xml:space="preserve">
+    <value>메시지 하나에 그림을 {0}개까지 넣을 수 있습니다.</value>
+  </data>
+  <data name="NotesToSelf" xml:space="preserve">
+    <value>나: 나에게 쓰는 메모</value>
+  </data>
+  <data name="ConfirmUnsaved" xml:space="preserve">
+    <value>{0}의 변경 사항을 저장할까요?</value>
   </data>
 </root>

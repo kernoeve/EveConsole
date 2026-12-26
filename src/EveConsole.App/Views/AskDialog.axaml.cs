@@ -9,7 +9,8 @@ public partial class AskDialog : Window
 {
     public AskDialog() : this("", "", "", "", null) { }
 
-    public AskDialog(string title, string message, string label, string hint, IEnumerable<string>? choices)
+    /// <param name="text">What is there to begin with, to be changed.</param>
+    public AskDialog(string title, string message, string label, string hint, IEnumerable<string>? choices, string text = "")
     {
         InitializeComponent();
 
@@ -19,6 +20,7 @@ public partial class AskDialog : Window
         LabelText.Text = label;
         Entry.PlaceholderText = hint;
         Entry.ItemsSource = choices;
+        Entry.Text = text;
 
         // ⚠️ Handled ones too: the box takes Enter and Escape for its own list. Only these two make it a one-key dialog.
         Entry.AddHandler(KeyDownEvent, (_, e) =>

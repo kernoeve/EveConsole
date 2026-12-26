@@ -152,10 +152,7 @@
     <value>Здесь появятся ветки, которые вы начали, где ответили или где вас упомянули.</value>
   </data>
   <data name="FormatTip" xml:space="preserve">
-    <value>**жирный**   *курсив*   ~~зачёркнутый~~   `код`
-``` на отдельной строке начинает и завершает блок кода.
-Начните строку с &gt; для цитаты или с - для списка.
-Введите @ и имя, чтобы привлечь внимание человека.</value>
+    <value>Показать или скрыть форматирование</value>
   </data>
   <data name="PictureTip" xml:space="preserve">
     <value>Показать в полном размере</value>
@@ -339,5 +336,74 @@
   </data>
   <data name="AlertNamed" xml:space="preserve">
     <value>Когда меня называют или отвечают мне</value>
+  </data>
+  <data name="FormatBold" xml:space="preserve">
+    <value>Жирный (Ctrl+B)</value>
+  </data>
+  <data name="FormatItalic" xml:space="preserve">
+    <value>Курсив (Ctrl+I)</value>
+  </data>
+  <data name="FormatStrike" xml:space="preserve">
+    <value>Зачёркнутый (Ctrl+Shift+X)</value>
+  </data>
+  <data name="FormatLink" xml:space="preserve">
+    <value>Ссылка (Ctrl+K)</value>
+  </data>
+  <data name="FormatNumbers" xml:space="preserve">
+    <value>Нумерованный список</value>
+  </data>
+  <data name="FormatBullets" xml:space="preserve">
+    <value>Маркированный список</value>
+  </data>
+  <data name="FormatQuote" xml:space="preserve">
+    <value>Цитата</value>
+  </data>
+  <data name="FormatCode" xml:space="preserve">
+    <value>Код (Ctrl+Shift+C)</value>
+  </data>
+  <data name="FormatCodeBlock" xml:space="preserve">
+    <value>Блок кода</value>
+  </data>
+  <data name="AttachTip" xml:space="preserve">
+    <value>Прикрепить файл (или вставить картинку). Он отправится вместе с сообщением.</value>
+  </data>
+  <data name="EmojiTip" xml:space="preserve">
+    <value>Эмодзи (или введите код, например :smile:)</value>
+  </data>
+  <data name="SendTip" xml:space="preserve">
+    <value>Отправить (Enter). Alt+Enter или Shift+Enter начинает новую строку.</value>
+  </data>
+  <data name="RemoveFile" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="LinkWords" xml:space="preserve">
+    <value>Текст</value>
+  </data>
+  <data name="LinkAddress" xml:space="preserve">
+    <value>Веб-адрес</value>
+  </data>
+  <data name="LinkSave" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="LinkRemove" xml:space="preserve">
+    <value>Убрать ссылку</value>
+  </data>
+  <data name="SaveEdit" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="EditHint" xml:space="preserve">
+    <value>Enter сохраняет, Escape отменяет</value>
+  </data>
+  <data name="AddTopic" xml:space="preserve">
+    <value>Добавить тему</value>
+  </data>
+  <data name="TooManyPictures" xml:space="preserve">
+    <value>В сообщении может быть до {0} картинок.</value>
+  </data>
+  <data name="NotesToSelf" xml:space="preserve">
+    <value>Вы: заметки для себя</value>
+  </data>
+  <data name="ConfirmUnsaved" xml:space="preserve">
+    <value>Сохранить изменения в {0}?</value>
   </data>
 </root>

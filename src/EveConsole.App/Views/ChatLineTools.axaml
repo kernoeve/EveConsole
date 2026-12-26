@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:vm="using:EveConsole.ViewModels"
+             x:Class="EveConsole.Views.ChatLineTools"
+             x:DataType="vm:IChatLine">
+  <Border Background="{DynamicResource SurfaceRaisedBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="6" Padding="2">
+    <StackPanel Orientation="Horizontal">
+      <StackPanel Orientation="Horizontal" IsVisible="{Binding CanReact}">
+        <Button Classes="icon quick" Content="✅" Click="OnQuick" />
+        <Button Classes="icon quick" Content="👀" Click="OnQuick" />
+        <Button Classes="icon quick" Content="🙌" Click="OnQuick" />
+        <Button x:Name="ReactButton" Classes="icon" Click="OnReact" ToolTip.Tip="{x:Static loc:JabberText.AddReactionTip}">
+          <Viewbox Width="16" Height="16">
+            <Canvas Width="24" Height="24">
+              <Ellipse Classes="face" Canvas.Left="2" Canvas.Top="4" Width="17" Height="17" />
+              <Ellipse Classes="eye" Canvas.Left="6.6" Canvas.Top="9.5" Width="2.2" Height="2.2" />
+              <Ellipse Classes="eye" Canvas.Left="12" Canvas.Top="9.5" Width="2.2" Height="2.2" />
+              <Path Data="M6.4 15 Q10.5 18.6 14.6 15 M20 1 V7 M17 4 H23" />
+            </Canvas>
+          </Viewbox>
+        </Button>
+      </StackPanel>
+      <Button x:Name="ThreadButton" Classes="icon" Click="OnThread" IsVisible="{Binding CanThread}" ToolTip.Tip="{x:Static loc:EveChatText.MenuThread}">
+        <Viewbox Width="16" Height="16"><Path Width="20" Height="20" Data="M10 3 C14.5 3 17.5 5.6 17.5 9.2 C17.5 12.8 14.5 15.4 10 15.4 C9 15.4 8 15.3 7.1 15 L3.4 17 L4.3 13.6 C3.1 12.4 2.5 10.9 2.5 9.2 C2.5 5.6 5.5 3 10 3 Z M6.8 7.8 H13.2 M6.8 10.8 H11.2" /></Viewbox>
+      </Button>
+      <Button x:Name="ReplyButton" Classes="icon" Click="OnReply" IsVisible="{Binding CanReply}" ToolTip.Tip="{x:Static loc:JabberText.ReplyTip}">
+        <Viewbox Width="16" Height="16"><Path Width="20" Height="20" Data="M8 4 L3 9 L8 14 M3 9 H12 A5 5 0 0 1 17 14 V17" /></Viewbox>
+      </Button>
+      <Button x:Name="EditButton" Classes="icon" Click="OnEdit" IsVisible="{Binding CanEdit}" ToolTip.Tip="{x:Static loc:JabberText.EditTip}">
+        <Viewbox Width="16" Height="16"><Path Width="20" Height="20" Data="M3 17 L3.5 13.5 L13 4 L16 7 L6.5 16.5 Z M11 6 L14 9" /></Viewbox>
+      </Button>
+      <Button x:Name="DeleteButton" Classes="icon" Click="OnDelete" IsVisible="{Binding CanDelete}" ToolTip.Tip="{x:Static loc:JabberText.DeleteTip}">
+        <Viewbox Width="16" Height="16"><Path Width="20" Height="20" Data="M3 6 H17 M8 6 V3.5 H12 V6 M5 6 L6 17 H14 L15 6" /></Viewbox>
+      </Button>
+      <Button x:Name="MoreButton" Classes="icon" Click="OnMore" IsVisible="{Binding HasSaid}" ToolTip.Tip="{x:Static loc:EveChatText.MoreTip}">
+        <Viewbox Width="16" Height="16"><Path Width="20" Height="20" StrokeThickness="2.6" Data="M10 4 V4.1 M10 10 V10.1 M10 16 V16.1" /></Viewbox>
+      </Button>
+    </StackPanel>
+  </Border>
+</UserControl>

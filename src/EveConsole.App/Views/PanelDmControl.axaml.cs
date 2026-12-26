@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using EveConsole.ViewModels;
@@ -28,7 +27,7 @@ public partial class PanelDmControl : UserControl
             (TopLevel.GetTopLevel(this) as ClientPanelWindow)?.TakeFocus();
             vm.MarkRead();
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
-        DraftBox.KeyDown += OnDraftKeyDown;
+        DraftBox.Submitted += vm.MarkRead;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -55,14 +54,6 @@ public partial class PanelDmControl : UserControl
         if (conversation is null) return;
         conversation.ScrollToEndRequested += ScrollToEnd;
         ScrollToEnd();
-    }
-
-    /// <summary>Enter sends, as in the Messages tool.</summary>
-    private void OnDraftKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Enter || e.KeyModifiers.HasFlag(KeyModifiers.Shift) || _watched is not { } open) return;
-        e.Handled = true;
-        open.SendCommand.Execute().Subscribe(_ => _vm?.MarkRead(), _ => { });
     }
 
     private void ScrollToEnd() => OnUi.Post(() =>

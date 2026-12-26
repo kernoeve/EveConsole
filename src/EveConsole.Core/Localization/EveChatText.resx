@@ -177,11 +177,8 @@
     <comment>Where the list of threads is empty.</comment>
   </data>
   <data name="FormatTip" xml:space="preserve">
-    <value>**bold**   *italic*   ~~struck out~~   `code`
-``` on a line of its own begins and ends a block of code.
-Begin a line with &gt; for a quote or - for a list.
-Type @ and a name to call for somebody’s attention.</value>
-    <comment>How to format a message. The signs stay as they are.</comment>
+    <value>Show or hide formatting</value>
+    <comment>Tooltip of the Aa button under a chat message box.</comment>
   </data>
   <data name="PictureTip" xml:space="preserve">
     <value>Show it full size</value>
@@ -386,5 +383,97 @@ Type @ and a name to call for somebody’s attention.</value>
   <data name="AlertNamed" xml:space="preserve">
     <value>When I am named or answered</value>
     <comment>In a channel's alert choices, beside 'Every message' and 'Nothing': when somebody names you, or answers in a thread you are in.</comment>
+  </data>
+  <data name="FormatBold" xml:space="preserve">
+    <value>Bold (Ctrl+B)</value>
+    <comment>Tooltip of a formatting button over a chat message box. Keep the key names.</comment>
+  </data>
+  <data name="FormatItalic" xml:space="preserve">
+    <value>Italic (Ctrl+I)</value>
+    <comment>Tooltip of a formatting button over a chat message box. Keep the key names.</comment>
+  </data>
+  <data name="FormatStrike" xml:space="preserve">
+    <value>Strikethrough (Ctrl+Shift+X)</value>
+    <comment>Tooltip of a formatting button over a chat message box. Keep the key names.</comment>
+  </data>
+  <data name="FormatLink" xml:space="preserve">
+    <value>Link (Ctrl+K)</value>
+    <comment>Tooltip of a formatting button over a chat message box. Keep the key names.</comment>
+  </data>
+  <data name="FormatNumbers" xml:space="preserve">
+    <value>Numbered list</value>
+    <comment>Tooltip of a formatting button over a chat message box. Keep the key names.</comment>
+  </data>
+  <data name="FormatBullets" xml:space="preserve">
+    <value>Bulleted list</value>
+    <comment>Tooltip of a formatting button over a chat message box. Keep the key names.</comment>
+  </data>
+  <data name="FormatQuote" xml:space="preserve">
+    <value>Quote</value>
+    <comment>Tooltip of a formatting button over a chat message box. Keep the key names.</comment>
+  </data>
+  <data name="FormatCode" xml:space="preserve">
+    <value>Code (Ctrl+Shift+C)</value>
+    <comment>Tooltip of a formatting button over a chat message box. Keep the key names.</comment>
+  </data>
+  <data name="FormatCodeBlock" xml:space="preserve">
+    <value>Block of code</value>
+    <comment>Tooltip of a formatting button over a chat message box. Keep the key names.</comment>
+  </data>
+  <data name="AttachTip" xml:space="preserve">
+    <value>Attach a file (or paste a picture). It is sent with your message.</value>
+    <comment>Tooltip of the paperclip icon under a chat message box.</comment>
+  </data>
+  <data name="EmojiTip" xml:space="preserve">
+    <value>Emoji (or type a code such as :smile:)</value>
+    <comment>Tooltip of the smiley icon under a chat message box. :smile: is typed as it is.</comment>
+  </data>
+  <data name="SendTip" xml:space="preserve">
+    <value>Send (Enter). Alt+Enter or Shift+Enter starts a new line.</value>
+    <comment>Tooltip of the send icon.</comment>
+  </data>
+  <data name="RemoveFile" xml:space="preserve">
+    <value>Remove</value>
+    <comment>Tooltip of the small x on a file put with a message.</comment>
+  </data>
+  <data name="LinkWords" xml:space="preserve">
+    <value>Text</value>
+    <comment>Label: the words of a link.</comment>
+  </data>
+  <data name="LinkAddress" xml:space="preserve">
+    <value>Web address</value>
+    <comment>Label: where a link leads.</comment>
+  </data>
+  <data name="LinkSave" xml:space="preserve">
+    <value>Save</value>
+    <comment>Button: makes the link.</comment>
+  </data>
+  <data name="LinkRemove" xml:space="preserve">
+    <value>Remove link</value>
+    <comment>Button: leaves the words but takes the link off them.</comment>
+  </data>
+  <data name="SaveEdit" xml:space="preserve">
+    <value>Save</value>
+    <comment>Button under a message being changed where it stands.</comment>
+  </data>
+  <data name="EditHint" xml:space="preserve">
+    <value>Enter saves, Escape cancels</value>
+    <comment>Beside the buttons of a message being changed.</comment>
+  </data>
+  <data name="AddTopic" xml:space="preserve">
+    <value>Add a topic</value>
+    <comment>Link under a channel name that has no topic, for whoever runs the server.</comment>
+  </data>
+  <data name="TooManyPictures" xml:space="preserve">
+    <value>A message can have up to {0} pictures.</value>
+    <comment>{0} is how many pictures a message can have.</comment>
+  </data>
+  <data name="NotesToSelf" xml:space="preserve">
+    <value>You: notes to yourself</value>
+    <comment>Under one’s own name in the list of people to write to: a conversation with oneself.</comment>
+  </data>
+  <data name="ConfirmUnsaved" xml:space="preserve">
+    <value>Save the changes to {0}?</value>
+    <comment>Asked when the window for running the chat is closed. {0} is the names of the channels changed.</comment>
   </data>
 </root>

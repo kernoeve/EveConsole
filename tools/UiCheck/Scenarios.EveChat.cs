@@ -1,5 +1,7 @@
 using System.Reactive.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.VisualTree;
 using EveConsole.Localization;
@@ -48,6 +50,7 @@ static partial class Scenarios
             {
                 await ChannelRead(fake, vm, view, window, hall, plan, bo);
                 await NameTyped(fake, view, bo);
+                await Written(fake, view, window, vm);
                 await ThreadBeside(fake, vm, view, window, hall, plan, ann);
                 await ChatOnAPanel(fake, vm, hall, bo);
                 await ChatRun(fake, vm, view, bo);
@@ -100,20 +103,95 @@ static partial class Scenarios
 
     private static async Task NameTyped(FakeOnline fake, Control view, OnlineCharacter bo)
     {
-        var box = Ui.Named<TextBox>(view, "DraftBox")!;
+        var writing = Ui.Named<ChatComposer>(view, "DraftBox")!;
+        var box     = writing.Box;
         box.Focus();
-        box.Text = "Yes, @harness b";
-        box.CaretIndex = box.Text.Length;
-        var names = Ui.Named<NameList>(view, "DraftNames")!;
+        await Letters(box, "Yes, @harness b");
+        var names = Ui.All<NameList>(writing).First();
         if (!await Ui.Expect(() => Ui.OpenPopups().Any(p => names.GetVisualDescendants().Contains(p) || p.FindAncestorOfType<NameList>() == names), "typing an @ and a name offers nobody")) return;
-        var top = TopLevel.GetTopLevel(box)!;
-        Avalonia.Headless.HeadlessWindowExtensions.KeyPress(top, Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "\r");
+        Press(box, Key.Enter);
         await Ui.Expect(() => box.Text?.TrimEnd() == "Yes, @Harness Bo", $"the name chosen is not in the box: {box.Text}");
-        box.Text += "**soon**";
-        box.CaretIndex = box.Text.Length;
-        Avalonia.Headless.HeadlessWindowExtensions.KeyPress(top, Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "\r");
+        Press(box, Key.B, RawInputModifiers.Control);
+        await Letters(box, "soon");
+        await Ui.Expect(() => box.Text == "Yes, @Harness Bo soon", $"bold written with its key: {box.Text}");
+        Press(box, Key.Enter);
         await Ui.Expect(() => fake.Said[^1].Author == fake.Me && fake.Said[^1].Body == $"Yes, <@{bo.Id}> **soon**", $"what was sent: {fake.Said[^1].Body}");
         await Ui.Expect(() => string.IsNullOrEmpty(box.Text), "the box still holds what was sent");
+    }
+
+    private static void Press(Control at, Key key, RawInputModifiers with = RawInputModifiers.None)
+    {
+        var top = TopLevel.GetTopLevel(at)!;
+        top.KeyPress(key, with, PhysicalKey.None, null);
+        top.KeyRelease(key, with, PhysicalKey.None, null);
+    }
+
+    /// <summary>One letter after another, as a person types: some of what a box does goes by the letter.</summary>
+    private static async Task Letters(ChatBox box, string text)
+    {
+        foreach (var letter in text)
+            if (letter == '\n') Press(box, Key.Enter, RawInputModifiers.Alt);
+            else TopLevel.GetTopLevel(box)!.KeyTextInput(letter.ToString());
+        await Ui.Settle(60);
+    }
+
+    // What is written looks as it will be read, goes out as Markdown, and takes its pictures along.
+    private static async Task Written(FakeOnline fake, Control view, Window window, GroupChatViewModel vm)
+    {
+        var writing = Ui.Named<ChatComposer>(view, "DraftBox")!;
+        var box     = writing.Box;
+        box.Focus();
+        await Letters(box, "Two *things* :tada:\n- bring **drones**\nand `ammo`");
+        await Ui.Expect(() => box.Text == "Two things 🎉\n• bring drones\n• and ammo", $"what is written shows as: {box.Text}");
+        await Ui.Click(Ui.Named<Button>(writing, "StrikeButton"), "striking out");
+        await Letters(box, " not");
+        writing.Add(new ChatAttachment("map.png", 2000, () => Task.FromResult<Stream>(new MemoryStream(fake.Picture)), new Avalonia.Media.Imaging.Bitmap(new MemoryStream(fake.Picture))));
+        writing.Add(new ChatAttachment("notes.txt", 10, () => Task.FromResult<Stream>(new MemoryStream())));
+        await Ui.Expect(() => vm.Attachments.Count == 1 && Ui.VisibleText(writing).Contains(EveChatText.ErrNotAnImage, StringComparison.Ordinal), "a file that is no picture is not refused as it is put there");
+        await Letters(box, " :tad");
+        await Ui.Expect(() => Ui.All<NameList>(writing).First().IsOpen, "the start of an emoji's code finds none");
+        await Ui.Settle();
+        Ui.Shot(window, "scenario-evechat-writing");
+        foreach (var popup in Ui.OpenPopups()) Ui.Shot(TopLevel.GetTopLevel(popup)!, "scenario-evechat-emoji-codes");
+        Press(box, Key.Escape);
+        for (var i = 0; i < 5; i++) Press(box, Key.Back);
+        var before = fake.Said.Count;
+        await Ui.Click(Ui.Named<Button>(writing, "SendButton"), "sending with the icon");
+        await Ui.Expect(() => fake.Said.Count == before + 1, $"{fake.Said.Count - before} messages were sent for one with a picture");
+        await Ui.Expect(() => fake.Said[^1] is { Images.Count: 1 } && fake.Said[^1].Body == "Two _things_ 🎉\n- bring **drones**\n- and `ammo` ~~not~~", $"what was sent, with {fake.Said[^1].Images.Count} pictures: {fake.Said[^1].Body}");
+        await Ui.Expect(() => box.Text?.Length is null or 0 && !vm.Attachments.Any, "the box still holds what was sent");
+
+        // Changed where it stands, with what is being written below left alone.
+        await Letters(box, "Meanwhile");
+        var mine = vm.Lines[^1];
+        var tools = Ui.All<ChatLineTools>(view).First(x => ReferenceEquals(x.DataContext, mine));
+        Check.That(tools.Opacity == 0, "a message's icons show without the pointer on it");
+        AvaloniaHeadlessPlatform.ForceRenderTimerTick();   // ⚠️ What is under the pointer goes by what was drawn last.
+        await Ui.Settle(60);
+        TopLevel.GetTopLevel(view)!.MouseMove(tools.TranslatePoint(new Point(-60, 12), TopLevel.GetTopLevel(view)!)!.Value);
+        await Ui.Expect(() => tools.Opacity == 1, "a message's icons do not show with the pointer on it");
+        Ui.Shot(window, "scenario-evechat-line-icons");
+        await Ui.Click(Ui.Named<Button>(tools, "EditButton"), "changing a message");
+        if (!await Ui.Expect(() => mine.IsEditing && Ui.All<ChatLineEditor>(view).Any(), "the message does not open for changing where it stands")) return;
+        var editor = Ui.All<ChatLineEditor>(view).First();
+        var inside = Ui.All<ChatBox>(editor).First();
+        await Ui.Expect(() => inside.IsFocused && inside.Text == "Two things 🎉\n• bring drones\n• and ammo not", $"what is there to change: {inside.Text}, {inside.IsFocused}");
+        await Letters(inside, " a lot");
+        await vm.ToggleReactionAsync(mine, "👍");   // The line is another now, and still being changed.
+        await Ui.Expect(() => vm.Lines[^1] is { IsEditing: true, Reactions.Count: 1 }, "a reaction ends the changing of a message");
+        await Ui.Settle();
+        Ui.Shot(window, "scenario-evechat-edit");
+        inside = Ui.All<ChatBox>(Ui.All<ChatLineEditor>(view).First()).First();
+        inside.Focus();
+        Press(inside, Key.Enter);
+        await Ui.Expect(() => fake.Said[^1].Body.EndsWith("not a lot~~", StringComparison.Ordinal) && vm.Lines[^1] is { IsEditing: false, EditedText.Length: > 0 }, $"what it was changed to: {fake.Said[^1].Body}");
+        await Ui.Expect(() => box.Text == "Meanwhile" && box.IsFocused, $"what was being written is not as it was: {box.Text}, {box.IsFocused}");
+        box.Clear();
+        Press(box, Key.Up);
+        await Ui.Expect(() => vm.Lines[^1].IsEditing, "Up in an empty box does not open the last message for changing");
+        await Ui.Settle();
+        Press(Ui.All<ChatBox>(Ui.All<ChatLineEditor>(view).First()).First(), Key.Escape);
+        await Ui.Expect(() => !vm.Lines[^1].IsEditing, "Escape does not leave a message as it was");
     }
 
     private static async Task ThreadBeside(FakeOnline fake, GroupChatViewModel vm, Control view, Window window, ChatChannel hall, ChatMessage plan, OnlineCharacter ann)
@@ -122,11 +200,13 @@ static partial class Scenarios
         await Ui.Expect(() => vm.Lines.First(l => l.Id == plan.Id).ThreadText.Length > 0, "a message with an answer does not say so");
         await vm.OpenThreadAsync(vm.Lines.First(l => l.Id == plan.Id));
         if (!await Ui.Expect(() => vm.ShowThread && vm.Thread!.Lines.Count == 2, $"the thread: {vm.Thread?.Lines.Count}")) return;
-        var box = Ui.Named<TextBox>(view, "ThreadBox")!;
-        await Ui.Type(box, "I *will*");
+        var box = Ui.Named<ChatComposer>(view, "ThreadBox")!.Box;
+        box.Focus();
+        await Letters(box, "I *will*");
+        Check.That(box.Text == "I will", $"what is written in a thread shows as: {box.Text}");
         vm.Thread!.AlsoInChannel = true;
         await Ui.Wait(vm.Thread.SendCommand.Execute().ToTask(), "answering in the thread");
-        await Ui.Expect(() => fake.Said[^1] is { Shown: true, Body: "I *will*" } m && m.ThreadId == plan.Id, "the answer did not reach the thread");
+        await Ui.Expect(() => fake.Said[^1] is { Shown: true, Body: "I _will_" } m && m.ThreadId == plan.Id, "the answer did not reach the thread");
         await Ui.Expect(() => vm.Thread.Lines.Count == 3 && vm.Lines.Any(l => l.Id == fake.Said[^1].Id), "the answer is not in the thread and in the channel");
         await Ui.Settle();
         Ui.Shot(window, "scenario-evechat-thread");
@@ -134,8 +214,8 @@ static partial class Scenarios
         var mine = vm.Thread.Lines[^1];
         Check.That(mine.CanDelete && !vm.Thread.Lines[1].IsOutgoing, "the answer is not shown as one's own");
         vm.Thread.BeginEdit(mine);
-        await Ui.Type(box, "I will not");
-        await Ui.Wait(vm.Thread.SendCommand.Execute().ToTask(), "changing the answer");
+        mine.Edit!.Text = "I will not";
+        await Ui.Wait(mine.Edit.SaveAsync(), "changing the answer");
         await Ui.Expect(() => vm.Lines.Any(l => l.Id == mine.Id && l.Body == "I will not" && l.EditedText.Length > 0), "the change does not show in the channel");
         await vm.DeleteOwnAsync(vm.Lines.First(l => l.Id == mine.Id));
         await Ui.Expect(() => vm.Lines.First(l => l.Id == mine.Id).Body != "I will not" && !Words(view).Contains("I will not", StringComparison.Ordinal), "a message taken down still shows");
@@ -188,12 +268,31 @@ static partial class Scenarios
         await Ui.Expect(() => fake.Channels.Any(c => c.Name == "officers" && c.Rules!.Read == ChatRule.Groups), $"the channel was not made: {run.Status}");
         await Ui.Expect(() => vm.Rows.Any(r => r.Text == "#officers"), "the channel made is not in Group Chat");
 
+        // A topic written and forgotten about is asked for, not lost, also when another channel is saved meanwhile.
+        await Ui.Expect(() => run.Channels.Count == 3 && run.Unsaved.Count == 0, $"{run.Channels.Count} channels, {run.Unsaved.Count} not saved");
+        run.Channel = run.Channels.First(c => c.Name == "hall");
+        run.Channel.Topic = "Fleets, and nothing but";
+        run.Channel = run.Channels.First(c => c.Name == "officers");
+        run.Channel.Topic = "Quietly";
+        await Ui.Click(Ui.Named<Button>(admin, "SaveChannelButton"), "saving one of two channels changed");
+        await Ui.Expect(() => run.Unsaved is [{ Name: "hall", Topic: "Fleets, and nothing but" }], $"what is not saved: {string.Join(", ", run.Unsaved.Select(c => c.Shown))}");
+
         await Ui.SelectTab(admin, run.ReportsTab);
         await Ui.Settle();
         Ui.Shot(admin, "scenario-evechat-admin-reports");
         await Ui.Wait(run.Reports[0].TakeDownCommand.Execute().ToTask(), "taking a message down");
         await Ui.Expect(() => run.Reports.Count == 0 && fake.Said.Single(m => m.Id == bad.Id).RemovedBy == ChatRemoved.Admin, "the message reported is still there");
         admin.Close();
+        if (!await Ui.Expect(() => Ui.Windows.OfType<ConfirmDialog>().Any(), "nothing asks about a topic not saved")) return;
+        await Ui.Click(Ui.Named<Button>(Ui.Windows.OfType<ConfirmDialog>().First(), "YesButton"), "saving it");
+        await Ui.Expect(() => fake.Channels.First(c => c.Name == "hall").Topic == "Fleets, and nothing but" && !Ui.Windows.OfType<EveChatAdminWindow>().Any(), "the topic is not saved, or the window still open");
+        vm.SelectedRow = vm.Rows.First(r => r.Text == "#hall");
+        await Ui.Expect(() => vm.Topic == "Fleets, and nothing but" && Ui.VisibleText(view).Contains(vm.Topic, StringComparison.Ordinal), $"the topic is not over the channel: {vm.Topic}");
+        await vm.SetEveChatTopicAsync("");
+        await Ui.Expect(() => vm.CanAddTopic && Ui.Named<Button>(view, "AddTopicButton")!.IsEffectivelyVisible, "a channel with no topic does not offer one");
+        await vm.SetEveChatTopicAsync("Anything at all, politely");
+        await Ui.Settle();
+        Ui.Shot((Window)TopLevel.GetTopLevel(view)!, "scenario-evechat-topic");
     }
 
     private static async Task DirectMessage(FakeOnline fake, OnlineCharacter bo)
@@ -207,14 +306,26 @@ static partial class Scenarios
             if (!await Ui.Expect(() => Theirs() is { Summary.Unread: 1 }, "the conversation is not listed as unread")) return;
             vm.Open(Theirs()!.Summary.Key, bo.Name);
             await Ui.Expect(() => vm.SelectedTab is { Lines.Count: 1 }, "the conversation does not open");
-            var box = Ui.Named<TextBox>(view, "DraftBox")!;
-            await Ui.Type(box, "`Seen`");
-            Avalonia.Headless.HeadlessWindowExtensions.KeyPress(TopLevel.GetTopLevel(box)!, Key.Enter, RawInputModifiers.None, PhysicalKey.Enter, "\r");
+            var box = Ui.Named<ChatComposer>(view, "DraftBox")!.Box;
+            box.Focus();
+            await Letters(box, "`Seen`");
+            Press(box, Key.Enter);
             await Ui.Expect(() => fake.Said[^1].Body == "`Seen`" && vm.SelectedTab!.Lines.Count == 2, $"what was sent: {fake.Said[^1].Body}, {vm.SelectedTab?.Lines.Count} lines");
             await Ui.Settle();
             var shown = Words(view);
             Check.That(shown.Contains("between us", StringComparison.Ordinal) && !shown.Contains("**", StringComparison.Ordinal), "a message's formatting is shown as signs in Messages");
             Ui.Shot(window, "scenario-evechat-direct");
+
+            // To oneself, for notes: found by one's own name.
+            await Ui.Wait(vm.NewConversationCommand.Execute().ToTask(), "a new conversation");
+            vm.FindWords = fake.Me.Name;
+            if (!await Ui.Expect(() => vm.People.Any(p => p.Person.Key.Peer == fake.Me.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)), "one's own name does not find oneself")) return;
+            await Ui.Settle();
+            Ui.Shot(window, "scenario-evechat-self");
+            await vm.StartConversationAsync(vm.People.First());
+            vm.SelectedTab!.Draft = "Buy fuel";
+            await Ui.Wait(vm.SelectedTab.SendCommand.Execute().ToTask(), "writing to oneself");
+            await Ui.Expect(() => fake.Said[^1].Body == "Buy fuel" && vm.SelectedTab.Lines.Count == 1, $"a note to oneself shows {vm.SelectedTab.Lines.Count} times");
         }
         finally { Ui.CloseTool("messages"); }
     }

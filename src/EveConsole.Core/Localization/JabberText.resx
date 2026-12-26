@@ -8,14 +8,6 @@
     <value>{0} is typing…</value>
     <comment>Under a conversation. {0} = person.</comment>
   </data>
-  <data name="AttachFile" xml:space="preserve">
-    <value>Attach</value>
-    <comment>Button: send a file.</comment>
-  </data>
-  <data name="AttachTip" xml:space="preserve">
-    <value>Puts the file on this server and sends its address. Anyone who has the address can open it.</value>
-    <comment>Tooltip.</comment>
-  </data>
   <data name="SendingFile" xml:space="preserve">
     <value>Sending {0}…</value>
     <comment>Under a conversation. {0} = file name.</comment>
@@ -128,10 +120,6 @@
     <value>You</value>
     <comment>Who wrote a message.</comment>
   </data>
-  <data name="NotConnected" xml:space="preserve">
-    <value>Not connected, so this was not sent.</value>
-    <comment>Sending failed.</comment>
-  </data>
   <data name="CertificateAsk" xml:space="preserve">
     <value>Certificate for {0}, fingerprint:
 {1}
@@ -225,10 +213,6 @@ Trust it only if this matches what the server's admin published. From then on, o
   </data>
   <data name="Decline" xml:space="preserve">
     <value>Decline</value>
-    <comment>Button.</comment>
-  </data>
-  <data name="Send" xml:space="preserve">
-    <value>Send</value>
     <comment>Button.</comment>
   </data>
   <data name="LoadEarlier" xml:space="preserve">
@@ -494,9 +478,6 @@ Trust it only if this matches what the server's admin published. From then on, o
   </data>
   <data name="ReplyingTo" xml:space="preserve">
     <value>Replying to {0}</value>
-  </data>
-  <data name="EditingMessage" xml:space="preserve">
-    <value>Editing your message</value>
   </data>
   <data name="ReplyUnknown" xml:space="preserve">
     <value>a message not kept here</value>

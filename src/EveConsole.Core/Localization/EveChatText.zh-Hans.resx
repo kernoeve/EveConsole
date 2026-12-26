@@ -152,10 +152,7 @@
     <value>你发起、回复或被提及的话题会显示在这里。</value>
   </data>
   <data name="FormatTip" xml:space="preserve">
-    <value>**粗体**   *斜体*   ~~删除线~~   `代码`
-单独一行的 ``` 表示代码块的开始和结束。
-行首用 &gt; 表示引用，用 - 表示列表。
-输入 @ 和名字可提醒某人。</value>
+    <value>显示或隐藏格式工具</value>
   </data>
   <data name="PictureTip" xml:space="preserve">
     <value>查看原图</value>
@@ -339,5 +336,74 @@
   </data>
   <data name="AlertNamed" xml:space="preserve">
     <value>有人提到我或回复我时</value>
+  </data>
+  <data name="FormatBold" xml:space="preserve">
+    <value>粗体 (Ctrl+B)</value>
+  </data>
+  <data name="FormatItalic" xml:space="preserve">
+    <value>斜体 (Ctrl+I)</value>
+  </data>
+  <data name="FormatStrike" xml:space="preserve">
+    <value>删除线 (Ctrl+Shift+X)</value>
+  </data>
+  <data name="FormatLink" xml:space="preserve">
+    <value>链接 (Ctrl+K)</value>
+  </data>
+  <data name="FormatNumbers" xml:space="preserve">
+    <value>编号列表</value>
+  </data>
+  <data name="FormatBullets" xml:space="preserve">
+    <value>项目符号列表</value>
+  </data>
+  <data name="FormatQuote" xml:space="preserve">
+    <value>引用</value>
+  </data>
+  <data name="FormatCode" xml:space="preserve">
+    <value>代码 (Ctrl+Shift+C)</value>
+  </data>
+  <data name="FormatCodeBlock" xml:space="preserve">
+    <value>代码块</value>
+  </data>
+  <data name="AttachTip" xml:space="preserve">
+    <value>附加文件（或粘贴图片），将与消息一起发送。</value>
+  </data>
+  <data name="EmojiTip" xml:space="preserve">
+    <value>表情（也可输入 :smile: 这样的代码）</value>
+  </data>
+  <data name="SendTip" xml:space="preserve">
+    <value>发送 (Enter)。Alt+Enter 或 Shift+Enter 换行。</value>
+  </data>
+  <data name="RemoveFile" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="LinkWords" xml:space="preserve">
+    <value>文字</value>
+  </data>
+  <data name="LinkAddress" xml:space="preserve">
+    <value>网址</value>
+  </data>
+  <data name="LinkSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="LinkRemove" xml:space="preserve">
+    <value>移除链接</value>
+  </data>
+  <data name="SaveEdit" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="EditHint" xml:space="preserve">
+    <value>Enter 保存，Escape 取消</value>
+  </data>
+  <data name="AddTopic" xml:space="preserve">
+    <value>添加主题</value>
+  </data>
+  <data name="TooManyPictures" xml:space="preserve">
+    <value>一条消息最多可包含 {0} 张图片。</value>
+  </data>
+  <data name="NotesToSelf" xml:space="preserve">
+    <value>你：给自己的笔记</value>
+  </data>
+  <data name="ConfirmUnsaved" xml:space="preserve">
+    <value>保存对 {0} 的更改？</value>
   </data>
 </root>

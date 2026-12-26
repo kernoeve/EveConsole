@@ -28,7 +28,7 @@ public sealed class PanelGroupChatVm : ReactiveObject, IDisposable
     {
         _chat = chat;
         _wanted = room;
-        SendCommand = ReactiveCommand.CreateFromTask(SendAsync, this.WhenAnyValue(x => x.Draft, d => !string.IsNullOrWhiteSpace(d)));
+        SendCommand = ReactiveCommand.CreateFromTask(SendAsync, this.WhenAnyValue(x => x.Draft, x => x.Attachments.Any, (d, files) => files || !string.IsNullOrWhiteSpace(d)));
         SendCommand.ThrownExceptions.Subscribe(e => StatusText = e.Message);
     }
 
@@ -52,6 +52,16 @@ public sealed class PanelGroupChatVm : ReactiveObject, IDisposable
             _ = LoadAsync();
         }
     }
+
+    private ChatAttachments _attachments = new();
+    private bool _formats, _canAttach;
+
+    /// <summary>What goes with the message being written.</summary>
+    public ChatAttachments Attachments { get => _attachments; private set => this.RaiseAndSetIfChanged(ref _attachments, value); }
+    public bool CanAttach { get => _canAttach; private set => this.RaiseAndSetIfChanged(ref _canAttach, value); }
+
+    /// <summary>Whether the room's messages can be formatted.</summary>
+    public bool Formats { get => _formats; private set => this.RaiseAndSetIfChanged(ref _formats, value); }
 
     private string _draft = "", _status = "", _note = "";
     public string Draft { get => _draft; set => this.RaiseAndSetIfChanged(ref _draft, value); }
@@ -110,6 +120,9 @@ public sealed class PanelGroupChatVm : ReactiveObject, IDisposable
         StatusText = "";
         Note = "";
         if (_selected is not { } room || _chat.RowOf(room.Id) is not { } row) return;
+        Formats     = row.IsEveChat;
+        CanAttach   = row.IsEveChat;
+        Attachments = _chat.NewFilesFor(row);
 
         try
         {
@@ -146,11 +159,17 @@ public sealed class PanelGroupChatVm : ReactiveObject, IDisposable
     private async Task SendAsync()
     {
         if (_selected is not { } room || _chat.RowOf(room.Id) is not { } row) return;
-        var text = Draft;
+        var files   = Attachments;
+        var message = new ChatOutgoing(Draft, files.Take());
         Draft = "";
         StatusText = "";
-        try { await _chat.PanelSendAsync(row, text); }
-        catch { Draft = text; throw; }   // nothing typed is lost to a dropped connection
+        try { await _chat.PanelSendAsync(row, message, _ => { }); }
+        catch
+        {
+            if (Draft.Length == 0) Draft = message.Text;   // nothing typed is lost to a dropped connection
+            files.PutBack(message.Files);
+            throw;
+        }
         MarkRead();
     }
 }

@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
+using System.Text.Json;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Online;
@@ -44,8 +45,20 @@ public sealed class ChatChannelEditVm : ReactiveObject
         SlowChoices = Slow.Any(s => s.Value == (channel?.SlowSeconds ?? 0)) ? Slow : [.. Slow, SlowOf(channel!.SlowSeconds)];
         _slow     = SlowChoices.First(s => s.Value == (channel?.SlowSeconds ?? 0));
 
+        _was = Written();
+
         List<ChatGroupVm> Of(IReadOnlyList<string> chosen) => [.. groups.Select(g => new ChatGroupVm(g.Id, GroupVm.NameOf(g), chosen.Contains(g.Id)))];
     }
+
+    private readonly string _was;
+    private string Written() => JsonSerializer.Serialize(ToEdit() with { Position = 0 });
+
+    /// <summary>Something here is not saved. ⚠️ Where it stands among the others is saved as it is moved.</summary>
+    public bool IsChanged => Written() != _was;
+
+    /// <summary>A channel as the server has it, for changing one thing of it. Null for who may not.</summary>
+    public static ChatChannelEdit? AsItIs(ChatChannel c) =>
+        c.Rules is { } r ? new(c.Name, c.Topic, c.Position, r.Read, r.ReadGroups, r.Post, r.PostGroups, r.ModGroups, c.OpenThreads, c.SlowSeconds) : null;
 
     public string? Id { get; }
     public int Position { get; set; }
@@ -80,7 +93,7 @@ public sealed class ChatSeenVm(EveChatSession on, long reported, ChatSeenMessage
 {
     public string Who  { get; } = m.Author.Name;
     public string When { get; } = ChatTime.Of(m.CreatedAt);
-    public string Text { get; } = ChatWords.Shown(m.Body, []);
+    public string Text { get; } = ChatRich.FromMarkdown(ChatWords.Shown(m.Body, [])).Text;
     public bool HasText => Text.Length > 0;
     public IReadOnlyList<ChatPictureVm> Pictures { get; } = [.. m.Images.Select(i => new ChatPictureVm(on, i, reported))];
 }
@@ -94,7 +107,7 @@ public sealed class ChatReportVm
         Where   = r.Seen.Direct ? EveChatText.ReportInDirect : "#" + r.Seen.Channel;
         Message = new ChatSeenVm(on, r.MessageId, r.Seen.Message);
         Before  = [.. r.Seen.Before.Select(b => new ChatSeenVm(on, r.MessageId, b))];
-        Earlier = [.. r.Seen.Earlier.Select(e => ChatWords.Shown(e.Body, []))];
+        Earlier = [.. r.Seen.Earlier.Select(e => ChatRich.FromMarkdown(ChatWords.Shown(e.Body, [])).Text)];
         Reports = [.. r.Reports.Select(x => string.Format(CultureInfo.CurrentCulture, EveChatText.ReportedBy, x.Reporter.Name, ReasonOf(x.Reason)) + (x.Note.Length > 0 ? $". {x.Note}" : ""))];
         IsGone  = r.Removed;
         TakeDownCommand = ReactiveCommand.CreateFromTask(() => decide(this, true));
@@ -230,11 +243,34 @@ public sealed class EveChatAdminViewModel : ReactiveObject
     public ChatChannelEditVm? Channel { get => _channel; set { this.RaiseAndSetIfChanged(ref _channel, value); this.RaisePropertyChanged(nameof(HasChannel)); } }
     public bool HasChannel => Channel is not null;
 
-    private void ShowChannels(string? choose)
+    /// <summary>Lists the channels as they are now. What is written in one and not saved yet stays, except in the one that is <paramref name="done"/>.</summary>
+    private void ShowChannels(string? choose, ChatChannelEditVm? done = null)
     {
+        var kept = Unsaved.Where(c => !ReferenceEquals(c, done)).ToList();
         Channels.Clear();
-        foreach (var c in (_on.State?.Channels ?? []).OrderBy(c => c.Position).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase)) Channels.Add(new ChatChannelEditVm(c, _groups, c.Position));
-        Channel = Channels.FirstOrDefault(c => c.Id == choose) ?? Channels.FirstOrDefault();
+        foreach (var c in (_on.State?.Channels ?? []).OrderBy(c => c.Position).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase))
+        {
+            var row = kept.FirstOrDefault(k => k.Id == c.Id) ?? new ChatChannelEditVm(c, _groups, c.Position);
+            row.Position = c.Position;
+            Channels.Add(row);
+        }
+        foreach (var made in kept.Where(k => !k.Exists)) Channels.Add(made);
+        Channel = Channels.FirstOrDefault(c => c.Id is not null && c.Id == choose) ?? Channels.FirstOrDefault();
+    }
+
+    /// <summary>The channels with something written that is not saved.</summary>
+    public IReadOnlyList<ChatChannelEditVm> Unsaved => [.. Channels.Where(c => c.IsChanged)];
+
+    /// <summary>Saves them all. False when one could not be, which is then the one showing.</summary>
+    public async Task<bool> SaveUnsavedAsync()
+    {
+        foreach (var c in Unsaved)
+        {
+            Channel = c;
+            if (string.IsNullOrWhiteSpace(c.Name) || !Told(await _on.SaveChannelAsync(c.Id, c.ToEdit()))) return false;
+            ShowChannels(null, c);
+        }
+        return true;
     }
 
     private void NewChannel()
@@ -251,13 +287,13 @@ public sealed class EveChatAdminViewModel : ReactiveObject
     {
         if (Channel is not { } c) return;
         var saved = await _on.SaveChannelAsync(c.Id, c.ToEdit());
-        if (Told(saved)) ShowChannels(saved.Value!.Id);
+        if (Told(saved)) ShowChannels(saved.Value!.Id, c);
     }
 
     private async Task DeleteChannelAsync()
     {
         if (Channel is not { Id: { } id } c || Confirm is null || !await Confirm(string.Format(CultureInfo.CurrentCulture, EveChatText.ConfirmDeleteChannel, c.Name))) return;
-        if (Told(await _on.DeleteChannelAsync(id))) ShowChannels(null);
+        if (Told(await _on.DeleteChannelAsync(id))) ShowChannels(null, c);
     }
 
     /// <summary>Moves a channel past its neighbour. ⚠️ From what the server has, not from what is being typed: moving saves nothing else.</summary>
@@ -269,7 +305,7 @@ public sealed class EveChatAdminViewModel : ReactiveObject
         if (at < 0 || at + by < 0 || at + by >= order.Count) return;
         (order[at], order[at + by]) = (order[at + by], order[at]);
         for (var i = 0; i < order.Count; i++)
-            if (order[i].Position != i && !Told(await _on.SaveChannelAsync(order[i].Id, new ChatChannelEditVm(order[i], _groups, i) { Position = i }.ToEdit()))) break;
+            if (order[i].Position != i && ChatChannelEditVm.AsItIs(order[i]) is { } moved && !Told(await _on.SaveChannelAsync(order[i].Id, moved with { Position = i }))) break;
         ShowChannels(id);
     }
 

@@ -152,10 +152,7 @@
     <value>自分が始めた、返信した、または名前が出たスレッドがここに表示されます。</value>
   </data>
   <data name="FormatTip" xml:space="preserve">
-    <value>**太字**   *斜体*   ~~取り消し線~~   `コード`
-``` だけの行でコードブロックを始め、終えます。
-行の先頭に &gt; で引用、- でリストになります。
-@ と名前を入力すると、その人に知らせます。</value>
+    <value>書式ツールの表示/非表示</value>
   </data>
   <data name="PictureTip" xml:space="preserve">
     <value>原寸で表示</value>
@@ -339,5 +336,74 @@
   </data>
   <data name="AlertNamed" xml:space="preserve">
     <value>名前を呼ばれたか返信があったとき</value>
+  </data>
+  <data name="FormatBold" xml:space="preserve">
+    <value>太字 (Ctrl+B)</value>
+  </data>
+  <data name="FormatItalic" xml:space="preserve">
+    <value>斜体 (Ctrl+I)</value>
+  </data>
+  <data name="FormatStrike" xml:space="preserve">
+    <value>取り消し線 (Ctrl+Shift+X)</value>
+  </data>
+  <data name="FormatLink" xml:space="preserve">
+    <value>リンク (Ctrl+K)</value>
+  </data>
+  <data name="FormatNumbers" xml:space="preserve">
+    <value>番号付きリスト</value>
+  </data>
+  <data name="FormatBullets" xml:space="preserve">
+    <value>箇条書き</value>
+  </data>
+  <data name="FormatQuote" xml:space="preserve">
+    <value>引用</value>
+  </data>
+  <data name="FormatCode" xml:space="preserve">
+    <value>コード (Ctrl+Shift+C)</value>
+  </data>
+  <data name="FormatCodeBlock" xml:space="preserve">
+    <value>コードブロック</value>
+  </data>
+  <data name="AttachTip" xml:space="preserve">
+    <value>ファイルを添付（または画像を貼り付け）。メッセージと一緒に送信されます。</value>
+  </data>
+  <data name="EmojiTip" xml:space="preserve">
+    <value>絵文字（:smile: のようなコードの入力も可）</value>
+  </data>
+  <data name="SendTip" xml:space="preserve">
+    <value>送信 (Enter)。Alt+Enter または Shift+Enter で改行します。</value>
+  </data>
+  <data name="RemoveFile" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="LinkWords" xml:space="preserve">
+    <value>テキスト</value>
+  </data>
+  <data name="LinkAddress" xml:space="preserve">
+    <value>ウェブアドレス</value>
+  </data>
+  <data name="LinkSave" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="LinkRemove" xml:space="preserve">
+    <value>リンクを解除</value>
+  </data>
+  <data name="SaveEdit" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="EditHint" xml:space="preserve">
+    <value>Enter で保存、Escape でキャンセル</value>
+  </data>
+  <data name="AddTopic" xml:space="preserve">
+    <value>トピックを追加</value>
+  </data>
+  <data name="TooManyPictures" xml:space="preserve">
+    <value>1件のメッセージに付けられる画像は{0}枚までです。</value>
+  </data>
+  <data name="NotesToSelf" xml:space="preserve">
+    <value>あなた: 自分用メモ</value>
+  </data>
+  <data name="ConfirmUnsaved" xml:space="preserve">
+    <value>{0} への変更を保存しますか？</value>
   </data>
 </root>

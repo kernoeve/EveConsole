@@ -33,11 +33,16 @@ public sealed class EveChatThreadVm : ReactiveObject
     private readonly EveChatSession _session;
     private readonly string _channel;
     private readonly Func<string, string> _keep;
-    private GroupLineVm? _editing;
+    private readonly Func<EveChatSaid, ChatLineEdit> _change;
+    private readonly ChatLineEditing _editing;
 
     /// <param name="keep">A typed text as it is kept, with who was chosen by name in it.</param>
-    public EveChatThreadVm(EveChatSession session, ChatChannel channel, ChatMessage root, Func<string, string> keep)
+    /// <param name="change">Opens a message for changing.</param>
+    public EveChatThreadVm(EveChatSession session, ChatChannel channel, ChatMessage root, Func<string, string> keep, Func<EveChatSaid, ChatLineEdit> change)
     {
+        _change  = change;
+        _editing = new ChatLineEditing(Lines);
+        Attachments = new ChatAttachments { Refuse = (file, count) => ChatAttachments.RefusedBy(session, file, count) };
         _session = session;
         _channel = channel.Id;
         _keep    = keep;
@@ -47,7 +52,7 @@ public sealed class EveChatThreadVm : ReactiveObject
         AlsoText = string.Format(CultureInfo.CurrentCulture, EveChatText.AlsoInChannel, channel.Name);
         Lines.Add(GroupChatViewModel.ToEveChatLine(new EveChatSaid(session, root), inThread: true));
 
-        SendCommand        = ReactiveCommand.CreateFromTask(SendAsync, this.WhenAnyValue(x => x.Draft, d => CanSend && !string.IsNullOrWhiteSpace(d)));
+        SendCommand        = ReactiveCommand.CreateFromTask(SendAsync, this.WhenAnyValue(x => x.Draft, x => x.Attachments.Any, (d, files) => CanSend && (files || !string.IsNullOrWhiteSpace(d))));
         LoadEarlierCommand = ReactiveCommand.CreateFromTask(LoadEarlierAsync);
         foreach (var command in new[] { SendCommand, LoadEarlierCommand }) command.ThrownExceptions.Subscribe(e => StatusText = e.Message);
     }
@@ -56,6 +61,9 @@ public sealed class EveChatThreadVm : ReactiveObject
     public bool CanSend { get; }
     public bool CanAlso { get; }
     public string AlsoText { get; }
+
+    /// <summary>What goes with the answer being written.</summary>
+    public ChatAttachments Attachments { get; }
     public ObservableCollection<GroupLineVm> Lines { get; } = [];
     public ReactiveCommand<Unit, Unit> SendCommand { get; }
     public ReactiveCommand<Unit, Unit> LoadEarlierCommand { get; }
@@ -63,8 +71,8 @@ public sealed class EveChatThreadVm : ReactiveObject
     /// <summary>Asks the view to bring the newest answer into sight.</summary>
     public event Action? ScrollToEndRequested;
 
-    private string _draft = "", _status = "", _bar = "";
-    private bool _also, _hasEarlier, _sending;
+    private string _draft = "", _status = "", _sendingFile = "";
+    private bool _also, _hasEarlier;
 
     public string Draft
     {
@@ -79,11 +87,10 @@ public sealed class EveChatThreadVm : ReactiveObject
 
     public bool AlsoInChannel { get => _also; set => this.RaiseAndSetIfChanged(ref _also, value); }
     public bool HasEarlier { get => _hasEarlier; private set => this.RaiseAndSetIfChanged(ref _hasEarlier, value); }
-    public bool IsSending { get => _sending; private set => this.RaiseAndSetIfChanged(ref _sending, value); }
+    public string SendingFile { get => _sendingFile; private set { this.RaiseAndSetIfChanged(ref _sendingFile, value); this.RaisePropertyChanged(nameof(IsSendingFile)); } }
+    public bool IsSendingFile => SendingFile.Length > 0;
     public string StatusText { get => _status; set { this.RaiseAndSetIfChanged(ref _status, value); this.RaisePropertyChanged(nameof(HasStatus)); } }
     public bool HasStatus => StatusText.Length > 0;
-    public string DraftBarText { get => _bar; private set { this.RaiseAndSetIfChanged(ref _bar, value); this.RaisePropertyChanged(nameof(HasDraftBar)); } }
-    public bool HasDraftBar => DraftBarText.Length > 0;
 
     public async Task LoadAsync()
     {
@@ -112,7 +119,11 @@ public sealed class EveChatThreadVm : ReactiveObject
         var line = GroupChatViewModel.ToEveChatLine(new EveChatSaid(_session, m), inThread: true);
         var at   = 0;
         while (at < Lines.Count && Lines[at].Id < m.Id) at++;
-        if (at < Lines.Count && Lines[at].Id == m.Id) Lines[at] = line;
+        if (at < Lines.Count && Lines[at].Id == m.Id)
+        {
+            Lines[at] = line;
+            _editing.Keep();
+        }
         else
         {
             Lines.Insert(at, line);
@@ -123,59 +134,36 @@ public sealed class EveChatThreadVm : ReactiveObject
 
     public Task MarkReadAsync() => _session.MarkThreadReadAsync(Id, Lines[^1].Id);
 
-    public void BeginEdit(GroupLineVm line)
-    {
-        if (!line.CanEdit) return;
-        _editing     = line;
-        DraftBarText = JabberText.EditingMessage;
-        Draft        = line.Body;
-    }
+    /// <summary>Opens an answer for changing, in its place in the thread.</summary>
+    public void BeginEdit(GroupLineVm line) { if (line is { CanEdit: true, Said: { } said }) _editing.Begin(line, _change(said)); }
 
-    public bool BeginEditLast()
+    /// <summary>This character's latest here. Null when there is none to change.</summary>
+    public GroupLineVm? BeginEditLast()
     {
-        if (Lines.LastOrDefault(l => l.CanEdit) is not { } last) return false;
+        if (Lines.LastOrDefault(l => l.CanEdit) is not { } last) return null;
         BeginEdit(last);
-        return true;
-    }
-
-    public void CancelEdit()
-    {
-        if (_editing is not null) Draft = "";
-        _editing     = null;
-        DraftBarText = "";
+        return last;
     }
 
     private async Task SendAsync()
     {
-        var (text, editing) = (Draft, _editing);
-        StatusText   = "";
-        _editing     = null;
-        DraftBarText = "";
-        Draft        = "";
-        var body   = _keep(text);
-        var answer = editing is null
-            ? await _session.SendAsync(_channel, body, [], Id, CanAlso && AlsoInChannel)
-            : await _session.EditAsync(editing.Id, body);
-        if (answer.Ok) { AlsoInChannel = false; return; }   // ⚠️ Not left on: the next answer should not reach the whole channel because this one did.
-        Draft = text;
-        if (editing is not null) { _editing = editing; DraftBarText = JabberText.EditingMessage; }
-        StatusText = answer.Error ?? "";
-    }
-
-    public async Task SendPictureAsync(Stream content, string fileName)
-    {
+        var message = new ChatOutgoing(Draft, Attachments.Take());
         StatusText = "";
-        IsSending  = true;
+        Draft      = "";
         try
         {
-            var picture = await EveChatSaid.UploadAsync(_session, content);
-            var sent    = await _session.SendAsync(_channel, "", [picture.Id], Id, CanAlso && AlsoInChannel);
-            if (!sent.Ok) StatusText = sent.Error ?? "";
+            await message.TogetherAsync(_session, async (text, pictures) =>
+            {
+                var answer = await _session.SendAsync(_channel, _keep(text), pictures, Id, CanAlso && AlsoInChannel);
+                if (!answer.Ok) throw new InvalidOperationException(answer.Error);
+            }, text => SendingFile = text);
+            AlsoInChannel = false;   // ⚠️ Not left on: the next answer should not reach the whole channel because this one did.
         }
-        catch (Exception e) when (e is not OperationCanceledException)
+        catch
         {
-            StatusText = string.Format(CultureInfo.CurrentCulture, JabberText.SendFileFailed, fileName, e.Message);
+            Draft = Draft.Length == 0 ? message.Text : $"{message.Text}\n\n{Draft}";
+            Attachments.PutBack(message.Files);
+            throw;
         }
-        finally { IsSending = false; }
     }
 }

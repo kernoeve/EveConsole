@@ -7,12 +7,6 @@
   <data name="Typing" xml:space="preserve">
     <value>{0} écrit…</value>
   </data>
-  <data name="AttachFile" xml:space="preserve">
-    <value>Joindre</value>
-  </data>
-  <data name="AttachTip" xml:space="preserve">
-    <value>Dépose le fichier sur ce serveur et envoie son adresse. Toute personne ayant l'adresse peut l'ouvrir.</value>
-  </data>
   <data name="SendingFile" xml:space="preserve">
     <value>Envoi de {0}…</value>
   </data>
@@ -97,9 +91,6 @@
   <data name="SenderYou" xml:space="preserve">
     <value>Vous</value>
   </data>
-  <data name="NotConnected" xml:space="preserve">
-    <value>Non connecté, le message n'a pas été envoyé.</value>
-  </data>
   <data name="CertificateAsk" xml:space="preserve">
     <value>Certificat de {0}, empreinte :
 {1}
@@ -171,9 +162,6 @@ Faites-lui confiance seulement s'il correspond à ce que l'administrateur du ser
   </data>
   <data name="Decline" xml:space="preserve">
     <value>Refuser</value>
-  </data>
-  <data name="Send" xml:space="preserve">
-    <value>Envoyer</value>
   </data>
   <data name="LoadEarlier" xml:space="preserve">
     <value>Charger les messages précédents</value>
@@ -419,9 +407,6 @@ Faites-lui confiance seulement s'il correspond à ce que l'administrateur du ser
   </data>
   <data name="ReplyingTo" xml:space="preserve">
     <value>Réponse à {0}</value>
-  </data>
-  <data name="EditingMessage" xml:space="preserve">
-    <value>Modification de votre message</value>
   </data>
   <data name="ReplyUnknown" xml:space="preserve">
     <value>un message non conservé ici</value>

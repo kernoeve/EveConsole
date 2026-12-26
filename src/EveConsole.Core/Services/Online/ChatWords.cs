@@ -47,10 +47,21 @@ public static partial class ChatWords
     /// <summary>One line of a text already with names, without the signs its formatting is written with.</summary>
     public static string Plain(string shown)
     {
-        var text = Links().Replace(LineSigns().Replace(shown, ""), "$1");
+        // ⚠️ A sign with a slash before it was typed as itself: put aside until the others are gone.
+        var text = Escapes().Replace(shown.Replace("\u200B", "", StringComparison.Ordinal), m => ((char)(Aside + m.Groups[1].Value[0])).ToString());
+        text = Links().Replace(LineSigns().Replace(text, ""), "$1");
         text = Emphasis().Replace(DoubleSigns().Replace(text, ""), "");
+        text = PutAside().Replace(text, m => ((char)(m.Value[0] - Aside)).ToString()).Replace("&lt;", "<", StringComparison.Ordinal);
         return Blanks().Replace(text, " ").Trim();
     }
+
+    private const char Aside = '\uE100';
+
+    [GeneratedRegex(@"\\([!-/:-@\[-`{-~])")]
+    private static partial Regex Escapes();
+
+    [GeneratedRegex(@"[\uE121-\uE17E]")]
+    private static partial Regex PutAside();
 
     [GeneratedRegex(@"^\s*(?:>+ ?|[-*+] |#{1,6} |```\w*)+", RegexOptions.Multiline)]
     private static partial Regex LineSigns();

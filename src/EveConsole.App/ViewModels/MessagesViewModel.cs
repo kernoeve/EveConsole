@@ -38,7 +38,7 @@ public sealed class MessagesConversationVm(DmSummary summary)
 }
 
 public sealed partial class MessagesLineVm(DmLine line, string shownSender, EmoteSet emotes, AvatarRef? avatar = null, string replyText = "", bool editable = false,
-    bool deletable = false) : ReactiveObject
+    bool deletable = false) : ReactiveObject, IChatLine
 {
     public string MessageId => line.Target;
 
@@ -52,6 +52,21 @@ public sealed partial class MessagesLineVm(DmLine line, string shownSender, Emot
     public bool CanEdit { get => _canEdit; set => this.RaiseAndSetIfChanged(ref _canEdit, value); }
     public bool CanDelete => (editable || deletable) && IsOutgoing && !IsDeleted && MessageId.Length > 0;
     public bool CanReply => editable && CanReact;
+
+    /// <summary>Between two people there are no threads: an answer quotes what it is to.</summary>
+    public bool CanThread => false;
+
+    private ChatLineEdit? _edit;
+    public ChatLineEdit? Edit
+    {
+        get => _edit;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _edit, value);
+            this.RaisePropertyChanged(nameof(IsEditing));
+        }
+    }
+    public bool IsEditing => Edit is not null;
 
     /// <summary>The latest of this account's that the person has seen, which says so.</summary>
     public bool ShowSeen { get => _showSeen; set => this.RaiseAndSetIfChanged(ref _showSeen, value); }
@@ -123,9 +138,11 @@ public sealed class MessagesTabVm : ReactiveObject
         _source = source;
         Key = summary.Key;
         Emotes = emotes ?? EmoteSet.None;
+        _editing = new ChatLineEditing(Lines);
+        Attachments = new ChatAttachments { Refuse = (file, count) => _source.EveChatOf(Key) is { } eveChat ? ChatAttachments.RefusedBy(eveChat, file, count) : ChatAttachments.TooBig(file, _summary.MostFileBytes) };
         Apply(summary);
 
-        SendCommand = ReactiveCommand.CreateFromTask(SendAsync, this.WhenAnyValue(x => x.Draft, x => x.CanSend, (d, can) => can && !string.IsNullOrWhiteSpace(d)));
+        SendCommand = ReactiveCommand.CreateFromTask(SendAsync, this.WhenAnyValue(x => x.Draft, x => x.CanSend, x => x.Attachments.Any, (d, can, files) => can && (files || !string.IsNullOrWhiteSpace(d))));
         LoadEarlierCommand = ReactiveCommand.CreateFromTask(LoadEarlierAsync);
         AddContactCommand = ReactiveCommand.CreateFromTask(() => _source.AddContactAsync(Key));
         RemoveContactCommand = ReactiveCommand.CreateFromTask(RemoveContactAsync);
@@ -138,6 +155,9 @@ public sealed class MessagesTabVm : ReactiveObject
 
     /// <summary>The emotes this conversation's messages are read and written with.</summary>
     public EmoteSet Emotes { get; }
+
+    /// <summary>What goes with the message being written.</summary>
+    public ChatAttachments Attachments { get; }
 
     public ReactiveCommand<Unit, Unit> SendCommand { get; }
     public ReactiveCommand<Unit, Unit> LoadEarlierCommand { get; }
@@ -257,7 +277,7 @@ public sealed class MessagesTabVm : ReactiveObject
     public void Replace(DmLine line)
     {
         for (var i = 0; i < Lines.Count; i++)
-            if (Lines[i].Id == line.Id) { Lines[i] = ToVm(line); MarkLines(); return; }
+            if (Lines[i].Id == line.Id) { Lines[i] = ToVm(line); MarkLines(); _editing.Keep(); return; }
     }
 
     /// <summary>Which line can be corrected, and which says it was seen: both only ever the latest of their kind.</summary>
@@ -272,59 +292,44 @@ public sealed class MessagesTabVm : ReactiveObject
         }
     }
 
-    private enum DraftMode { None, Reply, Edit }
-    private DraftMode _mode;
-    private MessagesLineVm? _modeLine;
-    private string _draftBar = "";
+    // ── Changing a message, where it stands ───────────────────────────────────
 
-    public string DraftBarText { get => _draftBar; private set { this.RaiseAndSetIfChanged(ref _draftBar, value); this.RaisePropertyChanged(nameof(HasDraftBar)); } }
-    public bool HasDraftBar => DraftBarText.Length > 0;
-
-    public void BeginReply(MessagesLineVm line)
-    {
-        if (!line.CanReply) return;
-        _mode = DraftMode.Reply;
-        _modeLine = line;
-        DraftBarText = string.Format(CultureInfo.CurrentCulture, JabberText.ReplyingTo, line.Sender);
-    }
+    private readonly ChatLineEditing _editing;
 
     public void BeginEdit(MessagesLineVm line)
     {
         if (!line.CanEdit) return;
-        _mode = DraftMode.Edit;
-        _modeLine = line;
-        DraftBarText = JabberText.EditingMessage;
-        Draft = line.Body;
-    }
-
-    public bool BeginEditLast()
-    {
-        if (Lines.LastOrDefault(l => l.CanEdit) is not { } last) return false;
-        BeginEdit(last);
-        return true;
-    }
-
-    public void CancelDraftMode()
-    {
-        if (_mode == DraftMode.Edit) Draft = "";
-        _mode = DraftMode.None;
-        _modeLine = null;
-        DraftBarText = "";
-    }
-
-    private XmppSendExtras? TakeExtras()
-    {
-        var extras = (_mode, _modeLine) switch
+        var text = line.Said is { } said ? ChatWords.Shown(said.Message) : line.Body;
+        _editing.Begin(line, new ChatLineEdit(text, IsEveChat, Emotes, async now =>
         {
-            (DraftMode.Edit, { } l) => new XmppSendExtras(ReplaceId: l.MessageId),
-            (DraftMode.Reply, { } l) => new XmppSendExtras(ReplyTo: Key.Peer, ReplyId: l.MessageId,
-                ReplyQuote: XmppClient.QuoteFor(l.IsOutgoing ? MyName : Name, l.Body)),
-            _ => null,
-        };
-        _mode = DraftMode.None;
-        _modeLine = null;
-        DraftBarText = "";
-        return extras;
+            await Task.Run(() => _source.SendAsync(Key, now, new XmppSendExtras(ReplaceId: line.MessageId)));
+            return null;
+        }));
+    }
+
+    /// <summary>This account's latest here. Null when there is none to change.</summary>
+    public MessagesLineVm? BeginEditLast()
+    {
+        if (Lines.LastOrDefault(l => l.CanEdit) is not { } last) return null;
+        BeginEdit(last);
+        return last;
+    }
+
+    // ── What the message being written answers ────────────────────────────────
+
+    private MessagesLineVm? _replyTo;
+
+    public string DraftBarText => _replyTo is { } line ? string.Format(CultureInfo.CurrentCulture, JabberText.ReplyingTo, line.Sender) : "";
+    public bool HasDraftBar => _replyTo is not null;
+
+    public void BeginReply(MessagesLineVm line) { if (line.CanReply) SetReply(line); }
+    public void CancelReply() => SetReply(null);
+
+    private void SetReply(MessagesLineVm? line)
+    {
+        _replyTo = line;
+        this.RaisePropertyChanged(nameof(DraftBarText));
+        this.RaisePropertyChanged(nameof(HasDraftBar));
     }
 
     /// <summary>Takes back one of this account's messages, for everyone.</summary>
@@ -346,6 +351,7 @@ public sealed class MessagesTabVm : ReactiveObject
         foreach (var line in page) Lines.Add(ToVm(line));
         HasEarlier = page.Count == PageSize;
         MarkLines();
+        _editing.Keep();
         ScrollToEndRequested?.Invoke();
         await LoadReactionsAsync();
     }
@@ -399,38 +405,34 @@ public sealed class MessagesTabVm : ReactiveObject
 
     private async Task SendAsync()
     {
-        var text = Draft;
-        var extras = TakeExtras();
+        var replyTo = _replyTo;
+        var extras  = replyTo is null ? null : new XmppSendExtras(ReplyTo: Key.Peer, ReplyId: replyTo.MessageId, ReplyQuote: XmppClient.QuoteFor(replyTo.IsOutgoing ? MyName : Name, replyTo.Body));
+        var message = new ChatOutgoing(Draft, Attachments.Take());
         StatusText = "";
         Draft = "";
+        CancelReply();
         StopTyping();
-        try { await Task.Run(() => extras is null ? _source.SendAsync(Key, text) : _source.SendAsync(Key, text, extras)); }
-        catch { Draft = text; throw; }
+        try
+        {
+            if (_source.EveChatOf(Key) is { } eveChat)
+                await message.TogetherAsync(eveChat, (text, pictures) => _source.SendAsync(Key, text, extras ?? new XmppSendExtras(), pictures), text => SendingFile = text);
+            else
+                await message.ApartAsync(text => Task.Run(() => extras is null ? _source.SendAsync(Key, text) : _source.SendAsync(Key, text, extras)),
+                    (file, content) => _source.SendFileAsync(Key, content, file.Name, file.Size, JabberViewModel.ContentTypeOf(file.Name)), text => SendingFile = text);
+        }
+        catch
+        {
+            // Nothing written is lost to a dropped connection, nor what was written since.
+            if (message.Text.Length > 0) { Draft = Draft.Length == 0 ? message.Text : $"{message.Text}\n\n{Draft}"; SetReply(replyTo); }
+            Attachments.PutBack(message.Files);
+            throw;
+        }
     }
 
     private async Task RemoveContactAsync()
     {
         if (Confirm is not null && !await Confirm(string.Format(CultureInfo.CurrentCulture, JabberText.ConfirmRemoveContact, Name))) return;
         await _source.RemoveContactAsync(Key);
-    }
-
-    /// <summary>Sends a file the person chose. Sizes are looked at here, while they can still choose another.</summary>
-    public async Task SendFileAsync(Stream content, string fileName, long size)
-    {
-        if (_summary.MostFileBytes > 0 && size > _summary.MostFileBytes)
-        {
-            StatusText = string.Format(CultureInfo.CurrentCulture, JabberText.FileTooBig, fileName, JabberViewModel.SizeText(size), JabberViewModel.SizeText(_summary.MostFileBytes));
-            return;
-        }
-
-        StatusText = "";
-        SendingFile = string.Format(CultureInfo.CurrentCulture, JabberText.SendingFile, fileName);
-        try { await Task.Run(() => _source.SendFileAsync(Key, content, fileName, size, JabberViewModel.ContentTypeOf(fileName))); }
-        catch (Exception e) when (e is not OperationCanceledException)
-        {
-            StatusText = string.Format(CultureInfo.CurrentCulture, JabberText.SendFileFailed, fileName, e.Message);
-        }
-        finally { SendingFile = ""; }
     }
 
     private void OnDraftChanged()

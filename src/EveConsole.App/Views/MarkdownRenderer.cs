@@ -7,6 +7,7 @@ using Markdig;
 using Markdig.Extensions.Tables;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
+using EveConsole.Services;
 using EveConsole.Localization;
 using EveConsole.Services.Online;
 using EveConsole.ViewModels;
@@ -78,8 +79,44 @@ public static class MarkdownRenderer
         }
         // ⚠️ Never nothing: what Markdown takes for a definition of a link, it shows nothing of.
         if (panel.Children.Count == 0 && body.Length > 0) panel.Children.Add(Text(body, "md-p"));
-        foreach (var text in panel.GetSelfAndLogicalDescendants().OfType<SelectableTextBlock>()) NamePeople(text, message, me);
+        foreach (var text in panel.GetSelfAndLogicalDescendants().OfType<SelectableTextBlock>())
+        {
+            NamePeople(text, message, me);
+            if (text.Inlines is { } inlines) ColorEmojis(inlines);
+        }
         return panel;
+    }
+
+    private static readonly Avalonia.Media.FontFamily InColor = new("Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji");
+
+    /// <summary>Emojis in the font that has them in color. ⚠️ Left to the font search, Windows finds an outline of most first.</summary>
+    private static void ColorEmojis(InlineCollection inlines)
+    {
+        for (var i = 0; i < inlines.Count; i++)
+        {
+            if (inlines[i] is Span span) { ColorEmojis(span.Inlines); continue; }
+            if (inlines[i] is not Run { Text: { } text } run || run.Classes.Contains("md-codespan") || EmojiCodes.In(text) is not { Count: > 0 } found) continue;
+
+            inlines.RemoveAt(i);
+            var at = 0;
+            foreach (var (start, length) in found)
+            {
+                if (start > at) inlines.Insert(i++, Like(run, text[at..start]));
+                var emoji = Like(run, text.Substring(start, length));
+                emoji.FontFamily = InColor;
+                inlines.Insert(i++, emoji);
+                at = start + length;
+            }
+            if (at < text.Length) inlines.Insert(i++, Like(run, text[at..]));
+            i--;
+        }
+    }
+
+    private static Run Like(Run run, string text)
+    {
+        var made = new Run(text);
+        made.Classes.AddRange(run.Classes.Where(c => !c.StartsWith(':')));
+        return made;
     }
 
     private static void NamePeople(SelectableTextBlock block, ChatMessage message, long me)

@@ -256,7 +256,7 @@ public sealed partial class FakeOnline
         On(HttpMethod.Get, "/threads", _ => Ok(new ChatThreads(Threads())));
 
         On(HttpMethod.Get, "/people", call => Ok(new ChatPeople([.. Others.Where(o => o.Name.Contains(call.Query["q"], StringComparison.OrdinalIgnoreCase))])));
-        On(HttpMethod.Post, "/directs", call => Others.Find(o => o.Id == Read<ChatWith>(call).CharacterId) is { } with ? Ok(Now(Direct(with)), 201) : Refused(404, "not_found"));
+        On(HttpMethod.Post, "/directs", call => Others.Append(Me).FirstOrDefault(o => o.Id == Read<ChatWith>(call).CharacterId) is { } with ? Ok(Now(Direct(with)), 201) : Refused(404, "not_found"));
         On(HttpMethod.Get, "/blocks", _ => Ok(new ChatBlocks([.. Others.Where(o => _blocked.Contains(o.Id))])));
         On(HttpMethod.Put, "/blocks/{}", call =>
         {

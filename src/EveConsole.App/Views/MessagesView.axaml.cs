@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
 using Avalonia.Interactivity;
-using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using EveConsole.Services;
@@ -25,11 +24,10 @@ public partial class MessagesView : UserControl
     {
         InitializeComponent();
 
-        DraftBox.AddHandler(KeyDownEvent, OnDraftKey, RoutingStrategies.Tunnel);
-        EmoteBox.Target = DraftBox;
+        DraftBox.KeyFirst += OnDraftKey;
+        AddHandler(ChatLineTools.ChosenEvent, OnLineTool);
         // ⚠️ On the way down: a message's text has a menu of its own, which would otherwise be the one to come up.
         LineList.AddHandler(ContextRequestedEvent, OnLineMenu, RoutingStrategies.Tunnel);
-        ChatPaste.Hook(DraftBox, () => _watching is { CanAttach: true, IsSendingFile: false }, (content, name, size) => _watching!.SendFileAsync(content, name, size));
         FindBox.AddHandler(KeyDownEvent, OnFindKey, RoutingStrategies.Tunnel);
 
         DataContextChanged += (_, _) => Adopt(DataContext as MessagesViewModel);
@@ -135,26 +133,20 @@ public partial class MessagesView : UserControl
         if (_watching is { Lines.Count: > 0 } tab) LineList.ScrollIntoView(tab.Lines[^1]);
     }, DispatcherPriority.Background);
 
-    /// <summary>Enter sends and Shift+Enter is a new line, as in every chat client.</summary>
+    /// <summary>Up in an empty box changes this account's latest message, where it stands; Escape stops replying.</summary>
     private void OnDraftKey(object? sender, KeyEventArgs e)
     {
-        // Choosing from the emote list comes first: Enter there picks one.
-        if (EmoteBox.HandleKey(e)) return;
+        if (_watching is not { } tab) return;
+        if (e is { Key: Key.Up, KeyModifiers: KeyModifiers.None } && DraftBox.Value.Length == 0 && tab.BeginEditLast() is { } line) { e.Handled = true; Changing(line); }
+        else if (e.Key == Key.Escape && tab.HasDraftBar) { e.Handled = true; tab.CancelReply(); }
+    }
 
-        // Up in an empty box corrects this account's latest message; Escape stops replying or correcting.
-        if (e.Key == Key.Up && string.IsNullOrEmpty(DraftBox.Text) && _watching?.BeginEditLast() == true)
-        {
-            e.Handled = true;
-            DraftBox.CaretIndex = DraftBox.Text?.Length ?? 0;
-            return;
-        }
-        if (e.Key == Key.Escape && _watching is { HasDraftBar: true } tab2) { e.Handled = true; tab2.CancelDraftMode(); return; }
-
-        if (e.Key != Key.Enter || e.KeyModifiers.HasFlag(KeyModifiers.Shift)) return;
-
-        e.Handled = true;
-        if (_watching is { CanSend: true } tab && !string.IsNullOrWhiteSpace(tab.Draft))
-            tab.SendCommand.Execute().Subscribe(_ => { }, _ => { });
+    /// <summary>Brings a message being changed into sight, and the keyboard back to the box below once that is over.</summary>
+    private void Changing(MessagesLineVm line)
+    {
+        if (line.Edit is not { } edit) return;
+        edit.Closed += DraftBox.Write;
+        LineList.ScrollIntoView(line);
     }
 
     private void OnFindKey(object? sender, KeyEventArgs e)
@@ -176,72 +168,29 @@ public partial class MessagesView : UserControl
         if (sender is Button { DataContext: MessagesTabVm tab }) _vm?.CloseTab(tab);
     }
 
-    private async void OnAttach(object? sender, RoutedEventArgs e)
-    {
-        if (_watching is not { } tab || TopLevel.GetTopLevel(this) is not { } top) return;
-
-        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { AllowMultiple = false });
-        if (files.Count == 0) return;
-
-        var file = files[0];
-        var size = (await file.GetBasicPropertiesAsync()).Size ?? 0;
-        await using var content = await file.OpenReadAsync();
-        await tab.SendFileAsync(content, file.Name, (long)size);
-    }
-
-
-    // ── Reactions ─────────────────────────────────────────────────────────────
-
-    private Flyout? _reactFlyout;
-    private ReactionPicker? _reactPicker;
-    private Func<string, Task>? _reacting;
+    // ── What can be done with a message ───────────────────────────────────────
 
     /// <summary>The message a control under it belongs to.</summary>
     private static T? LineOf<T>(object? sender) where T : class =>
         (sender as Visual)?.GetSelfAndVisualAncestors().OfType<Control>().Select(c => c.DataContext).OfType<T>().FirstOrDefault();
 
-    /// <summary>
-    /// The picker, at the message's own button. ⚠️ Put away when the window stops being the one in use: a flyout is a
-    /// topmost window of its own and would otherwise sit over the next program.
-    /// </summary>
-    private void OpenReactionPicker(Control at, Func<string, Task> react)
+    private void OnLineTool(object? sender, ChatLineActEventArgs e)
     {
-        if (_reactFlyout is null)
+        if (e.Line is not MessagesLineVm line || _watching is not { } tab) return;
+        e.Handled = true;
+        switch (e.Act)
         {
-            _reactPicker = new ReactionPicker();
-            _reactFlyout = new Flyout { Content = _reactPicker, Placement = PlacementMode.TopEdgeAlignedRight };
-            _reactPicker.Picked += emoji =>
-            {
-                _reactFlyout.Hide();
-                if (_reacting is { } chosen) _ = chosen(emoji);
-            };
-            if (TopLevel.GetTopLevel(this) is Window window) window.Deactivated += (_, _) => _reactFlyout.Hide();
+            case ChatLineAct.React:  _ = tab.ToggleReactionAsync(line, e.Emoji); break;
+            case ChatLineAct.Reply:  tab.BeginReply(line); DraftBox.Write(); break;
+            case ChatLineAct.Edit:   tab.BeginEdit(line); Changing(line); break;
+            case ChatLineAct.Delete: _ = DeleteAsync(tab, line); break;
+            case ChatLineAct.More:   ShowLineMenu((Control)e.Source!, line); break;
         }
-
-        _reacting = react;
-        _reactPicker!.Reset();
-        _reactFlyout.ShowAt(at);
     }
 
-    private void OnReply(object? sender, RoutedEventArgs e)
+    private async Task DeleteAsync(MessagesTabVm tab, MessagesLineVm line)
     {
-        if (LineOf<MessagesLineVm>(sender) is { } line && _watching is { } tab) { tab.BeginReply(line); DraftBox.Focus(); }
-    }
-
-    private void OnEditOwn(object? sender, RoutedEventArgs e)
-    {
-        if (LineOf<MessagesLineVm>(sender) is { } line && _watching is { } tab) { tab.BeginEdit(line); DraftBox.Focus(); DraftBox.CaretIndex = DraftBox.Text?.Length ?? 0; }
-    }
-
-    private async void OnDeleteOwn(object? sender, RoutedEventArgs e)
-    {
-        if (LineOf<MessagesLineVm>(sender) is not { } line || _watching is not { } tab) return;
         if (await AskAsync(EveConsole.Localization.JabberText.ConfirmDeleteOwn)) await tab.DeleteOwnAsync(line);
-    }
-
-    private void OnMore(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Control at && LineOf<MessagesLineVm>(sender) is { } line) ShowLineMenu(at, line);
     }
 
     private void OnLineMenu(object? sender, ContextRequestedEventArgs e)
@@ -253,16 +202,10 @@ public partial class MessagesView : UserControl
 
     private void ShowLineMenu(Control at, MessagesLineVm line)
     {
-        if (line.Said is { } said && _watching is { } tab) ChatMenus.Show(at, ChatMenus.ForMessage(this, said, text => tab.StatusText = text, null, null));
+        if (line.Said is { } said && _watching is { } tab) ChatMenus.Show(at, ChatMenus.ForMessage(this, said, text => tab.StatusText = text, null));
     }
 
-    private void OnCancelDraftMode(object? sender, RoutedEventArgs e) => _watching?.CancelDraftMode();
-
-    private void OnAddReaction(object? sender, RoutedEventArgs e)
-    {
-        if (sender is Control at && LineOf<MessagesLineVm>(sender) is { } line && _watching is { } tab)
-            OpenReactionPicker(at, emoji => tab.ToggleReactionAsync(line, emoji));
-    }
+    private void OnCancelReply(object? sender, RoutedEventArgs e) => _watching?.CancelReply();
 
     private void OnReactionChip(object? sender, RoutedEventArgs e)
     {

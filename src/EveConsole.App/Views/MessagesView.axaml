@@ -11,9 +11,6 @@
     <Style Selector="Button.reaction"><Setter Property="Padding" Value="6 1" /><Setter Property="Margin" Value="0 0 4 2" /><Setter Property="MinHeight" Value="0" /><Setter Property="CornerRadius" Value="10" />
       <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="BorderBrush" Value="{DynamicResource SurfaceRaisedBrush}" /></Style>
     <Style Selector="Button.reaction.mine"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /><Setter Property="Background" Value="{DynamicResource AccentSurfaceBrush}" /></Style>
-    <!-- Reacting is offered where the pointer is: a message's own button shows only while it is over that message. -->
-    <Style Selector="Button.linebtn"><Setter Property="Padding" Value="3 0" /><Setter Property="MinHeight" Value="0" /><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="0" /><Setter Property="Opacity" Value="0" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
-    <Style Selector=":is(Panel).msgline:pointerover Button.linebtn, Border.line:pointerover Button.linebtn"><Setter Property="Opacity" Value="1" /></Style>
     <Style Selector=":is(TextBlock).deleted"><Setter Property="FontStyle" Value="Italic" /><Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" /></Style>
     <Style Selector="Ellipse.dot"><Setter Property="Width" Value="8" /><Setter Property="Height" Value="8" /><Setter Property="Fill" Value="{DynamicResource TextFaintBrush}" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
     <Style Selector="Ellipse.dot.green"><Setter Property="Fill" Value="{DynamicResource GoodBrush}" /></Style>
@@ -28,6 +25,11 @@
     <Style Selector="Border.count"><Setter Property="CornerRadius" Value="8" /><Setter Property="Padding" Value="6 0" /><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Background" Value="{DynamicResource WarnBrush}" /></Style>
     <Style Selector="Border.count TextBlock"><Setter Property="FontSize" Value="10" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Foreground" Value="{DynamicResource SurfaceBaseBrush}" /></Style>
   </UserControl.Styles>
+
+  <UserControl.DataTemplates>
+    <!-- Only the message being changed has a box in it. -->
+    <DataTemplate x:DataType="vm:ChatLineEdit"><views:ChatLineEditor /></DataTemplate>
+  </UserControl.DataTemplates>
 
   <Grid ColumnDefinitions="Auto,*">
 
@@ -133,44 +135,25 @@
         <Button Grid.Row="1" Content="{x:Static loc:JabberText.LoadEarlier}" Command="{Binding LoadEarlierCommand}" IsVisible="{Binding HasEarlier}" HorizontalAlignment="Center" Margin="0 6" FontSize="11" />
 
         <!-- A ListBox, not an ItemsControl in a scroller: long histories must stay virtualized. -->
-        <ListBox x:Name="LineList" Classes="lines" Grid.Row="2" ItemsSource="{Binding Lines}" Background="Transparent" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
-          <ListBox.ItemTemplate>
+        <views:ChatLineList x:Name="LineList" Classes="lines" Grid.Row="2" ItemsSource="{Binding Lines}" Background="Transparent" SelectionMode="Single" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+          <views:ChatLineList.ItemTemplate>
             <DataTemplate x:DataType="vm:MessagesLineVm">
-              <Grid Classes="msgline" ColumnDefinitions="Auto,*" Margin="14 4" Background="Transparent">
+              <Grid Classes="msgline" ColumnDefinitions="Auto,*" Margin="14 4">
               <views:AvatarView Of="{Binding Avatar}" Size="28" VerticalAlignment="Top" Margin="0 3 10 0" />
               <StackPanel Grid.Column="1">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <TextBlock Text="{Binding Sender}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}" />
                   <TextBlock Text="{Binding When}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
                   <TextBlock Text="{Binding EditedText}" IsVisible="{Binding IsEdited}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
-                  <Button Classes="linebtn" IsVisible="{Binding CanReply}" Click="OnReply" ToolTip.Tip="{x:Static loc:JabberText.ReplyTip}">
-                        <Viewbox Width="13" Height="13"><Path Data="M8 4 L3 9 L8 14 M3 9 H12 A5 5 0 0 1 17 14 V17" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Width="20" Height="20" /></Viewbox>
-                      </Button>
-                      <Button Classes="linebtn" IsVisible="{Binding CanEdit}" Click="OnEditOwn" ToolTip.Tip="{x:Static loc:JabberText.EditTip}">
-                        <Viewbox Width="13" Height="13"><Path Data="M3 17 L3.5 13.5 L13 4 L16 7 L6.5 16.5 Z M11 6 L14 9" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Width="20" Height="20" /></Viewbox>
-                      </Button>
-                      <Button Classes="linebtn" IsVisible="{Binding CanDelete}" Click="OnDeleteOwn" ToolTip.Tip="{x:Static loc:JabberText.DeleteTip}">
-                        <Viewbox Width="13" Height="13"><Path Data="M3 6 H17 M8 6 V3.5 H12 V6 M5 6 L6 17 H14 L15 6" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Width="20" Height="20" /></Viewbox>
-                      </Button>
-                      <Button Classes="linebtn" IsVisible="{Binding CanReact}" Click="OnAddReaction" ToolTip.Tip="{x:Static loc:JabberText.AddReactionTip}">
-                        <Viewbox Width="14" Height="14">
-                          <Canvas Width="24" Height="24">
-                            <Ellipse Canvas.Left="2" Canvas.Top="3" Width="17" Height="17" StrokeThickness="1.8" Stroke="{DynamicResource TextMutedBrush}" />
-                            <Ellipse Canvas.Left="6.6" Canvas.Top="8.5" Width="2.2" Height="2.2" Fill="{DynamicResource TextMutedBrush}" />
-                            <Ellipse Canvas.Left="12" Canvas.Top="8.5" Width="2.2" Height="2.2" Fill="{DynamicResource TextMutedBrush}" />
-                            <Path Data="M6.4 14 Q10.5 17.6 14.6 14 M20 1 V7 M17 4 H23" StrokeThickness="1.8" StrokeLineCap="Round" Stroke="{DynamicResource TextMutedBrush}" />
-                          </Canvas>
-                        </Viewbox>
-                      </Button>
-                  <Button Classes="linebtn" IsVisible="{Binding HasSaid}" Click="OnMore" ToolTip.Tip="{x:Static loc:EveChatText.MoreTip}">
-                    <TextBlock Text="⋯" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" />
-                  </Button>
                 </StackPanel>
-<Border IsVisible="{Binding HasReply}" BorderBrush="{DynamicResource TextFaintBrush}" BorderThickness="2 0 0 0" Padding="6 0" Margin="0 1 0 2" HorizontalAlignment="Left">
+                <Border IsVisible="{Binding HasReply}" BorderBrush="{DynamicResource TextFaintBrush}" BorderThickness="2 0 0 0" Padding="6 0" Margin="0 1 0 2" HorizontalAlignment="Left">
                   <TextBlock Text="{Binding ReplyText}" FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextMutedBrush}" />
                 </Border>
-                <views:EmoteTextBlock Body="{Binding Body}" Emotes="{Binding Emotes}" IsVisible="{Binding ShowsBody}" Classes.deleted="{Binding IsDeleted}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" />
-                <views:ChatTextView Said="{Binding Said}" IsVisible="{Binding HasSaid}" />
+                <StackPanel IsVisible="{Binding !IsEditing}">
+                  <views:EmoteTextBlock Body="{Binding Body}" Emotes="{Binding Emotes}" IsVisible="{Binding ShowsBody}" Classes.deleted="{Binding IsDeleted}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <views:ChatTextView Said="{Binding Said}" IsVisible="{Binding HasSaid}" />
+                </StackPanel>
+                <ContentControl Content="{Binding Edit}" />
                 <ItemsControl ItemsSource="{Binding Pictures}" IsVisible="{Binding HasPictures}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ChatPictureVm">
@@ -213,10 +196,11 @@
                     </ItemsControl>
                 <TextBlock Text="{x:Static loc:JabberText.Seen}" IsVisible="{Binding ShowSeen}" FontSize="10" Margin="0 2 0 0" Foreground="{DynamicResource TextFaintBrush}" />
               </StackPanel>
+              <views:ChatLineTools Grid.ColumnSpan="2" IsVisible="{Binding !IsEditing}" Margin="0 -3 0 0" />
               </Grid>
             </DataTemplate>
-          </ListBox.ItemTemplate>
-        </ListBox>
+          </views:ChatLineList.ItemTemplate>
+        </views:ChatLineList>
 
         <StackPanel Grid.Row="3">
           <TextBlock Text="{Binding TypingText}" IsVisible="{Binding IsSomeoneTyping}" FontSize="11" Margin="14 2 14 0" Foreground="{DynamicResource TextFaintBrush}" />
@@ -224,19 +208,14 @@
           <TextBlock Text="{Binding Note}" IsVisible="{Binding HasNote}" TextWrapping="Wrap" FontSize="11" Margin="14 2 14 0" Foreground="{DynamicResource TextMutedBrush}" />
           <TextBlock Text="{Binding CannotSend}" IsVisible="{Binding HasCannotSend}" TextWrapping="Wrap" FontSize="11" Margin="14 2 14 0" Foreground="{DynamicResource WarnBrush}" />
           <TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" FontSize="11" Margin="14 2 14 0" Foreground="{DynamicResource BadBrush}" />
-<Border IsVisible="{Binding HasDraftBar}" Margin="10 4 10 0" Padding="8 3" CornerRadius="4" Background="{DynamicResource SurfaceRaisedBrush}">
+          <Border IsVisible="{Binding HasDraftBar}" Margin="10 4 10 0" Padding="8 3" CornerRadius="4" Background="{DynamicResource SurfaceRaisedBrush}">
             <Grid ColumnDefinitions="*,Auto">
               <TextBlock Text="{Binding DraftBarText}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
-              <Button Grid.Column="1" Content="×" Click="OnCancelDraftMode" Padding="6 0" FontSize="13" Background="Transparent" BorderThickness="0" ToolTip.Tip="{x:Static loc:JabberText.Cancel}" />
+              <Button Grid.Column="1" Content="×" Click="OnCancelReply" Padding="6 0" FontSize="13" Background="Transparent" BorderThickness="0" ToolTip.Tip="{x:Static loc:JabberText.Cancel}" />
             </Grid>
           </Border>
-          <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="10 6">
-            <TextBox x:Name="DraftBox" Text="{Binding Draft}" IsEnabled="{Binding CanSend}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" PlaceholderText="{x:Static loc:JabberText.MessageHint}" />
-            <views:EmoteButton x:Name="EmoteBox" Grid.Column="1" Emotes="{Binding Emotes}" IsEnabled="{Binding CanSend}" Margin="4 0 0 0" VerticalAlignment="Bottom" />
-            <TextBlock Grid.Column="1" Text="Aa" IsVisible="{Binding IsEveChat}" FontSize="13" Margin="8 0 0 8" VerticalAlignment="Bottom" Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" ToolTip.Tip="{x:Static loc:EveChatText.FormatTip}" />
-            <Button Grid.Column="2" Content="{x:Static loc:JabberText.AttachFile}" Click="OnAttach" IsVisible="{Binding CanAttach}" IsEnabled="{Binding !IsSendingFile}" ToolTip.Tip="{x:Static loc:JabberText.AttachTip}" Margin="8 0 0 0" VerticalAlignment="Bottom" />
-            <Button Grid.Column="3" Content="{x:Static loc:JabberText.Send}" Command="{Binding SendCommand}" Margin="8 0 0 0" VerticalAlignment="Bottom" />
-          </Grid>
+          <views:ChatComposer x:Name="DraftBox" Margin="10 6" Value="{Binding Draft}" Formats="{Binding IsEveChat}" IsEnabled="{Binding CanSend}" CanAttach="{Binding CanAttach}" Attachments="{Binding Attachments}"
+                              Emotes="{Binding Emotes}" Send="{Binding SendCommand}" Hint="{x:Static loc:JabberText.MessageHint}" />
         </StackPanel>
       </Grid>
       </Panel>

@@ -152,10 +152,7 @@
     <value>Aquí aparecen los hilos que empiezas, en los que respondes o donde te nombran.</value>
   </data>
   <data name="FormatTip" xml:space="preserve">
-    <value>**negrita**   *cursiva*   ~~tachado~~   `código`
-``` en una línea aparte empieza y termina un bloque de código.
-Empieza una línea con &gt; para citar o con - para una lista.
-Escribe @ y un nombre para llamar la atención de alguien.</value>
+    <value>Mostrar u ocultar el formato</value>
   </data>
   <data name="PictureTip" xml:space="preserve">
     <value>Verla a tamaño completo</value>
@@ -339,5 +336,74 @@ Escribe @ y un nombre para llamar la atención de alguien.</value>
   </data>
   <data name="AlertNamed" xml:space="preserve">
     <value>Cuando me nombran o me responden</value>
+  </data>
+  <data name="FormatBold" xml:space="preserve">
+    <value>Negrita (Ctrl+B)</value>
+  </data>
+  <data name="FormatItalic" xml:space="preserve">
+    <value>Cursiva (Ctrl+I)</value>
+  </data>
+  <data name="FormatStrike" xml:space="preserve">
+    <value>Tachado (Ctrl+Mayús+X)</value>
+  </data>
+  <data name="FormatLink" xml:space="preserve">
+    <value>Enlace (Ctrl+K)</value>
+  </data>
+  <data name="FormatNumbers" xml:space="preserve">
+    <value>Lista numerada</value>
+  </data>
+  <data name="FormatBullets" xml:space="preserve">
+    <value>Lista con viñetas</value>
+  </data>
+  <data name="FormatQuote" xml:space="preserve">
+    <value>Cita</value>
+  </data>
+  <data name="FormatCode" xml:space="preserve">
+    <value>Código (Ctrl+Mayús+C)</value>
+  </data>
+  <data name="FormatCodeBlock" xml:space="preserve">
+    <value>Bloque de código</value>
+  </data>
+  <data name="AttachTip" xml:space="preserve">
+    <value>Adjuntar un archivo (o pegar una imagen). Se envía con tu mensaje.</value>
+  </data>
+  <data name="EmojiTip" xml:space="preserve">
+    <value>Emoji (o escribe un código como :smile:)</value>
+  </data>
+  <data name="SendTip" xml:space="preserve">
+    <value>Enviar (Intro). Alt+Intro o Mayús+Intro empieza una línea nueva.</value>
+  </data>
+  <data name="RemoveFile" xml:space="preserve">
+    <value>Quitar</value>
+  </data>
+  <data name="LinkWords" xml:space="preserve">
+    <value>Texto</value>
+  </data>
+  <data name="LinkAddress" xml:space="preserve">
+    <value>Dirección web</value>
+  </data>
+  <data name="LinkSave" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="LinkRemove" xml:space="preserve">
+    <value>Quitar enlace</value>
+  </data>
+  <data name="SaveEdit" xml:space="preserve">
+    <value>Guardar</value>
+  </data>
+  <data name="EditHint" xml:space="preserve">
+    <value>Intro guarda, Escape cancela</value>
+  </data>
+  <data name="AddTopic" xml:space="preserve">
+    <value>Añadir un tema</value>
+  </data>
+  <data name="TooManyPictures" xml:space="preserve">
+    <value>Un mensaje puede tener hasta {0} imágenes.</value>
+  </data>
+  <data name="NotesToSelf" xml:space="preserve">
+    <value>Tú: notas para ti</value>
+  </data>
+  <data name="ConfirmUnsaved" xml:space="preserve">
+    <value>¿Guardar los cambios en {0}?</value>
   </data>
 </root>

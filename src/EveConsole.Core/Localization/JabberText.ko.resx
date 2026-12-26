@@ -7,12 +7,6 @@
   <data name="Typing" xml:space="preserve">
     <value>{0} 님이 입력 중…</value>
   </data>
-  <data name="AttachFile" xml:space="preserve">
-    <value>첨부</value>
-  </data>
-  <data name="AttachTip" xml:space="preserve">
-    <value>파일을 이 서버에 올리고 주소를 보냅니다. 주소를 아는 사람은 누구나 열 수 있습니다.</value>
-  </data>
   <data name="SendingFile" xml:space="preserve">
     <value>{0} 보내는 중…</value>
   </data>
@@ -97,9 +91,6 @@
   <data name="SenderYou" xml:space="preserve">
     <value>나</value>
   </data>
-  <data name="NotConnected" xml:space="preserve">
-    <value>연결되지 않아 보내지 못했습니다.</value>
-  </data>
   <data name="CertificateAsk" xml:space="preserve">
     <value>{0}의 인증서, 지문:
 {1}
@@ -171,9 +162,6 @@
   </data>
   <data name="Decline" xml:space="preserve">
     <value>거절</value>
-  </data>
-  <data name="Send" xml:space="preserve">
-    <value>보내기</value>
   </data>
   <data name="LoadEarlier" xml:space="preserve">
     <value>이전 메시지 불러오기</value>
@@ -419,9 +407,6 @@
   </data>
   <data name="ReplyingTo" xml:space="preserve">
     <value>{0}님에게 답장 중</value>
-  </data>
-  <data name="EditingMessage" xml:space="preserve">
-    <value>메시지 편집 중</value>
   </data>
   <data name="ReplyUnknown" xml:space="preserve">
     <value>여기에 저장되지 않은 메시지</value>

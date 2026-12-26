@@ -1,6 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
 using EveConsole.ViewModels;
@@ -25,7 +24,6 @@ public partial class PanelGroupChatControl : UserControl
             (TopLevel.GetTopLevel(this) as ClientPanelWindow)?.TakeFocus();
             vm.MarkRead();
         }, RoutingStrategies.Tunnel, handledEventsToo: true);
-        DraftBox.KeyDown += OnDraftKeyDown;
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -42,14 +40,6 @@ public partial class PanelGroupChatControl : UserControl
         if (_vm is null) return;
         _vm.ScrollToEndRequested -= ScrollToEnd;
         _vm.Dispose();
-    }
-
-    /// <summary>Enter sends, as in the Group Chat tool.</summary>
-    private void OnDraftKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Enter || e.KeyModifiers.HasFlag(KeyModifiers.Shift) || _vm is null) return;
-        e.Handled = true;
-        _vm.SendCommand.Execute().Subscribe(_ => { }, _ => { });
     }
 
     private void ScrollToEnd() => OnUi.Post(() =>

@@ -220,23 +220,6 @@ public sealed partial class GroupChatViewModel
         if (said.Length > 0) StatusText = said;
     }
 
-    /// <summary>Puts a file on the server's file host and sends its address to the channel open.</summary>
-    private async Task IrcSendFileAsync(IrcSession session, GroupChatRowVm row, Stream content, string fileName, long size)
-    {
-        var target = session.ChannelOf(row.Key)?.ServerName ?? row.Key;
-        StatusText = "";
-        SendingFile = string.Format(CultureInfo.CurrentCulture, JabberText.SendingFile, fileName);
-        try
-        {
-            await Task.Run(() => _irc!.SendFileAsync(session, target, content, fileName, size, JabberViewModel.ContentTypeOf(fileName)));
-        }
-        catch (Exception e) when (e is not OperationCanceledException || e is TaskCanceledException)
-        {
-            StatusText = string.Format(CultureInfo.CurrentCulture, JabberText.SendFileFailed, fileName, e.Message);
-        }
-        finally { SendingFile = ""; }
-    }
-
     private void ShowIrc(GroupChatRowVm row, IrcSession session)
     {
         ServerState = IrcViewModel.StateText(session);
@@ -258,7 +241,7 @@ public sealed partial class GroupChatViewModel
         CannotSend = !connected ? string.Format(CultureInfo.CurrentCulture, MessagesText.CannotSendNotConnected, session.DisplayName)
                    : state is not { Joined: true } ? IrcText.NotInChannel
                    : "";
-        Subtitle = state is { Topic.Length: > 0 } ? state.Topic : row.ShownText;
+        Subtitle = session.DisplayName;
         if (connected) ArchiveText = session.HasHistory ? IrcText.HistoryKept : IrcText.HistoryNone;
         if (state is { Failure.Length: > 0 }) RoomProblem = state.Failure;
 
