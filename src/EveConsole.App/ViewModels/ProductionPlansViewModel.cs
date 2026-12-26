@@ -216,8 +216,9 @@ public sealed class ProductionPlansViewModel : ReactiveObject
 
     private async Task<PlanToSave?> CurrentAsync()
     {
-        var plan = Current is null ? null : await Current();
-        if (plan is null) Notice = IndustryText.SavedPlanNothing;
+        var before = _inUse;
+        var plan   = Current is null ? null : await Current();
+        if (plan is null && ReferenceEquals(before, _inUse)) Notice = IndustryText.SavedPlanNothing;
         return plan;
     }
 

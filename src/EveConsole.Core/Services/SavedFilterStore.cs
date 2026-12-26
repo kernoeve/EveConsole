@@ -32,8 +32,8 @@ public sealed class SavedFilterStore(IDbContextFactory<AppDbContext> dbFactory)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         var row = id is { } existing ? await db.SavedFilters.FirstOrDefaultAsync(f => f.Id == existing, ct).ConfigureAwait(false) : null;
-        if (row is null) db.SavedFilters.Add(row = new SavedFilter { Tool = tool });
-        row.Name      = name;
+        // The name of one that is there stays: another PC may have given it a new one since.
+        if (row is null) db.SavedFilters.Add(row = new SavedFilter { Tool = tool, Name = name });
         row.Rows      = JsonSerializer.Serialize(rows);
         row.UpdatedAt = AppClock.UtcNow;
         await db.SaveChangesAsync(ct).ConfigureAwait(false);

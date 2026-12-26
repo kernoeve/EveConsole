@@ -66,8 +66,8 @@ public sealed class ProductionPlanStore(IDbContextFactory<AppDbContext> dbFactor
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         var row = id is { } existing ? await db.SavedProductionPlans.FirstOrDefaultAsync(p => p.Id == existing, ct).ConfigureAwait(false) : null;
         if (row is not null && revision is { } opened && row.Revision != opened) return null;
-        if (row is null) db.SavedProductionPlans.Add(row = new SavedProductionPlan());
-        row.Name        = name;
+        // The name of one that is there stays: another PC may have given it a new one since.
+        if (row is null) db.SavedProductionPlans.Add(row = new SavedProductionPlan { Name = name });
         row.Content     = Encode(content);
         row.NetCost     = netCost;
         row.MarketValue = marketValue;

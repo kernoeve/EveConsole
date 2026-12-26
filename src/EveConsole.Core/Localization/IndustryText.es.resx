@@ -980,7 +980,7 @@
     <value>Plan guardado</value>
   </data>
   <data name="SavedPlanNone" xml:space="preserve">
-    <value>Ninguna</value>
+    <value>Ninguno</value>
   </data>
   <data name="SavedPlanUpdate" xml:space="preserve">
     <value>Guardar cambios</value>
@@ -992,7 +992,7 @@
     <value>Nombre</value>
   </data>
   <data name="SavedPlanSaveNew" xml:space="preserve">
-    <value>Guardar como nueva</value>
+    <value>Guardar como nuevo</value>
   </data>
   <data name="SavedPlanRename" xml:space="preserve">
     <value>Cambiar nombre</value>

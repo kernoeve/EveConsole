@@ -309,6 +309,7 @@ public partial class ProductionCalculatorViewModel : ReactiveObject, IDisposable
     private void MarkStale()
     {
         if (_isOpening) return;
+        _changedMeanwhile = true;
         if (_plan is not null) IsStale = true;
         ContentChanged();
     }
@@ -644,7 +645,7 @@ public partial class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         AddToQueueCommand        = ReactiveCommand.Create(AddToQueue, canAdd);
         RemoveFromQueueCommand   = ReactiveCommand.Create<ProductionQueueVm>(Remove);
         ClearQueueCommand        = ReactiveCommand.Create(ClearQueue);
-        CalculateCommand         = ReactiveCommand.CreateFromTask(CalculateAsync, canCalc);
+        CalculateCommand         = ReactiveCommand.CreateFromTask(async () => { await CalculateAsync(); }, canCalc);
         SelectResultCommand      = ReactiveCommand.Create<ProdTypeSearchResult>(SelectResult);
         OpenInItemBrowserCommand = ReactiveCommand.Create<int>(typeId => NavigateToItemAction?.Invoke(typeId));
 
@@ -846,6 +847,7 @@ public partial class ProductionCalculatorViewModel : ReactiveObject, IDisposable
     /// <summary>Starts over: the queue, and what was decided for it, which belongs to that plan.</summary>
     private void ClearQueue()
     {
+        DropCalculation();
         Saved.Cleared();
         SetChoices(new PlanChoices());
         Queue.Clear();
@@ -855,9 +857,26 @@ public partial class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         Status  = "";
     }
 
-    private async Task CalculateAsync()
+    private int  _run;
+    private bool _changedMeanwhile;
+
+    /// <summary>One still running is of no more use: what it is for is no longer on screen.</summary>
+    private void DropCalculation()
     {
-        if (SelectedPark is null || Queue.Count == 0) return;
+        _run++;
+        IsBusy = false;
+    }
+
+    /// <summary>
+    /// False when there is nothing to work out, it failed, or another run or plan took its place. ⚠️ Only the latest run is shown:
+    /// opening a plan starts one whether or not one is running, and a small plan is done long before a large one begun earlier.
+    /// </summary>
+    private async Task<bool> CalculateAsync()
+    {
+        DropCalculation();
+        if (SelectedPark is null || Queue.Count == 0) return false;
+        var run = _run;
+        _changedMeanwhile = false;
         IsBusy = true;
         Status = IndustryText.CalcStatusCalculating;
         Plan   = null;
@@ -873,13 +892,19 @@ public partial class ProductionCalculatorViewModel : ReactiveObject, IDisposable
             // intermediates come sorted by their English names; this list is for reading, so it
             // is sorted by the name shown.
             await SdeNames.EnsureLoadedAsync();
+            if (run != _run) return false;
             plan.Intermediates = [.. plan.Intermediates.OrderBy(i => i.DisplayName, StringComparer.CurrentCulture)];
             Planned = planned;
             Plan    = plan;
-            IsStale = false;
+            IsStale = _changedMeanwhile;
             Status  = string.Format(IndustryText.CalcStatusDone, plan.AllJobs.Count, plan.RawMaterials.Count);
+            return true;
         }
-        catch (Exception ex) { Status = string.Format(CommonText.ErrorWithMessage, ex.Message); }
-        finally { IsBusy = false; }
+        catch (Exception ex)
+        {
+            if (run == _run) Status = string.Format(CommonText.ErrorWithMessage, ex.Message);
+            return false;
+        }
+        finally { if (run == _run) IsBusy = false; }
     }
 }

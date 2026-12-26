@@ -147,6 +147,19 @@ static partial class Use
             await saved.OpenByIdAsync(saved.Selected!.Id);
             Check.That(asked.Count == 1 && vm.Queue[0].Quantity == 21, "changes not saved are thrown away without asking");
 
+            // Given another name by another PC: saving here keeps that name.
+            await store.RenameAsync(saved.Selected!.Id, "Harness renamed");
+            await Ui.Wait(saved.UpdateCommand.Execute().ToTask(), "saving a plan renamed elsewhere", 30);
+            Check.Equal("Harness renamed", saved.Selected?.Name, "the name another PC gave the plan");
+            saved.Name = "Harness plan";
+            await Ui.Wait(saved.RenameCommand.Execute().ToTask(), "naming it back");
+
+            // Changed while it is worked out, the result is out of date from the start.
+            var running = vm.CalculateCommand.Execute().ToTask();
+            vm.Queue[0].Quantity = 22;
+            await Ui.Wait(running, "calculating while the queue changes", 30);
+            Check.That(vm.IsStale && vm.Plan is not null, "a change made during a calculation passes for calculated");
+
             // Saved by another PC meanwhile: asked, and left alone at a no.
             var other = await store.SaveAsync(saved.InUse!.Listed.Id, null, "Harness plan", content with { FeePct = 5 }, 1, 2);
             await Ui.Wait(saved.UpdateCommand.Execute().ToTask(), "saving over another PC's changes", 30);
@@ -154,7 +167,10 @@ static partial class Use
             Check.Equal(5m, (await store.OpenAsync(other!.Id))!.Content.FeePct, "the other PC's plan, after a no");
             await store.SaveAsync(other.Id, null, "Harness plan", content, cost + 1_000, 0);
 
+            running = vm.CalculateCommand.Execute().ToTask();
             await Ui.Wait(vm.ClearQueueCommand.Execute().ToTask(), "clearing");
+            await Ui.Wait(running, "a calculation nobody waits for any more", 30);
+            Check.That(vm is { Plan: null, IsBusy: false, IsStale: false }, "a calculation begun before clearing still shows its result");
             Check.That(!vm.HasChoices && !vm.PricesLocked && saved.Selected is null, "clearing keeps the choices of the plan that was open");
             await saved.RefreshAsync();
             picker.SelectedIndex = 0;

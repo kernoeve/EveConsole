@@ -980,7 +980,7 @@
     <value>Gespeicherter Plan</value>
   </data>
   <data name="SavedPlanNone" xml:space="preserve">
-    <value>Keine</value>
+    <value>Keiner</value>
   </data>
   <data name="SavedPlanUpdate" xml:space="preserve">
     <value>Änderungen speichern</value>

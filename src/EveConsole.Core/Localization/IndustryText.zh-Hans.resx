@@ -986,7 +986,7 @@
     <value>名称</value>
   </data>
   <data name="SavedPlanSaveNew" xml:space="preserve">
-    <value>另存为新路线</value>
+    <value>另存为新计划</value>
   </data>
   <data name="SavedPlanRename" xml:space="preserve">
     <value>重命名</value>

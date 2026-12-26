@@ -31,8 +31,8 @@ public sealed class SavedRouteStore(IDbContextFactory<AppDbContext> dbFactory)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         var row = id is { } existing ? await db.SavedRoutes.FirstOrDefaultAsync(r => r.Id == existing, ct).ConfigureAwait(false) : null;
-        if (row is null) db.SavedRoutes.Add(row = new SavedRoute());
-        row.Name           = name;
+        // The name of one that is there stays: another PC may have given it a new one since.
+        if (row is null) db.SavedRoutes.Add(row = new SavedRoute { Name = name });
         row.Stops          = CharacterRouteStore.Encode(trip.Stops);
         row.ReturnsToStart = trip.ReturnsToStart;
         row.Preference     = trip.Preference.ToString();

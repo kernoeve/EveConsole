@@ -929,6 +929,8 @@
                             <StackPanel Spacing="6">
                               <TextBlock Text="{Binding DisplayName}" FontSize="12" FontWeight="SemiBold"/>
                               <ProgressBar IsIndeterminate="True" Height="3" IsVisible="{Binding IsComparing}"/>
+                              <TextBlock Text="{Binding CompareProblem}" IsVisible="{Binding HasCompareProblem}" Foreground="{DynamicResource WarnBrush}"
+                                         FontSize="11" TextWrapping="Wrap" MaxWidth="730" HorizontalAlignment="Left"/>
                               <Grid ColumnDefinitions="170,60,50,70,100,100,110,70">
                                 <TextBlock Grid.Column="0" Classes="dhead" Text="{x:Static loc:IndustryText.ColDecryptor}" TextAlignment="Left"/>
                                 <TextBlock Grid.Column="1" Classes="dhead" Text="{x:Static loc:IndustryText.ColChance}"/>

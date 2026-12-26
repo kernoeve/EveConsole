@@ -52,9 +52,6 @@ public sealed partial class AlarmPoster(
     private readonly Lock _gate = new();
     private readonly Dictionary<(long Alarm, string Kind, string Id), Outbox> _boxes = [];
 
-    /// <summary>What each destination of an alarm last refused, by the alarm.</summary>
-    private readonly Dictionary<long, SortedDictionary<string, string>> _refused = [];
-
     /// <summary>What an alarm says about its messages has changed.</summary>
     public event Action? Reported;
 
@@ -216,6 +213,15 @@ public sealed partial class AlarmPoster(
 
     [GeneratedRegex(@"(?<address>https?://[^\s<>]+)|[\\*_~`|<>\[\]#]")] private static partial Regex Markup { get; }
 
+    private static SortedDictionary<string, string> Refused(string? stored)
+    {
+        try { return stored is null ? new(StringComparer.Ordinal) : new(JsonSerializer.Deserialize<Dictionary<string, string>>(stored) ?? [], StringComparer.Ordinal); }
+        catch (JsonException) { return new(StringComparer.Ordinal); }
+    }
+
+    /// <summary>What an alarm's <see cref="Alarm.SendError"/> says, a line for each destination; null when all went.</summary>
+    public static string? ErrorText(string? stored) => Refused(stored) is { Count: > 0 } refused ? string.Join('\n', refused.Values) : null;
+
     /// <summary>Puts what each destination last refused on the alarm, or takes it off when a message went.</summary>
     private async Task ReportAsync(long alarmId, string destination, string? error)
     {
@@ -229,14 +235,10 @@ public sealed partial class AlarmPoster(
     {
         await using var db = await dbFactory.CreateDbContextAsync().ConfigureAwait(false);
         var before = await db.Alarms.Where(a => a.Id == alarmId).Select(a => a.SendError).FirstOrDefaultAsync().ConfigureAwait(false);
-        string? all;
-        lock (_gate)
-        {
-            // Taken off when the alarm is saved: what it sent to before may not be where it sends now.
-            if (before is null || !_refused.TryGetValue(alarmId, out var refused)) _refused[alarmId] = refused = new(StringComparer.Ordinal);
-            if (error is null) refused.Remove(destination); else refused[destination] = error;
-            all = refused.Count == 0 ? null : string.Join('\n', refused.Values);
-        }
+        // Kept with the alarm, by destination: after a restart, one that works must not take another's error off.
+        var refused = Refused(before);
+        if (error is null) refused.Remove(destination); else refused[destination] = error;
+        var all = refused.Count == 0 ? null : JsonSerializer.Serialize(refused);
         if (all == before) return;
         await db.Alarms.Where(a => a.Id == alarmId).ExecuteUpdateAsync(s => s.SetProperty(a => a.SendError, all)).ConfigureAwait(false);
         Reported?.Invoke();

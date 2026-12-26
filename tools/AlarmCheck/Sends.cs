@@ -81,7 +81,8 @@ internal static class SendChecks
             [.. configs.Select((c, i) => new AlarmAction { AlarmId = alarm.Id, Kind = AlarmActionKind.Send, ConfigJson = c, Ordinal = i })],
             new AlarmEvent { AlarmId = alarm.Id, FiredAt = DateTimeOffset.UtcNow, Summary = body, MatchCount = 1 }, [new AlarmMatch("k", body)], (title, body), stage: stage);
 
-    private static Task<string?> ErrorAsync(Alarm alarm) => _w.ReadAsync(db => db.Alarms.Where(a => a.Id == alarm.Id).Select(a => a.SendError).FirstOrDefaultAsync());
+    private static async Task<string?> ErrorAsync(Alarm alarm) =>
+        AlarmPoster.ErrorText(await _w.ReadAsync(db => db.Alarms.Where(a => a.Id == alarm.Id).Select(a => a.SendError).FirstOrDefaultAsync()));
 
     private static async Task EveryServiceAsync()
     {
@@ -169,6 +170,11 @@ internal static class SendChecks
 
         await FireAsync(alarm, "Refused", "two", null, To("discord", more: ""","hold_minutes":0"""), To("hook", more: ""","hold_minutes":0"""));
         Check("refused: what works again is taken off, the rest stays", await Until(async () => (await ErrorAsync(alarm))?.Split('\n').Length == 2), await ErrorAsync(alarm) ?? "(none)");
+
+        // As after a restart: the poster knows of no error, and one destination works.
+        var fresh = new AlarmPoster(_w.Get<SlackService>(), _w.Get<DiscordService>(), _w.Get<NtfyService>(), _w.Get<Microsoft.EntityFrameworkCore.IDbContextFactory<EveConsole.Data.AppDbContext>>(), _w.Get<AppErrorLogger>());
+        fresh.Post(alarm, new AlarmPost(AlarmDestination.KindNtfy, "1", "Refused", "again", 3, TimeSpan.Zero));
+        Check("refused: after a restart, what works takes only its own error off", await Until(async () => await ErrorAsync(alarm) == AlarmsText.SendRemoved), await ErrorAsync(alarm) ?? "(none)");
 
         World.Web.Arm("", null, () => throw new HttpRequestException("cannot reach the server"));
         await FireAsync(alarm, "Refused", "three", null, To("ntfy", more: ""","hold_minutes":0"""));

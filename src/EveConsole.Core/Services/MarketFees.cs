@@ -39,15 +39,24 @@ public sealed class MarketFees
     private sealed record Rate(DateTimeOffset When, long LocationId, double Value);
 
     private readonly Dictionary<(long Owner, string Type, long Transaction), double> _tax = [];
+    // By time, once read. The broker's are also kept by the place they were paid at.
     private readonly Dictionary<(long Owner, string Type), List<Rate>> _taxRates = [], _brokerRates = [];
+    private readonly Dictionary<(long Owner, string Type, long Location), List<Rate>> _brokerRatesAt = [];
     private readonly Dictionary<long, double> _contracts = [];
     private readonly HashSet<(long Owner, string Type)> _ownersWithOrders = [];
     private readonly HashSet<(long Owner, string Type, int TypeId, long Location)> _ordered = [];
 
-    public static async Task<MarketFees> LoadAsync(AppDbContext db, CancellationToken ct = default)
+    /// <summary>The latest entries that show the usual rates: far more than the fifty <see cref="Latest"/> goes by, as many a fee is for a buy order.</summary>
+    private const int LatestEntries = 5_000;
+
+    /// <summary>With <paramref name="latestOnly"/>, enough for <see cref="Latest"/> and no more: a wallet read for years holds hundreds of thousands.</summary>
+    public static async Task<MarketFees> LoadAsync(AppDbContext db, bool latestOnly = false, CancellationToken ct = default)
     {
-        string[] types = [.. MarketTypes, .. ContractTypes];
-        var journal = await db.EsiWalletJournal.AsNoTracking().Where(j => types.Contains(j.RefType))
+        string[] types = latestOnly ? MarketTypes : [.. MarketTypes, .. ContractTypes];
+        var wanted  = db.EsiWalletJournal.AsNoTracking().Where(j => types.Contains(j.RefType));
+        // By id: the game counts them up over all wallets, and SQLite can't order by a date.
+        if (latestOnly) wanted = wanted.OrderByDescending(j => j.EsiId).Take(LatestEntries);
+        var journal = await wanted
             .Select(j => new { j.EsiId, j.OwnerId, j.OwnerType, j.Division, j.Date, j.RefType, j.Amount, j.ContextId }).ToListAsync(ct).ConfigureAwait(false);
         var orders = await db.EsiMarketOrders.AsNoTracking().Where(o => !o.IsBuyOrder)
             .Select(o => new { o.OrderId, o.OwnerId, o.OwnerType, o.TypeId, o.LocationId, o.Issued, o.Price, o.VolumeTotal }).ToListAsync(ct).ConfigureAwait(false);
@@ -82,6 +91,10 @@ public sealed class MarketFees
                 Add(_brokerRates, (orders[0].OwnerId, orders[0].OwnerType),
                     new Rate(orders[0].Issued, orders[0].LocationId, -fees.Sum(f => f.Amount) / orders[0].Value));
         }
+
+        foreach (var rates in _taxRates.Values.Concat(_brokerRates.Values)) rates.Sort((a, b) => a.When.CompareTo(b.When));
+        foreach (var ((owner, type), rates) in _brokerRates)
+            foreach (var place in rates.GroupBy(r => r.LocationId)) _brokerRatesAt[(owner, type, place.Key)] = [.. place];
     }
 
     private void PairTax(List<Entry> wallet)
@@ -111,11 +124,11 @@ public sealed class MarketFees
     {
         var owner = (ownerId, ownerType);
         var tax = _tax.TryGetValue((ownerId, ownerType, transactionId), out var paid)
-            ? paid : total * (Usual(Near(_taxRates, owner, when)) ?? MarketFeeRates.Untrained.SalesTax);
+            ? paid : total * (Usual(Near(_taxRates.GetValueOrDefault(owner), when)) ?? MarketFeeRates.Untrained.SalesTax);
 
         // An owner whose orders are known, and who never offered this here, sold it to somebody's buy order: nothing was placed.
         if (_ownersWithOrders.Contains(owner) && !_ordered.Contains((ownerId, ownerType, typeId, locationId))) return tax;
-        return tax + total * (Usual(Near(_brokerRates, owner, when, locationId)) ?? Usual(Near(_brokerRates, owner, when)) ?? MarketFeeRates.Untrained.BrokerFee);
+        return tax + total * (Usual(Near(_brokerRatesAt.GetValueOrDefault((ownerId, ownerType, locationId)), when)) ?? Usual(Near(_brokerRates.GetValueOrDefault(owner), when)) ?? MarketFeeRates.Untrained.BrokerFee);
     }
 
     /// <summary>What the user usually pays lately, whoever of them sells; what no entry shows is as if untrained.</summary>
@@ -123,9 +136,26 @@ public sealed class MarketFees
         Usual(_taxRates.Values.SelectMany(r => r).OrderByDescending(r => r.When).Take(50)) ?? MarketFeeRates.Untrained.SalesTax,
         Usual(_brokerRates.Values.SelectMany(r => r).OrderByDescending(r => r.When).Take(50)) ?? MarketFeeRates.Untrained.BrokerFee);
 
-    private static IEnumerable<Rate> Near(Dictionary<(long, string), List<Rate>> rates, (long, string) owner, DateTimeOffset when, long? location = null) =>
-        (rates.GetValueOrDefault(owner) ?? []).Where(r => location is null || r.LocationId == location)
-            .OrderBy(r => (r.When - when).Duration()).Take(15);
+    /// <summary>The fifteen nearest in time. ⚠️ Found in the ordered list, not by ordering it: this is asked for every sale there is.</summary>
+    private static List<Rate> Near(List<Rate>? rates, DateTimeOffset when)
+    {
+        const int most = 15;
+        if (rates is null || rates.Count <= most) return rates ?? [];
+        var (from, to) = (0, rates.Count);
+        while (from < to)
+        {
+            var middle = (from + to) / 2;
+            if (rates[middle].When < when) from = middle + 1; else to = middle;
+        }
+        // from..to grows to whichever side is nearer.
+        to = from;
+        while (to - from < most)
+        {
+            if (to == rates.Count || (from > 0 && when - rates[from - 1].When <= rates[to].When - when)) from--;
+            else to++;
+        }
+        return rates.GetRange(from, most);
+    }
 
     /// <summary>
     /// The rate met most often, to a hundredth of a percent, or null for none; the highest of those met equally often.
@@ -168,7 +198,7 @@ public sealed class SellingCosts(IDbContextFactory<AppDbContext> dbFactory, AppP
     public async Task<MarketFeeRates> FromWalletAsync(CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
-        return (await MarketFees.LoadAsync(db, ct).ConfigureAwait(false)).Latest();
+        return (await MarketFees.LoadAsync(db, latestOnly: true, ct).ConfigureAwait(false)).Latest();
     }
 
     /// <summary>The rates to use: what was typed, and the wallet's for what wasn't.</summary>

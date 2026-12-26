@@ -101,7 +101,8 @@ public class Alarm
     public int             FireCount     { get; set; }
     public string?         LastError     { get; set; }
 
-    /// <summary>Why what it last sent to Slack, Discord or ntfy didn't go, a line for each. Null when all went.</summary>
+    /// <summary>Why what it last sent to Slack, Discord or ntfy didn't go, by destination, as JSON; read with
+    /// <see cref="Services.AlarmPoster.ErrorText"/>. Null when all went, and when the alarm is saved.</summary>
     public string?         SendError     { get; set; }
 }
 

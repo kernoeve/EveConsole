@@ -22,6 +22,8 @@ public sealed class SellingCostsViewModel(SellingCosts costs) : ReactiveObject
     public string FeeHint { get => _feeHint; private set => this.RaiseAndSetIfChanged(ref _feeHint, value); }
 
     private bool _loaded;
+    // What the boxes held when they were last filled or kept: anything else in them was typed since, and stays.
+    private string _keptTax = "", _keptFee = "";
 
     /// <summary>
     /// Again each time the tool is shown: the other tool may have changed them.
@@ -34,8 +36,8 @@ public sealed class SellingCostsViewModel(SellingCosts costs) : ReactiveObject
         var wallet     = await costs.FromWalletAsync();
         await OnUi.InvokeAsync(() =>
         {
-            TaxPct  = tax?.ToString("0.###", CultureInfo.CurrentCulture) ?? "";
-            FeePct  = fee?.ToString("0.###", CultureInfo.CurrentCulture) ?? "";
+            if (TaxPct == _keptTax) TaxPct = _keptTax = tax?.ToString("0.###", CultureInfo.CurrentCulture) ?? "";
+            if (FeePct == _keptFee) FeePct = _keptFee = fee?.ToString("0.###", CultureInfo.CurrentCulture) ?? "";
             TaxHint = (wallet.SalesTax * 100).ToString("0.##", CultureInfo.CurrentCulture);
             FeeHint = (wallet.BrokerFee * 100).ToString("0.##", CultureInfo.CurrentCulture);
             _loaded = true;
@@ -47,7 +49,10 @@ public sealed class SellingCostsViewModel(SellingCosts costs) : ReactiveObject
     {
         if (!TryPct(TaxPct, out var tax)) return CommonText.ErrSalesTaxPct;
         if (!TryPct(FeePct, out var fee)) return CommonText.ErrBrokerFeePct;
-        if (_loaded) await costs.SetAsync(tax, fee);
+        if (!_loaded) return null;
+        var (taxText, feeText) = (TaxPct, FeePct);
+        await costs.SetAsync(tax, fee);
+        (_keptTax, _keptFee) = (taxText, feeText);
         return null;
     }
 

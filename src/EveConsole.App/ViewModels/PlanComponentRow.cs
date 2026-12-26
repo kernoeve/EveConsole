@@ -63,14 +63,24 @@ public sealed class PlanComponentRow(ProductionCalculatorViewModel plan, PlanCom
     private bool _isComparing;
     public bool IsComparing { get => _isComparing; private set => this.RaiseAndSetIfChanged(ref _isComparing, value); }
 
+    private string _compareProblem = "";
+    /// <summary>Why there is nothing to compare; empty when there is.</summary>
+    public string CompareProblem
+    {
+        get => _compareProblem;
+        private set { this.RaiseAndSetIfChanged(ref _compareProblem, value); this.RaisePropertyChanged(nameof(HasCompareProblem)); }
+    }
+    public bool HasCompareProblem => _compareProblem.Length > 0;
+
     public async Task CompareDecryptorsAsync()
     {
         if (IsComparing) return;
         IsComparing = true;
         try
         {
-            var found = await plan.CompareDecryptorsAsync(item);
             Decryptors.Clear();
+            CompareProblem = "";
+            (var found, CompareProblem) = await plan.CompareDecryptorsAsync(item);
             foreach (var d in found) Decryptors.Add(new PlanDecryptorRow(this, d, plan.DecryptorName(d.TypeId)));
         }
         finally { IsComparing = false; }

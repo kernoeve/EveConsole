@@ -185,7 +185,7 @@ public sealed class SalesHistory(IDbContextFactory<AppDbContext> dbFactory, Corp
                     ? TypePriceHistoryService.ValueAsOf(a, day) : null);
         }
 
-        var fees = await MarketFees.LoadAsync(db, ct).ConfigureAwait(false);
+        var fees = await MarketFees.LoadAsync(db, ct: ct).ConfigureAwait(false);
 
         // Owner names + the personal-corp flag.
         var allChars = await db.Characters.AsNoTracking().Select(c => new { c.Id, c.Name }).ToListAsync(ct).ConfigureAwait(false);

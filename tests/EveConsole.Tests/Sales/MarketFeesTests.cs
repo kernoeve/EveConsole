@@ -71,6 +71,29 @@ public class MarketFeesTests
     }
 
     [Fact]
+    public void A_sale_goes_by_the_rates_paid_nearest_to_it()
+    {
+        var entries = new List<MarketFees.Entry>();
+        var orders  = new List<MarketFees.Order>();
+        // Twenty days at 1 %, then twenty at 2 %, and one order at 5 % somewhere else; not in order of time.
+        foreach (var n in Enumerable.Range(0, 40).OrderBy(n => n * 7 % 40))
+        {
+            var at = Day.AddDays(n);
+            entries.Add(Entry(n, "brokers_fee", n < 20 ? -10 : -20, at));
+            orders.Add(Order(n, Module, 1000, at));
+        }
+        entries.Add(Entry(99, "brokers_fee", -50, Day.AddDays(3.5))); orders.Add(Order(99, Module, 1000, Day.AddDays(3.5), Elsewhere));
+        var fees = new MarketFees(entries, orders);
+        double At(double day, long where = Market) => fees.OfSale(Seller, "character", 1, Day.AddDays(day), Module, where, 1000) - 75;
+
+        Near(At(-9), 10, "before the first");
+        Near(At(4.2), 10, "among the early ones");
+        Near(At(30.4), 20, "among the late ones");
+        Near(At(99), 20, "after the last");
+        Near(At(30, Elsewhere), 50, "the rate of the place itself, however far off in time");
+    }
+
+    [Fact]
     public void A_contract_pays_its_own_fees()
     {
         var fees = new MarketFees(

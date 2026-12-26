@@ -135,8 +135,17 @@ public partial class ProductionCalculatorViewModel
         SetChoices(Choices with { Decryptors = With(Choices.Decryptors, item.TypeId, chosen?.TypeId) });
     }
 
-    public Task<List<PlanDecryptor>> CompareDecryptorsAsync(PlanComponent item) =>
-        SelectedPark is { } park ? _planner.CompareDecryptorsAsync(Content(), park.Id, item.TypeId, item.Needed) : Task.FromResult<List<PlanDecryptor>>([]);
+    /// <summary>What each decryptor would come to, or why that can't be said.</summary>
+    public async Task<(List<PlanDecryptor> Found, string Problem)> CompareDecryptorsAsync(PlanComponent item)
+    {
+        if (SelectedPark is not { } park) return ([], "");
+        try { return (await _planner.CompareDecryptorsAsync(Content(), park.Id, item.TypeId, item.Needed), ""); }
+        catch (Exception ex)
+        {
+            _errors?.Log(nameof(ProductionCalculatorViewModel), "comparing decryptors", ex);
+            return ([], string.Format(CommonText.ErrorWithMessage, ex.Message));
+        }
+    }
 
     public string DecryptorName(int typeId) =>
         typeId == 0 ? IndustryText.CompareNoDecryptor : SdeNames.Type(typeId, _planned?.DecryptorNames.GetValueOrDefault(typeId) ?? "");
@@ -195,8 +204,7 @@ public partial class ProductionCalculatorViewModel
 
     private async Task LockPricesAsync()
     {
-        if (_plan is null || IsStale) await CalculateAsync();
-        if (_plan is null || IsStale) { this.RaisePropertyChanged(nameof(PricesLocked)); return; }   // nothing queued, or it failed: the box goes back
+        if ((_plan is null || IsStale) && !await CalculateAsync() || _plan is null || IsStale) { this.RaisePropertyChanged(nameof(PricesLocked)); return; }   // nothing queued, it failed or was overtaken: the box goes back
         SetChoices(Choices with { Locked = new(_plan.Prices), LockedAt = AppClock.UtcNow });
         await CalculateAsync();   // the same figures, now marked as locked
     }
@@ -208,7 +216,10 @@ public partial class ProductionCalculatorViewModel
     private async Task<PlanToSave?> PlanToSaveAsync()
     {
         if (Queue.Count == 0) return null;
+        var inUse = Saved.InUse;
         if (_plan is null || IsStale) await CalculateAsync();
+        // ⚠️ Another plan was opened, or the queue cleared, while it was worked out: what is on screen now isn't what was to be saved.
+        if (!ReferenceEquals(inUse, Saved.InUse) || Queue.Count == 0) return null;
         return new PlanToSave(Content(), _plan?.NetCost ?? 0, _plan?.TotalMarketValue ?? 0);
     }
 
@@ -223,6 +234,7 @@ public partial class ProductionCalculatorViewModel
 
     private void Show(PlanContent content)
     {
+        DropCalculation();
         _isOpening = true;
         try
         {

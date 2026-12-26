@@ -230,7 +230,7 @@ public sealed class ManageAlarmsTool : IAgentTool
                 last_fired     = a.LastFiredAt?.ToUniversalTime().ToString("u"),
                 created_by     = a.CreatedBy,
                 error          = a.LastError,
-                send_error     = a.SendError,
+                send_error     = AlarmPoster.ErrorText(a.SendError),
                 actions        = actions.Where(x => x.AlarmId == a.Id)
                                         .OrderBy(x => x.Ordinal)
                                         .Select(x => x.Kind.ToString().ToLowerInvariant())

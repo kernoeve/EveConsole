@@ -19,9 +19,11 @@ public class DiscordSettingsViewModel : ReactiveObject
 {
     private readonly DiscordService _discord;
     private readonly AlarmPoster    _alarms;
+    private readonly AppErrorLogger? _errors;
 
-    public DiscordSettingsViewModel(DiscordService discord, AlarmPoster alarms)
+    public DiscordSettingsViewModel(DiscordService discord, AlarmPoster alarms, AppErrorLogger? errors = null)
     {
+        _errors  = errors;
         _discord = discord;
         _alarms  = alarms;
 
@@ -150,9 +152,22 @@ public class DiscordSettingsViewModel : ReactiveObject
     private bool SaveMention(WebhookRowVm hook, string userId)
     {
         if (userId.Length > 0 && !DiscordService.IsUserId(userId)) { WebhookStatus = SettingsText.MentionBadDiscord; return false; }
-        _ = _discord.SetMentionAsync(hook.Id, userId);
-        WebhookStatus = string.Format(SettingsText.MentionSaved, hook.Name);
+        _ = StoreMentionAsync(hook, userId);
         return true;
+    }
+
+    private async Task StoreMentionAsync(WebhookRowVm hook, string userId)
+    {
+        try
+        {
+            await _discord.SetMentionAsync(hook.Id, userId);
+            WebhookStatus = string.Format(SettingsText.MentionSaved, hook.Name);
+        }
+        catch (Exception ex)
+        {
+            _errors?.Log(nameof(DiscordSettingsViewModel), "saving who to mention", ex);
+            WebhookStatus = string.Format(CommonText.ErrorWithMessage, ex.Message);
+        }
     }
 
     private async Task ReloadWebhooksAsync()

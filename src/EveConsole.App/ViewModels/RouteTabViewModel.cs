@@ -60,7 +60,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
         ];
         _shipSize = ShipSizes[2];
 
-        PlanCommand           = ReactiveCommand.CreateFromTask(PlanAsync);
+        PlanCommand           = ReactiveCommand.CreateFromTask(async () => { await PlanAsync(); });
         SwapCommand           = ReactiveCommand.Create(TurnRound);
         AddStopCommand        = ReactiveCommand.Create(AddPickedStop);
         BestOrderCommand      = ReactiveCommand.CreateFromTask(BestOrderAsync);
@@ -346,6 +346,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
     /// pilot is.</summary>
     private void ClearRoute()
     {
+        _run++;   // one still being planned isn't wanted any more
         _plan = null;
         Steps.Clear();
         Summary = Message = "";
@@ -474,8 +475,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
 
         var same = order.SequenceEqual(Enumerable.Range(0, order.Length));
         if (!same) Show([.. order.Take(places.Count).Select(i => places[i])]);
-        await PlanAsync();
-        if (HasRoute)
+        if (await PlanAsync() && HasRoute)
             Message = !isBest ? string.Format(MapText.RouteOrderGood, StopOrder.ExactUpTo) : same ? MapText.RouteOrderAlready : MapText.RouteOrderBest;
     }
 
@@ -489,14 +489,16 @@ public sealed class RouteTabViewModel : MapTabViewModel
 
     private async Task<(RouteTrip Trip, int Jumps)?> CurrentTripAsync()
     {
-        await PlanAsync();
-        return HasRoute ? (Trip(), _plan!.Jumps) : null;
+        // ⚠️ Not HasRoute alone: the route before is still shown while the stops now chosen can't be planned.
+        return await PlanAsync() && HasRoute ? (Trip(), _plan!.Jumps) : null;
     }
 
     private async Task OpenSavedAsync(NamedRoute route)
     {
+        var run   = ++_run;
         var trip  = route.Trip;
         var known = _gameData is null ? [] : await _gameData.SystemsAsync(trip.Stops.Distinct());
+        if (run != _run) return;   // another was opened meanwhile
         Preference     = Preferences.FirstOrDefault(p => p.Value == trip.Preference) ?? Preferences[0];
         ShipSize       = ShipSizes.FirstOrDefault(s => s.Value == trip.ShipSize) ?? ShipSizes[2];
         UseBridges     = trip.UseBridges;
@@ -504,8 +506,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
         ReturnsToStart = trip.ReturnsToStart;
         Show([.. trip.Stops.Where(known.ContainsKey).Select(id => new PlaceMatch(known[id].Name, known[id].ShownRegion, known[id].RegionId, id))]);
 
-        await PlanAsync();
-        if (HasRoute && _plan!.Jumps > route.Jumps)
+        if (await PlanAsync() && HasRoute && _plan!.Jumps > route.Jumps)
             Message = string.Format(MapText.SavedRouteLonger, route.Jumps, _plan.Jumps);
     }
 
@@ -525,18 +526,22 @@ public sealed class RouteTabViewModel : MapTabViewModel
     private RouteRequest Request(RoutePreference preference) =>
         new(0, 0, preference, RouteAvoidList.Entries, UseBridges, Character?.AllianceId, UseWormholes, ShipSize.Value);
 
-    private async Task PlanAsync()
+    private int _run;
+
+    /// <summary>False when it can't be planned, or another plan was asked for meanwhile: the latest is shown, however long an older one takes.</summary>
+    private async Task<bool> PlanAsync()
     {
+        var run    = ++_run;
         var places = Places();
         if (From is not { IsSystem: true } || places.Count < 2)
         {
             Message = MapText.RoutePickBoth;
-            return;
+            return false;
         }
         if (places.Count > RoutePlannerService.MaxStops)
         {
             Message = string.Format(MapText.RouteTooManyStops, RoutePlannerService.MaxStops);
-            return;
+            return false;
         }
 
         var stops = places.Select(p => p.SystemId).ToList();
@@ -560,6 +565,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
                      : await Task.Run(() => _stats.GetActivityAsync(MapStatsService.BucketOf(AppClock.UtcNow.AddHours(-1))));
         int Kills(int id) => activity.TryGetValue(id, out var k) ? k.ShipKills + k.PodKills : 0;
 
+        if (run != _run) return false;
         _plan = plan;
         Steps.Clear();
         var n = 0;
@@ -576,7 +582,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
             Message = plan.Blocked is { } leg && stops.Count > 2
                 ? string.Format(MapText.RouteLegNotFound, LabelOf(places, leg.From), LabelOf(places, leg.To))
                 : MapText.RouteNotFound;
-            return;
+            return true;
         }
 
         Summary  = SummaryOf(plan);
@@ -598,6 +604,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
         if (plan.AvoidedOnTheWay > 0) notes.Add(string.Format(MapText.RouteThroughAvoided, plan.AvoidedOnTheWay));
         if (plan.Steps.Any(s => s.Bridge is { AccessKnown: false })) notes.Add(MapText.RouteBridgeAccessUnknown);
         Message = string.Join("\n", notes);
+        return true;
     }
 
     private static string LabelOf(List<PlaceMatch> places, int systemId) => places.First(p => p.SystemId == systemId).Label;

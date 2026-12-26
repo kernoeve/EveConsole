@@ -177,8 +177,19 @@ internal static class TripChecks
         await saved.RenameCommand.Execute().ToTask();
         Check("saved: renamed", saved.Selected?.Name == "Harvest" && saved.Routes.Count == 1);
 
+        // The route planned before is still on screen, but what is chosen now is no route.
+        var start = tab.From;
+        tab.From = null;
+        await saved.UpdateCommand.Execute().ToTask();
+        await saved.RefreshAsync();
+        Check("saved: one without a start isn't saved over it", tab.HasRoute && saved.Notice == MapText.SavedRouteNothing && saved.Routes[0].Trip.Stops.Count == 4, saved.Notice);
+        tab.From = start;
+
         var way = Shown(tab);
+        var planning = tab.PlanCommand.Execute().ToTask();
         await tab.ClearCommand.Execute().ToTask();
+        await planning;
+        Check("saved: a plan asked for before clearing doesn't come back", !tab.HasRoute && tab.Steps.Count == 0);
         Check("saved: cleared, the list stays", saved.Selected is null && tab.Stops.Count == 0 && saved.Routes.Count == 1);
         tab.ReturnsToStart = false;
         saved.Selected = saved.Routes[0];

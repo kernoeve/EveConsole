@@ -218,6 +218,10 @@ internal static class TradeChecks
         var shared = new SellingCostsViewModel(p.Selling);
         await shared.LoadAsync();
         Equal("trade: the rates kept for the other tools", "30 5", $"{shared.TaxPct} {shared.FeePct}");
+        shared.TaxPct = "4";
+        await p.Selling.SetAsync(12, 7);
+        await shared.LoadAsync();
+        Equal("trade: a rate typed and not used yet stays when the tool is shown again", "4 7", $"{shared.TaxPct} {shared.FeePct}");
         await p.Selling.SetAsync(null, null);
         Check("trade: emptied, the wallet's or the untrained ones", await p.Selling.RatesAsync() is { SalesTax: > 0, BrokerFee: > 0 });
 

@@ -992,7 +992,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
                 Enabled     = a.Enabled,
                 FireCount   = a.FireCount,
                 LastFiredAt = a.LastFiredAt,
-                Error       = string.Join('\n', new[] { a.LastError, a.SendError }.Where(e => !string.IsNullOrEmpty(e))) is { Length: > 0 } error ? error : null,
+                Error       = string.Join('\n', new[] { a.LastError, AlarmPoster.ErrorText(a.SendError) }.Where(e => !string.IsNullOrEmpty(e))) is { Length: > 0 } error ? error : null,
             });
         }
 

@@ -19,9 +19,11 @@ public class SlackSettingsViewModel : ReactiveObject
 
     private readonly SlackService _slack;
     private readonly AlarmPoster  _alarms;
+    private readonly AppErrorLogger? _errors;
 
-    public SlackSettingsViewModel(SlackService slack, AlarmPoster alarms)
+    public SlackSettingsViewModel(SlackService slack, AlarmPoster alarms, AppErrorLogger? errors = null)
     {
+        _errors = errors;
         _slack  = slack;
         _alarms = alarms;
         _token  = slack.Token ?? "";
@@ -382,9 +384,22 @@ public class SlackSettingsViewModel : ReactiveObject
     private bool SaveMention(WebhookRowVm hook, string memberId)
     {
         if (memberId.Length > 0 && !SlackService.IsMemberId(memberId)) { WebhookStatus = SettingsText.MentionBadSlack; return false; }
-        _ = _slack.SetMentionAsync(hook.Id, memberId);
-        WebhookStatus = string.Format(SettingsText.MentionSaved, hook.Name);
+        _ = StoreMentionAsync(hook, memberId);
         return true;
+    }
+
+    private async Task StoreMentionAsync(WebhookRowVm hook, string memberId)
+    {
+        try
+        {
+            await _slack.SetMentionAsync(hook.Id, memberId);
+            WebhookStatus = string.Format(SettingsText.MentionSaved, hook.Name);
+        }
+        catch (Exception ex)
+        {
+            _errors?.Log(nameof(SlackSettingsViewModel), "saving who to mention", ex);
+            WebhookStatus = string.Format(CommonText.ErrorWithMessage, ex.Message);
+        }
     }
 
     private async Task ReloadWebhooksAsync()
