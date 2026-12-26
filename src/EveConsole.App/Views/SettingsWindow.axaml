@@ -4,6 +4,7 @@
         xmlns:models="using:EveConsole.Models"
         xmlns:agent="using:EveConsole.Agent"
         xmlns:views="using:EveConsole.Views"
+        xmlns:controls="using:EveConsole.Controls"
         xmlns:svc="using:EveConsole.Services"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.SettingsWindow"
@@ -1043,6 +1044,96 @@
 
               <TextBlock FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                          Text="{x:Static loc:SettingsText.OffByDefaultComponentNote}"/>
+            </StackPanel>
+          </Border>
+
+          <!-- Reprocessing: the yields everything that values or counts a thing as reprocessed works with. -->
+          <Border Background="{DynamicResource SurfaceHeaderBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
+                  CornerRadius="4" Padding="12 10">
+            <StackPanel Spacing="8" DataContext="{Binding ReprocessingVm}">
+              <TextBlock Text="{x:Static loc:SettingsText.ReprocessingTitle}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" FontSize="12" />
+              <TextBlock FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+                         Text="{x:Static loc:SettingsText.ReprocessingNote}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{x:Static loc:SettingsText.YieldSource}" FontSize="12"
+                           Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}" MinWidth="200" FontSize="12"
+                          ToolTip.Tip="{x:Static loc:SettingsText.TipYieldSource}" />
+                <TextBlock Text="{Binding Status}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+              </StackPanel>
+
+              <Grid ColumnDefinitions="Auto,8,Auto,8,Auto" RowDefinitions="Auto,6,Auto,6,Auto,6,Auto,6,Auto" IsVisible="{Binding IsFixed}">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldOre}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Row="0" Grid.Column="2" Value="{Binding Ore}"
+                               Minimum="0" Maximum="100" Increment="0.5" FormatString="0.##"
+                               FontSize="12" Width="120" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="0" Grid.Column="4" Text="%" FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldIce}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Row="2" Grid.Column="2" Value="{Binding Ice}"
+                               Minimum="0" Maximum="100" Increment="0.5" FormatString="0.##"
+                               FontSize="12" Width="120" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="2" Grid.Column="4" Text="%" FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldMoonOre}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Row="4" Grid.Column="2" Value="{Binding MoonOre}"
+                               Minimum="0" Maximum="100" Increment="0.5" FormatString="0.##"
+                               FontSize="12" Width="120" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="4" Grid.Column="4" Text="%" FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="6" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldOther}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Row="6" Grid.Column="2" Value="{Binding Other}"
+                               Minimum="0" Maximum="100" Increment="0.5" FormatString="0.##"
+                               FontSize="12" Width="120" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="6" Grid.Column="4" Text="%" FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="8" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldGas}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Row="8" Grid.Column="2" Value="{Binding Gas}"
+                               Minimum="0" Maximum="100" Increment="0.5" FormatString="0.##"
+                               FontSize="12" Width="120" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="8" Grid.Column="4" Text="%" FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+              </Grid>
+
+              <Grid ColumnDefinitions="Auto,8,Auto" RowDefinitions="Auto,6,Auto,6,Auto" IsVisible="{Binding IsCharacter}">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldCharacter}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <ComboBox Grid.Row="0" Grid.Column="2" ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}"
+                          MinWidth="280" FontSize="12" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldFacility}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <ComboBox Grid.Row="2" Grid.Column="2" ItemsSource="{Binding Facilities}" SelectedItem="{Binding Facility}"
+                          MinWidth="280" FontSize="12" ToolTip.Tip="{x:Static loc:SettingsText.TipYieldFacility}" />
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldImplant}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <ComboBox Grid.Row="4" Grid.Column="2" ItemsSource="{Binding Implants}" SelectedItem="{Binding Implant}"
+                          MinWidth="280" FontSize="12" ToolTip.Tip="{x:Static loc:SettingsText.TipYieldImplant}" />
+              </Grid>
+
+              <TextBlock Text="{Binding Problem}" FontSize="11" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap"
+                         IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+              <!-- What the choice comes to, for checking against the game's own window. -->
+              <TextBlock Text="{x:Static loc:SettingsText.YieldLines}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" />
+              <ItemsControl ItemsSource="{Binding Lines}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:YieldLineVm">
+                    <Grid ColumnDefinitions="*,Auto" Width="260" Margin="0 1 24 1">
+                      <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                      <TextBlock Grid.Column="1" Text="{Binding PercentText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
             </StackPanel>
           </Border>
 
@@ -3137,16 +3228,26 @@
                      Text="{x:Static loc:SettingsText.ForWorkspacesYouCannotNote}" />
           <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
                      Text="{x:Static loc:SettingsText.AWebhookCannotThreadNote}" />
+          <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
+                     Text="{x:Static loc:SettingsText.SlackMentionNote}" />
 
           <DataGrid ItemsSource="{Binding SlackVm.Webhooks}" AutoGenerateColumns="False"
                     IsReadOnly="True" MaxHeight="150" HeadersVisibility="Column"
                     Background="Transparent">
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static loc:SettingsText.ColName}" Binding="{Binding Name}" Width="200" />
-              <DataGridTextColumn Header="URL"  Binding="{Binding Url}"  Width="*" />
+              <DataGridTextColumn Header="URL"  Binding="{Binding Link}"  Width="*" />
+              <DataGridTemplateColumn Header="{x:Static loc:SettingsText.ColMentionMe}" Width="170">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:WebhookRowVm">
+                    <TextBox Text="{Binding MentionId, UpdateSourceTrigger=LostFocus}" FontSize="11" VerticalContentAlignment="Center" MinHeight="0" Padding="4 1" Margin="2 1"
+                             Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
               <DataGridTemplateColumn Header="" Width="80">
                 <DataGridTemplateColumn.CellTemplate>
-                  <DataTemplate x:DataType="models:SlackWebhook">
+                  <DataTemplate x:DataType="vm:WebhookRowVm">
                     <!-- ⚠️ $parent[Window]. Settings is a Window, and the UserControl this asked
                          for does not exist above it, so the command resolved to null: the button
                          rendered disabled, and inconsistently so as the grid recycled its cells
@@ -3247,6 +3348,8 @@
                      Text="{x:Static loc:SettingsText.DiscordHowToNote}" />
           <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
                      Text="{x:Static loc:SettingsText.DiscordSecretNote}" />
+          <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
+                     Text="{x:Static loc:SettingsText.DiscordMentionNote}" />
 
           <!-- The link column shows the webhook's id and never its token: the full link is a
                credential, and this window turns up in screenshots. -->
@@ -3256,9 +3359,17 @@
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static loc:SettingsText.ColName}" Binding="{Binding Name}" Width="200" />
               <DataGridTextColumn Header="URL"  Binding="{Binding Link}"  Width="*" />
+              <DataGridTemplateColumn Header="{x:Static loc:SettingsText.ColMentionMe}" Width="170">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:WebhookRowVm">
+                    <TextBox Text="{Binding MentionId, UpdateSourceTrigger=LostFocus}" FontSize="11" VerticalContentAlignment="Center" MinHeight="0" Padding="4 1" Margin="2 1"
+                             Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
               <DataGridTemplateColumn Header="" Width="150">
                 <DataGridTemplateColumn.CellTemplate>
-                  <DataTemplate x:DataType="vm:DiscordWebhookRow">
+                  <DataTemplate x:DataType="vm:WebhookRowVm">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <Button Content="{x:Static loc:SettingsText.DiscordTest}" FontSize="10" Padding="6 1" Cursor="Hand"
                               Command="{Binding $parent[Window].((vm:SettingsViewModel)DataContext).DiscordVm.TestWebhookCommand}"
@@ -3331,6 +3442,97 @@
                       BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" />
           </Grid>
         </StackPanel>
+
+      </StackPanel>
+    </ScrollViewer>
+  </TabItem>
+
+  <!-- ── ntfy ───────────────────────────────────────────────────────────
+       Topics an alarm can be sent to. A topic is a secret, so the list leaves it out and Show
+       brings it up with its code. -->
+  <TabItem Header="{x:Static loc:SettingsText.TabNtfy}">
+    <ScrollViewer>
+      <StackPanel Spacing="8" Margin="24 16">
+
+        <TextBlock Text="{x:Static loc:SettingsText.NtfyIntegration}" Margin="0 0 0 8"
+                   FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+          <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
+                     Text="{x:Static loc:SettingsText.NtfyIntroNote}" />
+          <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
+                     Text="{x:Static loc:SettingsText.NtfySecretNote}" />
+          <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
+                     Text="{x:Static loc:SettingsText.NtfyServerNote}" />
+
+          <TextBlock Text="{x:Static loc:SettingsText.NtfyTopics}" FontSize="12" FontWeight="SemiBold" Margin="0 8 0 0" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <DataGrid ItemsSource="{Binding NtfyVm.Topics}" AutoGenerateColumns="False"
+                    IsReadOnly="True" MaxHeight="180" HeadersVisibility="Column" Background="Transparent">
+            <DataGrid.Columns>
+              <DataGridTextColumn x:DataType="vm:NtfyTopicRow" Header="{x:Static loc:SettingsText.ColName}" Binding="{Binding Name}" Width="200" />
+              <DataGridTextColumn x:DataType="vm:NtfyTopicRow" Header="{x:Static loc:SettingsText.NtfyServer}" Binding="{Binding Server}" Width="*" />
+              <DataGridTemplateColumn Header="" Width="Auto">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:NtfyTopicRow">
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="6 0">
+                      <Button Content="{x:Static loc:SettingsText.NtfyShow}" FontSize="10" Padding="6 1" Cursor="Hand"
+                              Command="{Binding $parent[Window].((vm:SettingsViewModel)DataContext).NtfyVm.ShowCommand}"
+                              CommandParameter="{Binding Id}"
+                              Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}"
+                              BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1" />
+                      <Button Content="{x:Static loc:SettingsText.DiscordTest}" FontSize="10" Padding="6 1" Cursor="Hand"
+                              Command="{Binding $parent[Window].((vm:SettingsViewModel)DataContext).NtfyVm.TestCommand}"
+                              CommandParameter="{Binding Id}"
+                              IsEnabled="{Binding !$parent[Window].((vm:SettingsViewModel)DataContext).NtfyVm.IsBusy}"
+                              Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}"
+                              BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1" />
+                      <Button Content="{x:Static loc:SettingsText.Remove}" FontSize="10" Padding="6 1" Cursor="Hand"
+                              Command="{Binding $parent[Window].((vm:SettingsViewModel)DataContext).NtfyVm.RemoveCommand}"
+                              CommandParameter="{Binding Id}"
+                              Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}"
+                              BorderBrush="{DynamicResource BadSurfaceBrush}" BorderThickness="1" />
+                    </StackPanel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+
+          <Grid ColumnDefinitions="200,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+            <TextBox Grid.Column="0" Text="{Binding NtfyVm.NewName}" PlaceholderText="{x:Static loc:SettingsText.HintName}" FontSize="12"
+                     Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
+            <TextBox Grid.Column="1" Text="{Binding NtfyVm.NewServer}" PlaceholderText="{x:Static loc:SettingsText.NtfyServer}" FontSize="12"
+                     Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
+            <TextBox Grid.Column="0" Text="{Binding NtfyVm.NewToken}" PlaceholderText="{x:Static loc:SettingsText.HintNtfyToken}" FontSize="12" Grid.Row="1" PasswordChar="●"
+                     Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
+            <TextBox Grid.Column="1" Text="{Binding NtfyVm.NewTopic}" PlaceholderText="{x:Static loc:SettingsText.HintNtfyTopic}" FontSize="12" Grid.Row="1"
+                     Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
+            <Button Grid.Column="2" Content="{x:Static loc:SettingsText.Add}" Command="{Binding NtfyVm.AddCommand}"
+                    Padding="14 5" FontSize="12"
+                    Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource GoodBrush}"
+                    BorderBrush="{DynamicResource GoodSurfaceBrush}" BorderThickness="1" />
+          </Grid>
+
+          <TextBlock Text="{Binding NtfyVm.Status}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                     TextWrapping="Wrap" IsVisible="{Binding NtfyVm.Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+          <!-- How a phone follows the topic just added, or the one asked for. -->
+          <Border IsVisible="{Binding NtfyVm.Shown, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+              <controls:QrView Code="{Binding NtfyVm.ShownCode}" Width="190" Height="190" VerticalAlignment="Top" />
+              <StackPanel Grid.Column="1" Spacing="6">
+                <TextBlock Text="{Binding NtfyVm.Shown.Name}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="{x:Static loc:SettingsText.NtfyServer}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                <SelectableTextBlock Text="{Binding NtfyVm.Shown.Server}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="{x:Static loc:SettingsText.NtfyTopicLabel}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <SelectableTextBlock Text="{Binding NtfyVm.Shown.Topic}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                  <views:CopyTextButton Text="{Binding NtfyVm.Shown.Topic}" />
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Text="{x:Static loc:SettingsText.NtfyFollowNote}" />
+                <Button Content="{x:Static loc:SettingsText.NtfyHide}" Command="{Binding NtfyVm.HideCommand}" FontSize="11" Padding="10 3" HorizontalAlignment="Left" />
+              </StackPanel>
+            </Grid>
+          </Border>
 
       </StackPanel>
     </ScrollViewer>
@@ -5013,6 +5215,28 @@
 
                 <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap"
                            Text="{x:Static loc:SettingsText.AppearanceNote}" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
+          <!-- The search box's keys. -->
+          <Border BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="4">
+            <StackPanel>
+              <Border Background="{DynamicResource SurfaceHeaderBrush}" CornerRadius="4 4 0 0" Padding="10 6">
+                <TextBlock Text="{x:Static loc:SettingsText.ShortcutHeader}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+              </Border>
+
+              <StackPanel Margin="12 10 12 12" Spacing="8">
+                <Grid ColumnDefinitions="Auto,220,Auto,Auto" ColumnSpacing="8">
+                  <TextBlock Text="{x:Static loc:SettingsText.ShortcutLabel}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                  <controls:ShortcutBox Grid.Column="1" x:Name="SearchShortcutBox" Text="{Binding ShortcutText, Mode=OneWay}" Keys="{Binding ShortcutPressed}"
+                                        PlaceholderText="{x:Static loc:SettingsText.ShortcutHint}" />
+                  <Button Grid.Column="2" Content="{Binding ShortcutDefaultText}" Command="{Binding ShortcutDefaultCommand}" IsVisible="{Binding !ShortcutIsDefault}" />
+                  <Button Grid.Column="3" Content="{x:Static loc:SettingsText.ShortcutOff}" Command="{Binding ShortcutOffCommand}" IsVisible="{Binding ShortcutIsOn}" />
+                </Grid>
+                <TextBlock Text="{Binding ShortcutError}" FontSize="11" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap"
+                           IsVisible="{Binding ShortcutError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Text="{x:Static loc:SettingsText.ShortcutNote}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
               </StackPanel>
             </StackPanel>
           </Border>

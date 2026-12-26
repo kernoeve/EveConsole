@@ -464,6 +464,398 @@
     <value>{0} skills (paused)</value>
     <comment>Skills tab, above a paused training queue, several skills queued. {0} is the number.</comment>
   </data>
+  <data name="SkillsCopied" xml:space="preserve">
+    <value>List copied</value>
+    <comment>Skill Plans tool and skills needed: message after a list of skills is copied.</comment>
+  </data>
+  <data name="ColPlanPosition" xml:space="preserve">
+    <value>#</value>
+    <comment>Skill Plans tool, column header: the place in the plan or the queue, from 1.</comment>
+  </data>
+  <data name="SkillsReady" xml:space="preserve">
+    <value>Can use it now</value>
+    <comment>Skills needed for an item or a fit, beside a character who can use it.</comment>
+  </data>
+  <data name="SkillsNeedOmega" xml:space="preserve">
+    <value>With Omega</value>
+    <comment>Skills needed for an item or a fit, beside a character trained for it who is an Alpha now.</comment>
+  </data>
+  <data name="SkillsNotRead" xml:space="preserve">
+    <value>Not read yet</value>
+    <comment>Skills needed for an item or a fit, beside a character whose skills have not been read from the game yet.</comment>
+  </data>
+  <data name="SkillsReadyLong" xml:space="preserve">
+    <value>{0} can use all of it now.</value>
+    <comment>Skills needed for an item or a fit. {0} a character.</comment>
+  </data>
+  <data name="SkillsNeedOmegaLong" xml:space="preserve">
+    <value>{0} has trained everything, but some of it doesn't count while they are an Alpha.</value>
+    <comment>Skills needed for an item or a fit. {0} a character.</comment>
+  </data>
+  <data name="SkillsNotReadLong" xml:space="preserve">
+    <value>The skills of {0} haven't been read from the game yet.</value>
+    <comment>Skills needed for an item or a fit. {0} a character.</comment>
+  </data>
+  <data name="SkillsToTrainOne" xml:space="preserve">
+    <value>{0} level to train, {1}</value>
+    <comment>Skills needed for an item or a fit. {0} how many levels, {1} how long they take together.</comment>
+  </data>
+  <data name="SkillsToTrainOther" xml:space="preserve">
+    <value>{0} levels to train, {1}</value>
+    <comment>Skills needed for an item or a fit. {0} how many levels, {1} how long they take together.</comment>
+  </data>
+  <data name="SkillLack" xml:space="preserve">
+    <value>{0}: needs {1}, has {2}</value>
+    <comment>One skill something needs. {0} the skill, {1} the level needed, {2} the level the character has.</comment>
+  </data>
+  <data name="SkillLackAlpha" xml:space="preserve">
+    <value>{0}: needs {1}. Trained, but only {2} counts as an Alpha</value>
+    <comment>One skill something needs. {0} the skill, {1} the level needed, {2} the level the character has. It is trained, but only {2} counts while they are an Alpha.</comment>
+  </data>
+  <data name="SkillsNeedNothing" xml:space="preserve">
+    <value>This needs no skills.</value>
+    <comment>Skills needed for an item or a fit.</comment>
+  </data>
+  <data name="SkillsWhoCan" xml:space="preserve">
+    <value>Who can use it</value>
+    <comment>Skills needed for an item or a fit, heading over the list of characters.</comment>
+  </data>
+  <data name="SkillsToTrain" xml:space="preserve">
+    <value>What to train</value>
+    <comment>Skills needed for an item or a fit, heading over the list of skills.</comment>
+  </data>
+  <data name="ColSkill" xml:space="preserve">
+    <value>Skill</value>
+    <comment>Column header: a skill.</comment>
+  </data>
+  <data name="ColSkillLevel" xml:space="preserve">
+    <value>Level</value>
+    <comment>Column header: a skill's level.</comment>
+  </data>
+  <data name="ColSkillPoints" xml:space="preserve">
+    <value>SP left</value>
+    <comment>Column header: skill points still to be trained.</comment>
+  </data>
+  <data name="ColTrainingTime" xml:space="preserve">
+    <value>Time</value>
+    <comment>Column header: how long a level takes to train.</comment>
+  </data>
+  <data name="SkillsCopyList" xml:space="preserve">
+    <value>Copy list</value>
+    <comment>Skills needed for an item or a fit, button: copies the list as text.</comment>
+  </data>
+  <data name="TipSkillsCopyList" xml:space="preserve">
+    <value>One skill and level on each line, by the English names</value>
+    <comment>Skills needed for an item or a fit, tooltip.</comment>
+  </data>
+  <data name="PlanNewChoice" xml:space="preserve">
+    <value>New plan</value>
+    <comment>Skills needed for an item or a fit, first choice of the list of skill plans to add them to.</comment>
+  </data>
+  <data name="SkillsAddToPlan" xml:space="preserve">
+    <value>Add to skill plan</value>
+    <comment>Skills needed for an item or a fit, button.</comment>
+  </data>
+  <data name="PlanAddedTo" xml:space="preserve">
+    <value>Added to {0}.</value>
+    <comment>Skills needed for an item or a fit. {0} a skill plan's name.</comment>
+  </data>
+  <data name="PlanChangedElsewhere" xml:space="preserve">
+    <value>This plan was changed or deleted on another PC. Your change wasn't saved: here is the plan as it is now.</value>
+    <comment>Skill Plans tool: a change could not be saved.</comment>
+  </data>
+  <data name="PlanNote" xml:space="preserve">
+    <value>What a character is to train, and when it would be done. The queue in the game stays as it is: nothing here can change it.</value>
+    <comment>Skill Plans tool, at the top.</comment>
+  </data>
+  <data name="PlanCharacter" xml:space="preserve">
+    <value>Character</value>
+    <comment>Skill Plans tool, label.</comment>
+  </data>
+  <data name="PlanLabel" xml:space="preserve">
+    <value>Plan</value>
+    <comment>Skill Plans tool, label of the list of plans.</comment>
+  </data>
+  <data name="PlanNew" xml:space="preserve">
+    <value>New…</value>
+    <comment>Skill Plans tool, button.</comment>
+  </data>
+  <data name="PlanRename" xml:space="preserve">
+    <value>Rename…</value>
+    <comment>Skill Plans tool, button.</comment>
+  </data>
+  <data name="PlanDelete" xml:space="preserve">
+    <value>Delete…</value>
+    <comment>Skill Plans tool, button.</comment>
+  </data>
+  <data name="TitleNewPlan" xml:space="preserve">
+    <value>New skill plan</value>
+    <comment>Skill Plans tool, title of a window.</comment>
+  </data>
+  <data name="TitleRenamePlan" xml:space="preserve">
+    <value>Rename skill plan</value>
+    <comment>Skill Plans tool, title of a window.</comment>
+  </data>
+  <data name="TitleDeletePlan" xml:space="preserve">
+    <value>Delete skill plan</value>
+    <comment>Skill Plans tool, title of a window.</comment>
+  </data>
+  <data name="ConfirmDeletePlan" xml:space="preserve">
+    <value>Delete the plan {0}? This can't be undone.</value>
+    <comment>Skill Plans tool. {0} a plan's name.</comment>
+  </data>
+  <data name="PlanName" xml:space="preserve">
+    <value>Name</value>
+    <comment>Skill Plans tool, label of the box for a plan's name.</comment>
+  </data>
+  <data name="PlanAddHint" xml:space="preserve">
+    <value>Skill, ship or item…</value>
+    <comment>Skill Plans tool, hint in a box.</comment>
+  </data>
+  <data name="PlanAdd" xml:space="preserve">
+    <value>Add</value>
+    <comment>Skill Plans tool, button.</comment>
+  </data>
+  <data name="TipPlanAdd" xml:space="preserve">
+    <value>Adds a skill up to this level, or all that an item needs. What those skills need themselves goes in before them.</value>
+    <comment>Skill Plans tool, tooltip.</comment>
+  </data>
+  <data name="PlanTargetSkill" xml:space="preserve">
+    <value>Skill</value>
+    <comment>Skill Plans tool, beside a name in a list: it is a skill.</comment>
+  </data>
+  <data name="PlanTargetItem" xml:space="preserve">
+    <value>Item</value>
+    <comment>Skill Plans tool, beside a name in a list: it is an item, for the skills it needs.</comment>
+  </data>
+  <data name="PlanPickTarget" xml:space="preserve">
+    <value>Pick a skill or an item from the list first.</value>
+    <comment>Skill Plans tool.</comment>
+  </data>
+  <data name="PlanNothingToAdd" xml:space="preserve">
+    <value>{0}: everything it needs is trained or in the plan.</value>
+    <comment>Skill Plans tool. {0} a skill or an item.</comment>
+  </data>
+  <data name="PlanLevelsAddedOne" xml:space="preserve">
+    <value>{0} level added.</value>
+    <comment>Skill Plans tool.</comment>
+  </data>
+  <data name="PlanLevelsAddedOther" xml:space="preserve">
+    <value>{0} levels added.</value>
+    <comment>Skill Plans tool.</comment>
+  </data>
+  <data name="PlanAlsoRemovedOne" xml:space="preserve">
+    <value>{0} level that needs it was removed too.</value>
+    <comment>Skill Plans tool, after a level was taken out. {0} how many others went with it.</comment>
+  </data>
+  <data name="PlanAlsoRemovedOther" xml:space="preserve">
+    <value>{0} levels that need it were removed too.</value>
+    <comment>Skill Plans tool, after a level was taken out. {0} how many others went with it.</comment>
+  </data>
+  <data name="PlanCannotMove" xml:space="preserve">
+    <value>It can't go further: a skill can't be trained before what it needs.</value>
+    <comment>Skill Plans tool.</comment>
+  </data>
+  <data name="PlanMerge" xml:space="preserve">
+    <value>Add this plan</value>
+    <comment>Skill Plans tool, button beside a list of the character's other plans.</comment>
+  </data>
+  <data name="TipPlanMerge" xml:space="preserve">
+    <value>Adds what the other plan has and this one doesn't. The other plan stays.</value>
+    <comment>Skill Plans tool, tooltip.</comment>
+  </data>
+  <data name="PlanMoveUp" xml:space="preserve">
+    <value>Earlier</value>
+    <comment>Skill Plans tool, button: one place earlier.</comment>
+  </data>
+  <data name="PlanMoveDown" xml:space="preserve">
+    <value>Later</value>
+    <comment>Skill Plans tool, button: one place later.</comment>
+  </data>
+  <data name="PlanMoveTop" xml:space="preserve">
+    <value>To the start</value>
+    <comment>Skill Plans tool, button: to the start of the plan.</comment>
+  </data>
+  <data name="PlanMoveEnd" xml:space="preserve">
+    <value>To the end</value>
+    <comment>Skill Plans tool, button: to the end of the plan.</comment>
+  </data>
+  <data name="PlanRemove" xml:space="preserve">
+    <value>Remove</value>
+    <comment>Skill Plans tool, button.</comment>
+  </data>
+  <data name="PlanHideTrained" xml:space="preserve">
+    <value>Hide trained</value>
+    <comment>Skill Plans tool, check box.</comment>
+  </data>
+  <data name="PlanAfterQueue" xml:space="preserve">
+    <value>Start after the queue in the game</value>
+    <comment>Skill Plans tool, check box.</comment>
+  </data>
+  <data name="TipPlanAfterQueue" xml:space="preserve">
+    <value>Counts the plan from the end of the queue in the game, with what is in the queue trained</value>
+    <comment>Skill Plans tool, tooltip.</comment>
+  </data>
+  <data name="PlanStateTrained" xml:space="preserve">
+    <value>Trained</value>
+    <comment>Skill Plans tool, state of a level.</comment>
+  </data>
+  <data name="PlanStateLimited" xml:space="preserve">
+    <value>Trained, inactive</value>
+    <comment>Skill Plans tool, state of a level: trained, but it does not count for an Alpha.</comment>
+  </data>
+  <data name="TipPlanStateLimited" xml:space="preserve">
+    <value>Trained, but it doesn't count while the character is an Alpha</value>
+    <comment>Skill Plans tool, tooltip.</comment>
+  </data>
+  <data name="PlanStateTraining" xml:space="preserve">
+    <value>In training</value>
+    <comment>Skill Plans tool, state of a level.</comment>
+  </data>
+  <data name="PlanStateQueued" xml:space="preserve">
+    <value>In the queue</value>
+    <comment>Skill Plans tool, state of a level: in the queue in the game.</comment>
+  </data>
+  <data name="PlanSummary" xml:space="preserve">
+    <value>{0} of {1} levels trained. {2} left, done {3:g}</value>
+    <comment>Skill Plans tool, totals. {0} levels trained, {1} levels in the plan, {2} how long the rest takes, {3} when it is done.</comment>
+  </data>
+  <data name="PlanSummaryNoTime" xml:space="preserve">
+    <value>{0} of {1} levels trained. How long the rest takes isn't known: the attributes haven't been read from the game yet.</value>
+    <comment>Skill Plans tool, totals. {0} levels trained, {1} levels in the plan. The attributes are not known, so neither is the time.</comment>
+  </data>
+  <data name="PlanAllTrained" xml:space="preserve">
+    <value>Everything in this plan is trained.</value>
+    <comment>Skill Plans tool, totals.</comment>
+  </data>
+  <data name="PlanAllInQueue" xml:space="preserve">
+    <value>Everything left in this plan is in the queue in the game.</value>
+    <comment>Skill Plans tool, totals.</comment>
+  </data>
+  <data name="PlanNoCharacters" xml:space="preserve">
+    <value>Add a character first.</value>
+    <comment>Skill Plans tool.</comment>
+  </data>
+  <data name="PlanEmptyHint" xml:space="preserve">
+    <value>No plans for this character yet. Make one with New, or from a fit in Fitting or an item in the Item Browser.</value>
+    <comment>Skill Plans tool: the character has no plan yet.</comment>
+  </data>
+  <data name="PlanTab" xml:space="preserve">
+    <value>Plan</value>
+    <comment>Skill Plans tool, tab.</comment>
+  </data>
+  <data name="PlanTabQueue" xml:space="preserve">
+    <value>Queue in the game</value>
+    <comment>Skill Plans tool, tab.</comment>
+  </data>
+  <data name="PlanTabRemap" xml:space="preserve">
+    <value>Remap and implants</value>
+    <comment>Skill Plans tool, tab.</comment>
+  </data>
+  <data name="PlanQueueEnds" xml:space="preserve">
+    <value>{0} in the queue, ending {1:g}</value>
+    <comment>Skill Plans tool, over the queue in the game. {0} how many levels, {1} when it ends.</comment>
+  </data>
+  <data name="ColPlanInPlan" xml:space="preserve">
+    <value>In plan</value>
+    <comment>Skill Plans tool, column header: the queue entry is in the plan.</comment>
+  </data>
+  <data name="ColPlanDone" xml:space="preserve">
+    <value>Done</value>
+    <comment>Skill Plans tool, column header: when a level is done.</comment>
+  </data>
+  <data name="ColPlanState" xml:space="preserve">
+    <value>State</value>
+    <comment>Skill Plans tool, column header.</comment>
+  </data>
+  <data name="ColPlanGroup" xml:space="preserve">
+    <value>Group</value>
+    <comment>Skill Plans tool, column header: a skill's group.</comment>
+  </data>
+  <data name="ColPlanAttributes" xml:space="preserve">
+    <value>Trained with</value>
+    <comment>Skill Plans tool, column header: the two attributes a skill is trained with.</comment>
+  </data>
+  <data name="ColPlanAttribute" xml:space="preserve">
+    <value>Attribute</value>
+    <comment>Skill Plans tool, column header: an attribute.</comment>
+  </data>
+  <data name="ColPlanOwn" xml:space="preserve">
+    <value>Now</value>
+    <comment>Skill Plans tool, column header: an attribute's points without implants.</comment>
+  </data>
+  <data name="ColPlanImplants" xml:space="preserve">
+    <value>Implants</value>
+    <comment>Skill Plans tool, column header: what implants add to an attribute.</comment>
+  </data>
+  <data name="ColPlanBest" xml:space="preserve">
+    <value>Best</value>
+    <comment>Skill Plans tool, column header: an attribute's points after the best remap for the plan.</comment>
+  </data>
+  <data name="PlanRemapSaves" xml:space="preserve">
+    <value>With the best remap the plan takes {0}, which is {1} less.</value>
+    <comment>Skill Plans tool. {0} how long the plan takes after the best remap, {1} how much less that is.</comment>
+  </data>
+  <data name="PlanRemapNoGain" xml:space="preserve">
+    <value>The attributes are already the best for this plan.</value>
+    <comment>Skill Plans tool.</comment>
+  </data>
+  <data name="PlanRemapNothingLeft" xml:space="preserve">
+    <value>Nothing in the plan is left to train.</value>
+    <comment>Skill Plans tool.</comment>
+  </data>
+  <data name="PlanImplantSet" xml:space="preserve">
+    <value>+{0} in all five</value>
+    <comment>Skill Plans tool: five implants, one for each attribute. {0} what each adds.</comment>
+  </data>
+  <data name="PlanImplantsHeading" xml:space="preserve">
+    <value>With a set of attribute implants</value>
+    <comment>Skill Plans tool, heading.</comment>
+  </data>
+  <data name="ColPlanTakes" xml:space="preserve">
+    <value>Plan takes</value>
+    <comment>Skill Plans tool, column header: how long the plan takes.</comment>
+  </data>
+  <data name="ColPlanSaved" xml:space="preserve">
+    <value>Saved</value>
+    <comment>Skill Plans tool, column header: how much less that is than now.</comment>
+  </data>
+  <data name="ColPlanWithRemap" xml:space="preserve">
+    <value>And best remap</value>
+    <comment>Skill Plans tool, column header: how long the plan takes with the implants and after the best remap.</comment>
+  </data>
+  <data name="CloneLabel" xml:space="preserve">
+    <value>Clone</value>
+    <comment>Skill Plans tool, label of a list: Alpha or Omega.</comment>
+  </data>
+  <data name="CloneAutomatic" xml:space="preserve">
+    <value>Automatic</value>
+    <comment>Skill Plans tool, a choice: the app finds out itself.</comment>
+  </data>
+  <data name="CloneOmega" xml:space="preserve">
+    <value>Omega</value>
+    <comment>Skill Plans tool, a choice: the clone state with a subscription, named as in the game.</comment>
+  </data>
+  <data name="CloneAlpha" xml:space="preserve">
+    <value>Alpha</value>
+    <comment>Skill Plans tool, a choice: the clone state without a subscription, named as in the game.</comment>
+  </data>
+  <data name="CloneFoundOmega" xml:space="preserve">
+    <value>Omega, by the training speed</value>
+    <comment>Skill Plans tool, beside "Automatic".</comment>
+  </data>
+  <data name="CloneFoundAlpha" xml:space="preserve">
+    <value>Alpha, by the skills or the training speed</value>
+    <comment>Skill Plans tool, beside "Automatic".</comment>
+  </data>
+  <data name="CloneFoundNone" xml:space="preserve">
+    <value>Can't tell while nothing trains; counted as Omega</value>
+    <comment>Skill Plans tool, beside "Automatic".</comment>
+  </data>
+  <data name="TipClone" xml:space="preserve">
+    <value>An Alpha trains at half speed. An Alpha also can't train every skill, or every one to V: the game's data doesn't say which, so the plan doesn't either.</value>
+    <comment>Skill Plans tool, tooltip.</comment>
+  </data>
   <data name="DurationSeparator" xml:space="preserve">
     <value>, </value>
     <comment>Between the parts of a duration: "4 days, 2 hours, 3 minutes". A comma and a space in English; keep whatever spacing your language uses.</comment>

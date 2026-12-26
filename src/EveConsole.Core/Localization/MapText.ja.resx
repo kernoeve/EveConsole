@@ -1464,6 +1464,45 @@
   <data name="RouteNone" xml:space="preserve">
     <value>1ジャンプあたり{0:N2} ly以内のルートはありません。ジャンプ距離の長い船体か、より高いジャンプドライブキャリブレーションが必要です。</value>
   </data>
+  <data name="JumpPilotLabel" xml:space="preserve">
+    <value>パイロット</value>
+  </data>
+  <data name="JumpNoPilot" xml:space="preserve">
+    <value>パイロットなし</value>
+  </data>
+  <data name="TipJumpPilot" xml:space="preserve">
+    <value>時間はこのパイロットのジャンプ疲労から計算され、2つのスキルが下に入力されます。スキルは変更できます。</value>
+  </data>
+  <data name="StatusLoadPilotsFailed" xml:space="preserve">
+    <value>キャラクターを読み込めませんでした：{0}</value>
+  </data>
+  <data name="JumpTimes" xml:space="preserve">
+    <value>待ち時間 {0} · {1} 出発、{2} 到着（EVE時間） · 到着時の疲労 {3}、{4} に解消</value>
+  </data>
+  <data name="JumpStartNobody" xml:space="preserve">
+    <value>疲労なしから計算しています。パイロットを選ぶと、その疲労から計算します。</value>
+  </data>
+  <data name="JumpStartUnknown" xml:space="preserve">
+    <value>{0}のジャンプ疲労はまだ取得されていないため、疲労なしから計算しています。</value>
+  </data>
+  <data name="JumpStartFrom" xml:space="preserve">
+    <value>{0}から計算：疲労 {1}、ジャンプ可能まで {2}、{3} に取得。それ以降のジャンプは含まれません。</value>
+  </data>
+  <data name="TipJumpTimes" xml:space="preserve">
+    <value>各ジャンプはドライブが使えるようになり次第行うものとします。長いジャンプや疲労が残った状態でのジャンプは待ち時間を延ばします。一部の船体は距離の一部だけが計算されます。</value>
+  </data>
+  <data name="ColWaitFirst" xml:space="preserve">
+    <value>ジャンプ前の待ち</value>
+  </data>
+  <data name="ColFatigueAfter" xml:space="preserve">
+    <value>ジャンプ後の疲労</value>
+  </data>
+  <data name="JumpStopAvoided" xml:space="preserve">
+    <value>⚠ 回避リストに入っています</value>
+  </data>
+  <data name="RouteNoneAvoided" xml:space="preserve">
+    <value>1回のジャンプ {0:N2} ly 以内で、回避リストを避けられるルートはありません。</value>
+  </data>
   <data name="IndexShortManufacturing" xml:space="preserve">
     <value>製造</value>
   </data>
@@ -1845,7 +1884,7 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
     <value>キャラクターの現在地から出発</value>
   </data>
   <data name="TipRouteSwap" xml:space="preserve">
-    <value>出発と到着を入れ替える</value>
+    <value>ルートを逆にする</value>
   </data>
   <data name="RoutePreferenceLabel" xml:space="preserve">
     <value>優先</value>
@@ -1893,7 +1932,7 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
     <value>回避するシステム: {0}</value>
   </data>
   <data name="HintAvoidAdd" xml:space="preserve">
-    <value>回避するシステムを追加</value>
+    <value>システム、コンステレーション、リージョンを追加</value>
   </data>
   <data name="TipAvoidRemove" xml:space="preserve">
     <value>回避リストから外す</value>
@@ -1909,6 +1948,150 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   </data>
   <data name="RouteRulesNote" xml:space="preserve">
     <value>主力艦はジャンプブリッジを使えません(ロークアル、輸送艦、ジャンプ輸送艦を除く)。ゲームのオートパイロットには各ブリッジがウェイポイントとして渡され、その間のスターゲートはオートパイロットが選びます。</value>
+  </data>
+  <data name="RouteStopsLabel" xml:space="preserve">
+    <value>経由地</value>
+  </data>
+  <data name="HintRouteStop" xml:space="preserve">
+    <value>経由地を追加</value>
+  </data>
+  <data name="RoutePaste" xml:space="preserve">
+    <value>貼り付け</value>
+  </data>
+  <data name="TipRoutePaste" xml:space="preserve">
+    <value>クリップボードにあるシステム名を追加します。1行に1つ、またはカンマ区切り</value>
+  </data>
+  <data name="RouteNothingToPaste" xml:space="preserve">
+    <value>クリップボードにシステム名がありません。</value>
+  </data>
+  <data name="RoutePasteUnknown" xml:space="preserve">
+    <value>追加した経由地: {0}。システムではない名前: {1}</value>
+  </data>
+  <data name="RouteTooManyStops" xml:space="preserve">
+    <value>ルートに入れられるのは、出発と到着を含めて最大{0}か所です。</value>
+  </data>
+  <data name="TipRouteStopUp" xml:space="preserve">
+    <value>前へ</value>
+  </data>
+  <data name="TipRouteStopDown" xml:space="preserve">
+    <value>後へ</value>
+  </data>
+  <data name="TipRouteStopRemove" xml:space="preserve">
+    <value>この経由地をルートから外す</value>
+  </data>
+  <data name="RouteAddStop" xml:space="preserve">
+    <value>{0}をルートの経由地に追加</value>
+  </data>
+  <data name="RouteReturnToStart" xml:space="preserve">
+    <value>出発地に戻る</value>
+  </data>
+  <data name="RouteKeepLast" xml:space="preserve">
+    <value>最後の行き先は最後のままにする</value>
+  </data>
+  <data name="RouteBestOrder" xml:space="preserve">
+    <value>最適な順番</value>
+  </data>
+  <data name="TipRouteBestOrder" xml:space="preserve">
+    <value>選んだ条件でジャンプ数が最も少なくなる順番に経由地を並べます。出発地は最初のままです。</value>
+  </data>
+  <data name="RouteOrderBest" xml:space="preserve">
+    <value>経由地を最適な順番に並べました。</value>
+  </data>
+  <data name="RouteOrderAlready" xml:space="preserve">
+    <value>経由地はすでに最適な順番です。</value>
+  </data>
+  <data name="RouteOrderGood" xml:space="preserve">
+    <value>良い順番ですが、最良とは限りません。並べる経由地が{0}か所を超えると、すべての順番は比べられません。</value>
+  </data>
+  <data name="RouteOrderNeedsStops" xml:space="preserve">
+    <value>先に並べる経由地を追加してください。</value>
+  </data>
+  <data name="RouteLegJumps" xml:space="preserve">
+    <value>{0}. {1} → {2}: {3}</value>
+  </data>
+  <data name="RouteLegNotFound" xml:space="preserve">
+    <value>{0}から{1}へのルートがありません。許可した手段ではつながっていないか、回避リストがすべての道をふさいでいます。</value>
+  </data>
+  <data name="RouteThroughAvoided" xml:space="preserve">
+    <value>⚠ 経由地の1つが、回避するコンステレーションまたはリージョンの中にあります。途中で通る回避システム: {0}(できるだけ少なくしています)。</value>
+  </data>
+  <data name="RouteSameWay" xml:space="preserve">
+    <value>最短のルートが、より安全なルートでもあります。</value>
+  </data>
+  <data name="RouteOptionDanger" xml:space="preserve">
+    <value>敵対者がいるシステム: {0} · 過去1時間の撃墜: {1}</value>
+  </data>
+  <data name="RouteOptionUsed" xml:space="preserve">
+    <value>表示中</value>
+  </data>
+  <data name="TipRouteOption" xml:space="preserve">
+    <value>このルートを使う</value>
+  </data>
+  <data name="TipRouteIsStop" xml:space="preserve">
+    <value>経由地</value>
+  </data>
+  <data name="RouteStopsNote" xml:space="preserve">
+    <value>経由地もすべて、この順番でウェイポイントに設定されます。ゲーム側の最適化ボタンを使うと順番が変わります。</value>
+  </data>
+  <data name="AvoidConstellation" xml:space="preserve">
+    <value>コンステレーション</value>
+  </data>
+  <data name="AvoidAllowed" xml:space="preserve">
+    <value>例外として通行可</value>
+  </data>
+  <data name="AvoidAddConstellation" xml:space="preserve">
+    <value>コンステレーション「{0}」を回避リストに追加</value>
+  </data>
+  <data name="AvoidRemoveConstellation" xml:space="preserve">
+    <value>コンステレーション「{0}」を回避リストから削除</value>
+  </data>
+  <data name="AvoidAddRegion" xml:space="preserve">
+    <value>リージョン「{0}」を回避リストに追加</value>
+  </data>
+  <data name="AvoidRemoveRegion" xml:space="preserve">
+    <value>リージョン「{0}」を回避リストから削除</value>
+  </data>
+  <data name="SavedRouteLabel" xml:space="preserve">
+    <value>保存したルート</value>
+  </data>
+  <data name="SavedRouteNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="SavedRouteUpdate" xml:space="preserve">
+    <value>変更を保存</value>
+  </data>
+  <data name="SavedRouteMenu" xml:space="preserve">
+    <value>保存…</value>
+  </data>
+  <data name="SavedRouteNameHint" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="SavedRouteSaveNew" xml:space="preserve">
+    <value>新規保存</value>
+  </data>
+  <data name="SavedRouteRename" xml:space="preserve">
+    <value>名前を変更</value>
+  </data>
+  <data name="SavedRouteDelete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="TitleDeleteSavedRoute" xml:space="preserve">
+    <value>保存したルートの削除</value>
+  </data>
+  <data name="ConfirmDeleteSavedRoute" xml:space="preserve">
+    <value>保存したルート「{0}」を削除しますか?</value>
+  </data>
+  <data name="SavedRouteNothing" xml:space="preserve">
+    <value>保存するルートがありません。先にルートを計画してください。</value>
+  </data>
+  <data name="SavedRouteNoName" xml:space="preserve">
+    <value>先に名前を入力してください。</value>
+  </data>
+  <data name="SavedRouteNameTaken" xml:space="preserve">
+    <value>「{0}」という名前のルートは既にあります。</value>
+  </data>
+  <data name="SavedRouteLonger" xml:space="preserve">
+    <value>保存したときより長くなっています。保存時{0}ジャンプ、現在{1}ジャンプ。</value>
   </data>
   <data name="RouteShowOnMap" xml:space="preserve">
     <value>マップに表示</value>
@@ -2005,6 +2188,33 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   </data>
   <data name="RouteNobodyOnline" xml:space="preserve">
     <value>ログイン中のキャラクターがいません。ゲームはログイン中のキャラクターにしか目的地を設定できません。</value>
+  </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>経由地点を追加</value>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0}（ログイン中のキャラクターなし）</value>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>複数選択…</value>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>キャラクターを選択</value>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>送信</value>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>目的地{0}を設定しました：{1}</value>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>経由地点{0}を追加しました：{1}</value>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>{0}には設定できませんでした：{1}</value>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>権限がありません。このキャラクターでもう一度サインインしてください。</value>
   </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>こことマップ上のルートを消去</value>
@@ -2134,6 +2344,237 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   </data>
   <data name="LegendCampaigns" xml:space="preserve">
     <value>ソブリンティ戦(⚔)。開始後は赤い輪。カーソルを合わせると対象、防衛側、開始時刻、スコアを表示。</value>
+  </data>
+  <data name="SkyhooksToggle" xml:space="preserve">
+    <value>スカイフック</value>
+  </data>
+  <data name="TipSkyhooksToggle" xml:space="preserve">
+    <value>襲撃できるスカイフックを表示します。塗りつぶしの ↧ は現在襲撃可能、枠だけのものは間もなく可能になります。ゲームのリストには所有者も、奪えるものが残っているかも含まれません。</value>
+  </data>
+  <data name="LegendSkyhooks" xml:space="preserve">
+    <value>襲撃できるスカイフック（↧）：襲撃可能な間は塗りつぶし、間もなく可能になるものは枠だけ、複数ある場合は数字付き。カーソルを合わせると惑星と時刻を表示します。</value>
+  </data>
+  <data name="SkyhookTitle" xml:space="preserve">
+    <value>{0} の襲撃できるスカイフック</value>
+  </data>
+  <data name="SysWormholeLabel" xml:space="preserve">
+    <value>ワームホールクラス</value>
+  </data>
+  <data name="WormholeShattered" xml:space="preserve">
+    <value>{0}、シャッタード</value>
+  </data>
+  <data name="WormholeThera" xml:space="preserve">
+    <value>{0}、テーラ</value>
+  </data>
+  <data name="WormholeDrifter" xml:space="preserve">
+    <value>{0}、ドリフターの星系</value>
+  </data>
+  <data name="WormholeClassUnknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="SysEffectLabel" xml:space="preserve">
+    <value>効果</value>
+  </data>
+  <data name="EffectNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="EffectNotRead" xml:space="preserve">
+    <value>不明：設定で静的データをもう一度インポートしてください</value>
+  </data>
+  <data name="EffectPulsar" xml:space="preserve">
+    <value>パルサー</value>
+  </data>
+  <data name="EffectMagnetar" xml:space="preserve">
+    <value>帯磁星</value>
+  </data>
+  <data name="EffectRedGiant" xml:space="preserve">
+    <value>赤色巨星</value>
+  </data>
+  <data name="EffectBlackHole" xml:space="preserve">
+    <value>ブラックホール</value>
+  </data>
+  <data name="EffectCataclysmic" xml:space="preserve">
+    <value>激変星</value>
+  </data>
+  <data name="EffectWolfRayet" xml:space="preserve">
+    <value>ウルフ・ライエ</value>
+  </data>
+  <data name="EffectLine" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="EffectShieldHp" xml:space="preserve">
+    <value>シールドHP</value>
+  </data>
+  <data name="EffectArmorHp" xml:space="preserve">
+    <value>アーマーHP</value>
+  </data>
+  <data name="EffectShieldResist" xml:space="preserve">
+    <value>シールドレジスタンス</value>
+  </data>
+  <data name="EffectArmorResist" xml:space="preserve">
+    <value>アーマーレジスタンス</value>
+  </data>
+  <data name="EffectSignature" xml:space="preserve">
+    <value>シグネチャ半径</value>
+  </data>
+  <data name="EffectCapRecharge" xml:space="preserve">
+    <value>キャパシタ回復時間</value>
+  </data>
+  <data name="EffectCapacitor" xml:space="preserve">
+    <value>キャパシタ容量</value>
+  </data>
+  <data name="EffectNeut" xml:space="preserve">
+    <value>エネルギーニュートラライザーとノスフェラトゥの強度</value>
+  </data>
+  <data name="EffectInertia" xml:space="preserve">
+    <value>慣性</value>
+  </data>
+  <data name="EffectTargeting" xml:space="preserve">
+    <value>ターゲット範囲</value>
+  </data>
+  <data name="EffectMissileVelocity" xml:space="preserve">
+    <value>ミサイル速度</value>
+  </data>
+  <data name="EffectShipVelocity" xml:space="preserve">
+    <value>艦船速度</value>
+  </data>
+  <data name="EffectExplosionVelocity" xml:space="preserve">
+    <value>ミサイル爆発速度</value>
+  </data>
+  <data name="EffectExplosionRadius" xml:space="preserve">
+    <value>ミサイル爆発半径</value>
+  </data>
+  <data name="EffectWeb" xml:space="preserve">
+    <value>ステイシスウェビファイヤーの強度</value>
+  </data>
+  <data name="EffectLocalArmorRep" xml:space="preserve">
+    <value>アーマーリペア量</value>
+  </data>
+  <data name="EffectLocalShieldRep" xml:space="preserve">
+    <value>シールドブースト量</value>
+  </data>
+  <data name="EffectRemoteShieldRep" xml:space="preserve">
+    <value>リモートシールドブースト量</value>
+  </data>
+  <data name="EffectRemoteArmorRep" xml:space="preserve">
+    <value>リモートアーマーリペア量</value>
+  </data>
+  <data name="EffectRemoteCap" xml:space="preserve">
+    <value>リモートキャパシタトランスミッター転送量</value>
+  </data>
+  <data name="EffectTracking" xml:space="preserve">
+    <value>タレット追跡速度</value>
+  </data>
+  <data name="EffectDamage" xml:space="preserve">
+    <value>ダメージ</value>
+  </data>
+  <data name="EffectPainter" xml:space="preserve">
+    <value>ターゲットペインターの強度</value>
+  </data>
+  <data name="EffectHeatDamage" xml:space="preserve">
+    <value>モジュールの過熱ダメージ</value>
+  </data>
+  <data name="EffectOverload" xml:space="preserve">
+    <value>過熱ボーナス</value>
+  </data>
+  <data name="EffectSmartbombRange" xml:space="preserve">
+    <value>スマートボムの範囲</value>
+  </data>
+  <data name="EffectSmartbombDamage" xml:space="preserve">
+    <value>スマートボムのダメージ</value>
+  </data>
+  <data name="EffectSmallWeapons" xml:space="preserve">
+    <value>小型兵器のダメージ</value>
+  </data>
+  <data name="TabSignatures" xml:space="preserve">
+    <value>シグネチャ</value>
+  </data>
+  <data name="SigPaste" xml:space="preserve">
+    <value>スキャンを貼り付け</value>
+  </data>
+  <data name="TipSigPaste" xml:space="preserve">
+    <value>ゲームのプローブスキャナーウィンドウで結果を1つクリックし、Ctrl+A、Ctrl+C を押してから、このボタンかここで Ctrl+V を押します。ゲームの言語は問いません。</value>
+  </data>
+  <data name="SigClear" xml:space="preserve">
+    <value>消滅・古いものを削除</value>
+  </data>
+  <data name="SigNone" xml:space="preserve">
+    <value>この星系のシグネチャは保存されていません。ゲームのプローブスキャナーウィンドウからリストをコピーして、ここに貼り付けてください。</value>
+  </data>
+  <data name="SigSummary" xml:space="preserve">
+    <value>最後の貼り付け時点で {0} 件、{1} EVE時間</value>
+  </data>
+  <data name="SigPasted" xml:space="preserve">
+    <value>新規 {0}、継続 {1}、消滅 {2}</value>
+  </data>
+  <data name="SigNothing" xml:space="preserve">
+    <value>プローブスキャナーからコピーされたものがありません。リストは変わっていません。</value>
+  </data>
+  <data name="SigColId" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="SigColGroup" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="SigColName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="SigColState" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="SigColFirst" xml:space="preserve">
+    <value>初回確認</value>
+  </data>
+  <data name="SigColLast" xml:space="preserve">
+    <value>最終確認</value>
+  </data>
+  <data name="SigColType" xml:space="preserve">
+    <value>ワームホールの種類</value>
+  </data>
+  <data name="SigColLeads" xml:space="preserve">
+    <value>行き先</value>
+  </data>
+  <data name="SigNew" xml:space="preserve">
+    <value>新規</value>
+  </data>
+  <data name="SigListed" xml:space="preserve">
+    <value>継続</value>
+  </data>
+  <data name="SigGone" xml:space="preserve">
+    <value>{0} から消滅</value>
+  </data>
+  <data name="SigOld" xml:space="preserve">
+    <value>ダウンタイム前</value>
+  </data>
+  <data name="TipSigGone" xml:space="preserve">
+    <value>最後の貼り付けに含まれていませんでした。リストの一部だけをコピーした場合は、まだ残っているかもしれません。</value>
+  </data>
+  <data name="TipSigOld" xml:space="preserve">
+    <value>ダウンタイム（EVE時間 11:00）で全シグネチャのIDが変わるため、これはもう見分けられません。サイト自体は残っているかもしれません。</value>
+  </data>
+  <data name="SkyhookOpen" xml:space="preserve">
+    <value>{0}：襲撃可能、残り {1}（EVE {2:HH:mm} まで）</value>
+  </data>
+  <data name="SkyhookSoon" xml:space="preserve">
+    <value>{0}：{1} 後に襲撃可能（EVE {2:HH:mm}～{3:HH:mm}）</value>
+  </data>
+  <data name="SkyhookPlanetId" xml:space="preserve">
+    <value>惑星 {0}</value>
+  </data>
+  <data name="SkyhookMore" xml:space="preserve">
+    <value>ほか {0} 基</value>
+  </data>
+  <data name="SkyhookSummary" xml:space="preserve">
+    <value>襲撃可能 {0} 基、間もなく {1} 基。EVE {2:HH:mm} に取得。</value>
+  </data>
+  <data name="SkyhookStale" xml:space="preserve">
+    <value>現在スカイフックのリストを取得できません。表示は {0} 前のもので、その後に追加されたものは含まれません。</value>
+  </data>
+  <data name="SkyhookUnread" xml:space="preserve">
+    <value>現在スカイフックのリストを取得できないため、何も表示されていません。</value>
+  </data>
+  <data name="SysSkyhooksLabel" xml:space="preserve">
+    <value>襲撃できるスカイフック</value>
   </data>
   <data name="CampaignsTab" xml:space="preserve">
     <value>ソブリンティ戦</value>

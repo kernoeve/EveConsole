@@ -1464,6 +1464,45 @@
   <data name="RouteNone" xml:space="preserve">
     <value>在每跳 {0:N2} 光年的范围内找不到路线。需要跳跃距离更远的船体，或更高的跳跃引擎校准技能等级。</value>
   </data>
+  <data name="JumpPilotLabel" xml:space="preserve">
+    <value>飞行员</value>
+  </data>
+  <data name="JumpNoPilot" xml:space="preserve">
+    <value>不选飞行员</value>
+  </data>
+  <data name="TipJumpPilot" xml:space="preserve">
+    <value>时间从该飞行员的跳跃疲劳算起，下方会填入其两项技能。技能仍可更改。</value>
+  </data>
+  <data name="StatusLoadPilotsFailed" xml:space="preserve">
+    <value>无法加载您的角色：{0}</value>
+  </data>
+  <data name="JumpTimes" xml:space="preserve">
+    <value>等待 {0} · {1} 出发，{2} 到达（EVE 时间） · 到达时疲劳 {3}，{4} 消除</value>
+  </data>
+  <data name="JumpStartNobody" xml:space="preserve">
+    <value>从无疲劳算起。选择飞行员可从其疲劳算起。</value>
+  </data>
+  <data name="JumpStartUnknown" xml:space="preserve">
+    <value>尚未读取 {0} 的跳跃疲劳，因此从零算起。</value>
+  </data>
+  <data name="JumpStartFrom" xml:space="preserve">
+    <value>从 {0} 算起：疲劳 {1}，{2} 后可跳跃，读取于 {3}。此后的跳跃未计入。</value>
+  </data>
+  <data name="TipJumpTimes" xml:space="preserve">
+    <value>假定跳跃引擎一就绪就跳跃。距离越远、疲劳越高，等待越久。部分船体只计算一部分距离。</value>
+  </data>
+  <data name="ColWaitFirst" xml:space="preserve">
+    <value>跳前等待</value>
+  </data>
+  <data name="ColFatigueAfter" xml:space="preserve">
+    <value>跳后疲劳</value>
+  </data>
+  <data name="JumpStopAvoided" xml:space="preserve">
+    <value>⚠ 在您的回避列表中</value>
+  </data>
+  <data name="RouteNoneAvoided" xml:space="preserve">
+    <value>没有每跳 {0:N2} 光年以内且避开回避列表的路线。</value>
+  </data>
   <data name="IndexShortManufacturing" xml:space="preserve">
     <value>制造</value>
   </data>
@@ -1845,7 +1884,7 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
     <value>从角色当前所在位置出发</value>
   </data>
   <data name="TipRouteSwap" xml:space="preserve">
-    <value>交换起点和终点</value>
+    <value>反转路线</value>
   </data>
   <data name="RoutePreferenceLabel" xml:space="preserve">
     <value>偏好</value>
@@ -1893,7 +1932,7 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
     <value>回避星系：{0}</value>
   </data>
   <data name="HintAvoidAdd" xml:space="preserve">
-    <value>添加要回避的星系</value>
+    <value>添加星系、星座或星域</value>
   </data>
   <data name="TipAvoidRemove" xml:space="preserve">
     <value>从回避列表移除</value>
@@ -1909,6 +1948,150 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   </data>
   <data name="RouteRulesNote" xml:space="preserve">
     <value>旗舰不能使用跳桥，长须鲸、货舰和跳货除外。游戏自动导航会把每座跳桥设为路径点，其间的星门由它自行选择。</value>
+  </data>
+  <data name="RouteStopsLabel" xml:space="preserve">
+    <value>途经点</value>
+  </data>
+  <data name="HintRouteStop" xml:space="preserve">
+    <value>添加途经点</value>
+  </data>
+  <data name="RoutePaste" xml:space="preserve">
+    <value>粘贴</value>
+  </data>
+  <data name="TipRoutePaste" xml:space="preserve">
+    <value>添加剪贴板中的星系，每行一个或用逗号分隔</value>
+  </data>
+  <data name="RouteNothingToPaste" xml:space="preserve">
+    <value>剪贴板中没有星系名称。</value>
+  </data>
+  <data name="RoutePasteUnknown" xml:space="preserve">
+    <value>已添加途经点：{0}。不是星系的名称：{1}</value>
+  </data>
+  <data name="RouteTooManyStops" xml:space="preserve">
+    <value>一条路线最多 {0} 个地点，包括起点和终点。</value>
+  </data>
+  <data name="TipRouteStopUp" xml:space="preserve">
+    <value>提前</value>
+  </data>
+  <data name="TipRouteStopDown" xml:space="preserve">
+    <value>推后</value>
+  </data>
+  <data name="TipRouteStopRemove" xml:space="preserve">
+    <value>从路线中移除此途经点</value>
+  </data>
+  <data name="RouteAddStop" xml:space="preserve">
+    <value>将 {0} 添加为路线途经点</value>
+  </data>
+  <data name="RouteReturnToStart" xml:space="preserve">
+    <value>返回起点</value>
+  </data>
+  <data name="RouteKeepLast" xml:space="preserve">
+    <value>最后一站保持在最后</value>
+  </data>
+  <data name="RouteBestOrder" xml:space="preserve">
+    <value>最佳顺序</value>
+  </data>
+  <data name="TipRouteBestOrder" xml:space="preserve">
+    <value>按所选偏好以最少跳数排列途经点。起点保持在最前。</value>
+  </data>
+  <data name="RouteOrderBest" xml:space="preserve">
+    <value>途经点已按最佳顺序排列。</value>
+  </data>
+  <data name="RouteOrderAlready" xml:space="preserve">
+    <value>途经点已经是最佳顺序。</value>
+  </data>
+  <data name="RouteOrderGood" xml:space="preserve">
+    <value>这是较好的顺序，但不一定是最佳：需要排列的途经点超过 {0} 个时，无法比较所有顺序。</value>
+  </data>
+  <data name="RouteOrderNeedsStops" xml:space="preserve">
+    <value>请先添加要排列的途经点。</value>
+  </data>
+  <data name="RouteLegJumps" xml:space="preserve">
+    <value>{0}. {1} → {2}：{3}</value>
+  </data>
+  <data name="RouteLegNotFound" xml:space="preserve">
+    <value>没有从 {0} 到 {1} 的路线：按允许的方式两者不相连，或回避列表封住了所有道路。</value>
+  </data>
+  <data name="RouteThroughAvoided" xml:space="preserve">
+    <value>⚠ 有地点位于回避的星座或星域内。途中经过的回避星系：{0}，已尽可能少。</value>
+  </data>
+  <data name="RouteSameWay" xml:space="preserve">
+    <value>最短的路线同时也是更安全的路线。</value>
+  </data>
+  <data name="RouteOptionDanger" xml:space="preserve">
+    <value>有敌对的星系：{0} · 最近一小时击毁：{1}</value>
+  </data>
+  <data name="RouteOptionUsed" xml:space="preserve">
+    <value>当前显示</value>
+  </data>
+  <data name="TipRouteOption" xml:space="preserve">
+    <value>使用这条路线</value>
+  </data>
+  <data name="TipRouteIsStop" xml:space="preserve">
+    <value>途经点</value>
+  </data>
+  <data name="RouteStopsNote" xml:space="preserve">
+    <value>每个途经点也会按此顺序设为航标。使用游戏自带的优化按钮会改变顺序。</value>
+  </data>
+  <data name="AvoidConstellation" xml:space="preserve">
+    <value>星座</value>
+  </data>
+  <data name="AvoidAllowed" xml:space="preserve">
+    <value>仍然允许</value>
+  </data>
+  <data name="AvoidAddConstellation" xml:space="preserve">
+    <value>将星座 {0} 加入回避列表</value>
+  </data>
+  <data name="AvoidRemoveConstellation" xml:space="preserve">
+    <value>将星座 {0} 从回避列表移除</value>
+  </data>
+  <data name="AvoidAddRegion" xml:space="preserve">
+    <value>将星域 {0} 加入回避列表</value>
+  </data>
+  <data name="AvoidRemoveRegion" xml:space="preserve">
+    <value>将星域 {0} 从回避列表移除</value>
+  </data>
+  <data name="SavedRouteLabel" xml:space="preserve">
+    <value>已保存的路线</value>
+  </data>
+  <data name="SavedRouteNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="SavedRouteUpdate" xml:space="preserve">
+    <value>保存更改</value>
+  </data>
+  <data name="SavedRouteMenu" xml:space="preserve">
+    <value>保存…</value>
+  </data>
+  <data name="SavedRouteNameHint" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="SavedRouteSaveNew" xml:space="preserve">
+    <value>另存为新路线</value>
+  </data>
+  <data name="SavedRouteRename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="SavedRouteDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="TitleDeleteSavedRoute" xml:space="preserve">
+    <value>删除已保存的路线</value>
+  </data>
+  <data name="ConfirmDeleteSavedRoute" xml:space="preserve">
+    <value>要删除已保存的路线“{0}”吗？</value>
+  </data>
+  <data name="SavedRouteNothing" xml:space="preserve">
+    <value>没有可保存的路线：请先规划一条。</value>
+  </data>
+  <data name="SavedRouteNoName" xml:space="preserve">
+    <value>请先输入名称。</value>
+  </data>
+  <data name="SavedRouteNameTaken" xml:space="preserve">
+    <value>已有名为“{0}”的路线。</value>
+  </data>
+  <data name="SavedRouteLonger" xml:space="preserve">
+    <value>比保存时更长：当时 {0} 跳，现在 {1} 跳。</value>
   </data>
   <data name="RouteShowOnMap" xml:space="preserve">
     <value>在地图上显示</value>
@@ -2005,6 +2188,33 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   </data>
   <data name="RouteNobodyOnline" xml:space="preserve">
     <value>没有角色在线；游戏只接受已登录角色的目的地。</value>
+  </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>添加航标</value>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0}（没有已登录的角色）</value>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>选择多个…</value>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>选择角色</value>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>发送</value>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>已为 {1} 设置目的地 {0}。</value>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>已为 {1} 添加航标 {0}。</value>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>未能为 {0} 设置：{1}</value>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>缺少权限。请重新登录该角色。</value>
   </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>清除此处和地图上的路线</value>
@@ -2134,6 +2344,237 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   </data>
   <data name="LegendCampaigns" xml:space="preserve">
     <value>主权战役（⚔）；开战后加红圈。悬停查看建筑、防守方、开始时间和比分。</value>
+  </data>
+  <data name="SkyhooksToggle" xml:space="preserve">
+    <value>天钩</value>
+  </data>
+  <data name="TipSkyhooksToggle" xml:space="preserve">
+    <value>显示可以掠夺的天钩：实心 ↧ 表示现在开放，空心表示即将开放。游戏的列表不会说明归属，也不会说明是否还有东西可拿。</value>
+  </data>
+  <data name="LegendSkyhooks" xml:space="preserve">
+    <value>可以掠夺的天钩（↧）：开放时为实心，即将开放时为空心，多于一个时带数字。悬停查看行星和时间。</value>
+  </data>
+  <data name="SkyhookTitle" xml:space="preserve">
+    <value>{0} 可以掠夺的天钩</value>
+  </data>
+  <data name="SysWormholeLabel" xml:space="preserve">
+    <value>虫洞等级</value>
+  </data>
+  <data name="WormholeShattered" xml:space="preserve">
+    <value>{0}，破碎</value>
+  </data>
+  <data name="WormholeThera" xml:space="preserve">
+    <value>{0}，席拉</value>
+  </data>
+  <data name="WormholeDrifter" xml:space="preserve">
+    <value>{0}，流浪者星系</value>
+  </data>
+  <data name="WormholeClassUnknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="SysEffectLabel" xml:space="preserve">
+    <value>效果</value>
+  </data>
+  <data name="EffectNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="EffectNotRead" xml:space="preserve">
+    <value>未知：请在设置中重新导入静态数据</value>
+  </data>
+  <data name="EffectPulsar" xml:space="preserve">
+    <value>脉冲星</value>
+  </data>
+  <data name="EffectMagnetar" xml:space="preserve">
+    <value>磁星</value>
+  </data>
+  <data name="EffectRedGiant" xml:space="preserve">
+    <value>红巨星</value>
+  </data>
+  <data name="EffectBlackHole" xml:space="preserve">
+    <value>黑洞</value>
+  </data>
+  <data name="EffectCataclysmic" xml:space="preserve">
+    <value>激变变星</value>
+  </data>
+  <data name="EffectWolfRayet" xml:space="preserve">
+    <value>沃尔夫-拉叶星</value>
+  </data>
+  <data name="EffectLine" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="EffectShieldHp" xml:space="preserve">
+    <value>护盾值</value>
+  </data>
+  <data name="EffectArmorHp" xml:space="preserve">
+    <value>装甲值</value>
+  </data>
+  <data name="EffectShieldResist" xml:space="preserve">
+    <value>护盾抗性</value>
+  </data>
+  <data name="EffectArmorResist" xml:space="preserve">
+    <value>装甲抗性</value>
+  </data>
+  <data name="EffectSignature" xml:space="preserve">
+    <value>信号半径</value>
+  </data>
+  <data name="EffectCapRecharge" xml:space="preserve">
+    <value>电容回充时间</value>
+  </data>
+  <data name="EffectCapacitor" xml:space="preserve">
+    <value>电容容量</value>
+  </data>
+  <data name="EffectNeut" xml:space="preserve">
+    <value>能量中和器与掠能器强度</value>
+  </data>
+  <data name="EffectInertia" xml:space="preserve">
+    <value>惯性</value>
+  </data>
+  <data name="EffectTargeting" xml:space="preserve">
+    <value>锁定范围</value>
+  </data>
+  <data name="EffectMissileVelocity" xml:space="preserve">
+    <value>导弹速度</value>
+  </data>
+  <data name="EffectShipVelocity" xml:space="preserve">
+    <value>舰船速度</value>
+  </data>
+  <data name="EffectExplosionVelocity" xml:space="preserve">
+    <value>导弹爆炸速度</value>
+  </data>
+  <data name="EffectExplosionRadius" xml:space="preserve">
+    <value>导弹爆炸半径</value>
+  </data>
+  <data name="EffectWeb" xml:space="preserve">
+    <value>停滞缠绕光束强度</value>
+  </data>
+  <data name="EffectLocalArmorRep" xml:space="preserve">
+    <value>装甲维修量</value>
+  </data>
+  <data name="EffectLocalShieldRep" xml:space="preserve">
+    <value>护盾回充量</value>
+  </data>
+  <data name="EffectRemoteShieldRep" xml:space="preserve">
+    <value>远程护盾回充量</value>
+  </data>
+  <data name="EffectRemoteArmorRep" xml:space="preserve">
+    <value>远程装甲维修量</value>
+  </data>
+  <data name="EffectRemoteCap" xml:space="preserve">
+    <value>远程电容传输量</value>
+  </data>
+  <data name="EffectTracking" xml:space="preserve">
+    <value>炮台跟踪速度</value>
+  </data>
+  <data name="EffectDamage" xml:space="preserve">
+    <value>伤害</value>
+  </data>
+  <data name="EffectPainter" xml:space="preserve">
+    <value>目标标记强度</value>
+  </data>
+  <data name="EffectHeatDamage" xml:space="preserve">
+    <value>装备过热损伤</value>
+  </data>
+  <data name="EffectOverload" xml:space="preserve">
+    <value>过热加成</value>
+  </data>
+  <data name="EffectSmartbombRange" xml:space="preserve">
+    <value>立场炸弹范围</value>
+  </data>
+  <data name="EffectSmartbombDamage" xml:space="preserve">
+    <value>立场炸弹伤害</value>
+  </data>
+  <data name="EffectSmallWeapons" xml:space="preserve">
+    <value>小型武器伤害</value>
+  </data>
+  <data name="TabSignatures" xml:space="preserve">
+    <value>信号</value>
+  </data>
+  <data name="SigPaste" xml:space="preserve">
+    <value>粘贴扫描结果</value>
+  </data>
+  <data name="TipSigPaste" xml:space="preserve">
+    <value>在游戏的探针扫描窗口中点击一个结果，按 Ctrl+A 和 Ctrl+C，然后按此按钮或在此处按 Ctrl+V。支持任何语言的游戏客户端。</value>
+  </data>
+  <data name="SigClear" xml:space="preserve">
+    <value>移除已消失和过期的</value>
+  </data>
+  <data name="SigNone" xml:space="preserve">
+    <value>此星系没有保存的信号。请从游戏的探针扫描窗口复制列表并粘贴到此处。</value>
+  </data>
+  <data name="SigSummary" xml:space="preserve">
+    <value>上次粘贴时列出 {0} 个，EVE 时间 {1}</value>
+  </data>
+  <data name="SigPasted" xml:space="preserve">
+    <value>新增 {0}，仍在 {1}，消失 {2}</value>
+  </data>
+  <data name="SigNothing" xml:space="preserve">
+    <value>没有从探针扫描窗口复制的内容：列表保持不变。</value>
+  </data>
+  <data name="SigColId" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="SigColGroup" xml:space="preserve">
+    <value>组别</value>
+  </data>
+  <data name="SigColName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="SigColState" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="SigColFirst" xml:space="preserve">
+    <value>首次发现</value>
+  </data>
+  <data name="SigColLast" xml:space="preserve">
+    <value>最后发现</value>
+  </data>
+  <data name="SigColType" xml:space="preserve">
+    <value>虫洞类型</value>
+  </data>
+  <data name="SigColLeads" xml:space="preserve">
+    <value>通往</value>
+  </data>
+  <data name="SigNew" xml:space="preserve">
+    <value>新增</value>
+  </data>
+  <data name="SigListed" xml:space="preserve">
+    <value>仍在</value>
+  </data>
+  <data name="SigGone" xml:space="preserve">
+    <value>自 {0} 消失</value>
+  </data>
+  <data name="SigOld" xml:space="preserve">
+    <value>停机维护前</value>
+  </data>
+  <data name="TipSigGone" xml:space="preserve">
+    <value>上次粘贴的内容中没有它。如果只复制了部分列表，它可能仍然存在。</value>
+  </data>
+  <data name="TipSigOld" xml:space="preserve">
+    <value>停机维护（EVE 时间 11:00）后所有信号都会更换 ID，因此无法再识别此信号。地点本身可能仍然存在。</value>
+  </data>
+  <data name="SkyhookOpen" xml:space="preserve">
+    <value>{0}：已开放，剩余 {1}（至 EVE {2:HH:mm}）</value>
+  </data>
+  <data name="SkyhookSoon" xml:space="preserve">
+    <value>{0}：{1} 后开放（EVE {2:HH:mm} 至 {3:HH:mm}）</value>
+  </data>
+  <data name="SkyhookPlanetId" xml:space="preserve">
+    <value>行星 {0}</value>
+  </data>
+  <data name="SkyhookMore" xml:space="preserve">
+    <value>另有 {0} 个</value>
+  </data>
+  <data name="SkyhookSummary" xml:space="preserve">
+    <value>{0} 个已开放，{1} 个即将开放。读取于 EVE {2:HH:mm}。</value>
+  </data>
+  <data name="SkyhookStale" xml:space="preserve">
+    <value>目前无法读取天钩列表。标记来自 {0} 前，之后新增的不在其中。</value>
+  </data>
+  <data name="SkyhookUnread" xml:space="preserve">
+    <value>目前无法读取天钩列表，因此没有标记。</value>
+  </data>
+  <data name="SysSkyhooksLabel" xml:space="preserve">
+    <value>可掠夺的天钩</value>
   </data>
   <data name="CampaignsTab" xml:space="preserve">
     <value>主权战役</value>

@@ -68,6 +68,7 @@ static partial class Use
         }
 
         if (only is { Length: > 0 } ? only.Contains("pages") : Part.IsLast) await PagesAsync();
+        if (only is { Length: > 0 } ? only.Contains("search") : Part.IsLast) await SearchAsync();
     }
 
     /// <summary>A tool as opened: its id, the window its tab is in, its view and view model.</summary>

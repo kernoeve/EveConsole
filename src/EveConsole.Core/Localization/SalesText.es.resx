@@ -1232,6 +1232,30 @@ Haz clic para abrir el contrato {0} en la herramienta Contratos.</value>
   <data name="BasisMarket" xml:space="preserve">
     <value>Mercado</value>
   </data>
+  <data name="BasisAcquisition" xml:space="preserve">
+    <value>Coste de adquisición</value>
+  </data>
+  <data name="TipProfitBasis" xml:space="preserve">
+    <value>Lo que costó el objeto: fabricarlo, su precio de mercado o lo que pagaste por él de media (Coste de adquisición). Si no se conoce el primero o el último, se usa su valor de mercado. Lo que costó vender se descuenta del beneficio en los tres casos.</value>
+  </data>
+  <data name="ColFees" xml:space="preserve">
+    <value>Tasas</value>
+  </data>
+  <data name="ColAcquired" xml:space="preserve">
+    <value>Adquisición</value>
+  </data>
+  <data name="TipProfitSum" xml:space="preserve">
+    <value>Vendido por {0}, menos {1} de tasas y un coste de {2}.</value>
+  </data>
+  <data name="TipCostIsMarket" xml:space="preserve">
+    <value>Ese coste es el valor de mercado, en todo o en parte: no se conoce el elegido.</value>
+  </data>
+  <data name="CostFromMarketCount" xml:space="preserve">
+    <value> · {0:N0} según el valor de mercado, al no saberse lo que se pagó</value>
+  </data>
+  <data name="CsvForProfitFees" xml:space="preserve">
+    <value>Tasas con beneficio</value>
+  </data>
   <data name="NoSalesMatch" xml:space="preserve">
     <value>Ninguna venta coincide con los filtros.</value>
   </data>

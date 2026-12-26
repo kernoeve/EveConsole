@@ -45,9 +45,15 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         if (AppConfig.ProfileName is { } profile) Title = $"EVE Console — {profile}";
         Current = this;
         _navShift = ShiftWatch.On(NavList);
+        SearchWindow.ListenIn(this);
     }
 
     private readonly ShiftWatch _navShift;
+
+    private void OnSearchClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel vm) SearchWindow.ShowOver(this, vm);
+    }
 
     /// <summary>A tool in the navigation: opened, or shown where it is; with Shift, another copy.</summary>
     private void OnNavToolClick(object? sender, RoutedEventArgs e)
@@ -549,6 +555,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                     _ = ShowToastAsync(string.Format(EveConsole.Localization.CommonText.ErrorWithMessage, ex.Message));
                 }
             });
+        vm.AddToProductionQueue = AddToProduction;
         vm.WhenMade<InvLevelViewModel>(x => x.AddToProductionQueue = AddToProduction);
         vm.WhenMade<ItemBrowserViewModel>(x => x.AddToProductionQueue = AddToProduction);
 
@@ -742,17 +749,22 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         if (DataContext is MainWindowViewModel vm) vm.OpenTool("alarms");
     }
 
+    /// <summary>The main window, even from a tool in a window of its own.</summary>
+    internal static MainWindow? From(Visual at) =>
+        TopLevel.GetTopLevel(at) as MainWindow
+        ?? (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow as MainWindow;
+
     private int _toastShown;
 
     /// <summary>A message in the middle of the tools for a moment, then faded — for an action from
     /// any tool with nothing else to show for it. A second while one shows starts the moment again.</summary>
-    public async Task ShowToastAsync(string message)
+    public async Task ShowToastAsync(string message, double seconds = 2.2)
     {
         if (string.IsNullOrEmpty(message)) return;
         var mine = ++_toastShown;
         AppToastText.Text = message;
         AppToast.Opacity  = 1;
-        await Task.Delay(TimeSpan.FromSeconds(2.2));
+        await Task.Delay(TimeSpan.FromSeconds(seconds));
         if (mine == _toastShown) AppToast.Opacity = 0;
     }
 
@@ -815,12 +827,12 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                                                    vm.CharacterVm, vm.SdeVm, vm.UpdateVm, vm.MarketVm, vm.TimerVm,
                                                    vm.AgentVm.Service, vm.PriceHistorySettingsVm,
                                                    vm.AlertSettingsVm, vm.PollingSettingsVm,
-                                                   vm.CorpTop10SettingsVm, dbVm, vm.SlackSettingsVm, vm.DiscordSettingsVm,
+                                                   vm.CorpTop10SettingsVm, dbVm, vm.SlackSettingsVm, vm.DiscordSettingsVm, vm.NtfySettingsVm,
                                                    vm.OnlineServicesSettingsVm,
                                                    vm.GameLogSettingsVm, vm.ChatLogSettingsVm, vm.ZkbSettingsVm, vm.IntelSettingsVm,
                                                    vm.MapStatsSettingsVm, vm.OtherSettingsVm, vm.DataRetentionVm,
                                                    // Over the shared preferences, which are already in memory.
-                                                   new PiSettingsViewModel(vm.Pi.Tax, vm.Pi.Settings),
+                                                   new PiSettingsViewModel(vm.Pi.Tax, vm.Pi.Settings), vm.ReprocessingVm,
                                                    vm.JabberVm, vm.MumbleVm,
                                                    vm.TtsService, vm.SpeechInputService, vm.HotkeyService, vm.IrcVm,
                                                    vm.ConnectorSettingsVm, vm.McpSettingsVm);
@@ -828,6 +840,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             _ = vm.OnlineServicesSettingsVm.RefreshAsync();
             _ = vm.ConnectorSettingsVm.LoadAsync();
             _ = vm.McpSettingsVm.LoadAsync();
+            _ = vm.ReprocessingVm.LoadAsync();
             settingsWin = new SettingsWindow { DataContext = settingsVm };
             settingsWin.WireDatabase(dbVm, this);
             if (initialTab is not null) settingsWin.SelectTab(initialTab);

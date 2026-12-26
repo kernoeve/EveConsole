@@ -390,14 +390,18 @@ public class SystemPageViewModel : ReactiveObject
     /// <summary>What everybody has said about the system, and shared.</summary>
     public CommunityPanelViewModel Community { get; }
 
-    public SystemPageViewModel(SystemViewService svc, KillmailBrowserService kills, OnlineServers servers)
+    /// <summary>The cosmic signatures scanned here.</summary>
+    public SystemSignaturesViewModel Signatures { get; }
+
+    public SystemPageViewModel(SystemViewService svc, KillmailBrowserService kills, OnlineServers servers, SignatureStore signatures, AppErrorLogger errors)
     {
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
         ChartPaint.TrackAxesOf(this);
 
-        Community = new CommunityPanelViewModel(servers);
+        Community  = new CommunityPanelViewModel(servers);
+        Signatures = new SystemSignaturesViewModel(signatures, errors);
         _svc   = svc;
         _kills = kills;
 
@@ -417,6 +421,9 @@ public class SystemPageViewModel : ReactiveObject
 
     private string _name = "";
     public string Name { get => _name; private set => this.RaiseAndSetIfChanged(ref _name, value); }
+
+    /// <summary>The system shown, or 0 before one is.</summary>
+    public int SystemId => _systemId;
 
     private string _region = "";
     public string Region { get => _region; private set => this.RaiseAndSetIfChanged(ref _region, value); }
@@ -704,6 +711,8 @@ public class SystemPageViewModel : ReactiveObject
         var agents     = await _svc.GetAgentsAsync(systemId);
         var intel      = await _svc.GetIntelAsync(systemId);
         var incursion  = await _svc.GetIncursionAsync(header.ConstellationId);
+        var wormhole   = await _svc.GetWormholeAsync(systemId);
+        await Signatures.LoadAsync(systemId);
 
         // The kill list is the same query and the same row type the Kills tool uses, so the
         // formatting and icons match the rest of the app rather than being reinvented here. By
@@ -715,6 +724,7 @@ public class SystemPageViewModel : ReactiveObject
         {
             ApplyHeader(header);
             ApplyIncursion(incursion, header.SystemId);
+            ApplyWormhole(wormhole);
             // A constellation and a region have no page of their own: what is said of them is here, on every system in them.
             Community.Show([.. new (OnlineSubject Subject, string Name)[]
             {
@@ -1189,6 +1199,7 @@ public class SystemPageViewModel : ReactiveObject
             var hourly     = await _svc.GetHourlyHistoryAsync(_systemId);
             var killPage   = await _kills.GetListAsync(0, 50, solarSystemId: _systemId);
             if (generation != _loadGeneration) return;
+            await Signatures.LoadAsync(_systemId);
 
             var added = new List<object>();
             await OnUi.InvokeAsync(() =>
@@ -1303,6 +1314,26 @@ public class SystemPageViewModel : ReactiveObject
                       + (i.HasBoss ? " · " + MapText.NodeBossUp : "");
     }
 
+    // ── Wormhole space ───────────────────────────────────────────────────────
+
+    private string _wormholeClass = "";
+    /// <summary>The class of a system in wormhole space, such as C3; "" for any other system.</summary>
+    public string WormholeClass { get => _wormholeClass; private set => this.RaiseAndSetIfChanged(ref _wormholeClass, value); }
+
+    private string _wormholeEffect = "";
+    public string WormholeEffect { get => _wormholeEffect; private set => this.RaiseAndSetIfChanged(ref _wormholeEffect, value); }
+
+    private string? _wormholeEffectTip;
+    /// <summary>What the effect changes and by how much; null without one.</summary>
+    public string? WormholeEffectTip { get => _wormholeEffectTip; private set => this.RaiseAndSetIfChanged(ref _wormholeEffectTip, value); }
+
+    private void ApplyWormhole(WormholeInfo? info)
+    {
+        WormholeClass     = info is null ? "" : WormholeText.Class(info);
+        WormholeEffect    = info is null ? "" : WormholeText.Effect(info);
+        WormholeEffectTip = info?.Effect is null ? null : WormholeText.Changes(info);
+    }
+
     // ── From the map: zone, bridges, Thera and Turnur, who is here now ─────────
 
     /// <summary>Set by the map tool: what it knows about a system that the system service does
@@ -1333,6 +1364,10 @@ public class SystemPageViewModel : ReactiveObject
     private string _campaign = "";
     /// <summary>The sovereignty campaign here, scheduled or running; "" for none.</summary>
     public string Campaign { get => _campaign; private set => this.RaiseAndSetIfChanged(ref _campaign, value); }
+
+    private string _skyhooks = "";
+    /// <summary>The skyhooks here that can be raided now or soon, one to a line; "" for none.</summary>
+    public string Skyhooks { get => _skyhooks; private set => this.RaiseAndSetIfChanged(ref _skyhooks, value); }
 
     private string _weather = "";
     /// <summary>The metaliminal storm reported here, as EVE-Scout lists it; "" for none.</summary>
@@ -1376,6 +1411,7 @@ public class SystemPageViewModel : ReactiveObject
             Campaign = extras.Campaigns is { Count: > 0 } fights
                 ? string.Join("  ·  ", fights.Select(c => $"{CampaignText.Line(c, AppClock.UtcNow)} · {CampaignText.Times(c)}"))
                 : "";
+            Skyhooks = string.Join("\n", (extras.Skyhooks ?? []).Select(s => SkyhookText.Line(s, AppClock.UtcNow)));
             Weather = extras.Storms is { Count: > 0 } storms
                 ? string.Join(" · ", storms.Select(MapToolViewModel.StormLine))
                 : "";

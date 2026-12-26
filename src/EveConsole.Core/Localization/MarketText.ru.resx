@@ -1093,6 +1093,171 @@
   <data name="StatusAllHealthy" xml:space="preserve">
     <value>всё в порядке</value>
   </data>
+  <data name="MarketOrdersNote" xml:space="preserve">
+    <value>Все открытые рыночные ордера ваших персонажей и корпораций, каждый по одному разу, в сравнении с чужими на той же станции. Ордер на покупку, размещённый в другом месте, тоже учитывается, если его радиус охватывает эту станцию НПС.</value>
+  </data>
+  <data name="TabOpenOrders" xml:space="preserve">
+    <value>Открытые</value>
+  </data>
+  <data name="TabPastOrders" xml:space="preserve">
+    <value>Прошлые</value>
+  </data>
+  <data name="OrdersNeedAttention" xml:space="preserve">
+    <value>Требуют внимания: {0:N0} из {1:N0}</value>
+  </data>
+  <data name="OrdersIskSelling" xml:space="preserve">
+    <value>В ордерах на продажу: {0}</value>
+  </data>
+  <data name="OrdersIskEscrow" xml:space="preserve">
+    <value>В депозите: {0}</value>
+  </data>
+  <data name="OrdersDataAge" xml:space="preserve">
+    <value>Ордера на {0:HH:mm}, рынок на {1:HH:mm}</value>
+  </data>
+  <data name="OrdersDataAgeNoMarket" xml:space="preserve">
+    <value>Ордера на {0:HH:mm}, для этих станций нет источника рыночных данных</value>
+  </data>
+  <data name="TipOrdersDataAge" xml:space="preserve">
+    <value>Эти данные загружаются в разное время. Только что изменённая цена может казаться перебитой, пока ваши ордера не будут прочитаны снова.</value>
+  </data>
+  <data name="OrdersNone" xml:space="preserve">
+    <value>Нет открытых рыночных ордеров.</value>
+  </data>
+  <data name="OrdersShown" xml:space="preserve">
+    <value>Показано: {0:N0} из {1:N0}</value>
+  </data>
+  <data name="OrdersFilterBothSides" xml:space="preserve">
+    <value>Покупка и продажа</value>
+  </data>
+  <data name="OrderSideBuy" xml:space="preserve">
+    <value>Покупка</value>
+  </data>
+  <data name="OrderSideSell" xml:space="preserve">
+    <value>Продажа</value>
+  </data>
+  <data name="OrdersFilterAllOwners" xml:space="preserve">
+    <value>Все персонажи и корпорации</value>
+  </data>
+  <data name="OrdersFilterAllStations" xml:space="preserve">
+    <value>Все станции</value>
+  </data>
+  <data name="OrdersFilterNeedAttention" xml:space="preserve">
+    <value>Требуют внимания</value>
+  </data>
+  <data name="OrderStateUndercut" xml:space="preserve">
+    <value>Цена перебита</value>
+  </data>
+  <data name="OrderStateExpiring" xml:space="preserve">
+    <value>Истекает</value>
+  </data>
+  <data name="OrderStateLow" xml:space="preserve">
+    <value>Заканчивается</value>
+  </data>
+  <data name="OrderStateBest" xml:space="preserve">
+    <value>Лучшая цена</value>
+  </data>
+  <data name="OrderStateUnknown" xml:space="preserve">
+    <value>Неизвестно</value>
+  </data>
+  <data name="ColOrderSide" xml:space="preserve">
+    <value>Вид</value>
+  </data>
+  <data name="ColBestOther" xml:space="preserve">
+    <value>Лучшая чужая</value>
+  </data>
+  <data name="ColOrderBehind" xml:space="preserve">
+    <value>Отставание</value>
+  </data>
+  <data name="ColPriceToSet" xml:space="preserve">
+    <value>Новая цена</value>
+  </data>
+  <data name="ColIskLeft" xml:space="preserve">
+    <value>Осталось ISK</value>
+  </data>
+  <data name="ColPlacedBy" xml:space="preserve">
+    <value>Разместил</value>
+  </data>
+  <data name="ColOrderResult" xml:space="preserve">
+    <value>Итог</value>
+  </data>
+  <data name="ColTraded" xml:space="preserve">
+    <value>Исполнено</value>
+  </data>
+  <data name="ColOrderPlaced" xml:space="preserve">
+    <value>Размещён</value>
+  </data>
+  <data name="ColOrderEnded" xml:space="preserve">
+    <value>Завершён</value>
+  </data>
+  <data name="ColOrderTook" xml:space="preserve">
+    <value>Был открыт</value>
+  </data>
+  <data name="OrderResultFilled" xml:space="preserve">
+    <value>Исполнен</value>
+  </data>
+  <data name="OrderResultExpired" xml:space="preserve">
+    <value>Истёк</value>
+  </data>
+  <data name="OrderResultCancelled" xml:space="preserve">
+    <value>Отменён</value>
+  </data>
+  <data name="OrdersFilterAllResults" xml:space="preserve">
+    <value>Все итоги</value>
+  </data>
+  <data name="TipOrderPlaced" xml:space="preserve">
+    <value>Игра сообщает время последнего изменения цены. Если приложение видело ордер раньше, берётся это время.</value>
+  </data>
+  <data name="TipOrderEnded" xml:space="preserve">
+    <value>Для исполненного или отменённого ордера — когда приложение в последний раз видело его открытым. Пусто, если не видело.</value>
+  </data>
+  <data name="TipOrdersNotTracked" xml:space="preserve">
+    <value>Эта станция не входит в ваши источники рыночных данных, поэтому другие ордера там неизвестны. Добавьте её в разделе «Настройки → Рынок».</value>
+  </data>
+  <data name="TipOrdersNoOther" xml:space="preserve">
+    <value>Здесь больше ни у кого нет ордера на этот предмет.</value>
+  </data>
+  <data name="TipOrderFromElsewhere" xml:space="preserve">
+    <value>Размещён на {0} и охватывает эту станцию (радиус: {1}).</value>
+  </data>
+  <data name="OrderRangeRegion" xml:space="preserve">
+    <value>регион</value>
+  </data>
+  <data name="OrderRangeSystem" xml:space="preserve">
+    <value>система</value>
+  </data>
+  <data name="OrderRangeJumpsOne" xml:space="preserve">
+    <value>{0} прыжок</value>
+  </data>
+  <data name="OrderRangeJumpsOther" xml:space="preserve">
+    <value>{0} прыжка</value>
+  </data>
+  <data name="OrderRangeJumpsFew" xml:space="preserve">
+    <value>{0} прыжка</value>
+  </data>
+  <data name="OrderRangeJumpsMany" xml:space="preserve">
+    <value>{0} прыжков</value>
+  </data>
+  <data name="TipPriceToSet" xml:space="preserve">
+    <value>Ближайшая цена, которую принимает игра и которая лучше лучшего чужого ордера. Щёлкните, чтобы скопировать.</value>
+  </data>
+  <data name="MenuCopyPriceToSet" xml:space="preserve">
+    <value>Скопировать новую цену ({0})</value>
+  </data>
+  <data name="MenuOpenInGameMarket" xml:space="preserve">
+    <value>Открыть на рынке в игре</value>
+  </data>
+  <data name="MenuActionFor" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="MenuPilotNotLoggedIn" xml:space="preserve">
+    <value>{0} ({1} не в игре)</value>
+  </data>
+  <data name="ToastOpenedInGame" xml:space="preserve">
+    <value>{0}: открыто в окне рынка персонажа {1}</value>
+  </data>
+  <data name="ToastNotOpenedInGame" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
   <data name="StatusStandingOrderExists" xml:space="preserve">
     <value>Такой постоянный ордер уже существует: {0} — {1}.</value>
   </data>
@@ -1188,5 +1353,50 @@
   </data>
   <data name="ErrInvalidCapDays" xml:space="preserve">
     <value>Укажите целое число дней для «Макс. закупка» или оставьте поле пустым, чтобы не ограничивать.</value>
+  </data>
+  <data name="DoubtNotRead" xml:space="preserve">
+    <value>{0}: история цен этого предмета ещё не прочитана, поэтому цену не с чем сравнить</value>
+  </data>
+  <data name="DoubtNothingSold" xml:space="preserve">
+    <value>{0}: за последние 30 дней ничего не продано</value>
+  </data>
+  <data name="DoubtThin" xml:space="preserve">
+    <value>{0}: дней с продажами за последние 30: {1}, всего единиц: {2}</value>
+  </data>
+  <data name="DoubtOddPrice" xml:space="preserve">
+    <value>{0}: цена составляет {1}% от той, по которой предмет продавался за последние 30 дней, в среднем {2}</value>
+  </data>
+  <data name="DoubtOneOrder" xml:space="preserve">
+    <value>{0}: цена держится на одном ордере, единиц в нём: {1}, других в пределах 10% нет</value>
+  </data>
+  <data name="DoubtOldPrices" xml:space="preserve">
+    <value>{0}: цены в последний раз прочитаны {1}</value>
+  </data>
+  <data name="DoubtOldHistory" xml:space="preserve">
+    <value>{0}: история цен в последний раз прочитана {1}</value>
+  </data>
+  <data name="DoubtCostIncomplete" xml:space="preserve">
+    <value>Стоимость производства занижена: у чего-то из состава нет цены, и оно посчитано как ноль</value>
+  </data>
+  <data name="HideDoubtful" xml:space="preserve">
+    <value>Скрыть отмеченные строки</value>
+  </data>
+  <data name="TipHideDoubtful" xml:space="preserve">
+    <value>Строка со знаком ⚠ опирается на то, что стоит сначала проверить: мало продаж, странная цена, единственный ордер, старые данные. Наведите указатель на знак, чтобы узнать причину.</value>
+  </data>
+  <data name="DoubtfulHidden" xml:space="preserve">
+    <value>Отмечено и скрыто: {0}</value>
+  </data>
+  <data name="PricesRead" xml:space="preserve">
+    <value>Цены прочитаны: {0}</value>
+  </data>
+  <data name="PriceAge" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="NoOrdersToJudge" xml:space="preserve">
+    <value>Этот источник даёт цены без ордеров, поэтому цену, которая держится на одном ордере, отметить нельзя.</value>
+  </data>
+  <data name="TipAverageOfOrders" xml:space="preserve">
+    <value>Среднее по указанным единицам, от {0} до {1}</value>
   </data>
 </root>

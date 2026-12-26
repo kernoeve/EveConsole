@@ -128,6 +128,62 @@
     <value>The filters below search within this scope.</value>
     <comment>Note in AssetBrowserView.</comment>
   </data>
+  <data name="SavedFilterLabel" xml:space="preserve">
+    <value>Saved filter</value>
+    <comment>Asset Browser: label before the list of filters saved under a name.</comment>
+  </data>
+  <data name="SavedFilterNone" xml:space="preserve">
+    <value>None</value>
+    <comment>Asset Browser: shown in the list of saved filters while none is in use.</comment>
+  </data>
+  <data name="SavedFilterUpdate" xml:space="preserve">
+    <value>Save changes</value>
+    <comment>Asset Browser button: saves the filters on screen over the saved filter in use.</comment>
+  </data>
+  <data name="SavedFilterMenu" xml:space="preserve">
+    <value>Save filter…</value>
+    <comment>Asset Browser button: opens a box for saving the filters on screen under a name, and for renaming or deleting the saved filter in use.</comment>
+  </data>
+  <data name="SavedFilterNameHint" xml:space="preserve">
+    <value>Name</value>
+    <comment>Asset Browser: placeholder in the box for a saved filter's name.</comment>
+  </data>
+  <data name="SavedFilterSaveNew" xml:space="preserve">
+    <value>Save as new</value>
+    <comment>Asset Browser button: saves the filters on screen as a new saved filter with the name typed.</comment>
+  </data>
+  <data name="SavedFilterRename" xml:space="preserve">
+    <value>Rename</value>
+    <comment>Asset Browser button: gives the saved filter in use the name typed.</comment>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Asset Browser button: deletes the saved filter in use.</comment>
+  </data>
+  <data name="TitleDeleteSavedFilter" xml:space="preserve">
+    <value>Delete saved filter</value>
+    <comment>Title of the window asking whether to delete a saved filter.</comment>
+  </data>
+  <data name="ConfirmDeleteSavedFilter" xml:space="preserve">
+    <value>Delete the saved filter "{0}"?</value>
+    <comment>Asset Browser: asked before deleting a saved filter. {0} is its name.</comment>
+  </data>
+  <data name="SavedFilterLeftOut" xml:space="preserve">
+    <value>Left out, because Assets no longer has them: {0}</value>
+    <comment>Asset Browser: a saved filter was opened, but some of its rows could not be used because this version has no such column. {0} lists them.</comment>
+  </data>
+  <data name="SavedFilterNothing" xml:space="preserve">
+    <value>There is nothing to save: no filter has a value.</value>
+    <comment>Asset Browser: refused to save a filter, because no filter row has a value.</comment>
+  </data>
+  <data name="SavedFilterNoName" xml:space="preserve">
+    <value>Type a name first.</value>
+    <comment>Asset Browser: refused to save or rename a filter, because no name was typed.</comment>
+  </data>
+  <data name="SavedFilterNameTaken" xml:space="preserve">
+    <value>There is already a filter named "{0}".</value>
+    <comment>Asset Browser: refused to save or rename a filter, because another has the name. {0} is the name.</comment>
+  </data>
   <data name="Apply" xml:space="preserve">
     <value>Apply</value>
     <comment>Button or option in AssetBrowserView.</comment>
@@ -807,6 +863,34 @@
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
     <value>What one batch returns at {0}, the best this item can be refined at — a rigged Tatara in nullsec with the skills and implants for it. Ore, ice and moon ore top out at 90.6%; compressed gas decompresses at 95%; everything else is scrapmetal, where 55% is the ceiling however good the structure. Your own refine will return less.</value>
     <comment>Formatted text ({0} is filled in) in ItemBrowserView.</comment>
+  </data>
+  <data name="ReprocessOneBatchAtNote" xml:space="preserve">
+    <value>Reprocess one batch of these and this item is among what comes back. The amounts are at the yields set in Settings → Industry: {0}.</value>
+    <comment>Note in ItemBrowserView, when the yields aren't the best possible ones. {0} says which they are.</comment>
+  </data>
+  <data name="WhatOneBatchReturnsAt" xml:space="preserve">
+    <value>What one batch returns at {0}, the yield set in Settings → Industry: {1}.</value>
+    <comment>Note in ItemBrowserView, when the yields aren't the best possible ones. {0} is a percentage, {1} says which yields they are.</comment>
+  </data>
+  <data name="YieldsInUse" xml:space="preserve">
+    <value>Reprocessed values: {0} (Settings → Industry)</value>
+    <comment>Said where a reprocessed value is shown. {0} says which yields.</comment>
+  </data>
+  <data name="YieldsMax" xml:space="preserve">
+    <value>max yields</value>
+    <comment>Which reprocessing yields are used, inside a sentence: the best possible.</comment>
+  </data>
+  <data name="YieldsFixed" xml:space="preserve">
+    <value>your fixed percentages</value>
+    <comment>Which reprocessing yields are used, inside a sentence: the user's own.</comment>
+  </data>
+  <data name="YieldsCharacter" xml:space="preserve">
+    <value>{0} at {1}</value>
+    <comment>Which reprocessing yields are used, inside a sentence: {0} is a character, {1} where they reprocess.</comment>
+  </data>
+  <data name="YieldNpcStation" xml:space="preserve">
+    <value>NPC station, {0} base</value>
+    <comment>An NPC station, by its base reprocessing yield. {0} is a percentage.</comment>
   </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>Item Browser</value>
@@ -1492,6 +1576,26 @@ away: Edit list brings it back.</value>
   <data name="AssetColQuantity" xml:space="preserve">
     <value>Quantity</value>
     <comment>Column header: the number of units. Asset Browser, and the header row Item Valuation copies.</comment>
+  </data>
+  <data name="AssetColMe" xml:space="preserve">
+    <value>ME</value>
+    <comment>Asset Browser column header: a blueprint's material efficiency (ME).</comment>
+  </data>
+  <data name="AssetColTe" xml:space="preserve">
+    <value>TE</value>
+    <comment>Asset Browser column header: a blueprint's time efficiency (TE).</comment>
+  </data>
+  <data name="AssetColRuns" xml:space="preserve">
+    <value>Runs</value>
+    <comment>Asset Browser column header: the runs left on a blueprint copy.</comment>
+  </data>
+  <data name="AssetRunsOriginal" xml:space="preserve">
+    <value>Original</value>
+    <comment>Asset Browser, in the Runs column: the blueprint is an original, which never runs out.</comment>
+  </data>
+  <data name="TipAssetBlueprintColumns" xml:space="preserve">
+    <value>Filled in for blueprints. Blank when the details aren't known: a new blueprint gets them when ESI's blueprint list is next read, and a corporation's need a character with the Director role.</value>
+    <comment>Tooltip on the Asset Browser's ME, TE and Runs column headers. ESI is the game's data service.</comment>
   </data>
   <data name="AssetColOwnerType" xml:space="preserve">
     <value>Owner Type</value>

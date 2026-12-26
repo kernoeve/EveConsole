@@ -2837,4 +2837,84 @@
     <value>{0} jumps ahead on {1}&apos;s route</value>
     <comment>Spoken by an intel alarm: how far along a watched character&apos;s route a system is, for one still ahead on the route the Route Planner sent. {0} is the number of jumps; {1} the character&apos;s name.</comment>
   </data>
+  <data name="NtfyDestination" xml:space="preserve">
+    <value>ntfy: {0}</value>
+    <comment>A destination an alarm can be sent to. {0} is the name the user gave the topic; ntfy is the service.</comment>
+  </data>
+  <data name="SendToLabel" xml:space="preserve">
+    <value>Send to</value>
+    <comment>Alarm action "Send to Slack, Discord or ntfy": where to.</comment>
+  </data>
+  <data name="SendNoDestinations" xml:space="preserve">
+    <value>No destinations yet. Add one in Settings, on the ntfy, Slack or Discord tab.</value>
+    <comment>Alarm action: nothing to pick from.</comment>
+  </data>
+  <data name="PriorityLabel" xml:space="preserve">
+    <value>Urgency</value>
+    <comment>Alarm action, ntfy only: how much noise the phone makes.</comment>
+  </data>
+  <data name="PriorityMin" xml:space="preserve">
+    <value>Lowest: no sound, out of the way</value>
+    <comment>Urgency 1 of 5: no sound, at the bottom of the phone's list.</comment>
+  </data>
+  <data name="PriorityLow" xml:space="preserve">
+    <value>Low: no sound</value>
+    <comment>Urgency 2 of 5.</comment>
+  </data>
+  <data name="PriorityNormal" xml:space="preserve">
+    <value>Normal</value>
+    <comment>Urgency 3 of 5.</comment>
+  </data>
+  <data name="PriorityHigh" xml:space="preserve">
+    <value>High: long vibration</value>
+    <comment>Urgency 4 of 5.</comment>
+  </data>
+  <data name="PriorityMax" xml:space="preserve">
+    <value>Urgent: keeps vibrating</value>
+    <comment>Urgency 5 of 5.</comment>
+  </data>
+  <data name="HoldLabel" xml:space="preserve">
+    <value>Gather more for</value>
+    <comment>Alarm action: how long further messages of the same alarm wait, to go together.</comment>
+  </data>
+  <data name="HoldNone" xml:space="preserve">
+    <value>Not at all</value>
+    <comment>Alarm action: further messages do not wait.</comment>
+  </data>
+  <data name="HoldMinutes" xml:space="preserve">
+    <value>{0} min</value>
+    <comment>Alarm action. {0} is a number of minutes.</comment>
+  </data>
+  <data name="SendNote" xml:space="preserve">
+    <value>The first one goes at once. More from the same alarm within that time go together in one message afterwards, and one that says the same again is dropped. Slack channels from your own sign-in aren't offered: Slack doesn't notify you about your own messages.</value>
+    <comment>Alarm action: how it works.</comment>
+  </data>
+  <data name="SendTest" xml:space="preserve">
+    <value>Send Test</value>
+    <comment>Alarm action: sends a sample now.</comment>
+  </data>
+  <data name="SendTestText" xml:space="preserve">
+    <value>This is a test of the alarm.</value>
+    <comment>Text of the sample.</comment>
+  </data>
+  <data name="SendTestSent" xml:space="preserve">
+    <value>Sent to {0}.</value>
+    <comment>After Send Test. {0} is the destination.</comment>
+  </data>
+  <data name="SendFailed" xml:space="preserve">
+    <value>Not sent to {0}: {1}</value>
+    <comment>On an alarm and after Send Test. {0} is the destination's name, {1} a sentence saying why.</comment>
+  </data>
+  <data name="SendRemoved" xml:space="preserve">
+    <value>Its destination was removed in Settings. Pick another.</value>
+    <comment>On an alarm and in its editor: where it sent to is no longer in Settings.</comment>
+  </data>
+  <data name="SendEarlier" xml:space="preserve">
+    <value>Earlier ones left out: {0}</value>
+    <comment>In a message that gathers many. {0} is how many older ones it leaves out.</comment>
+  </data>
+  <data name="ErrSendNowhere" xml:space="preserve">
+    <value>Pick where the alarm is sent to.</value>
+    <comment>Saving an alarm whose Send action has no destination.</comment>
+  </data>
 </root>

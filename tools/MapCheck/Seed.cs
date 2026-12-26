@@ -140,6 +140,8 @@ internal static class Seed
         void A(int type, int attr, double value) => db.SdeTypeDogmaAttributes.Add(new SdeTypeDogmaAttribute { TypeId = type, AttributeId = attr, Value = value });
         // Jump drives: 867 range, 868 fuel a light-year, 866 the isotope.
         A(TJumpFreighter, 867, 5); A(TJumpFreighter, 868, 10); A(TJumpFreighter, 866, TIsotopes);
+        // 1971: how much of a jump counts as fatigue. The covert hull has none, so it counts in full.
+        A(TJumpFreighter, 1971, 0.1);
         A(TCovert, 867, 8); A(TCovert, 868, 5); A(TCovert, 866, TOtherIsotopes);
         A(TUnpublished, 867, 9);
         A(TAnsiblex, 867, 5);   // a jump bridge has a range too, and is no ship

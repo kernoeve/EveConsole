@@ -136,6 +136,9 @@
   <data name="OppsReportHistoryPriced" xml:space="preserve">
     <value>* 売り注文なし：30日間の平均価格で算出。</value>
   </data>
+  <data name="OppsReportDoubts" xml:space="preserve">
+    <value>⚠ 当てにする前に確かめてください: 理由は「生産チャンス」で印にカーソルを合わせると表示されます。</value>
+  </data>
   <data name="MetaGroupsLabel" xml:space="preserve">
     <value>メタグループ</value>
   </data>
@@ -967,6 +970,225 @@
   <data name="TabJobs" xml:space="preserve">
     <value>ジョブ</value>
   </data>
+  <data name="SavedPlanLabel" xml:space="preserve">
+    <value>保存した計画</value>
+  </data>
+  <data name="SavedPlanNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="SavedPlanUpdate" xml:space="preserve">
+    <value>変更を保存</value>
+  </data>
+  <data name="SavedPlanMenu" xml:space="preserve">
+    <value>保存…</value>
+  </data>
+  <data name="SavedPlanNameHint" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="SavedPlanSaveNew" xml:space="preserve">
+    <value>新規保存</value>
+  </data>
+  <data name="SavedPlanRename" xml:space="preserve">
+    <value>名前を変更</value>
+  </data>
+  <data name="SavedPlanDelete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="SavedPlanNoName" xml:space="preserve">
+    <value>先に名前を入力してください。</value>
+  </data>
+  <data name="SavedPlanNothing" xml:space="preserve">
+    <value>先に作るものをキューに入れてください。</value>
+  </data>
+  <data name="SavedPlanNameTaken" xml:space="preserve">
+    <value>「{0}」という名前の計画は既にあります。</value>
+  </data>
+  <data name="TitleDeleteSavedPlan" xml:space="preserve">
+    <value>保存した計画を削除</value>
+  </data>
+  <data name="ConfirmDeleteSavedPlan" xml:space="preserve">
+    <value>保存した計画「{0}」を削除しますか？</value>
+  </data>
+  <data name="TitleOpenSavedPlan" xml:space="preserve">
+    <value>保存した計画を開く</value>
+  </data>
+  <data name="ConfirmOpenSavedPlan" xml:space="preserve">
+    <value>キューの内容は保存されていません。代わりに「{0}」を開きますか？</value>
+  </data>
+  <data name="TitleSavedPlanChanged" xml:space="preserve">
+    <value>計画が変更されています</value>
+  </data>
+  <data name="ConfirmSavedPlanChanged" xml:space="preserve">
+    <value>「{0}」は開いた後に、このPCまたは別のPCで再び保存されました。上書きしますか？</value>
+  </data>
+  <data name="PlanParkGone" xml:space="preserve">
+    <value>インディパーク「{0}」はもうありません。この計画は今後 {1} を使います。</value>
+  </data>
+  <data name="PlanCantBuild" xml:space="preserve">
+    <value>次のものはもう製造できないため、計算に含めていません：{0}</value>
+  </data>
+  <data name="QueueCantBuild" xml:space="preserve">
+    <value>もう製造できません</value>
+  </data>
+  <data name="FmtWhenSaved" xml:space="preserve">
+    <value>保存時 {0}</value>
+  </data>
+  <data name="KpiCashNeeded" xml:space="preserve">
+    <value>まだ必要なISK</value>
+  </data>
+  <data name="TipCashNeeded" xml:space="preserve">
+    <value>不足している材料だけを、この計画の価格で購入した場合の費用です。ジョブ費用は含みません。何を不足とみなすかは原材料タブで選びます。</value>
+  </data>
+  <data name="CashUpperBound" xml:space="preserve">
+    <value>最大：一部の在庫が不明です</value>
+  </data>
+  <data name="TimesForLabel" xml:space="preserve">
+    <value>ジョブ時間の対象</value>
+  </data>
+  <data name="TimesAllV" xml:space="preserve">
+    <value>全スキルV</value>
+  </data>
+  <data name="TipTimesFor" xml:space="preserve">
+    <value>このキャラクターのスキルと、ジョブごとに所有する最良のブループリントのTEで時間を計算します。発明の成功率は引き続き全スキルVを前提とします。</value>
+  </data>
+  <data name="LockPrices" xml:space="preserve">
+    <value>価格を固定</value>
+  </data>
+  <data name="FmtLockPricesSince" xml:space="preserve">
+    <value>価格を固定（{0:d}）</value>
+  </data>
+  <data name="TipLockPrices" xml:space="preserve">
+    <value>この計画の材料と製品の価格を現在のものに固定します。ジョブ費用は引き続き当日のコスト指数に従います。</value>
+  </data>
+  <data name="TabComponents" xml:space="preserve">
+    <value>コンポーネント</value>
+  </data>
+  <data name="ComponentsNote" xml:space="preserve">
+    <value>選択は、この計画でそのアイテムを使うすべての箇所に適用され、アプリの他の部分には影響しません。</value>
+  </data>
+  <data name="OwnedMe" xml:space="preserve">
+    <value>所有ブループリントのMEを使用</value>
+  </data>
+  <data name="TipOwnedMe" xml:space="preserve">
+    <value>コンポーネントに、所有する最良のブループリントのMEを使います。所有していないものは通常のMEのままです。下で入力したMEが優先されます。</value>
+  </data>
+  <data name="ClearChoices" xml:space="preserve">
+    <value>選択をクリア</value>
+  </data>
+  <data name="TipClearChoices" xml:space="preserve">
+    <value>製造か購入か、ME、デクリプター、入力した価格を、すべて設定どおりに戻します。</value>
+  </data>
+  <data name="ChoicesUnused" xml:space="preserve">
+    <value>この計画で現在使っていないアイテムの選択：{0}</value>
+  </data>
+  <data name="ColNow" xml:space="preserve">
+    <value>現在</value>
+  </data>
+  <data name="ColChoice" xml:space="preserve">
+    <value>製造か購入か</value>
+  </data>
+  <data name="ChoiceFollow" xml:space="preserve">
+    <value>設定に従う</value>
+  </data>
+  <data name="ColBuyOne" xml:space="preserve">
+    <value>購入単価</value>
+  </data>
+  <data name="ColBuildOne" xml:space="preserve">
+    <value>製造単価</value>
+  </data>
+  <data name="ColBuildSaves" xml:space="preserve">
+    <value>製造での節約額</value>
+  </data>
+  <data name="TipBuildSaves" xml:space="preserve">
+    <value>この計画で必要な全数の合計です。マイナスなら購入のほうが安くなります。</value>
+  </data>
+  <data name="TipComponentMe" xml:space="preserve">
+    <value>この計画で製造に使うMEです。空欄なら通常のME、または上でチェックした場合は所有ブループリントのMEです。</value>
+  </data>
+  <data name="ColDecryptor" xml:space="preserve">
+    <value>デクリプター</value>
+  </data>
+  <data name="TipDecryptor" xml:space="preserve">
+    <value>このアイテムのデクリプターを比較して選びます</value>
+  </data>
+  <data name="DecryptorsNote" xml:space="preserve">
+    <value>利益の大きい順です。1時間あたりには、このアイテムの製造・発明・コピーの時間を含みます。成功率は全スキルVが前提です。</value>
+  </data>
+  <data name="ColChance" xml:space="preserve">
+    <value>成功率</value>
+  </data>
+  <data name="ColCopyRuns" xml:space="preserve">
+    <value>ラン数</value>
+  </data>
+  <data name="ColProfitEach" xml:space="preserve">
+    <value>1個の利益</value>
+  </data>
+  <data name="ColProfitHour" xml:space="preserve">
+    <value>利益 / 時間</value>
+  </data>
+  <data name="DecryptorUse" xml:space="preserve">
+    <value>使用</value>
+  </data>
+  <data name="ColPriceFrom" xml:space="preserve">
+    <value>価格の出所</value>
+  </data>
+  <data name="PriceFromMarket" xml:space="preserve">
+    <value>マーケット</value>
+  </data>
+  <data name="PriceFromOwn" xml:space="preserve">
+    <value>自分の購入</value>
+  </data>
+  <data name="PriceFromTyped" xml:space="preserve">
+    <value>入力済み</value>
+  </data>
+  <data name="PriceFromLocked" xml:space="preserve">
+    <value>固定</value>
+  </data>
+  <data name="TipPriceFrom" xml:space="preserve">
+    <value>支払った価格を入力します</value>
+  </data>
+  <data name="PaidLabel" xml:space="preserve">
+    <value>この計画で1個に支払った価格</value>
+  </data>
+  <data name="PaidUse" xml:space="preserve">
+    <value>この価格を使う</value>
+  </data>
+  <data name="PaidForget" xml:space="preserve">
+    <value>取り消す</value>
+  </data>
+  <data name="ComparePlanWith" xml:space="preserve">
+    <value>比較対象</value>
+  </data>
+  <data name="ComparePlanAt" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="CompareThisPlan" xml:space="preserve">
+    <value>この計画</value>
+  </data>
+  <data name="CompareThisBought" xml:space="preserve">
+    <value>この計画（コンポーネントは購入）</value>
+  </data>
+  <data name="CompareOwnPark" xml:space="preserve">
+    <value>計画のパーク</value>
+  </data>
+  <data name="CompareColOther" xml:space="preserve">
+    <value>比較先</value>
+  </data>
+  <data name="CompareColDifference" xml:space="preserve">
+    <value>差</value>
+  </data>
+  <data name="ComparePlanHint" xml:space="preserve">
+    <value>保存した計画か別のパークを選び、「比較」を押してください。</value>
+  </data>
+  <data name="SavedPlanUnreadable" xml:space="preserve">
+    <value>この計画は削除されたか、読み込めません。</value>
+  </data>
+  <data name="ComparePlansGo" xml:space="preserve">
+    <value>比較</value>
+  </data>
+  <data name="CompareAllJobTime" xml:space="preserve">
+    <value>全ジョブの合計時間</value>
+  </data>
   <data name="TipPackedVolumeThisJob" xml:space="preserve">
     <value>このジョブが消費するパッケージ時の体積です — 施設に届ける必要のある量です。</value>
   </data>
@@ -1166,7 +1388,7 @@
     <value>システム自体のセキュリティから設定されます。手動で選ぶには、システムをクリアするか変更してください。</value>
   </data>
   <data name="FittingNpcUnlinked" xml:space="preserve">
-    <value>NPCステーション — リグは装着できません。ステーションをリンクすると、提供されているサービスが一覧表示されます。</value>
+    <value>NPCステーション — リグは装着できません。ステーションをリンクすると、提供されているサービスが一覧表示されます。プレイヤーのストラクチャなら、上で種類を選んでください。</value>
   </data>
   <data name="FittingNpcLinked" xml:space="preserve">
     <value>NPCステーション — リグは装着できず、サービスモジュールはステーション自体のサービスを表します。</value>
@@ -1176,6 +1398,33 @@
   </data>
   <data name="FittingByHand" xml:space="preserve">
     <value>手動入力 — この装備はリンクしたストラクチャにも書き込まれます。</value>
+  </data>
+  <data name="GapNoSystem" xml:space="preserve">
+    <value>ソーラーシステムが不明なため、ジョブ費用にシステムコスト指数が含まれません。</value>
+  </data>
+  <data name="GapNoServices" xml:space="preserve">
+    <value>サービスモジュールがないため、ここではジョブを実行できません。計画では使われます。</value>
+  </data>
+  <data name="GapStillNpc" xml:space="preserve">
+    <value>種類はNPCステーションですが、プレイヤーのストラクチャのようです。リグとボーナスは含まれません。</value>
+  </data>
+  <data name="GapEmptyRigs" xml:space="preserve">
+    <value>空のリグスロット：{1}のうち{0}。ボーナスはありません。</value>
+  </data>
+  <data name="GapNotLinked" xml:space="preserve">
+    <value>実際の施設にリンクされていないため、進行中のジョブと照合できません。</value>
+  </data>
+  <data name="GapNoTax" xml:space="preserve">
+    <value>税が0 %です。所有者が課税していないか確認してください。</value>
+  </data>
+  <data name="TipGapMustFix" xml:space="preserve">
+    <value>修正が必要です。このままでは費用やジョブが正しくなりません。</value>
+  </data>
+  <data name="TipGapWorthChecking" xml:space="preserve">
+    <value>確認をおすすめします。このままで正しい場合もあります。</value>
+  </data>
+  <data name="TipParkHasGap" xml:space="preserve">
+    <value>このパークのストラクチャに不足があり、費用やジョブが正しくなりません。パークを開いて確認してください。</value>
   </data>
   <data name="FacilityNotLinked" xml:space="preserve">
     <value>未リンク — ここのジョブはリグのチェックが行われません</value>
@@ -1659,6 +1908,12 @@
   </data>
   <data name="TipUseAcquisitionCost" xml:space="preserve">
     <value>材料を、取得コストの期間（設定 → マーケット）に自分たちが購入した1単位あたりの価格で計算します。その期間に購入していないアイテムは市場価格を使います。製品の価値は市場価格のままです。</value>
+  </data>
+  <data name="CalcFeePct" xml:space="preserve">
+    <value>手数料 %</value>
+  </data>
+  <data name="TipCalcSellingPct" xml:space="preserve">
+    <value>予定する売り方で販売にかかる費用。利益と利益率からのみ差し引かれ、コストには含まれません。0なら何も引きません。次の計算から適用されます。</value>
   </data>
   <data name="OwnedIncludeInvented" xml:space="preserve">
     <value>発明できるものを含める</value>

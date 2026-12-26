@@ -154,6 +154,24 @@
   <data name="ErrorWithMessage" xml:space="preserve">
     <value>Fehler: {0}</value>
   </data>
+  <data name="SalesTaxPct" xml:space="preserve">
+    <value>Umsatzsteuer %</value>
+  </data>
+  <data name="BrokerFeePct" xml:space="preserve">
+    <value>Maklergebühr %</value>
+  </data>
+  <data name="TipSalesTaxPct" xml:space="preserve">
+    <value>Wird hier von jedem Gewinn abgezogen: Jeder Verkauf am Markt zahlt sie. Bleibt das Feld leer, gilt, was du laut Wallet üblicherweise zahlst, oder 7,5, wenn dort nichts steht.</value>
+  </data>
+  <data name="TipBrokerFeePct" xml:space="preserve">
+    <value>Wird vom Gewinn abgezogen, wenn du eine Verkaufsorder aufgibst; ein Verkauf an eine Kauforder zahlt keine. Spielerstrukturen legen ihre eigene fest. Bleibt das Feld leer, gilt, was du laut Wallet üblicherweise zahlst, oder 3, wenn dort nichts steht.</value>
+  </data>
+  <data name="ErrSalesTaxPct" xml:space="preserve">
+    <value>Bitte gib eine Umsatzsteuer zwischen 0 und 100 Prozent ein (oder lass das Feld leer, um die aus deinem Wallet zu verwenden).</value>
+  </data>
+  <data name="ErrBrokerFeePct" xml:space="preserve">
+    <value>Bitte gib eine Maklergebühr zwischen 0 und 100 Prozent ein (oder lass das Feld leer, um die aus deinem Wallet zu verwenden).</value>
+  </data>
   <data name="PriceTypeBuy" xml:space="preserve">
     <value>Kauf</value>
   </data>
@@ -192,6 +210,9 @@
   </data>
   <data name="AlarmActionDialog" xml:space="preserve">
     <value>Dialog</value>
+  </data>
+  <data name="AlarmActionSend" xml:space="preserve">
+    <value>An Slack, Discord oder ntfy senden</value>
   </data>
   <data name="PagerNoResults" xml:space="preserve">
     <value>Keine Ergebnisse</value>

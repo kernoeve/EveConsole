@@ -211,6 +211,8 @@ public class MarketOrder
     public int?   RegionId     { get; set; }
     public string? State       { get; set; }
     public bool   IsHistory    { get; set; }
+    /// <summary>Which member placed a corporation's order. Null for a character's own, and for one fetched before this was kept.</summary>
+    public long?  IssuedByCharacterId { get; set; }
 }
 
 // ── Contracts ─────────────────────────────────────────────────────────────────

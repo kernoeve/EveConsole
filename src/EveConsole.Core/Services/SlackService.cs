@@ -5,6 +5,7 @@ using System.Text;
 using System.Text.Json;
 using EveConsole.Auth;
 using EveConsole.Localization;
+using Microsoft.EntityFrameworkCore;
 
 namespace EveConsole.Services;
 
@@ -56,7 +57,7 @@ public sealed record SlackDestination(string Kind, string Id, string Label, stri
 /// Slack returns HTTP 200 even for failures, with {"ok":false,"error":"..."} — always check "ok".
 /// </summary>
 
-public class SlackService
+public partial class SlackService
 {
     public const string TokenKey    = "slack.user_token";
     private const string RefreshKey = "slack.refresh_token";
@@ -97,7 +98,27 @@ public class SlackService
         var row = new Models.SlackWebhook { Name = (name ?? "").Trim(), Url = (url ?? "").Trim() };
         db.SlackWebhooks.Add(row);
         await db.SaveChangesAsync(ct);
+        DataChanges.Announce(DataArea.AlarmDestinations);
         return row;
+    }
+
+    public async Task<Models.SlackWebhook?> FindWebhookAsync(int id, CancellationToken ct = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        return await db.SlackWebhooks.FindAsync([id], ct);
+    }
+
+    /// <summary>A member's id as Slack writes one, for a mention.</summary>
+    public static bool IsMemberId(string id) => MemberIdPattern.IsMatch(id);
+
+    [System.Text.RegularExpressions.GeneratedRegex("^[UW][A-Z0-9]{6,20}$")]
+    private static partial System.Text.RegularExpressions.Regex MemberIdPattern { get; }
+
+    /// <summary>Whom an alarm sent through a webhook mentions; empty for nobody.</summary>
+    public async Task SetMentionAsync(int id, string memberId, CancellationToken ct = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
+        await db.SlackWebhooks.Where(w => w.Id == id).ExecuteUpdateAsync(s => s.SetProperty(w => w.MentionId, memberId), ct);
     }
 
     public async Task RemoveWebhookAsync(int id, CancellationToken ct = default)
@@ -107,6 +128,7 @@ public class SlackService
         if (row is null) return;
         db.SlackWebhooks.Remove(row);
         await db.SaveChangesAsync(ct);
+        DataChanges.Announce(DataArea.AlarmDestinations);
     }
 
     private static string WebhookIdKey(string area) => $"slack.webhook_id.{area}";
@@ -419,6 +441,8 @@ public class SlackService
     /// body "ok" and an HTTP status, not with Slack's usual <c>{"ok":true}</c>. Parsing the reply
     /// as JSON throws on success.</para>
     /// </summary>
+    private static readonly TimeSpan MaxWebhookWait = TimeSpan.FromSeconds(30);
+
     public async Task<SlackPostResult> PostWebhookAsync(
         string url, string text, object? blocks = null, CancellationToken ct = default)
     {
@@ -430,11 +454,20 @@ public class SlackService
             // ⚠️ A bare client, not Client(): a webhook URL is its own credential and carries the
             // whole destination. Sending an Authorization header alongside it is at best noise and
             // at worst a token posted to a workspace that is not the token's own.
-            using var client  = _httpFactory.CreateClient();
-            using var content = new StringContent(
-                JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+            using var client = _httpFactory.CreateClient();
+            var       json   = JsonSerializer.Serialize(payload);
+            Task<HttpResponseMessage> PostAsync() => client.PostAsync(url, new StringContent(json, Encoding.UTF8, "application/json"), ct);
 
-            using var res  = await client.PostAsync(url, content, ct);
+            var first = await PostAsync();
+            // Too fast: once more after the wait Slack asks for, about a second as a rule.
+            if (first.StatusCode == System.Net.HttpStatusCode.TooManyRequests
+                && (first.Headers.RetryAfter?.Delta ?? TimeSpan.FromSeconds(1)) is var wait && wait <= MaxWebhookWait)
+            {
+                first.Dispose();
+                await Task.Delay(wait, ct);
+                first = await PostAsync();
+            }
+            using var res  = first;
             var       body = (await res.Content.ReadAsStringAsync(ct)).Trim();
 
             if (res.IsSuccessStatusCode && body.Equals("ok", StringComparison.OrdinalIgnoreCase))

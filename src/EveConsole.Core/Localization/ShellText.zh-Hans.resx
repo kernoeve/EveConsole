@@ -43,6 +43,9 @@
   <data name="NavCharacters" xml:space="preserve">
     <value>角色</value>
   </data>
+  <data name="NavSkillPlans" xml:space="preserve">
+    <value>技能计划</value>
+  </data>
   <data name="NavAssets" xml:space="preserve">
     <value>资产</value>
   </data>
@@ -99,6 +102,9 @@
   </data>
   <data name="NavStandingBuyOrders" xml:space="preserve">
     <value>长期收购订单</value>
+  </data>
+  <data name="NavMarketOrders" xml:space="preserve">
+    <value>市场订单</value>
   </data>
   <data name="NavOrderTracker" xml:space="preserve">
     <value>订单跟踪</value>
@@ -225,6 +231,111 @@
   </data>
   <data name="TipSettings" xml:space="preserve">
     <value>设置</value>
+  </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="SearchTip" xml:space="preserve">
+    <value>搜索整个应用（{0}）</value>
+  </data>
+  <data name="SearchTipNoKey" xml:space="preserve">
+    <value>搜索整个应用</value>
+  </data>
+  <data name="SearchHint" xml:space="preserve">
+    <value>查找工具、物品、星系、飞行员、建筑……</value>
+  </data>
+  <data name="SearchKeys" xml:space="preserve">
+    <value>↑ ↓ 选择 · Enter 打开 · Ctrl+Enter 更多 · Esc 关闭</value>
+  </data>
+  <data name="SearchRecent" xml:space="preserve">
+    <value>最近打开</value>
+  </data>
+  <data name="SearchClearRecent" xml:space="preserve">
+    <value>清空列表</value>
+  </data>
+  <data name="SearchKeepTyping" xml:space="preserve">
+    <value>请至少输入 2 个字符。</value>
+  </data>
+  <data name="SearchNothing" xml:space="preserve">
+    <value>未找到任何内容。</value>
+  </data>
+  <data name="SearchAskingEve" xml:space="preserve">
+    <value>正在同时搜索 EVE……</value>
+  </data>
+  <data name="SearchNoCharacter" xml:space="preserve">
+    <value>仅显示应用已知的内容。要搜索整个 EVE，请使用拥有 {0} 权限范围的角色登录。</value>
+  </data>
+  <data name="SearchEveNoAnswer" xml:space="preserve">
+    <value>目前无法搜索 EVE。以下是应用已知的内容。</value>
+  </data>
+  <data name="SearchInEve" xml:space="preserve">
+    <value>{0} · 在 EVE 中找到</value>
+  </data>
+  <data name="SearchMoreTip" xml:space="preserve">
+    <value>其他操作（Ctrl+Enter）</value>
+  </data>
+  <data name="SearchOpen" xml:space="preserve">
+    <value>打开</value>
+  </data>
+  <data name="SearchCopyName" xml:space="preserve">
+    <value>复制名称</value>
+  </data>
+  <data name="SearchShowSystem" xml:space="preserve">
+    <value>显示所在星系</value>
+  </data>
+  <data name="SearchShowEntityPage" xml:space="preserve">
+    <value>显示击杀和历史</value>
+  </data>
+  <data name="SearchZkillboard" xml:space="preserve">
+    <value>在 zKillboard 上打开</value>
+  </data>
+  <data name="SearchKindTools" xml:space="preserve">
+    <value>工具</value>
+  </data>
+  <data name="SearchKindSettings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="SearchKindMyCharacters" xml:space="preserve">
+    <value>我的角色</value>
+  </data>
+  <data name="SearchKindMyCorporations" xml:space="preserve">
+    <value>我的军团</value>
+  </data>
+  <data name="SearchKindItems" xml:space="preserve">
+    <value>物品</value>
+  </data>
+  <data name="SearchKindSystems" xml:space="preserve">
+    <value>星系</value>
+  </data>
+  <data name="SearchKindConstellations" xml:space="preserve">
+    <value>星座</value>
+  </data>
+  <data name="SearchKindRegions" xml:space="preserve">
+    <value>星域</value>
+  </data>
+  <data name="SearchKindStations" xml:space="preserve">
+    <value>空间站</value>
+  </data>
+  <data name="SearchKindStructures" xml:space="preserve">
+    <value>建筑</value>
+  </data>
+  <data name="SearchKindPlans" xml:space="preserve">
+    <value>生产计划</value>
+  </data>
+  <data name="SearchKindPilots" xml:space="preserve">
+    <value>飞行员</value>
+  </data>
+  <data name="SearchKindCorporations" xml:space="preserve">
+    <value>军团</value>
+  </data>
+  <data name="SearchKindAlliances" xml:space="preserve">
+    <value>联盟</value>
+  </data>
+  <data name="SearchKindContracts" xml:space="preserve">
+    <value>合同</value>
+  </data>
+  <data name="SearchKindPublicContracts" xml:space="preserve">
+    <value>公开合同</value>
   </data>
   <data name="TipAbout" xml:space="preserve">
     <value>关于 EVE Console</value>

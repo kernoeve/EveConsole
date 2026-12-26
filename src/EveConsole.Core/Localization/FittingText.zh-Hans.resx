@@ -232,6 +232,18 @@
   <data name="NotSavedYet" xml:space="preserve">
     <value>尚未保存</value>
   </data>
+  <data name="SkillsWhoCanFly" xml:space="preserve">
+    <value>谁能使用此装配？</value>
+  </data>
+  <data name="SkillsCanFly" xml:space="preserve">
+    <value>{0} 具备此装配所需的技能</value>
+  </data>
+  <data name="SkillsLackingOther" xml:space="preserve">
+    <value>{1} 尚无法使用其中 {0} 项：需训练 {2}</value>
+  </data>
+  <data name="TipSkillLine" xml:space="preserve">
+    <value>显示您的每个角色缺少哪些技能以及需要多长时间</value>
+  </data>
   <data name="TitleOverwriteFit" xml:space="preserve">
     <value>覆盖装配</value>
   </data>

@@ -425,6 +425,14 @@ public partial class EsiClient
         catch { return []; }
     }
 
+    /// <summary>Everyone whose name holds the text, and the structures of that name the character may dock at, in one call. Null when ESI didn't answer.</summary>
+    public async Task<EsiSearchIds?> SearchAsync(long charId, string text, CancellationToken ct = default)
+    {
+        var r = await ExecuteAuthAsync<EsiSearchIds>(charId,
+            $"characters/{charId}/search/?categories=character,corporation,alliance,structure&search={Uri.EscapeDataString(text)}&strict=false", ct);
+        return r.IsSuccess ? r.Data ?? new EsiSearchIds(null, null, null, null) : null;
+    }
+
     public async Task<List<int>> SearchCharacterIdsAsync(long charId, string name, CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(name)) return [];

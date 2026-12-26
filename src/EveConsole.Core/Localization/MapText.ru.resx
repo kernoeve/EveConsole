@@ -1590,6 +1590,45 @@
   <data name="RouteNone" xml:space="preserve">
     <value>Нет маршрута с прыжками не длиннее {0:N2} св. г. Нужен корпус с большей дальностью или более высокий уровень навыка «Калибровка гипердвигателей».</value>
   </data>
+  <data name="JumpPilotLabel" xml:space="preserve">
+    <value>ПИЛОТ</value>
+  </data>
+  <data name="JumpNoPilot" xml:space="preserve">
+    <value>Без пилота</value>
+  </data>
+  <data name="TipJumpPilot" xml:space="preserve">
+    <value>Время считается от усталости от гиперпрыжков этого пилота, а два его навыка подставляются ниже. Их можно изменить.</value>
+  </data>
+  <data name="StatusLoadPilotsFailed" xml:space="preserve">
+    <value>Не удалось загрузить ваших персонажей: {0}</value>
+  </data>
+  <data name="JumpTimes" xml:space="preserve">
+    <value>Ожидание {0} · вылет в {1}, прибытие в {2} (EVE) · усталость по прибытии {3}, пройдёт в {4}</value>
+  </data>
+  <data name="JumpStartNobody" xml:space="preserve">
+    <value>Считается без начальной усталости. Выберите пилота, чтобы учесть его усталость.</value>
+  </data>
+  <data name="JumpStartUnknown" xml:space="preserve">
+    <value>Усталость от гиперпрыжков для {0} ещё не прочитана, поэтому считается с нуля.</value>
+  </data>
+  <data name="JumpStartFrom" xml:space="preserve">
+    <value>Отсчёт от {0}: усталость {1}, прыжок возможен через {2}, прочитано в {3}. Более поздний прыжок не учтён.</value>
+  </data>
+  <data name="TipJumpTimes" xml:space="preserve">
+    <value>Каждый прыжок совершается, как только двигатель готов. Дальние прыжки и прыжки с усталостью удлиняют ожидание. Для некоторых корпусов учитывается лишь часть расстояния.</value>
+  </data>
+  <data name="ColWaitFirst" xml:space="preserve">
+    <value>Ждать перед</value>
+  </data>
+  <data name="ColFatigueAfter" xml:space="preserve">
+    <value>Усталость после</value>
+  </data>
+  <data name="JumpStopAvoided" xml:space="preserve">
+    <value>⚠ В списке избегания</value>
+  </data>
+  <data name="RouteNoneAvoided" xml:space="preserve">
+    <value>Нет маршрута с прыжками до {0:N2} св. г. в обход списка избегания.</value>
+  </data>
   <data name="IndexShortManufacturing" xml:space="preserve">
     <value>Произв.</value>
   </data>
@@ -1971,7 +2010,7 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
     <value>Начать там, где находится персонаж</value>
   </data>
   <data name="TipRouteSwap" xml:space="preserve">
-    <value>Поменять местами «откуда» и «куда»</value>
+    <value>Развернуть маршрут</value>
   </data>
   <data name="RoutePreferenceLabel" xml:space="preserve">
     <value>Предпочитать</value>
@@ -2019,7 +2058,7 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
     <value>Избегаемых систем: {0}</value>
   </data>
   <data name="HintAvoidAdd" xml:space="preserve">
-    <value>Добавить систему для обхода</value>
+    <value>Добавить систему, созвездие или регион</value>
   </data>
   <data name="TipAvoidRemove" xml:space="preserve">
     <value>Убрать из списка избегания</value>
@@ -2035,6 +2074,150 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   </data>
   <data name="RouteRulesNote" xml:space="preserve">
     <value>КБТ не могут пользоваться прыжковыми мостами, кроме Rorqual, грузовых кораблей и прыжковых грузовиков. Автопилот игры получает каждый мост как путевую точку; врата между ними он выбирает сам.</value>
+  </data>
+  <data name="RouteStopsLabel" xml:space="preserve">
+    <value>Остановки</value>
+  </data>
+  <data name="HintRouteStop" xml:space="preserve">
+    <value>Добавить остановку</value>
+  </data>
+  <data name="RoutePaste" xml:space="preserve">
+    <value>Вставить</value>
+  </data>
+  <data name="TipRoutePaste" xml:space="preserve">
+    <value>Добавить системы из буфера обмена: по одной в строке или через запятую</value>
+  </data>
+  <data name="RouteNothingToPaste" xml:space="preserve">
+    <value>В буфере обмена нет названий систем.</value>
+  </data>
+  <data name="RoutePasteUnknown" xml:space="preserve">
+    <value>Добавлено остановок: {0}. Не системы: {1}</value>
+  </data>
+  <data name="RouteTooManyStops" xml:space="preserve">
+    <value>В маршруте может быть не больше остановок, чем {0}, считая начало и конец.</value>
+  </data>
+  <data name="TipRouteStopUp" xml:space="preserve">
+    <value>Раньше</value>
+  </data>
+  <data name="TipRouteStopDown" xml:space="preserve">
+    <value>Позже</value>
+  </data>
+  <data name="TipRouteStopRemove" xml:space="preserve">
+    <value>Убрать эту остановку из маршрута</value>
+  </data>
+  <data name="RouteAddStop" xml:space="preserve">
+    <value>Добавить {0} как остановку маршрута</value>
+  </data>
+  <data name="RouteReturnToStart" xml:space="preserve">
+    <value>Вернуться в начало</value>
+  </data>
+  <data name="RouteKeepLast" xml:space="preserve">
+    <value>Последнюю остановку оставить последней</value>
+  </data>
+  <data name="RouteBestOrder" xml:space="preserve">
+    <value>Лучший порядок</value>
+  </data>
+  <data name="TipRouteBestOrder" xml:space="preserve">
+    <value>Расставить остановки так, чтобы при выбранном предпочтении прыжков было меньше всего. Начало остаётся первым.</value>
+  </data>
+  <data name="RouteOrderBest" xml:space="preserve">
+    <value>Остановки расставлены в лучшем порядке.</value>
+  </data>
+  <data name="RouteOrderAlready" xml:space="preserve">
+    <value>Остановки уже стояли в лучшем порядке.</value>
+  </data>
+  <data name="RouteOrderGood" xml:space="preserve">
+    <value>Хороший порядок, но, возможно, не самый лучший: если остановок больше {0}, сравнить все варианты нельзя.</value>
+  </data>
+  <data name="RouteOrderNeedsStops" xml:space="preserve">
+    <value>Сначала добавьте остановки, которые нужно расставить.</value>
+  </data>
+  <data name="RouteLegJumps" xml:space="preserve">
+    <value>{0}. {1} → {2}: {3}</value>
+  </data>
+  <data name="RouteLegNotFound" xml:space="preserve">
+    <value>Маршрута из {0} в {1} нет: системы не связаны разрешёнными путями, или список избегания перекрывает все пути.</value>
+  </data>
+  <data name="RouteThroughAvoided" xml:space="preserve">
+    <value>⚠ Одна из остановок находится в избегаемом созвездии или регионе. Избегаемых систем по пути: {0}, меньше нельзя.</value>
+  </data>
+  <data name="RouteSameWay" xml:space="preserve">
+    <value>Кратчайший путь одновременно и более безопасный.</value>
+  </data>
+  <data name="RouteOptionDanger" xml:space="preserve">
+    <value>Систем с врагами: {0} · уничтожено за последний час: {1}</value>
+  </data>
+  <data name="RouteOptionUsed" xml:space="preserve">
+    <value>показан</value>
+  </data>
+  <data name="TipRouteOption" xml:space="preserve">
+    <value>Выбрать этот путь</value>
+  </data>
+  <data name="TipRouteIsStop" xml:space="preserve">
+    <value>Остановка</value>
+  </data>
+  <data name="RouteStopsNote" xml:space="preserve">
+    <value>Каждая остановка тоже ставится точкой маршрута, в этом порядке. Кнопка оптимизации в самой игре его изменит.</value>
+  </data>
+  <data name="AvoidConstellation" xml:space="preserve">
+    <value>Созвездие</value>
+  </data>
+  <data name="AvoidAllowed" xml:space="preserve">
+    <value>Всё равно разрешена</value>
+  </data>
+  <data name="AvoidAddConstellation" xml:space="preserve">
+    <value>Добавить созвездие {0} в список избегания</value>
+  </data>
+  <data name="AvoidRemoveConstellation" xml:space="preserve">
+    <value>Убрать созвездие {0} из списка избегания</value>
+  </data>
+  <data name="AvoidAddRegion" xml:space="preserve">
+    <value>Добавить регион {0} в список избегания</value>
+  </data>
+  <data name="AvoidRemoveRegion" xml:space="preserve">
+    <value>Убрать регион {0} из списка избегания</value>
+  </data>
+  <data name="SavedRouteLabel" xml:space="preserve">
+    <value>Сохранённый маршрут</value>
+  </data>
+  <data name="SavedRouteNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="SavedRouteUpdate" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="SavedRouteMenu" xml:space="preserve">
+    <value>Сохранить…</value>
+  </data>
+  <data name="SavedRouteNameHint" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="SavedRouteSaveNew" xml:space="preserve">
+    <value>Сохранить как новый</value>
+  </data>
+  <data name="SavedRouteRename" xml:space="preserve">
+    <value>Переименовать</value>
+  </data>
+  <data name="SavedRouteDelete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="TitleDeleteSavedRoute" xml:space="preserve">
+    <value>Удаление сохранённого маршрута</value>
+  </data>
+  <data name="ConfirmDeleteSavedRoute" xml:space="preserve">
+    <value>Удалить сохранённый маршрут «{0}»?</value>
+  </data>
+  <data name="SavedRouteNothing" xml:space="preserve">
+    <value>Сохранять нечего: сначала проложите маршрут.</value>
+  </data>
+  <data name="SavedRouteNoName" xml:space="preserve">
+    <value>Сначала введите название.</value>
+  </data>
+  <data name="SavedRouteNameTaken" xml:space="preserve">
+    <value>Маршрут с названием «{0}» уже есть.</value>
+  </data>
+  <data name="SavedRouteLonger" xml:space="preserve">
+    <value>Длиннее, чем при сохранении: прыжков было {0}, стало {1}.</value>
   </data>
   <data name="RouteShowOnMap" xml:space="preserve">
     <value>Показать на карте</value>
@@ -2131,6 +2314,33 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   </data>
   <data name="RouteNobodyOnline" xml:space="preserve">
     <value>Ни один персонаж не в игре; игра принимает пункт назначения только для персонажа в игре.</value>
+  </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>Добавить путевую точку</value>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0} (нет персонажей в игре)</value>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>Выбрать нескольких…</value>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>Выбор персонажей</value>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>Отправить</value>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>Пункт назначения {0} задан: {1}.</value>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>Путевая точка {0} добавлена: {1}.</value>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>Не задано для {0}: {1}</value>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>нет разрешения. Войдите этим персонажем заново.</value>
   </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>Убрать маршрут здесь и на карте</value>
@@ -2260,6 +2470,237 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   </data>
   <data name="LegendCampaigns" xml:space="preserve">
     <value>Бой за суверенитет (⚔); красное кольцо, когда начался. Наведите курсор: структура, защитник, начало и счёт.</value>
+  </data>
+  <data name="SkyhooksToggle" xml:space="preserve">
+    <value>Скайхуки</value>
+  </data>
+  <data name="TipSkyhooksToggle" xml:space="preserve">
+    <value>Показать скайхуки, которые можно ограбить: закрашенный ↧ — окно открыто сейчас, контурный — откроется скоро. В списке игры нет ни владельца, ни сведений о том, осталось ли что забрать.</value>
+  </data>
+  <data name="LegendSkyhooks" xml:space="preserve">
+    <value>Скайхук, который можно ограбить (↧): закрашен, пока окно открыто, контурный, если откроется скоро; число — если их несколько. Наведите курсор, чтобы увидеть планеты и время.</value>
+  </data>
+  <data name="SkyhookTitle" xml:space="preserve">
+    <value>Скайхуки, доступные для ограбления: {0}</value>
+  </data>
+  <data name="SysWormholeLabel" xml:space="preserve">
+    <value>Класс червоточины</value>
+  </data>
+  <data name="WormholeShattered" xml:space="preserve">
+    <value>{0}, разрушенная</value>
+  </data>
+  <data name="WormholeThera" xml:space="preserve">
+    <value>{0}, Тера</value>
+  </data>
+  <data name="WormholeDrifter" xml:space="preserve">
+    <value>{0}, система дрифтеров</value>
+  </data>
+  <data name="WormholeClassUnknown" xml:space="preserve">
+    <value>неизвестен</value>
+  </data>
+  <data name="SysEffectLabel" xml:space="preserve">
+    <value>Эффект</value>
+  </data>
+  <data name="EffectNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="EffectNotRead" xml:space="preserve">
+    <value>Неизвестно: импортируйте статические данные заново в настройках</value>
+  </data>
+  <data name="EffectPulsar" xml:space="preserve">
+    <value>Пульсар</value>
+  </data>
+  <data name="EffectMagnetar" xml:space="preserve">
+    <value>Магнетар</value>
+  </data>
+  <data name="EffectRedGiant" xml:space="preserve">
+    <value>Красный гигант</value>
+  </data>
+  <data name="EffectBlackHole" xml:space="preserve">
+    <value>Чёрная дыра</value>
+  </data>
+  <data name="EffectCataclysmic" xml:space="preserve">
+    <value>Катаклизмическая переменная</value>
+  </data>
+  <data name="EffectWolfRayet" xml:space="preserve">
+    <value>Звезда Вольфа — Райе</value>
+  </data>
+  <data name="EffectLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="EffectShieldHp" xml:space="preserve">
+    <value>Запас прочности щита</value>
+  </data>
+  <data name="EffectArmorHp" xml:space="preserve">
+    <value>Запас прочности брони</value>
+  </data>
+  <data name="EffectShieldResist" xml:space="preserve">
+    <value>Сопротивляемость щита</value>
+  </data>
+  <data name="EffectArmorResist" xml:space="preserve">
+    <value>Сопротивляемость брони</value>
+  </data>
+  <data name="EffectSignature" xml:space="preserve">
+    <value>Радиус сигнатуры</value>
+  </data>
+  <data name="EffectCapRecharge" xml:space="preserve">
+    <value>Время регенерации накопителя</value>
+  </data>
+  <data name="EffectCapacitor" xml:space="preserve">
+    <value>Ёмкость накопителя</value>
+  </data>
+  <data name="EffectNeut" xml:space="preserve">
+    <value>Мощность нейтрализаторов и вампиров</value>
+  </data>
+  <data name="EffectInertia" xml:space="preserve">
+    <value>Инертность</value>
+  </data>
+  <data name="EffectTargeting" xml:space="preserve">
+    <value>Дальность захвата целей</value>
+  </data>
+  <data name="EffectMissileVelocity" xml:space="preserve">
+    <value>Скорость ракет</value>
+  </data>
+  <data name="EffectShipVelocity" xml:space="preserve">
+    <value>Скорость корабля</value>
+  </data>
+  <data name="EffectExplosionVelocity" xml:space="preserve">
+    <value>Скорость взрыва ракет</value>
+  </data>
+  <data name="EffectExplosionRadius" xml:space="preserve">
+    <value>Радиус взрыва ракет</value>
+  </data>
+  <data name="EffectWeb" xml:space="preserve">
+    <value>Мощность стазис-индукторов</value>
+  </data>
+  <data name="EffectLocalArmorRep" xml:space="preserve">
+    <value>Объём ремонта брони</value>
+  </data>
+  <data name="EffectLocalShieldRep" xml:space="preserve">
+    <value>Объём накачки щита</value>
+  </data>
+  <data name="EffectRemoteShieldRep" xml:space="preserve">
+    <value>Объём дистанционной накачки щита</value>
+  </data>
+  <data name="EffectRemoteArmorRep" xml:space="preserve">
+    <value>Объём дистанционного ремонта брони</value>
+  </data>
+  <data name="EffectRemoteCap" xml:space="preserve">
+    <value>Объём дистанционной передачи энергии</value>
+  </data>
+  <data name="EffectTracking" xml:space="preserve">
+    <value>Скорость наведения турелей</value>
+  </data>
+  <data name="EffectDamage" xml:space="preserve">
+    <value>Урон</value>
+  </data>
+  <data name="EffectPainter" xml:space="preserve">
+    <value>Мощность целеуказателей</value>
+  </data>
+  <data name="EffectHeatDamage" xml:space="preserve">
+    <value>Урон модулям от перегрева</value>
+  </data>
+  <data name="EffectOverload" xml:space="preserve">
+    <value>Бонус перегрева</value>
+  </data>
+  <data name="EffectSmartbombRange" xml:space="preserve">
+    <value>Радиус смартбомб</value>
+  </data>
+  <data name="EffectSmartbombDamage" xml:space="preserve">
+    <value>Урон смартбомб</value>
+  </data>
+  <data name="EffectSmallWeapons" xml:space="preserve">
+    <value>Урон малых орудий</value>
+  </data>
+  <data name="TabSignatures" xml:space="preserve">
+    <value>Сигналы</value>
+  </data>
+  <data name="SigPaste" xml:space="preserve">
+    <value>Вставить скан</value>
+  </data>
+  <data name="TipSigPaste" xml:space="preserve">
+    <value>В окне сканера зондов в игре щёлкните один результат, нажмите Ctrl+A и Ctrl+C, затем эту кнопку или Ctrl+V здесь. Работает с игрой на любом языке.</value>
+  </data>
+  <data name="SigClear" xml:space="preserve">
+    <value>Убрать исчезнувшие и старые</value>
+  </data>
+  <data name="SigNone" xml:space="preserve">
+    <value>Для этой системы сигналов не сохранено. Скопируйте список из окна сканера зондов в игре и вставьте сюда.</value>
+  </data>
+  <data name="SigSummary" xml:space="preserve">
+    <value>В списке при последней вставке: {0}, {1} по времени EVE</value>
+  </data>
+  <data name="SigPasted" xml:space="preserve">
+    <value>Новых: {0}, на месте: {1}, исчезло: {2}</value>
+  </data>
+  <data name="SigNothing" xml:space="preserve">
+    <value>Из сканера зондов ничего не скопировано: список не изменился.</value>
+  </data>
+  <data name="SigColId" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="SigColGroup" xml:space="preserve">
+    <value>Группа</value>
+  </data>
+  <data name="SigColName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="SigColState" xml:space="preserve">
+    <value>Состояние</value>
+  </data>
+  <data name="SigColFirst" xml:space="preserve">
+    <value>Впервые замечен</value>
+  </data>
+  <data name="SigColLast" xml:space="preserve">
+    <value>Последний раз замечен</value>
+  </data>
+  <data name="SigColType" xml:space="preserve">
+    <value>Тип червоточины</value>
+  </data>
+  <data name="SigColLeads" xml:space="preserve">
+    <value>Ведёт в</value>
+  </data>
+  <data name="SigNew" xml:space="preserve">
+    <value>Новый</value>
+  </data>
+  <data name="SigListed" xml:space="preserve">
+    <value>На месте</value>
+  </data>
+  <data name="SigGone" xml:space="preserve">
+    <value>Нет с {0}</value>
+  </data>
+  <data name="SigOld" xml:space="preserve">
+    <value>До даунтайма</value>
+  </data>
+  <data name="TipSigGone" xml:space="preserve">
+    <value>Его не было в последней вставке. Если скопирована лишь часть списка, он может быть ещё на месте.</value>
+  </data>
+  <data name="TipSigOld" xml:space="preserve">
+    <value>В даунтайм (11:00 по времени EVE) каждый сигнал получает новый ID, поэтому этот уже не опознать. Само место может ещё существовать.</value>
+  </data>
+  <data name="SkyhookOpen" xml:space="preserve">
+    <value>{0}: открыт, осталось {1} (до {2:HH:mm} EVE)</value>
+  </data>
+  <data name="SkyhookSoon" xml:space="preserve">
+    <value>{0}: откроется через {1} (с {2:HH:mm} до {3:HH:mm} EVE)</value>
+  </data>
+  <data name="SkyhookPlanetId" xml:space="preserve">
+    <value>Планета {0}</value>
+  </data>
+  <data name="SkyhookMore" xml:space="preserve">
+    <value>и ещё {0}</value>
+  </data>
+  <data name="SkyhookSummary" xml:space="preserve">
+    <value>Открыто: {0}, скоро откроется: {1}. Прочитано в {2:HH:mm} EVE.</value>
+  </data>
+  <data name="SkyhookStale" xml:space="preserve">
+    <value>Сейчас список скайхуков прочитать не удаётся. Отметки получены {0} назад, появившихся позже среди них нет.</value>
+  </data>
+  <data name="SkyhookUnread" xml:space="preserve">
+    <value>Сейчас список скайхуков прочитать не удаётся, поэтому ни один не отмечен.</value>
+  </data>
+  <data name="SysSkyhooksLabel" xml:space="preserve">
+    <value>Скайхуки для ограбления</value>
   </data>
   <data name="CampaignsTab" xml:space="preserve">
     <value>Бои за суверенитет</value>

@@ -97,6 +97,48 @@
   <data name="TheFiltersBelowSearchNote" xml:space="preserve">
     <value>아래 필터는 이 범위 안에서 검색합니다.</value>
   </data>
+  <data name="SavedFilterLabel" xml:space="preserve">
+    <value>저장한 필터</value>
+  </data>
+  <data name="SavedFilterNone" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="SavedFilterUpdate" xml:space="preserve">
+    <value>변경 사항 저장</value>
+  </data>
+  <data name="SavedFilterMenu" xml:space="preserve">
+    <value>필터 저장…</value>
+  </data>
+  <data name="SavedFilterNameHint" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="SavedFilterSaveNew" xml:space="preserve">
+    <value>새로 저장</value>
+  </data>
+  <data name="SavedFilterRename" xml:space="preserve">
+    <value>이름 변경</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="TitleDeleteSavedFilter" xml:space="preserve">
+    <value>저장한 필터 삭제</value>
+  </data>
+  <data name="ConfirmDeleteSavedFilter" xml:space="preserve">
+    <value>저장한 필터 "{0}"을(를) 삭제하시겠습니까?</value>
+  </data>
+  <data name="SavedFilterLeftOut" xml:space="preserve">
+    <value>자산에 더 이상 없어 제외했습니다: {0}</value>
+  </data>
+  <data name="SavedFilterNothing" xml:space="preserve">
+    <value>저장할 내용이 없습니다. 값이 있는 필터가 없습니다.</value>
+  </data>
+  <data name="SavedFilterNoName" xml:space="preserve">
+    <value>먼저 이름을 입력하세요.</value>
+  </data>
+  <data name="SavedFilterNameTaken" xml:space="preserve">
+    <value>"{0}"(이)라는 필터가 이미 있습니다.</value>
+  </data>
   <data name="Apply" xml:space="preserve">
     <value>적용</value>
   </data>
@@ -603,6 +645,27 @@
   </data>
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
     <value>{0} 수율로 한 묶음을 정제했을 때 돌려받는 양으로, 이 아이템을 정제할 수 있는 최선의 조건입니다 — 널 시큐리티에 있는 리그 장착 타타라에서 필요한 스킬과 임플란트를 갖춘 경우입니다. 광물, 아이스, 위성 광물은 최대 90.6%이며, 압축 가스는 95%로 압축 해제되며, 나머지는 모두 고철 정제로 구조물이 아무리 좋아도 55%가 상한입니다. 직접 정제하면 이보다 적게 돌려받습니다.</value>
+  </data>
+  <data name="ReprocessOneBatchAtNote" xml:space="preserve">
+    <value>아래 아이템을 한 묶음 정제하면 돌려받는 것 중에 이 아이템이 있습니다. 수량은 설정 → 산업에서 정한 수율 기준입니다: {0}.</value>
+  </data>
+  <data name="WhatOneBatchReturnsAt" xml:space="preserve">
+    <value>설정 → 산업에서 정한 수율 {0}(으)로 한 묶음을 정제했을 때 돌려받는 양입니다: {1}.</value>
+  </data>
+  <data name="YieldsInUse" xml:space="preserve">
+    <value>정제 가치: {0} (설정 → 산업)</value>
+  </data>
+  <data name="YieldsMax" xml:space="preserve">
+    <value>최대 수율</value>
+  </data>
+  <data name="YieldsFixed" xml:space="preserve">
+    <value>고정 비율</value>
+  </data>
+  <data name="YieldsCharacter" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="YieldNpcStation" xml:space="preserve">
+    <value>NPC 정거장, 기본 {0}</value>
   </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>아이템 브라우저</value>
@@ -1119,6 +1182,21 @@
   </data>
   <data name="AssetColQuantity" xml:space="preserve">
     <value>수량</value>
+  </data>
+  <data name="AssetColMe" xml:space="preserve">
+    <value>ME</value>
+  </data>
+  <data name="AssetColTe" xml:space="preserve">
+    <value>TE</value>
+  </data>
+  <data name="AssetColRuns" xml:space="preserve">
+    <value>실행 횟수</value>
+  </data>
+  <data name="AssetRunsOriginal" xml:space="preserve">
+    <value>원본</value>
+  </data>
+  <data name="TipAssetBlueprintColumns" xml:space="preserve">
+    <value>블루프린트에만 표시됩니다. 정보를 알 수 없으면 비어 있습니다. 새 블루프린트는 다음에 ESI 블루프린트 목록을 읽을 때 채워지며, 코퍼레이션의 블루프린트는 디렉터 권한이 있는 캐릭터가 필요합니다.</value>
   </data>
   <data name="AssetColOwnerType" xml:space="preserve">
     <value>소유자 유형</value>

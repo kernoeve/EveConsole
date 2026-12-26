@@ -1464,6 +1464,45 @@
   <data name="RouteNone" xml:space="preserve">
     <value>점프당 {0:N2}광년 안에서 갈 수 있는 경로가 없습니다. 점프 거리가 더 긴 선체나 더 높은 점프 드라이브 최적화 스킬이 필요합니다.</value>
   </data>
+  <data name="JumpPilotLabel" xml:space="preserve">
+    <value>파일럿</value>
+  </data>
+  <data name="JumpNoPilot" xml:space="preserve">
+    <value>파일럿 없음</value>
+  </data>
+  <data name="TipJumpPilot" xml:space="preserve">
+    <value>시간은 이 파일럿의 점프 피로도에서 시작하며, 두 스킬이 아래에 채워집니다. 스킬은 계속 변경할 수 있습니다.</value>
+  </data>
+  <data name="StatusLoadPilotsFailed" xml:space="preserve">
+    <value>캐릭터를 불러올 수 없습니다: {0}</value>
+  </data>
+  <data name="JumpTimes" xml:space="preserve">
+    <value>대기 {0} · {1} 출발, {2} 도착 (EVE) · 도착 시 피로도 {3}, {4}에 해소</value>
+  </data>
+  <data name="JumpStartNobody" xml:space="preserve">
+    <value>피로도 없이 시작합니다. 파일럿을 선택하면 그 피로도에서 시작합니다.</value>
+  </data>
+  <data name="JumpStartUnknown" xml:space="preserve">
+    <value>{0}의 점프 피로도를 아직 읽지 못해 피로도 없이 시작합니다.</value>
+  </data>
+  <data name="JumpStartFrom" xml:space="preserve">
+    <value>{0} 기준: 피로도 {1}, 점프 가능까지 {2}, {3}에 읽음. 그 이후의 점프는 반영되지 않습니다.</value>
+  </data>
+  <data name="TipJumpTimes" xml:space="preserve">
+    <value>각 점프는 드라이브가 준비되는 즉시 실행한다고 봅니다. 긴 점프나 피로한 상태의 점프는 대기 시간을 늘립니다. 일부 선체는 거리의 일부만 계산됩니다.</value>
+  </data>
+  <data name="ColWaitFirst" xml:space="preserve">
+    <value>점프 전 대기</value>
+  </data>
+  <data name="ColFatigueAfter" xml:space="preserve">
+    <value>점프 후 피로도</value>
+  </data>
+  <data name="JumpStopAvoided" xml:space="preserve">
+    <value>⚠ 회피 목록에 있음</value>
+  </data>
+  <data name="RouteNoneAvoided" xml:space="preserve">
+    <value>점프당 {0:N2}광년 이내에서 회피 목록을 피하는 경로가 없습니다.</value>
+  </data>
   <data name="IndexShortManufacturing" xml:space="preserve">
     <value>제조</value>
   </data>
@@ -1845,7 +1884,7 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
     <value>캐릭터가 있는 곳에서 출발</value>
   </data>
   <data name="TipRouteSwap" xml:space="preserve">
-    <value>출발과 도착 바꾸기</value>
+    <value>경로 뒤집기</value>
   </data>
   <data name="RoutePreferenceLabel" xml:space="preserve">
     <value>선호</value>
@@ -1893,7 +1932,7 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
     <value>회피 항성계: {0}</value>
   </data>
   <data name="HintAvoidAdd" xml:space="preserve">
-    <value>회피할 항성계 추가</value>
+    <value>항성계, 성좌 또는 지역 추가</value>
   </data>
   <data name="TipAvoidRemove" xml:space="preserve">
     <value>회피 목록에서 제거</value>
@@ -1909,6 +1948,150 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   </data>
   <data name="RouteRulesNote" xml:space="preserve">
     <value>캐피탈 함선은 점프 브릿지를 사용할 수 없습니다(로퀄, 화물선, 점프 화물선 제외). 게임 오토파일럿에는 각 브릿지가 웨이포인트로 전달되며, 그 사이의 게이트는 오토파일럿이 직접 고릅니다.</value>
+  </data>
+  <data name="RouteStopsLabel" xml:space="preserve">
+    <value>경유지</value>
+  </data>
+  <data name="HintRouteStop" xml:space="preserve">
+    <value>경유지 추가</value>
+  </data>
+  <data name="RoutePaste" xml:space="preserve">
+    <value>붙여넣기</value>
+  </data>
+  <data name="TipRoutePaste" xml:space="preserve">
+    <value>클립보드의 항성계 이름을 추가합니다. 한 줄에 하나씩 또는 쉼표로 구분</value>
+  </data>
+  <data name="RouteNothingToPaste" xml:space="preserve">
+    <value>클립보드에 항성계 이름이 없습니다.</value>
+  </data>
+  <data name="RoutePasteUnknown" xml:space="preserve">
+    <value>추가한 경유지: {0}. 항성계가 아닌 이름: {1}</value>
+  </data>
+  <data name="RouteTooManyStops" xml:space="preserve">
+    <value>경로에는 출발과 도착을 포함해 최대 {0}곳까지 넣을 수 있습니다.</value>
+  </data>
+  <data name="TipRouteStopUp" xml:space="preserve">
+    <value>앞으로</value>
+  </data>
+  <data name="TipRouteStopDown" xml:space="preserve">
+    <value>뒤로</value>
+  </data>
+  <data name="TipRouteStopRemove" xml:space="preserve">
+    <value>이 경유지를 경로에서 빼기</value>
+  </data>
+  <data name="RouteAddStop" xml:space="preserve">
+    <value>{0}을(를) 경로의 경유지로 추가</value>
+  </data>
+  <data name="RouteReturnToStart" xml:space="preserve">
+    <value>출발지로 돌아오기</value>
+  </data>
+  <data name="RouteKeepLast" xml:space="preserve">
+    <value>마지막 도착지는 마지막에 두기</value>
+  </data>
+  <data name="RouteBestOrder" xml:space="preserve">
+    <value>최적 순서</value>
+  </data>
+  <data name="TipRouteBestOrder" xml:space="preserve">
+    <value>선택한 기준에서 점프 수가 가장 적은 순서로 경유지를 정렬합니다. 출발지는 그대로 처음입니다.</value>
+  </data>
+  <data name="RouteOrderBest" xml:space="preserve">
+    <value>경유지를 최적 순서로 정렬했습니다.</value>
+  </data>
+  <data name="RouteOrderAlready" xml:space="preserve">
+    <value>경유지가 이미 최적 순서입니다.</value>
+  </data>
+  <data name="RouteOrderGood" xml:space="preserve">
+    <value>좋은 순서이지만 최선이 아닐 수 있습니다. 정렬할 경유지가 {0}곳을 넘으면 모든 순서를 비교할 수 없습니다.</value>
+  </data>
+  <data name="RouteOrderNeedsStops" xml:space="preserve">
+    <value>먼저 정렬할 경유지를 추가하십시오.</value>
+  </data>
+  <data name="RouteLegJumps" xml:space="preserve">
+    <value>{0}. {1} → {2}: {3}</value>
+  </data>
+  <data name="RouteLegNotFound" xml:space="preserve">
+    <value>{0}에서 {1}(으)로 가는 경로 없음: 허용한 방법으로는 연결되지 않거나, 회피 목록이 모든 길을 막고 있습니다.</value>
+  </data>
+  <data name="RouteThroughAvoided" xml:space="preserve">
+    <value>⚠ 회피하는 성좌나 지역 안에 경유지가 있습니다. 가는 길에 지나는 회피 항성계: {0} (가능한 한 적게).</value>
+  </data>
+  <data name="RouteSameWay" xml:space="preserve">
+    <value>가장 짧은 길이 더 안전한 길이기도 합니다.</value>
+  </data>
+  <data name="RouteOptionDanger" xml:space="preserve">
+    <value>적대가 있는 항성계: {0} · 최근 1시간 격추: {1}</value>
+  </data>
+  <data name="RouteOptionUsed" xml:space="preserve">
+    <value>표시 중</value>
+  </data>
+  <data name="TipRouteOption" xml:space="preserve">
+    <value>이 길 사용</value>
+  </data>
+  <data name="TipRouteIsStop" xml:space="preserve">
+    <value>경유지</value>
+  </data>
+  <data name="RouteStopsNote" xml:space="preserve">
+    <value>경유지도 모두 이 순서대로 웨이포인트로 설정됩니다. 게임의 최적화 버튼을 쓰면 순서가 바뀝니다.</value>
+  </data>
+  <data name="AvoidConstellation" xml:space="preserve">
+    <value>성좌</value>
+  </data>
+  <data name="AvoidAllowed" xml:space="preserve">
+    <value>예외로 허용</value>
+  </data>
+  <data name="AvoidAddConstellation" xml:space="preserve">
+    <value>성좌 {0}을(를) 회피 목록에 추가</value>
+  </data>
+  <data name="AvoidRemoveConstellation" xml:space="preserve">
+    <value>성좌 {0}을(를) 회피 목록에서 제거</value>
+  </data>
+  <data name="AvoidAddRegion" xml:space="preserve">
+    <value>지역 {0}을(를) 회피 목록에 추가</value>
+  </data>
+  <data name="AvoidRemoveRegion" xml:space="preserve">
+    <value>지역 {0}을(를) 회피 목록에서 제거</value>
+  </data>
+  <data name="SavedRouteLabel" xml:space="preserve">
+    <value>저장한 경로</value>
+  </data>
+  <data name="SavedRouteNone" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="SavedRouteUpdate" xml:space="preserve">
+    <value>변경 사항 저장</value>
+  </data>
+  <data name="SavedRouteMenu" xml:space="preserve">
+    <value>저장…</value>
+  </data>
+  <data name="SavedRouteNameHint" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="SavedRouteSaveNew" xml:space="preserve">
+    <value>새로 저장</value>
+  </data>
+  <data name="SavedRouteRename" xml:space="preserve">
+    <value>이름 바꾸기</value>
+  </data>
+  <data name="SavedRouteDelete" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="TitleDeleteSavedRoute" xml:space="preserve">
+    <value>저장한 경로 삭제</value>
+  </data>
+  <data name="ConfirmDeleteSavedRoute" xml:space="preserve">
+    <value>저장한 경로 "{0}"을(를) 삭제하시겠습니까?</value>
+  </data>
+  <data name="SavedRouteNothing" xml:space="preserve">
+    <value>저장할 경로가 없습니다. 먼저 경로를 계획하십시오.</value>
+  </data>
+  <data name="SavedRouteNoName" xml:space="preserve">
+    <value>먼저 이름을 입력하세요.</value>
+  </data>
+  <data name="SavedRouteNameTaken" xml:space="preserve">
+    <value>"{0}"(이)라는 경로가 이미 있습니다.</value>
+  </data>
+  <data name="SavedRouteLonger" xml:space="preserve">
+    <value>저장했을 때보다 깁니다. 당시 {0}점프, 지금 {1}점프.</value>
   </data>
   <data name="RouteShowOnMap" xml:space="preserve">
     <value>지도에 표시</value>
@@ -2005,6 +2188,33 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   </data>
   <data name="RouteNobodyOnline" xml:space="preserve">
     <value>접속 중인 캐릭터가 없습니다. 게임은 접속 중인 캐릭터에게만 목적지를 설정합니다.</value>
+  </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>웨이포인트 추가</value>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0} (접속 중인 캐릭터 없음)</value>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>여러 명 선택…</value>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>캐릭터 선택</value>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>보내기</value>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>목적지 {0} 설정됨: {1}</value>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>웨이포인트 {0} 추가됨: {1}</value>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>{0}에게 설정하지 못했습니다: {1}</value>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>권한이 없습니다. 이 캐릭터로 다시 로그인하십시오.</value>
   </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>여기와 지도에서 경로 지우기</value>
@@ -2134,6 +2344,237 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   </data>
   <data name="LegendCampaigns" xml:space="preserve">
     <value>소버린티 전투(⚔). 시작되면 빨간 고리. 마우스를 올리면 구조물, 방어 측, 시작 시각, 점수를 표시합니다.</value>
+  </data>
+  <data name="SkyhooksToggle" xml:space="preserve">
+    <value>스카이훅</value>
+  </data>
+  <data name="TipSkyhooksToggle" xml:space="preserve">
+    <value>약탈할 수 있는 스카이훅을 표시합니다. 채워진 ↧는 지금 열려 있는 곳, 테두리만 있는 것은 곧 열리는 곳입니다. 게임 목록에는 소유자나 가져갈 것이 남아 있는지는 나오지 않습니다.</value>
+  </data>
+  <data name="LegendSkyhooks" xml:space="preserve">
+    <value>약탈할 수 있는 스카이훅(↧): 열려 있으면 채워짐, 곧 열리면 테두리만, 둘 이상이면 숫자 표시. 마우스를 올리면 행성과 시간이 표시됩니다.</value>
+  </data>
+  <data name="SkyhookTitle" xml:space="preserve">
+    <value>{0}의 약탈 가능한 스카이훅</value>
+  </data>
+  <data name="SysWormholeLabel" xml:space="preserve">
+    <value>웜홀 등급</value>
+  </data>
+  <data name="WormholeShattered" xml:space="preserve">
+    <value>{0}, 파괴됨</value>
+  </data>
+  <data name="WormholeThera" xml:space="preserve">
+    <value>{0}, 테라</value>
+  </data>
+  <data name="WormholeDrifter" xml:space="preserve">
+    <value>{0}, 드리프터 항성계</value>
+  </data>
+  <data name="WormholeClassUnknown" xml:space="preserve">
+    <value>알 수 없음</value>
+  </data>
+  <data name="SysEffectLabel" xml:space="preserve">
+    <value>효과</value>
+  </data>
+  <data name="EffectNone" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="EffectNotRead" xml:space="preserve">
+    <value>알 수 없음: 설정에서 정적 데이터를 다시 가져오세요</value>
+  </data>
+  <data name="EffectPulsar" xml:space="preserve">
+    <value>펄서</value>
+  </data>
+  <data name="EffectMagnetar" xml:space="preserve">
+    <value>마그네타</value>
+  </data>
+  <data name="EffectRedGiant" xml:space="preserve">
+    <value>적색 거성</value>
+  </data>
+  <data name="EffectBlackHole" xml:space="preserve">
+    <value>블랙홀</value>
+  </data>
+  <data name="EffectCataclysmic" xml:space="preserve">
+    <value>격변변광성</value>
+  </data>
+  <data name="EffectWolfRayet" xml:space="preserve">
+    <value>볼프-레이에성</value>
+  </data>
+  <data name="EffectLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="EffectShieldHp" xml:space="preserve">
+    <value>실드 HP</value>
+  </data>
+  <data name="EffectArmorHp" xml:space="preserve">
+    <value>장갑 HP</value>
+  </data>
+  <data name="EffectShieldResist" xml:space="preserve">
+    <value>실드 저항력</value>
+  </data>
+  <data name="EffectArmorResist" xml:space="preserve">
+    <value>장갑 저항력</value>
+  </data>
+  <data name="EffectSignature" xml:space="preserve">
+    <value>시그니처 반경</value>
+  </data>
+  <data name="EffectCapRecharge" xml:space="preserve">
+    <value>캐패시터 충전 시간</value>
+  </data>
+  <data name="EffectCapacitor" xml:space="preserve">
+    <value>캐패시터 용량</value>
+  </data>
+  <data name="EffectNeut" xml:space="preserve">
+    <value>에너지 뉴트럴라이저 및 노스페라투 위력</value>
+  </data>
+  <data name="EffectInertia" xml:space="preserve">
+    <value>관성</value>
+  </data>
+  <data name="EffectTargeting" xml:space="preserve">
+    <value>타겟팅 거리</value>
+  </data>
+  <data name="EffectMissileVelocity" xml:space="preserve">
+    <value>미사일 속도</value>
+  </data>
+  <data name="EffectShipVelocity" xml:space="preserve">
+    <value>함선 속도</value>
+  </data>
+  <data name="EffectExplosionVelocity" xml:space="preserve">
+    <value>미사일 폭발 속도</value>
+  </data>
+  <data name="EffectExplosionRadius" xml:space="preserve">
+    <value>미사일 폭발 반경</value>
+  </data>
+  <data name="EffectWeb" xml:space="preserve">
+    <value>스테이시스 웹 위력</value>
+  </data>
+  <data name="EffectLocalArmorRep" xml:space="preserve">
+    <value>장갑 수리량</value>
+  </data>
+  <data name="EffectLocalShieldRep" xml:space="preserve">
+    <value>실드 부스트량</value>
+  </data>
+  <data name="EffectRemoteShieldRep" xml:space="preserve">
+    <value>원격 실드 부스트량</value>
+  </data>
+  <data name="EffectRemoteArmorRep" xml:space="preserve">
+    <value>원격 장갑 수리량</value>
+  </data>
+  <data name="EffectRemoteCap" xml:space="preserve">
+    <value>원격 캐패시터 전송량</value>
+  </data>
+  <data name="EffectTracking" xml:space="preserve">
+    <value>터렛 추적 속도</value>
+  </data>
+  <data name="EffectDamage" xml:space="preserve">
+    <value>피해량</value>
+  </data>
+  <data name="EffectPainter" xml:space="preserve">
+    <value>타겟 페인터 위력</value>
+  </data>
+  <data name="EffectHeatDamage" xml:space="preserve">
+    <value>모듈 과열 손상</value>
+  </data>
+  <data name="EffectOverload" xml:space="preserve">
+    <value>과열 보너스</value>
+  </data>
+  <data name="EffectSmartbombRange" xml:space="preserve">
+    <value>스마트밤 범위</value>
+  </data>
+  <data name="EffectSmartbombDamage" xml:space="preserve">
+    <value>스마트밤 피해량</value>
+  </data>
+  <data name="EffectSmallWeapons" xml:space="preserve">
+    <value>소형 무기 피해량</value>
+  </data>
+  <data name="TabSignatures" xml:space="preserve">
+    <value>시그니처</value>
+  </data>
+  <data name="SigPaste" xml:space="preserve">
+    <value>스캔 붙여넣기</value>
+  </data>
+  <data name="TipSigPaste" xml:space="preserve">
+    <value>게임의 프로브 스캐너 창에서 결과 하나를 클릭하고 Ctrl+A, Ctrl+C를 누른 다음 이 버튼이나 여기서 Ctrl+V를 누르세요. 게임 언어와 관계없이 작동합니다.</value>
+  </data>
+  <data name="SigClear" xml:space="preserve">
+    <value>사라진 항목과 오래된 항목 제거</value>
+  </data>
+  <data name="SigNone" xml:space="preserve">
+    <value>이 항성계에 저장된 시그니처가 없습니다. 게임의 프로브 스캐너 창에서 목록을 복사해 여기에 붙여넣으세요.</value>
+  </data>
+  <data name="SigSummary" xml:space="preserve">
+    <value>마지막 붙여넣기 때 {0}개, EVE 시간 {1}</value>
+  </data>
+  <data name="SigPasted" xml:space="preserve">
+    <value>신규 {0}, 유지 {1}, 사라짐 {2}</value>
+  </data>
+  <data name="SigNothing" xml:space="preserve">
+    <value>프로브 스캐너에서 복사한 내용이 없습니다. 목록은 그대로입니다.</value>
+  </data>
+  <data name="SigColId" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="SigColGroup" xml:space="preserve">
+    <value>그룹</value>
+  </data>
+  <data name="SigColName" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="SigColState" xml:space="preserve">
+    <value>상태</value>
+  </data>
+  <data name="SigColFirst" xml:space="preserve">
+    <value>처음 발견</value>
+  </data>
+  <data name="SigColLast" xml:space="preserve">
+    <value>마지막 발견</value>
+  </data>
+  <data name="SigColType" xml:space="preserve">
+    <value>웜홀 유형</value>
+  </data>
+  <data name="SigColLeads" xml:space="preserve">
+    <value>연결 위치</value>
+  </data>
+  <data name="SigNew" xml:space="preserve">
+    <value>신규</value>
+  </data>
+  <data name="SigListed" xml:space="preserve">
+    <value>유지</value>
+  </data>
+  <data name="SigGone" xml:space="preserve">
+    <value>{0}부터 사라짐</value>
+  </data>
+  <data name="SigOld" xml:space="preserve">
+    <value>다운타임 이전</value>
+  </data>
+  <data name="TipSigGone" xml:space="preserve">
+    <value>마지막 붙여넣기에 없었습니다. 목록의 일부만 복사했다면 아직 있을 수 있습니다.</value>
+  </data>
+  <data name="TipSigOld" xml:space="preserve">
+    <value>다운타임(EVE 시간 11:00)에 모든 시그니처의 ID가 바뀌므로 더 이상 알아볼 수 없습니다. 사이트 자체는 아직 있을 수 있습니다.</value>
+  </data>
+  <data name="SkyhookOpen" xml:space="preserve">
+    <value>{0}: 열림, {1} 남음 (EVE {2:HH:mm}까지)</value>
+  </data>
+  <data name="SkyhookSoon" xml:space="preserve">
+    <value>{0}: {1} 후 열림 (EVE {2:HH:mm}~{3:HH:mm})</value>
+  </data>
+  <data name="SkyhookPlanetId" xml:space="preserve">
+    <value>행성 {0}</value>
+  </data>
+  <data name="SkyhookMore" xml:space="preserve">
+    <value>{0}개 더</value>
+  </data>
+  <data name="SkyhookSummary" xml:space="preserve">
+    <value>열림 {0}개, 곧 열림 {1}개. EVE {2:HH:mm}에 읽음.</value>
+  </data>
+  <data name="SkyhookStale" xml:space="preserve">
+    <value>지금은 스카이훅 목록을 읽을 수 없습니다. 표시는 {0} 전 것이며 그 뒤에 추가된 것은 빠져 있습니다.</value>
+  </data>
+  <data name="SkyhookUnread" xml:space="preserve">
+    <value>지금은 스카이훅 목록을 읽을 수 없어 표시된 것이 없습니다.</value>
+  </data>
+  <data name="SysSkyhooksLabel" xml:space="preserve">
+    <value>약탈 가능한 스카이훅</value>
   </data>
   <data name="CampaignsTab" xml:space="preserve">
     <value>소버린티 전투</value>

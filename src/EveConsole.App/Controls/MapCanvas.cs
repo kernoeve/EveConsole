@@ -106,6 +106,10 @@ public sealed record MapHoleMark(string Glyph, string Title, string Detail);
 /// fight has started, and the node is ringed.</summary>
 public sealed record MapCampaignMark(string Title, string Detail, bool Running);
 
+/// <summary>A mark for skyhooks that can be raided, and its hover. <paramref name="Open"/>: at least one can be raided now;
+/// otherwise the first opens soon, and the mark is only outlined.</summary>
+public sealed record MapSkyhookMark(string Title, string Detail, int Count, bool Open);
+
 /// <summary>A wormhole drawn as a line between two systems on the map — Turnur's, since Thera is
 /// not on it.</summary>
 public sealed record MapHoleLink(int FromId, int ToId);
@@ -212,6 +216,16 @@ public class MapCanvas : Control
     {
         get => GetValue(CampaignsProperty);
         set => SetValue(CampaignsProperty, value);
+    }
+
+    /// <summary>Skyhooks that can be raided, per node id (systems, and regions zoomed out).</summary>
+    public static readonly StyledProperty<IReadOnlyDictionary<int, MapSkyhookMark>?> SkyhooksProperty =
+        AvaloniaProperty.Register<MapCanvas, IReadOnlyDictionary<int, MapSkyhookMark>?>(nameof(Skyhooks));
+
+    public IReadOnlyDictionary<int, MapSkyhookMark>? Skyhooks
+    {
+        get => GetValue(SkyhooksProperty);
+        set => SetValue(SkyhooksProperty, value);
     }
 
     /// <summary>♦ rat activity and NPC capitals per node id (systems, and regions zoomed out).</summary>
@@ -345,7 +359,7 @@ public class MapCanvas : Control
 
     static MapCanvas()
     {
-        AffectsRender<MapCanvas>(GraphProperty, OverlayProperty, SelectedIdProperty, BadgesProperty, MarkersProperty, BridgesProperty, RoutesProperty, AvoidedProperty, JumpRangeProperty, HolesProperty, HoleLinksProperty, StormsProperty, CampaignsProperty,
+        AffectsRender<MapCanvas>(GraphProperty, OverlayProperty, SelectedIdProperty, BadgesProperty, MarkersProperty, BridgesProperty, RoutesProperty, AvoidedProperty, JumpRangeProperty, HolesProperty, HoleLinksProperty, StormsProperty, CampaignsProperty, SkyhooksProperty,
                                 CampedGatesProperty, IntelArrowsProperty, AlertZoneProperty, NpcMarksProperty);
     }
 
@@ -877,6 +891,11 @@ public class MapCanvas : Control
                     ? cbox
                     : new Rect(p.X - NodeRadius, p.Y - NodeRadius, NodeRadius * 2, NodeRadius * 2), useBoxes));
 
+            if (Skyhooks?.TryGetValue(n.Id, out var skyhook) == true)
+                _pendingSkyhooks.Add((skyhook, useBoxes && _nodeRects.TryGetValue(n.Id, out var kbox)
+                    ? kbox
+                    : new Rect(p.X - NodeRadius, p.Y - NodeRadius, NodeRadius * 2, NodeRadius * 2), useBoxes));
+
             if (Storms?.TryGetValue(n.Id, out var storm) == true)
                 _pendingStorms.Add((storm, useBoxes && _nodeRects.TryGetValue(n.Id, out var sbox)
                     ? sbox
@@ -951,6 +970,8 @@ public class MapCanvas : Control
         _pendingStorms.Clear();
         foreach (var (campaign, anchor, isBox) in _pendingCampaigns) DrawCampaign(ctx, campaign, anchor, isBox);
         _pendingCampaigns.Clear();
+        foreach (var (skyhook, anchor, isBox) in _pendingSkyhooks) DrawSkyhook(ctx, skyhook, anchor, isBox);
+        _pendingSkyhooks.Clear();
         foreach (var (npc, anchor, isBox, officers) in _pendingNpc) DrawNpc(ctx, npc, anchor, isBox, officers);
         _pendingNpc.Clear();
 
@@ -1382,6 +1403,28 @@ public class MapCanvas : Control
         ctx.DrawRectangle(CampaignBrush, MarkPen, new RoundedRect(rect, 3));
         ctx.DrawText(text, new Point(rect.Center.X - text.Width / 2, rect.Center.Y - text.Height / 2));
         _badgeTips.Add((rect.Inflate(2), c.Title, c.Detail, null));
+    }
+
+    private readonly List<(MapSkyhookMark Skyhook, Rect Anchor, bool IsBox)> _pendingSkyhooks = new();
+
+    private static readonly ImmutableSolidColorBrush SkyhookBrush = new(Color.Parse("#A3E635"));
+    private static readonly IBrush SkyhookInk = new ImmutableSolidColorBrush(Color.Parse("#1A2E05"));
+    private static readonly IPen SkyhookSoonPen = new ImmutablePen(SkyhookBrush, 1.4);
+
+    /// <summary>
+    /// A lime tag with ↧ over the middle of the node, above the corner tags where a dot leaves no room between them. Filled when a
+    /// skyhook there can be raided now, outlined when one opens soon; a number after it for more than one. Hover for the times.
+    /// </summary>
+    private void DrawSkyhook(DrawingContext ctx, MapSkyhookMark s, Rect anchor, bool isBox)
+    {
+        var text = new FormattedText(s.Count > 1 ? "↧" + s.Count.ToString(CultureInfo.CurrentCulture) : "↧",
+                                     CultureInfo.CurrentCulture, FlowDirection.LeftToRight, BoldFace, 9.5, s.Open ? SkyhookInk : SkyhookBrush);
+        var w    = Math.Max(13, text.Width + 6);
+        var rect = new Rect(anchor.Center.X - w / 2, isBox ? anchor.Top - 8 : anchor.Top - 29, w, 13);
+        if (s.Open) ctx.DrawRectangle(SkyhookBrush, MarkPen, new RoundedRect(rect, 3));
+        else        ctx.DrawRectangle(SkyhookInk, SkyhookSoonPen, new RoundedRect(rect, 3));
+        ctx.DrawText(text, new Point(rect.Center.X - text.Width / 2, rect.Center.Y - text.Height / 2));
+        _badgeTips.Add((rect.Inflate(2), s.Title, s.Detail, null));
     }
 
     private static readonly ImmutableSolidColorBrush OfficerBrush = new(Color.Parse("#E879F9"));

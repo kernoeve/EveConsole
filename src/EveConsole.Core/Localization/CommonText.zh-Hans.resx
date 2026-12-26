@@ -154,6 +154,24 @@
   <data name="ErrorWithMessage" xml:space="preserve">
     <value>错误：{0}</value>
   </data>
+  <data name="SalesTaxPct" xml:space="preserve">
+    <value>销售税 %</value>
+  </data>
+  <data name="BrokerFeePct" xml:space="preserve">
+    <value>中介费 %</value>
+  </data>
+  <data name="TipSalesTaxPct" xml:space="preserve">
+    <value>从此处的所有利润中扣除：市场上的每笔销售都要缴纳。留空时使用钱包记录中您通常支付的税率；没有记录则为 7.5。</value>
+  </data>
+  <data name="TipBrokerFeePct" xml:space="preserve">
+    <value>挂卖单时从利润中扣除；卖给买单则不收取。玩家建筑可自行设定费率。留空时使用钱包记录中您通常支付的费率；没有记录则为 3。</value>
+  </data>
+  <data name="ErrSalesTaxPct" xml:space="preserve">
+    <value>请输入 0 到 100 之间的销售税百分比（留空则使用钱包中的税率）。</value>
+  </data>
+  <data name="ErrBrokerFeePct" xml:space="preserve">
+    <value>请输入 0 到 100 之间的中介费百分比（留空则使用钱包中的费率）。</value>
+  </data>
   <data name="PriceTypeBuy" xml:space="preserve">
     <value>买价</value>
   </data>
@@ -192,6 +210,9 @@
   </data>
   <data name="AlarmActionDialog" xml:space="preserve">
     <value>对话框</value>
+  </data>
+  <data name="AlarmActionSend" xml:space="preserve">
+    <value>发送到 Slack、Discord 或 ntfy</value>
   </data>
   <data name="PagerNoResults" xml:space="preserve">
     <value>没有结果</value>

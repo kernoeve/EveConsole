@@ -55,6 +55,10 @@
   <data name="NavCharacters" xml:space="preserve">
     <value>Characters</value>
   </data>
+  <data name="NavSkillPlans" xml:space="preserve">
+    <value>Skill Plans</value>
+    <comment>Menu entry and tab title of the Skill Plans tool.</comment>
+  </data>
   <data name="NavAssets" xml:space="preserve">
     <value>Assets</value>
   </data>
@@ -118,6 +122,10 @@
   </data>
   <data name="NavStandingBuyOrders" xml:space="preserve">
     <value>Standing Buy Orders</value>
+  </data>
+  <data name="NavMarketOrders" xml:space="preserve">
+    <value>Market Orders</value>
+    <comment>Menu entry and tab title of the Market Orders tool: the user's own orders.</comment>
   </data>
   <data name="NavOrderTracker" xml:space="preserve">
     <value>Order Tracker</value>
@@ -268,6 +276,146 @@
   </data>
   <data name="TipSettings" xml:space="preserve">
     <value>Settings</value>
+  </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Search</value>
+    <comment>The search box in the title bar, and its window's name.</comment>
+  </data>
+  <data name="SearchTip" xml:space="preserve">
+    <value>Search the whole app ({0})</value>
+    <comment>Tooltip of the search box in the title bar. {0} is its shortcut, such as Ctrl+K.</comment>
+  </data>
+  <data name="SearchTipNoKey" xml:space="preserve">
+    <value>Search the whole app</value>
+    <comment>Tooltip of the search box while its shortcut is turned off.</comment>
+  </data>
+  <data name="SearchHint" xml:space="preserve">
+    <value>Find a tool, item, system, pilot, structure…</value>
+    <comment>Placeholder in the search box.</comment>
+  </data>
+  <data name="SearchKeys" xml:space="preserve">
+    <value>↑ ↓ choose · Enter open · Ctrl+Enter more · Esc close</value>
+    <comment>Below the results: what the keys do.</comment>
+  </data>
+  <data name="SearchRecent" xml:space="preserve">
+    <value>Opened last</value>
+    <comment>Heading over what was opened last from the search box.</comment>
+  </data>
+  <data name="SearchClearRecent" xml:space="preserve">
+    <value>Clear list</value>
+    <comment>Button that empties the list of what was opened last.</comment>
+  </data>
+  <data name="SearchKeepTyping" xml:space="preserve">
+    <value>Type at least 2 letters.</value>
+    <comment>Shown before there is enough to search for.</comment>
+  </data>
+  <data name="SearchNothing" xml:space="preserve">
+    <value>Nothing found.</value>
+    <comment>Nothing matches what was typed.</comment>
+  </data>
+  <data name="SearchAskingEve" xml:space="preserve">
+    <value>Searching EVE too…</value>
+    <comment>While the game's servers are searched as well.</comment>
+  </data>
+  <data name="SearchNoCharacter" xml:space="preserve">
+    <value>Only what the app knows is shown. Sign in a character with the scope {0} to search all of EVE.</value>
+    <comment>No signed-in character may search EVE. {0} is the ESI scope's technical name.</comment>
+  </data>
+  <data name="SearchEveNoAnswer" xml:space="preserve">
+    <value>EVE couldn't be searched just now. This is what the app knows.</value>
+    <comment>The game's servers didn't answer the search.</comment>
+  </data>
+  <data name="SearchInEve" xml:space="preserve">
+    <value>{0} · found in EVE</value>
+    <comment>Heading over results the game's servers found. {0} is the kind, such as Pilots.</comment>
+  </data>
+  <data name="SearchMoreTip" xml:space="preserve">
+    <value>Other actions (Ctrl+Enter)</value>
+    <comment>Tooltip of the button for what else can be done with a result.</comment>
+  </data>
+  <data name="SearchOpen" xml:space="preserve">
+    <value>Open</value>
+    <comment>Menu entry: opens the result.</comment>
+  </data>
+  <data name="SearchCopyName" xml:space="preserve">
+    <value>Copy name</value>
+    <comment>Menu entry: copies the result's name.</comment>
+  </data>
+  <data name="SearchShowSystem" xml:space="preserve">
+    <value>Show its system</value>
+    <comment>Menu entry on a station or structure: opens the page of the system it is in.</comment>
+  </data>
+  <data name="SearchShowEntityPage" xml:space="preserve">
+    <value>Show its kills and history</value>
+    <comment>Menu entry on one of the user's own characters or corporations: opens its page in Player Entities.</comment>
+  </data>
+  <data name="SearchZkillboard" xml:space="preserve">
+    <value>Open on zKillboard</value>
+    <comment>Menu entry: opens the pilot, corporation or alliance on the zKillboard website.</comment>
+  </data>
+  <data name="SearchKindTools" xml:space="preserve">
+    <value>Tools</value>
+    <comment>Heading over results.</comment>
+  </data>
+  <data name="SearchKindSettings" xml:space="preserve">
+    <value>Settings</value>
+    <comment>Heading over results that are pages of the Settings window.</comment>
+  </data>
+  <data name="SearchKindMyCharacters" xml:space="preserve">
+    <value>My characters</value>
+    <comment>Heading over the user's own characters.</comment>
+  </data>
+  <data name="SearchKindMyCorporations" xml:space="preserve">
+    <value>My corporations</value>
+    <comment>Heading over the user's own corporations.</comment>
+  </data>
+  <data name="SearchKindItems" xml:space="preserve">
+    <value>Items</value>
+    <comment>Heading over results.</comment>
+  </data>
+  <data name="SearchKindSystems" xml:space="preserve">
+    <value>Systems</value>
+    <comment>Heading over results.</comment>
+  </data>
+  <data name="SearchKindConstellations" xml:space="preserve">
+    <value>Constellations</value>
+    <comment>Heading over results.</comment>
+  </data>
+  <data name="SearchKindRegions" xml:space="preserve">
+    <value>Regions</value>
+    <comment>Heading over results.</comment>
+  </data>
+  <data name="SearchKindStations" xml:space="preserve">
+    <value>Stations</value>
+    <comment>Heading over results.</comment>
+  </data>
+  <data name="SearchKindStructures" xml:space="preserve">
+    <value>Structures</value>
+    <comment>Heading over results: player-owned structures.</comment>
+  </data>
+  <data name="SearchKindPlans" xml:space="preserve">
+    <value>Production plans</value>
+    <comment>Search box: heading over the saved production plans found.</comment>
+  </data>
+  <data name="SearchKindPilots" xml:space="preserve">
+    <value>Pilots</value>
+    <comment>Heading over results.</comment>
+  </data>
+  <data name="SearchKindCorporations" xml:space="preserve">
+    <value>Corporations</value>
+    <comment>Heading over results.</comment>
+  </data>
+  <data name="SearchKindAlliances" xml:space="preserve">
+    <value>Alliances</value>
+    <comment>Heading over results.</comment>
+  </data>
+  <data name="SearchKindContracts" xml:space="preserve">
+    <value>Contracts</value>
+    <comment>Heading over the user's own contracts.</comment>
+  </data>
+  <data name="SearchKindPublicContracts" xml:space="preserve">
+    <value>Public contracts</value>
+    <comment>Heading over public contracts.</comment>
   </data>
   <data name="TipAbout" xml:space="preserve">
     <value>About EVE Console</value>

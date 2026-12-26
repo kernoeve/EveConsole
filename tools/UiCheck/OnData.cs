@@ -48,11 +48,11 @@ static class OnData
         AppLog.ByDesign.Add(("medals the sign-ins have no scope for (403)", e =>
             e.Source == "EsiPollingService" && e.Context.Contains("medals", StringComparison.Ordinal) && e.Message.Contains("403", StringComparison.Ordinal)));
         // Costing every recipe (a changed hauling rate starts it) once an industry park is set up: this
-        // world has none of the game's market groups, and its one component is in no category a rig covers.
+        // world has none of the game's market groups, and its component and gadgets are in no category a rig covers.
         AppLog.ByDesign.Add(("market groups and an item category the made-up game data lacks", e =>
             e.Source == "BuildCostService"
             && ((e.Context == "batch groups" && e.Message.Contains("matched nothing", StringComparison.Ordinal))
-                || (e.Context == $"chain cost for type {FakeWorld.Part}" && e.Message.Contains("unrecognized type", StringComparison.Ordinal)))));
+                || (new[] { FakeWorld.Part, Use.GadgetI, Use.GadgetII }.Any(made => e.Context == $"chain cost for type {made}") && e.Message.Contains("unrecognized type", StringComparison.Ordinal)))));
 
         // The app's own lists of owners, read again from the database as a restart reads them: a
         // sign-in in Settings adds to them itself, and there is no sign-in here to do it.
@@ -195,6 +195,41 @@ static class OnData
         db.SdeCelestials.Add(new SdeCelestial { ItemId = GateAlpha, SolarSystemId = FakeWorld.SysAlpha, TypeId = 16, Kind = 2, Name = "Stargate (Sys-Bravo)", X = 3e11, Y = 0, Z = 1e11 });
         db.SdeCelestials.Add(new SdeCelestial { ItemId = GateBravo, SolarSystemId = FakeWorld.SysBravo, TypeId = 16, Kind = 2, Name = "Stargate (Sys-Alpha)", X = -3e11, Y = 0, Z = 1e11 });
 
+        // A factory planet's structures and what it makes, for the colony the PI tool's use pass sets up:
+        // forty biocells an hour into five alloys.
+        SdeType Planetary(int id, int group, string name, double volume, double capacity = 0) =>
+            new() { TypeId = id, GroupId = group, Name = name, Volume = volume, Capacity = capacity, Published = true, PortionSize = 1 };
+        db.SdeTypes.AddRange(
+            Planetary(Use.PiPlant, EveConsole.Services.Pi.PiGroups.Processor, "Test Plant", 1),
+            Planetary(Use.PiPad, EveConsole.Services.Pi.PiGroups.Launchpad, "Test Launchpad", 1, 10_000),
+            Planetary(Use.PiInput, EveConsole.Services.Pi.PiGroups.TierOne, "Test Biocells", 0.19),
+            Planetary(Use.PiOutput, EveConsole.Services.Pi.PiGroups.TierTwo, "Test Alloy", 0.75),
+            Planetary(Use.PiAlgae, EveConsole.Services.Pi.PiGroups.RawOrganic, "Test Algae", 0.005),
+            Planetary(Use.PiSlag, EveConsole.Services.Pi.PiGroups.RawSolid, "Test Slag", 0.005),
+            Planetary(Use.PiIngots, EveConsole.Services.Pi.PiGroups.TierOne, "Test Ingots", 0.19),
+            Planetary(Use.PiDevice, EveConsole.Services.Pi.PiGroups.TierFour, "Test Device", 50));
+
+        // For Find planets: algae on the temperate planet of Sys-Alpha, slag on a lava planet of
+        // Sys-Bravo. Algae makes the biocells, slag the ingots, and alloys with ingots the device.
+        db.SdePlanetTypeResources.AddRange(new SdePlanetTypeResource { PlanetTypeId = 11, PlanetType = "temperate", ResourceTypeId = Use.PiAlgae },
+                                           new SdePlanetTypeResource { PlanetTypeId = 2015, PlanetType = "lava", ResourceTypeId = Use.PiSlag });
+        foreach (var (id, name) in new[] { (11, "Planet (Temperate)"), (2015, "Planet (Lava)") })
+            if (!await db.SdeTypes.AnyAsync(t => t.TypeId == id)) db.SdeTypes.Add(Planetary(id, 7, name, 1));
+        db.SdeCelestials.Add(new SdeCelestial { ItemId = FakeWorld.Planet + 2, SolarSystemId = FakeWorld.SysBravo, TypeId = 2015, Kind = 0, Name = "Sys-Bravo I", X = -1e11, Y = 0, Z = 2e11, Radius = 4_200_000 });
+        foreach (var (schematic, from, into) in new[] { (991, new[] { Use.PiAlgae }, Use.PiInput), (992, [Use.PiSlag], Use.PiIngots), (993, [Use.PiOutput, Use.PiIngots], Use.PiDevice) })
+        {
+            db.SdePlanetSchematics.Add(new SdePlanetSchematic { SchematicId = schematic, Name = $"Test {schematic}", CycleTime = 1800 });
+            db.SdePlanetSchematicTypes.Add(new SdePlanetSchematicType { SchematicId = schematic, TypeId = into, Quantity = 20 });
+            foreach (var input in from) db.SdePlanetSchematicTypes.Add(new SdePlanetSchematicType { SchematicId = schematic, TypeId = input, IsInput = true, Quantity = 40 });
+        }
+        db.SdePlanetSchematics.Add(new SdePlanetSchematic { SchematicId = Use.PiSchematic, Name = "Test Alloy", CycleTime = 3600 });
+        db.SdePlanetSchematicTypes.AddRange(
+            new SdePlanetSchematicType { SchematicId = Use.PiSchematic, TypeId = Use.PiInput, IsInput = true, Quantity = 40 },
+            new SdePlanetSchematicType { SchematicId = Use.PiSchematic, TypeId = Use.PiOutput, Quantity = 5 });
+        foreach (var (type, cpu, power) in new[] { (Use.PiPlant, 500, 700), (Use.PiPad, 3_600, 700) })
+            db.SdeTypeDogmaAttributes.AddRange(new SdeTypeDogmaAttribute { TypeId = type, AttributeId = 49, Value = cpu },
+                                               new SdeTypeDogmaAttribute { TypeId = type, AttributeId = 15, Value = power });
+
         db.SdeMarketGroups.AddRange(
             new SdeMarketGroup { MarketGroupId = MarketRoot, Name = "Test Market", Description = "Everything made up" },
             new SdeMarketGroup { MarketGroupId = MarketMaterials, ParentGroupId = MarketRoot, Name = "Test Materials", HasTypes = true },
@@ -295,6 +330,13 @@ static class OnData
             Set(type, ("cpu", cpu), ("power", power));
         }
         db.SdeTypeDogmaEffects.Add(new SdeTypeDogmaEffect { TypeId = ArmorPlate, EffectId = 980_310 });
+        // The blaster takes a slow skill at V, which takes another at III. Trained with perception and willpower.
+        foreach (var (type, attribute, value) in new[]
+                 {
+                     (Blaster, 182, FakeWorld.SkillBase + 2), (Blaster, 277, 5), (FakeWorld.SkillBase + 2, 182, FakeWorld.SkillBase + 4), (FakeWorld.SkillBase + 2, 277, 3),
+                     (FakeWorld.SkillBase + 2, 275, 16), (FakeWorld.SkillBase + 2, 180, 167), (FakeWorld.SkillBase + 2, 181, 168),
+                 })
+            db.SdeTypeDogmaAttributes.Add(new SdeTypeDogmaAttribute { TypeId = type, AttributeId = attribute, Value = value });
         Set(ArmorPlate, ("cpuBonus", 10), ("armorHP", 200));
     }
 }

@@ -119,6 +119,7 @@ public sealed class MarketOrdersFeed(EsiClient esi, AssetActivity assetActivity)
             IsCorporation = o.IsCorporation,
             RegionId     = o.RegionId,
             State        = o.State,
+            IssuedByCharacterId = o.IssuedBy,
             IsHistory    = false,
         }));
         await db.SaveChangesAsync(ct);
@@ -159,6 +160,7 @@ public sealed class MarketOrdersFeed(EsiClient esi, AssetActivity assetActivity)
                 Issued       = o.Issued,
                 Range        = o.Range,
                 State        = o.State,
+                IssuedByCharacterId = o.IssuedBy,
                 IsHistory    = true,
             }));
         await db.SaveChangesAsync(ct);

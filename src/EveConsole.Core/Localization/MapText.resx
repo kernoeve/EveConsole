@@ -2006,6 +2006,58 @@ Owned by {3}</value>
     <value>No route within {0:N2} ly per jump. A longer-ranged hull or more Jump Drive Calibration would be needed.</value>
     <comment>Jump Planner status line, after "system to system: " (StatusLegProblem): no route at this range. {0} is the jump range in light years (ly); Jump Drive Calibration is a skill's name.</comment>
   </data>
+  <data name="JumpPilotLabel" xml:space="preserve">
+    <value>PILOT</value>
+    <comment>Jump Planner, label over the list of the user's characters: whose jump fatigue the route starts from.</comment>
+  </data>
+  <data name="JumpNoPilot" xml:space="preserve">
+    <value>No pilot</value>
+    <comment>First entry of the Jump Planner's pilot list: nobody chosen.</comment>
+  </data>
+  <data name="TipJumpPilot" xml:space="preserve">
+    <value>The times start from this pilot's jump fatigue, and their two skills are filled in below. You can still change the skills.</value>
+    <comment>Tooltip on the Jump Planner's pilot list.</comment>
+  </data>
+  <data name="StatusLoadPilotsFailed" xml:space="preserve">
+    <value>Couldn't load your characters: {0}</value>
+    <comment>Jump Planner status line. {0} is the error's message.</comment>
+  </data>
+  <data name="JumpTimes" xml:space="preserve">
+    <value>{0} of waiting · leave at {1}, arrive at {2} (EVE) · fatigue on arrival {3}, gone at {4}</value>
+    <comment>Jump Planner, under the route's totals. {0} is the time the waits add up to, such as 12:00 or 1:05:30; {1} the time it is now and {2} the time of the last jump, both EVE time; {3} the jump fatigue left by then and {4} the EVE time it has run down.</comment>
+  </data>
+  <data name="JumpStartNobody" xml:space="preserve">
+    <value>Starts from no fatigue. Pick a pilot to start from theirs.</value>
+    <comment>Jump Planner, small line under the route's times, when no pilot is chosen.</comment>
+  </data>
+  <data name="JumpStartUnknown" xml:space="preserve">
+    <value>{0}'s jump fatigue hasn't been read yet, so this starts from none.</value>
+    <comment>Jump Planner, small line under the route's times. {0} is the chosen character's name, whose jump fatigue was never read.</comment>
+  </data>
+  <data name="JumpStartFrom" xml:space="preserve">
+    <value>Starts from {0}: fatigue {1}, can jump in {2}, read at {3}. A jump made since then isn't counted.</value>
+    <comment>Jump Planner, small line under the route's times. {0} is the chosen character's name, {1} their jump fatigue left, {2} the wait before they can jump again, {3} the EVE time this was read from the game.</comment>
+  </data>
+  <data name="TipJumpTimes" xml:space="preserve">
+    <value>Each jump is made the moment the drive is ready. Longer jumps and jumping while tired mean longer waits. Some hulls count only part of the distance.</value>
+    <comment>Tooltip on the Jump Planner's times.</comment>
+  </data>
+  <data name="ColWaitFirst" xml:space="preserve">
+    <value>Wait first</value>
+    <comment>Jump Planner column: how long to wait before this jump can be made.</comment>
+  </data>
+  <data name="ColFatigueAfter" xml:space="preserve">
+    <value>Fatigue after</value>
+    <comment>Jump Planner column: the pilot's jump fatigue once this jump is made.</comment>
+  </data>
+  <data name="JumpStopAvoided" xml:space="preserve">
+    <value>⚠ On your avoid list</value>
+    <comment>Jump Planner, under a stop the user added that is on their avoid list. It is kept.</comment>
+  </data>
+  <data name="RouteNoneAvoided" xml:space="preserve">
+    <value>No route within {0:N2} ly per jump keeps clear of your avoid list.</value>
+    <comment>Jump Planner status line, after "system to system: " (StatusLegProblem): there is a route, but only through systems on the avoid list. {0} is the jump range in light years (ly).</comment>
+  </data>
   <data name="IndexShortManufacturing" xml:space="preserve">
     <value>Mfg</value>
     <comment>System page header, industry indices: short name for the manufacturing cost index, before its value ("Mfg 4.52%"). Keep it as short as the game's own abbreviations.</comment>
@@ -2512,7 +2564,7 @@ No capital system, so no zone</value>
     <comment>Tooltip of Here.</comment>
   </data>
   <data name="TipRouteSwap" xml:space="preserve">
-    <value>Swap from and to</value>
+    <value>Turn the route round</value>
     <comment>Tooltip of the swap arrows between From and To.</comment>
   </data>
   <data name="RoutePreferenceLabel" xml:space="preserve">
@@ -2576,7 +2628,7 @@ No capital system, so no zone</value>
     <comment>Route planner: how many systems are on the avoid list.</comment>
   </data>
   <data name="HintAvoidAdd" xml:space="preserve">
-    <value>Add a system to avoid</value>
+    <value>Add a system, constellation or region</value>
     <comment>Route planner: placeholder of the box that adds a system to the avoid list.</comment>
   </data>
   <data name="TipAvoidRemove" xml:space="preserve">
@@ -2598,6 +2650,198 @@ No capital system, so no zone</value>
   <data name="RouteRulesNote" xml:space="preserve">
     <value>Capitals cannot use jump bridges, except Rorquals, freighters and jump freighters. The game's autopilot is given each bridge as a waypoint; it picks the gates in between itself.</value>
     <comment>Route planner, at the foot of its settings.</comment>
+  </data>
+  <data name="RouteStopsLabel" xml:space="preserve">
+    <value>Stops</value>
+    <comment>Route planner: the list of stops between the start and the destination.</comment>
+  </data>
+  <data name="HintRouteStop" xml:space="preserve">
+    <value>Add a stop</value>
+    <comment>Route planner, in the empty box that adds a stop.</comment>
+  </data>
+  <data name="RoutePaste" xml:space="preserve">
+    <value>Paste</value>
+    <comment>Route planner, beside the stops: adds the systems named on the clipboard.</comment>
+  </data>
+  <data name="TipRoutePaste" xml:space="preserve">
+    <value>Add the systems named on the clipboard, one to a line or separated by commas</value>
+    <comment>Tooltip of Paste beside the stops.</comment>
+  </data>
+  <data name="RouteNothingToPaste" xml:space="preserve">
+    <value>There are no system names on the clipboard.</value>
+    <comment>Route planner: Paste was used with no text on the clipboard.</comment>
+  </data>
+  <data name="RoutePasteUnknown" xml:space="preserve">
+    <value>Stops added: {0}. Not systems: {1}</value>
+    <comment>Route planner, after Paste. {0} is how many stops were added, {1} the names that are not systems.</comment>
+  </data>
+  <data name="RouteTooManyStops" xml:space="preserve">
+    <value>A route can have {0} stops at most, with its start and destination.</value>
+    <comment>Route planner: no more stops fit. {0} is the most a route may have, its start and destination included.</comment>
+  </data>
+  <data name="TipRouteStopUp" xml:space="preserve">
+    <value>Earlier</value>
+    <comment>Tooltip of the arrow that moves a stop one place earlier.</comment>
+  </data>
+  <data name="TipRouteStopDown" xml:space="preserve">
+    <value>Later</value>
+    <comment>Tooltip of the arrow that moves a stop one place later.</comment>
+  </data>
+  <data name="TipRouteStopRemove" xml:space="preserve">
+    <value>Take this stop off the route</value>
+    <comment>Tooltip of the button that takes a stop off the route.</comment>
+  </data>
+  <data name="RouteAddStop" xml:space="preserve">
+    <value>Add {0} as a stop on the route</value>
+    <comment>Map, right-click on a system. {0} is the system.</comment>
+  </data>
+  <data name="RouteReturnToStart" xml:space="preserve">
+    <value>Return to the start</value>
+    <comment>Route planner checkbox: a round trip.</comment>
+  </data>
+  <data name="RouteKeepLast" xml:space="preserve">
+    <value>Keep the last stop last</value>
+    <comment>Route planner checkbox, for Best order: the last stop is not moved.</comment>
+  </data>
+  <data name="RouteBestOrder" xml:space="preserve">
+    <value>Best order</value>
+    <comment>Route planner button: puts the stops in the order with the least travel.</comment>
+  </data>
+  <data name="TipRouteBestOrder" xml:space="preserve">
+    <value>Put the stops in the order that takes the fewest jumps under the chosen preference. The start stays first.</value>
+    <comment>Tooltip of Best order.</comment>
+  </data>
+  <data name="RouteOrderBest" xml:space="preserve">
+    <value>The stops are in the best order.</value>
+    <comment>Route planner, after Best order changed the order.</comment>
+  </data>
+  <data name="RouteOrderAlready" xml:space="preserve">
+    <value>The stops were already in the best order.</value>
+    <comment>Route planner, after Best order found nothing better.</comment>
+  </data>
+  <data name="RouteOrderGood" xml:space="preserve">
+    <value>A good order, but perhaps not the very best: with more than {0} stops to arrange, not every order can be compared.</value>
+    <comment>Route planner, after Best order with many stops. {0} is the number of stops up to which every order is compared.</comment>
+  </data>
+  <data name="RouteOrderNeedsStops" xml:space="preserve">
+    <value>Add the stops to arrange first.</value>
+    <comment>Route planner: Best order was used with nothing to arrange.</comment>
+  </data>
+  <data name="RouteLegJumps" xml:space="preserve">
+    <value>{0}. {1} → {2}: {3}</value>
+    <comment>Route planner: one leg of a route with stops, in a row of them. {0} is its number, {1} and {2} the systems, {3} the jumps.</comment>
+  </data>
+  <data name="RouteLegNotFound" xml:space="preserve">
+    <value>No route from {0} to {1}: they are not connected in the ways allowed, or the avoid list closes every way.</value>
+    <comment>Route planner: one leg of a route with stops can not be flown. {0} and {1} are the systems.</comment>
+  </data>
+  <data name="RouteThroughAvoided" xml:space="preserve">
+    <value>⚠ A stop is inside an avoided constellation or region. Avoided systems on the way: {0}, as few as possible.</value>
+    <comment>Route planner: a stop is inside a constellation or region on the avoid list. {0} is how many avoided systems the route goes through to reach it or leave it.</comment>
+  </data>
+  <data name="RouteSameWay" xml:space="preserve">
+    <value>The shortest way is the safer one too.</value>
+    <comment>Route planner: shown instead of the choice between the shortest and the safer way.</comment>
+  </data>
+  <data name="RouteOptionDanger" xml:space="preserve">
+    <value>Systems with hostiles: {0} · kills in the last hour: {1}</value>
+    <comment>Route planner, on the choice between the shortest and the safer way. {0} is how many of its systems intel has hostiles in, {1} the ships and capsules destroyed on it in the last hour.</comment>
+  </data>
+  <data name="RouteOptionUsed" xml:space="preserve">
+    <value>shown</value>
+    <comment>Route planner, on the way that is shown and drawn on the map.</comment>
+  </data>
+  <data name="TipRouteOption" xml:space="preserve">
+    <value>Use this way</value>
+    <comment>Tooltip on the choice between the shortest and the safer way.</comment>
+  </data>
+  <data name="TipRouteIsStop" xml:space="preserve">
+    <value>A stop</value>
+    <comment>Tooltip of the mark on a route's stops, in the list of its systems.</comment>
+  </data>
+  <data name="RouteStopsNote" xml:space="preserve">
+    <value>Every stop is set as a waypoint too, in this order. The game's own button for the best order would change it.</value>
+    <comment>Route planner, at the foot of its settings.</comment>
+  </data>
+  <data name="AvoidConstellation" xml:space="preserve">
+    <value>Constellation</value>
+    <comment>Route planner, avoid list: the small word beside an entry that is a whole constellation.</comment>
+  </data>
+  <data name="AvoidAllowed" xml:space="preserve">
+    <value>Allowed all the same</value>
+    <comment>Route planner, avoid list: beside a system that routes may use although its constellation or region is avoided.</comment>
+  </data>
+  <data name="AvoidAddConstellation" xml:space="preserve">
+    <value>Add the constellation {0} to the avoid list</value>
+    <comment>Map, right-click: routes keep out of a whole constellation. {0} is its name.</comment>
+  </data>
+  <data name="AvoidRemoveConstellation" xml:space="preserve">
+    <value>Remove the constellation {0} from the avoid list</value>
+    <comment>Map, right-click: takes a whole constellation off the avoid list. {0} is its name.</comment>
+  </data>
+  <data name="AvoidAddRegion" xml:space="preserve">
+    <value>Add the region {0} to the avoid list</value>
+    <comment>Map, right-click: routes keep out of a whole region. {0} is its name.</comment>
+  </data>
+  <data name="AvoidRemoveRegion" xml:space="preserve">
+    <value>Remove the region {0} from the avoid list</value>
+    <comment>Map, right-click: takes a whole region off the avoid list. {0} is its name.</comment>
+  </data>
+  <data name="SavedRouteLabel" xml:space="preserve">
+    <value>Saved route</value>
+    <comment>Route planner: the list of saved routes to pick from.</comment>
+  </data>
+  <data name="SavedRouteNone" xml:space="preserve">
+    <value>None</value>
+    <comment>Route planner: shown in the list of saved routes while none is in use.</comment>
+  </data>
+  <data name="SavedRouteUpdate" xml:space="preserve">
+    <value>Save changes</value>
+    <comment>Route planner button: saves the route on screen over the saved route in use.</comment>
+  </data>
+  <data name="SavedRouteMenu" xml:space="preserve">
+    <value>Save…</value>
+    <comment>Route planner button: opens a box for saving the route under a name, and for renaming or deleting the saved one in use.</comment>
+  </data>
+  <data name="SavedRouteNameHint" xml:space="preserve">
+    <value>Name</value>
+    <comment>Route planner: placeholder in the box for a saved route's name.</comment>
+  </data>
+  <data name="SavedRouteSaveNew" xml:space="preserve">
+    <value>Save as new</value>
+    <comment>Route planner button: saves the route on screen as a new saved route with the name typed.</comment>
+  </data>
+  <data name="SavedRouteRename" xml:space="preserve">
+    <value>Rename</value>
+    <comment>Route planner button: gives the saved route in use the name typed.</comment>
+  </data>
+  <data name="SavedRouteDelete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Route planner button: deletes the saved route in use.</comment>
+  </data>
+  <data name="TitleDeleteSavedRoute" xml:space="preserve">
+    <value>Delete saved route</value>
+    <comment>Title of the window asking whether to delete a saved route.</comment>
+  </data>
+  <data name="ConfirmDeleteSavedRoute" xml:space="preserve">
+    <value>Delete the saved route "{0}"?</value>
+    <comment>Route planner: asked before deleting a saved route. {0} is its name.</comment>
+  </data>
+  <data name="SavedRouteNothing" xml:space="preserve">
+    <value>There is no route to save: plan one first.</value>
+    <comment>Route planner: Save was used with no route that can be flown.</comment>
+  </data>
+  <data name="SavedRouteNoName" xml:space="preserve">
+    <value>Type a name first.</value>
+    <comment>Route planner: Save as new or Rename was used with the name box empty.</comment>
+  </data>
+  <data name="SavedRouteNameTaken" xml:space="preserve">
+    <value>There is already a route named "{0}".</value>
+    <comment>Route planner: another saved route has that name. {0} is the name.</comment>
+  </data>
+  <data name="SavedRouteLonger" xml:space="preserve">
+    <value>Longer than when it was saved: {0} jumps then, {1} now.</value>
+    <comment>Route planner: a saved route was opened and is longer than it was. {0} is its jumps when it was saved, {1} its jumps now.</comment>
   </data>
   <data name="RouteShowOnMap" xml:space="preserve">
     <value>Show on map</value>
@@ -2726,6 +2970,42 @@ No capital system, so no zone</value>
   <data name="RouteNobodyOnline" xml:space="preserve">
     <value>No character is logged in; the game only takes a destination for a character who is.</value>
     <comment>Route planner message.</comment>
+  </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>Add waypoint</value>
+    <comment>Right-click menu on a solar system: adds it to the end of the route in the game.</comment>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0} (no character logged in)</value>
+    <comment>Right-click menu, greyed out. {0} is Set destination or Add waypoint; the rest is why it can't be used.</comment>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>Choose several…</value>
+    <comment>Under Set destination and Add waypoint: opens a list to tick several characters in.</comment>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>Choose characters</value>
+    <comment>Title of the window where characters logged in are ticked, to send a destination to them.</comment>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>Send</value>
+    <comment>Button: sends the destination or waypoint to the ticked characters.</comment>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>Destination {0} set for {1}.</value>
+    <comment>Message. {0} a solar system, {1} the names of the characters it was set for.</comment>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>Waypoint {0} added for {1}.</value>
+    <comment>Message. {0} a solar system, {1} the names of the characters whose route it was added to.</comment>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>Not set for {0}: {1}</value>
+    <comment>Message, one line for each character it failed for. {0} the character, {1} why.</comment>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>the permission is missing. Sign this character in again.</value>
+    <comment>Why a destination was not set for a character, after their name and a colon.</comment>
   </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>Clear the route here and on the map</value>
@@ -2898,6 +3178,314 @@ No capital system, so no zone</value>
   <data name="LegendCampaigns" xml:space="preserve">
     <value>Sovereignty campaign (⚔); a red ring once it has started. Hover for the structure, defender, start and scores.</value>
     <comment>Map legend, live marks.</comment>
+  </data>
+  <data name="SkyhooksToggle" xml:space="preserve">
+    <value>Skyhooks</value>
+    <comment>Map toolbar toggle: shows skyhooks that can be raided now or soon. Skyhook is EVE's own word.</comment>
+  </data>
+  <data name="TipSkyhooksToggle" xml:space="preserve">
+    <value>Show skyhooks that can be raided: a filled ↧ where one is open now, an outlined one where it opens soon. The game's list doesn't say who owns one or whether anything is left to take.</value>
+    <comment>Tooltip of the Skyhooks toggle. The game's public list says nothing about owner or contents.</comment>
+  </data>
+  <data name="LegendSkyhooks" xml:space="preserve">
+    <value>Skyhook that can be raided (↧): filled while open, outlined when it opens soon, with a number for more than one. Hover for the planets and times.</value>
+    <comment>Map legend, live marks.</comment>
+  </data>
+  <data name="SkyhookTitle" xml:space="preserve">
+    <value>Skyhooks that can be raided in {0}</value>
+    <comment>Map hover on a skyhook mark. {0} the system or region.</comment>
+  </data>
+  <data name="SysWormholeLabel" xml:space="preserve">
+    <value>Wormhole class</value>
+    <comment>System page: label before the wormhole class, such as C3.</comment>
+  </data>
+  <data name="WormholeShattered" xml:space="preserve">
+    <value>{0}, shattered</value>
+    <comment>After a wormhole class. {0} is the class, such as C5. Shattered is EVE's word for systems whose planets are broken up.</comment>
+  </data>
+  <data name="WormholeThera" xml:space="preserve">
+    <value>{0}, Thera</value>
+    <comment>Thera's class. {0} is the class, C12. Thera is a system's name.</comment>
+  </data>
+  <data name="WormholeDrifter" xml:space="preserve">
+    <value>{0}, a Drifter system</value>
+    <comment>One of the five systems held by the Drifters, an NPC faction. {0} is the class, such as C14.</comment>
+  </data>
+  <data name="WormholeClassUnknown" xml:space="preserve">
+    <value>not known</value>
+    <comment>System page: the static data gives no class for this wormhole system.</comment>
+  </data>
+  <data name="SysEffectLabel" xml:space="preserve">
+    <value>Effect</value>
+    <comment>System page: label before a wormhole system's effect, such as Pulsar.</comment>
+  </data>
+  <data name="EffectNone" xml:space="preserve">
+    <value>None</value>
+    <comment>A wormhole system without an effect.</comment>
+  </data>
+  <data name="EffectNotRead" xml:space="preserve">
+    <value>Not known: import the static data again in Settings</value>
+    <comment>The static data was imported by an older version that did not keep the effects. Settings has the import.</comment>
+  </data>
+  <data name="EffectPulsar" xml:space="preserve">
+    <value>Pulsar</value>
+    <comment>Wormhole effect, the game's name.</comment>
+  </data>
+  <data name="EffectMagnetar" xml:space="preserve">
+    <value>Magnetar</value>
+    <comment>Wormhole effect, the game's name.</comment>
+  </data>
+  <data name="EffectRedGiant" xml:space="preserve">
+    <value>Red Giant</value>
+    <comment>Wormhole effect, the game's name.</comment>
+  </data>
+  <data name="EffectBlackHole" xml:space="preserve">
+    <value>Black Hole</value>
+    <comment>Wormhole effect, the game's name.</comment>
+  </data>
+  <data name="EffectCataclysmic" xml:space="preserve">
+    <value>Cataclysmic Variable</value>
+    <comment>Wormhole effect, the game's name.</comment>
+  </data>
+  <data name="EffectWolfRayet" xml:space="preserve">
+    <value>Wolf-Rayet Star</value>
+    <comment>Wormhole effect, the game's name.</comment>
+  </data>
+  <data name="EffectLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>One line of a wormhole effect's tooltip. {0} is what changes, {1} by how much, such as +30%.</comment>
+  </data>
+  <data name="EffectShieldHp" xml:space="preserve">
+    <value>Shield hit points</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectArmorHp" xml:space="preserve">
+    <value>Armor hit points</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectShieldResist" xml:space="preserve">
+    <value>Shield resistances</value>
+    <comment>Wormhole effect: resistance to all four damage types.</comment>
+  </data>
+  <data name="EffectArmorResist" xml:space="preserve">
+    <value>Armor resistances</value>
+    <comment>Wormhole effect: resistance to all four damage types.</comment>
+  </data>
+  <data name="EffectSignature" xml:space="preserve">
+    <value>Signature radius</value>
+    <comment>Wormhole effect: a ship's signature radius.</comment>
+  </data>
+  <data name="EffectCapRecharge" xml:space="preserve">
+    <value>Capacitor recharge time</value>
+    <comment>Wormhole effect: longer is worse.</comment>
+  </data>
+  <data name="EffectCapacitor" xml:space="preserve">
+    <value>Capacitor capacity</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectNeut" xml:space="preserve">
+    <value>Energy neutralizer and nosferatu strength</value>
+    <comment>Wormhole effect: energy neutralizers and energy nosferatu.</comment>
+  </data>
+  <data name="EffectInertia" xml:space="preserve">
+    <value>Inertia</value>
+    <comment>Wormhole effect: more makes a ship turn and align slower.</comment>
+  </data>
+  <data name="EffectTargeting" xml:space="preserve">
+    <value>Targeting range</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectMissileVelocity" xml:space="preserve">
+    <value>Missile velocity</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectShipVelocity" xml:space="preserve">
+    <value>Ship velocity</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectExplosionVelocity" xml:space="preserve">
+    <value>Missile explosion velocity</value>
+    <comment>Wormhole effect: a missile's explosion velocity.</comment>
+  </data>
+  <data name="EffectExplosionRadius" xml:space="preserve">
+    <value>Missile explosion radius</value>
+    <comment>Wormhole effect: a missile's explosion radius; larger is worse against small ships.</comment>
+  </data>
+  <data name="EffectWeb" xml:space="preserve">
+    <value>Stasis webifier strength</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectLocalArmorRep" xml:space="preserve">
+    <value>Armor repair amount</value>
+    <comment>Wormhole effect: a ship's own armor repairers.</comment>
+  </data>
+  <data name="EffectLocalShieldRep" xml:space="preserve">
+    <value>Shield boost amount</value>
+    <comment>Wormhole effect: a ship's own shield boosters.</comment>
+  </data>
+  <data name="EffectRemoteShieldRep" xml:space="preserve">
+    <value>Remote shield boost amount</value>
+    <comment>Wormhole effect: shield boosters used on another ship.</comment>
+  </data>
+  <data name="EffectRemoteArmorRep" xml:space="preserve">
+    <value>Remote armor repair amount</value>
+    <comment>Wormhole effect: armor repairers used on another ship.</comment>
+  </data>
+  <data name="EffectRemoteCap" xml:space="preserve">
+    <value>Remote capacitor transmitter amount</value>
+    <comment>Wormhole effect: capacitor sent to another ship.</comment>
+  </data>
+  <data name="EffectTracking" xml:space="preserve">
+    <value>Turret tracking speed</value>
+    <comment>Wormhole effect: turret tracking speed.</comment>
+  </data>
+  <data name="EffectDamage" xml:space="preserve">
+    <value>Damage</value>
+    <comment>Wormhole effect: damage of all weapons.</comment>
+  </data>
+  <data name="EffectPainter" xml:space="preserve">
+    <value>Target painter strength</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectHeatDamage" xml:space="preserve">
+    <value>Overheating damage to modules</value>
+    <comment>Wormhole effect: damage modules take from overheating.</comment>
+  </data>
+  <data name="EffectOverload" xml:space="preserve">
+    <value>Overheating bonus</value>
+    <comment>Wormhole effect: the bonus an overheated module gives.</comment>
+  </data>
+  <data name="EffectSmartbombRange" xml:space="preserve">
+    <value>Smartbomb range</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectSmartbombDamage" xml:space="preserve">
+    <value>Smartbomb damage</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectSmallWeapons" xml:space="preserve">
+    <value>Small weapon damage</value>
+    <comment>Wormhole effect: damage of small weapons only.</comment>
+  </data>
+  <data name="TabSignatures" xml:space="preserve">
+    <value>Signatures</value>
+    <comment>System page tab: cosmic signatures scanned with probes.</comment>
+  </data>
+  <data name="SigPaste" xml:space="preserve">
+    <value>Paste scan</value>
+    <comment>Button: reads the list copied from the game's probe scanner window.</comment>
+  </data>
+  <data name="TipSigPaste" xml:space="preserve">
+    <value>In the game's Probe Scanner window click one result, press Ctrl+A and Ctrl+C, then press this, or Ctrl+V here. Works with the game in any language.</value>
+    <comment>Tooltip of Paste scan.</comment>
+  </data>
+  <data name="SigClear" xml:space="preserve">
+    <value>Remove gone and old</value>
+    <comment>Button: takes signatures marked gone or from before downtime off the list.</comment>
+  </data>
+  <data name="SigNone" xml:space="preserve">
+    <value>No signatures kept for this system. Copy the list from the game's Probe Scanner window and paste it here.</value>
+    <comment>The Signatures tab with nothing in it.</comment>
+  </data>
+  <data name="SigSummary" xml:space="preserve">
+    <value>{0} listed at the last paste, {1} EVE time</value>
+    <comment>Above the signatures. {0} how many are listed as of the last paste, {1} the time of the last paste, EVE time.</comment>
+  </data>
+  <data name="SigPasted" xml:space="preserve">
+    <value>{0} new, {1} still there, {2} gone</value>
+    <comment>After a paste. {0} new signatures, {1} that were on the list already, {2} no longer on it.</comment>
+  </data>
+  <data name="SigNothing" xml:space="preserve">
+    <value>Nothing copied from the probe scanner: the list is as it was.</value>
+    <comment>After a paste that held no signature.</comment>
+  </data>
+  <data name="SigColId" xml:space="preserve">
+    <value>ID</value>
+    <comment>Column: the signature's id, such as ABC-123.</comment>
+  </data>
+  <data name="SigColGroup" xml:space="preserve">
+    <value>Group</value>
+    <comment>Column: the kind of site, such as Gas Site, in the game client's language.</comment>
+  </data>
+  <data name="SigColName" xml:space="preserve">
+    <value>Name</value>
+    <comment>Column: the site's name.</comment>
+  </data>
+  <data name="SigColState" xml:space="preserve">
+    <value>State</value>
+    <comment>Column: new, still there, gone or from before downtime.</comment>
+  </data>
+  <data name="SigColFirst" xml:space="preserve">
+    <value>First seen</value>
+    <comment>Column: when the signature was first in a paste, EVE time.</comment>
+  </data>
+  <data name="SigColLast" xml:space="preserve">
+    <value>Last seen</value>
+    <comment>Column: when the signature was last in a paste, EVE time.</comment>
+  </data>
+  <data name="SigColType" xml:space="preserve">
+    <value>Wormhole type</value>
+    <comment>Column to type in: a wormhole's type, such as K162.</comment>
+  </data>
+  <data name="SigColLeads" xml:space="preserve">
+    <value>Leads to</value>
+    <comment>Column to type in: the system or kind of space a wormhole leads to.</comment>
+  </data>
+  <data name="SigNew" xml:space="preserve">
+    <value>New</value>
+    <comment>State: first seen in the last paste.</comment>
+  </data>
+  <data name="SigListed" xml:space="preserve">
+    <value>Still there</value>
+    <comment>State: in the last paste and in an earlier one.</comment>
+  </data>
+  <data name="SigGone" xml:space="preserve">
+    <value>Gone since {0}</value>
+    <comment>State: not in the last paste. {0} is when that was, EVE time.</comment>
+  </data>
+  <data name="SigOld" xml:space="preserve">
+    <value>From before downtime</value>
+    <comment>State: last seen before the daily downtime, after which every signature has another id.</comment>
+  </data>
+  <data name="TipSigGone" xml:space="preserve">
+    <value>It wasn't in the last paste. If only part of the list was copied, it may still be there.</value>
+    <comment>Tooltip on a signature marked gone.</comment>
+  </data>
+  <data name="TipSigOld" xml:space="preserve">
+    <value>Every signature gets a new id at downtime (11:00 EVE time), so this one can't be recognised any more. The site itself may still be there.</value>
+    <comment>Tooltip on a signature last seen before downtime.</comment>
+  </data>
+  <data name="SkyhookOpen" xml:space="preserve">
+    <value>{0}: open, {1} left (until EVE {2:HH:mm})</value>
+    <comment>One skyhook whose window is open. {0} the planet, {1} how long it stays open (DurationHm/DurationM), {2} when it closes, in EVE time (UTC).</comment>
+  </data>
+  <data name="SkyhookSoon" xml:space="preserve">
+    <value>{0}: opens in {1} (EVE {2:HH:mm} to {3:HH:mm})</value>
+    <comment>One skyhook whose window is still to open. {0} the planet, {1} how long until it opens, {2} and {3} when it opens and closes, in EVE time (UTC).</comment>
+  </data>
+  <data name="SkyhookPlanetId" xml:space="preserve">
+    <value>Planet {0}</value>
+    <comment>A planet the static data doesn't name. {0} its id.</comment>
+  </data>
+  <data name="SkyhookMore" xml:space="preserve">
+    <value>{0} more</value>
+    <comment>Last line of a long hover. {0} how many are not listed.</comment>
+  </data>
+  <data name="SkyhookSummary" xml:space="preserve">
+    <value>{0} open, {1} opening soon. Read at EVE {2:HH:mm}.</value>
+    <comment>Under the legend's skyhook line. {0} how many are open, {1} how many open soon, {2} when the list was read, in EVE time (UTC).</comment>
+  </data>
+  <data name="SkyhookStale" xml:space="preserve">
+    <value>The skyhook list can't be read right now. The marks are from {0} ago, and any added since are missing.</value>
+    <comment>On the map while the list can't be read. {0} how old the marks are.</comment>
+  </data>
+  <data name="SkyhookUnread" xml:space="preserve">
+    <value>The skyhook list can't be read right now, so none are marked.</value>
+    <comment>On the map when the list has never been read since the app started.</comment>
+  </data>
+  <data name="SysSkyhooksLabel" xml:space="preserve">
+    <value>Raidable skyhooks</value>
+    <comment>System page header: the skyhooks here that can be raided now or soon.</comment>
   </data>
   <data name="CampaignsTab" xml:space="preserve">
     <value>Sov campaigns</value>

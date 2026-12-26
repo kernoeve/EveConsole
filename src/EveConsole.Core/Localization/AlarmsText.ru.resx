@@ -2260,6 +2260,66 @@
   <data name="IntelSaidOnRouteOther" xml:space="preserve">
     <value>в {0} прыжках впереди на маршруте {1}</value>
   </data>
+  <data name="NtfyDestination" xml:space="preserve">
+    <value>ntfy: {0}</value>
+  </data>
+  <data name="SendToLabel" xml:space="preserve">
+    <value>Куда отправить</value>
+  </data>
+  <data name="SendNoDestinations" xml:space="preserve">
+    <value>Пока некуда отправлять. Добавьте место в настройках на вкладке ntfy, Slack или Discord.</value>
+  </data>
+  <data name="PriorityLabel" xml:space="preserve">
+    <value>Срочность</value>
+  </data>
+  <data name="PriorityMin" xml:space="preserve">
+    <value>Самая низкая: без звука, в стороне</value>
+  </data>
+  <data name="PriorityLow" xml:space="preserve">
+    <value>Низкая: без звука</value>
+  </data>
+  <data name="PriorityNormal" xml:space="preserve">
+    <value>Обычная</value>
+  </data>
+  <data name="PriorityHigh" xml:space="preserve">
+    <value>Высокая: долгая вибрация</value>
+  </data>
+  <data name="PriorityMax" xml:space="preserve">
+    <value>Срочная: вибрирует не переставая</value>
+  </data>
+  <data name="HoldLabel" xml:space="preserve">
+    <value>Собирать следующие</value>
+  </data>
+  <data name="HoldNone" xml:space="preserve">
+    <value>Не собирать</value>
+  </data>
+  <data name="HoldMinutes" xml:space="preserve">
+    <value>{0} мин</value>
+  </data>
+  <data name="SendNote" xml:space="preserve">
+    <value>Первое уходит сразу. Следующие от той же тревоги за это время уйдут потом вместе одним сообщением, а повтор того же самого отбрасывается. Каналы Slack из вашего собственного входа не предлагаются: о ваших же сообщениях Slack не уведомляет.</value>
+  </data>
+  <data name="SendTest" xml:space="preserve">
+    <value>Отправить проверку</value>
+  </data>
+  <data name="SendTestText" xml:space="preserve">
+    <value>Это проверка тревоги.</value>
+  </data>
+  <data name="SendTestSent" xml:space="preserve">
+    <value>Отправлено: {0}.</value>
+  </data>
+  <data name="SendFailed" xml:space="preserve">
+    <value>Не отправлено ({0}): {1}</value>
+  </data>
+  <data name="SendRemoved" xml:space="preserve">
+    <value>Место отправки удалено в настройках. Выберите другое.</value>
+  </data>
+  <data name="SendEarlier" xml:space="preserve">
+    <value>Более ранних пропущено: {0}</value>
+  </data>
+  <data name="ErrSendNowhere" xml:space="preserve">
+    <value>Выберите, куда отправлять тревогу.</value>
+  </data>
   <data name="IntelSaidOnRouteFew" xml:space="preserve">
     <value>в {0} прыжках впереди на маршруте {1}</value>
   </data>

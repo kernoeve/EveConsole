@@ -65,6 +65,9 @@ public sealed class AgentService : ReactiveObject
 
     /// <summary>The ESI client, for the esi_call tool. Same contract — absent means not offered.</summary>
     public Api.EsiClient?                             Esi                     { get; set; }
+
+    /// <summary>Sets destinations in the game, for the set_destination tool. Same contract — absent means not offered.</summary>
+    public Services.Autopilot?                        Autopilot               { get; set; }
     public Action<string?, string?, string?>?          FilterAssetsCallback   { get; set; }
     public Action<string?, string?, string?, string?>? FilterIndustryCallback { get; set; }
     public Action<string>?                             SelectCharacterCallback { get; set; }
@@ -493,7 +496,9 @@ public sealed class AgentService : ReactiveObject
         // Direct ESI access, for what the database does not hold — where a stranger is NOW; and
         // the one in-game action so far, kept as its own tool rather than a POST the caller allows.
         if (Esi is { } esi)
-            Tools = [.. Tools, new EsiCallTool(esi), new SetDestinationTool(esi)];
+            Tools = [.. Tools, new EsiCallTool(esi)];
+        if (Autopilot is { } autopilot)
+            Tools = [.. Tools, new SetDestinationTool(autopilot)];
 
         // Discovery. Offered only when the schema was built — a describe_tables with nothing
         // behind it would be a tool that always answers "I do not know".

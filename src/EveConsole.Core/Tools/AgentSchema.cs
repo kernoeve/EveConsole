@@ -100,13 +100,14 @@ public sealed class AgentSchema
 
     /// <summary>
     /// Whether a column lets whoever reads it act as the owner: never described, and never read for a model
-    /// (<see cref="Tools.Data.ReadOnlyQuery"/>). A webhook's address is one: posting to it needs nothing else.
+    /// (<see cref="Tools.Data.ReadOnlyQuery"/>). A webhook's address is one: posting to it needs nothing else. So is an ntfy topic: whoever knows it reads what is sent there.
     /// </summary>
     public static bool IsSecret(string table, string column) =>
         column.EndsWith("Token", StringComparison.OrdinalIgnoreCase)
         || column.EndsWith("Secret", StringComparison.OrdinalIgnoreCase)
         || column.EndsWith("Password", StringComparison.OrdinalIgnoreCase)
-        || (table.EndsWith("Webhooks", StringComparison.OrdinalIgnoreCase) && column.Equals("Url", StringComparison.OrdinalIgnoreCase));
+        || (table.EndsWith("Webhooks", StringComparison.OrdinalIgnoreCase) && column.Equals("Url", StringComparison.OrdinalIgnoreCase))
+        || (table.Equals("NtfyTopics", StringComparison.OrdinalIgnoreCase) && column.Equals("Topic", StringComparison.OrdinalIgnoreCase));
 
     public IReadOnlyList<string> TableNames => [.. _tables.Keys];
 

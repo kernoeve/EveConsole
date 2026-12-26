@@ -244,6 +244,7 @@ welcome — this list is where they belong, so every screen picks them up.
 | training queue | Trainingswarteschlange | The client's word; Warteschlange in a narrow header; Skill-Warteschlange where it must stay clear in little room (the Worklist's task kind, in a 114 px filter box). |
 | attributes | Intelligenz / Gedächtnis / Ausstrahlung / Auffassungsgabe / Willenskraft | The client's words (Charisma = Ausstrahlung, Perception = Auffassungsgabe). |
 | neural remap / bonus remap | Neurale Umprogrammierung / Bonus-Umprogrammierung | The client's words. |
+| skill plan / clone (Alpha, Omega) | Skillplan / Klon (Alpha, Omega) | The Skill Plans tool. |
 | unallocated SP | nicht vergebene Skillpunkte | The client's words. |
 | asset safety / asset safety wrap | Besitzsicherheit / Besitzsicherheit-Paket | The client's words. |
 | incursions / faction warfare | Übergriffe / Fraktionskrieg | The client's words. |

@@ -97,6 +97,48 @@
   <data name="TheFiltersBelowSearchNote" xml:space="preserve">
     <value>Les filtres ci-dessous recherchent dans ce périmètre.</value>
   </data>
+  <data name="SavedFilterLabel" xml:space="preserve">
+    <value>Filtre enregistré</value>
+  </data>
+  <data name="SavedFilterNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="SavedFilterUpdate" xml:space="preserve">
+    <value>Enregistrer les modifications</value>
+  </data>
+  <data name="SavedFilterMenu" xml:space="preserve">
+    <value>Enregistrer le filtre…</value>
+  </data>
+  <data name="SavedFilterNameHint" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SavedFilterSaveNew" xml:space="preserve">
+    <value>Enregistrer comme nouveau</value>
+  </data>
+  <data name="SavedFilterRename" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="TitleDeleteSavedFilter" xml:space="preserve">
+    <value>Supprimer le filtre enregistré</value>
+  </data>
+  <data name="ConfirmDeleteSavedFilter" xml:space="preserve">
+    <value>Supprimer le filtre enregistré « {0} » ?</value>
+  </data>
+  <data name="SavedFilterLeftOut" xml:space="preserve">
+    <value>Laissés de côté, car ils n'existent plus dans Biens : {0}</value>
+  </data>
+  <data name="SavedFilterNothing" xml:space="preserve">
+    <value>Rien à enregistrer : aucun filtre n'a de valeur.</value>
+  </data>
+  <data name="SavedFilterNoName" xml:space="preserve">
+    <value>Saisissez d'abord un nom.</value>
+  </data>
+  <data name="SavedFilterNameTaken" xml:space="preserve">
+    <value>Il existe déjà un filtre nommé « {0} ».</value>
+  </data>
   <data name="Apply" xml:space="preserve">
     <value>Appliquer</value>
   </data>
@@ -606,6 +648,27 @@
   </data>
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
     <value>Ce que rend un lot à {0}, le meilleur rendement possible pour cet objet — une Tatara optimisée en sécurité nulle, avec les compétences et les implants adéquats. Le minerai, la glace et le minerai lunaire plafonnent à 90,6 % ; le gaz compressé se décompresse à 95 % ; tout le reste relève du traitement de la ferraille, plafonné à 55 % quelle que soit la qualité de la structure. Votre propre retraitement rendra moins.</value>
+  </data>
+  <data name="ReprocessOneBatchAtNote" xml:space="preserve">
+    <value>Retraitez un lot de ces objets et cet objet fait partie de ce que vous récupérez. Les quantités suivent le rendement défini dans Paramètres → Industrie : {0}.</value>
+  </data>
+  <data name="WhatOneBatchReturnsAt" xml:space="preserve">
+    <value>Ce que rend un lot à {0}, le rendement défini dans Paramètres → Industrie : {1}.</value>
+  </data>
+  <data name="YieldsInUse" xml:space="preserve">
+    <value>Valeurs retraitées : {0} (Paramètres → Industrie)</value>
+  </data>
+  <data name="YieldsMax" xml:space="preserve">
+    <value>rendement maximal</value>
+  </data>
+  <data name="YieldsFixed" xml:space="preserve">
+    <value>vos pourcentages fixes</value>
+  </data>
+  <data name="YieldsCharacter" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="YieldNpcStation" xml:space="preserve">
+    <value>station PNJ, {0} de base</value>
   </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>Explorateur d'objets</value>
@@ -1122,6 +1185,21 @@ Modifier la liste la fait réapparaître.</value>
   </data>
   <data name="AssetColQuantity" xml:space="preserve">
     <value>Quantité</value>
+  </data>
+  <data name="AssetColMe" xml:space="preserve">
+    <value>ME</value>
+  </data>
+  <data name="AssetColTe" xml:space="preserve">
+    <value>TE</value>
+  </data>
+  <data name="AssetColRuns" xml:space="preserve">
+    <value>Cycles</value>
+  </data>
+  <data name="AssetRunsOriginal" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="TipAssetBlueprintColumns" xml:space="preserve">
+    <value>Rempli pour les plans. Vide quand les détails ne sont pas connus : un nouveau plan les reçoit à la prochaine lecture de la liste des plans de l'ESI, et ceux d'une corporation demandent un personnage directeur.</value>
   </data>
   <data name="AssetColOwnerType" xml:space="preserve">
     <value>Type de propriétaire</value>

@@ -457,6 +457,30 @@
   <data name="LanguagePreviewNote" xml:space="preserve">
     <value>预览：应用的部分内容尚未翻译，将以英文显示。</value>
   </data>
+  <data name="ShortcutHeader" xml:space="preserve">
+    <value>搜索整个应用</value>
+  </data>
+  <data name="ShortcutLabel" xml:space="preserve">
+    <value>快捷键：</value>
+  </data>
+  <data name="ShortcutHint" xml:space="preserve">
+    <value>已关闭。点击此处并按下按键。</value>
+  </data>
+  <data name="ShortcutOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="ShortcutDefault" xml:space="preserve">
+    <value>恢复为 {0}</value>
+  </data>
+  <data name="ShortcutNote" xml:space="preserve">
+    <value>要更改，请点击输入框并按下新的按键。仅在本机的应用窗口中有效，绝不会占用游戏的按键。</value>
+  </data>
+  <data name="ShortcutNeedsModifier" xml:space="preserve">
+    <value>请使用 Ctrl、Alt 或 Cmd 加另一个键，或使用功能键。</value>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>{0} 已用于编辑文本。</value>
+  </data>
   <data name="LanguageRestartNote" xml:space="preserve">
     <value>新语言将在下次启动时生效。</value>
   </data>
@@ -3688,6 +3712,100 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   <data name="DiscordErrHttp" xml:space="preserve">
     <value>Discord 拒绝了请求（HTTP {0}）：{1}</value>
   </data>
+  <data name="TabNtfy" xml:space="preserve">
+    <value>ntfy</value>
+  </data>
+  <data name="NtfyIntegration" xml:space="preserve">
+    <value>ntfy 通知</value>
+  </data>
+  <data name="NtfyIntroNote" xml:space="preserve">
+    <value>ntfy 是一项免费的开源服务，可向手机或浏览器发送通知。安装其应用，在此添加主题并在应用中订阅，然后在带有“发送到 Slack、Discord 或 ntfy”动作的警报中选择它。</value>
+  </data>
+  <data name="NtfySecretNote" xml:space="preserve">
+    <value>⚠ 主题就像密码。在公共服务器上，任何知道主题的人都能读取发送的内容，因此应用会生成一个很长的随机主题并将其隐藏。请勿告诉任何人。</value>
+  </data>
+  <data name="NtfyServerNote" xml:space="preserve">
+    <value>消息会经过服务器并在那里保留一段时间：ntfy.sh 上为 12 小时，每天可免费发送 250 条。也可以改用自己的服务器。</value>
+  </data>
+  <data name="NtfyTopics" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="NtfyServer" xml:space="preserve">
+    <value>服务器</value>
+  </data>
+  <data name="NtfyTopicLabel" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="HintNtfyTopic" xml:space="preserve">
+    <value>主题（留空则随机生成）</value>
+  </data>
+  <data name="HintNtfyToken" xml:space="preserve">
+    <value>访问令牌（可选）</value>
+  </data>
+  <data name="NtfyShow" xml:space="preserve">
+    <value>显示</value>
+  </data>
+  <data name="NtfyHide" xml:space="preserve">
+    <value>隐藏</value>
+  </data>
+  <data name="NtfyFollowNote" xml:space="preserve">
+    <value>Android：用相机扫描二维码，会打开 ntfy 应用并订阅该主题。
+iPhone：在 ntfy 应用中添加主题并输入此主题。如果服务器不是 ntfy.sh，还需输入其地址。</value>
+  </data>
+  <data name="NtfyNeedsName" xml:space="preserve">
+    <value>请输入名称。</value>
+  </data>
+  <data name="NtfyBadServer" xml:space="preserve">
+    <value>这不是服务器地址。格式类似 https://ntfy.example.com。</value>
+  </data>
+  <data name="NtfyBadTopic" xml:space="preserve">
+    <value>主题只能包含字母 A 到 Z、数字、- 和 _，最多 64 个字符。</value>
+  </data>
+  <data name="NtfyTestTitle" xml:space="preserve">
+    <value>EVE Console 测试</value>
+  </data>
+  <data name="NtfyTestMessage" xml:space="preserve">
+    <value>警报可以发送到这里。</value>
+  </data>
+  <data name="NtfyTestSent" xml:space="preserve">
+    <value>服务器已接受发往“{0}”的测试消息。请查看手机。</value>
+  </data>
+  <data name="NtfyErrUnreachable" xml:space="preserve">
+    <value>无法连接到 ntfy 服务器。</value>
+  </data>
+  <data name="NtfyErrLimit" xml:space="preserve">
+    <value>已达到 ntfy 服务器的上限，暂时不再接收消息。</value>
+  </data>
+  <data name="NtfyErrLimitUntil" xml:space="preserve">
+    <value>已达到 ntfy 服务器的上限，在 {0} 之前不再接收消息。</value>
+  </data>
+  <data name="NtfyErrRefused" xml:space="preserve">
+    <value>ntfy 服务器拒绝了请求：该主题需要登录，或访问令牌有误。</value>
+  </data>
+  <data name="NtfyErrHttp" xml:space="preserve">
+    <value>ntfy 服务器拒绝了请求（HTTP {0}）。{1}</value>
+  </data>
+  <data name="DestinationUsedByAlarms" xml:space="preserve">
+    <value>“{0}”正被以下警报使用：{1}。请先将它们改到别处。</value>
+  </data>
+  <data name="ColMentionMe" xml:space="preserve">
+    <value>提及我（ID）</value>
+  </data>
+  <data name="SlackMentionNote" xml:space="preserve">
+    <value>提及我：发送到这里的警报以提及你开头，即使频道很热闹，Slack 也会通知你。输入你的成员 ID（以 U 开头）：在 Slack 中打开个人资料，点 ⋮ 菜单复制成员 ID。留空则不提及。</value>
+  </data>
+  <data name="DiscordMentionNote" xml:space="preserve">
+    <value>提及我：发送到这里的警报以提及你开头，即使频道很热闹，Discord 也会通知你。输入你的用户 ID（一长串数字）：在 Discord 的高级设置中开启开发者模式，然后右键点击自己的名字复制。留空则不提及。不会提及其他任何人。</value>
+  </data>
+  <data name="MentionBadSlack" xml:space="preserve">
+    <value>这不是 Slack 成员 ID。它以 U 或 W 开头，只含大写字母和数字。</value>
+  </data>
+  <data name="MentionBadDiscord" xml:space="preserve">
+    <value>这不是 Discord 用户 ID。它是 17 位或更多的数字。</value>
+  </data>
+  <data name="MentionSaved" xml:space="preserve">
+    <value>已为“{0}”保存。</value>
+  </data>
   <data name="EveScoutHeading" xml:space="preserve">
     <value>Thera 与 Turnur</value>
   </data>
@@ -3732,6 +3850,83 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   </data>
   <data name="PiTaxNote" xml:space="preserve">
     <value>从行星运出或向行星运入货物时该行星收取的税率，在该行星发生过出口或进口、并从钱包日志中获知其自身税率之前使用。海关办公室位于高安、低安、虫洞和 NPC 00 区；主权 00 区则使用天钩。运入货物的费用是运出的一半。</value>
+  </data>
+  <data name="ReprocessingTitle" xml:space="preserve">
+    <value>精炼</value>
+  </data>
+  <data name="ReprocessingNote" xml:space="preserve">
+    <value>应用按此计算精炼所得：用于计入工作清单需求的矿石、冰矿和气体，以及所有精炼价值（物品估值、物品浏览器、军团活动、战利品）。不计精炼税。</value>
+  </data>
+  <data name="YieldSource" xml:space="preserve">
+    <value>精炼率：</value>
+  </data>
+  <data name="TipYieldSource" xml:space="preserve">
+    <value>最高精炼率：最佳条件，即 00 区装有 T2 改装件的塔塔拉、所有技能 V 级和 RX-804 植入体。
+固定百分比：由你输入。
+按角色：根据其技能、植入体和设施计算。</value>
+  </data>
+  <data name="YieldSourceMax" xml:space="preserve">
+    <value>最高精炼率</value>
+  </data>
+  <data name="YieldSourceFixed" xml:space="preserve">
+    <value>固定百分比</value>
+  </data>
+  <data name="YieldSourceCharacter" xml:space="preserve">
+    <value>按角色</value>
+  </data>
+  <data name="YieldOre" xml:space="preserve">
+    <value>矿石</value>
+  </data>
+  <data name="YieldIce" xml:space="preserve">
+    <value>冰矿</value>
+  </data>
+  <data name="YieldMoonOre" xml:space="preserve">
+    <value>卫星矿石</value>
+  </data>
+  <data name="YieldOther" xml:space="preserve">
+    <value>装备和其他物品</value>
+  </data>
+  <data name="YieldGas" xml:space="preserve">
+    <value>气体解压</value>
+  </data>
+  <data name="YieldCharacter" xml:space="preserve">
+    <value>角色</value>
+  </data>
+  <data name="YieldFacility" xml:space="preserve">
+    <value>设施</value>
+  </data>
+  <data name="TipYieldFacility" xml:space="preserve">
+    <value>你的工业园区中的精炼厂（使用其中设定的改装件和安全等级），或按基础精炼率区分的 NPC 空间站。</value>
+  </data>
+  <data name="YieldImplant" xml:space="preserve">
+    <value>植入体</value>
+  </data>
+  <data name="TipYieldImplant" xml:space="preserve">
+    <value>如果该角色使用另一个克隆体精炼，请在此选择。不影响气体和装备。</value>
+  </data>
+  <data name="YieldImplantCurrent" xml:space="preserve">
+    <value>当前植入体</value>
+  </data>
+  <data name="YieldImplantNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="YieldLines" xml:space="preserve">
+    <value>当前使用的精炼率：</value>
+  </data>
+  <data name="YieldNoGasAtStation" xml:space="preserve">
+    <value>NPC 空间站无法解压气体，因此气体按没有加成的建筑计算。</value>
+  </data>
+  <data name="YieldProblemNoCharacter" xml:space="preserve">
+    <value>请选择一个角色。在此之前使用最高精炼率。</value>
+  </data>
+  <data name="YieldProblemNoSkills" xml:space="preserve">
+    <value>尚未获取 {0} 的技能。在此之前使用最高精炼率。</value>
+  </data>
+  <data name="YieldProblemNoFacility" xml:space="preserve">
+    <value>请选择一个设施。在此之前使用最高精炼率。</value>
+  </data>
+  <data name="YieldProblemFacilityGone" xml:space="preserve">
+    <value>所选设施已不再是你工业园区中的精炼厂。在选择其他设施之前使用最高精炼率。</value>
   </data>
   <data name="PiTaxCustomsDefault" xml:space="preserve">
     <value>海关办公室税率</value>

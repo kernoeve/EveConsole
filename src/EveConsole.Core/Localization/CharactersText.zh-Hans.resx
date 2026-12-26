@@ -325,6 +325,291 @@
   <data name="QueueSkillsPausedOther" xml:space="preserve">
     <value>{0} 个技能（已暂停）</value>
   </data>
+  <data name="SkillsCopied" xml:space="preserve">
+    <value>已复制列表</value>
+  </data>
+  <data name="ColPlanPosition" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="SkillsReady" xml:space="preserve">
+    <value>现在即可使用</value>
+  </data>
+  <data name="SkillsNeedOmega" xml:space="preserve">
+    <value>需要欧米伽</value>
+  </data>
+  <data name="SkillsNotRead" xml:space="preserve">
+    <value>尚未读取</value>
+  </data>
+  <data name="SkillsReadyLong" xml:space="preserve">
+    <value>{0} 现在即可全部使用。</value>
+  </data>
+  <data name="SkillsNeedOmegaLong" xml:space="preserve">
+    <value>{0} 已全部训练完成，但在阿尔法状态下部分技能不生效。</value>
+  </data>
+  <data name="SkillsNotReadLong" xml:space="preserve">
+    <value>尚未从游戏中读取 {0} 的技能。</value>
+  </data>
+  <data name="SkillsToTrainOther" xml:space="preserve">
+    <value>需训练 {0} 个等级，{1}</value>
+  </data>
+  <data name="SkillLack" xml:space="preserve">
+    <value>{0}：需要 {1}，现有 {2}</value>
+  </data>
+  <data name="SkillLackAlpha" xml:space="preserve">
+    <value>{0}：需要 {1}。已训练，但阿尔法状态下仅 {2} 生效</value>
+  </data>
+  <data name="SkillsNeedNothing" xml:space="preserve">
+    <value>不需要任何技能。</value>
+  </data>
+  <data name="SkillsWhoCan" xml:space="preserve">
+    <value>谁能使用</value>
+  </data>
+  <data name="SkillsToTrain" xml:space="preserve">
+    <value>需要训练</value>
+  </data>
+  <data name="ColSkill" xml:space="preserve">
+    <value>技能</value>
+  </data>
+  <data name="ColSkillLevel" xml:space="preserve">
+    <value>等级</value>
+  </data>
+  <data name="ColSkillPoints" xml:space="preserve">
+    <value>剩余技能点</value>
+  </data>
+  <data name="ColTrainingTime" xml:space="preserve">
+    <value>时间</value>
+  </data>
+  <data name="SkillsCopyList" xml:space="preserve">
+    <value>复制列表</value>
+  </data>
+  <data name="TipSkillsCopyList" xml:space="preserve">
+    <value>每行一个技能和等级，使用英文名称</value>
+  </data>
+  <data name="PlanNewChoice" xml:space="preserve">
+    <value>新建计划</value>
+  </data>
+  <data name="SkillsAddToPlan" xml:space="preserve">
+    <value>添加到技能计划</value>
+  </data>
+  <data name="PlanAddedTo" xml:space="preserve">
+    <value>已添加到 {0}。</value>
+  </data>
+  <data name="PlanChangedElsewhere" xml:space="preserve">
+    <value>此计划已在另一台电脑上更改或删除。您的更改未保存：现显示最新的计划。</value>
+  </data>
+  <data name="PlanNote" xml:space="preserve">
+    <value>角色要训练什么以及何时完成。游戏中的队列保持不变：此处无法更改它。</value>
+  </data>
+  <data name="PlanCharacter" xml:space="preserve">
+    <value>角色</value>
+  </data>
+  <data name="PlanLabel" xml:space="preserve">
+    <value>计划</value>
+  </data>
+  <data name="PlanNew" xml:space="preserve">
+    <value>新建…</value>
+  </data>
+  <data name="PlanRename" xml:space="preserve">
+    <value>重命名…</value>
+  </data>
+  <data name="PlanDelete" xml:space="preserve">
+    <value>删除…</value>
+  </data>
+  <data name="TitleNewPlan" xml:space="preserve">
+    <value>新建技能计划</value>
+  </data>
+  <data name="TitleRenamePlan" xml:space="preserve">
+    <value>重命名技能计划</value>
+  </data>
+  <data name="TitleDeletePlan" xml:space="preserve">
+    <value>删除技能计划</value>
+  </data>
+  <data name="ConfirmDeletePlan" xml:space="preserve">
+    <value>删除计划 {0}？此操作无法撤销。</value>
+  </data>
+  <data name="PlanName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="PlanAddHint" xml:space="preserve">
+    <value>技能、舰船或物品…</value>
+  </data>
+  <data name="PlanAdd" xml:space="preserve">
+    <value>添加</value>
+  </data>
+  <data name="TipPlanAdd" xml:space="preserve">
+    <value>将技能添加到此等级，或添加物品所需的全部技能。其前置技能会排在前面。</value>
+  </data>
+  <data name="PlanTargetSkill" xml:space="preserve">
+    <value>技能</value>
+  </data>
+  <data name="PlanTargetItem" xml:space="preserve">
+    <value>物品</value>
+  </data>
+  <data name="PlanPickTarget" xml:space="preserve">
+    <value>请先从列表中选择技能或物品。</value>
+  </data>
+  <data name="PlanNothingToAdd" xml:space="preserve">
+    <value>{0}：所需技能均已训练或已在计划中。</value>
+  </data>
+  <data name="PlanLevelsAddedOther" xml:space="preserve">
+    <value>已添加 {0} 个等级。</value>
+  </data>
+  <data name="PlanAlsoRemovedOther" xml:space="preserve">
+    <value>依赖它的 {0} 个等级也已移除。</value>
+  </data>
+  <data name="PlanCannotMove" xml:space="preserve">
+    <value>无法再移动：技能不能先于其前置技能训练。</value>
+  </data>
+  <data name="PlanMerge" xml:space="preserve">
+    <value>添加此计划</value>
+  </data>
+  <data name="TipPlanMerge" xml:space="preserve">
+    <value>添加另一计划中此计划没有的内容。另一计划保留。</value>
+  </data>
+  <data name="PlanMoveUp" xml:space="preserve">
+    <value>提前</value>
+  </data>
+  <data name="PlanMoveDown" xml:space="preserve">
+    <value>推后</value>
+  </data>
+  <data name="PlanMoveTop" xml:space="preserve">
+    <value>移到开头</value>
+  </data>
+  <data name="PlanMoveEnd" xml:space="preserve">
+    <value>移到末尾</value>
+  </data>
+  <data name="PlanRemove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="PlanHideTrained" xml:space="preserve">
+    <value>隐藏已训练</value>
+  </data>
+  <data name="PlanAfterQueue" xml:space="preserve">
+    <value>在游戏队列之后开始</value>
+  </data>
+  <data name="TipPlanAfterQueue" xml:space="preserve">
+    <value>从游戏队列结束时开始计算，队列中的内容视为已训练</value>
+  </data>
+  <data name="PlanStateTrained" xml:space="preserve">
+    <value>已训练</value>
+  </data>
+  <data name="PlanStateLimited" xml:space="preserve">
+    <value>已训练，未生效</value>
+  </data>
+  <data name="TipPlanStateLimited" xml:space="preserve">
+    <value>已训练，但角色为阿尔法时不生效</value>
+  </data>
+  <data name="PlanStateTraining" xml:space="preserve">
+    <value>训练中</value>
+  </data>
+  <data name="PlanStateQueued" xml:space="preserve">
+    <value>队列中</value>
+  </data>
+  <data name="PlanSummary" xml:space="preserve">
+    <value>已训练 {0}/{1} 个等级。剩余 {2}，完成于 {3:g}</value>
+  </data>
+  <data name="PlanSummaryNoTime" xml:space="preserve">
+    <value>已训练 {0}/{1} 个等级。剩余时间未知：尚未从游戏中读取属性。</value>
+  </data>
+  <data name="PlanAllTrained" xml:space="preserve">
+    <value>此计划中的内容已全部训练。</value>
+  </data>
+  <data name="PlanAllInQueue" xml:space="preserve">
+    <value>此计划剩余内容均已在游戏队列中。</value>
+  </data>
+  <data name="PlanNoCharacters" xml:space="preserve">
+    <value>请先添加角色。</value>
+  </data>
+  <data name="PlanEmptyHint" xml:space="preserve">
+    <value>此角色还没有计划。可点击“新建”，或从装配、物品浏览器中创建。</value>
+  </data>
+  <data name="PlanTab" xml:space="preserve">
+    <value>计划</value>
+  </data>
+  <data name="PlanTabQueue" xml:space="preserve">
+    <value>游戏队列</value>
+  </data>
+  <data name="PlanTabRemap" xml:space="preserve">
+    <value>重置与植入体</value>
+  </data>
+  <data name="PlanQueueEnds" xml:space="preserve">
+    <value>队列中 {0} 项，结束于 {1:g}</value>
+  </data>
+  <data name="ColPlanInPlan" xml:space="preserve">
+    <value>在计划中</value>
+  </data>
+  <data name="ColPlanDone" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="ColPlanState" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="ColPlanGroup" xml:space="preserve">
+    <value>分组</value>
+  </data>
+  <data name="ColPlanAttributes" xml:space="preserve">
+    <value>所用属性</value>
+  </data>
+  <data name="ColPlanAttribute" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="ColPlanOwn" xml:space="preserve">
+    <value>当前</value>
+  </data>
+  <data name="ColPlanImplants" xml:space="preserve">
+    <value>植入体</value>
+  </data>
+  <data name="ColPlanBest" xml:space="preserve">
+    <value>最佳</value>
+  </data>
+  <data name="PlanRemapSaves" xml:space="preserve">
+    <value>采用最佳重置后，计划耗时 {0}，减少 {1}。</value>
+  </data>
+  <data name="PlanRemapNoGain" xml:space="preserve">
+    <value>当前属性对此计划已是最佳。</value>
+  </data>
+  <data name="PlanRemapNothingLeft" xml:space="preserve">
+    <value>计划中没有剩余可训练内容。</value>
+  </data>
+  <data name="PlanImplantSet" xml:space="preserve">
+    <value>五项均 +{0}</value>
+  </data>
+  <data name="PlanImplantsHeading" xml:space="preserve">
+    <value>使用一套属性植入体时</value>
+  </data>
+  <data name="ColPlanTakes" xml:space="preserve">
+    <value>计划耗时</value>
+  </data>
+  <data name="ColPlanSaved" xml:space="preserve">
+    <value>节省</value>
+  </data>
+  <data name="ColPlanWithRemap" xml:space="preserve">
+    <value>并最佳重置</value>
+  </data>
+  <data name="CloneLabel" xml:space="preserve">
+    <value>克隆</value>
+  </data>
+  <data name="CloneAutomatic" xml:space="preserve">
+    <value>自动</value>
+  </data>
+  <data name="CloneOmega" xml:space="preserve">
+    <value>欧米伽</value>
+  </data>
+  <data name="CloneAlpha" xml:space="preserve">
+    <value>阿尔法</value>
+  </data>
+  <data name="CloneFoundOmega" xml:space="preserve">
+    <value>根据训练速度判断为欧米伽</value>
+  </data>
+  <data name="CloneFoundAlpha" xml:space="preserve">
+    <value>根据技能或训练速度判断为阿尔法</value>
+  </data>
+  <data name="CloneFoundNone" xml:space="preserve">
+    <value>未在训练，无法判断；按欧米伽计算</value>
+  </data>
+  <data name="TipClone" xml:space="preserve">
+    <value>阿尔法的训练速度减半，且无法训练所有技能或将其全部训练至 V：游戏数据未说明具体是哪些，因此计划中也不会提示。</value>
+  </data>
   <data name="DurationSeparator" xml:space="preserve">
     <value> </value>
   </data>

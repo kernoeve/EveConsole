@@ -2131,4 +2131,64 @@
   <data name="IntelSaidOnRouteOther" xml:space="preserve">
     <value>{1} 的路线前方 {0} 跳</value>
   </data>
+  <data name="NtfyDestination" xml:space="preserve">
+    <value>ntfy：{0}</value>
+  </data>
+  <data name="SendToLabel" xml:space="preserve">
+    <value>发送到</value>
+  </data>
+  <data name="SendNoDestinations" xml:space="preserve">
+    <value>还没有目标。请在设置的 ntfy、Slack 或 Discord 标签页中添加。</value>
+  </data>
+  <data name="PriorityLabel" xml:space="preserve">
+    <value>紧急程度</value>
+  </data>
+  <data name="PriorityMin" xml:space="preserve">
+    <value>最低：无声，不显眼</value>
+  </data>
+  <data name="PriorityLow" xml:space="preserve">
+    <value>低：无声</value>
+  </data>
+  <data name="PriorityNormal" xml:space="preserve">
+    <value>普通</value>
+  </data>
+  <data name="PriorityHigh" xml:space="preserve">
+    <value>高：长振动</value>
+  </data>
+  <data name="PriorityMax" xml:space="preserve">
+    <value>紧急：持续振动</value>
+  </data>
+  <data name="HoldLabel" xml:space="preserve">
+    <value>合并后续消息</value>
+  </data>
+  <data name="HoldNone" xml:space="preserve">
+    <value>不合并</value>
+  </data>
+  <data name="HoldMinutes" xml:space="preserve">
+    <value>{0} 分钟</value>
+  </data>
+  <data name="SendNote" xml:space="preserve">
+    <value>第一条会立即发送。在这段时间内同一警报的后续消息会在之后合并为一条，重复的内容会被丢弃。不提供通过你自己登录的 Slack 频道：Slack 不会就你自己的消息通知你。</value>
+  </data>
+  <data name="SendTest" xml:space="preserve">
+    <value>发送测试</value>
+  </data>
+  <data name="SendTestText" xml:space="preserve">
+    <value>这是警报的测试。</value>
+  </data>
+  <data name="SendTestSent" xml:space="preserve">
+    <value>已发送到 {0}。</value>
+  </data>
+  <data name="SendFailed" xml:space="preserve">
+    <value>未能发送到 {0}：{1}</value>
+  </data>
+  <data name="SendRemoved" xml:space="preserve">
+    <value>目标已在设置中移除。请选择其他目标。</value>
+  </data>
+  <data name="SendEarlier" xml:space="preserve">
+    <value>省略了更早的 {0} 条</value>
+  </data>
+  <data name="ErrSendNowhere" xml:space="preserve">
+    <value>请选择警报的发送目标。</value>
+  </data>
 </root>

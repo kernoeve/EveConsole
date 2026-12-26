@@ -1034,6 +1034,12 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
 
     // ── Mining ledger ─────────────────────────────────────────────────────────
     public ObservableCollection<MiningLedgerRowVm>  MiningLedgerRows  { get; } = [];
+
+    private readonly ReprocessingYields? _yields;
+    private string _yieldsText = "";
+    /// <summary>The yields the mined ore is valued at.</summary>
+    public string YieldsText { get => _yieldsText; private set => this.RaiseAndSetIfChanged(ref _yieldsText, value); }
+
     public ObservableCollection<MiningLedgerRowVm>  MiningDetailRows  { get; } = [];
 
     private ChartPeriodOption _selectedMiningPeriod = null!;
@@ -1411,8 +1417,10 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
                                  SlackService? slack = null,
                                  ExportFormatSettings? exportFormat = null,
                                  AppErrorLogger? errorLogger = null,
-                                 DiscordService? discord = null)
+                                 DiscordService? discord = null,
+                                 ReprocessingYields? yields = null)
     {
+        _yields       = yields;
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
@@ -2253,22 +2261,22 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         List<(long CharacterId, string Name, decimal IskPayout, double Percent)> contribRows = [];
 
         try { rattingRows  = await _service.GetTopRattersAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 ratters", CorpText.StepTop10Ratters, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 ratters", CorpText.StepTop10Ratters, ex); }
 
         try { industryRows = await _service.GetTopIndustryAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 industry", CorpText.StepTop10Industry, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 industry", CorpText.StepTop10Industry, ex); }
 
         try { killerRows   = await _service.GetTopKillersAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 killers", CorpText.StepTop10Killers, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 killers", CorpText.StepTop10Killers, ex); }
 
         try { soloRows     = await _service.GetTopSoloKillersAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 solo killers", CorpText.StepTop10SoloKillers, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 solo killers", CorpText.StepTop10SoloKillers, ex); }
 
         try { minerRows   = await _service.GetTopMinersAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 miners", CorpText.StepTop10Miners, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 miners", CorpText.StepTop10Miners, ex); }
 
         try { contribRows  = await _service.GetTopProjectContributorsAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 contributors", CorpText.StepTop10Contributors, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 contributors", CorpText.StepTop10Contributors, ex); }
 
         var walletIds  = rattingRows.Concat(industryRows).Concat(killerRows).Concat(soloRows)
                                     .Select(r => r.CharacterId);
@@ -2297,6 +2305,7 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
     {
         var since = AppClock.UtcNow.AddDays(-SelectedMiningPeriod.Days);
         var rows  = await _service.GetMiningLedgerAsync(corpId, since, ct);
+        if (_yields is not null) YieldsText = YieldText.InUse(await _yields.LoadAsync(ct));
         MiningLedgerRows.Clear();
         foreach (var r in rows.OrderByDescending(r => r.ReprocessedValue))
             MiningLedgerRows.Add(new MiningLedgerRowVm(r));

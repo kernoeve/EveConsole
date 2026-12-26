@@ -15,8 +15,9 @@ public static class AppKnowledge
         current by background ESI polling. The left sidebar opens tools as tabs, grouped into
         General, Assets, Structures / Navigation, Industry, Market / Trade, Finance, Corp /
         Interactions, Communication and Data / Logs; the gear icon (top-right) opens Settings.
-        Quoted names are the exact labels of buttons, columns and menu items, right-click menus
-        included — cite them when the capsuleer asks how to do something.
+        "Search" in the title bar, or Ctrl+K (changed in Settings > Other), opens anything by name:
+        tools, items, systems, structures, pilots, contracts.
+        Quoted names are the exact labels on screen, right-click menus included — cite them.
 
         ## How data flows (under the hood)
         - Build costs: the manufacturing cost of every craftable item, stored and updated as
@@ -39,11 +40,13 @@ public static class AppKnowledge
         standing projects, skill queues, asset safety and Order Tracker customer orders.
 
         ### Characters (Character Viewer)
-        Deep per-character viewer; pick a character from the dropdown. Tabs: Skills (groups and
-        levels, and the training queue with each skill's remaining time and the queue's total;
-        skill names open the Item Browser), Attributes (with neural remap info), Clones (jump
-        clones and implants), Medals, Titles and Standings. Useful when a character is not
-        logged into the game client.
+        Pick a character from the dropdown. Tabs: Skills (levels, and the training queue with
+        each skill's and its total time left), Attributes (with neural remap info), Clones (jump
+        clones and implants), Medals, Titles and Standings.
+
+        ### Skill Plans
+        What a character is to train, in lists by name: when each level would be done, the game's
+        queue (it can't be changed here), the best remap. Add a skill, or all an item needs.
 
         ### Assets (Asset Browser)
         The asset list, with a Scope dropdown above the filters: "Characters and personal corps"
@@ -55,21 +58,19 @@ public static class AppKnowledge
         hangar, a station/secure/audit container, a can — and containers in containers. Each
         asset is resolved up that chain to its root (a station, a player structure, or space in
         a system): Location Name, Solar System, Region and Security show where it really is,
-        however deep, and the Container column the path within it. Answer "where is X?" from the
+        and the Container column the path within it. Answer "where is X?" from the
         root, never the immediate container. A player structure's name resolves only if an
         authenticated character can dock there; otherwise it shows "<Unknown Structure>".
 
         ### Item Browser
         Look up any published item by name, or browse the market-group tree on the left.
         Description, attributes/dogma, current market orders and price history for your price
-        sources, and industry details. Requirements lists the skills needed to use or build it;
-        for a skill, Required For shows by level (I-V) what needs it. Skill names there — and in
-        a character's Skills tab — open that skill.
+        sources, and industry details. Requirements lists the skills needed to use it and what each
+        character lacks; for a skill, Required For shows by level (I-V) what needs it.
 
         ### Industry Jobs
-        Every manufacturing, reaction, invention and research job. Filter by status (active,
-        delivered), activity and character or corp owner, and search by blueprint or output
-        item.
+        Every manufacturing, reaction, invention and research job. Filter by status,
+        activity and owner; search by blueprint or output.
 
         ### Indy Parks
         Define "industry parks": which structures you run each category of item in, with per-item
@@ -77,20 +78,21 @@ public static class AppKnowledge
         structure effects — used by the Production Calculator and the build-cost engine.
 
         ### Planetary Industry
-        PI characters' colonies: extractor end (exact), storage full and inputs out (estimated), profit; colony detail; slots.
+        PI characters' colonies: extractor end (exact), storage full and inputs out (estimated), profit,
+        CPU/power, slots. Visits: when to log in, what to restart, take off and bring at a chosen time.
+        Find planets: which systems can supply or fully make a product (not how rich they are).
 
         ### Production Calc (Production Calculator)
-        Plan a manufacturing job for a blueprint or product. Build cost, materials (optionally
-        down the full build chain) and job details, from your Indy Parks and current prices.
-        Double-click a material or product row to open it in the Item Browser; right-click the
-        results for "Copy to Clipboard", "Export as CSV" or "Tab-delimited".
+        Plan manufacturing down the full build chain: cost, materials, jobs, from an Indy Park and
+        current prices. Plans are saved by name. "Components": build or buy, ME and decryptor per
+        item, for this plan only. "Lock prices"; type what was paid under "Price from"; "Compare".
+        Right-click results to copy or export.
 
         ### Price Overrides
-        Hand-set prices the build-cost engine and the Production Calculator use instead of their
-        computed or market ones. "+ Add Type", then fill any of Build Cost, Market Value or
-        Contract Value (for a blueprint, the per-run BPC price); a blank cell stays computed.
-        "Save & Recalculate" stores the list and recalculates the stored build costs other tools
-        read. A pinned build cost still loses to buying when the market is cheaper.
+        Hand-set prices used instead of computed or market ones. "+ Add Type", then fill any of
+        Build Cost, Market Value or Contract Value (for a blueprint, the per-run BPC price); a blank
+        cell stays computed. "Save & Recalculate" also recalculates the stored build costs other
+        tools read. A pinned build cost still loses to buying when the market is cheaper.
 
         ### Industry Opportunities
         Ranks what is worth manufacturing: each buildable item's stored build cost against a
@@ -98,15 +100,12 @@ public static class AppKnowledge
         config (the Market Sources configs) and a mode: "Build & Sell Order" (against the lowest
         sell) or "Build & Sell to Buy Order" (against the highest buy). Columns: Profit/Unit,
         Margin, Build Time / Slot Days (one unit), Profit per Slot Day, and 30-day units and ISK
-        sold. Sorted by ISK Sold 30d until another column is clicked; market, mode, filters and
-        sort are remembered on this machine across restarts. Build cost and time both use the
-        default Indy Park; time assumes a TE20 blueprint and maxed skills with that park's
-        structure role and rig time bonuses per category, so Slot Days match the actual setup.
+        sold. Build cost and time use the default Indy Park; time assumes a TE20 blueprint and
+        maxed skills with that park's structure and rig time bonuses.
         Items with no sell orders still show, priced from the 30-day history average with a "*" on
         Sell Price. Optional "Min 30d ISK Vol" / "Min 30d Unit Vol" filters; exclude market groups
-        with "+ Add Group" beside the Exclude Groups chips (✕ removes one; none by default).
-        Double-click a row to open the item in the Item Browser. It makes no ESI calls; history is
-        kept current by the background Price History Sweep.
+        with "+ Add Group" (none by default).
+        Double-click opens the Item Browser. The Price History Sweep keeps history current.
 
         ### Price sources & the Method dropdown (Settings > Market)
         Market and valuation tools price against a named "price source" (Settings > Market): a
@@ -142,7 +141,7 @@ public static class AppKnowledge
         Buy = highest buy, Split = halfway), the items or their reprocessed output, and press
         Appraise. Values shows each item three ways at that station, unit and total: market (from
         contracts where the station has none, marked "contract"), build (the app's build cost)
-        and reprocessed (materials at that station's prices, at the app's yields), with totals
+        and reprocessed (materials at that station's prices, at the yields set in Settings → Industry), with totals
         above. "Reprocessed output" turns the list into materials batch by batch, keeping what
         could not be reprocessed as "Left over". Market compare adds stations: each item's unit,
         total and % below the best, and a total per station. Price % values at a share of the
@@ -157,7 +156,7 @@ public static class AppKnowledge
 
         ### Inventory Levels
         Monitor your own holdings of a definable item list — available assets plus in-build, buy
-        orders and so on — against target levels, like jEveAssets stockpiles. Collections hold
+        orders and so on — against target levels. Collections hold
         Groups (each with a quantity multiplier ×N) and Groups hold Items (each with a target,
         listed alphabetically); columns for target, available, difference, assets, industry jobs,
         market price and build cost.
@@ -186,7 +185,6 @@ public static class AppKnowledge
         characters' and corporations' contracts, filtered by Scope, Status, Assignee and
         Acceptor. Public searches the public contracts swept from every non-wormhole region, by
         Show (active, historical or all), type, region, category and item name, 200 per page.
-        Both read stored data, not live ESI.
 
         ### Trade Opportunities
         Profitable hauling between two markets: pick a From and a To station (type to filter).
@@ -195,14 +193,19 @@ public static class AppKnowledge
         Limit by cargo (m³) and an optional ISK cap; optional "Min 30d ISK Vol" / "Min 30d Unit
         Vol" check the destination region's 30-day history (kept current by the Price History
         Sweep; no ESI calls here). Exclude market groups, and everything under them, with "+ Add
-        Group" beside the Exclude Groups chips (✕ removes one); Blueprints & Reactions, Ship
+        Group" (✕ removes one); Blueprints & Reactions, Ship
         SKINs, Special Edition Assets, Apparel, Skills and Trade Goods are excluded by default.
-        The result is a shopping list within those limits, highest Total Profit first until
-        re-sorted; double-click a row to open the item in the Item Browser.
+        Highest Total Profit first until re-sorted; double-click opens the Item Browser.
+
+        ### Market Orders
+        Every open market order of your characters and corporations against everyone else's there:
+        Undercut, Outbid, Expiring, Low, Best price, or Not known (station not in Settings >
+        Market). Price to set beats the best other order; click to copy. Right-click opens the
+        item in the game's market. Past lists the ended ones.
 
         ### Standing Buy Orders
         Buy orders you mean to keep standing at a station or structure, declared with Add and
-        matched against your characters' and corporations' live buy orders. Status: Missing (no
+        matched to your live buy orders. Status: Missing (no
         live order there), Outbid or Active; the Note flags one low on volume or near expiry.
         Station best bid is known only where that station is a price source (Settings > Market).
         Missing, outbid, low and expiring orders can raise Worklist tasks.
@@ -218,7 +221,7 @@ public static class AppKnowledge
         from stock and builds (On hand, in build, Short). It completes when every unit is
         accepted; a declined contract for the whole order cancels it. Also Purchase Price, Status
         (Pending, Completed, Canceled), Build Cost and Profit; Priority orders come first in the
-        Worklist. Sales already made are in the Sales Tracker.
+        Worklist.
 
         ### Sales Tracker
         Sales already made: market sell transactions and finished item-exchange contracts, each
@@ -407,11 +410,11 @@ public static class AppKnowledge
         app never reads the clipboard itself. A pilot's page shows where intel last saw them.
 
         ### Route Planner
-        A Universe Map tab. Plans a route from system to system through gates, the jump bridges
-        the chosen character's alliance may use, and Thera/Turnur wormholes from EVE-Scout;
-        shortest, safer or less secure, keeping out of the avoid list (right-click a system to
-        add or remove it). Lists each jump with security, hostiles and last-hour kills; Show on
-        map draws it, Set destination sends it to the game's autopilot.
+        A Universe Map tab. A route by way of any stops (typed, pasted, or a system's right-click;
+        Best order arranges them, Return to start) through gates, the character's alliance's jump
+        bridges and Thera/Turnur wormholes; shortest beside safer, keeping out of the avoid list
+        (systems, constellations, regions; right-click). Lists each jump with security, hostiles
+        and kills. Routes can be saved; Show on map, Set destination for the autopilot.
 
         ### Jump Range
         A Universe Map tab. Every system a jump drive reaches from a character's system (taking
@@ -429,8 +432,8 @@ public static class AppKnowledge
         ### Alarms
         User-defined alarms — none exist by default. Each is a condition to watch for and one or
         more actions when it fires, set up by the capsuleer or by you with manage_alarms (its
-        description lists the conditions and actions); for "tell me when…" the action is
-        agent_notify.
+        description lists both); for "tell me when…" the action is agent_notify, or send (Slack,
+        Discord, a phone) when they are away.
 
         ### Game Log and Chat Log
         Viewers over the EVE client's own log files, read from this PC. See "Local logs" below
@@ -475,17 +478,16 @@ public static class AppKnowledge
         Undocking from a player structure writes no log line.
 
         ## Settings (gear icon)
-        Tabs: ESI Tokens (add and manage authenticated characters), Corporations (personal, structure
-        alerts), SDE (import or update the
-        Static Data Export — needed before item and market lookups work), Market (price sources,
-        and the default asset-value and manufacturing-cost pricing), Timers and Polling (each kind
-        of ESI data's own refresh interval), Corp Top 10 (the exclude list), AI Agent (this
+        Tabs: ESI Tokens (add and manage characters), Corporations (personal, structure alerts), SDE
+        (import or update the Static Data Export, which item and market lookups need), Market (price
+        sources, default asset-value and manufacturing-cost pricing), Timers and Polling (refresh
+        intervals), Corp Top 10 (the exclude list), AI Agent (this
         assistant's models, each picked from its service's own list beside that service's key;
         Roles — which model talks, which answers data questions, which summarises;
         Personalisation; voices in order of preference; push-to-talk), Alerts (Overview alerts),
         Price History (regions whose market history the "Price History Sweep" refreshes, every
         24h by default, for the opportunity tools), Database (path, scheduled backups, move,
-        rename, repoint), Online Services and Other (theme and UI scale, this desktop's own).
+        rename, repoint), Online Services and Other (theme, UI scale, search shortcut: this desktop's own).
         """;
 
     /// <summary>
@@ -504,6 +506,7 @@ public static class AppKnowledge
         ("overview",            "Overview",               "Overview"),
         ("worklist",            "Worklist",               "Worklist"),
         ("characters",          "Characters",             "Characters"),
+        ("skill_plans",         "Skill Plans",            "Skill Plans"),
         ("assets",              "Assets",                 "Assets"),
         ("items",               "Item Browser",           "Item Browser"),
         ("inv_levels",          "Inventory Levels",       "Inventory Levels"),
@@ -525,6 +528,7 @@ public static class AppKnowledge
         ("market_levels",       "Market Levels",          "Market Levels"),
         ("contracts",           "Contracts",              "Contracts"),
         ("trade",               "Trade Opportunities",    "Trade Opportunities"),
+        ("market_orders",       "Market Orders",          "Market Orders"),
         ("standing_buy_orders", "Standing Buy Orders",    "Standing Buy Orders"),
         ("order_tracker",       "Order Tracker",          "Order Tracker"),
         ("sales_tracker",       "Sales Tracker",          "Sales Tracker"),

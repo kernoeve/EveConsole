@@ -97,6 +97,48 @@
   <data name="TheFiltersBelowSearchNote" xml:space="preserve">
     <value>下のフィルターは、この対象範囲内で検索します。</value>
   </data>
+  <data name="SavedFilterLabel" xml:space="preserve">
+    <value>保存したフィルター</value>
+  </data>
+  <data name="SavedFilterNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="SavedFilterUpdate" xml:space="preserve">
+    <value>変更を保存</value>
+  </data>
+  <data name="SavedFilterMenu" xml:space="preserve">
+    <value>フィルターを保存…</value>
+  </data>
+  <data name="SavedFilterNameHint" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="SavedFilterSaveNew" xml:space="preserve">
+    <value>新規保存</value>
+  </data>
+  <data name="SavedFilterRename" xml:space="preserve">
+    <value>名前を変更</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="TitleDeleteSavedFilter" xml:space="preserve">
+    <value>保存したフィルターの削除</value>
+  </data>
+  <data name="ConfirmDeleteSavedFilter" xml:space="preserve">
+    <value>保存したフィルター「{0}」を削除しますか?</value>
+  </data>
+  <data name="SavedFilterLeftOut" xml:space="preserve">
+    <value>現在の資産画面にはないため除外しました: {0}</value>
+  </data>
+  <data name="SavedFilterNothing" xml:space="preserve">
+    <value>保存するものがありません。値の入ったフィルターがありません。</value>
+  </data>
+  <data name="SavedFilterNoName" xml:space="preserve">
+    <value>先に名前を入力してください。</value>
+  </data>
+  <data name="SavedFilterNameTaken" xml:space="preserve">
+    <value>「{0}」という名前のフィルターは既にあります。</value>
+  </data>
   <data name="Apply" xml:space="preserve">
     <value>適用</value>
   </data>
@@ -603,6 +645,27 @@
   </data>
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
     <value>回収率{0}で1バッチから得られる量です。これはこのアイテムを精錬できる最良の条件です — 必要なスキルとインプラントを持ち、ゼロセクでリグを装着したタタラを使った場合。鉱石・アイス・衛星鉱石は90.6%が上限で、圧縮ガスは95%で解凍され、それ以外はすべてスクラップメタルとなり、ストラクチャがどれほど優れていても上限は55%です。実際の精錬ではこれより少なくなります。</value>
+  </data>
+  <data name="ReprocessOneBatchAtNote" xml:space="preserve">
+    <value>これらを1バッチ再処理すると、戻ってくるものの中にこのアイテムが含まれます。数量は設定 → インダストリーの回収率によります: {0}。</value>
+  </data>
+  <data name="WhatOneBatchReturnsAt" xml:space="preserve">
+    <value>回収率{0}で1バッチから得られる量です。設定 → インダストリーの回収率によります: {1}。</value>
+  </data>
+  <data name="YieldsInUse" xml:space="preserve">
+    <value>再処理価値: {0}（設定 → インダストリー）</value>
+  </data>
+  <data name="YieldsMax" xml:space="preserve">
+    <value>最大回収率</value>
+  </data>
+  <data name="YieldsFixed" xml:space="preserve">
+    <value>固定の割合</value>
+  </data>
+  <data name="YieldsCharacter" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="YieldNpcStation" xml:space="preserve">
+    <value>NPCステーション（基本{0}）</value>
   </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>アイテムブラウザ</value>
@@ -1119,6 +1182,21 @@ Warrior II 5
   </data>
   <data name="AssetColQuantity" xml:space="preserve">
     <value>数量</value>
+  </data>
+  <data name="AssetColMe" xml:space="preserve">
+    <value>ME</value>
+  </data>
+  <data name="AssetColTe" xml:space="preserve">
+    <value>TE</value>
+  </data>
+  <data name="AssetColRuns" xml:space="preserve">
+    <value>実行回数</value>
+  </data>
+  <data name="AssetRunsOriginal" xml:space="preserve">
+    <value>オリジナル</value>
+  </data>
+  <data name="TipAssetBlueprintColumns" xml:space="preserve">
+    <value>ブループリントに表示されます。詳細が不明な場合は空白です。新しいブループリントは、次にESIのブループリント一覧を読み込んだときに表示されます。コーポレーションのものには、ディレクター権限を持つキャラクターが必要です。</value>
   </data>
   <data name="AssetColOwnerType" xml:space="preserve">
     <value>所有者の種類</value>

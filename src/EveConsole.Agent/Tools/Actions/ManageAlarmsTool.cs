@@ -18,15 +18,18 @@ public sealed class ManageAlarmsTool : IAgentTool
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly AlarmConditionRegistry          _registry;
     private readonly AlarmService                    _service;
+    private readonly AlarmPoster                     _poster;
 
     public ManageAlarmsTool(
         IDbContextFactory<AppDbContext> dbFactory,
         AlarmConditionRegistry          registry,
-        AlarmService                    service)
+        AlarmService                    service,
+        AlarmPoster                     poster)
     {
         _dbFactory = dbFactory;
         _registry  = registry;
         _service   = service;
+        _poster    = poster;
     }
 
     public string Name => "manage_alarms";
@@ -61,6 +64,10 @@ public sealed class ManageAlarmsTool : IAgentTool
            alert-blips, alert-beeps, alarm-urgent, alarm-battle, two-tone-alert, two-tone-soft, klaxon-industrial, buzzer-harsh, siren-sweep, siren-whoop, horn-low.
          - {"kind":"alert","title":"…","body":"…"} — a dismissible alert on the Overview.
          - {"kind":"dialog","title":"…","message":"…"} — a top-most pop-up window.
+         - {"kind":"send","to":"<name>","priority":3} — to a phone or a chat, for when the capsuleer
+           is away: a Slack or Discord webhook or an ntfy topic they named in Settings. "priority"
+           (ntfy) is 1 silent to 5 urgent; "hold_minutes" (default 1) gathers what follows into one
+           message. Optional "title" and "message".
            In title/body/message you may use {alarm} {summary} {count} {time} {date}.
 
          STAGED CONDITIONS
@@ -223,6 +230,7 @@ public sealed class ManageAlarmsTool : IAgentTool
                 last_fired     = a.LastFiredAt?.ToUniversalTime().ToString("u"),
                 created_by     = a.CreatedBy,
                 error          = a.LastError,
+                send_error     = a.SendError,
                 actions        = actions.Where(x => x.AlarmId == a.Id)
                                         .OrderBy(x => x.Ordinal)
                                         .Select(x => x.Kind.ToString().ToLowerInvariant())
@@ -270,15 +278,29 @@ public sealed class ManageAlarmsTool : IAgentTool
                 "sound"                               => AlarmActionKind.Sound,
                 "alert"                               => AlarmActionKind.Alert,
                 "dialog"                              => AlarmActionKind.Dialog,
+                "send"                                => AlarmActionKind.Send,
                 _                                     => (AlarmActionKind?)null,
             } ?? throw new InvalidOperationException(
-                $"Unknown action kind '{kindText}'. Use tts, agent_notify, sound, alert or dialog.");
+                $"Unknown action kind '{kindText}'. Use tts, agent_notify, sound, alert, dialog or send.");
 
             // Everything except "kind" is that action's configuration.
             var cfgObj = new JsonObject();
             foreach (var p in a.EnumerateObject())
                 if (!p.NameEquals("kind"))
                     cfgObj[p.Name] = JsonNode.Parse(p.Value.GetRawText());
+
+            if (kind == AlarmActionKind.Send)
+            {
+                var destinations = await _poster.DestinationsAsync(ct);
+                var wanted       = Str(a, "to") ?? "";
+                if (destinations.FirstOrDefault(d => string.Equals(d.Name, wanted, StringComparison.OrdinalIgnoreCase)
+                                                  || string.Equals(d.Label, wanted, StringComparison.OrdinalIgnoreCase)) is not { } to)
+                    return Error(destinations.Count == 0
+                        ? "There is nowhere to send to yet: the capsuleer adds an ntfy topic, or a Slack or Discord webhook, in Settings."
+                        : $"No destination '{wanted}'. Available: {string.Join(", ", destinations.Select(d => d.Label))}");
+                cfgObj.Remove("to");
+                AlarmPoster.WriteConfig(cfgObj, to);
+            }
 
             parsedActions.Add((kind, cfgObj.ToJsonString()));
         }

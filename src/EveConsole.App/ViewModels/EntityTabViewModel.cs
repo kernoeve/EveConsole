@@ -866,7 +866,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
                     ZkbStatsStatus = CorpText.ZkbStatsNone;
                     return;
                 }
-                ZkbStats       = new ZkbStatsVm(stats, ZkbUrl(Kind, id));
+                ZkbStats       = new ZkbStatsVm(stats, ZkbLinks.Page(Kind, id));
                 ZkbStatsStatus = "";
             });
         }
@@ -879,13 +879,6 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
             });
         }
     }
-
-    private static string ZkbUrl(EntityKind kind, long id) => kind switch
-    {
-        EntityKind.Pilot      => $"https://zkillboard.com/character/{id}/",
-        EntityKind.PlayerCorp => $"https://zkillboard.com/corporation/{id}/",
-        _                     => $"https://zkillboard.com/alliance/{id}/",
-    };
 
     // ── Kills: everything zKillboard has, a page at a time ────────────────────
     //

@@ -124,6 +124,16 @@ public class SaleRowVm : ReactiveObject
     public string Total  { get; } public double TotalRaw  { get; }
     public string Build  { get; } public double BuildRaw  { get; }
     public string Market { get; } public double MarketRaw { get; }
+    /// <summary>What the lot cost to buy. "*" marks one that is market value, all or in part: see <see cref="Sale.AcquiredGaps"/>.</summary>
+    public string Acquired { get; } public double AcquiredRaw { get; }
+    /// <summary>What selling it took: sales tax and broker fee, or the contract's own fees.</summary>
+    public string Fees { get; } public double FeesRaw { get; }
+    /// <summary>What was kept of the price.</summary>
+    public double KeptRaw => TotalRaw - FeesRaw;
+    /// <summary>The profit's sum in words, saying so when market value stands in for the cost.</summary>
+    public string? ProfitTip { get; private set; }
+    /// <summary>The cost is market value, all or in part, for want of the one asked for.</summary>
+    public bool CostIsMarket { get; private set; }
     /// <summary>The cost basis actually used for this row, or null where neither a build cost
     /// nor a market value was known. Set by ApplyBasis alongside the profit it produces.</summary>
     public double? CostRaw { get; private set; }
@@ -135,6 +145,8 @@ public class SaleRowVm : ReactiveObject
     // tools to compute profit against build cost or market value.
     public double? BuildOrNull  { get; }
     public double? MarketOrNull { get; }
+    private readonly double? _acquired;
+    private readonly bool    _acquiredGaps;
 
     // Item type and its market group two levels up (e.g. Revelation → "Standard Dreadnoughts"),
     // used by the Sales Tracker rollup grids.
@@ -192,7 +204,8 @@ public class SaleRowVm : ReactiveObject
         string items, string units, double total, double? build, double? market,
         int typeId = 0, string marketGroup = "—", long saleId = 0,
         long locationId = 0, bool locationIsStation = false, long buyerId = 0,
-        EntityKind buyerKind = EntityKind.Pilot, string contractTitle = "")
+        EntityKind buyerKind = EntityKind.Pilot, string contractTitle = "",
+        double? acquired = null, bool acquiredGaps = false, double fees = 0)
     {
         SaleId      = saleId;
 
@@ -224,6 +237,10 @@ public class SaleRowVm : ReactiveObject
         MarketRaw = market ?? 0; Market = market is double m ? MarketFmt.Isk(m) : "—";
         BuildOrNull  = build;
         MarketOrNull = market;
+        _acquired    = acquired;
+        _acquiredGaps = acquiredGaps;
+        AcquiredRaw  = acquired ?? 0; Acquired = acquired is double a ? MarketFmt.Isk(a) + (acquiredGaps ? " *" : "") : "—";
+        FeesRaw      = fees;          Fees     = MarketFmt.Isk(fees);
 
         ApplyBasis(SaleCostBasis.BuildCost);   // default; Sales Tracker can switch to market value
     }
@@ -239,7 +256,8 @@ public class SaleRowVm : ReactiveObject
         };
         return new SaleRowVm(s.When, s.Kind, s.OwnerType, s.OwnerId, s.OwnerIsPersonal, s.Owner, s.Location, s.Buyer, items, units,
             s.Total, s.Build, s.Market, first?.TypeId ?? 0, first?.MarketGroup ?? "—", s.SaleId,
-            s.LocationId, s.LocationIsStation, s.BuyerId, s.BuyerKind, s.ContractTitle)
+            s.LocationId, s.LocationIsStation, s.BuyerId, s.BuyerKind, s.ContractTitle,
+            s.Acquired, s.AcquiredGaps, s.Fees)
         {
             ItemHead        = s.Parts.Count > 1 ? first!.Name : "",
             ItemMore        = Math.Max(0, s.Parts.Count - 1),
@@ -249,19 +267,37 @@ public class SaleRowVm : ReactiveObject
         };
     }
 
-    // Recompute profit (sale price − cost basis) against build cost or market value. The Sales
+    /// <summary>
+    /// What it cost, on a basis; null where nothing is known.
+    ///
+    /// <para>On the build basis, anything without a build cost falls back to market value. Minerals, ore, gas,
+    /// isotopes and meta modules are not manufactured, so they have no build cost at all, and leaving them at "—"
+    /// quietly dropped them out of every profit figure, which for a trader is most of what they sell. What was paid
+    /// falls back the same way, item by item, before it gets here.</para>
+    /// </summary>
+    public double? CostOn(SaleCostBasis basis) => basis switch
+    {
+        SaleCostBasis.BuildCost       => BuildOrNull ?? MarketOrNull,
+        SaleCostBasis.AcquisitionCost => _acquired,
+        _                             => MarketOrNull,
+    };
+
+    // Recompute profit (what was kept of the price − cost basis) against the basis chosen. The Sales
     // Tracker calls this when the "Profit based on" selection changes; the main grid reads Profit/
     // ProfitPct/ProfitBrush and the rollups read ProfitRaw/ProfitPctRaw.
     public void ApplyBasis(SaleCostBasis basis)
     {
-        // On the build basis, anything without a build cost falls back to market value.
-        // Minerals, ore, gas, isotopes and meta modules are not manufactured, so they have no
-        // build cost at all — and leaving them at "—" quietly dropped them out of every profit
-        // figure, which for a trader is most of what they sell.
-        var cost = basis == SaleCostBasis.BuildCost
-            ? BuildOrNull ?? MarketOrNull
-            : MarketOrNull;
-        var profit = cost is double c ? TotalRaw - c : (double?)null;
+        var cost   = CostOn(basis);
+        var profit = cost is double c ? KeptRaw - c : (double?)null;
+        CostIsMarket = basis switch
+        {
+            SaleCostBasis.BuildCost       => BuildOrNull is null && cost is not null,
+            SaleCostBasis.AcquisitionCost => _acquiredGaps,
+            _                             => false,
+        };
+        ProfitTip = cost is double paid
+            ? string.Format(SalesText.TipProfitSum, Total, Fees, MarketFmt.Isk(paid)) + (CostIsMarket ? "\n" + SalesText.TipCostIsMarket : "")
+            : null;
 
         // ⚠️ Kept, not just used. The charts need cost and sale as separate figures, and
         // recomputing the basis rule beside them would be a second copy of the fallback above
@@ -270,7 +306,7 @@ public class SaleRowVm : ReactiveObject
 
         ProfitRaw = profit ?? double.MinValue;
         Profit    = profit is double p ? MarketFmt.Isk(p) : "—";
-        var pct = cost is double c2 && c2 != 0 ? (TotalRaw - c2) / c2 * 100 : (double?)null;
+        var pct = cost is double c2 && c2 != 0 ? (KeptRaw - c2) / c2 * 100 : (double?)null;
         ProfitPctRaw = pct ?? double.MinValue;
         ProfitPct    = pct is double pp ? $"{pp:N1}%" : "—";
 
@@ -280,6 +316,7 @@ public class SaleRowVm : ReactiveObject
         this.RaisePropertyChanged(nameof(ProfitPct));
         this.RaisePropertyChanged(nameof(ProfitPctRaw));
         this.RaisePropertyChanged(nameof(ProfitBrush));
+        this.RaisePropertyChanged(nameof(ProfitTip));
     }
 }
 
@@ -496,7 +533,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
     }
 
     // Cost basis the profit columns / rollups are measured against.
-    public IReadOnlyList<string> ProfitBasisOptions { get; } = [SalesText.BasisBuild, SalesText.BasisMarket];
+    public IReadOnlyList<string> ProfitBasisOptions { get; } = [SalesText.BasisBuild, SalesText.BasisMarket, SalesText.BasisAcquisition];
     private string _selectedProfitBasis = SalesText.BasisBuild;
     public string SelectedProfitBasis
     {
@@ -504,7 +541,9 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
         set { this.RaiseAndSetIfChanged(ref _selectedProfitBasis, value ?? SalesText.BasisBuild); ApplyProfitBasis(); }
     }
     private SaleCostBasis CurrentBasis =>
-        _selectedProfitBasis == SalesText.BasisMarket ? SaleCostBasis.MarketValue : SaleCostBasis.BuildCost;
+        _selectedProfitBasis == SalesText.BasisMarket      ? SaleCostBasis.MarketValue
+      : _selectedProfitBasis == SalesText.BasisAcquisition ? SaleCostBasis.AcquisitionCost
+      : SaleCostBasis.BuildCost;
 
     private void ApplyProfitBasis()
     {
@@ -641,7 +680,10 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
                   ? ShowNotForProfit
                       ? string.Format(SalesText.ExcludedShown, excluded)
                       : string.Format(SalesText.ExcludedHidden, excluded)
-                  : "");
+                  : "") +
+              // Only on this basis: a profit on what was paid must not pass for one when nothing says what was.
+              (CurrentBasis == SaleCostBasis.AcquisitionCost && list.Count(r => r.CostIsMarket) is > 0 and var guessed
+                  ? string.Format(SalesText.CostFromMarketCount, guessed) : "");
 
         // Buyers and items link the same way their columns in the grid below do. Market group is
         // deliberately plain: "Standard Dreadnoughts" is a category, not a thing with a page.
@@ -681,7 +723,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
     /// Costs, sales and profit over time, and the margin they imply.
     ///
     /// <para>⚠️ Built only from sales whose cost is known, so the three ISK series add up: sales
-    /// less costs IS the profit line, and the margin is that profit over those same sales. A sale
+    /// less costs (what selling took among them) IS the profit line, and the margin is that profit over those same sales. A sale
     /// with no cost basis on either side would otherwise land in the sales line and nowhere else,
     /// lifting both profit and margin by an amount that never existed.</para>
     ///
@@ -707,7 +749,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
             .GroupBy(r => Bucket(r.When.UtcDateTime.Date))
             .ToDictionary(
                 g => g.Key,
-                g => (Sales: g.Sum(r => r.TotalRaw), Cost: g.Sum(r => r.CostRaw!.Value)));
+                g => (Sales: g.Sum(r => r.TotalRaw), Cost: g.Sum(r => r.CostRaw!.Value + r.FeesRaw)));
 
         var sales  = new List<DateTimePoint>();
         var costs  = new List<DateTimePoint>();
@@ -893,7 +935,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
         var today = AppClock.UtcDateTime.Date;
 
         var sales  = rows.Select(r => new PeriodSale(r.When.UtcDateTime.Date, r.NotForProfit, r.TotalRaw, r.CostRaw, SplitKeys(r, split),
-                                                     InGroups(r, groupIds).Sum(p => p.Quantity))).ToList();
+                                                     InGroups(r, groupIds).Sum(p => p.Quantity), r.FeesRaw)).ToList();
         var groups = SalesPeriods.Build(sales, B, S, NoKey(split));
 
         var lines = new List<PeriodRowVm>();

@@ -113,6 +113,14 @@ public static class ServiceRegistration
             client.Timeout = TimeSpan.FromSeconds(30);
         });
 
+        // Named HTTP client for ntfy. No BaseAddress: a topic names its own server. ⚠️ Redirects are not followed: the
+        // access token would go along to wherever the server points.
+        services.AddHttpClient(NtfyService.HttpClientName, client =>
+        {
+            client.DefaultRequestHeaders.Add("User-Agent", "EveConsole/1.0 (https://github.com/kernoeve/EveConsole)");
+            client.Timeout = TimeSpan.FromSeconds(30);
+        }).ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler { AllowAutoRedirect = false });
+
         // Named HTTP client for zKillboard (zkillboard.com + r2z2.zkillboard.com). No
         // BaseAddress — the API and history/firehose endpoints live on different hosts,
         // so callers use absolute URLs. Automatic gzip decompression since daily dumps
@@ -173,6 +181,7 @@ public static class ServiceRegistration
         services.AddSingleton<SharedFits>();
         services.AddSingleton<OnlinePresence>();
         services.AddSingleton<DiscordService>();
+        services.AddSingleton<SellingCosts>();
         services.AddSingleton<IndustryOpportunitiesService>();
         // Indy Parks Compare and the System Index tool, on screen and in scheduled posts.
         services.AddSingleton<CostIndexHistoryService>();
@@ -191,6 +200,8 @@ public static class ServiceRegistration
         services.AddSingleton<EveConsole.Services.Pi.PiTaxService>();
         services.AddSingleton<EveConsole.Services.Pi.PiSettings>();
         services.AddSingleton<EveConsole.Services.Pi.PiService>();
+        services.AddSingleton<EveConsole.Services.Pi.PiVisitService>();
+        services.AddSingleton<EveConsole.Services.Pi.PiPlanetFinderService>();
         services.AddSingleton<PollingState>();
         services.AddSingleton<StructureLookup>();
         services.AddSingleton<SkillsFeed>();
@@ -221,8 +232,13 @@ public static class ServiceRegistration
         services.AddSingleton<LpStoreService>();
         services.AddSingleton<LpValueService>();
         services.AddSingleton<BuildCostService>();
+        services.AddSingleton<ReprocessingYields>();
         services.AddSingleton<ReprocessingValueService>();
         services.AddSingleton<ProductionCalculatorService>();
+        services.AddSingleton<ProductionPlanner>();
+        services.AddSingleton<ProductionPlanStore>();
+        services.AddSingleton<Services.Skills.SkillService>();
+        services.AddSingleton<Services.Skills.SkillPlanStore>();
         // ⚠️ Telemetry is set here rather than after startup because AgentService.Initialize is
         // what builds the tool list, and the decorator can only wrap tools that do not exist yet.
         // A telemetry service attached later would measure token usage and no tool calls at all.
@@ -289,6 +305,7 @@ public static class ServiceRegistration
         services.AddSingleton<CorpTop10ExcludeService>();
         services.AddSingleton<CorpReportTitles>();
         services.AddSingleton<MarketCompetitionService>();
+        services.AddSingleton<MarketOrdersService>();
         services.AddSingleton<StandingBuyOrderService>();
 
         // Worklist. Generators register as IWorklistGenerator so WorklistService picks up new
@@ -460,6 +477,7 @@ public static class ServiceRegistration
             sp.GetRequiredService<IHttpClientFactory>(), sp.GetRequiredService<IDbContextFactory<AppDbContext>>(),
             sp.GetRequiredService<LinkedCharacterStore>(), sp.GetRequiredService<AppErrorLogger>()));
         services.AddSingleton<SovCampaignService>();
+        services.AddSingleton<RaidableSkyhookService>();
         services.AddHttpClient("eve-scout", c =>
         {
             c.BaseAddress = new Uri(EveScoutService.BaseUrl);
@@ -492,6 +510,8 @@ public static class ServiceRegistration
         services.AddSingleton<EveConsole.Services.Messages.IDmSource, EveConsole.Services.Messages.IrcDmSource>();
         services.AddSingleton<EveConsole.Services.Messages.DirectMessagesService>();
         services.AddSingleton<ClientSignals>();
+        services.AddSingleton<NtfyService>();
+        services.AddSingleton<AlarmPoster>();
         services.AddSingleton<AlarmActionRunner>();
 
         // What each leader-only loop is doing, relayed to the other clients' monitoring windows.
@@ -612,10 +632,14 @@ public static class ServiceRegistration
         services.AddSingleton<OverviewData>();
         services.AddSingleton<OwnerAccounts>();
         services.AddSingleton<CharacterWhereabouts>();
+        services.AddSingleton<Autopilot>();
         services.AddSingleton<GameDataBuilds>();
         services.AddSingleton<Services.Intel.IntelLookup>();
         services.AddSingleton<TableBrowser>();
         services.AddSingleton<AssetList>();
+        services.AddSingleton<SavedFilterStore>();
+        services.AddSingleton<SavedRouteStore>();
+        services.AddSingleton<SignatureStore>();
         services.AddSingleton<StructureStore>();
         services.AddSingleton<AppraisalService>();
         services.AddSingleton<MarketGroupLists>();
@@ -623,6 +647,7 @@ public static class ServiceRegistration
         services.AddSingleton<CharacterSheet>();
         services.AddSingleton<FittingsService>();
         services.AddSingleton<EntityBrowserService>();
+        services.AddSingleton<GlobalSearch>();
         services.AddSingleton<PlayerActivityService>();
         services.AddSingleton<PriceOverrideService>();
         services.AddSingleton<SlackPictureSearch>();

@@ -27,6 +27,9 @@ public class BuildCost
     // True when buying the finished item is cheaper than building it — TotalCost is then the buy
     // price with no job. The Production Calculator reads this to buy (not build) the component.
     public bool     Bought       { get; set; }
+    // True when something it is made of, however far down, has no price: it was counted as nothing,
+    // so TotalCost is too low.
+    public bool     Incomplete   { get; set; }
     public DateTime UpdatedAt    { get; set; }
 }
 

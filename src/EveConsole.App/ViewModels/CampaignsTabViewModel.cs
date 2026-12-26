@@ -21,7 +21,7 @@ public static class CampaignText
         _                  => eventType,
     };
 
-    private static string Span(TimeSpan t)
+    internal static string Span(TimeSpan t)
     {
         t = t.Duration();
         return t.TotalHours >= 1

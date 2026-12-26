@@ -20,6 +20,9 @@ public class AssetBrowserViewModel : ReactiveObject
 
     private readonly List<ColumnFilter> _activeFilters = [];
 
+    /// <summary>Filters saved under a name, and the one in use.</summary>
+    public SavedFiltersViewModel Saved { get; }
+
     // ── Scope: whose assets at all, before any filter ─────────────────────────
     //
     // Every filter row sits inside it: WHERE <scope> AND (<filters>). "Personal" is the user's
@@ -137,7 +140,7 @@ public class AssetBrowserViewModel : ReactiveObject
     public static readonly List<string> FilterableColumns =
     [
         "Owner Type", "Owner Name", "Type Name", "Group", "Category",
-        "Quantity", "Value Per Unit", "Value", "Build Cost", "Volume", "Total Volume", "ISK/m³",
+        "Quantity", "ME", "TE", "Runs", "Value Per Unit", "Value", "Build Cost", "Volume", "Total Volume", "ISK/m³",
         "Location Name", "Container", "Flag", "Solar System", "Region Name", "Security", "Location Type",
         "Is Singleton", "Is Blueprint Copy",
         "Owner Id", "Item Id", "Type Id", "Location Id",
@@ -155,7 +158,7 @@ public class AssetBrowserViewModel : ReactiveObject
     /// </summary>
     public static readonly HashSet<string> NumericColumns =
     [
-        "Quantity", "Item Count",
+        "Quantity", "Item Count", "ME", "TE", "Runs",
         "Value Per Unit", "Value", "Total Value", "Build Cost", "ISK/m³",
         "Volume", "Total Volume",
         "Owner Id", "Item Id", "Type Id", "Location Id", "Solar System Id", "Region Id",
@@ -186,6 +189,9 @@ public class AssetBrowserViewModel : ReactiveObject
         ["Group"]             = AssetsText.AssetColGroup,
         ["Category"]          = AssetsText.AssetColCategory,
         ["Quantity"]          = AssetsText.AssetColQuantity,
+        ["ME"]                = AssetsText.AssetColMe,
+        ["TE"]                = AssetsText.AssetColTe,
+        ["Runs"]              = AssetsText.AssetColRuns,
         ["Owner Type"]        = AssetsText.AssetColOwnerType,
         ["Owner Name"]        = AssetsText.AssetColOwnerName,
         ["Owner Id"]          = AssetsText.AssetColOwnerId,
@@ -281,9 +287,10 @@ public class AssetBrowserViewModel : ReactiveObject
 
     // ── Constructor ───────────────────────────────────────────────────────────
 
-    public AssetBrowserViewModel(AssetList assets)
+    public AssetBrowserViewModel(AssetList assets, SavedFilterStore savedFilters, AppErrorLogger errorLogger)
     {
         _assets = assets;
+        Saved   = new SavedFiltersViewModel(savedFilters, errorLogger, "assets", FilterableColumns, EsiExplorerViewModel.Operators);
         var remembered = UiState.Get(UiState.AssetScope);
         _scope = AllScopes.FirstOrDefault(s => s.Key == remembered) ?? AllScopes[1];
         var grouping = UiState.Get(UiState.AssetGroupBy);
@@ -303,6 +310,7 @@ public class AssetBrowserViewModel : ReactiveObject
             if (!string.IsNullOrWhiteSpace(col) && op is not null && !string.IsNullOrWhiteSpace(val))
                 _activeFilters.Add(new ColumnFilter(col, op, val));
         }
+        Saved.Applied(_activeFilters);
         _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
@@ -312,6 +320,7 @@ public class AssetBrowserViewModel : ReactiveObject
     public async Task ClearFiltersAsync()
     {
         _activeFilters.Clear();
+        Saved.Cleared();
         _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();

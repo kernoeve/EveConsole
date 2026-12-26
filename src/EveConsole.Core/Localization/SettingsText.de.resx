@@ -457,6 +457,30 @@
   <data name="LanguagePreviewNote" xml:space="preserve">
     <value>Vorschau: Teile der App sind noch nicht übersetzt und erscheinen auf Englisch.</value>
   </data>
+  <data name="ShortcutHeader" xml:space="preserve">
+    <value>Die ganze App durchsuchen</value>
+  </data>
+  <data name="ShortcutLabel" xml:space="preserve">
+    <value>Tastenkürzel:</value>
+  </data>
+  <data name="ShortcutHint" xml:space="preserve">
+    <value>Aus. Klicken Sie hier und drücken Sie die Tasten.</value>
+  </data>
+  <data name="ShortcutOff" xml:space="preserve">
+    <value>Ausschalten</value>
+  </data>
+  <data name="ShortcutDefault" xml:space="preserve">
+    <value>Zurück zu {0}</value>
+  </data>
+  <data name="ShortcutNote" xml:space="preserve">
+    <value>Um es zu ändern, klicken Sie in das Feld und drücken Sie die neuen Tasten. Es wirkt in den Fenstern der App auf diesem PC und nimmt dem Spiel keine Tasten weg.</value>
+  </data>
+  <data name="ShortcutNeedsModifier" xml:space="preserve">
+    <value>Verwenden Sie Strg, Alt oder Cmd mit einer weiteren Taste oder eine Funktionstaste.</value>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>{0} wird bereits zum Bearbeiten von Text verwendet.</value>
+  </data>
   <data name="LanguageRestartNote" xml:space="preserve">
     <value>Die neue Sprache gilt ab dem nächsten Start.</value>
   </data>
@@ -3691,6 +3715,100 @@ Die Anwendung wird neu gestartet.</value>
   <data name="DiscordErrHttp" xml:space="preserve">
     <value>Von Discord abgelehnt (HTTP {0}): {1}</value>
   </data>
+  <data name="TabNtfy" xml:space="preserve">
+    <value>ntfy</value>
+  </data>
+  <data name="NtfyIntegration" xml:space="preserve">
+    <value>ntfy-Benachrichtigungen</value>
+  </data>
+  <data name="NtfyIntroNote" xml:space="preserve">
+    <value>ntfy ist ein kostenloser Open-Source-Dienst, der Benachrichtigungen an ein Telefon oder einen Browser schickt. Installieren Sie die App, fügen Sie hier ein Thema hinzu, abonnieren Sie es in der App und wählen Sie es in einem Alarm mit der Aktion „An Slack, Discord oder ntfy senden“.</value>
+  </data>
+  <data name="NtfySecretNote" xml:space="preserve">
+    <value>⚠ Ein Thema ist wie ein Passwort. Auf einem öffentlichen Server kann jeder, der es kennt, das Gesendete lesen. Deshalb erzeugt die App ein langes zufälliges und hält es verborgen. Geben Sie es niemandem weiter.</value>
+  </data>
+  <data name="NtfyServerNote" xml:space="preserve">
+    <value>Nachrichten laufen über den Server und bleiben dort eine Weile gespeichert: 12 Stunden auf ntfy.sh, das 250 kostenlose Nachrichten am Tag annimmt. Sie können stattdessen einen eigenen Server eintragen.</value>
+  </data>
+  <data name="NtfyTopics" xml:space="preserve">
+    <value>Themen</value>
+  </data>
+  <data name="NtfyServer" xml:space="preserve">
+    <value>Server</value>
+  </data>
+  <data name="NtfyTopicLabel" xml:space="preserve">
+    <value>Thema</value>
+  </data>
+  <data name="HintNtfyTopic" xml:space="preserve">
+    <value>Thema (leer: ein neues zufälliges)</value>
+  </data>
+  <data name="HintNtfyToken" xml:space="preserve">
+    <value>Zugriffstoken (optional)</value>
+  </data>
+  <data name="NtfyShow" xml:space="preserve">
+    <value>Anzeigen</value>
+  </data>
+  <data name="NtfyHide" xml:space="preserve">
+    <value>Ausblenden</value>
+  </data>
+  <data name="NtfyFollowNote" xml:space="preserve">
+    <value>Android: Scannen Sie den Code mit der Kamera. Er öffnet die ntfy-App und abonniert das Thema.
+iPhone: Fügen Sie in der ntfy-App ein Thema hinzu und geben Sie dieses ein. Ist der Server nicht ntfy.sh, geben Sie dort auch seine Adresse ein.</value>
+  </data>
+  <data name="NtfyNeedsName" xml:space="preserve">
+    <value>Geben Sie einen Namen dafür ein.</value>
+  </data>
+  <data name="NtfyBadServer" xml:space="preserve">
+    <value>Das ist keine Serveradresse. Sie sieht aus wie https://ntfy.example.com.</value>
+  </data>
+  <data name="NtfyBadTopic" xml:space="preserve">
+    <value>Ein Thema besteht nur aus den Buchstaben A bis Z, Ziffern, - und _, höchstens 64.</value>
+  </data>
+  <data name="NtfyTestTitle" xml:space="preserve">
+    <value>EVE Console: Test</value>
+  </data>
+  <data name="NtfyTestMessage" xml:space="preserve">
+    <value>Alarme erreichen Sie hier.</value>
+  </data>
+  <data name="NtfyTestSent" xml:space="preserve">
+    <value>Der Server hat die Testnachricht für „{0}“ angenommen. Sehen Sie auf dem Telefon nach.</value>
+  </data>
+  <data name="NtfyErrUnreachable" xml:space="preserve">
+    <value>Der ntfy-Server war nicht erreichbar.</value>
+  </data>
+  <data name="NtfyErrLimit" xml:space="preserve">
+    <value>Das Limit des ntfy-Servers ist erreicht; er nimmt vorerst keine Nachrichten mehr an.</value>
+  </data>
+  <data name="NtfyErrLimitUntil" xml:space="preserve">
+    <value>Das Limit des ntfy-Servers ist erreicht; er nimmt bis {0} keine Nachrichten mehr an.</value>
+  </data>
+  <data name="NtfyErrRefused" xml:space="preserve">
+    <value>Der ntfy-Server hat abgelehnt: Das Thema braucht eine Anmeldung, oder das Zugriffstoken ist falsch.</value>
+  </data>
+  <data name="NtfyErrHttp" xml:space="preserve">
+    <value>Der ntfy-Server hat abgelehnt (HTTP {0}). {1}</value>
+  </data>
+  <data name="DestinationUsedByAlarms" xml:space="preserve">
+    <value>„{0}“ wird von diesen Alarmen verwendet: {1}. Leiten Sie diese zuerst woandershin.</value>
+  </data>
+  <data name="ColMentionMe" xml:space="preserve">
+    <value>Mich erwähnen (ID)</value>
+  </data>
+  <data name="SlackMentionNote" xml:space="preserve">
+    <value>Mich erwähnen: Alarme beginnen hier mit Ihrer eigenen Erwähnung, damit Slack Sie auch in einem lebhaften Kanal benachrichtigt. Geben Sie Ihre Mitglieds-ID ein (beginnt mit U): in Slack Ihr Profil, das Menü ⋮, Mitglieds-ID kopieren. Leer lassen für keine.</value>
+  </data>
+  <data name="DiscordMentionNote" xml:space="preserve">
+    <value>Mich erwähnen: Alarme beginnen hier mit Ihrer eigenen Erwähnung, damit Discord Sie auch in einem lebhaften Kanal benachrichtigt. Geben Sie Ihre Benutzer-ID ein, eine lange Zahl: in Discord unter „Erweitert“ den Entwicklermodus einschalten, dann Ihren Namen mit der rechten Maustaste anklicken und die Benutzer-ID kopieren. Leer lassen für keine. Niemand sonst kann erwähnt werden.</value>
+  </data>
+  <data name="MentionBadSlack" xml:space="preserve">
+    <value>Das ist keine Slack-Mitglieds-ID. Sie beginnt mit U oder W und hat nur Großbuchstaben und Ziffern.</value>
+  </data>
+  <data name="MentionBadDiscord" xml:space="preserve">
+    <value>Das ist keine Discord-Benutzer-ID. Sie ist eine Zahl mit mindestens 17 Ziffern.</value>
+  </data>
+  <data name="MentionSaved" xml:space="preserve">
+    <value>Für „{0}“ gespeichert.</value>
+  </data>
   <data name="EveScoutHeading" xml:space="preserve">
     <value>Thera und Turnur</value>
   </data>
@@ -3735,6 +3853,83 @@ Die Anwendung wird neu gestartet.</value>
   </data>
   <data name="PiTaxNote" xml:space="preserve">
     <value>Was ein Planet für Güter berechnet, die von ihm exportiert oder auf ihn importiert werden, bis sein eigener Satz nach einem Export oder Import dort aus dem Konto-Logbuch ermittelt wurde. Zollämter gibt es in Hochsicherheit, Niedersicherheit, Wurmlöchern und NPC-Nullsicherheit; in Nullsicherheit mit Souveränität stehen stattdessen Skyhooks. Importieren kostet die Hälfte des Exportierens.</value>
+  </data>
+  <data name="ReprocessingTitle" xml:space="preserve">
+    <value>Aufbereitung</value>
+  </data>
+  <data name="ReprocessingNote" xml:space="preserve">
+    <value>Was die Aufbereitung laut App ergibt: für Erz, Eis und Gas, die auf den Bedarf der Arbeitsliste angerechnet werden, und für jeden Aufbereitungswert (Gegenstandsbewertung, Gegenstandsbrowser, Corp-Aktivität, Beute). Die Aufbereitungssteuer wird nicht mitgerechnet.</value>
+  </data>
+  <data name="YieldSource" xml:space="preserve">
+    <value>Ausbeute:</value>
+  </data>
+  <data name="TipYieldSource" xml:space="preserve">
+    <value>Beste Ausbeute: das Maximum, eine Tatara mit T2-Rig in Nullsicherheit, alle Skills auf V und ein RX-804-Implantat.
+Feste Prozentsätze: die Sie eingeben.
+Nach Charakter: berechnet aus dessen Skills und Implantat und aus einer Anlage.</value>
+  </data>
+  <data name="YieldSourceMax" xml:space="preserve">
+    <value>Beste Ausbeute</value>
+  </data>
+  <data name="YieldSourceFixed" xml:space="preserve">
+    <value>Feste Prozentsätze</value>
+  </data>
+  <data name="YieldSourceCharacter" xml:space="preserve">
+    <value>Nach Charakter</value>
+  </data>
+  <data name="YieldOre" xml:space="preserve">
+    <value>Erz</value>
+  </data>
+  <data name="YieldIce" xml:space="preserve">
+    <value>Eis</value>
+  </data>
+  <data name="YieldMoonOre" xml:space="preserve">
+    <value>Monderz</value>
+  </data>
+  <data name="YieldOther" xml:space="preserve">
+    <value>Module und andere Gegenstände</value>
+  </data>
+  <data name="YieldGas" xml:space="preserve">
+    <value>Gasdekomprimierung</value>
+  </data>
+  <data name="YieldCharacter" xml:space="preserve">
+    <value>Charakter</value>
+  </data>
+  <data name="YieldFacility" xml:space="preserve">
+    <value>Anlage</value>
+  </data>
+  <data name="TipYieldFacility" xml:space="preserve">
+    <value>Die Raffinerien Ihrer Industrieparks mit den dort eingetragenen Rigs und der Sicherheit, oder eine NPC-Station nach ihrer Grundausbeute.</value>
+  </data>
+  <data name="YieldImplant" xml:space="preserve">
+    <value>Implantat</value>
+  </data>
+  <data name="TipYieldImplant" xml:space="preserve">
+    <value>Wählen Sie eines, wenn der Charakter in einem anderen Klon aufbereitet als dem jetzigen. Gas und Module ändert es nicht.</value>
+  </data>
+  <data name="YieldImplantCurrent" xml:space="preserve">
+    <value>Das jetzige</value>
+  </data>
+  <data name="YieldImplantNone" xml:space="preserve">
+    <value>Keines</value>
+  </data>
+  <data name="YieldLines" xml:space="preserve">
+    <value>Verwendete Ausbeute:</value>
+  </data>
+  <data name="YieldNoGasAtStation" xml:space="preserve">
+    <value>Eine NPC-Station kann Gas nicht dekomprimieren, daher wird Gas wie in einer Struktur ohne Bonus gerechnet.</value>
+  </data>
+  <data name="YieldProblemNoCharacter" xml:space="preserve">
+    <value>Wählen Sie einen Charakter. Bis dahin gilt die beste Ausbeute.</value>
+  </data>
+  <data name="YieldProblemNoSkills" xml:space="preserve">
+    <value>Die Skills von {0} wurden noch nicht abgerufen. Bis dahin gilt die beste Ausbeute.</value>
+  </data>
+  <data name="YieldProblemNoFacility" xml:space="preserve">
+    <value>Wählen Sie eine Anlage. Bis dahin gilt die beste Ausbeute.</value>
+  </data>
+  <data name="YieldProblemFacilityGone" xml:space="preserve">
+    <value>Die gewählte Anlage ist keine Raffinerie in Ihren Industrieparks mehr. Bis Sie eine andere wählen, gilt die beste Ausbeute.</value>
   </data>
   <data name="PiTaxCustomsDefault" xml:space="preserve">
     <value>Zollamt-Steuer</value>

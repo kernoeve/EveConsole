@@ -1641,6 +1641,38 @@ Click to open contract {0} in the Contracts tool.</value>
     <value>Market</value>
     <comment>What profit is measured against: the market price.</comment>
   </data>
+  <data name="BasisAcquisition" xml:space="preserve">
+    <value>Acquisition cost</value>
+    <comment>What profit is measured against: what was paid to buy the item.</comment>
+  </data>
+  <data name="TipProfitBasis" xml:space="preserve">
+    <value>What the item cost: to build, at market, or what you paid for it on average (Acquisition cost). Where the first or last isn't known, its market value is used instead. What selling took is off the profit on all three.</value>
+    <comment>Tooltip of the Profit based on choice.</comment>
+  </data>
+  <data name="ColFees" xml:space="preserve">
+    <value>Fees</value>
+    <comment>Column header: what selling took, that is sales tax and broker fee, or a contract's own fees.</comment>
+  </data>
+  <data name="ColAcquired" xml:space="preserve">
+    <value>Acquisition</value>
+    <comment>Column header: what the items sold had cost to buy.</comment>
+  </data>
+  <data name="TipProfitSum" xml:space="preserve">
+    <value>Sold for {0}, less {1} in fees and a cost of {2}.</value>
+    <comment>Tooltip of a sale's profit. {0} the price, {1} the fees, {2} the cost, each an amount of ISK.</comment>
+  </data>
+  <data name="TipCostIsMarket" xml:space="preserve">
+    <value>That cost is market value, wholly or in part: the one chosen isn't known for it.</value>
+    <comment>Added to a sale's profit tooltip when the cost asked for is not known.</comment>
+  </data>
+  <data name="CostFromMarketCount" xml:space="preserve">
+    <value> · {0:N0} on market value, as nothing says what was paid</value>
+    <comment>Added to the count of sales when profit is based on acquisition cost. {0} how many sales have no known one. Keep the leading separator.</comment>
+  </data>
+  <data name="CsvForProfitFees" xml:space="preserve">
+    <value>For profit fees</value>
+    <comment>CSV column: what selling took, of the for-profit sales.</comment>
+  </data>
   <data name="NoSalesMatch" xml:space="preserve">
     <value>No sales match the filters.</value>
     <comment>Status line.</comment>

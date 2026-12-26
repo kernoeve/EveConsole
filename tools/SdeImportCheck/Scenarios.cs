@@ -336,6 +336,10 @@ sealed class Scenarios(Served served, FakeWeb web)
         await Is("""SELECT "Gender" FROM "SdeNpcCharacters" WHERE "Id" = 3000901""", 1L, "a character's flag");
         await Is("""SELECT "CorporationId" FROM "SdeNpcCharacters" WHERE "Id" = 3000903""", 1000901L, "a character who is no agent");
 
+        // The star behind a wormhole system's effect, read as the system's page reads it.
+        var hole = await WormholeSpace.ReadAsync(db, await db.SdeSolarSystems.AsNoTracking().SingleAsync(s => s.SolarSystemId == 31000901), default);
+        Check.Equal((3, true, 587001), (hole?.Class ?? 0, hole?.EffectKnown ?? false, hole?.Effect?.TypeId ?? 0), "a wormhole system's class and effect");
+
         // Files nothing typed reads, a table each.
         await Is("""SELECT "Flavour" FROM "SdeTypeBonus" WHERE "Id" = 587001""", "Made for practice.", "localised text: the English");
         await Is("""SELECT "FlavourLocalized" FROM "SdeTypeBonus" WHERE "Id" = 587001""", """{"de":"Zum Üben gemacht.","en":"Made for practice."}""",

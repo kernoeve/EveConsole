@@ -24,6 +24,10 @@ public enum AlarmActionKind
     /// call, an undock, a wake-up — the agent would only add a round trip and a bill.
     /// </summary>
     TtsDirect   = 4,
+
+    /// <summary>Sent to a Slack or Discord webhook or to an ntfy topic, for when nobody is at the PC. By the worker, once,
+    /// whatever clients there are (<see cref="Services.AlarmPoster"/>).</summary>
+    Send        = 5,
 }
 
 /// <summary>
@@ -93,6 +97,9 @@ public class Alarm
     public DateTimeOffset? LastFiredAt   { get; set; }
     public int             FireCount     { get; set; }
     public string?         LastError     { get; set; }
+
+    /// <summary>Why what it last sent to Slack, Discord or ntfy didn't go, a line for each. Null when all went.</summary>
+    public string?         SendError     { get; set; }
 }
 
 public class AlarmAction

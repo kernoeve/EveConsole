@@ -97,6 +97,48 @@
   <data name="TheFiltersBelowSearchNote" xml:space="preserve">
     <value>Die Filter unten suchen innerhalb dieses Umfangs.</value>
   </data>
+  <data name="SavedFilterLabel" xml:space="preserve">
+    <value>Gespeicherter Filter</value>
+  </data>
+  <data name="SavedFilterNone" xml:space="preserve">
+    <value>Keiner</value>
+  </data>
+  <data name="SavedFilterUpdate" xml:space="preserve">
+    <value>Änderungen speichern</value>
+  </data>
+  <data name="SavedFilterMenu" xml:space="preserve">
+    <value>Filter speichern…</value>
+  </data>
+  <data name="SavedFilterNameHint" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SavedFilterSaveNew" xml:space="preserve">
+    <value>Als neu speichern</value>
+  </data>
+  <data name="SavedFilterRename" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="TitleDeleteSavedFilter" xml:space="preserve">
+    <value>Gespeicherten Filter löschen</value>
+  </data>
+  <data name="ConfirmDeleteSavedFilter" xml:space="preserve">
+    <value>Den gespeicherten Filter „{0}“ löschen?</value>
+  </data>
+  <data name="SavedFilterLeftOut" xml:space="preserve">
+    <value>Weggelassen, da es sie unter „Besitz“ nicht mehr gibt: {0}</value>
+  </data>
+  <data name="SavedFilterNothing" xml:space="preserve">
+    <value>Es gibt nichts zu speichern: Kein Filter hat einen Wert.</value>
+  </data>
+  <data name="SavedFilterNoName" xml:space="preserve">
+    <value>Gib zuerst einen Namen ein.</value>
+  </data>
+  <data name="SavedFilterNameTaken" xml:space="preserve">
+    <value>Es gibt bereits einen Filter namens „{0}“.</value>
+  </data>
   <data name="Apply" xml:space="preserve">
     <value>Anwenden</value>
   </data>
@@ -606,6 +648,27 @@
   </data>
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
     <value>Was eine Portion bei {0} ergibt, der besten Ausbeute, mit der dieser Gegenstand aufbereitet werden kann – eine Tatara mit Rigs in Nullsicherheit, mit den passenden Skills und Implantaten. Erz, Eis und Monderz erreichen höchstens 90,6 %; komprimiertes Gas wird zu 95 % dekomprimiert; alles andere ist Metallschrott, bei dem 55 % die Obergrenze sind, egal wie gut die Struktur ist. Ihre eigene Aufbereitung liefert weniger.</value>
+  </data>
+  <data name="ReprocessOneBatchAtNote" xml:space="preserve">
+    <value>Bereiten Sie eine Portion davon auf, und dieser Gegenstand ist unter dem, was zurückkommt. Die Mengen gelten für die Ausbeute aus Einstellungen → Industrie: {0}.</value>
+  </data>
+  <data name="WhatOneBatchReturnsAt" xml:space="preserve">
+    <value>Was eine Portion bei {0} ergibt, der Ausbeute aus Einstellungen → Industrie: {1}.</value>
+  </data>
+  <data name="YieldsInUse" xml:space="preserve">
+    <value>Aufbereitungswerte: {0} (Einstellungen → Industrie)</value>
+  </data>
+  <data name="YieldsMax" xml:space="preserve">
+    <value>beste Ausbeute</value>
+  </data>
+  <data name="YieldsFixed" xml:space="preserve">
+    <value>Ihre festen Prozentsätze</value>
+  </data>
+  <data name="YieldsCharacter" xml:space="preserve">
+    <value>{0} in {1}</value>
+  </data>
+  <data name="YieldNpcStation" xml:space="preserve">
+    <value>NPC-Station, {0} Grundausbeute</value>
   </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>Gegenstandsbrowser</value>
@@ -1123,6 +1186,21 @@ holt sie zurück.</value>
   </data>
   <data name="AssetColQuantity" xml:space="preserve">
     <value>Menge</value>
+  </data>
+  <data name="AssetColMe" xml:space="preserve">
+    <value>ME</value>
+  </data>
+  <data name="AssetColTe" xml:space="preserve">
+    <value>TE</value>
+  </data>
+  <data name="AssetColRuns" xml:space="preserve">
+    <value>Durchläufe</value>
+  </data>
+  <data name="AssetRunsOriginal" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="TipAssetBlueprintColumns" xml:space="preserve">
+    <value>Bei Blaupausen ausgefüllt. Leer, wenn die Angaben nicht bekannt sind: Eine neue Blaupause erhält sie, sobald die Blaupausenliste der ESI wieder gelesen wird, und für die einer Corporation ist ein Charakter mit Direktorzugriff nötig.</value>
   </data>
   <data name="AssetColOwnerType" xml:space="preserve">
     <value>Besitzertyp</value>

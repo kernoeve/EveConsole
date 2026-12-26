@@ -151,6 +151,28 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
     // Only items whose own blueprint — an original or a copy — sits with one of the user's
     // characters or personal corporations: what can be started without buying a print first
     // (issue #152). Off by default: the list is also for finding what is worth a print.
+    private bool _hideDoubtful = UiState.GetBool(UiState.IndustryOppsHideDoubts, false);
+    /// <summary>Leaves what is marked out of both tabs, without recalculating.</summary>
+    public bool HideDoubtful
+    {
+        get => _hideDoubtful;
+        set
+        {
+            if (value == _hideDoubtful) return;
+            this.RaiseAndSetIfChanged(ref _hideDoubtful, value);
+            UiState.SetBool(UiState.IndustryOppsHideDoubts, value);
+            if (!_hasRefreshed) return;
+            BuildSummary();
+            _ = ApplyDetailAsync();
+        }
+    }
+
+    private List<IndustryRow> Shown => HideDoubtful ? [.. _allRows.Where(r => !r.HasDoubts)] : _allRows;
+
+    private string _pricesRead = "";
+    /// <summary>How old the market's prices are, and what can't be told from them; empty until something is worked out.</summary>
+    public string PricesRead { get => _pricesRead; private set => this.RaiseAndSetIfChanged(ref _pricesRead, value); }
+
     private bool _ownedOnly = UiState.GetBool(UiState.IndustryOppsOwnedOnly, false);
     public bool OwnedOnly
     {
@@ -324,7 +346,7 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
     {
         SummarySections.Clear();
         foreach (var section in IndustryOppsSections.All)
-            SummarySections.Add(new OppsSummarySectionVm(section.Title, IndustryOppsSections.Rows(_allRows, section)));
+            SummarySections.Add(new OppsSummarySectionVm(section.Title, IndustryOppsSections.Rows(Shown, section)));
     }
 
     /// <summary>
@@ -341,7 +363,8 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
             ExcludedGroupIds = [.. ExcludedMarketGroups.Select(g => g.MarketGroupId)],
             IncludedGroupIds = [.. IncludedMarketGroups.Select(g => g.MarketGroupId)],
         });
-        var rows = _allRows.Where(filter.Keeps).ToList();
+        var rows = Shown.Where(filter.Keeps).ToList();
+        int hidden = HideDoubtful ? _allRows.Count(r => r.HasDoubts && filter.Keeps(r)) : 0;
 
         Results.Clear();
         // ResultsView sorts them — by the sort the user left, Profit 30d if none. They come in
@@ -357,6 +380,7 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
                        ? Plurals.Format(IndustryText.ResourceManager, nameof(IndustryText.OppsStatusProfitableOther),
                                         rows.Count, SelectedConfig.Name) + volNote + note
                        : IndustryText.OppsStatusNone;
+        if (hidden > 0) StatusText += "  ·  " + string.Format(MarketText.DoubtfulHidden, hidden);
     }
 
     // ── Command ───────────────────────────────────────────────────────────────
@@ -367,8 +391,9 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
 
     // ── Construction ──────────────────────────────────────────────────────────
 
-    public IndustryOpportunitiesViewModel(IndustryOpportunitiesService service, MarketGroupLists groupLists, BatchAddService batchSvc)
+    public IndustryOpportunitiesViewModel(IndustryOpportunitiesService service, MarketGroupLists groupLists, BatchAddService batchSvc, SellingCosts selling)
     {
+        Selling         = new SellingCostsViewModel(selling);
         _groupLists     = groupLists;
         _batchSvc       = batchSvc;
         _service        = service;
@@ -388,8 +413,12 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
         RemoveIncludedGroupCommand = ReactiveCommand.CreateFromTask<ExcludedMarketGroupVm>(RemoveIncludedGroupAsync);
     }
 
+    /// <summary>What selling takes off: the sales tax, and the broker fee where an order is placed.</summary>
+    public SellingCostsViewModel Selling { get; }
+
     public async Task InitializeAsync()
     {
+        await Selling.LoadAsync();
         await LoadMarketConfigsAsync();
         await LoadExcludedGroupsAsync();
 
@@ -484,6 +513,12 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
             minMargin30d = mm30 / 100;
         }
 
+        if (await Selling.SaveAsync() is { } wrong)
+        {
+            StatusText = wrong;
+            return;
+        }
+
         // Remembered once they have been used; see MinIskVolume.
         UiState.Set(UiState.IndustryOppsMinIskVol,  (MinIskVolume  ?? "").Trim());
         UiState.Set(UiState.IndustryOppsMinUnitVol, (MinUnitVolume ?? "").Trim());
@@ -528,6 +563,10 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
             _regionName  = result.RegionName;
             _needsVolume = query.NeedsVolume;
             _hasRefreshed = true;
+            PricesRead = string.Join("  ", new[]
+            {
+                PriceAges.Of((SelectedConfig.Name, result.PricesReadAt)), result.HasOrders ? "" : MarketText.NoOrdersToJudge,
+            }.Where(t => t.Length > 0));
             BuildSummary();
             await ApplyDetailAsync();
         }

@@ -236,6 +236,7 @@ players are welcome — this list is where they belong, so every screen picks th
 | standing projects | 상시 프로젝트 | This app's own rules that a corp project should exist. |
 | attributes (a character's) | 능력치 | The client's word: 지능 / 기억력 / 카리스마 / 지각력 / 정신력. |
 | neural remap | 신경망 재배열 | The client's word; bonus remaps = 보너스 재배열. |
+| skill plan / clone (Alpha, Omega) | 스킬 계획 / 클론(알파, 오메가) | The Skill Plans tool. |
 | client (one running copy of the app) | 클라이언트 | |
 | build (a version of the app) | 빌드 | |
 | Settings tabs | ESI 토큰, 캐릭터, SDE, 거래소, 가격 히스토리, 산업, 타이머, 폴링, 게임 로그, 채팅 로그, 지도 데이터, 킬 메일, "코퍼레이션 상위 10 / 요약", AI 도우미 (sub-tabs 도우미, 개인 설정, 음성 (TTS), 음성 입력 (STT), Slack), 경보, 데이터베이스, 데이터 보존, 업데이트, 기타 | Quote them exactly when a message names a tab. |

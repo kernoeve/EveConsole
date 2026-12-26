@@ -34,12 +34,16 @@ try
     Task<World> NewWorld(Action<Seed>? seed = null) => World.CreateAsync(template, scratch, seed);
 
     await CalculatorChecks.RunAsync(NewWorld);
+    await PlanChecks.RunAsync(NewWorld);
     await BuildCostChecks.RunAsync(NewWorld);
     await WorklistChecks.RunAsync(NewWorld);
     await GeneratorChecks.RunAsync(NewWorld);
+    await ColonyChecks.RunAsync(NewWorld);
     await FulfilmentChecks.RunAsync(NewWorld);
     await ParkCompareChecks.RunAsync(NewWorld);
     await PostingPlacesChecks.RunAsync(NewWorld);
+    await YieldChecks.RunAsync(NewWorld);
+    await OrderChecks.RunAsync(NewWorld);
     await AgentToolChecks.RunAsync(NewWorld);
 }
 catch (Exception ex)

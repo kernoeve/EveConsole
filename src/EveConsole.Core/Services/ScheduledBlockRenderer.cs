@@ -1358,6 +1358,8 @@ public class ScheduledBlockRenderer(
         // Only about a column the box has room for: a "*" left out needs no explaining.
         if (IndustryOppsReport.NeedsHistoryNote(top, IndustryOppsReport.SlackBoxKeys(top, b.OppsColumns, b.ShowHeaders, b.OppsHeaders)))
             items.Add(new SlackRichItem(SlackRichBlocks.Note(IndustryText.OppsReportHistoryPriced)));
+        if (top.Any(r => r.HasDoubts))
+            items.Add(new SlackRichItem(SlackRichBlocks.Note(IndustryText.OppsReportDoubts)));
 
         return items;
     }

@@ -325,6 +325,291 @@
   <data name="QueueSkillsPausedOther" xml:space="preserve">
     <value>スキル{0}個（一時停止中）</value>
   </data>
+  <data name="SkillsCopied" xml:space="preserve">
+    <value>リストをコピーしました</value>
+  </data>
+  <data name="ColPlanPosition" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="SkillsReady" xml:space="preserve">
+    <value>今すぐ使用可能</value>
+  </data>
+  <data name="SkillsNeedOmega" xml:space="preserve">
+    <value>オメガなら可能</value>
+  </data>
+  <data name="SkillsNotRead" xml:space="preserve">
+    <value>未取得</value>
+  </data>
+  <data name="SkillsReadyLong" xml:space="preserve">
+    <value>{0}は今すぐすべて使用できます。</value>
+  </data>
+  <data name="SkillsNeedOmegaLong" xml:space="preserve">
+    <value>{0}は必要なスキルをすべて習得済みですが、アルファの間は一部が無効です。</value>
+  </data>
+  <data name="SkillsNotReadLong" xml:space="preserve">
+    <value>{0}のスキルはまだゲームから取得されていません。</value>
+  </data>
+  <data name="SkillsToTrainOther" xml:space="preserve">
+    <value>トレーニングが必要なレベル：{0}、{1}</value>
+  </data>
+  <data name="SkillLack" xml:space="preserve">
+    <value>{0}：必要 {1}、現在 {2}</value>
+  </data>
+  <data name="SkillLackAlpha" xml:space="preserve">
+    <value>{0}：必要 {1}。習得済みですがアルファでは {2} まで有効</value>
+  </data>
+  <data name="SkillsNeedNothing" xml:space="preserve">
+    <value>スキルは必要ありません。</value>
+  </data>
+  <data name="SkillsWhoCan" xml:space="preserve">
+    <value>使用できるキャラクター</value>
+  </data>
+  <data name="SkillsToTrain" xml:space="preserve">
+    <value>トレーニング内容</value>
+  </data>
+  <data name="ColSkill" xml:space="preserve">
+    <value>スキル</value>
+  </data>
+  <data name="ColSkillLevel" xml:space="preserve">
+    <value>レベル</value>
+  </data>
+  <data name="ColSkillPoints" xml:space="preserve">
+    <value>残りSP</value>
+  </data>
+  <data name="ColTrainingTime" xml:space="preserve">
+    <value>時間</value>
+  </data>
+  <data name="SkillsCopyList" xml:space="preserve">
+    <value>リストをコピー</value>
+  </data>
+  <data name="TipSkillsCopyList" xml:space="preserve">
+    <value>1行に1つのスキルとレベル（英語名）</value>
+  </data>
+  <data name="PlanNewChoice" xml:space="preserve">
+    <value>新しいプラン</value>
+  </data>
+  <data name="SkillsAddToPlan" xml:space="preserve">
+    <value>スキルプランに追加</value>
+  </data>
+  <data name="PlanAddedTo" xml:space="preserve">
+    <value>{0}に追加しました。</value>
+  </data>
+  <data name="PlanChangedElsewhere" xml:space="preserve">
+    <value>このプランは別のPCで変更または削除されました。変更は保存されていません。現在のプランを表示しています。</value>
+  </data>
+  <data name="PlanNote" xml:space="preserve">
+    <value>キャラクターのトレーニング予定と完了時期です。ゲーム内のキューは変更されません。ここからは変更できません。</value>
+  </data>
+  <data name="PlanCharacter" xml:space="preserve">
+    <value>キャラクター</value>
+  </data>
+  <data name="PlanLabel" xml:space="preserve">
+    <value>プラン</value>
+  </data>
+  <data name="PlanNew" xml:space="preserve">
+    <value>新規…</value>
+  </data>
+  <data name="PlanRename" xml:space="preserve">
+    <value>名前を変更…</value>
+  </data>
+  <data name="PlanDelete" xml:space="preserve">
+    <value>削除…</value>
+  </data>
+  <data name="TitleNewPlan" xml:space="preserve">
+    <value>新しいスキルプラン</value>
+  </data>
+  <data name="TitleRenamePlan" xml:space="preserve">
+    <value>スキルプランの名前を変更</value>
+  </data>
+  <data name="TitleDeletePlan" xml:space="preserve">
+    <value>スキルプランを削除</value>
+  </data>
+  <data name="ConfirmDeletePlan" xml:space="preserve">
+    <value>プラン「{0}」を削除しますか？元に戻せません。</value>
+  </data>
+  <data name="PlanName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="PlanAddHint" xml:space="preserve">
+    <value>スキル、艦船、アイテム…</value>
+  </data>
+  <data name="PlanAdd" xml:space="preserve">
+    <value>追加</value>
+  </data>
+  <data name="TipPlanAdd" xml:space="preserve">
+    <value>スキルをこのレベルまで、またはアイテムに必要なスキルをすべて追加します。前提スキルはその前に入ります。</value>
+  </data>
+  <data name="PlanTargetSkill" xml:space="preserve">
+    <value>スキル</value>
+  </data>
+  <data name="PlanTargetItem" xml:space="preserve">
+    <value>アイテム</value>
+  </data>
+  <data name="PlanPickTarget" xml:space="preserve">
+    <value>先にリストからスキルまたはアイテムを選択してください。</value>
+  </data>
+  <data name="PlanNothingToAdd" xml:space="preserve">
+    <value>{0}：必要なものはすべて習得済みかプランに入っています。</value>
+  </data>
+  <data name="PlanLevelsAddedOther" xml:space="preserve">
+    <value>{0}レベルを追加しました。</value>
+  </data>
+  <data name="PlanAlsoRemovedOther" xml:space="preserve">
+    <value>これを前提とする{0}レベルも削除しました。</value>
+  </data>
+  <data name="PlanCannotMove" xml:space="preserve">
+    <value>これ以上動かせません。前提スキルより先にはトレーニングできません。</value>
+  </data>
+  <data name="PlanMerge" xml:space="preserve">
+    <value>このプランを追加</value>
+  </data>
+  <data name="TipPlanMerge" xml:space="preserve">
+    <value>もう一方のプランにだけある内容を追加します。元のプランは残ります。</value>
+  </data>
+  <data name="PlanMoveUp" xml:space="preserve">
+    <value>前へ</value>
+  </data>
+  <data name="PlanMoveDown" xml:space="preserve">
+    <value>後へ</value>
+  </data>
+  <data name="PlanMoveTop" xml:space="preserve">
+    <value>先頭へ</value>
+  </data>
+  <data name="PlanMoveEnd" xml:space="preserve">
+    <value>末尾へ</value>
+  </data>
+  <data name="PlanRemove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="PlanHideTrained" xml:space="preserve">
+    <value>習得済みを隠す</value>
+  </data>
+  <data name="PlanAfterQueue" xml:space="preserve">
+    <value>ゲーム内キューの後に開始</value>
+  </data>
+  <data name="TipPlanAfterQueue" xml:space="preserve">
+    <value>ゲーム内キューの終了時点から計算し、キューの内容は習得済みとみなします</value>
+  </data>
+  <data name="PlanStateTrained" xml:space="preserve">
+    <value>習得済み</value>
+  </data>
+  <data name="PlanStateLimited" xml:space="preserve">
+    <value>習得済み（無効）</value>
+  </data>
+  <data name="TipPlanStateLimited" xml:space="preserve">
+    <value>習得済みですが、アルファの間は無効です</value>
+  </data>
+  <data name="PlanStateTraining" xml:space="preserve">
+    <value>トレーニング中</value>
+  </data>
+  <data name="PlanStateQueued" xml:space="preserve">
+    <value>キュー内</value>
+  </data>
+  <data name="PlanSummary" xml:space="preserve">
+    <value>{1}レベル中{0}習得済み。残り {2}、完了 {3:g}</value>
+  </data>
+  <data name="PlanSummaryNoTime" xml:space="preserve">
+    <value>{1}レベル中{0}習得済み。属性が未取得のため残り時間は不明です。</value>
+  </data>
+  <data name="PlanAllTrained" xml:space="preserve">
+    <value>このプランはすべて習得済みです。</value>
+  </data>
+  <data name="PlanAllInQueue" xml:space="preserve">
+    <value>このプランの残りはすべてゲーム内のキューに入っています。</value>
+  </data>
+  <data name="PlanNoCharacters" xml:space="preserve">
+    <value>先にキャラクターを追加してください。</value>
+  </data>
+  <data name="PlanEmptyHint" xml:space="preserve">
+    <value>このキャラクターのプランはまだありません。「新規」、装備、またはアイテムブラウザから作成できます。</value>
+  </data>
+  <data name="PlanTab" xml:space="preserve">
+    <value>プラン</value>
+  </data>
+  <data name="PlanTabQueue" xml:space="preserve">
+    <value>ゲーム内キュー</value>
+  </data>
+  <data name="PlanTabRemap" xml:space="preserve">
+    <value>リマップとインプラント</value>
+  </data>
+  <data name="PlanQueueEnds" xml:space="preserve">
+    <value>キュー内 {0}、終了 {1:g}</value>
+  </data>
+  <data name="ColPlanInPlan" xml:space="preserve">
+    <value>プラン内</value>
+  </data>
+  <data name="ColPlanDone" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="ColPlanState" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="ColPlanGroup" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="ColPlanAttributes" xml:space="preserve">
+    <value>使用属性</value>
+  </data>
+  <data name="ColPlanAttribute" xml:space="preserve">
+    <value>属性</value>
+  </data>
+  <data name="ColPlanOwn" xml:space="preserve">
+    <value>現在</value>
+  </data>
+  <data name="ColPlanImplants" xml:space="preserve">
+    <value>インプラント</value>
+  </data>
+  <data name="ColPlanBest" xml:space="preserve">
+    <value>最適</value>
+  </data>
+  <data name="PlanRemapSaves" xml:space="preserve">
+    <value>最適なリマップではプランに {0} かかり、{1} 短縮されます。</value>
+  </data>
+  <data name="PlanRemapNoGain" xml:space="preserve">
+    <value>現在の属性がこのプランに最適です。</value>
+  </data>
+  <data name="PlanRemapNothingLeft" xml:space="preserve">
+    <value>プランに残りはありません。</value>
+  </data>
+  <data name="PlanImplantSet" xml:space="preserve">
+    <value>5種すべて +{0}</value>
+  </data>
+  <data name="PlanImplantsHeading" xml:space="preserve">
+    <value>属性インプラント一式の場合</value>
+  </data>
+  <data name="ColPlanTakes" xml:space="preserve">
+    <value>プラン所要時間</value>
+  </data>
+  <data name="ColPlanSaved" xml:space="preserve">
+    <value>短縮</value>
+  </data>
+  <data name="ColPlanWithRemap" xml:space="preserve">
+    <value>最適なリマップも併用</value>
+  </data>
+  <data name="CloneLabel" xml:space="preserve">
+    <value>クローン</value>
+  </data>
+  <data name="CloneAutomatic" xml:space="preserve">
+    <value>自動</value>
+  </data>
+  <data name="CloneOmega" xml:space="preserve">
+    <value>オメガ</value>
+  </data>
+  <data name="CloneAlpha" xml:space="preserve">
+    <value>アルファ</value>
+  </data>
+  <data name="CloneFoundOmega" xml:space="preserve">
+    <value>トレーニング速度からオメガと判定</value>
+  </data>
+  <data name="CloneFoundAlpha" xml:space="preserve">
+    <value>スキルまたは速度からアルファと判定</value>
+  </data>
+  <data name="CloneFoundNone" xml:space="preserve">
+    <value>トレーニング中でないため不明。オメガとして計算</value>
+  </data>
+  <data name="TipClone" xml:space="preserve">
+    <value>アルファのトレーニング速度は半分です。また、すべてのスキルをVまで上げられるわけではありませんが、ゲームデータに記載がないためプランには表示されません。</value>
+  </data>
   <data name="DurationSeparator" xml:space="preserve">
     <value>、</value>
   </data>

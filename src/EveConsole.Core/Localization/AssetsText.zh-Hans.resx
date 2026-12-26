@@ -97,6 +97,48 @@
   <data name="TheFiltersBelowSearchNote" xml:space="preserve">
     <value>下方的筛选条件在此范围内搜索。</value>
   </data>
+  <data name="SavedFilterLabel" xml:space="preserve">
+    <value>已保存的筛选</value>
+  </data>
+  <data name="SavedFilterNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="SavedFilterUpdate" xml:space="preserve">
+    <value>保存更改</value>
+  </data>
+  <data name="SavedFilterMenu" xml:space="preserve">
+    <value>保存筛选…</value>
+  </data>
+  <data name="SavedFilterNameHint" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="SavedFilterSaveNew" xml:space="preserve">
+    <value>另存为新筛选</value>
+  </data>
+  <data name="SavedFilterRename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="TitleDeleteSavedFilter" xml:space="preserve">
+    <value>删除已保存的筛选</value>
+  </data>
+  <data name="ConfirmDeleteSavedFilter" xml:space="preserve">
+    <value>要删除已保存的筛选“{0}”吗？</value>
+  </data>
+  <data name="SavedFilterLeftOut" xml:space="preserve">
+    <value>资产中已不再提供，因此已略过：{0}</value>
+  </data>
+  <data name="SavedFilterNothing" xml:space="preserve">
+    <value>没有可保存的内容：没有任何筛选条件填写了值。</value>
+  </data>
+  <data name="SavedFilterNoName" xml:space="preserve">
+    <value>请先输入名称。</value>
+  </data>
+  <data name="SavedFilterNameTaken" xml:space="preserve">
+    <value>已有名为“{0}”的筛选。</value>
+  </data>
   <data name="Apply" xml:space="preserve">
     <value>应用</value>
   </data>
@@ -603,6 +645,27 @@
   </data>
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
     <value>按 {0} 精炼一批的返还量，这是此物品所能达到的最佳精炼率——在 00 区装有改装件的塔塔拉精炼厂中，并具备相应的技能和植入体。矿石、冰矿和卫星矿石最高可达 90.6%；压缩气体按 95% 解压；其他一切都按废金属处理，无论建筑多好，上限都是 55%。你自己精炼的返还量会更少。</value>
+  </data>
+  <data name="ReprocessOneBatchAtNote" xml:space="preserve">
+    <value>精炼以下任意一种物品的一批，返还的产物中都包含此物品。数量按“设置 → 工业”中设定的精炼率计算：{0}。</value>
+  </data>
+  <data name="WhatOneBatchReturnsAt" xml:space="preserve">
+    <value>按 {0} 精炼一批的返还量，即“设置 → 工业”中设定的精炼率：{1}。</value>
+  </data>
+  <data name="YieldsInUse" xml:space="preserve">
+    <value>精炼价值：{0}（设置 → 工业）</value>
+  </data>
+  <data name="YieldsMax" xml:space="preserve">
+    <value>最高精炼率</value>
+  </data>
+  <data name="YieldsFixed" xml:space="preserve">
+    <value>你的固定百分比</value>
+  </data>
+  <data name="YieldsCharacter" xml:space="preserve">
+    <value>{0}，{1}</value>
+  </data>
+  <data name="YieldNpcStation" xml:space="preserve">
+    <value>NPC 空间站，基础 {0}</value>
   </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>物品浏览器</value>
@@ -1119,6 +1182,21 @@ Warrior II 5
   </data>
   <data name="AssetColQuantity" xml:space="preserve">
     <value>数量</value>
+  </data>
+  <data name="AssetColMe" xml:space="preserve">
+    <value>ME</value>
+  </data>
+  <data name="AssetColTe" xml:space="preserve">
+    <value>TE</value>
+  </data>
+  <data name="AssetColRuns" xml:space="preserve">
+    <value>流程</value>
+  </data>
+  <data name="AssetRunsOriginal" xml:space="preserve">
+    <value>原图</value>
+  </data>
+  <data name="TipAssetBlueprintColumns" xml:space="preserve">
+    <value>仅对蓝图显示。详情未知时为空：新蓝图会在下次读取 ESI 蓝图列表时补上；军团的蓝图需要一名拥有总监职位的角色。</value>
   </data>
   <data name="AssetColOwnerType" xml:space="preserve">
     <value>所有者类型</value>

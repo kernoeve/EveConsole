@@ -1229,6 +1229,30 @@
   <data name="BasisMarket" xml:space="preserve">
     <value>거래소</value>
   </data>
+  <data name="BasisAcquisition" xml:space="preserve">
+    <value>취득 비용</value>
+  </data>
+  <data name="TipProfitBasis" xml:space="preserve">
+    <value>아이템의 비용: 제조 비용, 거래소 가격, 또는 평균 구매 금액(취득 비용). 제조 비용이나 취득 비용을 모르면 대신 거래소 가격을 사용합니다. 판매에 든 비용은 세 경우 모두 이익에서 차감됩니다.</value>
+  </data>
+  <data name="ColFees" xml:space="preserve">
+    <value>수수료</value>
+  </data>
+  <data name="ColAcquired" xml:space="preserve">
+    <value>취득</value>
+  </data>
+  <data name="TipProfitSum" xml:space="preserve">
+    <value>판매가 {0}에서 수수료 {1}과 비용 {2}을 뺀 금액입니다.</value>
+  </data>
+  <data name="TipCostIsMarket" xml:space="preserve">
+    <value>이 비용은 전부 또는 일부가 거래소 가격입니다. 선택한 비용은 알 수 없습니다.</value>
+  </data>
+  <data name="CostFromMarketCount" xml:space="preserve">
+    <value> · 구매 금액을 알 수 없어 거래소 가격 사용: {0:N0}건</value>
+  </data>
+  <data name="CsvForProfitFees" xml:space="preserve">
+    <value>영리 수수료</value>
+  </data>
   <data name="NoSalesMatch" xml:space="preserve">
     <value>필터와 일치하는 판매가 없습니다.</value>
   </data>

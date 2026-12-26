@@ -457,6 +457,30 @@
   <data name="LanguagePreviewNote" xml:space="preserve">
     <value>Vista previa: partes de la aplicación aún no están traducidas y se muestran en inglés.</value>
   </data>
+  <data name="ShortcutHeader" xml:space="preserve">
+    <value>Buscar en toda la aplicación</value>
+  </data>
+  <data name="ShortcutLabel" xml:space="preserve">
+    <value>Atajo:</value>
+  </data>
+  <data name="ShortcutHint" xml:space="preserve">
+    <value>Desactivado. Haz clic aquí y pulsa las teclas.</value>
+  </data>
+  <data name="ShortcutOff" xml:space="preserve">
+    <value>Desactivar</value>
+  </data>
+  <data name="ShortcutDefault" xml:space="preserve">
+    <value>Volver a {0}</value>
+  </data>
+  <data name="ShortcutNote" xml:space="preserve">
+    <value>Para cambiarlo, haz clic en el cuadro y pulsa las teclas nuevas. Funciona en las ventanas de la aplicación, en este PC, y nunca le quita teclas al juego.</value>
+  </data>
+  <data name="ShortcutNeedsModifier" xml:space="preserve">
+    <value>Usa Ctrl, Alt o Cmd con otra tecla, o una tecla de función.</value>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>{0} ya se usa para editar texto.</value>
+  </data>
   <data name="LanguageRestartNote" xml:space="preserve">
     <value>El nuevo idioma se usará a partir del próximo inicio.</value>
   </data>
@@ -3691,6 +3715,100 @@ La aplicación se reiniciará.</value>
   <data name="DiscordErrHttp" xml:space="preserve">
     <value>Discord lo ha rechazado (HTTP {0}): {1}</value>
   </data>
+  <data name="TabNtfy" xml:space="preserve">
+    <value>ntfy</value>
+  </data>
+  <data name="NtfyIntegration" xml:space="preserve">
+    <value>Notificaciones con ntfy</value>
+  </data>
+  <data name="NtfyIntroNote" xml:space="preserve">
+    <value>ntfy es un servicio gratuito y de código abierto que envía notificaciones a un teléfono o un navegador. Instala su aplicación, añade aquí un tema, síguelo en la aplicación y elígelo en una alarma con la acción «Enviar a Slack, Discord o ntfy».</value>
+  </data>
+  <data name="NtfySecretNote" xml:space="preserve">
+    <value>⚠ Un tema es como una contraseña. En un servidor público, quien lo conozca puede leer lo que se envía, por eso la aplicación crea uno largo al azar y lo mantiene oculto. No lo compartas con nadie.</value>
+  </data>
+  <data name="NtfyServerNote" xml:space="preserve">
+    <value>Los mensajes pasan por el servidor y se guardan allí un tiempo: 12 horas en ntfy.sh, que admite 250 mensajes gratuitos al día. Puedes indicar un servidor propio.</value>
+  </data>
+  <data name="NtfyTopics" xml:space="preserve">
+    <value>Temas</value>
+  </data>
+  <data name="NtfyServer" xml:space="preserve">
+    <value>Servidor</value>
+  </data>
+  <data name="NtfyTopicLabel" xml:space="preserve">
+    <value>Tema</value>
+  </data>
+  <data name="HintNtfyTopic" xml:space="preserve">
+    <value>Tema (vacío: uno nuevo al azar)</value>
+  </data>
+  <data name="HintNtfyToken" xml:space="preserve">
+    <value>Token de acceso (opcional)</value>
+  </data>
+  <data name="NtfyShow" xml:space="preserve">
+    <value>Mostrar</value>
+  </data>
+  <data name="NtfyHide" xml:space="preserve">
+    <value>Ocultar</value>
+  </data>
+  <data name="NtfyFollowNote" xml:space="preserve">
+    <value>Android: escanea el código con la cámara. Abre la aplicación ntfy y sigue el tema.
+iPhone: añade un tema en la aplicación ntfy e introduce este. Si el servidor no es ntfy.sh, introduce también su dirección.</value>
+  </data>
+  <data name="NtfyNeedsName" xml:space="preserve">
+    <value>Escribe un nombre.</value>
+  </data>
+  <data name="NtfyBadServer" xml:space="preserve">
+    <value>Eso no es la dirección de un servidor. Tiene la forma https://ntfy.example.com.</value>
+  </data>
+  <data name="NtfyBadTopic" xml:space="preserve">
+    <value>Un tema solo lleva letras de la A a la Z, cifras, - y _, 64 como máximo.</value>
+  </data>
+  <data name="NtfyTestTitle" xml:space="preserve">
+    <value>Prueba de EVE Console</value>
+  </data>
+  <data name="NtfyTestMessage" xml:space="preserve">
+    <value>Las alarmas pueden llegarte aquí.</value>
+  </data>
+  <data name="NtfyTestSent" xml:space="preserve">
+    <value>El servidor aceptó el mensaje de prueba para «{0}». Mira el teléfono.</value>
+  </data>
+  <data name="NtfyErrUnreachable" xml:space="preserve">
+    <value>No se pudo contactar con el servidor ntfy.</value>
+  </data>
+  <data name="NtfyErrLimit" xml:space="preserve">
+    <value>Se alcanzó el límite del servidor ntfy; por ahora no admite más mensajes.</value>
+  </data>
+  <data name="NtfyErrLimitUntil" xml:space="preserve">
+    <value>Se alcanzó el límite del servidor ntfy; no admite más mensajes hasta {0}.</value>
+  </data>
+  <data name="NtfyErrRefused" xml:space="preserve">
+    <value>El servidor ntfy lo rechazó: el tema exige iniciar sesión o el token de acceso no es válido.</value>
+  </data>
+  <data name="NtfyErrHttp" xml:space="preserve">
+    <value>El servidor ntfy lo rechazó (HTTP {0}). {1}</value>
+  </data>
+  <data name="DestinationUsedByAlarms" xml:space="preserve">
+    <value>«{0}» lo usan estas alarmas: {1}. Cámbialas primero.</value>
+  </data>
+  <data name="ColMentionMe" xml:space="preserve">
+    <value>Mencionarme (ID)</value>
+  </data>
+  <data name="SlackMentionNote" xml:space="preserve">
+    <value>Mencionarme: las alarmas enviadas aquí empiezan con tu mención, para que Slack te avise incluso en un canal activo. Introduce tu ID de miembro (empieza por U): en Slack, tu perfil, el menú ⋮, copiar ID de miembro. Déjalo vacío para no usarlo.</value>
+  </data>
+  <data name="DiscordMentionNote" xml:space="preserve">
+    <value>Mencionarme: las alarmas enviadas aquí empiezan con tu mención, para que Discord te avise incluso en un canal activo. Introduce tu ID de usuario, un número largo: en Discord, activa el modo desarrollador en los ajustes avanzados y copia el ID con clic derecho en tu nombre. Déjalo vacío para no usarlo. No se puede mencionar a nadie más.</value>
+  </data>
+  <data name="MentionBadSlack" xml:space="preserve">
+    <value>Eso no es un ID de miembro de Slack. Empieza por U o W y solo lleva mayúsculas y cifras.</value>
+  </data>
+  <data name="MentionBadDiscord" xml:space="preserve">
+    <value>Eso no es un ID de usuario de Discord. Es un número de 17 cifras o más.</value>
+  </data>
+  <data name="MentionSaved" xml:space="preserve">
+    <value>Guardado para «{0}».</value>
+  </data>
   <data name="EveScoutHeading" xml:space="preserve">
     <value>Thera y Turnur</value>
   </data>
@@ -3735,6 +3853,83 @@ La aplicación se reiniciará.</value>
   </data>
   <data name="PiTaxNote" xml:space="preserve">
     <value>Lo que se cobra en un planeta por las mercancías que se sacan de él o se llevan a él, hasta que se conozca su propia tasa por el diario de la cartera tras una exportación o importación allí. Hay aduanas en seguridad alta, seguridad baja, agujeros de gusano y seguridad nula PNJ; la seguridad nula con soberanía tiene ganchos en su lugar. Llevar mercancías al planeta cuesta la mitad que sacarlas.</value>
+  </data>
+  <data name="ReprocessingTitle" xml:space="preserve">
+    <value>Reprocesamiento</value>
+  </data>
+  <data name="ReprocessingNote" xml:space="preserve">
+    <value>Lo que la aplicación supone que da el reprocesamiento: para la mena, el hielo y el gas que cuentan para lo que necesita la lista de tareas, y para cada valor reprocesado (Tasación de objetos, Explorador de objetos, Actividad corporativa, botín). No se cuenta el impuesto de reprocesamiento.</value>
+  </data>
+  <data name="YieldSource" xml:space="preserve">
+    <value>Rendimiento:</value>
+  </data>
+  <data name="TipYieldSource" xml:space="preserve">
+    <value>Rendimiento máximo: lo mejor posible, una Tatara con complemento T2 en seguridad nula, todas las habilidades a V y un implante RX-804.
+Porcentajes fijos: los que escribas.
+Según un personaje: calculado con sus habilidades y su implante, y con una instalación.</value>
+  </data>
+  <data name="YieldSourceMax" xml:space="preserve">
+    <value>Rendimiento máximo</value>
+  </data>
+  <data name="YieldSourceFixed" xml:space="preserve">
+    <value>Porcentajes fijos</value>
+  </data>
+  <data name="YieldSourceCharacter" xml:space="preserve">
+    <value>Según un personaje</value>
+  </data>
+  <data name="YieldOre" xml:space="preserve">
+    <value>Mena</value>
+  </data>
+  <data name="YieldIce" xml:space="preserve">
+    <value>Hielo</value>
+  </data>
+  <data name="YieldMoonOre" xml:space="preserve">
+    <value>Mena lunar</value>
+  </data>
+  <data name="YieldOther" xml:space="preserve">
+    <value>Módulos y otros objetos</value>
+  </data>
+  <data name="YieldGas" xml:space="preserve">
+    <value>Descompresión de gas</value>
+  </data>
+  <data name="YieldCharacter" xml:space="preserve">
+    <value>Personaje</value>
+  </data>
+  <data name="YieldFacility" xml:space="preserve">
+    <value>Instalación</value>
+  </data>
+  <data name="TipYieldFacility" xml:space="preserve">
+    <value>Las refinerías de tus parques industriales, con los complementos y la seguridad indicados allí, o una estación PNJ según su rendimiento base.</value>
+  </data>
+  <data name="YieldImplant" xml:space="preserve">
+    <value>Implante</value>
+  </data>
+  <data name="TipYieldImplant" xml:space="preserve">
+    <value>Elige uno si reprocesa en un clon distinto del actual. No cambia el gas ni los módulos.</value>
+  </data>
+  <data name="YieldImplantCurrent" xml:space="preserve">
+    <value>El que tiene ahora</value>
+  </data>
+  <data name="YieldImplantNone" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="YieldLines" xml:space="preserve">
+    <value>Rendimiento en uso:</value>
+  </data>
+  <data name="YieldNoGasAtStation" xml:space="preserve">
+    <value>Una estación PNJ no puede descomprimir gas, así que el gas se calcula como en una estructura sin bonificación.</value>
+  </data>
+  <data name="YieldProblemNoCharacter" xml:space="preserve">
+    <value>Elige un personaje. Hasta entonces se usa el rendimiento máximo.</value>
+  </data>
+  <data name="YieldProblemNoSkills" xml:space="preserve">
+    <value>Aún no se han obtenido las habilidades de {0}. Hasta entonces se usa el rendimiento máximo.</value>
+  </data>
+  <data name="YieldProblemNoFacility" xml:space="preserve">
+    <value>Elige una instalación. Hasta entonces se usa el rendimiento máximo.</value>
+  </data>
+  <data name="YieldProblemFacilityGone" xml:space="preserve">
+    <value>La instalación elegida ya no es una refinería de tus parques industriales. Hasta que elijas otra se usa el rendimiento máximo.</value>
   </data>
   <data name="PiTaxCustomsDefault" xml:space="preserve">
     <value>Impuesto de aduana</value>

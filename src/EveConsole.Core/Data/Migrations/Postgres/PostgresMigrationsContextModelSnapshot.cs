@@ -246,6 +246,9 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.Property<int>("Repeat")
                         .HasColumnType("integer");
 
+                    b.Property<string>("SendError")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Enabled");
@@ -652,6 +655,9 @@ namespace EveConsole.Data.Migrations.Postgres
 
                     b.Property<double>("BuildSeconds")
                         .HasColumnType("double precision");
+
+                    b.Property<bool>("Incomplete")
+                        .HasColumnType("boolean");
 
                     b.Property<decimal>("JobCost")
                         .HasColumnType("numeric");
@@ -2584,6 +2590,12 @@ namespace EveConsole.Data.Migrations.Postgres
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("MentionId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -5216,6 +5228,9 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.Property<double>("Midpoint")
                         .HasColumnType("double precision");
 
+                    b.Property<bool>("SellEstimated")
+                        .HasColumnType("boolean");
+
                     b.Property<double>("SellPrice")
                         .HasColumnType("double precision");
 
@@ -5327,6 +5342,9 @@ namespace EveConsole.Data.Migrations.Postgres
 
                     b.Property<DateTimeOffset>("Issued")
                         .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("IssuedByCharacterId")
+                        .HasColumnType("bigint");
 
                     b.Property<long>("LocationId")
                         .HasColumnType("bigint");
@@ -5752,6 +5770,35 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.HasKey("CorporationId");
 
                     b.ToTable("EsiNpcCorpProfiles", (string)null);
+                });
+
+            modelBuilder.Entity("EveConsole.Models.NtfyTopic", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Server")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("NtfyTopics", (string)null);
                 });
 
             modelBuilder.Entity("EveConsole.Models.OrderLabel", b =>
@@ -6403,6 +6450,36 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.ToTable("SavedBattles", (string)null);
                 });
 
+            modelBuilder.Entity("EveConsole.Models.SavedFilter", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Rows")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Tool")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Tool");
+
+                    b.ToTable("SavedFilters");
+                });
+
             modelBuilder.Entity("EveConsole.Models.SavedFit", b =>
                 {
                     b.Property<long>("Id")
@@ -6434,6 +6511,83 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.HasIndex("ShipTypeId");
 
                     b.ToTable("SavedFits");
+                });
+
+            modelBuilder.Entity("EveConsole.Models.SavedProductionPlan", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("MarketValue")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("NetCost")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SavedProductionPlans");
+                });
+
+            modelBuilder.Entity("EveConsole.Models.SavedRoute", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Jumps")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Preference")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("ReturnsToStart")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ShipSize")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Stops")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("UseBridges")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("UseWormholes")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SavedRoutes");
                 });
 
             modelBuilder.Entity("EveConsole.Models.ScheduledTask", b =>
@@ -8144,6 +8298,53 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.ToTable("ServiceUsage");
                 });
 
+            modelBuilder.Entity("EveConsole.Models.SkillPlan", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CharacterId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharacterId");
+
+                    b.ToTable("SkillPlans");
+                });
+
+            modelBuilder.Entity("EveConsole.Models.SkillPlanLevel", b =>
+                {
+                    b.Property<long>("PlanId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SkillId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("PlanId", "Position");
+
+                    b.ToTable("SkillPlanLevels");
+                });
+
             modelBuilder.Entity("EveConsole.Models.SlackWebhook", b =>
                 {
                     b.Property<int>("Id")
@@ -8151,6 +8352,12 @@ namespace EveConsole.Data.Migrations.Postgres
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("MentionId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -8991,6 +9198,57 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.HasKey("StructureId");
 
                     b.ToTable("EsiStructureNameFailures", (string)null);
+                });
+
+            modelBuilder.Entity("EveConsole.Models.SystemSignature", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("FirstSeen")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("GoneAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("IsWormhole")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("LastSeen")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("LeadsTo")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("SystemId")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("WormholeType")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SystemId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("SystemSignatures");
                 });
 
             modelBuilder.Entity("EveConsole.Models.TrackedOrder", b =>

@@ -349,6 +349,300 @@
   <data name="QueueSkillsPausedOther" xml:space="preserve">
     <value>{0} compétences (en pause)</value>
   </data>
+  <data name="SkillsCopied" xml:space="preserve">
+    <value>Liste copiée</value>
+  </data>
+  <data name="ColPlanPosition" xml:space="preserve">
+    <value>#</value>
+  </data>
+  <data name="SkillsReady" xml:space="preserve">
+    <value>Peut l'utiliser maintenant</value>
+  </data>
+  <data name="SkillsNeedOmega" xml:space="preserve">
+    <value>Avec Oméga</value>
+  </data>
+  <data name="SkillsNotRead" xml:space="preserve">
+    <value>Pas encore lu</value>
+  </data>
+  <data name="SkillsReadyLong" xml:space="preserve">
+    <value>{0} peut tout utiliser maintenant.</value>
+  </data>
+  <data name="SkillsNeedOmegaLong" xml:space="preserve">
+    <value>{0} a tout appris, mais une partie ne compte pas tant que le personnage est Alpha.</value>
+  </data>
+  <data name="SkillsNotReadLong" xml:space="preserve">
+    <value>Les compétences de {0} n'ont pas encore été lues depuis le jeu.</value>
+  </data>
+  <data name="SkillsToTrainOne" xml:space="preserve">
+    <value>{0} niveau à apprendre, {1}</value>
+  </data>
+  <data name="SkillsToTrainOther" xml:space="preserve">
+    <value>{0} niveaux à apprendre, {1}</value>
+  </data>
+  <data name="SkillLack" xml:space="preserve">
+    <value>{0} : {1} requis, {2} acquis</value>
+  </data>
+  <data name="SkillLackAlpha" xml:space="preserve">
+    <value>{0} : {1} requis. Appris, mais seul {2} compte en Alpha</value>
+  </data>
+  <data name="SkillsNeedNothing" xml:space="preserve">
+    <value>Aucune compétence n'est requise.</value>
+  </data>
+  <data name="SkillsWhoCan" xml:space="preserve">
+    <value>Qui peut l'utiliser</value>
+  </data>
+  <data name="SkillsToTrain" xml:space="preserve">
+    <value>À apprendre</value>
+  </data>
+  <data name="ColSkill" xml:space="preserve">
+    <value>Compétence</value>
+  </data>
+  <data name="ColSkillLevel" xml:space="preserve">
+    <value>Niveau</value>
+  </data>
+  <data name="ColSkillPoints" xml:space="preserve">
+    <value>PC restants</value>
+  </data>
+  <data name="ColTrainingTime" xml:space="preserve">
+    <value>Durée</value>
+  </data>
+  <data name="SkillsCopyList" xml:space="preserve">
+    <value>Copier la liste</value>
+  </data>
+  <data name="TipSkillsCopyList" xml:space="preserve">
+    <value>Une compétence et son niveau par ligne, avec les noms anglais</value>
+  </data>
+  <data name="PlanNewChoice" xml:space="preserve">
+    <value>Nouveau plan</value>
+  </data>
+  <data name="SkillsAddToPlan" xml:space="preserve">
+    <value>Ajouter au plan de compétences</value>
+  </data>
+  <data name="PlanAddedTo" xml:space="preserve">
+    <value>Ajouté à {0}.</value>
+  </data>
+  <data name="PlanChangedElsewhere" xml:space="preserve">
+    <value>Ce plan a été modifié ou supprimé sur un autre PC. Votre changement n'a pas été enregistré : voici le plan actuel.</value>
+  </data>
+  <data name="PlanNote" xml:space="preserve">
+    <value>Ce qu'un personnage doit apprendre, et quand ce serait fini. La file d'apprentissage du jeu reste telle quelle : rien ici ne peut la modifier.</value>
+  </data>
+  <data name="PlanCharacter" xml:space="preserve">
+    <value>Personnage</value>
+  </data>
+  <data name="PlanLabel" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="PlanNew" xml:space="preserve">
+    <value>Nouveau…</value>
+  </data>
+  <data name="PlanRename" xml:space="preserve">
+    <value>Renommer…</value>
+  </data>
+  <data name="PlanDelete" xml:space="preserve">
+    <value>Supprimer…</value>
+  </data>
+  <data name="TitleNewPlan" xml:space="preserve">
+    <value>Nouveau plan de compétences</value>
+  </data>
+  <data name="TitleRenamePlan" xml:space="preserve">
+    <value>Renommer le plan</value>
+  </data>
+  <data name="TitleDeletePlan" xml:space="preserve">
+    <value>Supprimer le plan de compétences</value>
+  </data>
+  <data name="ConfirmDeletePlan" xml:space="preserve">
+    <value>Supprimer le plan {0} ? C'est irréversible.</value>
+  </data>
+  <data name="PlanName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="PlanAddHint" xml:space="preserve">
+    <value>Compétence, vaisseau ou objet…</value>
+  </data>
+  <data name="PlanAdd" xml:space="preserve">
+    <value>Ajouter</value>
+  </data>
+  <data name="TipPlanAdd" xml:space="preserve">
+    <value>Ajoute une compétence jusqu'à ce niveau, ou tout ce qu'un objet exige. Leurs propres prérequis sont placés avant.</value>
+  </data>
+  <data name="PlanTargetSkill" xml:space="preserve">
+    <value>Compétence</value>
+  </data>
+  <data name="PlanTargetItem" xml:space="preserve">
+    <value>Objet</value>
+  </data>
+  <data name="PlanPickTarget" xml:space="preserve">
+    <value>Choisissez d'abord une compétence ou un objet dans la liste.</value>
+  </data>
+  <data name="PlanNothingToAdd" xml:space="preserve">
+    <value>{0} : tout le nécessaire est appris ou dans le plan.</value>
+  </data>
+  <data name="PlanLevelsAddedOne" xml:space="preserve">
+    <value>{0} niveau ajouté.</value>
+  </data>
+  <data name="PlanLevelsAddedOther" xml:space="preserve">
+    <value>{0} niveaux ajoutés.</value>
+  </data>
+  <data name="PlanAlsoRemovedOne" xml:space="preserve">
+    <value>{0} niveau qui en dépend a aussi été retiré.</value>
+  </data>
+  <data name="PlanAlsoRemovedOther" xml:space="preserve">
+    <value>{0} niveaux qui en dépendent ont aussi été retirés.</value>
+  </data>
+  <data name="PlanCannotMove" xml:space="preserve">
+    <value>Impossible d'aller plus loin : une compétence ne s'apprend pas avant ses prérequis.</value>
+  </data>
+  <data name="PlanMerge" xml:space="preserve">
+    <value>Ajouter ce plan</value>
+  </data>
+  <data name="TipPlanMerge" xml:space="preserve">
+    <value>Ajoute ce que l'autre plan contient en plus. L'autre plan est conservé.</value>
+  </data>
+  <data name="PlanMoveUp" xml:space="preserve">
+    <value>Plus tôt</value>
+  </data>
+  <data name="PlanMoveDown" xml:space="preserve">
+    <value>Plus tard</value>
+  </data>
+  <data name="PlanMoveTop" xml:space="preserve">
+    <value>Au début</value>
+  </data>
+  <data name="PlanMoveEnd" xml:space="preserve">
+    <value>À la fin</value>
+  </data>
+  <data name="PlanRemove" xml:space="preserve">
+    <value>Retirer</value>
+  </data>
+  <data name="PlanHideTrained" xml:space="preserve">
+    <value>Masquer les acquis</value>
+  </data>
+  <data name="PlanAfterQueue" xml:space="preserve">
+    <value>Commencer après la file d'apprentissage du jeu</value>
+  </data>
+  <data name="TipPlanAfterQueue" xml:space="preserve">
+    <value>Compte le plan à partir de la fin de la file d'apprentissage du jeu, son contenu étant considéré comme appris</value>
+  </data>
+  <data name="PlanStateTrained" xml:space="preserve">
+    <value>Appris</value>
+  </data>
+  <data name="PlanStateLimited" xml:space="preserve">
+    <value>Appris, inactif</value>
+  </data>
+  <data name="TipPlanStateLimited" xml:space="preserve">
+    <value>Appris, mais sans effet tant que le personnage est Alpha</value>
+  </data>
+  <data name="PlanStateTraining" xml:space="preserve">
+    <value>En cours</value>
+  </data>
+  <data name="PlanStateQueued" xml:space="preserve">
+    <value>Dans la file</value>
+  </data>
+  <data name="PlanSummary" xml:space="preserve">
+    <value>{0} niveaux sur {1} appris. Reste {2}, fini le {3:g}</value>
+  </data>
+  <data name="PlanSummaryNoTime" xml:space="preserve">
+    <value>{0} niveaux sur {1} appris. Durée restante inconnue : les attributs n'ont pas encore été lus depuis le jeu.</value>
+  </data>
+  <data name="PlanAllTrained" xml:space="preserve">
+    <value>Tout ce plan est appris.</value>
+  </data>
+  <data name="PlanAllInQueue" xml:space="preserve">
+    <value>Tout ce qui reste de ce plan est dans la file d'apprentissage du jeu.</value>
+  </data>
+  <data name="PlanNoCharacters" xml:space="preserve">
+    <value>Ajoutez d'abord un personnage.</value>
+  </data>
+  <data name="PlanEmptyHint" xml:space="preserve">
+    <value>Aucun plan pour ce personnage. Créez-en un avec Nouveau, ou à partir d'un montage ou d'un objet dans l'explorateur d'objets.</value>
+  </data>
+  <data name="PlanTab" xml:space="preserve">
+    <value>Plan</value>
+  </data>
+  <data name="PlanTabQueue" xml:space="preserve">
+    <value>File d'apprentissage du jeu</value>
+  </data>
+  <data name="PlanTabRemap" xml:space="preserve">
+    <value>Reprogrammation et implants</value>
+  </data>
+  <data name="PlanQueueEnds" xml:space="preserve">
+    <value>{0} dans la file, fin le {1:g}</value>
+  </data>
+  <data name="ColPlanInPlan" xml:space="preserve">
+    <value>Dans le plan</value>
+  </data>
+  <data name="ColPlanDone" xml:space="preserve">
+    <value>Fini</value>
+  </data>
+  <data name="ColPlanState" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="ColPlanGroup" xml:space="preserve">
+    <value>Groupe</value>
+  </data>
+  <data name="ColPlanAttributes" xml:space="preserve">
+    <value>Attributs</value>
+  </data>
+  <data name="ColPlanAttribute" xml:space="preserve">
+    <value>Attribut</value>
+  </data>
+  <data name="ColPlanOwn" xml:space="preserve">
+    <value>Actuel</value>
+  </data>
+  <data name="ColPlanImplants" xml:space="preserve">
+    <value>Implants</value>
+  </data>
+  <data name="ColPlanBest" xml:space="preserve">
+    <value>Optimal</value>
+  </data>
+  <data name="PlanRemapSaves" xml:space="preserve">
+    <value>Avec la meilleure reprogrammation, le plan prend {0}, soit {1} de moins.</value>
+  </data>
+  <data name="PlanRemapNoGain" xml:space="preserve">
+    <value>Les attributs sont déjà les meilleurs pour ce plan.</value>
+  </data>
+  <data name="PlanRemapNothingLeft" xml:space="preserve">
+    <value>Il ne reste rien à apprendre dans le plan.</value>
+  </data>
+  <data name="PlanImplantSet" xml:space="preserve">
+    <value>+{0} dans les cinq</value>
+  </data>
+  <data name="PlanImplantsHeading" xml:space="preserve">
+    <value>Avec un jeu d'implants d'attributs</value>
+  </data>
+  <data name="ColPlanTakes" xml:space="preserve">
+    <value>Durée du plan</value>
+  </data>
+  <data name="ColPlanSaved" xml:space="preserve">
+    <value>Gain</value>
+  </data>
+  <data name="ColPlanWithRemap" xml:space="preserve">
+    <value>Avec reprogrammation</value>
+  </data>
+  <data name="CloneLabel" xml:space="preserve">
+    <value>Clone</value>
+  </data>
+  <data name="CloneAutomatic" xml:space="preserve">
+    <value>Automatique</value>
+  </data>
+  <data name="CloneOmega" xml:space="preserve">
+    <value>Oméga</value>
+  </data>
+  <data name="CloneAlpha" xml:space="preserve">
+    <value>Alpha</value>
+  </data>
+  <data name="CloneFoundOmega" xml:space="preserve">
+    <value>Oméga, d'après la vitesse d'apprentissage</value>
+  </data>
+  <data name="CloneFoundAlpha" xml:space="preserve">
+    <value>Alpha, d'après les compétences ou la vitesse</value>
+  </data>
+  <data name="CloneFoundNone" xml:space="preserve">
+    <value>Indéterminé sans apprentissage en cours ; compté comme Oméga</value>
+  </data>
+  <data name="TipClone" xml:space="preserve">
+    <value>Un Alpha apprend deux fois moins vite. Il ne peut pas non plus tout apprendre, ni tout jusqu'à V : les données du jeu ne disent pas quoi, donc le plan non plus.</value>
+  </data>
   <data name="DurationSeparator" xml:space="preserve">
     <value>, </value>
   </data>

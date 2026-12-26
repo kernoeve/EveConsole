@@ -2131,4 +2131,64 @@
   <data name="IntelSaidOnRouteOther" xml:space="preserve">
     <value>{1}의 경로에서 {0}점프 앞</value>
   </data>
+  <data name="NtfyDestination" xml:space="preserve">
+    <value>ntfy: {0}</value>
+  </data>
+  <data name="SendToLabel" xml:space="preserve">
+    <value>보낼 곳</value>
+  </data>
+  <data name="SendNoDestinations" xml:space="preserve">
+    <value>아직 보낼 곳이 없습니다. 설정의 ntfy, Slack 또는 Discord 탭에서 추가하십시오.</value>
+  </data>
+  <data name="PriorityLabel" xml:space="preserve">
+    <value>긴급도</value>
+  </data>
+  <data name="PriorityMin" xml:space="preserve">
+    <value>가장 낮음: 소리 없음, 눈에 띄지 않음</value>
+  </data>
+  <data name="PriorityLow" xml:space="preserve">
+    <value>낮음: 소리 없음</value>
+  </data>
+  <data name="PriorityNormal" xml:space="preserve">
+    <value>보통</value>
+  </data>
+  <data name="PriorityHigh" xml:space="preserve">
+    <value>높음: 긴 진동</value>
+  </data>
+  <data name="PriorityMax" xml:space="preserve">
+    <value>긴급: 계속 진동</value>
+  </data>
+  <data name="HoldLabel" xml:space="preserve">
+    <value>이후 메시지 모으기</value>
+  </data>
+  <data name="HoldNone" xml:space="preserve">
+    <value>모으지 않음</value>
+  </data>
+  <data name="HoldMinutes" xml:space="preserve">
+    <value>{0}분</value>
+  </data>
+  <data name="SendNote" xml:space="preserve">
+    <value>첫 메시지는 바로 보냅니다. 그 시간 안에 같은 알람에서 이어진 것은 나중에 한 메시지로 모아 보내고, 같은 내용의 반복은 버립니다. 본인 로그인으로 연결된 Slack 채널은 제공하지 않습니다. Slack은 자신의 메시지를 자신에게 알리지 않기 때문입니다.</value>
+  </data>
+  <data name="SendTest" xml:space="preserve">
+    <value>테스트 보내기</value>
+  </data>
+  <data name="SendTestText" xml:space="preserve">
+    <value>알람 테스트입니다.</value>
+  </data>
+  <data name="SendTestSent" xml:space="preserve">
+    <value>{0}(으)로 보냈습니다.</value>
+  </data>
+  <data name="SendFailed" xml:space="preserve">
+    <value>{0}(으)로 보내지 못했습니다: {1}</value>
+  </data>
+  <data name="SendRemoved" xml:space="preserve">
+    <value>보낼 곳이 설정에서 삭제되었습니다. 다른 곳을 선택하십시오.</value>
+  </data>
+  <data name="SendEarlier" xml:space="preserve">
+    <value>생략한 이전 항목: {0}</value>
+  </data>
+  <data name="ErrSendNowhere" xml:space="preserve">
+    <value>알람을 보낼 곳을 선택하십시오.</value>
+  </data>
 </root>

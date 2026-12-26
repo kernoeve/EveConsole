@@ -124,3 +124,8 @@ internal abstract class Target : IDisposable
         }
     }
 }
+
+internal sealed class Opens(Target target) : IDbContextFactory<AppDbContext>
+{
+    public AppDbContext CreateDbContext() => target.Open();
+}

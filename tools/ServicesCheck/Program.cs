@@ -30,7 +30,10 @@ using Microsoft.Extensions.DependencyInjection;
 //    · order and sale labels: set, added, removed, one spelling, carried across a contract
 //    · the blueprint data import from a made-up copy of its host: stored, refused, put back
 //    · the NPC and player entity tools: histories, agents, stations, orders, LP stores, factions
+//    · the search box: names in the game data, the database and EVE, and why EVE couldn't be asked
 //    · contract prices: an item's and a blueprint copy's, from the contracts that count
+//    · profit after what selling took: a sale's tax and broker fee, a contract's fees, Industry Opportunities
+//    · skills and skill plans: what an item needs, a character since the last poll, a plan changed on two PCs
 //    · the online services: what is sent and read held to the services' own description, the offer,
 //      comments and shared documents, refusals, presence, what a shared layout leaves out
 //    · the database file's upkeep on made-up SQLite files: what each table costs, a shrink, a
@@ -81,7 +84,11 @@ try
     await Section("order labels", () => OrderLabelChecks.RunAsync(world));
     await Section("blueprint data import", () => HoboChecks.RunAsync(world));
     await Section("entity browser", () => EntityBrowserChecks.RunAsync(world));
+    await Section("search", () => SearchChecks.RunAsync(world));
     await Section("contract prices", () => ContractPricingChecks.RunAsync(world));
+    await Section("assets", () => AssetChecks.RunAsync(world));
+    await Section("selling fees", () => SellingFeesChecks.RunAsync(world));
+    await Section("skill plans", () => SkillPlanChecks.RunAsync(world));
     await Section("online services", () => OnlineChecks.RunAsync(world));
 
     await Task.Delay(500);   // the error logger writes on a task of its own

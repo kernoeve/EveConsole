@@ -21,13 +21,13 @@ internal static class TradeChecks
     private const int GGoods = 990_801, GParent = 990_803, GJunk = 990_802;
     private const long Dest = 1_099_100_000_900, Nowhere = 1_099_100_000_901;
 
-    private sealed record Parts(TradeOpportunitiesService Trades, MarketGroupLists Lists, MarketHistoryService History, BatchAddService Batch);
+    private sealed record Parts(TradeOpportunitiesService Trades, MarketGroupLists Lists, BatchAddService Batch, SellingCosts Selling);
 
     private static Parts? _parts;
 
     public static async Task SeedAsync(World w)
     {
-        _parts = new Parts(w.Get<TradeOpportunitiesService>(), w.Get<MarketGroupLists>(), w.Get<MarketHistoryService>(), w.Get<BatchAddService>());
+        _parts = new Parts(w.Get<TradeOpportunitiesService>(), w.Get<MarketGroupLists>(), w.Get<BatchAddService>(), w.Get<SellingCosts>());
         await using var db = await w.Db.CreateDbContextAsync();
         // Made at start-up by the app, as it is not in the model.
         await db.Database.ExecuteSqlRawAsync("""
@@ -87,7 +87,8 @@ internal static class TradeChecks
     public static async Task RunAsync()
     {
         var p = _parts!;
-        var vm = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.History, p.Batch);
+        await p.Selling.SetAsync(0, 0);   // no fees, until they are what is checked
+        var vm = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling);
         await vm.InitializeAsync();
         var source = vm.Stations.SingleOrDefault(s => s.LocationId == Station);
         var dest = vm.Stations.SingleOrDefault(s => s.LocationId == Dest);
@@ -125,6 +126,18 @@ internal static class TradeChecks
               ore is { BestSell: 100, DestPrice: 150, ProfitPerUnit: 50, TotalCost: 20_000, TotalProfit: 10_000, DestUnitVol30d: 200, DestIskVol30d: 30_000 }
               && ore.MarginDisplay == "50.0%" && ore.HasItemLink, $"{ore?.BestSell} {ore?.DestPrice} {ore?.DestUnitVol30d}");
         Check("trade: the summary", vm.HasSummary && vm.SummaryVolume == "250.0 / 60,000 m³" && vm.SummaryProfit == "11,000.00" && !vm.IsCalculating, vm.SummaryVolume);
+
+        // Trinket's history was never read, so nothing bears its price out.
+        var unread = vm.Results.Single(r => r.TypeId == TTrinket);
+        Check("trade: a price nothing bears out is marked, with the reason", unread.Doubts.Any(d => d.Kind == DoubtKind.NoHistory) && unread.DoubtTip.Contains(dest!.DisplayName),
+              unread.DoubtInLine);
+        Check("trade: how old the prices are", vm.PricesRead.Contains(source!.DisplayName) && vm.PricesRead.Contains(dest!.DisplayName), vm.PricesRead);
+        Check("trade: no thin or odd mark on Ore at the destination", ore!.Doubts.All(d => !d.Reason.StartsWith(dest!.DisplayName, StringComparison.Ordinal)), ore.DoubtInLine);
+        vm.HideDoubtful = true;
+        await Calc();
+        Check("trade: marked rows left out, and counted", vm.Results.All(r => !r.HasDoubts) && vm.StatusText.Contains(string.Format(MarketText.DoubtfulHidden, 2 - vm.Results.Count)), vm.StatusText);
+        vm.HideDoubtful = false;
+        await Calc();
 
         vm.NameFilter.Text = "trinket";
         Check("trade: filtered by name", vm.ResultsView.Count == 1);
@@ -166,13 +179,13 @@ internal static class TradeChecks
         Check("trade: a group left out, once", vm.ExcludedMarketGroups.Select(g => g.MarketGroupId).SequenceEqual([GParent]));
         await Calc();
         Check("trade: what is under it left out too", vm.Results.Select(r => r.TypeId).SequenceEqual([TOre]));
-        var again = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.History, p.Batch);
+        var again = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling);
         await again.InitializeAsync();
         Check("trade: kept for next time, by name", again.ExcludedMarketGroups.SingleOrDefault() is { MarketGroupId: GParent, Name: "Made-up Oddments" });
         vm.ShowMarketGroupPickerDialog = () => Task.FromResult<MarketGroupPickerResult?>(null);
         await vm.AddExcludedGroupCommand.Execute().ToTask();
         await vm.RemoveExcludedGroupCommand.Execute(vm.ExcludedMarketGroups[0]).ToTask();
-        var third = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.History, p.Batch);
+        var third = new TradeOpportunitiesViewModel(p.Trades, p.Lists, p.Batch, p.Selling);
         await third.InitializeAsync();
         Check("trade: taken back out", vm.ExcludedMarketGroups.Count == 0 && third.ExcludedMarketGroups.Count == 0);
 
@@ -182,6 +195,31 @@ internal static class TradeChecks
         await Calc();
         Check("trade: undercut mode: against the destination's sell orders", vm.Results.Select(r => (r.TypeId, r.DestPrice)).SequenceEqual([(TOre, 180.0)]),
               string.Join(", ", vm.Results.Select(r => $"{r.TypeName} {r.DestPrice}")));
+        Check("trade: what they really cost, 600 at 100 and 400 at 110", vm.Results.SingleOrDefault() is { Quantity: 1000, TotalCost: 104_000, BestSell: 104, TotalProfit: 76_000 } all
+              && all.AverageTip == string.Format(MarketText.TipAverageOfOrders, "100.00", "110.00"), $"{vm.Results.FirstOrDefault()?.TotalCost}");
+
+        // What selling takes. Undercutting at 180 for what cost 104 on average: 10 % tax and 5 % fee leave 153.
+        vm.Selling.TaxPct = "ten";
+        Equal("trade: a bad sales tax refused", CommonText.ErrSalesTaxPct, await Calc());
+        vm.Selling.TaxPct = "10%";
+        vm.Selling.FeePct = "5";
+        await Calc();
+        Check("trade: an order of one's own pays tax and broker fee", vm.Results.SingleOrDefault() is { TypeId: TOre, DestPrice: 180, BestSell: 104 } own
+              && Math.Abs(own.ProfitPerUnit - 49) < 0.001 && Math.Abs(own.ProfitPerM3 - 49) < 0.001 && own.MarginDisplay == "47.1%",
+              string.Join(", ", vm.Results.Select(r => $"{r.TypeName} {r.ProfitPerUnit}")));
+        vm.SelectedMode = vm.ModeOptions.Single(m => m.Kind != TradeMode.UndercutSellOrder);
+        await Calc();
+        Check("trade: a sale to a buy order pays the tax alone", vm.Results.SingleOrDefault(r => r.TypeId == TOre) is { DestPrice: 150 } sold
+              && Math.Abs(sold.ProfitPerUnit - 35) < 0.001, string.Join(", ", vm.Results.Select(r => $"{r.TypeName} {r.ProfitPerUnit}")));
+        vm.Selling.TaxPct = "30";
+        await Calc();
+        Check("trade: what fees leave no profit on is not listed", vm.Results.Select(r => r.TypeId).Order().SequenceEqual([TOre, TTrinket]),
+              string.Join(", ", vm.Results.Select(r => $"{r.TypeName} {r.ProfitPerUnit}")));
+        var shared = new SellingCostsViewModel(p.Selling);
+        await shared.LoadAsync();
+        Equal("trade: the rates kept for the other tools", "30 5", $"{shared.TaxPct} {shared.FeePct}");
+        await p.Selling.SetAsync(null, null);
+        Check("trade: emptied, the wallet's or the untrained ones", await p.Selling.RatesAsync() is { SalesTax: > 0, BrokerFee: > 0 });
 
         var navigated = 0;
         vm.ItemNavigationRequested = (_, _) => navigated++;

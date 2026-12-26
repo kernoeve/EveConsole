@@ -1506,6 +1506,45 @@ Propriétaire : {3}</value>
   <data name="RouteNone" xml:space="preserve">
     <value>Aucun itinéraire possible à {0:N2} a.l. par saut. Il faudrait une coque de plus grande portée ou un meilleur niveau d'Étalonnage du propulseur hyperspatial.</value>
   </data>
+  <data name="JumpPilotLabel" xml:space="preserve">
+    <value>PILOTE</value>
+  </data>
+  <data name="JumpNoPilot" xml:space="preserve">
+    <value>Aucun pilote</value>
+  </data>
+  <data name="TipJumpPilot" xml:space="preserve">
+    <value>Les temps partent de l'épuisement de saut de ce pilote, et ses deux compétences sont remplies ci-dessous. Vous pouvez toujours les modifier.</value>
+  </data>
+  <data name="StatusLoadPilotsFailed" xml:space="preserve">
+    <value>Impossible de charger vos personnages : {0}</value>
+  </data>
+  <data name="JumpTimes" xml:space="preserve">
+    <value>{0} d'attente · départ à {1}, arrivée à {2} (EVE) · épuisement à l'arrivée {3}, dissipé à {4}</value>
+  </data>
+  <data name="JumpStartNobody" xml:space="preserve">
+    <value>Part sans épuisement. Choisissez un pilote pour partir du sien.</value>
+  </data>
+  <data name="JumpStartUnknown" xml:space="preserve">
+    <value>L'épuisement de saut de {0} n'a pas encore été lu : le calcul part de zéro.</value>
+  </data>
+  <data name="JumpStartFrom" xml:space="preserve">
+    <value>Part de {0} : épuisement {1}, saut possible dans {2}, lu à {3}. Un saut effectué depuis n'est pas compté.</value>
+  </data>
+  <data name="TipJumpTimes" xml:space="preserve">
+    <value>Chaque saut est fait dès que le propulseur est prêt. Des sauts plus longs, ou sauter épuisé, allongent l'attente. Certaines coques ne comptent qu'une partie de la distance.</value>
+  </data>
+  <data name="ColWaitFirst" xml:space="preserve">
+    <value>Attente avant</value>
+  </data>
+  <data name="ColFatigueAfter" xml:space="preserve">
+    <value>Épuisement après</value>
+  </data>
+  <data name="JumpStopAvoided" xml:space="preserve">
+    <value>⚠ Sur votre liste à éviter</value>
+  </data>
+  <data name="RouteNoneAvoided" xml:space="preserve">
+    <value>Aucun itinéraire à {0:N2} a.l. par saut n'évite votre liste à éviter.</value>
+  </data>
   <data name="IndexShortManufacturing" xml:space="preserve">
     <value>Prod.</value>
   </data>
@@ -1887,7 +1926,7 @@ Pas de système capitale, donc pas de zone</value>
     <value>Partir de l'endroit où se trouve le personnage</value>
   </data>
   <data name="TipRouteSwap" xml:space="preserve">
-    <value>Inverser départ et arrivée</value>
+    <value>Inverser l'itinéraire</value>
   </data>
   <data name="RoutePreferenceLabel" xml:space="preserve">
     <value>Préférer</value>
@@ -1935,7 +1974,7 @@ Pas de système capitale, donc pas de zone</value>
     <value>Systèmes évités : {0}</value>
   </data>
   <data name="HintAvoidAdd" xml:space="preserve">
-    <value>Ajouter un système à éviter</value>
+    <value>Ajouter un système, une constellation ou une région</value>
   </data>
   <data name="TipAvoidRemove" xml:space="preserve">
     <value>Retirer de la liste à éviter</value>
@@ -1951,6 +1990,150 @@ Pas de système capitale, donc pas de zone</value>
   </data>
   <data name="RouteRulesNote" xml:space="preserve">
     <value>Les vaisseaux capitaux ne peuvent pas utiliser les ponts de saut, sauf les Rorqual, les cargos et les cargos de saut. Le pilote automatique du jeu reçoit chaque pont comme point de passage ; il choisit lui-même les portails entre eux.</value>
+  </data>
+  <data name="RouteStopsLabel" xml:space="preserve">
+    <value>Étapes</value>
+  </data>
+  <data name="HintRouteStop" xml:space="preserve">
+    <value>Ajouter une étape</value>
+  </data>
+  <data name="RoutePaste" xml:space="preserve">
+    <value>Coller</value>
+  </data>
+  <data name="TipRoutePaste" xml:space="preserve">
+    <value>Ajouter les systèmes du presse-papiers, un par ligne ou séparés par des virgules</value>
+  </data>
+  <data name="RouteNothingToPaste" xml:space="preserve">
+    <value>Il n'y a aucun nom de système dans le presse-papiers.</value>
+  </data>
+  <data name="RoutePasteUnknown" xml:space="preserve">
+    <value>Étapes ajoutées : {0}. Pas des systèmes : {1}</value>
+  </data>
+  <data name="RouteTooManyStops" xml:space="preserve">
+    <value>Un itinéraire peut avoir au plus {0} étapes, départ et arrivée compris.</value>
+  </data>
+  <data name="TipRouteStopUp" xml:space="preserve">
+    <value>Plus tôt</value>
+  </data>
+  <data name="TipRouteStopDown" xml:space="preserve">
+    <value>Plus tard</value>
+  </data>
+  <data name="TipRouteStopRemove" xml:space="preserve">
+    <value>Retirer cette étape de l'itinéraire</value>
+  </data>
+  <data name="RouteAddStop" xml:space="preserve">
+    <value>Ajouter {0} comme étape de l'itinéraire</value>
+  </data>
+  <data name="RouteReturnToStart" xml:space="preserve">
+    <value>Revenir au départ</value>
+  </data>
+  <data name="RouteKeepLast" xml:space="preserve">
+    <value>Garder la dernière étape à la fin</value>
+  </data>
+  <data name="RouteBestOrder" xml:space="preserve">
+    <value>Meilleur ordre</value>
+  </data>
+  <data name="TipRouteBestOrder" xml:space="preserve">
+    <value>Ordonne les étapes pour faire le moins de sauts possible selon la préférence choisie. Le départ reste en premier.</value>
+  </data>
+  <data name="RouteOrderBest" xml:space="preserve">
+    <value>Les étapes sont dans le meilleur ordre.</value>
+  </data>
+  <data name="RouteOrderAlready" xml:space="preserve">
+    <value>Les étapes étaient déjà dans le meilleur ordre.</value>
+  </data>
+  <data name="RouteOrderGood" xml:space="preserve">
+    <value>Un bon ordre, mais peut-être pas le tout meilleur : au-delà de {0} étapes à ordonner, on ne peut pas tous les comparer.</value>
+  </data>
+  <data name="RouteOrderNeedsStops" xml:space="preserve">
+    <value>Ajoutez d'abord les étapes à ordonner.</value>
+  </data>
+  <data name="RouteLegJumps" xml:space="preserve">
+    <value>{0}. {1} → {2} : {3}</value>
+  </data>
+  <data name="RouteLegNotFound" xml:space="preserve">
+    <value>Aucun itinéraire de {0} à {1} : ils ne sont pas reliés par les moyens autorisés, ou la liste à éviter ferme tous les chemins.</value>
+  </data>
+  <data name="RouteThroughAvoided" xml:space="preserve">
+    <value>⚠ Une étape se trouve dans une constellation ou une région évitée. Systèmes évités sur le chemin : {0}, le moins possible.</value>
+  </data>
+  <data name="RouteSameWay" xml:space="preserve">
+    <value>Le chemin le plus court est aussi le plus sûr.</value>
+  </data>
+  <data name="RouteOptionDanger" xml:space="preserve">
+    <value>Systèmes avec hostiles : {0} · destructions depuis une heure : {1}</value>
+  </data>
+  <data name="RouteOptionUsed" xml:space="preserve">
+    <value>affiché</value>
+  </data>
+  <data name="TipRouteOption" xml:space="preserve">
+    <value>Prendre ce chemin</value>
+  </data>
+  <data name="TipRouteIsStop" xml:space="preserve">
+    <value>Une étape</value>
+  </data>
+  <data name="RouteStopsNote" xml:space="preserve">
+    <value>Chaque étape est aussi placée comme point de passage, dans cet ordre. Le bouton du jeu qui optimise l'ordre le changerait.</value>
+  </data>
+  <data name="AvoidConstellation" xml:space="preserve">
+    <value>Constellation</value>
+  </data>
+  <data name="AvoidAllowed" xml:space="preserve">
+    <value>Autorisé malgré tout</value>
+  </data>
+  <data name="AvoidAddConstellation" xml:space="preserve">
+    <value>Ajouter la constellation {0} à la liste à éviter</value>
+  </data>
+  <data name="AvoidRemoveConstellation" xml:space="preserve">
+    <value>Retirer la constellation {0} de la liste à éviter</value>
+  </data>
+  <data name="AvoidAddRegion" xml:space="preserve">
+    <value>Ajouter la région {0} à la liste à éviter</value>
+  </data>
+  <data name="AvoidRemoveRegion" xml:space="preserve">
+    <value>Retirer la région {0} de la liste à éviter</value>
+  </data>
+  <data name="SavedRouteLabel" xml:space="preserve">
+    <value>Itinéraire enregistré</value>
+  </data>
+  <data name="SavedRouteNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="SavedRouteUpdate" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="SavedRouteMenu" xml:space="preserve">
+    <value>Enregistrer…</value>
+  </data>
+  <data name="SavedRouteNameHint" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SavedRouteSaveNew" xml:space="preserve">
+    <value>Enregistrer comme nouveau</value>
+  </data>
+  <data name="SavedRouteRename" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="SavedRouteDelete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="TitleDeleteSavedRoute" xml:space="preserve">
+    <value>Supprimer l'itinéraire enregistré</value>
+  </data>
+  <data name="ConfirmDeleteSavedRoute" xml:space="preserve">
+    <value>Supprimer l'itinéraire enregistré « {0} » ?</value>
+  </data>
+  <data name="SavedRouteNothing" xml:space="preserve">
+    <value>Il n'y a pas d'itinéraire à enregistrer : planifiez-en un d'abord.</value>
+  </data>
+  <data name="SavedRouteNoName" xml:space="preserve">
+    <value>Saisissez d'abord un nom.</value>
+  </data>
+  <data name="SavedRouteNameTaken" xml:space="preserve">
+    <value>Il existe déjà un itinéraire nommé « {0} ».</value>
+  </data>
+  <data name="SavedRouteLonger" xml:space="preserve">
+    <value>Plus long que lors de l'enregistrement : {0} sauts alors, {1} maintenant.</value>
   </data>
   <data name="RouteShowOnMap" xml:space="preserve">
     <value>Afficher sur la carte</value>
@@ -2047,6 +2230,33 @@ Pas de système capitale, donc pas de zone</value>
   </data>
   <data name="RouteNobodyOnline" xml:space="preserve">
     <value>Aucun personnage n'est connecté ; le jeu n'accepte une destination que pour un personnage connecté.</value>
+  </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>Ajouter une étape</value>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0} (aucun personnage connecté)</value>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>En choisir plusieurs…</value>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>Choisir des personnages</value>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>Envoyer</value>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>Destination {0} définie pour {1}.</value>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>Étape {0} ajoutée pour {1}.</value>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>Non définie pour {0} : {1}</value>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>l'autorisation manque. Reconnectez ce personnage.</value>
   </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>Effacer l'itinéraire ici et sur la carte</value>
@@ -2176,6 +2386,237 @@ Pas de système capitale, donc pas de zone</value>
   </data>
   <data name="LegendCampaigns" xml:space="preserve">
     <value>Campagne de souveraineté (⚔) ; anneau rouge une fois commencée. Survolez pour la structure, le défenseur, le début et les scores.</value>
+  </data>
+  <data name="SkyhooksToggle" xml:space="preserve">
+    <value>Skyhooks</value>
+  </data>
+  <data name="TipSkyhooksToggle" xml:space="preserve">
+    <value>Afficher les skyhooks qui peuvent être pillés : un ↧ plein là où l'un d'eux est ouvert, un contour là où il ouvrira bientôt. La liste du jeu ne dit ni à qui il appartient ni s'il reste quelque chose à prendre.</value>
+  </data>
+  <data name="LegendSkyhooks" xml:space="preserve">
+    <value>Skyhook qui peut être pillé (↧) : plein tant qu'il est ouvert, en contour s'il ouvre bientôt, avec un nombre s'il y en a plusieurs. Survolez pour les planètes et les heures.</value>
+  </data>
+  <data name="SkyhookTitle" xml:space="preserve">
+    <value>Skyhooks pouvant être pillés dans {0}</value>
+  </data>
+  <data name="SysWormholeLabel" xml:space="preserve">
+    <value>Classe de trou de ver</value>
+  </data>
+  <data name="WormholeShattered" xml:space="preserve">
+    <value>{0}, brisé</value>
+  </data>
+  <data name="WormholeThera" xml:space="preserve">
+    <value>{0}, Théra</value>
+  </data>
+  <data name="WormholeDrifter" xml:space="preserve">
+    <value>{0}, un système drifter</value>
+  </data>
+  <data name="WormholeClassUnknown" xml:space="preserve">
+    <value>inconnue</value>
+  </data>
+  <data name="SysEffectLabel" xml:space="preserve">
+    <value>Effet</value>
+  </data>
+  <data name="EffectNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="EffectNotRead" xml:space="preserve">
+    <value>Inconnu : réimportez les données statiques dans les Paramètres</value>
+  </data>
+  <data name="EffectPulsar" xml:space="preserve">
+    <value>Pulsar</value>
+  </data>
+  <data name="EffectMagnetar" xml:space="preserve">
+    <value>Magnétar</value>
+  </data>
+  <data name="EffectRedGiant" xml:space="preserve">
+    <value>Géante rouge</value>
+  </data>
+  <data name="EffectBlackHole" xml:space="preserve">
+    <value>Trou noir</value>
+  </data>
+  <data name="EffectCataclysmic" xml:space="preserve">
+    <value>Variable cataclysmique</value>
+  </data>
+  <data name="EffectWolfRayet" xml:space="preserve">
+    <value>Étoile Wolf-Rayet</value>
+  </data>
+  <data name="EffectLine" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="EffectShieldHp" xml:space="preserve">
+    <value>Points de bouclier</value>
+  </data>
+  <data name="EffectArmorHp" xml:space="preserve">
+    <value>Points de blindage</value>
+  </data>
+  <data name="EffectShieldResist" xml:space="preserve">
+    <value>Résistances de bouclier</value>
+  </data>
+  <data name="EffectArmorResist" xml:space="preserve">
+    <value>Résistances de blindage</value>
+  </data>
+  <data name="EffectSignature" xml:space="preserve">
+    <value>Rayon de signature</value>
+  </data>
+  <data name="EffectCapRecharge" xml:space="preserve">
+    <value>Temps de recharge du capaciteur</value>
+  </data>
+  <data name="EffectCapacitor" xml:space="preserve">
+    <value>Capacité du capaciteur</value>
+  </data>
+  <data name="EffectNeut" xml:space="preserve">
+    <value>Puissance des neutraliseurs et nosferatus d'énergie</value>
+  </data>
+  <data name="EffectInertia" xml:space="preserve">
+    <value>Inertie</value>
+  </data>
+  <data name="EffectTargeting" xml:space="preserve">
+    <value>Portée de ciblage</value>
+  </data>
+  <data name="EffectMissileVelocity" xml:space="preserve">
+    <value>Vitesse des missiles</value>
+  </data>
+  <data name="EffectShipVelocity" xml:space="preserve">
+    <value>Vitesse du vaisseau</value>
+  </data>
+  <data name="EffectExplosionVelocity" xml:space="preserve">
+    <value>Vitesse d'explosion des missiles</value>
+  </data>
+  <data name="EffectExplosionRadius" xml:space="preserve">
+    <value>Rayon d'explosion des missiles</value>
+  </data>
+  <data name="EffectWeb" xml:space="preserve">
+    <value>Puissance des générateurs de stase</value>
+  </data>
+  <data name="EffectLocalArmorRep" xml:space="preserve">
+    <value>Quantité de réparation de blindage</value>
+  </data>
+  <data name="EffectLocalShieldRep" xml:space="preserve">
+    <value>Quantité de recharge de bouclier</value>
+  </data>
+  <data name="EffectRemoteShieldRep" xml:space="preserve">
+    <value>Quantité de recharge de bouclier à distance</value>
+  </data>
+  <data name="EffectRemoteArmorRep" xml:space="preserve">
+    <value>Quantité de réparation de blindage à distance</value>
+  </data>
+  <data name="EffectRemoteCap" xml:space="preserve">
+    <value>Quantité de transmission de capaciteur à distance</value>
+  </data>
+  <data name="EffectTracking" xml:space="preserve">
+    <value>Vitesse de poursuite des tourelles</value>
+  </data>
+  <data name="EffectDamage" xml:space="preserve">
+    <value>Dégâts</value>
+  </data>
+  <data name="EffectPainter" xml:space="preserve">
+    <value>Puissance des illuminateurs de cible</value>
+  </data>
+  <data name="EffectHeatDamage" xml:space="preserve">
+    <value>Dégâts de surchauffe aux modules</value>
+  </data>
+  <data name="EffectOverload" xml:space="preserve">
+    <value>Bonus de surchauffe</value>
+  </data>
+  <data name="EffectSmartbombRange" xml:space="preserve">
+    <value>Portée des bombes intelligentes</value>
+  </data>
+  <data name="EffectSmartbombDamage" xml:space="preserve">
+    <value>Dégâts des bombes intelligentes</value>
+  </data>
+  <data name="EffectSmallWeapons" xml:space="preserve">
+    <value>Dégâts des petites armes</value>
+  </data>
+  <data name="TabSignatures" xml:space="preserve">
+    <value>Signatures</value>
+  </data>
+  <data name="SigPaste" xml:space="preserve">
+    <value>Coller le scan</value>
+  </data>
+  <data name="TipSigPaste" xml:space="preserve">
+    <value>Dans la fenêtre du scanner de sondes du jeu, cliquez sur un résultat, faites Ctrl+A puis Ctrl+C, puis ce bouton, ou Ctrl+V ici. Fonctionne quelle que soit la langue du jeu.</value>
+  </data>
+  <data name="SigClear" xml:space="preserve">
+    <value>Retirer disparues et anciennes</value>
+  </data>
+  <data name="SigNone" xml:space="preserve">
+    <value>Aucune signature conservée pour ce système. Copiez la liste de la fenêtre du scanner de sondes du jeu et collez-la ici.</value>
+  </data>
+  <data name="SigSummary" xml:space="preserve">
+    <value>{0} dans la liste au dernier collage, {1} heure EVE</value>
+  </data>
+  <data name="SigPasted" xml:space="preserve">
+    <value>{0} nouvelles, {1} toujours là, {2} disparues</value>
+  </data>
+  <data name="SigNothing" xml:space="preserve">
+    <value>Rien n'a été copié du scanner de sondes : la liste reste inchangée.</value>
+  </data>
+  <data name="SigColId" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="SigColGroup" xml:space="preserve">
+    <value>Groupe</value>
+  </data>
+  <data name="SigColName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SigColState" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="SigColFirst" xml:space="preserve">
+    <value>Vue la première fois</value>
+  </data>
+  <data name="SigColLast" xml:space="preserve">
+    <value>Vue la dernière fois</value>
+  </data>
+  <data name="SigColType" xml:space="preserve">
+    <value>Type de trou de ver</value>
+  </data>
+  <data name="SigColLeads" xml:space="preserve">
+    <value>Mène à</value>
+  </data>
+  <data name="SigNew" xml:space="preserve">
+    <value>Nouvelle</value>
+  </data>
+  <data name="SigListed" xml:space="preserve">
+    <value>Toujours là</value>
+  </data>
+  <data name="SigGone" xml:space="preserve">
+    <value>Disparue depuis {0}</value>
+  </data>
+  <data name="SigOld" xml:space="preserve">
+    <value>D'avant la maintenance</value>
+  </data>
+  <data name="TipSigGone" xml:space="preserve">
+    <value>Elle n'était pas dans le dernier collage. Si seule une partie de la liste a été copiée, elle est peut-être encore là.</value>
+  </data>
+  <data name="TipSigOld" xml:space="preserve">
+    <value>À la maintenance (11:00 heure EVE), chaque signature reçoit un nouvel ID : celle-ci n'est donc plus reconnaissable. Le site lui-même est peut-être encore là.</value>
+  </data>
+  <data name="SkyhookOpen" xml:space="preserve">
+    <value>{0} : ouvert, encore {1} (jusqu'à {2:HH:mm} EVE)</value>
+  </data>
+  <data name="SkyhookSoon" xml:space="preserve">
+    <value>{0} : ouvre dans {1} (de {2:HH:mm} à {3:HH:mm} EVE)</value>
+  </data>
+  <data name="SkyhookPlanetId" xml:space="preserve">
+    <value>Planète {0}</value>
+  </data>
+  <data name="SkyhookMore" xml:space="preserve">
+    <value>{0} de plus</value>
+  </data>
+  <data name="SkyhookSummary" xml:space="preserve">
+    <value>{0} ouverts, {1} ouvrent bientôt. Lu à {2:HH:mm} EVE.</value>
+  </data>
+  <data name="SkyhookStale" xml:space="preserve">
+    <value>La liste des skyhooks ne peut pas être lue pour le moment. Les marques datent d'il y a {0} et ceux ajoutés depuis manquent.</value>
+  </data>
+  <data name="SkyhookUnread" xml:space="preserve">
+    <value>La liste des skyhooks ne peut pas être lue pour le moment, aucun n'est donc marqué.</value>
+  </data>
+  <data name="SysSkyhooksLabel" xml:space="preserve">
+    <value>Skyhooks pillables</value>
   </data>
   <data name="CampaignsTab" xml:space="preserve">
     <value>Campagnes de souveraineté</value>

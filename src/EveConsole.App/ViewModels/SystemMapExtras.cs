@@ -19,7 +19,8 @@ public sealed record SystemMapExtras(
     SystemHostiles?                     Hostiles,
     IReadOnlyList<OwnPilot>             Own,
     IReadOnlyList<EveScoutStorm>?       Storms = null,
-    IReadOnlyList<SovCampaign>?         Campaigns = null);
+    IReadOnlyList<SovCampaign>?         Campaigns = null,
+    IReadOnlyList<RaidableSkyhook>?     Skyhooks = null);
 
 /// <summary>A jump bridge out of the system on its page: where it goes, its gate here, and who
 /// may jump each way, at what zone.</summary>

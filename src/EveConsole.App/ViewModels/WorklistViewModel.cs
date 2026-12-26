@@ -175,7 +175,8 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
         // ⚠️ Not on a haul. There the reason is boilerplate ("Jobs are waiting on this", counts the
         // list below already shows), and four rows of it pushed the stops — the part worth opening
         // a loop for — down the screen. It stays on the row's ⓘ, as it is for every task.
-        if (_item.Kind != WorklistKind.Haul)
+        // Nor on a visit to planets: what to do is listed under each.
+        if (_item.Kind != WorklistKind.Haul && _item.Planets.Count == 0)
             foreach (var line in FamilyRows.Lines(_item.Detail))
                 rows.Add(new WorklistRowVm(this, ++order, ChildKind.Text, line));
 
@@ -208,6 +209,21 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
             foreach (var l in st.DropOff) Line(l, pickUp: false);
             foreach (var l in st.PickUp)  Line(l, pickUp: true);
         }
+
+        // A visit's planets: what to do on each, then what comes off it and what goes to it.
+        foreach (var p in _item.Planets)
+        {
+            rows.Add(new WorklistRowVm(this, ++order, ChildKind.Heading, p.Name));
+            foreach (var line in FamilyRows.Lines(p.WhatToDo))
+                rows.Add(new WorklistRowVm(this, ++order, ChildKind.Text, line));
+            foreach (var (l, takeOff) in p.TakeOff.Select(l => (l, true)).Concat(p.Bring.Select(l => (l, false))))
+                rows.Add(new WorklistRowVm(this, ++order, ChildKind.Line, PrintLabel.Name(l.TypeId, l.TypeName, l.Print), typeId: l.TypeId,
+                                           action: takeOff ? WorklistText.HaulStopPickUp : WorklistText.HaulStopDropOff,
+                                           qty: l.Quantity.ToString("N0"), other: l.Place, volume: l.VolumeText, value: l.ValueText));
+        }
+
+        if (_item.Planets.Count > 0 && _item.Note.Length > 0)
+            rows.Add(new WorklistRowVm(this, ++order, ChildKind.Text, _item.Note));
 
         // A trip's manifest, first: what to load is what the trip is. A loop's cargo is already
         // listed where it is handled, at its stops. The heading carries the trip's Hauled tick.
@@ -569,7 +585,7 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
 
     /// <summary>⚠️ Not for a loop: its stops list the same cargo where it is actually handled,
     /// and a manifest beside them would be the whole load stated twice.</summary>
-    public bool HasLines => _item.Lines.Count > 0 && !IsLoop && !IsChild;
+    public bool HasLines => _item.Lines.Count > 0 && !IsLoop && _item.Planets.Count == 0 && !IsChild;
 
     /// <summary>An in-system loop: one errand of several stops rather than one trip.</summary>
     public bool IsLoop => _item.Stops.Count > 0;

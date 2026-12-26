@@ -154,6 +154,24 @@
   <data name="ErrorWithMessage" xml:space="preserve">
     <value>Ошибка: {0}</value>
   </data>
+  <data name="SalesTaxPct" xml:space="preserve">
+    <value>Налог с продаж %</value>
+  </data>
+  <data name="BrokerFeePct" xml:space="preserve">
+    <value>Гонорар брокера %</value>
+  </data>
+  <data name="TipSalesTaxPct" xml:space="preserve">
+    <value>Вычитается из всей прибыли здесь: его платит любая продажа на рынке. Если поле пустое, берётся ставка, которую вы обычно платите по данным кошелька, или 7,5, если данных нет.</value>
+  </data>
+  <data name="TipBrokerFeePct" xml:space="preserve">
+    <value>Вычитается из прибыли, когда вы выставляете ордер на продажу; при продаже по ордеру на покупку не платится. Сооружения игроков устанавливают свой. Если поле пустое, берётся ставка, которую вы обычно платите по данным кошелька, или 3, если данных нет.</value>
+  </data>
+  <data name="ErrSalesTaxPct" xml:space="preserve">
+    <value>Введите налог с продаж от 0 до 100 процентов (или оставьте пустым, чтобы взять ставку из кошелька).</value>
+  </data>
+  <data name="ErrBrokerFeePct" xml:space="preserve">
+    <value>Введите гонорар брокера от 0 до 100 процентов (или оставьте пустым, чтобы взять ставку из кошелька).</value>
+  </data>
   <data name="PriceTypeBuy" xml:space="preserve">
     <value>Покупка</value>
   </data>
@@ -192,6 +210,9 @@
   </data>
   <data name="AlarmActionDialog" xml:space="preserve">
     <value>Окно</value>
+  </data>
+  <data name="AlarmActionSend" xml:space="preserve">
+    <value>Отправить в Slack, Discord или ntfy</value>
   </data>
   <data name="PagerNoResults" xml:space="preserve">
     <value>Нет результатов</value>

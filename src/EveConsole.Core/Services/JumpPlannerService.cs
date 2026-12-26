@@ -6,13 +6,15 @@ using EveConsole.Localization;
 namespace EveConsole.Services;
 
 /// <summary>A hull that can light a jump drive, with what the drive costs to use.</summary>
+/// <param name="FatigueShare">How much of a jump's distance counts towards its pilot's fatigue.</param>
 public sealed record JumpShip(
     int    TypeId,
     string Name,
     double BaseRangeLy,
     double FuelPerLy,
     int    FuelTypeId,
-    string FuelTypeName)
+    string FuelTypeName,
+    double FatigueShare = 1)
 {
     /// <summary>The hull and its isotope as the interface names them; Name and FuelTypeName stay
     /// English.</summary>
@@ -20,6 +22,20 @@ public sealed record JumpShip(
     public string FuelLabel => SdeNames.Type(FuelTypeId, FuelTypeName);
 
     public override string ToString() => Label;
+}
+
+/// <summary>One of the user's characters as a jump route starts from them: their fatigue as the game last told it, and the two skills.</summary>
+/// <param name="FatigueEnds">When it will have run down, or null when they have none or it isn't known.</param>
+/// <param name="ReadyAt">When their drive can be used again after the last jump.</param>
+/// <param name="ReadAt">When this was read, or null when it never was.</param>
+/// <param name="JumpDriveCalibration">The skill's level, 0 when it isn't trained, or null when their skills aren't known.</param>
+public sealed record JumpPilot(
+    long Id, string Name, DateTimeOffset? FatigueEnds, DateTimeOffset? ReadyAt, DateTimeOffset? ReadAt,
+    int? JumpDriveCalibration, int? JumpFuelConservation)
+{
+    public JumpState StateAt(DateTimeOffset now) => new(Left(FatigueEnds, now), Left(ReadyAt, now));
+
+    private static TimeSpan Left(DateTimeOffset? until, DateTimeOffset now) => until > now ? until.Value - now : TimeSpan.Zero;
 }
 
 /// <summary>
@@ -125,6 +141,9 @@ public sealed class JumpPlannerService
     private const int AttrJumpRange    = 867;   // base range, light years
     private const int AttrFuelPerLy    = 868;   // isotopes consumed per light year
     private const int AttrFuelTypeId   = 866;   // which isotope
+    private const int AttrFatigueShare = 1971;  // the share of a jump that counts as fatigue; absent where all of it does
+
+    private const int JumpDriveCalibrationId = 21611, JumpFuelConservationId = 21610;
 
     private sealed record Node(int Id, string Name, string Region, int RegionId, double Security, double X, double Y, double Z);
 
@@ -171,6 +190,7 @@ public sealed class JumpPlannerService
             where a.AttributeId == AttrJumpRange
                || a.AttributeId == AttrFuelPerLy
                || a.AttributeId == AttrFuelTypeId
+               || a.AttributeId == AttrFatigueShare
             select new { a.TypeId, a.AttributeId, a.Value }).ToListAsync(ct);
 
         var byType = attrs.GroupBy(a => a.TypeId)
@@ -200,10 +220,35 @@ public sealed class JumpPlannerService
             var fuelType  = (int)a.GetValueOrDefault(AttrFuelTypeId);
 
             result.Add(new JumpShip(s.TypeId, s.Name, range, fuelPerLy, fuelType,
-                fuelNames.GetValueOrDefault(fuelType, MapText.FuelIsotopes)));
+                fuelNames.GetValueOrDefault(fuelType, MapText.FuelIsotopes), a.GetValueOrDefault(AttrFatigueShare, 1)));
         }
 
         return result.OrderByDescending(s => s.BaseRangeLy).ThenBy(s => s.Name).ToList();
+    }
+
+    /// <summary>
+    /// The user's characters, by name, with their fatigue and jump skills as last read.
+    ///
+    /// <para>⚠️ ESI's two dates are not what they are called: "last_update_date" is when the last jump was made, and "last_jump_date" is
+    /// when its cooldown ends. The gap between them is that jump's cooldown to the second.</para>
+    /// </summary>
+    public async Task<List<JumpPilot>> PilotsAsync(CancellationToken ct = default)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var rows = await (from c in db.Characters.AsNoTracking()
+                          join f in db.EsiCharacterFatigues.AsNoTracking() on c.Id equals f.CharacterId into fs
+                          from f in fs.DefaultIfEmpty()
+                          orderby c.Name
+                          select new { c.Id, c.Name, Fatigue = f, HasSkills = db.EsiSkills.Any(s => s.CharacterId == c.Id) })
+                         .ToListAsync(ct).ConfigureAwait(false);
+        var skills = await SkillLevels.LoadAsync(db, rows.Select(r => r.Id).ToList(), [JumpDriveCalibrationId, JumpFuelConservationId], ct)
+                                      .ConfigureAwait(false);
+        return [.. rows.Select(r =>
+        {
+            int? Level(int skill) => r.HasSkills ? skills.GetValueOrDefault(r.Id)?.GetValueOrDefault(skill) ?? 0 : null;
+            return new JumpPilot(r.Id, r.Name, r.Fatigue?.JumpFatigueExpireDate, r.Fatigue?.LastJumpDate, r.Fatigue?.UpdatedAt,
+                                 Level(JumpDriveCalibrationId), Level(JumpFuelConservationId));
+        })];
     }
 
     /// <summary>
@@ -651,11 +696,11 @@ public sealed class JumpPlannerService
     /// Other systems that could stand in for a midpoint — reachable from the leg before it and
     /// from the leg after, so swapping one in leaves the rest of the route intact. This is what
     /// backs picking an alternative jump point by hand, and what a midpoint dragged on the map
-    /// is snapped to.
+    /// is snapped to. Never one in <paramref name="avoid"/>.
     /// </summary>
     public async Task<List<JumpAlternative>> AlternativesAsync(
         int previousSystemId, int nextSystemId, double maxRangeLy,
-        JumpMidpoints restriction = JumpMidpoints.Any, CancellationToken ct = default)
+        JumpMidpoints restriction = JumpMidpoints.Any, IReadOnlyCollection<int>? avoid = null, CancellationToken ct = default)
     {
         var nodes    = await SystemsAsync(ct);
         var allowed  = await MidpointSetAsync(restriction, ct);
@@ -668,7 +713,7 @@ public sealed class JumpPlannerService
         var result = new List<JumpAlternative>();
         foreach (var n in nodes)
         {
-            if (n.Id == prev.Id || n.Id == next.Id) continue;
+            if (n.Id == prev.Id || n.Id == next.Id || avoid?.Contains(n.Id) == true) continue;
             if (allowed is not null && !allowed.Contains(n.Id)) continue;
 
             var inLy = DistanceLy(prev, n);
@@ -735,10 +780,13 @@ public sealed class JumpPlannerService
     /// expanded rather than building the whole graph up front: at four thousand systems a
     /// complete adjacency matrix is sixteen million distance calculations for a route that
     /// usually touches a handful.</para>
+    ///
+    /// <para>Nothing in <paramref name="avoid"/> is stopped in on the way; the two ends are the user's own choice.</para>
     /// </summary>
     public async Task<JumpRoute> PlanAsync(
         int fromSystemId, int toSystemId, JumpShip ship, int jdcLevel, int jfcLevel,
         JumpMidpoints midpoints = JumpMidpoints.Any,
+        IReadOnlyCollection<int>? avoid = null,
         CancellationToken ct = default)
     {
         var range   = MaxRange(ship.BaseRangeLy, jdcLevel);
@@ -752,6 +800,8 @@ public sealed class JumpPlannerService
             return Empty(range, ship, MapText.RouteDestinationHighSec);
         if (fromSystemId == toSystemId)
             return Empty(range, ship, MapText.RouteSameSystem);
+
+        var avoided = (avoid ?? []).Where(id => id != goal.Id && id != start.Id).ToHashSet();
 
         // Distance travelled so far, and where each system was reached from.
         var bestJumps   = new Dictionary<int, int> { [start.Id] = 0 };
@@ -771,7 +821,7 @@ public sealed class JumpPlannerService
 
                 foreach (var candidate in nodes)
                 {
-                    if (candidate.Id == node.Id) continue;
+                    if (candidate.Id == node.Id || avoided.Contains(candidate.Id)) continue;
 
                     // Restrictions apply to stopping places, not to the destination: a route
                     // may end anywhere even when its midpoints must have a station.
@@ -805,6 +855,11 @@ public sealed class JumpPlannerService
             if (bestJumps.ContainsKey(goal.Id)) break;
             frontier = next;
         }
+
+        // Kept from going by the avoid list alone is worth knowing: a shorter list, not a better hull, is the way out.
+        if (!cameFrom.ContainsKey(goal.Id) && avoided.Count > 0
+            && await PlanAsync(fromSystemId, toSystemId, ship, jdcLevel, jfcLevel, midpoints, null, ct) is { Ok: true })
+            return Empty(range, ship, string.Format(MapText.RouteNoneAvoided, range));
 
         if (!cameFrom.ContainsKey(goal.Id))
             return Empty(range, ship, midpoints switch

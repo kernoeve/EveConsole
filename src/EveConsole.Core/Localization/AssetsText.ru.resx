@@ -97,6 +97,48 @@
   <data name="TheFiltersBelowSearchNote" xml:space="preserve">
     <value>Фильтры ниже ищут в пределах этого охвата.</value>
   </data>
+  <data name="SavedFilterLabel" xml:space="preserve">
+    <value>Сохранённый фильтр</value>
+  </data>
+  <data name="SavedFilterNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="SavedFilterUpdate" xml:space="preserve">
+    <value>Сохранить изменения</value>
+  </data>
+  <data name="SavedFilterMenu" xml:space="preserve">
+    <value>Сохранить фильтр…</value>
+  </data>
+  <data name="SavedFilterNameHint" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="SavedFilterSaveNew" xml:space="preserve">
+    <value>Сохранить как новый</value>
+  </data>
+  <data name="SavedFilterRename" xml:space="preserve">
+    <value>Переименовать</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="TitleDeleteSavedFilter" xml:space="preserve">
+    <value>Удаление сохранённого фильтра</value>
+  </data>
+  <data name="ConfirmDeleteSavedFilter" xml:space="preserve">
+    <value>Удалить сохранённый фильтр «{0}»?</value>
+  </data>
+  <data name="SavedFilterLeftOut" xml:space="preserve">
+    <value>Пропущено, так как в «Имуществе» этого больше нет: {0}</value>
+  </data>
+  <data name="SavedFilterNothing" xml:space="preserve">
+    <value>Сохранять нечего: ни у одного фильтра нет значения.</value>
+  </data>
+  <data name="SavedFilterNoName" xml:space="preserve">
+    <value>Сначала введите название.</value>
+  </data>
+  <data name="SavedFilterNameTaken" xml:space="preserve">
+    <value>Фильтр с названием «{0}» уже есть.</value>
+  </data>
   <data name="Apply" xml:space="preserve">
     <value>Применить</value>
   </data>
@@ -612,6 +654,27 @@
   </data>
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
     <value>Выход одной партии при {0} — лучшем показателе, с которым можно переработать этот предмет: Tatara с модификаторами в нуль-секе, с нужными навыками и имплантатами. Для руды, льда и руды со спутников максимум — 90,6%; сжатый газ распаковывается на 95%; всё остальное — металлолом, где потолок 55%, как бы хорошо ни было сооружение. Ваша собственная переработка даст меньше.</value>
+  </data>
+  <data name="ReprocessOneBatchAtNote" xml:space="preserve">
+    <value>Переработайте одну партию этих предметов — и этот предмет окажется среди полученного. Количества указаны для выхода, заданного в разделе «Настройки → Промышленность»: {0}.</value>
+  </data>
+  <data name="WhatOneBatchReturnsAt" xml:space="preserve">
+    <value>Выход одной партии при {0} — показателе из раздела «Настройки → Промышленность»: {1}.</value>
+  </data>
+  <data name="YieldsInUse" xml:space="preserve">
+    <value>Стоимость переработки: {0} («Настройки → Промышленность»)</value>
+  </data>
+  <data name="YieldsMax" xml:space="preserve">
+    <value>максимальный выход</value>
+  </data>
+  <data name="YieldsFixed" xml:space="preserve">
+    <value>ваши фиксированные проценты</value>
+  </data>
+  <data name="YieldsCharacter" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="YieldNpcStation" xml:space="preserve">
+    <value>NPC-станция, базовый выход {0}</value>
   </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>Просмотр предметов</value>
@@ -1129,6 +1192,21 @@ Warrior II 5
   </data>
   <data name="AssetColQuantity" xml:space="preserve">
     <value>Количество</value>
+  </data>
+  <data name="AssetColMe" xml:space="preserve">
+    <value>ME</value>
+  </data>
+  <data name="AssetColTe" xml:space="preserve">
+    <value>TE</value>
+  </data>
+  <data name="AssetColRuns" xml:space="preserve">
+    <value>Прогоны</value>
+  </data>
+  <data name="AssetRunsOriginal" xml:space="preserve">
+    <value>Оригинал</value>
+  </data>
+  <data name="TipAssetBlueprintColumns" xml:space="preserve">
+    <value>Заполняется для чертежей. Пусто, если данные неизвестны: у нового чертежа они появятся при следующем чтении списка чертежей из ESI, а для чертежей корпорации нужен персонаж с ролью директора.</value>
   </data>
   <data name="AssetColOwnerType" xml:space="preserve">
     <value>Тип владельца</value>

@@ -4,7 +4,7 @@ using EveConsole.Services.Pi;
 namespace EveConsole.Services.Worklist;
 
 /// <summary>
-/// Planetary Industry work: extractors to restart, output to take off, input to bring, colonies to
+/// Planetary Industry work: the systems to visit now and what to do on each planet there, colonies to
 /// set up, and command centers to upgrade.
 ///
 /// <para>Only characters that do PI (<see cref="PiCharacters"/>): <see cref="PiService"/> returns
@@ -17,7 +17,7 @@ namespace EveConsole.Services.Worklist;
 /// <para>The rules themselves are <see cref="PiTaskPlanner"/>, a pure function of the colonies, so
 /// tools/PiEngineCheck can run them on constructed data.</para>
 /// </summary>
-public class PiGenerator(PiService pi) : IWorklistGenerator
+public class PiGenerator(PiVisitService visits) : IWorklistGenerator
 {
     public const string SourceId = "planetary_industry";
 
@@ -26,168 +26,42 @@ public class PiGenerator(PiService pi) : IWorklistGenerator
 
     public async Task<List<WorklistItem>> GenerateAsync(CancellationToken ct = default)
     {
-        var now        = AppClock.UtcNow;
-        var colonies   = await pi.ColoniesAsync(now, ct).ConfigureAwait(false);
-        var characters = await pi.CharactersAsync(ct).ConfigureAwait(false);
-        if (colonies.Count == 0 && characters.Count == 0) return [];
+        var due        = await visits.DueAsync(ct).ConfigureAwait(false);
+        var characters = await visits.Pi.CharactersAsync(ct).ConfigureAwait(false);
+        if (due.Visits.Count == 0 && characters.Count == 0) return [];
 
-        var sd    = await pi.StaticDataAsync(ct).ConfigureAwait(false);
-        var names = await pi.TypeNamesAsync(
-            colonies.SelectMany(c => c.Forecast.Flows.Select(f => f.TypeId)), ct).ConfigureAwait(false);
+        var names = await visits.Pi.TypeNamesAsync(
+            due.Visits.SelectMany(v => v.Planets).SelectMany(p => p.TakeOff.Keys.Concat(p.Bring.Items.Select(i => i.TypeId))), ct).ConfigureAwait(false);
 
-        return PiTaskPlanner.Plan(colonies, characters, pi.Settings.Thresholds, sd, names);
+        return PiTaskPlanner.Plan(due, characters, names);
     }
 }
 
 /// <summary>
-/// Which colonies get which tasks. Pure: the colonies, forecast to now, in; tasks out.
+/// The tasks for what <see cref="PiVisitPlanner"/> says is due: one for each character and system,
+/// with a line for each planet there. Pure, so tools/PiEngineCheck runs it on constructed data.
 ///
 /// <para><b>Priorities</b>, against <see cref="WorklistPriority"/>:</para>
 /// <list type="bullet">
-/// <item>A stopped extractor or a factory planet out of input is <see cref="WorklistPriority.Missing"/>:
-/// something that should be running is not, and every hour of it is output that never exists. The
-/// extractor stopping soon keeps the same priority and says <see cref="WorklistReadiness.Waiting"/>
-/// instead — the readiness column is what tells "not yet" apart, as it does for a job.</item>
-/// <item>Taking output off before storage fills is <see cref="WorklistPriority.HaulUnblocking"/>: a
-/// full store stops whatever feeds it and throws away each cycle's output, which is exactly a haul
-/// that something else is waiting on. Bringing input is <see cref="WorklistPriority.Missing"/> —
-/// the factory is about to lack something it is declared to have.</item>
-/// <item>Setting up a colony, upgrading a command center and opening a colony to refresh its data
-/// are <see cref="WorklistPriority.Housekeeping"/>: real, worth doing, and costing nothing by
-/// waiting a day.</item>
+/// <item>A visit with a stopped extractor or a factory planet out of input is <see cref="WorklistPriority.Missing"/>:
+/// something that should be running is not, and every hour of it is output that never exists. One
+/// only to restart extractors that have not stopped yet keeps the same priority and says
+/// <see cref="WorklistReadiness.Waiting"/> instead.</item>
+/// <item>A visit only to take output off is <see cref="WorklistPriority.HaulUnblocking"/>: a full
+/// store throws away each cycle's output, which is exactly a haul that something is waiting on.</item>
+/// <item>Setting up a colony and upgrading a command center are <see cref="WorklistPriority.Housekeeping"/>:
+/// real, worth doing, and costing nothing by waiting a day.</item>
 /// </list>
 ///
-/// <para><b>Keys</b> name the character and the planet (or system, for a grouped haul) and the kind
-/// of task — never a quantity or a time, so a task keeps its age and its snooze as the estimates
-/// move.</para>
+/// <para><b>Keys</b> name the character and the system (or planet) and the kind of task — never a
+/// quantity or a time, so a task keeps its age and its snooze as the estimates move. A visit was
+/// three kinds of task once; it takes over what was snoozed of them (<see cref="WorklistItem.FormerKeys"/>).</para>
 /// </summary>
 public static class PiTaskPlanner
 {
-    public static List<WorklistItem> Plan(
-        IReadOnlyList<PiColonyStatus>    colonies,
-        IReadOnlyList<PiCharacterStatus> characters,
-        PiThresholds                     t,
-        PiStaticData                     sd,
-        IReadOnlyDictionary<int, string> typeNames)
+    public static List<WorklistItem> Plan(PiDueWork due, IReadOnlyList<PiCharacterStatus> characters, IReadOnlyDictionary<int, string> typeNames)
     {
-        var items = new List<WorklistItem>();
-        // Colonies that already have a task: doing any of them means opening the colony in game,
-        // which refreshes its data, so a separate "open it" task would be the same visit twice.
-        var tasked = new HashSet<(long, int)>();
-
-        var judged = colonies
-            .Select(c => (Colony: c, A: PiColonyAttention.For(c.Forecast, t)))
-            .OrderBy(x => x.Colony.CharacterName, StringComparer.CurrentCultureIgnoreCase)
-            .ThenBy(x => x.Colony.PlanetId)
-            .ToList();
-
-        // ── Restart extractors ──────────────────────────────────────────────────────
-        foreach (var (c, a) in judged)
-        {
-            if (!a.ExtractorsStopped && !a.ExtractorsStopping) continue;
-            var stop   = a.ExtractorsStopAt!.Value;
-            var planet = PiNames.Planet(c);
-            items.Add(Base(c, "extractors") with
-            {
-                Kind      = WorklistKind.Pi,
-                Title     = string.Format(WorklistText.PiRestartTitle, planet),
-                Detail    = a.ExtractorsStopped
-                    ? string.Format(WorklistText.PiRestartStoppedDetail, PiFormat.Duration(a.Now - stop), PiFormat.When(stop))
-                    : string.Format(WorklistText.PiRestartStoppingDetail, PiFormat.Duration(stop - a.Now), PiFormat.When(stop)),
-                Readiness = a.ExtractorsStopped ? WorklistReadiness.Ready : WorklistReadiness.Waiting,
-                BlockedBy = a.ExtractorsStopped ? "" : string.Format(WorklistText.PiRestartWaiting, PiFormat.Duration(stop - a.Now)),
-                Priority  = WorklistPriority.Missing,
-            });
-            tasked.Add((c.CharacterId, c.PlanetId));
-        }
-
-        // ── Take output off — one stop per character and system ─────────────────────
-        var hauls = judged
-            .Select(x => (x.Colony, x.A, OnHand: PiHauls.OutputOnHand(x.Colony.Forecast)))
-            .Where(x => x.OnHand.Count > 0
-                     && (x.A.StorageFull || x.A.StorageFilling || PiHauls.WorthCollecting(x.Colony.Forecast, sd)))
-            .GroupBy(x => (x.Colony.CharacterId, x.Colony.SolarSystemId));
-
-        foreach (var stop in hauls)
-        {
-            var list  = stop.OrderBy(x => x.Colony.PlanetId).ToList();
-            var first = list[0].Colony;
-            var system = PiNames.System(first.SolarSystemId, first.SystemName);
-            var single = list.Count == 1;
-
-            var reasons = list.Select(x =>
-            {
-                var planet = PiNames.Planet(x.Colony);
-                return x.A.StorageFull
-                    ? string.Format(WorklistText.PiHaulOutFull, planet)
-                    : x.A.StorageFilling
-                        ? string.Format(WorklistText.PiHaulOutFilling, planet, PiFormat.Duration(x.A.StorageFullAt!.Value - x.A.Now))
-                        : string.Format(WorklistText.PiHaulOutCollect, planet);
-            });
-
-            var lines = list.SelectMany(x => x.OnHand)
-                .GroupBy(kv => kv.Key)
-                .Select(g => new WorklistLine(g.Key, PiNames.Type(g.Key, typeNames.GetValueOrDefault(g.Key)), g.Sum(kv => kv.Value)))
-                .OrderBy(l => l.TypeName, StringComparer.CurrentCultureIgnoreCase)
-                .ToList();
-
-            items.Add(new WorklistItem
-            {
-                Key           = $"pi:haul_out:{first.CharacterId}:{first.SolarSystemId}",
-                Source        = PiGenerator.SourceId,
-                Kind          = WorklistKind.Pi,
-                Title         = single
-                    ? string.Format(WorklistText.PiHaulOutTitle, PiNames.Planet(first))
-                    : Plurals.Format(WorklistText.ResourceManager, nameof(WorklistText.PiHaulOutSystemOther), list.Count, system),
-                Detail        = string.Join(CommonText.ListSeparator, reasons),
-                Readiness     = WorklistReadiness.Ready,
-                CharacterId   = first.CharacterId,
-                CharacterName = first.CharacterName,
-                // Where the stop is: the planet itself, or the system for several.
-                LocationId    = single ? first.PlanetId : first.SolarSystemId,
-                LocationName  = single ? PiNames.Planet(first) : system,
-                Lines         = lines,
-                TypeId        = lines.Count > 0 ? lines[0].TypeId : 0,
-                TypeName      = lines.Count > 0 ? lines[0].TypeName : "",
-                Priority      = WorklistPriority.HaulUnblocking,
-                DataAsOf      = list.Min(x => x.Colony.Forecast.SnapshotAt),
-            });
-            foreach (var x in list) tasked.Add((x.Colony.CharacterId, x.Colony.PlanetId));
-        }
-
-        // ── Bring input — factory planets ───────────────────────────────────────────
-        foreach (var (c, a) in judged)
-        {
-            if (c.Forecast.Kind != PiColonyKind.Factory || (!a.InputsOut && !a.InputsLow)) continue;
-            var bring = PiHauls.InputToBring(c.Forecast, t.InputDays);
-            if (bring.Count == 0) continue;
-
-            var planet = PiNames.Planet(c);
-            var when   = PiFormat.Duration(a.InputsRunOutAt!.Value - a.Now);
-            var lines  = bring
-                .Select(b => new WorklistLine(b.TypeId, PiNames.Type(b.TypeId, typeNames.GetValueOrDefault(b.TypeId)), b.Quantity))
-                .OrderBy(l => l.TypeName, StringComparer.CurrentCultureIgnoreCase)
-                .ToList();
-
-            items.Add(Base(c, "haul_in") with
-            {
-                Kind            = WorklistKind.Pi,
-                Title           = string.Format(WorklistText.PiHaulInTitle, planet),
-                Detail          = a.InputsOut
-                    ? Plurals.Format(WorklistText.ResourceManager, nameof(WorklistText.PiHaulInOutDetailOther), t.InputDays, when)
-                    : Plurals.Format(WorklistText.ResourceManager, nameof(WorklistText.PiHaulInLowDetailOther), t.InputDays, when),
-                // Brought from wherever the hauler keeps it, to the planet.
-                LocationId      = 0,
-                LocationName    = "",
-                DestinationId   = c.PlanetId,
-                DestinationName = planet,
-                Lines           = lines,
-                TypeId          = lines[0].TypeId,
-                TypeName        = lines[0].TypeName,
-                Priority        = WorklistPriority.Missing,
-            });
-            tasked.Add((c.CharacterId, c.PlanetId));
-        }
+        var items = due.Visits.Select(v => Visit(v, due, typeNames)).ToList();
 
         // ── Set up a colony, upgrade a command center — from the colony list ───────
         foreach (var ch in characters.OrderBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase))
@@ -226,30 +100,125 @@ public static class PiTaskPlanner
                     Priority      = WorklistPriority.Housekeeping,
                     IconUrl       = PlanetTypeIds.GetValueOrDefault(slot.PlanetType.ToLowerInvariant()) is int pt and > 0 ? WorklistIcons.Type(pt) : null,
                 });
-                tasked.Add((ch.CharacterId, slot.PlanetId));
             }
         }
 
         return items;
     }
 
-    /// <summary>A task about one colony, at the planet.</summary>
-    private static WorklistItem Base(PiColonyStatus c, string kind) => new()
+    private static WorklistItem Visit(PiSystemVisit v, PiDueWork due, IReadOnlyDictionary<int, string> typeNames)
     {
-        Key           = $"pi:{kind}:{c.CharacterId}:{c.PlanetId}",
-        Source        = PiGenerator.SourceId,
-        Kind          = WorklistKind.Pi,
-        Title         = "",
-        Readiness     = WorklistReadiness.Ready,
-        CharacterId   = c.CharacterId,
-        CharacterName = c.CharacterName,
-        LocationId    = c.PlanetId,
-        LocationName  = PiNames.Planet(c),
-        DataAsOf      = c.Forecast.SnapshotAt,
-        // The planet: its own SDE type, so a restart shows the barren rock or the gas giant it is
-        // about. A task carrying an item (an input to bring) shows that instead.
-        IconUrl       = c.PlanetTypeId > 0 ? WorklistIcons.Type(c.PlanetTypeId) : null,
+        string Name(int typeId) => PiNames.Type(typeId, typeNames.GetValueOrDefault(typeId));
+        List<WorklistLine> Lines(IEnumerable<(int TypeId, long Units)> goods, Func<int, string> place) => goods
+            .Select(g => new WorklistLine(g.TypeId, Name(g.TypeId), g.Units) { Place = place(g.TypeId) })
+            .OrderBy(l => l.TypeName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        var planets = v.Planets.Select(p => new WorklistPlanet(p.Colony.PlanetId, PiNames.Planet(p.Colony), WhatToDo(p),
+                Lines(p.TakeOff.Select(kv => (kv.Key, kv.Value)), _ => ""),
+                Lines(p.Bring.Items.Select(i => (i.TypeId, i.Quantity)), t => Have(t, due))))
+            .ToList();
+        var all = planets.SelectMany(p => p.TakeOff.Concat(p.Bring))
+            .GroupBy(l => l.TypeId)
+            .Select(g => new WorklistLine(g.Key, g.First().TypeName, g.Sum(l => l.Quantity)))
+            .OrderBy(l => l.TypeName, StringComparer.CurrentCultureIgnoreCase)
+            .ToList();
+
+        var first   = v.Planets[0];
+        var system  = PiNames.System(v.SolarSystemId, v.SystemName);
+        var single  = v.Planets.Count == 1;
+        // Nothing to do yet but wait for the extractors: everything else can be done now.
+        var waiting = v.Reason == PiVisitReason.ExtractorsStopping;
+        var stops   = v.Planets.Where(p => p.Attention.ExtractorsStopping).Min(p => p.Attention.ExtractorsStopAt - p.Attention.Now);
+
+        return new WorklistItem
+        {
+            Key           = $"pi:visit:{v.CharacterId}:{v.SolarSystemId}",
+            FormerKeys    = FormerKeys(v),
+            Source        = PiGenerator.SourceId,
+            Kind          = WorklistKind.Pi,
+            Title         = Plurals.Format(WorklistText.ResourceManager, nameof(WorklistText.PiVisitTitleOther), v.Planets.Count,
+                                           single ? PiNames.Planet(first.Colony) : system, ReasonText(v.Reason)),
+            Detail        = string.Join(" ", planets.Select(p => $"{p.Name}: {p.WhatToDo}")),
+            Readiness     = waiting ? WorklistReadiness.Waiting : WorklistReadiness.Ready,
+            BlockedBy     = waiting ? string.Format(WorklistText.PiRestartWaiting, PiFormat.Duration(stops ?? TimeSpan.Zero)) : "",
+            CharacterId   = v.CharacterId,
+            CharacterName = v.CharacterName,
+            // Where the stop is: the planet itself, or the system for several.
+            LocationId    = single ? first.Colony.PlanetId : v.SolarSystemId,
+            LocationName  = single ? PiNames.Planet(first.Colony) : system,
+            Planets       = planets,
+            Lines         = all,
+            TypeId        = all.Count > 0 ? all[0].TypeId : 0,
+            TypeName      = all.Count > 0 ? all[0].TypeName : "",
+            Priority      = v.Reason is PiVisitReason.StorageFull or PiVisitReason.StorageFilling
+                                ? WorklistPriority.HaulUnblocking : WorklistPriority.Missing,
+            DataAsOf      = v.Planets.Min(p => p.Colony.Forecast.SnapshotAt),
+            // With nothing to carry, the planet it is about: its own SDE type, the barren rock or the gas giant.
+            IconUrl       = all.Count == 0 && first.Colony.PlanetTypeId > 0 ? WorklistIcons.Type(first.Colony.PlanetTypeId) : null,
+        };
+    }
+
+    private static string ReasonText(PiVisitReason reason) => reason switch
+    {
+        PiVisitReason.ExtractorsStopped  => WorklistText.PiReasonExtractorsStopped,
+        PiVisitReason.InputsOut          => WorklistText.PiReasonInputsOut,
+        PiVisitReason.StorageFull        => WorklistText.PiReasonStorageFull,
+        PiVisitReason.InputsLow          => WorklistText.PiReasonInputsLow,
+        PiVisitReason.StorageFilling     => WorklistText.PiReasonStorageFilling,
+        _                                => WorklistText.PiReasonExtractorsStopping,
     };
+
+    /// <summary>One planet's work in sentences: what, and why now.</summary>
+    private static string WhatToDo(PiColonyVisit p)
+    {
+        var a   = p.Attention;
+        var say = new List<string>();
+        if (p.Restart && a.ExtractorsStopAt is { } stop)
+            say.Add(stop <= a.Now
+                ? string.Format(WorklistText.PiVisitRestartStopped, PiFormat.Duration(a.Now - stop), PiFormat.When(stop))
+                : string.Format(WorklistText.PiVisitRestartStopping, PiFormat.Duration(stop - a.Now), PiFormat.When(stop)));
+        if (p.TakeOff.Count > 0)
+            say.Add(a.StorageFull    ? WorklistText.PiVisitTakeOffFull
+                  : a.StorageFilling ? string.Format(WorklistText.PiVisitTakeOffFilling, PiFormat.Duration(a.StorageFullAt!.Value - a.Now))
+                  :                    WorklistText.PiVisitTakeOffCollect);
+        if ((p.Bring.Items.Count > 0 || p.Bring.NoRoom) && a.InputsRunOutAt is { } empty)
+        {
+            say.Add(string.Format(a.InputsOut ? WorklistText.PiVisitBringOut : WorklistText.PiVisitBringLow, PiFormat.Duration(empty - a.Now)));
+            say.Add(p.Bring.NoRoom  ? WorklistText.PiVisitNoRoom
+                  : p.Bring.Limited ? string.Format(WorklistText.PiVisitBringLimited, p.Bring.Covers.ToString("0.#"), p.Bring.Days.ToString("0.#"))
+                  :                   Plurals.Format(WorklistText.ResourceManager, nameof(WorklistText.PiVisitBringLastsOther), (long)p.Bring.Days));
+        }
+        return string.Join(" ", say);
+    }
+
+    /// <summary>What there is of an input already, and where: the place with the most, what is in
+    /// other places, and what waits on the player's colonies.</summary>
+    private static string Have(int typeId, PiDueWork due)
+    {
+        var parts = new List<string>();
+        var piles = due.Stock.Where(s => s.TypeId == typeId).ToList();
+        if (piles.Count > 0)
+        {
+            var most = piles[0];
+            var rest = piles.Skip(1).Sum(p => p.Units);
+            parts.Add(rest > 0 ? string.Format(WorklistText.PiVisitHaveMore, most.Units, most.Place, rest)
+                               : string.Format(WorklistText.PiVisitHave, most.Units, most.Place));
+        }
+        if (due.Supply.FirstOrDefault(s => s.TypeId == typeId) is { OnColonies: > 0 } supply)
+            parts.Add(string.Format(WorklistText.PiVisitOnColonies, supply.OnColonies));
+        return parts.Count > 0 ? string.Join(CommonText.ListSeparator, parts) : WorklistText.PiVisitNoneOwned;
+    }
+
+    /// <summary>The tasks this one replaced, for whatever of them would be due now.</summary>
+    private static List<string> FormerKeys(PiSystemVisit v)
+    {
+        var keys = v.Planets.Where(p => p.Restart).Select(p => $"pi:extractors:{v.CharacterId}:{p.Colony.PlanetId}")
+            .Concat(v.Planets.Where(p => p.Bring.Items.Count > 0).Select(p => $"pi:haul_in:{v.CharacterId}:{p.Colony.PlanetId}"))
+            .ToList();
+        if (v.Planets.Any(p => p.TakeOff.Count > 0)) keys.Add($"pi:haul_out:{v.CharacterId}:{v.SolarSystemId}");
+        return keys;
+    }
 
     /// <summary>
     /// The planet types by ESI's word for them, for a colony slot, which knows only the word. The

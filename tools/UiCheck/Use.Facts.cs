@@ -46,6 +46,8 @@ static partial class Use
         ["worklist"]         = WorklistAsync,
         ["corp_activity"]    = CorpActivityAsync,
         ["planetary_industry"] = PlanetaryIndustryAsync,
+        ["market_orders"]    = MarketOrdersAsync,
+        ["skill_plans"]      = SkillPlansAsync,
         ["standing_buy_orders"] = StandingBuyOrdersAsync,
         ["items"]            = ItemsAsync,
         ["overview"]         = OverviewAsync,
@@ -468,6 +470,19 @@ static partial class Use
             await Ui.Wait(vm.AddStructureCommand.Execute().ToTask(), $"adding structure {i + 1}");
         await Ui.Expect(() => vm.Structures.Count == 3, $"the park holds {vm.Structures.Count} structure(s), not 3");
         Check.That(vm.Assignments.Count > 0, "the park has no production categories to assign");
+
+        // A new structure says what it is missing, the list marks its park, and both follow the fields.
+        static bool Has(StructureVm s, ParkGapKind kind) => s.Gaps.Any(g => g.Gap.Kind == kind);
+        var bare = vm.Structures[2];
+        Check.That(Has(bare, ParkGapKind.NoSystem) && Has(bare, ParkGapKind.NoServices) && Has(bare, ParkGapKind.EmptyRigs),
+            $"a new structure is missing: {string.Join(", ", bare.Gaps.Select(g => g.Gap.Kind))}");
+        Check.That(park.HasGap, "the park with an unfinished structure has no mark in the list");
+        bare.SystemName = "Sys-Bravo";
+        await Ui.Expect(() => !Has(bare, ParkGapKind.NoSystem), "the missing system is still listed after filling it in");
+        Check.That(!Has(bare, ParkGapKind.NoTax), "a tax of 1 % is listed as none");
+        bare.FacilityTax = 0;
+        Check.That(Has(bare, ParkGapKind.NoTax), "a tax of 0 is not listed");
+        bare.FacilityTax = 1;
         await Ui.Wait(vm.AutoAssignCommand.Execute().ToTask(), "auto-assigning");
         Check.That(vm.AutoAssignStatus.Length > 0, "auto-assigning said nothing");
 
@@ -543,6 +558,11 @@ static partial class Use
         vm.SelectedPark = vm.Parks.FirstOrDefault(p => p.Id == park.Id);
         await Ui.Wait(vm.SetDefaultParkCommand.Execute().ToTask(), "making the park the default");
         await Ui.Expect(() => vm.Parks.FirstOrDefault(p => p.Id == park.Id)?.IsDefault == true, "the park is not the default after setting it");
+
+        // The mark each park gets when the list is read is the one it gets when it is opened.
+        await Ui.Expect(() => vm.Structures.Count > 0 && vm.Structures.All(s => s.ParkId == park.Id), "the park did not open again");
+        var unfinished = await Ui.Services.GetRequiredService<IndyParkStore>().IncompleteAsync();
+        Check.Equal(vm.Parks.First(p => p.Id == park.Id).HasGap, unfinished.Contains(park.Id), "the park's mark when the list is read");
     }
 
     // ── Scheduler ────────────────────────────────────────────────────────────
@@ -809,6 +829,8 @@ static partial class Use
     {
         var vm = (FittingViewModel)t.Vm;
         await Ui.Wait(vm.ReloadGameDataAsync(), "reading the game data", 30);
+        // Asked for while it is still reading, it reads again afterwards, and that isn't waited for above.
+        await Ui.Until(() => vm.IsReady, 30);
         if (!Check.That(vm.IsReady && vm.Catalog is not null, $"the fitting tool is not ready: {vm.Status}")) return;
         var hull = vm.Hulls.FirstOrDefault(h => h.TypeId == FakeWorld.Hull);
         if (!Check.That(hull is not null, $"Testhull is not among the {vm.Hulls.Count} hull(s)")) return;
@@ -829,6 +851,7 @@ static partial class Use
         // CPU 20 + 25 + 5 of 150 raised 10% by the plate; grid 10 + 15 + 12 of 50.
         await Ui.Expect(() => tab.CpuText == "50 / 165" && tab.PowerText == "37 / 50",
             $"CPU '{tab.CpuText}' and grid '{tab.PowerText}', not '50 / 165' and '37 / 50' ({vm.Status})", 10);
+        await FittingSkillsAsync(vm, tab);
 
         var pasted = "[Testhull, Harness EFT]\nTest Armor Plate\nTest Armor Plate\n\nTest Shield Extender\n\nTest Blaster\nTest Blaster\n";
         var tabs = vm.AllTabs.Count();
@@ -928,6 +951,7 @@ static partial class Use
         await Ui.Expect(() => vm.Queue.Any(q => q.TypeId == FakeWorld.Part), "the component is not queued");
         await Ui.Wait(vm.CalculateCommand.Execute().ToTask(), "planning", 30);
         await Ui.Expect(() => vm.Plan is not null, $"no plan: {vm.Status}", 15);
+        await ProductionPlansAsync(t);
     }
 
     // ── Order tracker ────────────────────────────────────────────────────────
@@ -966,7 +990,10 @@ static partial class Use
     // chosen before put back (it is remembered).
     private static async Task UniverseAsync(Tool t)
     {
+        await SetDestinationAsync();
+        await JumpPlannerAsync();
         var tool = (MapToolViewModel)t.Vm;
+        await RouteStopsAsync(tool);
         var tab = tool.AllTabs.OfType<UniverseTabViewModel>().FirstOrDefault();
         if (!Check.That(tab is not null, "the map tool has no universe tab")) return;
         var map = tab!.Map;
@@ -986,6 +1013,16 @@ static partial class Use
         await Ui.Wait(tool.FocusRegionAsync(FakeWorld.Region), "framing the made-up region", 20);
         await EveryOverlayAsync("the made-up region");
         map.SelectedOverlay = was;
+        await Ui.Expect(() => map.VisibleSkyhooks?.GetValueOrDefault(FakeWorld.SysAlpha) is { Open: true } && map.VisibleSkyhooks.GetValueOrDefault(FakeWorld.SysBravo) is { Open: false },
+            "the map does not mark the skyhook that can be raided now and the one that can later", 15);
+        var (window, view) = Ui.ViewOf(tool);
+        if (Ui.All<TextBlock>(view!).FirstOrDefault(b => b.Text == map.SkyhookSummary) is { } counted)
+        {
+            counted.BringIntoView();
+            await Ui.Settle(150);
+            if (window is not null) Ui.Shot(window, "universe-skyhook-legend");
+        }
+        else Check.Fail("the legend does not say how many skyhooks can be raided");
         await Ui.Settle(150);
     }
 

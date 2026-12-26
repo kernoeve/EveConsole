@@ -115,7 +115,8 @@
           <TextBlock Classes="fl" Text="{x:Static loc:SalesText.SaleType}" Margin="8 0 0 0" />
           <ComboBox ItemsSource="{Binding SaleTypeOptions}" SelectedItem="{Binding SelectedType}" MinWidth="110" />
           <TextBlock Classes="fl" Text="{x:Static loc:SalesText.ProfitBasedOn}" Margin="8 0 0 0" />
-          <ComboBox ItemsSource="{Binding ProfitBasisOptions}" SelectedItem="{Binding SelectedProfitBasis}" MinWidth="90" />
+          <ComboBox ItemsSource="{Binding ProfitBasisOptions}" SelectedItem="{Binding SelectedProfitBasis}" MinWidth="90"
+                    ToolTip.Tip="{x:Static loc:SalesText.TipProfitBasis}" />
           <CheckBox IsChecked="{Binding ShowNotForProfit}" Content="{x:Static loc:SalesText.ShowNotForProfit}"
                     FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="12 0 0 0" VerticalAlignment="Center"
                     ToolTip.Tip="{x:Static loc:SalesText.TipIncludeSalesMarkedAs}" />
@@ -406,6 +407,7 @@
             </DataGridTemplateColumn>
             <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColUnits}"   Binding="{Binding FpUnits}"     Width="64"  CellStyleClasses="num gb gs" />
             <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColSaleIsk}" Binding="{Binding FpSaleIsk}"   Width="110" CellStyleClasses="num gb" />
+            <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColFees}"    Binding="{Binding FpFees}"      Width="96"  CellStyleClasses="num gb" />
             <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColCost}"    Binding="{Binding FpCost}"      Width="110" CellStyleClasses="num gb" />
             <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColProfit}"  Binding="{Binding FpProfit}"    Width="100" CellStyleClasses="num gb" />
             <DataGridTextColumn x:DataType="vm:PeriodRowVm" Header="{x:Static loc:SalesText.ColProfit2}" Binding="{Binding FpProfitPct}" Width="84" CellStyleClasses="num gb" />
@@ -526,12 +528,14 @@
         </DataGridTemplateColumn>
         <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColUnits}"        Binding="{Binding Units}"    Width="90"  CellStyleClasses="num" />
         <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColTotalSale}"   Binding="{Binding Total}"    SortMemberPath="TotalRaw"     Width="110" CellStyleClasses="num" />
+        <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColFees}"        Binding="{Binding Fees}"     SortMemberPath="FeesRaw"      Width="90"  CellStyleClasses="num" />
         <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColBuildPrice}"  Binding="{Binding Build}"    SortMemberPath="BuildRaw"     Width="110" CellStyleClasses="num" />
         <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColMarketPrice}" Binding="{Binding Market}"   SortMemberPath="MarketRaw"    Width="110" CellStyleClasses="num" />
+        <DataGridTextColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColAcquired}"    Binding="{Binding Acquired}" SortMemberPath="AcquiredRaw"  Width="110" CellStyleClasses="num" />
         <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColProfit}" SortMemberPath="ProfitRaw" Width="110" ClipboardContentBinding="{Binding Profit}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
-              <TextBlock Text="{Binding Profit}" Foreground="{Binding ProfitBrush}" FontSize="11"
+              <TextBlock Text="{Binding Profit}" Foreground="{Binding ProfitBrush}" FontSize="11" ToolTip.Tip="{Binding ProfitTip}"
                          HorizontalAlignment="Right" Margin="0 0 8 0" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>
@@ -539,7 +543,7 @@
         <DataGridTemplateColumn x:DataType="vm:SaleRowVm" Header="{x:Static loc:SalesText.ColProfit2}" SortMemberPath="ProfitPctRaw" Width="90" ClipboardContentBinding="{Binding ProfitPct}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:SaleRowVm">
-              <TextBlock Text="{Binding ProfitPct}" Foreground="{Binding ProfitBrush}" FontSize="11"
+              <TextBlock Text="{Binding ProfitPct}" Foreground="{Binding ProfitBrush}" FontSize="11" ToolTip.Tip="{Binding ProfitTip}"
                          HorizontalAlignment="Right" Margin="0 0 8 0" VerticalAlignment="Center" />
             </DataTemplate>
           </DataGridTemplateColumn.CellTemplate>

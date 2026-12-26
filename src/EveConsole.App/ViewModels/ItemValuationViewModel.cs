@@ -640,6 +640,10 @@ public sealed class ItemValuationViewModel : ReactiveObject
 
     // ── Presentation ───────────────────────────────────────────────────────
 
+    private string _yieldsText = "";
+    /// <summary>The yields the reprocessed values are worked out at.</summary>
+    public string YieldsText { get => _yieldsText; private set => this.RaiseAndSetIfChanged(ref _yieldsText, value); }
+
     private void Present(Valuation v)
     {
         _valuation = v;
@@ -705,6 +709,7 @@ public sealed class ItemValuationViewModel : ReactiveObject
         UnparsedText = v.Unparsed.Count == 0 ? "" : string.Format(AssetsText.NotRead, string.Join("  |  ", v.Unparsed));
         this.RaisePropertyChanged(nameof(HasUnparsed));
         HasResult = v.Values.Count > 0;
+        YieldsText = YieldText.InUse(v.Yields);
 
         // "12 items at <station>, sell prices fetched 5 min ago", counted in the form the number
         // needs, with the unpriced count after it when there is one.

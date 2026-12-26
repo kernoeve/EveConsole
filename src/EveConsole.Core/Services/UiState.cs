@@ -25,14 +25,34 @@ public static class UiState
     // strings is what lets the seeding below find the value it is replacing.
     public const string UpdateAutoCheck      = "update.auto_check";
     public const string UpdateDeclined       = "update.declined_version";
+    /// <summary>The search box: what was opened from it last, and its keys (none for the usual ones, "off" for no keys).</summary>
+    public const string SearchRecent         = "search.recent";
+    public const string SearchShortcut       = "search.shortcut";
     public const string UniverseOverlay      = "universe.overlay";
     public const string UniverseSidePanel    = "universe.side_panel";
     public const string UniverseBridges      = "universe.bridges";
     public const string RouteAvoid           = "route.avoid";
+    public const string TradeHideDoubts = "trade.hideDoubts";
+    public const string IndustryOppsHideDoubts = "industryOpps.hideDoubts";
+    public const string ProdCalcSalesTaxPct  = "prodcalc.sales_tax_pct";
+    public const string ProdCalcFeePct       = "prodcalc.fee_pct";
     public const string ProdCalcAcquisition  = "prodcalc.acquisition_cost";
+    /// <summary>What is in the calculator's queue, saved as a plan or not, and which saved plan it came from.</summary>
+    public const string ProdCalcQueue        = "prodcalc.queue";
+    /// <summary>How many days a planned PI login is to cover.</summary>
+    public const string PiVisitDays          = "pi.visit_days";
+    /// <summary>The last search on the Find planets tab: product, region, system, jumps, complete only.</summary>
+    public const string PiFinder             = "pi.finder";
+    /// <summary>Whose skill plans were shown last, and which plan.</summary>
+    public const string SkillPlansCharacter  = "skills.character";
+    public const string SkillPlansPlan       = "skills.plan";
+    /// <summary>The characters whose clone state the user set, as id:Omega or id:Alpha with commas between.</summary>
+    public const string SkillCloneStates     = "skills.clone_states";
+    public const string ProdCalcPlan         = "prodcalc.plan";
     public const string UniverseWormholes    = "universe.wormholes";
     public const string UniverseStorms       = "universe.storms";
     public const string UniverseCampaigns    = "universe.campaigns";
+    public const string UniverseSkyhooks     = "universe.skyhooks";
     /// <summary>The Universe Map's intel layers: camped gates, move and heading arrows (on), the
     /// intel alarms' alert zones (off).</summary>
     public const string UniverseGateCamps     = "universe.gate_camps";
@@ -46,6 +66,7 @@ public static class UiState
     public const string UniverseNpcDreads    = "universe.npc_capitals.dreads";
     public const string RouteShowOnMap       = "route.show_on_map";
     public const string JumpPlannerShowOnMap = "jumpplanner.show_on_map";
+    public const string JumpPlannerPilot     = "jumpplanner.pilot";
     public const string JumpRangeShowOnMap   = "jumprange.show_on_map";
     public const string OverviewPeriodHours  = "overview.period_hours";
     public const string MarketSource         = "itembrowser.market_source";

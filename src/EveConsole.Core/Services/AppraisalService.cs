@@ -54,6 +54,9 @@ public sealed record Valuation(
     PriceBasis                   Basis,
     bool                         Reprocessed)
 {
+    /// <summary>What it was reprocessed at.</summary>
+    public required YieldSet Yields { get; init; }
+
     public double TotalVolume    => Values.Sum(v => v.Item.TotalVolume);
     public long   TotalUnits     => Values.Sum(v => v.Item.Quantity);
     public double TotalMarket    => Values.Sum(v => (v.MarketUnit    ?? 0) * v.Item.Quantity);
@@ -90,7 +93,7 @@ public sealed record Valuation(
 /// language this app is in: a name the English does not know is looked up among the SDE's names
 /// in the client's other languages (<see cref="SdeName"/>).</para>
 /// </summary>
-public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
+public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory, ReprocessingYields reprocessing)
 {
     private Dictionary<string, SdeType>? _byName;
     private Dictionary<int, SdeType>?    _byId;
@@ -165,8 +168,9 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
     {
         await EnsureTypesAsync(ct);
         var (items, unparsed) = Resolve(text, await OtherLanguageNamesAsync(text, ct));
-        var output = reprocess ? [] : await ReprocessAsync(items, ct);
-        if (reprocess) items = await ReprocessAsync(items, ct);
+        var yields = await reprocessing.LoadAsync(ct);
+        var output = reprocess ? [] : await ReprocessAsync(items, yields, ct);
+        if (reprocess) items = await ReprocessAsync(items, yields, ct);
 
         var typeIds = items.Where(i => i.TypeId > 0).Select(i => i.TypeId).Distinct().ToList();
         var pricedIds = typeIds.Union(output.Where(i => i.TypeId > 0).Select(i => i.TypeId)).ToList();
@@ -196,7 +200,7 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
         var builds = await db.BuildCosts.AsNoTracking()
             .Where(b => pricedIds.Contains(b.TypeId) && b.TotalCost > 0)
             .ToDictionaryAsync(b => b.TypeId, b => (double)b.TotalCost, ct);
-        var reprocessUnits = ReprocessValues(materials, primaryPrices);
+        var reprocessUnits = ReprocessValues(materials, primaryPrices, yields);
 
         ItemValues Priced(ValuedItem item)
         {
@@ -214,6 +218,7 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
         return new Valuation([.. items.Select(Priced)], stations, unparsed, basis, reprocess)
         {
             Output = [.. output.Select(Priced)],
+            Yields = yields,
         };
     }
 
@@ -272,7 +277,7 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
     /// <summary>The list as it comes out of a reprocessing plant: every item's materials, batch by
     /// batch at the app's yields, then whatever could not go in — names not known, items with no
     /// materials, and the short end of a stack that does not fill a whole batch.</summary>
-    private async Task<List<ValuedItem>> ReprocessAsync(List<ValuedItem> items, CancellationToken ct)
+    private async Task<List<ValuedItem>> ReprocessAsync(List<ValuedItem> items, YieldSet yields, CancellationToken ct)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var typeIds = items.Where(i => i.TypeId > 0).Select(i => i.TypeId).ToList();
@@ -293,7 +298,7 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
             }
             var type    = _byId![item.TypeId];
             var portion = Math.Max(1, type.PortionSize);
-            var yield   = Yield(type);
+            var yield   = Yield(yields, type);
             var batches = item.Quantity / portion;
             var short_  = item.Quantity - batches * portion;
             if (batches > 0)
@@ -314,14 +319,14 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
     }
 
     /// <summary>What a unit of each type yields reprocessed, at the given material prices.</summary>
-    private Dictionary<int, double> ReprocessValues(List<SdeTypeMaterial> materials, IReadOnlyDictionary<int, double> prices)
+    private Dictionary<int, double> ReprocessValues(List<SdeTypeMaterial> materials, IReadOnlyDictionary<int, double> prices, YieldSet yields)
     {
         var result = new Dictionary<int, double>();
         foreach (var g in materials.GroupBy(m => m.TypeId))
         {
             var type    = _byId![g.Key];
             var portion = Math.Max(1, type.PortionSize);
-            var yield   = Yield(type);
+            var yield   = Yield(yields, type);
             double perUnit = 0;
             foreach (var m in g)
                 if (prices.TryGetValue(m.MaterialTypeId, out var p) && p > 0)
@@ -331,8 +336,8 @@ public sealed class AppraisalService(IDbContextFactory<AppDbContext> dbFactory)
         return result;
     }
 
-    private double Yield(SdeType type) =>
-        ReprocessingValueService.YieldFor(type.GroupId, _categoryByGroup!.GetValueOrDefault(type.GroupId));
+    private double Yield(YieldSet yields, SdeType type) =>
+        yields.For(type.TypeId, type.GroupId, _categoryByGroup!.GetValueOrDefault(type.GroupId));
 
     /// <summary>A blueprint, whose picture the image server keeps on another path.</summary>
     private bool IsBlueprint(int groupId) => _categoryByGroup!.GetValueOrDefault(groupId) == BlueprintCategoryId;

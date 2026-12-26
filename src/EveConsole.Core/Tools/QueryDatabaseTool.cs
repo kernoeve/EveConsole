@@ -34,6 +34,7 @@ public sealed class QueryDatabaseTool : IAgentTool
 
         EsiWalletBalances: OwnerId, OwnerType('character'|'corporation'), Division(0=main), Balance
         EsiSkills: CharacterId, SkillId, TrainedSkillLevel, ActiveSkillLevel, SkillpointsInSkill
+        SkillPlanLevels (SkillPlans by PlanId): PlanId, Position, SkillId, Level
         EsiSkillQueue: CharacterId, QueuePosition, SkillId, FinishedLevel, TrainingStartSp, LevelEndSp, StartDate, FinishDate
             (a queue entry whose FinishDate has passed is trained: ESI keeps it in the queue, and keeps
             the old level in EsiSkills, until the character next logs in)

@@ -1,6 +1,7 @@
 using System.Reactive.Threading.Tasks;
 using EveConsole.Controls;
 using EveConsole.Localization;
+using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.ViewModels;
 using static EveConsole.Tools.MapCheck.Checks;
@@ -121,9 +122,69 @@ internal static class PlannerChecks
                                                              && found[0].RegionLabel == "Reg-Beta");
         var high = new WaypointVm(S1, "Hs-One", "Reg-Alpha", 0.9, regionId: RegA);
         Check("waypoint: high sec, no drive", high.Unreachable && high.Detail == string.Format(MapText.WaypointDetailHighSec, "Reg-Alpha", "0.90"));
+        await FatigueAsync(w, vm);
         var showing = vm.ShowOnMap;
         vm.ShowOnMap = !showing;
         Check("show on map: kept", vm.ShowOnMap != showing);
         vm.ShowOnMap = showing;
+    }
+
+    /// <summary>The route on the clock: with nobody, with a tired pilot whose skills are filled in, and a stop on the avoid list.</summary>
+    private static async Task FatigueAsync(World w, JumpPlannerViewModel vm)
+    {
+        async Task Add(string text) { vm.SystemSearch = text; await vm.AddWaypointCommand.Execute().ToTask(); }
+        var now = DateTimeOffset.UtcNow;
+        await w.WithAsync(db =>
+        {
+            // As the game gives it: the "last jump" date is when the drive is ready again.
+            db.EsiCharacterFatigues.Add(new StoredCharacterFatigue { CharacterId = PilotA, LastUpdateDate = now.AddMinutes(-1), LastJumpDate = now.AddMinutes(5),
+                                                                     JumpFatigueExpireDate = now.AddMinutes(65), UpdatedAt = now });
+            foreach (var (skill, level) in new[] { (21611, 5), (21610, 3) })
+                if (db.EsiSkills.Find(PilotA, skill) is { } s) s.ActiveSkillLevel = level;
+                else db.EsiSkills.Add(new StoredSkill { CharacterId = PilotA, SkillId = skill, TrainedSkillLevel = level, ActiveSkillLevel = level });
+        });
+        vm.SelectedShip = vm.Ships.First(s => s.TypeId == TJumpFreighter);
+        vm.JdcLevel = 5;
+        await Add("Ls-Two");
+        await Add("Ns-Five");
+        await vm.PlanCommand.Execute().ToTask();
+        // 4 ly then 7, a tenth of each counted: 1.4 minutes to wait, and 14 of fatigue less those, times 1.7.
+        Check("fatigue: with nobody, from none", vm.SelectedPilot?.Pilot is null && vm.StartText == MapText.JumpStartNobody
+            && vm.Legs.Select(l => l.WaitText).SequenceEqual(["0:00", "1:24"]) && vm.Legs.Select(l => l.FatigueText).SequenceEqual(["14:00", "21:26"]),
+            string.Join(" | ", vm.Legs.Select(l => $"{l.WaitText} {l.FatigueText}")));
+        Check("fatigue: the whole route", vm.TimesText.Contains("1:24", StringComparison.Ordinal) && vm.TimesText.Contains("21:26", StringComparison.Ordinal), vm.TimesText);
+
+        vm.JfcLevel = 5;
+        vm.SelectedPilot = vm.Pilots.Single(p => p.Pilot?.Id == PilotA);
+        Check("fatigue: the pilot's skills filled in", vm.JdcLevel == 5 && vm.JfcLevel == 3 && vm.SelectedPilot.ToString() == "Pilot Alpha");
+        // Five minutes to wait, an hour of fatigue then, times 1.4; the next wait is a tenth of that hour.
+        Check("fatigue: the pilot's own, without planning again", vm.Legs[0].Timing is { } first && Math.Abs(first.Wait.TotalMinutes - 5) < 0.5
+            && Math.Abs(first.FatigueAfter.TotalMinutes - 84) < 0.5 && Math.Abs(vm.Legs[1].Timing!.Wait.TotalMinutes - 6) < 0.1 && vm.StartText.Contains("Pilot Alpha", StringComparison.Ordinal),
+            $"{vm.Legs[0].WaitText} {vm.Legs[0].FatigueText} {vm.StartText}");
+        vm.SelectedPilot = null;
+        Check("fatigue: a list letting go of its choice is no choice", vm.SelectedPilot?.Pilot?.Id == PilotA);
+        vm.JfcLevel = 4;
+        await vm.PlanCommand.Execute().ToTask();
+        Check("fatigue: a level changed by hand stays", vm.JfcLevel == 4 && vm.SelectedPilot?.Pilot?.Id == PilotA && vm.Legs.Count == 2);
+        var again = new JumpPlannerViewModel(w.Get<JumpPlannerService>());
+        for (var i = 0; i < 100 && again.SelectedPilot is null; i++) await Task.Delay(50);
+        Check("fatigue: the pilot is remembered", again.SelectedPilot?.Pilot?.Id == PilotA && again.JfcLevel == 3);
+
+        RouteAvoidList.Add(S3);
+        await vm.PlanCommand.Execute().ToTask();
+        Check("avoid list: the planner's own stop goes elsewhere", vm.Legs.Select(l => l.ToSystemId).SequenceEqual([S4, S5]), vm.StatusText);
+        await Add("Ns-Three");
+        Check("avoid list: a stop added by hand is kept and marked", vm.Waypoints[^1].IsAvoided && !vm.Waypoints[0].IsAvoided);
+        RouteAvoidList.Remove(S3);
+
+        Check("clock: past the hour", JumpLegVm.Clock(new TimeSpan(1, 5, 30)) == "1:05:30" && JumpLegVm.Clock(TimeSpan.FromSeconds(29.2)) == "0:30");
+        vm.SelectedPilot = vm.Pilots[0];
+        await vm.ClearCommand.Execute().ToTask();
+        Check("clear: the times too", vm.TimesText == "" && vm.StartText == "");
+        await w.WithAsync(db =>
+        {
+            db.EsiCharacterFatigues.RemoveRange(db.EsiCharacterFatigues);
+            db.EsiSkills.RemoveRange(db.EsiSkills.Where(s => s.CharacterId == PilotA && (s.SkillId == 21611 || s.SkillId == 21610)));
+        });
     }
 }

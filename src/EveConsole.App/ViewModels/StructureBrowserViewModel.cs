@@ -1798,7 +1798,15 @@ public class StructureBrowserViewModel : ReactiveObject
 
     private async Task OpenAsync(long structureId)
     {
-        if (_all.Count == 0) await LoadAsync();
+        bool There() => _all.Any(r => r.StructureId == structureId);
+
+        // Not in the list as it stands: added since, or found in EVE and not known here yet.
+        if (!There()) await LoadAsync();
+        if (!There())
+        {
+            await Task.Run(() => _polling.Structures.RetryAsync(structureId));
+            await LoadAsync();
+        }
         SelectById(structureId);
     }
 

@@ -2590,41 +2590,77 @@
   <data name="KindTipPi" xml:space="preserve">
     <value>惑星インダストリー</value>
   </data>
-  <data name="PiRestartTitle" xml:space="preserve">
-    <value>{0}で抽出を再開する</value>
-  </data>
-  <data name="PiRestartStoppedDetail" xml:space="preserve">
-    <value>{0}前（{1}）に停止しました（正確）。</value>
-  </data>
-  <data name="PiRestartStoppingDetail" xml:space="preserve">
-    <value>{0}後（{1}）に停止します（正確）。</value>
-  </data>
   <data name="PiRestartWaiting" xml:space="preserve">
     <value>まだ稼働中（残り{0}）</value>
   </data>
-  <data name="PiHaulOutTitle" xml:space="preserve">
-    <value>{0}から産出物を運び出す</value>
+  <data name="PiVisitTitleOther" xml:space="preserve">
+    <value>{1}の惑星{0}個を訪問：{2}</value>
   </data>
-  <data name="PiHaulOutSystemOther" xml:space="preserve">
-    <value>{1}の惑星{0}個から産出物を運び出す</value>
+  <data name="PiReasonExtractorsStopped" xml:space="preserve">
+    <value>エクストラクター停止</value>
   </data>
-  <data name="PiHaulOutFull" xml:space="preserve">
-    <value>{0}：保管施設が満杯で、産出物が失われています（推定）</value>
+  <data name="PiReasonExtractorsStopping" xml:space="preserve">
+    <value>エクストラクターがまもなく停止</value>
   </data>
-  <data name="PiHaulOutFilling" xml:space="preserve">
-    <value>{0}：{1}後に保管施設が満杯（推定）</value>
+  <data name="PiReasonInputsOut" xml:space="preserve">
+    <value>工場の投入資源切れ</value>
   </data>
-  <data name="PiHaulOutCollect" xml:space="preserve">
-    <value>{0}：産出物で半分以上埋まっています（推定）</value>
+  <data name="PiReasonInputsLow" xml:space="preserve">
+    <value>投入資源が残りわずか</value>
   </data>
-  <data name="PiHaulInTitle" xml:space="preserve">
-    <value>{0}へ投入資源を運ぶ</value>
+  <data name="PiReasonStorageFull" xml:space="preserve">
+    <value>保管施設が満杯</value>
   </data>
-  <data name="PiHaulInOutDetailOther" xml:space="preserve">
-    <value>{1}前に投入資源が枯渇しました（推定）：工場は待機中です。{0}日分の稼働量を運びます。</value>
+  <data name="PiReasonStorageFilling" xml:space="preserve">
+    <value>保管施設がまもなく満杯</value>
   </data>
-  <data name="PiHaulInLowDetailOther" xml:space="preserve">
-    <value>{1}後に投入資源が枯渇します（推定）。{0}日分の稼働量を運びます。</value>
+  <data name="PiVisitRestartStopped" xml:space="preserve">
+    <value>エクストラクターを再開する：{0}前（{1}）に停止しました（正確）。</value>
+  </data>
+  <data name="PiVisitRestartStopping" xml:space="preserve">
+    <value>エクストラクターを再開する：{0}後（{1}）に停止します（正確）。</value>
+  </data>
+  <data name="PiVisitTakeOffFull" xml:space="preserve">
+    <value>産出物を運び出す：保管施設が満杯で、産出物が失われています（推定）。</value>
+  </data>
+  <data name="PiVisitTakeOffFilling" xml:space="preserve">
+    <value>産出物を運び出す：{0}後に保管施設が満杯になります（推定）。</value>
+  </data>
+  <data name="PiVisitTakeOffCollect" xml:space="preserve">
+    <value>立ち寄るついでに産出物を運び出す（推定）。</value>
+  </data>
+  <data name="PiVisitBringOut" xml:space="preserve">
+    <value>投入資源を運ぶ：{0}前に枯渇しました（推定）。</value>
+  </data>
+  <data name="PiVisitBringLow" xml:space="preserve">
+    <value>投入資源を運ぶ：{0}後に枯渇します（推定）。</value>
+  </data>
+  <data name="PiVisitNoRoom" xml:space="preserve">
+    <value>惑星に空き容量がありません。</value>
+  </data>
+  <data name="PiVisitBringLimited" xml:space="preserve">
+    <value>空き容量の都合で、{1}日分ではなく{0}日分です。</value>
+  </data>
+  <data name="PiVisitBringLastsOther" xml:space="preserve">
+    <value>{0}日分です。</value>
+  </data>
+  <data name="PiVisitHave" xml:space="preserve">
+    <value>{1}に{0:N0}</value>
+  </data>
+  <data name="PiVisitHaveMore" xml:space="preserve">
+    <value>{1}に{0:N0}、他の場所に{2:N0}</value>
+  </data>
+  <data name="PiVisitOnColonies" xml:space="preserve">
+    <value>自分のコロニーに{0:N0}</value>
+  </data>
+  <data name="PiVisitNoneOwned" xml:space="preserve">
+    <value>所有なし</value>
+  </data>
+  <data name="WantedByColonies" xml:space="preserve">
+    <value>訪問予定のコロニー</value>
+  </data>
+  <data name="PartlySnoozed" xml:space="preserve">
+    <value>この一部は{0}までスヌーズされていました。</value>
   </data>
   <data name="PiSetUpTitleOther" xml:space="preserve">
     <value>コロニーを設置する — 空きスロット{0}個</value>

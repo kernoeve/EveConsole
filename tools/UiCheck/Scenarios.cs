@@ -1,3 +1,4 @@
+using System.Reactive.Threading.Tasks;
 using System.Diagnostics;
 using Avalonia;
 using Avalonia.Controls;
@@ -36,8 +37,13 @@ static partial class Scenarios
         await Run("settings voices", SettingsVoices);
         await Run("chat pictures", ChatPicturesShown);
         await Run("alarms add", AlarmsAdd);
+        await Run("alarm sent out", AlarmSentOut);
         await Run("stores add and rename", StoresAddAndRename);
         await Run("item browser search", ItemBrowserSearch);
+        await Run("assets saved filters", AssetsSavedFilters);
+        await Run("profit after fees", ProfitAfterFees);
+        await Run("trade marks", TradeMarks);
+        await Run("scanned signatures", ScannedSignatures);
         await Run("corp activity income sort", CorpActivityIncomeSort);
         await Run("worklist task", WorklistTask);
         await Run("fitting new fit and EFT", FittingNewFitAndEft);
@@ -356,6 +362,88 @@ static partial class Scenarios
         Ui.CloseTool("alarms");
     }
 
+    // ── Alarms: sent out of the PC ───────────────────────────────────────────
+    // Guards the way there: an ntfy topic added in Settings is listed and shown with its code, a Slack and a Discord webhook take an ID to
+    // mention, and an alarm's action offers all three, is saved with the one picked, and opens again with it. Nothing is sent.
+    private static async Task AlarmSentOut()
+    {
+        Ui.Vm.OpenSettingsTab?.Invoke(SettingsText.TabNtfy);
+        if (!await Ui.Expect(() => Ui.Windows.OfType<SettingsWindow>().Any(w => w.IsVisible), "Settings did not open at ntfy", 20)) return;
+        var settings = Ui.Windows.OfType<SettingsWindow>().First();
+        settings.Width = 1100; settings.Height = 900;
+        await Ui.Settle(300);
+        TextBox? Box(string hint) => Ui.Find<TextBox>(settings, t => t.IsEffectivelyVisible && t.PlaceholderText as string == hint);
+        Button? Add() => Ui.Find<Button>(settings, b => b.IsEffectivelyVisible && b.Content as string == SettingsText.Add);
+
+        if (!Check.That(Box(SettingsText.HintName) is not null && Add() is not null, "the ntfy tab has no name box or no Add")) return;
+        await Ui.Type(Box(SettingsText.HintName)!, "Harness phone");
+        await Ui.Click(Add(), "Add topic");
+        await Ui.Expect(() => Ui.TextBlock(settings, "Harness phone") is not null, "the topic added is not listed");
+        var code = Ui.Find<EveConsole.Controls.QrView>(settings, q => q.IsEffectivelyVisible);
+        Check.That(code is { Code: not null, Bounds.Width: > 100 }, "the topic's code is not drawn");
+        Ui.Shot(settings, "scenario-ntfy-settings");
+        await Ui.Click(Ui.ButtonWithText(settings, SettingsText.NtfyHide), "Hide the topic");
+        await Ui.Expect(() => Ui.Find<EveConsole.Controls.QrView>(settings, q => q.IsEffectivelyVisible) is null, "the topic's code is still drawn");
+
+        foreach (var (tab, url, id) in new[]
+        {
+            (SettingsText.TabDiscord, "https://discord.com/api/webhooks/123456/made-up", "123456789012345678"),
+            (SettingsText.TabSlack, "https://hooks.slack.com/services/made/up/harness", "U0HARNESS"),
+        })
+        {
+            await Ui.SelectTab(settings, tab);
+            await Ui.Settle(200);
+            var vm = (SettingsViewModel)settings.DataContext!;
+            if (tab == SettingsText.TabDiscord)
+            {
+                vm.DiscordVm.NewWebhookName = "Harness hook"; vm.DiscordVm.NewWebhookUrl = url;
+                await Ui.Wait(vm.DiscordVm.AddWebhookCommand.Execute().ToTask(), "adding the webhook");
+            }
+            else
+            {
+                vm.SlackVm.NewWebhookName = "Harness hook"; vm.SlackVm.NewWebhookUrl = url;
+                await Ui.Wait(vm.SlackVm.AddWebhookCommand.Execute().ToTask(), "adding the webhook");
+            }
+            await Ui.Settle(200);
+            var rows = tab == SettingsText.TabDiscord ? vm.DiscordVm.Webhooks : vm.SlackVm.Webhooks;
+            if (!Check.That(rows.Count > 0, $"{tab}: no webhook listed")) continue;
+            var box = Ui.Find<TextBox>(settings, t => t.IsEffectivelyVisible && t.DataContext == (object)rows[^1]);
+            if (!Check.That(box is not null, $"{tab}: no box for the ID to mention")) continue;
+            await Ui.Type(box!, id);
+            await Ui.TabAway(box!);
+            await Ui.Expect(() => rows[^1].MentionId == id, $"{tab}: the ID typed was not kept ({rows[^1].MentionId})");
+            Ui.Shot(settings, $"scenario-mention-{(tab == SettingsText.TabDiscord ? "discord" : "slack")}");
+        }
+        settings.Close();
+        await Ui.Settle(200);
+
+        var (window, view, vmObj) = await Ui.OpenTool("alarms");
+        if (view is null || vmObj is not AlarmsViewModel alarms) return;
+        await Ui.Click(Ui.ButtonWithText(view, AlarmsText.NewAlarm), "New alarm");
+        alarms.Name    = "Harness sent out";
+        alarms.Enabled = false;
+        while (alarms.Actions.Count > 1) alarms.Actions.RemoveAt(1);
+        alarms.Actions[0].Kind = AlarmActionKind.Send;
+        await Ui.Settle(200);
+        var send = alarms.Actions[0].Send;
+        var to   = Ui.Find<ComboBox>(view, c => c.IsEffectivelyVisible && ReferenceEquals(c.ItemsSource, send.Destinations));
+        if (!Check.That(to is not null && send.Destinations.Count == 3, $"the action offers {send.Destinations.Count} places to send to, not 3")) return;
+        await Ui.Select(to!, send.Destinations.First(d => !d.IsNtfy));
+        ComboBox? Urgency() => Ui.Find<ComboBox>(view, c => c.IsEffectivelyVisible && ReferenceEquals(c.ItemsSource, send.Priorities));
+        Check.That(Urgency() is null, "a webhook is offered an urgency");
+        await Ui.Select(to!, send.Destinations.First(d => d.IsNtfy));
+        await Ui.Settle(100);
+        if (Check.That(Urgency() is not null, "ntfy is offered no urgency")) await Ui.Select(Urgency()!, send.Priorities[0]);
+        if (window is not null) Ui.Shot(window, "scenario-alarm-send");
+        await Ui.Click(Ui.ButtonWithText(view, AlarmsText.Save), "Save");
+        await Ui.Expect(() => alarms.Alarms.Any(a => a.Name == "Harness sent out"), $"the saved alarm is not listed (status '{alarms.StatusText}')");
+        alarms.SelectedAlarm = null;
+        alarms.SelectedAlarm = alarms.Alarms.FirstOrDefault(a => a.Name == "Harness sent out");
+        await Ui.Expect(() => alarms.Actions.Count == 1 && alarms.Actions[0].Send is { Destination: { Name: "Harness phone", IsNtfy: true } } s && s.Priority == s.Priorities[0],
+            "the alarm did not open again with where it is sent");
+        Ui.CloseTool("alarms");
+    }
+
     // ── Stores: add and rename ───────────────────────────────────────────────
     // Guards the store list: "+ Add Store" adds a closed, selected store and the empty-list
     // prompt goes; a name typed into the editor is saved, shown in the list and kept on reload.
@@ -578,6 +666,7 @@ static partial class Scenarios
 
         // What the app does when an SDE import finishes.
         await Ui.Wait(vm.ReloadGameDataAsync(), "reloading the game data");
+        await Ui.Until(() => vm.IsReady, 30);   // still reading when asked, it reads again afterwards
         if (!Check.That(vm.IsReady, $"the fitting tool is not ready with game data present (status '{vm.Status}')")) return;
         var hull = vm.Hulls.FirstOrDefault(h => h.Name == "Harness Frigate");
         if (!Check.That(hull is not null, $"the hulls offered do not include Harness Frigate ({vm.Hulls.Count} offered)")) return;

@@ -2653,68 +2653,95 @@
   <data name="KindTipPi" xml:space="preserve">
     <value>Планетарная промышленность</value>
   </data>
-  <data name="PiRestartTitle" xml:space="preserve">
-    <value>{0} — перезапустить экстракторы</value>
-  </data>
-  <data name="PiRestartStoppedDetail" xml:space="preserve">
-    <value>Остановлены {0} назад, в {1} (точно).</value>
-  </data>
-  <data name="PiRestartStoppingDetail" xml:space="preserve">
-    <value>Остановятся через {0}, в {1} (точно).</value>
-  </data>
   <data name="PiRestartWaiting" xml:space="preserve">
     <value>Работают ещё {0}</value>
   </data>
-  <data name="PiHaulOutTitle" xml:space="preserve">
-    <value>{0} — вывезти продукцию</value>
+  <data name="PiVisitTitleOne" xml:space="preserve">
+    <value>{1} — посетить: {2}</value>
   </data>
-  <data name="PiHaulOutSystemOne" xml:space="preserve">
-    <value>{1} — вывезти продукцию с {0} планеты</value>
+  <data name="PiVisitTitleOther" xml:space="preserve">
+    <value>{1} — посетить {0} планеты: {2}</value>
   </data>
-  <data name="PiHaulOutSystemOther" xml:space="preserve">
-    <value>{1} — вывезти продукцию с {0} планеты</value>
+  <data name="PiVisitTitleFew" xml:space="preserve">
+    <value>{1} — посетить {0} планеты: {2}</value>
   </data>
-  <data name="PiHaulOutSystemFew" xml:space="preserve">
-    <value>{1} — вывезти продукцию с {0} планет</value>
+  <data name="PiVisitTitleMany" xml:space="preserve">
+    <value>{1} — посетить {0} планет: {2}</value>
   </data>
-  <data name="PiHaulOutSystemMany" xml:space="preserve">
-    <value>{1} — вывезти продукцию с {0} планет</value>
+  <data name="PiReasonExtractorsStopped" xml:space="preserve">
+    <value>экстракторы остановлены</value>
   </data>
-  <data name="PiHaulOutFull" xml:space="preserve">
-    <value>{0}: хранилище заполнено, продукция теряется (оценка)</value>
+  <data name="PiReasonExtractorsStopping" xml:space="preserve">
+    <value>экстракторы скоро остановятся</value>
   </data>
-  <data name="PiHaulOutFilling" xml:space="preserve">
-    <value>{0}: хранилище заполнится через {1} (оценка)</value>
+  <data name="PiReasonInputsOut" xml:space="preserve">
+    <value>у комплексов кончились материалы</value>
   </data>
-  <data name="PiHaulOutCollect" xml:space="preserve">
-    <value>{0}: хранилище заполнено продукцией наполовину или больше (оценка)</value>
+  <data name="PiReasonInputsLow" xml:space="preserve">
+    <value>материалы заканчиваются</value>
   </data>
-  <data name="PiHaulInTitle" xml:space="preserve">
-    <value>{0} — доставить материалы</value>
+  <data name="PiReasonStorageFull" xml:space="preserve">
+    <value>хранилище заполнено</value>
   </data>
-  <data name="PiHaulInOutDetailOne" xml:space="preserve">
-    <value>Материалы кончились {1} назад (оценка): производственные комплексы простаивают. Доставка — на {0} день работы.</value>
+  <data name="PiReasonStorageFilling" xml:space="preserve">
+    <value>хранилище заполняется</value>
   </data>
-  <data name="PiHaulInOutDetailOther" xml:space="preserve">
-    <value>Материалы кончились {1} назад (оценка): производственные комплексы простаивают. Доставка — на {0} дня работы.</value>
+  <data name="PiVisitRestartStopped" xml:space="preserve">
+    <value>Перезапустите экстракторы: остановлены {0} назад, в {1} (точно).</value>
   </data>
-  <data name="PiHaulInOutDetailFew" xml:space="preserve">
-    <value>Материалы кончились {1} назад (оценка): производственные комплексы простаивают. Доставка — на {0} дня работы.</value>
+  <data name="PiVisitRestartStopping" xml:space="preserve">
+    <value>Перезапустите экстракторы: остановятся через {0}, в {1} (точно).</value>
   </data>
-  <data name="PiHaulInOutDetailMany" xml:space="preserve">
-    <value>Материалы кончились {1} назад (оценка): производственные комплексы простаивают. Доставка — на {0} дней работы.</value>
+  <data name="PiVisitTakeOffFull" xml:space="preserve">
+    <value>Вывезите продукцию: хранилище заполнено, продукция теряется (оценка).</value>
   </data>
-  <data name="PiHaulInLowDetailOne" xml:space="preserve">
-    <value>Материалы кончатся через {1} (оценка). Доставка — на {0} день работы.</value>
+  <data name="PiVisitTakeOffFilling" xml:space="preserve">
+    <value>Вывезите продукцию: хранилище заполнится через {0} (оценка).</value>
   </data>
-  <data name="PiHaulInLowDetailOther" xml:space="preserve">
-    <value>Материалы кончатся через {1} (оценка). Доставка — на {0} дня работы.</value>
+  <data name="PiVisitTakeOffCollect" xml:space="preserve">
+    <value>Заодно вывезите продукцию (оценка).</value>
   </data>
-  <data name="PiHaulInLowDetailFew" xml:space="preserve">
-    <value>Материалы кончатся через {1} (оценка). Доставка — на {0} дня работы.</value>
+  <data name="PiVisitBringOut" xml:space="preserve">
+    <value>Доставьте материалы: они кончились {0} назад (оценка).</value>
   </data>
-  <data name="PiHaulInLowDetailMany" xml:space="preserve">
-    <value>Материалы кончатся через {1} (оценка). Доставка — на {0} дней работы.</value>
+  <data name="PiVisitBringLow" xml:space="preserve">
+    <value>Доставьте материалы: они кончатся через {0} (оценка).</value>
+  </data>
+  <data name="PiVisitNoRoom" xml:space="preserve">
+    <value>На планете нет свободного места.</value>
+  </data>
+  <data name="PiVisitBringLimited" xml:space="preserve">
+    <value>Поместится запас на {0} дн. вместо {1}.</value>
+  </data>
+  <data name="PiVisitBringLastsOne" xml:space="preserve">
+    <value>Хватит на {0} день.</value>
+  </data>
+  <data name="PiVisitBringLastsOther" xml:space="preserve">
+    <value>Хватит на {0} дня.</value>
+  </data>
+  <data name="PiVisitBringLastsFew" xml:space="preserve">
+    <value>Хватит на {0} дня.</value>
+  </data>
+  <data name="PiVisitBringLastsMany" xml:space="preserve">
+    <value>Хватит на {0} дней.</value>
+  </data>
+  <data name="PiVisitHave" xml:space="preserve">
+    <value>{0:N0} — {1}</value>
+  </data>
+  <data name="PiVisitHaveMore" xml:space="preserve">
+    <value>{0:N0} — {1}, ещё {2:N0} в других местах</value>
+  </data>
+  <data name="PiVisitOnColonies" xml:space="preserve">
+    <value>{0:N0} на ваших колониях</value>
+  </data>
+  <data name="PiVisitNoneOwned" xml:space="preserve">
+    <value>нет в наличии</value>
+  </data>
+  <data name="WantedByColonies" xml:space="preserve">
+    <value>колонии, которые пора посетить</value>
+  </data>
+  <data name="PartlySnoozed" xml:space="preserve">
+    <value>Часть этого была отложена до {0}.</value>
   </data>
   <data name="PiSetUpTitleOne" xml:space="preserve">
     <value>Основать колонию — свободен {0} слот</value>

@@ -1232,6 +1232,30 @@ Klicken, um Vertrag {0} im Tool „Verträge“ zu öffnen.</value>
   <data name="BasisMarket" xml:space="preserve">
     <value>Markt</value>
   </data>
+  <data name="BasisAcquisition" xml:space="preserve">
+    <value>Anschaffungskosten</value>
+  </data>
+  <data name="TipProfitBasis" xml:space="preserve">
+    <value>Was der Gegenstand gekostet hat: im Bau, am Markt oder was du im Schnitt dafür bezahlt hast (Anschaffungskosten). Ist das erste oder letzte nicht bekannt, gilt stattdessen der Marktwert. Was der Verkauf gekostet hat, ist bei allen dreien vom Gewinn abgezogen.</value>
+  </data>
+  <data name="ColFees" xml:space="preserve">
+    <value>Gebühren</value>
+  </data>
+  <data name="ColAcquired" xml:space="preserve">
+    <value>Anschaffung</value>
+  </data>
+  <data name="TipProfitSum" xml:space="preserve">
+    <value>Verkauft für {0}, abzüglich {1} Gebühren und Kosten von {2}.</value>
+  </data>
+  <data name="TipCostIsMarket" xml:space="preserve">
+    <value>Diese Kosten sind ganz oder teilweise der Marktwert: Die gewählten sind dafür nicht bekannt.</value>
+  </data>
+  <data name="CostFromMarketCount" xml:space="preserve">
+    <value> · {0:N0} zum Marktwert, da nicht bekannt ist, was bezahlt wurde</value>
+  </data>
+  <data name="CsvForProfitFees" xml:space="preserve">
+    <value>Gebühren mit Gewinn</value>
+  </data>
   <data name="NoSalesMatch" xml:space="preserve">
     <value>Keine Verkäufe entsprechen den Filtern.</value>
   </data>

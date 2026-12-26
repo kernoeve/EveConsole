@@ -16,11 +16,14 @@ public sealed record SalePart(int TypeId, string Name, long Quantity, string Mar
 /// <param name="OwnerIsPersonal">Sold by a corporation that is the user's own.</param>
 /// <param name="LocationIsStation">An NPC station, rather than a player structure.</param>
 /// <param name="Build">What building the lot cost on the day; null when nothing says. Likewise <paramref name="Market"/>.</param>
+/// <param name="Acquired">What the lot cost to buy, by the average paid per unit; the market value of any item with no such figure.</param>
+/// <param name="AcquiredGaps">Some or all of <paramref name="Acquired"/> is market value, for want of what was paid.</param>
+/// <param name="Fees">What selling it took: sales tax and broker fee, or the contract's own fees.</param>
 /// <param name="Parts">What was sold, the most valuable first: one for a market sale.</param>
 /// <param name="NotForProfit">Marked by the user as such.</param>
 public sealed record Sale(DateTimeOffset When, string Kind, long SaleId, string OwnerType, long OwnerId, bool OwnerIsPersonal, string Owner,
     long LocationId, bool LocationIsStation, string Location, long BuyerId, EntityKind BuyerKind, string Buyer, string ContractTitle,
-    double Total, double? Build, double? Market, IReadOnlyList<SalePart> Parts, bool NotForProfit);
+    double Total, double? Build, double? Market, double? Acquired, bool AcquiredGaps, double Fees, IReadOnlyList<SalePart> Parts, bool NotForProfit);
 
 /// <summary>Every sale, the newest first, and the characters and corporations there are to have made them.</summary>
 public sealed record SalesLoadResult(
@@ -30,8 +33,8 @@ public sealed record SalesLoadResult(
 
 /// <summary>
 /// The user's sales, for the Sales Tracker and the two Sale Listing tools: market sales (wallet
-/// transactions) and contract sales (item-exchange contracts sold for ISK), with build/market value
-/// pulled from TypePriceSnapshots (nearest day).
+/// transactions) and contract sales (item-exchange contracts sold for ISK), with what each
+/// cost pulled from TypePriceSnapshots (nearest day) and what selling it took from the wallet journal (MarketFees).
 /// </summary>
 public sealed class SalesHistory(IDbContextFactory<AppDbContext> dbFactory, CorpActivityService names, AppErrorLogger errorLogger)
 {
@@ -148,13 +151,13 @@ public sealed class SalesHistory(IDbContextFactory<AppDbContext> dbFactory, Corp
         // Nearest-day price snapshots for the sold types (resolved in memory — a correlated
         // "nearest date" subquery can't reference the outer sale date in SQLite).
         var snaps = await db.TypePriceSnapshots.AsNoTracking().Where(s => typeIds.Contains(s.TypeId))
-            .Select(s => new { s.TypeId, s.Date, s.BuildCost, s.MarketValue }).ToListAsync(ct).ConfigureAwait(false);
+            .Select(s => new { s.TypeId, s.Date, s.BuildCost, s.MarketValue, s.AcquisitionCost }).ToListAsync(ct).ConfigureAwait(false);
 
-        // Build and market are resolved separately, each from the days that actually carry that
+        // Build, market and acquisition are resolved separately, each from the days that actually carry that
         // figure. They used to be read off one nearest-by-distance row, so a snapshot with a market
         // value and no build cost — every day before build costs were first calculated — answered
-        // "no build cost" and the caller showed a market price in its place. They are two series
-        // that happen to share a table, not one record.
+        // "no build cost" and the caller showed a market price in its place. They are three
+        // series that happen to share a table, not one record.
         static List<(string Date, double Value)> Series(
             IEnumerable<(string Date, double? Value)> rows) =>
             rows.Where(r => r.Value is not null)
@@ -167,15 +170,22 @@ public sealed class SalesHistory(IDbContextFactory<AppDbContext> dbFactory, Corp
         var marketByType = snaps.GroupBy(s => s.TypeId).ToDictionary(
             g => g.Key, g => Series(g.Select(s => (s.Date, s.MarketValue))));
 
-        (double? Build, double? Market) Snap(int typeId, DateTimeOffset when)
+        var acquiredByType = snaps.GroupBy(s => s.TypeId).ToDictionary(
+            g => g.Key, g => Series(g.Select(s => (s.Date, s.AcquisitionCost))));
+
+        (double? Build, double? Market, double? Acquired) Snap(int typeId, DateTimeOffset when)
         {
             var day = when.UtcDateTime.ToString("yyyy-MM-dd");
             return (
                 buildByType.TryGetValue(typeId, out var b)
                     ? TypePriceHistoryService.ValueAsOf(b, day) : null,
                 marketByType.TryGetValue(typeId, out var m)
-                    ? TypePriceHistoryService.ValueAsOf(m, day) : null);
+                    ? TypePriceHistoryService.ValueAsOf(m, day) : null,
+                acquiredByType.TryGetValue(typeId, out var a)
+                    ? TypePriceHistoryService.ValueAsOf(a, day) : null);
         }
+
+        var fees = await MarketFees.LoadAsync(db, ct).ConfigureAwait(false);
 
         // Owner names + the personal-corp flag.
         var allChars = await db.Characters.AsNoTracking().Select(c => new { c.Id, c.Name }).ToListAsync(ct).ConfigureAwait(false);
@@ -233,12 +243,16 @@ public sealed class SalesHistory(IDbContextFactory<AppDbContext> dbFactory, Corp
         foreach (var m in market)
         {
             if (NotASale(m.OwnerId, m.BuyerId, ours)) continue;
-            var (bu, mv) = Snap(m.TypeId, ParseDate(m.DateStr));
+            var when = ParseDate(m.DateStr);
+            var (bu, mv, ac) = Snap(m.TypeId, when);
+            var total = m.Quantity * m.UnitPrice;
             sales.Add(new Sale(
-                ParseDate(m.DateStr), "Market", m.SaleId, m.OwnerType, m.OwnerId, IsPersonal(m.OwnerId, m.OwnerType), OwnerName(m.OwnerId, m.OwnerType),
+                when, "Market", m.SaleId, m.OwnerType, m.OwnerId, IsPersonal(m.OwnerId, m.OwnerType), OwnerName(m.OwnerId, m.OwnerType),
                 m.LocationId, m.IsStation > 0, Place(m.LocationId, m.IsStation > 0, m.Location),
                 m.BuyerId, BuyerKind(m.BuyerId), BuyerName(m.BuyerId), "",
-                m.Quantity * m.UnitPrice, bu is double b ? b * m.Quantity : null, mv is double v ? v * m.Quantity : null,
+                total, bu is double b ? b * m.Quantity : null, mv is double v ? v * m.Quantity : null,
+                (ac ?? mv) is double p ? p * m.Quantity : null, ac is null && mv is not null,
+                fees.OfSale(m.OwnerId, m.OwnerType, m.SaleId, when, m.TypeId, m.LocationId, total),
                 [Part(m.TypeId, m.Quantity)], excluded.Contains(("Market", m.SaleId))));
         }
 
@@ -250,7 +264,7 @@ public sealed class SalesHistory(IDbContextFactory<AppDbContext> dbFactory, Corp
         // after: market value, else build cost, else the adjusted price.
         double Worth(ContractItemDto i, DateTimeOffset when)
         {
-            var (bu, mv) = Snap(i.TypeId, when);
+            var (bu, mv, _) = Snap(i.TypeId, when);
             var unit = mv ?? bu ?? (adjusted.TryGetValue(i.TypeId, out var a) ? a : 0);
             return unit * i.Quantity;
         }
@@ -267,11 +281,14 @@ public sealed class SalesHistory(IDbContextFactory<AppDbContext> dbFactory, Corp
                 ? list.OrderByDescending(i => Worth(i, when)).ThenBy(i => i.TypeId).ToList() : [];
             var build = SumOrNull(its.Select(i => Snap(i.TypeId, when).Build is double b ? b * i.Quantity : (double?)null));
             var mkt   = SumOrNull(its.Select(i => Snap(i.TypeId, when).Market is double m ? m * i.Quantity : (double?)null));
+            // Item by item, so one with no figure of its own doesn't put market value in place of the others' too.
+            var acq   = its.Select(i => (i.Quantity, Snap: Snap(i.TypeId, when))).ToList();
+            var paid  = SumOrNull(acq.Select(i => (i.Snap.Acquired ?? i.Snap.Market) is double p ? p * i.Quantity : (double?)null));
             sales.Add(new Sale(
                 when, "Contract", c.SaleId, c.OwnerType, c.OwnerId, IsPersonal(c.OwnerId, c.OwnerType), OwnerName(c.OwnerId, c.OwnerType),
                 c.LocationId, c.IsStation > 0, Place(c.LocationId, c.IsStation > 0, c.Location),
                 c.BuyerId, BuyerKind(c.BuyerId), BuyerName(c.BuyerId), c.Title ?? "",
-                c.Price, build, mkt, [.. its.Select(i => Part(i.TypeId, i.Quantity))], excluded.Contains(("Contract", c.SaleId))));
+                c.Price, build, mkt, paid, acq.Any(i => i.Snap is { Acquired: null, Market: not null }), fees.OfContract(c.SaleId), [.. its.Select(i => Part(i.TypeId, i.Quantity))], excluded.Contains(("Contract", c.SaleId))));
         }
 
         return new SalesLoadResult(

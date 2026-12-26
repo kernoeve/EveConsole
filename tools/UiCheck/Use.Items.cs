@@ -53,6 +53,7 @@ static partial class Use
             await Ui.Expect(() => vm.RootGroups.Count > 0 || vm.MarketConfigs.Count > 0, "the browser's tree and sources did not load", 20);
             await Ui.Expect(() => vm.MarketConfigs.Any(c => c.Id == ItemsConfig), "the seeded market source is not offered", 20);
             await ItemsAttributesAsync(vm);
+            await ItemsSkillsNeededAsync(vm);
             await ItemsLpAsync(vm);
             await ItemsOrdersAsync(vm, opened);
             await ItemsContractsAsync(vm, opened);
@@ -60,6 +61,7 @@ static partial class Use
             await ItemsBlueprintAsync(vm);
             await ItemsSkillAsync(vm);
             await ItemsReprocessAsync(vm);
+            await ReprocessingSettingsAsync(vm);
             await ItemsAssetsAsync(vm);
             await ItemsNavigationAsync(vm);
             await ItemsQuickbarAsync(vm);
@@ -217,6 +219,7 @@ static partial class Use
         await db.EsiLpStoreOffers.Where(o => o.OfferId == OfferA || o.OfferId == OfferB).ExecuteDeleteAsync();
         await db.EsiStructureNames.Where(s => s.StructureId == PrivateStructure).ExecuteDeleteAsync();
         await db.MarketTypeHistories.Where(h => h.TypeId == FakeWorld.Hull).ExecuteDeleteAsync();
+        await db.SdeTypeDogmaAttributes.Where(a => a.TypeId == FakeWorld.Hull && (a.AttributeId == 182 || a.AttributeId == 277)).ExecuteDeleteAsync();   // Fitting asks what flying it takes
         var d = await db.MarketDefaultSettings.FirstOrDefaultAsync(s => s.Id == 1);
         if (d is not null)
         {
@@ -440,7 +443,7 @@ static partial class Use
         Check.That(to.Count == 2 && to[0].OutputTypeId == FakeWorld.MinA && to[0].Yield == RefineYield.Apply(400, to[0].Rate) && to[0].YieldText == to[0].Yield.ToString("N0"),
             $"the ore gives: {string.Join(", ", to.Select(o => $"{o.OutputName} {o.YieldText}"))}");
         Check.That(to.Any(o => o.OutputTypeId == FakeWorld.MinB && (o.Yield > 0 || o.YieldText == "<1")), "the one unit of Mineral Bravo");
-        Check.That(vm.SelectedItem.HasReprocessedTo && vm.SelectedItem.HasIndustry && vm.SelectedItem.RefineRateText.Length > 0, "the ore's industry tab is empty");
+        Check.That(vm.SelectedItem.HasReprocessedTo && vm.SelectedItem.HasIndustry && vm.SelectedItem.ReprocessedToNote.Length > 0, "the ore's industry tab is empty");
 
         await ShowItemAsync(vm, FakeWorld.MinA, "Mineral Alpha");
         var from = vm.ReprocessedFromShown;
