@@ -337,4 +337,7 @@
   <data name="MuteDo" xml:space="preserve">
     <value>止める</value>
   </data>
+  <data name="AlertNamed" xml:space="preserve">
+    <value>名前を呼ばれたか返信があったとき</value>
+  </data>
 </root>

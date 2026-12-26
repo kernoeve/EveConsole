@@ -67,6 +67,7 @@ public sealed class PanelGroupChatVm : ReactiveObject, IDisposable
         if (_started) return;
         _started = true;
         _chat.PanelLineArrived += OnLine;
+        _chat.PanelLineReplaced += OnReplaced;
         _chat.Rows.CollectionChanged += OnRowsChanged;
         FillRooms();
     }
@@ -76,6 +77,7 @@ public sealed class PanelGroupChatVm : ReactiveObject, IDisposable
         if (!_started) return;
         _started = false;
         _chat.PanelLineArrived -= OnLine;
+        _chat.PanelLineReplaced -= OnReplaced;
         _chat.Rows.CollectionChanged -= OnRowsChanged;
     }
 
@@ -126,6 +128,13 @@ public sealed class PanelGroupChatVm : ReactiveObject, IDisposable
         Lines.Add(line);
         if (Lines.Count > MostShown) Lines.RemoveAt(0);
         ScrollToEndRequested?.Invoke();
+    }
+
+    private void OnReplaced(string roomId, GroupLineVm line)
+    {
+        if (_selected?.Id != roomId) return;
+        for (var i = 0; i < Lines.Count; i++)
+            if (Lines[i].Id == line.Id) { Lines[i] = line; return; }
     }
 
     /// <summary>Clicked into or written in: what's showing has been read.</summary>
@@ -195,6 +204,7 @@ public sealed class PanelDmVm : ReactiveObject, IDisposable
         _started = true;
         _messages.ConversationsChanged += FillPeople;
         _messages.LineArrived += OnLine;
+        _messages.LineReplaced += OnReplaced;
         FillPeople();
     }
 
@@ -204,6 +214,7 @@ public sealed class PanelDmVm : ReactiveObject, IDisposable
         _started = false;
         _messages.ConversationsChanged -= FillPeople;
         _messages.LineArrived -= OnLine;
+        _messages.LineReplaced -= OnReplaced;
     }
 
     /// <summary>Everyone, newest first. Replaced only when something shows differently, so the pick stays.</summary>
@@ -234,6 +245,11 @@ public sealed class PanelDmVm : ReactiveObject, IDisposable
     private void OnLine(DmKey key, DmLine line)
     {
         if (Conversation is { } open && open.Key == key) open.Add(line);
+    }
+
+    private void OnReplaced(DmKey key, DmLine line)
+    {
+        if (Conversation is { } open && open.Key == key) open.Replace(line);
     }
 
     /// <summary>Clicked into or written in: the open conversation has been read.</summary>

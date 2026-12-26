@@ -337,4 +337,7 @@
   <data name="MuteDo" xml:space="preserve">
     <value>Запретить</value>
   </data>
+  <data name="AlertNamed" xml:space="preserve">
+    <value>Когда меня называют или отвечают мне</value>
+  </data>
 </root>

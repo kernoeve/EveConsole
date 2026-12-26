@@ -4641,6 +4641,36 @@
      }
     }
    },
+   "ChatMuted": {
+    "type": "object",
+    "required": [
+     "character",
+     "channelId",
+     "until",
+     "reason"
+    ],
+    "properties": {
+     "character": {
+      "$ref": "#/components/schemas/Character"
+     },
+     "channelId": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "until": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "reason": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
    "ChatMutes": {
     "type": "object",
     "required": [
@@ -4650,34 +4680,7 @@
      "mutes": {
       "type": "array",
       "items": {
-       "type": "object",
-       "required": [
-        "character",
-        "channelId",
-        "until",
-        "reason"
-       ],
-       "properties": {
-        "character": {
-         "$ref": "#/components/schemas/Character"
-        },
-        "channelId": {
-         "type": [
-          "string",
-          "null"
-         ]
-        },
-        "until": {
-         "type": [
-          "string",
-          "null"
-         ]
-        },
-        "reason": {
-         "type": "string"
-        }
-       },
-       "additionalProperties": false
+       "$ref": "#/components/schemas/ChatMuted"
       }
      }
     },
@@ -4714,6 +4717,22 @@
     },
     "additionalProperties": false
    },
+   "ChatVersion": {
+    "type": "object",
+    "required": [
+     "body",
+     "replacedAt"
+    ],
+    "properties": {
+     "body": {
+      "type": "string"
+     },
+     "replacedAt": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
    "ChatSeen": {
     "type": "object",
     "required": [
@@ -4738,20 +4757,7 @@
      "earlier": {
       "type": "array",
       "items": {
-       "type": "object",
-       "required": [
-        "body",
-        "replacedAt"
-       ],
-       "properties": {
-        "body": {
-         "type": "string"
-        },
-        "replacedAt": {
-         "type": "string"
-        }
-       },
-       "additionalProperties": false
+       "$ref": "#/components/schemas/ChatVersion"
       }
      },
      "before": {
@@ -4759,6 +4765,30 @@
       "items": {
        "$ref": "#/components/schemas/ChatSeenMessage"
       }
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatReport": {
+    "type": "object",
+    "required": [
+     "reporter",
+     "reason",
+     "note",
+     "createdAt"
+    ],
+    "properties": {
+     "reporter": {
+      "$ref": "#/components/schemas/Character"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "createdAt": {
+      "type": "string"
      }
     },
     "additionalProperties": false
@@ -4784,28 +4814,7 @@
      "reports": {
       "type": "array",
       "items": {
-       "type": "object",
-       "required": [
-        "reporter",
-        "reason",
-        "note",
-        "createdAt"
-       ],
-       "properties": {
-        "reporter": {
-         "$ref": "#/components/schemas/Character"
-        },
-        "reason": {
-         "type": "string"
-        },
-        "note": {
-         "type": "string"
-        },
-        "createdAt": {
-         "type": "string"
-        }
-       },
-       "additionalProperties": false
+       "$ref": "#/components/schemas/ChatReport"
       }
      }
     },

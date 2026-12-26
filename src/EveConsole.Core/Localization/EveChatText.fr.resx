@@ -337,4 +337,7 @@ Tapez @ et un nom pour attirer l’attention de quelqu’un.</value>
   <data name="MuteDo" xml:space="preserve">
     <value>Empêcher</value>
   </data>
+  <data name="AlertNamed" xml:space="preserve">
+    <value>Quand on me nomme ou me répond</value>
+  </data>
 </root>

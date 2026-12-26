@@ -85,7 +85,7 @@ public sealed class EveChatDmSource : IDmSource
             Name     = direct?.With.Name ?? name,
             Server   = s.Server.Name,
             Presence = s.IsOnline(peer) switch { true => DmPresence.Online, false => DmPresence.Offline, _ => DmPresence.Unknown },
-            LastText = direct is null ? "" : direct.LastBody.Length > 0 || direct.LastId == 0 ? ChatWords.Shown(direct.LastBody, [direct.With, new(s.Me.CharacterId, s.Me.CharacterName)]) : EveChatText.Picture,
+            LastText = direct is null ? "" : direct.LastBody.Length > 0 || direct.LastId == 0 ? ChatWords.Plain(ChatWords.Shown(direct.LastBody, [direct.With, new(s.Me.CharacterId, s.Me.CharacterName)])) : EveChatText.Picture,
             LastAt   = direct?.LastAt is { } at ? At(at) : "",
             Unread   = direct?.Unread ?? 0,
             Alerts   = direct?.Unread ?? 0,

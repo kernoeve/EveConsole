@@ -337,4 +337,7 @@
   <data name="MuteDo" xml:space="preserve">
     <value>禁止</value>
   </data>
+  <data name="AlertNamed" xml:space="preserve">
+    <value>有人提到我或回复我时</value>
+  </data>
 </root>

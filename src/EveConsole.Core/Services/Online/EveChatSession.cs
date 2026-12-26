@@ -314,8 +314,8 @@ public sealed class EveChatSession
                 if (m.Id <= _since || !_arrived.Add(m.Id)) { other.Add(m); continue; }
                 if (_arrived.Count > MostSeen) { _since = _arrived.Order().ElementAt(MostSeen / 2); _arrived.RemoveWhere(id => id <= _since); }
 
+                Follow(m, messages);          // ⚠️ First: the answer that begins a thread under one's own message is news too.
                 var alert = CallsFor(m);
-                Follow(m, messages);
                 unknown |= !Count(m);
                 news.Add((m, alert));
             }

@@ -337,4 +337,7 @@
   <data name="MuteDo" xml:space="preserve">
     <value>막기</value>
   </data>
+  <data name="AlertNamed" xml:space="preserve">
+    <value>내 이름이 불리거나 답글이 달릴 때</value>
+  </data>
 </root>

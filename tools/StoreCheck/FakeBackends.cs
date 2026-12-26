@@ -187,6 +187,7 @@ sealed class FakeCloudflare
     /// <summary>Whether R2 was switched on for the account, which takes a card.</summary>
     public bool R2IsOn { get; set; } = true;
     public Dictionary<string, JsonNode?> Buckets { get; } = [];      // name → its lifecycle
+    public Dictionary<string, string> Classes { get; } = [];         // script → the tag its classes were last given
     public Dictionary<string, string> Schedules { get; } = [];       // script → its crons
     private readonly Dictionary<string, SqliteConnection> _tables = [];   // uuid → the database itself
 
@@ -281,6 +282,8 @@ sealed class FakeCloudflare
             Schedules[c.Args[1]] = string.Join("|", JsonNode.Parse(c.Body)!.AsArray().Select(s => s!["cron"]!.GetValue<string>()));
             return Ok(new { });
         });
+        // ⚠️ Classes told of twice, or bound to without having been told of, are refused as Cloudflare does.
+        Map(HttpMethod.Get, $"{A}/workers/scripts", _ => Ok(Uploads.Select(u => u.Script).Distinct().Select(id => new { id, migration_tag = Classes.GetValueOrDefault(id) }).ToList()));
         // What it is bound to: as it was sent, but a database goes by another name coming back.
         Map(HttpMethod.Get, $"{A}/workers/scripts/{{}}/settings", c =>
         {
@@ -292,6 +295,11 @@ sealed class FakeCloudflare
         Map(HttpMethod.Put, $"{A}/workers/scripts/{{}}", c =>
         {
             var (metadata, module) = Multipart(c);
+            var told = metadata["migrations"];
+            if (told is not null && told["old_tag"]?.GetValue<string>() != Classes.GetValueOrDefault(c.Args[1])) return Fail(10079, "Migration tag precondition failed", 412);
+            if (told is not null) Classes[c.Args[1]] = told["new_tag"]!.GetValue<string>();
+            if (metadata["bindings"]!.AsArray().Any(b => b!["type"]!.GetValue<string>() == "durable_object_namespace") && !Classes.ContainsKey(c.Args[1]))
+                return Fail(10061, "Cannot create binding for class that has no migration", 400);
             Uploads.Add((c.Args[1], metadata, module));
             return Ok(new { id = c.Args[1] });
         });

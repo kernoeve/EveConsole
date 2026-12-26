@@ -8,6 +8,7 @@
              Background="{DynamicResource SurfaceBaseBrush}">
 
   <UserControl.Styles>
+    <StyleInclude Source="avares://EveConsole/Views/MarkdownStyles.axaml" />
     <Style Selector="ListBox.lines ListBoxItem"><Setter Property="Padding" Value="0" /><Setter Property="Background" Value="Transparent" /></Style>
     <Style Selector="ListBox.lines ListBoxItem:selected /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
     <Style Selector="ListBox.lines ListBoxItem:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>

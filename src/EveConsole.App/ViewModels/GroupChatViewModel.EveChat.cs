@@ -123,7 +123,8 @@ public sealed partial class GroupChatViewModel
         if (page.Value is not { } p) { StatusText = page.Error ?? ""; return true; }
 
         // ⚠️ What arrived while it was being read is already here.
-        foreach (var m in p.Messages) Place(ToEveChatLine(new EveChatSaid(session, m)));
+        foreach (var m in p.Messages) { _names[m.Author.Id] = m.Author.Name; Place(ToEveChatLine(new EveChatSaid(session, m))); }
+        ShowOnline(session);
         HasEarlier = p.More;
         if (Thread is { } thread) await thread.LoadAsync();
         return true;
@@ -153,6 +154,7 @@ public sealed partial class GroupChatViewModel
     private void OnEveChatMessage(EveChatSession s, ChatMessage m, bool alert)
     {
         if (s.ChannelOf(m.ChannelId) is null) return;   // Between two people: the Messages tool's.
+        _names[m.Author.Id] = m.Author.Name;
         var open     = IsOpen(s, m.ChannelId);
         var inThread = open && Thread?.Take(m) == true;
         if (m.Shown)
@@ -171,6 +173,7 @@ public sealed partial class GroupChatViewModel
 
     private void OnEveChatUpdated(EveChatSession s, ChatMessage m)
     {
+        if (m.Shown && s.ChannelOf(m.ChannelId) is not null) PanelLineReplaced?.Invoke(IdentityOf(s, m.ChannelId), ToEveChatLine(new EveChatSaid(s, m)));
         if (!IsOpen(s, m.ChannelId)) return;
         Thread?.Take(m);
         for (var i = 0; i < Lines.Count; i++)
@@ -391,6 +394,7 @@ public sealed partial class GroupChatViewModel
     private void ShowOnline(EveChatSession session)
     {
         var online  = session.Online;
+        _names[session.Me.CharacterId] = session.Me.CharacterName;
         var unknown = online.Where(id => !_names.ContainsKey(id)).ToList();
         if (unknown.Count > 0 && _directory is not null) _ = LearnNamesAsync(unknown);
 

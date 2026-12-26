@@ -337,4 +337,7 @@ Tippe @ und einen Namen, um jemanden anzusprechen.</value>
   <data name="MuteDo" xml:space="preserve">
     <value>Verbieten</value>
   </data>
+  <data name="AlertNamed" xml:space="preserve">
+    <value>Wenn ich genannt werde oder jemand antwortet</value>
+  </data>
 </root>

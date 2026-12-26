@@ -22,6 +22,7 @@ public sealed class AlarmActionRunner
     private readonly ClientSignals                   _signals;
     private readonly AlarmMuteState                  _mute;
     private readonly AlarmConditionRegistry          _registry;
+    private readonly Online.EveChatService?          _eveChat;
 
     public AlarmActionRunner(
         IDbContextFactory<AppDbContext> dbFactory,
@@ -29,7 +30,8 @@ public sealed class AlarmActionRunner
         AppErrorLogger                  errors,
         ClientSignals                   signals,
         AlarmMuteState                  mute,
-        AlarmConditionRegistry          registry)
+        AlarmConditionRegistry          registry,
+        Online.EveChatService?          eveChat = null)
     {
         _dbFactory = dbFactory;
         _sounds    = sounds;
@@ -37,6 +39,7 @@ public sealed class AlarmActionRunner
         _signals   = signals;
         _mute      = mute;
         _registry  = registry;
+        _eveChat   = eveChat;
     }
 
     /// <summary>Hands the agent something to tell the user about. Set by MainWindow.</summary>
@@ -170,6 +173,15 @@ public sealed class AlarmActionRunner
                         somethingElse       = true;
                         break;
 
+                    case AlarmActionKind.EveChat:
+                        // Here and not at the clients: it is posted once, however many are listening.
+                        var said = Str(cfg, "message") is { Length: > 0 } words ? Expand(words, alarm, evt) : $"**{defaults.Title}**\n{defaults.Body}";
+                        if (Str(cfg, "server") is not { } server || Str(cfg, "channel") is not { } channel) throw new InvalidOperationException("No channel was chosen.");
+                        // ⚠️ Not waited for: a server that does not answer would hold up the sound that wakes somebody.
+                        if (_eveChat is { } chat) _ = PostAsync(chat, server, channel, said, alarm.Id);
+                        somethingElse = true;
+                        break;
+
                     case AlarmActionKind.TtsDirect:
                         // The user's own words if they wrote any, else what the check composed,
                         // else the check's default title and body read as a sentence.
@@ -237,6 +249,15 @@ public sealed class AlarmActionRunner
             return;
 
         await _signals.PublishAsync(JsonSerializer.Serialize(signal), ct);
+    }
+
+    private async Task PostAsync(Online.EveChatService chat, string server, string channel, string text, long alarmId)
+    {
+        try
+        {
+            if (await chat.PostAsync(server, channel, text) is { Length: > 0 } refused) throw new InvalidOperationException(refused);
+        }
+        catch (Exception ex) { _errors.Log("AlarmActionRunner", $"{AlarmActionKind.EveChat} for alarm {alarmId}", ex); }
     }
 
     /// <summary>

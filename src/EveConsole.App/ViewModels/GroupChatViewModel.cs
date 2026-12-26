@@ -394,12 +394,14 @@ public sealed partial class GroupChatViewModel : ReactiveObject
                  })
             command.ThrownExceptions.Subscribe(e => StatusText = e.Message);
 
-        AlertChoices =
+        _alertChoices =
         [
             new(JabberRoomAlert.Mentions, JabberText.RoomAlertMentions),
             new(JabberRoomAlert.All, JabberText.RoomAlertAll),
             new(JabberRoomAlert.None, JabberText.RoomAlertNone),
         ];
+        // Keywords are Jabber's, and threads are EVEChat's.
+        _eveChatAlertChoices = [new(JabberRoomAlert.Mentions, EveChatText.AlertNamed), .. _alertChoices.Skip(1)];
 
         // ⚠️ The one list of room types, for both dropdowns and the room list: a new type only needs adding here.
         RoomTypeChoices =
@@ -743,7 +745,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
 
     private void RaisePanes()
     {
-        foreach (var name in new[] { nameof(ShowNothing), nameof(ShowConversation), nameof(ShowOccupants), nameof(ShowRoomControls), nameof(ShowSubchannels), nameof(ShowJabberServer), nameof(ShowInvite), nameof(ShowAddRooms), nameof(ShowRoomChoices), nameof(ShowEveChatServer), nameof(ShowThread), nameof(IsEveChatChannel) })
+        foreach (var name in new[] { nameof(ShowNothing), nameof(ShowConversation), nameof(ShowOccupants), nameof(ShowRoomControls), nameof(ShowSubchannels), nameof(ShowJabberServer), nameof(ShowInvite), nameof(ShowAddRooms), nameof(ShowRoomChoices), nameof(ShowEveChatServer), nameof(ShowThread), nameof(IsEveChatChannel), nameof(AlertChoices) })
             this.RaisePropertyChanged(name);
     }
 
@@ -1009,6 +1011,9 @@ public sealed partial class GroupChatViewModel : ReactiveObject
     /// <summary>Raised on the UI thread with a new line and the room or server it's in (its Identity).</summary>
     public event Action<string, GroupLineVm>? PanelLineArrived;
 
+    /// <summary>A message is not as it was: edited, taken down or reacted to.</summary>
+    public event Action<string, GroupLineVm>? PanelLineReplaced;
+
     private void RaisePanelLine(JabberStoredMessage m)
     {
         if (m.IsRoom) PanelLineArrived?.Invoke(new GroupChatRowVm { Kind = GroupRowKind.Room, ServerId = m.AccountId, Key = m.Conversation }.Identity, ToLine(m));
@@ -1187,7 +1192,8 @@ public sealed partial class GroupChatViewModel : ReactiveObject
 
     // ── Details of what is selected ───────────────────────────────────────────
 
-    public IReadOnlyList<JabberAlertChoice> AlertChoices { get; }
+    private readonly IReadOnlyList<JabberAlertChoice> _alertChoices, _eveChatAlertChoices;
+    public IReadOnlyList<JabberAlertChoice> AlertChoices => SelectedRow is { IsEveChat: true } ? _eveChatAlertChoices : _alertChoices;
 
     private JabberAlertChoice? _chosenAlert;
     public JabberAlertChoice? ChosenAlert

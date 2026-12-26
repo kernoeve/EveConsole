@@ -181,6 +181,9 @@ public sealed class EveChatService(OnlineServers servers, AppPreferencesService 
     public async Task<string> PostAsync(string address, string channelId, string text, CancellationToken ct = default)
     {
         if ((await servers.AllAsync(ct)).FirstOrDefault(s => s.Server.Address == address) is not { } server) return EveChatText.NoServer;
+        // ⚠️ What is posted has words of other people's in it, from an intel channel say: they must not call
+        // everybody, or anybody, by the way the server writes a name.
+        text = text.Replace("<!", "< !", StringComparison.Ordinal).Replace("<@", "< @", StringComparison.Ordinal);
         const int most = 4000;
         if (text.Length > most) text = text[..(most - 1)] + "…";
         var send   = new NewChatMessage(Guid.NewGuid().ToString("N"), text, [], null, false);

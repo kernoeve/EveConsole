@@ -383,4 +383,8 @@ Type @ and a name to call for somebody’s attention.</value>
     <value>Stop them</value>
     <comment>Button.</comment>
   </data>
+  <data name="AlertNamed" xml:space="preserve">
+    <value>When I am named or answered</value>
+    <comment>In a channel's alert choices, beside 'Every message' and 'Nothing': when somebody names you, or answers in a thread you are in.</comment>
+  </data>
 </root>

@@ -7,6 +7,7 @@
              x:DataType="vm:MessagesViewModel">
 
   <UserControl.Styles>
+    <StyleInclude Source="avares://EveConsole/Views/MarkdownStyles.axaml" />
     <Style Selector="Button.reaction"><Setter Property="Padding" Value="6 1" /><Setter Property="Margin" Value="0 0 4 2" /><Setter Property="MinHeight" Value="0" /><Setter Property="CornerRadius" Value="10" />
       <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="BorderBrush" Value="{DynamicResource SurfaceRaisedBrush}" /></Style>
     <Style Selector="Button.reaction.mine"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /><Setter Property="Background" Value="{DynamicResource AccentSurfaceBrush}" /></Style>

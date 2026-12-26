@@ -41,7 +41,31 @@ public static partial class ChatWords
     }
 
     /// <summary>One line of it, for a list or a notification. Of a picture alone, <paramref name="picture"/>.</summary>
-    public static string Line(ChatMessage message, string picture) => Shown(message).ReplaceLineEndings(" ").Trim() is { Length: > 0 } text ? text : message.Images.Count > 0 ? picture : "";
+    public static string Line(ChatMessage message, string picture) => Plain(Shown(message)) is { Length: > 0 } text ? text : message.Images.Count > 0 ? picture : "";
+
+    /// <summary>One line of a text already with names, without the signs its formatting is written with.</summary>
+    public static string Plain(string shown)
+    {
+        var text = Links().Replace(LineSigns().Replace(shown, ""), "$1");
+        text = Emphasis().Replace(DoubleSigns().Replace(text, ""), "");
+        return Blanks().Replace(text, " ").Trim();
+    }
+
+    [GeneratedRegex(@"^\s*(?:>+ ?|[-*+] |#{1,6} |```\w*)+", RegexOptions.Multiline)]
+    private static partial Regex LineSigns();
+
+    [GeneratedRegex(@"!?\[([^\]\n]*)\]\([^)\s]*\)")]
+    private static partial Regex Links();
+
+    [GeneratedRegex(@"\*\*|~~|`+|(?<!\w)__|__(?!\w)")]
+    private static partial Regex DoubleSigns();
+
+    // ⚠️ Not one inside a word or a sum: 2*3 and some_name stay as they are.
+    [GeneratedRegex(@"(?<![\w*])\*(?=\S)|(?<=\S)\*(?![\w*])|(?<!\w)_(?=\S)|(?<=\S)_(?!\w)")]
+    private static partial Regex Emphasis();
+
+    [GeneratedRegex(@"\s+")]
+    private static partial Regex Blanks();
 
     /// <summary>What somebody typed, as it is kept. Only names that were chosen count, the longest first: one may begin with another.</summary>
     public static string Kept(string typed, IEnumerable<OnlineCharacter> chosen)
