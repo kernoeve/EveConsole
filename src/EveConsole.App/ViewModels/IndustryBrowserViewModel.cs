@@ -169,7 +169,7 @@ public class IndustryBrowserViewModel : ReactiveObject
 
     /// <summary>A job status as the grid shows it, from ESI's word. One this does not know is
     /// shown as ESI's word, capitalised.</summary>
-    private static string JobStatusLabel(string status) => status switch
+    internal static string JobStatusLabel(string status) => status switch
     {
         "active"    => IndustryText.JobStatusActive,
         "paused"    => IndustryText.JobStatusPaused,
@@ -582,9 +582,9 @@ public class IndustryBrowserViewModel : ReactiveObject
 
     private static string FormatDuration(TimeSpan ts)
     {
-        if (ts.TotalDays >= 1)    return $"{(int)ts.TotalDays}d {ts.Hours}h {ts.Minutes}m";
-        if (ts.TotalHours >= 1)   return $"{(int)ts.TotalHours}h {ts.Minutes}m";
-        if (ts.TotalMinutes >= 1) return $"{(int)ts.TotalMinutes}m {ts.Seconds}s";
-        return $"{ts.Seconds}s";
+        if (ts.TotalDays >= 1)    return string.Format(CommonText.DurationDaysHoursMinutes, (int)ts.TotalDays, ts.Hours, ts.Minutes);
+        if (ts.TotalHours >= 1)   return string.Format(CommonText.DurationHoursMinutes, (int)ts.TotalHours, ts.Minutes);
+        if (ts.TotalMinutes >= 1) return string.Format(CommonText.DurationMinutesSeconds, (int)ts.TotalMinutes, ts.Seconds);
+        return string.Format(CommonText.DurationSeconds, ts.Seconds);
     }
 }

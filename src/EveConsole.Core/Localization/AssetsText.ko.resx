@@ -1582,4 +1582,10 @@
   <data name="SeriesAcquisition" xml:space="preserve">
     <value>취득</value>
   </data>
+  <data name="PriceHistoryNotLoaded" xml:space="preserve">
+    <value>가격 기록을 표시하지 못했습니다</value>
+  </data>
+  <data name="ItemIconsNotLoaded" xml:space="preserve">
+    <value>아이템 그림을 불러오지 못했습니다</value>
+  </data>
 </root>

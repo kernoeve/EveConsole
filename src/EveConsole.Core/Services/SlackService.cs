@@ -502,8 +502,8 @@ public partial class SlackService
         string channelId, byte[] content, string filename, string? title = null,
         string? comment = null, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(channelId)) return "No channel to upload to.";
-        if (content.Length == 0)                  return "Nothing to upload.";
+        if (string.IsNullOrWhiteSpace(channelId)) return SettingsText.SlackNoChannel;
+        if (content.Length == 0)                  return SettingsText.SlackNothingToUpload;
 
         try
         {
@@ -525,16 +525,14 @@ public partial class SlackService
                 // token issued before files:write was requested cannot gain it by being used;
                 // the connection has to be made again.
                 return why.Contains("missing_scope", StringComparison.OrdinalIgnoreCase)
-                    ? "Slack has not granted this connection permission to upload files. " +
-                      "Reconnect Slack in Settings — the token was issued before the app asked " +
-                      "for it, and an existing one cannot gain a scope."
+                    ? SettingsText.SlackNoUploadRight
                     : why;
             }
 
             var uploadUrl = getRoot.GetProperty("upload_url").GetString() ?? "";
             var fileId    = getRoot.GetProperty("file_id").GetString() ?? "";
             if (uploadUrl.Length == 0 || fileId.Length == 0)
-                return "Slack did not return an upload URL.";
+                return SettingsText.SlackNoUploadUrl;
 
             // 2. The bytes. ⚠️ No bearer token on this one: the URL is its own credential, and
             // it is not a slack.com host.
@@ -544,7 +542,7 @@ public partial class SlackService
                 body.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
                 using var putRes = await raw.PostAsync(uploadUrl, body, ct);
                 if (!putRes.IsSuccessStatusCode)
-                    return $"Upload rejected: HTTP {(int)putRes.StatusCode}";
+                    return string.Format(SettingsText.SlackUploadRejected, (int)putRes.StatusCode);
             }
 
             // 3. Finish it, and say where it goes.

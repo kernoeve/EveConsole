@@ -400,4 +400,154 @@
   <data name="AlarmActionEveChat" xml:space="preserve">
     <value>EVEChat-Kanal</value>
   </data>
+  <data name="Cut" xml:space="preserve">
+    <value>Ausschneiden</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Kopieren</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Einfügen</value>
+  </data>
+  <data name="ScrollHere" xml:space="preserve">
+    <value>Hierhin scrollen</value>
+  </data>
+  <data name="ScrollTop" xml:space="preserve">
+    <value>Anfang</value>
+  </data>
+  <data name="ScrollBottom" xml:space="preserve">
+    <value>Ende</value>
+  </data>
+  <data name="ScrollLeftEdge" xml:space="preserve">
+    <value>Linker Rand</value>
+  </data>
+  <data name="ScrollRightEdge" xml:space="preserve">
+    <value>Rechter Rand</value>
+  </data>
+  <data name="ScrollPageUp" xml:space="preserve">
+    <value>Seite nach oben</value>
+  </data>
+  <data name="ScrollPageDown" xml:space="preserve">
+    <value>Seite nach unten</value>
+  </data>
+  <data name="ScrollPageLeft" xml:space="preserve">
+    <value>Seite nach links</value>
+  </data>
+  <data name="ScrollPageRight" xml:space="preserve">
+    <value>Seite nach rechts</value>
+  </data>
+  <data name="ScrollUp" xml:space="preserve">
+    <value>Nach oben scrollen</value>
+  </data>
+  <data name="ScrollDown" xml:space="preserve">
+    <value>Nach unten scrollen</value>
+  </data>
+  <data name="ScrollLeft" xml:space="preserve">
+    <value>Nach links scrollen</value>
+  </data>
+  <data name="ScrollRight" xml:space="preserve">
+    <value>Nach rechts scrollen</value>
+  </data>
+  <data name="HintDate" xml:space="preserve">
+    <value>JJJJ-MM-TT</value>
+  </data>
+  <data name="HintDateTime" xml:space="preserve">
+    <value>JJJJ-MM-TT hh:mm</value>
+  </data>
+  <data name="CouldNotLoad" xml:space="preserve">
+    <value>Laden fehlgeschlagen</value>
+  </data>
+  <data name="CouldNotAdd" xml:space="preserve">
+    <value>Hinzufügen fehlgeschlagen</value>
+  </data>
+  <data name="CouldNotSave" xml:space="preserve">
+    <value>Speichern fehlgeschlagen</value>
+  </data>
+  <data name="CouldNotDelete" xml:space="preserve">
+    <value>Löschen fehlgeschlagen</value>
+  </data>
+  <data name="CouldNotPaste" xml:space="preserve">
+    <value>Einfügen fehlgeschlagen</value>
+  </data>
+  <data name="EsiNotAvailable" xml:space="preserve">
+    <value>ESI ist nicht verfügbar.</value>
+  </data>
+  <data name="EsiPaused" xml:space="preserve">
+    <value>ESI ist gerade pausiert; versuchen Sie es gleich noch einmal.</value>
+  </data>
+  <data name="NetNotConnected" xml:space="preserve">
+    <value>Nicht verbunden.</value>
+  </data>
+  <data name="NetClosed" xml:space="preserve">
+    <value>Der Server hat die Verbindung beendet.</value>
+  </data>
+  <data name="NetNoAnswer" xml:space="preserve">
+    <value>Der Server hat nicht rechtzeitig geantwortet.</value>
+  </data>
+  <data name="NetBadCertificate" xml:space="preserve">
+    <value>Dem Zertifikat des Servers wird nicht vertraut.</value>
+  </data>
+  <data name="NetStoppedTaking" xml:space="preserve">
+    <value>Der Server nimmt keine Daten mehr an.</value>
+  </data>
+  <data name="NetNoBackground" xml:space="preserve">
+    <value>Nirgends laufen die Hintergrundprozesse, daher wurde dies nicht ausgeführt.</value>
+  </data>
+  <data name="NetBackgroundSilent" xml:space="preserve">
+    <value>Der Hintergrundprozess hat nicht geantwortet; möglicherweise wurde dies nicht ausgeführt.</value>
+  </data>
+  <data name="NetUnknownCommand" xml:space="preserve">
+    <value>Nichts weiß, wie {0} ausgeführt wird.</value>
+  </data>
+  <data name="SavedPasswordUnreadable" xml:space="preserve">
+    <value>Das gespeicherte Passwort lässt sich nicht öffnen; das passiert, wenn sich das Datenbankpasswort ändert. Geben Sie es erneut ein.</value>
+  </data>
+  <data name="NoPasswordSaved" xml:space="preserve">
+    <value>Es ist kein Passwort gespeichert.</value>
+  </data>
+  <data name="LoginTimedOut" xml:space="preserve">
+    <value>Die Anmeldung wurde abgebrochen oder hat zu lange gedauert.</value>
+  </data>
+  <data name="LoginBadAnswer" xml:space="preserve">
+    <value>Die Antwort der Anmeldeseite passte nicht zu dieser Anmeldung. Versuchen Sie es noch einmal.</value>
+  </data>
+  <data name="NoDatabasePassword" xml:space="preserve">
+    <value>Diese Anmeldung kann nicht gespeichert werden: Die Datenbank hat kein Passwort, mit dem sie gesichert werden könnte.</value>
+  </data>
+  <data name="CouldNotCheck" xml:space="preserve">
+    <value>Prüfung fehlgeschlagen: {0}</value>
+  </data>
+  <data name="KeyNumpad" xml:space="preserve">
+    <value>Ziffernblock {0}</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Leertaste</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>Pfeil links</value>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>Pfeil oben</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>Pfeil rechts</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>Pfeil unten</value>
+  </data>
+  <data name="KeyLeftOf" xml:space="preserve">
+    <value>{0} links</value>
+  </data>
+  <data name="KeyRightOf" xml:space="preserve">
+    <value>{0} rechts</value>
+  </data>
+  <data name="KeyMouseMiddle" xml:space="preserve">
+    <value>Mittlere Maustaste</value>
+  </data>
+  <data name="KeyMouseBack" xml:space="preserve">
+    <value>Maustaste Zurück</value>
+  </data>
+  <data name="KeyMouseForward" xml:space="preserve">
+    <value>Maustaste Vorwärts</value>
+  </data>
 </root>

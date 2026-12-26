@@ -400,4 +400,154 @@
   <data name="AlarmActionEveChat" xml:space="preserve">
     <value>EVEChat のチャンネル</value>
   </data>
+  <data name="Cut" xml:space="preserve">
+    <value>切り取り</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>貼り付け</value>
+  </data>
+  <data name="ScrollHere" xml:space="preserve">
+    <value>ここまでスクロール</value>
+  </data>
+  <data name="ScrollTop" xml:space="preserve">
+    <value>先頭</value>
+  </data>
+  <data name="ScrollBottom" xml:space="preserve">
+    <value>末尾</value>
+  </data>
+  <data name="ScrollLeftEdge" xml:space="preserve">
+    <value>左端</value>
+  </data>
+  <data name="ScrollRightEdge" xml:space="preserve">
+    <value>右端</value>
+  </data>
+  <data name="ScrollPageUp" xml:space="preserve">
+    <value>前のページ</value>
+  </data>
+  <data name="ScrollPageDown" xml:space="preserve">
+    <value>次のページ</value>
+  </data>
+  <data name="ScrollPageLeft" xml:space="preserve">
+    <value>1ページ左へ</value>
+  </data>
+  <data name="ScrollPageRight" xml:space="preserve">
+    <value>1ページ右へ</value>
+  </data>
+  <data name="ScrollUp" xml:space="preserve">
+    <value>上へスクロール</value>
+  </data>
+  <data name="ScrollDown" xml:space="preserve">
+    <value>下へスクロール</value>
+  </data>
+  <data name="ScrollLeft" xml:space="preserve">
+    <value>左へスクロール</value>
+  </data>
+  <data name="ScrollRight" xml:space="preserve">
+    <value>右へスクロール</value>
+  </data>
+  <data name="HintDate" xml:space="preserve">
+    <value>年-月-日</value>
+  </data>
+  <data name="HintDateTime" xml:space="preserve">
+    <value>年-月-日 時:分</value>
+  </data>
+  <data name="CouldNotLoad" xml:space="preserve">
+    <value>読み込めませんでした</value>
+  </data>
+  <data name="CouldNotAdd" xml:space="preserve">
+    <value>追加できませんでした</value>
+  </data>
+  <data name="CouldNotSave" xml:space="preserve">
+    <value>保存できませんでした</value>
+  </data>
+  <data name="CouldNotDelete" xml:space="preserve">
+    <value>削除できませんでした</value>
+  </data>
+  <data name="CouldNotPaste" xml:space="preserve">
+    <value>貼り付けできませんでした</value>
+  </data>
+  <data name="EsiNotAvailable" xml:space="preserve">
+    <value>ESI を利用できません。</value>
+  </data>
+  <data name="EsiPaused" xml:space="preserve">
+    <value>ESI は一時停止中です。少し待ってからもう一度お試しください。</value>
+  </data>
+  <data name="NetNotConnected" xml:space="preserve">
+    <value>未接続です。</value>
+  </data>
+  <data name="NetClosed" xml:space="preserve">
+    <value>サーバーが接続を閉じました。</value>
+  </data>
+  <data name="NetNoAnswer" xml:space="preserve">
+    <value>サーバーが時間内に応答しませんでした。</value>
+  </data>
+  <data name="NetBadCertificate" xml:space="preserve">
+    <value>サーバーの証明書を信頼できません。</value>
+  </data>
+  <data name="NetStoppedTaking" xml:space="preserve">
+    <value>サーバーがデータを受け取らなくなりました。</value>
+  </data>
+  <data name="NetNoBackground" xml:space="preserve">
+    <value>バックグラウンド処理がどこでも動いていないため、実行されませんでした。</value>
+  </data>
+  <data name="NetBackgroundSilent" xml:space="preserve">
+    <value>バックグラウンド処理から応答がないため、実行されていない可能性があります。</value>
+  </data>
+  <data name="NetUnknownCommand" xml:space="preserve">
+    <value>{0} を実行できるものがありません。</value>
+  </data>
+  <data name="SavedPasswordUnreadable" xml:space="preserve">
+    <value>保存されたパスワードを開けません。データベースのパスワードが変わるとこうなります。もう一度入力してください。</value>
+  </data>
+  <data name="NoPasswordSaved" xml:space="preserve">
+    <value>パスワードが保存されていません。</value>
+  </data>
+  <data name="LoginTimedOut" xml:space="preserve">
+    <value>ログインが時間切れになったか、キャンセルされました。</value>
+  </data>
+  <data name="LoginBadAnswer" xml:space="preserve">
+    <value>ログインページからの応答がこのログインと一致しませんでした。もう一度お試しください。</value>
+  </data>
+  <data name="NoDatabasePassword" xml:space="preserve">
+    <value>このログインは保存できません。データベースに保護用のパスワードがありません。</value>
+  </data>
+  <data name="CouldNotCheck" xml:space="preserve">
+    <value>確認できませんでした：{0}</value>
+  </data>
+  <data name="KeyNumpad" xml:space="preserve">
+    <value>テンキー {0}</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>スペース</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>←</value>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>↑</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>→</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>↓</value>
+  </data>
+  <data name="KeyLeftOf" xml:space="preserve">
+    <value>左 {0}</value>
+  </data>
+  <data name="KeyRightOf" xml:space="preserve">
+    <value>右 {0}</value>
+  </data>
+  <data name="KeyMouseMiddle" xml:space="preserve">
+    <value>マウス中央ボタン</value>
+  </data>
+  <data name="KeyMouseBack" xml:space="preserve">
+    <value>マウスの戻るボタン</value>
+  </data>
+  <data name="KeyMouseForward" xml:space="preserve">
+    <value>マウスの進むボタン</value>
+  </data>
 </root>

@@ -3,6 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using EveConsole.Data;
 using Npgsql;
+using EveConsole.Localization;
 
 namespace EveConsole.Services;
 
@@ -116,7 +117,7 @@ public static class SharedLogins
     {
         var password = DatabasePassword;
         if (password.Length == 0)
-            throw new InvalidOperationException("This login cannot be saved: the database has no password to lock it with.");
+            throw new InvalidOperationException(CommonText.NoDatabasePassword);
         return Seal(reference, plain, password);
     }
 

@@ -52,6 +52,7 @@ public class App : Application
 
         ChartSetup.Apply();
         AvaloniaXamlLoader.Load(this);
+        TranslateFramework();
 
         // Every chart's legend and tooltip in the theme's colours; see ChartPaint.
         ChartPaint.FollowThemeInCharts();
@@ -62,6 +63,26 @@ public class App : Application
         // whichever theme the markup declared and then repainted, which reads as a flicker.
         EveConsole.Services.ThemeService.ApplySaved();   // ⚠️ fully qualified: App.Services is a property
     }
+
+    /// <summary>
+    /// The words Avalonia puts on screen itself, in the interface language: the right-click menus of text boxes and scroll bars.
+    /// The app's resources are looked at before the theme's, so these stand in for its English.
+    /// </summary>
+    private void TranslateFramework()
+    {
+        foreach (var (key, text) in new[]
+        {
+            ("StringTextFlyoutCutText", CommonText.Cut), ("StringTextFlyoutCopyText", CommonText.Copy), ("StringTextFlyoutPasteText", CommonText.Paste),
+            ("StringScrollBarScrollHere", CommonText.ScrollHere), ("StringScrollBarTop", CommonText.ScrollTop), ("StringScrollBarBottom", CommonText.ScrollBottom),
+            ("StringScrollBarLeftEdge", CommonText.ScrollLeftEdge), ("StringScrollBarRightEdge", CommonText.ScrollRightEdge),
+            ("StringScrollBarPageUp", CommonText.ScrollPageUp), ("StringScrollBarPageDown", CommonText.ScrollPageDown),
+            ("StringScrollBarPageLeft", CommonText.ScrollPageLeft), ("StringScrollBarPageRight", CommonText.ScrollPageRight),
+            ("StringScrollBarScrollUp", CommonText.ScrollUp), ("StringScrollBarScrollDown", CommonText.ScrollDown),
+            ("StringScrollBarScrollLeft", CommonText.ScrollLeft), ("StringScrollBarScrollRight", CommonText.ScrollRight),
+        })
+            Resources[key] = text;
+    }
+
     public override async void OnFrameworkInitializationCompleted()
     {
         base.OnFrameworkInitializationCompleted();

@@ -2593,4 +2593,31 @@
   <data name="CsColStateEnds" xml:space="preserve">
     <value>状态结束</value>
   </data>
+  <data name="ProjectStateActive" xml:space="preserve">
+    <value>进行中</value>
+  </data>
+  <data name="ProjectStateClosed" xml:space="preserve">
+    <value>已关闭</value>
+  </data>
+  <data name="ProjectStateCompleted" xml:space="preserve">
+    <value>已完成</value>
+  </data>
+  <data name="ProjectStateExpired" xml:space="preserve">
+    <value>已过期</value>
+  </data>
+  <data name="ProjectStateDeleted" xml:space="preserve">
+    <value>已删除</value>
+  </data>
+  <data name="CareerExplorer" xml:space="preserve">
+    <value>探险家</value>
+  </data>
+  <data name="CareerIndustrialist" xml:space="preserve">
+    <value>工业家</value>
+  </data>
+  <data name="CareerEnforcer" xml:space="preserve">
+    <value>执法者</value>
+  </data>
+  <data name="CareerSoldierOfFortune" xml:space="preserve">
+    <value>雇佣兵</value>
+  </data>
 </root>

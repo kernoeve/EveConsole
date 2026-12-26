@@ -2189,4 +2189,12 @@ away: Edit list brings it back.</value>
     <value>Acquisition</value>
     <comment>Item Browser price history chart: the line for what our own purchases paid per unit.</comment>
   </data>
+  <data name="PriceHistoryNotLoaded" xml:space="preserve">
+    <value>Could not show the price history</value>
+    <comment>Item Browser, status line when the price history or its chart could not be shown. The reason comes after a colon.</comment>
+  </data>
+  <data name="ItemIconsNotLoaded" xml:space="preserve">
+    <value>Could not load the item pictures</value>
+    <comment>Item Valuation, status line when the items' pictures could not be loaded. The reason comes after a colon.</comment>
+  </data>
 </root>

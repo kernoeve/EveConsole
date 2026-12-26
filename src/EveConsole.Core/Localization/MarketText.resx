@@ -1832,4 +1832,40 @@
     <value>The average over the units listed, from {0} to {1}</value>
     <comment>{0} and {1} ISK amounts: the best order's price and the last one's</comment>
   </data>
+  <data name="AvailabilityCorporation" xml:space="preserve">
+    <value>Corporation</value>
+    <comment>Contract detail, availability: offered to one corporation.</comment>
+  </data>
+  <data name="AvailabilityAlliance" xml:space="preserve">
+    <value>Alliance</value>
+    <comment>Contract detail, availability: offered to one alliance.</comment>
+  </data>
+  <data name="PullNotStored" xml:space="preserve">
+    <value>The contract is not stored.</value>
+    <comment>Contract detail, answer to asking EVE's servers for the items again.</comment>
+  </data>
+  <data name="PullAlreadyHeld" xml:space="preserve">
+    <value>Items already here: {0:N0}</value>
+    <comment>Contract detail, answer to asking EVE's servers for the items again: they are here already. {0} is how many lines there are.</comment>
+  </data>
+  <data name="PullCannotServe" xml:space="preserve">
+    <value>EVE doesn't list this contract's items: a public courier contract's cargo is not shown.</value>
+    <comment>Contract detail, answer to asking EVE's servers for the items again.</comment>
+  </data>
+  <data name="PullNoItems" xml:space="preserve">
+    <value>ESI lists no items for it.</value>
+    <comment>Contract detail, answer to asking EVE's servers for the items again. ESI is EVE's interface for apps.</comment>
+  </data>
+  <data name="PullDone" xml:space="preserve">
+    <value>Items fetched: {0:N0}</value>
+    <comment>Contract detail, answer to asking EVE's servers for the items again. {0} is how many lines came.</comment>
+  </data>
+  <data name="PullRefused" xml:space="preserve">
+    <value>Not given out: {0}</value>
+    <comment>Contract detail, answer to asking EVE's servers for the items again: every way of asking was refused. {0} is what each answered, such as "HTTP 403 — Forbidden", in English.</comment>
+  </data>
+  <data name="ItemsNotFetched" xml:space="preserve">
+    <value>Could not fetch the items</value>
+    <comment>Contract detail, when asking for the items again failed. The reason comes after a colon.</comment>
+  </data>
 </root>

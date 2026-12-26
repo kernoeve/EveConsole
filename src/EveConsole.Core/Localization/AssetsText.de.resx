@@ -1655,4 +1655,10 @@ holt sie zurück.</value>
   <data name="SeriesAcquisition" xml:space="preserve">
     <value>Anschaffung</value>
   </data>
+  <data name="PriceHistoryNotLoaded" xml:space="preserve">
+    <value>Der Preisverlauf konnte nicht angezeigt werden</value>
+  </data>
+  <data name="ItemIconsNotLoaded" xml:space="preserve">
+    <value>Die Bilder der Gegenstände konnten nicht geladen werden</value>
+  </data>
 </root>

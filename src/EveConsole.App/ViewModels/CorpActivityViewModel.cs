@@ -218,14 +218,34 @@ public sealed class CorpProjectRowVm
     public bool HasCreatorLink => CreatorId > 0 && CreatorText.Length > 0;
     public void OpenCreator() => EntityNavigator.Instance.Entity(EntityKind.Pilot, CreatorId);
 
+    /// <summary>A project's state as shown; ESI's own word for one not listed.</summary>
+    private static string StateLabel(string state) => state.ToLowerInvariant() switch
+    {
+        "active"    => CorpText.ProjectStateActive,
+        "closed"    => CorpText.ProjectStateClosed,
+        "completed" => CorpText.ProjectStateCompleted,
+        "expired"   => CorpText.ProjectStateExpired,
+        "deleted"   => CorpText.ProjectStateDeleted,
+        _           => state,
+    };
+
+    private static string CareerLabel(string? career) => (career ?? "").Replace("_", "", StringComparison.Ordinal).ToLowerInvariant() switch
+    {
+        "explorer"         => CorpText.CareerExplorer,
+        "industrialist"    => CorpText.CareerIndustrialist,
+        "enforcer"         => CorpText.CareerEnforcer,
+        "soldieroffortune" => CorpText.CareerSoldierOfFortune,
+        _                  => career ?? "",
+    };
+
     public CorpProjectRowVm(CorpProject p)
     {
         Source     = p;
         CreatorId  = p.CreatorId ?? 0;
         Name       = p.Name;
-        State      = p.State;
+        State      = StateLabel(p.State);
         ConfigType = CorpActivityViewModel.FormatConfigType(p.ConfigType);
-        Career     = p.Career ?? "";
+        Career     = CareerLabel(p.Career);
 
         double pct = p.ProgressDesired > 0
             ? (double)p.ProgressCurrent / p.ProgressDesired * 100.0
@@ -2752,9 +2772,9 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         // Common info fields
         ProjectInfoFields.Clear();
         ProjectInfoFields.Add(new(CorpText.FieldName,         p.Name));
-        ProjectInfoFields.Add(new(CorpText.FieldState,         p.State));
+        ProjectInfoFields.Add(new(CorpText.FieldState,         vm.State));
         ProjectInfoFields.Add(new(CorpText.FieldType,          FormatConfigType(p.ConfigType)));
-        ProjectInfoFields.Add(new(CorpText.FieldCareer,        string.IsNullOrEmpty(p.Career) ? "—" : p.Career));
+        ProjectInfoFields.Add(new(CorpText.FieldCareer,        vm.Career.Length == 0 ? "—" : vm.Career));
         if (p.Created.HasValue)
             ProjectInfoFields.Add(new(CorpText.FieldCreated,   p.Created.Value.UtcDateTime.ToString("yyyy-MM-dd HH:mm")));
         ProjectInfoFields.Add(new(CorpText.FieldLastModified, p.LastModified.UtcDateTime.ToString("yyyy-MM-dd HH:mm")));

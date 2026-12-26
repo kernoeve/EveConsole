@@ -209,7 +209,7 @@ public class ContractDetailVm : ReactiveObject
         IsPulling   = true;
         PullMessage = MarketText.AskingEsi;
         try { PullMessage = await _pull(ContractId); }
-        catch (Exception ex) { PullMessage = AppErrorLogger.Line("Pull failed", ex); }
+        catch (Exception ex) { PullMessage = AppErrorLogger.Line(MarketText.ItemsNotFetched, ex); }
         finally { IsPulling = false; }
     }
     public string Title      { get; }
@@ -335,6 +335,8 @@ public class ContractDetailVm : ReactiveObject
         {
             "public"   => MarketText.AvailabilityPublic,
             "personal" => MarketText.AvailabilityPrivate,
+            "corporation" => MarketText.AvailabilityCorporation,
+            "alliance"    => MarketText.AvailabilityAlliance,
             ""         => "",
             _          => ContractFmt.StatusLabel(c.Availability),
         };
@@ -889,7 +891,7 @@ public class OwnedContractsViewModel : ReactiveObject
         catch (Exception ex)
         {
             _errorLogger.Log("OwnedContractsViewModel", "LoadAsync", ex);
-            StatusText = AppErrorLogger.Line("Error loading contracts", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { IsLoading = false; }
     }
@@ -1441,7 +1443,7 @@ public class PublicContractsViewModel : ReactiveObject
         catch (Exception ex)
         {
             _errorLogger.Log("PublicContractsViewModel", "InitAsync", ex);
-            StatusText = AppErrorLogger.Line("Error initialising public contracts", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
     }
 
@@ -1505,7 +1507,7 @@ public class PublicContractsViewModel : ReactiveObject
         catch (Exception ex)
         {
             _errorLogger.Log("PublicContractsViewModel", "ReloadPageAsync", ex);
-            StatusText = AppErrorLogger.Line("Error loading public contracts", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally
         {

@@ -41,7 +41,11 @@ string[] pluralForms = ["Zero", "One", "Two", "Few", "Many", "Other"];
 static Dictionary<string, (string Value, string? Comment)> Load(string file, List<string> errors)
 {
     var entries = new Dictionary<string, (string, string?)>(StringComparer.Ordinal);
-    foreach (var data in XDocument.Load(file).Root!.Elements("data"))
+    var root = XDocument.Load(file).Root!;
+    // An entry left open takes in the ones after it. The app reads none of those, and shows English for all of them.
+    foreach (var inside in root.Elements("data").Elements("data"))
+        errors.Add($"{Path.GetFileName(file)}: \"{inside.Attribute("name")?.Value}\" is inside \"{inside.Parent!.Attribute("name")?.Value}\", where the app does not read it");
+    foreach (var data in root.Elements("data"))
     {
         if (data.Attribute("type") is not null || data.Attribute("mimetype") is not null) continue;   // not text
         var name = data.Attribute("name")?.Value ?? "";
@@ -152,7 +156,7 @@ foreach (var (code, (done, total)) in coverage)
 
 // Text still written into the XAML: attributes a person reads, holding words rather than a
 // binding or a resource. Reported, not failed — the app is moving over screen by screen.
-var readable = new Regex(@"\b(Text|Content|Header|Title|ToolTip\.Tip|Watermark|Label)=""([^""{][^""]*)""");
+var readable = new Regex(@"\b(Text|Content|Header|Title|ToolTip\.Tip|Watermark|PlaceholderText|Label)=""([^""{][^""]*)""");
 var byFile = new List<(string File, int Count)>();
 foreach (var xaml in Directory.EnumerateFiles(root, "*.axaml", SearchOption.AllDirectories))
 {

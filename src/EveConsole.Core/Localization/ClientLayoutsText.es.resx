@@ -233,6 +233,8 @@
     <value>Hundido</value>
   </data>
   <data name="StyleRidge" xml:space="preserve">
+    <value>Reborde</value>
+  </data>
   <data name="OutlineTitle" xml:space="preserve"><value>Esquema</value></data>
   <data name="StyleCard" xml:space="preserve"><value>Tarjeta</value><comment>A panel's edge: a lighter rounded box, as the Overview's sections are.</comment></data>
   <data name="OutlineCell" xml:space="preserve"><value>fila {0}, columna {1}</value></data>
@@ -256,8 +258,6 @@
   <data name="PaddingRight" xml:space="preserve"><value>Derecha</value></data>
   <data name="PaddingBottom" xml:space="preserve"><value>Abajo</value></data>
   <data name="PaddingNote" xml:space="preserve"><value>Píxeles al 100 %, libres dentro del panel, o alrededor de las celdas de una cuadrícula y entre ellas. Un borde en relieve, hundido o con cresta deja 4 más, una tarjeta 5, para que nada llegue a sus esquinas redondeadas.</value></data>
-    <value>Reborde</value>
-  </data>
   <data name="MenuDockControl" xml:space="preserve">
     <value>Acoplar un control</value>
   </data>
@@ -560,5 +560,14 @@
   </data>
   <data name="PageNameHint" xml:space="preserve">
     <value>Vacío: el nombre del sitio</value>
+  </data>
+  <data name="NewBlankLayout" xml:space="preserve">
+    <value>En blanco</value>
+  </data>
+  <data name="OpenTemplatesFolder" xml:space="preserve">
+    <value>Abrir la carpeta de plantillas</value>
+  </data>
+  <data name="TipNewLayout" xml:space="preserve">
+    <value>Empieza un diseño nuevo en blanco o a partir de una plantilla. Un diseño exportado a la carpeta de plantillas se convierte en plantilla.</value>
   </data>
 </root>

@@ -429,7 +429,7 @@ public class AgentUsageViewModel : ReactiveObject
             catch (Exception ex)
             {
                 rates        = [];
-                ratesMissing = AppErrorLogger.Line("Rate list unavailable", ex);
+                ratesMissing = AppErrorLogger.Line(SettingsText.RatesNotLoaded, ex);
                 _errors.Log("AgentUsageViewModel", "LoadRates", ex);
             }
 
@@ -453,7 +453,7 @@ public class AgentUsageViewModel : ReactiveObject
         catch (Exception ex)
         {
             _errors.Log("AgentUsageViewModel", "Load", ex);
-            StatusText = AppErrorLogger.Line("Error loading usage", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { _isLoading = false; }
         if (_loadAgain) { _loadAgain = false; await LoadAsync(); }
@@ -636,7 +636,7 @@ public class AgentUsageViewModel : ReactiveObject
         catch (Exception ex)
         {
             _errors.Log("AgentUsageViewModel", "SaveRates", ex);
-            RatesStatus = AppErrorLogger.Line("Error saving rates", ex);
+            RatesStatus = AppErrorLogger.Line(CommonText.CouldNotSave, ex);
         }
     }
 

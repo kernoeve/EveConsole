@@ -187,14 +187,14 @@ public sealed class TrayIconController
 
         if (_lease.IsHolder)
         {
-            worker = "Background work: this client";
+            worker = ShellText.TrayWorkHere;
         }
         else
         {
             var s = await WorkerLease.ReadStatusAsync();
             worker = s is not null && WorkerLease.IsLive(s)
-                ? $"Background work: {s.HostName}{(s.Headless ? " (service)" : "")}"
-                : "Background work: nothing is running it";
+                ? string.Format(s.Headless ? ShellText.TrayWorkService : ShellText.TrayWorkOther, s.HostName)
+                : ShellText.TrayWorkNobody;
         }
 
         var tip = $"EVE Console\n{worker}";

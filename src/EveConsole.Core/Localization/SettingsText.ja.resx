@@ -4519,4 +4519,70 @@ iPhone: ntfyアプリでトピックを追加し、このトピックを入力�
   <data name="SdeAutoApplyNote" xml:space="preserve">
     <value>バックグラウンド処理を担当する EVE Console が、ウィンドウを開いていなくても適用し、どのクライアントも確認しません。オフの場合は、いずれかが更新を開始するまですべてのクライアントが確認します。SDE の再取り込みが必要なアップグレードでは、どちらの場合も取り込みます。</value>
   </data>
+  <data name="RatesNotLoaded" xml:space="preserve">
+    <value>料金表を読み込めませんでした</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>更新を確認できませんでした</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>更新に失敗しました</value>
+  </data>
+  <data name="HintLogFolder" xml:space="preserve">
+    <value>{0}  または  {1}</value>
+  </data>
+  <data name="DatabaseOnHost" xml:space="preserve">
+    <value>{1} の {0}</value>
+  </data>
+  <data name="DatabaseUnreadable" xml:space="preserve">
+    <value>読み取れません</value>
+  </data>
+  <data name="SlackNotInBuild" xml:space="preserve">
+    <value>このビルドには Slack の Client ID が設定されていません。</value>
+  </data>
+  <data name="SlackAuthFailed" xml:space="preserve">
+    <value>Slack の認証に失敗しました：{0}</value>
+  </data>
+  <data name="SlackNoUserToken" xml:space="preserve">
+    <value>Slack からユーザートークンを受け取れませんでした。</value>
+  </data>
+  <data name="SlackAuthTimedOut" xml:space="preserve">
+    <value>Slack の認証がキャンセルされたか、時間切れになりました。</value>
+  </data>
+  <data name="SlackNoChannel" xml:space="preserve">
+    <value>アップロード先のチャンネルがありません。</value>
+  </data>
+  <data name="SlackNothingToUpload" xml:space="preserve">
+    <value>アップロードするものがありません。</value>
+  </data>
+  <data name="SlackNoUploadRight" xml:space="preserve">
+    <value>この接続には Slack へのファイルのアップロードが許可されていません。設定で Slack を接続し直してください。今のトークンは、アプリがこの権限を求める前に発行されたもので、後から権限を増やせません。</value>
+  </data>
+  <data name="SlackNoUploadUrl" xml:space="preserve">
+    <value>Slack からアップロード先の URL が返されませんでした。</value>
+  </data>
+  <data name="SlackUploadRejected" xml:space="preserve">
+    <value>アップロードが拒否されました：HTTP {0}</value>
+  </data>
+  <data name="VoiceServiceAnswered" xml:space="preserve">
+    <value>{0} の応答 {1}：{2}</value>
+  </data>
+  <data name="VoiceNoKey" xml:space="preserve">
+    <value>{0} の API キーが設定されていません。</value>
+  </data>
+  <data name="VoiceNotChosen" xml:space="preserve">
+    <value>この音声には {0} の音声またはモデルが選ばれていません。設定で選んでください。</value>
+  </data>
+  <data name="VoiceNoAudio" xml:space="preserve">
+    <value>{0} から音声が返されませんでした。</value>
+  </data>
+  <data name="VoiceServerNoAudio" xml:space="preserve">
+    <value>音声サーバーから音声が返されませんでした。</value>
+  </data>
+  <data name="VoiceNoEngine" xml:space="preserve">
+    <value>{0} の音声エンジンがありません。</value>
+  </data>
+  <data name="TranscriptionNotChosen" xml:space="preserve">
+    <value>文字起こしモデルが選ばれていません。設定 → {0} で選んでください。</value>
+  </data>
 </root>

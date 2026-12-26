@@ -483,4 +483,31 @@ Faites-lui confiance seulement s'il correspond à ce que l'administrateur du ser
   <data name="RefusedUnknown" xml:space="preserve">
     <value>Le salon a refusé, sans dire pourquoi.</value>
   </data>
+  <data name="ErrAccountGone" xml:space="preserve">
+    <value>Ce compte n'existe plus.</value>
+  </data>
+  <data name="ErrNoUploadPlace" xml:space="preserve">
+    <value>Le serveur n'a pas indiqué où déposer le fichier.</value>
+  </data>
+  <data name="ErrUploadPlain" xml:space="preserve">
+    <value>Le serveur a proposé une adresse non chiffrée pour le fichier.</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>Ce serveur n'accepte pas les fichiers.</value>
+  </data>
+  <data name="ErrRefused" xml:space="preserve">
+    <value>Le serveur a refusé : {0}.</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>L'adresse doit avoir la forme nom@domaine.</value>
+  </data>
+  <data name="ErrNoEncryption" xml:space="preserve">
+    <value>Le serveur ne propose pas de chiffrement.</value>
+  </data>
+  <data name="ErrEncryptionRefused" xml:space="preserve">
+    <value>Le serveur a refusé de démarrer le chiffrement.</value>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>Le serveur a refusé la connexion ({0}).</value>
+  </data>
 </root>

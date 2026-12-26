@@ -676,4 +676,28 @@
   <data name="KeyUseTarget" xml:space="preserve">
     <value>채널 대상 {0}</value>
   </data>
+  <data name="ErrTheyAreGone" xml:space="preserve">
+    <value>상대방이 연결되어 있지 않습니다.</value>
+  </data>
+  <data name="ErrIdentityLocked" xml:space="preserve">
+    <value>이 서버에 저장된 신원을 열 수 없습니다. 데이터베이스 비밀번호가 바뀌었다면 이전 것으로 되돌리거나, 이 서버를 제거하고 다시 추가하여 새 신원으로 시작하십시오.</value>
+  </data>
+  <data name="ErrIdentityUnreadable" xml:space="preserve">
+    <value>지금은 이 서버에 저장된 신원을 열 수 없습니다.</value>
+  </data>
+  <data name="ErrEnded" xml:space="preserve">
+    <value>연결이 끝났습니다.</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>Mumble에서는 파일을 보낼 수 없습니다.</value>
+  </data>
+  <data name="ErrNoMicrophone" xml:space="preserve">
+    <value>마이크가 없습니다.</value>
+  </data>
+  <data name="ErrNoOutput" xml:space="preserve">
+    <value>출력 장치가 없습니다.</value>
+  </data>
+  <data name="ErrSoundNotStarted" xml:space="preserve">
+    <value>PortAudio를 시작하지 못했습니다.</value>
+  </data>
 </root>

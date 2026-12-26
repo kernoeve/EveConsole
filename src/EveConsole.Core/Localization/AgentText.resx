@@ -288,4 +288,20 @@
     <value>Waiting for your OK…</value>
     <comment>Agent panel, while the window asking for the user's agreement is open.</comment>
   </data>
+  <data name="TurnFailed" xml:space="preserve">
+    <value>That did not complete: {0}</value>
+    <comment>AI panel, in place of an answer. {0} is what went wrong.</comment>
+  </data>
+  <data name="TurnEmpty" xml:space="preserve">
+    <value>That finished without producing an answer. Worth asking again — the detail of what happened is in Settings → Error Log.</value>
+    <comment>AI panel, in place of an answer.</comment>
+  </data>
+  <data name="ModelNotSetUp" xml:space="preserve">
+    <value>{0} is not set up — it needs its key or its server's address in Settings → {1}.</value>
+    <comment>AI panel, in place of an answer. {0} is the model, {1} the name of the settings tab.</comment>
+  </data>
+  <data name="ServiceAnswered" xml:space="preserve">
+    <value>{0} answered {1}: {2}</value>
+    <comment>AI panel or Settings, a model could not be reached. {0} is the service, {1} the number it answered with, {2} its own reason, in English.</comment>
+  </data>
 </root>

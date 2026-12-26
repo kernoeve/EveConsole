@@ -208,7 +208,7 @@ public class GameLogViewerViewModel : ReactiveObject
         catch (Exception ex)
         {
             _errorLogger.Log(nameof(GameLogViewerViewModel), "Load", ex);
-            StatusText = AppErrorLogger.Line("Error loading game log", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
     }
 }

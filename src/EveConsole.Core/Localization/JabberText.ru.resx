@@ -483,4 +483,31 @@
   <data name="RefusedUnknown" xml:space="preserve">
     <value>Комната отказала без объяснения.</value>
   </data>
+  <data name="ErrAccountGone" xml:space="preserve">
+    <value>Этой учётной записи больше нет.</value>
+  </data>
+  <data name="ErrNoUploadPlace" xml:space="preserve">
+    <value>Сервер не сообщил, куда поместить файл.</value>
+  </data>
+  <data name="ErrUploadPlain" xml:space="preserve">
+    <value>Сервер предложил для файла незашифрованный адрес.</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>Этот сервер не принимает файлы.</value>
+  </data>
+  <data name="ErrRefused" xml:space="preserve">
+    <value>Сервер отказал: {0}.</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>Адрес должен иметь вид имя@домен.</value>
+  </data>
+  <data name="ErrNoEncryption" xml:space="preserve">
+    <value>Сервер не предлагает шифрование.</value>
+  </data>
+  <data name="ErrEncryptionRefused" xml:space="preserve">
+    <value>Сервер отказался включить шифрование.</value>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>Сервер отклонил вход ({0}).</value>
+  </data>
 </root>

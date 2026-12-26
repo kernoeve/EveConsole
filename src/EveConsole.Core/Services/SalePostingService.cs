@@ -343,7 +343,7 @@ public class SalePostingService(
 
         return locIds
             .Select(id => new StationOption(id,
-                stationNames.GetValueOrDefault(id) ?? structNames.GetValueOrDefault(id) ?? $"Unknown ({id})"))
+                stationNames.GetValueOrDefault(id) ?? structNames.GetValueOrDefault(id) ?? string.Format(SalesText.UnknownWithId, id)))
             .OrderBy(s => s.Name)
             .ToList();
     }
@@ -660,7 +660,7 @@ public class SalePostingService(
                     calc.TryGetValue(i.TypeId, out var c);
                     return new PostingItemView(
                         i.TypeId,
-                        c?.Name ?? $"Type {i.TypeId}",
+                        c?.Name ?? string.Format(WorklistText.TypeWithId, i.TypeId),
                         i.NameOverride, i.NamePrefix, i.Color,
                         c?.InStock  ?? 0, c?.InBuild ?? 0, c?.Reserved ?? 0,
                         i.InStockOverride, i.InBuildOverride, i.ReservedOverride,
@@ -689,7 +689,7 @@ public class SalePostingService(
                     {
                         calc.TryGetValue(kv.Key, out var c);
                         return new PostingItemView(
-                            kv.Key, c?.Name ?? $"Type {kv.Key}",
+                            kv.Key, c?.Name ?? string.Format(WorklistText.TypeWithId, kv.Key),
                             null, null, null,
                             kv.Value, 0, c?.Reserved ?? 0,
                             null, null, null,
@@ -841,7 +841,7 @@ public class SalePostingService(
             avail.TryGetValue(id, out var a);
             DateTimeOffset? ej = earliest.TryGetValue(id, out var e) ? e : null;
             return new SalePostingCalc(
-                m?.Name ?? $"Type {id}",
+                m?.Name ?? string.Format(WorklistText.TypeWithId, id),
                 a?.Assets ?? 0,
                 a?.IndustryJobs ?? 0,
                 reserved.GetValueOrDefault(id),

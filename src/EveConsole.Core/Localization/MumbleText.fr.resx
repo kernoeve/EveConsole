@@ -676,4 +676,28 @@ La plupart des serveurs Mumble utilisent leur propre certificat. Faites-lui conf
   <data name="KeyUseTarget" xml:space="preserve">
     <value>cible de canal {0}</value>
   </data>
+  <data name="ErrTheyAreGone" xml:space="preserve">
+    <value>Cette personne n'est pas connectée.</value>
+  </data>
+  <data name="ErrIdentityLocked" xml:space="preserve">
+    <value>L'identité enregistrée de ce serveur ne peut pas être ouverte. Si le mot de passe de la base de données a changé, remettez l'ancien, ou supprimez ce serveur et ajoutez-le à nouveau pour repartir avec une nouvelle identité.</value>
+  </data>
+  <data name="ErrIdentityUnreadable" xml:space="preserve">
+    <value>L'identité enregistrée de ce serveur ne peut pas être ouverte pour l'instant.</value>
+  </data>
+  <data name="ErrEnded" xml:space="preserve">
+    <value>La connexion a pris fin.</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>Mumble ne permet pas d'envoyer un fichier.</value>
+  </data>
+  <data name="ErrNoMicrophone" xml:space="preserve">
+    <value>Aucun microphone.</value>
+  </data>
+  <data name="ErrNoOutput" xml:space="preserve">
+    <value>Aucun périphérique de sortie.</value>
+  </data>
+  <data name="ErrSoundNotStarted" xml:space="preserve">
+    <value>PortAudio n'a pas pu démarrer.</value>
+  </data>
 </root>

@@ -2912,4 +2912,13 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   <data name="LiveDiamondLineOne" xml:space="preserve">
     <value>{0}：プレイヤー1人撃破、{1} EVE（{2}）</value>
   </data>
+  <data name="HoursAgoShort" xml:space="preserve">
+    <value>{0:F0}時間</value>
+  </data>
+  <data name="LightYears" xml:space="preserve">
+    <value>{0} ly</value>
+  </data>
+  <data name="HintStructureId" xml:space="preserve">
+    <value>例：{0}</value>
+  </data>
 </root>

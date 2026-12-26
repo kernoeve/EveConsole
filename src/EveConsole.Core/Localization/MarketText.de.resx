@@ -1375,4 +1375,31 @@
   <data name="TipAverageOfOrders" xml:space="preserve">
     <value>Der Durchschnitt über die aufgeführten Einheiten, von {0} bis {1}</value>
   </data>
+  <data name="AvailabilityCorporation" xml:space="preserve">
+    <value>Corporation</value>
+  </data>
+  <data name="AvailabilityAlliance" xml:space="preserve">
+    <value>Allianz</value>
+  </data>
+  <data name="PullNotStored" xml:space="preserve">
+    <value>Der Vertrag ist nicht gespeichert.</value>
+  </data>
+  <data name="PullAlreadyHeld" xml:space="preserve">
+    <value>Bereits vorhandene Gegenstände: {0:N0}</value>
+  </data>
+  <data name="PullCannotServe" xml:space="preserve">
+    <value>EVE nennt die Gegenstände dieses Vertrags nicht: Die Fracht öffentlicher Kurierverträge wird nicht gezeigt.</value>
+  </data>
+  <data name="PullNoItems" xml:space="preserve">
+    <value>ESI nennt dafür keine Gegenstände.</value>
+  </data>
+  <data name="PullDone" xml:space="preserve">
+    <value>Abgerufene Gegenstände: {0:N0}</value>
+  </data>
+  <data name="PullRefused" xml:space="preserve">
+    <value>Nicht herausgegeben: {0}</value>
+  </data>
+  <data name="ItemsNotFetched" xml:space="preserve">
+    <value>Die Gegenstände konnten nicht abgerufen werden</value>
+  </data>
 </root>

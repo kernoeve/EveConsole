@@ -284,10 +284,10 @@
     <value>Создан</value>
   </data>
   <data name="HintFromYyyyMmDd" xml:space="preserve">
-    <value>с yyyy-MM-dd</value>
+    <value>с гггг-мм-дд</value>
   </data>
   <data name="HintThruYyyyMmDd" xml:space="preserve">
-    <value>по yyyy-MM-dd</value>
+    <value>по гггг-мм-дд</value>
   </data>
   <data name="Type" xml:space="preserve">
     <value>Тип</value>
@@ -2155,6 +2155,9 @@
   <data name="TipShowNeed" xml:space="preserve">
     <value>Для списка закупки, принимающего только нужное: показывать продавцам, сколько ещё нужно каждого предмета и какая часть уже покрыта. Если выключено, ограничение всё равно действует, скрываются только цифры.</value>
   </data>
+  <data name="WebSyncOverNeedOne" xml:space="preserve">
+    <value>Предложено {1:N0} шт. «{2}», но нужно ещё только {0:N0} шт.</value>
+  </data>
   <data name="WebSyncOverNeedOther" xml:space="preserve">
     <value>Предложено {1:N0} шт. «{2}», но нужно ещё только {0:N0} шт.</value>
   </data>
@@ -2367,5 +2370,218 @@
   </data>
   <data name="TipShareBy" xml:space="preserve">
     <value>От чего считается доля с прибылью: от себестоимости, от ISK продаж или от проданных единиц.</value>
+  </data>
+  <data name="OrdersShownOne" xml:space="preserve">
+    <value>{0:N0} заказ</value>
+  </data>
+  <data name="OrdersShownFew" xml:space="preserve">
+    <value>{0:N0} заказа</value>
+  </data>
+  <data name="OrdersShownMany" xml:space="preserve">
+    <value>{0:N0} заказов</value>
+  </data>
+  <data name="OrdersShownOther" xml:space="preserve">
+    <value>{0:N0} заказа</value>
+  </data>
+  <data name="FilterLabelled" xml:space="preserve">
+    <value>(с меткой)</value>
+  </data>
+  <data name="StatusPostingImported" xml:space="preserve">
+    <value>Импортировано: «{0}».</value>
+  </data>
+  <data name="UnknownWithId" xml:space="preserve">
+    <value>Неизвестно ({0})</value>
+  </data>
+  <data name="AllowListAdded" xml:space="preserve">
+    <value>Добавлено: {0}.</value>
+  </data>
+  <data name="DeployAccountPlaceholder" xml:space="preserve">
+    <value>Аккаунт {0}…</value>
+  </data>
+  <data name="DeployTokenNoAccount" xml:space="preserve">
+    <value>Токен активен, но не даёт доступа ни к одному аккаунту. Создайте его по шаблону «Edit Cloudflare Workers», добавив D1 Edit.</value>
+  </data>
+  <data name="DeployTokenWorks" xml:space="preserve">
+    <value>Токен работает для {0}; сайты размещаются на *.{1}.workers.dev.</value>
+  </data>
+  <data name="DeployTokenWorksNoName" xml:space="preserve">
+    <value>Токен работает для {0}. У аккаунта ещё нет имени на workers.dev; его спросят при первом развёртывании.</value>
+  </data>
+  <data name="DeployTokenManyAccounts" xml:space="preserve">
+    <value>Токен работает для нескольких аккаунтов ({0}); выберите, где развернуть сайт.</value>
+  </data>
+  <data name="DeployNoToken" xml:space="preserve">
+    <value>На этом компьютере не сохранён токен API Cloudflare. Сначала вставьте его и нажмите «Сохранить токен».</value>
+  </data>
+  <data name="DeployStoreGone" xml:space="preserve">
+    <value>Магазин больше не существует.</value>
+  </data>
+  <data name="DeployNoAccount" xml:space="preserve">
+    <value>Токен не даёт доступа ни к одному аккаунту Cloudflare.</value>
+  </data>
+  <data name="DeployManyAccounts" xml:space="preserve">
+    <value>Токен даёт доступ к нескольким аккаунтам Cloudflare; сначала выберите нужный.</value>
+  </data>
+  <data name="DeployBadName" xml:space="preserve">
+    <value>Cloudflare не принимает имя «{0}»: только строчные латинские буквы, цифры и дефисы, не больше 63 знаков.</value>
+  </data>
+  <data name="DeployBadHostname" xml:space="preserve">
+    <value>«{0}» не является именем хоста: нужно что-то вроде store.example.com, только латинские буквы, цифры, дефисы и точки.</value>
+  </data>
+  <data name="DeployNeedsSubdomain" xml:space="preserve">
+    <value>У этого аккаунта Cloudflare ещё нет имени на workers.dev, общего для всех его Worker. Запустите развёртывание снова и задайте имя.</value>
+  </data>
+  <data name="DeployBadSubdomain" xml:space="preserve">
+    <value>workers.dev не принимает имя «{0}»: только строчные латинские буквы, цифры и дефисы, не больше 63 знаков.</value>
+  </data>
+  <data name="DeployClaiming" xml:space="preserve">
+    <value>Закрепление {0}.workers.dev за аккаунтом…</value>
+  </data>
+  <data name="DeployClaimFailed" xml:space="preserve">
+    <value>Не удалось закрепить {0}.workers.dev: {1} Имена на workers.dev уникальны во всём Cloudflare, возможно, оно уже занято; попробуйте другое.</value>
+  </data>
+  <data name="DeployLookingUpRelease" xml:space="preserve">
+    <value>Поиск последней версии сайта…</value>
+  </data>
+  <data name="DeployDatabase" xml:space="preserve">
+    <value>База данных {0}…</value>
+  </data>
+  <data name="DeployUploading" xml:space="preserve">
+    <value>Отправка сайта {0} под именем {1}…</value>
+  </data>
+  <data name="DeploySettingSecrets" xml:space="preserve">
+    <value>Настройка секретов сайта…</value>
+  </data>
+  <data name="DeployPuttingOn" xml:space="preserve">
+    <value>Размещение сайта на {0}…</value>
+  </data>
+  <data name="DeployNoZone" xml:space="preserve">
+    <value>Ни один домен этого аккаунта Cloudflare не содержит {0}. Домен и его DNS должны быть в Cloudflare, в этом аккаунте: сначала добавьте его в панели управления или используйте бесплатный адрес workers.dev.</value>
+  </data>
+  <data name="DeployDomainRights" xml:space="preserve">
+    <value>{0} Если Cloudflare сообщает, что токену это не разрешено, добавьте ему к правам на Workers ещё Zone → Workers Routes: Edit и Zone → DNS: Edit для этого домена.</value>
+  </data>
+  <data name="DeploySwitchingOn" xml:space="preserve">
+    <value>Включение адреса workers.dev…</value>
+  </data>
+  <data name="DeployNoAddress" xml:space="preserve">
+    <value>Сайт {0} отправлен под именем {1}, но у аккаунта нет имени на workers.dev, поэтому адреса пока нет. Задайте имя в панели Cloudflare: Workers &amp; Pages, Account details, и разверните снова.</value>
+  </data>
+  <data name="DeployWaiting" xml:space="preserve">
+    <value>Ожидание ответа сайта…</value>
+  </data>
+  <data name="DeploySilent" xml:space="preserve">
+    <value>Сайт {0} отправлен на {1}, но пока не отвечает; подождите минуту и нажмите «Проверить».</value>
+  </data>
+  <data name="DeployUp" xml:space="preserve">
+    <value>Сайт {0} работает по адресу {1}.</value>
+  </data>
+  <data name="DeployStillOld" xml:space="preserve">
+    <value>Сайт отправлен на {0}; он пока отвечает как {1}, подождите минуту.</value>
+  </data>
+  <data name="DeployNoSignIn" xml:space="preserve">
+    <value>Покупатели пока не могут войти: зарегистрируйте приложение EVE с callback {0}/auth/callback и введите его Client ID и Secret Key; они попадут на сайт сразу после сохранения.</value>
+  </data>
+  <data name="DeployKeysNotSeen" xml:space="preserve">
+    <value>Сайт ещё не сообщает о ключах приложения EVE; подождите минуту и нажмите «Проверить».</value>
+  </data>
+  <data name="DeployKeysWaitHere" xml:space="preserve">
+    <value>На этом компьютере не сохранён токен API Cloudflare, поэтому ключи останутся здесь до следующего развёртывания.</value>
+  </data>
+  <data name="DeployKeysByHand" xml:space="preserve">
+    <value>Этот сайт развёрнут не отсюда: задайте ключи на нём как секреты EVE_CLIENT_ID и EVE_CLIENT_SECRET (wrangler secret put).</value>
+  </data>
+  <data name="DeployKeysBothNeeded" xml:space="preserve">
+    <value>Чтобы отправить ключи на сайт, нужны и Client ID, и Secret Key.</value>
+  </data>
+  <data name="DeployKeysPlaced" xml:space="preserve">
+    <value>Ключи приложения EVE размещены на сайте; теперь покупатели могут входить.</value>
+  </data>
+  <data name="DeployNoSite" xml:space="preserve">
+    <value>Адреса сайта ещё нет. Разверните сайт или введите адрес сайта, настроенного вручную.</value>
+  </data>
+  <data name="DeployNotAnswering" xml:space="preserve">
+    <value>{0} не отвечает по адресу /api/version.</value>
+  </data>
+  <data name="SiteAhead" xml:space="preserve">
+    <value>{0} (протокол {1}; эта EVE Console использует {2}, обновите EVE Console)</value>
+  </data>
+  <data name="SiteBehind" xml:space="preserve">
+    <value>{0} (протокол {1}; этой EVE Console нужен {2}, обновите сайт)</value>
+  </data>
+  <data name="SiteRunsNoRelease" xml:space="preserve">
+    <value>На сайте работает {0}. По адресу {1} версий не найдено.</value>
+  </data>
+  <data name="SiteRunsNewest" xml:space="preserve">
+    <value>На сайте работает {0}, последняя версия.</value>
+  </data>
+  <data name="SiteRunsNeedsApp" xml:space="preserve">
+    <value>На сайте работает {0}. Вышла версия {1}, но ей нужна более новая EVE Console (протокол {2}).</value>
+  </data>
+  <data name="SiteRunsUpdate" xml:space="preserve">
+    <value>На сайте работает {0}. Доступна версия {1}: нажмите «Развернуть или обновить сайт».</value>
+  </data>
+  <data name="SiteRunsOther" xml:space="preserve">
+    <value>На сайте работает {0}; последняя версия: {1}.</value>
+  </data>
+  <data name="SiteNoKeys" xml:space="preserve">
+    <value>Вход на сайте не настроен: нет ключей приложения EVE. Введите их на этой вкладке; развёрнутый отсюда сайт получит их сразу.</value>
+  </data>
+  <data name="SiteOtherKeys" xml:space="preserve">
+    <value>Ключи приложения EVE на сайте отличаются от сохранённых здесь; нажмите «Развернуть или обновить сайт», чтобы отправить эти.</value>
+  </data>
+  <data name="DeployPickAccountFirst" xml:space="preserve">
+    <value>Сначала выберите аккаунт Cloudflare.</value>
+  </data>
+  <data name="DeployNameAlready" xml:space="preserve">
+    <value>Имя аккаунта на workers.dev уже {0}.</value>
+  </data>
+  <data name="DeployNameNow" xml:space="preserve">
+    <value>Имя аккаунта на workers.dev теперь {0}.</value>
+  </data>
+  <data name="DeployNameNowStore" xml:space="preserve">
+    <value>Имя аккаунта на workers.dev теперь {0}, и адрес сайта магазина изменился вместе с ним. Укажите новый адрес в callback приложения EVE.</value>
+  </data>
+  <data name="DeployNameNowStores" xml:space="preserve">
+    <value>Имя аккаунта на workers.dev теперь {0}; адреса сайтов магазинов изменились вместе с ним: {1}. Укажите новый адрес в callback каждого приложения EVE.</value>
+  </data>
+  <data name="DeployNameTaken" xml:space="preserve">
+    <value>{0} Имена на workers.dev уникальны во всём Cloudflare, возможно, это уже занято; попробуйте другое.</value>
+  </data>
+  <data name="DeployTimedOut" xml:space="preserve">
+    <value>Ответ не пришёл вовремя.</value>
+  </data>
+  <data name="DeployNoContact" xml:space="preserve">
+    <value>Не удалось связаться со службой: {0}</value>
+  </data>
+  <data name="ReleaseNone" xml:space="preserve">
+    <value>По адресу {0} версий сайта не найдено.</value>
+  </data>
+  <data name="ReleaseDownloading" xml:space="preserve">
+    <value>Загрузка сайта {0}…</value>
+  </data>
+  <data name="ReleaseDamaged" xml:space="preserve">
+    <value>Модуль версии {0} не соответствует своему манифесту (SHA-256 отличается). Не развёрнуто.</value>
+  </data>
+  <data name="ReleaseNeedsNewerApp" xml:space="preserve">
+    <value>Последняя версия сайта использует протокол {0}, а эта EVE Console — {1}. Обновите EVE Console, затем разверните сайт.</value>
+  </data>
+  <data name="ReleaseNoneFits" xml:space="preserve">
+    <value>Ни одна версия сайта не использует протокол {0}.</value>
+  </data>
+  <data name="ReleaseBadMigration" xml:space="preserve">
+    <value>Миграция называется «{0}».</value>
+  </data>
+  <data name="CloudflareRefusedToken" xml:space="preserve">
+    <value>Cloudflare отклонил токен.</value>
+  </data>
+  <data name="CloudflareTokenState" xml:space="preserve">
+    <value>Состояние токена: {0}.</value>
+  </data>
+  <data name="CloudflareBadAnswer" xml:space="preserve">
+    <value>Cloudflare ответил {0}, и это не JSON.</value>
+  </data>
+  <data name="CloudflareRefused" xml:space="preserve">
+    <value>Cloudflare отклонил {0}: {1}</value>
   </data>
 </root>

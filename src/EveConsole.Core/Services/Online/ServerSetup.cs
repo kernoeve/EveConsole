@@ -300,7 +300,7 @@ public sealed partial class ServerSetup(
         foreach (var change in migrations.OrderBy(m => m.Name, StringComparer.Ordinal))
         {
             if (had.Contains(change.Name)) continue;
-            if (!MigrationName().IsMatch(change.Name)) throw new NoReleaseException(NoReleaseException.Reason.Damaged, $"A migration is called '{change.Name}'.");
+            if (!MigrationName().IsMatch(change.Name)) throw new NoReleaseException(NoReleaseException.Reason.Damaged, string.Format(SalesText.ReleaseBadMigration, change.Name));
             var sql = new StringBuilder(change.Sql.TrimEnd());
             if (sql.Length == 0 || sql[^1] != ';') sql.Append("\n;");
             await cf.QueryAsync(token, account, database, sql.Append($"\nINSERT INTO d1_migrations (name) VALUES ('{change.Name}');").ToString(), ct);

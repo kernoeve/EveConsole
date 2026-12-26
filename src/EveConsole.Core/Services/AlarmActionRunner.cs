@@ -191,7 +191,7 @@ public sealed class AlarmActionRunner
                     case AlarmActionKind.EveChat:
                         // Here and not at the clients: it is posted once, however many are listening.
                         var said = Str(cfg, "message") is { Length: > 0 } words ? Expand(words, alarm, evt) : $"**{defaults.Title}**\n{defaults.Body}";
-                        if (Str(cfg, "server") is not { } server || Str(cfg, "channel") is not { } channel) throw new InvalidOperationException("No channel was chosen.");
+                        if (Str(cfg, "server") is not { } server || Str(cfg, "channel") is not { } channel) throw new InvalidOperationException(AlarmsText.ErrNoChannel);
                         // ⚠️ Not waited for: a server that does not answer would hold up the sound that wakes somebody.
                         if (_eveChat is { } chat) _ = PostAsync(chat, server, channel, said, alarm.Id);
                         somethingElse = true;

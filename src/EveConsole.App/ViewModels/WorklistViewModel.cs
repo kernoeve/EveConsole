@@ -1467,9 +1467,9 @@ public sealed class HaulPressureRowVm : ReactiveObject, IExpandableRow, IFamilyR
     public string Advice   => h.Advice;
 
     /// <summary>Sized the way a hauler thinks about it, not to the nearest cubic metre.</summary>
-    public string Volume => h.Volume >= 1_000_000 ? $"{h.Volume / 1_000_000:N1}M m3"
-                          : h.Volume >= 1_000     ? $"{h.Volume / 1_000:N0}k m3"
-                          :                         $"{h.Volume:N0} m3";
+    public string Volume => h.Volume >= 1_000_000 ? $"{h.Volume / 1_000_000:N1}M m³"
+                          : h.Volume >= 1_000     ? $"{h.Volume / 1_000:N0}k m³"
+                          :                         $"{h.Volume:N0} m³";
 
     // ── What the columns sort by: the numbers, not the text (see PrintPressureRowVm) ──
     public double VolumeSort   => h.Volume;

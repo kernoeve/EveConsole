@@ -4522,4 +4522,70 @@ Nach Charakter: berechnet aus dessen Skills und Implantat und aus einer Anlage.<
   <data name="SdeAutoApplyNote" xml:space="preserve">
     <value>Das übernimmt die EVE Console, die die Hintergrundarbeit macht, auch ohne offenes Fenster, und keine fragt nach. Ist dies aus, fragen alle, bis eine das Update startet. Ein Upgrade, das die SDE neu braucht, importiert sie in jedem Fall.</value>
   </data>
+  <data name="RatesNotLoaded" xml:space="preserve">
+    <value>Die Preisliste konnte nicht geladen werden</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Die Suche nach Updates ist fehlgeschlagen</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Das Update ist fehlgeschlagen</value>
+  </data>
+  <data name="HintLogFolder" xml:space="preserve">
+    <value>{0}  oder  {1}</value>
+  </data>
+  <data name="DatabaseOnHost" xml:space="preserve">
+    <value>{0} auf {1}</value>
+  </data>
+  <data name="DatabaseUnreadable" xml:space="preserve">
+    <value>nicht lesbar</value>
+  </data>
+  <data name="SlackNotInBuild" xml:space="preserve">
+    <value>In dieser Version ist keine Slack-Client-ID hinterlegt.</value>
+  </data>
+  <data name="SlackAuthFailed" xml:space="preserve">
+    <value>Die Slack-Autorisierung ist fehlgeschlagen: {0}</value>
+  </data>
+  <data name="SlackNoUserToken" xml:space="preserve">
+    <value>Slack hat kein Benutzertoken herausgegeben.</value>
+  </data>
+  <data name="SlackAuthTimedOut" xml:space="preserve">
+    <value>Die Slack-Autorisierung wurde abgebrochen oder hat zu lange gedauert.</value>
+  </data>
+  <data name="SlackNoChannel" xml:space="preserve">
+    <value>Kein Kanal zum Hochladen.</value>
+  </data>
+  <data name="SlackNothingToUpload" xml:space="preserve">
+    <value>Es gibt nichts hochzuladen.</value>
+  </data>
+  <data name="SlackNoUploadRight" xml:space="preserve">
+    <value>Slack hat dieser Verbindung nicht erlaubt, Dateien hochzuladen. Verbinden Sie Slack in den Einstellungen neu: Das Token stammt aus der Zeit, bevor die App danach fragte, und kann keine Rechte hinzubekommen.</value>
+  </data>
+  <data name="SlackNoUploadUrl" xml:space="preserve">
+    <value>Slack hat keine Adresse zum Hochladen geliefert.</value>
+  </data>
+  <data name="SlackUploadRejected" xml:space="preserve">
+    <value>Hochladen abgelehnt: HTTP {0}</value>
+  </data>
+  <data name="VoiceServiceAnswered" xml:space="preserve">
+    <value>{0} antwortete {1}: {2}</value>
+  </data>
+  <data name="VoiceNoKey" xml:space="preserve">
+    <value>Für {0} ist kein API-Schlüssel eingetragen.</value>
+  </data>
+  <data name="VoiceNotChosen" xml:space="preserve">
+    <value>Für diese Stimme ist bei {0} keine Stimme oder kein Modell gewählt. Wählen Sie beides in den Einstellungen.</value>
+  </data>
+  <data name="VoiceNoAudio" xml:space="preserve">
+    <value>{0} hat keinen Ton geliefert.</value>
+  </data>
+  <data name="VoiceServerNoAudio" xml:space="preserve">
+    <value>Der Sprachserver hat keinen Ton geliefert.</value>
+  </data>
+  <data name="VoiceNoEngine" xml:space="preserve">
+    <value>Keine Sprachausgabe für {0}.</value>
+  </data>
+  <data name="TranscriptionNotChosen" xml:space="preserve">
+    <value>Es ist kein Modell für die Spracherkennung gewählt. Wählen Sie eines unter Einstellungen → {0}.</value>
+  </data>
 </root>

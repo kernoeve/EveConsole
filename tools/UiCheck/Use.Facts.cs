@@ -983,6 +983,10 @@ static partial class Use
         await Ui.Wait(vm.EditCommand.Execute().ToTask(), "editing an order");
         await Ui.Expect(() => vm.Rows.Any(r => r.Units == 14), "the edit did not change the units shown", 10);
         await Ui.Wait(vm.RefreshCommand.Execute().ToTask(), "reading the orders again", 20);
+
+        // The label box, filled again now that an order has a label, still says what it filters by.
+        var box = Ui.All<ComboBox>(t.View).FirstOrDefault(c => ReferenceEquals(c.ItemsSource, vm.LabelOptions));
+        Check.That(vm.LabelOptions.Contains("harness") && Equals(box?.SelectedItem, OrderTrackerViewModel.AnyLabel), $"the label box shows '{box?.SelectedItem}', not '{OrderTrackerViewModel.AnyLabel}'");
     }
 
     // ── Universe map ─────────────────────────────────────────────────────────

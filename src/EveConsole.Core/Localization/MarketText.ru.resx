@@ -1399,4 +1399,31 @@
   <data name="TipAverageOfOrders" xml:space="preserve">
     <value>Среднее по указанным единицам, от {0} до {1}</value>
   </data>
+  <data name="AvailabilityCorporation" xml:space="preserve">
+    <value>Корпорация</value>
+  </data>
+  <data name="AvailabilityAlliance" xml:space="preserve">
+    <value>Альянс</value>
+  </data>
+  <data name="PullNotStored" xml:space="preserve">
+    <value>Контракт не сохранён.</value>
+  </data>
+  <data name="PullAlreadyHeld" xml:space="preserve">
+    <value>Предметы уже получены: {0:N0}</value>
+  </data>
+  <data name="PullCannotServe" xml:space="preserve">
+    <value>EVE не сообщает предметы этого контракта: груз публичного курьерского контракта не показывается.</value>
+  </data>
+  <data name="PullNoItems" xml:space="preserve">
+    <value>ESI не сообщает ни одного предмета.</value>
+  </data>
+  <data name="PullDone" xml:space="preserve">
+    <value>Получено предметов: {0:N0}</value>
+  </data>
+  <data name="PullRefused" xml:space="preserve">
+    <value>Не выдано: {0}</value>
+  </data>
+  <data name="ItemsNotFetched" xml:space="preserve">
+    <value>Не удалось получить предметы</value>
+  </data>
 </root>

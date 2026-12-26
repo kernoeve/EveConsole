@@ -4528,4 +4528,70 @@ iPhone: добавьте тему в приложении ntfy и введите
   <data name="SdeAutoApplyNote" xml:space="preserve">
     <value>Их применяет та EVE Console, что выполняет фоновую работу, даже без открытого окна, и ни одна не спрашивает. Если выключено, спрашивают все, пока одна не начнёт обновление. Обновление программы, которому снова нужна SDE, импортирует её в любом случае.</value>
   </data>
+  <data name="RatesNotLoaded" xml:space="preserve">
+    <value>Не удалось загрузить список тарифов</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Не удалось проверить обновления</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>Не удалось обновить</value>
+  </data>
+  <data name="HintLogFolder" xml:space="preserve">
+    <value>{0}  или  {1}</value>
+  </data>
+  <data name="DatabaseOnHost" xml:space="preserve">
+    <value>{0} на {1}</value>
+  </data>
+  <data name="DatabaseUnreadable" xml:space="preserve">
+    <value>не читается</value>
+  </data>
+  <data name="SlackNotInBuild" xml:space="preserve">
+    <value>В этой сборке не задан Client ID для Slack.</value>
+  </data>
+  <data name="SlackAuthFailed" xml:space="preserve">
+    <value>Авторизация в Slack не удалась: {0}</value>
+  </data>
+  <data name="SlackNoUserToken" xml:space="preserve">
+    <value>Slack не выдал токен пользователя.</value>
+  </data>
+  <data name="SlackAuthTimedOut" xml:space="preserve">
+    <value>Авторизация в Slack отменена, или время ожидания истекло.</value>
+  </data>
+  <data name="SlackNoChannel" xml:space="preserve">
+    <value>Нет канала для отправки.</value>
+  </data>
+  <data name="SlackNothingToUpload" xml:space="preserve">
+    <value>Нечего отправлять.</value>
+  </data>
+  <data name="SlackNoUploadRight" xml:space="preserve">
+    <value>Slack не дал этому подключению права отправлять файлы. Подключите Slack заново в настройках: токен выдан до того, как приложение стало запрашивать это право, а добавить его к старому токену нельзя.</value>
+  </data>
+  <data name="SlackNoUploadUrl" xml:space="preserve">
+    <value>Slack не вернул адрес для отправки.</value>
+  </data>
+  <data name="SlackUploadRejected" xml:space="preserve">
+    <value>Отправка отклонена: HTTP {0}</value>
+  </data>
+  <data name="VoiceServiceAnswered" xml:space="preserve">
+    <value>{0} ответил {1}: {2}</value>
+  </data>
+  <data name="VoiceNoKey" xml:space="preserve">
+    <value>Ключ API для {0} не задан.</value>
+  </data>
+  <data name="VoiceNotChosen" xml:space="preserve">
+    <value>Для этого голоса не выбран голос или модель {0}. Выберите их в настройках.</value>
+  </data>
+  <data name="VoiceNoAudio" xml:space="preserve">
+    <value>{0} не вернул звук.</value>
+  </data>
+  <data name="VoiceServerNoAudio" xml:space="preserve">
+    <value>Голосовой сервер не вернул звук.</value>
+  </data>
+  <data name="VoiceNoEngine" xml:space="preserve">
+    <value>Нет голосового движка для {0}.</value>
+  </data>
+  <data name="TranscriptionNotChosen" xml:space="preserve">
+    <value>Модель распознавания речи не выбрана. Выберите её в разделе «Настройки → {0}».</value>
+  </data>
 </root>

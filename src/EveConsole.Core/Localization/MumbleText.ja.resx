@@ -676,4 +676,28 @@
   <data name="KeyUseTarget" xml:space="preserve">
     <value>チャンネルターゲット {0}</value>
   </data>
+  <data name="ErrTheyAreGone" xml:space="preserve">
+    <value>相手は接続していません。</value>
+  </data>
+  <data name="ErrIdentityLocked" xml:space="preserve">
+    <value>このサーバー用に保存された ID を開けません。データベースのパスワードを変えた場合は元に戻すか、このサーバーを削除して追加し直し、新しい ID で始めてください。</value>
+  </data>
+  <data name="ErrIdentityUnreadable" xml:space="preserve">
+    <value>このサーバー用に保存された ID を今は開けません。</value>
+  </data>
+  <data name="ErrEnded" xml:space="preserve">
+    <value>接続が終了しました。</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>Mumble ではファイルを送れません。</value>
+  </data>
+  <data name="ErrNoMicrophone" xml:space="preserve">
+    <value>マイクがありません。</value>
+  </data>
+  <data name="ErrNoOutput" xml:space="preserve">
+    <value>出力デバイスがありません。</value>
+  </data>
+  <data name="ErrSoundNotStarted" xml:space="preserve">
+    <value>PortAudio を開始できませんでした。</value>
+  </data>
 </root>

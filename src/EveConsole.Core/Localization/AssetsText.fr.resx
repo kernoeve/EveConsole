@@ -1654,4 +1654,10 @@ Modifier la liste la fait réapparaître.</value>
   <data name="SeriesAcquisition" xml:space="preserve">
     <value>Acquisition</value>
   </data>
+  <data name="PriceHistoryNotLoaded" xml:space="preserve">
+    <value>Impossible d'afficher l'historique des prix</value>
+  </data>
+  <data name="ItemIconsNotLoaded" xml:space="preserve">
+    <value>Impossible de charger les images des articles</value>
+  </data>
 </root>

@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using EveConsole.Agent;
 using EveConsole.Agent.Tools;
+using EveConsole.Localization;
 
 namespace EveConsole.Agent.Providers;
 
@@ -315,7 +316,7 @@ public sealed class ClaudeProvider : IAgentProvider
                     var err     = root.TryGetProperty("error", out var e) ? e : root;
                     var kind    = err.TryGetProperty("type",    out var k) ? k.GetString() ?? "" : "";
                     var message = err.TryGetProperty("message", out var m) ? m.GetString() ?? "" : "";
-                    throw new HttpRequestException($"Claude stream error: {kind} — {message}", null,
+                    throw new HttpRequestException(string.Format(AgentText.ServiceAnswered, "Claude", kind, message), null,
                         kind == "overloaded_error" ? (System.Net.HttpStatusCode)529
                         : kind == "rate_limit_error" ? System.Net.HttpStatusCode.TooManyRequests
                         : kind is "invalid_request_error" ? System.Net.HttpStatusCode.BadRequest

@@ -1,3 +1,4 @@
+using EveConsole.Localization;
 using EveConsole.Services.Polling;
 using EveConsole.Api;
 using EveConsole.Data;
@@ -419,7 +420,7 @@ public class EveMailService(
         var r = await esi.ExecuteAuthAsync<EsiMailDetail>(
             charId, $"characters/{charId}/mail/{mailId}/", ct);
         budget.Observe(charId, r.RateLimitRemaining);
-        if (!r.IsSuccess || r.Data is null) return "(could not load mail body)";
+        if (!r.IsSuccess || r.Data is null) return CommsText.MailBodyNotLoaded;
 
         var rawBody = r.Data.Body ?? "";
         db.EsiMailBodies.Add(new EveMailBody { MailId = mailId, Body = rawBody });

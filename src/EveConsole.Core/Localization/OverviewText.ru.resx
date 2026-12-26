@@ -1209,4 +1209,7 @@
     <value>У вас {0} непрочитанное личное сообщение.</value>
     <comment>An alert on the Overview. {0} = how many.</comment>
   </data>
+  <data name="NewsNoTitle" xml:space="preserve">
+    <value>(без заголовка)</value>
+  </data>
 </root>

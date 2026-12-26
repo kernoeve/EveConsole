@@ -1799,4 +1799,10 @@ Warrior II 5
   <data name="SeriesAcquisition" xml:space="preserve">
     <value>Приобретение</value>
   </data>
+  <data name="PriceHistoryNotLoaded" xml:space="preserve">
+    <value>Не удалось показать историю цен</value>
+  </data>
+  <data name="ItemIconsNotLoaded" xml:space="preserve">
+    <value>Не удалось загрузить изображения предметов</value>
+  </data>
 </root>

@@ -2947,4 +2947,280 @@ Nothing is destroyed: its orders stay in the Order Tracker, and its settings, al
   <data name="TipShareBy" xml:space="preserve">
     <value>What the for-profit share is a share of: cost, sale ISK, or units sold.</value>
   </data>
+  <data name="OrdersShownOne" xml:space="preserve">
+    <value>{0:N0} order</value>
+    <comment>Order Tracker, status line: how many orders are listed. {0} is the number.</comment>
+  </data>
+  <data name="OrdersShownOther" xml:space="preserve">
+    <value>{0:N0} orders</value>
+    <comment>Order Tracker, status line: how many orders are listed. {0} is the number.</comment>
+  </data>
+  <data name="FilterLabelled" xml:space="preserve">
+    <value>(labelled)</value>
+    <comment>Order Tracker, label filter: orders that have any label at all. Beside "(any)", which filters nothing.</comment>
+  </data>
+  <data name="StatusPostingImported" xml:space="preserve">
+    <value>Imported "{0}".</value>
+    <comment>Sale Posting, status after a file was imported. {0} is the posting's name.</comment>
+  </data>
+  <data name="UnknownWithId" xml:space="preserve">
+    <value>Unknown ({0})</value>
+    <comment>Sale Posting: a place whose name is not known. {0} is its id.</comment>
+  </data>
+  <data name="AllowListAdded" xml:space="preserve">
+    <value>Added {0}.</value>
+    <comment>Stores, status line after a pilot, corporation or alliance was put on the allow list. {0} is the name.</comment>
+  </data>
+  <data name="DeployAccountPlaceholder" xml:space="preserve">
+    <value>Account {0}…</value>
+    <comment>Stores, Cloudflare account box, until the token has been checked and the account's name is known. {0} is the start of its id.</comment>
+  </data>
+  <data name="DeployTokenNoAccount" xml:space="preserve">
+    <value>The token is active but reaches no account. Make it from the "Edit Cloudflare Workers" template with D1 Edit added.</value>
+    <comment>Stores, web store setup. "Edit Cloudflare Workers" and "D1 Edit" are Cloudflare's own names, in English.</comment>
+  </data>
+  <data name="DeployTokenWorks" xml:space="preserve">
+    <value>Token works for {0}; sites go to *.{1}.workers.dev.</value>
+    <comment>Stores, web store setup. {0} is the Cloudflare account's name, {1} its name on workers.dev.</comment>
+  </data>
+  <data name="DeployTokenWorksNoName" xml:space="preserve">
+    <value>Token works for {0}, which has no workers.dev name yet; the first deploy asks you to name it.</value>
+    <comment>Stores, web store setup. {0} is the Cloudflare account's name.</comment>
+  </data>
+  <data name="DeployTokenManyAccounts" xml:space="preserve">
+    <value>Token works for {0} accounts; pick the one to deploy to.</value>
+    <comment>Stores, web store setup. {0} is how many Cloudflare accounts the token reaches, two or more.</comment>
+  </data>
+  <data name="DeployNoToken" xml:space="preserve">
+    <value>No Cloudflare API token is saved on this machine. Paste one and press Save token first.</value>
+    <comment>Stores, web store setup. "Save token" is the button.</comment>
+  </data>
+  <data name="DeployStoreGone" xml:space="preserve">
+    <value>The store no longer exists.</value>
+    <comment>Stores, web store setup: the store was deleted meanwhile.</comment>
+  </data>
+  <data name="DeployNoAccount" xml:space="preserve">
+    <value>The token reaches no Cloudflare account.</value>
+    <comment>Stores, web store setup.</comment>
+  </data>
+  <data name="DeployManyAccounts" xml:space="preserve">
+    <value>The token reaches several Cloudflare accounts; pick the one to deploy to first.</value>
+    <comment>Stores, web store setup.</comment>
+  </data>
+  <data name="DeployBadName" xml:space="preserve">
+    <value>"{0}" is not a name Cloudflare accepts: lower-case letters, digits and hyphens, up to 63 of them.</value>
+    <comment>Stores, web store setup. {0} is the name as typed.</comment>
+  </data>
+  <data name="DeployBadHostname" xml:space="preserve">
+    <value>"{0}" is not a hostname: something like store.example.com, letters, digits, hyphens and dots only.</value>
+    <comment>Stores, web store setup. {0} is the address as typed. store.example.com is an example and stays.</comment>
+  </data>
+  <data name="DeployNeedsSubdomain" xml:space="preserve">
+    <value>This Cloudflare account has no workers.dev name yet, and every Worker on it shares one. Press Deploy again and give it a name.</value>
+    <comment>Stores, web store setup. A Worker is what Cloudflare calls a program it runs; workers.dev is its free address.</comment>
+  </data>
+  <data name="DeployBadSubdomain" xml:space="preserve">
+    <value>"{0}" is not a name workers.dev accepts: lower-case letters, digits and hyphens, up to 63 of them.</value>
+    <comment>Stores, web store setup. {0} is the name as typed.</comment>
+  </data>
+  <data name="DeployClaiming" xml:space="preserve">
+    <value>Claiming {0}.workers.dev for the account…</value>
+    <comment>Stores, web store setup, progress. {0} is the name.</comment>
+  </data>
+  <data name="DeployClaimFailed" xml:space="preserve">
+    <value>{0}.workers.dev could not be claimed: {1} A workers.dev name is unique across all of Cloudflare, so somebody may have it already; try another.</value>
+    <comment>Stores, web store setup. {0} is the name, {1} Cloudflare's own answer, a sentence of its own.</comment>
+  </data>
+  <data name="DeployLookingUpRelease" xml:space="preserve">
+    <value>Looking up the newest site release…</value>
+    <comment>Stores, web store setup, progress.</comment>
+  </data>
+  <data name="DeployDatabase" xml:space="preserve">
+    <value>Database {0}…</value>
+    <comment>Stores, web store setup, progress: finding or making the site's database. {0} is its name.</comment>
+  </data>
+  <data name="DeployUploading" xml:space="preserve">
+    <value>Uploading site {0} as {1}…</value>
+    <comment>Stores, web store setup, progress. {0} is the site's version, {1} the name it gets on Cloudflare.</comment>
+  </data>
+  <data name="DeploySettingSecrets" xml:space="preserve">
+    <value>Setting the site's secrets…</value>
+    <comment>Stores, web store setup, progress: the site's keys, which nobody can read back.</comment>
+  </data>
+  <data name="DeployPuttingOn" xml:space="preserve">
+    <value>Putting the site on {0}…</value>
+    <comment>Stores, web store setup, progress. {0} is the site's address.</comment>
+  </data>
+  <data name="DeployNoZone" xml:space="preserve">
+    <value>No domain on this Cloudflare account holds {0}. The domain must be on Cloudflare, in this account, with its DNS there: add it in the dashboard first, or use the free workers.dev address.</value>
+    <comment>Stores, web store setup. {0} is the address the owner wants.</comment>
+  </data>
+  <data name="DeployDomainRights" xml:space="preserve">
+    <value>{0} If Cloudflare is saying the token may not do this, give the token Zone → Workers Routes: Edit and Zone → DNS: Edit for that domain, on top of the Workers permissions it has.</value>
+    <comment>Stores, web store setup, after Cloudflare refused to use the owner's own domain. {0} is Cloudflare's own answer, a sentence of its own. The names of the rights are Cloudflare's, in English.</comment>
+  </data>
+  <data name="DeploySwitchingOn" xml:space="preserve">
+    <value>Switching on the workers.dev address…</value>
+    <comment>Stores, web store setup, progress.</comment>
+  </data>
+  <data name="DeployNoAddress" xml:space="preserve">
+    <value>Site {0} uploaded as {1}, but the account has no workers.dev name, so it has no address yet. Name one under Workers &amp; Pages, Account details, in the Cloudflare dashboard, then deploy again.</value>
+    <comment>Stores, web store setup. {0} is the site's version, {1} its name on Cloudflare. The menu names are Cloudflare's, in English.</comment>
+  </data>
+  <data name="DeployWaiting" xml:space="preserve">
+    <value>Waiting for the site to answer…</value>
+    <comment>Stores, web store setup, progress.</comment>
+  </data>
+  <data name="DeploySilent" xml:space="preserve">
+    <value>Site {0} uploaded to {1}, but it is not answering yet; give it a minute and press Check.</value>
+    <comment>Stores, web store setup. {0} is the site's version, {1} its address. "Check" is the button.</comment>
+  </data>
+  <data name="DeployUp" xml:space="preserve">
+    <value>Site {0} is up at {1}.</value>
+    <comment>Stores, web store setup. {0} is the site's version, {1} its address.</comment>
+  </data>
+  <data name="DeployStillOld" xml:space="preserve">
+    <value>Site uploaded to {0}; it still answers as {1}, so give it a minute.</value>
+    <comment>Stores, web store setup. {0} is the site's address, {1} the version it still reports.</comment>
+  </data>
+  <data name="DeployNoSignIn" xml:space="preserve">
+    <value>Buyers cannot sign in yet: register an EVE application with callback {0}/auth/callback and enter its Client ID and Secret Key; they go to the site as soon as they are saved.</value>
+    <comment>Stores, web store setup, a sentence after the site's own. {0} is the site's address.</comment>
+  </data>
+  <data name="DeployKeysNotSeen" xml:space="preserve">
+    <value>The site does not report its EVE application keys yet; give it a minute and press Check.</value>
+    <comment>Stores, web store setup, a sentence after the site's own.</comment>
+  </data>
+  <data name="DeployKeysWaitHere" xml:space="preserve">
+    <value>No Cloudflare API token is saved on this machine, so the keys wait here for the next deploy.</value>
+    <comment>Stores, web store setup: the owner's keys were saved, but cannot be sent to the site from this computer.</comment>
+  </data>
+  <data name="DeployKeysByHand" xml:space="preserve">
+    <value>This site was not deployed from here: set the keys on it as its EVE_CLIENT_ID and EVE_CLIENT_SECRET secrets (wrangler secret put).</value>
+    <comment>Stores, web store setup. The names in capitals and "wrangler secret put" are typed exactly so.</comment>
+  </data>
+  <data name="DeployKeysBothNeeded" xml:space="preserve">
+    <value>Both the Client ID and the Secret Key are needed before they can go on the site.</value>
+    <comment>Stores, web store setup.</comment>
+  </data>
+  <data name="DeployKeysPlaced" xml:space="preserve">
+    <value>EVE application keys placed on the site; buyers can sign in from now on.</value>
+    <comment>Stores, web store setup.</comment>
+  </data>
+  <data name="DeployNoSite" xml:space="preserve">
+    <value>No site address yet. Deploy, or enter the address of a site set up by hand.</value>
+    <comment>Stores, web store setup.</comment>
+  </data>
+  <data name="DeployNotAnswering" xml:space="preserve">
+    <value>{0} is not answering at /api/version.</value>
+    <comment>Stores, web store setup. {0} is the site's address.</comment>
+  </data>
+  <data name="SiteAhead" xml:space="preserve">
+    <value>{0} (protocol {1}; this EVE Console speaks {2} — update EVE Console)</value>
+    <comment>Stores, web store setup: a site's version, and that it is newer than this app. Stands where "0.3.1" stands in the texts beside it. {0} is the version, {1} the protocol the site speaks, {2} the one this app speaks.</comment>
+  </data>
+  <data name="SiteBehind" xml:space="preserve">
+    <value>{0} (protocol {1}; this EVE Console needs {2} — update the site)</value>
+    <comment>Stores, web store setup: a site's version, and that it is older than this app needs. Stands where "0.3.1" stands in the texts beside it. {0} is the version, {1} the protocol the site speaks, {2} the one this app needs.</comment>
+  </data>
+  <data name="SiteRunsNoRelease" xml:space="preserve">
+    <value>Site runs {0}. No release was found at {1}.</value>
+    <comment>Stores, web store setup, answer to Check. {0} is the site's version, {1} the address releases are listed at.</comment>
+  </data>
+  <data name="SiteRunsNewest" xml:space="preserve">
+    <value>Site runs {0}, the newest release.</value>
+    <comment>Stores, web store setup, answer to Check. {0} is the site's version.</comment>
+  </data>
+  <data name="SiteRunsNeedsApp" xml:space="preserve">
+    <value>Site runs {0}. Release {1} is out but needs a newer EVE Console (protocol {2}).</value>
+    <comment>Stores, web store setup, answer to Check. {0} is the site's version, {1} the newest one, {2} the protocol that one speaks.</comment>
+  </data>
+  <data name="SiteRunsUpdate" xml:space="preserve">
+    <value>Site runs {0}. Release {1} is available — press Deploy to update.</value>
+    <comment>Stores, web store setup, answer to Check. {0} is the site's version, {1} the newest one. "Deploy" is the Deploy or update site button.</comment>
+  </data>
+  <data name="SiteRunsOther" xml:space="preserve">
+    <value>Site runs {0}; the newest release is {1}.</value>
+    <comment>Stores, web store setup, answer to Check, for a site ahead of the releases. {0} is the site's version, {1} the newest release.</comment>
+  </data>
+  <data name="SiteNoKeys" xml:space="preserve">
+    <value>Sign-in is not set up on the site: it has no EVE application keys. Enter them on this tab; a site deployed from here gets them at once.</value>
+    <comment>Stores, web store setup, a sentence after the site's version.</comment>
+  </data>
+  <data name="SiteOtherKeys" xml:space="preserve">
+    <value>The site's EVE application keys are not the ones saved here; press Deploy or update site to send these.</value>
+    <comment>Stores, web store setup, a sentence after the site's version. "Deploy or update site" is the button.</comment>
+  </data>
+  <data name="DeployPickAccountFirst" xml:space="preserve">
+    <value>Pick the Cloudflare account first.</value>
+    <comment>Stores, web store setup.</comment>
+  </data>
+  <data name="DeployNameAlready" xml:space="preserve">
+    <value>The account's workers.dev name is already {0}.</value>
+    <comment>Stores, web store setup. {0} is the name.</comment>
+  </data>
+  <data name="DeployNameNow" xml:space="preserve">
+    <value>The account's workers.dev name is now {0}.</value>
+    <comment>Stores, web store setup. {0} is the new name.</comment>
+  </data>
+  <data name="DeployNameNowStore" xml:space="preserve">
+    <value>The account's workers.dev name is now {0}, and the store's site address followed. Update the EVE application's callback to the new address.</value>
+    <comment>Stores, web store setup. {0} is the new name. The callback is a field of the application on EVE's developer site.</comment>
+  </data>
+  <data name="DeployNameNowStores" xml:space="preserve">
+    <value>The account's workers.dev name is now {0}, and {1} stores' site addresses followed. Update each EVE application's callback to the new address.</value>
+    <comment>Stores, web store setup. {0} is the new name, {1} how many stores moved with it, two or more.</comment>
+  </data>
+  <data name="DeployNameTaken" xml:space="preserve">
+    <value>{0} A workers.dev name is unique across all of Cloudflare, so somebody may have that one; try another.</value>
+    <comment>Stores, web store setup, after the name could not be changed. {0} is Cloudflare's own answer, a sentence of its own.</comment>
+  </data>
+  <data name="DeployTimedOut" xml:space="preserve">
+    <value>Timed out waiting for an answer.</value>
+    <comment>Stores, web store setup.</comment>
+  </data>
+  <data name="DeployNoContact" xml:space="preserve">
+    <value>Could not reach the service: {0}</value>
+    <comment>Stores, web store setup. {0} is what the system said.</comment>
+  </data>
+  <data name="ReleaseNone" xml:space="preserve">
+    <value>No release of the site was found at {0}.</value>
+    <comment>Stores and the own-server window: nothing to put on Cloudflare. {0} is the address releases are listed at.</comment>
+  </data>
+  <data name="ReleaseDownloading" xml:space="preserve">
+    <value>Downloading site {0}…</value>
+    <comment>Stores and the own-server window, progress. {0} is the version.</comment>
+  </data>
+  <data name="ReleaseDamaged" xml:space="preserve">
+    <value>The module in release {0} does not match its manifest (SHA-256 differs). Not deployed.</value>
+    <comment>Stores and the own-server window: the download is not what the release says it is, so it is not used. {0} is the release.</comment>
+  </data>
+  <data name="ReleaseNeedsNewerApp" xml:space="preserve">
+    <value>The site's newest release speaks protocol {0}; this EVE Console speaks {1}. Update EVE Console, then deploy.</value>
+    <comment>Stores and the own-server window. {0} is the protocol the newest release speaks, {1} the one this app speaks.</comment>
+  </data>
+  <data name="ReleaseNoneFits" xml:space="preserve">
+    <value>No release of the site speaks protocol {0}.</value>
+    <comment>Stores and the own-server window. {0} is the protocol this app speaks.</comment>
+  </data>
+  <data name="ReleaseBadMigration" xml:space="preserve">
+    <value>A migration is called '{0}'.</value>
+    <comment>Own-server window: the release holds a database change with a name that is not allowed. {0} is that name.</comment>
+  </data>
+  <data name="CloudflareRefusedToken" xml:space="preserve">
+    <value>Cloudflare refused the token.</value>
+    <comment>Stores and the own-server window.</comment>
+  </data>
+  <data name="CloudflareTokenState" xml:space="preserve">
+    <value>The token is {0}.</value>
+    <comment>Stores and the own-server window: the token cannot be used. {0} is Cloudflare's own word for why, such as "disabled" or "expired", in English.</comment>
+  </data>
+  <data name="CloudflareBadAnswer" xml:space="preserve">
+    <value>Cloudflare answered {0} with something other than JSON.</value>
+    <comment>Stores and the own-server window: an answer that cannot be read. {0} is the number and words it came with, such as "502 Bad Gateway".</comment>
+  </data>
+  <data name="CloudflareRefused" xml:space="preserve">
+    <value>Cloudflare refused {0}: {1}</value>
+    <comment>Stores and the own-server window. {0} is what was asked, such as "PUT accounts/…", {1} Cloudflare's own reason, in English.</comment>
+  </data>
 </root>

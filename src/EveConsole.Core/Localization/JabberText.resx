@@ -558,4 +558,40 @@ Trust it only if this matches what the server's admin published. From then on, o
   <data name="RefusedUnknown" xml:space="preserve">
     <value>The room refused, without saying why.</value>
   </data>
+  <data name="ErrAccountGone" xml:space="preserve">
+    <value>That account is gone.</value>
+    <comment>A chat line or status: the account was removed meanwhile.</comment>
+  </data>
+  <data name="ErrNoUploadPlace" xml:space="preserve">
+    <value>The server did not say where to put the file.</value>
+    <comment>A chat line or status, sending a file.</comment>
+  </data>
+  <data name="ErrUploadPlain" xml:space="preserve">
+    <value>The server offered an unencrypted address for the file.</value>
+    <comment>A chat line or status, sending a file.</comment>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>This server does not take files.</value>
+    <comment>A chat line or status, sending a file.</comment>
+  </data>
+  <data name="ErrRefused" xml:space="preserve">
+    <value>The server refused: {0}.</value>
+    <comment>A chat line or status. {0} is the server's own reason, in English.</comment>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>The address must look like name@domain.</value>
+    <comment>A chat line or status. name@domain is the form of a Jabber address.</comment>
+  </data>
+  <data name="ErrNoEncryption" xml:space="preserve">
+    <value>The server does not offer encryption.</value>
+    <comment>A chat line or status.</comment>
+  </data>
+  <data name="ErrEncryptionRefused" xml:space="preserve">
+    <value>The server refused to start encryption.</value>
+    <comment>A chat line or status.</comment>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>The server refused the login ({0}).</value>
+    <comment>A chat line or status. {0} is the server's own reason, in English.</comment>
+  </data>
 </root>

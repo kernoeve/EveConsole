@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Text.Json;
+using EveConsole.Localization;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -8,7 +9,7 @@ namespace EveConsole.Services.Irc;
 public sealed partial class IrcService
 {
     private static IrcClient Connected(IrcSession session) =>
-        session is { State: IrcState.Connected, Client: { } client } ? client : throw new InvalidOperationException("Not connected.");
+        session is { State: IrcState.Connected, Client: { } client } ? client : throw new InvalidOperationException(CommonText.NetNotConnected);
 
     // ── Saying things ─────────────────────────────────────────────────────────
 

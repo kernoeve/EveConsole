@@ -1375,4 +1375,31 @@
   <data name="TipAverageOfOrders" xml:space="preserve">
     <value>La media de las unidades indicadas, de {0} a {1}</value>
   </data>
+  <data name="AvailabilityCorporation" xml:space="preserve">
+    <value>Corporación</value>
+  </data>
+  <data name="AvailabilityAlliance" xml:space="preserve">
+    <value>Alianza</value>
+  </data>
+  <data name="PullNotStored" xml:space="preserve">
+    <value>El contrato no está guardado.</value>
+  </data>
+  <data name="PullAlreadyHeld" xml:space="preserve">
+    <value>Objetos que ya están aquí: {0:N0}</value>
+  </data>
+  <data name="PullCannotServe" xml:space="preserve">
+    <value>EVE no da los objetos de este contrato: la carga de un contrato de transporte público no se muestra.</value>
+  </data>
+  <data name="PullNoItems" xml:space="preserve">
+    <value>ESI no da ningún objeto para él.</value>
+  </data>
+  <data name="PullDone" xml:space="preserve">
+    <value>Objetos obtenidos: {0:N0}</value>
+  </data>
+  <data name="PullRefused" xml:space="preserve">
+    <value>No se facilitó: {0}</value>
+  </data>
+  <data name="ItemsNotFetched" xml:space="preserve">
+    <value>No se pudieron obtener los objetos</value>
+  </data>
 </root>

@@ -722,6 +722,8 @@ public class StructureBrowserViewModel : ReactiveObject
     public bool AddOpen { get => _addOpen; set => this.RaiseAndSetIfChanged(ref _addOpen, value); }
 
     private string _addIdText = "";
+    public static string StructureIdHint => string.Format(MapText.HintStructureId, "1035466617946");
+
     public string AddIdText
     {
         get => _addIdText;

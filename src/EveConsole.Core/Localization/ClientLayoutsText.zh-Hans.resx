@@ -233,6 +233,8 @@
     <value>凹陷</value>
   </data>
   <data name="StyleRidge" xml:space="preserve">
+    <value>凸棱</value>
+  </data>
   <data name="OutlineTitle" xml:space="preserve"><value>结构</value></data>
   <data name="StyleCard" xml:space="preserve"><value>卡片</value><comment>A panel's edge: a lighter rounded box, as the Overview's sections are.</comment></data>
   <data name="OutlineCell" xml:space="preserve"><value>第 {0} 行，第 {1} 列</value></data>
@@ -256,8 +258,6 @@
   <data name="PaddingRight" xml:space="preserve"><value>右</value></data>
   <data name="PaddingBottom" xml:space="preserve"><value>下</value></data>
   <data name="PaddingNote" xml:space="preserve"><value>100% 时的像素，在面板内侧，或在网格单元格四周及单元格之间留空。凸起、凹陷或脊线边框再留 4 像素，卡片留 5 像素，内容不会碰到圆角。</value></data>
-    <value>凸棱</value>
-  </data>
   <data name="MenuDockControl" xml:space="preserve">
     <value>停靠控件</value>
   </data>
@@ -560,5 +560,14 @@
   </data>
   <data name="PageNameHint" xml:space="preserve">
     <value>留空则使用网站名</value>
+  </data>
+  <data name="NewBlankLayout" xml:space="preserve">
+    <value>空白</value>
+  </data>
+  <data name="OpenTemplatesFolder" xml:space="preserve">
+    <value>打开模板文件夹</value>
+  </data>
+  <data name="TipNewLayout" xml:space="preserve">
+    <value>从空白或模板开始新布局。导出到模板文件夹的布局会成为模板。</value>
   </data>
 </root>

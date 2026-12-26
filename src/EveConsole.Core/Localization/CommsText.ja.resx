@@ -989,4 +989,16 @@
   <data name="MailNoUnreadTip" xml:space="preserve">
     <value>EVEメール：未読なし</value>
   </data>
+  <data name="UnreadCount" xml:space="preserve">
+    <value>未読 {0:N0} 件</value>
+  </data>
+  <data name="MailBodyNotLoaded" xml:space="preserve">
+    <value>（メールの本文を読み込めませんでした）</value>
+  </data>
+  <data name="NotifNotFound" xml:space="preserve">
+    <value>その通知が見つかりませんでした</value>
+  </data>
+  <data name="NotifNotShown" xml:space="preserve">
+    <value>この通知を表示できませんでした</value>
+  </data>
 </root>

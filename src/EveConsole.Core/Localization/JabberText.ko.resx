@@ -483,4 +483,31 @@
   <data name="RefusedUnknown" xml:space="preserve">
     <value>방에서 이유 없이 거부했습니다.</value>
   </data>
+  <data name="ErrAccountGone" xml:space="preserve">
+    <value>그 계정은 더 이상 없습니다.</value>
+  </data>
+  <data name="ErrNoUploadPlace" xml:space="preserve">
+    <value>서버가 파일을 둘 위치를 알려 주지 않았습니다.</value>
+  </data>
+  <data name="ErrUploadPlain" xml:space="preserve">
+    <value>서버가 파일에 암호화되지 않은 주소를 제시했습니다.</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>이 서버는 파일을 받지 않습니다.</value>
+  </data>
+  <data name="ErrRefused" xml:space="preserve">
+    <value>서버가 거부했습니다: {0}.</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>주소는 name@domain 형식이어야 합니다.</value>
+  </data>
+  <data name="ErrNoEncryption" xml:space="preserve">
+    <value>서버가 암호화를 지원하지 않습니다.</value>
+  </data>
+  <data name="ErrEncryptionRefused" xml:space="preserve">
+    <value>서버가 암호화 시작을 거부했습니다.</value>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>서버가 로그인을 거부했습니다({0}).</value>
+  </data>
 </root>

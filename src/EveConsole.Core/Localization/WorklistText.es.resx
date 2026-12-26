@@ -482,10 +482,10 @@
     <value>Completados</value>
   </data>
   <data name="HintFromYyyyMmDd" xml:space="preserve">
-    <value>desde yyyy-MM-dd</value>
+    <value>desde aaaa-mm-dd</value>
   </data>
   <data name="HintThruYyyyMmDd" xml:space="preserve">
-    <value>hasta yyyy-MM-dd</value>
+    <value>hasta aaaa-mm-dd</value>
   </data>
   <data name="ValueAt" xml:space="preserve">
     <value>Valorar según</value>

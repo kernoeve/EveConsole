@@ -231,7 +231,7 @@ public class SaleListingViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("SaleListingViewModel", "Load", ex);
-            StatusText = AppErrorLogger.Line("Error loading sales", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { IsLoading = false; }
     }

@@ -4519,4 +4519,70 @@ iPhone：在 ntfy 应用中添加主题并输入此主题。如果服务器不�
   <data name="SdeAutoApplyNote" xml:space="preserve">
     <value>由负责后台工作的 EVE Console 应用，即使没有打开窗口，且所有客户端都不会询问。关闭时，所有客户端都会询问，直到其中一个开始更新。需要重新导入 SDE 的升级在两种情况下都会导入。</value>
   </data>
+  <data name="RatesNotLoaded" xml:space="preserve">
+    <value>无法加载费率表</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>无法检查更新</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>更新失败</value>
+  </data>
+  <data name="HintLogFolder" xml:space="preserve">
+    <value>{0}  或  {1}</value>
+  </data>
+  <data name="DatabaseOnHost" xml:space="preserve">
+    <value>{1} 上的 {0}</value>
+  </data>
+  <data name="DatabaseUnreadable" xml:space="preserve">
+    <value>无法读取</value>
+  </data>
+  <data name="SlackNotInBuild" xml:space="preserve">
+    <value>此版本未配置 Slack 客户端 ID。</value>
+  </data>
+  <data name="SlackAuthFailed" xml:space="preserve">
+    <value>Slack 授权失败：{0}</value>
+  </data>
+  <data name="SlackNoUserToken" xml:space="preserve">
+    <value>Slack 未提供用户令牌。</value>
+  </data>
+  <data name="SlackAuthTimedOut" xml:space="preserve">
+    <value>Slack 授权已取消或超时。</value>
+  </data>
+  <data name="SlackNoChannel" xml:space="preserve">
+    <value>没有可上传到的频道。</value>
+  </data>
+  <data name="SlackNothingToUpload" xml:space="preserve">
+    <value>没有可上传的内容。</value>
+  </data>
+  <data name="SlackNoUploadRight" xml:space="preserve">
+    <value>Slack 未授予此连接上传文件的权限。请在设置中重新连接 Slack：该令牌是在应用请求此权限之前签发的，已有令牌无法增加权限。</value>
+  </data>
+  <data name="SlackNoUploadUrl" xml:space="preserve">
+    <value>Slack 未返回上传地址。</value>
+  </data>
+  <data name="SlackUploadRejected" xml:space="preserve">
+    <value>上传被拒绝：HTTP {0}</value>
+  </data>
+  <data name="VoiceServiceAnswered" xml:space="preserve">
+    <value>{0} 返回 {1}：{2}</value>
+  </data>
+  <data name="VoiceNoKey" xml:space="preserve">
+    <value>未设置 {0} API 密钥。</value>
+  </data>
+  <data name="VoiceNotChosen" xml:space="preserve">
+    <value>此语音未选择 {0} 的语音或模型，请在设置中选择。</value>
+  </data>
+  <data name="VoiceNoAudio" xml:space="preserve">
+    <value>{0} 未返回音频。</value>
+  </data>
+  <data name="VoiceServerNoAudio" xml:space="preserve">
+    <value>语音服务器未返回音频。</value>
+  </data>
+  <data name="VoiceNoEngine" xml:space="preserve">
+    <value>没有适用于 {0} 的语音引擎。</value>
+  </data>
+  <data name="TranscriptionNotChosen" xml:space="preserve">
+    <value>未选择语音转文字模型，请在“设置 → {0}”中选择。</value>
+  </data>
 </root>

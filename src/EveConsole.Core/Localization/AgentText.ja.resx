@@ -211,4 +211,16 @@
   <data name="StatusWaitingForYou" xml:space="preserve">
     <value>確認を待っています…</value>
   </data>
+  <data name="TurnFailed" xml:space="preserve">
+    <value>完了しませんでした：{0}</value>
+  </data>
+  <data name="TurnEmpty" xml:space="preserve">
+    <value>回答のないまま終わりました。もう一度聞いてみてください。詳しくは設定 → エラーログにあります。</value>
+  </data>
+  <data name="ModelNotSetUp" xml:space="preserve">
+    <value>{0} は設定されていません。設定 → {1}でキーかサーバーのアドレスを入力してください。</value>
+  </data>
+  <data name="ServiceAnswered" xml:space="preserve">
+    <value>{0} の応答 {1}：{2}</value>
+  </data>
 </root>

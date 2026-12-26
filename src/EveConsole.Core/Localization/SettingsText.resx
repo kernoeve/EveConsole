@@ -5952,4 +5952,92 @@ From a character: worked out from their skills and implant and from a facility.<
     <value>The EVE Console doing the background work applies them, even with no window open, and no copy asks. When off, every copy asks until one of them starts the update. An upgrade that needs the SDE again imports it either way.</value>
     <comment>Below the check box SdeAutoApply.</comment>
   </data>
+  <data name="RatesNotLoaded" xml:space="preserve">
+    <value>The rate list could not be loaded</value>
+    <comment>AI Usage, status line when the list of prices could not be fetched. The reason comes after a colon.</comment>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates</value>
+    <comment>About, status line. The reason comes after a colon.</comment>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>The update failed</value>
+    <comment>About, status line. The reason comes after a colon.</comment>
+  </data>
+  <data name="HintLogFolder" xml:space="preserve">
+    <value>{0}  or  {1}</value>
+    <comment>Settings, box for a folder of EVE log files. {0} is an example path, {1} an example folder on another computer.</comment>
+  </data>
+  <data name="DatabaseOnHost" xml:space="preserve">
+    <value>{0} on {1}</value>
+    <comment>Settings, Polling: this computer's database. {0} is its name, {1} the computer it is on.</comment>
+  </data>
+  <data name="DatabaseUnreadable" xml:space="preserve">
+    <value>unreadable</value>
+    <comment>Settings, Polling, in place of the database: what is saved about it cannot be read.</comment>
+  </data>
+  <data name="SlackNotInBuild" xml:space="preserve">
+    <value>No Slack Client ID is configured in this build.</value>
+    <comment>Settings, Slack: this copy of the app was built without what a Slack login needs.</comment>
+  </data>
+  <data name="SlackAuthFailed" xml:space="preserve">
+    <value>Slack authorization failed: {0}</value>
+    <comment>Settings, Slack, after the login page. {0} is Slack's own reason, in English.</comment>
+  </data>
+  <data name="SlackNoUserToken" xml:space="preserve">
+    <value>Slack gave no user token.</value>
+    <comment>Settings, Slack, after the login page: the login went through, but gave nothing the app can post with.</comment>
+  </data>
+  <data name="SlackAuthTimedOut" xml:space="preserve">
+    <value>Slack authorization was cancelled or timed out.</value>
+    <comment>Settings, Slack, after the login page.</comment>
+  </data>
+  <data name="SlackNoChannel" xml:space="preserve">
+    <value>No channel to upload to.</value>
+    <comment>A picture could not be posted to Slack: no channel was chosen.</comment>
+  </data>
+  <data name="SlackNothingToUpload" xml:space="preserve">
+    <value>Nothing to upload.</value>
+    <comment>A picture could not be posted to Slack: it is empty.</comment>
+  </data>
+  <data name="SlackNoUploadRight" xml:space="preserve">
+    <value>Slack has not granted this connection permission to upload files. Reconnect Slack in Settings — the token was issued before the app asked for it, and an existing one cannot gain a scope.</value>
+    <comment>A picture could not be posted to Slack: the connection was made before the app asked for that right.</comment>
+  </data>
+  <data name="SlackNoUploadUrl" xml:space="preserve">
+    <value>Slack did not return an upload URL.</value>
+    <comment>A picture could not be posted to Slack.</comment>
+  </data>
+  <data name="SlackUploadRejected" xml:space="preserve">
+    <value>Upload rejected: HTTP {0}</value>
+    <comment>A picture could not be posted to Slack. {0} is the number the server answered with.</comment>
+  </data>
+  <data name="VoiceServiceAnswered" xml:space="preserve">
+    <value>{0} answered {1}: {2}</value>
+    <comment>A voice could not be used. {0} is the service, such as ElevenLabs, {1} the number it answered with, {2} its own reason, in English.</comment>
+  </data>
+  <data name="VoiceNoKey" xml:space="preserve">
+    <value>No {0} API key is set.</value>
+    <comment>A voice could not be used. {0} is the service, such as ElevenLabs or OpenAI.</comment>
+  </data>
+  <data name="VoiceNotChosen" xml:space="preserve">
+    <value>No {0} voice or model is chosen for this voice — choose them in Settings.</value>
+    <comment>A voice could not be used. {0} is the service, such as ElevenLabs or OpenAI.</comment>
+  </data>
+  <data name="VoiceNoAudio" xml:space="preserve">
+    <value>{0} returned no audio.</value>
+    <comment>A voice could not be used. {0} is the service, such as ElevenLabs.</comment>
+  </data>
+  <data name="VoiceServerNoAudio" xml:space="preserve">
+    <value>The voice server returned no audio.</value>
+    <comment>A voice could not be used: the user's own voice server.</comment>
+  </data>
+  <data name="VoiceNoEngine" xml:space="preserve">
+    <value>No voice engine for {0}.</value>
+    <comment>A voice could not be used: made with a newer version of the app. {0} is the name of what speaks it.</comment>
+  </data>
+  <data name="TranscriptionNotChosen" xml:space="preserve">
+    <value>No transcription model is chosen — choose one in Settings → {0}.</value>
+    <comment>Speech could not be turned into text. {0} is the name of the settings tab.</comment>
+  </data>
 </root>

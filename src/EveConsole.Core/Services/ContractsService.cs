@@ -1,5 +1,6 @@
 using EveConsole.Api;
 using EveConsole.Data;
+using EveConsole.Localization;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
 using ReactiveUI;
@@ -512,21 +513,21 @@ public class ContractsService : ReactiveObject
     /// </summary>
     public async Task<ItemPullOutcome> PullItemsNowAsync(int contractId, CancellationToken ct = default)
     {
-        if (_esi.IsErrorLimitBlocked) return new(false, 0, "ESI is paused right now; try again shortly.");
+        if (_esi.IsErrorLimitBlocked) return new(false, 0, CommonText.EsiPaused);
 
         await using var db = await _dbFactory.CreateDbContextAsync(ct);
         db.ChangeTracker.AutoDetectChangesEnabled = false;
 
         var rows = await db.EsiContracts.AsNoTracking().Where(c => c.ContractId == contractId).ToListAsync(ct);
-        if (rows.Count == 0) return new(false, 0, "The contract is not stored.");
+        if (rows.Count == 0) return new(false, 0, MarketText.PullNotStored);
         var held = await db.EsiContractItems.CountAsync(i => i.ContractId == contractId, ct);
-        if (held > 0) return new(true, held, $"{held:N0} item(s) already held.");
+        if (held > 0) return new(true, held, string.Format(MarketText.PullAlreadyHeld, held));
 
         var sources = rows.Where(c => c.OwnerType == "public" && c.Type != "courier")
             .Concat(rows.Where(c => c.OwnerType == "character"))
             .Concat(rows.Where(c => c.OwnerType == "corporation"))
             .ToList();
-        if (sources.Count == 0) return new(false, 0, "No endpoint can serve this contract's items: a public courier's cargo is not listed.");
+        if (sources.Count == 0) return new(false, 0, MarketText.PullCannotServe);
 
         var answers = new List<string>();
         foreach (var src in sources)
@@ -537,12 +538,11 @@ public class ContractsService : ReactiveObject
                 await db.EsiContracts.Where(x => x.ContractId == contractId)
                     .ExecuteUpdateAsync(s => s.SetProperty(x => x.ItemsPulled, true)
                                               .SetProperty(x => x.ItemsStatus, r.Status), ct);
-                return new(true, n, n == 0 ? $"ESI lists no items for it (via the {src.OwnerType} endpoint)."
-                                           : $"{n:N0} item(s) pulled via the {src.OwnerType} endpoint.");
+                return new(true, n, n == 0 ? MarketText.PullNoItems : string.Format(MarketText.PullDone, n));
             }
-            answers.Add($"{src.OwnerType} endpoint: HTTP {r.Status}{(string.IsNullOrEmpty(r.Error) ? "" : $" — {r.Error}")}");
+            answers.Add($"HTTP {r.Status}{(string.IsNullOrEmpty(r.Error) ? "" : $" — {r.Error}")}");
         }
-        return new(false, 0, "Not served: " + string.Join("; ", answers));
+        return new(false, 0, string.Format(MarketText.PullRefused, string.Join("; ", answers.Distinct())));
     }
 
     /// <summary>Whether the contract is settled — items stored, or a refusal worth recording —

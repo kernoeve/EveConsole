@@ -1,6 +1,7 @@
 using EveConsole.Api;
 using EveConsole.Data;
 using Microsoft.EntityFrameworkCore;
+using EveConsole.Localization;
 
 namespace EveConsole.Services;
 
@@ -315,6 +316,6 @@ public sealed class RoutePlannerService(
     /// </summary>
     public async Task<AutopilotProblem?> SendToAutopilotAsync(long characterId, RoutePlan plan, CancellationToken ct = default) =>
         autopilot is null
-            ? new AutopilotProblem(false, "ESI is not available.")
+            ? new AutopilotProblem(false, CommonText.EsiNotAvailable)
             : await autopilot.SendAsync(characterId, Waypoints(plan), addToRoute: false, [.. plan.Steps.Select(s => s.SystemId)], ct);
 }

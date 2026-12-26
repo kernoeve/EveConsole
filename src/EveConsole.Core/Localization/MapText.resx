@@ -3935,4 +3935,16 @@ No capital system, so no zone</value>
     <value>{0}: 1 player killed, {1} EVE ({2})</value>
     <comment>Universe Map, ◆ hover line for a pirate faction with a single kill. {0} the faction, {1} date and time of the kill (yyyy-MM-dd HH:mm), {2} how long ago.</comment>
   </data>
+  <data name="HoursAgoShort" xml:space="preserve">
+    <value>{0:F0}h</value>
+    <comment>System page, the four small charts: labels along the bottom, hours back from now. {0} is the number. Very little room.</comment>
+  </data>
+  <data name="LightYears" xml:space="preserve">
+    <value>{0} ly</value>
+    <comment>A distance in light-years, on the map and in the Jump Planner's table. {0} is the number.</comment>
+  </data>
+  <data name="HintStructureId" xml:space="preserve">
+    <value>e.g. {0}</value>
+    <comment>Structure Browser, box for a structure's id. {0} is an example.</comment>
+  </data>
 </root>

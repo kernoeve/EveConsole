@@ -217,4 +217,16 @@
   <data name="StatusWaitingForYou" xml:space="preserve">
     <value>Esperando tu visto bueno…</value>
   </data>
+  <data name="TurnFailed" xml:space="preserve">
+    <value>No se completó: {0}</value>
+  </data>
+  <data name="TurnEmpty" xml:space="preserve">
+    <value>Terminó sin dar una respuesta. Merece la pena preguntar de nuevo; los detalles están en Ajustes → Registro de errores.</value>
+  </data>
+  <data name="ModelNotSetUp" xml:space="preserve">
+    <value>{0} no está configurado: necesita su clave o la dirección de su servidor en Ajustes → {1}.</value>
+  </data>
+  <data name="ServiceAnswered" xml:space="preserve">
+    <value>{0} respondió {1}: {2}</value>
+  </data>
 </root>

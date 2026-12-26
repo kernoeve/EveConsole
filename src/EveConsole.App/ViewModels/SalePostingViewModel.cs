@@ -731,7 +731,7 @@ public partial class SalePostingViewModel : ReactiveObject, IPeriodicRefresh, ID
             // and the grid is built from all of them. Rebuilding the one posting by hand here
             // would be a second implementation of what InitAsync already does correctly.
             await InitAsync();
-            StatusText = $"Imported \"{posting.Name}\".";
+            StatusText = string.Format(SalesText.StatusPostingImported, posting.Name);
         }
         catch (Exception ex) { StatusText = string.Format(SalesText.StatusImportFailed, ex.Message); }
     }

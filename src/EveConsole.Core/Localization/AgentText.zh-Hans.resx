@@ -211,4 +211,16 @@
   <data name="StatusWaitingForYou" xml:space="preserve">
     <value>等待您的确认…</value>
   </data>
+  <data name="TurnFailed" xml:space="preserve">
+    <value>未能完成：{0}</value>
+  </data>
+  <data name="TurnEmpty" xml:space="preserve">
+    <value>已结束，但没有给出回答。建议再问一次；详细信息见“设置 → 错误日志”。</value>
+  </data>
+  <data name="ModelNotSetUp" xml:space="preserve">
+    <value>{0} 尚未设置：需要在“设置 → {1}”中填写其密钥或服务器地址。</value>
+  </data>
+  <data name="ServiceAnswered" xml:space="preserve">
+    <value>{0} 返回 {1}：{2}</value>
+  </data>
 </root>

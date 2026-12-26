@@ -1363,4 +1363,31 @@
   <data name="TipAverageOfOrders" xml:space="preserve">
     <value>표시된 수량의 평균, {0}에서 {1}까지</value>
   </data>
+  <data name="AvailabilityCorporation" xml:space="preserve">
+    <value>코퍼레이션</value>
+  </data>
+  <data name="AvailabilityAlliance" xml:space="preserve">
+    <value>얼라이언스</value>
+  </data>
+  <data name="PullNotStored" xml:space="preserve">
+    <value>계약이 저장되어 있지 않습니다.</value>
+  </data>
+  <data name="PullAlreadyHeld" xml:space="preserve">
+    <value>이미 있는 아이템: {0:N0}개</value>
+  </data>
+  <data name="PullCannotServe" xml:space="preserve">
+    <value>EVE는 이 계약의 아이템을 제공하지 않습니다. 공개 운송 계약의 화물은 표시되지 않습니다.</value>
+  </data>
+  <data name="PullNoItems" xml:space="preserve">
+    <value>ESI에 등록된 아이템이 없습니다.</value>
+  </data>
+  <data name="PullDone" xml:space="preserve">
+    <value>가져온 아이템: {0:N0}개</value>
+  </data>
+  <data name="PullRefused" xml:space="preserve">
+    <value>제공되지 않음: {0}</value>
+  </data>
+  <data name="ItemsNotFetched" xml:space="preserve">
+    <value>아이템을 가져오지 못했습니다</value>
+  </data>
 </root>

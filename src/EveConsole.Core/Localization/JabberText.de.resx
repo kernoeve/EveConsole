@@ -483,4 +483,31 @@ Vertraue ihm nur, wenn er mit der Angabe des Server-Admins übereinstimmt. Danac
   <data name="RefusedUnknown" xml:space="preserve">
     <value>Der Raum hat abgelehnt, ohne Grund.</value>
   </data>
+  <data name="ErrAccountGone" xml:space="preserve">
+    <value>Dieses Konto gibt es nicht mehr.</value>
+  </data>
+  <data name="ErrNoUploadPlace" xml:space="preserve">
+    <value>Der Server hat nicht mitgeteilt, wohin die Datei soll.</value>
+  </data>
+  <data name="ErrUploadPlain" xml:space="preserve">
+    <value>Der Server hat für die Datei eine unverschlüsselte Adresse angeboten.</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>Dieser Server nimmt keine Dateien an.</value>
+  </data>
+  <data name="ErrRefused" xml:space="preserve">
+    <value>Der Server hat abgelehnt: {0}.</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>Die Adresse muss wie name@domain aussehen.</value>
+  </data>
+  <data name="ErrNoEncryption" xml:space="preserve">
+    <value>Der Server bietet keine Verschlüsselung an.</value>
+  </data>
+  <data name="ErrEncryptionRefused" xml:space="preserve">
+    <value>Der Server hat die Verschlüsselung abgelehnt.</value>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>Der Server hat die Anmeldung abgelehnt ({0}).</value>
+  </data>
 </root>

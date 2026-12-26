@@ -925,4 +925,16 @@ Démarrez un client {1} autorisé à les exécuter, ou désactivez ce réglage :
   <data name="NavEveChat" xml:space="preserve">
     <value>EVEChat</value>
   </data>
+  <data name="TrayWorkHere" xml:space="preserve">
+    <value>Travail en arrière-plan : ce PC</value>
+  </data>
+  <data name="TrayWorkOther" xml:space="preserve">
+    <value>Travail en arrière-plan : {0}</value>
+  </data>
+  <data name="TrayWorkService" xml:space="preserve">
+    <value>Travail en arrière-plan : {0} (service)</value>
+  </data>
+  <data name="TrayWorkNobody" xml:space="preserve">
+    <value>Travail en arrière-plan : rien ne l'exécute</value>
+  </data>
 </root>

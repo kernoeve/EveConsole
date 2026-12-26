@@ -2,6 +2,7 @@ using System.Text.Json;
 using EveConsole.Api;
 using EveConsole.Data;
 using Microsoft.EntityFrameworkCore;
+using EveConsole.Localization;
 
 namespace EveConsole.Services;
 
@@ -57,7 +58,7 @@ public sealed class Autopilot(
     public async Task<AutopilotProblem?> SendAsync(long characterId, IReadOnlyList<long> waypoints, bool addToRoute, IReadOnlyList<int> steps,
                                                    CancellationToken ct = default)
     {
-        if (post is null) return new(false, "ESI is not available.");
+        if (post is null) return new(false, CommonText.EsiNotAvailable);
         if (await LacksPermissionAsync(characterId, Scope, ct).ConfigureAwait(false)) return new(true, "");
 
         AutopilotProblem? problem = null;
@@ -82,7 +83,7 @@ public sealed class Autopilot(
     /// <summary>Shows an item in the market window of a character's game, who must be logged in for it to appear. Null when it went through.</summary>
     public async Task<AutopilotProblem?> OpenMarketAsync(long characterId, int typeId, CancellationToken ct = default)
     {
-        if (post is null) return new(false, "ESI is not available.");
+        if (post is null) return new(false, CommonText.EsiNotAvailable);
         if (await LacksPermissionAsync(characterId, WindowScope, ct).ConfigureAwait(false)) return new(true, "");
         var r = await post($"{MarketEndpoint}?type_id={typeId}", characterId, ct).ConfigureAwait(false);
         return r.IsSuccess ? null : Read(r);

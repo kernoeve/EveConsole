@@ -1582,4 +1582,10 @@ Warrior II 5
   <data name="SeriesAcquisition" xml:space="preserve">
     <value>取得</value>
   </data>
+  <data name="PriceHistoryNotLoaded" xml:space="preserve">
+    <value>価格履歴を表示できませんでした</value>
+  </data>
+  <data name="ItemIconsNotLoaded" xml:space="preserve">
+    <value>アイテムの画像を読み込めませんでした</value>
+  </data>
 </root>

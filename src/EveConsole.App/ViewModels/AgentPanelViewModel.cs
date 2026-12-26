@@ -702,9 +702,8 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
             if (!answered && !ct.IsCancellationRequested)
             {
                 var note = failure.Length > 0
-                    ? $"That did not complete: {failure}"
-                    : "That finished without producing an answer. Worth asking again — the "
-                      + "detail of what happened is in Settings → Error Log.";
+                    ? string.Format(AgentText.TurnFailed, failure)
+                    : AgentText.TurnEmpty;
 
                 var noteMsg = new AgentMessage(MessageRole.Assistant, note);
                 FlushDeferredNotes();
@@ -734,7 +733,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
         var model = seat.Model;
         if (seat.Provider is not { IsConfigured: true } provider)
             return new Attempt(false, false, new HttpRequestException(
-                $"{model.Label} is not set up — it needs its key or its server's address in Settings → AI Agent.",
+                string.Format(AgentText.ModelNotSetUp, model.Label, SettingsText.TabAiAgent),
                 null, System.Net.HttpStatusCode.Unauthorized), Acted: false);
 
         var scope        = part == Part.Conversation ? PromptScope.Conversation : PromptScope.Full;

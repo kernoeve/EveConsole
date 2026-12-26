@@ -233,6 +233,8 @@
     <value>くぼみ</value>
   </data>
   <data name="StyleRidge" xml:space="preserve">
+    <value>浮き出し線</value>
+  </data>
   <data name="OutlineTitle" xml:space="preserve"><value>構成</value></data>
   <data name="StyleCard" xml:space="preserve"><value>カード</value><comment>A panel's edge: a lighter rounded box, as the Overview's sections are.</comment></data>
   <data name="OutlineCell" xml:space="preserve"><value>{0} 行目、{1} 列目</value></data>
@@ -256,8 +258,6 @@
   <data name="PaddingRight" xml:space="preserve"><value>右</value></data>
   <data name="PaddingBottom" xml:space="preserve"><value>下</value></data>
   <data name="PaddingNote" xml:space="preserve"><value>100% 時のピクセル数。パネルの内側、またはグリッドのセルの周りとセル同士の間に空けておく幅です。浮き出し・くぼみ・稜線の枠はさらに 4、カードは 5 空けるので、角の丸みに中身がかかりません。</value></data>
-    <value>浮き出し線</value>
-  </data>
   <data name="MenuDockControl" xml:space="preserve">
     <value>コントロールをドッキング</value>
   </data>
@@ -560,5 +560,14 @@
   </data>
   <data name="PageNameHint" xml:space="preserve">
     <value>空欄ならサイト名</value>
+  </data>
+  <data name="NewBlankLayout" xml:space="preserve">
+    <value>空白</value>
+  </data>
+  <data name="OpenTemplatesFolder" xml:space="preserve">
+    <value>テンプレートフォルダーを開く</value>
+  </data>
+  <data name="TipNewLayout" xml:space="preserve">
+    <value>空白またはテンプレートから新しいレイアウトを作ります。テンプレートフォルダーに書き出したレイアウトはテンプレートになります。</value>
   </data>
 </root>

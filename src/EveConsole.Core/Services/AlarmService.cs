@@ -411,13 +411,13 @@ public sealed class AlarmService : ReactiveObject
         var condition = _registry.Find(alarm.ConditionType);
         if (condition is null)
         {
-            alarm.LastError = $"Unknown condition type '{alarm.ConditionType}'.";
+            alarm.LastError = string.Format(AlarmsText.ErrUnknownCondition, alarm.ConditionType);
             return false;
         }
 
         JsonElement config;
         try { config = JsonElement.Parse(alarm.ConditionJson ?? "{}"); }
-        catch (Exception ex) { alarm.LastError = $"Bad condition config: {ex.Message}"; return false; }
+        catch (Exception ex) { alarm.LastError = string.Format(AlarmsText.ErrBadCondition, ex.Message); return false; }
 
         var seenSet = await SeenAsync(db, alarm.Id, ct);
 

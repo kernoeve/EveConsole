@@ -3,6 +3,7 @@
         xmlns:loc="using:EveConsole.Localization"
         xmlns:vm="using:EveConsole.ViewModels"
         x:Class="EveConsole.Views.ScopeSelectionDialog"
+        Title="EVE Console"
         x:DataType="vm:CharacterViewModel"
         Width="520" Height="580"
         MinWidth="400" MinHeight="420"

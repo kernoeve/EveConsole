@@ -2,6 +2,7 @@ using System.Net.Security;
 using System.Net.Sockets;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using EveConsole.Localization;
 
 namespace EveConsole.Services.Irc;
 
@@ -24,6 +25,8 @@ public enum IrcFailure
     /// <see cref="IrcException.UpgradePort"/>, at once.
     /// </summary>
     Upgrade,
+    /// <summary>A password was not sent, because the connection would not be encrypted.</summary>
+    NoEncryption,
 }
 
 public sealed class IrcException(IrcFailure failure, string message, Exception? inner = null) : Exception(message, inner)
@@ -93,7 +96,7 @@ public sealed class IrcConnection : IAsyncDisposable
         catch (Exception e) when (!ct.IsCancellationRequested && (e is not IrcException || timeout.IsCancellationRequested))
         {
             Close();
-            throw new IrcException(IrcFailure.Network, timeout.IsCancellationRequested ? "The server did not answer in time." : e.Message, e);
+            throw new IrcException(IrcFailure.Network, timeout.IsCancellationRequested ? CommonText.NetNoAnswer : e.Message, e);
         }
     }
 
@@ -123,7 +126,7 @@ public sealed class IrcConnection : IAsyncDisposable
         }
         catch (Exception e) when (e is System.Security.Authentication.AuthenticationException && fingerprint is not null)
         {
-            throw new IrcException(IrcFailure.Certificate, "The server's certificate is not trusted.", e)
+            throw new IrcException(IrcFailure.Certificate, CommonText.NetBadCertificate, e)
             {
                 CertificateFingerprint = fingerprint,
                 CertificateSubject = subject,
@@ -137,7 +140,7 @@ public sealed class IrcConnection : IAsyncDisposable
     /// <summary>The next line, without its line end. Null when the server closed the connection.</summary>
     public async Task<string?> ReadLineAsync(CancellationToken ct)
     {
-        var stream = _stream ?? throw new IrcException(IrcFailure.Network, "Not connected.");
+        var stream = _stream ?? throw new IrcException(IrcFailure.Network, CommonText.NetNotConnected);
         var discarding = false;
 
         while (true)
@@ -204,7 +207,7 @@ public sealed class IrcConnection : IAsyncDisposable
         await _writeLock.WaitAsync(ct);
         try
         {
-            var stream = _stream ?? throw new IrcException(IrcFailure.Network, "Not connected.");
+            var stream = _stream ?? throw new IrcException(IrcFailure.Network, CommonText.NetNotConnected);
             try
             {
                 await stream.WriteAsync(bytes, ct);
@@ -237,7 +240,7 @@ public sealed class IrcConnection : IAsyncDisposable
         await _writeLock.WaitAsync(ct);
         try
         {
-            var stream = _stream ?? throw new IrcException(IrcFailure.Network, "Not connected.");
+            var stream = _stream ?? throw new IrcException(IrcFailure.Network, CommonText.NetNotConnected);
             try
             {
                 await stream.WriteAsync(bytes, ct);

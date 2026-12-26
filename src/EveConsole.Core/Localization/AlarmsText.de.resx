@@ -2245,4 +2245,13 @@
   <data name="EveChatNote" xml:space="preserve">
     <value>Wird als dein Charakter gesendet und ist für alle in diesem Kanal lesbar.</value>
   </data>
+  <data name="ErrUnknownCondition" xml:space="preserve">
+    <value>Unbekannte Art von Bedingung '{0}'.</value>
+  </data>
+  <data name="ErrBadCondition" xml:space="preserve">
+    <value>Die gespeicherte Bedingung ist nicht lesbar: {0}</value>
+  </data>
+  <data name="ErrNoChannel" xml:space="preserve">
+    <value>Es wurde kein Kanal gewählt.</value>
+  </data>
 </root>

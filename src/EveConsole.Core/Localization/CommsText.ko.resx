@@ -989,4 +989,16 @@
   <data name="MailNoUnreadTip" xml:space="preserve">
     <value>EVE 메일: 읽지 않은 메일 없음</value>
   </data>
+  <data name="UnreadCount" xml:space="preserve">
+    <value>읽지 않음 {0:N0}건</value>
+  </data>
+  <data name="MailBodyNotLoaded" xml:space="preserve">
+    <value>(메일 본문을 불러오지 못했습니다)</value>
+  </data>
+  <data name="NotifNotFound" xml:space="preserve">
+    <value>해당 알림을 찾지 못했습니다</value>
+  </data>
+  <data name="NotifNotShown" xml:space="preserve">
+    <value>이 알림을 표시하지 못했습니다</value>
+  </data>
 </root>

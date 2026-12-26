@@ -482,10 +482,10 @@
     <value>Terminés</value>
   </data>
   <data name="HintFromYyyyMmDd" xml:space="preserve">
-    <value>du yyyy-MM-dd</value>
+    <value>du aaaa-mm-jj</value>
   </data>
   <data name="HintThruYyyyMmDd" xml:space="preserve">
-    <value>au yyyy-MM-dd</value>
+    <value>au aaaa-mm-jj</value>
   </data>
   <data name="ValueAt" xml:space="preserve">
     <value>Valeur selon</value>

@@ -168,8 +168,8 @@ public sealed class OpenAiTtsService : IDisposable
     public async Task<Func<CancellationToken, Task>> PrepareAsync(string text, CancellationToken ct = default)
     {
         if (_vlc is null) throw new InvalidOperationException(SettingsText.PiperNoVlc);
-        if (IsOpenAi && string.IsNullOrEmpty(_apiKey)) throw new InvalidOperationException("No OpenAI API key is set.");
-        if (!IsSetUp) throw new InvalidOperationException("No OpenAI voice or model is chosen for this voice — choose them in Settings.");
+        if (IsOpenAi && string.IsNullOrEmpty(_apiKey)) throw new InvalidOperationException(string.Format(SettingsText.VoiceNoKey, "OpenAI"));
+        if (!IsSetUp) throw new InvalidOperationException(string.Format(SettingsText.VoiceNotChosen, "OpenAI"));
         var stripped = SpeechText.EngineMarkdown(text);
         if (string.IsNullOrWhiteSpace(stripped)) return _ => Task.CompletedTask;
 
@@ -226,7 +226,7 @@ public sealed class OpenAiTtsService : IDisposable
         }
 
         var bytes = await resp.Content.ReadAsByteArrayAsync(ct);
-        if (bytes.Length == 0) throw new InvalidOperationException("The voice server returned no audio.");
+        if (bytes.Length == 0) throw new InvalidOperationException(SettingsText.VoiceServerNoAudio);
         return bytes;
     }
 

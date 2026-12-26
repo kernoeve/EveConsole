@@ -400,4 +400,154 @@
   <data name="AlarmActionEveChat" xml:space="preserve">
     <value>EVEChat 채널</value>
   </data>
+  <data name="Cut" xml:space="preserve">
+    <value>잘라내기</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>복사</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>붙여넣기</value>
+  </data>
+  <data name="ScrollHere" xml:space="preserve">
+    <value>여기로 스크롤</value>
+  </data>
+  <data name="ScrollTop" xml:space="preserve">
+    <value>맨 위</value>
+  </data>
+  <data name="ScrollBottom" xml:space="preserve">
+    <value>맨 아래</value>
+  </data>
+  <data name="ScrollLeftEdge" xml:space="preserve">
+    <value>왼쪽 끝</value>
+  </data>
+  <data name="ScrollRightEdge" xml:space="preserve">
+    <value>오른쪽 끝</value>
+  </data>
+  <data name="ScrollPageUp" xml:space="preserve">
+    <value>페이지 위로</value>
+  </data>
+  <data name="ScrollPageDown" xml:space="preserve">
+    <value>페이지 아래로</value>
+  </data>
+  <data name="ScrollPageLeft" xml:space="preserve">
+    <value>페이지 왼쪽으로</value>
+  </data>
+  <data name="ScrollPageRight" xml:space="preserve">
+    <value>페이지 오른쪽으로</value>
+  </data>
+  <data name="ScrollUp" xml:space="preserve">
+    <value>위로 스크롤</value>
+  </data>
+  <data name="ScrollDown" xml:space="preserve">
+    <value>아래로 스크롤</value>
+  </data>
+  <data name="ScrollLeft" xml:space="preserve">
+    <value>왼쪽으로 스크롤</value>
+  </data>
+  <data name="ScrollRight" xml:space="preserve">
+    <value>오른쪽으로 스크롤</value>
+  </data>
+  <data name="HintDate" xml:space="preserve">
+    <value>연-월-일</value>
+  </data>
+  <data name="HintDateTime" xml:space="preserve">
+    <value>연-월-일 시:분</value>
+  </data>
+  <data name="CouldNotLoad" xml:space="preserve">
+    <value>불러오지 못했습니다</value>
+  </data>
+  <data name="CouldNotAdd" xml:space="preserve">
+    <value>추가하지 못했습니다</value>
+  </data>
+  <data name="CouldNotSave" xml:space="preserve">
+    <value>저장하지 못했습니다</value>
+  </data>
+  <data name="CouldNotDelete" xml:space="preserve">
+    <value>삭제하지 못했습니다</value>
+  </data>
+  <data name="CouldNotPaste" xml:space="preserve">
+    <value>붙여넣지 못했습니다</value>
+  </data>
+  <data name="EsiNotAvailable" xml:space="preserve">
+    <value>ESI를 사용할 수 없습니다.</value>
+  </data>
+  <data name="EsiPaused" xml:space="preserve">
+    <value>ESI가 일시 중지되었습니다. 잠시 후 다시 시도하십시오.</value>
+  </data>
+  <data name="NetNotConnected" xml:space="preserve">
+    <value>연결되어 있지 않습니다.</value>
+  </data>
+  <data name="NetClosed" xml:space="preserve">
+    <value>서버가 연결을 끊었습니다.</value>
+  </data>
+  <data name="NetNoAnswer" xml:space="preserve">
+    <value>서버가 제시간에 응답하지 않았습니다.</value>
+  </data>
+  <data name="NetBadCertificate" xml:space="preserve">
+    <value>서버의 인증서를 신뢰할 수 없습니다.</value>
+  </data>
+  <data name="NetStoppedTaking" xml:space="preserve">
+    <value>서버가 더 이상 데이터를 받지 않습니다.</value>
+  </data>
+  <data name="NetNoBackground" xml:space="preserve">
+    <value>백그라운드 프로세스를 실행하는 곳이 없어 수행하지 못했습니다.</value>
+  </data>
+  <data name="NetBackgroundSilent" xml:space="preserve">
+    <value>백그라운드 프로세스가 응답하지 않아 수행되지 않았을 수 있습니다.</value>
+  </data>
+  <data name="NetUnknownCommand" xml:space="preserve">
+    <value>{0}을(를) 수행할 수 있는 곳이 없습니다.</value>
+  </data>
+  <data name="SavedPasswordUnreadable" xml:space="preserve">
+    <value>저장된 비밀번호를 열 수 없습니다. 데이터베이스 비밀번호가 바뀌면 이렇게 됩니다. 다시 입력하십시오.</value>
+  </data>
+  <data name="NoPasswordSaved" xml:space="preserve">
+    <value>저장된 비밀번호가 없습니다.</value>
+  </data>
+  <data name="LoginTimedOut" xml:space="preserve">
+    <value>로그인이 취소되었거나 시간이 초과되었습니다.</value>
+  </data>
+  <data name="LoginBadAnswer" xml:space="preserve">
+    <value>로그인 페이지의 응답이 이 로그인과 맞지 않았습니다. 다시 시도하십시오.</value>
+  </data>
+  <data name="NoDatabasePassword" xml:space="preserve">
+    <value>이 로그인을 저장할 수 없습니다. 데이터베이스에 잠글 비밀번호가 없습니다.</value>
+  </data>
+  <data name="CouldNotCheck" xml:space="preserve">
+    <value>확인하지 못했습니다: {0}</value>
+  </data>
+  <data name="KeyNumpad" xml:space="preserve">
+    <value>숫자패드 {0}</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>스페이스바</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>왼쪽 화살표</value>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>위쪽 화살표</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>오른쪽 화살표</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>아래쪽 화살표</value>
+  </data>
+  <data name="KeyLeftOf" xml:space="preserve">
+    <value>왼쪽 {0}</value>
+  </data>
+  <data name="KeyRightOf" xml:space="preserve">
+    <value>오른쪽 {0}</value>
+  </data>
+  <data name="KeyMouseMiddle" xml:space="preserve">
+    <value>마우스 가운데 버튼</value>
+  </data>
+  <data name="KeyMouseBack" xml:space="preserve">
+    <value>마우스 뒤로 버튼</value>
+  </data>
+  <data name="KeyMouseForward" xml:space="preserve">
+    <value>마우스 앞으로 버튼</value>
+  </data>
 </root>

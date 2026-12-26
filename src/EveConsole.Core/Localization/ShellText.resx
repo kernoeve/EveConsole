@@ -1169,4 +1169,20 @@ Start a {1} client that may run them, or turn this off: remove "neverRunBackgrou
     <value>EVEChat</value>
     <comment>Product name: the same in every language.</comment>
   </data>
+  <data name="TrayWorkHere" xml:space="preserve">
+    <value>Background work: this PC</value>
+    <comment>Tooltip of the tray icon, second line. Background work is what keeps the data up to date.</comment>
+  </data>
+  <data name="TrayWorkOther" xml:space="preserve">
+    <value>Background work: {0}</value>
+    <comment>Tooltip of the tray icon, second line. {0} is the other computer's name.</comment>
+  </data>
+  <data name="TrayWorkService" xml:space="preserve">
+    <value>Background work: {0} (service)</value>
+    <comment>Tooltip of the tray icon, second line. {0} is the computer's name; there it runs without a window.</comment>
+  </data>
+  <data name="TrayWorkNobody" xml:space="preserve">
+    <value>Background work: nothing is running it</value>
+    <comment>Tooltip of the tray icon, second line.</comment>
+  </data>
 </root>

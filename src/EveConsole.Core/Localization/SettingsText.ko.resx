@@ -4519,4 +4519,70 @@ iPhone: ntfy 앱에서 토픽을 추가하고 이 토픽을 입력하십시오. 
   <data name="SdeAutoApplyNote" xml:space="preserve">
     <value>백그라운드 작업을 담당하는 EVE Console이 창이 열려 있지 않아도 적용하며, 어느 클라이언트도 묻지 않습니다. 끄면 하나가 업데이트를 시작할 때까지 모든 클라이언트가 묻습니다. SDE가 다시 필요한 업그레이드는 어느 쪽이든 가져옵니다.</value>
   </data>
+  <data name="RatesNotLoaded" xml:space="preserve">
+    <value>요금표를 불러오지 못했습니다</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>업데이트를 확인하지 못했습니다</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>업데이트하지 못했습니다</value>
+  </data>
+  <data name="HintLogFolder" xml:space="preserve">
+    <value>{0}  또는  {1}</value>
+  </data>
+  <data name="DatabaseOnHost" xml:space="preserve">
+    <value>{1}의 {0}</value>
+  </data>
+  <data name="DatabaseUnreadable" xml:space="preserve">
+    <value>읽을 수 없음</value>
+  </data>
+  <data name="SlackNotInBuild" xml:space="preserve">
+    <value>이 빌드에는 Slack Client ID가 설정되어 있지 않습니다.</value>
+  </data>
+  <data name="SlackAuthFailed" xml:space="preserve">
+    <value>Slack 인증에 실패했습니다: {0}</value>
+  </data>
+  <data name="SlackNoUserToken" xml:space="preserve">
+    <value>Slack이 사용자 토큰을 주지 않았습니다.</value>
+  </data>
+  <data name="SlackAuthTimedOut" xml:space="preserve">
+    <value>Slack 인증이 취소되었거나 시간이 초과되었습니다.</value>
+  </data>
+  <data name="SlackNoChannel" xml:space="preserve">
+    <value>업로드할 채널이 없습니다.</value>
+  </data>
+  <data name="SlackNothingToUpload" xml:space="preserve">
+    <value>업로드할 내용이 없습니다.</value>
+  </data>
+  <data name="SlackNoUploadRight" xml:space="preserve">
+    <value>이 연결에는 Slack 파일 업로드 권한이 없습니다. 설정에서 Slack을 다시 연결하십시오. 앱이 이 권한을 요청하기 전에 발급된 토큰이며, 기존 토큰에는 권한을 추가할 수 없습니다.</value>
+  </data>
+  <data name="SlackNoUploadUrl" xml:space="preserve">
+    <value>Slack이 업로드 주소를 반환하지 않았습니다.</value>
+  </data>
+  <data name="SlackUploadRejected" xml:space="preserve">
+    <value>업로드가 거부되었습니다: HTTP {0}</value>
+  </data>
+  <data name="VoiceServiceAnswered" xml:space="preserve">
+    <value>{0} 응답 {1}: {2}</value>
+  </data>
+  <data name="VoiceNoKey" xml:space="preserve">
+    <value>{0} API 키가 설정되어 있지 않습니다.</value>
+  </data>
+  <data name="VoiceNotChosen" xml:space="preserve">
+    <value>이 음성에 {0} 음성이나 모델이 선택되지 않았습니다. 설정에서 고르십시오.</value>
+  </data>
+  <data name="VoiceNoAudio" xml:space="preserve">
+    <value>{0}이(가) 오디오를 반환하지 않았습니다.</value>
+  </data>
+  <data name="VoiceServerNoAudio" xml:space="preserve">
+    <value>음성 서버가 오디오를 반환하지 않았습니다.</value>
+  </data>
+  <data name="VoiceNoEngine" xml:space="preserve">
+    <value>{0}용 음성 엔진이 없습니다.</value>
+  </data>
+  <data name="TranscriptionNotChosen" xml:space="preserve">
+    <value>음성 인식 모델이 선택되지 않았습니다. 설정 → {0}에서 고르십시오.</value>
+  </data>
 </root>

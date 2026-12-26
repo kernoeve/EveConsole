@@ -529,4 +529,204 @@
     <value>EVEChat channel</value>
     <comment>What an alarm does: posts a message to an EVEChat channel.</comment>
   </data>
+  <data name="Cut" xml:space="preserve">
+    <value>Cut</value>
+    <comment>Right-click menu of every text box.</comment>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copy</value>
+    <comment>Right-click menu of every text box.</comment>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Paste</value>
+    <comment>Right-click menu of every text box.</comment>
+  </data>
+  <data name="ScrollHere" xml:space="preserve">
+    <value>Scroll here</value>
+    <comment>Right-click menu of a scroll bar.</comment>
+  </data>
+  <data name="ScrollTop" xml:space="preserve">
+    <value>Top</value>
+    <comment>Right-click menu of a scroll bar.</comment>
+  </data>
+  <data name="ScrollBottom" xml:space="preserve">
+    <value>Bottom</value>
+    <comment>Right-click menu of a scroll bar.</comment>
+  </data>
+  <data name="ScrollLeftEdge" xml:space="preserve">
+    <value>Left edge</value>
+    <comment>Right-click menu of a scroll bar.</comment>
+  </data>
+  <data name="ScrollRightEdge" xml:space="preserve">
+    <value>Right edge</value>
+    <comment>Right-click menu of a scroll bar.</comment>
+  </data>
+  <data name="ScrollPageUp" xml:space="preserve">
+    <value>Page up</value>
+    <comment>Right-click menu of a scroll bar: one screen up.</comment>
+  </data>
+  <data name="ScrollPageDown" xml:space="preserve">
+    <value>Page down</value>
+    <comment>Right-click menu of a scroll bar: one screen down.</comment>
+  </data>
+  <data name="ScrollPageLeft" xml:space="preserve">
+    <value>Page left</value>
+    <comment>Right-click menu of a scroll bar: one screen left.</comment>
+  </data>
+  <data name="ScrollPageRight" xml:space="preserve">
+    <value>Page right</value>
+    <comment>Right-click menu of a scroll bar: one screen right.</comment>
+  </data>
+  <data name="ScrollUp" xml:space="preserve">
+    <value>Scroll up</value>
+    <comment>Right-click menu of a scroll bar.</comment>
+  </data>
+  <data name="ScrollDown" xml:space="preserve">
+    <value>Scroll down</value>
+    <comment>Right-click menu of a scroll bar.</comment>
+  </data>
+  <data name="ScrollLeft" xml:space="preserve">
+    <value>Scroll left</value>
+    <comment>Right-click menu of a scroll bar.</comment>
+  </data>
+  <data name="ScrollRight" xml:space="preserve">
+    <value>Scroll right</value>
+    <comment>Right-click menu of a scroll bar.</comment>
+  </data>
+  <data name="HintDate" xml:space="preserve">
+    <value>yyyy-mm-dd</value>
+    <comment>Grey hint in an empty date box: the form the date is typed in. Only the letters change, never the order or the dashes.</comment>
+  </data>
+  <data name="HintDateTime" xml:space="preserve">
+    <value>yyyy-mm-dd hh:mm</value>
+    <comment>Grey hint in an empty date and time box: the form it is typed in. Only the letters change, never the order, dashes or colon.</comment>
+  </data>
+  <data name="CouldNotLoad" xml:space="preserve">
+    <value>Could not load</value>
+    <comment>Status line of a tool whose list, table or chart could not be loaded. The reason comes after a colon.</comment>
+  </data>
+  <data name="CouldNotAdd" xml:space="preserve">
+    <value>Could not add it</value>
+    <comment>Status line after something could not be added. The reason comes after a colon.</comment>
+  </data>
+  <data name="CouldNotSave" xml:space="preserve">
+    <value>Could not save</value>
+    <comment>Status line after something could not be saved. The reason comes after a colon.</comment>
+  </data>
+  <data name="CouldNotDelete" xml:space="preserve">
+    <value>Could not delete it</value>
+    <comment>Status line after something could not be deleted. The reason comes after a colon.</comment>
+  </data>
+  <data name="CouldNotPaste" xml:space="preserve">
+    <value>Could not paste</value>
+    <comment>Status line after the clipboard's text could not be used. The reason comes after a colon.</comment>
+  </data>
+  <data name="EsiNotAvailable" xml:space="preserve">
+    <value>ESI is not available.</value>
+    <comment>Why something was not sent to the game: the app has no connection to EVE's servers. ESI is EVE's interface for apps.</comment>
+  </data>
+  <data name="EsiPaused" xml:space="preserve">
+    <value>ESI is paused right now; try again shortly.</value>
+    <comment>ESI is EVE's interface for apps; the app has stopped calling it for a moment after too many errors.</comment>
+  </data>
+  <data name="NetNotConnected" xml:space="preserve">
+    <value>Not connected.</value>
+    <comment>Chat and voice: something was asked of a server the app is not connected to.</comment>
+  </data>
+  <data name="NetClosed" xml:space="preserve">
+    <value>The server closed the connection.</value>
+    <comment>Chat and voice.</comment>
+  </data>
+  <data name="NetNoAnswer" xml:space="preserve">
+    <value>The server did not answer in time.</value>
+    <comment>Chat and voice.</comment>
+  </data>
+  <data name="NetBadCertificate" xml:space="preserve">
+    <value>The server's certificate is not trusted.</value>
+    <comment>Chat and voice.</comment>
+  </data>
+  <data name="NetStoppedTaking" xml:space="preserve">
+    <value>The server stopped taking data.</value>
+    <comment>Chat and voice: what the app sends no longer gets through.</comment>
+  </data>
+  <data name="NetNoBackground" xml:space="preserve">
+    <value>Nothing is running the background processes, so this was not done.</value>
+    <comment>Chat: this window asks the EVE Console that does the background work to send something, and none is running.</comment>
+  </data>
+  <data name="NetBackgroundSilent" xml:space="preserve">
+    <value>The background process did not answer, so this may not have been done.</value>
+    <comment>Chat: the EVE Console that does the background work was asked to send something and gave no answer.</comment>
+  </data>
+  <data name="NetUnknownCommand" xml:space="preserve">
+    <value>Nothing knows how to do {0}.</value>
+    <comment>Chat: the EVE Console that does the background work is an older one. {0} is the name of what was asked, in English.</comment>
+  </data>
+  <data name="SavedPasswordUnreadable" xml:space="preserve">
+    <value>The saved password cannot be opened, which is what happens after the database password changes. Type it again.</value>
+    <comment>Chat: the password kept for a server.</comment>
+  </data>
+  <data name="NoPasswordSaved" xml:space="preserve">
+    <value>No password is saved.</value>
+    <comment>Chat: no password is kept for a server that needs one.</comment>
+  </data>
+  <data name="LoginTimedOut" xml:space="preserve">
+    <value>Login timed out or was cancelled.</value>
+    <comment>EVE login in the browser.</comment>
+  </data>
+  <data name="LoginBadAnswer" xml:space="preserve">
+    <value>The answer from the login page did not match this login. Try again.</value>
+    <comment>EVE or Slack login in the browser: what came back is incomplete or belongs to another login, so it is not used.</comment>
+  </data>
+  <data name="NoDatabasePassword" xml:space="preserve">
+    <value>This login cannot be saved: the database has no password to lock it with.</value>
+    <comment>Settings: a login shared by all computers is kept locked with the database's password, and this one has none.</comment>
+  </data>
+  <data name="CouldNotCheck" xml:space="preserve">
+    <value>Could not check — {0}</value>
+    <comment>Settings, beside a folder of EVE log files. {0} is what the system said.</comment>
+  </data>
+  <data name="KeyNumpad" xml:space="preserve">
+    <value>Numpad {0}</value>
+    <comment>A key on the number pad. {0} is what is on it, such as 5 or +.</comment>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Space</value>
+    <comment>A key on the keyboard.</comment>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>Left</value>
+    <comment>An arrow key.</comment>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>Up</value>
+    <comment>An arrow key.</comment>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>Right</value>
+    <comment>An arrow key.</comment>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>Down</value>
+    <comment>An arrow key.</comment>
+  </data>
+  <data name="KeyLeftOf" xml:space="preserve">
+    <value>Left {0}</value>
+    <comment>The left one of two keys of the same name. {0} is what is on it: Shift, Ctrl, Alt or Win.</comment>
+  </data>
+  <data name="KeyRightOf" xml:space="preserve">
+    <value>Right {0}</value>
+    <comment>The right one of two keys of the same name. {0} is what is on it: Shift, Ctrl, Alt or Win.</comment>
+  </data>
+  <data name="KeyMouseMiddle" xml:space="preserve">
+    <value>Mouse Middle</value>
+    <comment>A mouse button used like a key.</comment>
+  </data>
+  <data name="KeyMouseBack" xml:space="preserve">
+    <value>Mouse Back</value>
+    <comment>A mouse button used like a key, on the side of the mouse.</comment>
+  </data>
+  <data name="KeyMouseForward" xml:space="preserve">
+    <value>Mouse Forward</value>
+    <comment>A mouse button used like a key, on the side of the mouse.</comment>
+  </data>
 </root>

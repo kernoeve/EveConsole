@@ -1585,7 +1585,7 @@
 
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBox Grid.Column="0" Text="{Binding GameLogVm.NewDirectory}"
-                           PlaceholderText="C:\Users\you\Documents\EVE\logs\Gamelogs  or  \\PC2\eve-logs" />
+                           PlaceholderText="{Binding GameLogVm.DirectoryHint}" />
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="6 0 0 0">
                     <Button Content="{x:Static loc:SettingsText.Add}"    Command="{Binding GameLogVm.AddDirectoryCommand}"    Padding="10 3" />
                     <Button Content="{x:Static loc:SettingsText.Remove}" Command="{Binding GameLogVm.RemoveDirectoryCommand}" Padding="10 3" />
@@ -1716,7 +1716,7 @@
 
                 <Grid ColumnDefinitions="*,Auto">
                   <TextBox Grid.Column="0" Text="{Binding ChatLogVm.NewDirectory}"
-                           PlaceholderText="C:\Users\you\Documents\EVE\logs\Chatlogs  or  \\PC2\eve-logs" />
+                           PlaceholderText="{Binding ChatLogVm.DirectoryHint}" />
                   <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="6 0 0 0">
                     <Button Content="{x:Static loc:SettingsText.Add}"    Command="{Binding ChatLogVm.AddDirectoryCommand}"    Padding="10 3" />
                     <Button Content="{x:Static loc:SettingsText.Remove}" Command="{Binding ChatLogVm.RemoveDirectoryCommand}" Padding="10 3" />

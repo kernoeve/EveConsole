@@ -1,3 +1,5 @@
+using EveConsole.Localization;
+
 namespace EveConsole.Services;
 
 // Which market number to compare the build cost against.
@@ -73,9 +75,9 @@ public class IndustryRow
     {
         if (seconds <= 0) return "–";
         var ts = TimeSpan.FromSeconds(seconds);
-        if (ts.TotalDays  >= 1) return $"{(int)ts.TotalDays}d {ts.Hours}h";
-        if (ts.TotalHours >= 1) return $"{(int)ts.TotalHours}h {ts.Minutes}m";
-        if (ts.TotalMinutes >= 1) return $"{(int)ts.TotalMinutes}m";
-        return $"{(int)ts.TotalSeconds}s";
+        if (ts.TotalDays  >= 1) return string.Format(PiText.DurationDaysHours, (int)ts.TotalDays, ts.Hours);
+        if (ts.TotalHours >= 1) return string.Format(CommonText.DurationHoursMinutes, (int)ts.TotalHours, ts.Minutes);
+        if (ts.TotalMinutes >= 1) return string.Format(CommonText.DurationMinutesSeconds, (int)ts.TotalMinutes, ts.Seconds);
+        return string.Format(CommonText.DurationSeconds, (int)ts.TotalSeconds);
     }
 }

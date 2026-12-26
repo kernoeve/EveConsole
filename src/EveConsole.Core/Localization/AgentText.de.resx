@@ -217,4 +217,16 @@
   <data name="StatusWaitingForYou" xml:space="preserve">
     <value>Warte auf Ihre Zustimmung…</value>
   </data>
+  <data name="TurnFailed" xml:space="preserve">
+    <value>Das wurde nicht abgeschlossen: {0}</value>
+  </data>
+  <data name="TurnEmpty" xml:space="preserve">
+    <value>Das endete ohne Antwort. Fragen Sie am besten noch einmal; was passiert ist, steht unter Einstellungen → Fehlerprotokoll.</value>
+  </data>
+  <data name="ModelNotSetUp" xml:space="preserve">
+    <value>{0} ist nicht eingerichtet: Es fehlt der Schlüssel oder die Adresse des Servers unter Einstellungen → {1}.</value>
+  </data>
+  <data name="ServiceAnswered" xml:space="preserve">
+    <value>{0} antwortete {1}: {2}</value>
+  </data>
 </root>

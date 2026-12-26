@@ -284,10 +284,10 @@
     <value>Création</value>
   </data>
   <data name="HintFromYyyyMmDd" xml:space="preserve">
-    <value>du yyyy-MM-dd</value>
+    <value>du aaaa-mm-jj</value>
   </data>
   <data name="HintThruYyyyMmDd" xml:space="preserve">
-    <value>au yyyy-MM-dd</value>
+    <value>au aaaa-mm-jj</value>
   </data>
   <data name="Type" xml:space="preserve">
     <value>Type</value>
@@ -2286,5 +2286,212 @@ Rien n'est détruit : ses commandes restent dans le suivi des commandes, et ses
   </data>
   <data name="TipShareBy" xml:space="preserve">
     <value>De quoi la part à profit est une part : coût, ISK de vente ou unités vendues.</value>
+  </data>
+  <data name="OrdersShownOne" xml:space="preserve">
+    <value>{0:N0} commande</value>
+  </data>
+  <data name="OrdersShownOther" xml:space="preserve">
+    <value>{0:N0} commandes</value>
+  </data>
+  <data name="FilterLabelled" xml:space="preserve">
+    <value>(avec étiquette)</value>
+  </data>
+  <data name="StatusPostingImported" xml:space="preserve">
+    <value>« {0} » importé.</value>
+  </data>
+  <data name="UnknownWithId" xml:space="preserve">
+    <value>Inconnu ({0})</value>
+  </data>
+  <data name="AllowListAdded" xml:space="preserve">
+    <value>{0} ajouté.</value>
+  </data>
+  <data name="DeployAccountPlaceholder" xml:space="preserve">
+    <value>Compte {0}…</value>
+  </data>
+  <data name="DeployTokenNoAccount" xml:space="preserve">
+    <value>Le jeton est actif mais n'atteint aucun compte. Créez-le à partir du modèle « Edit Cloudflare Workers » en ajoutant D1 Edit.</value>
+  </data>
+  <data name="DeployTokenWorks" xml:space="preserve">
+    <value>Le jeton fonctionne pour {0} ; les sites vont sur *.{1}.workers.dev.</value>
+  </data>
+  <data name="DeployTokenWorksNoName" xml:space="preserve">
+    <value>Le jeton fonctionne pour {0}, qui n'a pas encore de nom workers.dev ; le premier déploiement vous le demandera.</value>
+  </data>
+  <data name="DeployTokenManyAccounts" xml:space="preserve">
+    <value>Le jeton fonctionne pour {0} comptes ; choisissez celui où déployer.</value>
+  </data>
+  <data name="DeployNoToken" xml:space="preserve">
+    <value>Aucun jeton d'API Cloudflare n'est enregistré sur cette machine. Collez-en un et appuyez d'abord sur Enregistrer le jeton.</value>
+  </data>
+  <data name="DeployStoreGone" xml:space="preserve">
+    <value>La boutique n'existe plus.</value>
+  </data>
+  <data name="DeployNoAccount" xml:space="preserve">
+    <value>Le jeton n'atteint aucun compte Cloudflare.</value>
+  </data>
+  <data name="DeployManyAccounts" xml:space="preserve">
+    <value>Le jeton atteint plusieurs comptes Cloudflare ; choisissez d'abord celui où déployer.</value>
+  </data>
+  <data name="DeployBadName" xml:space="preserve">
+    <value>« {0} » n'est pas un nom accepté par Cloudflare : minuscules, chiffres et traits d'union, 63 au plus.</value>
+  </data>
+  <data name="DeployBadHostname" xml:space="preserve">
+    <value>« {0} » n'est pas un nom d'hôte : quelque chose comme store.example.com, avec seulement des lettres, chiffres, traits d'union et points.</value>
+  </data>
+  <data name="DeployNeedsSubdomain" xml:space="preserve">
+    <value>Ce compte Cloudflare n'a pas encore de nom workers.dev, et tous ses Workers en partagent un. Relancez le déploiement et donnez-lui un nom.</value>
+  </data>
+  <data name="DeployBadSubdomain" xml:space="preserve">
+    <value>« {0} » n'est pas un nom accepté par workers.dev : minuscules, chiffres et traits d'union, 63 au plus.</value>
+  </data>
+  <data name="DeployClaiming" xml:space="preserve">
+    <value>Réservation de {0}.workers.dev pour le compte…</value>
+  </data>
+  <data name="DeployClaimFailed" xml:space="preserve">
+    <value>Impossible de réserver {0}.workers.dev : {1} Un nom workers.dev est unique dans tout Cloudflare, quelqu'un l'a peut-être déjà ; essayez-en un autre.</value>
+  </data>
+  <data name="DeployLookingUpRelease" xml:space="preserve">
+    <value>Recherche de la dernière version du site…</value>
+  </data>
+  <data name="DeployDatabase" xml:space="preserve">
+    <value>Base de données {0}…</value>
+  </data>
+  <data name="DeployUploading" xml:space="preserve">
+    <value>Envoi du site {0} sous le nom {1}…</value>
+  </data>
+  <data name="DeploySettingSecrets" xml:space="preserve">
+    <value>Définition des secrets du site…</value>
+  </data>
+  <data name="DeployPuttingOn" xml:space="preserve">
+    <value>Mise en place du site sur {0}…</value>
+  </data>
+  <data name="DeployNoZone" xml:space="preserve">
+    <value>Aucun domaine de ce compte Cloudflare ne contient {0}. Le domaine doit être chez Cloudflare, dans ce compte, avec son DNS : ajoutez-le d'abord dans le tableau de bord, ou utilisez l'adresse gratuite workers.dev.</value>
+  </data>
+  <data name="DeployDomainRights" xml:space="preserve">
+    <value>{0} Si Cloudflare indique que le jeton n'en a pas le droit, donnez-lui Zone → Workers Routes: Edit et Zone → DNS: Edit pour ce domaine, en plus de ses autorisations Workers.</value>
+  </data>
+  <data name="DeploySwitchingOn" xml:space="preserve">
+    <value>Activation de l'adresse workers.dev…</value>
+  </data>
+  <data name="DeployNoAddress" xml:space="preserve">
+    <value>Site {0} envoyé sous le nom {1}, mais le compte n'a pas de nom workers.dev, il n'a donc pas encore d'adresse. Donnez-en un dans Workers &amp; Pages, Account details, dans le tableau de bord Cloudflare, puis redéployez.</value>
+  </data>
+  <data name="DeployWaiting" xml:space="preserve">
+    <value>En attente d'une réponse du site…</value>
+  </data>
+  <data name="DeploySilent" xml:space="preserve">
+    <value>Site {0} envoyé sur {1}, mais il ne répond pas encore ; attendez une minute et appuyez sur Vérifier.</value>
+  </data>
+  <data name="DeployUp" xml:space="preserve">
+    <value>Le site {0} est en ligne sur {1}.</value>
+  </data>
+  <data name="DeployStillOld" xml:space="preserve">
+    <value>Site envoyé sur {0} ; il répond encore en version {1}, attendez une minute.</value>
+  </data>
+  <data name="DeployNoSignIn" xml:space="preserve">
+    <value>Les acheteurs ne peuvent pas encore se connecter : enregistrez une application EVE avec le callback {0}/auth/callback et saisissez ses Client ID et Secret Key ; ils sont envoyés au site dès leur enregistrement.</value>
+  </data>
+  <data name="DeployKeysNotSeen" xml:space="preserve">
+    <value>Le site n'indique pas encore les clés de son application EVE ; attendez une minute et appuyez sur Vérifier.</value>
+  </data>
+  <data name="DeployKeysWaitHere" xml:space="preserve">
+    <value>Aucun jeton d'API Cloudflare n'est enregistré sur cette machine ; les clés attendent ici le prochain déploiement.</value>
+  </data>
+  <data name="DeployKeysByHand" xml:space="preserve">
+    <value>Ce site n'a pas été déployé d'ici : définissez-y les clés comme secrets EVE_CLIENT_ID et EVE_CLIENT_SECRET (wrangler secret put).</value>
+  </data>
+  <data name="DeployKeysBothNeeded" xml:space="preserve">
+    <value>Il faut à la fois le Client ID et le Secret Key pour les envoyer au site.</value>
+  </data>
+  <data name="DeployKeysPlaced" xml:space="preserve">
+    <value>Les clés de l'application EVE sont sur le site ; les acheteurs peuvent désormais se connecter.</value>
+  </data>
+  <data name="DeployNoSite" xml:space="preserve">
+    <value>Pas encore d'adresse de site. Déployez-le, ou saisissez l'adresse d'un site installé à la main.</value>
+  </data>
+  <data name="DeployNotAnswering" xml:space="preserve">
+    <value>{0} ne répond pas sur /api/version.</value>
+  </data>
+  <data name="SiteAhead" xml:space="preserve">
+    <value>{0} (protocole {1} ; cette EVE Console parle le {2} : mettez à jour EVE Console)</value>
+  </data>
+  <data name="SiteBehind" xml:space="preserve">
+    <value>{0} (protocole {1} ; cette EVE Console a besoin du {2} : mettez à jour le site)</value>
+  </data>
+  <data name="SiteRunsNoRelease" xml:space="preserve">
+    <value>Le site utilise {0}. Aucune version trouvée sur {1}.</value>
+  </data>
+  <data name="SiteRunsNewest" xml:space="preserve">
+    <value>Le site utilise {0}, la dernière version.</value>
+  </data>
+  <data name="SiteRunsNeedsApp" xml:space="preserve">
+    <value>Le site utilise {0}. La version {1} est sortie mais demande une EVE Console plus récente (protocole {2}).</value>
+  </data>
+  <data name="SiteRunsUpdate" xml:space="preserve">
+    <value>Le site utilise {0}. La version {1} est disponible : appuyez sur Déployer ou mettre à jour le site.</value>
+  </data>
+  <data name="SiteRunsOther" xml:space="preserve">
+    <value>Le site utilise {0} ; la dernière version est {1}.</value>
+  </data>
+  <data name="SiteNoKeys" xml:space="preserve">
+    <value>La connexion n'est pas configurée sur le site : il n'a pas les clés de l'application EVE. Saisissez-les dans cet onglet ; un site déployé d'ici les reçoit aussitôt.</value>
+  </data>
+  <data name="SiteOtherKeys" xml:space="preserve">
+    <value>Les clés de l'application EVE du site ne sont pas celles enregistrées ici ; appuyez sur Déployer ou mettre à jour le site pour envoyer celles-ci.</value>
+  </data>
+  <data name="DeployPickAccountFirst" xml:space="preserve">
+    <value>Choisissez d'abord le compte Cloudflare.</value>
+  </data>
+  <data name="DeployNameAlready" xml:space="preserve">
+    <value>Le nom workers.dev du compte est déjà {0}.</value>
+  </data>
+  <data name="DeployNameNow" xml:space="preserve">
+    <value>Le nom workers.dev du compte est maintenant {0}.</value>
+  </data>
+  <data name="DeployNameNowStore" xml:space="preserve">
+    <value>Le nom workers.dev du compte est maintenant {0}, et l'adresse du site de la boutique a suivi. Mettez à jour le callback de l'application EVE avec la nouvelle adresse.</value>
+  </data>
+  <data name="DeployNameNowStores" xml:space="preserve">
+    <value>Le nom workers.dev du compte est maintenant {0}, et les adresses des sites de {1} boutiques ont suivi. Mettez à jour le callback de chaque application EVE avec la nouvelle adresse.</value>
+  </data>
+  <data name="DeployNameTaken" xml:space="preserve">
+    <value>{0} Un nom workers.dev est unique dans tout Cloudflare, quelqu'un a peut-être déjà celui-ci ; essayez-en un autre.</value>
+  </data>
+  <data name="DeployTimedOut" xml:space="preserve">
+    <value>Aucune réponse n'est arrivée à temps.</value>
+  </data>
+  <data name="DeployNoContact" xml:space="preserve">
+    <value>Impossible de joindre le service : {0}</value>
+  </data>
+  <data name="ReleaseNone" xml:space="preserve">
+    <value>Aucune version du site trouvée sur {0}.</value>
+  </data>
+  <data name="ReleaseDownloading" xml:space="preserve">
+    <value>Téléchargement du site {0}…</value>
+  </data>
+  <data name="ReleaseDamaged" xml:space="preserve">
+    <value>Le module de la version {0} ne correspond pas à son manifeste (SHA-256 différent). Non déployé.</value>
+  </data>
+  <data name="ReleaseNeedsNewerApp" xml:space="preserve">
+    <value>La dernière version du site parle le protocole {0} ; cette EVE Console parle le {1}. Mettez à jour EVE Console, puis déployez.</value>
+  </data>
+  <data name="ReleaseNoneFits" xml:space="preserve">
+    <value>Aucune version du site ne parle le protocole {0}.</value>
+  </data>
+  <data name="ReleaseBadMigration" xml:space="preserve">
+    <value>Une migration s'appelle « {0} ».</value>
+  </data>
+  <data name="CloudflareRefusedToken" xml:space="preserve">
+    <value>Cloudflare a refusé le jeton.</value>
+  </data>
+  <data name="CloudflareTokenState" xml:space="preserve">
+    <value>État du jeton : {0}.</value>
+  </data>
+  <data name="CloudflareBadAnswer" xml:space="preserve">
+    <value>Cloudflare a répondu {0} avec autre chose que du JSON.</value>
+  </data>
+  <data name="CloudflareRefused" xml:space="preserve">
+    <value>Cloudflare a refusé {0} : {1}</value>
   </data>
 </root>

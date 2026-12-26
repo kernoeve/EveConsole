@@ -4522,4 +4522,70 @@ Selon un personnage : calculé d'après ses compétences, son implant et une ins
   <data name="SdeAutoApplyNote" xml:space="preserve">
     <value>L'EVE Console qui effectue le travail en arrière-plan les applique, même sans fenêtre ouverte, et aucune ne pose la question. Si l'option est désactivée, toutes la posent jusqu'à ce que l'une lance la mise à jour. Une mise à niveau qui a de nouveau besoin du SDE l'importe dans tous les cas.</value>
   </data>
+  <data name="RatesNotLoaded" xml:space="preserve">
+    <value>Impossible de charger la liste des tarifs</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Impossible de rechercher les mises à jour</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>La mise à jour a échoué</value>
+  </data>
+  <data name="HintLogFolder" xml:space="preserve">
+    <value>{0}  ou  {1}</value>
+  </data>
+  <data name="DatabaseOnHost" xml:space="preserve">
+    <value>{0} sur {1}</value>
+  </data>
+  <data name="DatabaseUnreadable" xml:space="preserve">
+    <value>illisible</value>
+  </data>
+  <data name="SlackNotInBuild" xml:space="preserve">
+    <value>Aucun Client ID Slack n'est configuré dans cette version.</value>
+  </data>
+  <data name="SlackAuthFailed" xml:space="preserve">
+    <value>L'autorisation Slack a échoué : {0}</value>
+  </data>
+  <data name="SlackNoUserToken" xml:space="preserve">
+    <value>Slack n'a pas fourni de jeton d'utilisateur.</value>
+  </data>
+  <data name="SlackAuthTimedOut" xml:space="preserve">
+    <value>L'autorisation Slack a été annulée ou a pris trop de temps.</value>
+  </data>
+  <data name="SlackNoChannel" xml:space="preserve">
+    <value>Aucun canal où envoyer.</value>
+  </data>
+  <data name="SlackNothingToUpload" xml:space="preserve">
+    <value>Rien à envoyer.</value>
+  </data>
+  <data name="SlackNoUploadRight" xml:space="preserve">
+    <value>Slack n'a pas autorisé cette connexion à envoyer des fichiers. Reconnectez Slack dans les paramètres : le jeton date d'avant que l'application ne le demande, et un jeton existant ne peut pas gagner d'autorisation.</value>
+  </data>
+  <data name="SlackNoUploadUrl" xml:space="preserve">
+    <value>Slack n'a pas renvoyé d'adresse d'envoi.</value>
+  </data>
+  <data name="SlackUploadRejected" xml:space="preserve">
+    <value>Envoi refusé : HTTP {0}</value>
+  </data>
+  <data name="VoiceServiceAnswered" xml:space="preserve">
+    <value>{0} a répondu {1} : {2}</value>
+  </data>
+  <data name="VoiceNoKey" xml:space="preserve">
+    <value>Aucune clé d'API {0} n'est définie.</value>
+  </data>
+  <data name="VoiceNotChosen" xml:space="preserve">
+    <value>Aucune voix ou aucun modèle {0} n'est choisi pour cette voix : choisissez-les dans les paramètres.</value>
+  </data>
+  <data name="VoiceNoAudio" xml:space="preserve">
+    <value>{0} n'a renvoyé aucun son.</value>
+  </data>
+  <data name="VoiceServerNoAudio" xml:space="preserve">
+    <value>Le serveur vocal n'a renvoyé aucun son.</value>
+  </data>
+  <data name="VoiceNoEngine" xml:space="preserve">
+    <value>Aucun moteur vocal pour {0}.</value>
+  </data>
+  <data name="TranscriptionNotChosen" xml:space="preserve">
+    <value>Aucun modèle de transcription n'est choisi : choisissez-en un dans Paramètres → {0}.</value>
+  </data>
 </root>

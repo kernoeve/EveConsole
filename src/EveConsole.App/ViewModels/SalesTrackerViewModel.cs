@@ -48,6 +48,7 @@ public class SaleRowVm : ReactiveObject
     public long   WhenSort { get; }
     public string WhenText { get; }
     public string Kind      { get; }   // "Market" or "Contract"
+    public string KindText  => Kind == "Contract" ? SalesText.SaleTypeContract : SalesText.SaleTypeMarket;
 
     /// <summary>
     /// Opens the contract this sale came from, in the Contracts tool.
@@ -1188,7 +1189,7 @@ public class SalesTrackerViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("SalesTrackerViewModel", "Load", ex);
-            StatusText = AppErrorLogger.Line("Error loading sales", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { IsLoading = false; }
     }

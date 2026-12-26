@@ -170,7 +170,7 @@ public sealed class JabberDmSource : IDmSource
     public Task MarkReadAsync(DmKey key, CancellationToken ct = default) => _service.MarkReadAsync(key.ServerId, key.Peer, ct);
 
     private JabberSession SessionOf(DmKey key) =>
-        _service.SessionOf(key.ServerId) ?? throw new XmppException(XmppFailure.Network, "Not connected.");
+        _service.SessionOf(key.ServerId) ?? throw new XmppException(XmppFailure.Network, CommonText.NetNotConnected);
 
     public Task SendAsync(DmKey key, string text, CancellationToken ct = default) => _service.SendAsync(SessionOf(key), key.Peer, false, text, ct);
 

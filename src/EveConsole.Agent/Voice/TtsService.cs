@@ -129,7 +129,7 @@ public sealed class TtsService : IDisposable
 
             default:
                 return new Voice(p,
-                    (_, _) => Task.FromException(new InvalidOperationException($"No voice engine for {p.Provider}.")),
+                    (_, _) => Task.FromException(new InvalidOperationException(string.Format(SettingsText.VoiceNoEngine, p.Provider))),
                     _ => Task.FromResult(false), () => { }, _ => { }, () => { });
         }
     }

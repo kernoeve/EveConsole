@@ -5,6 +5,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using EveConsole.Localization;
 
 namespace EveConsole.Auth;
 
@@ -232,15 +233,15 @@ public class EsiAuthService
 
         var completed = await Task.WhenAny(contextTask, cancelTask);
         if (completed == cancelTask)
-            throw new OperationCanceledException("Login timed out or was cancelled.");
+            throw new OperationCanceledException(CommonText.LoginTimedOut);
 
         var context = await contextTask;
         var query   = context.Request.QueryString;
-        var code    = query["code"]  ?? throw new InvalidOperationException("No code in callback.");
-        var state   = query["state"] ?? throw new InvalidOperationException("No state in callback.");
+        var code    = query["code"]  ?? throw new InvalidOperationException(CommonText.LoginBadAnswer);
+        var state   = query["state"] ?? throw new InvalidOperationException(CommonText.LoginBadAnswer);
 
         if (state != expectedState)
-            throw new InvalidOperationException("State mismatch — possible CSRF.");
+            throw new InvalidOperationException(CommonText.LoginBadAnswer);
 
         var html = Encoding.UTF8.GetBytes(LoginSuccessHtml);
         context.Response.ContentType     = "text/html; charset=utf-8";

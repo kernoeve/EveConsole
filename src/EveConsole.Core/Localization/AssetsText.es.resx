@@ -1654,4 +1654,10 @@ con Enter. Una vez valorada, la lista se pliega:
   <data name="SeriesAcquisition" xml:space="preserve">
     <value>Adquisición</value>
   </data>
+  <data name="PriceHistoryNotLoaded" xml:space="preserve">
+    <value>No se pudo mostrar el historial de precios</value>
+  </data>
+  <data name="ItemIconsNotLoaded" xml:space="preserve">
+    <value>No se pudieron cargar las imágenes de los objetos</value>
+  </data>
 </root>

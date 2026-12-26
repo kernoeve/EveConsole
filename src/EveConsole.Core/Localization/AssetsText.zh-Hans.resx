@@ -1582,4 +1582,10 @@ Warrior II 5
   <data name="SeriesAcquisition" xml:space="preserve">
     <value>购入</value>
   </data>
+  <data name="PriceHistoryNotLoaded" xml:space="preserve">
+    <value>无法显示价格历史</value>
+  </data>
+  <data name="ItemIconsNotLoaded" xml:space="preserve">
+    <value>无法加载物品图片</value>
+  </data>
 </root>

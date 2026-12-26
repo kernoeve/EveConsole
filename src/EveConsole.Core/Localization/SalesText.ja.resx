@@ -284,10 +284,10 @@
     <value>作成日</value>
   </data>
   <data name="HintFromYyyyMmDd" xml:space="preserve">
-    <value>開始 yyyy-MM-dd</value>
+    <value>開始 年-月-日</value>
   </data>
   <data name="HintThruYyyyMmDd" xml:space="preserve">
-    <value>終了 yyyy-MM-dd</value>
+    <value>終了 年-月-日</value>
   </data>
   <data name="Type" xml:space="preserve">
     <value>タイプ</value>
@@ -2241,5 +2241,209 @@
   </data>
   <data name="TipShareBy" xml:space="preserve">
     <value>営利の割合を何に対して計算するか：コスト、販売ISK、または販売数。</value>
+  </data>
+  <data name="OrdersShownOther" xml:space="preserve">
+    <value>注文 {0:N0} 件</value>
+  </data>
+  <data name="FilterLabelled" xml:space="preserve">
+    <value>（ラベルあり）</value>
+  </data>
+  <data name="StatusPostingImported" xml:space="preserve">
+    <value>「{0}」を読み込みました。</value>
+  </data>
+  <data name="UnknownWithId" xml:space="preserve">
+    <value>不明（{0}）</value>
+  </data>
+  <data name="AllowListAdded" xml:space="preserve">
+    <value>{0} を追加しました。</value>
+  </data>
+  <data name="DeployAccountPlaceholder" xml:space="preserve">
+    <value>アカウント {0}…</value>
+  </data>
+  <data name="DeployTokenNoAccount" xml:space="preserve">
+    <value>トークンは有効ですが、どのアカウントにも届きません。「Edit Cloudflare Workers」テンプレートに D1 Edit を加えて作成してください。</value>
+  </data>
+  <data name="DeployTokenWorks" xml:space="preserve">
+    <value>トークンは {0} で使えます。サイトは *.{1}.workers.dev に置かれます。</value>
+  </data>
+  <data name="DeployTokenWorksNoName" xml:space="preserve">
+    <value>トークンは {0} で使えます。まだ workers.dev の名前がないため、最初のデプロイで名前をお尋ねします。</value>
+  </data>
+  <data name="DeployTokenManyAccounts" xml:space="preserve">
+    <value>トークンは {0} 個のアカウントで使えます。デプロイ先を選んでください。</value>
+  </data>
+  <data name="DeployNoToken" xml:space="preserve">
+    <value>このマシンには Cloudflare API トークンが保存されていません。先に貼り付けて「トークンを保存」を押してください。</value>
+  </data>
+  <data name="DeployStoreGone" xml:space="preserve">
+    <value>このストアはもう存在しません。</value>
+  </data>
+  <data name="DeployNoAccount" xml:space="preserve">
+    <value>トークンはどの Cloudflare アカウントにも届きません。</value>
+  </data>
+  <data name="DeployManyAccounts" xml:space="preserve">
+    <value>トークンは複数の Cloudflare アカウントに届きます。先にデプロイ先を選んでください。</value>
+  </data>
+  <data name="DeployBadName" xml:space="preserve">
+    <value>「{0}」は Cloudflare で使えない名前です。小文字の英字、数字、ハイフンで 63 文字以内にしてください。</value>
+  </data>
+  <data name="DeployBadHostname" xml:space="preserve">
+    <value>「{0}」はホスト名ではありません。store.example.com のように、英字、数字、ハイフン、ドットだけを使ってください。</value>
+  </data>
+  <data name="DeployNeedsSubdomain" xml:space="preserve">
+    <value>この Cloudflare アカウントにはまだ workers.dev の名前がなく、すべての Worker がそれを共有します。もう一度デプロイして名前を付けてください。</value>
+  </data>
+  <data name="DeployBadSubdomain" xml:space="preserve">
+    <value>「{0}」は workers.dev で使えない名前です。小文字の英字、数字、ハイフンで 63 文字以内にしてください。</value>
+  </data>
+  <data name="DeployClaiming" xml:space="preserve">
+    <value>アカウント用に {0}.workers.dev を取得しています…</value>
+  </data>
+  <data name="DeployClaimFailed" xml:space="preserve">
+    <value>{0}.workers.dev を取得できませんでした：{1} workers.dev の名前は Cloudflare 全体で 1 つだけなので、すでに使われているかもしれません。別の名前をお試しください。</value>
+  </data>
+  <data name="DeployLookingUpRelease" xml:space="preserve">
+    <value>サイトの最新リリースを確認しています…</value>
+  </data>
+  <data name="DeployDatabase" xml:space="preserve">
+    <value>データベース {0}…</value>
+  </data>
+  <data name="DeployUploading" xml:space="preserve">
+    <value>サイト {0} を {1} としてアップロードしています…</value>
+  </data>
+  <data name="DeploySettingSecrets" xml:space="preserve">
+    <value>サイトのシークレットを設定しています…</value>
+  </data>
+  <data name="DeployPuttingOn" xml:space="preserve">
+    <value>サイトを {0} に置いています…</value>
+  </data>
+  <data name="DeployNoZone" xml:space="preserve">
+    <value>この Cloudflare アカウントには {0} を含むドメインがありません。ドメインは DNS も含めてこのアカウントの Cloudflare にある必要があります。先にダッシュボードで追加するか、無料の workers.dev アドレスを使ってください。</value>
+  </data>
+  <data name="DeployDomainRights" xml:space="preserve">
+    <value>{0} トークンに権限がないと Cloudflare が答えている場合は、今の Workers の権限に加えて、そのドメインの Zone → Workers Routes: Edit と Zone → DNS: Edit をトークンに付けてください。</value>
+  </data>
+  <data name="DeploySwitchingOn" xml:space="preserve">
+    <value>workers.dev のアドレスを有効にしています…</value>
+  </data>
+  <data name="DeployNoAddress" xml:space="preserve">
+    <value>サイト {0} を {1} としてアップロードしましたが、アカウントに workers.dev の名前がないため、まだアドレスがありません。Cloudflare ダッシュボードの Workers &amp; Pages、Account details で名前を付けて、もう一度デプロイしてください。</value>
+  </data>
+  <data name="DeployWaiting" xml:space="preserve">
+    <value>サイトの応答を待っています…</value>
+  </data>
+  <data name="DeploySilent" xml:space="preserve">
+    <value>サイト {0} を {1} にアップロードしましたが、まだ応答がありません。1 分ほど待って「確認」を押してください。</value>
+  </data>
+  <data name="DeployUp" xml:space="preserve">
+    <value>サイト {0} が {1} で動いています。</value>
+  </data>
+  <data name="DeployStillOld" xml:space="preserve">
+    <value>サイトを {0} にアップロードしました。まだ {1} と応答しているので、1 分ほどお待ちください。</value>
+  </data>
+  <data name="DeployNoSignIn" xml:space="preserve">
+    <value>購入者はまだサインインできません。コールバック {0}/auth/callback で EVE アプリケーションを登録し、Client ID と Secret Key を入力してください。保存するとすぐにサイトへ送られます。</value>
+  </data>
+  <data name="DeployKeysNotSeen" xml:space="preserve">
+    <value>サイトはまだ EVE アプリケーションのキーを報告していません。1 分ほど待って「確認」を押してください。</value>
+  </data>
+  <data name="DeployKeysWaitHere" xml:space="preserve">
+    <value>このマシンには Cloudflare API トークンが保存されていないため、キーは次のデプロイまでここに置かれます。</value>
+  </data>
+  <data name="DeployKeysByHand" xml:space="preserve">
+    <value>このサイトはここからデプロイされていません。サイト側で EVE_CLIENT_ID と EVE_CLIENT_SECRET のシークレットとしてキーを設定してください（wrangler secret put）。</value>
+  </data>
+  <data name="DeployKeysBothNeeded" xml:space="preserve">
+    <value>サイトに送るには Client ID と Secret Key の両方が必要です。</value>
+  </data>
+  <data name="DeployKeysPlaced" xml:space="preserve">
+    <value>EVE アプリケーションのキーをサイトに設定しました。購入者はこれからサインインできます。</value>
+  </data>
+  <data name="DeployNoSite" xml:space="preserve">
+    <value>サイトのアドレスがまだありません。デプロイするか、手動で設置したサイトのアドレスを入力してください。</value>
+  </data>
+  <data name="DeployNotAnswering" xml:space="preserve">
+    <value>{0} の /api/version から応答がありません。</value>
+  </data>
+  <data name="SiteAhead" xml:space="preserve">
+    <value>{0}（プロトコル {1}。この EVE Console は {2} です。EVE Console を更新してください）</value>
+  </data>
+  <data name="SiteBehind" xml:space="preserve">
+    <value>{0}（プロトコル {1}。この EVE Console には {2} が必要です。サイトを更新してください）</value>
+  </data>
+  <data name="SiteRunsNoRelease" xml:space="preserve">
+    <value>サイトのバージョンは {0} です。{1} にリリースが見つかりませんでした。</value>
+  </data>
+  <data name="SiteRunsNewest" xml:space="preserve">
+    <value>サイトのバージョンは {0} で、最新です。</value>
+  </data>
+  <data name="SiteRunsNeedsApp" xml:space="preserve">
+    <value>サイトのバージョンは {0} です。リリース {1} が出ていますが、より新しい EVE Console が必要です（プロトコル {2}）。</value>
+  </data>
+  <data name="SiteRunsUpdate" xml:space="preserve">
+    <value>サイトのバージョンは {0} です。リリース {1} があります。「サイトをデプロイまたは更新」を押してください。</value>
+  </data>
+  <data name="SiteRunsOther" xml:space="preserve">
+    <value>サイトのバージョンは {0}、最新リリースは {1} です。</value>
+  </data>
+  <data name="SiteNoKeys" xml:space="preserve">
+    <value>サイトのサインインが設定されていません。EVE アプリケーションのキーがありません。このタブで入力してください。ここからデプロイしたサイトにはすぐに送られます。</value>
+  </data>
+  <data name="SiteOtherKeys" xml:space="preserve">
+    <value>サイトの EVE アプリケーションのキーは、ここに保存されているものと違います。「サイトをデプロイまたは更新」を押すと、ここのキーを送ります。</value>
+  </data>
+  <data name="DeployPickAccountFirst" xml:space="preserve">
+    <value>先に Cloudflare アカウントを選んでください。</value>
+  </data>
+  <data name="DeployNameAlready" xml:space="preserve">
+    <value>アカウントの workers.dev の名前はすでに {0} です。</value>
+  </data>
+  <data name="DeployNameNow" xml:space="preserve">
+    <value>アカウントの workers.dev の名前は {0} になりました。</value>
+  </data>
+  <data name="DeployNameNowStore" xml:space="preserve">
+    <value>アカウントの workers.dev の名前は {0} になり、ストアのサイトのアドレスも変わりました。EVE アプリケーションのコールバックを新しいアドレスに更新してください。</value>
+  </data>
+  <data name="DeployNameNowStores" xml:space="preserve">
+    <value>アカウントの workers.dev の名前は {0} になり、{1} 件のストアのサイトのアドレスも変わりました。それぞれの EVE アプリケーションのコールバックを新しいアドレスに更新してください。</value>
+  </data>
+  <data name="DeployNameTaken" xml:space="preserve">
+    <value>{0} workers.dev の名前は Cloudflare 全体で 1 つだけなので、すでに使われているかもしれません。別の名前をお試しください。</value>
+  </data>
+  <data name="DeployTimedOut" xml:space="preserve">
+    <value>応答を待つ時間が過ぎました。</value>
+  </data>
+  <data name="DeployNoContact" xml:space="preserve">
+    <value>サービスに接続できませんでした：{0}</value>
+  </data>
+  <data name="ReleaseNone" xml:space="preserve">
+    <value>{0} にサイトのリリースが見つかりませんでした。</value>
+  </data>
+  <data name="ReleaseDownloading" xml:space="preserve">
+    <value>サイト {0} をダウンロードしています…</value>
+  </data>
+  <data name="ReleaseDamaged" xml:space="preserve">
+    <value>リリース {0} のモジュールがマニフェストと一致しません（SHA-256 が違います）。デプロイしませんでした。</value>
+  </data>
+  <data name="ReleaseNeedsNewerApp" xml:space="preserve">
+    <value>サイトの最新リリースはプロトコル {0}、この EVE Console は {1} です。EVE Console を更新してからデプロイしてください。</value>
+  </data>
+  <data name="ReleaseNoneFits" xml:space="preserve">
+    <value>プロトコル {0} に対応するサイトのリリースがありません。</value>
+  </data>
+  <data name="ReleaseBadMigration" xml:space="preserve">
+    <value>マイグレーションの名前が「{0}」になっています。</value>
+  </data>
+  <data name="CloudflareRefusedToken" xml:space="preserve">
+    <value>Cloudflare がトークンを拒否しました。</value>
+  </data>
+  <data name="CloudflareTokenState" xml:space="preserve">
+    <value>トークンの状態：{0}。</value>
+  </data>
+  <data name="CloudflareBadAnswer" xml:space="preserve">
+    <value>Cloudflare の応答 {0} は JSON ではありませんでした。</value>
+  </data>
+  <data name="CloudflareRefused" xml:space="preserve">
+    <value>Cloudflare が {0} を拒否しました：{1}</value>
   </data>
 </root>

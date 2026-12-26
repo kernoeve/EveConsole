@@ -284,10 +284,10 @@
     <value>创建日期</value>
   </data>
   <data name="HintFromYyyyMmDd" xml:space="preserve">
-    <value>从 yyyy-MM-dd</value>
+    <value>从 年-月-日</value>
   </data>
   <data name="HintThruYyyyMmDd" xml:space="preserve">
-    <value>至 yyyy-MM-dd</value>
+    <value>至 年-月-日</value>
   </data>
   <data name="Type" xml:space="preserve">
     <value>类型</value>
@@ -2241,5 +2241,209 @@
   </data>
   <data name="TipShareBy" xml:space="preserve">
     <value>营利占比按什么计算：成本、销售 ISK 或售出数量。</value>
+  </data>
+  <data name="OrdersShownOther" xml:space="preserve">
+    <value>{0:N0} 个订单</value>
+  </data>
+  <data name="FilterLabelled" xml:space="preserve">
+    <value>（有标签）</value>
+  </data>
+  <data name="StatusPostingImported" xml:space="preserve">
+    <value>已导入“{0}”。</value>
+  </data>
+  <data name="UnknownWithId" xml:space="preserve">
+    <value>未知（{0}）</value>
+  </data>
+  <data name="AllowListAdded" xml:space="preserve">
+    <value>已添加 {0}。</value>
+  </data>
+  <data name="DeployAccountPlaceholder" xml:space="preserve">
+    <value>账户 {0}…</value>
+  </data>
+  <data name="DeployTokenNoAccount" xml:space="preserve">
+    <value>令牌有效，但无法访问任何账户。请用“Edit Cloudflare Workers”模板并添加 D1 Edit 来创建。</value>
+  </data>
+  <data name="DeployTokenWorks" xml:space="preserve">
+    <value>令牌可用于 {0}；网站将位于 *.{1}.workers.dev。</value>
+  </data>
+  <data name="DeployTokenWorksNoName" xml:space="preserve">
+    <value>令牌可用于 {0}，该账户还没有 workers.dev 名称；首次部署时会请您命名。</value>
+  </data>
+  <data name="DeployTokenManyAccounts" xml:space="preserve">
+    <value>令牌可用于 {0} 个账户；请选择要部署到哪个。</value>
+  </data>
+  <data name="DeployNoToken" xml:space="preserve">
+    <value>本机未保存 Cloudflare API 令牌。请先粘贴令牌并点击“保存令牌”。</value>
+  </data>
+  <data name="DeployStoreGone" xml:space="preserve">
+    <value>该商店已不存在。</value>
+  </data>
+  <data name="DeployNoAccount" xml:space="preserve">
+    <value>该令牌无法访问任何 Cloudflare 账户。</value>
+  </data>
+  <data name="DeployManyAccounts" xml:space="preserve">
+    <value>该令牌可访问多个 Cloudflare 账户；请先选择要部署到哪个。</value>
+  </data>
+  <data name="DeployBadName" xml:space="preserve">
+    <value>Cloudflare 不接受名称“{0}”：只能使用小写字母、数字和连字符，最多 63 个字符。</value>
+  </data>
+  <data name="DeployBadHostname" xml:space="preserve">
+    <value>“{0}”不是主机名：应类似 store.example.com，只能包含字母、数字、连字符和点。</value>
+  </data>
+  <data name="DeployNeedsSubdomain" xml:space="preserve">
+    <value>此 Cloudflare 账户还没有 workers.dev 名称，账户中的所有 Worker 共用一个名称。请再次部署并为其命名。</value>
+  </data>
+  <data name="DeployBadSubdomain" xml:space="preserve">
+    <value>workers.dev 不接受名称“{0}”：只能使用小写字母、数字和连字符，最多 63 个字符。</value>
+  </data>
+  <data name="DeployClaiming" xml:space="preserve">
+    <value>正在为该账户申请 {0}.workers.dev…</value>
+  </data>
+  <data name="DeployClaimFailed" xml:space="preserve">
+    <value>无法申请 {0}.workers.dev：{1} workers.dev 名称在整个 Cloudflare 中是唯一的，可能已被他人占用；请换一个。</value>
+  </data>
+  <data name="DeployLookingUpRelease" xml:space="preserve">
+    <value>正在查找网站的最新版本…</value>
+  </data>
+  <data name="DeployDatabase" xml:space="preserve">
+    <value>数据库 {0}…</value>
+  </data>
+  <data name="DeployUploading" xml:space="preserve">
+    <value>正在将网站 {0} 上传为 {1}…</value>
+  </data>
+  <data name="DeploySettingSecrets" xml:space="preserve">
+    <value>正在设置网站的密钥…</value>
+  </data>
+  <data name="DeployPuttingOn" xml:space="preserve">
+    <value>正在将网站放到 {0}…</value>
+  </data>
+  <data name="DeployNoZone" xml:space="preserve">
+    <value>此 Cloudflare 账户中没有包含 {0} 的域名。该域名及其 DNS 必须位于此账户的 Cloudflare 中：请先在控制面板中添加，或使用免费的 workers.dev 地址。</value>
+  </data>
+  <data name="DeployDomainRights" xml:space="preserve">
+    <value>{0} 如果 Cloudflare 表示令牌无权执行此操作，请在现有 Workers 权限之外，为该域名给令牌添加 Zone → Workers Routes: Edit 和 Zone → DNS: Edit。</value>
+  </data>
+  <data name="DeploySwitchingOn" xml:space="preserve">
+    <value>正在启用 workers.dev 地址…</value>
+  </data>
+  <data name="DeployNoAddress" xml:space="preserve">
+    <value>网站 {0} 已上传为 {1}，但该账户没有 workers.dev 名称，因此还没有地址。请在 Cloudflare 控制面板的 Workers &amp; Pages、Account details 中命名，然后再次部署。</value>
+  </data>
+  <data name="DeployWaiting" xml:space="preserve">
+    <value>正在等待网站响应…</value>
+  </data>
+  <data name="DeploySilent" xml:space="preserve">
+    <value>网站 {0} 已上传到 {1}，但还没有响应；请稍等一分钟后点击“检查”。</value>
+  </data>
+  <data name="DeployUp" xml:space="preserve">
+    <value>网站 {0} 已在 {1} 上线。</value>
+  </data>
+  <data name="DeployStillOld" xml:space="preserve">
+    <value>网站已上传到 {0}；它仍显示为 {1}，请稍等一分钟。</value>
+  </data>
+  <data name="DeployNoSignIn" xml:space="preserve">
+    <value>买家还不能登录：请用回调地址 {0}/auth/callback 注册一个 EVE 应用，并输入其客户端 ID 和客户端密钥；保存后会立即发送到网站。</value>
+  </data>
+  <data name="DeployKeysNotSeen" xml:space="preserve">
+    <value>网站尚未报告其 EVE 应用密钥；请稍等一分钟后点击“检查”。</value>
+  </data>
+  <data name="DeployKeysWaitHere" xml:space="preserve">
+    <value>本机未保存 Cloudflare API 令牌，因此密钥会留在这里，等待下次部署。</value>
+  </data>
+  <data name="DeployKeysByHand" xml:space="preserve">
+    <value>此网站不是从这里部署的：请在网站上将密钥设为 EVE_CLIENT_ID 和 EVE_CLIENT_SECRET（wrangler secret put）。</value>
+  </data>
+  <data name="DeployKeysBothNeeded" xml:space="preserve">
+    <value>需要同时填写客户端 ID 和客户端密钥，才能放到网站上。</value>
+  </data>
+  <data name="DeployKeysPlaced" xml:space="preserve">
+    <value>EVE 应用密钥已放到网站上；买家现在可以登录了。</value>
+  </data>
+  <data name="DeployNoSite" xml:space="preserve">
+    <value>还没有网站地址。请部署，或输入手动搭建的网站的地址。</value>
+  </data>
+  <data name="DeployNotAnswering" xml:space="preserve">
+    <value>{0} 的 /api/version 没有响应。</value>
+  </data>
+  <data name="SiteAhead" xml:space="preserve">
+    <value>{0}（协议 {1}；此 EVE Console 使用 {2}，请更新 EVE Console）</value>
+  </data>
+  <data name="SiteBehind" xml:space="preserve">
+    <value>{0}（协议 {1}；此 EVE Console 需要 {2}，请更新网站）</value>
+  </data>
+  <data name="SiteRunsNoRelease" xml:space="preserve">
+    <value>网站运行 {0}。在 {1} 未找到任何版本。</value>
+  </data>
+  <data name="SiteRunsNewest" xml:space="preserve">
+    <value>网站运行 {0}，已是最新版本。</value>
+  </data>
+  <data name="SiteRunsNeedsApp" xml:space="preserve">
+    <value>网站运行 {0}。版本 {1} 已发布，但需要更新的 EVE Console（协议 {2}）。</value>
+  </data>
+  <data name="SiteRunsUpdate" xml:space="preserve">
+    <value>网站运行 {0}。版本 {1} 可用：请点击“部署或更新网站”。</value>
+  </data>
+  <data name="SiteRunsOther" xml:space="preserve">
+    <value>网站运行 {0}；最新版本是 {1}。</value>
+  </data>
+  <data name="SiteNoKeys" xml:space="preserve">
+    <value>网站未设置登录：没有 EVE 应用密钥。请在此标签页输入；从这里部署的网站会立即收到。</value>
+  </data>
+  <data name="SiteOtherKeys" xml:space="preserve">
+    <value>网站的 EVE 应用密钥与此处保存的不同；请点击“部署或更新网站”发送这里的密钥。</value>
+  </data>
+  <data name="DeployPickAccountFirst" xml:space="preserve">
+    <value>请先选择 Cloudflare 账户。</value>
+  </data>
+  <data name="DeployNameAlready" xml:space="preserve">
+    <value>该账户的 workers.dev 名称已经是 {0}。</value>
+  </data>
+  <data name="DeployNameNow" xml:space="preserve">
+    <value>该账户的 workers.dev 名称现在是 {0}。</value>
+  </data>
+  <data name="DeployNameNowStore" xml:space="preserve">
+    <value>该账户的 workers.dev 名称现在是 {0}，商店网站的地址也随之更改。请将 EVE 应用的回调地址更新为新地址。</value>
+  </data>
+  <data name="DeployNameNowStores" xml:space="preserve">
+    <value>该账户的 workers.dev 名称现在是 {0}，{1} 个商店网站的地址也随之更改。请将每个 EVE 应用的回调地址更新为新地址。</value>
+  </data>
+  <data name="DeployNameTaken" xml:space="preserve">
+    <value>{0} workers.dev 名称在整个 Cloudflare 中是唯一的，可能已被他人占用；请换一个。</value>
+  </data>
+  <data name="DeployTimedOut" xml:space="preserve">
+    <value>等待响应超时。</value>
+  </data>
+  <data name="DeployNoContact" xml:space="preserve">
+    <value>无法连接到服务：{0}</value>
+  </data>
+  <data name="ReleaseNone" xml:space="preserve">
+    <value>在 {0} 未找到网站的任何版本。</value>
+  </data>
+  <data name="ReleaseDownloading" xml:space="preserve">
+    <value>正在下载网站 {0}…</value>
+  </data>
+  <data name="ReleaseDamaged" xml:space="preserve">
+    <value>版本 {0} 中的模块与其清单不符（SHA-256 不同）。未部署。</value>
+  </data>
+  <data name="ReleaseNeedsNewerApp" xml:space="preserve">
+    <value>网站的最新版本使用协议 {0}；此 EVE Console 使用 {1}。请更新 EVE Console 后再部署。</value>
+  </data>
+  <data name="ReleaseNoneFits" xml:space="preserve">
+    <value>没有使用协议 {0} 的网站版本。</value>
+  </data>
+  <data name="ReleaseBadMigration" xml:space="preserve">
+    <value>有一个迁移名为“{0}”。</value>
+  </data>
+  <data name="CloudflareRefusedToken" xml:space="preserve">
+    <value>Cloudflare 拒绝了该令牌。</value>
+  </data>
+  <data name="CloudflareTokenState" xml:space="preserve">
+    <value>令牌状态：{0}。</value>
+  </data>
+  <data name="CloudflareBadAnswer" xml:space="preserve">
+    <value>Cloudflare 返回 {0}，但内容不是 JSON。</value>
+  </data>
+  <data name="CloudflareRefused" xml:space="preserve">
+    <value>Cloudflare 拒绝了 {0}：{1}</value>
   </data>
 </root>

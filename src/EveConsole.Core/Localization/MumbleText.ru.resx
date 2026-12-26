@@ -676,4 +676,28 @@
   <data name="KeyUseTarget" xml:space="preserve">
     <value>цель канала {0}</value>
   </data>
+  <data name="ErrTheyAreGone" xml:space="preserve">
+    <value>Этот человек не подключён.</value>
+  </data>
+  <data name="ErrIdentityLocked" xml:space="preserve">
+    <value>Сохранённое удостоверение для этого сервера не удаётся открыть. Если пароль базы данных изменился, верните прежний или удалите сервер и добавьте его снова, чтобы начать с новым удостоверением.</value>
+  </data>
+  <data name="ErrIdentityUnreadable" xml:space="preserve">
+    <value>Сохранённое удостоверение для этого сервера сейчас не удаётся открыть.</value>
+  </data>
+  <data name="ErrEnded" xml:space="preserve">
+    <value>Соединение завершено.</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>В Mumble нельзя отправить файл.</value>
+  </data>
+  <data name="ErrNoMicrophone" xml:space="preserve">
+    <value>Нет микрофона.</value>
+  </data>
+  <data name="ErrNoOutput" xml:space="preserve">
+    <value>Нет устройства вывода.</value>
+  </data>
+  <data name="ErrSoundNotStarted" xml:space="preserve">
+    <value>Не удалось запустить PortAudio.</value>
+  </data>
 </root>

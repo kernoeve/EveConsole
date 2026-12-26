@@ -1363,4 +1363,31 @@
   <data name="TipAverageOfOrders" xml:space="preserve">
     <value>表示された数量の平均、{0}から{1}まで</value>
   </data>
+  <data name="AvailabilityCorporation" xml:space="preserve">
+    <value>コーポレーション</value>
+  </data>
+  <data name="AvailabilityAlliance" xml:space="preserve">
+    <value>アライアンス</value>
+  </data>
+  <data name="PullNotStored" xml:space="preserve">
+    <value>この契約は保存されていません。</value>
+  </data>
+  <data name="PullAlreadyHeld" xml:space="preserve">
+    <value>取得済みのアイテム：{0:N0} 件</value>
+  </data>
+  <data name="PullCannotServe" xml:space="preserve">
+    <value>EVE はこの契約のアイテムを公開していません。公開運送契約の積荷は表示されません。</value>
+  </data>
+  <data name="PullNoItems" xml:space="preserve">
+    <value>ESI にはアイテムがありません。</value>
+  </data>
+  <data name="PullDone" xml:space="preserve">
+    <value>取得したアイテム：{0:N0} 件</value>
+  </data>
+  <data name="PullRefused" xml:space="preserve">
+    <value>取得できませんでした：{0}</value>
+  </data>
+  <data name="ItemsNotFetched" xml:space="preserve">
+    <value>アイテムを取得できませんでした</value>
+  </data>
 </root>

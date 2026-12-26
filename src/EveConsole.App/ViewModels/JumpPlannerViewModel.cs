@@ -86,7 +86,7 @@ public sealed class JumpLegVm : ReactiveObject
 
     // Properties, not fields: a binding resolves properties only, and a field here would
     // silently render as blank.
-    public string DistanceText  => $"{DistanceLy:N3} ly";
+    public string DistanceText  => string.Format(MapText.LightYears, DistanceLy.ToString("N3", CultureInfo.CurrentCulture));
     public string FuelText      => Fuel.ToString("N0", CultureInfo.InvariantCulture);
     public string SecurityText  => ToSecurity.ToString("N2", CultureInfo.InvariantCulture);
 
@@ -530,7 +530,7 @@ public sealed class JumpPlannerViewModel : ReactiveObject
         var first = Legs[0];
         Add(first.FromSystemId, first.From, first.FromRegion, first.FromRegionLabel);
         foreach (var leg in Legs)
-            Add(leg.ToSystemId, leg.To, leg.ToRegion, $"{leg.ToRegionLabel} · {leg.DistanceLy:N2} ly");
+            Add(leg.ToSystemId, leg.To, leg.ToRegion, $"{leg.ToRegionLabel} · {string.Format(MapText.LightYears, leg.DistanceLy.ToString("N2", CultureInfo.CurrentCulture))}");
 
         _mapNodes = nodes;
         MapRoute  = nodes;

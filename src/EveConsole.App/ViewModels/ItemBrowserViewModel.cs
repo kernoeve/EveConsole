@@ -1069,7 +1069,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             await OnUi.InvokeAsync(() =>
-                AssetsSummary = AppErrorLogger.Line("Could not load the assets", ex));
+                AssetsSummary = AppErrorLogger.Line(CommonText.CouldNotLoad, ex));
         }
     }
 
@@ -1994,7 +1994,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         catch (OperationCanceledException) { }
         catch (Exception ex)
         {
-            Status = AppErrorLogger.Line("Price history", ex);
+            Status = AppErrorLogger.Line(AssetsText.PriceHistoryNotLoaded, ex);
             HistoryIsEmpty = true;
         }
         finally { IsLoadingHistory = false; }
@@ -2017,7 +2017,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         try { BuildHistoryChart(filtered); }
         catch (Exception chartEx)
         {
-            Status = AppErrorLogger.Line("Price history chart", chartEx);
+            Status = AppErrorLogger.Line(AssetsText.PriceHistoryNotLoaded, chartEx);
             HistorySeries = [];
             HistoryXAxes  = [];
             HistoryYAxes  = [];
@@ -2163,7 +2163,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             {
                 // Set inside the callback, not outside it: this runs off the UI thread, and
                 // Status is bound.
-                Status = AppErrorLogger.Line("Derived history", ex);
+                Status = AppErrorLogger.Line(AssetsText.PriceHistoryNotLoaded, ex);
                 _allDerivedRows = [];
                 ApplyDerivedPeriodFilter();
             });
@@ -2185,7 +2185,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         try { BuildDerivedChart(filtered); }
         catch (Exception ex)
         {
-            Status = AppErrorLogger.Line("Derived chart", ex);
+            Status = AppErrorLogger.Line(AssetsText.PriceHistoryNotLoaded, ex);
             DerivedSeries = [];
             DerivedXAxes  = [];
             DerivedYAxes  = [];

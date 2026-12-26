@@ -400,4 +400,154 @@
   <data name="AlarmActionEveChat" xml:space="preserve">
     <value>Канал EVEChat</value>
   </data>
+  <data name="Cut" xml:space="preserve">
+    <value>Вырезать</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Копировать</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Вставить</value>
+  </data>
+  <data name="ScrollHere" xml:space="preserve">
+    <value>Прокрутить сюда</value>
+  </data>
+  <data name="ScrollTop" xml:space="preserve">
+    <value>В начало</value>
+  </data>
+  <data name="ScrollBottom" xml:space="preserve">
+    <value>В конец</value>
+  </data>
+  <data name="ScrollLeftEdge" xml:space="preserve">
+    <value>К левому краю</value>
+  </data>
+  <data name="ScrollRightEdge" xml:space="preserve">
+    <value>К правому краю</value>
+  </data>
+  <data name="ScrollPageUp" xml:space="preserve">
+    <value>На страницу вверх</value>
+  </data>
+  <data name="ScrollPageDown" xml:space="preserve">
+    <value>На страницу вниз</value>
+  </data>
+  <data name="ScrollPageLeft" xml:space="preserve">
+    <value>На страницу влево</value>
+  </data>
+  <data name="ScrollPageRight" xml:space="preserve">
+    <value>На страницу вправо</value>
+  </data>
+  <data name="ScrollUp" xml:space="preserve">
+    <value>Прокрутить вверх</value>
+  </data>
+  <data name="ScrollDown" xml:space="preserve">
+    <value>Прокрутить вниз</value>
+  </data>
+  <data name="ScrollLeft" xml:space="preserve">
+    <value>Прокрутить влево</value>
+  </data>
+  <data name="ScrollRight" xml:space="preserve">
+    <value>Прокрутить вправо</value>
+  </data>
+  <data name="HintDate" xml:space="preserve">
+    <value>гггг-мм-дд</value>
+  </data>
+  <data name="HintDateTime" xml:space="preserve">
+    <value>гггг-мм-дд чч:мм</value>
+  </data>
+  <data name="CouldNotLoad" xml:space="preserve">
+    <value>Не удалось загрузить</value>
+  </data>
+  <data name="CouldNotAdd" xml:space="preserve">
+    <value>Не удалось добавить</value>
+  </data>
+  <data name="CouldNotSave" xml:space="preserve">
+    <value>Не удалось сохранить</value>
+  </data>
+  <data name="CouldNotDelete" xml:space="preserve">
+    <value>Не удалось удалить</value>
+  </data>
+  <data name="CouldNotPaste" xml:space="preserve">
+    <value>Не удалось вставить</value>
+  </data>
+  <data name="EsiNotAvailable" xml:space="preserve">
+    <value>ESI недоступен.</value>
+  </data>
+  <data name="EsiPaused" xml:space="preserve">
+    <value>ESI сейчас приостановлен; повторите попытку чуть позже.</value>
+  </data>
+  <data name="NetNotConnected" xml:space="preserve">
+    <value>Нет подключения.</value>
+  </data>
+  <data name="NetClosed" xml:space="preserve">
+    <value>Сервер закрыл соединение.</value>
+  </data>
+  <data name="NetNoAnswer" xml:space="preserve">
+    <value>Сервер не ответил вовремя.</value>
+  </data>
+  <data name="NetBadCertificate" xml:space="preserve">
+    <value>Сертификат сервера не является доверенным.</value>
+  </data>
+  <data name="NetStoppedTaking" xml:space="preserve">
+    <value>Сервер перестал принимать данные.</value>
+  </data>
+  <data name="NetNoBackground" xml:space="preserve">
+    <value>Фоновые процессы нигде не запущены, поэтому это не выполнено.</value>
+  </data>
+  <data name="NetBackgroundSilent" xml:space="preserve">
+    <value>Фоновый процесс не ответил, возможно, это не выполнено.</value>
+  </data>
+  <data name="NetUnknownCommand" xml:space="preserve">
+    <value>Выполнить {0} некому.</value>
+  </data>
+  <data name="SavedPasswordUnreadable" xml:space="preserve">
+    <value>Сохранённый пароль не удаётся открыть: так бывает после смены пароля базы данных. Введите его снова.</value>
+  </data>
+  <data name="NoPasswordSaved" xml:space="preserve">
+    <value>Пароль не сохранён.</value>
+  </data>
+  <data name="LoginTimedOut" xml:space="preserve">
+    <value>Вход отменён, или время ожидания истекло.</value>
+  </data>
+  <data name="LoginBadAnswer" xml:space="preserve">
+    <value>Ответ страницы входа не относится к этому входу. Попробуйте ещё раз.</value>
+  </data>
+  <data name="NoDatabasePassword" xml:space="preserve">
+    <value>Этот вход нельзя сохранить: у базы данных нет пароля, которым его можно защитить.</value>
+  </data>
+  <data name="CouldNotCheck" xml:space="preserve">
+    <value>Не удалось проверить: {0}</value>
+  </data>
+  <data name="KeyNumpad" xml:space="preserve">
+    <value>Цифр. блок {0}</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Пробел</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>Стрелка влево</value>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>Стрелка вверх</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>Стрелка вправо</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>Стрелка вниз</value>
+  </data>
+  <data name="KeyLeftOf" xml:space="preserve">
+    <value>Левый {0}</value>
+  </data>
+  <data name="KeyRightOf" xml:space="preserve">
+    <value>Правый {0}</value>
+  </data>
+  <data name="KeyMouseMiddle" xml:space="preserve">
+    <value>Средняя кнопка мыши</value>
+  </data>
+  <data name="KeyMouseBack" xml:space="preserve">
+    <value>Кнопка мыши «Назад»</value>
+  </data>
+  <data name="KeyMouseForward" xml:space="preserve">
+    <value>Кнопка мыши «Вперёд»</value>
+  </data>
 </root>

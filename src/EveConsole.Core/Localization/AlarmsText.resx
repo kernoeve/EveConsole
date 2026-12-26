@@ -2927,4 +2927,16 @@
   <data name="EveChatNote" xml:space="preserve">
     <value>Posted as your character, for everyone in that channel to read.</value>
   </data>
+  <data name="ErrUnknownCondition" xml:space="preserve">
+    <value>Unknown condition type '{0}'.</value>
+    <comment>Alerts, error of an alert: made with a newer version of the app. {0} is the name of what it watches for.</comment>
+  </data>
+  <data name="ErrBadCondition" xml:space="preserve">
+    <value>Bad condition config: {0}</value>
+    <comment>Alerts, error of an alert: what it watches for is saved in a form that cannot be read. {0} is what the system said.</comment>
+  </data>
+  <data name="ErrNoChannel" xml:space="preserve">
+    <value>No channel was chosen.</value>
+    <comment>Alerts, error of an alert that posts to EVEChat.</comment>
+  </data>
 </root>

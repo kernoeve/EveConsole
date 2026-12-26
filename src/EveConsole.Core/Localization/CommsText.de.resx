@@ -1013,4 +1013,16 @@ Im Strukturbrowser öffnen</value>
   <data name="MailNoUnreadTip" xml:space="preserve">
     <value>EVE-Mail: nichts ungelesen</value>
   </data>
+  <data name="UnreadCount" xml:space="preserve">
+    <value>{0:N0} ungelesen</value>
+  </data>
+  <data name="MailBodyNotLoaded" xml:space="preserve">
+    <value>(Der Text der Mail konnte nicht geladen werden)</value>
+  </data>
+  <data name="NotifNotFound" xml:space="preserve">
+    <value>Diese Benachrichtigung wurde nicht gefunden</value>
+  </data>
+  <data name="NotifNotShown" xml:space="preserve">
+    <value>Diese Benachrichtigung konnte nicht angezeigt werden</value>
+  </data>
 </root>

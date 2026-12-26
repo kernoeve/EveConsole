@@ -1363,4 +1363,31 @@
   <data name="TipAverageOfOrders" xml:space="preserve">
     <value>所列数量的平均价，从 {0} 到 {1}</value>
   </data>
+  <data name="AvailabilityCorporation" xml:space="preserve">
+    <value>军团</value>
+  </data>
+  <data name="AvailabilityAlliance" xml:space="preserve">
+    <value>联盟</value>
+  </data>
+  <data name="PullNotStored" xml:space="preserve">
+    <value>该合同未存储。</value>
+  </data>
+  <data name="PullAlreadyHeld" xml:space="preserve">
+    <value>已有物品：{0:N0} 项</value>
+  </data>
+  <data name="PullCannotServe" xml:space="preserve">
+    <value>EVE 不提供该合同的物品：公开快递合同的货物不会显示。</value>
+  </data>
+  <data name="PullNoItems" xml:space="preserve">
+    <value>ESI 未列出任何物品。</value>
+  </data>
+  <data name="PullDone" xml:space="preserve">
+    <value>已获取物品：{0:N0} 项</value>
+  </data>
+  <data name="PullRefused" xml:space="preserve">
+    <value>未提供：{0}</value>
+  </data>
+  <data name="ItemsNotFetched" xml:space="preserve">
+    <value>无法获取物品</value>
+  </data>
 </root>

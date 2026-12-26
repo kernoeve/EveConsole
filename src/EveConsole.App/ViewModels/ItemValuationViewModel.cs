@@ -566,7 +566,7 @@ public sealed class ItemValuationViewModel : ReactiveObject
         }
         catch (Exception ex)
         {
-            await OnUi.InvokeAsync(() => Status = AppErrorLogger.Line("Item icons", ex));
+            await OnUi.InvokeAsync(() => Status = AppErrorLogger.Line(AssetsText.ItemIconsNotLoaded, ex));
         }
     }
 

@@ -676,4 +676,28 @@
   <data name="KeyUseTarget" xml:space="preserve">
     <value>频道目标 {0}</value>
   </data>
+  <data name="ErrTheyAreGone" xml:space="preserve">
+    <value>对方未连接。</value>
+  </data>
+  <data name="ErrIdentityLocked" xml:space="preserve">
+    <value>无法打开为此服务器保存的身份。如果更改过数据库密码，请改回原密码，或移除此服务器后重新添加，以新身份开始。</value>
+  </data>
+  <data name="ErrIdentityUnreadable" xml:space="preserve">
+    <value>目前无法打开为此服务器保存的身份。</value>
+  </data>
+  <data name="ErrEnded" xml:space="preserve">
+    <value>连接已结束。</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>Mumble 无法发送文件。</value>
+  </data>
+  <data name="ErrNoMicrophone" xml:space="preserve">
+    <value>没有麦克风。</value>
+  </data>
+  <data name="ErrNoOutput" xml:space="preserve">
+    <value>没有输出设备。</value>
+  </data>
+  <data name="ErrSoundNotStarted" xml:space="preserve">
+    <value>PortAudio 无法启动。</value>
+  </data>
 </root>

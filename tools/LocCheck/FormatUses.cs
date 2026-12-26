@@ -125,7 +125,8 @@ static class FormatUses
                 if (depth == 0)
                 {
                     var last = code[start..j].Trim();
-                    if (last.Length > 0) args.Add(new(start, j, last));
+                    // One after a comma is there even when nothing of it is left: a word in quotes is blanked.
+                    if (last.Length > 0 || args.Count > 0) args.Add(new(start, j, last));
                     return args;
                 }
                 depth--;

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Net;
 using System.Text;
+using EveConsole.Localization;
 
 namespace EveConsole.Services.Irc;
 
@@ -175,14 +176,14 @@ public sealed class IrcClient : IAsyncDisposable
         await _connection.ConnectAsync(_login.Host, _login.Port, _login.Tls, _login.TrustedCertificate, ct);
 
         if (_login.LoginKind != IrcLoginKind.None && _login.Password.Length > 0 && !_connection.IsEncrypted && !IsThisMachine(_login.Host))
-            throw new IrcException(IrcFailure.Refused, "A password is only sent over an encrypted connection. Turn on encryption (TLS) for this server.");
+            throw new IrcException(IrcFailure.NoEncryption, IrcText.ErrNeedsTls);
 
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(LoginTimeout);
         try { await LogInAsync(timeout.Token); }
         catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            throw new IrcException(IrcFailure.Network, "The server did not finish logging in in time.");
+            throw new IrcException(IrcFailure.Network, IrcText.ErrLoginSlow);
         }
     }
 
@@ -217,7 +218,7 @@ public sealed class IrcClient : IAsyncDisposable
 
         while (true)
         {
-            var m = await ReadAsync(ct) ?? throw new IrcException(IrcFailure.Network, "The server closed the connection while logging in.");
+            var m = await ReadAsync(ct) ?? throw new IrcException(IrcFailure.Network, IrcText.ErrClosedLoggingIn);
 
             switch (m.Command)
             {
@@ -259,7 +260,7 @@ public sealed class IrcClient : IAsyncDisposable
                         await SendRawAsync(new IrcMessage("AUTHENTICATE", "PLAIN"), ct);
                     else
                     {
-                        if (saslWanted) throw new IrcException(IrcFailure.Login, "The server does not offer an account login (SASL). Try NickServ instead.");
+                        if (saslWanted) throw new IrcException(IrcFailure.Login, IrcText.ErrNoSasl);
                         await SendRawAsync(new IrcMessage("CAP", "END"), ct);
                         negotiating = false;
                     }
@@ -278,31 +279,31 @@ public sealed class IrcClient : IAsyncDisposable
                     break;
 
                 case "902" or "904" or "905" or "906":
-                    throw new IrcException(IrcFailure.Login, m.Last.Length > 0 ? m.Last : "The server refused the login.");
+                    throw new IrcException(IrcFailure.Login, m.Last.Length > 0 ? m.Last : IrcText.ErrLoginRefused);
 
                 case "908":   // mechanisms it does take: PLAIN is not one of them
-                    throw new IrcException(IrcFailure.Login, "The server's account login does not take a password this way (" + m[1] + ").");
+                    throw new IrcException(IrcFailure.Login, string.Format(IrcText.ErrSaslKind, m[1]));
 
                 case "432":
                     // The nickname itself is refused: the same next time, until the person changes it.
-                    throw new IrcException(IrcFailure.Nickname, "The server does not accept that nickname: " + m.Last);
+                    throw new IrcException(IrcFailure.Nickname, string.Format(IrcText.ErrNickRefused, m.Last));
 
                 case "433" or "437":   // nickname in use, or held for a while
                     // Every choice taken is worth trying again later: someone's old connection ends in time.
-                    if (!nicks.MoveNext()) throw new IrcException(IrcFailure.Network, "Every nickname tried is in use.");
+                    if (!nicks.MoveNext()) throw new IrcException(IrcFailure.Network, IrcText.ErrNicksTaken);
                     await SendRawAsync(new IrcMessage("NICK", nicks.Current), ct);
                     break;
 
                 case "464":
-                    throw new IrcException(IrcFailure.Login, "The server refused its password.");
+                    throw new IrcException(IrcFailure.Login, IrcText.ErrPasswordRefused);
 
                 case "465" or "463":
-                    throw new IrcException(IrcFailure.Refused, m.Last.Length > 0 ? m.Last : "The server refused this connection.");
+                    throw new IrcException(IrcFailure.Refused, m.Last.Length > 0 ? m.Last : IrcText.ErrConnectionRefused);
 
                 case "ERROR":
                     // ⚠️ Not a refusal for good: a server says ERROR when it throttles a quick reconnect, times a login
                     // out, or restarts. Tried again later. A real ban says 465 first, which stops above.
-                    throw new IrcException(IrcFailure.Network, m.Last.Length > 0 ? m.Last : "The server closed the connection.");
+                    throw new IrcException(IrcFailure.Network, m.Last.Length > 0 ? m.Last : CommonText.NetClosed);
 
                 case "001":
                     Nick = m[0];
@@ -341,7 +342,7 @@ public sealed class IrcClient : IAsyncDisposable
         if (!_connection.IsEncrypted)
         {
             if (offer.Port is > 0 and <= 65535)
-                throw new IrcException(IrcFailure.Upgrade, "The server asks to be reached encrypted.") { UpgradePort = offer.Port };
+                throw new IrcException(IrcFailure.Upgrade, IrcText.ErrWantsTls) { UpgradePort = offer.Port };
             return;
         }
         StsDuration = offer.Duration;
@@ -392,7 +393,7 @@ public sealed class IrcClient : IAsyncDisposable
 
             if (!pending.IsCompleted)
             {
-                if (pinged) throw new IrcException(IrcFailure.Network, "The server stopped answering.");
+                if (pinged) throw new IrcException(IrcFailure.Network, IrcText.ErrStoppedAnswering);
                 pinged = true;
                 deadline = AppClock.UtcDateTime + PingAnswerTime;
                 _ = SendQuietlyAsync(new IrcMessage("PING", "alive"), urgent: true, ct);
@@ -403,7 +404,7 @@ public sealed class IrcClient : IAsyncDisposable
             pending = null;
             pinged = false;
             deadline = AppClock.UtcDateTime + QuietBeforePing;
-            if (line is null) return "The server closed the connection.";
+            if (line is null) return CommonText.NetClosed;
             Trace?.Invoke(line, false);
             if (IrcMessage.Parse(line) is not { } m) continue;
 
@@ -424,7 +425,7 @@ public sealed class IrcClient : IAsyncDisposable
                     continue;
 
                 case "ERROR":
-                    return m.Last.Length > 0 ? m.Last : "The server closed the connection.";
+                    return m.Last.Length > 0 ? m.Last : CommonText.NetClosed;
 
                 case "NICK" when Support.Same(m.Nick, Nick):
                     Nick = m[0];

@@ -1,6 +1,7 @@
 using System.Net.Http.Headers;
 using System.Text;
 using System.Text.Json;
+using EveConsole.Localization;
 
 namespace EveConsole.Services.WebStore;
 
@@ -33,9 +34,9 @@ public sealed class CloudflareClient(HttpClient http)
     public async Task<string?> VerifyTokenAsync(string token, CancellationToken ct)
     {
         using var doc = await CallAsync(token, HttpMethod.Get, "user/tokens/verify", null, ct, throwOnFailure: false);
-        if (!Succeeded(doc)) return FirstError(doc) ?? "Cloudflare refused the token.";
+        if (!Succeeded(doc)) return FirstError(doc) ?? SalesText.CloudflareRefusedToken;
         var status = doc.RootElement.GetProperty("result").TryGetProperty("status", out var s) ? s.GetString() : null;
-        return status == "active" ? null : $"The token is {status ?? "not active"}.";
+        return status == "active" ? null : string.Format(SalesText.CloudflareTokenState, status ?? "not active");
     }
 
     /// <summary>The accounts the token can act on. A token made for one account lists that one.</summary>
@@ -264,7 +265,7 @@ public sealed class CloudflareClient(HttpClient http)
         try { doc = JsonDocument.Parse(text.Length > 0 ? text : "{}"); }
         catch (JsonException)
         {
-            throw new CloudflareException($"Cloudflare answered {(int)response.StatusCode} {response.ReasonPhrase} with something other than JSON.");
+            throw new CloudflareException(string.Format(SalesText.CloudflareBadAnswer, $"{(int)response.StatusCode} {response.ReasonPhrase}"));
         }
 
         if (throwOnFailure && !Succeeded(doc))
@@ -272,7 +273,7 @@ public sealed class CloudflareClient(HttpClient http)
             var why  = FirstError(doc) ?? $"{(int)response.StatusCode} {response.ReasonPhrase}";
             var code = FirstCode(doc);
             doc.Dispose();
-            throw new CloudflareException($"Cloudflare refused {method} {path.Split('?')[0]}: {why}", code, (int)response.StatusCode);
+            throw new CloudflareException(string.Format(SalesText.CloudflareRefused, $"{method} {path.Split('?')[0]}", why), code, (int)response.StatusCode);
         }
         return doc;
     }

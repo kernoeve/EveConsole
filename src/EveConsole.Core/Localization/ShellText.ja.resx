@@ -919,4 +919,16 @@ PID：{2}
   <data name="NavEveChat" xml:space="preserve">
     <value>EVEChat</value>
   </data>
+  <data name="TrayWorkHere" xml:space="preserve">
+    <value>バックグラウンド処理：この PC</value>
+  </data>
+  <data name="TrayWorkOther" xml:space="preserve">
+    <value>バックグラウンド処理：{0}</value>
+  </data>
+  <data name="TrayWorkService" xml:space="preserve">
+    <value>バックグラウンド処理：{0}（サービス）</value>
+  </data>
+  <data name="TrayWorkNobody" xml:space="preserve">
+    <value>バックグラウンド処理：どこでも実行されていません</value>
+  </data>
 </root>

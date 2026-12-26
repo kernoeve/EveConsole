@@ -229,4 +229,16 @@
   <data name="StatusWaitingForYou" xml:space="preserve">
     <value>Жду вашего согласия…</value>
   </data>
+  <data name="TurnFailed" xml:space="preserve">
+    <value>Не завершено: {0}</value>
+  </data>
+  <data name="TurnEmpty" xml:space="preserve">
+    <value>Завершено без ответа. Стоит спросить ещё раз; подробности в разделе «Настройки → Журнал ошибок».</value>
+  </data>
+  <data name="ModelNotSetUp" xml:space="preserve">
+    <value>{0} не настроен: нужен ключ или адрес сервера в разделе «Настройки → {1}».</value>
+  </data>
+  <data name="ServiceAnswered" xml:space="preserve">
+    <value>{0} ответил {1}: {2}</value>
+  </data>
 </root>

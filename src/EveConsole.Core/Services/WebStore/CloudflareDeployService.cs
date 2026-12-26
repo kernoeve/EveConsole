@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using EveConsole.Data;
+using EveConsole.Localization;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -89,7 +90,7 @@ public sealed partial class CloudflareDeployService(
 
             var accounts = await cf.AccountsAsync(token, ct);
             if (accounts.Count == 0)
-                return new TokenCheck(false, "The token is active but reaches no account. Make it from the \"Edit Cloudflare Workers\" template with D1 Edit added.", [], none);
+                return new TokenCheck(false, SalesText.DeployTokenNoAccount, [], none);
 
             var subdomains = new Dictionary<string, string>();
             foreach (var a in accounts)
@@ -98,11 +99,11 @@ public sealed partial class CloudflareDeployService(
             string text;
             if (accounts.Count == 1)
                 text = subdomains.TryGetValue(accounts[0].Id, out var sub)
-                    ? $"Token works for {accounts[0].Name}; sites go to *.{sub}.workers.dev."
-                    : $"Token works for {accounts[0].Name}, which has no workers.dev name yet; the first deploy asks you to name it.";
+                    ? string.Format(SalesText.DeployTokenWorks, accounts[0].Name, sub)
+                    : string.Format(SalesText.DeployTokenWorksNoName, accounts[0].Name);
             else
 
-                text = $"Token works for {accounts.Count} accounts; pick the one to deploy to.";
+                text = string.Format(SalesText.DeployTokenManyAccounts, accounts.Count);
             return new TokenCheck(true, text, accounts, subdomains);
         }
         catch (Exception ex) when (ex is CloudflareException or HttpRequestException or TaskCanceledException or JsonException)
@@ -127,11 +128,11 @@ public sealed partial class CloudflareDeployService(
         var token = TokenSource();
 
         if (token is null)
-            return new Outcome(false, "No Cloudflare API token is saved on this machine. Paste one and press Save token first.");
+            return new Outcome(false, SalesText.DeployNoToken);
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var store = await db.Stores.FirstOrDefaultAsync(s => s.Id == storeId, ct);
-        if (store is null) return new Outcome(false, "The store no longer exists.");
+        if (store is null) return new Outcome(false, SalesText.DeployStoreGone);
 
         var cf = Cloudflare;
         try
@@ -143,20 +144,20 @@ public sealed partial class CloudflareDeployService(
                 var accounts = await cf.AccountsAsync(token, ct);
                 if (accounts.Count != 1)
                     return new Outcome(false, accounts.Count == 0
-                        ? "The token reaches no Cloudflare account."
-                        : "The token reaches several Cloudflare accounts; pick the one to deploy to first.");
+                        ? SalesText.DeployNoAccount
+                        : SalesText.DeployManyAccounts);
                 accountId = accounts[0].Id;
             }
 
             var name = store.WebWorkerName.Length > 0 ? store.WebWorkerName : DefaultWorkerName(store.Name);
             if (!IsValidWorkerName(name))
-                return new Outcome(false, $"\"{name}\" is not a name Cloudflare accepts: lower-case letters, digits and hyphens, up to 63 of them.");
+                return new Outcome(false, string.Format(SalesText.DeployBadName, name));
 
             var hostname = "";
             if (store.WebCustomHostname.Trim().Length > 0)
             {
                 hostname = CleanHostname(store.WebCustomHostname)
-                        ?? throw new InvalidOperationException($"\"{store.WebCustomHostname}\" is not a hostname: something like store.example.com, letters, digits, hyphens and dots only.");
+                        ?? throw new InvalidOperationException(string.Format(SalesText.DeployBadHostname, store.WebCustomHostname));
             }
 
             // The free address needs the account's workers.dev name, which every Worker on the
@@ -171,24 +172,24 @@ public sealed partial class CloudflareDeployService(
                 if (accountSubdomain is null)
                 {
                     if (string.IsNullOrWhiteSpace(subdomain))
-                        return new Outcome(false, "This Cloudflare account has no workers.dev name yet, and every Worker on it shares one. Press Deploy again and give it a name.");
+                        return new Outcome(false, SalesText.DeployNeedsSubdomain);
                     var wanted = Slug(subdomain, 63, "");
                     if (!IsValidWorkerName(wanted))
-                        return new Outcome(false, $"\"{subdomain}\" is not a name workers.dev accepts: lower-case letters, digits and hyphens, up to 63 of them.");
-                    progress?.Report($"Claiming {wanted}.workers.dev for the account…");
+                        return new Outcome(false, string.Format(SalesText.DeployBadSubdomain, subdomain));
+                    progress?.Report(string.Format(SalesText.DeployClaiming, wanted));
                     try { await cf.CreateSubdomainAsync(token, accountId, wanted, ct); accountSubdomain = wanted; }
                     catch (CloudflareException ex)
                     {
-                        return new Outcome(false, $"{wanted}.workers.dev could not be claimed: {Plain(ex)} A workers.dev name is unique across all of Cloudflare, so somebody may have it already; try another.");
+                        return new Outcome(false, string.Format(SalesText.DeployClaimFailed, wanted, Plain(ex)));
                     }
                 }
             }
 
-            progress?.Report("Looking up the newest site release…");
+            progress?.Report(SalesText.DeployLookingUpRelease);
             var release  = await Releases.LatestCompatibleAsync(WebStoreProtocol.Version, progress, ct);
             var manifest = release.Manifest;
 
-            progress?.Report($"Database {name}…");
+            progress?.Report(string.Format(SalesText.DeployDatabase, name));
             var database = await cf.FindDatabaseAsync(token, accountId, name, ct)
                         ?? await cf.CreateDatabaseAsync(token, accountId, name, ct);
 
@@ -219,10 +220,10 @@ public sealed partial class CloudflareDeployService(
                 observability       = new { enabled = true },
             });
 
-            progress?.Report($"Uploading site {manifest.Version} as {name}…");
+            progress?.Report(string.Format(SalesText.DeployUploading, manifest.Version, name));
             await cf.UploadScriptAsync(token, accountId, name, metadata, release.Module, ct);
 
-            progress?.Report("Setting the site's secrets…");
+            progress?.Report(SalesText.DeploySettingSecrets);
             await PutSecretsAsync(cf, token, accountId, name, store, ct);
 
             var letGo = false;
@@ -231,23 +232,21 @@ public sealed partial class CloudflareDeployService(
                 // A domain of the owner's own: the Worker is attached to it — Cloudflare makes the
                 // DNS record and the certificate — and taken off workers.dev, so buyers and the
                 // EVE application's callback see one name.
-                progress?.Report($"Putting the site on {hostname}…");
+                progress?.Report(string.Format(SalesText.DeployPuttingOn, hostname));
                 var zone = await FindZoneForAsync(cf, token, accountId, hostname, ct);
                 if (zone is null)
                     return new Outcome(false,
-                        $"No domain on this Cloudflare account holds {hostname}. The domain must be on Cloudflare, in this account, with its DNS there: "
-                        + "add it in the dashboard first, or use the free workers.dev address.");
+                        string.Format(SalesText.DeployNoZone, hostname));
                 try { await cf.AttachDomainAsync(token, accountId, zone.Id, hostname, name, ct); }
                 catch (CloudflareException ex)
                 {
-                    return new Outcome(false, Plain(ex)
-                        + " If Cloudflare is saying the token may not do this, give the token Zone → Workers Routes: Edit and Zone → DNS: Edit for that domain, on top of the Workers permissions it has.");
+                    return new Outcome(false, string.Format(SalesText.DeployDomainRights, Plain(ex)));
                 }
                 await cf.SetWorkersDevAsync(token, accountId, name, enabled: false, ct);
             }
             else
             {
-                progress?.Report("Switching on the workers.dev address…");
+                progress?.Report(SalesText.DeploySwitchingOn);
                 await cf.SetWorkersDevAsync(token, accountId, name, enabled: true, ct);
 
                 // A domain this Worker used to be on is let go, so the name stops pointing at it.
@@ -271,22 +270,21 @@ public sealed partial class CloudflareDeployService(
 
             if (store.WebUrl.Length == 0)
                 return new Outcome(true,
-                    $"Site {manifest.Version} uploaded as {name}, but the account has no workers.dev name, so it has no address yet. "
-                    + "Name one under Workers & Pages, Account details, in the Cloudflare dashboard, then deploy again.",
+                    string.Format(SalesText.DeployNoAddress, manifest.Version, name),
                     "", manifest.Version);
 
-            progress?.Report("Waiting for the site to answer…");
+            progress?.Report(SalesText.DeployWaiting);
             var seen = await SiteVersionAsync(store.WebUrl, VerifyAttempts, ct);
             var text = seen is null
-                ? $"Site {manifest.Version} uploaded to {store.WebUrl}, but it is not answering yet; give it a minute and press Check."
+                ? string.Format(SalesText.DeploySilent, manifest.Version, store.WebUrl)
                 : Same(seen.Version, manifest.Version)
-                    ? $"Site {manifest.Version} is up at {store.WebUrl}."
-                    : $"Site uploaded to {store.WebUrl}; it still answers as {seen.Version}, so give it a minute.";
+                    ? string.Format(SalesText.DeployUp, manifest.Version, store.WebUrl)
+                    : string.Format(SalesText.DeployStillOld, store.WebUrl, seen.Version);
 
             if (store.WebEveClientId.Trim().Length == 0 || store.WebEveClientSecret.Trim().Length == 0)
-                text += $" Buyers cannot sign in yet: register an EVE application with callback {store.WebUrl}/auth/callback and enter its Client ID and Secret Key; they go to the site as soon as they are saved.";
+                text += " " + string.Format(SalesText.DeployNoSignIn, store.WebUrl);
             else if (seen?.SsoConfigured == false)
-                text += " The site does not report its EVE application keys yet; give it a minute and press Check.";
+                text += " " + SalesText.DeployKeysNotSeen;
 
             if (store.WebEnabled) sync.Nudge();
             return new Outcome(true, text, store.WebUrl, manifest.Version);
@@ -308,22 +306,22 @@ public sealed partial class CloudflareDeployService(
     {
         var token = TokenSource();
         if (token is null)
-            return new Outcome(false, "No Cloudflare API token is saved on this machine, so the keys wait here for the next deploy.");
+            return new Outcome(false, SalesText.DeployKeysWaitHere);
 
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var store = await db.Stores.FirstOrDefaultAsync(s => s.Id == storeId, ct);
-        if (store is null) return new Outcome(false, "The store no longer exists.");
+        if (store is null) return new Outcome(false, SalesText.DeployStoreGone);
         if (store.WebCloudflareAccountId.Length == 0 || store.WebWorkerName.Length == 0)
-            return new Outcome(false, "This site was not deployed from here: set the keys on it as its EVE_CLIENT_ID and EVE_CLIENT_SECRET secrets (wrangler secret put).");
+            return new Outcome(false, SalesText.DeployKeysByHand);
         if (store.WebEveClientId.Trim().Length == 0 || store.WebEveClientSecret.Trim().Length == 0)
-            return new Outcome(false, "Both the Client ID and the Secret Key are needed before they can go on the site.");
+            return new Outcome(false, SalesText.DeployKeysBothNeeded);
 
         try
         {
             var cf = Cloudflare;
             await cf.PutSecretAsync(token, store.WebCloudflareAccountId, store.WebWorkerName, "EVE_CLIENT_ID",     store.WebEveClientId.Trim(),     ct);
             await cf.PutSecretAsync(token, store.WebCloudflareAccountId, store.WebWorkerName, "EVE_CLIENT_SECRET", store.WebEveClientSecret.Trim(), ct);
-            return new Outcome(true, "EVE application keys placed on the site; buyers can sign in from now on.", store.WebUrl);
+            return new Outcome(true, SalesText.DeployKeysPlaced, store.WebUrl);
         }
         catch (Exception ex) when (ex is CloudflareException or HttpRequestException or TaskCanceledException or JsonException)
         {
@@ -351,34 +349,33 @@ public sealed partial class CloudflareDeployService(
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var store = await db.Stores.FirstOrDefaultAsync(s => s.Id == storeId, ct);
-        if (store is null) return new Outcome(false, "The store no longer exists.");
+        if (store is null) return new Outcome(false, SalesText.DeployStoreGone);
         if (store.WebUrl.Length == 0)
-            return new Outcome(false, "No site address yet. Deploy, or enter the address of a site set up by hand.");
+            return new Outcome(false, SalesText.DeployNoSite);
 
         try
         {
             var seen = await SiteVersionAsync(store.WebUrl, attempts: 1, ct);
-            if (seen is null) return new Outcome(false, $"{store.WebUrl} is not answering at /api/version.");
+            if (seen is null) return new Outcome(false, string.Format(SalesText.DeployNotAnswering, store.WebUrl));
             var (version, protocol) = (seen.Version, seen.Protocol);
 
             if (version != store.WebSiteVersion) { store.WebSiteVersion = version; await db.SaveChangesAsync(ct); }
 
-            var text = $"Site runs {version}";
+            var runs = version;
             if (protocol != 0 && protocol != WebStoreProtocol.Version)
-                text += protocol > WebStoreProtocol.Version
-                    ? $" (protocol {protocol}; this EVE Console speaks {WebStoreProtocol.Version} — update EVE Console)"
-                    : $" (protocol {protocol}; this EVE Console needs {WebStoreProtocol.Version} — update the site)";
+                runs = string.Format(protocol > WebStoreProtocol.Version ? SalesText.SiteAhead : SalesText.SiteBehind, version, protocol, WebStoreProtocol.Version);
 
             var newest = await Releases.NewestAsync(ct);
-            if (newest is null)                                   text += $". No release was found at {SiteReleases.ReleasesUrl}.";
-            else if (Same(newest.Version, version))               text += ", the newest release.";
-            else if (newest.Protocol > WebStoreProtocol.Version)  text += $". Release {newest.Version} is out but needs a newer EVE Console (protocol {newest.Protocol}).";
-            else if (Newer(newest.Version, version))              text += $". Release {newest.Version} is available — press Deploy to update.";
-            else                                                  text += $"; the newest release is {newest.Version}.";
+            string text;
+            if (newest is null)                                   text = string.Format(SalesText.SiteRunsNoRelease, runs, SiteReleases.ReleasesUrl);
+            else if (Same(newest.Version, version))               text = string.Format(SalesText.SiteRunsNewest, runs);
+            else if (newest.Protocol > WebStoreProtocol.Version)  text = string.Format(SalesText.SiteRunsNeedsApp, runs, newest.Version, newest.Protocol);
+            else if (Newer(newest.Version, version))              text = string.Format(SalesText.SiteRunsUpdate, runs, newest.Version);
+            else                                                  text = string.Format(SalesText.SiteRunsOther, runs, newest.Version);
             if (seen.SsoConfigured == false)
-                text += " Sign-in is not set up on the site: it has no EVE application keys. Enter them on this tab; a site deployed from here gets them at once.";
+                text += " " + SalesText.SiteNoKeys;
             else if (seen.SsoClientId is not null && store.WebEveClientId.Trim().Length > 0 && store.WebEveClientSecret.Trim().Length > 0 && !KeysMatch(store, seen))
-                text += " The site's EVE application keys are not the ones saved here; press Deploy or update site to send these.";
+                text += " " + SalesText.SiteOtherKeys;
             return new Outcome(true, text, store.WebUrl, version);
 
         }
@@ -399,17 +396,17 @@ public sealed partial class CloudflareDeployService(
     public async Task<Outcome> RenameSubdomainAsync(string accountId, string newName, CancellationToken ct = default)
     {
         var token = TokenSource();
-        if (token is null) return new Outcome(false, "No Cloudflare API token is saved on this machine. Paste one and press Save token first.");
-        if (accountId.Length == 0) return new Outcome(false, "Pick the Cloudflare account first.");
+        if (token is null) return new Outcome(false, SalesText.DeployNoToken);
+        if (accountId.Length == 0) return new Outcome(false, SalesText.DeployPickAccountFirst);
         var wanted = Slug(newName, 63, "");
         if (!IsValidWorkerName(wanted))
-            return new Outcome(false, $"\"{newName}\" is not a name workers.dev accepts: lower-case letters, digits and hyphens, up to 63 of them.");
+            return new Outcome(false, string.Format(SalesText.DeployBadSubdomain, newName));
 
         var cf = Cloudflare;
         try
         {
             var old = await cf.SubdomainAsync(token, accountId, ct);
-            if (old == wanted) return new Outcome(true, $"The account's workers.dev name is already {wanted}.");
+            if (old == wanted) return new Outcome(true, string.Format(SalesText.DeployNameAlready, wanted));
             await cf.CreateSubdomainAsync(token, accountId, wanted, ct);
 
             var moved = 0;
@@ -429,15 +426,15 @@ public sealed partial class CloudflareDeployService(
             }
             return new Outcome(true, moved switch
             {
-                0 => $"The account's workers.dev name is now {wanted}.",
-                1 => $"The account's workers.dev name is now {wanted}, and the store's site address followed. Update the EVE application's callback to the new address.",
-                _ => $"The account's workers.dev name is now {wanted}, and {moved} stores' site addresses followed. Update each EVE application's callback to the new address.",
+                0 => string.Format(SalesText.DeployNameNow, wanted),
+                1 => string.Format(SalesText.DeployNameNowStore, wanted),
+                _ => string.Format(SalesText.DeployNameNowStores, wanted, moved),
             });
         }
         catch (Exception ex) when (ex is CloudflareException or HttpRequestException or TaskCanceledException or JsonException)
         {
             errorLogger.Log(nameof(CloudflareDeployService), "rename subdomain", ex);
-            return new Outcome(false, Plain(ex) + " A workers.dev name is unique across all of Cloudflare, so somebody may have that one; try another.");
+            return new Outcome(false, string.Format(SalesText.DeployNameTaken, Plain(ex)));
         }
     }
 
@@ -542,8 +539,8 @@ public sealed partial class CloudflareDeployService(
 
     private static string Plain(Exception ex) => ex switch
     {
-        TaskCanceledException => "Timed out waiting for an answer.",
-        HttpRequestException  => $"Could not reach the service: {ex.Message}",
+        TaskCanceledException => SalesText.DeployTimedOut,
+        HttpRequestException  => string.Format(SalesText.DeployNoContact, ex.Message),
         _                     => ex.Message,
     };
 }

@@ -217,4 +217,16 @@
   <data name="StatusWaitingForYou" xml:space="preserve">
     <value>En attente de votre accord…</value>
   </data>
+  <data name="TurnFailed" xml:space="preserve">
+    <value>Cela n'a pas abouti : {0}</value>
+  </data>
+  <data name="TurnEmpty" xml:space="preserve">
+    <value>C'est terminé sans réponse. Mieux vaut redemander ; le détail est dans Paramètres → Journal des erreurs.</value>
+  </data>
+  <data name="ModelNotSetUp" xml:space="preserve">
+    <value>{0} n'est pas configuré : il lui faut sa clé ou l'adresse de son serveur dans Paramètres → {1}.</value>
+  </data>
+  <data name="ServiceAnswered" xml:space="preserve">
+    <value>{0} a répondu {1} : {2}</value>
+  </data>
 </root>

@@ -2954,4 +2954,13 @@ Sin sistema capital, así que sin zona</value>
   <data name="LiveDiamondLineOne" xml:space="preserve">
     <value>{0}: 1 jugador muerto, {1} EVE ({2})</value>
   </data>
+  <data name="HoursAgoShort" xml:space="preserve">
+    <value>{0:F0}h</value>
+  </data>
+  <data name="LightYears" xml:space="preserve">
+    <value>{0} AL</value>
+  </data>
+  <data name="HintStructureId" xml:space="preserve">
+    <value>p. ej., {0}</value>
+  </data>
 </root>

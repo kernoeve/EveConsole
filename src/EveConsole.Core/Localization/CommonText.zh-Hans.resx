@@ -400,4 +400,154 @@
   <data name="AlarmActionEveChat" xml:space="preserve">
     <value>EVEChat 频道</value>
   </data>
+  <data name="Cut" xml:space="preserve">
+    <value>剪切</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>复制</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>粘贴</value>
+  </data>
+  <data name="ScrollHere" xml:space="preserve">
+    <value>滚动到此处</value>
+  </data>
+  <data name="ScrollTop" xml:space="preserve">
+    <value>顶部</value>
+  </data>
+  <data name="ScrollBottom" xml:space="preserve">
+    <value>底部</value>
+  </data>
+  <data name="ScrollLeftEdge" xml:space="preserve">
+    <value>左边缘</value>
+  </data>
+  <data name="ScrollRightEdge" xml:space="preserve">
+    <value>右边缘</value>
+  </data>
+  <data name="ScrollPageUp" xml:space="preserve">
+    <value>向上翻页</value>
+  </data>
+  <data name="ScrollPageDown" xml:space="preserve">
+    <value>向下翻页</value>
+  </data>
+  <data name="ScrollPageLeft" xml:space="preserve">
+    <value>向左翻页</value>
+  </data>
+  <data name="ScrollPageRight" xml:space="preserve">
+    <value>向右翻页</value>
+  </data>
+  <data name="ScrollUp" xml:space="preserve">
+    <value>向上滚动</value>
+  </data>
+  <data name="ScrollDown" xml:space="preserve">
+    <value>向下滚动</value>
+  </data>
+  <data name="ScrollLeft" xml:space="preserve">
+    <value>向左滚动</value>
+  </data>
+  <data name="ScrollRight" xml:space="preserve">
+    <value>向右滚动</value>
+  </data>
+  <data name="HintDate" xml:space="preserve">
+    <value>年-月-日</value>
+  </data>
+  <data name="HintDateTime" xml:space="preserve">
+    <value>年-月-日 时:分</value>
+  </data>
+  <data name="CouldNotLoad" xml:space="preserve">
+    <value>无法加载</value>
+  </data>
+  <data name="CouldNotAdd" xml:space="preserve">
+    <value>无法添加</value>
+  </data>
+  <data name="CouldNotSave" xml:space="preserve">
+    <value>无法保存</value>
+  </data>
+  <data name="CouldNotDelete" xml:space="preserve">
+    <value>无法删除</value>
+  </data>
+  <data name="CouldNotPaste" xml:space="preserve">
+    <value>无法粘贴</value>
+  </data>
+  <data name="EsiNotAvailable" xml:space="preserve">
+    <value>ESI 不可用。</value>
+  </data>
+  <data name="EsiPaused" xml:space="preserve">
+    <value>ESI 目前已暂停，请稍后再试。</value>
+  </data>
+  <data name="NetNotConnected" xml:space="preserve">
+    <value>未连接。</value>
+  </data>
+  <data name="NetClosed" xml:space="preserve">
+    <value>服务器关闭了连接。</value>
+  </data>
+  <data name="NetNoAnswer" xml:space="preserve">
+    <value>服务器未及时响应。</value>
+  </data>
+  <data name="NetBadCertificate" xml:space="preserve">
+    <value>服务器的证书不受信任。</value>
+  </data>
+  <data name="NetStoppedTaking" xml:space="preserve">
+    <value>服务器停止接收数据。</value>
+  </data>
+  <data name="NetNoBackground" xml:space="preserve">
+    <value>没有任何地方在运行后台进程，因此未执行此操作。</value>
+  </data>
+  <data name="NetBackgroundSilent" xml:space="preserve">
+    <value>后台进程没有响应，此操作可能未执行。</value>
+  </data>
+  <data name="NetUnknownCommand" xml:space="preserve">
+    <value>没有程序能执行 {0}。</value>
+  </data>
+  <data name="SavedPasswordUnreadable" xml:space="preserve">
+    <value>无法打开已保存的密码，更改数据库密码后会出现这种情况。请重新输入。</value>
+  </data>
+  <data name="NoPasswordSaved" xml:space="preserve">
+    <value>未保存密码。</value>
+  </data>
+  <data name="LoginTimedOut" xml:space="preserve">
+    <value>登录超时或已取消。</value>
+  </data>
+  <data name="LoginBadAnswer" xml:space="preserve">
+    <value>登录页面返回的内容与此次登录不符。请重试。</value>
+  </data>
+  <data name="NoDatabasePassword" xml:space="preserve">
+    <value>无法保存此登录信息：数据库没有可用于加密的密码。</value>
+  </data>
+  <data name="CouldNotCheck" xml:space="preserve">
+    <value>无法检查：{0}</value>
+  </data>
+  <data name="KeyNumpad" xml:space="preserve">
+    <value>小键盘 {0}</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>空格</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>左箭头</value>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>上箭头</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>右箭头</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>下箭头</value>
+  </data>
+  <data name="KeyLeftOf" xml:space="preserve">
+    <value>左 {0}</value>
+  </data>
+  <data name="KeyRightOf" xml:space="preserve">
+    <value>右 {0}</value>
+  </data>
+  <data name="KeyMouseMiddle" xml:space="preserve">
+    <value>鼠标中键</value>
+  </data>
+  <data name="KeyMouseBack" xml:space="preserve">
+    <value>鼠标后退键</value>
+  </data>
+  <data name="KeyMouseForward" xml:space="preserve">
+    <value>鼠标前进键</value>
+  </data>
 </root>

@@ -3038,4 +3038,13 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   <data name="LiveDiamondLineOne" xml:space="preserve">
     <value>{0}: убит 1 игрок, {1} EVE ({2})</value>
   </data>
+  <data name="HoursAgoShort" xml:space="preserve">
+    <value>{0:F0} ч</value>
+  </data>
+  <data name="LightYears" xml:space="preserve">
+    <value>{0} св. г.</value>
+  </data>
+  <data name="HintStructureId" xml:space="preserve">
+    <value>напр. {0}</value>
+  </data>
 </root>

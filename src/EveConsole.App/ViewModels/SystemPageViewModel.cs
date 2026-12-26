@@ -968,7 +968,7 @@ public class SystemPageViewModel : ReactiveObject
         [
             new Axis
             {
-                Labels      = hourly.Select(h => $"{(newest - h.Hour).TotalHours:F0}h").ToArray(),
+                Labels      = hourly.Select(h => string.Format(MapText.HoursAgoShort, (newest - h.Hour).TotalHours)).ToArray(),
                 LabelsPaint = ChartPaint.FaintLabels,
                 TextSize    = 9,
                 MinStep     = Math.Max(1, hourly.Count / 6),

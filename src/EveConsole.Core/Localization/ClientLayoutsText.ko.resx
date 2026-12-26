@@ -233,6 +233,8 @@
     <value>오목</value>
   </data>
   <data name="StyleRidge" xml:space="preserve">
+    <value>돌출선</value>
+  </data>
   <data name="OutlineTitle" xml:space="preserve"><value>구성</value></data>
   <data name="StyleCard" xml:space="preserve"><value>카드</value><comment>A panel's edge: a lighter rounded box, as the Overview's sections are.</comment></data>
   <data name="OutlineCell" xml:space="preserve"><value>{0}행 {1}열</value></data>
@@ -256,8 +258,6 @@
   <data name="PaddingRight" xml:space="preserve"><value>오른쪽</value></data>
   <data name="PaddingBottom" xml:space="preserve"><value>아래</value></data>
   <data name="PaddingNote" xml:space="preserve"><value>100% 기준 픽셀이며 패널 안쪽, 또는 그리드 칸의 둘레와 칸 사이에 비워 둡니다. 돋움, 오목, 능선 테두리는 4를, 카드는 5를 더 비워 둥근 모서리에 내용이 닿지 않습니다.</value></data>
-    <value>돌출선</value>
-  </data>
   <data name="MenuDockControl" xml:space="preserve">
     <value>컨트롤 도킹</value>
   </data>
@@ -560,5 +560,14 @@
   </data>
   <data name="PageNameHint" xml:space="preserve">
     <value>비우면 사이트 이름</value>
+  </data>
+  <data name="NewBlankLayout" xml:space="preserve">
+    <value>빈 레이아웃</value>
+  </data>
+  <data name="OpenTemplatesFolder" xml:space="preserve">
+    <value>템플릿 폴더 열기</value>
+  </data>
+  <data name="TipNewLayout" xml:space="preserve">
+    <value>빈 레이아웃이나 템플릿으로 새 레이아웃을 시작합니다. 템플릿 폴더로 내보낸 레이아웃은 템플릿이 됩니다.</value>
   </data>
 </root>

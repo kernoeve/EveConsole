@@ -194,7 +194,7 @@
     <value>结束（EVE时间）：</value>
   </data>
   <data name="TimeHint" xml:space="preserve">
-    <value>yyyy-mm-dd hh:mm</value>
+    <value>年-月-日 时:分</value>
   </data>
   <data name="WatchLive" xml:space="preserve">
     <value>实时观看</value>

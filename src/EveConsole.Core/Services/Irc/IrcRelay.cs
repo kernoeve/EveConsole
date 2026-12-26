@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
+using EveConsole.Localization;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -785,10 +786,10 @@ public sealed partial class IrcService : IDisposable
 
                 if (row is { State: CommandWaiting } && waited > PickupWait
                     && await db.IrcCommands.Where(c => c.Id == id && c.State == CommandWaiting).ExecuteDeleteAsync(ct) > 0)
-                    throw new InvalidOperationException("Nothing is running the background processes, so this was not done.");
+                    throw new InvalidOperationException(CommonText.NetNoBackground);
 
                 if (row is null || waited > NoFinalAnswerAfter)
-                    throw new InvalidOperationException("The background process did not answer, so this may not have been done.");
+                    throw new InvalidOperationException(CommonText.NetBackgroundSilent);
             }
         }
         finally { _waiting.TryRemove(id, out _); }
@@ -872,7 +873,7 @@ public sealed partial class IrcService : IDisposable
     {
         // ⚠️ Read again first for anything that connects: the server's settings may have been changed by the client asking.
         if (SessionOf(command.ServerId) is null || command.Kind is "connect" or "reconnect") await LoadServersAsync(ct);
-        var session = SessionOf(command.ServerId) ?? throw new InvalidOperationException("That server is gone.");
+        var session = SessionOf(command.ServerId) ?? throw new InvalidOperationException(IrcText.ErrServerGone);
         var a = JsonSerializer.Deserialize<CommandArgs>(command.Args) ?? new CommandArgs();
 
         switch (command.Kind)
@@ -906,7 +907,7 @@ public sealed partial class IrcService : IDisposable
             case "modelist":   return JsonSerializer.Serialize(await ModeListAsync(session, a.Target, a.Mode, ct));
             case "whois":      return await WhoisAsync(session, a.Nick, ct) is { } who ? JsonSerializer.Serialize(who) : "";
             case "avatar":     await SetAvatarUrlAsync(session, a.Text, ct); break;
-            default:           throw new InvalidOperationException($"Nothing knows how to do {command.Kind}.");
+            default:           throw new InvalidOperationException(string.Format(CommonText.NetUnknownCommand, command.Kind));
         }
 
         return "";
