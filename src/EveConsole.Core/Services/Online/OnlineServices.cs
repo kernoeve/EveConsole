@@ -221,8 +221,22 @@ public class OnlineServices(
     /// an outage: the answer says what went wrong, in words fit to show.
     /// </summary>
     /// <param name="quiet">Leaves a call that got no answer out of the error log.</param>
-    internal async Task<OnlineAnswer<T>> CallAsync<T>(
-        HttpMethod method, string path, object? send = null, bool quiet = false, CancellationToken ct = default) where T : class
+    internal Task<OnlineAnswer<T>> CallAsync<T>(
+        HttpMethod method, string path, object? send = null, bool quiet = false, CancellationToken ct = default) where T : class =>
+        SendAsync<T>(method, path,
+            () => send is null ? null : new StringContent(JsonSerializer.Serialize(send, send.GetType(), Json), Encoding.UTF8, "application/json"), quiet, ct);
+
+    /// <summary>The same with a file as what is sent.</summary>
+    internal Task<OnlineAnswer<T>> UploadAsync<T>(string path, byte[] file, string type, CancellationToken ct = default) where T : class =>
+        SendAsync<T>(HttpMethod.Post, path, () =>
+        {
+            var content = new ByteArrayContent(file);
+            content.Headers.ContentType = new MediaTypeHeaderValue(type);
+            return content;
+        }, quiet: false, ct);
+
+    private async Task<OnlineAnswer<T>> SendAsync<T>(
+        HttpMethod method, string path, Func<HttpContent?> send, bool quiet, CancellationToken ct) where T : class
     {
         try
         {
@@ -230,9 +244,7 @@ public class OnlineServices(
             if (key is null) return new OnlineAnswer<T>(null, SettingsText.OnlineErrNotSignedIn, NotSignedIn);
 
             using var http    = Authorised(key);
-            using var request = new HttpRequestMessage(method, path);
-            if (send is not null)
-                request.Content = new StringContent(JsonSerializer.Serialize(send, send.GetType(), Json), Encoding.UTF8, "application/json");
+            using var request = new HttpRequestMessage(method, path) { Content = send() };
 
             using var res = await http.SendAsync(request, ct);
             var body = await res.Content.ReadAsStringAsync(ct);
@@ -250,6 +262,54 @@ public class OnlineServices(
             return new OnlineAnswer<T>(null, SettingsText.OnlineErrUnreachable);
         }
     }
+
+    /// <summary>A file only the signed-in character may see, or null when there is none to be had. Never throws for an outage.</summary>
+    internal async Task<byte[]?> DownloadAsync(string path, long most, CancellationToken ct = default)
+    {
+        try
+        {
+            var (_, key) = await ReadAsync(ct);
+            if (key is null) return null;
+            using var http = Authorised(key);
+            http.MaxResponseContentBufferSize = most;
+            using var res = await http.GetAsync(path, ct);
+            return res.IsSuccessStatusCode ? await res.Content.ReadAsByteArrayAsync(ct) : null;
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            errors.Log(nameof(OnlineServices), $"GET {path}", ex);
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Opens a live connection as the signed-in character, or null when nobody is signed in.
+    ///
+    /// <para>⚠️ The key goes in a header, as with every call, never in the address: addresses are what
+    /// gets written down on the way.</para>
+    /// </summary>
+    internal async Task<System.Net.WebSockets.WebSocket?> ConnectAsync(string path, CancellationToken ct)
+    {
+        var (_, key) = await ReadAsync(ct);
+        if (key is null) return null;
+        var address = new UriBuilder(new Uri(new Uri(Server.Address), path));
+        address.Scheme = address.Scheme == Uri.UriSchemeHttp ? Uri.UriSchemeWs : Uri.UriSchemeWss;
+        return await Connector(address.Uri, key, ct);
+    }
+
+    /// <summary>Makes the live connection. A check puts its own server here.</summary>
+    internal static Func<Uri, string, CancellationToken, Task<System.Net.WebSockets.WebSocket>> Connector { get; set; } = async (address, key, ct) =>
+    {
+        var socket = new System.Net.WebSockets.ClientWebSocket();
+        try
+        {
+            socket.Options.SetRequestHeader("Authorization", "Bearer " + key);
+            socket.Options.SetRequestHeader("User-Agent", "EveConsole/1.0 (EVE Online companion app)");
+            await socket.ConnectAsync(address, ct);
+            return socket;
+        }
+        catch { socket.Dispose(); throw; }
+    };
 
     /// <summary>
     /// Forgets a key the service refused.
@@ -369,6 +429,20 @@ public class OnlineServices(
             "bad_tags"        => CommunityText.ErrTags,
             "outside_picture" => CommunityText.ErrOutsidePicture,
             "not_a_fit"       => CommunityText.ErrNotAFit,
+            "chat_off"        => EveChatText.ErrOff,
+            "directs_off"     => EveChatText.ErrDirectsOff,
+            "blocked"         => EveChatText.ErrBlocked,
+            "you_blocked"     => EveChatText.ErrYouBlocked,
+            "muted"           => EveChatText.ErrMuted,
+            "read_only"       => EveChatText.ErrReadOnly,
+            "not_moderator"   => EveChatText.ErrNotModerator,
+            "bad_image"       => EveChatText.ErrBadImage,
+            "not_an_image"    => EveChatText.ErrNotAnImage,
+            "too_fast"        => EveChatText.ErrTooFast,
+            "slow_mode"       => EveChatText.ErrSlowMode,
+            "bad_reaction"    => EveChatText.ErrBadReaction,
+            "too_many_reactions" => EveChatText.ErrTooManyReactions,
+            "own_content"     => EveChatText.ErrOwnContent,
             "image_too_large" => SettingsText.OnlineErrTooLarge,
             "eve_unavailable" => SettingsText.OnlineErrEveUnavailable,
             _ => message is { Length: > 0 } ? message : string.Format(SettingsText.OnlineErrStatus, (int)status),

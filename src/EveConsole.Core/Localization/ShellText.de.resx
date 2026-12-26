@@ -811,4 +811,7 @@ Starte einen Client {1}, der sie ausführen darf, oder schalte dies ab: Entferne
   <data name="SdeUpdating" xml:space="preserve">
     <value>wird aktualisiert…</value>
   </data>
+  <data name="NavEveChat" xml:space="preserve">
+    <value>EVEChat</value>
+  </data>
 </root>

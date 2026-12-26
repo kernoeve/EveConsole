@@ -2176,4 +2176,13 @@
   <data name="IntelSaidOnRouteOther" xml:space="preserve">
     <value>{0} sauts plus loin sur l&apos;itinéraire de {1}</value>
   </data>
+  <data name="EveChatChannel" xml:space="preserve">
+    <value>Canal où publier</value>
+  </data>
+  <data name="EveChatNone" xml:space="preserve">
+    <value>Aucun canal pour l’instant. Connectez-vous à un serveur avec chat dans Paramètres, Services en ligne.</value>
+  </data>
+  <data name="EveChatNote" xml:space="preserve">
+    <value>Publié au nom de votre personnage, visible par tous dans ce canal.</value>
+  </data>
 </root>

@@ -172,6 +172,7 @@ public static class ServiceRegistration
         services.AddSingleton<SubjectNames>();
         services.AddSingleton<SharedFits>();
         services.AddSingleton<OnlinePresence>();
+        services.AddSingleton<EveChatService>();
         services.AddSingleton<DiscordService>();
         services.AddSingleton<IndustryOpportunitiesService>();
         // Indy Parks Compare and the System Index tool, on screen and in scheduled posts.
@@ -490,6 +491,7 @@ public static class ServiceRegistration
         services.AddSingleton<EveConsole.Services.Messages.IDmSource, EveConsole.Services.Messages.MumbleDmSource>();
         services.AddSingleton<EveConsole.Services.Irc.IrcService>();
         services.AddSingleton<EveConsole.Services.Messages.IDmSource, EveConsole.Services.Messages.IrcDmSource>();
+        services.AddSingleton<EveConsole.Services.Messages.IDmSource, EveConsole.Services.Messages.EveChatDmSource>();
         services.AddSingleton<EveConsole.Services.Messages.DirectMessagesService>();
         services.AddSingleton<ClientSignals>();
         services.AddSingleton<AlarmActionRunner>();

@@ -1,5 +1,6 @@
 using Avalonia.Media.Imaging;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -36,6 +37,7 @@ public sealed class ChatPictureVm : ReactiveObject
 
     private enum PictureState { Waiting, Asking, Loading, Shown, Failed }
 
+    private readonly Func<Task<byte[]?>> _fetch;
     private PictureState _state;
     private Bitmap? _picture;
     private bool _started;
@@ -43,11 +45,36 @@ public sealed class ChatPictureVm : ReactiveObject
     public ChatPictureVm(string url)
     {
         Url = url;
+        _fetch = () => ChatPictures.FetchAsync(url, CancellationToken.None);
         Host = Uri.TryCreate(url, UriKind.Absolute, out var uri) ? uri.Host : url;
         bool chosen;
         lock (Gate) chosen = Chosen.Contains(url);
         _state = chosen || ChatPictures.OwnHost(url) is not null ? PictureState.Waiting : PictureState.Asking;
     }
+
+    /// <summary>
+    /// A picture kept by the server a message is on, which hands it only to a signed-in reader. ⚠️ It has no
+    /// address to open: its name here only tells it from the others.
+    /// </summary>
+    public ChatPictureVm(EveChatSession on, ChatImage picture, long? reported = null)
+    {
+        Url       = $"evechat:{on.Id}:{picture.Id}";
+        Host      = on.Server.Name;
+        IsPrivate = true;
+        _fetch    = () => on.PictureAsync(picture, reported);
+        _state    = PictureState.Waiting;
+    }
+
+    /// <summary>The pictures in an EVEChat message.</summary>
+    public static IReadOnlyList<ChatPictureVm> Of(EveChatSaid said) => [.. said.Message.Images.Select(i => new ChatPictureVm(said.Session, i))];
+
+    /// <summary>It is shown in the app, not opened in a browser.</summary>
+    public bool IsPrivate { get; }
+
+    /// <summary>The picture as it was sent, at its full size.</summary>
+    public Task<byte[]?> WholeAsync() => _fetch();
+
+    public string OpenTip => IsPrivate ? Localization.EveChatText.PictureTip : Localization.GroupChatText.OpenPictureTip;
 
     /// <summary>The pictures among a message's links, each once.</summary>
     public static IReadOnlyList<ChatPictureVm> Of(IEnumerable<string> links) =>
@@ -104,7 +131,7 @@ public sealed class ChatPictureVm : ReactiveObject
         Task<Bitmap?> loading;
         lock (Gate)
         {
-            if (!Loading.TryGetValue(Url, out loading!)) Loading[Url] = loading = Task.Run(() => FetchAsync(Url));
+            if (!Loading.TryGetValue(Url, out loading!)) Loading[Url] = loading = Task.Run(() => FetchAsync(Url, _fetch));
         }
         var picture = await loading;
         lock (Gate) Loading.Remove(Url);
@@ -115,9 +142,9 @@ public sealed class ChatPictureVm : ReactiveObject
         });
     }
 
-    private static async Task<Bitmap?> FetchAsync(string url)
+    private static async Task<Bitmap?> FetchAsync(string url, Func<Task<byte[]?>> fetch)
     {
-        var bytes = await ChatPictures.FetchAsync(url, CancellationToken.None);
+        var bytes = await fetch();
         if (bytes is null) return null;
         try
         {

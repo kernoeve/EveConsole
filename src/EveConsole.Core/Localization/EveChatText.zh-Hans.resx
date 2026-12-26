@@ -1,0 +1,340 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ErrOff" xml:space="preserve">
+    <value>此服务器已关闭聊天。</value>
+  </data>
+  <data name="ErrDirectsOff" xml:space="preserve">
+    <value>此服务器已关闭私信。</value>
+  </data>
+  <data name="ErrBlocked" xml:space="preserve">
+    <value>无法在此向对方发送消息。</value>
+  </data>
+  <data name="ErrYouBlocked" xml:space="preserve">
+    <value>你已屏蔽对方。要发送消息，请先取消屏蔽。</value>
+  </data>
+  <data name="ErrMuted" xml:space="preserve">
+    <value>你目前被禁止在此发言。</value>
+  </data>
+  <data name="ErrReadOnly" xml:space="preserve">
+    <value>你可以阅读此频道，但不能发言。</value>
+  </data>
+  <data name="ErrNotModerator" xml:space="preserve">
+    <value>只有此频道的管理员可以这样做。</value>
+  </data>
+  <data name="ErrBadImage" xml:space="preserve">
+    <value>此消息中的图片已不存在，请重新添加。</value>
+  </data>
+  <data name="ErrNotAnImage" xml:space="preserve">
+    <value>此处只能发送 PNG 和 JPEG 图片。</value>
+  </data>
+  <data name="ErrTooFast" xml:space="preserve">
+    <value>一次发送的消息太多。请等一分钟再试。</value>
+  </data>
+  <data name="ErrSlowMode" xml:space="preserve">
+    <value>此频道处于慢速模式。请稍等再发下一条。</value>
+  </data>
+  <data name="ErrBadReaction" xml:space="preserve">
+    <value>此处不能用它作为回应。</value>
+  </data>
+  <data name="ErrTooManyReactions" xml:space="preserve">
+    <value>此消息的不同回应数量已达上限。</value>
+  </data>
+  <data name="ErrOwnContent" xml:space="preserve">
+    <value>你不能举报或屏蔽自己。</value>
+  </data>
+  <data name="NoServer" xml:space="preserve">
+    <value>EVE Console 尚未登录该服务器。</value>
+  </data>
+  <data name="Picture" xml:space="preserve">
+    <value>图片</value>
+  </data>
+  <data name="StateLive" xml:space="preserve">
+    <value>已连接</value>
+  </data>
+  <data name="StateConnecting" xml:space="preserve">
+    <value>正在连接…</value>
+  </data>
+  <data name="StateOff" xml:space="preserve">
+    <value>聊天已关闭</value>
+  </data>
+  <data name="StateRefused" xml:space="preserve">
+    <value>已登出。请在“设置”的“在线服务”中重新登录。</value>
+  </data>
+  <data name="ChatOffAdmin" xml:space="preserve">
+    <value>此服务器已关闭聊天。只有管理员能看到此信息。请在“管理聊天”中开启。</value>
+  </data>
+  <data name="MessageHint" xml:space="preserve">
+    <value>发送消息到 #{0}</value>
+  </data>
+  <data name="KeptFor" xml:space="preserve">
+    <value>消息保留 {0:N0} 天。</value>
+  </data>
+  <data name="KeptForever" xml:space="preserve">
+    <value>消息永久保留。</value>
+  </data>
+  <data name="ThreadsOnly" xml:space="preserve">
+    <value>此处只有部分人可以发起消息。你可以在话题中回复。</value>
+  </data>
+  <data name="SlowModeNote" xml:space="preserve">
+    <value>慢速模式：每 {0:N0} 秒一条消息。</value>
+  </data>
+  <data name="Edited" xml:space="preserve">
+    <value>（已编辑）</value>
+  </data>
+  <data name="OneReply" xml:space="preserve">
+    <value>1 条回复</value>
+  </data>
+  <data name="Replies" xml:space="preserve">
+    <value>{0:N0} 条回复</value>
+  </data>
+  <data name="NewReplies" xml:space="preserve">
+    <value>{0:N0} 条新回复</value>
+  </data>
+  <data name="InThread" xml:space="preserve">
+    <value>话题：{0}</value>
+  </data>
+  <data name="Thread" xml:space="preserve">
+    <value>话题</value>
+  </data>
+  <data name="CloseThread" xml:space="preserve">
+    <value>关闭话题</value>
+  </data>
+  <data name="ThreadHint" xml:space="preserve">
+    <value>在此话题中回复</value>
+  </data>
+  <data name="AlsoInChannel" xml:space="preserve">
+    <value>同时显示在 #{0}</value>
+  </data>
+  <data name="MenuThread" xml:space="preserve">
+    <value>在话题中回复</value>
+  </data>
+  <data name="MoreTip" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="MenuCopy" xml:space="preserve">
+    <value>复制文本</value>
+  </data>
+  <data name="MenuReport" xml:space="preserve">
+    <value>举报…</value>
+  </data>
+  <data name="MenuBlock" xml:space="preserve">
+    <value>屏蔽 {0}</value>
+  </data>
+  <data name="MenuUnblock" xml:space="preserve">
+    <value>取消屏蔽 {0}</value>
+  </data>
+  <data name="MenuMute" xml:space="preserve">
+    <value>禁止 {0} 发言…</value>
+  </data>
+  <data name="ConfirmBlock" xml:space="preserve">
+    <value>要屏蔽 {0} 吗？对方将无法在此服务器上给你发私信，但其在频道中的发言仍会显示。</value>
+  </data>
+  <data name="ConfirmTakeDown" xml:space="preserve">
+    <value>要移除 {0} 的这条消息吗？所有人都会看到它被管理员移除。</value>
+  </data>
+  <data name="Reported" xml:space="preserve">
+    <value>已举报。此服务器的管理员会查看。</value>
+  </data>
+  <data name="ReportDirectNote" xml:space="preserve">
+    <value>此服务器的管理员只会看到这条消息及其前五条，看不到你们对话的其他内容。</value>
+  </data>
+  <data name="ReportChannelNote" xml:space="preserve">
+    <value>此服务器的管理员会看到这条消息及其前五条。</value>
+  </data>
+  <data name="YourThreads" xml:space="preserve">
+    <value>你的话题</value>
+  </data>
+  <data name="NoThreads" xml:space="preserve">
+    <value>你发起、回复或被提及的话题会显示在这里。</value>
+  </data>
+  <data name="FormatTip" xml:space="preserve">
+    <value>**粗体**   *斜体*   ~~删除线~~   `代码`
+单独一行的 ``` 表示代码块的开始和结束。
+行首用 &gt; 表示引用，用 - 表示列表。
+输入 @ 和名字可提醒某人。</value>
+  </data>
+  <data name="PictureTip" xml:space="preserve">
+    <value>查看原图</value>
+  </data>
+  <data name="SavePicture" xml:space="preserve">
+    <value>另存为…</value>
+  </data>
+  <data name="Manage" xml:space="preserve">
+    <value>管理聊天…</value>
+  </data>
+  <data name="ManageOn" xml:space="preserve">
+    <value>{0} 的聊天</value>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="TabChannels" xml:space="preserve">
+    <value>频道</value>
+  </data>
+  <data name="TabReports" xml:space="preserve">
+    <value>举报</value>
+  </data>
+  <data name="TabMuted" xml:space="preserve">
+    <value>禁止发言</value>
+  </data>
+  <data name="LabelEnabled" xml:space="preserve">
+    <value>开启聊天</value>
+  </data>
+  <data name="LabelDirects" xml:space="preserve">
+    <value>允许互发私信</value>
+  </data>
+  <data name="DirectsNote" xml:space="preserve">
+    <value>除被举报的消息及其前五条外，应用不会向管理员显示私信。对服务器运营者而言，私信未加密。</value>
+  </data>
+  <data name="LabelShowOnline" xml:space="preserve">
+    <value>显示谁在线</value>
+  </data>
+  <data name="ShowOnlineNote" xml:space="preserve">
+    <value>所有已登录的人都能看到谁打开了 EVE Console。</value>
+  </data>
+  <data name="LabelKeep" xml:space="preserve">
+    <value>消息和图片保留时间</value>
+  </data>
+  <data name="KeepNote" xml:space="preserve">
+    <value>更早的内容会被删除且无法恢复。</value>
+  </data>
+  <data name="KeepDays" xml:space="preserve">
+    <value>{0:N0} 天</value>
+  </data>
+  <data name="KeepOneYear" xml:space="preserve">
+    <value>1 年</value>
+  </data>
+  <data name="KeepTwoYears" xml:space="preserve">
+    <value>2 年</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>永久</value>
+  </data>
+  <data name="ConfirmKeep" xml:space="preserve">
+    <value>消息保留 {0} 吗？更早的内容会全部删除且无法恢复。</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>已保存。</value>
+  </data>
+  <data name="NewChannel" xml:space="preserve">
+    <value>新建频道</value>
+  </data>
+  <data name="LabelName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="LabelTopic" xml:space="preserve">
+    <value>主题</value>
+  </data>
+  <data name="LabelRead" xml:space="preserve">
+    <value>谁可以阅读</value>
+  </data>
+  <data name="LabelPost" xml:space="preserve">
+    <value>谁可以发言</value>
+  </data>
+  <data name="LabelModerate" xml:space="preserve">
+    <value>还有谁管理</value>
+  </data>
+  <data name="ModerateNote" xml:space="preserve">
+    <value>频道管理员可以移除消息并禁止某人发言。服务器管理员始终可以。</value>
+  </data>
+  <data name="WhoEveryone" xml:space="preserve">
+    <value>所有已登录的人</value>
+  </data>
+  <data name="WhoGroups" xml:space="preserve">
+    <value>以下群组：</value>
+  </data>
+  <data name="WhoAdmins" xml:space="preserve">
+    <value>仅管理员</value>
+  </data>
+  <data name="LabelOpenThreads" xml:space="preserve">
+    <value>能阅读的人都可以在话题中回复</value>
+  </data>
+  <data name="LabelSlow" xml:space="preserve">
+    <value>慢速模式</value>
+  </data>
+  <data name="SlowOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="SlowSeconds" xml:space="preserve">
+    <value>消息间隔 {0:N0} 秒</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>上移</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>下移</value>
+  </data>
+  <data name="DeleteChannel" xml:space="preserve">
+    <value>删除频道</value>
+  </data>
+  <data name="ConfirmDeleteChannel" xml:space="preserve">
+    <value>要删除 #{0} 及其中的所有内容吗？此操作无法撤销。</value>
+  </data>
+  <data name="NoReports" xml:space="preserve">
+    <value>没有等待处理的举报。</value>
+  </data>
+  <data name="ReportInDirect" xml:space="preserve">
+    <value>私信</value>
+  </data>
+  <data name="ReportedBy" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="ReportBefore" xml:space="preserve">
+    <value>在此之前</value>
+  </data>
+  <data name="ReportEarlier" xml:space="preserve">
+    <value>编辑之前</value>
+  </data>
+  <data name="ReportGone" xml:space="preserve">
+    <value>该消息已被移除。</value>
+  </data>
+  <data name="TakeDown" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="LeaveUp" xml:space="preserve">
+    <value>保留</value>
+  </data>
+  <data name="NoMutes" xml:space="preserve">
+    <value>没有人被禁止发言。</value>
+  </data>
+  <data name="MutedUntil" xml:space="preserve">
+    <value>直到 {0}</value>
+  </data>
+  <data name="MutedForever" xml:space="preserve">
+    <value>直到解除</value>
+  </data>
+  <data name="Everywhere" xml:space="preserve">
+    <value>所有频道</value>
+  </data>
+  <data name="Lift" xml:space="preserve">
+    <value>恢复发言</value>
+  </data>
+  <data name="MuteTitle" xml:space="preserve">
+    <value>禁止 {0} 发言</value>
+  </data>
+  <data name="MuteFor" xml:space="preserve">
+    <value>多长时间</value>
+  </data>
+  <data name="MuteWhere" xml:space="preserve">
+    <value>范围</value>
+  </data>
+  <data name="MuteHour" xml:space="preserve">
+    <value>1 小时</value>
+  </data>
+  <data name="MuteDay" xml:space="preserve">
+    <value>1 天</value>
+  </data>
+  <data name="MuteWeek" xml:space="preserve">
+    <value>1 周</value>
+  </data>
+  <data name="MuteReason" xml:space="preserve">
+    <value>原因（不会告知对方）</value>
+  </data>
+  <data name="MuteDo" xml:space="preserve">
+    <value>禁止</value>
+  </data>
+</root>

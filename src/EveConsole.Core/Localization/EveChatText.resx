@@ -1,0 +1,386 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ErrOff" xml:space="preserve">
+    <value>Chat is off on this server.</value>
+    <comment>The server refused: its admins have chat turned off.</comment>
+  </data>
+  <data name="ErrDirectsOff" xml:space="preserve">
+    <value>Direct messages are off on this server.</value>
+  </data>
+  <data name="ErrBlocked" xml:space="preserve">
+    <value>They cannot be sent a message here.</value>
+    <comment>The other person has blocked this one, or takes no messages. It is not said which.</comment>
+  </data>
+  <data name="ErrYouBlocked" xml:space="preserve">
+    <value>You have blocked them. Unblock them to write to them.</value>
+  </data>
+  <data name="ErrMuted" xml:space="preserve">
+    <value>You have been stopped from posting here for now.</value>
+  </data>
+  <data name="ErrReadOnly" xml:space="preserve">
+    <value>You can read this channel but not write in it.</value>
+  </data>
+  <data name="ErrNotModerator" xml:space="preserve">
+    <value>Only a moderator of this channel can do that.</value>
+  </data>
+  <data name="ErrBadImage" xml:space="preserve">
+    <value>A picture in this message is no longer there. Add it again.</value>
+    <comment>A picture in the message is not on the server any more.</comment>
+  </data>
+  <data name="ErrNotAnImage" xml:space="preserve">
+    <value>Only PNG and JPEG pictures can be sent here.</value>
+  </data>
+  <data name="ErrTooFast" xml:space="preserve">
+    <value>That is a lot of messages at once. Wait a minute and try again.</value>
+  </data>
+  <data name="ErrSlowMode" xml:space="preserve">
+    <value>This channel is in slow mode. Wait a little before the next message.</value>
+  </data>
+  <data name="ErrBadReaction" xml:space="preserve">
+    <value>That cannot be used as a reaction here.</value>
+  </data>
+  <data name="ErrTooManyReactions" xml:space="preserve">
+    <value>This message has as many different reactions as it can hold.</value>
+  </data>
+  <data name="ErrOwnContent" xml:space="preserve">
+    <value>You cannot report or block yourself.</value>
+  </data>
+  <data name="NoServer" xml:space="preserve">
+    <value>EVE Console is not signed in to that server.</value>
+    <comment>An alarm was to post to a channel, and the app is not signed in to that server.</comment>
+  </data>
+  <data name="Picture" xml:space="preserve">
+    <value>Picture</value>
+    <comment>Stands for a message that is only a picture, in a list or a notification.</comment>
+  </data>
+  <data name="StateLive" xml:space="preserve">
+    <value>Connected</value>
+  </data>
+  <data name="StateConnecting" xml:space="preserve">
+    <value>Connecting…</value>
+  </data>
+  <data name="StateOff" xml:space="preserve">
+    <value>Chat is off</value>
+  </data>
+  <data name="StateRefused" xml:space="preserve">
+    <value>Signed out. Sign in again under Settings, Online Services.</value>
+  </data>
+  <data name="ChatOffAdmin" xml:space="preserve">
+    <value>Chat is off on this server. Only its admins see this. Turn it on under Manage chat.</value>
+    <comment>Shown to the admin of a server where chat is off.</comment>
+  </data>
+  <data name="MessageHint" xml:space="preserve">
+    <value>Message #{0}</value>
+    <comment>In the empty message box. {0} is the channel name.</comment>
+  </data>
+  <data name="KeptFor" xml:space="preserve">
+    <value>Messages are kept for {0:N0} days.</value>
+    <comment>{0} is a number of days.</comment>
+  </data>
+  <data name="KeptForever" xml:space="preserve">
+    <value>Messages are kept for good.</value>
+  </data>
+  <data name="ThreadsOnly" xml:space="preserve">
+    <value>Only some people can start a message here. You can answer in threads.</value>
+    <comment>In a channel where this person may answer in threads but not start a message.</comment>
+  </data>
+  <data name="SlowModeNote" xml:space="preserve">
+    <value>Slow mode: one message every {0:N0} seconds.</value>
+    <comment>{0} is a number of seconds.</comment>
+  </data>
+  <data name="Edited" xml:space="preserve">
+    <value>(edited)</value>
+    <comment>After the time of a message that was changed.</comment>
+  </data>
+  <data name="OneReply" xml:space="preserve">
+    <value>1 reply</value>
+  </data>
+  <data name="Replies" xml:space="preserve">
+    <value>{0:N0} replies</value>
+    <comment>{0} is two or more.</comment>
+  </data>
+  <data name="NewReplies" xml:space="preserve">
+    <value>{0:N0} new</value>
+    <comment>How many of a thread’s replies are unread.</comment>
+  </data>
+  <data name="InThread" xml:space="preserve">
+    <value>In a thread: {0}</value>
+    <comment>Over a thread’s reply that is shown in the channel too. {0} is the start of the message the thread is under.</comment>
+  </data>
+  <data name="Thread" xml:space="preserve">
+    <value>Thread</value>
+    <comment>Title of the panel with one thread.</comment>
+  </data>
+  <data name="CloseThread" xml:space="preserve">
+    <value>Close the thread</value>
+  </data>
+  <data name="ThreadHint" xml:space="preserve">
+    <value>Answer in this thread</value>
+    <comment>In the empty message box of a thread.</comment>
+  </data>
+  <data name="AlsoInChannel" xml:space="preserve">
+    <value>Also show it in #{0}</value>
+    <comment>{0} is the channel name.</comment>
+  </data>
+  <data name="MenuThread" xml:space="preserve">
+    <value>Answer in a thread</value>
+  </data>
+  <data name="MoreTip" xml:space="preserve">
+    <value>More</value>
+  </data>
+  <data name="MenuCopy" xml:space="preserve">
+    <value>Copy text</value>
+  </data>
+  <data name="MenuReport" xml:space="preserve">
+    <value>Report…</value>
+  </data>
+  <data name="MenuBlock" xml:space="preserve">
+    <value>Block {0}</value>
+    <comment>{0} is a character name.</comment>
+  </data>
+  <data name="MenuUnblock" xml:space="preserve">
+    <value>Unblock {0}</value>
+    <comment>{0} is a character name.</comment>
+  </data>
+  <data name="MenuMute" xml:space="preserve">
+    <value>Stop {0} from posting…</value>
+    <comment>{0} is a character name.</comment>
+  </data>
+  <data name="ConfirmBlock" xml:space="preserve">
+    <value>Block {0}? They can no longer send you direct messages on this server. What they write in channels still shows.</value>
+    <comment>{0} is a character name.</comment>
+  </data>
+  <data name="ConfirmTakeDown" xml:space="preserve">
+    <value>Take down this message from {0}? Everyone sees that a moderator removed it.</value>
+    <comment>A moderator takes down another person’s message. {0} is a character name.</comment>
+  </data>
+  <data name="Reported" xml:space="preserve">
+    <value>Reported. The admins of this server will look at it.</value>
+  </data>
+  <data name="ReportDirectNote" xml:space="preserve">
+    <value>The admins of this server will see this message and the five before it, and nothing else of your conversation.</value>
+    <comment>In the report window, for a direct message.</comment>
+  </data>
+  <data name="ReportChannelNote" xml:space="preserve">
+    <value>The admins of this server will see this message and the five before it.</value>
+    <comment>In the report window, for a message in a channel.</comment>
+  </data>
+  <data name="YourThreads" xml:space="preserve">
+    <value>Your threads</value>
+  </data>
+  <data name="NoThreads" xml:space="preserve">
+    <value>Threads you start, answer or are named in show here.</value>
+    <comment>Where the list of threads is empty.</comment>
+  </data>
+  <data name="FormatTip" xml:space="preserve">
+    <value>**bold**   *italic*   ~~struck out~~   `code`
+``` on a line of its own begins and ends a block of code.
+Begin a line with &gt; for a quote or - for a list.
+Type @ and a name to call for somebody’s attention.</value>
+    <comment>How to format a message. The signs stay as they are.</comment>
+  </data>
+  <data name="PictureTip" xml:space="preserve">
+    <value>Show it full size</value>
+  </data>
+  <data name="SavePicture" xml:space="preserve">
+    <value>Save as…</value>
+  </data>
+  <data name="Manage" xml:space="preserve">
+    <value>Manage chat…</value>
+    <comment>Button, for an admin.</comment>
+  </data>
+  <data name="ManageOn" xml:space="preserve">
+    <value>Chat on {0}</value>
+    <comment>{0} is the server’s name.</comment>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="TabChannels" xml:space="preserve">
+    <value>Channels</value>
+  </data>
+  <data name="TabReports" xml:space="preserve">
+    <value>Reports</value>
+  </data>
+  <data name="TabMuted" xml:space="preserve">
+    <value>Stopped from posting</value>
+    <comment>Tab with the people who are stopped from posting.</comment>
+  </data>
+  <data name="LabelEnabled" xml:space="preserve">
+    <value>Chat is on</value>
+  </data>
+  <data name="LabelDirects" xml:space="preserve">
+    <value>People can send each other direct messages</value>
+  </data>
+  <data name="DirectsNote" xml:space="preserve">
+    <value>The app shows admins no direct messages, except one that is reported and the five before it. They are not encrypted from whoever runs the server.</value>
+  </data>
+  <data name="LabelShowOnline" xml:space="preserve">
+    <value>Show who is online</value>
+  </data>
+  <data name="ShowOnlineNote" xml:space="preserve">
+    <value>Everyone signed in can then see when somebody has EVE Console open.</value>
+  </data>
+  <data name="LabelKeep" xml:space="preserve">
+    <value>Keep messages and pictures for</value>
+  </data>
+  <data name="KeepNote" xml:space="preserve">
+    <value>Older ones are deleted and cannot be brought back.</value>
+  </data>
+  <data name="KeepDays" xml:space="preserve">
+    <value>{0:N0} days</value>
+    <comment>{0} is a number of days.</comment>
+  </data>
+  <data name="KeepOneYear" xml:space="preserve">
+    <value>1 year</value>
+  </data>
+  <data name="KeepTwoYears" xml:space="preserve">
+    <value>2 years</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>For good</value>
+  </data>
+  <data name="ConfirmKeep" xml:space="preserve">
+    <value>Keep messages for {0}? Everything older is deleted and cannot be brought back.</value>
+    <comment>{0} is a length of time, such as "30 days".</comment>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Saved.</value>
+  </data>
+  <data name="NewChannel" xml:space="preserve">
+    <value>New channel</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="LabelName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="LabelTopic" xml:space="preserve">
+    <value>Topic</value>
+  </data>
+  <data name="LabelRead" xml:space="preserve">
+    <value>Who can read it</value>
+  </data>
+  <data name="LabelPost" xml:space="preserve">
+    <value>Who can write in it</value>
+  </data>
+  <data name="LabelModerate" xml:space="preserve">
+    <value>Who else moderates it</value>
+  </data>
+  <data name="ModerateNote" xml:space="preserve">
+    <value>Moderators can take down messages and stop somebody from posting. Admins always can.</value>
+  </data>
+  <data name="WhoEveryone" xml:space="preserve">
+    <value>Everyone who is signed in</value>
+  </data>
+  <data name="WhoGroups" xml:space="preserve">
+    <value>These groups:</value>
+  </data>
+  <data name="WhoAdmins" xml:space="preserve">
+    <value>Admins only</value>
+  </data>
+  <data name="LabelOpenThreads" xml:space="preserve">
+    <value>Everyone who can read it can answer in threads</value>
+  </data>
+  <data name="LabelSlow" xml:space="preserve">
+    <value>Slow mode</value>
+    <comment>Least time between two messages of one person.</comment>
+  </data>
+  <data name="SlowOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="SlowSeconds" xml:space="preserve">
+    <value>{0:N0} seconds between messages</value>
+    <comment>{0} is a number of seconds.</comment>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="DeleteChannel" xml:space="preserve">
+    <value>Delete channel</value>
+  </data>
+  <data name="ConfirmDeleteChannel" xml:space="preserve">
+    <value>Delete #{0} and everything said in it? This cannot be undone.</value>
+    <comment>{0} is the channel name.</comment>
+  </data>
+  <data name="NoReports" xml:space="preserve">
+    <value>Nothing is waiting for a decision.</value>
+  </data>
+  <data name="ReportInDirect" xml:space="preserve">
+    <value>A direct message</value>
+    <comment>Where a reported message was said.</comment>
+  </data>
+  <data name="ReportedBy" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>{0} is a character name and {1} the reason, such as Spam.</comment>
+  </data>
+  <data name="ReportBefore" xml:space="preserve">
+    <value>Before it</value>
+    <comment>Over the messages before a reported one.</comment>
+  </data>
+  <data name="ReportEarlier" xml:space="preserve">
+    <value>Before it was edited</value>
+    <comment>Over what a message said before it was edited.</comment>
+  </data>
+  <data name="ReportGone" xml:space="preserve">
+    <value>It has already been taken down.</value>
+  </data>
+  <data name="TakeDown" xml:space="preserve">
+    <value>Take it down</value>
+    <comment>Button, for a reported message.</comment>
+  </data>
+  <data name="LeaveUp" xml:space="preserve">
+    <value>Leave it up</value>
+    <comment>Button, for a reported message.</comment>
+  </data>
+  <data name="NoMutes" xml:space="preserve">
+    <value>Nobody is stopped from posting.</value>
+  </data>
+  <data name="MutedUntil" xml:space="preserve">
+    <value>Until {0}</value>
+    <comment>{0} is a date and time.</comment>
+  </data>
+  <data name="MutedForever" xml:space="preserve">
+    <value>Until it is lifted</value>
+  </data>
+  <data name="Everywhere" xml:space="preserve">
+    <value>Everywhere</value>
+    <comment>In every channel of the server.</comment>
+  </data>
+  <data name="Lift" xml:space="preserve">
+    <value>Let them post again</value>
+    <comment>Button: lets somebody post again.</comment>
+  </data>
+  <data name="MuteTitle" xml:space="preserve">
+    <value>Stop {0} from posting</value>
+    <comment>{0} is a character name.</comment>
+  </data>
+  <data name="MuteFor" xml:space="preserve">
+    <value>For how long</value>
+  </data>
+  <data name="MuteWhere" xml:space="preserve">
+    <value>Where</value>
+  </data>
+  <data name="MuteHour" xml:space="preserve">
+    <value>1 hour</value>
+  </data>
+  <data name="MuteDay" xml:space="preserve">
+    <value>1 day</value>
+  </data>
+  <data name="MuteWeek" xml:space="preserve">
+    <value>1 week</value>
+  </data>
+  <data name="MuteReason" xml:space="preserve">
+    <value>Why (they are not told)</value>
+  </data>
+  <data name="MuteDo" xml:space="preserve">
+    <value>Stop them</value>
+    <comment>Button.</comment>
+  </data>
+</root>

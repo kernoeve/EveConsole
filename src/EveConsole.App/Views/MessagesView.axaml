@@ -141,6 +141,7 @@
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <TextBlock Text="{Binding Sender}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}" />
                   <TextBlock Text="{Binding When}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+                  <TextBlock Text="{Binding EditedText}" IsVisible="{Binding IsEdited}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
                   <Button Classes="linebtn" IsVisible="{Binding CanReply}" Click="OnReply" ToolTip.Tip="{x:Static loc:JabberText.ReplyTip}">
                         <Viewbox Width="13" Height="13"><Path Data="M8 4 L3 9 L8 14 M3 9 H12 A5 5 0 0 1 17 14 V17" Stroke="{DynamicResource TextMutedBrush}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" Width="20" Height="20" /></Viewbox>
                       </Button>
@@ -160,11 +161,15 @@
                           </Canvas>
                         </Viewbox>
                       </Button>
+                  <Button Classes="linebtn" IsVisible="{Binding HasSaid}" Click="OnMore" ToolTip.Tip="{x:Static loc:EveChatText.MoreTip}">
+                    <TextBlock Text="⋯" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" />
+                  </Button>
                 </StackPanel>
 <Border IsVisible="{Binding HasReply}" BorderBrush="{DynamicResource TextFaintBrush}" BorderThickness="2 0 0 0" Padding="6 0" Margin="0 1 0 2" HorizontalAlignment="Left">
                   <TextBlock Text="{Binding ReplyText}" FontSize="11" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextMutedBrush}" />
                 </Border>
                 <views:EmoteTextBlock Body="{Binding Body}" Emotes="{Binding Emotes}" IsVisible="{Binding ShowsBody}" Classes.deleted="{Binding IsDeleted}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <views:ChatTextView Said="{Binding Said}" IsVisible="{Binding HasSaid}" />
                 <ItemsControl ItemsSource="{Binding Pictures}" IsVisible="{Binding HasPictures}">
                   <ItemsControl.ItemTemplate>
                     <DataTemplate x:DataType="vm:ChatPictureVm">
@@ -172,8 +177,8 @@
                         <Button IsVisible="{Binding NeedsClick}" Click="OnShowPicture" ToolTip.Tip="{Binding ShowTip}" Content="{x:Static loc:GroupChatText.ShowPicture}" FontSize="11" Padding="8 3" />
                         <TextBlock IsVisible="{Binding IsLoading}" Text="{x:Static loc:GroupChatText.PictureLoading}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
                         <TextBlock IsVisible="{Binding IsFailed}" Text="{x:Static loc:GroupChatText.PictureFailed}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
-                        <!-- A click opens it full size, in the browser. -->
-                        <Button IsVisible="{Binding IsShown}" Click="OnOpenPicture" Padding="0" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip.Tip="{x:Static loc:GroupChatText.OpenPictureTip}">
+                        <!-- A click opens it full size: in the browser, or here when only this app may have it. -->
+                        <Button IsVisible="{Binding IsShown}" Click="OnOpenPicture" Padding="0" Background="Transparent" BorderThickness="0" Cursor="Hand" ToolTip.Tip="{Binding OpenTip}">
                           <Border CornerRadius="4" ClipToBounds="True">
                             <Image Source="{Binding Picture}" Width="{Binding ShownWidth}" Height="{Binding ShownHeight}" Stretch="Uniform" />
                           </Border>
@@ -227,6 +232,7 @@
           <Grid ColumnDefinitions="*,Auto,Auto,Auto" Margin="10 6">
             <TextBox x:Name="DraftBox" Text="{Binding Draft}" IsEnabled="{Binding CanSend}" AcceptsReturn="True" TextWrapping="Wrap" MaxHeight="120" PlaceholderText="{x:Static loc:JabberText.MessageHint}" />
             <views:EmoteButton x:Name="EmoteBox" Grid.Column="1" Emotes="{Binding Emotes}" IsEnabled="{Binding CanSend}" Margin="4 0 0 0" VerticalAlignment="Bottom" />
+            <TextBlock Grid.Column="1" Text="Aa" IsVisible="{Binding IsEveChat}" FontSize="13" Margin="8 0 0 8" VerticalAlignment="Bottom" Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" ToolTip.Tip="{x:Static loc:EveChatText.FormatTip}" />
             <Button Grid.Column="2" Content="{x:Static loc:JabberText.AttachFile}" Click="OnAttach" IsVisible="{Binding CanAttach}" IsEnabled="{Binding !IsSendingFile}" ToolTip.Tip="{x:Static loc:JabberText.AttachTip}" Margin="8 0 0 0" VerticalAlignment="Bottom" />
             <Button Grid.Column="3" Content="{x:Static loc:JabberText.Send}" Command="{Binding SendCommand}" Margin="8 0 0 0" VerticalAlignment="Bottom" />
           </Grid>

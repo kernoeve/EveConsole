@@ -2131,4 +2131,13 @@
   <data name="IntelSaidOnRouteOther" xml:space="preserve">
     <value>{1}のルート上{0}ジャンプ先</value>
   </data>
+  <data name="EveChatChannel" xml:space="preserve">
+    <value>投稿先のチャンネル</value>
+  </data>
+  <data name="EveChatNone" xml:space="preserve">
+    <value>投稿できるチャンネルがまだありません。設定のオンラインサービスから、チャットのあるサーバーにサインインしてください。</value>
+  </data>
+  <data name="EveChatNote" xml:space="preserve">
+    <value>自分のキャラクターとして投稿され、そのチャンネルの全員が読めます。</value>
+  </data>
 </root>

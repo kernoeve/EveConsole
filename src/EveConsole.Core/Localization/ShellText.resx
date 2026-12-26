@@ -1017,4 +1017,8 @@ Start a {1} client that may run them, or turn this off: remove "neverRunBackgrou
     <value>updating…</value>
     <comment>Title bar, after the SDE's build number: an import is running, here or on another PC.</comment>
   </data>
+  <data name="NavEveChat" xml:space="preserve">
+    <value>EVEChat</value>
+    <comment>Product name: the same in every language.</comment>
+  </data>
 </root>
