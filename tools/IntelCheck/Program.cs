@@ -429,7 +429,7 @@ namespace EveConsole.Tools.IntelCheck
         {
             var path = Path.Combine(profile, "upgrade.db");
             var options = new DbContextOptionsBuilder<AppDbContext>().UseSqlite($"Data Source={path}").Options;
-            await using (var db = new AppDbContext(options)) await db.Database.EnsureCreatedAsync();
+            OldDatabase.Make($"Data Source={path}", postgres: false);
 
             using var conn = new SqliteConnection($"Data Source={path};Pooling=False");
             conn.Open();
@@ -504,7 +504,7 @@ namespace EveConsole.Tools.IntelCheck
                 Scalar(conn, "SELECT COUNT(*) FROM \"IntelReports\" WHERE \"ChatMessageId\" = 0") == 2);
             c.Check($"{label}: and the chat report",
                 Scalar(conn, $"SELECT COUNT(*) FROM \"IntelReports\" WHERE \"ChatMessageId\" = {messageId}") >= 1);
-            Exec(conn, "DROP TABLE \"__EFMigrationsHistory\"");   // as a database from before the migrations
+            OldDatabase.Make(conn.ConnectionString, postgres: false);   // as a database from before the migrations
             Start(options);
             c.Check($"{label}: the upgrade keeps both pastes too",
                 Scalar(conn, "SELECT COUNT(*) FROM \"IntelReports\" WHERE \"ChatMessageId\" = 0") == 2);
@@ -875,6 +875,7 @@ namespace EveConsole.Tools.IntelCheck
         /// <summary>The database a previous build left: the old index, none of the new columns, no IntelLastSeen.</summary>
         private static async Task UpgradeAsync(Checks c, DbContextOptions<AppDbContext> options, string cs)
         {
+            OldDatabase.Make(cs, postgres: true);
             await ExecAsync(cs, """
                 DELETE FROM "IntelReports";
                 DROP INDEX IF EXISTS "IX_IntelReports_ChatMessage";
@@ -886,7 +887,6 @@ namespace EveConsole.Tools.IntelCheck
                 DROP TABLE "IntelLastSeen";
                 DROP TABLE "IntelWatchEntries";
                 DROP TABLE "CharacterRoutes";
-                DROP TABLE "__EFMigrationsHistory";
                 """);
             await using (var db = new AppDbContext(options)) DatabaseUpgrade.Run(db);
             await SchemaAsync(c, "PG upgrade", options, cs);
