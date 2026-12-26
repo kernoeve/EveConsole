@@ -37,6 +37,7 @@ public static class UiState
     public const string UniverseWormholes    = "universe.wormholes";
     public const string UniverseStorms       = "universe.storms";
     public const string UniverseCampaigns    = "universe.campaigns";
+    public const string UniverseSkyhooks     = "universe.skyhooks";
     /// <summary>The Universe Map's intel layers: camped gates, move and heading arrows (on), the
     /// intel alarms' alert zones (off).</summary>
     public const string UniverseGateCamps     = "universe.gate_camps";

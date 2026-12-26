@@ -447,6 +447,7 @@ public static class ServiceRegistration
             sp.GetRequiredService<IHttpClientFactory>(), sp.GetRequiredService<IDbContextFactory<AppDbContext>>(),
             sp.GetRequiredService<LinkedCharacterStore>(), sp.GetRequiredService<AppErrorLogger>()));
         services.AddSingleton<SovCampaignService>();
+        services.AddSingleton<RaidableSkyhookService>();
         services.AddHttpClient("eve-scout", c =>
         {
             c.BaseAddress = new Uri(EveScoutService.BaseUrl);

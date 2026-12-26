@@ -167,6 +167,11 @@
                        TextWrapping="Wrap" MaxWidth="1000" />
           </StackPanel>
           <StackPanel Orientation="Horizontal"
+                      IsVisible="{Binding Skyhooks, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Classes="hlabel" Text="{x:Static loc:MapText.SysSkyhooksLabel}" Margin="0 0 6 0" VerticalAlignment="Top" />
+            <TextBlock Classes="hvalue" Text="{Binding Skyhooks}" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal"
                       IsVisible="{Binding Weather, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <TextBlock Classes="hlabel" Text="{x:Static loc:MapText.SysWeatherLabel}" Margin="0 0 6 0" />
             <TextBlock Classes="hvalue" Text="{Binding Weather}" Foreground="#F5B83D" />

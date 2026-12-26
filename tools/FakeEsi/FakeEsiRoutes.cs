@@ -271,6 +271,13 @@ public static class FakeEsi
             },
         }, 3600));
         web.Esi("sovereignty/campaigns", FakeAuth.None, null, _ => Json(Array.Empty<object>(), 5));
+        web.Esi("skyhooks/raidable", FakeAuth.None, null, _ =>
+        {
+            // One that can be raided now, one that can later.
+            object Hook(long planet, int system, double from) => new { planet_id = planet, solar_system_id = system,
+                theft_vulnerability = new { start = w.Now.AddMinutes(from), end = w.Now.AddMinutes(from + 120) } };
+            return Json(new { skyhooks = new[] { Hook(FakeWorld.Planet, FakeWorld.SysAlpha, -10), Hook(FakeWorld.Planet + 1, FakeWorld.SysBravo, 60) } }, 300);
+        });
         web.Esi("incursions", FakeAuth.None, null, _ => Json(Array.Empty<object>(), 300));
         web.Esi("fw/systems", FakeAuth.None, null, _ => Json(Array.Empty<object>(), 1800));
 

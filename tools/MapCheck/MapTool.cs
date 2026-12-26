@@ -27,7 +27,7 @@ internal static class MapToolChecks
     public sealed record Parts(
         UniverseMapService Universe, MapStatsService Stats, AppPreferencesService Prefs, LiveIntelService Live,
         AppErrorLogger Errors, JumpBridgeService Bridges, RoutePlannerService Router, JumpPlannerService Planner,
-        EveScoutService EveScout, SovCampaignService Campaigns, IntelZoneService Zones,
+        EveScoutService EveScout, SovCampaignService Campaigns, IntelZoneService Zones, RaidableSkyhookService Skyhooks, RaidableSkyhookService WellSkyhooks,
         SystemViewService SystemView, KillmailBrowserService Kills, EveConsole.Services.Online.CommunityService Community, IDbContextFactory<AppDbContext> Db);
 
     public static Parts Resolve(World w) => new(
@@ -36,6 +36,7 @@ internal static class MapToolChecks
         new RoutePlannerService(w.Db, w.Get<SystemGraph>(), w.Get<JumpBridgeService>()), w.Get<JumpPlannerService>(),
         w.Get<EveScoutService>(), new SovCampaignService(w.Get<IHttpClientFactory>(), w.Db),
         new IntelZoneService(w.Db, w.Get<SystemGraph>(), w.Get<AppErrorLogger>(), w.Get<IntelDistanceService>(), w.Get<IntelSnapshotService>()),
+        new RaidableSkyhookService(w.Get<IHttpClientFactory>(), w.Db), new RaidableSkyhookService(w.Get<IHttpClientFactory>(), w.Db),
         w.Get<SystemViewService>(), w.Get<KillmailBrowserService>(), w.Get<EveConsole.Services.Online.CommunityService>(), w.Db);
 
     /// <summary>Thera and Turnur's holes and a storm, stored as the EVE-Scout poll stores them, and
@@ -90,6 +91,22 @@ internal static class MapToolChecks
             new { campaign_id = 803, event_type = "station_freeport", solar_system_id = S3, constellation_id = 20_991_001, structure_id = 1_099_100_000_902,
                   start_time = now.AddMinutes(30) },
         }, 5), times: 50);
+
+        // The skyhooks: two open and one to come at Ns-Four, one to come at Ns-Three, one that has ended at Ns-Five. The first answer is
+        // an error, as when ESI is down.
+        object Skyhook(long planet, int system, double from, double to) => new
+        {
+            planet_id = planet, solar_system_id = system, theft_vulnerability = new { start = now.AddMinutes(from), end = now.AddMinutes(to) },
+        };
+        World.Web.Arm("skyhooks/raidable", null, () => EveConsole.Tools.FakeEsi.FakeResponse.Error(503, "made-up trouble"));
+        World.Web.Arm("skyhooks/raidable", null, () => EveConsole.Tools.FakeEsi.FakeResponse.Json(new
+        {
+            skyhooks = new[]
+            {
+                Skyhook(40_991_011, S4, -30, 90), Skyhook(40_991_012, S4, -60, 60), Skyhook(40_991_013, S4, 45, 165),
+                Skyhook(Planet, S3, 30, 150), Skyhook(40_991_014, S5, -130, -10),
+            },
+        }), times: 50);
     }
 
     private static async Task<bool> Until(Func<bool> done, double seconds = 10)
@@ -114,7 +131,7 @@ internal static class MapToolChecks
         var planner = new JumpPlannerViewModel(p.Planner);
         SystemPageViewModel NewPage() => new(p.SystemView, p.Kills, p.Community);
         var tool = new MapToolViewModel(p.Universe, p.Stats, p.Prefs, NewPage, p.Live, p.Errors, p.Bridges, p.Router,
-                                        planner, new CharacterWhereabouts(p.Db), new GameData(p.Db), p.EveScout, p.Campaigns, p.Zones);
+                                        planner, new CharacterWhereabouts(p.Db), new GameData(p.Db), p.EveScout, p.Campaigns, p.Zones, p.Skyhooks);
         try
         {
             Check("tool: every part present", tool.HasBridges && tool.HasRoutes && tool.HasCampaigns && tool.HasJumpPlanner && tool.HasTab && !tool.IsSplit);
@@ -126,6 +143,8 @@ internal static class MapToolChecks
             await HolesAsync(tool, first);
             Step("campaigns");
             await CampaignsAsync(tool, first);
+            Step("skyhooks");
+            await SkyhooksAsync(tool, first, p);
             Step("bridges");
             await BridgesAsync(tool, first, p.Bridges);
             Step("tabs");
@@ -228,6 +247,73 @@ internal static class MapToolChecks
         await tool.SelectedTab!.CloseCommand.Execute().ToTask();
         await tab.CloseCommand.Execute().ToTask();
         Check("campaigns tab: closed", !tool.AllTabs.Contains(tab));
+    }
+
+    private static async Task SkyhooksAsync(MapToolViewModel tool, UniverseTabViewModel tab, Parts p)
+    {
+        var map = tab.Map;
+        static int Asked() => World.Web.Seen.Count(s => s.Route == "skyhooks/raidable");
+        var asked = Asked();
+
+        // Nothing shows them: nothing is read.
+        map.ShowSkyhooks = false;
+        await tool.ReloadSkyhooksAsync();
+        Check("skyhooks: not read while no map shows them", Asked() == asked && map.SkyhooksAvailable && map.VisibleSkyhooks is null);
+
+        // Switched on, they are asked for at once. The first answer is an error.
+        map.ShowSkyhooks = true;
+        Check("skyhooks: a list that can't be read is said, not shown as none", await Until(() => map.VisibleSkyhookWarning == MapText.SkyhookUnread) && map.SkyhookSummary == "", map.SkyhookWarning);
+        map.ShowSkyhooks = false;
+        Check("skyhooks: nothing said while they are off", map.VisibleSkyhookWarning == "");
+        map.ShowSkyhooks = true;
+        asked = Asked();
+        await tool.ReloadSkyhooksAsync();
+        Check("skyhooks: not asked again at once after an error", Asked() == asked);
+
+        // Read by another service, past the wait: what ESI answers when it is well.
+        var service = p.WellSkyhooks;
+        var list = await Task.Run(() => service.GetAsync());
+        Check("skyhooks: read, the soonest to close first", !list.Failed && list.Skyhooks.Select(s => s.PlanetId).SequenceEqual([40_991_014L, 40_991_012, 40_991_011, Planet, 40_991_013]),
+            string.Join(",", list.Skyhooks.Select(s => s.PlanetId)));
+        asked = Asked();
+        await Task.Run(() => service.GetAsync());
+        Check("skyhooks: read once in five minutes", Asked() == asked && service.Last == list);
+
+        tab.ApplySkyhooks(list, true);
+        var now   = AppClock.UtcNow;
+        var marks = map.VisibleSkyhooks;
+        Check("skyhooks on the map: where one is open or to come, none where it has ended", marks is not null && marks.ContainsKey(S3) && marks.ContainsKey(S4) && !marks.ContainsKey(S5),
+            string.Join(",", marks?.Keys ?? []));
+        Check("skyhooks: open and to come told apart, several counted", marks![S4] is { Open: true, Count: 3 } && marks[S3] is { Open: false, Count: 1 });
+        var lines = marks[S4].Detail.Split('\n');
+        Check("skyhooks: a system's, the soonest to close first and the one to come last", lines.Length == 3 && lines[0].StartsWith(string.Format(MapText.SkyhookPlanetId, 40_991_012), StringComparison.Ordinal)
+            && lines[1].StartsWith("Ns-Four I", StringComparison.Ordinal) && lines[2].StartsWith(string.Format(MapText.SkyhookPlanetId, 40_991_013), StringComparison.Ordinal), marks[S4].Detail);
+        Check("skyhooks: counted, with when they were read", map.SkyhookSummary == string.Format(MapText.SkyhookSummary, 2, 2, list.ReadAt!.Value.UtcDateTime) && map.SkyhookWarning == "", map.SkyhookSummary);
+
+        // By the clock, with no other read.
+        var graph = Graph();
+        var later = SkyhookText.Marks(list, graph, now.AddMinutes(40));
+        Check("skyhooks: one to come opens by the clock", later[S3].Open && SkyhookText.Line(list.Skyhooks[3], now.AddMinutes(40)).Contains(CampaignText.Span(TimeSpan.FromMinutes(109.9)), StringComparison.Ordinal),
+            SkyhookText.Line(list.Skyhooks[3], now.AddMinutes(40)));
+        Check("skyhooks: gone once all have ended", SkyhookText.Marks(list, graph, now.AddHours(4)).Count == 0);
+        Check("skyhooks: the next change is the next to open", list.NextChange(now) == list.Skyhooks[3].Start && list.NextChange(now.AddHours(4)) is null);
+        Check("skyhooks, region tier: a mark on each region holding any", later[RegA] is { Count: 1, Open: true } && later[RegB] is { Count: 3 } && later[RegB].Title == string.Format(MapText.SkyhookTitle, "Reg-Beta"));
+
+        // Failing after a good read: the marks stay, and their age is said.
+        var stale = list with { Failed = true };
+        tab.ApplySkyhooks(stale, true);
+        Check("skyhooks: old marks stay and say so", map.VisibleSkyhooks!.ContainsKey(S4) && map.VisibleSkyhookWarning.Length > 0 && SkyhookText.Warning(stale, list.ReadAt.Value.AddMinutes(14)).Contains(string.Format(MapText.DurationM, 14), StringComparison.Ordinal));
+        tab.ApplySkyhooks(list, true);
+
+        // On a system's page, from the tool's own service once its wait after the error is over.
+        var page = new SystemPageViewModel(p.SystemView, p.Kills, p.Community)
+        {
+            ExtrasSource = (id, _) => Task.FromResult(new SystemMapExtras(null, [], [], null, [], Skyhooks: [.. list.Current(now).Where(s => s.SystemId == id)])),
+        };
+        await page.LoadAsync(S4);
+        Check("system page: its skyhooks, a line each", await Until(() => page.Skyhooks.Split('\n').Length == 3), page.Skyhooks);
+        await page.LoadAsync(S5);
+        Check("system page: none where it has ended", await Until(() => page.Skyhooks == ""), page.Skyhooks);
     }
 
     private static async Task BridgesAsync(MapToolViewModel tool, UniverseTabViewModel map, JumpBridgeService bridges)

@@ -2177,6 +2177,42 @@ Sin sistema capital, así que sin zona</value>
   <data name="LegendCampaigns" xml:space="preserve">
     <value>Campaña de soberanía (⚔); anillo rojo cuando ha empezado. Pasa el ratón para ver estructura, defensor, inicio y puntuación.</value>
   </data>
+  <data name="SkyhooksToggle" xml:space="preserve">
+    <value>Skyhooks</value>
+  </data>
+  <data name="TipSkyhooksToggle" xml:space="preserve">
+    <value>Mostrar los skyhooks que se pueden saquear: un ↧ relleno donde hay uno abierto ahora, uno con contorno donde se abrirá pronto. La lista del juego no dice a quién pertenece ni si queda algo que llevarse.</value>
+  </data>
+  <data name="LegendSkyhooks" xml:space="preserve">
+    <value>Skyhook que se puede saquear (↧): relleno mientras está abierto, con contorno si se abre pronto, con un número si hay varios. Pasa el cursor para ver los planetas y las horas.</value>
+  </data>
+  <data name="SkyhookTitle" xml:space="preserve">
+    <value>Skyhooks que se pueden saquear en {0}</value>
+  </data>
+  <data name="SkyhookOpen" xml:space="preserve">
+    <value>{0}: abierto, quedan {1} (hasta las {2:HH:mm} EVE)</value>
+  </data>
+  <data name="SkyhookSoon" xml:space="preserve">
+    <value>{0}: se abre en {1} (de {2:HH:mm} a {3:HH:mm} EVE)</value>
+  </data>
+  <data name="SkyhookPlanetId" xml:space="preserve">
+    <value>Planeta {0}</value>
+  </data>
+  <data name="SkyhookMore" xml:space="preserve">
+    <value>{0} más</value>
+  </data>
+  <data name="SkyhookSummary" xml:space="preserve">
+    <value>{0} abiertos, {1} se abren pronto. Leído a las {2:HH:mm} EVE.</value>
+  </data>
+  <data name="SkyhookStale" xml:space="preserve">
+    <value>Ahora mismo no se puede leer la lista de skyhooks. Las marcas son de hace {0} y faltan los que se hayan añadido desde entonces.</value>
+  </data>
+  <data name="SkyhookUnread" xml:space="preserve">
+    <value>Ahora mismo no se puede leer la lista de skyhooks, así que no hay ninguno marcado.</value>
+  </data>
+  <data name="SysSkyhooksLabel" xml:space="preserve">
+    <value>Skyhooks saqueables</value>
+  </data>
   <data name="CampaignsTab" xml:space="preserve">
     <value>Campañas de soberanía</value>
   </data>

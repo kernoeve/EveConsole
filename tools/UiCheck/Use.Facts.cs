@@ -988,6 +988,16 @@ static partial class Use
         await Ui.Wait(tool.FocusRegionAsync(FakeWorld.Region), "framing the made-up region", 20);
         await EveryOverlayAsync("the made-up region");
         map.SelectedOverlay = was;
+        await Ui.Expect(() => map.VisibleSkyhooks?.GetValueOrDefault(FakeWorld.SysAlpha) is { Open: true } && map.VisibleSkyhooks.GetValueOrDefault(FakeWorld.SysBravo) is { Open: false },
+            "the map does not mark the skyhook that can be raided now and the one that can later", 15);
+        var (window, view) = Ui.ViewOf(tool);
+        if (Ui.All<TextBlock>(view!).FirstOrDefault(b => b.Text == map.SkyhookSummary) is { } counted)
+        {
+            counted.BringIntoView();
+            await Ui.Settle(150);
+            if (window is not null) Ui.Shot(window, "universe-skyhook-legend");
+        }
+        else Check.Fail("the legend does not say how many skyhooks can be raided");
         await Ui.Settle(150);
     }
 

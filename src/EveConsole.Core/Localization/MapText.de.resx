@@ -2177,6 +2177,42 @@ Kein Hauptstadtsystem, daher keine Zone</value>
   <data name="LegendCampaigns" xml:space="preserve">
     <value>Souveränitätskampf (⚔); roter Ring sobald er begonnen hat. Für Struktur, Verteidiger, Beginn und Stand darüberfahren.</value>
   </data>
+  <data name="SkyhooksToggle" xml:space="preserve">
+    <value>Skyhooks</value>
+  </data>
+  <data name="TipSkyhooksToggle" xml:space="preserve">
+    <value>Skyhooks anzeigen, die überfallen werden können: ein gefülltes ↧, wo einer jetzt offen ist, ein umrandetes, wo er bald öffnet. Die Liste des Spiels nennt weder den Besitzer noch, ob noch etwas zu holen ist.</value>
+  </data>
+  <data name="LegendSkyhooks" xml:space="preserve">
+    <value>Skyhook, der überfallen werden kann (↧): gefüllt, solange offen, umrandet, wenn er bald öffnet, mit einer Zahl bei mehreren. Für Planeten und Zeiten darauf zeigen.</value>
+  </data>
+  <data name="SkyhookTitle" xml:space="preserve">
+    <value>Überfallbare Skyhooks in {0}</value>
+  </data>
+  <data name="SkyhookOpen" xml:space="preserve">
+    <value>{0}: offen, noch {1} (bis EVE {2:HH:mm})</value>
+  </data>
+  <data name="SkyhookSoon" xml:space="preserve">
+    <value>{0}: öffnet in {1} (EVE {2:HH:mm} bis {3:HH:mm})</value>
+  </data>
+  <data name="SkyhookPlanetId" xml:space="preserve">
+    <value>Planet {0}</value>
+  </data>
+  <data name="SkyhookMore" xml:space="preserve">
+    <value>{0} weitere</value>
+  </data>
+  <data name="SkyhookSummary" xml:space="preserve">
+    <value>{0} offen, {1} öffnen bald. Gelesen um EVE {2:HH:mm}.</value>
+  </data>
+  <data name="SkyhookStale" xml:space="preserve">
+    <value>Die Skyhook-Liste kann gerade nicht gelesen werden. Die Markierungen sind {0} alt, seither hinzugekommene fehlen.</value>
+  </data>
+  <data name="SkyhookUnread" xml:space="preserve">
+    <value>Die Skyhook-Liste kann gerade nicht gelesen werden, daher sind keine markiert.</value>
+  </data>
+  <data name="SysSkyhooksLabel" xml:space="preserve">
+    <value>Überfallbare Skyhooks</value>
+  </data>
   <data name="CampaignsTab" xml:space="preserve">
     <value>Souveränitätskämpfe</value>
   </data>

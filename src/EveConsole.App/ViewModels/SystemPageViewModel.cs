@@ -1328,6 +1328,10 @@ public class SystemPageViewModel : ReactiveObject
     /// <summary>The sovereignty campaign here, scheduled or running; "" for none.</summary>
     public string Campaign { get => _campaign; private set => this.RaiseAndSetIfChanged(ref _campaign, value); }
 
+    private string _skyhooks = "";
+    /// <summary>The skyhooks here that can be raided now or soon, one to a line; "" for none.</summary>
+    public string Skyhooks { get => _skyhooks; private set => this.RaiseAndSetIfChanged(ref _skyhooks, value); }
+
     private string _weather = "";
     /// <summary>The metaliminal storm reported here, as EVE-Scout lists it; "" for none.</summary>
     public string Weather { get => _weather; private set => this.RaiseAndSetIfChanged(ref _weather, value); }
@@ -1370,6 +1374,7 @@ public class SystemPageViewModel : ReactiveObject
             Campaign = extras.Campaigns is { Count: > 0 } fights
                 ? string.Join("  ·  ", fights.Select(c => $"{CampaignText.Line(c, AppClock.UtcNow)} · {CampaignText.Times(c)}"))
                 : "";
+            Skyhooks = string.Join("\n", (extras.Skyhooks ?? []).Select(s => SkyhookText.Line(s, AppClock.UtcNow)));
             Weather = extras.Storms is { Count: > 0 } storms
                 ? string.Join(" · ", storms.Select(MapToolViewModel.StormLine))
                 : "";

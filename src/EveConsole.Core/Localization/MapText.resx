@@ -2899,6 +2899,54 @@ No capital system, so no zone</value>
     <value>Sovereignty campaign (⚔); a red ring once it has started. Hover for the structure, defender, start and scores.</value>
     <comment>Map legend, live marks.</comment>
   </data>
+  <data name="SkyhooksToggle" xml:space="preserve">
+    <value>Skyhooks</value>
+    <comment>Map toolbar toggle: shows skyhooks that can be raided now or soon. Skyhook is EVE's own word.</comment>
+  </data>
+  <data name="TipSkyhooksToggle" xml:space="preserve">
+    <value>Show skyhooks that can be raided: a filled ↧ where one is open now, an outlined one where it opens soon. The game's list doesn't say who owns one or whether anything is left to take.</value>
+    <comment>Tooltip of the Skyhooks toggle. The game's public list says nothing about owner or contents.</comment>
+  </data>
+  <data name="LegendSkyhooks" xml:space="preserve">
+    <value>Skyhook that can be raided (↧): filled while open, outlined when it opens soon, with a number for more than one. Hover for the planets and times.</value>
+    <comment>Map legend, live marks.</comment>
+  </data>
+  <data name="SkyhookTitle" xml:space="preserve">
+    <value>Skyhooks that can be raided in {0}</value>
+    <comment>Map hover on a skyhook mark. {0} the system or region.</comment>
+  </data>
+  <data name="SkyhookOpen" xml:space="preserve">
+    <value>{0}: open, {1} left (until EVE {2:HH:mm})</value>
+    <comment>One skyhook whose window is open. {0} the planet, {1} how long it stays open (DurationHm/DurationM), {2} when it closes, in EVE time (UTC).</comment>
+  </data>
+  <data name="SkyhookSoon" xml:space="preserve">
+    <value>{0}: opens in {1} (EVE {2:HH:mm} to {3:HH:mm})</value>
+    <comment>One skyhook whose window is still to open. {0} the planet, {1} how long until it opens, {2} and {3} when it opens and closes, in EVE time (UTC).</comment>
+  </data>
+  <data name="SkyhookPlanetId" xml:space="preserve">
+    <value>Planet {0}</value>
+    <comment>A planet the static data doesn't name. {0} its id.</comment>
+  </data>
+  <data name="SkyhookMore" xml:space="preserve">
+    <value>{0} more</value>
+    <comment>Last line of a long hover. {0} how many are not listed.</comment>
+  </data>
+  <data name="SkyhookSummary" xml:space="preserve">
+    <value>{0} open, {1} opening soon. Read at EVE {2:HH:mm}.</value>
+    <comment>Under the legend's skyhook line. {0} how many are open, {1} how many open soon, {2} when the list was read, in EVE time (UTC).</comment>
+  </data>
+  <data name="SkyhookStale" xml:space="preserve">
+    <value>The skyhook list can't be read right now. The marks are from {0} ago, and any added since are missing.</value>
+    <comment>On the map while the list can't be read. {0} how old the marks are.</comment>
+  </data>
+  <data name="SkyhookUnread" xml:space="preserve">
+    <value>The skyhook list can't be read right now, so none are marked.</value>
+    <comment>On the map when the list has never been read since the app started.</comment>
+  </data>
+  <data name="SysSkyhooksLabel" xml:space="preserve">
+    <value>Raidable skyhooks</value>
+    <comment>System page header: the skyhooks here that can be raided now or soon.</comment>
+  </data>
   <data name="CampaignsTab" xml:space="preserve">
     <value>Sov campaigns</value>
     <comment>Map tool: the sovereignty campaigns tab and the button that opens it.</comment>

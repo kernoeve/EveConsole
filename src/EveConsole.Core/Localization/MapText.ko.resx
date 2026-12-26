@@ -2135,6 +2135,42 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   <data name="LegendCampaigns" xml:space="preserve">
     <value>소버린티 전투(⚔). 시작되면 빨간 고리. 마우스를 올리면 구조물, 방어 측, 시작 시각, 점수를 표시합니다.</value>
   </data>
+  <data name="SkyhooksToggle" xml:space="preserve">
+    <value>스카이훅</value>
+  </data>
+  <data name="TipSkyhooksToggle" xml:space="preserve">
+    <value>약탈할 수 있는 스카이훅을 표시합니다. 채워진 ↧는 지금 열려 있는 곳, 테두리만 있는 것은 곧 열리는 곳입니다. 게임 목록에는 소유자나 가져갈 것이 남아 있는지는 나오지 않습니다.</value>
+  </data>
+  <data name="LegendSkyhooks" xml:space="preserve">
+    <value>약탈할 수 있는 스카이훅(↧): 열려 있으면 채워짐, 곧 열리면 테두리만, 둘 이상이면 숫자 표시. 마우스를 올리면 행성과 시간이 표시됩니다.</value>
+  </data>
+  <data name="SkyhookTitle" xml:space="preserve">
+    <value>{0}의 약탈 가능한 스카이훅</value>
+  </data>
+  <data name="SkyhookOpen" xml:space="preserve">
+    <value>{0}: 열림, {1} 남음 (EVE {2:HH:mm}까지)</value>
+  </data>
+  <data name="SkyhookSoon" xml:space="preserve">
+    <value>{0}: {1} 후 열림 (EVE {2:HH:mm}~{3:HH:mm})</value>
+  </data>
+  <data name="SkyhookPlanetId" xml:space="preserve">
+    <value>행성 {0}</value>
+  </data>
+  <data name="SkyhookMore" xml:space="preserve">
+    <value>{0}개 더</value>
+  </data>
+  <data name="SkyhookSummary" xml:space="preserve">
+    <value>열림 {0}개, 곧 열림 {1}개. EVE {2:HH:mm}에 읽음.</value>
+  </data>
+  <data name="SkyhookStale" xml:space="preserve">
+    <value>지금은 스카이훅 목록을 읽을 수 없습니다. 표시는 {0} 전 것이며 그 뒤에 추가된 것은 빠져 있습니다.</value>
+  </data>
+  <data name="SkyhookUnread" xml:space="preserve">
+    <value>지금은 스카이훅 목록을 읽을 수 없어 표시된 것이 없습니다.</value>
+  </data>
+  <data name="SysSkyhooksLabel" xml:space="preserve">
+    <value>약탈 가능한 스카이훅</value>
+  </data>
   <data name="CampaignsTab" xml:space="preserve">
     <value>소버린티 전투</value>
   </data>

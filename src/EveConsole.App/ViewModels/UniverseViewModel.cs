@@ -445,6 +445,54 @@ public class UniverseViewModel : ReactiveObject
 
     public IReadOnlyDictionary<int, MapCampaignMark>? VisibleCampaigns => _showCampaigns ? _campaigns : null;
 
+    private IReadOnlyDictionary<int, MapSkyhookMark>? _skyhooks;
+    /// <summary>Marks for skyhooks that can be raided, per system and region, pushed in by the map tool.</summary>
+    public IReadOnlyDictionary<int, MapSkyhookMark>? Skyhooks
+    {
+        get => _skyhooks;
+        set { this.RaiseAndSetIfChanged(ref _skyhooks, value); this.RaisePropertyChanged(nameof(VisibleSkyhooks)); }
+    }
+
+    private bool _skyhooksAvailable;
+    public bool SkyhooksAvailable
+    {
+        get => _skyhooksAvailable;
+        set => this.RaiseAndSetIfChanged(ref _skyhooksAvailable, value);
+    }
+
+    private bool _showSkyhooks = UiState.GetBool(UiState.UniverseSkyhooks, true);
+    public bool ShowSkyhooks
+    {
+        get => _showSkyhooks;
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _showSkyhooks, value);
+            UiState.SetBool(UiState.UniverseSkyhooks, value);
+            this.RaisePropertyChanged(nameof(VisibleSkyhooks));
+            this.RaisePropertyChanged(nameof(VisibleSkyhookWarning));
+            if (value) SkyhooksWanted?.Invoke();
+        }
+    }
+
+    public IReadOnlyDictionary<int, MapSkyhookMark>? VisibleSkyhooks => _showSkyhooks ? _skyhooks : null;
+
+    private string _skyhookSummary = "";
+    /// <summary>How many are open and to come, and when the list was read; "" before it has been.</summary>
+    public string SkyhookSummary { get => _skyhookSummary; set => this.RaiseAndSetIfChanged(ref _skyhookSummary, value); }
+
+    private string _skyhookWarning = "";
+    /// <summary>Why the marks may be old or missing; "" while the list can be read.</summary>
+    public string SkyhookWarning
+    {
+        get => _skyhookWarning;
+        set { this.RaiseAndSetIfChanged(ref _skyhookWarning, value); this.RaisePropertyChanged(nameof(VisibleSkyhookWarning)); }
+    }
+
+    public string VisibleSkyhookWarning => _showSkyhooks ? _skyhookWarning : "";
+
+    /// <summary>Set by the map tool: asks for the skyhooks to be read now, when they are switched on.</summary>
+    public Action? SkyhooksWanted { get; set; }
+
     // ── NPC marks ────────────────────────────────────────────────────────────
     //
     // Built by the map tool's tab from the live snapshot with these switches applied, so turning

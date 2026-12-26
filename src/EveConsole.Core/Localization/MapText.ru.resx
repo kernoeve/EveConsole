@@ -2261,6 +2261,42 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   <data name="LegendCampaigns" xml:space="preserve">
     <value>Бой за суверенитет (⚔); красное кольцо, когда начался. Наведите курсор: структура, защитник, начало и счёт.</value>
   </data>
+  <data name="SkyhooksToggle" xml:space="preserve">
+    <value>Скайхуки</value>
+  </data>
+  <data name="TipSkyhooksToggle" xml:space="preserve">
+    <value>Показать скайхуки, которые можно ограбить: закрашенный ↧ — окно открыто сейчас, контурный — откроется скоро. В списке игры нет ни владельца, ни сведений о том, осталось ли что забрать.</value>
+  </data>
+  <data name="LegendSkyhooks" xml:space="preserve">
+    <value>Скайхук, который можно ограбить (↧): закрашен, пока окно открыто, контурный, если откроется скоро; число — если их несколько. Наведите курсор, чтобы увидеть планеты и время.</value>
+  </data>
+  <data name="SkyhookTitle" xml:space="preserve">
+    <value>Скайхуки, доступные для ограбления: {0}</value>
+  </data>
+  <data name="SkyhookOpen" xml:space="preserve">
+    <value>{0}: открыт, осталось {1} (до {2:HH:mm} EVE)</value>
+  </data>
+  <data name="SkyhookSoon" xml:space="preserve">
+    <value>{0}: откроется через {1} (с {2:HH:mm} до {3:HH:mm} EVE)</value>
+  </data>
+  <data name="SkyhookPlanetId" xml:space="preserve">
+    <value>Планета {0}</value>
+  </data>
+  <data name="SkyhookMore" xml:space="preserve">
+    <value>и ещё {0}</value>
+  </data>
+  <data name="SkyhookSummary" xml:space="preserve">
+    <value>Открыто: {0}, скоро откроется: {1}. Прочитано в {2:HH:mm} EVE.</value>
+  </data>
+  <data name="SkyhookStale" xml:space="preserve">
+    <value>Сейчас список скайхуков прочитать не удаётся. Отметки получены {0} назад, появившихся позже среди них нет.</value>
+  </data>
+  <data name="SkyhookUnread" xml:space="preserve">
+    <value>Сейчас список скайхуков прочитать не удаётся, поэтому ни один не отмечен.</value>
+  </data>
+  <data name="SysSkyhooksLabel" xml:space="preserve">
+    <value>Скайхуки для ограбления</value>
+  </data>
   <data name="CampaignsTab" xml:space="preserve">
     <value>Бои за суверенитет</value>
   </data>

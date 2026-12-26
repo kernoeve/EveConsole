@@ -42,6 +42,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
     private readonly GameData?                  _gameData;
     private readonly EveScoutService?           _eveScout;
     private readonly SovCampaignService?        _campaigns;
+    private readonly RaidableSkyhookService?    _skyhooks;
 
     public static readonly TimeSpan LiveEvery    = TimeSpan.FromSeconds(5);
     public static readonly TimeSpan OverlayEvery = TimeSpan.FromSeconds(60);
@@ -61,10 +62,12 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         GameData?                 gameData = null,
         EveScoutService?          eveScout = null,
         SovCampaignService?       campaigns = null,
-        IntelZoneService?         zones = null)
+        IntelZoneService?         zones = null,
+        RaidableSkyhookService?   skyhooks = null)
     {
         _eveScout      = eveScout;
         _campaigns     = campaigns;
+        _skyhooks      = skyhooks;
         if (eveScout is not null) _life.Follow(() => eveScout.Changed += OnHolesChanged, () => eveScout.Changed -= OnHolesChanged);
         _errors        = errors;
         _bridges       = bridges;
@@ -187,6 +190,34 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         tab.Show(_campaignList);
         _ = ReloadCampaignsAsync();
         return tab;
+    }
+
+    // ── Skyhooks that can be raided ──────────────────────────────────────────
+
+    private DateTimeOffset _skyhookMarksDue;
+
+    /// <summary>Reads the skyhooks and marks them on every map, while a map or a system's page on screen shows them.</summary>
+    public async Task ReloadSkyhooksAsync()
+    {
+        if (_skyhooks is null) return;
+        try
+        {
+            var wanted = await OnUi.InvokeAsync(() => AllTabs.Any(t => t is UniverseTabViewModel { Map.ShowSkyhooks: true } or SystemTabViewModel { IsSelected: true }));
+            if (wanted) await Task.Run(() => _skyhooks.GetAsync(CancellationToken.None), CancellationToken.None);
+            await OnUi.InvokeAsync(MarkSkyhooks);
+        }
+        catch (Exception ex) { _errors?.Log(nameof(MapToolViewModel), "skyhooks", ex); }
+    }
+
+    /// <summary>Marks the skyhooks as they stand now. UI thread.</summary>
+    private void MarkSkyhooks()
+    {
+        if (_skyhooks is null) return;
+        var now = AppClock.UtcNow;
+        // Windows open and close by the clock, between two reads. The hover's minutes want one a minute anyway.
+        var next = _skyhooks.Last.NextChange(now);
+        _skyhookMarksDue = next < now.AddMinutes(1) ? next.Value : now.AddMinutes(1);
+        foreach (var t in AllTabs.OfType<UniverseTabViewModel>()) t.ApplySkyhooks(_skyhooks.Last, true);
     }
 
     // ── Sovereignty campaigns ────────────────────────────────────────────────
@@ -356,6 +387,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         map.ClearRoutesRequested = ClearAllRoutes;
         tab.ApplyHoles(_holeList, _stormList, _eveScout?.Enabled == true);
         tab.ApplyCampaigns(_campaignList, _campaigns is not null);
+        tab.ApplySkyhooks(_skyhooks?.Last ?? RaidableSkyhookList.Empty, _skyhooks is not null);
         return tab;
     }
 
@@ -762,6 +794,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         var pagesDue   = AppClock.UtcNow + PageEvery;
         await ReloadCampaignsAsync();
         await ReloadBridgesAsync();
+        await ReloadSkyhooksAsync();
         using var timer = new PeriodicTimer(LiveEvery);
         do
         {
@@ -770,6 +803,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
                 // Who is where arrives by subscription (OnIntelChanged); this loop keeps the slower
                 // things: the alert zone, the system pages, and the overlays.
                 await RefreshZoneAsync(ct);
+                if (AppClock.UtcNow >= _skyhookMarksDue) await ReloadSkyhooksAsync();
 
                 if (AppClock.UtcNow >= pagesDue)
                 {
@@ -914,9 +948,13 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         var storms = _stormList.Where(s => s.SystemId == systemId).ToList();
         var fights = _campaignList.Where(c => c.SystemId == systemId).ToList();
         var live   = _snapshot;
+        // Not waited for long: the rest of the page's lines come with this, and the next refresh has what came late.
+        if (_skyhooks is not null)
+            await Task.WhenAny(Task.Run(() => _skyhooks.GetAsync(CancellationToken.None), CancellationToken.None), Task.Delay(TimeSpan.FromSeconds(3), ct));
+        var hooks = _skyhooks?.Last.Current(AppClock.UtcNow).Where(s => s.SystemId == systemId).ToList();
         return new SystemMapExtras(zone, bridges, holes,
             live?.Hostiles.GetValueOrDefault(systemId),
-            live?.Own.GetValueOrDefault(systemId) ?? [], storms, fights);
+            live?.Own.GetValueOrDefault(systemId) ?? [], storms, fights, hooks);
     }
 
     /// <summary>
@@ -1406,6 +1444,7 @@ public sealed class UniverseTabViewModel : MapTabViewModel
         map.WhenAnyValue(m => m.Title).Subscribe(_ => this.RaisePropertyChanged(nameof(TabTitle)));
         // The alert zone is read only while some map shows it: switched on, it is read at once.
         map.AlertZonesWanted = tool.ZoneWanted;
+        map.SkyhooksWanted   = () => _ = tool.ReloadSkyhooksAsync();
 
         // A map that arrives after the marks were read (the graph loads a moment after the tab
         // opens) gets them as soon as it can place them.
@@ -1415,6 +1454,7 @@ public sealed class UniverseTabViewModel : MapTabViewModel
                if (_live is { } live) ApplyLive(live);
                if (_holes is { } holes) ApplyHoles(holes, _storms, Map.HolesAvailable);
                ApplyCampaigns(_campaigns, Map.CampaignsAvailable);
+               ApplySkyhooks(_skyhooks, Map.SkyhooksAvailable);
            });
 
         // Any NPC switch rebuilds the NPC marks at once, rather than at the next refresh.
@@ -1441,6 +1481,19 @@ public sealed class UniverseTabViewModel : MapTabViewModel
         _campaigns = campaigns;
         Map.CampaignsAvailable = available;
         if (Map.Graph is { } graph) Map.Campaigns = MapToolViewModel.BuildCampaigns(campaigns, graph);
+    }
+
+    private RaidableSkyhookList _skyhooks = RaidableSkyhookList.Empty;
+
+    /// <summary>Puts the skyhooks that can be raided on this map, as soon as it can place them. UI thread.</summary>
+    public void ApplySkyhooks(RaidableSkyhookList list, bool available)
+    {
+        _skyhooks = list;
+        var now = AppClock.UtcNow;
+        Map.SkyhooksAvailable = available;
+        Map.SkyhookSummary    = SkyhookText.Summary(list, now);
+        Map.SkyhookWarning    = SkyhookText.Warning(list, now);
+        if (Map.Graph is { } graph) Map.Skyhooks = SkyhookText.Marks(list, graph, now);
     }
 
     /// <summary>Puts Thera and Turnur's holes and the storms on this map, as soon as it can place

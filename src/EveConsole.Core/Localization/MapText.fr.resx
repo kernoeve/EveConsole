@@ -2177,6 +2177,42 @@ Pas de système capitale, donc pas de zone</value>
   <data name="LegendCampaigns" xml:space="preserve">
     <value>Campagne de souveraineté (⚔) ; anneau rouge une fois commencée. Survolez pour la structure, le défenseur, le début et les scores.</value>
   </data>
+  <data name="SkyhooksToggle" xml:space="preserve">
+    <value>Skyhooks</value>
+  </data>
+  <data name="TipSkyhooksToggle" xml:space="preserve">
+    <value>Afficher les skyhooks qui peuvent être pillés : un ↧ plein là où l'un d'eux est ouvert, un contour là où il ouvrira bientôt. La liste du jeu ne dit ni à qui il appartient ni s'il reste quelque chose à prendre.</value>
+  </data>
+  <data name="LegendSkyhooks" xml:space="preserve">
+    <value>Skyhook qui peut être pillé (↧) : plein tant qu'il est ouvert, en contour s'il ouvre bientôt, avec un nombre s'il y en a plusieurs. Survolez pour les planètes et les heures.</value>
+  </data>
+  <data name="SkyhookTitle" xml:space="preserve">
+    <value>Skyhooks pouvant être pillés dans {0}</value>
+  </data>
+  <data name="SkyhookOpen" xml:space="preserve">
+    <value>{0} : ouvert, encore {1} (jusqu'à {2:HH:mm} EVE)</value>
+  </data>
+  <data name="SkyhookSoon" xml:space="preserve">
+    <value>{0} : ouvre dans {1} (de {2:HH:mm} à {3:HH:mm} EVE)</value>
+  </data>
+  <data name="SkyhookPlanetId" xml:space="preserve">
+    <value>Planète {0}</value>
+  </data>
+  <data name="SkyhookMore" xml:space="preserve">
+    <value>{0} de plus</value>
+  </data>
+  <data name="SkyhookSummary" xml:space="preserve">
+    <value>{0} ouverts, {1} ouvrent bientôt. Lu à {2:HH:mm} EVE.</value>
+  </data>
+  <data name="SkyhookStale" xml:space="preserve">
+    <value>La liste des skyhooks ne peut pas être lue pour le moment. Les marques datent d'il y a {0} et ceux ajoutés depuis manquent.</value>
+  </data>
+  <data name="SkyhookUnread" xml:space="preserve">
+    <value>La liste des skyhooks ne peut pas être lue pour le moment, aucun n'est donc marqué.</value>
+  </data>
+  <data name="SysSkyhooksLabel" xml:space="preserve">
+    <value>Skyhooks pillables</value>
+  </data>
   <data name="CampaignsTab" xml:space="preserve">
     <value>Campagnes de souveraineté</value>
   </data>

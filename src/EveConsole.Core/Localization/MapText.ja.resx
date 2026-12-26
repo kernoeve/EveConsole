@@ -2135,6 +2135,42 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   <data name="LegendCampaigns" xml:space="preserve">
     <value>ソブリンティ戦(⚔)。開始後は赤い輪。カーソルを合わせると対象、防衛側、開始時刻、スコアを表示。</value>
   </data>
+  <data name="SkyhooksToggle" xml:space="preserve">
+    <value>スカイフック</value>
+  </data>
+  <data name="TipSkyhooksToggle" xml:space="preserve">
+    <value>襲撃できるスカイフックを表示します。塗りつぶしの ↧ は現在襲撃可能、枠だけのものは間もなく可能になります。ゲームのリストには所有者も、奪えるものが残っているかも含まれません。</value>
+  </data>
+  <data name="LegendSkyhooks" xml:space="preserve">
+    <value>襲撃できるスカイフック（↧）：襲撃可能な間は塗りつぶし、間もなく可能になるものは枠だけ、複数ある場合は数字付き。カーソルを合わせると惑星と時刻を表示します。</value>
+  </data>
+  <data name="SkyhookTitle" xml:space="preserve">
+    <value>{0} の襲撃できるスカイフック</value>
+  </data>
+  <data name="SkyhookOpen" xml:space="preserve">
+    <value>{0}：襲撃可能、残り {1}（EVE {2:HH:mm} まで）</value>
+  </data>
+  <data name="SkyhookSoon" xml:space="preserve">
+    <value>{0}：{1} 後に襲撃可能（EVE {2:HH:mm}～{3:HH:mm}）</value>
+  </data>
+  <data name="SkyhookPlanetId" xml:space="preserve">
+    <value>惑星 {0}</value>
+  </data>
+  <data name="SkyhookMore" xml:space="preserve">
+    <value>ほか {0} 基</value>
+  </data>
+  <data name="SkyhookSummary" xml:space="preserve">
+    <value>襲撃可能 {0} 基、間もなく {1} 基。EVE {2:HH:mm} に取得。</value>
+  </data>
+  <data name="SkyhookStale" xml:space="preserve">
+    <value>現在スカイフックのリストを取得できません。表示は {0} 前のもので、その後に追加されたものは含まれません。</value>
+  </data>
+  <data name="SkyhookUnread" xml:space="preserve">
+    <value>現在スカイフックのリストを取得できないため、何も表示されていません。</value>
+  </data>
+  <data name="SysSkyhooksLabel" xml:space="preserve">
+    <value>襲撃できるスカイフック</value>
+  </data>
   <data name="CampaignsTab" xml:space="preserve">
     <value>ソブリンティ戦</value>
   </data>
