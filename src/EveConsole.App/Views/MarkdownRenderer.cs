@@ -7,9 +7,9 @@ using Markdig;
 using Markdig.Extensions.Tables;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
-using Markdig.Parsers;
 using EveConsole.Localization;
 using EveConsole.Services.Online;
+using EveConsole.ViewModels;
 
 namespace EveConsole.Views;
 
@@ -57,22 +57,6 @@ public static class MarkdownRenderer
         return panel;
     }
 
-    /// <summary>
-    /// What is formatted in a chat message: emphasis, code, quotes, lists and links, with a line break
-    /// where one was typed. ⚠️ Not headings, rules or HTML, and an indent is only an indent: a "#" or a
-    /// "---" in what somebody says is nearly always just that.
-    /// </summary>
-    private static readonly MarkdownPipeline ChatPipeline = BuildChat();
-
-    private static MarkdownPipeline BuildChat()
-    {
-        var chat = new MarkdownPipelineBuilder().UseEmphasisExtras(Markdig.Extensions.EmphasisExtras.EmphasisExtraOptions.Strikethrough)
-            .UseAutoLinks().UseSoftlineBreakAsHardlineBreak().DisableHtml().DisableHeadings();
-        chat.BlockParsers.TryRemove<ThematicBreakParser>();
-        chat.BlockParsers.TryRemove<IndentedCodeBlockParser>();
-        return chat.Build();
-    }
-
     // Somebody named in a message, while Markdown is read: signs nobody types, which mean nothing to it.
     private const char NameStart = '\uE000', NameEnd = '\uE001';
 
@@ -86,7 +70,7 @@ public static class MarkdownRenderer
         body = ChatWords.Marked(body, NameStart, NameEnd);
         try
         {
-            foreach (var block in Markdig.Markdown.Parse(body, ChatPipeline)) AddBlock(panel, block);
+            AddBlocks(panel, Markdig.Markdown.Parse(body, ChatRich.Pipeline), new ChatRich.Gaps(body));
         }
         catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)   // Nested deeper than anybody means.
         {
@@ -128,7 +112,30 @@ public static class MarkdownRenderer
         }
     }
 
-    private static void AddBlock(Panel host, Block block)
+    /// <summary>The blocks of a chat message, with the empty lines somebody left between them, which Markdown makes nothing of.</summary>
+    private static void AddBlocks(Panel host, ContainerBlock blocks, ChatRich.Gaps? gaps)
+    {
+        Block? before = null;
+        foreach (var block in blocks)
+        {
+            AddGap(host, before, block, gaps);
+            AddBlock(host, block, gaps);
+            before = block;
+        }
+    }
+
+    private static void AddGap(Panel host, Block? before, Block block, ChatRich.Gaps? gaps)
+    {
+        if (before is null || gaps?.Between(before, block) is not (> 0 and var empty)) return;
+        for (var i = 0; i < Math.Min(empty, 5); i++)
+        {
+            var gap = new Border();
+            gap.Classes.Add("md-gap");
+            host.Children.Add(gap);
+        }
+    }
+
+    private static void AddBlock(Panel host, Block block, ChatRich.Gaps? gaps = null)
     {
         switch (block)
         {
@@ -141,13 +148,13 @@ public static class MarkdownRenderer
                 break;
 
             case ListBlock list:
-                AddList(host, list);
+                AddList(host, list, gaps);
                 break;
 
             case QuoteBlock quote:
             {
                 var inner = new StackPanel { Spacing = 0 };
-                foreach (var child in quote) AddBlock(inner, child);
+                AddBlocks(inner, quote, gaps);
                 var border = new Border { Child = inner };
                 border.Classes.Add("md-quote");
                 host.Children.Add(border);
@@ -175,7 +182,7 @@ public static class MarkdownRenderer
             }
 
             case ContainerBlock container:
-                foreach (var child in container) AddBlock(host, child);
+                AddBlocks(host, container, gaps);
                 break;
 
             case LeafBlock leaf when leaf.Inline is not null:
@@ -188,19 +195,22 @@ public static class MarkdownRenderer
     /// A list, one row per item, marker in its own column so wrapped text lines up under itself
     /// rather than under the bullet.
     /// </summary>
-    private static void AddList(Panel host, ListBlock list)
+    private static void AddList(Panel host, ListBlock list, ChatRich.Gaps? gaps)
     {
         var stack = new StackPanel { Spacing = 0 };
         stack.Classes.Add("md-list");
 
         var number = list.IsOrdered && int.TryParse(list.OrderedStart, out var start) ? start : 1;
 
+        Block? before = null;
         foreach (var item in list.OfType<ListItemBlock>())
         {
+            AddGap(stack, before, item, gaps);
+            before = item;
             var marker = Text(list.IsOrdered ? $"{number++}." : "•", "md-marker");
 
             var content = new StackPanel { Spacing = 0 };
-            foreach (var child in item) AddBlock(content, child);
+            AddBlocks(content, item, gaps);
 
             var row = new Grid
             {
@@ -343,6 +353,10 @@ public static class MarkdownRenderer
                 host.Add(span);
                 break;
             }
+
+            case HtmlEntityInline entity:
+                host.Add(new Run(entity.Transcoded.ToString()));
+                break;
 
             case LineBreakInline lineBreak:
                 host.Add(lineBreak.IsHard ? new LineBreak() : new Run(" "));

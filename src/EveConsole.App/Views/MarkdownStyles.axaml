@@ -122,6 +122,7 @@
   <Style Selector="StackPanel.md-chat StackPanel.md-list"><Setter Property="Margin" Value="4 0 0 2" /></Style>
   <Style Selector="StackPanel.md-chat Border.md-code"><Setter Property="Padding" Value="8 5" /><Setter Property="Margin" Value="0 2 0 4" /></Style>
   <Style Selector="StackPanel.md-chat Border.md-quote"><Setter Property="Padding" Value="10 0 0 0" /><Setter Property="Margin" Value="0 1 0 4" /></Style>
+  <Style Selector="Border.md-gap"><Setter Property="Height" Value="14" /></Style>
   <Style Selector="Run.md-mention"><Setter Property="Foreground" Value="{DynamicResource InfoBrush}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
   <Style Selector="Run.md-mention.me"><Setter Property="Foreground" Value="{DynamicResource WarnBrush}" /></Style>
 </Styles>
