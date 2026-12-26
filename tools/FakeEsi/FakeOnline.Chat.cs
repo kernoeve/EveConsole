@@ -40,6 +40,12 @@ public sealed partial class FakeOnline
     /// <summary>How often the live connection was made.</summary>
     public int Connected { get; private set; }
 
+    /// <summary>While set, what there is and which threads there are is answered as it is now, and gets there when this is done.</summary>
+    public Task? HoldChat { get; set; }
+
+    /// <summary>How many such answers were held back.</summary>
+    public int HeldBack { get; private set; }
+
     /// <summary>What was last said to it that is no question for the state of things.</summary>
     public IReadOnlyList<ChatMessage> Said { get { lock (_lock) return [.. _said]; } }
     public IReadOnlyList<ChatChannel> Channels { get { lock (_lock) return [.. _channels]; } }
@@ -175,7 +181,14 @@ public sealed partial class FakeOnline
             return Ok(m);
         }
 
-        On(HttpMethod.Get, "", _ => Ok(new ChatState(_seq, Chat, new ChatLimits(4000, 4, 5_242_880, 30, 2000, 20), IAmAdmin, [.. Chat.Enabled ? _channels.Select(Now) : []],
+        FakeResponse Held(object value)
+        {
+            if (HoldChat is not { } until) return Ok(value);
+            HeldBack++;
+            return new FakeResponse { Body = JsonSerializer.Serialize(value, value.GetType(), Json), CacheSeconds = 0, Held = until };
+        }
+
+        On(HttpMethod.Get, "", _ => Held(new ChatState(_seq, Chat, new ChatLimits(4000, 4, 5_242_880, 30, 2000, 20), IAmAdmin, [.. Chat.Enabled ? _channels.Select(Now) : []],
             [.. Chat.Enabled ? _directs.Select(Now) : []], Chat.ShowOnline ? [Me.Id, .. Others.Select(o => o.Id)] : null, Threads().Count(t => t.Unread > 0))));
         On(HttpMethod.Get, "/changes", call =>
         {
@@ -253,7 +266,7 @@ public sealed partial class FakeOnline
                 [.. _said.Where(x => x.ChannelId == m.ChannelId && x.Id < m.Id).TakeLast(5).Select(As)]), false, [new ChatReport(Me, r.Reason, r.Note, call.At)]));
             return Ok(new ReportedAnswer(true));
         });
-        On(HttpMethod.Get, "/threads", _ => Ok(new ChatThreads(Threads())));
+        On(HttpMethod.Get, "/threads", _ => Held(new ChatThreads(Threads())));
 
         On(HttpMethod.Get, "/people", call => Ok(new ChatPeople([.. Others.Where(o => o.Name.Contains(call.Query["q"], StringComparison.OrdinalIgnoreCase))])));
         On(HttpMethod.Post, "/directs", call => Others.Find(o => o.Id == Read<ChatWith>(call).CharacterId) is { } with ? Ok(Now(Direct(with)), 201) : Refused(404, "not_found"));
