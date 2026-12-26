@@ -155,6 +155,14 @@
           </StackPanel>
 
           <StackPanel Orientation="Horizontal"
+                      IsVisible="{Binding WormholeClass, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Classes="hlabel" Text="{x:Static loc:MapText.SysWormholeLabel}" Margin="0 0 6 0" />
+            <TextBlock Classes="hvalue" Text="{Binding WormholeClass}" FontWeight="SemiBold" />
+            <TextBlock Classes="hlabel" Text="{x:Static loc:MapText.SysEffectLabel}" Margin="0 0 6 0" />
+            <TextBlock Classes="hvalue" Text="{Binding WormholeEffect}" ToolTip.Tip="{Binding WormholeEffectTip}" FontWeight="SemiBold" />
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal"
                       IsVisible="{Binding IncursionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <TextBlock Classes="hlabel" Text="{x:Static loc:MapText.SysIncursionLabel}" Margin="0 0 6 0" />
             <TextBlock Classes="hvalue" Text="{Binding IncursionText}" Foreground="{Binding IncursionColor}" FontWeight="SemiBold" />
@@ -1012,6 +1020,10 @@
             </ItemsControl>
           </StackPanel>
         </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="{x:Static loc:MapText.TabSignatures}">
+        <views:SystemSignaturesView DataContext="{Binding Signatures}" />
       </TabItem>
 
       <!-- What everybody signed in to the online services has said and shared. ⚠️ Last: the tabs before it are known by their place. -->

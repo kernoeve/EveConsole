@@ -2273,6 +2273,201 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   <data name="SkyhookTitle" xml:space="preserve">
     <value>Скайхуки, доступные для ограбления: {0}</value>
   </data>
+  <data name="SysWormholeLabel" xml:space="preserve">
+    <value>Класс червоточины</value>
+  </data>
+  <data name="WormholeShattered" xml:space="preserve">
+    <value>{0}, разрушенная</value>
+  </data>
+  <data name="WormholeThera" xml:space="preserve">
+    <value>{0}, Тера</value>
+  </data>
+  <data name="WormholeDrifter" xml:space="preserve">
+    <value>{0}, система дрифтеров</value>
+  </data>
+  <data name="WormholeClassUnknown" xml:space="preserve">
+    <value>неизвестен</value>
+  </data>
+  <data name="SysEffectLabel" xml:space="preserve">
+    <value>Эффект</value>
+  </data>
+  <data name="EffectNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="EffectNotRead" xml:space="preserve">
+    <value>Неизвестно: импортируйте статические данные заново в настройках</value>
+  </data>
+  <data name="EffectPulsar" xml:space="preserve">
+    <value>Пульсар</value>
+  </data>
+  <data name="EffectMagnetar" xml:space="preserve">
+    <value>Магнетар</value>
+  </data>
+  <data name="EffectRedGiant" xml:space="preserve">
+    <value>Красный гигант</value>
+  </data>
+  <data name="EffectBlackHole" xml:space="preserve">
+    <value>Чёрная дыра</value>
+  </data>
+  <data name="EffectCataclysmic" xml:space="preserve">
+    <value>Катаклизмическая переменная</value>
+  </data>
+  <data name="EffectWolfRayet" xml:space="preserve">
+    <value>Звезда Вольфа — Райе</value>
+  </data>
+  <data name="EffectLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="EffectShieldHp" xml:space="preserve">
+    <value>Запас прочности щита</value>
+  </data>
+  <data name="EffectArmorHp" xml:space="preserve">
+    <value>Запас прочности брони</value>
+  </data>
+  <data name="EffectShieldResist" xml:space="preserve">
+    <value>Сопротивляемость щита</value>
+  </data>
+  <data name="EffectArmorResist" xml:space="preserve">
+    <value>Сопротивляемость брони</value>
+  </data>
+  <data name="EffectSignature" xml:space="preserve">
+    <value>Радиус сигнатуры</value>
+  </data>
+  <data name="EffectCapRecharge" xml:space="preserve">
+    <value>Время регенерации накопителя</value>
+  </data>
+  <data name="EffectCapacitor" xml:space="preserve">
+    <value>Ёмкость накопителя</value>
+  </data>
+  <data name="EffectNeut" xml:space="preserve">
+    <value>Мощность нейтрализаторов и вампиров</value>
+  </data>
+  <data name="EffectInertia" xml:space="preserve">
+    <value>Инертность</value>
+  </data>
+  <data name="EffectTargeting" xml:space="preserve">
+    <value>Дальность захвата целей</value>
+  </data>
+  <data name="EffectMissileVelocity" xml:space="preserve">
+    <value>Скорость ракет</value>
+  </data>
+  <data name="EffectShipVelocity" xml:space="preserve">
+    <value>Скорость корабля</value>
+  </data>
+  <data name="EffectExplosionVelocity" xml:space="preserve">
+    <value>Скорость взрыва ракет</value>
+  </data>
+  <data name="EffectExplosionRadius" xml:space="preserve">
+    <value>Радиус взрыва ракет</value>
+  </data>
+  <data name="EffectWeb" xml:space="preserve">
+    <value>Мощность стазис-индукторов</value>
+  </data>
+  <data name="EffectLocalArmorRep" xml:space="preserve">
+    <value>Объём ремонта брони</value>
+  </data>
+  <data name="EffectLocalShieldRep" xml:space="preserve">
+    <value>Объём накачки щита</value>
+  </data>
+  <data name="EffectRemoteShieldRep" xml:space="preserve">
+    <value>Объём дистанционной накачки щита</value>
+  </data>
+  <data name="EffectRemoteArmorRep" xml:space="preserve">
+    <value>Объём дистанционного ремонта брони</value>
+  </data>
+  <data name="EffectRemoteCap" xml:space="preserve">
+    <value>Объём дистанционной передачи энергии</value>
+  </data>
+  <data name="EffectTracking" xml:space="preserve">
+    <value>Скорость наведения турелей</value>
+  </data>
+  <data name="EffectDamage" xml:space="preserve">
+    <value>Урон</value>
+  </data>
+  <data name="EffectPainter" xml:space="preserve">
+    <value>Мощность целеуказателей</value>
+  </data>
+  <data name="EffectHeatDamage" xml:space="preserve">
+    <value>Урон модулям от перегрева</value>
+  </data>
+  <data name="EffectOverload" xml:space="preserve">
+    <value>Бонус перегрева</value>
+  </data>
+  <data name="EffectSmartbombRange" xml:space="preserve">
+    <value>Радиус смартбомб</value>
+  </data>
+  <data name="EffectSmartbombDamage" xml:space="preserve">
+    <value>Урон смартбомб</value>
+  </data>
+  <data name="EffectSmallWeapons" xml:space="preserve">
+    <value>Урон малых орудий</value>
+  </data>
+  <data name="TabSignatures" xml:space="preserve">
+    <value>Сигналы</value>
+  </data>
+  <data name="SigPaste" xml:space="preserve">
+    <value>Вставить скан</value>
+  </data>
+  <data name="TipSigPaste" xml:space="preserve">
+    <value>В окне сканера зондов в игре щёлкните один результат, нажмите Ctrl+A и Ctrl+C, затем эту кнопку или Ctrl+V здесь. Работает с игрой на любом языке.</value>
+  </data>
+  <data name="SigClear" xml:space="preserve">
+    <value>Убрать исчезнувшие и старые</value>
+  </data>
+  <data name="SigNone" xml:space="preserve">
+    <value>Для этой системы сигналов не сохранено. Скопируйте список из окна сканера зондов в игре и вставьте сюда.</value>
+  </data>
+  <data name="SigSummary" xml:space="preserve">
+    <value>В списке при последней вставке: {0}, {1} по времени EVE</value>
+  </data>
+  <data name="SigPasted" xml:space="preserve">
+    <value>Новых: {0}, на месте: {1}, исчезло: {2}</value>
+  </data>
+  <data name="SigNothing" xml:space="preserve">
+    <value>Из сканера зондов ничего не скопировано: список не изменился.</value>
+  </data>
+  <data name="SigColId" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="SigColGroup" xml:space="preserve">
+    <value>Группа</value>
+  </data>
+  <data name="SigColName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="SigColState" xml:space="preserve">
+    <value>Состояние</value>
+  </data>
+  <data name="SigColFirst" xml:space="preserve">
+    <value>Впервые замечен</value>
+  </data>
+  <data name="SigColLast" xml:space="preserve">
+    <value>Последний раз замечен</value>
+  </data>
+  <data name="SigColType" xml:space="preserve">
+    <value>Тип червоточины</value>
+  </data>
+  <data name="SigColLeads" xml:space="preserve">
+    <value>Ведёт в</value>
+  </data>
+  <data name="SigNew" xml:space="preserve">
+    <value>Новый</value>
+  </data>
+  <data name="SigListed" xml:space="preserve">
+    <value>На месте</value>
+  </data>
+  <data name="SigGone" xml:space="preserve">
+    <value>Нет с {0}</value>
+  </data>
+  <data name="SigOld" xml:space="preserve">
+    <value>До даунтайма</value>
+  </data>
+  <data name="TipSigGone" xml:space="preserve">
+    <value>Его не было в последней вставке. Если скопирована лишь часть списка, он может быть ещё на месте.</value>
+  </data>
+  <data name="TipSigOld" xml:space="preserve">
+    <value>В даунтайм (11:00 по времени EVE) каждый сигнал получает новый ID, поэтому этот уже не опознать. Само место может ещё существовать.</value>
+  </data>
   <data name="SkyhookOpen" xml:space="preserve">
     <value>{0}: открыт, осталось {1} (до {2:HH:mm} EVE)</value>
   </data>

@@ -2147,6 +2147,201 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   <data name="SkyhookTitle" xml:space="preserve">
     <value>{0} の襲撃できるスカイフック</value>
   </data>
+  <data name="SysWormholeLabel" xml:space="preserve">
+    <value>ワームホールクラス</value>
+  </data>
+  <data name="WormholeShattered" xml:space="preserve">
+    <value>{0}、シャッタード</value>
+  </data>
+  <data name="WormholeThera" xml:space="preserve">
+    <value>{0}、テーラ</value>
+  </data>
+  <data name="WormholeDrifter" xml:space="preserve">
+    <value>{0}、ドリフターの星系</value>
+  </data>
+  <data name="WormholeClassUnknown" xml:space="preserve">
+    <value>不明</value>
+  </data>
+  <data name="SysEffectLabel" xml:space="preserve">
+    <value>効果</value>
+  </data>
+  <data name="EffectNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="EffectNotRead" xml:space="preserve">
+    <value>不明：設定で静的データをもう一度インポートしてください</value>
+  </data>
+  <data name="EffectPulsar" xml:space="preserve">
+    <value>パルサー</value>
+  </data>
+  <data name="EffectMagnetar" xml:space="preserve">
+    <value>帯磁星</value>
+  </data>
+  <data name="EffectRedGiant" xml:space="preserve">
+    <value>赤色巨星</value>
+  </data>
+  <data name="EffectBlackHole" xml:space="preserve">
+    <value>ブラックホール</value>
+  </data>
+  <data name="EffectCataclysmic" xml:space="preserve">
+    <value>激変星</value>
+  </data>
+  <data name="EffectWolfRayet" xml:space="preserve">
+    <value>ウルフ・ライエ</value>
+  </data>
+  <data name="EffectLine" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="EffectShieldHp" xml:space="preserve">
+    <value>シールドHP</value>
+  </data>
+  <data name="EffectArmorHp" xml:space="preserve">
+    <value>アーマーHP</value>
+  </data>
+  <data name="EffectShieldResist" xml:space="preserve">
+    <value>シールドレジスタンス</value>
+  </data>
+  <data name="EffectArmorResist" xml:space="preserve">
+    <value>アーマーレジスタンス</value>
+  </data>
+  <data name="EffectSignature" xml:space="preserve">
+    <value>シグネチャ半径</value>
+  </data>
+  <data name="EffectCapRecharge" xml:space="preserve">
+    <value>キャパシタ回復時間</value>
+  </data>
+  <data name="EffectCapacitor" xml:space="preserve">
+    <value>キャパシタ容量</value>
+  </data>
+  <data name="EffectNeut" xml:space="preserve">
+    <value>エネルギーニュートラライザーとノスフェラトゥの強度</value>
+  </data>
+  <data name="EffectInertia" xml:space="preserve">
+    <value>慣性</value>
+  </data>
+  <data name="EffectTargeting" xml:space="preserve">
+    <value>ターゲット範囲</value>
+  </data>
+  <data name="EffectMissileVelocity" xml:space="preserve">
+    <value>ミサイル速度</value>
+  </data>
+  <data name="EffectShipVelocity" xml:space="preserve">
+    <value>艦船速度</value>
+  </data>
+  <data name="EffectExplosionVelocity" xml:space="preserve">
+    <value>ミサイル爆発速度</value>
+  </data>
+  <data name="EffectExplosionRadius" xml:space="preserve">
+    <value>ミサイル爆発半径</value>
+  </data>
+  <data name="EffectWeb" xml:space="preserve">
+    <value>ステイシスウェビファイヤーの強度</value>
+  </data>
+  <data name="EffectLocalArmorRep" xml:space="preserve">
+    <value>アーマーリペア量</value>
+  </data>
+  <data name="EffectLocalShieldRep" xml:space="preserve">
+    <value>シールドブースト量</value>
+  </data>
+  <data name="EffectRemoteShieldRep" xml:space="preserve">
+    <value>リモートシールドブースト量</value>
+  </data>
+  <data name="EffectRemoteArmorRep" xml:space="preserve">
+    <value>リモートアーマーリペア量</value>
+  </data>
+  <data name="EffectRemoteCap" xml:space="preserve">
+    <value>リモートキャパシタトランスミッター転送量</value>
+  </data>
+  <data name="EffectTracking" xml:space="preserve">
+    <value>タレット追跡速度</value>
+  </data>
+  <data name="EffectDamage" xml:space="preserve">
+    <value>ダメージ</value>
+  </data>
+  <data name="EffectPainter" xml:space="preserve">
+    <value>ターゲットペインターの強度</value>
+  </data>
+  <data name="EffectHeatDamage" xml:space="preserve">
+    <value>モジュールの過熱ダメージ</value>
+  </data>
+  <data name="EffectOverload" xml:space="preserve">
+    <value>過熱ボーナス</value>
+  </data>
+  <data name="EffectSmartbombRange" xml:space="preserve">
+    <value>スマートボムの範囲</value>
+  </data>
+  <data name="EffectSmartbombDamage" xml:space="preserve">
+    <value>スマートボムのダメージ</value>
+  </data>
+  <data name="EffectSmallWeapons" xml:space="preserve">
+    <value>小型兵器のダメージ</value>
+  </data>
+  <data name="TabSignatures" xml:space="preserve">
+    <value>シグネチャ</value>
+  </data>
+  <data name="SigPaste" xml:space="preserve">
+    <value>スキャンを貼り付け</value>
+  </data>
+  <data name="TipSigPaste" xml:space="preserve">
+    <value>ゲームのプローブスキャナーウィンドウで結果を1つクリックし、Ctrl+A、Ctrl+C を押してから、このボタンかここで Ctrl+V を押します。ゲームの言語は問いません。</value>
+  </data>
+  <data name="SigClear" xml:space="preserve">
+    <value>消滅・古いものを削除</value>
+  </data>
+  <data name="SigNone" xml:space="preserve">
+    <value>この星系のシグネチャは保存されていません。ゲームのプローブスキャナーウィンドウからリストをコピーして、ここに貼り付けてください。</value>
+  </data>
+  <data name="SigSummary" xml:space="preserve">
+    <value>最後の貼り付け時点で {0} 件、{1} EVE時間</value>
+  </data>
+  <data name="SigPasted" xml:space="preserve">
+    <value>新規 {0}、継続 {1}、消滅 {2}</value>
+  </data>
+  <data name="SigNothing" xml:space="preserve">
+    <value>プローブスキャナーからコピーされたものがありません。リストは変わっていません。</value>
+  </data>
+  <data name="SigColId" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="SigColGroup" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="SigColName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="SigColState" xml:space="preserve">
+    <value>状態</value>
+  </data>
+  <data name="SigColFirst" xml:space="preserve">
+    <value>初回確認</value>
+  </data>
+  <data name="SigColLast" xml:space="preserve">
+    <value>最終確認</value>
+  </data>
+  <data name="SigColType" xml:space="preserve">
+    <value>ワームホールの種類</value>
+  </data>
+  <data name="SigColLeads" xml:space="preserve">
+    <value>行き先</value>
+  </data>
+  <data name="SigNew" xml:space="preserve">
+    <value>新規</value>
+  </data>
+  <data name="SigListed" xml:space="preserve">
+    <value>継続</value>
+  </data>
+  <data name="SigGone" xml:space="preserve">
+    <value>{0} から消滅</value>
+  </data>
+  <data name="SigOld" xml:space="preserve">
+    <value>ダウンタイム前</value>
+  </data>
+  <data name="TipSigGone" xml:space="preserve">
+    <value>最後の貼り付けに含まれていませんでした。リストの一部だけをコピーした場合は、まだ残っているかもしれません。</value>
+  </data>
+  <data name="TipSigOld" xml:space="preserve">
+    <value>ダウンタイム（EVE時間 11:00）で全シグネチャのIDが変わるため、これはもう見分けられません。サイト自体は残っているかもしれません。</value>
+  </data>
   <data name="SkyhookOpen" xml:space="preserve">
     <value>{0}：襲撃可能、残り {1}（EVE {2:HH:mm} まで）</value>
   </data>

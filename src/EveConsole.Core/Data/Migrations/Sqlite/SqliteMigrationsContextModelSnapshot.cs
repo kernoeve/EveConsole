@@ -8878,6 +8878,55 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.ToTable("EsiStructureNameFailures", (string)null);
                 });
 
+            modelBuilder.Entity("EveConsole.Models.SystemSignature", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("FirstSeen")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("GoneAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Group")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsWormhole")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("LastSeen")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("LeadsTo")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("SystemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("WormholeType")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SystemId", "Code")
+                        .IsUnique();
+
+                    b.ToTable("SystemSignatures");
+                });
+
             modelBuilder.Entity("EveConsole.Models.TrackedOrder", b =>
                 {
                     b.Property<int>("Id")

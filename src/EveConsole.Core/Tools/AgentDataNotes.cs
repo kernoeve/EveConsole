@@ -214,7 +214,7 @@ public static class AgentDataNotes
             AssetValueConfigId   -> which MarketPricingConfigs row
             AssetValuePriceType  -> 'Sell', 'Buy' or 'Midpoint' (the screens call Midpoint "Split")
           MarketItemPrices holds the stored daily price per item:
-            columns are ConfigId, TypeId, BuyPrice, SellPrice, Midpoint, FromMarketData, SellEstimated
+            columns are ConfigId, TypeId, BuyPrice, SellPrice, Midpoint, FromMarketData
 
         So: join MarketItemPrices on TypeId, take the column AssetValuePriceType names, and
 
@@ -228,9 +228,9 @@ public static class AgentDataNotes
         choice and the build-cost gap fill that make the stored number the app's own answer.
 
         ⚠️ The stored price ALREADY includes the "% over build cost" fill for items with no
-        market. Rows carrying FromMarketData = false are that fill, as is the
-        SellPrice of a row with SellEstimated = true (the market had bids only). Do not add a markup
-        yourself and do not exclude those rows as though they were missing.
+        market. FromMarketData = false marks that fill; SellEstimated = true
+        marks a SellPrice alone filled so. Do not add a markup
+        yourself or leave those rows out as missing.
 
         FALLBACK. Where an item has no market price at all, use ContractPrices.BestPrice.
         Say when you have fallen back to it.

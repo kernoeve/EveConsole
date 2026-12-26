@@ -2915,6 +2915,266 @@ No capital system, so no zone</value>
     <value>Skyhooks that can be raided in {0}</value>
     <comment>Map hover on a skyhook mark. {0} the system or region.</comment>
   </data>
+  <data name="SysWormholeLabel" xml:space="preserve">
+    <value>Wormhole class</value>
+    <comment>System page: label before the wormhole class, such as C3.</comment>
+  </data>
+  <data name="WormholeShattered" xml:space="preserve">
+    <value>{0}, shattered</value>
+    <comment>After a wormhole class. {0} is the class, such as C5. Shattered is EVE's word for systems whose planets are broken up.</comment>
+  </data>
+  <data name="WormholeThera" xml:space="preserve">
+    <value>{0}, Thera</value>
+    <comment>Thera's class. {0} is the class, C12. Thera is a system's name.</comment>
+  </data>
+  <data name="WormholeDrifter" xml:space="preserve">
+    <value>{0}, a Drifter system</value>
+    <comment>One of the five systems held by the Drifters, an NPC faction. {0} is the class, such as C14.</comment>
+  </data>
+  <data name="WormholeClassUnknown" xml:space="preserve">
+    <value>not known</value>
+    <comment>System page: the static data gives no class for this wormhole system.</comment>
+  </data>
+  <data name="SysEffectLabel" xml:space="preserve">
+    <value>Effect</value>
+    <comment>System page: label before a wormhole system's effect, such as Pulsar.</comment>
+  </data>
+  <data name="EffectNone" xml:space="preserve">
+    <value>None</value>
+    <comment>A wormhole system without an effect.</comment>
+  </data>
+  <data name="EffectNotRead" xml:space="preserve">
+    <value>Not known: import the static data again in Settings</value>
+    <comment>The static data was imported by an older version that did not keep the effects. Settings has the import.</comment>
+  </data>
+  <data name="EffectPulsar" xml:space="preserve">
+    <value>Pulsar</value>
+    <comment>Wormhole effect, the game's name.</comment>
+  </data>
+  <data name="EffectMagnetar" xml:space="preserve">
+    <value>Magnetar</value>
+    <comment>Wormhole effect, the game's name.</comment>
+  </data>
+  <data name="EffectRedGiant" xml:space="preserve">
+    <value>Red Giant</value>
+    <comment>Wormhole effect, the game's name.</comment>
+  </data>
+  <data name="EffectBlackHole" xml:space="preserve">
+    <value>Black Hole</value>
+    <comment>Wormhole effect, the game's name.</comment>
+  </data>
+  <data name="EffectCataclysmic" xml:space="preserve">
+    <value>Cataclysmic Variable</value>
+    <comment>Wormhole effect, the game's name.</comment>
+  </data>
+  <data name="EffectWolfRayet" xml:space="preserve">
+    <value>Wolf-Rayet Star</value>
+    <comment>Wormhole effect, the game's name.</comment>
+  </data>
+  <data name="EffectLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>One line of a wormhole effect's tooltip. {0} is what changes, {1} by how much, such as +30%.</comment>
+  </data>
+  <data name="EffectShieldHp" xml:space="preserve">
+    <value>Shield hit points</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectArmorHp" xml:space="preserve">
+    <value>Armor hit points</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectShieldResist" xml:space="preserve">
+    <value>Shield resistances</value>
+    <comment>Wormhole effect: resistance to all four damage types.</comment>
+  </data>
+  <data name="EffectArmorResist" xml:space="preserve">
+    <value>Armor resistances</value>
+    <comment>Wormhole effect: resistance to all four damage types.</comment>
+  </data>
+  <data name="EffectSignature" xml:space="preserve">
+    <value>Signature radius</value>
+    <comment>Wormhole effect: a ship's signature radius.</comment>
+  </data>
+  <data name="EffectCapRecharge" xml:space="preserve">
+    <value>Capacitor recharge time</value>
+    <comment>Wormhole effect: longer is worse.</comment>
+  </data>
+  <data name="EffectCapacitor" xml:space="preserve">
+    <value>Capacitor capacity</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectNeut" xml:space="preserve">
+    <value>Energy neutralizer and nosferatu strength</value>
+    <comment>Wormhole effect: energy neutralizers and energy nosferatu.</comment>
+  </data>
+  <data name="EffectInertia" xml:space="preserve">
+    <value>Inertia</value>
+    <comment>Wormhole effect: more makes a ship turn and align slower.</comment>
+  </data>
+  <data name="EffectTargeting" xml:space="preserve">
+    <value>Targeting range</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectMissileVelocity" xml:space="preserve">
+    <value>Missile velocity</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectShipVelocity" xml:space="preserve">
+    <value>Ship velocity</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectExplosionVelocity" xml:space="preserve">
+    <value>Missile explosion velocity</value>
+    <comment>Wormhole effect: a missile's explosion velocity.</comment>
+  </data>
+  <data name="EffectExplosionRadius" xml:space="preserve">
+    <value>Missile explosion radius</value>
+    <comment>Wormhole effect: a missile's explosion radius; larger is worse against small ships.</comment>
+  </data>
+  <data name="EffectWeb" xml:space="preserve">
+    <value>Stasis webifier strength</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectLocalArmorRep" xml:space="preserve">
+    <value>Armor repair amount</value>
+    <comment>Wormhole effect: a ship's own armor repairers.</comment>
+  </data>
+  <data name="EffectLocalShieldRep" xml:space="preserve">
+    <value>Shield boost amount</value>
+    <comment>Wormhole effect: a ship's own shield boosters.</comment>
+  </data>
+  <data name="EffectRemoteShieldRep" xml:space="preserve">
+    <value>Remote shield boost amount</value>
+    <comment>Wormhole effect: shield boosters used on another ship.</comment>
+  </data>
+  <data name="EffectRemoteArmorRep" xml:space="preserve">
+    <value>Remote armor repair amount</value>
+    <comment>Wormhole effect: armor repairers used on another ship.</comment>
+  </data>
+  <data name="EffectRemoteCap" xml:space="preserve">
+    <value>Remote capacitor transmitter amount</value>
+    <comment>Wormhole effect: capacitor sent to another ship.</comment>
+  </data>
+  <data name="EffectTracking" xml:space="preserve">
+    <value>Turret tracking speed</value>
+    <comment>Wormhole effect: turret tracking speed.</comment>
+  </data>
+  <data name="EffectDamage" xml:space="preserve">
+    <value>Damage</value>
+    <comment>Wormhole effect: damage of all weapons.</comment>
+  </data>
+  <data name="EffectPainter" xml:space="preserve">
+    <value>Target painter strength</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectHeatDamage" xml:space="preserve">
+    <value>Overheating damage to modules</value>
+    <comment>Wormhole effect: damage modules take from overheating.</comment>
+  </data>
+  <data name="EffectOverload" xml:space="preserve">
+    <value>Overheating bonus</value>
+    <comment>Wormhole effect: the bonus an overheated module gives.</comment>
+  </data>
+  <data name="EffectSmartbombRange" xml:space="preserve">
+    <value>Smartbomb range</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectSmartbombDamage" xml:space="preserve">
+    <value>Smartbomb damage</value>
+    <comment>Wormhole effect: what changes.</comment>
+  </data>
+  <data name="EffectSmallWeapons" xml:space="preserve">
+    <value>Small weapon damage</value>
+    <comment>Wormhole effect: damage of small weapons only.</comment>
+  </data>
+  <data name="TabSignatures" xml:space="preserve">
+    <value>Signatures</value>
+    <comment>System page tab: cosmic signatures scanned with probes.</comment>
+  </data>
+  <data name="SigPaste" xml:space="preserve">
+    <value>Paste scan</value>
+    <comment>Button: reads the list copied from the game's probe scanner window.</comment>
+  </data>
+  <data name="TipSigPaste" xml:space="preserve">
+    <value>In the game's Probe Scanner window click one result, press Ctrl+A and Ctrl+C, then press this, or Ctrl+V here. Works with the game in any language.</value>
+    <comment>Tooltip of Paste scan.</comment>
+  </data>
+  <data name="SigClear" xml:space="preserve">
+    <value>Remove gone and old</value>
+    <comment>Button: takes signatures marked gone or from before downtime off the list.</comment>
+  </data>
+  <data name="SigNone" xml:space="preserve">
+    <value>No signatures kept for this system. Copy the list from the game's Probe Scanner window and paste it here.</value>
+    <comment>The Signatures tab with nothing in it.</comment>
+  </data>
+  <data name="SigSummary" xml:space="preserve">
+    <value>{0} listed at the last paste, {1} EVE time</value>
+    <comment>Above the signatures. {0} how many are listed as of the last paste, {1} the time of the last paste, EVE time.</comment>
+  </data>
+  <data name="SigPasted" xml:space="preserve">
+    <value>{0} new, {1} still there, {2} gone</value>
+    <comment>After a paste. {0} new signatures, {1} that were on the list already, {2} no longer on it.</comment>
+  </data>
+  <data name="SigNothing" xml:space="preserve">
+    <value>Nothing copied from the probe scanner: the list is as it was.</value>
+    <comment>After a paste that held no signature.</comment>
+  </data>
+  <data name="SigColId" xml:space="preserve">
+    <value>ID</value>
+    <comment>Column: the signature's id, such as ABC-123.</comment>
+  </data>
+  <data name="SigColGroup" xml:space="preserve">
+    <value>Group</value>
+    <comment>Column: the kind of site, such as Gas Site, in the game client's language.</comment>
+  </data>
+  <data name="SigColName" xml:space="preserve">
+    <value>Name</value>
+    <comment>Column: the site's name.</comment>
+  </data>
+  <data name="SigColState" xml:space="preserve">
+    <value>State</value>
+    <comment>Column: new, still there, gone or from before downtime.</comment>
+  </data>
+  <data name="SigColFirst" xml:space="preserve">
+    <value>First seen</value>
+    <comment>Column: when the signature was first in a paste, EVE time.</comment>
+  </data>
+  <data name="SigColLast" xml:space="preserve">
+    <value>Last seen</value>
+    <comment>Column: when the signature was last in a paste, EVE time.</comment>
+  </data>
+  <data name="SigColType" xml:space="preserve">
+    <value>Wormhole type</value>
+    <comment>Column to type in: a wormhole's type, such as K162.</comment>
+  </data>
+  <data name="SigColLeads" xml:space="preserve">
+    <value>Leads to</value>
+    <comment>Column to type in: the system or kind of space a wormhole leads to.</comment>
+  </data>
+  <data name="SigNew" xml:space="preserve">
+    <value>New</value>
+    <comment>State: first seen in the last paste.</comment>
+  </data>
+  <data name="SigListed" xml:space="preserve">
+    <value>Still there</value>
+    <comment>State: in the last paste and in an earlier one.</comment>
+  </data>
+  <data name="SigGone" xml:space="preserve">
+    <value>Gone since {0}</value>
+    <comment>State: not in the last paste. {0} is when that was, EVE time.</comment>
+  </data>
+  <data name="SigOld" xml:space="preserve">
+    <value>From before downtime</value>
+    <comment>State: last seen before the daily downtime, after which every signature has another id.</comment>
+  </data>
+  <data name="TipSigGone" xml:space="preserve">
+    <value>It wasn't in the last paste. If only part of the list was copied, it may still be there.</value>
+    <comment>Tooltip on a signature marked gone.</comment>
+  </data>
+  <data name="TipSigOld" xml:space="preserve">
+    <value>Every signature gets a new id at downtime (11:00 EVE time), so this one can't be recognised any more. The site itself may still be there.</value>
+    <comment>Tooltip on a signature last seen before downtime.</comment>
+  </data>
   <data name="SkyhookOpen" xml:space="preserve">
     <value>{0}: open, {1} left (until EVE {2:HH:mm})</value>
     <comment>One skyhook whose window is open. {0} the planet, {1} how long it stays open (DurationHm/DurationM), {2} when it closes, in EVE time (UTC).</comment>

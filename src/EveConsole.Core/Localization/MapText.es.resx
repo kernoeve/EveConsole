@@ -2189,6 +2189,201 @@ Sin sistema capital, así que sin zona</value>
   <data name="SkyhookTitle" xml:space="preserve">
     <value>Skyhooks que se pueden saquear en {0}</value>
   </data>
+  <data name="SysWormholeLabel" xml:space="preserve">
+    <value>Clase de agujero de gusano</value>
+  </data>
+  <data name="WormholeShattered" xml:space="preserve">
+    <value>{0}, fragmentado</value>
+  </data>
+  <data name="WormholeThera" xml:space="preserve">
+    <value>{0}, Thera</value>
+  </data>
+  <data name="WormholeDrifter" xml:space="preserve">
+    <value>{0}, un sistema drifter</value>
+  </data>
+  <data name="WormholeClassUnknown" xml:space="preserve">
+    <value>desconocida</value>
+  </data>
+  <data name="SysEffectLabel" xml:space="preserve">
+    <value>Efecto</value>
+  </data>
+  <data name="EffectNone" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="EffectNotRead" xml:space="preserve">
+    <value>Desconocido: vuelve a importar los datos estáticos en Ajustes</value>
+  </data>
+  <data name="EffectPulsar" xml:space="preserve">
+    <value>Púlsar</value>
+  </data>
+  <data name="EffectMagnetar" xml:space="preserve">
+    <value>Magnetar</value>
+  </data>
+  <data name="EffectRedGiant" xml:space="preserve">
+    <value>Gigante roja</value>
+  </data>
+  <data name="EffectBlackHole" xml:space="preserve">
+    <value>Agujero negro</value>
+  </data>
+  <data name="EffectCataclysmic" xml:space="preserve">
+    <value>Variable cataclísmica</value>
+  </data>
+  <data name="EffectWolfRayet" xml:space="preserve">
+    <value>Estrella Wolf-Rayet</value>
+  </data>
+  <data name="EffectLine" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="EffectShieldHp" xml:space="preserve">
+    <value>Puntos de escudo</value>
+  </data>
+  <data name="EffectArmorHp" xml:space="preserve">
+    <value>Puntos de blindaje</value>
+  </data>
+  <data name="EffectShieldResist" xml:space="preserve">
+    <value>Resistencias de escudo</value>
+  </data>
+  <data name="EffectArmorResist" xml:space="preserve">
+    <value>Resistencias de blindaje</value>
+  </data>
+  <data name="EffectSignature" xml:space="preserve">
+    <value>Radio de señal</value>
+  </data>
+  <data name="EffectCapRecharge" xml:space="preserve">
+    <value>Tiempo de recarga del condensador</value>
+  </data>
+  <data name="EffectCapacitor" xml:space="preserve">
+    <value>Capacidad del condensador</value>
+  </data>
+  <data name="EffectNeut" xml:space="preserve">
+    <value>Potencia de neutralizadores y nosferatus de energía</value>
+  </data>
+  <data name="EffectInertia" xml:space="preserve">
+    <value>Inercia</value>
+  </data>
+  <data name="EffectTargeting" xml:space="preserve">
+    <value>Alcance de fijación</value>
+  </data>
+  <data name="EffectMissileVelocity" xml:space="preserve">
+    <value>Velocidad de misiles</value>
+  </data>
+  <data name="EffectShipVelocity" xml:space="preserve">
+    <value>Velocidad de la nave</value>
+  </data>
+  <data name="EffectExplosionVelocity" xml:space="preserve">
+    <value>Velocidad de explosión de misiles</value>
+  </data>
+  <data name="EffectExplosionRadius" xml:space="preserve">
+    <value>Radio de explosión de misiles</value>
+  </data>
+  <data name="EffectWeb" xml:space="preserve">
+    <value>Potencia de redes de estasis</value>
+  </data>
+  <data name="EffectLocalArmorRep" xml:space="preserve">
+    <value>Cantidad de reparación de blindaje</value>
+  </data>
+  <data name="EffectLocalShieldRep" xml:space="preserve">
+    <value>Cantidad de recarga de escudo</value>
+  </data>
+  <data name="EffectRemoteShieldRep" xml:space="preserve">
+    <value>Cantidad de recarga de escudo remota</value>
+  </data>
+  <data name="EffectRemoteArmorRep" xml:space="preserve">
+    <value>Cantidad de reparación de blindaje remota</value>
+  </data>
+  <data name="EffectRemoteCap" xml:space="preserve">
+    <value>Cantidad de transmisión remota de condensador</value>
+  </data>
+  <data name="EffectTracking" xml:space="preserve">
+    <value>Velocidad de seguimiento de torretas</value>
+  </data>
+  <data name="EffectDamage" xml:space="preserve">
+    <value>Daño</value>
+  </data>
+  <data name="EffectPainter" xml:space="preserve">
+    <value>Potencia de marcadores de objetivo</value>
+  </data>
+  <data name="EffectHeatDamage" xml:space="preserve">
+    <value>Daño por sobrecalentamiento a los módulos</value>
+  </data>
+  <data name="EffectOverload" xml:space="preserve">
+    <value>Bonificación por sobrecalentamiento</value>
+  </data>
+  <data name="EffectSmartbombRange" xml:space="preserve">
+    <value>Alcance de bombas inteligentes</value>
+  </data>
+  <data name="EffectSmartbombDamage" xml:space="preserve">
+    <value>Daño de bombas inteligentes</value>
+  </data>
+  <data name="EffectSmallWeapons" xml:space="preserve">
+    <value>Daño de armas pequeñas</value>
+  </data>
+  <data name="TabSignatures" xml:space="preserve">
+    <value>Señales</value>
+  </data>
+  <data name="SigPaste" xml:space="preserve">
+    <value>Pegar escaneo</value>
+  </data>
+  <data name="TipSigPaste" xml:space="preserve">
+    <value>En la ventana del escáner de sondas del juego, haz clic en un resultado, pulsa Ctrl+A y Ctrl+C, y luego este botón, o Ctrl+V aquí. Funciona con el juego en cualquier idioma.</value>
+  </data>
+  <data name="SigClear" xml:space="preserve">
+    <value>Quitar desaparecidas y antiguas</value>
+  </data>
+  <data name="SigNone" xml:space="preserve">
+    <value>No hay señales guardadas de este sistema. Copia la lista de la ventana del escáner de sondas del juego y pégala aquí.</value>
+  </data>
+  <data name="SigSummary" xml:space="preserve">
+    <value>{0} en la lista al pegar por última vez, {1} hora EVE</value>
+  </data>
+  <data name="SigPasted" xml:space="preserve">
+    <value>{0} nuevas, {1} siguen ahí, {2} desaparecidas</value>
+  </data>
+  <data name="SigNothing" xml:space="preserve">
+    <value>No hay nada copiado del escáner de sondas: la lista sigue como estaba.</value>
+  </data>
+  <data name="SigColId" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="SigColGroup" xml:space="preserve">
+    <value>Grupo</value>
+  </data>
+  <data name="SigColName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="SigColState" xml:space="preserve">
+    <value>Estado</value>
+  </data>
+  <data name="SigColFirst" xml:space="preserve">
+    <value>Vista por primera vez</value>
+  </data>
+  <data name="SigColLast" xml:space="preserve">
+    <value>Vista por última vez</value>
+  </data>
+  <data name="SigColType" xml:space="preserve">
+    <value>Tipo de agujero</value>
+  </data>
+  <data name="SigColLeads" xml:space="preserve">
+    <value>Lleva a</value>
+  </data>
+  <data name="SigNew" xml:space="preserve">
+    <value>Nueva</value>
+  </data>
+  <data name="SigListed" xml:space="preserve">
+    <value>Sigue ahí</value>
+  </data>
+  <data name="SigGone" xml:space="preserve">
+    <value>Desaparecida desde {0}</value>
+  </data>
+  <data name="SigOld" xml:space="preserve">
+    <value>De antes del mantenimiento</value>
+  </data>
+  <data name="TipSigGone" xml:space="preserve">
+    <value>No estaba en lo último que se pegó. Si solo se copió parte de la lista, puede que siga ahí.</value>
+  </data>
+  <data name="TipSigOld" xml:space="preserve">
+    <value>Con el mantenimiento (11:00 hora EVE) cada señal recibe un ID nuevo, así que esta ya no se puede reconocer. El sitio en sí puede seguir ahí.</value>
+  </data>
   <data name="SkyhookOpen" xml:space="preserve">
     <value>{0}: abierto, quedan {1} (hasta las {2:HH:mm} EVE)</value>
   </data>

@@ -2147,6 +2147,201 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   <data name="SkyhookTitle" xml:space="preserve">
     <value>{0} 可以掠夺的天钩</value>
   </data>
+  <data name="SysWormholeLabel" xml:space="preserve">
+    <value>虫洞等级</value>
+  </data>
+  <data name="WormholeShattered" xml:space="preserve">
+    <value>{0}，破碎</value>
+  </data>
+  <data name="WormholeThera" xml:space="preserve">
+    <value>{0}，席拉</value>
+  </data>
+  <data name="WormholeDrifter" xml:space="preserve">
+    <value>{0}，流浪者星系</value>
+  </data>
+  <data name="WormholeClassUnknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="SysEffectLabel" xml:space="preserve">
+    <value>效果</value>
+  </data>
+  <data name="EffectNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="EffectNotRead" xml:space="preserve">
+    <value>未知：请在设置中重新导入静态数据</value>
+  </data>
+  <data name="EffectPulsar" xml:space="preserve">
+    <value>脉冲星</value>
+  </data>
+  <data name="EffectMagnetar" xml:space="preserve">
+    <value>磁星</value>
+  </data>
+  <data name="EffectRedGiant" xml:space="preserve">
+    <value>红巨星</value>
+  </data>
+  <data name="EffectBlackHole" xml:space="preserve">
+    <value>黑洞</value>
+  </data>
+  <data name="EffectCataclysmic" xml:space="preserve">
+    <value>激变变星</value>
+  </data>
+  <data name="EffectWolfRayet" xml:space="preserve">
+    <value>沃尔夫-拉叶星</value>
+  </data>
+  <data name="EffectLine" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="EffectShieldHp" xml:space="preserve">
+    <value>护盾值</value>
+  </data>
+  <data name="EffectArmorHp" xml:space="preserve">
+    <value>装甲值</value>
+  </data>
+  <data name="EffectShieldResist" xml:space="preserve">
+    <value>护盾抗性</value>
+  </data>
+  <data name="EffectArmorResist" xml:space="preserve">
+    <value>装甲抗性</value>
+  </data>
+  <data name="EffectSignature" xml:space="preserve">
+    <value>信号半径</value>
+  </data>
+  <data name="EffectCapRecharge" xml:space="preserve">
+    <value>电容回充时间</value>
+  </data>
+  <data name="EffectCapacitor" xml:space="preserve">
+    <value>电容容量</value>
+  </data>
+  <data name="EffectNeut" xml:space="preserve">
+    <value>能量中和器与掠能器强度</value>
+  </data>
+  <data name="EffectInertia" xml:space="preserve">
+    <value>惯性</value>
+  </data>
+  <data name="EffectTargeting" xml:space="preserve">
+    <value>锁定范围</value>
+  </data>
+  <data name="EffectMissileVelocity" xml:space="preserve">
+    <value>导弹速度</value>
+  </data>
+  <data name="EffectShipVelocity" xml:space="preserve">
+    <value>舰船速度</value>
+  </data>
+  <data name="EffectExplosionVelocity" xml:space="preserve">
+    <value>导弹爆炸速度</value>
+  </data>
+  <data name="EffectExplosionRadius" xml:space="preserve">
+    <value>导弹爆炸半径</value>
+  </data>
+  <data name="EffectWeb" xml:space="preserve">
+    <value>停滞缠绕光束强度</value>
+  </data>
+  <data name="EffectLocalArmorRep" xml:space="preserve">
+    <value>装甲维修量</value>
+  </data>
+  <data name="EffectLocalShieldRep" xml:space="preserve">
+    <value>护盾回充量</value>
+  </data>
+  <data name="EffectRemoteShieldRep" xml:space="preserve">
+    <value>远程护盾回充量</value>
+  </data>
+  <data name="EffectRemoteArmorRep" xml:space="preserve">
+    <value>远程装甲维修量</value>
+  </data>
+  <data name="EffectRemoteCap" xml:space="preserve">
+    <value>远程电容传输量</value>
+  </data>
+  <data name="EffectTracking" xml:space="preserve">
+    <value>炮台跟踪速度</value>
+  </data>
+  <data name="EffectDamage" xml:space="preserve">
+    <value>伤害</value>
+  </data>
+  <data name="EffectPainter" xml:space="preserve">
+    <value>目标标记强度</value>
+  </data>
+  <data name="EffectHeatDamage" xml:space="preserve">
+    <value>装备过热损伤</value>
+  </data>
+  <data name="EffectOverload" xml:space="preserve">
+    <value>过热加成</value>
+  </data>
+  <data name="EffectSmartbombRange" xml:space="preserve">
+    <value>立场炸弹范围</value>
+  </data>
+  <data name="EffectSmartbombDamage" xml:space="preserve">
+    <value>立场炸弹伤害</value>
+  </data>
+  <data name="EffectSmallWeapons" xml:space="preserve">
+    <value>小型武器伤害</value>
+  </data>
+  <data name="TabSignatures" xml:space="preserve">
+    <value>信号</value>
+  </data>
+  <data name="SigPaste" xml:space="preserve">
+    <value>粘贴扫描结果</value>
+  </data>
+  <data name="TipSigPaste" xml:space="preserve">
+    <value>在游戏的探针扫描窗口中点击一个结果，按 Ctrl+A 和 Ctrl+C，然后按此按钮或在此处按 Ctrl+V。支持任何语言的游戏客户端。</value>
+  </data>
+  <data name="SigClear" xml:space="preserve">
+    <value>移除已消失和过期的</value>
+  </data>
+  <data name="SigNone" xml:space="preserve">
+    <value>此星系没有保存的信号。请从游戏的探针扫描窗口复制列表并粘贴到此处。</value>
+  </data>
+  <data name="SigSummary" xml:space="preserve">
+    <value>上次粘贴时列出 {0} 个，EVE 时间 {1}</value>
+  </data>
+  <data name="SigPasted" xml:space="preserve">
+    <value>新增 {0}，仍在 {1}，消失 {2}</value>
+  </data>
+  <data name="SigNothing" xml:space="preserve">
+    <value>没有从探针扫描窗口复制的内容：列表保持不变。</value>
+  </data>
+  <data name="SigColId" xml:space="preserve">
+    <value>ID</value>
+  </data>
+  <data name="SigColGroup" xml:space="preserve">
+    <value>组别</value>
+  </data>
+  <data name="SigColName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="SigColState" xml:space="preserve">
+    <value>状态</value>
+  </data>
+  <data name="SigColFirst" xml:space="preserve">
+    <value>首次发现</value>
+  </data>
+  <data name="SigColLast" xml:space="preserve">
+    <value>最后发现</value>
+  </data>
+  <data name="SigColType" xml:space="preserve">
+    <value>虫洞类型</value>
+  </data>
+  <data name="SigColLeads" xml:space="preserve">
+    <value>通往</value>
+  </data>
+  <data name="SigNew" xml:space="preserve">
+    <value>新增</value>
+  </data>
+  <data name="SigListed" xml:space="preserve">
+    <value>仍在</value>
+  </data>
+  <data name="SigGone" xml:space="preserve">
+    <value>自 {0} 消失</value>
+  </data>
+  <data name="SigOld" xml:space="preserve">
+    <value>停机维护前</value>
+  </data>
+  <data name="TipSigGone" xml:space="preserve">
+    <value>上次粘贴的内容中没有它。如果只复制了部分列表，它可能仍然存在。</value>
+  </data>
+  <data name="TipSigOld" xml:space="preserve">
+    <value>停机维护（EVE 时间 11:00）后所有信号都会更换 ID，因此无法再识别此信号。地点本身可能仍然存在。</value>
+  </data>
   <data name="SkyhookOpen" xml:space="preserve">
     <value>{0}：已开放，剩余 {1}（至 EVE {2:HH:mm}）</value>
   </data>

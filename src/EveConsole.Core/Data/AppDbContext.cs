@@ -174,6 +174,7 @@ public partial class AppDbContext : DbContext
     public DbSet<ManualJumpBridge>     ManualJumpBridges     => Set<ManualJumpBridge>();
     public DbSet<EveScoutConnection>   EveScoutConnections   => Set<EveScoutConnection>();
     public DbSet<EveScoutStorm>        EveScoutStorms        => Set<EveScoutStorm>();
+    public DbSet<SystemSignature>      SystemSignatures      => Set<SystemSignature>();
     public DbSet<IntelReportCharacter> IntelReportCharacters => Set<IntelReportCharacter>();
     public DbSet<IntelLastSeen>        IntelLastSeens        => Set<IntelLastSeen>();
     public DbSet<IntelWatchEntry>      IntelWatchEntries     => Set<IntelWatchEntry>();

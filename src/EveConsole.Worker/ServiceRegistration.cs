@@ -619,6 +619,7 @@ public static class ServiceRegistration
         services.AddSingleton<TableBrowser>();
         services.AddSingleton<AssetList>();
         services.AddSingleton<SavedFilterStore>();
+        services.AddSingleton<SignatureStore>();
         services.AddSingleton<StructureStore>();
         services.AddSingleton<AppraisalService>();
         services.AddSingleton<MarketGroupLists>();
