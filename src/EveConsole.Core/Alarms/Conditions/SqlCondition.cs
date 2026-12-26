@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.Json;
-using Microsoft.Data.Sqlite;
-using EveConsole.Data;
+using EveConsole.Agent;
+using EveConsole.Agent.Tools.Data;
 using EveConsole.Localization;
 
 namespace EveConsole.Alarms.Conditions;
@@ -121,20 +121,16 @@ public sealed class SqlCondition : IAlarmCondition
         var labelColumn = ReadString(config, "label_column");
         var absent      = IsAbsentMode(config);
 
-        await using var conn = AppDb.Connect();
-        await conn.OpenAsync(ct);
-        await using var cmd = conn.Command(sql);
+        QueryRows found;
+        try { found = await ReadOnlyQuery.RunAsync(sql, SchemaFor(ctx), MaxRows, checkNames: false, ct: ct); }
+        catch (QueryRefusedException ex) { throw new InvalidOperationException(ex.Message, ex); }
 
         var rows = new List<Dictionary<string, object?>>();
-        await using (var r = await cmd.ExecuteReaderAsync(ct))
+        foreach (var values in found.Rows)
         {
-            while (rows.Count < MaxRows && await r.ReadAsync(ct))
-            {
-                var row = new Dictionary<string, object?>(r.FieldCount, StringComparer.OrdinalIgnoreCase);
-                for (var i = 0; i < r.FieldCount; i++)
-                    row[r.GetName(i)] = await r.IsDBNullAsync(i, ct) ? null : r.GetValue(i);
-                rows.Add(row);
-            }
+            var row = new Dictionary<string, object?>(values.Length, StringComparer.OrdinalIgnoreCase);
+            for (var i = 0; i < values.Length; i++) row[found.Columns[i]] = values[i];
+            rows.Add(row);
         }
 
         if (absent)
@@ -162,6 +158,23 @@ public sealed class SqlCondition : IAlarmCondition
         }
 
         return matches;
+    }
+
+    private AgentSchema? _agents, _owners;
+
+    /// <summary>
+    /// What this alarm's query may read. ⚠️ Held to it by the database, as the agent's own queries are: an alarm can send
+    /// what it finds out of the app, so one that could read a key would hand it over. Nobody's alarm reads those. One the
+    /// agent made doesn't read the private conversations it is not shown either; the capsuleer's own may.
+    /// </summary>
+    private AgentSchema SchemaFor(AlarmEvaluationContext ctx)
+    {
+        AgentSchema Build(bool conversations)
+        {
+            using var db = ctx.DbFactory.CreateDbContext();
+            return AgentSchema.Build(db, conversations);
+        }
+        return ctx.Alarm.CreatedBy == "agent" ? _agents ??= Build(false) : _owners ??= Build(true);
     }
 
     /// <summary>

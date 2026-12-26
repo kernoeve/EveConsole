@@ -3,8 +3,10 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using EveConsole.Alarms;
 using EveConsole.Data;
+using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using Microsoft.EntityFrameworkCore;
 
 namespace EveConsole.Agent.Tools.Actions;
@@ -19,17 +21,23 @@ public sealed class ManageAlarmsTool : IAgentTool
     private readonly AlarmConditionRegistry          _registry;
     private readonly AlarmService                    _service;
     private readonly AlarmPoster                     _poster;
+    private readonly AgentConfirmation               _confirmation;
+    private readonly EveChatService?                 _eveChat;
 
     public ManageAlarmsTool(
         IDbContextFactory<AppDbContext> dbFactory,
         AlarmConditionRegistry          registry,
         AlarmService                    service,
-        AlarmPoster                     poster)
+        AlarmPoster                     poster,
+        AgentConfirmation               confirmation,
+        EveChatService?                 eveChat = null)
     {
         _dbFactory = dbFactory;
         _registry  = registry;
         _service   = service;
         _poster    = poster;
+        _confirmation = confirmation;
+        _eveChat      = eveChat;
     }
 
     public string Name => "manage_alarms";
@@ -68,6 +76,10 @@ public sealed class ManageAlarmsTool : IAgentTool
            is away: a Slack or Discord webhook or an ntfy topic they named in Settings. "priority"
            (ntfy) is 1 silent to 5 urgent; "hold_minutes" (default 1) gathers what follows into one
            message. Optional "title" and "message".
+         - {"kind":"evechat","to":"<server>: #<channel>"} — posted in an EVEChat channel the
+           capsuleer may post in. Optional "message".
+         For send, evechat, or an "instruction" on agent_notify, the app shows the capsuleer the alarm and
+         asks them to agree before it is made. Call create without asking them yourself first.
            In title/body/message you may use {alarm} {summary} {count} {time} {date}.
 
          STAGED CONDITIONS
@@ -268,6 +280,8 @@ public sealed class ManageAlarmsTool : IAgentTool
         }
 
         var parsedActions = new List<(AlarmActionKind Kind, string Json)>();
+        var goesTo        = new List<AgentRequest.Fact>();
+        var instructions  = new List<AgentRequest.Fact>();
         foreach (var a in actionsEl.EnumerateArray())
         {
             var kindText = Str(a, "kind")?.ToLowerInvariant() ?? "";
@@ -279,12 +293,10 @@ public sealed class ManageAlarmsTool : IAgentTool
                 "alert"                               => AlarmActionKind.Alert,
                 "dialog"                              => AlarmActionKind.Dialog,
                 "send"                                => AlarmActionKind.Send,
-                // ⚠️ Never from here. What an agent reads may be written by somebody who wants it to pass on what it
-                // knows, and an alarm that posts by itself, long after, is how that would get out unseen.
-                "evechat" => throw new InvalidOperationException("Only the capsuleer can make an alarm post to EVEChat, in the Alarms tool."),
+                "evechat"                             => AlarmActionKind.EveChat,
                 _                                     => (AlarmActionKind?)null,
             } ?? throw new InvalidOperationException(
-                $"Unknown action kind '{kindText}'. Use tts, agent_notify, sound, alert, dialog or send.");
+                $"Unknown action kind '{kindText}'. Use tts, agent_notify, sound, alert, dialog, send or evechat.");
 
             // Everything except "kind" is that action's configuration.
             var cfgObj = new JsonObject();
@@ -303,7 +315,25 @@ public sealed class ManageAlarmsTool : IAgentTool
                         : $"No destination '{wanted}'. Available: {string.Join(", ", destinations.Select(d => d.Label))}");
                 cfgObj.Remove("to");
                 AlarmPoster.WriteConfig(cfgObj, to);
+                goesTo.AddRange(Going(to.Label, cfgObj));
             }
+
+            if (kind == AlarmActionKind.EveChat)
+            {
+                var channels = _eveChat?.Targets() ?? [];
+                var wanted   = Str(a, "to") ?? "";
+                if (channels.Where(c => string.Equals(c.Name, wanted, StringComparison.OrdinalIgnoreCase)).ToList() is not [var to])
+                    return Error(channels.Count == 0
+                        ? "There is no EVEChat channel to post in: the capsuleer has to be signed in to a server with one."
+                        : $"No EVEChat channel '{wanted}'. Available: {string.Join(", ", channels.Select(c => c.Name))}");
+                cfgObj.Remove("to");
+                cfgObj["server"]  = to.Address;
+                cfgObj["channel"] = to.ChannelId;
+                goesTo.AddRange(Going($"EVEChat: {to.Name}", cfgObj));
+            }
+
+            if (kind == AlarmActionKind.AgentNotify && Str(a, "instruction") is { } told && !string.IsNullOrWhiteSpace(told))
+                instructions.Add(new(AgentText.ConfirmInstruction, told));
 
             parsedActions.Add((kind, cfgObj.ToJsonString()));
         }
@@ -320,6 +350,13 @@ public sealed class ManageAlarmsTool : IAgentTool
             return Error($"The condition configuration was rejected: {ex.Message}");
         }
         if (condition.NormaliseConfig(conditionJson) is { } normalised) conditionJson = normalised;
+
+        // ⚠️ What the agent reads may be written by somebody who wants it to pass on what it knows, and an alarm that
+        // sends by itself, long after, is how that would get out unseen. So would an instruction it is given each time, as
+        // the capsuleer's own. Whatever else an alarm does stays on this screen.
+        if (goesTo.Count + instructions.Count > 0
+            && await _confirmation.RefusalAsync(Request(name.Trim(), condition, conditionJson, goesTo, instructions), ct) is { } refused)
+            return Error(refused);
 
         var repeat = string.Equals(Str(input, "repeat"), "one_shot", StringComparison.OrdinalIgnoreCase)
             ? AlarmRepeat.OneShot
@@ -370,6 +407,31 @@ public sealed class ManageAlarmsTool : IAgentTool
                         "before, and anything already matching right now was recorded as history " +
                         "rather than fired on.",
         });
+    }
+
+    /// <summary>Where it goes and in which words, as written: placeholders are filled in when it fires.</summary>
+    private static IEnumerable<AgentRequest.Fact> Going(string where, JsonObject config)
+    {
+        yield return new(AgentText.ConfirmAlarmSendsTo, where);
+        string Words(string key) => config[key] is JsonValue v && v.TryGetValue<string>(out var s) ? s : "";
+        var words = $"{Words("title")}\n{Words("message")}".Trim();
+        yield return new(AgentText.ConfirmAlarmText, words.Length > 0 ? words : AgentText.ConfirmAlarmOwnText);
+    }
+
+    private AgentRequest Request(string name, IAlarmCondition condition, string conditionJson, List<AgentRequest.Fact> goesTo, List<AgentRequest.Fact> instructions)
+    {
+        var config = JsonElement.Parse(conditionJson);
+        // ⚠️ A query in full: the description cuts it short, and what it reads is what would be sent. Last, though, and
+        // where it all goes first: neither a long query nor a long text may push a destination out of sight.
+        var watches = condition.TypeKey == "sql" && Str(config, "sql") is { } sql ? sql : condition.Describe(config);
+        return new(string.Format(goesTo.Count > 0 ? AgentText.ConfirmAlarmSends : AgentText.ConfirmAlarmInstructed, _confirmation.AgentName),
+            [
+                new(AgentText.ConfirmAlarmName, name),
+                .. goesTo.OrderBy(f => f.Label != AgentText.ConfirmAlarmSendsTo),
+                .. instructions,
+                new(AgentText.ConfirmAlarmWatches, $"{condition.ScreenName}\n{watches}"),
+            ],
+            goesTo.Count > 0 ? AgentText.ConfirmAlarmSendsNote : AgentText.ConfirmAlarmNote);
     }
 
     private async Task<string> DeleteAsync(JsonElement input, CancellationToken ct)

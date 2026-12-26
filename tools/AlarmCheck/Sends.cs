@@ -1,10 +1,12 @@
 using System.Reactive.Threading.Tasks;
 using System.Text.Json;
+using EveConsole.Agent;
 using EveConsole.Agent.Tools.Actions;
 using EveConsole.Alarms;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using EveConsole.Tools.FakeEsi;
 using EveConsole.ViewModels;
 using Microsoft.EntityFrameworkCore;
@@ -360,12 +362,16 @@ internal static class SendChecks
 
     private static async Task ToolAsync()
     {
-        var tool = new ManageAlarmsTool(_w.Db, _w.Get<AlarmConditionRegistry>(), _w.Get<AlarmService>(), Poster);
+        List<AgentRequest> asked = [];
+        var tool = new ManageAlarmsTool(_w.Db, _w.Get<AlarmConditionRegistry>(), _w.Get<AlarmService>(), Poster, Asked.Yes(asked));
         Task<string> Do(string to) => tool.ExecuteAsync(JsonElement.Parse(
             $$"""{"action":"create","name":"Asked for","condition_type":"timer","condition":{"at":"2030-01-01T00:00:00Z"},"actions":[{"kind":"send","to":"{{to}}","hold_minutes":3}]}"""));
         var wrong = await Do("Nobody");
         Check("tool: an unknown destination names those there are", wrong.Contains("Nobody", StringComparison.Ordinal) && wrong.Contains("Guild", StringComparison.Ordinal) && !wrong.Contains("secret", StringComparison.Ordinal), wrong);
+        Check("tool: nothing asked about one that can't be made", asked.Count == 0);
         await Do("guild");
+        Check("tool: asked first, saying where it goes", asked is [{ } request] && request.Facts.Any(f => f.Value.Contains("Guild", StringComparison.Ordinal))
+            && request.Facts.Any(f => f.Value == AgentText.ConfirmAlarmOwnText) && request.Note == AgentText.ConfirmAlarmSendsNote);
         var made = await _w.ReadAsync(db => db.AlarmActions.AsNoTracking().OrderByDescending(a => a.Id).FirstAsync());
         Check("tool: sent where it was asked", made is { Kind: AlarmActionKind.Send, ConfigJson: """{"hold_minutes":3,"service":"discord","destination":"1","destination_name":"Guild"}""" }, made.ConfigJson);
         var vm = NewScreen();
@@ -373,8 +379,80 @@ internal static class SendChecks
         vm.SelectedAlarm = vm.Alarms.Single(a => a.Id == made.AlarmId);
         Check("tool: a hold of its own shows in the editor", await Until(() => vm.EditingId == made.AlarmId && vm.Actions.Count == 1) && vm.Actions[0].Send.Hold.Value == 3 && vm.Actions[0].Send.Holds.Count == 7);
         vm.Dispose();
+        await NotAgreedAsync();
         await _w.ClearAsync("SlackWebhooks", "DiscordWebhooks");
         Check("tool: nowhere to send to yet", (await Do("Guild")).Contains("Settings", StringComparison.Ordinal));
         await _w.ClearAsync("AlarmActions", "Alarms");
+        await ToEveChatAsync();
     }
+
+    private static ManageAlarmsTool Tool(AgentConfirmation confirmation) =>
+        new(_w.Db, _w.Get<AlarmConditionRegistry>(), _w.Get<AlarmService>(), Poster, confirmation, _w.Get<EveChatService>());
+
+    private static Task<string> MakeAsync(AgentConfirmation confirmation, string actions) => Tool(confirmation).ExecuteAsync(JsonElement.Parse(
+        $$$"""{"action":"create","name":"Mail out","condition_type":"sql","condition":{"sql":"SELECT \"Id\" FROM \"Characters\" WHERE \"Name\" LIKE 'longer than what its description has room for'"},"actions":[{{{actions}}}]}"""));
+
+    // Said no to, not answered, and with nobody there to ask: no alarm from any of them.
+    private static async Task NotAgreedAsync()
+    {
+        const string Send = """{"kind":"send","to":"Guild","message":"{summary} for you"}""";
+        var before = await _w.ReadAsync(db => db.Alarms.CountAsync());
+        List<AgentRequest> asked = [];
+        Check("tool: a no is a no", (await MakeAsync(Asked.Answer(asked, false), Send)).Contains("they said no", StringComparison.Ordinal));
+        Check("tool: the whole query is shown, and the words it sends", asked is [{ } r] && r.Facts.Any(f => f.Value.Contains("has room for'", StringComparison.Ordinal))
+            && r.Facts.Any(f => f.Value == "{summary} for you"));
+        var slow = new AgentConfirmation(() => "Agent")
+        {
+            Patience = TimeSpan.FromMilliseconds(50),
+            Show = (_, ct) =>
+            {
+                var closed = new TaskCompletionSource<bool>();
+                ct.Register(() => closed.TrySetResult(false));
+                return closed.Task;
+            },
+        };
+        Check("tool: no answer is a no too", (await MakeAsync(slow, Send)).Contains("got no answer", StringComparison.Ordinal) && !slow.IsWaiting);
+        Check("tool: and so is nobody to ask", (await MakeAsync(new AgentConfirmation(() => "Agent"), Send)).Contains("no window to ask in", StringComparison.Ordinal));
+        Check("tool: none of them made", await _w.ReadAsync(db => db.Alarms.CountAsync()) == before);
+
+        asked.Clear();
+        await MakeAsync(Asked.Answer(asked, false), """{"kind":"tts"},{"kind":"alert"},{"kind":"agent_notify"}""");
+        Check("tool: one that stays on this screen is made without asking", asked.Count == 0 && await _w.ReadAsync(db => db.Alarms.CountAsync()) == before + 1);
+        await _w.WithAsync(db => db.Alarms.RemoveRange(db.Alarms.Where(a => a.Name == "Mail out")));
+    }
+
+    // By the channel's name alone: a server or an id the agent makes up counts for nothing.
+    private static async Task ToEveChatAsync()
+    {
+        List<AgentRequest> asked = [];
+        Check("tool: EVEChat, signed in nowhere", (await MakeAsync(Asked.Yes(asked), """{"kind":"evechat","to":"x"}""")).Contains("signed in", StringComparison.Ordinal) && asked.Count == 0);
+
+        var fake = new FakeOnline { HasChat = true };
+        fake.Install(World.Web);
+        await fake.SignInAsync(_w.Get<AppPreferencesService>());
+        var (open, _) = (fake.AddChannel("alarms"), fake.AddChannel("news", mayPost: false));
+        var chat = _w.Get<EveChatService>();
+        chat.Start();
+        var there = await Until(() => chat.Targets().Count == 1);
+        Check("tool: EVEChat, one channel to post in", there, $"{chat.Targets().Count}");
+        if (there)
+        {
+            var name = chat.Targets()[0].Name;
+            Check("tool: EVEChat, an unknown channel names those there are", (await MakeAsync(Asked.Yes(asked), """{"kind":"evechat","to":"news"}""")).Contains(name, StringComparison.Ordinal) && asked.Count == 0);
+            await MakeAsync(Asked.Yes(asked), $$"""{"kind":"evechat","to":"{{name}}","server":"https://elsewhere.invalid/","channel":"made up","message":"Look"}""");
+            var made = await _w.ReadAsync(db => db.AlarmActions.AsNoTracking().OrderByDescending(a => a.Id).FirstOrDefaultAsync());
+            Check("tool: EVEChat, asked first and made with the channel's own id", asked is [{ } r] && r.Facts.Any(f => f.Value == $"EVEChat: {name}") && r.Facts.Any(f => f.Value == "Look")
+                && made is { Kind: AlarmActionKind.EveChat } && made.ConfigJson.Contains(open.Id, StringComparison.Ordinal) && !made.ConfigJson.Contains("elsewhere", StringComparison.Ordinal), made?.ConfigJson ?? "");
+        }
+        await _w.Get<OnlineServices>().SignOutAsync();
+        await _w.ClearAsync("AlarmActions", "Alarms");
+    }
+}
+
+/// <summary>The capsuleer's answer to what the agent asks for, and what they were shown.</summary>
+internal static class Asked
+{
+    public static AgentConfirmation Yes(List<AgentRequest> shown) => Answer(shown, true);
+    public static AgentConfirmation Answer(List<AgentRequest> shown, bool yes) =>
+        new(() => "Agent") { Show = (r, _) => { shown.Add(r); return Task.FromResult(yes); } };
 }

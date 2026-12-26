@@ -413,6 +413,8 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                 return $"Opened a document tab named \"{title}\".";
             });
 
+        agentService.Confirmation.Show = (request, ct) => OnUi.InvokeAsync(() => Views.AgentConfirmWindow.AskAsync(request, ct));
+
         // Alarm actions that need the UI. The dialog is deliberately owner-less and top-most —
         // an alarm is usually wanted precisely when EVE Console is behind the game client.
         vm.AlarmActions.ShowDialogCallback = (title, message, button, onAcknowledge) =>

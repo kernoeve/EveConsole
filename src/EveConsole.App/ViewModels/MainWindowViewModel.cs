@@ -1865,7 +1865,7 @@ public partial class MainWindowViewModel : ReactiveObject
         CopyOf("chat_log", () => ChatLogViewerVm);
 
         agentService.AlarmToolFactory =
-            () => Make<EveConsole.Agent.Tools.Actions.ManageAlarmsTool>(alarmService.Registry);
+            () => Make<EveConsole.Agent.Tools.Actions.ManageAlarmsTool>(alarmService.Registry, agentService.Confirmation);
         // Set before Initialize — that is where the tool list is built.
         agentService.EntityBrowser = entityBrowser;
         agentService.MapService    = universeMapService;

@@ -32,12 +32,14 @@ public static partial class ReadOnlyQuery
 {
     public static readonly TimeSpan DefaultTimeout = TimeSpan.FromSeconds(60);
 
+    /// <param name="checkNames">Whether an unknown table is answered with the nearest real ones before the engine is asked. That goes by the
+    /// words, and takes the FROM in EXTRACT(HOUR FROM x) for a table's: off for a query that is not a model's to put right.</param>
     /// <exception cref="QueryRefusedException">It may not run, or ran too long.</exception>
-    public static async Task<QueryRows> RunAsync(string sql, AgentSchema? schema, int maxRows, TimeSpan? timeout = null, CancellationToken ct = default)
+    public static async Task<QueryRows> RunAsync(string sql, AgentSchema? schema, int maxRows, TimeSpan? timeout = null, bool checkNames = true, CancellationToken ct = default)
     {
         // Without the list there is no telling what may be read.
         if (schema is null) throw new QueryRefusedException("Query not run — the database's tables are not known yet.");
-        if (ReadOnlySql.Reject(sql, schema) is { } complaint) throw new QueryRefusedException(complaint);
+        if (ReadOnlySql.Reject(sql, checkNames ? schema : null) is { } complaint) throw new QueryRefusedException(complaint);
 
         var limit = timeout ?? DefaultTimeout;
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);

@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:EveConsole.Localization"
+        xmlns:agent="using:EveConsole.Agent"
+        x:Class="EveConsole.Views.AgentConfirmWindow"
+        x:DataType="agent:AgentRequest"
+        Title="{x:Static loc:AgentText.ConfirmTitle}"
+        Width="520"
+        MinWidth="380"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource SurfaceBaseBrush}"
+        CanResize="False"
+        ShowInTaskbar="True"
+        ShowActivated="False"
+        Topmost="True"
+        SizeToContent="Height">
+
+  <Grid RowDefinitions="Auto,*,Auto,Auto">
+
+    <Border Grid.Row="0" Background="{DynamicResource SurfaceHeaderBrush}" Padding="20 14">
+      <TextBlock Text="{Binding Heading}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap"
+                 Foreground="{DynamicResource TextBrightBrush}" />
+    </Border>
+
+    <ScrollViewer Grid.Row="1" MaxHeight="360" VerticalScrollBarVisibility="Auto">
+      <ItemsControl ItemsSource="{Binding Facts}" Margin="20 14 20 4">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="agent:AgentRequest+Fact">
+            <StackPanel Spacing="2" Margin="0 0 0 12">
+              <TextBlock Text="{Binding Label}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+              <SelectableTextBlock Text="{Binding Value}" FontSize="13" TextWrapping="Wrap" Foreground="{DynamicResource TextPrimaryBrush}" />
+            </StackPanel>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </ScrollViewer>
+
+    <TextBlock Grid.Row="2" Text="{Binding Note}" FontSize="12" TextWrapping="Wrap" Margin="20 4 20 10"
+               Foreground="{DynamicResource TextMutedBrush}" />
+
+    <!-- Neither is the default: a key meant for something else must not answer. -->
+    <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="16 6 16 14">
+      <Button x:Name="DenyButton"  Content="{x:Static loc:AgentText.ConfirmDeny}"  Click="OnDeny"  Padding="20 5" />
+      <Button x:Name="AllowButton" Content="{x:Static loc:AgentText.ConfirmAllow}" Click="OnAllow" Padding="20 5" />
+    </StackPanel>
+
+  </Grid>
+</Window>

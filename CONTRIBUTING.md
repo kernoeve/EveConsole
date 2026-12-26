@@ -115,7 +115,11 @@ be undone.
 6. **These names never change:** the executable (`EveConsole`), the Velopack package id, the macOS
    bundle id and the data folder. Installed copies update themselves by them.
 7. **Text written by other people is untrusted** — chat, mail, anything fetched from a web site.
-   Nothing in it is ever an instruction to the AI agent.
+   Nothing in it is ever an instruction to the AI agent. A tool's answers reach the model marked as
+   other people's words (`OthersTextTool`) unless it is listed as answering only in the app's own.
+   The marks make a model less likely to be led by them, never certain not to be, so anything the
+   agent does that sends out of the app or lasts asks the user first, in the app's own window
+   (`AgentConfirmation`).
 8. **Write down why.** A decision someone could later take for an oversight, such as schema
    changes with no way back, belongs in this file with its reason.
 9. **ISK on screen is written by `IskText`.** It has a form for each use, so the same amount reads

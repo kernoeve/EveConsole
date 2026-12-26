@@ -74,19 +74,49 @@ sealed partial class Scenarios(FakeWorld world, FakeWeb web, FakeLlm llm)
     /// One turn in which the model calls <paramref name="tool"/> with <paramref name="input"/> and then
     /// answers: the tool's result as the model received it in the next request.
     /// </summary>
-    private async Task<string> ToolAsync(string tool, object input, bool counted = true)
+    /// <param name="allow">What the capsuleer clicks if the app asks them about it.</param>
+    private async Task<string> ToolAsync(string tool, object input, bool counted = true, bool allow = true)
     {
         var id   = Claude.NextId();
         var json = input as string ?? JsonSerializer.Serialize(input);
         llm.Script(FakeLlm.AnthropicHost, Claude.Tool(id, tool, json), Claude.Text($"Done with {tool}."));
         var from  = llm.Count;
+        _asked = "";
+        using var done = new CancellationTokenSource();
+        var answering = AnswerAsync(allow, done.Token);
         var reply = await SendAsync($"Step {++_step}.");
+        await done.CancelAsync();
+        await answering;
         var result = llm.Since(from).SelectMany(r => r.ToolResults).FirstOrDefault(t => t.Id == id);
         Check.That(result.Id is not null, $"{tool} {json}: its result never reached the model");
         Check.Equal($"Done with {tool}.", reply?.Content, $"{tool}: the reply after the tool");
         if (counted) Check.Has(reply?.ToolsUsed, $"\"{tool}\"", $"{tool}: the tools under the reply");
         // As the model reads it: the JSON escapes of an apostrophe and a dash undone, for the checks.
-        return (result.Text ?? "").Replace("\\u0027", "'").Replace("\\u2014", "—");
+        var text = result.Text ?? "";
+        // What may be other people's words comes between the marks, and what the app itself says does not.
+        _marked = text.StartsWith(OthersText.Open + "\n", StringComparison.Ordinal) && text.EndsWith("\n" + OthersText.Close, StringComparison.Ordinal);
+        if (_marked) text = text[(OthersText.Open.Length + 1)..^(OthersText.Close.Length + 1)];
+        return text.Replace("\\u0027", "'").Replace("\\u2014", "—");
+    }
+
+    private bool   _marked;
+    private string _asked = "";
+
+    /// <summary>Answers the app's own question about what the agent wants, with the mouse as the capsuleer would, and keeps what it said.</summary>
+    private async Task AnswerAsync(bool allow, CancellationToken done)
+    {
+        while (!done.IsCancellationRequested)
+        {
+            if (Ui.Windows.OfType<AgentConfirmWindow>().FirstOrDefault(w => w.IsVisible) is { } window)
+            {
+                await Ui.Settle(60);
+                _asked = Ui.VisibleText(window);
+                Check.Equal(AgentText.StatusWaitingForYou, Panel.StatusText, "the panel while the app waits for an answer");
+                await Ui.Click(Ui.Named<Button>(window, allow ? "AllowButton" : "DenyButton"), "the answer to what the agent wants");
+                await Ui.Until(() => !window.IsVisible, 5);
+            }
+            await Task.Delay(20, CancellationToken.None);
+        }
     }
 
     /// <summary>The settings as they stand, changed by <paramref name="edit"/> and given to the agent.</summary>

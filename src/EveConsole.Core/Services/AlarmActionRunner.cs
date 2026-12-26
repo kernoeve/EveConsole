@@ -1,5 +1,6 @@
 using System.Text;
 using System.Text.Json;
+using EveConsole.Agent;
 using EveConsole.Alarms;
 using EveConsole.Data;
 using EveConsole.Localization;
@@ -659,13 +660,11 @@ public sealed class AlarmActionRunner
              ALARM FIRED — this is the prompt, not a request to look something up.
 
              Alarm: {alarm.Name}
-             Summary: {summary}
-             Matches ({matches.Count}):
-             {detail}
+             {OthersText.Mark($"Summary: {summary}\nMatches ({matches.Count}):\n{detail}")}
              {(announcement is null
                  ? "Tell the capsuleer what happened, in one or two sentences, in your own words, using\n" +
                    "the detail above."
-                 : "Say exactly this, first and word for word, adding nothing before it: " + announcement + "\n" +
+                 : "Say exactly this, first and word for word, without its marks and adding nothing before it:\n" + OthersText.Mark(announcement) + "\n" +
                    "Every fact is in that sentence and in the order it matters; do not reorder it, pad it,\n" +
                    "or say who reported it.")} Do not call any tools to confirm it — the alarm already did the
              checking, and everything you need is in this message. Do not ask a follow-up

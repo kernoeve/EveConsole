@@ -201,7 +201,7 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
         foreach (var m in history)
             messages.Add(new
             {
-                role    = m.Role == MessageRole.User ? "user" : "assistant",
+                role    = m.RoleForModel == MessageRole.User ? "user" : "assistant",
                 content = m.ContentForModel,
             });
         if (!string.IsNullOrWhiteSpace(volatileContext))

@@ -122,7 +122,7 @@ public sealed class ClaudeProvider : IAgentProvider
         for (var i = 0; i < history.Count; i++)
         {
             var m    = history[i];
-            var role = m.Role == MessageRole.User ? "user" : "assistant";
+            var role = m.RoleForModel == MessageRole.User ? "user" : "assistant";
 
             // ⚠️ Each of the capsuleer's messages carries when it was sent. Without it the model
             // has no way to tell a question asked five minutes ago from one asked five weeks ago

@@ -36,6 +36,7 @@ static partial class Scenarios
         await Run("settings mcp", SettingsMcp);
         await Run("settings voices", SettingsVoices);
         await Run("chat pictures", ChatPicturesShown);
+        await Run("agent asks", AgentAsks);
         await Run("alarms add", AlarmsAdd);
         await Run("alarm sent out", AlarmSentOut);
         await Run("stores add and rename", StoresAddAndRename);

@@ -211,7 +211,7 @@ public sealed class QueryDatabaseTool : IAgentTool
 
         try
         {
-            return Json(await ReadOnlyQuery.RunAsync(sql, _schema, MaxRows, _timeout, ct));
+            return Json(await ReadOnlyQuery.RunAsync(sql, _schema, MaxRows, _timeout, ct: ct));
         }
         catch (Exception ex)
         {
