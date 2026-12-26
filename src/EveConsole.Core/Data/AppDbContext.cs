@@ -214,6 +214,7 @@ public partial class AppDbContext : DbContext
     public DbSet<SdeDbuffModifier>      SdeDbuffModifiers      => Set<SdeDbuffModifier>();
     public DbSet<SavedFit>              SavedFits              => Set<SavedFit>();
     public DbSet<SavedFilter>           SavedFilters           => Set<SavedFilter>();
+    public DbSet<SavedRoute>            SavedRoutes            => Set<SavedRoute>();
     public DbSet<SdeTypeDogmaAttribute> SdeTypeDogmaAttributes => Set<SdeTypeDogmaAttribute>();
     public DbSet<SdeTypeDogmaEffect>    SdeTypeDogmaEffects    => Set<SdeTypeDogmaEffect>();
     public DbSet<SdeBlueprint>          SdeBlueprints          => Set<SdeBlueprint>();

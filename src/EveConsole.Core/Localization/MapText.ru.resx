@@ -2010,7 +2010,7 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
     <value>Начать там, где находится персонаж</value>
   </data>
   <data name="TipRouteSwap" xml:space="preserve">
-    <value>Поменять местами «откуда» и «куда»</value>
+    <value>Развернуть маршрут</value>
   </data>
   <data name="RoutePreferenceLabel" xml:space="preserve">
     <value>Предпочитать</value>
@@ -2058,7 +2058,7 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
     <value>Избегаемых систем: {0}</value>
   </data>
   <data name="HintAvoidAdd" xml:space="preserve">
-    <value>Добавить систему для обхода</value>
+    <value>Добавить систему, созвездие или регион</value>
   </data>
   <data name="TipAvoidRemove" xml:space="preserve">
     <value>Убрать из списка избегания</value>
@@ -2074,6 +2074,150 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   </data>
   <data name="RouteRulesNote" xml:space="preserve">
     <value>КБТ не могут пользоваться прыжковыми мостами, кроме Rorqual, грузовых кораблей и прыжковых грузовиков. Автопилот игры получает каждый мост как путевую точку; врата между ними он выбирает сам.</value>
+  </data>
+  <data name="RouteStopsLabel" xml:space="preserve">
+    <value>Остановки</value>
+  </data>
+  <data name="HintRouteStop" xml:space="preserve">
+    <value>Добавить остановку</value>
+  </data>
+  <data name="RoutePaste" xml:space="preserve">
+    <value>Вставить</value>
+  </data>
+  <data name="TipRoutePaste" xml:space="preserve">
+    <value>Добавить системы из буфера обмена: по одной в строке или через запятую</value>
+  </data>
+  <data name="RouteNothingToPaste" xml:space="preserve">
+    <value>В буфере обмена нет названий систем.</value>
+  </data>
+  <data name="RoutePasteUnknown" xml:space="preserve">
+    <value>Добавлено остановок: {0}. Не системы: {1}</value>
+  </data>
+  <data name="RouteTooManyStops" xml:space="preserve">
+    <value>В маршруте может быть не больше остановок, чем {0}, считая начало и конец.</value>
+  </data>
+  <data name="TipRouteStopUp" xml:space="preserve">
+    <value>Раньше</value>
+  </data>
+  <data name="TipRouteStopDown" xml:space="preserve">
+    <value>Позже</value>
+  </data>
+  <data name="TipRouteStopRemove" xml:space="preserve">
+    <value>Убрать эту остановку из маршрута</value>
+  </data>
+  <data name="RouteAddStop" xml:space="preserve">
+    <value>Добавить {0} как остановку маршрута</value>
+  </data>
+  <data name="RouteReturnToStart" xml:space="preserve">
+    <value>Вернуться в начало</value>
+  </data>
+  <data name="RouteKeepLast" xml:space="preserve">
+    <value>Последнюю остановку оставить последней</value>
+  </data>
+  <data name="RouteBestOrder" xml:space="preserve">
+    <value>Лучший порядок</value>
+  </data>
+  <data name="TipRouteBestOrder" xml:space="preserve">
+    <value>Расставить остановки так, чтобы при выбранном предпочтении прыжков было меньше всего. Начало остаётся первым.</value>
+  </data>
+  <data name="RouteOrderBest" xml:space="preserve">
+    <value>Остановки расставлены в лучшем порядке.</value>
+  </data>
+  <data name="RouteOrderAlready" xml:space="preserve">
+    <value>Остановки уже стояли в лучшем порядке.</value>
+  </data>
+  <data name="RouteOrderGood" xml:space="preserve">
+    <value>Хороший порядок, но, возможно, не самый лучший: если остановок больше {0}, сравнить все варианты нельзя.</value>
+  </data>
+  <data name="RouteOrderNeedsStops" xml:space="preserve">
+    <value>Сначала добавьте остановки, которые нужно расставить.</value>
+  </data>
+  <data name="RouteLegJumps" xml:space="preserve">
+    <value>{0}. {1} → {2}: {3}</value>
+  </data>
+  <data name="RouteLegNotFound" xml:space="preserve">
+    <value>Маршрута из {0} в {1} нет: системы не связаны разрешёнными путями, или список избегания перекрывает все пути.</value>
+  </data>
+  <data name="RouteThroughAvoided" xml:space="preserve">
+    <value>⚠ Одна из остановок находится в избегаемом созвездии или регионе. Избегаемых систем по пути: {0}, меньше нельзя.</value>
+  </data>
+  <data name="RouteSameWay" xml:space="preserve">
+    <value>Кратчайший путь одновременно и более безопасный.</value>
+  </data>
+  <data name="RouteOptionDanger" xml:space="preserve">
+    <value>Систем с врагами: {0} · уничтожено за последний час: {1}</value>
+  </data>
+  <data name="RouteOptionUsed" xml:space="preserve">
+    <value>показан</value>
+  </data>
+  <data name="TipRouteOption" xml:space="preserve">
+    <value>Выбрать этот путь</value>
+  </data>
+  <data name="TipRouteIsStop" xml:space="preserve">
+    <value>Остановка</value>
+  </data>
+  <data name="RouteStopsNote" xml:space="preserve">
+    <value>Каждая остановка тоже ставится точкой маршрута, в этом порядке. Кнопка оптимизации в самой игре его изменит.</value>
+  </data>
+  <data name="AvoidConstellation" xml:space="preserve">
+    <value>Созвездие</value>
+  </data>
+  <data name="AvoidAllowed" xml:space="preserve">
+    <value>Всё равно разрешена</value>
+  </data>
+  <data name="AvoidAddConstellation" xml:space="preserve">
+    <value>Добавить созвездие {0} в список избегания</value>
+  </data>
+  <data name="AvoidRemoveConstellation" xml:space="preserve">
+    <value>Убрать созвездие {0} из списка избегания</value>
+  </data>
+  <data name="AvoidAddRegion" xml:space="preserve">
+    <value>Добавить регион {0} в список избегания</value>
+  </data>
+  <data name="AvoidRemoveRegion" xml:space="preserve">
+    <value>Убрать регион {0} из списка избегания</value>
+  </data>
+  <data name="SavedRouteLabel" xml:space="preserve">
+    <value>Сохранённый маршрут</value>
+  </data>
+  <data name="SavedRouteNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="SavedRouteUpdate" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="SavedRouteMenu" xml:space="preserve">
+    <value>Сохранить…</value>
+  </data>
+  <data name="SavedRouteNameHint" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="SavedRouteSaveNew" xml:space="preserve">
+    <value>Сохранить как новый</value>
+  </data>
+  <data name="SavedRouteRename" xml:space="preserve">
+    <value>Переименовать</value>
+  </data>
+  <data name="SavedRouteDelete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="TitleDeleteSavedRoute" xml:space="preserve">
+    <value>Удаление сохранённого маршрута</value>
+  </data>
+  <data name="ConfirmDeleteSavedRoute" xml:space="preserve">
+    <value>Удалить сохранённый маршрут «{0}»?</value>
+  </data>
+  <data name="SavedRouteNothing" xml:space="preserve">
+    <value>Сохранять нечего: сначала проложите маршрут.</value>
+  </data>
+  <data name="SavedRouteNoName" xml:space="preserve">
+    <value>Сначала введите название.</value>
+  </data>
+  <data name="SavedRouteNameTaken" xml:space="preserve">
+    <value>Маршрут с названием «{0}» уже есть.</value>
+  </data>
+  <data name="SavedRouteLonger" xml:space="preserve">
+    <value>Длиннее, чем при сохранении: прыжков было {0}, стало {1}.</value>
   </data>
   <data name="RouteShowOnMap" xml:space="preserve">
     <value>Показать на карте</value>

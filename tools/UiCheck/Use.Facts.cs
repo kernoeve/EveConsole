@@ -990,6 +990,7 @@ static partial class Use
         await SetDestinationAsync();
         await JumpPlannerAsync();
         var tool = (MapToolViewModel)t.Vm;
+        await RouteStopsAsync(tool);
         var tab = tool.AllTabs.OfType<UniverseTabViewModel>().FirstOrDefault();
         if (!Check.That(tab is not null, "the map tool has no universe tab")) return;
         var map = tab!.Map;

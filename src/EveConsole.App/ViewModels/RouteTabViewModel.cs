@@ -20,9 +20,9 @@ public sealed record RouteCharacter(long Id, string Name, long? AllianceId, int?
 }
 
 /// <summary>
-/// The map tool's route planner: from a system to a system through stargates, the jump bridges
+/// The map tool's route planner: from a system to a system, by way of any stops between, through stargates, the jump bridges
 /// the chosen character's alliance may use, and Thera and Turnur's wormholes, keeping out of the
-/// avoid list. The route is listed jump by jump, drawn on a map tab, and can be sent to the
+/// avoid list. The route is listed jump by jump, drawn on a map tab, can be saved under a name, and can be sent to the
 /// game's autopilot.
 /// </summary>
 public sealed class RouteTabViewModel : MapTabViewModel
@@ -34,7 +34,8 @@ public sealed class RouteTabViewModel : MapTabViewModel
     private readonly MapStatsService?                _stats;
 
     public RouteTabViewModel(MapToolViewModel tool, RoutePlannerService planner, UniverseMapService map,
-                             CharacterWhereabouts? whereabouts, GameData? gameData, MapStatsService? stats) : base(tool)
+                             CharacterWhereabouts? whereabouts, GameData? gameData, MapStatsService? stats,
+                             SavedRouteStore? saved = null, AppErrorLogger? errors = null) : base(tool)
     {
         _planner = planner;
         _map     = map;
@@ -60,21 +61,34 @@ public sealed class RouteTabViewModel : MapTabViewModel
         _shipSize = ShipSizes[2];
 
         PlanCommand           = ReactiveCommand.CreateFromTask(PlanAsync);
-        SwapCommand           = ReactiveCommand.Create(Swap);
+        SwapCommand           = ReactiveCommand.Create(TurnRound);
+        AddStopCommand        = ReactiveCommand.Create(AddPickedStop);
+        BestOrderCommand      = ReactiveCommand.CreateFromTask(BestOrderAsync);
         FromHereCommand       = ReactiveCommand.Create(FromHere);
         ClearCommand          = ReactiveCommand.Create(ClearRoute);
         AddAvoidCommand       = ReactiveCommand.Create(AddAvoid);
         ToggleAvoidListCommand = ReactiveCommand.Create(() => { ShowAvoidList = !ShowAvoidList; });
-        foreach (var c in new IHandleObservableErrors[] { PlanCommand })
+        foreach (var c in new IHandleObservableErrors[] { PlanCommand, BestOrderCommand })
             c.ThrownExceptions.Subscribe(ex => Message = string.Format(CommonText.ErrorWithMessage, ex.Message));
 
-        // Suggestions for the three pickers: systems only, each with its region.
+        // Suggestions for the pickers: systems, each with its region, and constellations and regions too for the avoid list.
         this.WhenAnyValue(x => x.FromText).Skip(1).Throttle(TimeSpan.FromMilliseconds(180))
             .SelectMany(t => Observable.FromAsync(() => SuggestAsync(t, FromPlaces))).Subscribe();
         this.WhenAnyValue(x => x.ToText).Skip(1).Throttle(TimeSpan.FromMilliseconds(180))
             .SelectMany(t => Observable.FromAsync(() => SuggestAsync(t, ToPlaces))).Subscribe();
         this.WhenAnyValue(x => x.AvoidText).Skip(1).Throttle(TimeSpan.FromMilliseconds(180))
-            .SelectMany(t => Observable.FromAsync(() => SuggestAsync(t, AvoidPlaces))).Subscribe();
+            .SelectMany(t => Observable.FromAsync(() => SuggestAsync(t, AvoidPlaces, areas: true))).Subscribe();
+        this.WhenAnyValue(x => x.StopText).Skip(1).Throttle(TimeSpan.FromMilliseconds(180))
+            .SelectMany(t => Observable.FromAsync(() => SuggestAsync(t, StopPlaces))).Subscribe();
+        this.WhenAnyValue(x => x.StopPick).Where(p => p is not null)
+            .Subscribe(_ => OnUi.Post(AddPickedStop));
+
+        // What is on screen against the saved route in use.
+        this.WhenAnyValue(x => x.From, x => x.To, x => x.ReturnsToStart, x => x.Preference, x => x.UseBridges, x => x.UseWormholes, x => x.ShipSize)
+            .Subscribe(_ => TripChanged());
+        Stops.CollectionChanged += (_, _) => TripChanged();
+        if (saved is not null)
+            Saved = new SavedRoutesViewModel(saved, errors) { Current = CurrentTripAsync, Open = OpenSavedAsync, ListRead = TripChanged };
         this.WhenAnyValue(x => x.AvoidPick).Where(p => p is not null)
             .Subscribe(_ => OnUi.Post(AddAvoid));
 
@@ -184,18 +198,11 @@ public sealed class RouteTabViewModel : MapTabViewModel
         ToText = place.Label;
     }
 
-    private void Swap()
-    {
-        (From, To) = (To, From);
-        var (ft, tt) = (FromText, ToText);
-        (FromText, ToText) = (tt, ft);
-    }
-
-    private async Task SuggestAsync(string text, ObservableCollection<PlaceMatch> into)
+    private async Task SuggestAsync(string text, ObservableCollection<PlaceMatch> into, bool areas = false)
     {
         try
         {
-            var found = (await _map.SearchPlacesAsync(text, shownNames: true)).Where(p => p.IsSystem).ToList();
+            var found = (await _map.SearchPlacesAsync(text, shownNames: true, constellations: areas)).Where(p => p.IsSystem || areas).ToList();
             await OnUi.InvokeAsync(() =>
             {
                 into.Clear();
@@ -254,8 +261,8 @@ public sealed class RouteTabViewModel : MapTabViewModel
 
     private void AddAvoid()
     {
-        if (AvoidPick is not { IsSystem: true } p) return;
-        RouteAvoidList.Add(p.SystemId);
+        if (AvoidPick is not { } p) return;
+        RouteAvoidList.Add(p.IsSystem ? p.SystemId : p.IsConstellation ? p.ConstellationId : p.RegionId);
         AvoidPick = null;
         AvoidText = "";
     }
@@ -263,22 +270,38 @@ public sealed class RouteTabViewModel : MapTabViewModel
     /// <summary>The list with names and regions, read from the SDE.</summary>
     private async Task ShowAvoidAsync()
     {
-        var ids = RouteAvoidList.Ids;
+        var entries = RouteAvoidList.Entries;
         var rows = new List<AvoidRowVm>();
-        if (_gameData is not null && ids.Count > 0)
+        if (_gameData is not null && entries.Count > 0)
         {
             try
             {
-                rows = [.. (await _gameData.SystemsAsync(ids)).Values
-                    .Select(s => new AvoidRowVm(s.SystemId, s.Name, s.RegionId, s.Region, s.Security))];
+                var systems = await _gameData.SystemsAsync(entries.Where(e => AvoidRules.KindOf(e) is AvoidKind.System or AvoidKind.AllowedSystem).Select(Math.Abs));
+                var constellations = await _gameData.ConstellationNamesAsync(entries.Where(e => AvoidRules.KindOf(e) == AvoidKind.Constellation));
+                var regions = await _gameData.RegionNamesAsync();
+                foreach (var e in entries)
+                    switch (AvoidRules.KindOf(e))
+                    {
+                        case AvoidKind.Constellation when constellations.TryGetValue(e, out var c):
+                            rows.Add(new AvoidRowVm(e, SdeNames.Constellation(e, c), MapText.AvoidConstellation, ""));
+                            break;
+                        case AvoidKind.Region when regions.TryGetValue(e, out var r):
+                            rows.Add(new AvoidRowVm(e, SdeNames.Region(e, r), MapText.GoToRegion, ""));
+                            break;
+                        case AvoidKind.System or AvoidKind.AllowedSystem when systems.TryGetValue(Math.Abs(e), out var s):
+                            rows.Add(new AvoidRowVm(e, s.Shown, e < 0 ? MapText.AvoidAllowed : s.ShownRegion, s.Security.ToString("0.0", CultureInfo.CurrentCulture)));
+                            break;
+                    }
             }
             catch { /* the list shows what it can */ }
         }
         await OnUi.InvokeAsync(() =>
         {
             Avoid.Clear();
-            foreach (var r in rows.OrderBy(r => r.Label, StringComparer.CurrentCultureIgnoreCase)) Avoid.Add(r);
-            AvoidSummary = string.Format(MapText.AvoidSummary, Avoid.Count);
+            // Regions first, then constellations, systems, and last the systems allowed all the same.
+            foreach (var r in rows.OrderByDescending(r => AvoidRules.KindOf(r.Entry) is var kind && kind == AvoidKind.AllowedSystem ? -1 : (int)kind)
+                                  .ThenBy(r => r.Label, StringComparer.CurrentCultureIgnoreCase)) Avoid.Add(r);
+            AvoidSummary = string.Format(MapText.AvoidSummary, RouteAvoidList.Ids.Count);
         });
     }
 
@@ -328,23 +351,201 @@ public sealed class RouteTabViewModel : MapTabViewModel
         Summary = Message = "";
         To = null;
         ToText = "";
+        Stops.Clear();
+        Options.Clear();
+        LegsText = OptionsNote = "";
+        Saved?.Cleared();
         this.RaisePropertyChanged(nameof(HasRoute));
         PushRoute();
     }
     public ReactiveCommand<Unit, Unit> AddAvoidCommand       { get; }
     public ReactiveCommand<Unit, Unit> ToggleAvoidListCommand { get; }
 
+    // ── Stops ────────────────────────────────────────────────────────────────
+
+    /// <summary>The stops between the start and the destination, in order.</summary>
+    public ObservableCollection<RouteStopVm> Stops { get; } = [];
+
+    public ObservableCollection<PlaceMatch> StopPlaces { get; } = [];
+
+    private string _stopText = "";
+    public string StopText { get => _stopText; set => this.RaiseAndSetIfChanged(ref _stopText, value); }
+
+    private PlaceMatch? _stopPick;
+    public PlaceMatch? StopPick { get => _stopPick; set => this.RaiseAndSetIfChanged(ref _stopPick, value); }
+
+    private bool _returnsToStart;
+    /// <summary>The route ends where it began.</summary>
+    public bool ReturnsToStart { get => _returnsToStart; set => this.RaiseAndSetIfChanged(ref _returnsToStart, value); }
+
+    private bool _keepLast = true;
+    /// <summary>Best order leaves the last stop last.</summary>
+    public bool KeepLast { get => _keepLast; set => this.RaiseAndSetIfChanged(ref _keepLast, value); }
+
+    public ReactiveCommand<Unit, Unit> AddStopCommand   { get; }
+    public ReactiveCommand<Unit, Unit> BestOrderCommand { get; }
+
+    /// <summary>The start, the stops and the destination: those that are chosen.</summary>
+    private List<PlaceMatch> Places() =>
+        [.. new[] { From }.Concat(Stops.Select(s => s.Place)).Append(To).Where(p => p is { IsSystem: true }).Select(p => p!)];
+
+    private void Show(IReadOnlyList<PlaceMatch> places)
+    {
+        SetEnd(places.Count > 0 ? places[0] : null, FromPlaces, p => From = p, s => FromText = s);
+        SetEnd(places.Count > 1 ? places[^1] : null, ToPlaces, p => To = p, s => ToText = s);
+        Stops.Clear();
+        for (var i = 1; i < places.Count - 1; i++) Stops.Add(new RouteStopVm(this, places[i]));
+    }
+
+    private static void SetEnd(PlaceMatch? place, ObservableCollection<PlaceMatch> offered, Action<PlaceMatch?> set, Action<string> setText)
+    {
+        offered.Clear();
+        if (place is not null) offered.Add(place);
+        set(place);
+        setText(place?.Label ?? "");
+    }
+
+    private void AddPickedStop()
+    {
+        if (StopPick is not { IsSystem: true } p) return;
+        AddStop(p);
+        StopPick = null;
+        StopText = "";
+    }
+
+    /// <summary>Adds a stop after the others, before the destination. False when the route has as many as it can.</summary>
+    public bool AddStop(PlaceMatch place)
+    {
+        if (Places().Count >= RoutePlannerService.MaxStops)
+        {
+            Message = string.Format(MapText.RouteTooManyStops, RoutePlannerService.MaxStops);
+            return false;
+        }
+        Stops.Add(new RouteStopVm(this, place));
+        return true;
+    }
+
+    /// <summary>Adds the systems named in a text, one to a line or between commas, and says which names aren't systems.</summary>
+    public async Task AddPastedAsync(string? text)
+    {
+        Message = "";
+        var names = (text ?? "").Split(['\n', '\r', '\t', ',', ';'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Select(n => System.Text.RegularExpressions.Regex.Replace(n, @"^\d+[.)]\s+", "")).Where(n => n.Length > 0).ToList();
+        if (names.Count == 0) { Message = MapText.RouteNothingToPaste; return; }
+
+        var (added, unknown) = (0, new List<string>());
+        foreach (var name in names)
+        {
+            var hit = (await _map.SearchPlacesAsync(name, shownNames: true)).FirstOrDefault(p => p.IsSystem
+                && (string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase) || string.Equals(p.Label, name, StringComparison.OrdinalIgnoreCase)));
+            if (hit is null) unknown.Add(name.Length > 40 ? name[..40] + "…" : name);
+            else if (AddStop(hit)) added++;
+            else return;   // full, and said so
+        }
+        if (unknown.Count > 0)
+            Message = string.Format(MapText.RoutePasteUnknown, added, string.Join(CommonText.ListSeparator, unknown.Take(10)) + (unknown.Count > 10 ? "…" : ""));
+    }
+
+    public void RemoveStop(RouteStopVm stop) => Stops.Remove(stop);
+
+    public void MoveStop(RouteStopVm stop, int to)
+    {
+        var from = Stops.IndexOf(stop);
+        if (from >= 0 && to >= 0 && to < Stops.Count && to != from) Stops.Move(from, to);
+    }
+
+    /// <summary>The same way back: the last stop is where it starts, and the start its end.</summary>
+    private void TurnRound()
+    {
+        if (Stops.Count > 0) { var places = Places(); places.Reverse(); Show(places); return; }
+        var (from, to, fromText, toText) = (From, To, FromText, ToText);
+        (From, To) = (to, from);
+        (FromText, ToText) = (toText, fromText);
+    }
+
+    private async Task BestOrderAsync()
+    {
+        var places = Places();
+        if (places.Count < 3) { Message = MapText.RouteOrderNeedsStops; return; }
+        var ids = places.Select(p => p.SystemId).ToList();
+        if (ReturnsToStart) ids.Add(ids[0]);
+        var lastStays = ReturnsToStart || KeepLast;
+        var (order, isBest) = await Task.Run(() => _planner.BestOrderAsync(ids, Request(Preference.Value), lastStays));
+
+        var same = order.SequenceEqual(Enumerable.Range(0, order.Length));
+        if (!same) Show([.. order.Take(places.Count).Select(i => places[i])]);
+        await PlanAsync();
+        if (HasRoute)
+            Message = !isBest ? string.Format(MapText.RouteOrderGood, StopOrder.ExactUpTo) : same ? MapText.RouteOrderAlready : MapText.RouteOrderBest;
+    }
+
+    // ── Saved routes ─────────────────────────────────────────────────────────
+
+    public SavedRoutesViewModel? Saved { get; }
+
+    private RouteTrip Trip() => new([.. Places().Select(p => p.SystemId)], ReturnsToStart, Preference.Value, UseBridges, UseWormholes, ShipSize.Value);
+
+    private void TripChanged() => Saved?.Shows(Trip());
+
+    private async Task<(RouteTrip Trip, int Jumps)?> CurrentTripAsync()
+    {
+        await PlanAsync();
+        return HasRoute ? (Trip(), _plan!.Jumps) : null;
+    }
+
+    private async Task OpenSavedAsync(NamedRoute route)
+    {
+        var trip  = route.Trip;
+        var known = _gameData is null ? [] : await _gameData.SystemsAsync(trip.Stops.Distinct());
+        Preference     = Preferences.FirstOrDefault(p => p.Value == trip.Preference) ?? Preferences[0];
+        ShipSize       = ShipSizes.FirstOrDefault(s => s.Value == trip.ShipSize) ?? ShipSizes[2];
+        UseBridges     = trip.UseBridges;
+        UseWormholes   = trip.UseWormholes;
+        ReturnsToStart = trip.ReturnsToStart;
+        Show([.. trip.Stops.Where(known.ContainsKey).Select(id => new PlaceMatch(known[id].Name, known[id].ShownRegion, known[id].RegionId, id))]);
+
+        await PlanAsync();
+        if (HasRoute && _plan!.Jumps > route.Jumps)
+            Message = string.Format(MapText.SavedRouteLonger, route.Jumps, _plan.Jumps);
+    }
+
+    // ── Planning ─────────────────────────────────────────────────────────────
+
+    /// <summary>The shortest way and the safer one, and the less secure when that is asked for: what each is like, to pick from.</summary>
+    public ObservableCollection<RouteOptionVm> Options { get; } = [];
+
+    private string _optionsNote = "";
+    /// <summary>Said in place of the choice when there is none: the shortest way is the safer one too.</summary>
+    public string OptionsNote { get => _optionsNote; private set => this.RaiseAndSetIfChanged(ref _optionsNote, value); }
+
+    private string _legsText = "";
+    /// <summary>The jumps from each stop to the next, for a route with stops.</summary>
+    public string LegsText { get => _legsText; private set => this.RaiseAndSetIfChanged(ref _legsText, value); }
+
+    private RouteRequest Request(RoutePreference preference) =>
+        new(0, 0, preference, RouteAvoidList.Entries, UseBridges, Character?.AllianceId, UseWormholes, ShipSize.Value);
+
     private async Task PlanAsync()
     {
-        if (From is not { IsSystem: true } from || To is not { IsSystem: true } to)
+        var places = Places();
+        if (From is not { IsSystem: true } || places.Count < 2)
         {
             Message = MapText.RoutePickBoth;
             return;
         }
+        if (places.Count > RoutePlannerService.MaxStops)
+        {
+            Message = string.Format(MapText.RouteTooManyStops, RoutePlannerService.MaxStops);
+            return;
+        }
 
-        var request = new RouteRequest(from.SystemId, to.SystemId, Preference.Value, RouteAvoidList.Ids,
-                                       UseBridges, Character?.AllianceId, UseWormholes, ShipSize.Value);
-        var plan = await Task.Run(() => _planner.PlanAsync(request));
+        var stops = places.Select(p => p.SystemId).ToList();
+        if (ReturnsToStart) stops.Add(stops[0]);
+        var wanted   = Preference.Value;
+        var requests = new[] { RoutePreference.Shortest, RoutePreference.Safer, wanted }.Distinct().Select(Request).ToList();
+        var plans    = new List<RoutePlan>();
+        foreach (var r in requests) plans.Add(await Task.Run(() => _planner.PlanTripAsync(stops, r)));
+        var plan = plans[requests.FindIndex(r => r.Preference == wanted)];
 
         // Hostiles placed now, from the shared intel snapshot as the route's character sees them, and
         // the last hour's kills, beside each system.
@@ -352,34 +553,57 @@ public sealed class RouteTabViewModel : MapTabViewModel
             ? await Task.Run(() => snapshots.FreshAsync(LiveIntelService.MaxAge))
             : null;
         var characterId = Character?.Id;
+        var systems = plans.SelectMany(p => p.Steps).Select(s => s.SystemId).Distinct().ToList();
         var marks = intel is null ? new Dictionary<int, IntelRouteMark>()
-                  : await Task.Run(() => IntelMapView.Route(intel, plan.Steps.Select(s => s.SystemId), characterId, AppClock.UtcNow));
-        var kills = _stats is null ? new Dictionary<int, MapStatsService.SystemActivity>()
-                  : await Task.Run(() => _stats.GetActivityAsync(MapStatsService.BucketOf(AppClock.UtcNow.AddHours(-1))));
+                  : await Task.Run(() => IntelMapView.Route(intel, systems, characterId, AppClock.UtcNow));
+        var activity = _stats is null ? new Dictionary<int, MapStatsService.SystemActivity>()
+                     : await Task.Run(() => _stats.GetActivityAsync(MapStatsService.BucketOf(AppClock.UtcNow.AddHours(-1))));
+        int Kills(int id) => activity.TryGetValue(id, out var k) ? k.ShipKills + k.PodKills : 0;
 
         _plan = plan;
         Steps.Clear();
         var n = 0;
         foreach (var s in plan.Steps)
-            Steps.Add(new RouteStepRowVm(this, s, n++,
-                marks.GetValueOrDefault(s.SystemId),
-                kills.TryGetValue(s.SystemId, out var k) ? k.ShipKills + k.PodKills : 0, intel?.At ?? AppClock.UtcNow));
+            Steps.Add(new RouteStepRowVm(this, s, n++, marks.GetValueOrDefault(s.SystemId), Kills(s.SystemId), intel?.At ?? AppClock.UtcNow));
         this.RaisePropertyChanged(nameof(HasRoute));
 
         PushRoute();
+        Options.Clear();
+        OptionsNote = "";
         if (plan.NoRoute)
         {
-            Summary = "";
-            Message = MapText.RouteNotFound;
+            Summary = LegsText = "";
+            Message = plan.Blocked is { } leg && stops.Count > 2
+                ? string.Format(MapText.RouteLegNotFound, LabelOf(places, leg.From), LabelOf(places, leg.To))
+                : MapText.RouteNotFound;
             return;
         }
 
-        var holes   = plan.Steps.Count(s => s.Hop == RouteHop.Wormhole);
-        var lowest  = plan.Steps.Min(s => s.Security);
-        Summary = string.Format(MapText.RouteSummary, plan.Jumps, plan.BridgeJumps, holes,
-                                lowest.ToString("0.0", CultureInfo.CurrentCulture));
-        Message = plan.Steps.Any(s => s.Bridge is { AccessKnown: false }) ? MapText.RouteBridgeAccessUnknown : "";
+        Summary  = SummaryOf(plan);
+        LegsText = plan.LegJumps.Count < 2 ? "" : string.Join("   ", plan.LegJumps.Select((jumps, i) =>
+            string.Format(MapText.RouteLegJumps, i + 1, LabelOf(places, stops[i]), LabelOf(places, stops[i + 1]), jumps)));
+
+        if (plans.TrueForAll(p => p.SameWayAs(plan))) OptionsNote = MapText.RouteSameWay;
+        else
+            for (var i = 0; i < plans.Count; i++)
+            {
+                var preference = Preferences.First(p => p.Value == requests[i].Preference);
+                var passed = plans[i].Steps.Select(s => s.SystemId).Distinct().ToList();
+                Options.Add(new RouteOptionVm(preference.Label, SummaryOf(plans[i]),
+                    string.Format(MapText.RouteOptionDanger, passed.Count(marks.ContainsKey), passed.Sum(Kills)), requests[i].Preference == wanted,
+                    ReactiveCommand.CreateFromTask(async () => { Preference = preference; await PlanAsync(); })));
+            }
+
+        var notes = new List<string>();
+        if (plan.AvoidedOnTheWay > 0) notes.Add(string.Format(MapText.RouteThroughAvoided, plan.AvoidedOnTheWay));
+        if (plan.Steps.Any(s => s.Bridge is { AccessKnown: false })) notes.Add(MapText.RouteBridgeAccessUnknown);
+        Message = string.Join("\n", notes);
     }
+
+    private static string LabelOf(List<PlaceMatch> places, int systemId) => places.First(p => p.SystemId == systemId).Label;
+
+    private static string SummaryOf(RoutePlan plan) => string.Format(MapText.RouteSummary, plan.Jumps, plan.BridgeJumps,
+        plan.Steps.Count(s => s.Hop == RouteHop.Wormhole), plan.Steps.Min(s => s.Security).ToString("0.0", CultureInfo.CurrentCulture));
 
     private int _intelBusy;
 
@@ -436,14 +660,37 @@ public sealed class RouteTabViewModel : MapTabViewModel
     }
 }
 
-/// <summary>A system on the avoid list.</summary>
-public sealed class AvoidRowVm(int systemId, string name, int regionId, string region, double security)
+/// <summary>A stop between the start and the destination.</summary>
+public sealed class RouteStopVm
 {
-    public int    SystemId     { get; } = systemId;
-    public string Label        { get; } = SdeNames.SolarSystem(systemId, name);
-    public string RegionLabel  { get; } = SdeNames.Region(regionId, region);
-    public string SecurityText { get; } = security.ToString("0.0", CultureInfo.CurrentCulture);
-    public ReactiveCommand<Unit, Unit> RemoveCommand { get; } = ReactiveCommand.Create(() => RouteAvoidList.Remove(systemId));
+    public RouteStopVm(RouteTabViewModel tab, PlaceMatch place)
+    {
+        Place         = place;
+        RemoveCommand = ReactiveCommand.Create(() => tab.RemoveStop(this));
+        UpCommand     = ReactiveCommand.Create(() => tab.MoveStop(this, tab.Stops.IndexOf(this) - 1));
+        DownCommand   = ReactiveCommand.Create(() => tab.MoveStop(this, tab.Stops.IndexOf(this) + 1));
+    }
+
+    public PlaceMatch Place { get; }
+    public string Label  => Place.Label;
+    public string Detail => Place.Detail;
+    public ReactiveCommand<Unit, Unit> RemoveCommand { get; }
+    public ReactiveCommand<Unit, Unit> UpCommand     { get; }
+    public ReactiveCommand<Unit, Unit> DownCommand   { get; }
+}
+
+/// <summary>One way to fly the same stops, and what it is like: picked with a click.</summary>
+public sealed record RouteOptionVm(string Label, string Summary, string Danger, bool IsUsed, ReactiveCommand<Unit, Unit> UseCommand);
+
+/// <summary>A line of the avoid list: a system with its region, a whole constellation or region, or a system allowed inside one.</summary>
+/// <param name="entry">As <see cref="RouteAvoidList.Entries"/> gives it.</param>
+public sealed class AvoidRowVm(int entry, string label, string detail, string securityText)
+{
+    public int    Entry        { get; } = entry;
+    public string Label        { get; } = label;
+    public string Detail       { get; } = detail;
+    public string SecurityText { get; } = securityText;
+    public ReactiveCommand<Unit, Unit> RemoveCommand { get; } = ReactiveCommand.Create(() => RouteAvoidList.Remove(entry));
 }
 
 /// <summary>One system of the planned route.</summary>
@@ -472,6 +719,7 @@ public sealed class RouteStepRowVm : ReactiveObject
             _ => "",
         };
         IsJump  = s.Hop is RouteHop.Bridge or RouteHop.Wormhole;
+        IsAvoided = s.IsAvoided;
         OpenCommand = ReactiveCommand.Create(() => tab.Tool.OpenSystem(s.SystemId));
         ToggleAvoidCommand = ReactiveCommand.Create(() => RouteAvoidList.Toggle(s.SystemId));
     }
@@ -484,6 +732,10 @@ public sealed class RouteStepRowVm : ReactiveObject
     public string    SecurityText { get; }
     public string    Via         { get; }
     public bool      IsJump      { get; }
+    /// <summary>Asked for, not just on the way.</summary>
+    public bool      IsStop      => Step.IsStop;
+    /// <summary>On the avoid list: a stop asked for all the same, or the way to one.</summary>
+    public bool      IsAvoided   { get; }
     public int       Kills       { get; }
     public string    KillsText    => Kills    > 0 ? Kills.ToString(CultureInfo.CurrentCulture)    : "";
 

@@ -493,6 +493,9 @@ public class UniverseViewModel : ReactiveObject
     /// <summary>Set by the map tool: asks for the skyhooks to be read now, when they are switched on.</summary>
     public Action? SkyhooksWanted { get; set; }
 
+    /// <summary>Adds a system to the route planner's stops; null where there is no planner.</summary>
+    public Action<MapNode>? AddRouteStop { get; set; }
+
     // ── NPC marks ────────────────────────────────────────────────────────────
     //
     // Built by the map tool's tab from the live snapshot with these switches applied, so turning

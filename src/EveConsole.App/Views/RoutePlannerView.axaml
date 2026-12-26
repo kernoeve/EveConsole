@@ -72,6 +72,43 @@
     <ScrollViewer Grid.Column="0" HorizontalScrollBarVisibility="Disabled">
       <StackPanel Spacing="12" Margin="12">
 
+        <!-- Routes saved under a name: picking one opens and plans it. -->
+        <StackPanel Spacing="2">
+          <TextBlock Classes="flabel" Text="{x:Static loc:MapText.SavedRouteLabel}" />
+          <Grid ColumnDefinitions="*,Auto,Auto">
+            <ComboBox x:Name="SavedRoutePicker" DropDownOpened="OnSavedRoutesOpened" ItemsSource="{Binding Saved.Routes}" SelectedItem="{Binding Saved.Selected}"
+                      PlaceholderText="{x:Static loc:MapText.SavedRouteNone}" HorizontalAlignment="Stretch">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="svc:NamedRoute">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+            <Button Grid.Column="1" x:Name="UpdateSavedRouteButton" Classes="tool" Margin="6 0 0 0" Padding="8 4" Content="{x:Static loc:MapText.SavedRouteUpdate}"
+                    Command="{Binding Saved.UpdateCommand}" IsVisible="{Binding Saved.IsChanged}" />
+            <Button Grid.Column="2" x:Name="SaveRouteButton" Classes="tool" Margin="6 0 0 0" Padding="8 4" Content="{x:Static loc:MapText.SavedRouteMenu}">
+              <Button.Flyout>
+                <Flyout Placement="BottomEdgeAlignedLeft">
+                  <StackPanel Spacing="8" Width="300">
+                    <TextBox x:Name="SavedRouteNameBox" Text="{Binding Saved.Name}" PlaceholderText="{x:Static loc:MapText.SavedRouteNameHint}" MaxLength="80" />
+                    <WrapPanel ItemSpacing="6" LineSpacing="6">
+                      <Button Content="{x:Static loc:MapText.SavedRouteSaveNew}" Command="{Binding Saved.SaveNewCommand}" Padding="10 3" FontSize="11" />
+                      <Button Content="{x:Static loc:MapText.SavedRouteRename}" Command="{Binding Saved.RenameCommand}"
+                              IsVisible="{Binding Saved.HasSelected}" Padding="10 3" FontSize="11" />
+                      <Button Content="{x:Static loc:MapText.SavedRouteDelete}" Command="{Binding Saved.DeleteCommand}"
+                              IsVisible="{Binding Saved.HasSelected}" Foreground="{DynamicResource BadBrush}" Padding="10 3" FontSize="11" />
+                    </WrapPanel>
+                    <TextBlock Text="{Binding Saved.Notice}" IsVisible="{Binding Saved.HasNotice}" Foreground="{DynamicResource WarnBrush}"
+                               FontSize="11" TextWrapping="Wrap" />
+                  </StackPanel>
+                </Flyout>
+              </Button.Flyout>
+            </Button>
+          </Grid>
+          <TextBlock Text="{Binding Saved.Notice}" IsVisible="{Binding Saved.HasNotice}" Foreground="{DynamicResource WarnBrush}"
+                     FontSize="11" TextWrapping="Wrap" />
+        </StackPanel>
+
         <StackPanel Spacing="2">
           <TextBlock Classes="flabel" Text="{x:Static loc:MapText.RouteCharacterLabel}" />
           <ComboBox ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}" HorizontalAlignment="Stretch" />
@@ -92,6 +129,43 @@
           </Grid>
         </StackPanel>
 
+        <!-- The stops between, in order: dragged, or moved with the arrows. -->
+        <StackPanel Spacing="4">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="flabel" Text="{x:Static loc:MapText.RouteStopsLabel}" VerticalAlignment="Bottom" />
+            <Button Grid.Column="1" x:Name="PasteStopsButton" Classes="link" Click="OnPasteStopsClick" ToolTip.Tip="{x:Static loc:MapText.TipRoutePaste}">
+              <TextBlock Classes="linktext" Text="{x:Static loc:MapText.RoutePaste}" FontSize="11" Foreground="{DynamicResource InfoBrush}" />
+            </Button>
+          </Grid>
+          <ItemsControl x:Name="StopsList" ItemsSource="{Binding Stops}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RouteStopVm">
+                <Border Background="{DynamicResource SurfacePanelBrush}" CornerRadius="3" Padding="8 3" Margin="0 0 0 3" Cursor="Hand"
+                        PointerPressed="OnStopPressed" DragDrop.AllowDrop="True" DragDrop.DragOver="OnStopDragOver" DragDrop.Drop="OnStopDrop">
+                  <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+                    <TextBlock Text="⋮⋮" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" Margin="0 0 8 0"
+                               ToolTip.Tip="{x:Static loc:MapText.TipDragToReorder}" />
+                    <StackPanel Grid.Column="1">
+                      <TextBlock Text="{Binding Label}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Text="{Binding Detail}" FontSize="9.5" Foreground="{DynamicResource TextDimBrush}" TextTrimming="CharacterEllipsis" />
+                    </StackPanel>
+                    <Button Grid.Column="2" Content="▲" FontSize="9" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextDimBrush}"
+                            Padding="5 2" VerticalAlignment="Center" Command="{Binding UpCommand}" ToolTip.Tip="{x:Static loc:MapText.TipRouteStopUp}" />
+                    <Button Grid.Column="3" Content="▼" FontSize="9" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextDimBrush}"
+                            Padding="5 2" VerticalAlignment="Center" Command="{Binding DownCommand}" ToolTip.Tip="{x:Static loc:MapText.TipRouteStopDown}" />
+                    <Button Grid.Column="4" Content="✕" FontSize="11" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextDimBrush}"
+                            Padding="5 2" VerticalAlignment="Center" Command="{Binding RemoveCommand}" ToolTip.Tip="{x:Static loc:MapText.TipRouteStopRemove}" />
+                  </Grid>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <AutoCompleteBox x:Name="AddStopBox" Text="{Binding StopText}" ItemsSource="{Binding StopPlaces}" SelectedItem="{Binding StopPick}"
+                           FilterMode="None" MinimumPrefixLength="2" FontSize="11"
+                           ItemTemplate="{StaticResource PlaceItem}"
+                           PlaceholderText="{x:Static loc:MapText.HintRouteStop}" />
+        </StackPanel>
+
         <StackPanel Spacing="2">
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Classes="flabel" Text="{x:Static loc:MapText.RouteToLabel}" VerticalAlignment="Bottom" />
@@ -104,6 +178,13 @@
                            FilterMode="None" MinimumPrefixLength="2" FontSize="11"
                            ItemTemplate="{StaticResource PlaceItem}"
                            PlaceholderText="{x:Static loc:MapText.HintRouteSystem}" />
+        </StackPanel>
+
+        <StackPanel Spacing="4">
+          <CheckBox IsChecked="{Binding ReturnsToStart}" Content="{x:Static loc:MapText.RouteReturnToStart}" />
+          <CheckBox IsChecked="{Binding KeepLast}" IsVisible="{Binding !ReturnsToStart}" Content="{x:Static loc:MapText.RouteKeepLast}" />
+          <Button x:Name="BestOrderButton" Classes="tool" Content="{x:Static loc:MapText.RouteBestOrder}" Command="{Binding BestOrderCommand}"
+                  ToolTip.Tip="{x:Static loc:MapText.TipRouteBestOrder}" />
         </StackPanel>
 
         <StackPanel Spacing="2">
@@ -144,7 +225,7 @@
                       <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="{Binding Label}" FontSize="11" VerticalAlignment="Center"
                                    Foreground="{DynamicResource TextPrimaryBrush}" />
-                        <TextBlock Text="{Binding RegionLabel}" FontSize="10" VerticalAlignment="Center"
+                        <TextBlock Text="{Binding Detail}" FontSize="10" VerticalAlignment="Center"
                                    Foreground="{DynamicResource TextDimBrush}" />
                       </StackPanel>
                       <TextBlock Grid.Column="1" Text="{Binding SecurityText}" FontSize="10" VerticalAlignment="Center"
@@ -171,9 +252,9 @@
         <CheckBox IsChecked="{Binding ShowOnMap}" Content="{x:Static loc:MapText.RouteShowOnMap}"
                   ToolTip.Tip="{x:Static loc:MapText.TipShowOnMap}" />
 
-        <TextBlock Text="{Binding Message}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource WarnBrush}" />
-
         <TextBlock Text="{x:Static loc:MapText.RouteRulesNote}" FontSize="10" TextWrapping="Wrap"
+                   Foreground="{DynamicResource TextFaintBrush}" />
+        <TextBlock Text="{x:Static loc:MapText.RouteStopsNote}" FontSize="10" TextWrapping="Wrap"
                    Foreground="{DynamicResource TextFaintBrush}" />
       </StackPanel>
     </ScrollViewer>
@@ -183,9 +264,37 @@
     <!-- ── The route ──────────────────────────────────────────────────── -->
     <Grid Grid.Column="2" RowDefinitions="Auto,*">
       <Border Grid.Row="0" Padding="12 8" BorderThickness="0 0 0 1" BorderBrush="{DynamicResource BorderSubtleBrush}">
-        <Grid ColumnDefinitions="*,Auto">
+        <Grid ColumnDefinitions="*,Auto" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
           <TextBlock Text="{Binding Summary}" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"
                      Foreground="{DynamicResource TextPrimaryBrush}" />
+          <!-- Here and not under the settings, which can be longer than the window. -->
+          <TextBlock Grid.Row="4" Grid.ColumnSpan="2" Text="{Binding Message}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource WarnBrush}"
+                     IsVisible="{Binding Message, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="0 6 0 0" />
+          <!-- The shortest way beside the safer one: a click uses it. -->
+          <ItemsControl Grid.Row="1" Grid.ColumnSpan="2" x:Name="OptionsList" ItemsSource="{Binding Options}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel ItemSpacing="8" LineSpacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:RouteOptionVm">
+                <Button Command="{Binding UseCommand}" Margin="0 8 0 0" Padding="10 6" CornerRadius="4" Background="{DynamicResource SurfacePanelBrush}"
+                        BorderThickness="1" BorderBrush="{DynamicResource BorderDefaultBrush}" ToolTip.Tip="{x:Static loc:MapText.TipRouteOption}">
+                  <StackPanel Spacing="2">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                      <TextBlock Text="{Binding Label}" FontSize="11.5" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                      <TextBlock Text="{x:Static loc:MapText.RouteOptionUsed}" IsVisible="{Binding IsUsed}" FontSize="10" VerticalAlignment="Center"
+                                 Foreground="{DynamicResource AccentBrush}" />
+                    </StackPanel>
+                    <TextBlock Text="{Binding Summary}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                    <TextBlock Text="{Binding Danger}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}" />
+                  </StackPanel>
+                </Button>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Text="{Binding OptionsNote}" FontSize="10.5" TextWrapping="Wrap" Foreground="{DynamicResource TextDimBrush}"
+                     IsVisible="{Binding OptionsNote, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" Margin="0 4 0 0" />
+          <ScrollViewer Grid.Row="3" Grid.ColumnSpan="2" MaxHeight="76" Margin="0 6 0 0" IsVisible="{Binding LegsText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding LegsText}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+          </ScrollViewer>
           <!-- One character online: set for them. More: pick one, or all of them. -->
           <Button Grid.Column="1" Classes="tool" Margin="8 0 0 0" Content="{x:Static loc:MapText.RouteSetDestination}"
                   ToolTip.Tip="{x:Static loc:MapText.TipRouteSetDestination}"
@@ -199,12 +308,18 @@
                 ContextRequested="OnStepContextRequested"
                 Background="{DynamicResource SurfaceBaseBrush}">
         <DataGrid.Columns>
-          <DataGridTextColumn x:DataType="vm:RouteStepRowVm" Header="#" Binding="{Binding Number}" Width="40" />
+          <DataGridTextColumn x:DataType="vm:RouteStepRowVm" Header="#" Binding="{Binding Number}" Width="56" />
           <DataGridTemplateColumn x:DataType="vm:RouteStepRowVm" Header="{x:Static loc:MapText.ColSystem}" Width="150" ClipboardContentBinding="{Binding Step.Name}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:RouteStepRowVm">
                 <Button Classes="link" Command="{Binding OpenCommand}" ToolTip.Tip="{x:Static loc:MapText.TipOpenThisSystem}">
-                  <TextBlock Text="{Binding Label}" Classes="linktext" TextTrimming="CharacterEllipsis" />
+                  <StackPanel Orientation="Horizontal" Spacing="5">
+                    <TextBlock Text="◆" FontSize="9" VerticalAlignment="Center" IsVisible="{Binding IsStop}" Foreground="{DynamicResource AccentBrush}"
+                               ToolTip.Tip="{x:Static loc:MapText.TipRouteIsStop}" />
+                    <TextBlock Text="⚠" VerticalAlignment="Center" IsVisible="{Binding IsAvoided}" Foreground="{DynamicResource WarnBrush}"
+                               ToolTip.Tip="{x:Static loc:MapText.JumpStopAvoided}" />
+                    <TextBlock Text="{Binding Label}" Classes="linktext" TextTrimming="CharacterEllipsis" />
+                  </StackPanel>
                 </Button>
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>

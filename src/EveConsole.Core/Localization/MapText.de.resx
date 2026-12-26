@@ -1926,7 +1926,7 @@ Kein Hauptstadtsystem, daher keine Zone</value>
     <value>Dort beginnen, wo der Charakter ist</value>
   </data>
   <data name="TipRouteSwap" xml:space="preserve">
-    <value>Von und Nach tauschen</value>
+    <value>Die Route umkehren</value>
   </data>
   <data name="RoutePreferenceLabel" xml:space="preserve">
     <value>Bevorzugen</value>
@@ -1974,7 +1974,7 @@ Kein Hauptstadtsystem, daher keine Zone</value>
     <value>Gemiedene Systeme: {0}</value>
   </data>
   <data name="HintAvoidAdd" xml:space="preserve">
-    <value>Zu meidendes System hinzufügen</value>
+    <value>System, Konstellation oder Region hinzufügen</value>
   </data>
   <data name="TipAvoidRemove" xml:space="preserve">
     <value>Von der Meideliste nehmen</value>
@@ -1990,6 +1990,150 @@ Kein Hauptstadtsystem, daher keine Zone</value>
   </data>
   <data name="RouteRulesNote" xml:space="preserve">
     <value>Großkampfschiffe können keine Sprungbrücken nutzen, außer Rorquals, Frachter und Sprungfrachter. Der Autopilot des Spiels erhält jede Brücke als Wegpunkt; die Stargates dazwischen wählt er selbst.</value>
+  </data>
+  <data name="RouteStopsLabel" xml:space="preserve">
+    <value>Zwischenstopps</value>
+  </data>
+  <data name="HintRouteStop" xml:space="preserve">
+    <value>Zwischenstopp hinzufügen</value>
+  </data>
+  <data name="RoutePaste" xml:space="preserve">
+    <value>Einfügen</value>
+  </data>
+  <data name="TipRoutePaste" xml:space="preserve">
+    <value>Die Systeme aus der Zwischenablage hinzufügen, je Zeile eines oder durch Kommas getrennt</value>
+  </data>
+  <data name="RouteNothingToPaste" xml:space="preserve">
+    <value>In der Zwischenablage stehen keine Systemnamen.</value>
+  </data>
+  <data name="RoutePasteUnknown" xml:space="preserve">
+    <value>Zwischenstopps hinzugefügt: {0}. Keine Systeme: {1}</value>
+  </data>
+  <data name="RouteTooManyStops" xml:space="preserve">
+    <value>Eine Route kann höchstens {0} Stopps haben, Start und Ziel eingeschlossen.</value>
+  </data>
+  <data name="TipRouteStopUp" xml:space="preserve">
+    <value>Früher</value>
+  </data>
+  <data name="TipRouteStopDown" xml:space="preserve">
+    <value>Später</value>
+  </data>
+  <data name="TipRouteStopRemove" xml:space="preserve">
+    <value>Diesen Zwischenstopp entfernen</value>
+  </data>
+  <data name="RouteAddStop" xml:space="preserve">
+    <value>{0} als Zwischenstopp zur Route hinzufügen</value>
+  </data>
+  <data name="RouteReturnToStart" xml:space="preserve">
+    <value>Zum Start zurückkehren</value>
+  </data>
+  <data name="RouteKeepLast" xml:space="preserve">
+    <value>Den letzten Stopp am Ende lassen</value>
+  </data>
+  <data name="RouteBestOrder" xml:space="preserve">
+    <value>Beste Reihenfolge</value>
+  </data>
+  <data name="TipRouteBestOrder" xml:space="preserve">
+    <value>Die Stopps so ordnen, dass die Route mit der gewählten Vorgabe die wenigsten Sprünge braucht. Der Start bleibt am Anfang.</value>
+  </data>
+  <data name="RouteOrderBest" xml:space="preserve">
+    <value>Die Stopps stehen in der besten Reihenfolge.</value>
+  </data>
+  <data name="RouteOrderAlready" xml:space="preserve">
+    <value>Die Stopps standen schon in der besten Reihenfolge.</value>
+  </data>
+  <data name="RouteOrderGood" xml:space="preserve">
+    <value>Eine gute Reihenfolge, aber vielleicht nicht die allerbeste: Bei mehr als {0} zu ordnenden Stopps lässt sich nicht jede vergleichen.</value>
+  </data>
+  <data name="RouteOrderNeedsStops" xml:space="preserve">
+    <value>Zuerst die zu ordnenden Stopps hinzufügen.</value>
+  </data>
+  <data name="RouteLegJumps" xml:space="preserve">
+    <value>{0}. {1} → {2}: {3}</value>
+  </data>
+  <data name="RouteLegNotFound" xml:space="preserve">
+    <value>Keine Route von {0} nach {1}: Sie sind auf den erlaubten Wegen nicht verbunden, oder die Meideliste versperrt jeden Weg.</value>
+  </data>
+  <data name="RouteThroughAvoided" xml:space="preserve">
+    <value>⚠ Ein Stopp liegt in einer gemiedenen Konstellation oder Region. Gemiedene Systeme auf dem Weg: {0}, so wenige wie möglich.</value>
+  </data>
+  <data name="RouteSameWay" xml:space="preserve">
+    <value>Der kürzeste Weg ist auch der sicherere.</value>
+  </data>
+  <data name="RouteOptionDanger" xml:space="preserve">
+    <value>Systeme mit Feinden: {0} · Abschüsse in der letzten Stunde: {1}</value>
+  </data>
+  <data name="RouteOptionUsed" xml:space="preserve">
+    <value>angezeigt</value>
+  </data>
+  <data name="TipRouteOption" xml:space="preserve">
+    <value>Diesen Weg nehmen</value>
+  </data>
+  <data name="TipRouteIsStop" xml:space="preserve">
+    <value>Ein Stopp</value>
+  </data>
+  <data name="RouteStopsNote" xml:space="preserve">
+    <value>Auch jeder Stopp wird als Wegpunkt gesetzt, in dieser Reihenfolge. Die Schaltfläche des Spiels für die beste Reihenfolge würde sie ändern.</value>
+  </data>
+  <data name="AvoidConstellation" xml:space="preserve">
+    <value>Konstellation</value>
+  </data>
+  <data name="AvoidAllowed" xml:space="preserve">
+    <value>Trotzdem erlaubt</value>
+  </data>
+  <data name="AvoidAddConstellation" xml:space="preserve">
+    <value>Die Konstellation {0} zur Meideliste hinzufügen</value>
+  </data>
+  <data name="AvoidRemoveConstellation" xml:space="preserve">
+    <value>Die Konstellation {0} von der Meideliste entfernen</value>
+  </data>
+  <data name="AvoidAddRegion" xml:space="preserve">
+    <value>Die Region {0} zur Meideliste hinzufügen</value>
+  </data>
+  <data name="AvoidRemoveRegion" xml:space="preserve">
+    <value>Die Region {0} von der Meideliste entfernen</value>
+  </data>
+  <data name="SavedRouteLabel" xml:space="preserve">
+    <value>Gespeicherte Route</value>
+  </data>
+  <data name="SavedRouteNone" xml:space="preserve">
+    <value>Keine</value>
+  </data>
+  <data name="SavedRouteUpdate" xml:space="preserve">
+    <value>Änderungen speichern</value>
+  </data>
+  <data name="SavedRouteMenu" xml:space="preserve">
+    <value>Speichern…</value>
+  </data>
+  <data name="SavedRouteNameHint" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SavedRouteSaveNew" xml:space="preserve">
+    <value>Als neu speichern</value>
+  </data>
+  <data name="SavedRouteRename" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="SavedRouteDelete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="TitleDeleteSavedRoute" xml:space="preserve">
+    <value>Gespeicherte Route löschen</value>
+  </data>
+  <data name="ConfirmDeleteSavedRoute" xml:space="preserve">
+    <value>Die gespeicherte Route „{0}“ löschen?</value>
+  </data>
+  <data name="SavedRouteNothing" xml:space="preserve">
+    <value>Es gibt keine Route zum Speichern: zuerst eine planen.</value>
+  </data>
+  <data name="SavedRouteNoName" xml:space="preserve">
+    <value>Zuerst einen Namen eingeben.</value>
+  </data>
+  <data name="SavedRouteNameTaken" xml:space="preserve">
+    <value>Es gibt bereits eine Route namens „{0}“.</value>
+  </data>
+  <data name="SavedRouteLonger" xml:space="preserve">
+    <value>Länger als beim Speichern: damals {0} Sprünge, jetzt {1}.</value>
   </data>
   <data name="RouteShowOnMap" xml:space="preserve">
     <value>Auf der Karte zeigen</value>

@@ -63,8 +63,10 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         EveScoutService?          eveScout = null,
         SovCampaignService?       campaigns = null,
         IntelZoneService?         zones = null,
-        RaidableSkyhookService?   skyhooks = null)
+        RaidableSkyhookService?   skyhooks = null,
+        SavedRouteStore?          savedRoutes = null)
     {
+        _savedRoutes   = savedRoutes;
         _eveScout      = eveScout;
         _campaigns     = campaigns;
         _skyhooks      = skyhooks;
@@ -103,6 +105,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
             _jumpPlanner?.AvoidListChanged();
         });
         _life.Follow(() => RouteAvoidList.Changed += onAvoided, () => RouteAvoidList.Changed -= onAvoided);
+        if (_routes is not null) _ = ReadAvoidedAreasAsync(_routes);
 
         // Typing refreshes the suggestions; picking one opens it. Throttled: each keystroke is a
         // query.
@@ -119,6 +122,15 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         // The tool opens on New Eden, as the single map did.
         NewUniverseTab();
         _ = ReloadHolesAsync();
+    }
+
+    private readonly SavedRouteStore? _savedRoutes;
+
+    // Which systems the avoided constellations and regions hold: the list says so once they are read.
+    private async Task ReadAvoidedAreasAsync(RoutePlannerService routes)
+    {
+        try { await Task.Run(() => routes.ReadAvoidedAreasAsync()); }
+        catch (Exception ex) { _errors?.Log(nameof(MapToolViewModel), "avoided areas", ex); }
     }
 
     // ── Panes and tabs ───────────────────────────────────────────────────────
@@ -286,10 +298,14 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
             SelectedTab = open;
             return open;
         }
-        var tab = new RouteTabViewModel(this, _routes, _map, _whereabouts, _gameData, _stats);
+        var tab = new RouteTabViewModel(this, _routes, _map, _whereabouts, _gameData, _stats, _savedRoutes, _errors);
         Add(tab);
         return tab;
     }
+
+    /// <summary>Adds a system to the route planner's stops, opening the planner if it isn't: what a map's right-click does.</summary>
+    public void AddRouteStop(int systemId, string englishName, string region) =>
+        ShowRouteTab()?.AddStop(new PlaceMatch(englishName, region, 0, systemId));
 
     /// <summary>The capital jump planner, which was a tool of its own: one tab, brought forward if open.</summary>
     public JumpPlannerTabViewModel? ShowJumpPlannerTab()
@@ -1446,6 +1462,7 @@ public sealed class UniverseTabViewModel : MapTabViewModel
         // The alert zone is read only while some map shows it: switched on, it is read at once.
         map.AlertZonesWanted = tool.ZoneWanted;
         map.SkyhooksWanted   = () => _ = tool.ReloadSkyhooksAsync();
+        if (tool.HasRoutes) map.AddRouteStop = n => tool.AddRouteStop(n.Id, n.Name, n.RegionLabel);
 
         // A map that arrives after the marks were read (the graph loads a moment after the tab
         // opens) gets them as soon as it can place them.

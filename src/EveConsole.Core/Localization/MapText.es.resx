@@ -1926,7 +1926,7 @@ Sin sistema capital, así que sin zona</value>
     <value>Empezar donde está el personaje</value>
   </data>
   <data name="TipRouteSwap" xml:space="preserve">
-    <value>Intercambiar origen y destino</value>
+    <value>Invertir la ruta</value>
   </data>
   <data name="RoutePreferenceLabel" xml:space="preserve">
     <value>Preferir</value>
@@ -1974,7 +1974,7 @@ Sin sistema capital, así que sin zona</value>
     <value>Sistemas evitados: {0}</value>
   </data>
   <data name="HintAvoidAdd" xml:space="preserve">
-    <value>Añadir un sistema a evitar</value>
+    <value>Añadir un sistema, constelación o región</value>
   </data>
   <data name="TipAvoidRemove" xml:space="preserve">
     <value>Quitar de la lista a evitar</value>
@@ -1990,6 +1990,150 @@ Sin sistema capital, así que sin zona</value>
   </data>
   <data name="RouteRulesNote" xml:space="preserve">
     <value>Las naves capitales no pueden usar puentes de salto, salvo Rorquals, cargueros y cargueros de salto. El piloto automático del juego recibe cada puente como punto de ruta; los portales intermedios los elige él.</value>
+  </data>
+  <data name="RouteStopsLabel" xml:space="preserve">
+    <value>Paradas</value>
+  </data>
+  <data name="HintRouteStop" xml:space="preserve">
+    <value>Añadir una parada</value>
+  </data>
+  <data name="RoutePaste" xml:space="preserve">
+    <value>Pegar</value>
+  </data>
+  <data name="TipRoutePaste" xml:space="preserve">
+    <value>Añade los sistemas del portapapeles, uno por línea o separados por comas</value>
+  </data>
+  <data name="RouteNothingToPaste" xml:space="preserve">
+    <value>No hay nombres de sistemas en el portapapeles.</value>
+  </data>
+  <data name="RoutePasteUnknown" xml:space="preserve">
+    <value>Paradas añadidas: {0}. No son sistemas: {1}</value>
+  </data>
+  <data name="RouteTooManyStops" xml:space="preserve">
+    <value>Una ruta puede tener como máximo {0} paradas, contando el origen y el destino.</value>
+  </data>
+  <data name="TipRouteStopUp" xml:space="preserve">
+    <value>Antes</value>
+  </data>
+  <data name="TipRouteStopDown" xml:space="preserve">
+    <value>Después</value>
+  </data>
+  <data name="TipRouteStopRemove" xml:space="preserve">
+    <value>Quitar esta parada de la ruta</value>
+  </data>
+  <data name="RouteAddStop" xml:space="preserve">
+    <value>Añadir {0} como parada de la ruta</value>
+  </data>
+  <data name="RouteReturnToStart" xml:space="preserve">
+    <value>Volver al origen</value>
+  </data>
+  <data name="RouteKeepLast" xml:space="preserve">
+    <value>Dejar la última parada al final</value>
+  </data>
+  <data name="RouteBestOrder" xml:space="preserve">
+    <value>Mejor orden</value>
+  </data>
+  <data name="TipRouteBestOrder" xml:space="preserve">
+    <value>Ordena las paradas para dar los menos saltos posibles con la preferencia elegida. El origen sigue siendo el primero.</value>
+  </data>
+  <data name="RouteOrderBest" xml:space="preserve">
+    <value>Las paradas están en el mejor orden.</value>
+  </data>
+  <data name="RouteOrderAlready" xml:space="preserve">
+    <value>Las paradas ya estaban en el mejor orden.</value>
+  </data>
+  <data name="RouteOrderGood" xml:space="preserve">
+    <value>Un buen orden, aunque quizá no el mejor: con más de {0} paradas por ordenar no se pueden comparar todos.</value>
+  </data>
+  <data name="RouteOrderNeedsStops" xml:space="preserve">
+    <value>Añade primero las paradas que ordenar.</value>
+  </data>
+  <data name="RouteLegJumps" xml:space="preserve">
+    <value>{0}. {1} → {2}: {3}</value>
+  </data>
+  <data name="RouteLegNotFound" xml:space="preserve">
+    <value>Sin ruta de {0} a {1}: no están conectados por las vías permitidas, o la lista a evitar cierra todos los caminos.</value>
+  </data>
+  <data name="RouteThroughAvoided" xml:space="preserve">
+    <value>⚠ Una parada está dentro de una constelación o región evitada. Sistemas evitados en el camino: {0}, los menos posibles.</value>
+  </data>
+  <data name="RouteSameWay" xml:space="preserve">
+    <value>El camino más corto es también el más seguro.</value>
+  </data>
+  <data name="RouteOptionDanger" xml:space="preserve">
+    <value>Sistemas con hostiles: {0} · muertes en la última hora: {1}</value>
+  </data>
+  <data name="RouteOptionUsed" xml:space="preserve">
+    <value>en pantalla</value>
+  </data>
+  <data name="TipRouteOption" xml:space="preserve">
+    <value>Usar este camino</value>
+  </data>
+  <data name="TipRouteIsStop" xml:space="preserve">
+    <value>Una parada</value>
+  </data>
+  <data name="RouteStopsNote" xml:space="preserve">
+    <value>Cada parada se fija también como punto de ruta, en este orden. El botón del propio juego para optimizar lo cambiaría.</value>
+  </data>
+  <data name="AvoidConstellation" xml:space="preserve">
+    <value>Constelación</value>
+  </data>
+  <data name="AvoidAllowed" xml:space="preserve">
+    <value>Permitido de todos modos</value>
+  </data>
+  <data name="AvoidAddConstellation" xml:space="preserve">
+    <value>Añadir la constelación {0} a la lista a evitar</value>
+  </data>
+  <data name="AvoidRemoveConstellation" xml:space="preserve">
+    <value>Quitar la constelación {0} de la lista a evitar</value>
+  </data>
+  <data name="AvoidAddRegion" xml:space="preserve">
+    <value>Añadir la región {0} a la lista a evitar</value>
+  </data>
+  <data name="AvoidRemoveRegion" xml:space="preserve">
+    <value>Quitar la región {0} de la lista a evitar</value>
+  </data>
+  <data name="SavedRouteLabel" xml:space="preserve">
+    <value>Ruta guardada</value>
+  </data>
+  <data name="SavedRouteNone" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="SavedRouteUpdate" xml:space="preserve">
+    <value>Guardar cambios</value>
+  </data>
+  <data name="SavedRouteMenu" xml:space="preserve">
+    <value>Guardar…</value>
+  </data>
+  <data name="SavedRouteNameHint" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="SavedRouteSaveNew" xml:space="preserve">
+    <value>Guardar como nueva</value>
+  </data>
+  <data name="SavedRouteRename" xml:space="preserve">
+    <value>Cambiar nombre</value>
+  </data>
+  <data name="SavedRouteDelete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="TitleDeleteSavedRoute" xml:space="preserve">
+    <value>Eliminar ruta guardada</value>
+  </data>
+  <data name="ConfirmDeleteSavedRoute" xml:space="preserve">
+    <value>¿Eliminar la ruta guardada «{0}»?</value>
+  </data>
+  <data name="SavedRouteNothing" xml:space="preserve">
+    <value>No hay ruta que guardar: planifica una primero.</value>
+  </data>
+  <data name="SavedRouteNoName" xml:space="preserve">
+    <value>Escribe primero un nombre.</value>
+  </data>
+  <data name="SavedRouteNameTaken" xml:space="preserve">
+    <value>Ya hay una ruta llamada «{0}».</value>
+  </data>
+  <data name="SavedRouteLonger" xml:space="preserve">
+    <value>Más larga que cuando se guardó: {0} saltos entonces, {1} ahora.</value>
   </data>
   <data name="RouteShowOnMap" xml:space="preserve">
     <value>Mostrar en el mapa</value>

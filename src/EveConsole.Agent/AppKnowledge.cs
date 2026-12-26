@@ -409,11 +409,11 @@ public static class AppKnowledge
         app never reads the clipboard itself. A pilot's page shows where intel last saw them.
 
         ### Route Planner
-        A Universe Map tab. Plans a route from system to system through gates, the jump bridges
-        the chosen character's alliance may use, and Thera/Turnur wormholes from EVE-Scout;
-        shortest, safer or less secure, keeping out of the avoid list (right-click a system to
-        add or remove it). Lists each jump with security, hostiles and last-hour kills; Show on
-        map draws it, Set destination sends it to the game's autopilot.
+        A Universe Map tab. A route by way of any stops (typed, pasted, or a system's right-click;
+        Best order arranges them, Return to start) through gates, the character's alliance's jump
+        bridges and Thera/Turnur wormholes; shortest beside safer, keeping out of the avoid list
+        (systems, constellations, regions; right-click). Lists each jump with security, hostiles
+        and kills. Routes can be saved; Show on map, Set destination for the autopilot.
 
         ### Jump Range
         A Universe Map tab. Every system a jump drive reaches from a character's system (taking

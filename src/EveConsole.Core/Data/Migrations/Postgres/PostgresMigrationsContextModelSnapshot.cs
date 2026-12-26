@@ -6475,6 +6475,50 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.ToTable("SavedFits");
                 });
 
+            modelBuilder.Entity("EveConsole.Models.SavedRoute", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int>("Jumps")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Preference")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<bool>("ReturnsToStart")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ShipSize")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Stops")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("UseBridges")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("UseWormholes")
+                        .HasColumnType("boolean");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SavedRoutes");
+                });
+
             modelBuilder.Entity("EveConsole.Models.ScheduledTask", b =>
                 {
                     b.Property<int>("Id")

@@ -6346,6 +6346,48 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.ToTable("SavedFits");
                 });
 
+            modelBuilder.Entity("EveConsole.Models.SavedRoute", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Jumps")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Preference")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("ReturnsToStart")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ShipSize")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Stops")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("UseBridges")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("UseWormholes")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SavedRoutes");
+                });
+
             modelBuilder.Entity("EveConsole.Models.ScheduledTask", b =>
                 {
                     b.Property<int>("Id")
