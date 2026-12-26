@@ -204,7 +204,7 @@ public sealed class ClaudeProvider : IAgentProvider
             // request it refused. EnsureSuccessStatusCode kept the status and threw the words away.
             var body = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
             throw new HttpRequestException(
-                $"Claude returned {(int)response.StatusCode}: {(body.Length > 400 ? body[..400] + "…" : body)}",
+                string.Format(AgentText.ServiceAnswered, "Claude", (int)response.StatusCode, body.Length > 400 ? body[..400] + "…" : body),
                 null, response.StatusCode);
         }
 

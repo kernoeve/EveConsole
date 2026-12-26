@@ -217,29 +217,28 @@ public sealed class ShipUndockCondition : IAlarmCondition
         var checks = new List<string>();
         switch (ReadChoice(config, "fit", FitChoices))
         {
-            case NotFit: checks.Add("not fit"); break;
-            case Fit:    checks.Add("fit");     break;
+            case NotFit: checks.Add(AlarmsText.UndockCheckNotFit); break;
+            case Fit:    checks.Add(AlarmsText.UndockCheckFit);    break;
         }
         switch (ReadChoice(config, "fuel", AmountChoices))
         {
-            case LowerThan: checks.Add($"jump fuel under {Units(config, "fuel_units", DefaultFuelUnits):N0}");    break;
-            case NotLower:  checks.Add($"jump fuel at least {Units(config, "fuel_units", DefaultFuelUnits):N0}"); break;
+            case LowerThan: checks.Add(string.Format(AlarmsText.UndockCheckFuelUnder,   Units(config, "fuel_units", DefaultFuelUnits))); break;
+            case NotLower:  checks.Add(string.Format(AlarmsText.UndockCheckFuelAtLeast, Units(config, "fuel_units", DefaultFuelUnits))); break;
         }
         switch (ReadChoice(config, "ammo", AmountChoices))
         {
-            case LowerThan: checks.Add($"ammo under {Units(config, "ammo_units", DefaultAmmoUnits):N0}");    break;
-            case NotLower:  checks.Add($"ammo at least {Units(config, "ammo_units", DefaultAmmoUnits):N0}"); break;
+            case LowerThan: checks.Add(string.Format(AlarmsText.UndockCheckAmmoUnder,   Units(config, "ammo_units", DefaultAmmoUnits))); break;
+            case NotLower:  checks.Add(string.Format(AlarmsText.UndockCheckAmmoAtLeast, Units(config, "ammo_units", DefaultAmmoUnits))); break;
         }
 
-        var sb = new StringBuilder("Undock");
-        if (places.Count > 0) sb.Append(" from ").Append(Few(places));
-        if (ships.Count  > 0) sb.Append(" in ").Append(Few(ships));
-        if (places.Count == 0 && ships.Count == 0) sb.Append(" in any ship, anywhere");
-        if (checks.Count > 0) sb.Append(" — ").Append(string.Join(", ", checks));
-        return sb.ToString();
-
-        static string Few(List<string> items) =>
-            items.Count <= 3 ? string.Join(", ", items) : $"{string.Join(", ", items.Take(3))} +{items.Count - 3}";
+        var text = (places.Count > 0, ships.Count > 0) switch
+        {
+            (true,  true)  => string.Format(AlarmsText.UndockDescFromIn, AlarmWords.Few(places), AlarmWords.Few(ships)),
+            (true,  false) => string.Format(AlarmsText.UndockDescFrom, AlarmWords.Few(places)),
+            (false, true)  => string.Format(AlarmsText.UndockDescIn, AlarmWords.Few(ships)),
+            _              => AlarmsText.UndockDescAny,
+        };
+        return checks.Count > 0 ? $"{text} — {string.Join(CommonText.ListSeparator, checks)}" : text;
     }
 
     public (string Title, string Body) DefaultText(
@@ -253,8 +252,8 @@ public sealed class ShipUndockCondition : IAlarmCondition
 
     /// <summary>
     /// Said as written: who, where, in what — then what is missing. A pilot who has just left
-    /// the undock can still dock back, and that window is short. In the interface language; the
-    /// written summary each match carries stays English, for the event and the agent.
+    /// the undock can still dock back, and that window is short. In the interface language, as the
+    /// written summary each match carries is.
     /// </summary>
     public string? Announcement(JsonElement config, IReadOnlyList<AlarmMatch> matches)
         => ComposeAnnouncement(matches);
@@ -273,8 +272,8 @@ public sealed class ShipUndockCondition : IAlarmCondition
             // the units and the threshold are in the written summary for anyone who looks.
             var problems = Problems(d, spoken: true);
             sb.Append(problems.Count == 0
-                ? string.Format(AlarmsText.UndockSaid, Str(d, "character"), Str(d, "system"), SpokenHull(d))
-                : string.Format(AlarmsText.UndockSaidProblems, Str(d, "character"), Str(d, "system"), SpokenHull(d),
+                ? string.Format(AlarmsText.UndockSaid, Str(d, "character"), AlarmWords.System(d), SpokenHull(d))
+                : string.Format(AlarmsText.UndockSaidProblems, Str(d, "character"), AlarmWords.System(d), SpokenHull(d),
                                 string.Join(", ", problems)));
         }
         if (matches.Count > 5) sb.Append(' ').Append(string.Format(AlarmsText.SaidAndMore, matches.Count - 5));
@@ -381,13 +380,14 @@ public sealed class ShipUndockCondition : IAlarmCondition
             var detail = new Dictionary<string, object?>
             {
                 ["character_id"] = s.CharacterId,
-                ["character"]    = names.GetValueOrDefault(s.CharacterId) ?? $"Character {s.CharacterId}",
-                ["system"]       = system?.Name ?? "an unknown system",
+                ["character"]    = names.GetValueOrDefault(s.CharacterId) ?? string.Format(AlarmsText.CharacterNumbered, s.CharacterId),
+                ["system"]       = system?.Name ?? AlarmWords.UnknownSystem,
                 ["system_id"]    = s.UndockedSystemId ?? s.SolarSystemId,
                 ["region"]       = system?.Region,
                 ["place"]        = place,
                 ["place_id"]     = s.UndockedFromId,
                 ["hull"]         = hull.Name,
+                ["hull_type_id"] = hull.TypeId,
                 ["ship_class"]   = hull.Group,
                 ["is_pod"]       = isPod,
                 ["ship_name"]    = shipName,
@@ -509,8 +509,8 @@ public sealed class ShipUndockCondition : IAlarmCondition
 
         var id   = (int)fuelTypeId.Value;
         var name = await db.SdeTypes.AsNoTracking().Where(t => t.TypeId == id).Select(t => t.Name).FirstOrDefaultAsync(ct)
-                   ?? "jump fuel";
-        return (name, items.Where(i => i.TypeId == id).Sum(i => i.Quantity));
+                   ?? AlarmsText.UndockFuelFallback;
+        return (SdeNames.Type(id, name), items.Where(i => i.TypeId == id).Sum(i => i.Quantity));
     }
 
     private sealed record ShortWeapon(string Weapon, int Units, int Needs);
@@ -568,7 +568,7 @@ public sealed class ShipUndockCondition : IAlarmCondition
             }
 
             var need = w.Group == "Energy Weapon" ? 1 : needs;
-            if (units < need) result.Add(new ShortWeapon(w.Name, units, need));
+            if (units < need) result.Add(new ShortWeapon(SdeNames.Type(w.TypeId, w.Name), units, need));
         }
         return (weapons.Count, result.OrderBy(r => r.Units).ToList());
     }
@@ -583,16 +583,15 @@ public sealed class ShipUndockCondition : IAlarmCondition
     // Written: the number with its threshold, and the weapon by name.
     private static string Summary(IReadOnlyDictionary<string, object?> d)
     {
-        var sb = new StringBuilder();
-        sb.Append(Str(d, "character")).Append(" undocked");
-        if (Str(d, "place") is { Length: > 0 } place) sb.Append(" from ").Append(place);
-        sb.Append(" in ").Append(Str(d, "system")).Append(", flying ").Append(Article(HullWord(d)));
+        var text = Str(d, "place") is { Length: > 0 } place
+            ? string.Format(AlarmsText.UndockSumFrom, Str(d, "character"),
+                d.GetValueOrDefault("place_id") is long id ? SdeNames.Station(id, place) : place, AlarmWords.System(d), SpokenHull(d))
+            : string.Format(AlarmsText.UndockSum, Str(d, "character"), AlarmWords.System(d), SpokenHull(d));
 
         var problems = Problems(d);
-        if (problems.Count > 0) sb.Append(" — ").Append(string.Join("; ", problems));
-        if (d.TryGetValue("assets_as_of", out var at) && at is DateTimeOffset asOf)
-            sb.Append($" (cargo as of {asOf.ToUniversalTime():HH:mm} EVE)");
-        return sb.ToString();
+        if (problems.Count > 0) text += " — " + string.Join("; ", problems);
+        return d.TryGetValue("assets_as_of", out var at) && at is DateTimeOffset asOf
+            ? string.Format(AlarmsText.UndockSumCargoAsOf, text, asOf.ToUniversalTime()) : text;
     }
 
     /// <summary>
@@ -600,15 +599,12 @@ public sealed class ShipUndockCondition : IAlarmCondition
     /// is the reason alone — "low on fuel", "low on ammunition" — because the alarm exists to
     /// name the problem and the numbers only slow the sentence down; written, it carries the
     /// units, the threshold and the weapon, for the history and the dialog.
-    ///
-    /// <para>Spoken is in the interface language. Written stays English: it is the match's
-    /// summary, which the event keeps and the agent reads back.</para>
     /// </summary>
     private static List<string> Problems(IReadOnlyDictionary<string, object?> d, bool spoken = false)
     {
         var list = new List<string>();
         if (d.TryGetValue("unfit", out var u) && u is true)
-            list.Add(spoken ? AlarmsText.UndockNothingFitted : "nothing fitted");
+            list.Add(AlarmsText.UndockNothingFitted);
 
         if (d.TryGetValue("fuel_units", out var fu) && fu is int units)
         {
@@ -620,9 +616,9 @@ public sealed class ShipUndockCondition : IAlarmCondition
                 if (short_) list.Add(units == 0 ? AlarmsText.UndockNoFuel : AlarmsText.UndockLowFuel);
             }
             else
-                list.Add(units == 0 ? $"no {fuel}"
-                       : short_    ? $"{units:N0} {fuel}, under {wanted:N0}"
-                       :             $"{units:N0} {fuel} aboard");
+                list.Add(units == 0 ? string.Format(AlarmsText.UndockFuelNone, fuel)
+                       : short_    ? string.Format(AlarmsText.UndockFuelShort, units, fuel, wanted)
+                       :             string.Format(AlarmsText.UndockFuelAboard, units, fuel));
         }
 
         if (d.TryGetValue("ammo_short", out var a) && a is IEnumerable<Dictionary<string, object?>> weapons)
@@ -639,26 +635,18 @@ public sealed class ShipUndockCondition : IAlarmCondition
                 var name  = Str(w, "weapon");
                 var have  = w.TryGetValue("units", out var h) && h is int n ? n : 0;
                 var needs = w.TryGetValue("needs", out var x) && x is int y ? y : 0;
-                list.Add(needs == 1 ? $"{name} without a crystal"
-                       : have == 0 ? $"{name} without ammunition"
-                       :             $"{name} down to {have:N0} rounds");
+                list.Add(needs == 1 ? string.Format(AlarmsText.UndockWeaponNoCrystal, name)
+                       : have == 0 ? string.Format(AlarmsText.UndockWeaponNoAmmo, name)
+                       :             string.Format(AlarmsText.UndockWeaponLow, name, have));
             }
-            if (all.Count > 2) list.Add($"{all.Count - 2} more weapons short");
+            if (all.Count > 2) list.Add(Plurals.Format(AlarmsText.ResourceManager, nameof(AlarmsText.UndockMoreWeaponsOther), all.Count - 2));
         }
         return list;
     }
 
-    // English, for the written summary the agent reads.
-    private static string HullWord(IReadOnlyDictionary<string, object?> d)
-        => d.TryGetValue("is_pod", out var p) && p is true ? "pod" : Str(d, "hull");
-
-    private static string Article(string noun)
-        => noun.Length == 0 ? "a ship"
-         : ("aeiou".Contains(char.ToLowerInvariant(noun[0])) ? "an " : "a ") + noun;
-
     /// <summary>The hull with its article, in the interface language: "a Rifter", "a pod".</summary>
     private static string SpokenHull(IReadOnlyDictionary<string, object?> d)
-        => d.TryGetValue("is_pod", out var p) && p is true ? AlarmsText.HullPod : AlarmWords.Hull(Str(d, "hull"));
+        => d.TryGetValue("is_pod", out var p) && p is true ? AlarmsText.HullPod : AlarmWords.Hull(AlarmWords.HullName(d));
 
     private static string Norm(string s) => s.Trim().ToLowerInvariant();
 

@@ -2209,4 +2209,457 @@
   <data name="ErrNoChannel" xml:space="preserve">
     <value>채널을 선택하지 않았습니다.</value>
   </data>
+  <data name="TimeEve" xml:space="preserve">
+    <value>{0:M월 d일 (ddd) HH:mm} EVE</value>
+  </data>
+  <data name="TimeLocal" xml:space="preserve">
+    <value>{0:M월 d일 (ddd) HH:mm} 현지 시간</value>
+  </data>
+  <data name="TimeYearEve" xml:space="preserve">
+    <value>{0:yyyy년 M월 d일 (ddd) HH:mm} EVE</value>
+  </data>
+  <data name="TimeYearLocal" xml:space="preserve">
+    <value>{0:yyyy년 M월 d일 (ddd) HH:mm} 현지 시간</value>
+  </data>
+  <data name="CharacterNumbered" xml:space="preserve">
+    <value>캐릭터 {0}</value>
+  </data>
+  <data name="SummaryNew" xml:space="preserve">
+    <value>새 항목 {0}개: {1}</value>
+  </data>
+  <data name="SummaryMore" xml:space="preserve">
+    <value>외 {0}개</value>
+  </data>
+  <data name="GameLogWordDecloaked" xml:space="preserve">
+    <value>클로킹 해제</value>
+  </data>
+  <data name="GameLogWordScrambled" xml:space="preserve">
+    <value>워프 스크램블</value>
+  </data>
+  <data name="GameLogWordAttacked" xml:space="preserve">
+    <value>공격받음</value>
+  </data>
+  <data name="GameLogNoEvents" xml:space="preserve">
+    <value>선택한 이벤트 없음</value>
+  </data>
+  <data name="GameLogAnyCharacter" xml:space="preserve">
+    <value>모든 캐릭터</value>
+  </data>
+  <data name="GameLogPlayersOnly" xml:space="preserve">
+    <value>{0}; 플레이어만</value>
+  </data>
+  <data name="GameLogSumDecloaked" xml:space="preserve">
+    <value>{0}의 클로킹이 {1} 근처에서 해제됨</value>
+  </data>
+  <data name="GameLogSumDecloakedIn" xml:space="preserve">
+    <value>{0}의 클로킹이 {2}의 {1} 근처에서 해제됨</value>
+  </data>
+  <data name="GameLogSumScrambled" xml:space="preserve">
+    <value>{0}: {1}에게 워프 스크램블당함</value>
+  </data>
+  <data name="GameLogSumScrambledIn" xml:space="preserve">
+    <value>{0}: {2}에서 {1}에게 워프 스크램블당함</value>
+  </data>
+  <data name="GameLogSumAttacked" xml:space="preserve">
+    <value>{0}: {1}에게 공격받는 중 — {2}</value>
+  </data>
+  <data name="GameLogSumAttackedIn" xml:space="preserve">
+    <value>{0}: {3}에서 {1}에게 공격받는 중 — {2}</value>
+  </data>
+  <data name="GameLogDamageOther" xml:space="preserve">
+    <value>{0}회 명중, 피해 {1:N0}</value>
+  </data>
+  <data name="MarketDescUnset" xml:space="preserve">
+    <value>시장 / 계약 (설정 안 됨)</value>
+  </data>
+  <data name="MarketDescNoPrice" xml:space="preserve">
+    <value>{0} (가격 미설정)</value>
+  </data>
+  <data name="MarketDescMarket" xml:space="preserve">
+    <value>시장에서 {0}, {1:N0} ISK 이하</value>
+  </data>
+  <data name="MarketDescContracts" xml:space="preserve">
+    <value>계약에서 {0}, {1:N0} ISK 이하</value>
+  </data>
+  <data name="MarketDescBoth" xml:space="preserve">
+    <value>시장 또는 계약에서 {0}, {1:N0} ISK 이하</value>
+  </data>
+  <data name="MarketSumOrder" xml:space="preserve">
+    <value>{0} × {1:N0}, {2:N2} ISK, {3} 시장</value>
+  </data>
+  <data name="MarketSumContract" xml:space="preserve">
+    <value>{0} × {1:N0}, 계약에서 개당 {2:N2} ISK (총 {3:N2} ISK)</value>
+  </data>
+  <data name="PiDescExtractors" xml:space="preserve">
+    <value>PI: 추출기 정지</value>
+  </data>
+  <data name="PiDescStorage" xml:space="preserve">
+    <value>PI: 저장시설 가득 참</value>
+  </data>
+  <data name="PiDescInputs" xml:space="preserve">
+    <value>PI: 투입 자원 고갈</value>
+  </data>
+  <data name="PiDescAll" xml:space="preserve">
+    <value>PI: 추출기, 저장시설, 투입 자원</value>
+  </data>
+  <data name="PiDescAhead" xml:space="preserve">
+    <value>{0}, {1}시간 전</value>
+  </data>
+  <data name="PiPlanetNumbered" xml:space="preserve">
+    <value>행성 {0}</value>
+  </data>
+  <data name="PiSumExtractorsStopped" xml:space="preserve">
+    <value>{0}의 추출기가 정지함: {1}</value>
+  </data>
+  <data name="PiSumExtractorsStop" xml:space="preserve">
+    <value>{0}의 추출기 정지 예정: {1}</value>
+  </data>
+  <data name="PiSumStorageFull" xml:space="preserve">
+    <value>{0}의 저장시설이 가득 참 (추정, {1}부터)</value>
+  </data>
+  <data name="PiSumStorageFills" xml:space="preserve">
+    <value>{0}의 저장시설이 가득 찰 예정: {1} (추정)</value>
+  </data>
+  <data name="PiSumInputRanOut" xml:space="preserve">
+    <value>{0}의 투입 자원이 고갈됨 (추정, {1})</value>
+  </data>
+  <data name="PiSumInputRunsOut" xml:space="preserve">
+    <value>{0}의 투입 자원 고갈 예정: {1} (추정)</value>
+  </data>
+  <data name="TimerDescUnset" xml:space="preserve">
+    <value>타이머 (설정 안 됨)</value>
+  </data>
+  <data name="TimerDescAt" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="TimerDescEvery" xml:space="preserve">
+    <value>{0}, 이후 {1}마다</value>
+  </data>
+  <data name="IntervalSeconds" xml:space="preserve">
+    <value>{0}초</value>
+  </data>
+  <data name="IntervalMinutes" xml:space="preserve">
+    <value>{0}분</value>
+  </data>
+  <data name="IntervalHours" xml:space="preserve">
+    <value>{0}시간</value>
+  </data>
+  <data name="IntervalDays" xml:space="preserve">
+    <value>{0}일</value>
+  </data>
+  <data name="TimerSum" xml:space="preserve">
+    <value>타이머 시각: {0}</value>
+  </data>
+  <data name="SqlDescUnset" xml:space="preserve">
+    <value>쿼리 (설정 안 됨)</value>
+  </data>
+  <data name="SqlDescNoRows" xml:space="preserve">
+    <value>행 없음: {0}</value>
+  </data>
+  <data name="SqlDescRows" xml:space="preserve">
+    <value>행 반환: {0}</value>
+  </data>
+  <data name="SqlSumNoRows" xml:space="preserve">
+    <value>감시 중인 쿼리가 행을 반환하지 않았습니다.</value>
+  </data>
+  <data name="SqlSelectOnly" xml:space="preserve">
+    <value>알람에서는 SELECT 쿼리만 사용할 수 있습니다.</value>
+  </data>
+  <data name="AdriftAnyJumpHull" xml:space="preserve">
+    <value>점프 가능한 모든 함선</value>
+  </data>
+  <data name="AdriftNoClasses" xml:space="preserve">
+    <value>함급 미설정</value>
+  </data>
+  <data name="AdriftDescLanded" xml:space="preserve">
+    <value>{0}: 도착 후 도킹하지 않음</value>
+  </data>
+  <data name="AdriftDescUndocked" xml:space="preserve">
+    <value>{0}: 도킹 해제 시간 초과</value>
+  </data>
+  <data name="AdriftDescAfterLanding" xml:space="preserve">
+    <value>{0} — 도착 후 {1}</value>
+  </data>
+  <data name="AdriftDescAfterUndock" xml:space="preserve">
+    <value>{0} — 도킹 해제 후 {1}</value>
+  </data>
+  <data name="AdriftDescQuiet" xml:space="preserve">
+    <value>{0}; 응답 후 {1}분간 조용함</value>
+  </data>
+  <data name="AdriftDescStopEnds" xml:space="preserve">
+    <value>{0}; 함선을 멈추면 종료</value>
+  </data>
+  <data name="AdriftSumLanded" xml:space="preserve">
+    <value>{0} — {1}, {3} 전 {2} 도착, 도킹하지 않음 ({4}단계)</value>
+  </data>
+  <data name="AdriftSumUndocked" xml:space="preserve">
+    <value>{0} — {1}, {2}에서 도킹 해제 후 {3}분, 도킹하지 않음 ({4}단계)</value>
+  </data>
+  <data name="UndockDescAny" xml:space="preserve">
+    <value>모든 함선, 모든 장소의 도킹 해제</value>
+  </data>
+  <data name="UndockDescFrom" xml:space="preserve">
+    <value>{0}에서 도킹 해제</value>
+  </data>
+  <data name="UndockDescIn" xml:space="preserve">
+    <value>{0} 도킹 해제</value>
+  </data>
+  <data name="UndockDescFromIn" xml:space="preserve">
+    <value>{0}에서 {1} 도킹 해제</value>
+  </data>
+  <data name="UndockCheckNotFit" xml:space="preserve">
+    <value>피팅 안 됨</value>
+  </data>
+  <data name="UndockCheckFit" xml:space="preserve">
+    <value>피팅됨</value>
+  </data>
+  <data name="UndockCheckFuelUnder" xml:space="preserve">
+    <value>점프 연료 {0:N0} 미만</value>
+  </data>
+  <data name="UndockCheckFuelAtLeast" xml:space="preserve">
+    <value>점프 연료 {0:N0} 이상</value>
+  </data>
+  <data name="UndockCheckAmmoUnder" xml:space="preserve">
+    <value>탄약 {0:N0} 미만</value>
+  </data>
+  <data name="UndockCheckAmmoAtLeast" xml:space="preserve">
+    <value>탄약 {0:N0} 이상</value>
+  </data>
+  <data name="UndockSum" xml:space="preserve">
+    <value>{0}, {1}에서 도킹 해제, 함선: {2}</value>
+  </data>
+  <data name="UndockSumFrom" xml:space="preserve">
+    <value>{0}, {2}의 {1}에서 도킹 해제, 함선: {3}</value>
+  </data>
+  <data name="UndockSumCargoAsOf" xml:space="preserve">
+    <value>{0} ({1:HH:mm} EVE 기준 화물)</value>
+  </data>
+  <data name="UndockFuelNone" xml:space="preserve">
+    <value>{0} 없음</value>
+  </data>
+  <data name="UndockFuelShort" xml:space="preserve">
+    <value>{1} {0:N0}, {2:N0} 미만</value>
+  </data>
+  <data name="UndockFuelAboard" xml:space="preserve">
+    <value>{1} {0:N0} 적재</value>
+  </data>
+  <data name="UndockFuelFallback" xml:space="preserve">
+    <value>점프 연료</value>
+  </data>
+  <data name="UndockWeaponNoCrystal" xml:space="preserve">
+    <value>{0}: 크리스탈 없음</value>
+  </data>
+  <data name="UndockWeaponNoAmmo" xml:space="preserve">
+    <value>{0}: 탄약 없음</value>
+  </data>
+  <data name="UndockWeaponLow" xml:space="preserve">
+    <value>{0}: {1:N0}발 남음</value>
+  </data>
+  <data name="UndockMoreWeaponsOther" xml:space="preserve">
+    <value>무기 {0}개 추가로 부족</value>
+  </data>
+  <data name="StoreDescAll" xml:space="preserve">
+    <value>상점 주문 — {0}</value>
+  </data>
+  <data name="StoreDescAt" xml:space="preserve">
+    <value>{0} 상점 주문 — {1}</value>
+  </data>
+  <data name="StoreDescNone" xml:space="preserve">
+    <value>켜진 항목 없음</value>
+  </data>
+  <data name="StoreKindNew" xml:space="preserve">
+    <value>새 주문</value>
+  </data>
+  <data name="StoreKindInStock" xml:space="preserve">
+    <value>재고 있음</value>
+  </data>
+  <data name="StoreKindInBuild" xml:space="preserve">
+    <value>제조 중</value>
+  </data>
+  <data name="StoreKindContracted" xml:space="preserve">
+    <value>계약 발행</value>
+  </data>
+  <data name="StoreKindAccepted" xml:space="preserve">
+    <value>수락</value>
+  </data>
+  <data name="StoreKindCanceled" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="StoreSumNewInStock" xml:space="preserve">
+    <value>{1}의 새 주문 {0}: {2}, 구매자 {3}, {4:N0} ISK — 재고 있음 — 계약을 발행하세요</value>
+  </data>
+  <data name="StoreSumNewInBuild" xml:space="preserve">
+    <value>{1}의 새 주문 {0}: {2}, 구매자 {3}, {4:N0} ISK — 제조 중</value>
+  </data>
+  <data name="StoreSumNewContracted" xml:space="preserve">
+    <value>{1}의 새 주문 {0}: {2}, 구매자 {3}, {4:N0} ISK — 이미 계약 발행됨</value>
+  </data>
+  <data name="StoreSumNewToBuild" xml:space="preserve">
+    <value>{1}의 새 주문 {0}: {2}, 구매자 {3}, {4:N0} ISK — 재고도 제조 중인 것도 없음 — 새로 제조 필요</value>
+  </data>
+  <data name="StoreSumInStock" xml:space="preserve">
+    <value>주문 {0}({1}, 구매자 {2})을(를) 이제 재고로 채울 수 있음</value>
+  </data>
+  <data name="StoreSumInBuild" xml:space="preserve">
+    <value>주문 {0}({1}, 구매자 {2})이(가) 이제 제조 중</value>
+  </data>
+  <data name="StoreSumContracted" xml:space="preserve">
+    <value>주문 {0}({1}, 구매자 {2}): 계약 발행됨 — 수락 대기 중</value>
+  </data>
+  <data name="StoreSumContractedPart" xml:space="preserve">
+    <value>주문 {0}({1}, 구매자 {2}): {4:N0}개 중 {3:N0}개 계약 발행됨 — 수락 대기 중</value>
+  </data>
+  <data name="StoreSumDelivered" xml:space="preserve">
+    <value>주문 {0}({1}, 구매자 {2}): {4:N0}개 중 {3:N0}개 전달됨</value>
+  </data>
+  <data name="StoreSumComplete" xml:space="preserve">
+    <value>주문 {0}, {2} 수락 — {1} 전달됨, 주문 완료</value>
+  </data>
+  <data name="StoreSumCanceled" xml:space="preserve">
+    <value>주문 {0}({1}, 구매자 {2}) 취소됨</value>
+  </data>
+  <data name="StoreSumOfferNew" xml:space="preserve">
+    <value>{1}의 새 제안 {0}: {2}, 판매자 {3}, {4:N0} ISK — 상대의 계약 대기 중</value>
+  </data>
+  <data name="StoreSumOfferContracted" xml:space="preserve">
+    <value>제안 {0}({1}, 판매자 {2}): 계약이 도착함 — 게임에서 수락하세요</value>
+  </data>
+  <data name="StoreSumOfferContractedPart" xml:space="preserve">
+    <value>제안 {0}({1}, 판매자 {2}): {4:N0}개 중 {3:N0}개 계약이 도착함 — 게임에서 수락하세요</value>
+  </data>
+  <data name="StoreSumOfferAsksMore" xml:space="preserve">
+    <value>{0} — 견적 {2:N0} 대비 {1:N0} ISK 요구</value>
+  </data>
+  <data name="StoreSumOfferReceived" xml:space="preserve">
+    <value>제안 {0}({1}, 판매자 {2}): {4:N0}개 중 {3:N0}개 받음</value>
+  </data>
+  <data name="StoreSumOfferComplete" xml:space="preserve">
+    <value>제안 {0} 완료 — {2}의 {1} 수령 및 지불됨</value>
+  </data>
+  <data name="StoreSumOfferCanceled" xml:space="preserve">
+    <value>제안 {0}({1}, 판매자 {2}) 취소됨</value>
+  </data>
+  <data name="StoreNumbered" xml:space="preserve">
+    <value>상점 {0}</value>
+  </data>
+  <data name="IntelReachFromTo" xml:space="preserve">
+    <value>{0}~{1}점프</value>
+  </data>
+  <data name="IntelReachJumpsOther" xml:space="preserve">
+    <value>{0}점프</value>
+  </data>
+  <data name="IntelReachLy" xml:space="preserve">
+    <value>{0}광년</value>
+  </data>
+  <data name="IntelReachOr" xml:space="preserve">
+    <value>{0} 또는 {1}</value>
+  </data>
+  <data name="IntelDescNoSystems" xml:space="preserve">
+    <value>인텔 (선택한 성계 없음)</value>
+  </data>
+  <data name="IntelDescWithin" xml:space="preserve">
+    <value>{1}에서 {0} 이내의 인텔</value>
+  </data>
+  <data name="IntelDescInSystems" xml:space="preserve">
+    <value>{0}의 인텔</value>
+  </data>
+  <data name="IntelDescWithCharacters" xml:space="preserve">
+    <value>{0}이(가) 있는 성계의 인텔</value>
+  </data>
+  <data name="IntelDescYourCharacters" xml:space="preserve">
+    <value>내 캐릭터</value>
+  </data>
+  <data name="IntelDescWhileUndocked" xml:space="preserve">
+    <value>도킹 해제 중인 {0}</value>
+  </data>
+  <data name="IntelDescMin" xml:space="preserve">
+    <value>파일럿 {0}명 이상</value>
+  </data>
+  <data name="IntelDescNoFlags" xml:space="preserve">
+    <value>플래그만 있는 보고 제외</value>
+  </data>
+  <data name="IntelDescSameLoudness" xml:space="preserve">
+    <value>거리와 관계없이 같은 음량</value>
+  </data>
+  <data name="IntelDescRedOnly" xml:space="preserve">
+    <value>레드만</value>
+  </data>
+  <data name="IntelDescNegativeOnly" xml:space="preserve">
+    <value>네거티브만</value>
+  </data>
+  <data name="IntelDescNoWatchList" xml:space="preserve">
+    <value>감시 목록 미사용</value>
+  </data>
+  <data name="IntelDescWatchListOther" xml:space="preserve">
+    <value>감시 목록 {0}점프 이내</value>
+  </data>
+  <data name="IntelDescPriorityOther" xml:space="preserve">
+    <value>우선 성계 {0}개</value>
+  </data>
+  <data name="IntelDescNoRoute" xml:space="preserve">
+    <value>앞쪽 경로 제외</value>
+  </data>
+  <data name="IntelDescNoCamps" xml:space="preserve">
+    <value>게이트 캠프 제외</value>
+  </data>
+  <data name="IntelSumLyFrom" xml:space="preserve">
+    <value>{1}에서 {0}광년</value>
+  </data>
+  <data name="IntelSumLyOut" xml:space="preserve">
+    <value>{0}광년 거리</value>
+  </data>
+  <data name="IntelSumThrough" xml:space="preserve">
+    <value>Thera 또는 Turnur 경유 {0}</value>
+  </data>
+  <data name="IntelPilotsOther" xml:space="preserve">
+    <value>파일럿 {0}명</value>
+  </data>
+  <data name="IntelSumKill" xml:space="preserve">
+    <value>{0}에서 킬: {1}, {2}에게 격침</value>
+  </data>
+  <data name="IntelSumCamp" xml:space="preserve">
+    <value>{0}의 {1} 게이트에 게이트 캠프{2}: {3}</value>
+  </data>
+  <data name="IntelSumCampKillsOther" xml:space="preserve">
+    <value>{1}분 동안 {0}킬</value>
+  </data>
+  <data name="IntelSumSeen" xml:space="preserve">
+    <value>{1}에 {0}</value>
+  </data>
+  <data name="IntelSumHeadingTo" xml:space="preserve">
+    <value>접근 중 ({0}(으)로 이동)</value>
+  </data>
+  <data name="IntelSumWasOther" xml:space="preserve">
+    <value>접근 중 (이전 {0}점프 거리)</value>
+  </data>
+  <data name="IntelSumHeadingAway" xml:space="preserve">
+    <value>{0}(으)로 멀어지는 중</value>
+  </data>
+  <data name="IntelNoSnapshot" xml:space="preserve">
+    <value>인텔 확인에 사용할 데이터가 없습니다.</value>
+  </data>
+  <data name="QueryNoSchema" xml:space="preserve">
+    <value>쿼리를 실행하지 않음 — 데이터베이스의 테이블을 아직 알 수 없습니다.</value>
+  </data>
+  <data name="QueryTooLong" xml:space="preserve">
+    <value>쿼리를 {0:0}초 후 중지했습니다. 기간을 줄이거나, 소유자를 줄이거나, 인덱스가 있는 열로 필터링하세요.</value>
+  </data>
+  <data name="QueryOneStatement" xml:space="preserve">
+    <value>쿼리를 실행하지 않음 — 한 번에 한 문장만 가능합니다.</value>
+  </data>
+  <data name="QueryNoTable" xml:space="preserve">
+    <value>쿼리를 실행하지 않음 — 테이블이 없음: {0}.</value>
+  </data>
+  <data name="QueryReadOnly" xml:space="preserve">
+    <value>쿼리를 실행하지 않음 — 읽기만 허용됩니다.</value>
+  </data>
+  <data name="QueryNoPlan" xml:space="preserve">
+    <value>쿼리를 실행하지 않음 — 데이터베이스가 실행 계획을 주지 않았습니다.</value>
+  </data>
+  <data name="QueryNoSchemaNames" xml:space="preserve">
+    <value>쿼리를 실행하지 않음 — 테이블 이름은 스키마 없이 쓰세요.</value>
+  </data>
+  <data name="QueryNotAvailable" xml:space="preserve">
+    <value>쿼리를 실행하지 않음 — 쿼리에서 사용할 수 없는 항목을 사용합니다.</value>
+  </data>
 </root>

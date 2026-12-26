@@ -1001,4 +1001,13 @@
   <data name="NotifNotShown" xml:space="preserve">
     <value>无法显示该通知</value>
   </data>
+  <data name="MailNeedsSubject" xml:space="preserve">
+    <value>必须填写主题。</value>
+  </data>
+  <data name="MailNeedsBody" xml:space="preserve">
+    <value>必须填写正文。</value>
+  </data>
+  <data name="MailNeedsRecipient" xml:space="preserve">
+    <value>至少需要一个收件人。</value>
+  </data>
 </root>

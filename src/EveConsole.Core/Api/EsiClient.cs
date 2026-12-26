@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using EveConsole.Auth;
+using EveConsole.Localization;
 using EveConsole.Models;
 
 namespace EveConsole.Api;
@@ -245,7 +246,7 @@ public partial class EsiClient
     }
 
     private static string RouteBlockedMessage(int wait)
-        => $"This route was rate-limited by ESI a moment ago; not called. Retry after {wait} s.";
+        => string.Format(CommonText.EsiRouteLimited, wait);
 
     /// <summary>
     /// Raised on a 502, 503 or 504 from any call — the shape of Tranquility's daily downtime,
@@ -755,8 +756,8 @@ public partial class EsiClient
                 RetryAfterSeconds = ErrorLimitSecondsRemaining,
                 NotSent           = true,
                 Error             = _serverOffline
-                    ? "Tranquility is offline; ESI is paused."
-                    : $"ESI error limit reached; calls are paused for {ErrorLimitSecondsRemaining}s.",
+                    ? CommonText.EsiOffline
+                    : string.Format(CommonText.EsiErrorLimit, ErrorLimitSecondsRemaining),
             };
         if (RouteBlockedFor(path) is { } wait)
             return new EsiCallResult<T> { StatusCode = 429, RetryAfterSeconds = wait, Error = RouteBlockedMessage(wait) };
@@ -820,7 +821,7 @@ public partial class EsiClient
         {
             // Nothing was sent and nothing will be until the owner is re-authorised. Reported the
             // way an error-limit pause is, so the pollers neither record it nor advance on it.
-            return new EsiCallResult<T> { StatusCode = 401, NotSent = true, Error = $"Token refused by SSO ({ex.Description}); re-authorise this owner." };
+            return new EsiCallResult<T> { StatusCode = 401, NotSent = true, Error = string.Format(CommonText.EsiTokenRefused, ex.Description) };
         }
         catch (EsiOwnerNotRegisteredException ex)
         {
@@ -906,7 +907,7 @@ public partial class EsiClient
         // wire before — a market refresh due in the downtime window failed page by page and
         // logged every one — and the error budget they spend is the same budget.
         if (_serverOffline)
-            return new EsiCallResult<T> { StatusCode = 503, NotSent = true, Error = "Tranquility is offline; ESI is paused." };
+            return new EsiCallResult<T> { StatusCode = 503, NotSent = true, Error = CommonText.EsiOffline };
         if (RouteBlockedFor(path) is { } wait)
             return new EsiCallResult<T> { StatusCode = 429, RetryAfterSeconds = wait, Error = RouteBlockedMessage(wait) };
         try
@@ -965,7 +966,7 @@ public partial class EsiClient
         {
             // Nothing was sent and nothing will be until the owner is re-authorised. Reported the
             // way an error-limit pause is, so the pollers neither record it nor advance on it.
-            return new EsiCallResult<T> { StatusCode = 401, NotSent = true, Error = $"Token refused by SSO ({ex.Description}); re-authorise this owner." };
+            return new EsiCallResult<T> { StatusCode = 401, NotSent = true, Error = string.Format(CommonText.EsiTokenRefused, ex.Description) };
         }
         catch (EsiOwnerNotRegisteredException ex)
         {
@@ -1004,8 +1005,7 @@ public partial class EsiClient
     {
         if (IsErrorLimitBlocked)
             return new RawResult(0, "", null, null,
-                _serverOffline ? "Tranquility is offline; ESI is paused."
-                               : "ESI error limit reached; calls are paused until it resets.");
+                _serverOffline ? CommonText.EsiOffline : CommonText.EsiErrorLimitReset);
         if (RouteBlockedFor(path) is { } wait)
             return new RawResult(429, "", null, null, RouteBlockedMessage(wait), RetryAfterSeconds: wait);
         try
@@ -1143,8 +1143,8 @@ public partial class EsiClient
                 RetryAfterSeconds = ErrorLimitSecondsRemaining,
                 NotSent           = true,
                 Error             = _serverOffline
-                    ? "Tranquility is offline; ESI is paused."
-                    : $"ESI error limit reached; calls are paused for {ErrorLimitSecondsRemaining}s.",
+                    ? CommonText.EsiOffline
+                    : string.Format(CommonText.EsiErrorLimit, ErrorLimitSecondsRemaining),
             };
         if (RouteBlockedFor(path) is { } wait)
             return new EsiCallResult<T> { StatusCode = 429, RetryAfterSeconds = wait, Error = RouteBlockedMessage(wait) };
@@ -1212,7 +1212,7 @@ public partial class EsiClient
         {
             // Nothing was sent and nothing will be until the owner is re-authorised. Reported the
             // way an error-limit pause is, so the pollers neither record it nor advance on it.
-            return new EsiCallResult<T> { StatusCode = 401, NotSent = true, Error = $"Token refused by SSO ({ex.Description}); re-authorise this owner." };
+            return new EsiCallResult<T> { StatusCode = 401, NotSent = true, Error = string.Format(CommonText.EsiTokenRefused, ex.Description) };
         }
         catch (EsiOwnerNotRegisteredException ex)
         {
@@ -1487,8 +1487,7 @@ public partial class EsiClient
         if (_revokedCorps.TryGetValue(corpId, out var refused))
             throw new EsiTokenRevokedException("invalid_grant", refused.Why);
         if (!_corpTokens.TryGetValue(corpId, out var tokens))
-            throw new EsiOwnerNotRegisteredException(
-                $"No token registered for corporation {corpId}. Call RegisterCorporation() first.");
+            throw new EsiOwnerNotRegisteredException(string.Format(CommonText.EsiNoTokenCorporation, corpId));
 
         if (tokens.IsExpired)
         {
@@ -1509,8 +1508,7 @@ public partial class EsiClient
         if (_revokedCharacters.TryGetValue(characterId, out var refused))
             throw new EsiTokenRevokedException("invalid_grant", refused.Why);
         if (!_tokens.TryGetValue(characterId, out var tokens))
-            throw new EsiOwnerNotRegisteredException(
-                $"No token registered for character {characterId}. Call RegisterCharacter() or SetTokens() first.");
+            throw new EsiOwnerNotRegisteredException(string.Format(CommonText.EsiNoTokenCharacter, characterId));
 
         if (tokens.IsExpired)
         {

@@ -860,4 +860,12 @@
     <value>, </value>
     <comment>Between the parts of a duration: "4 days, 2 hours, 3 minutes". A comma and a space in English; keep whatever spacing your language uses.</comment>
   </data>
+  <data name="ErrCharacterInfo" xml:space="preserve">
+    <value>Could not fetch character info from ESI.</value>
+    <comment>Adding a character: ESI, the game's data service, gave no answer.</comment>
+  </data>
+  <data name="ErrCorporationInfo" xml:space="preserve">
+    <value>Could not fetch corporation info from ESI.</value>
+    <comment>Adding a character: ESI, the game's data service, gave no answer.</comment>
+  </data>
 </root>

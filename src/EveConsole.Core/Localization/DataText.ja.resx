@@ -1732,4 +1732,37 @@
   <data name="JabberPresent" xml:space="preserve">
     <value>{0} 人が在室</value>
   </data>
+  <data name="EsiPollNotStarted" xml:space="preserve">
+    <value>ポーリング：未開始</value>
+  </data>
+  <data name="EsiPollStopped" xml:space="preserve">
+    <value>ポーリング：停止</value>
+  </data>
+  <data name="EsiPollRunning" xml:space="preserve">
+    <value>ポーリング：実行中</value>
+  </data>
+  <data name="EsiPollOffline" xml:space="preserve">
+    <value>ポーリング：一時停止中 — Tranquilityがオフラインです</value>
+  </data>
+  <data name="EsiPollError" xml:space="preserve">
+    <value>ポーリング：エラー — {0}</value>
+  </data>
+  <data name="EsiPollResolvingPublicOther" xml:space="preserve">
+    <value>ポーリング：公開ストラクチャー{0}件を確認中…</value>
+  </data>
+  <data name="EsiPollResolvingOther" xml:space="preserve">
+    <value>ポーリング：ストラクチャー{0}件を確認中…</value>
+  </data>
+  <data name="EsiPollResolvingNames" xml:space="preserve">
+    <value>ストラクチャー名を確認中…</value>
+  </data>
+  <data name="EsiPollNoStructures" xml:space="preserve">
+    <value>ポーリング：アセットにストラクチャーIDがありません</value>
+  </data>
+  <data name="EsiPollResolved" xml:space="preserve">
+    <value>ポーリング：ストラクチャー名を確認しました（ID {0}件）</value>
+  </data>
+  <data name="EsiPollResolveFailed" xml:space="preserve">
+    <value>ポーリング：ストラクチャー名を確認できませんでした</value>
+  </data>
 </root>

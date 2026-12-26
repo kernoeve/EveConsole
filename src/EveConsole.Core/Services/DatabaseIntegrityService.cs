@@ -1,5 +1,6 @@
 using System.IO.Compression;
 using Microsoft.Data.Sqlite;
+using EveConsole.Localization;
 
 namespace EveConsole.Services;
 
@@ -172,7 +173,7 @@ public static class DatabaseIntegrityService
                 gz.CopyTo(dst);
 
             if (!IsUsable(tmp, out var error))
-                throw new InvalidDataException($"The backup is itself unreadable: {error}");
+                throw new InvalidDataException(string.Format(CommonText.BackupUnreadable, error));
 
             File.Move(tmp, dbPath, overwrite: true);
 

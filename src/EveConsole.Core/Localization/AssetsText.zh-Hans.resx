@@ -1588,4 +1588,13 @@ Warrior II 5
   <data name="ItemIconsNotLoaded" xml:space="preserve">
     <value>无法加载物品图片</value>
   </data>
+  <data name="InvCollectionGone" xml:space="preserve">
+    <value>该集合已不存在。</value>
+  </data>
+  <data name="InvCollectionNotAFile" xml:space="preserve">
+    <value>该文件不是导出的集合。</value>
+  </data>
+  <data name="InvCollectionNoGroups" xml:space="preserve">
+    <value>该文件不包含任何分组。</value>
+  </data>
 </root>

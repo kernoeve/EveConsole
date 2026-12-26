@@ -4594,4 +4594,55 @@ iPhone: добавьте тему в приложении ntfy и введите
   <data name="TranscriptionNotChosen" xml:space="preserve">
     <value>Модель распознавания речи не выбрана. Выберите её в разделе «Настройки → {0}».</value>
   </data>
+  <data name="ImportLostTable" xml:space="preserve">
+    <value>{0}: до импорта строк было {1:N0}, теперь нет ни одной.</value>
+  </data>
+  <data name="LinkedErrJson" xml:space="preserve">
+    <value>нечитаемый JSON: {0}</value>
+  </data>
+  <data name="LinkedErrEmpty" xml:space="preserve">
+    <value>пусто</value>
+  </data>
+  <data name="LinkedErrNoFormat" xml:space="preserve">
+    <value>нет поля «format»: это не связанные персонажи</value>
+  </data>
+  <data name="LinkedErrFormat" xml:space="preserve">
+    <value>format «{0}» вместо «{1}»</value>
+  </data>
+  <data name="LinkedErrVersion" xml:space="preserve">
+    <value>нет допустимого «version»</value>
+  </data>
+  <data name="LinkedErrNewer" xml:space="preserve">
+    <value>версия {0} — для более новой EVE Console; эта читает версию {1}</value>
+  </data>
+  <data name="LinkedErrMissing" xml:space="preserve">
+    <value>нет поля «{0}»</value>
+  </data>
+  <data name="LinkedErrMissingList" xml:space="preserve">
+    <value>нет списка «{0}»</value>
+  </data>
+  <data name="LinkedErrTooLong" xml:space="preserve">
+    <value>«{0}» длиннее {1} символов</value>
+  </data>
+  <data name="LinkedErrAccountNoId" xml:space="preserve">
+    <value>учётная запись без «id»</value>
+  </data>
+  <data name="LinkedErrAccountTwice" xml:space="preserve">
+    <value>учётная запись {0} указана дважды</value>
+  </data>
+  <data name="LinkedErrCharacterNoId" xml:space="preserve">
+    <value>в учётной записи {0} есть персонаж без «id»</value>
+  </data>
+  <data name="LinkedErrCharacterTwice" xml:space="preserve">
+    <value>персонаж {0} указан дважды в учётной записи {1}</value>
+  </data>
+  <data name="LinkedErrCharacterTwoAccounts" xml:space="preserve">
+    <value>персонаж {0} есть и в учётной записи {1}, и в {2}</value>
+  </data>
+  <data name="LinkedErrNegativeCorporation" xml:space="preserve">
+    <value>у персонажа {0} отрицательный «corporationId»</value>
+  </data>
+  <data name="LinkedErrTwoMains" xml:space="preserve">
+    <value>в учётной записи {0} два основных персонажа: {1} и {2}</value>
+  </data>
 </root>

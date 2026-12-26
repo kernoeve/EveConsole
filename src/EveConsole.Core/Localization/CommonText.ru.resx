@@ -550,4 +550,46 @@
   <data name="KeyMouseForward" xml:space="preserve">
     <value>Кнопка мыши «Вперёд»</value>
   </data>
+  <data name="EsiOffline" xml:space="preserve">
+    <value>Tranquility не в сети; запросы к ESI приостановлены.</value>
+  </data>
+  <data name="EsiErrorLimit" xml:space="preserve">
+    <value>Достигнут предел ошибок ESI; запросы приостановлены на {0} с.</value>
+  </data>
+  <data name="EsiErrorLimitReset" xml:space="preserve">
+    <value>Достигнут предел ошибок ESI; запросы приостановлены до его сброса.</value>
+  </data>
+  <data name="EsiRouteLimited" xml:space="preserve">
+    <value>ESI только что ограничил этот запрос; он не отправлен. Повторите через {0} с.</value>
+  </data>
+  <data name="EsiTokenRefused" xml:space="preserve">
+    <value>SSO отклонил токен ({0}); авторизуйте этого владельца заново.</value>
+  </data>
+  <data name="EsiNoTokenCorporation" xml:space="preserve">
+    <value>Для корпорации {0} нет сохранённого токена.</value>
+  </data>
+  <data name="EsiNoTokenCharacter" xml:space="preserve">
+    <value>Для персонажа {0} нет сохранённого токена.</value>
+  </data>
+  <data name="SsoRefreshFailed" xml:space="preserve">
+    <value>Не удалось обновить токен SSO: HTTP {0}</value>
+  </data>
+  <data name="SsoTokenUnreadable" xml:space="preserve">
+    <value>Не удалось прочитать ответ службы входа EVE.</value>
+  </data>
+  <data name="BackgroundStopping" xml:space="preserve">
+    <value>Фоновый процесс останавливается.</value>
+  </data>
+  <data name="AppPathUnknown" xml:space="preserve">
+    <value>Не удалось определить путь к этому приложению.</value>
+  </data>
+  <data name="LoginsUnreadable" xml:space="preserve">
+    <value>Не удалось прочитать сохранённые данные входа из {0}.</value>
+  </data>
+  <data name="NothingToPost" xml:space="preserve">
+    <value>Нечего публиковать.</value>
+  </data>
+  <data name="BackupUnreadable" xml:space="preserve">
+    <value>Сама резервная копия не читается: {0}</value>
+  </data>
 </root>

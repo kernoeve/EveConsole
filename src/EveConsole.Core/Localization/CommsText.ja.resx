@@ -1001,4 +1001,13 @@
   <data name="NotifNotShown" xml:space="preserve">
     <value>この通知を表示できませんでした</value>
   </data>
+  <data name="MailNeedsSubject" xml:space="preserve">
+    <value>件名は必須です。</value>
+  </data>
+  <data name="MailNeedsBody" xml:space="preserve">
+    <value>本文は必須です。</value>
+  </data>
+  <data name="MailNeedsRecipient" xml:space="preserve">
+    <value>宛先が1件以上必要です。</value>
+  </data>
 </root>

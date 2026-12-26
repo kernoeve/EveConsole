@@ -71,17 +71,14 @@ public sealed class TimerCondition : IAlarmCondition
 
     public string Describe(JsonElement config)
     {
-        if (!TryReadAt(config, out var at)) return "Timer (not configured)";
+        if (!TryReadAt(config, out var at)) return AlarmsText.TimerDescUnset;
 
-        var useEve = UsesEveTime(config);
-        var shown  = useEve ? at.ToUniversalTime() : at.ToLocalTime();
-        var when   = shown.ToString("ddd d MMM yyyy HH:mm", CultureInfo.InvariantCulture)
-                   + (useEve ? " EVE" : " local");
+        var when = AlarmWords.Time(at, UsesEveTime(config), year: true);
 
         var every = ReadRepeatSeconds(config);
         return every > 0
-            ? $"At {when}, then every {DescribeInterval(every)}"
-            : $"At {when}";
+            ? string.Format(AlarmsText.TimerDescEvery, when, DescribeInterval(every))
+            : string.Format(AlarmsText.TimerDescAt, when);
     }
 
     /// <summary>Defaults to EVE time, matching the app's header clock.</summary>
@@ -133,11 +130,8 @@ public sealed class TimerCondition : IAlarmCondition
         // moves timezone or crosses a daylight-saving boundary — that would make an already
         // announced occurrence look new and fire it a second time.
         var stamp = at.ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture);
-        var shown = useEve
-            ? FormattableString.Invariant($"{at.ToUniversalTime():ddd d MMM HH:mm} EVE")
-            : FormattableString.Invariant($"{at.ToLocalTime():ddd d MMM HH:mm} local");
 
-        return new AlarmMatch($"timer:{stamp}", $"Timer due {shown}")
+        return new AlarmMatch($"timer:{stamp}", string.Format(AlarmsText.TimerSum, AlarmWords.Time(at, useEve)))
         {
             Detail = new Dictionary<string, object?> { ["due"] = stamp },
         };
@@ -171,10 +165,10 @@ public sealed class TimerCondition : IAlarmCondition
 
     private static string DescribeInterval(int seconds) => seconds switch
     {
-        < 60                      => $"{seconds}s",
-        < 3600 when seconds % 60 == 0   => $"{seconds / 60} min",
-        < 86400 when seconds % 3600 == 0 => $"{seconds / 3600} h",
-        _ when seconds % 86400 == 0     => $"{seconds / 86400} d",
+        < 60                      => string.Format(AlarmsText.IntervalSeconds, seconds),
+        < 3600 when seconds % 60 == 0   => string.Format(AlarmsText.IntervalMinutes, seconds / 60),
+        < 86400 when seconds % 3600 == 0 => string.Format(AlarmsText.IntervalHours, seconds / 3600),
+        _ when seconds % 86400 == 0     => string.Format(AlarmsText.IntervalDays, seconds / 86400),
         _                               => TimeSpan.FromSeconds(seconds).ToString(),
     };
 }

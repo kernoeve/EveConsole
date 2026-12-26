@@ -712,4 +712,10 @@
   <data name="DurationSeparator" xml:space="preserve">
     <value>, </value>
   </data>
+  <data name="ErrCharacterInfo" xml:space="preserve">
+    <value>Не удалось получить из ESI данные персонажа.</value>
+  </data>
+  <data name="ErrCorporationInfo" xml:space="preserve">
+    <value>Не удалось получить из ESI данные корпорации.</value>
+  </data>
 </root>

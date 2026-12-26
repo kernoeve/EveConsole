@@ -4585,4 +4585,55 @@ iPhone: ntfyアプリでトピックを追加し、このトピックを入力�
   <data name="TranscriptionNotChosen" xml:space="preserve">
     <value>文字起こしモデルが選ばれていません。設定 → {0} で選んでください。</value>
   </data>
+  <data name="ImportLostTable" xml:space="preserve">
+    <value>{0}：このインポート前は{1:N0}行ありましたが、現在は0行です。</value>
+  </data>
+  <data name="LinkedErrJson" xml:space="preserve">
+    <value>JSONとして読み取れません：{0}</value>
+  </data>
+  <data name="LinkedErrEmpty" xml:space="preserve">
+    <value>空です</value>
+  </data>
+  <data name="LinkedErrNoFormat" xml:space="preserve">
+    <value>「format」がありません：リンクされたキャラクターではありません</value>
+  </data>
+  <data name="LinkedErrFormat" xml:space="preserve">
+    <value>formatが「{0}」で、「{1}」ではありません</value>
+  </data>
+  <data name="LinkedErrVersion" xml:space="preserve">
+    <value>有効な「version」がありません</value>
+  </data>
+  <data name="LinkedErrNewer" xml:space="preserve">
+    <value>バージョン{0}はより新しいEVE Console用です。このEVE Consoleが読めるのはバージョン{1}です</value>
+  </data>
+  <data name="LinkedErrMissing" xml:space="preserve">
+    <value>「{0}」がありません</value>
+  </data>
+  <data name="LinkedErrMissingList" xml:space="preserve">
+    <value>「{0}」のリストがありません</value>
+  </data>
+  <data name="LinkedErrTooLong" xml:space="preserve">
+    <value>「{0}」が{1}文字を超えています</value>
+  </data>
+  <data name="LinkedErrAccountNoId" xml:space="preserve">
+    <value>「id」のないアカウントがあります</value>
+  </data>
+  <data name="LinkedErrAccountTwice" xml:space="preserve">
+    <value>アカウント{0}が2回あります</value>
+  </data>
+  <data name="LinkedErrCharacterNoId" xml:space="preserve">
+    <value>アカウント{0}に「id」のないキャラクターがいます</value>
+  </data>
+  <data name="LinkedErrCharacterTwice" xml:space="preserve">
+    <value>キャラクター{0}がアカウント{1}に2回あります</value>
+  </data>
+  <data name="LinkedErrCharacterTwoAccounts" xml:space="preserve">
+    <value>キャラクター{0}がアカウント{1}とアカウント{2}の両方にあります</value>
+  </data>
+  <data name="LinkedErrNegativeCorporation" xml:space="preserve">
+    <value>キャラクター{0}の「corporationId」が負の値です</value>
+  </data>
+  <data name="LinkedErrTwoMains" xml:space="preserve">
+    <value>アカウント{0}にメインが2人います：{1}と{2}</value>
+  </data>
 </root>

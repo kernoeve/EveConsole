@@ -1762,4 +1762,43 @@
   <data name="JabberPresent" xml:space="preserve">
     <value>{0} presentes</value>
   </data>
+  <data name="EsiPollNotStarted" xml:space="preserve">
+    <value>Consultas: sin iniciar</value>
+  </data>
+  <data name="EsiPollStopped" xml:space="preserve">
+    <value>Consultas: detenidas</value>
+  </data>
+  <data name="EsiPollRunning" xml:space="preserve">
+    <value>Consultas: en curso</value>
+  </data>
+  <data name="EsiPollOffline" xml:space="preserve">
+    <value>Consultas: en pausa; Tranquility está desconectado</value>
+  </data>
+  <data name="EsiPollError" xml:space="preserve">
+    <value>Consultas: error; {0}</value>
+  </data>
+  <data name="EsiPollResolvingPublicOne" xml:space="preserve">
+    <value>Consultas: identificando {0} estructura pública…</value>
+  </data>
+  <data name="EsiPollResolvingPublicOther" xml:space="preserve">
+    <value>Consultas: identificando {0} estructuras públicas…</value>
+  </data>
+  <data name="EsiPollResolvingOne" xml:space="preserve">
+    <value>Consultas: identificando {0} estructura…</value>
+  </data>
+  <data name="EsiPollResolvingOther" xml:space="preserve">
+    <value>Consultas: identificando {0} estructuras…</value>
+  </data>
+  <data name="EsiPollResolvingNames" xml:space="preserve">
+    <value>Identificando nombres de estructuras…</value>
+  </data>
+  <data name="EsiPollNoStructures" xml:space="preserve">
+    <value>Consultas: no hay ID de estructuras en los activos</value>
+  </data>
+  <data name="EsiPollResolved" xml:space="preserve">
+    <value>Consultas: nombres de estructuras identificados ({0} ID)</value>
+  </data>
+  <data name="EsiPollResolveFailed" xml:space="preserve">
+    <value>Consultas: no se pudieron identificar los nombres de estructuras</value>
+  </data>
 </root>

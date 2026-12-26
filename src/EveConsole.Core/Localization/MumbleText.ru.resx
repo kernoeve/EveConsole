@@ -700,4 +700,13 @@
   <data name="ErrSoundNotStarted" xml:space="preserve">
     <value>Не удалось запустить PortAudio.</value>
   </data>
+  <data name="ErrMessageTooLarge" xml:space="preserve">
+    <value>Сервер прислал слишком большое сообщение.</value>
+  </data>
+  <data name="ErrDevicesChanged" xml:space="preserve">
+    <value>Список устройств изменился; повторная попытка.</value>
+  </data>
+  <data name="ErrUnreadable" xml:space="preserve">
+    <value>Сервер прислал то, что не удалось прочитать.</value>
+  </data>
 </root>

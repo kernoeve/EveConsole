@@ -646,4 +646,10 @@
   <data name="DurationSeparator" xml:space="preserve">
     <value>, </value>
   </data>
+  <data name="ErrCharacterInfo" xml:space="preserve">
+    <value>Die Charakterdaten konnten nicht von ESI abgerufen werden.</value>
+  </data>
+  <data name="ErrCorporationInfo" xml:space="preserve">
+    <value>Die Corporationsdaten konnten nicht von ESI abgerufen werden.</value>
+  </data>
 </root>

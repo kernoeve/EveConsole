@@ -481,9 +481,9 @@ public class EveMailService(
         long fromCharId, string subject, string body,
         List<EsiMailRecipientItem> recipients, CancellationToken ct = default)
     {
-        if (string.IsNullOrWhiteSpace(subject)) return (false, "Subject is required.");
-        if (string.IsNullOrWhiteSpace(body))    return (false, "Body is required.");
-        if (recipients.Count == 0)              return (false, "At least one recipient is required.");
+        if (string.IsNullOrWhiteSpace(subject)) return (false, CommsText.MailNeedsSubject);
+        if (string.IsNullOrWhiteSpace(body))    return (false, CommsText.MailNeedsBody);
+        if (recipients.Count == 0)              return (false, CommsText.MailNeedsRecipient);
 
         var payload = new
         {

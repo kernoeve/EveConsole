@@ -550,4 +550,46 @@
   <data name="KeyMouseForward" xml:space="preserve">
     <value>Botón Adelante del ratón</value>
   </data>
+  <data name="EsiOffline" xml:space="preserve">
+    <value>Tranquility está desconectado; ESI está en pausa.</value>
+  </data>
+  <data name="EsiErrorLimit" xml:space="preserve">
+    <value>Se alcanzó el límite de errores de ESI; las llamadas quedan en pausa {0} s.</value>
+  </data>
+  <data name="EsiErrorLimitReset" xml:space="preserve">
+    <value>Se alcanzó el límite de errores de ESI; las llamadas quedan en pausa hasta que se restablezca.</value>
+  </data>
+  <data name="EsiRouteLimited" xml:space="preserve">
+    <value>ESI limitó esta ruta hace un momento; no se ha llamado. Reinténtalo en {0} s.</value>
+  </data>
+  <data name="EsiTokenRefused" xml:space="preserve">
+    <value>El SSO rechazó el token ({0}); vuelve a autorizar a este propietario.</value>
+  </data>
+  <data name="EsiNoTokenCorporation" xml:space="preserve">
+    <value>No hay ningún token guardado para la corporación {0}.</value>
+  </data>
+  <data name="EsiNoTokenCharacter" xml:space="preserve">
+    <value>No hay ningún token guardado para el personaje {0}.</value>
+  </data>
+  <data name="SsoRefreshFailed" xml:space="preserve">
+    <value>Error al renovar el token de SSO: HTTP {0}</value>
+  </data>
+  <data name="SsoTokenUnreadable" xml:space="preserve">
+    <value>No se pudo leer la respuesta del servicio de inicio de sesión de EVE.</value>
+  </data>
+  <data name="BackgroundStopping" xml:space="preserve">
+    <value>El proceso en segundo plano se está deteniendo.</value>
+  </data>
+  <data name="AppPathUnknown" xml:space="preserve">
+    <value>No se pudo determinar la ruta de esta aplicación.</value>
+  </data>
+  <data name="LoginsUnreadable" xml:space="preserve">
+    <value>No se pudieron leer los inicios de sesión guardados en {0}.</value>
+  </data>
+  <data name="NothingToPost" xml:space="preserve">
+    <value>No hay nada que publicar.</value>
+  </data>
+  <data name="BackupUnreadable" xml:space="preserve">
+    <value>La propia copia de seguridad es ilegible: {0}</value>
+  </data>
 </root>

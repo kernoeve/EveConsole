@@ -660,7 +660,7 @@ sealed class Scenarios(Served served, FakeWeb web)
         var lost = error as ImportVerificationException;
         Check.That(lost is not null, $"an import that empties a table: {error?.GetType().Name ?? "committed"}");
         Check.Equal("SDE", lost?.Dataset, "the dataset it names");
-        Check.Equal("SdeRaces: held 2 row(s) before this import and holds none now.", string.Join(" | ", lost?.LostTables ?? []), "the tables it names");
+        Check.Equal(string.Format(SettingsText.ImportLostTable, "SdeRaces", 2), string.Join(" | ", lost?.LostTables ?? []), "the tables it names");
         Check.That(lines.Any(l => l.Detail.Contains("races.yaml", StringComparison.Ordinal) && l.Stage == SettingsText.ImportStagePreparing),
             "the missing optional file was not mentioned");
         Same(before, await FingerprintAsync(), "the SDE after the verification refused it");

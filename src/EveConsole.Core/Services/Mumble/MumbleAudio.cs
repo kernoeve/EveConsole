@@ -693,7 +693,7 @@ public sealed class MumbleAudioDevices : IDisposable
         else
         {
             if (device.Index < 0) { error = input ? MumbleText.ErrNoMicrophone : MumbleText.ErrNoOutput; return null; }
-            if (!PortAudioHost.TryDeviceInfo(device.Index, out var info)) { error = "The device list changed; trying again."; return null; }
+            if (!PortAudioHost.TryDeviceInfo(device.Index, out var info)) { error = MumbleText.ErrDevicesChanged; return null; }
             parameters = new StreamParameters
             {
                 device = device.Index, channelCount = 1, sampleFormat = SampleFormat.Int16,

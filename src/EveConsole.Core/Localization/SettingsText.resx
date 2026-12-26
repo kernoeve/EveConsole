@@ -6040,4 +6040,72 @@ From a character: worked out from their skills and implant and from a facility.<
     <value>No transcription model is chosen — choose one in Settings → {0}.</value>
     <comment>Speech could not be turned into text. {0} is the name of the settings tab.</comment>
   </data>
+  <data name="ImportLostTable" xml:space="preserve">
+    <value>{0}: held {1:N0} row(s) before this import and holds none now.</value>
+    <comment>An import of the game's data left a table empty, so it was undone. {0} is the table's name, {1} how many rows it held.</comment>
+  </data>
+  <data name="LinkedErrJson" xml:space="preserve">
+    <value>not readable JSON: {0}</value>
+    <comment>Why a server's list of linked characters was refused. {0} is the technical reason.</comment>
+  </data>
+  <data name="LinkedErrEmpty" xml:space="preserve">
+    <value>empty</value>
+    <comment>Why a server's list of linked characters was refused.</comment>
+  </data>
+  <data name="LinkedErrNoFormat" xml:space="preserve">
+    <value>no "format": not linked characters</value>
+    <comment>Why a server's answer was refused. "format" is the name of a field and stays.</comment>
+  </data>
+  <data name="LinkedErrFormat" xml:space="preserve">
+    <value>format "{0}" is not "{1}"</value>
+    <comment>Why a server's answer was refused. "format" is the name of a field and stays; {0} is what it says, {1} what it should.</comment>
+  </data>
+  <data name="LinkedErrVersion" xml:space="preserve">
+    <value>no valid "version"</value>
+    <comment>Why a server's answer was refused. "version" is the name of a field and stays.</comment>
+  </data>
+  <data name="LinkedErrNewer" xml:space="preserve">
+    <value>version {0} is for a newer EVE Console; this one reads version {1}</value>
+    <comment>Why a server's answer was refused. {0} is its version, {1} the newest this app reads.</comment>
+  </data>
+  <data name="LinkedErrMissing" xml:space="preserve">
+    <value>no "{0}"</value>
+    <comment>Why a server's answer was refused. {0} is the name of a missing field.</comment>
+  </data>
+  <data name="LinkedErrMissingList" xml:space="preserve">
+    <value>no "{0}" list</value>
+    <comment>Why a server's answer was refused. {0} is the name of a missing field that holds a list.</comment>
+  </data>
+  <data name="LinkedErrTooLong" xml:space="preserve">
+    <value>"{0}" is longer than {1} characters</value>
+    <comment>Why a server's answer was refused. {0} is the name of a field, {1} the most characters it may have.</comment>
+  </data>
+  <data name="LinkedErrAccountNoId" xml:space="preserve">
+    <value>an account with no "id"</value>
+    <comment>Why a server's answer was refused. "id" is the name of a field and stays.</comment>
+  </data>
+  <data name="LinkedErrAccountTwice" xml:space="preserve">
+    <value>account {0} is listed twice</value>
+    <comment>Why a server's answer was refused. {0} is the account's id.</comment>
+  </data>
+  <data name="LinkedErrCharacterNoId" xml:space="preserve">
+    <value>account {0} has a character with no "id"</value>
+    <comment>Why a server's answer was refused. {0} is the account's id. "id" is the name of a field and stays.</comment>
+  </data>
+  <data name="LinkedErrCharacterTwice" xml:space="preserve">
+    <value>character {0} is listed twice in account {1}</value>
+    <comment>Why a server's answer was refused. {0} is the character's id, {1} the account's.</comment>
+  </data>
+  <data name="LinkedErrCharacterTwoAccounts" xml:space="preserve">
+    <value>character {0} is in both account {1} and account {2}</value>
+    <comment>Why a server's answer was refused. {0} is the character's id, {1} and {2} the accounts'.</comment>
+  </data>
+  <data name="LinkedErrNegativeCorporation" xml:space="preserve">
+    <value>character {0} has a negative "corporationId"</value>
+    <comment>Why a server's answer was refused. {0} is the character's id. "corporationId" is the name of a field and stays.</comment>
+  </data>
+  <data name="LinkedErrTwoMains" xml:space="preserve">
+    <value>account {0} has two mains, {1} and {2}</value>
+    <comment>Why a server's answer was refused: an account has one main character. {0} is the account's id, {1} and {2} the characters'.</comment>
+  </data>
 </root>

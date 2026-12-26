@@ -1805,4 +1805,13 @@ Warrior II 5
   <data name="ItemIconsNotLoaded" xml:space="preserve">
     <value>Не удалось загрузить изображения предметов</value>
   </data>
+  <data name="InvCollectionGone" xml:space="preserve">
+    <value>Этой коллекции больше нет.</value>
+  </data>
+  <data name="InvCollectionNotAFile" xml:space="preserve">
+    <value>Этот файл не является экспортом коллекции.</value>
+  </data>
+  <data name="InvCollectionNoGroups" xml:space="preserve">
+    <value>В этом файле нет групп.</value>
+  </data>
 </root>

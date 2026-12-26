@@ -172,7 +172,7 @@ public class EsiAuthService
 
             var detail = text.Length > 200 ? text[..200] : text;
             throw new HttpRequestException(
-                $"SSO token refresh failed: HTTP {(int)response.StatusCode} {response.ReasonPhrase}"
+                string.Format(CommonText.SsoRefreshFailed, $"{(int)response.StatusCode} {response.ReasonPhrase}")
                 + (detail.Length > 0 && !detail.TrimStart().StartsWith('<') ? $" — {detail}" : ""),
                 null, response.StatusCode);
         }

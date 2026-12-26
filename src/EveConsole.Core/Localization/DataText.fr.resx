@@ -1762,4 +1762,43 @@
   <data name="JabberPresent" xml:space="preserve">
     <value>{0} présents</value>
   </data>
+  <data name="EsiPollNotStarted" xml:space="preserve">
+    <value>Interrogation : non démarrée</value>
+  </data>
+  <data name="EsiPollStopped" xml:space="preserve">
+    <value>Interrogation : arrêtée</value>
+  </data>
+  <data name="EsiPollRunning" xml:space="preserve">
+    <value>Interrogation : en cours</value>
+  </data>
+  <data name="EsiPollOffline" xml:space="preserve">
+    <value>Interrogation : en pause — Tranquility est hors ligne</value>
+  </data>
+  <data name="EsiPollError" xml:space="preserve">
+    <value>Interrogation : erreur — {0}</value>
+  </data>
+  <data name="EsiPollResolvingPublicOne" xml:space="preserve">
+    <value>Interrogation : identification de {0} structure publique…</value>
+  </data>
+  <data name="EsiPollResolvingPublicOther" xml:space="preserve">
+    <value>Interrogation : identification de {0} structures publiques…</value>
+  </data>
+  <data name="EsiPollResolvingOne" xml:space="preserve">
+    <value>Interrogation : identification de {0} structure…</value>
+  </data>
+  <data name="EsiPollResolvingOther" xml:space="preserve">
+    <value>Interrogation : identification de {0} structures…</value>
+  </data>
+  <data name="EsiPollResolvingNames" xml:space="preserve">
+    <value>Identification des noms de structures…</value>
+  </data>
+  <data name="EsiPollNoStructures" xml:space="preserve">
+    <value>Interrogation : aucun ID de structure dans les biens</value>
+  </data>
+  <data name="EsiPollResolved" xml:space="preserve">
+    <value>Interrogation : noms de structures identifiés ({0} ID)</value>
+  </data>
+  <data name="EsiPollResolveFailed" xml:space="preserve">
+    <value>Interrogation : échec de l'identification des noms de structures</value>
+  </data>
 </root>

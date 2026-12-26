@@ -1660,4 +1660,13 @@ Modifier la liste la fait réapparaître.</value>
   <data name="ItemIconsNotLoaded" xml:space="preserve">
     <value>Impossible de charger les images des articles</value>
   </data>
+  <data name="InvCollectionGone" xml:space="preserve">
+    <value>Cette collection n'existe plus.</value>
+  </data>
+  <data name="InvCollectionNotAFile" xml:space="preserve">
+    <value>Ce fichier n'est pas une collection exportée.</value>
+  </data>
+  <data name="InvCollectionNoGroups" xml:space="preserve">
+    <value>Ce fichier ne contient aucun groupe.</value>
+  </data>
 </root>

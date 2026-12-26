@@ -550,4 +550,46 @@
   <data name="KeyMouseForward" xml:space="preserve">
     <value>Maustaste Vorwärts</value>
   </data>
+  <data name="EsiOffline" xml:space="preserve">
+    <value>Tranquility ist offline; ESI ist angehalten.</value>
+  </data>
+  <data name="EsiErrorLimit" xml:space="preserve">
+    <value>ESI-Fehlergrenze erreicht; Abfragen sind für {0} s angehalten.</value>
+  </data>
+  <data name="EsiErrorLimitReset" xml:space="preserve">
+    <value>ESI-Fehlergrenze erreicht; Abfragen sind angehalten, bis sie zurückgesetzt wird.</value>
+  </data>
+  <data name="EsiRouteLimited" xml:space="preserve">
+    <value>ESI hat diese Abfrage eben erst gedrosselt; nicht gesendet. In {0} s erneut versuchen.</value>
+  </data>
+  <data name="EsiTokenRefused" xml:space="preserve">
+    <value>Token von SSO abgelehnt ({0}); autorisieren Sie diesen Besitzer erneut.</value>
+  </data>
+  <data name="EsiNoTokenCorporation" xml:space="preserve">
+    <value>Für die Corporation {0} ist kein Token gespeichert.</value>
+  </data>
+  <data name="EsiNoTokenCharacter" xml:space="preserve">
+    <value>Für den Charakter {0} ist kein Token gespeichert.</value>
+  </data>
+  <data name="SsoRefreshFailed" xml:space="preserve">
+    <value>SSO-Token konnte nicht erneuert werden: HTTP {0}</value>
+  </data>
+  <data name="SsoTokenUnreadable" xml:space="preserve">
+    <value>Die Anmeldung vom EVE-Anmeldedienst konnte nicht gelesen werden.</value>
+  </data>
+  <data name="BackgroundStopping" xml:space="preserve">
+    <value>Der Hintergrundprozess wird beendet.</value>
+  </data>
+  <data name="AppPathUnknown" xml:space="preserve">
+    <value>Der Pfad dieser Anwendung konnte nicht ermittelt werden.</value>
+  </data>
+  <data name="LoginsUnreadable" xml:space="preserve">
+    <value>Gespeicherte Anmeldungen konnten nicht aus {0} gelesen werden.</value>
+  </data>
+  <data name="NothingToPost" xml:space="preserve">
+    <value>Nichts zu senden.</value>
+  </data>
+  <data name="BackupUnreadable" xml:space="preserve">
+    <value>Das Backup selbst ist nicht lesbar: {0}</value>
+  </data>
 </root>

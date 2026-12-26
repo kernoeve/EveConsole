@@ -510,4 +510,46 @@ Faites-lui confiance seulement s'il correspond à ce que l'administrateur du ser
   <data name="ErrLoginRefused" xml:space="preserve">
     <value>Le serveur a refusé la connexion ({0}).</value>
   </data>
+  <data name="ErrNoFeatures" xml:space="preserve">
+    <value>Le serveur n'a pas envoyé la liste de ses fonctions.</value>
+  </data>
+  <data name="ErrUnexpected" xml:space="preserve">
+    <value>Le serveur a envoyé quelque chose d'inattendu ({0}).</value>
+  </data>
+  <data name="ErrTooDeep" xml:space="preserve">
+    <value>Un message du serveur était imbriqué trop profondément.</value>
+  </data>
+  <data name="ErrTooLarge" xml:space="preserve">
+    <value>Un message du serveur était bien trop volumineux.</value>
+  </data>
+  <data name="ErrCutOff" xml:space="preserve">
+    <value>Le serveur a fermé la connexion au milieu d'un message.</value>
+  </data>
+  <data name="ErrNoLoginMethod" xml:space="preserve">
+    <value>Le serveur ne propose aucune méthode de connexion connue de ce client ({0}).</value>
+  </data>
+  <data name="ErrServerUnproven" xml:space="preserve">
+    <value>Le serveur n'a pas pu prouver qu'il connaît le mot de passe.</value>
+  </data>
+  <data name="ErrNoSession" xml:space="preserve">
+    <value>Le serveur ne propose pas de session.</value>
+  </data>
+  <data name="ErrNoAddress" xml:space="preserve">
+    <value>Le serveur n'a pas indiqué l'adresse attribuée.</value>
+  </data>
+  <data name="ErrRefusedStep" xml:space="preserve">
+    <value>Le serveur a refusé une étape : {0}.</value>
+  </data>
+  <data name="ErrServerEnded" xml:space="preserve">
+    <value>Le serveur a mis fin à la connexion ({0}).</value>
+  </data>
+  <data name="ErrBadLoginData" xml:space="preserve">
+    <value>Le serveur a envoyé des données de connexion incorrectes.</value>
+  </data>
+  <data name="ErrChallengeMismatch" xml:space="preserve">
+    <value>Le défi de connexion du serveur ne correspond pas.</value>
+  </data>
+  <data name="ErrChallengeMalformed" xml:space="preserve">
+    <value>Le défi de connexion du serveur est mal formé.</value>
+  </data>
 </root>

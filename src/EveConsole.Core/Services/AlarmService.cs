@@ -655,8 +655,8 @@ public sealed class AlarmService : ReactiveObject
         var lines = fresh.Select(m => m.Summary).Distinct(StringComparer.Ordinal).ToList();
         return lines.Count == 1
             ? lines[0]
-            : $"{lines.Count} new: " + string.Join("; ", lines.Take(3))
-              + (lines.Count > 3 ? $"; +{lines.Count - 3} more" : "");
+            : string.Format(AlarmsText.SummaryNew, lines.Count, string.Join("; ",
+                lines.Count > 3 ? [.. lines.Take(3), string.Format(AlarmsText.SummaryMore, lines.Count - 3)] : lines));
     }
 
     /// <summary>

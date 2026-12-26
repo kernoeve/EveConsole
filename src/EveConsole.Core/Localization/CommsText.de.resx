@@ -1025,4 +1025,13 @@ Im Strukturbrowser öffnen</value>
   <data name="NotifNotShown" xml:space="preserve">
     <value>Diese Benachrichtigung konnte nicht angezeigt werden</value>
   </data>
+  <data name="MailNeedsSubject" xml:space="preserve">
+    <value>Ein Betreff ist erforderlich.</value>
+  </data>
+  <data name="MailNeedsBody" xml:space="preserve">
+    <value>Ein Text ist erforderlich.</value>
+  </data>
+  <data name="MailNeedsRecipient" xml:space="preserve">
+    <value>Mindestens ein Empfänger ist erforderlich.</value>
+  </data>
 </root>

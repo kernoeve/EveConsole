@@ -1364,4 +1364,16 @@ Open in the Structure Browser</value>
     <value>Could not show this notification</value>
     <comment>Notifications, in place of one whose details could not be shown. The reason comes after a colon.</comment>
   </data>
+  <data name="MailNeedsSubject" xml:space="preserve">
+    <value>Subject is required.</value>
+    <comment>Sending an EVE mail.</comment>
+  </data>
+  <data name="MailNeedsBody" xml:space="preserve">
+    <value>Body is required.</value>
+    <comment>Sending an EVE mail.</comment>
+  </data>
+  <data name="MailNeedsRecipient" xml:space="preserve">
+    <value>At least one recipient is required.</value>
+    <comment>Sending an EVE mail.</comment>
+  </data>
 </root>

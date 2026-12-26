@@ -317,7 +317,7 @@ internal static class ConditionChecks
             fights.Count == 2 && (string?)D(fights[0], "started_at") == GameLogRules.FormatTimestamp(now.AddSeconds(-260))
             && fights[0].Summary.Contains("250 damage in 2 hits", StringComparison.Ordinal), Says(fights));
         Check("game log: the later fight counts only players",
-            fights.Count == 2 && fights[1].Summary == "Pilot Kappa under attack by Hostile Two (Test Frigate) in Sys-Kappa — 40 damage in 1 hits", Says(fights));
+            fights.Count == 2 && fights[1].Summary == "Pilot Kappa under attack by Hostile Two (Test Frigate) in Sys-Kappa — 40 damage in 1 hit", Says(fights));
         var scram = all.FirstOrDefault(m => (string?)D(m, "event") == "scrambled");
         Check("game log: a scram on you, not on someone else", scram?.Summary == "Pilot Kappa warp scrambled by Hostile Two (Test Frigate) in Sys-Kappa", scram?.Summary ?? "");
 

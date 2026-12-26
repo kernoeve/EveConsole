@@ -510,4 +510,46 @@
   <data name="ErrLoginRefused" xml:space="preserve">
     <value>サーバーがログインを拒否しました（{0}）。</value>
   </data>
+  <data name="ErrNoFeatures" xml:space="preserve">
+    <value>サーバーから機能の一覧が送られてきませんでした。</value>
+  </data>
+  <data name="ErrUnexpected" xml:space="preserve">
+    <value>サーバーから想定外のものが送られてきました（{0}）。</value>
+  </data>
+  <data name="ErrTooDeep" xml:space="preserve">
+    <value>サーバーからのメッセージの入れ子が深すぎます。</value>
+  </data>
+  <data name="ErrTooLarge" xml:space="preserve">
+    <value>サーバーからの1件のメッセージが大きすぎます。</value>
+  </data>
+  <data name="ErrCutOff" xml:space="preserve">
+    <value>メッセージの途中でサーバーが接続を閉じました。</value>
+  </data>
+  <data name="ErrNoLoginMethod" xml:space="preserve">
+    <value>サーバーには、このクライアントが対応するログイン方式がありません（{0}）。</value>
+  </data>
+  <data name="ErrServerUnproven" xml:space="preserve">
+    <value>サーバーがパスワードを知っていることを証明できませんでした。</value>
+  </data>
+  <data name="ErrNoSession" xml:space="preserve">
+    <value>サーバーがセッションを提供していません。</value>
+  </data>
+  <data name="ErrNoAddress" xml:space="preserve">
+    <value>サーバーが割り当てたアドレスを知らせませんでした。</value>
+  </data>
+  <data name="ErrRefusedStep" xml:space="preserve">
+    <value>サーバーが手順を拒否しました：{0}。</value>
+  </data>
+  <data name="ErrServerEnded" xml:space="preserve">
+    <value>サーバーが接続を終了しました（{0}）。</value>
+  </data>
+  <data name="ErrBadLoginData" xml:space="preserve">
+    <value>サーバーから不正なログインデータが送られてきました。</value>
+  </data>
+  <data name="ErrChallengeMismatch" xml:space="preserve">
+    <value>サーバーのログインチャレンジが一致しません。</value>
+  </data>
+  <data name="ErrChallengeMalformed" xml:space="preserve">
+    <value>サーバーのログインチャレンジの形式が正しくありません。</value>
+  </data>
 </root>

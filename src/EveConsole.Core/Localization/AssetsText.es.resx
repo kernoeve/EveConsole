@@ -1660,4 +1660,13 @@ con Enter. Una vez valorada, la lista se pliega:
   <data name="ItemIconsNotLoaded" xml:space="preserve">
     <value>No se pudieron cargar las imágenes de los objetos</value>
   </data>
+  <data name="InvCollectionGone" xml:space="preserve">
+    <value>Esa colección ya no existe.</value>
+  </data>
+  <data name="InvCollectionNotAFile" xml:space="preserve">
+    <value>Ese archivo no es una colección exportada.</value>
+  </data>
+  <data name="InvCollectionNoGroups" xml:space="preserve">
+    <value>Ese archivo no contiene grupos.</value>
+  </data>
 </root>

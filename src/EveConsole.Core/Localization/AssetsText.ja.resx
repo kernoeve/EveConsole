@@ -1588,4 +1588,13 @@ Warrior II 5
   <data name="ItemIconsNotLoaded" xml:space="preserve">
     <value>アイテムの画像を読み込めませんでした</value>
   </data>
+  <data name="InvCollectionGone" xml:space="preserve">
+    <value>そのコレクションはもう存在しません。</value>
+  </data>
+  <data name="InvCollectionNotAFile" xml:space="preserve">
+    <value>そのファイルはエクスポートされたコレクションではありません。</value>
+  </data>
+  <data name="InvCollectionNoGroups" xml:space="preserve">
+    <value>そのファイルにはグループがありません。</value>
+  </data>
 </root>

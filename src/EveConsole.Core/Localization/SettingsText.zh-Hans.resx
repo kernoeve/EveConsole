@@ -4585,4 +4585,55 @@ iPhone：在 ntfy 应用中添加主题并输入此主题。如果服务器不�
   <data name="TranscriptionNotChosen" xml:space="preserve">
     <value>未选择语音转文字模型，请在“设置 → {0}”中选择。</value>
   </data>
+  <data name="ImportLostTable" xml:space="preserve">
+    <value>{0}：导入前有 {1:N0} 行，现在一行也没有。</value>
+  </data>
+  <data name="LinkedErrJson" xml:space="preserve">
+    <value>无法读取的 JSON：{0}</value>
+  </data>
+  <data name="LinkedErrEmpty" xml:space="preserve">
+    <value>为空</value>
+  </data>
+  <data name="LinkedErrNoFormat" xml:space="preserve">
+    <value>缺少“format”：不是关联角色</value>
+  </data>
+  <data name="LinkedErrFormat" xml:space="preserve">
+    <value>format 是“{0}”，而不是“{1}”</value>
+  </data>
+  <data name="LinkedErrVersion" xml:space="preserve">
+    <value>缺少有效的“version”</value>
+  </data>
+  <data name="LinkedErrNewer" xml:space="preserve">
+    <value>版本 {0} 适用于更新的 EVE Console；当前版本读取版本 {1}</value>
+  </data>
+  <data name="LinkedErrMissing" xml:space="preserve">
+    <value>缺少“{0}”</value>
+  </data>
+  <data name="LinkedErrMissingList" xml:space="preserve">
+    <value>缺少“{0}”列表</value>
+  </data>
+  <data name="LinkedErrTooLong" xml:space="preserve">
+    <value>“{0}”超过 {1} 个字符</value>
+  </data>
+  <data name="LinkedErrAccountNoId" xml:space="preserve">
+    <value>有账号缺少“id”</value>
+  </data>
+  <data name="LinkedErrAccountTwice" xml:space="preserve">
+    <value>账号 {0} 出现了两次</value>
+  </data>
+  <data name="LinkedErrCharacterNoId" xml:space="preserve">
+    <value>账号 {0} 中有角色缺少“id”</value>
+  </data>
+  <data name="LinkedErrCharacterTwice" xml:space="preserve">
+    <value>角色 {0} 在账号 {1} 中出现了两次</value>
+  </data>
+  <data name="LinkedErrCharacterTwoAccounts" xml:space="preserve">
+    <value>角色 {0} 同时在账号 {1} 和账号 {2} 中</value>
+  </data>
+  <data name="LinkedErrNegativeCorporation" xml:space="preserve">
+    <value>角色 {0} 的“corporationId”为负数</value>
+  </data>
+  <data name="LinkedErrTwoMains" xml:space="preserve">
+    <value>账号 {0} 有两个主角色：{1} 和 {2}</value>
+  </data>
 </root>

@@ -729,4 +729,60 @@
     <value>Mouse Forward</value>
     <comment>A mouse button used like a key, on the side of the mouse.</comment>
   </data>
+  <data name="EsiOffline" xml:space="preserve">
+    <value>Tranquility is offline; ESI is paused.</value>
+    <comment>Why nothing was asked of ESI, the game's data service. Tranquility is EVE's game server.</comment>
+  </data>
+  <data name="EsiErrorLimit" xml:space="preserve">
+    <value>ESI error limit reached; calls are paused for {0}s.</value>
+    <comment>Why nothing was asked of ESI, which allows only so many failed calls a minute. {0} is seconds.</comment>
+  </data>
+  <data name="EsiErrorLimitReset" xml:space="preserve">
+    <value>ESI error limit reached; calls are paused until it resets.</value>
+    <comment>The same, without a time.</comment>
+  </data>
+  <data name="EsiRouteLimited" xml:space="preserve">
+    <value>This route was rate-limited by ESI a moment ago; not called. Retry after {0} s.</value>
+    <comment>Why one kind of ESI call was not made. {0} is seconds.</comment>
+  </data>
+  <data name="EsiTokenRefused" xml:space="preserve">
+    <value>Token refused by SSO ({0}); re-authorise this owner.</value>
+    <comment>EVE's login service no longer accepts what was saved for a character or corporation. {0} is its own reason, in English.</comment>
+  </data>
+  <data name="EsiNoTokenCorporation" xml:space="preserve">
+    <value>No token is saved for corporation {0}.</value>
+    <comment>Nothing is saved to sign this corporation in with. {0} is its id.</comment>
+  </data>
+  <data name="EsiNoTokenCharacter" xml:space="preserve">
+    <value>No token is saved for character {0}.</value>
+    <comment>Nothing is saved to sign this character in with. {0} is its id.</comment>
+  </data>
+  <data name="SsoRefreshFailed" xml:space="preserve">
+    <value>SSO token refresh failed: HTTP {0}</value>
+    <comment>EVE's login service did not renew a sign-in. {0} is the HTTP status, such as "502 Bad Gateway".</comment>
+  </data>
+  <data name="SsoTokenUnreadable" xml:space="preserve">
+    <value>The sign-in from EVE's login service could not be read.</value>
+    <comment>Signing in with EVE gave an answer the app could not use.</comment>
+  </data>
+  <data name="BackgroundStopping" xml:space="preserve">
+    <value>The background process is stopping.</value>
+    <comment>Chat: something was asked of the background process while it was shutting down.</comment>
+  </data>
+  <data name="AppPathUnknown" xml:space="preserve">
+    <value>Could not determine this application's path.</value>
+    <comment>Why the app could not restart itself.</comment>
+  </data>
+  <data name="LoginsUnreadable" xml:space="preserve">
+    <value>Saved logins could not be read from {0}.</value>
+    <comment>{0} is a file's path.</comment>
+  </data>
+  <data name="NothingToPost" xml:space="preserve">
+    <value>Nothing to post.</value>
+    <comment>Slack: the message was empty.</comment>
+  </data>
+  <data name="BackupUnreadable" xml:space="preserve">
+    <value>The backup is itself unreadable: {0}</value>
+    <comment>The backup of the database chosen to restore is damaged. {0} is the database's own reason.</comment>
+  </data>
 </root>

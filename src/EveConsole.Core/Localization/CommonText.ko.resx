@@ -550,4 +550,46 @@
   <data name="KeyMouseForward" xml:space="preserve">
     <value>마우스 앞으로 버튼</value>
   </data>
+  <data name="EsiOffline" xml:space="preserve">
+    <value>트랭퀼리티가 오프라인이라 ESI를 일시 중지했습니다.</value>
+  </data>
+  <data name="EsiErrorLimit" xml:space="preserve">
+    <value>ESI 오류 한도에 도달했습니다. {0}초 동안 호출을 멈춥니다.</value>
+  </data>
+  <data name="EsiErrorLimitReset" xml:space="preserve">
+    <value>ESI 오류 한도에 도달했습니다. 초기화될 때까지 호출을 멈춥니다.</value>
+  </data>
+  <data name="EsiRouteLimited" xml:space="preserve">
+    <value>이 경로는 방금 ESI의 속도 제한을 받아 호출하지 않았습니다. {0}초 후 다시 시도하십시오.</value>
+  </data>
+  <data name="EsiTokenRefused" xml:space="preserve">
+    <value>SSO가 토큰을 거부했습니다({0}). 이 소유자를 다시 인증하십시오.</value>
+  </data>
+  <data name="EsiNoTokenCorporation" xml:space="preserve">
+    <value>코퍼레이션 {0}의 저장된 토큰이 없습니다.</value>
+  </data>
+  <data name="EsiNoTokenCharacter" xml:space="preserve">
+    <value>캐릭터 {0}의 저장된 토큰이 없습니다.</value>
+  </data>
+  <data name="SsoRefreshFailed" xml:space="preserve">
+    <value>SSO 토큰 갱신 실패: HTTP {0}</value>
+  </data>
+  <data name="SsoTokenUnreadable" xml:space="preserve">
+    <value>EVE 로그인 서비스의 응답을 읽을 수 없습니다.</value>
+  </data>
+  <data name="BackgroundStopping" xml:space="preserve">
+    <value>백그라운드 프로세스를 중지하는 중입니다.</value>
+  </data>
+  <data name="AppPathUnknown" xml:space="preserve">
+    <value>이 애플리케이션의 경로를 확인할 수 없습니다.</value>
+  </data>
+  <data name="LoginsUnreadable" xml:space="preserve">
+    <value>{0}에서 저장된 로그인을 읽을 수 없습니다.</value>
+  </data>
+  <data name="NothingToPost" xml:space="preserve">
+    <value>게시할 내용이 없습니다.</value>
+  </data>
+  <data name="BackupUnreadable" xml:space="preserve">
+    <value>백업 자체를 읽을 수 없습니다: {0}</value>
+  </data>
 </root>

@@ -99,13 +99,13 @@ public sealed class SqlCondition : IAlarmCondition
     public string Describe(JsonElement config)
     {
         var sql = ReadString(config, "sql");
-        if (string.IsNullOrWhiteSpace(sql)) return "Query (not configured)";
+        if (string.IsNullOrWhiteSpace(sql)) return AlarmsText.SqlDescUnset;
 
         var absent  = IsAbsentMode(config);
         var flat    = string.Join(" ", sql.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         var trimmed = flat.Length > 70 ? flat[..70] + "…" : flat;
 
-        return absent ? $"No rows from: {trimmed}" : $"Rows from: {trimmed}";
+        return string.Format(absent ? AlarmsText.SqlDescNoRows : AlarmsText.SqlDescRows, trimmed);
     }
 
     public async Task<IReadOnlyList<AlarmMatch>> EvaluateAsync(
@@ -115,7 +115,7 @@ public sealed class SqlCondition : IAlarmCondition
         if (string.IsNullOrWhiteSpace(sql)) return [];
 
         if (!IsReadOnly(sql))
-            throw new InvalidOperationException("Only SELECT queries are permitted in an alarm.");
+            throw new InvalidOperationException(AlarmsText.SqlSelectOnly);
 
         var keyColumn   = ReadString(config, "key_column");
         var labelColumn = ReadString(config, "label_column");
@@ -123,7 +123,7 @@ public sealed class SqlCondition : IAlarmCondition
 
         QueryRows found;
         try { found = await ReadOnlyQuery.RunAsync(sql, SchemaFor(ctx), MaxRows, checkNames: false, ct: ct); }
-        catch (QueryRefusedException ex) { throw new InvalidOperationException(ex.Message, ex); }
+        catch (QueryRefusedException ex) { throw new InvalidOperationException(ex.Shown, ex); }
 
         var rows = new List<Dictionary<string, object?>>();
         foreach (var values in found.Rows)
@@ -138,7 +138,7 @@ public sealed class SqlCondition : IAlarmCondition
             // One fixed key: "the thing I was watching for is missing". ForgetsUnseenKeys drops
             // it as soon as rows return, which is what re-arms the alarm.
             return rows.Count == 0
-                ? [new AlarmMatch("absent", "The watched query returned no rows.")]
+                ? [new AlarmMatch("absent", AlarmsText.SqlSumNoRows)]
                 : [];
         }
 

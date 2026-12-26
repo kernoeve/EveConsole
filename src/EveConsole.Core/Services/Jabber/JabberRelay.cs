@@ -778,7 +778,7 @@ public sealed partial class JabberService : IDisposable
         var error = "";
 
         try { result = await DoCommandAsync(command, ct); }
-        catch (OperationCanceledException) when (ct.IsCancellationRequested) { error = "The background process is stopping."; }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { error = CommonText.BackgroundStopping; }
         catch (Exception e) { error = e.Message; }
 
         // The answer is written even when stopping, so whoever asked is not left waiting.

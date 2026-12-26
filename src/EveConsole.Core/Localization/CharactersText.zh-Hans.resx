@@ -613,4 +613,10 @@
   <data name="DurationSeparator" xml:space="preserve">
     <value> </value>
   </data>
+  <data name="ErrCharacterInfo" xml:space="preserve">
+    <value>无法从 ESI 获取角色信息。</value>
+  </data>
+  <data name="ErrCorporationInfo" xml:space="preserve">
+    <value>无法从 ESI 获取军团信息。</value>
+  </data>
 </root>

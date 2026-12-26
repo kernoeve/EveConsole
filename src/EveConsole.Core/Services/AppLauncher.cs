@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using EveConsole.Localization;
 
 namespace EveConsole.Services;
 
@@ -62,7 +63,7 @@ public static class AppLauncher
     {
         try
         {
-            if (RelaunchPath is not { } exe) return "Could not determine this application's path.";
+            if (RelaunchPath is not { } exe) return CommonText.AppPathUnknown;
 
             var psi = new System.Diagnostics.ProcessStartInfo
             {
@@ -101,7 +102,7 @@ public static class AppLauncher
     /// </summary>
     public static string? Restart()
     {
-        if (RelaunchPath is null) return "Could not determine this application's path.";
+        if (RelaunchPath is null) return CommonText.AppPathUnknown;
 
         // ⚠️ Hand the single-instance lock over BEFORE spawning the replacement. This process is
         // still alive for a moment after Process.Start, so without the release the new instance

@@ -613,4 +613,10 @@
   <data name="DurationSeparator" xml:space="preserve">
     <value>, </value>
   </data>
+  <data name="ErrCharacterInfo" xml:space="preserve">
+    <value>ESI에서 캐릭터 정보를 가져올 수 없습니다.</value>
+  </data>
+  <data name="ErrCorporationInfo" xml:space="preserve">
+    <value>ESI에서 코퍼레이션 정보를 가져올 수 없습니다.</value>
+  </data>
 </root>

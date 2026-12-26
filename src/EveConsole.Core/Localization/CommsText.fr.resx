@@ -1025,4 +1025,13 @@ Ouvrir dans l'explorateur de structures</value>
   <data name="NotifNotShown" xml:space="preserve">
     <value>Impossible d'afficher cette notification</value>
   </data>
+  <data name="MailNeedsSubject" xml:space="preserve">
+    <value>L'objet est obligatoire.</value>
+  </data>
+  <data name="MailNeedsBody" xml:space="preserve">
+    <value>Le texte est obligatoire.</value>
+  </data>
+  <data name="MailNeedsRecipient" xml:space="preserve">
+    <value>Au moins un destinataire est requis.</value>
+  </data>
 </root>

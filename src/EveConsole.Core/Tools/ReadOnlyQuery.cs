@@ -3,6 +3,7 @@ using System.Data.Common;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using EveConsole.Data;
+using EveConsole.Localization;
 using EveConsole.Services;
 using Microsoft.Data.Sqlite;
 using Npgsql;
@@ -13,8 +14,15 @@ namespace EveConsole.Agent.Tools.Data;
 /// <summary>What a query came back with, cut at the row limit it was run under.</summary>
 public sealed record QueryRows(string[] Columns, List<object?[]> Rows, bool Truncated);
 
-/// <summary>A query that was not run, or was stopped: the message is for whoever wrote it.</summary>
-public sealed class QueryRefusedException(string message) : Exception(message);
+/// <summary>A query that was not run, or was stopped: the message is for the model that wrote it, in English.</summary>
+public sealed class QueryRefusedException(string message, string shown) : Exception(message)
+{
+    /// <summary>The same for a person, in the interface language.</summary>
+    public string Shown => shown;
+
+    internal static QueryRefusedException NoTable(string table) =>
+        new($"Query not run — no such table: {table}.", string.Format(AlarmsText.QueryNoTable, table));
+}
 
 /// <summary>
 /// Runs a statement written by a model, inside the app or out of it, so that it can only read, only what
@@ -38,8 +46,8 @@ public static partial class ReadOnlyQuery
     public static async Task<QueryRows> RunAsync(string sql, AgentSchema? schema, int maxRows, TimeSpan? timeout = null, bool checkNames = true, CancellationToken ct = default)
     {
         // Without the list there is no telling what may be read.
-        if (schema is null) throw new QueryRefusedException("Query not run — the database's tables are not known yet.");
-        if (ReadOnlySql.Reject(sql, checkNames ? schema : null) is { } complaint) throw new QueryRefusedException(complaint);
+        if (schema is null) throw new QueryRefusedException("Query not run — the database's tables are not known yet.", AlarmsText.QueryNoSchema);
+        if (ReadOnlySql.Reject(sql, checkNames ? schema : null) is { } complaint) throw new QueryRefusedException(complaint, AlarmsText.QueryNotAvailable);
 
         var limit = timeout ?? DefaultTimeout;
         using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -53,7 +61,8 @@ public static partial class ReadOnlyQuery
         }
         catch (Exception) when (!ct.IsCancellationRequested && stop.IsCancellationRequested)
         {
-            throw new QueryRefusedException($"Query stopped after {limit.TotalSeconds:0} seconds. Narrow it: a shorter period, fewer owners, or a filter on an indexed column.");
+            throw new QueryRefusedException($"Query stopped after {limit.TotalSeconds:0} seconds. Narrow it: a shorter period, fewer owners, or a filter on an indexed column.",
+                string.Format(AlarmsText.QueryTooLong, limit.TotalSeconds));
         }
         // SQLite says "interrupted", whoever it was that gave up.
         catch (SqliteException) when (ct.IsCancellationRequested)
@@ -76,7 +85,7 @@ public static partial class ReadOnlyQuery
         using var interrupt = ct.Register(() => raw.sqlite3_interrupt(conn.Handle));
 
         // The driver would run them one after another and give the first one's rows: an answer to half the question.
-        if (Statements(conn.Handle!, sql) > 1) throw new QueryRefusedException(gate.Refused ?? "Query not run — one statement at a time.");
+        if (Statements(conn.Handle!, sql) > 1) throw gate.Refused ?? new("Query not run — one statement at a time.", AlarmsText.QueryOneStatement);
 
         using var cmd = conn.CreateCommand();
         cmd.CommandText = sql;
@@ -87,7 +96,7 @@ public static partial class ReadOnlyQuery
         }
         catch (SqliteException) when (gate.Refused is { } what)
         {
-            throw new QueryRefusedException(what);
+            throw what;
         }
     }
 
@@ -108,7 +117,7 @@ public static partial class ReadOnlyQuery
     /// <summary>SQLite asks this about every table, column and function as it compiles a statement.</summary>
     private sealed class Gate(AgentSchema schema)
     {
-        public string? Refused { get; private set; }
+        public QueryRefusedException? Refused { get; private set; }
 
         public int Ask(object user, int action, string first, string second, string database, string source)
         {
@@ -123,20 +132,20 @@ public static partial class ReadOnlyQuery
                 // No column: only that the rows are there, as count(*) wants. It says so of a WITH's own names too, so
                 // only a name known to be kept back is refused.
                 case raw.SQLITE_READ when string.IsNullOrEmpty(second):
-                    return schema.IsHidden(first) ? Refuse($"Query not run — no such table: {first}.") : raw.SQLITE_OK;
+                    return schema.IsHidden(first) ? Refuse(QueryRefusedException.NoTable(first)) : raw.SQLITE_OK;
 
                 case raw.SQLITE_READ when schema.Has(first):
                     return AgentSchema.IsSecret(first, second) ? raw.SQLITE_IGNORE : raw.SQLITE_OK;
 
                 case raw.SQLITE_READ:
-                    return Refuse($"Query not run — no such table: {first}.");
+                    return Refuse(QueryRefusedException.NoTable(first));
 
                 default:
-                    return Refuse("Query not run — only reading is allowed.");
+                    return Refuse(new("Query not run — only reading is allowed.", AlarmsText.QueryReadOnly));
             }
         }
 
-        private int Refuse(string why)
+        private int Refuse(QueryRefusedException why)
         {
             Refused ??= why;
             return raw.SQLITE_DENY;
@@ -158,10 +167,10 @@ public static partial class ReadOnlyQuery
         await using (var plan = One("EXPLAIN (VERBOSE, FORMAT JSON) " + sql, conn, tx))
         await using (var rdr = await plan.ExecuteReaderAsync(ct))
         {
-            if (!await rdr.ReadAsync(ct)) throw new QueryRefusedException("Query not run — the database gave no plan for it.");
+            if (!await rdr.ReadAsync(ct)) throw new QueryRefusedException("Query not run — the database gave no plan for it.", AlarmsText.QueryNoPlan);
             using var doc = JsonDocument.Parse(rdr.GetString(0));
             if (Relations(doc.RootElement).FirstOrDefault(r => r.Schema is "pg_catalog" or "information_schema" || !schema.Has(r.Table)) is { Table: { } table })
-                throw new QueryRefusedException($"Query not run — no such table: {table}.");
+                throw QueryRefusedException.NoTable(table);
         }
 
         await using var batch = One(sql, conn, tx);
@@ -198,7 +207,7 @@ public static partial class ReadOnlyQuery
     {
         var named = schema.TablesWithSecrets.Where(t => sql.Contains(t.Table, StringComparison.OrdinalIgnoreCase)).ToList();
         if (named.Count == 0) return sql;
-        if (SchemaName.IsMatch(sql)) throw new QueryRefusedException("Query not run — name tables without their schema.");
+        if (SchemaName.IsMatch(sql)) throw new QueryRefusedException("Query not run — name tables without their schema.", AlarmsText.QueryNoSchemaNames);
 
         var safe = string.Join(", ", named.Select(t =>
             $"\"{t.Table}\" AS NOT MATERIALIZED (SELECT {string.Join(", ", t.Shown.Select(c => $"\"{c}\""))} FROM public.\"{t.Table}\")"));

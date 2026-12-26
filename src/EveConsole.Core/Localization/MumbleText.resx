@@ -756,4 +756,16 @@ Most Mumble servers use their own certificate. Trust it only if you expect this 
     <value>PortAudio could not start.</value>
     <comment>Status of a server's sound. PortAudio is the part of the app that plays and records sound.</comment>
   </data>
+  <data name="ErrMessageTooLarge" xml:space="preserve">
+    <value>The server sent a message far too large.</value>
+    <comment>Why the voice connection ended.</comment>
+  </data>
+  <data name="ErrDevicesChanged" xml:space="preserve">
+    <value>The device list changed; trying again.</value>
+    <comment>A microphone or speaker was plugged in or out while the sound was starting.</comment>
+  </data>
+  <data name="ErrUnreadable" xml:space="preserve">
+    <value>The server sent something that could not be read.</value>
+    <comment>Why the voice connection ended: the server broke the rules of the protocol.</comment>
+  </data>
 </root>

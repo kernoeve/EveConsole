@@ -310,7 +310,7 @@ public sealed class XmppConnection : IAsyncDisposable
 
                 if (first.Name == Streams + "error") throw StreamError(first);
                 if (first.Name != Streams + "features")
-                    throw new XmppException(XmppFailure.Protocol, "The server sent no list of features.");
+                    throw new XmppException(XmppFailure.Protocol, JabberText.ErrNoFeatures);
 
                 return first;
             }
@@ -370,7 +370,7 @@ public sealed class XmppConnection : IAsyncDisposable
                         continue;      // its keep-alive: nothing to hand on
 
                     default:
-                        throw new XmppException(XmppFailure.Protocol, $"Unexpected {reader.NodeType} between stanzas.");
+                        throw new XmppException(XmppFailure.Protocol, string.Format(JabberText.ErrUnexpected, reader.NodeType));
                 }
             }
             return null;
@@ -405,7 +405,7 @@ public sealed class XmppConnection : IAsyncDisposable
                     current.Add(child);
                     if (childEmpty) break;
 
-                    if (++depth > MaxDepth) throw new XmlException("A message from the server was nested too deeply.");
+                    if (++depth > MaxDepth) throw new XmlException(JabberText.ErrTooDeep);
                     current = child;
                     break;
 
@@ -420,7 +420,7 @@ public sealed class XmppConnection : IAsyncDisposable
             }
         }
 
-        throw new IOException("The server closed the connection part way through a message.");
+        throw new IOException(JabberText.ErrCutOff);
     }
 
     private static XElement StartElement(XmlReader reader, out bool empty)
@@ -506,7 +506,7 @@ public sealed class XmppConnection : IAsyncDisposable
 
         var mechanism = Preferred.FirstOrDefault(offered.Contains)
             ?? throw new XmppException(XmppFailure.Login,
-                   $"The server offers no login method this client knows ({string.Join(", ", offered)}).");
+                   string.Format(JabberText.ErrNoLoginMethod, string.Join(", ", offered)));
 
         if (mechanism == "PLAIN")
         {
@@ -536,7 +536,7 @@ public sealed class XmppConnection : IAsyncDisposable
             else if (answer.Name == Sasl + "success")
             {
                 if (scram is not null && !scram.ServerIsGenuine(FromBase64(answer.Value)))
-                    throw new XmppException(XmppFailure.Login, "The server could not prove it knows the password.");
+                    throw new XmppException(XmppFailure.Login, JabberText.ErrServerUnproven);
                 return;
             }
             else if (answer.Name == Sasl + "failure")
@@ -545,14 +545,14 @@ public sealed class XmppConnection : IAsyncDisposable
                 throw new XmppException(XmppFailure.Login, string.Format(JabberText.ErrLoginRefused, why));
             }
             else if (answer.Name == Streams + "error") throw StreamError(answer);
-            else throw new XmppException(XmppFailure.Protocol, $"Unexpected answer to the login: {answer.Name.LocalName}.");
+            else throw new XmppException(XmppFailure.Protocol, string.Format(JabberText.ErrUnexpected, answer.Name.LocalName));
         }
     }
 
     private async Task BindAsync(XElement features, CancellationToken ct)
     {
         if (features.Element(BindNs + "bind") is null)
-            throw new XmppException(XmppFailure.Protocol, "The server does not offer a session.");
+            throw new XmppException(XmppFailure.Protocol, JabberText.ErrNoSession);
 
         var bind = new XElement(BindNs + "bind");
         if (_login.Resource.Length > 0) bind.Add(new XElement(BindNs + "resource", _login.Resource));
@@ -560,7 +560,7 @@ public sealed class XmppConnection : IAsyncDisposable
         var answer = await QueryDuringSetupAsync("bind", bind, ct);
         var jid    = answer.Element(BindNs + "bind")?.Element(BindNs + "jid")?.Value;
         if (string.IsNullOrEmpty(jid))
-            throw new XmppException(XmppFailure.Protocol, "The server did not say what address it bound.");
+            throw new XmppException(XmppFailure.Protocol, JabberText.ErrNoAddress);
         Bound = XmppAddress.Parse(jid);
 
         // Older servers ask for this and say so; a server marking it optional, or not at all, does not need it.
@@ -649,7 +649,7 @@ public sealed class XmppConnection : IAsyncDisposable
             if (answer.Name == Streams + "error") throw StreamError(answer);
             if (answer.Name != Client + "iq" || (string?)answer.Attribute("id") != id) continue;
             if ((string?)answer.Attribute("type") == "error")
-                throw new XmppException(XmppFailure.Protocol, $"The server refused the {id}.");
+                throw new XmppException(XmppFailure.Protocol, string.Format(JabberText.ErrRefusedStep, id));
             return answer;
         }
     }
@@ -663,7 +663,7 @@ public sealed class XmppConnection : IAsyncDisposable
             "not-authorized" => XmppFailure.Login,
             _                => XmppFailure.Network,
         };
-        return new XmppException(failure, $"The server ended the connection ({why}).");
+        return new XmppException(failure, string.Format(JabberText.ErrServerEnded, why));
     }
 
     // ── Helpers ───────────────────────────────────────────────────────────────
@@ -673,7 +673,7 @@ public sealed class XmppConnection : IAsyncDisposable
     private static string FromBase64(string text)
     {
         try { return Encoding.UTF8.GetString(Convert.FromBase64String(text.Trim())); }
-        catch (FormatException e) { throw new XmppException(XmppFailure.Protocol, "The server sent bad login data.", e); }
+        catch (FormatException e) { throw new XmppException(XmppFailure.Protocol, JabberText.ErrBadLoginData, e); }
     }
 
     private static string Escape(string text) =>
@@ -714,7 +714,7 @@ public sealed class XmppConnection : IAsyncDisposable
         private int Count(int n)
         {
             _read += n;
-            if (_read > limit) throw new IOException("A single message from the server was far too large.");
+            if (_read > limit) throw new IOException(JabberText.ErrTooLarge);
             return n;
         }
 

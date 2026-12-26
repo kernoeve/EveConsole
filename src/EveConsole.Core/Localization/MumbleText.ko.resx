@@ -700,4 +700,13 @@
   <data name="ErrSoundNotStarted" xml:space="preserve">
     <value>PortAudio를 시작하지 못했습니다.</value>
   </data>
+  <data name="ErrMessageTooLarge" xml:space="preserve">
+    <value>서버가 지나치게 큰 메시지를 보냈습니다.</value>
+  </data>
+  <data name="ErrDevicesChanged" xml:space="preserve">
+    <value>장치 목록이 바뀌어 다시 시도합니다.</value>
+  </data>
+  <data name="ErrUnreadable" xml:space="preserve">
+    <value>서버가 읽을 수 없는 것을 보냈습니다.</value>
+  </data>
 </root>

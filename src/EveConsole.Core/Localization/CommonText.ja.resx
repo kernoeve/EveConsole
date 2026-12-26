@@ -550,4 +550,46 @@
   <data name="KeyMouseForward" xml:space="preserve">
     <value>マウスの進むボタン</value>
   </data>
+  <data name="EsiOffline" xml:space="preserve">
+    <value>Tranquilityがオフラインのため、ESIを停止しています。</value>
+  </data>
+  <data name="EsiErrorLimit" xml:space="preserve">
+    <value>ESIのエラー上限に達しました。{0}秒間呼び出しを停止します。</value>
+  </data>
+  <data name="EsiErrorLimitReset" xml:space="preserve">
+    <value>ESIのエラー上限に達しました。リセットされるまで呼び出しを停止します。</value>
+  </data>
+  <data name="EsiRouteLimited" xml:space="preserve">
+    <value>このルートは直前にESIのレート制限を受けたため、呼び出していません。{0}秒後に再試行してください。</value>
+  </data>
+  <data name="EsiTokenRefused" xml:space="preserve">
+    <value>SSOがトークンを拒否しました（{0}）。この所有者を再認証してください。</value>
+  </data>
+  <data name="EsiNoTokenCorporation" xml:space="preserve">
+    <value>コーポレーション{0}のトークンが保存されていません。</value>
+  </data>
+  <data name="EsiNoTokenCharacter" xml:space="preserve">
+    <value>キャラクター{0}のトークンが保存されていません。</value>
+  </data>
+  <data name="SsoRefreshFailed" xml:space="preserve">
+    <value>SSOトークンの更新に失敗しました：HTTP {0}</value>
+  </data>
+  <data name="SsoTokenUnreadable" xml:space="preserve">
+    <value>EVEのログインサービスからの応答を読み取れませんでした。</value>
+  </data>
+  <data name="BackgroundStopping" xml:space="preserve">
+    <value>バックグラウンドプロセスを停止しています。</value>
+  </data>
+  <data name="AppPathUnknown" xml:space="preserve">
+    <value>このアプリケーションのパスを特定できませんでした。</value>
+  </data>
+  <data name="LoginsUnreadable" xml:space="preserve">
+    <value>保存済みのログインを{0}から読み取れませんでした。</value>
+  </data>
+  <data name="NothingToPost" xml:space="preserve">
+    <value>投稿するものがありません。</value>
+  </data>
+  <data name="BackupUnreadable" xml:space="preserve">
+    <value>バックアップ自体を読み取れません：{0}</value>
+  </data>
 </root>

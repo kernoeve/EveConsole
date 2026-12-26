@@ -1661,4 +1661,13 @@ holt sie zurück.</value>
   <data name="ItemIconsNotLoaded" xml:space="preserve">
     <value>Die Bilder der Gegenstände konnten nicht geladen werden</value>
   </data>
+  <data name="InvCollectionGone" xml:space="preserve">
+    <value>Diese Sammlung gibt es nicht mehr.</value>
+  </data>
+  <data name="InvCollectionNotAFile" xml:space="preserve">
+    <value>Diese Datei ist keine exportierte Sammlung.</value>
+  </data>
+  <data name="InvCollectionNoGroups" xml:space="preserve">
+    <value>Diese Datei enthält keine Gruppen.</value>
+  </data>
 </root>

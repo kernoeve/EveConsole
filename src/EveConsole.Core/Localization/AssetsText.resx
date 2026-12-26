@@ -2197,4 +2197,16 @@ away: Edit list brings it back.</value>
     <value>Could not load the item pictures</value>
     <comment>Item Valuation, status line when the items' pictures could not be loaded. The reason comes after a colon.</comment>
   </data>
+  <data name="InvCollectionGone" xml:space="preserve">
+    <value>That collection no longer exists.</value>
+    <comment>Exporting a collection of inventory levels that somebody just deleted.</comment>
+  </data>
+  <data name="InvCollectionNotAFile" xml:space="preserve">
+    <value>That file is not a collection export.</value>
+    <comment>Importing a collection of inventory levels from a file.</comment>
+  </data>
+  <data name="InvCollectionNoGroups" xml:space="preserve">
+    <value>That file contains no groups.</value>
+    <comment>Importing a collection of inventory levels from a file.</comment>
+  </data>
 </root>

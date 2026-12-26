@@ -550,4 +550,46 @@
   <data name="KeyMouseForward" xml:space="preserve">
     <value>鼠标前进键</value>
   </data>
+  <data name="EsiOffline" xml:space="preserve">
+    <value>Tranquility 已离线，ESI 已暂停。</value>
+  </data>
+  <data name="EsiErrorLimit" xml:space="preserve">
+    <value>已达到 ESI 错误上限，调用暂停 {0} 秒。</value>
+  </data>
+  <data name="EsiErrorLimitReset" xml:space="preserve">
+    <value>已达到 ESI 错误上限，调用暂停至其重置。</value>
+  </data>
+  <data name="EsiRouteLimited" xml:space="preserve">
+    <value>此接口刚刚被 ESI 限流，未调用。请在 {0} 秒后重试。</value>
+  </data>
+  <data name="EsiTokenRefused" xml:space="preserve">
+    <value>SSO 拒绝了令牌（{0}），请重新授权此所有者。</value>
+  </data>
+  <data name="EsiNoTokenCorporation" xml:space="preserve">
+    <value>没有保存军团 {0} 的令牌。</value>
+  </data>
+  <data name="EsiNoTokenCharacter" xml:space="preserve">
+    <value>没有保存角色 {0} 的令牌。</value>
+  </data>
+  <data name="SsoRefreshFailed" xml:space="preserve">
+    <value>SSO 令牌刷新失败：HTTP {0}</value>
+  </data>
+  <data name="SsoTokenUnreadable" xml:space="preserve">
+    <value>无法读取 EVE 登录服务的响应。</value>
+  </data>
+  <data name="BackgroundStopping" xml:space="preserve">
+    <value>后台进程正在停止。</value>
+  </data>
+  <data name="AppPathUnknown" xml:space="preserve">
+    <value>无法确定本应用程序的路径。</value>
+  </data>
+  <data name="LoginsUnreadable" xml:space="preserve">
+    <value>无法从 {0} 读取已保存的登录信息。</value>
+  </data>
+  <data name="NothingToPost" xml:space="preserve">
+    <value>没有可发布的内容。</value>
+  </data>
+  <data name="BackupUnreadable" xml:space="preserve">
+    <value>备份本身无法读取：{0}</value>
+  </data>
 </root>

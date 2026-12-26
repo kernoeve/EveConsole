@@ -700,4 +700,13 @@
   <data name="ErrSoundNotStarted" xml:space="preserve">
     <value>PortAudio 无法启动。</value>
   </data>
+  <data name="ErrMessageTooLarge" xml:space="preserve">
+    <value>服务器发送的消息过大。</value>
+  </data>
+  <data name="ErrDevicesChanged" xml:space="preserve">
+    <value>设备列表已更改，正在重试。</value>
+  </data>
+  <data name="ErrUnreadable" xml:space="preserve">
+    <value>服务器发送了无法读取的内容。</value>
+  </data>
 </root>

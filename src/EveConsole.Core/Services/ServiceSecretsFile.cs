@@ -1,4 +1,5 @@
 using System.Text.Json;
+using EveConsole.Localization;
 
 namespace EveConsole.Services;
 
@@ -37,7 +38,7 @@ internal static class ServiceSecretsFile
         if (TryRead(path) is { } data) return data;
         if (TryRead(backup) is { } kept) return kept;
 
-        throw new IOException($"Saved logins could not be read from {path}.");
+        throw new IOException(string.Format(CommonText.LoginsUnreadable, path));
     }
 
     /// <summary>Swapped in whole, never written over, leaving the previous contents as the backup. Throws if it fails, as the caller has to know.</summary>

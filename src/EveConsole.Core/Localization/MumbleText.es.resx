@@ -700,4 +700,13 @@ La mayoría de servidores Mumble usan su propio certificado. Confía en él solo
   <data name="ErrSoundNotStarted" xml:space="preserve">
     <value>PortAudio no pudo iniciarse.</value>
   </data>
+  <data name="ErrMessageTooLarge" xml:space="preserve">
+    <value>El servidor envió un mensaje demasiado grande.</value>
+  </data>
+  <data name="ErrDevicesChanged" xml:space="preserve">
+    <value>La lista de dispositivos ha cambiado; reintentando.</value>
+  </data>
+  <data name="ErrUnreadable" xml:space="preserve">
+    <value>El servidor envió algo que no se pudo leer.</value>
+  </data>
 </root>

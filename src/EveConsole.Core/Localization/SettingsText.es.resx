@@ -4588,4 +4588,55 @@ Según un personaje: calculado con sus habilidades y su implante, y con una inst
   <data name="TranscriptionNotChosen" xml:space="preserve">
     <value>No se ha elegido ningún modelo de transcripción: elige uno en Ajustes → {0}.</value>
   </data>
+  <data name="ImportLostTable" xml:space="preserve">
+    <value>{0}: tenía {1:N0} filas antes de esta importación y ahora ninguna.</value>
+  </data>
+  <data name="LinkedErrJson" xml:space="preserve">
+    <value>JSON ilegible: {0}</value>
+  </data>
+  <data name="LinkedErrEmpty" xml:space="preserve">
+    <value>vacío</value>
+  </data>
+  <data name="LinkedErrNoFormat" xml:space="preserve">
+    <value>sin «format»: no son personajes vinculados</value>
+  </data>
+  <data name="LinkedErrFormat" xml:space="preserve">
+    <value>format «{0}» no es «{1}»</value>
+  </data>
+  <data name="LinkedErrVersion" xml:space="preserve">
+    <value>sin «version» válida</value>
+  </data>
+  <data name="LinkedErrNewer" xml:space="preserve">
+    <value>la versión {0} es para una EVE Console más reciente; esta lee la versión {1}</value>
+  </data>
+  <data name="LinkedErrMissing" xml:space="preserve">
+    <value>falta «{0}»</value>
+  </data>
+  <data name="LinkedErrMissingList" xml:space="preserve">
+    <value>falta la lista «{0}»</value>
+  </data>
+  <data name="LinkedErrTooLong" xml:space="preserve">
+    <value>«{0}» tiene más de {1} caracteres</value>
+  </data>
+  <data name="LinkedErrAccountNoId" xml:space="preserve">
+    <value>una cuenta sin «id»</value>
+  </data>
+  <data name="LinkedErrAccountTwice" xml:space="preserve">
+    <value>la cuenta {0} aparece dos veces</value>
+  </data>
+  <data name="LinkedErrCharacterNoId" xml:space="preserve">
+    <value>la cuenta {0} tiene un personaje sin «id»</value>
+  </data>
+  <data name="LinkedErrCharacterTwice" xml:space="preserve">
+    <value>el personaje {0} aparece dos veces en la cuenta {1}</value>
+  </data>
+  <data name="LinkedErrCharacterTwoAccounts" xml:space="preserve">
+    <value>el personaje {0} está en la cuenta {1} y en la cuenta {2}</value>
+  </data>
+  <data name="LinkedErrNegativeCorporation" xml:space="preserve">
+    <value>el personaje {0} tiene un «corporationId» negativo</value>
+  </data>
+  <data name="LinkedErrTwoMains" xml:space="preserve">
+    <value>la cuenta {0} tiene dos personajes principales, {1} y {2}</value>
+  </data>
 </root>

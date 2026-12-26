@@ -325,7 +325,7 @@ public sealed class MumbleClient : IAsyncDisposable
         var type   = (MumbleMessage)(header[0] << 8 | header[1]);
         var length = header[2] << 24 | header[3] << 16 | header[4] << 8 | header[5];
         if (length is < 0 or > MaxMessage)
-            throw new MumbleException(MumbleFailure.Protocol, "The server sent a message far too large.");
+            throw new MumbleException(MumbleFailure.Protocol, MumbleText.ErrMessageTooLarge);
 
         var body = new byte[length];
         await stream.ReadExactlyAsync(body, ct);
@@ -383,7 +383,7 @@ public sealed class MumbleClient : IAsyncDisposable
 
         PbMessage m;
         try { m = new PbMessage(body); }
-        catch (InvalidDataException e) { throw new MumbleException(MumbleFailure.Protocol, e.Message, e); }
+        catch (InvalidDataException e) { throw new MumbleException(MumbleFailure.Protocol, MumbleText.ErrUnreadable, e); }
 
         switch (type)
         {

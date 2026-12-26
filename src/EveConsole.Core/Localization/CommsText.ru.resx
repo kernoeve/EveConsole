@@ -1073,4 +1073,13 @@
   <data name="NotifNotShown" xml:space="preserve">
     <value>Не удалось показать это уведомление</value>
   </data>
+  <data name="MailNeedsSubject" xml:space="preserve">
+    <value>Укажите тему.</value>
+  </data>
+  <data name="MailNeedsBody" xml:space="preserve">
+    <value>Введите текст письма.</value>
+  </data>
+  <data name="MailNeedsRecipient" xml:space="preserve">
+    <value>Укажите хотя бы одного получателя.</value>
+  </data>
 </root>

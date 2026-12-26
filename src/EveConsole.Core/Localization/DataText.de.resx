@@ -1762,4 +1762,43 @@
   <data name="JabberPresent" xml:space="preserve">
     <value>{0} anwesend</value>
   </data>
+  <data name="EsiPollNotStarted" xml:space="preserve">
+    <value>Abfrage: nicht gestartet</value>
+  </data>
+  <data name="EsiPollStopped" xml:space="preserve">
+    <value>Abfrage: angehalten</value>
+  </data>
+  <data name="EsiPollRunning" xml:space="preserve">
+    <value>Abfrage: läuft</value>
+  </data>
+  <data name="EsiPollOffline" xml:space="preserve">
+    <value>Abfrage: angehalten – Tranquility ist offline</value>
+  </data>
+  <data name="EsiPollError" xml:space="preserve">
+    <value>Abfrage: Fehler – {0}</value>
+  </data>
+  <data name="EsiPollResolvingPublicOne" xml:space="preserve">
+    <value>Abfrage: {0} öffentliche Struktur wird ermittelt …</value>
+  </data>
+  <data name="EsiPollResolvingPublicOther" xml:space="preserve">
+    <value>Abfrage: {0} öffentliche Strukturen werden ermittelt …</value>
+  </data>
+  <data name="EsiPollResolvingOne" xml:space="preserve">
+    <value>Abfrage: {0} Struktur wird ermittelt …</value>
+  </data>
+  <data name="EsiPollResolvingOther" xml:space="preserve">
+    <value>Abfrage: {0} Strukturen werden ermittelt …</value>
+  </data>
+  <data name="EsiPollResolvingNames" xml:space="preserve">
+    <value>Strukturnamen werden ermittelt …</value>
+  </data>
+  <data name="EsiPollNoStructures" xml:space="preserve">
+    <value>Abfrage: keine Struktur-IDs im Besitz gefunden</value>
+  </data>
+  <data name="EsiPollResolved" xml:space="preserve">
+    <value>Abfrage: Strukturnamen ermittelt ({0} IDs)</value>
+  </data>
+  <data name="EsiPollResolveFailed" xml:space="preserve">
+    <value>Abfrage: Strukturnamen konnten nicht ermittelt werden</value>
+  </data>
 </root>

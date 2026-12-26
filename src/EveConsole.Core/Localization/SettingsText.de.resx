@@ -4588,4 +4588,55 @@ Nach Charakter: berechnet aus dessen Skills und Implantat und aus einer Anlage.<
   <data name="TranscriptionNotChosen" xml:space="preserve">
     <value>Es ist kein Modell für die Spracherkennung gewählt. Wählen Sie eines unter Einstellungen → {0}.</value>
   </data>
+  <data name="ImportLostTable" xml:space="preserve">
+    <value>{0}: enthielt vor diesem Import {1:N0} Zeilen und jetzt keine.</value>
+  </data>
+  <data name="LinkedErrJson" xml:space="preserve">
+    <value>kein lesbares JSON: {0}</value>
+  </data>
+  <data name="LinkedErrEmpty" xml:space="preserve">
+    <value>leer</value>
+  </data>
+  <data name="LinkedErrNoFormat" xml:space="preserve">
+    <value>kein „format“: keine verknüpften Charaktere</value>
+  </data>
+  <data name="LinkedErrFormat" xml:space="preserve">
+    <value>format „{0}“ ist nicht „{1}“</value>
+  </data>
+  <data name="LinkedErrVersion" xml:space="preserve">
+    <value>keine gültige „version“</value>
+  </data>
+  <data name="LinkedErrNewer" xml:space="preserve">
+    <value>Version {0} ist für eine neuere EVE Console; diese liest Version {1}</value>
+  </data>
+  <data name="LinkedErrMissing" xml:space="preserve">
+    <value>kein „{0}“</value>
+  </data>
+  <data name="LinkedErrMissingList" xml:space="preserve">
+    <value>keine Liste „{0}“</value>
+  </data>
+  <data name="LinkedErrTooLong" xml:space="preserve">
+    <value>„{0}“ ist länger als {1} Zeichen</value>
+  </data>
+  <data name="LinkedErrAccountNoId" xml:space="preserve">
+    <value>ein Account ohne „id“</value>
+  </data>
+  <data name="LinkedErrAccountTwice" xml:space="preserve">
+    <value>Account {0} ist doppelt aufgeführt</value>
+  </data>
+  <data name="LinkedErrCharacterNoId" xml:space="preserve">
+    <value>Account {0} hat einen Charakter ohne „id“</value>
+  </data>
+  <data name="LinkedErrCharacterTwice" xml:space="preserve">
+    <value>Charakter {0} ist in Account {1} doppelt aufgeführt</value>
+  </data>
+  <data name="LinkedErrCharacterTwoAccounts" xml:space="preserve">
+    <value>Charakter {0} ist sowohl in Account {1} als auch in Account {2}</value>
+  </data>
+  <data name="LinkedErrNegativeCorporation" xml:space="preserve">
+    <value>Charakter {0} hat eine negative „corporationId“</value>
+  </data>
+  <data name="LinkedErrTwoMains" xml:space="preserve">
+    <value>Account {0} hat zwei Hauptcharaktere, {1} und {2}</value>
+  </data>
 </root>
