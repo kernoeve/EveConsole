@@ -142,7 +142,7 @@ public static class AppKnowledge
         Buy = highest buy, Split = halfway), the items or their reprocessed output, and press
         Appraise. Values shows each item three ways at that station, unit and total: market (from
         contracts where the station has none, marked "contract"), build (the app's build cost)
-        and reprocessed (materials at that station's prices, at the app's yields), with totals
+        and reprocessed (materials at that station's prices, at the yields set in Settings → Industry), with totals
         above. "Reprocessed output" turns the list into materials batch by batch, keeping what
         could not be reprocessed as "Left over". Market compare adds stations: each item's unit,
         total and % below the best, and a total per station. Price % values at a share of the

@@ -3736,6 +3736,83 @@ Die Anwendung wird neu gestartet.</value>
   <data name="PiTaxNote" xml:space="preserve">
     <value>Was ein Planet für Güter berechnet, die von ihm exportiert oder auf ihn importiert werden, bis sein eigener Satz nach einem Export oder Import dort aus dem Konto-Logbuch ermittelt wurde. Zollämter gibt es in Hochsicherheit, Niedersicherheit, Wurmlöchern und NPC-Nullsicherheit; in Nullsicherheit mit Souveränität stehen stattdessen Skyhooks. Importieren kostet die Hälfte des Exportierens.</value>
   </data>
+  <data name="ReprocessingTitle" xml:space="preserve">
+    <value>Aufbereitung</value>
+  </data>
+  <data name="ReprocessingNote" xml:space="preserve">
+    <value>Was die Aufbereitung laut App ergibt: für Erz, Eis und Gas, die auf den Bedarf der Arbeitsliste angerechnet werden, und für jeden Aufbereitungswert (Gegenstandsbewertung, Gegenstandsbrowser, Corp-Aktivität, Beute). Die Aufbereitungssteuer wird nicht mitgerechnet.</value>
+  </data>
+  <data name="YieldSource" xml:space="preserve">
+    <value>Ausbeute:</value>
+  </data>
+  <data name="TipYieldSource" xml:space="preserve">
+    <value>Beste Ausbeute: das Maximum, eine Tatara mit T2-Rig in Nullsicherheit, alle Skills auf V und ein RX-804-Implantat.
+Feste Prozentsätze: die Sie eingeben.
+Nach Charakter: berechnet aus dessen Skills und Implantat und aus einer Anlage.</value>
+  </data>
+  <data name="YieldSourceMax" xml:space="preserve">
+    <value>Beste Ausbeute</value>
+  </data>
+  <data name="YieldSourceFixed" xml:space="preserve">
+    <value>Feste Prozentsätze</value>
+  </data>
+  <data name="YieldSourceCharacter" xml:space="preserve">
+    <value>Nach Charakter</value>
+  </data>
+  <data name="YieldOre" xml:space="preserve">
+    <value>Erz</value>
+  </data>
+  <data name="YieldIce" xml:space="preserve">
+    <value>Eis</value>
+  </data>
+  <data name="YieldMoonOre" xml:space="preserve">
+    <value>Monderz</value>
+  </data>
+  <data name="YieldOther" xml:space="preserve">
+    <value>Module und andere Gegenstände</value>
+  </data>
+  <data name="YieldGas" xml:space="preserve">
+    <value>Gasdekomprimierung</value>
+  </data>
+  <data name="YieldCharacter" xml:space="preserve">
+    <value>Charakter</value>
+  </data>
+  <data name="YieldFacility" xml:space="preserve">
+    <value>Anlage</value>
+  </data>
+  <data name="TipYieldFacility" xml:space="preserve">
+    <value>Die Raffinerien Ihrer Industrieparks mit den dort eingetragenen Rigs und der Sicherheit, oder eine NPC-Station nach ihrer Grundausbeute.</value>
+  </data>
+  <data name="YieldImplant" xml:space="preserve">
+    <value>Implantat</value>
+  </data>
+  <data name="TipYieldImplant" xml:space="preserve">
+    <value>Wählen Sie eines, wenn der Charakter in einem anderen Klon aufbereitet als dem jetzigen. Gas und Module ändert es nicht.</value>
+  </data>
+  <data name="YieldImplantCurrent" xml:space="preserve">
+    <value>Das jetzige</value>
+  </data>
+  <data name="YieldImplantNone" xml:space="preserve">
+    <value>Keines</value>
+  </data>
+  <data name="YieldLines" xml:space="preserve">
+    <value>Verwendete Ausbeute:</value>
+  </data>
+  <data name="YieldNoGasAtStation" xml:space="preserve">
+    <value>Eine NPC-Station kann Gas nicht dekomprimieren, daher wird Gas wie in einer Struktur ohne Bonus gerechnet.</value>
+  </data>
+  <data name="YieldProblemNoCharacter" xml:space="preserve">
+    <value>Wählen Sie einen Charakter. Bis dahin gilt die beste Ausbeute.</value>
+  </data>
+  <data name="YieldProblemNoSkills" xml:space="preserve">
+    <value>Die Skills von {0} wurden noch nicht abgerufen. Bis dahin gilt die beste Ausbeute.</value>
+  </data>
+  <data name="YieldProblemNoFacility" xml:space="preserve">
+    <value>Wählen Sie eine Anlage. Bis dahin gilt die beste Ausbeute.</value>
+  </data>
+  <data name="YieldProblemFacilityGone" xml:space="preserve">
+    <value>Die gewählte Anlage ist keine Raffinerie in Ihren Industrieparks mehr. Bis Sie eine andere wählen, gilt die beste Ausbeute.</value>
+  </data>
   <data name="PiTaxCustomsDefault" xml:space="preserve">
     <value>Zollamt-Steuer</value>
   </data>

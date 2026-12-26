@@ -825,7 +825,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                                                    vm.GameLogSettingsVm, vm.ChatLogSettingsVm, vm.ZkbSettingsVm, vm.IntelSettingsVm,
                                                    vm.MapStatsSettingsVm, vm.OtherSettingsVm, vm.DataRetentionVm,
                                                    // Over the shared preferences, which are already in memory.
-                                                   new PiSettingsViewModel(vm.Pi.Tax, vm.Pi.Settings),
+                                                   new PiSettingsViewModel(vm.Pi.Tax, vm.Pi.Settings), vm.ReprocessingVm,
                                                    vm.JabberVm, vm.MumbleVm,
                                                    vm.TtsService, vm.SpeechInputService, vm.HotkeyService, vm.IrcVm,
                                                    vm.ConnectorSettingsVm, vm.McpSettingsVm);
@@ -833,6 +833,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
             _ = vm.OnlineServicesSettingsVm.RefreshAsync();
             _ = vm.ConnectorSettingsVm.LoadAsync();
             _ = vm.McpSettingsVm.LoadAsync();
+            _ = vm.ReprocessingVm.LoadAsync();
             settingsWin = new SettingsWindow { DataContext = settingsVm };
             settingsWin.WireDatabase(dbVm, this);
             if (initialTab is not null) settingsWin.SelectTab(initialTab);

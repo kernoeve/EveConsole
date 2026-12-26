@@ -3733,6 +3733,83 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   <data name="PiTaxNote" xml:space="preserve">
     <value>惑星から運び出す物資、惑星へ運び込む物資にかかる税です。その惑星で輸出または輸入をした後、ウォレットのジャーナルからその惑星の税率を取得するまでは、この値を使います。税関はハイセク、ローセク、ワームホール、NPCのゼロセクにあります。領有権のあるゼロセクでは代わりにスカイフックがあります。運び込む税は、運び出す税の半分です。</value>
   </data>
+  <data name="ReprocessingTitle" xml:space="preserve">
+    <value>再処理</value>
+  </data>
+  <data name="ReprocessingNote" xml:space="preserve">
+    <value>再処理で得られる量としてアプリが使う値です。ワークリストの必要量に数える鉱石・アイス・ガスと、すべての再処理価値（アイテム査定、アイテムブラウザ、コーポの活動、戦利品）に使います。再処理税は含みません。</value>
+  </data>
+  <data name="YieldSource" xml:space="preserve">
+    <value>回収率:</value>
+  </data>
+  <data name="TipYieldSource" xml:space="preserve">
+    <value>最大回収率: 最良の条件です。ゼロセクのT2リグ付きタタラ、全スキルV、RX-804インプラント。
+固定の割合: 入力した値。
+キャラクターから: スキルとインプラント、施設から計算します。</value>
+  </data>
+  <data name="YieldSourceMax" xml:space="preserve">
+    <value>最大回収率</value>
+  </data>
+  <data name="YieldSourceFixed" xml:space="preserve">
+    <value>固定の割合</value>
+  </data>
+  <data name="YieldSourceCharacter" xml:space="preserve">
+    <value>キャラクターから</value>
+  </data>
+  <data name="YieldOre" xml:space="preserve">
+    <value>鉱石</value>
+  </data>
+  <data name="YieldIce" xml:space="preserve">
+    <value>アイス</value>
+  </data>
+  <data name="YieldMoonOre" xml:space="preserve">
+    <value>衛星鉱石</value>
+  </data>
+  <data name="YieldOther" xml:space="preserve">
+    <value>モジュールとその他のアイテム</value>
+  </data>
+  <data name="YieldGas" xml:space="preserve">
+    <value>ガスの減圧</value>
+  </data>
+  <data name="YieldCharacter" xml:space="preserve">
+    <value>キャラクター</value>
+  </data>
+  <data name="YieldFacility" xml:space="preserve">
+    <value>施設</value>
+  </data>
+  <data name="TipYieldFacility" xml:space="preserve">
+    <value>インディパークの精錬所（設定したリグとセキュリティを使います）、またはNPCステーション（基本回収率別）。</value>
+  </data>
+  <data name="YieldImplant" xml:space="preserve">
+    <value>インプラント</value>
+  </data>
+  <data name="TipYieldImplant" xml:space="preserve">
+    <value>今と別のクローンで再処理する場合に選びます。ガスとモジュールには影響しません。</value>
+  </data>
+  <data name="YieldImplantCurrent" xml:space="preserve">
+    <value>現在のもの</value>
+  </data>
+  <data name="YieldImplantNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="YieldLines" xml:space="preserve">
+    <value>使用中の回収率:</value>
+  </data>
+  <data name="YieldNoGasAtStation" xml:space="preserve">
+    <value>NPCステーションではガスを減圧できないため、ガスはボーナスのないストラクチャの値で計算します。</value>
+  </data>
+  <data name="YieldProblemNoCharacter" xml:space="preserve">
+    <value>キャラクターを選んでください。それまでは最大回収率を使います。</value>
+  </data>
+  <data name="YieldProblemNoSkills" xml:space="preserve">
+    <value>{0}のスキルはまだ取得されていません。取得するまでは最大回収率を使います。</value>
+  </data>
+  <data name="YieldProblemNoFacility" xml:space="preserve">
+    <value>施設を選んでください。それまでは最大回収率を使います。</value>
+  </data>
+  <data name="YieldProblemFacilityGone" xml:space="preserve">
+    <value>選んだ施設はインディパークの精錬所ではなくなりました。別の施設を選ぶまでは最大回収率を使います。</value>
+  </data>
   <data name="PiTaxCustomsDefault" xml:space="preserve">
     <value>税関の税率</value>
   </data>

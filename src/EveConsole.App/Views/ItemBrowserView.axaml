@@ -266,6 +266,7 @@
                                IsVisible="{Binding BuildCostText, Converter={x:Static StringConverters.IsNullOrEmpty}}" />
                   </StackPanel>
                   <StackPanel Orientation="Horizontal" Spacing="4"
+                              ToolTip.Tip="{Binding YieldsText}" Background="Transparent"
                               IsVisible="{Binding ReprocessedValueText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
                     <TextBlock Text="{x:Static loc:AssetsText.ReprocValueLabel}" FontSize="12" Foreground="{DynamicResource TextDimBrush}" />
                     <TextBlock Text="{Binding ReprocessedValueText}" FontSize="12" Foreground="{DynamicResource AccentBrush}" />
@@ -677,7 +678,7 @@
                       <TextBlock Text="{x:Static loc:AssetsText.ProducedByReprocessingLabel}" FontSize="10" FontWeight="SemiBold"
                                  Foreground="{DynamicResource TextDimBrush}" LetterSpacing="1" />
                       <TextBlock FontSize="11" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
-                                 Text="{x:Static loc:AssetsText.ReprocessOneBatchOfNote}" />
+                                 Text="{Binding SelectedItem.ReprocessedFromNote}" />
                       <StackPanel Orientation="Horizontal" Spacing="8">
                         <TextBlock Text="{x:Static loc:AssetsText.ShowLabel}" FontSize="11" Foreground="{DynamicResource TextDimBrush}"
                                    VerticalAlignment="Center"/>
@@ -725,7 +726,7 @@
                       <TextBlock Text="{x:Static loc:AssetsText.ReprocessesToLabel}" FontSize="10" FontWeight="SemiBold"
                                  Foreground="{DynamicResource TextDimBrush}" LetterSpacing="1" />
                       <TextBlock FontSize="11" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
-                                 Text="{Binding SelectedItem.RefineRateText, StringFormat={x:Static loc:AssetsText.FmtWhatOneBatchReturns}}" />
+                                 Text="{Binding SelectedItem.ReprocessedToNote}" />
                       <ItemsControl ItemsSource="{Binding SelectedItem.ReprocessedTo}">
                         <ItemsControl.ItemTemplate>
                           <DataTemplate x:DataType="vm:ReprocessOutputVm">

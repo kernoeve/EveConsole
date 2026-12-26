@@ -646,6 +646,27 @@
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
     <value>回収率{0}で1バッチから得られる量です。これはこのアイテムを精錬できる最良の条件です — 必要なスキルとインプラントを持ち、ゼロセクでリグを装着したタタラを使った場合。鉱石・アイス・衛星鉱石は90.6%が上限で、圧縮ガスは95%で解凍され、それ以外はすべてスクラップメタルとなり、ストラクチャがどれほど優れていても上限は55%です。実際の精錬ではこれより少なくなります。</value>
   </data>
+  <data name="ReprocessOneBatchAtNote" xml:space="preserve">
+    <value>これらを1バッチ再処理すると、戻ってくるものの中にこのアイテムが含まれます。数量は設定 → インダストリーの回収率によります: {0}。</value>
+  </data>
+  <data name="WhatOneBatchReturnsAt" xml:space="preserve">
+    <value>回収率{0}で1バッチから得られる量です。設定 → インダストリーの回収率によります: {1}。</value>
+  </data>
+  <data name="YieldsInUse" xml:space="preserve">
+    <value>再処理価値: {0}（設定 → インダストリー）</value>
+  </data>
+  <data name="YieldsMax" xml:space="preserve">
+    <value>最大回収率</value>
+  </data>
+  <data name="YieldsFixed" xml:space="preserve">
+    <value>固定の割合</value>
+  </data>
+  <data name="YieldsCharacter" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="YieldNpcStation" xml:space="preserve">
+    <value>NPCステーション（基本{0}）</value>
+  </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>アイテムブラウザ</value>
   </data>

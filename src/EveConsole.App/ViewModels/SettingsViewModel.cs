@@ -30,6 +30,7 @@ public class SettingsViewModel : ReactiveObject
     public OtherSettingsViewModel         OtherVm         { get; }
     public DataRetentionSettingsViewModel RetentionVm     { get; }
     public PiSettingsViewModel            PiVm            { get; }
+    public ReprocessingSettingsViewModel  ReprocessingVm  { get; }
 
     /// <summary>
     /// Shared with the Worklist tool rather than a second instance of its own.
@@ -69,6 +70,7 @@ public class SettingsViewModel : ReactiveObject
         OtherSettingsViewModel        otherVm,
         DataRetentionSettingsViewModel retentionVm,
         PiSettingsViewModel           piVm,
+        ReprocessingSettingsViewModel reprocessingVm,
         JabberViewModel               jabberVm,
         MumbleViewModel               mumbleVm,
         TtsService?                   tts     = null,
@@ -105,6 +107,7 @@ public class SettingsViewModel : ReactiveObject
         OtherVm        = otherVm;
         RetentionVm    = retentionVm;
         PiVm           = piVm;
+        ReprocessingVm = reprocessingVm;
         IndustryVm     = industryVm;
     }
 
@@ -115,7 +118,7 @@ public class SettingsViewModel : ReactiveObject
     public Task FlushPendingSavesAsync() => Task.WhenAll(
         MarketVm.FlushAsync(), TimerVm.FlushAsync(), CorpTop10Vm.FlushAsync(),
         AgentVm.FlushAsync(), AlertsVm.FlushAsync(), SlackVm.FlushAsync(), ChatLogVm.FlushAsync(),
-        PiVm.FlushAsync(), MumbleVm.FlushAsync());
+        PiVm.FlushAsync(), ReprocessingVm.FlushAsync(), MumbleVm.FlushAsync());
 
     /// <summary>The window closed: nothing typed is lost to the pause.</summary>
     public Task CloseAsync() => Task.WhenAll(FlushPendingSavesAsync(), AgentVm.CloseAsync());

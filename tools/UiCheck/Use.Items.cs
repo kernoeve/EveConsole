@@ -60,6 +60,7 @@ static partial class Use
             await ItemsBlueprintAsync(vm);
             await ItemsSkillAsync(vm);
             await ItemsReprocessAsync(vm);
+            await ReprocessingSettingsAsync(vm);
             await ItemsAssetsAsync(vm);
             await ItemsNavigationAsync(vm);
             await ItemsQuickbarAsync(vm);
@@ -440,7 +441,7 @@ static partial class Use
         Check.That(to.Count == 2 && to[0].OutputTypeId == FakeWorld.MinA && to[0].Yield == RefineYield.Apply(400, to[0].Rate) && to[0].YieldText == to[0].Yield.ToString("N0"),
             $"the ore gives: {string.Join(", ", to.Select(o => $"{o.OutputName} {o.YieldText}"))}");
         Check.That(to.Any(o => o.OutputTypeId == FakeWorld.MinB && (o.Yield > 0 || o.YieldText == "<1")), "the one unit of Mineral Bravo");
-        Check.That(vm.SelectedItem.HasReprocessedTo && vm.SelectedItem.HasIndustry && vm.SelectedItem.RefineRateText.Length > 0, "the ore's industry tab is empty");
+        Check.That(vm.SelectedItem.HasReprocessedTo && vm.SelectedItem.HasIndustry && vm.SelectedItem.ReprocessedToNote.Length > 0, "the ore's industry tab is empty");
 
         await ShowItemAsync(vm, FakeWorld.MinA, "Mineral Alpha");
         var from = vm.ReprocessedFromShown;

@@ -375,6 +375,7 @@ sealed class World : IAsyncDisposable
         services.AddSingleton<IndustryBlueprintService>();
         services.AddSingleton<IndustryTimeService>();
         services.AddSingleton<IndustryDemandService>();
+        services.AddSingleton<ReprocessingYields>();
         services.AddSingleton<MaterialSubstitutionService>();
         services.AddSingleton<OutbidOrderService>();
         services.AddSingleton<JumpDistanceService>();

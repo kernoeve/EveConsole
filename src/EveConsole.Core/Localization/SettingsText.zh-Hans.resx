@@ -3733,6 +3733,83 @@ SQLite 数据库只会被读取，不会被修改。大型数据库需要一些�
   <data name="PiTaxNote" xml:space="preserve">
     <value>从行星运出或向行星运入货物时该行星收取的税率，在该行星发生过出口或进口、并从钱包日志中获知其自身税率之前使用。海关办公室位于高安、低安、虫洞和 NPC 00 区；主权 00 区则使用天钩。运入货物的费用是运出的一半。</value>
   </data>
+  <data name="ReprocessingTitle" xml:space="preserve">
+    <value>精炼</value>
+  </data>
+  <data name="ReprocessingNote" xml:space="preserve">
+    <value>应用按此计算精炼所得：用于计入工作清单需求的矿石、冰矿和气体，以及所有精炼价值（物品估值、物品浏览器、军团活动、战利品）。不计精炼税。</value>
+  </data>
+  <data name="YieldSource" xml:space="preserve">
+    <value>精炼率：</value>
+  </data>
+  <data name="TipYieldSource" xml:space="preserve">
+    <value>最高精炼率：最佳条件，即 00 区装有 T2 改装件的塔塔拉、所有技能 V 级和 RX-804 植入体。
+固定百分比：由你输入。
+按角色：根据其技能、植入体和设施计算。</value>
+  </data>
+  <data name="YieldSourceMax" xml:space="preserve">
+    <value>最高精炼率</value>
+  </data>
+  <data name="YieldSourceFixed" xml:space="preserve">
+    <value>固定百分比</value>
+  </data>
+  <data name="YieldSourceCharacter" xml:space="preserve">
+    <value>按角色</value>
+  </data>
+  <data name="YieldOre" xml:space="preserve">
+    <value>矿石</value>
+  </data>
+  <data name="YieldIce" xml:space="preserve">
+    <value>冰矿</value>
+  </data>
+  <data name="YieldMoonOre" xml:space="preserve">
+    <value>卫星矿石</value>
+  </data>
+  <data name="YieldOther" xml:space="preserve">
+    <value>装备和其他物品</value>
+  </data>
+  <data name="YieldGas" xml:space="preserve">
+    <value>气体解压</value>
+  </data>
+  <data name="YieldCharacter" xml:space="preserve">
+    <value>角色</value>
+  </data>
+  <data name="YieldFacility" xml:space="preserve">
+    <value>设施</value>
+  </data>
+  <data name="TipYieldFacility" xml:space="preserve">
+    <value>你的工业园区中的精炼厂（使用其中设定的改装件和安全等级），或按基础精炼率区分的 NPC 空间站。</value>
+  </data>
+  <data name="YieldImplant" xml:space="preserve">
+    <value>植入体</value>
+  </data>
+  <data name="TipYieldImplant" xml:space="preserve">
+    <value>如果该角色使用另一个克隆体精炼，请在此选择。不影响气体和装备。</value>
+  </data>
+  <data name="YieldImplantCurrent" xml:space="preserve">
+    <value>当前植入体</value>
+  </data>
+  <data name="YieldImplantNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="YieldLines" xml:space="preserve">
+    <value>当前使用的精炼率：</value>
+  </data>
+  <data name="YieldNoGasAtStation" xml:space="preserve">
+    <value>NPC 空间站无法解压气体，因此气体按没有加成的建筑计算。</value>
+  </data>
+  <data name="YieldProblemNoCharacter" xml:space="preserve">
+    <value>请选择一个角色。在此之前使用最高精炼率。</value>
+  </data>
+  <data name="YieldProblemNoSkills" xml:space="preserve">
+    <value>尚未获取 {0} 的技能。在此之前使用最高精炼率。</value>
+  </data>
+  <data name="YieldProblemNoFacility" xml:space="preserve">
+    <value>请选择一个设施。在此之前使用最高精炼率。</value>
+  </data>
+  <data name="YieldProblemFacilityGone" xml:space="preserve">
+    <value>所选设施已不再是你工业园区中的精炼厂。在选择其他设施之前使用最高精炼率。</value>
+  </data>
   <data name="PiTaxCustomsDefault" xml:space="preserve">
     <value>海关办公室税率</value>
   </data>

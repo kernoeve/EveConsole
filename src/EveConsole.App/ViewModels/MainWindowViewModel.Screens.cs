@@ -222,6 +222,7 @@ public partial class MainWindowViewModel
     // ── Tabs of the Settings window ───────────────────────────────────────────
 
     public MarketSettingsViewModel MarketVm => Screen(() => Make<MarketSettingsViewModel>(CharacterVm.Characters));
+    public ReprocessingSettingsViewModel ReprocessingVm => Screen(() => Make<ReprocessingSettingsViewModel>());
     public TimerSettingsViewModel TimerVm => Screen(() => Make<TimerSettingsViewModel>());
     public PriceHistorySettingsViewModel PriceHistorySettingsVm => Screen(() => Make<PriceHistorySettingsViewModel>());
     public PollingSettingsViewModel PollingSettingsVm => Screen(() => Make<PollingSettingsViewModel>());

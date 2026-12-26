@@ -649,6 +649,27 @@
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
     <value>Was eine Portion bei {0} ergibt, der besten Ausbeute, mit der dieser Gegenstand aufbereitet werden kann – eine Tatara mit Rigs in Nullsicherheit, mit den passenden Skills und Implantaten. Erz, Eis und Monderz erreichen höchstens 90,6 %; komprimiertes Gas wird zu 95 % dekomprimiert; alles andere ist Metallschrott, bei dem 55 % die Obergrenze sind, egal wie gut die Struktur ist. Ihre eigene Aufbereitung liefert weniger.</value>
   </data>
+  <data name="ReprocessOneBatchAtNote" xml:space="preserve">
+    <value>Bereiten Sie eine Portion davon auf, und dieser Gegenstand ist unter dem, was zurückkommt. Die Mengen gelten für die Ausbeute aus Einstellungen → Industrie: {0}.</value>
+  </data>
+  <data name="WhatOneBatchReturnsAt" xml:space="preserve">
+    <value>Was eine Portion bei {0} ergibt, der Ausbeute aus Einstellungen → Industrie: {1}.</value>
+  </data>
+  <data name="YieldsInUse" xml:space="preserve">
+    <value>Aufbereitungswerte: {0} (Einstellungen → Industrie)</value>
+  </data>
+  <data name="YieldsMax" xml:space="preserve">
+    <value>beste Ausbeute</value>
+  </data>
+  <data name="YieldsFixed" xml:space="preserve">
+    <value>Ihre festen Prozentsätze</value>
+  </data>
+  <data name="YieldsCharacter" xml:space="preserve">
+    <value>{0} in {1}</value>
+  </data>
+  <data name="YieldNpcStation" xml:space="preserve">
+    <value>NPC-Station, {0} Grundausbeute</value>
+  </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>Gegenstandsbrowser</value>
   </data>

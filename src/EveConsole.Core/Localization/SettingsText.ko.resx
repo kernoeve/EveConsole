@@ -3733,6 +3733,83 @@ SQLite 데이터베이스는 읽기만 하고 변경하지 않습니다. 데이�
   <data name="PiTaxNote" xml:space="preserve">
     <value>행성에서 상품을 수출하거나 행성으로 수입할 때 부과되는 세율로, 그곳에서 수출이나 수입을 한 뒤 계좌 저널에서 그 행성의 실제 세율을 확인할 때까지 사용합니다. 세관 사무소는 하이 시큐리티, 로우 시큐리티, 웜홀, NPC 널 시큐리티에 있고, 소버린티 널 시큐리티에는 대신 궤도 스카이훅이 있습니다. 수입 관세는 수출 관세의 절반입니다.</value>
   </data>
+  <data name="ReprocessingTitle" xml:space="preserve">
+    <value>정제</value>
+  </data>
+  <data name="ReprocessingNote" xml:space="preserve">
+    <value>앱이 정제로 얻는다고 보는 양입니다. 작업 목록의 필요량에 포함되는 광물, 아이스, 가스와 모든 정제 가치(아이템 가치 평가, 아이템 브라우저, 코퍼레이션 활동, 전리품)에 사용합니다. 정제세는 포함하지 않습니다.</value>
+  </data>
+  <data name="YieldSource" xml:space="preserve">
+    <value>수율:</value>
+  </data>
+  <data name="TipYieldSource" xml:space="preserve">
+    <value>최대 수율: 가능한 최선의 조건으로, 널 시큐리티의 T2 리그 장착 타타라, 모든 스킬 V, RX-804 임플란트입니다.
+고정 비율: 직접 입력한 값입니다.
+캐릭터 기준: 캐릭터의 스킬과 임플란트, 시설로 계산합니다.</value>
+  </data>
+  <data name="YieldSourceMax" xml:space="preserve">
+    <value>최대 수율</value>
+  </data>
+  <data name="YieldSourceFixed" xml:space="preserve">
+    <value>고정 비율</value>
+  </data>
+  <data name="YieldSourceCharacter" xml:space="preserve">
+    <value>캐릭터 기준</value>
+  </data>
+  <data name="YieldOre" xml:space="preserve">
+    <value>광물</value>
+  </data>
+  <data name="YieldIce" xml:space="preserve">
+    <value>아이스</value>
+  </data>
+  <data name="YieldMoonOre" xml:space="preserve">
+    <value>위성 광물</value>
+  </data>
+  <data name="YieldOther" xml:space="preserve">
+    <value>모듈 및 기타 아이템</value>
+  </data>
+  <data name="YieldGas" xml:space="preserve">
+    <value>가스 압축해제</value>
+  </data>
+  <data name="YieldCharacter" xml:space="preserve">
+    <value>캐릭터</value>
+  </data>
+  <data name="YieldFacility" xml:space="preserve">
+    <value>시설</value>
+  </data>
+  <data name="TipYieldFacility" xml:space="preserve">
+    <value>산업 단지의 정제소(설정된 리그와 보안 등급 사용) 또는 기본 수율별 NPC 정거장입니다.</value>
+  </data>
+  <data name="YieldImplant" xml:space="preserve">
+    <value>임플란트</value>
+  </data>
+  <data name="TipYieldImplant" xml:space="preserve">
+    <value>지금과 다른 클론에서 정제한다면 선택하세요. 가스와 모듈에는 영향을 주지 않습니다.</value>
+  </data>
+  <data name="YieldImplantCurrent" xml:space="preserve">
+    <value>현재 장착한 것</value>
+  </data>
+  <data name="YieldImplantNone" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="YieldLines" xml:space="preserve">
+    <value>사용 중인 수율:</value>
+  </data>
+  <data name="YieldNoGasAtStation" xml:space="preserve">
+    <value>NPC 정거장에서는 가스를 압축해제할 수 없으므로 가스는 보너스가 없는 구조물 기준으로 계산합니다.</value>
+  </data>
+  <data name="YieldProblemNoCharacter" xml:space="preserve">
+    <value>캐릭터를 선택하세요. 그때까지 최대 수율을 사용합니다.</value>
+  </data>
+  <data name="YieldProblemNoSkills" xml:space="preserve">
+    <value>{0}의 스킬을 아직 가져오지 않았습니다. 그때까지 최대 수율을 사용합니다.</value>
+  </data>
+  <data name="YieldProblemNoFacility" xml:space="preserve">
+    <value>시설을 선택하세요. 그때까지 최대 수율을 사용합니다.</value>
+  </data>
+  <data name="YieldProblemFacilityGone" xml:space="preserve">
+    <value>선택한 시설이 더 이상 산업 단지의 정제소가 아닙니다. 다른 시설을 선택할 때까지 최대 수율을 사용합니다.</value>
+  </data>
   <data name="PiTaxCustomsDefault" xml:space="preserve">
     <value>세관 사무소 세율</value>
   </data>

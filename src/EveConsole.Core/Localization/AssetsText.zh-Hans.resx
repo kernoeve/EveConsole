@@ -646,6 +646,27 @@
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
     <value>按 {0} 精炼一批的返还量，这是此物品所能达到的最佳精炼率——在 00 区装有改装件的塔塔拉精炼厂中，并具备相应的技能和植入体。矿石、冰矿和卫星矿石最高可达 90.6%；压缩气体按 95% 解压；其他一切都按废金属处理，无论建筑多好，上限都是 55%。你自己精炼的返还量会更少。</value>
   </data>
+  <data name="ReprocessOneBatchAtNote" xml:space="preserve">
+    <value>精炼以下任意一种物品的一批，返还的产物中都包含此物品。数量按“设置 → 工业”中设定的精炼率计算：{0}。</value>
+  </data>
+  <data name="WhatOneBatchReturnsAt" xml:space="preserve">
+    <value>按 {0} 精炼一批的返还量，即“设置 → 工业”中设定的精炼率：{1}。</value>
+  </data>
+  <data name="YieldsInUse" xml:space="preserve">
+    <value>精炼价值：{0}（设置 → 工业）</value>
+  </data>
+  <data name="YieldsMax" xml:space="preserve">
+    <value>最高精炼率</value>
+  </data>
+  <data name="YieldsFixed" xml:space="preserve">
+    <value>你的固定百分比</value>
+  </data>
+  <data name="YieldsCharacter" xml:space="preserve">
+    <value>{0}，{1}</value>
+  </data>
+  <data name="YieldNpcStation" xml:space="preserve">
+    <value>NPC 空间站，基础 {0}</value>
+  </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>物品浏览器</value>
   </data>

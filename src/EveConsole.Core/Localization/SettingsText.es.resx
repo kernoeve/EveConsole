@@ -3736,6 +3736,83 @@ La aplicación se reiniciará.</value>
   <data name="PiTaxNote" xml:space="preserve">
     <value>Lo que se cobra en un planeta por las mercancías que se sacan de él o se llevan a él, hasta que se conozca su propia tasa por el diario de la cartera tras una exportación o importación allí. Hay aduanas en seguridad alta, seguridad baja, agujeros de gusano y seguridad nula PNJ; la seguridad nula con soberanía tiene ganchos en su lugar. Llevar mercancías al planeta cuesta la mitad que sacarlas.</value>
   </data>
+  <data name="ReprocessingTitle" xml:space="preserve">
+    <value>Reprocesamiento</value>
+  </data>
+  <data name="ReprocessingNote" xml:space="preserve">
+    <value>Lo que la aplicación supone que da el reprocesamiento: para la mena, el hielo y el gas que cuentan para lo que necesita la lista de tareas, y para cada valor reprocesado (Tasación de objetos, Explorador de objetos, Actividad corporativa, botín). No se cuenta el impuesto de reprocesamiento.</value>
+  </data>
+  <data name="YieldSource" xml:space="preserve">
+    <value>Rendimiento:</value>
+  </data>
+  <data name="TipYieldSource" xml:space="preserve">
+    <value>Rendimiento máximo: lo mejor posible, una Tatara con complemento T2 en seguridad nula, todas las habilidades a V y un implante RX-804.
+Porcentajes fijos: los que escribas.
+Según un personaje: calculado con sus habilidades y su implante, y con una instalación.</value>
+  </data>
+  <data name="YieldSourceMax" xml:space="preserve">
+    <value>Rendimiento máximo</value>
+  </data>
+  <data name="YieldSourceFixed" xml:space="preserve">
+    <value>Porcentajes fijos</value>
+  </data>
+  <data name="YieldSourceCharacter" xml:space="preserve">
+    <value>Según un personaje</value>
+  </data>
+  <data name="YieldOre" xml:space="preserve">
+    <value>Mena</value>
+  </data>
+  <data name="YieldIce" xml:space="preserve">
+    <value>Hielo</value>
+  </data>
+  <data name="YieldMoonOre" xml:space="preserve">
+    <value>Mena lunar</value>
+  </data>
+  <data name="YieldOther" xml:space="preserve">
+    <value>Módulos y otros objetos</value>
+  </data>
+  <data name="YieldGas" xml:space="preserve">
+    <value>Descompresión de gas</value>
+  </data>
+  <data name="YieldCharacter" xml:space="preserve">
+    <value>Personaje</value>
+  </data>
+  <data name="YieldFacility" xml:space="preserve">
+    <value>Instalación</value>
+  </data>
+  <data name="TipYieldFacility" xml:space="preserve">
+    <value>Las refinerías de tus parques industriales, con los complementos y la seguridad indicados allí, o una estación PNJ según su rendimiento base.</value>
+  </data>
+  <data name="YieldImplant" xml:space="preserve">
+    <value>Implante</value>
+  </data>
+  <data name="TipYieldImplant" xml:space="preserve">
+    <value>Elige uno si reprocesa en un clon distinto del actual. No cambia el gas ni los módulos.</value>
+  </data>
+  <data name="YieldImplantCurrent" xml:space="preserve">
+    <value>El que tiene ahora</value>
+  </data>
+  <data name="YieldImplantNone" xml:space="preserve">
+    <value>Ninguno</value>
+  </data>
+  <data name="YieldLines" xml:space="preserve">
+    <value>Rendimiento en uso:</value>
+  </data>
+  <data name="YieldNoGasAtStation" xml:space="preserve">
+    <value>Una estación PNJ no puede descomprimir gas, así que el gas se calcula como en una estructura sin bonificación.</value>
+  </data>
+  <data name="YieldProblemNoCharacter" xml:space="preserve">
+    <value>Elige un personaje. Hasta entonces se usa el rendimiento máximo.</value>
+  </data>
+  <data name="YieldProblemNoSkills" xml:space="preserve">
+    <value>Aún no se han obtenido las habilidades de {0}. Hasta entonces se usa el rendimiento máximo.</value>
+  </data>
+  <data name="YieldProblemNoFacility" xml:space="preserve">
+    <value>Elige una instalación. Hasta entonces se usa el rendimiento máximo.</value>
+  </data>
+  <data name="YieldProblemFacilityGone" xml:space="preserve">
+    <value>La instalación elegida ya no es una refinería de tus parques industriales. Hasta que elijas otra se usa el rendimiento máximo.</value>
+  </data>
   <data name="PiTaxCustomsDefault" xml:space="preserve">
     <value>Impuesto de aduana</value>
   </data>

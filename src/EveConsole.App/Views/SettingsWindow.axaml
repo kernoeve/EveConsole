@@ -1046,6 +1046,96 @@
             </StackPanel>
           </Border>
 
+          <!-- Reprocessing: the yields everything that values or counts a thing as reprocessed works with. -->
+          <Border Background="{DynamicResource SurfaceHeaderBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
+                  CornerRadius="4" Padding="12 10">
+            <StackPanel Spacing="8" DataContext="{Binding ReprocessingVm}">
+              <TextBlock Text="{x:Static loc:SettingsText.ReprocessingTitle}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" FontSize="12" />
+              <TextBlock FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+                         Text="{x:Static loc:SettingsText.ReprocessingNote}" />
+              <StackPanel Orientation="Horizontal" Spacing="8">
+                <TextBlock Text="{x:Static loc:SettingsText.YieldSource}" FontSize="12"
+                           Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <ComboBox ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}" MinWidth="200" FontSize="12"
+                          ToolTip.Tip="{x:Static loc:SettingsText.TipYieldSource}" />
+                <TextBlock Text="{Binding Status}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+              </StackPanel>
+
+              <Grid ColumnDefinitions="Auto,8,Auto,8,Auto" RowDefinitions="Auto,6,Auto,6,Auto,6,Auto,6,Auto" IsVisible="{Binding IsFixed}">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldOre}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Row="0" Grid.Column="2" Value="{Binding Ore}"
+                               Minimum="0" Maximum="100" Increment="0.5" FormatString="0.##"
+                               FontSize="12" Width="120" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="0" Grid.Column="4" Text="%" FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldIce}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Row="2" Grid.Column="2" Value="{Binding Ice}"
+                               Minimum="0" Maximum="100" Increment="0.5" FormatString="0.##"
+                               FontSize="12" Width="120" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="2" Grid.Column="4" Text="%" FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldMoonOre}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Row="4" Grid.Column="2" Value="{Binding MoonOre}"
+                               Minimum="0" Maximum="100" Increment="0.5" FormatString="0.##"
+                               FontSize="12" Width="120" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="4" Grid.Column="4" Text="%" FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="6" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldOther}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Row="6" Grid.Column="2" Value="{Binding Other}"
+                               Minimum="0" Maximum="100" Increment="0.5" FormatString="0.##"
+                               FontSize="12" Width="120" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="6" Grid.Column="4" Text="%" FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="8" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldGas}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <NumericUpDown Grid.Row="8" Grid.Column="2" Value="{Binding Gas}"
+                               Minimum="0" Maximum="100" Increment="0.5" FormatString="0.##"
+                               FontSize="12" Width="120" VerticalAlignment="Center" />
+                <TextBlock Grid.Row="8" Grid.Column="4" Text="%" FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}" VerticalAlignment="Center" />
+              </Grid>
+
+              <Grid ColumnDefinitions="Auto,8,Auto" RowDefinitions="Auto,6,Auto,6,Auto" IsVisible="{Binding IsCharacter}">
+                <TextBlock Grid.Row="0" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldCharacter}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <ComboBox Grid.Row="0" Grid.Column="2" ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}"
+                          MinWidth="280" FontSize="12" />
+                <TextBlock Grid.Row="2" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldFacility}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <ComboBox Grid.Row="2" Grid.Column="2" ItemsSource="{Binding Facilities}" SelectedItem="{Binding Facility}"
+                          MinWidth="280" FontSize="12" ToolTip.Tip="{x:Static loc:SettingsText.TipYieldFacility}" />
+                <TextBlock Grid.Row="4" Grid.Column="0" Text="{x:Static loc:SettingsText.YieldImplant}"
+                           FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                <ComboBox Grid.Row="4" Grid.Column="2" ItemsSource="{Binding Implants}" SelectedItem="{Binding Implant}"
+                          MinWidth="280" FontSize="12" ToolTip.Tip="{x:Static loc:SettingsText.TipYieldImplant}" />
+              </Grid>
+
+              <TextBlock Text="{Binding Problem}" FontSize="11" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap"
+                         IsVisible="{Binding Problem, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+              <!-- What the choice comes to, for checking against the game's own window. -->
+              <TextBlock Text="{x:Static loc:SettingsText.YieldLines}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" />
+              <ItemsControl ItemsSource="{Binding Lines}">
+                <ItemsControl.ItemsPanel>
+                  <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                  <DataTemplate x:DataType="vm:YieldLineVm">
+                    <Grid ColumnDefinitions="*,Auto" Width="260" Margin="0 1 24 1">
+                      <TextBlock Text="{Binding Name}" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}"
+                                 TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Name}" />
+                      <TextBlock Grid.Column="1" Text="{Binding PercentText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    </Grid>
+                  </DataTemplate>
+                </ItemsControl.ItemTemplate>
+              </ItemsControl>
+            </StackPanel>
+          </Border>
+
           <!-- Planetary Industry tax: what a planet is charged until its own rate is learned. -->
           <Border Background="{DynamicResource SurfaceHeaderBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1"
                   CornerRadius="4" Padding="12 10">

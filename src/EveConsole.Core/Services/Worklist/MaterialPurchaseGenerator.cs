@@ -480,7 +480,7 @@ public class MaterialPurchaseGenerator(
         var directLast = haul is null;
         bool Offered(int sourceTypeId) => !directLast
             || compressed.Contains(sourceTypeId)
-            || ctx.TypeGroupMap.TryGetValue(sourceTypeId, out var g) && g.GroupId == ReprocessingValueService.CompressedGasGroupId
+            || ctx.TypeGroupMap.TryGetValue(sourceTypeId, out var g) && g.GroupId == ReprocessingYields.CompressedGasGroupId
             || ctx.TypeNames.GetValueOrDefault(sourceTypeId, "").StartsWith("Compressed ", StringComparison.Ordinal);
 
         // Every source of any short material, with ALL of its outputs, so what a batch gives beyond

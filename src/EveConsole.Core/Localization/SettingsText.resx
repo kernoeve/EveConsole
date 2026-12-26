@@ -4947,6 +4947,108 @@ The application will restart.</value>
     <value>What a planet is charged for goods taken off it or brought onto it, until its own rate has been learned from the wallet journal after an export or import there. Customs offices are in high-sec, low-sec, wormholes and NPC null-sec; sovereignty null-sec has skyhooks instead. Bringing goods in costs half of taking them off.</value>
     <comment>Note in SettingsWindow, Industry tab, under the Planetary Industry tax heading. "Customs office" and "skyhook" are the game's structure names.</comment>
   </data>
+  <data name="ReprocessingTitle" xml:space="preserve">
+    <value>Reprocessing</value>
+    <comment>Heading on Settings → Industry.</comment>
+  </data>
+  <data name="ReprocessingNote" xml:space="preserve">
+    <value>What the app takes reprocessing to give: for ore, ice and gas that count towards what the Worklist needs, and for every reprocessed value (Item Valuation, Item Browser, Corp Activity, loot). The reprocessing tax isn't counted.</value>
+    <comment>Note on Settings → Industry.</comment>
+  </data>
+  <data name="YieldSource" xml:space="preserve">
+    <value>Yields:</value>
+    <comment>Label of a picker on Settings → Industry: where the reprocessing yields come from.</comment>
+  </data>
+  <data name="TipYieldSource" xml:space="preserve">
+    <value>Max yields: the best there is, a Tatara with a T2 rig in null-sec, every skill at V and an RX-804 implant.
+Fixed percentages: the ones you type in.
+From a character: worked out from their skills and implant and from a facility.</value>
+    <comment>Tooltip. The three choices of the picker are explained.</comment>
+  </data>
+  <data name="YieldSourceMax" xml:space="preserve">
+    <value>Max yields</value>
+    <comment>Choice of where the reprocessing yields come from: the best possible.</comment>
+  </data>
+  <data name="YieldSourceFixed" xml:space="preserve">
+    <value>Fixed percentages</value>
+    <comment>Choice of where the reprocessing yields come from: typed in.</comment>
+  </data>
+  <data name="YieldSourceCharacter" xml:space="preserve">
+    <value>From a character</value>
+    <comment>Choice of where the reprocessing yields come from: a character's skills at a facility.</comment>
+  </data>
+  <data name="YieldOre" xml:space="preserve">
+    <value>Ore</value>
+    <comment>Kind of thing reprocessed.</comment>
+  </data>
+  <data name="YieldIce" xml:space="preserve">
+    <value>Ice</value>
+    <comment>Kind of thing reprocessed.</comment>
+  </data>
+  <data name="YieldMoonOre" xml:space="preserve">
+    <value>Moon ore</value>
+    <comment>Kind of thing reprocessed.</comment>
+  </data>
+  <data name="YieldOther" xml:space="preserve">
+    <value>Modules and other items</value>
+    <comment>Kind of thing reprocessed: modules, ships and everything else that isn't ore or gas.</comment>
+  </data>
+  <data name="YieldGas" xml:space="preserve">
+    <value>Gas decompression</value>
+    <comment>Compressed gas turned back into gas.</comment>
+  </data>
+  <data name="YieldCharacter" xml:space="preserve">
+    <value>Character</value>
+    <comment>Label of a picker.</comment>
+  </data>
+  <data name="YieldFacility" xml:space="preserve">
+    <value>Facility</value>
+    <comment>Label of a picker: where the character reprocesses.</comment>
+  </data>
+  <data name="TipYieldFacility" xml:space="preserve">
+    <value>The refineries of your indy parks, with the rigs and the security set there, or an NPC station by its base yield.</value>
+    <comment>Tooltip of the facility picker.</comment>
+  </data>
+  <data name="YieldImplant" xml:space="preserve">
+    <value>Implant</value>
+    <comment>Label of a picker.</comment>
+  </data>
+  <data name="TipYieldImplant" xml:space="preserve">
+    <value>Pick one when they reprocess in another clone than the one they are in now. It doesn't change gas or modules.</value>
+    <comment>Tooltip of the implant picker.</comment>
+  </data>
+  <data name="YieldImplantCurrent" xml:space="preserve">
+    <value>What they have now</value>
+    <comment>Choice of implant: the one the character has plugged in.</comment>
+  </data>
+  <data name="YieldImplantNone" xml:space="preserve">
+    <value>None</value>
+    <comment>Choice of implant: none.</comment>
+  </data>
+  <data name="YieldLines" xml:space="preserve">
+    <value>Yields in use:</value>
+    <comment>Label above the list of yields in use.</comment>
+  </data>
+  <data name="YieldNoGasAtStation" xml:space="preserve">
+    <value>An NPC station can't decompress gas, so gas is counted at a structure without a bonus for it.</value>
+    <comment>Note when an NPC station is picked.</comment>
+  </data>
+  <data name="YieldProblemNoCharacter" xml:space="preserve">
+    <value>Pick a character. Until then, max yields are used.</value>
+    <comment>Warning: the yields can't be worked out.</comment>
+  </data>
+  <data name="YieldProblemNoSkills" xml:space="preserve">
+    <value>{0}'s skills haven't been fetched yet. Until they are, max yields are used.</value>
+    <comment>Warning: the yields can't be worked out. {0} is the character.</comment>
+  </data>
+  <data name="YieldProblemNoFacility" xml:space="preserve">
+    <value>Pick a facility. Until then, max yields are used.</value>
+    <comment>Warning: the yields can't be worked out.</comment>
+  </data>
+  <data name="YieldProblemFacilityGone" xml:space="preserve">
+    <value>The facility picked is no longer a refinery in your indy parks. Until you pick another, max yields are used.</value>
+    <comment>Warning: the yields can't be worked out.</comment>
+  </data>
   <data name="PiTaxCustomsDefault" xml:space="preserve">
     <value>Customs office tax</value>
     <comment>Label before a percentage box in SettingsWindow, Industry tab: the default tax rate at customs offices.</comment>

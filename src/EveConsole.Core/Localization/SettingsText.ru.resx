@@ -3742,6 +3742,83 @@ EVE Console сразу перезапустится, потому что баз�
   <data name="PiTaxNote" xml:space="preserve">
     <value>Сколько планета берёт за вывоз товаров с неё и ввоз на неё, пока её собственная ставка не определена по журналу кошелька после экспорта или импорта на ней. Таможни есть в хай-секе, лоу-секе, червоточинах и NPC-нуль-секе; в нуль-секе с правом владения вместо них подъёмники. Ввоз стоит вдвое дешевле вывоза.</value>
   </data>
+  <data name="ReprocessingTitle" xml:space="preserve">
+    <value>Переработка</value>
+  </data>
+  <data name="ReprocessingNote" xml:space="preserve">
+    <value>Сколько, по расчётам программы, даёт переработка: для руды, льда и газа, которые засчитываются в потребности списка задач, и для любой стоимости переработки («Оценка предметов», «Просмотр предметов», «Активность корпорации», добыча). Налог на переработку не учитывается.</value>
+  </data>
+  <data name="YieldSource" xml:space="preserve">
+    <value>Выход:</value>
+  </data>
+  <data name="TipYieldSource" xml:space="preserve">
+    <value>Максимальный выход: лучшее, что возможно, — Tatara с модификатором Т2 в нуль-секе, все навыки на V и имплантат RX-804.
+Фиксированные проценты: те, что вы введёте.
+По персонажу: рассчитывается по его навыкам, имплантату и объекту.</value>
+  </data>
+  <data name="YieldSourceMax" xml:space="preserve">
+    <value>Максимальный выход</value>
+  </data>
+  <data name="YieldSourceFixed" xml:space="preserve">
+    <value>Фиксированные проценты</value>
+  </data>
+  <data name="YieldSourceCharacter" xml:space="preserve">
+    <value>По персонажу</value>
+  </data>
+  <data name="YieldOre" xml:space="preserve">
+    <value>Руда</value>
+  </data>
+  <data name="YieldIce" xml:space="preserve">
+    <value>Лёд</value>
+  </data>
+  <data name="YieldMoonOre" xml:space="preserve">
+    <value>Руда со спутников</value>
+  </data>
+  <data name="YieldOther" xml:space="preserve">
+    <value>Модули и прочие предметы</value>
+  </data>
+  <data name="YieldGas" xml:space="preserve">
+    <value>Декомпрессия газа</value>
+  </data>
+  <data name="YieldCharacter" xml:space="preserve">
+    <value>Персонаж</value>
+  </data>
+  <data name="YieldFacility" xml:space="preserve">
+    <value>Объект</value>
+  </data>
+  <data name="TipYieldFacility" xml:space="preserve">
+    <value>Перерабатывающие комплексы ваших промпарков с указанными там модификаторами и безопасностью или NPC-станция по её базовому выходу.</value>
+  </data>
+  <data name="YieldImplant" xml:space="preserve">
+    <value>Имплантат</value>
+  </data>
+  <data name="TipYieldImplant" xml:space="preserve">
+    <value>Выберите, если переработка идёт в другом клоне, а не в текущем. На газ и модули не влияет.</value>
+  </data>
+  <data name="YieldImplantCurrent" xml:space="preserve">
+    <value>Установленный сейчас</value>
+  </data>
+  <data name="YieldImplantNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="YieldLines" xml:space="preserve">
+    <value>Используемый выход:</value>
+  </data>
+  <data name="YieldNoGasAtStation" xml:space="preserve">
+    <value>NPC-станция не может распаковывать газ, поэтому газ считается как в сооружении без бонуса.</value>
+  </data>
+  <data name="YieldProblemNoCharacter" xml:space="preserve">
+    <value>Выберите персонажа. До этого используется максимальный выход.</value>
+  </data>
+  <data name="YieldProblemNoSkills" xml:space="preserve">
+    <value>Навыки персонажа {0} ещё не получены. До этого используется максимальный выход.</value>
+  </data>
+  <data name="YieldProblemNoFacility" xml:space="preserve">
+    <value>Выберите объект. До этого используется максимальный выход.</value>
+  </data>
+  <data name="YieldProblemFacilityGone" xml:space="preserve">
+    <value>Выбранного перерабатывающего комплекса больше нет в ваших промпарках. Пока не выбрано другое, используется максимальный выход.</value>
+  </data>
   <data name="PiTaxCustomsDefault" xml:space="preserve">
     <value>Налог таможни</value>
   </data>

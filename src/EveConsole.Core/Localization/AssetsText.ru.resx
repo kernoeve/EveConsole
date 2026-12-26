@@ -655,6 +655,27 @@
   <data name="FmtWhatOneBatchReturns" xml:space="preserve">
     <value>Выход одной партии при {0} — лучшем показателе, с которым можно переработать этот предмет: Tatara с модификаторами в нуль-секе, с нужными навыками и имплантатами. Для руды, льда и руды со спутников максимум — 90,6%; сжатый газ распаковывается на 95%; всё остальное — металлолом, где потолок 55%, как бы хорошо ни было сооружение. Ваша собственная переработка даст меньше.</value>
   </data>
+  <data name="ReprocessOneBatchAtNote" xml:space="preserve">
+    <value>Переработайте одну партию этих предметов — и этот предмет окажется среди полученного. Количества указаны для выхода, заданного в разделе «Настройки → Промышленность»: {0}.</value>
+  </data>
+  <data name="WhatOneBatchReturnsAt" xml:space="preserve">
+    <value>Выход одной партии при {0} — показателе из раздела «Настройки → Промышленность»: {1}.</value>
+  </data>
+  <data name="YieldsInUse" xml:space="preserve">
+    <value>Стоимость переработки: {0} («Настройки → Промышленность»)</value>
+  </data>
+  <data name="YieldsMax" xml:space="preserve">
+    <value>максимальный выход</value>
+  </data>
+  <data name="YieldsFixed" xml:space="preserve">
+    <value>ваши фиксированные проценты</value>
+  </data>
+  <data name="YieldsCharacter" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="YieldNpcStation" xml:space="preserve">
+    <value>NPC-станция, базовый выход {0}</value>
+  </data>
   <data name="TitleItemBrowser" xml:space="preserve">
     <value>Просмотр предметов</value>
   </data>

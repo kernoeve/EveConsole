@@ -222,6 +222,7 @@ public static class ServiceRegistration
         services.AddSingleton<LpStoreService>();
         services.AddSingleton<LpValueService>();
         services.AddSingleton<BuildCostService>();
+        services.AddSingleton<ReprocessingYields>();
         services.AddSingleton<ReprocessingValueService>();
         services.AddSingleton<ProductionCalculatorService>();
         // ⚠️ Telemetry is set here rather than after startup because AgentService.Initialize is

@@ -149,13 +149,7 @@ public record BlueprintVm(string BlueprintName, int BlueprintTypeId, IReadOnlyLi
 public record MaterialUseVm(string BlueprintName, int BlueprintTypeId, string ProductName);
 
 /// <summary>
-/// The refine ceilings, and which one an item is judged against.
-///
-/// <para>⚠️ Two of them, decided by the CATEGORY of the thing going in. Asteroid — ore, ice and
-/// moon ore alike — runs the ore formula and tops out around 90.6%: a rigged Tatara in nullsec
-/// with Reprocessing, Reprocessing Efficiency and the ore-specific skill at V, plus implants.
-/// Everything else is scrapmetal, where the only multiplier is Scrapmetal Processing V on a 50%
-/// base, so 55% is the ceiling however good the structure is.</para>
+/// What a batch gives at a yield (<see cref="ReprocessingYields"/>).
 ///
 /// <para>⚠️ The SDE's own quantities are the 100% yields, which is what this tab used to print.
 /// Nobody ever gets them: the figure was optimistic for ore by a tenth and for a module by
@@ -163,16 +157,6 @@ public record MaterialUseVm(string BlueprintName, int BlueprintTypeId, string Pr
 /// </summary>
 public static class RefineYield
 {
-    public const int    AsteroidCategoryId = 25;
-    public const double Ore                = 0.906;
-    public const double Scrapmetal         = 0.55;
-    public const double GasDecompression   = ReprocessingValueService.GasDecompressionYield;
-
-    /// <summary>Compressed gas is decompressed, not reprocessed: 95%, whatever its category.</summary>
-    public static double For(int groupId, int categoryId) =>
-        groupId == ReprocessingValueService.CompressedGasGroupId ? GasDecompression
-        : categoryId == AsteroidCategoryId ? Ore : Scrapmetal;
-
     public static long Apply(int baseQuantity, double rate) =>
         (long)Math.Floor(baseQuantity * rate);
 }
@@ -182,7 +166,7 @@ public static class RefineYield
 /// and the SDE quantity is per BATCH — printed as "per unit" it overstated Veldspar by a
 /// hundredfold.</param>
 /// <param name="IsOre">Asteroid category — ore, ice and moon ore — the same test that picks the
-/// 90.6% ceiling for <paramref name="Rate"/>, carried as a fact of its own so the Ore / Non Ore
+/// ore yields for <paramref name="Rate"/>, carried as a fact of its own so the Ore / Non Ore
 /// filter does not have to infer it from a rate.</param>
 public record ReprocessSourceVm(
     string SourceName, int SourceTypeId, int PortionSize, int BaseQuantity, double Rate, bool IsOre)
@@ -441,9 +425,19 @@ public class ItemDisplayVm : ReactiveObject
     public bool HasReprocessedTo   => ReprocessedTo.Count > 0;
     public bool HasIndustry        => HasProducedBy || HasUsedIn || HasReprocessedFrom || HasReprocessedTo;
 
-    /// <summary>The ceiling this item is refined at, for the caption that has to say so.</summary>
-    public string RefineRateText => ReprocessedTo.Count > 0
-        ? $"{ReprocessedTo[0].Rate * 100:0.#}%" : "";
+    /// <summary>What the reprocessed amounts and value are worked out at.</summary>
+    public YieldSet? Yields { get; init; }
+
+    public string YieldsText => YieldText.InUse(Yields);
+
+    /// <summary>What the amounts this comes from are: the best case, or what the yields set in Settings give.</summary>
+    public string ReprocessedFromNote => Yields is not { Source: not YieldSource.Max } set ? AssetsText.ReprocessOneBatchOfNote
+        : string.Format(AssetsText.ReprocessOneBatchAtNote, YieldText.Of(set));
+
+    /// <summary>The yield this item is refined at, for the caption that has to say so.</summary>
+    public string ReprocessedToNote => ReprocessedTo.Count == 0 ? ""
+        : Yields is not { Source: not YieldSource.Max } set ? string.Format(AssetsText.FmtWhatOneBatchReturns, YieldText.Percent(ReprocessedTo[0].Rate, 1))
+        : string.Format(AssetsText.WhatOneBatchReturnsAt, YieldText.Percent(ReprocessedTo[0].Rate, 1), YieldText.Of(set));
 
     // Industry tab — when item is itself a blueprint / reaction formula
     public BlueprintDetailVm? BlueprintDetail { get; init; }
@@ -540,7 +534,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     //
     // A mineral comes out of dozens of ores and hundreds of modules, and the two are different
     // questions — "what do I mine for this" against "what could I melt down". Ore is the Asteroid
-    // category, ice and moon ore included: the same test that gives a source its 90.6% ceiling.
+    // category, ice and moon ore included: the same test that gives a source the ore yields.
     // Kept on the browser rather than the item, so the choice holds as you move between items.
 
     /// <summary>⚠️ Kept and compared by the value — "All", "Ore", "Non Ore" — never by the label,
@@ -2316,6 +2310,7 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
                 BuildCostText        = buildCostText,
                 HasBuildCost         = hasBuildCost,
                 ReprocessedValueText = reprValueText,
+                Yields               = item.Yields,
                 TypeStats        = typeStats,
                 DogmaAttrs       = dogmaAttrs,
                 ProducedBy       = producedBy,
@@ -2569,20 +2564,19 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
             .OrderBy(u => u.BlueprintName, StringComparer.CurrentCulture)
             .ToList();
 
-        // ⚠️ Each source is judged against its OWN ceiling. A list mixing Clear Icicle with Helium
-        // Fuel Block is a list mixing 90.6% ore with 55% scrapmetal, and one rate across both
-        // would be wrong for half the rows.
+        // ⚠️ Each source has its OWN yield. A list mixing Clear Icicle with Helium Fuel Block is a list
+        // mixing ice with scrapmetal, and one rate across both would be wrong for half the rows.
         var reprocessedFrom = item.Industry.ReprocessedFrom
             .Select(x => new ReprocessSourceVm(
                 SdeNames.Type(x.TypeId, x.Name), x.TypeId, x.PortionSize, x.Quantity,
-                RefineYield.For(x.GroupId, x.CategoryId), x.CategoryId == RefineYield.AsteroidCategoryId))
+                item.Yields.For(x.TypeId, x.GroupId, x.CategoryId), x.CategoryId == ReprocessingYields.AsteroidCategoryId))
             .OrderByDescending(x => x.Yield)
             .ThenBy(x => x.SourceName, StringComparer.CurrentCulture)
             .ToList();
 
         // What this item itself yields. One rate for the whole section, because it is one item
         // going in — the caption says which and why.
-        var ownRate = RefineYield.For(item.Type.GroupId, item.CategoryId);
+        var ownRate = item.Yields.For(item.Type.TypeId, item.Type.GroupId, item.CategoryId);
         var reprocessedTo = item.Industry.ReprocessedTo
             .Select(x => new ReprocessOutputVm(SdeNames.Type(x.TypeId, x.Name), x.TypeId, x.Quantity, ownRate))
             .OrderByDescending(x => x.Yield)
