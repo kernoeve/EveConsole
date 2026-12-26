@@ -1130,6 +1130,21 @@ Warrior II 5
   <data name="AssetColQuantity" xml:space="preserve">
     <value>Количество</value>
   </data>
+  <data name="AssetColMe" xml:space="preserve">
+    <value>ME</value>
+  </data>
+  <data name="AssetColTe" xml:space="preserve">
+    <value>TE</value>
+  </data>
+  <data name="AssetColRuns" xml:space="preserve">
+    <value>Прогоны</value>
+  </data>
+  <data name="AssetRunsOriginal" xml:space="preserve">
+    <value>Оригинал</value>
+  </data>
+  <data name="TipAssetBlueprintColumns" xml:space="preserve">
+    <value>Заполняется для чертежей. Пусто, если данные неизвестны: у нового чертежа они появятся при следующем чтении списка чертежей из ESI, а для чертежей корпорации нужен персонаж с ролью директора.</value>
+  </data>
   <data name="AssetColOwnerType" xml:space="preserve">
     <value>Тип владельца</value>
   </data>

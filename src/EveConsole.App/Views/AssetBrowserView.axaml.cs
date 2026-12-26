@@ -245,7 +245,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
             // selection and the copy go by.
             grid.Columns.Add(new DataGridTemplateColumn
             {
-                Header      = AssetBrowserViewModel.ColumnLabel(captured),
+                Header      = ColumnHeader(captured),
                 Tag         = captured,
                 IsReadOnly  = true,
                 CanUserSort = true,
@@ -261,6 +261,17 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
                          : grid == LocationGrid   ? ViewModel.LocationRows
                          : grid == SystemGrid     ? ViewModel.SystemRows
                                                   : ViewModel.RegionRows;
+    }
+
+    /// <summary>A column's label and its sort arrow; on the blueprint columns with why a cell can be blank.</summary>
+    private static object ColumnHeader(string column, string arrow = "")
+    {
+        var label = AssetBrowserViewModel.ColumnLabel(column) + arrow;
+        if (!AssetList.BlueprintColumns.Contains(column)) return label;
+
+        var text = new TextBlock { Text = label };
+        ToolTip.SetTip(text, AssetsText.TipAssetBlueprintColumns);
+        return text;
     }
 
     private void AttachContextMenu(DataGrid grid, bool withItemBrowser = false)
@@ -343,8 +354,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         {
             var tag = c.Tag as string ?? "";
             if (tag == RowSelectorTag) continue;
-            var label = AssetBrowserViewModel.ColumnLabel(tag);
-            c.Header = tag == colName ? $"{label} {(desc ? '▼' : '▲')}" : label;
+            c.Header = ColumnHeader(tag, tag == colName ? (desc ? " ▼" : " ▲") : "");
         }
     }
 
@@ -359,10 +369,7 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         {
             var name = c.Tag as string ?? "";
             if (name == RowSelectorTag) continue;
-            var label = AssetBrowserViewModel.ColumnLabel(name);
-            c.Header = ViewModel.SortColumn == name
-                ? $"{label} {(ViewModel.SortDescending ? '▼' : '▲')}"
-                : label;
+            c.Header = ColumnHeader(name, ViewModel.SortColumn == name ? (ViewModel.SortDescending ? " ▼" : " ▲") : "");
         }
     }
 

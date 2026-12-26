@@ -1493,6 +1493,26 @@ away: Edit list brings it back.</value>
     <value>Quantity</value>
     <comment>Column header: the number of units. Asset Browser, and the header row Item Valuation copies.</comment>
   </data>
+  <data name="AssetColMe" xml:space="preserve">
+    <value>ME</value>
+    <comment>Asset Browser column header: a blueprint's material efficiency (ME).</comment>
+  </data>
+  <data name="AssetColTe" xml:space="preserve">
+    <value>TE</value>
+    <comment>Asset Browser column header: a blueprint's time efficiency (TE).</comment>
+  </data>
+  <data name="AssetColRuns" xml:space="preserve">
+    <value>Runs</value>
+    <comment>Asset Browser column header: the runs left on a blueprint copy.</comment>
+  </data>
+  <data name="AssetRunsOriginal" xml:space="preserve">
+    <value>Original</value>
+    <comment>Asset Browser, in the Runs column: the blueprint is an original, which never runs out.</comment>
+  </data>
+  <data name="TipAssetBlueprintColumns" xml:space="preserve">
+    <value>Filled in for blueprints. Blank when the details aren't known: a new blueprint gets them when ESI's blueprint list is next read, and a corporation's need a character with the Director role.</value>
+    <comment>Tooltip on the Asset Browser's ME, TE and Runs column headers. ESI is the game's data service.</comment>
+  </data>
   <data name="AssetColOwnerType" xml:space="preserve">
     <value>Owner Type</value>
     <comment>Asset Browser column header: whether a character or a corporation owns the item.</comment>

@@ -1120,6 +1120,21 @@ Warrior II 5
   <data name="AssetColQuantity" xml:space="preserve">
     <value>数量</value>
   </data>
+  <data name="AssetColMe" xml:space="preserve">
+    <value>ME</value>
+  </data>
+  <data name="AssetColTe" xml:space="preserve">
+    <value>TE</value>
+  </data>
+  <data name="AssetColRuns" xml:space="preserve">
+    <value>流程</value>
+  </data>
+  <data name="AssetRunsOriginal" xml:space="preserve">
+    <value>原图</value>
+  </data>
+  <data name="TipAssetBlueprintColumns" xml:space="preserve">
+    <value>仅对蓝图显示。详情未知时为空：新蓝图会在下次读取 ESI 蓝图列表时补上；军团的蓝图需要一名拥有总监职位的角色。</value>
+  </data>
   <data name="AssetColOwnerType" xml:space="preserve">
     <value>所有者类型</value>
   </data>

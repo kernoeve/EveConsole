@@ -137,7 +137,7 @@ public class AssetBrowserViewModel : ReactiveObject
     public static readonly List<string> FilterableColumns =
     [
         "Owner Type", "Owner Name", "Type Name", "Group", "Category",
-        "Quantity", "Value Per Unit", "Value", "Build Cost", "Volume", "Total Volume", "ISK/m³",
+        "Quantity", "ME", "TE", "Runs", "Value Per Unit", "Value", "Build Cost", "Volume", "Total Volume", "ISK/m³",
         "Location Name", "Container", "Flag", "Solar System", "Region Name", "Security", "Location Type",
         "Is Singleton", "Is Blueprint Copy",
         "Owner Id", "Item Id", "Type Id", "Location Id",
@@ -155,7 +155,7 @@ public class AssetBrowserViewModel : ReactiveObject
     /// </summary>
     public static readonly HashSet<string> NumericColumns =
     [
-        "Quantity", "Item Count",
+        "Quantity", "Item Count", "ME", "TE", "Runs",
         "Value Per Unit", "Value", "Total Value", "Build Cost", "ISK/m³",
         "Volume", "Total Volume",
         "Owner Id", "Item Id", "Type Id", "Location Id", "Solar System Id", "Region Id",
@@ -186,6 +186,9 @@ public class AssetBrowserViewModel : ReactiveObject
         ["Group"]             = AssetsText.AssetColGroup,
         ["Category"]          = AssetsText.AssetColCategory,
         ["Quantity"]          = AssetsText.AssetColQuantity,
+        ["ME"]                = AssetsText.AssetColMe,
+        ["TE"]                = AssetsText.AssetColTe,
+        ["Runs"]              = AssetsText.AssetColRuns,
         ["Owner Type"]        = AssetsText.AssetColOwnerType,
         ["Owner Name"]        = AssetsText.AssetColOwnerName,
         ["Owner Id"]          = AssetsText.AssetColOwnerId,

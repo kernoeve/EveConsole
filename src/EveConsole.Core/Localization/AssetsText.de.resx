@@ -1124,6 +1124,21 @@ holt sie zurück.</value>
   <data name="AssetColQuantity" xml:space="preserve">
     <value>Menge</value>
   </data>
+  <data name="AssetColMe" xml:space="preserve">
+    <value>ME</value>
+  </data>
+  <data name="AssetColTe" xml:space="preserve">
+    <value>TE</value>
+  </data>
+  <data name="AssetColRuns" xml:space="preserve">
+    <value>Durchläufe</value>
+  </data>
+  <data name="AssetRunsOriginal" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="TipAssetBlueprintColumns" xml:space="preserve">
+    <value>Bei Blaupausen ausgefüllt. Leer, wenn die Angaben nicht bekannt sind: Eine neue Blaupause erhält sie, sobald die Blaupausenliste der ESI wieder gelesen wird, und für die einer Corporation ist ein Charakter mit Direktorzugriff nötig.</value>
+  </data>
   <data name="AssetColOwnerType" xml:space="preserve">
     <value>Besitzertyp</value>
   </data>

@@ -1120,6 +1120,21 @@
   <data name="AssetColQuantity" xml:space="preserve">
     <value>수량</value>
   </data>
+  <data name="AssetColMe" xml:space="preserve">
+    <value>ME</value>
+  </data>
+  <data name="AssetColTe" xml:space="preserve">
+    <value>TE</value>
+  </data>
+  <data name="AssetColRuns" xml:space="preserve">
+    <value>실행 횟수</value>
+  </data>
+  <data name="AssetRunsOriginal" xml:space="preserve">
+    <value>원본</value>
+  </data>
+  <data name="TipAssetBlueprintColumns" xml:space="preserve">
+    <value>블루프린트에만 표시됩니다. 정보를 알 수 없으면 비어 있습니다. 새 블루프린트는 다음에 ESI 블루프린트 목록을 읽을 때 채워지며, 코퍼레이션의 블루프린트는 디렉터 권한이 있는 캐릭터가 필요합니다.</value>
+  </data>
   <data name="AssetColOwnerType" xml:space="preserve">
     <value>소유자 유형</value>
   </data>

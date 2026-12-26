@@ -82,6 +82,7 @@ try
     await Section("blueprint data import", () => HoboChecks.RunAsync(world));
     await Section("entity browser", () => EntityBrowserChecks.RunAsync(world));
     await Section("contract prices", () => ContractPricingChecks.RunAsync(world));
+    await Section("assets", () => AssetChecks.RunAsync(world));
     await Section("online services", () => OnlineChecks.RunAsync(world));
 
     await Task.Delay(500);   // the error logger writes on a task of its own

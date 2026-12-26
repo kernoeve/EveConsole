@@ -1123,6 +1123,21 @@ Modifier la liste la fait réapparaître.</value>
   <data name="AssetColQuantity" xml:space="preserve">
     <value>Quantité</value>
   </data>
+  <data name="AssetColMe" xml:space="preserve">
+    <value>ME</value>
+  </data>
+  <data name="AssetColTe" xml:space="preserve">
+    <value>TE</value>
+  </data>
+  <data name="AssetColRuns" xml:space="preserve">
+    <value>Cycles</value>
+  </data>
+  <data name="AssetRunsOriginal" xml:space="preserve">
+    <value>Original</value>
+  </data>
+  <data name="TipAssetBlueprintColumns" xml:space="preserve">
+    <value>Rempli pour les plans. Vide quand les détails ne sont pas connus : un nouveau plan les reçoit à la prochaine lecture de la liste des plans de l'ESI, et ceux d'une corporation demandent un personnage directeur.</value>
+  </data>
   <data name="AssetColOwnerType" xml:space="preserve">
     <value>Type de propriétaire</value>
   </data>
