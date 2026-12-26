@@ -385,7 +385,12 @@ sealed class World : IAsyncDisposable
         services.AddSingleton<ItemContentionService>(sp => new ItemContentionService(factory, sp.GetRequiredService<WorklistSettings>(), sp.GetRequiredService<LogisticsGenerator>()));
         services.AddSingleton<InventionService>();
         services.AddSingleton<IndustryJobGenerator>();
+        services.AddSingleton<EveConsole.Services.Pi.PiTaxService>();
+        services.AddSingleton<EveConsole.Services.Pi.PiSettings>();
+        services.AddSingleton<EveConsole.Services.Pi.PiService>();
+        services.AddSingleton<EveConsole.Services.Pi.PiVisitService>();
         services.AddSingleton<MaterialPurchaseGenerator>();
+        services.AddSingleton<IWorklistGenerator, PiGenerator>();
         services.AddSingleton<InventionGenerator>();
         services.AddSingleton<LogisticsGenerator>();
         services.AddSingleton<CompletedJobsGenerator>();

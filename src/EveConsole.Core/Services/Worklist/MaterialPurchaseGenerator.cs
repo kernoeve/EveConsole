@@ -45,6 +45,7 @@ public class MaterialPurchaseGenerator(
     WorklistMarketAltService        marketAlts,
     WorklistSettings                settings,
     OutbidOrderService              outbidOrders,
+    EveConsole.Services.Pi.PiVisitService visits,
     AppErrorLogger                  errorLogger) : IWorklistGenerator
 {
     public string Id          => "material_purchases";
@@ -54,11 +55,14 @@ public class MaterialPurchaseGenerator(
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 
-        var parkId = await WorklistSettings.ResolveParkIdAsync(db, settings.IndustryParkId, ct);
-        if (parkId <= 0) return [];
+        // What the colonies due a visit are to be brought and is on none of the player's others.
+        // It is an input like any other, so it goes through the same netting as the builds' below.
+        var forColonies = settings.IsSourceEnabled(PiGenerator.SourceId) ? await visits.DueAsync(ct) : null;
+        var colonyNeeds = (forColonies?.Supply ?? []).Where(s => s.Wanted > s.OnColonies).ToList();
 
-        var candidates = await assignment.LoadCandidatesAsync(ct);
-        if (candidates.Count == 0) return [];
+        var parkId = await WorklistSettings.ResolveParkIdAsync(db, settings.IndustryParkId, ct);
+        var candidates = parkId > 0 ? await assignment.LoadCandidatesAsync(ct) : [];
+        if (candidates.Count == 0) return await ColonyInputTasksAsync(db, colonyNeeds, ct);
 
         var ctx     = await production.LoadContextAsync(parkId, ct);
         var corps   = await assignment.UsableCorporationsAsync(settings.IncludeNonPersonalCorps, ct);
@@ -135,7 +139,8 @@ public class MaterialPurchaseGenerator(
         var orderWants = await OrderWantsAsync(db, ctx, ct);
 
         if (demand.Count == 0 && inventionNeeds.Count == 0
-            && shelfWant.Buy.Count == 0 && shelfWant.Build.Count == 0 && orderWants.Count == 0) return [];
+            && shelfWant.Buy.Count == 0 && shelfWant.Build.Count == 0 && orderWants.Count == 0
+            && colonyNeeds.Count == 0) return [];
 
         // What those builds consume that is bought: each item's own inputs, for the units the
         // cascade left to build. Its sub-assemblies are rows of the demand in their own right.
@@ -171,6 +176,19 @@ public class MaterialPurchaseGenerator(
                         string.Format(WorklistText.TypeWithId, n.Recipe.ProductTypeId)),
                     n.Plan.Attempts, qty));
             }
+
+        // And what colonies due a visit take. ⚠️ Less what lies outside the industry scope: the pilot
+        // fetches it wherever it is, while the builds count only what is in reach of them.
+        foreach (var s in colonyNeeds)
+        {
+            var units = s.Wanted - s.OnColonies
+                      - forColonies!.Stock.Where(p => p.TypeId == s.TypeId && scope is not null && !scope.Contains(p.PlaceId)).Sum(p => p.Units);
+            if (units <= 0) continue;
+            if (!raw.TryGetValue(s.TypeId, out var need))
+                raw[s.TypeId] = need = new IndustryDemandService.RawNeed();
+            need.Units += units;
+            need.Consumers.Add(ForColonies(units));
+        }
 
         // Things wanted in their own right — by an order or a tripped rule — are what prints are
         // acquired for here. A sub-assembly's missing print is raised by the job generator on
@@ -362,51 +380,89 @@ public class MaterialPurchaseGenerator(
             var taken    = r.Taken;
             var ordered  = r.Ordered;
             var building = r.Building;
-            var typeName = ctx.TypeNames.GetValueOrDefault(typeId, string.Format(WorklistText.TypeWithId, typeId));
-            var short_   = quantity;
-
-            return new WorklistItem
-            {
-                Key           = $"industry_buy:{typeId}",
-                Source        = Id,
-                // The amount belongs in the title — "buy this" without a number is not yet an
-                // instruction — but the name leads, because the column sorts on this string and
-                // a leading count sorts by digit, scattering an item's rows across the list.
-                Kind          = WorklistKind.Buy,
-                // Named as the screen shows it; TypeName below stays English.
-                Title         = $"{SdeNames.Type(typeId, typeName)} × {short_:N0}",
-                Quantity      = short_,
-                // Prints merge too. A job needing copies and a stocking rule wanting some on the
-                // shelf are one trip to the contract window, exactly as two demands for the same
-                // mineral are one order — the contract-versus-market distinction only matters
-                // against a market row for the same type, and a blueprint never has one.
-                MergeKey      = WorklistItem.BuyMergeKey(buyAt, typeId),
-                // Both halves of the subtraction, so a merge with an inventory rule wanting the
-                // same material nets the shared stock once rather than once per demand. What the
-                // started jobs already took is not supply, so it is left out of the credit.
-                GrossDemand    = need.Units,
-                SupplyCredited = (have - taken) + ordered + building + r.Held + refinedCover,
-                Detail        = OnHandText(WantedBy(need), need.Units, have, taken)
-                              + (ordered  > 0 ? CommonText.ClauseSeparator + string.Format(WorklistText.OnOrder, ordered) : "")
-                              + (building > 0 ? CommonText.ClauseSeparator + string.Format(WorklistText.InProduction, building) : "")
-                              + r.HeldNote
-                              + refinedNote
-                              + " — " + string.Format(WorklistText.ShortByTail, short_),
-                Readiness     = alt is null ? WorklistReadiness.Blocked : WorklistReadiness.Ready,
-                BlockedBy     = alt is null
-                    ? (buyAt > 0 ? string.Format(WorklistText.BlockedNoMarketAltAt, buyName)
-                                 : WorklistText.BlockedNoBuyLocation)
-                    : "",
-                CharacterId   = alt?.CharacterId   ?? 0,
-                CharacterName = alt?.CharacterName ?? "",
-                LocationId    = buyAt,
-                LocationName  = buyName,
-                TypeId        = typeId,
-                TypeName      = typeName,
-                Priority      = WorklistPriority.ServesOther,
-            };
+            return BuyTask(typeId, ctx.TypeNames.GetValueOrDefault(typeId, string.Format(WorklistText.TypeWithId, typeId)), quantity, need,
+                           (have - taken) + ordered + building + r.Held + refinedCover,
+                           OnHandText(WantedBy(need), need.Units, have, taken)
+                           + (ordered  > 0 ? CommonText.ClauseSeparator + string.Format(WorklistText.OnOrder, ordered) : "")
+                           + (building > 0 ? CommonText.ClauseSeparator + string.Format(WorklistText.InProduction, building) : "")
+                           + r.HeldNote + refinedNote,
+                           buyAt, buyName, alt);
         }
     }
+
+    /// <summary>The colonies as a consumer. No type: they are many, and not builds with runs.</summary>
+    private static IndustryDemandService.RawConsumer ForColonies(long units) => new(0, WorklistText.WantedByColonies, 0, units);
+
+    /// <summary>
+    /// Input for colonies due a visit, where nothing is set up to build with: no park, or nobody
+    /// assigned to industry. Nothing else wants it then, and nothing limits where it may lie.
+    /// </summary>
+    private async Task<List<WorklistItem>> ColonyInputTasksAsync(
+        AppDbContext db, List<EveConsole.Services.Pi.PiInputSupply> needs, CancellationToken ct)
+    {
+        needs = needs.Where(n => n.Missing > 0).ToList();
+        if (needs.Count == 0) return [];
+
+        var typeIds = needs.Select(n => n.TypeId).ToList();
+        var names   = await db.SdeTypes.AsNoTracking().Where(t => typeIds.Contains(t.TypeId)).ToDictionaryAsync(t => t.TypeId, t => t.Name, ct);
+        var onOrder = await OnOrderAsync(db, typeIds, ct);
+        var buyAt   = settings.IndustryBuyLocationId;
+        var buyName = SdeNames.Location(buyAt, settings.IndustryBuyLocationName);
+        var alt     = buyAt > 0 ? (await marketAlts.GetByLocationAsync(ct)).GetValueOrDefault(buyAt) : null;
+
+        var items = new List<WorklistItem>();
+        foreach (var n in needs)
+        {
+            var ordered = onOrder.GetValueOrDefault(n.TypeId);
+            if (n.Missing <= ordered) continue;
+            var need = new IndustryDemandService.RawNeed { Units = n.Wanted - n.OnColonies };
+            need.Consumers.Add(ForColonies(need.Units));
+            items.Add(BuyTask(n.TypeId, names.GetValueOrDefault(n.TypeId, string.Format(WorklistText.TypeWithId, n.TypeId)),
+                              n.Missing - ordered, need, n.InAssets + ordered,
+                              string.Format(WorklistText.PurchaseNeedOnHand, WantedBy(need), need.Units, n.InAssets)
+                              + (ordered > 0 ? CommonText.ClauseSeparator + string.Format(WorklistText.OnOrder, ordered) : ""),
+                              buyAt, buyName, alt));
+        }
+        return items;
+    }
+
+    /// <summary>A purchase of one material, at the materials buying station.</summary>
+    private WorklistItem BuyTask(int typeId, string typeName, long quantity, IndustryDemandService.RawNeed need, long supply,
+                                 string detail, long buyAt, string buyName, WorklistMarketAlt? alt) => new()
+    {
+        Key            = $"industry_buy:{typeId}",
+        Source         = Id,
+        // The amount belongs in the title — "buy this" without a number is not yet an
+        // instruction — but the name leads, because the column sorts on this string and
+        // a leading count sorts by digit, scattering an item's rows across the list.
+        Kind           = WorklistKind.Buy,
+        // Named as the screen shows it; TypeName below stays English.
+        Title          = $"{SdeNames.Type(typeId, typeName)} × {quantity:N0}",
+        Quantity       = quantity,
+        // Prints merge too. A job needing copies and a stocking rule wanting some on the
+        // shelf are one trip to the contract window, exactly as two demands for the same
+        // mineral are one order — the contract-versus-market distinction only matters
+        // against a market row for the same type, and a blueprint never has one.
+        MergeKey       = WorklistItem.BuyMergeKey(buyAt, typeId),
+        // Both halves of the subtraction, so a merge with an inventory rule wanting the
+        // same material nets the shared stock once rather than once per demand. What the
+        // started jobs already took is not supply, so it is left out of the credit.
+        GrossDemand    = need.Units,
+        SupplyCredited = supply,
+        Detail         = detail + " — " + string.Format(WorklistText.ShortByTail, quantity),
+        Readiness      = alt is null ? WorklistReadiness.Blocked : WorklistReadiness.Ready,
+        BlockedBy      = alt is null
+            ? (buyAt > 0 ? string.Format(WorklistText.BlockedNoMarketAltAt, buyName)
+                         : WorklistText.BlockedNoBuyLocation)
+            : "",
+        CharacterId    = alt?.CharacterId   ?? 0,
+        CharacterName  = alt?.CharacterName ?? "",
+        LocationId     = buyAt,
+        LocationName   = buyName,
+        TypeId         = typeId,
+        TypeName       = typeName,
+        Priority       = WorklistPriority.ServesOther,
+    };
 
     /// <summary>One material's shortfall and the supply already netted from it.</summary>
     private sealed record ShortRow(
@@ -595,14 +651,14 @@ public class MaterialPurchaseGenerator(
         // Named as the screen shows them: this is only ever the opening of a row's detail.
         var users = need.Consumers
             .GroupBy(c => c.TypeId)
-            .Select(g => (Name: ItemRef.Of(g.Key, g.First().Name),
-                          Runs: g.Sum(c => c.Runs), Units: g.Sum(c => c.Units)))
+            .Select(g => (Name: g.Key == 0 ? g.First().Name : string.Format(WorklistText.NameRuns, ItemRef.Of(g.Key, g.First().Name), g.Sum(c => c.Runs)),
+                          Units: g.Sum(c => c.Units)))
             .OrderByDescending(u => u.Units)
             .ToList();
         if (users.Count == 0) return WorklistText.WantedByPlannedBuilds;
 
         var named = users.Take(2)
-            .Select(u => string.Format(WorklistText.NameRuns, u.Name, u.Runs))
+            .Select(u => u.Name)
             .ToList();
         var more = users.Count - named.Count;
 

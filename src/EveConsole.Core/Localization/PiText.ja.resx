@@ -571,4 +571,178 @@
   <data name="SummaryWaiting" xml:space="preserve">
     <value>搬出待ちの輸出品 {0} m³（{1} ISK 相当）</value>
   </data>
+  <data name="TabVisits" xml:space="preserve">
+    <value>訪問</value>
+  </data>
+  <data name="VisitsLogInBy" xml:space="preserve">
+    <value>{0}（{1}）までにログイン：{2}</value>
+  </data>
+  <data name="VisitsNeedNow" xml:space="preserve">
+    <value>今すぐ対応が必要です：{0}</value>
+  </data>
+  <data name="VisitsNothingComing" xml:space="preserve">
+    <value>今後30日間に予定はありません。</value>
+  </data>
+  <data name="VisitsWhatWhere" xml:space="preserve">
+    <value>{0} — {1}、{2}</value>
+  </data>
+  <data name="VisitsComing" xml:space="preserve">
+    <value>今後の予定</value>
+  </data>
+  <data name="ComingExtractor" xml:space="preserve">
+    <value>エクストラクター停止：{0}</value>
+  </data>
+  <data name="ComingStorage" xml:space="preserve">
+    <value>{0}が満杯</value>
+  </data>
+  <data name="ComingInput" xml:space="preserve">
+    <value>{0}が枯渇</value>
+  </data>
+  <data name="TimeExact" xml:space="preserve">
+    <value>正確</value>
+  </data>
+  <data name="TimeEstimate" xml:space="preserve">
+    <value>推定</value>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>日時</value>
+  </data>
+  <data name="ColTimeLeft" xml:space="preserve">
+    <value>残り時間</value>
+  </data>
+  <data name="ColWhat" xml:space="preserve">
+    <value>内容</value>
+  </data>
+  <data name="ColAccuracy" xml:space="preserve">
+    <value>精度</value>
+  </data>
+  <data name="VisitsPlan" xml:space="preserve">
+    <value>ログインを計画</value>
+  </data>
+  <data name="VisitsLogin" xml:space="preserve">
+    <value>ログイン日時</value>
+  </data>
+  <data name="VisitsDays" xml:space="preserve">
+    <value>カバーする日数</value>
+  </data>
+  <data name="TipVisitsDays" xml:space="preserve">
+    <value>このログイン後にコロニーを稼働させる期間です。それより早く止まるエクストラクターは再開し、投入資源はこの期間分を運びます。</value>
+  </data>
+  <data name="VisitsNow" xml:space="preserve">
+    <value>現在</value>
+  </data>
+  <data name="VisitsUseLogInBy" xml:space="preserve">
+    <value>期限の時刻</value>
+  </data>
+  <data name="TipVisitsUseLogInBy" xml:space="preserve">
+    <value>いずれかのコロニーで最初に対応が必要になる時刻</value>
+  </data>
+  <data name="VisitsAllCharacters" xml:space="preserve">
+    <value>すべてのキャラクター</value>
+  </data>
+  <data name="VisitsPlanForOther" xml:space="preserve">
+    <value>{1}（{2}）にログイン、{0}日分をカバー</value>
+  </data>
+  <data name="VisitsNothingToDo" xml:space="preserve">
+    <value>その時点ですることはありません。</value>
+  </data>
+  <data name="ColRestart" xml:space="preserve">
+    <value>再開</value>
+  </data>
+  <data name="VisitsRestart" xml:space="preserve">
+    <value>エクストラクター</value>
+  </data>
+  <data name="ColTakeOff" xml:space="preserve">
+    <value>運び出す（推定）</value>
+  </data>
+  <data name="ColBring" xml:space="preserve">
+    <value>運び込む（推定）</value>
+  </data>
+  <data name="ColLasts" xml:space="preserve">
+    <value>持続</value>
+  </data>
+  <data name="VisitsLastsOther" xml:space="preserve">
+    <value>{0}日</value>
+  </data>
+  <data name="VisitsLastsOnly" xml:space="preserve">
+    <value>{1}日中{0}日分：これ以上入りません</value>
+  </data>
+  <data name="VisitsNoRoom" xml:space="preserve">
+    <value>惑星に空きなし</value>
+  </data>
+  <data name="VisitsBring" xml:space="preserve">
+    <value>運び込むもの</value>
+  </data>
+  <data name="VisitsFetch" xml:space="preserve">
+    <value>運び出すもの</value>
+  </data>
+  <data name="VisitsTotal" xml:space="preserve">
+    <value>{0} m³、{1} ISK</value>
+  </data>
+  <data name="ColUnits" xml:space="preserve">
+    <value>個数</value>
+  </data>
+  <data name="ColVolumeM3" xml:space="preserve">
+    <value>m³</value>
+  </data>
+  <data name="ColIsk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="ColInAssets" xml:space="preserve">
+    <value>所有資産</value>
+  </data>
+  <data name="ColOnColonies" xml:space="preserve">
+    <value>自分のコロニー</value>
+  </data>
+  <data name="ColMissing" xml:space="preserve">
+    <value>不足</value>
+  </data>
+  <data name="TipHave" xml:space="preserve">
+    <value>全キャラクターの訪問に必要な合計に対して</value>
+  </data>
+  <data name="VisitsNoneInAssets" xml:space="preserve">
+    <value>所有していません</value>
+  </data>
+  <data name="VisitsStockAt" xml:space="preserve">
+    <value>{1}：{0:N0}</value>
+  </data>
+  <data name="VisitsCopy" xml:space="preserve">
+    <value>リストをコピー</value>
+  </data>
+  <data name="TipVisitsCopy" xml:space="preserve">
+    <value>1行に1アイテムと数量</value>
+  </data>
+  <data name="VisitsCopied" xml:space="preserve">
+    <value>リストをコピーしました</value>
+  </data>
+  <data name="SectionStorageAhead" xml:space="preserve">
+    <value>保管量の推移（推定）</value>
+  </data>
+  <data name="StorageFillsAt" xml:space="preserve">
+    <value>{0}は{1}（{2}）に満杯になります。</value>
+  </data>
+  <data name="StorageFullSince" xml:space="preserve">
+    <value>{0}は{1}から満杯です。</value>
+  </data>
+  <data name="StorageLostUntil" xml:space="preserve">
+    <value>{0}までに{1} ISK相当の品が失われます。</value>
+  </data>
+  <data name="StorageNeverFills" xml:space="preserve">
+    <value>30日以内に満杯になるものはありません。</value>
+  </data>
+  <data name="CapacityCpu" xml:space="preserve">
+    <value>CPU：{1:N0} tf中{0:N0} tf使用（{3}%）、空き{2:N0} tf</value>
+  </data>
+  <data name="CapacityPower" xml:space="preserve">
+    <value>パワーグリッド：{1:N0} MW中{0:N0} MW使用（{3}%）、空き{2:N0} MW</value>
+  </data>
+  <data name="CapacityCpuFirst" xml:space="preserve">
+    <value>先に不足するのはCPUです。</value>
+  </data>
+  <data name="CapacityPowerFirst" xml:space="preserve">
+    <value>先に不足するのはパワーグリッドです。</value>
+  </data>
+  <data name="CapacityEstimate" xml:space="preserve">
+    <value>推定値です：アップグレードしたリンクの消費量は公開されていません。</value>
+  </data>
 </root>

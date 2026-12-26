@@ -3472,65 +3472,109 @@
     <value>Planetary Industry</value>
     <comment>Tooltip on the task-kind icon: a Planetary Industry task.</comment>
   </data>
-  <data name="PiRestartTitle" xml:space="preserve">
-    <value>Restart extractors on {0}</value>
-    <comment>Worklist task. {0} is the planet.</comment>
-  </data>
-  <data name="PiRestartStoppedDetail" xml:space="preserve">
-    <value>Stopped {0} ago, at {1} (exact).</value>
-    <comment>Worklist task detail. {0} is a length of time, {1} a date and time.</comment>
-  </data>
-  <data name="PiRestartStoppingDetail" xml:space="preserve">
-    <value>Stops in {0}, at {1} (exact).</value>
-    <comment>Worklist task detail. {0} is a length of time, {1} a date and time.</comment>
-  </data>
   <data name="PiRestartWaiting" xml:space="preserve">
     <value>Still running for {0}</value>
     <comment>Worklist, what a task is waiting for: the extractors are still running. {0} is a length of time.</comment>
   </data>
-  <data name="PiHaulOutTitle" xml:space="preserve">
-    <value>Take output off {0}</value>
-    <comment>Worklist task: haul a colony's output away. {0} is the planet.</comment>
+  <data name="PiVisitTitleOne" xml:space="preserve">
+    <value>Visit {1}: {2}</value>
+    <comment>Worklist task: one stop of a character in a system with Planetary Industry colonies. {1} is the planet, {2} the most urgent reason. {0} is always 1 and not shown.</comment>
   </data>
-  <data name="PiHaulOutSystemOne" xml:space="preserve">
-    <value>Take output off {0} planet in {1}</value>
-    <comment>Worklist task: one stop for several colonies of one character. {0} is the number of planets, {1} the solar system.</comment>
+  <data name="PiVisitTitleOther" xml:space="preserve">
+    <value>Visit {0} planets in {1}: {2}</value>
+    <comment>Worklist task: one stop of a character in a system with Planetary Industry colonies. {0} is how many planets, {1} the system, {2} the most urgent reason.</comment>
   </data>
-  <data name="PiHaulOutSystemOther" xml:space="preserve">
-    <value>Take output off {0} planets in {1}</value>
-    <comment>Worklist task: one stop for several colonies of one character. {0} is the number of planets, {1} the solar system.</comment>
+  <data name="PiReasonExtractorsStopped" xml:space="preserve">
+    <value>extractors stopped</value>
+    <comment>Worklist, why a planet is to be visited; ends the task title after a colon. Lower case where the language does.</comment>
   </data>
-  <data name="PiHaulOutFull" xml:space="preserve">
-    <value>{0}: storage full, output being lost (estimated)</value>
-    <comment>Worklist task detail, one per planet. {0} is the planet.</comment>
+  <data name="PiReasonExtractorsStopping" xml:space="preserve">
+    <value>extractors stopping soon</value>
+    <comment>Worklist, why a planet is to be visited; ends the task title after a colon. Lower case where the language does.</comment>
   </data>
-  <data name="PiHaulOutFilling" xml:space="preserve">
-    <value>{0}: storage full in {1} (estimated)</value>
-    <comment>Worklist task detail, one per planet. {0} is the planet, {1} a length of time.</comment>
+  <data name="PiReasonInputsOut" xml:space="preserve">
+    <value>factories out of input</value>
+    <comment>Worklist, why a planet is to be visited; ends the task title after a colon. Lower case where the language does.</comment>
   </data>
-  <data name="PiHaulOutCollect" xml:space="preserve">
-    <value>{0}: half full of output or more (estimated)</value>
-    <comment>Worklist task detail, one per planet. {0} is the planet.</comment>
+  <data name="PiReasonInputsLow" xml:space="preserve">
+    <value>input running low</value>
+    <comment>Worklist, why a planet is to be visited; ends the task title after a colon. Lower case where the language does.</comment>
   </data>
-  <data name="PiHaulInTitle" xml:space="preserve">
-    <value>Bring input to {0}</value>
-    <comment>Worklist task: haul a factory planet's input to it. {0} is the planet.</comment>
+  <data name="PiReasonStorageFull" xml:space="preserve">
+    <value>storage full</value>
+    <comment>Worklist, why a planet is to be visited; ends the task title after a colon. Lower case where the language does.</comment>
   </data>
-  <data name="PiHaulInOutDetailOne" xml:space="preserve">
-    <value>Input ran out {1} ago (estimated): the factories are idle. Brings {0} day of running.</value>
-    <comment>Worklist task detail. {0} is the number of days of input the haul brings (a setting), {1} a length of time.</comment>
+  <data name="PiReasonStorageFilling" xml:space="preserve">
+    <value>storage filling up</value>
+    <comment>Worklist, why a planet is to be visited; ends the task title after a colon. Lower case where the language does.</comment>
   </data>
-  <data name="PiHaulInOutDetailOther" xml:space="preserve">
-    <value>Input ran out {1} ago (estimated): the factories are idle. Brings {0} days of running.</value>
-    <comment>Worklist task detail. {0} is the number of days of input the haul brings (a setting), {1} a length of time.</comment>
+  <data name="PiVisitRestartStopped" xml:space="preserve">
+    <value>Restart the extractors: they stopped {0} ago, at {1} (exact).</value>
+    <comment>Worklist, what to do on one planet of a visit. A whole sentence. {0} a length of time, {1} a date and time.</comment>
   </data>
-  <data name="PiHaulInLowDetailOne" xml:space="preserve">
-    <value>Input runs out in {1} (estimated). Brings {0} day of running.</value>
-    <comment>Worklist task detail. {0} is the number of days of input the haul brings (a setting), {1} a length of time.</comment>
+  <data name="PiVisitRestartStopping" xml:space="preserve">
+    <value>Restart the extractors: they stop in {0}, at {1} (exact).</value>
+    <comment>Worklist, what to do on one planet of a visit. A whole sentence. {0} a length of time, {1} a date and time.</comment>
   </data>
-  <data name="PiHaulInLowDetailOther" xml:space="preserve">
-    <value>Input runs out in {1} (estimated). Brings {0} days of running.</value>
-    <comment>Worklist task detail. {0} is the number of days of input the haul brings (a setting), {1} a length of time.</comment>
+  <data name="PiVisitTakeOffFull" xml:space="preserve">
+    <value>Take off the output: storage is full and output is being lost (estimated).</value>
+    <comment>Worklist, what to do on one planet of a visit. A whole sentence. </comment>
+  </data>
+  <data name="PiVisitTakeOffFilling" xml:space="preserve">
+    <value>Take off the output: storage is full in {0} (estimated).</value>
+    <comment>Worklist, what to do on one planet of a visit. A whole sentence. {0} a length of time.</comment>
+  </data>
+  <data name="PiVisitTakeOffCollect" xml:space="preserve">
+    <value>Take off the output while you are there (estimated).</value>
+    <comment>Worklist, what to do on one planet of a visit. A whole sentence. Nothing is urgent about it.</comment>
+  </data>
+  <data name="PiVisitBringOut" xml:space="preserve">
+    <value>Bring input: it ran out {0} ago (estimated).</value>
+    <comment>Worklist, what to do on one planet of a visit. A whole sentence. {0} a length of time.</comment>
+  </data>
+  <data name="PiVisitBringLow" xml:space="preserve">
+    <value>Bring input: it runs out in {0} (estimated).</value>
+    <comment>Worklist, what to do on one planet of a visit. A whole sentence. {0} a length of time.</comment>
+  </data>
+  <data name="PiVisitNoRoom" xml:space="preserve">
+    <value>There is no room for any on the planet.</value>
+    <comment>Worklist, what to do on one planet of a visit. A whole sentence. After "Bring input": storage on the planet is full.</comment>
+  </data>
+  <data name="PiVisitBringLimited" xml:space="preserve">
+    <value>What fits lasts {0} days, not {1}.</value>
+    <comment>Worklist, what to do on one planet of a visit. A whole sentence. After "Bring input". {0} days that fit, {1} days asked for in the settings.</comment>
+  </data>
+  <data name="PiVisitBringLastsOne" xml:space="preserve">
+    <value>It lasts {0} day.</value>
+    <comment>Worklist, what to do on one planet of a visit. A whole sentence. After "Bring input". {0} is how many days it lasts.</comment>
+  </data>
+  <data name="PiVisitBringLastsOther" xml:space="preserve">
+    <value>It lasts {0} days.</value>
+    <comment>Worklist, what to do on one planet of a visit. A whole sentence. After "Bring input". {0} is how many days it lasts.</comment>
+  </data>
+  <data name="PiVisitHave" xml:space="preserve">
+    <value>{0:N0} at {1}</value>
+    <comment>Worklist, beside an input to bring: how much of it the player has. {0} is a number of units, {1} a station or structure.</comment>
+  </data>
+  <data name="PiVisitHaveMore" xml:space="preserve">
+    <value>{0:N0} at {1}, {2:N0} elsewhere</value>
+    <comment>Worklist, beside an input to bring: how much of it the player has. {0} is a number of units, {1} a station or structure, {2} the units in all other places together.</comment>
+  </data>
+  <data name="PiVisitOnColonies" xml:space="preserve">
+    <value>{0:N0} waiting on your colonies</value>
+    <comment>Worklist, beside an input to bring: how much of it the player has. {0} is a number of units waiting on the player's own planets.</comment>
+  </data>
+  <data name="PiVisitNoneOwned" xml:space="preserve">
+    <value>none owned</value>
+    <comment>Worklist, beside an input to bring: the player has none of it.</comment>
+  </data>
+  <data name="WantedByColonies" xml:space="preserve">
+    <value>colonies due a visit</value>
+    <comment>Worklist purchase: who the material is for, put into "For {0}". Planets whose factories are due new input.</comment>
+  </data>
+  <data name="PartlySnoozed" xml:space="preserve">
+    <value>Part of this was snoozed until {0}.</value>
+    <comment>Worklist, end of a task's detail: this task replaced several, and one of those had been snoozed. {0} is a date and time.</comment>
   </data>
   <data name="PiSetUpTitleOne" xml:space="preserve">
     <value>Set up a colony — {0} slot free</value>

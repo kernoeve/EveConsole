@@ -30,6 +30,13 @@ public enum PiProcessorTier { None, Basic, Advanced, HighTech }
 
 public sealed record PiPinType(int TypeId, PiPinKind Kind, double Capacity, PiProcessorTier ProcessorTier)
 {
+    /// <summary>What it takes of the command center's CPU (tf) and powergrid (MW), and what each
+    /// extractor head adds.</summary>
+    public double Cpu       { get; init; }
+    public double Power     { get; init; }
+    public double HeadCpu   { get; init; }
+    public double HeadPower { get; init; }
+
     /// <summary>Holds goods a hauler can take: storage, launchpad or command center.</summary>
     public bool IsStorage => Kind is PiPinKind.Storage or PiPinKind.Launchpad or PiPinKind.CommandCenter;
 }
@@ -188,6 +195,9 @@ public sealed class PiStaticData
     public double DecayFactor { get; init; } = DefaultDecayFactor;
     public double NoiseFactor { get; init; } = DefaultNoiseFactor;
 
+    /// <summary>What a link takes.</summary>
+    public PiLinkLoad Link { get; init; } = PiLinkLoad.Default;
+
     public PiPinKind KindOf(int pinTypeId) =>
         PinTypes.TryGetValue(pinTypeId, out var t) ? t.Kind : PiPinKind.Unknown;
 
@@ -213,6 +223,12 @@ public static class PiStaticDataLoader
     private const int PlanetRestrictionAttr = 1632;  // the planet type it may stand on
     private const int DecayFactorAttr       = 1683;  // ecuDecayFactor
     private const int NoiseFactorAttr       = 1687;  // ecuNoiseFactor
+
+    private const int CpuAttr = 49, PowerAttr = 15, HeadCpuAttr = 1690, HeadPowerAttr = 1691;
+    private const int LinkType = 2280;
+    private const int LinkCpuPerKmAttr = 1634, LinkPowerPerKmAttr = 1633, LinkCpuLevelAttr = 1635, LinkPowerLevelAttr = 1636;
+    private static readonly int[] LoadAttrs =
+        [CpuAttr, PowerAttr, HeadCpuAttr, HeadPowerAttr, LinkCpuPerKmAttr, LinkPowerPerKmAttr, LinkCpuLevelAttr, LinkPowerLevelAttr];
 
     public static async Task<PiStaticData> LoadAsync(AppDbContext db, CancellationToken ct = default)
     {
@@ -262,9 +278,25 @@ public static class PiStaticDataLoader
                 if (tier > tierByPin.GetValueOrDefault(pin)) tierByPin[pin] = tier;
         }
 
+        var loadTypes = pinRows.Select(r => r.TypeId).Append(LinkType).ToList();
+        var loads = (await db.SdeTypeDogmaAttributes.AsNoTracking()
+                .Where(a => loadTypes.Contains(a.TypeId) && LoadAttrs.Contains(a.AttributeId))
+                .Select(a => new { a.TypeId, a.AttributeId, a.Value })
+                .ToListAsync(ct))
+            .GroupBy(a => (a.TypeId, a.AttributeId)).ToDictionary(g => g.Key, g => (double)g.First().Value);
+        double Load(int type, int attribute) => loads.GetValueOrDefault((type, attribute));
+        double LinkLoad(int attribute, double otherwise) => loads.GetValueOrDefault((LinkType, attribute), otherwise);
+        var usual = PiLinkLoad.Default;
+
         var pinTypesById = pinRows.ToDictionary(
             r => r.TypeId,
-            r => new PiPinType(r.TypeId, PiGroups.KindOf(r.GroupId), r.Capacity, tierByPin.GetValueOrDefault(r.TypeId)));
+            r => new PiPinType(r.TypeId, PiGroups.KindOf(r.GroupId), r.Capacity, tierByPin.GetValueOrDefault(r.TypeId))
+            {
+                Cpu       = Load(r.TypeId, CpuAttr),
+                Power     = Load(r.TypeId, PowerAttr),
+                HeadCpu   = Load(r.TypeId, HeadCpuAttr),
+                HeadPower = Load(r.TypeId, HeadPowerAttr),
+            });
 
         var resources = await db.SdePlanetTypeResources.AsNoTracking().ToListAsync(ct);
         // ⚠️ Derived on the spot when the table is empty — a database upgraded to this build has
@@ -292,6 +324,9 @@ public static class PiStaticDataLoader
                               StringComparer.OrdinalIgnoreCase),
             DecayFactor = decay is > 0 ? decay.Value : PiStaticData.DefaultDecayFactor,
             NoiseFactor = noise is > 0 ? noise.Value : PiStaticData.DefaultNoiseFactor,
+            Link        = new PiLinkLoad(LinkLoad(CpuAttr, usual.Cpu), LinkLoad(PowerAttr, usual.Power),
+                                         LinkLoad(LinkCpuPerKmAttr, usual.CpuPerKm), LinkLoad(LinkPowerPerKmAttr, usual.PowerPerKm),
+                                         LinkLoad(LinkCpuLevelAttr, usual.CpuLevelFactor), LinkLoad(LinkPowerLevelAttr, usual.PowerLevelFactor)),
         };
     }
 

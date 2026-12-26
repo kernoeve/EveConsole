@@ -38,6 +38,7 @@ try
     await BuildCostChecks.RunAsync(NewWorld);
     await WorklistChecks.RunAsync(NewWorld);
     await GeneratorChecks.RunAsync(NewWorld);
+    await ColonyChecks.RunAsync(NewWorld);
     await FulfilmentChecks.RunAsync(NewWorld);
     await ParkCompareChecks.RunAsync(NewWorld);
     await PostingPlacesChecks.RunAsync(NewWorld);

@@ -195,6 +195,23 @@ static class OnData
         db.SdeCelestials.Add(new SdeCelestial { ItemId = GateAlpha, SolarSystemId = FakeWorld.SysAlpha, TypeId = 16, Kind = 2, Name = "Stargate (Sys-Bravo)", X = 3e11, Y = 0, Z = 1e11 });
         db.SdeCelestials.Add(new SdeCelestial { ItemId = GateBravo, SolarSystemId = FakeWorld.SysBravo, TypeId = 16, Kind = 2, Name = "Stargate (Sys-Alpha)", X = -3e11, Y = 0, Z = 1e11 });
 
+        // A factory planet's structures and what it makes, for the colony the PI tool's use pass sets up:
+        // forty biocells an hour into five alloys.
+        SdeType Planetary(int id, int group, string name, double volume, double capacity = 0) =>
+            new() { TypeId = id, GroupId = group, Name = name, Volume = volume, Capacity = capacity, Published = true, PortionSize = 1 };
+        db.SdeTypes.AddRange(
+            Planetary(Use.PiPlant, EveConsole.Services.Pi.PiGroups.Processor, "Test Plant", 1),
+            Planetary(Use.PiPad, EveConsole.Services.Pi.PiGroups.Launchpad, "Test Launchpad", 1, 10_000),
+            Planetary(Use.PiInput, EveConsole.Services.Pi.PiGroups.TierOne, "Test Biocells", 0.19),
+            Planetary(Use.PiOutput, EveConsole.Services.Pi.PiGroups.TierTwo, "Test Alloy", 0.75));
+        db.SdePlanetSchematics.Add(new SdePlanetSchematic { SchematicId = Use.PiSchematic, Name = "Test Alloy", CycleTime = 3600 });
+        db.SdePlanetSchematicTypes.AddRange(
+            new SdePlanetSchematicType { SchematicId = Use.PiSchematic, TypeId = Use.PiInput, IsInput = true, Quantity = 40 },
+            new SdePlanetSchematicType { SchematicId = Use.PiSchematic, TypeId = Use.PiOutput, Quantity = 5 });
+        foreach (var (type, cpu, power) in new[] { (Use.PiPlant, 500, 700), (Use.PiPad, 3_600, 700) })
+            db.SdeTypeDogmaAttributes.AddRange(new SdeTypeDogmaAttribute { TypeId = type, AttributeId = 49, Value = cpu },
+                                               new SdeTypeDogmaAttribute { TypeId = type, AttributeId = 15, Value = power });
+
         db.SdeMarketGroups.AddRange(
             new SdeMarketGroup { MarketGroupId = MarketRoot, Name = "Test Market", Description = "Everything made up" },
             new SdeMarketGroup { MarketGroupId = MarketMaterials, ParentGroupId = MarketRoot, Name = "Test Materials", HasTypes = true },

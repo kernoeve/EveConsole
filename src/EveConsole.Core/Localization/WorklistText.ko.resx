@@ -2590,41 +2590,77 @@
   <data name="KindTipPi" xml:space="preserve">
     <value>행성 개발</value>
   </data>
-  <data name="PiRestartTitle" xml:space="preserve">
-    <value>{0}의 추출기 재시작</value>
-  </data>
-  <data name="PiRestartStoppedDetail" xml:space="preserve">
-    <value>{0} 전, {1}에 정지했습니다 (정확).</value>
-  </data>
-  <data name="PiRestartStoppingDetail" xml:space="preserve">
-    <value>{0} 후, {1}에 정지합니다 (정확).</value>
-  </data>
   <data name="PiRestartWaiting" xml:space="preserve">
     <value>아직 {0} 동안 가동 중</value>
   </data>
-  <data name="PiHaulOutTitle" xml:space="preserve">
-    <value>{0}에서 생산품 반출</value>
+  <data name="PiVisitTitleOther" xml:space="preserve">
+    <value>{1}의 행성 {0}곳 방문: {2}</value>
   </data>
-  <data name="PiHaulOutSystemOther" xml:space="preserve">
-    <value>{1}의 행성 {0}곳에서 생산품 반출</value>
+  <data name="PiReasonExtractorsStopped" xml:space="preserve">
+    <value>추출기 정지</value>
   </data>
-  <data name="PiHaulOutFull" xml:space="preserve">
-    <value>{0}: 저장고 가득 참, 생산품 손실 중 (추정)</value>
+  <data name="PiReasonExtractorsStopping" xml:space="preserve">
+    <value>추출기 곧 정지</value>
   </data>
-  <data name="PiHaulOutFilling" xml:space="preserve">
-    <value>{0}: {1} 후 저장고 가득 참 (추정)</value>
+  <data name="PiReasonInputsOut" xml:space="preserve">
+    <value>제조시설 투입 자원 소진</value>
   </data>
-  <data name="PiHaulOutCollect" xml:space="preserve">
-    <value>{0}: 생산품이 절반 이상 참 (추정)</value>
+  <data name="PiReasonInputsLow" xml:space="preserve">
+    <value>투입 자원 부족</value>
   </data>
-  <data name="PiHaulInTitle" xml:space="preserve">
-    <value>{0}에 투입 자원 반입</value>
+  <data name="PiReasonStorageFull" xml:space="preserve">
+    <value>저장고 가득 참</value>
   </data>
-  <data name="PiHaulInOutDetailOther" xml:space="preserve">
-    <value>{1} 전에 투입 자원이 떨어졌습니다 (추정): 제조시설이 멈춰 있습니다. {0}일 가동분을 가져옵니다.</value>
+  <data name="PiReasonStorageFilling" xml:space="preserve">
+    <value>저장고 곧 가득 참</value>
   </data>
-  <data name="PiHaulInLowDetailOther" xml:space="preserve">
-    <value>{1} 후에 투입 자원이 떨어집니다 (추정). {0}일 가동분을 가져옵니다.</value>
+  <data name="PiVisitRestartStopped" xml:space="preserve">
+    <value>추출기를 재시작하십시오: {0} 전, {1}에 정지했습니다 (정확).</value>
+  </data>
+  <data name="PiVisitRestartStopping" xml:space="preserve">
+    <value>추출기를 재시작하십시오: {0} 후, {1}에 정지합니다 (정확).</value>
+  </data>
+  <data name="PiVisitTakeOffFull" xml:space="preserve">
+    <value>생산품을 반출하십시오: 저장고가 가득 차 생산품이 버려지고 있습니다 (추정).</value>
+  </data>
+  <data name="PiVisitTakeOffFilling" xml:space="preserve">
+    <value>생산품을 반출하십시오: {0} 후 저장고가 가득 찹니다 (추정).</value>
+  </data>
+  <data name="PiVisitTakeOffCollect" xml:space="preserve">
+    <value>방문하는 김에 생산품을 반출하십시오 (추정).</value>
+  </data>
+  <data name="PiVisitBringOut" xml:space="preserve">
+    <value>투입 자원을 반입하십시오: {0} 전에 소진되었습니다 (추정).</value>
+  </data>
+  <data name="PiVisitBringLow" xml:space="preserve">
+    <value>투입 자원을 반입하십시오: {0} 후 소진됩니다 (추정).</value>
+  </data>
+  <data name="PiVisitNoRoom" xml:space="preserve">
+    <value>행성에 빈 공간이 없습니다.</value>
+  </data>
+  <data name="PiVisitBringLimited" xml:space="preserve">
+    <value>공간이 부족하여 {1}일분이 아닌 {0}일분만 들어갑니다.</value>
+  </data>
+  <data name="PiVisitBringLastsOther" xml:space="preserve">
+    <value>{0}일분입니다.</value>
+  </data>
+  <data name="PiVisitHave" xml:space="preserve">
+    <value>{1}에 {0:N0}</value>
+  </data>
+  <data name="PiVisitHaveMore" xml:space="preserve">
+    <value>{1}에 {0:N0}, 다른 곳에 {2:N0}</value>
+  </data>
+  <data name="PiVisitOnColonies" xml:space="preserve">
+    <value>보유 콜로니에 {0:N0} 대기 중</value>
+  </data>
+  <data name="PiVisitNoneOwned" xml:space="preserve">
+    <value>보유 없음</value>
+  </data>
+  <data name="WantedByColonies" xml:space="preserve">
+    <value>방문할 콜로니</value>
+  </data>
+  <data name="PartlySnoozed" xml:space="preserve">
+    <value>이 중 일부는 {0}까지 일시 숨김 상태였습니다.</value>
   </data>
   <data name="PiSetUpTitleOther" xml:space="preserve">
     <value>콜로니 설치 — 빈 슬롯 {0}개</value>

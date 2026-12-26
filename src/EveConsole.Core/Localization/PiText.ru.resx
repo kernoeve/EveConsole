@@ -652,4 +652,196 @@
   <data name="SummaryWaiting" xml:space="preserve">
     <value>{0} m³ экспорта ждёт вывоза, на {1} ISK</value>
   </data>
+  <data name="TabVisits" xml:space="preserve">
+    <value>Визиты</value>
+  </data>
+  <data name="VisitsLogInBy" xml:space="preserve">
+    <value>Зайдите до {0} ({1}): {2}</value>
+  </data>
+  <data name="VisitsNeedNow" xml:space="preserve">
+    <value>Колонии нуждаются в вас сейчас: {0}</value>
+  </data>
+  <data name="VisitsNothingComing" xml:space="preserve">
+    <value>В ближайшие 30 дней ничего не предстоит.</value>
+  </data>
+  <data name="VisitsWhatWhere" xml:space="preserve">
+    <value>{0} — {1}, {2}</value>
+  </data>
+  <data name="VisitsComing" xml:space="preserve">
+    <value>Что предстоит</value>
+  </data>
+  <data name="ComingExtractor" xml:space="preserve">
+    <value>Экстрактор остановится: {0}</value>
+  </data>
+  <data name="ComingStorage" xml:space="preserve">
+    <value>Заполнится: {0}</value>
+  </data>
+  <data name="ComingInput" xml:space="preserve">
+    <value>Кончится: {0}</value>
+  </data>
+  <data name="TimeExact" xml:space="preserve">
+    <value>точно</value>
+  </data>
+  <data name="TimeEstimate" xml:space="preserve">
+    <value>оценка</value>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>Когда</value>
+  </data>
+  <data name="ColTimeLeft" xml:space="preserve">
+    <value>Осталось</value>
+  </data>
+  <data name="ColWhat" xml:space="preserve">
+    <value>Что</value>
+  </data>
+  <data name="ColAccuracy" xml:space="preserve">
+    <value>Точность</value>
+  </data>
+  <data name="VisitsPlan" xml:space="preserve">
+    <value>Запланировать вход</value>
+  </data>
+  <data name="VisitsLogin" xml:space="preserve">
+    <value>Вход</value>
+  </data>
+  <data name="VisitsDays" xml:space="preserve">
+    <value>На сколько дней</value>
+  </data>
+  <data name="TipVisitsDays" xml:space="preserve">
+    <value>Сколько колонии должны проработать после этого входа. Экстракторы, которые остановятся раньше, перезапускаются, а материалы доставляются на этот срок.</value>
+  </data>
+  <data name="VisitsNow" xml:space="preserve">
+    <value>Сейчас</value>
+  </data>
+  <data name="VisitsUseLogInBy" xml:space="preserve">
+    <value>Крайний срок</value>
+  </data>
+  <data name="TipVisitsUseLogInBy" xml:space="preserve">
+    <value>Первый момент, когда вы понадобитесь какой-либо колонии</value>
+  </data>
+  <data name="VisitsAllCharacters" xml:space="preserve">
+    <value>Все персонажи</value>
+  </data>
+  <data name="VisitsPlanForOne" xml:space="preserve">
+    <value>Вход {1} ({2}), на {0} день</value>
+  </data>
+  <data name="VisitsPlanForOther" xml:space="preserve">
+    <value>Вход {1} ({2}), на {0} дня</value>
+  </data>
+  <data name="VisitsPlanForFew" xml:space="preserve">
+    <value>Вход {1} ({2}), на {0} дня</value>
+  </data>
+  <data name="VisitsPlanForMany" xml:space="preserve">
+    <value>Вход {1} ({2}), на {0} дней</value>
+  </data>
+  <data name="VisitsNothingToDo" xml:space="preserve">
+    <value>В это время делать нечего.</value>
+  </data>
+  <data name="ColRestart" xml:space="preserve">
+    <value>Перезапустить</value>
+  </data>
+  <data name="VisitsRestart" xml:space="preserve">
+    <value>Экстракторы</value>
+  </data>
+  <data name="ColTakeOff" xml:space="preserve">
+    <value>Вывезти (оценка)</value>
+  </data>
+  <data name="ColBring" xml:space="preserve">
+    <value>Привезти (оценка)</value>
+  </data>
+  <data name="ColLasts" xml:space="preserve">
+    <value>Хватит на</value>
+  </data>
+  <data name="VisitsLastsOne" xml:space="preserve">
+    <value>{0} день</value>
+  </data>
+  <data name="VisitsLastsOther" xml:space="preserve">
+    <value>{0} дня</value>
+  </data>
+  <data name="VisitsLastsFew" xml:space="preserve">
+    <value>{0} дня</value>
+  </data>
+  <data name="VisitsLastsMany" xml:space="preserve">
+    <value>{0} дней</value>
+  </data>
+  <data name="VisitsLastsOnly" xml:space="preserve">
+    <value>{0} из {1} дн.: больше не поместится</value>
+  </data>
+  <data name="VisitsNoRoom" xml:space="preserve">
+    <value>На планете нет места</value>
+  </data>
+  <data name="VisitsBring" xml:space="preserve">
+    <value>Привезти</value>
+  </data>
+  <data name="VisitsFetch" xml:space="preserve">
+    <value>Вывезти</value>
+  </data>
+  <data name="VisitsTotal" xml:space="preserve">
+    <value>{0} м³, {1} ISK</value>
+  </data>
+  <data name="ColUnits" xml:space="preserve">
+    <value>Кол-во</value>
+  </data>
+  <data name="ColVolumeM3" xml:space="preserve">
+    <value>м³</value>
+  </data>
+  <data name="ColIsk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="ColInAssets" xml:space="preserve">
+    <value>В ваших активах</value>
+  </data>
+  <data name="ColOnColonies" xml:space="preserve">
+    <value>На ваших колониях</value>
+  </data>
+  <data name="ColMissing" xml:space="preserve">
+    <value>Не хватает</value>
+  </data>
+  <data name="TipHave" xml:space="preserve">
+    <value>По отношению к потребностям всех персонажей вместе</value>
+  </data>
+  <data name="VisitsNoneInAssets" xml:space="preserve">
+    <value>У вас этого нет</value>
+  </data>
+  <data name="VisitsStockAt" xml:space="preserve">
+    <value>{0:N0} — {1}</value>
+  </data>
+  <data name="VisitsCopy" xml:space="preserve">
+    <value>Копировать список</value>
+  </data>
+  <data name="TipVisitsCopy" xml:space="preserve">
+    <value>По одному предмету с количеством в строке</value>
+  </data>
+  <data name="VisitsCopied" xml:space="preserve">
+    <value>Список скопирован</value>
+  </data>
+  <data name="SectionStorageAhead" xml:space="preserve">
+    <value>Заполнение хранилищ со временем (оценка)</value>
+  </data>
+  <data name="StorageFillsAt" xml:space="preserve">
+    <value>{0} — заполнится {1}, в {2}.</value>
+  </data>
+  <data name="StorageFullSince" xml:space="preserve">
+    <value>{0} — заполнено с {1}.</value>
+  </data>
+  <data name="StorageLostUntil" xml:space="preserve">
+    <value>К {0} будет потеряно товаров на {1} ISK.</value>
+  </data>
+  <data name="StorageNeverFills" xml:space="preserve">
+    <value>В течение 30 дней ничего не заполнится.</value>
+  </data>
+  <data name="CapacityCpu" xml:space="preserve">
+    <value>ЦПУ: занято {0:N0} из {1:N0} тФ ({3} %), свободно {2:N0} тФ</value>
+  </data>
+  <data name="CapacityPower" xml:space="preserve">
+    <value>Энергосеть: занято {0:N0} из {1:N0} МВт ({3} %), свободно {2:N0} МВт</value>
+  </data>
+  <data name="CapacityCpuFirst" xml:space="preserve">
+    <value>Первым кончится ЦПУ.</value>
+  </data>
+  <data name="CapacityPowerFirst" xml:space="preserve">
+    <value>Первой кончится энергосеть.</value>
+  </data>
+  <data name="CapacityEstimate" xml:space="preserve">
+    <value>Это оценка: потребление улучшенных соединений не опубликовано.</value>
+  </data>
 </root>

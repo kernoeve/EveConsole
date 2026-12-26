@@ -796,4 +796,244 @@
     <value>{0} m³ of exports waiting, worth {1} ISK</value>
     <comment>PI tool summary line, last part. {0} is cubic metres, {1} an ISK amount.</comment>
   </data>
+  <data name="TabVisits" xml:space="preserve">
+    <value>Visits</value>
+    <comment>PI tool tab: when to log in to look after the colonies, and what to do there.</comment>
+  </data>
+  <data name="VisitsLogInBy" xml:space="preserve">
+    <value>Log in by {0} ({1}): {2}</value>
+    <comment>PI tool, Visits tab, at the top. {0} a date and time, {1} how far ahead ("in 5h 20m"), {2} what happens then and where.</comment>
+  </data>
+  <data name="VisitsNeedNow" xml:space="preserve">
+    <value>Your colonies need you now: {0}</value>
+    <comment>PI tool, Visits tab, at the top: something has already happened. {0} what and where.</comment>
+  </data>
+  <data name="VisitsNothingComing" xml:space="preserve">
+    <value>Nothing is coming up in the next 30 days.</value>
+    <comment>PI tool, Visits tab, at the top.</comment>
+  </data>
+  <data name="VisitsWhatWhere" xml:space="preserve">
+    <value>{0} — {1}, {2}</value>
+    <comment>PI tool, Visits tab. {0} what happens, {1} the planet, {2} the character.</comment>
+  </data>
+  <data name="VisitsComing" xml:space="preserve">
+    <value>What is coming</value>
+    <comment>PI tool, Visits tab, heading over the list of what will happen on all colonies, in time order.</comment>
+  </data>
+  <data name="ComingExtractor" xml:space="preserve">
+    <value>Extractor stops: {0}</value>
+    <comment>PI tool, Visits tab. {0} the raw material it brings up.</comment>
+  </data>
+  <data name="ComingStorage" xml:space="preserve">
+    <value>{0} is full</value>
+    <comment>PI tool, Visits tab. {0} the storage facility or launchpad.</comment>
+  </data>
+  <data name="ComingInput" xml:space="preserve">
+    <value>{0} runs out</value>
+    <comment>PI tool, Visits tab. {0} the item factories need.</comment>
+  </data>
+  <data name="TimeExact" xml:space="preserve">
+    <value>exact</value>
+    <comment>PI tool, Visits tab: the time is known exactly.</comment>
+  </data>
+  <data name="TimeEstimate" xml:space="preserve">
+    <value>estimate</value>
+    <comment>PI tool, Visits tab: the time is worked out, not known.</comment>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>When</value>
+    <comment>PI tool, Visits tab, column: date and time.</comment>
+  </data>
+  <data name="ColTimeLeft" xml:space="preserve">
+    <value>Time left</value>
+    <comment>PI tool, Visits tab, column: how far ahead or how long ago.</comment>
+  </data>
+  <data name="ColWhat" xml:space="preserve">
+    <value>What</value>
+    <comment>PI tool, Visits tab, column: what happens.</comment>
+  </data>
+  <data name="ColAccuracy" xml:space="preserve">
+    <value>Accuracy</value>
+    <comment>PI tool, Visits tab, column: "exact" or "estimate".</comment>
+  </data>
+  <data name="VisitsPlan" xml:space="preserve">
+    <value>Plan a login</value>
+    <comment>PI tool, Visits tab, heading over the date, time and days to choose.</comment>
+  </data>
+  <data name="VisitsLogin" xml:space="preserve">
+    <value>Log in at</value>
+    <comment>PI tool, Visits tab, label of a date and a time.</comment>
+  </data>
+  <data name="VisitsDays" xml:space="preserve">
+    <value>Days to cover</value>
+    <comment>PI tool, Visits tab, label of a number of days.</comment>
+  </data>
+  <data name="TipVisitsDays" xml:space="preserve">
+    <value>How long the colonies are to run after this login. Extractors that stop sooner are restarted, and input is brought for this long.</value>
+    <comment>PI tool, Visits tab, tooltip.</comment>
+  </data>
+  <data name="VisitsNow" xml:space="preserve">
+    <value>Now</value>
+    <comment>PI tool, Visits tab, button: set the login time to now.</comment>
+  </data>
+  <data name="VisitsUseLogInBy" xml:space="preserve">
+    <value>Log in by time</value>
+    <comment>PI tool, Visits tab, button: set the login time to the "log in by" time.</comment>
+  </data>
+  <data name="TipVisitsUseLogInBy" xml:space="preserve">
+    <value>The first time any colony needs you</value>
+    <comment>PI tool, Visits tab, tooltip.</comment>
+  </data>
+  <data name="VisitsAllCharacters" xml:space="preserve">
+    <value>All characters</value>
+    <comment>PI tool, Visits tab, first choice of a list of characters.</comment>
+  </data>
+  <data name="VisitsPlanForOne" xml:space="preserve">
+    <value>Login on {1} ({2}), to cover {0} day</value>
+    <comment>PI tool, Visits tab, heading over what to do. {0} the days to cover, {1} a date and time, {2} how far ahead ("in 5h 20m").</comment>
+  </data>
+  <data name="VisitsPlanForOther" xml:space="preserve">
+    <value>Login on {1} ({2}), to cover {0} days</value>
+    <comment>PI tool, Visits tab, heading over what to do. {0} the days to cover, {1} a date and time, {2} how far ahead ("in 5h 20m").</comment>
+  </data>
+  <data name="VisitsNothingToDo" xml:space="preserve">
+    <value>Nothing to do then.</value>
+    <comment>PI tool, Visits tab: no colony has anything to do at the chosen time.</comment>
+  </data>
+  <data name="ColRestart" xml:space="preserve">
+    <value>Restart</value>
+    <comment>PI tool, Visits tab, column.</comment>
+  </data>
+  <data name="VisitsRestart" xml:space="preserve">
+    <value>Extractors</value>
+    <comment>PI tool, Visits tab, under "Restart".</comment>
+  </data>
+  <data name="ColTakeOff" xml:space="preserve">
+    <value>Take off (estimated)</value>
+    <comment>PI tool, Visits tab, column: output to take off the planet. An estimate.</comment>
+  </data>
+  <data name="ColBring" xml:space="preserve">
+    <value>Bring (estimated)</value>
+    <comment>PI tool, Visits tab, column: input to bring to the planet. An estimate.</comment>
+  </data>
+  <data name="ColLasts" xml:space="preserve">
+    <value>Lasts</value>
+    <comment>PI tool, Visits tab, column: how long the input lasts.</comment>
+  </data>
+  <data name="VisitsLastsOne" xml:space="preserve">
+    <value>{0} day</value>
+    <comment>PI tool, Visits tab, under "Lasts".</comment>
+  </data>
+  <data name="VisitsLastsOther" xml:space="preserve">
+    <value>{0} days</value>
+    <comment>PI tool, Visits tab, under "Lasts".</comment>
+  </data>
+  <data name="VisitsLastsOnly" xml:space="preserve">
+    <value>{0} of {1} days: no more fits</value>
+    <comment>PI tool, Visits tab, under "Lasts": less than asked for, because the planet has no room for more. {0} and {1} are days.</comment>
+  </data>
+  <data name="VisitsNoRoom" xml:space="preserve">
+    <value>No room on the planet</value>
+    <comment>PI tool, Visits tab, under "Lasts": input is needed and none fits.</comment>
+  </data>
+  <data name="VisitsBring" xml:space="preserve">
+    <value>To bring</value>
+    <comment>PI tool, Visits tab, heading over the total of what to bring.</comment>
+  </data>
+  <data name="VisitsFetch" xml:space="preserve">
+    <value>To take off</value>
+    <comment>PI tool, Visits tab, heading over the total of what to take off.</comment>
+  </data>
+  <data name="VisitsTotal" xml:space="preserve">
+    <value>{0} m³, {1} ISK</value>
+    <comment>PI tool, Visits tab, beside a heading. {0} cubic metres, {1} an ISK amount.</comment>
+  </data>
+  <data name="ColUnits" xml:space="preserve">
+    <value>Units</value>
+    <comment>PI tool, Visits tab, column.</comment>
+  </data>
+  <data name="ColVolumeM3" xml:space="preserve">
+    <value>m³</value>
+    <comment>PI tool, Visits tab, column: volume in cubic metres.</comment>
+  </data>
+  <data name="ColIsk" xml:space="preserve">
+    <value>ISK</value>
+    <comment>PI tool, Visits tab, column: market value.</comment>
+  </data>
+  <data name="ColInAssets" xml:space="preserve">
+    <value>In your assets</value>
+    <comment>PI tool, Visits tab, column: how much of the input the player owns.</comment>
+  </data>
+  <data name="ColOnColonies" xml:space="preserve">
+    <value>On your colonies</value>
+    <comment>PI tool, Visits tab, column: how much of the input waits on the player's planets.</comment>
+  </data>
+  <data name="ColMissing" xml:space="preserve">
+    <value>Missing</value>
+    <comment>PI tool, Visits tab, column: how much is left to buy.</comment>
+  </data>
+  <data name="TipHave" xml:space="preserve">
+    <value>Against what all characters' visits take together</value>
+    <comment>PI tool, Visits tab, tooltip on "In your assets", "On your colonies" and "Missing".</comment>
+  </data>
+  <data name="VisitsNoneInAssets" xml:space="preserve">
+    <value>You own none</value>
+    <comment>PI tool, Visits tab, tooltip: the player owns none of it.</comment>
+  </data>
+  <data name="VisitsStockAt" xml:space="preserve">
+    <value>{0:N0} at {1}</value>
+    <comment>PI tool, Visits tab, tooltip, one line per place. {0} a number of units, {1} a station or structure.</comment>
+  </data>
+  <data name="VisitsCopy" xml:space="preserve">
+    <value>Copy list</value>
+    <comment>PI tool, Visits tab, button.</comment>
+  </data>
+  <data name="TipVisitsCopy" xml:space="preserve">
+    <value>One item and amount per line</value>
+    <comment>PI tool, Visits tab, tooltip.</comment>
+  </data>
+  <data name="VisitsCopied" xml:space="preserve">
+    <value>List copied</value>
+    <comment>PI tool, Visits tab, message after copying.</comment>
+  </data>
+  <data name="SectionStorageAhead" xml:space="preserve">
+    <value>Storage over time (estimated)</value>
+    <comment>PI tool, Colony tab, heading of a chart.</comment>
+  </data>
+  <data name="StorageFillsAt" xml:space="preserve">
+    <value>{0} is full {1}, at {2}.</value>
+    <comment>PI tool, Colony tab, over the chart. {0} a storage facility or launchpad, {1} how far ahead ("in 5h 20m"), {2} a date and time.</comment>
+  </data>
+  <data name="StorageFullSince" xml:space="preserve">
+    <value>{0} has been full since {1}.</value>
+    <comment>PI tool, Colony tab, over the chart. {0} a storage facility or launchpad, {1} a date and time.</comment>
+  </data>
+  <data name="StorageLostUntil" xml:space="preserve">
+    <value>Goods worth {1} ISK are lost by {0}.</value>
+    <comment>PI tool, Colony tab, after "is full …". {0} a date and time, {1} an ISK amount.</comment>
+  </data>
+  <data name="StorageNeverFills" xml:space="preserve">
+    <value>Nothing fills up within 30 days.</value>
+    <comment>PI tool, Colony tab, over the chart.</comment>
+  </data>
+  <data name="CapacityCpu" xml:space="preserve">
+    <value>CPU: {0:N0} of {1:N0} tf used ({3} %), {2:N0} tf spare</value>
+    <comment>PI tool, Colony tab. {0} used, {1} what the command center gives, {2} left over, {3} the share used.</comment>
+  </data>
+  <data name="CapacityPower" xml:space="preserve">
+    <value>Powergrid: {0:N0} of {1:N0} MW used ({3} %), {2:N0} MW spare</value>
+    <comment>PI tool, Colony tab. {0} used, {1} what the command center gives, {2} left over, {3} the share used.</comment>
+  </data>
+  <data name="CapacityCpuFirst" xml:space="preserve">
+    <value>CPU runs out first.</value>
+    <comment>PI tool, Colony tab, after the two figures.</comment>
+  </data>
+  <data name="CapacityPowerFirst" xml:space="preserve">
+    <value>Powergrid runs out first.</value>
+    <comment>PI tool, Colony tab, after the two figures.</comment>
+  </data>
+  <data name="CapacityEstimate" xml:space="preserve">
+    <value>An estimate: how much an upgraded link takes is not published.</value>
+    <comment>PI tool, Colony tab, after the two figures.</comment>
+  </data>
 </root>

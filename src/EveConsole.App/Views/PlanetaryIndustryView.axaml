@@ -235,6 +235,281 @@
       </Grid>
     </TabItem>
 
+<!-- ══ Visits ═════════════════════════════════════════════════════════════ -->
+    <TabItem Header="{x:Static loc:PiText.TabVisits}">
+      <ScrollViewer HorizontalScrollBarVisibility="Disabled" Margin="0 8 0 0">
+        <StackPanel Spacing="12" Margin="0 0 8 8" DataContext="{Binding Visits}" x:DataType="vm:PiVisitsViewModel">
+
+          <TextBlock x:Name="LogInByText" Text="{Binding LogInByText}" Foreground="{Binding LogInByColor}" FontSize="14" FontWeight="SemiBold" TextWrapping="Wrap" />
+
+          <Border Classes="section">
+            <StackPanel Spacing="6">
+              <TextBlock Classes="heading" Text="{x:Static loc:PiText.VisitsComing}" />
+        <DataGrid x:Name="ComingGrid" ItemsSource="{Binding Coming}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                  Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
+                  CanUserReorderColumns="False" SelectionMode="Single" MaxHeight="220">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn x:DataType="vm:PiComingRow" Header="{x:Static loc:PiText.ColWhen}" Width="130" SortMemberPath="At"
+                                    ClipboardContentBinding="{Binding WhenText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiComingRow">
+                  <TextBlock Text="{Binding WhenText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiComingRow" Header="{x:Static loc:PiText.ColTimeLeft}" Width="110" SortMemberPath="At"
+                                    ClipboardContentBinding="{Binding InText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiComingRow">
+                  <TextBlock Text="{Binding InText}" VerticalAlignment="Center" Margin="4 0" Foreground="{Binding Color}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiComingRow" Header="{x:Static loc:PiText.ColWhat}" Width="2*" SortMemberPath="What"
+                                    ClipboardContentBinding="{Binding What}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiComingRow">
+                  <TextBlock Text="{Binding What}" VerticalAlignment="Center" Margin="4 0" Foreground="{Binding Color}" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiComingRow" Header="{x:Static loc:PiText.ColPlanet}" Width="*" SortMemberPath="PlanetName"
+                                    ClipboardContentBinding="{Binding PlanetName}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiComingRow">
+                  <TextBlock Text="{Binding PlanetName}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiComingRow" Header="{x:Static loc:PiText.ColCharacter}" Width="*" SortMemberPath="CharacterName"
+                                    ClipboardContentBinding="{Binding CharacterName}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiComingRow">
+                  <TextBlock Text="{Binding CharacterName}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiComingRow" Header="{x:Static loc:PiText.ColAccuracy}" Width="90" SortMemberPath="SureText"
+                                    ClipboardContentBinding="{Binding SureText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiComingRow">
+                  <TextBlock Text="{Binding SureText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="section">
+            <StackPanel Spacing="8">
+              <TextBlock Classes="heading" Text="{x:Static loc:PiText.VisitsPlan}" Margin="0" />
+              <WrapPanel ItemSpacing="8" LineSpacing="6">
+                <TextBlock Classes="label" Text="{x:Static loc:PiText.VisitsLogin}" />
+                <DatePicker SelectedDate="{Binding Date}" />
+                <TimePicker SelectedTime="{Binding Time}" ClockIdentifier="24HourClock" />
+                <Button x:Name="NowButton" Content="{x:Static loc:PiText.VisitsNow}" Command="{Binding NowCommand}" Padding="10 4" FontSize="12" VerticalAlignment="Center" />
+                <Button x:Name="LogInByButton" Content="{x:Static loc:PiText.VisitsUseLogInBy}" Command="{Binding LogInByCommand}" Padding="10 4" FontSize="12"
+                        VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:PiText.TipVisitsUseLogInBy}" />
+                <TextBlock Classes="label" Text="{x:Static loc:PiText.VisitsDays}" Margin="12 0 0 0" />
+                <NumericUpDown x:Name="DaysBox" Value="{Binding Days}" Minimum="1" Maximum="30" Increment="1" FormatString="0" Width="110"
+                               ToolTip.Tip="{x:Static loc:PiText.TipVisitsDays}" />
+                <ComboBox x:Name="CharacterBox" ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}" MinWidth="160" FontSize="12" Margin="12 0 0 0" />
+              </WrapPanel>
+              <TextBlock Text="{Binding Heading}" Classes="value" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0 4 0 0" />
+              <TextBlock Text="{x:Static loc:PiText.VisitsNothingToDo}" IsVisible="{Binding NothingToDo}" Classes="label" />
+        <DataGrid x:Name="VisitsGrid" ItemsSource="{Binding Visits}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                  Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
+                  CanUserReorderColumns="False" SelectionMode="Single" MaxHeight="420">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn x:DataType="vm:PiVisitRow" Header="{x:Static loc:PiText.ColCharacter}" Width="130" SortMemberPath="CharacterName"
+                                    ClipboardContentBinding="{Binding CharacterName}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiVisitRow">
+                  <TextBlock Text="{Binding CharacterName}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiVisitRow" Header="{x:Static loc:PiText.ColSystem}" Width="100" SortMemberPath="SystemName"
+                                    ClipboardContentBinding="{Binding SystemName}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiVisitRow">
+                  <TextBlock Text="{Binding SystemName}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiVisitRow" Header="{x:Static loc:PiText.ColPlanet}" Width="120" SortMemberPath="PlanetName"
+                                    ClipboardContentBinding="{Binding PlanetName}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiVisitRow">
+                  <TextBlock Text="{Binding PlanetName}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiVisitRow" Header="{x:Static loc:PiText.ColRestart}" Width="90" SortMemberPath="RestartText"
+                                    ClipboardContentBinding="{Binding RestartText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiVisitRow">
+                  <TextBlock Text="{Binding RestartText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiVisitRow" Header="{x:Static loc:PiText.ColTakeOff}" Width="*" SortMemberPath="TakeOffText"
+                                    ClipboardContentBinding="{Binding TakeOffText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiVisitRow">
+                  <TextBlock Text="{Binding TakeOffText}" VerticalAlignment="Center" Margin="4 2" TextWrapping="Wrap" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiVisitRow" Header="{x:Static loc:PiText.ColBring}" Width="*" SortMemberPath="BringText"
+                                    ClipboardContentBinding="{Binding BringText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiVisitRow">
+                  <TextBlock Text="{Binding BringText}" VerticalAlignment="Center" Margin="4 2" TextWrapping="Wrap" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiVisitRow" Header="{x:Static loc:PiText.ColLasts}" Width="150" SortMemberPath="LastsSort"
+                                    ClipboardContentBinding="{Binding LastsText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiVisitRow">
+                  <TextBlock Text="{Binding LastsText}" VerticalAlignment="Center" Margin="4 2" Foreground="{Binding LastsColor}" TextWrapping="Wrap" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="section" IsVisible="{Binding Bring.Count}">
+            <StackPanel Spacing="6">
+              <DockPanel>
+                <Button x:Name="CopyBring" DockPanel.Dock="Right" Content="{x:Static loc:PiText.VisitsCopy}" Click="OnCopyBringClick" Padding="10 3" FontSize="11"
+                        ToolTip.Tip="{x:Static loc:PiText.TipVisitsCopy}" />
+                <TextBlock DockPanel.Dock="Left" Classes="heading" Text="{x:Static loc:PiText.VisitsBring}" Margin="0" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding BringTotal}" Classes="value" Margin="12 0" />
+              </DockPanel>
+              <TextBlock Classes="label" Text="{x:Static loc:PiText.TipHave}" />
+        <DataGrid x:Name="BringGrid" ItemsSource="{Binding Bring}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                  Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
+                  CanUserReorderColumns="False" SelectionMode="Single" MaxHeight="360">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn x:DataType="vm:PiGoodsRow" Header="{x:Static loc:PiText.ColItem}" Width="*" SortMemberPath="Name"
+                                    ClipboardContentBinding="{Binding Name}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiGoodsRow">
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiGoodsRow" Header="{x:Static loc:PiText.ColUnits}" Width="80" SortMemberPath="Units"
+                                    ClipboardContentBinding="{Binding UnitsText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiGoodsRow">
+                  <TextBlock Text="{Binding UnitsText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiGoodsRow" Header="{x:Static loc:PiText.ColVolumeM3}" Width="70" SortMemberPath="Volume"
+                                    ClipboardContentBinding="{Binding VolumeText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiGoodsRow">
+                  <TextBlock Text="{Binding VolumeText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiGoodsRow" Header="{x:Static loc:PiText.ColIsk}" Width="80" SortMemberPath="Value"
+                                    ClipboardContentBinding="{Binding ValueText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiGoodsRow">
+                  <TextBlock Text="{Binding ValueText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiGoodsRow" Header="{x:Static loc:PiText.ColInAssets}" Width="105" SortMemberPath="InAssets"
+                                    ClipboardContentBinding="{Binding InAssetsText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiGoodsRow">
+                  <TextBlock Text="{Binding InAssetsText}" VerticalAlignment="Center" Margin="4 0" ToolTip.Tip="{Binding InAssetsTip}" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiGoodsRow" Header="{x:Static loc:PiText.ColOnColonies}" Width="115" SortMemberPath="OnColonies"
+                                    ClipboardContentBinding="{Binding OnColoniesText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiGoodsRow">
+                  <TextBlock Text="{Binding OnColoniesText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiGoodsRow" Header="{x:Static loc:PiText.ColMissing}" Width="85" SortMemberPath="Missing"
+                                    ClipboardContentBinding="{Binding MissingText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiGoodsRow">
+                  <TextBlock Text="{Binding MissingText}" VerticalAlignment="Center" Margin="4 0" Foreground="{Binding MissingColor}" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+            </StackPanel>
+          </Border>
+
+          <Border Classes="section" IsVisible="{Binding Fetch.Count}">
+            <StackPanel Spacing="6">
+              <DockPanel>
+                <Button x:Name="CopyFetch" DockPanel.Dock="Right" Content="{x:Static loc:PiText.VisitsCopy}" Click="OnCopyFetchClick" Padding="10 3" FontSize="11"
+                        ToolTip.Tip="{x:Static loc:PiText.TipVisitsCopy}" />
+                <TextBlock DockPanel.Dock="Left" Classes="heading" Text="{x:Static loc:PiText.VisitsFetch}" Margin="0" VerticalAlignment="Center" />
+                <TextBlock Text="{Binding FetchTotal}" Classes="value" Margin="12 0" />
+              </DockPanel>
+        <DataGrid x:Name="FetchGrid" ItemsSource="{Binding Fetch}" IsReadOnly="True" AutoGenerateColumns="False" FontSize="11"
+                  Background="Transparent" GridLinesVisibility="None" RowBackground="Transparent"
+                  CanUserReorderColumns="False" SelectionMode="Single" MaxHeight="360">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn x:DataType="vm:PiGoodsRow" Header="{x:Static loc:PiText.ColItem}" Width="*" SortMemberPath="Name"
+                                    ClipboardContentBinding="{Binding Name}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiGoodsRow">
+                  <TextBlock Text="{Binding Name}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiGoodsRow" Header="{x:Static loc:PiText.ColUnits}" Width="80" SortMemberPath="Units"
+                                    ClipboardContentBinding="{Binding UnitsText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiGoodsRow">
+                  <TextBlock Text="{Binding UnitsText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiGoodsRow" Header="{x:Static loc:PiText.ColVolumeM3}" Width="70" SortMemberPath="Volume"
+                                    ClipboardContentBinding="{Binding VolumeText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiGoodsRow">
+                  <TextBlock Text="{Binding VolumeText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PiGoodsRow" Header="{x:Static loc:PiText.ColIsk}" Width="80" SortMemberPath="Value"
+                                    ClipboardContentBinding="{Binding ValueText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PiGoodsRow">
+                  <TextBlock Text="{Binding ValueText}" VerticalAlignment="Center" Margin="4 0" TextTrimming="CharacterEllipsis" TextAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </TabItem>
+
     <!-- ══ Colony ═════════════════════════════════════════════════════════════ -->
     <TabItem Header="{x:Static loc:PiText.TabColony}">
       <Grid Margin="0 8 0 0">
@@ -375,6 +650,11 @@
               <StackPanel Spacing="4">
                 <TextBlock Classes="heading" Text="{x:Static loc:PiText.SectionCommandCenter}" />
                 <TextBlock Classes="value" Text="{Binding CommandCenterText}" TextWrapping="Wrap" />
+                <StackPanel IsVisible="{Binding HasCapacity}" Spacing="2">
+                  <TextBlock Classes="value" Text="{Binding CpuText}" TextWrapping="Wrap" />
+                  <TextBlock Classes="value" Text="{Binding PowerText}" TextWrapping="Wrap" />
+                  <TextBlock Classes="label" Text="{Binding FirstText}" TextWrapping="Wrap" />
+                </StackPanel>
               </StackPanel>
             </Border>
 
@@ -469,6 +749,16 @@
                     </DataGridTemplateColumn>
                   </DataGrid.Columns>
                 </DataGrid>
+              </StackPanel>
+            </Border>
+
+            <!-- How full it gets, against the capacity: estimated. -->
+            <Border Classes="section">
+              <StackPanel Spacing="6" DataContext="{Binding StorageAhead}" x:DataType="vm:PiStorageAheadVm">
+                <TextBlock Classes="heading" Text="{x:Static loc:PiText.SectionStorageAhead}" />
+                <TextBlock Classes="value" Text="{Binding Text}" TextWrapping="Wrap" />
+                <lvc:CartesianChart x:Name="StorageChart" Height="190" IsVisible="{Binding HasChart}" Series="{Binding Series}" XAxes="{Binding XAxes}" YAxes="{Binding YAxes}"
+                                    Sections="{Binding Sections}" TooltipPosition="Top" LegendPosition="{Binding Legend}" />
               </StackPanel>
             </Border>
 

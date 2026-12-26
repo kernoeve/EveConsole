@@ -5,6 +5,7 @@ using EveConsole.Services.Pi;
 using EveConsole.Services.Worklist;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  PI engine check
@@ -25,8 +26,10 @@ using Microsoft.EntityFrameworkCore;
 //  The colonies: an extractor planet with P1 processors, a factory planet making P2 from imported
 //  P1, a full launchpad, an idle processor, an expired extractor; then the per-planet tax rate
 //  learned from constructed journal entries, in memory and through a throwaway SQLite database;
-//  then the PI worklist tasks — which colony gets which, hauls grouped by system, characters with
-//  the PI box cleared left out — on constructed colonies and through the same database; then a
+//  then the PI worklist tasks — one visit for each character and system, what to do on each planet,
+//  characters with the PI box cleared left out — on constructed colonies and through the same
+//  database; a login planned ahead, what fits on a planet, where its input can come from, CPU and
+//  powergrid; then a
 //  typical extractor planet hour by hour against a half-hour hand model, with a full launchpad
 //  and overflowing storage, and the potential, forecast, destroyed and idle output over its
 //  period and over a factory planet's next 30 days.
@@ -563,8 +566,8 @@ Check("skills: Command Center Upgrades 4 allows level 4", new PiSkills(1, 0, 4).
 
 // ── 11. Worklist tasks ──────────────────────────────────────────────────────────────
 //
-// The PI generator's rules on constructed colonies: which colony gets which task, a character's
-// colonies in one system hauled as one stop, input brought for the configured days, slots and
+// The PI generator's rules on constructed colonies: a character's colonies in one
+// system as one visit, what is done on each planet, input brought for the configured days, slots and
 // upgrades from the colony list, the "open it in game" task only where nothing else will open the
 // colony, and keys free of quantities and times.
 {
@@ -636,66 +639,84 @@ Check("skills: Command Center Upgrades 4 allows level 4", new PiSkills(1, 0, 4).
     };
 
     var names = new Dictionary<int, string> { [A] = "Raw A", [X] = "Processed X", [Y] = "Processed Y", [Z] = "Refined Z" };
-    var tasks = PiTaskPlanner.Plan(colonies, characters, t, sd, names);
+    List<WorklistItem> Tasks(IReadOnlyList<PiColonyStatus> of, PiThresholds th)
+    {
+        var visits = PiVisitPlanner.Due(of, th, sd);
+        return PiTaskPlanner.Plan(new PiDueWork(visits, PiVisitPlanner.Supply(visits, of, new Dictionary<int, long>()), []), characters, names);
+    }
+    static string Dump(IEnumerable<WorklistLine> lines) => string.Join(", ", lines.Select(l => $"{l.TypeId}×{l.Quantity}"));
+    var tasks = Tasks(colonies, t);
     var keys  = tasks.Select(x => x.Key).ToHashSet();
     WorklistItem? Find(string key) => tasks.FirstOrDefault(x => x.Key == key);
+    WorklistPlanet? On(string key, int planet) => Find(key)?.Planets.FirstOrDefault(p => p.PlanetId == planet);
 
     string[] expected =
     [
-        "pi:extractors:1:101", "pi:extractors:1:102", "pi:extractors:2:202",
-        "pi:haul_out:1:30000142", "pi:haul_out:1:30000144", "pi:haul_out:2:30000142",
-        "pi:haul_in:1:104", "pi:haul_in:1:105", "pi:haul_in:1:106", "pi:haul_in:2:203",
+        "pi:visit:1:30000142", "pi:visit:1:30000144", "pi:visit:2:30000142", "pi:visit:2:30000144",
         "pi:setup:2",
         "pi:upgrade:1:103",
     ];
-    Check("tasks: exactly the expected tasks", keys.SetEquals(expected),
+    Check("tasks: one visit for each character and system, and the housekeeping", keys.SetEquals(expected),
           $"missing [{string.Join(", ", expected.Except(keys))}], extra [{string.Join(", ", keys.Except(expected))}]");
     Check("tasks: no duplicate keys", tasks.Count == keys.Count, $"{tasks.Count} tasks, {keys.Count} keys");
     Check("tasks: every task is a PI task from the PI source",
           tasks.All(x => x.Kind == WorklistKind.Pi && x.Source == PiGenerator.SourceId));
 
-    // Restart extractors: stopped is ready, stopping is waiting, two days out is nothing yet.
-    Check("restart: a stopped extractor is ready, at Missing",
-          Find("pi:extractors:1:101") is { Readiness: WorklistReadiness.Ready, Priority: WorklistPriority.Missing });
-    Check("restart: one stopping within the lead time waits",
-          Find("pi:extractors:1:102") is { Readiness: WorklistReadiness.Waiting } w && w.BlockedBy.Length > 0);
-    Check("restart: one stopping after the lead time raises nothing", !keys.Contains("pi:extractors:1:103"));
-    Check("restart: names the character and the planet",
-          Find("pi:extractors:1:101") is { CharacterId: PilotOne, CharacterName: "Pilot One", LocationId: 101 });
+    // One stop in Jita: the stopped extractor, the one stopping, and both factories; not the one
+    // that runs two more days.
+    const string AtJita = "pi:visit:1:30000142", AtPerimeter = "pi:visit:1:30000144";
+    var jita = Find(AtJita);
+    Check("visit: every planet of the system with work, and no other",
+          jita is not null && jita.Planets.Select(p => p.PlanetId).SequenceEqual([101, 102, 104, 105]),
+          jita is null ? "none" : string.Join(",", jita.Planets.Select(p => p.PlanetId)));
+    Check("visit: something stopped makes it ready, at Missing",
+          jita is { Readiness: WorklistReadiness.Ready, Priority: WorklistPriority.Missing, CharacterName: "Pilot One", LocationId: Jita });
+    Check("visit: the restarts carry nothing", On(AtJita, 101) is { TakeOff.Count: 0, Bring.Count: 0, WhatToDo.Length: > 0 }
+          && On(AtJita, 102) is { TakeOff.Count: 0, Bring.Count: 0, WhatToDo.Length: > 0 });
+    Check("visit: the task's lines are its planets' together",
+          jita?.Lines.SingleOrDefault(l => l.TypeId == Z)?.Quantity == 2 * 15_950
+          && jita?.Lines.SingleOrDefault(l => l.TypeId == Y)?.Quantity == 2 * (7 * 960 - 1560), Dump(jita?.Lines ?? []));
+    Check("visit: raw material used on the planet is not taken off",
+          tasks.SelectMany(x => x.Planets).SelectMany(p => p.TakeOff).All(l => l.TypeId == Z));
+    Check("visit: another character in the same system is another visit",
+          Find("pi:visit:2:30000142") is { CharacterId: PilotTwo, LocationId: 203 } other && other.Planets.Single().TakeOff.Single().Quantity == 15_950);
+    Check("visit: a colony in another system is its own, at the planet",
+          Find(AtPerimeter) is { LocationId: 106, Planets.Count: 1 } alone && alone.Planets[0].TakeOff.Single().Quantity == 15_950);
 
-    // Take output off: Jita IV and Jita V are one stop; Perimeter I is another.
-    var jita = Find("pi:haul_out:1:30000142");
-    Check("haul out: one character's colonies in one system are one stop",
-          jita is not null && jita.LocationId == Jita && jita.Lines.Count == 1
-          && jita.Lines[0].TypeId == Z && jita.Lines[0].Quantity == 2 * 15_950,
-          jita is null ? "none" : string.Join(", ", jita.Lines.Select(l => $"{l.TypeId}×{l.Quantity}")));
-    Check("haul out: before full is HaulUnblocking", jita?.Priority == WorklistPriority.HaulUnblocking);
-    Check("haul out: another character in the same system is another haul",
-          Find("pi:haul_out:2:30000142") is { CharacterId: PilotTwo, LocationId: 203 } other && other.Lines.Single().Quantity == 15_950);
-    var perimeter = Find("pi:haul_out:1:30000144");
-    Check("haul out: a colony in another system is its own stop, at the planet",
-          perimeter is not null && perimeter.LocationId == 106 && perimeter.Lines.Count == 1 && perimeter.Lines[0].Quantity == 15_950);
-    Check("haul out: raw material used on the planet is not output",
-          tasks.Where(x => x.Key.StartsWith("pi:haul_out")).SelectMany(x => x.Lines).All(l => l.TypeId == Z));
+    // Only an extractor that has not stopped yet: nothing to do but wait for it.
+    var early = Tasks([colonies[1]], t).Single(x => x.Planets.Count > 0);
+    Check("visit: with only an extractor about to stop, it waits", early is { Readiness: WorklistReadiness.Waiting, BlockedBy.Length: > 0, Priority: WorklistPriority.Missing });
+    Check("visit: an extractor stopping after the lead time raises nothing", Tasks([colonies[2]], t).All(x => x.Planets.Count == 0));
 
     // Bring input: seven days at 960 a day of each, less what is on hand after 11 starts.
-    var bring = Find("pi:haul_in:1:104");
-    Check("haul in: seven days of each input less what is there",
-          bring is not null
-          && bring.Lines.SingleOrDefault(l => l.TypeId == X)?.Quantity == 7 * 960 - (4000 - 11 * 40)
-          && bring.Lines.SingleOrDefault(l => l.TypeId == Y)?.Quantity == 7 * 960 - (2000 - 11 * 40),
-          bring is null ? "none" : string.Join(", ", bring.Lines.Select(l => $"{l.TypeId}×{l.Quantity}")));
-    Check("haul in: to the planet, separate from the output haul",
-          bring is { DestinationId: 104, LocationId: 0, Priority: WorklistPriority.Missing });
-    var fewerDays = PiTaskPlanner.Plan(colonies, characters, t with { InputDays = 3 }, sd, names);
+    var bring = On(AtJita, 104)?.Bring ?? [];
+    Check("bring: seven days of each input less what is there",
+          bring.SingleOrDefault(l => l.TypeId == X)?.Quantity == 7 * 960 - (4000 - 11 * 40)
+          && bring.SingleOrDefault(l => l.TypeId == Y)?.Quantity == 7 * 960 - (2000 - 11 * 40), Dump(bring));
     // Three days: 2,880 of each, and 3,560 X is already there — only Y is wanted.
-    var three = fewerDays.SingleOrDefault(x => x.Key == "pi:haul_in:1:104");
-    Check("haul in: the days of input setting is used, and an input already covered is left out",
-          three is not null && three.Lines.Count == 1 && three.Lines[0].TypeId == Y
-          && three.Lines[0].Quantity == 3 * 960 - (2000 - 11 * 40),
-          three is null ? "none" : string.Join(", ", three.Lines.Select(l => $"{l.TypeId}×{l.Quantity}")));
-    var noLead = PiTaskPlanner.Plan(colonies, characters, t with { InputLead = TimeSpan.FromHours(24) }, sd, names);
-    Check("haul in: not raised before the lead time", !noLead.Any(x => x.Key.StartsWith("pi:haul_in")));
+    var three = Tasks(colonies, t with { InputDays = 3 }).Single(x => x.Key == AtJita).Planets.Single(p => p.PlanetId == 104).Bring;
+    Check("bring: the days of input setting is used, and an input already covered is left out",
+          three.Count == 1 && three[0].TypeId == Y && three[0].Quantity == 3 * 960 - (2000 - 11 * 40), Dump(three));
+    var noLead = Tasks(colonies, t with { InputLead = TimeSpan.FromHours(24) });
+    Check("bring: not before the lead time", noLead.SelectMany(x => x.Planets).All(p => p.Bring.Count == 0));
+    Check("visit: only output to take off is HaulUnblocking",
+          noLead.SingleOrDefault(x => x.Key == AtPerimeter) is { Priority: WorklistPriority.HaulUnblocking, Readiness: WorklistReadiness.Ready });
+
+    // What the three older tasks for the same work were called, so what was snoozed stays so.
+    Check("visit: takes over from the tasks it replaced",
+          jita is not null && jita.FormerKeys.ToHashSet().SetEquals(
+              ["pi:extractors:1:101", "pi:extractors:1:102", "pi:haul_in:1:104", "pi:haul_in:1:105", "pi:haul_out:1:30000142"]),
+          string.Join(", ", jita?.FormerKeys ?? []));
+
+    // Where an input already is, on the line that asks for it.
+    var both  = PiVisitPlanner.Due([colonies[5]], t, sd);
+    var owned = PiTaskPlanner.Plan(new PiDueWork(both,
+                    [new PiInputSupply(X, 3160, 250, 0), new PiInputSupply(Y, 5160, 0, 1000)],
+                    [new PiStockPlace(Y, 1, "Test Station", 700), new PiStockPlace(Y, 2, "Test Outpost", 300)]), [], names).Single().Planets.Single();
+    string Place(int type) => owned.Bring.SingleOrDefault(l => l.TypeId == type)?.Place ?? "";
+    Check("bring: an input in the assets says where, and how much is elsewhere",
+          Place(Y).Contains("700") && Place(Y).Contains("Test Station") && Place(Y).Contains("300") && !Place(Y).Contains("Test Outpost"), Place(Y));
+    Check("bring: an input waiting on another colony says so", Place(X).Contains("250"), Place(X));
 
     // Slots and command centers, from the colony list.
     Check("setup: only a character with a free slot", keys.Contains("pi:setup:2") && !keys.Contains("pi:setup:1")
@@ -709,7 +730,7 @@ Check("skills: Command Center Upgrades 4 allows level 4", new PiSkills(1, 0, 4).
     // Keys carry no quantity or time: half an hour later the same work has the same keys.
     now = H(t0, 10.5);
     var later = colonies.Select(c => Status(c.Forecast.Layout, c.PlanetName, c.SystemName)).ToList();
-    var laterKeys = PiTaskPlanner.Plan(later, characters, t, sd, names).Select(x => x.Key).ToHashSet();
+    var laterKeys = Tasks(later, t).Select(x => x.Key).ToHashSet();
     Check("keys: stable as the estimates move", laterKeys.SetEquals(keys),
           $"changed: [{string.Join(", ", keys.Except(laterKeys).Concat(laterKeys.Except(keys)))}]");
     Check("keys: no quantity in any key", tasks.All(x => !x.Key.Contains("15950") && !x.Key.Contains("31900")));
@@ -720,6 +741,131 @@ Check("skills: Command Center Upgrades 4 allows level 4", new PiSkills(1, 0, 4).
     Check("attention: two days out is OK", PiColonyAttention.For(colonies[2].Forecast, t).State == PiColonyState.Ok);
     // Old data alone is nothing to attend to: the snapshot is the colony as it is.
     Check("attention: old data alone is OK", PiColonyAttention.For(colonies[6].Forecast, t).State == PiColonyState.Ok);
+}
+
+// ── 11b. A login ahead, room on the planet, supply and capacity ─────────────────────
+//
+// The same planner asked about a later moment: what the factory planet of section 3 will hold and
+// want by then, what fits when its launchpad is nearly full, and where the input can come from.
+{
+    PiColonyStatus Of(PiColonyLayout l, DateTimeOffset at)
+    {
+        var f = PiEngine.Forecast(l, sd, at, new PiChargeRate(0.10, PiChargeKind.CustomsOffice));
+        return new PiColonyStatus(l.CharacterId, "Pilot One", l.PlanetId, "Planet " + l.PlanetId, 1, "System", 0.5, 4, f,
+                                  PiEconomics.For(f, new Dictionary<int, double>()));
+    }
+    var t = PiThresholds.Default;
+    PiColonyVisit Login(PiColonyLayout l, double hours, int days) => PiVisitPlanner.AtLogin([Of(l, H(t0, hours))], days, t, sd).Single().Planets.Single();
+    long Bring(PiColonyVisit v, int type) => v.Bring.Items.Where(i => i.TypeId == type).Sum(i => i.Quantity);
+    static string Say(PiColonyVisit v) => $"{string.Join(", ", v.Bring.Items.Select(i => $"{i.TypeId}×{i.Quantity}"))} covers {v.Bring.Covers:0.###} limited {v.Bring.Limited}";
+
+    // At 10 hours 11 cycles have drawn 40 each; at 40 hours, 41 have. The longer the wait, the more to bring.
+    var soon = Login(FactoryPlanet(), 10, 3);
+    var late = Login(FactoryPlanet(), 40, 3);
+    Check("login: at 10 hours, three days want 1,320 Y and no X", Bring(soon, Y) == 3 * 960 - 1560 && Bring(soon, X) == 0, Say(soon));
+    Check("login: at 40 hours, 2,520 Y and 520 X", Bring(late, Y) == 3 * 960 - 360 && Bring(late, X) == 3 * 960 - 2360, Say(late));
+    Check("login: the output of that moment is taken off", soon.TakeOff.GetValueOrDefault(Z) == 15_950 && late.TakeOff.GetValueOrDefault(Z) == 16_000,
+          $"{soon.TakeOff.GetValueOrDefault(Z)}, {late.TakeOff.GetValueOrDefault(Z)}");
+    Check("login: storage full by then is the reason", soon.Reason == PiVisitReason.InputsLow && late.Reason == PiVisitReason.StorageFull, $"{soon.Reason}, {late.Reason}");
+    Check("login: enough brought lasts the days asked for", late.Bring is { Limited: false, Covers: 3 }, Say(late));
+
+    // The extractor of section 2 stops at 24 hours.
+    Check("login: an extractor stopping within the days is restarted, one outlasting them is not",
+          Login(extractorPlanet, 12, 1).Restart && PiVisitPlanner.AtLogin([Of(extractorPlanet, H(t0, 2))], 0, t, sd).SelectMany(v => v.Planets).All(p => !p.Restart));
+
+    // Raw material nothing here uses in the launchpad, leaving room for so many m³ at 10 hours,
+    // when 3,560 X and 1,560 Y are still there (972.8 m³).
+    PiColonyLayout Crowded(long raw) => new()
+    {
+        CharacterId = 1, PlanetId = 2, PlanetType = "temperate", LastUpdate = t0, Routes = FactoryPlanet().Routes,
+        Pins = FactoryPlanet().Pins.Select(p => p.PinId == 6 ? p with { Contents = new Dictionary<int, long> { [X] = 4000, [Y] = 2000, [A] = raw } } : p).ToList(),
+    };
+    // 327.2 m³ free: 1,722 Y, which with what is there is 3,282 — 3.42 days, and X lasts longer.
+    var tight = Login(Crowded(1_740_000), 10, 7);
+    Check("room: only what fits is brought, and says how long it lasts",
+          tight.Bring.Limited && Math.Abs(Bring(tight, Y) - 1722) <= 1 && Bring(tight, X) == 0 && Near(tight.Bring.Covers, 3.42, 0.01), Say(tight));
+    Check("room: never more than there is room for", tight.Bring.Items.Sum(i => i.Quantity * sd.VolumeOf(i.TypeId)) <= 327.2 + 1e-6, Say(tight));
+    var none = Login(Crowded(1_805_440), 10, 7);
+    Check("room: a full planet gets nothing and says so", none.Bring.NoRoom && Near(none.Bring.Covers, 1560 / 960.0), Say(none));
+    // Both inputs cut to the same number of days: neither factory input is brought past the other.
+    var even = Login(Crowded(1_600_000), 10, 14);
+    var (dx, dy) = ((3560 + Bring(even, X)) / 960.0, (1560 + Bring(even, Y)) / 960.0);
+    Check("room: every input is cut to the same days", even.Bring.Limited && Bring(even, X) > 0 && Math.Abs(dx - dy) < 0.01, $"{dx:0.###} against {dy:0.###}; {Say(even)}");
+
+    // Output in the way: a launchpad with a little Z and raw material. What is due now would leave
+    // the Z for later, but the input needs its room.
+    var shared = new PiColonyLayout
+    {
+        CharacterId = 1, PlanetId = 2, PlanetType = "temperate", LastUpdate = t0,
+        Pins =
+        [
+            Pin(1, CcType),
+            Pin(4, AdvType) with { SchematicId = SAdv, LastCycleStart = H(t0, -2) },
+            Pin(6, PadType, new() { [X] = 480, [Y] = 480, [Z] = 4000, [A] = 1_340_000 }),
+        ],
+        Routes = [new PiLayoutRoute(1, 6, 4, X, 40), new PiLayoutRoute(2, 6, 4, Y, 40), new PiLayoutRoute(3, 4, 6, Z, 5)],
+    };
+    var due = PiVisitPlanner.Due([Of(shared, H(t0, 10))], t, sd).Single().Planets.Single();
+    Check("room: output in the way of input is taken off with it",
+          due.TakeOff.GetValueOrDefault(Z) == 4050 && !due.Bring.Limited && Bring(due, X) == 7 * 960 - 40, Say(due));
+
+    // Supply: the X the extractor planet has made by then, and Y in the assets.
+    var maker   = Of(extractorPlanet, H(t0, 40));
+    var made    = PiHauls.OutputOnHand(maker.Forecast).GetValueOrDefault(X);
+    var factory = Of(FactoryPlanet(), H(t0, 40));
+    var supply  = PiVisitPlanner.Supply(PiVisitPlanner.AtLogin([factory], 3, t, sd), [factory, maker], new Dictionary<int, long> { [Y] = 1000 });
+    Check("supply: an input made on another colony is counted from there", made > 0
+          && supply.SingleOrDefault(s => s.TypeId == X) is { Wanted: 520, InAssets: 0 } sx && sx.OnColonies == made && sx.Missing == Math.Max(0, 520 - made),
+          $"{made} made; {string.Join("; ", supply)}");
+    Check("supply: an input already owned is not missing twice", supply.SingleOrDefault(s => s.TypeId == Y) is { Wanted: 2520, OnColonies: 0, InAssets: 1000, Missing: 1520 },
+          string.Join("; ", supply));
+
+    // What is coming: Z's storage at 20 hours, Y at 50, in that order, both estimates; an extractor's end is exact.
+    var coming = PiVisitPlanner.Coming([Of(FactoryPlanet(), H(t0, 10)), Of(extractorPlanet, H(t0, 10))]);
+    Check("coming: in time order, with the storage and the input",
+          coming.Where(c => c.Colony.PlanetId == 2).Select(c => (c.At, c.Kind)).SequenceEqual([(H(t0, 20), PiComingKind.StorageFills), (H(t0, 50), PiComingKind.InputRunsOut)])
+          && coming.Zip(coming.Skip(1)).All(p => p.First.At <= p.Second.At),
+          string.Join("; ", coming.Select(c => $"{c.Kind} {c.At:dd HH:mm}")));
+    Check("coming: only an extractor's end is exact",
+          coming.Any(c => c.Kind == PiComingKind.ExtractorsEnd && c.At == H(t0, 24)) && coming.All(c => c.IsEstimate == (c.Kind != PiComingKind.ExtractorsEnd)));
+
+    // The storage over time: from what it holds now to its capacity.
+    var store = Of(FactoryPlanet(), H(t0, 10)).Forecast.Storage.Single(s => s.PinId == 5);
+    Check("storage ahead: starts at what is there and ends full",
+          store.Ahead.Count > 2 && store.Ahead[0].At == H(t0, 10) && Near(store.Ahead[0].Used, store.UsedAt) && Near(store.Ahead[^1].Used, 12_000)
+          && store.Ahead.Zip(store.Ahead.Skip(1)).All(p => p.First.At < p.Second.At && p.First.Used <= p.Second.Used + 1e-6),
+          string.Join(", ", store.Ahead.Take(5).Select(p => $"{p.At:HH:mm} {p.Used}")));
+
+    // Capacity: a storage (500 tf, 700 MW), an extractor with four heads (400 + 4×110 tf, 2,600 + 4×550 MW)
+    // and a 60 km link between them on a planet of 6,000 km: 15 + 0.2×60 = 27 tf, 10 + 0.15×60 = 19 MW.
+    var figures = new PiStaticData
+    {
+        PinTypes = new Dictionary<int, PiPinType>
+        {
+            [CcType]      = new(CcType, PiPinKind.CommandCenter, 500, PiProcessorTier.None),
+            [EcuType]     = new(EcuType, PiPinKind.ExtractorControlUnit, 0, PiProcessorTier.None) { Cpu = 400, Power = 2600, HeadCpu = 110, HeadPower = 550 },
+            [StorageType] = new(StorageType, PiPinKind.Storage, 12_000, PiProcessorTier.None) { Cpu = 500, Power = 700 },
+        },
+        Commodities = sd.Commodities, Schematics = sd.Schematics,
+    };
+    PiColonyLayout Linked(int level) => new()
+    {
+        CharacterId = 1, PlanetId = 3, PlanetType = "barren", UpgradeLevel = 1, LastUpdate = t0,
+        Pins =
+        [
+            Pin(1, CcType),
+            Pin(2, EcuType) with { Latitude = Math.PI / 2, Longitude = 0, Extractor = new PiLayoutExtractor(A, 1800, 500, 4) },
+            Pin(5, StorageType) with { Latitude = Math.PI / 2, Longitude = 0.01 },
+        ],
+        Links = [new PiLayoutLink(2, 5, level)],
+    };
+    var plain = PiCapacity.For(Linked(0), figures, 6_000_000);
+    Check("capacity: structures, heads and the link", plain is { Cpu: 7057, Power: 9000, IsEstimate: false }
+          && Near(plain.CpuUsed, 500 + 400 + 440 + 27, 1e-4) && Near(plain.PowerUsed, 700 + 2600 + 2200 + 19, 1e-4), $"{plain}");
+    Check("capacity: powergrid is nearer its limit", plain is { CpuFirst: false });
+    var upgraded = PiCapacity.For(Linked(2), figures, 6_000_000);
+    Check("capacity: an upgraded link takes more and is an estimate", upgraded is { IsEstimate: true } && upgraded.CpuUsed > plain!.CpuUsed, $"{upgraded}");
+    Check("capacity: nothing said without the SDE's figures", PiCapacity.For(Linked(0), sd, 6_000_000) is null);
 }
 
 // ── 12. A typical extractor planet ──────────────────────────────────────────────────
@@ -1199,9 +1345,15 @@ try
 
     var prefs     = new AppPreferencesService(null!);   // nothing set: every PI setting at its default
     var piService = new PiService(new CheckDbFactory(opts), new PiTaxService(prefs), new PiSettings(prefs));
-    var generated = await new PiGenerator(piService).GenerateAsync();
+    var scopes    = new ServiceCollection();
+    scopes.AddScoped(_ => new AppDbContext(opts));
+    await using var provider = scopes.BuildServiceProvider();
+    var factory   = new CheckDbFactory(opts);
+    var visits    = new PiVisitService(factory, piService,
+        new IndustryAssignmentService(factory, new AppErrorLogger(provider.GetRequiredService<IServiceScopeFactory>())), new WorklistSettings(prefs));
+    var generated = await new PiGenerator(visits).GenerateAsync();
     Check("generator: the PI character's stopped extractor is a task",
-          generated.Any(x => x.Key == "pi:extractors:90000001:40000011"),
+          generated.Any(x => x.Key == "pi:visit:90000001:30000142"),
           string.Join(", ", generated.Select(x => x.Key)));
     Check("generator: a character with the PI box cleared raises nothing",
           generated.All(x => x.CharacterId != 90_000_002), string.Join(", ", generated.Select(x => x.Key)));

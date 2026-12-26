@@ -571,4 +571,178 @@
   <data name="SummaryWaiting" xml:space="preserve">
     <value>반출 대기 수출품 {0} m³, 가치 {1} ISK</value>
   </data>
+  <data name="TabVisits" xml:space="preserve">
+    <value>방문</value>
+  </data>
+  <data name="VisitsLogInBy" xml:space="preserve">
+    <value>{0}({1})까지 접속: {2}</value>
+  </data>
+  <data name="VisitsNeedNow" xml:space="preserve">
+    <value>지금 콜로니를 돌봐야 합니다: {0}</value>
+  </data>
+  <data name="VisitsNothingComing" xml:space="preserve">
+    <value>앞으로 30일 동안 예정된 일이 없습니다.</value>
+  </data>
+  <data name="VisitsWhatWhere" xml:space="preserve">
+    <value>{0} — {1}, {2}</value>
+  </data>
+  <data name="VisitsComing" xml:space="preserve">
+    <value>예정된 일</value>
+  </data>
+  <data name="ComingExtractor" xml:space="preserve">
+    <value>추출기 정지: {0}</value>
+  </data>
+  <data name="ComingStorage" xml:space="preserve">
+    <value>{0} 가득 참</value>
+  </data>
+  <data name="ComingInput" xml:space="preserve">
+    <value>{0} 소진</value>
+  </data>
+  <data name="TimeExact" xml:space="preserve">
+    <value>정확</value>
+  </data>
+  <data name="TimeEstimate" xml:space="preserve">
+    <value>추정</value>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>시각</value>
+  </data>
+  <data name="ColTimeLeft" xml:space="preserve">
+    <value>남은 시간</value>
+  </data>
+  <data name="ColWhat" xml:space="preserve">
+    <value>내용</value>
+  </data>
+  <data name="ColAccuracy" xml:space="preserve">
+    <value>정확도</value>
+  </data>
+  <data name="VisitsPlan" xml:space="preserve">
+    <value>접속 계획</value>
+  </data>
+  <data name="VisitsLogin" xml:space="preserve">
+    <value>접속 시각</value>
+  </data>
+  <data name="VisitsDays" xml:space="preserve">
+    <value>대비할 일수</value>
+  </data>
+  <data name="TipVisitsDays" xml:space="preserve">
+    <value>이번 접속 이후 콜로니를 가동할 기간입니다. 그보다 먼저 멈추는 추출기는 재시작하고, 투입 자원은 이 기간만큼 가져갑니다.</value>
+  </data>
+  <data name="VisitsNow" xml:space="preserve">
+    <value>지금</value>
+  </data>
+  <data name="VisitsUseLogInBy" xml:space="preserve">
+    <value>접속 기한</value>
+  </data>
+  <data name="TipVisitsUseLogInBy" xml:space="preserve">
+    <value>콜로니 중 하나라도 처음으로 돌봐야 하는 시각</value>
+  </data>
+  <data name="VisitsAllCharacters" xml:space="preserve">
+    <value>모든 캐릭터</value>
+  </data>
+  <data name="VisitsPlanForOther" xml:space="preserve">
+    <value>{1}({2})에 접속, {0}일 대비</value>
+  </data>
+  <data name="VisitsNothingToDo" xml:space="preserve">
+    <value>그때는 할 일이 없습니다.</value>
+  </data>
+  <data name="ColRestart" xml:space="preserve">
+    <value>재시작</value>
+  </data>
+  <data name="VisitsRestart" xml:space="preserve">
+    <value>추출기</value>
+  </data>
+  <data name="ColTakeOff" xml:space="preserve">
+    <value>반출 (추정)</value>
+  </data>
+  <data name="ColBring" xml:space="preserve">
+    <value>반입 (추정)</value>
+  </data>
+  <data name="ColLasts" xml:space="preserve">
+    <value>지속</value>
+  </data>
+  <data name="VisitsLastsOther" xml:space="preserve">
+    <value>{0}일</value>
+  </data>
+  <data name="VisitsLastsOnly" xml:space="preserve">
+    <value>{1}일 중 {0}일: 더 들어가지 않음</value>
+  </data>
+  <data name="VisitsNoRoom" xml:space="preserve">
+    <value>행성에 공간 없음</value>
+  </data>
+  <data name="VisitsBring" xml:space="preserve">
+    <value>반입할 것</value>
+  </data>
+  <data name="VisitsFetch" xml:space="preserve">
+    <value>반출할 것</value>
+  </data>
+  <data name="VisitsTotal" xml:space="preserve">
+    <value>{0} m³, {1} ISK</value>
+  </data>
+  <data name="ColUnits" xml:space="preserve">
+    <value>수량</value>
+  </data>
+  <data name="ColVolumeM3" xml:space="preserve">
+    <value>m³</value>
+  </data>
+  <data name="ColIsk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="ColInAssets" xml:space="preserve">
+    <value>보유 자산</value>
+  </data>
+  <data name="ColOnColonies" xml:space="preserve">
+    <value>보유 콜로니</value>
+  </data>
+  <data name="ColMissing" xml:space="preserve">
+    <value>부족</value>
+  </data>
+  <data name="TipHave" xml:space="preserve">
+    <value>모든 캐릭터의 방문에 필요한 총량 대비</value>
+  </data>
+  <data name="VisitsNoneInAssets" xml:space="preserve">
+    <value>보유하고 있지 않습니다</value>
+  </data>
+  <data name="VisitsStockAt" xml:space="preserve">
+    <value>{1}: {0:N0}</value>
+  </data>
+  <data name="VisitsCopy" xml:space="preserve">
+    <value>목록 복사</value>
+  </data>
+  <data name="TipVisitsCopy" xml:space="preserve">
+    <value>한 줄에 아이템과 수량 하나씩</value>
+  </data>
+  <data name="VisitsCopied" xml:space="preserve">
+    <value>목록을 복사했습니다</value>
+  </data>
+  <data name="SectionStorageAhead" xml:space="preserve">
+    <value>시간별 저장량 (추정)</value>
+  </data>
+  <data name="StorageFillsAt" xml:space="preserve">
+    <value>{0}: {1}({2}) 가득 찹니다.</value>
+  </data>
+  <data name="StorageFullSince" xml:space="preserve">
+    <value>{0}: {1}부터 가득 차 있습니다.</value>
+  </data>
+  <data name="StorageLostUntil" xml:space="preserve">
+    <value>{0}까지 {1} ISK 상당의 물품이 손실됩니다.</value>
+  </data>
+  <data name="StorageNeverFills" xml:space="preserve">
+    <value>30일 안에 가득 차는 곳이 없습니다.</value>
+  </data>
+  <data name="CapacityCpu" xml:space="preserve">
+    <value>CPU: {1:N0} tf 중 {0:N0} tf 사용 ({3}%), {2:N0} tf 여유</value>
+  </data>
+  <data name="CapacityPower" xml:space="preserve">
+    <value>파워그리드: {1:N0} MW 중 {0:N0} MW 사용 ({3}%), {2:N0} MW 여유</value>
+  </data>
+  <data name="CapacityCpuFirst" xml:space="preserve">
+    <value>CPU가 먼저 부족해집니다.</value>
+  </data>
+  <data name="CapacityPowerFirst" xml:space="preserve">
+    <value>파워그리드가 먼저 부족해집니다.</value>
+  </data>
+  <data name="CapacityEstimate" xml:space="preserve">
+    <value>추정치입니다: 업그레이드한 연결의 소모량은 공개되어 있지 않습니다.</value>
+  </data>
 </root>

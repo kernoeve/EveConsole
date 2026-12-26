@@ -2611,50 +2611,83 @@
   <data name="KindTipPi" xml:space="preserve">
     <value>Planetare Industrie</value>
   </data>
-  <data name="PiRestartTitle" xml:space="preserve">
-    <value>Extraktoren auf {0} neu starten</value>
-  </data>
-  <data name="PiRestartStoppedDetail" xml:space="preserve">
-    <value>Vor {0} gestoppt, am {1} (exakt).</value>
-  </data>
-  <data name="PiRestartStoppingDetail" xml:space="preserve">
-    <value>Stoppt in {0}, am {1} (exakt).</value>
-  </data>
   <data name="PiRestartWaiting" xml:space="preserve">
     <value>Läuft noch {0}</value>
   </data>
-  <data name="PiHaulOutTitle" xml:space="preserve">
-    <value>Ertrag von {0} abholen</value>
+  <data name="PiVisitTitleOne" xml:space="preserve">
+    <value>{1} anfliegen: {2}</value>
   </data>
-  <data name="PiHaulOutSystemOne" xml:space="preserve">
-    <value>Ertrag von {0} Planeten in {1} abholen</value>
+  <data name="PiVisitTitleOther" xml:space="preserve">
+    <value>{0} Planeten in {1} anfliegen: {2}</value>
   </data>
-  <data name="PiHaulOutSystemOther" xml:space="preserve">
-    <value>Ertrag von {0} Planeten in {1} abholen</value>
+  <data name="PiReasonExtractorsStopped" xml:space="preserve">
+    <value>Extraktoren gestoppt</value>
   </data>
-  <data name="PiHaulOutFull" xml:space="preserve">
-    <value>{0}: Lager voll, Ertrag geht verloren (geschätzt)</value>
+  <data name="PiReasonExtractorsStopping" xml:space="preserve">
+    <value>Extraktoren stoppen bald</value>
   </data>
-  <data name="PiHaulOutFilling" xml:space="preserve">
-    <value>{0}: Lager voll in {1} (geschätzt)</value>
+  <data name="PiReasonInputsOut" xml:space="preserve">
+    <value>Fabriken ohne Material</value>
   </data>
-  <data name="PiHaulOutCollect" xml:space="preserve">
-    <value>{0}: mindestens halb voll mit Ertrag (geschätzt)</value>
+  <data name="PiReasonInputsLow" xml:space="preserve">
+    <value>Material geht zur Neige</value>
   </data>
-  <data name="PiHaulInTitle" xml:space="preserve">
-    <value>Material zu {0} bringen</value>
+  <data name="PiReasonStorageFull" xml:space="preserve">
+    <value>Lager voll</value>
   </data>
-  <data name="PiHaulInOutDetailOne" xml:space="preserve">
-    <value>Material vor {1} aufgebraucht (geschätzt): Die Fabriken stehen still. Bringt Material für {0} Tag Betrieb.</value>
+  <data name="PiReasonStorageFilling" xml:space="preserve">
+    <value>Lager füllt sich</value>
   </data>
-  <data name="PiHaulInOutDetailOther" xml:space="preserve">
-    <value>Material vor {1} aufgebraucht (geschätzt): Die Fabriken stehen still. Bringt Material für {0} Tage Betrieb.</value>
+  <data name="PiVisitRestartStopped" xml:space="preserve">
+    <value>Extraktoren neu starten: Sie stoppten vor {0}, am {1} (exakt).</value>
   </data>
-  <data name="PiHaulInLowDetailOne" xml:space="preserve">
-    <value>Material geht in {1} aus (geschätzt). Bringt Material für {0} Tag Betrieb.</value>
+  <data name="PiVisitRestartStopping" xml:space="preserve">
+    <value>Extraktoren neu starten: Sie stoppen in {0}, am {1} (exakt).</value>
   </data>
-  <data name="PiHaulInLowDetailOther" xml:space="preserve">
-    <value>Material geht in {1} aus (geschätzt). Bringt Material für {0} Tage Betrieb.</value>
+  <data name="PiVisitTakeOffFull" xml:space="preserve">
+    <value>Ertrag abholen: Das Lager ist voll, Ertrag geht verloren (geschätzt).</value>
+  </data>
+  <data name="PiVisitTakeOffFilling" xml:space="preserve">
+    <value>Ertrag abholen: Das Lager ist in {0} voll (geschätzt).</value>
+  </data>
+  <data name="PiVisitTakeOffCollect" xml:space="preserve">
+    <value>Ertrag bei der Gelegenheit mitnehmen (geschätzt).</value>
+  </data>
+  <data name="PiVisitBringOut" xml:space="preserve">
+    <value>Material bringen: Es ist seit {0} aufgebraucht (geschätzt).</value>
+  </data>
+  <data name="PiVisitBringLow" xml:space="preserve">
+    <value>Material bringen: Es ist in {0} aufgebraucht (geschätzt).</value>
+  </data>
+  <data name="PiVisitNoRoom" xml:space="preserve">
+    <value>Auf dem Planeten ist kein Platz dafür.</value>
+  </data>
+  <data name="PiVisitBringLimited" xml:space="preserve">
+    <value>Was hineinpasst, reicht {0} Tage statt {1}.</value>
+  </data>
+  <data name="PiVisitBringLastsOne" xml:space="preserve">
+    <value>Es reicht {0} Tag.</value>
+  </data>
+  <data name="PiVisitBringLastsOther" xml:space="preserve">
+    <value>Es reicht {0} Tage.</value>
+  </data>
+  <data name="PiVisitHave" xml:space="preserve">
+    <value>{0:N0} in {1}</value>
+  </data>
+  <data name="PiVisitHaveMore" xml:space="preserve">
+    <value>{0:N0} in {1}, {2:N0} anderswo</value>
+  </data>
+  <data name="PiVisitOnColonies" xml:space="preserve">
+    <value>{0:N0} warten auf Ihren Kolonien</value>
+  </data>
+  <data name="PiVisitNoneOwned" xml:space="preserve">
+    <value>nicht vorhanden</value>
+  </data>
+  <data name="WantedByColonies" xml:space="preserve">
+    <value>anstehende Kolonien</value>
+  </data>
+  <data name="PartlySnoozed" xml:space="preserve">
+    <value>Ein Teil davon war bis {0} zurückgestellt.</value>
   </data>
   <data name="PiSetUpTitleOne" xml:space="preserve">
     <value>Kolonie einrichten – {0} Slot frei</value>

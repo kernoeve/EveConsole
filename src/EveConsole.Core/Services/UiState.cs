@@ -39,6 +39,8 @@ public static class UiState
     public const string ProdCalcAcquisition  = "prodcalc.acquisition_cost";
     /// <summary>What is in the calculator's queue, saved as a plan or not, and which saved plan it came from.</summary>
     public const string ProdCalcQueue        = "prodcalc.queue";
+    /// <summary>How many days a planned PI login is to cover.</summary>
+    public const string PiVisitDays          = "pi.visit_days";
     public const string ProdCalcPlan         = "prodcalc.plan";
     public const string UniverseWormholes    = "universe.wormholes";
     public const string UniverseStorms       = "universe.storms";

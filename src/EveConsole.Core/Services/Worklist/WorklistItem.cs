@@ -154,6 +154,11 @@ public sealed record WorklistBillLine(int TypeId, string TypeName, long Wanted, 
     public PrintKind Print { get; init; }
 }
 
+/// <summary>One planet of a Planetary Industry visit: what to do there, and the goods.</summary>
+/// <param name="WhatToDo">In sentences, most urgent first.</param>
+public sealed record WorklistPlanet(int PlanetId, string Name, string WhatToDo,
+                                    IReadOnlyList<WorklistLine> TakeOff, IReadOnlyList<WorklistLine> Bring);
+
 public sealed record WorklistLine(int TypeId, string TypeName, long Quantity)
 {
     /// <summary>Where this line is and who has it, when its task is on no one station or pilot: a
@@ -427,6 +432,16 @@ public sealed record WorklistItem
     /// Empty for tasks about a single item, and the row then has nothing to expand.</para>
     /// </summary>
     public IReadOnlyList<WorklistLine> Lines { get; init; } = [];
+
+    /// <summary>A Planetary Industry visit, planet by planet; <see cref="Lines"/> then has the same goods added up.</summary>
+    public IReadOnlyList<WorklistPlanet> Planets { get; init; } = [];
+
+    /// <summary>Something to know about the task itself rather than its work, as a row of its own.</summary>
+    public string Note { get; init; } = "";
+
+    /// <summary>Keys of tasks this one replaced. Its age carries on from theirs, and their snooze
+    /// where every one of them was snoozed; where only some were, the task says so.</summary>
+    public IReadOnlyList<string> FormerKeys { get; init; } = [];
 
     /// <summary>What a delivery of finished jobs hands over, and where: what it makes available to a
     /// job waiting there, which a task on no station cannot say through its own location.</summary>

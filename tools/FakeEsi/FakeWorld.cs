@@ -200,6 +200,8 @@ public sealed class FakeWorld
     public const int MinA = 900_001, MinB = 900_002, Ore = 900_020, Hull = 900_030, Hauler = 900_040;
     public const int Part = 900_050, PartPrint = 900_051, CitadelType = 900_060, Container = 900_070, FuelBlock = 900_080;
     public const int ImplantA = 900_090, ImplantB = 900_091, SkillBase = 900_100;
+    /// <summary>What a colony of a check's own looks like, by planet; any other is the usual extractor.</summary>
+    public System.Collections.Concurrent.ConcurrentDictionary<int, object> Layouts { get; } = [];
     public const int CommandCenter = 900_200, Extractor = 900_201, Resource = 900_210;
     public const int DenType = 900_300, DungeonType = 900_310, Weapon = 900_400;
 

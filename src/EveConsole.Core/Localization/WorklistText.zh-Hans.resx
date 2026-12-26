@@ -2590,41 +2590,77 @@
   <data name="KindTipPi" xml:space="preserve">
     <value>行星开发</value>
   </data>
-  <data name="PiRestartTitle" xml:space="preserve">
-    <value>重启 {0} 上的采集器</value>
-  </data>
-  <data name="PiRestartStoppedDetail" xml:space="preserve">
-    <value>已于 {0} 前停止，停止时间：{1}（精确）。</value>
-  </data>
-  <data name="PiRestartStoppingDetail" xml:space="preserve">
-    <value>将在 {0} 后停止，停止时间：{1}（精确）。</value>
-  </data>
   <data name="PiRestartWaiting" xml:space="preserve">
     <value>仍将运行 {0}</value>
   </data>
-  <data name="PiHaulOutTitle" xml:space="preserve">
-    <value>运走 {0} 的产出</value>
+  <data name="PiVisitTitleOther" xml:space="preserve">
+    <value>前往 {1} 的 {0} 颗行星：{2}</value>
   </data>
-  <data name="PiHaulOutSystemOther" xml:space="preserve">
-    <value>运走 {1} 中 {0} 颗行星的产出</value>
+  <data name="PiReasonExtractorsStopped" xml:space="preserve">
+    <value>采集器已停止</value>
   </data>
-  <data name="PiHaulOutFull" xml:space="preserve">
-    <value>{0}：储藏已满，产出正在损失（预计）</value>
+  <data name="PiReasonExtractorsStopping" xml:space="preserve">
+    <value>采集器即将停止</value>
   </data>
-  <data name="PiHaulOutFilling" xml:space="preserve">
-    <value>{0}：储藏将在 {1} 后装满（预计）</value>
+  <data name="PiReasonInputsOut" xml:space="preserve">
+    <value>工厂原料已耗尽</value>
   </data>
-  <data name="PiHaulOutCollect" xml:space="preserve">
-    <value>{0}：产出已占储藏一半或以上（预计）</value>
+  <data name="PiReasonInputsLow" xml:space="preserve">
+    <value>原料即将耗尽</value>
   </data>
-  <data name="PiHaulInTitle" xml:space="preserve">
-    <value>向 {0} 运送原料</value>
+  <data name="PiReasonStorageFull" xml:space="preserve">
+    <value>储藏已满</value>
   </data>
-  <data name="PiHaulInOutDetailOther" xml:space="preserve">
-    <value>原料已于 {1} 前耗尽（预计）：工厂处于空闲。此趟可提供 {0} 天的运转量。</value>
+  <data name="PiReasonStorageFilling" xml:space="preserve">
+    <value>储藏即将装满</value>
   </data>
-  <data name="PiHaulInLowDetailOther" xml:space="preserve">
-    <value>原料将在 {1} 后耗尽（预计）。此趟可提供 {0} 天的运转量。</value>
+  <data name="PiVisitRestartStopped" xml:space="preserve">
+    <value>重启采集器：已于 {0} 前停止，停止时间：{1}（精确）。</value>
+  </data>
+  <data name="PiVisitRestartStopping" xml:space="preserve">
+    <value>重启采集器：将在 {0} 后停止，停止时间：{1}（精确）。</value>
+  </data>
+  <data name="PiVisitTakeOffFull" xml:space="preserve">
+    <value>运走产出：储藏已满，产出正在损失（预计）。</value>
+  </data>
+  <data name="PiVisitTakeOffFilling" xml:space="preserve">
+    <value>运走产出：储藏将在 {0} 后装满（预计）。</value>
+  </data>
+  <data name="PiVisitTakeOffCollect" xml:space="preserve">
+    <value>顺路运走产出（预计）。</value>
+  </data>
+  <data name="PiVisitBringOut" xml:space="preserve">
+    <value>运送原料：已于 {0} 前耗尽（预计）。</value>
+  </data>
+  <data name="PiVisitBringLow" xml:space="preserve">
+    <value>运送原料：将在 {0} 后耗尽（预计）。</value>
+  </data>
+  <data name="PiVisitNoRoom" xml:space="preserve">
+    <value>行星上没有剩余空间。</value>
+  </data>
+  <data name="PiVisitBringLimited" xml:space="preserve">
+    <value>空间只够 {0} 天的用量，而不是 {1} 天。</value>
+  </data>
+  <data name="PiVisitBringLastsOther" xml:space="preserve">
+    <value>可用 {0} 天。</value>
+  </data>
+  <data name="PiVisitHave" xml:space="preserve">
+    <value>{1} 有 {0:N0}</value>
+  </data>
+  <data name="PiVisitHaveMore" xml:space="preserve">
+    <value>{1} 有 {0:N0}，其他地方有 {2:N0}</value>
+  </data>
+  <data name="PiVisitOnColonies" xml:space="preserve">
+    <value>您的殖民地上有 {0:N0}</value>
+  </data>
+  <data name="PiVisitNoneOwned" xml:space="preserve">
+    <value>没有库存</value>
+  </data>
+  <data name="WantedByColonies" xml:space="preserve">
+    <value>待前往的殖民地</value>
+  </data>
+  <data name="PartlySnoozed" xml:space="preserve">
+    <value>其中一部分已延后至 {0}。</value>
   </data>
   <data name="PiSetUpTitleOther" xml:space="preserve">
     <value>建立殖民地——{0} 个栏位空闲</value>

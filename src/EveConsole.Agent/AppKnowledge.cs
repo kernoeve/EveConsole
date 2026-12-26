@@ -67,9 +67,8 @@ public static class AppKnowledge
         a character's Skills tab — open that skill.
 
         ### Industry Jobs
-        Every manufacturing, reaction, invention and research job. Filter by status (active,
-        delivered), activity and character or corp owner, and search by blueprint or output
-        item.
+        Every manufacturing, reaction, invention and research job. Filter by status,
+        activity and owner; search by blueprint or output.
 
         ### Indy Parks
         Define "industry parks": which structures you run each category of item in, with per-item
@@ -77,7 +76,8 @@ public static class AppKnowledge
         structure effects — used by the Production Calculator and the build-cost engine.
 
         ### Planetary Industry
-        PI characters' colonies: extractor end (exact), storage full and inputs out (estimated), profit; colony detail; slots.
+        PI characters' colonies: extractor end (exact), storage full and inputs out (estimated), profit,
+        CPU/power, slots. Visits: when to log in, what to restart, take off and bring at a chosen time.
 
         ### Production Calc (Production Calculator)
         Plan manufacturing down the full build chain: cost, materials, jobs, from an Indy Park and
@@ -97,10 +97,8 @@ public static class AppKnowledge
         config (the Market Sources configs) and a mode: "Build & Sell Order" (against the lowest
         sell) or "Build & Sell to Buy Order" (against the highest buy). Columns: Profit/Unit,
         Margin, Build Time / Slot Days (one unit), Profit per Slot Day, and 30-day units and ISK
-        sold. Sorted by ISK Sold 30d by default; market, mode, filters and
-        sort are remembered. Build cost and time both use the
-        default Indy Park; time assumes a TE20 blueprint and maxed skills with that park's
-        structure role and rig time bonuses per category, so Slot Days match the actual setup.
+        sold. Build cost and time use the default Indy Park; time assumes a TE20 blueprint and
+        maxed skills with that park's structure and rig time bonuses.
         Items with no sell orders still show, priced from the 30-day history average with a "*" on
         Sell Price. Optional "Min 30d ISK Vol" / "Min 30d Unit Vol" filters; exclude market groups
         with "+ Add Group" (none by default).

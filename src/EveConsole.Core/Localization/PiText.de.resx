@@ -598,4 +598,184 @@
   <data name="SummaryWaiting" xml:space="preserve">
     <value>{0} m³ Exporte abholbereit, Wert {1} ISK</value>
   </data>
+  <data name="TabVisits" xml:space="preserve">
+    <value>Besuche</value>
+  </data>
+  <data name="VisitsLogInBy" xml:space="preserve">
+    <value>Einloggen bis {0} ({1}): {2}</value>
+  </data>
+  <data name="VisitsNeedNow" xml:space="preserve">
+    <value>Ihre Kolonien brauchen Sie jetzt: {0}</value>
+  </data>
+  <data name="VisitsNothingComing" xml:space="preserve">
+    <value>In den nächsten 30 Tagen steht nichts an.</value>
+  </data>
+  <data name="VisitsWhatWhere" xml:space="preserve">
+    <value>{0} – {1}, {2}</value>
+  </data>
+  <data name="VisitsComing" xml:space="preserve">
+    <value>Was ansteht</value>
+  </data>
+  <data name="ComingExtractor" xml:space="preserve">
+    <value>Extraktor stoppt: {0}</value>
+  </data>
+  <data name="ComingStorage" xml:space="preserve">
+    <value>{0} ist voll</value>
+  </data>
+  <data name="ComingInput" xml:space="preserve">
+    <value>{0} ist aufgebraucht</value>
+  </data>
+  <data name="TimeExact" xml:space="preserve">
+    <value>exakt</value>
+  </data>
+  <data name="TimeEstimate" xml:space="preserve">
+    <value>geschätzt</value>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>Wann</value>
+  </data>
+  <data name="ColTimeLeft" xml:space="preserve">
+    <value>Verbleibend</value>
+  </data>
+  <data name="ColWhat" xml:space="preserve">
+    <value>Was</value>
+  </data>
+  <data name="ColAccuracy" xml:space="preserve">
+    <value>Genauigkeit</value>
+  </data>
+  <data name="VisitsPlan" xml:space="preserve">
+    <value>Login planen</value>
+  </data>
+  <data name="VisitsLogin" xml:space="preserve">
+    <value>Einloggen am</value>
+  </data>
+  <data name="VisitsDays" xml:space="preserve">
+    <value>Tage abdecken</value>
+  </data>
+  <data name="TipVisitsDays" xml:space="preserve">
+    <value>So lange sollen die Kolonien nach diesem Login laufen. Extraktoren, die früher stoppen, werden neu gestartet, und Material wird für diese Zeit gebracht.</value>
+  </data>
+  <data name="VisitsNow" xml:space="preserve">
+    <value>Jetzt</value>
+  </data>
+  <data name="VisitsUseLogInBy" xml:space="preserve">
+    <value>Spätester Login</value>
+  </data>
+  <data name="TipVisitsUseLogInBy" xml:space="preserve">
+    <value>Der erste Zeitpunkt, an dem eine Kolonie Sie braucht</value>
+  </data>
+  <data name="VisitsAllCharacters" xml:space="preserve">
+    <value>Alle Charaktere</value>
+  </data>
+  <data name="VisitsPlanForOne" xml:space="preserve">
+    <value>Login am {1} ({2}), für {0} Tag</value>
+  </data>
+  <data name="VisitsPlanForOther" xml:space="preserve">
+    <value>Login am {1} ({2}), für {0} Tage</value>
+  </data>
+  <data name="VisitsNothingToDo" xml:space="preserve">
+    <value>Dann ist nichts zu tun.</value>
+  </data>
+  <data name="ColRestart" xml:space="preserve">
+    <value>Neu starten</value>
+  </data>
+  <data name="VisitsRestart" xml:space="preserve">
+    <value>Extraktoren</value>
+  </data>
+  <data name="ColTakeOff" xml:space="preserve">
+    <value>Abholen (geschätzt)</value>
+  </data>
+  <data name="ColBring" xml:space="preserve">
+    <value>Bringen (geschätzt)</value>
+  </data>
+  <data name="ColLasts" xml:space="preserve">
+    <value>Reicht</value>
+  </data>
+  <data name="VisitsLastsOne" xml:space="preserve">
+    <value>{0} Tag</value>
+  </data>
+  <data name="VisitsLastsOther" xml:space="preserve">
+    <value>{0} Tage</value>
+  </data>
+  <data name="VisitsLastsOnly" xml:space="preserve">
+    <value>{0} von {1} Tagen: mehr passt nicht hinein</value>
+  </data>
+  <data name="VisitsNoRoom" xml:space="preserve">
+    <value>Kein Platz auf dem Planeten</value>
+  </data>
+  <data name="VisitsBring" xml:space="preserve">
+    <value>Zu bringen</value>
+  </data>
+  <data name="VisitsFetch" xml:space="preserve">
+    <value>Abzuholen</value>
+  </data>
+  <data name="VisitsTotal" xml:space="preserve">
+    <value>{0} m³, {1} ISK</value>
+  </data>
+  <data name="ColUnits" xml:space="preserve">
+    <value>Einheiten</value>
+  </data>
+  <data name="ColVolumeM3" xml:space="preserve">
+    <value>m³</value>
+  </data>
+  <data name="ColIsk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="ColInAssets" xml:space="preserve">
+    <value>In Ihrem Besitz</value>
+  </data>
+  <data name="ColOnColonies" xml:space="preserve">
+    <value>Auf Ihren Kolonien</value>
+  </data>
+  <data name="ColMissing" xml:space="preserve">
+    <value>Fehlt</value>
+  </data>
+  <data name="TipHave" xml:space="preserve">
+    <value>Gemessen am Bedarf aller Charaktere zusammen</value>
+  </data>
+  <data name="VisitsNoneInAssets" xml:space="preserve">
+    <value>Nicht vorhanden</value>
+  </data>
+  <data name="VisitsStockAt" xml:space="preserve">
+    <value>{0:N0} in {1}</value>
+  </data>
+  <data name="VisitsCopy" xml:space="preserve">
+    <value>Liste kopieren</value>
+  </data>
+  <data name="TipVisitsCopy" xml:space="preserve">
+    <value>Ein Gegenstand mit Menge pro Zeile</value>
+  </data>
+  <data name="VisitsCopied" xml:space="preserve">
+    <value>Liste kopiert</value>
+  </data>
+  <data name="SectionStorageAhead" xml:space="preserve">
+    <value>Lagerstand im Zeitverlauf (geschätzt)</value>
+  </data>
+  <data name="StorageFillsAt" xml:space="preserve">
+    <value>{0} ist {1} voll, am {2}.</value>
+  </data>
+  <data name="StorageFullSince" xml:space="preserve">
+    <value>{0} ist seit {1} voll.</value>
+  </data>
+  <data name="StorageLostUntil" xml:space="preserve">
+    <value>Bis {0} gehen Güter im Wert von {1} ISK verloren.</value>
+  </data>
+  <data name="StorageNeverFills" xml:space="preserve">
+    <value>Innerhalb von 30 Tagen wird nichts voll.</value>
+  </data>
+  <data name="CapacityCpu" xml:space="preserve">
+    <value>CPU: {0:N0} von {1:N0} tf genutzt ({3} %), {2:N0} tf frei</value>
+  </data>
+  <data name="CapacityPower" xml:space="preserve">
+    <value>Stromnetz: {0:N0} von {1:N0} MW genutzt ({3} %), {2:N0} MW frei</value>
+  </data>
+  <data name="CapacityCpuFirst" xml:space="preserve">
+    <value>Die CPU geht zuerst aus.</value>
+  </data>
+  <data name="CapacityPowerFirst" xml:space="preserve">
+    <value>Das Stromnetz geht zuerst aus.</value>
+  </data>
+  <data name="CapacityEstimate" xml:space="preserve">
+    <value>Eine Schätzung: Der Bedarf ausgebauter Verbindungen ist nicht veröffentlicht.</value>
+  </data>
 </root>

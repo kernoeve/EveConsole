@@ -348,7 +348,7 @@ public static class FakeEsi
         Char("characters/{}/killmails/recent", "esi-killmails.read_killmails.v1", (p, c) => FakeResponse.Paged(p.Killmails, 1_000, c.Page, 300));
         Char("characters/{}/planets", Planets, (p, _) => Json(p.Colonies, 600));
         Char("characters/{}/planets/{}", Planets, (p, c) =>
-            p.Colonies.Any(col => col.PlanetId == c.Id(1)) ? Json(Layout(w), 600) : FakeResponse.Error(404, "Colony not found"));
+            p.Colonies.Any(col => col.PlanetId == c.Id(1)) ? Json(w.Layouts.GetValueOrDefault((int)c.Id(1)) ?? Layout(w), 600) : FakeResponse.Error(404, "Colony not found"));
         // A pilot's search, by the categories asked for: the stations and the citadel, and the made-up
         // world's other names, whose names hold what was typed. Only the categories that found something.
         Char("characters/{}/search", "esi-search.search_structures.v1", (p, c) =>
