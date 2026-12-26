@@ -1464,6 +1464,45 @@
   <data name="RouteNone" xml:space="preserve">
     <value>1ジャンプあたり{0:N2} ly以内のルートはありません。ジャンプ距離の長い船体か、より高いジャンプドライブキャリブレーションが必要です。</value>
   </data>
+  <data name="JumpPilotLabel" xml:space="preserve">
+    <value>パイロット</value>
+  </data>
+  <data name="JumpNoPilot" xml:space="preserve">
+    <value>パイロットなし</value>
+  </data>
+  <data name="TipJumpPilot" xml:space="preserve">
+    <value>時間はこのパイロットのジャンプ疲労から計算され、2つのスキルが下に入力されます。スキルは変更できます。</value>
+  </data>
+  <data name="StatusLoadPilotsFailed" xml:space="preserve">
+    <value>キャラクターを読み込めませんでした：{0}</value>
+  </data>
+  <data name="JumpTimes" xml:space="preserve">
+    <value>待ち時間 {0} · {1} 出発、{2} 到着（EVE時間） · 到着時の疲労 {3}、{4} に解消</value>
+  </data>
+  <data name="JumpStartNobody" xml:space="preserve">
+    <value>疲労なしから計算しています。パイロットを選ぶと、その疲労から計算します。</value>
+  </data>
+  <data name="JumpStartUnknown" xml:space="preserve">
+    <value>{0}のジャンプ疲労はまだ取得されていないため、疲労なしから計算しています。</value>
+  </data>
+  <data name="JumpStartFrom" xml:space="preserve">
+    <value>{0}から計算：疲労 {1}、ジャンプ可能まで {2}、{3} に取得。それ以降のジャンプは含まれません。</value>
+  </data>
+  <data name="TipJumpTimes" xml:space="preserve">
+    <value>各ジャンプはドライブが使えるようになり次第行うものとします。長いジャンプや疲労が残った状態でのジャンプは待ち時間を延ばします。一部の船体は距離の一部だけが計算されます。</value>
+  </data>
+  <data name="ColWaitFirst" xml:space="preserve">
+    <value>ジャンプ前の待ち</value>
+  </data>
+  <data name="ColFatigueAfter" xml:space="preserve">
+    <value>ジャンプ後の疲労</value>
+  </data>
+  <data name="JumpStopAvoided" xml:space="preserve">
+    <value>⚠ 回避リストに入っています</value>
+  </data>
+  <data name="RouteNoneAvoided" xml:space="preserve">
+    <value>1回のジャンプ {0:N2} ly 以内で、回避リストを避けられるルートはありません。</value>
+  </data>
   <data name="IndexShortManufacturing" xml:space="preserve">
     <value>製造</value>
   </data>

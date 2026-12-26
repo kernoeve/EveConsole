@@ -1590,6 +1590,45 @@
   <data name="RouteNone" xml:space="preserve">
     <value>Нет маршрута с прыжками не длиннее {0:N2} св. г. Нужен корпус с большей дальностью или более высокий уровень навыка «Калибровка гипердвигателей».</value>
   </data>
+  <data name="JumpPilotLabel" xml:space="preserve">
+    <value>ПИЛОТ</value>
+  </data>
+  <data name="JumpNoPilot" xml:space="preserve">
+    <value>Без пилота</value>
+  </data>
+  <data name="TipJumpPilot" xml:space="preserve">
+    <value>Время считается от усталости от гиперпрыжков этого пилота, а два его навыка подставляются ниже. Их можно изменить.</value>
+  </data>
+  <data name="StatusLoadPilotsFailed" xml:space="preserve">
+    <value>Не удалось загрузить ваших персонажей: {0}</value>
+  </data>
+  <data name="JumpTimes" xml:space="preserve">
+    <value>Ожидание {0} · вылет в {1}, прибытие в {2} (EVE) · усталость по прибытии {3}, пройдёт в {4}</value>
+  </data>
+  <data name="JumpStartNobody" xml:space="preserve">
+    <value>Считается без начальной усталости. Выберите пилота, чтобы учесть его усталость.</value>
+  </data>
+  <data name="JumpStartUnknown" xml:space="preserve">
+    <value>Усталость от гиперпрыжков для {0} ещё не прочитана, поэтому считается с нуля.</value>
+  </data>
+  <data name="JumpStartFrom" xml:space="preserve">
+    <value>Отсчёт от {0}: усталость {1}, прыжок возможен через {2}, прочитано в {3}. Более поздний прыжок не учтён.</value>
+  </data>
+  <data name="TipJumpTimes" xml:space="preserve">
+    <value>Каждый прыжок совершается, как только двигатель готов. Дальние прыжки и прыжки с усталостью удлиняют ожидание. Для некоторых корпусов учитывается лишь часть расстояния.</value>
+  </data>
+  <data name="ColWaitFirst" xml:space="preserve">
+    <value>Ждать перед</value>
+  </data>
+  <data name="ColFatigueAfter" xml:space="preserve">
+    <value>Усталость после</value>
+  </data>
+  <data name="JumpStopAvoided" xml:space="preserve">
+    <value>⚠ В списке избегания</value>
+  </data>
+  <data name="RouteNoneAvoided" xml:space="preserve">
+    <value>Нет маршрута с прыжками до {0:N2} св. г. в обход списка избегания.</value>
+  </data>
   <data name="IndexShortManufacturing" xml:space="preserve">
     <value>Произв.</value>
   </data>

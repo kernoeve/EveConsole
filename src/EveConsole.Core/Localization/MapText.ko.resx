@@ -1464,6 +1464,45 @@
   <data name="RouteNone" xml:space="preserve">
     <value>점프당 {0:N2}광년 안에서 갈 수 있는 경로가 없습니다. 점프 거리가 더 긴 선체나 더 높은 점프 드라이브 최적화 스킬이 필요합니다.</value>
   </data>
+  <data name="JumpPilotLabel" xml:space="preserve">
+    <value>파일럿</value>
+  </data>
+  <data name="JumpNoPilot" xml:space="preserve">
+    <value>파일럿 없음</value>
+  </data>
+  <data name="TipJumpPilot" xml:space="preserve">
+    <value>시간은 이 파일럿의 점프 피로도에서 시작하며, 두 스킬이 아래에 채워집니다. 스킬은 계속 변경할 수 있습니다.</value>
+  </data>
+  <data name="StatusLoadPilotsFailed" xml:space="preserve">
+    <value>캐릭터를 불러올 수 없습니다: {0}</value>
+  </data>
+  <data name="JumpTimes" xml:space="preserve">
+    <value>대기 {0} · {1} 출발, {2} 도착 (EVE) · 도착 시 피로도 {3}, {4}에 해소</value>
+  </data>
+  <data name="JumpStartNobody" xml:space="preserve">
+    <value>피로도 없이 시작합니다. 파일럿을 선택하면 그 피로도에서 시작합니다.</value>
+  </data>
+  <data name="JumpStartUnknown" xml:space="preserve">
+    <value>{0}의 점프 피로도를 아직 읽지 못해 피로도 없이 시작합니다.</value>
+  </data>
+  <data name="JumpStartFrom" xml:space="preserve">
+    <value>{0} 기준: 피로도 {1}, 점프 가능까지 {2}, {3}에 읽음. 그 이후의 점프는 반영되지 않습니다.</value>
+  </data>
+  <data name="TipJumpTimes" xml:space="preserve">
+    <value>각 점프는 드라이브가 준비되는 즉시 실행한다고 봅니다. 긴 점프나 피로한 상태의 점프는 대기 시간을 늘립니다. 일부 선체는 거리의 일부만 계산됩니다.</value>
+  </data>
+  <data name="ColWaitFirst" xml:space="preserve">
+    <value>점프 전 대기</value>
+  </data>
+  <data name="ColFatigueAfter" xml:space="preserve">
+    <value>점프 후 피로도</value>
+  </data>
+  <data name="JumpStopAvoided" xml:space="preserve">
+    <value>⚠ 회피 목록에 있음</value>
+  </data>
+  <data name="RouteNoneAvoided" xml:space="preserve">
+    <value>점프당 {0:N2}광년 이내에서 회피 목록을 피하는 경로가 없습니다.</value>
+  </data>
   <data name="IndexShortManufacturing" xml:space="preserve">
     <value>제조</value>
   </data>

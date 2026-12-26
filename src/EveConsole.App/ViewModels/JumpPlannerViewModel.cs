@@ -37,10 +37,15 @@ public sealed class WaypointVm(
         ? string.Format(MapText.WaypointDetailHighSec, RegionLabel, SecurityText)
         : IsPinned ? string.Format(MapText.WaypointDetailPinned, RegionLabel, SecurityText)
                    : $"{RegionLabel} · {SecurityText}";
+
+    /// <summary>On the avoid list. Kept all the same: the user put it here.</summary>
+    public bool IsAvoided => RouteAvoidList.Contains(Id);
+
+    public void AvoidListChanged() => this.RaisePropertyChanged(nameof(IsAvoided));
 }
 
 /// <summary>One jump on the planned route.</summary>
-public sealed class JumpLegVm
+public sealed class JumpLegVm : ReactiveObject
 {
     public required int    Number     { get; init; }
     public required int    FromSystemId { get; init; }
@@ -84,6 +89,29 @@ public sealed class JumpLegVm
     public string DistanceText  => $"{DistanceLy:N3} ly";
     public string FuelText      => Fuel.ToString("N0", CultureInfo.InvariantCulture);
     public string SecurityText  => ToSecurity.ToString("N2", CultureInfo.InvariantCulture);
+
+    /// <summary>The jump on the clock. Worked out again for another pilot, without planning again.</summary>
+    public TimedJump? Timing
+    {
+        get;
+        set { this.RaiseAndSetIfChanged(ref field, value); this.RaisePropertyChanged(nameof(WaitText)); this.RaisePropertyChanged(nameof(FatigueText)); }
+    }
+
+    public string WaitText    => Timing is { } t ? Clock(t.Wait) : "";
+    public string FatigueText => Timing is { } t ? Clock(t.FatigueAfter) : "";
+
+    /// <summary>"6:00", or "1:05:30" past the hour, a started second counted whole.</summary>
+    internal static string Clock(TimeSpan t)
+    {
+        t = TimeSpan.FromSeconds(Math.Ceiling(Math.Round(t.TotalSeconds, 3)));
+        return t.TotalHours >= 1 ? $"{(int)t.TotalHours}:{t:mm\\:ss}" : $"{t:m\\:ss}";
+    }
+}
+
+/// <summary>An entry of the pilot picker: one of the user's characters, or nobody.</summary>
+public sealed record JumpPilotChoice(JumpPilot? Pilot)
+{
+    public override string ToString() => Pilot?.Name ?? MapText.JumpNoPilot;
 }
 
 public sealed class JumpPlannerViewModel : ReactiveObject
@@ -110,6 +138,7 @@ public sealed class JumpPlannerViewModel : ReactiveObject
             MapLinks      = null;
             MapCandidates = null;
             TotalsText    = "";
+            Retime();
             StatusText = MapText.StatusAddStartAndDestination;
         });
 
@@ -132,6 +161,7 @@ public sealed class JumpPlannerViewModel : ReactiveObject
         });
 
         _ = LoadShipsAsync();
+        _ = LoadPilotsAsync();
     }
 
     public ObservableCollection<JumpShip>  Ships     { get; } = [];
@@ -168,6 +198,97 @@ public sealed class JumpPlannerViewModel : ReactiveObject
 
     private int _jfcLevel = 4;
     public int JfcLevel { get => _jfcLevel; set => this.RaiseAndSetIfChanged(ref _jfcLevel, value); }
+
+    // ── Pilot and fatigue ────────────────────────────────────────────────────
+
+    /// <summary>Nobody, then the user's characters by name.</summary>
+    public ObservableCollection<JumpPilotChoice> Pilots { get; } = [new(null)];
+
+    private JumpPilotChoice? _selectedPilot;
+    /// <summary>Whose fatigue the route starts from. Picking somebody fills in their two skills. Remembered.</summary>
+    public JumpPilotChoice? SelectedPilot
+    {
+        get => _selectedPilot;
+        set
+        {
+            // A list letting go of its choice is no choice.
+            if (value is null) { this.RaisePropertyChanged(); return; }
+            if (ReferenceEquals(value, _selectedPilot)) return;
+            _selectedPilot = value;
+            this.RaisePropertyChanged();
+            UiState.Set(UiState.JumpPlannerPilot, value.Pilot?.Id.ToString(CultureInfo.InvariantCulture) ?? "");
+            if (value.Pilot?.JumpDriveCalibration is { } jdc) JdcLevel = jdc;
+            if (value.Pilot?.JumpFuelConservation is { } jfc) JfcLevel = jfc;
+            Retime();
+        }
+    }
+
+    /// <summary>The characters as last read, and the one remembered chosen again. Their skills are filled in only for a new choice, so
+    /// levels changed by hand stay.</summary>
+    public async Task LoadPilotsAsync()
+    {
+        try
+        {
+            var pilots = await Task.Run(() => _planner.PilotsAsync());
+            var chosen = _selectedPilot is { } s ? s.Pilot?.Id
+                : long.TryParse(UiState.Get(UiState.JumpPlannerPilot), NumberStyles.Integer, CultureInfo.InvariantCulture, out var kept) ? kept : null;
+            var first  = _selectedPilot is null;
+            var now    = pilots.Select(p => new JumpPilotChoice(p)).Prepend(new JumpPilotChoice(null)).ToList();
+            var pick   = now.FirstOrDefault(p => p.Pilot?.Id == chosen) ?? now[0];
+            Pilots.Clear();
+            foreach (var p in now) Pilots.Add(p);
+            if (first) SelectedPilot = pick;
+            else
+            {
+                _selectedPilot = pick;
+                this.RaisePropertyChanged(nameof(SelectedPilot));
+                Retime();
+            }
+        }
+        catch (Exception ex)
+        {
+            StatusText = string.Format(MapText.StatusLoadPilotsFailed, ex.Message);
+        }
+    }
+
+    private string _timesText = "";
+    /// <summary>How long the route takes, when it ends, and the fatigue left then.</summary>
+    public string TimesText { get => _timesText; private set => this.RaiseAndSetIfChanged(ref _timesText, value); }
+
+    private string _startText = "";
+    /// <summary>Which fatigue that starts from, and when it was read.</summary>
+    public string StartText { get => _startText; private set => this.RaiseAndSetIfChanged(ref _startText, value); }
+
+    /// <summary>The hull the legs on screen were planned for; the picker may have moved on.</summary>
+    private double _fatigueShare = 1;
+
+    /// <summary>Puts the legs on the clock, leaving now with the chosen pilot.</summary>
+    private void Retime()
+    {
+        if (Legs.Count == 0) { TimesText = StartText = ""; return; }
+
+        var now   = AppClock.UtcNow;
+        var pilot = SelectedPilot?.Pilot;
+        var start = pilot?.StateAt(now) ?? default;
+        var jumps = JumpFatigue.Plan(start, Legs.Select(l => l.DistanceLy), _fatigueShare);
+        foreach (var (leg, jump) in Legs.Zip(jumps)) leg.Timing = jump;
+
+        var last    = jumps[^1];
+        var arrival = now + last.At;
+        TimesText = string.Format(MapText.JumpTimes, JumpLegVm.Clock(last.At), Eve(now), Eve(arrival),
+                                  JumpLegVm.Clock(last.FatigueAfter), Eve(arrival + last.FatigueAfter));
+        StartText = pilot is null               ? MapText.JumpStartNobody
+            : pilot.ReadAt is not { } readAt    ? string.Format(MapText.JumpStartUnknown, pilot.Name)
+            : string.Format(MapText.JumpStartFrom, pilot.Name, JumpLegVm.Clock(start.Fatigue), JumpLegVm.Clock(start.Wait), Eve(readAt));
+
+        static string Eve(DateTimeOffset at) => at.UtcDateTime.ToString("HH:mm", CultureInfo.InvariantCulture);
+    }
+
+    /// <summary>The avoid list changed: the stops on it are marked anew.</summary>
+    public void AvoidListChanged()
+    {
+        foreach (var w in Waypoints) w.AvoidListChanged();
+    }
 
     public IReadOnlyList<MidpointOption> MidpointOptions { get; } =
     [
@@ -471,7 +592,7 @@ public sealed class JumpPlannerViewModel : ReactiveObject
         if (prev is null || next is null || _maxRangeLy <= 0) return [];
 
         var restriction = SelectedMidpoints?.Value ?? JumpMidpoints.Any;
-        return await _planner.AlternativesAsync(prev.Id, next.Id, _maxRangeLy, restriction);
+        return await _planner.AlternativesAsync(prev.Id, next.Id, _maxRangeLy, restriction, RouteAvoidList.Ids);
     }
 
     /// <summary>
@@ -629,9 +750,12 @@ public sealed class JumpPlannerViewModel : ReactiveObject
         IsBusy = true;
         Legs.Clear();
         TotalsText = "";
+        Retime();
 
         try
         {
+            await LoadPilotsAsync();   // the fatigue as it stands now
+            var avoid       = RouteAvoidList.Ids;
             var restriction = SelectedMidpoints?.Value ?? JumpMidpoints.Any;
             var all         = new List<(JumpLeg Leg, bool EndsWaypoint)>();
             double dist = 0, fuel = 0;
@@ -646,7 +770,7 @@ public sealed class JumpPlannerViewModel : ReactiveObject
                 var b = Waypoints[i + 1];
 
                 var route = await Task.Run(() =>
-                    _planner.PlanAsync(a.Id, b.Id, ship, JdcLevel, JfcLevel, restriction));
+                    _planner.PlanAsync(a.Id, b.Id, ship, JdcLevel, JfcLevel, restriction, avoid));
 
                 range = route.MaxRangeLy;
 
@@ -685,6 +809,8 @@ public sealed class JumpPlannerViewModel : ReactiveObject
             TotalsText = Plurals.Format(MapText.ResourceManager, nameof(MapText.RouteTotalsOther),
                                         all.Count, dist, fuel, fuelName, range);
             StatusText = MapText.StatusRoutePlanned;
+            _fatigueShare = ship.FatigueShare;
+            Retime();
 
             _maxRangeLy = range;
             await BuildMapAsync();

@@ -74,6 +74,17 @@ internal static class MapChecks
         Check("plan: the same system", (await jp.PlanAsync(S5, S5, jf, 0, 0)).Problem == MapText.RouteSameSystem);
         Check("plan: a wormhole system is no start", (await jp.PlanAsync(SDeep, S5, jf, 0, 0)).Problem == MapText.RouteStartHighSec);
 
+        Check("ships: how much of a jump tires, all of it where the hull doesn't say", jf.FatigueShare == 0.1 && ships[0].FatigueShare == 1);
+
+        // The avoid list: another stop is found, the ends are the user's own, and it says when the list is what stands in the way.
+        var clear = await jp.PlanAsync(S2, S5, jf, 5, 5, avoid: [S3, S2, S5]);
+        Check("plan: a stop on the avoid list is gone round", clear.Ok && clear.Legs.Select(l => l.ToSystemId).SequenceEqual([S4, S5]), clear.Problem ?? "");
+        var stuck = await jp.PlanAsync(S2, S5, jf, 0, 0, avoid: [S3]);
+        Check("plan: no route but through the avoid list, said so", stuck.Problem == string.Format(MapText.RouteNoneAvoided, 5.0), stuck.Problem ?? "");
+        Check("plan: no route at all isn't blamed on the list",
+            (await jp.PlanAsync(S6, S2, jf, 0, 0, avoid: [S3])).Problem == string.Format(MapText.RouteNone, 5.0));
+        Check("alternatives: none on the avoid list", (await jp.AlternativesAsync(S2, S5, 10, avoid: [S4])).All(a => a.Id != S4));
+
         var alts = await jp.AlternativesAsync(S2, S5, 10);
         Check("alternatives: every stop in reach of both ends, the shortest way first",
             alts.Select(a => a.Id).SequenceEqual([S3, S4]) && Near(alts[0].InLy, 4) && Near(alts[0].OutLy, 7) && alts[0].MapX == 6 * Ly && alts[1].MapY == -2 * Ly,

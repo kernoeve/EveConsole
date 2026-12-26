@@ -2006,6 +2006,58 @@ Owned by {3}</value>
     <value>No route within {0:N2} ly per jump. A longer-ranged hull or more Jump Drive Calibration would be needed.</value>
     <comment>Jump Planner status line, after "system to system: " (StatusLegProblem): no route at this range. {0} is the jump range in light years (ly); Jump Drive Calibration is a skill's name.</comment>
   </data>
+  <data name="JumpPilotLabel" xml:space="preserve">
+    <value>PILOT</value>
+    <comment>Jump Planner, label over the list of the user's characters: whose jump fatigue the route starts from.</comment>
+  </data>
+  <data name="JumpNoPilot" xml:space="preserve">
+    <value>No pilot</value>
+    <comment>First entry of the Jump Planner's pilot list: nobody chosen.</comment>
+  </data>
+  <data name="TipJumpPilot" xml:space="preserve">
+    <value>The times start from this pilot's jump fatigue, and their two skills are filled in below. You can still change the skills.</value>
+    <comment>Tooltip on the Jump Planner's pilot list.</comment>
+  </data>
+  <data name="StatusLoadPilotsFailed" xml:space="preserve">
+    <value>Couldn't load your characters: {0}</value>
+    <comment>Jump Planner status line. {0} is the error's message.</comment>
+  </data>
+  <data name="JumpTimes" xml:space="preserve">
+    <value>{0} of waiting · leave at {1}, arrive at {2} (EVE) · fatigue on arrival {3}, gone at {4}</value>
+    <comment>Jump Planner, under the route's totals. {0} is the time the waits add up to, such as 12:00 or 1:05:30; {1} the time it is now and {2} the time of the last jump, both EVE time; {3} the jump fatigue left by then and {4} the EVE time it has run down.</comment>
+  </data>
+  <data name="JumpStartNobody" xml:space="preserve">
+    <value>Starts from no fatigue. Pick a pilot to start from theirs.</value>
+    <comment>Jump Planner, small line under the route's times, when no pilot is chosen.</comment>
+  </data>
+  <data name="JumpStartUnknown" xml:space="preserve">
+    <value>{0}'s jump fatigue hasn't been read yet, so this starts from none.</value>
+    <comment>Jump Planner, small line under the route's times. {0} is the chosen character's name, whose jump fatigue was never read.</comment>
+  </data>
+  <data name="JumpStartFrom" xml:space="preserve">
+    <value>Starts from {0}: fatigue {1}, can jump in {2}, read at {3}. A jump made since then isn't counted.</value>
+    <comment>Jump Planner, small line under the route's times. {0} is the chosen character's name, {1} their jump fatigue left, {2} the wait before they can jump again, {3} the EVE time this was read from the game.</comment>
+  </data>
+  <data name="TipJumpTimes" xml:space="preserve">
+    <value>Each jump is made the moment the drive is ready. Longer jumps and jumping while tired mean longer waits. Some hulls count only part of the distance.</value>
+    <comment>Tooltip on the Jump Planner's times.</comment>
+  </data>
+  <data name="ColWaitFirst" xml:space="preserve">
+    <value>Wait first</value>
+    <comment>Jump Planner column: how long to wait before this jump can be made.</comment>
+  </data>
+  <data name="ColFatigueAfter" xml:space="preserve">
+    <value>Fatigue after</value>
+    <comment>Jump Planner column: the pilot's jump fatigue once this jump is made.</comment>
+  </data>
+  <data name="JumpStopAvoided" xml:space="preserve">
+    <value>⚠ On your avoid list</value>
+    <comment>Jump Planner, under a stop the user added that is on their avoid list. It is kept.</comment>
+  </data>
+  <data name="RouteNoneAvoided" xml:space="preserve">
+    <value>No route within {0:N2} ly per jump keeps clear of your avoid list.</value>
+    <comment>Jump Planner status line, after "system to system: " (StatusLegProblem): there is a route, but only through systems on the avoid list. {0} is the jump range in light years (ly).</comment>
+  </data>
   <data name="IndexShortManufacturing" xml:space="preserve">
     <value>Mfg</value>
     <comment>System page header, industry indices: short name for the manufacturing cost index, before its value ("Mfg 4.52%"). Keep it as short as the game's own abbreviations.</comment>

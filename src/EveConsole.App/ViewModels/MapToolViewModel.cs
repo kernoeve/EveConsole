@@ -100,6 +100,7 @@ public sealed class MapToolViewModel : ReactiveObject, IDisposable
         {
             var ids = RouteAvoidList.Ids;
             foreach (var tab in AllTabs.OfType<UniverseTabViewModel>()) tab.Map.Avoided = ids;
+            _jumpPlanner?.AvoidListChanged();
         });
         _life.Follow(() => RouteAvoidList.Changed += onAvoided, () => RouteAvoidList.Changed -= onAvoided);
 

@@ -51,6 +51,7 @@ public static class UiState
     public const string UniverseNpcDreads    = "universe.npc_capitals.dreads";
     public const string RouteShowOnMap       = "route.show_on_map";
     public const string JumpPlannerShowOnMap = "jumpplanner.show_on_map";
+    public const string JumpPlannerPilot     = "jumpplanner.pilot";
     public const string JumpRangeShowOnMap   = "jumprange.show_on_map";
     public const string OverviewPeriodHours  = "overview.period_hours";
     public const string MarketSource         = "itembrowser.market_source";

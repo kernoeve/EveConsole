@@ -1506,6 +1506,45 @@ Propietario: {3}</value>
   <data name="RouteNone" xml:space="preserve">
     <value>No hay ruta con {0:N2} AL por salto. Haría falta un casco de mayor alcance o más nivel de Calibración de motor de salto.</value>
   </data>
+  <data name="JumpPilotLabel" xml:space="preserve">
+    <value>PILOTO</value>
+  </data>
+  <data name="JumpNoPilot" xml:space="preserve">
+    <value>Sin piloto</value>
+  </data>
+  <data name="TipJumpPilot" xml:space="preserve">
+    <value>Los tiempos parten de la fatiga de salto de este piloto, y sus dos habilidades se rellenan abajo. Puedes cambiarlas.</value>
+  </data>
+  <data name="StatusLoadPilotsFailed" xml:space="preserve">
+    <value>No se han podido cargar tus personajes: {0}</value>
+  </data>
+  <data name="JumpTimes" xml:space="preserve">
+    <value>{0} de espera · salida a las {1}, llegada a las {2} (EVE) · fatiga al llegar {3}, desaparece a las {4}</value>
+  </data>
+  <data name="JumpStartNobody" xml:space="preserve">
+    <value>Parte sin fatiga. Elige un piloto para partir de la suya.</value>
+  </data>
+  <data name="JumpStartUnknown" xml:space="preserve">
+    <value>La fatiga de salto de {0} aún no se ha leído, así que parte de cero.</value>
+  </data>
+  <data name="JumpStartFrom" xml:space="preserve">
+    <value>Parte de {0}: fatiga {1}, puede saltar en {2}, leído a las {3}. Un salto posterior no se tiene en cuenta.</value>
+  </data>
+  <data name="TipJumpTimes" xml:space="preserve">
+    <value>Cada salto se hace en cuanto el motor está listo. Los saltos largos y saltar con fatiga alargan la espera. Algunos cascos cuentan solo parte de la distancia.</value>
+  </data>
+  <data name="ColWaitFirst" xml:space="preserve">
+    <value>Espera previa</value>
+  </data>
+  <data name="ColFatigueAfter" xml:space="preserve">
+    <value>Fatiga después</value>
+  </data>
+  <data name="JumpStopAvoided" xml:space="preserve">
+    <value>⚠ En tu lista a evitar</value>
+  </data>
+  <data name="RouteNoneAvoided" xml:space="preserve">
+    <value>Ninguna ruta de hasta {0:N2} AL por salto esquiva tu lista a evitar.</value>
+  </data>
   <data name="IndexShortManufacturing" xml:space="preserve">
     <value>Fab.</value>
   </data>
