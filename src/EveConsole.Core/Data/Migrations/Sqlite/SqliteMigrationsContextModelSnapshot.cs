@@ -6278,6 +6278,34 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.ToTable("SavedBattles", (string)null);
                 });
 
+            modelBuilder.Entity("EveConsole.Models.SavedFilter", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Rows")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Tool")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Tool");
+
+                    b.ToTable("SavedFilters");
+                });
+
             modelBuilder.Entity("EveConsole.Models.SavedFit", b =>
                 {
                     b.Property<long>("Id")

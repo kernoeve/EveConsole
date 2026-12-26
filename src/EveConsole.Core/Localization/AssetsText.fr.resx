@@ -97,6 +97,48 @@
   <data name="TheFiltersBelowSearchNote" xml:space="preserve">
     <value>Les filtres ci-dessous recherchent dans ce périmètre.</value>
   </data>
+  <data name="SavedFilterLabel" xml:space="preserve">
+    <value>Filtre enregistré</value>
+  </data>
+  <data name="SavedFilterNone" xml:space="preserve">
+    <value>Aucun</value>
+  </data>
+  <data name="SavedFilterUpdate" xml:space="preserve">
+    <value>Enregistrer les modifications</value>
+  </data>
+  <data name="SavedFilterMenu" xml:space="preserve">
+    <value>Enregistrer le filtre…</value>
+  </data>
+  <data name="SavedFilterNameHint" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SavedFilterSaveNew" xml:space="preserve">
+    <value>Enregistrer comme nouveau</value>
+  </data>
+  <data name="SavedFilterRename" xml:space="preserve">
+    <value>Renommer</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>Supprimer</value>
+  </data>
+  <data name="TitleDeleteSavedFilter" xml:space="preserve">
+    <value>Supprimer le filtre enregistré</value>
+  </data>
+  <data name="ConfirmDeleteSavedFilter" xml:space="preserve">
+    <value>Supprimer le filtre enregistré « {0} » ?</value>
+  </data>
+  <data name="SavedFilterLeftOut" xml:space="preserve">
+    <value>Laissés de côté, car ils n'existent plus dans Biens : {0}</value>
+  </data>
+  <data name="SavedFilterNothing" xml:space="preserve">
+    <value>Rien à enregistrer : aucun filtre n'a de valeur.</value>
+  </data>
+  <data name="SavedFilterNoName" xml:space="preserve">
+    <value>Saisissez d'abord un nom.</value>
+  </data>
+  <data name="SavedFilterNameTaken" xml:space="preserve">
+    <value>Il existe déjà un filtre nommé « {0} ».</value>
+  </data>
   <data name="Apply" xml:space="preserve">
     <value>Appliquer</value>
   </data>

@@ -60,6 +60,12 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
 
         AssetGrid.ItemsSource = ViewModel.DisplayRows;
 
+        ViewModel.Saved.OnScreen      = FiltersOnScreen;
+        ViewModel.Saved.Show          = ShowFiltersAsync;
+        ViewModel.Saved.ConfirmDelete = message => OnUi.InvokeAsync(async () =>
+            TopLevel.GetTopLevel(this) is Window owner
+                && await new ConfirmDialog(message, title: AssetsText.TitleDeleteSavedFilter).ShowDialog<bool>(owner));
+
         if (!_handlersAdded)
         {
             AssetGrid.AddHandler(
@@ -647,15 +653,36 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
 
     private void OnApplyFilterClick(object? sender, RoutedEventArgs e)
     {
-        if (ViewModel is null) return;
-        var filters = _filterControls
+        _ = ViewModel?.ApplyFiltersAsync(FilterRows());
+    }
+
+    private List<(string? Column, FilterOp? Op, string? Value)> FilterRows() =>
+        _filterControls
             .Select(fc => (
                 // The column's name, not the label the picker shows: it goes into the SQL.
-                Column: (fc.ColPicker.SelectedItem as Choice<string>)?.Value,
-                Op:     fc.OpPicker.SelectedItem as FilterOp,
-                Value:  fc.ValBox.Text))
+                (fc.ColPicker.SelectedItem as Choice<string>)?.Value,
+                fc.OpPicker.SelectedItem as FilterOp,
+                fc.ValBox.Text))
             .ToList();
-        _ = ViewModel.ApplyFiltersAsync(filters);
+
+    /// <summary>The rows with a column and a value: those that filter anything.</summary>
+    private IReadOnlyList<ColumnFilter> FiltersOnScreen() =>
+        [.. FilterRows().Where(f => !string.IsNullOrWhiteSpace(f.Column) && f.Op is not null && !string.IsNullOrWhiteSpace(f.Value))
+                        .Select(f => new ColumnFilter(f.Column!, f.Op!, f.Value!))];
+
+    /// <summary>Puts a saved filter's rows in place of those on screen, and applies them.</summary>
+    private Task ShowFiltersAsync(IReadOnlyList<ColumnFilter> filters)
+    {
+        ResetFilterRows();
+        for (var i = 0; i < filters.Count; i++)
+        {
+            if (i > 0) AddFilterRow(withRemove: true);
+            var row = _filterControls[i];
+            row.ColPicker.SelectedItem = AssetBrowserViewModel.FilterableColumnChoices.FirstOrDefault(c => c.Value == filters[i].Column);
+            row.OpPicker.SelectedItem  = filters[i].Op;
+            row.ValBox.Text            = filters[i].Value;
+        }
+        return ViewModel?.ApplyFiltersAsync(FilterRows()) ?? Task.CompletedTask;
     }
 
     private void OnClearFilterClick(object? sender, RoutedEventArgs e)

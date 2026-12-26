@@ -6403,6 +6403,36 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.ToTable("SavedBattles", (string)null);
                 });
 
+            modelBuilder.Entity("EveConsole.Models.SavedFilter", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Rows")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Tool")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Tool");
+
+                    b.ToTable("SavedFilters");
+                });
+
             modelBuilder.Entity("EveConsole.Models.SavedFit", b =>
                 {
                     b.Property<long>("Id")

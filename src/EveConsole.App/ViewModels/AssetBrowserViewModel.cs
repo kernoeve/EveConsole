@@ -20,6 +20,9 @@ public class AssetBrowserViewModel : ReactiveObject
 
     private readonly List<ColumnFilter> _activeFilters = [];
 
+    /// <summary>Filters saved under a name, and the one in use.</summary>
+    public SavedFiltersViewModel Saved { get; }
+
     // ── Scope: whose assets at all, before any filter ─────────────────────────
     //
     // Every filter row sits inside it: WHERE <scope> AND (<filters>). "Personal" is the user's
@@ -284,9 +287,10 @@ public class AssetBrowserViewModel : ReactiveObject
 
     // ── Constructor ───────────────────────────────────────────────────────────
 
-    public AssetBrowserViewModel(AssetList assets)
+    public AssetBrowserViewModel(AssetList assets, SavedFilterStore savedFilters, AppErrorLogger errorLogger)
     {
         _assets = assets;
+        Saved   = new SavedFiltersViewModel(savedFilters, errorLogger, "assets", FilterableColumns, EsiExplorerViewModel.Operators);
         var remembered = UiState.Get(UiState.AssetScope);
         _scope = AllScopes.FirstOrDefault(s => s.Key == remembered) ?? AllScopes[1];
         var grouping = UiState.Get(UiState.AssetGroupBy);
@@ -306,6 +310,7 @@ public class AssetBrowserViewModel : ReactiveObject
             if (!string.IsNullOrWhiteSpace(col) && op is not null && !string.IsNullOrWhiteSpace(val))
                 _activeFilters.Add(new ColumnFilter(col, op, val));
         }
+        Saved.Applied(_activeFilters);
         _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
@@ -315,6 +320,7 @@ public class AssetBrowserViewModel : ReactiveObject
     public async Task ClearFiltersAsync()
     {
         _activeFilters.Clear();
+        Saved.Cleared();
         _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();

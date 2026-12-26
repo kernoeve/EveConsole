@@ -97,6 +97,48 @@
   <data name="TheFiltersBelowSearchNote" xml:space="preserve">
     <value>아래 필터는 이 범위 안에서 검색합니다.</value>
   </data>
+  <data name="SavedFilterLabel" xml:space="preserve">
+    <value>저장한 필터</value>
+  </data>
+  <data name="SavedFilterNone" xml:space="preserve">
+    <value>없음</value>
+  </data>
+  <data name="SavedFilterUpdate" xml:space="preserve">
+    <value>변경 사항 저장</value>
+  </data>
+  <data name="SavedFilterMenu" xml:space="preserve">
+    <value>필터 저장…</value>
+  </data>
+  <data name="SavedFilterNameHint" xml:space="preserve">
+    <value>이름</value>
+  </data>
+  <data name="SavedFilterSaveNew" xml:space="preserve">
+    <value>새로 저장</value>
+  </data>
+  <data name="SavedFilterRename" xml:space="preserve">
+    <value>이름 변경</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>삭제</value>
+  </data>
+  <data name="TitleDeleteSavedFilter" xml:space="preserve">
+    <value>저장한 필터 삭제</value>
+  </data>
+  <data name="ConfirmDeleteSavedFilter" xml:space="preserve">
+    <value>저장한 필터 "{0}"을(를) 삭제하시겠습니까?</value>
+  </data>
+  <data name="SavedFilterLeftOut" xml:space="preserve">
+    <value>자산에 더 이상 없어 제외했습니다: {0}</value>
+  </data>
+  <data name="SavedFilterNothing" xml:space="preserve">
+    <value>저장할 내용이 없습니다. 값이 있는 필터가 없습니다.</value>
+  </data>
+  <data name="SavedFilterNoName" xml:space="preserve">
+    <value>먼저 이름을 입력하세요.</value>
+  </data>
+  <data name="SavedFilterNameTaken" xml:space="preserve">
+    <value>"{0}"(이)라는 필터가 이미 있습니다.</value>
+  </data>
   <data name="Apply" xml:space="preserve">
     <value>적용</value>
   </data>

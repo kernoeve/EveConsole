@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:svc="using:EveConsole.Services"
              x:Class="EveConsole.Views.AssetBrowserView"
              x:DataType="vm:AssetBrowserViewModel"
              Background="{DynamicResource SurfaceBaseBrush}">
@@ -11,6 +12,7 @@
     <!-- ── Scope ───────────────────────────────────────────────────────────
          Whose assets at all, before any filter: the filter rows apply within it. -->
     <Border Grid.Row="0" Background="{DynamicResource SurfaceBaseBrush}" Padding="8 6 8 2">
+      <WrapPanel Orientation="Horizontal" ItemSpacing="24" LineSpacing="6">
       <StackPanel Orientation="Horizontal" Spacing="8">
         <TextBlock Text="{x:Static loc:AssetsText.Scope}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
         <ComboBox ItemsSource="{Binding ScopeOptions}" SelectedItem="{Binding Scope}" FontSize="11" MinWidth="230"
@@ -19,6 +21,44 @@
         <TextBlock Text="{x:Static loc:AssetsText.TheFiltersBelowSearchNote}" FontSize="10"
                    Foreground="{DynamicResource TextFaintBrush}" VerticalAlignment="Center" />
       </StackPanel>
+
+      <!-- Filters saved under a name: picking one puts its rows below and applies them. -->
+      <StackPanel Orientation="Horizontal" Spacing="8">
+        <TextBlock Text="{x:Static loc:AssetsText.SavedFilterLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" />
+        <ComboBox x:Name="SavedFilterPicker" ItemsSource="{Binding Saved.Filters}" SelectedItem="{Binding Saved.Selected}" FontSize="11" MinWidth="190"
+                  PlaceholderText="{x:Static loc:AssetsText.SavedFilterNone}"
+                  Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}"
+                  BorderBrush="{DynamicResource BorderDefaultBrush}">
+          <ComboBox.ItemTemplate>
+            <DataTemplate x:DataType="svc:NamedFilter">
+              <TextBlock Text="{Binding Name}" />
+            </DataTemplate>
+          </ComboBox.ItemTemplate>
+        </ComboBox>
+        <Button x:Name="UpdateSavedFilterButton" Content="{x:Static loc:AssetsText.SavedFilterUpdate}" Command="{Binding Saved.UpdateCommand}"
+                IsVisible="{Binding Saved.IsChanged}" Foreground="{DynamicResource AccentBrush}" Padding="10 3" FontSize="11" />
+        <Button x:Name="SaveFilterButton" Content="{x:Static loc:AssetsText.SavedFilterMenu}" Padding="10 3" FontSize="11">
+          <Button.Flyout>
+            <Flyout Placement="BottomEdgeAlignedLeft">
+              <StackPanel Spacing="8" Width="300">
+                <TextBox x:Name="SavedFilterNameBox" Text="{Binding Saved.Name}" PlaceholderText="{x:Static loc:AssetsText.SavedFilterNameHint}" FontSize="11" MaxLength="80" />
+                <WrapPanel ItemSpacing="6" LineSpacing="6">
+                  <Button Content="{x:Static loc:AssetsText.SavedFilterSaveNew}" Command="{Binding Saved.SaveNewCommand}" Padding="10 3" FontSize="11" />
+                  <Button Content="{x:Static loc:AssetsText.SavedFilterRename}" Command="{Binding Saved.RenameCommand}"
+                          IsVisible="{Binding Saved.HasSelected}" Padding="10 3" FontSize="11" />
+                  <Button Content="{x:Static loc:AssetsText.SavedFilterDelete}" Command="{Binding Saved.DeleteCommand}"
+                          IsVisible="{Binding Saved.HasSelected}" Foreground="{DynamicResource BadBrush}" Padding="10 3" FontSize="11" />
+                </WrapPanel>
+                <TextBlock Text="{Binding Saved.Notice}" IsVisible="{Binding Saved.HasNotice}" Foreground="{DynamicResource WarnBrush}"
+                           FontSize="11" TextWrapping="Wrap" />
+              </StackPanel>
+            </Flyout>
+          </Button.Flyout>
+        </Button>
+        <TextBlock Text="{Binding Saved.Notice}" IsVisible="{Binding Saved.HasNotice}" Foreground="{DynamicResource WarnBrush}"
+                   FontSize="11" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="520" />
+      </StackPanel>
+      </WrapPanel>
     </Border>
 
     <!-- ── Filter bar ──────────────────────────────────────────────────── -->

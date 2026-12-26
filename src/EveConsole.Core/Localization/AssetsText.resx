@@ -128,6 +128,62 @@
     <value>The filters below search within this scope.</value>
     <comment>Note in AssetBrowserView.</comment>
   </data>
+  <data name="SavedFilterLabel" xml:space="preserve">
+    <value>Saved filter</value>
+    <comment>Asset Browser: label before the list of filters saved under a name.</comment>
+  </data>
+  <data name="SavedFilterNone" xml:space="preserve">
+    <value>None</value>
+    <comment>Asset Browser: shown in the list of saved filters while none is in use.</comment>
+  </data>
+  <data name="SavedFilterUpdate" xml:space="preserve">
+    <value>Save changes</value>
+    <comment>Asset Browser button: saves the filters on screen over the saved filter in use.</comment>
+  </data>
+  <data name="SavedFilterMenu" xml:space="preserve">
+    <value>Save filter…</value>
+    <comment>Asset Browser button: opens a box for saving the filters on screen under a name, and for renaming or deleting the saved filter in use.</comment>
+  </data>
+  <data name="SavedFilterNameHint" xml:space="preserve">
+    <value>Name</value>
+    <comment>Asset Browser: placeholder in the box for a saved filter's name.</comment>
+  </data>
+  <data name="SavedFilterSaveNew" xml:space="preserve">
+    <value>Save as new</value>
+    <comment>Asset Browser button: saves the filters on screen as a new saved filter with the name typed.</comment>
+  </data>
+  <data name="SavedFilterRename" xml:space="preserve">
+    <value>Rename</value>
+    <comment>Asset Browser button: gives the saved filter in use the name typed.</comment>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Asset Browser button: deletes the saved filter in use.</comment>
+  </data>
+  <data name="TitleDeleteSavedFilter" xml:space="preserve">
+    <value>Delete saved filter</value>
+    <comment>Title of the window asking whether to delete a saved filter.</comment>
+  </data>
+  <data name="ConfirmDeleteSavedFilter" xml:space="preserve">
+    <value>Delete the saved filter "{0}"?</value>
+    <comment>Asset Browser: asked before deleting a saved filter. {0} is its name.</comment>
+  </data>
+  <data name="SavedFilterLeftOut" xml:space="preserve">
+    <value>Left out, because Assets no longer has them: {0}</value>
+    <comment>Asset Browser: a saved filter was opened, but some of its rows could not be used because this version has no such column. {0} lists them.</comment>
+  </data>
+  <data name="SavedFilterNothing" xml:space="preserve">
+    <value>There is nothing to save: no filter has a value.</value>
+    <comment>Asset Browser: refused to save a filter, because no filter row has a value.</comment>
+  </data>
+  <data name="SavedFilterNoName" xml:space="preserve">
+    <value>Type a name first.</value>
+    <comment>Asset Browser: refused to save or rename a filter, because no name was typed.</comment>
+  </data>
+  <data name="SavedFilterNameTaken" xml:space="preserve">
+    <value>There is already a filter named "{0}".</value>
+    <comment>Asset Browser: refused to save or rename a filter, because another has the name. {0} is the name.</comment>
+  </data>
   <data name="Apply" xml:space="preserve">
     <value>Apply</value>
     <comment>Button or option in AssetBrowserView.</comment>

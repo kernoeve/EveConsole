@@ -97,6 +97,48 @@
   <data name="TheFiltersBelowSearchNote" xml:space="preserve">
     <value>Die Filter unten suchen innerhalb dieses Umfangs.</value>
   </data>
+  <data name="SavedFilterLabel" xml:space="preserve">
+    <value>Gespeicherter Filter</value>
+  </data>
+  <data name="SavedFilterNone" xml:space="preserve">
+    <value>Keiner</value>
+  </data>
+  <data name="SavedFilterUpdate" xml:space="preserve">
+    <value>Änderungen speichern</value>
+  </data>
+  <data name="SavedFilterMenu" xml:space="preserve">
+    <value>Filter speichern…</value>
+  </data>
+  <data name="SavedFilterNameHint" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SavedFilterSaveNew" xml:space="preserve">
+    <value>Als neu speichern</value>
+  </data>
+  <data name="SavedFilterRename" xml:space="preserve">
+    <value>Umbenennen</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="TitleDeleteSavedFilter" xml:space="preserve">
+    <value>Gespeicherten Filter löschen</value>
+  </data>
+  <data name="ConfirmDeleteSavedFilter" xml:space="preserve">
+    <value>Den gespeicherten Filter „{0}“ löschen?</value>
+  </data>
+  <data name="SavedFilterLeftOut" xml:space="preserve">
+    <value>Weggelassen, da es sie unter „Besitz“ nicht mehr gibt: {0}</value>
+  </data>
+  <data name="SavedFilterNothing" xml:space="preserve">
+    <value>Es gibt nichts zu speichern: Kein Filter hat einen Wert.</value>
+  </data>
+  <data name="SavedFilterNoName" xml:space="preserve">
+    <value>Gib zuerst einen Namen ein.</value>
+  </data>
+  <data name="SavedFilterNameTaken" xml:space="preserve">
+    <value>Es gibt bereits einen Filter namens „{0}“.</value>
+  </data>
   <data name="Apply" xml:space="preserve">
     <value>Anwenden</value>
   </data>

@@ -97,6 +97,48 @@
   <data name="TheFiltersBelowSearchNote" xml:space="preserve">
     <value>下方的筛选条件在此范围内搜索。</value>
   </data>
+  <data name="SavedFilterLabel" xml:space="preserve">
+    <value>已保存的筛选</value>
+  </data>
+  <data name="SavedFilterNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="SavedFilterUpdate" xml:space="preserve">
+    <value>保存更改</value>
+  </data>
+  <data name="SavedFilterMenu" xml:space="preserve">
+    <value>保存筛选…</value>
+  </data>
+  <data name="SavedFilterNameHint" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="SavedFilterSaveNew" xml:space="preserve">
+    <value>另存为新筛选</value>
+  </data>
+  <data name="SavedFilterRename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="SavedFilterDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="TitleDeleteSavedFilter" xml:space="preserve">
+    <value>删除已保存的筛选</value>
+  </data>
+  <data name="ConfirmDeleteSavedFilter" xml:space="preserve">
+    <value>要删除已保存的筛选“{0}”吗？</value>
+  </data>
+  <data name="SavedFilterLeftOut" xml:space="preserve">
+    <value>资产中已不再提供，因此已略过：{0}</value>
+  </data>
+  <data name="SavedFilterNothing" xml:space="preserve">
+    <value>没有可保存的内容：没有任何筛选条件填写了值。</value>
+  </data>
+  <data name="SavedFilterNoName" xml:space="preserve">
+    <value>请先输入名称。</value>
+  </data>
+  <data name="SavedFilterNameTaken" xml:space="preserve">
+    <value>已有名为“{0}”的筛选。</value>
+  </data>
   <data name="Apply" xml:space="preserve">
     <value>应用</value>
   </data>

@@ -12,6 +12,10 @@ public partial class AppDbContext
             e.HasKey(x => x.Id);
             e.HasIndex(x => x.ShipTypeId); });
 
+        mb.Entity<SavedFilter>(e => {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.Tool); });
+
         mb.Entity<CharacterWalletBalance>(e => {
             e.HasKey(x => new { x.OwnerId, x.OwnerType, x.Division });
             e.Property(x => x.OwnerId).ValueGeneratedNever();
