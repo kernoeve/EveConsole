@@ -98,12 +98,12 @@
 
       <StackPanel Spacing="5">
         <TextBlock Classes="lbl" Text="{x:Static loc:SalesText.EstimatedDateLabel}" />
-        <TextBox x:Name="EstDateBox" PlaceholderText="yyyy-MM-dd" Padding="8 5" />
+        <TextBox x:Name="EstDateBox" PlaceholderText="{x:Static loc:CommonText.HintDate}" Padding="8 5" />
       </StackPanel>
 
       <StackPanel Spacing="5">
         <TextBlock Classes="lbl" Text="{x:Static loc:SalesText.CompletedDateLabel}" />
-        <TextBox x:Name="CompletedBox" PlaceholderText="yyyy-MM-dd" Padding="8 5" />
+        <TextBox x:Name="CompletedBox" PlaceholderText="{x:Static loc:CommonText.HintDate}" Padding="8 5" />
         <TextBlock FontSize="10" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
                    Text="{x:Static loc:SalesText.SetAutomaticallyTodayWhenNote}" />
       </StackPanel>

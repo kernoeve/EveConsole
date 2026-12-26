@@ -2176,6 +2176,66 @@
   <data name="IntelSaidOnRouteOther" xml:space="preserve">
     <value>{0} saltos por delante en la ruta de {1}</value>
   </data>
+  <data name="NtfyDestination" xml:space="preserve">
+    <value>ntfy: {0}</value>
+  </data>
+  <data name="SendToLabel" xml:space="preserve">
+    <value>Enviar a</value>
+  </data>
+  <data name="SendNoDestinations" xml:space="preserve">
+    <value>Todavía no hay destinos. Añade uno en Ajustes, en la pestaña ntfy, Slack o Discord.</value>
+  </data>
+  <data name="PriorityLabel" xml:space="preserve">
+    <value>Urgencia</value>
+  </data>
+  <data name="PriorityMin" xml:space="preserve">
+    <value>Mínima: sin sonido, apartada</value>
+  </data>
+  <data name="PriorityLow" xml:space="preserve">
+    <value>Baja: sin sonido</value>
+  </data>
+  <data name="PriorityNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="PriorityHigh" xml:space="preserve">
+    <value>Alta: vibración larga</value>
+  </data>
+  <data name="PriorityMax" xml:space="preserve">
+    <value>Urgente: vibra sin parar</value>
+  </data>
+  <data name="HoldLabel" xml:space="preserve">
+    <value>Agrupar los siguientes</value>
+  </data>
+  <data name="HoldNone" xml:space="preserve">
+    <value>Nada</value>
+  </data>
+  <data name="HoldMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="SendNote" xml:space="preserve">
+    <value>El primero sale al momento. Los siguientes de la misma alarma en ese tiempo van después juntos en un solo mensaje, y el que repite lo mismo se descarta. No se ofrecen los canales de Slack de tu propia sesión: Slack no te avisa de tus propios mensajes.</value>
+  </data>
+  <data name="SendTest" xml:space="preserve">
+    <value>Enviar prueba</value>
+  </data>
+  <data name="SendTestText" xml:space="preserve">
+    <value>Esto es una prueba de la alarma.</value>
+  </data>
+  <data name="SendTestSent" xml:space="preserve">
+    <value>Enviado a {0}.</value>
+  </data>
+  <data name="SendFailed" xml:space="preserve">
+    <value>No se envió a {0}: {1}</value>
+  </data>
+  <data name="SendRemoved" xml:space="preserve">
+    <value>El destino se eliminó en Ajustes. Elige otro.</value>
+  </data>
+  <data name="SendEarlier" xml:space="preserve">
+    <value>Anteriores omitidos: {0}</value>
+  </data>
+  <data name="ErrSendNowhere" xml:space="preserve">
+    <value>Elige adónde se envía la alarma.</value>
+  </data>
   <data name="EveChatChannel" xml:space="preserve">
     <value>Canal donde publicar</value>
   </data>
@@ -2184,5 +2244,491 @@
   </data>
   <data name="EveChatNote" xml:space="preserve">
     <value>Se publica como tu personaje, para todos los de ese canal.</value>
+  </data>
+  <data name="ErrUnknownCondition" xml:space="preserve">
+    <value>Tipo de condición desconocido: '{0}'.</value>
+  </data>
+  <data name="ErrBadCondition" xml:space="preserve">
+    <value>No se puede leer la condición guardada: {0}</value>
+  </data>
+  <data name="ErrNoChannel" xml:space="preserve">
+    <value>No se ha elegido ningún canal.</value>
+  </data>
+  <data name="TimeEve" xml:space="preserve">
+    <value>{0:ddd d MMM HH:mm} EVE</value>
+  </data>
+  <data name="TimeLocal" xml:space="preserve">
+    <value>{0:ddd d MMM HH:mm} hora local</value>
+  </data>
+  <data name="TimeYearEve" xml:space="preserve">
+    <value>{0:ddd d MMM yyyy HH:mm} EVE</value>
+  </data>
+  <data name="TimeYearLocal" xml:space="preserve">
+    <value>{0:ddd d MMM yyyy HH:mm} hora local</value>
+  </data>
+  <data name="CharacterNumbered" xml:space="preserve">
+    <value>Personaje {0}</value>
+  </data>
+  <data name="SummaryNew" xml:space="preserve">
+    <value>{0} nuevos: {1}</value>
+  </data>
+  <data name="SummaryMore" xml:space="preserve">
+    <value>+{0} más</value>
+  </data>
+  <data name="GameLogWordDecloaked" xml:space="preserve">
+    <value>camuflaje perdido</value>
+  </data>
+  <data name="GameLogWordScrambled" xml:space="preserve">
+    <value>warp perturbado</value>
+  </data>
+  <data name="GameLogWordAttacked" xml:space="preserve">
+    <value>bajo ataque</value>
+  </data>
+  <data name="GameLogNoEvents" xml:space="preserve">
+    <value>Ningún evento marcado</value>
+  </data>
+  <data name="GameLogAnyCharacter" xml:space="preserve">
+    <value>cualquier personaje</value>
+  </data>
+  <data name="GameLogPlayersOnly" xml:space="preserve">
+    <value>{0}; solo jugadores</value>
+  </data>
+  <data name="GameLogSumDecloaked" xml:space="preserve">
+    <value>{0} ha perdido el camuflaje cerca de {1}</value>
+  </data>
+  <data name="GameLogSumDecloakedIn" xml:space="preserve">
+    <value>{0} ha perdido el camuflaje cerca de {1} en {2}</value>
+  </data>
+  <data name="GameLogSumScrambled" xml:space="preserve">
+    <value>{0}: warp perturbado por {1}</value>
+  </data>
+  <data name="GameLogSumScrambledIn" xml:space="preserve">
+    <value>{0}: warp perturbado por {1} en {2}</value>
+  </data>
+  <data name="GameLogSumAttacked" xml:space="preserve">
+    <value>{0} bajo ataque de {1}: {2}</value>
+  </data>
+  <data name="GameLogSumAttackedIn" xml:space="preserve">
+    <value>{0} bajo ataque de {1} en {3}: {2}</value>
+  </data>
+  <data name="GameLogDamageOne" xml:space="preserve">
+    <value>{1:N0} de daño en {0} impacto</value>
+  </data>
+  <data name="GameLogDamageOther" xml:space="preserve">
+    <value>{1:N0} de daño en {0} impactos</value>
+  </data>
+  <data name="MarketDescUnset" xml:space="preserve">
+    <value>Mercado / contrato (sin configurar)</value>
+  </data>
+  <data name="MarketDescNoPrice" xml:space="preserve">
+    <value>{0} (sin precio)</value>
+  </data>
+  <data name="MarketDescMarket" xml:space="preserve">
+    <value>{0} a {1:N0} ISK o menos en el mercado</value>
+  </data>
+  <data name="MarketDescContracts" xml:space="preserve">
+    <value>{0} a {1:N0} ISK o menos en contratos</value>
+  </data>
+  <data name="MarketDescBoth" xml:space="preserve">
+    <value>{0} a {1:N0} ISK o menos en el mercado o en contratos</value>
+  </data>
+  <data name="MarketSumOrder" xml:space="preserve">
+    <value>{0} × {1:N0} a {2:N2} ISK en el mercado de {3}</value>
+  </data>
+  <data name="MarketSumContract" xml:space="preserve">
+    <value>{0} × {1:N0} a {2:N2} ISK la unidad en un contrato ({3:N2} ISK en total)</value>
+  </data>
+  <data name="PiDescExtractors" xml:space="preserve">
+    <value>IP: extractores que se detienen</value>
+  </data>
+  <data name="PiDescStorage" xml:space="preserve">
+    <value>IP: almacenes que se llenan</value>
+  </data>
+  <data name="PiDescInputs" xml:space="preserve">
+    <value>IP: materias primas que se agotan</value>
+  </data>
+  <data name="PiDescAll" xml:space="preserve">
+    <value>IP: extractores, almacenes y materias primas</value>
+  </data>
+  <data name="PiDescAhead" xml:space="preserve">
+    <value>{0}, {1} h antes</value>
+  </data>
+  <data name="PiPlanetNumbered" xml:space="preserve">
+    <value>planeta {0}</value>
+  </data>
+  <data name="PiSumExtractorsStopped" xml:space="preserve">
+    <value>Los extractores de {0} se detuvieron: {1}</value>
+  </data>
+  <data name="PiSumExtractorsStop" xml:space="preserve">
+    <value>Los extractores de {0} se detendrán: {1}</value>
+  </data>
+  <data name="PiSumStorageFull" xml:space="preserve">
+    <value>El almacén de {0} está lleno (estimado, desde {1})</value>
+  </data>
+  <data name="PiSumStorageFills" xml:space="preserve">
+    <value>El almacén de {0} se llenará: {1} (estimado)</value>
+  </data>
+  <data name="PiSumInputRanOut" xml:space="preserve">
+    <value>Las materias primas de {0} se agotaron (estimado, {1})</value>
+  </data>
+  <data name="PiSumInputRunsOut" xml:space="preserve">
+    <value>Las materias primas de {0} se agotarán: {1} (estimado)</value>
+  </data>
+  <data name="TimerDescUnset" xml:space="preserve">
+    <value>Temporizador (sin configurar)</value>
+  </data>
+  <data name="TimerDescAt" xml:space="preserve">
+    <value>{0}</value>
+  </data>
+  <data name="TimerDescEvery" xml:space="preserve">
+    <value>{0}, y después cada {1}</value>
+  </data>
+  <data name="IntervalSeconds" xml:space="preserve">
+    <value>{0} s</value>
+  </data>
+  <data name="IntervalMinutes" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="IntervalHours" xml:space="preserve">
+    <value>{0} h</value>
+  </data>
+  <data name="IntervalDays" xml:space="preserve">
+    <value>{0} d</value>
+  </data>
+  <data name="TimerSum" xml:space="preserve">
+    <value>Temporizador cumplido: {0}</value>
+  </data>
+  <data name="SqlDescUnset" xml:space="preserve">
+    <value>Consulta (sin configurar)</value>
+  </data>
+  <data name="SqlDescNoRows" xml:space="preserve">
+    <value>Sin filas de: {0}</value>
+  </data>
+  <data name="SqlDescRows" xml:space="preserve">
+    <value>Filas de: {0}</value>
+  </data>
+  <data name="SqlSumNoRows" xml:space="preserve">
+    <value>La consulta vigilada no ha devuelto filas.</value>
+  </data>
+  <data name="SqlSelectOnly" xml:space="preserve">
+    <value>En una alarma solo se permiten consultas SELECT.</value>
+  </data>
+  <data name="AdriftAnyJumpHull" xml:space="preserve">
+    <value>Cualquier nave con motor de salto</value>
+  </data>
+  <data name="AdriftNoClasses" xml:space="preserve">
+    <value>Sin clases de nave</value>
+  </data>
+  <data name="AdriftDescLanded" xml:space="preserve">
+    <value>{0}: llegada sin acoplar</value>
+  </data>
+  <data name="AdriftDescUndocked" xml:space="preserve">
+    <value>{0}: demasiado tiempo desacoplada</value>
+  </data>
+  <data name="AdriftDescAfterLanding" xml:space="preserve">
+    <value>{0}: {1} tras la llegada</value>
+  </data>
+  <data name="AdriftDescAfterUndock" xml:space="preserve">
+    <value>{0}: {1} tras desacoplar</value>
+  </data>
+  <data name="AdriftDescQuiet" xml:space="preserve">
+    <value>{0}; en silencio {1} min tras una respuesta</value>
+  </data>
+  <data name="AdriftDescStopEnds" xml:space="preserve">
+    <value>{0}; detener la nave la termina</value>
+  </data>
+  <data name="AdriftSumLanded" xml:space="preserve">
+    <value>{0}: {1} llegó a {2} hace {3} y no se ha acoplado (fase {4})</value>
+  </data>
+  <data name="AdriftSumUndocked" xml:space="preserve">
+    <value>{0}: {1} lleva {3} min desacoplada en {2} (fase {4})</value>
+  </data>
+  <data name="UndockDescAny" xml:space="preserve">
+    <value>Desacople en cualquier nave y lugar</value>
+  </data>
+  <data name="UndockDescFrom" xml:space="preserve">
+    <value>Desacople desde {0}</value>
+  </data>
+  <data name="UndockDescIn" xml:space="preserve">
+    <value>Desacople en {0}</value>
+  </data>
+  <data name="UndockDescFromIn" xml:space="preserve">
+    <value>Desacople desde {0} en {1}</value>
+  </data>
+  <data name="UndockCheckNotFit" xml:space="preserve">
+    <value>sin equipar</value>
+  </data>
+  <data name="UndockCheckFit" xml:space="preserve">
+    <value>equipada</value>
+  </data>
+  <data name="UndockCheckFuelUnder" xml:space="preserve">
+    <value>combustible de salto por debajo de {0:N0}</value>
+  </data>
+  <data name="UndockCheckFuelAtLeast" xml:space="preserve">
+    <value>combustible de salto de al menos {0:N0}</value>
+  </data>
+  <data name="UndockCheckAmmoUnder" xml:space="preserve">
+    <value>munición por debajo de {0:N0}</value>
+  </data>
+  <data name="UndockCheckAmmoAtLeast" xml:space="preserve">
+    <value>munición de al menos {0:N0}</value>
+  </data>
+  <data name="UndockSum" xml:space="preserve">
+    <value>{0} ha desacoplado en {1}, nave: {2}</value>
+  </data>
+  <data name="UndockSumFrom" xml:space="preserve">
+    <value>{0} ha desacoplado de {1} en {2}, nave: {3}</value>
+  </data>
+  <data name="UndockSumCargoAsOf" xml:space="preserve">
+    <value>{0} (carga a las {1:HH:mm} EVE)</value>
+  </data>
+  <data name="UndockFuelNone" xml:space="preserve">
+    <value>sin {0}</value>
+  </data>
+  <data name="UndockFuelShort" xml:space="preserve">
+    <value>{0:N0} {1}, por debajo de {2:N0}</value>
+  </data>
+  <data name="UndockFuelAboard" xml:space="preserve">
+    <value>{0:N0} {1} a bordo</value>
+  </data>
+  <data name="UndockFuelFallback" xml:space="preserve">
+    <value>combustible de salto</value>
+  </data>
+  <data name="UndockWeaponNoCrystal" xml:space="preserve">
+    <value>{0} sin cristal</value>
+  </data>
+  <data name="UndockWeaponNoAmmo" xml:space="preserve">
+    <value>{0} sin munición</value>
+  </data>
+  <data name="UndockWeaponLow" xml:space="preserve">
+    <value>{0}: solo quedan {1:N0} proyectiles</value>
+  </data>
+  <data name="UndockMoreWeaponsOne" xml:space="preserve">
+    <value>{0} arma más sin suficiente</value>
+  </data>
+  <data name="UndockMoreWeaponsOther" xml:space="preserve">
+    <value>{0} armas más sin suficiente</value>
+  </data>
+  <data name="StoreDescAll" xml:space="preserve">
+    <value>Encargos de la tienda: {0}</value>
+  </data>
+  <data name="StoreDescAt" xml:space="preserve">
+    <value>Encargos en {0}: {1}</value>
+  </data>
+  <data name="StoreDescNone" xml:space="preserve">
+    <value>nada activado</value>
+  </data>
+  <data name="StoreKindNew" xml:space="preserve">
+    <value>encargos nuevos</value>
+  </data>
+  <data name="StoreKindInStock" xml:space="preserve">
+    <value>en existencias</value>
+  </data>
+  <data name="StoreKindInBuild" xml:space="preserve">
+    <value>en fabricación</value>
+  </data>
+  <data name="StoreKindContracted" xml:space="preserve">
+    <value>contrato emitido</value>
+  </data>
+  <data name="StoreKindAccepted" xml:space="preserve">
+    <value>aceptado</value>
+  </data>
+  <data name="StoreKindCanceled" xml:space="preserve">
+    <value>cancelado</value>
+  </data>
+  <data name="StoreSumNewInStock" xml:space="preserve">
+    <value>Nuevo encargo {0} en {1}: {2} para {3}, {4:N0} ISK; en existencias, emite el contrato</value>
+  </data>
+  <data name="StoreSumNewInBuild" xml:space="preserve">
+    <value>Nuevo encargo {0} en {1}: {2} para {3}, {4:N0} ISK; en fabricación</value>
+  </data>
+  <data name="StoreSumNewContracted" xml:space="preserve">
+    <value>Nuevo encargo {0} en {1}: {2} para {3}, {4:N0} ISK; contrato ya emitido</value>
+  </data>
+  <data name="StoreSumNewToBuild" xml:space="preserve">
+    <value>Nuevo encargo {0} en {1}: {2} para {3}, {4:N0} ISK; ni en existencias ni en fabricación, hay que fabricarlo</value>
+  </data>
+  <data name="StoreSumInStock" xml:space="preserve">
+    <value>El encargo {0} ({1} para {2}) ya puede servirse de las existencias</value>
+  </data>
+  <data name="StoreSumInBuild" xml:space="preserve">
+    <value>El encargo {0} ({1} para {2}) ya está en fabricación</value>
+  </data>
+  <data name="StoreSumContracted" xml:space="preserve">
+    <value>Encargo {0} ({1} para {2}): contrato emitido, a la espera de aceptación</value>
+  </data>
+  <data name="StoreSumContractedPart" xml:space="preserve">
+    <value>Encargo {0} ({1} para {2}): contrato por {3:N0} de {4:N0}, a la espera de aceptación</value>
+  </data>
+  <data name="StoreSumDelivered" xml:space="preserve">
+    <value>Encargo {0} ({1} para {2}): {3:N0} de {4:N0} entregados</value>
+  </data>
+  <data name="StoreSumComplete" xml:space="preserve">
+    <value>Encargo {0} aceptado por {2}: {1} entregado, encargo completado</value>
+  </data>
+  <data name="StoreSumCanceled" xml:space="preserve">
+    <value>Encargo {0} ({1} para {2}) cancelado</value>
+  </data>
+  <data name="StoreSumOfferNew" xml:space="preserve">
+    <value>Nueva oferta {0} en {1}: {2} de {3}, {4:N0} ISK; a la espera de su contrato</value>
+  </data>
+  <data name="StoreSumOfferContracted" xml:space="preserve">
+    <value>Oferta {0} ({1} de {2}): contrato recibido, acéptalo en el juego</value>
+  </data>
+  <data name="StoreSumOfferContractedPart" xml:space="preserve">
+    <value>Oferta {0} ({1} de {2}): contrato recibido por {3:N0} de {4:N0}, acéptalo en el juego</value>
+  </data>
+  <data name="StoreSumOfferAsksMore" xml:space="preserve">
+    <value>{0}; pide {1:N0} ISK frente a los {2:N0} acordados</value>
+  </data>
+  <data name="StoreSumOfferReceived" xml:space="preserve">
+    <value>Oferta {0} ({1} de {2}): {3:N0} de {4:N0} recibidos</value>
+  </data>
+  <data name="StoreSumOfferComplete" xml:space="preserve">
+    <value>Oferta {0} completada: {1} de {2} recibido y pagado</value>
+  </data>
+  <data name="StoreSumOfferCanceled" xml:space="preserve">
+    <value>Oferta {0} ({1} de {2}) cancelada</value>
+  </data>
+  <data name="StoreNumbered" xml:space="preserve">
+    <value>tienda {0}</value>
+  </data>
+  <data name="IntelReachFromTo" xml:space="preserve">
+    <value>de {0} a {1} saltos</value>
+  </data>
+  <data name="IntelReachJumpsOne" xml:space="preserve">
+    <value>hasta {0} salto</value>
+  </data>
+  <data name="IntelReachJumpsOther" xml:space="preserve">
+    <value>hasta {0} saltos</value>
+  </data>
+  <data name="IntelReachLy" xml:space="preserve">
+    <value>hasta {0} al</value>
+  </data>
+  <data name="IntelReachOr" xml:space="preserve">
+    <value>{0} o {1}</value>
+  </data>
+  <data name="IntelDescNoSystems" xml:space="preserve">
+    <value>Inteligencia (sin sistemas elegidos)</value>
+  </data>
+  <data name="IntelDescWithin" xml:space="preserve">
+    <value>Inteligencia: {0} de {1}</value>
+  </data>
+  <data name="IntelDescInSystems" xml:space="preserve">
+    <value>Inteligencia en {0}</value>
+  </data>
+  <data name="IntelDescWithCharacters" xml:space="preserve">
+    <value>Inteligencia en el sistema de {0}</value>
+  </data>
+  <data name="IntelDescYourCharacters" xml:space="preserve">
+    <value>tus personajes</value>
+  </data>
+  <data name="IntelDescWhileUndocked" xml:space="preserve">
+    <value>{0} mientras estén desacoplados</value>
+  </data>
+  <data name="IntelDescMin" xml:space="preserve">
+    <value>{0} pilotos o más</value>
+  </data>
+  <data name="IntelDescNoFlags" xml:space="preserve">
+    <value>sin informes solo de avisos</value>
+  </data>
+  <data name="IntelDescSameLoudness" xml:space="preserve">
+    <value>mismo volumen de cerca o de lejos</value>
+  </data>
+  <data name="IntelDescRedOnly" xml:space="preserve">
+    <value>solo rojos</value>
+  </data>
+  <data name="IntelDescNegativeOnly" xml:space="preserve">
+    <value>solo negativos</value>
+  </data>
+  <data name="IntelDescNoWatchList" xml:space="preserve">
+    <value>sin lista de vigilancia</value>
+  </data>
+  <data name="IntelDescWatchListOne" xml:space="preserve">
+    <value>lista de vigilancia a {0} salto</value>
+  </data>
+  <data name="IntelDescWatchListOther" xml:space="preserve">
+    <value>lista de vigilancia a {0} saltos</value>
+  </data>
+  <data name="IntelDescPriorityOne" xml:space="preserve">
+    <value>{0} sistema prioritario</value>
+  </data>
+  <data name="IntelDescPriorityOther" xml:space="preserve">
+    <value>{0} sistemas prioritarios</value>
+  </data>
+  <data name="IntelDescNoRoute" xml:space="preserve">
+    <value>sin la ruta por delante</value>
+  </data>
+  <data name="IntelDescNoCamps" xml:space="preserve">
+    <value>sin campeos de puerta</value>
+  </data>
+  <data name="IntelSumLyFrom" xml:space="preserve">
+    <value>a {0} al de {1}</value>
+  </data>
+  <data name="IntelSumLyOut" xml:space="preserve">
+    <value>a {0} al</value>
+  </data>
+  <data name="IntelSumThrough" xml:space="preserve">
+    <value>{0} a través de Thera o Turnur</value>
+  </data>
+  <data name="IntelPilotsOne" xml:space="preserve">
+    <value>{0} piloto</value>
+  </data>
+  <data name="IntelPilotsOther" xml:space="preserve">
+    <value>{0} pilotos</value>
+  </data>
+  <data name="IntelSumKill" xml:space="preserve">
+    <value>Baja en {0}: {1} perdida contra {2}</value>
+  </data>
+  <data name="IntelSumCamp" xml:space="preserve">
+    <value>Campeo de puerta en {0}, en la puerta de {1}{2}: {3}</value>
+  </data>
+  <data name="IntelSumCampKillsOne" xml:space="preserve">
+    <value>{0} baja en {1} min</value>
+  </data>
+  <data name="IntelSumCampKillsOther" xml:space="preserve">
+    <value>{0} bajas en {1} min</value>
+  </data>
+  <data name="IntelSumSeen" xml:space="preserve">
+    <value>{0} en {1}</value>
+  </data>
+  <data name="IntelSumHeadingTo" xml:space="preserve">
+    <value>se acerca (rumbo a {0})</value>
+  </data>
+  <data name="IntelSumWasOne" xml:space="preserve">
+    <value>se acerca (estaba a {0} salto)</value>
+  </data>
+  <data name="IntelSumWasOther" xml:space="preserve">
+    <value>se acerca (estaba a {0} saltos)</value>
+  </data>
+  <data name="IntelSumHeadingAway" xml:space="preserve">
+    <value>se aleja hacia {0}</value>
+  </data>
+  <data name="IntelNoSnapshot" xml:space="preserve">
+    <value>La comprobación de inteligencia no tiene datos que leer.</value>
+  </data>
+  <data name="QueryNoSchema" xml:space="preserve">
+    <value>Consulta no ejecutada: aún no se conocen las tablas de la base de datos.</value>
+  </data>
+  <data name="QueryTooLong" xml:space="preserve">
+    <value>Consulta detenida tras {0:0} segundos. Acótala: un periodo más corto, menos propietarios o un filtro en una columna indexada.</value>
+  </data>
+  <data name="QueryOneStatement" xml:space="preserve">
+    <value>Consulta no ejecutada: solo una instrucción a la vez.</value>
+  </data>
+  <data name="QueryNoTable" xml:space="preserve">
+    <value>Consulta no ejecutada: no existe la tabla {0}.</value>
+  </data>
+  <data name="QueryReadOnly" xml:space="preserve">
+    <value>Consulta no ejecutada: solo se permite leer.</value>
+  </data>
+  <data name="QueryNoPlan" xml:space="preserve">
+    <value>Consulta no ejecutada: la base de datos no dio ningún plan para ella.</value>
+  </data>
+  <data name="QueryNoSchemaNames" xml:space="preserve">
+    <value>Consulta no ejecutada: nombra las tablas sin su esquema.</value>
+  </data>
+  <data name="QueryNotAvailable" xml:space="preserve">
+    <value>Consulta no ejecutada: usa algo que no está disponible para las consultas.</value>
   </data>
 </root>

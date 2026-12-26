@@ -284,10 +284,10 @@
     <value>Creado</value>
   </data>
   <data name="HintFromYyyyMmDd" xml:space="preserve">
-    <value>desde yyyy-MM-dd</value>
+    <value>desde aaaa-mm-dd</value>
   </data>
   <data name="HintThruYyyyMmDd" xml:space="preserve">
-    <value>hasta yyyy-MM-dd</value>
+    <value>hasta aaaa-mm-dd</value>
   </data>
   <data name="Type" xml:space="preserve">
     <value>Tipo</value>
@@ -1231,6 +1231,30 @@ Haz clic para abrir el contrato {0} en la herramienta Contratos.</value>
   </data>
   <data name="BasisMarket" xml:space="preserve">
     <value>Mercado</value>
+  </data>
+  <data name="BasisAcquisition" xml:space="preserve">
+    <value>Coste de adquisición</value>
+  </data>
+  <data name="TipProfitBasis" xml:space="preserve">
+    <value>Lo que costó el objeto: fabricarlo, su precio de mercado o lo que pagaste por él de media (Coste de adquisición). Si no se conoce el primero o el último, se usa su valor de mercado. Lo que costó vender se descuenta del beneficio en los tres casos.</value>
+  </data>
+  <data name="ColFees" xml:space="preserve">
+    <value>Tasas</value>
+  </data>
+  <data name="ColAcquired" xml:space="preserve">
+    <value>Adquisición</value>
+  </data>
+  <data name="TipProfitSum" xml:space="preserve">
+    <value>Vendido por {0}, menos {1} de tasas y un coste de {2}.</value>
+  </data>
+  <data name="TipCostIsMarket" xml:space="preserve">
+    <value>Ese coste es el valor de mercado, en todo o en parte: no se conoce el elegido.</value>
+  </data>
+  <data name="CostFromMarketCount" xml:space="preserve">
+    <value> · {0:N0} según el valor de mercado, al no saberse lo que se pagó</value>
+  </data>
+  <data name="CsvForProfitFees" xml:space="preserve">
+    <value>Tasas con beneficio</value>
   </data>
   <data name="NoSalesMatch" xml:space="preserve">
     <value>Ninguna venta coincide con los filtros.</value>
@@ -2262,5 +2286,212 @@ No se destruye nada: sus encargos se quedan en Seguimiento de encargos, y se con
   </data>
   <data name="TipShareBy" xml:space="preserve">
     <value>De qué es parte la parte con beneficio: coste, ISK de venta o unidades vendidas.</value>
+  </data>
+  <data name="OrdersShownOne" xml:space="preserve">
+    <value>{0:N0} pedido</value>
+  </data>
+  <data name="OrdersShownOther" xml:space="preserve">
+    <value>{0:N0} pedidos</value>
+  </data>
+  <data name="FilterLabelled" xml:space="preserve">
+    <value>(con etiqueta)</value>
+  </data>
+  <data name="StatusPostingImported" xml:space="preserve">
+    <value>«{0}» importado.</value>
+  </data>
+  <data name="UnknownWithId" xml:space="preserve">
+    <value>Desconocido ({0})</value>
+  </data>
+  <data name="AllowListAdded" xml:space="preserve">
+    <value>Añadido: {0}.</value>
+  </data>
+  <data name="DeployAccountPlaceholder" xml:space="preserve">
+    <value>Cuenta {0}…</value>
+  </data>
+  <data name="DeployTokenNoAccount" xml:space="preserve">
+    <value>El token está activo, pero no llega a ninguna cuenta. Créalo con la plantilla «Edit Cloudflare Workers» y añade D1 Edit.</value>
+  </data>
+  <data name="DeployTokenWorks" xml:space="preserve">
+    <value>El token funciona para {0}; los sitios van a *.{1}.workers.dev.</value>
+  </data>
+  <data name="DeployTokenWorksNoName" xml:space="preserve">
+    <value>El token funciona para {0}, que aún no tiene nombre en workers.dev; el primer despliegue te lo pedirá.</value>
+  </data>
+  <data name="DeployTokenManyAccounts" xml:space="preserve">
+    <value>El token funciona para {0} cuentas; elige en cuál desplegar.</value>
+  </data>
+  <data name="DeployNoToken" xml:space="preserve">
+    <value>No hay ningún token de la API de Cloudflare guardado en este equipo. Pega uno y pulsa antes Guardar token.</value>
+  </data>
+  <data name="DeployStoreGone" xml:space="preserve">
+    <value>La tienda ya no existe.</value>
+  </data>
+  <data name="DeployNoAccount" xml:space="preserve">
+    <value>El token no llega a ninguna cuenta de Cloudflare.</value>
+  </data>
+  <data name="DeployManyAccounts" xml:space="preserve">
+    <value>El token llega a varias cuentas de Cloudflare; elige antes en cuál desplegar.</value>
+  </data>
+  <data name="DeployBadName" xml:space="preserve">
+    <value>«{0}» no es un nombre que Cloudflare acepte: letras minúsculas, cifras y guiones, 63 como máximo.</value>
+  </data>
+  <data name="DeployBadHostname" xml:space="preserve">
+    <value>«{0}» no es un nombre de host: algo como store.example.com, solo letras, cifras, guiones y puntos.</value>
+  </data>
+  <data name="DeployNeedsSubdomain" xml:space="preserve">
+    <value>Esta cuenta de Cloudflare aún no tiene nombre en workers.dev, y todos sus Workers comparten uno. Vuelve a desplegar y ponle un nombre.</value>
+  </data>
+  <data name="DeployBadSubdomain" xml:space="preserve">
+    <value>«{0}» no es un nombre que workers.dev acepte: letras minúsculas, cifras y guiones, 63 como máximo.</value>
+  </data>
+  <data name="DeployClaiming" xml:space="preserve">
+    <value>Reservando {0}.workers.dev para la cuenta…</value>
+  </data>
+  <data name="DeployClaimFailed" xml:space="preserve">
+    <value>No se pudo reservar {0}.workers.dev: {1} Un nombre de workers.dev es único en todo Cloudflare, así que quizá alguien ya lo tenga; prueba con otro.</value>
+  </data>
+  <data name="DeployLookingUpRelease" xml:space="preserve">
+    <value>Buscando la versión más reciente del sitio…</value>
+  </data>
+  <data name="DeployDatabase" xml:space="preserve">
+    <value>Base de datos {0}…</value>
+  </data>
+  <data name="DeployUploading" xml:space="preserve">
+    <value>Subiendo el sitio {0} como {1}…</value>
+  </data>
+  <data name="DeploySettingSecrets" xml:space="preserve">
+    <value>Configurando los secretos del sitio…</value>
+  </data>
+  <data name="DeployPuttingOn" xml:space="preserve">
+    <value>Poniendo el sitio en {0}…</value>
+  </data>
+  <data name="DeployNoZone" xml:space="preserve">
+    <value>Ningún dominio de esta cuenta de Cloudflare incluye {0}. El dominio debe estar en Cloudflare, en esta cuenta y con su DNS allí: añádelo antes en el panel o usa la dirección gratuita de workers.dev.</value>
+  </data>
+  <data name="DeployDomainRights" xml:space="preserve">
+    <value>{0} Si Cloudflare dice que el token no puede hacer esto, dale Zone → Workers Routes: Edit y Zone → DNS: Edit para ese dominio, además de los permisos de Workers que ya tiene.</value>
+  </data>
+  <data name="DeploySwitchingOn" xml:space="preserve">
+    <value>Activando la dirección de workers.dev…</value>
+  </data>
+  <data name="DeployNoAddress" xml:space="preserve">
+    <value>Sitio {0} subido como {1}, pero la cuenta no tiene nombre en workers.dev, así que aún no tiene dirección. Ponle uno en Workers &amp; Pages, Account details, en el panel de Cloudflare, y vuelve a desplegar.</value>
+  </data>
+  <data name="DeployWaiting" xml:space="preserve">
+    <value>Esperando a que responda el sitio…</value>
+  </data>
+  <data name="DeploySilent" xml:space="preserve">
+    <value>Sitio {0} subido a {1}, pero aún no responde; espera un minuto y pulsa Comprobar.</value>
+  </data>
+  <data name="DeployUp" xml:space="preserve">
+    <value>El sitio {0} está en marcha en {1}.</value>
+  </data>
+  <data name="DeployStillOld" xml:space="preserve">
+    <value>Sitio subido a {0}; todavía responde como {1}, así que espera un minuto.</value>
+  </data>
+  <data name="DeployNoSignIn" xml:space="preserve">
+    <value>Los compradores aún no pueden iniciar sesión: registra una aplicación de EVE con el callback {0}/auth/callback e introduce su Client ID y su Secret Key; pasan al sitio en cuanto se guardan.</value>
+  </data>
+  <data name="DeployKeysNotSeen" xml:space="preserve">
+    <value>El sitio aún no informa de las claves de su aplicación de EVE; espera un minuto y pulsa Comprobar.</value>
+  </data>
+  <data name="DeployKeysWaitHere" xml:space="preserve">
+    <value>No hay ningún token de la API de Cloudflare guardado en este equipo, así que las claves esperan aquí al próximo despliegue.</value>
+  </data>
+  <data name="DeployKeysByHand" xml:space="preserve">
+    <value>Este sitio no se desplegó desde aquí: ponle las claves como sus secretos EVE_CLIENT_ID y EVE_CLIENT_SECRET (wrangler secret put).</value>
+  </data>
+  <data name="DeployKeysBothNeeded" xml:space="preserve">
+    <value>Hacen falta tanto el Client ID como el Secret Key para poder ponerlos en el sitio.</value>
+  </data>
+  <data name="DeployKeysPlaced" xml:space="preserve">
+    <value>Las claves de la aplicación de EVE ya están en el sitio; los compradores pueden iniciar sesión desde ahora.</value>
+  </data>
+  <data name="DeployNoSite" xml:space="preserve">
+    <value>Aún no hay dirección del sitio. Despliégalo o escribe la dirección de un sitio configurado a mano.</value>
+  </data>
+  <data name="DeployNotAnswering" xml:space="preserve">
+    <value>{0} no responde en /api/version.</value>
+  </data>
+  <data name="SiteAhead" xml:space="preserve">
+    <value>{0} (protocolo {1}; esta EVE Console usa el {2}: actualiza EVE Console)</value>
+  </data>
+  <data name="SiteBehind" xml:space="preserve">
+    <value>{0} (protocolo {1}; esta EVE Console necesita el {2}: actualiza el sitio)</value>
+  </data>
+  <data name="SiteRunsNoRelease" xml:space="preserve">
+    <value>El sitio usa {0}. No se encontró ninguna versión en {1}.</value>
+  </data>
+  <data name="SiteRunsNewest" xml:space="preserve">
+    <value>El sitio usa {0}, la versión más reciente.</value>
+  </data>
+  <data name="SiteRunsNeedsApp" xml:space="preserve">
+    <value>El sitio usa {0}. La versión {1} ya ha salido, pero necesita una EVE Console más nueva (protocolo {2}).</value>
+  </data>
+  <data name="SiteRunsUpdate" xml:space="preserve">
+    <value>El sitio usa {0}. La versión {1} está disponible: pulsa Desplegar o actualizar el sitio.</value>
+  </data>
+  <data name="SiteRunsOther" xml:space="preserve">
+    <value>El sitio usa {0}; la versión más reciente es {1}.</value>
+  </data>
+  <data name="SiteNoKeys" xml:space="preserve">
+    <value>El inicio de sesión no está configurado en el sitio: no tiene las claves de la aplicación de EVE. Escríbelas en esta pestaña; un sitio desplegado desde aquí las recibe al momento.</value>
+  </data>
+  <data name="SiteOtherKeys" xml:space="preserve">
+    <value>Las claves de la aplicación de EVE del sitio no son las guardadas aquí; pulsa Desplegar o actualizar el sitio para enviar estas.</value>
+  </data>
+  <data name="DeployPickAccountFirst" xml:space="preserve">
+    <value>Elige antes la cuenta de Cloudflare.</value>
+  </data>
+  <data name="DeployNameAlready" xml:space="preserve">
+    <value>El nombre de la cuenta en workers.dev ya es {0}.</value>
+  </data>
+  <data name="DeployNameNow" xml:space="preserve">
+    <value>El nombre de la cuenta en workers.dev es ahora {0}.</value>
+  </data>
+  <data name="DeployNameNowStore" xml:space="preserve">
+    <value>El nombre de la cuenta en workers.dev es ahora {0}, y la dirección del sitio de la tienda ha cambiado con él. Actualiza el callback de la aplicación de EVE a la nueva dirección.</value>
+  </data>
+  <data name="DeployNameNowStores" xml:space="preserve">
+    <value>El nombre de la cuenta en workers.dev es ahora {0}, y las direcciones de los sitios de {1} tiendas han cambiado con él. Actualiza el callback de cada aplicación de EVE a la nueva dirección.</value>
+  </data>
+  <data name="DeployNameTaken" xml:space="preserve">
+    <value>{0} Un nombre de workers.dev es único en todo Cloudflare, así que quizá alguien ya tenga ese; prueba con otro.</value>
+  </data>
+  <data name="DeployTimedOut" xml:space="preserve">
+    <value>No llegó ninguna respuesta a tiempo.</value>
+  </data>
+  <data name="DeployNoContact" xml:space="preserve">
+    <value>No se pudo contactar con el servicio: {0}</value>
+  </data>
+  <data name="ReleaseNone" xml:space="preserve">
+    <value>No se encontró ninguna versión del sitio en {0}.</value>
+  </data>
+  <data name="ReleaseDownloading" xml:space="preserve">
+    <value>Descargando el sitio {0}…</value>
+  </data>
+  <data name="ReleaseDamaged" xml:space="preserve">
+    <value>El módulo de la versión {0} no coincide con su manifiesto (el SHA-256 es distinto). No se ha desplegado.</value>
+  </data>
+  <data name="ReleaseNeedsNewerApp" xml:space="preserve">
+    <value>La versión más reciente del sitio usa el protocolo {0}; esta EVE Console, el {1}. Actualiza EVE Console y luego despliega.</value>
+  </data>
+  <data name="ReleaseNoneFits" xml:space="preserve">
+    <value>Ninguna versión del sitio usa el protocolo {0}.</value>
+  </data>
+  <data name="ReleaseBadMigration" xml:space="preserve">
+    <value>Una migración se llama '{0}'.</value>
+  </data>
+  <data name="CloudflareRefusedToken" xml:space="preserve">
+    <value>Cloudflare rechazó el token.</value>
+  </data>
+  <data name="CloudflareTokenState" xml:space="preserve">
+    <value>Estado del token: {0}.</value>
+  </data>
+  <data name="CloudflareBadAnswer" xml:space="preserve">
+    <value>Cloudflare respondió {0} con algo que no es JSON.</value>
+  </data>
+  <data name="CloudflareRefused" xml:space="preserve">
+    <value>Cloudflare rechazó {0}: {1}</value>
   </data>
 </root>

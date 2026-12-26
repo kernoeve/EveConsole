@@ -33,6 +33,7 @@ static partial class Use
         {
             WorklistKinds(opened);
             WorklistTrip();
+            WorklistPlanets();
             await WorklistShortagesAsync(opened);
             await WorklistHaulsHeldAsync(opened);
             await WorklistPrintsAsync(opened);
@@ -162,6 +163,32 @@ static partial class Use
             $"a hold of unknown size: {alone.HaulPlanText}");
         var one = new WorklistRowVm(trip with { HaulPilots = 1 }, 1);
         Check.That(one.HaulPlanText.Contains(string.Format(WorklistText.HaulLoads, 4), StringComparison.Ordinal), $"one pilot's loads: {one.HaulPlanText}");
+    }
+
+    // A visit to two planets: each named, what to do there, what comes off it and what goes to it with
+    // where that is; then what was snoozed of it.
+    private static void WorklistPlanets()
+    {
+        var visit = WorkItem("visit", WorklistKind.Pi) with
+        {
+            Detail = "all of it in a sentence", Note = "part of it was snoozed",
+            Lines = [new WorklistLine(PiInput, "Test Biocells", 960), new WorklistLine(PiOutput, "Test Alloy", 25)],
+            Planets =
+            [
+                new WorklistPlanet(FakeWorld.Planet, "Sys-Alpha I", "Restart the extractors.", [], []),
+                new WorklistPlanet(FakeWorld.Planet + 1, "Sys-Alpha II", "Take the output off. Bring input.",
+                    [new WorklistLine(PiOutput, "Test Alloy", 25)], [new WorklistLine(PiInput, "Test Biocells", 960) { Place = "500 at the Hub" }]),
+            ],
+        };
+        var row = new WorklistRowVm(visit, 1);
+        Check.That(row.CanExpand && !row.HasLines, "a visit to planets does not open, or lists its lines twice");
+        var shown = row.Children.Select(c => $"{c.ChildLabel}{(c.ChildAction.Length > 0 ? $" [{c.ChildAction} {c.ChildQty} {c.ChildOther}]" : "")}").ToList();
+        string[] wanted =
+        [
+            "Sys-Alpha I", "Restart the extractors.", "Sys-Alpha II", "Take the output off. Bring input.",
+            $"Test Alloy [{WorklistText.HaulStopPickUp} 25 ]", $"Test Biocells [{WorklistText.HaulStopDropOff} 960 500 at the Hub]", "part of it was snoozed",
+        ];
+        Check.Equal(string.Join(" | ", wanted), string.Join(" | ", shown), "the rows under a visit");
     }
 
     // An item short, in each state its finding can reach: the verdict in words and colour.

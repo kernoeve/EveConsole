@@ -218,7 +218,8 @@ namespace EveConsole.Tools.IntelCheck
             var factory   = new Factory(options);
             var condition = new ScriptedCondition();
             var registry  = new AlarmConditionRegistry([condition]);
-            var runner    = new AlarmActionRunner(factory, new AlarmSoundService(), logger, signals, new AlarmMuteState(), registry);
+            var runner    = new AlarmActionRunner(factory, new AlarmSoundService(), logger, signals, new AlarmMuteState(), registry,
+                new AlarmPoster(null!, null!, null!, factory, logger));   // none of these alarms is sent out
             var service   = new AlarmService(factory, "", registry, runner, logger, signals);
             service.Start();   // the worker: its loop waits ten seconds before its first tick, so each trigger below is the only pass
 

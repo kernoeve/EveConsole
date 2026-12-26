@@ -2614,4 +2614,31 @@
   <data name="CsColStateEnds" xml:space="preserve">
     <value>Fin del estado</value>
   </data>
+  <data name="ProjectStateActive" xml:space="preserve">
+    <value>Activo</value>
+  </data>
+  <data name="ProjectStateClosed" xml:space="preserve">
+    <value>Cerrado</value>
+  </data>
+  <data name="ProjectStateCompleted" xml:space="preserve">
+    <value>Completado</value>
+  </data>
+  <data name="ProjectStateExpired" xml:space="preserve">
+    <value>Caducado</value>
+  </data>
+  <data name="ProjectStateDeleted" xml:space="preserve">
+    <value>Eliminado</value>
+  </data>
+  <data name="CareerExplorer" xml:space="preserve">
+    <value>Explorador</value>
+  </data>
+  <data name="CareerIndustrialist" xml:space="preserve">
+    <value>Industrial</value>
+  </data>
+  <data name="CareerEnforcer" xml:space="preserve">
+    <value>Agente del orden</value>
+  </data>
+  <data name="CareerSoldierOfFortune" xml:space="preserve">
+    <value>Soldado de fortuna</value>
+  </data>
 </root>

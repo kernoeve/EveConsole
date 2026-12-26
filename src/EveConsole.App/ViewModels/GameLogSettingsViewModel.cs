@@ -169,6 +169,8 @@ public class GameLogSettingsViewModel : ReactiveObject
     public ObservableCollection<string> Directories { get; } = [];
 
     private string _newDirectory;
+    public static string DirectoryHint => string.Format(SettingsText.HintLogFolder, @"C:\Users\…\Documents\EVE\logs\Gamelogs", @"\\PC2\eve-logs");
+
     public string NewDirectory
     {
         get => _newDirectory;

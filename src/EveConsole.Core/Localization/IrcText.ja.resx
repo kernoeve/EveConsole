@@ -712,4 +712,52 @@
   <data name="FileCutOff" xml:space="preserve">
     <value>サーバーのファイル置き場が途中で受け取りをやめました。ファイルが大きすぎる可能性があります。</value>
   </data>
+  <data name="ErrNeedsTls" xml:space="preserve">
+    <value>パスワードは暗号化接続でのみ送られます。このサーバーで暗号化（TLS）を有効にしてください。</value>
+  </data>
+  <data name="ErrLoginSlow" xml:space="preserve">
+    <value>サーバーが時間内にログインを終えませんでした。</value>
+  </data>
+  <data name="ErrClosedLoggingIn" xml:space="preserve">
+    <value>ログイン中にサーバーが接続を閉じました。</value>
+  </data>
+  <data name="ErrNoSasl" xml:space="preserve">
+    <value>このサーバーはアカウントログイン（SASL）に対応していません。NickServ をお試しください。</value>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>サーバーがログインを拒否しました。</value>
+  </data>
+  <data name="ErrSaslKind" xml:space="preserve">
+    <value>サーバーのアカウントログインは、この方法ではパスワードを受け付けません（{0}）。</value>
+  </data>
+  <data name="ErrNickRefused" xml:space="preserve">
+    <value>サーバーがそのニックネームを受け付けません：{0}</value>
+  </data>
+  <data name="ErrNicksTaken" xml:space="preserve">
+    <value>試したニックネームはすべて使われています。</value>
+  </data>
+  <data name="ErrPasswordRefused" xml:space="preserve">
+    <value>サーバーがサーバーパスワードを拒否しました。</value>
+  </data>
+  <data name="ErrConnectionRefused" xml:space="preserve">
+    <value>サーバーがこの接続を拒否しました。</value>
+  </data>
+  <data name="ErrWantsTls" xml:space="preserve">
+    <value>サーバーが暗号化接続を求めています。</value>
+  </data>
+  <data name="ErrStoppedAnswering" xml:space="preserve">
+    <value>サーバーが応答しなくなりました。</value>
+  </data>
+  <data name="ErrServerGone" xml:space="preserve">
+    <value>そのサーバーはもうありません。</value>
+  </data>
+  <data name="ErrCommandHeldBack" xml:space="preserve">
+    <value>接続後のコマンドの 1 つを送信しませんでした。パスワードのように見え、接続が暗号化されていません。</value>
+  </data>
+  <data name="KickedBy" xml:space="preserve">
+    <value>{0} にキックされました</value>
+  </data>
+  <data name="KickedByWhy" xml:space="preserve">
+    <value>{0} にキックされました：{1}</value>
+  </data>
 </root>

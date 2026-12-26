@@ -193,18 +193,13 @@ public sealed class ShipAdriftCondition : IAlarmCondition
         var ships    = ReadList(config, "ships");
         var stages   = StageSeconds(config);
         var arrivals = ReadBool(config, "arrivals");
-        var sb       = new StringBuilder();
-        sb.Append(ships.Count == 0 ? (arrivals ? "Any jump-capable hull" : "No ship classes set") : Few(ships))
-          .Append(arrivals ? " landed and not docked" : " undocked too long");
+        var text     = string.Format(arrivals ? AlarmsText.AdriftDescLanded : AlarmsText.AdriftDescUndocked,
+            ships.Count > 0 ? AlarmWords.Few(ships) : arrivals ? AlarmsText.AdriftAnyJumpHull : AlarmsText.AdriftNoClasses);
         if (stages.Count > 0)
-            sb.Append(" — ").Append(string.Join(", ", stages.Select(s => $"{s.Seconds}s")))
-              .Append(arrivals ? " after landing" : " after undock");
-        sb.Append($"; quiet {Snooze(config)} min after a reply");
-        if (!arrivals && StopEnds(config)) sb.Append("; stopping the ship ends it");
-        return sb.ToString();
-
-        static string Few(List<string> items) =>
-            items.Count <= 3 ? string.Join(", ", items) : $"{string.Join(", ", items.Take(3))} +{items.Count - 3}";
+            text = string.Format(arrivals ? AlarmsText.AdriftDescAfterLanding : AlarmsText.AdriftDescAfterUndock, text,
+                string.Join(CommonText.ListSeparator, stages.Select(s => string.Format(AlarmsText.IntervalSeconds, s.Seconds))));
+        text = string.Format(AlarmsText.AdriftDescQuiet, text, Snooze(config));
+        return !arrivals && StopEnds(config) ? string.Format(AlarmsText.AdriftDescStopEnds, text) : text;
     }
 
     public (string Title, string Body) DefaultText(
@@ -215,7 +210,7 @@ public sealed class ShipAdriftCondition : IAlarmCondition
             // In the interface language. "Acknowledge" in the body names the dialog's button.
             return (AlarmsText.AdriftTitle,
                     string.Format(IsArrival(d) ? AlarmsText.AdriftBodyLanded : AlarmsText.AdriftBodyUndocked,
-                                  Str(d, "character"), SpokenHullWord(d), Str(d, "system"), SpokenSpan(d), Snooze(config)));
+                                  Str(d, "character"), SpokenHullWord(d), AlarmWords.System(d), SpokenSpan(d), Snooze(config)));
         }
         // Never the alarm's own name: it is the capsuleer's label, not what the call is about.
         return (AlarmsText.AdriftTitle, IAlarmCondition.JoinSummaries(matches));
@@ -265,7 +260,7 @@ public sealed class ShipAdriftCondition : IAlarmCondition
         var user    = SpokenUser(d);
         var name    = Str(d, "character");
         var hull    = SpokenHullWord(d);
-        var system  = Str(d, "system");
+        var system  = AlarmWords.System(d);
         var span    = SpokenSpan(d);
 
         // The name opens every line, so it is capitalised — "Capsuleer, …".
@@ -284,7 +279,7 @@ public sealed class ShipAdriftCondition : IAlarmCondition
         => d.TryGetValue("arrival", out var a) && a is true;
 
     /// <summary>"45 seconds" under two minutes, "3 minutes" from there — a jump alarm is set in seconds.
-    /// English, for the agent's prompt and the match summary; <see cref="SpokenSpan"/> is the person's.</summary>
+    /// English, for the agent's prompt; <see cref="SpokenSpan"/> is the person's.</summary>
     private static string Span(IReadOnlyDictionary<string, object?> d)
     {
         var seconds = d.TryGetValue("seconds", out var s) && s is int n ? n : Minutes(d) * 60;
@@ -359,13 +354,14 @@ public sealed class ShipAdriftCondition : IAlarmCondition
             var detail     = new Dictionary<string, object?>
             {
                 ["character_id"]   = s.CharacterId,
-                ["character"]      = names.GetValueOrDefault(s.CharacterId) ?? $"Character {s.CharacterId}",
+                ["character"]      = names.GetValueOrDefault(s.CharacterId) ?? string.Format(AlarmsText.CharacterNumbered, s.CharacterId),
                 ["user"]           = string.IsNullOrEmpty(user) ? null : user,
                 ["hull"]           = x.HullName,
+                ["hull_type_id"]   = s.ShipTypeId,
                 ["ship_class"]     = x.HullGroup,
                 ["is_pod"]         = x.IsPod,
                 ["ship_name"]      = s.ShipName,
-                ["system"]         = systems.GetValueOrDefault(x.SystemId) ?? "an unknown system",
+                ["system"]         = systems.GetValueOrDefault(x.SystemId) ?? AlarmWords.UnknownSystem,
                 ["system_id"]      = x.SystemId,
                 ["arrival"]        = arrivals,
                 ["from_system_id"] = arrivals ? s.PreviousSystemId : null,
@@ -382,8 +378,8 @@ public sealed class ShipAdriftCondition : IAlarmCondition
             matches.Add(new AlarmMatch(
                 $"{(arrivals ? "landed" : "adrift")}:{x.ScopeKey}|{x.Episode}|{generation}|{x.Due}",
                 arrivals
-                    ? $"{detail["character"]} — {x.HullName} landed in {detail["system"]} {Span(detail)} ago, not docked (stage {x.Due})"
-                    : $"{detail["character"]} — {x.HullName} undocked in {detail["system"]} for {minutes} min, not docked (stage {x.Due})")
+                    ? string.Format(AlarmsText.AdriftSumLanded, detail["character"], AlarmWords.HullName(detail), AlarmWords.System(detail), SpokenSpan(detail), x.Due)
+                    : string.Format(AlarmsText.AdriftSumUndocked, detail["character"], AlarmWords.HullName(detail), AlarmWords.System(detail), minutes, x.Due))
             {
                 Detail = detail,
             });
@@ -614,7 +610,7 @@ public sealed class ShipAdriftCondition : IAlarmCondition
         => d.TryGetValue("is_pod", out var p) && p is true ? "pod" : Str(d, "hull");
 
     private static string SpokenHullWord(IReadOnlyDictionary<string, object?> d)
-        => d.TryGetValue("is_pod", out var p) && p is true ? AlarmsText.AdriftPod : Str(d, "hull");
+        => d.TryGetValue("is_pod", out var p) && p is true ? AlarmsText.AdriftPod : AlarmWords.HullName(d);
 
     private static string Norm(string s) => s.Trim().ToLowerInvariant();
 

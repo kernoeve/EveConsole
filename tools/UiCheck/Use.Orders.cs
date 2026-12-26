@@ -1,0 +1,98 @@
+using Avalonia.Controls;
+using Avalonia.VisualTree;
+using EveConsole.Localization;
+using EveConsole.Models;
+using EveConsole.Services;
+using EveConsole.Tools.FakeEsi;
+using EveConsole.ViewModels;
+using EveConsole.Views;
+using Microsoft.EntityFrameworkCore;
+
+// Market Orders, over the orders the two pilots and their corporation have in the fake game: one sell undercut and one bid beaten in
+// the book put beside them, the price to set, the filters, the past ones, and the item opened in Pilot Alpha's market window.
+static partial class Use
+{
+    private const int OrdersConfig = 990_601;
+
+    private static async Task MarketOrdersAsync(Tool t)
+    {
+        var vm  = (MarketOrdersViewModel)t.Vm;
+        var bid = W.Alpha.Orders.Single(o => o.TypeId == FakeWorld.MinA && o.IsBuyOrder == true && o.LocationId == FakeWorld.Hub);
+        var ask = W.Alpha.Orders.First(o => o.TypeId == FakeWorld.Part && o.IsBuyOrder != true);
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            await db.MarketRawOrders.Where(o => o.ConfigId == OrdersConfig).ExecuteDeleteAsync();
+            MarketRawOrder Theirs(long id, int type, bool buy, double price, long at) => new()
+            {
+                ConfigId = OrdersConfig, OrderId = id, TypeId = type, IsBuyOrder = buy, Price = price, VolumeRemain = 5, VolumeTotal = 5, MinVolume = 1,
+                LocationId = at, SystemId = FakeWorld.SysAlpha, Range = "station", Issued = DateTimeOffset.UtcNow, Duration = 90, FetchedAt = DateTimeOffset.UtcNow,
+            };
+            // Dearer and cheaper than anything the fake market has there, so these are the best whichever sources are set up.
+            db.MarketRawOrders.AddRange(Theirs(9_960_001, FakeWorld.Part, false, 0.5, ask.LocationId), Theirs(9_960_002, FakeWorld.MinA, true, 98_760_000, FakeWorld.Hub));
+            await db.SaveChangesAsync();
+        }
+        try
+        {
+            await Ui.Wait(vm.LoadAsync(), "reading the orders", 30);
+            List<OpenOrderRowVm> Open() => [.. vm.OpenView.Cast<OpenOrderRowVm>()];
+            OpenOrderRowVm? Row(long id) => Open().FirstOrDefault(r => r.OrderId == id);
+            var all = W.Alpha.Orders.Concat(W.Bravo.Orders).Concat(W.Corp.Orders).Select(o => o.OrderId).ToHashSet();
+            Check.That(all.IsSubsetOf(Open().Select(r => r.OrderId)) && Open().DistinctBy(r => r.OrderId).Count() == Open().Count, $"{Open().Count} open orders shown, {all.Count} in the game");
+
+            Check.That(Row(bid.OrderId) is { State: OrderState.Beaten } b && b.StateText == MarketText.OrderStateOutbid && b.PriceToSet == 98_770_000m && b.PriceToCopy == "98770000",
+                $"the bid that was beaten: {Row(bid.OrderId)?.StateText}, {Row(bid.OrderId)?.PriceToCopy}");
+            Check.That(Row(ask.OrderId) is { State: OrderState.Beaten } a && a.StateText == MarketText.OrderStateUndercut && a.PriceToCopy == "0.49",
+                $"the ask that was undercut: {Row(ask.OrderId)?.StateText}, {Row(ask.OrderId)?.PriceToCopy}");
+            Check.That(vm.NeedsAttention && Open()[0].State == OrderState.Beaten, "what needs attention doesn't come first");
+            var corp = Row(W.Corp.Orders[0].OrderId);
+            Check.That(corp is { Holder.IsCorporation: true, PlacedBy: "Pilot Alpha" }, $"the corporation's order is placed by {corp?.PlacedBy}");
+            await Ui.Settle(300);
+            Ui.Shot(Ui.Main, "market-orders-open");
+
+            vm.Side = vm.Sides.First(s => s.Value == true);
+            Check.That(Open().Count > 0 && Open().All(r => r.IsBuy), "filtering to buy orders shows others");
+            vm.State = vm.States.First(s => s.Value == "attention");
+            Check.That(Open().Any(r => r.OrderId == bid.OrderId) && Open().All(r => r is { IsBuy: true, Order.NeedsAttention: true }), "filtering to those needing attention shows others");
+            vm.Owner = vm.Owners.First(o => o.Value == ("character", FakeWorld.AlphaId));
+            vm.Station = vm.Stations.First(s => s.Value == FakeWorld.Hub);
+            vm.ItemName = "alpha";
+            Check.That(Open().Select(r => r.OrderId).SequenceEqual([bid.OrderId]), $"every filter at once leaves {Open().Count}");
+            await Ui.Wait(vm.LoadAsync(), "reading the orders again", 30);
+            Check.That(vm.Station.Value == FakeWorld.Hub && vm.Owner.Value.Id == FakeWorld.AlphaId && Open().Count == 1, "a refresh dropped the filters");
+
+            // The right-click menu: the placer is the one logged in, so the item opens for them alone.
+            var view = Ui.Main.GetVisualDescendants().OfType<MarketOrdersView>().FirstOrDefault(v => ReferenceEquals(v.DataContext, vm));
+            if (Check.That(view is not null, "Market Orders is not on screen"))
+            {
+                var items = view!.MenuFor(Row(bid.OrderId)!).Items.OfType<MenuItem>().ToList();
+                Check.Equal(3, items.Count, "what the right-click menu offers");
+                await Ui.Expect(() => items[1].IsEnabled && (items[1].Header as string)?.Contains("Pilot Alpha", StringComparison.Ordinal) == true, $"the menu says: {items[1].Header}", 15);
+            }
+            var (online, offline) = await vm.GameCharactersAsync(Row(bid.OrderId)!);
+            if (Check.That(offline is null && online.Count == 1, "Pilot Alpha isn't who the item can be opened for"))
+            {
+                var (said, worked) = await vm.OpenInGameAsync(Row(bid.OrderId)!, online[0]);
+                Check.That(worked, $"opening it in the game: {said}");
+            }
+
+            vm.ItemName = "";
+            vm.Side = vm.Sides[0]; vm.State = vm.States[0]; vm.Owner = vm.Owners[0]; vm.Station = vm.Stations[0];
+            vm.TabIndex = 1;
+            vm.Period = vm.Periods.First(p => p.Value == 0);
+            List<PastOrderRowVm> Past() => [.. vm.PastView.Cast<PastOrderRowVm>()];
+            var ended = W.Alpha.OrderHistory.Concat(W.Bravo.OrderHistory).Concat(W.Corp.OrderHistory).Select(o => o.OrderId).ToHashSet();
+            await Ui.Expect(() => ended.IsSubsetOf(Past().Select(r => r.OrderId)), $"{Past().Count} past orders shown, {ended.Count} in the game", 20);
+            vm.Result = vm.Results.First(r => r.Value == OrderOutcome.Filled);
+            Check.That(Past().Count > 0 && Past().All(r => r.Order.Outcome == OrderOutcome.Filled), "filtering to filled orders shows others");
+            await Ui.Settle(300);
+            Ui.Shot(Ui.Main, "market-orders-past");
+            vm.Result = vm.Results[0];
+            vm.TabIndex = 0;
+        }
+        finally
+        {
+            await using var db = await Ui.Db.CreateDbContextAsync();
+            await db.MarketRawOrders.Where(o => o.ConfigId == OrdersConfig).ExecuteDeleteAsync();
+        }
+    }
+}

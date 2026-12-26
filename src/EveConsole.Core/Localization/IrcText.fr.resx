@@ -712,4 +712,52 @@
   <data name="FileCutOff" xml:space="preserve">
     <value>L’hébergement du serveur a cessé de recevoir le fichier en cours de route. Il est peut-être trop volumineux.</value>
   </data>
+  <data name="ErrNeedsTls" xml:space="preserve">
+    <value>Un mot de passe n'est envoyé que par une connexion chiffrée. Activez le chiffrement (TLS) pour ce serveur.</value>
+  </data>
+  <data name="ErrLoginSlow" xml:space="preserve">
+    <value>Le serveur n'a pas terminé la connexion à temps.</value>
+  </data>
+  <data name="ErrClosedLoggingIn" xml:space="preserve">
+    <value>Le serveur a fermé la connexion pendant l'identification.</value>
+  </data>
+  <data name="ErrNoSasl" xml:space="preserve">
+    <value>Le serveur ne propose pas de connexion par compte (SASL). Essayez NickServ.</value>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>Le serveur a refusé la connexion.</value>
+  </data>
+  <data name="ErrSaslKind" xml:space="preserve">
+    <value>La connexion par compte du serveur n'accepte pas un mot de passe de cette façon ({0}).</value>
+  </data>
+  <data name="ErrNickRefused" xml:space="preserve">
+    <value>Le serveur n'accepte pas ce pseudo : {0}</value>
+  </data>
+  <data name="ErrNicksTaken" xml:space="preserve">
+    <value>Tous les pseudos essayés sont déjà pris.</value>
+  </data>
+  <data name="ErrPasswordRefused" xml:space="preserve">
+    <value>Le serveur a refusé son mot de passe.</value>
+  </data>
+  <data name="ErrConnectionRefused" xml:space="preserve">
+    <value>Le serveur a refusé cette connexion.</value>
+  </data>
+  <data name="ErrWantsTls" xml:space="preserve">
+    <value>Le serveur demande une connexion chiffrée.</value>
+  </data>
+  <data name="ErrStoppedAnswering" xml:space="preserve">
+    <value>Le serveur ne répond plus.</value>
+  </data>
+  <data name="ErrServerGone" xml:space="preserve">
+    <value>Ce serveur n'existe plus.</value>
+  </data>
+  <data name="ErrCommandHeldBack" xml:space="preserve">
+    <value>Une commande prévue après la connexion n'a pas été envoyée : elle ressemble à un mot de passe et la connexion n'est pas chiffrée.</value>
+  </data>
+  <data name="KickedBy" xml:space="preserve">
+    <value>Expulsé par {0}</value>
+  </data>
+  <data name="KickedByWhy" xml:space="preserve">
+    <value>Expulsé par {0} : {1}</value>
+  </data>
 </root>

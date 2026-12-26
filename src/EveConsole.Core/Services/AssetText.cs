@@ -93,6 +93,10 @@ public static class AssetText
             && row.TryGetValue("Container Type Ids", out var hops) && hops.Length > 0)
             row["Container"] = ContainerTypesShown(path, hops);
 
+        // An original has no number of runs: its details are known (ME), and this is not.
+        if (row.TryGetValue("ME", out var me) && me.Length > 0 && row.TryGetValue("Runs", out var runs) && runs.Length == 0)
+            row["Runs"] = AssetsText.AssetRunsOriginal;
+
         if (row.TryGetValue("Since Poll", out var since) && since.Length > 0)
             row["Since Poll"] = SincePollShown(since);
     }

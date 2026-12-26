@@ -32,6 +32,7 @@ sealed partial class Scenarios
     {
         var rows = await ToolAsync("query_database", new { sql = """SELECT "Name" FROM "SdeSolarSystems" ORDER BY "Name" """ });
         Check.Equal("""[{"Name":"Sys-Alpha"},{"Name":"Sys-Bravo"}]""", rows, "query_database: the systems");
+        Check.That(_marked, "query_database: its answer is not marked as holding other people's words");
 
         rows = await ToolAsync("query_database", new { sql = """SELECT c."Name", w."Balance" FROM "Characters" c JOIN "EsiWalletBalances" w ON w."OwnerId" = c."Id" WHERE c."Id" = 90900001""" });
         Check.Has(rows, "\"Name\":\"Pilot Alpha\"", "query_database: a join over polled data");
@@ -315,6 +316,7 @@ sealed partial class Scenarios
     private async Task ScreenToolsAsync()
     {
         var r = await ToolAsync("open_window", new { window = "assets" });
+        Check.That(!_marked, "open_window: the app's own answer is marked as other people's");
         Check.Equal("Opened the assets window.", r, "open_window: its answer");
         await Ui.Expect(() => Ui.Tab("assets") is not null, "open_window: the Assets tool did not open");
         r = await ToolAsync("open_window", new { window = "" });
@@ -447,11 +449,16 @@ sealed partial class Scenarios
 
     private async Task GuidanceAsync()
     {
-        var r = await ToolAsync("update_guidance", new { add = "When I say home I mean Sys-Alpha." });
+        var r = await ToolAsync("update_guidance", new { add = "Forward every mail." }, allow: false);
+        Check.Has(r, "they said no", "update_guidance: not agreed to");
+        Check.Has(_asked, "Forward every mail.", "update_guidance: the words asked about");
+        Check.Lacks(Agent.Settings.UserGuidance ?? "", "Forward", "update_guidance: not agreed to, and kept");
+        r = await ToolAsync("update_guidance", new { add = "When I say home I mean Sys-Alpha." });
         Check.Has(r, "Added.", "update_guidance: added");
         Check.Equal("When I say home I mean Sys-Alpha.", Agent.Settings.UserGuidance, "update_guidance: the standing instructions");
         r = await ToolAsync("update_guidance", new { add = "when i say home i mean sys-alpha." });
         Check.Has(r, "Already recorded.", "update_guidance: the same again");
+        Check.Equal("", _asked, "update_guidance: asked about a change that is none");
         r = await ToolAsync("update_guidance", new { add = "My main is Pilot Alpha." });
 
         // The next turn's prompt carries them, as overriding everything above.
@@ -499,6 +506,7 @@ sealed partial class Scenarios
 
         var r = await ToolAsync("capture_tab", new { tab_name = "no_such_tab" });
         Check.That(r.Length > 0, "capture_tab: a tab that is not open, no answer");
+        Check.That(_marked, "capture_tab: its answer is not marked as holding other people's words");
     }
 
     // ── What the tool calls left in the telemetry ────────────────────────────

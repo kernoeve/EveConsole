@@ -158,7 +158,7 @@ public static class BulkImport
             }
 
             if (now == 0 && was > 0)
-                lost.Add($"{table}: held {was:N0} row(s) before this import and holds none now.");
+                lost.Add(string.Format(SettingsText.ImportLostTable, table, was));
             else if (now == 0)
                 warnings.Add($"{table}: imported empty, and was empty beforehand too.");
             else if (was > 0 && now < was / 2)

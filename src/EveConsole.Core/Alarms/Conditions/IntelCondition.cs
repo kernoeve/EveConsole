@@ -398,38 +398,40 @@ public sealed class IntelCondition : IAlarmCondition
         var ly      = ReadLy(config);
         var from    = ReadJumpsFrom(config, jumps);
         var reach   = new List<string>();
-        if (from > 0) reach.Add($"{from} to {jumps} jumps");
-        else if (jumps > 0) reach.Add($"{jumps} jump{(jumps == 1 ? "" : "s")}");
-        if (ly is { } l) reach.Add($"{l.ToString("0.#", CultureInfo.InvariantCulture)} ly");
-        var range   = reach.Count > 0 ? $"within {string.Join(" or ", reach)} of " : "";
+        if (from > 0) reach.Add(string.Format(AlarmsText.IntelReachFromTo, from, jumps));
+        else if (jumps > 0) reach.Add(Plurals.Format(AlarmsText.ResourceManager, nameof(AlarmsText.IntelReachJumpsOther), jumps));
+        if (ly is { } l) reach.Add(string.Format(AlarmsText.IntelReachLy, l.ToString("0.#", CultureInfo.CurrentCulture)));
+        var range   = reach.Count > 1 ? string.Format(AlarmsText.IntelReachOr, reach[0], reach[1]) : reach.FirstOrDefault();
 
-        string where;
+        string who, unranged;
         if (around == AroundSystems)
         {
             var systems = SystemNames(config);
-            if (systems.Count == 0) return "Intel (no systems chosen)";
-            where = (range.Length > 0 ? range : "in ") + string.Join(", ", systems);
+            if (systems.Count == 0) return AlarmsText.IntelDescNoSystems;
+            who      = string.Join(CommonText.ListSeparator, systems);
+            unranged = AlarmsText.IntelDescInSystems;
         }
         else
         {
             var characters = ReadList(config, "characters");
-            var who = characters.Count > 0 ? string.Join(", ", characters) : "your characters";
-            if (around == AroundUndocked) who += " while undocked";
-            where = (range.Length > 0 ? range : "in the system of ") + who;
+            who = characters.Count > 0 ? string.Join(CommonText.ListSeparator, characters) : AlarmsText.IntelDescYourCharacters;
+            if (around == AroundUndocked) who = string.Format(AlarmsText.IntelDescWhileUndocked, who);
+            unranged = AlarmsText.IntelDescWithCharacters;
         }
 
-        var text = minimum > 1 ? $"Intel {where}, {minimum}+ pilots" : $"Intel {where}";
-        if (!ReadBool(config, "flag_reports", true)) text += ", no flag-only reports";
-        if (!ReadBool(config, "quieter_far", true)) text += ", same loudness near or far";
+        var parts = new List<string> { range is null ? string.Format(unranged, who) : string.Format(AlarmsText.IntelDescWithin, range, who) };
+        if (minimum > 1) parts.Add(string.Format(AlarmsText.IntelDescMin, minimum));
+        if (!ReadBool(config, "flag_reports", true)) parts.Add(AlarmsText.IntelDescNoFlags);
+        if (!ReadBool(config, "quieter_far", true)) parts.Add(AlarmsText.IntelDescSameLoudness);
         var hostile = ReadHostileFrom(config);
-        if (hostile != StandingTier.Neutral) text += hostile == StandingTier.Red ? ", red only" : ", negative only";
-        if (ReadWatchReach(config) is not { } watchReach) text += ", no watch list";
-        else if (watchReach != DefaultWatchReach) text += $", watch list within {watchReach} jump{(watchReach == 1 ? "" : "s")}";
+        if (hostile != StandingTier.Neutral) parts.Add(hostile == StandingTier.Red ? AlarmsText.IntelDescRedOnly : AlarmsText.IntelDescNegativeOnly);
+        if (ReadWatchReach(config) is not { } watchReach) parts.Add(AlarmsText.IntelDescNoWatchList);
+        else if (watchReach != DefaultWatchReach) parts.Add(Plurals.Format(AlarmsText.ResourceManager, nameof(AlarmsText.IntelDescWatchListOther), watchReach));
         var priority = ReadList(config, "priority_systems");
-        if (priority.Count > 0) text += $", {priority.Count} priority system{(priority.Count == 1 ? "" : "s")}";
-        if (around != AroundSystems && !ReadBool(config, "route", true)) text += ", not the route ahead";
-        if (!ReadBool(config, "camps", true)) text += ", no gate camps";
-        return text;
+        if (priority.Count > 0) parts.Add(Plurals.Format(AlarmsText.ResourceManager, nameof(AlarmsText.IntelDescPriorityOther), priority.Count));
+        if (around != AroundSystems && !ReadBool(config, "route", true)) parts.Add(AlarmsText.IntelDescNoRoute);
+        if (!ReadBool(config, "camps", true)) parts.Add(AlarmsText.IntelDescNoCamps);
+        return string.Join(CommonText.ListSeparator, parts);
     }
 
     public (string Title, string Body) DefaultText(
@@ -466,7 +468,7 @@ public sealed class IntelCondition : IAlarmCondition
         JsonElement config, AlarmEvaluationContext ctx, CancellationToken ct = default)
     {
         var snapshots = _snapshots
-            ?? throw new InvalidOperationException("The intel check has no intel snapshot to read.");
+            ?? throw new InvalidOperationException(AlarmsText.IntelNoSnapshot);
 
         // Kept reading between evaluations here, on the worker, while an intel alarm is on; idle
         // again soon after the last one stops.
@@ -673,8 +675,9 @@ public sealed class IntelCondition : IAlarmCondition
         // The range (with the light years and the priority systems), and the watch list's reach beyond it.
         bool Watched(int systemId) => zone.Systems.Contains(systemId);
         bool InReach(int systemId) => zone.Systems.Contains(systemId) || (options.WatchList && zone.WatchReach.Contains(systemId));
-        string English(int systemId) =>
-            snapshot.SystemNames.TryGetValue(systemId, out var name) ? name : systemId.ToString(CultureInfo.InvariantCulture);
+        // A hull in the interface language; a class or a word the parser kept stays as it was said.
+        string Hull(string name) => snapshot.HullId(name) is var id and > 0 ? SdeNames.Type(id, name) : name;
+        static string PilotCount(int n) => Plurals.Format(AlarmsText.ResourceManager, nameof(AlarmsText.IntelPilotsOther), n);
 
         // Which way a sighting goes, from the character nearest it: by where it was seen before (only lately: within
         // twice the named lifetime), and by where a report said it was heading.
@@ -713,9 +716,9 @@ public sealed class IntelCondition : IAlarmCondition
             var hulls = gang.Select(x => x.Pilot).Where(p => p.ShipTypeId is > 0 && !string.IsNullOrWhiteSpace(p.Ship))
                 .GroupBy(p => p.ShipTypeId!.Value)
                 .OrderByDescending(g => g.Count()).ThenBy(g => g.Key)
-                .Select(g => g.First().Ship!).Take(3).ToList();
+                .Select(g => Hull(g.First().Ship!)).Take(3).ToList();
             var names  = gang.Select(x => x.Pilot.Name).Where(n => !string.IsNullOrWhiteSpace(n)).Select(n => n!).Distinct().ToList();
-            var victim = string.IsNullOrWhiteSpace(e.VictimShip) ? null : e.VictimShip;
+            var victim = string.IsNullOrWhiteSpace(e.VictimShip) ? null : Hull(e.VictimShip);
             var (near, jumpsOut, lyOut, from) = HowFar(e.SystemId, options.Jumps, zone);
             var priority = zone.Priority.Contains(e.SystemId);
             var urgent = priority || watch || (zone.Jumps.TryGetValue(e.SystemId, out var j) && j <= UrgentKillJumps);
@@ -744,8 +747,8 @@ public sealed class IntelCondition : IAlarmCondition
             RouteInto(killDetail, e.SystemId);
             matches.Add(new AlarmMatch(
                 "intel:k:" + killId.ToString(CultureInfo.InvariantCulture),
-                $"Kill in {English(e.SystemId)}{from}: {victim ?? "a ship"} lost to " +
-                (hulls.Count > 0 ? string.Join(", ", hulls) : gang.Count == 1 ? "1 pilot" : $"{gang.Count} pilots"))
+                string.Format(AlarmsText.IntelSumKill, snapshot.SystemName(e.SystemId) + from, victim ?? AlarmsText.HullShip,
+                    hulls.Count > 0 ? string.Join(CommonText.ListSeparator, hulls) : PilotCount(gang.Count)))
             {
                 Urgent = urgent,
                 Detail = killDetail,
@@ -792,7 +795,7 @@ public sealed class IntelCondition : IAlarmCondition
                 var hulls = gang.Where(x => x.Attacker.ShipTypeId is > 0)
                     .GroupBy(x => x.Attacker.ShipTypeId!.Value)
                     .OrderByDescending(g => g.Count()).ThenBy(g => g.Key)
-                    .Select(g => hullNames.GetValueOrDefault(g.Key)).Where(n => n is not null).Select(n => n!).Take(3).ToList();
+                    .Select(g => hullNames.GetValueOrDefault(g.Key)).Where(n => n is not null).Select(n => Hull(n!)).Take(3).ToList();
                 var kills   = camp.KillMailIds.Count;
                 var minutes = Math.Max(1, (int)Math.Ceiling((camp.LastKill - camp.FirstKill).TotalMinutes));
                 var (near, jumpsOut, lyOut, from) = HowFar(id, options.Jumps, zone);
@@ -823,8 +826,9 @@ public sealed class IntelCondition : IAlarmCondition
                 RouteInto(detail, id);
                 matches.Add(new AlarmMatch(
                     $"intel:c:{camp.Key}|{who.ToString(CultureInfo.InvariantCulture)}|{(step is null ? "near" : Stamp(step.SetAt))}",
-                    $"Gate camp in {English(id)} on the {English(camp.GateSystemId)} gate{from}: {kills} kills in {minutes} min" +
-                    (hulls.Count > 0 ? $" ({string.Join(", ", hulls)})" : ""))
+                    string.Format(AlarmsText.IntelSumCamp, snapshot.SystemName(id), snapshot.SystemName(camp.GateSystemId), from,
+                        Plurals.Format(AlarmsText.ResourceManager, nameof(AlarmsText.IntelSumCampKillsOther), kills, minutes)) +
+                    (hulls.Count > 0 ? $" ({string.Join(CommonText.ListSeparator, hulls)})" : ""))
                 {
                     Urgent = urgent,
                     Detail = detail,
@@ -896,7 +900,7 @@ public sealed class IntelCondition : IAlarmCondition
                 if (!enough && !watch) continue;
                 var name = string.IsNullOrWhiteSpace(p.Name) ? null : p.Name;
                 var detail = Detail(KindPilot, 1, name is null ? [] : [name],
-                                    string.IsNullOrWhiteSpace(p.Ship) ? [] : [p.Ship!], flagBits, p.At);
+                                    string.IsNullOrWhiteSpace(p.Ship) ? [] : [Hull(p.Ship!)], flagBits, p.At);
                 detail["character_id"] = p.CharacterId;
                 detail["no_visual"]    = p.NoVisual;
                 detail["watch"]        = watch;
@@ -905,7 +909,8 @@ public sealed class IntelCondition : IAlarmCondition
                 approach.Write(detail, snapshot);
                 matches.Add(new AlarmMatch(
                     $"intel:p:{p.CharacterId.ToString(CultureInfo.InvariantCulture)}|{id.ToString(CultureInfo.InvariantCulture)}|{Stamp(p.InSystemSince)}",
-                    $"{name ?? "1 pilot"} in {English(id)}{from}{(string.IsNullOrWhiteSpace(p.Ship) ? "" : $" ({p.Ship})")}{approach.English(English)}")
+                    string.Format(AlarmsText.IntelSumSeen, name ?? PilotCount(1), snapshot.SystemName(id) + from)
+                    + (string.IsNullOrWhiteSpace(p.Ship) ? "" : $" ({Hull(p.Ship!)})") + approach.Words(snapshot.SystemName))
                 {
                     // Said with the kill that placed them, never again on its own.
                     Silent = onKills.Contains((p.CharacterId, id)),
@@ -917,7 +922,7 @@ public sealed class IntelCondition : IAlarmCondition
             if (unnamed is not null && (enough || countMark == IntelWatchMark.Always))
             {
                 var detail = Detail(KindCount, unnamed.Count, [],
-                                    [.. IntelDisplay.ParseShips(unnamed.Ships).Select(s => s.Name)], flagBits, unnamed.At);
+                                    [.. IntelDisplay.ParseShips(unnamed.Ships).Select(s => Hull(s.Name))], flagBits, unnamed.At);
                 detail["no_visual"] = unnamed.NoVisual;
                 detail["watch"]     = countMark == IntelWatchMark.Always;
                 // Where the report said they came from, and where it said they were heading.
@@ -927,7 +932,7 @@ public sealed class IntelCondition : IAlarmCondition
                 matches.Add(new AlarmMatch(
                     // The band of the most counted in the episode: a count that falls is not news.
                     $"intel:n:{id.ToString(CultureInfo.InvariantCulture)}|{Stamp(unnamed.EpisodeStart)}|{Band(Math.Max(unnamed.Peak, unnamed.Count)).ToString(CultureInfo.InvariantCulture)}",
-                    $"{(unnamed.Count == 1 ? "1 pilot" : $"{unnamed.Count} pilots")} in {English(id)}{from}{approach.English(English)}")
+                    string.Format(AlarmsText.IntelSumSeen, PilotCount(unnamed.Count), snapshot.SystemName(id) + from) + approach.Words(snapshot.SystemName))
                 {
                     Urgent = priority || countMark == IntelWatchMark.Always || approach.Approaching,
                     Detail = detail,
@@ -940,7 +945,7 @@ public sealed class IntelCondition : IAlarmCondition
                 foreach (var fact in facts.Where(f => FiringFlags.Contains(f.Flag)))
                     matches.Add(new AlarmMatch(
                         $"intel:f:{id.ToString(CultureInfo.InvariantCulture)}|{fact.Flag}|{Stamp(fact.EpisodeStart)}",
-                        $"{string.Join(", ", IntelDisplay.FlagsEnglish((int)fact.Flag))} in {English(id)}{from}")
+                        string.Format(AlarmsText.IntelSumSeen, string.Join(CommonText.ListSeparator, IntelDisplay.Flags((int)fact.Flag)), snapshot.SystemName(id) + from))
                     { Urgent = priority, Detail = Detail(KindFlag, 0, [], [], flagBits, fact.At) });
         }
 
@@ -985,13 +990,13 @@ public sealed class IntelCondition : IAlarmCondition
             }
         }
 
-        /// <summary>For the English summary: ", approaching (was 4 jumps out)", ", heading away to X".</summary>
-        public string English(Func<int, string> systemName)
+        /// <summary>For the summary: ", approaching (was 4 jumps out)", ", heading away to X".</summary>
+        public string Words(Func<int, string> systemName)
         {
             var text = "";
-            if (Toward && Heading is int to) text = $", approaching (heading to {systemName(to)})";
-            else if (Closer) text = $", approaching (was {WasJumps} jump{(WasJumps == 1 ? "" : "s")} out)";
-            if (Away && Heading is int away) text += $", heading away to {systemName(away)}";
+            if (Toward && Heading is int to) text = CommonText.ListSeparator + string.Format(AlarmsText.IntelSumHeadingTo, systemName(to));
+            else if (Closer) text = CommonText.ListSeparator + Plurals.Format(AlarmsText.ResourceManager, nameof(AlarmsText.IntelSumWasOther), WasJumps ?? 0);
+            if (Away && Heading is int away) text += CommonText.ListSeparator + string.Format(AlarmsText.IntelSumHeadingAway, systemName(away));
             return text;
         }
     }
@@ -1480,14 +1485,14 @@ public sealed class IntelCondition : IAlarmCondition
     /// <summary>
     /// How far a system is, for the summary and the announcement: the jumps when the jump range
     /// caught it — that is how a gang comes — else the light years the light-year range caught it
-    /// at. English, for the summary; the announcement says it from the detail.
+    /// at. From is for the summary; the announcement says it from the detail.
     /// </summary>
     private static (string? Near, int? Jumps, double? Ly, string From) HowFar(int systemId, int jumps, IntelWatchedSystems zone)
     {
         var far = HowFarAround(systemId, jumps, zone);
         // On a route ahead, said along the route: that is how the character will come to it.
         return zone.Route.TryGetValue(systemId, out var step)
-            ? far with { From = $" ({step.Jumps} jump{(step.Jumps == 1 ? "" : "s")} ahead on {step.Name}'s route)" }
+            ? far with { From = $" ({Plurals.Format(AlarmsText.ResourceManager, nameof(AlarmsText.IntelSaidOnRouteOther), step.Jumps, step.Name)})" }
             : far;
     }
 
@@ -1496,17 +1501,19 @@ public sealed class IntelCondition : IAlarmCondition
         var near = zone.Nearest.GetValueOrDefault(systemId);
         if (zone.Jumps.TryGetValue(systemId, out var hops) && (jumps > 0 || near is not null || hops > 0))
         {
-            var through = hops > 0 && zone.ViaWormhole.Contains(systemId) ? " through Thera or Turnur" : "";
-            return (near, hops, null, near is null ? "" : hops == 0 ? $" (where {near} is)"
-                : $" ({hops} jump{(hops == 1 ? "" : "s")} from {near}{through})");
+            if (near is null) return (near, hops, null, "");
+            var text = Where(hops, null, near) ?? "";
+            if (hops > 0 && zone.ViaWormhole.Contains(systemId)) text = string.Format(AlarmsText.IntelSumThrough, text);
+            return (near, hops, null, $" ({text})");
         }
         if (zone.Jumps.ContainsKey(systemId)) return (near, null, null, "");
 
         if (!zone.LightYears.TryGetValue(systemId, out var far)) return (null, null, null, "");
         var lyNear = zone.LightYearsNearest.GetValueOrDefault(systemId);
         var ly     = Math.Round(far, 1);
-        var text   = ly.ToString("0.0", CultureInfo.InvariantCulture);
-        return (lyNear, null, ly, lyNear is null ? $" ({text} ly out)" : $" ({text} ly from {lyNear})");
+        var amount = ly.ToString("0.0", CultureInfo.CurrentCulture);
+        return (lyNear, null, ly, lyNear is null ? $" ({string.Format(AlarmsText.IntelSumLyOut, amount)})"
+                                                 : $" ({string.Format(AlarmsText.IntelSumLyFrom, amount, lyNear)})");
     }
 
     /// <summary>Every k-space system's position, read once.</summary>

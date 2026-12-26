@@ -7,9 +7,6 @@ using ReactiveUI;
 
 namespace EveConsole.ViewModels;
 
-/// <summary>A named Discord webhook as the settings list shows it: never with its token.</summary>
-public sealed record DiscordWebhookRow(int Id, string Name, string Link);
-
 /// <summary>
 /// Settings for Discord: the named webhooks, and which of them each part of the app posts to.
 ///
@@ -21,10 +18,14 @@ public sealed record DiscordWebhookRow(int Id, string Name, string Link);
 public class DiscordSettingsViewModel : ReactiveObject
 {
     private readonly DiscordService _discord;
+    private readonly AlarmPoster    _alarms;
+    private readonly AppErrorLogger? _errors;
 
-    public DiscordSettingsViewModel(DiscordService discord)
+    public DiscordSettingsViewModel(DiscordService discord, AlarmPoster alarms, AppErrorLogger? errors = null)
     {
+        _errors  = errors;
         _discord = discord;
+        _alarms  = alarms;
 
         AddWebhookCommand    = ReactiveCommand.CreateFromTask(AddWebhookAsync);
         RemoveWebhookCommand = ReactiveCommand.CreateFromTask<int>(RemoveWebhookAsync);
@@ -38,8 +39,8 @@ public class DiscordSettingsViewModel : ReactiveObject
         _ = ReloadWebhooksAsync();
     }
 
-    /// <summary>The named webhooks, as the management grid shows them.</summary>
-    public ObservableCollection<DiscordWebhookRow> Webhooks { get; } = [];
+    /// <summary>The named webhooks, as the management grid shows them: never with a token.</summary>
+    public ObservableCollection<WebhookRowVm> Webhooks { get; } = [];
 
     /// <summary>This section's own status line: added, removed, tested.</summary>
     private string _webhookStatus = "";
@@ -120,6 +121,12 @@ public class DiscordSettingsViewModel : ReactiveObject
             return;
         }
 
+        if (await _alarms.AlarmsUsingAsync(SlackDestination.KindDiscord, id) is { Count: > 0 } alarms)
+        {
+            WebhookStatus = string.Format(SettingsText.DestinationUsedByAlarms, hook.Name, string.Join(", ", alarms));
+            return;
+        }
+
         await _discord.RemoveWebhookAsync(id);
         await ReloadWebhooksAsync();
         WebhookStatus = string.Format(SettingsText.SlackWebhookRemoved, hook.Name);
@@ -142,13 +149,34 @@ public class DiscordSettingsViewModel : ReactiveObject
         finally { IsBusy = false; }
     }
 
+    private bool SaveMention(WebhookRowVm hook, string userId)
+    {
+        if (userId.Length > 0 && !DiscordService.IsUserId(userId)) { WebhookStatus = SettingsText.MentionBadDiscord; return false; }
+        _ = StoreMentionAsync(hook, userId);
+        return true;
+    }
+
+    private async Task StoreMentionAsync(WebhookRowVm hook, string userId)
+    {
+        try
+        {
+            await _discord.SetMentionAsync(hook.Id, userId);
+            WebhookStatus = string.Format(SettingsText.MentionSaved, hook.Name);
+        }
+        catch (Exception ex)
+        {
+            _errors?.Log(nameof(DiscordSettingsViewModel), "saving who to mention", ex);
+            WebhookStatus = string.Format(CommonText.ErrorWithMessage, ex.Message);
+        }
+    }
+
     private async Task ReloadWebhooksAsync()
     {
         var rows = await _discord.WebhooksAsync();
 
         // The grid is only looked at, never selected in, so it can simply be replaced.
         Webhooks.Clear();
-        foreach (var w in rows) Webhooks.Add(new DiscordWebhookRow(w.Id, w.Name, DiscordService.Redact(w.Url)));
+        foreach (var w in rows) Webhooks.Add(new WebhookRowVm(w.Id, w.Name, DiscordService.Redact(w.Url), w.MentionId, SaveMention));
 
         // Every entry here is a Discord webhook, so each is shown by its name alone.
         SyncChoices(rows.Select(w => new Choice<int>(w.Id, w.Name)).ToList());

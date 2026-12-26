@@ -712,4 +712,52 @@
   <data name="FileCutOff" xml:space="preserve">
     <value>서버의 파일 호스트가 도중에 파일 받기를 멈췄습니다. 파일이 너무 클 수 있습니다.</value>
   </data>
+  <data name="ErrNeedsTls" xml:space="preserve">
+    <value>비밀번호는 암호화된 연결로만 보냅니다. 이 서버의 암호화(TLS)를 켜십시오.</value>
+  </data>
+  <data name="ErrLoginSlow" xml:space="preserve">
+    <value>서버가 제시간에 로그인을 마치지 못했습니다.</value>
+  </data>
+  <data name="ErrClosedLoggingIn" xml:space="preserve">
+    <value>로그인하는 동안 서버가 연결을 끊었습니다.</value>
+  </data>
+  <data name="ErrNoSasl" xml:space="preserve">
+    <value>서버가 계정 로그인(SASL)을 지원하지 않습니다. NickServ를 써 보십시오.</value>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>서버가 로그인을 거부했습니다.</value>
+  </data>
+  <data name="ErrSaslKind" xml:space="preserve">
+    <value>서버의 계정 로그인은 이 방식의 비밀번호를 받지 않습니다({0}).</value>
+  </data>
+  <data name="ErrNickRefused" xml:space="preserve">
+    <value>서버가 그 닉네임을 받지 않습니다: {0}</value>
+  </data>
+  <data name="ErrNicksTaken" xml:space="preserve">
+    <value>시도한 닉네임이 모두 사용 중입니다.</value>
+  </data>
+  <data name="ErrPasswordRefused" xml:space="preserve">
+    <value>서버가 서버 비밀번호를 거부했습니다.</value>
+  </data>
+  <data name="ErrConnectionRefused" xml:space="preserve">
+    <value>서버가 이 연결을 거부했습니다.</value>
+  </data>
+  <data name="ErrWantsTls" xml:space="preserve">
+    <value>서버가 암호화된 연결을 요구합니다.</value>
+  </data>
+  <data name="ErrStoppedAnswering" xml:space="preserve">
+    <value>서버가 응답을 멈췄습니다.</value>
+  </data>
+  <data name="ErrServerGone" xml:space="preserve">
+    <value>그 서버는 더 이상 없습니다.</value>
+  </data>
+  <data name="ErrCommandHeldBack" xml:space="preserve">
+    <value>연결 후 명령 하나를 보내지 않았습니다. 비밀번호처럼 보이는데 연결이 암호화되어 있지 않습니다.</value>
+  </data>
+  <data name="KickedBy" xml:space="preserve">
+    <value>{0}님이 내보냄</value>
+  </data>
+  <data name="KickedByWhy" xml:space="preserve">
+    <value>{0}님이 내보냄: {1}</value>
+  </data>
 </root>

@@ -174,6 +174,7 @@ public partial class AppDbContext : DbContext
     public DbSet<ManualJumpBridge>     ManualJumpBridges     => Set<ManualJumpBridge>();
     public DbSet<EveScoutConnection>   EveScoutConnections   => Set<EveScoutConnection>();
     public DbSet<EveScoutStorm>        EveScoutStorms        => Set<EveScoutStorm>();
+    public DbSet<SystemSignature>      SystemSignatures      => Set<SystemSignature>();
     public DbSet<IntelReportCharacter> IntelReportCharacters => Set<IntelReportCharacter>();
     public DbSet<IntelLastSeen>        IntelLastSeens        => Set<IntelLastSeen>();
     public DbSet<IntelWatchEntry>      IntelWatchEntries     => Set<IntelWatchEntry>();
@@ -212,6 +213,11 @@ public partial class AppDbContext : DbContext
     public DbSet<SdeDbuff>              SdeDbuffs              => Set<SdeDbuff>();
     public DbSet<SdeDbuffModifier>      SdeDbuffModifiers      => Set<SdeDbuffModifier>();
     public DbSet<SavedFit>              SavedFits              => Set<SavedFit>();
+    public DbSet<SavedFilter>           SavedFilters           => Set<SavedFilter>();
+    public DbSet<SavedRoute>            SavedRoutes            => Set<SavedRoute>();
+    public DbSet<SavedProductionPlan>   SavedProductionPlans   => Set<SavedProductionPlan>();
+    public DbSet<SkillPlan>             SkillPlans             => Set<SkillPlan>();
+    public DbSet<SkillPlanLevel>        SkillPlanLevels        => Set<SkillPlanLevel>();
     public DbSet<SdeTypeDogmaAttribute> SdeTypeDogmaAttributes => Set<SdeTypeDogmaAttribute>();
     public DbSet<SdeTypeDogmaEffect>    SdeTypeDogmaEffects    => Set<SdeTypeDogmaEffect>();
     public DbSet<SdeBlueprint>          SdeBlueprints          => Set<SdeBlueprint>();
@@ -308,6 +314,7 @@ public partial class AppDbContext : DbContext
     public DbSet<Store>       Stores       => Set<Store>();
     public DbSet<SlackWebhook>  SlackWebhooks  => Set<SlackWebhook>();
     public DbSet<DiscordWebhook> DiscordWebhooks => Set<DiscordWebhook>();
+    public DbSet<NtfyTopic>     NtfyTopics     => Set<NtfyTopic>();
     public DbSet<ScheduledTask> ScheduledTasks => Set<ScheduledTask>();
     public DbSet<StoreSender> StoreSenders => Set<StoreSender>();
     public DbSet<StorePosting> StorePostings => Set<StorePosting>();

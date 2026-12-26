@@ -132,6 +132,7 @@ players are welcome — this list is where they belong, so every screen picks th
 | net worth | 純資産 | The client's word. |
 | loyalty points / LP store | ロイヤルティポイント / LPストア | The client's words. |
 | skill / skill queue / skill points | スキル / スキルキュー / スキルポイント | The client's words. |
+| skill plan / clone (Alpha, Omega) | スキルプラン / クローン（アルファ、オメガ） | The Skill Plans tool. |
 | implant | インプラント | The client's word. |
 | killmail | キルレポート | The client's word. |
 | kill / loss | キル / ロス | |

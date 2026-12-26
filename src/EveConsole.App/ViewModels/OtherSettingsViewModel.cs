@@ -121,6 +121,43 @@ public class OtherSettingsViewModel : ReactiveObject
     /// arriving at the scale already on a no-op, so the setter re-applying is harmless.</summary>
     private void OnUiScaleChanged() => SelectedUiScale = UiScaleChoice.Current();
 
+    // ── The search box's keys ─────────────────────────────────────────────────
+
+    public string ShortcutText        => SearchShortcut.Text;
+    public bool   ShortcutIsOn        => SearchShortcut.Current is not null;
+    public bool   ShortcutIsDefault   => SearchShortcut.Default.Equals(SearchShortcut.Current);
+    public string ShortcutDefaultText { get; } = string.Format(SettingsText.ShortcutDefault, SearchShortcut.TextOf(SearchShortcut.Default));
+
+    private string? _shortcutError;
+    /// <summary>Why the keys pressed can't be it.</summary>
+    public string? ShortcutError { get => _shortcutError; private set => this.RaiseAndSetIfChanged(ref _shortcutError, value); }
+
+    private Avalonia.Input.KeyGesture? _shortcutPressed;
+    /// <summary>The keys pressed in the box: they are it from then on, unless they can't be.</summary>
+    public Avalonia.Input.KeyGesture? ShortcutPressed
+    {
+        get => _shortcutPressed;
+        set
+        {
+            _shortcutPressed = value;
+            if (value is null) return;
+            ShortcutError = SearchShortcut.Refuse(value);
+            if (ShortcutError is null) SetShortcut(value);
+        }
+    }
+
+    public ReactiveCommand<Unit, Unit> ShortcutDefaultCommand { get; }
+    public ReactiveCommand<Unit, Unit> ShortcutOffCommand     { get; }
+
+    private void SetShortcut(Avalonia.Input.KeyGesture? keys)
+    {
+        ShortcutError = null;
+        SearchShortcut.Set(keys);
+        this.RaisePropertyChanged(nameof(ShortcutText));
+        this.RaisePropertyChanged(nameof(ShortcutIsOn));
+        this.RaisePropertyChanged(nameof(ShortcutIsDefault));
+    }
+
     // ── Appearance ────────────────────────────────────────────────────────────
 
     /// <summary>The built-in themes and the user's own. ⚠️ Kept in line with <see cref="ListSync"/>,
@@ -186,6 +223,8 @@ public class OtherSettingsViewModel : ReactiveObject
         });
 
         ThemeService.Changed   += OnThemeChanged;
+        ShortcutDefaultCommand = ReactiveCommand.Create(() => SetShortcut(SearchShortcut.Default));
+        ShortcutOffCommand     = ReactiveCommand.Create(() => SetShortcut(null));
         UiScaleService.Changed += OnUiScaleChanged;
         ThemeService.ListChanged += OnThemeListChanged;
 

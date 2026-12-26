@@ -483,4 +483,73 @@ Vertraue ihm nur, wenn er mit der Angabe des Server-Admins übereinstimmt. Danac
   <data name="RefusedUnknown" xml:space="preserve">
     <value>Der Raum hat abgelehnt, ohne Grund.</value>
   </data>
+  <data name="ErrAccountGone" xml:space="preserve">
+    <value>Dieses Konto gibt es nicht mehr.</value>
+  </data>
+  <data name="ErrNoUploadPlace" xml:space="preserve">
+    <value>Der Server hat nicht mitgeteilt, wohin die Datei soll.</value>
+  </data>
+  <data name="ErrUploadPlain" xml:space="preserve">
+    <value>Der Server hat für die Datei eine unverschlüsselte Adresse angeboten.</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>Dieser Server nimmt keine Dateien an.</value>
+  </data>
+  <data name="ErrRefused" xml:space="preserve">
+    <value>Der Server hat abgelehnt: {0}.</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>Die Adresse muss wie name@domain aussehen.</value>
+  </data>
+  <data name="ErrNoEncryption" xml:space="preserve">
+    <value>Der Server bietet keine Verschlüsselung an.</value>
+  </data>
+  <data name="ErrEncryptionRefused" xml:space="preserve">
+    <value>Der Server hat die Verschlüsselung abgelehnt.</value>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>Der Server hat die Anmeldung abgelehnt ({0}).</value>
+  </data>
+  <data name="ErrNoFeatures" xml:space="preserve">
+    <value>Der Server hat keine Liste seiner Funktionen gesendet.</value>
+  </data>
+  <data name="ErrUnexpected" xml:space="preserve">
+    <value>Der Server hat etwas Unerwartetes gesendet ({0}).</value>
+  </data>
+  <data name="ErrTooDeep" xml:space="preserve">
+    <value>Eine Nachricht des Servers war zu tief verschachtelt.</value>
+  </data>
+  <data name="ErrTooLarge" xml:space="preserve">
+    <value>Eine einzelne Nachricht des Servers war viel zu groß.</value>
+  </data>
+  <data name="ErrCutOff" xml:space="preserve">
+    <value>Der Server hat die Verbindung mitten in einer Nachricht beendet.</value>
+  </data>
+  <data name="ErrNoLoginMethod" xml:space="preserve">
+    <value>Der Server bietet kein Anmeldeverfahren, das dieses Programm kennt ({0}).</value>
+  </data>
+  <data name="ErrServerUnproven" xml:space="preserve">
+    <value>Der Server konnte nicht nachweisen, dass er das Passwort kennt.</value>
+  </data>
+  <data name="ErrNoSession" xml:space="preserve">
+    <value>Der Server bietet keine Sitzung an.</value>
+  </data>
+  <data name="ErrNoAddress" xml:space="preserve">
+    <value>Der Server hat nicht mitgeteilt, welche Adresse er zugewiesen hat.</value>
+  </data>
+  <data name="ErrRefusedStep" xml:space="preserve">
+    <value>Der Server hat einen Schritt abgelehnt: {0}.</value>
+  </data>
+  <data name="ErrServerEnded" xml:space="preserve">
+    <value>Der Server hat die Verbindung beendet ({0}).</value>
+  </data>
+  <data name="ErrBadLoginData" xml:space="preserve">
+    <value>Der Server hat fehlerhafte Anmeldedaten gesendet.</value>
+  </data>
+  <data name="ErrChallengeMismatch" xml:space="preserve">
+    <value>Die Anmeldeaufforderung des Servers passt nicht.</value>
+  </data>
+  <data name="ErrChallengeMalformed" xml:space="preserve">
+    <value>Die Anmeldeaufforderung des Servers ist fehlerhaft.</value>
+  </data>
 </root>

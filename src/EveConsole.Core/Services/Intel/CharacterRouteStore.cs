@@ -130,8 +130,9 @@ public static class CharacterRouteStore
         // ⚠️ On the route only when seen on a step now. Otherwise the last step seen holds (or none yet: -1), but
         // the character is not there: that step's gate out is not theirs, and the jumps along the route are not
         // how far they are.
-        if (systemId is int here && steps.IndexOf(here) is var i and >= 0)
-            return new CharacterRouteAhead(row.CharacterId, setAt, steps, i);
+        // A route can pass a system more than once: which time this is, is the one nearest to where they were, the later of two as near.
+        if (systemId is int here && Enumerable.Range(0, steps.Count).Where(k => steps[k] == here).ToList() is { Count: > 0 } times)
+            return new CharacterRouteAhead(row.CharacterId, setAt, steps, times.OrderBy(k => Math.Abs(k - row.AtIndex)).ThenByDescending(k => k).First());
         return new CharacterRouteAhead(row.CharacterId, setAt, steps, Math.Clamp(row.AtIndex, -1, steps.Count - 1), OnRoute: false);
     }
 

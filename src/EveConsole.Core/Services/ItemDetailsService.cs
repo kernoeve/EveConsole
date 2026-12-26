@@ -54,7 +54,7 @@ public sealed record SkillUse(int Level, string? Activity, int CategoryId, strin
 /// <param name="CopyRunCost">What a run of a blueprint copy costs to have made.</param>
 public sealed record ItemDetails(SdeType Type, int CategoryId, ItemAttributes Attributes, ItemIndustry Industry, ItemBlueprint? Blueprint,
     List<SkillNeed> Requirements, List<SkillUse> RequiredFor, double? MarketValue, string MarketPriceType,
-    decimal? BuildCost, decimal? CopyRunCost, double? ReprocessValue)
+    decimal? BuildCost, decimal? CopyRunCost, double? ReprocessValue, YieldSet Yields)
 {
     private const int SkillCategoryId = 16;
 
@@ -65,11 +65,10 @@ public sealed record ItemDetails(SdeType Type, int CategoryId, ItemAttributes At
 public sealed record OrderPlace(PlaceInfo? Known, SystemInfo? System);
 
 /// <summary>What there is to know about one item, for the Item Browser. Names are English.</summary>
-public sealed class ItemDetailsService(IDbContextFactory<AppDbContext> dbFactory, ProductionCalculatorService calculator)
+public sealed class ItemDetailsService(IDbContextFactory<AppDbContext> dbFactory, ProductionCalculatorService calculator, ReprocessingYields yields)
 {
     // requiredSkillN / requiredSkillNLevel dogma attribute ID pairs (N = 1..6)
-    private static readonly (int SkillAttr, int LevelAttr)[] SkillAttrPairs =
-        [(182, 277), (183, 278), (184, 279), (1285, 1286), (1289, 1287), (1290, 1288)];
+    private static readonly (int SkillAttr, int LevelAttr)[] SkillAttrPairs = Skills.SkillService.NeedAttributes;
 
     // Categories worth surfacing on the "Required For" tab — mirrors what the EVE client
     // itself shows, excluding NPC wreck/entity/celestial noise that also carries these
@@ -118,7 +117,8 @@ public sealed class ItemDetailsService(IDbContextFactory<AppDbContext> dbFactory
             },
             priceType, buildCost, copyRun,
             await db.ReprocessingItemValues.AsNoTracking().Where(v => v.TypeId == typeId)
-                .Select(v => (double?)v.Value).FirstOrDefaultAsync(ct).ConfigureAwait(false));
+                .Select(v => (double?)v.Value).FirstOrDefaultAsync(ct).ConfigureAwait(false),
+            await yields.LoadAsync(ct).ConfigureAwait(false));
 
         return item.IsSkill ? item with { RequiredFor = await RequiredForAsync(db, typeId, ct).ConfigureAwait(false) } : item;
     }

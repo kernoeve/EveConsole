@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using EveConsole.Data;
+using EveConsole.Localization;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -213,28 +214,28 @@ public sealed class LinkedCharacterStore(IDbContextFactory<AppDbContext> dbFacto
         AllowTrailingCommas         = true,
     };
 
-    /// <summary>An answer read and checked, or why it was refused.</summary>
+    /// <summary>An answer read and checked, or why it was refused, in the interface language.</summary>
     public static (LinkedSnapshot? Snapshot, string? Error) Parse(string json)
     {
         PayloadDto? file;
         try { file = JsonSerializer.Deserialize<PayloadDto>(json, Json); }
-        catch (JsonException ex) { return (null, "not readable JSON: " + ex.Message); }
-        if (file is null) return (null, "empty");
+        catch (JsonException ex) { return (null, string.Format(SettingsText.LinkedErrJson, ex.Message)); }
+        if (file is null) return (null, SettingsText.LinkedErrEmpty);
 
         if (file.Format != Format)
-            return (null, file.Format is null ? "no \"format\": not linked characters"
-                                              : $"format \"{file.Format}\" is not \"{Format}\"");
+            return (null, file.Format is null ? SettingsText.LinkedErrNoFormat
+                                              : string.Format(SettingsText.LinkedErrFormat, file.Format, Format));
         if (file.Version is not { } version || version < 1)
-            return (null, "no valid \"version\"");
+            return (null, SettingsText.LinkedErrVersion);
         if (version > Version)
-            return (null, $"version {version} is for a newer EVE Console; this one reads version {Version}");
+            return (null, string.Format(SettingsText.LinkedErrNewer, version, Version));
 
         var source = file.Source?.Trim() ?? "";
-        if (source.Length == 0)              return (null, "no \"source\"");
-        if (source.Length > MaxSourceLength) return (null, $"\"source\" is longer than {MaxSourceLength} characters");
+        if (source.Length == 0)              return (null, string.Format(SettingsText.LinkedErrMissing, "source"));
+        if (source.Length > MaxSourceLength) return (null, string.Format(SettingsText.LinkedErrTooLong, "source", MaxSourceLength));
 
-        if (file.GeneratedAt is not { } generatedAt) return (null, "no \"generatedAt\"");
-        if (file.Accounts is null)                   return (null, "no \"accounts\" list");
+        if (file.GeneratedAt is not { } generatedAt) return (null, string.Format(SettingsText.LinkedErrMissing, "generatedAt"));
+        if (file.Accounts is null)                   return (null, string.Format(SettingsText.LinkedErrMissingList, "accounts"));
 
         // UTC, and to the microsecond: PostgreSQL keeps no finer, and a time that came back different
         // from the answer's would make the same answer look newer than itself.
@@ -248,22 +249,22 @@ public sealed class LinkedCharacterStore(IDbContextFactory<AppDbContext> dbFacto
 
         foreach (var a in file.Accounts)
         {
-            if (a is null || a.Id <= 0)   return (null, "an account with no \"id\"");
-            if (!accountIds.Add(a.Id))    return (null, $"account {a.Id} is listed twice");
+            if (a is null || a.Id <= 0)   return (null, SettingsText.LinkedErrAccountNoId);
+            if (!accountIds.Add(a.Id))    return (null, string.Format(SettingsText.LinkedErrAccountTwice, a.Id));
 
             long? main = null;
             foreach (var c in a.Characters ?? [])
             {
-                if (c is null || c.Id <= 0) return (null, $"account {a.Id} has a character with no \"id\"");
+                if (c is null || c.Id <= 0) return (null, string.Format(SettingsText.LinkedErrCharacterNoId, a.Id));
                 if (ownerOf.TryGetValue(c.Id, out var other))
-                    return (null, other == a.Id ? $"character {c.Id} is listed twice in account {a.Id}"
-                                                : $"character {c.Id} is in both account {other} and account {a.Id}");
+                    return (null, other == a.Id ? string.Format(SettingsText.LinkedErrCharacterTwice, c.Id, a.Id)
+                                                : string.Format(SettingsText.LinkedErrCharacterTwoAccounts, c.Id, other, a.Id));
                 ownerOf[c.Id] = a.Id;
 
-                if (c.CorporationId < 0) return (null, $"character {c.Id} has a negative \"corporationId\"");
+                if (c.CorporationId < 0) return (null, string.Format(SettingsText.LinkedErrNegativeCorporation, c.Id));
                 if (c.Main)
                 {
-                    if (main is not null) return (null, $"account {a.Id} has two mains, {main} and {c.Id}");
+                    if (main is not null) return (null, string.Format(SettingsText.LinkedErrTwoMains, a.Id, main, c.Id));
                     main = c.Id;
                 }
 

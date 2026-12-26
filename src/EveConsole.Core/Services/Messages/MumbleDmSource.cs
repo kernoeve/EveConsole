@@ -78,7 +78,7 @@ public sealed class MumbleDmSource : IDmSource
     public Task SetTypingAsync(DmKey key, bool typing, CancellationToken ct = default) => Task.CompletedTask;
 
     public Task SendFileAsync(DmKey key, Stream content, string fileName, long size, string contentType, CancellationToken ct = default) =>
-        throw new NotSupportedException("Mumble has no way to send a file.");
+        throw new NotSupportedException(MumbleText.ErrNoFiles);
 
     public Task AddContactAsync(DmKey key, CancellationToken ct = default) => Task.CompletedTask;
 

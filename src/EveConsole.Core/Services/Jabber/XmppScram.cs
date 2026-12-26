@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using EveConsole.Localization;
 
 namespace EveConsole.Services.Jabber;
 
@@ -48,14 +49,14 @@ public sealed class XmppScram
         var parts = ParseFields(serverFirst);
 
         if (!parts.TryGetValue('r', out var combined) || !combined.StartsWith(_nonce, StringComparison.Ordinal))
-            throw new XmppException(XmppFailure.Login, "The server's login challenge does not match.");
+            throw new XmppException(XmppFailure.Login, JabberText.ErrChallengeMismatch);
         if (!parts.TryGetValue('s', out var saltText) || !parts.TryGetValue('i', out var iterationText)
             || !int.TryParse(iterationText, out var iterations) || iterations < 1 || iterations > MaxIterations)
-            throw new XmppException(XmppFailure.Login, "The server's login challenge is malformed.");
+            throw new XmppException(XmppFailure.Login, JabberText.ErrChallengeMalformed);
 
         byte[] salt;
         try { salt = Convert.FromBase64String(saltText); }
-        catch (FormatException) { throw new XmppException(XmppFailure.Login, "The server's login challenge is malformed."); }
+        catch (FormatException) { throw new XmppException(XmppFailure.Login, JabberText.ErrChallengeMalformed); }
 
         var length = _hash == HashAlgorithmName.SHA512 ? 64 : _hash == HashAlgorithmName.SHA256 ? 32 : 20;
         var salted = Rfc2898DeriveBytes.Pbkdf2(Encoding.UTF8.GetBytes(_password), salt, iterations, _hash, length);

@@ -110,7 +110,7 @@ public class OutbidOrderService(
             // Null means nobody else is bidding OR the station is not a market source we track.
             // Only the first is "you are winning"; the second is not knowable, and reporting it as
             // outbid would invent a rival.
-            if (bids.BestBuy(g.Key.TypeId, g.Key.LocationId) is not { } rival) continue;
+            if (bids.BestPrice(g.Key.TypeId, g.Key.LocationId) is not { } rival) continue;
 
             var ourBest = g.Max(o => (decimal)o.Price);
             if (ourBest >= rival) continue;

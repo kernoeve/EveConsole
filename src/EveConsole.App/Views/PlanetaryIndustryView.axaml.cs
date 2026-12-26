@@ -1,5 +1,8 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
+using Avalonia.Interactivity;
+using EveConsole.Localization;
 using EveConsole.ViewModels;
 
 namespace EveConsole.Views;
@@ -12,5 +15,21 @@ public partial class PlanetaryIndustryView : UserControl
     private void OnColonyDoubleTapped(object? sender, TappedEventArgs e)
     {
         if (DataContext is PlanetaryIndustryViewModel vm) vm.OpenSelected();
+    }
+
+    /// <summary>A double-click on something a system makes looks for that product.</summary>
+    private void OnFinderProductDoubleTapped(object? sender, TappedEventArgs e)
+    {
+        if (sender is DataGrid { SelectedItem: PiFinderProductRow row } && DataContext is PlanetaryIndustryViewModel vm) vm.Finder.LookFor(row);
+    }
+
+    private async void OnCopyBringClick(object? sender, RoutedEventArgs e) => await CopyAsync((DataContext as PlanetaryIndustryViewModel)?.Visits.BringLines);
+    private async void OnCopyFetchClick(object? sender, RoutedEventArgs e) => await CopyAsync((DataContext as PlanetaryIndustryViewModel)?.Visits.FetchLines);
+
+    private async Task CopyAsync(string? lines)
+    {
+        if (string.IsNullOrEmpty(lines) || TopLevel.GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+        await clipboard.SetTextAsync(lines);
+        _ = MainWindow.From(this)?.ShowToastAsync(PiText.VisitsCopied);
     }
 }

@@ -294,7 +294,7 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("MarketViewerViewModel", "InitAsync", ex);
-            StatusText = AppErrorLogger.Line("Error initialising market viewer", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
     }
 
@@ -369,7 +369,7 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("MarketViewerViewModel", "LoadSummary", ex);
-            StatusText = AppErrorLogger.Line("Error loading summary", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { IsLoading = false; }
     }
@@ -454,7 +454,7 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("MarketViewerViewModel", "LoadByMarketGroup", ex);
-            StatusText = AppErrorLogger.Line("Error loading by-market-group data", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { IsLoading = false; }
     }
@@ -478,7 +478,7 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("MarketViewerViewModel", "LoadByType", ex);
-            StatusText = AppErrorLogger.Line("Error loading by-type data", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { IsLoading = false; }
     }
@@ -503,7 +503,7 @@ public class MarketViewerViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log("MarketViewerViewModel", "LoadOrdersByType", ex);
-            StatusText = AppErrorLogger.Line("Error loading orders-by-type data", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
         finally { IsLoading = false; }
     }

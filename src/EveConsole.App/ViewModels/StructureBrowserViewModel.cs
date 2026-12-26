@@ -722,6 +722,8 @@ public class StructureBrowserViewModel : ReactiveObject
     public bool AddOpen { get => _addOpen; set => this.RaiseAndSetIfChanged(ref _addOpen, value); }
 
     private string _addIdText = "";
+    public static string StructureIdHint => string.Format(MapText.HintStructureId, "1035466617946");
+
     public string AddIdText
     {
         get => _addIdText;
@@ -1798,7 +1800,15 @@ public class StructureBrowserViewModel : ReactiveObject
 
     private async Task OpenAsync(long structureId)
     {
-        if (_all.Count == 0) await LoadAsync();
+        bool There() => _all.Any(r => r.StructureId == structureId);
+
+        // Not in the list as it stands: added since, or found in EVE and not known here yet.
+        if (!There()) await LoadAsync();
+        if (!There())
+        {
+            await Task.Run(() => _polling.Structures.RetryAsync(structureId));
+            await LoadAsync();
+        }
         SelectById(structureId);
     }
 

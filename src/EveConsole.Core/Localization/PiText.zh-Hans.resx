@@ -571,4 +571,286 @@
   <data name="SummaryWaiting" xml:space="preserve">
     <value>{0} m³ 出口产品待运出，价值 {1} ISK</value>
   </data>
+  <data name="TabVisits" xml:space="preserve">
+    <value>巡访</value>
+  </data>
+  <data name="VisitsLogInBy" xml:space="preserve">
+    <value>请在 {0}（{1}）之前登录：{2}</value>
+  </data>
+  <data name="VisitsNeedNow" xml:space="preserve">
+    <value>您的殖民地现在就需要处理：{0}</value>
+  </data>
+  <data name="VisitsNothingComing" xml:space="preserve">
+    <value>未来 30 天内没有任何事项。</value>
+  </data>
+  <data name="VisitsWhatWhere" xml:space="preserve">
+    <value>{0}——{1}，{2}</value>
+  </data>
+  <data name="VisitsComing" xml:space="preserve">
+    <value>即将发生</value>
+  </data>
+  <data name="ComingExtractor" xml:space="preserve">
+    <value>采集器停止：{0}</value>
+  </data>
+  <data name="ComingStorage" xml:space="preserve">
+    <value>{0} 装满</value>
+  </data>
+  <data name="ComingInput" xml:space="preserve">
+    <value>{0} 耗尽</value>
+  </data>
+  <data name="TimeExact" xml:space="preserve">
+    <value>精确</value>
+  </data>
+  <data name="TimeEstimate" xml:space="preserve">
+    <value>预计</value>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>时间</value>
+  </data>
+  <data name="ColTimeLeft" xml:space="preserve">
+    <value>剩余时间</value>
+  </data>
+  <data name="ColWhat" xml:space="preserve">
+    <value>事项</value>
+  </data>
+  <data name="ColAccuracy" xml:space="preserve">
+    <value>准确度</value>
+  </data>
+  <data name="VisitsPlan" xml:space="preserve">
+    <value>计划登录</value>
+  </data>
+  <data name="VisitsLogin" xml:space="preserve">
+    <value>登录时间</value>
+  </data>
+  <data name="VisitsDays" xml:space="preserve">
+    <value>需要维持的天数</value>
+  </data>
+  <data name="TipVisitsDays" xml:space="preserve">
+    <value>此次登录后殖民地需要运转多久。会提前停止的采集器将被重启，原料也按此时长运送。</value>
+  </data>
+  <data name="VisitsNow" xml:space="preserve">
+    <value>现在</value>
+  </data>
+  <data name="VisitsUseLogInBy" xml:space="preserve">
+    <value>最晚登录时间</value>
+  </data>
+  <data name="TipVisitsUseLogInBy" xml:space="preserve">
+    <value>最先有殖民地需要处理的时间</value>
+  </data>
+  <data name="VisitsAllCharacters" xml:space="preserve">
+    <value>所有角色</value>
+  </data>
+  <data name="VisitsPlanForOther" xml:space="preserve">
+    <value>{1}（{2}）登录，维持 {0} 天</value>
+  </data>
+  <data name="VisitsNothingToDo" xml:space="preserve">
+    <value>届时无事可做。</value>
+  </data>
+  <data name="ColRestart" xml:space="preserve">
+    <value>重启</value>
+  </data>
+  <data name="VisitsRestart" xml:space="preserve">
+    <value>采集器</value>
+  </data>
+  <data name="ColTakeOff" xml:space="preserve">
+    <value>运走（预计）</value>
+  </data>
+  <data name="ColBring" xml:space="preserve">
+    <value>送来（预计）</value>
+  </data>
+  <data name="ColLasts" xml:space="preserve">
+    <value>可用时长</value>
+  </data>
+  <data name="VisitsLastsOther" xml:space="preserve">
+    <value>{0} 天</value>
+  </data>
+  <data name="VisitsLastsOnly" xml:space="preserve">
+    <value>{1} 天中的 {0} 天：装不下更多</value>
+  </data>
+  <data name="VisitsNoRoom" xml:space="preserve">
+    <value>行星上没有空间</value>
+  </data>
+  <data name="VisitsBring" xml:space="preserve">
+    <value>需要送来</value>
+  </data>
+  <data name="VisitsFetch" xml:space="preserve">
+    <value>需要运走</value>
+  </data>
+  <data name="VisitsTotal" xml:space="preserve">
+    <value>{0} m³，{1} ISK</value>
+  </data>
+  <data name="ColUnits" xml:space="preserve">
+    <value>数量</value>
+  </data>
+  <data name="ColVolumeM3" xml:space="preserve">
+    <value>m³</value>
+  </data>
+  <data name="ColIsk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="ColInAssets" xml:space="preserve">
+    <value>您的资产中</value>
+  </data>
+  <data name="ColOnColonies" xml:space="preserve">
+    <value>您的殖民地上</value>
+  </data>
+  <data name="ColMissing" xml:space="preserve">
+    <value>缺少</value>
+  </data>
+  <data name="TipHave" xml:space="preserve">
+    <value>相对于所有角色巡访所需的总量</value>
+  </data>
+  <data name="VisitsNoneInAssets" xml:space="preserve">
+    <value>您没有该物品</value>
+  </data>
+  <data name="VisitsStockAt" xml:space="preserve">
+    <value>{1}：{0:N0}</value>
+  </data>
+  <data name="VisitsCopy" xml:space="preserve">
+    <value>复制列表</value>
+  </data>
+  <data name="TipVisitsCopy" xml:space="preserve">
+    <value>每行一个物品及数量</value>
+  </data>
+  <data name="VisitsCopied" xml:space="preserve">
+    <value>已复制列表</value>
+  </data>
+  <data name="SectionStorageAhead" xml:space="preserve">
+    <value>储藏随时间的变化（预计）</value>
+  </data>
+  <data name="StorageFillsAt" xml:space="preserve">
+    <value>{0} 将于{1}（{2}）装满。</value>
+  </data>
+  <data name="StorageFullSince" xml:space="preserve">
+    <value>{0} 自 {1} 起已装满。</value>
+  </data>
+  <data name="StorageLostUntil" xml:space="preserve">
+    <value>到 {0} 将损失价值 {1} ISK 的物品。</value>
+  </data>
+  <data name="StorageNeverFills" xml:space="preserve">
+    <value>30 天内不会装满。</value>
+  </data>
+  <data name="CapacityCpu" xml:space="preserve">
+    <value>CPU：已用 {0:N0}/{1:N0} tf（{3}%），剩余 {2:N0} tf</value>
+  </data>
+  <data name="CapacityPower" xml:space="preserve">
+    <value>能量栅格：已用 {0:N0}/{1:N0} MW（{3}%），剩余 {2:N0} MW</value>
+  </data>
+  <data name="CapacityCpuFirst" xml:space="preserve">
+    <value>CPU 会先用完。</value>
+  </data>
+  <data name="CapacityPowerFirst" xml:space="preserve">
+    <value>能量栅格会先用完。</value>
+  </data>
+  <data name="CapacityEstimate" xml:space="preserve">
+    <value>这是估算值：升级后连接的消耗没有公开。</value>
+  </data>
+  <data name="TabFinder" xml:space="preserve">
+    <value>寻找行星</value>
+  </data>
+  <data name="FinderIntro" xml:space="preserve">
+    <value>查看哪些行星拥有产品所需的资源，以及一个星系能独立生产什么。行星的资源丰度只能在游戏中查看：建造前请先在游戏里扫描。</value>
+  </data>
+  <data name="FinderProduct" xml:space="preserve">
+    <value>产品</value>
+  </data>
+  <data name="FinderAnything" xml:space="preserve">
+    <value>任意</value>
+  </data>
+  <data name="FinderProductTier" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="FinderAroundSystem" xml:space="preserve">
+    <value>某星系周围</value>
+  </data>
+  <data name="FinderWhere" xml:space="preserve">
+    <value>范围</value>
+  </data>
+  <data name="FinderSystemHint" xml:space="preserve">
+    <value>更改星系…</value>
+  </data>
+  <data name="FinderJumps" xml:space="preserve">
+    <value>跳数</value>
+  </data>
+  <data name="TipFinderJumps" xml:space="preserve">
+    <value>搜索多少跳以内。0 表示仅该星系。</value>
+  </data>
+  <data name="FinderCompleteOnly" xml:space="preserve">
+    <value>仅显示能完整生产的星系</value>
+  </data>
+  <data name="FinderNeeds" xml:space="preserve">
+    <value>原材料：{0}</value>
+  </data>
+  <data name="FinderNoData" xml:space="preserve">
+    <value>尚未导入游戏数据。请在设置中导入。</value>
+  </data>
+  <data name="FinderPickSystem" xml:space="preserve">
+    <value>请选择一个星系或星域。</value>
+  </data>
+  <data name="FinderNoPlanets" xml:space="preserve">
+    <value>那里没有可建立殖民地的行星。</value>
+  </data>
+  <data name="FinderSystemsOther" xml:space="preserve">
+    <value>{0} 个星系</value>
+  </data>
+  <data name="FinderCompleteOther" xml:space="preserve">
+    <value>{1} 个星系中有 {0} 个能完整生产</value>
+  </data>
+  <data name="FinderProductsOther" xml:space="preserve">
+    <value>{0} 种产品</value>
+  </data>
+  <data name="FinderAllOther" xml:space="preserve">
+    <value>可完整生产，需 {0} 颗行星</value>
+  </data>
+  <data name="FinderMissing" xml:space="preserve">
+    <value>缺少：{0}</value>
+  </data>
+  <data name="FinderNoHighTech" xml:space="preserve">
+    <value>可建高科技工厂的行星</value>
+  </data>
+  <data name="ColCanMake" xml:space="preserve">
+    <value>可生产</value>
+  </data>
+  <data name="ColJumps" xml:space="preserve">
+    <value>跳数</value>
+  </data>
+  <data name="ColPlanets" xml:space="preserve">
+    <value>行星</value>
+  </data>
+  <data name="ColPlanetTypes" xml:space="preserve">
+    <value>行星类型</value>
+  </data>
+  <data name="FinderPlanetsIn" xml:space="preserve">
+    <value>{0} 的行星</value>
+  </data>
+  <data name="FinderMadeIn" xml:space="preserve">
+    <value>无需运入即可在 {0} 生产</value>
+  </data>
+  <data name="ColSupplies" xml:space="preserve">
+    <value>可提供</value>
+  </data>
+  <data name="TipSupplies" xml:space="preserve">
+    <value>全部资源：{0}</value>
+  </data>
+  <data name="ColFirstStep" xml:space="preserve">
+    <value>可独立生产 (P1)</value>
+  </data>
+  <data name="ColHighTech" xml:space="preserve">
+    <value>P4 工厂</value>
+  </data>
+  <data name="TipHighTech" xml:space="preserve">
+    <value>能否建造高科技工厂</value>
+  </data>
+  <data name="ColRadius" xml:space="preserve">
+    <value>半径 (km)</value>
+  </data>
+  <data name="ColYourColonies" xml:space="preserve">
+    <value>您的殖民地</value>
+  </data>
+  <data name="ColFewest" xml:space="preserve">
+    <value>最少行星数</value>
+  </data>
+  <data name="TipLookFor" xml:space="preserve">
+    <value>双击以查找此产品</value>
+  </data>
 </root>

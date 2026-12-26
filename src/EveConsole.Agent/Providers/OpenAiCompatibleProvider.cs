@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using System.Text.Json;
 using EveConsole.Agent.Tools;
+using EveConsole.Localization;
 
 namespace EveConsole.Agent.Providers;
 
@@ -159,7 +160,7 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
         using var response = await _http.SendAsync(request, timeout.Token).ConfigureAwait(false);
         var body = await response.Content.ReadAsStringAsync(timeout.Token).ConfigureAwait(false);
         if (!response.IsSuccessStatusCode)
-            throw new HttpRequestException($"{who} answered {(int)response.StatusCode}: {(body.Length > 200 ? body[..200] + "…" : body)}",
+            throw new HttpRequestException(string.Format(AgentText.ServiceAnswered, who, (int)response.StatusCode, body.Length > 200 ? body[..200] + "…" : body),
                                            null, response.StatusCode);
 
         using var doc = JsonDocument.Parse(body);
@@ -201,7 +202,7 @@ public sealed class OpenAiCompatibleProvider : IAgentProvider
         foreach (var m in history)
             messages.Add(new
             {
-                role    = m.Role == MessageRole.User ? "user" : "assistant",
+                role    = m.RoleForModel == MessageRole.User ? "user" : "assistant",
                 content = m.ContentForModel,
             });
         if (!string.IsNullOrWhiteSpace(volatileContext))

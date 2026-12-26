@@ -483,4 +483,73 @@
   <data name="RefusedUnknown" xml:space="preserve">
     <value>房间拒绝了，未说明原因。</value>
   </data>
+  <data name="ErrAccountGone" xml:space="preserve">
+    <value>该账户已不存在。</value>
+  </data>
+  <data name="ErrNoUploadPlace" xml:space="preserve">
+    <value>服务器没有说明文件应放在哪里。</value>
+  </data>
+  <data name="ErrUploadPlain" xml:space="preserve">
+    <value>服务器为文件提供了未加密的地址。</value>
+  </data>
+  <data name="ErrNoFiles" xml:space="preserve">
+    <value>此服务器不接收文件。</value>
+  </data>
+  <data name="ErrRefused" xml:space="preserve">
+    <value>服务器拒绝：{0}。</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>地址必须形如 name@domain。</value>
+  </data>
+  <data name="ErrNoEncryption" xml:space="preserve">
+    <value>服务器不提供加密。</value>
+  </data>
+  <data name="ErrEncryptionRefused" xml:space="preserve">
+    <value>服务器拒绝启用加密。</value>
+  </data>
+  <data name="ErrLoginRefused" xml:space="preserve">
+    <value>服务器拒绝了登录（{0}）。</value>
+  </data>
+  <data name="ErrNoFeatures" xml:space="preserve">
+    <value>服务器没有发送功能列表。</value>
+  </data>
+  <data name="ErrUnexpected" xml:space="preserve">
+    <value>服务器发送了意外内容（{0}）。</value>
+  </data>
+  <data name="ErrTooDeep" xml:space="preserve">
+    <value>服务器的一条消息嵌套过深。</value>
+  </data>
+  <data name="ErrTooLarge" xml:space="preserve">
+    <value>服务器的一条消息过大。</value>
+  </data>
+  <data name="ErrCutOff" xml:space="preserve">
+    <value>服务器在消息发送到一半时关闭了连接。</value>
+  </data>
+  <data name="ErrNoLoginMethod" xml:space="preserve">
+    <value>服务器没有提供本客户端支持的登录方式（{0}）。</value>
+  </data>
+  <data name="ErrServerUnproven" xml:space="preserve">
+    <value>服务器无法证明它知道密码。</value>
+  </data>
+  <data name="ErrNoSession" xml:space="preserve">
+    <value>服务器不提供会话。</value>
+  </data>
+  <data name="ErrNoAddress" xml:space="preserve">
+    <value>服务器没有说明所分配的地址。</value>
+  </data>
+  <data name="ErrRefusedStep" xml:space="preserve">
+    <value>服务器拒绝了此步骤：{0}。</value>
+  </data>
+  <data name="ErrServerEnded" xml:space="preserve">
+    <value>服务器结束了连接（{0}）。</value>
+  </data>
+  <data name="ErrBadLoginData" xml:space="preserve">
+    <value>服务器发送了错误的登录数据。</value>
+  </data>
+  <data name="ErrChallengeMismatch" xml:space="preserve">
+    <value>服务器的登录质询不匹配。</value>
+  </data>
+  <data name="ErrChallengeMalformed" xml:space="preserve">
+    <value>服务器的登录质询格式错误。</value>
+  </data>
 </root>

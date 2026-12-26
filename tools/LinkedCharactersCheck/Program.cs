@@ -183,11 +183,11 @@ if (Environment.GetEnvironmentVariable("EVECONSOLE_PG") is { Length: > 0 } live)
                 .AddInterceptors(new PostgresParameterInterceptor()).Options;
             var factory = new OneFactory(options);
 
-            // Built as an existing install meets them: everything else from the model, these four
-            // from the statements for a database older than the migrations.
+            // Built as an existing install meets them: everything else as the first migration has it,
+            // these four from the statements for a database older than the migrations.
+            EveConsole.Tools.IntelCheck.OldDatabase.Make(target.ConnectionString, postgres: true);
             await using (var db = factory.CreateDbContext())
             {
-                await db.Database.EnsureCreatedAsync();
                 await db.Database.ExecuteSqlRawAsync("""DROP TABLE "LinkedCharacters", "LinkedAccounts", "LinkedSources", "Connectors" """);
                 DatabaseUpgrade.Run(db);
                 DatabaseUpgrade.Run(db);

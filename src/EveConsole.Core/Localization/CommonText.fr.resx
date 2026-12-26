@@ -154,6 +154,24 @@
   <data name="ErrorWithMessage" xml:space="preserve">
     <value>Erreur : {0}</value>
   </data>
+  <data name="SalesTaxPct" xml:space="preserve">
+    <value>Taxe de vente %</value>
+  </data>
+  <data name="BrokerFeePct" xml:space="preserve">
+    <value>Frais de courtage %</value>
+  </data>
+  <data name="TipSalesTaxPct" xml:space="preserve">
+    <value>Déduite de chaque bénéfice affiché ici : toute vente sur le marché la paie. Si le champ est vide, c'est ce que votre portefeuille montre que vous payez d'habitude, ou 7,5 s'il ne montre rien.</value>
+  </data>
+  <data name="TipBrokerFeePct" xml:space="preserve">
+    <value>Déduits du bénéfice quand vous passez un ordre de vente ; vendre à un ordre d'achat n'en paie pas. Les structures de joueurs fixent les leurs. Si le champ est vide, c'est ce que votre portefeuille montre que vous payez d'habitude, ou 3 s'il ne montre rien.</value>
+  </data>
+  <data name="ErrSalesTaxPct" xml:space="preserve">
+    <value>Veuillez saisir une taxe de vente entre 0 et 100 pour cent (ou laisser vide pour utiliser celle de votre portefeuille).</value>
+  </data>
+  <data name="ErrBrokerFeePct" xml:space="preserve">
+    <value>Veuillez saisir des frais de courtage entre 0 et 100 pour cent (ou laisser vide pour utiliser ceux de votre portefeuille).</value>
+  </data>
   <data name="PriceTypeBuy" xml:space="preserve">
     <value>Achat</value>
   </data>
@@ -192,6 +210,9 @@
   </data>
   <data name="AlarmActionDialog" xml:space="preserve">
     <value>Boîte de dialogue</value>
+  </data>
+  <data name="AlarmActionSend" xml:space="preserve">
+    <value>Envoyer vers Slack, Discord ou ntfy</value>
   </data>
   <data name="PagerNoResults" xml:space="preserve">
     <value>Aucun résultat</value>
@@ -378,5 +399,197 @@
   </data>
   <data name="AlarmActionEveChat" xml:space="preserve">
     <value>Canal EVEChat</value>
+  </data>
+  <data name="Cut" xml:space="preserve">
+    <value>Couper</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>Copier</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Coller</value>
+  </data>
+  <data name="ScrollHere" xml:space="preserve">
+    <value>Défiler ici</value>
+  </data>
+  <data name="ScrollTop" xml:space="preserve">
+    <value>Haut</value>
+  </data>
+  <data name="ScrollBottom" xml:space="preserve">
+    <value>Bas</value>
+  </data>
+  <data name="ScrollLeftEdge" xml:space="preserve">
+    <value>Bord gauche</value>
+  </data>
+  <data name="ScrollRightEdge" xml:space="preserve">
+    <value>Bord droit</value>
+  </data>
+  <data name="ScrollPageUp" xml:space="preserve">
+    <value>Page précédente</value>
+  </data>
+  <data name="ScrollPageDown" xml:space="preserve">
+    <value>Page suivante</value>
+  </data>
+  <data name="ScrollPageLeft" xml:space="preserve">
+    <value>Page vers la gauche</value>
+  </data>
+  <data name="ScrollPageRight" xml:space="preserve">
+    <value>Page vers la droite</value>
+  </data>
+  <data name="ScrollUp" xml:space="preserve">
+    <value>Défiler vers le haut</value>
+  </data>
+  <data name="ScrollDown" xml:space="preserve">
+    <value>Défiler vers le bas</value>
+  </data>
+  <data name="ScrollLeft" xml:space="preserve">
+    <value>Défiler vers la gauche</value>
+  </data>
+  <data name="ScrollRight" xml:space="preserve">
+    <value>Défiler vers la droite</value>
+  </data>
+  <data name="HintDate" xml:space="preserve">
+    <value>aaaa-mm-jj</value>
+  </data>
+  <data name="HintDateTime" xml:space="preserve">
+    <value>aaaa-mm-jj hh:mm</value>
+  </data>
+  <data name="CouldNotLoad" xml:space="preserve">
+    <value>Chargement impossible</value>
+  </data>
+  <data name="CouldNotAdd" xml:space="preserve">
+    <value>Ajout impossible</value>
+  </data>
+  <data name="CouldNotSave" xml:space="preserve">
+    <value>Enregistrement impossible</value>
+  </data>
+  <data name="CouldNotDelete" xml:space="preserve">
+    <value>Suppression impossible</value>
+  </data>
+  <data name="CouldNotPaste" xml:space="preserve">
+    <value>Collage impossible</value>
+  </data>
+  <data name="EsiNotAvailable" xml:space="preserve">
+    <value>ESI n'est pas disponible.</value>
+  </data>
+  <data name="EsiPaused" xml:space="preserve">
+    <value>ESI est en pause ; réessayez dans un instant.</value>
+  </data>
+  <data name="NetNotConnected" xml:space="preserve">
+    <value>Non connecté.</value>
+  </data>
+  <data name="NetClosed" xml:space="preserve">
+    <value>Le serveur a fermé la connexion.</value>
+  </data>
+  <data name="NetNoAnswer" xml:space="preserve">
+    <value>Le serveur n'a pas répondu à temps.</value>
+  </data>
+  <data name="NetBadCertificate" xml:space="preserve">
+    <value>Le certificat du serveur n'est pas approuvé.</value>
+  </data>
+  <data name="NetStoppedTaking" xml:space="preserve">
+    <value>Le serveur n'accepte plus de données.</value>
+  </data>
+  <data name="NetNoBackground" xml:space="preserve">
+    <value>Rien n'exécute les processus d'arrière-plan, cela n'a donc pas été fait.</value>
+  </data>
+  <data name="NetBackgroundSilent" xml:space="preserve">
+    <value>Le processus d'arrière-plan n'a pas répondu ; cela n'a peut-être pas été fait.</value>
+  </data>
+  <data name="NetUnknownCommand" xml:space="preserve">
+    <value>Rien ne sait faire {0}.</value>
+  </data>
+  <data name="SavedPasswordUnreadable" xml:space="preserve">
+    <value>Le mot de passe enregistré ne peut pas être ouvert, ce qui arrive quand le mot de passe de la base de données change. Saisissez-le à nouveau.</value>
+  </data>
+  <data name="NoPasswordSaved" xml:space="preserve">
+    <value>Aucun mot de passe n'est enregistré.</value>
+  </data>
+  <data name="LoginTimedOut" xml:space="preserve">
+    <value>La connexion a été annulée ou a pris trop de temps.</value>
+  </data>
+  <data name="LoginBadAnswer" xml:space="preserve">
+    <value>La réponse de la page de connexion ne correspondait pas à cette connexion. Réessayez.</value>
+  </data>
+  <data name="NoDatabasePassword" xml:space="preserve">
+    <value>Cette connexion ne peut pas être enregistrée : la base de données n'a pas de mot de passe pour la protéger.</value>
+  </data>
+  <data name="CouldNotCheck" xml:space="preserve">
+    <value>Vérification impossible : {0}</value>
+  </data>
+  <data name="KeyNumpad" xml:space="preserve">
+    <value>Pavé num. {0}</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>Espace</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>Flèche gauche</value>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>Flèche haut</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>Flèche droite</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>Flèche bas</value>
+  </data>
+  <data name="KeyLeftOf" xml:space="preserve">
+    <value>{0} gauche</value>
+  </data>
+  <data name="KeyRightOf" xml:space="preserve">
+    <value>{0} droite</value>
+  </data>
+  <data name="KeyMouseMiddle" xml:space="preserve">
+    <value>Bouton central de la souris</value>
+  </data>
+  <data name="KeyMouseBack" xml:space="preserve">
+    <value>Bouton Précédent de la souris</value>
+  </data>
+  <data name="KeyMouseForward" xml:space="preserve">
+    <value>Bouton Suivant de la souris</value>
+  </data>
+  <data name="EsiOffline" xml:space="preserve">
+    <value>Tranquility est hors ligne ; ESI est en pause.</value>
+  </data>
+  <data name="EsiErrorLimit" xml:space="preserve">
+    <value>Limite d'erreurs ESI atteinte ; les appels sont en pause pendant {0} s.</value>
+  </data>
+  <data name="EsiErrorLimitReset" xml:space="preserve">
+    <value>Limite d'erreurs ESI atteinte ; les appels sont en pause jusqu'à sa réinitialisation.</value>
+  </data>
+  <data name="EsiRouteLimited" xml:space="preserve">
+    <value>ESI vient de limiter cette route ; aucun appel effectué. Réessayez dans {0} s.</value>
+  </data>
+  <data name="EsiTokenRefused" xml:space="preserve">
+    <value>Jeton refusé par le SSO ({0}) ; autorisez à nouveau ce propriétaire.</value>
+  </data>
+  <data name="EsiNoTokenCorporation" xml:space="preserve">
+    <value>Aucun jeton n'est enregistré pour la corporation {0}.</value>
+  </data>
+  <data name="EsiNoTokenCharacter" xml:space="preserve">
+    <value>Aucun jeton n'est enregistré pour le personnage {0}.</value>
+  </data>
+  <data name="SsoRefreshFailed" xml:space="preserve">
+    <value>Échec du renouvellement du jeton SSO : HTTP {0}</value>
+  </data>
+  <data name="SsoTokenUnreadable" xml:space="preserve">
+    <value>La réponse du service de connexion d'EVE n'a pas pu être lue.</value>
+  </data>
+  <data name="BackgroundStopping" xml:space="preserve">
+    <value>Le processus d'arrière-plan est en cours d'arrêt.</value>
+  </data>
+  <data name="AppPathUnknown" xml:space="preserve">
+    <value>Impossible de déterminer le chemin de cette application.</value>
+  </data>
+  <data name="LoginsUnreadable" xml:space="preserve">
+    <value>Impossible de lire les identifiants enregistrés dans {0}.</value>
+  </data>
+  <data name="NothingToPost" xml:space="preserve">
+    <value>Rien à publier.</value>
+  </data>
+  <data name="BackupUnreadable" xml:space="preserve">
+    <value>La sauvegarde est elle-même illisible : {0}</value>
   </data>
 </root>

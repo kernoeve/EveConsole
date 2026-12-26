@@ -271,6 +271,13 @@ public static class FakeEsi
             },
         }, 3600));
         web.Esi("sovereignty/campaigns", FakeAuth.None, null, _ => Json(Array.Empty<object>(), 5));
+        web.Esi("skyhooks/raidable", FakeAuth.None, null, _ =>
+        {
+            // One that can be raided now, one that can later.
+            object Hook(long planet, int system, double from) => new { planet_id = planet, solar_system_id = system,
+                theft_vulnerability = new { start = w.Now.AddMinutes(from), end = w.Now.AddMinutes(from + 120) } };
+            return Json(new { skyhooks = new[] { Hook(FakeWorld.Planet, FakeWorld.SysAlpha, -10), Hook(FakeWorld.Planet + 1, FakeWorld.SysBravo, 60) } }, 300);
+        });
         web.Esi("incursions", FakeAuth.None, null, _ => Json(Array.Empty<object>(), 300));
         web.Esi("fw/systems", FakeAuth.None, null, _ => Json(Array.Empty<object>(), 1800));
 
@@ -341,7 +348,7 @@ public static class FakeEsi
         Char("characters/{}/killmails/recent", "esi-killmails.read_killmails.v1", (p, c) => FakeResponse.Paged(p.Killmails, 1_000, c.Page, 300));
         Char("characters/{}/planets", Planets, (p, _) => Json(p.Colonies, 600));
         Char("characters/{}/planets/{}", Planets, (p, c) =>
-            p.Colonies.Any(col => col.PlanetId == c.Id(1)) ? Json(Layout(w), 600) : FakeResponse.Error(404, "Colony not found"));
+            p.Colonies.Any(col => col.PlanetId == c.Id(1)) ? Json(w.Layouts.GetValueOrDefault((int)c.Id(1)) ?? Layout(w), 600) : FakeResponse.Error(404, "Colony not found"));
         // A pilot's search, by the categories asked for: the stations and the citadel, and the made-up
         // world's other names, whose names hold what was typed. Only the categories that found something.
         Char("characters/{}/search", "esi-search.search_structures.v1", (p, c) =>
@@ -453,6 +460,10 @@ public static class FakeEsi
             c.Query.ContainsKey("destination_id") && c.Query.ContainsKey("clear_other_waypoints") && c.Query.ContainsKey("add_to_beginning")
                 ? new FakeResponse { Status = 204, CacheSeconds = 0 }
                 : FakeResponse.Error(400, "destination_id, add_to_beginning and clear_other_waypoints are required"));
+
+        // Showing an item in the market window of the game.
+        web.EsiPost("ui/openwindow/marketdetails", FakeAuth.AnyToken, "esi-ui.open_window.v1", c =>
+            c.Query.ContainsKey("type_id") ? new FakeResponse { Status = 204, CacheSeconds = 0 } : FakeResponse.Error(400, "type_id is required"));
 
         web.Esi("alliances/{}/contacts", FakeAuth.Alliance, "esi-alliances.read_contacts.v1", _ => Json(new[]
         {

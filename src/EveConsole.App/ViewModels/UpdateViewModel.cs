@@ -182,7 +182,7 @@ public class UpdateViewModel : ReactiveObject
         catch (Exception ex)
         {
             _errorLogger.Log("UpdateViewModel", "Check", ex);
-            StatusText = AppErrorLogger.Line("Update check failed", ex);
+            StatusText = AppErrorLogger.Line(SettingsText.UpdateCheckFailed, ex);
         }
     }
 
@@ -208,7 +208,7 @@ public class UpdateViewModel : ReactiveObject
         catch (Exception ex)
         {
             _errorLogger.Log("UpdateViewModel", "Install", ex);
-            StatusText = AppErrorLogger.Line("Update failed", ex);
+            StatusText = AppErrorLogger.Line(SettingsText.UpdateFailed, ex);
             IsBusy = false;
         }
     }

@@ -2337,4 +2337,56 @@
   <data name="JabberPresent" xml:space="preserve">
     <value>{0} present</value>
   </data>
+  <data name="EsiPollNotStarted" xml:space="preserve">
+    <value>Polling: Not started</value>
+    <comment>ESI polling is the regular reading of the game's data. Its state, in Settings.</comment>
+  </data>
+  <data name="EsiPollStopped" xml:space="preserve">
+    <value>Polling: Stopped</value>
+    <comment>The state of the regular reading of the game's data.</comment>
+  </data>
+  <data name="EsiPollRunning" xml:space="preserve">
+    <value>Polling: Running</value>
+    <comment>The state of the regular reading of the game's data.</comment>
+  </data>
+  <data name="EsiPollOffline" xml:space="preserve">
+    <value>Polling: Paused — Tranquility is offline</value>
+    <comment>The state of the regular reading of the game's data. Tranquility is EVE's game server.</comment>
+  </data>
+  <data name="EsiPollError" xml:space="preserve">
+    <value>Polling: Error — {0}</value>
+    <comment>The state of the regular reading of the game's data. {0} is what went wrong.</comment>
+  </data>
+  <data name="EsiPollResolvingPublicOne" xml:space="preserve">
+    <value>Polling: Resolving {0} public structure…</value>
+    <comment>Finding out the names of player structures. {0} is 1.</comment>
+  </data>
+  <data name="EsiPollResolvingPublicOther" xml:space="preserve">
+    <value>Polling: Resolving {0} public structures…</value>
+    <comment>Finding out the names of player structures. {0} is how many.</comment>
+  </data>
+  <data name="EsiPollResolvingOne" xml:space="preserve">
+    <value>Polling: Resolving {0} structure…</value>
+    <comment>Finding out the names of player structures. {0} is 1.</comment>
+  </data>
+  <data name="EsiPollResolvingOther" xml:space="preserve">
+    <value>Polling: Resolving {0} structures…</value>
+    <comment>Finding out the names of player structures. {0} is how many.</comment>
+  </data>
+  <data name="EsiPollResolvingNames" xml:space="preserve">
+    <value>Resolving structure names…</value>
+    <comment>Finding out the names of player structures.</comment>
+  </data>
+  <data name="EsiPollNoStructures" xml:space="preserve">
+    <value>Polling: No structure IDs found in assets</value>
+    <comment>Finding out the names of player structures: there are none to look for.</comment>
+  </data>
+  <data name="EsiPollResolved" xml:space="preserve">
+    <value>Polling: Structure names resolved ({0} IDs)</value>
+    <comment>Finding out the names of player structures: done. {0} is how many were looked for.</comment>
+  </data>
+  <data name="EsiPollResolveFailed" xml:space="preserve">
+    <value>Polling: Structure name resolve failed</value>
+    <comment>Finding out the names of player structures went wrong.</comment>
+  </data>
 </root>

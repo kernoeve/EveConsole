@@ -140,6 +140,8 @@ public partial class MainWindowViewModel
     });
 
     public OrderTrackerViewModel OrderTrackerVm => Screen(() => Make<OrderTrackerViewModel>());
+    public MarketOrdersViewModel MarketOrdersVm => Screen(() => Make<MarketOrdersViewModel>());
+    public SkillPlansViewModel SkillPlansVm => Screen(() => Make<SkillPlansViewModel>());
     public StandingBuyOrdersViewModel StandingBuyOrdersVm => Screen(() => Make<StandingBuyOrdersViewModel>());
     public WorklistViewModel WorklistVm => Screen(NewWorklist);
 
@@ -222,6 +224,7 @@ public partial class MainWindowViewModel
     // ── Tabs of the Settings window ───────────────────────────────────────────
 
     public MarketSettingsViewModel MarketVm => Screen(() => Make<MarketSettingsViewModel>(CharacterVm.Characters));
+    public ReprocessingSettingsViewModel ReprocessingVm => Screen(() => Make<ReprocessingSettingsViewModel>());
     public TimerSettingsViewModel TimerVm => Screen(() => Make<TimerSettingsViewModel>());
     public PriceHistorySettingsViewModel PriceHistorySettingsVm => Screen(() => Make<PriceHistorySettingsViewModel>());
     public PollingSettingsViewModel PollingSettingsVm => Screen(() => Make<PollingSettingsViewModel>());
@@ -231,6 +234,7 @@ public partial class MainWindowViewModel
     public OnlineServicesSettingsViewModel OnlineServicesSettingsVm => Screen(() => Make<OnlineServicesSettingsViewModel>());
     public ConnectorSettingsViewModel ConnectorSettingsVm => Screen(() => Make<ConnectorSettingsViewModel>());
     public DiscordSettingsViewModel DiscordSettingsVm => Screen(() => Make<DiscordSettingsViewModel>());
+    public NtfySettingsViewModel NtfySettingsVm => Screen(() => Make<NtfySettingsViewModel>());
     public GameLogSettingsViewModel GameLogSettingsVm => Screen(() => Make<GameLogSettingsViewModel>());
     public ChatLogSettingsViewModel ChatLogSettingsVm => Screen(() => Make<ChatLogSettingsViewModel>());
     public ZkillboardSettingsViewModel ZkbSettingsVm => Screen(() => Make<ZkillboardSettingsViewModel>());
@@ -278,11 +282,7 @@ public partial class MainWindowViewModel
     private IntelViewModel WireIntel(IntelViewModel intel)
     {
         intel.OpenSettingsTab = tab => OpenSettingsTab?.Invoke(tab);
-        intel.ShowOnMap = id =>
-        {
-            ShowTool("universe");
-            MapVm.ShowUniverseTab().Map.FocusSystems([id]);
-        };
+        intel.ShowOnMap = ShowOnUniverseMap;
         intel.WorkerLine = () => WorkerState switch
         {
             WorkerOwnership.Mine  => IntelText.WorkerHere,

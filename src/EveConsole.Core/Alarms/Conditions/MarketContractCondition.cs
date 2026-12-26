@@ -109,23 +109,20 @@ public sealed class MarketContractCondition : IAlarmCondition
     public string Describe(JsonElement config)
     {
         var item = ReadString(config, "item");
-        if (string.IsNullOrWhiteSpace(item)) return "Market / contract (not configured)";
+        if (string.IsNullOrWhiteSpace(item)) return AlarmsText.MarketDescUnset;
 
         var price = ReadDouble(config, "max_unit_price");
-        if (price is null) return $"{item} (no price set)";
+        if (price is null) return string.Format(AlarmsText.MarketDescNoPrice, item);
 
         var qty    = ReadInt(config, "min_quantity") ?? 1;
         var source = ReadSource(config);
 
-        var where = source switch
+        return string.Format(source switch
         {
-            "market"    => "on the market",
-            "contracts" => "in contracts",
-            _           => "on market or contracts",
-        };
-
-        var amount = qty > 1 ? $"{qty}+ " : "";
-        return $"{amount}{item} at or below {price.Value:N0} ISK {where}";
+            "market"    => AlarmsText.MarketDescMarket,
+            "contracts" => AlarmsText.MarketDescContracts,
+            _           => AlarmsText.MarketDescBoth,
+        }, qty > 1 ? $"{qty}+ {item}" : item, price.Value);
     }
 
     public (string Title, string Body) DefaultText(
@@ -178,10 +175,10 @@ public sealed class MarketContractCondition : IAlarmCondition
         var matches = new List<AlarmMatch>();
 
         if (source is "both" or "market")
-            await AddMarketOffersAsync(conn, typeId, item, maxPrice.Value, minQty, market, matches, ct);
+            await AddMarketOffersAsync(conn, typeId, SdeNames.Type(typeId, item), maxPrice.Value, minQty, market, matches, ct);
 
         if (source is "both" or "contracts")
-            await AddContractOffersAsync(conn, typeId, item, maxPrice.Value, minQty, bundled, matches, ct);
+            await AddContractOffersAsync(conn, typeId, SdeNames.Type(typeId, item), maxPrice.Value, minQty, bundled, matches, ct);
 
         return matches;
     }
@@ -221,7 +218,7 @@ public sealed class MarketContractCondition : IAlarmCondition
 
             matches.Add(new AlarmMatch(
                 $"order:{orderId}",
-                $"{item} × {volume:N0} at {price:N2} ISK on the market in {place}")
+                string.Format(AlarmsText.MarketSumOrder, item, volume, price, place))
             {
                 Detail = new Dictionary<string, object?>
                 {
@@ -285,8 +282,7 @@ public sealed class MarketContractCondition : IAlarmCondition
 
             matches.Add(new AlarmMatch(
                 $"contract:{contractId}",
-                $"{item} × {quantity:N0} at {unit:N2} ISK each on a contract " +
-                $"({total:N2} ISK total){name}")
+                string.Format(AlarmsText.MarketSumContract, item, quantity, unit, total) + name)
             {
                 Detail = new Dictionary<string, object?>
                 {

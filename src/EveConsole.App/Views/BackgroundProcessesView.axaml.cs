@@ -70,6 +70,8 @@ public partial class BackgroundProcessesView : UserControl
 
     private void OnScheduleTabChanged(object? sender, SelectionChangedEventArgs e)
     {
+        // A row picked in a list on the tab raises this too, and reading that list again while it takes the click throws.
+        if (!ReferenceEquals(e.Source, sender)) return;
         if (ScheduleTabControl.SelectedIndex == 1 && _vm is not null) _ = _vm.LoadMarketScheduleAsync();
     }
 

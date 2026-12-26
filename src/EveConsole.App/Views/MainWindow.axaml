@@ -18,7 +18,7 @@
 
     <!-- ── Title bar ───────────────────────────────────────────────────── -->
     <Border DockPanel.Dock="Top" Background="{DynamicResource SurfaceHeaderBrush}" Padding="16 8">
-      <Grid ColumnDefinitions="*,Auto,Auto">
+      <Grid ColumnDefinitions="*,Auto,Auto,Auto">
 
         <!-- ⚠️ Cut off where it runs out of room, rather than running under what is on the right when the window is narrow. -->
         <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center" ClipToBounds="True">
@@ -127,8 +127,18 @@
 
         </StackPanel>
 
+        <!-- The search box. A button that looks like one: what is typed goes in the window it opens. -->
+        <Button Grid.Column="1" x:Name="SearchButton" Click="OnSearchClick" ToolTip.Tip="{Binding SearchTip}" Width="190" Margin="12 0 16 0" Padding="10 4"
+                HorizontalContentAlignment="Stretch" VerticalAlignment="Center" Cursor="IBeam" CornerRadius="3"
+                Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{x:Static loc:ShellText.SearchLabel}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+            <TextBlock Grid.Column="1" Text="{Binding SearchKeys}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+          </Grid>
+        </Button>
+
         <!-- Eve Time clock -->
-        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="4"
+        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4"
                     VerticalAlignment="Center" Margin="0 0 16 0">
 
           <!-- Each Mumble server this client is connected to: where it is, who there can hear, and its controls. -->
@@ -259,7 +269,7 @@
           </StackPanel>
         </StackPanel>
 
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="4">
+        <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="4">
 
           <!-- Theme, named and pickable.
                ⚠️ Deliberately not a ComboBox. This is a status bar, and a boxed control with a

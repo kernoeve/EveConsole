@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Channels;
+using EveConsole.Localization;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -196,7 +197,7 @@ public sealed partial class IrcService
                 c.Members.Clear();
                 c.Modes.Clear();
                 c.ModesKnown = false;
-                if (kicked is { } k) c.Failure = k.Reason.Length > 0 ? $"Kicked by {k.By}: {k.Reason}" : $"Kicked by {k.By}";
+                if (kicked is { } k) c.Failure = k.Reason.Length > 0 ? string.Format(IrcText.KickedByWhy, k.By, k.Reason) : string.Format(IrcText.KickedBy, k.By);
             }
             else c.Members.Remove(s.Fold(nick));
             return true;

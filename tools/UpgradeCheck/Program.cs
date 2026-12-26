@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using EveConsole.Data;
+using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Tools.UpgradeCheck;
 using Microsoft.EntityFrameworkCore;
@@ -79,6 +80,9 @@ void Run(Func<Target> make, DbBackend engine)
         CheckSame(wanted, empty.Shape());
     }
 
+    Section("a wormhole system's effect and signatures");
+    using (var hole = make()) Wormhole(hole).GetAwaiter().GetResult();
+
     foreach (var file in Directory.GetFiles(Path.Combine(AppContext.BaseDirectory, "databases"), $"{fresh.Engine}-*.sql").Order())
     {
         Section($"one made by {Path.GetFileNameWithoutExtension(file).Split('-')[1]}");
@@ -141,6 +145,30 @@ void Run(Func<Target> make, DbBackend engine)
         using (var db = broken.Open()) DatabaseUpgrade.Run(db);
         CheckSame(wanted, broken.Shape());
     }
+}
+
+// ⚠️ Here because it runs on both engines: the effect is in a table outside the model, asked for by hand-written SQL in each
+// engine's own words, and the SQL check can't read a statement whose table name is put in.
+async Task Wormhole(Target target)
+{
+    const int system = 31_000_901, beacon = 587_001;
+    await using var db = target.Open();
+    DatabaseUpgrade.Run(db);
+    var row = new SdeSolarSystem { SolarSystemId = system, Name = "Hollow Deep", IsWormhole = true, WormholeClassId = 3 };
+    db.SdeSolarSystems.Add(row);
+    await db.SaveChangesAsync();
+    var before = await WormholeSpace.ReadAsync(db, row, default);
+    Check("without the import's table, the effect is not known", before is { Class: 3, EffectKnown: false, Effect: null });
+    target.Exec("""CREATE TABLE "SdeMapSecondarySuns" ("Id" BIGINT PRIMARY KEY, "EffectBeaconTypeId" BIGINT, "SolarSystemId" BIGINT)""");
+    target.Exec($"""INSERT INTO "SdeMapSecondarySuns" VALUES (1, {beacon}, {system})""");
+    var after = await WormholeSpace.ReadAsync(db, row, default);
+    Check("with it, the system's effect is read", after is { EffectKnown: true, Effect.TypeId: beacon });
+
+    var store = new SignatureStore(new Opens(target));
+    await store.PasteAsync(system, "ABC-123\tCosmic Signature\tWormhole\t\t10%\t1 AU\nDEF-456\tCosmic Signature\t\t\t10%\t1 AU");
+    var second = await store.PasteAsync(system, "DEF-456\tCosmic Signature\t\t\t10%\t1 AU");
+    var kept   = await store.ListAsync(system);
+    Check("a second paste updates the first", second == new SignatureChanges(0, 1, 1, 0) && kept is [{ Code: "ABC-123", GoneAt: not null }, { Code: "DEF-456", GoneAt: null }]);
 }
 
 // A SQLite database moved to a server, as Settings does it: every row there, and nothing of EF's own copied.

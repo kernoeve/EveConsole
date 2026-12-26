@@ -54,6 +54,7 @@ internal static class ChatChecks
             await HearingAsync(chat, on, fake, hall);
             await WritingAsync(chat, on, fake, hall);
             await ThreadsAsync(chat, on, fake, hall);
+            await ReadWhileAskingAsync(on, fake, hall);
             await PostingAsync(chat, on, fake, hall, news);
             await DirectsAsync(chat, on, fake);
             await AdminAsync(on, fake, hall);
@@ -214,6 +215,36 @@ internal static class ChatChecks
             Check("thread: read from its beginning", page.Value is { Root.Body: "Somebody else's", Messages.Count: 2 });
         }
         finally { chat.Arrived -= Hear; }
+    }
+
+    // ── Read while the server is asked ───────────────────────────────────────
+
+    /// <summary>⚠️ What the server wrote before it was told of a read comes after it: it must not make that unread again.</summary>
+    private static async Task ReadWhileAskingAsync(EveChatSession on, FakeOnline fake, ChatChannel hall)
+    {
+        await on.MarkReadAsync(hall.Id);
+        var root = (await on.SendAsync(hall.Id, "Anybody?", [])).Value!;
+        fake.Say(hall.Id, Ann, "Read while asking");
+        var answer = fake.Say(hall.Id, Ann, "Here", root.Id);
+        Check("asking: unread to begin with", await Until(() => on.ChannelOf(hall.Id)!.Unread == 1 && on.UnreadIn(root.Id) == 1), $"{on.ChannelOf(hall.Id)!.Unread} {on.UnreadIn(root.Id)}");
+
+        var there = new TaskCompletionSource();
+        var held  = fake.HeldBack;
+        fake.HoldChat = there.Task;
+        Task[] asking = [on.RefreshAsync(), on.ThreadsAsync()];
+        Check("asking: the answers are on their way", await Until(() => fake.HeldBack >= held + 2));
+        await on.MarkReadAsync(hall.Id);
+        await on.MarkThreadReadAsync(root.Id, answer.Id);
+        fake.HoldChat = null;
+        there.SetResult();
+        await Task.WhenAll(asking);
+        Check("asking: a channel read meanwhile stays read", on.ChannelOf(hall.Id) is { Unread: 0, Mentions: 0 } c && c.ReadId == fake.ReadUpTo(hall.Id), $"{on.ChannelOf(hall.Id)!.Unread}");
+        Equal("asking: and so does a thread", 0, on.UnreadIn(root.Id));
+
+        fake.Say(hall.Id, Ann, "And one more");
+        Check("asking: what comes after is counted", await Until(() => on.ChannelOf(hall.Id)!.Unread == 1));
+        await on.RefreshAsync();
+        Equal("asking: and by the server's own count", 1, on.ChannelOf(hall.Id)!.Unread);
     }
 
     // ── Posting from elsewhere ───────────────────────────────────────────────

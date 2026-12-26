@@ -662,7 +662,7 @@
                     <StackPanel>
                       <TextBlock Classes="flabel" Text="{x:Static loc:MapText.EndsFromLabel}" />
                       <TextBox Text="{Binding JobFrom}" Width="110" FontSize="11"
-                               PlaceholderText="yyyy-mm-dd" />
+                               PlaceholderText="{x:Static loc:CommonText.HintDate}" />
                     </StackPanel>
                     <StackPanel>
                       <TextBlock Classes="flabel" Text="{x:Static loc:MapText.EndsThruLabel}" />
@@ -730,7 +730,7 @@
 
           <StackPanel>
             <TextBlock Classes="flabel" Text="{x:Static loc:MapText.LocationIdLabel}" />
-            <TextBox Text="{Binding AddIdText}" FontSize="12" PlaceholderText="e.g. 1035466617946" />
+            <TextBox Text="{Binding AddIdText}" FontSize="12" PlaceholderText="{Binding StructureIdHint}" />
           </StackPanel>
 
           <TextBlock Text="{Binding AddStatus}" FontSize="10.5" Foreground="{DynamicResource TextMutedBrush}"

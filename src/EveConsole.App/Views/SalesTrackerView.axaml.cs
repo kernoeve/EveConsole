@@ -29,8 +29,8 @@ public partial class SalesTrackerView : ReactiveUserControl<SalesTrackerViewMode
         PeriodBand.SetGroups(
         [
             new ColumnGroup(1, 3, SalesText.GroupAllSales,    "ColumnGroupABrush"),
-            new ColumnGroup(4, 5, SalesText.GroupForProfit,   "ColumnGroupBBrush"),
-            new ColumnGroup(9, 2, SalesText.GroupNotForProfit,"ColumnGroupCBrush"),
+            new ColumnGroup(4, 6, SalesText.GroupForProfit,   "ColumnGroupBBrush"),
+            new ColumnGroup(10, 2, SalesText.GroupNotForProfit,"ColumnGroupCBrush"),
         ]);
         DataContextChanged += (_, _) =>
         {

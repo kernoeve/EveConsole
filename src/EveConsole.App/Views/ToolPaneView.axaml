@@ -271,6 +271,12 @@
         <DataTemplate DataType="vm:AgentDocumentViewModel">
           <views:AgentDocumentView />
         </DataTemplate>
+        <DataTemplate DataType="vm:MarketOrdersViewModel">
+          <views:MarketOrdersView />
+        </DataTemplate>
+        <DataTemplate DataType="vm:SkillPlansViewModel">
+          <views:SkillPlansView />
+        </DataTemplate>
         <DataTemplate DataType="vm:StandingBuyOrdersViewModel">
           <views:StandingBuyOrdersView />
         </DataTemplate>

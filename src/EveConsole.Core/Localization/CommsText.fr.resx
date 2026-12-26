@@ -1013,4 +1013,25 @@ Ouvrir dans l'explorateur de structures</value>
   <data name="MailNoUnreadTip" xml:space="preserve">
     <value>Messagerie d&apos;EVE : rien de non lu</value>
   </data>
+  <data name="UnreadCount" xml:space="preserve">
+    <value>{0:N0} non lues</value>
+  </data>
+  <data name="MailBodyNotLoaded" xml:space="preserve">
+    <value>(impossible de charger le texte du message)</value>
+  </data>
+  <data name="NotifNotFound" xml:space="preserve">
+    <value>Notification introuvable</value>
+  </data>
+  <data name="NotifNotShown" xml:space="preserve">
+    <value>Impossible d'afficher cette notification</value>
+  </data>
+  <data name="MailNeedsSubject" xml:space="preserve">
+    <value>L'objet est obligatoire.</value>
+  </data>
+  <data name="MailNeedsBody" xml:space="preserve">
+    <value>Le texte est obligatoire.</value>
+  </data>
+  <data name="MailNeedsRecipient" xml:space="preserve">
+    <value>Au moins un destinataire est requis.</value>
+  </data>
 </root>

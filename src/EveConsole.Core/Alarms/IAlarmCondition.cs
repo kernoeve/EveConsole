@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using EveConsole.Data;
 using EveConsole.Localization;
@@ -82,8 +83,8 @@ public interface IAlarmCondition
     string? ScreenSection(string section) => null;
 
     /// <summary>
-    /// One-line summary of a configured instance, for the alarm list. ⚠️ The agent reads it too —
-    /// manage_alarms lists and confirms alarms with it — so it stays English.
+    /// One-line summary of a configured instance, for the alarm list, in the interface language.
+    /// The agent reads it too: manage_alarms lists and confirms alarms with it.
     /// </summary>
     string Describe(JsonElement config);
 
@@ -92,8 +93,7 @@ public interface IAlarmCondition
     /// check knows what is worth saying about its own matches, so the wording follows the
     /// check rather than being one generic sentence for all of them.
     ///
-    /// <para>In the interface language: a person reads it. The matches' summaries under the
-    /// title stay English — the agent reads them back from the event.</para>
+    /// <para>In the interface language, as the matches' summaries under the title are.</para>
     /// </summary>
     (string Title, string Body) DefaultText(
         string alarmName, JsonElement config, IReadOnlyList<AlarmMatch> matches)
@@ -238,4 +238,36 @@ internal static class AlarmWords
         <= 3 => string.Format(AlarmsText.ListAnd, string.Join(CommonText.ListSeparator, items.Take(items.Count - 1)), items[^1]),
         _    => string.Format(AlarmsText.ListAndMore, string.Join(CommonText.ListSeparator, items.Take(3))),
     };
+
+    /// <summary>Names as a written list: all of up to three, and past that "A, B, C +2".</summary>
+    public static string Few(IReadOnlyList<string> items) =>
+        items.Count <= 3 ? string.Join(CommonText.ListSeparator, items)
+                         : $"{string.Join(CommonText.ListSeparator, items.Take(3))} +{items.Count - 3}";
+
+    /// <summary>A moment in EVE time or on this PC's clock. The day and month are words, so they follow the
+    /// interface language, not the PC's region.</summary>
+    public static string Time(DateTimeOffset at, bool eve = true, bool year = false) =>
+        string.Format(CultureInfo.CurrentUICulture, (eve, year) switch
+        {
+            (true,  false) => AlarmsText.TimeEve,
+            (false, false) => AlarmsText.TimeLocal,
+            (true,  true)  => AlarmsText.TimeYearEve,
+            _              => AlarmsText.TimeYearLocal,
+        }, eve ? at.ToUniversalTime() : at.ToLocalTime());
+
+    /// <summary>The system a match names, in the interface language. Its detail keeps the English for the agent.</summary>
+    public static string System(IReadOnlyDictionary<string, object?> d) =>
+        d.GetValueOrDefault("system") is not string name || name.Length == 0 || name == UnknownSystem ? AlarmsText.UnknownSystem
+        : IdOf(d, "system_id") is var id and > 0 ? SdeNames.SolarSystem(id, name) : name;
+
+    /// <summary>The hull a match names, in the interface language; "" when it has none.</summary>
+    public static string HullName(IReadOnlyDictionary<string, object?> d) =>
+        d.GetValueOrDefault("hull") is not string name ? ""
+        : IdOf(d, "hull_type_id") is var id and > 0 ? SdeNames.Type(id, name) : name;
+
+    /// <summary>What a match's detail says for a system with no name.</summary>
+    public const string UnknownSystem = "an unknown system";
+
+    private static long IdOf(IReadOnlyDictionary<string, object?> d, string key) =>
+        d.GetValueOrDefault(key) switch { int i => i, long l => l, _ => 0 };
 }

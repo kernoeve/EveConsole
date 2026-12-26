@@ -39,11 +39,11 @@ internal static class ConditionChecks
     // ── Helpers ────────────────────────────────────────────────────────────────
 
     internal static Task<IReadOnlyList<AlarmMatch>> EvalAsync(string type, string json, DateTimeOffset? now = null,
-                                                              long alarmId = 1, IReadOnlySet<string>? seen = null, int poll = 60) =>
+                                                              long alarmId = 1, IReadOnlySet<string>? seen = null, int poll = 60, string by = "user") =>
         Registry.Find(type)!.EvaluateAsync(JsonElement.Parse(json), new AlarmEvaluationContext
         {
             DbFactory = _w.Db, ConnectionString = "", Now = now ?? DateTimeOffset.UtcNow,
-            Alarm = new Alarm { Id = alarmId, PollSeconds = poll, ConditionJson = json, ConditionType = type },
+            Alarm = new Alarm { Id = alarmId, PollSeconds = poll, ConditionJson = json, ConditionType = type, CreatedBy = by },
             Seen = seen ?? new HashSet<string>(),
         });
 
@@ -317,7 +317,7 @@ internal static class ConditionChecks
             fights.Count == 2 && (string?)D(fights[0], "started_at") == GameLogRules.FormatTimestamp(now.AddSeconds(-260))
             && fights[0].Summary.Contains("250 damage in 2 hits", StringComparison.Ordinal), Says(fights));
         Check("game log: the later fight counts only players",
-            fights.Count == 2 && fights[1].Summary == "Pilot Kappa under attack by Hostile Two (Test Frigate) in Sys-Kappa — 40 damage in 1 hits", Says(fights));
+            fights.Count == 2 && fights[1].Summary == "Pilot Kappa under attack by Hostile Two (Test Frigate) in Sys-Kappa — 40 damage in 1 hit", Says(fights));
         var scram = all.FirstOrDefault(m => (string?)D(m, "event") == "scrambled");
         Check("game log: a scram on you, not on someone else", scram?.Summary == "Pilot Kappa warp scrambled by Hostile Two (Test Frigate) in Sys-Kappa", scram?.Summary ?? "");
 
@@ -484,6 +484,22 @@ internal static class ConditionChecks
             Check($"query: refused, not run: {bad}", threw);
         }
         Check("query: nothing was deleted", await _w.ReadAsync(db => db.Characters.CountAsync()) == 4);
+        // Nobody's alarm reads a key, and one the agent made reads no private conversation: it could send either away.
+        foreach (var (what, sql, by) in new[]
+        {
+            ("the keys kept among the preferences", """SELECT * FROM \"AppPreferences\" """, "user"),
+            ("a WITH that deletes", """WITH x AS (SELECT 1) DELETE FROM \"Characters\" """, "user"),
+            ("a private conversation, for the agent", """SELECT * FROM \"JabberMessages\" """, "agent"),
+        })
+        {
+            var threw = false;
+            try { await EvalAsync(T, $$"""{"sql":"{{sql}}"}""", by: by); }
+            catch (InvalidOperationException) { threw = true; }
+            Check($"query: {what} is refused", threw);
+        }
+        Check("query: the capsuleer's own may read their conversations", (await EvalAsync(T, """{"sql":"SELECT COUNT(*) AS n FROM \"JabberMessages\""}""")).Count == 1);
+        Check("query: still nothing deleted", await _w.ReadAsync(db => db.Characters.CountAsync()) == 4);
+
         var c = Registry.Find(T)!;
         Check("query: forgets keys that go away", c.ForgetsUnseenKeys);
         _ = c.Describe(JsonElement.Parse("""{"sql":"SELECT 1","mode":"absent"}"""));

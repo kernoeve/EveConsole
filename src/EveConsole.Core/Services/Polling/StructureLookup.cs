@@ -191,7 +191,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
 
         if (unknown.Count == 0) return;
 
-        Say($"Polling: Resolving {unknown.Count} public structure(s)…");
+        Say(Plurals.Format(DataText.ResourceManager, nameof(DataText.EsiPollResolvingPublicOther), unknown.Count));
 
         var primary = await db.Characters
             .Where(c => c.RefreshToken != "")
@@ -592,7 +592,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
                 });
             await db.SaveChangesAsync(ct);
 
-            Say($"Resolving {ids.Count} structure(s)…");
+            Say(Plurals.Format(DataText.ResourceManager, nameof(DataText.EsiPollResolvingOther), ids.Count));
             await ResolveNewAsync(0, ids, db, ct);
 
             // ⚠️ The copy is part of the job. Without it the answers sit in the ESI table and the
@@ -609,7 +609,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
 
     public async Task ResolveAllAsync(CancellationToken ct = default)
     {
-        Say("Resolving structure names…");
+        Say(DataText.EsiPollResolvingNames);
         SweepRunning = true;
         try
         {
@@ -694,7 +694,7 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
             await db.SaveChangesAsync(ct);
 
             var structureIds = ids.ToList();
-            Say($"Polling: Resolving {structureIds.Count} structure(s)…");
+            Say(Plurals.Format(DataText.ResourceManager, nameof(DataText.EsiPollResolvingOther), structureIds.Count));
             await ResolveNewAsync(0, structureIds, db, ct);
 
             // Last, and on its own daily timer: everything above is a structure we have touched,
@@ -757,13 +757,13 @@ public sealed class StructureLookup(EsiClient esi, AppErrorLogger errorLogger, I
             SweepAt = AppClock.UtcNow;
 
             Say(structureIds.Count == 0
-                ? "Polling: No structure IDs found in assets"
-                : $"Polling: Structure names resolved ({structureIds.Count} IDs)");
+                ? DataText.EsiPollNoStructures
+                : string.Format(DataText.EsiPollResolved, structureIds.Count));
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception ex)
         {
-            Say("Polling: Structure name resolve failed");
+            Say(DataText.EsiPollResolveFailed);
             SweepSummary = string.Format(DataText.StructureSweepFailed, ex.Message);
             errorLogger.Log("EsiPollingService", "ResolveAllAsync", ex);
         }

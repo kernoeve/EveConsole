@@ -154,6 +154,24 @@
   <data name="ErrorWithMessage" xml:space="preserve">
     <value>エラー：{0}</value>
   </data>
+  <data name="SalesTaxPct" xml:space="preserve">
+    <value>物品税 %</value>
+  </data>
+  <data name="BrokerFeePct" xml:space="preserve">
+    <value>仲介手数料 %</value>
+  </data>
+  <data name="TipSalesTaxPct" xml:space="preserve">
+    <value>ここに表示される利益すべてから差し引かれます。マーケットでの販売には必ずかかります。空欄なら、ウォレットの記録から普段支払っている率を使い、記録がなければ7.5です。</value>
+  </data>
+  <data name="TipBrokerFeePct" xml:space="preserve">
+    <value>売り注文を出す場合に利益から差し引かれます。買い注文への販売にはかかりません。プレイヤーのストラクチャでは独自の率が設定されます。空欄なら、ウォレットの記録から普段支払っている率を使い、記録がなければ3です。</value>
+  </data>
+  <data name="ErrSalesTaxPct" xml:space="preserve">
+    <value>物品税を0～100パーセントで入力してください（空欄ならウォレットの率を使用）。</value>
+  </data>
+  <data name="ErrBrokerFeePct" xml:space="preserve">
+    <value>仲介手数料を0～100パーセントで入力してください（空欄ならウォレットの率を使用）。</value>
+  </data>
   <data name="PriceTypeBuy" xml:space="preserve">
     <value>買値</value>
   </data>
@@ -192,6 +210,9 @@
   </data>
   <data name="AlarmActionDialog" xml:space="preserve">
     <value>ダイアログ</value>
+  </data>
+  <data name="AlarmActionSend" xml:space="preserve">
+    <value>Slack、Discord、ntfyに送信</value>
   </data>
   <data name="PagerNoResults" xml:space="preserve">
     <value>結果なし</value>
@@ -378,5 +399,197 @@
   </data>
   <data name="AlarmActionEveChat" xml:space="preserve">
     <value>EVEChat のチャンネル</value>
+  </data>
+  <data name="Cut" xml:space="preserve">
+    <value>切り取り</value>
+  </data>
+  <data name="Copy" xml:space="preserve">
+    <value>コピー</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>貼り付け</value>
+  </data>
+  <data name="ScrollHere" xml:space="preserve">
+    <value>ここまでスクロール</value>
+  </data>
+  <data name="ScrollTop" xml:space="preserve">
+    <value>先頭</value>
+  </data>
+  <data name="ScrollBottom" xml:space="preserve">
+    <value>末尾</value>
+  </data>
+  <data name="ScrollLeftEdge" xml:space="preserve">
+    <value>左端</value>
+  </data>
+  <data name="ScrollRightEdge" xml:space="preserve">
+    <value>右端</value>
+  </data>
+  <data name="ScrollPageUp" xml:space="preserve">
+    <value>前のページ</value>
+  </data>
+  <data name="ScrollPageDown" xml:space="preserve">
+    <value>次のページ</value>
+  </data>
+  <data name="ScrollPageLeft" xml:space="preserve">
+    <value>1ページ左へ</value>
+  </data>
+  <data name="ScrollPageRight" xml:space="preserve">
+    <value>1ページ右へ</value>
+  </data>
+  <data name="ScrollUp" xml:space="preserve">
+    <value>上へスクロール</value>
+  </data>
+  <data name="ScrollDown" xml:space="preserve">
+    <value>下へスクロール</value>
+  </data>
+  <data name="ScrollLeft" xml:space="preserve">
+    <value>左へスクロール</value>
+  </data>
+  <data name="ScrollRight" xml:space="preserve">
+    <value>右へスクロール</value>
+  </data>
+  <data name="HintDate" xml:space="preserve">
+    <value>年-月-日</value>
+  </data>
+  <data name="HintDateTime" xml:space="preserve">
+    <value>年-月-日 時:分</value>
+  </data>
+  <data name="CouldNotLoad" xml:space="preserve">
+    <value>読み込めませんでした</value>
+  </data>
+  <data name="CouldNotAdd" xml:space="preserve">
+    <value>追加できませんでした</value>
+  </data>
+  <data name="CouldNotSave" xml:space="preserve">
+    <value>保存できませんでした</value>
+  </data>
+  <data name="CouldNotDelete" xml:space="preserve">
+    <value>削除できませんでした</value>
+  </data>
+  <data name="CouldNotPaste" xml:space="preserve">
+    <value>貼り付けできませんでした</value>
+  </data>
+  <data name="EsiNotAvailable" xml:space="preserve">
+    <value>ESI を利用できません。</value>
+  </data>
+  <data name="EsiPaused" xml:space="preserve">
+    <value>ESI は一時停止中です。少し待ってからもう一度お試しください。</value>
+  </data>
+  <data name="NetNotConnected" xml:space="preserve">
+    <value>未接続です。</value>
+  </data>
+  <data name="NetClosed" xml:space="preserve">
+    <value>サーバーが接続を閉じました。</value>
+  </data>
+  <data name="NetNoAnswer" xml:space="preserve">
+    <value>サーバーが時間内に応答しませんでした。</value>
+  </data>
+  <data name="NetBadCertificate" xml:space="preserve">
+    <value>サーバーの証明書を信頼できません。</value>
+  </data>
+  <data name="NetStoppedTaking" xml:space="preserve">
+    <value>サーバーがデータを受け取らなくなりました。</value>
+  </data>
+  <data name="NetNoBackground" xml:space="preserve">
+    <value>バックグラウンド処理がどこでも動いていないため、実行されませんでした。</value>
+  </data>
+  <data name="NetBackgroundSilent" xml:space="preserve">
+    <value>バックグラウンド処理から応答がないため、実行されていない可能性があります。</value>
+  </data>
+  <data name="NetUnknownCommand" xml:space="preserve">
+    <value>{0} を実行できるものがありません。</value>
+  </data>
+  <data name="SavedPasswordUnreadable" xml:space="preserve">
+    <value>保存されたパスワードを開けません。データベースのパスワードが変わるとこうなります。もう一度入力してください。</value>
+  </data>
+  <data name="NoPasswordSaved" xml:space="preserve">
+    <value>パスワードが保存されていません。</value>
+  </data>
+  <data name="LoginTimedOut" xml:space="preserve">
+    <value>ログインが時間切れになったか、キャンセルされました。</value>
+  </data>
+  <data name="LoginBadAnswer" xml:space="preserve">
+    <value>ログインページからの応答がこのログインと一致しませんでした。もう一度お試しください。</value>
+  </data>
+  <data name="NoDatabasePassword" xml:space="preserve">
+    <value>このログインは保存できません。データベースに保護用のパスワードがありません。</value>
+  </data>
+  <data name="CouldNotCheck" xml:space="preserve">
+    <value>確認できませんでした：{0}</value>
+  </data>
+  <data name="KeyNumpad" xml:space="preserve">
+    <value>テンキー {0}</value>
+  </data>
+  <data name="KeySpace" xml:space="preserve">
+    <value>スペース</value>
+  </data>
+  <data name="KeyLeft" xml:space="preserve">
+    <value>←</value>
+  </data>
+  <data name="KeyUp" xml:space="preserve">
+    <value>↑</value>
+  </data>
+  <data name="KeyRight" xml:space="preserve">
+    <value>→</value>
+  </data>
+  <data name="KeyDown" xml:space="preserve">
+    <value>↓</value>
+  </data>
+  <data name="KeyLeftOf" xml:space="preserve">
+    <value>左 {0}</value>
+  </data>
+  <data name="KeyRightOf" xml:space="preserve">
+    <value>右 {0}</value>
+  </data>
+  <data name="KeyMouseMiddle" xml:space="preserve">
+    <value>マウス中央ボタン</value>
+  </data>
+  <data name="KeyMouseBack" xml:space="preserve">
+    <value>マウスの戻るボタン</value>
+  </data>
+  <data name="KeyMouseForward" xml:space="preserve">
+    <value>マウスの進むボタン</value>
+  </data>
+  <data name="EsiOffline" xml:space="preserve">
+    <value>Tranquilityがオフラインのため、ESIを停止しています。</value>
+  </data>
+  <data name="EsiErrorLimit" xml:space="preserve">
+    <value>ESIのエラー上限に達しました。{0}秒間呼び出しを停止します。</value>
+  </data>
+  <data name="EsiErrorLimitReset" xml:space="preserve">
+    <value>ESIのエラー上限に達しました。リセットされるまで呼び出しを停止します。</value>
+  </data>
+  <data name="EsiRouteLimited" xml:space="preserve">
+    <value>このルートは直前にESIのレート制限を受けたため、呼び出していません。{0}秒後に再試行してください。</value>
+  </data>
+  <data name="EsiTokenRefused" xml:space="preserve">
+    <value>SSOがトークンを拒否しました（{0}）。この所有者を再認証してください。</value>
+  </data>
+  <data name="EsiNoTokenCorporation" xml:space="preserve">
+    <value>コーポレーション{0}のトークンが保存されていません。</value>
+  </data>
+  <data name="EsiNoTokenCharacter" xml:space="preserve">
+    <value>キャラクター{0}のトークンが保存されていません。</value>
+  </data>
+  <data name="SsoRefreshFailed" xml:space="preserve">
+    <value>SSOトークンの更新に失敗しました：HTTP {0}</value>
+  </data>
+  <data name="SsoTokenUnreadable" xml:space="preserve">
+    <value>EVEのログインサービスからの応答を読み取れませんでした。</value>
+  </data>
+  <data name="BackgroundStopping" xml:space="preserve">
+    <value>バックグラウンドプロセスを停止しています。</value>
+  </data>
+  <data name="AppPathUnknown" xml:space="preserve">
+    <value>このアプリケーションのパスを特定できませんでした。</value>
+  </data>
+  <data name="LoginsUnreadable" xml:space="preserve">
+    <value>保存済みのログインを{0}から読み取れませんでした。</value>
+  </data>
+  <data name="NothingToPost" xml:space="preserve">
+    <value>投稿するものがありません。</value>
+  </data>
+  <data name="BackupUnreadable" xml:space="preserve">
+    <value>バックアップ自体を読み取れません：{0}</value>
   </data>
 </root>

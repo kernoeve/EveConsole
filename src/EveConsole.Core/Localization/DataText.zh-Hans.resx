@@ -1732,4 +1732,37 @@
   <data name="JabberPresent" xml:space="preserve">
     <value>{0} 人在场</value>
   </data>
+  <data name="EsiPollNotStarted" xml:space="preserve">
+    <value>轮询：未启动</value>
+  </data>
+  <data name="EsiPollStopped" xml:space="preserve">
+    <value>轮询：已停止</value>
+  </data>
+  <data name="EsiPollRunning" xml:space="preserve">
+    <value>轮询：运行中</value>
+  </data>
+  <data name="EsiPollOffline" xml:space="preserve">
+    <value>轮询：已暂停——Tranquility 已离线</value>
+  </data>
+  <data name="EsiPollError" xml:space="preserve">
+    <value>轮询：错误——{0}</value>
+  </data>
+  <data name="EsiPollResolvingPublicOther" xml:space="preserve">
+    <value>轮询：正在解析 {0} 个公开建筑…</value>
+  </data>
+  <data name="EsiPollResolvingOther" xml:space="preserve">
+    <value>轮询：正在解析 {0} 个建筑…</value>
+  </data>
+  <data name="EsiPollResolvingNames" xml:space="preserve">
+    <value>正在解析建筑名称…</value>
+  </data>
+  <data name="EsiPollNoStructures" xml:space="preserve">
+    <value>轮询：资产中没有建筑 ID</value>
+  </data>
+  <data name="EsiPollResolved" xml:space="preserve">
+    <value>轮询：建筑名称已解析（{0} 个 ID）</value>
+  </data>
+  <data name="EsiPollResolveFailed" xml:space="preserve">
+    <value>轮询：建筑名称解析失败</value>
+  </data>
 </root>

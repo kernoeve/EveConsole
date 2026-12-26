@@ -457,6 +457,30 @@
   <data name="LanguagePreviewNote" xml:space="preserve">
     <value>プレビュー：アプリの一部はまだ翻訳されておらず、英語で表示されます。</value>
   </data>
+  <data name="ShortcutHeader" xml:space="preserve">
+    <value>アプリ全体の検索</value>
+  </data>
+  <data name="ShortcutLabel" xml:space="preserve">
+    <value>ショートカット：</value>
+  </data>
+  <data name="ShortcutHint" xml:space="preserve">
+    <value>オフ。ここをクリックしてキーを押してください。</value>
+  </data>
+  <data name="ShortcutOff" xml:space="preserve">
+    <value>オフにする</value>
+  </data>
+  <data name="ShortcutDefault" xml:space="preserve">
+    <value>{0} に戻す</value>
+  </data>
+  <data name="ShortcutNote" xml:space="preserve">
+    <value>変更するには、ボックスをクリックして新しいキーを押してください。このPCのアプリのウィンドウ内でのみ働き、ゲームのキー操作は妨げません。</value>
+  </data>
+  <data name="ShortcutNeedsModifier" xml:space="preserve">
+    <value>Ctrl、Alt、Cmdと他のキーの組み合わせか、ファンクションキーを使ってください。</value>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>{0} はテキスト編集で使われています。</value>
+  </data>
   <data name="LanguageRestartNote" xml:space="preserve">
     <value>新しい言語は次回の起動から使用されます。</value>
   </data>
@@ -3688,6 +3712,100 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   <data name="DiscordErrHttp" xml:space="preserve">
     <value>Discordに拒否されました（HTTP {0}）：{1}</value>
   </data>
+  <data name="TabNtfy" xml:space="preserve">
+    <value>ntfy</value>
+  </data>
+  <data name="NtfyIntegration" xml:space="preserve">
+    <value>ntfy通知</value>
+  </data>
+  <data name="NtfyIntroNote" xml:space="preserve">
+    <value>ntfyは、スマートフォンやブラウザーに通知を送る無料のオープンソースサービスです。アプリをインストールし、ここでトピックを追加してアプリで購読し、「Slack、Discord、ntfyに送信」のアクションを持つアラームで選んでください。</value>
+  </data>
+  <data name="NtfySecretNote" xml:space="preserve">
+    <value>⚠ トピックはパスワードと同じです。公開サーバーでは、知っている人なら誰でも送信内容を読めます。そのためアプリが長いランダムなトピックを作り、非表示にしています。誰にも教えないでください。</value>
+  </data>
+  <data name="NtfyServerNote" xml:space="preserve">
+    <value>メッセージはサーバーを経由し、しばらく保存されます。ntfy.shでは12時間で、無料で送れるのは1日250通です。代わりに自分のサーバーも指定できます。</value>
+  </data>
+  <data name="NtfyTopics" xml:space="preserve">
+    <value>トピック</value>
+  </data>
+  <data name="NtfyServer" xml:space="preserve">
+    <value>サーバー</value>
+  </data>
+  <data name="NtfyTopicLabel" xml:space="preserve">
+    <value>トピック</value>
+  </data>
+  <data name="HintNtfyTopic" xml:space="preserve">
+    <value>トピック（空欄なら新しくランダムに作成）</value>
+  </data>
+  <data name="HintNtfyToken" xml:space="preserve">
+    <value>アクセストークン（任意）</value>
+  </data>
+  <data name="NtfyShow" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="NtfyHide" xml:space="preserve">
+    <value>非表示</value>
+  </data>
+  <data name="NtfyFollowNote" xml:space="preserve">
+    <value>Android: カメラでコードを読み取ると、ntfyアプリが開いてトピックを購読します。
+iPhone: ntfyアプリでトピックを追加し、このトピックを入力してください。サーバーがntfy.shでない場合は、そのアドレスも入力します。</value>
+  </data>
+  <data name="NtfyNeedsName" xml:space="preserve">
+    <value>名前を入力してください。</value>
+  </data>
+  <data name="NtfyBadServer" xml:space="preserve">
+    <value>サーバーのアドレスではありません。https://ntfy.example.com のような形です。</value>
+  </data>
+  <data name="NtfyBadTopic" xml:space="preserve">
+    <value>トピックに使えるのは英字A～Z、数字、- と _ だけで、64文字までです。</value>
+  </data>
+  <data name="NtfyTestTitle" xml:space="preserve">
+    <value>EVE Console テスト</value>
+  </data>
+  <data name="NtfyTestMessage" xml:space="preserve">
+    <value>アラームをここで受け取れます。</value>
+  </data>
+  <data name="NtfyTestSent" xml:space="preserve">
+    <value>サーバーが「{0}」へのテストメッセージを受け付けました。スマートフォンを確認してください。</value>
+  </data>
+  <data name="NtfyErrUnreachable" xml:space="preserve">
+    <value>ntfyサーバーに接続できませんでした。</value>
+  </data>
+  <data name="NtfyErrLimit" xml:space="preserve">
+    <value>ntfyサーバーの上限に達したため、今はこれ以上送れません。</value>
+  </data>
+  <data name="NtfyErrLimitUntil" xml:space="preserve">
+    <value>ntfyサーバーの上限に達したため、{0}まで送れません。</value>
+  </data>
+  <data name="NtfyErrRefused" xml:space="preserve">
+    <value>ntfyサーバーに拒否されました。このトピックにはログインが必要か、アクセストークンが間違っています。</value>
+  </data>
+  <data name="NtfyErrHttp" xml:space="preserve">
+    <value>ntfyサーバーに拒否されました（HTTP {0}）。{1}</value>
+  </data>
+  <data name="DestinationUsedByAlarms" xml:space="preserve">
+    <value>「{0}」は次のアラームで使われています: {1}。先に送り先を変えてください。</value>
+  </data>
+  <data name="ColMentionMe" xml:space="preserve">
+    <value>自分をメンション（ID）</value>
+  </data>
+  <data name="SlackMentionNote" xml:space="preserve">
+    <value>自分をメンション: ここに送るアラームの先頭に自分へのメンションが付き、にぎやかなチャンネルでもSlackが通知します。メンバーID（Uで始まる）を入力してください。Slackのプロフィールの⋮メニューからコピーできます。空欄ならメンションしません。</value>
+  </data>
+  <data name="DiscordMentionNote" xml:space="preserve">
+    <value>自分をメンション: ここに送るアラームの先頭に自分へのメンションが付き、にぎやかなチャンネルでもDiscordが通知します。ユーザーID（長い数字）を入力してください。Discordの詳細設定で開発者モードを有効にし、自分の名前を右クリックしてコピーできます。空欄ならメンションしません。他の人がメンションされることはありません。</value>
+  </data>
+  <data name="MentionBadSlack" xml:space="preserve">
+    <value>SlackのメンバーIDではありません。UまたはWで始まり、大文字の英字と数字だけです。</value>
+  </data>
+  <data name="MentionBadDiscord" xml:space="preserve">
+    <value>DiscordのユーザーIDではありません。17桁以上の数字です。</value>
+  </data>
+  <data name="MentionSaved" xml:space="preserve">
+    <value>「{0}」に保存しました。</value>
+  </data>
   <data name="EveScoutHeading" xml:space="preserve">
     <value>TheraとTurnur</value>
   </data>
@@ -3732,6 +3850,83 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   </data>
   <data name="PiTaxNote" xml:space="preserve">
     <value>惑星から運び出す物資、惑星へ運び込む物資にかかる税です。その惑星で輸出または輸入をした後、ウォレットのジャーナルからその惑星の税率を取得するまでは、この値を使います。税関はハイセク、ローセク、ワームホール、NPCのゼロセクにあります。領有権のあるゼロセクでは代わりにスカイフックがあります。運び込む税は、運び出す税の半分です。</value>
+  </data>
+  <data name="ReprocessingTitle" xml:space="preserve">
+    <value>再処理</value>
+  </data>
+  <data name="ReprocessingNote" xml:space="preserve">
+    <value>再処理で得られる量としてアプリが使う値です。ワークリストの必要量に数える鉱石・アイス・ガスと、すべての再処理価値（アイテム査定、アイテムブラウザ、コーポの活動、戦利品）に使います。再処理税は含みません。</value>
+  </data>
+  <data name="YieldSource" xml:space="preserve">
+    <value>回収率:</value>
+  </data>
+  <data name="TipYieldSource" xml:space="preserve">
+    <value>最大回収率: 最良の条件です。ゼロセクのT2リグ付きタタラ、全スキルV、RX-804インプラント。
+固定の割合: 入力した値。
+キャラクターから: スキルとインプラント、施設から計算します。</value>
+  </data>
+  <data name="YieldSourceMax" xml:space="preserve">
+    <value>最大回収率</value>
+  </data>
+  <data name="YieldSourceFixed" xml:space="preserve">
+    <value>固定の割合</value>
+  </data>
+  <data name="YieldSourceCharacter" xml:space="preserve">
+    <value>キャラクターから</value>
+  </data>
+  <data name="YieldOre" xml:space="preserve">
+    <value>鉱石</value>
+  </data>
+  <data name="YieldIce" xml:space="preserve">
+    <value>アイス</value>
+  </data>
+  <data name="YieldMoonOre" xml:space="preserve">
+    <value>衛星鉱石</value>
+  </data>
+  <data name="YieldOther" xml:space="preserve">
+    <value>モジュールとその他のアイテム</value>
+  </data>
+  <data name="YieldGas" xml:space="preserve">
+    <value>ガスの減圧</value>
+  </data>
+  <data name="YieldCharacter" xml:space="preserve">
+    <value>キャラクター</value>
+  </data>
+  <data name="YieldFacility" xml:space="preserve">
+    <value>施設</value>
+  </data>
+  <data name="TipYieldFacility" xml:space="preserve">
+    <value>インディパークの精錬所（設定したリグとセキュリティを使います）、またはNPCステーション（基本回収率別）。</value>
+  </data>
+  <data name="YieldImplant" xml:space="preserve">
+    <value>インプラント</value>
+  </data>
+  <data name="TipYieldImplant" xml:space="preserve">
+    <value>今と別のクローンで再処理する場合に選びます。ガスとモジュールには影響しません。</value>
+  </data>
+  <data name="YieldImplantCurrent" xml:space="preserve">
+    <value>現在のもの</value>
+  </data>
+  <data name="YieldImplantNone" xml:space="preserve">
+    <value>なし</value>
+  </data>
+  <data name="YieldLines" xml:space="preserve">
+    <value>使用中の回収率:</value>
+  </data>
+  <data name="YieldNoGasAtStation" xml:space="preserve">
+    <value>NPCステーションではガスを減圧できないため、ガスはボーナスのないストラクチャの値で計算します。</value>
+  </data>
+  <data name="YieldProblemNoCharacter" xml:space="preserve">
+    <value>キャラクターを選んでください。それまでは最大回収率を使います。</value>
+  </data>
+  <data name="YieldProblemNoSkills" xml:space="preserve">
+    <value>{0}のスキルはまだ取得されていません。取得するまでは最大回収率を使います。</value>
+  </data>
+  <data name="YieldProblemNoFacility" xml:space="preserve">
+    <value>施設を選んでください。それまでは最大回収率を使います。</value>
+  </data>
+  <data name="YieldProblemFacilityGone" xml:space="preserve">
+    <value>選んだ施設はインディパークの精錬所ではなくなりました。別の施設を選ぶまでは最大回収率を使います。</value>
   </data>
   <data name="PiTaxCustomsDefault" xml:space="preserve">
     <value>税関の税率</value>
@@ -4323,5 +4518,122 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   </data>
   <data name="SdeAutoApplyNote" xml:space="preserve">
     <value>バックグラウンド処理を担当する EVE Console が、ウィンドウを開いていなくても適用し、どのクライアントも確認しません。オフの場合は、いずれかが更新を開始するまですべてのクライアントが確認します。SDE の再取り込みが必要なアップグレードでは、どちらの場合も取り込みます。</value>
+  </data>
+  <data name="RatesNotLoaded" xml:space="preserve">
+    <value>料金表を読み込めませんでした</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>更新を確認できませんでした</value>
+  </data>
+  <data name="UpdateFailed" xml:space="preserve">
+    <value>更新に失敗しました</value>
+  </data>
+  <data name="HintLogFolder" xml:space="preserve">
+    <value>{0}  または  {1}</value>
+  </data>
+  <data name="DatabaseOnHost" xml:space="preserve">
+    <value>{1} の {0}</value>
+  </data>
+  <data name="DatabaseUnreadable" xml:space="preserve">
+    <value>読み取れません</value>
+  </data>
+  <data name="SlackNotInBuild" xml:space="preserve">
+    <value>このビルドには Slack の Client ID が設定されていません。</value>
+  </data>
+  <data name="SlackAuthFailed" xml:space="preserve">
+    <value>Slack の認証に失敗しました：{0}</value>
+  </data>
+  <data name="SlackNoUserToken" xml:space="preserve">
+    <value>Slack からユーザートークンを受け取れませんでした。</value>
+  </data>
+  <data name="SlackAuthTimedOut" xml:space="preserve">
+    <value>Slack の認証がキャンセルされたか、時間切れになりました。</value>
+  </data>
+  <data name="SlackNoChannel" xml:space="preserve">
+    <value>アップロード先のチャンネルがありません。</value>
+  </data>
+  <data name="SlackNothingToUpload" xml:space="preserve">
+    <value>アップロードするものがありません。</value>
+  </data>
+  <data name="SlackNoUploadRight" xml:space="preserve">
+    <value>この接続には Slack へのファイルのアップロードが許可されていません。設定で Slack を接続し直してください。今のトークンは、アプリがこの権限を求める前に発行されたもので、後から権限を増やせません。</value>
+  </data>
+  <data name="SlackNoUploadUrl" xml:space="preserve">
+    <value>Slack からアップロード先の URL が返されませんでした。</value>
+  </data>
+  <data name="SlackUploadRejected" xml:space="preserve">
+    <value>アップロードが拒否されました：HTTP {0}</value>
+  </data>
+  <data name="VoiceServiceAnswered" xml:space="preserve">
+    <value>{0} の応答 {1}：{2}</value>
+  </data>
+  <data name="VoiceNoKey" xml:space="preserve">
+    <value>{0} の API キーが設定されていません。</value>
+  </data>
+  <data name="VoiceNotChosen" xml:space="preserve">
+    <value>この音声には {0} の音声またはモデルが選ばれていません。設定で選んでください。</value>
+  </data>
+  <data name="VoiceNoAudio" xml:space="preserve">
+    <value>{0} から音声が返されませんでした。</value>
+  </data>
+  <data name="VoiceServerNoAudio" xml:space="preserve">
+    <value>音声サーバーから音声が返されませんでした。</value>
+  </data>
+  <data name="VoiceNoEngine" xml:space="preserve">
+    <value>{0} の音声エンジンがありません。</value>
+  </data>
+  <data name="TranscriptionNotChosen" xml:space="preserve">
+    <value>文字起こしモデルが選ばれていません。設定 → {0} で選んでください。</value>
+  </data>
+  <data name="ImportLostTable" xml:space="preserve">
+    <value>{0}：このインポート前は{1:N0}行ありましたが、現在は0行です。</value>
+  </data>
+  <data name="LinkedErrJson" xml:space="preserve">
+    <value>JSONとして読み取れません：{0}</value>
+  </data>
+  <data name="LinkedErrEmpty" xml:space="preserve">
+    <value>空です</value>
+  </data>
+  <data name="LinkedErrNoFormat" xml:space="preserve">
+    <value>「format」がありません：リンクされたキャラクターではありません</value>
+  </data>
+  <data name="LinkedErrFormat" xml:space="preserve">
+    <value>formatが「{0}」で、「{1}」ではありません</value>
+  </data>
+  <data name="LinkedErrVersion" xml:space="preserve">
+    <value>有効な「version」がありません</value>
+  </data>
+  <data name="LinkedErrNewer" xml:space="preserve">
+    <value>バージョン{0}はより新しいEVE Console用です。このEVE Consoleが読めるのはバージョン{1}です</value>
+  </data>
+  <data name="LinkedErrMissing" xml:space="preserve">
+    <value>「{0}」がありません</value>
+  </data>
+  <data name="LinkedErrMissingList" xml:space="preserve">
+    <value>「{0}」のリストがありません</value>
+  </data>
+  <data name="LinkedErrTooLong" xml:space="preserve">
+    <value>「{0}」が{1}文字を超えています</value>
+  </data>
+  <data name="LinkedErrAccountNoId" xml:space="preserve">
+    <value>「id」のないアカウントがあります</value>
+  </data>
+  <data name="LinkedErrAccountTwice" xml:space="preserve">
+    <value>アカウント{0}が2回あります</value>
+  </data>
+  <data name="LinkedErrCharacterNoId" xml:space="preserve">
+    <value>アカウント{0}に「id」のないキャラクターがいます</value>
+  </data>
+  <data name="LinkedErrCharacterTwice" xml:space="preserve">
+    <value>キャラクター{0}がアカウント{1}に2回あります</value>
+  </data>
+  <data name="LinkedErrCharacterTwoAccounts" xml:space="preserve">
+    <value>キャラクター{0}がアカウント{1}とアカウント{2}の両方にあります</value>
+  </data>
+  <data name="LinkedErrNegativeCorporation" xml:space="preserve">
+    <value>キャラクター{0}の「corporationId」が負の値です</value>
+  </data>
+  <data name="LinkedErrTwoMains" xml:space="preserve">
+    <value>アカウント{0}にメインが2人います：{1}と{2}</value>
   </data>
 </root>

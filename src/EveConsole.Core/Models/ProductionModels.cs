@@ -193,7 +193,9 @@ public class PlanJobMaterial
     public bool    IsBought       { get; set; }
     public decimal UnitPrice      { get; set; }
     public decimal TotalCost      => IsBought ? TotalQty * UnitPrice : 0;
-    public string  Source         => IsBought ? IndustryText.SourceBuy : IndustryText.SourceBuild;
+    /// <summary>Where the price came from, for a bought material.</summary>
+    public PriceFrom PriceFrom    { get; set; }
+    public string  Source         => IsBought ? PlanPriceText.Bought(PriceFrom) : IndustryText.SourceBuild;
     // Full formula string for UI debugging, e.g. "ceil(2,631 × 0.8536) = 2,247"
     public string  FormulaDisplay { get; set; } = "";
 
@@ -248,6 +250,13 @@ public class PlanRawMaterial : System.ComponentModel.INotifyPropertyChanged
     public long    Quantity  { get; set; }
     public decimal UnitPrice { get; set; }
     public decimal TotalCost { get; set; }
+    public PriceFrom PriceFrom { get; set; }
+    public string  PriceFromText => PlanPriceText.Of(PriceFrom);
+    public bool    IsTypedPrice  => PriceFrom == PriceFrom.Typed;
+
+    /// <summary>The price being typed in for it, starting at the one it has.</summary>
+    public decimal? PaidEntry { get => _paidEntry ?? UnitPrice; set => _paidEntry = value; }
+    private decimal? _paidEntry;
 
     /// <summary>Packed volume of the whole quantity, m ³: what this line ships as.</summary>
     public double  Volume    { get; set; }
@@ -333,7 +342,9 @@ public class PlanFinalProduct
     public decimal UnitCost          { get; set; }
     public decimal MarketUnitPrice   { get; set; }
     public decimal MarketTotalValue  { get; set; }
-    public decimal Profit            => MarketTotalValue - TotalCost;
+    /// <summary>See <see cref="ProductionPlan.SellingPct"/>.</summary>
+    public decimal SellingPct        { get; set; }
+    public decimal Profit            => MarketTotalValue * (1 - SellingPct / 100m) - TotalCost;
     public decimal ProfitMargin      => MarketTotalValue > 0 ? Profit / MarketTotalValue * 100m : 0m;
 }
 
@@ -393,12 +404,31 @@ public class ProductionPlan
     /// last: how soon the plan could finish with a slot for every job.</summary>
     public double  LongestChainSeconds  { get; set; }
 
+    /// <summary>Percent of the market value that selling takes, off the profit alone: ⚠️ never in a cost, as how a thing will
+    /// be sold isn't known when it is built, and a contract or a trade takes little or nothing. 0 until asked for.</summary>
+    public decimal SellingPct { get; private set; }
+
+    public void TakeOffSelling(decimal pct)
+    {
+        SellingPct = pct;
+        foreach (var f in FinalProducts) f.SellingPct = pct;
+    }
+
     public decimal TotalMarketValue => FinalProducts.Sum(f => f.MarketTotalValue);
 
     /// <summary>⚠️ Against the plan's net cost, not the products' own costs added up: a component
     /// two products share is in each one's cost in full, so their sum counts it twice.</summary>
-    public decimal TotalProfit      => TotalMarketValue - NetCost;
+    public decimal TotalProfit      => TotalMarketValue * (1 - SellingPct / 100m) - NetCost;
     public decimal TotalMargin      => TotalMarketValue > 0 ? TotalProfit / TotalMarketValue * 100m : 0m;
+
+    /// <summary>What buying only what is missing would cost. Stock that isn't known counts as missing; see <see cref="CashIsUpperBound"/>.</summary>
+    public decimal CashNeeded => RawMaterials.Sum(r => (r.AvailabilityKnown ? r.Missing : r.Quantity) * r.UnitPrice);
+
+    /// <summary>Some material's stock isn't known, so it was counted as missing whole.</summary>
+    public bool CashIsUpperBound => RawMaterials.Any(r => !r.AvailabilityKnown);
+
+    /// <summary>The prices it was worked out at, by item; only for a plan calculated with its own choices.</summary>
+    public Dictionary<int, PlanPrice> Prices { get; set; } = [];
 
     public decimal TotalRawMaterialCost { get; set; }
 
@@ -408,6 +438,22 @@ public class ProductionPlan
     public decimal TotalJobCost         { get; set; }
     public decimal TotalLeftoverValue   { get; set; }
     public decimal NetCost              { get; set; }
+}
+
+/// <summary>Where a price came from, as the calculator says it.</summary>
+public static class PlanPriceText
+{
+    public static string Of(PriceFrom from) => from switch
+    {
+        PriceFrom.OwnPurchases => IndustryText.PriceFromOwn,
+        PriceFrom.Typed        => IndustryText.PriceFromTyped,
+        PriceFrom.Locked       => IndustryText.PriceFromLocked,
+        _                      => IndustryText.PriceFromMarket,
+    };
+
+    /// <summary>"Buy", marked where the price is the plan's own and not today's.</summary>
+    public static string Bought(PriceFrom from) =>
+        from is PriceFrom.Typed or PriceFrom.Locked ? $"{IndustryText.SourceBuy} · {Of(from)}" : IndustryText.SourceBuy;
 }
 
 /// <summary>A job time as the calculator shows it: "2d 4h", "5h 30m", "45m".</summary>

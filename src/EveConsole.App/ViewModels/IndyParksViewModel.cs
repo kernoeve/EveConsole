@@ -121,6 +121,16 @@ public sealed record FacilityResultVm(SdeStationResult Pick)
     public string DisplayName => SdeNames.Location(Pick.StationId, Pick.Name);
 }
 
+// ── What a structure is missing ───────────────────────────────────────────────
+
+/// <summary>One line of a structure's gaps: what is missing and what that does to the numbers.</summary>
+public sealed record StructureGapVm(ParkGap Gap, string Text)
+{
+    public bool   MustFix => Gap.MustFix;
+    public string Mark    => MustFix ? "⚠" : "•";
+    public string Tip     => MustFix ? IndustryText.TipGapMustFix : IndustryText.TipGapWorthChecking;
+}
+
 // ── Structure VM ──────────────────────────────────────────────────────────────
 
 public class StructureVm : ReactiveObject
@@ -453,6 +463,48 @@ public class StructureVm : ReactiveObject
         set => this.RaiseAndSetIfChanged(ref _isDefaultFacility, value);
     }
 
+    // ── What is missing ──────────────────────────────────────────────────────
+
+    private IReadOnlyList<StructureGapVm> _gaps = [];
+    /// <summary>What isn't filled in, kept up as the fields change.</summary>
+    public IReadOnlyList<StructureGapVm> Gaps { get => _gaps; private set => this.RaiseAndSetIfChanged(ref _gaps, value); }
+
+    public bool HasMustFixGap => Gaps.Any(g => g.MustFix);
+
+    private static readonly HashSet<string> GapFields =
+        [nameof(DisplayName), nameof(StructureTypeKey), nameof(SystemId), nameof(SystemName), nameof(FacilityTax), nameof(RealStructureId)];
+
+    private void FollowGaps()
+    {
+        PropertyChanged += (_, e) => { if (GapFields.Contains(e.PropertyName ?? "")) RefreshGaps(); };
+        Services.CollectionChanged += (_, _) => RefreshGaps();
+        RigSlots.CollectionChanged += (_, e) =>
+        {
+            foreach (var slot in e.NewItems?.OfType<RigSlotVm>() ?? [])
+                slot.PropertyChanged += (_, c) => { if (c.PropertyName == nameof(RigSlotVm.HasRig)) RefreshGaps(); };
+            RefreshGaps();
+        };
+        RefreshGaps();
+    }
+
+    private void RefreshGaps()
+    {
+        var empty = RigSlots.Count(r => !r.HasRig);
+        var hulls = StructureTypeOptions.Where(o => o.Value != IndyParkStore.NpcStationKey).SelectMany(o => new[] { o.Value, o.Label });
+        var found = ParkGaps.Of(new StructureFacts(StructureTypeKey, IndyParkStore.HasSystem(RealStructureId, SystemId, SystemName),
+                                                   Services.Count, empty, RealStructureId, DisplayName, FacilityTax), hulls);
+        var now = found.Select(g => new StructureGapVm(g, g.Kind switch
+        {
+            ParkGapKind.NoSystem   => IndustryText.GapNoSystem,
+            ParkGapKind.NoServices => IndustryText.GapNoServices,
+            ParkGapKind.StillNpc   => IndustryText.GapStillNpc,
+            ParkGapKind.EmptyRigs  => string.Format(IndustryText.GapEmptyRigs, empty, RigSlots.Count),
+            ParkGapKind.NotLinked  => IndustryText.GapNotLinked,
+            _                      => IndustryText.GapNoTax,
+        })).ToList();
+        if (!now.SequenceEqual(Gaps)) Gaps = now;
+    }
+
     public StructureVm(int id, int parkId, string displayName, string structureTypeKey,
                        string systemName, string securityClass, decimal facilityTax = 1m,
                        long? realStructureId = null, string realStructureName = "")
@@ -466,6 +518,7 @@ public class StructureVm : ReactiveObject
         _facilityTax       = facilityTax;
         _realStructureId   = realStructureId;
         _realStructureName = realStructureName;
+        FollowGaps();
     }
 }
 
@@ -557,6 +610,14 @@ public class IndyParkListItem : ReactiveObject
     {
         get => _isDefault;
         set => this.RaiseAndSetIfChanged(ref _isDefault, value);
+    }
+
+    private bool _hasGap;
+    /// <summary>A structure of the park has a gap that makes costs or jobs wrong.</summary>
+    public bool HasGap
+    {
+        get => _hasGap;
+        set => this.RaiseAndSetIfChanged(ref _hasGap, value);
     }
 
     public IndyParkListItem(int id, string name, bool isDefault = false)
@@ -795,11 +856,12 @@ public class IndyParksViewModel : ReactiveObject
         // First: a park on screen offers them.
         await LoadFittingOptionsAsync();
         var parks = await _store.ListAsync();
+        var gaps  = await _store.IncompleteAsync();
         await OnUi.InvokeAsync(() =>
         {
             Parks.Clear();
             foreach (var p in parks)
-                Parks.Add(new IndyParkListItem(p.Id, p.Name, p.IsDefault));
+                Parks.Add(new IndyParkListItem(p.Id, p.Name, p.IsDefault) { HasGap = gaps.Contains(p.Id) });
             if (Parks.Count > 0)
                 SelectedPark = Parks[0];
         });
@@ -959,7 +1021,16 @@ public class IndyParksViewModel : ReactiveObject
             RebuildItemExceptions(detail.Exceptions);
 
             _suppressSave = false;
+            MarkPark(id);
         });
+    }
+
+    /// <summary>Puts the mark on the park whose structures are on screen, or takes it off.</summary>
+    private void MarkPark(int parkId)
+    {
+        // While a park loads, the structures on screen are the last one's or only some of its own.
+        if (_suppressSave || Structures.Any(s => s.ParkId != parkId)) return;
+        if (Parks.FirstOrDefault(p => p.Id == parkId) is { } park) park.HasGap = Structures.Any(s => s.HasMustFixGap);
     }
 
     private StructureVm BuildStructureVm(IndyStructure s)
@@ -1059,6 +1130,8 @@ public class IndyParksViewModel : ReactiveObject
 
     private void WireStructureVm(StructureVm vm)
     {
+        vm.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(StructureVm.Gaps)) MarkPark(vm.ParkId); };
+
         // Reload rig list when structure type changes
         var previousType = vm.StructureTypeKey;
         vm.WhenAnyValue(x => x.StructureTypeKey).Skip(1).SubscribeAsyncSafe(async key =>
@@ -1368,8 +1441,10 @@ public class IndyParksViewModel : ReactiveObject
             var rigs = GetRigsForType(s.StructureTypeKey);
             for (int slot = 0; slot < IndyParkStore.RigSlots; slot++)
                 vm.RigSlots.Add(new RigSlotVm(slot, rigs, null));
+            vm.AvailableServices = GetServicesForType(s.StructureTypeKey);
             WireStructureVm(vm);
             Structures.Add(vm);
+            MarkPark(parkId);
             // The first facility in a park becomes its catch-all.
             if (Structures.Count == 1) vm.IsDefaultFacility = true;
             RefreshAssignmentOptions();
@@ -1390,6 +1465,7 @@ public class IndyParksViewModel : ReactiveObject
         await OnUi.InvokeAsync(() =>
         {
             Structures.Remove(vm);
+            MarkPark(vm.ParkId);
             foreach (var a in Assignments)
                 if (a.Selected?.Id == vm.Id) a.Selected = null;
             foreach (var e in ItemExceptions)

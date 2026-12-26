@@ -28,23 +28,8 @@ public sealed record Substitute(
 /// that would fix that are their own work. This only stops the tool from buying a second copy of
 /// something already owned.</para>
 /// </summary>
-public class MaterialSubstitutionService(IDbContextFactory<AppDbContext> dbFactory)
+public class MaterialSubstitutionService(IDbContextFactory<AppDbContext> dbFactory, ReprocessingYields yields)
 {
-    /// <summary>
-    /// Ore and ice into minerals and isotopes. The figure the reprocessing valuation already
-    /// uses, and sourced the same way: a Tatara with a T2 rig in nullsec, Reprocessing,
-    /// Reprocessing Efficiency and the ore specialisation at V, and an RX-804 implant.
-    /// </summary>
-    public const double RefiningYield = 0.9063;
-
-    /// <summary>
-    /// Compressed gas back into gas. Held apart from refining because it is a different
-    /// operation on a different thing, and rated conservatively at the player's estimate rather
-    /// than assumed lossless — under-counting delays a purchase, over-counting cancels one that
-    /// was needed.
-    /// </summary>
-    public const double DecompressionYield = 0.95;
-
     private const int AsteroidCategory  = 25;   // ore, ice, moon ore
 
     // ⚠️ Groups, not the category. Gas is filed under Celestial, and so is everything else that
@@ -63,12 +48,17 @@ public class MaterialSubstitutionService(IDbContextFactory<AppDbContext> dbFacto
     /// </summary>
     public async Task<Dictionary<int, List<Substitute>>> LoadAsync(CancellationToken ct = default)
     {
+        var rates = await yields.LoadAsync(ct);
         await using var db = await dbFactory.CreateDbContextAsync(ct);
 
         var sources = await db.SdeTypes.AsNoTracking()
             .Where(t => t.GroupId == HarvestableCloudGroup || t.GroupId == CompressedGasGroup
                      || db.SdeGroups.Any(g => g.GroupId == t.GroupId && g.CategoryId == AsteroidCategory))
-            .Select(t => new { t.TypeId, t.Name, t.PortionSize })
+            .Select(t => new
+            {
+                t.TypeId, t.Name, t.PortionSize, t.GroupId,
+                CategoryId = db.SdeGroups.Where(g => g.GroupId == t.GroupId).Select(g => g.CategoryId).FirstOrDefault(),
+            })
             .ToListAsync(ct);
         if (sources.Count == 0) return [];
 
@@ -79,14 +69,6 @@ public class MaterialSubstitutionService(IDbContextFactory<AppDbContext> dbFacto
             .Select(m => new { m.TypeId, m.MaterialTypeId, m.Quantity })
             .ToListAsync(ct);
 
-        // Compressed gas lists its own uncompressed form as the output. That edge is a
-        // decompression rather than a refine, and carries the gentler loss.
-        var twins = (await db.HoboCompressibleTypes.AsNoTracking()
-                .Select(c => new { c.CompressedTypeId, c.SourceTypeId })
-                .ToListAsync(ct))
-            .Select(c => (c.CompressedTypeId, c.SourceTypeId))
-            .ToHashSet();
-
         var byType = sources.ToDictionary(s => s.TypeId);
         var result = new Dictionary<int, List<Substitute>>();
 
@@ -95,13 +77,10 @@ public class MaterialSubstitutionService(IDbContextFactory<AppDbContext> dbFacto
             if (!byType.TryGetValue(o.TypeId, out var src)) continue;
             if (o.Quantity <= 0) continue;
 
-            var yield = twins.Contains((o.TypeId, o.MaterialTypeId))
-                ? DecompressionYield
-                : RefiningYield;
-
             result.TryAdd(o.MaterialTypeId, []);
             result[o.MaterialTypeId].Add(new Substitute(
-                o.TypeId, src.Name, Math.Max(1, src.PortionSize), o.Quantity, yield));
+                o.TypeId, src.Name, Math.Max(1, src.PortionSize), o.Quantity,
+                rates.For(o.TypeId, src.GroupId, src.CategoryId)));
         }
 
         return result;

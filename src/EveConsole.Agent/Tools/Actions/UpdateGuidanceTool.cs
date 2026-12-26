@@ -1,4 +1,5 @@
 using System.Text.Json;
+using EveConsole.Localization;
 
 namespace EveConsole.Agent.Tools.Actions;
 
@@ -37,7 +38,8 @@ public sealed class UpdateGuidanceTool : IAgentTool
         "TELLS you something like that — \"from now on\", \"remember that\", \"when I say\" — and " +
         "then confirm in a few words. Do NOT use it for things you looked up, for one-off requests, " +
         "or for anything the capsuleer did not ask you to keep. Each instruction is one line. To " +
-        "change one, remove it and add the new wording. The full list comes back after every change.";
+        "change one, remove it and add the new wording. The app shows the capsuleer the change and asks them " +
+        "to agree before it is kept. The full list comes back after every change.";
 
     public object InputSchema => new
     {
@@ -61,12 +63,34 @@ public sealed class UpdateGuidanceTool : IAgentTool
 
     public UpdateGuidanceTool(AgentService service) => _service = service;
 
-    public Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)
+    public async Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)
     {
-        var (text, reply, changed) = Apply(_service.Settings.UserGuidance, Text(input, "add"), Text(input, "remove"));
-        if (changed) _service.UpdateGuidance(text);
-        return Task.FromResult(reply);
+        var before = _service.Settings.UserGuidance;
+        var (text, reply, changed) = Apply(before, Text(input, "add"), Text(input, "remove"));
+        if (!changed) return reply;
+
+        // ⚠️ Asked for, always: these override the rest of the prompt in every conversation from now on, so a line that
+        // came from somebody's mail would be the worst thing this could keep.
+        if (await _service.Confirmation.RefusalAsync(Request(before, text), ct) is { } refused) return refused;
+        if (_service.Settings.UserGuidance != before) return "Not saved: the standing instructions were changed elsewhere meanwhile. Try again.";
+
+        _service.UpdateGuidance(text);
+        return reply;
     }
+
+    private AgentRequest Request(string? before, string after)
+    {
+        var (was, now) = (Lines(before), Lines(after));
+        AgentRequest.Fact[] facts =
+        [
+            new(AgentText.ConfirmGuidanceAdds,    string.Join("\n", now.Except(was))),
+            new(AgentText.ConfirmGuidanceRemoves, string.Join("\n", was.Except(now))),
+        ];
+        return new(string.Format(AgentText.ConfirmGuidance, _service.Confirmation.AgentName), [.. facts.Where(f => f.Value.Length > 0)], AgentText.ConfirmGuidanceNote);
+    }
+
+    private static List<string> Lines(string? text) =>
+        [.. (text ?? "").Split('\n').Select(l => l.Trim()).Where(l => l.Length > 0)];
 
     /// <summary>
     /// The edit itself, with nothing persisted: what the instructions become, what to tell the
@@ -82,11 +106,7 @@ public sealed class UpdateGuidanceTool : IAgentTool
             return (current ?? "", "Nothing to do — give add, remove, or both.", false);
 
         // Lines, kept in order, blank ones dropped.
-        var lines = (current ?? "")
-            .Split('\n')
-            .Select(l => l.Trim())
-            .Where(l => l.Length > 0)
-            .ToList();
+        var lines = Lines(current);
 
         var removed = 0;
         if (remove.Length > 0)

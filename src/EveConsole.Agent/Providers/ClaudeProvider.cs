@@ -3,6 +3,7 @@ using System.Text;
 using System.Text.Json;
 using EveConsole.Agent;
 using EveConsole.Agent.Tools;
+using EveConsole.Localization;
 
 namespace EveConsole.Agent.Providers;
 
@@ -122,7 +123,7 @@ public sealed class ClaudeProvider : IAgentProvider
         for (var i = 0; i < history.Count; i++)
         {
             var m    = history[i];
-            var role = m.Role == MessageRole.User ? "user" : "assistant";
+            var role = m.RoleForModel == MessageRole.User ? "user" : "assistant";
 
             // ⚠️ Each of the capsuleer's messages carries when it was sent. Without it the model
             // has no way to tell a question asked five minutes ago from one asked five weeks ago
@@ -203,7 +204,7 @@ public sealed class ClaudeProvider : IAgentProvider
             // request it refused. EnsureSuccessStatusCode kept the status and threw the words away.
             var body = await response.Content.ReadAsStringAsync(ct).ConfigureAwait(false);
             throw new HttpRequestException(
-                $"Claude returned {(int)response.StatusCode}: {(body.Length > 400 ? body[..400] + "…" : body)}",
+                string.Format(AgentText.ServiceAnswered, "Claude", (int)response.StatusCode, body.Length > 400 ? body[..400] + "…" : body),
                 null, response.StatusCode);
         }
 
@@ -315,7 +316,7 @@ public sealed class ClaudeProvider : IAgentProvider
                     var err     = root.TryGetProperty("error", out var e) ? e : root;
                     var kind    = err.TryGetProperty("type",    out var k) ? k.GetString() ?? "" : "";
                     var message = err.TryGetProperty("message", out var m) ? m.GetString() ?? "" : "";
-                    throw new HttpRequestException($"Claude stream error: {kind} — {message}", null,
+                    throw new HttpRequestException(string.Format(AgentText.ServiceAnswered, "Claude", kind, message), null,
                         kind == "overloaded_error" ? (System.Net.HttpStatusCode)529
                         : kind == "rate_limit_error" ? System.Net.HttpStatusCode.TooManyRequests
                         : kind is "invalid_request_error" ? System.Net.HttpStatusCode.BadRequest

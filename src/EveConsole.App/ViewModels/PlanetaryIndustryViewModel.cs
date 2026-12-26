@@ -30,8 +30,10 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     public bool AutoRefreshEnabled { get; set; }
 
     public const int TabColonies   = 0;
-    public const int TabColony     = 1;
-    public const int TabCharacters = 2;
+    public const int TabVisits     = 1;
+    public const int TabColony     = 2;
+    public const int TabFinder     = 3;
+    public const int TabCharacters = 4;
 
     private readonly PiService      _pi;
     private readonly AppErrorLogger _errorLogger;
@@ -50,6 +52,12 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
 
     public BulkObservableCollection<PiColonyRowVm>    Colonies   { get; } = [];
     public BulkObservableCollection<PiCharacterRowVm> Characters { get; } = [];
+
+    /// <summary>The Visits tab.</summary>
+    public PiVisitsViewModel Visits { get; }
+
+    /// <summary>The Find planets tab.</summary>
+    public PiFinderViewModel Finder { get; }
 
     private PiColonyRowVm? _selected;
     public PiColonyRowVm? Selected
@@ -72,7 +80,11 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     public int SelectedTabIndex
     {
         get => _selectedTabIndex;
-        set => this.RaiseAndSetIfChanged(ref _selectedTabIndex, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _selectedTabIndex, value);
+            if (value == TabFinder) _ = Finder.ShownAsync();
+        }
     }
 
     private string _summary = "";
@@ -96,9 +108,11 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     /// interval. Wired by the main window; <see cref="EsiPolled"/> is called when it has.</summary>
     public Action? AskEsi { get; set; }
 
-    public PlanetaryIndustryViewModel(PiService pi, AppErrorLogger errorLogger)
+    public PlanetaryIndustryViewModel(PiService pi, PiVisitService visits, PiPlanetFinderService finder, GameData game, AppErrorLogger errorLogger)
     {
         _pi          = pi;
+        Visits       = new PiVisitsViewModel(visits, errorLogger);
+        Finder       = new PiFinderViewModel(finder, game, errorLogger);
         _errorLogger = errorLogger;
 
         RefreshCommand      = ReactiveCommand.CreateFromTask(RefreshNowAsync);
@@ -130,8 +144,14 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     /// <summary>Opens the selected colony's detail — a double-click on its row, or the button.</summary>
     public void OpenSelected()
     {
-        if (_selected is null) return;
-        Detail = BuildDetail(_selected);
+        if (_selected is { } row) Open(row);
+    }
+
+    // ⚠️ The row asked for, not whatever is selected once it has been: the list, not on screen, can
+    // put its own last selection back, and the colony opened was then the one before.
+    private void Open(PiColonyRowVm row)
+    {
+        Detail = BuildDetail(row);
         SelectedTabIndex = TabColony;
     }
 
@@ -148,7 +168,7 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
             return;
         }
         var row = Colonies.FirstOrDefault(r => r.CharacterId == ch && r.PlanetId == planet);
-        if (row is not null) { Selected = row; OpenSelected(); }
+        if (row is not null) { Selected = row; Open(row); }
         else _pending = (ch, planet);
         _ = RefreshAsync();
     }
@@ -222,8 +242,9 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
 
             PiColonyRowVm? Find(long ch, int planet) => rows.FirstOrDefault(r => r.CharacterId == ch && r.PlanetId == planet);
 
-            Selected = keep is { } k ? Find(k.CharacterId, k.PlanetId) : null;
-            if (pending is not null && _selected is not null) OpenSelected();
+            var kept = keep is { } k ? Find(k.CharacterId, k.PlanetId) : null;
+            Selected = kept;
+            if (pending is not null && kept is not null) Open(kept);
             // The colony on the Colony tab, rebuilt from this reading so its figures move too —
             // or gone, when the colony has gone (given up, or its character's PI box cleared).
             else if (_detail is { } shown)
@@ -241,6 +262,9 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
                    : read is { } lastRead    ? string.Format(PiText.UpdatedReadFromEsi, updated,
                                                              lastRead.ToLocalTime().ToString(CommonText.DateMonthDayTime))
                    :                           string.Format(PiText.Updated, updated);
+
+            Finder.Update(colonies);
+            await Visits.UpdateAsync(colonies, names, now);
 
             foreach (var r in rows) _ = r.LoadPortraitAsync();
             foreach (var c in Characters) _ = c.LoadPortraitAsync();
@@ -654,6 +678,16 @@ public sealed class PiColonyDetailVm
     public IBrush AgeColor    { get; }
     public string CommandCenterText { get; }
 
+    /// <summary>CPU and powergrid used and spare, and which runs out first; empty before the SDE
+    /// has the figures.</summary>
+    public string CpuText   { get; } = "";
+    public string PowerText { get; } = "";
+    public string FirstText { get; } = "";
+    public bool   HasCapacity => CpuText.Length > 0;
+
+    /// <summary>How full storage gets from now on.</summary>
+    public PiStorageAheadVm StorageAhead { get; }
+
     /// <summary>The planet's own type, for its picture beside the name.</summary>
     public int    PlanetTypeId { get; }
 
@@ -700,6 +734,14 @@ public sealed class PiColonyDetailVm
 
         var (cpu, power) = PiCommandCenter.At(f.Layout.UpgradeLevel);
         CommandCenterText = string.Format(PiText.DetailCommandCenter, f.Layout.UpgradeLevel, c.MaxUpgradeLevel, cpu, power);
+        if (c.Capacity is { } cap)
+        {
+            CpuText   = string.Format(PiText.CapacityCpu,   cap.CpuUsed,   cap.Cpu,   cap.CpuSpare,   (cap.CpuShare * 100).ToString("0"));
+            PowerText = string.Format(PiText.CapacityPower, cap.PowerUsed, cap.Power, cap.PowerSpare, (cap.PowerShare * 100).ToString("0"));
+            FirstText = (cap.CpuFirst ? PiText.CapacityCpuFirst : PiText.CapacityPowerFirst)
+                      + (cap.IsEstimate ? " " + PiText.CapacityEstimate : "");
+        }
+        StorageAhead = new PiStorageAheadVm(c, now, Name);
 
         Period = c.Period is { } period && f.Kind != PiColonyKind.Empty ? new PiPeriodVm(period, sd, Name) : null;
 

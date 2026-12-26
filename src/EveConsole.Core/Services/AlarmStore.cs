@@ -9,7 +9,7 @@ namespace EveConsole.Services;
 public sealed record AlarmList(List<Alarm> Alarms, List<AlarmEvent> Events, List<AlarmAlert> Alerts);
 
 /// <summary>The alarms the Alarms tool makes and changes. What a change means to the checks running is <see cref="AlarmService"/>'s to be told.</summary>
-public sealed class AlarmStore(IDbContextFactory<AppDbContext> dbFactory)
+public sealed class AlarmStore(IDbContextFactory<AppDbContext> dbFactory, AlarmPoster poster)
 {
     public async Task<AlarmList> LoadAsync(CancellationToken ct = default)
     {
@@ -76,6 +76,7 @@ public sealed class AlarmStore(IDbContextFactory<AppDbContext> dbFactory)
         alarm.PollSeconds     = Math.Max(MinPollSeconds, edited.PollSeconds);
         alarm.CooldownSeconds = Math.Max(0, edited.CooldownSeconds);
         alarm.LastError       = null;
+        alarm.SendError       = null;
 
         // Changing what an alarm watches for makes its old seen-keys meaningless, so it
         // re-primes against the new condition instead of firing on the whole backlog.
@@ -108,6 +109,7 @@ public sealed class AlarmStore(IDbContextFactory<AppDbContext> dbFactory)
         var here = (await db.Alarms.AsNoTracking().ToListAsync(ct).ConfigureAwait(false))
                    .Select(a => (a.Name, a.ConditionType, a.ConditionJson)).ToHashSet();
         var ids = new List<long>();
+        var destinations = await poster.DestinationsAsync(ct).ConfigureAwait(false);
         foreach (var e in entries)
         {
             var conditionJson = AlarmTaskTransfer.Text(e.Condition);
@@ -134,7 +136,9 @@ public sealed class AlarmStore(IDbContextFactory<AppDbContext> dbFactory)
             foreach (var a in e.Actions ?? [])
                 db.AlarmActions.Add(new AlarmAction
                 {
-                    AlarmId = alarm.Id, Kind = a.Kind, ConfigJson = AlarmTaskTransfer.Text(a.Config), Ordinal = ordinal++,
+                    AlarmId = alarm.Id, Kind = a.Kind, Ordinal = ordinal++,
+                    ConfigJson = a.Kind == AlarmActionKind.Send
+                        ? AlarmPoster.ForImport(AlarmTaskTransfer.Text(a.Config), destinations) : AlarmTaskTransfer.Text(a.Config),
                 });
             await db.SaveChangesAsync(ct).ConfigureAwait(false);
             ids.Add(alarm.Id);

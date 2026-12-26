@@ -2593,4 +2593,31 @@
   <data name="CsColStateEnds" xml:space="preserve">
     <value>상태 종료</value>
   </data>
+  <data name="ProjectStateActive" xml:space="preserve">
+    <value>진행 중</value>
+  </data>
+  <data name="ProjectStateClosed" xml:space="preserve">
+    <value>종료됨</value>
+  </data>
+  <data name="ProjectStateCompleted" xml:space="preserve">
+    <value>완료됨</value>
+  </data>
+  <data name="ProjectStateExpired" xml:space="preserve">
+    <value>만료됨</value>
+  </data>
+  <data name="ProjectStateDeleted" xml:space="preserve">
+    <value>삭제됨</value>
+  </data>
+  <data name="CareerExplorer" xml:space="preserve">
+    <value>탐험가</value>
+  </data>
+  <data name="CareerIndustrialist" xml:space="preserve">
+    <value>산업가</value>
+  </data>
+  <data name="CareerEnforcer" xml:space="preserve">
+    <value>집행자</value>
+  </data>
+  <data name="CareerSoldierOfFortune" xml:space="preserve">
+    <value>용병</value>
+  </data>
 </root>

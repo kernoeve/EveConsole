@@ -549,9 +549,9 @@ public class CharacterViewModel : ReactiveObject
             // registered under the corporation's own id by SetCorpTokens once the corp is known.
 
             var charInfo = await _esi.GetCharacterPublicAsync(characterId, CancellationToken.None)
-                           ?? throw new InvalidOperationException("Could not fetch character info from ESI.");
+                           ?? throw new InvalidOperationException(CharactersText.ErrCharacterInfo);
             var esiCorp  = await _esi.GetCorporationPublicAsync(charInfo.CorporationId, CancellationToken.None)
-                           ?? throw new InvalidOperationException("Could not fetch corporation info from ESI.");
+                           ?? throw new InvalidOperationException(CharactersText.ErrCorporationInfo);
 
             if (targetCorp is not null && charInfo.CorporationId != targetCorp.Id)
             {

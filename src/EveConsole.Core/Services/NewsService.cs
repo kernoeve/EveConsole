@@ -60,7 +60,7 @@ public class NewsService(AppErrorLogger errorLogger)
             _cache = doc.Descendants("item")
                 .Take(12)
                 .Select(item => new NewsItem(
-                    Title:           item.Element("title")?.Value       ?? "(no title)",
+                    Title:           item.Element("title")?.Value       ?? OverviewText.NewsNoTitle,
                     Link:            item.Element("link")?.Value        ?? "",
                     PubDate:         ParsePubDate(item.Element("pubDate")?.Value),
                     DescriptionHtml: item.Element("description")?.Value ?? ""))

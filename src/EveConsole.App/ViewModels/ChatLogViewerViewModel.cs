@@ -151,7 +151,7 @@ public class ChatLogViewerViewModel : ReactiveObject
         catch (Exception ex)
         {
             _errorLogger.Log(nameof(ChatLogViewerViewModel), "LoadChannels", ex);
-            ChannelStatus = AppErrorLogger.Line("Error loading channels", ex);
+            ChannelStatus = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
     }
 
@@ -216,7 +216,7 @@ public class ChatLogViewerViewModel : ReactiveObject
         catch (Exception ex)
         {
             _errorLogger.Log(nameof(ChatLogViewerViewModel), "LoadMessages", ex);
-            StatusText = AppErrorLogger.Line("Error loading messages", ex);
+            StatusText = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
     }
 }

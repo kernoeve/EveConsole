@@ -25,7 +25,7 @@ public static class IndustryOppsReport
     /// <summary>Every column, in the grid's order. The keys are what a section stores.</summary>
     public static IReadOnlyList<Column> Columns { get; } =
     [
-        new(Item,              IndustryText.ColItem,          r => r.TypeName,                null,                   false),
+        new(Item,              IndustryText.ColItem,          Named,                          null,                   false),
         new("build_cost",      IndustryText.ColBuildCost,     r => IskText.Exact(r.BuildCost),          r => r.BuildCost,       true),
         // "*": priced from 30-day history, there being no sell orders, as the grid marks it.
         new("sell_price",      IndustryText.ColSellPrice,     r => IskText.Exact(r.SellPrice) + (r.HasSellOrders ? "" : " *"), r => r.SellPrice, true),
@@ -84,6 +84,9 @@ public static class IndustryOppsReport
 
     private static string HeaderOf(Column c, IReadOnlyDictionary<string, string>? headerNames) =>
         headerNames?.GetValueOrDefault(c.Key) is { Length: > 0 } named ? named : c.Header;
+
+    /// <summary>A row that should be looked at before it is relied on carries the tool's mark.</summary>
+    private static string Named(IndustryRow r) => r.HasDoubts ? r.TypeName + " ⚠" : r.TypeName;
 
     /// <summary>Whether the rows lean on the note about the grid's "*": priced from 30-day history.</summary>
     public static bool NeedsHistoryNote(IReadOnlyList<IndustryRow> rows, IEnumerable<string> columnKeys) =>
@@ -215,6 +218,8 @@ public static class IndustryOppsReport
         // The grid's "*" — priced from 30-day history, there being no sell orders — said once.
         if (rows.Any(r => !r.HasSellOrders) && cols.Any(c => c.Key == "sell_price"))
             sb.AppendLine(IndustryText.OppsReportHistoryPriced);
+        if (rows.Any(r => r.HasDoubts))
+            sb.AppendLine(IndustryText.OppsReportDoubts);
 
         return sb.ToString().TrimEnd();
     }

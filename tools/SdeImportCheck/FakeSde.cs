@@ -618,6 +618,14 @@ static class FakeSde
               typeID: 3802
             """,
 
+        ["mapSecondarySuns.yaml"] = """
+            40000904:
+              effectBeaconTypeID: 587001
+              position: {x: 1.0, y: 2.0, z: 3.0}
+              solarSystemID: 31000901
+              typeID: 3802
+            """,
+
         ["mapStargates.yaml"] = """
             50000901:
               destination:

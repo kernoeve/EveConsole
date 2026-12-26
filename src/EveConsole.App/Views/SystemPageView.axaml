@@ -97,7 +97,8 @@
 
         <StackPanel Grid.Column="2" Spacing="6">
           <StackPanel Orientation="Horizontal" Spacing="10">
-            <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" />
+            <TextBlock Text="{Binding Name}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}"
+                       Background="Transparent" ContextRequested="OnNameContextRequested" />
             <!-- The rounded band decides high/low/null, so it is the headline; true security
                  sits beside it because ore, spawns and bounties all scale off the real value. -->
             <TextBlock Text="{Binding Security}" FontSize="14" FontWeight="SemiBold"
@@ -155,6 +156,14 @@
           </StackPanel>
 
           <StackPanel Orientation="Horizontal"
+                      IsVisible="{Binding WormholeClass, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Classes="hlabel" Text="{x:Static loc:MapText.SysWormholeLabel}" Margin="0 0 6 0" />
+            <TextBlock Classes="hvalue" Text="{Binding WormholeClass}" FontWeight="SemiBold" />
+            <TextBlock Classes="hlabel" Text="{x:Static loc:MapText.SysEffectLabel}" Margin="0 0 6 0" />
+            <TextBlock Classes="hvalue" Text="{Binding WormholeEffect}" ToolTip.Tip="{Binding WormholeEffectTip}" FontWeight="SemiBold" />
+          </StackPanel>
+
+          <StackPanel Orientation="Horizontal"
                       IsVisible="{Binding IncursionText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
             <TextBlock Classes="hlabel" Text="{x:Static loc:MapText.SysIncursionLabel}" Margin="0 0 6 0" />
             <TextBlock Classes="hvalue" Text="{Binding IncursionText}" Foreground="{Binding IncursionColor}" FontWeight="SemiBold" />
@@ -165,6 +174,11 @@
             <TextBlock Classes="hlabel" Text="{x:Static loc:MapText.SysCampaignLabel}" Margin="0 0 6 0" />
             <TextBlock Classes="hvalue" Text="{Binding Campaign}" Foreground="#DC2626" FontWeight="SemiBold"
                        TextWrapping="Wrap" MaxWidth="1000" />
+          </StackPanel>
+          <StackPanel Orientation="Horizontal"
+                      IsVisible="{Binding Skyhooks, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Classes="hlabel" Text="{x:Static loc:MapText.SysSkyhooksLabel}" Margin="0 0 6 0" VerticalAlignment="Top" />
+            <TextBlock Classes="hvalue" Text="{Binding Skyhooks}" />
           </StackPanel>
           <StackPanel Orientation="Horizontal"
                       IsVisible="{Binding Weather, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
@@ -1007,6 +1021,10 @@
             </ItemsControl>
           </StackPanel>
         </ScrollViewer>
+      </TabItem>
+
+      <TabItem Header="{x:Static loc:MapText.TabSignatures}">
+        <views:SystemSignaturesView DataContext="{Binding Signatures}" />
       </TabItem>
 
       <!-- What everybody signed in to the online services has said and shared. ⚠️ Last: the tabs before it are known by their place. -->

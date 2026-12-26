@@ -163,4 +163,70 @@
   <data name="MetaModelChange" xml:space="preserve">
     <value>cambio de modelo</value>
   </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>Hace falta tu visto bueno</value>
+  </data>
+  <data name="ConfirmAlarmSends" xml:space="preserve">
+    <value>{0} quiere crear una alarma que envía fuera de esta aplicación</value>
+  </data>
+  <data name="ConfirmAlarmInstructed" xml:space="preserve">
+    <value>{0} quiere crear una alarma con una instrucción que seguirá cada vez</value>
+  </data>
+  <data name="ConfirmGuidance" xml:space="preserve">
+    <value>{0} quiere cambiar sus instrucciones permanentes</value>
+  </data>
+  <data name="ConfirmAlarmName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="ConfirmAlarmWatches" xml:space="preserve">
+    <value>Vigila</value>
+  </data>
+  <data name="ConfirmAlarmSendsTo" xml:space="preserve">
+    <value>Envía a</value>
+  </data>
+  <data name="ConfirmAlarmText" xml:space="preserve">
+    <value>Con este texto</value>
+  </data>
+  <data name="ConfirmAlarmOwnText" xml:space="preserve">
+    <value>Lo que encuentre la alarma, con sus propias palabras</value>
+  </data>
+  <data name="ConfirmInstruction" xml:space="preserve">
+    <value>Instrucción</value>
+  </data>
+  <data name="ConfirmAlarmNote" xml:space="preserve">
+    <value>Funciona sin volver a preguntar hasta que la desactives en la herramienta Alarmas.</value>
+  </data>
+  <data name="ConfirmAlarmSendsNote" xml:space="preserve">
+    <value>Funciona sin volver a preguntar hasta que la desactives en la herramienta Alarmas. Lo que envía puede incluir texto escrito por otros jugadores.</value>
+  </data>
+  <data name="ConfirmGuidanceAdds" xml:space="preserve">
+    <value>Añade</value>
+  </data>
+  <data name="ConfirmGuidanceRemoves" xml:space="preserve">
+    <value>Quita</value>
+  </data>
+  <data name="ConfirmGuidanceNote" xml:space="preserve">
+    <value>Las sigue en todas las conversaciones. Puedes editarlas en Ajustes → Asistente de IA → Personalización.</value>
+  </data>
+  <data name="ConfirmAllow" xml:space="preserve">
+    <value>Permitir</value>
+  </data>
+  <data name="ConfirmDeny" xml:space="preserve">
+    <value>No permitir</value>
+  </data>
+  <data name="StatusWaitingForYou" xml:space="preserve">
+    <value>Esperando tu visto bueno…</value>
+  </data>
+  <data name="TurnFailed" xml:space="preserve">
+    <value>No se completó: {0}</value>
+  </data>
+  <data name="TurnEmpty" xml:space="preserve">
+    <value>Terminó sin dar una respuesta. Merece la pena preguntar de nuevo; los detalles están en Ajustes → Registro de errores.</value>
+  </data>
+  <data name="ModelNotSetUp" xml:space="preserve">
+    <value>{0} no está configurado: necesita su clave o la dirección de su servidor en Ajustes → {1}.</value>
+  </data>
+  <data name="ServiceAnswered" xml:space="preserve">
+    <value>{0} respondió {1}: {2}</value>
+  </data>
 </root>

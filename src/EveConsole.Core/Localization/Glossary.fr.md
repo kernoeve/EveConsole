@@ -135,6 +135,7 @@ this list is where they belong, so every screen picks them up.
 | net worth | valeur nette | The client's word (« Valeur nette totale »). |
 | loyalty points / LP store | points de loyauté (PL) / magasin PL | The client's words. |
 | skill / skill queue / skill points | compétence / file d'attente de compétences / points de compétence (PC) | The client's words. Training queue = file d'apprentissage, also the client's short name for the skill queue (the Worklist's task kind). A narrow column says « File compét. ». |
+| skill plan / clone (Alpha, Omega) | plan de compétences / clone (Alpha, Oméga) | The Skill Plans tool. |
 | implant | implant | The client's word. |
 | killmail | rapport de victime | The client's « Rapport de victimes » (Kill Report). |
 | kill / loss | destruction / perte | The client's words (« historique de destructions et de pertes »). |

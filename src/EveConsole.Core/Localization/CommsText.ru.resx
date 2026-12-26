@@ -1061,4 +1061,25 @@
   <data name="MailNoUnreadTip" xml:space="preserve">
     <value>Почта EVE: всё прочитано</value>
   </data>
+  <data name="UnreadCount" xml:space="preserve">
+    <value>Непрочитанных: {0:N0}</value>
+  </data>
+  <data name="MailBodyNotLoaded" xml:space="preserve">
+    <value>(не удалось загрузить текст письма)</value>
+  </data>
+  <data name="NotifNotFound" xml:space="preserve">
+    <value>Не удалось найти это уведомление</value>
+  </data>
+  <data name="NotifNotShown" xml:space="preserve">
+    <value>Не удалось показать это уведомление</value>
+  </data>
+  <data name="MailNeedsSubject" xml:space="preserve">
+    <value>Укажите тему.</value>
+  </data>
+  <data name="MailNeedsBody" xml:space="preserve">
+    <value>Введите текст письма.</value>
+  </data>
+  <data name="MailNeedsRecipient" xml:space="preserve">
+    <value>Укажите хотя бы одного получателя.</value>
+  </data>
 </root>

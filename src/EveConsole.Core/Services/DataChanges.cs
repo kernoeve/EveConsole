@@ -13,6 +13,10 @@ public enum DataArea
     IndyParks,
     /// <summary>An inventory level group added, deleted, renamed or given other items.</summary>
     InventoryLevels,
+    /// <summary>A Slack or Discord webhook or an ntfy topic added or removed.</summary>
+    AlarmDestinations,
+    /// <summary>A skill plan added, changed, renamed or deleted.</summary>
+    SkillPlans,
 }
 
 /// <summary>

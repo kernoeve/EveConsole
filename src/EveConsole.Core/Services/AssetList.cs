@@ -283,8 +283,12 @@ public sealed class AssetList
         return parts.Count == 0 ? "" : $"WHERE {string.Join(" AND ", parts)}";
     }
 
+    /// <summary>The columns only blueprints have. Sorted either way, the rows without one come last: the
+    /// engines disagree about where a NULL goes, and thousands of blanks first would hide what was sorted.</summary>
+    public static readonly IReadOnlySet<string> BlueprintColumns = new HashSet<string> { "ME", "TE", "Runs" };
+
     private static string Order(AssetQuery query) => query.SortColumn is not null
-        ? $"ORDER BY \"{query.SortColumn}\" {(query.Descending ? "DESC" : "ASC")}"
+        ? $"ORDER BY \"{query.SortColumn}\" {(query.Descending ? "DESC" : "ASC")}{(BlueprintColumns.Contains(query.SortColumn) ? " NULLS LAST" : "")}"
         : "ORDER BY \"Owner Name\", \"Type Name\"";
 
     private static void AddValues(DbCommand cmd, AssetQuery query)
@@ -382,6 +386,9 @@ public sealed class AssetList
                 j."ActivityId",
                 j."Runs",
                 CASE WHEN bl."Runs" IS NULL OR bl."Runs" < 0 THEN 0 ELSE 1 END AS BPIsCopy,
+                bl."MaterialEfficiency" AS BPMe,
+                bl."TimeEfficiency"     AS BPTe,
+                CASE WHEN bl."Runs" >= 0 THEN bl."Runs" END AS BPRuns,
                 CASE
                     WHEN j."ActivityId" IN (1, 9, 11) THEN
                         COALESCE((SELECT p2q."Quantity" FROM "SdeBlueprintProducts" p2q
@@ -426,6 +433,12 @@ public sealed class AssetList
                 COALESCE(g."Name",  '')                                 AS "Group",
                 COALESCE(cat."Name",'')                                 AS "Category",
                 a."Quantity"        AS "Quantity",
+                -- From the owner's blueprint list, which is polled apart from the assets: blank until it has the
+                -- item. An original's runs are NULL here, not ESI's -1, so "fewer than 10 runs" finds copies only;
+                -- the screen says Original where ME is known and the runs are not (AssetText.ShowNames).
+                abl."MaterialEfficiency" AS "ME",
+                abl."TimeEfficiency"     AS "TE",
+                CASE WHEN abl."Runs" >= 0 THEN abl."Runs" END AS "Runs",
                 a."OwnerType"       AS "Owner Type",
                 COALESCE(ch."Name", co."Name", CAST(a."OwnerId" AS TEXT))  AS "Owner Name",
                 a."LocationId"      AS "Location Id",
@@ -573,6 +586,7 @@ public sealed class AssetList
                        FROM "MarketDefaultSettings" WHERE "Id" = 1) mds ON 1=1
             LEFT JOIN "MarketItemPrices" p ON p."ConfigId" = mds."AssetValueConfigId" AND p."TypeId" = a."TypeId"
             LEFT JOIN "BuildCosts" bc ON bc."TypeId" = a."TypeId"
+            LEFT JOIN "EsiBlueprints" abl ON abl."OwnerId" = a."OwnerId" AND abl."OwnerType" = a."OwnerType" AND abl."ItemId" = a."ItemId"
             WHERE a."TypeId" != 60  -- Exclude Asset Safety Wraps (not real items)
 
             UNION ALL
@@ -585,6 +599,9 @@ public sealed class AssetList
                 COALESCE(bg."Name",   '')                                            AS "Group",
                 COALESCE(bcat."Name", '')                                            AS "Category",
                 1                                                                  AS "Quantity",
+                jf.BPMe                                                            AS "ME",
+                jf.BPTe                                                            AS "TE",
+                jf.BPRuns                                                          AS "Runs",
                 jf."OwnerType"                                                       AS "Owner Type",
                 COALESCE(ch."Name", co."Name", CAST(jf."OwnerId" AS TEXT))              AS "Owner Name",
                 jf."FacilityId"                                                      AS "Location Id",
@@ -634,6 +651,9 @@ public sealed class AssetList
                 COALESCE(pg."Name",   '')                                            AS "Group",
                 COALESCE(pcat."Name", '')                                            AS "Category",
                 jf.ItemsProduced                                                   AS "Quantity",
+                NULL                                                               AS "ME",
+                NULL                                                               AS "TE",
+                NULL                                                               AS "Runs",
                 jf."OwnerType"                                                       AS "Owner Type",
                 COALESCE(ch."Name", co."Name", CAST(jf."OwnerId" AS TEXT))              AS "Owner Name",
                 jf."FacilityId"                                                      AS "Location Id",

@@ -57,7 +57,7 @@ internal static class SlackSettingsChecks
     public static async Task RunAsync(World w)
     {
         var slack = w.Get<SlackService>();
-        var vm = new SlackSettingsViewModel(slack);
+        var vm = new SlackSettingsViewModel(slack, w.Get<AlarmPoster>());
         Check("slack: the saved webhook listed, nothing connected",
               await Until(() => vm.Webhooks.Count == 1) && !vm.IsConnected && vm.Destinations.Count == 1
               && vm.Destinations[0].Label == string.Format(SettingsText.SlackWebhookLabel, "Made-up channel"),
@@ -120,7 +120,7 @@ internal static class SlackSettingsChecks
         await vm.RemoveWebhookCommand.Execute(999).ToTask();
 
         // Opened again: what was saved.
-        var again = new SlackSettingsViewModel(slack);
+        var again = new SlackSettingsViewModel(slack, w.Get<AlarmPoster>());
         Check("slack: opened again, connected, the Top 10's channel shown before the list loads",
               again.IsConnected && again.Token == Good && again.CorpTop10Channel?.Id == "C0GENERAL" && await Until(() => again.SalePostingDest?.Id == hook.Id.ToString()));
         await again.LoadChannelsCommand.Execute().ToTask();

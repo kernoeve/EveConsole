@@ -598,4 +598,304 @@
   <data name="SummaryWaiting" xml:space="preserve">
     <value>{0} m³ d'exportations en attente, d'une valeur de {1} ISK</value>
   </data>
+  <data name="TabVisits" xml:space="preserve">
+    <value>Visites</value>
+  </data>
+  <data name="VisitsLogInBy" xml:space="preserve">
+    <value>Connectez-vous avant le {0} ({1}) : {2}</value>
+  </data>
+  <data name="VisitsNeedNow" xml:space="preserve">
+    <value>Vos colonies ont besoin de vous maintenant : {0}</value>
+  </data>
+  <data name="VisitsNothingComing" xml:space="preserve">
+    <value>Rien de prévu dans les 30 prochains jours.</value>
+  </data>
+  <data name="VisitsWhatWhere" xml:space="preserve">
+    <value>{0} — {1}, {2}</value>
+  </data>
+  <data name="VisitsComing" xml:space="preserve">
+    <value>À venir</value>
+  </data>
+  <data name="ComingExtractor" xml:space="preserve">
+    <value>Arrêt de l'extracteur : {0}</value>
+  </data>
+  <data name="ComingStorage" xml:space="preserve">
+    <value>Plein : {0}</value>
+  </data>
+  <data name="ComingInput" xml:space="preserve">
+    <value>Épuisé : {0}</value>
+  </data>
+  <data name="TimeExact" xml:space="preserve">
+    <value>exacte</value>
+  </data>
+  <data name="TimeEstimate" xml:space="preserve">
+    <value>estimation</value>
+  </data>
+  <data name="ColWhen" xml:space="preserve">
+    <value>Quand</value>
+  </data>
+  <data name="ColTimeLeft" xml:space="preserve">
+    <value>Temps restant</value>
+  </data>
+  <data name="ColWhat" xml:space="preserve">
+    <value>Quoi</value>
+  </data>
+  <data name="ColAccuracy" xml:space="preserve">
+    <value>Précision</value>
+  </data>
+  <data name="VisitsPlan" xml:space="preserve">
+    <value>Planifier une connexion</value>
+  </data>
+  <data name="VisitsLogin" xml:space="preserve">
+    <value>Connexion le</value>
+  </data>
+  <data name="VisitsDays" xml:space="preserve">
+    <value>Jours à couvrir</value>
+  </data>
+  <data name="TipVisitsDays" xml:space="preserve">
+    <value>Durée pendant laquelle les colonies doivent tourner après cette connexion. Les extracteurs qui s'arrêtent avant sont relancés, et les intrants sont apportés pour cette durée.</value>
+  </data>
+  <data name="VisitsNow" xml:space="preserve">
+    <value>Maintenant</value>
+  </data>
+  <data name="VisitsUseLogInBy" xml:space="preserve">
+    <value>Heure limite</value>
+  </data>
+  <data name="TipVisitsUseLogInBy" xml:space="preserve">
+    <value>Le premier moment où une colonie a besoin de vous</value>
+  </data>
+  <data name="VisitsAllCharacters" xml:space="preserve">
+    <value>Tous les personnages</value>
+  </data>
+  <data name="VisitsPlanForOne" xml:space="preserve">
+    <value>Connexion le {1} ({2}), pour couvrir {0} jour</value>
+  </data>
+  <data name="VisitsPlanForOther" xml:space="preserve">
+    <value>Connexion le {1} ({2}), pour couvrir {0} jours</value>
+  </data>
+  <data name="VisitsNothingToDo" xml:space="preserve">
+    <value>Rien à faire à ce moment-là.</value>
+  </data>
+  <data name="ColRestart" xml:space="preserve">
+    <value>Relancer</value>
+  </data>
+  <data name="VisitsRestart" xml:space="preserve">
+    <value>Extracteurs</value>
+  </data>
+  <data name="ColTakeOff" xml:space="preserve">
+    <value>Récupérer (estimation)</value>
+  </data>
+  <data name="ColBring" xml:space="preserve">
+    <value>Apporter (estimation)</value>
+  </data>
+  <data name="ColLasts" xml:space="preserve">
+    <value>Durée</value>
+  </data>
+  <data name="VisitsLastsOne" xml:space="preserve">
+    <value>{0} jour</value>
+  </data>
+  <data name="VisitsLastsOther" xml:space="preserve">
+    <value>{0} jours</value>
+  </data>
+  <data name="VisitsLastsOnly" xml:space="preserve">
+    <value>{0} jours sur {1} : rien de plus ne rentre</value>
+  </data>
+  <data name="VisitsNoRoom" xml:space="preserve">
+    <value>Pas de place sur la planète</value>
+  </data>
+  <data name="VisitsBring" xml:space="preserve">
+    <value>À apporter</value>
+  </data>
+  <data name="VisitsFetch" xml:space="preserve">
+    <value>À récupérer</value>
+  </data>
+  <data name="VisitsTotal" xml:space="preserve">
+    <value>{0} m³, {1} ISK</value>
+  </data>
+  <data name="ColUnits" xml:space="preserve">
+    <value>Unités</value>
+  </data>
+  <data name="ColVolumeM3" xml:space="preserve">
+    <value>m³</value>
+  </data>
+  <data name="ColIsk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="ColInAssets" xml:space="preserve">
+    <value>Dans vos biens</value>
+  </data>
+  <data name="ColOnColonies" xml:space="preserve">
+    <value>Sur vos colonies</value>
+  </data>
+  <data name="ColMissing" xml:space="preserve">
+    <value>Manque</value>
+  </data>
+  <data name="TipHave" xml:space="preserve">
+    <value>Par rapport aux besoins de tous les personnages réunis</value>
+  </data>
+  <data name="VisitsNoneInAssets" xml:space="preserve">
+    <value>Vous n'en avez pas</value>
+  </data>
+  <data name="VisitsStockAt" xml:space="preserve">
+    <value>{0:N0} à {1}</value>
+  </data>
+  <data name="VisitsCopy" xml:space="preserve">
+    <value>Copier la liste</value>
+  </data>
+  <data name="TipVisitsCopy" xml:space="preserve">
+    <value>Un objet et sa quantité par ligne</value>
+  </data>
+  <data name="VisitsCopied" xml:space="preserve">
+    <value>Liste copiée</value>
+  </data>
+  <data name="SectionStorageAhead" xml:space="preserve">
+    <value>Stockage au fil du temps (estimation)</value>
+  </data>
+  <data name="StorageFillsAt" xml:space="preserve">
+    <value>{0} : plein {1}, le {2}.</value>
+  </data>
+  <data name="StorageFullSince" xml:space="preserve">
+    <value>{0} : plein depuis le {1}.</value>
+  </data>
+  <data name="StorageLostUntil" xml:space="preserve">
+    <value>D'ici le {0}, des biens d'une valeur de {1} ISK sont perdus.</value>
+  </data>
+  <data name="StorageNeverFills" xml:space="preserve">
+    <value>Rien ne se remplit d'ici 30 jours.</value>
+  </data>
+  <data name="CapacityCpu" xml:space="preserve">
+    <value>CPU : {0:N0} tf sur {1:N0} utilisés ({3} %), {2:N0} tf libres</value>
+  </data>
+  <data name="CapacityPower" xml:space="preserve">
+    <value>Réseau d'alimentation : {0:N0} MW sur {1:N0} utilisés ({3} %), {2:N0} MW libres</value>
+  </data>
+  <data name="CapacityCpuFirst" xml:space="preserve">
+    <value>Le CPU s'épuise en premier.</value>
+  </data>
+  <data name="CapacityPowerFirst" xml:space="preserve">
+    <value>Le réseau d'alimentation s'épuise en premier.</value>
+  </data>
+  <data name="CapacityEstimate" xml:space="preserve">
+    <value>Une estimation : la consommation d'une liaison améliorée n'est pas publiée.</value>
+  </data>
+  <data name="TabFinder" xml:space="preserve">
+    <value>Trouver des planètes</value>
+  </data>
+  <data name="FinderIntro" xml:space="preserve">
+    <value>Quelles planètes ont ce qu'il faut pour un produit, et ce qu'un système peut fabriquer seul. La richesse d'une planète ne se voit que dans le jeu : scannez-la avant de construire.</value>
+  </data>
+  <data name="FinderProduct" xml:space="preserve">
+    <value>Produit</value>
+  </data>
+  <data name="FinderAnything" xml:space="preserve">
+    <value>N'importe lequel</value>
+  </data>
+  <data name="FinderProductTier" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="FinderAroundSystem" xml:space="preserve">
+    <value>Autour d'un système</value>
+  </data>
+  <data name="FinderWhere" xml:space="preserve">
+    <value>Où</value>
+  </data>
+  <data name="FinderSystemHint" xml:space="preserve">
+    <value>Changer de système…</value>
+  </data>
+  <data name="FinderJumps" xml:space="preserve">
+    <value>Sauts</value>
+  </data>
+  <data name="TipFinderJumps" xml:space="preserve">
+    <value>Jusqu'à combien de sauts chercher. 0 : le système lui-même.</value>
+  </data>
+  <data name="FinderCompleteOnly" xml:space="preserve">
+    <value>Seulement les systèmes qui fabriquent tout</value>
+  </data>
+  <data name="FinderNeeds" xml:space="preserve">
+    <value>Matières premières : {0}</value>
+  </data>
+  <data name="FinderNoData" xml:space="preserve">
+    <value>Les données du jeu ne sont pas encore importées. Importez-les dans les paramètres.</value>
+  </data>
+  <data name="FinderPickSystem" xml:space="preserve">
+    <value>Choisissez un système ou une région.</value>
+  </data>
+  <data name="FinderNoPlanets" xml:space="preserve">
+    <value>Aucune planète pour des colonies à cet endroit.</value>
+  </data>
+  <data name="FinderSystemsOne" xml:space="preserve">
+    <value>{0} système</value>
+  </data>
+  <data name="FinderSystemsOther" xml:space="preserve">
+    <value>{0} systèmes</value>
+  </data>
+  <data name="FinderCompleteOne" xml:space="preserve">
+    <value>{0} système sur {1} fabrique tout</value>
+  </data>
+  <data name="FinderCompleteOther" xml:space="preserve">
+    <value>{0} systèmes sur {1} fabriquent tout</value>
+  </data>
+  <data name="FinderProductsOne" xml:space="preserve">
+    <value>{0} produit</value>
+  </data>
+  <data name="FinderProductsOther" xml:space="preserve">
+    <value>{0} produits</value>
+  </data>
+  <data name="FinderAllOne" xml:space="preserve">
+    <value>Tout, avec {0} planète</value>
+  </data>
+  <data name="FinderAllOther" xml:space="preserve">
+    <value>Tout, avec {0} planètes</value>
+  </data>
+  <data name="FinderMissing" xml:space="preserve">
+    <value>Manque : {0}</value>
+  </data>
+  <data name="FinderNoHighTech" xml:space="preserve">
+    <value>une planète pour l'usine de haute technologie</value>
+  </data>
+  <data name="ColCanMake" xml:space="preserve">
+    <value>Peut fabriquer</value>
+  </data>
+  <data name="ColJumps" xml:space="preserve">
+    <value>Sauts</value>
+  </data>
+  <data name="ColPlanets" xml:space="preserve">
+    <value>Planètes</value>
+  </data>
+  <data name="ColPlanetTypes" xml:space="preserve">
+    <value>Types de planète</value>
+  </data>
+  <data name="FinderPlanetsIn" xml:space="preserve">
+    <value>Planètes dans {0}</value>
+  </data>
+  <data name="FinderMadeIn" xml:space="preserve">
+    <value>Fabricable dans {0} sans rien apporter</value>
+  </data>
+  <data name="ColSupplies" xml:space="preserve">
+    <value>Fournit</value>
+  </data>
+  <data name="TipSupplies" xml:space="preserve">
+    <value>Tout ce qu'elle a : {0}</value>
+  </data>
+  <data name="ColFirstStep" xml:space="preserve">
+    <value>Fabrique seule (P1)</value>
+  </data>
+  <data name="ColHighTech" xml:space="preserve">
+    <value>Usine P4</value>
+  </data>
+  <data name="TipHighTech" xml:space="preserve">
+    <value>Si une usine de haute technologie peut s'y trouver</value>
+  </data>
+  <data name="ColRadius" xml:space="preserve">
+    <value>Rayon (km)</value>
+  </data>
+  <data name="ColYourColonies" xml:space="preserve">
+    <value>Vos colonies</value>
+  </data>
+  <data name="ColFewest" xml:space="preserve">
+    <value>Planètes au minimum</value>
+  </data>
+  <data name="TipLookFor" xml:space="preserve">
+    <value>Double-cliquez pour chercher ce produit</value>
+  </data>
 </root>

@@ -1,6 +1,7 @@
 using System.Collections.Concurrent;
 using EveConsole.Api;
 using EveConsole.Data;
+using EveConsole.Localization;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -176,7 +177,7 @@ public class EsiPollingService : ReactiveObject
     private Task? _pollingTask;
     private Task? _sessionTask;
 
-    private string _statusText = "Polling: Not started";
+    private string _statusText = DataText.EsiPollNotStarted;
     public string StatusText
     {
         get => _statusText;
@@ -236,7 +237,7 @@ public class EsiPollingService : ReactiveObject
         _cts         = null;
         _pollingTask = null;
         _sessionTask = null;
-        StatusText = "Polling: Stopped";
+        StatusText = DataText.EsiPollStopped;
     }
 
     private async Task RunPollingLoopAsync(CancellationToken ct)
@@ -252,7 +253,7 @@ public class EsiPollingService : ReactiveObject
         await LoadLastCallTimesAsync(ct);
         await LoadCharacterTokensAsync(ct);
         await LoadCorpTokensAsync(ct);
-        StatusText = "Polling: Running";
+        StatusText = DataText.EsiPollRunning;
 
         Structures.StartClock();
 
@@ -266,7 +267,7 @@ public class EsiPollingService : ReactiveObject
                 // so it keeps polling and will lift this on its own.
                 if (_esi.ServerOffline)
                 {
-                    StatusText = "Polling: Paused — Tranquility is offline";
+                    StatusText = DataText.EsiPollOffline;
                     await Task.Delay(TimeSpan.FromSeconds(20), ct);
                     continue;
                 }
@@ -285,7 +286,7 @@ public class EsiPollingService : ReactiveObject
             catch (Exception ex)
             {
                 var msg = ex.Message;
-                StatusText = $"Polling: Error — {msg[..Math.Min(60, msg.Length)]}";
+                StatusText = string.Format(DataText.EsiPollError, msg[..Math.Min(60, msg.Length)]);
                 _errorLogger.Log("EsiPollingService", "RunPollingLoopAsync", ex);
             }
 

@@ -70,13 +70,13 @@ public sealed class PiCondition : IAlarmCondition
     {
         var what = ReadWatch(config) switch
         {
-            "extractors" => "extractors stopping",
-            "storage"    => "storage filling",
-            "inputs"     => "inputs running out",
-            _            => "extractors, storage and inputs",
+            "extractors" => AlarmsText.PiDescExtractors,
+            "storage"    => AlarmsText.PiDescStorage,
+            "inputs"     => AlarmsText.PiDescInputs,
+            _            => AlarmsText.PiDescAll,
         };
         var lead = ReadLeadHours(config);
-        return lead > 0 ? $"PI: {what}, {lead} h ahead" : $"PI: {what}";
+        return lead > 0 ? string.Format(AlarmsText.PiDescAhead, what, lead) : what;
     }
 
     public (string Title, string Body) DefaultText(
@@ -115,26 +115,26 @@ public sealed class PiCondition : IAlarmCondition
         {
             var f      = PiEngine.Forecast(layout, sd, ctx.Now);
             var who    = names.GetValueOrDefault(layout.CharacterId, layout.CharacterId.ToString(CultureInfo.InvariantCulture));
-            var planet = planets.GetValueOrDefault(layout.PlanetId, $"planet {layout.PlanetId}");
+            var planet = planets.GetValueOrDefault(layout.PlanetId, string.Format(AlarmsText.PiPlanetNumbered, layout.PlanetId));
             var where  = $"{planet} ({who})";
             var snap   = Stamp(f.SnapshotAt);
 
             if (watch is "all" or "extractors" && f.Kind == PiColonyKind.Extractor
                 && f.ExtractorsStopAt is { } stop && stop <= ctx.Now + lead)
                 matches.Add(Match("extractors", layout, Stamp(stop), stop <= ctx.Now
-                    ? $"Extractors on {where} stopped at {Show(stop)}"
-                    : $"Extractors on {where} stop at {Show(stop)}", stop));
+                    ? string.Format(AlarmsText.PiSumExtractorsStopped, where, AlarmWords.Time(stop))
+                    : string.Format(AlarmsText.PiSumExtractorsStop, where, AlarmWords.Time(stop)), stop));
 
             if (watch is "all" or "storage" && f.StorageFullAt is { } full && full <= ctx.Now + lead)
                 matches.Add(Match("storage", layout, snap, full <= ctx.Now
-                    ? $"Storage on {where} is full (estimated, since {Show(full)})"
-                    : $"Storage on {where} fills at {Show(full)} (estimated)", full));
+                    ? string.Format(AlarmsText.PiSumStorageFull, where, AlarmWords.Time(full))
+                    : string.Format(AlarmsText.PiSumStorageFills, where, AlarmWords.Time(full)), full));
 
             if (watch is "all" or "inputs" && f.Kind == PiColonyKind.Factory
                 && f.InputsRunOutAt is { } empty && empty <= ctx.Now + lead)
                 matches.Add(Match("inputs", layout, snap, empty <= ctx.Now
-                    ? $"Input on {where} ran out (estimated, at {Show(empty)})"
-                    : $"Input on {where} runs out at {Show(empty)} (estimated)", empty));
+                    ? string.Format(AlarmsText.PiSumInputRanOut, where, AlarmWords.Time(empty))
+                    : string.Format(AlarmsText.PiSumInputRunsOut, where, AlarmWords.Time(empty)), empty));
         }
         return matches;
     }
@@ -170,9 +170,6 @@ public sealed class PiCondition : IAlarmCondition
     /// <summary>UTC, so a key never changes with the machine's zone.</summary>
     private static string Stamp(DateTimeOffset t)
         => t.ToUniversalTime().ToString("yyyyMMddTHHmmssZ", CultureInfo.InvariantCulture);
-
-    private static string Show(DateTimeOffset t)
-        => FormattableString.Invariant($"{t.ToUniversalTime():ddd d MMM HH:mm} EVE");
 
     private static string ReadWatch(JsonElement config)
     {

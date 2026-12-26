@@ -95,8 +95,11 @@
     </StackPanel>
 
     <!-- ── Status ──────────────────────────────────────────────────────── -->
-    <TextBlock Grid.Row="1" Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource AccentBrush}"
-               TextWrapping="Wrap" Margin="0 0 0 8" />
+    <StackPanel Grid.Row="1" Margin="0 0 0 8" Spacing="2">
+      <TextBlock Text="{Binding Status}" FontSize="12" Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" />
+      <TextBlock Text="{Binding YieldsText}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap"
+                 IsVisible="{Binding HasResult}" />
+    </StackPanel>
 
     <!-- ── Input and result ───────────────────────────────────────────── -->
     <Grid Grid.Row="2" x:Name="Split" ColumnDefinitions="340,Auto,*">

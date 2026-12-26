@@ -3,6 +3,7 @@ using System.Runtime.InteropServices;
 using Concentus;
 using Concentus.Enums;
 using PortAudioSharp;
+using EveConsole.Localization;
 using PaStream = PortAudioSharp.Stream;
 
 namespace EveConsole.Services.Mumble;
@@ -691,8 +692,8 @@ public sealed class MumbleAudioDevices : IDisposable
             parameters = SoundServer.Parameters(server, SampleFormat.Int16, out free);
         else
         {
-            if (device.Index < 0) { error = input ? "No microphone." : "No output device."; return null; }
-            if (!PortAudioHost.TryDeviceInfo(device.Index, out var info)) { error = "The device list changed; trying again."; return null; }
+            if (device.Index < 0) { error = input ? MumbleText.ErrNoMicrophone : MumbleText.ErrNoOutput; return null; }
+            if (!PortAudioHost.TryDeviceInfo(device.Index, out var info)) { error = MumbleText.ErrDevicesChanged; return null; }
             parameters = new StreamParameters
             {
                 device = device.Index, channelCount = 1, sampleFormat = SampleFormat.Int16,
@@ -718,7 +719,7 @@ public sealed class MumbleAudioDevices : IDisposable
             _wantOutput = true;
             if (_output is not null) return true;
             if (_suspended) return false;
-            if (!EnsureInitialized()) { LastError = "PortAudio could not start."; return false; }
+            if (!EnsureInitialized()) { LastError = MumbleText.ErrSoundNotStarted; return false; }
 
             try
             {
@@ -806,7 +807,7 @@ public sealed class MumbleAudioDevices : IDisposable
             _wantInput = true;
             if (_input is not null) return true;
             if (_suspended) return false;
-            if (!EnsureInitialized()) { LastError = "PortAudio could not start."; return false; }
+            if (!EnsureInitialized()) { LastError = MumbleText.ErrSoundNotStarted; return false; }
 
             try
             {

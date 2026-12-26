@@ -71,6 +71,12 @@
                       HorizontalAlignment="Stretch" MaxDropDownHeight="360" />
           </StackPanel>
 
+          <StackPanel>
+            <TextBlock Classes="flabel" Text="{x:Static loc:MapText.JumpPilotLabel}" />
+            <ComboBox ItemsSource="{Binding Pilots}" SelectedItem="{Binding SelectedPilot}"
+                      HorizontalAlignment="Stretch" MaxDropDownHeight="360" ToolTip.Tip="{x:Static loc:MapText.TipJumpPilot}" />
+          </StackPanel>
+
           <Grid ColumnDefinitions="*,*">
             <StackPanel Grid.Column="0" Margin="0 0 5 0">
               <TextBlock Classes="flabel" Text="{x:Static loc:MapText.JumpDriveCalibrationLabel}" />
@@ -145,6 +151,8 @@
                       <TextBlock Text="{Binding Label}" FontSize="11.5" Foreground="{DynamicResource TextPrimaryBrush}"
                                  FontWeight="SemiBold" />
                       <TextBlock Text="{Binding Detail}" FontSize="9.5" Foreground="{DynamicResource TextDimBrush}" />
+                      <TextBlock Text="{x:Static loc:MapText.JumpStopAvoided}" IsVisible="{Binding IsAvoided}"
+                                 FontSize="9.5" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" />
                     </StackPanel>
                     <Button Grid.Column="2" Content="✕" FontSize="11"
                             Background="Transparent" BorderThickness="0" Foreground="{DynamicResource TextDimBrush}"
@@ -178,8 +186,15 @@
     <Grid Grid.Column="2" RowDefinitions="Auto,1,*,4,220">
 
       <Border Grid.Row="0" Background="{DynamicResource SurfacePanelBrush}" Padding="12 8">
-        <TextBlock Text="{Binding TotalsText}" FontSize="12" FontWeight="SemiBold"
-                   Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center" />
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Binding TotalsText}" FontSize="12" FontWeight="SemiBold"
+                     Foreground="{DynamicResource AccentBrush}" />
+          <StackPanel Spacing="2" ToolTip.Tip="{x:Static loc:MapText.TipJumpTimes}" Background="Transparent"
+                      IsVisible="{Binding TimesText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+            <TextBlock Text="{Binding TimesText}" FontSize="11" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding StartText}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+          </StackPanel>
+        </StackPanel>
       </Border>
 
       <Rectangle Grid.Row="1" Fill="{DynamicResource BorderSubtleBrush}" />
@@ -265,7 +280,7 @@
               </DataTemplate>
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
-          <DataGridTemplateColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColRegion}" Width="160" SortMemberPath="ToRegionLabel" ClipboardContentBinding="{Binding ToRegion}">
+          <DataGridTemplateColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColRegion}" Width="140" SortMemberPath="ToRegionLabel" ClipboardContentBinding="{Binding ToRegion}">
             <DataGridTemplateColumn.CellTemplate>
               <DataTemplate x:DataType="vm:JumpLegVm">
                 <Panel>
@@ -281,8 +296,10 @@
             </DataGridTemplateColumn.CellTemplate>
           </DataGridTemplateColumn>
           <DataGridTextColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColSec}"      Binding="{Binding SecurityText}" Width="70" />
-          <DataGridTextColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColDistance}" Binding="{Binding DistanceText}" Width="110" />
-          <DataGridTextColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColFuel}"     Binding="{Binding FuelText}"     Width="110" />
+          <DataGridTextColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColDistance}" Binding="{Binding DistanceText}" Width="90" />
+          <DataGridTextColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColFuel}"     Binding="{Binding FuelText}"     Width="90" />
+          <DataGridTextColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColWaitFirst}"    Binding="{Binding WaitText}"    Width="100" />
+          <DataGridTextColumn x:DataType="vm:JumpLegVm" Header="{x:Static loc:MapText.ColFatigueAfter}" Binding="{Binding FatigueText}" Width="120" />
         </DataGrid.Columns>
       </DataGrid>
     </Grid>

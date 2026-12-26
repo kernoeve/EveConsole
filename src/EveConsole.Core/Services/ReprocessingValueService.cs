@@ -5,36 +5,48 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace EveConsole.Services;
 
+[System.Diagnostics.CodeAnalysis.SuppressMessage("Reliability", "CA1001",
+    Justification = "The recalculation gate holds no unmanaged resources, and the service lives as long as the app.")]
 public class ReprocessingValueService(
-    IServiceScopeFactory scopeFactory,
-    AppErrorLogger       errorLogger)
+    IServiceScopeFactory    scopeFactory,
+    ReprocessingYields      yields,
+    TypePriceHistoryService history,
+    AppErrorLogger          errorLogger)
 {
-    // Shared with Item Valuation, which prices a list as reprocessed at the same yields.
-    public const int OreIceCategoryId = 25;   // Asteroid (ore, ice, moon ore)
+    // One at a time: a price refresh, a changed setting and a trained skill each start one, and two at once would
+    // both write every row.
+    private readonly SemaphoreSlim _gate = new(1, 1);
 
-    // Max efficiency: Tatara + T2 rig + nullsec + Reprocessing/Efficiency/Ore V + RX-804 implant
-    public const double OreIceYield  = 0.9063;
+    /// <summary>The yields the stored values were last worked out at, by this client.</summary>
+    private string? _signature;
 
-    // NPC base 50% × Scrapmetal Processing V (×1.10)
-    public const double GenItemYield = 0.55;
+    /// <summary>The yields changed: works the values out again, and today's row of each item's history. The days before stay as they were.</summary>
+    public async Task RecalculateForYieldsAsync(CancellationToken ct = default)
+    {
+        await RecalculateAllAsync(ct).ConfigureAwait(false);
+        await history.RecalculateAsync(ct).ConfigureAwait(false);
+    }
 
-    // ⚠️ Compressed gas is not reprocessed but decompressed back into its gas, a separate and much
-    // gentler process (the player's estimate, as MaterialSubstitutionService uses). It sits under
-    // Celestial, not Asteroid, so it used to fall through to the 55% scrapmetal rate, and its
-    // reprocessed value read about half its market price.
-    public const int    CompressedGasGroupId  = 4168;
-    public const double GasDecompressionYield = 0.95;
-
-    /// <summary>The best-case yield for something going in, by its group and category.</summary>
-    public static double YieldFor(int groupId, int categoryId) =>
-        groupId == CompressedGasGroupId ? GasDecompressionYield
-        : categoryId == OreIceCategoryId ? OreIceYield
-        : GenItemYield;
+    /// <summary>The same, when a character's yields are used and a skill, an implant or the facility has changed them.</summary>
+    public async Task FollowYieldsAsync(CancellationToken ct = default)
+    {
+        if (yields.Source != YieldSource.Character) return;
+        try
+        {
+            if ((await yields.LoadAsync(ct).ConfigureAwait(false)).Signature == _signature) return;
+        }
+        catch (OperationCanceledException) { return; }
+        catch (Exception ex) { errorLogger.Log("ReprocessingValueService", "FollowYieldsAsync", ex); return; }
+        await RecalculateForYieldsAsync(ct).ConfigureAwait(false);
+    }
 
     public async Task RecalculateAllAsync(CancellationToken ct = default)
     {
+        try { await _gate.WaitAsync(ct).ConfigureAwait(false); }
+        catch (OperationCanceledException) { return; }
         try
         {
+            var rates = await yields.LoadAsync(ct);
             using var scope = scopeFactory.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
 
@@ -77,7 +89,7 @@ public class ReprocessingValueService(
 
                 var grpId  = groupIds.TryGetValue(typeId, out var gid) ? gid : 0;
                 var catId  = groupCategory.TryGetValue(grpId, out var cid) ? cid : 0;
-                double yield = YieldFor(grpId, catId);
+                double yield = rates.For(typeId, grpId, catId);
 
                 double perUnit = 0;
                 foreach (var mat in group)
@@ -92,8 +104,10 @@ public class ReprocessingValueService(
             await db.ReprocessingItemValues.ExecuteDeleteAsync(ct);
             db.ReprocessingItemValues.AddRange(newValues);
             await db.SaveChangesAsync(ct);
+            _signature = rates.Signature;
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { errorLogger.Log("ReprocessingValueService", "RecalculateAllAsync", ex); }
+        finally { _gate.Release(); }
     }
 }

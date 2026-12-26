@@ -963,4 +963,7 @@
     <value>읽지 않은 다이렉트 메시지가 {0}개 있습니다.</value>
     <comment>An alert on the Overview. {0} = how many.</comment>
   </data>
+  <data name="NewsNoTitle" xml:space="preserve">
+    <value>(제목 없음)</value>
+  </data>
 </root>

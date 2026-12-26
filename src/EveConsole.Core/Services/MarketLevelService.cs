@@ -157,7 +157,7 @@ public class MarketLevelService(IDbContextFactory<AppDbContext> dbFactory)
             {
                 string name = structNames.TryGetValue(sid, out var sn) ? sn
                             : configNames.TryGetValue(sid, out var cn) ? cn
-                            : $"Structure {sid}";
+                            : string.Format(AssetsText.FallbackStructureName, sid);
                 result.Add(new MarketLevelStation(sid, name, "Structure"));
             }
         }

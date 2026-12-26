@@ -31,10 +31,10 @@ public sealed class GlobalHotkeyService : IDisposable
         ("Scroll Lock", 0x91,  0xFF14, NoMacKey),
         ("Pause",       0x13,  0xFF13, NoMacKey),
         ("Insert",      0x2D,  0xFF63, 0x72),   // the Help key, where a Mac keyboard has Insert
-        ("Numpad 0",    0x60,  0xFF9E, 0x52),
-        ("Numpad *",    0x6A,  0xFFAA, 0x43),
-        ("Numpad /",    0x6F,  0xFFAF, 0x4B),
-        ("Numpad -",    0x6D,  0xFFAD, 0x4E),
+        (string.Format(CommonText.KeyNumpad, "0"),    0x60,  0xFF9E, 0x52),
+        (string.Format(CommonText.KeyNumpad, "*"),    0x6A,  0xFFAA, 0x43),
+        (string.Format(CommonText.KeyNumpad, "/"),    0x6F,  0xFFAF, 0x4B),
+        (string.Format(CommonText.KeyNumpad, "-"),    0x6D,  0xFFAD, 0x4E),
     ];
 
     /// <summary>A key or button someone can press to talk.</summary>
@@ -62,26 +62,26 @@ public sealed class GlobalHotkeyService : IDisposable
         for (var i = 0; i < 10; i++)
             keys.Add(new(i.ToString(System.Globalization.CultureInfo.InvariantCulture), 0x30 + i, (uint)(0x30 + i), macDigits[i], $"D{i}"));
         for (var i = 0; i < 10; i++)
-            keys.Add(new($"Numpad {i}", 0x60 + i, (uint)(0xFFB0 + i), macKeypad[i], $"NumPad{i}"));
+            keys.Add(new(string.Format(CommonText.KeyNumpad, i), 0x60 + i, (uint)(0xFFB0 + i), macKeypad[i], $"NumPad{i}"));
         for (var i = 0; i < 24; i++)
             keys.Add(new($"F{i + 1}", 0x70 + i, (uint)(0xFFBE + i), i < macF.Length ? macF[i] : NoMacKey, $"F{i + 1}"));
 
         keys.AddRange(
         [
-            new("Numpad *", 0x6A, 0xFFAA, 0x43, "Multiply"),
-            new("Numpad +", 0x6B, 0xFFAB, 0x45, "Add"),
-            new("Numpad -", 0x6D, 0xFFAD, 0x4E, "Subtract"),
-            new("Numpad .", 0x6E, 0xFFAE, 0x41, "Decimal"),
-            new("Numpad /", 0x6F, 0xFFAF, 0x4B, "Divide"),
-            new("Space",       0x20, 0x0020, 0x31, "Space"),
+            new(string.Format(CommonText.KeyNumpad, "*"), 0x6A, 0xFFAA, 0x43, "Multiply"),
+            new(string.Format(CommonText.KeyNumpad, "+"), 0x6B, 0xFFAB, 0x45, "Add"),
+            new(string.Format(CommonText.KeyNumpad, "-"), 0x6D, 0xFFAD, 0x4E, "Subtract"),
+            new(string.Format(CommonText.KeyNumpad, "."), 0x6E, 0xFFAE, 0x41, "Decimal"),
+            new(string.Format(CommonText.KeyNumpad, "/"), 0x6F, 0xFFAF, 0x4B, "Divide"),
+            new(CommonText.KeySpace,       0x20, 0x0020, 0x31, "Space"),
             new("Tab",         0x09, 0xFF09, 0x30, "Tab"),
             new("Enter",       0x0D, 0xFF0D, 0x24, "Enter"),
             new("Backspace",   0x08, 0xFF08, 0x33, "Back"),
             new("Caps Lock",   0x14, 0xFFE5, NoMacKey, "CapsLock"),
-            new("Left",        0x25, 0xFF51, 0x7B, "Left"),
-            new("Up",          0x26, 0xFF52, 0x7E, "Up"),
-            new("Right",       0x27, 0xFF53, 0x7C, "Right"),
-            new("Down",        0x28, 0xFF54, 0x7D, "Down"),
+            new(CommonText.KeyLeft,        0x25, 0xFF51, 0x7B, "Left"),
+            new(CommonText.KeyUp,          0x26, 0xFF52, 0x7E, "Up"),
+            new(CommonText.KeyRight,       0x27, 0xFF53, 0x7C, "Right"),
+            new(CommonText.KeyDown,        0x28, 0xFF54, 0x7D, "Down"),
             new("Insert",      0x2D, 0xFF63, 0x72, "Insert"),
             new("Delete",      0x2E, 0xFFFF, 0x75, "Delete"),
             new("Home",        0x24, 0xFF50, 0x73, "Home"),
@@ -91,14 +91,14 @@ public sealed class GlobalHotkeyService : IDisposable
             new("Pause",       0x13, 0xFF13, NoMacKey, "Pause"),
             new("Scroll Lock", 0x91, 0xFF14, NoMacKey, "Scroll"),
             new("Num Lock",    0x90, 0xFF7F, NoMacKey, "NumLock"),
-            new("Left Shift",  0xA0, 0xFFE1, NoMacKey, "LeftShift"),
-            new("Right Shift", 0xA1, 0xFFE2, NoMacKey, "RightShift"),
-            new("Left Ctrl",   0xA2, 0xFFE3, NoMacKey, "LeftCtrl"),
-            new("Right Ctrl",  0xA3, 0xFFE4, NoMacKey, "RightCtrl"),
-            new("Left Alt",    0xA4, 0xFFE9, NoMacKey, "LeftAlt"),
-            new("Right Alt",   0xA5, 0xFFEA, NoMacKey, "RightAlt"),
-            new("Left Win",    0x5B, 0xFFEB, NoMacKey, "LWin"),
-            new("Right Win",   0x5C, 0xFFEC, NoMacKey, "RWin"),
+            new(string.Format(CommonText.KeyLeftOf, "Shift"),  0xA0, 0xFFE1, NoMacKey, "LeftShift"),
+            new(string.Format(CommonText.KeyRightOf, "Shift"), 0xA1, 0xFFE2, NoMacKey, "RightShift"),
+            new(string.Format(CommonText.KeyLeftOf, "Ctrl"),   0xA2, 0xFFE3, NoMacKey, "LeftCtrl"),
+            new(string.Format(CommonText.KeyRightOf, "Ctrl"),  0xA3, 0xFFE4, NoMacKey, "RightCtrl"),
+            new(string.Format(CommonText.KeyLeftOf, "Alt"),    0xA4, 0xFFE9, NoMacKey, "LeftAlt"),
+            new(string.Format(CommonText.KeyRightOf, "Alt"),   0xA5, 0xFFEA, NoMacKey, "RightAlt"),
+            new(string.Format(CommonText.KeyLeftOf, "Win"),    0x5B, 0xFFEB, NoMacKey, "LWin"),
+            new(string.Format(CommonText.KeyRightOf, "Win"),   0x5C, 0xFFEC, NoMacKey, "RWin"),
             new(";",           0xBA, 0x003B, 0x29, "OemSemicolon"),
             new("=",           0xBB, 0x003D, 0x18, "OemPlus"),
             new(",",           0xBC, 0x002C, 0x2B, "OemComma"),
@@ -110,9 +110,9 @@ public sealed class GlobalHotkeyService : IDisposable
             new("\\",          0xDC, 0x005C, 0x2A, "OemPipe"),
             new("]",           0xDD, 0x005D, 0x1E, "OemCloseBrackets"),
             new("'",           0xDE, 0x0027, 0x27, "OemQuotes"),
-            new("Mouse Middle",  VkMouseMiddle,  0, NoMacKey),
-            new("Mouse Back",    VkMouseBack,    0, NoMacKey),
-            new("Mouse Forward", VkMouseForward, 0, NoMacKey),
+            new(CommonText.KeyMouseMiddle,  VkMouseMiddle,  0, NoMacKey),
+            new(CommonText.KeyMouseBack,    VkMouseBack,    0, NoMacKey),
+            new(CommonText.KeyMouseForward, VkMouseForward, 0, NoMacKey),
         ]);
         return keys;
     }

@@ -1487,7 +1487,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
         if (id.Length == 0) return null;
         var known = CloudflareAccounts.FirstOrDefault(a => a.Id == id);
         if (known is not null) return known;
-        var placeholder = new AccountOption(id, $"Account {id[..Math.Min(8, id.Length)]}…");
+        var placeholder = new AccountOption(id, string.Format(SalesText.DeployAccountPlaceholder, id[..Math.Min(8, id.Length)]));
         CloudflareAccounts.Add(placeholder);
         return placeholder;
     }
@@ -2010,7 +2010,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
         catch (Exception ex)
         {
             _errorLogger.Log(nameof(StoresViewModel), nameof(LoadSelectedAsync), ex);
-            Status = AppErrorLogger.Line("Error loading the selected store", ex);
+            Status = AppErrorLogger.Line(CommonText.CouldNotLoad, ex);
         }
     }
 
@@ -2177,7 +2177,7 @@ public class StoresViewModel : ReactiveObject, IDisposable
             {
                 SenderName  = "";
                 SenderMatch = null;
-                Status      = $"Added {name}.";
+                Status      = string.Format(SalesText.AllowListAdded, name);
             });
             await LoadSelectedAsync();
         }

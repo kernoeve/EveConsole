@@ -1,3 +1,5 @@
+using EveConsole.Localization;
+
 namespace EveConsole.Services;
 
 /// <summary>
@@ -42,7 +44,7 @@ public sealed class ThrottledUiProbe(TimeSpan interval, Func<string> probe, Acti
         {
             string result;
             try { result = probe(); }
-            catch (Exception ex) { result = $"Could not check — {ex.Message}"; }
+            catch (Exception ex) { result = string.Format(CommonText.CouldNotCheck, ex.Message); }
 
             UiThread.Post(() =>
             {

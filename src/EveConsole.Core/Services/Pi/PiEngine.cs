@@ -63,6 +63,9 @@ public sealed record PiStorageForecast(
     DateTimeOffset? FullAt)
 {
     public double FillAt => Capacity > 0 ? Math.Min(1, UsedAt / Capacity) : 0;
+
+    /// <summary>What it holds in m³ from the forecast's moment on, every few hours to the horizon.</summary>
+    public IReadOnlyList<(DateTimeOffset At, double Used)> Ahead { get; init; } = [];
 }
 
 public sealed record PiFactoryForecast(
@@ -311,6 +314,9 @@ public static class PiEngine
     /// <summary>How far past the forecast's moment the simulation runs to find "full at" and
     /// "runs out at".</summary>
     public static readonly TimeSpan DefaultHorizon = TimeSpan.FromDays(30);
+
+    /// <summary>How far apart the figures of a store's contents over time are.</summary>
+    public static readonly TimeSpan SampleEvery = TimeSpan.FromHours(3);
 
     /// <summary>Classification from the layout: any extractor makes it an extractor planet.</summary>
     public static PiColonyKind Classify(PiColonyLayout layout, PiStaticData sd)
@@ -645,6 +651,7 @@ public static class PiEngine
         /// for whatever comes. Zero when nothing is routed in, and such a store never fills.</summary>
         public double InboundUnit;
         public double UsedAtStart;
+        public List<(DateTimeOffset At, double Used)> Ahead { get; } = [];
         // Within the period: time spent waiting for input, and cycles finished.
         public double IdleSeconds;
         public int CyclesInPeriod;
@@ -788,6 +795,15 @@ public static class PiEngine
 
             StartIdle(_t0);
 
+            // What each store holds from the forecast's moment on, taken once everything up to that moment has happened.
+            var sample = _from;
+            void SampleUntil(DateTimeOffset t)
+            {
+                for (; sample < t && sample <= _end; sample += SampleEvery)
+                    foreach (var p in _pins.Values)
+                        if (p.IsStorage) p.Ahead.Add((sample, Used(p)));
+            }
+
             var next = 0;
             while (true)
             {
@@ -797,6 +813,7 @@ public static class PiEngine
                 if (nextAt is not { } t || t > _end) break;
 
                 if (snap is null && t > at) snap = Take(at);
+                SampleUntil(t);
 
                 while (next < _extractorEvents.Count && _extractorEvents[next].At == t)
                 {
@@ -816,6 +833,8 @@ public static class PiEngine
                 StartIdle(t);
             }
 
+            SampleUntil(DateTimeOffset.MaxValue);
+
             // Still waiting when the run ends: waiting to the end of the period.
             foreach (var f in _factories)
                 if (!f.Running && f.IdleSince is { } since) AddIdle(f, since, _to);
@@ -827,7 +846,7 @@ public static class PiEngine
             // that ended before that moment is not in it (see Pull).
             return snap with
             {
-                Storage = snap.Storage.Select(s => s with { FullAt = _pins[s.PinId].FullAt }).ToList(),
+                Storage = snap.Storage.Select(s => s with { FullAt = _pins[s.PinId].FullAt, Ahead = _pins[s.PinId].Ahead }).ToList(),
             };
         }
 

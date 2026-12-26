@@ -3473,4 +3473,40 @@
     <value>State ends</value>
     <comment>Corp Structures column: when the state the structure is in ends — a reinforcement, anchoring or onlining timer, or unanchoring.</comment>
   </data>
+  <data name="ProjectStateActive" xml:space="preserve">
+    <value>Active</value>
+    <comment>Corp Activity, state of a corporation project.</comment>
+  </data>
+  <data name="ProjectStateClosed" xml:space="preserve">
+    <value>Closed</value>
+    <comment>Corp Activity, state of a corporation project: closed by a manager before it was finished.</comment>
+  </data>
+  <data name="ProjectStateCompleted" xml:space="preserve">
+    <value>Completed</value>
+    <comment>Corp Activity, state of a corporation project.</comment>
+  </data>
+  <data name="ProjectStateExpired" xml:space="preserve">
+    <value>Expired</value>
+    <comment>Corp Activity, state of a corporation project.</comment>
+  </data>
+  <data name="ProjectStateDeleted" xml:space="preserve">
+    <value>Deleted</value>
+    <comment>Corp Activity, state of a corporation project.</comment>
+  </data>
+  <data name="CareerExplorer" xml:space="preserve">
+    <value>Explorer</value>
+    <comment>Corp Activity, the career a corporation project belongs to, one of the game's four.</comment>
+  </data>
+  <data name="CareerIndustrialist" xml:space="preserve">
+    <value>Industrialist</value>
+    <comment>Corp Activity, the career a corporation project belongs to, one of the game's four.</comment>
+  </data>
+  <data name="CareerEnforcer" xml:space="preserve">
+    <value>Enforcer</value>
+    <comment>Corp Activity, the career a corporation project belongs to, one of the game's four: fights pirates and other computer-run enemies.</comment>
+  </data>
+  <data name="CareerSoldierOfFortune" xml:space="preserve">
+    <value>Soldier of Fortune</value>
+    <comment>Corp Activity, the career a corporation project belongs to, one of the game's four: fights other players.</comment>
+  </data>
 </root>
