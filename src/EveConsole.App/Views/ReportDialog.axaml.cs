@@ -22,10 +22,13 @@ public partial class ReportDialog : Window
 
     public ReportDialog() : this("") { }
 
-    public ReportDialog(string author)
+    /// <param name="seen">What whoever looks at the report gets to see, where that is more than the post itself.</param>
+    public ReportDialog(string author, string seen = "")
     {
         InitializeComponent();
         AboutText.Text = string.Format(CultureInfo.CurrentCulture, CommunityText.ReportAbout, author);
+        SeenText.Text      = seen;
+        SeenText.IsVisible = seen.Length > 0;
         Reason.ItemsSource = Reasons;
         Reason.SelectedIndex = 0;
     }

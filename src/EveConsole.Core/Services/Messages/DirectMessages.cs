@@ -49,7 +49,11 @@ public sealed record DmSummary(DmKey Key, string Name, string Server, string Ser
 /// <param name="ReplyId">What it answers, by <see cref="Target"/>. Blank for none.</param>
 /// <param name="SeenByThem">This account's, and the person has seen it.</param>
 public sealed record DmLine(long Id, string Sender, string Body, string SentAt, bool IsOutgoing, int Deleted = 0, string DeletedReason = "", string Target = "",
-    string ReplyId = "", string ReplyQuote = "", bool SeenByThem = false);
+    string ReplyId = "", string ReplyQuote = "", bool SeenByThem = false)
+{
+    /// <summary>The whole message, on EVEChat: its pictures, who it names, and its formatting.</summary>
+    public EveConsole.Services.Online.EveChatSaid? Said { get; init; }
+}
 
 /// <summary>Someone who can be written to right now, to start a conversation with.</summary>
 public sealed record DmPerson(DmKey Key, string Name, string Server, string Service)
@@ -103,6 +107,12 @@ public interface IDmSource
 
     event Action<DmKey, bool>? Typing;
 
+    /// <summary>One message is not as it was, and this is how it is now: for a service that says so, rather than <see cref="Edited"/>.</summary>
+    event Action<DmKey, DmLine>? LineChanged { add { } remove { } }
+
+    /// <summary>People to write to by name, whether online or not, where the server can be asked.</summary>
+    Task<IReadOnlyList<DmPerson>> FindAsync(string words, CancellationToken ct = default) => Task.FromResult<IReadOnlyList<DmPerson>>([]);
+
     Task<IReadOnlyList<DmSummary>> ConversationsAsync(CancellationToken ct = default);
 
     /// <summary>How someone stands now, for a conversation that may have nothing saved yet.</summary>
@@ -134,6 +144,7 @@ public sealed class DirectMessagesService
     public event Action<DmKey>? Edited;
     public event Action<DmKey>? ReactionsChanged;
     public event Action<DmKey, bool>? Typing;
+    public event Action<DmKey, DmLine>? LineChanged;
 
     public DirectMessagesService(IEnumerable<IDmSource> sources)
     {
@@ -146,6 +157,7 @@ public sealed class DirectMessagesService
             source.Edited += key => Edited?.Invoke(key);
             source.ReactionsChanged += key => ReactionsChanged?.Invoke(key);
             source.Typing += (key, typing) => Typing?.Invoke(key, typing);
+            source.LineChanged += (key, line) => LineChanged?.Invoke(key, line);
         }
     }
 
@@ -165,6 +177,10 @@ public sealed class DirectMessagesService
             .ThenBy(p => p.Name, StringComparer.CurrentCultureIgnoreCase)
             .ThenBy(p => p.Server, StringComparer.CurrentCultureIgnoreCase)];
     }
+
+    /// <summary>People by name wherever a server can be asked, online or not.</summary>
+    public async Task<IReadOnlyList<DmPerson>> FindElsewhereAsync(string words, CancellationToken ct = default) =>
+        [.. (await Task.WhenAll(_sources.Values.Select(s => s.FindAsync(words, ct)))).SelectMany(p => p)];
 
     /// <summary>Everything saved, newest first.</summary>
     public async Task<IReadOnlyList<DmSummary>> ConversationsAsync(CancellationToken ct = default)

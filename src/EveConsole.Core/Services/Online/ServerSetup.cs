@@ -248,7 +248,7 @@ public sealed partial class ServerSetup(
 
         progress?.Report(CommunityText.SetupBucket);
         var bucket = there is { Bucket.Length: > 0 } ? there.Bucket : worker + "-images";
-        if (!await cf.BucketExistsAsync(token, account, bucket, ct)) await cf.CreateBucketAsync(token, account, bucket, DaysKept, ct);
+        if (!await cf.BucketExistsAsync(token, account, bucket, ct)) await cf.CreateBucketAsync(token, account, bucket, "i/", DaysKept, ct);   // Chat's pictures go when their messages do.
 
         // What the release says, then what the server has, then what is asked for now. The version is the release's.
         Dictionary<string, string> all = new(manifest.Bindings?.Vars ?? []);
@@ -257,19 +257,34 @@ public sealed partial class ServerSetup(
         all[VersionVar] = manifest.Version;
 
         progress?.Report(string.Format(CommunityText.SetupUploading, manifest.Version));
-        await cf.UploadScriptAsync(token, account, worker, JsonSerializer.Serialize(new
+        var metadata = new Dictionary<string, object>
         {
-            main_module         = "index.js",
-            compatibility_date  = manifest.CompatibilityDate ?? "2025-06-01",
-            compatibility_flags = manifest.CompatibilityFlags ?? [],
-            bindings            = all.Select(v => new Dictionary<string, string> { ["type"] = "plain_text", ["name"] = v.Key, ["text"] = v.Value })
+            ["main_module"]         = "index.js",
+            ["compatibility_date"]  = manifest.CompatibilityDate ?? "2025-06-01",
+            ["compatibility_flags"] = manifest.CompatibilityFlags ?? [],
+            ["bindings"]            = all.Select(v => new Dictionary<string, string> { ["type"] = "plain_text", ["name"] = v.Key, ["text"] = v.Value })
                 .Append(new() { ["type"] = "d1", ["name"] = manifest.Bindings?.D1 ?? "DB", ["id"] = database })
-                .Append(new() { ["type"] = "r2_bucket", ["name"] = manifest.Bindings?.R2 ?? "IMAGES", ["bucket_name"] = bucket }),
-            keep_bindings       = KeptBindings,
-            observability       = new { enabled = true },
-        }), release.Module, ct);
+                .Append(new() { ["type"] = "r2_bucket", ["name"] = manifest.Bindings?.R2 ?? "IMAGES", ["bucket_name"] = bucket })
+                .Concat((manifest.Bindings?.DurableObjects ?? []).Select(o => new Dictionary<string, string> { ["type"] = "durable_object_namespace", ["name"] = o.Name, ["class_name"] = o.ClassName })),
+            ["keep_bindings"]       = KeptBindings,
+            ["observability"]       = new { enabled = true },
+        };
+        if (await ClassesAsync(cf, token, account, worker, manifest.Classes ?? [], ct) is { } classes) metadata["migrations"] = classes;
+        await cf.UploadScriptAsync(token, account, worker, JsonSerializer.Serialize(metadata), release.Module, ct);
         await cf.SetSchedulesAsync(token, account, worker, manifest.Crons ?? [], ct);
         return manifest.Version;
+    }
+
+    /// <summary>What Cloudflare has not been told of the release's classes, or null when it knows it all. ⚠️ Told twice, it refuses the upload.</summary>
+    private static async Task<object?> ClassesAsync(CloudflareClient cf, string token, string account, string worker, IReadOnlyList<SiteReleases.ClassChange> changes, CancellationToken ct)
+    {
+        if (changes.Count == 0) return null;
+        var tag  = await cf.ClassTagAsync(token, account, worker, ct);
+        var next = changes.Select(c => c.Tag).ToList().IndexOf(tag ?? "") + 1;
+        if (next == changes.Count) return null;
+        var told = new Dictionary<string, object> { ["new_tag"] = changes[^1].Tag, ["steps"] = changes.Skip(next).Select(c => new { new_sqlite_classes = c.NewSqliteClasses }) };
+        if (tag is not null) told["old_tag"] = tag;
+        return told;
     }
 
     /// <summary>

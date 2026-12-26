@@ -2,11 +2,14 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Documents;
 using Avalonia.Layout;
+using Avalonia.LogicalTree;
 using Markdig;
 using Markdig.Extensions.Tables;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
+using Markdig.Parsers;
 using EveConsole.Localization;
+using EveConsole.Services.Online;
 
 namespace EveConsole.Views;
 
@@ -52,6 +55,77 @@ public static class MarkdownRenderer
             panel.Children.Add(Text(markdown ?? "", "md-codetext"));
         }
         return panel;
+    }
+
+    /// <summary>
+    /// What is formatted in a chat message: emphasis, code, quotes, lists and links, with a line break
+    /// where one was typed. ⚠️ Not headings, rules or HTML, and an indent is only an indent: a "#" or a
+    /// "---" in what somebody says is nearly always just that.
+    /// </summary>
+    private static readonly MarkdownPipeline ChatPipeline = BuildChat();
+
+    private static MarkdownPipeline BuildChat()
+    {
+        var chat = new MarkdownPipelineBuilder().UseEmphasisExtras(Markdig.Extensions.EmphasisExtras.EmphasisExtraOptions.Strikethrough)
+            .UseAutoLinks().UseSoftlineBreakAsHardlineBreak().DisableHtml().DisableHeadings();
+        chat.BlockParsers.TryRemove<ThematicBreakParser>();
+        chat.BlockParsers.TryRemove<IndentedCodeBlockParser>();
+        return chat.Build();
+    }
+
+    // Somebody named in a message, while Markdown is read: signs nobody types, which mean nothing to it.
+    private const char NameStart = '\uE000', NameEnd = '\uE001';
+
+    /// <summary>A chat message, with who it names shown by name.</summary>
+    /// <param name="me">The reader, whose own name stands out more.</param>
+    public static Control RenderChat(ChatMessage message, long me)
+    {
+        var panel = new StackPanel();
+        panel.Classes.Add("md-chat");
+        var body = message.Body.Replace(NameStart.ToString(), "", StringComparison.Ordinal).Replace(NameEnd.ToString(), "", StringComparison.Ordinal);
+        body = ChatWords.Marked(body, NameStart, NameEnd);
+        try
+        {
+            foreach (var block in Markdig.Markdown.Parse(body, ChatPipeline)) AddBlock(panel, block);
+        }
+        catch (Exception ex) when (ex is ArgumentException or InvalidOperationException)   // Nested deeper than anybody means.
+        {
+            panel.Children.Clear();
+        }
+        // ⚠️ Never nothing: what Markdown takes for a definition of a link, it shows nothing of.
+        if (panel.Children.Count == 0 && body.Length > 0) panel.Children.Add(Text(body, "md-p"));
+        foreach (var text in panel.GetSelfAndLogicalDescendants().OfType<SelectableTextBlock>()) NamePeople(text, message, me);
+        return panel;
+    }
+
+    private static void NamePeople(SelectableTextBlock block, ChatMessage message, long me)
+    {
+        if (block.Text is { } plain && plain.Contains(NameStart)) block.Text = ChatWords.Unmarked(plain, NameStart, NameEnd, message.Mentions);
+        if (block.Inlines is { } inlines) NamePeople(inlines, message, me);
+    }
+
+    private static void NamePeople(InlineCollection inlines, ChatMessage message, long me)
+    {
+        for (var i = 0; i < inlines.Count; i++)
+        {
+            if (inlines[i] is Span span) { NamePeople(span.Inlines, message, me); continue; }
+            if (inlines[i] is not Run { Text: { } text } run || !text.Contains(NameStart)) continue;
+            if (run.Classes.Contains("md-codespan")) { run.Text = ChatWords.Unmarked(text, NameStart, NameEnd, message.Mentions); continue; }
+
+            inlines.RemoveAt(i);
+            while (text.IndexOf(NameStart) is >= 0 and var from && text.IndexOf(NameEnd, from) is > 0 and var to)
+            {
+                if (from > 0) inlines.Insert(i++, new Run(text[..from]));
+                var id   = text[(from + 1)..to];
+                var name = new Run(ChatWords.Unmarked(text[from..(to + 1)], NameStart, NameEnd, message.Mentions));
+                name.Classes.Add("md-mention");
+                if (id.Length == 0 || id == me.ToString(System.Globalization.CultureInfo.InvariantCulture)) name.Classes.Add("me");
+                inlines.Insert(i++, name);
+                text = text[(to + 1)..];
+            }
+            if (text.Length > 0) inlines.Insert(i++, new Run(text));
+            i--;
+        }
     }
 
     private static void AddBlock(Panel host, Block block)

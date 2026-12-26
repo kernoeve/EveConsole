@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ErrOff" xml:space="preserve">
+    <value>このサーバーではチャットがオフです。</value>
+  </data>
+  <data name="ErrDirectsOff" xml:space="preserve">
+    <value>このサーバーではダイレクトメッセージがオフです。</value>
+  </data>
+  <data name="ErrBlocked" xml:space="preserve">
+    <value>この相手にはここでメッセージを送れません。</value>
+  </data>
+  <data name="ErrYouBlocked" xml:space="preserve">
+    <value>この相手をブロックしています。メッセージを送るにはブロックを解除してください。</value>
+  </data>
+  <data name="ErrMuted" xml:space="preserve">
+    <value>現在ここへの投稿を止められています。</value>
+  </data>
+  <data name="ErrReadOnly" xml:space="preserve">
+    <value>このチャンネルは読めますが、書き込めません。</value>
+  </data>
+  <data name="ErrNotModerator" xml:space="preserve">
+    <value>このチャンネルのモデレーターだけが行えます。</value>
+  </data>
+  <data name="ErrBadImage" xml:space="preserve">
+    <value>このメッセージの画像がなくなっています。もう一度追加してください。</value>
+  </data>
+  <data name="ErrNotAnImage" xml:space="preserve">
+    <value>ここで送れる画像は PNG と JPEG だけです。</value>
+  </data>
+  <data name="ErrTooFast" xml:space="preserve">
+    <value>一度に送るメッセージが多すぎます。1 分待ってからもう一度お試しください。</value>
+  </data>
+  <data name="ErrSlowMode" xml:space="preserve">
+    <value>このチャンネルは低速モードです。次のメッセージまで少し待ってください。</value>
+  </data>
+  <data name="ErrBadReaction" xml:space="preserve">
+    <value>ここではリアクションに使えません。</value>
+  </data>
+  <data name="ErrTooManyReactions" xml:space="preserve">
+    <value>このメッセージにはこれ以上別のリアクションを付けられません。</value>
+  </data>
+  <data name="ErrOwnContent" xml:space="preserve">
+    <value>自分自身を報告したりブロックしたりはできません。</value>
+  </data>
+  <data name="NoServer" xml:space="preserve">
+    <value>EVE Console はそのサーバーにサインインしていません。</value>
+  </data>
+  <data name="Picture" xml:space="preserve">
+    <value>画像</value>
+  </data>
+  <data name="StateLive" xml:space="preserve">
+    <value>接続済み</value>
+  </data>
+  <data name="StateConnecting" xml:space="preserve">
+    <value>接続中…</value>
+  </data>
+  <data name="StateOff" xml:space="preserve">
+    <value>チャットはオフ</value>
+  </data>
+  <data name="StateRefused" xml:space="preserve">
+    <value>サインアウトしました。設定のオンラインサービスからもう一度サインインしてください。</value>
+  </data>
+  <data name="ChatOffAdmin" xml:space="preserve">
+    <value>このサーバーのチャットはオフです。これは管理者にだけ表示されます。「チャットの管理」でオンにできます。</value>
+  </data>
+  <data name="MessageHint" xml:space="preserve">
+    <value>#{0} へのメッセージ</value>
+  </data>
+  <data name="KeptFor" xml:space="preserve">
+    <value>メッセージの保存期間は {0:N0} 日です。</value>
+  </data>
+  <data name="KeptForever" xml:space="preserve">
+    <value>メッセージはずっと保存されます。</value>
+  </data>
+  <data name="ThreadsOnly" xml:space="preserve">
+    <value>ここで新しいメッセージを書けるのは一部の人だけです。スレッドには返信できます。</value>
+  </data>
+  <data name="SlowModeNote" xml:space="preserve">
+    <value>低速モード：{0:N0} 秒ごとに 1 件。</value>
+  </data>
+  <data name="Edited" xml:space="preserve">
+    <value>（編集済み）</value>
+  </data>
+  <data name="OneReply" xml:space="preserve">
+    <value>返信 1 件</value>
+  </data>
+  <data name="Replies" xml:space="preserve">
+    <value>返信 {0:N0} 件</value>
+  </data>
+  <data name="NewReplies" xml:space="preserve">
+    <value>新着 {0:N0}</value>
+  </data>
+  <data name="InThread" xml:space="preserve">
+    <value>スレッド：{0}</value>
+  </data>
+  <data name="Thread" xml:space="preserve">
+    <value>スレッド</value>
+  </data>
+  <data name="CloseThread" xml:space="preserve">
+    <value>スレッドを閉じる</value>
+  </data>
+  <data name="ThreadHint" xml:space="preserve">
+    <value>このスレッドに返信</value>
+  </data>
+  <data name="AlsoInChannel" xml:space="preserve">
+    <value>#{0} にも表示</value>
+  </data>
+  <data name="MenuThread" xml:space="preserve">
+    <value>スレッドで返信</value>
+  </data>
+  <data name="MoreTip" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="MenuCopy" xml:space="preserve">
+    <value>テキストをコピー</value>
+  </data>
+  <data name="MenuReport" xml:space="preserve">
+    <value>報告…</value>
+  </data>
+  <data name="MenuBlock" xml:space="preserve">
+    <value>{0} をブロック</value>
+  </data>
+  <data name="MenuUnblock" xml:space="preserve">
+    <value>{0} のブロックを解除</value>
+  </data>
+  <data name="MenuMute" xml:space="preserve">
+    <value>{0} の投稿を止める…</value>
+  </data>
+  <data name="ConfirmBlock" xml:space="preserve">
+    <value>{0} をブロックしますか？このサーバーでダイレクトメッセージを送れなくなります。チャンネルでの発言は引き続き表示されます。</value>
+  </data>
+  <data name="ConfirmTakeDown" xml:space="preserve">
+    <value>{0} のこのメッセージを削除しますか？モデレーターが削除したことが全員に表示されます。</value>
+  </data>
+  <data name="Reported" xml:space="preserve">
+    <value>報告しました。このサーバーの管理者が確認します。</value>
+  </data>
+  <data name="ReportDirectNote" xml:space="preserve">
+    <value>このサーバーの管理者に表示されるのは、このメッセージとその前の 5 件だけです。会話のほかの部分は表示されません。</value>
+  </data>
+  <data name="ReportChannelNote" xml:space="preserve">
+    <value>このサーバーの管理者には、このメッセージとその前の 5 件が表示されます。</value>
+  </data>
+  <data name="YourThreads" xml:space="preserve">
+    <value>自分のスレッド</value>
+  </data>
+  <data name="NoThreads" xml:space="preserve">
+    <value>自分が始めた、返信した、または名前が出たスレッドがここに表示されます。</value>
+  </data>
+  <data name="FormatTip" xml:space="preserve">
+    <value>**太字**   *斜体*   ~~取り消し線~~   `コード`
+``` だけの行でコードブロックを始め、終えます。
+行の先頭に &gt; で引用、- でリストになります。
+@ と名前を入力すると、その人に知らせます。</value>
+  </data>
+  <data name="PictureTip" xml:space="preserve">
+    <value>原寸で表示</value>
+  </data>
+  <data name="SavePicture" xml:space="preserve">
+    <value>名前を付けて保存…</value>
+  </data>
+  <data name="Manage" xml:space="preserve">
+    <value>チャットの管理…</value>
+  </data>
+  <data name="ManageOn" xml:space="preserve">
+    <value>{0} のチャット</value>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="TabChannels" xml:space="preserve">
+    <value>チャンネル</value>
+  </data>
+  <data name="TabReports" xml:space="preserve">
+    <value>報告</value>
+  </data>
+  <data name="TabMuted" xml:space="preserve">
+    <value>投稿停止中</value>
+  </data>
+  <data name="LabelEnabled" xml:space="preserve">
+    <value>チャットをオンにする</value>
+  </data>
+  <data name="LabelDirects" xml:space="preserve">
+    <value>ダイレクトメッセージを送り合える</value>
+  </data>
+  <data name="DirectsNote" xml:space="preserve">
+    <value>報告された 1 件とその前の 5 件を除き、管理者にダイレクトメッセージは表示されません。サーバーの運営者に対しては暗号化されていません。</value>
+  </data>
+  <data name="LabelShowOnline" xml:space="preserve">
+    <value>オンラインの人を表示する</value>
+  </data>
+  <data name="ShowOnlineNote" xml:space="preserve">
+    <value>サインインしている全員に、誰が EVE Console を開いているかが見えます。</value>
+  </data>
+  <data name="LabelKeep" xml:space="preserve">
+    <value>メッセージと画像の保存期間</value>
+  </data>
+  <data name="KeepNote" xml:space="preserve">
+    <value>それより古いものは削除され、元に戻せません。</value>
+  </data>
+  <data name="KeepDays" xml:space="preserve">
+    <value>{0:N0} 日</value>
+  </data>
+  <data name="KeepOneYear" xml:space="preserve">
+    <value>1 年</value>
+  </data>
+  <data name="KeepTwoYears" xml:space="preserve">
+    <value>2 年</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>ずっと</value>
+  </data>
+  <data name="ConfirmKeep" xml:space="preserve">
+    <value>メッセージの保存期間を {0} にしますか？それより古いものはすべて削除され、元に戻せません。</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>保存しました。</value>
+  </data>
+  <data name="NewChannel" xml:space="preserve">
+    <value>新しいチャンネル</value>
+  </data>
+  <data name="LabelName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="LabelTopic" xml:space="preserve">
+    <value>トピック</value>
+  </data>
+  <data name="LabelRead" xml:space="preserve">
+    <value>読める人</value>
+  </data>
+  <data name="LabelPost" xml:space="preserve">
+    <value>書き込める人</value>
+  </data>
+  <data name="LabelModerate" xml:space="preserve">
+    <value>ほかのモデレーター</value>
+  </data>
+  <data name="ModerateNote" xml:space="preserve">
+    <value>モデレーターはメッセージを削除し、投稿を止められます。管理者は常に行えます。</value>
+  </data>
+  <data name="WhoEveryone" xml:space="preserve">
+    <value>サインインしている全員</value>
+  </data>
+  <data name="WhoGroups" xml:space="preserve">
+    <value>次のグループ：</value>
+  </data>
+  <data name="WhoAdmins" xml:space="preserve">
+    <value>管理者のみ</value>
+  </data>
+  <data name="LabelOpenThreads" xml:space="preserve">
+    <value>読める人は全員スレッドに返信できる</value>
+  </data>
+  <data name="LabelSlow" xml:space="preserve">
+    <value>低速モード</value>
+  </data>
+  <data name="SlowOff" xml:space="preserve">
+    <value>オフ</value>
+  </data>
+  <data name="SlowSeconds" xml:space="preserve">
+    <value>メッセージの間隔 {0:N0} 秒</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>上へ</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>下へ</value>
+  </data>
+  <data name="DeleteChannel" xml:space="preserve">
+    <value>チャンネルを削除</value>
+  </data>
+  <data name="ConfirmDeleteChannel" xml:space="preserve">
+    <value>#{0} とその中の発言をすべて削除しますか？元に戻せません。</value>
+  </data>
+  <data name="NoReports" xml:space="preserve">
+    <value>判断待ちの報告はありません。</value>
+  </data>
+  <data name="ReportInDirect" xml:space="preserve">
+    <value>ダイレクトメッセージ</value>
+  </data>
+  <data name="ReportedBy" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
+  <data name="ReportBefore" xml:space="preserve">
+    <value>その前</value>
+  </data>
+  <data name="ReportEarlier" xml:space="preserve">
+    <value>編集前</value>
+  </data>
+  <data name="ReportGone" xml:space="preserve">
+    <value>すでに削除されています。</value>
+  </data>
+  <data name="TakeDown" xml:space="preserve">
+    <value>削除する</value>
+  </data>
+  <data name="LeaveUp" xml:space="preserve">
+    <value>そのままにする</value>
+  </data>
+  <data name="NoMutes" xml:space="preserve">
+    <value>投稿を止められている人はいません。</value>
+  </data>
+  <data name="MutedUntil" xml:space="preserve">
+    <value>{0} まで</value>
+  </data>
+  <data name="MutedForever" xml:space="preserve">
+    <value>解除されるまで</value>
+  </data>
+  <data name="Everywhere" xml:space="preserve">
+    <value>すべての場所</value>
+  </data>
+  <data name="Lift" xml:space="preserve">
+    <value>投稿を再び許可</value>
+  </data>
+  <data name="MuteTitle" xml:space="preserve">
+    <value>{0} の投稿を止める</value>
+  </data>
+  <data name="MuteFor" xml:space="preserve">
+    <value>期間</value>
+  </data>
+  <data name="MuteWhere" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="MuteHour" xml:space="preserve">
+    <value>1 時間</value>
+  </data>
+  <data name="MuteDay" xml:space="preserve">
+    <value>1 日</value>
+  </data>
+  <data name="MuteWeek" xml:space="preserve">
+    <value>1 週間</value>
+  </data>
+  <data name="MuteReason" xml:space="preserve">
+    <value>理由（本人には伝わりません）</value>
+  </data>
+  <data name="MuteDo" xml:space="preserve">
+    <value>止める</value>
+  </data>
+  <data name="AlertNamed" xml:space="preserve">
+    <value>名前を呼ばれたか返信があったとき</value>
+  </data>
+</root>

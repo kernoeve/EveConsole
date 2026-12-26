@@ -244,6 +244,7 @@ public class AlarmActionKindNameConverter : IValueConverter
             Models.AlarmActionKind.Alert       => CommonText.AlarmActionAlert,
             Models.AlarmActionKind.Dialog      => CommonText.AlarmActionDialog,
             Models.AlarmActionKind.Send        => CommonText.AlarmActionSend,
+            Models.AlarmActionKind.EveChat     => CommonText.AlarmActionEveChat,
             _                                  => value?.ToString() ?? "",
         };
 

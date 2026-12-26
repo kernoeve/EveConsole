@@ -6,6 +6,7 @@ using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Jabber;
 using EveConsole.Services.Messages;
+using EveConsole.Services.Online;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -72,6 +73,13 @@ public sealed partial class MessagesLineVm(DmLine line, string shownSender, Emot
 
     public DmLine Line       => line;
 
+    /// <summary>The whole message, on EVEChat, for showing it with its formatting. Null once it is taken down.</summary>
+    public EveChatSaid? Said => IsDeleted ? null : line.Said;
+    public bool HasSaid      => Said is not null;
+    public bool ShowsPlain   => Said is null || Said.Message.Body.Length == 0;
+    public string EditedText => Said is { Message.EditedAt: not null } ? EveChatText.Edited : "";
+    public bool IsEdited     => EditedText.Length > 0;
+
     /// <summary>The emotes of the server the conversation is on. None for one that is not on Jabber.</summary>
     public EmoteSet Emotes   => IsDeleted ? EmoteSet.None : emotes;
     public long   Id         => line.Id;
@@ -82,16 +90,16 @@ public sealed partial class MessagesLineVm(DmLine line, string shownSender, Emot
     public string When       { get; } = ChatTime.Of(line.SentAt);
 
     /// <summary>The web addresses in the message, to open. Web only: a link in a chat decides nothing else.</summary>
-    public IReadOnlyList<string> Links { get; } = line.Deleted != EveConsole.Models.JabberDeleted.No ? [] : [.. UrlPattern().Matches(line.Body).Select(x => x.Value.TrimEnd('.', ',', ')', ';', ':', '!', '?', '\'', '"')).Distinct()];
+    public IReadOnlyList<string> Links { get; } = line.Deleted != EveConsole.Models.JabberDeleted.No || line.Said is not null ? [] : [.. UrlPattern().Matches(line.Body).Select(x => x.Value.TrimEnd('.', ',', ')', ';', ':', '!', '?', '\'', '"')).Distinct()];
     public bool HasLinks => Links.Count > 0;
 
     /// <summary>The pictures it links to, shown under it.</summary>
-    public IReadOnlyList<ChatPictureVm> Pictures => _pictures ??= ChatPictureVm.Of(Links);
+    public IReadOnlyList<ChatPictureVm> Pictures => _pictures ??= Said is { } said ? ChatPictureVm.Of(said) : ChatPictureVm.Of(Links);
     private IReadOnlyList<ChatPictureVm>? _pictures;
     public bool HasPictures => Pictures.Count > 0;
 
     /// <summary>The words, unless they are only a picture's link: the picture shows, with the link under it.</summary>
-    public bool ShowsBody => !(Pictures.Count == 1 && Body.Trim() == Pictures[0].Url);
+    public bool ShowsBody => Said is null && !(Pictures.Count == 1 && Body.Trim() == Pictures[0].Url);
 
     [System.Text.RegularExpressions.GeneratedRegex(@"https?://[^\s<>""]+", System.Text.RegularExpressions.RegexOptions.IgnoreCase)]
     private static partial System.Text.RegularExpressions.Regex UrlPattern();
@@ -235,8 +243,21 @@ public sealed class MessagesTabVm : ReactiveObject
     {
         var sender = line.IsOutgoing ? JabberText.SenderYou : Name;
         var reply = GroupChatViewModel.ReplyTextFor(line.ReplyId, line.ReplyQuote, Lines, l => l.MessageId, l => l.Sender, l => l.Body);
-        return new(line, sender, Emotes, new AvatarRef(Key.Source, Key.ServerId, line.IsOutgoing ? "me" : Key.Peer, line.IsOutgoing ? MyName : Name),
+        // On EVEChat everybody is a character, this account too, and has a portrait.
+        var me = line.Said?.Message.Author.Id.ToString(CultureInfo.InvariantCulture) ?? "me";
+        var vm = new MessagesLineVm(line, sender, Emotes, new AvatarRef(Key.Source, Key.ServerId, line.IsOutgoing ? me : Key.Peer, line.IsOutgoing ? MyName : Name),
             reply, _source.CanEditMessages, _source.CanDeleteIn(Key));
+        if (vm.Said is { } said) vm.SetReactions(EveChatSaid.ReactionsOf(said.Session, said.Message));
+        return vm;
+    }
+
+    public bool IsEveChat => Key.Source == EveChatDmSource.Name;
+
+    /// <summary>One message is not as it was.</summary>
+    public void Replace(DmLine line)
+    {
+        for (var i = 0; i < Lines.Count; i++)
+            if (Lines[i].Id == line.Id) { Lines[i] = ToVm(line); MarkLines(); return; }
     }
 
     /// <summary>Which line can be corrected, and which says it was seen: both only ever the latest of their kind.</summary>
@@ -246,7 +267,7 @@ public sealed class MessagesTabVm : ReactiveObject
         var seen = Lines.LastOrDefault(l => l.IsOutgoing && l.Line.SeenByThem);
         foreach (var line in Lines)
         {
-            line.CanEdit = ReferenceEquals(line, editable);
+            line.CanEdit = line.Said is { IsOwn: true } || ReferenceEquals(line, editable);   // EVEChat lets any of them be changed, not only the latest.
             line.ShowSeen = ReferenceEquals(line, seen);
         }
     }
@@ -494,6 +515,7 @@ public sealed class MessagesViewModel : ReactiveObject
         _service.UnreadChanged += QueueRefresh;
         _service.Arrived += (key, line, alert) => OnUi.Post(() => OnArrived(key, line, alert));
         _service.Edited += key => OnUi.Post(() => { if (TabOf(key) is { } tab) _ = tab.LoadAsync(); });
+        _service.LineChanged += (key, line) => OnUi.Post(() => { TabOf(key)?.Replace(line); LineReplaced?.Invoke(key, line); });
         _service.ReactionsChanged += key => OnUi.Post(() => { if (TabOf(key) is { } tab) _ = tab.LoadReactionsAsync(); });
         _service.Typing += (key, typing) => OnUi.Post(() => TabOf(key)?.TheyAreTyping(typing));
 
@@ -536,7 +558,9 @@ public sealed class MessagesViewModel : ReactiveObject
         set
         {
             this.RaiseAndSetIfChanged(ref _findWords, value);
+            _elsewhere = [];
             FillPeople();
+            _ = FindElsewhereAsync(value);
         }
     }
 
@@ -554,11 +578,26 @@ public sealed class MessagesViewModel : ReactiveObject
         FillPeople();
     }
 
+    private IReadOnlyList<DmPerson> _elsewhere = [];
+
+    /// <summary>People a server knows who are not on now, or who it does not say are. Asked once typing has stopped for a moment.</summary>
+    private async Task FindElsewhereAsync(string words)
+    {
+        if (!IsFinding || words.Trim().Length < 2) return;
+        await Task.Delay(300);
+        if (words != FindWords) return;
+        var found = await _service.FindElsewhereAsync(words.Trim());
+        if (words != FindWords || !IsFinding) return;
+        _elsewhere = found;
+        FillPeople();
+    }
+
     private void FillPeople()
     {
         if (!IsFinding) return;
 
-        var found = _service.FindOnline(FindWords);
+        IReadOnlyList<DmPerson> found = _service.FindOnline(FindWords);
+        found = [.. found, .. _elsewhere.Where(e => found.All(f => f.Key != e.Key))];
         var shown = found.Take(MostPeopleListed).ToList();
 
         // Replaced only when someone came or went: a list that rebuilds under the pointer loses the click.
@@ -694,6 +733,9 @@ public sealed class MessagesViewModel : ReactiveObject
 
     /// <summary>A message came or went, in any conversation. On the UI thread.</summary>
     public event Action<DmKey, DmLine>? LineArrived;
+
+    /// <summary>A message is not as it was, in any conversation. On the UI thread.</summary>
+    public event Action<DmKey, DmLine>? LineReplaced;
 
     /// <summary>Every saved conversation, newest first, whatever the tool's list is searched for.</summary>
     public IReadOnlyList<MessagesConversationVm> AllConversations() =>

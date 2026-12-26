@@ -254,7 +254,7 @@
     <value>Supprimer mes publications</value>
   </data>
   <data name="ConfirmDeleteAllMine" xml:space="preserve">
-    <value>Supprimer tous les commentaires, articles, montages et dispositions publiés par {0} ? Cette action est irréversible.</value>
+    <value>Supprimer tous les commentaires, articles, montages, dispositions et messages de discussion publiés par {0} ? Cette action est irréversible.</value>
   </data>
   <data name="DeletedAllMine" xml:space="preserve">
     <value>Publications supprimées : {0:N0}</value>

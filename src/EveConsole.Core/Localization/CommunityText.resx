@@ -334,10 +334,10 @@
   </data>
   <data name="DeleteAllMine" xml:space="preserve">
     <value>Delete My Posts</value>
-    <comment>Settings, Online Services: button that deletes every comment, article, fit and layout this character has posted.</comment>
+    <comment>Settings, Online Services: button that deletes every comment, article, fit, layout and chat message this character has posted.</comment>
   </data>
   <data name="ConfirmDeleteAllMine" xml:space="preserve">
-    <value>Delete every comment, article, fit and layout {0} has posted? This cannot be undone.</value>
+    <value>Delete every comment, article, fit, layout and chat message {0} has posted? This cannot be undone.</value>
     <comment>Asked before everything this character has posted is deleted. {0} is the character's name.</comment>
   </data>
   <data name="DeletedAllMine" xml:space="preserve">

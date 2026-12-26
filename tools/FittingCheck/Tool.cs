@@ -23,7 +23,10 @@ public static class Headless
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<Application>()
             .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = true })
-            .UseReactiveUI(_ => { });
+            .UseReactiveUI(_ => { })
+            // ⚠️ By hand: the checks before this one started ReactiveUI with no window, and it takes no scheduler after that.
+            // Without it the finder searches on a thread of its own, over the list being read here.
+            .AfterSetup(_ => ReactiveUI.RxSchedulers.MainThreadScheduler = AvaloniaScheduler.Instance);
 }
 
 /// <summary>
@@ -230,7 +233,8 @@ internal static class ToolChecks
         async Task<List<int>> Find(string text, string kind = "All", bool fitsOnly = true)
         {
             vm.SearchText = text; vm.KindFilter = kind; vm.FitsOnly = fitsOnly;
-            await vm.RunSearchAsync();
+            // ⚠️ The finder searches by itself a moment after what is typed changes, and that one takes over from this.
+            while (!await vm.RunSearchAsync()) { }
             return vm.SearchResults.Select(r => r.TypeId).ToList();
         }
         Same("finder: by name", [S.Gun], await Find("railgun"));

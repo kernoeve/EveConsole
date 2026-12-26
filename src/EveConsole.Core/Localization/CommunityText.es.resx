@@ -254,7 +254,7 @@
     <value>Eliminar mis publicaciones</value>
   </data>
   <data name="ConfirmDeleteAllMine" xml:space="preserve">
-    <value>¿Eliminar todos los comentarios, artículos, equipamientos y diseños que ha publicado {0}? No se puede deshacer.</value>
+    <value>¿Eliminar todos los comentarios, artículos, equipamientos, diseños y mensajes de chat que ha publicado {0}? No se puede deshacer.</value>
   </data>
   <data name="DeletedAllMine" xml:space="preserve">
     <value>Publicaciones eliminadas: {0:N0}</value>

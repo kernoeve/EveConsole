@@ -180,6 +180,7 @@ public static class ServiceRegistration
         services.AddSingleton<SubjectNames>();
         services.AddSingleton<SharedFits>();
         services.AddSingleton<OnlinePresence>();
+        services.AddSingleton<EveChatService>();
         services.AddSingleton<DiscordService>();
         services.AddSingleton<SellingCosts>();
         services.AddSingleton<IndustryOpportunitiesService>();
@@ -508,6 +509,7 @@ public static class ServiceRegistration
         services.AddSingleton<EveConsole.Services.Messages.IDmSource, EveConsole.Services.Messages.MumbleDmSource>();
         services.AddSingleton<EveConsole.Services.Irc.IrcService>();
         services.AddSingleton<EveConsole.Services.Messages.IDmSource, EveConsole.Services.Messages.IrcDmSource>();
+        services.AddSingleton<EveConsole.Services.Messages.IDmSource, EveConsole.Services.Messages.EveChatDmSource>();
         services.AddSingleton<EveConsole.Services.Messages.DirectMessagesService>();
         services.AddSingleton<ClientSignals>();
         services.AddSingleton<NtfyService>();

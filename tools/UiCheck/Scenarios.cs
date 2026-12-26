@@ -53,6 +53,7 @@ static partial class Scenarios
         await Run("tool containers", ToolContainers);
         await Run("community", Community);
         await Run("articles", Articles);
+        await Run("evechat", EveChat);
         await Run("web page", WebPageTool);
     }
 

@@ -27,6 +27,8 @@ public partial class MessagesView : UserControl
 
         DraftBox.AddHandler(KeyDownEvent, OnDraftKey, RoutingStrategies.Tunnel);
         EmoteBox.Target = DraftBox;
+        // ⚠️ On the way down: a message's text has a menu of its own, which would otherwise be the one to come up.
+        LineList.AddHandler(ContextRequestedEvent, OnLineMenu, RoutingStrategies.Tunnel);
         ChatPaste.Hook(DraftBox, () => _watching is { CanAttach: true, IsSendingFile: false }, (content, name, size) => _watching!.SendFileAsync(content, name, size));
         FindBox.AddHandler(KeyDownEvent, OnFindKey, RoutingStrategies.Tunnel);
 
@@ -92,7 +94,7 @@ public partial class MessagesView : UserControl
 
     private void OnOpenPicture(object? sender, RoutedEventArgs e)
     {
-        if (sender is Control { DataContext: ChatPictureVm picture }) ExternalLinks.Open(picture.Url);
+        if (sender is Control { DataContext: ChatPictureVm picture } at) _ = PictureWindow.OpenAsync(picture, at);
     }
 
     /// <summary>A picture arriving grows its line: a chat read at its end stays there, one scrolled back is left alone.</summary>
@@ -235,6 +237,23 @@ public partial class MessagesView : UserControl
     {
         if (LineOf<MessagesLineVm>(sender) is not { } line || _watching is not { } tab) return;
         if (await AskAsync(EveConsole.Localization.JabberText.ConfirmDeleteOwn)) await tab.DeleteOwnAsync(line);
+    }
+
+    private void OnMore(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control at && LineOf<MessagesLineVm>(sender) is { } line) ShowLineMenu(at, line);
+    }
+
+    private void OnLineMenu(object? sender, ContextRequestedEventArgs e)
+    {
+        if (LineOf<MessagesLineVm>(e.Source) is not { HasSaid: true } line || ChatMenus.IsOnSelection(e)) return;
+        e.Handled = true;
+        ShowLineMenu((Control)sender!, line);
+    }
+
+    private void ShowLineMenu(Control at, MessagesLineVm line)
+    {
+        if (line.Said is { } said && _watching is { } tab) ChatMenus.Show(at, ChatMenus.ForMessage(this, said, text => tab.StatusText = text, null, null));
     }
 
     private void OnCancelDraftMode(object? sender, RoutedEventArgs e) => _watching?.CancelDraftMode();

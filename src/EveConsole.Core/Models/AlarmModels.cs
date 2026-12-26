@@ -25,9 +25,12 @@ public enum AlarmActionKind
     /// </summary>
     TtsDirect   = 4,
 
+    /// <summary>Posted to an EVEChat channel, as the character signed in to that server.</summary>
+    EveChat     = 5,
+
     /// <summary>Sent to a Slack or Discord webhook or to an ntfy topic, for when nobody is at the PC. By the worker, once,
     /// whatever clients there are (<see cref="Services.AlarmPoster"/>).</summary>
-    Send        = 5,
+    Send        = 6,
 }
 
 /// <summary>

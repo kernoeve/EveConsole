@@ -16,6 +16,7 @@
     <ComboBox x:Name="Reason" HorizontalAlignment="Stretch" FontSize="12" />
     <TextBlock Text="{x:Static loc:CommunityText.ReportNoteLabel}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
     <TextBox x:Name="Note" AcceptsReturn="True" TextWrapping="Wrap" Height="80" MaxLength="500" FontSize="12" />
+    <TextBlock x:Name="SeenText" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Spacing="10" Margin="0 6 0 0">
       <Button Content="{x:Static loc:CommonText.Cancel}" Click="OnCancel" Padding="20 5" IsCancel="True" />
       <Button Content="{x:Static loc:CommunityText.SendReport}" Click="OnSend" Padding="20 5" />

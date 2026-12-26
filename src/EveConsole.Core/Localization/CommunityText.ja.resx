@@ -254,7 +254,7 @@
     <value>自分の投稿を削除</value>
   </data>
   <data name="ConfirmDeleteAllMine" xml:space="preserve">
-    <value>{0} が投稿したコメント、記事、装備、レイアウトをすべて削除しますか？ 元に戻せません。</value>
+    <value>{0} が投稿したコメント、記事、装備、レイアウト、チャットメッセージをすべて削除しますか？ 元に戻せません。</value>
   </data>
   <data name="DeletedAllMine" xml:space="preserve">
     <value>削除した投稿: {0:N0}</value>

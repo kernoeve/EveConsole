@@ -35,9 +35,15 @@ public sealed class SiteReleases(HttpClient github, bool prereleases = false, st
     public sealed record Manifest(
         string Name, string Version, int Protocol, int SchemaVersion, string Script, string Sha256,
         string? CompatibilityDate, string[]? CompatibilityFlags, ManifestBindings? Bindings,
-        string[]? Crons = null, Migration[]? Migrations = null);
+        string[]? Crons = null, Migration[]? Migrations = null, ClassChange[]? Classes = null);
 
-    public sealed record ManifestBindings(string? D1, Dictionary<string, string>? Vars, string[]? Secrets, string? R2 = null);
+    public sealed record ManifestBindings(string? D1, Dictionary<string, string>? Vars, string[]? Secrets, string? R2 = null, ObjectBinding[]? DurableObjects = null);
+
+    /// <summary>A Durable Object: what the module calls it, and its class.</summary>
+    public sealed record ObjectBinding(string Name, string ClassName);
+
+    /// <summary>What Cloudflare is told once about the module's classes, by tag, in order.</summary>
+    public sealed record ClassChange(string Tag, string[] NewSqliteClasses);
 
     /// <summary>One change to the tables, in the order they are run in.</summary>
     public sealed record Migration(string Name, string Sql);

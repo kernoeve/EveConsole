@@ -7,6 +7,7 @@ using System.Text.Json.Nodes;
 using EveConsole.Alarms;
 using EveConsole.Models;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -371,7 +372,8 @@ public sealed class AlarmActionVm : ReactiveObject
         Func<Task<string?>>               pickFile,
         AlarmActionKind                   kind,
         JsonElement                       cfg,
-        AlarmSendVm                       send)
+        AlarmSendVm                       send,
+        IReadOnlyList<EveChatService.Target>? channels = null)
     {
         Send            = send;
         _sounds         = sounds;
@@ -390,6 +392,13 @@ public sealed class AlarmActionVm : ReactiveObject
         _title       = Str(cfg, "title") ?? "";
         _body        = Str(cfg, "body") ?? Str(cfg, "message") ?? "";
         _instruction = Str(cfg, "instruction") ?? "";
+        Channels     = channels ?? [];
+        // ⚠️ One that cannot be posted to now is kept: its server may only be away.
+        if (Str(cfg, "server") is { } server && Str(cfg, "channel") is { } channel)
+        {
+            _channel = Channels.FirstOrDefault(c => c.Address == server && c.ChannelId == channel) ?? new(server, channel, $"{server}: …");
+            if (!Channels.Contains(_channel)) Channels = [.. Channels, _channel];
+        }
         _stage       = Int(cfg, "stage") ?? 0;
         _loop        = cfg.ValueKind == JsonValueKind.Object && cfg.TryGetProperty("loop", out var lp) && lp.ValueKind == JsonValueKind.True;
 
@@ -461,12 +470,14 @@ public sealed class AlarmActionVm : ReactiveObject
             this.RaisePropertyChanged(nameof(IsAlert));
             this.RaisePropertyChanged(nameof(IsDialog));
             this.RaisePropertyChanged(nameof(IsSend));
+            this.RaisePropertyChanged(nameof(IsEveChat));
             this.RaisePropertyChanged(nameof(HasText));
         }
     }
 
     public IReadOnlyList<AlarmActionKind> AvailableKinds { get; } =
-        [AlarmActionKind.Sound, AlarmActionKind.TtsDirect, AlarmActionKind.AgentNotify, AlarmActionKind.Alert, AlarmActionKind.Dialog, AlarmActionKind.Send];
+        [AlarmActionKind.Sound, AlarmActionKind.TtsDirect, AlarmActionKind.AgentNotify, AlarmActionKind.Alert, AlarmActionKind.Dialog, AlarmActionKind.EveChat,
+         AlarmActionKind.Send];
 
     public ObservableCollection<AlarmSound> AvailableSounds { get; }
 
@@ -495,6 +506,14 @@ public sealed class AlarmActionVm : ReactiveObject
 
     /// <summary>Where it is sent, for that kind of action.</summary>
     public AlarmSendVm Send { get; }
+
+    public bool IsEveChat => Kind == AlarmActionKind.EveChat;
+
+    /// <summary>The EVEChat channels this character may post in.</summary>
+    public IReadOnlyList<EveChatService.Target> Channels { get; }
+    public bool HasChannels => Channels.Count > 0;
+    private EveChatService.Target? _channel;
+    public EveChatService.Target? Channel { get => _channel; set => this.RaiseAndSetIfChanged(ref _channel, value); }
 
     /// <summary>Takes this action out of whichever list owns it. Set by that list.</summary>
     public Action<AlarmActionVm>? OnRemove { get; set; }
@@ -541,6 +560,10 @@ public sealed class AlarmActionVm : ReactiveObject
                 break;
             case AlarmActionKind.AgentNotify:
                 if (!string.IsNullOrWhiteSpace(Instruction)) o["instruction"] = Instruction;
+                break;
+            case AlarmActionKind.EveChat:
+                if (Channel is { } at) { o["server"] = at.Address; o["channel"] = at.ChannelId; }
+                if (!string.IsNullOrWhiteSpace(Body)) o["message"] = Body;
                 break;
             // Empty means "say what the check composed", which is the point of the action.
             case AlarmActionKind.TtsDirect:
@@ -653,6 +676,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     private readonly AlarmMuteState _mute;
     private readonly AlarmPoster    _poster;
     private readonly IDisposable    _destinationsFollowed;
+    private readonly EveChatService? _eveChat;
 
     /// <summary>
     /// ⚠️ Reads through the shared state rather than keeping a copy, so this button and the
@@ -669,8 +693,10 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         AlarmService      service,
         AlarmSoundService sounds,
         AlarmMuteState    mute,
-        AlarmPoster       poster)
+        AlarmPoster       poster,
+        EveChatService?   eveChat = null)
     {
+        _eveChat = eveChat;
         _mute = mute;
         mute.Changed += OnMuteChanged;
 
@@ -787,7 +813,7 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
     private AlarmActionVm NewActionVm(AlarmActionKind kind, JsonElement cfg) =>
         new(_sounds, SoundCatalog,
             () => PickSoundFileCallback?.Invoke() ?? Task.FromResult<string?>(null),
-            kind, cfg, new AlarmSendVm(Destinations, _poster, () => Name, cfg))
+            kind, cfg, new AlarmSendVm(Destinations, _poster, () => Name, cfg), _eveChat?.Targets())
         { StageCount = Condition?.Stages ?? 0, OnRemove = a => Actions.Remove(a), OnPlayed = AudioChanged };
 
     /// <summary>A new action for a stage's list — a sound, like the flat list's default, to be changed.</summary>

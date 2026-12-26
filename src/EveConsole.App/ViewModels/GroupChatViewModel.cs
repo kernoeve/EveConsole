@@ -6,11 +6,12 @@ using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Jabber;
 using EveConsole.Services.Mumble;
+using EveConsole.Services.Online;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
 
-public enum GroupRowKind { JabberServer, Room, Invite, MumbleServer, IrcServer, IrcChannel, IrcInvite }
+public enum GroupRowKind { JabberServer, Room, Invite, MumbleServer, IrcServer, IrcChannel, IrcInvite, EveChatServer, EveChatChannel }
 
 /// <summary>
 /// A line on the left: a server, or a room under one.
@@ -41,10 +42,11 @@ public sealed class GroupChatRowVm : ReactiveObject
 
     public string Identity => $"{Kind}:{ServerId}:{Key}";
 
-    public bool IsServer => Kind is GroupRowKind.JabberServer or GroupRowKind.MumbleServer or GroupRowKind.IrcServer;
+    public bool IsServer => Kind is GroupRowKind.JabberServer or GroupRowKind.MumbleServer or GroupRowKind.IrcServer or GroupRowKind.EveChatServer;
 
-    /// <summary>A room with saved conversation: a Jabber room or an IRC channel.</summary>
-    public bool IsRoom => Kind is GroupRowKind.Room or GroupRowKind.IrcChannel;
+    /// <summary>A room with a conversation to go back through: a Jabber room, an IRC channel or an EVEChat one.</summary>
+    public bool IsRoom => Kind is GroupRowKind.Room or GroupRowKind.IrcChannel or GroupRowKind.EveChatChannel;
+    public bool IsEveChat => Kind is GroupRowKind.EveChatServer or GroupRowKind.EveChatChannel;
     public bool IsMumble => Kind == GroupRowKind.MumbleServer;
 
     /// <summary>⚠️ Which service a row is: server ids are each service's own, so a Jabber server and an IRC server can share one.</summary>
@@ -117,7 +119,7 @@ public sealed class GroupChatRowVm : ReactiveObject
 public sealed partial class GroupLineVm : ReactiveObject
 {
     public GroupLineVm(long id, string sender, string body, string when, string channel, bool isMention, EmoteSet? emotes = null,
-        int deleted = JabberDeleted.No, string deletedReason = "")
+        int deleted = JabberDeleted.No, string deletedReason = "", EveChatSaid? said = null)
     {
         Id = id;
         IsDeleted = deleted != JabberDeleted.No;
@@ -127,8 +129,10 @@ public sealed partial class GroupLineVm : ReactiveObject
         When = when;
         Channel = channel;
         IsMention = isMention && !IsDeleted;
-        Links = IsDeleted ? [] : [.. UrlPattern().Matches(body).Select(x => x.Value.TrimEnd('.', ',', ')', ';', ':', '!', '?', '\'', '"')).Distinct()];
-        Pictures = ChatPictureVm.Of(Links);
+        Said = IsDeleted ? null : said;
+        // On EVEChat its links are in its words, and its pictures come with it.
+        Links = IsDeleted || said is not null ? [] : [.. UrlPattern().Matches(body).Select(x => x.Value.TrimEnd('.', ',', ')', ';', ':', '!', '?', '\'', '"')).Distinct()];
+        Pictures = Said is { } whole ? ChatPictureVm.Of(whole) : ChatPictureVm.Of(Links);
     }
 
     /// <summary>The pictures it links to, shown under it.</summary>
@@ -136,7 +140,27 @@ public sealed partial class GroupLineVm : ReactiveObject
     public bool HasPictures => Pictures.Count > 0;
 
     /// <summary>The words, unless they are only a picture's link: the picture shows, with the link under it.</summary>
-    public bool ShowsBody => !(Pictures.Count == 1 && Body.Trim() == Pictures[0].Url);
+    public bool ShowsBody => Said is null && !(Pictures.Count == 1 && Body.Trim() == Pictures[0].Url);
+
+    /// <summary>The whole message, on EVEChat, for showing it with its formatting. Null once it is taken down.</summary>
+    public EveChatSaid? Said { get; }
+    public bool HasSaid => Said is not null;
+
+    /// <summary>Said that way where there is only room for words, as on a panel.</summary>
+    public bool ShowsPlain => Said is null || Said.Message.Body.Length == 0;
+
+    public string EditedText { get; init; } = "";
+    public bool IsEdited => EditedText.Length > 0;
+
+    /// <summary>How many answers a message has, which opens them.</summary>
+    public string ThreadText { get; init; } = "";
+    public bool HasThread => ThreadText.Length > 0;
+
+    /// <summary>The thread it begins or is in. 0 for none.</summary>
+    public long Thread { get; init; }
+
+    /// <summary>In the thread itself, where answering is what the box below is for.</summary>
+    public bool InThread { get; init; }
 
     /// <summary>A deleted message keeps its place, and says so, as other clients show it.</summary>
     public bool IsDeleted { get; }
@@ -167,7 +191,7 @@ public sealed partial class GroupLineVm : ReactiveObject
     /// <summary>One of this account's, which it can take back.</summary>
     public bool CanDelete => !IsDeleted && (Redactable || IsOutgoing && ReactTarget.Length > 0 && MessageId.Length > 0);
 
-    public bool CanReply => CanReact;
+    public bool CanReply => CanReact && !InThread;
 
     public ObservableCollection<ReactionChipVm> Reactions { get; } = [];
 
@@ -230,6 +254,9 @@ public sealed record JabberOccupantVm(string Nick, string Dot, string Role)
 
     /// <summary>All the room says about them: affiliation, real address, whether it is the person themselves.</summary>
     public XmppOccupant? Person { get; init; }
+
+    /// <summary>On EVEChat: the character. Null elsewhere.</summary>
+    public OnlineCharacter? Character { get; init; }
 
     public bool IsSelf => Person?.Self ?? IrcSelf;
 
@@ -338,9 +365,11 @@ public sealed partial class GroupChatViewModel : ReactiveObject
     private bool _loadingDetail;
 
     public GroupChatViewModel(JabberService jabber, MumbleService mumble, AppPreferencesService prefs, AlarmSoundService sound, AlarmMuteState mute, EmoteService? emotes = null,
-        EveConsole.Services.Irc.IrcService? irc = null)
+        EveConsole.Services.Irc.IrcService? irc = null, EveChatService? eveChat = null, GroupDirectory? directory = null)
     {
         _irc = irc;
+        _eveChat = eveChat;
+        _directory = directory;
         _emotes = emotes;
         _jabber = jabber;
         _mumble = mumble;
@@ -365,12 +394,14 @@ public sealed partial class GroupChatViewModel : ReactiveObject
                  })
             command.ThrownExceptions.Subscribe(e => StatusText = e.Message);
 
-        AlertChoices =
+        _alertChoices =
         [
             new(JabberRoomAlert.Mentions, JabberText.RoomAlertMentions),
             new(JabberRoomAlert.All, JabberText.RoomAlertAll),
             new(JabberRoomAlert.None, JabberText.RoomAlertNone),
         ];
+        // Keywords are Jabber's, and threads are EVEChat's.
+        _eveChatAlertChoices = [new(JabberRoomAlert.Mentions, EveChatText.AlertNamed), .. _alertChoices.Skip(1)];
 
         // ⚠️ The one list of room types, for both dropdowns and the room list: a new type only needs adding here.
         RoomTypeChoices =
@@ -404,6 +435,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         _mumble.SessionChanged += _ => QueueRefresh();
         _mumble.ChatReceived += (session, line) => OnUi.Post(() => { OnMumbleChat(session, line); RaisePanelLine(session, line); });
         HookIrc();
+        HookEveChat();
 
         QueueRefresh();
     }
@@ -423,6 +455,8 @@ public sealed partial class GroupChatViewModel : ReactiveObject
             this.RaiseAndSetIfChanged(ref _selectedRow, value);
             IsAddingRooms = false;
             CancelDraftMode();
+            CloseThread();
+            TypingText = "";
             this.RaisePropertyChanged(nameof(Draft));
             DraftEmotes = value is { IsRoom: true } room ? EmotesOf(room.ServerId) : EmoteSet.None;
             _ = OpenSelectedAsync();
@@ -527,6 +561,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
             AddJabberRows(rows, session, rooms);
 
         await AddIrcRowsAsync(rows);
+        AddEveChatRows(rows);
 
         foreach (var session in _mumble.Sessions.OrderBy(s => NameOf(s), StringComparer.CurrentCultureIgnoreCase))
         {
@@ -635,9 +670,12 @@ public sealed partial class GroupChatViewModel : ReactiveObject
 
     public bool ShowWelcome => !HasServers;
     public bool ShowNothing => HasServers && SelectedRow is null && !IsAddingRooms;
-    public bool ShowConversation => SelectedRow is { Kind: GroupRowKind.Room or GroupRowKind.MumbleServer or GroupRowKind.IrcChannel } && !IsAddingRooms;
-    public bool ShowOccupants => SelectedRow is { IsRoom: true } && !IsAddingRooms;
+    public bool ShowConversation => SelectedRow is { Kind: GroupRowKind.Room or GroupRowKind.MumbleServer or GroupRowKind.IrcChannel or GroupRowKind.EveChatChannel } && !IsAddingRooms;
+    public bool ShowOccupants => SelectedRow is { IsRoom: true } row && !IsAddingRooms && (!row.IsEveChat || Occupants.Count > 0 && Thread is null);
     public bool ShowRoomControls => SelectedRow is { IsRoom: true };
+
+    /// <summary>A room joined by choice, which can be left, and is for something in particular.</summary>
+    public bool ShowRoomChoices => ShowRoomControls && !SelectedRow!.IsEveChat;
     public bool ShowSubchannels => SelectedRow is { IsMumble: true };
     public bool ShowJabberServer => SelectedRow is { Kind: GroupRowKind.JabberServer or GroupRowKind.IrcServer } && !IsAddingRooms;
     public bool ShowInvite => SelectedRow is { Kind: GroupRowKind.Invite or GroupRowKind.IrcInvite };
@@ -688,6 +726,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
             if (SelectedRow is not { } row || Draft == value) return;
             _drafts[row.Identity] = value;
             this.RaisePropertyChanged();
+            if (row.IsEveChat && value.Length > 0) SayEveChatTyping(row, null);
         }
     }
 
@@ -706,7 +745,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
 
     private void RaisePanes()
     {
-        foreach (var name in new[] { nameof(ShowNothing), nameof(ShowConversation), nameof(ShowOccupants), nameof(ShowRoomControls), nameof(ShowSubchannels), nameof(ShowJabberServer), nameof(ShowInvite), nameof(ShowAddRooms) })
+        foreach (var name in new[] { nameof(ShowNothing), nameof(ShowConversation), nameof(ShowOccupants), nameof(ShowRoomControls), nameof(ShowSubchannels), nameof(ShowJabberServer), nameof(ShowInvite), nameof(ShowAddRooms), nameof(ShowRoomChoices), nameof(ShowEveChatServer), nameof(ShowThread), nameof(IsEveChatChannel), nameof(AlertChoices) })
             this.RaisePropertyChanged(name);
     }
 
@@ -729,6 +768,17 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         else if (row is { IsIrc: true, IsRoom: true })
         {
             if (!await OpenIrcChannelAsync(row)) return;
+        }
+        else if (row is { Kind: GroupRowKind.EveChatServer })
+        {
+            Threads.Clear();
+            HasNoThreads = false;
+            if (EveChatOf(row) is { } chat) await LoadThreadsAsync(chat);
+            return;
+        }
+        else if (row is { IsEveChat: true, IsRoom: true })
+        {
+            if (!await OpenEveChatChannelAsync(row)) return;
         }
         else if (row is { IsRoom: true })
         {
@@ -807,6 +857,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
     public void BeginEdit(GroupLineVm line)
     {
         if (!line.CanEdit) return;
+        if (line.Said is { } said) foreach (var who in said.Message.Mentions) NameChosen(who);
         _mode = DraftMode.Edit;
         _modeLine = line;
         DraftBarText = JabberText.EditingMessage;
@@ -849,6 +900,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
     {
         if (!line.CanDelete || SelectedRow is not { IsRoom: true } row) return;
         if (row.IsIrc) { await IrcDeleteAsync(row, line); return; }
+        if (row.IsEveChat) { await EveChatDeleteAsync(line); return; }
         if (JabberOf(row) is not { } session) return;
 
         StatusText = "";
@@ -885,6 +937,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
             if (_mumbleUnread.Remove(row.ServerId)) QueueRefresh();
         }
         else if (row is { IsIrc: true, IsRoom: true } && _irc is { } irc) await Task.Run(() => irc.MarkReadAsync(row.ServerId, row.Key));
+        else if (row.IsEveChat) await MarkEveChatReadAsync(row);
         else if (row.IsRoom) await Task.Run(() => _jabber.MarkReadAsync(row.ServerId, row.Key));
     }
 
@@ -914,7 +967,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
     private void Add(GroupLineVm line)
     {
         Lines.Add(line);
-        if (line.IsOutgoing) MarkLastEditable();
+        if (line is { IsOutgoing: true, HasSaid: false }) MarkLastEditable();
         if (Lines.Count > MostShown)
         {
             Lines.RemoveAt(0);
@@ -935,7 +988,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         var server = "";
         foreach (var row in Rows)
         {
-            if (row.Kind is GroupRowKind.JabberServer or GroupRowKind.IrcServer) { server = row.ShownText; continue; }
+            if (row.Kind is GroupRowKind.JabberServer or GroupRowKind.IrcServer or GroupRowKind.EveChatServer) { server = row.ShownText; continue; }
             if (row.IsRoom) list.Add((row.Identity, $"{row.ShownText} · {server}"));
             else if (row.IsMumble) list.Add((row.Identity, $"{row.ShownText} · Mumble"));
         }
@@ -950,12 +1003,16 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         if (row.IsMumble)
             return (MumbleOf(row) is { } session ? [.. session.Chat.Select(l => ToLine(session, l))] : [], false);
         if (row.IsIrc) return await IrcPanelLinesAsync(row);
+        if (row.IsEveChat) return await EveChatPanelLinesAsync(row);
         var page = await Task.Run(() => _jabber.LoadConversationAsync(row.ServerId, row.Key, limit: PageSize));
         return ([.. page.Select(ToLine)], page.Count == PageSize);
     }
 
     /// <summary>Raised on the UI thread with a new line and the room or server it's in (its Identity).</summary>
     public event Action<string, GroupLineVm>? PanelLineArrived;
+
+    /// <summary>A message is not as it was: edited, taken down or reacted to.</summary>
+    public event Action<string, GroupLineVm>? PanelLineReplaced;
 
     private void RaisePanelLine(JabberStoredMessage m)
     {
@@ -970,6 +1027,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
     {
         if (MumbleOf(row) is { } mumble) await Task.Run(() => _mumble.SendTextAsync(mumble, text, null, false));
         else if (IrcOf(row) is { } irc) await IrcSendAsync(irc, row, text, "");
+        else if (EveChatOf(row) is { } eveChat) await EveChatSendAsync(eveChat, row, text, null);
         else if (JabberOf(row) is { } jabber) await Task.Run(() => _jabber.SendAsync(jabber, row.Key, true, text));
         else throw new InvalidOperationException(string.Format(CultureInfo.CurrentCulture, MessagesText.CannotSendNotConnected,
             row.IsMumble ? row.ShownText : PanelRooms().FirstOrDefault(r => r.Id == row.Identity).Name ?? row.ShownText));
@@ -980,6 +1038,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
     {
         if (row.IsMumble) { if (_mumbleUnread.Remove(row.ServerId)) QueueRefresh(); }
         else if (row is { IsIrc: true, IsRoom: true } && _irc is { } irc) await Task.Run(() => irc.MarkReadAsync(row.ServerId, row.Key));
+        else if (EveChatOf(row) is { } eveChat) await Task.Run(() => eveChat.MarkReadAsync(row.Key));
         else if (row.IsRoom) await Task.Run(() => _jabber.MarkReadAsync(row.ServerId, row.Key));
     }
 
@@ -987,6 +1046,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
     {
         if (SelectedRow is not { IsRoom: true } row || Lines.Count == 0) return;
         if (row.IsIrc) { await IrcLoadEarlierAsync(row); return; }
+        if (row.IsEveChat) { await EveChatLoadEarlierAsync(row); return; }
 
         var page = await Task.Run(() => _jabber.LoadConversationAsync(row.ServerId, row.Key, Lines[0].Id, PageSize));
         for (var i = page.Count - 1; i >= 0; i--) Lines.Insert(0, ToLine(page[i]));
@@ -1012,6 +1072,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
     /// <summary>Adds an emoji to this person's reactions to a message, or takes it back if it is theirs already.</summary>
     public async Task ToggleReactionAsync(GroupLineVm line, string emoji)
     {
+        if (line.Said is { } said) { await EveChatReactAsync(said, emoji); return; }
         if (line.CanReact && SelectedRow is { IsIrc: true, IsRoom: true } ircRow) { await IrcReactAsync(ircRow, line, emoji); return; }
         if (!line.CanReact || SelectedRow is not { IsRoom: true } row || JabberOf(row) is not { } session) return;
 
@@ -1042,6 +1103,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
                 IncludeSubchannels = false;
             }
             else if (IrcOf(row) is { } irc) await IrcSendAsync(irc, row, text, extras?.ReplyId ?? "");
+            else if (EveChatOf(row) is { } eveChat) await EveChatSendAsync(eveChat, row, text, extras?.ReplaceId);
             else if (JabberOf(row) is { } jabber) await Task.Run(() => _jabber.SendAsync(jabber, row.Key, true, text, default, extras));
         }
         catch
@@ -1058,6 +1120,11 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         if (SelectedRow is { } ircRow && IrcOf(ircRow) is { } irc)
         {
             await IrcSendFileAsync(irc, ircRow, content, fileName, size);
+            return;
+        }
+        if (SelectedRow is { IsRoom: true } chatRow && EveChatOf(chatRow) is { } eveChat)
+        {
+            await EveChatSendPictureAsync(eveChat, chatRow, content, fileName);
             return;
         }
         if (SelectedRow is not { IsRoom: true } row || JabberOf(row) is not { } session) return;
@@ -1125,7 +1192,8 @@ public sealed partial class GroupChatViewModel : ReactiveObject
 
     // ── Details of what is selected ───────────────────────────────────────────
 
-    public IReadOnlyList<JabberAlertChoice> AlertChoices { get; }
+    private readonly IReadOnlyList<JabberAlertChoice> _alertChoices, _eveChatAlertChoices;
+    public IReadOnlyList<JabberAlertChoice> AlertChoices => SelectedRow is { IsEveChat: true } ? _eveChatAlertChoices : _alertChoices;
 
     private JabberAlertChoice? _chosenAlert;
     public JabberAlertChoice? ChosenAlert
@@ -1136,6 +1204,8 @@ public sealed partial class GroupChatViewModel : ReactiveObject
             this.RaiseAndSetIfChanged(ref _chosenAlert, value);
             if (value is not null && !_loadingDetail && SelectedRow is { IsRoom: true } ircRow && IrcOf(ircRow) is { } irc)
                 _ = _irc!.SetAlertModeAsync(irc, ircRow.Key, value.Mode);
+            else if (value is not null && !_loadingDetail && SelectedRow is { IsRoom: true } chatRow && EveChatOf(chatRow) is { } eveChat)
+                _ = _eveChat!.SetAlertModeAsync(eveChat, chatRow.Key, value.Mode);
             else if (value is not null && !_loadingDetail && SelectedRow is { IsRoom: true } row && JabberOf(row) is { } session)
                 _ = _jabber.SetRoomAlertAsync(session, row.Key, value.Mode);
         }
@@ -1175,6 +1245,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
 
             if (MumbleOf(row) is { } mumble) ShowMumble(mumble);
             else if (IrcOf(row) is { } irc) ShowIrc(row, irc);
+            else if (EveChatOf(row) is { } eveChat) ShowEveChat(row, eveChat);
             else if (JabberOf(row) is { } session)
             {
                 ServerState = JabberViewModel.StateText(session);
@@ -1277,6 +1348,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
     public void MessageOccupant(JabberOccupantVm person)
     {
         if (SelectedRow is { IsIrc: true } && person.IrcMember is { } member && !person.IsSelf) { OpenIrcDirect?.Invoke(SelectedRow.ServerId, member.Nick); return; }
+        if (SelectedRow is { IsEveChat: true } chatRow && person is { Character: { } character, IsSelf: false }) { OpenEveChatDirect?.Invoke(chatRow.ServerId, character); return; }
         if (SelectedRow is not { IsRoom: true } row || person.IsSelf) return;
         var real = XmppAddress.Parse(person.Person?.RealJid).Bare;
         OpenDirect?.Invoke(row.ServerId, real.Length > 0 ? real : $"{row.Key}/{person.Nick}", person.Nick);
