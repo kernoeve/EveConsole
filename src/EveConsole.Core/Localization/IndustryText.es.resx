@@ -976,6 +976,225 @@
   <data name="TabJobs" xml:space="preserve">
     <value>Trabajos</value>
   </data>
+  <data name="SavedPlanLabel" xml:space="preserve">
+    <value>Plan guardado</value>
+  </data>
+  <data name="SavedPlanNone" xml:space="preserve">
+    <value>Ninguna</value>
+  </data>
+  <data name="SavedPlanUpdate" xml:space="preserve">
+    <value>Guardar cambios</value>
+  </data>
+  <data name="SavedPlanMenu" xml:space="preserve">
+    <value>Guardar…</value>
+  </data>
+  <data name="SavedPlanNameHint" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="SavedPlanSaveNew" xml:space="preserve">
+    <value>Guardar como nueva</value>
+  </data>
+  <data name="SavedPlanRename" xml:space="preserve">
+    <value>Cambiar nombre</value>
+  </data>
+  <data name="SavedPlanDelete" xml:space="preserve">
+    <value>Eliminar</value>
+  </data>
+  <data name="SavedPlanNoName" xml:space="preserve">
+    <value>Escribe primero un nombre.</value>
+  </data>
+  <data name="SavedPlanNothing" xml:space="preserve">
+    <value>Primero pon algo en la cola.</value>
+  </data>
+  <data name="SavedPlanNameTaken" xml:space="preserve">
+    <value>Ya hay un plan llamado «{0}».</value>
+  </data>
+  <data name="TitleDeleteSavedPlan" xml:space="preserve">
+    <value>Eliminar plan guardado</value>
+  </data>
+  <data name="ConfirmDeleteSavedPlan" xml:space="preserve">
+    <value>¿Eliminar el plan guardado «{0}»?</value>
+  </data>
+  <data name="TitleOpenSavedPlan" xml:space="preserve">
+    <value>Abrir plan guardado</value>
+  </data>
+  <data name="ConfirmOpenSavedPlan" xml:space="preserve">
+    <value>Lo que hay en la cola no está guardado. ¿Abrir «{0}» en su lugar?</value>
+  </data>
+  <data name="TitleSavedPlanChanged" xml:space="preserve">
+    <value>El plan ha cambiado</value>
+  </data>
+  <data name="ConfirmSavedPlanChanged" xml:space="preserve">
+    <value>«{0}» se guardó de nuevo después de que lo abrieras, aquí o en otro PC. ¿Sobrescribirlo?</value>
+  </data>
+  <data name="PlanParkGone" xml:space="preserve">
+    <value>El parque industrial «{0}» ya no existe. Este plan usa ahora {1}.</value>
+  </data>
+  <data name="PlanCantBuild" xml:space="preserve">
+    <value>Estos ya no se pueden fabricar, así que se dejan fuera: {0}</value>
+  </data>
+  <data name="QueueCantBuild" xml:space="preserve">
+    <value>Ya no se puede fabricar</value>
+  </data>
+  <data name="FmtWhenSaved" xml:space="preserve">
+    <value>{0} al guardarlo</value>
+  </data>
+  <data name="KpiCashNeeded" xml:space="preserve">
+    <value>ISK que falta</value>
+  </data>
+  <data name="TipCashNeeded" xml:space="preserve">
+    <value>Lo que costaría comprar solo los materiales que faltan, a los precios de este plan. No incluye los costes de los trabajos. Qué cuenta como faltante se elige en la pestaña de materias primas.</value>
+  </data>
+  <data name="CashUpperBound" xml:space="preserve">
+    <value>Como máximo: faltan existencias por conocer</value>
+  </data>
+  <data name="TimesForLabel" xml:space="preserve">
+    <value>Tiempos de trabajo para</value>
+  </data>
+  <data name="TimesAllV" xml:space="preserve">
+    <value>Todas las habilidades en V</value>
+  </data>
+  <data name="TipTimesFor" xml:space="preserve">
+    <value>Calcula los tiempos con las habilidades de este personaje y la TE del mejor plano que tengas para cada trabajo. Las probabilidades de invención siguen suponiendo todas las habilidades en V.</value>
+  </data>
+  <data name="LockPrices" xml:space="preserve">
+    <value>Fijar precios</value>
+  </data>
+  <data name="FmtLockPricesSince" xml:space="preserve">
+    <value>Fijar precios ({0:d})</value>
+  </data>
+  <data name="TipLockPrices" xml:space="preserve">
+    <value>Mantiene este plan con los precios actuales de materiales y productos. Los costes de los trabajos siguen los índices de coste de hoy.</value>
+  </data>
+  <data name="TabComponents" xml:space="preserve">
+    <value>Componentes</value>
+  </data>
+  <data name="ComponentsNote" xml:space="preserve">
+    <value>Una elección vale en todos los sitios donde este plan usa el objeto, y en ningún otro lugar de la aplicación.</value>
+  </data>
+  <data name="OwnedMe" xml:space="preserve">
+    <value>ME de los planos que tengo</value>
+  </data>
+  <data name="TipOwnedMe" xml:space="preserve">
+    <value>Los componentes usan la ME del mejor plano que tengas. Si no tienes ninguno, conservan la ME habitual. La que escribas abajo tiene prioridad.</value>
+  </data>
+  <data name="ClearChoices" xml:space="preserve">
+    <value>Quitar elecciones</value>
+  </data>
+  <data name="TipClearChoices" xml:space="preserve">
+    <value>Devuelve todos los objetos a los ajustes: fabricar o comprar, ME, desencriptadores y precios escritos.</value>
+  </data>
+  <data name="ChoicesUnused" xml:space="preserve">
+    <value>Elecciones guardadas de objetos que este plan no usa ahora: {0}</value>
+  </data>
+  <data name="ColNow" xml:space="preserve">
+    <value>Ahora</value>
+  </data>
+  <data name="ColChoice" xml:space="preserve">
+    <value>Fabricar o comprar</value>
+  </data>
+  <data name="ChoiceFollow" xml:space="preserve">
+    <value>Según ajustes</value>
+  </data>
+  <data name="ColBuyOne" xml:space="preserve">
+    <value>Comprar uno</value>
+  </data>
+  <data name="ColBuildOne" xml:space="preserve">
+    <value>Fabricar uno</value>
+  </data>
+  <data name="ColBuildSaves" xml:space="preserve">
+    <value>Fabricar ahorra</value>
+  </data>
+  <data name="TipBuildSaves" xml:space="preserve">
+    <value>Para todo lo que este plan necesita. Negativo: comprar es más barato.</value>
+  </data>
+  <data name="TipComponentMe" xml:space="preserve">
+    <value>La ME con la que este plan lo fabrica. Vacío: la habitual, o la de tu plano si está marcado arriba.</value>
+  </data>
+  <data name="ColDecryptor" xml:space="preserve">
+    <value>Desencriptador</value>
+  </data>
+  <data name="TipDecryptor" xml:space="preserve">
+    <value>Compara los desencriptadores para este objeto y elige uno</value>
+  </data>
+  <data name="DecryptorsNote" xml:space="preserve">
+    <value>Primero lo más rentable. Por hora cuenta fabricar, inventar y copiar este objeto. Las probabilidades suponen todas las habilidades en V.</value>
+  </data>
+  <data name="ColChance" xml:space="preserve">
+    <value>Probabilidad</value>
+  </data>
+  <data name="ColCopyRuns" xml:space="preserve">
+    <value>Series</value>
+  </data>
+  <data name="ColProfitEach" xml:space="preserve">
+    <value>Beneficio por unidad</value>
+  </data>
+  <data name="ColProfitHour" xml:space="preserve">
+    <value>Beneficio / hora</value>
+  </data>
+  <data name="DecryptorUse" xml:space="preserve">
+    <value>Usar</value>
+  </data>
+  <data name="ColPriceFrom" xml:space="preserve">
+    <value>Precio de</value>
+  </data>
+  <data name="PriceFromMarket" xml:space="preserve">
+    <value>Mercado</value>
+  </data>
+  <data name="PriceFromOwn" xml:space="preserve">
+    <value>Compras propias</value>
+  </data>
+  <data name="PriceFromTyped" xml:space="preserve">
+    <value>Escrito</value>
+  </data>
+  <data name="PriceFromLocked" xml:space="preserve">
+    <value>Fijado</value>
+  </data>
+  <data name="TipPriceFrom" xml:space="preserve">
+    <value>Escribe lo que pagaste por esto</value>
+  </data>
+  <data name="PaidLabel" xml:space="preserve">
+    <value>Lo que pagaste por unidad, en este plan</value>
+  </data>
+  <data name="PaidUse" xml:space="preserve">
+    <value>Usar este precio</value>
+  </data>
+  <data name="PaidForget" xml:space="preserve">
+    <value>Olvidarlo</value>
+  </data>
+  <data name="ComparePlanWith" xml:space="preserve">
+    <value>Comparar con</value>
+  </data>
+  <data name="ComparePlanAt" xml:space="preserve">
+    <value>En</value>
+  </data>
+  <data name="CompareThisPlan" xml:space="preserve">
+    <value>Este plan</value>
+  </data>
+  <data name="CompareThisBought" xml:space="preserve">
+    <value>Este plan, comprando los componentes</value>
+  </data>
+  <data name="CompareOwnPark" xml:space="preserve">
+    <value>Su propio parque</value>
+  </data>
+  <data name="CompareColOther" xml:space="preserve">
+    <value>El otro</value>
+  </data>
+  <data name="CompareColDifference" xml:space="preserve">
+    <value>Diferencia</value>
+  </data>
+  <data name="ComparePlanHint" xml:space="preserve">
+    <value>Elige un plan guardado u otro parque y luego Comparar.</value>
+  </data>
+  <data name="SavedPlanUnreadable" xml:space="preserve">
+    <value>Este plan se eliminó o no se puede leer.</value>
+  </data>
+  <data name="ComparePlansGo" xml:space="preserve">
+    <value>Comparar</value>
+  </data>
+  <data name="CompareAllJobTime" xml:space="preserve">
+    <value>Tiempo total de los trabajos</value>
+  </data>
   <data name="TipPackedVolumeThisJob" xml:space="preserve">
     <value>Volumen empaquetado que consume este trabajo: lo que tiene que llegar a la instalación.</value>
   </data>

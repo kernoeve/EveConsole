@@ -38,6 +38,23 @@ internal static class SearchChecks
         EveConsole.Localization.SdeNames.Reload();
         Equal("read again after one", "Item:Harness Newcomer", Said(await search.InGameDataAsync("newcomer")));
 
+        // ── Saved production plans, and the store that keeps them ──
+        var plans = world.Services.GetRequiredService<ProductionPlanStore>();
+        var draft = new PlanContent { Items = [new(FakeWorld.Part, "Test Component", 5, 10)], ParkId = 1, ParkName = "Here", Choices = new() { Build = { [2] = true, [1] = false }, Paid = { [7] = 1.5m } } };
+        var kept  = (await plans.SaveAsync(null, null, "Harness Fleet Plan", draft, 10, 20))!;
+        Check("a plan reads back as it was saved", ProductionPlanStore.IsSame(draft, (await plans.OpenAsync(kept.Id))!.Content));
+        Check("the order of the choices and the park's name are not the plan", ProductionPlanStore.IsSame(draft, draft with { ParkName = "There", Choices = draft.Choices with { Build = new() { [1] = false, [2] = true } } }));
+        Check("a choice is", !ProductionPlanStore.IsSame(draft, draft with { Choices = draft.Choices with { OwnedMe = true } }));
+        Equal("a plan is found by its name", "Plan:Harness Fleet Plan", Said(await search.InDatabaseAsync("fleet plan")));
+        var second = await plans.SaveAsync(kept.Id, kept.Revision, "Harness Fleet Plan", draft with { FeePct = 1 }, 11, 21);
+        Check("saved over from the version opened", second is { NetCost: 11, MarketValue: 21 } && second.Revision == kept.Revision + 1);
+        Check("not from an older one", await plans.SaveAsync(kept.Id, kept.Revision, "x", draft, 0, 0) is null && (await plans.ListAsync()).Single().NetCost == 11);
+        await plans.RenameAsync(kept.Id, "Harness Other Plan");
+        Equal("renamed", "Harness Other Plan", (await plans.ListAsync()).Single().Name);
+        await plans.DeleteAsync(kept.Id);
+        Check("deleted, and opening it says so", (await plans.ListAsync()).Count == 0 && await plans.OpenAsync(kept.Id) is null);
+        Check("text that is no plan is none", ProductionPlanStore.Decode("{ nonsense") is null && ProductionPlanStore.Decode("") is null);
+
         // ── Nobody signed in ──
         var none = await search.InEveAsync("trader", []);
         Equal("nobody signed in", (EveSearchProblem.NoCharacter, 0), (none.Problem, none.Found.Count));

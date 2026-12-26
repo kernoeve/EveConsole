@@ -988,6 +988,225 @@
   <data name="TabJobs" xml:space="preserve">
     <value>Проекты</value>
   </data>
+  <data name="SavedPlanLabel" xml:space="preserve">
+    <value>Сохранённый план</value>
+  </data>
+  <data name="SavedPlanNone" xml:space="preserve">
+    <value>Нет</value>
+  </data>
+  <data name="SavedPlanUpdate" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="SavedPlanMenu" xml:space="preserve">
+    <value>Сохранить…</value>
+  </data>
+  <data name="SavedPlanNameHint" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="SavedPlanSaveNew" xml:space="preserve">
+    <value>Сохранить как новый</value>
+  </data>
+  <data name="SavedPlanRename" xml:space="preserve">
+    <value>Переименовать</value>
+  </data>
+  <data name="SavedPlanDelete" xml:space="preserve">
+    <value>Удалить</value>
+  </data>
+  <data name="SavedPlanNoName" xml:space="preserve">
+    <value>Сначала введите название.</value>
+  </data>
+  <data name="SavedPlanNothing" xml:space="preserve">
+    <value>Сначала добавьте что-нибудь в очередь.</value>
+  </data>
+  <data name="SavedPlanNameTaken" xml:space="preserve">
+    <value>План с именем «{0}» уже есть.</value>
+  </data>
+  <data name="TitleDeleteSavedPlan" xml:space="preserve">
+    <value>Удаление сохранённого плана</value>
+  </data>
+  <data name="ConfirmDeleteSavedPlan" xml:space="preserve">
+    <value>Удалить сохранённый план «{0}»?</value>
+  </data>
+  <data name="TitleOpenSavedPlan" xml:space="preserve">
+    <value>Открытие сохранённого плана</value>
+  </data>
+  <data name="ConfirmOpenSavedPlan" xml:space="preserve">
+    <value>Содержимое очереди не сохранено. Открыть «{0}» вместо него?</value>
+  </data>
+  <data name="TitleSavedPlanChanged" xml:space="preserve">
+    <value>План изменён</value>
+  </data>
+  <data name="ConfirmSavedPlanChanged" xml:space="preserve">
+    <value>«{0}» сохранили ещё раз после открытия — здесь или на другом ПК. Перезаписать?</value>
+  </data>
+  <data name="PlanParkGone" xml:space="preserve">
+    <value>Промпарка «{0}» больше нет. Теперь этот план использует {1}.</value>
+  </data>
+  <data name="PlanCantBuild" xml:space="preserve">
+    <value>Это больше нельзя произвести, поэтому не учтено: {0}</value>
+  </data>
+  <data name="QueueCantBuild" xml:space="preserve">
+    <value>Больше нельзя произвести</value>
+  </data>
+  <data name="FmtWhenSaved" xml:space="preserve">
+    <value>{0} при сохранении</value>
+  </data>
+  <data name="KpiCashNeeded" xml:space="preserve">
+    <value>Ещё нужно ISK</value>
+  </data>
+  <data name="TipCashNeeded" xml:space="preserve">
+    <value>Сколько будет стоить покупка только недостающих материалов по ценам этого плана. Стоимость работ не входит. Что считать недостающим, выбирается на вкладке сырья.</value>
+  </data>
+  <data name="CashUpperBound" xml:space="preserve">
+    <value>Не больше: часть запасов неизвестна</value>
+  </data>
+  <data name="TimesForLabel" xml:space="preserve">
+    <value>Время работ для</value>
+  </data>
+  <data name="TimesAllV" xml:space="preserve">
+    <value>Все навыки на V</value>
+  </data>
+  <data name="TipTimesFor" xml:space="preserve">
+    <value>Время работ считается по навыкам этого персонажа и TE лучшего из ваших чертежей для каждой работы. Шансы изобретения по-прежнему считаются для всех навыков на V.</value>
+  </data>
+  <data name="LockPrices" xml:space="preserve">
+    <value>Зафиксировать цены</value>
+  </data>
+  <data name="FmtLockPricesSince" xml:space="preserve">
+    <value>Зафиксировать цены ({0:d})</value>
+  </data>
+  <data name="TipLockPrices" xml:space="preserve">
+    <value>Оставляет в этом плане нынешние цены материалов и продуктов. Стоимость работ по-прежнему зависит от сегодняшних индексов.</value>
+  </data>
+  <data name="TabComponents" xml:space="preserve">
+    <value>Компоненты</value>
+  </data>
+  <data name="ComponentsNote" xml:space="preserve">
+    <value>Выбор действует везде, где предмет используется в этом плане, и больше нигде в приложении.</value>
+  </data>
+  <data name="OwnedMe" xml:space="preserve">
+    <value>ME моих чертежей</value>
+  </data>
+  <data name="TipOwnedMe" xml:space="preserve">
+    <value>Для компонентов берётся ME лучшего из ваших чертежей. Если чертежа нет, остаётся обычная ME. Введённая ниже имеет приоритет.</value>
+  </data>
+  <data name="ClearChoices" xml:space="preserve">
+    <value>Сбросить выбор</value>
+  </data>
+  <data name="TipClearChoices" xml:space="preserve">
+    <value>Возвращает все предметы к настройкам: произвести или купить, ME, декрипторы и введённые цены.</value>
+  </data>
+  <data name="ChoicesUnused" xml:space="preserve">
+    <value>Выбор для предметов, которые сейчас не нужны плану: {0}</value>
+  </data>
+  <data name="ColNow" xml:space="preserve">
+    <value>Сейчас</value>
+  </data>
+  <data name="ColChoice" xml:space="preserve">
+    <value>Произвести/купить</value>
+  </data>
+  <data name="ChoiceFollow" xml:space="preserve">
+    <value>По настройкам</value>
+  </data>
+  <data name="ColBuyOne" xml:space="preserve">
+    <value>Покупка 1 шт.</value>
+  </data>
+  <data name="ColBuildOne" xml:space="preserve">
+    <value>Производство 1 шт.</value>
+  </data>
+  <data name="ColBuildSaves" xml:space="preserve">
+    <value>Экономия на постройке</value>
+  </data>
+  <data name="TipBuildSaves" xml:space="preserve">
+    <value>На всё количество, нужное плану. Отрицательное: покупать дешевле.</value>
+  </data>
+  <data name="TipComponentMe" xml:space="preserve">
+    <value>ME, с которой план это производит. Пусто: обычная или, если отмечено выше, из вашего чертежа.</value>
+  </data>
+  <data name="ColDecryptor" xml:space="preserve">
+    <value>Декриптор</value>
+  </data>
+  <data name="TipDecryptor" xml:space="preserve">
+    <value>Сравнить декрипторы для этого предмета и выбрать</value>
+  </data>
+  <data name="DecryptorsNote" xml:space="preserve">
+    <value>Сначала самое выгодное. В час: производство, изобретение и копирование этого предмета. Шансы для всех навыков на V.</value>
+  </data>
+  <data name="ColChance" xml:space="preserve">
+    <value>Шанс</value>
+  </data>
+  <data name="ColCopyRuns" xml:space="preserve">
+    <value>Прогоны</value>
+  </data>
+  <data name="ColProfitEach" xml:space="preserve">
+    <value>Прибыль за шт.</value>
+  </data>
+  <data name="ColProfitHour" xml:space="preserve">
+    <value>Прибыль / час</value>
+  </data>
+  <data name="DecryptorUse" xml:space="preserve">
+    <value>Выбрать</value>
+  </data>
+  <data name="ColPriceFrom" xml:space="preserve">
+    <value>Источник цены</value>
+  </data>
+  <data name="PriceFromMarket" xml:space="preserve">
+    <value>Рынок</value>
+  </data>
+  <data name="PriceFromOwn" xml:space="preserve">
+    <value>Свои покупки</value>
+  </data>
+  <data name="PriceFromTyped" xml:space="preserve">
+    <value>Введена</value>
+  </data>
+  <data name="PriceFromLocked" xml:space="preserve">
+    <value>Зафиксирована</value>
+  </data>
+  <data name="TipPriceFrom" xml:space="preserve">
+    <value>Введите, сколько вы заплатили</value>
+  </data>
+  <data name="PaidLabel" xml:space="preserve">
+    <value>Сколько вы заплатили за 1 шт., в этом плане</value>
+  </data>
+  <data name="PaidUse" xml:space="preserve">
+    <value>Использовать эту цену</value>
+  </data>
+  <data name="PaidForget" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="ComparePlanWith" xml:space="preserve">
+    <value>Сравнить с</value>
+  </data>
+  <data name="ComparePlanAt" xml:space="preserve">
+    <value>В парке</value>
+  </data>
+  <data name="CompareThisPlan" xml:space="preserve">
+    <value>Этот план</value>
+  </data>
+  <data name="CompareThisBought" xml:space="preserve">
+    <value>Этот план, компоненты куплены</value>
+  </data>
+  <data name="CompareOwnPark" xml:space="preserve">
+    <value>Его парк</value>
+  </data>
+  <data name="CompareColOther" xml:space="preserve">
+    <value>Другой</value>
+  </data>
+  <data name="CompareColDifference" xml:space="preserve">
+    <value>Разница</value>
+  </data>
+  <data name="ComparePlanHint" xml:space="preserve">
+    <value>Выберите сохранённый план или другой парк и нажмите «Сравнить».</value>
+  </data>
+  <data name="SavedPlanUnreadable" xml:space="preserve">
+    <value>Этот план удалён или не читается.</value>
+  </data>
+  <data name="ComparePlansGo" xml:space="preserve">
+    <value>Сравнить</value>
+  </data>
+  <data name="CompareAllJobTime" xml:space="preserve">
+    <value>Время всех работ вместе</value>
+  </data>
   <data name="TipPackedVolumeThisJob" xml:space="preserve">
     <value>Объём в упаковке, который потребляет этот проект, — то, что нужно доставить на объект.</value>
   </data>

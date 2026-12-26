@@ -41,6 +41,11 @@ public class ProductionQueueVm : ReactiveObject
     // Set by ProductionCalculatorViewModel.AddToQueue so compiled DataTemplates
     // can bind directly without traversing to the parent DataContext.
     public ReactiveCommand<Unit, Unit>? RemoveCommand    { get; set; }
+
+    private bool _cantBuild;
+    /// <summary>Nothing makes it any more: it stays in the queue, and the plan is worked out without it.</summary>
+    public bool CantBuild { get => _cantBuild; set => this.RaiseAndSetIfChanged(ref _cantBuild, value); }
+
     public ReactiveCommand<int,  Unit>? NavigateCommand  { get; set; }
 }
 
@@ -154,14 +159,17 @@ public class StationMaterialLine
     public string  MissingDisplay   => AvailabilityKnown ? Missing.ToString("N0")   : "—";
     public string  MissingColor     => Missing > 0 ? "#e0902e" : "#555566";
 
-    public string  Source => IsBought ? IndustryText.SourceBuy
+    /// <summary>Where the price of a bought one came from.</summary>
+    public PriceFrom PriceFrom    { get; init; }
+
+    public string  Source => IsBought ? PlanPriceText.Bought(PriceFrom)
                            : BuiltHere ? IndustryText.SourceBuiltHere
                            : IndustryText.SourceBuiltElsewhere;
 
     public void OpenItem() => EveConsole.Services.EntityNavigator.Instance.Item(MaterialTypeId);
 }
 
-public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
+public partial class ProductionCalculatorViewModel : ReactiveObject, IDisposable
 {
     private readonly GameData      _gameData;
     private readonly IndyParkStore _parkStore;
@@ -236,7 +244,9 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
             if (ReferenceEquals(value, _selectedPark)) return;
             var changed = value?.Id != _selectedPark?.Id;
             this.RaiseAndSetIfChanged(ref _selectedPark, value);
-            if (changed) MarkStale();
+            if (!changed) return;
+            ParkNotice = "";
+            MarkStale();
         }
     }
 
@@ -295,9 +305,12 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
     /// still show, under a note saying so, until the next Calculate.</summary>
     public bool IsStale { get => _isStale; private set => this.RaiseAndSetIfChanged(ref _isStale, value); }
 
+    /// <summary>Something the plan is worked out from has changed.</summary>
     private void MarkStale()
     {
+        if (_isOpening) return;
         if (_plan is not null) IsStale = true;
+        ContentChanged();
     }
 
     // ── Missing-stock mode (Raw Materials tab) ────────────────────────────
@@ -342,7 +355,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         }
     }
 
-    private ProductionCalculatorService.MissingMode CurrentMissingMode =>
+    public ProductionCalculatorService.MissingMode MissingMode =>
         RawMissingByStation
             ? ProductionCalculatorService.MissingMode.Station
             : ProductionCalculatorService.MissingMode.Assets;
@@ -356,7 +369,11 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         // reassigning Plan — which would rebuild and collapse the Jobs tree.
         if (_plan is not null)
         {
-            try { await _service.ApplyAvailabilityAsync(_plan, CurrentMissingMode); }
+            try
+            {
+                await _service.ApplyAvailabilityAsync(_plan, MissingMode);
+                RaiseCashNeeded();
+            }
             catch (Exception ex) { Status = string.Format(CommonText.ErrorWithMessage, ex.Message); }
         }
     }
@@ -384,6 +401,8 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
             this.RaisePropertyChanged(nameof(SkippedBpcLines));
             this.RaisePropertyChanged(nameof(LongestChainText));
             this.RaisePropertyChanged(nameof(SlotTimeText));
+            RaiseCashNeeded();
+            RaiseWhenSaved();
         }
     }
 
@@ -543,6 +562,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
                         TypeName          = first.TypeName,
                         DisplayName       = first.DisplayName,
                         IsBought          = first.IsBought,
+                        PriceFrom         = first.PriceFrom,
                         BuiltHere         = !first.IsBought && made.Contains(first.MaterialTypeId),
                         Needed            = m.Sum(x => x.TotalQty),
                         TotalCost         = m.Sum(x => x.TotalCost),
@@ -602,12 +622,19 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         GameData                        gameData,
         IndyParkStore                   parkStore,
         ProductionCalculatorService     service,
-        AppPreferencesService?          prefs = null)
+        ProductionPlanner               planner,
+        ProductionPlanStore             plans,
+        AppPreferencesService?          prefs = null,
+        AppErrorLogger?                 errors = null)
     {
         _gameData  = gameData;
         _parkStore = parkStore;
         _service   = service;
         _prefs     = prefs;
+        _planner   = planner;
+        _errors    = errors;
+        Saved      = new ProductionPlansViewModel(plans, errors) { Current = PlanToSaveAsync, Open = OpenContentAsync, IsUnsaved = () => HasQueue && (Saved!.InUse is null || Saved.IsChanged) };
+        Compare    = new PlanCompareViewModel(this, planner, plans, errors);
         _rawMissingByStation = prefs?.Get(RawMissingModeKey) ?? true;
         _jobsByStation       = prefs?.Get(JobsByStationKey) ?? false;
 
@@ -643,7 +670,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
             MarkStale();
         };
 
-        _ = LoadParksAsync();
+        StartPlans();
         _life.OnChanged(DataArea.IndyParks, () => _ = LoadParksAsync());
     }
 
@@ -651,6 +678,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
 
     public void Dispose()
     {
+        StopPlans();
         _life.Dispose();
         GC.SuppressFinalize(this);
     }
@@ -665,13 +693,14 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
     public async Task LoadParksAsync()
     {
         var parks     = await _parkStore.ListAsync();
-        var defaultId = parks.FirstOrDefault(p => p.IsDefault)?.Id;
+        var defaultId = _defaultParkId = parks.FirstOrDefault(p => p.IsDefault)?.Id ?? parks.FirstOrDefault()?.Id;
 
         await OnUi.InvokeAsync(() =>
         {
             // Read before the list is cleared: clearing it can push a null selection back
             // through the dropdown's binding.
             var keep = _selectedPark?.Id;
+            var name = _selectedPark?.Name;
 
             Parks.Clear();
             foreach (var p in parks)
@@ -680,6 +709,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
             SelectedPark = Parks.FirstOrDefault(p => p.Id == keep)
                         ?? Parks.FirstOrDefault(p => p.Id == defaultId)
                         ?? Parks.FirstOrDefault();
+            if (keep is not null && SelectedPark is { } now && now.Id != keep) ParkNotice = string.Format(IndustryText.PlanParkGone, name, now.Name);
         });
     }
 
@@ -813,9 +843,13 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
 
     private void Remove(ProductionQueueVm item) => Queue.Remove(item);
 
+    /// <summary>Starts over: the queue, and what was decided for it, which belongs to that plan.</summary>
     private void ClearQueue()
     {
+        Saved.Cleared();
+        SetChoices(new PlanChoices());
         Queue.Clear();
+        Planned = null;
         Plan    = null;
         IsStale = false;
         Status  = "";
@@ -827,22 +861,12 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
         IsBusy = true;
         Status = IndustryText.CalcStatusCalculating;
         Plan   = null;
+        Compare.Clear();
         try
         {
-            var requests = Queue.Select(q => new ProductionQueueEntry
-            {
-                TypeId   = q.TypeId,
-                TypeName = q.TypeName,
-                Quantity = q.Quantity,
-                MeLevel  = q.MeLevel,
-            }).ToList();
-
-            var plan = await _service.CalculateAsync(requests, SelectedPark.Id, IncludeBpcCost, bpcFollowsToggle: true,
-                                                     inventionCost: true, acquisitionCost: UseAcquisitionCost);
-            // Before assigning, so the job rows arrive with their Missing values and durations
-            // already filled — PlanJob and PlanJobMaterial have no change notification.
-            await _service.ApplyAvailabilityAsync(plan, CurrentMissingMode);
-            await _service.ApplyDurationsAsync(plan, SelectedPark.Id);
+            // Availability and durations are filled before it is assigned: PlanJob and PlanJobMaterial have no change notification.
+            var planned = await _planner.PlanAsync(Content(), SelectedPark.Id, MissingMode);
+            var plan    = planned.Plan;
 
             // The rows show their names in the interface language, looked up as they are drawn,
             // so the names are waited for once rather than shown in English first. The
@@ -850,7 +874,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
             // is sorted by the name shown.
             await SdeNames.EnsureLoadedAsync();
             plan.Intermediates = [.. plan.Intermediates.OrderBy(i => i.DisplayName, StringComparer.CurrentCulture)];
-            plan.TakeOffSelling(_salesTaxPct + _feePct);
+            Planned = planned;
             Plan    = plan;
             IsStale = false;
             Status  = string.Format(IndustryText.CalcStatusDone, plan.AllJobs.Count, plan.RawMaterials.Count);

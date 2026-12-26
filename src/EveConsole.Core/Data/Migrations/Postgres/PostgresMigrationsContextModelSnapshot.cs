@@ -6513,6 +6513,39 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.ToTable("SavedFits");
                 });
 
+            modelBuilder.Entity("EveConsole.Models.SavedProductionPlan", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("MarketValue")
+                        .HasColumnType("numeric");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<decimal>("NetCost")
+                        .HasColumnType("numeric");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SavedProductionPlans");
+                });
+
             modelBuilder.Entity("EveConsole.Models.SavedRoute", b =>
                 {
                     b.Property<long>("Id")

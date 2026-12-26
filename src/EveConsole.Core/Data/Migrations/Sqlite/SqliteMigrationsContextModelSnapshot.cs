@@ -6382,6 +6382,37 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.ToTable("SavedFits");
                 });
 
+            modelBuilder.Entity("EveConsole.Models.SavedProductionPlan", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("MarketValue")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("NetCost")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("SavedProductionPlans");
+                });
+
             modelBuilder.Entity("EveConsole.Models.SavedRoute", b =>
                 {
                     b.Property<long>("Id")

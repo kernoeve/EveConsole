@@ -316,6 +316,9 @@
   <data name="SearchKindStructures" xml:space="preserve">
     <value>建筑</value>
   </data>
+  <data name="SearchKindPlans" xml:space="preserve">
+    <value>生产计划</value>
+  </data>
   <data name="SearchKindPilots" xml:space="preserve">
     <value>飞行员</value>
   </data>

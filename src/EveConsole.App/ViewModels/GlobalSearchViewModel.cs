@@ -41,6 +41,7 @@ public sealed class FoundRow(Found found, string? heading) : ReactiveObject
         FoundKind.Constellation or FoundKind.Region            => "✧",
         FoundKind.Station or FoundKind.Structure               => "⌂",
         FoundKind.Contract or FoundKind.PublicContract         => "≡",
+        FoundKind.Plan                                         => "⚒",
         _                                                      => "",
     };
 
@@ -232,6 +233,7 @@ public sealed class GlobalSearchViewModel : ReactiveObject
         FoundKind.Region         => ShellText.SearchKindRegions,
         FoundKind.Station        => ShellText.SearchKindStations,
         FoundKind.Structure      => ShellText.SearchKindStructures,
+        FoundKind.Plan           => ShellText.SearchKindPlans,
         FoundKind.Pilot          => ShellText.SearchKindPilots,
         FoundKind.Corporation    => ShellText.SearchKindCorporations,
         FoundKind.Alliance       => ShellText.SearchKindAlliances,

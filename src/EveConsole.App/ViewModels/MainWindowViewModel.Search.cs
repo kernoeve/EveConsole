@@ -56,6 +56,7 @@ public partial class MainWindowViewModel
             case FoundKind.Structure:      go.Structure(found.Id); break;
             case FoundKind.Contract:       go.Contract((int)found.Id); break;
             case FoundKind.PublicContract: go.PublicContract((int)found.Id); break;
+            case FoundKind.Plan:           OpenTool("prod_calc"); _ = ProductionCalcVm.OpenPlanAsync(found.Id); break;
             default:                       go.Entity(EntityOf(found), found.Id); break;
         }
     }

@@ -11,7 +11,7 @@ namespace EveConsole.Services;
 public enum FoundKind
 {
     Tool, SettingsPage, MyCharacter, MyCorporation, Item, SolarSystem, Constellation, Region, Station, Structure,
-    Pilot, Corporation, Alliance, Contract, PublicContract,
+    Pilot, Corporation, Alliance, Contract, PublicContract, Plan,
 }
 
 /// <summary>One thing the search box found.</summary>
@@ -189,13 +189,14 @@ public sealed class GlobalSearch : IDisposable
         var pilots   = MetAsync(EntityKind.Pilot, FoundKind.Pilot, text, ct);
         var corps    = MetAsync(EntityKind.PlayerCorp, FoundKind.Corporation, text, ct);
         var alliance = MetAsync(EntityKind.Alliance, FoundKind.Alliance, text, ct);
-        await Task.WhenAll(mine, places, deals, pilots, corps, alliance).ConfigureAwait(false);
+        var plans    = PlansAsync(text, ct);
+        await Task.WhenAll(mine, places, deals, pilots, corps, alliance, plans).ConfigureAwait(false);
 
         var own = await mine.ConfigureAwait(false);
         bool IsOwn(Found f) => own.Any(o => o.Id == f.Id && (o.Kind, f.Kind) is (FoundKind.MyCharacter, FoundKind.Pilot) or (FoundKind.MyCorporation, FoundKind.Corporation));
         return
         [
-            .. own, .. await places.ConfigureAwait(false),
+            .. own, .. await plans.ConfigureAwait(false), .. await places.ConfigureAwait(false),
             .. (await pilots.ConfigureAwait(false)).Where(f => !IsOwn(f)).Take(PerKind), .. (await corps.ConfigureAwait(false)).Where(f => !IsOwn(f)).Take(PerKind),
             .. (await alliance.ConfigureAwait(false)).Take(PerKind), .. await deals.ConfigureAwait(false),
         ];
@@ -212,6 +213,14 @@ public sealed class GlobalSearch : IDisposable
             .. characters.Select(c => new Found(FoundKind.MyCharacter, c.Id, c.Name, ofCorp.GetValueOrDefault(c.CorporationId, ""), Rank: SearchRank.Of(c.Name, text))),
             .. corps.Select(c => new Found(FoundKind.MyCorporation, c.Id, c.Name, c.Ticker, Rank: Math.Min(SearchRank.Of(c.Name, text), SearchRank.Of(c.Ticker, text)))),
         ], PerKind)];
+    }
+
+    /// <summary>The Production Calculator's saved plans.</summary>
+    private async Task<List<Found>> PlansAsync(string text, CancellationToken ct)
+    {
+        await using var db = await _dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var plans = await db.SavedProductionPlans.AsNoTracking().Select(p => new { p.Id, p.Name, p.UpdatedAt }).ToListAsync(ct).ConfigureAwait(false);
+        return [.. SearchRank.Best(plans.Select(p => new Found(FoundKind.Plan, p.Id, p.Name, p.UpdatedAt.ToLocalTime().ToString(CommonText.DateFull), Rank: SearchRank.Of(p.Name, text))), PerKind)];
     }
 
     private async Task<List<Found>> StructuresAsync(string text, CancellationToken ct)

@@ -316,6 +316,9 @@
   <data name="SearchKindStructures" xml:space="preserve">
     <value>구조물</value>
   </data>
+  <data name="SearchKindPlans" xml:space="preserve">
+    <value>생산 계획</value>
+  </data>
   <data name="SearchKindPilots" xml:space="preserve">
     <value>파일럿</value>
   </data>

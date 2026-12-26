@@ -1300,6 +1300,298 @@
     <value>Jobs</value>
     <comment>Tab in ProductionCalculatorView.</comment>
   </data>
+  <data name="SavedPlanLabel" xml:space="preserve">
+    <value>Saved plan</value>
+    <comment>Production Calculator: the list of saved production plans to pick from.</comment>
+  </data>
+  <data name="SavedPlanNone" xml:space="preserve">
+    <value>None</value>
+    <comment>Production Calculator: shown in the list of saved plans while none is in use.</comment>
+  </data>
+  <data name="SavedPlanUpdate" xml:space="preserve">
+    <value>Save changes</value>
+    <comment>Production Calculator: button: saves what is on screen over the saved plan in use.</comment>
+  </data>
+  <data name="SavedPlanMenu" xml:space="preserve">
+    <value>Save…</value>
+    <comment>Production Calculator: button: opens a box for saving the plan under a name, and for renaming or deleting the saved one in use.</comment>
+  </data>
+  <data name="SavedPlanNameHint" xml:space="preserve">
+    <value>Name</value>
+    <comment>Production Calculator: placeholder in the box for a saved plan's name.</comment>
+  </data>
+  <data name="SavedPlanSaveNew" xml:space="preserve">
+    <value>Save as new</value>
+    <comment>Production Calculator: button: saves what is on screen as a new plan with the name typed.</comment>
+  </data>
+  <data name="SavedPlanRename" xml:space="preserve">
+    <value>Rename</value>
+    <comment>Production Calculator: button: gives the saved plan in use the name typed.</comment>
+  </data>
+  <data name="SavedPlanDelete" xml:space="preserve">
+    <value>Delete</value>
+    <comment>Production Calculator: button: deletes the saved plan in use.</comment>
+  </data>
+  <data name="SavedPlanNoName" xml:space="preserve">
+    <value>Type a name first.</value>
+    <comment>Production Calculator: Save as new or Rename was used with the name box empty.</comment>
+  </data>
+  <data name="SavedPlanNothing" xml:space="preserve">
+    <value>Queue something to build first.</value>
+    <comment>Production Calculator: Save was used with nothing in the queue.</comment>
+  </data>
+  <data name="SavedPlanNameTaken" xml:space="preserve">
+    <value>There is already a plan named "{0}".</value>
+    <comment>Production Calculator: another saved plan has that name. {0} is the name.</comment>
+  </data>
+  <data name="TitleDeleteSavedPlan" xml:space="preserve">
+    <value>Delete saved plan</value>
+    <comment>Production Calculator: title of the window asking whether to delete a saved plan.</comment>
+  </data>
+  <data name="ConfirmDeleteSavedPlan" xml:space="preserve">
+    <value>Delete the saved plan "{0}"?</value>
+    <comment>Production Calculator: asked before deleting a saved plan. {0} is its name.</comment>
+  </data>
+  <data name="TitleOpenSavedPlan" xml:space="preserve">
+    <value>Open saved plan</value>
+    <comment>Production Calculator: title of the window asking whether to open a plan over an unsaved queue.</comment>
+  </data>
+  <data name="ConfirmOpenSavedPlan" xml:space="preserve">
+    <value>What is in the queue isn't saved. Open "{0}" in its place?</value>
+    <comment>Production Calculator: asked before a saved plan takes the place of a queue that is not saved. {0} is the plan's name.</comment>
+  </data>
+  <data name="TitleSavedPlanChanged" xml:space="preserve">
+    <value>Plan was changed</value>
+    <comment>Production Calculator: title of the window asking whether to save over a plan somebody else saved meanwhile.</comment>
+  </data>
+  <data name="ConfirmSavedPlanChanged" xml:space="preserve">
+    <value>"{0}" was saved again after you opened it, here or on another PC. Save over it?</value>
+    <comment>Production Calculator: asked when the saved plan in use was saved again since it was opened. {0} is its name.</comment>
+  </data>
+  <data name="PlanParkGone" xml:space="preserve">
+    <value>The Indy Park "{0}" no longer exists. This plan now uses {1}.</value>
+    <comment>Production Calculator: the park a plan was made for has been deleted. {0} is its name, {1} the park used now.</comment>
+  </data>
+  <data name="PlanCantBuild" xml:space="preserve">
+    <value>These can't be built any more, so they are left out: {0}</value>
+    <comment>Production Calculator: items in the queue that nothing makes any more, for a plan saved before the game data changed. {0} is their names, separated by commas.</comment>
+  </data>
+  <data name="QueueCantBuild" xml:space="preserve">
+    <value>Can't be built any more</value>
+    <comment>Production Calculator: under a queued item nothing makes any more; the plan is worked out without it.</comment>
+  </data>
+  <data name="FmtWhenSaved" xml:space="preserve">
+    <value>{0} when saved</value>
+    <comment>Production Calculator: small line under a figure of an opened plan. {0} is what the figure was when the plan was saved, in ISK.</comment>
+  </data>
+  <data name="KpiCashNeeded" xml:space="preserve">
+    <value>Cash still needed</value>
+    <comment>Production Calculator: label over a figure: what buying only the missing materials costs.</comment>
+  </data>
+  <data name="TipCashNeeded" xml:space="preserve">
+    <value>What buying only the missing materials would cost, at this plan's prices. Job costs aren't in it. What counts as missing is chosen on the Raw Materials tab.</value>
+    <comment>Production Calculator: tooltip on that figure.</comment>
+  </data>
+  <data name="CashUpperBound" xml:space="preserve">
+    <value>At most: some stock isn't known</value>
+    <comment>Production Calculator: small line under that figure, when the stock of some material is not known.</comment>
+  </data>
+  <data name="TimesForLabel" xml:space="preserve">
+    <value>Job times for</value>
+    <comment>Production Calculator: label of the list of whose skills the job times are for.</comment>
+  </data>
+  <data name="TimesAllV" xml:space="preserve">
+    <value>All skills at V</value>
+    <comment>Production Calculator: first entry of that list: no character, every skill at level V.</comment>
+  </data>
+  <data name="TipTimesFor" xml:space="preserve">
+    <value>Works out job times with this character's skills, and the TE of the best blueprint you own for each job. Invention chances still assume all skills at V.</value>
+    <comment>Production Calculator: tooltip on that list.</comment>
+  </data>
+  <data name="LockPrices" xml:space="preserve">
+    <value>Lock prices</value>
+    <comment>Production Calculator: checkbox: keep the plan at the prices of now.</comment>
+  </data>
+  <data name="FmtLockPricesSince" xml:space="preserve">
+    <value>Lock prices ({0:d})</value>
+    <comment>Production Calculator: the same checkbox while the prices are locked. {0} is the date.</comment>
+  </data>
+  <data name="TipLockPrices" xml:space="preserve">
+    <value>Keeps this plan at the prices materials and products have now. Job costs still follow today's cost indices.</value>
+    <comment>Production Calculator: tooltip on that checkbox.</comment>
+  </data>
+  <data name="TabComponents" xml:space="preserve">
+    <value>Components</value>
+    <comment>Production Calculator: tab: every component of the plan, and what is decided about it.</comment>
+  </data>
+  <data name="ComponentsNote" xml:space="preserve">
+    <value>A choice counts wherever this plan uses the item, and nowhere else in the app.</value>
+    <comment>Production Calculator: line over that tab's list.</comment>
+  </data>
+  <data name="OwnedMe" xml:space="preserve">
+    <value>ME from the blueprints I own</value>
+    <comment>Production Calculator: checkbox on that tab.</comment>
+  </data>
+  <data name="TipOwnedMe" xml:space="preserve">
+    <value>Components use the ME of the best blueprint you own for them. Where you own none, they keep the usual ME. One typed in below comes first.</value>
+    <comment>Production Calculator: tooltip on that checkbox.</comment>
+  </data>
+  <data name="ClearChoices" xml:space="preserve">
+    <value>Clear choices</value>
+    <comment>Production Calculator: button on that tab: undoes every choice.</comment>
+  </data>
+  <data name="TipClearChoices" xml:space="preserve">
+    <value>Puts every item back to the settings: build or buy, ME, decryptors and prices typed in.</value>
+    <comment>Production Calculator: tooltip on that button.</comment>
+  </data>
+  <data name="ChoicesUnused" xml:space="preserve">
+    <value>Choices kept for items this plan doesn't use now: {0}</value>
+    <comment>Production Calculator: line on that tab: choices kept for items the plan does not use as it stands. {0} is how many.</comment>
+  </data>
+  <data name="ColNow" xml:space="preserve">
+    <value>Now</value>
+    <comment>Production Calculator: column: whether the plan as calculated builds or buys the item.</comment>
+  </data>
+  <data name="ColChoice" xml:space="preserve">
+    <value>Build or buy</value>
+    <comment>Production Calculator: column: the choice between building and buying an item.</comment>
+  </data>
+  <data name="ChoiceFollow" xml:space="preserve">
+    <value>As in Settings</value>
+    <comment>Production Calculator: choice in that column: no choice of the plan's own.</comment>
+  </data>
+  <data name="ColBuyOne" xml:space="preserve">
+    <value>Buy one</value>
+    <comment>Production Calculator: column: what buying one costs.</comment>
+  </data>
+  <data name="ColBuildOne" xml:space="preserve">
+    <value>Build one</value>
+    <comment>Production Calculator: column: what building one costs.</comment>
+  </data>
+  <data name="ColBuildSaves" xml:space="preserve">
+    <value>Building saves</value>
+    <comment>Production Calculator: column: how much less building all that is needed costs than buying it; negative when buying is cheaper.</comment>
+  </data>
+  <data name="TipBuildSaves" xml:space="preserve">
+    <value>For everything this plan needs of it. Negative: buying is cheaper.</value>
+    <comment>Production Calculator: tooltip on that column's figures.</comment>
+  </data>
+  <data name="TipComponentMe" xml:space="preserve">
+    <value>The ME to build this at in this plan. Empty: the usual one, or your blueprint's when that is ticked above.</value>
+    <comment>Production Calculator: tooltip on a component's ME box.</comment>
+  </data>
+  <data name="ColDecryptor" xml:space="preserve">
+    <value>Decryptor</value>
+    <comment>Production Calculator: column: the decryptor an item's blueprint is invented with.</comment>
+  </data>
+  <data name="TipDecryptor" xml:space="preserve">
+    <value>Compare the decryptors for this item and pick one</value>
+    <comment>Production Calculator: tooltip on the button in that column.</comment>
+  </data>
+  <data name="DecryptorsNote" xml:space="preserve">
+    <value>Most profitable first. Per hour counts building, inventing and copying this item. Chances assume all skills at V.</value>
+    <comment>Production Calculator: line under the comparison of decryptors.</comment>
+  </data>
+  <data name="ColChance" xml:space="preserve">
+    <value>Chance</value>
+    <comment>Production Calculator: column in that comparison: how often an attempt succeeds.</comment>
+  </data>
+  <data name="ColCopyRuns" xml:space="preserve">
+    <value>Runs</value>
+    <comment>Production Calculator: column in that comparison: runs on the copy a success makes.</comment>
+  </data>
+  <data name="ColProfitEach" xml:space="preserve">
+    <value>Profit each</value>
+    <comment>Production Calculator: column in that comparison: profit on one item.</comment>
+  </data>
+  <data name="ColProfitHour" xml:space="preserve">
+    <value>Profit / hour</value>
+    <comment>Production Calculator: column in that comparison: profit an hour.</comment>
+  </data>
+  <data name="DecryptorUse" xml:space="preserve">
+    <value>Use</value>
+    <comment>Production Calculator: button in that comparison: picks the decryptor on its row.</comment>
+  </data>
+  <data name="ColPriceFrom" xml:space="preserve">
+    <value>Price from</value>
+    <comment>Production Calculator: column on the Raw Materials tab: where the price came from, and a button to type one in.</comment>
+  </data>
+  <data name="PriceFromMarket" xml:space="preserve">
+    <value>Market</value>
+    <comment>Production Calculator: the price of a material is the market's.</comment>
+  </data>
+  <data name="PriceFromOwn" xml:space="preserve">
+    <value>Own purchases</value>
+    <comment>Production Calculator: the price of a material is what the user's own purchases paid.</comment>
+  </data>
+  <data name="PriceFromTyped" xml:space="preserve">
+    <value>Typed in</value>
+    <comment>Production Calculator: the price of a material was typed in; also shown after "Buy · ".</comment>
+  </data>
+  <data name="PriceFromLocked" xml:space="preserve">
+    <value>Locked</value>
+    <comment>Production Calculator: the price of a material is the one the plan was locked at; also shown after "Buy · ".</comment>
+  </data>
+  <data name="TipPriceFrom" xml:space="preserve">
+    <value>Type in what you paid for this</value>
+    <comment>Production Calculator: tooltip on that button.</comment>
+  </data>
+  <data name="PaidLabel" xml:space="preserve">
+    <value>What you paid for one, in this plan</value>
+    <comment>Production Calculator: label over the box for a price typed in.</comment>
+  </data>
+  <data name="PaidUse" xml:space="preserve">
+    <value>Use this price</value>
+    <comment>Production Calculator: button: uses the price typed in.</comment>
+  </data>
+  <data name="PaidForget" xml:space="preserve">
+    <value>Forget it</value>
+    <comment>Production Calculator: button: forgets the price typed in.</comment>
+  </data>
+  <data name="ComparePlanWith" xml:space="preserve">
+    <value>Compare with</value>
+    <comment>Production Calculator: label of the list of what to compare the plan on screen with.</comment>
+  </data>
+  <data name="ComparePlanAt" xml:space="preserve">
+    <value>At</value>
+    <comment>Production Calculator: label of the list of parks to compare the other plan at.</comment>
+  </data>
+  <data name="CompareThisPlan" xml:space="preserve">
+    <value>This plan</value>
+    <comment>Production Calculator: entry of that list, and a column: the plan on screen.</comment>
+  </data>
+  <data name="CompareThisBought" xml:space="preserve">
+    <value>This plan, components bought</value>
+    <comment>Production Calculator: entry of that list: the plan on screen with nothing but the queued items built.</comment>
+  </data>
+  <data name="CompareOwnPark" xml:space="preserve">
+    <value>Its own park</value>
+    <comment>Production Calculator: first entry of the list of parks.</comment>
+  </data>
+  <data name="CompareColOther" xml:space="preserve">
+    <value>The other</value>
+    <comment>Production Calculator: column: the plan compared with.</comment>
+  </data>
+  <data name="CompareColDifference" xml:space="preserve">
+    <value>Difference</value>
+    <comment>Production Calculator: column: how the other plan differs from this one.</comment>
+  </data>
+  <data name="ComparePlanHint" xml:space="preserve">
+    <value>Pick a saved plan or another park, then Compare.</value>
+    <comment>Production Calculator: shown on the Compare tab before anything was compared.</comment>
+  </data>
+  <data name="SavedPlanUnreadable" xml:space="preserve">
+    <value>This plan was deleted or can't be read.</value>
+    <comment>Production Calculator: the saved plan picked was deleted meanwhile, or its contents can't be read.</comment>
+  </data>
+  <data name="ComparePlansGo" xml:space="preserve">
+    <value>Compare</value>
+    <comment>Production Calculator: button on the Compare tab that compares two plans.</comment>
+  </data>
+  <data name="CompareAllJobTime" xml:space="preserve">
+    <value>All job time added up</value>
+    <comment>Production Calculator: row on the Compare tab, the time of every job of a plan added up.</comment>
+  </data>
   <data name="TipPackedVolumeThisJob" xml:space="preserve">
     <value>Packed volume this job consumes — what has to reach the facility.</value>
     <comment>Tooltip in ProductionCalculatorView.</comment>

@@ -316,6 +316,9 @@
   <data name="SearchKindStructures" xml:space="preserve">
     <value>ストラクチャ</value>
   </data>
+  <data name="SearchKindPlans" xml:space="preserve">
+    <value>生産計画</value>
+  </data>
   <data name="SearchKindPilots" xml:space="preserve">
     <value>パイロット</value>
   </data>

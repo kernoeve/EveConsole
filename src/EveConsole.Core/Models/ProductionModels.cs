@@ -193,7 +193,9 @@ public class PlanJobMaterial
     public bool    IsBought       { get; set; }
     public decimal UnitPrice      { get; set; }
     public decimal TotalCost      => IsBought ? TotalQty * UnitPrice : 0;
-    public string  Source         => IsBought ? IndustryText.SourceBuy : IndustryText.SourceBuild;
+    /// <summary>Where the price came from, for a bought material.</summary>
+    public PriceFrom PriceFrom    { get; set; }
+    public string  Source         => IsBought ? PlanPriceText.Bought(PriceFrom) : IndustryText.SourceBuild;
     // Full formula string for UI debugging, e.g. "ceil(2,631 × 0.8536) = 2,247"
     public string  FormulaDisplay { get; set; } = "";
 
@@ -248,6 +250,13 @@ public class PlanRawMaterial : System.ComponentModel.INotifyPropertyChanged
     public long    Quantity  { get; set; }
     public decimal UnitPrice { get; set; }
     public decimal TotalCost { get; set; }
+    public PriceFrom PriceFrom { get; set; }
+    public string  PriceFromText => PlanPriceText.Of(PriceFrom);
+    public bool    IsTypedPrice  => PriceFrom == PriceFrom.Typed;
+
+    /// <summary>The price being typed in for it, starting at the one it has.</summary>
+    public decimal? PaidEntry { get => _paidEntry ?? UnitPrice; set => _paidEntry = value; }
+    private decimal? _paidEntry;
 
     /// <summary>Packed volume of the whole quantity, m ³: what this line ships as.</summary>
     public double  Volume    { get; set; }
@@ -412,6 +421,15 @@ public class ProductionPlan
     public decimal TotalProfit      => TotalMarketValue * (1 - SellingPct / 100m) - NetCost;
     public decimal TotalMargin      => TotalMarketValue > 0 ? TotalProfit / TotalMarketValue * 100m : 0m;
 
+    /// <summary>What buying only what is missing would cost. Stock that isn't known counts as missing; see <see cref="CashIsUpperBound"/>.</summary>
+    public decimal CashNeeded => RawMaterials.Sum(r => (r.AvailabilityKnown ? r.Missing : r.Quantity) * r.UnitPrice);
+
+    /// <summary>Some material's stock isn't known, so it was counted as missing whole.</summary>
+    public bool CashIsUpperBound => RawMaterials.Any(r => !r.AvailabilityKnown);
+
+    /// <summary>The prices it was worked out at, by item; only for a plan calculated with its own choices.</summary>
+    public Dictionary<int, PlanPrice> Prices { get; set; } = [];
+
     public decimal TotalRawMaterialCost { get; set; }
 
     /// <summary>Packed volume of everything on the shopping list, m ³. Intermediates are
@@ -420,6 +438,22 @@ public class ProductionPlan
     public decimal TotalJobCost         { get; set; }
     public decimal TotalLeftoverValue   { get; set; }
     public decimal NetCost              { get; set; }
+}
+
+/// <summary>Where a price came from, as the calculator says it.</summary>
+public static class PlanPriceText
+{
+    public static string Of(PriceFrom from) => from switch
+    {
+        PriceFrom.OwnPurchases => IndustryText.PriceFromOwn,
+        PriceFrom.Typed        => IndustryText.PriceFromTyped,
+        PriceFrom.Locked       => IndustryText.PriceFromLocked,
+        _                      => IndustryText.PriceFromMarket,
+    };
+
+    /// <summary>"Buy", marked where the price is the plan's own and not today's.</summary>
+    public static string Bought(PriceFrom from) =>
+        from is PriceFrom.Typed or PriceFrom.Locked ? $"{IndustryText.SourceBuy} · {Of(from)}" : IndustryText.SourceBuy;
 }
 
 /// <summary>A job time as the calculator shows it: "2d 4h", "5h 30m", "45m".</summary>

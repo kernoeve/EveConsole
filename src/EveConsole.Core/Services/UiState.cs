@@ -37,6 +37,9 @@ public static class UiState
     public const string ProdCalcSalesTaxPct  = "prodcalc.sales_tax_pct";
     public const string ProdCalcFeePct       = "prodcalc.fee_pct";
     public const string ProdCalcAcquisition  = "prodcalc.acquisition_cost";
+    /// <summary>What is in the calculator's queue, saved as a plan or not, and which saved plan it came from.</summary>
+    public const string ProdCalcQueue        = "prodcalc.queue";
+    public const string ProdCalcPlan         = "prodcalc.plan";
     public const string UniverseWormholes    = "universe.wormholes";
     public const string UniverseStorms       = "universe.storms";
     public const string UniverseCampaigns    = "universe.campaigns";

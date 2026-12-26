@@ -389,6 +389,10 @@
     <value>Structures</value>
     <comment>Heading over results: player-owned structures.</comment>
   </data>
+  <data name="SearchKindPlans" xml:space="preserve">
+    <value>Production plans</value>
+    <comment>Search box: heading over the saved production plans found.</comment>
+  </data>
   <data name="SearchKindPilots" xml:space="preserve">
     <value>Pilots</value>
     <comment>Heading over results.</comment>

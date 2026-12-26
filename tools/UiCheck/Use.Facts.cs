@@ -949,6 +949,7 @@ static partial class Use
         await Ui.Expect(() => vm.Queue.Any(q => q.TypeId == FakeWorld.Part), "the component is not queued");
         await Ui.Wait(vm.CalculateCommand.Execute().ToTask(), "planning", 30);
         await Ui.Expect(() => vm.Plan is not null, $"no plan: {vm.Status}", 15);
+        await ProductionPlansAsync(t);
     }
 
     // ── Order tracker ────────────────────────────────────────────────────────

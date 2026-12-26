@@ -34,6 +34,7 @@ try
     Task<World> NewWorld(Action<Seed>? seed = null) => World.CreateAsync(template, scratch, seed);
 
     await CalculatorChecks.RunAsync(NewWorld);
+    await PlanChecks.RunAsync(NewWorld);
     await BuildCostChecks.RunAsync(NewWorld);
     await WorklistChecks.RunAsync(NewWorld);
     await GeneratorChecks.RunAsync(NewWorld);

@@ -80,17 +80,16 @@ public static class AppKnowledge
         PI characters' colonies: extractor end (exact), storage full and inputs out (estimated), profit; colony detail; slots.
 
         ### Production Calc (Production Calculator)
-        Plan a manufacturing job for a blueprint or product. Build cost, materials (optionally
-        down the full build chain) and job details, from your Indy Parks and current prices.
-        Double-click a row for the Item Browser; right-click the
-        results for "Copy to Clipboard", "Export as CSV" or "Tab-delimited".
+        Plan manufacturing down the full build chain: cost, materials, jobs, from an Indy Park and
+        current prices. Plans are saved by name. "Components": build or buy, ME and decryptor per
+        item, for this plan only. "Lock prices"; type what was paid under "Price from"; "Compare".
+        Right-click results to copy or export.
 
         ### Price Overrides
-        Hand-set prices the build-cost engine and the Production Calculator use instead of their
-        computed or market ones. "+ Add Type", then fill any of Build Cost, Market Value or
-        Contract Value (for a blueprint, the per-run BPC price); a blank cell stays computed.
-        "Save & Recalculate" stores the list and recalculates the stored build costs other tools
-        read. A pinned build cost still loses to buying when the market is cheaper.
+        Hand-set prices used instead of computed or market ones. "+ Add Type", then fill any of
+        Build Cost, Market Value or Contract Value (for a blueprint, the per-run BPC price); a blank
+        cell stays computed. "Save & Recalculate" also recalculates the stored build costs other
+        tools read. A pinned build cost still loses to buying when the market is cheaper.
 
         ### Industry Opportunities
         Ranks what is worth manufacturing: each buildable item's stored build cost against a

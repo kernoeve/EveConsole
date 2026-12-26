@@ -970,6 +970,225 @@
   <data name="TabJobs" xml:space="preserve">
     <value>任务</value>
   </data>
+  <data name="SavedPlanLabel" xml:space="preserve">
+    <value>已保存的计划</value>
+  </data>
+  <data name="SavedPlanNone" xml:space="preserve">
+    <value>无</value>
+  </data>
+  <data name="SavedPlanUpdate" xml:space="preserve">
+    <value>保存更改</value>
+  </data>
+  <data name="SavedPlanMenu" xml:space="preserve">
+    <value>保存…</value>
+  </data>
+  <data name="SavedPlanNameHint" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="SavedPlanSaveNew" xml:space="preserve">
+    <value>另存为新路线</value>
+  </data>
+  <data name="SavedPlanRename" xml:space="preserve">
+    <value>重命名</value>
+  </data>
+  <data name="SavedPlanDelete" xml:space="preserve">
+    <value>删除</value>
+  </data>
+  <data name="SavedPlanNoName" xml:space="preserve">
+    <value>请先输入名称。</value>
+  </data>
+  <data name="SavedPlanNothing" xml:space="preserve">
+    <value>请先把要制造的物品加入队列。</value>
+  </data>
+  <data name="SavedPlanNameTaken" xml:space="preserve">
+    <value>已有名为“{0}”的计划。</value>
+  </data>
+  <data name="TitleDeleteSavedPlan" xml:space="preserve">
+    <value>删除已保存的计划</value>
+  </data>
+  <data name="ConfirmDeleteSavedPlan" xml:space="preserve">
+    <value>要删除已保存的计划“{0}”吗？</value>
+  </data>
+  <data name="TitleOpenSavedPlan" xml:space="preserve">
+    <value>打开已保存的计划</value>
+  </data>
+  <data name="ConfirmOpenSavedPlan" xml:space="preserve">
+    <value>队列中的内容尚未保存。要打开“{0}”来代替它吗？</value>
+  </data>
+  <data name="TitleSavedPlanChanged" xml:space="preserve">
+    <value>计划已被更改</value>
+  </data>
+  <data name="ConfirmSavedPlanChanged" xml:space="preserve">
+    <value>打开“{0}”之后，它又在本机或其他电脑上被保存过。要覆盖它吗？</value>
+  </data>
+  <data name="PlanParkGone" xml:space="preserve">
+    <value>工业园区“{0}”已不存在。此计划现在使用{1}。</value>
+  </data>
+  <data name="PlanCantBuild" xml:space="preserve">
+    <value>以下物品已无法制造，因此未计入：{0}</value>
+  </data>
+  <data name="QueueCantBuild" xml:space="preserve">
+    <value>已无法制造</value>
+  </data>
+  <data name="FmtWhenSaved" xml:space="preserve">
+    <value>保存时为 {0}</value>
+  </data>
+  <data name="KpiCashNeeded" xml:space="preserve">
+    <value>仍需资金</value>
+  </data>
+  <data name="TipCashNeeded" xml:space="preserve">
+    <value>仅购买缺少的材料所需的费用，按此计划的价格计算，不含作业费用。哪些算作缺少，在原材料选项卡中选择。</value>
+  </data>
+  <data name="CashUpperBound" xml:space="preserve">
+    <value>最多：部分库存未知</value>
+  </data>
+  <data name="TimesForLabel" xml:space="preserve">
+    <value>作业时间按</value>
+  </data>
+  <data name="TimesAllV" xml:space="preserve">
+    <value>全部技能 V 级</value>
+  </data>
+  <data name="TipTimesFor" xml:space="preserve">
+    <value>按此角色的技能，以及每项作业所拥有的最佳蓝图的 TE 计算作业时间。发明成功率仍按全部技能 V 级计算。</value>
+  </data>
+  <data name="LockPrices" xml:space="preserve">
+    <value>锁定价格</value>
+  </data>
+  <data name="FmtLockPricesSince" xml:space="preserve">
+    <value>锁定价格（{0:d}）</value>
+  </data>
+  <data name="TipLockPrices" xml:space="preserve">
+    <value>让此计划保持材料和产品的当前价格。作业费用仍按当日的成本指数计算。</value>
+  </data>
+  <data name="TabComponents" xml:space="preserve">
+    <value>组件</value>
+  </data>
+  <data name="ComponentsNote" xml:space="preserve">
+    <value>所做的选择在此计划用到该物品的所有地方生效，不影响应用的其他部分。</value>
+  </data>
+  <data name="OwnedMe" xml:space="preserve">
+    <value>使用所拥有蓝图的 ME</value>
+  </data>
+  <data name="TipOwnedMe" xml:space="preserve">
+    <value>组件使用所拥有的最佳蓝图的 ME；没有蓝图的保持通常的 ME。下方手动输入的优先。</value>
+  </data>
+  <data name="ClearChoices" xml:space="preserve">
+    <value>清除选择</value>
+  </data>
+  <data name="TipClearChoices" xml:space="preserve">
+    <value>将所有物品恢复为设置：制造或购买、ME、解码器和手动输入的价格。</value>
+  </data>
+  <data name="ChoicesUnused" xml:space="preserve">
+    <value>为此计划当前未用到的物品保留的选择：{0}</value>
+  </data>
+  <data name="ColNow" xml:space="preserve">
+    <value>当前</value>
+  </data>
+  <data name="ColChoice" xml:space="preserve">
+    <value>制造或购买</value>
+  </data>
+  <data name="ChoiceFollow" xml:space="preserve">
+    <value>按设置</value>
+  </data>
+  <data name="ColBuyOne" xml:space="preserve">
+    <value>单件购买</value>
+  </data>
+  <data name="ColBuildOne" xml:space="preserve">
+    <value>单件制造</value>
+  </data>
+  <data name="ColBuildSaves" xml:space="preserve">
+    <value>制造可省</value>
+  </data>
+  <data name="TipBuildSaves" xml:space="preserve">
+    <value>按此计划所需的全部数量计算。负数表示购买更便宜。</value>
+  </data>
+  <data name="TipComponentMe" xml:space="preserve">
+    <value>此计划制造该物品所用的 ME。留空则使用通常的 ME；若勾选了上方选项，则使用所拥有蓝图的 ME。</value>
+  </data>
+  <data name="ColDecryptor" xml:space="preserve">
+    <value>解码器</value>
+  </data>
+  <data name="TipDecryptor" xml:space="preserve">
+    <value>比较此物品的解码器并选择一个</value>
+  </data>
+  <data name="DecryptorsNote" xml:space="preserve">
+    <value>按利润从高到低排列。每小时利润计入该物品的制造、发明和复制时间。成功率按全部技能 V 级计算。</value>
+  </data>
+  <data name="ColChance" xml:space="preserve">
+    <value>成功率</value>
+  </data>
+  <data name="ColCopyRuns" xml:space="preserve">
+    <value>流程数</value>
+  </data>
+  <data name="ColProfitEach" xml:space="preserve">
+    <value>单件利润</value>
+  </data>
+  <data name="ColProfitHour" xml:space="preserve">
+    <value>每小时利润</value>
+  </data>
+  <data name="DecryptorUse" xml:space="preserve">
+    <value>使用</value>
+  </data>
+  <data name="ColPriceFrom" xml:space="preserve">
+    <value>价格来源</value>
+  </data>
+  <data name="PriceFromMarket" xml:space="preserve">
+    <value>市场</value>
+  </data>
+  <data name="PriceFromOwn" xml:space="preserve">
+    <value>自己的购买记录</value>
+  </data>
+  <data name="PriceFromTyped" xml:space="preserve">
+    <value>手动输入</value>
+  </data>
+  <data name="PriceFromLocked" xml:space="preserve">
+    <value>已锁定</value>
+  </data>
+  <data name="TipPriceFrom" xml:space="preserve">
+    <value>输入你实际支付的价格</value>
+  </data>
+  <data name="PaidLabel" xml:space="preserve">
+    <value>此计划中单件实际支付的价格</value>
+  </data>
+  <data name="PaidUse" xml:space="preserve">
+    <value>使用此价格</value>
+  </data>
+  <data name="PaidForget" xml:space="preserve">
+    <value>取消此价格</value>
+  </data>
+  <data name="ComparePlanWith" xml:space="preserve">
+    <value>比较对象</value>
+  </data>
+  <data name="ComparePlanAt" xml:space="preserve">
+    <value>所在园区</value>
+  </data>
+  <data name="CompareThisPlan" xml:space="preserve">
+    <value>此计划</value>
+  </data>
+  <data name="CompareThisBought" xml:space="preserve">
+    <value>此计划，组件全部购买</value>
+  </data>
+  <data name="CompareOwnPark" xml:space="preserve">
+    <value>其自身的园区</value>
+  </data>
+  <data name="CompareColOther" xml:space="preserve">
+    <value>另一计划</value>
+  </data>
+  <data name="CompareColDifference" xml:space="preserve">
+    <value>差异</value>
+  </data>
+  <data name="ComparePlanHint" xml:space="preserve">
+    <value>选择一个已保存的计划或其他园区，然后点击“比较”。</value>
+  </data>
+  <data name="SavedPlanUnreadable" xml:space="preserve">
+    <value>此计划已被删除或无法读取。</value>
+  </data>
+  <data name="ComparePlansGo" xml:space="preserve">
+    <value>比较</value>
+  </data>
+  <data name="CompareAllJobTime" xml:space="preserve">
+    <value>所有作业时间合计</value>
+  </data>
   <data name="TipPackedVolumeThisJob" xml:space="preserve">
     <value>此任务消耗的打包体积——即必须运到设施的量。</value>
   </data>
