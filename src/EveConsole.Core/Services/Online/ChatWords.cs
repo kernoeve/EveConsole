@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -77,7 +78,7 @@ public static partial class ChatWords
 
     /// <summary>The name of somebody named in a message, or their id when the server did not say.</summary>
     public static string NameOf(string id, IReadOnlyList<OnlineCharacter> mentions) =>
-        long.TryParse(id, out var number) && mentions.FirstOrDefault(m => m.Id == number) is { } known ? known.Name : id;
+        long.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var number) && mentions.FirstOrDefault(m => m.Id == number) is { } known ? known.Name : id;
 
     /// <summary>The start of a name being typed after an @, and where the @ is, or null.</summary>
     public static (int Start, string Typed)? NameTyped(string text, int caret)

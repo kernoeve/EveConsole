@@ -185,7 +185,8 @@ public sealed class EveChatService(OnlineServers servers, AppPreferencesService 
         // everybody, or anybody, by the way the server writes a name.
         text = text.Replace("<!", "< !", StringComparison.Ordinal).Replace("<@", "< @", StringComparison.Ordinal);
         const int most = 4000;
-        if (text.Length > most) text = text[..(most - 1)] + "…";
+        // Never between the two halves of an emoji.
+        if (text.Length > most) text = text[..(char.IsHighSurrogate(text[most - 2]) ? most - 2 : most - 1)] + "…";
         var send   = new NewChatMessage(Guid.NewGuid().ToString("N"), text, [], null, false);
         var answer = await server.Online.CallAsync<ChatMessage>(HttpMethod.Post, $"v1/chat/channels/{channelId}/messages", send, ct: ct);
         return answer.Ok ? "" : answer.Error ?? EveChatText.NoServer;
