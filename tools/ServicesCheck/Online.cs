@@ -38,6 +38,7 @@ internal static class OnlineChecks
         await DocumentsAsync(community, world.Get<SharedFits>(), fake);
         await FoldersAsync(community, fake);
         await ServersAsync(world.Get<OnlineServers>(), online, prefs, world.Get<SharedFits>(), fake);
+        await ServerSetupChecks.RunAsync(world);
         await RefusalsAsync(world, online, community, prefs, fake);
         await PresenceAsync(online, world, prefs, fake);
         await LayoutAsync();
@@ -488,7 +489,7 @@ internal static class OnlineChecks
     {
         // A chat docked in a panel, and a container inside the panel in its middle.
         var options   = new ControlOptions { MumbleServerId = 7, GroupChatRoom = "fleet@conference.example.invalid" };
-        var container = new ControlOptions { ContainerTools = [new ContainerTool { ToolId = "overview", Layout = "my-own-layout" }] };
+        var container = new ControlOptions { ContainerTools = [new ContainerTool { ToolId = "overview", Layout = "my-own-layout" }, new ContainerTool { ToolId = PanelControls.WebPageTool, Address = "https://private.invalid/", Name = "Ours" }] };
         var root = new LayoutArea
         {
             Content = AreaContent.Panel, Name = "Harness Panel",
@@ -502,7 +503,8 @@ internal static class OnlineChecks
         Check("shared layout: no chat room in it", !text.Contains("example.invalid", StringComparison.Ordinal), text);
         Check("shared layout: no Mumble server in it", !text.Contains("umbleServerId\": 7", StringComparison.Ordinal) && !text.Contains("umbleServerId\":7", StringComparison.Ordinal), text);
         Check("shared layout: no name of a layout of one's own", !text.Contains("my-own-layout", StringComparison.Ordinal) && text.Contains("overview", StringComparison.Ordinal), text);
+        Check("shared layout: no web page of one's own", !text.Contains("private.invalid", StringComparison.Ordinal) && !text.Contains("Ours", StringComparison.Ordinal), text);
         Has("shared layout: its panels keep their names", text, "Harness Panel");
-        Check("shared layout: the one on screen keeps its own", options is { MumbleServerId: 7, GroupChatRoom.Length: > 0 } && container.ContainerTools[0].Layout == "my-own-layout");
+        Check("shared layout: the one on screen keeps its own", options is { MumbleServerId: 7, GroupChatRoom.Length: > 0 } && container.ContainerTools is [{ Layout: "my-own-layout" }, { Address: "https://private.invalid/" }]);
     }
 }

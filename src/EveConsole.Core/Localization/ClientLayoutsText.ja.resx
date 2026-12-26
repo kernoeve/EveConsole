@@ -552,4 +552,13 @@
   <data name="TipIntelRange" xml:space="preserve">
     <value>このモニターのクライアントのキャラクターから、スターゲートと開いているThera・Turnurの穴を通ってインテルを探すジャンプ数。ジャンプブリッジは数えません。</value>
   </data>
+  <data name="LabelPageAddress" xml:space="preserve">
+    <value>ページのアドレス</value>
+  </data>
+  <data name="LabelPageName" xml:space="preserve">
+    <value>タブの名前</value>
+  </data>
+  <data name="PageNameHint" xml:space="preserve">
+    <value>空欄ならサイト名</value>
+  </data>
 </root>

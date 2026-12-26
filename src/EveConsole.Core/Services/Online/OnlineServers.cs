@@ -47,7 +47,7 @@ public class OnlineServers(
     AppErrorLogger                  errors)
 {
     /// <summary>The calls this build knows. A server says which it speaks.</summary>
-    private const int Protocol = 1;
+    internal const int Protocol = 1;
     private const string ServersPref = "online.servers";
     private const int LongestName = 60;
     private const long MostAnswerBytes = 64 * 1024;   // A server says who it is in a few lines.

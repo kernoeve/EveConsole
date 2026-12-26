@@ -24,7 +24,8 @@ public class OnlineSignInService(IHttpClientFactory httpFactory)
 {
     // Public by design, like the ESI one. The application's secret is not used by PKCE, and ships nowhere.
     public  const string EveConsoleClientId = "cb852ea95cbd4773b52215c3f85c3785";
-    private const string CallbackUrl   = "http://localhost:5052/callback";
+    /// <summary>What the EVE application of every server has to name.</summary>
+    public  const string CallbackUrl   = "http://localhost:5052/callback";
     private const string ListenPrefix  = "http://localhost:5052/callback/";
     private const string AuthEndpoint  = "https://login.eveonline.com/v2/oauth/authorize";
     private const string TokenEndpoint = "https://login.eveonline.com/v2/oauth/token";

@@ -552,4 +552,13 @@
   <data name="TipIntelRange" xml:space="preserve">
     <value>Как далеко элемент ищет разведданные — в прыжках через звёздные врата и открытые дыры Thera и Turnur от персонажа в клиенте этого монитора. Прыжковые мосты не учитываются.</value>
   </data>
+  <data name="LabelPageAddress" xml:space="preserve">
+    <value>Адрес страницы</value>
+  </data>
+  <data name="LabelPageName" xml:space="preserve">
+    <value>Название вкладки</value>
+  </data>
+  <data name="PageNameHint" xml:space="preserve">
+    <value>Если пусто, по имени сайта</value>
+  </data>
 </root>

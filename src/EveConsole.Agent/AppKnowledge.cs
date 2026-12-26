@@ -351,7 +351,11 @@ public static class AppKnowledge
         writing or editing it, or with Link an Article on such a tab. All of it needs the optional
         sign-in under Settings > Online Services, to eveconsole.com's server or to one a corporation
         or an alliance runs for itself, added there under Other Servers by its address. Each has a
-        sign-in of its own, and what is posted to one is on that one only.
+        sign-in of its own, and what is posted to one is on that one only. Set Up Your Own, on the same
+        page, puts such a server on the user's own Cloudflare account: it needs an EVE application made
+        for it and a Cloudflare token, and is for members only. A server set up that way is updated
+        there too, with Update Server. One can also be run with Docker instead of Cloudflare; its guide
+        is at github.com/kernoeve/eveconsole-services.
 
         ### Articles
         The articles that were put in folders, as a tree to browse: one for each server signed in
@@ -362,6 +366,14 @@ public static class AppKnowledge
         Settings > Online Services > Clear Web Page Data signs out of them all. A server's admins make the folders and say who may add to each: everybody,
         groups they name, or admins only, which carries a lock. They keep the groups and the list
         of members too. An article in no folder is found in Community.
+
+        ### Web Page
+        Any page on the web, in a tab of the app (Windows and macOS; not on Linux). Type its address
+        and press Enter; it opens there again next time. Shift-click it in the navigation for another. In
+        Client Layouts a Tool Container can open with web pages, any number of them, each with its own
+        address and tab name: add Web Page under Opens With, then pick it in the list to set them.
+        Sites keep the user signed in, on this computer only, until Settings > Online Services >
+        Clear Web Page Data.
 
         ### Notifications
         The in-game notifications synced for your characters: structure alerts, wars, insurance,
@@ -556,6 +568,7 @@ public static class AppKnowledge
         ("eve_mail",            "Eve Mail",               "Eve Mail"),
         ("community",           "Community",              "Community"),
         ("articles",            "Articles",               "Articles"),
+        ("web_page",            "Web Page",               "Web Page"),
         ("notifications",       "Notifications",          "Notifications"),
         ("background",          "Background Processes",   "Background Processes"),
         ("data",                "ESI Explorer",           "ESI Explorer"),

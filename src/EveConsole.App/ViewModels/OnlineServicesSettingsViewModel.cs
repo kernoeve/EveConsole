@@ -19,6 +19,7 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
     private readonly OnlineServices _online;
     private readonly CommunityService _community;
     private readonly OnlineServers _servers;
+    private readonly ServerSetup _setup;
 
     // EVE's page sends nothing back if its tab is simply closed, so the wait is always bounded,
     // and can be abandoned.
@@ -26,17 +27,19 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
 
     private CancellationTokenSource? _signInCts;
 
-    public OnlineServicesSettingsViewModel(OnlineServices online, CommunityService community, OnlineServers servers)
+    public OnlineServicesSettingsViewModel(OnlineServices online, CommunityService community, OnlineServers servers, ServerSetup setup)
     {
         _online    = online;
         _community = community;
         _servers   = servers;
+        _setup     = setup;
 
         SignInCommand    = ReactiveCommand.CreateFromTask(SignInAsync);
         CancelCommand    = ReactiveCommand.Create(() => { _signInCts?.Cancel(); });
         SignOutCommand   = ReactiveCommand.CreateFromTask(SignOutAsync);
         DeleteMineCommand = ReactiveCommand.CreateFromTask(DeleteMineAsync);
         AddServerCommand = ReactiveCommand.CreateFromTask(AddServerAsync, this.WhenAnyValue(x => x.ServerAddress, a => a.Trim().Length > 0));
+        SetUpServerCommand = ReactiveCommand.CreateFromTask(SetUpServerAsync);
         ClearPagesCommand = ReactiveCommand.CreateFromTask(ClearPagesAsync);
         OpenTermsCommand = ReactiveCommand.Create(() => OpenUrl(OnlineServices.TermsUrl));
     }
@@ -48,6 +51,7 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> DeleteMineCommand { get; }
 
     public ReactiveCommand<Unit, Unit> AddServerCommand { get; }
+    public ReactiveCommand<Unit, Unit> SetUpServerCommand { get; }
 
     public ReactiveCommand<Unit, Unit> ClearPagesCommand { get; }
     public bool ShowsPages => WebPages.IsAvailable;
@@ -63,6 +67,9 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
 
     /// <summary>Asks a yes or no. Set by the window.</summary>
     public Func<string, Task<bool>>? Confirm { get; set; }
+
+    /// <summary>Shows the window that sets a server up, until it is closed. Set by the window.</summary>
+    public Func<ServerSetupViewModel, Task>? ShowSetup { get; set; }
 
     private bool _isSignedIn;
     public bool IsSignedIn
@@ -190,7 +197,7 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
         if (!added.SequenceEqual(Servers.Select(s => s.Connection)))
         {
             Servers.Clear();
-            foreach (var s in added) Servers.Add(new ServerRowVm(s, SignInAsync, SignOutAsync, RemoveAsync));
+            foreach (var s in added) Servers.Add(new ServerRowVm(s, await _setup.DeploymentAsync(s.Server) is not null, SignInAsync, SignOutAsync, UpdateAsync, RemoveAsync));
         }
         foreach (var row in Servers.ToList()) await row.RefreshAsync();
     }
@@ -203,6 +210,24 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
         if (!added.Ok) return;
         ServerAddress = "";
         await RefreshServersAsync();
+    }
+
+    private async Task SetUpServerAsync()
+    {
+        if (ShowSetup is null) return;
+        using var setup = new ServerSetupViewModel(_setup);
+        await ShowSetup(setup);
+        // One that is up but did not answer in time is left where Add Server finds it.
+        if (setup.Outcome is { Ok: true } made) { ServerAddress = made.Server is null ? made.Address : ""; ServerStatus = made.Text; }
+        await RefreshServersAsync();
+    }
+
+    private async Task UpdateAsync(ServerRowVm row)
+    {
+        var running = true;
+        var outcome = await _setup.UpdateAsync(row.Connection.Server, new Progress<string>(said => { if (running) row.Status = said; }));
+        running = false;
+        row.Status = outcome.Text;
     }
 
     private async Task SignInAsync(ServerRowVm row)

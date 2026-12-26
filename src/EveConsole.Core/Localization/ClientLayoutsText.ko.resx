@@ -552,4 +552,13 @@
   <data name="TipIntelRange" xml:space="preserve">
     <value>이 모니터 클라이언트의 캐릭터로부터 스타게이트와 열린 Thera·Turnur 구멍을 거쳐 정보를 찾는 점프 수. 점프 브리지는 세지 않습니다.</value>
   </data>
+  <data name="LabelPageAddress" xml:space="preserve">
+    <value>페이지 주소</value>
+  </data>
+  <data name="LabelPageName" xml:space="preserve">
+    <value>탭 이름</value>
+  </data>
+  <data name="PageNameHint" xml:space="preserve">
+    <value>비우면 사이트 이름</value>
+  </data>
 </root>

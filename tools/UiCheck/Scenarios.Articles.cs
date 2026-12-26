@@ -105,8 +105,61 @@ static partial class Scenarios
         await vm.RefreshServersAsync();
         await Ui.Expect(() => vm.Servers[0].IsSignedIn, "the server does not show as signed in to");
         Ui.Shot(settings, "scenario-articles-settings-signed-in");
+        await OwnServerSetUp(settings, vm);
         settings.Close();
         await Ui.Settle();
+    }
+
+    // A server set up on a made-up Cloudflare account from its window, then updated from its line in Settings.
+    private static async Task OwnServerSetUp(SettingsWindow settings, OnlineServicesSettingsViewModel vm)
+    {
+        const string host = "eveconsole-made-up-pilots.made-up.workers.dev", client = "0123456789abcdef0123456789abcdef";
+        var setup = Ui.Services.GetRequiredService<ServerSetup>();
+        string? token = null;
+        setup.TokenSource = () => token;
+        setup.TokenKeeper = t => token = t;
+        setup.Waiting     = (3, TimeSpan.FromMilliseconds(50));
+        var cloud    = new FakeCloudflare(OnData.Web) { Subdomain = "made-up" };
+        var releases = new FakeReleases(OnData.Web, ServerSetup.Repository, m => m["bindings"]!["vars"] = new System.Text.Json.Nodes.JsonObject { ["SERVICE_VERSION"] = m["version"]!.GetValue<string>() });
+        releases.Publish(new("v0.4.0", "0.4.0", 1, FakeReleases.Module("0.4.0")));
+        new FakeOnline(host, "harness-made-key") { Server = new ServerAnswer("Made-Up Pilots", "0.4.0", 1, client, false) }.Install(OnData.Web);
+
+        await Ui.Click(Ui.Named<Button>(settings, "SetUpServerButton"), "Set Up Your Own");
+        if (!await Ui.Expect(() => Ui.Windows.OfType<ServerSetupWindow>().Any(w => w.IsVisible), "the window that sets a server up did not open", 20)) return;
+        var window = Ui.Windows.OfType<ServerSetupWindow>().First();
+        var at     = (ServerSetupViewModel)window.DataContext!;
+        var go     = Ui.Named<Button>(window, "GoButton")!;
+        await Ui.Expect(() => !at.IsBusy, "it is still loading");
+        if (at.Characters.Count == 0) at.Characters.Add(new OnlineCharacter(95_000_001, "Harness Pilot"));   // None has signed in when this runs alone.
+        Check.That(!go.IsEffectivelyEnabled && Ui.Named<TextBox>(window, "CallbackBox")!.Text == "http://localhost:5052/callback", "it can be set up with nothing filled in, or the callback is not shown");
+
+        await Ui.Type(Ui.Named<TextBox>(window, "TokenBox")!, "wrong");
+        await Ui.Click(Ui.Named<Button>(window, "SaveTokenButton"), "Save Token");
+        await Ui.Expect(() => !at.IsBusy && at.Accounts.Count == 0 && at.TokenStatus.Length > 0 && token is null, $"a token that is refused: '{at.TokenStatus}'");
+        await Ui.Type(Ui.Named<TextBox>(window, "TokenBox")!, FakeBackends.GoodToken);
+        await Ui.Click(Ui.Named<Button>(window, "SaveTokenButton"), "Save Token");
+        await Ui.Expect(() => at.Account?.Name == FakeBackends.AccountName && at.Token == "" && token == FakeBackends.GoodToken, $"the token was not kept: '{at.TokenStatus}'");
+        await Ui.Type(Ui.Named<TextBox>(window, "NameBox")!, "Made-Up Pilots");
+        await Ui.Type(Ui.Named<TextBox>(window, "ClientIdBox")!, "not one");
+        at.Admin = at.Characters[0];
+        await Ui.Expect(() => at.FreeAddress.Contains(host, StringComparison.Ordinal) && go.IsEffectivelyEnabled, $"its address: '{at.FreeAddress}'");
+        await Ui.Click(go, "Set It Up");
+        await Ui.Expect(() => at.Failed && at.Status == CommunityText.SetupBadClientId && at.CanType, $"what is no Client ID said '{at.Status}'");
+        await Ui.Type(Ui.Named<TextBox>(window, "ClientIdBox")!, client);
+        Ui.Shot(window, "scenario-articles-setup");
+        await Ui.Click(go, "Set It Up");
+        await Ui.Expect(() => at.IsDone && at.Status == string.Format(CommunityText.SetupDone, host) && !go.IsVisible, $"it was not set up: '{at.Status}'", 20);
+        Ui.Shot(window, "scenario-articles-setup-done");
+        window.Close();
+
+        await Ui.Expect(() => vm.Servers.Any(s => s is { Address: host, IsOurs: true }) && vm.Servers.Any(s => s is { Address: OwnHost, IsOurs: false }) && vm.ServerAddress == "", "the server is not in the list as one to update from here");
+        var row = vm.Servers.First(s => s.Address == host);
+        releases.Publish(new("v0.4.1", "0.4.1", 1, FakeReleases.Module("0.4.1")));
+        await Ui.Click(Ui.ButtonWithText(settings, CommunityText.UpdateServer), "Update Server");
+        await Ui.Expect(() => row.Status == string.Format(CommunityText.SetupUpdated, "0.4.1") && cloud.Uploads.Count == 2, $"it was not updated: '{row.Status}'");
+        Ui.Shot(settings, "scenario-articles-setup-row");
+        await Ui.Services.GetRequiredService<OnlineServers>().RemoveAsync(row.Connection);
+        await vm.RefreshServersAsync();
     }
 
     private static IEnumerable<ArticleNodeVm> Lines(IEnumerable<ArticleNodeVm> nodes) => nodes.SelectMany(n => Lines(n.Children).Prepend(n));

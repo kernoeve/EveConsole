@@ -167,6 +167,7 @@ public static class ServiceRegistration
         services.AddSingleton<OnlineServices>();
         services.AddSingleton<CommunityService>();
         services.AddSingleton<OnlineServers>();
+        services.AddSingleton<ServerSetup>();
         services.AddSingleton<GroupDirectory>();
         services.AddSingleton<SubjectNames>();
         services.AddSingleton<SharedFits>();

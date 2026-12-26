@@ -586,4 +586,178 @@
   <data name="PagesCleared" xml:space="preserve">
     <value>Effacées.</value>
   </data>
+  <data name="SetUpServer" xml:space="preserve">
+    <value>Créer le vôtre…</value>
+  </data>
+  <data name="UpdateServer" xml:space="preserve">
+    <value>Mettre à jour le serveur</value>
+  </data>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Créer votre propre serveur</value>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>Un serveur pour votre corporation ou votre alliance, sur votre propre compte Cloudflare. Seuls ses membres peuvent se connecter, et c'est vous qui les choisissez. L'offre gratuite de Cloudflare suffit pour une corporation.</value>
+  </data>
+  <data name="SetupByHand" xml:space="preserve">
+    <value>À la main, ou avec Docker plutôt que Cloudflare</value>
+  </data>
+  <data name="SetupStepEve" xml:space="preserve">
+    <value>1. Enregistrer une application auprès d'EVE</value>
+  </data>
+  <data name="SetupEveNote" xml:space="preserve">
+    <value>Votre serveur connecte les gens avec sa propre application EVE, qu'aucun autre serveur n'utilise. Ne choisissez aucun scope et indiquez exactement cette adresse de callback :</value>
+  </data>
+  <data name="SetupEveLink" xml:space="preserve">
+    <value>Site des développeurs d'EVE</value>
+  </data>
+  <data name="SetupClientId" xml:space="preserve">
+    <value>Client ID</value>
+  </data>
+  <data name="SetupStepCloudflare" xml:space="preserve">
+    <value>2. Relier votre compte Cloudflare</value>
+  </data>
+  <data name="SetupTokenNote" xml:space="preserve">
+    <value>Créez un jeton à partir du modèle Edit Cloudflare Workers, puis ajoutez D1: Edit et, s'il n'y est pas, Workers R2 Storage: Edit. Pour un domaine à vous, ajoutez aussi DNS: Edit pour ce domaine. R2, où sont gardées les images, doit être activé dans le tableau de bord de Cloudflare ; une carte est demandée, même avec l'offre gratuite. Le jeton reste sur cet ordinateur, et c'est le même que celui d'une boutique en ligne.</value>
+  </data>
+  <data name="SetupTokenLink" xml:space="preserve">
+    <value>Créer un jeton</value>
+  </data>
+  <data name="SetupTokenSaved" xml:space="preserve">
+    <value>Enregistré. Collez-en un autre pour le remplacer.</value>
+  </data>
+  <data name="SetupTokenPaste" xml:space="preserve">
+    <value>Collez le jeton</value>
+  </data>
+  <data name="SetupTokenWorks" xml:space="preserve">
+    <value>Le jeton fonctionne pour {0}.</value>
+  </data>
+  <data name="SetupStepServer" xml:space="preserve">
+    <value>3. Votre serveur</value>
+  </data>
+  <data name="SetupName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="SetupNameHint" xml:space="preserve">
+    <value>Tel que ses membres le verront</value>
+  </data>
+  <data name="SetupAdmin" xml:space="preserve">
+    <value>Qui l'administre</value>
+  </data>
+  <data name="SetupWorker" xml:space="preserve">
+    <value>Nom sur Cloudflare</value>
+  </data>
+  <data name="SetupSubdomain" xml:space="preserve">
+    <value>Votre nom workers.dev</value>
+  </data>
+  <data name="SetupFree" xml:space="preserve">
+    <value>Adresse gratuite : {0}</value>
+  </data>
+  <data name="SetupOwnDomain" xml:space="preserve">
+    <value>Un de mes domaines sur ce compte :</value>
+  </data>
+  <data name="SetupGo" xml:space="preserve">
+    <value>Créer</value>
+  </data>
+  <data name="SetupIncomplete" xml:space="preserve">
+    <value>Donnez un nom au serveur et choisissez le personnage qui l'administre.</value>
+  </data>
+  <data name="SetupBadClientId" xml:space="preserve">
+    <value>Ce n'est pas un Client ID. Il compte 32 lettres et chiffres et se trouve sur la page de votre application, sur le site des développeurs d'EVE.</value>
+  </data>
+  <data name="SetupBadWorker" xml:space="preserve">
+    <value>Le nom sur Cloudflare peut contenir des minuscules, des chiffres et des traits d'union, {0} au plus.</value>
+  </data>
+  <data name="SetupNoDomain" xml:space="preserve">
+    <value>{0} n'appartient à aucun domaine de ce compte Cloudflare. Ajoutez d'abord le domaine à Cloudflare, ou prenez l'adresse gratuite.</value>
+  </data>
+  <data name="SetupAddressTaken" xml:space="preserve">
+    <value>{0} sert déjà à autre chose sur ce compte Cloudflare.</value>
+  </data>
+  <data name="SetupNeedsSubdomain" xml:space="preserve">
+    <value>Ce compte Cloudflare n'a pas encore de nom workers.dev. Choisissez-en un.</value>
+  </data>
+  <data name="SetupSubdomainTaken" xml:space="preserve">
+    <value>{0}.workers.dev n'a pas pu être réservé, peut-être parce que quelqu'un l'a déjà. Essayez un autre nom. ({1})</value>
+  </data>
+  <data name="SetupClientIdUsed" xml:space="preserve">
+    <value>Un autre serveur de votre liste utilise déjà cette application EVE. Enregistrez-en une pour ce serveur seul.</value>
+  </data>
+  <data name="SetupWorkerTaken" xml:space="preserve">
+    <value>Ce compte Cloudflare a déjà autre chose du nom de {0}. Choisissez un autre nom sur Cloudflare pour ne pas le remplacer.</value>
+  </data>
+  <data name="SetupNewerThere" xml:space="preserve">
+    <value>Le serveur en place est plus récent que ce que cette EVE Console peut installer ; il n'a pas été modifié.</value>
+  </data>
+  <data name="SetupReading" xml:space="preserve">
+    <value>Recherche de la dernière version…</value>
+  </data>
+  <data name="SetupDatabase" xml:space="preserve">
+    <value>Préparation de la base de données…</value>
+  </data>
+  <data name="SetupBucket" xml:space="preserve">
+    <value>Préparation du stockage des images…</value>
+  </data>
+  <data name="SetupUploading" xml:space="preserve">
+    <value>Envoi de la version {0}…</value>
+  </data>
+  <data name="SetupOnAddress" xml:space="preserve">
+    <value>Mise en place à {0}…</value>
+  </data>
+  <data name="SetupWaiting" xml:space="preserve">
+    <value>En attente de sa réponse. Une nouvelle adresse peut prendre une minute ou deux…</value>
+  </data>
+  <data name="SetupDone" xml:space="preserve">
+    <value>Votre serveur est en ligne à {0} et dans votre liste. Connectez-vous-y. Ouvrez ensuite Articles, sélectionnez le serveur, cliquez sur Groupes et ajoutez votre corporation ou votre alliance à Membres : d'ici là, personne d'autre ne peut se connecter.</value>
+  </data>
+  <data name="SetupNotAnswering" xml:space="preserve">
+    <value>Votre serveur est à {0}, mais il ne répond pas encore. Dans quelques minutes, ajoutez cette adresse sous Autres serveurs.</value>
+  </data>
+  <data name="SetupNotFromHere" xml:space="preserve">
+    <value>Ce serveur n'a pas été créé depuis EVE Console ; il ne peut pas être mis à jour d'ici.</value>
+  </data>
+  <data name="SetupGone" xml:space="preserve">
+    <value>Le compte Cloudflare n'a plus de serveur nommé {0}.</value>
+  </data>
+  <data name="SetupIsNewest" xml:space="preserve">
+    <value>Il a déjà la dernière version, {0}.</value>
+  </data>
+  <data name="SetupUpdated" xml:space="preserve">
+    <value>Mis à jour vers {0}.</value>
+  </data>
+  <data name="SetupNeedsToken" xml:space="preserve">
+    <value>Aucun jeton Cloudflare n'est enregistré sur cet ordinateur.</value>
+  </data>
+  <data name="SetupNeedsR2" xml:space="preserve">
+    <value>R2, où sont gardées les images, n'est pas activé sur ce compte Cloudflare. Ouvrez R2 dans le tableau de bord de Cloudflare, activez-le et réessayez.</value>
+  </data>
+  <data name="SetupTokenShort" xml:space="preserve">
+    <value>Le jeton n'en a pas le droit. Il lui faut Workers Scripts: Edit, D1: Edit et Workers R2 Storage: Edit, et pour un domaine à vous Workers Routes: Edit et DNS: Edit. ({0})</value>
+  </data>
+  <data name="SetupNeedsNewerApp" xml:space="preserve">
+    <value>Le serveur le plus récent demande une EVE Console plus récente. Mettez d'abord EVE Console à jour.</value>
+  </data>
+  <data name="SetupNoRelease" xml:space="preserve">
+    <value>Aucune version ne peut être installée : {0}</value>
+  </data>
+  <data name="SetupTimedOut" xml:space="preserve">
+    <value>Pas de réponse à temps. Réessayez : cela reprend là où ça s'est arrêté.</value>
+  </data>
+  <data name="SetupFailed" xml:space="preserve">
+    <value>Cela s'est arrêté : {0} Réessayez : cela reprend là où ça s'est arrêté.</value>
+  </data>
+  <data name="TabWebPage" xml:space="preserve">
+    <value>Page web</value>
+  </data>
+  <data name="PageTypeHint" xml:space="preserve">
+    <value>Adresse, par exemple example.com</value>
+  </data>
+  <data name="PageNotAddress" xml:space="preserve">
+    <value>Ce n'est pas l'adresse d'une page web.</value>
+  </data>
+  <data name="PageBlank" xml:space="preserve">
+    <value>Saisissez ci-dessus l'adresse d'une page et appuyez sur Entrée.</value>
+  </data>
+  <data name="PageAsk" xml:space="preserve">
+    <value>Une page de {0} doit s'afficher ici. Le site verra votre visite, comme dans un navigateur.</value>
+  </data>
 </root>

@@ -10,11 +10,14 @@ namespace EveConsole.ViewModels;
 /// <summary>A server the user added, in Settings: signed in to and out of on its own.</summary>
 public sealed class ServerRowVm : ReactiveObject
 {
-    public ServerRowVm(ServerConnection connection, Func<ServerRowVm, Task> signIn, Func<ServerRowVm, Task> signOut, Func<ServerRowVm, Task> remove)
+    public ServerRowVm(ServerConnection connection, bool isOurs, Func<ServerRowVm, Task> signIn, Func<ServerRowVm, Task> signOut,
+        Func<ServerRowVm, Task> update, Func<ServerRowVm, Task> remove)
     {
         Connection     = connection;
+        IsOurs         = isOurs;
         SignInCommand  = ReactiveCommand.CreateFromTask(() => signIn(this));
         SignOutCommand = ReactiveCommand.CreateFromTask(() => signOut(this));
+        UpdateCommand  = ReactiveCommand.CreateFromTask(() => update(this));
         RemoveCommand  = ReactiveCommand.CreateFromTask(() => remove(this));
     }
 
@@ -23,6 +26,10 @@ public sealed class ServerRowVm : ReactiveObject
     public string Address => Connection.Server.Host;
     public string Who     => Connection.Server.Open ? CommunityText.ServerForEveryone : CommunityText.ServerForMembers;
 
+    /// <summary>Set up from here, and so updated from here.</summary>
+    public bool IsOurs { get; }
+
+    public ReactiveCommand<Unit, Unit> UpdateCommand  { get; }
     public ReactiveCommand<Unit, Unit> SignInCommand  { get; }
     public ReactiveCommand<Unit, Unit> SignOutCommand { get; }
     public ReactiveCommand<Unit, Unit> RemoveCommand  { get; }

@@ -780,4 +780,236 @@
     <value>Cleared.</value>
     <comment>Shown after Clear Web Page Data.</comment>
   </data>
+  <data name="SetUpServer" xml:space="preserve">
+    <value>Set Up Your Own…</value>
+    <comment>Button in Settings, beside Add Server.</comment>
+  </data>
+  <data name="UpdateServer" xml:space="preserve">
+    <value>Update Server</value>
+    <comment>Button beside a server that was set up from EVE Console.</comment>
+  </data>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Set Up Your Own Server</value>
+    <comment>Title of a window.</comment>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>A server for your corporation or alliance, on your own Cloudflare account. Only its members can sign in, and you say who they are. Cloudflare's free plan is enough for a corporation.</value>
+    <comment>At the top of the window that sets up a server.</comment>
+  </data>
+  <data name="SetupByHand" xml:space="preserve">
+    <value>By hand, or with Docker instead of Cloudflare</value>
+    <comment>A link to the guide.</comment>
+  </data>
+  <data name="SetupStepEve" xml:space="preserve">
+    <value>1. Register an application with EVE</value>
+    <comment>Heading of a step.</comment>
+  </data>
+  <data name="SetupEveNote" xml:space="preserve">
+    <value>Your server signs people in with an EVE application of its own, used by no other server. Choose no scopes, and give it exactly this callback address:</value>
+    <comment>Under the first step. Scopes are EVE's permissions.</comment>
+  </data>
+  <data name="SetupEveLink" xml:space="preserve">
+    <value>EVE's developer site</value>
+    <comment>A link.</comment>
+  </data>
+  <data name="SetupClientId" xml:space="preserve">
+    <value>Client ID</value>
+    <comment>Label. As EVE's developer site calls it.</comment>
+  </data>
+  <data name="SetupStepCloudflare" xml:space="preserve">
+    <value>2. Connect your Cloudflare account</value>
+    <comment>Heading of a step.</comment>
+  </data>
+  <data name="SetupTokenNote" xml:space="preserve">
+    <value>Make a token from the template Edit Cloudflare Workers, and add D1: Edit and, if it isn't there, Workers R2 Storage: Edit. For a domain of your own, add DNS: Edit for that domain too. R2, where pictures are kept, must be switched on in Cloudflare's dashboard; it asks for a card, also on the free plan. The token stays on this computer, and is the one a web store uses too.</value>
+    <comment>Under the second step. The names of the template and of the permissions stay as Cloudflare writes them.</comment>
+  </data>
+  <data name="SetupTokenLink" xml:space="preserve">
+    <value>Create a token</value>
+    <comment>A link.</comment>
+  </data>
+  <data name="SetupTokenSaved" xml:space="preserve">
+    <value>Saved. Paste another to replace it.</value>
+    <comment>In the empty box for a token when one is saved.</comment>
+  </data>
+  <data name="SetupTokenPaste" xml:space="preserve">
+    <value>Paste the token</value>
+    <comment>In the empty box for a token when none is saved.</comment>
+  </data>
+  <data name="SetupTokenWorks" xml:space="preserve">
+    <value>The token works for {0}.</value>
+    <comment>{0} is the name of a Cloudflare account, or several with commas between.</comment>
+  </data>
+  <data name="SetupStepServer" xml:space="preserve">
+    <value>3. Your server</value>
+    <comment>Heading of a step.</comment>
+  </data>
+  <data name="SetupName" xml:space="preserve">
+    <value>Name</value>
+    <comment>Label: the server's name.</comment>
+  </data>
+  <data name="SetupNameHint" xml:space="preserve">
+    <value>As its members will see it</value>
+    <comment>In the empty box for a server's name.</comment>
+  </data>
+  <data name="SetupAdmin" xml:space="preserve">
+    <value>Who runs it</value>
+    <comment>Label before a list of the user's characters.</comment>
+  </data>
+  <data name="SetupWorker" xml:space="preserve">
+    <value>Name on Cloudflare</value>
+    <comment>Label: what the server is called on Cloudflare.</comment>
+  </data>
+  <data name="SetupSubdomain" xml:space="preserve">
+    <value>Your workers.dev name</value>
+    <comment>Label. Cloudflare gives each account one name under workers.dev.</comment>
+  </data>
+  <data name="SetupFree" xml:space="preserve">
+    <value>Free address: {0}</value>
+    <comment>A choice. {0} is an address.</comment>
+  </data>
+  <data name="SetupOwnDomain" xml:space="preserve">
+    <value>A domain of mine on this account:</value>
+    <comment>A choice, before a box for an address.</comment>
+  </data>
+  <data name="SetupGo" xml:space="preserve">
+    <value>Set It Up</value>
+    <comment>Button that does it.</comment>
+  </data>
+  <data name="SetupIncomplete" xml:space="preserve">
+    <value>Give the server a name, and choose which character runs it.</value>
+    <comment>When something is missing.</comment>
+  </data>
+  <data name="SetupBadClientId" xml:space="preserve">
+    <value>That isn't a Client ID. It is 32 letters and digits, on your application's page at EVE's developer site.</value>
+    <comment>When what was typed is not one.</comment>
+  </data>
+  <data name="SetupBadWorker" xml:space="preserve">
+    <value>The name on Cloudflare can hold lower-case letters, digits and hyphens, {0} at most.</value>
+    <comment>{0} is a number.</comment>
+  </data>
+  <data name="SetupNoDomain" xml:space="preserve">
+    <value>{0} is on no domain of this Cloudflare account. Add the domain to Cloudflare first, or use the free address.</value>
+    <comment>{0} is an address.</comment>
+  </data>
+  <data name="SetupAddressTaken" xml:space="preserve">
+    <value>{0} is already used by something else on this Cloudflare account.</value>
+    <comment>{0} is an address.</comment>
+  </data>
+  <data name="SetupNeedsSubdomain" xml:space="preserve">
+    <value>This Cloudflare account has no workers.dev name yet. Choose one for it.</value>
+    <comment>When the box for it is empty.</comment>
+  </data>
+  <data name="SetupSubdomainTaken" xml:space="preserve">
+    <value>{0}.workers.dev could not be claimed, perhaps because somebody has it. Try another name. ({1})</value>
+    <comment>{0} is a name, {1} is Cloudflare's own message in English.</comment>
+  </data>
+  <data name="SetupClientIdUsed" xml:space="preserve">
+    <value>Another server in your list signs in with that EVE application. Register one for this server alone.</value>
+    <comment>When another server in the list uses the application.</comment>
+  </data>
+  <data name="SetupWorkerTaken" xml:space="preserve">
+    <value>This Cloudflare account already has something else called {0}. Choose another name on Cloudflare, so that it isn't replaced.</value>
+    <comment>{0} is a name on Cloudflare.</comment>
+  </data>
+  <data name="SetupNewerThere" xml:space="preserve">
+    <value>The server there is newer than this EVE Console can install, so it was left alone.</value>
+    <comment>When the server is ahead.</comment>
+  </data>
+  <data name="SetupReading" xml:space="preserve">
+    <value>Looking up the newest release…</value>
+    <comment>While it works.</comment>
+  </data>
+  <data name="SetupDatabase" xml:space="preserve">
+    <value>Making the database ready…</value>
+    <comment>While it works.</comment>
+  </data>
+  <data name="SetupBucket" xml:space="preserve">
+    <value>Making the storage for pictures ready…</value>
+    <comment>While it works.</comment>
+  </data>
+  <data name="SetupUploading" xml:space="preserve">
+    <value>Uploading version {0}…</value>
+    <comment>While it works. {0} is a version.</comment>
+  </data>
+  <data name="SetupOnAddress" xml:space="preserve">
+    <value>Putting it at {0}…</value>
+    <comment>While it works. {0} is an address.</comment>
+  </data>
+  <data name="SetupWaiting" xml:space="preserve">
+    <value>Waiting for it to answer. A new address can take a minute or two…</value>
+    <comment>While it works.</comment>
+  </data>
+  <data name="SetupDone" xml:space="preserve">
+    <value>Your server is up at {0} and in your list. Sign in to it there. Then open Articles, select the server, click Groups and add your corporation or alliance to Members: until you do, nobody else can sign in.</value>
+    <comment>{0} is an address. The names of the tool and its buttons are as they are elsewhere in the app.</comment>
+  </data>
+  <data name="SetupNotAnswering" xml:space="preserve">
+    <value>Your server is at {0}, but it doesn't answer yet. In a few minutes, add that address under Other Servers.</value>
+    <comment>{0} is an address.</comment>
+  </data>
+  <data name="SetupNotFromHere" xml:space="preserve">
+    <value>This server wasn't set up from EVE Console, so it can't be updated from here.</value>
+    <comment>When updating.</comment>
+  </data>
+  <data name="SetupGone" xml:space="preserve">
+    <value>The Cloudflare account has no server called {0} any more.</value>
+    <comment>When updating. {0} is a name on Cloudflare.</comment>
+  </data>
+  <data name="SetupIsNewest" xml:space="preserve">
+    <value>It already has the newest release, {0}.</value>
+    <comment>When updating. {0} is a version.</comment>
+  </data>
+  <data name="SetupUpdated" xml:space="preserve">
+    <value>Updated to {0}.</value>
+    <comment>When updating. {0} is a version.</comment>
+  </data>
+  <data name="SetupNeedsToken" xml:space="preserve">
+    <value>No Cloudflare token is saved on this computer.</value>
+    <comment>When none is saved.</comment>
+  </data>
+  <data name="SetupNeedsR2" xml:space="preserve">
+    <value>R2, where pictures are kept, isn't switched on for this Cloudflare account. Open R2 in Cloudflare's dashboard, switch it on, and try again.</value>
+    <comment>R2 is Cloudflare's name for it.</comment>
+  </data>
+  <data name="SetupTokenShort" xml:space="preserve">
+    <value>The token isn't allowed to do that. It needs Workers Scripts: Edit, D1: Edit and Workers R2 Storage: Edit, and for a domain of your own Workers Routes: Edit and DNS: Edit. ({0})</value>
+    <comment>{0} is Cloudflare's own message in English. The names of the permissions stay as Cloudflare writes them.</comment>
+  </data>
+  <data name="SetupNeedsNewerApp" xml:space="preserve">
+    <value>The newest server needs a newer EVE Console. Update EVE Console first.</value>
+    <comment>When there is no release this build can use.</comment>
+  </data>
+  <data name="SetupNoRelease" xml:space="preserve">
+    <value>There is no release that can be installed: {0}</value>
+    <comment>{0} is a message in English.</comment>
+  </data>
+  <data name="SetupTimedOut" xml:space="preserve">
+    <value>There was no answer in time. Try again: it carries on where it stopped.</value>
+    <comment>When there was no answer.</comment>
+  </data>
+  <data name="SetupFailed" xml:space="preserve">
+    <value>It stopped: {0} Try again: it carries on where it stopped.</value>
+    <comment>{0} is the system's or Cloudflare's own message.</comment>
+  </data>
+  <data name="TabWebPage" xml:space="preserve">
+    <value>Web Page</value>
+    <comment>A tool: shows a page of any site in the app.</comment>
+  </data>
+  <data name="PageTypeHint" xml:space="preserve">
+    <value>Address, such as example.com</value>
+    <comment>In the empty box for a page's address.</comment>
+  </data>
+  <data name="PageNotAddress" xml:space="preserve">
+    <value>That isn't the address of a web page.</value>
+    <comment>When what was typed is no address.</comment>
+  </data>
+  <data name="PageBlank" xml:space="preserve">
+    <value>Type the address of a page above and press Enter.</value>
+    <comment>In an empty Web Page tool. The box is above it.</comment>
+  </data>
+  <data name="PageAsk" xml:space="preserve">
+    <value>This is set to show a page on {0}. The site will see your visit, as it would in a web browser.</value>
+    <comment>Before a page set in a layout is shown for the first time on this computer. {0} is a site.</comment>
+  </data>
 </root>

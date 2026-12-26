@@ -47,6 +47,7 @@ static partial class Scenarios
         await Run("tool containers", ToolContainers);
         await Run("community", Community);
         await Run("articles", Articles);
+        await Run("web page", WebPageTool);
     }
 
     private static async Task Run(string name, Func<Task> body)

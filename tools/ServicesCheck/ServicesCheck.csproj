@@ -15,6 +15,11 @@
     <ProjectReference Include="..\FakeEsi\FakeEsi.csproj" />
   </ItemGroup>
 
+  <!-- The made-up Cloudflare and GitHub of StoreCheck, for setting up a server (ServerSetupChecks.cs). -->
+  <ItemGroup>
+    <Compile Include="..\StoreCheck\FakeBackends.cs" Link="FakeBackends.cs" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- How the online services describe themselves: made by "npm run contract" in eveconsole-services. -->
     <None Update="online-api.json" CopyToOutputDirectory="PreserveNewest" />

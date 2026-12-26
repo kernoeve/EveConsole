@@ -94,11 +94,15 @@ public sealed class PanelToolContainer : Panel
         Children.Add(_view);
 
         // Clicked into, it's the window of tabs worked in last, and its tool can be typed in.
-        AddHandler(PointerPressedEvent, (_, _) =>
-        {
-            if (_workspace is { } ws) _main.LastUsedWorkspace = ws;
-            (TopLevel.GetTopLevel(this) as ClientPanelWindow)?.TakeFocus();
-        }, RoutingStrategies.Tunnel, handledEventsToo: true);
+        AddHandler(PointerPressedEvent, (_, _) => WorkedIn(), RoutingStrategies.Tunnel, handledEventsToo: true);
+        // ⚠️ A web page takes its own clicks, and none is seen here: that it was given the keyboard is.
+        AddHandler(GotFocusEvent, (_, e) => { if (e.Source is NativeWebView) WorkedIn(); }, RoutingStrategies.Bubble, handledEventsToo: true);
+    }
+
+    private void WorkedIn()
+    {
+        if (_workspace is { } ws) _main.LastUsedWorkspace = ws;
+        (TopLevel.GetTopLevel(this) as ClientPanelWindow)?.TakeFocus();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)

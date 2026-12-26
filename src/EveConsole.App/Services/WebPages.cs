@@ -35,6 +35,16 @@ public static class WebPages
     public static Uri? AddressOf(string? url) =>
         Uri.TryCreate(url, UriKind.Absolute, out var uri) && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp) ? uri : null;
 
+    /// <summary>An address as somebody types one: "example.com/page" is that page, over https. Null when it is none.</summary>
+    public static Uri? FromTyped(string? typed)
+    {
+        var text = typed?.Trim() ?? "";
+        if (text.Length == 0 || text.Any(char.IsWhiteSpace)) return null;
+        var page = AddressOf(text.Contains("://", StringComparison.Ordinal) ? text : "https://" + text);
+        // ⚠️ None that carries a sign-in: what looks like the site in "https://site@elsewhere" is not where it goes.
+        return page is { UserInfo.Length: 0 } && (page.IdnHost.Contains('.') || page.IsLoopback) ? page : null;
+    }
+
     public static bool IsAllowed(Uri address) => Sites().Contains(address.IdnHost);
 
     public static void Allow(Uri address) => UiState.Set(UiState.PageSites, string.Join(' ', Sites().Append(address.IdnHost).Distinct()));

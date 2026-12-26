@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform;
 using Avalonia.VisualTree;
@@ -21,7 +22,11 @@ public partial class WebPageView : UserControl
 {
     public static readonly StyledProperty<string?> AddressProperty = AvaloniaProperty.Register<WebPageView, string?>(nameof(Address));
 
+    /// <summary>Whether another address can be typed above the page.</summary>
+    public static readonly StyledProperty<bool> TakesAddressProperty = AvaloniaProperty.Register<WebPageView, bool>(nameof(TakesAddress));
+
     private NativeWebView? _web;
+    private Uri? _at;
     private IDisposable? _held;   // While off screen: without it the page would end when it leaves the window.
 
     public WebPageView() => InitializeComponent();
@@ -59,10 +64,16 @@ public partial class WebPageView : UserControl
     /// <summary>The page to show. Null shows nothing, and lets the engine go.</summary>
     public string? Address { get => GetValue(AddressProperty); set => SetValue(AddressProperty, value); }
 
+    public bool TakesAddress { get => GetValue(TakesAddressProperty); set => SetValue(TakesAddressProperty, value); }
+
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == AddressProperty) Open(WebPages.AddressOf(Address));
+        if (change.Property != TakesAddressProperty) return;
+        AddressText.IsVisible = !TakesAddress;
+        AddressBox.IsVisible = BrowserButton.IsVisible = TakesAddress;
+        ShowWhere(_at);
     }
 
     private void Open(Uri? page)
@@ -115,6 +126,8 @@ public partial class WebPageView : UserControl
         }
     }
 
+    /// <summary>A link to another site is followed without asking, as in any browser: this is ordinary browsing,
+    /// and the line above the page says where it is. What is not a page on the web is not opened at all.</summary>
     private void OnStarted(object? sender, WebViewNavigationStartingEventArgs e)
     {
         if (e.Request is not { } to || to.Scheme == "about") return;
@@ -140,9 +153,33 @@ public partial class WebPageView : UserControl
 
     private void ShowWhere(Uri? page)
     {
-        AddressText.Text        = page?.AbsoluteUri ?? "";
+        _at = page;
+        AddressText.Text = page?.AbsoluteUri ?? "";
+        // Not from under somebody typing the next one.
+        if (!AddressBox.IsKeyboardFocusWithin) AddressBox.Text = AddressText.Text;
+        BrowserButton.IsEnabled = page is not null;
         BackButton.IsEnabled    = _web?.CanGoBack == true;
         ForwardButton.IsEnabled = _web?.CanGoForward == true;
+    }
+
+    /// <summary>What somebody types themself, they mean to visit: its site is not asked about again.</summary>
+    private void OnAddressKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape) AddressBox.Text = AddressText.Text;
+        if (e.Key != Key.Enter) return;
+        e.Handled = true;
+        var page = WebPages.FromTyped(AddressBox.Text);
+        NoteText.IsVisible = page is null;
+        if (page is null) return;
+        WebPages.Allow(page);
+        AddressBox.Text = page.AbsoluteUri;
+        if (Address == page.AbsoluteUri) Open(page);   // Back to where it began.
+        else SetCurrentValue(AddressProperty, page.AbsoluteUri);
+    }
+
+    private void OnBrowser(object? sender, RoutedEventArgs e)
+    {
+        if (_at is { } page) EntityNavigator.Instance.OpenUrl?.Invoke(page.AbsoluteUri);
     }
 
     private void OnBack(object? sender, RoutedEventArgs e) => _web?.GoBack();

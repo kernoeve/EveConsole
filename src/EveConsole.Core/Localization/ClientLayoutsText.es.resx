@@ -552,4 +552,13 @@
   <data name="TipIntelRange" xml:space="preserve">
     <value>Hasta dónde busca inteligencia el control, en saltos por portales estelares y agujeros abiertos de Thera o Turnur, desde el personaje del cliente de este monitor. Los puentes de salto no cuentan.</value>
   </data>
+  <data name="LabelPageAddress" xml:space="preserve">
+    <value>Dirección de la página</value>
+  </data>
+  <data name="LabelPageName" xml:space="preserve">
+    <value>Nombre de la pestaña</value>
+  </data>
+  <data name="PageNameHint" xml:space="preserve">
+    <value>Vacío: el nombre del sitio</value>
+  </data>
 </root>

@@ -44,6 +44,7 @@ static class Sweep
         ["mercenary_dens"] = "MercenaryDensViewModel", ["client_layouts"] = "ClientLayoutsViewModel",
         ["killmails"] = "KillmailBrowserViewModel",  ["battle_report"] = "BattleReportViewModel",
         ["community"] = "CommunityViewModel",        ["articles"] = "ArticlesViewModel",
+        ["web_page"] = "WebPageViewModel",
         ["eve_mail"] = "EveMailViewModel",           ["messages"] = "MessagesViewModel",
         ["group_chat"] = "GroupChatViewModel",       ["notifications"] = "NotificationsViewModel",
         ["background"] = "ApiActivityViewModel", ["data"] = "EsiExplorerViewModel",

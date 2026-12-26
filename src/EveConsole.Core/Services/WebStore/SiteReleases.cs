@@ -3,8 +3,16 @@ using System.Text.Json;
 
 namespace EveConsole.Services.WebStore;
 
+/// <summary>No release that can be deployed: why, for whoever says it in the user's language.</summary>
+public sealed class NoReleaseException(NoReleaseException.Reason why, string message) : InvalidOperationException(message)
+{
+    public enum Reason { None, NeedsNewerApp, TooOld, Damaged }
+    public Reason Why { get; } = why;
+}
+
 /// <summary>
-/// The site's releases on GitHub, and the one this app may deploy.
+/// The site's releases on GitHub, and the one this app may deploy. Those of a server of the online
+/// services are made the same way, in a repository of their own.
 ///
 /// <para>Each release carries the built Worker (<c>index.js</c>) and a manifest that says what it
 /// is: version, the protocol it speaks, its schema version, the SHA-256 of the module, and the
@@ -19,16 +27,20 @@ namespace EveConsole.Services.WebStore;
 /// <para>The client is handed the API's base address (<c>https://api.github.com/</c> in the app, a
 /// fake in a harness); asset downloads follow the absolute addresses the API gives.</para>
 /// </summary>
-public sealed class SiteReleases(HttpClient github, bool prereleases = false)
+public sealed class SiteReleases(HttpClient github, bool prereleases = false, string repository = SiteReleases.Repository)
 {
     public const string Repository = "kernoeve/eveconsole-store";
     public static string ReleasesUrl => $"https://github.com/{Repository}/releases";
 
     public sealed record Manifest(
         string Name, string Version, int Protocol, int SchemaVersion, string Script, string Sha256,
-        string? CompatibilityDate, string[]? CompatibilityFlags, ManifestBindings? Bindings);
+        string? CompatibilityDate, string[]? CompatibilityFlags, ManifestBindings? Bindings,
+        string[]? Crons = null, Migration[]? Migrations = null);
 
-    public sealed record ManifestBindings(string? D1, Dictionary<string, string>? Vars, string[]? Secrets);
+    public sealed record ManifestBindings(string? D1, Dictionary<string, string>? Vars, string[]? Secrets, string? R2 = null);
+
+    /// <summary>One change to the tables, in the order they are run in.</summary>
+    public sealed record Migration(string Name, string Sql);
 
     /// <summary>A release the app may deploy: its module already read and checked against the manifest.</summary>
     public sealed record Release(string Tag, Manifest Manifest, byte[] Module);
@@ -48,7 +60,7 @@ public sealed class SiteReleases(HttpClient github, bool prereleases = false)
     {
         var entries = await ListAsync(ct);
         if (entries.Count == 0)
-            throw new InvalidOperationException($"No release of the site was found at {ReleasesUrl}.");
+            throw new NoReleaseException(NoReleaseException.Reason.None, $"No release of the site was found at https://github.com/{repository}/releases.");
 
         int? newest = null;
         foreach (var e in entries)
@@ -62,11 +74,11 @@ public sealed class SiteReleases(HttpClient github, bool prereleases = false)
             var module = await github.GetByteArrayAsync(e.ModuleUrl, ct);
             var hash   = Convert.ToHexString(SHA256.HashData(module)).ToLowerInvariant();
             if (!hash.Equals(manifest.Sha256, StringComparison.OrdinalIgnoreCase))
-                throw new InvalidOperationException($"The module in release {e.Tag} does not match its manifest (SHA-256 differs). Not deployed.");
+                throw new NoReleaseException(NoReleaseException.Reason.Damaged, $"The module in release {e.Tag} does not match its manifest (SHA-256 differs). Not deployed.");
             return new Release(e.Tag, manifest, module);
         }
 
-        throw new InvalidOperationException(newest is { } n && n > protocol
+        throw new NoReleaseException(newest > protocol ? NoReleaseException.Reason.NeedsNewerApp : NoReleaseException.Reason.TooOld, newest is { } n && n > protocol
             ? $"The site's newest release speaks protocol {n}; this EVE Console speaks {protocol}. Update EVE Console, then deploy."
             : $"No release of the site speaks protocol {protocol}.");
     }
@@ -86,7 +98,7 @@ public sealed class SiteReleases(HttpClient github, bool prereleases = false)
 
     private async Task<List<Entry>> ListAsync(CancellationToken ct)
     {
-        using var doc = JsonDocument.Parse(await github.GetStringAsync($"repos/{Repository}/releases?per_page=10", ct));
+        using var doc = JsonDocument.Parse(await github.GetStringAsync($"repos/{repository}/releases?per_page=10", ct));
         var list = new List<Entry>();
         if (doc.RootElement.ValueKind != JsonValueKind.Array) return list;
 

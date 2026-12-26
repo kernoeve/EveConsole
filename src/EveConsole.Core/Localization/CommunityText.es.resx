@@ -586,4 +586,178 @@
   <data name="PagesCleared" xml:space="preserve">
     <value>Borrados.</value>
   </data>
+  <data name="SetUpServer" xml:space="preserve">
+    <value>Configurar el tuyo…</value>
+  </data>
+  <data name="UpdateServer" xml:space="preserve">
+    <value>Actualizar servidor</value>
+  </data>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Configurar tu propio servidor</value>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>Un servidor para tu corporación o alianza, en tu propia cuenta de Cloudflare. Solo sus miembros pueden iniciar sesión, y tú decides quiénes son. El plan gratuito de Cloudflare basta para una corporación.</value>
+  </data>
+  <data name="SetupByHand" xml:space="preserve">
+    <value>A mano, o con Docker en lugar de Cloudflare</value>
+  </data>
+  <data name="SetupStepEve" xml:space="preserve">
+    <value>1. Registra una aplicación en EVE</value>
+  </data>
+  <data name="SetupEveNote" xml:space="preserve">
+    <value>Tu servidor inicia la sesión de la gente con una aplicación de EVE propia, que no usa ningún otro servidor. No elijas ningún scope y pon exactamente esta dirección de callback:</value>
+  </data>
+  <data name="SetupEveLink" xml:space="preserve">
+    <value>Sitio de desarrolladores de EVE</value>
+  </data>
+  <data name="SetupClientId" xml:space="preserve">
+    <value>Client ID</value>
+  </data>
+  <data name="SetupStepCloudflare" xml:space="preserve">
+    <value>2. Conecta tu cuenta de Cloudflare</value>
+  </data>
+  <data name="SetupTokenNote" xml:space="preserve">
+    <value>Crea un token con la plantilla Edit Cloudflare Workers y añade D1: Edit y, si no está, Workers R2 Storage: Edit. Para un dominio propio, añade también DNS: Edit de ese dominio. R2, donde se guardan las imágenes, debe estar activado en el panel de Cloudflare; pide una tarjeta, también en el plan gratuito. El token se queda en este equipo y es el mismo que usa una tienda web.</value>
+  </data>
+  <data name="SetupTokenLink" xml:space="preserve">
+    <value>Crear un token</value>
+  </data>
+  <data name="SetupTokenSaved" xml:space="preserve">
+    <value>Guardado. Pega otro para cambiarlo.</value>
+  </data>
+  <data name="SetupTokenPaste" xml:space="preserve">
+    <value>Pega el token</value>
+  </data>
+  <data name="SetupTokenWorks" xml:space="preserve">
+    <value>El token funciona para {0}.</value>
+  </data>
+  <data name="SetupStepServer" xml:space="preserve">
+    <value>3. Tu servidor</value>
+  </data>
+  <data name="SetupName" xml:space="preserve">
+    <value>Nombre</value>
+  </data>
+  <data name="SetupNameHint" xml:space="preserve">
+    <value>Como lo verán sus miembros</value>
+  </data>
+  <data name="SetupAdmin" xml:space="preserve">
+    <value>Quién lo administra</value>
+  </data>
+  <data name="SetupWorker" xml:space="preserve">
+    <value>Nombre en Cloudflare</value>
+  </data>
+  <data name="SetupSubdomain" xml:space="preserve">
+    <value>Tu nombre de workers.dev</value>
+  </data>
+  <data name="SetupFree" xml:space="preserve">
+    <value>Dirección gratuita: {0}</value>
+  </data>
+  <data name="SetupOwnDomain" xml:space="preserve">
+    <value>Un dominio mío de esta cuenta:</value>
+  </data>
+  <data name="SetupGo" xml:space="preserve">
+    <value>Configurar</value>
+  </data>
+  <data name="SetupIncomplete" xml:space="preserve">
+    <value>Pon un nombre al servidor y elige qué personaje lo administra.</value>
+  </data>
+  <data name="SetupBadClientId" xml:space="preserve">
+    <value>Eso no es un Client ID. Son 32 letras y cifras, y está en la página de tu aplicación en el sitio de desarrolladores de EVE.</value>
+  </data>
+  <data name="SetupBadWorker" xml:space="preserve">
+    <value>El nombre en Cloudflare puede tener minúsculas, cifras y guiones, {0} como máximo.</value>
+  </data>
+  <data name="SetupNoDomain" xml:space="preserve">
+    <value>{0} no pertenece a ningún dominio de esta cuenta de Cloudflare. Añade antes el dominio a Cloudflare o usa la dirección gratuita.</value>
+  </data>
+  <data name="SetupAddressTaken" xml:space="preserve">
+    <value>{0} ya lo usa otra cosa en esta cuenta de Cloudflare.</value>
+  </data>
+  <data name="SetupNeedsSubdomain" xml:space="preserve">
+    <value>Esta cuenta de Cloudflare aún no tiene nombre de workers.dev. Elige uno.</value>
+  </data>
+  <data name="SetupSubdomainTaken" xml:space="preserve">
+    <value>No se pudo reservar {0}.workers.dev, quizá porque ya es de alguien. Prueba otro nombre. ({1})</value>
+  </data>
+  <data name="SetupClientIdUsed" xml:space="preserve">
+    <value>Otro servidor de tu lista ya usa esa aplicación de EVE. Registra una solo para este servidor.</value>
+  </data>
+  <data name="SetupWorkerTaken" xml:space="preserve">
+    <value>Esta cuenta de Cloudflare ya tiene otra cosa llamada {0}. Elige otro nombre en Cloudflare para no reemplazarla.</value>
+  </data>
+  <data name="SetupNewerThere" xml:space="preserve">
+    <value>El servidor que hay allí es más nuevo que el que esta EVE Console puede instalar, así que no se tocó.</value>
+  </data>
+  <data name="SetupReading" xml:space="preserve">
+    <value>Buscando la versión más reciente…</value>
+  </data>
+  <data name="SetupDatabase" xml:space="preserve">
+    <value>Preparando la base de datos…</value>
+  </data>
+  <data name="SetupBucket" xml:space="preserve">
+    <value>Preparando el almacenamiento de imágenes…</value>
+  </data>
+  <data name="SetupUploading" xml:space="preserve">
+    <value>Subiendo la versión {0}…</value>
+  </data>
+  <data name="SetupOnAddress" xml:space="preserve">
+    <value>Poniéndolo en {0}…</value>
+  </data>
+  <data name="SetupWaiting" xml:space="preserve">
+    <value>Esperando a que responda. Una dirección nueva puede tardar uno o dos minutos…</value>
+  </data>
+  <data name="SetupDone" xml:space="preserve">
+    <value>Tu servidor está en {0} y en tu lista. Inicia sesión allí. Después abre Artículos, selecciona el servidor, haz clic en Grupos y añade tu corporación o alianza a Miembros: hasta entonces nadie más puede iniciar sesión.</value>
+  </data>
+  <data name="SetupNotAnswering" xml:space="preserve">
+    <value>Tu servidor está en {0}, pero aún no responde. Dentro de unos minutos, añade esa dirección en Otros servidores.</value>
+  </data>
+  <data name="SetupNotFromHere" xml:space="preserve">
+    <value>Este servidor no se configuró desde EVE Console, así que no se puede actualizar desde aquí.</value>
+  </data>
+  <data name="SetupGone" xml:space="preserve">
+    <value>La cuenta de Cloudflare ya no tiene ningún servidor llamado {0}.</value>
+  </data>
+  <data name="SetupIsNewest" xml:space="preserve">
+    <value>Ya tiene la versión más reciente, {0}.</value>
+  </data>
+  <data name="SetupUpdated" xml:space="preserve">
+    <value>Actualizado a {0}.</value>
+  </data>
+  <data name="SetupNeedsToken" xml:space="preserve">
+    <value>No hay ningún token de Cloudflare guardado en este equipo.</value>
+  </data>
+  <data name="SetupNeedsR2" xml:space="preserve">
+    <value>R2, donde se guardan las imágenes, no está activado en esta cuenta de Cloudflare. Abre R2 en el panel de Cloudflare, actívalo y vuelve a intentarlo.</value>
+  </data>
+  <data name="SetupTokenShort" xml:space="preserve">
+    <value>El token no tiene permiso para eso. Necesita Workers Scripts: Edit, D1: Edit y Workers R2 Storage: Edit, y para un dominio propio Workers Routes: Edit y DNS: Edit. ({0})</value>
+  </data>
+  <data name="SetupNeedsNewerApp" xml:space="preserve">
+    <value>El servidor más reciente necesita una EVE Console más nueva. Actualiza antes EVE Console.</value>
+  </data>
+  <data name="SetupNoRelease" xml:space="preserve">
+    <value>No hay ninguna versión que se pueda instalar: {0}</value>
+  </data>
+  <data name="SetupTimedOut" xml:space="preserve">
+    <value>No hubo respuesta a tiempo. Vuelve a intentarlo: continúa donde se quedó.</value>
+  </data>
+  <data name="SetupFailed" xml:space="preserve">
+    <value>Se detuvo: {0} Vuelve a intentarlo: continúa donde se quedó.</value>
+  </data>
+  <data name="TabWebPage" xml:space="preserve">
+    <value>Página web</value>
+  </data>
+  <data name="PageTypeHint" xml:space="preserve">
+    <value>Dirección, por ejemplo example.com</value>
+  </data>
+  <data name="PageNotAddress" xml:space="preserve">
+    <value>Eso no es la dirección de una página web.</value>
+  </data>
+  <data name="PageBlank" xml:space="preserve">
+    <value>Escribe arriba la dirección de una página y pulsa Intro.</value>
+  </data>
+  <data name="PageAsk" xml:space="preserve">
+    <value>Aquí se va a mostrar una página de {0}. El sitio verá tu visita, igual que en un navegador.</value>
+  </data>
 </root>

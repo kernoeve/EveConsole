@@ -249,4 +249,16 @@
     <value>How far the control looks for intel, in jumps through stargates and open Thera or Turnur holes, from the character in this monitor&apos;s client. Jump bridges are not counted.</value>
     <comment>Client Layouts editor: tooltip on an Intel control&apos;s range.</comment>
   </data>
+  <data name="LabelPageAddress" xml:space="preserve">
+    <value>Page's address</value>
+    <comment>Client Layouts editor: label of the box for a web page's address.</comment>
+  </data>
+  <data name="LabelPageName" xml:space="preserve">
+    <value>Tab's name</value>
+    <comment>Client Layouts editor: label of the box for what a web page's tab is called.</comment>
+  </data>
+  <data name="PageNameHint" xml:space="preserve">
+    <value>Named after the site if empty</value>
+    <comment>In the empty box for a web page's tab name.</comment>
+  </data>
 </root>

@@ -586,4 +586,178 @@
   <data name="PagesCleared" xml:space="preserve">
     <value>消去しました。</value>
   </data>
+  <data name="SetUpServer" xml:space="preserve">
+    <value>自分のサーバーを設置…</value>
+  </data>
+  <data name="UpdateServer" xml:space="preserve">
+    <value>サーバーを更新</value>
+  </data>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>自分のサーバーを設置</value>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>コーポレーションやアライアンスのためのサーバーを、自分のCloudflareアカウントに設置します。サインインできるのはメンバーだけで、誰がメンバーかは自分で決めます。コーポレーションならCloudflareの無料プランで十分です。</value>
+  </data>
+  <data name="SetupByHand" xml:space="preserve">
+    <value>手動で行う方法、またはCloudflareの代わりにDockerを使う方法</value>
+  </data>
+  <data name="SetupStepEve" xml:space="preserve">
+    <value>1. EVEにアプリケーションを登録する</value>
+  </data>
+  <data name="SetupEveNote" xml:space="preserve">
+    <value>サーバーは、ほかのサーバーが使っていない専用のEVEアプリケーションでサインインを行います。スコープは選ばず、コールバックアドレスには次のとおりに入力してください:</value>
+  </data>
+  <data name="SetupEveLink" xml:space="preserve">
+    <value>EVEの開発者サイト</value>
+  </data>
+  <data name="SetupClientId" xml:space="preserve">
+    <value>Client ID</value>
+  </data>
+  <data name="SetupStepCloudflare" xml:space="preserve">
+    <value>2. Cloudflareアカウントに接続する</value>
+  </data>
+  <data name="SetupTokenNote" xml:space="preserve">
+    <value>テンプレート「Edit Cloudflare Workers」からトークンを作成し、D1: Edit と、なければ Workers R2 Storage: Edit を追加します。自分のドメインを使う場合は、そのドメインの DNS: Edit も追加します。画像を保存するR2は、Cloudflareのダッシュボードで有効にしておく必要があります。無料プランでもカードの登録を求められます。トークンはこのコンピューターにだけ保存され、ウェブストアと共通です。</value>
+  </data>
+  <data name="SetupTokenLink" xml:space="preserve">
+    <value>トークンを作成</value>
+  </data>
+  <data name="SetupTokenSaved" xml:space="preserve">
+    <value>保存済み。差し替えるには別のものを貼り付けます。</value>
+  </data>
+  <data name="SetupTokenPaste" xml:space="preserve">
+    <value>トークンを貼り付け</value>
+  </data>
+  <data name="SetupTokenWorks" xml:space="preserve">
+    <value>トークンは{0}で使えます。</value>
+  </data>
+  <data name="SetupStepServer" xml:space="preserve">
+    <value>3. サーバー</value>
+  </data>
+  <data name="SetupName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="SetupNameHint" xml:space="preserve">
+    <value>メンバーに表示される名前</value>
+  </data>
+  <data name="SetupAdmin" xml:space="preserve">
+    <value>管理者</value>
+  </data>
+  <data name="SetupWorker" xml:space="preserve">
+    <value>Cloudflareでの名前</value>
+  </data>
+  <data name="SetupSubdomain" xml:space="preserve">
+    <value>workers.devでの名前</value>
+  </data>
+  <data name="SetupFree" xml:space="preserve">
+    <value>無料のアドレス: {0}</value>
+  </data>
+  <data name="SetupOwnDomain" xml:space="preserve">
+    <value>このアカウントにある自分のドメイン:</value>
+  </data>
+  <data name="SetupGo" xml:space="preserve">
+    <value>設置する</value>
+  </data>
+  <data name="SetupIncomplete" xml:space="preserve">
+    <value>サーバーに名前を付け、管理するキャラクターを選んでください。</value>
+  </data>
+  <data name="SetupBadClientId" xml:space="preserve">
+    <value>それはClient IDではありません。32文字の英数字で、EVEの開発者サイトのアプリケーションのページにあります。</value>
+  </data>
+  <data name="SetupBadWorker" xml:space="preserve">
+    <value>Cloudflareでの名前に使えるのは小文字、数字、ハイフンで、{0}文字までです。</value>
+  </data>
+  <data name="SetupNoDomain" xml:space="preserve">
+    <value>{0}は、このCloudflareアカウントのどのドメインにもありません。先にドメインをCloudflareに追加するか、無料のアドレスを使ってください。</value>
+  </data>
+  <data name="SetupAddressTaken" xml:space="preserve">
+    <value>{0}は、このCloudflareアカウントですでに別のものに使われています。</value>
+  </data>
+  <data name="SetupNeedsSubdomain" xml:space="preserve">
+    <value>このCloudflareアカウントにはまだworkers.devの名前がありません。名前を決めてください。</value>
+  </data>
+  <data name="SetupSubdomainTaken" xml:space="preserve">
+    <value>{0}.workers.devを取得できませんでした。すでに使われている可能性があります。別の名前を試してください。({1})</value>
+  </data>
+  <data name="SetupClientIdUsed" xml:space="preserve">
+    <value>一覧にある別のサーバーがそのEVEアプリケーションを使っています。このサーバー専用のものを登録してください。</value>
+  </data>
+  <data name="SetupWorkerTaken" xml:space="preserve">
+    <value>このCloudflareアカウントには、すでに{0}という別のものがあります。置き換えてしまわないように、Cloudflareでの名前を変えてください。</value>
+  </data>
+  <data name="SetupNewerThere" xml:space="preserve">
+    <value>そこにあるサーバーは、このEVE Consoleがインストールできるものより新しいため、変更しませんでした。</value>
+  </data>
+  <data name="SetupReading" xml:space="preserve">
+    <value>最新リリースを確認しています…</value>
+  </data>
+  <data name="SetupDatabase" xml:space="preserve">
+    <value>データベースを準備しています…</value>
+  </data>
+  <data name="SetupBucket" xml:space="preserve">
+    <value>画像の保存場所を準備しています…</value>
+  </data>
+  <data name="SetupUploading" xml:space="preserve">
+    <value>バージョン{0}をアップロードしています…</value>
+  </data>
+  <data name="SetupOnAddress" xml:space="preserve">
+    <value>{0}に配置しています…</value>
+  </data>
+  <data name="SetupWaiting" xml:space="preserve">
+    <value>応答を待っています。新しいアドレスは1、2分かかることがあります…</value>
+  </data>
+  <data name="SetupDone" xml:space="preserve">
+    <value>サーバーは{0}で動いており、一覧にあります。そこでサインインしてください。次に「記事」を開き、サーバーを選んで「グループ」をクリックし、コーポレーションやアライアンスを「メンバー」に追加します。それまでは、ほかの人はサインインできません。</value>
+  </data>
+  <data name="SetupNotAnswering" xml:space="preserve">
+    <value>サーバーは{0}にありますが、まだ応答しません。数分後に「その他のサーバー」にそのアドレスを追加してください。</value>
+  </data>
+  <data name="SetupNotFromHere" xml:space="preserve">
+    <value>このサーバーはEVE Consoleから設置したものではないため、ここからは更新できません。</value>
+  </data>
+  <data name="SetupGone" xml:space="preserve">
+    <value>Cloudflareアカウントに{0}というサーバーはもうありません。</value>
+  </data>
+  <data name="SetupIsNewest" xml:space="preserve">
+    <value>すでに最新リリースの{0}です。</value>
+  </data>
+  <data name="SetupUpdated" xml:space="preserve">
+    <value>{0}に更新しました。</value>
+  </data>
+  <data name="SetupNeedsToken" xml:space="preserve">
+    <value>このコンピューターにCloudflareのトークンが保存されていません。</value>
+  </data>
+  <data name="SetupNeedsR2" xml:space="preserve">
+    <value>画像を保存するR2が、このCloudflareアカウントで有効になっていません。CloudflareのダッシュボードでR2を開いて有効にし、もう一度お試しください。</value>
+  </data>
+  <data name="SetupTokenShort" xml:space="preserve">
+    <value>トークンにその権限がありません。Workers Scripts: Edit、D1: Edit、Workers R2 Storage: Edit が必要です。自分のドメインを使う場合は Workers Routes: Edit と DNS: Edit も必要です。({0})</value>
+  </data>
+  <data name="SetupNeedsNewerApp" xml:space="preserve">
+    <value>最新のサーバーには、より新しいEVE Consoleが必要です。先にEVE Consoleを更新してください。</value>
+  </data>
+  <data name="SetupNoRelease" xml:space="preserve">
+    <value>インストールできるリリースがありません: {0}</value>
+  </data>
+  <data name="SetupTimedOut" xml:space="preserve">
+    <value>時間内に応答がありませんでした。もう一度お試しください。止まったところから続きます。</value>
+  </data>
+  <data name="SetupFailed" xml:space="preserve">
+    <value>停止しました: {0} もう一度お試しください。止まったところから続きます。</value>
+  </data>
+  <data name="TabWebPage" xml:space="preserve">
+    <value>Webページ</value>
+  </data>
+  <data name="PageTypeHint" xml:space="preserve">
+    <value>アドレス (例: example.com)</value>
+  </data>
+  <data name="PageNotAddress" xml:space="preserve">
+    <value>Webページのアドレスではありません。</value>
+  </data>
+  <data name="PageBlank" xml:space="preserve">
+    <value>上にページのアドレスを入力してEnterを押してください。</value>
+  </data>
+  <data name="PageAsk" xml:space="preserve">
+    <value>ここには{0}のページが表示されます。Webブラウザーと同じように、サイトにはアクセスしたことがわかります。</value>
+  </data>
 </root>

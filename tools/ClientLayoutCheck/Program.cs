@@ -1019,6 +1019,8 @@ LayoutArea TwoClients(out string first, out string second)
     Same(Tools(new ControlOptions { ContainerTools = [T("a"), T("b")] }), "a!", "holding one tool, only the first tool, and it can't close");
     Same(Tools(new ControlOptions { ContainerTabs = true, ContainerTools = [T("a"), T("b", false), T(""), T("a", false)] }), "a,b!",
         "holding tabs, each tool once, as chosen, skipping blanks");
+    ContainerTool Page(string address) => new() { ToolId = PanelControls.WebPageTool, Address = address, Name = "n" };
+    Same(string.Join(",", PanelControls.ToolsOf(new ControlOptions { ContainerTabs = true, ContainerTools = [Page("x"), Page("y"), Page("x")] }).Select(p => p.Address + p.Name)), "xn,yn", "web pages: one for each address, with its name");
     Check(!PanelControls.Splits(new ControlOptions { ContainerSplit = true }), "one tool never splits");
     Check(PanelControls.Splits(new ControlOptions { ContainerTabs = true, ContainerSplit = true }), "tabs split when allowed");
     Check(!PanelControls.Splits(new ControlOptions { ContainerTabs = true }), "and only then");
