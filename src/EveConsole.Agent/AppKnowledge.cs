@@ -135,25 +135,19 @@ public static class AppKnowledge
         market history, not your own; NPC orders are left out.
 
         ### Item Valuation
-        An appraisal tool like the web ones: paste any list the client copies — a hangar or
-        cargo, a contract's items, a fit, a multibuy list, spreadsheet rows, or lines like
-        "Tritanium 22222" or "Warrior II x5". Read leniently: in columns (tabs, commas,
-        semicolons, pipes or spaces) the first is the name and the first whole number after it
-        the count — no number means one; other columns are ignored, a header row is skipped and
-        repeats are added up. Pick a STATION (any with orders in the app's books, from whichever
-        source — so two stations of one region can be compared), a basis (Sell = lowest sell,
+        An appraisal tool: paste any list the client copies — a hangar or cargo, a contract's
+        items, a fit, a multibuy list, spreadsheet rows, or lines like "Tritanium 22222" or
+        "Warrior II x5". Each line is a name, then a count: none means one, and repeats are added
+        up. Pick a STATION (any with orders in the app's books), a basis (Sell = lowest sell,
         Buy = highest buy, Split = halfway), the items or their reprocessed output, and press
         Appraise. Values shows each item three ways at that station, unit and total: market (from
         contracts where the station has none, marked "contract"), build (the app's build cost)
-        and reprocessed (materials at that station's prices, at the app's yields) — the highest
-        green, the others red with how far below; the panel above totals each, with volume and
-        counts. "Reprocessed output" turns the list into materials batch by batch, keeping what
+        and reprocessed (materials at that station's prices, at the app's yields), with totals
+        above. "Reprocessed output" turns the list into materials batch by batch, keeping what
         could not be reprocessed as "Left over". Market compare adds stations: each item's unit,
         total and % below the best, and a total per station. Price % values at a share of the
         price (a 90% buyback). Buy orders count at the station, its system or region-wide; NPC and
-        jump-ranged ones do not. Unknown names stay in the table, flagged; item names open the
-        Item Browser; Copy puts both tables on the clipboard as tab-separated text. Nothing is
-        stored.
+        jump-ranged ones do not. Unknown names are flagged. Nothing is stored.
 
         ### Market Levels
         Watch a definable market (a region or a structure) for how much of a list of items is
@@ -256,12 +250,10 @@ public static class AppKnowledge
         the owner to book or decline, where buyer visits (signing in, or back after half an hour
         or more) are noted too. Every order is in Order Tracker with a channel of mail, web or
         manual; buyers see all theirs on the site. Config holds the site address, the shared
-        secret calls are signed with, the site's own theme (independent of this desktop's), the
-        "About this store" text (plain or HTML) and an optional banner picture, the EVE developer
-        application's Client ID and Secret Key the site signs buyers in with (required whoever
-        hosts it), and a Cloudflare section used only by "Deploy or update site", which puts the
-        newest release on the owner's account with a saved API token, at the free workers.dev
-        address or their own domain; a site set up by hand with wrangler works the same.
+        secret calls are signed with, the site's theme, its "About this store" text and banner, the
+        EVE developer application's Client ID and Secret Key the site signs buyers in with (always
+        required), and "Deploy or update site", which puts the newest release on the owner's
+        Cloudflare account with a saved API token, at a free workers.dev address or their domain.
 
         ### Net Worth
         A historical chart of your net worth over time (assets, wallet, etc.).
@@ -343,37 +335,22 @@ public static class AppKnowledge
         Articles, ship fits and client layouts that other EVE Console users have shared with
         everybody, and the user's own to write, change or take down. Search by title, or filter by
         kind or Mine Only. A fit opens in the Fitting tool, and a layout is added to Client Layouts.
-        Share, in either of those tools, brings one here to look over and publish; shared fits are
-        also listed in the Fitting tool's Open Fit. Items, solar systems and NPC stations have a
-        Community tab, with everybody's comments and what was shared about them; a system's also
-        has its constellation's and region's. Anybody can react to a comment or to something shared
-        with an emoji, as in chat; a click on one already there adds the user's, or takes it back. An article can be linked to up to 20 of these while
-        writing or editing it, or with Link an Article on such a tab. All of it needs the optional
-        sign-in under Settings > Online Services, to eveconsole.com's server or to one a corporation
-        or an alliance runs for itself, added there under Other Servers by its address. Each has a
-        sign-in of its own, and what is posted to one is on that one only. Set Up Your Own, on the same
-        page, puts such a server on the user's own Cloudflare account: it needs an EVE application made
-        for it and a Cloudflare token, and is for members only. A server set up that way is updated
-        there too, with Update Server. One can also be run with Docker instead of Cloudflare; its guide
-        is at github.com/kernoeve/eveconsole-services.
+        Share, in either of those tools, brings one here to publish. Items, solar systems and NPC
+        stations have a Community tab: comments, and what was shared about them. An article links to
+        those while it is edited, or with Link an Article on such a tab. All of it needs the optional
+        sign-in under Settings > Online Services, to eveconsole.com's server or one a corporation runs
+        for itself, under Other Servers. Set Up Your Own there makes one on the user's Cloudflare
+        account; for Docker see github.com/kernoeve/eveconsole-services.
 
         ### Articles
-        The articles that were put in folders, as a tree to browse: one for each server signed in
-        to. Write an Article, or Add a Web Page for one on another site, which is listed and never
-        copied; it carries the site's icon where the site has one. Show the Page shows such a page
-        here (Windows and macOS), and goes on running while another tab is in front; Open in Browser
-        uses the user's own. Sites shown here keep the user signed in, on this computer only:
-        Settings > Online Services > Clear Web Page Data signs out of them all. A server's admins make the folders and say who may add to each: everybody,
-        groups they name, or admins only, which carries a lock. They keep the groups and the list
-        of members too. An article in no folder is found in Community.
+        Articles put in folders, as a tree for each server. Add a Web Page lists one on another site;
+        Show the Page shows it here (Windows, macOS). A server's admins make the folders, say who may
+        add to each, and keep its groups and members.
 
         ### Web Page
-        Any page on the web, in a tab of the app (Windows and macOS; not on Linux). Type its address
-        and press Enter; it opens there again next time. Shift-click it in the navigation for another. In
-        Client Layouts a Tool Container can open with web pages, any number of them, each with its own
-        address and tab name: add Web Page under Opens With, then pick it in the list to set them.
-        Sites keep the user signed in, on this computer only, until Settings > Online Services >
-        Clear Web Page Data.
+        Any web page in a tab (Windows, macOS): type its address, press Enter. A Tool Container in
+        Client Layouts can hold several, each with an address and a name. Settings > Online Services >
+        Clear Web Page Data signs out of sites shown in the app.
 
         ### Notifications
         The in-game notifications synced for your characters: structure alerts, wars, insurance,
@@ -508,8 +485,7 @@ public static class AppKnowledge
         Personalisation; voices in order of preference; push-to-talk), Alerts (Overview alerts),
         Price History (regions whose market history the "Price History Sweep" refreshes, every
         24h by default, for the opportunity tools), Database (path, scheduled backups, move,
-        rename, repoint) and Other (theme and UI scale, 50% to 200%, both this desktop's own; the
-        scale is also at the right end of the status bar).
+        rename, repoint), Online Services and Other (theme and UI scale, this desktop's own).
         """;
 
     /// <summary>
