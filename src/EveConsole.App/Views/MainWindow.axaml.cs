@@ -45,9 +45,15 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         if (AppConfig.ProfileName is { } profile) Title = $"EVE Console — {profile}";
         Current = this;
         _navShift = ShiftWatch.On(NavList);
+        SearchWindow.ListenIn(this);
     }
 
     private readonly ShiftWatch _navShift;
+
+    private void OnSearchClick(object? sender, RoutedEventArgs e)
+    {
+        if (DataContext is MainWindowViewModel vm) SearchWindow.ShowOver(this, vm);
+    }
 
     /// <summary>A tool in the navigation: opened, or shown where it is; with Shift, another copy.</summary>
     private void OnNavToolClick(object? sender, RoutedEventArgs e)
@@ -549,6 +555,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                     _ = ShowToastAsync(string.Format(EveConsole.Localization.CommonText.ErrorWithMessage, ex.Message));
                 }
             });
+        vm.AddToProductionQueue = AddToProduction;
         vm.WhenMade<InvLevelViewModel>(x => x.AddToProductionQueue = AddToProduction);
         vm.WhenMade<ItemBrowserViewModel>(x => x.AddToProductionQueue = AddToProduction);
 

@@ -229,6 +229,108 @@
   <data name="TipSettings" xml:space="preserve">
     <value>Einstellungen</value>
   </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Suche</value>
+  </data>
+  <data name="SearchTip" xml:space="preserve">
+    <value>Die ganze App durchsuchen ({0})</value>
+  </data>
+  <data name="SearchTipNoKey" xml:space="preserve">
+    <value>Die ganze App durchsuchen</value>
+  </data>
+  <data name="SearchHint" xml:space="preserve">
+    <value>Werkzeug, Gegenstand, System, Pilot, Struktur … finden</value>
+  </data>
+  <data name="SearchKeys" xml:space="preserve">
+    <value>↑ ↓ wählen · Enter öffnen · Strg+Enter mehr · Esc schließen</value>
+  </data>
+  <data name="SearchRecent" xml:space="preserve">
+    <value>Zuletzt geöffnet</value>
+  </data>
+  <data name="SearchClearRecent" xml:space="preserve">
+    <value>Liste leeren</value>
+  </data>
+  <data name="SearchKeepTyping" xml:space="preserve">
+    <value>Geben Sie mindestens 2 Buchstaben ein.</value>
+  </data>
+  <data name="SearchNothing" xml:space="preserve">
+    <value>Nichts gefunden.</value>
+  </data>
+  <data name="SearchAskingEve" xml:space="preserve">
+    <value>EVE wird auch durchsucht …</value>
+  </data>
+  <data name="SearchNoCharacter" xml:space="preserve">
+    <value>Es wird nur angezeigt, was die App kennt. Melden Sie einen Charakter mit der Berechtigung {0} an, um ganz EVE zu durchsuchen.</value>
+  </data>
+  <data name="SearchEveNoAnswer" xml:space="preserve">
+    <value>EVE konnte gerade nicht durchsucht werden. Dies ist, was die App kennt.</value>
+  </data>
+  <data name="SearchInEve" xml:space="preserve">
+    <value>{0} · in EVE gefunden</value>
+  </data>
+  <data name="SearchMoreTip" xml:space="preserve">
+    <value>Weitere Aktionen (Strg+Enter)</value>
+  </data>
+  <data name="SearchOpen" xml:space="preserve">
+    <value>Öffnen</value>
+  </data>
+  <data name="SearchCopyName" xml:space="preserve">
+    <value>Namen kopieren</value>
+  </data>
+  <data name="SearchShowSystem" xml:space="preserve">
+    <value>Sein System anzeigen</value>
+  </data>
+  <data name="SearchShowEntityPage" xml:space="preserve">
+    <value>Kills und Verlauf anzeigen</value>
+  </data>
+  <data name="SearchZkillboard" xml:space="preserve">
+    <value>Auf zKillboard öffnen</value>
+  </data>
+  <data name="SearchKindTools" xml:space="preserve">
+    <value>Werkzeuge</value>
+  </data>
+  <data name="SearchKindSettings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="SearchKindMyCharacters" xml:space="preserve">
+    <value>Meine Charaktere</value>
+  </data>
+  <data name="SearchKindMyCorporations" xml:space="preserve">
+    <value>Meine Corporations</value>
+  </data>
+  <data name="SearchKindItems" xml:space="preserve">
+    <value>Gegenstände</value>
+  </data>
+  <data name="SearchKindSystems" xml:space="preserve">
+    <value>Systeme</value>
+  </data>
+  <data name="SearchKindConstellations" xml:space="preserve">
+    <value>Konstellationen</value>
+  </data>
+  <data name="SearchKindRegions" xml:space="preserve">
+    <value>Regionen</value>
+  </data>
+  <data name="SearchKindStations" xml:space="preserve">
+    <value>Stationen</value>
+  </data>
+  <data name="SearchKindStructures" xml:space="preserve">
+    <value>Strukturen</value>
+  </data>
+  <data name="SearchKindPilots" xml:space="preserve">
+    <value>Piloten</value>
+  </data>
+  <data name="SearchKindCorporations" xml:space="preserve">
+    <value>Corporations</value>
+  </data>
+  <data name="SearchKindAlliances" xml:space="preserve">
+    <value>Allianzen</value>
+  </data>
+  <data name="SearchKindContracts" xml:space="preserve">
+    <value>Verträge</value>
+  </data>
+  <data name="SearchKindPublicContracts" xml:space="preserve">
+    <value>Öffentliche Verträge</value>
+  </data>
   <data name="TipAbout" xml:space="preserve">
     <value>Über EVE Console</value>
   </data>

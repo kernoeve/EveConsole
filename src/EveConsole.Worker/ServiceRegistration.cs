@@ -641,6 +641,7 @@ public static class ServiceRegistration
         services.AddSingleton<CharacterSheet>();
         services.AddSingleton<FittingsService>();
         services.AddSingleton<EntityBrowserService>();
+        services.AddSingleton<GlobalSearch>();
         services.AddSingleton<PlayerActivityService>();
         services.AddSingleton<PriceOverrideService>();
         services.AddSingleton<SlackPictureSearch>();

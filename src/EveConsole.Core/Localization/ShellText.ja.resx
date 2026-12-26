@@ -229,6 +229,108 @@
   <data name="TipSettings" xml:space="preserve">
     <value>設定</value>
   </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="SearchTip" xml:space="preserve">
+    <value>アプリ全体を検索 ({0})</value>
+  </data>
+  <data name="SearchTipNoKey" xml:space="preserve">
+    <value>アプリ全体を検索</value>
+  </data>
+  <data name="SearchHint" xml:space="preserve">
+    <value>ツール、アイテム、システム、パイロット、ストラクチャなどを検索…</value>
+  </data>
+  <data name="SearchKeys" xml:space="preserve">
+    <value>↑ ↓ 選択 · Enter 開く · Ctrl+Enter その他 · Esc 閉じる</value>
+  </data>
+  <data name="SearchRecent" xml:space="preserve">
+    <value>最近開いたもの</value>
+  </data>
+  <data name="SearchClearRecent" xml:space="preserve">
+    <value>リストを消去</value>
+  </data>
+  <data name="SearchKeepTyping" xml:space="preserve">
+    <value>2文字以上入力してください。</value>
+  </data>
+  <data name="SearchNothing" xml:space="preserve">
+    <value>見つかりませんでした。</value>
+  </data>
+  <data name="SearchAskingEve" xml:space="preserve">
+    <value>EVEも検索中…</value>
+  </data>
+  <data name="SearchNoCharacter" xml:space="preserve">
+    <value>アプリが把握しているものだけを表示しています。EVE全体を検索するには、スコープ {0} を許可したキャラクターでサインインしてください。</value>
+  </data>
+  <data name="SearchEveNoAnswer" xml:space="preserve">
+    <value>現在EVEを検索できませんでした。アプリが把握しているものを表示しています。</value>
+  </data>
+  <data name="SearchInEve" xml:space="preserve">
+    <value>{0} · EVEで検索</value>
+  </data>
+  <data name="SearchMoreTip" xml:space="preserve">
+    <value>その他の操作 (Ctrl+Enter)</value>
+  </data>
+  <data name="SearchOpen" xml:space="preserve">
+    <value>開く</value>
+  </data>
+  <data name="SearchCopyName" xml:space="preserve">
+    <value>名前をコピー</value>
+  </data>
+  <data name="SearchShowSystem" xml:space="preserve">
+    <value>所在システムを表示</value>
+  </data>
+  <data name="SearchShowEntityPage" xml:space="preserve">
+    <value>キルと履歴を表示</value>
+  </data>
+  <data name="SearchZkillboard" xml:space="preserve">
+    <value>zKillboardで開く</value>
+  </data>
+  <data name="SearchKindTools" xml:space="preserve">
+    <value>ツール</value>
+  </data>
+  <data name="SearchKindSettings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="SearchKindMyCharacters" xml:space="preserve">
+    <value>自分のキャラクター</value>
+  </data>
+  <data name="SearchKindMyCorporations" xml:space="preserve">
+    <value>自分のコーポレーション</value>
+  </data>
+  <data name="SearchKindItems" xml:space="preserve">
+    <value>アイテム</value>
+  </data>
+  <data name="SearchKindSystems" xml:space="preserve">
+    <value>ソーラーシステム</value>
+  </data>
+  <data name="SearchKindConstellations" xml:space="preserve">
+    <value>コンステレーション</value>
+  </data>
+  <data name="SearchKindRegions" xml:space="preserve">
+    <value>リージョン</value>
+  </data>
+  <data name="SearchKindStations" xml:space="preserve">
+    <value>ステーション</value>
+  </data>
+  <data name="SearchKindStructures" xml:space="preserve">
+    <value>ストラクチャ</value>
+  </data>
+  <data name="SearchKindPilots" xml:space="preserve">
+    <value>パイロット</value>
+  </data>
+  <data name="SearchKindCorporations" xml:space="preserve">
+    <value>コーポレーション</value>
+  </data>
+  <data name="SearchKindAlliances" xml:space="preserve">
+    <value>アライアンス</value>
+  </data>
+  <data name="SearchKindContracts" xml:space="preserve">
+    <value>契約</value>
+  </data>
+  <data name="SearchKindPublicContracts" xml:space="preserve">
+    <value>公開契約</value>
+  </data>
   <data name="TipAbout" xml:space="preserve">
     <value>EVE Consoleについて</value>
   </data>

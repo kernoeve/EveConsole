@@ -581,6 +581,38 @@
   <data name="LanguagePreviewNote" xml:space="preserve">
     <value>Preview: parts of the app are not translated yet and show in English.</value>
   </data>
+  <data name="ShortcutHeader" xml:space="preserve">
+    <value>Search the whole app</value>
+    <comment>Heading in Settings, Other.</comment>
+  </data>
+  <data name="ShortcutLabel" xml:space="preserve">
+    <value>Shortcut:</value>
+    <comment>Label of the box that takes the search's keyboard shortcut.</comment>
+  </data>
+  <data name="ShortcutHint" xml:space="preserve">
+    <value>Off. Click here and press the keys.</value>
+    <comment>Placeholder of that box while there is no shortcut.</comment>
+  </data>
+  <data name="ShortcutOff" xml:space="preserve">
+    <value>Turn off</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="ShortcutDefault" xml:space="preserve">
+    <value>Back to {0}</value>
+    <comment>Button. {0} is the shortcut it goes back to, such as Ctrl+K.</comment>
+  </data>
+  <data name="ShortcutNote" xml:space="preserve">
+    <value>To change it, click the box and press the new keys. It works in the app's own windows, on this PC, and never takes keys from the game.</value>
+    <comment>Under the shortcut.</comment>
+  </data>
+  <data name="ShortcutNeedsModifier" xml:space="preserve">
+    <value>Use Ctrl, Alt or Cmd with another key, or a function key.</value>
+    <comment>Refused: a key on its own.</comment>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>{0} is already used for editing text.</value>
+    <comment>Refused: {0} is a shortcut such as Ctrl+C.</comment>
+  </data>
   <data name="LanguageRestartNote" xml:space="preserve">
     <value>The new language is used from the next start.</value>
   </data>

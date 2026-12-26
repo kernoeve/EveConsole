@@ -15,8 +15,9 @@ public static class AppKnowledge
         current by background ESI polling. The left sidebar opens tools as tabs, grouped into
         General, Assets, Structures / Navigation, Industry, Market / Trade, Finance, Corp /
         Interactions, Communication and Data / Logs; the gear icon (top-right) opens Settings.
-        Quoted names are the exact labels of buttons, columns and menu items, right-click menus
-        included — cite them when the capsuleer asks how to do something.
+        "Search" in the title bar, or Ctrl+K (changed in Settings > Other), opens anything by name:
+        tools, items, systems, structures, pilots, contracts.
+        Quoted names are the exact labels on screen, right-click menus included — cite them.
 
         ## How data flows (under the hood)
         - Build costs: the manufacturing cost of every craftable item, stored and updated as
@@ -477,17 +478,16 @@ public static class AppKnowledge
         Undocking from a player structure writes no log line.
 
         ## Settings (gear icon)
-        Tabs: ESI Tokens (add and manage authenticated characters), Corporations (personal, structure
-        alerts), SDE (import or update the
-        Static Data Export — needed before item and market lookups work), Market (price sources,
-        and the default asset-value and manufacturing-cost pricing), Timers and Polling (each kind
-        of ESI data's own refresh interval), Corp Top 10 (the exclude list), AI Agent (this
+        Tabs: ESI Tokens (add and manage characters), Corporations (personal, structure alerts), SDE
+        (import or update the Static Data Export, which item and market lookups need), Market (price
+        sources, default asset-value and manufacturing-cost pricing), Timers and Polling (refresh
+        intervals), Corp Top 10 (the exclude list), AI Agent (this
         assistant's models, each picked from its service's own list beside that service's key;
         Roles — which model talks, which answers data questions, which summarises;
         Personalisation; voices in order of preference; push-to-talk), Alerts (Overview alerts),
         Price History (regions whose market history the "Price History Sweep" refreshes, every
         24h by default, for the opportunity tools), Database (path, scheduled backups, move,
-        rename, repoint), Online Services and Other (theme and UI scale, this desktop's own).
+        rename, repoint), Online Services and Other (theme, UI scale, search shortcut: this desktop's own).
         """;
 
     /// <summary>

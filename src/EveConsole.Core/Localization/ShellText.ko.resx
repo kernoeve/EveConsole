@@ -229,6 +229,108 @@
   <data name="TipSettings" xml:space="preserve">
     <value>설정</value>
   </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>검색</value>
+  </data>
+  <data name="SearchTip" xml:space="preserve">
+    <value>앱 전체 검색({0})</value>
+  </data>
+  <data name="SearchTipNoKey" xml:space="preserve">
+    <value>앱 전체 검색</value>
+  </data>
+  <data name="SearchHint" xml:space="preserve">
+    <value>도구, 아이템, 항성계, 파일럿, 구조물 찾기…</value>
+  </data>
+  <data name="SearchKeys" xml:space="preserve">
+    <value>↑ ↓ 선택 · Enter 열기 · Ctrl+Enter 더 보기 · Esc 닫기</value>
+  </data>
+  <data name="SearchRecent" xml:space="preserve">
+    <value>최근에 연 항목</value>
+  </data>
+  <data name="SearchClearRecent" xml:space="preserve">
+    <value>목록 지우기</value>
+  </data>
+  <data name="SearchKeepTyping" xml:space="preserve">
+    <value>두 글자 이상 입력하십시오.</value>
+  </data>
+  <data name="SearchNothing" xml:space="preserve">
+    <value>찾은 항목이 없습니다.</value>
+  </data>
+  <data name="SearchAskingEve" xml:space="preserve">
+    <value>EVE에서도 검색 중…</value>
+  </data>
+  <data name="SearchNoCharacter" xml:space="preserve">
+    <value>앱이 알고 있는 항목만 표시됩니다. EVE 전체를 검색하려면 {0} 권한 범위가 있는 캐릭터로 로그인하십시오.</value>
+  </data>
+  <data name="SearchEveNoAnswer" xml:space="preserve">
+    <value>지금은 EVE를 검색할 수 없습니다. 앱이 알고 있는 항목입니다.</value>
+  </data>
+  <data name="SearchInEve" xml:space="preserve">
+    <value>{0} · EVE에서 찾음</value>
+  </data>
+  <data name="SearchMoreTip" xml:space="preserve">
+    <value>다른 작업(Ctrl+Enter)</value>
+  </data>
+  <data name="SearchOpen" xml:space="preserve">
+    <value>열기</value>
+  </data>
+  <data name="SearchCopyName" xml:space="preserve">
+    <value>이름 복사</value>
+  </data>
+  <data name="SearchShowSystem" xml:space="preserve">
+    <value>해당 항성계 보기</value>
+  </data>
+  <data name="SearchShowEntityPage" xml:space="preserve">
+    <value>킬과 기록 보기</value>
+  </data>
+  <data name="SearchZkillboard" xml:space="preserve">
+    <value>zKillboard에서 열기</value>
+  </data>
+  <data name="SearchKindTools" xml:space="preserve">
+    <value>도구</value>
+  </data>
+  <data name="SearchKindSettings" xml:space="preserve">
+    <value>설정</value>
+  </data>
+  <data name="SearchKindMyCharacters" xml:space="preserve">
+    <value>내 캐릭터</value>
+  </data>
+  <data name="SearchKindMyCorporations" xml:space="preserve">
+    <value>내 코퍼레이션</value>
+  </data>
+  <data name="SearchKindItems" xml:space="preserve">
+    <value>아이템</value>
+  </data>
+  <data name="SearchKindSystems" xml:space="preserve">
+    <value>항성계</value>
+  </data>
+  <data name="SearchKindConstellations" xml:space="preserve">
+    <value>성좌</value>
+  </data>
+  <data name="SearchKindRegions" xml:space="preserve">
+    <value>지역</value>
+  </data>
+  <data name="SearchKindStations" xml:space="preserve">
+    <value>정거장</value>
+  </data>
+  <data name="SearchKindStructures" xml:space="preserve">
+    <value>구조물</value>
+  </data>
+  <data name="SearchKindPilots" xml:space="preserve">
+    <value>파일럿</value>
+  </data>
+  <data name="SearchKindCorporations" xml:space="preserve">
+    <value>코퍼레이션</value>
+  </data>
+  <data name="SearchKindAlliances" xml:space="preserve">
+    <value>얼라이언스</value>
+  </data>
+  <data name="SearchKindContracts" xml:space="preserve">
+    <value>계약</value>
+  </data>
+  <data name="SearchKindPublicContracts" xml:space="preserve">
+    <value>공개 계약</value>
+  </data>
   <data name="TipAbout" xml:space="preserve">
     <value>EVE Console 정보</value>
   </data>

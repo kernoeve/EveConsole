@@ -20,6 +20,7 @@ public partial class ToolHostWindow : Window
         Workspace = workspace;
         InitializeComponent();
         Tabs.DataContext = workspace;
+        SearchWindow.ListenIn(this);
         workspace.WhenAnyValue(w => w.Title).Subscribe(t => Title = t.Length > 0 ? $"{t} — EVE Console" : "EVE Console");
     }
 

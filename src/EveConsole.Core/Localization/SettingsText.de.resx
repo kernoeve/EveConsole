@@ -457,6 +457,30 @@
   <data name="LanguagePreviewNote" xml:space="preserve">
     <value>Vorschau: Teile der App sind noch nicht übersetzt und erscheinen auf Englisch.</value>
   </data>
+  <data name="ShortcutHeader" xml:space="preserve">
+    <value>Die ganze App durchsuchen</value>
+  </data>
+  <data name="ShortcutLabel" xml:space="preserve">
+    <value>Tastenkürzel:</value>
+  </data>
+  <data name="ShortcutHint" xml:space="preserve">
+    <value>Aus. Klicken Sie hier und drücken Sie die Tasten.</value>
+  </data>
+  <data name="ShortcutOff" xml:space="preserve">
+    <value>Ausschalten</value>
+  </data>
+  <data name="ShortcutDefault" xml:space="preserve">
+    <value>Zurück zu {0}</value>
+  </data>
+  <data name="ShortcutNote" xml:space="preserve">
+    <value>Um es zu ändern, klicken Sie in das Feld und drücken Sie die neuen Tasten. Es wirkt in den Fenstern der App auf diesem PC und nimmt dem Spiel keine Tasten weg.</value>
+  </data>
+  <data name="ShortcutNeedsModifier" xml:space="preserve">
+    <value>Verwenden Sie Strg, Alt oder Cmd mit einer weiteren Taste oder eine Funktionstaste.</value>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>{0} wird bereits zum Bearbeiten von Text verwendet.</value>
+  </data>
   <data name="LanguageRestartNote" xml:space="preserve">
     <value>Die neue Sprache gilt ab dem nächsten Start.</value>
   </data>

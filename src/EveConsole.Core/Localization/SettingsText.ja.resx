@@ -457,6 +457,30 @@
   <data name="LanguagePreviewNote" xml:space="preserve">
     <value>プレビュー：アプリの一部はまだ翻訳されておらず、英語で表示されます。</value>
   </data>
+  <data name="ShortcutHeader" xml:space="preserve">
+    <value>アプリ全体の検索</value>
+  </data>
+  <data name="ShortcutLabel" xml:space="preserve">
+    <value>ショートカット：</value>
+  </data>
+  <data name="ShortcutHint" xml:space="preserve">
+    <value>オフ。ここをクリックしてキーを押してください。</value>
+  </data>
+  <data name="ShortcutOff" xml:space="preserve">
+    <value>オフにする</value>
+  </data>
+  <data name="ShortcutDefault" xml:space="preserve">
+    <value>{0} に戻す</value>
+  </data>
+  <data name="ShortcutNote" xml:space="preserve">
+    <value>変更するには、ボックスをクリックして新しいキーを押してください。このPCのアプリのウィンドウ内でのみ働き、ゲームのキー操作は妨げません。</value>
+  </data>
+  <data name="ShortcutNeedsModifier" xml:space="preserve">
+    <value>Ctrl、Alt、Cmdと他のキーの組み合わせか、ファンクションキーを使ってください。</value>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>{0} はテキスト編集で使われています。</value>
+  </data>
   <data name="LanguageRestartNote" xml:space="preserve">
     <value>新しい言語は次回の起動から使用されます。</value>
   </data>

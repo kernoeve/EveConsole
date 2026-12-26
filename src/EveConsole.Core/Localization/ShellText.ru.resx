@@ -229,6 +229,108 @@
   <data name="TipSettings" xml:space="preserve">
     <value>Настройки</value>
   </data>
+  <data name="SearchLabel" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="SearchTip" xml:space="preserve">
+    <value>Поиск по всему приложению ({0})</value>
+  </data>
+  <data name="SearchTipNoKey" xml:space="preserve">
+    <value>Поиск по всему приложению</value>
+  </data>
+  <data name="SearchHint" xml:space="preserve">
+    <value>Найти инструмент, предмет, систему, пилота, сооружение…</value>
+  </data>
+  <data name="SearchKeys" xml:space="preserve">
+    <value>↑ ↓ выбрать · Enter открыть · Ctrl+Enter ещё · Esc закрыть</value>
+  </data>
+  <data name="SearchRecent" xml:space="preserve">
+    <value>Недавно открытое</value>
+  </data>
+  <data name="SearchClearRecent" xml:space="preserve">
+    <value>Очистить список</value>
+  </data>
+  <data name="SearchKeepTyping" xml:space="preserve">
+    <value>Введите не менее 2 букв.</value>
+  </data>
+  <data name="SearchNothing" xml:space="preserve">
+    <value>Ничего не найдено.</value>
+  </data>
+  <data name="SearchAskingEve" xml:space="preserve">
+    <value>Идёт поиск и в EVE…</value>
+  </data>
+  <data name="SearchNoCharacter" xml:space="preserve">
+    <value>Показано только то, что известно приложению. Чтобы искать по всему EVE, войдите персонажем с областью доступа {0}.</value>
+  </data>
+  <data name="SearchEveNoAnswer" xml:space="preserve">
+    <value>Сейчас не удалось выполнить поиск в EVE. Показано то, что известно приложению.</value>
+  </data>
+  <data name="SearchInEve" xml:space="preserve">
+    <value>{0} · найдено в EVE</value>
+  </data>
+  <data name="SearchMoreTip" xml:space="preserve">
+    <value>Другие действия (Ctrl+Enter)</value>
+  </data>
+  <data name="SearchOpen" xml:space="preserve">
+    <value>Открыть</value>
+  </data>
+  <data name="SearchCopyName" xml:space="preserve">
+    <value>Копировать название</value>
+  </data>
+  <data name="SearchShowSystem" xml:space="preserve">
+    <value>Показать её систему</value>
+  </data>
+  <data name="SearchShowEntityPage" xml:space="preserve">
+    <value>Показать убийства и историю</value>
+  </data>
+  <data name="SearchZkillboard" xml:space="preserve">
+    <value>Открыть на zKillboard</value>
+  </data>
+  <data name="SearchKindTools" xml:space="preserve">
+    <value>Инструменты</value>
+  </data>
+  <data name="SearchKindSettings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="SearchKindMyCharacters" xml:space="preserve">
+    <value>Мои персонажи</value>
+  </data>
+  <data name="SearchKindMyCorporations" xml:space="preserve">
+    <value>Мои корпорации</value>
+  </data>
+  <data name="SearchKindItems" xml:space="preserve">
+    <value>Предметы</value>
+  </data>
+  <data name="SearchKindSystems" xml:space="preserve">
+    <value>Системы</value>
+  </data>
+  <data name="SearchKindConstellations" xml:space="preserve">
+    <value>Созвездия</value>
+  </data>
+  <data name="SearchKindRegions" xml:space="preserve">
+    <value>Регионы</value>
+  </data>
+  <data name="SearchKindStations" xml:space="preserve">
+    <value>Станции</value>
+  </data>
+  <data name="SearchKindStructures" xml:space="preserve">
+    <value>Сооружения</value>
+  </data>
+  <data name="SearchKindPilots" xml:space="preserve">
+    <value>Пилоты</value>
+  </data>
+  <data name="SearchKindCorporations" xml:space="preserve">
+    <value>Корпорации</value>
+  </data>
+  <data name="SearchKindAlliances" xml:space="preserve">
+    <value>Альянсы</value>
+  </data>
+  <data name="SearchKindContracts" xml:space="preserve">
+    <value>Контракты</value>
+  </data>
+  <data name="SearchKindPublicContracts" xml:space="preserve">
+    <value>Открытые контракты</value>
+  </data>
   <data name="TipAbout" xml:space="preserve">
     <value>О программе EVE Console</value>
   </data>

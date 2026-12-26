@@ -5219,6 +5219,28 @@
             </StackPanel>
           </Border>
 
+          <!-- The search box's keys. -->
+          <Border BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="4">
+            <StackPanel>
+              <Border Background="{DynamicResource SurfaceHeaderBrush}" CornerRadius="4 4 0 0" Padding="10 6">
+                <TextBlock Text="{x:Static loc:SettingsText.ShortcutHeader}" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+              </Border>
+
+              <StackPanel Margin="12 10 12 12" Spacing="8">
+                <Grid ColumnDefinitions="Auto,220,Auto,Auto" ColumnSpacing="8">
+                  <TextBlock Text="{x:Static loc:SettingsText.ShortcutLabel}" Foreground="{DynamicResource TextSecondaryBrush}" FontSize="12" VerticalAlignment="Center" />
+                  <controls:ShortcutBox Grid.Column="1" x:Name="SearchShortcutBox" Text="{Binding ShortcutText, Mode=OneWay}" Keys="{Binding ShortcutPressed}"
+                                        PlaceholderText="{x:Static loc:SettingsText.ShortcutHint}" />
+                  <Button Grid.Column="2" Content="{Binding ShortcutDefaultText}" Command="{Binding ShortcutDefaultCommand}" IsVisible="{Binding !ShortcutIsDefault}" />
+                  <Button Grid.Column="3" Content="{x:Static loc:SettingsText.ShortcutOff}" Command="{Binding ShortcutOffCommand}" IsVisible="{Binding ShortcutIsOn}" />
+                </Grid>
+                <TextBlock Text="{Binding ShortcutError}" FontSize="11" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap"
+                           IsVisible="{Binding ShortcutError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Text="{x:Static loc:SettingsText.ShortcutNote}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+              </StackPanel>
+            </StackPanel>
+          </Border>
+
           <Border BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" CornerRadius="4">
             <StackPanel>
               <Border Background="{DynamicResource SurfaceHeaderBrush}" CornerRadius="4 4 0 0" Padding="10 6">

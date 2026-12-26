@@ -281,11 +281,7 @@ public partial class MainWindowViewModel
     private IntelViewModel WireIntel(IntelViewModel intel)
     {
         intel.OpenSettingsTab = tab => OpenSettingsTab?.Invoke(tab);
-        intel.ShowOnMap = id =>
-        {
-            ShowTool("universe");
-            MapVm.ShowUniverseTab().Map.FocusSystems([id]);
-        };
+        intel.ShowOnMap = ShowOnUniverseMap;
         intel.WorkerLine = () => WorkerState switch
         {
             WorkerOwnership.Mine  => IntelText.WorkerHere,

@@ -25,6 +25,9 @@ public static class UiState
     // strings is what lets the seeding below find the value it is replacing.
     public const string UpdateAutoCheck      = "update.auto_check";
     public const string UpdateDeclined       = "update.declined_version";
+    /// <summary>The search box: what was opened from it last, and its keys (none for the usual ones, "off" for no keys).</summary>
+    public const string SearchRecent         = "search.recent";
+    public const string SearchShortcut       = "search.shortcut";
     public const string UniverseOverlay      = "universe.overlay";
     public const string UniverseSidePanel    = "universe.side_panel";
     public const string UniverseBridges      = "universe.bridges";

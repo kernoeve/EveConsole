@@ -64,6 +64,9 @@ public static class SdeNames
     /// </summary>
     public static event Action? Changed;
 
+    /// <summary>How many times the SDE was imported since the start, here or by another client: what was read before the last is old.</summary>
+    public static int Imports => Volatile.Read(ref _generation);
+
     // ── Lookups ─────────────────────────────────────────────────────────────────
 
     /// <summary>

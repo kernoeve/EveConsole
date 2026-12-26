@@ -457,6 +457,30 @@
   <data name="LanguagePreviewNote" xml:space="preserve">
     <value>预览：应用的部分内容尚未翻译，将以英文显示。</value>
   </data>
+  <data name="ShortcutHeader" xml:space="preserve">
+    <value>搜索整个应用</value>
+  </data>
+  <data name="ShortcutLabel" xml:space="preserve">
+    <value>快捷键：</value>
+  </data>
+  <data name="ShortcutHint" xml:space="preserve">
+    <value>已关闭。点击此处并按下按键。</value>
+  </data>
+  <data name="ShortcutOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="ShortcutDefault" xml:space="preserve">
+    <value>恢复为 {0}</value>
+  </data>
+  <data name="ShortcutNote" xml:space="preserve">
+    <value>要更改，请点击输入框并按下新的按键。仅在本机的应用窗口中有效，绝不会占用游戏的按键。</value>
+  </data>
+  <data name="ShortcutNeedsModifier" xml:space="preserve">
+    <value>请使用 Ctrl、Alt 或 Cmd 加另一个键，或使用功能键。</value>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>{0} 已用于编辑文本。</value>
+  </data>
   <data name="LanguageRestartNote" xml:space="preserve">
     <value>新语言将在下次启动时生效。</value>
   </data>

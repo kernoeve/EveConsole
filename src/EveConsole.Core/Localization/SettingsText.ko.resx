@@ -457,6 +457,30 @@
   <data name="LanguagePreviewNote" xml:space="preserve">
     <value>미리 보기: 앱의 일부가 아직 번역되지 않아 영어로 표시됩니다.</value>
   </data>
+  <data name="ShortcutHeader" xml:space="preserve">
+    <value>앱 전체 검색</value>
+  </data>
+  <data name="ShortcutLabel" xml:space="preserve">
+    <value>단축키:</value>
+  </data>
+  <data name="ShortcutHint" xml:space="preserve">
+    <value>꺼짐. 여기를 클릭하고 키를 누르십시오.</value>
+  </data>
+  <data name="ShortcutOff" xml:space="preserve">
+    <value>끄기</value>
+  </data>
+  <data name="ShortcutDefault" xml:space="preserve">
+    <value>{0}(으)로 되돌리기</value>
+  </data>
+  <data name="ShortcutNote" xml:space="preserve">
+    <value>변경하려면 상자를 클릭하고 새 키를 누르십시오. 이 PC의 앱 창에서만 작동하며 게임의 키를 가로채지 않습니다.</value>
+  </data>
+  <data name="ShortcutNeedsModifier" xml:space="preserve">
+    <value>Ctrl, Alt 또는 Cmd를 다른 키와 함께 누르거나 기능 키를 사용하십시오.</value>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>{0}은(는) 이미 텍스트 편집에 사용됩니다.</value>
+  </data>
   <data name="LanguageRestartNote" xml:space="preserve">
     <value>새 언어는 다음 시작부터 적용됩니다.</value>
   </data>

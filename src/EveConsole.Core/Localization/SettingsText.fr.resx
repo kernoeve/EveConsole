@@ -457,6 +457,30 @@
   <data name="LanguagePreviewNote" xml:space="preserve">
     <value>Aperçu : certaines parties de l'application ne sont pas encore traduites et s'affichent en anglais.</value>
   </data>
+  <data name="ShortcutHeader" xml:space="preserve">
+    <value>Rechercher dans toute l'application</value>
+  </data>
+  <data name="ShortcutLabel" xml:space="preserve">
+    <value>Raccourci :</value>
+  </data>
+  <data name="ShortcutHint" xml:space="preserve">
+    <value>Désactivé. Cliquez ici et appuyez sur les touches.</value>
+  </data>
+  <data name="ShortcutOff" xml:space="preserve">
+    <value>Désactiver</value>
+  </data>
+  <data name="ShortcutDefault" xml:space="preserve">
+    <value>Revenir à {0}</value>
+  </data>
+  <data name="ShortcutNote" xml:space="preserve">
+    <value>Pour le changer, cliquez dans le champ et appuyez sur les nouvelles touches. Il fonctionne dans les fenêtres de l'application, sur ce PC, et ne prend jamais de touches au jeu.</value>
+  </data>
+  <data name="ShortcutNeedsModifier" xml:space="preserve">
+    <value>Utilisez Ctrl, Alt ou Cmd avec une autre touche, ou une touche de fonction.</value>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>{0} sert déjà à modifier du texte.</value>
+  </data>
   <data name="LanguageRestartNote" xml:space="preserve">
     <value>La nouvelle langue sera utilisée au prochain démarrage.</value>
   </data>

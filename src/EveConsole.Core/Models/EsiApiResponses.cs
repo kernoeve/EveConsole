@@ -884,6 +884,14 @@ public record EsiStructureDetail(
     [property: JsonPropertyName("position")]        EsiStructurePosition? Position
 );
 
+/// <summary>A character's search: the ids of each kind asked for, a kind left out when it found none.</summary>
+public record EsiSearchIds(
+    [property: JsonPropertyName("character")]   IReadOnlyList<long>? Character,
+    [property: JsonPropertyName("corporation")] IReadOnlyList<long>? Corporation,
+    [property: JsonPropertyName("alliance")]    IReadOnlyList<long>? Alliance,
+    [property: JsonPropertyName("structure")]   IReadOnlyList<long>? Structure
+);
+
 public record EsiLocationSearch(
     [property: JsonPropertyName("station")]   IReadOnlyList<long>? Station,
     [property: JsonPropertyName("structure")] IReadOnlyList<long>? Structure

@@ -1996,6 +1996,7 @@ public partial class MainWindowViewModel : ReactiveObject
         NavGroups    = groups;
         _allNavItems = groups.SelectMany(g => g.Items).ToArray();
 
+        SearchShortcut.Changed += OnSearchShortcutChanged;
         OpenToolCommand = ReactiveCommand.Create<string>(OpenTool);
         CloseTabCommand = ReactiveCommand.Create<ToolTab>(CloseTab);
 

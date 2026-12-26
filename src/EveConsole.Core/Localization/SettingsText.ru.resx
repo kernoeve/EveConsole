@@ -457,6 +457,30 @@
   <data name="LanguagePreviewNote" xml:space="preserve">
     <value>Предварительный перевод: часть приложения ещё не переведена и показывается на английском.</value>
   </data>
+  <data name="ShortcutHeader" xml:space="preserve">
+    <value>Поиск по всему приложению</value>
+  </data>
+  <data name="ShortcutLabel" xml:space="preserve">
+    <value>Сочетание клавиш:</value>
+  </data>
+  <data name="ShortcutHint" xml:space="preserve">
+    <value>Выключено. Щёлкните здесь и нажмите клавиши.</value>
+  </data>
+  <data name="ShortcutOff" xml:space="preserve">
+    <value>Выключить</value>
+  </data>
+  <data name="ShortcutDefault" xml:space="preserve">
+    <value>Вернуть {0}</value>
+  </data>
+  <data name="ShortcutNote" xml:space="preserve">
+    <value>Чтобы изменить, щёлкните поле и нажмите новые клавиши. Работает в окнах приложения на этом ПК и не перехватывает клавиши у игры.</value>
+  </data>
+  <data name="ShortcutNeedsModifier" xml:space="preserve">
+    <value>Используйте Ctrl, Alt или Cmd с другой клавишей или функциональную клавишу.</value>
+  </data>
+  <data name="ShortcutTaken" xml:space="preserve">
+    <value>{0} уже используется для правки текста.</value>
+  </data>
   <data name="LanguageRestartNote" xml:space="preserve">
     <value>Новый язык будет применён при следующем запуске.</value>
   </data>
