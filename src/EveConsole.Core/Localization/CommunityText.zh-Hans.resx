@@ -254,7 +254,7 @@
     <value>删除我发布的内容</value>
   </data>
   <data name="ConfirmDeleteAllMine" xml:space="preserve">
-    <value>删除 {0} 发布的所有评论、文章、装配和布局？此操作无法撤销。</value>
+    <value>删除 {0} 发布的所有评论、文章、装配、布局和聊天消息？此操作无法撤销。</value>
   </data>
   <data name="DeletedAllMine" xml:space="preserve">
     <value>已删除的内容：{0:N0}</value>

@@ -69,13 +69,21 @@ public sealed partial class FakeOnline
 
     /// <summary>Somebody says something, or answers a message.</summary>
     /// <param name="at">When, for something said before the app was there to hear.</param>
-    public ChatMessage Say(string channel, OnlineCharacter who, string body, long? thread = null, bool also = false, IReadOnlyList<ChatImage>? images = null, DateTimeOffset? at = null)
+    /// <param name="lost">The word of it reaches nobody.</param>
+    public ChatMessage Say(string channel, OnlineCharacter who, string body, long? thread = null, bool also = false, IReadOnlyList<ChatImage>? images = null, DateTimeOffset? at = null, bool lost = false)
     {
         ChatMessage made;
         List<ChatMessage> tell;
         lock (_lock) (made, tell) = Keep(channel, who, new NewChatMessage(NextId(), body, [], thread, also), images ?? [], at ?? DateTimeOffset.UtcNow);
-        Tell(new ChatEvent(ChatEvent.Said, tell));
+        if (!lost) Tell(new ChatEvent(ChatEvent.Said, tell));
         return made;
+    }
+
+    /// <summary>Somebody is banned: all they said goes at once, and the word is only that much has changed.</summary>
+    public void Ban(OnlineCharacter who)
+    {
+        lock (_lock) foreach (var m in _said.Where(m => m.Author == who).ToList()) Change(m.Id, x => x with { Body = "", Images = [], RemovedBy = "ban" });
+        Tell(new ChatEvent(ChatEvent.Changed));
     }
 
     public void IsTyping(string channel, OnlineCharacter who, long? thread = null) => Tell(new ChatEvent(ChatEvent.Typing, ChannelId: channel, ThreadId: thread, Character: who));

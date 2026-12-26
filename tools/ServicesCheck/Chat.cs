@@ -126,6 +126,21 @@ internal static class ChatChecks
             Check("dropped: what was said meanwhile came, once", await Until(() => heard.Count == 5) && heard.Last().Message.Body == "Said while away", $"{heard.Count}");
             await Task.Delay(150);
             Equal("dropped: and nothing came twice", 5, heard.Count);
+
+            // ⚠️ Word of one is lost and of the next is not: what was heard says nothing of what was missed.
+            before = fake.Connected;
+            fake.Say(hall.Id, Ann, "Never heard of", lost: true);
+            fake.Say(hall.Id, Ann, "Heard");
+            await Until(() => heard.Count == 6);
+            fake.Drop();
+            Check("dropped: one whose word was lost before it comes too", await Until(() => fake.Connected > before && heard.Count == 7) && heard.Last().Message.Body == "Never heard of", $"{heard.Count}");
+
+            var gone = new ConcurrentBag<string>();
+            void Update(EveChatSession _, ChatMessage m) { if (m.RemovedBy == "ban") gone.Add(m.Author.Name); }
+            chat.Updated += Update;
+            fake.Ban(Bo);
+            Check("banned: all they said goes, from one word", await Until(() => !gone.IsEmpty) && gone.All(n => n == Bo.Name));
+            chat.Updated -= Update;
             await on.MarkReadAsync(hall.Id);
         }
         finally { chat.Arrived -= Hear; chat.Typing -= Type; }

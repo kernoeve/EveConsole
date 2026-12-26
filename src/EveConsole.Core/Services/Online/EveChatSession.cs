@@ -57,6 +57,7 @@ public sealed class EveChatSession
     private Task _loop = Task.CompletedTask;
     private ChatState? _state;
     private long _since = -1;   // Messages numbered above this are news.
+    private long? _caughtUp;    // ⚠️ Everything up to this has been asked for. Not by what is heard: that can come out of order, or not at all.
     private int _failures;
     private bool _refreshing;
 
@@ -159,7 +160,6 @@ public sealed class EveChatSession
     /// <summary>One connection from beginning to end. Answers how long to wait before the next.</summary>
     private async Task<TimeSpan> OnceAsync(CancellationToken ct)
     {
-        var had  = _since < 0 ? (long?)null : State?.Seq;
         var read = await ReadStateAsync(ct);
         if (read.Value is not { } state)
         {
@@ -176,10 +176,7 @@ public sealed class EveChatSession
         if (socket is null) return NoChatWait;
 
         // ⚠️ After connecting: what is said between the two is then in one or the other, or in both.
-        var changes = await CallAsync<ChatChanges>(HttpMethod.Get, $"v1/chat/changes?since={had ?? state.Seq}", quiet: true, ct: ct);
-        if (changes.Value is not { } missed) return Backoff();
-        if (missed.TooMany) _service.RaiseReread(this);
-        else Apply(missed.Messages);
+        if (!await CatchUpAsync(state.Seq, ct)) return Backoff();
         await LoadThreadsAsync(ct);
 
         var began = AppClock.UtcNow;
@@ -194,6 +191,31 @@ public sealed class EveChatSession
             default: return Backoff();
         }
     }
+
+    /// <summary>Takes in whatever happened to messages since the last time this was asked.</summary>
+    private async Task<bool> CatchUpAsync(long first, CancellationToken ct)
+    {
+        long since;
+        lock (_gate) since = _caughtUp ?? first;
+        var changes = await CallAsync<ChatChanges>(HttpMethod.Get, $"v1/chat/changes?since={since}", quiet: true, ct: ct);
+        if (changes.Value is not { } missed) return false;
+        if (missed.TooMany) _service.RaiseReread(this);
+        else Apply(missed.Messages);
+        lock (_gate) _caughtUp = Math.Max(_caughtUp ?? 0, missed.Seq);
+        return true;
+    }
+
+    /// <summary>The same, a moment from now: everybody connected was told to at once.</summary>
+    private void CatchUpSoon() => _ = Task.Run(async () =>
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(Random.Shared.NextDouble() * 3), _stop.Token);
+            await CatchUpAsync(0, _stop.Token);
+            await ReadStateAsync(_stop.Token);   // What was unread may be gone.
+        }
+        catch (Exception ex) when (ex is OperationCanceledException or ObjectDisposedException) { /* Closing. */ }
+    });
 
     /// <summary>Hears everything until the connection ends. Answers the code it was closed with, or 0.</summary>
     private async Task<int> ListenAsync(WebSocket socket, CancellationToken ct)
@@ -247,6 +269,7 @@ public sealed class EveChatSession
             case ChatEvent.Said when what.Messages is not null: Apply(what.Messages); break;
             case ChatEvent.Read when what.ChannelId is not null: ReadElsewhere(what.ChannelId, what.ThreadId, what.ReadId); break;
             case ChatEvent.Typing when what is { ChannelId: not null, Character: not null }: IsTyping(what.ChannelId, what.ThreadId, what.Character); break;
+            case ChatEvent.Changed: CatchUpSoon(); break;
             case ChatEvent.Presence:
                 lock (_gate) { if (what.Online) _online.Add(what.CharacterId); else _online.Remove(what.CharacterId); }
                 _service.RaiseChanged(this);

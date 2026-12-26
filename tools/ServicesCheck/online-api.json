@@ -1535,6 +1535,9 @@
      "404": {
       "$ref": "#/components/responses/Refused"
      },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     },
      "502": {
       "$ref": "#/components/responses/Refused"
      }
@@ -1766,6 +1769,9 @@
       "$ref": "#/components/responses/Refused"
      },
      "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
       "$ref": "#/components/responses/Refused"
      },
      "502": {
@@ -2002,6 +2008,9 @@
       "$ref": "#/components/responses/Refused"
      },
      "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
       "$ref": "#/components/responses/Refused"
      },
      "502": {
@@ -4375,7 +4384,8 @@
       ]
      },
      "changed": {
-      "type": "integer"
+      "type": "integer",
+      "description": "The seq of its last change. Of two copies, the one with the higher is how it is now"
      }
     },
     "additionalProperties": false

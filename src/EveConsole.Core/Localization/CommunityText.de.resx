@@ -254,7 +254,7 @@
     <value>Meine Beiträge löschen</value>
   </data>
   <data name="ConfirmDeleteAllMine" xml:space="preserve">
-    <value>Alle Kommentare, Artikel, Ausrüstungen und Layouts löschen, die {0} veröffentlicht hat? Das lässt sich nicht rückgängig machen.</value>
+    <value>Alle Kommentare, Artikel, Ausrüstungen, Layouts und Chatnachrichten löschen, die {0} veröffentlicht hat? Das lässt sich nicht rückgängig machen.</value>
   </data>
   <data name="DeletedAllMine" xml:space="preserve">
     <value>Gelöschte Beiträge: {0:N0}</value>

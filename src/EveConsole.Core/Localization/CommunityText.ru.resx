@@ -254,7 +254,7 @@
     <value>Удалить мои публикации</value>
   </data>
   <data name="ConfirmDeleteAllMine" xml:space="preserve">
-    <value>Удалить все комментарии, статьи, оснащения и макеты, опубликованные персонажем {0}? Это нельзя отменить.</value>
+    <value>Удалить все комментарии, статьи, оснащения, макеты и сообщения чата, опубликованные персонажем {0}? Это нельзя отменить.</value>
   </data>
   <data name="DeletedAllMine" xml:space="preserve">
     <value>Удалено публикаций: {0:N0}</value>

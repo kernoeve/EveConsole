@@ -127,4 +127,7 @@ public sealed record ChatEvent(
     public const string Read     = "read";
     public const string Typing   = "typing";
     public const string Presence = "presence";
+
+    /// <summary>Many messages have changed at once: ask which.</summary>
+    public const string Changed  = "changed";
 }
