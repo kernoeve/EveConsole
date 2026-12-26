@@ -347,7 +347,18 @@ public static class AppKnowledge
         also listed in the Fitting tool's Open Fit. Items, solar systems and NPC stations have a
         Community tab, with everybody's comments and what was shared about them; a system's also
         has its constellation's and region's. An article can be linked to up to 20 of these while
-        writing or editing it, or with Link an Article on such a tab. All of it needs the optional sign-in under Settings > Online Services.
+        writing or editing it, or with Link an Article on such a tab. All of it needs the optional
+        sign-in under Settings > Online Services, to eveconsole.com's server or to one a corporation
+        or an alliance runs for itself, added there under Other Servers by its address. Each has a
+        sign-in of its own, and what is posted to one is on that one only.
+
+        ### Articles
+        The articles that were put in folders, as a tree to browse: one for each server signed in
+        to. Write an Article, or Add a Web Page for one on another site, which is listed and never
+        copied. Show the Page shows such a page here (Windows and macOS); Open in Browser uses the
+        user's own. A server's admins make the folders and say who may add to each: everybody,
+        groups they name, or admins only, which carries a lock. They keep the groups and the list
+        of members too. An article in no folder is found in Community.
 
         ### Notifications
         The in-game notifications synced for your characters: structure alerts, wars, insurance,
@@ -541,6 +552,7 @@ public static class AppKnowledge
         ("npc_entities",        "NPC Entities",           "NPC Entities"),
         ("eve_mail",            "Eve Mail",               "Eve Mail"),
         ("community",           "Community",              "Community"),
+        ("articles",            "Articles",               "Articles"),
         ("notifications",       "Notifications",          "Notifications"),
         ("background",          "Background Processes",   "Background Processes"),
         ("data",                "ESI Explorer",           "ESI Explorer"),

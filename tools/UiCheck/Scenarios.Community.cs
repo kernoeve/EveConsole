@@ -141,11 +141,11 @@ static partial class Scenarios
     {
         var (window, view, vmObj) = await Ui.OpenTool("community");
         if (view is null || window is null || vmObj is not CommunityViewModel tool) return;
-        await Ui.Expect(() => tool.IsEditing && tool.EditSubjects.Any(s => s.Name == "Harness Talking Point"), "writing about the item did not start in the Community tool");
-        Check.That(!tool.CanPublish, "an article with nothing in it can be published");
-        tool.EditTitle = "My Harness Article";
-        tool.EditTags  = "one, two";
-        tool.EditBody  = "# Mine\n\nHello.";
+        await Ui.Expect(() => tool.Pane.IsEditing && tool.Pane.EditSubjects.Any(s => s.Name == "Harness Talking Point"), "writing about the item did not start in the Community tool");
+        Check.That(!tool.Pane.CanPublish, "an article with nothing in it can be published");
+        tool.Pane.EditTitle = "My Harness Article";
+        tool.Pane.EditTags  = "one, two";
+        tool.Pane.EditBody  = "# Mine\n\nHello.";
         await Ui.Settle();
 
         // Linked to a second thing, by what is typed; the second taken off, and put back.
@@ -153,29 +153,29 @@ static partial class Scenarios
         if (!Check.That(box is not null, "no box to add a link in")) return;
         await Ui.Type(box!, "No such thing");
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.AddLink), "Link");
-        await Ui.Expect(() => tool.EditStatus == string.Format(CommunityText.LinkNotFound, "No such thing"), $"a link to nothing said '{tool.EditStatus}'");
+        await Ui.Expect(() => tool.Pane.EditStatus == string.Format(CommunityText.LinkNotFound, "No such thing"), $"a link to nothing said '{tool.Pane.EditStatus}'");
         await Ui.Type(box!, "harness cruis");
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.AddLink), "Link");
-        await Ui.Expect(() => tool.EditSubjects.Count == 2 && tool.EditSubjects[1] is { Name: "Harness Cruiser", CanRemove: true } && tool.EditStatus == "" && string.IsNullOrEmpty(box!.Text), "the ship was not linked");
+        await Ui.Expect(() => tool.Pane.EditSubjects.Count == 2 && tool.Pane.EditSubjects[1] is { Name: "Harness Cruiser", CanRemove: true } && tool.Pane.EditStatus == "" && string.IsNullOrEmpty(box!.Text), "the ship was not linked");
         await Ui.Click(Ui.All<Button>(view).LastOrDefault(b => b.IsEffectivelyVisible && b.Content as string == "×" && b.DataContext is EditSubjectVm), "taking a link off");
-        await Ui.Expect(() => tool.EditSubjects.Count == 1 && tool.EditSubjects[0].Name == "Harness Talking Point", "the link was not taken off");
+        await Ui.Expect(() => tool.Pane.EditSubjects.Count == 1 && tool.Pane.EditSubjects[0].Name == "Harness Talking Point", "the link was not taken off");
         await Ui.Type(box!, "Reg-Alp");
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.AddLink), "Link");
-        await Ui.Expect(() => tool.EditSubjects.Count == 2 && tool.EditSubjects[1].Subject.Kind == OnlineSubject.Region, "the region was not linked");
+        await Ui.Expect(() => tool.Pane.EditSubjects.Count == 2 && tool.Pane.EditSubjects[1].Subject.Kind == OnlineSubject.Region, "the region was not linked");
         Ui.Shot(window, "scenario-community-write");
-        tool.IsPreview = true;
+        tool.Pane.IsPreview = true;
         await Ui.Settle();
         Ui.Shot(window, "scenario-community-preview");
         Check.Equal(1, fake.Documents.Count, "documents shared before Publish was pressed");
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.Publish), "Publish");
-        await Ui.Expect(() => tool.IsReading && tool.IsMine && tool.Documents.Count == 2, $"the article was not published ('{tool.EditStatus}')");
+        await Ui.Expect(() => tool.Pane.IsReading && tool.Pane.IsMine && tool.Documents.Count == 2, $"the article was not published ('{tool.Pane.EditStatus}')");
         Check.That(fake.Documents[^1] is { Title: "My Harness Article", Tags: ["one", "two"], Subjects: [{ Id: CommunityItem }, { Kind: OnlineSubject.Region, Id: FakeWorld.Region }] }, "the article went out without its tags or its subject");
 
         // Somebody else's: text, a link, and no picture from anywhere.
         var list = Ui.Find<ListBox>(view, l => ReferenceEquals(l.ItemsSource, tool.Documents));
         if (!Check.That(list is not null, "no list of documents")) return;
         await Ui.Select(list!, tool.Documents.First(d => d.Document.Id == guide.Id));
-        await Ui.Expect(() => tool.Title == "Harness Guide" && tool.Subjects.Count == 1 && tool.IsNotMine, "the guide did not open");
+        await Ui.Expect(() => tool.Pane.Title == "Harness Guide" && tool.Pane.Subjects.Count == 1 && tool.Pane.IsNotMine, "the guide did not open");
         await Ui.Expect(() => Ui.VisibleText(view).Contains("Heading"), "the guide's text is not on screen");
         Ui.Shot(window, "scenario-community-read");
         var article = Ui.Find<MarkdownView>(view, m => m.IsEffectivelyVisible);
@@ -184,24 +184,24 @@ static partial class Scenarios
 
         // Changed from an older version than the service has: refused, and what was written is kept.
         await Ui.Select(list!, tool.Documents.First(d => d.Document.Mine));
-        await Ui.Expect(() => tool.IsMine && tool.Title == "My Harness Article", "my article did not open");
+        await Ui.Expect(() => tool.Pane.IsMine && tool.Pane.Title == "My Harness Article", "my article did not open");
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.Edit), "Edit");
-        await Ui.Expect(() => tool.IsEditing && tool.EditBody.StartsWith("# Mine", StringComparison.Ordinal), "my article did not open for changing");
-        tool.EditBody = "# Mine\n\nHello again.";
+        await Ui.Expect(() => tool.Pane.IsEditing && tool.Pane.EditBody.StartsWith("# Mine", StringComparison.Ordinal), "my article did not open for changing");
+        tool.Pane.EditBody = "# Mine\n\nHello again.";
         fake.Refuse = (409, "changed");
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.SaveChanges), "Save");
-        await Ui.Expect(() => tool.EditStatus == CommunityText.ErrChanged && tool.IsEditing && tool.EditBody.EndsWith("again.", StringComparison.Ordinal), "a refused change was lost, or not explained");
+        await Ui.Expect(() => tool.Pane.EditStatus == CommunityText.ErrChanged && tool.Pane.IsEditing && tool.Pane.EditBody.EndsWith("again.", StringComparison.Ordinal), "a refused change was lost, or not explained");
         fake.Refuse = null;
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.SaveChanges), "Save again");
-        await Ui.Expect(() => !tool.IsEditing && tool.Article.EndsWith("again.", StringComparison.Ordinal), "the change was not saved");
+        await Ui.Expect(() => !tool.Pane.IsEditing && tool.Pane.Article.EndsWith("again.", StringComparison.Ordinal), "the change was not saved");
 
         // Leaving something written asks first.
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.WriteArticle), "Write an Article");
-        await Ui.Expect(() => tool.IsEditing, "a new article did not start");
-        tool.EditBody = "Not kept";
-        await Ui.Click(Ui.All<Button>(view).FirstOrDefault(b => ReferenceEquals(b.Command, tool.CancelCommand)), "Cancel");
+        await Ui.Expect(() => tool.Pane.IsEditing, "a new article did not start");
+        tool.Pane.EditBody = "Not kept";
+        await Ui.Click(Ui.All<Button>(view).FirstOrDefault(b => ReferenceEquals(b.Command, tool.Pane.CancelCommand)), "Cancel");
         await Answer<ConfirmDialog>(d => Ui.Named<Button>(d, "YesButton"), "discarding an article");
-        await Ui.Expect(() => !tool.IsEditing, "a discarded article is still open");
+        await Ui.Expect(() => !tool.Pane.IsEditing, "a discarded article is still open");
 
         // Filters.
         tool.Kind = CommunityViewModel.Kinds.First(k => k.Value == OnlineDocumentType.Fit);
@@ -295,10 +295,10 @@ static partial class Scenarios
 
         var (window, community, toolObj) = await Ui.OpenTool("community");
         if (community is null || window is null || toolObj is not CommunityViewModel tool) return;
-        await Ui.Expect(() => tool.IsEditing && tool.IsSharingFit && tool.EditTitle == "Shared Harness Fit", "the fit did not arrive in the Community tool");
+        await Ui.Expect(() => tool.Pane.IsEditing && tool.Pane.IsSharingFit && tool.Pane.EditTitle == "Shared Harness Fit", "the fit did not arrive in the Community tool");
         Ui.Shot(window, "scenario-community-share-fit");
         await Ui.Click(Ui.ButtonWithText(community, CommunityText.Publish), "Publish");
-        await Ui.Expect(() => tool.IsReading && tool.HasFitText, $"the fit was not published ('{tool.EditStatus}')");
+        await Ui.Expect(() => tool.Pane.IsReading && tool.Pane.HasFitText, $"the fit was not published ('{tool.Pane.EditStatus}')");
         Check.That(fake.Documents[^1] is { Type: OnlineDocumentType.Fit, Subjects: [{ Id: CommunityShip }] } d && d.Body.StartsWith("[Harness Cruiser, Shared Harness Fit]", StringComparison.Ordinal),
                    "the fit went out without its hull");
         Ui.Shot(window, "scenario-community-fit");
@@ -314,10 +314,10 @@ static partial class Scenarios
         EntityNavigator.Instance.Share(new NewDocument(OnlineDocumentType.Layout, "Harness Shared Layout", shared, [], []));
         var (window, view, toolObj) = await Ui.OpenTool("community");
         if (view is null || window is null || toolObj is not CommunityViewModel tool) return;
-        await Ui.Expect(() => tool.IsEditing && !tool.IsEditingArticle && !tool.IsSharingFit, "the layout did not arrive in the Community tool");
+        await Ui.Expect(() => tool.Pane.IsEditing && !tool.Pane.IsEditingArticle && !tool.Pane.IsSharingFit, "the layout did not arrive in the Community tool");
         Ui.Shot(window, "scenario-community-share-layout");
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.Publish), "Publish");
-        await Ui.Expect(() => tool.IsReading && tool.IsLayout && fake.Documents[^1].Type == OnlineDocumentType.Layout, $"the layout was not published ('{tool.EditStatus}')");
+        await Ui.Expect(() => tool.Pane.IsReading && tool.Pane.IsLayout && fake.Documents[^1].Type == OnlineDocumentType.Layout, $"the layout was not published ('{tool.Pane.EditStatus}')");
         Ui.Shot(window, "scenario-community-layout");
 
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.AddLayout), "Add to My Layouts");

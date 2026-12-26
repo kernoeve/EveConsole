@@ -16,7 +16,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- How the online services describe themselves: made by "npm run contract" in eveconsole-web/services. -->
+    <!-- How the online services describe themselves: made by "npm run contract" in eveconsole-services. -->
     <None Update="online-api.json" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

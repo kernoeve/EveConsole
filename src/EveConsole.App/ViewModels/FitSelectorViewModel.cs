@@ -298,8 +298,8 @@ public class FitSelectorViewModel : ReactiveObject
     }
 
     /// <summary>A shared fit as the picker lists it, its items not yet read. None for one that names no ship.</summary>
-    private static FitEntry? Entry(ListedDocument d) => SharedFits.ShipOf(d) is > 0 and var ship
-        ? new FitEntry(new EsiFittingData(0, d.Title, "", ship, []), FitSource.Shared, d.Author.Name, SharedId: d.Id)
+    private static FitEntry? Entry(SharedFit f) => f.Ship is > 0 and var ship
+        ? new FitEntry(new EsiFittingData(0, f.Document.Title, "", ship, []), FitSource.Shared, f.Document.Author.Name, SharedId: f.Reference)
         : null;
 
     /// <summary>Narrows the tree to what was typed, then adds the shared fits of it that were not listed.</summary>
@@ -309,7 +309,7 @@ public class FitSelectorViewModel : ReactiveObject
         if (!_sharedMore || !Searching || _selectedOwner is { Source: not FitSource.Shared }) return;
 
         var known = _allFits!.Select(f => f.SharedId).OfType<string>().ToHashSet();
-        var more  = (await _shared!.FindAsync(text)).Where(d => !known.Contains(d.Id)).Select(Entry).OfType<FitEntry>().ToList();
+        var more  = (await _shared!.FindAsync(text)).Where(f => !known.Contains(f.Reference)).Select(Entry).OfType<FitEntry>().ToList();
         if (more.Count == 0) return;
         _allFits!.AddRange(more);
         foreach (var (id, name) in await _gameData.TypeNamesAsync(more.Select(f => f.Data.ShipTypeId))) _hullNames[id] = name;

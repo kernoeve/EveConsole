@@ -1,7 +1,5 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Input;
-using Avalonia.Interactivity;
 using EveConsole.ViewModels;
 
 namespace EveConsole.Views;
@@ -41,28 +39,6 @@ public partial class CommunityView : UserControl
         _vm?.Closed();
         _vm = now;
         if (now is null) return;
-        (now.Confirm, now.AskReport) = CommunityDialogs.For(this);
         now.Opened();
-    }
-
-    private void OnAddLinkClick(object? sender, RoutedEventArgs e) => _ = AddLinkAsync();
-
-    /// <summary>Enter in the box adds, like the button.</summary>
-    private void OnLinkKeyDown(object? sender, KeyEventArgs e)
-    {
-        if (e.Key != Key.Enter) return;
-        e.Handled = true;
-        _ = AddLinkAsync();
-    }
-
-    /// <summary>Adds, then empties the box itself when that worked: its text binding has nothing new
-    /// to push when the view model's text was already empty.</summary>
-    private async Task AddLinkAsync()
-    {
-        if (_vm is not { } vm) return;
-        await vm.AddLinkAsync();
-        if (vm.LinkText.Length > 0) return;
-        LinkBox.SelectedItem = null;
-        LinkBox.Text = "";
     }
 }

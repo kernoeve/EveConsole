@@ -404,4 +404,364 @@
     <value>You have no other article to link here.</value>
     <comment>Instead of that dialog, when there is nothing to pick.</comment>
   </data>
+  <data name="TabArticles" xml:space="preserve">
+    <value>Articles</value>
+    <comment>The Articles tool: articles in folders, to browse.</comment>
+  </data>
+  <data name="KindLink" xml:space="preserve">
+    <value>Web page</value>
+    <comment>What a shared document is: a page on another site, listed here.</comment>
+  </data>
+  <data name="FilterLinks" xml:space="preserve">
+    <value>Web pages</value>
+    <comment>Community tool: shows only pages on other sites.</comment>
+  </data>
+  <data name="LastChangedBy" xml:space="preserve">
+    <value>last changed by {0}</value>
+    <comment>After an article's author and date: {0} is another character who changed it since.</comment>
+  </data>
+  <data name="AddWebPage" xml:space="preserve">
+    <value>Add a Web Page</value>
+    <comment>Button: lists a page of another site among the articles.</comment>
+  </data>
+  <data name="TipAddWebPage" xml:space="preserve">
+    <value>Lists an article on another site here. The page stays where it is; only its address is kept.</value>
+    <comment>Tooltip on Add a Web Page.</comment>
+  </data>
+  <data name="HeadingLink" xml:space="preserve">
+    <value>A web page</value>
+    <comment>Heading while listing a page of another site, or changing one.</comment>
+  </data>
+  <data name="LinkNote" xml:space="preserve">
+    <value>The page itself is not copied: its own site shows it to whoever opens it.</value>
+    <comment>After who can read it, while listing a page of another site.</comment>
+  </data>
+  <data name="UrlHint" xml:space="preserve">
+    <value>The page's address, starting with https://</value>
+    <comment>In the empty box for a web page's address.</comment>
+  </data>
+  <data name="LinkBodyHint" xml:space="preserve">
+    <value>What it is about, in a few words. This can be left empty.</value>
+    <comment>In the empty box for describing a web page.</comment>
+  </data>
+  <data name="OpenInBrowser" xml:space="preserve">
+    <value>Open in Browser</value>
+    <comment>Button on a listed web page: opens it in the user's own web browser.</comment>
+  </data>
+  <data name="TipServer" xml:space="preserve">
+    <value>Which server</value>
+    <comment>Tooltip on the list of servers: eveconsole.com's or one the user added.</comment>
+  </data>
+  <data name="ServerReadersNote" xml:space="preserve">
+    <value>Everybody signed in to {0} can read this, with your character's name on it.</value>
+    <comment>Beside where a comment or document is written. {0} is the name and address of a server somebody else runs.</comment>
+  </data>
+  <data name="Browsable" xml:space="preserve">
+    <value>Show in the Articles tool</value>
+    <comment>Check box while writing an article: puts it in a folder where it is browsed.</comment>
+  </data>
+  <data name="TipBrowsable" xml:space="preserve">
+    <value>Puts it in a folder, where others find it by browsing. Without this it is found by searching, and on what it is linked to.</value>
+    <comment>Tooltip on Show in the Articles tool.</comment>
+  </data>
+  <data name="Folder" xml:space="preserve">
+    <value>Folder</value>
+    <comment>Label of the list of folders.</comment>
+  </data>
+  <data name="NoFolder" xml:space="preserve">
+    <value>Not in a folder</value>
+    <comment>In the list of folders: takes it out of them all.</comment>
+  </data>
+  <data name="NoFolderForYou" xml:space="preserve">
+    <value>There is no folder on this server that you may add to.</value>
+    <comment>While writing an article, when no folder is open to the user.</comment>
+  </data>
+  <data name="MoveToFolder" xml:space="preserve">
+    <value>Move to Folder</value>
+    <comment>Button for a server's admins, on somebody else's article, and the title of what it opens.</comment>
+  </data>
+  <data name="Move" xml:space="preserve">
+    <value>Move</value>
+    <comment>Button: puts the article in the folder chosen.</comment>
+  </data>
+  <data name="SearchArticlesHint" xml:space="preserve">
+    <value>Search titles and tags</value>
+    <comment>In the empty search box of the Articles tool.</comment>
+  </data>
+  <data name="NoArticles" xml:space="preserve">
+    <value>There are no articles in folders yet.</value>
+    <comment>Articles tool, when no server has any.</comment>
+  </data>
+  <data name="ArticlesSignedOut" xml:space="preserve">
+    <value>Articles that other EVE Console users have written are part of the optional online services. Sign in with one EVE character to read them, or add your corporation's or alliance's own server.</value>
+    <comment>Shown in place of the articles when not signed in to any server.</comment>
+  </data>
+  <data name="FolderForEveryone" xml:space="preserve">
+    <value>Everybody can add articles here.</value>
+    <comment>Tooltip on a folder.</comment>
+  </data>
+  <data name="FolderForAdmins" xml:space="preserve">
+    <value>Only the server's admins can add articles here.</value>
+    <comment>Tooltip on a folder.</comment>
+  </data>
+  <data name="FolderForGroups" xml:space="preserve">
+    <value>Only these groups can add articles here: {0}</value>
+    <comment>Tooltip on a folder. {0} is a list of group names.</comment>
+  </data>
+  <data name="NewFolder" xml:space="preserve">
+    <value>New Folder</value>
+    <comment>Button for a server's admins, and the title of what it opens.</comment>
+  </data>
+  <data name="EditFolder" xml:space="preserve">
+    <value>Edit Folder</value>
+    <comment>Button for a server's admins, and the title of what it opens.</comment>
+  </data>
+  <data name="DeleteFolder" xml:space="preserve">
+    <value>Delete Folder</value>
+    <comment>Button for a server's admins. Only an empty one can be deleted.</comment>
+  </data>
+  <data name="ConfirmDeleteFolder" xml:space="preserve">
+    <value>Delete the folder {0}? Only an empty folder can be deleted.</value>
+    <comment>{0} is the folder's name.</comment>
+  </data>
+  <data name="FolderName" xml:space="preserve">
+    <value>Name</value>
+    <comment>Label: a folder's name.</comment>
+  </data>
+  <data name="FolderInside" xml:space="preserve">
+    <value>Inside</value>
+    <comment>Label: which folder this one is inside.</comment>
+  </data>
+  <data name="TopLevel" xml:space="preserve">
+    <value>The top level</value>
+    <comment>In the list of folders: not inside another.</comment>
+  </data>
+  <data name="WhoMayAdd" xml:space="preserve">
+    <value>Who can add articles here</value>
+    <comment>Label in a folder's settings.</comment>
+  </data>
+  <data name="AddAsAbove" xml:space="preserve">
+    <value>The same as the folder above (admins only at the top level)</value>
+    <comment>Who can add to a folder.</comment>
+  </data>
+  <data name="AddEveryone" xml:space="preserve">
+    <value>Everybody</value>
+    <comment>Who can add to a folder.</comment>
+  </data>
+  <data name="AddGroups" xml:space="preserve">
+    <value>These groups</value>
+    <comment>Who can add to a folder: a list of groups follows.</comment>
+  </data>
+  <data name="AddAdmins" xml:space="preserve">
+    <value>Admins only</value>
+    <comment>Who can add to a folder.</comment>
+  </data>
+  <data name="WhoMayEdit" xml:space="preserve">
+    <value>Who can change an article here</value>
+    <comment>Label in a folder's settings.</comment>
+  </data>
+  <data name="EditAsAbove" xml:space="preserve">
+    <value>The same as the folder above (its author at the top level)</value>
+    <comment>Who can change articles in a folder.</comment>
+  </data>
+  <data name="EditAuthor" xml:space="preserve">
+    <value>Only its author</value>
+    <comment>Who can change articles in a folder.</comment>
+  </data>
+  <data name="EditShared" xml:space="preserve">
+    <value>Whoever can add articles here</value>
+    <comment>Who can change articles in a folder.</comment>
+  </data>
+  <data name="FolderReadNote" xml:space="preserve">
+    <value>Everybody who can sign in to the server can read what is in its folders.</value>
+    <comment>In a folder's settings.</comment>
+  </data>
+  <data name="SaveFolder" xml:space="preserve">
+    <value>Save</value>
+    <comment>Button in a folder's settings.</comment>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Groups</value>
+    <comment>Button for a server's admins, and the title of what it opens: lists of who may do what.</comment>
+  </data>
+  <data name="TipGroups" xml:space="preserve">
+    <value>Who can sign in, who the admins are, and groups that folders can be left to</value>
+    <comment>Tooltip on Groups.</comment>
+  </data>
+  <data name="GroupsOn" xml:space="preserve">
+    <value>Groups on {0}</value>
+    <comment>Heading. {0} is the server's name.</comment>
+  </data>
+  <data name="GroupMembers" xml:space="preserve">
+    <value>Members</value>
+    <comment>The group of everybody who may sign in to a server.</comment>
+  </data>
+  <data name="GroupAdmins" xml:space="preserve">
+    <value>Admins</value>
+    <comment>The group of those who run a server.</comment>
+  </data>
+  <data name="AboutMembers" xml:space="preserve">
+    <value>Who can sign in to this server. A corporation or an alliance means whoever is in it now.</value>
+    <comment>What the Members group means.</comment>
+  </data>
+  <data name="AboutMembersOpen" xml:space="preserve">
+    <value>This server is open to everybody, so nobody needs to be listed here to sign in.</value>
+    <comment>What the Members group means on a server anybody may sign in to.</comment>
+  </data>
+  <data name="AboutAdmins" xml:space="preserve">
+    <value>Who runs this server: they make the folders and groups, and can add to every folder. Characters only.</value>
+    <comment>What the Admins group means.</comment>
+  </data>
+  <data name="AboutGroup" xml:space="preserve">
+    <value>A group of your own, such as a corporation's leadership. Folders can be left to it.</value>
+    <comment>What a group made by an admin is for.</comment>
+  </data>
+  <data name="NewGroupHint" xml:space="preserve">
+    <value>New group</value>
+    <comment>In the empty box for a new group's name.</comment>
+  </data>
+  <data name="DeleteGroup" xml:space="preserve">
+    <value>Delete Group</value>
+    <comment>Button for a server's admins.</comment>
+  </data>
+  <data name="ConfirmDeleteGroup" xml:space="preserve">
+    <value>Delete the group {0}?</value>
+    <comment>{0} is the group's name.</comment>
+  </data>
+  <data name="MemberHint" xml:space="preserve">
+    <value>Exact name</value>
+    <comment>In the empty box for the name of a character, corporation or alliance to add.</comment>
+  </data>
+  <data name="MemberNotFound" xml:space="preserve">
+    <value>Nobody is called {0}.</value>
+    <comment>{0} is the name typed for a character, corporation or alliance.</comment>
+  </data>
+  <data name="KindCharacter" xml:space="preserve">
+    <value>Character</value>
+    <comment>What a member of a group is.</comment>
+  </data>
+  <data name="KindCorporation" xml:space="preserve">
+    <value>Corporation</value>
+    <comment>What a member of a group is.</comment>
+  </data>
+  <data name="KindAlliance" xml:space="preserve">
+    <value>Alliance</value>
+    <comment>What a member of a group is.</comment>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+    <comment>Button beside a server or a member of a group.</comment>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Done</value>
+    <comment>Button that closes a window whose changes are already saved.</comment>
+  </data>
+  <data name="ServersTitle" xml:space="preserve">
+    <value>Other Servers</value>
+    <comment>Heading in Settings, Online Services.</comment>
+  </data>
+  <data name="ServersNote" xml:space="preserve">
+    <value>A corporation or an alliance can run a server of its own for its comments, articles, fits and layouts. Add its address here and sign in to it with your character. Nothing on it passes through eveconsole.com.</value>
+    <comment>Under Other Servers in Settings.</comment>
+  </data>
+  <data name="ServerAddressHint" xml:space="preserve">
+    <value>guides.example.com</value>
+    <comment>An example of a server's address, in the empty box for one. The same in every language.</comment>
+  </data>
+  <data name="AddServer" xml:space="preserve">
+    <value>Add Server</value>
+    <comment>Button in Settings.</comment>
+  </data>
+  <data name="ServerForMembers" xml:space="preserve">
+    <value>Members only</value>
+    <comment>Who may sign in to a server.</comment>
+  </data>
+  <data name="ServerForEveryone" xml:space="preserve">
+    <value>Open to everybody</value>
+    <comment>Who may sign in to a server.</comment>
+  </data>
+  <data name="ConfirmRemoveServer" xml:space="preserve">
+    <value>Remove {0} and sign out of it? What you posted there stays on the server.</value>
+    <comment>{0} is a server's name and address.</comment>
+  </data>
+  <data name="ServerBadAddress" xml:space="preserve">
+    <value>That is not a server's address. It has to be a secure one, starting with https://.</value>
+    <comment>When adding a server.</comment>
+  </data>
+  <data name="ServerKnown" xml:space="preserve">
+    <value>That server is already here.</value>
+    <comment>When adding a server.</comment>
+  </data>
+  <data name="ServerNotOne" xml:space="preserve">
+    <value>There is no EVE Console server at that address.</value>
+    <comment>When adding a server.</comment>
+  </data>
+  <data name="ServerNoAnswer" xml:space="preserve">
+    <value>The server did not answer: {0}</value>
+    <comment>{0} is the system's error message.</comment>
+  </data>
+  <data name="ServerNewer" xml:space="preserve">
+    <value>That server needs a newer EVE Console.</value>
+    <comment>When adding a server.</comment>
+  </data>
+  <data name="ServerBorrowed" xml:space="preserve">
+    <value>That server signs in with another server's EVE application. It could use your sign-in there as you, so it was refused.</value>
+    <comment>When adding a server or signing in to it. Each server must have its own application registered with EVE.</comment>
+  </data>
+  <data name="ErrNotMember" xml:space="preserve">
+    <value>Your character is not a member of this server. Its admins say who is.</value>
+    <comment>A server's refusal.</comment>
+  </data>
+  <data name="ErrFolderClosed" xml:space="preserve">
+    <value>You may not add to that folder.</value>
+    <comment>A server's refusal.</comment>
+  </data>
+  <data name="ErrBadFolder" xml:space="preserve">
+    <value>That folder is not there any more.</value>
+    <comment>A server's refusal.</comment>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>That is not the address of a page on the web.</value>
+    <comment>A server's refusal of a web page's address.</comment>
+  </data>
+  <data name="ErrNotAdmin" xml:space="preserve">
+    <value>Only the server's admins can do that.</value>
+    <comment>A server's refusal.</comment>
+  </data>
+  <data name="ErrNotEmpty" xml:space="preserve">
+    <value>There is still something in that folder. Move or delete it first.</value>
+    <comment>A server's refusal to delete a folder.</comment>
+  </data>
+  <data name="ErrInUse" xml:space="preserve">
+    <value>A folder is left to that group. Change the folder first.</value>
+    <comment>A server's refusal to delete a group.</comment>
+  </data>
+  <data name="ErrTooMany" xml:space="preserve">
+    <value>The server has as many of those as it can hold.</value>
+    <comment>A server's refusal of another folder or group.</comment>
+  </data>
+  <data name="ShowPage" xml:space="preserve">
+    <value>Show the Page</value>
+    <comment>Button on a listed web page: shows it inside EVE Console.</comment>
+  </data>
+  <data name="TipShowPage" xml:space="preserve">
+    <value>Shows it here. The site sees your visit, as it would in a web browser. After this, pages on {0} are shown as soon as you choose them.</value>
+    <comment>Tooltip on Show the Page. {0} is a site, such as wiki.example.com.</comment>
+  </data>
+  <data name="PageBack" xml:space="preserve">
+    <value>Back</value>
+    <comment>Tooltip: to the page before, in a web page shown in the app.</comment>
+  </data>
+  <data name="PageForward" xml:space="preserve">
+    <value>Forward</value>
+    <comment>Tooltip: to the page after, in a web page shown in the app.</comment>
+  </data>
+  <data name="PageReload" xml:space="preserve">
+    <value>Reload</value>
+    <comment>Tooltip: reads a web page shown in the app again.</comment>
+  </data>
+  <data name="PageTrouble" xml:space="preserve">
+    <value>The page stopped. Reload it, or use Open in Browser.</value>
+    <comment>In place of a web page whose browser engine ended.</comment>
+  </data>
 </root>

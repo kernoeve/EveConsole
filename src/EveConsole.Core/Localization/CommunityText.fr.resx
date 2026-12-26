@@ -304,4 +304,274 @@
   <data name="NoArticlesToLink" xml:space="preserve">
     <value>Vous n'avez pas d'autre article à lier ici.</value>
   </data>
+  <data name="TabArticles" xml:space="preserve">
+    <value>Articles</value>
+  </data>
+  <data name="KindLink" xml:space="preserve">
+    <value>Page web</value>
+  </data>
+  <data name="FilterLinks" xml:space="preserve">
+    <value>Pages web</value>
+  </data>
+  <data name="LastChangedBy" xml:space="preserve">
+    <value>dernière modification par {0}</value>
+  </data>
+  <data name="AddWebPage" xml:space="preserve">
+    <value>Ajouter une page web</value>
+  </data>
+  <data name="TipAddWebPage" xml:space="preserve">
+    <value>Répertorie ici un article d'un autre site. La page reste où elle est ; seule son adresse est conservée.</value>
+  </data>
+  <data name="HeadingLink" xml:space="preserve">
+    <value>Une page web</value>
+  </data>
+  <data name="LinkNote" xml:space="preserve">
+    <value>La page n'est pas copiée : son propre site l'affiche à qui l'ouvre.</value>
+  </data>
+  <data name="UrlHint" xml:space="preserve">
+    <value>L'adresse de la page, commençant par https://</value>
+  </data>
+  <data name="LinkBodyHint" xml:space="preserve">
+    <value>De quoi il s'agit, en quelques mots. Peut rester vide.</value>
+  </data>
+  <data name="OpenInBrowser" xml:space="preserve">
+    <value>Ouvrir dans le navigateur</value>
+  </data>
+  <data name="TipServer" xml:space="preserve">
+    <value>Quel serveur</value>
+  </data>
+  <data name="ServerReadersNote" xml:space="preserve">
+    <value>Toute personne connectée à {0} peut lire ceci, avec le nom de votre personnage.</value>
+  </data>
+  <data name="Browsable" xml:space="preserve">
+    <value>Afficher dans l'outil Articles</value>
+  </data>
+  <data name="TipBrowsable" xml:space="preserve">
+    <value>Le place dans un dossier, où les autres le trouvent en parcourant. Sinon, on le trouve par la recherche et sur ce à quoi il est lié.</value>
+  </data>
+  <data name="Folder" xml:space="preserve">
+    <value>Dossier</value>
+  </data>
+  <data name="NoFolder" xml:space="preserve">
+    <value>Dans aucun dossier</value>
+  </data>
+  <data name="NoFolderForYou" xml:space="preserve">
+    <value>Il n'y a sur ce serveur aucun dossier où vous pouvez ajouter.</value>
+  </data>
+  <data name="MoveToFolder" xml:space="preserve">
+    <value>Déplacer vers un dossier</value>
+  </data>
+  <data name="Move" xml:space="preserve">
+    <value>Déplacer</value>
+  </data>
+  <data name="SearchArticlesHint" xml:space="preserve">
+    <value>Rechercher dans les titres et les étiquettes</value>
+  </data>
+  <data name="NoArticles" xml:space="preserve">
+    <value>Il n'y a pas encore d'articles dans des dossiers.</value>
+  </data>
+  <data name="ArticlesSignedOut" xml:space="preserve">
+    <value>Les articles écrits par d'autres utilisateurs d'EVE Console font partie des services en ligne facultatifs. Connectez-vous avec un personnage EVE pour les lire, ou ajoutez le serveur de votre corporation ou alliance.</value>
+  </data>
+  <data name="FolderForEveryone" xml:space="preserve">
+    <value>Tout le monde peut ajouter des articles ici.</value>
+  </data>
+  <data name="FolderForAdmins" xml:space="preserve">
+    <value>Seuls les administrateurs du serveur peuvent ajouter des articles ici.</value>
+  </data>
+  <data name="FolderForGroups" xml:space="preserve">
+    <value>Seuls ces groupes peuvent ajouter des articles ici : {0}</value>
+  </data>
+  <data name="NewFolder" xml:space="preserve">
+    <value>Nouveau dossier</value>
+  </data>
+  <data name="EditFolder" xml:space="preserve">
+    <value>Modifier le dossier</value>
+  </data>
+  <data name="DeleteFolder" xml:space="preserve">
+    <value>Supprimer le dossier</value>
+  </data>
+  <data name="ConfirmDeleteFolder" xml:space="preserve">
+    <value>Supprimer le dossier {0} ? Seul un dossier vide peut être supprimé.</value>
+  </data>
+  <data name="FolderName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="FolderInside" xml:space="preserve">
+    <value>Dans</value>
+  </data>
+  <data name="TopLevel" xml:space="preserve">
+    <value>Le niveau supérieur</value>
+  </data>
+  <data name="WhoMayAdd" xml:space="preserve">
+    <value>Qui peut ajouter des articles ici</value>
+  </data>
+  <data name="AddAsAbove" xml:space="preserve">
+    <value>Comme le dossier parent (administrateurs seulement au niveau supérieur)</value>
+  </data>
+  <data name="AddEveryone" xml:space="preserve">
+    <value>Tout le monde</value>
+  </data>
+  <data name="AddGroups" xml:space="preserve">
+    <value>Ces groupes</value>
+  </data>
+  <data name="AddAdmins" xml:space="preserve">
+    <value>Administrateurs seulement</value>
+  </data>
+  <data name="WhoMayEdit" xml:space="preserve">
+    <value>Qui peut modifier un article ici</value>
+  </data>
+  <data name="EditAsAbove" xml:space="preserve">
+    <value>Comme le dossier parent (son auteur au niveau supérieur)</value>
+  </data>
+  <data name="EditAuthor" xml:space="preserve">
+    <value>Seulement son auteur</value>
+  </data>
+  <data name="EditShared" xml:space="preserve">
+    <value>Quiconque peut ajouter des articles ici</value>
+  </data>
+  <data name="FolderReadNote" xml:space="preserve">
+    <value>Quiconque peut se connecter au serveur peut lire le contenu de ses dossiers.</value>
+  </data>
+  <data name="SaveFolder" xml:space="preserve">
+    <value>Enregistrer</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Groupes</value>
+  </data>
+  <data name="TipGroups" xml:space="preserve">
+    <value>Qui peut se connecter, qui sont les administrateurs, et les groupes à qui confier des dossiers</value>
+  </data>
+  <data name="GroupsOn" xml:space="preserve">
+    <value>Groupes sur {0}</value>
+  </data>
+  <data name="GroupMembers" xml:space="preserve">
+    <value>Membres</value>
+  </data>
+  <data name="GroupAdmins" xml:space="preserve">
+    <value>Administrateurs</value>
+  </data>
+  <data name="AboutMembers" xml:space="preserve">
+    <value>Qui peut se connecter à ce serveur. Une corporation ou une alliance désigne ceux qui en font partie actuellement.</value>
+  </data>
+  <data name="AboutMembersOpen" xml:space="preserve">
+    <value>Ce serveur est ouvert à tous : personne n'a besoin de figurer ici pour se connecter.</value>
+  </data>
+  <data name="AboutAdmins" xml:space="preserve">
+    <value>Qui gère ce serveur : ils créent les dossiers et les groupes, et peuvent ajouter à tous les dossiers. Personnages uniquement.</value>
+  </data>
+  <data name="AboutGroup" xml:space="preserve">
+    <value>Un groupe à vous, comme la direction d'une corporation. Des dossiers peuvent lui être confiés.</value>
+  </data>
+  <data name="NewGroupHint" xml:space="preserve">
+    <value>Nouveau groupe</value>
+  </data>
+  <data name="DeleteGroup" xml:space="preserve">
+    <value>Supprimer le groupe</value>
+  </data>
+  <data name="ConfirmDeleteGroup" xml:space="preserve">
+    <value>Supprimer le groupe {0} ?</value>
+  </data>
+  <data name="MemberHint" xml:space="preserve">
+    <value>Nom exact</value>
+  </data>
+  <data name="MemberNotFound" xml:space="preserve">
+    <value>{0} est introuvable.</value>
+  </data>
+  <data name="KindCharacter" xml:space="preserve">
+    <value>Personnage</value>
+  </data>
+  <data name="KindCorporation" xml:space="preserve">
+    <value>Corporation</value>
+  </data>
+  <data name="KindAlliance" xml:space="preserve">
+    <value>Alliance</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Retirer</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Terminé</value>
+  </data>
+  <data name="ServersTitle" xml:space="preserve">
+    <value>Autres serveurs</value>
+  </data>
+  <data name="ServersNote" xml:space="preserve">
+    <value>Une corporation ou une alliance peut avoir son propre serveur pour ses commentaires, articles, fits et dispositions. Ajoutez ici son adresse et connectez-vous avec votre personnage. Rien de ce qui s'y trouve ne passe par eveconsole.com.</value>
+  </data>
+  <data name="ServerAddressHint" xml:space="preserve">
+    <value>guides.example.com</value>
+  </data>
+  <data name="AddServer" xml:space="preserve">
+    <value>Ajouter un serveur</value>
+  </data>
+  <data name="ServerForMembers" xml:space="preserve">
+    <value>Membres uniquement</value>
+  </data>
+  <data name="ServerForEveryone" xml:space="preserve">
+    <value>Ouvert à tous</value>
+  </data>
+  <data name="ConfirmRemoveServer" xml:space="preserve">
+    <value>Retirer {0} et s'en déconnecter ? Ce que vous y avez publié reste sur le serveur.</value>
+  </data>
+  <data name="ServerBadAddress" xml:space="preserve">
+    <value>Ce n'est pas l'adresse d'un serveur. Elle doit être sécurisée et commencer par https://.</value>
+  </data>
+  <data name="ServerKnown" xml:space="preserve">
+    <value>Ce serveur est déjà ici.</value>
+  </data>
+  <data name="ServerNotOne" xml:space="preserve">
+    <value>Il n'y a pas de serveur EVE Console à cette adresse.</value>
+  </data>
+  <data name="ServerNoAnswer" xml:space="preserve">
+    <value>Le serveur n'a pas répondu : {0}</value>
+  </data>
+  <data name="ServerNewer" xml:space="preserve">
+    <value>Ce serveur nécessite une version plus récente d'EVE Console.</value>
+  </data>
+  <data name="ServerBorrowed" xml:space="preserve">
+    <value>Ce serveur utilise l'application EVE d'un autre serveur pour la connexion. Il pourrait s'y servir de votre connexion à votre place ; il a donc été refusé.</value>
+  </data>
+  <data name="ErrNotMember" xml:space="preserve">
+    <value>Votre personnage n'est pas membre de ce serveur. Ses administrateurs en décident.</value>
+  </data>
+  <data name="ErrFolderClosed" xml:space="preserve">
+    <value>Vous ne pouvez pas ajouter à ce dossier.</value>
+  </data>
+  <data name="ErrBadFolder" xml:space="preserve">
+    <value>Ce dossier n'existe plus.</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>Ce n'est pas l'adresse d'une page web.</value>
+  </data>
+  <data name="ErrNotAdmin" xml:space="preserve">
+    <value>Seuls les administrateurs du serveur peuvent le faire.</value>
+  </data>
+  <data name="ErrNotEmpty" xml:space="preserve">
+    <value>Il reste quelque chose dans ce dossier. Déplacez-le ou supprimez-le d'abord.</value>
+  </data>
+  <data name="ErrInUse" xml:space="preserve">
+    <value>Un dossier est confié à ce groupe. Modifiez d'abord le dossier.</value>
+  </data>
+  <data name="ErrTooMany" xml:space="preserve">
+    <value>Le serveur en a déjà autant qu'il peut en contenir.</value>
+  </data>
+  <data name="ShowPage" xml:space="preserve">
+    <value>Afficher la page</value>
+  </data>
+  <data name="TipShowPage" xml:space="preserve">
+    <value>L'affiche ici. Le site voit votre visite, comme dans un navigateur web. Ensuite, les pages de {0} s'affichent dès que vous les choisissez.</value>
+  </data>
+  <data name="PageBack" xml:space="preserve">
+    <value>Précédent</value>
+  </data>
+  <data name="PageForward" xml:space="preserve">
+    <value>Suivant</value>
+  </data>
+  <data name="PageReload" xml:space="preserve">
+    <value>Recharger</value>
+  </data>
+  <data name="PageTrouble" xml:space="preserve">
+    <value>La page s'est arrêtée. Rechargez-la ou utilisez Ouvrir dans le navigateur.</value>
+  </data>
 </root>

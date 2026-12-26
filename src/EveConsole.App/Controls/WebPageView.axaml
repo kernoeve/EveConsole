@@ -1,0 +1,40 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             x:Class="EveConsole.Controls.WebPageView">
+
+  <UserControl.Styles>
+    <Style Selector="Button.nav">
+      <Setter Property="Width" Value="28" />
+      <Setter Property="Height" Value="26" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="HorizontalContentAlignment" Value="Center" />
+      <Setter Property="VerticalContentAlignment" Value="Center" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*">
+    <!-- ⚠️ The address of what is on screen is always shown: a page can dress itself up as anything. -->
+    <Grid ColumnDefinitions="Auto,Auto,Auto,*" Margin="24 0 24 8">
+      <Button x:Name="BackButton" Classes="nav" Click="OnBack" ToolTip.Tip="{x:Static loc:CommunityText.PageBack}" AutomationProperties.Name="{x:Static loc:CommunityText.PageBack}">
+        <PathIcon Data="M6,0 L0,5 L6,10 Z" Width="6" Height="10" />
+      </Button>
+      <Button x:Name="ForwardButton" Grid.Column="1" Classes="nav" Margin="6 0" Click="OnForward" ToolTip.Tip="{x:Static loc:CommunityText.PageForward}" AutomationProperties.Name="{x:Static loc:CommunityText.PageForward}">
+        <PathIcon Data="M0,0 L6,5 L0,10 Z" Width="6" Height="10" />
+      </Button>
+      <Button Grid.Column="2" Classes="nav" Click="OnReload" ToolTip.Tip="{x:Static loc:CommunityText.PageReload}" AutomationProperties.Name="{x:Static loc:CommunityText.PageReload}">
+        <PathIcon Data="M12,4 A8,8 0 1 0 19.5,14.5 L17.6,13.8 A6,6 0 1 1 12,6 V9 L17,5 L12,1 Z" Width="13" Height="13" />
+      </Button>
+      <TextBlock x:Name="AddressText" Grid.Column="3" Margin="12 0 0 0" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                 Foreground="{DynamicResource TextMutedBrush}" />
+    </Grid>
+    <Border Grid.Row="1" BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 1 0 0">
+      <Panel>
+        <TextBlock x:Name="TroubleText" IsVisible="False" Text="{x:Static loc:CommunityText.PageTrouble}" FontSize="12" TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center"
+                   HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+        <!-- The colour is for what the control itself says when its engine will not start. -->
+        <Panel x:Name="Host" TextElement.Foreground="{DynamicResource TextMutedBrush}" />
+      </Panel>
+    </Border>
+  </Grid>
+</UserControl>

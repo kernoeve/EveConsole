@@ -197,6 +197,7 @@ public partial class MainWindowViewModel
     public MercenaryDensViewModel MercenaryDensVm => Screen(() => Make<MercenaryDensViewModel>());
 
     public CommunityViewModel CommunityVm => Screen(() => Make<CommunityViewModel>());
+    public ArticlesViewModel ArticlesVm => Screen(() => Make<ArticlesViewModel>());
 
     public ClientLayoutsViewModel ClientLayoutsVm => Screen(() =>
     {

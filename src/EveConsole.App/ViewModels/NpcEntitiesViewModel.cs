@@ -12,10 +12,10 @@ public class NpcEntitiesViewModel : ReactiveObject
     public EntityTabViewModel Corps    { get; }
     public EntityTabViewModel Factions { get; }
 
-    public NpcEntitiesViewModel(EntityBrowserService service, KillmailBrowserService killmails, CommunityService community)
+    public NpcEntitiesViewModel(EntityBrowserService service, KillmailBrowserService killmails, OnlineServers servers)
     {
         Agents   = new EntityTabViewModel(service, killmails, EntityKind.Agent);
-        Stations = new EntityTabViewModel(service, killmails, EntityKind.Station, community: new CommunityPanelViewModel(community));
+        Stations = new EntityTabViewModel(service, killmails, EntityKind.Station, community: new CommunityPanelViewModel(servers));
         Corps    = new EntityTabViewModel(service, killmails, EntityKind.NpcCorp);
         Factions = new EntityTabViewModel(service, killmails, EntityKind.Faction);
 

@@ -1,0 +1,158 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:online="using:EveConsole.Services.Online"
+             xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
+             xmlns:controls="using:EveConsole.Controls"
+             x:Class="EveConsole.Views.DocumentPaneView"
+             x:DataType="vm:DocumentPaneViewModel">
+
+  <UserControl.Styles>
+    <StyleInclude Source="avares://EveConsole/Views/MarkdownStyles.axaml" />
+    <Style Selector="Button.bar">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="12 5" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource AccentBrush}" />
+      <Setter Property="Cursor" Value="Hand" />
+    </Style>
+    <Style Selector="TextBlock.note">
+      <Setter Property="FontSize" Value="11" />
+      <Setter Property="TextWrapping" Value="Wrap" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+    </Style>
+    <Style Selector="SelectableTextBlock.fixed">
+      <Setter Property="FontFamily" Value="Consolas, Menlo, DejaVu Sans Mono, Liberation Mono, monospace" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+      <TextBlock IsVisible="{Binding IsNothing}" Text="{Binding NothingText}" VerticalAlignment="Center" HorizontalAlignment="Center"
+               TextWrapping="Wrap" MaxWidth="420" TextAlignment="Center" FontSize="12" Foreground="{DynamicResource TextFaintBrush}" />
+
+    <!-- ── Reading one ───────────────────────────────────────────────── -->
+    <Grid IsVisible="{Binding IsReading}" RowDefinitions="Auto,*">
+      <StackPanel Margin="24 16 24 8" Spacing="6">
+        <SelectableTextBlock Text="{Binding Title}" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource TextBrightBrush}" />
+        <TextBlock Classes="note" Text="{Binding Byline}" />
+        <TextBlock Classes="note" Text="{Binding ServerLine}" IsVisible="{Binding HasServerLine}" />
+        <TextBlock Classes="note" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        <ItemsControl ItemsSource="{Binding Subjects}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:SubjectVm">
+              <Button Classes="link" Content="{Binding Name}" Command="{Binding OpenCommand}" Margin="0 0 14 0" />
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock Classes="note" Text="{Binding TagsLine}" IsVisible="{Binding HasTags}" />
+        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0 4 0 0">
+          <Button Classes="bar" Content="{x:Static loc:CommunityText.ShowPage}" Command="{Binding ShowPageCommand}" IsVisible="{Binding CanShowPage}" ToolTip.Tip="{Binding ShowPageTip}" />
+          <Button Classes="bar" Content="{x:Static loc:CommunityText.OpenInBrowser}" Command="{Binding BrowserCommand}" IsVisible="{Binding IsLink}" ToolTip.Tip="{Binding LinkAddress}" />
+          <Button Classes="bar" Content="{Binding TakeLabel}" Command="{Binding TakeCommand}" IsVisible="{Binding CanTake}" />
+          <Button Classes="bar" Content="{x:Static loc:CommunityText.Edit}" Command="{Binding EditCommand}" IsVisible="{Binding MayEdit}" />
+          <Button Classes="bar" Content="{x:Static loc:CommunityText.MoveToFolder}" Command="{Binding MoveCommand}" IsVisible="{Binding MayMove}" />
+          <Button Classes="bar" Content="{x:Static loc:CommunityText.Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding IsMine}" />
+          <Button Classes="bar" Content="{x:Static loc:CommunityText.Report}" Command="{Binding ReportCommand}" IsVisible="{Binding IsNotMine}" />
+        </StackPanel>
+      </StackPanel>
+      <controls:WebPageView Grid.Row="1" Address="{Binding PageAddress}" IsVisible="{Binding IsShowingPage}" />
+      <ScrollViewer Grid.Row="1" IsVisible="{Binding IsNotShowingPage}">
+        <Panel Margin="24 4 24 24">
+          <views:MarkdownView Source="{Binding Article}" MaxWidth="820" HorizontalAlignment="Left" />
+          <StackPanel IsVisible="{Binding IsLink}" Spacing="12" MaxWidth="820" HorizontalAlignment="Left">
+            <SelectableTextBlock Text="{Binding LinkWords}" IsVisible="{Binding HasLinkWords}" FontSize="13" LineHeight="20" TextWrapping="Wrap"
+                                 Foreground="{DynamicResource TextPrimaryBrush}" />
+            <SelectableTextBlock Text="{Binding LinkAddress}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+          </StackPanel>
+          <SelectableTextBlock Classes="fixed" Text="{Binding FitText}" IsVisible="{Binding HasFitText}" />
+          <TextBlock Text="{x:Static loc:CommunityText.LayoutTakeNote}" IsVisible="{Binding IsLayout}" FontSize="12" TextWrapping="Wrap" MaxWidth="600" HorizontalAlignment="Left"
+                     Foreground="{DynamicResource TextMutedBrush}" />
+        </Panel>
+      </ScrollViewer>
+    </Grid>
+
+    <!-- ── Writing one ───────────────────────────────────────────────── -->
+    <Grid IsVisible="{Binding IsEditing}" RowDefinitions="Auto,*,Auto" Margin="24 16">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding EditHeading}" FontSize="16" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+        <TextBlock Classes="note" Text="{Binding EditNote}" />
+        <ComboBox ItemsSource="{Binding EditServers}" SelectedItem="{Binding EditServer}" IsVisible="{Binding HasServerChoice}" MinWidth="380" FontSize="12"
+                  ToolTip.Tip="{x:Static loc:CommunityText.TipServer}" AutomationProperties.Name="{x:Static loc:CommunityText.TipServer}" />
+        <TextBox Text="{Binding EditUrl}" IsVisible="{Binding IsEditingLink}" PlaceholderText="{x:Static loc:CommunityText.UrlHint}" MaxLength="2000" FontSize="12" />
+        <TextBox Text="{Binding EditTitle}" PlaceholderText="{x:Static loc:CommunityText.TitleHint}" MaxLength="120" FontSize="13" />
+        <TextBox Text="{Binding EditTags}" PlaceholderText="{x:Static loc:CommunityText.TagsHint}" FontSize="12" />
+        <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding CanBrowse}">
+          <CheckBox Content="{x:Static loc:CommunityText.Browsable}" IsChecked="{Binding IsBrowsable}" IsEnabled="{Binding HasFolders}" FontSize="12"
+                    ToolTip.Tip="{x:Static loc:CommunityText.TipBrowsable}" />
+          <ComboBox ItemsSource="{Binding EditFolders}" SelectedItem="{Binding EditFolder}" IsVisible="{Binding IsPickingFolder}" MinWidth="260" FontSize="12"
+                    AutomationProperties.Name="{x:Static loc:CommunityText.Folder}" />
+          <TextBlock Classes="note" Text="{x:Static loc:CommunityText.NoFolderForYou}" IsVisible="{Binding HasNoFolders}" VerticalAlignment="Center" />
+        </StackPanel>
+        <ItemsControl ItemsSource="{Binding EditSubjects}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:EditSubjectVm">
+              <Border Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="3" Padding="8 3" Margin="0 0 6 6">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource AccentBrush}" />
+                  <TextBlock Text="{Binding Kind}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+                  <Button Classes="link" Content="×" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"
+                          ToolTip.Tip="{x:Static loc:CommunityText.TipRemoveLink}" AutomationProperties.Name="{x:Static loc:CommunityText.TipRemoveLink}" />
+                </StackPanel>
+              </Border>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <!-- The query does the filtering, so FilterMode is None. -->
+        <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanLinkMore}">
+          <AutoCompleteBox x:Name="LinkBox" Width="380" FontSize="12"
+                           Text="{Binding LinkText}" SelectedItem="{Binding LinkPicked}" AsyncPopulator="{Binding LinkPopulator}"
+                           ValueMemberBinding="{Binding Name, DataType=online:FoundSubject}"
+                           FilterMode="None" MinimumPrefixLength="2" MinimumPopulateDelay="0:0:0.2" MaxDropDownHeight="300"
+                           PlaceholderText="{x:Static loc:CommunityText.LinkHint}" ToolTip.Tip="{x:Static loc:CommunityText.TipAddLink}" KeyDown="OnLinkKeyDown">
+            <AutoCompleteBox.ItemTemplate>
+              <DataTemplate x:DataType="online:FoundSubject">
+                <Grid ColumnDefinitions="*,Auto" MinWidth="340">
+                  <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="10" Margin="12 0 0 0" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                </Grid>
+              </DataTemplate>
+            </AutoCompleteBox.ItemTemplate>
+          </AutoCompleteBox>
+          <Button Classes="bar" Content="{x:Static loc:CommunityText.AddLink}" Click="OnAddLinkClick" />
+        </StackPanel>
+        <TextBlock Classes="note" Text="{Binding LinksFullNote}" IsVisible="{Binding !CanLinkMore}" />
+        <CheckBox Content="{x:Static loc:CommunityText.Preview}" IsChecked="{Binding IsPreview}" IsVisible="{Binding IsEditingArticle}" FontSize="12" />
+      </StackPanel>
+
+      <Panel Grid.Row="1" Margin="0 8" IsVisible="{Binding IsEditingArticle}">
+        <TextBox Text="{Binding EditBody}" IsVisible="{Binding IsWritingBody}" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
+                 MaxLength="{x:Static vm:DocumentPaneViewModel.LongestArticle}" PlaceholderText="{x:Static loc:CommunityText.BodyHint}" VerticalContentAlignment="Top" />
+        <ScrollViewer IsVisible="{Binding IsPreview}"><views:MarkdownView Source="{Binding EditBody}" MaxWidth="820" HorizontalAlignment="Left" /></ScrollViewer>
+      </Panel>
+      <TextBox Grid.Row="1" Margin="0 8" Text="{Binding EditBody}" IsVisible="{Binding IsEditingLink}" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
+               MaxLength="2000" PlaceholderText="{x:Static loc:CommunityText.LinkBodyHint}" VerticalAlignment="Top" MinHeight="90" MaxHeight="240" VerticalContentAlignment="Top" />
+      <ScrollViewer Grid.Row="1" Margin="0 8" IsVisible="{Binding IsSharingFit}">
+        <SelectableTextBlock Classes="fixed" Text="{Binding EditBody}" />
+      </ScrollViewer>
+
+      <StackPanel Grid.Row="2" Spacing="8">
+        <TextBlock Text="{Binding EditStatus}" IsVisible="{Binding EditStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" FontSize="12" TextWrapping="Wrap"
+                   Foreground="{DynamicResource BadBrush}" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+          <Button Classes="bar" Content="{Binding PublishLabel}" Command="{Binding PublishCommand}" />
+          <Button Classes="bar" Content="{x:Static loc:CommonText.Cancel}" Command="{Binding CancelCommand}" />
+        </StackPanel>
+      </StackPanel>
+    </Grid>
+  </Panel>
+</UserControl>

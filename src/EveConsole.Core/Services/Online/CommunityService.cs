@@ -8,11 +8,12 @@ public readonly record struct CommunityCount(int Comments, int Documents)
 
 /// <summary>What to list of the shared documents.</summary>
 public sealed record DocumentQuery(
-    string? Type = null, OnlineSubject? Subject = null, bool Mine = false, string? Text = null, string? Tag = null, string? Cursor = null);
+    string? Type = null, OnlineSubject? Subject = null, bool Mine = false, string? Text = null, string? Tag = null, string? Cursor = null,
+    string? Folder = null, bool Browsable = false);
 
 /// <summary>
-/// Comments, and shared articles, fits and layouts, on eveconsole.com. What is posted is there for
-/// everybody signed in to read.
+/// Comments, and shared articles, fits and layouts, on one server. What is posted is there for
+/// everybody signed in to that server to read.
 ///
 /// <para>⚠️ Everything read here was written by strangers. It is shown as text and goes nowhere
 /// else: it is not kept in the database, where the AI agent's queries would find it and could take
@@ -113,7 +114,7 @@ public class CommunityService(OnlineServices online)
     public Task<OnlineAnswer<DocumentPage>> DocumentsAsync(DocumentQuery query, CancellationToken ct = default) =>
         online.CallAsync<DocumentPage>(HttpMethod.Get, "v1/documents" + Query(
             ("type", query.Type), ("subject", query.Subject?.ToString()), ("author", query.Mine ? "me" : null),
-            ("q", query.Text), ("tag", query.Tag), ("cursor", query.Cursor)), ct: ct);
+            ("q", query.Text), ("tag", query.Tag), ("folder", query.Folder), ("browsable", query.Browsable ? "true" : null), ("cursor", query.Cursor)), ct: ct);
 
     public Task<OnlineAnswer<OnlineDocument>> DocumentAsync(string id, CancellationToken ct = default) =>
         online.CallAsync<OnlineDocument>(HttpMethod.Get, $"v1/documents/{Uri.EscapeDataString(id)}", ct: ct);
@@ -132,15 +133,25 @@ public class CommunityService(OnlineServices online)
         return answer;
     }
 
-    /// <summary>Every article this character has written, newest first.</summary>
+    /// <summary>Every article this character has written, and every page elsewhere they have listed, newest first.</summary>
     public async Task<OnlineAnswer<IReadOnlyList<ListedDocument>>> MyArticlesAsync(CancellationToken ct = default)
     {
-        const int mostPages = 20;
+        var mine = await AllOfAsync(new DocumentQuery(Mine: true), ct);
+        return mine.Value is { } all ? new([.. all.Where(d => d.Type is OnlineDocumentType.Article or OnlineDocumentType.Link)]) : mine;
+    }
+
+    /// <summary>Everything in the folders, for the tree they are browsed in.</summary>
+    public Task<OnlineAnswer<IReadOnlyList<ListedDocument>>> BrowsableAsync(CancellationToken ct = default) =>
+        AllOfAsync(new DocumentQuery(Browsable: true), ct);
+
+    private async Task<OnlineAnswer<IReadOnlyList<ListedDocument>>> AllOfAsync(DocumentQuery query, CancellationToken ct)
+    {
+        const int mostPages = 40;
         var mine = new List<ListedDocument>();
         string? cursor = null;
         for (var page = 0; page < mostPages; page++)
         {
-            var answer = await DocumentsAsync(new DocumentQuery(OnlineDocumentType.Article, Mine: true, Cursor: cursor), ct);
+            var answer = await DocumentsAsync(query with { Cursor = cursor }, ct);
             if (answer.Value is not { } read) return new(null, answer.Error, answer.Code);
             mine.AddRange(read.Documents);
             if ((cursor = read.NextCursor) is null) break;
@@ -154,13 +165,49 @@ public class CommunityService(OnlineServices online)
         // A change is sent whole, so the document is read first.
         var read = await DocumentAsync(id, ct);
         if (read.Value is not { } d || d.Subjects.Contains(subject)) return read;
-        return await EditDocumentAsync(d, new DocumentEdit(d.Title, d.Body, d.Tags, [.. d.Subjects, subject], d.Version), ct);
+        return await EditDocumentAsync(d, new DocumentEdit(d.Title, d.Body, d.Tags, [.. d.Subjects, subject], d.Version, d.Url), ct);
     }
 
     public async Task<OnlineAnswer<RemovedAnswer>> RemoveDocumentAsync(OnlineDocument document, CancellationToken ct = default)
     {
         var answer = await online.CallAsync<RemovedAnswer>(HttpMethod.Delete, $"v1/documents/{document.Id}", ct: ct);
         if (answer.Ok) RaiseChanged(document.Subjects);
+        return answer;
+    }
+
+    /// <summary>Puts a document in a folder, or with null takes it out of them. What it says does not change.</summary>
+    public async Task<OnlineAnswer<OnlineDocument>> MoveAsync(OnlineDocument document, string? folderId, CancellationToken ct = default)
+    {
+        var answer = await online.CallAsync<OnlineDocument>(HttpMethod.Put, $"v1/documents/{document.Id}/folder", new DocumentMove(folderId), ct: ct);
+        if (answer.Ok) RaiseChanged(document.Subjects);
+        return answer;
+    }
+
+    // ── Folders and groups ───────────────────────────────────────────────────
+
+    public Task<OnlineAnswer<FolderList>> FoldersAsync(CancellationToken ct = default) =>
+        online.CallAsync<FolderList>(HttpMethod.Get, "v1/folders", ct: ct);
+
+    /// <summary>Makes a folder, or with an id changes one. Admins only, as are the rest of these.</summary>
+    public async Task<OnlineAnswer<OnlineFolder>> SaveFolderAsync(string? id, FolderSet folder, CancellationToken ct = default) =>
+        Told(await online.CallAsync<OnlineFolder>(id is null ? HttpMethod.Post : HttpMethod.Put, id is null ? "v1/folders" : $"v1/folders/{id}", folder, ct: ct));
+
+    /// <summary>Deletes an empty folder. One with anything in it is refused.</summary>
+    public async Task<OnlineAnswer<RemovedAnswer>> RemoveFolderAsync(string id, CancellationToken ct = default) =>
+        Told(await online.CallAsync<RemovedAnswer>(HttpMethod.Delete, $"v1/folders/{id}", ct: ct));
+
+    public Task<OnlineAnswer<GroupList>> GroupsAsync(CancellationToken ct = default) =>
+        online.CallAsync<GroupList>(HttpMethod.Get, "v1/groups", ct: ct);
+
+    public Task<OnlineAnswer<OnlineGroup>> SaveGroupAsync(string? id, GroupSet group, CancellationToken ct = default) =>
+        online.CallAsync<OnlineGroup>(id is null ? HttpMethod.Post : HttpMethod.Put, id is null ? "v1/groups" : $"v1/groups/{id}", group, ct: ct);
+
+    public Task<OnlineAnswer<RemovedAnswer>> RemoveGroupAsync(string id, CancellationToken ct = default) =>
+        online.CallAsync<RemovedAnswer>(HttpMethod.Delete, $"v1/groups/{id}", ct: ct);
+
+    private OnlineAnswer<T> Told<T>(OnlineAnswer<T> answer) where T : class
+    {
+        if (answer.Ok) Changed?.Invoke([]);
         return answer;
     }
 

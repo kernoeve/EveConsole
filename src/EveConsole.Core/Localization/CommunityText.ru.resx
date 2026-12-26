@@ -304,4 +304,274 @@
   <data name="NoArticlesToLink" xml:space="preserve">
     <value>У вас нет других статей, которые можно здесь связать.</value>
   </data>
+  <data name="TabArticles" xml:space="preserve">
+    <value>Статьи</value>
+  </data>
+  <data name="KindLink" xml:space="preserve">
+    <value>Веб-страница</value>
+  </data>
+  <data name="FilterLinks" xml:space="preserve">
+    <value>Веб-страницы</value>
+  </data>
+  <data name="LastChangedBy" xml:space="preserve">
+    <value>последнее изменение: {0}</value>
+  </data>
+  <data name="AddWebPage" xml:space="preserve">
+    <value>Добавить веб-страницу</value>
+  </data>
+  <data name="TipAddWebPage" xml:space="preserve">
+    <value>Добавляет сюда статью с другого сайта. Сама страница остаётся на месте, хранится только её адрес.</value>
+  </data>
+  <data name="HeadingLink" xml:space="preserve">
+    <value>Веб-страница</value>
+  </data>
+  <data name="LinkNote" xml:space="preserve">
+    <value>Сама страница не копируется: её показывает собственный сайт тому, кто её открывает.</value>
+  </data>
+  <data name="UrlHint" xml:space="preserve">
+    <value>Адрес страницы, начинающийся с https://</value>
+  </data>
+  <data name="LinkBodyHint" xml:space="preserve">
+    <value>О чём она, в нескольких словах. Можно оставить пустым.</value>
+  </data>
+  <data name="OpenInBrowser" xml:space="preserve">
+    <value>Открыть в браузере</value>
+  </data>
+  <data name="TipServer" xml:space="preserve">
+    <value>Какой сервер</value>
+  </data>
+  <data name="ServerReadersNote" xml:space="preserve">
+    <value>Это могут прочитать все, кто вошёл на {0}, вместе с именем вашего персонажа.</value>
+  </data>
+  <data name="Browsable" xml:space="preserve">
+    <value>Показывать в инструменте «Статьи»</value>
+  </data>
+  <data name="TipBrowsable" xml:space="preserve">
+    <value>Помещает её в папку, где её находят при просмотре. Иначе её находят поиском и там, с чем она связана.</value>
+  </data>
+  <data name="Folder" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="NoFolder" xml:space="preserve">
+    <value>Не в папке</value>
+  </data>
+  <data name="NoFolderForYou" xml:space="preserve">
+    <value>На этом сервере нет папки, в которую вы можете добавлять.</value>
+  </data>
+  <data name="MoveToFolder" xml:space="preserve">
+    <value>Переместить в папку</value>
+  </data>
+  <data name="Move" xml:space="preserve">
+    <value>Переместить</value>
+  </data>
+  <data name="SearchArticlesHint" xml:space="preserve">
+    <value>Поиск по названиям и меткам</value>
+  </data>
+  <data name="NoArticles" xml:space="preserve">
+    <value>В папках пока нет статей.</value>
+  </data>
+  <data name="ArticlesSignedOut" xml:space="preserve">
+    <value>Статьи других пользователей EVE Console — часть необязательных онлайн-служб. Войдите одним персонажем EVE, чтобы читать их, или добавьте собственный сервер своей корпорации или альянса.</value>
+  </data>
+  <data name="FolderForEveryone" xml:space="preserve">
+    <value>Статьи сюда могут добавлять все.</value>
+  </data>
+  <data name="FolderForAdmins" xml:space="preserve">
+    <value>Статьи сюда могут добавлять только администраторы сервера.</value>
+  </data>
+  <data name="FolderForGroups" xml:space="preserve">
+    <value>Статьи сюда могут добавлять только эти группы: {0}</value>
+  </data>
+  <data name="NewFolder" xml:space="preserve">
+    <value>Новая папка</value>
+  </data>
+  <data name="EditFolder" xml:space="preserve">
+    <value>Изменить папку</value>
+  </data>
+  <data name="DeleteFolder" xml:space="preserve">
+    <value>Удалить папку</value>
+  </data>
+  <data name="ConfirmDeleteFolder" xml:space="preserve">
+    <value>Удалить папку {0}? Удалить можно только пустую папку.</value>
+  </data>
+  <data name="FolderName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="FolderInside" xml:space="preserve">
+    <value>Внутри</value>
+  </data>
+  <data name="TopLevel" xml:space="preserve">
+    <value>Верхний уровень</value>
+  </data>
+  <data name="WhoMayAdd" xml:space="preserve">
+    <value>Кто может добавлять сюда статьи</value>
+  </data>
+  <data name="AddAsAbove" xml:space="preserve">
+    <value>Как в папке выше (на верхнем уровне — только администраторы)</value>
+  </data>
+  <data name="AddEveryone" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="AddGroups" xml:space="preserve">
+    <value>Эти группы</value>
+  </data>
+  <data name="AddAdmins" xml:space="preserve">
+    <value>Только администраторы</value>
+  </data>
+  <data name="WhoMayEdit" xml:space="preserve">
+    <value>Кто может изменять статьи здесь</value>
+  </data>
+  <data name="EditAsAbove" xml:space="preserve">
+    <value>Как в папке выше (на верхнем уровне — автор)</value>
+  </data>
+  <data name="EditAuthor" xml:space="preserve">
+    <value>Только автор</value>
+  </data>
+  <data name="EditShared" xml:space="preserve">
+    <value>Все, кто может добавлять сюда статьи</value>
+  </data>
+  <data name="FolderReadNote" xml:space="preserve">
+    <value>Всё, что лежит в папках, может читать каждый, кто может войти на сервер.</value>
+  </data>
+  <data name="SaveFolder" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Группы</value>
+  </data>
+  <data name="TipGroups" xml:space="preserve">
+    <value>Кто может входить, кто администраторы, и группы, которым можно доверить папки</value>
+  </data>
+  <data name="GroupsOn" xml:space="preserve">
+    <value>Группы на {0}</value>
+  </data>
+  <data name="GroupMembers" xml:space="preserve">
+    <value>Участники</value>
+  </data>
+  <data name="GroupAdmins" xml:space="preserve">
+    <value>Администраторы</value>
+  </data>
+  <data name="AboutMembers" xml:space="preserve">
+    <value>Кто может войти на этот сервер. Корпорация или альянс означает всех, кто состоит в них сейчас.</value>
+  </data>
+  <data name="AboutMembersOpen" xml:space="preserve">
+    <value>Этот сервер открыт для всех, поэтому для входа не нужно быть в этом списке.</value>
+  </data>
+  <data name="AboutAdmins" xml:space="preserve">
+    <value>Кто управляет сервером: они создают папки и группы и могут добавлять в любую папку. Только персонажи.</value>
+  </data>
+  <data name="AboutGroup" xml:space="preserve">
+    <value>Ваша собственная группа, например руководство корпорации. Ей можно доверить папки.</value>
+  </data>
+  <data name="NewGroupHint" xml:space="preserve">
+    <value>Новая группа</value>
+  </data>
+  <data name="DeleteGroup" xml:space="preserve">
+    <value>Удалить группу</value>
+  </data>
+  <data name="ConfirmDeleteGroup" xml:space="preserve">
+    <value>Удалить группу {0}?</value>
+  </data>
+  <data name="MemberHint" xml:space="preserve">
+    <value>Точное имя</value>
+  </data>
+  <data name="MemberNotFound" xml:space="preserve">
+    <value>{0}: не найдено.</value>
+  </data>
+  <data name="KindCharacter" xml:space="preserve">
+    <value>Персонаж</value>
+  </data>
+  <data name="KindCorporation" xml:space="preserve">
+    <value>Корпорация</value>
+  </data>
+  <data name="KindAlliance" xml:space="preserve">
+    <value>Альянс</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="ServersTitle" xml:space="preserve">
+    <value>Другие серверы</value>
+  </data>
+  <data name="ServersNote" xml:space="preserve">
+    <value>Корпорация или альянс может держать собственный сервер для своих комментариев, статей, фитов и раскладок. Добавьте здесь его адрес и войдите своим персонажем. Ничто с него не проходит через eveconsole.com.</value>
+  </data>
+  <data name="ServerAddressHint" xml:space="preserve">
+    <value>guides.example.com</value>
+  </data>
+  <data name="AddServer" xml:space="preserve">
+    <value>Добавить сервер</value>
+  </data>
+  <data name="ServerForMembers" xml:space="preserve">
+    <value>Только для участников</value>
+  </data>
+  <data name="ServerForEveryone" xml:space="preserve">
+    <value>Открыт для всех</value>
+  </data>
+  <data name="ConfirmRemoveServer" xml:space="preserve">
+    <value>Убрать {0} и выйти с него? То, что вы там опубликовали, останется на сервере.</value>
+  </data>
+  <data name="ServerBadAddress" xml:space="preserve">
+    <value>Это не адрес сервера. Он должен быть защищённым и начинаться с https://.</value>
+  </data>
+  <data name="ServerKnown" xml:space="preserve">
+    <value>Этот сервер уже здесь.</value>
+  </data>
+  <data name="ServerNotOne" xml:space="preserve">
+    <value>По этому адресу нет сервера EVE Console.</value>
+  </data>
+  <data name="ServerNoAnswer" xml:space="preserve">
+    <value>Сервер не ответил: {0}</value>
+  </data>
+  <data name="ServerNewer" xml:space="preserve">
+    <value>Этому серверу нужна более новая EVE Console.</value>
+  </data>
+  <data name="ServerBorrowed" xml:space="preserve">
+    <value>Этот сервер выполняет вход через приложение EVE другого сервера. Он мог бы войти туда от вашего имени, поэтому отклонён.</value>
+  </data>
+  <data name="ErrNotMember" xml:space="preserve">
+    <value>Ваш персонаж не участник этого сервера. Это решают его администраторы.</value>
+  </data>
+  <data name="ErrFolderClosed" xml:space="preserve">
+    <value>Вы не можете добавлять в эту папку.</value>
+  </data>
+  <data name="ErrBadFolder" xml:space="preserve">
+    <value>Этой папки больше нет.</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>Это не адрес веб-страницы.</value>
+  </data>
+  <data name="ErrNotAdmin" xml:space="preserve">
+    <value>Это могут только администраторы сервера.</value>
+  </data>
+  <data name="ErrNotEmpty" xml:space="preserve">
+    <value>В этой папке ещё что-то есть. Сначала переместите или удалите это.</value>
+  </data>
+  <data name="ErrInUse" xml:space="preserve">
+    <value>Этой группе доверена папка. Сначала измените папку.</value>
+  </data>
+  <data name="ErrTooMany" xml:space="preserve">
+    <value>На сервере их уже предельное количество.</value>
+  </data>
+  <data name="ShowPage" xml:space="preserve">
+    <value>Показать страницу</value>
+  </data>
+  <data name="TipShowPage" xml:space="preserve">
+    <value>Показывает её здесь. Сайт увидит ваш визит, как и в веб-браузере. После этого страницы {0} показываются сразу, как только вы их выберете.</value>
+  </data>
+  <data name="PageBack" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="PageForward" xml:space="preserve">
+    <value>Вперёд</value>
+  </data>
+  <data name="PageReload" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="PageTrouble" xml:space="preserve">
+    <value>Страница перестала работать. Обновите её или нажмите «Открыть в браузере».</value>
+  </data>
 </root>

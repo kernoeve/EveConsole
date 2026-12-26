@@ -241,6 +241,9 @@
         <DataTemplate DataType="vm:KillmailBrowserViewModel">
           <views:KillmailBrowserView />
         </DataTemplate>
+        <DataTemplate DataType="vm:ArticlesViewModel">
+          <views:ArticlesView />
+        </DataTemplate>
         <DataTemplate DataType="vm:CommunityViewModel">
           <views:CommunityView />
         </DataTemplate>

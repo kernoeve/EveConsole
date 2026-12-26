@@ -49,6 +49,20 @@
 
       <!-- Writing one -->
       <StackPanel Grid.Row="0" Margin="16 12 16 6" Spacing="6">
+        <!-- Which server, where the user is signed in to several. -->
+        <ItemsControl ItemsSource="{Binding Servers}" IsVisible="{Binding HasServers}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:CommunityServerVm">
+              <Button Classes="scope" Classes.chosen="{Binding IsChosen}" Command="{Binding ChooseCommand}" CommandParameter="{Binding}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="{Binding CountText}" IsVisible="{Binding HasCount}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
         <!-- Which of several things: a system, or the constellation or region it is in. -->
         <ItemsControl ItemsSource="{Binding Scopes}" IsVisible="{Binding HasScopes}">
           <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
@@ -66,14 +80,16 @@
         </ItemsControl>
         <TextBox x:Name="DraftBox" Text="{Binding Draft}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="160" FontSize="12"
                  PlaceholderText="{x:Static loc:CommunityText.CommentHint}" />
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
-          <TextBlock Classes="note" Text="{x:Static loc:CommunityText.EverybodyNote}" VerticalAlignment="Center" />
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto,Auto">
+          <TextBlock Classes="note" Text="{Binding ReadersNote}" VerticalAlignment="Center" />
           <TextBlock Grid.Column="1" Classes="note" Text="{Binding DraftLeft}" ToolTip.Tip="{x:Static loc:CommunityText.TipLeft}" VerticalAlignment="Center" Margin="10 0" />
           <Button Grid.Column="2" Classes="bar" Content="{x:Static loc:CommunityText.WriteArticle}" Command="{Binding WriteCommand}"
                   ToolTip.Tip="{x:Static loc:CommunityText.TipWriteArticle}" Margin="0 0 8 0" />
+          <Button Grid.Column="4" Classes="bar" Content="{x:Static loc:CommunityText.AddWebPage}" Command="{Binding AddLinkCommand}"
+                  ToolTip.Tip="{x:Static loc:CommunityText.TipAddWebPage}" Margin="0 0 8 0" />
           <Button Grid.Column="3" Classes="bar" Content="{x:Static loc:CommunityText.LinkArticle}" Command="{Binding LinkCommand}"
                   ToolTip.Tip="{x:Static loc:CommunityText.TipLinkArticle}" Margin="0 0 8 0" />
-          <Button Grid.Column="4" Classes="bar" Content="{x:Static loc:CommunityText.PostComment}" Command="{Binding PostCommand}" />
+          <Button Grid.Column="5" Classes="bar" Content="{x:Static loc:CommunityText.PostComment}" Command="{Binding PostCommand}" />
         </Grid>
         <TextBlock Classes="note" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </StackPanel>

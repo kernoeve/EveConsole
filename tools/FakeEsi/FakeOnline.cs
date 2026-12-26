@@ -5,11 +5,12 @@ using EveConsole.Services.Online;
 namespace EveConsole.Tools.FakeEsi;
 
 /// <summary>
-/// The online services of eveconsole.com, made up: comments, shared documents, reports and presence,
-/// kept in memory and answered in the shapes of the real ones (tools/ServicesCheck holds those shapes
-/// to a copy of the services' own description).
+/// The online services of eveconsole.com, made up: comments, shared documents, folders and groups,
+/// reports and presence, kept in memory and answered in the shapes of the real ones (tools/ServicesCheck
+/// holds those shapes to a copy of the services' own description). With another host it is a server
+/// somebody runs for themself.
 /// </summary>
-public sealed class FakeOnline
+public sealed class FakeOnline(string host = FakeOnline.Host, string key = FakeOnline.Key)
 {
     public const string Host = "api.eveconsole.com";
     public const string Key  = "harness-online-key";
@@ -19,6 +20,9 @@ public sealed class FakeOnline
     private readonly Lock _lock = new();
     private readonly List<OnlineComment>  _comments  = [];
     private readonly List<OnlineDocument> _documents = [];
+    private readonly List<OnlineFolder>   _folders   = [];
+    private readonly List<OnlineGroup>    _groups    =
+        [new(OnlineGroup.MembersId, "Members", true, []), new(OnlineGroup.AdminsId, "Admins", true, [])];
     private int _made;
 
     /// <summary>The character the key is for.</summary>
@@ -33,19 +37,28 @@ public sealed class FakeOnline
     /// <summary>Whether the counts name each subject twice, as they should never do.</summary>
     public bool RepeatCounts { get; set; }
 
+    /// <summary>What it says of itself. eveconsole.com is never asked.</summary>
+    public ServerAnswer Server { get; set; } = new("Harness Corporation", "0.3.0", 1, "harness-client", false);
+
+    /// <summary>Whether <see cref="Me"/> runs it.</summary>
+    public bool IAmAdmin { get; set; }
+
     public int NextInSeconds { get; set; } = 600;
     public List<string> Versions { get; } = [];
     public List<(string Id, ReportRequest Report)> Reports { get; } = [];
 
     public IReadOnlyList<OnlineComment>  Comments  { get { lock (_lock) return [.. _comments]; } }
     public IReadOnlyList<OnlineDocument> Documents { get { lock (_lock) return [.. _documents]; } }
+    public IReadOnlyList<OnlineFolder>   Folders   { get { lock (_lock) return [.. _folders.Select(Seen)]; } }
+    public IReadOnlyList<OnlineGroup>    Groups    { get { lock (_lock) return [.. _groups]; } }
 
     /// <summary>Signs the app's database in as <see cref="Me"/>, as a finished browser sign-in leaves it.</summary>
     public async Task SignInAsync(AppPreferencesService prefs)
     {
-        await prefs.SetAsync("online.key", Key);
-        await prefs.SetAsync("online.character_id", Me.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
-        await prefs.SetAsync("online.character_name", Me.Name);
+        var of = host == Host ? "" : $"@https://{host}/";
+        await prefs.SetAsync("online.key" + of, key);
+        await prefs.SetAsync("online.character_id" + of, Me.Id.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        await prefs.SetAsync("online.character_name" + of, Me.Name);
     }
 
     public OnlineComment AddComment(OnlineSubject subject, OnlineCharacter author, string body, DateTimeOffset at)
@@ -57,29 +70,74 @@ public sealed class FakeOnline
 
     public OnlineDocument AddDocument(NewDocument d, OnlineCharacter author, DateTimeOffset at)
     {
-        var document = new OnlineDocument(NextId(), d.Type, d.Title, Excerpt(d.Type, d.Body), d.Tags, d.Subjects, author, at, at, 1, author == Me, d.Body);
+        var document = Made(d, author, at);
         lock (_lock) _documents.Add(document);
         return document;
     }
+
+    private OnlineDocument Made(NewDocument d, OnlineCharacter author, DateTimeOffset at) =>
+        new(NextId(), d.Type, d.Title, Excerpt(d.Type, d.Body), d.Tags, d.Subjects, author, at, at, 1, author == Me, d.Body, d.Url, d.FolderId, null, author == Me);
+
+    /// <summary>Makes a folder, as an admin would.</summary>
+    /// <param name="add">Who may add to it, or null to go by the folder above.</param>
+    public OnlineFolder AddFolder(string name, string? add, string? parentId = null, IReadOnlyList<string>? groups = null, bool? sharedEdit = null)
+    {
+        lock (_lock) return Keep(NextId(), new FolderSet(name, parentId, 0, add, groups ?? [], sharedEdit));
+    }
+
+    private OnlineFolder Keep(string id, FolderSet set)
+    {
+        var folder = new OnlineFolder(id, set.ParentId, set.Name, set.Position, 0, new FolderRules(set.Add, set.Groups, set.SharedEdit), "", [], false, false);
+        var at = _folders.FindIndex(f => f.Id == id);
+        if (at < 0) _folders.Add(folder); else _folders[at] = folder;
+        return Seen(folder);
+    }
+
+    /// <summary>A folder with what its rules come to: its own, or those of the first above that has any.</summary>
+    private OnlineFolder Seen(OnlineFolder folder)
+    {
+        List<OnlineFolder> up = [folder];
+        while (up[^1].ParentId is { } above) up.Add(_folders.Single(f => f.Id == above));
+        var rules = up.Find(f => f.Own.Add is not null)?.Own;
+        var add   = rules?.Add ?? FolderAdd.Admins;
+        var let   = _groups.Where(g => rules?.Groups.Contains(g.Id) == true).ToList();
+        return folder with
+        {
+            Documents = _documents.Count(d => d.FolderId == folder.Id), Add = add, Groups = [.. let.Select(g => new GroupName(g.Id, g.Name))],
+            SharedEdit = up.Find(f => f.Own.SharedEdit is not null)?.Own.SharedEdit == true,
+            MayAdd = IAmAdmin || add == FolderAdd.Everyone || (add == FolderAdd.Groups && let.Exists(g => g.Members.Contains(new(GroupMemberKind.Character, Me.Id)))),
+        };
+    }
+
+    /// <summary>What keeps something out of a folder, or null when nothing does.</summary>
+    private FakeResponse? Barred(string? folderId) =>
+        folderId is null ? null
+        : _folders.Find(f => f.Id == folderId) is not { } folder ? Refused(400, "bad_folder")
+        : Seen(folder).MayAdd ? null : Refused(403, "folder_closed");
 
     public void RemoveDocuments(Predicate<OnlineDocument> which) { lock (_lock) _documents.RemoveAll(which); }
 
     private string NextId() => Interlocked.Increment(ref _made).ToString("x32", System.Globalization.CultureInfo.InvariantCulture);
 
     private static string Excerpt(string type, string body) =>
-        type == OnlineDocumentType.Article ? body.Length > 200 ? body[..200] : body : "";
+        type is OnlineDocumentType.Article or OnlineDocumentType.Link ? body.Length > 200 ? body[..200] : body : "";
 
     // ── Answering ────────────────────────────────────────────────────────────
 
     public void Install(FakeWeb web)
     {
-        void On(HttpMethod method, string template, Func<FakeCall, FakeResponse> answer) => web.Map(Host, method, template, call =>
+        void On(HttpMethod method, string template, Func<FakeCall, FakeResponse> answer) => web.Map(host, method, template, call =>
         {
             if (Refuse is { } no) return Refused(no.Status, no.Code);
-            if (call.Headers.GetValueOrDefault("Authorization") != $"Bearer {Key}") return Refused(401, "not_signed_in");
+            if (call.Headers.GetValueOrDefault("Authorization") != $"Bearer {key}") return Refused(401, "not_signed_in");
             lock (_lock) return answer(call);
         });
 
+        void Admin(HttpMethod method, string template, Func<FakeCall, FakeResponse> answer) =>
+            On(method, template, call => IAmAdmin ? answer(call) : Refused(403, "not_admin"));
+
+        web.Unmap(host);   // One made by an earlier scenario would go on answering.
+        web.Map(host, HttpMethod.Get, "v1/server", _ => Ok(Server));
         On(HttpMethod.Post, "v1/auth/sign-out", _ => Ok(new { signedOut = true }));
         On(HttpMethod.Get, "v1/me", _ => Ok(new
         {
@@ -127,32 +185,66 @@ public sealed class FakeOnline
                 .Where(d => about is null || d.Subjects.Contains(about))
                 .Where(d => !q.TryGetValue("author", out var who) || (who == "me" && d.Mine))
                 .Where(d => !q.TryGetValue("tag", out var tag) || d.Tags.Contains(tag))
+                .Where(d => !q.ContainsKey("browsable") || d.FolderId is not null)
+                .Where(d => !q.TryGetValue("folder", out var folder) || d.FolderId == folder)
                 .Where(d => !q.TryGetValue("q", out var words) || d.Title.Contains(words, StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(d => d.UpdatedAt)
-                .Select(d => new ListedDocument(d.Id, d.Type, d.Title, d.Excerpt, d.Tags, d.Subjects, d.Author, d.CreatedAt, d.UpdatedAt, d.Version, d.Mine))], call);
+                .Select(d => new ListedDocument(d.Id, d.Type, d.Title, d.Excerpt, d.Tags, d.Subjects, d.Author, d.CreatedAt, d.UpdatedAt, d.Version, d.Mine, d.Url, d.FolderId, d.EditedBy, d.MayEdit))], call);
             return Ok(new DocumentPage(page, next));
         });
         On(HttpMethod.Post, "v1/documents", call =>
         {
             var d = Read<NewDocument>(call);
-            var made = new OnlineDocument(NextId(), d.Type, d.Title, Excerpt(d.Type, d.Body), d.Tags, d.Subjects, Me, call.At, call.At, 1, true, d.Body);
+            if (Barred(d.FolderId) is { } no) return no;
+            if (d.Type == OnlineDocumentType.Link && !Uri.TryCreate(d.Url, UriKind.Absolute, out _)) return Refused(400, "bad_address");
+            var made = Made(d, Me, call.At);
             _documents.Add(made);
             return Ok(made, 201);
         });
         On(HttpMethod.Get, "v1/documents/{}", call => _documents.Find(d => d.Id == call.Args[0]) is { } d ? Ok(d) : Refused(404, "not_found"));
         On(HttpMethod.Put, "v1/documents/{}", call =>
         {
-            var at = _documents.FindIndex(d => d.Id == call.Args[0] && d.Mine);
+            var at = _documents.FindIndex(d => d.Id == call.Args[0] && (d.Mine || d.MayEdit));
             if (at < 0) return Refused(404, "not_found");
             var (was, edit) = (_documents[at], Read<DocumentEdit>(call));
             if (edit.Version != was.Version) return Refused(409, "changed");
             return Ok(_documents[at] = was with
             {
                 Title = edit.Title, Body = edit.Body, Excerpt = Excerpt(was.Type, edit.Body), Tags = edit.Tags, Subjects = edit.Subjects,
-                UpdatedAt = call.At, Version = was.Version + 1,
+                UpdatedAt = call.At, Version = was.Version + 1, Url = edit.Url, EditedBy = was.Mine ? null : Me,
             });
         });
+        On(HttpMethod.Put, "v1/documents/{}/folder", call =>
+        {
+            var to = Read<DocumentMove>(call).FolderId;
+            var at = _documents.FindIndex(d => d.Id == call.Args[0] && (d.Mine || IAmAdmin));
+            if (at < 0) return Refused(404, "not_found");
+            return Barred(to) ?? Ok(_documents[at] = _documents[at] with { FolderId = to });
+        });
         On(HttpMethod.Delete, "v1/documents/{}", call => Removed(_documents.RemoveAll(d => d.Id == call.Args[0] && d.Mine)));
+
+        On(HttpMethod.Get, "v1/folders", _ => Ok(new FolderList([.. _folders.Select(Seen)], IAmAdmin)));
+        Admin(HttpMethod.Post, "v1/folders", call => Ok(Keep(NextId(), Read<FolderSet>(call)), 201));
+        Admin(HttpMethod.Put, "v1/folders/{}", call => Ok(Keep(call.Args[0], Read<FolderSet>(call))));
+        Admin(HttpMethod.Delete, "v1/folders/{}", call =>
+            _folders.Exists(f => f.ParentId == call.Args[0]) || _documents.Exists(d => d.FolderId == call.Args[0]) ? Refused(409, "not_empty") : Removed(_folders.RemoveAll(f => f.Id == call.Args[0])));
+
+        Admin(HttpMethod.Get, "v1/groups", _ => Ok(new GroupList([.. _groups])));
+        Admin(HttpMethod.Post, "v1/groups", call =>
+        {
+            var sent = Read<GroupSet>(call);
+            _groups.Add(new OnlineGroup(NextId(), sent.Name, false, sent.Members));
+            return Ok(_groups[^1], 201);
+        });
+        Admin(HttpMethod.Put, "v1/groups/{}", call =>
+        {
+            var at = _groups.FindIndex(g => g.Id == call.Args[0]);
+            if (at < 0) return Refused(404, "not_found");
+            var sent = Read<GroupSet>(call);
+            return Ok(_groups[at] = _groups[at] with { Name = _groups[at].BuiltIn ? _groups[at].Name : sent.Name, Members = sent.Members });
+        });
+        Admin(HttpMethod.Delete, "v1/groups/{}", call =>
+            _folders.Exists(f => f.Own.Groups.Contains(call.Args[0])) ? Refused(409, "in_use") : Removed(_groups.RemoveAll(g => g.Id == call.Args[0] && !g.BuiltIn)));
 
         On(HttpMethod.Delete, "v1/content/mine", _ => Ok(new RemovedAnswer(_comments.RemoveAll(c => c.Mine) + _documents.RemoveAll(d => d.Mine))));
         On(HttpMethod.Post, "v1/content/{}/report", call =>

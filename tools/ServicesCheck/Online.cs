@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using EveConsole.Services;
 using EveConsole.Services.ClientLayouts;
 using EveConsole.Services.Online;
@@ -11,9 +12,10 @@ namespace EveConsole.Tools.ServicesCheck;
 
 /// <summary>
 /// The online services of eveconsole.com as the app uses them: what it sends and reads held to the
-/// services' own description (online-api.json, made from openapi.yaml in the eveconsole-web
+/// services' own description (online-api.json, made from openapi.yaml in the eveconsole-services
 /// repository by "npm run contract"), the offer to set them up, comments and shared documents,
-/// refusals, saying the app is running, and what is left out of a layout shared with everybody.
+/// folders and who may add to them, servers other than eveconsole.com's, refusals, saying the app is
+/// running, and what is left out of a layout shared with everybody.
 /// </summary>
 internal static class OnlineChecks
 {
@@ -34,6 +36,8 @@ internal static class OnlineChecks
         await OfferAsync(online, prefs, fake);
         await CommentsAsync(community, prefs, fake);
         await DocumentsAsync(community, world.Get<SharedFits>(), fake);
+        await FoldersAsync(community, fake);
+        await ServersAsync(world.Get<OnlineServers>(), online, prefs, world.Get<SharedFits>(), fake);
         await RefusalsAsync(world, online, community, prefs, fake);
         await PresenceAsync(online, world, prefs, fake);
         await LayoutAsync();
@@ -49,11 +53,14 @@ internal static class OnlineChecks
             (typeof(OnlineSubject), "Subject"), (typeof(OnlineCharacter), "Character"), (typeof(SubjectCount), "SubjectCount"), (typeof(SubjectCounts), "SubjectCounts"),
             (typeof(OnlineComment), "Comment"), (typeof(CommentPage), "CommentPage"), (typeof(ListedDocument), "ListedDocument"), (typeof(OnlineDocument), "Document"),
             (typeof(DocumentPage), "DocumentPage"), (typeof(RemovedAnswer), "Removed"), (typeof(ReportedAnswer), "Reported"), (typeof(PresenceAnswer), "PresenceAnswer"),
+            (typeof(ServerAnswer), "Server"), (typeof(FolderRules), "FolderRules"), (typeof(OnlineFolder), "Folder"), (typeof(FolderList), "Folders"), (typeof(GroupName), "GroupName"),
+            (typeof(GroupMember), "GroupMember"), (typeof(OnlineGroup), "Group"), (typeof(GroupList), "Groups"),
         ];
         (Type Ours, string Theirs)[] sent =
         [
             (typeof(NewComment), "NewComment"), (typeof(CommentEdit), "CommentEdit"), (typeof(NewDocument), "NewDocument"), (typeof(DocumentEdit), "DocumentEdit"),
             (typeof(ReportRequest), "ReportRequest"), (typeof(PresenceRequest), "PresenceRequest"),
+            (typeof(DocumentMove), "Move"), (typeof(FolderSet), "NewFolder"), (typeof(FolderSet), "FolderEdit"), (typeof(GroupSet), "NewGroup"), (typeof(GroupSet), "GroupEdit"),
         ];
         var names = read.Concat(sent).ToDictionary(p => p.Theirs, p => p.Ours);
 
@@ -74,6 +81,8 @@ internal static class OnlineChecks
 
         SameValues(schemas, "SubjectKind", typeof(OnlineSubject));
         SameValues(schemas, "DocumentType", typeof(OnlineDocumentType));
+        SameValues(schemas, "AddRule", typeof(FolderAdd));
+        Same("the kinds of group member", schemas.GetProperty("GroupMember").GetProperty("properties").GetProperty("kind"), typeof(GroupMemberKind));
         var reason = schemas.GetProperty("ReportRequest").GetProperty("properties").GetProperty("reason");
         Same("the reasons for a report", reason.TryGetProperty("enum", out _) ? reason : Resolve(reason, schemas).Schema, typeof(ReportReason));
     }
@@ -98,11 +107,21 @@ internal static class OnlineChecks
     {
         var nullable = Nullable.GetUnderlyingType(property.PropertyType) is not null
                        || new NullabilityInfoContext().Create(property).ReadState == NullabilityState.Nullable;
+        // One that is left out when null is never sent as null.
+        if (property.GetCustomAttribute<JsonIgnoreAttribute>()?.Condition == JsonIgnoreCondition.WhenWritingNull && !Fits(property.PropertyType, true, described, schemas, names))
+            nullable = false;
         return Fits(Nullable.GetUnderlyingType(property.PropertyType) ?? property.PropertyType, nullable, described, schemas, names);
     }
 
     private static bool Fits(Type ours, bool nullable, JsonElement described, JsonElement schemas, Dictionary<string, Type> names)
     {
+        // Something or null.
+        if (described.TryGetProperty("anyOf", out var either))
+        {
+            var something = either.EnumerateArray().Where(e => !e.TryGetProperty("type", out var t) || t.ValueKind != JsonValueKind.String || t.GetString() != "null").ToList();
+            return nullable && something.Count == 1 && either.GetArrayLength() == 2 && Fits(ours, false, something[0], schemas, names);
+        }
+
         var (schema, name) = Resolve(described, schemas);
         if (name is not null && names.TryGetValue(name, out var record)) return ours == record && !nullable;
 
@@ -128,7 +147,7 @@ internal static class OnlineChecks
         var made = World.Web.Seen.Where(s => s.Host == FakeOnline.Host).Select(s => $"{s.Method} {s.Route}").ToHashSet();
         Check("calls: each is in the description", made.IsSubsetOf(described), string.Join(", ", made.Except(described)));
         Check("calls: none went unanswered", !World.Web.Unmatched.Keys.Any(k => k.Contains(FakeOnline.Host, StringComparison.Ordinal)));
-        Check("calls: nearly all of them were made", made.Count >= 15, string.Join(", ", made));
+        Check("calls: nearly all of them were made", made.Count >= 24, string.Join(", ", made));
     }
 
     // ── Offering it ──────────────────────────────────────────────────────────
@@ -231,22 +250,151 @@ internal static class OnlineChecks
     /// <summary>The fits a picker lists: so many of the newest, and a search for what those leave out.</summary>
     private static async Task SharedFitsAsync(SharedFits shared, FakeOnline fake, OnlineDocument fit)
     {
-        Check("shared fits: all there are", await shared.NewestAsync() is { More: false, Error: null, Fits: [{ Title: "Harness Fit" } only] } && SharedFits.ShipOf(only) == 587);
+        Check("shared fits: all there are", await shared.NewestAsync() is { More: false, Error: null, Fits: [{ Document.Title: "Harness Fit", Ship: 587 }] });
         for (var i = 0; i < 6; i++)
             fake.AddDocument(new NewDocument(OnlineDocumentType.Fit, $"Newer {i}", "[Rifter, Newer]", [], [new(OnlineSubject.Type, 588)]), Other, DateTimeOffset.UtcNow.AddMinutes(i));
-        Check("shared fits: only so many of the newest, and said", await shared.NewestAsync() is { More: true, Fits.Count: 4 } newest && newest.Fits.All(f => f.Id != fit.Id));
-        Check("shared fits: one not listed is found by its title", (await shared.FindAsync("harness")).Any(f => f.Id == fit.Id));
+        Check("shared fits: only so many of the newest, and said", await shared.NewestAsync() is { More: true, Fits.Count: 4 } newest && newest.Fits.All(f => f.Document.Id != fit.Id));
+        Check("shared fits: one not listed is found by its title", (await shared.FindAsync("harness")).Any(f => f.Document.Id == fit.Id && f.Reference == fit.Id));
         fake.Refuse = (500, "internal");
         Check("shared fits: why there are none", await shared.NewestAsync() is { Fits.Count: 0, Error.Length: > 0 });
         fake.Refuse = null;
         fake.RemoveDocuments(d => d.Title.StartsWith("Newer", StringComparison.Ordinal));
     }
 
+    // ── Folders ──────────────────────────────────────────────────────────────
+
+    private static async Task FoldersAsync(CommunityService community, FakeOnline fake)
+    {
+        // As a member: what the admins made, and what of it is open.
+        var guides  = fake.AddFolder("Guides", FolderAdd.Everyone);
+        var corp    = fake.AddFolder("Leadership", FolderAdd.Admins);
+        var inside  = fake.AddFolder("Ships", null, guides.Id);
+        var list    = (await community.FoldersAsync()).Value!;
+        Check("folders: each says whether I may add", list is { MayManage: false, Folders.Count: 3 } && list.Folders.Single(f => f.Id == guides.Id).MayAdd && !list.Folders.Single(f => f.Id == corp.Id).MayAdd);
+        Check("folders: one that says nothing goes by the one above", list.Folders.Single(f => f.Id == inside.Id) is { Own.Add: null, Add: FolderAdd.Everyone, MayAdd: true });
+
+        NewDocument page = new(OnlineDocumentType.Link, "Harness Page", "A few words", [], [Ship], "https://example.invalid/page?a=1&b=2", guides.Id);
+        var link = (await community.ShareAsync(page)).Value!;
+        Check("a page elsewhere: its address and words come back", link is { Type: OnlineDocumentType.Link, Url: "https://example.invalid/page?a=1&b=2", Body: "A few words", MayEdit: true } && link.FolderId == guides.Id);
+        Check("a page elsewhere: one with no address is refused", await community.ShareAsync(page with { Url = "not a page" }) is { Code: "bad_address" });
+        Check("a folder that is closed: refused", await community.ShareAsync(page with { FolderId = corp.Id }) is { Code: "folder_closed" });
+        await community.ShareAsync(new NewDocument(OnlineDocumentType.Article, "Not in a folder", "x", [], []));
+        Equal("the tree: only what is in a folder", "Harness Page", string.Join("|", (await community.BrowsableAsync()).Value!.Select(d => d.Title)));
+        Equal("my articles: pages elsewhere are among them", 2, (await community.MyArticlesAsync()).Value!.Count);
+
+        // ⚠️ A change says nothing of the folder, so that one made by an older build leaves it alone.
+        var changed = (await community.EditDocumentAsync(link, new DocumentEdit("Harness Page", "Other words", [], [Ship], link.Version, link.Url))).Value!;
+        Check("a change: the folder stays, and is not sent", changed.FolderId == guides.Id && !World.Web.Seen.Last(s => s is { Method: "PUT", Route: "v1/documents/{}" }).Body.Contains("folderId", StringComparison.Ordinal));
+        Check("linked to one more thing: the address stays", (await community.LinkAsync(link.Id, Place)).Value is { Url: "https://example.invalid/page?a=1&b=2", Subjects.Count: 2 });
+        Check("moved: to another folder", (await community.MoveAsync(changed, inside.Id)).Value!.FolderId == inside.Id);
+        Check("moved: out of them all, said as null", (await community.MoveAsync(changed, null)).Value is { FolderId: null } && World.Web.Seen.Last().Body == "{\"folderId\":null}");
+
+        Check("a member: may not make a folder", await community.SaveFolderAsync(null, new("Mine", null, 0, null, [], null)) is { Code: "not_admin" });
+        Check("a member: may not read the groups", await community.GroupsAsync() is { Code: "not_admin" });
+
+        // As who runs it.
+        fake.IAmAdmin = true;
+        var told = 0;
+        void Note(IReadOnlyList<OnlineSubject> _) => told++;
+        community.Changed += Note;
+        var group = (await community.SaveGroupAsync(null, new GroupSet("Leaders", []))).Value!;
+        var made  = (await community.SaveFolderAsync(null, new FolderSet("Doctrine", null, 0, FolderAdd.Groups, [group.Id], true))).Value!;
+        Check("admin: a folder for one group", made is { Add: FolderAdd.Groups, SharedEdit: true, Groups: [{ Name: "Leaders" }] } && (await community.FoldersAsync()).Value!.MayManage);
+        Check("admin: a group a folder is left to stays", await community.RemoveGroupAsync(group.Id) is { Code: "in_use" });
+        Check("admin: somebody is put in it", (await community.SaveGroupAsync(group.Id, new GroupSet("Leaders", [new(GroupMemberKind.Character, fake.Me.Id)]))).Value is { Members: [{ Kind: GroupMemberKind.Character }] });
+        fake.IAmAdmin = false;
+        Check("in the group: may add there", (await community.FoldersAsync()).Value!.Folders.Single(f => f.Id == made.Id).MayAdd);
+        fake.IAmAdmin = true;
+        Check("admin: a folder is changed", (await community.SaveFolderAsync(made.Id, new FolderSet("Doctrines", guides.Id, 1, null, [], null))).Value is { Name: "Doctrines", Add: FolderAdd.Everyone });
+        Check("admin: one with a folder inside is not deleted", await community.RemoveFolderAsync(guides.Id) is { Code: "not_empty", Error.Length: > 0 });
+        Check("admin: an empty one is", (await community.RemoveFolderAsync(made.Id)).Ok && (await community.RemoveGroupAsync(group.Id)).Ok);
+        Equal("admin: each change of a folder is told", 3, told);
+        community.Changed -= Note;
+        fake.IAmAdmin = false;
+        await community.RemoveAllMineAsync();
+    }
+
+    // ── Other servers ────────────────────────────────────────────────────────
+
+    private static async Task ServersAsync(OnlineServers servers, OnlineServices online, AppPreferencesService prefs, SharedFits shared, FakeOnline fake)
+    {
+        (string Typed, string? Address)[] addresses =
+        [
+            ("guides.example.invalid", "https://guides.example.invalid/"), (" HTTPS://Guides.Example.Invalid/some/page?x=1 ", "https://guides.example.invalid/"),
+            ("https://guides.example.invalid:8443", "https://guides.example.invalid:8443/"), ("http://localhost:8787", "http://localhost:8787/"),
+            ("http://guides.example.invalid", null), ("https://eveconsole.com@guides.example.invalid", null), ("ftp://guides.example.invalid", null), ("", null), ("https://", null),
+        ];
+        foreach (var (typed, address) in addresses) Equal($"address: '{typed}'", address, OnlineServers.AddressOf(typed));
+
+        const string host = "guides.example.invalid", elsewhere = "other.example.invalid";
+        var theirs = new FakeOnline(host, "harness-other-key");
+        theirs.Install(World.Web);
+        var changes = 0;
+        void Count() => changes++;
+        servers.Changed += Count;
+
+        // ⚠️ The one that matters: a server that names another's EVE application could be signed in there as the user.
+        theirs.Server = theirs.Server with { EveClientId = OnlineServer.EveConsole.ClientId.ToUpperInvariant() };
+        Check("add: one with eveconsole.com's application is refused", await servers.AddAsync(host) is { Ok: false } borrowed && borrowed.Error == Localization.CommunityText.ServerBorrowed);
+        theirs.Server = theirs.Server with { EveClientId = "harness-client", Protocol = 2 };
+        Check("add: one that needs a newer build is refused", (await servers.AddAsync(host)).Error == Localization.CommunityText.ServerNewer);
+        theirs.Server = theirs.Server with { Protocol = 0 };
+        Check("add: one that is something else is refused", (await servers.AddAsync(host)).Error == Localization.CommunityText.ServerNotOne);
+        Check("add: eveconsole.com is there already", (await servers.AddAsync("api.eveconsole.com")).Error == Localization.CommunityText.ServerKnown);
+        Check("add: no plain http", (await servers.AddAsync("http://" + host)).Error == Localization.CommunityText.ServerBadAddress);
+        Check("add: none of those was kept", (await servers.AllAsync()).Count == 1 && changes == 0);
+
+        theirs.Server = new ServerAnswer(" Harness\nCorporation  " + new string('x', 90), "0.3.0", 1, "harness-client", false);
+        var added = (await servers.AddAsync(host)).Value!;
+        Check("add: its name on one line, and not a page of it", added.Server.Name.StartsWith("Harness Corporation x", StringComparison.Ordinal) && added.Server.Name.Length == 60);
+        Check("add: kept, and told", (await servers.AllAsync()) is [{ Server.IsEveConsole: true }, var kept] && kept == added && changes == 1);
+        Check("add: twice is said", (await servers.AddAsync($"https://{host}/")).Error == Localization.CommunityText.ServerKnown);
+
+        var second = new FakeOnline(elsewhere, "harness-third-key") { Server = theirs.Server with { Name = "Another" } };
+        second.Install(World.Web);
+        Check("add: one with an added server's application is refused", (await servers.AddAsync(elsewhere)).Error == Localization.CommunityText.ServerBorrowed);
+
+        // Each has its own sign-in, and is sent its own key.
+        Check("sign-in: that of eveconsole.com is not for the other", await online.AccountAsync() is not null && await added.Online.AccountAsync() is null && (await servers.SignedInAsync()).Count == 1);
+        Check("sign-in: nothing is asked of it before", await added.Community.CommentsAsync(Ship) is { Code: OnlineServices.NotSignedIn });
+        await theirs.SignInAsync(prefs);
+        Check("sign-in: to both", (await servers.SignedInAsync()).Count == 2);
+        List<(ServerConnection On, OnlineSubject About)> told = [];
+        void Note(ServerConnection on, IReadOnlyList<OnlineSubject> about) => told.AddRange(about.Select(a => (on, a)));
+        servers.ContentChanged += Note;
+        var before = fake.Comments.Count;
+        await added.Community.PostCommentAsync(Ship, "For us alone");
+        servers.ContentChanged -= Note;
+        Check("posted: on the one server only", theirs.Comments.Single().Body == "For us alone" && fake.Comments.Count == before);
+        Check("posted: told with where", told.SequenceEqual([(added, Ship)]));
+
+        var fit  = theirs.AddDocument(new NewDocument(OnlineDocumentType.Fit, "Corporation Fit", "[Rifter, Corporation Fit]", [], [Ship]), Other, DateTimeOffset.UtcNow);
+        var mine = (await shared.NewestAsync()).Fits.Single(f => f.Document.Id == fit.Id);
+        Check("shared fits: of every server, each read from its own", (await shared.NewestAsync()).Fits.Count == 2 && mine.Reference == $"{fit.Id}@https://{host}/"
+                                                                       && (await shared.ReadAsync(mine.Reference)).Value is { Body: "[Rifter, Corporation Fit]" });
+        Check("a reference to a server not known here: nothing", await servers.FindAsync("abc@https://unknown.example.invalid/") is null);
+
+        // Asked again before a sign-in: its application may have changed since.
+        theirs.Server = new ServerAnswer("Renamed", "0.3.1", 1, "harness-client-2", true);
+        var again = (await servers.RefreshAsync(added)).Value!;
+        Check("asked again: what it says now", again.Server is { Name: "Renamed", ClientId: "harness-client-2", Open: true } && (await servers.AllAsync())[1] == again && await again.Online.AccountAsync() is not null);
+        theirs.Server = theirs.Server with { EveClientId = OnlineServer.EveConsole.ClientId };
+        Check("asked again: one that took another's application since is refused", (await servers.RefreshAsync(again)).Error == Localization.CommunityText.ServerBorrowed);
+
+        await servers.RemoveAsync(again);
+        Check("removed: signed out there and forgotten, eveconsole.com untouched", (await servers.AllAsync()).Count == 1 && await again.Online.AccountAsync() is null && await online.AccountAsync() is not null
+                                                                                 && World.Web.Seen.Any(s => s.Host == host && s.Route == "v1/auth/sign-out"));
+        await servers.RemoveAsync(servers.EveConsole);
+        Check("removed: never eveconsole.com's own", (await servers.AllAsync()).Count == 1 && await online.AccountAsync() is not null);
+        servers.Changed -= Count;
+    }
+
     // ── Refusals ─────────────────────────────────────────────────────────────
 
     private static async Task RefusalsAsync(World world, OnlineServices online, CommunityService community, AppPreferencesService prefs, FakeOnline fake)
     {
-        string[] codes = ["daily_limit", "not_found", "changed", "empty", "no_title", "too_long", "too_many_links", "bad_tags", "outside_picture", "not_a_fit"];
+        string[] codes = ["daily_limit", "not_found", "changed", "empty", "no_title", "too_long", "too_many_links", "bad_tags", "outside_picture", "not_a_fit",
+                          "not_member", "folder_closed", "bad_folder", "bad_address", "not_admin", "not_empty", "in_use", "too_many"];
         HashSet<string> said = [];
         foreach (var code in codes)
         {

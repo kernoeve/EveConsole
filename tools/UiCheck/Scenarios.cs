@@ -44,12 +44,13 @@ static partial class Scenarios
         await Run("tabs and windows", TabsAndWindows);
         await Run("tool containers", ToolContainers);
         await Run("community", Community);
+        await Run("articles", Articles);
     }
 
     private static async Task Run(string name, Func<Task> body)
     {
-        // UICHECK_SCENARIO=<name> runs that one alone, for working on it; CI never sets it.
-        if (Environment.GetEnvironmentVariable("UICHECK_SCENARIO") is { Length: > 0 } only && only != name) return;
+        // UICHECK_SCENARIO=<name> runs that one alone, or a few with commas between, for working on them; CI never sets it.
+        if (Environment.GetEnvironmentVariable("UICHECK_SCENARIO") is { Length: > 0 } only && !only.Split(',').Contains(name)) return;
         Check.Where = name;
         var clock = Stopwatch.StartNew();
         var checksBefore = Check.Count;

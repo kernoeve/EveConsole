@@ -1,3 +1,5 @@
+using System.Text.Json.Serialization;
+
 namespace EveConsole.Services.Online;
 
 // What the online services are sent and answer, as openapi.yaml describes it. The names here are the
@@ -18,6 +20,9 @@ public sealed record OnlineSubject(string Kind, long Id)
 
 public sealed record OnlineCharacter(long Id, string Name);
 
+/// <summary>What a server says of itself, before anybody signs in.</summary>
+public sealed record ServerAnswer(string Name, string Version, int Protocol, string EveClientId, bool Open);
+
 public sealed record SubjectCount(long Id, int Comments, int Documents);
 public sealed record SubjectCounts(string Kind, IReadOnlyList<SubjectCount> Subjects);
 
@@ -37,26 +42,88 @@ public static class OnlineDocumentType
     public const string Article = "article";
     public const string Fit     = "fit";
     public const string Layout  = "layout";
+
+    /// <summary>A page on another site: its address and a few words, never the page itself.</summary>
+    public const string Link    = "link";
 }
 
 /// <summary>A document in a list: everything but its text, of which an article shows its start.</summary>
+/// <param name="Url">Where a link goes.</param>
+/// <param name="FolderId">The folder it can be browsed in, or null.</param>
+/// <param name="EditedBy">Who last changed it, when that was not its author.</param>
 public sealed record ListedDocument(
     string Id, string Type, string Title, string Excerpt, IReadOnlyList<string> Tags, IReadOnlyList<OnlineSubject> Subjects,
-    OnlineCharacter Author, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, int Version, bool Mine);
+    OnlineCharacter Author, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, int Version, bool Mine,
+    string? Url = null, string? FolderId = null, OnlineCharacter? EditedBy = null, bool MayEdit = false);
 
 /// <summary>A document with its text: Markdown for an article, EFT text for a fit, JSON for a layout.</summary>
 public sealed record OnlineDocument(
     string Id, string Type, string Title, string Excerpt, IReadOnlyList<string> Tags, IReadOnlyList<OnlineSubject> Subjects,
-    OnlineCharacter Author, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, int Version, bool Mine, string Body);
+    OnlineCharacter Author, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, int Version, bool Mine, string Body,
+    string? Url = null, string? FolderId = null, OnlineCharacter? EditedBy = null, bool MayEdit = false);
 
 public sealed record DocumentPage(IReadOnlyList<ListedDocument> Documents, string? NextCursor);
 
 public sealed record NewDocument(
-    string Type, string Title, string Body, IReadOnlyList<string> Tags, IReadOnlyList<OnlineSubject> Subjects);
+    string Type, string Title, string Body, IReadOnlyList<string> Tags, IReadOnlyList<OnlineSubject> Subjects,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Url = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? FolderId = null);
 
 /// <param name="Version">The version the change was made from: one made from an older is refused.</param>
 public sealed record DocumentEdit(
-    string Title, string Body, IReadOnlyList<string> Tags, IReadOnlyList<OnlineSubject> Subjects, int Version);
+    string Title, string Body, IReadOnlyList<string> Tags, IReadOnlyList<OnlineSubject> Subjects, int Version,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] string? Url = null);
+
+/// <summary>Where a document can be browsed: a folder, or null for none.</summary>
+public sealed record DocumentMove(string? FolderId);
+
+// ── Folders, and who may add to them ─────────────────────────────────────────
+
+/// <summary>Who may add to a folder.</summary>
+public static class FolderAdd
+{
+    public const string Everyone = "everyone";
+    public const string Groups   = "groups";
+    public const string Admins   = "admins";
+}
+
+public sealed record GroupName(string Id, string Name);
+
+/// <summary>What a folder itself says. Null goes by the folder above.</summary>
+public sealed record FolderRules(string? Add, IReadOnlyList<string> Groups, bool? SharedEdit);
+
+/// <param name="ParentId">Null for one directly under the root, where only admins may add.</param>
+/// <param name="Documents">How many are in it, not counting the folders inside.</param>
+/// <param name="Own">What it says itself; the rest is what that comes to, with the folders above.</param>
+/// <param name="SharedEdit">Whether whoever may add here may also change what others put here.</param>
+/// <param name="MayAdd">Whether the signed-in character may.</param>
+public sealed record OnlineFolder(
+    string Id, string? ParentId, string Name, int Position, int Documents, FolderRules Own,
+    string Add, IReadOnlyList<GroupName> Groups, bool SharedEdit, bool MayAdd);
+
+public sealed record FolderList(IReadOnlyList<OnlineFolder> Folders, bool MayManage);
+
+/// <summary>A folder as an admin makes or changes it.</summary>
+public sealed record FolderSet(string Name, string? ParentId, int Position, string? Add, IReadOnlyList<string> Groups, bool? SharedEdit);
+
+/// <summary>The kinds of thing a group can hold. A corporation or an alliance means whoever is in it now.</summary>
+public static class GroupMemberKind
+{
+    public const string Character   = "character";
+    public const string Corporation = "corporation";
+    public const string Alliance    = "alliance";
+}
+
+public sealed record GroupMember(string Kind, long Id);
+
+/// <summary>A list of who. Two are always there: who may use the server, and who runs it.</summary>
+public sealed record OnlineGroup(string Id, string Name, bool BuiltIn, IReadOnlyList<GroupMember> Members)
+{
+    public const string MembersId = "members", AdminsId = "admins";
+}
+
+public sealed record GroupList(IReadOnlyList<OnlineGroup> Groups);
+public sealed record GroupSet(string Name, IReadOnlyList<GroupMember> Members);
 
 public sealed record RemovedAnswer(int Removed);
 

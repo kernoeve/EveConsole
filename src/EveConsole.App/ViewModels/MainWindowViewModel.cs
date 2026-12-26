@@ -1449,6 +1449,7 @@ public partial class MainWindowViewModel : ReactiveObject
             "killmails"      => (ShellText.NavKillmails,      KillmailBrowserVm, true),
             "battle_report"  => (ShellText.NavBattleReport,   BattleReportVm,    true),
             "community"      => (CommunityText.TabCommunity,  CommunityVm,      true),
+            "articles"       => (CommunityText.TabArticles,   ArticlesVm,       true),
             "eve_mail"       => (ShellText.NavEveMail,       EveMailVm,         true),
             "messages"       => (ShellText.NavMessages,      MessagesVm,        true),
             "group_chat"     => (ShellText.NavGroupChat,     GroupChatVm,       true),
@@ -1742,8 +1743,8 @@ public partial class MainWindowViewModel : ReactiveObject
         EntityNavigator.Instance.OpenContract  = id => { OpenTool("contracts"); ContractsVm.SelectById(id); };
         EntityNavigator.Instance.OpenPublicContract = id => { OpenTool("contracts"); ContractsVm.SelectPublicById(id); };
         EntityNavigator.Instance.OpenNotification = id => { OpenTool("notifications"); NotificationsVm.ShowNotification(id); };
-        EntityNavigator.Instance.OpenDocument  = id => { OpenTool("community"); CommunityVm.Open(id); };
-        EntityNavigator.Instance.ShareDocument = draft => { OpenTool("community"); _ = CommunityVm.ShareAsync(draft); };
+        EntityNavigator.Instance.OpenDocument  = reference => { OpenTool("community"); _ = CommunityVm.OpenAsync(reference); };
+        EntityNavigator.Instance.ShareDocument = (draft, to) => { OpenTool("community"); _ = CommunityVm.Pane.ShareAsync(draft, to); };
         EntityNavigator.Instance.OpenFit       = eft => { OpenTool("fitting"); _ = FittingVm.OpenEftAsync(eft); };
         EntityNavigator.Instance.AddLayout     = shared =>
         {
@@ -1824,6 +1825,7 @@ public partial class MainWindowViewModel : ReactiveObject
         CopyOf("killmails", () => KillmailBrowserVm, () => Make<KillmailBrowserViewModel>(CharacterVm.Characters));
         CopyOf("battle_report", () => BattleReportVm, NewBattleReport);
         CopyOf("community", () => CommunityVm);
+        CopyOf("articles", () => ArticlesVm);
         CopyOf("eve_mail", () => EveMailVm, () => Make<EveMailViewModel>(CharacterVm.Characters));
         CopyOf("notifications", () => NotificationsVm);
         CopyOf("data", () => ExplorerVm, () => Make<EsiExplorerViewModel>());
@@ -1953,6 +1955,7 @@ public partial class MainWindowViewModel : ReactiveObject
                 new NavItem("messages", ShellText.NavMessages),
                 new NavItem("eve_mail", ShellText.NavEveMail),
                 new NavItem("community", CommunityText.TabCommunity),
+                new NavItem("articles", CommunityText.TabArticles),
                 new NavItem("notifications", ShellText.NavNotifications),
             ]),
             new("data", ShellText.NavGroupData,

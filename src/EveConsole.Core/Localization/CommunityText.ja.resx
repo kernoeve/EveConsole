@@ -304,4 +304,274 @@
   <data name="NoArticlesToLink" xml:space="preserve">
     <value>ここにリンクできる記事はほかにありません。</value>
   </data>
+  <data name="TabArticles" xml:space="preserve">
+    <value>記事</value>
+  </data>
+  <data name="KindLink" xml:space="preserve">
+    <value>ウェブページ</value>
+  </data>
+  <data name="FilterLinks" xml:space="preserve">
+    <value>ウェブページ</value>
+  </data>
+  <data name="LastChangedBy" xml:space="preserve">
+    <value>最終変更: {0}</value>
+  </data>
+  <data name="AddWebPage" xml:space="preserve">
+    <value>ウェブページを追加</value>
+  </data>
+  <data name="TipAddWebPage" xml:space="preserve">
+    <value>他のサイトの記事をここに載せます。ページは元の場所に残り、アドレスだけが保存されます。</value>
+  </data>
+  <data name="HeadingLink" xml:space="preserve">
+    <value>ウェブページ</value>
+  </data>
+  <data name="LinkNote" xml:space="preserve">
+    <value>ページ自体はコピーされません。開いた人には元のサイトが表示します。</value>
+  </data>
+  <data name="UrlHint" xml:space="preserve">
+    <value>ページのアドレス（https:// で始まるもの）</value>
+  </data>
+  <data name="LinkBodyHint" xml:space="preserve">
+    <value>内容の簡単な説明。空のままでもかまいません。</value>
+  </data>
+  <data name="OpenInBrowser" xml:space="preserve">
+    <value>ブラウザーで開く</value>
+  </data>
+  <data name="TipServer" xml:space="preserve">
+    <value>サーバー</value>
+  </data>
+  <data name="ServerReadersNote" xml:space="preserve">
+    <value>{0} にサインインしている全員が、あなたのキャラクター名とともにこれを読めます。</value>
+  </data>
+  <data name="Browsable" xml:space="preserve">
+    <value>「記事」ツールに表示</value>
+  </data>
+  <data name="TipBrowsable" xml:space="preserve">
+    <value>フォルダーに入れ、ほかの人が一覧から見つけられるようにします。入れない場合は、検索とリンク先から見つかります。</value>
+  </data>
+  <data name="Folder" xml:space="preserve">
+    <value>フォルダー</value>
+  </data>
+  <data name="NoFolder" xml:space="preserve">
+    <value>フォルダーに入れない</value>
+  </data>
+  <data name="NoFolderForYou" xml:space="preserve">
+    <value>このサーバーには、あなたが追加できるフォルダーがありません。</value>
+  </data>
+  <data name="MoveToFolder" xml:space="preserve">
+    <value>フォルダーへ移動</value>
+  </data>
+  <data name="Move" xml:space="preserve">
+    <value>移動</value>
+  </data>
+  <data name="SearchArticlesHint" xml:space="preserve">
+    <value>タイトルとタグを検索</value>
+  </data>
+  <data name="NoArticles" xml:space="preserve">
+    <value>フォルダーに入った記事はまだありません。</value>
+  </data>
+  <data name="ArticlesSignedOut" xml:space="preserve">
+    <value>ほかの EVE Console ユーザーが書いた記事は、任意のオンラインサービスの一部です。読むには EVE キャラクター 1 人でサインインするか、所属コーポレーションまたはアライアンスのサーバーを追加してください。</value>
+  </data>
+  <data name="FolderForEveryone" xml:space="preserve">
+    <value>ここには誰でも記事を追加できます。</value>
+  </data>
+  <data name="FolderForAdmins" xml:space="preserve">
+    <value>ここに記事を追加できるのはサーバーの管理者だけです。</value>
+  </data>
+  <data name="FolderForGroups" xml:space="preserve">
+    <value>ここに記事を追加できるグループ: {0}</value>
+  </data>
+  <data name="NewFolder" xml:space="preserve">
+    <value>新しいフォルダー</value>
+  </data>
+  <data name="EditFolder" xml:space="preserve">
+    <value>フォルダーを編集</value>
+  </data>
+  <data name="DeleteFolder" xml:space="preserve">
+    <value>フォルダーを削除</value>
+  </data>
+  <data name="ConfirmDeleteFolder" xml:space="preserve">
+    <value>フォルダー {0} を削除しますか？削除できるのは空のフォルダーだけです。</value>
+  </data>
+  <data name="FolderName" xml:space="preserve">
+    <value>名前</value>
+  </data>
+  <data name="FolderInside" xml:space="preserve">
+    <value>場所</value>
+  </data>
+  <data name="TopLevel" xml:space="preserve">
+    <value>最上位</value>
+  </data>
+  <data name="WhoMayAdd" xml:space="preserve">
+    <value>記事を追加できる人</value>
+  </data>
+  <data name="AddAsAbove" xml:space="preserve">
+    <value>上のフォルダーと同じ（最上位では管理者のみ）</value>
+  </data>
+  <data name="AddEveryone" xml:space="preserve">
+    <value>全員</value>
+  </data>
+  <data name="AddGroups" xml:space="preserve">
+    <value>次のグループ</value>
+  </data>
+  <data name="AddAdmins" xml:space="preserve">
+    <value>管理者のみ</value>
+  </data>
+  <data name="WhoMayEdit" xml:space="preserve">
+    <value>記事を変更できる人</value>
+  </data>
+  <data name="EditAsAbove" xml:space="preserve">
+    <value>上のフォルダーと同じ（最上位では書いた人）</value>
+  </data>
+  <data name="EditAuthor" xml:space="preserve">
+    <value>書いた人だけ</value>
+  </data>
+  <data name="EditShared" xml:space="preserve">
+    <value>ここに記事を追加できる人</value>
+  </data>
+  <data name="FolderReadNote" xml:space="preserve">
+    <value>サーバーにサインインできる人は全員、フォルダーの中身を読めます。</value>
+  </data>
+  <data name="SaveFolder" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>グループ</value>
+  </data>
+  <data name="TipGroups" xml:space="preserve">
+    <value>サインインできる人、管理者、フォルダーを任せられるグループ</value>
+  </data>
+  <data name="GroupsOn" xml:space="preserve">
+    <value>{0} のグループ</value>
+  </data>
+  <data name="GroupMembers" xml:space="preserve">
+    <value>メンバー</value>
+  </data>
+  <data name="GroupAdmins" xml:space="preserve">
+    <value>管理者</value>
+  </data>
+  <data name="AboutMembers" xml:space="preserve">
+    <value>このサーバーにサインインできる人。コーポレーションやアライアンスは、現在所属している全員を指します。</value>
+  </data>
+  <data name="AboutMembersOpen" xml:space="preserve">
+    <value>このサーバーは誰にでも開かれているため、サインインにここへの登録は必要ありません。</value>
+  </data>
+  <data name="AboutAdmins" xml:space="preserve">
+    <value>このサーバーの運営者。フォルダーとグループを作り、すべてのフォルダーに追加できます。キャラクターのみ。</value>
+  </data>
+  <data name="AboutGroup" xml:space="preserve">
+    <value>コーポレーションの幹部など、独自のグループ。フォルダーを任せられます。</value>
+  </data>
+  <data name="NewGroupHint" xml:space="preserve">
+    <value>新しいグループ</value>
+  </data>
+  <data name="DeleteGroup" xml:space="preserve">
+    <value>グループを削除</value>
+  </data>
+  <data name="ConfirmDeleteGroup" xml:space="preserve">
+    <value>グループ {0} を削除しますか？</value>
+  </data>
+  <data name="MemberHint" xml:space="preserve">
+    <value>正確な名前</value>
+  </data>
+  <data name="MemberNotFound" xml:space="preserve">
+    <value>{0} は見つかりません。</value>
+  </data>
+  <data name="KindCharacter" xml:space="preserve">
+    <value>キャラクター</value>
+  </data>
+  <data name="KindCorporation" xml:space="preserve">
+    <value>コーポレーション</value>
+  </data>
+  <data name="KindAlliance" xml:space="preserve">
+    <value>アライアンス</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>削除</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>完了</value>
+  </data>
+  <data name="ServersTitle" xml:space="preserve">
+    <value>その他のサーバー</value>
+  </data>
+  <data name="ServersNote" xml:space="preserve">
+    <value>コーポレーションやアライアンスは、コメント、記事、フィット、レイアウト用に独自のサーバーを運用できます。ここにアドレスを追加し、キャラクターでサインインしてください。その内容が eveconsole.com を通ることはありません。</value>
+  </data>
+  <data name="ServerAddressHint" xml:space="preserve">
+    <value>guides.example.com</value>
+  </data>
+  <data name="AddServer" xml:space="preserve">
+    <value>サーバーを追加</value>
+  </data>
+  <data name="ServerForMembers" xml:space="preserve">
+    <value>メンバー限定</value>
+  </data>
+  <data name="ServerForEveryone" xml:space="preserve">
+    <value>誰でも利用可能</value>
+  </data>
+  <data name="ConfirmRemoveServer" xml:space="preserve">
+    <value>{0} を削除してサインアウトしますか？そこに投稿した内容はサーバーに残ります。</value>
+  </data>
+  <data name="ServerBadAddress" xml:space="preserve">
+    <value>サーバーのアドレスではありません。https:// で始まる安全なアドレスが必要です。</value>
+  </data>
+  <data name="ServerKnown" xml:space="preserve">
+    <value>そのサーバーはすでに登録されています。</value>
+  </data>
+  <data name="ServerNotOne" xml:space="preserve">
+    <value>そのアドレスに EVE Console サーバーはありません。</value>
+  </data>
+  <data name="ServerNoAnswer" xml:space="preserve">
+    <value>サーバーが応答しませんでした: {0}</value>
+  </data>
+  <data name="ServerNewer" xml:space="preserve">
+    <value>そのサーバーには、より新しい EVE Console が必要です。</value>
+  </data>
+  <data name="ServerBorrowed" xml:space="preserve">
+    <value>そのサーバーは別のサーバーの EVE アプリケーションでサインインします。あなたになりすまして使われるおそれがあるため、拒否しました。</value>
+  </data>
+  <data name="ErrNotMember" xml:space="preserve">
+    <value>あなたのキャラクターはこのサーバーのメンバーではありません。メンバーは管理者が決めます。</value>
+  </data>
+  <data name="ErrFolderClosed" xml:space="preserve">
+    <value>そのフォルダーには追加できません。</value>
+  </data>
+  <data name="ErrBadFolder" xml:space="preserve">
+    <value>そのフォルダーはもうありません。</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>ウェブページのアドレスではありません。</value>
+  </data>
+  <data name="ErrNotAdmin" xml:space="preserve">
+    <value>これができるのはサーバーの管理者だけです。</value>
+  </data>
+  <data name="ErrNotEmpty" xml:space="preserve">
+    <value>そのフォルダーにはまだ何か入っています。先に移動するか削除してください。</value>
+  </data>
+  <data name="ErrInUse" xml:space="preserve">
+    <value>そのグループに任せているフォルダーがあります。先にフォルダーを変更してください。</value>
+  </data>
+  <data name="ErrTooMany" xml:space="preserve">
+    <value>サーバーの上限に達しています。</value>
+  </data>
+  <data name="ShowPage" xml:space="preserve">
+    <value>ページを表示</value>
+  </data>
+  <data name="TipShowPage" xml:space="preserve">
+    <value>ここに表示します。ウェブブラウザーと同じく、サイトにはアクセスが伝わります。以後、{0} のページは選ぶとすぐに表示されます。</value>
+  </data>
+  <data name="PageBack" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="PageForward" xml:space="preserve">
+    <value>進む</value>
+  </data>
+  <data name="PageReload" xml:space="preserve">
+    <value>再読み込み</value>
+  </data>
+  <data name="PageTrouble" xml:space="preserve">
+    <value>ページが停止しました。再読み込みするか、「ブラウザーで開く」を使ってください。</value>
+  </data>
 </root>

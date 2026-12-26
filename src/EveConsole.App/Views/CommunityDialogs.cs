@@ -13,6 +13,9 @@ internal static class CommunityDialogs
         async author => TopLevel.GetTopLevel(view) is Window owner ? await new ReportDialog(author).ShowDialog<ReportRequest?>(owner) : null
     );
 
+    public static Func<IReadOnlyList<FolderChoice>, string?, Task<FolderChoice?>> PickFolder(Control view) =>
+        async (folders, now) => TopLevel.GetTopLevel(view) is Window owner ? await new PickFolderDialog(folders, now).ShowDialog<FolderChoice?>(owner) : null;
+
     public static Func<IReadOnlyList<DocumentRowVm>, string, Task<DocumentRowVm?>> PickArticle(Control view) =>
         async (articles, subject) => TopLevel.GetTopLevel(view) is Window owner ? await new LinkArticleDialog(articles, subject).ShowDialog<DocumentRowVm?>(owner) : null;
 }
