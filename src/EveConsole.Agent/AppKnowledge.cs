@@ -329,17 +329,20 @@ public static class AppKnowledge
         corporation or faction here.
 
         ### Eve Mail
-        Read and compose EVE mail from within EVE Console.
+        Read and write EVE mail.
+
+        ### Group Chat and Messages
+        Channels, and direct messages, of Jabber, Mumble, IRC and EVEChat. EVEChat is on the servers
+        signed in to under Settings > Online Services: channels with threads, pictures and formatting,
+        which its admins make under Manage Chat. You cannot read it or post to it.
 
         ### Community
-        Articles, ship fits and client layouts that other EVE Console users have shared with
-        everybody, and the user's own to write, change or take down. Search by title, or filter by
-        kind or Mine Only. A fit opens in the Fitting tool, and a layout is added to Client Layouts.
-        Share, in either of those tools, brings one here to publish. Items, solar systems and NPC
-        stations have a Community tab: comments, and what was shared about them. An article links to
-        those while it is edited, or with Link an Article on such a tab. All of it needs the optional
-        sign-in under Settings > Online Services, to eveconsole.com's server or one a corporation runs
-        for itself, under Other Servers. Set Up Your Own there makes one on the user's Cloudflare
+        Articles, ship fits and client layouts shared with everybody, and the user's own to write,
+        change or take down. A fit opens in the Fitting tool, a layout in Client Layouts; Share in
+        either brings one here to publish. Items, solar systems and NPC stations have a Community
+        tab: comments, and what was shared about them; Link an Article there adds one. All of it
+        needs the optional sign-in under Settings > Online Services, to eveconsole.com's server or
+        one a corporation runs for itself, under Other Servers. Set Up Your Own there makes one on the user's Cloudflare
         account; for Docker see github.com/kernoeve/eveconsole-services.
 
         ### Articles
@@ -353,11 +356,10 @@ public static class AppKnowledge
         Clear Web Page Data signs out of sites shown in the app.
 
         ### Notifications
-        The in-game notifications synced for your characters: structure alerts, wars, insurance,
-        corporation and faction messages and more. One sent to several of your characters is one
-        row listing them all, unread while any has not read it. Filter by character, type, sender
-        type and date (last 30 days by default), or Unread only; the selected row's formatted
-        body shows below. A notification card on the Overview opens here. Needs the
+        The in-game notifications synced for your characters. One sent to several is one row
+        listing them all, unread while any has not read it. Filter by character, type, sender
+        type and date (last 30 days by default), or Unread only; the selected row's body shows
+        below. A notification card on the Overview opens here. Needs the
         esi-characters.read_notifications.v1 scope.
 
         ### Structure Browser
