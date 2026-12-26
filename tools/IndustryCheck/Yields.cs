@@ -84,8 +84,8 @@ static class YieldChecks
         var max = await yields.LoadAsync();
         Check("yields: the best ones until something else is chosen",
             yields.Choice == Best && max is { Source: YieldSource.Max, Problem: YieldProblem.None }
-            && OfOre(max) == 0.9063 && max.For(Ice, IceGroup, 25) == 0.9063 && max.For(MoonOre, MoonGroup, 25) == 0.9063
-            && max.For(Map.ModI, 910_999, 7) == 0.55 && max.For(Gas, GasGroup, 2) == 0.95, max.Signature);
+            && Near(OfOre(max), 0.9063) && Near(max.For(Ice, IceGroup, 25), 0.9063) && Near(max.For(MoonOre, MoonGroup, 25), 0.9063)
+            && Near(max.For(Map.ModI, 910_999, 7), 0.55) && Near(max.For(Gas, GasGroup, 2), 0.95), max.Signature);
 
         await yields.SaveAsync(Best with { Source = YieldSource.Fixed, Ore = 70, Ice = 71, MoonOre = 72, Other = 50.5m, Gas = 190 });
         var set = await yields.LoadAsync();
