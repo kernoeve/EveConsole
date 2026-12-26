@@ -70,7 +70,8 @@ public partial class BackgroundProcessesView : UserControl
 
     private void OnScheduleTabChanged(object? sender, SelectionChangedEventArgs e)
     {
-        if (ScheduleTabControl.SelectedIndex == 1 && _vm is not null) _ = _vm.LoadMarketScheduleAsync();
+        // ⚠️ A row picked in a list on one of the tabs says so here too, and loading the list again in the middle of that fails.
+        if (ReferenceEquals(e.Source, ScheduleTabControl) && ScheduleTabControl.SelectedIndex == 1 && _vm is not null) _ = _vm.LoadMarketScheduleAsync();
     }
 
     private async void OnTick(object? sender, EventArgs e)

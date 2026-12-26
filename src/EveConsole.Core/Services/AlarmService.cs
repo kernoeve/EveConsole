@@ -51,6 +51,7 @@ public sealed class AlarmService : ReactiveObject
 
     /// <summary>One evaluation pass at a time — the timer loop and a trigger must not overlap.</summary>
     private readonly SemaphoreSlim _passGate = new(1, 1);
+    private static readonly TimeSpan LongestPrimeWait = TimeSpan.FromSeconds(10);
 
     /// <summary>
     /// Saves the pass's bookkeeping (last checked, last error) for every alarm still there.
@@ -273,6 +274,9 @@ public sealed class AlarmService : ReactiveObject
     /// </summary>
     public async Task PrimeAsync(long alarmId, CancellationToken ct = default)
     {
+        // ⚠️ Not beside a pass: both would bank the same keys, and the pass would lose its whole save over it. Whoever saves
+        // an alarm waits for this, so not for ever: one left unprimed is primed by the next pass.
+        if (!await _passGate.WaitAsync(LongestPrimeWait, ct)) return;
         try
         {
             await using var db = await _dbFactory.CreateDbContextAsync(ct);
@@ -300,6 +304,7 @@ public sealed class AlarmService : ReactiveObject
             // Leaving it unprimed is safe — the next tick primes it instead.
             _errors.Log("AlarmService", $"prime {alarmId}", ex);
         }
+        finally { _passGate.Release(); }
     }
 
     private async Task RunAsync(CancellationToken ct)
