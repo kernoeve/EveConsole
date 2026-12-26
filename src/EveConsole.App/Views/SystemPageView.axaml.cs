@@ -28,6 +28,17 @@ public partial class SystemPageView : UserControl
     // DataContext.
     private SystemPageViewModel? Vm => DataContext as SystemPageViewModel;
 
+    /// <summary>A right-click on the system's name: set it as a destination in the game.</summary>
+    private void OnNameContextRequested(object? sender, ContextRequestedEventArgs e)
+    {
+        if (Vm is not { } vm || sender is not Control name) return;
+        var items = new List<Control>();
+        DestinationMenu.AddTo(items, name, vm.SystemId, vm.Name);
+        if (items.Count == 0) return;
+        new ContextMenu { ItemsSource = items }.Open(name);
+        e.Handled = true;
+    }
+
     private void OnOpenRegion(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
         => Vm?.OpenRegion();
     private void OnOpenConstellation(object? sender, Avalonia.Interactivity.RoutedEventArgs e)

@@ -422,6 +422,9 @@ public class SystemPageViewModel : ReactiveObject
     private string _name = "";
     public string Name { get => _name; private set => this.RaiseAndSetIfChanged(ref _name, value); }
 
+    /// <summary>The system shown, or 0 before one is.</summary>
+    public int SystemId => _systemId;
+
     private string _region = "";
     public string Region { get => _region; private set => this.RaiseAndSetIfChanged(ref _region, value); }
 

@@ -428,7 +428,7 @@ public sealed class RouteTabViewModel : MapTabViewModel
         var problems = new List<string>();
         foreach (var c in characters)
             if (await Task.Run(() => _planner.SendToAutopilotAsync(c.Id, plan)) is { } problem)
-                problems.Add($"{c.Name}: {problem}");
+                problems.Add($"{c.Name}: {AutopilotText.Why(problem)}");
 
         Message = problems.Count == 0
             ? string.Format(MapText.RouteSent, string.Join(", ", characters.Select(c => c.Name)), RoutePlannerService.Waypoints(plan).Count)

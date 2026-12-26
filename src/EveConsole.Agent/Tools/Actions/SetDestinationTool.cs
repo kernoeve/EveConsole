@@ -1,8 +1,8 @@
 using System.Data.Common;
 using System.Text;
 using System.Text.Json;
-using EveConsole.Api;
 using EveConsole.Data;
+using EveConsole.Services;
 
 namespace EveConsole.Agent.Tools.Actions;
 
@@ -25,9 +25,7 @@ namespace EveConsole.Agent.Tools.Actions;
 /// </summary>
 public sealed class SetDestinationTool : IAgentTool
 {
-    private const string Endpoint = "https://esi.evetech.net/ui/autopilot/waypoint/";
-
-    private readonly EsiClient _esi;
+    private readonly Autopilot _autopilot;
 
     public string Name => "set_destination";
 
@@ -70,7 +68,7 @@ public sealed class SetDestinationTool : IAgentTool
         required = new[] { "system" },
     };
 
-    public SetDestinationTool(EsiClient esi) => _esi = esi;
+    public SetDestinationTool(Autopilot autopilot) => _autopilot = autopilot;
 
     public async Task<string> ExecuteAsync(JsonElement input, CancellationToken ct = default)
     {
@@ -89,8 +87,9 @@ public sealed class SetDestinationTool : IAgentTool
         if (system.Error is not null) return system.Error;
 
         // ── The character(s) ──────────────────────────────────────────────────
-        var online = await OnlineCharactersAsync(conn, ct);
-        List<(long Id, string Name, string Where)> targets;
+        var characters = await _autopilot.CharactersAsync(ct);
+        var online = characters.Where(c => c.Online).ToList();
+        List<CharacterPlace> targets;
 
         if (allOnline)
         {
@@ -99,10 +98,10 @@ public sealed class SetDestinationTool : IAgentTool
         }
         else if (charName.Length > 0)
         {
-            var match = await ResolveCharacterAsync(conn, charName, ct);
+            var match = characters.FirstOrDefault(c => string.Equals(c.Name, charName, StringComparison.OrdinalIgnoreCase));
             if (match is null)
                 return $"No character named '{charName}' is set up in EVE Console. Online now: {Describe(online)}.";
-            targets = [match.Value];
+            targets = [match];
         }
         else if (online.Count == 1)
         {
@@ -120,28 +119,17 @@ public sealed class SetDestinationTool : IAgentTool
         }
 
         // ── The call(s) ───────────────────────────────────────────────────────
-        var url = $"{Endpoint}?destination_id={system.Id}"
-                + $"&add_to_beginning=false"
-                + $"&clear_other_waypoints={(addToRoute ? "false" : "true")}";
-
-        var lines = new List<string>();
-        foreach (var (id, name, where) in targets)
+        var outcomes = await _autopilot.SetAsync(targets, system.Id, addToRoute, ct);
+        var lines = outcomes.Select(o => o.Problem switch
         {
-            var r = await _esi.RequestRawAsync(HttpMethod.Post, url, null, id, ct);
-            if (r.StatusCode == 0)
-                lines.Add($"{name}: not attempted — {r.Error}");
-            else if (!r.IsSuccess)
-                lines.Add($"{name}: ESI refused ({r.StatusCode}) — {Trim(r.Error ?? "", 200)}"
-                        + (r.StatusCode is 401 or 403 ? " The character's token may lack the write_waypoint scope; re-authorising them fixes that." : ""));
-            else
-                lines.Add($"{name}: destination {(addToRoute ? "added" : "set")} to {system.Name}"
-                        + (where.Length > 0 ? $" (currently in {where})" : "")
-                        + (where == system.Name ? " — they are already there" : "")
-                        + ".");
-        }
-
+            { NeedsSignIn: true } => $"{o.Character.Name}: not set — they haven't given the permission to set a destination; signing in again in EVE Console fixes that.",
+            { } problem           => $"{o.Character.Name}: not set — {problem.Detail}",
+            null => $"{o.Character.Name}: destination {(addToRoute ? "added" : "set")} to {system.Name}"
+                  + (o.Character.System.Length > 0 ? $" (currently in {o.Character.System})" : "")
+                  + (o.Character.SystemId == system.Id ? " — they are already there" : "") + ".",
+        });
         return string.Join("\n", lines)
-             + (lines.All(l => l.Contains("destination ")) ? "" : "\nSay which succeeded and which did not.");
+             + (outcomes.All(o => o.Problem is null) ? "" : "\nSay which succeeded and which did not.");
     }
 
     // ── Lookups ───────────────────────────────────────────────────────────────
@@ -174,43 +162,9 @@ public sealed class SetDestinationTool : IAgentTool
         };
     }
 
-    private static async Task<(long Id, string Name, string Where)?> ResolveCharacterAsync(
-        DbConnection conn, string name, CancellationToken ct)
-    {
-        await using var cmd = conn.Command("""
-            SELECT c."Id", c."Name", COALESCE(s."Name", '')
-            FROM "Characters" c
-            LEFT JOIN "CharacterStatuses" cs ON cs."CharacterId" = c."Id"
-            LEFT JOIN "SdeSolarSystems" s ON s."SolarSystemId" = cs."SolarSystemId"
-            WHERE LOWER(c."Name") = LOWER(@n)
-            LIMIT 1
-            """);
-        AddParam(cmd, "@n", name);
-        await using var rdr = await cmd.ExecuteReaderAsync(ct);
-        return await rdr.ReadAsync(ct) ? (rdr.GetInt64(0), rdr.GetString(1), rdr.GetString(2)) : null;
-    }
-
-    /// <summary>Everyone the app currently sees as logged in, with where they are.</summary>
-    private static async Task<List<(long Id, string Name, string Where)>> OnlineCharactersAsync(
-        DbConnection conn, CancellationToken ct)
-    {
-        var list = new List<(long, string, string)>();
-        await using var cmd = conn.Command($"""
-            SELECT c."Id", c."Name", COALESCE(s."Name", '')
-            FROM "CharacterStatuses" cs
-            JOIN "Characters" c ON c."Id" = cs."CharacterId"
-            LEFT JOIN "SdeSolarSystems" s ON s."SolarSystemId" = cs."SolarSystemId"
-            WHERE {AgentSqlDialect.IsTrue("cs.\"Online\"")}
-            ORDER BY c."Name"
-            """);
-        await using var rdr = await cmd.ExecuteReaderAsync(ct);
-        while (await rdr.ReadAsync(ct)) list.Add((rdr.GetInt64(0), rdr.GetString(1), rdr.GetString(2)));
-        return list;
-    }
-
-    private static string Describe(List<(long Id, string Name, string Where)> chars) =>
+    private static string Describe(List<CharacterPlace> chars) =>
         chars.Count == 0 ? "nobody"
-        : string.Join(", ", chars.Select(c => c.Where.Length > 0 ? $"{c.Name} ({c.Where})" : c.Name));
+        : string.Join(", ", chars.Select(c => c.System.Length > 0 ? $"{c.Name} ({c.System})" : c.Name));
 
     private static void AddParam(DbCommand cmd, string name, object value)
     {
@@ -219,8 +173,6 @@ public sealed class SetDestinationTool : IAgentTool
         p.Value = value;
         cmd.Parameters.Add(p);
     }
-
-    private static string Trim(string s, int max) => s.Length <= max ? s : s[..max] + "…";
 
     private static string Text(JsonElement input, string name) =>
         input.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String

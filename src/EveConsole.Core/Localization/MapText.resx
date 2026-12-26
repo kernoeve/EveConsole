@@ -2727,6 +2727,42 @@ No capital system, so no zone</value>
     <value>No character is logged in; the game only takes a destination for a character who is.</value>
     <comment>Route planner message.</comment>
   </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>Add waypoint</value>
+    <comment>Right-click menu on a solar system: adds it to the end of the route in the game.</comment>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0} (no character logged in)</value>
+    <comment>Right-click menu, greyed out. {0} is Set destination or Add waypoint; the rest is why it can't be used.</comment>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>Choose several…</value>
+    <comment>Under Set destination and Add waypoint: opens a list to tick several characters in.</comment>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>Choose characters</value>
+    <comment>Title of the window where characters logged in are ticked, to send a destination to them.</comment>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>Send</value>
+    <comment>Button: sends the destination or waypoint to the ticked characters.</comment>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>Destination {0} set for {1}.</value>
+    <comment>Message. {0} a solar system, {1} the names of the characters it was set for.</comment>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>Waypoint {0} added for {1}.</value>
+    <comment>Message. {0} a solar system, {1} the names of the characters whose route it was added to.</comment>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>Not set for {0}: {1}</value>
+    <comment>Message, one line for each character it failed for. {0} the character, {1} why.</comment>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>the permission is missing. Sign this character in again.</value>
+    <comment>Why a destination was not set for a character, after their name and a colon.</comment>
+  </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>Clear the route here and on the map</value>
     <comment>Tooltip of the route planner's Clear button.</comment>

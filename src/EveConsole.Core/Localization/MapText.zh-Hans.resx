@@ -2006,6 +2006,33 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   <data name="RouteNobodyOnline" xml:space="preserve">
     <value>没有角色在线；游戏只接受已登录角色的目的地。</value>
   </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>添加航标</value>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0}（没有已登录的角色）</value>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>选择多个…</value>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>选择角色</value>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>发送</value>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>已为 {1} 设置目的地 {0}。</value>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>已为 {1} 添加航标 {0}。</value>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>未能为 {0} 设置：{1}</value>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>缺少权限。请重新登录该角色。</value>
+  </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>清除此处和地图上的路线</value>
   </data>

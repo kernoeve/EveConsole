@@ -256,7 +256,7 @@ internal static class MapChecks
                                        && !RoutePlannerService.BridgeUsable(new BridgeDirection(1, 2, 0, "", 0, "", null, 0), 0));
 
         Check("waypoints: none for an empty plan", RoutePlannerService.Waypoints(new RoutePlan([], true)).Count == 0);
-        Check("autopilot: no ESI, said so", await router.SendToAutopilotAsync(PilotA, bridged) == "ESI is not available.");
+        Check("autopilot: no ESI, said so", await router.SendToAutopilotAsync(PilotA, bridged) is { Detail: "ESI is not available." });
     }
 
     // ── The universe map ───────────────────────────────────────────────────────

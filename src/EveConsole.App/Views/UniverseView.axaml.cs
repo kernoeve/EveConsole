@@ -11,8 +11,8 @@ public partial class UniverseView : UserControl
     public UniverseView() => InitializeComponent();
 
     /// <summary>
-    /// A right-click on a system: put it on the route avoid list, or take it off — whichever it
-    /// is not. Regions and empty map have nothing to offer.
+    /// A right-click on a system: set it as a destination in the game, and put it on the route avoid
+    /// list, or take it off — whichever it is not. Regions and empty map have nothing to offer.
     /// </summary>
     private void OnMapContextRequested(object? sender, ContextRequestedEventArgs e)
     {
@@ -25,7 +25,11 @@ public partial class UniverseView : UserControl
             Header = string.Format(avoided ? MapText.AvoidRemove : MapText.AvoidAdd, node.Label),
         };
         item.Click += (_, _) => RouteAvoidList.Toggle(node.Id);
-        new ContextMenu { ItemsSource = new[] { item } }.Open(canvas);
+        var items = new List<Control>();
+        DestinationMenu.AddTo(items, canvas, node.Id, node.Label);
+        if (items.Count > 0) items.Add(new Separator());
+        items.Add(item);
+        new ContextMenu { ItemsSource = items }.Open(canvas);
         e.Handled = true;
     }
 }

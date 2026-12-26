@@ -121,6 +121,7 @@ public partial class IntelToolView : UserControl
         if (row.CanShowOnMap) items.Add(Item(IntelText.MenuShowOnMap, row.ShowOnMap));
         items.Add(Item(IntelText.MenuCopySystem, () => _ = CopyAsync(row.SystemName)));
         if (vm.Watch is { } watch) items.AddRange(IntelWatchMenu.ForPilot(watch, row.WatchSet, row.CharacterId, row.Name));
+        DestinationMenu.AddTo(items, this, row.SystemId, row.SystemName);
         new ContextMenu { ItemsSource = items }.Open(sender as Control ?? this);
     }
 
@@ -141,6 +142,7 @@ public partial class IntelToolView : UserControl
         items.Add(Item(IntelText.MenuOpenSystem, row.OpenSystem));
         if (row.CanShowOnMap) items.Add(Item(IntelText.MenuShowOnMap, row.ShowOnMap));
         items.Add(Item(IntelText.MenuCopySystem, () => _ = CopyAsync(row.SystemName)));
+        DestinationMenu.AddTo(items, this, row.SystemId, row.SystemName);
         new ContextMenu { ItemsSource = items }.Open(sender as Control ?? this);
     }
 
@@ -180,6 +182,7 @@ public partial class IntelToolView : UserControl
         if (row.CanShowOnMap) items.Add(Item(IntelText.MenuShowOnMap, row.ShowOnMap));
         items.Add(Item(IntelText.MenuCopySystem, () => _ = CopyAsync(row.SystemName)));
         if (row.OnePilotId > 0) items.Add(Item(IntelText.MenuOpenPilot, row.OpenPilot));
+        DestinationMenu.AddTo(items, this, row.SystemId, row.SystemName);
         new ContextMenu { ItemsSource = items }.Open(sender as Control ?? this);
     }
 
@@ -203,6 +206,7 @@ public partial class IntelToolView : UserControl
         items.Add(Item(IntelText.MenuOpenSystem, row.OpenSystem));
         if (row.CanShowOnMap) items.Add(Item(IntelText.MenuShowOnMap, row.ShowOnMap));
         items.Add(Item(IntelText.MenuCopySystem, () => _ = CopyAsync(row.SystemName)));
+        DestinationMenu.AddTo(items, this, row.SystemId, row.SystemName);
         new ContextMenu { ItemsSource = items }.Open(sender as Control ?? this);
     }
 

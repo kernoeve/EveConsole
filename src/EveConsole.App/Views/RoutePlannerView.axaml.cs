@@ -42,7 +42,7 @@ public partial class RoutePlannerView : UserControl
 
     /// <summary>
     /// A right-click on a step of the route: put its system on the avoid list, or take it off —
-    /// whichever it is not. Built when asked, so the words match the list as it is now.
+    /// whichever it is not — and set that system alone as a destination. Built when asked, so the words match the list as it is now.
     /// </summary>
     private void OnStepContextRequested(object? sender, ContextRequestedEventArgs e)
     {
@@ -56,7 +56,9 @@ public partial class RoutePlannerView : UserControl
             Header = string.Format(avoided ? MapText.AvoidRemove : MapText.AvoidAdd, step.Label),
         };
         item.Click += (_, _) => RouteAvoidList.Toggle(step.Step.SystemId);
-        new ContextMenu { ItemsSource = new[] { item } }.Open(row);
+        var items = new List<Control> { item };
+        DestinationMenu.AddTo(items, row, step.Step.SystemId, step.Label);
+        new ContextMenu { ItemsSource = items }.Open(row);
         e.Handled = true;
     }
 }

@@ -57,7 +57,7 @@ public sealed class RoutePlannerService(
     IDbContextFactory<AppDbContext> dbFactory,
     SystemGraph                     graph,
     JumpBridgeService?              bridges  = null,
-    EsiClient?                      esi      = null,
+    Autopilot?                      autopilot = null,
     EveScoutService?                eveScout = null)
 {
     /// <summary>What a jump into a system the preference shuns costs, against 1 for any jump —
@@ -211,9 +211,6 @@ public sealed class RoutePlannerService(
 
     // ── The autopilot ────────────────────────────────────────────────────────
 
-    private const string WaypointEndpoint = "https://esi.evetech.net/ui/autopilot/waypoint/";
-    public const string WaypointScope = "esi-ui.write_waypoint.v1";
-
     /// <summary>
     /// What the game is told to fly: each Ansiblex on the route, in order, then the destination.
     /// The game knows no bridges or wormholes, so a waypoint on each bridge is what brings the
@@ -236,26 +233,11 @@ public sealed class RoutePlannerService(
 
     /// <summary>
     /// Sets the route in the game for one character: the first waypoint replaces whatever was
-    /// there, the rest follow it. Null when it went through; otherwise why not, in ESI's words.
+    /// there, the rest follow it. Null when it went through; otherwise why not.
     /// The character must be logged in for the game to take it.
     /// </summary>
-    public async Task<string?> SendToAutopilotAsync(long characterId, RoutePlan plan, CancellationToken ct = default)
-    {
-        if (esi is null) return "ESI is not available.";
-        var first = true;
-        foreach (var id in Waypoints(plan))
-        {
-            var url = $"{WaypointEndpoint}?destination_id={id}&add_to_beginning=false&clear_other_waypoints={(first ? "true" : "false")}";
-            var r = await esi.RequestRawAsync(HttpMethod.Post, url, null, characterId, ct);
-            if (!r.IsSuccess) return r.StatusCode == 0 ? r.Error ?? "" : $"{r.StatusCode} {r.Error}";
-            first = false;
-        }
-
-        // The route the game now flies, for the intel alarms to watch ahead of the character. The game took the
-        // route whatever happens here, so a failure to store it is not the send failing: the alarms then only
-        // watch around the character, as for a route set in the game.
-        try { await Intel.CharacterRouteStore.SaveAsync(dbFactory, characterId, [.. plan.Steps.Select(s => s.SystemId)], AppClock.UtcNow, ct); }
-        catch (Exception ex) when (ex is not OperationCanceledException) { }
-        return null;
-    }
+    public async Task<AutopilotProblem?> SendToAutopilotAsync(long characterId, RoutePlan plan, CancellationToken ct = default) =>
+        autopilot is null
+            ? new AutopilotProblem(false, "ESI is not available.")
+            : await autopilot.SendAsync(characterId, Waypoints(plan), addToRoute: false, [.. plan.Steps.Select(s => s.SystemId)], ct);
 }

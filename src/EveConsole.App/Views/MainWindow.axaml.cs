@@ -742,17 +742,22 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         if (DataContext is MainWindowViewModel vm) vm.OpenTool("alarms");
     }
 
+    /// <summary>The main window, even from a tool in a window of its own.</summary>
+    internal static MainWindow? From(Visual at) =>
+        TopLevel.GetTopLevel(at) as MainWindow
+        ?? (Application.Current?.ApplicationLifetime as Avalonia.Controls.ApplicationLifetimes.IClassicDesktopStyleApplicationLifetime)?.MainWindow as MainWindow;
+
     private int _toastShown;
 
     /// <summary>A message in the middle of the tools for a moment, then faded — for an action from
     /// any tool with nothing else to show for it. A second while one shows starts the moment again.</summary>
-    public async Task ShowToastAsync(string message)
+    public async Task ShowToastAsync(string message, double seconds = 2.2)
     {
         if (string.IsNullOrEmpty(message)) return;
         var mine = ++_toastShown;
         AppToastText.Text = message;
         AppToast.Opacity  = 1;
-        await Task.Delay(TimeSpan.FromSeconds(2.2));
+        await Task.Delay(TimeSpan.FromSeconds(seconds));
         if (mine == _toastShown) AppToast.Opacity = 0;
     }
 

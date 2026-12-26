@@ -2048,6 +2048,33 @@ Pas de système capitale, donc pas de zone</value>
   <data name="RouteNobodyOnline" xml:space="preserve">
     <value>Aucun personnage n'est connecté ; le jeu n'accepte une destination que pour un personnage connecté.</value>
   </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>Ajouter une étape</value>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0} (aucun personnage connecté)</value>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>En choisir plusieurs…</value>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>Choisir des personnages</value>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>Envoyer</value>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>Destination {0} définie pour {1}.</value>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>Étape {0} ajoutée pour {1}.</value>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>Non définie pour {0} : {1}</value>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>l'autorisation manque. Reconnectez ce personnage.</value>
+  </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>Effacer l'itinéraire ici et sur la carte</value>
   </data>

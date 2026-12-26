@@ -2132,6 +2132,33 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   <data name="RouteNobodyOnline" xml:space="preserve">
     <value>Ни один персонаж не в игре; игра принимает пункт назначения только для персонажа в игре.</value>
   </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>Добавить путевую точку</value>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0} (нет персонажей в игре)</value>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>Выбрать нескольких…</value>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>Выбор персонажей</value>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>Отправить</value>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>Пункт назначения {0} задан: {1}.</value>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>Путевая точка {0} добавлена: {1}.</value>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>Не задано для {0}: {1}</value>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>нет разрешения. Войдите этим персонажем заново.</value>
+  </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>Убрать маршрут здесь и на карте</value>
   </data>

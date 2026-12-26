@@ -56,6 +56,7 @@ public partial class IntelEventRow : UserControl
         if (row.CanShowOnMap) items.Add(Item(IntelText.MenuShowOnMap, row.ShowOnMap));
         items.Add(Item(IntelText.MenuCopySystem, () => _ = CopyAsync(row.SystemName)));
         if (row.CanOpenInTool) items.Add(Item(IntelText.MenuOpenInTool, row.OpenInTool));
+        DestinationMenu.AddTo(items, this, row.SystemId, row.SystemName);
         // On a pilot: "Always alert" and "Ignore" for them.
         var picked = (e.Source as Avalonia.StyledElement)?.DataContext switch
         {

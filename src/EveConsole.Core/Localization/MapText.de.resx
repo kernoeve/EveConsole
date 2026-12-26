@@ -2048,6 +2048,33 @@ Kein Hauptstadtsystem, daher keine Zone</value>
   <data name="RouteNobodyOnline" xml:space="preserve">
     <value>Kein Charakter ist eingeloggt; das Spiel nimmt ein Ziel nur für einen eingeloggten Charakter an.</value>
   </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>Wegpunkt hinzufügen</value>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0} (kein Charakter eingeloggt)</value>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>Mehrere auswählen…</value>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>Charaktere auswählen</value>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>Senden</value>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>Ziel {0} gesetzt für {1}.</value>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>Wegpunkt {0} hinzugefügt für {1}.</value>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>Nicht gesetzt für {0}: {1}</value>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>Die Berechtigung fehlt. Melden Sie diesen Charakter erneut an.</value>
+  </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>Die Route hier und auf der Karte löschen</value>
   </data>

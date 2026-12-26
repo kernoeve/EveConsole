@@ -2006,6 +2006,33 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   <data name="RouteNobodyOnline" xml:space="preserve">
     <value>ログイン中のキャラクターがいません。ゲームはログイン中のキャラクターにしか目的地を設定できません。</value>
   </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>経由地点を追加</value>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0}（ログイン中のキャラクターなし）</value>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>複数選択…</value>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>キャラクターを選択</value>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>送信</value>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>目的地{0}を設定しました：{1}</value>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>経由地点{0}を追加しました：{1}</value>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>{0}には設定できませんでした：{1}</value>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>権限がありません。このキャラクターでもう一度サインインしてください。</value>
+  </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>こことマップ上のルートを消去</value>
   </data>

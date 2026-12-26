@@ -614,6 +614,7 @@ public static class ServiceRegistration
         services.AddSingleton<OverviewData>();
         services.AddSingleton<OwnerAccounts>();
         services.AddSingleton<CharacterWhereabouts>();
+        services.AddSingleton<Autopilot>();
         services.AddSingleton<GameDataBuilds>();
         services.AddSingleton<Services.Intel.IntelLookup>();
         services.AddSingleton<TableBrowser>();

@@ -2048,6 +2048,33 @@ Sin sistema capital, así que sin zona</value>
   <data name="RouteNobodyOnline" xml:space="preserve">
     <value>No hay ningún personaje conectado; el juego solo acepta un destino para un personaje conectado.</value>
   </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>Añadir punto de ruta</value>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0} (ningún personaje conectado)</value>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>Elegir varios…</value>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>Elegir personajes</value>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>Enviar</value>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>Destino {0} fijado para {1}.</value>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>Punto de ruta {0} añadido para {1}.</value>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>No se fijó para {0}: {1}</value>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>falta el permiso. Vuelve a iniciar sesión con este personaje.</value>
+  </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>Borra la ruta aquí y en el mapa</value>
   </data>

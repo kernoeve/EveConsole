@@ -2006,6 +2006,33 @@ XQ1-Z2 &lt;-&gt; 9-97XQ
   <data name="RouteNobodyOnline" xml:space="preserve">
     <value>접속 중인 캐릭터가 없습니다. 게임은 접속 중인 캐릭터에게만 목적지를 설정합니다.</value>
   </data>
+  <data name="MenuAddWaypoint" xml:space="preserve">
+    <value>웨이포인트 추가</value>
+  </data>
+  <data name="MenuNobodyLoggedIn" xml:space="preserve">
+    <value>{0} (접속 중인 캐릭터 없음)</value>
+  </data>
+  <data name="MenuChooseSeveral" xml:space="preserve">
+    <value>여러 명 선택…</value>
+  </data>
+  <data name="ChoosePilotsTitle" xml:space="preserve">
+    <value>캐릭터 선택</value>
+  </data>
+  <data name="ChoosePilotsSet" xml:space="preserve">
+    <value>보내기</value>
+  </data>
+  <data name="DestinationSet" xml:space="preserve">
+    <value>목적지 {0} 설정됨: {1}</value>
+  </data>
+  <data name="WaypointAdded" xml:space="preserve">
+    <value>웨이포인트 {0} 추가됨: {1}</value>
+  </data>
+  <data name="DestinationNotSet" xml:space="preserve">
+    <value>{0}에게 설정하지 못했습니다: {1}</value>
+  </data>
+  <data name="DestinationNeedsSignIn" xml:space="preserve">
+    <value>권한이 없습니다. 이 캐릭터로 다시 로그인하십시오.</value>
+  </data>
   <data name="TipRouteClear" xml:space="preserve">
     <value>여기와 지도에서 경로 지우기</value>
   </data>
