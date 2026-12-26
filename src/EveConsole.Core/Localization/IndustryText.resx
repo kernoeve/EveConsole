@@ -1565,7 +1565,7 @@
     <comment>Tooltip on the locked security class in Indy Parks, when the typed system decides it.</comment>
   </data>
   <data name="FittingNpcUnlinked" xml:space="preserve">
-    <value>NPC station — it takes no rigs. Link the station to list the services it offers.</value>
+    <value>NPC station — it takes no rigs. Link the station to list the services it offers. For a player structure, choose its type above.</value>
     <comment>Indy Parks, under a structure's rigs: an NPC station not yet linked to a real station.</comment>
   </data>
   <data name="FittingNpcLinked" xml:space="preserve">
@@ -1579,6 +1579,42 @@
   <data name="FittingByHand" xml:space="preserve">
     <value>Entered by hand — this fitting is also written to the linked structure.</value>
     <comment>Indy Parks, under a structure's rigs: the fitting was typed in and is copied to the linked structure.</comment>
+  </data>
+  <data name="GapNoSystem" xml:space="preserve">
+    <value>No known solar system, so job costs leave out the system cost index.</value>
+    <comment>Indy Parks, on a structure: what is missing and what that does. No solar system is filled in, or not one the game has.</comment>
+  </data>
+  <data name="GapNoServices" xml:space="preserve">
+    <value>No service modules, so no job could run here. Plans use it all the same.</value>
+    <comment>Indy Parks, on a player structure: no service module is listed, so in the game no job could run there. The app's plans use the structure all the same.</comment>
+  </data>
+  <data name="GapStillNpc" xml:space="preserve">
+    <value>The type is NPC station, but this looks like a player structure. Its rigs and bonuses are left out.</value>
+    <comment>Indy Parks, on a structure whose type is NPC station though its name or link is a player structure's.</comment>
+  </data>
+  <data name="GapEmptyRigs" xml:space="preserve">
+    <value>Empty rig slots: {0} of {1}. They add no bonus.</value>
+    <comment>Indy Parks, on a structure. {0} = empty rig slots, {1} = rig slots in all.</comment>
+  </data>
+  <data name="GapNotLinked" xml:space="preserve">
+    <value>No actual facility linked, so running jobs can't be matched to it.</value>
+    <comment>Indy Parks, on a structure not linked to a real station or structure in the game.</comment>
+  </data>
+  <data name="GapNoTax" xml:space="preserve">
+    <value>The tax is 0 %. Check that the owner charges none.</value>
+    <comment>Indy Parks, on a player structure whose facility tax is 0.</comment>
+  </data>
+  <data name="TipGapMustFix" xml:space="preserve">
+    <value>Fix this: costs or jobs are wrong without it.</value>
+    <comment>Indy Parks, tooltip on a structure's gap.</comment>
+  </data>
+  <data name="TipGapWorthChecking" xml:space="preserve">
+    <value>Worth checking. It can be right as it is.</value>
+    <comment>Indy Parks, tooltip on a structure's gap that may be meant.</comment>
+  </data>
+  <data name="TipParkHasGap" xml:space="preserve">
+    <value>A structure in this park is missing something that makes costs or jobs wrong. Open the park to see what.</value>
+    <comment>Indy Parks, tooltip on the mark beside a park in the list.</comment>
   </data>
   <data name="FacilityNotLinked" xml:space="preserve">
     <value>Not linked — jobs here won't be rig-checked</value>

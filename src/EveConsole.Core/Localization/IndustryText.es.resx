@@ -1175,7 +1175,7 @@
     <value>Se toma de la seguridad del propio sistema. Borra o cambia el sistema para elegirla a mano.</value>
   </data>
   <data name="FittingNpcUnlinked" xml:space="preserve">
-    <value>Estación PNJ: no admite complementos. Vincula la estación para ver los servicios que ofrece.</value>
+    <value>Estación PNJ: no admite complementos. Vincula la estación para ver los servicios que ofrece. Si es una estructura de jugadores, elige su tipo arriba.</value>
   </data>
   <data name="FittingNpcLinked" xml:space="preserve">
     <value>Estación PNJ: no admite complementos, y sus módulos de servicio representan los servicios propios de la estación.</value>
@@ -1185,6 +1185,33 @@
   </data>
   <data name="FittingByHand" xml:space="preserve">
     <value>Introducido a mano: este equipamiento también se escribe en la estructura vinculada.</value>
+  </data>
+  <data name="GapNoSystem" xml:space="preserve">
+    <value>Sin sistema solar conocido: los costes de los trabajos no incluyen el índice de costes del sistema.</value>
+  </data>
+  <data name="GapNoServices" xml:space="preserve">
+    <value>Sin módulos de servicio: aquí no podría hacerse ningún trabajo. Los planes la usan igualmente.</value>
+  </data>
+  <data name="GapStillNpc" xml:space="preserve">
+    <value>El tipo es estación PNJ, pero parece una estructura de jugadores. Faltan sus complementos y bonificaciones.</value>
+  </data>
+  <data name="GapEmptyRigs" xml:space="preserve">
+    <value>Ranuras de complemento vacías: {0} de {1}. No dan bonificación.</value>
+  </data>
+  <data name="GapNotLinked" xml:space="preserve">
+    <value>Sin instalación real vinculada: no se le pueden asociar trabajos en curso.</value>
+  </data>
+  <data name="GapNoTax" xml:space="preserve">
+    <value>El impuesto es 0 %. Comprueba que el dueño no cobre ninguno.</value>
+  </data>
+  <data name="TipGapMustFix" xml:space="preserve">
+    <value>Corrígelo: sin esto, los costes o los trabajos no son correctos.</value>
+  </data>
+  <data name="TipGapWorthChecking" xml:space="preserve">
+    <value>Conviene revisarlo. Puede estar bien así.</value>
+  </data>
+  <data name="TipParkHasGap" xml:space="preserve">
+    <value>A una estructura de este parque le falta algo, y los costes o los trabajos no son correctos. Abre el parque para ver qué es.</value>
   </data>
   <data name="FacilityNotLinked" xml:space="preserve">
     <value>Sin vincular: no se comprobarán los complementos de los trabajos de aquí</value>

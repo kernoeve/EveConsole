@@ -1175,7 +1175,7 @@
     <value>Aus der Sicherheitsstufe des Systems übernommen. Leeren oder ändern Sie das System, um sie von Hand zu wählen.</value>
   </data>
   <data name="FittingNpcUnlinked" xml:space="preserve">
-    <value>NPC-Station – sie nimmt keine Rigs auf. Verknüpfen Sie die Station, um ihre angebotenen Dienste aufzulisten.</value>
+    <value>NPC-Station – sie nimmt keine Rigs auf. Verknüpfen Sie die Station, um ihre angebotenen Dienste aufzulisten. Für eine Spielerstruktur wählen Sie oben ihren Typ.</value>
   </data>
   <data name="FittingNpcLinked" xml:space="preserve">
     <value>NPC-Station – sie nimmt keine Rigs auf, und ihre Dienstmodule stehen für die eigenen Dienste der Station.</value>
@@ -1185,6 +1185,33 @@
   </data>
   <data name="FittingByHand" xml:space="preserve">
     <value>Von Hand eingegeben – diese Ausrüstung wird auch in die verknüpfte Struktur übernommen.</value>
+  </data>
+  <data name="GapNoSystem" xml:space="preserve">
+    <value>Kein bekanntes Sonnensystem, daher fehlt der Systemkostenindex in den Auftragskosten.</value>
+  </data>
+  <data name="GapNoServices" xml:space="preserve">
+    <value>Keine Dienstmodule, daher könnte hier kein Auftrag laufen. Pläne nutzen die Struktur trotzdem.</value>
+  </data>
+  <data name="GapStillNpc" xml:space="preserve">
+    <value>Der Typ ist NPC-Station, aber dies sieht nach einer Spielerstruktur aus. Ihre Rigs und Boni fehlen.</value>
+  </data>
+  <data name="GapEmptyRigs" xml:space="preserve">
+    <value>Leere Rig-Slots: {0} von {1}. Sie geben keinen Bonus.</value>
+  </data>
+  <data name="GapNotLinked" xml:space="preserve">
+    <value>Keine tatsächliche Anlage verknüpft, daher lassen sich laufende Aufträge nicht zuordnen.</value>
+  </data>
+  <data name="GapNoTax" xml:space="preserve">
+    <value>Die Steuer ist 0 %. Prüfen Sie, ob der Besitzer wirklich keine erhebt.</value>
+  </data>
+  <data name="TipGapMustFix" xml:space="preserve">
+    <value>Bitte beheben: Ohne das stimmen Kosten oder Aufträge nicht.</value>
+  </data>
+  <data name="TipGapWorthChecking" xml:space="preserve">
+    <value>Einen Blick wert. Es kann so richtig sein.</value>
+  </data>
+  <data name="TipParkHasGap" xml:space="preserve">
+    <value>Einer Struktur in diesem Park fehlt etwas, wodurch Kosten oder Aufträge nicht stimmen. Öffnen Sie den Park, um es zu sehen.</value>
   </data>
   <data name="FacilityNotLinked" xml:space="preserve">
     <value>Nicht verknüpft – Aufträge hier werden nicht auf Rigs geprüft</value>

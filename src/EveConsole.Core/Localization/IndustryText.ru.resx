@@ -1187,7 +1187,7 @@
     <value>Задаётся по статусу безопасности самой системы. Очистите или измените систему, чтобы выбрать вручную.</value>
   </data>
   <data name="FittingNpcUnlinked" xml:space="preserve">
-    <value>Станция NPC — модификаторы на неё не ставятся. Привяжите станцию, чтобы увидеть её услуги.</value>
+    <value>Станция NPC — модификаторы на неё не ставятся. Привяжите станцию, чтобы увидеть её услуги. Если это сооружение игроков, выберите его тип выше.</value>
   </data>
   <data name="FittingNpcLinked" xml:space="preserve">
     <value>Станция NPC — модификаторы на неё не ставятся, а служебные модули обозначают собственные услуги станции.</value>
@@ -1197,6 +1197,33 @@
   </data>
   <data name="FittingByHand" xml:space="preserve">
     <value>Введено вручную — это оснащение также записывается в привязанное сооружение.</value>
+  </data>
+  <data name="GapNoSystem" xml:space="preserve">
+    <value>Звёздная система не указана или неизвестна, поэтому в стоимость проектов не входит индекс затрат системы.</value>
+  </data>
+  <data name="GapNoServices" xml:space="preserve">
+    <value>Нет служебных модулей, поэтому проекты здесь выполняться не могут. В планах сооружение всё равно используется.</value>
+  </data>
+  <data name="GapStillNpc" xml:space="preserve">
+    <value>Выбран тип «Станция NPC», но похоже, что это сооружение игроков. Его модификаторы и бонусы не учтены.</value>
+  </data>
+  <data name="GapEmptyRigs" xml:space="preserve">
+    <value>Пустых слотов для модификаторов: {0} из {1}. Бонусов они не дают.</value>
+  </data>
+  <data name="GapNotLinked" xml:space="preserve">
+    <value>Реальный объект не привязан, поэтому текущие проекты с ним не сопоставить.</value>
+  </data>
+  <data name="GapNoTax" xml:space="preserve">
+    <value>Налог 0 %. Проверьте, что владелец его не берёт.</value>
+  </data>
+  <data name="TipGapMustFix" xml:space="preserve">
+    <value>Исправьте: без этого стоимость или проекты неверны.</value>
+  </data>
+  <data name="TipGapWorthChecking" xml:space="preserve">
+    <value>Стоит проверить. Возможно, так и должно быть.</value>
+  </data>
+  <data name="TipParkHasGap" xml:space="preserve">
+    <value>В этом промпарке у сооружения чего-то не хватает, и стоимость или проекты неверны. Откройте промпарк, чтобы увидеть, чего именно.</value>
   </data>
   <data name="FacilityNotLinked" xml:space="preserve">
     <value>Не привязано — проекты здесь не проверяются на модификаторы</value>

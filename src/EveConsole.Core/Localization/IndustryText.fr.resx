@@ -1175,7 +1175,7 @@
     <value>Classe de sécurité déterminée par la sécurité du système lui-même. Effacez ou changez le système pour la choisir à la main.</value>
   </data>
   <data name="FittingNpcUnlinked" xml:space="preserve">
-    <value>Station PNJ — elle n'accepte aucun module d'optimisation. Liez la station pour afficher les services qu'elle propose.</value>
+    <value>Station PNJ — elle n'accepte aucun module d'optimisation. Liez la station pour afficher les services qu'elle propose. Pour une structure de joueurs, choisissez son type ci-dessus.</value>
   </data>
   <data name="FittingNpcLinked" xml:space="preserve">
     <value>Station PNJ — elle n'accepte aucun module d'optimisation, et ses modules de service représentent les services propres à la station.</value>
@@ -1185,6 +1185,33 @@
   </data>
   <data name="FittingByHand" xml:space="preserve">
     <value>Saisi à la main — ce montage est aussi enregistré sur la structure liée.</value>
+  </data>
+  <data name="GapNoSystem" xml:space="preserve">
+    <value>Aucun système solaire connu : les coûts des travaux ne comptent pas l'indice de coût du système.</value>
+  </data>
+  <data name="GapNoServices" xml:space="preserve">
+    <value>Aucun module de service : aucun travail ne pourrait tourner ici. Les plans l'utilisent quand même.</value>
+  </data>
+  <data name="GapStillNpc" xml:space="preserve">
+    <value>Le type est station PNJ, mais cela ressemble à une structure de joueurs. Ses modules d'optimisation et ses bonus ne sont pas comptés.</value>
+  </data>
+  <data name="GapEmptyRigs" xml:space="preserve">
+    <value>Emplacements d'optimisation vides : {0} sur {1}. Ils n'apportent aucun bonus.</value>
+  </data>
+  <data name="GapNotLinked" xml:space="preserve">
+    <value>Aucune installation réelle liée : les travaux en cours ne peuvent pas lui être associés.</value>
+  </data>
+  <data name="GapNoTax" xml:space="preserve">
+    <value>La taxe est de 0 %. Vérifiez que le propriétaire n'en prélève pas.</value>
+  </data>
+  <data name="TipGapMustFix" xml:space="preserve">
+    <value>À corriger : sans cela, les coûts ou les travaux sont faux.</value>
+  </data>
+  <data name="TipGapWorthChecking" xml:space="preserve">
+    <value>À vérifier. Cela peut être voulu.</value>
+  </data>
+  <data name="TipParkHasGap" xml:space="preserve">
+    <value>Il manque quelque chose à une structure de ce parc, ce qui fausse les coûts ou les travaux. Ouvrez le parc pour voir quoi.</value>
   </data>
   <data name="FacilityNotLinked" xml:space="preserve">
     <value>Non liée — pas de contrôle des optimisations pour les travaux ici</value>

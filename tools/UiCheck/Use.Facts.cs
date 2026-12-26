@@ -468,6 +468,19 @@ static partial class Use
             await Ui.Wait(vm.AddStructureCommand.Execute().ToTask(), $"adding structure {i + 1}");
         await Ui.Expect(() => vm.Structures.Count == 3, $"the park holds {vm.Structures.Count} structure(s), not 3");
         Check.That(vm.Assignments.Count > 0, "the park has no production categories to assign");
+
+        // A new structure says what it is missing, the list marks its park, and both follow the fields.
+        static bool Has(StructureVm s, ParkGapKind kind) => s.Gaps.Any(g => g.Gap.Kind == kind);
+        var bare = vm.Structures[2];
+        Check.That(Has(bare, ParkGapKind.NoSystem) && Has(bare, ParkGapKind.NoServices) && Has(bare, ParkGapKind.EmptyRigs),
+            $"a new structure is missing: {string.Join(", ", bare.Gaps.Select(g => g.Gap.Kind))}");
+        Check.That(park.HasGap, "the park with an unfinished structure has no mark in the list");
+        bare.SystemName = "Sys-Bravo";
+        await Ui.Expect(() => !Has(bare, ParkGapKind.NoSystem), "the missing system is still listed after filling it in");
+        Check.That(!Has(bare, ParkGapKind.NoTax), "a tax of 1 % is listed as none");
+        bare.FacilityTax = 0;
+        Check.That(Has(bare, ParkGapKind.NoTax), "a tax of 0 is not listed");
+        bare.FacilityTax = 1;
         await Ui.Wait(vm.AutoAssignCommand.Execute().ToTask(), "auto-assigning");
         Check.That(vm.AutoAssignStatus.Length > 0, "auto-assigning said nothing");
 
@@ -543,6 +556,11 @@ static partial class Use
         vm.SelectedPark = vm.Parks.FirstOrDefault(p => p.Id == park.Id);
         await Ui.Wait(vm.SetDefaultParkCommand.Execute().ToTask(), "making the park the default");
         await Ui.Expect(() => vm.Parks.FirstOrDefault(p => p.Id == park.Id)?.IsDefault == true, "the park is not the default after setting it");
+
+        // The mark each park gets when the list is read is the one it gets when it is opened.
+        await Ui.Expect(() => vm.Structures.Count > 0 && vm.Structures.All(s => s.ParkId == park.Id), "the park did not open again");
+        var unfinished = await Ui.Services.GetRequiredService<IndyParkStore>().IncompleteAsync();
+        Check.Equal(vm.Parks.First(p => p.Id == park.Id).HasGap, unfinished.Contains(park.Id), "the park's mark when the list is read");
     }
 
     // ── Scheduler ────────────────────────────────────────────────────────────

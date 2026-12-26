@@ -1169,7 +1169,7 @@
     <value>항성계 자체의 시큐리티로 정해집니다. 직접 선택하려면 항성계를 지우거나 바꾸십시오.</value>
   </data>
   <data name="FittingNpcUnlinked" xml:space="preserve">
-    <value>NPC 정거장 — 리그를 장착할 수 없습니다. 제공하는 서비스를 표시하려면 정거장을 연결하십시오.</value>
+    <value>NPC 정거장 — 리그를 장착할 수 없습니다. 제공하는 서비스를 표시하려면 정거장을 연결하십시오. 플레이어 구조물이라면 위에서 유형을 선택하십시오.</value>
   </data>
   <data name="FittingNpcLinked" xml:space="preserve">
     <value>NPC 정거장 — 리그를 장착할 수 없으며, 서비스 모듈은 정거장 자체의 서비스를 나타냅니다.</value>
@@ -1179,6 +1179,33 @@
   </data>
   <data name="FittingByHand" xml:space="preserve">
     <value>직접 입력함 — 이 피팅은 연결된 구조물에도 기록됩니다.</value>
+  </data>
+  <data name="GapNoSystem" xml:space="preserve">
+    <value>알려진 항성계가 없어 작업 비용에 항성계 비용 지수가 빠집니다.</value>
+  </data>
+  <data name="GapNoServices" xml:space="preserve">
+    <value>서비스 모듈이 없어 여기서는 작업을 실행할 수 없습니다. 계획에는 그대로 사용됩니다.</value>
+  </data>
+  <data name="GapStillNpc" xml:space="preserve">
+    <value>유형이 NPC 정거장이지만 플레이어 구조물로 보입니다. 리그와 보너스가 빠져 있습니다.</value>
+  </data>
+  <data name="GapEmptyRigs" xml:space="preserve">
+    <value>빈 리그 슬롯: {1}개 중 {0}개. 보너스가 없습니다.</value>
+  </data>
+  <data name="GapNotLinked" xml:space="preserve">
+    <value>실제 시설이 연결되지 않아 진행 중인 작업과 맞춰 볼 수 없습니다.</value>
+  </data>
+  <data name="GapNoTax" xml:space="preserve">
+    <value>세금이 0 %입니다. 소유자가 세금을 받지 않는지 확인하십시오.</value>
+  </data>
+  <data name="TipGapMustFix" xml:space="preserve">
+    <value>수정하십시오. 이것이 없으면 비용이나 작업이 맞지 않습니다.</value>
+  </data>
+  <data name="TipGapWorthChecking" xml:space="preserve">
+    <value>확인해 보십시오. 이대로 맞을 수도 있습니다.</value>
+  </data>
+  <data name="TipParkHasGap" xml:space="preserve">
+    <value>이 산업 단지의 구조물에 빠진 것이 있어 비용이나 작업이 맞지 않습니다. 산업 단지를 열어 확인하십시오.</value>
   </data>
   <data name="FacilityNotLinked" xml:space="preserve">
     <value>연결되지 않음 — 이곳의 작업은 리그 보너스를 확인하지 않습니다</value>

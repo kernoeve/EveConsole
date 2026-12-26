@@ -50,6 +50,23 @@ public sealed partial class IndyParkStore(IDbContextFactory<AppDbContext> dbFact
             .Select(p => new ParkChoice(p.Id, p.Name, p.IsDefault)).ToListAsync(ct).ConfigureAwait(false);
     }
 
+    /// <summary>The parks with a structure whose gap makes costs or jobs wrong, by <see cref="ParkGaps"/>' rules.</summary>
+    public async Task<HashSet<int>> IncompleteAsync(CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        var structures = await db.IndyStructures.AsNoTracking().ToListAsync(ct).ConfigureAwait(false);
+        var systems    = await ResolveSystemsAsync(db, structures).ConfigureAwait(false);
+        var facilities = await ResolveFacilitiesAsync(db, structures).ConfigureAwait(false);
+        var serviced   = (await db.IndyStructureServices.AsNoTracking().Select(v => v.StructureId).Distinct().ToListAsync(ct).ConfigureAwait(false)).ToHashSet();
+        return [.. structures.Where(s => !HasSystem(s.RealStructureId, systems.GetValueOrDefault(s.Id)?.SystemId, s.SystemName)
+                                      || ParkGaps.NoServices(facilities.GetValueOrDefault(s.Id)?.TypeKey ?? s.StructureTypeKey, serviced.Contains(s.Id) ? 1 : 0))
+                             .Select(s => s.ParkId)];
+    }
+
+    /// <summary>Whether the costs find a structure's system. A linked facility the app can't see may still carry the name it was imported with.</summary>
+    public static bool HasSystem(long? linkedId, int? systemId, string systemName) =>
+        systemId is not null || (linkedId is not null && !string.IsNullOrWhiteSpace(systemName));
+
     // ── What can be fitted ────────────────────────────────────────────────
 
     public async Task<ParkFittingOptions> FittingOptionsAsync()

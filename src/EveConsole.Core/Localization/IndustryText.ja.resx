@@ -1169,7 +1169,7 @@
     <value>システム自体のセキュリティから設定されます。手動で選ぶには、システムをクリアするか変更してください。</value>
   </data>
   <data name="FittingNpcUnlinked" xml:space="preserve">
-    <value>NPCステーション — リグは装着できません。ステーションをリンクすると、提供されているサービスが一覧表示されます。</value>
+    <value>NPCステーション — リグは装着できません。ステーションをリンクすると、提供されているサービスが一覧表示されます。プレイヤーのストラクチャなら、上で種類を選んでください。</value>
   </data>
   <data name="FittingNpcLinked" xml:space="preserve">
     <value>NPCステーション — リグは装着できず、サービスモジュールはステーション自体のサービスを表します。</value>
@@ -1179,6 +1179,33 @@
   </data>
   <data name="FittingByHand" xml:space="preserve">
     <value>手動入力 — この装備はリンクしたストラクチャにも書き込まれます。</value>
+  </data>
+  <data name="GapNoSystem" xml:space="preserve">
+    <value>ソーラーシステムが不明なため、ジョブ費用にシステムコスト指数が含まれません。</value>
+  </data>
+  <data name="GapNoServices" xml:space="preserve">
+    <value>サービスモジュールがないため、ここではジョブを実行できません。計画では使われます。</value>
+  </data>
+  <data name="GapStillNpc" xml:space="preserve">
+    <value>種類はNPCステーションですが、プレイヤーのストラクチャのようです。リグとボーナスは含まれません。</value>
+  </data>
+  <data name="GapEmptyRigs" xml:space="preserve">
+    <value>空のリグスロット：{1}のうち{0}。ボーナスはありません。</value>
+  </data>
+  <data name="GapNotLinked" xml:space="preserve">
+    <value>実際の施設にリンクされていないため、進行中のジョブと照合できません。</value>
+  </data>
+  <data name="GapNoTax" xml:space="preserve">
+    <value>税が0 %です。所有者が課税していないか確認してください。</value>
+  </data>
+  <data name="TipGapMustFix" xml:space="preserve">
+    <value>修正が必要です。このままでは費用やジョブが正しくなりません。</value>
+  </data>
+  <data name="TipGapWorthChecking" xml:space="preserve">
+    <value>確認をおすすめします。このままで正しい場合もあります。</value>
+  </data>
+  <data name="TipParkHasGap" xml:space="preserve">
+    <value>このパークのストラクチャに不足があり、費用やジョブが正しくなりません。パークを開いて確認してください。</value>
   </data>
   <data name="FacilityNotLinked" xml:space="preserve">
     <value>未リンク — ここのジョブはリグのチェックが行われません</value>

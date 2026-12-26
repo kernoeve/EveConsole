@@ -1169,7 +1169,7 @@
     <value>根据该星系自身的安全等级设定。清除或更改星系后即可手动选择。</value>
   </data>
   <data name="FittingNpcUnlinked" xml:space="preserve">
-    <value>NPC 空间站——不能安装改装件。关联该空间站即可列出它提供的服务。</value>
+    <value>NPC 空间站——不能安装改装件。关联该空间站即可列出它提供的服务。如果是玩家建筑，请在上方选择其类型。</value>
   </data>
   <data name="FittingNpcLinked" xml:space="preserve">
     <value>NPC 空间站——不能安装改装件，其服务装备代表该空间站自身提供的服务。</value>
@@ -1179,6 +1179,33 @@
   </data>
   <data name="FittingByHand" xml:space="preserve">
     <value>手动输入——此装配也会写入所关联的建筑。</value>
+  </data>
+  <data name="GapNoSystem" xml:space="preserve">
+    <value>没有已知的星系，因此任务费用未计入星系成本指数。</value>
+  </data>
+  <data name="GapNoServices" xml:space="preserve">
+    <value>没有服务装备，因此这里无法运行任何任务。但计划仍会使用它。</value>
+  </data>
+  <data name="GapStillNpc" xml:space="preserve">
+    <value>类型为 NPC 空间站，但这看起来是玩家建筑。其改装件和加成未计入。</value>
+  </data>
+  <data name="GapEmptyRigs" xml:space="preserve">
+    <value>空改装件槽：{0}/{1}。不提供加成。</value>
+  </data>
+  <data name="GapNotLinked" xml:space="preserve">
+    <value>未关联实际设施，因此无法将进行中的任务与之对应。</value>
+  </data>
+  <data name="GapNoTax" xml:space="preserve">
+    <value>税率为 0 %。请确认所有者不收税。</value>
+  </data>
+  <data name="TipGapMustFix" xml:space="preserve">
+    <value>需要修正：缺少它，费用或任务会出错。</value>
+  </data>
+  <data name="TipGapWorthChecking" xml:space="preserve">
+    <value>建议检查。也可能本来就是对的。</value>
+  </data>
+  <data name="TipParkHasGap" xml:space="preserve">
+    <value>此园区有建筑缺少内容，导致费用或任务出错。打开园区查看详情。</value>
   </data>
   <data name="FacilityNotLinked" xml:space="preserve">
     <value>未关联——不会检查此处任务的改装件加成</value>
