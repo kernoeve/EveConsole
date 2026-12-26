@@ -130,6 +130,8 @@
                    Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
           </StackPanel>
 
+          <views:SellingCostsBoxes DataContext="{Binding Selling}" />
+
           <CheckBox IsChecked="{Binding BpoOnly}"
                     Content="{x:Static loc:IndustryText.SkipNonBpoTraceableItems}"
                     Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11"

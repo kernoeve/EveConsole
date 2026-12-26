@@ -1660,6 +1660,12 @@
   <data name="TipUseAcquisitionCost" xml:space="preserve">
     <value>재료를 취득 비용 기간(설정 → 시장) 동안 우리가 구매한 단위당 가격으로 계산합니다. 그 기간에 구매하지 않은 아이템은 시장 가격을 사용합니다. 제품 가치는 시장 가격을 유지합니다.</value>
   </data>
+  <data name="CalcFeePct" xml:space="preserve">
+    <value>수수료 %</value>
+  </data>
+  <data name="TipCalcSellingPct" xml:space="preserve">
+    <value>계획한 방식으로 판매할 때 드는 비용입니다. 이익과 마진에서만 차감되며 비용에는 포함되지 않습니다. 0이면 차감하지 않습니다. 다음 계산부터 적용됩니다.</value>
+  </data>
   <data name="OwnedIncludeInvented" xml:space="preserve">
     <value>발명 가능한 것 포함</value>
   </data>

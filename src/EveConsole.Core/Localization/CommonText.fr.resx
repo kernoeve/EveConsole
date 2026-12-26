@@ -154,6 +154,24 @@
   <data name="ErrorWithMessage" xml:space="preserve">
     <value>Erreur : {0}</value>
   </data>
+  <data name="SalesTaxPct" xml:space="preserve">
+    <value>Taxe de vente %</value>
+  </data>
+  <data name="BrokerFeePct" xml:space="preserve">
+    <value>Frais de courtage %</value>
+  </data>
+  <data name="TipSalesTaxPct" xml:space="preserve">
+    <value>Déduite de chaque bénéfice affiché ici : toute vente sur le marché la paie. Si le champ est vide, c'est ce que votre portefeuille montre que vous payez d'habitude, ou 7,5 s'il ne montre rien.</value>
+  </data>
+  <data name="TipBrokerFeePct" xml:space="preserve">
+    <value>Déduits du bénéfice quand vous passez un ordre de vente ; vendre à un ordre d'achat n'en paie pas. Les structures de joueurs fixent les leurs. Si le champ est vide, c'est ce que votre portefeuille montre que vous payez d'habitude, ou 3 s'il ne montre rien.</value>
+  </data>
+  <data name="ErrSalesTaxPct" xml:space="preserve">
+    <value>Veuillez saisir une taxe de vente entre 0 et 100 pour cent (ou laisser vide pour utiliser celle de votre portefeuille).</value>
+  </data>
+  <data name="ErrBrokerFeePct" xml:space="preserve">
+    <value>Veuillez saisir des frais de courtage entre 0 et 100 pour cent (ou laisser vide pour utiliser ceux de votre portefeuille).</value>
+  </data>
   <data name="PriceTypeBuy" xml:space="preserve">
     <value>Achat</value>
   </data>

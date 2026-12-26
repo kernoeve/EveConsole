@@ -39,6 +39,7 @@ static partial class Scenarios
         await Run("stores add and rename", StoresAddAndRename);
         await Run("item browser search", ItemBrowserSearch);
         await Run("assets saved filters", AssetsSavedFilters);
+        await Run("profit after fees", ProfitAfterFees);
         await Run("corp activity income sort", CorpActivityIncomeSort);
         await Run("worklist task", WorklistTask);
         await Run("fitting new fit and EFT", FittingNewFitAndEft);
@@ -575,6 +576,7 @@ static partial class Scenarios
 
         // What the app does when an SDE import finishes.
         await Ui.Wait(vm.ReloadGameDataAsync(), "reloading the game data");
+        await Ui.Until(() => vm.IsReady, 30);   // still reading when asked, it reads again afterwards
         if (!Check.That(vm.IsReady, $"the fitting tool is not ready with game data present (status '{vm.Status}')")) return;
         var hull = vm.Hulls.FirstOrDefault(h => h.Name == "Harness Frigate");
         if (!Check.That(hull is not null, $"the hulls offered do not include Harness Frigate ({vm.Hulls.Count} offered)")) return;

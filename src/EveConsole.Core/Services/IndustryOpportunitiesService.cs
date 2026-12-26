@@ -100,7 +100,7 @@ public sealed record IndustryOppsResult(List<IndustryRow> Rows, int? RegionId, s
 /// <para>⚠️ One place for it. The Industry Ops tool and a scheduled post's Industry Ops section
 /// both ask here, so a post can never quote figures the screen would not.</para>
 /// </summary>
-public sealed class IndustryOpportunitiesService(MarketHistoryService history, BatchAddService batch)
+public sealed class IndustryOpportunitiesService(MarketHistoryService history, BatchAddService batch, SellingCosts selling)
 {
     // Per-unit build time is computed and cached in BuildCosts.BuildSeconds by
     // BuildCostService (using the default park's blueprint TE, skills, and structure
@@ -371,6 +371,9 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
             ? await history.Get30DayVolumesAsync(regionId.Value, [.. candidates.Select(c => c.TypeId)], ct)
             : [];
 
+        // Asked for here, not handed in, so a scheduled post can't work with other rates than the tool.
+        var kept = (await selling.RatesAsync(ct)).Kept(toBuyOrder: q.Mode == IndustryMode.BuildAndSellToBuyOrder);
+
         foreach (var c in candidates)
         {
             ct.ThrowIfCancellationRequested();
@@ -406,7 +409,7 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
 
             if (sellInto <= 0) continue;
 
-            double profit = sellInto - c.BuildCost;
+            double profit = sellInto * kept - c.BuildCost;
             if (profit <= 0) continue; // only surface opportunities
             // The Margin column's own figure: profit over build cost.
             if (q.MinMargin.HasValue && profit / c.BuildCost < q.MinMargin.Value) continue;
@@ -421,7 +424,7 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
                 if (q.MinIskVol30d.HasValue  && iskVol  < q.MinIskVol30d.Value)  continue;
                 // The Margin 30d column's figure; no sales, no margin, not kept.
                 if (q.MinMargin30d.HasValue
-                    && !(unitVol > 0 && (iskVol / unitVol - c.BuildCost) / c.BuildCost >= q.MinMargin30d.Value)) continue;
+                    && !(unitVol > 0 && (iskVol / unitVol * kept - c.BuildCost) / c.BuildCost >= q.MinMargin30d.Value)) continue;
             }
 
             double slotDays = c.BuildSeconds / SecondsPerDay;
@@ -436,6 +439,7 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
                 HasSellOrders    = hasSellOrders,
                 ProfitPerUnit    = profit,
                 Margin           = profit / c.BuildCost,
+                Kept             = kept,
                 BuildSeconds     = c.BuildSeconds,
                 SlotDays         = slotDays,
                 ProfitPerSlotDay = slotDays > 0 ? profit / slotDays : 0,

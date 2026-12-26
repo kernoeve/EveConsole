@@ -238,8 +238,9 @@ public class TradeOpportunitiesViewModel : ReactiveObject
 
     // ── Construction ──────────────────────────────────────────────────────────
 
-    public TradeOpportunitiesViewModel(TradeOpportunitiesService trades, MarketGroupLists groupLists, MarketHistoryService historyService, BatchAddService batchSvc)
+    public TradeOpportunitiesViewModel(TradeOpportunitiesService trades, MarketGroupLists groupLists, MarketHistoryService historyService, BatchAddService batchSvc, SellingCosts selling)
     {
+        Selling         = new SellingCostsViewModel(selling);
         _trades         = trades;
         _groupLists     = groupLists;
         _historyService = historyService;
@@ -253,8 +254,12 @@ public class TradeOpportunitiesViewModel : ReactiveObject
         RemoveExcludedGroupCommand = ReactiveCommand.CreateFromTask<ExcludedMarketGroupVm>(RemoveExcludedGroupAsync);
     }
 
+    /// <summary>What selling takes off: the sales tax, and the broker fee where an order is placed.</summary>
+    public SellingCostsViewModel Selling { get; }
+
     public async Task InitializeAsync()
     {
+        await Selling.LoadAsync();
         await LoadStationsAsync();
         await LoadExcludedGroupsAsync();
     }
@@ -343,6 +348,12 @@ public class TradeOpportunitiesViewModel : ReactiveObject
                 return;
             }
             capDays = days;
+        }
+
+        if (await Selling.SaveAsync() is { } wrong)
+        {
+            StatusText = wrong;
+            return;
         }
 
         Results.Clear();

@@ -1684,6 +1684,12 @@
   <data name="TipUseAcquisitionCost" xml:space="preserve">
     <value>Valorise les matériaux à ce que nos propres achats ont payé par unité sur la période du coût d'acquisition (Paramètres → Marché). Les objets que nous n'avons pas achetés sur cette période gardent le prix du marché. La valeur des produits reste au prix du marché.</value>
   </data>
+  <data name="CalcFeePct" xml:space="preserve">
+    <value>Frais %</value>
+  </data>
+  <data name="TipCalcSellingPct" xml:space="preserve">
+    <value>Ce que la vente prendra, selon la façon dont vous comptez vendre : déduit du bénéfice et de la marge seulement, jamais un coût. 0 ne déduit rien. S'applique au prochain calcul.</value>
+  </data>
   <data name="OwnedIncludeInvented" xml:space="preserve">
     <value>Inclure ce que je peux inventer</value>
   </data>

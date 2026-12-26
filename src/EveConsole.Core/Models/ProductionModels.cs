@@ -333,7 +333,9 @@ public class PlanFinalProduct
     public decimal UnitCost          { get; set; }
     public decimal MarketUnitPrice   { get; set; }
     public decimal MarketTotalValue  { get; set; }
-    public decimal Profit            => MarketTotalValue - TotalCost;
+    /// <summary>See <see cref="ProductionPlan.SellingPct"/>.</summary>
+    public decimal SellingPct        { get; set; }
+    public decimal Profit            => MarketTotalValue * (1 - SellingPct / 100m) - TotalCost;
     public decimal ProfitMargin      => MarketTotalValue > 0 ? Profit / MarketTotalValue * 100m : 0m;
 }
 
@@ -393,11 +395,21 @@ public class ProductionPlan
     /// last: how soon the plan could finish with a slot for every job.</summary>
     public double  LongestChainSeconds  { get; set; }
 
+    /// <summary>Percent of the market value that selling takes, off the profit alone: ⚠️ never in a cost, as how a thing will
+    /// be sold isn't known when it is built, and a contract or a trade takes little or nothing. 0 until asked for.</summary>
+    public decimal SellingPct { get; private set; }
+
+    public void TakeOffSelling(decimal pct)
+    {
+        SellingPct = pct;
+        foreach (var f in FinalProducts) f.SellingPct = pct;
+    }
+
     public decimal TotalMarketValue => FinalProducts.Sum(f => f.MarketTotalValue);
 
     /// <summary>⚠️ Against the plan's net cost, not the products' own costs added up: a component
     /// two products share is in each one's cost in full, so their sum counts it twice.</summary>
-    public decimal TotalProfit      => TotalMarketValue - NetCost;
+    public decimal TotalProfit      => TotalMarketValue * (1 - SellingPct / 100m) - NetCost;
     public decimal TotalMargin      => TotalMarketValue > 0 ? TotalProfit / TotalMarketValue * 100m : 0m;
 
     public decimal TotalRawMaterialCost { get; set; }

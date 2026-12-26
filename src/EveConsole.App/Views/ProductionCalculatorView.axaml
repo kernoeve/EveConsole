@@ -348,6 +348,14 @@
           <CheckBox IsChecked="{Binding UseAcquisitionCost}" Content="{x:Static loc:IndustryText.UseAcquisitionCost}"
                     Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11"
                     ToolTip.Tip="{x:Static loc:IndustryText.TipUseAcquisitionCost}" />
+          <Grid ColumnDefinitions="Auto,6,64,14,Auto,6,64" ToolTip.Tip="{x:Static loc:IndustryText.TipCalcSellingPct}">
+            <TextBlock Grid.Column="0" Text="{x:Static loc:CommonText.SalesTaxPct}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+            <NumericUpDown Grid.Column="2" x:Name="SalesTaxPctBox" Value="{Binding SalesTaxPct}" Minimum="0" Maximum="100" FormatString="0.###"
+                           ShowButtonSpinner="False" Height="26" FontSize="11" VerticalContentAlignment="Center"/>
+            <TextBlock Grid.Column="4" Text="{x:Static loc:IndustryText.CalcFeePct}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center"/>
+            <NumericUpDown Grid.Column="6" x:Name="FeePctBox" Value="{Binding FeePct}" Minimum="0" Maximum="100" FormatString="0.###"
+                           ShowButtonSpinner="False" Height="26" FontSize="11" VerticalContentAlignment="Center"/>
+          </Grid>
           <Separator Background="{DynamicResource BorderDefaultBrush}"/>
           <Button Content="{x:Static loc:IndustryText.Calculate}" Command="{Binding CalculateCommand}"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"

@@ -154,6 +154,24 @@
   <data name="ErrorWithMessage" xml:space="preserve">
     <value>Error: {0}</value>
   </data>
+  <data name="SalesTaxPct" xml:space="preserve">
+    <value>Impuesto de venta %</value>
+  </data>
+  <data name="BrokerFeePct" xml:space="preserve">
+    <value>Comisión %</value>
+  </data>
+  <data name="TipSalesTaxPct" xml:space="preserve">
+    <value>Se descuenta de todos los beneficios de aquí: toda venta en el mercado lo paga. Si se deja en blanco, es lo que tu cartera muestra que sueles pagar, o 7,5 si no muestra nada.</value>
+  </data>
+  <data name="TipBrokerFeePct" xml:space="preserve">
+    <value>Se descuenta del beneficio cuando creas una orden de venta; vender a una orden de compra no la paga. Las estructuras de jugadores fijan la suya. Si se deja en blanco, es lo que tu cartera muestra que sueles pagar, o 3 si no muestra nada.</value>
+  </data>
+  <data name="ErrSalesTaxPct" xml:space="preserve">
+    <value>Introduce un impuesto de venta entre 0 y 100 por ciento (o déjalo en blanco para usar el de tu cartera).</value>
+  </data>
+  <data name="ErrBrokerFeePct" xml:space="preserve">
+    <value>Introduce una comisión entre 0 y 100 por ciento (o déjala en blanco para usar la de tu cartera).</value>
+  </data>
   <data name="PriceTypeBuy" xml:space="preserve">
     <value>Compra</value>
   </data>

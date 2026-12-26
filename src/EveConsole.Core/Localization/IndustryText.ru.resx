@@ -1732,6 +1732,12 @@
   <data name="TipUseAcquisitionCost" xml:space="preserve">
     <value>Оценивать материалы по тому, что наши покупки платили за единицу за период стоимости приобретения (Настройки → Рынок). Предметы, которые мы за этот период не покупали, берутся по рыночной цене. Стоимость продукции остаётся рыночной.</value>
   </data>
+  <data name="CalcFeePct" xml:space="preserve">
+    <value>Сбор %</value>
+  </data>
+  <data name="TipCalcSellingPct" xml:space="preserve">
+    <value>Сколько возьмёт продажа при том способе, который вы планируете: вычитается только из прибыли и маржи, в затраты не входит. 0 — ничего не вычитать. Применяется при следующем расчёте.</value>
+  </data>
   <data name="OwnedIncludeInvented" xml:space="preserve">
     <value>Включать то, что могу изобрести</value>
   </data>

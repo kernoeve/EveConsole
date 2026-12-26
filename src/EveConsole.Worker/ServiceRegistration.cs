@@ -159,6 +159,7 @@ public static class ServiceRegistration
         services.AddSingleton<SubjectNames>();
         services.AddSingleton<OnlinePresence>();
         services.AddSingleton<DiscordService>();
+        services.AddSingleton<SellingCosts>();
         services.AddSingleton<IndustryOpportunitiesService>();
         // Indy Parks Compare and the System Index tool, on screen and in scheduled posts.
         services.AddSingleton<CostIndexHistoryService>();

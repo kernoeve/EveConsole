@@ -2244,6 +2244,14 @@
     <value>Price materials at what our own purchases paid per unit over the acquisition cost period (Settings → Market). Items we haven't bought in that period use the market price. Product values stay at market.</value>
     <comment>Tooltip on the Production Calculator's acquisition cost check box.</comment>
   </data>
+  <data name="CalcFeePct" xml:space="preserve">
+    <value>Fee %</value>
+    <comment>Production Calculator: label of a box for any other fee of selling, in percent.</comment>
+  </data>
+  <data name="TipCalcSellingPct" xml:space="preserve">
+    <value>What selling will take, as you plan to sell: off the profit and margin only, never a cost. 0 takes nothing off. Applies at the next Calculate.</value>
+    <comment>Production Calculator: tooltip of the Sales tax % and Fee % boxes.</comment>
+  </data>
   <data name="OwnedIncludeInvented" xml:space="preserve">
     <value>Include what I can invent</value>
     <comment>Industry Opportunities check box beside 'Only blueprints I own', off by default.</comment>

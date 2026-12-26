@@ -5,6 +5,7 @@ namespace EveConsole.Services;
 /// <summary>An item that sells for more at the destination than it costs at the source, the best profit for its size first.</summary>
 /// <param name="TypeName">In English.</param>
 /// <param name="DestPrice">The best buy order's price, or the cheapest sell order's when undercutting.</param>
+/// <param name="ProfitPerUnit">After the fees of selling it. Buying from a sell order costs none.</param>
 /// <param name="MaxQty">What is on offer at both ends.</param>
 public sealed record TradeCandidate(
     int TypeId, string TypeName,
@@ -13,7 +14,7 @@ public sealed record TradeCandidate(
     long MaxQty);
 
 /// <summary>What can be bought at one market to sell at another, from the orders already read.</summary>
-public sealed class TradeOpportunitiesService
+public sealed class TradeOpportunitiesService(SellingCosts selling)
 {
     /// <summary>Every place with orders. The name is null where it is not known.</summary>
     public async Task<List<(long LocationId, string? Name)>> StationsAsync(CancellationToken ct = default)
@@ -41,6 +42,7 @@ public sealed class TradeOpportunitiesService
         using var cmd = conn.Command((undercut ? UndercutSql : CandidateSql).Replace("/*EXCLUSION*/", exclusionClause));
         cmd.AddWithValue("@sourceId", sourceId);
         cmd.AddWithValue("@destId",   destId);
+        cmd.AddWithValue("@kept",     (await selling.RatesAsync(ct).ConfigureAwait(false)).Kept(toBuyOrder: !undercut));
 
         var list = new List<TradeCandidate>();
         using var reader = await cmd.ExecuteReaderAsync(ct).ConfigureAwait(false);
@@ -133,13 +135,13 @@ public sealed class TradeOpportunitiesService
         ),
         dst AS (
             -- Only count buy-order volume where that individual order's price
-            -- exceeds the source sell price — avoids mixing in junk 1-ISK orders.
+            -- exceeds the source sell price after tax — avoids mixing in junk 1-ISK orders.
             SELECT d."TypeId",
                    MAX(d."Price")        AS BestBuy,
                    SUM(d."VolumeRemain") AS AvailBuy
             FROM "MarketRawOrders" d
             JOIN src s ON s."TypeId" = d."TypeId"
-                       AND d."Price" > s.BestSell
+                       AND d."Price" * @kept > s.BestSell
             WHERE d."LocationId" = @destId AND d."IsBuyOrder" = TRUE
             GROUP BY d."TypeId"
         )
@@ -148,9 +150,9 @@ public sealed class TradeOpportunitiesService
             t."Name",
             CAST(s.BestSell AS DOUBLE PRECISION)                                 AS BestSell,
             CAST(d.BestBuy  AS DOUBLE PRECISION)                                 AS BestBuy,
-            CAST(d.BestBuy - s.BestSell AS DOUBLE PRECISION)                     AS ProfitPerUnit,
+            CAST(d.BestBuy * @kept - s.BestSell AS DOUBLE PRECISION)             AS ProfitPerUnit,
             CAST(t."Volume" AS DOUBLE PRECISION)                                 AS M3PerUnit,
-            CAST((d.BestBuy - s.BestSell) / t."Volume" AS DOUBLE PRECISION)     AS ProfitPerM3,
+            CAST((d.BestBuy * @kept - s.BestSell) / t."Volume" AS DOUBLE PRECISION) AS ProfitPerM3,
             {{AppDb.LeastFn}}(s.AvailSell, d.AvailBuy)                             AS MaxQty
         FROM src s
         JOIN dst d ON d."TypeId" = s."TypeId"
@@ -181,14 +183,14 @@ public sealed class TradeOpportunitiesService
             t."Name",
             CAST(s.BestSell  AS DOUBLE PRECISION)                                AS BestSell,
             CAST(d.DestSell  AS DOUBLE PRECISION)                                AS DestSell,
-            CAST(d.DestSell - s.BestSell AS DOUBLE PRECISION)                    AS ProfitPerUnit,
+            CAST(d.DestSell * @kept - s.BestSell AS DOUBLE PRECISION)            AS ProfitPerUnit,
             CAST(t."Volume"  AS DOUBLE PRECISION)                                AS M3PerUnit,
-            CAST((d.DestSell - s.BestSell) / t."Volume" AS DOUBLE PRECISION)    AS ProfitPerM3,
+            CAST((d.DestSell * @kept - s.BestSell) / t."Volume" AS DOUBLE PRECISION) AS ProfitPerM3,
             s.AvailSell                                              AS MaxQty
         FROM src s
         JOIN dst d ON d."TypeId" = s."TypeId"
         JOIN "SdeTypes" t ON t."TypeId" = s."TypeId"
-        WHERE d.DestSell > s.BestSell
+        WHERE d.DestSell * @kept > s.BestSell
           AND t."Volume" > 0
         /*EXCLUSION*/
         ORDER BY ProfitPerM3 DESC

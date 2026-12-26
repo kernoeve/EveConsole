@@ -1229,6 +1229,30 @@
   <data name="BasisMarket" xml:space="preserve">
     <value>マーケット</value>
   </data>
+  <data name="BasisAcquisition" xml:space="preserve">
+    <value>取得コスト</value>
+  </data>
+  <data name="TipProfitBasis" xml:space="preserve">
+    <value>アイテムのコスト：製造コスト、マーケット価格、または平均購入額（取得コスト）。製造コストか取得コストが不明な場合は、代わりにマーケット価格を使います。販売にかかった費用は、どの場合も利益から差し引かれます。</value>
+  </data>
+  <data name="ColFees" xml:space="preserve">
+    <value>手数料</value>
+  </data>
+  <data name="ColAcquired" xml:space="preserve">
+    <value>取得</value>
+  </data>
+  <data name="TipProfitSum" xml:space="preserve">
+    <value>売値 {0} から、手数料 {1} とコスト {2} を差し引いた額。</value>
+  </data>
+  <data name="TipCostIsMarket" xml:space="preserve">
+    <value>このコストは全部または一部がマーケット価格です。選んだコストは不明です。</value>
+  </data>
+  <data name="CostFromMarketCount" xml:space="preserve">
+    <value> · 購入額が不明なためマーケット価格を使用：{0:N0}件</value>
+  </data>
+  <data name="CsvForProfitFees" xml:space="preserve">
+    <value>営利の手数料</value>
+  </data>
   <data name="NoSalesMatch" xml:space="preserve">
     <value>フィルターに一致する販売はありません。</value>
   </data>

@@ -154,6 +154,24 @@
   <data name="ErrorWithMessage" xml:space="preserve">
     <value>오류: {0}</value>
   </data>
+  <data name="SalesTaxPct" xml:space="preserve">
+    <value>판매 수수료 %</value>
+  </data>
+  <data name="BrokerFeePct" xml:space="preserve">
+    <value>중개 수수료 %</value>
+  </data>
+  <data name="TipSalesTaxPct" xml:space="preserve">
+    <value>여기 표시되는 모든 이익에서 차감됩니다. 거래소 판매에는 항상 부과됩니다. 비워 두면 지갑 기록에서 평소 내는 비율을 쓰고, 기록이 없으면 7.5입니다.</value>
+  </data>
+  <data name="TipBrokerFeePct" xml:space="preserve">
+    <value>판매 주문을 낼 때 이익에서 차감됩니다. 구매 주문에 판매할 때는 없습니다. 플레이어 구조물은 자체 비율을 정합니다. 비워 두면 지갑 기록에서 평소 내는 비율을 쓰고, 기록이 없으면 3입니다.</value>
+  </data>
+  <data name="ErrSalesTaxPct" xml:space="preserve">
+    <value>판매 수수료를 0~100퍼센트로 입력하십시오(비워 두면 지갑의 비율 사용).</value>
+  </data>
+  <data name="ErrBrokerFeePct" xml:space="preserve">
+    <value>중개 수수료를 0~100퍼센트로 입력하십시오(비워 두면 지갑의 비율 사용).</value>
+  </data>
   <data name="PriceTypeBuy" xml:space="preserve">
     <value>구매가</value>
   </data>

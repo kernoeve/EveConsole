@@ -367,8 +367,9 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
 
     // ── Construction ──────────────────────────────────────────────────────────
 
-    public IndustryOpportunitiesViewModel(IndustryOpportunitiesService service, MarketGroupLists groupLists, BatchAddService batchSvc)
+    public IndustryOpportunitiesViewModel(IndustryOpportunitiesService service, MarketGroupLists groupLists, BatchAddService batchSvc, SellingCosts selling)
     {
+        Selling         = new SellingCostsViewModel(selling);
         _groupLists     = groupLists;
         _batchSvc       = batchSvc;
         _service        = service;
@@ -388,8 +389,12 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
         RemoveIncludedGroupCommand = ReactiveCommand.CreateFromTask<ExcludedMarketGroupVm>(RemoveIncludedGroupAsync);
     }
 
+    /// <summary>What selling takes off: the sales tax, and the broker fee where an order is placed.</summary>
+    public SellingCostsViewModel Selling { get; }
+
     public async Task InitializeAsync()
     {
+        await Selling.LoadAsync();
         await LoadMarketConfigsAsync();
         await LoadExcludedGroupsAsync();
 
@@ -482,6 +487,12 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
                 return;
             }
             minMargin30d = mm30 / 100;
+        }
+
+        if (await Selling.SaveAsync() is { } wrong)
+        {
+            StatusText = wrong;
+            return;
         }
 
         // Remembered once they have been used; see MinIskVolume.

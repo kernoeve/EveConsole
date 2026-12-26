@@ -1660,6 +1660,12 @@
   <data name="TipUseAcquisitionCost" xml:space="preserve">
     <value>按购入成本周期（设置 → 市场）内我们自己购买的单位价格计算材料。该周期内未购买的物品使用市场价格。产品价值仍按市场价格。</value>
   </data>
+  <data name="CalcFeePct" xml:space="preserve">
+    <value>费用 %</value>
+  </data>
+  <data name="TipCalcSellingPct" xml:space="preserve">
+    <value>按您计划的方式销售所需的费用：仅从利润和利润率中扣除，不计入成本。0 表示不扣除。下次计算时生效。</value>
+  </data>
   <data name="OwnedIncludeInvented" xml:space="preserve">
     <value>包括我可以发明的</value>
   </data>

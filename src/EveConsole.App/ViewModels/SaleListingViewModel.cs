@@ -9,7 +9,7 @@ using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
 
-public enum SaleCostBasis { BuildCost, MarketValue }
+public enum SaleCostBasis { BuildCost, MarketValue, AcquisitionCost }
 
 // One row on a Sale Listing tool: Date, Buyer, Item, Amount, Profit, Profit %. Profit is measured
 // against build cost or market value depending on the tool; positive is green, negative red.
@@ -91,14 +91,9 @@ public class SaleListingRowVm : ReactiveObject
         ItemExtra = several ? " " + Plurals.Format(SalesText.ResourceManager, nameof(SalesText.MoreItemsTailOther), s.ItemMore) : "";
         AmountRaw = s.TotalRaw; Amount = MarketFmt.Isk(s.TotalRaw);
 
-        // Same fallback as the Sales Tracker: a mineral or a meta module has no build cost, and
-        // without this the build-basis listing simply omits everything that is not manufactured.
-        var cost = basis == SaleCostBasis.BuildCost
-            ? s.BuildOrNull ?? s.MarketOrNull
-            : s.MarketOrNull;
-        if (cost is double c)
+        if (s.CostOn(basis) is double c)
         {
-            var profit = s.TotalRaw - c;
+            var profit = s.KeptRaw - c;
             ProfitRaw = profit; Profit = MarketFmt.Isk(profit);
             var pct = c != 0 ? profit / c * 100 : (double?)null;
             ProfitPctRaw = pct ?? double.MinValue;

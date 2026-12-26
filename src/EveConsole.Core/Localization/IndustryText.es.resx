@@ -1684,6 +1684,12 @@
   <data name="TipUseAcquisitionCost" xml:space="preserve">
     <value>Valora los materiales a lo que pagaron nuestras propias compras por unidad en el periodo del coste de adquisición (Ajustes → Mercado). Los objetos que no hemos comprado en ese periodo usan el precio de mercado. Los valores de los productos siguen a precio de mercado.</value>
   </data>
+  <data name="CalcFeePct" xml:space="preserve">
+    <value>Tasa %</value>
+  </data>
+  <data name="TipCalcSellingPct" xml:space="preserve">
+    <value>Lo que costará vender, según cómo pienses hacerlo: solo se descuenta del beneficio y el margen, nunca es un coste. 0 no descuenta nada. Se aplica en el próximo cálculo.</value>
+  </data>
   <data name="OwnedIncludeInvented" xml:space="preserve">
     <value>Incluir lo que puedo inventar</value>
   </data>

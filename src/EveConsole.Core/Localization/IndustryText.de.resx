@@ -1684,6 +1684,12 @@
   <data name="TipUseAcquisitionCost" xml:space="preserve">
     <value>Materialien zu dem bewerten, was unsere eigenen Käufe im Zeitraum für Anschaffungskosten (Einstellungen → Markt) pro Einheit gekostet haben. Gegenstände, die wir in dem Zeitraum nicht gekauft haben, nutzen den Marktpreis. Produktwerte bleiben beim Marktpreis.</value>
   </data>
+  <data name="CalcFeePct" xml:space="preserve">
+    <value>Gebühr %</value>
+  </data>
+  <data name="TipCalcSellingPct" xml:space="preserve">
+    <value>Was der Verkauf kosten wird, so wie du verkaufen willst: nur vom Gewinn und der Marge, nie Teil der Kosten. 0 zieht nichts ab. Gilt ab der nächsten Berechnung.</value>
+  </data>
   <data name="OwnedIncludeInvented" xml:space="preserve">
     <value>Erfindbares einbeziehen</value>
   </data>

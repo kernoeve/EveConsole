@@ -31,6 +31,7 @@ using Microsoft.Extensions.DependencyInjection;
 //    · the blueprint data import from a made-up copy of its host: stored, refused, put back
 //    · the NPC and player entity tools: histories, agents, stations, orders, LP stores, factions
 //    · contract prices: an item's and a blueprint copy's, from the contracts that count
+//    · profit after what selling took: a sale's tax and broker fee, a contract's fees, Industry Opportunities
 //    · the online services: what is sent and read held to the services' own description, the offer,
 //      comments and shared documents, refusals, presence, what a shared layout leaves out
 //    · the database file's upkeep on made-up SQLite files: what each table costs, a shrink, a
@@ -83,6 +84,7 @@ try
     await Section("entity browser", () => EntityBrowserChecks.RunAsync(world));
     await Section("contract prices", () => ContractPricingChecks.RunAsync(world));
     await Section("assets", () => AssetChecks.RunAsync(world));
+    await Section("selling fees", () => SellingFeesChecks.RunAsync(world));
     await Section("online services", () => OnlineChecks.RunAsync(world));
 
     await Task.Delay(500);   // the error logger writes on a task of its own

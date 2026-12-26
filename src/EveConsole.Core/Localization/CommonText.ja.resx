@@ -154,6 +154,24 @@
   <data name="ErrorWithMessage" xml:space="preserve">
     <value>エラー：{0}</value>
   </data>
+  <data name="SalesTaxPct" xml:space="preserve">
+    <value>物品税 %</value>
+  </data>
+  <data name="BrokerFeePct" xml:space="preserve">
+    <value>仲介手数料 %</value>
+  </data>
+  <data name="TipSalesTaxPct" xml:space="preserve">
+    <value>ここに表示される利益すべてから差し引かれます。マーケットでの販売には必ずかかります。空欄なら、ウォレットの記録から普段支払っている率を使い、記録がなければ7.5です。</value>
+  </data>
+  <data name="TipBrokerFeePct" xml:space="preserve">
+    <value>売り注文を出す場合に利益から差し引かれます。買い注文への販売にはかかりません。プレイヤーのストラクチャでは独自の率が設定されます。空欄なら、ウォレットの記録から普段支払っている率を使い、記録がなければ3です。</value>
+  </data>
+  <data name="ErrSalesTaxPct" xml:space="preserve">
+    <value>物品税を0～100パーセントで入力してください（空欄ならウォレットの率を使用）。</value>
+  </data>
+  <data name="ErrBrokerFeePct" xml:space="preserve">
+    <value>仲介手数料を0～100パーセントで入力してください（空欄ならウォレットの率を使用）。</value>
+  </data>
   <data name="PriceTypeBuy" xml:space="preserve">
     <value>買値</value>
   </data>

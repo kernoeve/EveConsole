@@ -3,6 +3,7 @@
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:svc="using:EveConsole.Services"
+             xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.TradeOpportunitiesView"
              x:DataType="vm:TradeOpportunitiesViewModel"
              Background="{DynamicResource SurfaceBaseBrush}">
@@ -143,6 +144,8 @@
 
         </StackPanel>
       </DockPanel>
+
+      <views:SellingCostsBoxes DataContext="{Binding Selling}" HorizontalAlignment="Left" />
 
       <!-- ── Excluded market groups ─────────────────────────────────────────── -->
       <StackPanel Orientation="Horizontal" Spacing="8">

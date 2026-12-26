@@ -1660,6 +1660,12 @@
   <data name="TipUseAcquisitionCost" xml:space="preserve">
     <value>材料を、取得コストの期間（設定 → マーケット）に自分たちが購入した1単位あたりの価格で計算します。その期間に購入していないアイテムは市場価格を使います。製品の価値は市場価格のままです。</value>
   </data>
+  <data name="CalcFeePct" xml:space="preserve">
+    <value>手数料 %</value>
+  </data>
+  <data name="TipCalcSellingPct" xml:space="preserve">
+    <value>予定する売り方で販売にかかる費用。利益と利益率からのみ差し引かれ、コストには含まれません。0なら何も引きません。次の計算から適用されます。</value>
+  </data>
   <data name="OwnedIncludeInvented" xml:space="preserve">
     <value>発明できるものを含める</value>
   </data>

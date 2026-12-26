@@ -29,6 +29,8 @@ public static class UiState
     public const string UniverseSidePanel    = "universe.side_panel";
     public const string UniverseBridges      = "universe.bridges";
     public const string RouteAvoid           = "route.avoid";
+    public const string ProdCalcSalesTaxPct  = "prodcalc.sales_tax_pct";
+    public const string ProdCalcFeePct       = "prodcalc.fee_pct";
     public const string ProdCalcAcquisition  = "prodcalc.acquisition_cost";
     public const string UniverseWormholes    = "universe.wormholes";
     public const string UniverseStorms       = "universe.storms";

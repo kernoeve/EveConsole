@@ -1229,6 +1229,30 @@
   <data name="BasisMarket" xml:space="preserve">
     <value>市场价格</value>
   </data>
+  <data name="BasisAcquisition" xml:space="preserve">
+    <value>购入成本</value>
+  </data>
+  <data name="TipProfitBasis" xml:space="preserve">
+    <value>物品的成本：制造成本、市场价格，或您购买时的平均支付价（购入成本）。若制造成本或购入成本未知，则改用市场价值。三种方式的利润都已扣除销售费用。</value>
+  </data>
+  <data name="ColFees" xml:space="preserve">
+    <value>费用</value>
+  </data>
+  <data name="ColAcquired" xml:space="preserve">
+    <value>购入</value>
+  </data>
+  <data name="TipProfitSum" xml:space="preserve">
+    <value>售价 {0}，减去费用 {1} 和成本 {2}。</value>
+  </data>
+  <data name="TipCostIsMarket" xml:space="preserve">
+    <value>该成本全部或部分为市场价值：所选成本未知。</value>
+  </data>
+  <data name="CostFromMarketCount" xml:space="preserve">
+    <value> · {0:N0} 笔因购入价未知而使用市场价值</value>
+  </data>
+  <data name="CsvForProfitFees" xml:space="preserve">
+    <value>营利费用</value>
+  </data>
   <data name="NoSalesMatch" xml:space="preserve">
     <value>没有符合筛选条件的销售。</value>
   </data>

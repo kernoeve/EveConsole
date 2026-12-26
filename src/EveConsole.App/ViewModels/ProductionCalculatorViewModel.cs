@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
 using EveConsole.Data;
@@ -252,6 +253,25 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
             UiState.SetBool(UiState.ProdCalcAcquisition, value);
             MarkStale();
         }
+    }
+
+    // What selling is expected to take, off the profit and margin only. Remembered on this PC; 0 until set. ⚠️ Not the
+    // rates the opportunity tools share: here the user says how they plan to sell, by contract as well as on the market.
+    private decimal _salesTaxPct = Pct(UiState.ProdCalcSalesTaxPct), _feePct = Pct(UiState.ProdCalcFeePct);
+    public decimal? SalesTaxPct { get => _salesTaxPct; set => SetPct(ref _salesTaxPct, value, UiState.ProdCalcSalesTaxPct, nameof(SalesTaxPct)); }
+    public decimal? FeePct      { get => _feePct;      set => SetPct(ref _feePct,      value, UiState.ProdCalcFeePct,      nameof(FeePct)); }
+
+    private static decimal Pct(string key) =>
+        decimal.TryParse(UiState.Get(key), NumberStyles.Number, CultureInfo.InvariantCulture, out var v) && v is >= 0 and <= 100 ? v : 0;
+
+    private void SetPct(ref decimal field, decimal? value, string key, string name)
+    {
+        var pct = Math.Clamp(value ?? 0, 0, 100);   // an emptied box is none
+        if (pct == field) return;
+        field = pct;
+        UiState.Set(key, pct.ToString(CultureInfo.InvariantCulture));
+        this.RaisePropertyChanged(name);
+        MarkStale();
     }
 
     // Include blueprint copies (contract price) as an input: the final product's, and every
@@ -830,6 +850,7 @@ public class ProductionCalculatorViewModel : ReactiveObject, IDisposable
             // is sorted by the name shown.
             await SdeNames.EnsureLoadedAsync();
             plan.Intermediates = [.. plan.Intermediates.OrderBy(i => i.DisplayName, StringComparer.CurrentCulture)];
+            plan.TakeOffSelling(_salesTaxPct + _feePct);
             Plan    = plan;
             IsStale = false;
             Status  = string.Format(IndustryText.CalcStatusDone, plan.AllJobs.Count, plan.RawMaterials.Count);

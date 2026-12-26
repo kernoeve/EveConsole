@@ -1238,6 +1238,30 @@
   <data name="BasisMarket" xml:space="preserve">
     <value>Рынок</value>
   </data>
+  <data name="BasisAcquisition" xml:space="preserve">
+    <value>Стоимость приобретения</value>
+  </data>
+  <data name="TipProfitBasis" xml:space="preserve">
+    <value>Во сколько обошёлся предмет: производство, рыночная цена или сколько вы в среднем заплатили (Стоимость приобретения). Если первое или последнее неизвестно, берётся рыночная стоимость. Расходы на продажу вычтены из прибыли во всех трёх случаях.</value>
+  </data>
+  <data name="ColFees" xml:space="preserve">
+    <value>Сборы</value>
+  </data>
+  <data name="ColAcquired" xml:space="preserve">
+    <value>Приобретение</value>
+  </data>
+  <data name="TipProfitSum" xml:space="preserve">
+    <value>Продано за {0}, минус сборы {1} и себестоимость {2}.</value>
+  </data>
+  <data name="TipCostIsMarket" xml:space="preserve">
+    <value>Эта себестоимость полностью или частично рыночная: выбранная для этой продажи неизвестна.</value>
+  </data>
+  <data name="CostFromMarketCount" xml:space="preserve">
+    <value> · по рыночной стоимости, так как цена покупки неизвестна: {0:N0}</value>
+  </data>
+  <data name="CsvForProfitFees" xml:space="preserve">
+    <value>Сборы с прибылью</value>
+  </data>
   <data name="NoSalesMatch" xml:space="preserve">
     <value>Нет продаж, подходящих под фильтры.</value>
   </data>

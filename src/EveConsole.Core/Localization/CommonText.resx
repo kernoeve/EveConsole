@@ -204,6 +204,30 @@
     <value>Error: {0}</value>
     <comment>Status line. {0} is the error.</comment>
   </data>
+  <data name="SalesTaxPct" xml:space="preserve">
+    <value>Sales tax %</value>
+    <comment>Label of a box for the market's sales tax, in percent.</comment>
+  </data>
+  <data name="BrokerFeePct" xml:space="preserve">
+    <value>Broker fee %</value>
+    <comment>Label of a box for the market's broker fee, in percent.</comment>
+  </data>
+  <data name="TipSalesTaxPct" xml:space="preserve">
+    <value>Taken off every profit here: any sale on the market pays it. Left empty, it's what your wallet shows you usually pay, or 7.5 when it shows none.</value>
+    <comment>Tooltip of the sales tax box. The number shown in the empty box is the one from the wallet.</comment>
+  </data>
+  <data name="TipBrokerFeePct" xml:space="preserve">
+    <value>Taken off the profit where you place a sell order; selling to a buy order pays none. Player structures set their own. Left empty, it's what your wallet shows you usually pay, or 3 when it shows none.</value>
+    <comment>Tooltip of the broker fee box. The number shown in the empty box is the one from the wallet.</comment>
+  </data>
+  <data name="ErrSalesTaxPct" xml:space="preserve">
+    <value>Please enter a sales tax between 0 and 100 percent (or leave it blank to use your wallet's).</value>
+    <comment>Shown when the sales tax box holds something that is not a percentage.</comment>
+  </data>
+  <data name="ErrBrokerFeePct" xml:space="preserve">
+    <value>Please enter a broker fee between 0 and 100 percent (or leave it blank to use your wallet's).</value>
+    <comment>Shown when the broker fee box holds something that is not a percentage.</comment>
+  </data>
   <data name="PriceTypeBuy" xml:space="preserve">
     <value>Buy</value>
     <comment>A price type: the highest buy order.</comment>

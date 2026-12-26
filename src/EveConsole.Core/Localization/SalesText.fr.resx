@@ -1232,6 +1232,30 @@ Cliquez pour ouvrir le contrat {0} dans l'outil Contrats.</value>
   <data name="BasisMarket" xml:space="preserve">
     <value>Marché</value>
   </data>
+  <data name="BasisAcquisition" xml:space="preserve">
+    <value>Coût d'acquisition</value>
+  </data>
+  <data name="TipProfitBasis" xml:space="preserve">
+    <value>Ce que l'objet a coûté : à construire, au marché, ou ce que vous l'avez payé en moyenne (Coût d'acquisition). Si le premier ou le dernier n'est pas connu, sa valeur marchande est utilisée. Ce que la vente a coûté est déduit du bénéfice dans les trois cas.</value>
+  </data>
+  <data name="ColFees" xml:space="preserve">
+    <value>Frais</value>
+  </data>
+  <data name="ColAcquired" xml:space="preserve">
+    <value>Acquisition</value>
+  </data>
+  <data name="TipProfitSum" xml:space="preserve">
+    <value>Vendu {0}, moins {1} de frais et un coût de {2}.</value>
+  </data>
+  <data name="TipCostIsMarket" xml:space="preserve">
+    <value>Ce coût est la valeur marchande, en tout ou en partie : celui choisi n'est pas connu.</value>
+  </data>
+  <data name="CostFromMarketCount" xml:space="preserve">
+    <value> · {0:N0} sur la valeur marchande, faute de savoir ce qui a été payé</value>
+  </data>
+  <data name="CsvForProfitFees" xml:space="preserve">
+    <value>Frais à profit</value>
+  </data>
   <data name="NoSalesMatch" xml:space="preserve">
     <value>Aucune vente ne correspond aux filtres.</value>
   </data>
