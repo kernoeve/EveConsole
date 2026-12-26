@@ -136,6 +136,9 @@
   <data name="OppsReportHistoryPriced" xml:space="preserve">
     <value>* Нет ордеров на продажу: цена по средней за 30 дней.</value>
   </data>
+  <data name="OppsReportDoubts" xml:space="preserve">
+    <value>⚠ Проверьте, прежде чем полагаться: причина видна в «Возможностях производства» при наведении на знак.</value>
+  </data>
   <data name="MetaGroupsLabel" xml:space="preserve">
     <value>Мета-группы</value>
   </data>

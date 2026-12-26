@@ -19,8 +19,9 @@ public class TradeRow
 {
     public int    TypeId        { get; init; }
     public string TypeName      { get; init; } = "";
+    // Both averages over the units listed, worked out from the orders themselves, so units times price is the cost.
     public double BestSell      { get; init; }
-    public double DestPrice     { get; init; }   // buy order price OR cheapest dest sell
+    public double DestPrice     { get; init; }   // buy orders' price OR cheapest dest sell
     public double ProfitPerUnit { get; init; }
     public double M3PerUnit     { get; init; }
     public double ProfitPerM3   { get; init; }
@@ -50,6 +51,36 @@ public class TradeRow
     public string DestUnitVol30dDisplay => $"{DestUnitVol30d:N0}";
     public string DestIskVol30dDisplay  => IskText.Exact(DestIskVol30d);
 
+    /// <summary>Where the units come from more than one price.</summary>
+    public string? AverageTip { get; init; }
+
+    /// <summary>Why its figures should be looked at before they are relied on; none when nothing says so.</summary>
+    public IReadOnlyList<Doubt> Doubts { get; init; } = [];
+    public bool   HasDoubts   => Doubts.Count > 0;
+    public int    DoubtCount  => Doubts.Count;
+    public string DoubtTip    => MarketDoubts.Text(Doubts);
+    public string DoubtInLine => MarketDoubts.Text(Doubts, "; ");
+
+    public static TradeRow Of(TradeLine line) => new()
+    {
+        TypeId         = line.Item.TypeId,
+        TypeName       = SdeNames.Type(line.Item.TypeId, line.Item.TypeName),   // shown only; the row goes by TypeId
+        BestSell       = line.Cost / line.Units,
+        DestPrice      = line.Sales / line.Units,
+        ProfitPerUnit  = line.Profit / line.Units,
+        M3PerUnit      = line.Item.M3PerUnit,
+        ProfitPerM3    = line.Profit / line.Units / line.Item.M3PerUnit,
+        Quantity       = line.Units,
+        TotalVolume    = line.Units * line.Item.M3PerUnit,
+        TotalCost      = line.Cost,
+        TotalProfit    = line.Profit,
+        DestUnitVol30d = line.DestSales.Units,
+        DestIskVol30d  = line.DestSales.Isk,
+        AverageTip     = line.LastBuy > line.FirstBuy
+            ? string.Format(MarketText.TipAverageOfOrders, IskText.Exact(line.FirstBuy), IskText.Exact(line.LastBuy)) : null,
+        Doubts         = line.Doubts,
+    };
+
     /// <summary>Single-click opens the Item Browser. Double-clicking the row still routes
     /// through the tool's own RequestItemNavigation, which keeps the trade context.</summary>
     public bool HasItemLink => TypeId > 0 && TypeName.Length > 0;
@@ -60,7 +91,6 @@ public class TradeOpportunitiesViewModel : ReactiveObject
 {
     private readonly TradeOpportunitiesService _trades;
     private readonly MarketGroupLists     _groupLists;
-    private readonly MarketHistoryService _historyService;
     private readonly BatchAddService      _batchSvc;
 
     // ── Mode ──────────────────────────────────────────────────────────────────
@@ -238,12 +268,11 @@ public class TradeOpportunitiesViewModel : ReactiveObject
 
     // ── Construction ──────────────────────────────────────────────────────────
 
-    public TradeOpportunitiesViewModel(TradeOpportunitiesService trades, MarketGroupLists groupLists, MarketHistoryService historyService, BatchAddService batchSvc, SellingCosts selling)
+    public TradeOpportunitiesViewModel(TradeOpportunitiesService trades, MarketGroupLists groupLists, BatchAddService batchSvc, SellingCosts selling)
     {
         Selling         = new SellingCostsViewModel(selling);
         _trades         = trades;
         _groupLists     = groupLists;
-        _historyService = historyService;
         _batchSvc       = batchSvc;
         _selectedMode   = ModeOptions[0];
         ResultsView     = new DataGridCollectionView(Results);
@@ -256,6 +285,25 @@ public class TradeOpportunitiesViewModel : ReactiveObject
 
     /// <summary>What selling takes off: the sales tax, and the broker fee where an order is placed.</summary>
     public SellingCostsViewModel Selling { get; }
+
+    private int _hidden, _run;
+    private bool _hideDoubtful = UiState.GetBool(UiState.TradeHideDoubts, false);
+    /// <summary>Leaves out what is marked, and the hold and budget to the rest: so a list already shown is worked out again.</summary>
+    public bool HideDoubtful
+    {
+        get => _hideDoubtful;
+        set
+        {
+            if (value == _hideDoubtful) return;
+            this.RaiseAndSetIfChanged(ref _hideDoubtful, value);
+            UiState.SetBool(UiState.TradeHideDoubts, value);
+            if (Results.Count > 0 || _hidden > 0) CalculateCommand.Execute().Subscribe();
+        }
+    }
+
+    private string _pricesRead = "";
+    /// <summary>How old the prices at each end are; empty until something is worked out.</summary>
+    public string PricesRead { get => _pricesRead; private set => this.RaiseAndSetIfChanged(ref _pricesRead, value); }
 
     public async Task InitializeAsync()
     {
@@ -358,29 +406,30 @@ public class TradeOpportunitiesViewModel : ReactiveObject
 
         Results.Clear();
         HasSummary = false;
-        SummaryVolume = SummaryCost = SummaryProfit = "";
+        SummaryVolume = SummaryCost = SummaryProfit = PricesRead = "";
+        _hidden = 0;
         StatusText = MarketText.StatusCalculating;
         IsCalculating = true;
+        // Ticking a filter works it out again, perhaps before the last one is done: only the latest fills the list.
+        var run = ++_run;
 
         try
         {
-            var candidates = await _trades.CandidatesAsync(
-                SourceStation.LocationId, DestinationStation.LocationId, SelectedMode.Kind == TradeMode.UndercutSellOrder,
-                await GetExcludedGroupIdsRecursiveAsync());
-
-            bool needsVolume  = minIskVol.HasValue || minUnitVol.HasValue;
-            // Always looked up: the 30-day destination columns show it whether or not a volume
-            // filter is set. Without it the columns read 0, and only a filter makes that an error.
-            int? destRegionId = await _trades.RegionOfAsync(DestinationStation.LocationId);
-
-            if (needsVolume && !destRegionId.HasValue)
+            await SdeNames.EnsureLoadedAsync();   // the rows carry the names shown
+            var plan = await _trades.PlanAsync(new TradeQuery(
+                SourceStation.LocationId, SourceStation.DisplayName, DestinationStation.LocationId, DestinationStation.DisplayName,
+                SelectedMode.Kind == TradeMode.UndercutSellOrder, await GetExcludedGroupIdsRecursiveAsync(),
+                cargoM3, iskCap, minIskVol, minUnitVol, capDays, HideDoubtful));
+            if (run != _run) return;
+            if (plan is null)
             {
                 StatusText = MarketText.ErrNoDestinationRegion;
                 return;
             }
 
-            await SdeNames.EnsureLoadedAsync();   // the rows carry the names shown
-            var list = await BuildShoppingListAsync(candidates, cargoM3, iskCap, destRegionId, minIskVol, minUnitVol, capDays);
+            _hidden = plan.Hidden;
+            PricesRead = PriceAges.Of((SourceStation.DisplayName, plan.SourceReadAt), (DestinationStation.DisplayName, plan.DestReadAt));
+            var list = plan.Lines.Select(TradeRow.Of).ToList();
             // Default display order — highest total profit first. Column headers allow re-sorting.
             foreach (var r in list.OrderByDescending(r => r.TotalProfit)) Results.Add(r);
 
@@ -401,85 +450,15 @@ public class TradeOpportunitiesViewModel : ReactiveObject
             {
                 StatusText = MarketText.StatusNoOpportunities;
             }
+            if (plan.Hidden > 0) StatusText += " · " + string.Format(MarketText.DoubtfulHidden, plan.Hidden);
         }
         catch (Exception ex)
         {
-            StatusText = string.Format(CommonText.ErrorWithMessage, ex.Message);
+            if (run == _run) StatusText = string.Format(CommonText.ErrorWithMessage, ex.Message);
         }
         finally
         {
-            IsCalculating = false;
+            if (run == _run) IsCalculating = false;
         }
-    }
-
-    // ── Core algorithm ────────────────────────────────────────────────────────
-
-    private async Task<List<TradeRow>> BuildShoppingListAsync(
-        List<TradeCandidate> candidates, double? cargoM3, double? iskCap,
-        int? destRegionId, double? minIskVol30d, double? minUnitVol30d, int? capDays = 30)
-    {
-        var result    = new List<TradeRow>();
-        var remainM3  = cargoM3 ?? double.MaxValue;
-        var remainIsk = iskCap ?? double.MaxValue;
-
-        // Units that fit in what is left; no limit at all when there is none. ⚠️ Not a bare cast:
-        // double.MaxValue over a price is far past long's range.
-        static long Fits(double? limit, double left, double each) =>
-            limit is null || each <= 0 ? long.MaxValue : (long)Math.Floor(left / each);
-
-        foreach (var c in candidates)
-        {
-            if (remainM3 < c.M3PerUnit) continue;
-            if (remainIsk < c.BestSell) break; // can't afford even 1 unit — done
-
-            // The destination's 30-day volumes, for the columns and the filters alike — read from
-            // history cached by the background sweep (MarketHistoryService), no ESI calls here.
-            double iskVol = 0, unitVol = 0, capUnits = 0;
-            var known = false;
-            if (destRegionId.HasValue)
-            {
-                (unitVol, iskVol, known, capUnits) = await _historyService.Get30DayVolumesAsync(destRegionId.Value, c.TypeId, capDays ?? 30);
-                if (minIskVol30d.HasValue  && iskVol  < minIskVol30d.Value)  continue;
-                if (minUnitVol30d.HasValue && unitVol < minUnitVol30d.Value) continue;
-            }
-
-            var maxByM3  = Fits(cargoM3, remainM3,  c.M3PerUnit);
-            var maxByIsk = Fits(iskCap,  remainIsk, c.BestSell);
-            var qty      = Math.Min(c.MaxQty, Math.Min(maxByM3, maxByIsk));
-            // No more than the destination's region took in the days set (30 to start): buying
-            // 1,000 of something that moved 3 a month is stock for years. Only where the history
-            // has been read — an item it has not reached yet is not capped to nothing; one read
-            // with no trades in the window is, and drops out. No days set: no cap.
-            if (known && capDays is not null) qty = Math.Min(qty, (long)capUnits);
-            if (qty <= 0) continue;
-
-            var vol    = qty * c.M3PerUnit;
-            var cost   = qty * c.BestSell;
-            var profit = qty * c.ProfitPerUnit;
-
-            result.Add(new TradeRow
-            {
-                TypeId        = c.TypeId,
-                TypeName      = SdeNames.Type(c.TypeId, c.TypeName),   // shown only; the row goes by TypeId
-                BestSell      = c.BestSell,
-                DestPrice     = c.DestPrice,
-                ProfitPerUnit = c.ProfitPerUnit,
-                M3PerUnit     = c.M3PerUnit,
-                ProfitPerM3   = c.ProfitPerM3,
-                Quantity      = qty,
-                TotalVolume   = vol,
-                TotalCost     = cost,
-                TotalProfit   = profit,
-                DestUnitVol30d = unitVol,
-                DestIskVol30d  = iskVol,
-            });
-
-            remainM3  -= vol;
-            remainIsk -= cost;
-
-            if (cargoM3 is not null && remainM3 < 1) break; // cargo full
-        }
-
-        return result;
     }
 }

@@ -151,8 +151,17 @@
                     VerticalAlignment="Center"
                     ToolTip.Tip="{x:Static loc:IndustryText.TipOwnedIncludeInvented}" />
 
+          <CheckBox IsChecked="{Binding HideDoubtful}"
+                    Content="{x:Static loc:MarketText.HideDoubtful}"
+                    Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11"
+                    VerticalAlignment="Center"
+                    ToolTip.Tip="{x:Static loc:MarketText.TipHideDoubtful}" />
+
         </WrapPanel>
       </DockPanel>
+
+      <TextBlock Text="{Binding PricesRead}" IsVisible="{Binding PricesRead, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                 Foreground="{DynamicResource TextFaintBrush}" FontSize="11" TextWrapping="Wrap" />
 
      </StackPanel>
     </Border>
@@ -222,6 +231,16 @@
                           </ContextMenu>
                         </DataGrid.ContextMenu>
                         <DataGrid.Columns>
+                          <!-- The mark: why the row should be looked at first. Copied with the row, as words. -->
+                          <DataGridTemplateColumn x:DataType="svc:IndustryRow" Header="⚠" Width="30" SortMemberPath="DoubtCount" ClipboardContentBinding="{Binding DoubtInLine}">
+                            <DataGridTemplateColumn.CellTemplate>
+                              <DataTemplate x:DataType="svc:IndustryRow">
+                                <TextBlock Text="⚠" IsVisible="{Binding HasDoubts}" ToolTip.Tip="{Binding DoubtTip}" FontSize="10"
+                                           Foreground="{DynamicResource WarnBrush}" Background="Transparent"
+                                           HorizontalAlignment="Center" VerticalAlignment="Center" />
+                              </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                          </DataGridTemplateColumn>
                           <DataGridTemplateColumn x:DataType="svc:IndustryRow" Header="{x:Static loc:IndustryText.ColItem}" SortMemberPath="TypeName" Width="*" ClipboardContentBinding="{Binding TypeName}">
                             <DataGridTemplateColumn.CellTemplate>
                               <DataTemplate x:DataType="svc:IndustryRow">
@@ -425,6 +444,16 @@
 
             <DataGrid.Columns>
 
+              <!-- The mark: why the row should be looked at first. Copied with the row, as words. -->
+              <DataGridTemplateColumn x:DataType="svc:IndustryRow" Header="⚠" Width="34" SortMemberPath="DoubtCount" ClipboardContentBinding="{Binding DoubtInLine}">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="svc:IndustryRow">
+                    <TextBlock Text="⚠" IsVisible="{Binding HasDoubts}" ToolTip.Tip="{Binding DoubtTip}" FontSize="11"
+                               Foreground="{DynamicResource WarnBrush}" Background="Transparent"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
               <DataGridTemplateColumn x:DataType="svc:IndustryRow" Header="{x:Static loc:IndustryText.ColItem}" SortMemberPath="TypeName" Width="*" ClipboardContentBinding="{Binding TypeName}">
                 <DataGridTemplateColumn.CellTemplate>
                   <DataTemplate x:DataType="svc:IndustryRow">

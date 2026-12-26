@@ -1560,4 +1560,64 @@
     <value>Please enter a whole number of days for Max Buy, or leave it empty for no cap.</value>
     <comment>Trade Opportunities status line: the Max Buy (Days of Dest Sales) box does not hold a whole number above zero.</comment>
   </data>
+  <data name="DoubtNotRead" xml:space="preserve">
+    <value>{0}: no price history has been read for it, so there is nothing to compare the price with</value>
+    <comment>{0} a market's name</comment>
+  </data>
+  <data name="DoubtNothingSold" xml:space="preserve">
+    <value>{0}: nothing sold in the last 30 days</value>
+    <comment>{0} a market's name</comment>
+  </data>
+  <data name="DoubtThin" xml:space="preserve">
+    <value>{0}: sold on {1} of the last 30 days, {2} units in all</value>
+    <comment>{0} a market's name, {1} a number of days, {2} a number of units</comment>
+  </data>
+  <data name="DoubtOddPrice" xml:space="preserve">
+    <value>{0}: the price is {1}% of what it sold for over the last 30 days, {2} on average</value>
+    <comment>{0} a market's name, {1} a percentage such as 240, {2} an ISK amount</comment>
+  </data>
+  <data name="DoubtOneOrder" xml:space="preserve">
+    <value>{0}: the price rests on a single order, of {1} units, with no other within 10%</value>
+    <comment>{0} a market's name, {1} a number of units</comment>
+  </data>
+  <data name="DoubtOldPrices" xml:space="preserve">
+    <value>{0}: prices last read {1}</value>
+    <comment>{0} a market's name, {1} a date and time</comment>
+  </data>
+  <data name="DoubtOldHistory" xml:space="preserve">
+    <value>{0}: price history last read {1}</value>
+    <comment>{0} a market's name, {1} a date and time</comment>
+  </data>
+  <data name="DoubtCostIncomplete" xml:space="preserve">
+    <value>The build cost is too low: something it is made of has no price and was counted as nothing</value>
+    <comment>A reason in a tooltip, about an item that can be built.</comment>
+  </data>
+  <data name="HideDoubtful" xml:space="preserve">
+    <value>Hide marked rows</value>
+    <comment>A check box.</comment>
+  </data>
+  <data name="TipHideDoubtful" xml:space="preserve">
+    <value>A row marked ⚠ rests on something worth checking first: few sales, an odd price, a single order, old data. Point at the mark to see which.</value>
+    <comment>Tooltip of the check box and of the mark.</comment>
+  </data>
+  <data name="DoubtfulHidden" xml:space="preserve">
+    <value>Marked and hidden: {0}</value>
+    <comment>{0} a number of rows</comment>
+  </data>
+  <data name="PricesRead" xml:space="preserve">
+    <value>Prices read: {0}</value>
+    <comment>{0} one or two of PriceAge, such as: Jita 12 min ago</comment>
+  </data>
+  <data name="PriceAge" xml:space="preserve">
+    <value>{0} {1}</value>
+    <comment>{0} a market's name, {1} how long ago, such as: 12 min ago</comment>
+  </data>
+  <data name="NoOrdersToJudge" xml:space="preserve">
+    <value>This source gives prices without orders, so a price resting on a single order can't be marked.</value>
+    <comment>A note beside the age of the prices.</comment>
+  </data>
+  <data name="TipAverageOfOrders" xml:space="preserve">
+    <value>The average over the units listed, from {0} to {1}</value>
+    <comment>{0} and {1} ISK amounts: the best order's price and the last one's</comment>
+  </data>
 </root>

@@ -61,7 +61,8 @@
                 BorderThickness="1"
                 FontSize="12" />
 
-        <StackPanel Orientation="Horizontal" Spacing="12" VerticalAlignment="Center">
+        <!-- Wraps rather than running on under the Calculate button. Each label stays with its box. -->
+        <WrapPanel Orientation="Horizontal" ItemSpacing="12" LineSpacing="6" VerticalAlignment="Center">
 
           <ComboBox ItemsSource="{Binding ModeOptions}"
                     SelectedItem="{Binding SelectedMode}"
@@ -74,78 +75,101 @@
             </ComboBox.ItemTemplate>
           </ComboBox>
 
-          <TextBlock Text="{x:Static loc:MarketText.From}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
-                     VerticalAlignment="Center" />
-          <!-- Both boxes name each station as the interface does, and find it by that name or by
-               its English (StationFilter, which makes the filter mode Custom). Nothing is saved
-               from them but the pick itself. -->
-          <AutoCompleteBox ItemsSource="{Binding Stations}"
-                           SelectedItem="{Binding SourceStation}"
-                           ValueMemberBinding="{Binding DisplayName, DataType=svc:StationOption}"
-                           ItemFilter="{Binding StationFilter}"
-                           MinimumPrefixLength="0"
-                           PlaceholderText="{x:Static loc:MarketText.HintTypeToFilter}"
-                           Width="220" FontSize="12"
-                           Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
-            <AutoCompleteBox.ItemTemplate>
-              <DataTemplate DataType="svc:StationOption">
-                <TextBlock Text="{Binding DisplayName}" />
-              </DataTemplate>
-            </AutoCompleteBox.ItemTemplate>
-          </AutoCompleteBox>
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="{x:Static loc:MarketText.From}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+                       VerticalAlignment="Center" />
+            <!-- Both boxes name each station as the interface does, and find it by that name or by
+                 its English (StationFilter, which makes the filter mode Custom). Nothing is saved
+                 from them but the pick itself. -->
+            <AutoCompleteBox ItemsSource="{Binding Stations}"
+                             SelectedItem="{Binding SourceStation}"
+                             ValueMemberBinding="{Binding DisplayName, DataType=svc:StationOption}"
+                             ItemFilter="{Binding StationFilter}"
+                             MinimumPrefixLength="0"
+                             PlaceholderText="{x:Static loc:MarketText.HintTypeToFilter}"
+                             Width="220" FontSize="12"
+                             Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
+              <AutoCompleteBox.ItemTemplate>
+                <DataTemplate DataType="svc:StationOption">
+                  <TextBlock Text="{Binding DisplayName}" />
+                </DataTemplate>
+              </AutoCompleteBox.ItemTemplate>
+            </AutoCompleteBox>
+          </StackPanel>
 
-          <TextBlock Text="{x:Static loc:MarketText.To}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
-                     VerticalAlignment="Center" />
-          <AutoCompleteBox ItemsSource="{Binding Stations}"
-                           SelectedItem="{Binding DestinationStation}"
-                           ValueMemberBinding="{Binding DisplayName, DataType=svc:StationOption}"
-                           ItemFilter="{Binding StationFilter}"
-                           MinimumPrefixLength="0"
-                           PlaceholderText="{x:Static loc:MarketText.HintTypeToFilter}"
-                           Width="220" FontSize="12"
-                           Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
-            <AutoCompleteBox.ItemTemplate>
-              <DataTemplate DataType="svc:StationOption">
-                <TextBlock Text="{Binding DisplayName}" />
-              </DataTemplate>
-            </AutoCompleteBox.ItemTemplate>
-          </AutoCompleteBox>
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="{x:Static loc:MarketText.To}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+                       VerticalAlignment="Center" />
+            <AutoCompleteBox ItemsSource="{Binding Stations}"
+                             SelectedItem="{Binding DestinationStation}"
+                             ValueMemberBinding="{Binding DisplayName, DataType=svc:StationOption}"
+                             ItemFilter="{Binding StationFilter}"
+                             MinimumPrefixLength="0"
+                             PlaceholderText="{x:Static loc:MarketText.HintTypeToFilter}"
+                             Width="220" FontSize="12"
+                             Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}">
+              <AutoCompleteBox.ItemTemplate>
+                <DataTemplate DataType="svc:StationOption">
+                  <TextBlock Text="{Binding DisplayName}" />
+                </DataTemplate>
+              </AutoCompleteBox.ItemTemplate>
+            </AutoCompleteBox>
+          </StackPanel>
 
-          <TextBlock Text="{x:Static loc:MarketText.CargoM}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
-                     VerticalAlignment="Center" />
-          <TextBox Text="{Binding CargoM3}" Width="90" FontSize="12"
-                   PlaceholderText="{x:Static loc:MarketText.HintNoLimit}"
-                   Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="{x:Static loc:MarketText.CargoM}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+                       VerticalAlignment="Center" />
+            <TextBox Text="{Binding CargoM3}" Width="90" FontSize="12"
+                     PlaceholderText="{x:Static loc:MarketText.HintNoLimit}"
+                     Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+          </StackPanel>
 
-          <TextBlock Text="{x:Static loc:MarketText.IskCap}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
-                     VerticalAlignment="Center" />
-          <TextBox Text="{Binding IskCap}" Width="110" FontSize="12"
-                   PlaceholderText="{x:Static loc:MarketText.HintNoLimit}"
-                   Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="{x:Static loc:MarketText.IskCap}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+                       VerticalAlignment="Center" />
+            <TextBox Text="{Binding IskCap}" Width="110" FontSize="12"
+                     PlaceholderText="{x:Static loc:MarketText.HintNoLimit}"
+                     Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+          </StackPanel>
 
-          <TextBlock Text="{x:Static loc:MarketText.Min30dIskVol}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
-                     VerticalAlignment="Center" />
-          <TextBox Text="{Binding MinIskVolume}" Width="110" FontSize="12"
-                   PlaceholderText="{x:Static loc:MarketText.HintNoFilter}"
-                   Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="{x:Static loc:MarketText.Min30dIskVol}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+                       VerticalAlignment="Center" />
+            <TextBox Text="{Binding MinIskVolume}" Width="110" FontSize="12"
+                     PlaceholderText="{x:Static loc:MarketText.HintNoFilter}"
+                     Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+          </StackPanel>
 
-          <TextBlock Text="{x:Static loc:MarketText.Min30dUnitVol}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
-                     VerticalAlignment="Center" />
-          <TextBox Text="{Binding MinUnitVolume}" Width="110" FontSize="12"
-                   PlaceholderText="{x:Static loc:MarketText.HintNoFilter}"
-                   Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <TextBlock Text="{x:Static loc:MarketText.Min30dUnitVol}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+                       VerticalAlignment="Center" />
+            <TextBox Text="{Binding MinUnitVolume}" Width="110" FontSize="12"
+                     PlaceholderText="{x:Static loc:MarketText.HintNoFilter}"
+                     Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+          </StackPanel>
 
-          <!-- Each buy capped at what the destination sold in this many days; empty for no cap. -->
-          <TextBlock Text="{x:Static loc:MarketText.CapDaysLabel}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
-                     VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:MarketText.TipCapDays}" />
-          <TextBox Text="{Binding CapDays}" Width="70" FontSize="12"
-                   PlaceholderText="{x:Static loc:MarketText.HintNoLimit}" ToolTip.Tip="{x:Static loc:MarketText.TipCapDays}"
-                   Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <StackPanel Orientation="Horizontal" Spacing="12">
+            <!-- Each buy capped at what the destination sold in this many days; empty for no cap. -->
+            <TextBlock Text="{x:Static loc:MarketText.CapDaysLabel}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+                       VerticalAlignment="Center" ToolTip.Tip="{x:Static loc:MarketText.TipCapDays}" />
+            <TextBox Text="{Binding CapDays}" Width="70" FontSize="12"
+                     PlaceholderText="{x:Static loc:MarketText.HintNoLimit}" ToolTip.Tip="{x:Static loc:MarketText.TipCapDays}"
+                     Background="{DynamicResource SurfacePanelAltBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" Foreground="{DynamicResource TextPrimaryBrush}" />
+          </StackPanel>
 
-        </StackPanel>
+        </WrapPanel>
       </DockPanel>
 
-      <views:SellingCostsBoxes DataContext="{Binding Selling}" HorizontalAlignment="Left" />
+      <StackPanel Orientation="Horizontal" Spacing="16">
+        <views:SellingCostsBoxes DataContext="{Binding Selling}" />
+        <CheckBox IsChecked="{Binding HideDoubtful}"
+                  Content="{x:Static loc:MarketText.HideDoubtful}"
+                  Foreground="{DynamicResource TextPrimaryBrush}" FontSize="11"
+                  VerticalAlignment="Center"
+                  ToolTip.Tip="{x:Static loc:MarketText.TipHideDoubtful}" />
+        <TextBlock Text="{Binding PricesRead}" Foreground="{DynamicResource TextFaintBrush}" FontSize="11"
+                   VerticalAlignment="Center" />
+      </StackPanel>
 
       <!-- ── Excluded market groups ─────────────────────────────────────────── -->
       <StackPanel Orientation="Horizontal" Spacing="8">
@@ -257,10 +281,20 @@
               CanUserSortColumns="True"
               CanUserResizeColumns="True"
               CanUserReorderColumns="False"
-              ClipboardCopyMode="None">
+              ClipboardCopyMode="ExcludeHeader">
 
       <DataGrid.Columns>
 
+        <!-- The mark: why the row should be looked at first. Copied with the row, as words. -->
+        <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="⚠" Width="36" SortMemberPath="DoubtCount" ClipboardContentBinding="{Binding DoubtInLine}">
+          <DataGridTemplateColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:TradeRow">
+              <TextBlock Text="⚠" IsVisible="{Binding HasDoubts}" ToolTip.Tip="{Binding DoubtTip}" FontSize="12"
+                         Foreground="{DynamicResource WarnBrush}" Background="Transparent"
+                         HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </DataTemplate>
+          </DataGridTemplateColumn.CellTemplate>
+        </DataGridTemplateColumn>
         <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:MarketText.ColItem}" Width="*" MinWidth="150" SortMemberPath="TypeName" ClipboardContentBinding="{Binding TypeName}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:TradeRow">
@@ -280,7 +314,7 @@
         <DataGridTemplateColumn x:DataType="vm:TradeRow" Header="{x:Static loc:MarketText.ColSellPrice}" Width="110" SortMemberPath="BestSell" ClipboardContentBinding="{Binding BestSellDisplay}">
           <DataGridTemplateColumn.CellTemplate>
             <DataTemplate x:DataType="vm:TradeRow">
-              <TextBlock Text="{Binding BestSellDisplay}"
+              <TextBlock Text="{Binding BestSellDisplay}" ToolTip.Tip="{Binding AverageTip}"
                          HorizontalAlignment="Right" Padding="0 0 8 0"
                          VerticalAlignment="Center" />
             </DataTemplate>

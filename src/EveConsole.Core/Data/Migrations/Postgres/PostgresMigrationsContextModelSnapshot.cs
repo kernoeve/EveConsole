@@ -653,6 +653,9 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.Property<double>("BuildSeconds")
                         .HasColumnType("double precision");
 
+                    b.Property<bool>("Incomplete")
+                        .HasColumnType("boolean");
+
                     b.Property<decimal>("JobCost")
                         .HasColumnType("numeric");
 
@@ -5215,6 +5218,9 @@ namespace EveConsole.Data.Migrations.Postgres
 
                     b.Property<double>("Midpoint")
                         .HasColumnType("double precision");
+
+                    b.Property<bool>("SellEstimated")
+                        .HasColumnType("boolean");
 
                     b.Property<double>("SellPrice")
                         .HasColumnType("double precision");

@@ -11,9 +11,65 @@ using Microsoft.Extensions.DependencyInjection;
 // being the ones Trade Opportunities shows, and the Production Calculator's own two percentages coming off its profit.
 static partial class Scenarios
 {
+    /// <summary>One cheap order in front of dearer ones: what they cost together, a mark that says why the row wants checking,
+    /// and the box that leaves such rows out.</summary>
+    private static async Task TradeMarks()
+    {
+        const int item = 990_321, config = 990_321;
+        const long source = 1_099_900_000_321, dest = 1_099_900_000_322;
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            db.SdeTypes.Add(new SdeType { TypeId = item, GroupId = 990_311, Name = "Harness Cargo", Published = true, PortionSize = 1, Volume = 5 });
+            foreach (var (id, at, buy, price, units) in new (long, long, bool, double, int)[]
+                     { (1, source, false, 100, 1), (2, source, false, 900, 50), (3, source, false, 990, 50), (4, dest, true, 1_000, 200) })
+                db.MarketRawOrders.Add(new MarketRawOrder
+                {
+                    ConfigId = config, OrderId = 990_321_000 + id, TypeId = item, IsBuyOrder = buy, Price = price, VolumeRemain = units, VolumeTotal = units,
+                    MinVolume = 1, LocationId = at, Range = "station", Issued = DateTimeOffset.UtcNow, Duration = 90, FetchedAt = DateTimeOffset.UtcNow.AddMinutes(-12),
+                });
+            await db.SaveChangesAsync();
+        }
+        await Ui.Services.GetRequiredService<SellingCosts>().SetAsync(5, 0);
+        Ui.CloseTool("trade");
+        var (window, view, found) = await Ui.OpenTool("trade");
+        if (found is not TradeOpportunitiesViewModel vm || view is null || window is null) { Check.Fail("Trade Opportunities did not open"); return; }
+        await vm.InitializeAsync();
+        vm.SourceStation = vm.Stations.Single(s => s.LocationId == source);
+        vm.DestinationStation = vm.Stations.Single(s => s.LocationId == dest);
+        vm.CalculateCommand.Execute().Subscribe();
+        await Ui.Expect(() => vm.Results.Count == 1, $"the trade is not listed: {vm.StatusText}");
+        Check.Equal("51 for 45100", string.Join("|", vm.Results.Select(r => $"{r.Quantity} for {r.TotalCost:0}")), "what is taken: nothing at 990 for 950");
+        Check.That(vm.Results[0].HasDoubts, "a price with no history is not marked");
+        Check.That(Ui.All<TextBlock>(view).Any(t => t.Text == "⚠" && t.IsEffectivelyVisible && t.FontSize == 12), "the mark does not show");
+        Ui.Shot(window, "scenario-trade-marks");
+        vm.HideDoubtful = true;
+        await Ui.Expect(() => vm.Results.Count == 0 && vm.StatusText.Contains(string.Format(MarketText.DoubtfulHidden, 1), StringComparison.Ordinal), $"the marked row was not hidden and counted: {vm.StatusText}");
+        vm.HideDoubtful = false;
+        await Ui.Expect(() => vm.Results.Count == 1, "the marked row did not come back");
+        await Ui.Services.GetRequiredService<SellingCosts>().SetAsync(null, null);
+        await using (var db = await Ui.Db.CreateDbContextAsync())
+        {
+            db.MarketRawOrders.RemoveRange(db.MarketRawOrders.Where(o => o.ConfigId == config));
+            await db.SaveChangesAsync();
+        }
+    }
+
     private static async Task ProfitAfterFees()
     {
-        const long pilot = 990_000_311, sale = 990_311_001;
+        const long pilot = 990_000_311;
+        try { await FeesOnScreen(pilot); }
+        finally
+        {
+            // Another character changes what the worklist checks after this one count.
+            await using var db = await Ui.Db.CreateDbContextAsync();
+            db.Characters.RemoveRange(db.Characters.Where(c => c.Id == pilot));
+            await db.SaveChangesAsync();
+        }
+    }
+
+    private static async Task FeesOnScreen(long pilot)
+    {
+        const long sale = 990_311_001;
         const int  item  = 990_311;
         var day = DateTimeOffset.UtcNow.AddDays(-2);
         await using (var db = await Ui.Db.CreateDbContextAsync())
@@ -37,6 +93,7 @@ static partial class Scenarios
 
         var (window, view, found) = await Ui.OpenTool("sales_tracker");
         if (found is not SalesTrackerViewModel vm || view is null || window is null) { Check.Fail("the Sales Tracker did not open"); return; }
+        DataChanges.Announce(DataArea.Owners);   // open since before there was a sale, it reads again on this
         await Ui.Expect(() => vm.Rows.Any(r => r.SaleId == sale), "the sale is not listed");
         await Ui.SelectTab(view, SalesText.TabDetail);
         await Ui.Settle();
@@ -75,10 +132,5 @@ static partial class Scenarios
         Check.Equal("3.6", UiState.Get(UiState.ProdCalcSalesTaxPct), "the tax kept for next time");
         Ui.Shot(calcWindow, "scenario-fees-calculator");
         tax.Value = 0;
-        await using (var db = await Ui.Db.CreateDbContextAsync())
-        {
-            db.Characters.RemoveRange(db.Characters.Where(c => c.Id == pilot));
-            await db.SaveChangesAsync();
-        }
     }
 }

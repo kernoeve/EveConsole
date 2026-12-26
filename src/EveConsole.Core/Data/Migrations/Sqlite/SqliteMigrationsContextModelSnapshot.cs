@@ -634,6 +634,9 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.Property<double>("BuildSeconds")
                         .HasColumnType("REAL");
 
+                    b.Property<bool>("Incomplete")
+                        .HasColumnType("INTEGER");
+
                     b.Property<decimal>("JobCost")
                         .HasColumnType("TEXT");
 
@@ -5116,6 +5119,9 @@ namespace EveConsole.Data.Migrations.Sqlite
 
                     b.Property<double>("Midpoint")
                         .HasColumnType("REAL");
+
+                    b.Property<bool>("SellEstimated")
+                        .HasColumnType("INTEGER");
 
                     b.Property<double>("SellPrice")
                         .HasColumnType("REAL");

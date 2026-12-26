@@ -136,6 +136,9 @@
   <data name="OppsReportHistoryPriced" xml:space="preserve">
     <value>* Keine Verkaufsaufträge: zum 30-Tage-Durchschnitt bewertet.</value>
   </data>
+  <data name="OppsReportDoubts" xml:space="preserve">
+    <value>⚠ Vor dem Verlassen darauf prüfen: Der Mauszeiger auf der Markierung in „Industriechancen“ zeigt, warum.</value>
+  </data>
   <data name="MetaGroupsLabel" xml:space="preserve">
     <value>Metagruppen</value>
   </data>

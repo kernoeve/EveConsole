@@ -91,7 +91,10 @@ public sealed class IndustryOppsFilter(IReadOnlyCollection<int>? metaGroups, Has
 
 /// <summary>What a calculation found. <see cref="NoRegion"/>: a 30-day filter was asked for and
 /// the market's region could not be worked out, so nothing was calculated.</summary>
-public sealed record IndustryOppsResult(List<IndustryRow> Rows, int? RegionId, string RegionName, bool NoRegion);
+/// <param name="PricesReadAt">When the market's prices were last read; null when they never were.</param>
+/// <param name="HasOrders">False for a source that gives prices without orders: a price resting on one order can't be told there.</param>
+public sealed record IndustryOppsResult(
+    List<IndustryRow> Rows, int? RegionId, string RegionName, bool NoRegion, DateTimeOffset? PricesReadAt = null, bool HasOrders = true);
 
 /// <summary>
 /// The Industry Ops calculation: every item with a cached build cost, priced at a market, kept
@@ -151,12 +154,14 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
         if (q.NeedsVolume && !regionId.HasValue)
             return new IndustryOppsResult([], null, regionName, NoRegion: true);
 
-        var (typesWithSell, typesWithBuy, configHasRawOrders) = await LoadOrderPresenceAsync(config.ConfigId);
+        var book = await LoadBookAsync(config.ConfigId);
+        var readAt = book.ReadAt
+            ?? candidates.Where(c => c.FromMarket).Select(c => (DateTimeOffset?)c.PricedAt).DefaultIfEmpty(null).Max();
 
-        var rows = await BuildRowsAsync(q, candidates, regionId, typesWithSell, typesWithBuy, configHasRawOrders, ct);
+        var rows = await BuildRowsAsync(q, config.Name, candidates, regionId, book, readAt, ct);
         return new IndustryOppsResult(
             [.. rows.OrderByDescending(r => r.Profit30d).ThenByDescending(r => r.ProfitPerSlotDay)],
-            regionId, regionName, NoRegion: false);
+            regionId, regionName, NoRegion: false, readAt, book.Any);
     }
 
     /// <summary>
@@ -215,11 +220,15 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
 
     /// <summary>An item with a build cost and a price, and what it is: its meta group (0 for
     /// none), market group, and inventory group and category, the group by its English name.</summary>
+    /// <param name="FromMarket">False when the prices are worked out from build cost or contracts.</param>
+    /// <param name="SellEstimated">The sell price alone is worked out from build cost.</param>
+    /// <param name="CostIncomplete">Something it is made of has no price, so the build cost is too low.</param>
     private record Candidate(
         int TypeId, string TypeName,
         double BuildCost, double SellOrderPrice, double BuyOrderPrice,
         double BuildSeconds,
-        int MetaGroupId, int? MarketGroupId, int GroupId, int CategoryId, string GroupName);
+        int MetaGroupId, int? MarketGroupId, int GroupId, int CategoryId, string GroupName,
+        bool FromMarket, bool SellEstimated, DateTimeOffset PricedAt, bool CostIncomplete);
 
     /// <summary>
     /// The "Only blueprints I own" condition on a candidate (<c>bc</c>, a BuildCosts row), or
@@ -328,48 +337,66 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
                 reader.IsDBNull(7) ? null : reader.GetInt32(7),
                 reader.GetInt32(8),
                 reader.GetInt32(9),
-                reader.GetString(10)));
+                reader.GetString(10),
+                reader.GetBoolean(11),
+                reader.GetBoolean(12),
+                reader.GetFieldValue<DateTimeOffset>(13),
+                reader.GetBoolean(14)));
         }
         return list;
     }
 
-    // Which types have live buy/sell orders for this config (from the raw order snapshot),
-    // and whether the config has any raw orders at all (Fuzzwork configs have none — for
-    // those we trust the stored prices and treat every item as having sell orders).
-    private static async Task<(HashSet<int> WithSell, HashSet<int> WithBuy, bool HasRawOrders)>
-        LoadOrderPresenceAsync(int configId)
+    /// <summary>The market's order book, by item: how many orders bear out its price on each side.</summary>
+    /// <param name="ReadAt">Null for a source that gives prices without orders, whose prices are taken as they are.</param>
+    private sealed record Book(Dictionary<int, NearOrders> Sells, Dictionary<int, NearOrders> Buys, DateTimeOffset? ReadAt)
     {
-        var withSell = new HashSet<int>();
-        var withBuy  = new HashSet<int>();
+        public bool Any => Sells.Count > 0 || Buys.Count > 0;
+    }
+
+    private static async Task<Book> LoadBookAsync(int configId)
+    {
+        var book = new Book([], [], null);
 
         using var conn = AppDb.Connect();
         await conn.OpenAsync();
+        // The price is the market source's, which can leave out the odd cheapest order: what is near or better than it counts.
         using var cmd = conn.Command("""
-            SELECT DISTINCT "TypeId", "IsBuyOrder"
-            FROM "MarketRawOrders"
-            WHERE "ConfigId" = @configId
+            SELECT o."TypeId", o."IsBuyOrder",
+                   SUM(CASE WHEN (o."IsBuyOrder" AND o."Price" >= p."BuyPrice" * @below)
+                              OR (NOT o."IsBuyOrder" AND o."Price" <= p."SellPrice" * @above) THEN 1 ELSE 0 END),
+                   SUM(CASE WHEN (o."IsBuyOrder" AND o."Price" >= p."BuyPrice" * @below)
+                              OR (NOT o."IsBuyOrder" AND o."Price" <= p."SellPrice" * @above) THEN o."VolumeRemain" ELSE 0 END)
+            FROM "MarketRawOrders" o
+            LEFT JOIN "MarketItemPrices" p ON p."ConfigId" = o."ConfigId" AND p."TypeId" = o."TypeId"
+            WHERE o."ConfigId" = @configId
+            GROUP BY o."TypeId", o."IsBuyOrder"
             """);
         cmd.AddWithValue("@configId", configId);
-        using var reader = await cmd.ExecuteReaderAsync();
-        while (await reader.ReadAsync())
-        {
-            int typeId = reader.GetInt32(0);
-            if (reader.GetBoolean(1)) withBuy.Add(typeId);
-            else                      withSell.Add(typeId);
-        }
-        return (withSell, withBuy, withSell.Count > 0 || withBuy.Count > 0);
+        cmd.AddWithValue("@below", 1 - MarketDoubts.Near);
+        cmd.AddWithValue("@above", 1 + MarketDoubts.Near);
+        using (var reader = await cmd.ExecuteReaderAsync())
+            while (await reader.ReadAsync())
+                (reader.GetBoolean(1) ? book.Buys : book.Sells)[reader.GetInt32(0)] =
+                    new NearOrders((int)reader.GetInt64(2), reader.GetInt64(3));
+        if (!book.Any) return book;
+
+        // They are all read in one go.
+        using var age = conn.Command("""SELECT "FetchedAt" FROM "MarketRawOrders" WHERE "ConfigId" = @configId LIMIT 1""");
+        age.AddWithValue("@configId", configId);
+        using var read = await age.ExecuteReaderAsync();
+        return await read.ReadAsync() ? book with { ReadAt = read.GetFieldValue<DateTimeOffset>(0) } : book;
     }
 
     private async Task<List<IndustryRow>> BuildRowsAsync(
-        IndustryOppsQuery q, List<Candidate> candidates, int? regionId,
-        HashSet<int> typesWithSell, HashSet<int> typesWithBuy, bool configHasRawOrders, CancellationToken ct)
+        IndustryOppsQuery q, string market, List<Candidate> candidates, int? regionId, Book book, DateTimeOffset? readAt, CancellationToken ct)
     {
         var result = new List<IndustryRow>();
 
         // Every candidate's 30-day trade in one read: the same sums as asking type by type.
         var volumes = regionId.HasValue
-            ? await history.Get30DayVolumesAsync(regionId.Value, [.. candidates.Select(c => c.TypeId)], ct)
+            ? await history.RecentSalesAsync(regionId.Value, [.. candidates.Select(c => c.TypeId)], ct: ct)
             : [];
+        var now = AppClock.UtcNow;
 
         // Asked for here, not handed in, so a scheduled post can't work with other rates than the tool.
         var kept = (await selling.RatesAsync(ct)).Kept(toBuyOrder: q.Mode == IndustryMode.BuildAndSellToBuyOrder);
@@ -381,16 +408,21 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
 
             double sellInto;
             bool   hasSellOrders = true;
+            var    sales = volumes.GetValueOrDefault(c.TypeId, RecentSales.NotRead);
 
             if (q.Mode == IndustryMode.BuildAndSellToBuyOrder)
             {
                 // No buy orders for this item → nobody to sell to → skip.
-                if (configHasRawOrders && !typesWithBuy.Contains(c.TypeId)) continue;
+                // From a source with no orders the bid has to be the market's own: an estimate is no buyer, and an
+                // estimated sell price caps the bid.
+                if (book.Any ? !book.Buys.ContainsKey(c.TypeId)
+                             : !c.FromMarket || (c.SellEstimated && c.BuyOrderPrice >= c.SellOrderPrice)) continue;
                 sellInto = c.BuyOrderPrice;
             }
             else
             {
-                bool sellOrders = !configHasRawOrders || typesWithSell.Contains(c.TypeId);
+                // ⚠️ A price worked out from build cost is not a sell order: it showed every such item at the markup as its margin.
+                bool sellOrders = book.Any ? book.Sells.ContainsKey(c.TypeId) : c.FromMarket && !c.SellEstimated;
                 if (sellOrders)
                 {
                     sellInto = c.SellOrderPrice; // real lowest sell
@@ -400,9 +432,7 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
                     // No sell orders — these are often the most lucrative if in demand.
                     // Price them off the 30-day history average (what they actually trade
                     // at) rather than the build-cost gap-fill, and flag them with a "*".
-                    sellInto = regionId.HasValue
-                        ? await history.Get30DayAveragePriceAsync(regionId.Value, c.TypeId)
-                        : 0;
+                    sellInto = sales.Average;
                     hasSellOrders = false;
                 }
             }
@@ -419,7 +449,7 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
             double unitVol = 0, iskVol = 0;
             if (regionId.HasValue)
             {
-                (unitVol, iskVol) = volumes.GetValueOrDefault(c.TypeId);
+                (unitVol, iskVol) = (sales.Units, sales.Isk);
                 if (q.MinUnitVol30d.HasValue && unitVol < q.MinUnitVol30d.Value) continue;
                 if (q.MinIskVol30d.HasValue  && iskVol  < q.MinIskVol30d.Value)  continue;
                 // The Margin 30d column's figure; no sales, no margin, not kept.
@@ -428,6 +458,13 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
             }
 
             double slotDays = c.BuildSeconds / SecondsPerDay;
+
+            // A price from the history has no orders behind it to count, and is no other than what the item sold for.
+            var orders = hasSellOrders && book.Any
+                ? (q.Mode == IndustryMode.BuildAndSellToBuyOrder ? book.Buys : book.Sells).GetValueOrDefault(c.TypeId)
+                : null;
+            var doubts = MarketDoubts.Of(new PricedAt(market, sellInto, sales, orders, readAt, Sells: true), now);
+            if (c.CostIncomplete) doubts.Add(MarketDoubts.CostIncomplete);
 
             result.Add(new IndustryRow
             {
@@ -450,6 +487,7 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
                 GroupId          = c.GroupId,
                 CategoryId       = c.CategoryId,
                 GroupName        = c.GroupName,
+                Doubts           = doubts,
             });
         }
 
@@ -548,7 +586,11 @@ public sealed class IndustryOpportunitiesService(MarketHistoryService history, B
             t."MarketGroupId",
             t."GroupId",
             g."CategoryId",
-            g."Name"                                      AS "GroupName"
+            g."Name"                                      AS "GroupName",
+            mip."FromMarketData",
+            mip."SellEstimated",
+            mip."FetchedAt",
+            bc."Incomplete"
         FROM "BuildCosts" bc
         JOIN "MarketItemPrices" mip
               ON mip."TypeId" = bc."TypeId" AND mip."ConfigId" = @configId

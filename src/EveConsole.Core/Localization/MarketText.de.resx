@@ -1171,4 +1171,49 @@
   <data name="ErrInvalidCapDays" xml:space="preserve">
     <value>Bitte eine ganze Zahl von Tagen für Max. Kauf eingeben oder das Feld für keine Begrenzung leer lassen.</value>
   </data>
+  <data name="DoubtNotRead" xml:space="preserve">
+    <value>{0}: Für diesen Artikel wurde noch kein Preisverlauf gelesen, der Preis lässt sich also mit nichts vergleichen</value>
+  </data>
+  <data name="DoubtNothingSold" xml:space="preserve">
+    <value>{0}: In den letzten 30 Tagen wurde nichts verkauft</value>
+  </data>
+  <data name="DoubtThin" xml:space="preserve">
+    <value>{0}: an {1} der letzten 30 Tage verkauft, insgesamt {2} Stück</value>
+  </data>
+  <data name="DoubtOddPrice" xml:space="preserve">
+    <value>{0}: Der Preis liegt bei {1} % dessen, wofür es in den letzten 30 Tagen verkauft wurde, im Schnitt {2}</value>
+  </data>
+  <data name="DoubtOneOrder" xml:space="preserve">
+    <value>{0}: Der Preis beruht auf einer einzigen Order über {1} Stück, keine andere liegt innerhalb von 10 %</value>
+  </data>
+  <data name="DoubtOldPrices" xml:space="preserve">
+    <value>{0}: Preise zuletzt gelesen am {1}</value>
+  </data>
+  <data name="DoubtOldHistory" xml:space="preserve">
+    <value>{0}: Preisverlauf zuletzt gelesen am {1}</value>
+  </data>
+  <data name="DoubtCostIncomplete" xml:space="preserve">
+    <value>Die Baukosten sind zu niedrig: Etwas, woraus es besteht, hat keinen Preis und wurde mit null gerechnet</value>
+  </data>
+  <data name="HideDoubtful" xml:space="preserve">
+    <value>Markierte Zeilen ausblenden</value>
+  </data>
+  <data name="TipHideDoubtful" xml:space="preserve">
+    <value>Eine mit ⚠ markierte Zeile beruht auf etwas, das man zuerst prüfen sollte: wenige Verkäufe, ein ungewöhnlicher Preis, eine einzige Order, alte Daten. Der Mauszeiger auf der Markierung zeigt, worauf.</value>
+  </data>
+  <data name="DoubtfulHidden" xml:space="preserve">
+    <value>Markiert und ausgeblendet: {0}</value>
+  </data>
+  <data name="PricesRead" xml:space="preserve">
+    <value>Preise gelesen: {0}</value>
+  </data>
+  <data name="PriceAge" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="NoOrdersToJudge" xml:space="preserve">
+    <value>Diese Quelle liefert Preise ohne Orders, daher lässt sich ein Preis, der auf einer einzigen Order beruht, nicht markieren.</value>
+  </data>
+  <data name="TipAverageOfOrders" xml:space="preserve">
+    <value>Der Durchschnitt über die aufgeführten Einheiten, von {0} bis {1}</value>
+  </data>
 </root>

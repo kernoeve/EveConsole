@@ -136,6 +136,9 @@
   <data name="OppsReportHistoryPriced" xml:space="preserve">
     <value>* 売り注文なし：30日間の平均価格で算出。</value>
   </data>
+  <data name="OppsReportDoubts" xml:space="preserve">
+    <value>⚠ 当てにする前に確かめてください: 理由は「生産チャンス」で印にカーソルを合わせると表示されます。</value>
+  </data>
   <data name="MetaGroupsLabel" xml:space="preserve">
     <value>メタグループ</value>
   </data>

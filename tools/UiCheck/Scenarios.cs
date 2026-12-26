@@ -40,6 +40,7 @@ static partial class Scenarios
         await Run("item browser search", ItemBrowserSearch);
         await Run("assets saved filters", AssetsSavedFilters);
         await Run("profit after fees", ProfitAfterFees);
+        await Run("trade marks", TradeMarks);
         await Run("corp activity income sort", CorpActivityIncomeSort);
         await Run("worklist task", WorklistTask);
         await Run("fitting new fit and EFT", FittingNewFitAndEft);

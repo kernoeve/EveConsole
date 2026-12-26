@@ -1162,4 +1162,49 @@
   <data name="ErrInvalidCapDays" xml:space="preserve">
     <value>请为最大买入量输入整数天数，或留空表示不限。</value>
   </data>
+  <data name="DoubtNotRead" xml:space="preserve">
+    <value>{0}：尚未读取该物品的价格历史，无法与此价格比较</value>
+  </data>
+  <data name="DoubtNothingSold" xml:space="preserve">
+    <value>{0}：过去 30 天没有成交</value>
+  </data>
+  <data name="DoubtThin" xml:space="preserve">
+    <value>{0}：过去 30 天中有 {1} 天成交，共 {2} 件</value>
+  </data>
+  <data name="DoubtOddPrice" xml:space="preserve">
+    <value>{0}：价格为过去 30 天成交价（平均 {2}）的 {1}%</value>
+  </data>
+  <data name="DoubtOneOrder" xml:space="preserve">
+    <value>{0}：价格仅依据一张 {1} 件的订单，10% 以内没有其他订单</value>
+  </data>
+  <data name="DoubtOldPrices" xml:space="preserve">
+    <value>{0}：价格上次读取于 {1}</value>
+  </data>
+  <data name="DoubtOldHistory" xml:space="preserve">
+    <value>{0}：价格历史上次读取于 {1}</value>
+  </data>
+  <data name="DoubtCostIncomplete" xml:space="preserve">
+    <value>制造成本偏低：其中某种材料没有价格，按零计算</value>
+  </data>
+  <data name="HideDoubtful" xml:space="preserve">
+    <value>隐藏带标记的行</value>
+  </data>
+  <data name="TipHideDoubtful" xml:space="preserve">
+    <value>带 ⚠ 标记的行有需要先核实之处：成交少、价格异常、只有一张订单、数据过旧。将鼠标移到标记上可查看原因。</value>
+  </data>
+  <data name="DoubtfulHidden" xml:space="preserve">
+    <value>已标记并隐藏：{0}</value>
+  </data>
+  <data name="PricesRead" xml:space="preserve">
+    <value>价格读取：{0}</value>
+  </data>
+  <data name="PriceAge" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="NoOrdersToJudge" xml:space="preserve">
+    <value>此来源只提供价格而不提供订单，因此无法标记仅依据一张订单的价格。</value>
+  </data>
+  <data name="TipAverageOfOrders" xml:space="preserve">
+    <value>所列数量的平均价，从 {0} 到 {1}</value>
+  </data>
 </root>

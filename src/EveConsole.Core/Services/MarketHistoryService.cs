@@ -468,66 +468,42 @@ public class MarketHistoryService : ReactiveObject
     }
 
     /// <summary>
-    /// Units and ISK traded over the last 30 calendar days, in one read — what
-    /// <see cref="Get30DayUnitVolumeAsync"/> and <see cref="Get30DayIskVolumeAsync"/> give
-    /// separately, for a caller that wants both for every row of a list.
-    ///
-    /// <para><paramref name="Known"/> tells a type that did not trade from one whose history has
-    /// not been read: true once the sweep has fetched it for the region (with or without data),
-    /// or any history is held. Both read 0 otherwise.</para>
-    ///
-    /// <para><paramref name="DaysUnits"/>: units over the last <paramref name="days"/> calendar
-    /// days instead — the window a buy is capped to, which the user sets.</para>
+    /// What each type sold in a region lately, whether its history was ever read, and when. Every type asked for is in the
+    /// answer. For a list: one read in slices, not one per type.
     /// </summary>
-    public async Task<(double Units, double Isk, bool Known, double DaysUnits)> Get30DayVolumesAsync(
-        int regionId, int typeId, int days = 30)
+    /// <param name="days">What <see cref="RecentSales.UnitsInDays"/> counts; the rest is over 30 days.</param>
+    public async Task<Dictionary<int, RecentSales>> RecentSalesAsync(
+        int regionId, IReadOnlyCollection<int> typeIds, int days = 30, CancellationToken ct = default)
     {
-        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
+        var result = new Dictionary<int, RecentSales>();
+        await using var db = await _dbFactory.CreateDbContextAsync(ct);
         var cutoff     = ThirtyDayCutoff();
         var daysCutoff = AppClock.UtcDateTime.AddDays(-Math.Max(1, days)).ToString("yyyy-MM-dd");
         var from       = string.CompareOrdinal(cutoff, daysCutoff) <= 0 ? cutoff : daysCutoff;   // the earlier of the two
-        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
-        var recent = await db.MarketTypeHistories
-            .Where(h => h.RegionId == regionId && h.TypeId == typeId
-                     && string.Compare(h.Date, from) >= 0)
-            .Select(h => new { h.Date, h.Volume, h.Average })
-            .ToListAsync(CancellationToken.None);
-        #pragma warning restore CA1309
-        var in30  = recent.Where(h => string.CompareOrdinal(h.Date, cutoff) >= 0).ToList();
-        var known = recent.Count > 0
-                 || await db.MarketHistoryFetches.AnyAsync(f => f.RegionId == regionId && f.TypeId == typeId, CancellationToken.None)
-                 || await db.MarketTypeHistories.AnyAsync(h => h.RegionId == regionId && h.TypeId == typeId, CancellationToken.None);
-        return (in30.Sum(h => (double)h.Volume), in30.Sum(h => (double)h.Volume * h.Average), known,
-                recent.Where(h => string.CompareOrdinal(h.Date, daysCutoff) >= 0).Sum(h => (double)h.Volume));
-    }
-
-    /// <summary>
-    /// Units and ISK traded over the last 30 calendar days for many types at once: what
-    /// <see cref="Get30DayUnitVolumeAsync"/> and <see cref="Get30DayIskVolumeAsync"/> give for one.
-    /// A type with no trades in the window is absent.
-    ///
-    /// <para>⚠️ For a list. Asked one type at a time, a list of two thousand items was four
-    /// thousand queries and the better part of two minutes on a cold database; this is one, in
-    /// slices so the id list stays a sensible size.</para>
-    /// </summary>
-    public async Task<Dictionary<int, (double Units, double Isk)>> Get30DayVolumesAsync(
-        int regionId, IReadOnlyCollection<int> typeIds, CancellationToken ct = default)
-    {
-        var result = new Dictionary<int, (double Units, double Isk)>();
-        if (typeIds.Count == 0) return result;
-        await using var db = await _dbFactory.CreateDbContextAsync(ct);
-        var cutoff = ThirtyDayCutoff();
         foreach (var slice in typeIds.Distinct().Chunk(1000))
         {
             #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
-            var rows = await db.MarketTypeHistories
-                .Where(h => h.RegionId == regionId && slice.Contains(h.TypeId)
-                         && string.Compare(h.Date, cutoff) >= 0)
-                .Select(h => new { h.TypeId, h.Volume, h.Average })
-                .ToListAsync(ct);
+            var rows = (await db.MarketTypeHistories
+                .Where(h => h.RegionId == regionId && slice.Contains(h.TypeId) && string.Compare(h.Date, from) >= 0)
+                .Select(h => new { h.TypeId, h.Date, h.Volume, h.Average })
+                .ToListAsync(ct)).ToLookup(h => h.TypeId);
             #pragma warning restore CA1309
-            foreach (var g in rows.GroupBy(h => h.TypeId))
-                result[g.Key] = (g.Sum(h => (double)h.Volume), g.Sum(h => (double)h.Volume * h.Average));
+            var reads = await db.MarketHistoryFetches.AsNoTracking()
+                .Where(f => f.RegionId == regionId && slice.Contains(f.TypeId)).ToDictionaryAsync(f => f.TypeId, ct);
+            // Read before the reads were noted down: its history is there, if not of late.
+            var unnoted = slice.Where(id => !reads.ContainsKey(id) && !rows.Contains(id)).ToList();
+            var before = unnoted.Count == 0 ? [] : (await db.MarketTypeHistories
+                .Where(h => h.RegionId == regionId && unnoted.Contains(h.TypeId)).Select(h => h.TypeId).Distinct().ToListAsync(ct)).ToHashSet();
+
+            foreach (var id in slice)
+            {
+                var in30 = rows[id].Where(h => string.CompareOrdinal(h.Date, cutoff) >= 0).ToList();
+                var read = reads.GetValueOrDefault(id);
+                result[id] = new RecentSales(
+                    in30.Sum(h => (double)h.Volume), in30.Sum(h => (double)h.Volume * h.Average), in30.Count(h => h.Volume > 0),
+                    rows[id].Where(h => string.CompareOrdinal(h.Date, daysCutoff) >= 0).Sum(h => (double)h.Volume),
+                    read is not null || rows.Contains(id) || before.Contains(id), read?.FetchedAt, read?.HadData ?? false);
+            }
         }
         return result;
     }
@@ -547,26 +523,6 @@ public class MarketHistoryService : ReactiveObject
             .ToListAsync(CancellationToken.None);
         #pragma warning restore CA1309
         return recent.Sum(v => (double)v);
-    }
-
-    /// <summary>
-    /// Volume-weighted average trade price over the last 30 calendar days, or 0 if there is
-    /// no recent history. Used to price items that have no current sell orders.
-    /// </summary>
-    public async Task<double> Get30DayAveragePriceAsync(int regionId, int typeId)
-    {
-        await using var db = await _dbFactory.CreateDbContextAsync(CancellationToken.None);
-        var cutoff = ThirtyDayCutoff();
-        #pragma warning disable CA1309 // EF Core translates only the two-argument string.Compare to SQL; ISO-8601 text sorts the same under any collation.
-        var recent = await db.MarketTypeHistories
-            .Where(h => h.RegionId == regionId && h.TypeId == typeId
-                     && string.Compare(h.Date, cutoff) >= 0)
-            .Select(h => new { h.Volume, h.Average })
-            .ToListAsync(CancellationToken.None);
-        #pragma warning restore CA1309
-        long totalVol = recent.Sum(h => (long)h.Volume);
-        if (totalVol > 0) return recent.Sum(h => h.Average * h.Volume) / totalVol;
-        return recent.Count > 0 ? recent.Average(h => h.Average) : 0.0;
     }
 
     /// <summary>

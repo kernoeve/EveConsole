@@ -37,6 +37,13 @@ public class IndustryRow
     public int    CategoryId       { get; init; }
     public string GroupName        { get; init; } = "";
 
+    /// <summary>Why its figures should be looked at before they are relied on; none when nothing says so.</summary>
+    public IReadOnlyList<Doubt> Doubts { get; init; } = [];
+    public bool   HasDoubts   => Doubts.Count > 0;
+    public int    DoubtCount  => Doubts.Count;
+    public string DoubtTip    => MarketDoubts.Text(Doubts);
+    public string DoubtInLine => MarketDoubts.Text(Doubts, "; ");
+
     public double UnitVol30d       { get; init; }   // units traded in the config region, last 30d
     public double IskVol30d        { get; init; }   // ISK traded in the config region, last 30d
 

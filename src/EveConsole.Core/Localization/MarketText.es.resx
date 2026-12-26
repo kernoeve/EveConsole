@@ -1171,4 +1171,49 @@
   <data name="ErrInvalidCapDays" xml:space="preserve">
     <value>Introduce un número entero de días para Compra máx., o déjalo vacío para no poner límite.</value>
   </data>
+  <data name="DoubtNotRead" xml:space="preserve">
+    <value>{0}: no se ha leído ningún historial de precios de este artículo, así que no hay con qué comparar el precio</value>
+  </data>
+  <data name="DoubtNothingSold" xml:space="preserve">
+    <value>{0}: no se ha vendido nada en los últimos 30 días</value>
+  </data>
+  <data name="DoubtThin" xml:space="preserve">
+    <value>{0}: vendido en {1} de los últimos 30 días, {2} unidades en total</value>
+  </data>
+  <data name="DoubtOddPrice" xml:space="preserve">
+    <value>{0}: el precio es el {1} % de aquel al que se ha vendido en los últimos 30 días, {2} de media</value>
+  </data>
+  <data name="DoubtOneOrder" xml:space="preserve">
+    <value>{0}: el precio depende de una sola orden, de {1} unidades, sin ninguna otra a menos del 10 %</value>
+  </data>
+  <data name="DoubtOldPrices" xml:space="preserve">
+    <value>{0}: precios leídos por última vez el {1}</value>
+  </data>
+  <data name="DoubtOldHistory" xml:space="preserve">
+    <value>{0}: historial de precios leído por última vez el {1}</value>
+  </data>
+  <data name="DoubtCostIncomplete" xml:space="preserve">
+    <value>El coste de fabricación es demasiado bajo: algo de lo que se compone no tiene precio y se contó como cero</value>
+  </data>
+  <data name="HideDoubtful" xml:space="preserve">
+    <value>Ocultar filas marcadas</value>
+  </data>
+  <data name="TipHideDoubtful" xml:space="preserve">
+    <value>Una fila marcada con ⚠ se basa en algo que conviene comprobar antes: pocas ventas, un precio extraño, una sola orden, datos antiguos. Pasa el ratón por la marca para ver qué es.</value>
+  </data>
+  <data name="DoubtfulHidden" xml:space="preserve">
+    <value>Marcadas y ocultas: {0}</value>
+  </data>
+  <data name="PricesRead" xml:space="preserve">
+    <value>Precios leídos: {0}</value>
+  </data>
+  <data name="PriceAge" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="NoOrdersToJudge" xml:space="preserve">
+    <value>Esta fuente da precios sin órdenes, así que no se puede marcar un precio que dependa de una sola orden.</value>
+  </data>
+  <data name="TipAverageOfOrders" xml:space="preserve">
+    <value>La media de las unidades indicadas, de {0} a {1}</value>
+  </data>
 </root>

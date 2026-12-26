@@ -1162,4 +1162,49 @@
   <data name="ErrInvalidCapDays" xml:space="preserve">
     <value>最大購入数には日数を整数で入力するか、上限なしにする場合は空欄にしてください。</value>
   </data>
+  <data name="DoubtNotRead" xml:space="preserve">
+    <value>{0}: このアイテムの価格履歴がまだ読み込まれていないため、価格を比較できません</value>
+  </data>
+  <data name="DoubtNothingSold" xml:space="preserve">
+    <value>{0}: 過去30日間に売れた実績がありません</value>
+  </data>
+  <data name="DoubtThin" xml:space="preserve">
+    <value>{0}: 過去30日のうち売れたのは{1}日、合計{2}個</value>
+  </data>
+  <data name="DoubtOddPrice" xml:space="preserve">
+    <value>{0}: 価格が過去30日間の売値（平均{2}）の{1}%です</value>
+  </data>
+  <data name="DoubtOneOrder" xml:space="preserve">
+    <value>{0}: 価格の根拠は{1}個の注文1件だけで、10%以内に他の注文がありません</value>
+  </data>
+  <data name="DoubtOldPrices" xml:space="preserve">
+    <value>{0}: 価格の最終読み込みは{1}</value>
+  </data>
+  <data name="DoubtOldHistory" xml:space="preserve">
+    <value>{0}: 価格履歴の最終読み込みは{1}</value>
+  </data>
+  <data name="DoubtCostIncomplete" xml:space="preserve">
+    <value>製造コストが実際より低くなっています: 材料のどれかに価格がなく、0として計算されました</value>
+  </data>
+  <data name="HideDoubtful" xml:space="preserve">
+    <value>印の付いた行を隠す</value>
+  </data>
+  <data name="TipHideDoubtful" xml:space="preserve">
+    <value>⚠ の付いた行は、先に確かめるべき点があります: 売上が少ない、価格が不自然、注文が1件だけ、データが古いなど。印にカーソルを合わせると理由が表示されます。</value>
+  </data>
+  <data name="DoubtfulHidden" xml:space="preserve">
+    <value>印付きで非表示: {0}</value>
+  </data>
+  <data name="PricesRead" xml:space="preserve">
+    <value>価格の読み込み: {0}</value>
+  </data>
+  <data name="PriceAge" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="NoOrdersToJudge" xml:space="preserve">
+    <value>この価格元は注文を含まないため、注文1件だけに基づく価格に印を付けられません。</value>
+  </data>
+  <data name="TipAverageOfOrders" xml:space="preserve">
+    <value>表示された数量の平均、{0}から{1}まで</value>
+  </data>
 </root>

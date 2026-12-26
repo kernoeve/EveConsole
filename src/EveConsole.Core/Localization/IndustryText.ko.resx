@@ -136,6 +136,9 @@
   <data name="OppsReportHistoryPriced" xml:space="preserve">
     <value>* 판매 주문 없음: 30일 평균가로 산정.</value>
   </data>
+  <data name="OppsReportDoubts" xml:space="preserve">
+    <value>⚠ 믿기 전에 확인하세요: 이유는 산업 기회에서 표시에 마우스를 올리면 나옵니다.</value>
+  </data>
   <data name="MetaGroupsLabel" xml:space="preserve">
     <value>메타 그룹</value>
   </data>

@@ -1162,4 +1162,49 @@
   <data name="ErrInvalidCapDays" xml:space="preserve">
     <value>최대 구매에는 일수를 정수로 입력하거나, 제한 없이 하려면 비워 두세요.</value>
   </data>
+  <data name="DoubtNotRead" xml:space="preserve">
+    <value>{0}: 이 아이템의 가격 기록을 아직 읽지 않아 가격을 비교할 대상이 없습니다</value>
+  </data>
+  <data name="DoubtNothingSold" xml:space="preserve">
+    <value>{0}: 최근 30일 동안 판매된 것이 없습니다</value>
+  </data>
+  <data name="DoubtThin" xml:space="preserve">
+    <value>{0}: 최근 30일 중 {1}일만 판매됨, 총 {2}개</value>
+  </data>
+  <data name="DoubtOddPrice" xml:space="preserve">
+    <value>{0}: 가격이 최근 30일 판매가(평균 {2})의 {1}%입니다</value>
+  </data>
+  <data name="DoubtOneOrder" xml:space="preserve">
+    <value>{0}: 가격이 {1}개짜리 주문 하나에만 근거하며, 10% 이내에 다른 주문이 없습니다</value>
+  </data>
+  <data name="DoubtOldPrices" xml:space="preserve">
+    <value>{0}: 가격을 마지막으로 읽은 시각 {1}</value>
+  </data>
+  <data name="DoubtOldHistory" xml:space="preserve">
+    <value>{0}: 가격 기록을 마지막으로 읽은 시각 {1}</value>
+  </data>
+  <data name="DoubtCostIncomplete" xml:space="preserve">
+    <value>제작 비용이 실제보다 낮습니다: 재료 중 가격이 없는 것이 있어 0으로 계산되었습니다</value>
+  </data>
+  <data name="HideDoubtful" xml:space="preserve">
+    <value>표시된 행 숨기기</value>
+  </data>
+  <data name="TipHideDoubtful" xml:space="preserve">
+    <value>⚠ 표시가 있는 행은 먼저 확인할 점이 있습니다: 판매가 적음, 이상한 가격, 단일 주문, 오래된 데이터. 표시에 마우스를 올리면 이유가 나옵니다.</value>
+  </data>
+  <data name="DoubtfulHidden" xml:space="preserve">
+    <value>표시되어 숨김: {0}</value>
+  </data>
+  <data name="PricesRead" xml:space="preserve">
+    <value>가격 읽음: {0}</value>
+  </data>
+  <data name="PriceAge" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="NoOrdersToJudge" xml:space="preserve">
+    <value>이 출처는 주문 없이 가격만 제공하므로, 주문 하나에만 근거한 가격은 표시할 수 없습니다.</value>
+  </data>
+  <data name="TipAverageOfOrders" xml:space="preserve">
+    <value>표시된 수량의 평균, {0}에서 {1}까지</value>
+  </data>
 </root>

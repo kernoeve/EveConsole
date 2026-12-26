@@ -136,6 +136,9 @@
   <data name="OppsReportHistoryPriced" xml:space="preserve">
     <value>* Aucun ordre de vente : prix établi sur la moyenne sur 30 jours.</value>
   </data>
+  <data name="OppsReportDoubts" xml:space="preserve">
+    <value>⚠ À vérifier avant de s'y fier : survolez la marque dans Opportunités industrielles pour savoir pourquoi.</value>
+  </data>
   <data name="MetaGroupsLabel" xml:space="preserve">
     <value>Méta-groupes</value>
   </data>

@@ -136,6 +136,9 @@
   <data name="OppsReportHistoryPriced" xml:space="preserve">
     <value>* 没有卖单：按 30 天均价定价。</value>
   </data>
+  <data name="OppsReportDoubts" xml:space="preserve">
+    <value>⚠ 采用前请先核实：在“工业机会”中将鼠标移到标记上可查看原因。</value>
+  </data>
   <data name="MetaGroupsLabel" xml:space="preserve">
     <value>元组</value>
   </data>

@@ -17,7 +17,7 @@ internal static class SellingFeesChecks
     private static readonly DateTimeOffset Sold = new(2026, 9, 2, 12, 0, 0, TimeSpan.Zero);
     private static readonly string[] Tables =
         ["EsiWalletTransactions", "EsiWalletJournal", "EsiMarketOrders", "EsiContracts", "EsiContractItems", "TypePriceSnapshots",
-         "BuildCosts", "MarketPricingConfigs", "MarketItemPrices", "MarketTypeHistories"];
+         "BuildCosts", "MarketPricingConfigs", "MarketRawOrders", "MarketItemPrices", "MarketTypeHistories"];
 
     public static async Task RunAsync(World world)
     {
@@ -69,6 +69,8 @@ internal static class SellingFeesChecks
               await RowAsync(query with { MinMargin = 0.42 }) is null && await RowAsync(query with { MinMargin = 0.41 }) is not null);
         await costs.SetAsync(35, 6);
         Check("industry: no profit left, not listed", await RowAsync(query) is null);
+        await costs.SetAsync(0, 0);
+        await ReliedOnAsync(world, opps, query, RowAsync);
         await costs.SetAsync(null, null);
 
         await world.ClearAsync(Tables);
@@ -79,6 +81,43 @@ internal static class SellingFeesChecks
             db.SdeGroups.RemoveRange(db.SdeGroups.Where(g => g.GroupId == Group));
             db.SdeRegions.RemoveRange(db.SdeRegions.Where(r => r.RegionId == Region));
         });
+    }
+
+    /// <summary>A price worked out from build cost is not the market's, and a row that rests on little says so.</summary>
+    private static async Task ReliedOnAsync(World world, IndustryOpportunitiesService opps, IndustryOppsQuery query, Func<IndustryOppsQuery, Task<IndustryRow?>> rowAsync)
+    {
+        Task PriceAsync(Action<MarketItemPrice> change) => world.WithAsync(db => change(db.MarketItemPrices.Single(p => p.ConfigId == Config && p.TypeId == Module)));
+        var toBuyers = query with { Mode = IndustryMode.BuildAndSellToBuyOrder };
+
+        var row = await rowAsync(query);
+        Check("reliance: a market price near what it sold for has no mark", row is { HasDoubts: false, HasSellOrders: true }, row?.DoubtInLine ?? "");
+        Check("reliance: this source has no orders to count", await opps.CalculateAllAsync(query) is { HasOrders: false, PricesReadAt: not null });
+
+        // The market had bids alone: the sell price was filled in from build cost.
+        await PriceAsync(p => p.SellEstimated = true);
+        row = await rowAsync(query);
+        Check("reliance: an estimated sell price gives way to the 30-day average", row is { HasSellOrders: false, SellPrice: 9_000_000 }, $"{row?.SellPrice}");
+        Check("reliance: its bid still stands", await rowAsync(toBuyers) is { SellPrice: 9_500_000 });
+        // Nothing from the market at all.
+        await PriceAsync(p => { p.SellEstimated = false; p.FromMarketData = false; });
+        Check("reliance: a price made from build cost is no sell order", await rowAsync(query) is { HasSellOrders: false, SellPrice: 9_000_000 });
+        Check("reliance: and no buyer either", await rowAsync(toBuyers) is null);
+
+        // With orders: one alone, far above what it sells for; then a second near it.
+        await PriceAsync(p => { p.FromMarketData = true; p.SellPrice = 20_000_000; });
+        void Ask(EveConsole.Data.AppDbContext db, long id, double price) => db.MarketRawOrders.Add(new MarketRawOrder
+        {
+            ConfigId = Config, OrderId = id, TypeId = Module, Price = price, VolumeRemain = 3, VolumeTotal = 3, LocationId = Station, Range = "region",
+            Issued = DateTimeOffset.UtcNow, Duration = 90, FetchedAt = DateTimeOffset.UtcNow,
+        });
+        await world.WithAsync(db => Ask(db, 1, 20_000_000));
+        row = await rowAsync(query);
+        Equal("reliance: an odd price on one order", "OddPrice OneOrder", string.Join(' ', row?.Doubts.Select(d => d.Kind) ?? []));
+        await world.WithAsync(db => { Ask(db, 2, 21_000_000); db.BuildCosts.Single(b => b.TypeId == Module).Incomplete = true; });
+        row = await rowAsync(query);
+        Equal("reliance: two orders, and a material without a price", "OddPrice CostIncomplete", string.Join(' ', row?.Doubts.Select(d => d.Kind) ?? []));
+        var post = IndustryOppsReport.Export([row!], IndustryOppsReport.DefaultColumns, "Made up", true);
+        Check("reliance: marked in a post, which says what the mark is", post.Contains("Made-up Module ⚠") && post.Contains(EveConsole.Localization.IndustryText.OppsReportDoubts), post);
     }
 
     private static Task SeedAsync(World world) => world.WithAsync(db =>
@@ -133,7 +172,7 @@ internal static class SellingFeesChecks
 
         db.BuildCosts.Add(new BuildCost { TypeId = Module, TypeName = "Made-up Module", TotalCost = 6_000_000, BuildSeconds = 43_200 });
         db.MarketPricingConfigs.Add(new MarketPricingConfig { Id = Config, LocationName = "Made-up Market", Method = MarketMethod.EsiRegion, LocationId = Region });
-        db.MarketItemPrices.Add(new MarketItemPrice { ConfigId = Config, TypeId = Module, SellPrice = 10_000_000, BuyPrice = 9_500_000, Midpoint = 9_750_000 });
+        db.MarketItemPrices.Add(new MarketItemPrice { ConfigId = Config, TypeId = Module, SellPrice = 10_000_000, BuyPrice = 9_500_000, Midpoint = 9_750_000, FromMarketData = true, FetchedAt = DateTimeOffset.UtcNow });
         for (var d = 1; d <= 10; d++)
             db.MarketTypeHistories.Add(new MarketTypeHistory
             {

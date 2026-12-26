@@ -180,6 +180,10 @@
     <value>* No sell orders: priced at the 30-day average.</value>
     <comment>Scheduled post: note under an Industry Ops table when a sell price is marked * (from 30-day history).</comment>
   </data>
+  <data name="OppsReportDoubts" xml:space="preserve">
+    <value>⚠ Worth checking before you rely on it: point at the mark in Industry Opportunities to see why.</value>
+    <comment>One line under a posted list. Industry Opportunities is the tool's name</comment>
+  </data>
   <data name="MetaGroupsLabel" xml:space="preserve">
     <value>Meta Groups</value>
     <comment>Industry Ops filter label: the row of meta group tick boxes.</comment>

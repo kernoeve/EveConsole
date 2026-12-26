@@ -726,11 +726,14 @@ public class BuildCostService
         decimal BoughtAt(int typeId) =>
             planContext.Delivered(typeId, marketPrices.TryGetValue(typeId, out var p) ? p : 0m);
 
+        bool Priced(int typeId) => marketPrices.TryGetValue(typeId, out var p) && p > 0;
+
         var unitCosts     = new Dictionary<int, decimal>();
         var rawMatCosts   = new Dictionary<int, decimal>(); // leaf-input market cost only
         var totalJobCosts = new Dictionary<int, decimal>(); // all job fees through the chain
         var buildSeconds  = new Dictionary<int, double>();  // time to build ONE unit of this item
         var boughtTypes   = new HashSet<int>();             // items cheaper to buy than build
+        var incomplete    = new HashSet<int>();             // something in the chain has no price
 
         // Per-type build recipe captured during the pass below, then walked as a FULL CHAIN (not a
         // per-unit rollup) to get accurate quantities — building 2 items in one job may need 9 of a
@@ -750,6 +753,7 @@ public class BuildCostService
             {
                 // Leaf node — buy from market.
                 unitCosts[typeId]     = BoughtAt(typeId);
+                if (!Priced(typeId)) incomplete.Add(typeId);
                 rawMatCosts[typeId]   = unitCosts[typeId];
                 totalJobCosts[typeId] = 0m;
                 continue;
@@ -763,6 +767,7 @@ public class BuildCostService
             if (!materialsMap.TryGetValue(key, out var materials) || materials.Count == 0)
             {
                 unitCosts[typeId]     = BoughtAt(typeId);
+                if (!Priced(typeId)) incomplete.Add(typeId);
                 rawMatCosts[typeId]   = unitCosts[typeId];
                 totalJobCosts[typeId] = 0m;
                 continue;
@@ -889,6 +894,8 @@ public class BuildCostService
             // (or the build can't be costed), the item becomes a purchased leaf — its cost is the
             // buy price and it carries no job fees for its parents.
             decimal buyPrice = BoughtAt(typeId);
+            // Before this item has a cost of its own: one that takes itself counts itself at nothing.
+            bool    materialMissing = materials.Any(m => incomplete.Contains(m.MaterialTypeId) || !unitCosts.ContainsKey(m.MaterialTypeId));
             bool    cheaperToBuy = buyWhenCheaper && buyPrice <= buildTotal * buyThresholdPct / 100m;
             if (buyPrice > 0 && (!costable || cheaperToBuy))
             {
@@ -902,6 +909,9 @@ public class BuildCostService
                 unitCosts[typeId]     = buildTotal;
                 rawMatCosts[typeId]   = buildRawPerUnit;
                 totalJobCosts[typeId] = buildJobPerUnit;
+                // An override is the user's own figure, whole as it stands.
+                if (!recOverride.ContainsKey(typeId) && (!costable || materialMissing))
+                    incomplete.Add(typeId);
             }
 
             // Build time for ONE unit. A manufacturing job for this item ties up only its
@@ -1173,6 +1183,7 @@ public class BuildCostService
                 JobCost      = Isk(totalJobCosts.TryGetValue(tid, out var tj) ? tj : 0m),
                 BuildSeconds = buildSeconds.TryGetValue(tid, out var bs) ? bs : 0.0,
                 Bought       = boughtTypes.Contains(tid),
+                Incomplete   = incomplete.Contains(tid),
                 UpdatedAt    = now,
             })
             .ToList();
