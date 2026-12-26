@@ -56,6 +56,9 @@
                  VerticalAlignment="Center" Foreground="{DynamicResource TextPrimaryBrush}" />
       <TextBlock IsVisible="{Binding GroupChatVm.HasMentions}" Text="{Binding GroupChatVm.MentionsText}" FontSize="11" FontWeight="SemiBold"
                  VerticalAlignment="Center" Foreground="{DynamicResource WarnBrush}" />
+      <!-- Reported messages, for whoever runs a chat server. -->
+      <TextBlock x:Name="ReportsCount" IsVisible="{Binding GroupChatVm.HasReports}" Text="{Binding GroupChatVm.ReportsText}" FontSize="11" FontWeight="SemiBold"
+                 VerticalAlignment="Center" Foreground="{DynamicResource WarnBrush}" />
     </StackPanel>
   </Panel>
 </UserControl>

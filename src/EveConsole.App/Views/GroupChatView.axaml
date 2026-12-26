@@ -128,6 +128,7 @@
                 <TextBlock Classes="detail" Text="{Binding ShownDetail}" IsVisible="{Binding HasDetail}" FontSize="10" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding ShownDetail}" />
               </StackPanel>
               <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="3" Margin="6 0 0 0" VerticalAlignment="Center">
+                <Border Classes="count mentions" IsVisible="{Binding HasReports}" ToolTip.Tip="{Binding ReportsTip}"><TextBlock Text="{Binding ReportsText}" /></Border>
                 <Border Classes="count mentions" IsVisible="{Binding HasMentions}" ToolTip.Tip="{Binding MentionsTip}"><TextBlock Text="{Binding MentionsText}" /></Border>
                 <Border Classes="count" IsVisible="{Binding HasUnread}" ToolTip.Tip="{Binding UnreadTip}"><TextBlock Text="{Binding UnreadText}" /></Border>
               </StackPanel>
@@ -168,7 +169,7 @@
           <TextBlock Text="{Binding Subtitle}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" />
           <TextBlock Text="{Binding ServerState}" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" Margin="0 6 0 0" />
           <TextBlock Classes="note" Text="{Binding ArchiveText}" IsVisible="{Binding HasArchiveText}" />
-          <Button x:Name="ManageButton" Content="{x:Static loc:EveChatText.Manage}" Click="OnManageChat" IsVisible="{Binding CanManage}" Margin="0 6" />
+          <Button x:Name="ManageButton" Content="{Binding ManageText}" Click="OnManageChat" IsVisible="{Binding CanManage}" Margin="0 6" />
           <TextBlock Text="{x:Static loc:EveChatText.YourThreads}" FontSize="13" FontWeight="SemiBold" Margin="0 10 0 2" Foreground="{DynamicResource TextPrimaryBrush}" />
           <TextBlock Classes="note" Text="{x:Static loc:EveChatText.NoThreads}" IsVisible="{Binding HasNoThreads}" />
         </StackPanel>

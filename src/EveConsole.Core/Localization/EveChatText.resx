@@ -476,4 +476,8 @@
     <value>Save the changes to {0}?</value>
     <comment>Asked when the window for running the chat is closed. {0} is the names of the channels changed.</comment>
   </data>
+  <data name="ReportsWaiting" xml:space="preserve">
+    <value>Reports waiting for a decision: {0}</value>
+    <comment>Tooltip on a count, for an admin. {0} is a number.</comment>
+  </data>
 </root>

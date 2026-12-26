@@ -406,4 +406,7 @@
   <data name="ConfirmUnsaved" xml:space="preserve">
     <value>¿Guardar los cambios en {0}?</value>
   </data>
+  <data name="ReportsWaiting" xml:space="preserve">
+    <value>Denuncias pendientes de decisión: {0}</value>
+  </data>
 </root>

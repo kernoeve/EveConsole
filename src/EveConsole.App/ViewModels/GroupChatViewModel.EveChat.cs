@@ -53,7 +53,7 @@ public sealed partial class GroupChatViewModel
                 Kind = GroupRowKind.EveChatServer, ServerId = session.Id, Text = session.Server.Name,
                 Detail = $"{ShellText.NavEveChat} · {EveChatStateText(session)}",
                 Dot = session.Link switch { EveChatLink.Live => "green", EveChatLink.Connecting => "amber", EveChatLink.Refused => "red", _ => "grey" },
-                Unread = session.UnreadThreads,
+                Unread = session.UnreadThreads, Reports = state.Reports,
             });
             if (!state.Settings.Enabled) continue;
             foreach (var channel in state.Channels.OrderBy(c => c.Position).ThenBy(c => c.Name, StringComparer.CurrentCultureIgnoreCase))
@@ -362,6 +362,9 @@ public sealed partial class GroupChatViewModel
     /// <summary>This character runs the server, and can say what chat there is.</summary>
     public bool CanManage { get => _canManage; private set => this.RaiseAndSetIfChanged(ref _canManage, value); }
 
+    private string _manageText = EveChatText.Manage;
+    public string ManageText { get => _manageText; private set => this.RaiseAndSetIfChanged(ref _manageText, value); }
+
     /// <summary>What the window for running chat works on.</summary>
     public EveChatAdminViewModel? ManageChat() =>
         SelectedRow is { } row && EveChatOf(row) is { State.Admin: true } session ? new EveChatAdminViewModel(session) : null;
@@ -372,6 +375,7 @@ public sealed partial class GroupChatViewModel
         ServerState = EveChatStateText(session);
         CanConnect  = false;
         CanManage   = state is { Admin: true };
+        ManageText  = state is { Reports: > 0 and var waiting } ? $"{EveChatText.Manage} ({waiting.ToString("N0", CultureInfo.CurrentCulture)})" : EveChatText.Manage;
         ArchiveText = state is null ? "" : state.Settings.KeepDays is { } days ? string.Format(CultureInfo.CurrentCulture, EveChatText.KeptFor, days) : EveChatText.KeptForever;
 
         if (row.Kind == GroupRowKind.EveChatServer)

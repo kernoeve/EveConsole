@@ -270,6 +270,10 @@ public sealed class EveChatSession
             case ChatEvent.Read when what.ChannelId is not null: ReadElsewhere(what.ChannelId, what.ThreadId, what.ReadId); break;
             case ChatEvent.Typing when what is { ChannelId: not null, Character: not null }: IsTyping(what.ChannelId, what.ThreadId, what.Character); break;
             case ChatEvent.Changed: CatchUpSoon(); break;
+            case ChatEvent.Waiting:
+                lock (_gate) _state = _state is null ? null : _state with { Reports = what.Reports };
+                _service.RaiseChanged(this);
+                break;
             case ChatEvent.Presence:
                 lock (_gate) { if (what.Online) _online.Add(what.CharacterId); else _online.Remove(what.CharacterId); }
                 _service.RaiseChanged(this);
@@ -635,6 +639,10 @@ public sealed class EveChatSession
     }
 
     public Task<OnlineAnswer<ChatReports>> ReportsAsync(CancellationToken ct = default) => CallAsync<ChatReports>(HttpMethod.Get, "v1/chat/reports", ct: ct);
-    public Task<OnlineAnswer<ChatDecided>> DecideAsync(long id, bool takeDown, CancellationToken ct = default) =>
-        CallAsync<ChatDecided>(HttpMethod.Post, $"v1/chat/reports/{id}", new ChatDecision(takeDown), ct: ct);
+    public async Task<OnlineAnswer<ChatDecided>> DecideAsync(long id, bool takeDown, CancellationToken ct = default)
+    {
+        var answer = await CallAsync<ChatDecided>(HttpMethod.Post, $"v1/chat/reports/{id}", new ChatDecision(takeDown), ct: ct);
+        if (Link != EveChatLink.Live) RefreshSoon();   // Otherwise the server says how many are left.
+        return answer;
+    }
 }

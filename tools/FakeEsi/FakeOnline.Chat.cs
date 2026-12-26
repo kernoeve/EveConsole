@@ -167,6 +167,11 @@ public sealed partial class FakeOnline
         OnlineServices.Connector = (address, with, _) => Live[address.Host].Connect(with);
 
         void On(HttpMethod method, string path, Func<FakeCall, FakeResponse> answer) => on(method, "v1/chat" + path, call => HasChat ? answer(call) : Refused(404, "not_found"));
+        void TellWaiting()
+        {
+            var waiting = new ChatEvent(ChatEvent.Waiting, Reports: _reported.Count);
+            if (IAmAdmin) _ = Task.Run(() => Tell(waiting));
+        }
         void Admin(HttpMethod method, string path, Func<FakeCall, FakeResponse> answer) => On(method, path, call => IAmAdmin ? answer(call) : Refused(403, "not_admin"));
         // ⚠️ The answer is on its way before the connection tells of it, as with the real one it may be either way about.
         FakeResponse Told(ChatMessage m, params ChatMessage[] also)
@@ -176,7 +181,7 @@ public sealed partial class FakeOnline
         }
 
         On(HttpMethod.Get, "", _ => Ok(new ChatState(_seq, Chat, new ChatLimits(4000, 4, 5_242_880, 30, 2000, 20), IAmAdmin, [.. Chat.Enabled ? _channels.Select(Now) : []],
-            [.. Chat.Enabled ? _directs.Select(Now) : []], Chat.ShowOnline ? [Me.Id, .. Others.Select(o => o.Id)] : null, Threads().Count(t => t.Unread > 0))));
+            [.. Chat.Enabled ? _directs.Select(Now) : []], Chat.ShowOnline ? [Me.Id, .. Others.Select(o => o.Id)] : null, Threads().Count(t => t.Unread > 0), IAmAdmin ? _reported.Count : 0)));
         On(HttpMethod.Get, "/changes", call =>
         {
             var since = long.Parse(call.Query["since"], CultureInfo.InvariantCulture);
@@ -251,6 +256,7 @@ public sealed partial class FakeOnline
             ChatSeenMessage As(ChatMessage x) => new(x.Id, x.Author, x.Body, x.Images, x.CreatedAt);
             _reported.Add(new ChatReported(m.Id, new ChatSeen(_directs.Exists(d => d.Id == m.ChannelId), _channels.Find(c => c.Id == m.ChannelId)?.Name ?? "", As(m), [],
                 [.. _said.Where(x => x.ChannelId == m.ChannelId && x.Id < m.Id).TakeLast(5).Select(As)]), false, [new ChatReport(Me, r.Reason, r.Note, call.At)]));
+            TellWaiting();
             return Ok(new ReportedAnswer(true));
         });
         On(HttpMethod.Get, "/threads", _ => Ok(new ChatThreads(Threads())));
@@ -281,7 +287,9 @@ public sealed partial class FakeOnline
         Admin(HttpMethod.Post, "/reports/{}", call =>
         {
             if (Read<ChatDecision>(call).TakeDown && Find(call) is { } m) Told(Gone(m, ChatRemoved.Admin));
-            return Ok(new ChatDecided(_reported.RemoveAll(r => r.MessageId == call.Id(0))));
+            var closed = _reported.RemoveAll(r => r.MessageId == call.Id(0));
+            TellWaiting();
+            return Ok(new ChatDecided(closed));
         });
         Admin(HttpMethod.Get, "/reports/{}/images/{}", _ => FakeResponse.File(Picture, "image/png"));
     }

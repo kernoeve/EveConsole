@@ -406,4 +406,7 @@
   <data name="ConfirmUnsaved" xml:space="preserve">
     <value>{0} への変更を保存しますか？</value>
   </data>
+  <data name="ReportsWaiting" xml:space="preserve">
+    <value>判断待ちの報告: {0}</value>
+  </data>
 </root>

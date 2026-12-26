@@ -7,9 +7,10 @@ namespace EveConsole.Services.Online;
 /// <param name="Seq">Goes up with every change to any message. What happened since is asked for by it.</param>
 /// <param name="Online">Who is connected, or null on a server that does not say.</param>
 /// <param name="Threads">How many of the threads the reader is in have something unread.</param>
+/// <param name="Reports">How many reported messages wait for a decision, for an admin. None from a server older than the count.</param>
 public sealed record ChatState(
     long Seq, ChatSettings Settings, ChatLimits Limits, bool Admin,
-    IReadOnlyList<ChatChannel> Channels, IReadOnlyList<ChatDirect> Directs, IReadOnlyList<long>? Online, int Threads);
+    IReadOnlyList<ChatChannel> Channels, IReadOnlyList<ChatDirect> Directs, IReadOnlyList<long>? Online, int Threads, int Reports = 0);
 
 /// <param name="KeepDays">How long messages are kept, or null for ever.</param>
 public sealed record ChatSettings(bool Enabled, bool Directs, bool ShowOnline, int? KeepDays);
@@ -121,7 +122,7 @@ public sealed record ChatDecided(int Decided);
 /// <summary>What the live connection says: one of these at a time, by its <see cref="Type"/>.</summary>
 public sealed record ChatEvent(
     string Type, IReadOnlyList<ChatMessage>? Messages = null, string? ChannelId = null, long? ThreadId = null, long ReadId = 0,
-    OnlineCharacter? Character = null, long CharacterId = 0, bool Online = false)
+    OnlineCharacter? Character = null, long CharacterId = 0, bool Online = false, int Reports = 0)
 {
     public const string Said     = "messages";
     public const string Read     = "read";
@@ -130,4 +131,7 @@ public sealed record ChatEvent(
 
     /// <summary>Many messages have changed at once: ask which.</summary>
     public const string Changed  = "changed";
+
+    /// <summary>How many reported messages wait for a decision. Said to admins.</summary>
+    public const string Waiting  = "reports";
 }

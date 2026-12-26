@@ -34,6 +34,9 @@ public sealed class GroupChatRowVm : ReactiveObject
     public int Unread { get; init; }
     public int Mentions { get; init; }
 
+    /// <summary>Reported messages that wait for this person's decision, on an EVEChat server they run.</summary>
+    public int Reports { get; init; }
+
     /// <summary>What a room is for: see <see cref="JabberRoomType"/>.</summary>
     public int RoomType { get; init; }
 
@@ -56,7 +59,7 @@ public sealed class GroupChatRowVm : ReactiveObject
     public Avalonia.Thickness Indent => new(IsServer ? 0 : 14, IsServer ? 4 : 0, 0, 0);
 
     private string _text = "", _detail = "", _dot = "";
-    private int _unread, _mentions;
+    private int _unread, _mentions, _reports;
 
     public string ShownText { get => _text; private set => this.RaiseAndSetIfChanged(ref _text, value); }
     public string ShownDetail { get => _detail; private set { this.RaiseAndSetIfChanged(ref _detail, value); this.RaisePropertyChanged(nameof(HasDetail)); } }
@@ -105,11 +108,26 @@ public sealed class GroupChatRowVm : ReactiveObject
     public string MentionsText => "@" + _mentions.ToString("N0", CultureInfo.CurrentCulture);
     public string MentionsTip => string.Format(CultureInfo.CurrentCulture, GroupChatText.MentionsTip, _mentions);
 
+    public int ShownReports
+    {
+        get => _reports;
+        private set
+        {
+            this.RaiseAndSetIfChanged(ref _reports, value);
+            this.RaisePropertyChanged(nameof(HasReports));
+            this.RaisePropertyChanged(nameof(ReportsText));
+            this.RaisePropertyChanged(nameof(ReportsTip));
+        }
+    }
+    public bool HasReports => _reports > 0;
+    public string ReportsText => "⚑ " + _reports.ToString("N0", CultureInfo.CurrentCulture);
+    public string ReportsTip => string.Format(CultureInfo.CurrentCulture, EveChatText.ReportsWaiting, _reports);
+
     /// <summary>Takes on what a freshly worked-out line says.</summary>
     public GroupChatRowVm Fill(GroupChatRowVm from)
     {
         ShownText = from.Text; ShownDetail = from.Detail; ShownDot = from.Dot;
-        ShownUnread = from.Unread; ShownMentions = from.Mentions;
+        ShownUnread = from.Unread; ShownMentions = from.Mentions; ShownReports = from.Reports;
         ShownRoomType = from.RoomType;
         return this;
     }
@@ -482,7 +500,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
 
     // ── The icon at the top of the main window ────────────────────────────────
 
-    private int _totalUnread, _totalMentions;
+    private int _totalUnread, _totalMentions, _totalReports;
 
     /// <summary>New messages across every room and server. ⚠️ From the rows, not from what was counted: that holds direct messages too.</summary>
     public int TotalUnread
@@ -514,14 +532,30 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         }
     }
 
+    /// <summary>Reported messages waiting for a decision, on every server this person runs.</summary>
+    public int TotalReports
+    {
+        get => _totalReports;
+        private set
+        {
+            if (_totalReports == value) return;
+            this.RaiseAndSetIfChanged(ref _totalReports, value);
+            this.RaisePropertyChanged(nameof(HasReports));
+            this.RaisePropertyChanged(nameof(ReportsText));
+            this.RaisePropertyChanged(nameof(IconTip));
+        }
+    }
+
     public bool HasUnread => TotalUnread > 0;
     public bool HasMentions => TotalMentions > 0;
+    public bool HasReports => TotalReports > 0;
 
     /// <summary>A busy room is not an alarm: only being named lights the icon up in warning colours.</summary>
     public bool HasOnlyUnread => HasUnread && !HasMentions;
 
     public string UnreadText => TotalUnread.ToString("N0", CultureInfo.CurrentCulture);
     public string MentionsText => "@" + TotalMentions.ToString("N0", CultureInfo.CurrentCulture);
+    public string ReportsText => "⚑ " + TotalReports.ToString("N0", CultureInfo.CurrentCulture);
 
     public string IconTip
     {
@@ -530,6 +564,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
             var lines = new List<string> { ShellText.NavGroupChat };
             if (HasUnread) lines.Add(string.Format(CultureInfo.CurrentCulture, GroupChatText.UnreadTip, TotalUnread));
             if (HasMentions) lines.Add(string.Format(CultureInfo.CurrentCulture, GroupChatText.MentionsTip, TotalMentions));
+            if (HasReports) lines.Add(string.Format(CultureInfo.CurrentCulture, EveChatText.ReportsWaiting, TotalReports));
             return string.Join("\n", lines);
         }
     }
@@ -602,6 +637,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         HasServers = Rows.Count > 0;
         TotalUnread = Rows.Sum(r => r.ShownUnread);
         TotalMentions = Rows.Sum(r => r.ShownMentions);
+        TotalReports = Rows.Sum(r => r.ShownReports);
         RefreshDetail();
         SyncAddingRooms();
     }
@@ -1164,12 +1200,12 @@ public sealed partial class GroupChatViewModel : ReactiveObject
         return true;
     }
 
-    /// <summary>Opens the first thing waiting to be read, for the alert: where they were named first.</summary>
+    /// <summary>Opens the first thing waiting to be read, for the alert: where they were named first, then anything unread, then a report.</summary>
     public async Task ShowUnreadAsync()
     {
         await RefreshAsync();
 
-        var next = Rows.FirstOrDefault(r => r.HasMentions) ?? Rows.FirstOrDefault(r => r.HasUnread);
+        var next = Rows.FirstOrDefault(r => r.HasMentions) ?? Rows.FirstOrDefault(r => r.HasUnread) ?? Rows.FirstOrDefault(r => r.HasReports);
         if (next is not null) SelectedRow = next;
     }
 

@@ -3856,7 +3856,8 @@
      "channels",
      "directs",
      "online",
-     "threads"
+     "threads",
+     "reports"
     ],
     "properties": {
      "seq": {
@@ -3897,6 +3898,10 @@
      "threads": {
       "type": "integer",
       "description": "How many of the caller's threads have something new"
+     },
+     "reports": {
+      "type": "integer",
+      "description": "How many reported messages wait for a decision; 0 for anybody but an admin"
      }
     },
     "additionalProperties": false

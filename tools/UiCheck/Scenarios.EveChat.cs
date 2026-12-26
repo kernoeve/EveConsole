@@ -268,7 +268,11 @@ static partial class Scenarios
     {
         var bad = fake.Said.Last(m => m.Author == bo);
         await Ui.Services.GetRequiredService<EveChatService>().Sessions[0].ReportAsync(bad.Id, new ReportRequest(ReportReason.Abuse, "Look at this"));
+        await Ui.Expect(() => vm.TotalReports == 1 && vm.Rows.Single(r => r.HasReports) is { Kind: GroupRowKind.EveChatServer, ReportsText: "⚑ 1" }, $"a report is counted as {vm.TotalReports}");
         vm.SelectedRow = vm.Rows.First(r => r.Kind == GroupRowKind.EveChatServer);
+        await Ui.Expect(() => Ui.Named<Button>(view, "ManageButton")?.Content is string says && says.EndsWith("(1)", StringComparison.Ordinal), "the button for running the chat does not say what waits");
+        await Ui.Settle();
+        Ui.Shot((Window)TopLevel.GetTopLevel(view)!, "scenario-evechat-report-waiting");
         await Ui.Click(Ui.Named<Button>(view, "ManageButton"), "running the chat");
         if (!await Ui.Expect(() => Ui.Windows.OfType<EveChatAdminWindow>().Any(), "the window for running chat did not open")) return;
         var admin = Ui.Windows.OfType<EveChatAdminWindow>().First();
@@ -301,6 +305,7 @@ static partial class Scenarios
         Ui.Shot(admin, "scenario-evechat-admin-reports");
         await Ui.Wait(run.Reports[0].TakeDownCommand.Execute().ToTask(), "taking a message down");
         await Ui.Expect(() => run.Reports.Count == 0 && fake.Said.Single(m => m.Id == bad.Id).RemovedBy == ChatRemoved.Admin, "the message reported is still there");
+        await Ui.Expect(() => vm.TotalReports == 0 && !vm.Rows.Any(r => r.HasReports), $"still {vm.TotalReports} reports waiting after the decision");
         admin.Close();
         if (!await Ui.Expect(() => Ui.Windows.OfType<ConfirmDialog>().Any(), "nothing asks about a topic not saved")) return;
         await Ui.Click(Ui.Named<Button>(Ui.Windows.OfType<ConfirmDialog>().First(), "YesButton"), "saving it");

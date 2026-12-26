@@ -406,4 +406,7 @@
   <data name="ConfirmUnsaved" xml:space="preserve">
     <value>{0}의 변경 사항을 저장할까요?</value>
   </data>
+  <data name="ReportsWaiting" xml:space="preserve">
+    <value>결정을 기다리는 신고: {0}</value>
+  </data>
 </root>
