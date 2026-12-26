@@ -82,9 +82,11 @@ public static class ServiceRegistration
         });
 
         // The same for a server the user added: no BaseAddress, since each has its own.
-        // ⚠️ Redirects are not followed, for the reason the connector's are not.
+        // ⚠️ Redirects are not followed, for the reason the connector's are not. Nor is an answer read
+        // without end: the server is somebody else's, and the longest list is a small part of this.
         services.AddHttpClient(OnlineServices.ServerClientName, client =>
         {
+            client.MaxResponseContentBufferSize = 32 * 1024 * 1024;
             client.Timeout = TimeSpan.FromSeconds(60);
             client.DefaultRequestHeaders.Add("User-Agent", "EveConsole/1.0 (EVE Online companion app)");
         }).ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler { AllowAutoRedirect = false });

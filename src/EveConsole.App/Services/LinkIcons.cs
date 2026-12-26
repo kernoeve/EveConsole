@@ -55,12 +55,20 @@ public static class LinkIcons
 
     /// <summary>
     /// Gives a link the icon of its site, when the site has one. Once for each address while the app
-    /// runs: a site without an icon, or a server without them, is not asked again each time.
+    /// runs: a site without an icon, or a server without them, is not asked again each time. Nobody
+    /// waits for it, so it does not throw.
     /// </summary>
     public static async Task GiveAsync(ServerConnection on, string id, string? url)
     {
         if (WebPages.AddressOf(url) is not { } page) return;
         lock (Gate) if (!Tried.Add($"{on.Server.Address} {id} {url}")) return;
-        if (await Task.Run(() => SiteIcons.FindAsync(page, Small)) is { } icon) await on.Community.SetIconAsync(id, icon);
+        try
+        {
+            if (await Task.Run(() => SiteIcons.FindAsync(page, Small)) is { } icon) await on.Community.SetIconAsync(id, icon);
+        }
+        catch (Exception ex)
+        {
+            SiteIcons.Errors?.Log(nameof(LinkIcons), page.AbsoluteUri, ex);
+        }
     }
 }

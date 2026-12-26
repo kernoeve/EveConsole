@@ -50,6 +50,7 @@ public class OnlineServers(
     private const int Protocol = 1;
     private const string ServersPref = "online.servers";
     private const int LongestName = 60;
+    private const long MostAnswerBytes = 64 * 1024;   // A server says who it is in a few lines.
 
     // One connection a server for as long as the app runs: screens follow its events.
     private readonly Dictionary<string, ServerConnection> _known = [];
@@ -171,11 +172,13 @@ public class OnlineServers(
         try
         {
             using var http = httpFactory.CreateClient(OnlineServices.ServerClientName);
+            http.MaxResponseContentBufferSize = MostAnswerBytes;
             using var res  = await http.GetAsync(new Uri(new Uri(address), "v1/server"), ct);
             if (!res.IsSuccessStatusCode) return new(null, CommunityText.ServerNotOne);
             said = JsonSerializer.Deserialize<ServerAnswer>(await res.Content.ReadAsStringAsync(ct), JsonSerializerOptions.Web);
         }
         catch (JsonException) { return new(null, CommunityText.ServerNotOne); }
+        catch (HttpRequestException ex) when (ex.HttpRequestError == HttpRequestError.ConfigurationLimitExceeded) { return new(null, CommunityText.ServerNotOne); }   // Too long an answer.
         catch (Exception ex) when (!ct.IsCancellationRequested)
         {
             return new(null, string.Format(CommunityText.ServerNoAnswer, ex.Message));

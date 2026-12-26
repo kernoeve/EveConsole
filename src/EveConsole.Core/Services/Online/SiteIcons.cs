@@ -11,6 +11,9 @@ public static partial class SiteIcons
     private const long MostIconBytes = 500_000;
     private const int  WantedSide    = 32;
 
+    /// <summary>Where what went wrong is written: nobody waits for an icon, so nobody would see it.</summary>
+    public static AppErrorLogger? Errors { get; set; }
+
     /// <summary>Test seam: how something is fetched.</summary>
     public static Func<string, long, CancellationToken, Task<byte[]?>> Fetch { get; set; } = (url, most, ct) => WebPictures.FetchAsync(url, ct, most);
 
@@ -20,7 +23,16 @@ public static partial class SiteIcons
         var html = await Fetch(page.AbsoluteUri, MostPageBytes, ct) is { } bytes ? System.Text.Encoding.UTF8.GetString(bytes) : "";
         foreach (var address in Named(html, page).Take(4).Append(new Uri(page, "/favicon.ico")))
         {
-            if (await Fetch(address.AbsoluteUri, MostIconBytes, ct) is { } icon && read(icon) is { } made) return made;
+            if (await Fetch(address.AbsoluteUri, MostIconBytes, ct) is not { } icon) continue;
+            try
+            {
+                if (read(icon) is { } made) return made;
+            }
+            catch (Exception ex)
+            {
+                // A damaged picture: the site may have another.
+                Errors?.Log(nameof(SiteIcons), address.AbsoluteUri, ex);
+            }
         }
         return null;
     }

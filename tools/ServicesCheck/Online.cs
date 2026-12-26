@@ -262,7 +262,7 @@ internal static class OnlineChecks
         fake.RemoveDocuments(d => d.Title.StartsWith("Newer", StringComparison.Ordinal));
     }
 
-    private static void SiteIconsNamed()
+    private static async Task SiteIconsAsync()
     {
         var page = new Uri("https://site.invalid/guides/one");
         string Of(string html) => string.Join("|", SiteIcons.Named(html, page).Select(u => u.AbsoluteUri));
@@ -272,6 +272,15 @@ internal static class OnlineChecks
             <LINK href='/144.png' sizes='144x144' rel='icon'><link rel=icon sizes=48x48 href=//cdn.invalid/48.png>
             """));
         Equal("a site's icon: only from the web", "", Of("<link rel=icon href='file:///c:/x.png'><link rel=icon href='data:image/png;base64,AAAA'><link rel=icon>"));
+
+        var fetch = SiteIcons.Fetch;
+        SiteIcons.Fetch = (url, _, _) => Task.FromResult<byte[]?>(url == page.AbsoluteUri ? "<link rel=icon href=/damaged.png>"u8.ToArray() : System.Text.Encoding.UTF8.GetBytes(url));
+        try
+        {
+            Equal("a site's icon: one that cannot be read leaves the next", "https://site.invalid/favicon.ico",
+                await SiteIcons.FindAsync(page, bytes => System.Text.Encoding.UTF8.GetString(bytes) is var at && at.Contains("damaged", StringComparison.Ordinal) ? throw new InvalidOperationException("damaged") : at));
+        }
+        finally { SiteIcons.Fetch = fetch; }
     }
 
     // ── Folders ──────────────────────────────────────────────────────────────
@@ -302,7 +311,7 @@ internal static class OnlineChecks
         Check("a page's icon: none to begin with", (await community.BrowsableAsync()).Value!.Single() is { Icon: null });
         await community.SetIconAsync(link.Id, "bm90LXJlYWxseS1hLXBpY3R1cmU=");
         Check("a page's icon: the list gives the picture, not its name", (await community.BrowsableAsync()).Value!.Single() is { Icon: "bm90LXJlYWxseS1hLXBpY3R1cmU=" });
-        SiteIconsNamed();
+        await SiteIconsAsync();
         Check("a reaction: put there, and taken back", (await community.ReactAsync(link.Id, "👍", true)).Value is { Reactions: [{ Emoji: "👍", Count: 1, Mine: true }] }
             && (await community.DocumentAsync(link.Id)).Value is { Reactions.Count: 1 } && (await community.ReactAsync(link.Id, "👍", false)).Value is { Reactions.Count: 0 });
         Check("moved: to another folder", (await community.MoveAsync(changed, inside.Id)).Value!.FolderId == inside.Id);
@@ -359,6 +368,8 @@ internal static class OnlineChecks
         Check("add: one that needs a newer build is refused", (await servers.AddAsync(host)).Error == Localization.CommunityText.ServerNewer);
         theirs.Server = theirs.Server with { Protocol = 0 };
         Check("add: one that is something else is refused", (await servers.AddAsync(host)).Error == Localization.CommunityText.ServerNotOne);
+        theirs.Server = theirs.Server with { Protocol = 1, Name = new string('x', 100_000) };
+        Check("add: one with an answer far too long is refused, unread", (await servers.AddAsync(host)).Error == Localization.CommunityText.ServerNotOne);
         Check("add: eveconsole.com is there already", (await servers.AddAsync("api.eveconsole.com")).Error == Localization.CommunityText.ServerKnown);
         Check("add: no plain http", (await servers.AddAsync("http://" + host)).Error == Localization.CommunityText.ServerBadAddress);
         Check("add: none of those was kept", (await servers.AllAsync()).Count == 1 && changes == 0);
