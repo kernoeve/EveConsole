@@ -113,6 +113,14 @@ public static class ServiceRegistration
             client.Timeout = TimeSpan.FromSeconds(30);
         });
 
+        // Named HTTP client for ntfy. No BaseAddress: a topic names its own server. ⚠️ Redirects are not followed: the
+        // access token would go along to wherever the server points.
+        services.AddHttpClient(NtfyService.HttpClientName, client =>
+        {
+            client.DefaultRequestHeaders.Add("User-Agent", "EveConsole/1.0 (https://github.com/kernoeve/EveConsole)");
+            client.Timeout = TimeSpan.FromSeconds(30);
+        }).ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler { AllowAutoRedirect = false });
+
         // Named HTTP client for zKillboard (zkillboard.com + r2z2.zkillboard.com). No
         // BaseAddress — the API and history/firehose endpoints live on different hosts,
         // so callers use absolute URLs. Automatic gzip decompression since daily dumps
@@ -496,6 +504,8 @@ public static class ServiceRegistration
         services.AddSingleton<EveConsole.Services.Messages.IDmSource, EveConsole.Services.Messages.IrcDmSource>();
         services.AddSingleton<EveConsole.Services.Messages.DirectMessagesService>();
         services.AddSingleton<ClientSignals>();
+        services.AddSingleton<NtfyService>();
+        services.AddSingleton<AlarmPoster>();
         services.AddSingleton<AlarmActionRunner>();
 
         // What each leader-only loop is doing, relayed to the other clients' monitoring windows.

@@ -280,6 +280,10 @@
     <value>Dialog</value>
     <comment>What an alarm does when it goes off: open a dialog.</comment>
   </data>
+  <data name="AlarmActionSend" xml:space="preserve">
+    <value>Send to Slack, Discord or ntfy</value>
+    <comment>A kind of alarm action.</comment>
+  </data>
   <data name="PagerNoResults" xml:space="preserve">
     <value>No results</value>
     <comment>Under a paged grid, when nothing was found.</comment>

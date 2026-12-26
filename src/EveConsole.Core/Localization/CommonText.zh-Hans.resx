@@ -211,6 +211,9 @@
   <data name="AlarmActionDialog" xml:space="preserve">
     <value>对话框</value>
   </data>
+  <data name="AlarmActionSend" xml:space="preserve">
+    <value>发送到 Slack、Discord 或 ntfy</value>
+  </data>
   <data name="PagerNoResults" xml:space="preserve">
     <value>没有结果</value>
   </data>

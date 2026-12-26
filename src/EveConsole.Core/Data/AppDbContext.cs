@@ -311,6 +311,7 @@ public partial class AppDbContext : DbContext
     public DbSet<Store>       Stores       => Set<Store>();
     public DbSet<SlackWebhook>  SlackWebhooks  => Set<SlackWebhook>();
     public DbSet<DiscordWebhook> DiscordWebhooks => Set<DiscordWebhook>();
+    public DbSet<NtfyTopic>     NtfyTopics     => Set<NtfyTopic>();
     public DbSet<ScheduledTask> ScheduledTasks => Set<ScheduledTask>();
     public DbSet<StoreSender> StoreSenders => Set<StoreSender>();
     public DbSet<StorePosting> StorePostings => Set<StorePosting>();

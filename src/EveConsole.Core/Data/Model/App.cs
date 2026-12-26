@@ -92,11 +92,17 @@ public partial class AppDbContext
 
         mb.Entity<SlackWebhook>(e => {
             e.HasKey(x => x.Id);
+            e.Property(x => x.MentionId).HasDefaultValue("");
             e.ToTable("SlackWebhooks"); });
 
         mb.Entity<DiscordWebhook>(e => {
             e.HasKey(x => x.Id);
+            e.Property(x => x.MentionId).HasDefaultValue("");
             e.ToTable("DiscordWebhooks"); });
+
+        mb.Entity<NtfyTopic>(e => {
+            e.HasKey(x => x.Id);
+            e.ToTable("NtfyTopics"); });
 
         mb.Entity<ScheduledTask>(e => {
             e.HasKey(x => x.Id);

@@ -820,7 +820,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
                                                    vm.CharacterVm, vm.SdeVm, vm.UpdateVm, vm.MarketVm, vm.TimerVm,
                                                    vm.AgentVm.Service, vm.PriceHistorySettingsVm,
                                                    vm.AlertSettingsVm, vm.PollingSettingsVm,
-                                                   vm.CorpTop10SettingsVm, dbVm, vm.SlackSettingsVm, vm.DiscordSettingsVm,
+                                                   vm.CorpTop10SettingsVm, dbVm, vm.SlackSettingsVm, vm.DiscordSettingsVm, vm.NtfySettingsVm,
                                                    vm.OnlineServicesSettingsVm,
                                                    vm.GameLogSettingsVm, vm.ChatLogSettingsVm, vm.ZkbSettingsVm, vm.IntelSettingsVm,
                                                    vm.MapStatsSettingsVm, vm.OtherSettingsVm, vm.DataRetentionVm,

@@ -97,7 +97,36 @@
                              Text="{x:Static loc:AlarmsText.TheAgentIsToldNote}" />
                 </StackPanel>
 
-                <!-- Alert / Dialog -->
+                <!-- Send: where, how loudly, and how long what follows is gathered -->
+                <StackPanel IsVisible="{Binding IsSend}">
+                  <StackPanel DataContext="{Binding Send}" x:DataType="vm:AlarmSendVm" Spacing="6">
+                    <TextBlock FontSize="11" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap"
+                               IsVisible="{Binding !Destinations.Count}" Text="{x:Static loc:AlarmsText.SendNoDestinations}" />
+                    <WrapPanel ItemSpacing="8" LineSpacing="6">
+                      <StackPanel>
+                        <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.SendToLabel}" />
+                        <ComboBox ItemsSource="{Binding Destinations}" SelectedItem="{Binding Destination}" Width="240" FontSize="11" />
+                      </StackPanel>
+                      <StackPanel IsVisible="{Binding HasPriority}">
+                        <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.PriorityLabel}" />
+                        <ComboBox ItemsSource="{Binding Priorities}" SelectedItem="{Binding Priority}" Width="240" FontSize="11" />
+                      </StackPanel>
+                      <StackPanel>
+                        <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.HoldLabel}" />
+                        <ComboBox ItemsSource="{Binding Holds}" SelectedItem="{Binding Hold}" Width="130" FontSize="11" />
+                      </StackPanel>
+                      <Button Classes="tool" Content="{x:Static loc:AlarmsText.SendTest}" Command="{Binding TestCommand}" VerticalAlignment="Bottom" />
+                    </WrapPanel>
+                    <TextBlock FontSize="11" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap"
+                               IsVisible="{Binding IsGone}" Text="{x:Static loc:AlarmsText.SendRemoved}" />
+                    <TextBlock FontSize="11" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" Text="{Binding Result}"
+                               IsVisible="{Binding Result, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                    <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+                               Text="{x:Static loc:AlarmsText.SendNote}" />
+                  </StackPanel>
+                </StackPanel>
+
+                <!-- Alert / Dialog / Send -->
                 <StackPanel Spacing="6" IsVisible="{Binding HasText}">
                   <CheckBox IsChecked="{Binding UseDefaultText}"
                             Content="{x:Static loc:AlarmsText.UseTheDefaultWording}"
@@ -318,6 +347,8 @@
                     <TextBlock Text="{Binding StatusText}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" />
                     <TextBlock Text="{Binding LastFiredText}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" />
                   </StackPanel>
+                  <TextBlock Text="{Binding Error}" FontSize="10" Foreground="{DynamicResource BadBrush}" TextWrapping="Wrap" MaxLines="4"
+                             TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Error}" IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
               </Grid>
             </DataTemplate>

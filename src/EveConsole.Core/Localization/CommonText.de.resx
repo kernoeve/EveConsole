@@ -211,6 +211,9 @@
   <data name="AlarmActionDialog" xml:space="preserve">
     <value>Dialog</value>
   </data>
+  <data name="AlarmActionSend" xml:space="preserve">
+    <value>An Slack, Discord oder ntfy senden</value>
+  </data>
   <data name="PagerNoResults" xml:space="preserve">
     <value>Keine Ergebnisse</value>
   </data>

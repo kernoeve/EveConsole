@@ -246,6 +246,9 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.Property<int>("Repeat")
                         .HasColumnType("integer");
 
+                    b.Property<string>("SendError")
+                        .HasColumnType("text");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Enabled");
@@ -2587,6 +2590,12 @@ namespace EveConsole.Data.Migrations.Postgres
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("MentionId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -5763,6 +5772,35 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.ToTable("EsiNpcCorpProfiles", (string)null);
                 });
 
+            modelBuilder.Entity("EveConsole.Models.NtfyTopic", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Server")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("NtfyTopics", (string)null);
+                });
+
             modelBuilder.Entity("EveConsole.Models.OrderLabel", b =>
                 {
                     b.Property<int>("OrderId")
@@ -8234,6 +8272,12 @@ namespace EveConsole.Data.Migrations.Postgres
                         .HasColumnType("integer");
 
                     NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("MentionId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("text")
+                        .HasDefaultValue("");
 
                     b.Property<string>("Name")
                         .IsRequired()

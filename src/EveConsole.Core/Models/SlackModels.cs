@@ -22,4 +22,7 @@ public class SlackWebhook
     /// <summary>The https://hooks.slack.com/services/… URL. Bound by Slack to one channel, which
     /// is why the name matters: the URL says nothing about where it lands.</summary>
     public string Url  { get; set; } = "";
+
+    /// <summary>The user's own member id, mentioned at the start of an alarm so they are notified. Empty for none.</summary>
+    public string MentionId { get; set; } = "";
 }

@@ -2131,4 +2131,64 @@
   <data name="IntelSaidOnRouteOther" xml:space="preserve">
     <value>{1}のルート上{0}ジャンプ先</value>
   </data>
+  <data name="NtfyDestination" xml:space="preserve">
+    <value>ntfy：{0}</value>
+  </data>
+  <data name="SendToLabel" xml:space="preserve">
+    <value>送信先</value>
+  </data>
+  <data name="SendNoDestinations" xml:space="preserve">
+    <value>送信先がまだありません。設定のntfy、Slack、Discordのいずれかのタブで追加してください。</value>
+  </data>
+  <data name="PriorityLabel" xml:space="preserve">
+    <value>緊急度</value>
+  </data>
+  <data name="PriorityMin" xml:space="preserve">
+    <value>最低: 音なし、目立たない</value>
+  </data>
+  <data name="PriorityLow" xml:space="preserve">
+    <value>低: 音なし</value>
+  </data>
+  <data name="PriorityNormal" xml:space="preserve">
+    <value>通常</value>
+  </data>
+  <data name="PriorityHigh" xml:space="preserve">
+    <value>高: 長い振動</value>
+  </data>
+  <data name="PriorityMax" xml:space="preserve">
+    <value>緊急: 振動し続ける</value>
+  </data>
+  <data name="HoldLabel" xml:space="preserve">
+    <value>続きをまとめる時間</value>
+  </data>
+  <data name="HoldNone" xml:space="preserve">
+    <value>まとめない</value>
+  </data>
+  <data name="HoldMinutes" xml:space="preserve">
+    <value>{0}分</value>
+  </data>
+  <data name="SendNote" xml:space="preserve">
+    <value>最初の1件はすぐに送ります。その時間内に同じアラームから続いたものは、あとで1通にまとめて送り、同じ内容の繰り返しは送りません。自分のサインインで使うSlackチャンネルは選べません。Slackは自分の投稿を自分に通知しないためです。</value>
+  </data>
+  <data name="SendTest" xml:space="preserve">
+    <value>テスト送信</value>
+  </data>
+  <data name="SendTestText" xml:space="preserve">
+    <value>これはアラームのテストです。</value>
+  </data>
+  <data name="SendTestSent" xml:space="preserve">
+    <value>{0}に送信しました。</value>
+  </data>
+  <data name="SendFailed" xml:space="preserve">
+    <value>{0}に送信できませんでした: {1}</value>
+  </data>
+  <data name="SendRemoved" xml:space="preserve">
+    <value>送信先が設定から削除されています。別の送信先を選んでください。</value>
+  </data>
+  <data name="SendEarlier" xml:space="preserve">
+    <value>省略した以前の件数: {0}</value>
+  </data>
+  <data name="ErrSendNowhere" xml:space="preserve">
+    <value>アラームの送信先を選んでください。</value>
+  </data>
 </root>

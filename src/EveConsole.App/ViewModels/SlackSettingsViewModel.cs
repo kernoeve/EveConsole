@@ -18,10 +18,12 @@ public class SlackSettingsViewModel : ReactiveObject
     public const string ScopesDoc = "https://docs.slack.dev/reference/scopes";
 
     private readonly SlackService _slack;
+    private readonly AlarmPoster  _alarms;
 
-    public SlackSettingsViewModel(SlackService slack)
+    public SlackSettingsViewModel(SlackService slack, AlarmPoster alarms)
     {
         _slack  = slack;
+        _alarms = alarms;
         _token  = slack.Token ?? "";
 
         var savedName = slack.ChannelName(SlackService.AreaCorpTop10);
@@ -273,7 +275,7 @@ public class SlackSettingsViewModel : ReactiveObject
     // sale posting's detail arrives as a second message rather than a reply.
 
     /// <summary>The named webhooks, as the management grid shows them.</summary>
-    public ObservableCollection<Models.SlackWebhook> Webhooks { get; } = [];
+    public ObservableCollection<WebhookRowVm> Webhooks { get; } = [];
 
     /// <summary>⚠️ This section's own line. These messages were going to Status, which is the
     /// connection label under the Connect buttons — so "removed webhook" appeared where the
@@ -346,6 +348,12 @@ public class SlackSettingsViewModel : ReactiveObject
             return;
         }
 
+        if (await _alarms.AlarmsUsingAsync(SlackDestination.KindWebhook, id) is { Count: > 0 } alarms)
+        {
+            WebhookStatus = string.Format(SettingsText.DestinationUsedByAlarms, hook.Name, string.Join(", ", alarms));
+            return;
+        }
+
         await _slack.RemoveWebhookAsync(id, CancellationToken.None);
         await ReloadWebhooksAsync();
         WebhookStatus = string.Format(SettingsText.SlackWebhookRemoved, hook.Name);
@@ -363,12 +371,20 @@ public class SlackSettingsViewModel : ReactiveObject
     /// every one of them reads as in use. That is the safe direction: the alternative is deleting
     /// the row the sender was about to resolve to.</para>
     /// </summary>
-    private bool InUseBy(string area, Models.SlackWebhook hook)
+    private bool InUseBy(string area, WebhookRowVm hook)
     {
         if (_slack.WebhookId(area) is int id) return id == hook.Id;
 
         var url = _slack.WebhookUrl(area);
-        return url.Length > 0 && url == hook.Url;
+        return url.Length > 0 && url == hook.Link;
+    }
+
+    private bool SaveMention(WebhookRowVm hook, string memberId)
+    {
+        if (memberId.Length > 0 && !SlackService.IsMemberId(memberId)) { WebhookStatus = SettingsText.MentionBadSlack; return false; }
+        _ = _slack.SetMentionAsync(hook.Id, memberId);
+        WebhookStatus = string.Format(SettingsText.MentionSaved, hook.Name);
+        return true;
     }
 
     private async Task ReloadWebhooksAsync()
@@ -377,7 +393,7 @@ public class SlackSettingsViewModel : ReactiveObject
         _slack.InvalidateWebhooks();
 
         Webhooks.Clear();
-        foreach (var w in rows) Webhooks.Add(w);
+        foreach (var w in rows) Webhooks.Add(new WebhookRowVm(w.Id, w.Name, w.Url, w.MentionId, SaveMention));
 
         RebuildDestinations();
     }
@@ -417,7 +433,7 @@ public class SlackSettingsViewModel : ReactiveObject
 
         foreach (var w in Webhooks)
             Destinations.Add(new SlackDestination(
-                SlackDestination.KindWebhook, w.Id.ToString(), string.Format(SettingsText.SlackWebhookLabel, w.Name), w.Url));
+                SlackDestination.KindWebhook, w.Id.ToString(), string.Format(SettingsText.SlackWebhookLabel, w.Name), w.Link));
 
         _corpTop10Dest    = Resolve(SlackService.AreaCorpTop10);
         _corpMonthlyDest  = Resolve(SlackService.AreaCorpMonthly);

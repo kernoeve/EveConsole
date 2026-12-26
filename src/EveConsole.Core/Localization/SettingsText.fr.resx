@@ -3691,6 +3691,100 @@ L'application va redémarrer.</value>
   <data name="DiscordErrHttp" xml:space="preserve">
     <value>Discord a refusé (HTTP {0}) : {1}</value>
   </data>
+  <data name="TabNtfy" xml:space="preserve">
+    <value>ntfy</value>
+  </data>
+  <data name="NtfyIntegration" xml:space="preserve">
+    <value>Notifications ntfy</value>
+  </data>
+  <data name="NtfyIntroNote" xml:space="preserve">
+    <value>ntfy est un service gratuit et open source qui envoie des notifications à un téléphone ou à un navigateur. Installez son application, ajoutez un sujet ici, suivez-le dans l'application et choisissez-le dans une alarme dont l'action est « Envoyer vers Slack, Discord ou ntfy ».</value>
+  </data>
+  <data name="NtfySecretNote" xml:space="preserve">
+    <value>⚠ Un sujet est comme un mot de passe. Sur un serveur public, quiconque le connaît peut lire ce qui y est envoyé ; l'application en crée donc un long, au hasard, et le garde masqué. Ne le partagez avec personne.</value>
+  </data>
+  <data name="NtfyServerNote" xml:space="preserve">
+    <value>Les messages passent par le serveur et y restent un moment : 12 heures sur ntfy.sh, qui accepte 250 messages gratuits par jour. Vous pouvez indiquer votre propre serveur à la place.</value>
+  </data>
+  <data name="NtfyTopics" xml:space="preserve">
+    <value>Sujets</value>
+  </data>
+  <data name="NtfyServer" xml:space="preserve">
+    <value>Serveur</value>
+  </data>
+  <data name="NtfyTopicLabel" xml:space="preserve">
+    <value>Sujet</value>
+  </data>
+  <data name="HintNtfyTopic" xml:space="preserve">
+    <value>Sujet (vide : un nouveau au hasard)</value>
+  </data>
+  <data name="HintNtfyToken" xml:space="preserve">
+    <value>Jeton d'accès (facultatif)</value>
+  </data>
+  <data name="NtfyShow" xml:space="preserve">
+    <value>Afficher</value>
+  </data>
+  <data name="NtfyHide" xml:space="preserve">
+    <value>Masquer</value>
+  </data>
+  <data name="NtfyFollowNote" xml:space="preserve">
+    <value>Android : scannez le code avec l'appareil photo. Il ouvre l'application ntfy et suit le sujet.
+iPhone : ajoutez un sujet dans l'application ntfy et saisissez celui-ci. Si le serveur n'est pas ntfy.sh, saisissez aussi son adresse.</value>
+  </data>
+  <data name="NtfyNeedsName" xml:space="preserve">
+    <value>Donnez-lui un nom.</value>
+  </data>
+  <data name="NtfyBadServer" xml:space="preserve">
+    <value>Ce n'est pas l'adresse d'un serveur. Elle ressemble à https://ntfy.example.com.</value>
+  </data>
+  <data name="NtfyBadTopic" xml:space="preserve">
+    <value>Un sujet ne contient que les lettres A à Z, des chiffres, - et _, 64 au plus.</value>
+  </data>
+  <data name="NtfyTestTitle" xml:space="preserve">
+    <value>Test EVE Console</value>
+  </data>
+  <data name="NtfyTestMessage" xml:space="preserve">
+    <value>Les alarmes peuvent vous joindre ici.</value>
+  </data>
+  <data name="NtfyTestSent" xml:space="preserve">
+    <value>Le serveur a accepté le message de test pour « {0} ». Regardez le téléphone.</value>
+  </data>
+  <data name="NtfyErrUnreachable" xml:space="preserve">
+    <value>Le serveur ntfy n'a pas pu être joint.</value>
+  </data>
+  <data name="NtfyErrLimit" xml:space="preserve">
+    <value>La limite du serveur ntfy est atteinte ; il n'accepte plus de messages pour l'instant.</value>
+  </data>
+  <data name="NtfyErrLimitUntil" xml:space="preserve">
+    <value>La limite du serveur ntfy est atteinte ; il n'accepte plus de messages jusqu'à {0}.</value>
+  </data>
+  <data name="NtfyErrRefused" xml:space="preserve">
+    <value>Le serveur ntfy a refusé : ce sujet exige une connexion, ou le jeton d'accès est erroné.</value>
+  </data>
+  <data name="NtfyErrHttp" xml:space="preserve">
+    <value>Le serveur ntfy a refusé (HTTP {0}). {1}</value>
+  </data>
+  <data name="DestinationUsedByAlarms" xml:space="preserve">
+    <value>« {0} » est utilisé par ces alarmes : {1}. Dirigez-les ailleurs d'abord.</value>
+  </data>
+  <data name="ColMentionMe" xml:space="preserve">
+    <value>Me mentionner (ID)</value>
+  </data>
+  <data name="SlackMentionNote" xml:space="preserve">
+    <value>Me mentionner : les alarmes envoyées ici commencent par votre mention, pour que Slack vous avertisse même dans un canal animé. Saisissez votre identifiant de membre (il commence par U) : dans Slack, votre profil, le menu ⋮, copier l'identifiant de membre. Laissez vide pour aucune.</value>
+  </data>
+  <data name="DiscordMentionNote" xml:space="preserve">
+    <value>Me mentionner : les alarmes envoyées ici commencent par votre mention, pour que Discord vous avertisse même dans un salon animé. Saisissez votre identifiant d'utilisateur, un long nombre : dans Discord, activez le mode développeur dans les paramètres avancés, puis copiez l'identifiant par un clic droit sur votre nom. Laissez vide pour aucune. Personne d'autre ne peut être mentionné.</value>
+  </data>
+  <data name="MentionBadSlack" xml:space="preserve">
+    <value>Ce n'est pas un identifiant de membre Slack. Il commence par U ou W et ne contient que des majuscules et des chiffres.</value>
+  </data>
+  <data name="MentionBadDiscord" xml:space="preserve">
+    <value>Ce n'est pas un identifiant d'utilisateur Discord. C'est un nombre d'au moins 17 chiffres.</value>
+  </data>
+  <data name="MentionSaved" xml:space="preserve">
+    <value>Enregistré pour « {0} ».</value>
+  </data>
   <data name="EveScoutHeading" xml:space="preserve">
     <value>Thera et Turnur</value>
   </data>

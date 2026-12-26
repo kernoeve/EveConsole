@@ -2176,4 +2176,64 @@
   <data name="IntelSaidOnRouteOther" xml:space="preserve">
     <value>{0} Sprünge voraus auf der Route von {1}</value>
   </data>
+  <data name="NtfyDestination" xml:space="preserve">
+    <value>ntfy: {0}</value>
+  </data>
+  <data name="SendToLabel" xml:space="preserve">
+    <value>Senden an</value>
+  </data>
+  <data name="SendNoDestinations" xml:space="preserve">
+    <value>Noch keine Ziele. Fügen Sie in den Einstellungen unter ntfy, Slack oder Discord eines hinzu.</value>
+  </data>
+  <data name="PriorityLabel" xml:space="preserve">
+    <value>Dringlichkeit</value>
+  </data>
+  <data name="PriorityMin" xml:space="preserve">
+    <value>Niedrigste: ohne Ton, im Hintergrund</value>
+  </data>
+  <data name="PriorityLow" xml:space="preserve">
+    <value>Niedrig: ohne Ton</value>
+  </data>
+  <data name="PriorityNormal" xml:space="preserve">
+    <value>Normal</value>
+  </data>
+  <data name="PriorityHigh" xml:space="preserve">
+    <value>Hoch: lange Vibration</value>
+  </data>
+  <data name="PriorityMax" xml:space="preserve">
+    <value>Dringend: vibriert anhaltend</value>
+  </data>
+  <data name="HoldLabel" xml:space="preserve">
+    <value>Weitere sammeln</value>
+  </data>
+  <data name="HoldNone" xml:space="preserve">
+    <value>Gar nicht</value>
+  </data>
+  <data name="HoldMinutes" xml:space="preserve">
+    <value>{0} Min.</value>
+  </data>
+  <data name="SendNote" xml:space="preserve">
+    <value>Die erste geht sofort. Weitere desselben Alarms in dieser Zeit gehen danach zusammen in einer Nachricht, und eine, die dasselbe noch einmal sagt, entfällt. Slack-Kanäle über Ihre eigene Anmeldung stehen nicht zur Wahl: Über eigene Nachrichten benachrichtigt Slack nicht.</value>
+  </data>
+  <data name="SendTest" xml:space="preserve">
+    <value>Test senden</value>
+  </data>
+  <data name="SendTestText" xml:space="preserve">
+    <value>Dies ist ein Test des Alarms.</value>
+  </data>
+  <data name="SendTestSent" xml:space="preserve">
+    <value>An {0} gesendet.</value>
+  </data>
+  <data name="SendFailed" xml:space="preserve">
+    <value>Nicht an {0} gesendet: {1}</value>
+  </data>
+  <data name="SendRemoved" xml:space="preserve">
+    <value>Das Ziel wurde in den Einstellungen entfernt. Wählen Sie ein anderes.</value>
+  </data>
+  <data name="SendEarlier" xml:space="preserve">
+    <value>Frühere weggelassen: {0}</value>
+  </data>
+  <data name="ErrSendNowhere" xml:space="preserve">
+    <value>Wählen Sie, wohin der Alarm gesendet wird.</value>
+  </data>
 </root>

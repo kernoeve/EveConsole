@@ -431,8 +431,8 @@ public static class AppKnowledge
         ### Alarms
         User-defined alarms — none exist by default. Each is a condition to watch for and one or
         more actions when it fires, set up by the capsuleer or by you with manage_alarms (its
-        description lists the conditions and actions); for "tell me when…" the action is
-        agent_notify.
+        description lists both); for "tell me when…" the action is agent_notify, or send (Slack,
+        Discord, a phone) when they are away.
 
         ### Game Log and Chat Log
         Viewers over the EVE client's own log files, read from this PC. See "Local logs" below

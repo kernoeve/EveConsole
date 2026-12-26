@@ -233,6 +233,7 @@ public partial class MainWindowViewModel
     public OnlineServicesSettingsViewModel OnlineServicesSettingsVm => Screen(() => Make<OnlineServicesSettingsViewModel>());
     public ConnectorSettingsViewModel ConnectorSettingsVm => Screen(() => Make<ConnectorSettingsViewModel>());
     public DiscordSettingsViewModel DiscordSettingsVm => Screen(() => Make<DiscordSettingsViewModel>());
+    public NtfySettingsViewModel NtfySettingsVm => Screen(() => Make<NtfySettingsViewModel>());
     public GameLogSettingsViewModel GameLogSettingsVm => Screen(() => Make<GameLogSettingsViewModel>());
     public ChatLogSettingsViewModel ChatLogSettingsVm => Screen(() => Make<ChatLogSettingsViewModel>());
     public ZkillboardSettingsViewModel ZkbSettingsVm => Screen(() => Make<ZkillboardSettingsViewModel>());

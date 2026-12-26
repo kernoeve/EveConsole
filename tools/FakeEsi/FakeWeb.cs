@@ -239,7 +239,7 @@ public sealed class FakeWeb
         lock (_lock)
         {
             _hosts.Add(host);
-            _routes.Add(new Route(host, method, template.Split('/'), template, auth, scope, answer));
+            _routes.Add(new Route(host, method, template.Split('/', StringSplitOptions.RemoveEmptyEntries), template, auth, scope, answer));
         }
     }
 

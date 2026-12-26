@@ -20,7 +20,7 @@ internal static class ScreenChecks
     {
         await w.ClearAsync("AlarmActions", "AlarmSeenKeys", "AlarmEvents", "AlarmAlerts", "AlarmSnoozes", "Alarms");
         var service = w.Get<AlarmService>();
-        var vm = new AlarmsViewModel(w.Get<AlarmStore>(), w.Get<AlarmNames>(), service, w.Get<AlarmSoundService>(), w.Get<AlarmMuteState>());
+        var vm = new AlarmsViewModel(w.Get<AlarmStore>(), w.Get<AlarmNames>(), service, w.Get<AlarmSoundService>(), w.Get<AlarmMuteState>(), w.Get<AlarmPoster>());
         await vm.LoadAsync();
         Check("screen: empty", vm.Alarms.Count == 0 && !vm.HasAlerts && vm.StatusText == string.Format(AlarmsText.AlarmsStatus, 0, 0) && vm.ShowPlaceholder);
 

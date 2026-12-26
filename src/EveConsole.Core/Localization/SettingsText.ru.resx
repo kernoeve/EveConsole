@@ -3697,6 +3697,100 @@ EVE Console сразу перезапустится, потому что баз�
   <data name="DiscordErrHttp" xml:space="preserve">
     <value>Discord отклонил запрос (HTTP {0}): {1}</value>
   </data>
+  <data name="TabNtfy" xml:space="preserve">
+    <value>ntfy</value>
+  </data>
+  <data name="NtfyIntegration" xml:space="preserve">
+    <value>Уведомления через ntfy</value>
+  </data>
+  <data name="NtfyIntroNote" xml:space="preserve">
+    <value>ntfy — бесплатный сервис с открытым кодом, который присылает уведомления на телефон или в браузер. Установите его приложение, добавьте здесь тему, подпишитесь на неё в приложении и выберите её в тревоге с действием «Отправить в Slack, Discord или ntfy».</value>
+  </data>
+  <data name="NtfySecretNote" xml:space="preserve">
+    <value>⚠ Тема — это как пароль. На общедоступном сервере любой, кто её знает, может читать отправленное, поэтому приложение создаёт длинную случайную тему и скрывает её. Никому её не сообщайте.</value>
+  </data>
+  <data name="NtfyServerNote" xml:space="preserve">
+    <value>Сообщения проходят через сервер и некоторое время хранятся там: 12 часов на ntfy.sh, который бесплатно принимает 250 сообщений в день. Можно указать и собственный сервер.</value>
+  </data>
+  <data name="NtfyTopics" xml:space="preserve">
+    <value>Темы</value>
+  </data>
+  <data name="NtfyServer" xml:space="preserve">
+    <value>Сервер</value>
+  </data>
+  <data name="NtfyTopicLabel" xml:space="preserve">
+    <value>Тема</value>
+  </data>
+  <data name="HintNtfyTopic" xml:space="preserve">
+    <value>Тема (пусто — новая случайная)</value>
+  </data>
+  <data name="HintNtfyToken" xml:space="preserve">
+    <value>Токен доступа (необязательно)</value>
+  </data>
+  <data name="NtfyShow" xml:space="preserve">
+    <value>Показать</value>
+  </data>
+  <data name="NtfyHide" xml:space="preserve">
+    <value>Скрыть</value>
+  </data>
+  <data name="NtfyFollowNote" xml:space="preserve">
+    <value>Android: наведите камеру на код — откроется приложение ntfy и подпишется на тему.
+iPhone: добавьте тему в приложении ntfy и введите эту. Если сервер не ntfy.sh, введите там и его адрес.</value>
+  </data>
+  <data name="NtfyNeedsName" xml:space="preserve">
+    <value>Введите название.</value>
+  </data>
+  <data name="NtfyBadServer" xml:space="preserve">
+    <value>Это не адрес сервера. Он выглядит так: https://ntfy.example.com.</value>
+  </data>
+  <data name="NtfyBadTopic" xml:space="preserve">
+    <value>Тема состоит только из букв A–Z, цифр, - и _, не больше 64 знаков.</value>
+  </data>
+  <data name="NtfyTestTitle" xml:space="preserve">
+    <value>Проверка EVE Console</value>
+  </data>
+  <data name="NtfyTestMessage" xml:space="preserve">
+    <value>Тревоги будут приходить сюда.</value>
+  </data>
+  <data name="NtfyTestSent" xml:space="preserve">
+    <value>Сервер принял пробное сообщение для «{0}». Посмотрите на телефон.</value>
+  </data>
+  <data name="NtfyErrUnreachable" xml:space="preserve">
+    <value>Сервер ntfy недоступен.</value>
+  </data>
+  <data name="NtfyErrLimit" xml:space="preserve">
+    <value>Достигнут предел сервера ntfy: пока он больше не принимает сообщений.</value>
+  </data>
+  <data name="NtfyErrLimitUntil" xml:space="preserve">
+    <value>Достигнут предел сервера ntfy: до {0} он не принимает сообщений.</value>
+  </data>
+  <data name="NtfyErrRefused" xml:space="preserve">
+    <value>Сервер ntfy отказал: теме нужен вход, или токен доступа неверен.</value>
+  </data>
+  <data name="NtfyErrHttp" xml:space="preserve">
+    <value>Сервер ntfy отказал (HTTP {0}). {1}</value>
+  </data>
+  <data name="DestinationUsedByAlarms" xml:space="preserve">
+    <value>«{0}» используется в тревогах: {1}. Сначала укажите в них другое место.</value>
+  </data>
+  <data name="ColMentionMe" xml:space="preserve">
+    <value>Упоминать меня (ID)</value>
+  </data>
+  <data name="SlackMentionNote" xml:space="preserve">
+    <value>Упоминать меня: тревоги здесь начинаются с вашего упоминания, и Slack уведомит вас даже в оживлённом канале. Введите свой ID участника (начинается с U): в Slack ваш профиль, меню ⋮, копировать ID участника. Пусто — без упоминания.</value>
+  </data>
+  <data name="DiscordMentionNote" xml:space="preserve">
+    <value>Упоминать меня: тревоги здесь начинаются с вашего упоминания, и Discord уведомит вас даже в оживлённом канале. Введите свой ID пользователя, длинное число: в Discord включите режим разработчика в расширенных настройках, затем скопируйте ID правым щелчком по своему имени. Пусто — без упоминания. Никого другого упомянуть нельзя.</value>
+  </data>
+  <data name="MentionBadSlack" xml:space="preserve">
+    <value>Это не ID участника Slack. Он начинается с U или W и состоит только из заглавных букв и цифр.</value>
+  </data>
+  <data name="MentionBadDiscord" xml:space="preserve">
+    <value>Это не ID пользователя Discord. Это число из 17 или более цифр.</value>
+  </data>
+  <data name="MentionSaved" xml:space="preserve">
+    <value>Сохранено для «{0}».</value>
+  </data>
   <data name="EveScoutHeading" xml:space="preserve">
     <value>Thera и Turnur</value>
   </data>

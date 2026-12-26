@@ -4887,6 +4887,131 @@ The application will restart.</value>
     <value>Discord refused it (HTTP {0}): {1}</value>
     <comment>Error when Discord refused a post. {0} is the HTTP status number, {1} Discord's own message (in English).</comment>
   </data>
+  <data name="TabNtfy" xml:space="preserve">
+    <value>ntfy</value>
+    <comment>Settings tab. The name of a notification service; not translated.</comment>
+  </data>
+  <data name="NtfyIntegration" xml:space="preserve">
+    <value>ntfy Notifications</value>
+    <comment>Heading of the ntfy tab in Settings.</comment>
+  </data>
+  <data name="NtfyIntroNote" xml:space="preserve">
+    <value>ntfy is a free, open source service that sends notifications to a phone or a browser. Install its app, add a topic here, follow it in the app, and pick it in an alarm that has the action "Send to Slack, Discord or ntfy".</value>
+    <comment>Settings, ntfy tab: what it is.</comment>
+  </data>
+  <data name="NtfySecretNote" xml:space="preserve">
+    <value>⚠ A topic works like a password. On a public server anyone who knows it can read what is sent there, so the app makes a long random one and keeps it hidden. Share it with nobody.</value>
+    <comment>Settings, ntfy tab.</comment>
+  </data>
+  <data name="NtfyServerNote" xml:space="preserve">
+    <value>Messages pass through the server and are kept there for a while: 12 hours on ntfy.sh, which takes 250 free messages a day. You can enter a server of your own instead.</value>
+    <comment>Settings, ntfy tab.</comment>
+  </data>
+  <data name="NtfyTopics" xml:space="preserve">
+    <value>Topics</value>
+    <comment>Settings, ntfy tab: heading of the list. A topic is what a phone follows.</comment>
+  </data>
+  <data name="NtfyServer" xml:space="preserve">
+    <value>Server</value>
+    <comment>Settings, ntfy tab: the server a topic is on; a column and a label.</comment>
+  </data>
+  <data name="NtfyTopicLabel" xml:space="preserve">
+    <value>Topic</value>
+    <comment>Settings, ntfy tab: before the topic itself, when it is shown.</comment>
+  </data>
+  <data name="HintNtfyTopic" xml:space="preserve">
+    <value>Topic (empty: a new random one)</value>
+    <comment>Settings, ntfy tab: in the empty topic box.</comment>
+  </data>
+  <data name="HintNtfyToken" xml:space="preserve">
+    <value>Access token (optional)</value>
+    <comment>Settings, ntfy tab: in the empty access token box.</comment>
+  </data>
+  <data name="NtfyShow" xml:space="preserve">
+    <value>Show</value>
+    <comment>Settings, ntfy tab: button on a topic, showing it with a QR code. Pressed again it hides them.</comment>
+  </data>
+  <data name="NtfyHide" xml:space="preserve">
+    <value>Hide</value>
+    <comment>Settings, ntfy tab: hides the topic and its QR code.</comment>
+  </data>
+  <data name="NtfyFollowNote" xml:space="preserve">
+    <value>Android: scan the code with the camera. It opens the ntfy app and follows the topic.
+iPhone: add a topic in the ntfy app and enter this one. If the server isn't ntfy.sh, enter its address there too.</value>
+    <comment>Settings, ntfy tab: beside a topic's QR code.</comment>
+  </data>
+  <data name="NtfyNeedsName" xml:space="preserve">
+    <value>Enter a name for it.</value>
+    <comment>Settings, ntfy tab: Add was used without a name.</comment>
+  </data>
+  <data name="NtfyBadServer" xml:space="preserve">
+    <value>That is not a server address. It looks like https://ntfy.example.com.</value>
+    <comment>Settings, ntfy tab: what was typed is not a server.</comment>
+  </data>
+  <data name="NtfyBadTopic" xml:space="preserve">
+    <value>A topic has only the letters A to Z, digits, - and _, 64 at most.</value>
+    <comment>Settings, ntfy tab: what was typed can not be a topic.</comment>
+  </data>
+  <data name="NtfyTestTitle" xml:space="preserve">
+    <value>EVE Console test</value>
+    <comment>Title of the test notification.</comment>
+  </data>
+  <data name="NtfyTestMessage" xml:space="preserve">
+    <value>Alarms can reach you here.</value>
+    <comment>Text of the test notification.</comment>
+  </data>
+  <data name="NtfyTestSent" xml:space="preserve">
+    <value>The server took the test message for "{0}". Check the phone.</value>
+    <comment>Settings, ntfy tab, after a test. {0} is the topic's name.</comment>
+  </data>
+  <data name="NtfyErrUnreachable" xml:space="preserve">
+    <value>The ntfy server could not be reached.</value>
+    <comment>Why a message did not go.</comment>
+  </data>
+  <data name="NtfyErrLimit" xml:space="preserve">
+    <value>The ntfy server's limit is reached; it takes no more messages for now.</value>
+    <comment>Why a message did not go.</comment>
+  </data>
+  <data name="NtfyErrLimitUntil" xml:space="preserve">
+    <value>The ntfy server's limit is reached; it takes no more messages until {0}.</value>
+    <comment>Why a message did not go. {0} is a date and time.</comment>
+  </data>
+  <data name="NtfyErrRefused" xml:space="preserve">
+    <value>The ntfy server refused it: this topic needs a login, or the access token is wrong.</value>
+    <comment>Why a message did not go.</comment>
+  </data>
+  <data name="NtfyErrHttp" xml:space="preserve">
+    <value>The ntfy server refused it (HTTP {0}). {1}</value>
+    <comment>Why a message did not go. {0} is a number, {1} the server's own words, in English.</comment>
+  </data>
+  <data name="DestinationUsedByAlarms" xml:space="preserve">
+    <value>"{0}" is used by these alarms: {1}. Point them somewhere else first.</value>
+    <comment>Settings: Remove was refused. {0} is a webhook's or a topic's name, {1} the names of the alarms.</comment>
+  </data>
+  <data name="ColMentionMe" xml:space="preserve">
+    <value>Mention me (ID)</value>
+    <comment>Settings, Slack and Discord webhooks: column with the user's own member id, put in alarms so they are notified.</comment>
+  </data>
+  <data name="SlackMentionNote" xml:space="preserve">
+    <value>Mention me: alarms sent here start with your own mention, so Slack notifies you even in a busy channel. Enter your member ID (it starts with U): in Slack, your profile, the ⋮ menu, Copy member ID. Leave it empty for none.</value>
+    <comment>Settings, Slack webhooks: about the "Mention me" column.</comment>
+  </data>
+  <data name="DiscordMentionNote" xml:space="preserve">
+    <value>Mention me: alarms sent here start with your own mention, so Discord notifies you even in a busy channel. Enter your user ID, a long number: in Discord, turn on Developer Mode under Advanced, then right-click your name and copy the user ID. Leave it empty for none. Nobody else can be mentioned.</value>
+    <comment>Settings, Discord webhooks: about the "Mention me" column.</comment>
+  </data>
+  <data name="MentionBadSlack" xml:space="preserve">
+    <value>That is not a Slack member ID. It starts with U or W and has only capital letters and digits.</value>
+    <comment>Settings: what was typed in "Mention me" is not a Slack member id.</comment>
+  </data>
+  <data name="MentionBadDiscord" xml:space="preserve">
+    <value>That is not a Discord user ID. It is a number of 17 digits or more.</value>
+    <comment>Settings: what was typed in "Mention me" is not a Discord user id.</comment>
+  </data>
+  <data name="MentionSaved" xml:space="preserve">
+    <value>Saved for "{0}".</value>
+    <comment>Settings: "Mention me" was changed. {0} is the webhook's name.</comment>
+  </data>
   <data name="EveScoutHeading" xml:space="preserve">
     <value>Thera and Turnur</value>
     <comment>Settings → Map Data: heading of the EVE-Scout section. Thera and Turnur are solar systems.</comment>

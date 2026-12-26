@@ -19,6 +19,7 @@ public class SettingsViewModel : ReactiveObject
     public UpdateViewModel                UpdateVm        { get; }
     public SlackSettingsViewModel         SlackVm         { get; }
     public DiscordSettingsViewModel       DiscordVm       { get; }
+    public NtfySettingsViewModel          NtfyVm          { get; }
     public OnlineServicesSettingsViewModel OnlineVm       { get; }
     public ConnectorSettingsViewModel?    ConnectorVm    { get; }
     public McpSettingsViewModel?          McpVm          { get; }
@@ -61,6 +62,7 @@ public class SettingsViewModel : ReactiveObject
         DatabaseSettingsViewModel     databaseVm,
         SlackSettingsViewModel        slackVm,
         DiscordSettingsViewModel      discordVm,
+        NtfySettingsViewModel         ntfyVm,
         OnlineServicesSettingsViewModel onlineVm,
         GameLogSettingsViewModel      gameLogVm,
         ChatLogSettingsViewModel      chatLogVm,
@@ -87,6 +89,7 @@ public class SettingsViewModel : ReactiveObject
         MumbleVm       = mumbleVm;
         SlackVm        = slackVm;
         DiscordVm      = discordVm;
+        NtfyVm         = ntfyVm;
         OnlineVm       = onlineVm;
         GameLogVm      = gameLogVm;
         ChatLogVm      = chatLogVm;

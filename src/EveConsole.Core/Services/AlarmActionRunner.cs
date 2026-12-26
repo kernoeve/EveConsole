@@ -22,6 +22,7 @@ public sealed class AlarmActionRunner
     private readonly ClientSignals                   _signals;
     private readonly AlarmMuteState                  _mute;
     private readonly AlarmConditionRegistry          _registry;
+    private readonly AlarmPoster                     _poster;
 
     public AlarmActionRunner(
         IDbContextFactory<AppDbContext> dbFactory,
@@ -29,7 +30,8 @@ public sealed class AlarmActionRunner
         AppErrorLogger                  errors,
         ClientSignals                   signals,
         AlarmMuteState                  mute,
-        AlarmConditionRegistry          registry)
+        AlarmConditionRegistry          registry,
+        AlarmPoster                     poster)
     {
         _dbFactory = dbFactory;
         _sounds    = sounds;
@@ -37,6 +39,7 @@ public sealed class AlarmActionRunner
         _signals   = signals;
         _mute      = mute;
         _registry  = registry;
+        _poster    = poster;
     }
 
     /// <summary>Hands the agent something to tell the user about. Set by MainWindow.</summary>
@@ -81,9 +84,9 @@ public sealed class AlarmActionRunner
     /// <summary>
     /// Turns a firing into its effects. Runs on the client holding the worker lease.
     ///
-    /// <para>⚠️ Only the Alert action happens here. The other three — a sound, a dialog, the agent
+    /// <para>⚠️ Only the Alert and Send actions happen here. The others — a sound, a dialog, the agent
     /// speaking — happen at a person's machine, and the worker may be headless or on a server in
-    /// another room. So it does the one thing that is a database write, resolves the wording for
+    /// another room. So it does the two that must happen once for all clients, resolves the wording for
     /// the rest while it still has the matches in hand, and publishes. Every client, this one
     /// included, then performs whatever it is willing to.</para>
     ///
@@ -150,6 +153,17 @@ public sealed class AlarmActionRunner
                         // A row, so it reaches every client whether or not it was listening,
                         // muted, or even running.
                         await RunAlertAsync(alarm, evt, cfg, defaults, ct);
+                        somethingElse = true;
+                        break;
+
+                    case AlarmActionKind.Send:
+                        // Not waited for: a slow service must not hold up the sound, nor the other alarms.
+                        var (service, destination, _) = AlarmPoster.ReadConfig(action.ConfigJson);
+                        _poster.Post(alarm, new AlarmPost(service, destination,
+                            Expand(Str(cfg, "title")   ?? defaults.Title, alarm, evt),
+                            Expand(Str(cfg, "message") ?? defaults.Body,  alarm, evt),
+                            Int(cfg, "priority") ?? AlarmPoster.DefaultPriority,
+                            stage is not null ? TimeSpan.Zero : AlarmPoster.Minute * Math.Clamp(Int(cfg, "hold_minutes") ?? AlarmPoster.DefaultHoldMinutes, 0, 1440)));
                         somethingElse = true;
                         break;
 

@@ -254,7 +254,7 @@ internal static class ServiceChecks
     private static async Task AgentToolAsync()
     {
         await _w.ClearAsync("AlarmActions", "AlarmEvents", "AlarmAlerts", "AlarmSeenKeys", "Alarms");
-        var tool = new ManageAlarmsTool(_w.Db, _w.Get<AlarmConditionRegistry>(), Service);
+        var tool = new ManageAlarmsTool(_w.Db, _w.Get<AlarmConditionRegistry>(), Service, _w.Get<AlarmPoster>());
         async Task<JsonElement> Do(string json) => JsonElement.Parse(await tool.ExecuteAsync(JsonElement.Parse(json)));
         static string? Err(JsonElement e) => e.TryGetProperty("error", out var x) ? x.GetString() : null;
 

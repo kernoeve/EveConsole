@@ -4,6 +4,7 @@
         xmlns:models="using:EveConsole.Models"
         xmlns:agent="using:EveConsole.Agent"
         xmlns:views="using:EveConsole.Views"
+        xmlns:controls="using:EveConsole.Controls"
         xmlns:svc="using:EveConsole.Services"
         xmlns:loc="using:EveConsole.Localization"
         x:Class="EveConsole.Views.SettingsWindow"
@@ -3227,16 +3228,26 @@
                      Text="{x:Static loc:SettingsText.ForWorkspacesYouCannotNote}" />
           <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
                      Text="{x:Static loc:SettingsText.AWebhookCannotThreadNote}" />
+          <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
+                     Text="{x:Static loc:SettingsText.SlackMentionNote}" />
 
           <DataGrid ItemsSource="{Binding SlackVm.Webhooks}" AutoGenerateColumns="False"
                     IsReadOnly="True" MaxHeight="150" HeadersVisibility="Column"
                     Background="Transparent">
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static loc:SettingsText.ColName}" Binding="{Binding Name}" Width="200" />
-              <DataGridTextColumn Header="URL"  Binding="{Binding Url}"  Width="*" />
+              <DataGridTextColumn Header="URL"  Binding="{Binding Link}"  Width="*" />
+              <DataGridTemplateColumn Header="{x:Static loc:SettingsText.ColMentionMe}" Width="170">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:WebhookRowVm">
+                    <TextBox Text="{Binding MentionId, UpdateSourceTrigger=LostFocus}" FontSize="11" VerticalContentAlignment="Center" MinHeight="0" Padding="4 1" Margin="2 1"
+                             Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
               <DataGridTemplateColumn Header="" Width="80">
                 <DataGridTemplateColumn.CellTemplate>
-                  <DataTemplate x:DataType="models:SlackWebhook">
+                  <DataTemplate x:DataType="vm:WebhookRowVm">
                     <!-- ⚠️ $parent[Window]. Settings is a Window, and the UserControl this asked
                          for does not exist above it, so the command resolved to null: the button
                          rendered disabled, and inconsistently so as the grid recycled its cells
@@ -3337,6 +3348,8 @@
                      Text="{x:Static loc:SettingsText.DiscordHowToNote}" />
           <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
                      Text="{x:Static loc:SettingsText.DiscordSecretNote}" />
+          <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
+                     Text="{x:Static loc:SettingsText.DiscordMentionNote}" />
 
           <!-- The link column shows the webhook's id and never its token: the full link is a
                credential, and this window turns up in screenshots. -->
@@ -3346,9 +3359,17 @@
             <DataGrid.Columns>
               <DataGridTextColumn Header="{x:Static loc:SettingsText.ColName}" Binding="{Binding Name}" Width="200" />
               <DataGridTextColumn Header="URL"  Binding="{Binding Link}"  Width="*" />
+              <DataGridTemplateColumn Header="{x:Static loc:SettingsText.ColMentionMe}" Width="170">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:WebhookRowVm">
+                    <TextBox Text="{Binding MentionId, UpdateSourceTrigger=LostFocus}" FontSize="11" VerticalContentAlignment="Center" MinHeight="0" Padding="4 1" Margin="2 1"
+                             Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
               <DataGridTemplateColumn Header="" Width="150">
                 <DataGridTemplateColumn.CellTemplate>
-                  <DataTemplate x:DataType="vm:DiscordWebhookRow">
+                  <DataTemplate x:DataType="vm:WebhookRowVm">
                     <StackPanel Orientation="Horizontal" Spacing="6">
                       <Button Content="{x:Static loc:SettingsText.DiscordTest}" FontSize="10" Padding="6 1" Cursor="Hand"
                               Command="{Binding $parent[Window].((vm:SettingsViewModel)DataContext).DiscordVm.TestWebhookCommand}"
@@ -3421,6 +3442,97 @@
                       BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" />
           </Grid>
         </StackPanel>
+
+      </StackPanel>
+    </ScrollViewer>
+  </TabItem>
+
+  <!-- ── ntfy ───────────────────────────────────────────────────────────
+       Topics an alarm can be sent to. A topic is a secret, so the list leaves it out and Show
+       brings it up with its code. -->
+  <TabItem Header="{x:Static loc:SettingsText.TabNtfy}">
+    <ScrollViewer>
+      <StackPanel Spacing="8" Margin="24 16">
+
+        <TextBlock Text="{x:Static loc:SettingsText.NtfyIntegration}" Margin="0 0 0 8"
+                   FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+          <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
+                     Text="{x:Static loc:SettingsText.NtfyIntroNote}" />
+          <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
+                     Text="{x:Static loc:SettingsText.NtfySecretNote}" />
+          <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="11"
+                     Text="{x:Static loc:SettingsText.NtfyServerNote}" />
+
+          <TextBlock Text="{x:Static loc:SettingsText.NtfyTopics}" FontSize="12" FontWeight="SemiBold" Margin="0 8 0 0" Foreground="{DynamicResource TextPrimaryBrush}" />
+          <DataGrid ItemsSource="{Binding NtfyVm.Topics}" AutoGenerateColumns="False"
+                    IsReadOnly="True" MaxHeight="180" HeadersVisibility="Column" Background="Transparent">
+            <DataGrid.Columns>
+              <DataGridTextColumn x:DataType="vm:NtfyTopicRow" Header="{x:Static loc:SettingsText.ColName}" Binding="{Binding Name}" Width="200" />
+              <DataGridTextColumn x:DataType="vm:NtfyTopicRow" Header="{x:Static loc:SettingsText.NtfyServer}" Binding="{Binding Server}" Width="*" />
+              <DataGridTemplateColumn Header="" Width="Auto">
+                <DataGridTemplateColumn.CellTemplate>
+                  <DataTemplate x:DataType="vm:NtfyTopicRow">
+                    <StackPanel Orientation="Horizontal" Spacing="6" Margin="6 0">
+                      <Button Content="{x:Static loc:SettingsText.NtfyShow}" FontSize="10" Padding="6 1" Cursor="Hand"
+                              Command="{Binding $parent[Window].((vm:SettingsViewModel)DataContext).NtfyVm.ShowCommand}"
+                              CommandParameter="{Binding Id}"
+                              Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}"
+                              BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1" />
+                      <Button Content="{x:Static loc:SettingsText.DiscordTest}" FontSize="10" Padding="6 1" Cursor="Hand"
+                              Command="{Binding $parent[Window].((vm:SettingsViewModel)DataContext).NtfyVm.TestCommand}"
+                              CommandParameter="{Binding Id}"
+                              IsEnabled="{Binding !$parent[Window].((vm:SettingsViewModel)DataContext).NtfyVm.IsBusy}"
+                              Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource InfoBrush}"
+                              BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1" />
+                      <Button Content="{x:Static loc:SettingsText.Remove}" FontSize="10" Padding="6 1" Cursor="Hand"
+                              Command="{Binding $parent[Window].((vm:SettingsViewModel)DataContext).NtfyVm.RemoveCommand}"
+                              CommandParameter="{Binding Id}"
+                              Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}"
+                              BorderBrush="{DynamicResource BadSurfaceBrush}" BorderThickness="1" />
+                    </StackPanel>
+                  </DataTemplate>
+                </DataGridTemplateColumn.CellTemplate>
+              </DataGridTemplateColumn>
+            </DataGrid.Columns>
+          </DataGrid>
+
+          <Grid ColumnDefinitions="200,*,Auto" RowDefinitions="Auto,Auto" ColumnSpacing="8" RowSpacing="6">
+            <TextBox Grid.Column="0" Text="{Binding NtfyVm.NewName}" PlaceholderText="{x:Static loc:SettingsText.HintName}" FontSize="12"
+                     Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
+            <TextBox Grid.Column="1" Text="{Binding NtfyVm.NewServer}" PlaceholderText="{x:Static loc:SettingsText.NtfyServer}" FontSize="12"
+                     Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
+            <TextBox Grid.Column="0" Text="{Binding NtfyVm.NewToken}" PlaceholderText="{x:Static loc:SettingsText.HintNtfyToken}" FontSize="12" Grid.Row="1" PasswordChar="●"
+                     Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
+            <TextBox Grid.Column="1" Text="{Binding NtfyVm.NewTopic}" PlaceholderText="{x:Static loc:SettingsText.HintNtfyTopic}" FontSize="12" Grid.Row="1"
+                     Background="{DynamicResource SurfacePanelAltBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" />
+            <Button Grid.Column="2" Content="{x:Static loc:SettingsText.Add}" Command="{Binding NtfyVm.AddCommand}"
+                    Padding="14 5" FontSize="12"
+                    Background="{DynamicResource SurfaceBaseBrush}" Foreground="{DynamicResource GoodBrush}"
+                    BorderBrush="{DynamicResource GoodSurfaceBrush}" BorderThickness="1" />
+          </Grid>
+
+          <TextBlock Text="{Binding NtfyVm.Status}" FontSize="11" Foreground="{DynamicResource TextMutedBrush}"
+                     TextWrapping="Wrap" IsVisible="{Binding NtfyVm.Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+          <!-- How a phone follows the topic just added, or the one asked for. -->
+          <Border IsVisible="{Binding NtfyVm.Shown, Converter={x:Static ObjectConverters.IsNotNull}}"
+                  Background="{DynamicResource SurfaceBaseBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="1" CornerRadius="3" Padding="12">
+            <Grid ColumnDefinitions="Auto,*" ColumnSpacing="16">
+              <controls:QrView Code="{Binding NtfyVm.ShownCode}" Width="190" Height="190" VerticalAlignment="Top" />
+              <StackPanel Grid.Column="1" Spacing="6">
+                <TextBlock Text="{Binding NtfyVm.Shown.Name}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="{x:Static loc:SettingsText.NtfyServer}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                <SelectableTextBlock Text="{Binding NtfyVm.Shown.Server}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+                <TextBlock Text="{x:Static loc:SettingsText.NtfyTopicLabel}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <SelectableTextBlock Text="{Binding NtfyVm.Shown.Topic}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" />
+                  <views:CopyTextButton Text="{Binding NtfyVm.Shown.Topic}" />
+                </StackPanel>
+                <TextBlock TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Text="{x:Static loc:SettingsText.NtfyFollowNote}" />
+                <Button Content="{x:Static loc:SettingsText.NtfyHide}" Command="{Binding NtfyVm.HideCommand}" FontSize="11" Padding="10 3" HorizontalAlignment="Left" />
+              </StackPanel>
+            </Grid>
+          </Border>
 
       </StackPanel>
     </ScrollViewer>

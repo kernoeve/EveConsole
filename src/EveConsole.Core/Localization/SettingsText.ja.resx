@@ -3688,6 +3688,100 @@ SQLiteデータベースは読み取るだけで変更されません。大き�
   <data name="DiscordErrHttp" xml:space="preserve">
     <value>Discordに拒否されました（HTTP {0}）：{1}</value>
   </data>
+  <data name="TabNtfy" xml:space="preserve">
+    <value>ntfy</value>
+  </data>
+  <data name="NtfyIntegration" xml:space="preserve">
+    <value>ntfy通知</value>
+  </data>
+  <data name="NtfyIntroNote" xml:space="preserve">
+    <value>ntfyは、スマートフォンやブラウザーに通知を送る無料のオープンソースサービスです。アプリをインストールし、ここでトピックを追加してアプリで購読し、「Slack、Discord、ntfyに送信」のアクションを持つアラームで選んでください。</value>
+  </data>
+  <data name="NtfySecretNote" xml:space="preserve">
+    <value>⚠ トピックはパスワードと同じです。公開サーバーでは、知っている人なら誰でも送信内容を読めます。そのためアプリが長いランダムなトピックを作り、非表示にしています。誰にも教えないでください。</value>
+  </data>
+  <data name="NtfyServerNote" xml:space="preserve">
+    <value>メッセージはサーバーを経由し、しばらく保存されます。ntfy.shでは12時間で、無料で送れるのは1日250通です。代わりに自分のサーバーも指定できます。</value>
+  </data>
+  <data name="NtfyTopics" xml:space="preserve">
+    <value>トピック</value>
+  </data>
+  <data name="NtfyServer" xml:space="preserve">
+    <value>サーバー</value>
+  </data>
+  <data name="NtfyTopicLabel" xml:space="preserve">
+    <value>トピック</value>
+  </data>
+  <data name="HintNtfyTopic" xml:space="preserve">
+    <value>トピック（空欄なら新しくランダムに作成）</value>
+  </data>
+  <data name="HintNtfyToken" xml:space="preserve">
+    <value>アクセストークン（任意）</value>
+  </data>
+  <data name="NtfyShow" xml:space="preserve">
+    <value>表示</value>
+  </data>
+  <data name="NtfyHide" xml:space="preserve">
+    <value>非表示</value>
+  </data>
+  <data name="NtfyFollowNote" xml:space="preserve">
+    <value>Android: カメラでコードを読み取ると、ntfyアプリが開いてトピックを購読します。
+iPhone: ntfyアプリでトピックを追加し、このトピックを入力してください。サーバーがntfy.shでない場合は、そのアドレスも入力します。</value>
+  </data>
+  <data name="NtfyNeedsName" xml:space="preserve">
+    <value>名前を入力してください。</value>
+  </data>
+  <data name="NtfyBadServer" xml:space="preserve">
+    <value>サーバーのアドレスではありません。https://ntfy.example.com のような形です。</value>
+  </data>
+  <data name="NtfyBadTopic" xml:space="preserve">
+    <value>トピックに使えるのは英字A～Z、数字、- と _ だけで、64文字までです。</value>
+  </data>
+  <data name="NtfyTestTitle" xml:space="preserve">
+    <value>EVE Console テスト</value>
+  </data>
+  <data name="NtfyTestMessage" xml:space="preserve">
+    <value>アラームをここで受け取れます。</value>
+  </data>
+  <data name="NtfyTestSent" xml:space="preserve">
+    <value>サーバーが「{0}」へのテストメッセージを受け付けました。スマートフォンを確認してください。</value>
+  </data>
+  <data name="NtfyErrUnreachable" xml:space="preserve">
+    <value>ntfyサーバーに接続できませんでした。</value>
+  </data>
+  <data name="NtfyErrLimit" xml:space="preserve">
+    <value>ntfyサーバーの上限に達したため、今はこれ以上送れません。</value>
+  </data>
+  <data name="NtfyErrLimitUntil" xml:space="preserve">
+    <value>ntfyサーバーの上限に達したため、{0}まで送れません。</value>
+  </data>
+  <data name="NtfyErrRefused" xml:space="preserve">
+    <value>ntfyサーバーに拒否されました。このトピックにはログインが必要か、アクセストークンが間違っています。</value>
+  </data>
+  <data name="NtfyErrHttp" xml:space="preserve">
+    <value>ntfyサーバーに拒否されました（HTTP {0}）。{1}</value>
+  </data>
+  <data name="DestinationUsedByAlarms" xml:space="preserve">
+    <value>「{0}」は次のアラームで使われています: {1}。先に送り先を変えてください。</value>
+  </data>
+  <data name="ColMentionMe" xml:space="preserve">
+    <value>自分をメンション（ID）</value>
+  </data>
+  <data name="SlackMentionNote" xml:space="preserve">
+    <value>自分をメンション: ここに送るアラームの先頭に自分へのメンションが付き、にぎやかなチャンネルでもSlackが通知します。メンバーID（Uで始まる）を入力してください。Slackのプロフィールの⋮メニューからコピーできます。空欄ならメンションしません。</value>
+  </data>
+  <data name="DiscordMentionNote" xml:space="preserve">
+    <value>自分をメンション: ここに送るアラームの先頭に自分へのメンションが付き、にぎやかなチャンネルでもDiscordが通知します。ユーザーID（長い数字）を入力してください。Discordの詳細設定で開発者モードを有効にし、自分の名前を右クリックしてコピーできます。空欄ならメンションしません。他の人がメンションされることはありません。</value>
+  </data>
+  <data name="MentionBadSlack" xml:space="preserve">
+    <value>SlackのメンバーIDではありません。UまたはWで始まり、大文字の英字と数字だけです。</value>
+  </data>
+  <data name="MentionBadDiscord" xml:space="preserve">
+    <value>DiscordのユーザーIDではありません。17桁以上の数字です。</value>
+  </data>
+  <data name="MentionSaved" xml:space="preserve">
+    <value>「{0}」に保存しました。</value>
+  </data>
   <data name="EveScoutHeading" xml:space="preserve">
     <value>TheraとTurnur</value>
   </data>

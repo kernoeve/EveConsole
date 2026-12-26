@@ -235,6 +235,9 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.Property<int>("Repeat")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("SendError")
+                        .HasColumnType("TEXT");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Enabled");
@@ -2542,6 +2545,12 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("MentionId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -5652,6 +5661,33 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.ToTable("EsiNpcCorpProfiles", (string)null);
                 });
 
+            modelBuilder.Entity("EveConsole.Models.NtfyTopic", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Server")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("NtfyTopics", (string)null);
+                });
+
             modelBuilder.Entity("EveConsole.Models.OrderLabel", b =>
                 {
                     b.Property<int>("OrderId")
@@ -8095,6 +8131,12 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("MentionId")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("TEXT")
+                        .HasDefaultValue("");
 
                     b.Property<string>("Name")
                         .IsRequired()
