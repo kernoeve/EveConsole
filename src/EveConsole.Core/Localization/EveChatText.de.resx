@@ -412,4 +412,16 @@
   <data name="PastedPicture" xml:space="preserve">
     <value>Eingefügtes Bild {0}</value>
   </data>
+  <data name="FormatUnderline" xml:space="preserve">
+    <value>Unterstrichen (Strg+U)</value>
+  </data>
+  <data name="SeveralTyping" xml:space="preserve">
+    <value>Mehrere Personen schreiben…</value>
+  </data>
+  <data name="TypingInThread" xml:space="preserve">
+    <value>{0} schreibt im Thread…</value>
+  </data>
+  <data name="SeveralTypingInThread" xml:space="preserve">
+    <value>Mehrere Personen schreiben im Thread…</value>
+  </data>
 </root>

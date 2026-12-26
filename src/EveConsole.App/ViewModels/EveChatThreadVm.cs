@@ -52,6 +52,8 @@ public sealed class EveChatThreadVm : ReactiveObject
         AlsoText = string.Format(CultureInfo.CurrentCulture, EveChatText.AlsoInChannel, channel.Name);
         Lines.Add(GroupChatViewModel.ToEveChatLine(new EveChatSaid(session, root), inThread: true));
 
+        ShowTyping();
+
         SendCommand        = ReactiveCommand.CreateFromTask(SendAsync, this.WhenAnyValue(x => x.Draft, x => x.Attachments.Any, (d, files) => CanSend && (files || !string.IsNullOrWhiteSpace(d))));
         LoadEarlierCommand = ReactiveCommand.CreateFromTask(LoadEarlierAsync);
         foreach (var command in new[] { SendCommand, LoadEarlierCommand }) command.ThrownExceptions.Subscribe(e => StatusText = e.Message);
@@ -84,6 +86,12 @@ public sealed class EveChatThreadVm : ReactiveObject
             if (_draft.Length > 0) _ = _session.TypingAsync(_channel, Id);
         }
     }
+
+    private string _typingText = "";
+
+    /// <summary>Who else is writing in this thread.</summary>
+    public string TypingText { get => _typingText; private set => this.RaiseAndSetIfChanged(ref _typingText, value); }
+    internal void ShowTyping() => TypingText = GroupChatViewModel.TypingWords(_session, _channel, Id);
 
     public bool AlsoInChannel { get => _also; set => this.RaiseAndSetIfChanged(ref _also, value); }
     public bool HasEarlier { get => _hasEarlier; private set => this.RaiseAndSetIfChanged(ref _hasEarlier, value); }

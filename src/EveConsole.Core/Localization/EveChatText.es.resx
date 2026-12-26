@@ -412,4 +412,16 @@
   <data name="PastedPicture" xml:space="preserve">
     <value>Imagen pegada {0}</value>
   </data>
+  <data name="FormatUnderline" xml:space="preserve">
+    <value>Subrayado (Ctrl+U)</value>
+  </data>
+  <data name="SeveralTyping" xml:space="preserve">
+    <value>Varias personas están escribiendo…</value>
+  </data>
+  <data name="TypingInThread" xml:space="preserve">
+    <value>{0} está escribiendo en el hilo…</value>
+  </data>
+  <data name="SeveralTypingInThread" xml:space="preserve">
+    <value>Varias personas están escribiendo en el hilo…</value>
+  </data>
 </root>

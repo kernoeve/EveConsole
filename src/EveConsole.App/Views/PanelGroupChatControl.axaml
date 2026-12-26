@@ -46,6 +46,7 @@
     </ListBox>
 
     <StackPanel Grid.Row="2">
+      <TextBlock Text="{Binding TypingText}" IsVisible="{Binding IsSomeoneTyping}" TextTrimming="CharacterEllipsis" FontSize="10" Margin="8 2 8 0" Foreground="{DynamicResource TextFaintBrush}" />
       <TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" FontSize="11" Margin="8 2 8 0"
                  Foreground="{DynamicResource BadBrush}" />
       <views:ChatComposer x:Name="DraftBox" Margin="6 4" IsCompact="True" Value="{Binding Draft}" Formats="{Binding Formats}" CanAttach="{Binding CanAttach}" Attachments="{Binding Attachments}" Send="{Binding SendCommand}" Hint="{x:Static loc:JabberText.MessageHint}" />

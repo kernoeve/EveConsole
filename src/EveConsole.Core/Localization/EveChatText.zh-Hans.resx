@@ -412,4 +412,16 @@
   <data name="PastedPicture" xml:space="preserve">
     <value>粘贴的图片 {0}</value>
   </data>
+  <data name="FormatUnderline" xml:space="preserve">
+    <value>下划线 (Ctrl+U)</value>
+  </data>
+  <data name="SeveralTyping" xml:space="preserve">
+    <value>多人正在输入…</value>
+  </data>
+  <data name="TypingInThread" xml:space="preserve">
+    <value>{0} 正在话题中输入…</value>
+  </data>
+  <data name="SeveralTypingInThread" xml:space="preserve">
+    <value>多人正在话题中输入…</value>
+  </data>
 </root>

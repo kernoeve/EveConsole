@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Reactive.Threading.Tasks;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Input.Platform;
 using Avalonia.VisualTree;
 using EveConsole.Localization;
 using EveConsole.Models;
@@ -48,8 +50,9 @@ static partial class Scenarios
             if (view is null || window is null || vmObj is not GroupChatViewModel vm) return;
             try
             {
-                await ChannelRead(fake, vm, view, window, hall, plan, bo);
+                await ChannelRead(fake, vm, view, window, hall, plan, ann, bo);
                 await NameTyped(fake, view, bo);
+                await EmojisPicked(view);
                 await Written(fake, view, window, vm);
                 await ThreadBeside(fake, vm, view, window, hall, plan, ann);
                 await ChatOnAPanel(fake, vm, hall, bo);
@@ -72,7 +75,7 @@ static partial class Scenarios
     private static string Words(Control view) => string.Join("\n", Ui.All<SelectableTextBlock>(view).Where(t => t.IsEffectivelyVisible)
         .Select(t => t.Inlines is { Count: > 0 } parts ? string.Concat(parts.OfType<Avalonia.Controls.Documents.Run>().Select(r => r.Text)) + parts.Text : t.Text));
 
-    private static async Task ChannelRead(FakeOnline fake, GroupChatViewModel vm, Control view, Window window, ChatChannel hall, ChatMessage plan, OnlineCharacter bo)
+    private static async Task ChannelRead(FakeOnline fake, GroupChatViewModel vm, Control view, Window window, ChatChannel hall, ChatMessage plan, OnlineCharacter ann, OnlineCharacter bo)
     {
         GroupChatRowVm? Row() => vm.Rows.FirstOrDefault(r => r.Kind == GroupRowKind.EveChatChannel && r.Key == hall.Id);
         if (!await Ui.Expect(() => Row() is { Unread: 3, Mentions: 1 }, $"the channel is not listed with what is unread: {Row()?.Unread}, {Row()?.Mentions}")) return;
@@ -91,12 +94,18 @@ static partial class Scenarios
         Check.That(code is not null && code.FontFamily.Name != window.FontFamily.Name, "code in a message is not drawn as code");
 
         fake.IsTyping(hall.Id, bo);
-        await Ui.Expect(() => vm.IsSomeoneTyping && Ui.VisibleText(view).Contains(vm.TypingText, StringComparison.Ordinal), "who is writing is not shown");
+        await Ui.Expect(() => vm.IsSomeoneTyping && Ui.VisibleText(view).Contains(vm.TypingText, StringComparison.Ordinal) && vm.TypingText == string.Format(CultureInfo.CurrentCulture, JabberText.Typing, bo.Name), $"who is writing is not shown: {vm.TypingText}");
+        fake.IsTyping(hall.Id, ann, plan.Id);
+        fake.IsTyping(hall.Id, bo);
+        await Ui.Settle();
+        Check.That(vm.TypingText.Contains(bo.Name, StringComparison.Ordinal), $"somebody writing in a thread is shown in its channel: {vm.TypingText}");
+        fake.IsTyping(hall.Id, ann);
+        await Ui.Expect(() => vm.TypingText == EveChatText.SeveralTyping, $"two people writing: {vm.TypingText}");
         await Ui.Settle();
         Ui.Shot(window, "scenario-evechat-channel");
 
         fake.Say(hall.Id, bo, "Said while looking");
-        await Ui.Expect(() => vm.Lines.Count(l => l.Id == fake.Said[^1].Id) == 1 && !vm.IsSomeoneTyping, "what is said now is not shown once");
+        await Ui.Expect(() => vm.Lines.Count(l => l.Id == fake.Said[^1].Id) == 1 && !vm.TypingText.Contains(bo.Name, StringComparison.Ordinal) && vm.TypingText != EveChatText.SeveralTyping, "what is said now is not shown once, or its writer still writes");
         await vm.ToggleReactionAsync(vm.Lines.First(l => l.Id == plan.Id), "👍");
         await Ui.Expect(() => vm.Lines.First(l => l.Id == plan.Id).Reactions is [{ Mine: true }], "a reaction does not show");
     }
@@ -117,6 +126,32 @@ static partial class Scenarios
         Press(box, Key.Enter);
         await Ui.Expect(() => fake.Said[^1].Author == fake.Me && fake.Said[^1].Body == $"Yes, <@{bo.Id}> **soon**", $"what was sent: {fake.Said[^1].Body}");
         await Ui.Expect(() => string.IsNullOrEmpty(box.Text), "the box still holds what was sent");
+    }
+
+    // By the mouse, from the list the icon opens and from the one that comes up while a code is typed.
+    private static async Task EmojisPicked(Control view)
+    {
+        var writing = Ui.Named<ChatComposer>(view, "DraftBox")!;
+        var box     = writing.Box;
+        box.Focus();
+        await Letters(box, "Well done");
+        await Ui.PointerClick(Ui.Named<Button>(writing, "EmojiButton"), "the emoji icon");
+        ReactionPicker? Picker() => Ui.OpenPopups().SelectMany(p => p.Child?.GetVisualDescendants().OfType<ReactionPicker>() ?? []).FirstOrDefault();
+        if (!await Ui.Expect(() => Picker() is not null, "the emoji icon opens nothing")) return;
+        var cell = Picker()!.GetVisualDescendants().OfType<Button>().Last(b => b is { IsEffectivelyVisible: true, DataContext: ReactionCell });
+        var one  = (string)cell.Content!;
+        await Ui.PointerClick(cell, "an emoji in the list");
+        await Ui.Expect(() => box.Text == "Well done" + one && writing.Value == box.Text && Picker() is null, $"an emoji clicked is not in the message: {box.Text}, {writing.Value}");
+        await Letters(box, " :tad");
+        var names = Ui.All<NameList>(writing).First();
+        if (!await Ui.Expect(() => names.IsOpen, "a code typed offers no emoji")) return;
+        await Ui.PointerClick(Ui.OpenPopups().SelectMany(p => p.Child?.GetVisualDescendants().OfType<Border>() ?? []).First(b => b.Classes.Contains("suggest")), "an emoji offered for its code");
+        await Ui.Expect(() => box.Text == $"Well done{one} 🎉", $"an emoji offered and clicked is not in the message: {box.Text}");
+        await TopLevel.GetTopLevel(view)!.Clipboard!.SetTextAsync("!");
+        box.Paste();
+        await Ui.Expect(() => box.Text == $"Well done{one} 🎉!", $"text pasted is not in the message: {box.Text}");
+        box.SelectAll();
+        Press(box, Key.Back);
     }
 
     private static void Press(Control at, Key key, RawInputModifiers with = RawInputModifiers.None)
@@ -141,9 +176,14 @@ static partial class Scenarios
         var writing = Ui.Named<ChatComposer>(view, "DraftBox")!;
         var box     = writing.Box;
         box.Focus();
-        await Letters(box, "Two *things* :tada:\n- bring **drones**\nand `ammo`");
-        await Ui.Expect(() => box.Text == "Two things 🎉\n• bring drones\n• and ammo", $"what is written shows as: {box.Text}");
+        Press(box, Key.U, RawInputModifiers.Control);
+        await Letters(box, "All");
+        Check.That(Ui.Named<Button>(writing, "UnderlineButton")!.Classes.Contains("on"), "the underline button does not say it is on");
+        await Ui.Click(Ui.Named<Button>(writing, "UnderlineButton"), "underlining no more");
+        await Letters(box, " two *things* :tada:\n- bring **drones**\nand `ammo`");
+        await Ui.Expect(() => box.Text == "All two things 🎉\n• bring drones\n• and ammo", $"what is written shows as: {box.Text}");
         await Ui.Click(Ui.Named<Button>(writing, "StrikeButton"), "striking out");
+        Press(box, Key.U, RawInputModifiers.Control);
         await Letters(box, " not");
         writing.Add(new ChatAttachment("map.png", 2000, () => Task.FromResult<Stream>(new MemoryStream(fake.Picture)), new Avalonia.Media.Imaging.Bitmap(new MemoryStream(fake.Picture))));
         writing.Add(new ChatAttachment("notes.txt", 10, () => Task.FromResult<Stream>(new MemoryStream())));
@@ -158,7 +198,7 @@ static partial class Scenarios
         var before = fake.Said.Count;
         await Ui.Click(Ui.Named<Button>(writing, "SendButton"), "sending with the icon");
         await Ui.Expect(() => fake.Said.Count == before + 1, $"{fake.Said.Count - before} messages were sent for one with a picture");
-        await Ui.Expect(() => fake.Said[^1] is { Images.Count: 1 } && fake.Said[^1].Body == "Two _things_ 🎉\n- bring **drones**\n- and `ammo` ~~not~~", $"what was sent, with {fake.Said[^1].Images.Count} pictures: {fake.Said[^1].Body}");
+        await Ui.Expect(() => fake.Said[^1] is { Images.Count: 1 } && fake.Said[^1].Body == "++All++ two _things_ 🎉\n- bring **drones**\n- and `ammo` ~~++not++~~", $"what was sent, with {fake.Said[^1].Images.Count} pictures: {fake.Said[^1].Body}");
         await Ui.Expect(() => box.Text?.Length is null or 0 && !vm.Attachments.Any, "the box still holds what was sent");
 
         // A picture enlarged stays in the window, and goes with Escape or a click beside it.
@@ -194,7 +234,7 @@ static partial class Scenarios
         if (!await Ui.Expect(() => mine.IsEditing && Ui.All<ChatLineEditor>(view).Any(), "the message does not open for changing where it stands")) return;
         var editor = Ui.All<ChatLineEditor>(view).First();
         var inside = Ui.All<ChatBox>(editor).First();
-        await Ui.Expect(() => inside.IsFocused && inside.Text == "Two things 🎉\n• bring drones\n• and ammo not", $"what is there to change: {inside.Text}, {inside.IsFocused}");
+        await Ui.Expect(() => inside.IsFocused && inside.Text == "All two things 🎉\n• bring drones\n• and ammo not", $"what is there to change: {inside.Text}, {inside.IsFocused}");
         await Letters(inside, " a lot");
         await vm.ToggleReactionAsync(mine, "👍");   // The line is another now, and still being changed.
         await Ui.Expect(() => vm.Lines[^1] is { IsEditing: true, Reactions.Count: 1 }, "a reaction ends the changing of a message");
@@ -203,7 +243,7 @@ static partial class Scenarios
         inside = Ui.All<ChatBox>(Ui.All<ChatLineEditor>(view).First()).First();
         inside.Focus();
         Press(inside, Key.Enter);
-        await Ui.Expect(() => fake.Said[^1].Body.EndsWith("not a lot~~", StringComparison.Ordinal) && vm.Lines[^1] is { IsEditing: false, EditedText.Length: > 0 }, $"what it was changed to: {fake.Said[^1].Body}");
+        await Ui.Expect(() => fake.Said[^1].Body.EndsWith("not a lot++~~", StringComparison.Ordinal) && vm.Lines[^1] is { IsEditing: false, EditedText.Length: > 0 }, $"what it was changed to: {fake.Said[^1].Body}");
         await Ui.Expect(() => box.Text == "Meanwhile" && box.IsFocused, $"what was being written is not as it was: {box.Text}, {box.IsFocused}");
         box.Clear();
         Press(box, Key.Up);
@@ -222,6 +262,9 @@ static partial class Scenarios
         var box = Ui.Named<ChatComposer>(view, "ThreadBox")!.Box;
         box.Focus();
         await Letters(box, "I *will*");
+        fake.IsTyping(hall.Id, ann, plan.Id);
+        await Ui.Expect(() => Ui.Named<TextBlock>(view, "WhoTypesInThread")!.Text == string.Format(CultureInfo.CurrentCulture, EveChatText.TypingInThread, ann.Name) && !vm.IsSomeoneTyping, $"who is writing in the thread: {vm.Thread!.TypingText}, {vm.TypingText}");
+        Ui.Shot(window, "scenario-evechat-thread-typing");
         Check.That(box.Text == "I will", $"what is written in a thread shows as: {box.Text}");
         vm.Thread!.AlsoInChannel = true;
         await Ui.Wait(vm.Thread.SendCommand.Execute().ToTask(), "answering in the thread");
@@ -260,6 +303,8 @@ static partial class Scenarios
         await Ui.Expect(() => panel.Lines.Count(l => l.Id == fake.Said[^1].Id) == 1 && fake.Said[^1].Body == "From the panel", "what the panel sent is not on it once");
         await vm.ToggleReactionAsync(panel.Lines[^1], "🎉");
         await Ui.Expect(() => panel.Lines[^1].Reactions.Count == 1, "a reaction does not show on the panel");
+        fake.IsTyping(hall.Id, bo);
+        await Ui.Expect(() => panel.TypingText.Contains(bo.Name, StringComparison.Ordinal), "the panel does not show who is writing");
         fake.Say(hall.Id, bo, "To the panel");
         await Ui.Expect(() => panel.Lines[^1].Body == "To the panel", "what is said now is not on the panel");
     }

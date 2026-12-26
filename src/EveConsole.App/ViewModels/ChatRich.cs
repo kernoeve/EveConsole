@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using Markdig;
+using Markdig.Extensions.EmphasisExtras;
 using Markdig.Parsers;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
@@ -10,7 +11,7 @@ namespace EveConsole.ViewModels;
 
 /// <summary>How a piece of a message is written.</summary>
 [Flags]
-public enum ChatStyle { None = 0, Bold = 1, Italic = 2, Strike = 4, Code = 8, Block = 16 }
+public enum ChatStyle { None = 0, Bold = 1, Italic = 2, Strike = 4, Code = 8, Block = 16, Underline = 32 }
 
 /// <summary>What one character of a message being written has: its style, and where it leads if it is part of a link.</summary>
 public readonly record struct ChatMark(ChatStyle Style, string? Url = null)
@@ -41,13 +42,13 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
     /// <summary>
     /// What is formatted in a chat message: emphasis, code, quotes, lists and links, with a line break
     /// where one was typed. ⚠️ Not headings, rules or HTML, and an indent is only an indent: a "#" or a
-    /// "---" in what somebody says is nearly always just that.
+    /// "---" in what somebody says is nearly always just that. Markdown has no underline: <c>++</c> is the usual sign for it.
     /// </summary>
     public static MarkdownPipeline Pipeline { get; } = BuildPipeline();
 
     private static MarkdownPipeline BuildPipeline()
     {
-        var chat = new MarkdownPipelineBuilder().UseEmphasisExtras(Markdig.Extensions.EmphasisExtras.EmphasisExtraOptions.Strikethrough)
+        var chat = new MarkdownPipelineBuilder().UseEmphasisExtras(EmphasisExtraOptions.Strikethrough | EmphasisExtraOptions.Inserted)
             .UseAutoLinks().UseSoftlineBreakAsHardlineBreak().DisableHtml().DisableHeadings();
         chat.BlockParsers.TryRemove<ThematicBreakParser>();
         chat.BlockParsers.TryRemove<IndentedCodeBlockParser>();
@@ -64,7 +65,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
     private static partial Regex Address();
 
     /// <summary>What an address cannot have in it and still be read as one.</summary>
-    [GeneratedRegex(@"[\[\]\\`*>\u00A0]|~~|&\w+;")]
+    [GeneratedRegex(@"[\[\]\\`*>\u00A0]|~~|\+\+|&\w+;")]
     private static partial Regex Unreadable();
 
     [GeneratedRegex(@"^(?:[-+*]|\d{1,9}[.)])(?= |$)|^[>=]|^-(?=-)")]
@@ -264,7 +265,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
     private static string Target(string url) => url.Replace(" ", "%20", StringComparison.Ordinal).Replace("(", "%28", StringComparison.Ordinal).Replace(")", "%29", StringComparison.Ordinal)
         .Replace("<", "%3C", StringComparison.Ordinal).Replace(">", "%3E", StringComparison.Ordinal).Replace("\\", "%5C", StringComparison.Ordinal);
 
-    private static readonly ChatStyle[] Order = [ChatStyle.Bold, ChatStyle.Strike, ChatStyle.Italic];
+    private static readonly ChatStyle[] Order = [ChatStyle.Bold, ChatStyle.Strike, ChatStyle.Underline, ChatStyle.Italic];
 
     private static void Styled(StringBuilder md, Line line, int from, int to, bool inLink, bool apart)
     {
@@ -298,7 +299,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
             // The one that lasts longest is outside the others.
             foreach (var style in Order.Where(s => now.HasFlag(s) && open.All(o => o.Style != s)).OrderByDescending(s => Lasts(s, at)).ToList())
             {
-                var sign = style switch { ChatStyle.Bold => "**", ChatStyle.Strike => "~~", _ => !apart && StandsAlone(at) ? "_" : "*" };
+                var sign = style switch { ChatStyle.Bold => "**", ChatStyle.Strike => "~~", ChatStyle.Underline => "++", _ => !apart && StandsAlone(at) ? "_" : "*" };
                 Sign(sign);
                 open.Add((style, sign));
             }
@@ -369,7 +370,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
             {
                 case '\\' or '`' or '*' or '[' or ']': md.Append('\\').Append(c); break;
                 case '_' when !(IsWordy(Before()) && IsWordy(After())): md.Append("\\_"); break;
-                case '~' when styled || Before() == '~' || After() == '~' || (md.Length > 0 && md[^1] == '~'): md.Append("\\~"); break;
+                case '~' or '+' when styled || Before() == c || After() == c || (md.Length > 0 && md[^1] == c): md.Append('\\').Append(c); break;
                 // ⚠️ Not with a slash: how somebody named is kept would still be found in it.
                 case '<': md.Append(After() is '@' or '!' ? "&lt;" : "\\<"); break;
                 case '&' when After() == '#' || char.IsLetter(After()): md.Append("\\&"); break;
@@ -505,7 +506,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
                     case LineBreakInline: Add("\n"); Add(rest); break;
                     case AutolinkInline auto: Add(auto.Url, mark); break;
                     case EmphasisInline emphasis:
-                        Inlines(emphasis, mark with { Style = mark.Style | (emphasis.DelimiterChar == '~' ? ChatStyle.Strike : emphasis.DelimiterCount >= 2 ? ChatStyle.Bold : ChatStyle.Italic) }, rest);
+                        Inlines(emphasis, mark with { Style = mark.Style | (emphasis.DelimiterChar switch { '~' => ChatStyle.Strike, '+' => ChatStyle.Underline, _ => emphasis.DelimiterCount >= 2 ? ChatStyle.Bold : ChatStyle.Italic }) }, rest);
                         break;
                     case LinkInline { IsAutoLink: true } link: Inlines(link, mark, rest); break;
                     case LinkInline link:

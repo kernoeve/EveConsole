@@ -22,7 +22,6 @@ public sealed partial class GroupChatViewModel
     private readonly GroupDirectory? _directory;
     private readonly Dictionary<long, string> _names = [];
     private readonly Dictionary<long, OnlineCharacter> _chosen = [];
-    private readonly Dictionary<(int, string, long), string> _typing = [];
 
     /// <summary>Opens a conversation with somebody on a server in the Messages tool.</summary>
     public Action<int, OnlineCharacter>? OpenEveChatDirect { get; set; }
@@ -38,7 +37,7 @@ public sealed partial class GroupChatViewModel
         _eveChat.Arrived       += (s, m, alert) => OnUi.Post(() => OnEveChatMessage(s, m, alert));
         _eveChat.Updated       += (s, m) => OnUi.Post(() => OnEveChatUpdated(s, m));
         _eveChat.Reread        += s => OnUi.Post(() => { if (SelectedRow is { IsEveChat: true, IsRoom: true } row && row.ServerId == s.Id) _ = OpenSelectedAsync(); });
-        _eveChat.Typing        += (s, channel, thread, who, on) => OnUi.Post(() => OnEveChatTyping(s, channel, thread, who, on));
+        _eveChat.Typing        += (s, channel, thread, _, _) => OnUi.Post(() => OnEveChatTyping(s, channel, thread));
     }
 
     private EveChatSession? EveChatOf(GroupChatRowVm? row) => row is { IsEveChat: true } ? _eveChat?.SessionOf(row.ServerId) : null;
@@ -265,21 +264,32 @@ public sealed partial class GroupChatViewModel
     public string TypingText { get => _typingText; private set { this.RaiseAndSetIfChanged(ref _typingText, value); this.RaisePropertyChanged(nameof(IsSomeoneTyping)); } }
     public bool IsSomeoneTyping => TypingText.Length > 0;
 
-    private void SayEveChatTyping(GroupChatRowVm row, long? thread)
+    internal void SayEveChatTyping(GroupChatRowVm row, long? thread)
     {
         if (row.IsRoom && EveChatOf(row) is { } session) _ = session.TypingAsync(row.Key, thread);
     }
 
-    private void OnEveChatTyping(EveChatSession s, string channel, long? thread, OnlineCharacter who, bool on)
+    /// <summary>A server and a channel where somebody began to write, or stopped.</summary>
+    internal event Action<int, string>? PanelTypingChanged;
+
+    // ⚠️ A channel and its threads each say only who writes there: whoever looks at a channel does not see its threads.
+    private void OnEveChatTyping(EveChatSession s, string channel, long? thread)
     {
-        if (thread is not null) return;   // Whoever looks at a channel does not see its threads.
-        var key = (s.Id, channel, who.Id);
-        if (on) _typing[key] = who.Name;
-        else _typing.Remove(key);
+        if (thread is null) PanelTypingChanged?.Invoke(s.Id, channel);
         if (!IsOpen(s, channel)) return;
-        var names = _typing.Where(t => t.Key.Item1 == s.Id && t.Key.Item2 == channel).Select(t => t.Value).Take(3).ToList();
-        TypingText = names.Count == 0 ? "" : string.Format(CultureInfo.CurrentCulture, JabberText.Typing, string.Join(", ", names));
+        if (thread is null) TypingText = TypingWords(s, channel, null);
+        else if (Thread is { } open && open.Id == thread) open.ShowTyping();
     }
+
+    internal string TypingIn(GroupChatRowVm? row) => row is { IsRoom: true } && EveChatOf(row) is { } session ? TypingWords(session, row.Key, null) : "";
+
+    /// <summary>Who is writing: one by name, and more only as several.</summary>
+    internal static string TypingWords(EveChatSession session, string channel, long? thread) => session.TypingIn(channel, thread) switch
+    {
+        []        => "",
+        [var one] => string.Format(CultureInfo.CurrentCulture, thread is null ? JabberText.Typing : EveChatText.TypingInThread, one),
+        _         => thread is null ? EveChatText.SeveralTyping : EveChatText.SeveralTypingInThread,
+    };
 
     // ── Threads ───────────────────────────────────────────────────────────────
 

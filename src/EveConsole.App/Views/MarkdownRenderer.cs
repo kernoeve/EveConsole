@@ -347,7 +347,8 @@ public static class MarkdownRenderer
         return at;
     }
 
-    private static void AddInline(InlineCollection host, Markdig.Syntax.Inlines.Inline inline)
+    /// <param name="lines">What is drawn on the words around it already. ⚠️ A span's own lines take the place of those, so both have to be asked for.</param>
+    private static void AddInline(InlineCollection host, Markdig.Syntax.Inlines.Inline inline, string lines = "")
     {
         switch (inline)
         {
@@ -357,12 +358,13 @@ public static class MarkdownRenderer
 
             case EmphasisInline emphasis:
             {
-                // ** and __ are bold, * and _ italic; ~~ is strikethrough from UseEmphasisExtras.
-                Span span = emphasis.DelimiterChar == '~'  ? new Span()
+                // ** and __ are bold, * and _ italic; ~~ is strikethrough and ++ underline from UseEmphasisExtras.
+                var line  = emphasis.DelimiterChar switch { '~' => "md-strike", '+' => "md-underline", _ => "" };
+                Span span = line.Length > 0                ? new Span()
                           : emphasis.DelimiterCount >= 2   ? new Bold()
                           :                                  new Italic();
-                if (emphasis.DelimiterChar == '~') span.Classes.Add("md-strike");
-                foreach (var child in emphasis) AddInline(span.Inlines, child);
+                if (line.Length > 0) lines = Line(span, line, lines);
+                foreach (var child in emphasis) AddInline(span.Inlines, child, lines);
                 host.Add(span);
                 break;
             }
@@ -379,7 +381,8 @@ public static class MarkdownRenderer
             {
                 var span = new Span();
                 span.Classes.Add("md-link");
-                foreach (var child in link) AddInline(span.Inlines, child);
+                lines = Line(span, "md-underline", lines);
+                foreach (var child in link) AddInline(span.Inlines, child, lines);
                 // Nothing inside it produced text, so show the target — a link that renders as
                 // nothing at all is worse than one that renders as its URL.
                 if (span.Inlines.Count == 0) span.Inlines.Add(new Run(link.Url ?? ""));
@@ -400,13 +403,21 @@ public static class MarkdownRenderer
                 break;
 
             case ContainerInline container:
-                foreach (var child in container) AddInline(host, child);
+                foreach (var child in container) AddInline(host, child, lines);
                 break;
 
             default:
                 if (inline.ToString() is { Length: > 0 } text) host.Add(new Run(text));
                 break;
         }
+    }
+
+    private static string Line(Span span, string line, string around)
+    {
+        span.Classes.Add(line);
+        if (around.Length == 0 || around == line) return line;
+        span.Classes.Add("md-both");
+        return "md-both";
     }
 
     private static SelectableTextBlock Text(string text, string cls)

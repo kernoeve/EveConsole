@@ -32,6 +32,7 @@ public class ChatRichTests
     [InlineData("not earlier", "not", ChatStyle.Italic, "_not_ earlier")]
     [InlineData("unlikely", "like", ChatStyle.Italic, "un*like*ly")]
     [InlineData("gone", "gone", ChatStyle.Strike, "~~gone~~")]
+    [InlineData("undocked", "dock", ChatStyle.Underline, "un++dock++ed")]
     [InlineData("run /fleet now", "/fleet", ChatStyle.Code, "run `/fleet` now")]
     [InlineData("a tick ` here", "tick `", ChatStyle.Code, "a `` tick ` `` here")]
     public void A_style_is_sent_as_markdown(string text, string piece, ChatStyle style, string markdown)
@@ -48,6 +49,7 @@ public class ChatRichTests
     [InlineData("C:\\temp\\*.txt")]
     [InlineData("<b>plain</b> &amp; <@123> <!everyone>")]
     [InlineData("See https://example.com/a_b_c*d (or www.example.com/x_y).")]
+    [InlineData("C++ or c++, ++i and ++typed++\n+1 for that\n+ and that")]
     [InlineData("~~~\nwaves ~~like~~ this")]
     [InlineData("one\n\n\ntwo\n  set in")]
     [InlineData("[a]: https://example.com")]
@@ -84,8 +86,8 @@ public class ChatRichTests
     [Fact]
     public void Anything_written_comes_back_the_same()
     {
-        string[] words = ["a", "bc", " ", " ", "*", "**", "_", "~", "~~", "`", "```", "\\", "[", "]", "(", ")", "](", "<", ">", "&", "&lt;", "#", "-", "- ", "+ ", "1. ", "2) ", "• ", "▎ ", "\n", "\n", "\n\n", "😀", "é", ".", "!", ":", "https://e.com/a_b", "www.e.com", "@Bo", "=", "|", "  "];
-        ChatStyle[] styles = [ChatStyle.Bold, ChatStyle.Italic, ChatStyle.Strike, ChatStyle.Code];
+        string[] words = ["a", "bc", " ", " ", "*", "**", "_", "~", "~~", "+", "++", "`", "```", "\\", "[", "]", "(", ")", "](", "<", ">", "&", "&lt;", "#", "-", "- ", "+ ", "1. ", "2) ", "• ", "▎ ", "\n", "\n", "\n\n", "😀", "é", ".", "!", ":", "https://e.com/a_b", "www.e.com", "@Bo", "=", "|", "  "];
+        ChatStyle[] styles = [ChatStyle.Bold, ChatStyle.Italic, ChatStyle.Underline, ChatStyle.Strike, ChatStyle.Code];
         var random = new Random(20261226);
         var failed = new List<string>();
         for (var run = 0; run < 60_000; run++)
@@ -122,6 +124,7 @@ public class ChatRichTests
         text = Regex.Replace(text, @"[ ]+(?=\n|$)", "").Trim('\n', ' ');
         text = Regex.Replace(text, @"^(▎ ?)*▎$|^(▎ )*\s*(•|\d+\.)$|^▎.*$|^ +(•|\d+\.) .*$|^\d+\. .*$", "", RegexOptions.Multiline);
         text = Regex.Replace(text, @"(?<=^• )[ ]+", "", RegexOptions.Multiline);
-        return text.Trim('\n', ' ');
+        text = text.Trim('\n', ' ');
+        return text == ChatRich.Quote.TrimEnd() ? "" : text;   // Left when what was over it went.
     }
 }

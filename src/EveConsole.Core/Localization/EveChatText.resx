@@ -484,4 +484,20 @@
     <value>Pasted picture {0}</value>
     <comment>File name of a picture pasted into a message, without .png. {0} is the date and time.</comment>
   </data>
+  <data name="FormatUnderline" xml:space="preserve">
+    <value>Underline (Ctrl+U)</value>
+    <comment>Tooltip of a formatting button over a chat message box. Keep the key names.</comment>
+  </data>
+  <data name="SeveralTyping" xml:space="preserve">
+    <value>Multiple people are typing…</value>
+    <comment>Under a chat channel while two or more people write something there.</comment>
+  </data>
+  <data name="TypingInThread" xml:space="preserve">
+    <value>{0} is typing in the thread…</value>
+    <comment>Under a thread of answers while somebody writes in it. {0} is their name.</comment>
+  </data>
+  <data name="SeveralTypingInThread" xml:space="preserve">
+    <value>Multiple people are typing in the thread…</value>
+    <comment>Under a thread of answers while two or more people write in it.</comment>
+  </data>
 </root>

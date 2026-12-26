@@ -412,4 +412,16 @@
   <data name="PastedPicture" xml:space="preserve">
     <value>Image collée {0}</value>
   </data>
+  <data name="FormatUnderline" xml:space="preserve">
+    <value>Souligné (Ctrl+U)</value>
+  </data>
+  <data name="SeveralTyping" xml:space="preserve">
+    <value>Plusieurs personnes écrivent…</value>
+  </data>
+  <data name="TypingInThread" xml:space="preserve">
+    <value>{0} écrit dans le fil…</value>
+  </data>
+  <data name="SeveralTypingInThread" xml:space="preserve">
+    <value>Plusieurs personnes écrivent dans le fil…</value>
+  </data>
 </root>

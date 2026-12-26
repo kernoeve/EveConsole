@@ -412,4 +412,16 @@
   <data name="PastedPicture" xml:space="preserve">
     <value>Вставленное изображение {0}</value>
   </data>
+  <data name="FormatUnderline" xml:space="preserve">
+    <value>Подчёркнутый (Ctrl+U)</value>
+  </data>
+  <data name="SeveralTyping" xml:space="preserve">
+    <value>Несколько человек печатают…</value>
+  </data>
+  <data name="TypingInThread" xml:space="preserve">
+    <value>{0} печатает в ветке…</value>
+  </data>
+  <data name="SeveralTypingInThread" xml:space="preserve">
+    <value>Несколько человек печатают в ветке…</value>
+  </data>
 </root>

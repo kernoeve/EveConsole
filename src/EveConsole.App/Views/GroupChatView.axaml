@@ -330,6 +330,7 @@
               <StackPanel Grid.Row="3" Margin="10 4 10 8" Spacing="4">
                 <TextBlock Text="{Binding StatusText}" IsVisible="{Binding HasStatus}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource BadBrush}" />
                 <TextBlock Text="{Binding SendingFile}" IsVisible="{Binding IsSendingFile}" TextWrapping="Wrap" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />
+                <TextBlock x:Name="WhoTypesInThread" Text="{Binding TypingText}" MinHeight="15" TextTrimming="CharacterEllipsis" FontSize="11" Margin="4 0" Foreground="{DynamicResource TextFaintBrush}" />
                 <views:ChatComposer x:Name="ThreadBox" Value="{Binding Draft}" Formats="True" IsEnabled="{Binding CanSend}" CanAttach="{Binding CanSend}" Attachments="{Binding Attachments}" Send="{Binding SendCommand}" Hint="{x:Static loc:EveChatText.ThreadHint}" />
                 <CheckBox Content="{Binding AlsoText}" IsChecked="{Binding AlsoInChannel}" IsVisible="{Binding CanAlso}" FontSize="11" />
               </StackPanel>
@@ -338,7 +339,12 @@
         </Panel>
 
         <StackPanel Grid.Row="2" Grid.ColumnSpan="2">
-          <TextBlock Text="{Binding TypingText}" IsVisible="{Binding IsSomeoneTyping}" FontSize="11" Margin="14 2 14 0" Foreground="{DynamicResource TextFaintBrush}" />
+          <!-- ⚠️ Its room is kept where people are often seen to write: the messages over it would move each time. -->
+          <TextBlock x:Name="WhoTypes" Text="{Binding TypingText}" MinHeight="15" TextTrimming="CharacterEllipsis" FontSize="11" Margin="14 2 14 0" Foreground="{DynamicResource TextFaintBrush}">
+            <TextBlock.IsVisible>
+              <MultiBinding Converter="{x:Static BoolConverters.Or}"><Binding Path="IsEveChatChannel" /><Binding Path="IsSomeoneTyping" /></MultiBinding>
+            </TextBlock.IsVisible>
+          </TextBlock>
           <TextBlock Text="{Binding SendingFile}" IsVisible="{Binding IsSendingFile}" FontSize="11" Margin="14 2 14 0" Foreground="{DynamicResource TextMutedBrush}" />
           <TextBlock Text="{Binding CannotSend}" IsVisible="{Binding HasCannotSend}" TextWrapping="Wrap" FontSize="11" Margin="14 2 14 0" Foreground="{DynamicResource WarnBrush}" />
           <Border IsVisible="{Binding HasDraftBar}" Margin="10 4 10 0" Padding="8 3" CornerRadius="4" Background="{DynamicResource SurfaceRaisedBrush}">

@@ -412,4 +412,16 @@
   <data name="PastedPicture" xml:space="preserve">
     <value>붙여넣은 사진 {0}</value>
   </data>
+  <data name="FormatUnderline" xml:space="preserve">
+    <value>밑줄 (Ctrl+U)</value>
+  </data>
+  <data name="SeveralTyping" xml:space="preserve">
+    <value>여러 명이 입력 중…</value>
+  </data>
+  <data name="TypingInThread" xml:space="preserve">
+    <value>{0} 님이 스레드에 입력 중…</value>
+  </data>
+  <data name="SeveralTypingInThread" xml:space="preserve">
+    <value>여러 명이 스레드에 입력 중…</value>
+  </data>
 </root>

@@ -490,7 +490,7 @@ public sealed partial class GroupChatViewModel : ReactiveObject
             CancelReply();
             _editing.Stop();
             CloseThread();
-            TypingText = "";
+            TypingText = TypingIn(value);
             this.RaisePropertyChanged(nameof(Draft));
             this.RaisePropertyChanged(nameof(Attachments));
             DraftEmotes = value is { IsRoom: true } room ? EmotesOf(room.ServerId) : EmoteSet.None;

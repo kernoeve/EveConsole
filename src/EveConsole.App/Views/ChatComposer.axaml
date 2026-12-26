@@ -13,6 +13,7 @@
         <WrapPanel x:Name="Formatting" DockPanel.Dock="Top" Margin="4 3 4 0">
           <Button x:Name="BoldButton" Classes="icon" Click="OnBold" ToolTip.Tip="{x:Static loc:EveChatText.FormatBold}"><TextBlock Text="B" FontWeight="Bold" Width="15" TextAlignment="Center" /></Button>
           <Button x:Name="ItalicButton" Classes="icon" Click="OnItalic" ToolTip.Tip="{x:Static loc:EveChatText.FormatItalic}"><TextBlock Text="I" FontStyle="Italic" FontWeight="SemiBold" Width="15" TextAlignment="Center" /></Button>
+          <Button x:Name="UnderlineButton" Classes="icon" Click="OnUnderline" ToolTip.Tip="{x:Static loc:EveChatText.FormatUnderline}"><TextBlock Text="U" TextDecorations="Underline" FontWeight="SemiBold" Width="15" TextAlignment="Center" /></Button>
           <Button x:Name="StrikeButton" Classes="icon" Click="OnStrike" ToolTip.Tip="{x:Static loc:EveChatText.FormatStrike}"><TextBlock Text="S" TextDecorations="Strikethrough" FontWeight="SemiBold" Width="15" TextAlignment="Center" /></Button>
           <Border Width="1" Margin="4 5" Background="{DynamicResource BorderSubtleBrush}" />
           <Button x:Name="LinkButton" Classes="icon" Click="OnLink" ToolTip.Tip="{x:Static loc:EveChatText.FormatLink}">

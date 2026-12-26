@@ -412,4 +412,16 @@
   <data name="PastedPicture" xml:space="preserve">
     <value>貼り付けた画像 {0}</value>
   </data>
+  <data name="FormatUnderline" xml:space="preserve">
+    <value>下線 (Ctrl+U)</value>
+  </data>
+  <data name="SeveralTyping" xml:space="preserve">
+    <value>複数の人が入力中…</value>
+  </data>
+  <data name="TypingInThread" xml:space="preserve">
+    <value>{0} がスレッドで入力中…</value>
+  </data>
+  <data name="SeveralTypingInThread" xml:space="preserve">
+    <value>複数の人がスレッドで入力中…</value>
+  </data>
 </root>

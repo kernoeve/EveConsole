@@ -111,17 +111,18 @@ public sealed partial class ChatBox : TextBox
         _typedTo = gone == 0 ? from + added : -1;
 
         _marks.RemoveRange(from, gone);
-        _marks.InsertRange(from, Enumerable.Range(from, added).Select(i => MarkFor(now, i, from)).ToList());
+        _marks.InsertRange(from, Enumerable.Range(from, added).Select(i => MarkFor(now[i], now, from)).ToList());
         Tell();
     }
 
-    private ChatMark MarkFor(string text, int at, int from)
+    /// <param name="all">What is written, as far as where it is put.</param>
+    private ChatMark MarkFor(char added, string all, int from)
     {
         var before = from > 0 ? _marks[from - 1] : default;
         var style  = _next ?? before.Style;
-        if (_next is null && from > 0 && text[from - 1] == '\n' && !before.Has(ChatStyle.Block)) style = ChatStyle.None;
+        if (_next is null && from > 0 && all[from - 1] == '\n' && !before.Has(ChatStyle.Block)) style = ChatStyle.None;
         if (style.HasFlag(ChatStyle.Block)) return new ChatMark(ChatStyle.Block);
-        return text[at] == '\n' ? default : new ChatMark(style, _next is null && from < _marks.Count && _marks[from].Url == before.Url ? before.Url : null);
+        return added == '\n' ? default : new ChatMark(style, _next is null && from < _marks.Count && _marks[from].Url == before.Url ? before.Url : null);
     }
 
     private void Remember(State state)
@@ -195,7 +196,7 @@ public sealed partial class ChatBox : TextBox
     public void Put(int from, int to, string text)
     {
         if (text.Length == 0) return;
-        var mark = MarkFor(text, 0, from);
+        var mark = MarkFor(text[0], Said, from);
         var rich = With(from, to, text, mark.Has(ChatStyle.Block) || !text.Contains('\n') ? mark : default);
         Change(rich, from + text.Length);
         Focus();
@@ -224,7 +225,7 @@ public sealed partial class ChatBox : TextBox
         {
             var (from, to) = Selected;
             if (from == to) return _next ?? (from > 0 && from <= _marks.Count && (Said[from - 1] != '\n' || _marks[from - 1].Has(ChatStyle.Block)) ? _marks[from - 1].Style : ChatStyle.None);
-            var all = ChatStyle.Bold | ChatStyle.Italic | ChatStyle.Strike | ChatStyle.Code | ChatStyle.Block;
+            var all = ChatStyle.Bold | ChatStyle.Italic | ChatStyle.Underline | ChatStyle.Strike | ChatStyle.Code | ChatStyle.Block;
             for (var i = from; i < to && i < _marks.Count; i++) if (!char.IsWhiteSpace(Said[i])) all &= _marks[i].Style;
             return all;
         }
@@ -240,7 +241,7 @@ public sealed partial class ChatBox : TextBox
         }
     }
 
-    /// <summary>Bold, italics, struck out or code: for what is selected, else for what is written next.</summary>
+    /// <summary>Bold, italics, underlined, struck out or code: for what is selected, else for what is written next.</summary>
     public void Toggle(ChatStyle style)
     {
         if (!Formats) return;
@@ -348,6 +349,7 @@ public sealed partial class ChatBox : TextBox
             case Key.Y when control: case Key.Z when control: RedoLast(); break;
             case Key.B when control && Formats: Toggle(ChatStyle.Bold); break;
             case Key.I when control && Formats: Toggle(ChatStyle.Italic); break;
+            case Key.U when control && Formats: Toggle(ChatStyle.Underline); break;
             case Key.X when control && shift && Formats: Toggle(ChatStyle.Strike); break;
             case Key.C when control && shift && Formats: Toggle(ChatStyle.Code); break;
             case Key.K when control && Formats: LinkWanted?.Invoke(); break;
@@ -513,7 +515,7 @@ public sealed class ChatTextPresenter : TextPresenter
         var code   = mark.Has(ChatStyle.Code) || mark.Has(ChatStyle.Block);
         var face   = new Typeface(emoji ? InColor : code ? Fixed : FontFamily, mark.Has(ChatStyle.Italic) ? FontStyle.Italic : FontStyle, mark.Has(ChatStyle.Bold) ? FontWeight.Bold : FontWeight, FontStretch);
         var lines  = new TextDecorationCollection();
-        if (composed || mark.Url is not null) lines.AddRange(TextDecorations.Underline);
+        if (composed || mark.Url is not null || mark.Has(ChatStyle.Underline)) lines.AddRange(TextDecorations.Underline);
         if (mark.Has(ChatStyle.Strike)) lines.AddRange(TextDecorations.Strikethrough);
         var color = mark.Url is not null ? Brush("InfoBrush") : code ? Brush("AccentBrush") : sign ? Brush("AccentBrush") : mark.Has(ChatStyle.Strike) ? Brush("TextFaintBrush") : null;
         return new GenericTextRunProperties(face, FontSize, lines.Count > 0 ? lines : null, color ?? Foreground, code ? Brush("SurfaceRaisedBrush") : null, fontFeatures: FontFeatures);

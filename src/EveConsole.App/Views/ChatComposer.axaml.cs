@@ -144,7 +144,7 @@ public partial class ChatComposer : UserControl
         var (style, kind) = (Writing.StyleHere, Writing.KindHere);
         foreach (var (button, on) in new[]
         {
-            (BoldButton, style.HasFlag(ChatStyle.Bold)), (ItalicButton, style.HasFlag(ChatStyle.Italic)), (StrikeButton, style.HasFlag(ChatStyle.Strike)),
+            (BoldButton, style.HasFlag(ChatStyle.Bold)), (ItalicButton, style.HasFlag(ChatStyle.Italic)), (UnderlineButton, style.HasFlag(ChatStyle.Underline)), (StrikeButton, style.HasFlag(ChatStyle.Strike)),
             (CodeButton, style.HasFlag(ChatStyle.Code)), (BlockButton, style.HasFlag(ChatStyle.Block)), (LinkButton, Writing.LinkHere.Url.Length > 0),
             (NumbersButton, kind == ChatLineKind.Numbers), (BulletsButton, kind == ChatLineKind.Bullets), (QuoteButton, kind == ChatLineKind.Quote),
         }) button.Classes.Set("on", on);
@@ -191,6 +191,7 @@ public partial class ChatComposer : UserControl
 
     private void OnBold(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatStyle.Bold);
     private void OnItalic(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatStyle.Italic);
+    private void OnUnderline(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatStyle.Underline);
     private void OnStrike(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatStyle.Strike);
     private void OnCode(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatStyle.Code);
     private void OnBlock(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatStyle.Block);

@@ -58,6 +58,12 @@
     <Setter Property="TextDecorations" Value="Strikethrough" />
     <Setter Property="Foreground"      Value="{DynamicResource TextFaintBrush}" />
   </Style>
+  <Style Selector="Span.md-underline">
+    <Setter Property="TextDecorations" Value="Underline" />
+  </Style>
+  <Style Selector="Span.md-both">
+    <Setter Property="TextDecorations" Value="Underline, Strikethrough" />
+  </Style>
 
   <Style Selector="Border.md-code">
     <Setter Property="Background"      Value="{DynamicResource SurfacePanelAltBrush}" />
