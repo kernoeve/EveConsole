@@ -204,7 +204,7 @@ public sealed partial class GroupChatViewModel
 
     private async Task EveChatSendAsync(EveChatSession session, GroupChatRowVm row, string text, string? replaces)
     {
-        var answer = long.TryParse(replaces, out var was) ? await session.EditAsync(was, Keep(text)) : await session.SendAsync(row.Key, Keep(text), []);
+        var answer = ChatWords.TryId(replaces, out var was) ? await session.EditAsync(was, Keep(text)) : await session.SendAsync(row.Key, Keep(text), []);
         if (!answer.Ok) throw new InvalidOperationException(answer.Error);
     }
 

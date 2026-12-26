@@ -66,7 +66,7 @@ public sealed class EveChatDmSource : IDmSource
     /// <summary>As every service here writes a time, so that they sort together.</summary>
     internal static string At(DateTimeOffset at) => at.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ss.fffZ", CultureInfo.InvariantCulture);
 
-    private (EveChatSession Session, long Peer) Of(DmKey key) => _service.SessionOf(key.ServerId) is { } s && long.TryParse(key.Peer, out var peer)
+    private (EveChatSession Session, long Peer) Of(DmKey key) => _service.SessionOf(key.ServerId) is { } s && ChatWords.TryId(key.Peer, out var peer)
         ? (s, peer)
         : throw new InvalidOperationException(string.Format(MessagesText.CannotSendNotConnected, ShellText.NavEveChat));
 
@@ -76,7 +76,7 @@ public sealed class EveChatDmSource : IDmSource
     public DmSummary Describe(DmKey key, string name)
     {
         var said = new DmSummary(key, name, "", ShellText.NavEveChat);
-        if (_service.SessionOf(key.ServerId) is not { } s || !long.TryParse(key.Peer, out var peer))
+        if (_service.SessionOf(key.ServerId) is not { } s || !ChatWords.TryId(key.Peer, out var peer))
             return said with { CannotSend = string.Format(MessagesText.CannotSendNotConnected, ShellText.NavEveChat) };
 
         var direct = s.DirectWith(peer);
@@ -125,7 +125,7 @@ public sealed class EveChatDmSource : IDmSource
     }
 
     public Task MarkReadAsync(DmKey key, CancellationToken ct = default) =>
-        _service.SessionOf(key.ServerId) is { } s && long.TryParse(key.Peer, out var peer) && s.DirectWith(peer) is { } d ? s.MarkReadAsync(d.Id, ct) : Task.CompletedTask;
+        _service.SessionOf(key.ServerId) is { } s && ChatWords.TryId(key.Peer, out var peer) && s.DirectWith(peer) is { } d ? s.MarkReadAsync(d.Id, ct) : Task.CompletedTask;
 
     public bool CanEditMessages => true;
 
@@ -144,21 +144,21 @@ public sealed class EveChatDmSource : IDmSource
     public async Task SendAsync(DmKey key, string text, XmppSendExtras extras, CancellationToken ct = default)
     {
         var (s, channel) = await OpenAsync(key, ct);
-        if (long.TryParse(extras.ReplaceId, out var was)) { Good(await s.EditAsync(was, ChatWords.Kept(text, s.Seen(was)?.Mentions ?? []), ct)); return; }
-        if (long.TryParse(extras.ReplyId, out var to) && s.Seen(to) is { } answered)
+        if (ChatWords.TryId(extras.ReplaceId, out var was)) { Good(await s.EditAsync(was, ChatWords.Kept(text, s.Seen(was)?.Mentions ?? []), ct)); return; }
+        if (ChatWords.TryId(extras.ReplyId, out var to) && s.Seen(to) is { } answered)
             text = string.Join('\n', answered.Body.Split('\n').Take(3).Select(l => "> " + l)) + "\n\n" + text;
         Good(await s.SendAsync(channel, text, [], ct: ct));
     }
 
     public async Task DeleteOwnAsync(DmKey key, string ownId, CancellationToken ct = default)
     {
-        if (long.TryParse(ownId, out var id)) Good(await Of(key).Session.RemoveAsync(id, ct));
+        if (ChatWords.TryId(ownId, out var id)) Good(await Of(key).Session.RemoveAsync(id, ct));
     }
 
     public Task<Dictionary<string, List<JabberReactionCount>>> ReactionsAsync(DmKey key, IReadOnlyCollection<string> targets, CancellationToken ct = default)
     {
         var s = _service.SessionOf(key.ServerId);
-        return Task.FromResult(targets.Select(t => (t, Message: long.TryParse(t, out var id) ? s?.Seen(id) : null))
+        return Task.FromResult(targets.Select(t => (t, Message: ChatWords.TryId(t, out var id) ? s?.Seen(id) : null))
             .Where(x => x.Message is { Reactions.Count: > 0 }).ToDictionary(x => x.t, x => EveChatSaid.ReactionsOf(s!, x.Message!)));
     }
 
@@ -166,12 +166,12 @@ public sealed class EveChatDmSource : IDmSource
     public async Task ReactAsync(DmKey key, string target, IReadOnlyList<string> emojis, CancellationToken ct = default)
     {
         var (s, _) = Of(key);
-        if (!long.TryParse(target, out var id) || s.Seen(id) is not { } message) return;
+        if (!ChatWords.TryId(target, out var id) || s.Seen(id) is not { } message) return;
         await EveChatSaid.ReactAsync(s, message, emojis, ct);
     }
 
     public Task SetTypingAsync(DmKey key, bool typing, CancellationToken ct = default) =>
-        typing && _service.SessionOf(key.ServerId) is { } s && long.TryParse(key.Peer, out var peer) && s.DirectWith(peer) is { } d ? s.TypingAsync(d.Id, null, ct) : Task.CompletedTask;
+        typing && _service.SessionOf(key.ServerId) is { } s && ChatWords.TryId(key.Peer, out var peer) && s.DirectWith(peer) is { } d ? s.TypingAsync(d.Id, null, ct) : Task.CompletedTask;
 
     public async Task SendFileAsync(DmKey key, Stream content, string fileName, long size, string contentType, CancellationToken ct = default)
     {

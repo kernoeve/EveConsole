@@ -76,9 +76,12 @@ public static partial class ChatWords
         return EveryoneTyped().Replace(text.ToString(), Everyone);
     }
 
+    /// <summary>The number of a message or a character, as the server writes it: digits and nothing else, in any language.</summary>
+    public static bool TryId(string? text, out long id) => long.TryParse(text, NumberStyles.None, CultureInfo.InvariantCulture, out id);
+
     /// <summary>The name of somebody named in a message, or their id when the server did not say.</summary>
     public static string NameOf(string id, IReadOnlyList<OnlineCharacter> mentions) =>
-        long.TryParse(id, NumberStyles.None, CultureInfo.InvariantCulture, out var number) && mentions.FirstOrDefault(m => m.Id == number) is { } known ? known.Name : id;
+        TryId(id, out var number) && mentions.FirstOrDefault(m => m.Id == number) is { } known ? known.Name : id;
 
     /// <summary>The start of a name being typed after an @, and where the @ is, or null.</summary>
     public static (int Start, string Typed)? NameTyped(string text, int caret)
