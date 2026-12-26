@@ -330,6 +330,13 @@ static class OnData
             Set(type, ("cpu", cpu), ("power", power));
         }
         db.SdeTypeDogmaEffects.Add(new SdeTypeDogmaEffect { TypeId = ArmorPlate, EffectId = 980_310 });
+        // The blaster takes a slow skill at V, which takes another at III. Trained with perception and willpower.
+        foreach (var (type, attribute, value) in new[]
+                 {
+                     (Blaster, 182, FakeWorld.SkillBase + 2), (Blaster, 277, 5), (FakeWorld.SkillBase + 2, 182, FakeWorld.SkillBase + 4), (FakeWorld.SkillBase + 2, 277, 3),
+                     (FakeWorld.SkillBase + 2, 275, 16), (FakeWorld.SkillBase + 2, 180, 167), (FakeWorld.SkillBase + 2, 181, 168),
+                 })
+            db.SdeTypeDogmaAttributes.Add(new SdeTypeDogmaAttribute { TypeId = type, AttributeId = attribute, Value = value });
         Set(ArmorPlate, ("cpuBonus", 10), ("armorHP", 200));
     }
 }

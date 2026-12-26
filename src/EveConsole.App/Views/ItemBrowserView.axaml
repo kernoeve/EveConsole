@@ -395,6 +395,10 @@
                   <TextBlock IsVisible="{Binding !SelectedItem.HasRequirements}"
                              Text="{x:Static loc:AssetsText.NoSkillRequirements}"
                              FontSize="12" Foreground="{DynamicResource TextFaintBrush}" FontStyle="Italic" />
+
+                  <!-- Which of the user's characters have them, and what the others lack. -->
+                  <views:SkillsNeededPanel DataContext="{Binding Skills}" Height="380" Margin="0 12 0 0"
+                                           IsVisible="{Binding $parent[UserControl].((vm:ItemBrowserViewModel)DataContext).HasSkills}" />
                 </StackPanel>
               </ScrollViewer>
             </TabItem>

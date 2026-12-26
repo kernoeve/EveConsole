@@ -43,6 +43,11 @@ public static class UiState
     public const string PiVisitDays          = "pi.visit_days";
     /// <summary>The last search on the Find planets tab: product, region, system, jumps, complete only.</summary>
     public const string PiFinder             = "pi.finder";
+    /// <summary>Whose skill plans were shown last, and which plan.</summary>
+    public const string SkillPlansCharacter  = "skills.character";
+    public const string SkillPlansPlan       = "skills.plan";
+    /// <summary>The characters whose clone state the user set, as id:Omega or id:Alpha with commas between.</summary>
+    public const string SkillCloneStates     = "skills.clone_states";
     public const string ProdCalcPlan         = "prodcalc.plan";
     public const string UniverseWormholes    = "universe.wormholes";
     public const string UniverseStorms       = "universe.storms";

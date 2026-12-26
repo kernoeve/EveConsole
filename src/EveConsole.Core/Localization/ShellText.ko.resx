@@ -43,6 +43,9 @@
   <data name="NavCharacters" xml:space="preserve">
     <value>캐릭터</value>
   </data>
+  <data name="NavSkillPlans" xml:space="preserve">
+    <value>스킬 계획</value>
+  </data>
   <data name="NavAssets" xml:space="preserve">
     <value>자산</value>
   </data>

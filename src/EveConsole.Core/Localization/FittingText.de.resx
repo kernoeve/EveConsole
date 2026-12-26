@@ -232,6 +232,21 @@
   <data name="NotSavedYet" xml:space="preserve">
     <value>Noch nicht gespeichert</value>
   </data>
+  <data name="SkillsWhoCanFly" xml:space="preserve">
+    <value>Wer kann diese Ausrüstung nutzen?</value>
+  </data>
+  <data name="SkillsCanFly" xml:space="preserve">
+    <value>{0} hat die Skills für diese Ausrüstung</value>
+  </data>
+  <data name="SkillsLackingOne" xml:space="preserve">
+    <value>{1} kann {0} Teil davon noch nicht nutzen: {2} Training</value>
+  </data>
+  <data name="SkillsLackingOther" xml:space="preserve">
+    <value>{1} kann {0} Teile davon noch nicht nutzen: {2} Training</value>
+  </data>
+  <data name="TipSkillLine" xml:space="preserve">
+    <value>Zeigt für jeden Ihrer Charaktere, welche Skills fehlen und wie lange sie dauern</value>
+  </data>
   <data name="TitleOverwriteFit" xml:space="preserve">
     <value>Ausrüstung überschreiben</value>
   </data>

@@ -216,6 +216,8 @@ public partial class AppDbContext : DbContext
     public DbSet<SavedFilter>           SavedFilters           => Set<SavedFilter>();
     public DbSet<SavedRoute>            SavedRoutes            => Set<SavedRoute>();
     public DbSet<SavedProductionPlan>   SavedProductionPlans   => Set<SavedProductionPlan>();
+    public DbSet<SkillPlan>             SkillPlans             => Set<SkillPlan>();
+    public DbSet<SkillPlanLevel>        SkillPlanLevels        => Set<SkillPlanLevel>();
     public DbSet<SdeTypeDogmaAttribute> SdeTypeDogmaAttributes => Set<SdeTypeDogmaAttribute>();
     public DbSet<SdeTypeDogmaEffect>    SdeTypeDogmaEffects    => Set<SdeTypeDogmaEffect>();
     public DbSet<SdeBlueprint>          SdeBlueprints          => Set<SdeBlueprint>();

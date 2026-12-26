@@ -53,6 +53,7 @@ static partial class Use
             await Ui.Expect(() => vm.RootGroups.Count > 0 || vm.MarketConfigs.Count > 0, "the browser's tree and sources did not load", 20);
             await Ui.Expect(() => vm.MarketConfigs.Any(c => c.Id == ItemsConfig), "the seeded market source is not offered", 20);
             await ItemsAttributesAsync(vm);
+            await ItemsSkillsNeededAsync(vm);
             await ItemsLpAsync(vm);
             await ItemsOrdersAsync(vm, opened);
             await ItemsContractsAsync(vm, opened);
@@ -218,6 +219,7 @@ static partial class Use
         await db.EsiLpStoreOffers.Where(o => o.OfferId == OfferA || o.OfferId == OfferB).ExecuteDeleteAsync();
         await db.EsiStructureNames.Where(s => s.StructureId == PrivateStructure).ExecuteDeleteAsync();
         await db.MarketTypeHistories.Where(h => h.TypeId == FakeWorld.Hull).ExecuteDeleteAsync();
+        await db.SdeTypeDogmaAttributes.Where(a => a.TypeId == FakeWorld.Hull && (a.AttributeId == 182 || a.AttributeId == 277)).ExecuteDeleteAsync();   // Fitting asks what flying it takes
         var d = await db.MarketDefaultSettings.FirstOrDefaultAsync(s => s.Id == 1);
         if (d is not null)
         {

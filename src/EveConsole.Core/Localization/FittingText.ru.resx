@@ -232,6 +232,27 @@
   <data name="NotSavedYet" xml:space="preserve">
     <value>Ещё не сохранено</value>
   </data>
+  <data name="SkillsWhoCanFly" xml:space="preserve">
+    <value>Кто может использовать эту оснастку?</value>
+  </data>
+  <data name="SkillsCanFly" xml:space="preserve">
+    <value>У {0} есть навыки для этой оснастки</value>
+  </data>
+  <data name="SkillsLackingOne" xml:space="preserve">
+    <value>{1} пока не может использовать {0} предмет: изучать {2}</value>
+  </data>
+  <data name="SkillsLackingOther" xml:space="preserve">
+    <value>{1} пока не может использовать {0} предмета: изучать {2}</value>
+  </data>
+  <data name="SkillsLackingFew" xml:space="preserve">
+    <value>{1} пока не может использовать {0} предмета: изучать {2}</value>
+  </data>
+  <data name="SkillsLackingMany" xml:space="preserve">
+    <value>{1} пока не может использовать {0} предметов: изучать {2}</value>
+  </data>
+  <data name="TipSkillLine" xml:space="preserve">
+    <value>Показывает для каждого вашего персонажа, каких навыков не хватает и сколько их изучать</value>
+  </data>
   <data name="TitleOverwriteFit" xml:space="preserve">
     <value>Перезапись оснастки</value>
   </data>

@@ -232,6 +232,18 @@
   <data name="NotSavedYet" xml:space="preserve">
     <value>未保存</value>
   </data>
+  <data name="SkillsWhoCanFly" xml:space="preserve">
+    <value>この装備を使えるのは？</value>
+  </data>
+  <data name="SkillsCanFly" xml:space="preserve">
+    <value>{0}はこの装備に必要なスキルを持っています</value>
+  </data>
+  <data name="SkillsLackingOther" xml:space="preserve">
+    <value>{1}がまだ使えないもの：{0}、トレーニング {2}</value>
+  </data>
+  <data name="TipSkillLine" xml:space="preserve">
+    <value>各キャラクターに足りないスキルと所要時間を表示します</value>
+  </data>
   <data name="TitleOverwriteFit" xml:space="preserve">
     <value>装備の上書き</value>
   </data>

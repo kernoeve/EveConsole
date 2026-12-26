@@ -197,6 +197,7 @@ Keep in mind this application is still very green.  You are free to play around 
 ### Ships
 - Fitting - A fitting tool built on the game's own dogma rules out of the SDE.  DPS, capacitor simulation, tank and repairs, fleet boosts and remote support from other fits, mining yield, electronic warfare and lock times
 - One fit per tab.  EFT paste and copy, drag and drop from a market-group item finder, damage profiles, cargo and market value
+- Says whether the pilot has the skills for the fit, marks what they can't use yet, and shows for every character what is missing and how long it takes to train
 - Opens fits saved in EVE Console and your characters' in-game fittings from one picker, and saves back to where the fit came from
 - Existing ships - Every assembled ship your characters and personal corps own, filtered by ship name, hull or system, with hull, fit and total value.  Opens one with its fit as a new fit, ready to Save As
 
@@ -228,7 +229,8 @@ Keep in mind this application is still very green.  You are free to play around 
 - Search - Ctrl+K, or the box in the title bar, opens anything by part of its name: a tool, a settings page, an item, system, station or structure, your characters and corps, a contract, or any pilot, corp or alliance in EVE.  The keys can be changed or turned off
 - Client Layouts (Windows, Linux) - Share each monitor between game clients and panels: docked panels and controls, grids within grids, and which characters run where, saved as profiles you can switch between, with layouts exported, imported or started from a template.  Controls include the clocks, server status, Mumble for one server, Intel, chat, a Worklist that follows the client in use, a menu of the tools, and Tool Containers that hold tools as tabs, like a window of their own that stays put.  Keeps clients in place as they start and log in.  It only ever sets a client's size and position, and raises it when you click a panel or another client on its monitor
 - Character Viewer - Similar to the one in game in case you are abstaining from logging your character in for some reason
-- Item Browser - Full items browser, and description/attributes/etc. of every item in the game.  Also includes current market orders and price history for defined markets, and a Quickbar of items kept to hand.
+- Skill Plans - Lists of what each character is to train, by name: add a skill, or everything an item or a fit needs, and see when each level and the whole plan would be done, what is already in the game's queue, and what a remap or attribute implants would save
+- Item Browser - Full items browser, and description/attributes/etc. of every item in the game, with which of your characters have the skills for it.  Also includes current market orders and price history for defined markets, and a Quickbar of items kept to hand.
 - Asset Viewer - Search across all personal and corp assets
 - Killmail viewer - Corp and personal, or everything in New Eden if you turn the zKillboard feed on
 - Player Entities - Every pilot, corp and alliance the app has met in a killmail, contract or chat log.  Shows zKillboard's stats for each, and pages in their whole kill and loss history from zKillboard

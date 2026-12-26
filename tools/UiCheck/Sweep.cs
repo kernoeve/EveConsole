@@ -37,7 +37,7 @@ static class Sweep
         ["contracts"] = "ContractsViewModel",        ["market_viewer"] = "MarketViewerViewModel",
         ["sales_tracker"] = "SalesTrackerViewModel", ["sale_list_build"] = "SaleListingViewModel",
         ["sale_list_market"] = "SaleListingViewModel", ["order_tracker"] = "OrderTrackerViewModel",
-        ["market_orders"] = "MarketOrdersViewModel",
+        ["market_orders"] = "MarketOrdersViewModel", ["skill_plans"] = "SkillPlansViewModel",
         ["standing_buy_orders"] = "StandingBuyOrdersViewModel", ["worklist"] = "WorklistViewModel",
         ["lp_market_values"] = "LpMarketValuesViewModel", ["item_valuation"] = "ItemValuationViewModel",
         ["player_entities"] = "PlayerEntitiesViewModel", ["npc_entities"] = "NpcEntitiesViewModel",

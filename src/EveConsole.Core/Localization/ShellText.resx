@@ -55,6 +55,10 @@
   <data name="NavCharacters" xml:space="preserve">
     <value>Characters</value>
   </data>
+  <data name="NavSkillPlans" xml:space="preserve">
+    <value>Skill Plans</value>
+    <comment>Menu entry and tab title of the Skill Plans tool.</comment>
+  </data>
   <data name="NavAssets" xml:space="preserve">
     <value>Assets</value>
   </data>

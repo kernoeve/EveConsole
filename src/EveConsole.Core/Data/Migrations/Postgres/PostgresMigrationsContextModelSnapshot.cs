@@ -8298,6 +8298,53 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.ToTable("ServiceUsage");
                 });
 
+            modelBuilder.Entity("EveConsole.Models.SkillPlan", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("CharacterId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharacterId");
+
+                    b.ToTable("SkillPlans");
+                });
+
+            modelBuilder.Entity("EveConsole.Models.SkillPlanLevel", b =>
+                {
+                    b.Property<long>("PlanId")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("SkillId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("PlanId", "Position");
+
+                    b.ToTable("SkillPlanLevels");
+                });
+
             modelBuilder.Entity("EveConsole.Models.SlackWebhook", b =>
                 {
                     b.Property<int>("Id")

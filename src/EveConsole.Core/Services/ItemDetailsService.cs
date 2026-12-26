@@ -68,8 +68,7 @@ public sealed record OrderPlace(PlaceInfo? Known, SystemInfo? System);
 public sealed class ItemDetailsService(IDbContextFactory<AppDbContext> dbFactory, ProductionCalculatorService calculator, ReprocessingYields yields)
 {
     // requiredSkillN / requiredSkillNLevel dogma attribute ID pairs (N = 1..6)
-    private static readonly (int SkillAttr, int LevelAttr)[] SkillAttrPairs =
-        [(182, 277), (183, 278), (184, 279), (1285, 1286), (1289, 1287), (1290, 1288)];
+    private static readonly (int SkillAttr, int LevelAttr)[] SkillAttrPairs = Skills.SkillService.NeedAttributes;
 
     // Categories worth surfacing on the "Required For" tab — mirrors what the EVE client
     // itself shows, excluding NPC wreck/entity/celestial noise that also carries these

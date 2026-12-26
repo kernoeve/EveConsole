@@ -10,10 +10,10 @@ namespace EveConsole.Services;
 ///
 /// <para>⚠️ ESI does not record a finished skill until the character next logs in. Until then the
 /// skills list keeps the old level and the finished entry stays at the head of the queue, for as
-/// long as the character stays logged out. Kerno Rutledge's Advanced Mass Reactions V finished on
-/// 17 November 2026 and was still level IV ten days later, so the worklist planned his reactions
-/// with ten slots instead of eleven. The queue's finish time is EVE's own: the level is his from
-/// then, and logging in only makes ESI say so.</para>
+/// long as the character stays logged out: a reactions skill finished in November 2026 was still a
+/// level lower ten days later, so the worklist planned that character's reactions with ten slots
+/// instead of eleven. The queue's finish time is EVE's own: the level counts from then, and logging
+/// in only makes ESI say so.</para>
 ///
 /// <para>The tables keep what ESI said. This adds the finished levels when they are read, so a
 /// level counts from its finish time rather than from the next poll after it.</para>

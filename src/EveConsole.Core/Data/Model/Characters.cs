@@ -19,6 +19,11 @@ public partial class AppDbContext
         mb.Entity<SavedRoute>(e => e.HasKey(x => x.Id));
         mb.Entity<SavedProductionPlan>(e => e.HasKey(x => x.Id));
 
+        mb.Entity<SkillPlan>(e => {
+            e.HasKey(x => x.Id);
+            e.HasIndex(x => x.CharacterId); });
+        mb.Entity<SkillPlanLevel>(e => e.HasKey(x => new { x.PlanId, x.Position }));
+
         mb.Entity<CharacterWalletBalance>(e => {
             e.HasKey(x => new { x.OwnerId, x.OwnerType, x.Division });
             e.Property(x => x.OwnerId).ValueGeneratedNever();

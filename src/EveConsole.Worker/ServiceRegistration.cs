@@ -237,6 +237,8 @@ public static class ServiceRegistration
         services.AddSingleton<ProductionCalculatorService>();
         services.AddSingleton<ProductionPlanner>();
         services.AddSingleton<ProductionPlanStore>();
+        services.AddSingleton<Services.Skills.SkillService>();
+        services.AddSingleton<Services.Skills.SkillPlanStore>();
         // ⚠️ Telemetry is set here rather than after startup because AgentService.Initialize is
         // what builds the tool list, and the decorator can only wrap tools that do not exist yet.
         // A telemetry service attached later would measure token usage and no tool calls at all.

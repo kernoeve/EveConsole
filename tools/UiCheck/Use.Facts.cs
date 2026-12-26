@@ -47,6 +47,7 @@ static partial class Use
         ["corp_activity"]    = CorpActivityAsync,
         ["planetary_industry"] = PlanetaryIndustryAsync,
         ["market_orders"]    = MarketOrdersAsync,
+        ["skill_plans"]      = SkillPlansAsync,
         ["standing_buy_orders"] = StandingBuyOrdersAsync,
         ["items"]            = ItemsAsync,
         ["overview"]         = OverviewAsync,
@@ -850,6 +851,7 @@ static partial class Use
         // CPU 20 + 25 + 5 of 150 raised 10% by the plate; grid 10 + 15 + 12 of 50.
         await Ui.Expect(() => tab.CpuText == "50 / 165" && tab.PowerText == "37 / 50",
             $"CPU '{tab.CpuText}' and grid '{tab.PowerText}', not '50 / 165' and '37 / 50' ({vm.Status})", 10);
+        await FittingSkillsAsync(vm, tab);
 
         var pasted = "[Testhull, Harness EFT]\nTest Armor Plate\nTest Armor Plate\n\nTest Shield Extender\n\nTest Blaster\nTest Blaster\n";
         var tabs = vm.AllTabs.Count();

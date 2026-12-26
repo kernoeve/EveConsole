@@ -15,6 +15,8 @@ public enum DataArea
     InventoryLevels,
     /// <summary>A Slack or Discord webhook or an ntfy topic added or removed.</summary>
     AlarmDestinations,
+    /// <summary>A skill plan added, changed, renamed or deleted.</summary>
+    SkillPlans,
 }
 
 /// <summary>

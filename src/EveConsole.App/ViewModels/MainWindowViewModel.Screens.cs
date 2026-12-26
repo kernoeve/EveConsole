@@ -141,6 +141,7 @@ public partial class MainWindowViewModel
 
     public OrderTrackerViewModel OrderTrackerVm => Screen(() => Make<OrderTrackerViewModel>());
     public MarketOrdersViewModel MarketOrdersVm => Screen(() => Make<MarketOrdersViewModel>());
+    public SkillPlansViewModel SkillPlansVm => Screen(() => Make<SkillPlansViewModel>());
     public StandingBuyOrdersViewModel StandingBuyOrdersVm => Screen(() => Make<StandingBuyOrdersViewModel>());
     public WorklistViewModel WorklistVm => Screen(NewWorklist);
 

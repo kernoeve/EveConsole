@@ -1,0 +1,312 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:vm="using:EveConsole.ViewModels"
+             x:Class="EveConsole.Views.SkillPlansView"
+             x:DataType="vm:SkillPlansViewModel"
+             Background="{DynamicResource SurfaceBaseBrush}">
+
+  <UserControl.Styles>
+    <Style Selector="DataGridCell TextBlock">
+      <Setter Property="FontSize" Value="11" />
+    </Style>
+    <Style Selector="DataGridColumnHeader">
+      <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+      <Setter Property="FontSize"   Value="10" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="Padding"    Value="6 5 2 5" />
+    </Style>
+    <Style Selector="TextBlock.flabel">
+      <Setter Property="FontSize"   Value="11" />
+      <Setter Property="Foreground" Value="{DynamicResource TextFaintBrush}" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background"          Value="Transparent" />
+      <Setter Property="BorderThickness"     Value="0" />
+      <Setter Property="Padding"             Value="0" />
+      <Setter Property="MinHeight"           Value="0" />
+      <Setter Property="Cursor"              Value="Hand" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment"   Value="Center" />
+    </Style>
+    <Style Selector="Button.link:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+    </Style>
+    <Style Selector="Button.link:pointerover TextBlock.linktext">
+      <Setter Property="TextDecorations" Value="Underline" />
+    </Style>
+    <Style Selector="TextBlock.moved">
+      <Setter Property="Foreground" Value="{DynamicResource GoodBrush}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+  </UserControl.Styles>
+
+  <Grid RowDefinitions="Auto,*">
+    <Border Padding="10 6" BorderBrush="{DynamicResource SurfaceRaisedBrush}" BorderThickness="0 0 0 1">
+      <StackPanel Spacing="6">
+        <TextBlock Text="{x:Static loc:CharactersText.PlanNote}" FontSize="11" Foreground="{DynamicResource TextDimBrush}" TextWrapping="Wrap" />
+        <WrapPanel>
+          <TextBlock Text="{x:Static loc:CharactersText.PlanCharacter}" Classes="flabel" Margin="0 0 6 4" />
+          <ComboBox ItemsSource="{Binding Characters}" SelectedItem="{Binding Character}" MinWidth="180" FontSize="11" Margin="0 0 14 4" />
+          <TextBlock Text="{x:Static loc:CharactersText.PlanLabel}" Classes="flabel" Margin="0 0 6 4" />
+          <ComboBox ItemsSource="{Binding Plans}" SelectedItem="{Binding Plan}" MinWidth="200" FontSize="11" Margin="0 0 6 4" IsEnabled="{Binding HasPlan}" />
+          <Button Content="{x:Static loc:CharactersText.PlanNew}" Command="{Binding NewCommand}" FontSize="11" Margin="0 0 6 4" />
+          <Button Content="{x:Static loc:CharactersText.PlanRename}" Command="{Binding RenameCommand}" IsEnabled="{Binding HasPlan}" FontSize="11" Margin="0 0 6 4" />
+          <Button Content="{x:Static loc:CharactersText.PlanDelete}" Command="{Binding DeleteCommand}" IsEnabled="{Binding HasPlan}" FontSize="11" Margin="0 0 14 4" />
+          <TextBlock Text="{x:Static loc:CharactersText.CloneLabel}" Classes="flabel" Margin="0 0 6 4" ToolTip.Tip="{x:Static loc:CharactersText.TipClone}" />
+          <ComboBox ItemsSource="{Binding Clones}" SelectedItem="{Binding Clone}" MinWidth="110" FontSize="11" Margin="0 0 6 4" ToolTip.Tip="{x:Static loc:CharactersText.TipClone}" />
+          <TextBlock Text="{Binding CloneText}" Classes="flabel" Margin="0 0 0 4" />
+        </WrapPanel>
+        <TextBlock Text="{Binding Summary}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Notice}" IsVisible="{Binding HasNotice}" FontSize="11" Foreground="{DynamicResource InfoBrush}" TextWrapping="Wrap" />
+      </StackPanel>
+    </Border>
+
+    <TabControl Grid.Row="1" Padding="0" Background="Transparent">
+      <TabItem Header="{x:Static loc:CharactersText.PlanTab}" FontSize="12">
+        <Panel>
+        <TextBlock Text="{x:Static loc:CharactersText.PlanEmptyHint}" IsVisible="{Binding IsEmpty}" FontSize="12" Foreground="{DynamicResource TextFaintBrush}"
+                   TextWrapping="Wrap" Margin="14" />
+        <DockPanel IsVisible="{Binding HasPlan}">
+          <WrapPanel DockPanel.Dock="Top" Margin="10 6 10 2">
+            <AutoCompleteBox SelectedItem="{Binding Target}" Text="{Binding TargetText}" AsyncPopulator="{Binding Populator}" FilterMode="None"
+                             MinimumPrefixLength="2" MinimumPopulateDelay="0:0:0.2" MaxDropDownHeight="300" Width="280" FontSize="11" Margin="0 0 6 4"
+                             PlaceholderText="{x:Static loc:CharactersText.PlanAddHint}">
+              <AutoCompleteBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:SkillTargetVm">
+                  <Grid ColumnDefinitions="*,Auto">
+                    <TextBlock Text="{Binding Name}" FontSize="11" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Grid.Column="1" Text="{Binding Kind}" FontSize="10" Foreground="{DynamicResource TextFaintBrush}" Margin="10 0 0 0" VerticalAlignment="Center" />
+                  </Grid>
+                </DataTemplate>
+              </AutoCompleteBox.ItemTemplate>
+              <AutoCompleteBox.KeyBindings>
+                <KeyBinding Gesture="Enter" Command="{Binding AddCommand}" />
+              </AutoCompleteBox.KeyBindings>
+            </AutoCompleteBox>
+            <ComboBox ItemsSource="{Binding Levels}" SelectedItem="{Binding Level}" IsEnabled="{Binding NeedsLevel}" MinWidth="64" FontSize="11" Margin="0 0 6 4" />
+            <Button Content="{x:Static loc:CharactersText.PlanAdd}" Command="{Binding AddCommand}" FontSize="11" Margin="0 0 20 4" ToolTip.Tip="{x:Static loc:CharactersText.TipPlanAdd}" />
+            <ComboBox ItemsSource="{Binding Others}" SelectedItem="{Binding Other}" IsVisible="{Binding HasOthers}" MinWidth="160" FontSize="11" Margin="0 0 6 4" />
+            <Button Content="{x:Static loc:CharactersText.PlanMerge}" Command="{Binding MergeCommand}" IsVisible="{Binding HasOthers}" FontSize="11" Margin="0 0 0 4"
+                    ToolTip.Tip="{x:Static loc:CharactersText.TipPlanMerge}" />
+          </WrapPanel>
+          <WrapPanel DockPanel.Dock="Top" Margin="10 0 10 4">
+            <Button Content="{x:Static loc:CharactersText.PlanMoveTop}" Command="{Binding TopCommand}" IsEnabled="{Binding HasRow}" FontSize="11" Margin="0 0 6 4" />
+            <Button Content="{x:Static loc:CharactersText.PlanMoveUp}" Command="{Binding UpCommand}" IsEnabled="{Binding HasRow}" FontSize="11" Margin="0 0 6 4" />
+            <Button Content="{x:Static loc:CharactersText.PlanMoveDown}" Command="{Binding DownCommand}" IsEnabled="{Binding HasRow}" FontSize="11" Margin="0 0 6 4" />
+            <Button Content="{x:Static loc:CharactersText.PlanMoveEnd}" Command="{Binding EndCommand}" IsEnabled="{Binding HasRow}" FontSize="11" Margin="0 0 6 4" />
+            <Button Content="{x:Static loc:CharactersText.PlanRemove}" Command="{Binding RemoveCommand}" IsEnabled="{Binding HasRow}" FontSize="11" Margin="0 0 20 4" />
+            <Button Content="{x:Static loc:CharactersText.SkillsCopyList}" Click="OnCopy" FontSize="11" Margin="0 0 20 4" ToolTip.Tip="{x:Static loc:CharactersText.TipSkillsCopyList}" />
+            <CheckBox Content="{x:Static loc:CharactersText.PlanHideTrained}" IsChecked="{Binding HideTrained}" FontSize="11" Margin="0 0 14 4" />
+            <CheckBox Content="{x:Static loc:CharactersText.PlanAfterQueue}" IsChecked="{Binding AfterQueue}" FontSize="11" Margin="0 0 0 4" ToolTip.Tip="{x:Static loc:CharactersText.TipPlanAfterQueue}" />
+          </WrapPanel>
+        <DataGrid ItemsSource="{Binding RowsView}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24" SelectedItem="{Binding Row}"
+                  CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" Background="{DynamicResource SurfaceBaseBrush}">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn x:DataType="vm:PlanLevelRow" Header="{x:Static loc:CharactersText.ColPlanPosition}" Width="45" SortMemberPath="Position" ClipboardContentBinding="{Binding Position}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PlanLevelRow">
+                  <TextBlock Text="{Binding Position}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PlanLevelRow" Header="{x:Static loc:CharactersText.ColSkill}" Width="*" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PlanLevelRow">
+                  <Button Classes="link" Click="OnOpenSkill" ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
+                    <TextBlock Text="{Binding Name}" Classes="linktext" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  </Button>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PlanLevelRow" Header="{x:Static loc:CharactersText.ColSkillLevel}" Width="65" SortMemberPath="Level" ClipboardContentBinding="{Binding LevelText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PlanLevelRow">
+                  <TextBlock Text="{Binding LevelText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PlanLevelRow" Header="{x:Static loc:CharactersText.ColPlanState}" Width="130" SortMemberPath="StateRank" ClipboardContentBinding="{Binding StateText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PlanLevelRow">
+                  <TextBlock Text="{Binding StateText}" Foreground="{Binding StateColor}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding StateTip}" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PlanLevelRow" Header="{x:Static loc:CharactersText.ColPlanGroup}" Width="150" SortMemberPath="Group" ClipboardContentBinding="{Binding Group}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PlanLevelRow">
+                  <TextBlock Text="{Binding Group}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PlanLevelRow" Header="{x:Static loc:CharactersText.ColPlanAttributes}" Width="170" SortMemberPath="Attributes" ClipboardContentBinding="{Binding Attributes}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PlanLevelRow">
+                  <TextBlock Text="{Binding Attributes}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PlanLevelRow" Header="{x:Static loc:CharactersText.ColSkillPoints}" Width="95" SortMemberPath="Points" ClipboardContentBinding="{Binding PointsText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PlanLevelRow">
+                  <TextBlock Text="{Binding PointsText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PlanLevelRow" Header="{x:Static loc:CharactersText.ColTrainingTime}" Width="110" SortMemberPath="Time" ClipboardContentBinding="{Binding TimeText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PlanLevelRow">
+                  <TextBlock Text="{Binding TimeText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:PlanLevelRow" Header="{x:Static loc:CharactersText.ColPlanDone}" Width="140" SortMemberPath="Done" ClipboardContentBinding="{Binding DoneText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:PlanLevelRow">
+                  <TextBlock Text="{Binding DoneText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+        </DockPanel>
+        </Panel>
+      </TabItem>
+
+      <TabItem Header="{x:Static loc:CharactersText.PlanTabQueue}" FontSize="12">
+        <DockPanel>
+          <TextBlock DockPanel.Dock="Top" Text="{Binding QueueText}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" Margin="10 8" />
+        <DataGrid ItemsSource="{Binding Queue}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24" 
+                  CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" Background="{DynamicResource SurfaceBaseBrush}">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn x:DataType="vm:QueueLevelRow" Header="{x:Static loc:CharactersText.ColPlanPosition}" Width="45" SortMemberPath="Position" ClipboardContentBinding="{Binding Position}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:QueueLevelRow">
+                  <TextBlock Text="{Binding Position}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:QueueLevelRow" Header="{x:Static loc:CharactersText.ColSkill}" Width="*" SortMemberPath="Name" ClipboardContentBinding="{Binding Name}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:QueueLevelRow">
+                  <Button Classes="link" Click="OnOpenSkill" ToolTip.Tip="{x:Static loc:MarketText.TipOpenInTheItemBrowser}">
+                    <TextBlock Text="{Binding Name}" Classes="linktext" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                  </Button>
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:QueueLevelRow" Header="{x:Static loc:CharactersText.ColSkillLevel}" Width="70" SortMemberPath="Level" ClipboardContentBinding="{Binding LevelText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:QueueLevelRow">
+                  <TextBlock Text="{Binding LevelText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:QueueLevelRow" Header="{x:Static loc:CharactersText.ColTrainingTime}" Width="120" SortMemberPath="Time" ClipboardContentBinding="{Binding TimeText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:QueueLevelRow">
+                  <TextBlock Text="{Binding TimeText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:QueueLevelRow" Header="{x:Static loc:CharactersText.ColPlanDone}" Width="150" SortMemberPath="Done" ClipboardContentBinding="{Binding DoneText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:QueueLevelRow">
+                  <TextBlock Text="{Binding DoneText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:QueueLevelRow" Header="{x:Static loc:CharactersText.ColPlanInPlan}" Width="80" SortMemberPath="InPlan" ClipboardContentBinding="{Binding InPlanText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:QueueLevelRow">
+                  <TextBlock Text="{Binding InPlanText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+        </DockPanel>
+      </TabItem>
+
+      <TabItem Header="{x:Static loc:CharactersText.PlanTabRemap}" FontSize="12">
+        <ScrollViewer>
+          <StackPanel Margin="10 8" Spacing="8" MaxWidth="760" HorizontalAlignment="Left">
+            <TextBlock Text="{Binding RemapText}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" TextWrapping="Wrap" />
+            <TextBlock Text="{Binding RemapWhen}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+        <DataGrid ItemsSource="{Binding Attributes}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24" HorizontalAlignment="Left"
+                  CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" Background="{DynamicResource SurfaceBaseBrush}">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn x:DataType="vm:AttributeRow" Header="{x:Static loc:CharactersText.ColPlanAttribute}" Width="200" CanUserSort="False" ClipboardContentBinding="{Binding Name}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:AttributeRow">
+                  <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:AttributeRow" Header="{x:Static loc:CharactersText.ColPlanOwn}" Width="90" CanUserSort="False" ClipboardContentBinding="{Binding Own}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:AttributeRow">
+                  <TextBlock Text="{Binding Own}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:AttributeRow" Header="{x:Static loc:CharactersText.ColPlanImplants}" Width="110" CanUserSort="False" ClipboardContentBinding="{Binding ImplantText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:AttributeRow">
+                  <TextBlock Text="{Binding ImplantText}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:AttributeRow" Header="{x:Static loc:CharactersText.ColPlanBest}" Width="110" CanUserSort="False" ClipboardContentBinding="{Binding BestText}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:AttributeRow">
+                  <TextBlock Text="{Binding BestText}" Classes.moved="{Binding IsMoved}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+            <TextBlock Text="{x:Static loc:CharactersText.PlanImplantsHeading}" FontSize="12" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimaryBrush}" Margin="0 8 0 0"
+                       IsVisible="{Binding HasRemap}" />
+        <DataGrid ItemsSource="{Binding Implants}" AutoGenerateColumns="False" IsReadOnly="True" RowHeight="24" HorizontalAlignment="Left" IsVisible="{Binding HasRemap}"
+                  CanUserReorderColumns="False" CanUserResizeColumns="True" CanUserSortColumns="True" Background="{DynamicResource SurfaceBaseBrush}">
+          <DataGrid.Columns>
+            <DataGridTemplateColumn x:DataType="vm:ImplantSetRow" Header="{x:Static loc:CharactersText.ColPlanImplants}" Width="200" CanUserSort="False" ClipboardContentBinding="{Binding Name}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:ImplantSetRow">
+                  <TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:ImplantSetRow" Header="{x:Static loc:CharactersText.ColPlanTakes}" Width="130" CanUserSort="False" ClipboardContentBinding="{Binding Time}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:ImplantSetRow">
+                  <TextBlock Text="{Binding Time}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:ImplantSetRow" Header="{x:Static loc:CharactersText.ColPlanSaved}" Width="130" CanUserSort="False" ClipboardContentBinding="{Binding Saved}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:ImplantSetRow">
+                  <TextBlock Text="{Binding Saved}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+            <DataGridTemplateColumn x:DataType="vm:ImplantSetRow" Header="{x:Static loc:CharactersText.ColPlanWithRemap}" Width="190" CanUserSort="False" ClipboardContentBinding="{Binding TimeBest}">
+              <DataGridTemplateColumn.CellTemplate>
+                <DataTemplate x:DataType="vm:ImplantSetRow">
+                  <TextBlock Text="{Binding TimeBest}" Foreground="{DynamicResource TextPrimaryBrush}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" />
+                </DataTemplate>
+              </DataGridTemplateColumn.CellTemplate>
+            </DataGridTemplateColumn>
+          </DataGrid.Columns>
+        </DataGrid>
+          </StackPanel>
+        </ScrollViewer>
+      </TabItem>
+    </TabControl>
+  </Grid>
+</UserControl>

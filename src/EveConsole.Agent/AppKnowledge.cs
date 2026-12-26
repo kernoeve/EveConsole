@@ -40,10 +40,13 @@ public static class AppKnowledge
         standing projects, skill queues, asset safety and Order Tracker customer orders.
 
         ### Characters (Character Viewer)
-        Deep per-character viewer; pick a character from the dropdown. Tabs: Skills (groups and
-        levels, and the training queue with each skill's remaining time and the queue's total;
-        skill names open the Item Browser), Attributes (with neural remap info), Clones (jump
+        Pick a character from the dropdown. Tabs: Skills (levels, and the training queue with
+        each skill's and its total time left), Attributes (with neural remap info), Clones (jump
         clones and implants), Medals, Titles and Standings.
+
+        ### Skill Plans
+        What a character is to train, in lists by name: when each level would be done, the game's
+        queue (it can't be changed here), the best remap. Add a skill, or all an item needs.
 
         ### Assets (Asset Browser)
         The asset list, with a Scope dropdown above the filters: "Characters and personal corps"
@@ -55,16 +58,15 @@ public static class AppKnowledge
         hangar, a station/secure/audit container, a can — and containers in containers. Each
         asset is resolved up that chain to its root (a station, a player structure, or space in
         a system): Location Name, Solar System, Region and Security show where it really is,
-        however deep, and the Container column the path within it. Answer "where is X?" from the
+        and the Container column the path within it. Answer "where is X?" from the
         root, never the immediate container. A player structure's name resolves only if an
         authenticated character can dock there; otherwise it shows "<Unknown Structure>".
 
         ### Item Browser
         Look up any published item by name, or browse the market-group tree on the left.
         Description, attributes/dogma, current market orders and price history for your price
-        sources, and industry details. Requirements lists the skills needed to use or build it;
-        for a skill, Required For shows by level (I-V) what needs it. Skill names there — and in
-        a character's Skills tab — open that skill.
+        sources, and industry details. Requirements lists the skills needed to use it and what each
+        character lacks; for a skill, Required For shows by level (I-V) what needs it.
 
         ### Industry Jobs
         Every manufacturing, reaction, invention and research job. Filter by status,
@@ -504,6 +506,7 @@ public static class AppKnowledge
         ("overview",            "Overview",               "Overview"),
         ("worklist",            "Worklist",               "Worklist"),
         ("characters",          "Characters",             "Characters"),
+        ("skill_plans",         "Skill Plans",            "Skill Plans"),
         ("assets",              "Assets",                 "Assets"),
         ("items",               "Item Browser",           "Item Browser"),
         ("inv_levels",          "Inventory Levels",       "Inventory Levels"),

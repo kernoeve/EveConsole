@@ -595,7 +595,26 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
     public int SelectedDetailTabIndex
     {
         get => _selectedDetailTabIndex;
-        set => this.RaiseAndSetIfChanged(ref _selectedDetailTabIndex, value);
+        set
+        {
+            if (value == _selectedDetailTabIndex) return;
+            this.RaiseAndSetIfChanged(ref _selectedDetailTabIndex, value);
+            _ = ShowSkillsAsync();
+        }
+    }
+
+    /// <summary>Who has the skills the item needs. Read while its tab is looked at, not for every item passed by.</summary>
+    public SkillsNeededViewModel Skills { get; }
+    private const int RequirementsTab = 2;
+    private bool _hasSkills;
+    public bool HasSkills { get => _hasSkills; private set => this.RaiseAndSetIfChanged(ref _hasSkills, value); }
+
+    private async Task ShowSkillsAsync()
+    {
+        if (SelectedItem is not { } item) return;
+        HasSkills = item.HasRequirements;
+        if (_selectedDetailTabIndex != RequirementsTab || !item.HasRequirements) return;
+        await Skills.ShowAsync(item.Name, [item.TypeId]);
     }
 
     // Switches the Item Browser to a named detail tab. Returns a status message.
@@ -1412,8 +1431,10 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
     public ItemBrowserViewModel(ItemDetailsService details, AssetList assets, GameData game, MarketSources sources, ContractsStore contracts,
                                 LpValueService lpValues, MarketHistoryService historyService,
-                                TypePriceHistoryService dailyValues, AppPreferencesService prefs, OnlineServers servers)
+                                TypePriceHistoryService dailyValues, AppPreferencesService prefs, OnlineServers servers,
+                                Services.Skills.SkillService skills, Services.Skills.SkillPlanStore skillPlans, AppErrorLogger errors)
     {
+        Skills = new SkillsNeededViewModel(skills, skillPlans, errors);
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
@@ -1441,6 +1462,8 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
         ToggleQuickbarCommand = ReactiveCommand.CreateFromTask(ToggleQuickbarAsync);
         // The header's button follows the item on screen.
         this.WhenAnyValue(x => x.SelectedItem).Subscribe(_ => RaiseQuickbarButton());
+
+        this.WhenAnyValue(x => x.SelectedItem).Subscribe(async _ => await ShowSkillsAsync());
 
         // A new item brings its own reprocessing sources for the filter to apply to.
         this.WhenAnyValue(x => x.SelectedItem).Subscribe(_ => RaiseReprocessSources());

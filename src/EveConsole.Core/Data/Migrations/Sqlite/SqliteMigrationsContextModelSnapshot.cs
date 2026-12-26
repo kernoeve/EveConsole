@@ -8157,6 +8157,51 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.ToTable("ServiceUsage");
                 });
 
+            modelBuilder.Entity("EveConsole.Models.SkillPlan", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("CharacterId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Revision")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CharacterId");
+
+                    b.ToTable("SkillPlans");
+                });
+
+            modelBuilder.Entity("EveConsole.Models.SkillPlanLevel", b =>
+                {
+                    b.Property<long>("PlanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Level")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SkillId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("PlanId", "Position");
+
+                    b.ToTable("SkillPlanLevels");
+                });
+
             modelBuilder.Entity("EveConsole.Models.SlackWebhook", b =>
                 {
                     b.Property<int>("Id")

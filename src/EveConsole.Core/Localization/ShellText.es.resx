@@ -43,6 +43,9 @@
   <data name="NavCharacters" xml:space="preserve">
     <value>Personajes</value>
   </data>
+  <data name="NavSkillPlans" xml:space="preserve">
+    <value>Planes de habilidades</value>
+  </data>
   <data name="NavAssets" xml:space="preserve">
     <value>Bienes</value>
   </data>

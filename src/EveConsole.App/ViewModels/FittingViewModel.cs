@@ -9,6 +9,7 @@ using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Online;
 using EveConsole.Services.Fitting;
+using EveConsole.Services.Skills;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
@@ -38,7 +39,19 @@ public static class TypeIcons
     });
 }
 
-public sealed class FittingModuleRowVm : ReactiveObject
+/// <summary>Something fitted that takes skills: what the pilot chosen lacks for it, in words. Empty when nothing.</summary>
+public abstract class SkilledRowVm : ReactiveObject
+{
+    private string _skillLack = "";
+    public string SkillLack
+    {
+        get => _skillLack;
+        set { this.RaiseAndSetIfChanged(ref _skillLack, value); this.RaisePropertyChanged(nameof(LacksSkills)); }
+    }
+    public bool LacksSkills => _skillLack.Length > 0;
+}
+
+public sealed class FittingModuleRowVm : SkilledRowVm
 {
     public FitSlot Slot    { get; }
     public int     TypeId  { get; }
@@ -150,7 +163,7 @@ public sealed class FittingSlotGroupVm(string title, IReadOnlyList<FittingModule
 /// A drone stack — how many are in the bay and how many launched — or a fighter squadron: its
 /// size, whether it is in a launch tube, and which of its abilities are switched on.
 /// </summary>
-public sealed class FittingDroneRowVm : ReactiveObject
+public sealed class FittingDroneRowVm : SkilledRowVm
 {
     public int    TypeId { get; }
     public string Name   { get; }
@@ -337,7 +350,7 @@ public sealed class BoosterRowVm : ReactiveObject
     public ReactiveCommand<Unit, Unit>? RemoveCommand { get; set; }
 }
 
-public sealed class FittingImplantRowVm(int typeId, string name, bool booster)
+public sealed class FittingImplantRowVm(int typeId, string name, bool booster) : SkilledRowVm
 {
     public int    TypeId    { get; } = typeId;
     public string Name      { get; } = name;
@@ -454,9 +467,11 @@ public class FittingViewModel : ReactiveObject, IDisposable
     public ObservableCollection<SkillSourceOption> SkillSources { get; } = [];
 
     public FittingViewModel(FittingWorkshop workshop, GameData gameData, OwnerDirectory owners, FittingsService? fittings = null,
-        ObservableCollection<Character>? characters = null, EveConsole.Api.EsiClient? esi = null, EveConsole.Services.Online.SharedFits? shared = null)
+        ObservableCollection<Character>? characters = null, EveConsole.Api.EsiClient? esi = null, EveConsole.Services.Online.SharedFits? shared = null,
+        SkillService? skills = null, SkillPlanStore? skillPlans = null)
     {
         _shared      = shared;
+        (Skills, _skillPlans) = (skills, skillPlans);
         Workshop     = workshop;
         GameData     = gameData;
         Owners       = owners;
@@ -1014,6 +1029,20 @@ public class FittingViewModel : ReactiveObject, IDisposable
 
     /// <summary>Asks the view for EFT text to import; null when cancelled.</summary>
     public Interaction<Unit, string?> AskEft { get; } = new();
+    /// <summary>Shows who has the skills for a fit, and what the others lack.</summary>
+    public Interaction<SkillsNeededViewModel, Unit> ShowSkills { get; } = new();
+    /// <summary>Who has which skills; null where the tool runs without them, and then nothing is said about skills.</summary>
+    internal SkillService? Skills { get; }
+    private readonly SkillPlanStore? _skillPlans;
+
+    internal async Task ShowSkillsAsync(string name, IReadOnlyCollection<int> typeIds, long? characterId)
+    {
+        if (Skills is null || _skillPlans is null) return;
+        var needed = new SkillsNeededViewModel(Skills, _skillPlans);
+        await needed.ShowAsync(name, typeIds, characterId);
+        await ShowSkills.Handle(needed);
+    }
+
     /// <summary>Hands the view EFT text to put on the clipboard.</summary>
     public Interaction<string, Unit> CopyText { get; } = new();
     /// <summary>Asks the view to show the in-game fittings picker.</summary>
@@ -2223,6 +2252,59 @@ public class FitTabViewModel : ReactiveObject
         return fit;
     }
 
+    // ── Whether the pilot can use it ─────────────────────────────────────────────
+
+    private readonly Dictionary<long, SkillPilot> _pilotCache = new();   // read once, like the skills the numbers are worked out with
+    private string _skillLine = "";
+    /// <summary>Under the fit's name: whether the pilot can fly all of it, or how much they lack. Nothing here stops anything.</summary>
+    public string SkillLine { get => _skillLine; private set => this.RaiseAndSetIfChanged(ref _skillLine, value); }
+    private bool _lacksSkills;
+    public bool LacksSkills { get => _lacksSkills; private set => this.RaiseAndSetIfChanged(ref _lacksSkills, value); }
+    private string _shipSkillLack = "";
+    /// <summary>What the pilot lacks for the hull itself.</summary>
+    public string ShipSkillLack { get => _shipSkillLack; private set { this.RaiseAndSetIfChanged(ref _shipSkillLack, value); this.RaisePropertyChanged(nameof(ShipLacksSkills)); } }
+    public bool ShipLacksSkills => _shipSkillLack.Length > 0;
+    public bool HasSkillLine => Tool.Skills is not null && _shipTypeId != 0;
+
+    public ReactiveCommand<Unit, Unit> ShowSkillsCommand => _showSkills ??= Tool.Guarded(ReactiveCommand.CreateFromTask(
+        () => Tool.ShowSkillsAsync(TabTitle, SkilledTypes(), SelectedSkillSource?.CharacterId)));
+    private ReactiveCommand<Unit, Unit>? _showSkills;
+
+    /// <summary>Everything on the fit the pilot has to be able to use; what is only carried in the hold isn't.</summary>
+    private List<int> SkilledTypes() => [.. new[] { _shipTypeId }
+        .Concat(_modules.SelectMany(TypesOf)).Concat(Drones.Select(d => d.TypeId)).Concat(Implants.Select(i => i.TypeId)).Distinct()];
+
+    private static IEnumerable<int> TypesOf(FittingModuleRowVm row) => row.Charge is { } charge ? [row.TypeId, charge.TypeId] : [row.TypeId];
+
+    /// <summary>Marks what the pilot lacks the skills for. With all skills at one level there is nobody to say it of.</summary>
+    private async Task MarkSkillsAsync(CancellationToken ct)
+    {
+        if (Tool.Skills is not { } skills) return;
+        var (book, pilot) = (SkillBook.Empty, (SkillPilot?)null);
+        if (SelectedSkillSource?.CharacterId is { } id)
+        {
+            book = await Task.Run(() => skills.BookAsync(ct), ct);
+            if (!_pilotCache.TryGetValue(id, out pilot) && await Task.Run(() => skills.PilotAsync(id, ct), ct) is { } read) _pilotCache[id] = pilot = read;
+        }
+        if (ct.IsCancellationRequested) return;
+
+        var check = pilot is { IsKnown: true } ? SkillCheck.Of(book, pilot, SkilledTypes()) : null;
+        string Lack(IEnumerable<int> types) => check is null ? "" : string.Join(Environment.NewLine,
+            types.SelectMany(t => check.ByType.GetValueOrDefault(t, [])).Distinct().Select(l => SkillLabels.Lack(book, l)));
+        ShipSkillLack = Lack([_shipTypeId]);
+        foreach (var row in _modules)  row.SkillLack = Lack(TypesOf(row));
+        foreach (var row in Drones)    row.SkillLack = Lack([row.TypeId]);
+        foreach (var row in Implants)  row.SkillLack = Lack([row.TypeId]);
+        LacksSkills = check is { CanUseAll: false };
+        SkillLine = pilot is null ? FittingText.SkillsWhoCanFly
+            : check is null ? string.Format(CharactersText.SkillsNotReadLong, pilot.Name)
+            : check.CanUseAll ? string.Format(FittingText.SkillsCanFly, pilot.Name)
+            : check.ToTrain.Count == 0 ? string.Format(CharactersText.SkillsNeedOmegaLong, pilot.Name)
+            : Plurals.Format(FittingText.ResourceManager, nameof(FittingText.SkillsLackingOther), check.ByType.Count, pilot.Name,
+                SkillLabels.Time(SkillTraining.Total(SkillTraining.Steps(book, pilot, check.ToTrain, AppClock.UtcNow))));
+        this.RaisePropertyChanged(nameof(HasSkillLine));
+    }
+
     private Task<SkillSet> SkillsAsync() => SkillsForAsync(SelectedSkillSource);
 
     /// <summary>The skills of a pilot from the list: All V, All 0, or a character's own.</summary>
@@ -2277,6 +2359,7 @@ public class FitTabViewModel : ReactiveObject
             // Slot counts can change with the fit (subsystems add slots), so the sections are
             // laid out again each time; the module rows themselves are the same objects.
             RebuildSlots();
+            await MarkSkillsAsync(ct);
             await ApplyPricesAsync(fit);
             this.RaisePropertyChanged(nameof(TabDirty));
             Tool.TabCalculated(this);

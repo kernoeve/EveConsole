@@ -1407,6 +1407,7 @@ public partial class MainWindowViewModel : ReactiveObject
         if (vm is PlanetaryIndustryViewModel pi) _ = pi.RefreshAsync();
         if (vm is ContractsViewModel contracts)  contracts.Owned.Polls.Opened();
         if (vm is MarketOrdersViewModel orders)  orders.Polls.Opened();
+        if (vm is SkillPlansViewModel plans)     plans.Polls.Opened();
         if (vm is KillmailBrowserViewModel kills) kills.Polls.Opened();
     }
 
@@ -1449,6 +1450,7 @@ public partial class MainWindowViewModel : ReactiveObject
             "sale_list_market" => (ShellText.TabSaleListingMarket, SaleListingMarketVm, true),
             "order_tracker"  => (ShellText.NavOrderTracker,   OrderTrackerVm,    true),
             "market_orders"  => (ShellText.NavMarketOrders, MarketOrdersVm, true),
+            "skill_plans"    => (ShellText.NavSkillPlans, SkillPlansVm, true),
             "standing_buy_orders" => (ShellText.NavStandingBuyOrders, StandingBuyOrdersVm, true),
             "worklist"       => (ShellText.NavWorklist,       WorklistVm,        true),
             "lp_market_values" => (ShellText.NavLpMarketValues, LpMarketValuesVm, true),
@@ -1670,7 +1672,12 @@ public partial class MainWindowViewModel : ReactiveObject
         // When an SDE import finishes — by hand, by itself, or on another PC sharing the database — the
         // fitting tool reads the new game data; one that loaded during the import gets its second try.
         SdeVm.WhenAnyValue(x => x.IsUpdating).Skip(1).Where(busy => !busy)
-            .Subscribe(idle => { foreach (var fitting in AllOf<FittingViewModel>()) _ = fitting.ReloadGameDataAsync(); });
+            .Subscribe(idle =>
+            {
+                _services.GetRequiredService<Services.Skills.SkillService>().Forget();
+                foreach (var plans in AllOf<SkillPlansViewModel>()) plans.GameDataChanged();
+                foreach (var fitting in AllOf<FittingViewModel>()) _ = fitting.ReloadGameDataAsync();
+            });
         MumbleService     = mumbleService;
         MailSvc           = eveMailService;
         StartupTrace.Step("new EveMailVm");
@@ -1732,6 +1739,8 @@ public partial class MainWindowViewModel : ReactiveObject
                 OnUi.Post(() => { foreach (var contracts in AllOf<ContractsViewModel>()) contracts.Owned.Polls.Polled(IsOpen(contracts)); });
             if (key is "char.orders.active" or "corp.orders.active" or "char.orders.history" or "corp.orders.history")
                 OnUi.Post(() => { foreach (var orders in AllOf<MarketOrdersViewModel>()) orders.Polls.Polled(IsOpen(orders)); });
+            if (key is "char.skills" or "char.skillqueue" or "char.attributes" or "char.implants")
+                OnUi.Post(() => { foreach (var plans in AllOf<SkillPlansViewModel>()) plans.Polls.Polled(IsOpen(plans)); });
         };
         killMailService.Stored += () =>
             OnUi.Post(() => { foreach (var kills in AllOf<KillmailBrowserViewModel>()) kills.Polls.Polled(IsOpen(kills)); });
@@ -1830,6 +1839,7 @@ public partial class MainWindowViewModel : ReactiveObject
         CopyOf("sale_list_market", () => SaleListingMarketVm, () => Make<SaleListingViewModel>(SaleCostBasis.MarketValue));
         CopyOf("order_tracker", () => OrderTrackerVm);
         CopyOf("market_orders", () => MarketOrdersVm);
+        CopyOf("skill_plans", () => SkillPlansVm);
         CopyOf("standing_buy_orders", () => StandingBuyOrdersVm);
         CopyOf("worklist", () => WorklistVm, () => NewWorklist());
         CopyOf("lp_market_values", () => LpMarketValuesVm);
@@ -1907,6 +1917,7 @@ public partial class MainWindowViewModel : ReactiveObject
                 new NavItem("overview",    ShellText.NavOverview),
                 new NavItem("worklist",    ShellText.NavWorklist),
                 new NavItem("characters",  ShellText.NavCharacters),
+                new NavItem("skill_plans", ShellText.NavSkillPlans),
                 // Only Windows gives us the game's windows, so nowhere else is it offered.
                 .. (Services.ClientLayouts.ClientLayoutService.IsSupported
                     ? new[] { new NavItem("client_layouts", ShellText.NavClientLayouts) }
