@@ -76,6 +76,8 @@ public sealed class SystemSignaturesViewModel : ReactiveObject
     private readonly AppErrorLogger _errors;
     private int _systemId;
 
+    private Task _saving = Task.CompletedTask;
+
     public SystemSignaturesViewModel(SignatureStore store, AppErrorLogger errors)
     {
         (_store, _errors) = (store, errors);
@@ -116,6 +118,7 @@ public sealed class SystemSignaturesViewModel : ReactiveObject
     {
         var system = _systemId;
         if (system == 0) return;
+        await _saving;
         var changes = await _store.PasteAsync(system, text ?? "");
         await LoadAsync(system);
         await OnUi.InvokeAsync(() => Message = changes.Any
@@ -129,7 +132,15 @@ public sealed class SystemSignaturesViewModel : ReactiveObject
         await OnUi.InvokeAsync(() => Message = "");
     });
 
-    private Task SaveAsync(SignatureRowVm row) => GuardAsync(() => _store.SetWormholeAsync(row.Id, row.WormholeType, row.LeadsTo));
+    /// <summary>One save after another, each with what the row says by then: two at once can finish the other way round,
+    /// and the older one would take the newer text away.</summary>
+    private Task SaveAsync(SignatureRowVm row) => _saving = SaveAfterAsync(_saving, row);
+
+    private async Task SaveAfterAsync(Task before, SignatureRowVm row)
+    {
+        await before;
+        await GuardAsync(() => _store.SetWormholeAsync(row.Id, row.WormholeType, row.LeadsTo));
+    }
 
     private void Show(List<SystemSignature> stored)
     {

@@ -2261,22 +2261,22 @@ public class CorpActivityViewModel : ReactiveObject, IPeriodicRefresh, IDisposab
         List<(long CharacterId, string Name, decimal IskPayout, double Percent)> contribRows = [];
 
         try { rattingRows  = await _service.GetTopRattersAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 ratters", CorpText.StepTop10Ratters, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 ratters", CorpText.StepTop10Ratters, ex); }
 
         try { industryRows = await _service.GetTopIndustryAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 industry", CorpText.StepTop10Industry, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 industry", CorpText.StepTop10Industry, ex); }
 
         try { killerRows   = await _service.GetTopKillersAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 killers", CorpText.StepTop10Killers, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 killers", CorpText.StepTop10Killers, ex); }
 
         try { soloRows     = await _service.GetTopSoloKillersAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 solo killers", CorpText.StepTop10SoloKillers, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 solo killers", CorpText.StepTop10SoloKillers, ex); }
 
         try { minerRows   = await _service.GetTopMinersAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 miners", CorpText.StepTop10Miners, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 miners", CorpText.StepTop10Miners, ex); }
 
         try { contribRows  = await _service.GetTopProjectContributorsAsync(corpId, since, until, excludeIds, ct); }
-        catch (Exception ex) { StepFailed("Top10 contributors", CorpText.StepTop10Contributors, ex); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { StepFailed("Top10 contributors", CorpText.StepTop10Contributors, ex); }
 
         var walletIds  = rattingRows.Concat(industryRows).Concat(killerRows).Concat(soloRows)
                                     .Select(r => r.CharacterId);

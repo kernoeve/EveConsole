@@ -367,11 +367,10 @@ public sealed partial class IndyParkStore(IDbContextFactory<AppDbContext> dbFact
     /// <summary>The facility that takes what no category does. Null when the park has no structures left.</summary>
     public async Task SetDefaultStructureAsync(int parkId, int? structureId)
     {
+        // One statement: a park opened and deleted at once can go between a read and a save.
         await using var db = await dbFactory.CreateDbContextAsync().ConfigureAwait(false);
-        var park = await db.IndyParks.FindAsync(parkId).ConfigureAwait(false);
-        if (park is null) return;
-        park.DefaultStructureId = structureId;
-        await db.SaveChangesAsync().ConfigureAwait(false);
+        await db.IndyParks.Where(p => p.Id == parkId)
+            .ExecuteUpdateAsync(s => s.SetProperty(p => p.DefaultStructureId, structureId)).ConfigureAwait(false);
     }
 
     /// <summary>Puts a rig in a slot, or empties it with 0. False when the structure is gone.</summary>

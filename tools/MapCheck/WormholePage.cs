@@ -1,5 +1,7 @@
+using EveConsole.Data;
 using EveConsole.Localization;
 using EveConsole.Models;
+using EveConsole.Services;
 using EveConsole.ViewModels;
 using Microsoft.EntityFrameworkCore;
 using static EveConsole.Tools.MapCheck.Checks;
@@ -88,6 +90,15 @@ internal static class WormholePageChecks
         }
         Check("signatures: what is typed is kept", kept is [{ WormholeType: "K162", LeadsTo: "W-Deep" }, ..]);
 
+        // The first of two saves held up: the second, which has the newer text, must still be the last.
+        var held = new SystemSignaturesViewModel(new SignatureStore(new SlowOnce(p.Db)), p.Errors);
+        await held.LoadAsync(S3);
+        SlowOnce.Hold = 1;
+        held.Rows[1].WormholeType = "B274";
+        held.Rows[1].LeadsTo = "W-Later";
+        await held.PasteAsync("");
+        Check("signatures: a slow save doesn't undo the one after it", (await p.Signatures.ListAsync(S3))[1] is { WormholeType: "B274", LeadsTo: "W-Later" });
+
         var first = tab.Rows[0];
         await tab.PasteAsync("ABC-123\tCosmic Signature\t\t\t3.1%\t9 AU\nJKL-012\tCosmic Signature\t\t\t3.1%\t9 AU");
         Equal("signatures: the second paste", string.Format(MapText.SigPasted, 1, 1, 2), tab.Message);
@@ -102,5 +113,19 @@ internal static class WormholePageChecks
         await page.LoadAsync(S3);
         tab.ClearCommand.Execute().Subscribe();
         Check("signatures: gone ones cleared, the rest kept", await MapToolChecks.Until(() => tab.Rows.Count == 2 && !tab.HasOver));
+    }
+
+    /// <summary>The same database, whose next connection after <see cref="Hold"/> is set takes a while to come.</summary>
+    private sealed class SlowOnce(IDbContextFactory<AppDbContext> inner) : IDbContextFactory<AppDbContext>
+    {
+        public static int Hold;
+
+        public AppDbContext CreateDbContext() => inner.CreateDbContext();
+
+        public async Task<AppDbContext> CreateDbContextAsync(CancellationToken ct = default)
+        {
+            if (Interlocked.Exchange(ref Hold, 0) == 1) await Task.Delay(400, ct);
+            return await inner.CreateDbContextAsync(ct);
+        }
     }
 }
