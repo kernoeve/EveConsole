@@ -809,6 +809,8 @@ static partial class Use
     {
         var vm = (FittingViewModel)t.Vm;
         await Ui.Wait(vm.ReloadGameDataAsync(), "reading the game data", 30);
+        // Asked for while it is still reading, it reads again afterwards, and that isn't waited for above.
+        await Ui.Until(() => vm.IsReady, 30);
         if (!Check.That(vm.IsReady && vm.Catalog is not null, $"the fitting tool is not ready: {vm.Status}")) return;
         var hull = vm.Hulls.FirstOrDefault(h => h.TypeId == FakeWorld.Hull);
         if (!Check.That(hull is not null, $"Testhull is not among the {vm.Hulls.Count} hull(s)")) return;
