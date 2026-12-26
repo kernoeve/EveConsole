@@ -2176,4 +2176,13 @@
   <data name="IntelSaidOnRouteOther" xml:space="preserve">
     <value>{0} Sprünge voraus auf der Route von {1}</value>
   </data>
+  <data name="EveChatChannel" xml:space="preserve">
+    <value>Kanal für die Nachricht</value>
+  </data>
+  <data name="EveChatNone" xml:space="preserve">
+    <value>Noch kein Kanal vorhanden. Melde dich unter Einstellungen, Online-Dienste bei einem Server mit Chat an.</value>
+  </data>
+  <data name="EveChatNote" xml:space="preserve">
+    <value>Wird als dein Charakter gesendet und ist für alle in diesem Kanal lesbar.</value>
+  </data>
 </root>

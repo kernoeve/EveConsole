@@ -22,11 +22,15 @@ internal static class ServerSetupChecks
         var servers = world.Get<OnlineServers>();
         var cloud   = new FakeCloudflare(World.Web) { R2IsOn = false };
         List<(string Name, string Sql)> migrations = [("0001_start.sql", "CREATE TABLE posts (id INTEGER PRIMARY KEY, body TEXT);\nINSERT INTO posts (body) VALUES ('one; two');\n"), ("0002_more.sql", "ALTER TABLE posts ADD COLUMN author TEXT")];
+        var (hasChat, tags) = (false, new List<string> { "v1" });
         var releases = new FakeReleases(World.Web, ServerSetup.Repository, m =>
         {
             m["crons"] = new JsonArray("17 3 * * *");
             m["migrations"] = new JsonArray([.. migrations.Select(x => new JsonObject { ["name"] = x.Name, ["sql"] = x.Sql })]);
+            if (hasChat)
+                m["classes"] = new JsonArray([.. tags.Select(t => new JsonObject { ["tag"] = t, ["newSqliteClasses"] = new JsonArray(t == "v1" ? "ChatHub" : "Other") })]);
             m["bindings"] = new JsonObject { ["d1"] = "DB", ["r2"] = "IMAGES", ["vars"] = new JsonObject { ["SERVICE_VERSION"] = m["version"]!.GetValue<string>(), ["MAX_COMMENTS_PER_DAY"] = "50" } };
+            if (hasChat) m["bindings"]!["durableObjects"] = new JsonArray(new JsonObject { ["name"] = "HUB", ["className"] = "ChatHub" });
         });
         releases.Publish(new("v0.4.0", "0.4.0", 1, FakeReleases.Module("0.4.0")));
 
@@ -80,6 +84,7 @@ internal static class ServerSetupChecks
                                                          && Bound(sent.Metadata, "r2_bucket") is { } r && r["name"]!.GetValue<string>() == "IMAGES" && r["bucket_name"]!.GetValue<string>() == Worker + "-images");
         Check("the upload: secrets there are kept", sent.Metadata["keep_bindings"]!.ToJsonString() == """["secret_text"]""" && sent.Module.SequenceEqual(FakeReleases.Module("0.4.0")));
         Equal("the bucket: its pictures go after 366 days, in seconds", 31_622_400L, cloud.Buckets[Worker + "-images"]!["rules"]![0]!["deleteObjectsTransition"]!["condition"]!["maxAge"]!.GetValue<long>());
+        Equal("the bucket: chat's are none of those", "i/", cloud.Buckets[Worker + "-images"]!["rules"]![0]!["conditions"]!["prefix"]!.GetValue<string>());
         Check("the daily run, and the free address", cloud.Schedules[Worker] == "17 3 * * *" && cloud.WorkersDev[Worker]);
 
         // It answers now: doing it again changes nothing there and adds it to the list.
@@ -96,20 +101,31 @@ internal static class ServerSetupChecks
         Check("update: the newest is there already", await setup.UpdateAsync(server) is { Ok: true } same && same.Text == string.Format(CommunityText.SetupIsNewest, "0.4.0") && cloud.Uploads.Count == uploads);
         Bound(cloud.Uploads[^1].Metadata, "plain_text", "MAX_COMMENTS_PER_DAY")!["text"] = "500";
         migrations.Add(("0003_later.sql", "INSERT INTO posts (body) VALUES ('three');"));
+        hasChat = true;
         releases.Publish(new("v0.5.0", "0.5.0", 1, FakeReleases.Module("0.5.0")));
         var updated = await setup.UpdateAsync(server);
         Check("update: done", updated is { Ok: true } && updated.Text == string.Format(CommunityText.SetupUpdated, "0.5.0"), updated.Text);
         Equal("update: its own settings are kept, a limit changed by hand too", $"ADMIN_CHARACTERS=95000001,API_HOST={Host},EVE_CLIENT_ID={Client},IMAGE_HOST={Host},MAX_COMMENTS_PER_DAY=500,SERVER_NAME=Harness Guides,SERVICE_VERSION=0.5.0", Settings(cloud.Uploads[^1].Metadata));
         Check("update: only the change it had not had, and the posts are there", cloud.Rows(Worker, "SELECT body FROM posts ORDER BY id") == "one; two,three" && cloud.Buckets.Count == 1);
 
+        // The live end of chat: a class Cloudflare is told of once, and never again.
+        JsonNode Last() => cloud.Uploads[^1].Metadata;
+        Check("chat: bound, and its class told of", Bound(Last(), "durable_object_namespace") is { } hub && hub["name"]!.GetValue<string>() == "HUB" && hub["class_name"]!.GetValue<string>() == "ChatHub"
+                                                    && Last()["migrations"]!.ToJsonString() == """{"new_tag":"v1","steps":[{"new_sqlite_classes":["ChatHub"]}]}""", Last()["migrations"]?.ToJsonString() ?? "(nothing)");
+        releases.Publish(new("v0.5.1", "0.5.1", 1, FakeReleases.Module("0.5.1")));
+        Check("chat: not told of again", (await setup.UpdateAsync(server)).Ok && Last()["migrations"] is null && Bound(Last(), "durable_object_namespace") is not null);
+        tags.Add("v2");
+        releases.Publish(new("v0.5.2", "0.5.2", 1, FakeReleases.Module("0.5.2")));
+        Check("chat: only what is new since", (await setup.UpdateAsync(server)).Ok && Last()["migrations"]!.ToJsonString() == """{"new_tag":"v2","steps":[{"new_sqlite_classes":["Other"]}],"old_tag":"v1"}""", Last()["migrations"]?.ToJsonString() ?? "(nothing)");
+
         releases.Publish(new("v0.6.0", "0.6.0", 2, FakeReleases.Module("0.6.0")));
-        Check("update: a release that needs a newer app is passed over", (await setup.UpdateAsync(server)).Text == string.Format(CommunityText.SetupIsNewest, "0.5.0"));
+        Check("update: a release that needs a newer app is passed over", (await setup.UpdateAsync(server)).Text == string.Format(CommunityText.SetupIsNewest, "0.5.2"));
         releases.List.Clear();
         releases.Publish(new("v0.6.0", "0.6.0", 2, FakeReleases.Module("0.6.0")));
         Check("update: and said when there is no other", (await setup.UpdateAsync(server)).Text == CommunityText.SetupNeedsNewerApp);
         releases.List.Clear();
-        releases.Publish(new("v0.5.1", "0.5.1", 1, FakeReleases.Module("0.5.1"), ModuleMatches: false));
-        Check("update: a damaged release is not put up", await setup.UpdateAsync(server) is { Ok: false } && Settings(cloud.Uploads[^1].Metadata).EndsWith("SERVICE_VERSION=0.5.0", StringComparison.Ordinal));
+        releases.Publish(new("v0.5.3", "0.5.3", 1, FakeReleases.Module("0.5.3"), ModuleMatches: false));
+        Check("update: a damaged release is not put up", await setup.UpdateAsync(server) is { Ok: false } && Settings(cloud.Uploads[^1].Metadata).EndsWith("SERVICE_VERSION=0.5.2", StringComparison.Ordinal));
         releases.List.Clear();
         releases.Publish(new("v0.4.0", "0.4.0", 1, FakeReleases.Module("0.4.0")));
         await Refused("one older than what is there", plan, CommunityText.SetupNewerThere);

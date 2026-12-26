@@ -89,6 +89,9 @@ public static class BackgroundWork
 
         // Tells the online services this client is open, once signed in to them. Each open window says so for itself.
         services.AddJob<OnlinePresence>(every, "online presence", s => s.Start(), s => s.StopAsync());
+
+        // Chat on those servers, for each open window. A worker with none does not connect.
+        services.AddJob<EveChatService>(every, "EVEChat", s => s.Start(), s => s.StopAsync());
     }
 
     private static void AddForLeader(IServiceCollection services)

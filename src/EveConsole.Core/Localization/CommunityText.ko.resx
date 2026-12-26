@@ -254,7 +254,7 @@
     <value>내 게시물 삭제</value>
   </data>
   <data name="ConfirmDeleteAllMine" xml:space="preserve">
-    <value>{0}이(가) 게시한 댓글, 글, 피팅, 레이아웃을 모두 삭제할까요? 되돌릴 수 없습니다.</value>
+    <value>{0}이(가) 게시한 댓글, 글, 피팅, 레이아웃, 채팅 메시지를 모두 삭제할까요? 되돌릴 수 없습니다.</value>
   </data>
   <data name="DeletedAllMine" xml:space="preserve">
     <value>삭제한 게시물: {0:N0}</value>

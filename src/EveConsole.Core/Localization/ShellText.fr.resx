@@ -811,4 +811,7 @@ Démarrez un client {1} autorisé à les exécuter, ou désactivez ce réglage :
   <data name="SdeUpdating" xml:space="preserve">
     <value>mise à jour…</value>
   </data>
+  <data name="NavEveChat" xml:space="preserve">
+    <value>EVEChat</value>
+  </data>
 </root>

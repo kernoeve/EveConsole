@@ -376,4 +376,7 @@
   <data name="KeyUseWhere" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>
+  <data name="AlarmActionEveChat" xml:space="preserve">
+    <value>EVEChat 채널</value>
+  </data>
 </root>

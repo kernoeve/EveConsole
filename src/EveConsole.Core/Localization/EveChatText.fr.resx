@@ -1,0 +1,343 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="ErrOff" xml:space="preserve">
+    <value>Le chat est désactivé sur ce serveur.</value>
+  </data>
+  <data name="ErrDirectsOff" xml:space="preserve">
+    <value>Les messages privés sont désactivés sur ce serveur.</value>
+  </data>
+  <data name="ErrBlocked" xml:space="preserve">
+    <value>Impossible de lui envoyer un message ici.</value>
+  </data>
+  <data name="ErrYouBlocked" xml:space="preserve">
+    <value>Vous avez bloqué cette personne. Débloquez-la pour lui écrire.</value>
+  </data>
+  <data name="ErrMuted" xml:space="preserve">
+    <value>Vous ne pouvez pas écrire ici pour le moment.</value>
+  </data>
+  <data name="ErrReadOnly" xml:space="preserve">
+    <value>Vous pouvez lire ce canal, mais pas y écrire.</value>
+  </data>
+  <data name="ErrNotModerator" xml:space="preserve">
+    <value>Seul un modérateur de ce canal peut faire cela.</value>
+  </data>
+  <data name="ErrBadImage" xml:space="preserve">
+    <value>Une image de ce message n’existe plus. Ajoutez-la de nouveau.</value>
+  </data>
+  <data name="ErrNotAnImage" xml:space="preserve">
+    <value>Seules les images PNG et JPEG peuvent être envoyées ici.</value>
+  </data>
+  <data name="ErrTooFast" xml:space="preserve">
+    <value>Cela fait beaucoup de messages d’un coup. Attendez une minute et réessayez.</value>
+  </data>
+  <data name="ErrSlowMode" xml:space="preserve">
+    <value>Ce canal est en mode lent. Patientez un peu avant le prochain message.</value>
+  </data>
+  <data name="ErrBadReaction" xml:space="preserve">
+    <value>Cela ne peut pas servir de réaction ici.</value>
+  </data>
+  <data name="ErrTooManyReactions" xml:space="preserve">
+    <value>Ce message a déjà le nombre maximal de réactions différentes.</value>
+  </data>
+  <data name="ErrOwnContent" xml:space="preserve">
+    <value>Vous ne pouvez pas vous signaler ni vous bloquer vous-même.</value>
+  </data>
+  <data name="NoServer" xml:space="preserve">
+    <value>EVE Console n’est pas connecté à ce serveur.</value>
+  </data>
+  <data name="Picture" xml:space="preserve">
+    <value>Image</value>
+  </data>
+  <data name="StateLive" xml:space="preserve">
+    <value>Connecté</value>
+  </data>
+  <data name="StateConnecting" xml:space="preserve">
+    <value>Connexion…</value>
+  </data>
+  <data name="StateOff" xml:space="preserve">
+    <value>Chat désactivé</value>
+  </data>
+  <data name="StateRefused" xml:space="preserve">
+    <value>Déconnecté. Reconnectez-vous dans Paramètres, Services en ligne.</value>
+  </data>
+  <data name="ChatOffAdmin" xml:space="preserve">
+    <value>Le chat est désactivé sur ce serveur. Seuls ses administrateurs voient ceci. Activez-le dans Gérer le chat.</value>
+  </data>
+  <data name="MessageHint" xml:space="preserve">
+    <value>Message dans #{0}</value>
+  </data>
+  <data name="KeptFor" xml:space="preserve">
+    <value>Les messages sont conservés {0:N0} jours.</value>
+  </data>
+  <data name="KeptForever" xml:space="preserve">
+    <value>Les messages sont conservés indéfiniment.</value>
+  </data>
+  <data name="ThreadsOnly" xml:space="preserve">
+    <value>Seules certaines personnes peuvent publier ici. Vous pouvez répondre dans les fils.</value>
+  </data>
+  <data name="SlowModeNote" xml:space="preserve">
+    <value>Mode lent : un message toutes les {0:N0} secondes.</value>
+  </data>
+  <data name="Edited" xml:space="preserve">
+    <value>(modifié)</value>
+  </data>
+  <data name="OneReply" xml:space="preserve">
+    <value>1 réponse</value>
+  </data>
+  <data name="Replies" xml:space="preserve">
+    <value>{0:N0} réponses</value>
+  </data>
+  <data name="NewReplies" xml:space="preserve">
+    <value>{0:N0} non lus</value>
+  </data>
+  <data name="InThread" xml:space="preserve">
+    <value>Dans un fil : {0}</value>
+  </data>
+  <data name="Thread" xml:space="preserve">
+    <value>Fil</value>
+  </data>
+  <data name="CloseThread" xml:space="preserve">
+    <value>Fermer le fil</value>
+  </data>
+  <data name="ThreadHint" xml:space="preserve">
+    <value>Répondre dans ce fil</value>
+  </data>
+  <data name="AlsoInChannel" xml:space="preserve">
+    <value>L’afficher aussi dans #{0}</value>
+  </data>
+  <data name="MenuThread" xml:space="preserve">
+    <value>Répondre dans un fil</value>
+  </data>
+  <data name="MoreTip" xml:space="preserve">
+    <value>Plus</value>
+  </data>
+  <data name="MenuCopy" xml:space="preserve">
+    <value>Copier le texte</value>
+  </data>
+  <data name="MenuReport" xml:space="preserve">
+    <value>Signaler…</value>
+  </data>
+  <data name="MenuBlock" xml:space="preserve">
+    <value>Bloquer {0}</value>
+  </data>
+  <data name="MenuUnblock" xml:space="preserve">
+    <value>Débloquer {0}</value>
+  </data>
+  <data name="MenuMute" xml:space="preserve">
+    <value>Empêcher {0} d’écrire…</value>
+  </data>
+  <data name="ConfirmBlock" xml:space="preserve">
+    <value>Bloquer {0} ? Cette personne ne pourra plus vous envoyer de messages privés sur ce serveur. Ce qu’elle écrit dans les canaux reste visible.</value>
+  </data>
+  <data name="ConfirmTakeDown" xml:space="preserve">
+    <value>Retirer ce message de {0} ? Tout le monde verra qu’un modérateur l’a retiré.</value>
+  </data>
+  <data name="Reported" xml:space="preserve">
+    <value>Signalé. Les administrateurs de ce serveur vont l’examiner.</value>
+  </data>
+  <data name="ReportDirectNote" xml:space="preserve">
+    <value>Les administrateurs de ce serveur verront ce message et les cinq précédents, et rien d’autre de votre conversation.</value>
+  </data>
+  <data name="ReportChannelNote" xml:space="preserve">
+    <value>Les administrateurs de ce serveur verront ce message et les cinq précédents.</value>
+  </data>
+  <data name="YourThreads" xml:space="preserve">
+    <value>Vos fils</value>
+  </data>
+  <data name="NoThreads" xml:space="preserve">
+    <value>Les fils que vous lancez, auxquels vous répondez ou qui vous citent s’affichent ici.</value>
+  </data>
+  <data name="FormatTip" xml:space="preserve">
+    <value>**gras**   *italique*   ~~barré~~   `code`
+``` seul sur une ligne ouvre et ferme un bloc de code.
+Commencez une ligne par &gt; pour une citation ou par - pour une liste.
+Tapez @ et un nom pour attirer l’attention de quelqu’un.</value>
+  </data>
+  <data name="PictureTip" xml:space="preserve">
+    <value>Afficher en taille réelle</value>
+  </data>
+  <data name="SavePicture" xml:space="preserve">
+    <value>Enregistrer sous…</value>
+  </data>
+  <data name="Manage" xml:space="preserve">
+    <value>Gérer le chat…</value>
+  </data>
+  <data name="ManageOn" xml:space="preserve">
+    <value>Chat sur {0}</value>
+  </data>
+  <data name="TabSettings" xml:space="preserve">
+    <value>Paramètres</value>
+  </data>
+  <data name="TabChannels" xml:space="preserve">
+    <value>Canaux</value>
+  </data>
+  <data name="TabReports" xml:space="preserve">
+    <value>Signalements</value>
+  </data>
+  <data name="TabMuted" xml:space="preserve">
+    <value>Interdits d’écriture</value>
+  </data>
+  <data name="LabelEnabled" xml:space="preserve">
+    <value>Chat activé</value>
+  </data>
+  <data name="LabelDirects" xml:space="preserve">
+    <value>Les personnes peuvent s’envoyer des messages privés</value>
+  </data>
+  <data name="DirectsNote" xml:space="preserve">
+    <value>L’application ne montre aucun message privé aux administrateurs, sauf un message signalé et les cinq précédents. Ils ne sont pas chiffrés vis-à-vis de l’hébergeur du serveur.</value>
+  </data>
+  <data name="LabelShowOnline" xml:space="preserve">
+    <value>Afficher qui est en ligne</value>
+  </data>
+  <data name="ShowOnlineNote" xml:space="preserve">
+    <value>Toute personne connectée voit alors quand quelqu’un a EVE Console ouvert.</value>
+  </data>
+  <data name="LabelKeep" xml:space="preserve">
+    <value>Conserver messages et images pendant</value>
+  </data>
+  <data name="KeepNote" xml:space="preserve">
+    <value>Les plus anciens sont supprimés et irrécupérables.</value>
+  </data>
+  <data name="KeepDays" xml:space="preserve">
+    <value>{0:N0} jours</value>
+  </data>
+  <data name="KeepOneYear" xml:space="preserve">
+    <value>1 an</value>
+  </data>
+  <data name="KeepTwoYears" xml:space="preserve">
+    <value>2 ans</value>
+  </data>
+  <data name="KeepForever" xml:space="preserve">
+    <value>Indéfiniment</value>
+  </data>
+  <data name="ConfirmKeep" xml:space="preserve">
+    <value>Conserver les messages pendant {0} ? Tout ce qui est plus ancien est supprimé et irrécupérable.</value>
+  </data>
+  <data name="Saved" xml:space="preserve">
+    <value>Enregistré.</value>
+  </data>
+  <data name="NewChannel" xml:space="preserve">
+    <value>Nouveau canal</value>
+  </data>
+  <data name="LabelName" xml:space="preserve">
+    <value>Nom</value>
+  </data>
+  <data name="LabelTopic" xml:space="preserve">
+    <value>Sujet</value>
+  </data>
+  <data name="LabelRead" xml:space="preserve">
+    <value>Qui peut le lire</value>
+  </data>
+  <data name="LabelPost" xml:space="preserve">
+    <value>Qui peut y écrire</value>
+  </data>
+  <data name="LabelModerate" xml:space="preserve">
+    <value>Qui d’autre le modère</value>
+  </data>
+  <data name="ModerateNote" xml:space="preserve">
+    <value>Les modérateurs peuvent retirer des messages et empêcher quelqu’un d’écrire. Les administrateurs le peuvent toujours.</value>
+  </data>
+  <data name="WhoEveryone" xml:space="preserve">
+    <value>Toutes les personnes connectées</value>
+  </data>
+  <data name="WhoGroups" xml:space="preserve">
+    <value>Ces groupes :</value>
+  </data>
+  <data name="WhoAdmins" xml:space="preserve">
+    <value>Administrateurs seulement</value>
+  </data>
+  <data name="LabelOpenThreads" xml:space="preserve">
+    <value>Toute personne qui peut le lire peut répondre dans les fils</value>
+  </data>
+  <data name="LabelSlow" xml:space="preserve">
+    <value>Mode lent</value>
+  </data>
+  <data name="SlowOff" xml:space="preserve">
+    <value>Désactivé</value>
+  </data>
+  <data name="SlowSeconds" xml:space="preserve">
+    <value>{0:N0} secondes entre les messages</value>
+  </data>
+  <data name="MoveUp" xml:space="preserve">
+    <value>Monter</value>
+  </data>
+  <data name="MoveDown" xml:space="preserve">
+    <value>Descendre</value>
+  </data>
+  <data name="DeleteChannel" xml:space="preserve">
+    <value>Supprimer le canal</value>
+  </data>
+  <data name="ConfirmDeleteChannel" xml:space="preserve">
+    <value>Supprimer #{0} et tout ce qui y a été dit ? C’est irréversible.</value>
+  </data>
+  <data name="NoReports" xml:space="preserve">
+    <value>Rien n’attend de décision.</value>
+  </data>
+  <data name="ReportInDirect" xml:space="preserve">
+    <value>Un message privé</value>
+  </data>
+  <data name="ReportedBy" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="ReportBefore" xml:space="preserve">
+    <value>Avant</value>
+  </data>
+  <data name="ReportEarlier" xml:space="preserve">
+    <value>Avant sa modification</value>
+  </data>
+  <data name="ReportGone" xml:space="preserve">
+    <value>Il a déjà été retiré.</value>
+  </data>
+  <data name="TakeDown" xml:space="preserve">
+    <value>Le retirer</value>
+  </data>
+  <data name="LeaveUp" xml:space="preserve">
+    <value>Le laisser</value>
+  </data>
+  <data name="NoMutes" xml:space="preserve">
+    <value>Personne n’est interdit d’écriture.</value>
+  </data>
+  <data name="MutedUntil" xml:space="preserve">
+    <value>Jusqu’au {0}</value>
+  </data>
+  <data name="MutedForever" xml:space="preserve">
+    <value>Jusqu’à levée</value>
+  </data>
+  <data name="Everywhere" xml:space="preserve">
+    <value>Partout</value>
+  </data>
+  <data name="Lift" xml:space="preserve">
+    <value>Autoriser à nouveau</value>
+  </data>
+  <data name="MuteTitle" xml:space="preserve">
+    <value>Empêcher {0} d’écrire</value>
+  </data>
+  <data name="MuteFor" xml:space="preserve">
+    <value>Pendant combien de temps</value>
+  </data>
+  <data name="MuteWhere" xml:space="preserve">
+    <value>Où</value>
+  </data>
+  <data name="MuteHour" xml:space="preserve">
+    <value>1 heure</value>
+  </data>
+  <data name="MuteDay" xml:space="preserve">
+    <value>1 jour</value>
+  </data>
+  <data name="MuteWeek" xml:space="preserve">
+    <value>1 semaine</value>
+  </data>
+  <data name="MuteReason" xml:space="preserve">
+    <value>Pourquoi (la personne n’en est pas informée)</value>
+  </data>
+  <data name="MuteDo" xml:space="preserve">
+    <value>Empêcher</value>
+  </data>
+  <data name="AlertNamed" xml:space="preserve">
+    <value>Quand on me nomme ou me répond</value>
+  </data>
+</root>

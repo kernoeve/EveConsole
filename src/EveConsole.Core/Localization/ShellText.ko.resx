@@ -805,4 +805,7 @@ PID: {2}
   <data name="SdeUpdating" xml:space="preserve">
     <value>업데이트 중…</value>
   </data>
+  <data name="NavEveChat" xml:space="preserve">
+    <value>EVEChat</value>
+  </data>
 </root>

@@ -2837,4 +2837,14 @@
     <value>{0} jumps ahead on {1}&apos;s route</value>
     <comment>Spoken by an intel alarm: how far along a watched character&apos;s route a system is, for one still ahead on the route the Route Planner sent. {0} is the number of jumps; {1} the character&apos;s name.</comment>
   </data>
+  <data name="EveChatChannel" xml:space="preserve">
+    <value>Channel to post in</value>
+  </data>
+  <data name="EveChatNone" xml:space="preserve">
+    <value>No channel to post in yet. Sign in to a server with chat under Settings, Online Services.</value>
+    <comment>Where there is no channel to choose for an alarm.</comment>
+  </data>
+  <data name="EveChatNote" xml:space="preserve">
+    <value>Posted as your character, for everyone in that channel to read.</value>
+  </data>
 </root>

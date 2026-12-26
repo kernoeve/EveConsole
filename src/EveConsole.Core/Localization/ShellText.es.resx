@@ -811,4 +811,7 @@ Inicia un cliente {1} que pueda ejecutarlos, o desactiva esto: quita "neverRunBa
   <data name="SdeUpdating" xml:space="preserve">
     <value>actualizando…</value>
   </data>
+  <data name="NavEveChat" xml:space="preserve">
+    <value>EVEChat</value>
+  </data>
 </root>

@@ -243,6 +243,7 @@ public class AlarmActionKindNameConverter : IValueConverter
             Models.AlarmActionKind.AgentNotify => CommonText.AlarmActionAgentNotify,
             Models.AlarmActionKind.Alert       => CommonText.AlarmActionAlert,
             Models.AlarmActionKind.Dialog      => CommonText.AlarmActionDialog,
+            Models.AlarmActionKind.EveChat     => CommonText.AlarmActionEveChat,
             _                                  => value?.ToString() ?? "",
         };
 

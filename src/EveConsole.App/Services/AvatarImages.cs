@@ -15,6 +15,7 @@ public static class AvatarImages
     /// <see cref="AvatarService.Changed"/> says when it is.</summary>
     public static Bitmap? For(AvatarService service, AvatarRef who)
     {
+        if (who.Service == Messages.EveChatDmSource.Name) return Portrait(service, who.Person);
         if (service.HashOf(who) is not { } hash) return null;
         lock (Gate)
         {
@@ -23,6 +24,26 @@ public static class AvatarImages
         }
         _ = LoadAsync(service, hash);
         return null;
+    }
+
+    /// <summary>On EVEChat everybody is a character, whose portrait the game's image server has.</summary>
+    private static Bitmap? Portrait(AvatarService service, string character)
+    {
+        var url = $"https://images.evetech.net/characters/{character}/portrait?size=64";
+        lock (Gate)
+        {
+            if (Images.TryGetValue(url, out var image)) return image;
+            if (!Loading.Add(url)) return null;
+        }
+        _ = FetchAsync();
+        return null;
+
+        async Task FetchAsync()
+        {
+            var image = await EveImageCache.GetAsync(url);
+            lock (Gate) { Images[url] = image; Loading.Remove(url); }
+            if (image is not null) service.Tell();
+        }
     }
 
     private static async Task LoadAsync(AvatarService service, string hash)

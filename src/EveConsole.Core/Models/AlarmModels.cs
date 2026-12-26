@@ -24,6 +24,9 @@ public enum AlarmActionKind
     /// call, an undock, a wake-up — the agent would only add a round trip and a bill.
     /// </summary>
     TtsDirect   = 4,
+
+    /// <summary>Posted to an EVEChat channel, as the character signed in to that server.</summary>
+    EveChat     = 5,
 }
 
 /// <summary>

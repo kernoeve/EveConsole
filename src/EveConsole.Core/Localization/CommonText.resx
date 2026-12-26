@@ -497,4 +497,8 @@
   <data name="KeyUseWhere" xml:space="preserve">
     <value>{0} ({1})</value>
   </data>
+  <data name="AlarmActionEveChat" xml:space="preserve">
+    <value>EVEChat channel</value>
+    <comment>What an alarm does: posts a message to an EVEChat channel.</comment>
+  </data>
 </root>

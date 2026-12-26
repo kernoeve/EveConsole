@@ -270,6 +270,9 @@ public sealed class ManageAlarmsTool : IAgentTool
                 "sound"                               => AlarmActionKind.Sound,
                 "alert"                               => AlarmActionKind.Alert,
                 "dialog"                              => AlarmActionKind.Dialog,
+                // ⚠️ Never from here. What an agent reads may be written by somebody who wants it to pass on what it
+                // knows, and an alarm that posts by itself, long after, is how that would get out unseen.
+                "evechat" => throw new InvalidOperationException("Only the capsuleer can make an alarm post to EVEChat, in the Alarms tool."),
                 _                                     => (AlarmActionKind?)null,
             } ?? throw new InvalidOperationException(
                 $"Unknown action kind '{kindText}'. Use tts, agent_notify, sound, alert or dialog.");

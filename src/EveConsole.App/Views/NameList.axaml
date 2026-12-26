@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="using:EveConsole.Views"
+             x:Class="EveConsole.Views.NameList"
+             x:DataType="views:NameList">
+
+  <UserControl.Styles>
+    <Style Selector="Border.suggest"><Setter Property="Background" Value="Transparent" /><Setter Property="CornerRadius" Value="3" /><Setter Property="Padding" Value="6 3" /></Style>
+    <Style Selector="Border.suggest:pointerover"><Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" /></Style>
+    <Style Selector="Border.suggest.current"><Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" /></Style>
+  </UserControl.Styles>
+
+  <!-- Who the name being typed could be. Nothing in it takes focus, so typing carries on in the box. -->
+  <Popup x:Name="Suggest" Placement="TopEdgeAlignedLeft" IsLightDismissEnabled="False">
+    <Border Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource SurfaceSelectedBrush}" BorderThickness="1" CornerRadius="4" Padding="3" MinWidth="220">
+      <ItemsControl x:Name="Names">
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="views:NameSuggestion">
+            <Border Classes="suggest" Classes.current="{Binding IsCurrent}" PointerPressed="OnPressed">
+              <TextBlock Text="{Binding Who.Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+            </Border>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+  </Popup>
+</UserControl>

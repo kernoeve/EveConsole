@@ -37,7 +37,7 @@ using Microsoft.Extensions.DependencyInjection;
 //      move, a damaged file found, set aside and restored from a backup, backups taken and pruned
 //
 //  One line per failure, then "Services check: N check(s), M failure(s)." Exit code 0 when clean.
-//  SERVICESCHECK_TRACE=1 prints each step as it starts. Every name here is invented.
+//  SERVICESCHECK_TRACE=1 prints each step as it starts, SERVICESCHECK_ONLY=<part of a section's name> runs only those. Every name here is invented.
 // ─────────────────────────────────────────────────────────────────────────────
 
 CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
@@ -109,6 +109,7 @@ return Checks.Failures.Count == 0 ? 0 : 1;
 
 static async Task Section(string name, Func<Task> run)
 {
+    if (Environment.GetEnvironmentVariable("SERVICESCHECK_ONLY") is { Length: > 0 } only && !name.Contains(only, StringComparison.OrdinalIgnoreCase)) return;
     var before = Checks.Count;
     var failed = Checks.Failures.Count;
     var clock = System.Diagnostics.Stopwatch.StartNew();
@@ -133,7 +134,7 @@ namespace EveConsole.Tools.ServicesCheck
         public static bool Check(string name, bool ok, string detail = "")
         {
             Interlocked.Increment(ref _count);
-            if (Trace) Console.WriteLine($"    {(ok ? "ok  " : "FAIL")} [{Step}] {name}");
+            if (Trace) Console.WriteLine($"    {(ok ? "ok  " : "FAIL")} [{Step}] {name}{(ok || detail.Length == 0 ? "" : "  — " + detail)}");
             if (!ok) lock (Failures) Failures.Add($"  FAIL  [{Step}] {name}{(detail.Length > 0 ? "  — " + detail : "")}");
             return ok;
         }

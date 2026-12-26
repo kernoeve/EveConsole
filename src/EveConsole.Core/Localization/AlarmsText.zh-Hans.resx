@@ -2131,4 +2131,13 @@
   <data name="IntelSaidOnRouteOther" xml:space="preserve">
     <value>{1} 的路线前方 {0} 跳</value>
   </data>
+  <data name="EveChatChannel" xml:space="preserve">
+    <value>发布到的频道</value>
+  </data>
+  <data name="EveChatNone" xml:space="preserve">
+    <value>还没有可发布的频道。请在“设置”的“在线服务”中登录有聊天功能的服务器。</value>
+  </data>
+  <data name="EveChatNote" xml:space="preserve">
+    <value>以你的角色身份发布，该频道的所有人都能看到。</value>
+  </data>
 </root>
