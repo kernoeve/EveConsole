@@ -32,7 +32,8 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     public const int TabColonies   = 0;
     public const int TabVisits     = 1;
     public const int TabColony     = 2;
-    public const int TabCharacters = 3;
+    public const int TabFinder     = 3;
+    public const int TabCharacters = 4;
 
     private readonly PiService      _pi;
     private readonly AppErrorLogger _errorLogger;
@@ -55,6 +56,9 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     /// <summary>The Visits tab.</summary>
     public PiVisitsViewModel Visits { get; }
 
+    /// <summary>The Find planets tab.</summary>
+    public PiFinderViewModel Finder { get; }
+
     private PiColonyRowVm? _selected;
     public PiColonyRowVm? Selected
     {
@@ -76,7 +80,11 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     public int SelectedTabIndex
     {
         get => _selectedTabIndex;
-        set => this.RaiseAndSetIfChanged(ref _selectedTabIndex, value);
+        set
+        {
+            this.RaiseAndSetIfChanged(ref _selectedTabIndex, value);
+            if (value == TabFinder) _ = Finder.ShownAsync();
+        }
     }
 
     private string _summary = "";
@@ -100,10 +108,11 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
     /// interval. Wired by the main window; <see cref="EsiPolled"/> is called when it has.</summary>
     public Action? AskEsi { get; set; }
 
-    public PlanetaryIndustryViewModel(PiService pi, PiVisitService visits, AppErrorLogger errorLogger)
+    public PlanetaryIndustryViewModel(PiService pi, PiVisitService visits, PiPlanetFinderService finder, GameData game, AppErrorLogger errorLogger)
     {
         _pi          = pi;
         Visits       = new PiVisitsViewModel(visits, errorLogger);
+        Finder       = new PiFinderViewModel(finder, game, errorLogger);
         _errorLogger = errorLogger;
 
         RefreshCommand      = ReactiveCommand.CreateFromTask(RefreshNowAsync);
@@ -254,6 +263,7 @@ public sealed class PlanetaryIndustryViewModel : ReactiveObject, IPeriodicRefres
                                                              lastRead.ToLocalTime().ToString(CommonText.DateMonthDayTime))
                    :                           string.Format(PiText.Updated, updated);
 
+            Finder.Update(colonies);
             await Visits.UpdateAsync(colonies, names, now);
 
             foreach (var r in rows) _ = r.LoadPortraitAsync();

@@ -745,4 +745,112 @@
   <data name="CapacityEstimate" xml:space="preserve">
     <value>这是估算值：升级后连接的消耗没有公开。</value>
   </data>
+  <data name="TabFinder" xml:space="preserve">
+    <value>寻找行星</value>
+  </data>
+  <data name="FinderIntro" xml:space="preserve">
+    <value>查看哪些行星拥有产品所需的资源，以及一个星系能独立生产什么。行星的资源丰度只能在游戏中查看：建造前请先在游戏里扫描。</value>
+  </data>
+  <data name="FinderProduct" xml:space="preserve">
+    <value>产品</value>
+  </data>
+  <data name="FinderAnything" xml:space="preserve">
+    <value>任意</value>
+  </data>
+  <data name="FinderProductTier" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="FinderAroundSystem" xml:space="preserve">
+    <value>某星系周围</value>
+  </data>
+  <data name="FinderWhere" xml:space="preserve">
+    <value>范围</value>
+  </data>
+  <data name="FinderSystemHint" xml:space="preserve">
+    <value>更改星系…</value>
+  </data>
+  <data name="FinderJumps" xml:space="preserve">
+    <value>跳数</value>
+  </data>
+  <data name="TipFinderJumps" xml:space="preserve">
+    <value>搜索多少跳以内。0 表示仅该星系。</value>
+  </data>
+  <data name="FinderCompleteOnly" xml:space="preserve">
+    <value>仅显示能完整生产的星系</value>
+  </data>
+  <data name="FinderNeeds" xml:space="preserve">
+    <value>原材料：{0}</value>
+  </data>
+  <data name="FinderNoData" xml:space="preserve">
+    <value>尚未导入游戏数据。请在设置中导入。</value>
+  </data>
+  <data name="FinderPickSystem" xml:space="preserve">
+    <value>请选择一个星系或星域。</value>
+  </data>
+  <data name="FinderNoPlanets" xml:space="preserve">
+    <value>那里没有可建立殖民地的行星。</value>
+  </data>
+  <data name="FinderSystemsOther" xml:space="preserve">
+    <value>{0} 个星系</value>
+  </data>
+  <data name="FinderCompleteOther" xml:space="preserve">
+    <value>{1} 个星系中有 {0} 个能完整生产</value>
+  </data>
+  <data name="FinderProductsOther" xml:space="preserve">
+    <value>{0} 种产品</value>
+  </data>
+  <data name="FinderAllOther" xml:space="preserve">
+    <value>可完整生产，需 {0} 颗行星</value>
+  </data>
+  <data name="FinderMissing" xml:space="preserve">
+    <value>缺少：{0}</value>
+  </data>
+  <data name="FinderNoHighTech" xml:space="preserve">
+    <value>可建高科技工厂的行星</value>
+  </data>
+  <data name="ColCanMake" xml:space="preserve">
+    <value>可生产</value>
+  </data>
+  <data name="ColJumps" xml:space="preserve">
+    <value>跳数</value>
+  </data>
+  <data name="ColPlanets" xml:space="preserve">
+    <value>行星</value>
+  </data>
+  <data name="ColPlanetTypes" xml:space="preserve">
+    <value>行星类型</value>
+  </data>
+  <data name="FinderPlanetsIn" xml:space="preserve">
+    <value>{0} 的行星</value>
+  </data>
+  <data name="FinderMadeIn" xml:space="preserve">
+    <value>无需运入即可在 {0} 生产</value>
+  </data>
+  <data name="ColSupplies" xml:space="preserve">
+    <value>可提供</value>
+  </data>
+  <data name="TipSupplies" xml:space="preserve">
+    <value>全部资源：{0}</value>
+  </data>
+  <data name="ColFirstStep" xml:space="preserve">
+    <value>可独立生产 (P1)</value>
+  </data>
+  <data name="ColHighTech" xml:space="preserve">
+    <value>P4 工厂</value>
+  </data>
+  <data name="TipHighTech" xml:space="preserve">
+    <value>能否建造高科技工厂</value>
+  </data>
+  <data name="ColRadius" xml:space="preserve">
+    <value>半径 (km)</value>
+  </data>
+  <data name="ColYourColonies" xml:space="preserve">
+    <value>您的殖民地</value>
+  </data>
+  <data name="ColFewest" xml:space="preserve">
+    <value>最少行星数</value>
+  </data>
+  <data name="TipLookFor" xml:space="preserve">
+    <value>双击以查找此产品</value>
+  </data>
 </root>

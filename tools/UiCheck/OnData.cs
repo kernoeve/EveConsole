@@ -203,7 +203,25 @@ static class OnData
             Planetary(Use.PiPlant, EveConsole.Services.Pi.PiGroups.Processor, "Test Plant", 1),
             Planetary(Use.PiPad, EveConsole.Services.Pi.PiGroups.Launchpad, "Test Launchpad", 1, 10_000),
             Planetary(Use.PiInput, EveConsole.Services.Pi.PiGroups.TierOne, "Test Biocells", 0.19),
-            Planetary(Use.PiOutput, EveConsole.Services.Pi.PiGroups.TierTwo, "Test Alloy", 0.75));
+            Planetary(Use.PiOutput, EveConsole.Services.Pi.PiGroups.TierTwo, "Test Alloy", 0.75),
+            Planetary(Use.PiAlgae, EveConsole.Services.Pi.PiGroups.RawOrganic, "Test Algae", 0.005),
+            Planetary(Use.PiSlag, EveConsole.Services.Pi.PiGroups.RawSolid, "Test Slag", 0.005),
+            Planetary(Use.PiIngots, EveConsole.Services.Pi.PiGroups.TierOne, "Test Ingots", 0.19),
+            Planetary(Use.PiDevice, EveConsole.Services.Pi.PiGroups.TierFour, "Test Device", 50));
+
+        // For Find planets: algae on the temperate planet of Sys-Alpha, slag on a lava planet of
+        // Sys-Bravo. Algae makes the biocells, slag the ingots, and alloys with ingots the device.
+        db.SdePlanetTypeResources.AddRange(new SdePlanetTypeResource { PlanetTypeId = 11, PlanetType = "temperate", ResourceTypeId = Use.PiAlgae },
+                                           new SdePlanetTypeResource { PlanetTypeId = 2015, PlanetType = "lava", ResourceTypeId = Use.PiSlag });
+        foreach (var (id, name) in new[] { (11, "Planet (Temperate)"), (2015, "Planet (Lava)") })
+            if (!await db.SdeTypes.AnyAsync(t => t.TypeId == id)) db.SdeTypes.Add(Planetary(id, 7, name, 1));
+        db.SdeCelestials.Add(new SdeCelestial { ItemId = FakeWorld.Planet + 2, SolarSystemId = FakeWorld.SysBravo, TypeId = 2015, Kind = 0, Name = "Sys-Bravo I", X = -1e11, Y = 0, Z = 2e11, Radius = 4_200_000 });
+        foreach (var (schematic, from, into) in new[] { (991, new[] { Use.PiAlgae }, Use.PiInput), (992, [Use.PiSlag], Use.PiIngots), (993, [Use.PiOutput, Use.PiIngots], Use.PiDevice) })
+        {
+            db.SdePlanetSchematics.Add(new SdePlanetSchematic { SchematicId = schematic, Name = $"Test {schematic}", CycleTime = 1800 });
+            db.SdePlanetSchematicTypes.Add(new SdePlanetSchematicType { SchematicId = schematic, TypeId = into, Quantity = 20 });
+            foreach (var input in from) db.SdePlanetSchematicTypes.Add(new SdePlanetSchematicType { SchematicId = schematic, TypeId = input, IsInput = true, Quantity = 40 });
+        }
         db.SdePlanetSchematics.Add(new SdePlanetSchematic { SchematicId = Use.PiSchematic, Name = "Test Alloy", CycleTime = 3600 });
         db.SdePlanetSchematicTypes.AddRange(
             new SdePlanetSchematicType { SchematicId = Use.PiSchematic, TypeId = Use.PiInput, IsInput = true, Quantity = 40 },

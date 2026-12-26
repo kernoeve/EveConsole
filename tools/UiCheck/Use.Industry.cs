@@ -524,6 +524,7 @@ static partial class Use
         // CPU and powergrid are not in the made-up world for its structures, so the tab says nothing of them.
         Check.That(!detail.HasCapacity && detail.StorageAhead.Text.Length > 0, $"the colony without the structures' figures: '{detail.CpuText}', storage '{detail.StorageAhead.Text}'");
         await PiVisitsAsync(vm, t.View);
+        await PiFinderAsync(vm, t.View);
 
         vm.ShowCharacters();
         await Ui.Expect(() => vm.Characters.Any(c => c.CharacterId == FakeWorld.AlphaId), "the characters tab does not list Pilot Alpha", 20);
@@ -533,7 +534,55 @@ static partial class Use
         await Ui.Settle(200);
     }
 
-    internal const int PiPlant = 900_220, PiPad = 900_221, PiInput = 900_222, PiOutput = 900_223, PiSchematic = 990;
+    internal const int PiPlant = 900_220, PiPad = 900_221, PiInput = 900_222, PiOutput = 900_223, PiSchematic = 990,
+                       PiAlgae = 900_224, PiSlag = 900_225, PiIngots = 900_226, PiDevice = 900_227;
+
+    // ── Planetary industry: Find planets ─────────────────────────────────────
+    // Two systems a jump apart, algae in one and slag in the other: what each makes, what each lacks
+    // for the device neither can make, and the tab as it was left when the tool is opened again.
+    private static async Task PiFinderAsync(PlanetaryIndustryViewModel vm, Control view)
+    {
+        var f = vm.Finder;
+        vm.SelectedTabIndex = PlanetaryIndustryViewModel.TabFinder;
+        string Say() => $"{f.Status} / {string.Join(" | ", f.Systems.Select(s => $"{s.SystemName} {s.JumpsText} {s.TypesText}: {s.ResultText}"))}";
+        // With nothing searched for before, it starts where the colonies are.
+        if (!await Ui.Expect(() => f.Systems.Count == 2, $"the systems around the colonies: {Say()}", 30)) return;
+        Check.That(f.SystemText.StartsWith("Sys-Alpha", StringComparison.Ordinal) && f.Product?.Value == 0, $"the search starts at '{f.SystemText}', for '{f.Product}'");
+        Check.That(f.Systems[0] is { SystemName: "Sys-Alpha", JumpsText: "0", Rank: 2 } && f.Systems[1] is { SystemName: "Sys-Bravo", JumpsText: "1", Rank: 1 }, $"what each system makes: {Say()}");
+        Check.That(f.System == f.Systems[0] && f.Planets.Count == 1 && f.Planets[0] is { GivesText: "Test Algae", MakesText: "Test Biocells", PlanetType: "Temperate", ColoniesText: "Pilot Alpha" }
+                   && f.Planets[0].HighTechText.Length > 0, $"the planet of Sys-Alpha: {string.Join(" | ", f.Planets.Select(p => $"{p.PlanetName} {p.PlanetType} {p.GivesText} {p.MakesText} {p.HighTechText} {p.ColoniesText}"))}");
+        Check.That(f.MadeHere.Select(p => p.Name).SequenceEqual(["Test Alloy", "Test Biocells"]), $"made in Sys-Alpha: {string.Join(", ", f.MadeHere.Select(p => p.Name))}");
+
+        f.Product = f.Products.First(p => p.Value == PiDevice);
+        await Ui.Settle(200);
+        Check.That(f.Needs.Contains("Test Algae", StringComparison.Ordinal) && f.Needs.Contains("Test Slag", StringComparison.Ordinal), $"what the device takes: '{f.Needs}'");
+        Check.That(f.Systems[0].SystemName == "Sys-Alpha" && f.Systems[0].ResultText.Contains("Test Slag", StringComparison.Ordinal)
+                   && f.Systems[1].ResultText.Contains("Test Algae", StringComparison.Ordinal) && f.Systems[1].ResultText.Contains(PiText.FinderNoHighTech, StringComparison.Ordinal), $"what each lacks for the device: {Say()}");
+        if (TopLevel.GetTopLevel(view) is { } window) Ui.Shot(window, "pi-finder");
+        f.CompleteOnly = true;
+        await Ui.Settle(100);
+        Check.That(f.Systems.Count == 0 && f.Planets.Count == 0 && f.MadeHeading.Length == 0, $"no system makes the device: {Say()}");
+
+        f.Product = f.Products.First(p => p.Value == PiIngots);
+        await Ui.Settle(200);
+        Check.That(f.Systems.Count == 1 && f.Systems[0] is { SystemName: "Sys-Bravo", Fewest: 1 } && f.Planets.Count == 1 && f.Planets[0].RadiusText == $"{4_200:N0}", $"only Sys-Bravo makes ingots: {Say()}");
+        f.CompleteOnly = false;
+        f.LookFor(new PiFinderProductRow(PiOutput, "", "", 1));
+        Check.That(f.Product?.Value == PiOutput && f.Systems is [{ SystemName: "Sys-Alpha", Fewest: 1 }, _], $"looking for the alloy: {Say()}");
+
+        f.Jumps = 0;
+        await Ui.Expect(() => f.Systems.Count == 1, $"no jumps away is the system itself: {Say()}", 20);
+        f.SearchText = "sys-b";
+        await Ui.Expect(() => f.ShowSuggestions && f.Suggestions.Count == 1, $"typing a system: {f.Suggestions.Count} suggestion(s)", 20);
+        await Ui.Wait(f.TakeFirstCommand.Execute().ToTask(), "taking the first suggestion");
+        await Ui.Expect(() => f.Systems is [{ SystemName: "Sys-Bravo" }] && f.SearchText.Length == 0 && !f.ShowSuggestions, $"around Sys-Bravo: {Say()}", 20);
+        f.Region = f.Regions.First(r => r.Value == FakeWorld.Region);
+        await Ui.Expect(() => f.Systems.Count == 2 && !f.AroundSystem && f.Systems.All(s => s.JumpsText.Length == 0), $"the whole region: {Say()}", 20);
+
+        // Kept on this PC: a copy of the tool opens on the same search.
+        Check.Equal($"{PiOutput},{FakeWorld.Region},{FakeWorld.SysBravo},0,0", UiState.Get(UiState.PiFinder), "the search as it is kept");
+        UiState.Set(UiState.PiFinder, null);
+    }
 
     // ── Planetary industry: Visits ───────────────────────────────────────────
     // Pilot Alpha's second colony, a factory planet saved an hour and a half ago with 200 biocells,

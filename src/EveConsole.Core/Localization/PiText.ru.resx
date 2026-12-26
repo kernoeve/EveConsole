@@ -844,4 +844,148 @@
   <data name="CapacityEstimate" xml:space="preserve">
     <value>Это оценка: потребление улучшенных соединений не опубликовано.</value>
   </data>
+  <data name="TabFinder" xml:space="preserve">
+    <value>Поиск планет</value>
+  </data>
+  <data name="FinderIntro" xml:space="preserve">
+    <value>Где есть сырьё для продукта и что система может производить сама. Богатство планеты видно только в игре: просканируйте её там, прежде чем строить.</value>
+  </data>
+  <data name="FinderProduct" xml:space="preserve">
+    <value>Продукт</value>
+  </data>
+  <data name="FinderAnything" xml:space="preserve">
+    <value>Любой</value>
+  </data>
+  <data name="FinderProductTier" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="FinderAroundSystem" xml:space="preserve">
+    <value>Вокруг системы</value>
+  </data>
+  <data name="FinderWhere" xml:space="preserve">
+    <value>Где</value>
+  </data>
+  <data name="FinderSystemHint" xml:space="preserve">
+    <value>Другая система…</value>
+  </data>
+  <data name="FinderJumps" xml:space="preserve">
+    <value>Прыжки</value>
+  </data>
+  <data name="TipFinderJumps" xml:space="preserve">
+    <value>На сколько прыжков через врата искать. 0 — только сама система.</value>
+  </data>
+  <data name="FinderCompleteOnly" xml:space="preserve">
+    <value>Только системы, где можно сделать всё</value>
+  </data>
+  <data name="FinderNeeds" xml:space="preserve">
+    <value>Сырьё: {0}</value>
+  </data>
+  <data name="FinderNoData" xml:space="preserve">
+    <value>Игровые данные ещё не импортированы. Импортируйте их в настройках.</value>
+  </data>
+  <data name="FinderPickSystem" xml:space="preserve">
+    <value>Выберите систему или сектор.</value>
+  </data>
+  <data name="FinderNoPlanets" xml:space="preserve">
+    <value>Там нет планет для колоний.</value>
+  </data>
+  <data name="FinderSystemsOne" xml:space="preserve">
+    <value>{0} система</value>
+  </data>
+  <data name="FinderSystemsOther" xml:space="preserve">
+    <value>{0} системы</value>
+  </data>
+  <data name="FinderSystemsFew" xml:space="preserve">
+    <value>{0} системы</value>
+  </data>
+  <data name="FinderSystemsMany" xml:space="preserve">
+    <value>{0} систем</value>
+  </data>
+  <data name="FinderCompleteOne" xml:space="preserve">
+    <value>{0} система из {1} может сделать всё</value>
+  </data>
+  <data name="FinderCompleteOther" xml:space="preserve">
+    <value>{0} системы из {1} могут сделать всё</value>
+  </data>
+  <data name="FinderCompleteFew" xml:space="preserve">
+    <value>{0} системы из {1} могут сделать всё</value>
+  </data>
+  <data name="FinderCompleteMany" xml:space="preserve">
+    <value>{0} систем из {1} могут сделать всё</value>
+  </data>
+  <data name="FinderProductsOne" xml:space="preserve">
+    <value>{0} продукт</value>
+  </data>
+  <data name="FinderProductsOther" xml:space="preserve">
+    <value>{0} продукта</value>
+  </data>
+  <data name="FinderProductsFew" xml:space="preserve">
+    <value>{0} продукта</value>
+  </data>
+  <data name="FinderProductsMany" xml:space="preserve">
+    <value>{0} продуктов</value>
+  </data>
+  <data name="FinderAllOne" xml:space="preserve">
+    <value>Всё, с {0} планеты</value>
+  </data>
+  <data name="FinderAllOther" xml:space="preserve">
+    <value>Всё, с {0} планет</value>
+  </data>
+  <data name="FinderAllFew" xml:space="preserve">
+    <value>Всё, с {0} планет</value>
+  </data>
+  <data name="FinderAllMany" xml:space="preserve">
+    <value>Всё, с {0} планет</value>
+  </data>
+  <data name="FinderMissing" xml:space="preserve">
+    <value>Нет: {0}</value>
+  </data>
+  <data name="FinderNoHighTech" xml:space="preserve">
+    <value>планета для высокотехнологичного завода</value>
+  </data>
+  <data name="ColCanMake" xml:space="preserve">
+    <value>Может сделать</value>
+  </data>
+  <data name="ColJumps" xml:space="preserve">
+    <value>Прыжки</value>
+  </data>
+  <data name="ColPlanets" xml:space="preserve">
+    <value>Планеты</value>
+  </data>
+  <data name="ColPlanetTypes" xml:space="preserve">
+    <value>Типы планет</value>
+  </data>
+  <data name="FinderPlanetsIn" xml:space="preserve">
+    <value>Планеты в {0}</value>
+  </data>
+  <data name="FinderMadeIn" xml:space="preserve">
+    <value>Можно сделать в {0} без привоза</value>
+  </data>
+  <data name="ColSupplies" xml:space="preserve">
+    <value>Даёт</value>
+  </data>
+  <data name="TipSupplies" xml:space="preserve">
+    <value>Всё, что есть: {0}</value>
+  </data>
+  <data name="ColFirstStep" xml:space="preserve">
+    <value>Делает сама (P1)</value>
+  </data>
+  <data name="ColHighTech" xml:space="preserve">
+    <value>Завод P4</value>
+  </data>
+  <data name="TipHighTech" xml:space="preserve">
+    <value>Можно ли поставить высокотехнологичный завод</value>
+  </data>
+  <data name="ColRadius" xml:space="preserve">
+    <value>Радиус (км)</value>
+  </data>
+  <data name="ColYourColonies" xml:space="preserve">
+    <value>Ваши колонии</value>
+  </data>
+  <data name="ColFewest" xml:space="preserve">
+    <value>Минимум планет</value>
+  </data>
+  <data name="TipLookFor" xml:space="preserve">
+    <value>Дважды щёлкните, чтобы искать этот продукт</value>
+  </data>
 </root>

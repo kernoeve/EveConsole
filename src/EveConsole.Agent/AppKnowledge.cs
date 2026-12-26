@@ -78,6 +78,7 @@ public static class AppKnowledge
         ### Planetary Industry
         PI characters' colonies: extractor end (exact), storage full and inputs out (estimated), profit,
         CPU/power, slots. Visits: when to log in, what to restart, take off and bring at a chosen time.
+        Find planets: which systems can supply or fully make a product (not how rich they are).
 
         ### Production Calc (Production Calculator)
         Plan manufacturing down the full build chain: cost, materials, jobs, from an Indy Park and

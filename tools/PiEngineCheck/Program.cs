@@ -1232,6 +1232,77 @@ Check("skills: Command Center Upgrades 4 allows level 4", new PiSkills(1, 0, 4).
     Check("factory period: the status says output will be destroyed", PiColonyAttention.For(f, PiThresholds.Default).OutputDestroyedFrom == H(t0, 21));
 }
 
+// ── Which planets supply a product ──────────────────────────────────────────────────
+//
+// The game's eight planet types with what each has in the ground, the fifteen first steps, and one
+// chain above them: 1 + 2 into Q, 3 + 6 into R, Q + R into S, and S with a first step into T, which
+// takes a high-tech plant. Raw material n makes first step 1000 + n.
+var ground = new Dictionary<string, IReadOnlyList<int>>(StringComparer.OrdinalIgnoreCase)
+{
+    ["barren"]    = [1, 2, 3, 4, 5],     ["gas"]    = [1, 2, 6, 7, 8],    ["ice"]    = [1, 9, 4, 7, 10],   ["lava"]  = [2, 11, 9, 12, 13],
+    ["oceanic"]   = [1, 3, 14, 4, 10],   ["plasma"] = [2, 9, 5, 12, 13],  ["storm"]  = [1, 2, 6, 7, 13],   ["temperate"] = [1, 15, 3, 14, 4],
+};
+{
+    const int Q = 2001, R = 2002, S = 3001, T = 4001, Orphan = 2003;
+    var made = Enumerable.Range(1, 15).ToDictionary(n => n, n => new PiSchematic(n, $"P1-{n}", 1800, [new(n, 3000)], 1000 + n, 20));
+    void Makes(int id, int seconds, int output, params int[] of) => made[id] = new(id, $"S{output}", seconds, [.. of.Select(i => new PiSchematicInput(i, 10))], output, 3);
+    Makes(101, 3600, Q, 1001, 1002);
+    Makes(102, 3600, R, 1003, 1006);
+    Makes(103, 3600, S, Q, R);
+    Makes(104, 3600, T, S, 1008);
+    var world = new PiStaticData
+    {
+        Schematics  = made,
+        Commodities = Enumerable.Range(1, 15).Select(n => new PiCommodity(n, PiTier.P0, 0.005))
+            .Concat(Enumerable.Range(1001, 15).Select(n => new PiCommodity(n, PiTier.P1, 0.19)))
+            .Concat([new(Q, PiTier.P2, 0.75), new(R, PiTier.P2, 0.75), new(Orphan, PiTier.P2, 0.75), new(S, PiTier.P3, 3), new(T, PiTier.P4, 50)])
+            .ToDictionary(c => c.TypeId),
+        ResourcesByPlanetType = ground,
+    };
+    var finder = new PiPlanetFinder(world);
+    string Say(PiFinderAnswer a) => $"has {string.Join(",", a.Has)}; missing {string.Join(",", a.Missing)}; no high-tech {a.NoHighTech}; {a.FewestPlanets} planet(s)";
+    void Finds(string name, int product, string[] planets, int[] missing, bool noHighTech, int fewest)
+    {
+        var a = finder.For(product, planets);
+        Check($"finder: {name}", a.Missing.SequenceEqual(missing) && a.NoHighTech == noHighTech && a.FewestPlanets == fewest
+                                 && a.Has.Concat(a.Missing).Order().SequenceEqual(finder.RawFor(product)), Say(a));
+    }
+
+    Check("finder: raw materials all the way down", finder.RawFor(T).SequenceEqual([1, 2, 3, 6, 8]) && finder.RawFor(7).SequenceEqual([7]), string.Join(",", finder.RawFor(T)));
+    Check("finder: a product nothing makes is not offered", finder.Products.Count == 15 + 15 + 4 && finder.RawFor(Orphan).Count == 0, $"{finder.Products.Count}");
+    Finds("a raw material where it is", 7, ["gas"], [], false, 1);
+    Finds("a raw material where it is not", 7, ["barren", "lava"], [7], false, 0);
+    Finds("a second step on one planet", Q, ["lava", "barren"], [], false, 1);
+    Finds("the same on two, neither having both", Q, ["lava", "ice"], [], false, 2);
+    Finds("a second planet of the same type adds nothing", R, ["temperate", "Temperate", "barren"], [6], false, 0);
+    Finds("a third step from two planets", S, ["barren", "storm", "oceanic", "ice"], [], false, 2);
+    Finds("a fourth step needs the high-tech plant's planet", T, ["gas", "oceanic"], [], true, 0);
+    Finds("and counts it only when nothing else is there for it", T, ["gas", "temperate", "oceanic"], [], false, 2);
+    Finds("an empty system", T, [], [1, 2, 3, 6, 8], true, 0);
+    Finds("a planet type nobody knows", Q, ["shattered"], [1, 2], false, 0);
+
+    var storm = finder.MadeFrom(["storm", "storm"]);
+    Check("finder: all a storm planet makes", storm.Select(p => p.TypeId).SequenceEqual([1001, 1002, 1006, 1007, 1013, Q]) && storm.All(p => p.FewestPlanets == 1),
+          string.Join(",", storm.Select(p => $"{p.TypeId}x{p.FewestPlanets}")));
+    Check("finder: the first steps of a planet", finder.FirstStepOf("LAVA").SequenceEqual([1002, 1009, 1011, 1012, 1013]), string.Join(",", finder.FirstStepOf("LAVA")));
+    Check("finder: every type together makes everything", finder.MadeFrom(ground.Keys).Count == finder.Products.Count - 15);
+
+    // The fewest, against trying every group of planets one at a time.
+    var types = ground.Keys.ToList();
+    foreach (var product in new[] { Q, R, S, T })
+        for (var set = 1; set < 1 << types.Count; set += 7)
+        {
+            var here = types.Where((_, i) => (set >> i & 1) != 0).ToList();
+            bool Enough(IReadOnlyCollection<string> some) => finder.RawFor(product).All(r => some.Any(t => ground[t].Contains(r)))
+                                                             && (product != T || some.Any(t => t is "barren" or "temperate"));
+            var least = Enumerable.Range(1, (1 << here.Count) - 1).Select(m => here.Where((_, i) => (m >> i & 1) != 0).ToList())
+                .Where(Enough).Select(g => g.Count).DefaultIfEmpty(0).Min();
+            var said = finder.For(product, here).FewestPlanets;
+            if (said != least) { Check($"finder: fewest planets for {product} of {string.Join("+", here)}", false, $"{said}, not {least}"); break; }
+        }
+    checks++;
+}
+
 // ── 10. Through a database ──────────────────────────────────────────────────────────
 //
 // A throwaway SQLite file built from the model: two snapshots of one colony stored the way the

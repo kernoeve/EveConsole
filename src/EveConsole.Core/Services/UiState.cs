@@ -41,6 +41,8 @@ public static class UiState
     public const string ProdCalcQueue        = "prodcalc.queue";
     /// <summary>How many days a planned PI login is to cover.</summary>
     public const string PiVisitDays          = "pi.visit_days";
+    /// <summary>The last search on the Find planets tab: product, region, system, jumps, complete only.</summary>
+    public const string PiFinder             = "pi.finder";
     public const string ProdCalcPlan         = "prodcalc.plan";
     public const string UniverseWormholes    = "universe.wormholes";
     public const string UniverseStorms       = "universe.storms";

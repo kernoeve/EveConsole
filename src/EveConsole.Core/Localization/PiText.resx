@@ -1036,4 +1036,164 @@
     <value>An estimate: how much an upgraded link takes is not published.</value>
     <comment>PI tool, Colony tab, after the two figures.</comment>
   </data>
+  <data name="TabFinder" xml:space="preserve">
+    <value>Find planets</value>
+    <comment>PI tool tab: which planets can supply a product.</comment>
+  </data>
+  <data name="FinderIntro" xml:space="preserve">
+    <value>Which planets have what a product needs, and what a system can make on its own. How rich a planet is can only be seen in the game: scan it there before you build.</value>
+    <comment>PI tool, Find planets tab, at the top.</comment>
+  </data>
+  <data name="FinderProduct" xml:space="preserve">
+    <value>Product</value>
+    <comment>PI tool, Find planets tab, label of a list of products.</comment>
+  </data>
+  <data name="FinderAnything" xml:space="preserve">
+    <value>Anything</value>
+    <comment>PI tool, Find planets tab, first choice of the list of products: no particular one.</comment>
+  </data>
+  <data name="FinderProductTier" xml:space="preserve">
+    <value>{0} · {1}</value>
+    <comment>PI tool, Find planets tab, a choice in the list of products. {0} its tier ("P2"), {1} its name.</comment>
+  </data>
+  <data name="FinderAroundSystem" xml:space="preserve">
+    <value>Around a system</value>
+    <comment>PI tool, Find planets tab, first choice of the list of regions: search around a system instead.</comment>
+  </data>
+  <data name="FinderWhere" xml:space="preserve">
+    <value>Where</value>
+    <comment>PI tool, Find planets tab, label of the list of regions.</comment>
+  </data>
+  <data name="FinderSystemHint" xml:space="preserve">
+    <value>Change system…</value>
+    <comment>PI tool, Find planets tab, hint in a text box.</comment>
+  </data>
+  <data name="FinderJumps" xml:space="preserve">
+    <value>Jumps</value>
+    <comment>PI tool, Find planets tab, label of a number of jumps.</comment>
+  </data>
+  <data name="TipFinderJumps" xml:space="preserve">
+    <value>How many gate jumps away to look. 0 is the system itself.</value>
+    <comment>PI tool, Find planets tab, tooltip.</comment>
+  </data>
+  <data name="FinderCompleteOnly" xml:space="preserve">
+    <value>Only systems that make all of it</value>
+    <comment>PI tool, Find planets tab, check box.</comment>
+  </data>
+  <data name="FinderNeeds" xml:space="preserve">
+    <value>Raw materials: {0}</value>
+    <comment>PI tool, Find planets tab. {0} a list of raw materials.</comment>
+  </data>
+  <data name="FinderNoData" xml:space="preserve">
+    <value>The game data is not imported yet. Import it in Settings.</value>
+    <comment>PI tool, Find planets tab: the game data has not been imported yet.</comment>
+  </data>
+  <data name="FinderPickSystem" xml:space="preserve">
+    <value>Pick a system or a region.</value>
+    <comment>PI tool, Find planets tab: nothing chosen yet.</comment>
+  </data>
+  <data name="FinderNoPlanets" xml:space="preserve">
+    <value>No planets for colonies there.</value>
+    <comment>PI tool, Find planets tab.</comment>
+  </data>
+  <data name="FinderSystemsOne" xml:space="preserve">
+    <value>{0} system</value>
+    <comment>PI tool, Find planets tab, status line.</comment>
+  </data>
+  <data name="FinderSystemsOther" xml:space="preserve">
+    <value>{0} systems</value>
+    <comment>PI tool, Find planets tab, status line.</comment>
+  </data>
+  <data name="FinderCompleteOne" xml:space="preserve">
+    <value>{0} of {1} systems makes all of it</value>
+    <comment>PI tool, Find planets tab, status line. {0} how many systems can make all of the product, {1} how many were looked at.</comment>
+  </data>
+  <data name="FinderCompleteOther" xml:space="preserve">
+    <value>{0} of {1} systems make all of it</value>
+    <comment>PI tool, Find planets tab, status line. {0} how many systems can make all of the product, {1} how many were looked at.</comment>
+  </data>
+  <data name="FinderProductsOne" xml:space="preserve">
+    <value>{0} product</value>
+    <comment>PI tool, Find planets tab, under "Can make", no product chosen: how many products the system makes on its own.</comment>
+  </data>
+  <data name="FinderProductsOther" xml:space="preserve">
+    <value>{0} products</value>
+    <comment>PI tool, Find planets tab, under "Can make", no product chosen: how many products the system makes on its own.</comment>
+  </data>
+  <data name="FinderAllOne" xml:space="preserve">
+    <value>All of it, from {0} planet</value>
+    <comment>PI tool, Find planets tab, under "Can make": the system makes the whole product. {0} the fewest planets it takes.</comment>
+  </data>
+  <data name="FinderAllOther" xml:space="preserve">
+    <value>All of it, from {0} planets</value>
+    <comment>PI tool, Find planets tab, under "Can make": the system makes the whole product. {0} the fewest planets it takes.</comment>
+  </data>
+  <data name="FinderMissing" xml:space="preserve">
+    <value>Missing: {0}</value>
+    <comment>PI tool, Find planets tab, under "Can make". {0} a list of raw materials the system does not have.</comment>
+  </data>
+  <data name="FinderNoHighTech" xml:space="preserve">
+    <value>a planet for the high-tech plant</value>
+    <comment>PI tool, Find planets tab, in the list of what is missing: only barren and temperate planets can hold a high-tech production plant.</comment>
+  </data>
+  <data name="ColCanMake" xml:space="preserve">
+    <value>Can make</value>
+    <comment>PI tool, Find planets tab, column.</comment>
+  </data>
+  <data name="ColJumps" xml:space="preserve">
+    <value>Jumps</value>
+    <comment>PI tool, Find planets tab, column.</comment>
+  </data>
+  <data name="ColPlanets" xml:space="preserve">
+    <value>Planets</value>
+    <comment>PI tool, Find planets tab, column: how many planets.</comment>
+  </data>
+  <data name="ColPlanetTypes" xml:space="preserve">
+    <value>Planet types</value>
+    <comment>PI tool, Find planets tab, column: which types of planet.</comment>
+  </data>
+  <data name="FinderPlanetsIn" xml:space="preserve">
+    <value>Planets in {0}</value>
+    <comment>PI tool, Find planets tab, heading. {0} a system.</comment>
+  </data>
+  <data name="FinderMadeIn" xml:space="preserve">
+    <value>Made in {0} with nothing brought in</value>
+    <comment>PI tool, Find planets tab, heading. {0} a system.</comment>
+  </data>
+  <data name="ColSupplies" xml:space="preserve">
+    <value>Supplies</value>
+    <comment>PI tool, Find planets tab, column: raw materials the planet has, only those the product needs when one is chosen.</comment>
+  </data>
+  <data name="TipSupplies" xml:space="preserve">
+    <value>Everything it has: {0}</value>
+    <comment>PI tool, Find planets tab, tooltip. {0} all raw materials of the planet.</comment>
+  </data>
+  <data name="ColFirstStep" xml:space="preserve">
+    <value>Makes on its own (P1)</value>
+    <comment>PI tool, Find planets tab, column: P1 goods the planet can make from its own raw materials.</comment>
+  </data>
+  <data name="ColHighTech" xml:space="preserve">
+    <value>P4 plant</value>
+    <comment>PI tool, Find planets tab, column: whether the planet can hold a high-tech production plant, which makes P4.</comment>
+  </data>
+  <data name="TipHighTech" xml:space="preserve">
+    <value>Whether a high-tech production plant can stand on it</value>
+    <comment>PI tool, Find planets tab, tooltip.</comment>
+  </data>
+  <data name="ColRadius" xml:space="preserve">
+    <value>Radius (km)</value>
+    <comment>PI tool, Find planets tab, column: the planet's radius in kilometres.</comment>
+  </data>
+  <data name="ColYourColonies" xml:space="preserve">
+    <value>Your colonies</value>
+    <comment>PI tool, Find planets tab, column: which of the player's characters have a colony there.</comment>
+  </data>
+  <data name="ColFewest" xml:space="preserve">
+    <value>Fewest planets</value>
+    <comment>PI tool, Find planets tab, column: the fewest planets that make the product.</comment>
+  </data>
+  <data name="TipLookFor" xml:space="preserve">
+    <value>Double-click to look for this product</value>
+    <comment>PI tool, Find planets tab, tooltip on a list of products.</comment>
+  </data>
 </root>

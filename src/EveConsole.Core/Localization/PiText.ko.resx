@@ -745,4 +745,112 @@
   <data name="CapacityEstimate" xml:space="preserve">
     <value>추정치입니다: 업그레이드한 연결의 소모량은 공개되어 있지 않습니다.</value>
   </data>
+  <data name="TabFinder" xml:space="preserve">
+    <value>행성 찾기</value>
+  </data>
+  <data name="FinderIntro" xml:space="preserve">
+    <value>제품에 필요한 자원이 있는 행성과 한 항성계만으로 만들 수 있는 것을 보여 줍니다. 행성의 자원량은 게임에서만 볼 수 있으니 건설하기 전에 게임에서 스캔하십시오.</value>
+  </data>
+  <data name="FinderProduct" xml:space="preserve">
+    <value>제품</value>
+  </data>
+  <data name="FinderAnything" xml:space="preserve">
+    <value>모두</value>
+  </data>
+  <data name="FinderProductTier" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="FinderAroundSystem" xml:space="preserve">
+    <value>항성계 주변</value>
+  </data>
+  <data name="FinderWhere" xml:space="preserve">
+    <value>위치</value>
+  </data>
+  <data name="FinderSystemHint" xml:space="preserve">
+    <value>항성계 변경…</value>
+  </data>
+  <data name="FinderJumps" xml:space="preserve">
+    <value>점프</value>
+  </data>
+  <data name="TipFinderJumps" xml:space="preserve">
+    <value>몇 점프 거리까지 찾을지 정합니다. 0은 해당 항성계만입니다.</value>
+  </data>
+  <data name="FinderCompleteOnly" xml:space="preserve">
+    <value>전부 만들 수 있는 항성계만</value>
+  </data>
+  <data name="FinderNeeds" xml:space="preserve">
+    <value>원자재: {0}</value>
+  </data>
+  <data name="FinderNoData" xml:space="preserve">
+    <value>게임 데이터를 아직 가져오지 않았습니다. 설정에서 가져오십시오.</value>
+  </data>
+  <data name="FinderPickSystem" xml:space="preserve">
+    <value>항성계나 지역을 선택하십시오.</value>
+  </data>
+  <data name="FinderNoPlanets" xml:space="preserve">
+    <value>콜로니를 세울 행성이 없습니다.</value>
+  </data>
+  <data name="FinderSystemsOther" xml:space="preserve">
+    <value>항성계 {0}곳</value>
+  </data>
+  <data name="FinderCompleteOther" xml:space="preserve">
+    <value>항성계 {1}곳 중 {0}곳에서 전부 제작 가능</value>
+  </data>
+  <data name="FinderProductsOther" xml:space="preserve">
+    <value>제품 {0}종</value>
+  </data>
+  <data name="FinderAllOther" xml:space="preserve">
+    <value>전부 (행성 {0}개)</value>
+  </data>
+  <data name="FinderMissing" xml:space="preserve">
+    <value>부족: {0}</value>
+  </data>
+  <data name="FinderNoHighTech" xml:space="preserve">
+    <value>첨단 생산 시설용 행성</value>
+  </data>
+  <data name="ColCanMake" xml:space="preserve">
+    <value>제작 가능</value>
+  </data>
+  <data name="ColJumps" xml:space="preserve">
+    <value>점프</value>
+  </data>
+  <data name="ColPlanets" xml:space="preserve">
+    <value>행성</value>
+  </data>
+  <data name="ColPlanetTypes" xml:space="preserve">
+    <value>행성 유형</value>
+  </data>
+  <data name="FinderPlanetsIn" xml:space="preserve">
+    <value>{0}의 행성</value>
+  </data>
+  <data name="FinderMadeIn" xml:space="preserve">
+    <value>외부 반입 없이 {0}에서 만들 수 있는 것</value>
+  </data>
+  <data name="ColSupplies" xml:space="preserve">
+    <value>공급</value>
+  </data>
+  <data name="TipSupplies" xml:space="preserve">
+    <value>보유한 모든 자원: {0}</value>
+  </data>
+  <data name="ColFirstStep" xml:space="preserve">
+    <value>단독 제작 (P1)</value>
+  </data>
+  <data name="ColHighTech" xml:space="preserve">
+    <value>P4 시설</value>
+  </data>
+  <data name="TipHighTech" xml:space="preserve">
+    <value>첨단 생산 시설을 지을 수 있는지 여부</value>
+  </data>
+  <data name="ColRadius" xml:space="preserve">
+    <value>반지름(km)</value>
+  </data>
+  <data name="ColYourColonies" xml:space="preserve">
+    <value>내 콜로니</value>
+  </data>
+  <data name="ColFewest" xml:space="preserve">
+    <value>최소 행성 수</value>
+  </data>
+  <data name="TipLookFor" xml:space="preserve">
+    <value>두 번 클릭하면 이 제품을 찾습니다</value>
+  </data>
 </root>

@@ -778,4 +778,124 @@
   <data name="CapacityEstimate" xml:space="preserve">
     <value>Une estimation : la consommation d'une liaison améliorée n'est pas publiée.</value>
   </data>
+  <data name="TabFinder" xml:space="preserve">
+    <value>Trouver des planètes</value>
+  </data>
+  <data name="FinderIntro" xml:space="preserve">
+    <value>Quelles planètes ont ce qu'il faut pour un produit, et ce qu'un système peut fabriquer seul. La richesse d'une planète ne se voit que dans le jeu : scannez-la avant de construire.</value>
+  </data>
+  <data name="FinderProduct" xml:space="preserve">
+    <value>Produit</value>
+  </data>
+  <data name="FinderAnything" xml:space="preserve">
+    <value>N'importe lequel</value>
+  </data>
+  <data name="FinderProductTier" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="FinderAroundSystem" xml:space="preserve">
+    <value>Autour d'un système</value>
+  </data>
+  <data name="FinderWhere" xml:space="preserve">
+    <value>Où</value>
+  </data>
+  <data name="FinderSystemHint" xml:space="preserve">
+    <value>Changer de système…</value>
+  </data>
+  <data name="FinderJumps" xml:space="preserve">
+    <value>Sauts</value>
+  </data>
+  <data name="TipFinderJumps" xml:space="preserve">
+    <value>Jusqu'à combien de sauts chercher. 0 : le système lui-même.</value>
+  </data>
+  <data name="FinderCompleteOnly" xml:space="preserve">
+    <value>Seulement les systèmes qui fabriquent tout</value>
+  </data>
+  <data name="FinderNeeds" xml:space="preserve">
+    <value>Matières premières : {0}</value>
+  </data>
+  <data name="FinderNoData" xml:space="preserve">
+    <value>Les données du jeu ne sont pas encore importées. Importez-les dans les paramètres.</value>
+  </data>
+  <data name="FinderPickSystem" xml:space="preserve">
+    <value>Choisissez un système ou une région.</value>
+  </data>
+  <data name="FinderNoPlanets" xml:space="preserve">
+    <value>Aucune planète pour des colonies à cet endroit.</value>
+  </data>
+  <data name="FinderSystemsOne" xml:space="preserve">
+    <value>{0} système</value>
+  </data>
+  <data name="FinderSystemsOther" xml:space="preserve">
+    <value>{0} systèmes</value>
+  </data>
+  <data name="FinderCompleteOne" xml:space="preserve">
+    <value>{0} système sur {1} fabrique tout</value>
+  </data>
+  <data name="FinderCompleteOther" xml:space="preserve">
+    <value>{0} systèmes sur {1} fabriquent tout</value>
+  </data>
+  <data name="FinderProductsOne" xml:space="preserve">
+    <value>{0} produit</value>
+  </data>
+  <data name="FinderProductsOther" xml:space="preserve">
+    <value>{0} produits</value>
+  </data>
+  <data name="FinderAllOne" xml:space="preserve">
+    <value>Tout, avec {0} planète</value>
+  </data>
+  <data name="FinderAllOther" xml:space="preserve">
+    <value>Tout, avec {0} planètes</value>
+  </data>
+  <data name="FinderMissing" xml:space="preserve">
+    <value>Manque : {0}</value>
+  </data>
+  <data name="FinderNoHighTech" xml:space="preserve">
+    <value>une planète pour l'usine de haute technologie</value>
+  </data>
+  <data name="ColCanMake" xml:space="preserve">
+    <value>Peut fabriquer</value>
+  </data>
+  <data name="ColJumps" xml:space="preserve">
+    <value>Sauts</value>
+  </data>
+  <data name="ColPlanets" xml:space="preserve">
+    <value>Planètes</value>
+  </data>
+  <data name="ColPlanetTypes" xml:space="preserve">
+    <value>Types de planète</value>
+  </data>
+  <data name="FinderPlanetsIn" xml:space="preserve">
+    <value>Planètes dans {0}</value>
+  </data>
+  <data name="FinderMadeIn" xml:space="preserve">
+    <value>Fabricable dans {0} sans rien apporter</value>
+  </data>
+  <data name="ColSupplies" xml:space="preserve">
+    <value>Fournit</value>
+  </data>
+  <data name="TipSupplies" xml:space="preserve">
+    <value>Tout ce qu'elle a : {0}</value>
+  </data>
+  <data name="ColFirstStep" xml:space="preserve">
+    <value>Fabrique seule (P1)</value>
+  </data>
+  <data name="ColHighTech" xml:space="preserve">
+    <value>Usine P4</value>
+  </data>
+  <data name="TipHighTech" xml:space="preserve">
+    <value>Si une usine de haute technologie peut s'y trouver</value>
+  </data>
+  <data name="ColRadius" xml:space="preserve">
+    <value>Rayon (km)</value>
+  </data>
+  <data name="ColYourColonies" xml:space="preserve">
+    <value>Vos colonies</value>
+  </data>
+  <data name="ColFewest" xml:space="preserve">
+    <value>Planètes au minimum</value>
+  </data>
+  <data name="TipLookFor" xml:space="preserve">
+    <value>Double-cliquez pour chercher ce produit</value>
+  </data>
 </root>
