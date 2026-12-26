@@ -16,11 +16,12 @@ public sealed class SystemGraph
 {
     /// <summary>Gates point at the gate on the far side, so joining a gate to its destination
     /// gate yields the system pair. There is no separate adjacency table.</summary>
-    private const string LinkSql = """
-        SELECT a."SolarSystemId", b."SolarSystemId"
-        FROM "SdeStargates" a
-        JOIN "SdeStargates" b ON b."StargateId" = a."DestinationStargateId"
-        """;
+    private static IQueryable<Link> Links(AppDbContext db) =>
+        from a in db.SdeStargates
+        join b in db.SdeStargates on a.DestinationStargateId equals b.StargateId
+        select new Link(a.SolarSystemId, b.SolarSystemId);
+
+    private sealed record Link(int From, int To);
 
     private readonly IDbContextFactory<AppDbContext> _dbFactory;
     private readonly SemaphoreSlim                   _gate = new(1, 1);
@@ -41,20 +42,10 @@ public sealed class SystemGraph
             if (_adjacency is { } raced) return raced;
 
             await using var db = await _dbFactory.CreateDbContextAsync(ct);
-            var connString = db.Database.GetConnectionString()!;
-
             var built = new Dictionary<int, List<int>>();
 
-            await using var conn = AppDb.Connect();
-            await conn.OpenAsync(ct);
-            await using var cmd = conn.Command(LinkSql);
-
-            await using var r = await cmd.ExecuteReaderAsync(ct);
-            while (await r.ReadAsync(ct))
+            foreach (var (from, to) in await Links(db).ToListAsync(ct))
             {
-                var from = r.GetInt32(0);
-                var to   = r.GetInt32(1);
-
                 if (!built.TryGetValue(from, out var list)) built[from] = list = [];
                 list.Add(to);
             }

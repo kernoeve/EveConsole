@@ -46,6 +46,7 @@ static partial class Use
         ["worklist"]         = WorklistAsync,
         ["corp_activity"]    = CorpActivityAsync,
         ["planetary_industry"] = PlanetaryIndustryAsync,
+        ["market_orders"]    = MarketOrdersAsync,
         ["standing_buy_orders"] = StandingBuyOrdersAsync,
         ["items"]            = ItemsAsync,
         ["overview"]         = OverviewAsync,

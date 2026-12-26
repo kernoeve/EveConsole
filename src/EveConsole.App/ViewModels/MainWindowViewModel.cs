@@ -1406,6 +1406,7 @@ public partial class MainWindowViewModel : ReactiveObject
         if (vm is AgentUsageViewModel agentUsage) agentUsage.Reload();
         if (vm is PlanetaryIndustryViewModel pi) _ = pi.RefreshAsync();
         if (vm is ContractsViewModel contracts)  contracts.Owned.Polls.Opened();
+        if (vm is MarketOrdersViewModel orders)  orders.Polls.Opened();
         if (vm is KillmailBrowserViewModel kills) kills.Polls.Opened();
     }
 
@@ -1447,6 +1448,7 @@ public partial class MainWindowViewModel : ReactiveObject
             "sale_list_build"  => (ShellText.TabSaleListingBuild,  SaleListingBuildVm,  true),
             "sale_list_market" => (ShellText.TabSaleListingMarket, SaleListingMarketVm, true),
             "order_tracker"  => (ShellText.NavOrderTracker,   OrderTrackerVm,    true),
+            "market_orders"  => (ShellText.NavMarketOrders, MarketOrdersVm, true),
             "standing_buy_orders" => (ShellText.NavStandingBuyOrders, StandingBuyOrdersVm, true),
             "worklist"       => (ShellText.NavWorklist,       WorklistVm,        true),
             "lp_market_values" => (ShellText.NavLpMarketValues, LpMarketValuesVm, true),
@@ -1728,6 +1730,8 @@ public partial class MainWindowViewModel : ReactiveObject
                 OnUi.Post(() => { foreach (var pi in AllOf<PlanetaryIndustryViewModel>()) pi.EsiPolled(); });
             if (key is "char.contracts" or "corp.contracts")
                 OnUi.Post(() => { foreach (var contracts in AllOf<ContractsViewModel>()) contracts.Owned.Polls.Polled(IsOpen(contracts)); });
+            if (key is "char.orders.active" or "corp.orders.active" or "char.orders.history" or "corp.orders.history")
+                OnUi.Post(() => { foreach (var orders in AllOf<MarketOrdersViewModel>()) orders.Polls.Polled(IsOpen(orders)); });
         };
         killMailService.Stored += () =>
             OnUi.Post(() => { foreach (var kills in AllOf<KillmailBrowserViewModel>()) kills.Polls.Polled(IsOpen(kills)); });
@@ -1825,6 +1829,7 @@ public partial class MainWindowViewModel : ReactiveObject
         CopyOf("sale_list_build", () => SaleListingBuildVm, () => Make<SaleListingViewModel>(SaleCostBasis.BuildCost));
         CopyOf("sale_list_market", () => SaleListingMarketVm, () => Make<SaleListingViewModel>(SaleCostBasis.MarketValue));
         CopyOf("order_tracker", () => OrderTrackerVm);
+        CopyOf("market_orders", () => MarketOrdersVm);
         CopyOf("standing_buy_orders", () => StandingBuyOrdersVm);
         CopyOf("worklist", () => WorklistVm, () => NewWorklist());
         CopyOf("lp_market_values", () => LpMarketValuesVm);
@@ -1941,6 +1946,7 @@ public partial class MainWindowViewModel : ReactiveObject
                 new NavItem("market_levels", ShellText.NavMarketLevels),
                 new NavItem("contracts",     ShellText.NavContracts),
                 new NavItem("trade",         ShellText.NavTradeOpportunities),
+                new NavItem("market_orders", ShellText.NavMarketOrders),
                 new NavItem("standing_buy_orders", ShellText.NavStandingBuyOrders),
                 new NavItem("order_tracker", ShellText.NavOrderTracker),
                 new NavItem("sales_tracker", ShellText.NavSalesTracker),

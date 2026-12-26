@@ -42,8 +42,7 @@ public static class AppKnowledge
         Deep per-character viewer; pick a character from the dropdown. Tabs: Skills (groups and
         levels, and the training queue with each skill's remaining time and the queue's total;
         skill names open the Item Browser), Attributes (with neural remap info), Clones (jump
-        clones and implants), Medals, Titles and Standings. Useful when a character is not
-        logged into the game client.
+        clones and implants), Medals, Titles and Standings.
 
         ### Assets (Asset Browser)
         The asset list, with a Scope dropdown above the filters: "Characters and personal corps"
@@ -82,7 +81,7 @@ public static class AppKnowledge
         ### Production Calc (Production Calculator)
         Plan a manufacturing job for a blueprint or product. Build cost, materials (optionally
         down the full build chain) and job details, from your Indy Parks and current prices.
-        Double-click a material or product row to open it in the Item Browser; right-click the
+        Double-click a row for the Item Browser; right-click the
         results for "Copy to Clipboard", "Export as CSV" or "Tab-delimited".
 
         ### Price Overrides
@@ -98,15 +97,14 @@ public static class AppKnowledge
         config (the Market Sources configs) and a mode: "Build & Sell Order" (against the lowest
         sell) or "Build & Sell to Buy Order" (against the highest buy). Columns: Profit/Unit,
         Margin, Build Time / Slot Days (one unit), Profit per Slot Day, and 30-day units and ISK
-        sold. Sorted by ISK Sold 30d until another column is clicked; market, mode, filters and
-        sort are remembered on this machine across restarts. Build cost and time both use the
+        sold. Sorted by ISK Sold 30d by default; market, mode, filters and
+        sort are remembered. Build cost and time both use the
         default Indy Park; time assumes a TE20 blueprint and maxed skills with that park's
         structure role and rig time bonuses per category, so Slot Days match the actual setup.
         Items with no sell orders still show, priced from the 30-day history average with a "*" on
         Sell Price. Optional "Min 30d ISK Vol" / "Min 30d Unit Vol" filters; exclude market groups
-        with "+ Add Group" beside the Exclude Groups chips (✕ removes one; none by default).
-        Double-click a row to open the item in the Item Browser. It makes no ESI calls; history is
-        kept current by the background Price History Sweep.
+        with "+ Add Group" (none by default).
+        Double-click opens the Item Browser. The Price History Sweep keeps history current.
 
         ### Price sources & the Method dropdown (Settings > Market)
         Market and valuation tools price against a named "price source" (Settings > Market): a
@@ -157,7 +155,7 @@ public static class AppKnowledge
 
         ### Inventory Levels
         Monitor your own holdings of a definable item list — available assets plus in-build, buy
-        orders and so on — against target levels, like jEveAssets stockpiles. Collections hold
+        orders and so on — against target levels. Collections hold
         Groups (each with a quantity multiplier ×N) and Groups hold Items (each with a target,
         listed alphabetically); columns for target, available, difference, assets, industry jobs,
         market price and build cost.
@@ -186,7 +184,6 @@ public static class AppKnowledge
         characters' and corporations' contracts, filtered by Scope, Status, Assignee and
         Acceptor. Public searches the public contracts swept from every non-wormhole region, by
         Show (active, historical or all), type, region, category and item name, 200 per page.
-        Both read stored data, not live ESI.
 
         ### Trade Opportunities
         Profitable hauling between two markets: pick a From and a To station (type to filter).
@@ -195,14 +192,19 @@ public static class AppKnowledge
         Limit by cargo (m³) and an optional ISK cap; optional "Min 30d ISK Vol" / "Min 30d Unit
         Vol" check the destination region's 30-day history (kept current by the Price History
         Sweep; no ESI calls here). Exclude market groups, and everything under them, with "+ Add
-        Group" beside the Exclude Groups chips (✕ removes one); Blueprints & Reactions, Ship
+        Group" (✕ removes one); Blueprints & Reactions, Ship
         SKINs, Special Edition Assets, Apparel, Skills and Trade Goods are excluded by default.
-        The result is a shopping list within those limits, highest Total Profit first until
-        re-sorted; double-click a row to open the item in the Item Browser.
+        Highest Total Profit first until re-sorted; double-click opens the Item Browser.
+
+        ### Market Orders
+        Every open market order of your characters and corporations against everyone else's there:
+        Undercut, Outbid, Expiring, Low, Best price, or Not known (station not in Settings >
+        Market). Price to set beats the best other order; click to copy. Right-click opens the
+        item in the game's market. Past lists the ended ones.
 
         ### Standing Buy Orders
         Buy orders you mean to keep standing at a station or structure, declared with Add and
-        matched against your characters' and corporations' live buy orders. Status: Missing (no
+        matched to your live buy orders. Status: Missing (no
         live order there), Outbid or Active; the Note flags one low on volume or near expiry.
         Station best bid is known only where that station is a price source (Settings > Market).
         Missing, outbid, low and expiring orders can raise Worklist tasks.
@@ -218,7 +220,7 @@ public static class AppKnowledge
         from stock and builds (On hand, in build, Short). It completes when every unit is
         accepted; a declined contract for the whole order cancels it. Also Purchase Price, Status
         (Pending, Completed, Canceled), Build Cost and Profit; Priority orders come first in the
-        Worklist. Sales already made are in the Sales Tracker.
+        Worklist.
 
         ### Sales Tracker
         Sales already made: market sell transactions and finished item-exchange contracts, each
@@ -525,6 +527,7 @@ public static class AppKnowledge
         ("market_levels",       "Market Levels",          "Market Levels"),
         ("contracts",           "Contracts",              "Contracts"),
         ("trade",               "Trade Opportunities",    "Trade Opportunities"),
+        ("market_orders",       "Market Orders",          "Market Orders"),
         ("standing_buy_orders", "Standing Buy Orders",    "Standing Buy Orders"),
         ("order_tracker",       "Order Tracker",          "Order Tracker"),
         ("sales_tracker",       "Sales Tracker",          "Sales Tracker"),

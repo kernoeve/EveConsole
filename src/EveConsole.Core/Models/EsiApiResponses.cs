@@ -92,7 +92,8 @@ public record EsiMarketOrder(
     [property: JsonPropertyName("escrow")]        double? Escrow,
     [property: JsonPropertyName("is_corporation")]bool?   IsCorporation,
     [property: JsonPropertyName("region_id")]     int?    RegionId,
-    [property: JsonPropertyName("state")]         string? State
+    [property: JsonPropertyName("state")]         string? State,
+    [property: JsonPropertyName("issued_by")]     long?   IssuedBy = null
 );
 
 // ── Contracts ─────────────────────────────────────────────────────────────────

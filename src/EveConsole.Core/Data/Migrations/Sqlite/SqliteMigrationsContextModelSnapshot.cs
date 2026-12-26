@@ -5229,6 +5229,9 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.Property<DateTimeOffset>("Issued")
                         .HasColumnType("TEXT");
 
+                    b.Property<long?>("IssuedByCharacterId")
+                        .HasColumnType("INTEGER");
+
                     b.Property<long>("LocationId")
                         .HasColumnType("INTEGER");
 

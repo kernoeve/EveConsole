@@ -119,6 +119,10 @@
   <data name="NavStandingBuyOrders" xml:space="preserve">
     <value>Standing Buy Orders</value>
   </data>
+  <data name="NavMarketOrders" xml:space="preserve">
+    <value>Market Orders</value>
+    <comment>Menu entry and tab title of the Market Orders tool: the user's own orders.</comment>
+  </data>
   <data name="NavOrderTracker" xml:space="preserve">
     <value>Order Tracker</value>
     <comment>Orders customers placed with the user.</comment>

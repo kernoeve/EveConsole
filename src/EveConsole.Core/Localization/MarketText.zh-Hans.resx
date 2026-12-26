@@ -1075,6 +1075,162 @@
   <data name="StatusAllHealthy" xml:space="preserve">
     <value>全部正常</value>
   </data>
+  <data name="MarketOrdersNote" xml:space="preserve">
+    <value>你的角色和军团的所有有效市场订单，每个只列一次，并与同一空间站中其他人的订单比较。在别处发布的买单，如果其范围覆盖该 NPC 空间站，也会计入。</value>
+  </data>
+  <data name="TabOpenOrders" xml:space="preserve">
+    <value>有效</value>
+  </data>
+  <data name="TabPastOrders" xml:space="preserve">
+    <value>历史</value>
+  </data>
+  <data name="OrdersNeedAttention" xml:space="preserve">
+    <value>需要处理：{0:N0} / {1:N0}</value>
+  </data>
+  <data name="OrdersIskSelling" xml:space="preserve">
+    <value>卖单中：{0}</value>
+  </data>
+  <data name="OrdersIskEscrow" xml:space="preserve">
+    <value>契约金：{0}</value>
+  </data>
+  <data name="OrdersDataAge" xml:space="preserve">
+    <value>订单截至 {0:HH:mm}，市场截至 {1:HH:mm}</value>
+  </data>
+  <data name="OrdersDataAgeNoMarket" xml:space="preserve">
+    <value>订单截至 {0:HH:mm}，这些空间站没有市场来源</value>
+  </data>
+  <data name="TipOrdersDataAge" xml:space="preserve">
+    <value>两者的获取时间不同。刚修改过的价格，在重新读取你的订单之前可能仍显示为落后。</value>
+  </data>
+  <data name="OrdersNone" xml:space="preserve">
+    <value>没有有效的市场订单。</value>
+  </data>
+  <data name="OrdersShown" xml:space="preserve">
+    <value>显示 {0:N0} / {1:N0}</value>
+  </data>
+  <data name="OrdersFilterBothSides" xml:space="preserve">
+    <value>买单和卖单</value>
+  </data>
+  <data name="OrderSideBuy" xml:space="preserve">
+    <value>买单</value>
+  </data>
+  <data name="OrderSideSell" xml:space="preserve">
+    <value>卖单</value>
+  </data>
+  <data name="OrdersFilterAllOwners" xml:space="preserve">
+    <value>所有角色和军团</value>
+  </data>
+  <data name="OrdersFilterAllStations" xml:space="preserve">
+    <value>所有空间站</value>
+  </data>
+  <data name="OrdersFilterNeedAttention" xml:space="preserve">
+    <value>需要处理</value>
+  </data>
+  <data name="OrderStateUndercut" xml:space="preserve">
+    <value>被压价</value>
+  </data>
+  <data name="OrderStateExpiring" xml:space="preserve">
+    <value>即将到期</value>
+  </data>
+  <data name="OrderStateLow" xml:space="preserve">
+    <value>余量偏低</value>
+  </data>
+  <data name="OrderStateBest" xml:space="preserve">
+    <value>最优价格</value>
+  </data>
+  <data name="OrderStateUnknown" xml:space="preserve">
+    <value>未知</value>
+  </data>
+  <data name="ColOrderSide" xml:space="preserve">
+    <value>方向</value>
+  </data>
+  <data name="ColBestOther" xml:space="preserve">
+    <value>他人最优价</value>
+  </data>
+  <data name="ColOrderBehind" xml:space="preserve">
+    <value>落后</value>
+  </data>
+  <data name="ColPriceToSet" xml:space="preserve">
+    <value>建议定价</value>
+  </data>
+  <data name="ColIskLeft" xml:space="preserve">
+    <value>剩余 ISK</value>
+  </data>
+  <data name="ColPlacedBy" xml:space="preserve">
+    <value>发布者</value>
+  </data>
+  <data name="ColOrderResult" xml:space="preserve">
+    <value>结果</value>
+  </data>
+  <data name="ColTraded" xml:space="preserve">
+    <value>成交量</value>
+  </data>
+  <data name="ColOrderPlaced" xml:space="preserve">
+    <value>发布时间</value>
+  </data>
+  <data name="ColOrderEnded" xml:space="preserve">
+    <value>结束时间</value>
+  </data>
+  <data name="ColOrderTook" xml:space="preserve">
+    <value>持续时间</value>
+  </data>
+  <data name="OrderResultFilled" xml:space="preserve">
+    <value>已成交</value>
+  </data>
+  <data name="OrderResultExpired" xml:space="preserve">
+    <value>已过期</value>
+  </data>
+  <data name="OrderResultCancelled" xml:space="preserve">
+    <value>已取消</value>
+  </data>
+  <data name="OrdersFilterAllResults" xml:space="preserve">
+    <value>所有结果</value>
+  </data>
+  <data name="TipOrderPlaced" xml:space="preserve">
+    <value>游戏给出的是最后一次改价的时间。如果本应用更早见过该订单，则使用那个时间。</value>
+  </data>
+  <data name="TipOrderEnded" xml:space="preserve">
+    <value>对于已成交或已取消的订单，为本应用最后一次看到它有效的时间。从未看到过则为空。</value>
+  </data>
+  <data name="TipOrdersNotTracked" xml:space="preserve">
+    <value>此空间站不是你的市场来源，因此无法得知那里的其他订单。请在“设置 → 市场”中添加。</value>
+  </data>
+  <data name="TipOrdersNoOther" xml:space="preserve">
+    <value>这里没有其他人对该物品的订单。</value>
+  </data>
+  <data name="TipOrderFromElsewhere" xml:space="preserve">
+    <value>发布于 {0}，其范围覆盖此空间站（范围：{1}）。</value>
+  </data>
+  <data name="OrderRangeRegion" xml:space="preserve">
+    <value>星域</value>
+  </data>
+  <data name="OrderRangeSystem" xml:space="preserve">
+    <value>恒星系</value>
+  </data>
+  <data name="OrderRangeJumpsOther" xml:space="preserve">
+    <value>{0} 跳</value>
+  </data>
+  <data name="TipPriceToSet" xml:space="preserve">
+    <value>游戏可接受且能胜过他人最优订单的最接近价格。点击即可复制。</value>
+  </data>
+  <data name="MenuCopyPriceToSet" xml:space="preserve">
+    <value>复制建议定价（{0}）</value>
+  </data>
+  <data name="MenuOpenInGameMarket" xml:space="preserve">
+    <value>在游戏市场中打开</value>
+  </data>
+  <data name="MenuActionFor" xml:space="preserve">
+    <value>{0}（{1}）</value>
+  </data>
+  <data name="MenuPilotNotLoggedIn" xml:space="preserve">
+    <value>{0}（{1} 未登录）</value>
+  </data>
+  <data name="ToastOpenedInGame" xml:space="preserve">
+    <value>已在 {1} 的市场窗口中打开 {0}</value>
+  </data>
+  <data name="ToastNotOpenedInGame" xml:space="preserve">
+    <value>{0}：{1}</value>
+  </data>
   <data name="StatusStandingOrderExists" xml:space="preserve">
     <value>{1} 已存在 {0} 的长期收购订单。</value>
   </data>

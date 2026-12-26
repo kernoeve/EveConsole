@@ -364,7 +364,9 @@ sealed class World : IAsyncDisposable
         services.AddSingleton<ApiActivityLog>();
         services.AddSingleton<InvLevelService>();
         services.AddSingleton<ProductionCalculatorService>();
+        services.AddSingleton<SystemGraph>();
         services.AddSingleton<MarketCompetitionService>();
+        services.AddSingleton<MarketOrdersService>();
         services.AddSingleton<StandingBuyOrderService>();
         services.AddSingleton<BuildCostService>();
         services.AddSingleton<OrderFulfilmentService>();

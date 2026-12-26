@@ -79,6 +79,15 @@ internal static class DestinationChecks
             await autopilot.SetAsync([.. (await Online()).Where(c => c.Id is Ann or Dee)], S3, false);
             Check("destination: a chosen few", asked.Select(a => a.Who).SequenceEqual([Ann, Dee]));
 
+            // The item shown in the market window of one character's game, which has its own permission.
+            await w.WithAsync(db => db.Characters.Single(c => c.Id == Dee).GrantedScopes = $"{Autopilot.Scope} {Autopilot.WindowScope}");
+            asked.Clear();
+            Check("market window: opened for the one asked", await autopilot.OpenMarketAsync(Dee, 34) is null && asked is [(Dee, "type_id=34")], string.Join(" ", asked));
+            Check("market window: not asked without its own permission", await autopilot.OpenMarketAsync(Ann, 34) is { NeedsSignIn: true } && asked.Count == 1);
+            refuse[Dee] = new(520, "", null, null, """{"error":"Character is not logged in"}""");
+            Check("market window: why the game refused", await autopilot.OpenMarketAsync(Dee, 34) == new AutopilotProblem(false, "520 Character is not logged in"));
+            refuse.Clear();
+
             // The route the alarms watch.
             await autopilot.SendAsync(Ann, [S3], false, [S1, S2, S3]);
             Check("destination: a planned route is kept", await Route(Ann) is { ClearedAt: null, DestinationSystemId: S3 });

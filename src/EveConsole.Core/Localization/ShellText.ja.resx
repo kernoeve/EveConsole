@@ -100,6 +100,9 @@
   <data name="NavStandingBuyOrders" xml:space="preserve">
     <value>常設の買い注文</value>
   </data>
+  <data name="NavMarketOrders" xml:space="preserve">
+    <value>マーケット注文</value>
+  </data>
   <data name="NavOrderTracker" xml:space="preserve">
     <value>注文管理</value>
   </data>

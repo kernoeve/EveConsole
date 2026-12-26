@@ -5334,6 +5334,9 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.Property<DateTimeOffset>("Issued")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<long?>("IssuedByCharacterId")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("LocationId")
                         .HasColumnType("bigint");
 

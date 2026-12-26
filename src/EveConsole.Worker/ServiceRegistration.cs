@@ -291,6 +291,7 @@ public static class ServiceRegistration
         services.AddSingleton<CorpTop10ExcludeService>();
         services.AddSingleton<CorpReportTitles>();
         services.AddSingleton<MarketCompetitionService>();
+        services.AddSingleton<MarketOrdersService>();
         services.AddSingleton<StandingBuyOrderService>();
 
         // Worklist. Generators register as IWorklistGenerator so WorklistService picks up new

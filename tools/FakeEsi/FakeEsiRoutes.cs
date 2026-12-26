@@ -461,6 +461,10 @@ public static class FakeEsi
                 ? new FakeResponse { Status = 204, CacheSeconds = 0 }
                 : FakeResponse.Error(400, "destination_id, add_to_beginning and clear_other_waypoints are required"));
 
+        // Showing an item in the market window of the game.
+        web.EsiPost("ui/openwindow/marketdetails", FakeAuth.AnyToken, "esi-ui.open_window.v1", c =>
+            c.Query.ContainsKey("type_id") ? new FakeResponse { Status = 204, CacheSeconds = 0 } : FakeResponse.Error(400, "type_id is required"));
+
         web.Esi("alliances/{}/contacts", FakeAuth.Alliance, "esi-alliances.read_contacts.v1", _ => Json(new[]
         {
             new Contact(FakeWorld.OtherCorp, "corporation", -5),

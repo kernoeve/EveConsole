@@ -100,6 +100,9 @@
   <data name="NavStandingBuyOrders" xml:space="preserve">
     <value>상시 구매 주문</value>
   </data>
+  <data name="NavMarketOrders" xml:space="preserve">
+    <value>거래소 주문</value>
+  </data>
   <data name="NavOrderTracker" xml:space="preserve">
     <value>주문 추적</value>
   </data>

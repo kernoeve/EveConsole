@@ -13,8 +13,8 @@ public sealed record AutopilotProblem(bool NeedsSignIn, string Detail);
 public sealed record AutopilotOutcome(CharacterPlace Character, AutopilotProblem? Problem);
 
 /// <summary>
-/// Sets the in-game autopilot: the one place that knows who is logged in and how the game is told. The map's menu, the Route Planner
-/// and the assistant all go through here.
+/// Tells a character's game client something: a destination, or an item to show in its market window. The one place that knows who is
+/// logged in and how the game is told. The map's menu, the Route Planner, Market Orders and the assistant all go through here.
 ///
 /// <para>Only the waypoints are sent. The game picks the gates between them by its own route settings, and knows nothing of the avoid
 /// list, bridges or wormholes here.</para>
@@ -24,8 +24,10 @@ public sealed class Autopilot(
     IDbContextFactory<AppDbContext> dbFactory, CharacterWhereabouts whereabouts, AppErrorLogger errors,
     Func<string, long, CancellationToken, Task<EsiClient.RawResult>>? post)
 {
-    private const string Endpoint = "https://esi.evetech.net/ui/autopilot/waypoint/";
-    public const string Scope = "esi-ui.write_waypoint.v1";
+    private const string Endpoint       = "https://esi.evetech.net/ui/autopilot/waypoint/";
+    private const string MarketEndpoint = "https://esi.evetech.net/ui/openwindow/marketdetails/";
+    public const string Scope       = "esi-ui.write_waypoint.v1";
+    public const string WindowScope = "esi-ui.open_window.v1";
 
     public Autopilot(IDbContextFactory<AppDbContext> dbFactory, CharacterWhereabouts whereabouts, AppErrorLogger errors, EsiClient esi)
         : this(dbFactory, whereabouts, errors, (url, id, ct) => esi.RequestRawAsync(HttpMethod.Post, url, null, id, ct)) { }
@@ -56,7 +58,7 @@ public sealed class Autopilot(
                                                    CancellationToken ct = default)
     {
         if (post is null) return new(false, "ESI is not available.");
-        if (await LacksPermissionAsync(characterId, ct).ConfigureAwait(false)) return new(true, "");
+        if (await LacksPermissionAsync(characterId, Scope, ct).ConfigureAwait(false)) return new(true, "");
 
         AutopilotProblem? problem = null;
         var sent = 0;
@@ -77,12 +79,21 @@ public sealed class Autopilot(
         return problem;
     }
 
-    private async Task<bool> LacksPermissionAsync(long characterId, CancellationToken ct)
+    /// <summary>Shows an item in the market window of a character's game, who must be logged in for it to appear. Null when it went through.</summary>
+    public async Task<AutopilotProblem?> OpenMarketAsync(long characterId, int typeId, CancellationToken ct = default)
+    {
+        if (post is null) return new(false, "ESI is not available.");
+        if (await LacksPermissionAsync(characterId, WindowScope, ct).ConfigureAwait(false)) return new(true, "");
+        var r = await post($"{MarketEndpoint}?type_id={typeId}", characterId, ct).ConfigureAwait(false);
+        return r.IsSuccess ? null : Read(r);
+    }
+
+    private async Task<bool> LacksPermissionAsync(long characterId, string scope, CancellationToken ct)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         var character = await db.Characters.AsNoTracking().FirstOrDefaultAsync(c => c.Id == characterId, ct).ConfigureAwait(false);
         // One added before the permissions were kept has none listed: ESI's answer then says.
-        return character is not null && (character.TokenError.Length > 0 || (character.GrantedScopes.Length > 0 && !character.HasScope(Scope)));
+        return character is not null && (character.TokenError.Length > 0 || (character.GrantedScopes.Length > 0 && !character.HasScope(scope)));
     }
 
     /// <summary>ESI answers {"error":"…"}: what is in it is shown, not the braces.</summary>

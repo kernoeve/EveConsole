@@ -1081,6 +1081,165 @@
   <data name="StatusAllHealthy" xml:space="preserve">
     <value>alle in Ordnung</value>
   </data>
+  <data name="MarketOrdersNote" xml:space="preserve">
+    <value>Alle offenen Marktaufträge Ihrer Charaktere und Corporations, jeder einmal, verglichen mit den Aufträgen aller anderen an derselben Station. Ein anderswo erteilter Kaufauftrag zählt ebenfalls, wenn seine Reichweite diese NPC-Station abdeckt.</value>
+  </data>
+  <data name="TabOpenOrders" xml:space="preserve">
+    <value>Offen</value>
+  </data>
+  <data name="TabPastOrders" xml:space="preserve">
+    <value>Vergangene</value>
+  </data>
+  <data name="OrdersNeedAttention" xml:space="preserve">
+    <value>Handlungsbedarf: {0:N0} von {1:N0}</value>
+  </data>
+  <data name="OrdersIskSelling" xml:space="preserve">
+    <value>In Verkaufsaufträgen: {0}</value>
+  </data>
+  <data name="OrdersIskEscrow" xml:space="preserve">
+    <value>Hinterlegt: {0}</value>
+  </data>
+  <data name="OrdersDataAge" xml:space="preserve">
+    <value>Aufträge von {0:HH:mm}, Markt von {1:HH:mm}</value>
+  </data>
+  <data name="OrdersDataAgeNoMarket" xml:space="preserve">
+    <value>Aufträge von {0:HH:mm}, keine Marktquelle für diese Stationen</value>
+  </data>
+  <data name="TipOrdersDataAge" xml:space="preserve">
+    <value>Beides wird zu verschiedenen Zeiten abgerufen. Ein gerade geänderter Preis kann noch als unterboten oder überboten erscheinen, bis Ihre Aufträge erneut gelesen werden.</value>
+  </data>
+  <data name="OrdersNone" xml:space="preserve">
+    <value>Keine offenen Marktaufträge.</value>
+  </data>
+  <data name="OrdersShown" xml:space="preserve">
+    <value>{0:N0} von {1:N0} angezeigt</value>
+  </data>
+  <data name="OrdersFilterBothSides" xml:space="preserve">
+    <value>Kauf und Verkauf</value>
+  </data>
+  <data name="OrderSideBuy" xml:space="preserve">
+    <value>Kauf</value>
+  </data>
+  <data name="OrderSideSell" xml:space="preserve">
+    <value>Verkauf</value>
+  </data>
+  <data name="OrdersFilterAllOwners" xml:space="preserve">
+    <value>Alle Charaktere und Corporations</value>
+  </data>
+  <data name="OrdersFilterAllStations" xml:space="preserve">
+    <value>Alle Stationen</value>
+  </data>
+  <data name="OrdersFilterNeedAttention" xml:space="preserve">
+    <value>Handlungsbedarf</value>
+  </data>
+  <data name="OrderStateUndercut" xml:space="preserve">
+    <value>Unterboten</value>
+  </data>
+  <data name="OrderStateExpiring" xml:space="preserve">
+    <value>Läuft ab</value>
+  </data>
+  <data name="OrderStateLow" xml:space="preserve">
+    <value>Geringe Restmenge</value>
+  </data>
+  <data name="OrderStateBest" xml:space="preserve">
+    <value>Bester Preis</value>
+  </data>
+  <data name="OrderStateUnknown" xml:space="preserve">
+    <value>Unbekannt</value>
+  </data>
+  <data name="ColOrderSide" xml:space="preserve">
+    <value>Art</value>
+  </data>
+  <data name="ColBestOther" xml:space="preserve">
+    <value>Bester anderer</value>
+  </data>
+  <data name="ColOrderBehind" xml:space="preserve">
+    <value>Rückstand</value>
+  </data>
+  <data name="ColPriceToSet" xml:space="preserve">
+    <value>Neuer Preis</value>
+  </data>
+  <data name="ColIskLeft" xml:space="preserve">
+    <value>ISK übrig</value>
+  </data>
+  <data name="ColPlacedBy" xml:space="preserve">
+    <value>Erteilt von</value>
+  </data>
+  <data name="ColOrderResult" xml:space="preserve">
+    <value>Ergebnis</value>
+  </data>
+  <data name="ColTraded" xml:space="preserve">
+    <value>Gehandelt</value>
+  </data>
+  <data name="ColOrderPlaced" xml:space="preserve">
+    <value>Erteilt</value>
+  </data>
+  <data name="ColOrderEnded" xml:space="preserve">
+    <value>Beendet</value>
+  </data>
+  <data name="ColOrderTook" xml:space="preserve">
+    <value>Dauer</value>
+  </data>
+  <data name="OrderResultFilled" xml:space="preserve">
+    <value>Erfüllt</value>
+  </data>
+  <data name="OrderResultExpired" xml:space="preserve">
+    <value>Abgelaufen</value>
+  </data>
+  <data name="OrderResultCancelled" xml:space="preserve">
+    <value>Abgebrochen</value>
+  </data>
+  <data name="OrdersFilterAllResults" xml:space="preserve">
+    <value>Alle Ergebnisse</value>
+  </data>
+  <data name="TipOrderPlaced" xml:space="preserve">
+    <value>Das Spiel nennt die letzte Preisänderung. Hat die App den Auftrag früher gesehen, gilt dieser Zeitpunkt.</value>
+  </data>
+  <data name="TipOrderEnded" xml:space="preserve">
+    <value>Bei einem erfüllten oder abgebrochenen Auftrag der letzte Zeitpunkt, zu dem die App ihn offen sah. Leer, wenn sie ihn nie sah.</value>
+  </data>
+  <data name="TipOrdersNotTracked" xml:space="preserve">
+    <value>Diese Station ist keine Ihrer Marktquellen, daher sind andere Aufträge dort unbekannt. Fügen Sie sie unter Einstellungen → Markt hinzu.</value>
+  </data>
+  <data name="TipOrdersNoOther" xml:space="preserve">
+    <value>Niemand sonst hat hier einen Auftrag für diesen Gegenstand.</value>
+  </data>
+  <data name="TipOrderFromElsewhere" xml:space="preserve">
+    <value>Erteilt in {0} und deckt diese Station ab (Reichweite: {1}).</value>
+  </data>
+  <data name="OrderRangeRegion" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="OrderRangeSystem" xml:space="preserve">
+    <value>Sonnensystem</value>
+  </data>
+  <data name="OrderRangeJumpsOne" xml:space="preserve">
+    <value>{0} Sprung</value>
+  </data>
+  <data name="OrderRangeJumpsOther" xml:space="preserve">
+    <value>{0} Sprünge</value>
+  </data>
+  <data name="TipPriceToSet" xml:space="preserve">
+    <value>Der nächstliegende Preis, den das Spiel annimmt und der den besten anderen Auftrag schlägt. Zum Kopieren klicken.</value>
+  </data>
+  <data name="MenuCopyPriceToSet" xml:space="preserve">
+    <value>Neuen Preis kopieren ({0})</value>
+  </data>
+  <data name="MenuOpenInGameMarket" xml:space="preserve">
+    <value>Im Markt des Spiels öffnen</value>
+  </data>
+  <data name="MenuActionFor" xml:space="preserve">
+    <value>{0} ({1})</value>
+  </data>
+  <data name="MenuPilotNotLoggedIn" xml:space="preserve">
+    <value>{0} ({1} ist nicht eingeloggt)</value>
+  </data>
+  <data name="ToastOpenedInGame" xml:space="preserve">
+    <value>{0} im Marktfenster von {1} geöffnet</value>
+  </data>
+  <data name="ToastNotOpenedInGame" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
   <data name="StatusStandingOrderExists" xml:space="preserve">
     <value>Ein Dauer-Kaufauftrag für {0} in {1} existiert bereits.</value>
   </data>

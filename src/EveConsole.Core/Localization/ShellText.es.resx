@@ -100,6 +100,9 @@
   <data name="NavStandingBuyOrders" xml:space="preserve">
     <value>Pedidos de compra permanentes</value>
   </data>
+  <data name="NavMarketOrders" xml:space="preserve">
+    <value>Pedidos de mercado</value>
+  </data>
   <data name="NavOrderTracker" xml:space="preserve">
     <value>Seguimiento de encargos</value>
   </data>

@@ -1440,6 +1440,218 @@
     <value>all healthy</value>
     <comment>Part of the status line: no standing buy order needs attention.</comment>
   </data>
+  <data name="MarketOrdersNote" xml:space="preserve">
+    <value>Every open market order of your characters and corporations, each once, compared with everyone else's at the same station. A buy order placed elsewhere counts too when its range reaches that NPC station.</value>
+    <comment>Note at the top of the Market Orders tool.</comment>
+  </data>
+  <data name="TabOpenOrders" xml:space="preserve">
+    <value>Open</value>
+    <comment>Tab of the Market Orders tool: orders still open.</comment>
+  </data>
+  <data name="TabPastOrders" xml:space="preserve">
+    <value>Past</value>
+    <comment>Tab of the Market Orders tool: orders that have ended.</comment>
+  </data>
+  <data name="OrdersNeedAttention" xml:space="preserve">
+    <value>Need attention: {0:N0} of {1:N0}</value>
+    <comment>Top of Market Orders. {0} is how many need attention, {1} how many there are.</comment>
+  </data>
+  <data name="OrdersIskSelling" xml:space="preserve">
+    <value>In sell orders: {0}</value>
+    <comment>Top of Market Orders. {0} is an ISK amount: price times what is left, over the sell orders.</comment>
+  </data>
+  <data name="OrdersIskEscrow" xml:space="preserve">
+    <value>In escrow: {0}</value>
+    <comment>Top of Market Orders. {0} is the ISK the game holds for the buy orders.</comment>
+  </data>
+  <data name="OrdersDataAge" xml:space="preserve">
+    <value>Orders from {0:HH:mm}, market from {1:HH:mm}</value>
+    <comment>Top of Market Orders. {0} is when the orders were read, {1} when the market was.</comment>
+  </data>
+  <data name="OrdersDataAgeNoMarket" xml:space="preserve">
+    <value>Orders from {0:HH:mm}, no market source for these stations</value>
+    <comment>Top of Market Orders, when no market source covers any of the stations. {0} is when the orders were read.</comment>
+  </data>
+  <data name="TipOrdersDataAge" xml:space="preserve">
+    <value>The two are fetched at different times. A price you have just changed can still look beaten until your orders are read again.</value>
+    <comment>Tooltip on the line saying how old the figures in Market Orders are.</comment>
+  </data>
+  <data name="OrdersNone" xml:space="preserve">
+    <value>No open market orders.</value>
+    <comment>Market Orders, when there are no open orders.</comment>
+  </data>
+  <data name="OrdersShown" xml:space="preserve">
+    <value>Showing {0:N0} of {1:N0}</value>
+    <comment>Market Orders. {0} is how many the filters leave, {1} how many there are.</comment>
+  </data>
+  <data name="OrdersFilterBothSides" xml:space="preserve">
+    <value>Buy and sell</value>
+    <comment>Market Orders filter: buy and sell orders alike.</comment>
+  </data>
+  <data name="OrderSideBuy" xml:space="preserve">
+    <value>Buy</value>
+    <comment>A buy order, in Market Orders.</comment>
+  </data>
+  <data name="OrderSideSell" xml:space="preserve">
+    <value>Sell</value>
+    <comment>A sell order, in Market Orders.</comment>
+  </data>
+  <data name="OrdersFilterAllOwners" xml:space="preserve">
+    <value>All characters and corporations</value>
+    <comment>Market Orders filter: whoever holds the order.</comment>
+  </data>
+  <data name="OrdersFilterAllStations" xml:space="preserve">
+    <value>All stations</value>
+    <comment>Market Orders filter: wherever the order is.</comment>
+  </data>
+  <data name="OrdersFilterNeedAttention" xml:space="preserve">
+    <value>Need attention</value>
+    <comment>Market Orders filter: undercut, outbid, expiring or low.</comment>
+  </data>
+  <data name="OrderStateUndercut" xml:space="preserve">
+    <value>Undercut</value>
+    <comment>State of a sell order: somebody asks less at the same station.</comment>
+  </data>
+  <data name="OrderStateExpiring" xml:space="preserve">
+    <value>Expiring</value>
+    <comment>State of an open order: little of its duration is left.</comment>
+  </data>
+  <data name="OrderStateLow" xml:space="preserve">
+    <value>Low</value>
+    <comment>State of an open order: little of its volume is left.</comment>
+  </data>
+  <data name="OrderStateBest" xml:space="preserve">
+    <value>Best price</value>
+    <comment>State of an open order: nobody has a better price there.</comment>
+  </data>
+  <data name="OrderStateUnknown" xml:space="preserve">
+    <value>Not known</value>
+    <comment>State of an open order at a station the market data does not cover.</comment>
+  </data>
+  <data name="ColOrderSide" xml:space="preserve">
+    <value>Side</value>
+    <comment>Column in Market Orders: buy or sell.</comment>
+  </data>
+  <data name="ColBestOther" xml:space="preserve">
+    <value>Best other</value>
+    <comment>Column in Market Orders: the best price of anyone else.</comment>
+  </data>
+  <data name="ColOrderBehind" xml:space="preserve">
+    <value>Behind by</value>
+    <comment>Column in Market Orders: how far the best other price is ahead of ours.</comment>
+  </data>
+  <data name="ColPriceToSet" xml:space="preserve">
+    <value>Price to set</value>
+    <comment>Column in Market Orders: the price that beats the best other order. A click copies it.</comment>
+  </data>
+  <data name="ColIskLeft" xml:space="preserve">
+    <value>ISK left</value>
+    <comment>Column in Market Orders: price times what is left.</comment>
+  </data>
+  <data name="ColPlacedBy" xml:space="preserve">
+    <value>Placed by</value>
+    <comment>Column in Market Orders: which character placed the order.</comment>
+  </data>
+  <data name="ColOrderResult" xml:space="preserve">
+    <value>Result</value>
+    <comment>Column in the past orders: filled, expired or cancelled.</comment>
+  </data>
+  <data name="ColTraded" xml:space="preserve">
+    <value>Traded</value>
+    <comment>Column in the past orders: units bought or sold, of the total.</comment>
+  </data>
+  <data name="ColOrderPlaced" xml:space="preserve">
+    <value>Placed</value>
+    <comment>Column in the past orders: when it was placed.</comment>
+  </data>
+  <data name="ColOrderEnded" xml:space="preserve">
+    <value>Ended</value>
+    <comment>Column in the past orders: when it ended.</comment>
+  </data>
+  <data name="ColOrderTook" xml:space="preserve">
+    <value>Open for</value>
+    <comment>Column in the past orders: how long it was open.</comment>
+  </data>
+  <data name="OrderResultFilled" xml:space="preserve">
+    <value>Filled</value>
+    <comment>A past order that was bought or sold in full.</comment>
+  </data>
+  <data name="OrderResultExpired" xml:space="preserve">
+    <value>Expired</value>
+    <comment>A past order whose duration ran out.</comment>
+  </data>
+  <data name="OrderResultCancelled" xml:space="preserve">
+    <value>Cancelled</value>
+    <comment>A past order that was cancelled.</comment>
+  </data>
+  <data name="OrdersFilterAllResults" xml:space="preserve">
+    <value>All results</value>
+    <comment>Market Orders filter over past orders.</comment>
+  </data>
+  <data name="TipOrderPlaced" xml:space="preserve">
+    <value>The game gives the last price change. Where the app saw the order earlier, that is used instead.</value>
+    <comment>Tooltip on when a past order was placed.</comment>
+  </data>
+  <data name="TipOrderEnded" xml:space="preserve">
+    <value>For a filled or cancelled order, the last time the app saw it open. Empty when it never did.</value>
+    <comment>Tooltip on when a past order ended.</comment>
+  </data>
+  <data name="TipOrdersNotTracked" xml:space="preserve">
+    <value>This station isn't one of your market sources, so other orders there aren't known. Add it under Settings → Market.</value>
+    <comment>Tooltip on an order at a station that is not a market source.</comment>
+  </data>
+  <data name="TipOrdersNoOther" xml:space="preserve">
+    <value>Nobody else has an order for this item here.</value>
+    <comment>Tooltip on an order with no competition.</comment>
+  </data>
+  <data name="TipOrderFromElsewhere" xml:space="preserve">
+    <value>Placed at {0} and reaches this station (range: {1}).</value>
+    <comment>Tooltip on the best other bid when it was placed at another station. {0} is that station, {1} the range.</comment>
+  </data>
+  <data name="OrderRangeRegion" xml:space="preserve">
+    <value>region</value>
+    <comment>Range of a buy order: the whole region.</comment>
+  </data>
+  <data name="OrderRangeSystem" xml:space="preserve">
+    <value>solar system</value>
+    <comment>Range of a buy order: its own solar system.</comment>
+  </data>
+  <data name="OrderRangeJumpsOne" xml:space="preserve">
+    <value>{0} jump</value>
+    <comment>Range of a buy order: one jump. {0} is 1.</comment>
+  </data>
+  <data name="OrderRangeJumpsOther" xml:space="preserve">
+    <value>{0} jumps</value>
+    <comment>Range of a buy order, in jumps. {0} is how many.</comment>
+  </data>
+  <data name="TipPriceToSet" xml:space="preserve">
+    <value>The nearest price the game accepts that beats the best other order. Click to copy it.</value>
+    <comment>Tooltip on the price to set.</comment>
+  </data>
+  <data name="MenuCopyPriceToSet" xml:space="preserve">
+    <value>Copy the price to set ({0})</value>
+    <comment>Right-click menu in Market Orders. {0} is the price.</comment>
+  </data>
+  <data name="MenuOpenInGameMarket" xml:space="preserve">
+    <value>Open in the game's market</value>
+    <comment>Right-click menu in Market Orders: shows the item in the EVE client.</comment>
+  </data>
+  <data name="MenuActionFor" xml:space="preserve">
+    <value>{0} ({1})</value>
+    <comment>Right-click menu. {0} is what it does, {1} the character it does it for.</comment>
+  </data>
+  <data name="MenuPilotNotLoggedIn" xml:space="preserve">
+    <value>{0} ({1} isn't logged in)</value>
+    <comment>Right-click menu, greyed out. {0} is what it would do, {1} the character who placed the order.</comment>
+  </data>
+  <data name="ToastOpenedInGame" xml:space="preserve">
+    <value>{0} opened in {1}'s market window</value>
+    <comment>Message after the item was opened in the EVE client. {0} is the item, {1} the character.</comment>
+  </data>
+  <data name="ToastNotOpenedInGame" xml:space="preserve">
+    <value>{0}: {1}</value>
+    <comment>Message when the EVE client could not be told. {0} is the character, {1} why.</comment>
+  </data>
   <data name="StatusStandingOrderExists" xml:space="preserve">
     <value>A standing order for {0} at {1} already exists.</value>
     <comment>Status line. {0} is an item, {1} a station or structure.</comment>
