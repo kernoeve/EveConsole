@@ -18,7 +18,8 @@ internal static class PlannerChecks
     public static async Task RunAsync(World w)
     {
         var vm = new JumpPlannerViewModel(w.Get<JumpPlannerService>());
-        for (var i = 0; i < 100 && vm.Ships.Count < 2; i++) await Task.Delay(100);
+        // Until the last thing the loading does: the hulls are listed a moment before one is chosen.
+        for (var i = 0; i < 100 && (vm.SelectedShip is null || vm.SelectedMidpoints is null); i++) await Task.Delay(100);
         Check("screen: the hulls, longest range first, the first chosen", vm.Ships.Select(s => s.TypeId).SequenceEqual([TCovert, TJumpFreighter]) && vm.SelectedShip?.TypeId == TCovert
                                                                          && vm.SelectedMidpoints == vm.MidpointOptions[0], $"{vm.Ships.Count}");
         vm.SelectedShip = vm.Ships.First(s => s.TypeId == TJumpFreighter);
