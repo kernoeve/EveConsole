@@ -82,10 +82,12 @@ static class YieldChecks
     private static async Task FixedAsync(ReprocessingYields yields)
     {
         var max = await yields.LoadAsync();
+        Check("yields: the setting until something else is chosen", yields.Choice == Best, yields.Choice.ToString());
         Check("yields: the best ones until something else is chosen",
-            yields.Choice == Best && max is { Source: YieldSource.Max, Problem: YieldProblem.None }
+            max is { Source: YieldSource.Max, Problem: YieldProblem.None }
             && Near(OfOre(max), 0.9063) && Near(max.For(Ice, IceGroup, 25), 0.9063) && Near(max.For(MoonOre, MoonGroup, 25), 0.9063)
-            && Near(max.For(Map.ModI, 910_999, 7), 0.55) && Near(max.For(Gas, GasGroup, 2), 0.95), max.Signature);
+            && Near(max.For(Map.ModI, 910_999, 7), 0.55) && Near(max.For(Gas, GasGroup, 2), 0.95),
+            string.Create(System.Globalization.CultureInfo.InvariantCulture, $"{max.Source} {max.Problem} {OfOre(max):R} {max.For(Ice, IceGroup, 25):R} {max.For(MoonOre, MoonGroup, 25):R} {max.For(Map.ModI, 910_999, 7):R} {max.For(Gas, GasGroup, 2):R}"));
 
         await yields.SaveAsync(Best with { Source = YieldSource.Fixed, Ore = 70, Ice = 71, MoonOre = 72, Other = 50.5m, Gas = 190 });
         var set = await yields.LoadAsync();

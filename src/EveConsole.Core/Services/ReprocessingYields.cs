@@ -139,12 +139,13 @@ public sealed class ReprocessingYields(IDbContextFactory<AppDbContext> dbFactory
 
     // ── The setting ───────────────────────────────────────────────────────
 
+    // The best yields again, in percent. ⚠️ Written out: a double turned into a decimal needn't come out as 90.63 exactly.
     private static readonly Setting<YieldSource>         SourceSetting    = Setting.Choice("reprocessing.yields", YieldSource.Max);
-    private static readonly Setting<decimal>             OreSetting       = Setting.Decimal("reprocessing.fixed.ore",      (decimal)MaxOre * 100);
-    private static readonly Setting<decimal>             IceSetting       = Setting.Decimal("reprocessing.fixed.ice",      (decimal)MaxOre * 100);
-    private static readonly Setting<decimal>             MoonOreSetting   = Setting.Decimal("reprocessing.fixed.moon_ore", (decimal)MaxOre * 100);
-    private static readonly Setting<decimal>             OtherSetting     = Setting.Decimal("reprocessing.fixed.other",    (decimal)MaxOther * 100);
-    private static readonly Setting<decimal>             GasSetting       = Setting.Decimal("reprocessing.fixed.gas",      (decimal)MaxGas * 100);
+    private static readonly Setting<decimal>             OreSetting       = Setting.Decimal("reprocessing.fixed.ore",      90.63m);
+    private static readonly Setting<decimal>             IceSetting       = Setting.Decimal("reprocessing.fixed.ice",      90.63m);
+    private static readonly Setting<decimal>             MoonOreSetting   = Setting.Decimal("reprocessing.fixed.moon_ore", 90.63m);
+    private static readonly Setting<decimal>             OtherSetting     = Setting.Decimal("reprocessing.fixed.other",    55m);
+    private static readonly Setting<decimal>             GasSetting       = Setting.Decimal("reprocessing.fixed.gas",      95m);
     private static readonly Setting<long>                CharacterSetting = Setting.Long("reprocessing.character");
     private static readonly Setting<string?>             FacilitySetting  = Setting.Text("reprocessing.facility");
     private static readonly Setting<ReprocessingImplant> ImplantSetting   = Setting.Choice("reprocessing.implant", ReprocessingImplant.Current);
