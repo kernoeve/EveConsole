@@ -6,6 +6,7 @@ using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.ViewModels;
 using EveConsole.Views;
+using Microsoft.Extensions.DependencyInjection;
 
 // ── Coming back to a tab ─────────────────────────────────────────────────────
 // Guards a tab's view being its own for as long as it is open: every tool is left and come back to
@@ -14,6 +15,24 @@ using EveConsole.Views;
 // own window too.
 static partial class Scenarios
 {
+    // The notification-area icon: one that is not the application's never reaches the screen, and nothing says so.
+    private static Task TrayIconShown()
+    {
+        var tray = Ui.Services.GetRequiredService<TrayIconController>();
+        int Icons() => TrayIcon.GetIcons(Application.Current!)?.Count(i => i is { IsVisible: true, Icon: not null, Menu: not null }) ?? 0;
+        var before = tray.IsVisible;
+
+        tray.Show();
+        Check.Equal(1, Icons(), "the application's tray icons once it is shown");
+        tray.Hide();
+        Check.Equal(0, Icons(), "and once it is hidden");
+        tray.Show();
+        Check.Equal(1, Icons(), "and shown again");
+
+        if (!before) tray.Hide();
+        return Task.CompletedTask;
+    }
+
     private static async Task TabsKept()
     {
         await TabsTidyAsync();
