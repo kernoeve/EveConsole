@@ -136,6 +136,10 @@ public sealed class ContainerTool
 
     /// <summary>For the Overview: which of its saved layouts it opens with, by key. Null or empty is Default.</summary>
     public string? Layout { get; set; }
+
+    /// <summary>For a web page: its address, and what its tab is called. Without a name it is called by its site.</summary>
+    public string? Address { get; set; }
+    public string? Name { get; set; }
 }
 
 /// <summary>How a panel looks. Null values mean the defaults, which match the game's own UI.</summary>

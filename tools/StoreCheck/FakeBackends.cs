@@ -6,6 +6,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using EveConsole.Services.WebStore;
 using EveConsole.Tools.FakeEsi;
+using Microsoft.Data.Sqlite;
 
 // ─────────────────────────────────────────────────────────────────────────────
 //  The made-up back ends of a store's web channel, on the check's made-up web (tools/FakeEsi's
@@ -15,7 +16,8 @@ using EveConsole.Tools.FakeEsi;
 //      signature with the secret it was given, keeps the orders it was sent, hands out the buyers'
 //      events queued on it past the app's cursor, takes the banner, answers /api/version.
 //    · Cloudflare's API (api.cloudflare.com/client/v4): a token, an account, its workers.dev name,
-//      D1, script uploads and secrets, a zone and Worker domains — each call kept.
+//      D1, script uploads and secrets, a zone and Worker domains, and for a server of the online
+//      services (ServicesCheck) R2, schedules and a D1 that runs its SQL — each call kept.
 //    · The site's releases on GitHub: the list, each manifest, each module.
 //
 //  Every name, id and key here is made up.
@@ -163,7 +165,7 @@ sealed class FakeSite
     }
 }
 
-/// <summary>Cloudflare's API, as far as a store's Deploy, Check and rename go.</summary>
+/// <summary>Cloudflare's API, as far as a store's Deploy, Check and rename go, and setting up a server.</summary>
 sealed class FakeCloudflare
 {
     private const string Host = "api.cloudflare.com";
@@ -181,6 +183,38 @@ sealed class FakeCloudflare
     public Dictionary<string, bool> WorkersDev { get; } = [];      // script → on
     public List<(string Id, string Hostname, string Service)> Domains { get; } = [];
     public int Calls;
+
+    /// <summary>Whether R2 was switched on for the account, which takes a card.</summary>
+    public bool R2IsOn { get; set; } = true;
+    public Dictionary<string, JsonNode?> Buckets { get; } = [];      // name → its lifecycle
+    public Dictionary<string, string> Schedules { get; } = [];       // script → its crons
+    private readonly Dictionary<string, SqliteConnection> _tables = [];   // uuid → the database itself
+
+    /// <summary>What a query finds in a database, its rows' first columns with commas between.</summary>
+    public string Rows(string database, string sql)
+    {
+        lock (_lock) return string.Join(",", Query(Databases[database], sql)[^1].Select(r => r.First().Value));
+    }
+
+    private List<List<Dictionary<string, object?>>> Query(string uuid, string sql)
+    {
+        if (!_tables.TryGetValue(uuid, out var open)) { _tables[uuid] = open = new SqliteConnection("Data Source=:memory:"); open.Open(); }
+        // Several statements are one batch: all of them, or none.
+        using var batch = open.BeginTransaction();
+        using var command = open.CreateCommand();
+        command.Transaction = batch;
+        command.CommandText = sql;
+        List<List<Dictionary<string, object?>>> all = [[]];
+        using (var reader = command.ExecuteReader())
+            do
+            {
+                List<Dictionary<string, object?>> rows = [];
+                while (reader.Read()) rows.Add(Enumerable.Range(0, reader.FieldCount).ToDictionary(reader.GetName, i => reader.IsDBNull(i) ? null : reader.GetValue(i)));
+                all.Add(rows);
+            } while (reader.NextResult());
+        batch.Commit();
+        return all;
+    }
 
     public FakeCloudflare(FakeWeb web)
     {
@@ -222,6 +256,38 @@ sealed class FakeCloudflare
             var uuid = $"d1-made-up-{Databases.Count + 1:0000}";
             Databases[name] = uuid;
             return Ok(new { uuid, name });
+        });
+        Map(HttpMethod.Post, $"{A}/d1/database/{{}}/query", c =>
+        {
+            if (!Databases.ContainsValue(c.Args[1])) return Fail(7404, "The database was not found", 404);
+            try { return Ok(Query(c.Args[1], JsonNode.Parse(c.Body)!["sql"]!.GetValue<string>()).Select(results => new { results, success = true }).ToList()); }
+            catch (SqliteException ex) { return Fail(7500, ex.Message, 400); }
+        });
+        FakeResponse NoR2() => Fail(10042, "Please enable R2 through the Cloudflare Dashboard.", 403);
+        Map(HttpMethod.Get, $"{A}/r2/buckets/{{}}", c => !R2IsOn ? NoR2() : Buckets.ContainsKey(c.Args[1]) ? Ok(new { name = c.Args[1] }) : Fail(10006, "The specified bucket does not exist.", 404));
+        Map(HttpMethod.Post, $"{A}/r2/buckets", c =>
+        {
+            var name = JsonNode.Parse(c.Body)!["name"]!.GetValue<string>();
+            if (!R2IsOn) return NoR2();
+            return Buckets.TryAdd(name, null) ? Ok(new { name }) : Fail(10004, "The bucket you tried to create already exists, and you own it.", 409);
+        });
+        Map(HttpMethod.Put, $"{A}/r2/buckets/{{}}/lifecycle", c =>
+        {
+            Buckets[c.Args[1]] = JsonNode.Parse(c.Body);
+            return Ok(new { });
+        });
+        Map(HttpMethod.Put, $"{A}/workers/scripts/{{}}/schedules", c =>
+        {
+            Schedules[c.Args[1]] = string.Join("|", JsonNode.Parse(c.Body)!.AsArray().Select(s => s!["cron"]!.GetValue<string>()));
+            return Ok(new { });
+        });
+        // What it is bound to: as it was sent, but a database goes by another name coming back.
+        Map(HttpMethod.Get, $"{A}/workers/scripts/{{}}/settings", c =>
+        {
+            if (Uploads.LastOrDefault(u => u.Script == c.Args[1]).Metadata is not { } sent) return Fail(10007, "This Worker does not exist on your account.", 404);
+            var bindings = sent["bindings"]!.DeepClone().AsArray();
+            foreach (var b in bindings) if (b!["type"]!.GetValue<string>() == "d1") { b["database_id"] = b["id"]!.DeepClone(); b.AsObject().Remove("id"); }
+            return Ok(new { bindings });
         });
         Map(HttpMethod.Put, $"{A}/workers/scripts/{{}}", c =>
         {
@@ -294,7 +360,7 @@ sealed class FakeCloudflare
     }
 }
 
-/// <summary>The site's releases on GitHub: a list, and each release's manifest and module.</summary>
+/// <summary>The site's releases on GitHub: a list, and each release's manifest and module. Or another repository's made the same way.</summary>
 sealed class FakeReleases
 {
     public sealed record Release(string Tag, string Version, int Protocol, byte[] Module, bool ModuleMatches = true, bool Prerelease = false);
@@ -302,10 +368,9 @@ sealed class FakeReleases
     private readonly Lock _lock = new();
     public List<Release> List { get; } = [];
 
-    public FakeReleases(FakeWeb web)
+    public FakeReleases(FakeWeb web, string repo = "kernoeve/eveconsole-store", Action<JsonObject>? change = null)
     {
-        const string Repo = "kernoeve/eveconsole-store";
-        web.Map("api.github.com", HttpMethod.Get, $"repos/{Repo}/releases", _ =>
+        web.Map("api.github.com", HttpMethod.Get, $"repos/{repo}/releases", _ =>
         {
             lock (_lock)
                 return FakeResponse.Text(JsonSerializer.Serialize(List.Select(r => new
@@ -313,24 +378,26 @@ sealed class FakeReleases
                     tag_name = r.Tag, draft = false, prerelease = r.Prerelease,
                     assets = new[]
                     {
-                        new { name = "manifest.json", browser_download_url = $"https://github.com/{Repo}/releases/download/{r.Tag}/manifest.json" },
-                        new { name = "index.js",      browser_download_url = $"https://github.com/{Repo}/releases/download/{r.Tag}/index.js" },
+                        new { name = "manifest.json", browser_download_url = $"https://github.com/{repo}/releases/download/{r.Tag}/manifest.json" },
+                        new { name = "index.js",      browser_download_url = $"https://github.com/{repo}/releases/download/{r.Tag}/index.js" },
                     },
                 }).ToList()), "application/json");
         });
-        web.Map("github.com", HttpMethod.Get, $"{Repo}/releases/download/{{}}/manifest.json", c =>
+        web.Map("github.com", HttpMethod.Get, $"{repo}/releases/download/{{}}/manifest.json", c =>
         {
             var r = Find(c.Args[0]);
             if (r is null) return FakeResponse.Text("Not Found", status: 404);
             var sha = Convert.ToHexString(SHA256.HashData(r.ModuleMatches ? r.Module : [.. r.Module, 0x20])).ToLowerInvariant();
-            return FakeResponse.Text(JsonSerializer.Serialize(new
+            var manifest = JsonSerializer.SerializeToNode(new
             {
-                name = "eveconsole-store", version = r.Version, protocol = r.Protocol, schemaVersion = 3, script = "index.js", sha256 = sha,
+                name = repo.Split('/')[1], version = r.Version, protocol = r.Protocol, schemaVersion = 3, script = "index.js", sha256 = sha,
                 compatibilityDate = "2026-01-01", compatibilityFlags = new[] { "nodejs_compat" },
                 bindings = new { d1 = "DB", vars = new Dictionary<string, string> { ["SITE_VERSION"] = r.Version, ["STORE_FLAVOUR"] = "made-up" }, secrets = new[] { "STORE_SYNC_SECRET" } },
-            }), "application/json");
+            })!.AsObject();
+            change?.Invoke(manifest);
+            return FakeResponse.Text(manifest.ToJsonString(), "application/json");
         });
-        web.Map("github.com", HttpMethod.Get, $"{Repo}/releases/download/{{}}/index.js", c =>
+        web.Map("github.com", HttpMethod.Get, $"{repo}/releases/download/{{}}/index.js", c =>
             Find(c.Args[0]) is { } r ? FakeResponse.File(r.Module, "application/javascript") : FakeResponse.Text("Not Found", status: 404));
     }
 

@@ -259,4 +259,505 @@
   <data name="DeletedAllMine" xml:space="preserve">
     <value>已删除的内容：{0:N0}</value>
   </data>
+  <data name="SubjectItem" xml:space="preserve">
+    <value>物品</value>
+  </data>
+  <data name="SubjectSystem" xml:space="preserve">
+    <value>星系</value>
+  </data>
+  <data name="SubjectConstellation" xml:space="preserve">
+    <value>星座</value>
+  </data>
+  <data name="SubjectRegion" xml:space="preserve">
+    <value>星域</value>
+  </data>
+  <data name="SubjectStation" xml:space="preserve">
+    <value>空间站</value>
+  </data>
+  <data name="LinkHint" xml:space="preserve">
+    <value>关联到物品、星系、星座、星域或空间站</value>
+  </data>
+  <data name="TipAddLink" xml:space="preserve">
+    <value>所关联的对象会在其社区标签页中显示它。</value>
+  </data>
+  <data name="AddLink" xml:space="preserve">
+    <value>关联</value>
+  </data>
+  <data name="TipRemoveLink" xml:space="preserve">
+    <value>移除此关联</value>
+  </data>
+  <data name="LinksFull" xml:space="preserve">
+    <value>已关联 {0} 项，达到上限。</value>
+  </data>
+  <data name="LinkNotFound" xml:space="preserve">
+    <value>未找到“{0}”。</value>
+  </data>
+  <data name="LinkArticle" xml:space="preserve">
+    <value>关联文章</value>
+  </data>
+  <data name="TipLinkArticle" xml:space="preserve">
+    <value>将你已写好的文章也显示在这里。</value>
+  </data>
+  <data name="LinkArticleTo" xml:space="preserve">
+    <value>要将你的哪篇文章关联到 {0}？</value>
+  </data>
+  <data name="NoArticlesToLink" xml:space="preserve">
+    <value>你没有其他可关联到这里的文章。</value>
+  </data>
+  <data name="TabArticles" xml:space="preserve">
+    <value>文章</value>
+  </data>
+  <data name="KindLink" xml:space="preserve">
+    <value>网页</value>
+  </data>
+  <data name="FilterLinks" xml:space="preserve">
+    <value>网页</value>
+  </data>
+  <data name="LastChangedBy" xml:space="preserve">
+    <value>最后修改者：{0}</value>
+  </data>
+  <data name="AddWebPage" xml:space="preserve">
+    <value>添加网页</value>
+  </data>
+  <data name="TipAddWebPage" xml:space="preserve">
+    <value>在此列出其他网站上的文章。页面仍留在原处，只保存其网址。</value>
+  </data>
+  <data name="HeadingLink" xml:space="preserve">
+    <value>网页</value>
+  </data>
+  <data name="LinkNote" xml:space="preserve">
+    <value>页面本身不会被复制：由其所在网站向打开它的人显示。</value>
+  </data>
+  <data name="UrlHint" xml:space="preserve">
+    <value>页面网址，以 https:// 开头</value>
+  </data>
+  <data name="LinkBodyHint" xml:space="preserve">
+    <value>用几个字说明内容，可以留空。</value>
+  </data>
+  <data name="OpenInBrowser" xml:space="preserve">
+    <value>在浏览器中打开</value>
+  </data>
+  <data name="TipServer" xml:space="preserve">
+    <value>哪个服务器</value>
+  </data>
+  <data name="ServerReadersNote" xml:space="preserve">
+    <value>所有登录 {0} 的人都能读到此内容，并看到你的角色名。</value>
+  </data>
+  <data name="Browsable" xml:space="preserve">
+    <value>在“文章”工具中显示</value>
+  </data>
+  <data name="TipBrowsable" xml:space="preserve">
+    <value>放入文件夹，供他人浏览时找到。否则只能通过搜索或其关联对象找到。</value>
+  </data>
+  <data name="Folder" xml:space="preserve">
+    <value>文件夹</value>
+  </data>
+  <data name="NoFolder" xml:space="preserve">
+    <value>不放入文件夹</value>
+  </data>
+  <data name="NoFolderForYou" xml:space="preserve">
+    <value>此服务器上没有你可以添加内容的文件夹。</value>
+  </data>
+  <data name="MoveToFolder" xml:space="preserve">
+    <value>移至文件夹</value>
+  </data>
+  <data name="Move" xml:space="preserve">
+    <value>移动</value>
+  </data>
+  <data name="SearchArticlesHint" xml:space="preserve">
+    <value>搜索标题和标签</value>
+  </data>
+  <data name="NoArticles" xml:space="preserve">
+    <value>文件夹中还没有文章。</value>
+  </data>
+  <data name="ArticlesSignedOut" xml:space="preserve">
+    <value>其他 EVE Console 用户撰写的文章属于可选的在线服务。用一个 EVE 角色登录即可阅读，也可以添加你所在军团或联盟自己的服务器。</value>
+  </data>
+  <data name="FolderForEveryone" xml:space="preserve">
+    <value>所有人都可以在此添加文章。</value>
+  </data>
+  <data name="FolderForAdmins" xml:space="preserve">
+    <value>只有服务器管理员可以在此添加文章。</value>
+  </data>
+  <data name="FolderForGroups" xml:space="preserve">
+    <value>只有这些组可以在此添加文章：{0}</value>
+  </data>
+  <data name="NewFolder" xml:space="preserve">
+    <value>新建文件夹</value>
+  </data>
+  <data name="EditFolder" xml:space="preserve">
+    <value>编辑文件夹</value>
+  </data>
+  <data name="DeleteFolder" xml:space="preserve">
+    <value>删除文件夹</value>
+  </data>
+  <data name="ConfirmDeleteFolder" xml:space="preserve">
+    <value>删除文件夹 {0}？只能删除空文件夹。</value>
+  </data>
+  <data name="FolderName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="FolderInside" xml:space="preserve">
+    <value>位于</value>
+  </data>
+  <data name="TopLevel" xml:space="preserve">
+    <value>顶层</value>
+  </data>
+  <data name="WhoMayAdd" xml:space="preserve">
+    <value>谁可以在此添加文章</value>
+  </data>
+  <data name="AddAsAbove" xml:space="preserve">
+    <value>与上级文件夹相同（顶层仅限管理员）</value>
+  </data>
+  <data name="AddEveryone" xml:space="preserve">
+    <value>所有人</value>
+  </data>
+  <data name="AddGroups" xml:space="preserve">
+    <value>以下组</value>
+  </data>
+  <data name="AddAdmins" xml:space="preserve">
+    <value>仅限管理员</value>
+  </data>
+  <data name="WhoMayEdit" xml:space="preserve">
+    <value>谁可以修改此处的文章</value>
+  </data>
+  <data name="EditAsAbove" xml:space="preserve">
+    <value>与上级文件夹相同（顶层为作者本人）</value>
+  </data>
+  <data name="EditAuthor" xml:space="preserve">
+    <value>仅限作者</value>
+  </data>
+  <data name="EditShared" xml:space="preserve">
+    <value>可以在此添加文章的人</value>
+  </data>
+  <data name="FolderReadNote" xml:space="preserve">
+    <value>所有能登录该服务器的人都可以阅读其文件夹中的内容。</value>
+  </data>
+  <data name="SaveFolder" xml:space="preserve">
+    <value>保存</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>组</value>
+  </data>
+  <data name="TipGroups" xml:space="preserve">
+    <value>谁可以登录、谁是管理员，以及可以负责文件夹的组</value>
+  </data>
+  <data name="GroupsOn" xml:space="preserve">
+    <value>{0} 上的组</value>
+  </data>
+  <data name="GroupMembers" xml:space="preserve">
+    <value>成员</value>
+  </data>
+  <data name="GroupAdmins" xml:space="preserve">
+    <value>管理员</value>
+  </data>
+  <data name="AboutMembers" xml:space="preserve">
+    <value>谁可以登录此服务器。军团或联盟指当前属于它的所有人。</value>
+  </data>
+  <data name="AboutMembersOpen" xml:space="preserve">
+    <value>此服务器对所有人开放，因此无需列在此处即可登录。</value>
+  </data>
+  <data name="AboutAdmins" xml:space="preserve">
+    <value>管理此服务器的人：他们创建文件夹和组，并可向任何文件夹添加内容。仅限角色。</value>
+  </data>
+  <data name="AboutGroup" xml:space="preserve">
+    <value>你自己的组，例如军团领导层。可以让其负责文件夹。</value>
+  </data>
+  <data name="NewGroupHint" xml:space="preserve">
+    <value>新组</value>
+  </data>
+  <data name="DeleteGroup" xml:space="preserve">
+    <value>删除组</value>
+  </data>
+  <data name="ConfirmDeleteGroup" xml:space="preserve">
+    <value>删除组 {0}？</value>
+  </data>
+  <data name="MemberHint" xml:space="preserve">
+    <value>准确名称</value>
+  </data>
+  <data name="MemberNotFound" xml:space="preserve">
+    <value>找不到 {0}。</value>
+  </data>
+  <data name="KindCharacter" xml:space="preserve">
+    <value>角色</value>
+  </data>
+  <data name="KindCorporation" xml:space="preserve">
+    <value>军团</value>
+  </data>
+  <data name="KindAlliance" xml:space="preserve">
+    <value>联盟</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>移除</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>完成</value>
+  </data>
+  <data name="ServersTitle" xml:space="preserve">
+    <value>其他服务器</value>
+  </data>
+  <data name="ServersNote" xml:space="preserve">
+    <value>军团或联盟可以运行自己的服务器，存放其评论、文章、装配和布局。在此添加其地址，并用你的角色登录。其中的内容不会经过 eveconsole.com。</value>
+  </data>
+  <data name="ServerAddressHint" xml:space="preserve">
+    <value>guides.example.com</value>
+  </data>
+  <data name="AddServer" xml:space="preserve">
+    <value>添加服务器</value>
+  </data>
+  <data name="ServerForMembers" xml:space="preserve">
+    <value>仅限成员</value>
+  </data>
+  <data name="ServerForEveryone" xml:space="preserve">
+    <value>对所有人开放</value>
+  </data>
+  <data name="ConfirmRemoveServer" xml:space="preserve">
+    <value>移除 {0} 并退出登录？你在那里发布的内容会留在服务器上。</value>
+  </data>
+  <data name="ServerBadAddress" xml:space="preserve">
+    <value>这不是服务器地址。必须是以 https:// 开头的安全地址。</value>
+  </data>
+  <data name="ServerKnown" xml:space="preserve">
+    <value>该服务器已在此列表中。</value>
+  </data>
+  <data name="ServerNotOne" xml:space="preserve">
+    <value>该地址没有 EVE Console 服务器。</value>
+  </data>
+  <data name="ServerNoAnswer" xml:space="preserve">
+    <value>服务器没有响应：{0}</value>
+  </data>
+  <data name="ServerNewer" xml:space="preserve">
+    <value>该服务器需要更新版本的 EVE Console。</value>
+  </data>
+  <data name="ServerBorrowed" xml:space="preserve">
+    <value>该服务器使用另一服务器的 EVE 应用登录。它可能会以你的身份在那里使用你的登录，因此已被拒绝。</value>
+  </data>
+  <data name="ErrNotMember" xml:space="preserve">
+    <value>你的角色不是此服务器的成员。成员由其管理员决定。</value>
+  </data>
+  <data name="ErrFolderClosed" xml:space="preserve">
+    <value>你不能向该文件夹添加内容。</value>
+  </data>
+  <data name="ErrBadFolder" xml:space="preserve">
+    <value>该文件夹已不存在。</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>这不是网页地址。</value>
+  </data>
+  <data name="ErrNotAdmin" xml:space="preserve">
+    <value>只有服务器管理员可以执行此操作。</value>
+  </data>
+  <data name="ErrNotEmpty" xml:space="preserve">
+    <value>该文件夹中还有内容。请先移动或删除。</value>
+  </data>
+  <data name="ErrInUse" xml:space="preserve">
+    <value>有文件夹由该组负责。请先更改该文件夹。</value>
+  </data>
+  <data name="ErrTooMany" xml:space="preserve">
+    <value>服务器上的此类项目已达上限。</value>
+  </data>
+  <data name="ShowPage" xml:space="preserve">
+    <value>显示网页</value>
+  </data>
+  <data name="TipShowPage" xml:space="preserve">
+    <value>在此处显示。与使用网页浏览器一样，该网站会知道你的访问。此后，{0} 上的网页一经选中就会显示。</value>
+  </data>
+  <data name="PageBack" xml:space="preserve">
+    <value>后退</value>
+  </data>
+  <data name="PageForward" xml:space="preserve">
+    <value>前进</value>
+  </data>
+  <data name="PageReload" xml:space="preserve">
+    <value>重新加载</value>
+  </data>
+  <data name="PageTrouble" xml:space="preserve">
+    <value>网页已停止运行。请重新加载，或使用“在浏览器中打开”。</value>
+  </data>
+  <data name="PagesTitle" xml:space="preserve">
+    <value>网页</value>
+  </data>
+  <data name="PagesNote" xml:space="preserve">
+    <value>在 EVE Console 中显示的其他网站页面会保持你的登录状态，仅保存在此电脑上，并与你自己的浏览器分开。清除后将退出所有这些网站，EVE Console 在显示每个网站前会再次询问。</value>
+  </data>
+  <data name="ClearPages" xml:space="preserve">
+    <value>清除网页数据</value>
+  </data>
+  <data name="PagesCleared" xml:space="preserve">
+    <value>已清除。</value>
+  </data>
+  <data name="SetUpServer" xml:space="preserve">
+    <value>搭建自己的服务器…</value>
+  </data>
+  <data name="UpdateServer" xml:space="preserve">
+    <value>更新服务器</value>
+  </data>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>搭建自己的服务器</value>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>在你自己的 Cloudflare 账户上为你的军团或联盟搭建服务器。只有成员可以登录，成员由你决定。对一个军团来说，Cloudflare 的免费方案就足够了。</value>
+  </data>
+  <data name="SetupByHand" xml:space="preserve">
+    <value>手动搭建，或用 Docker 代替 Cloudflare</value>
+  </data>
+  <data name="SetupStepEve" xml:space="preserve">
+    <value>1. 在 EVE 注册一个应用</value>
+  </data>
+  <data name="SetupEveNote" xml:space="preserve">
+    <value>你的服务器使用自己专属的 EVE 应用来登录，其他服务器不得使用。不要选择任何权限范围（scope），回调地址必须与此完全一致：</value>
+  </data>
+  <data name="SetupEveLink" xml:space="preserve">
+    <value>EVE 开发者网站</value>
+  </data>
+  <data name="SetupClientId" xml:space="preserve">
+    <value>Client ID</value>
+  </data>
+  <data name="SetupStepCloudflare" xml:space="preserve">
+    <value>2. 连接你的 Cloudflare 账户</value>
+  </data>
+  <data name="SetupTokenNote" xml:space="preserve">
+    <value>使用模板 Edit Cloudflare Workers 创建令牌，并添加 D1: Edit；如果没有 Workers R2 Storage: Edit，也请添加。若使用自己的域名，还要为该域名添加 DNS: Edit。存放图片的 R2 必须先在 Cloudflare 控制台中启用；即使是免费方案也需要绑定银行卡。令牌只保存在这台电脑上，与网上商店使用的是同一个。</value>
+  </data>
+  <data name="SetupTokenLink" xml:space="preserve">
+    <value>创建令牌</value>
+  </data>
+  <data name="SetupTokenSaved" xml:space="preserve">
+    <value>已保存。粘贴另一个即可替换。</value>
+  </data>
+  <data name="SetupTokenPaste" xml:space="preserve">
+    <value>粘贴令牌</value>
+  </data>
+  <data name="SetupTokenWorks" xml:space="preserve">
+    <value>令牌可用于 {0}。</value>
+  </data>
+  <data name="SetupStepServer" xml:space="preserve">
+    <value>3. 你的服务器</value>
+  </data>
+  <data name="SetupName" xml:space="preserve">
+    <value>名称</value>
+  </data>
+  <data name="SetupNameHint" xml:space="preserve">
+    <value>成员看到的名称</value>
+  </data>
+  <data name="SetupAdmin" xml:space="preserve">
+    <value>由谁管理</value>
+  </data>
+  <data name="SetupWorker" xml:space="preserve">
+    <value>在 Cloudflare 上的名称</value>
+  </data>
+  <data name="SetupSubdomain" xml:space="preserve">
+    <value>你的 workers.dev 名称</value>
+  </data>
+  <data name="SetupFree" xml:space="preserve">
+    <value>免费地址：{0}</value>
+  </data>
+  <data name="SetupOwnDomain" xml:space="preserve">
+    <value>此账户上我自己的域名：</value>
+  </data>
+  <data name="SetupGo" xml:space="preserve">
+    <value>开始搭建</value>
+  </data>
+  <data name="SetupIncomplete" xml:space="preserve">
+    <value>请为服务器命名，并选择由哪个角色管理。</value>
+  </data>
+  <data name="SetupBadClientId" xml:space="preserve">
+    <value>这不是 Client ID。它由 32 个字母和数字组成，在 EVE 开发者网站上你的应用页面中。</value>
+  </data>
+  <data name="SetupBadWorker" xml:space="preserve">
+    <value>在 Cloudflare 上的名称只能包含小写字母、数字和连字符，最多 {0} 个。</value>
+  </data>
+  <data name="SetupNoDomain" xml:space="preserve">
+    <value>{0} 不属于此 Cloudflare 账户的任何域名。请先将域名添加到 Cloudflare，或使用免费地址。</value>
+  </data>
+  <data name="SetupAddressTaken" xml:space="preserve">
+    <value>{0} 已被此 Cloudflare 账户上的其他内容使用。</value>
+  </data>
+  <data name="SetupNeedsSubdomain" xml:space="preserve">
+    <value>此 Cloudflare 账户还没有 workers.dev 名称。请选择一个。</value>
+  </data>
+  <data name="SetupSubdomainTaken" xml:space="preserve">
+    <value>无法占用 {0}.workers.dev，可能已被他人使用。请换一个名称。（{1}）</value>
+  </data>
+  <data name="SetupClientIdUsed" xml:space="preserve">
+    <value>列表中的另一个服务器已在使用该 EVE 应用。请为此服务器单独注册一个。</value>
+  </data>
+  <data name="SetupWorkerTaken" xml:space="preserve">
+    <value>此 Cloudflare 账户上已有另一个名为 {0} 的内容。请换一个 Cloudflare 名称，以免将其替换。</value>
+  </data>
+  <data name="SetupNewerThere" xml:space="preserve">
+    <value>那里的服务器比此 EVE Console 能安装的版本更新，因此未作改动。</value>
+  </data>
+  <data name="SetupReading" xml:space="preserve">
+    <value>正在查找最新版本…</value>
+  </data>
+  <data name="SetupDatabase" xml:space="preserve">
+    <value>正在准备数据库…</value>
+  </data>
+  <data name="SetupBucket" xml:space="preserve">
+    <value>正在准备图片存储…</value>
+  </data>
+  <data name="SetupUploading" xml:space="preserve">
+    <value>正在上传版本 {0}…</value>
+  </data>
+  <data name="SetupOnAddress" xml:space="preserve">
+    <value>正在部署到 {0}…</value>
+  </data>
+  <data name="SetupWaiting" xml:space="preserve">
+    <value>正在等待响应。新地址可能需要一两分钟…</value>
+  </data>
+  <data name="SetupDone" xml:space="preserve">
+    <value>你的服务器已在 {0} 上线，并已加入列表。请在那里登录。然后打开“文章”，选择该服务器，点击“组”，把你的军团或联盟加入“成员”：在此之前其他人都无法登录。</value>
+  </data>
+  <data name="SetupNotAnswering" xml:space="preserve">
+    <value>你的服务器位于 {0}，但尚未响应。请几分钟后在“其他服务器”中添加该地址。</value>
+  </data>
+  <data name="SetupNotFromHere" xml:space="preserve">
+    <value>此服务器不是从 EVE Console 搭建的，无法在此更新。</value>
+  </data>
+  <data name="SetupGone" xml:space="preserve">
+    <value>Cloudflare 账户上已没有名为 {0} 的服务器。</value>
+  </data>
+  <data name="SetupIsNewest" xml:space="preserve">
+    <value>已是最新版本 {0}。</value>
+  </data>
+  <data name="SetupUpdated" xml:space="preserve">
+    <value>已更新到 {0}。</value>
+  </data>
+  <data name="SetupNeedsToken" xml:space="preserve">
+    <value>此电脑上没有保存 Cloudflare 令牌。</value>
+  </data>
+  <data name="SetupNeedsR2" xml:space="preserve">
+    <value>此 Cloudflare 账户尚未启用存放图片的 R2。请在 Cloudflare 控制台中打开 R2 并启用，然后重试。</value>
+  </data>
+  <data name="SetupTokenShort" xml:space="preserve">
+    <value>该令牌没有此权限。它需要 Workers Scripts: Edit、D1: Edit 和 Workers R2 Storage: Edit；使用自己的域名时还需要 Workers Routes: Edit 和 DNS: Edit。（{0}）</value>
+  </data>
+  <data name="SetupNeedsNewerApp" xml:space="preserve">
+    <value>最新的服务器需要更新的 EVE Console。请先更新 EVE Console。</value>
+  </data>
+  <data name="SetupNoRelease" xml:space="preserve">
+    <value>没有可安装的版本：{0}</value>
+  </data>
+  <data name="SetupTimedOut" xml:space="preserve">
+    <value>未能及时收到响应。请重试：会从中断处继续。</value>
+  </data>
+  <data name="SetupFailed" xml:space="preserve">
+    <value>已停止：{0} 请重试：会从中断处继续。</value>
+  </data>
+  <data name="TabWebPage" xml:space="preserve">
+    <value>网页</value>
+  </data>
+  <data name="PageTypeHint" xml:space="preserve">
+    <value>地址，例如 example.com</value>
+  </data>
+  <data name="PageNotAddress" xml:space="preserve">
+    <value>这不是网页地址。</value>
+  </data>
+  <data name="PageBlank" xml:space="preserve">
+    <value>在上方输入网页地址，然后按回车。</value>
+  </data>
+  <data name="PageAsk" xml:space="preserve">
+    <value>此处将显示 {0} 上的页面。与使用浏览器一样，该网站会看到你的访问。</value>
+  </data>
 </root>

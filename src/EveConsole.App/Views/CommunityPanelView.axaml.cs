@@ -40,6 +40,7 @@ public partial class CommunityPanelView : UserControl
         _vm = now;
         if (now is null) return;
         (now.Confirm, now.AskReport) = CommunityDialogs.For(this);
+        now.AskArticle = CommunityDialogs.PickArticle(this);
         now.Opened();
     }
 }

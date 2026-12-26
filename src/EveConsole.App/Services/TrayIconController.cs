@@ -100,6 +100,11 @@ public sealed class TrayIconController
                 Menu        = BuildMenu(),
             };
 
+            // ⚠️ Attached to the application, which is what puts it on the screen. Since Avalonia 12 an
+            // icon that is only made shows nothing and says nothing, and closing the window to the
+            // notification area then left no way back to it.
+            if (Application.Current is { } app) TrayIcon.SetIcons(app, [_icon]);
+
             // Double-click is the convention for "give me the window back"; Avalonia surfaces a
             // single Clicked, so a double-click (or a single one) brings it back.
             _icon.Clicked += (_, _) => ShowWindow?.Invoke();
@@ -132,7 +137,7 @@ public sealed class TrayIconController
 
         if (_icon is null) return;
 
-        _icon.IsVisible = false;
+        if (Application.Current is { } app) TrayIcon.GetIcons(app)?.Remove(_icon);   // which takes it off the screen
         _icon.Dispose();
         _icon = null;
     }

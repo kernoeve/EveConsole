@@ -259,4 +259,505 @@
   <data name="DeletedAllMine" xml:space="preserve">
     <value>Удалено публикаций: {0:N0}</value>
   </data>
+  <data name="SubjectItem" xml:space="preserve">
+    <value>Предмет</value>
+  </data>
+  <data name="SubjectSystem" xml:space="preserve">
+    <value>Система</value>
+  </data>
+  <data name="SubjectConstellation" xml:space="preserve">
+    <value>Созвездие</value>
+  </data>
+  <data name="SubjectRegion" xml:space="preserve">
+    <value>Сектор</value>
+  </data>
+  <data name="SubjectStation" xml:space="preserve">
+    <value>Станция</value>
+  </data>
+  <data name="LinkHint" xml:space="preserve">
+    <value>Связать с предметом, системой, созвездием, сектором или станцией</value>
+  </data>
+  <data name="TipAddLink" xml:space="preserve">
+    <value>То, с чем вы это свяжете, покажет его на своей вкладке «Сообщество».</value>
+  </data>
+  <data name="AddLink" xml:space="preserve">
+    <value>Связать</value>
+  </data>
+  <data name="TipRemoveLink" xml:space="preserve">
+    <value>Убрать связь</value>
+  </data>
+  <data name="LinksFull" xml:space="preserve">
+    <value>Связей: {0}, это предел.</value>
+  </data>
+  <data name="LinkNotFound" xml:space="preserve">
+    <value>По запросу «{0}» ничего не найдено.</value>
+  </data>
+  <data name="LinkArticle" xml:space="preserve">
+    <value>Связать статью</value>
+  </data>
+  <data name="TipLinkArticle" xml:space="preserve">
+    <value>Показывает здесь и статью, которую вы уже написали.</value>
+  </data>
+  <data name="LinkArticleTo" xml:space="preserve">
+    <value>Какую из ваших статей связать с {0}?</value>
+  </data>
+  <data name="NoArticlesToLink" xml:space="preserve">
+    <value>У вас нет других статей, которые можно здесь связать.</value>
+  </data>
+  <data name="TabArticles" xml:space="preserve">
+    <value>Статьи</value>
+  </data>
+  <data name="KindLink" xml:space="preserve">
+    <value>Веб-страница</value>
+  </data>
+  <data name="FilterLinks" xml:space="preserve">
+    <value>Веб-страницы</value>
+  </data>
+  <data name="LastChangedBy" xml:space="preserve">
+    <value>последнее изменение: {0}</value>
+  </data>
+  <data name="AddWebPage" xml:space="preserve">
+    <value>Добавить веб-страницу</value>
+  </data>
+  <data name="TipAddWebPage" xml:space="preserve">
+    <value>Добавляет сюда статью с другого сайта. Сама страница остаётся на месте, хранится только её адрес.</value>
+  </data>
+  <data name="HeadingLink" xml:space="preserve">
+    <value>Веб-страница</value>
+  </data>
+  <data name="LinkNote" xml:space="preserve">
+    <value>Сама страница не копируется: её показывает собственный сайт тому, кто её открывает.</value>
+  </data>
+  <data name="UrlHint" xml:space="preserve">
+    <value>Адрес страницы, начинающийся с https://</value>
+  </data>
+  <data name="LinkBodyHint" xml:space="preserve">
+    <value>О чём она, в нескольких словах. Можно оставить пустым.</value>
+  </data>
+  <data name="OpenInBrowser" xml:space="preserve">
+    <value>Открыть в браузере</value>
+  </data>
+  <data name="TipServer" xml:space="preserve">
+    <value>Какой сервер</value>
+  </data>
+  <data name="ServerReadersNote" xml:space="preserve">
+    <value>Это могут прочитать все, кто вошёл на {0}, вместе с именем вашего персонажа.</value>
+  </data>
+  <data name="Browsable" xml:space="preserve">
+    <value>Показывать в инструменте «Статьи»</value>
+  </data>
+  <data name="TipBrowsable" xml:space="preserve">
+    <value>Помещает её в папку, где её находят при просмотре. Иначе её находят поиском и там, с чем она связана.</value>
+  </data>
+  <data name="Folder" xml:space="preserve">
+    <value>Папка</value>
+  </data>
+  <data name="NoFolder" xml:space="preserve">
+    <value>Не в папке</value>
+  </data>
+  <data name="NoFolderForYou" xml:space="preserve">
+    <value>На этом сервере нет папки, в которую вы можете добавлять.</value>
+  </data>
+  <data name="MoveToFolder" xml:space="preserve">
+    <value>Переместить в папку</value>
+  </data>
+  <data name="Move" xml:space="preserve">
+    <value>Переместить</value>
+  </data>
+  <data name="SearchArticlesHint" xml:space="preserve">
+    <value>Поиск по названиям и меткам</value>
+  </data>
+  <data name="NoArticles" xml:space="preserve">
+    <value>В папках пока нет статей.</value>
+  </data>
+  <data name="ArticlesSignedOut" xml:space="preserve">
+    <value>Статьи других пользователей EVE Console — часть необязательных онлайн-служб. Войдите одним персонажем EVE, чтобы читать их, или добавьте собственный сервер своей корпорации или альянса.</value>
+  </data>
+  <data name="FolderForEveryone" xml:space="preserve">
+    <value>Статьи сюда могут добавлять все.</value>
+  </data>
+  <data name="FolderForAdmins" xml:space="preserve">
+    <value>Статьи сюда могут добавлять только администраторы сервера.</value>
+  </data>
+  <data name="FolderForGroups" xml:space="preserve">
+    <value>Статьи сюда могут добавлять только эти группы: {0}</value>
+  </data>
+  <data name="NewFolder" xml:space="preserve">
+    <value>Новая папка</value>
+  </data>
+  <data name="EditFolder" xml:space="preserve">
+    <value>Изменить папку</value>
+  </data>
+  <data name="DeleteFolder" xml:space="preserve">
+    <value>Удалить папку</value>
+  </data>
+  <data name="ConfirmDeleteFolder" xml:space="preserve">
+    <value>Удалить папку {0}? Удалить можно только пустую папку.</value>
+  </data>
+  <data name="FolderName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="FolderInside" xml:space="preserve">
+    <value>Внутри</value>
+  </data>
+  <data name="TopLevel" xml:space="preserve">
+    <value>Верхний уровень</value>
+  </data>
+  <data name="WhoMayAdd" xml:space="preserve">
+    <value>Кто может добавлять сюда статьи</value>
+  </data>
+  <data name="AddAsAbove" xml:space="preserve">
+    <value>Как в папке выше (на верхнем уровне — только администраторы)</value>
+  </data>
+  <data name="AddEveryone" xml:space="preserve">
+    <value>Все</value>
+  </data>
+  <data name="AddGroups" xml:space="preserve">
+    <value>Эти группы</value>
+  </data>
+  <data name="AddAdmins" xml:space="preserve">
+    <value>Только администраторы</value>
+  </data>
+  <data name="WhoMayEdit" xml:space="preserve">
+    <value>Кто может изменять статьи здесь</value>
+  </data>
+  <data name="EditAsAbove" xml:space="preserve">
+    <value>Как в папке выше (на верхнем уровне — автор)</value>
+  </data>
+  <data name="EditAuthor" xml:space="preserve">
+    <value>Только автор</value>
+  </data>
+  <data name="EditShared" xml:space="preserve">
+    <value>Все, кто может добавлять сюда статьи</value>
+  </data>
+  <data name="FolderReadNote" xml:space="preserve">
+    <value>Всё, что лежит в папках, может читать каждый, кто может войти на сервер.</value>
+  </data>
+  <data name="SaveFolder" xml:space="preserve">
+    <value>Сохранить</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Группы</value>
+  </data>
+  <data name="TipGroups" xml:space="preserve">
+    <value>Кто может входить, кто администраторы, и группы, которым можно доверить папки</value>
+  </data>
+  <data name="GroupsOn" xml:space="preserve">
+    <value>Группы на {0}</value>
+  </data>
+  <data name="GroupMembers" xml:space="preserve">
+    <value>Участники</value>
+  </data>
+  <data name="GroupAdmins" xml:space="preserve">
+    <value>Администраторы</value>
+  </data>
+  <data name="AboutMembers" xml:space="preserve">
+    <value>Кто может войти на этот сервер. Корпорация или альянс означает всех, кто состоит в них сейчас.</value>
+  </data>
+  <data name="AboutMembersOpen" xml:space="preserve">
+    <value>Этот сервер открыт для всех, поэтому для входа не нужно быть в этом списке.</value>
+  </data>
+  <data name="AboutAdmins" xml:space="preserve">
+    <value>Кто управляет сервером: они создают папки и группы и могут добавлять в любую папку. Только персонажи.</value>
+  </data>
+  <data name="AboutGroup" xml:space="preserve">
+    <value>Ваша собственная группа, например руководство корпорации. Ей можно доверить папки.</value>
+  </data>
+  <data name="NewGroupHint" xml:space="preserve">
+    <value>Новая группа</value>
+  </data>
+  <data name="DeleteGroup" xml:space="preserve">
+    <value>Удалить группу</value>
+  </data>
+  <data name="ConfirmDeleteGroup" xml:space="preserve">
+    <value>Удалить группу {0}?</value>
+  </data>
+  <data name="MemberHint" xml:space="preserve">
+    <value>Точное имя</value>
+  </data>
+  <data name="MemberNotFound" xml:space="preserve">
+    <value>{0}: не найдено.</value>
+  </data>
+  <data name="KindCharacter" xml:space="preserve">
+    <value>Персонаж</value>
+  </data>
+  <data name="KindCorporation" xml:space="preserve">
+    <value>Корпорация</value>
+  </data>
+  <data name="KindAlliance" xml:space="preserve">
+    <value>Альянс</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Убрать</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Готово</value>
+  </data>
+  <data name="ServersTitle" xml:space="preserve">
+    <value>Другие серверы</value>
+  </data>
+  <data name="ServersNote" xml:space="preserve">
+    <value>Корпорация или альянс может держать собственный сервер для своих комментариев, статей, фитов и раскладок. Добавьте здесь его адрес и войдите своим персонажем. Ничто с него не проходит через eveconsole.com.</value>
+  </data>
+  <data name="ServerAddressHint" xml:space="preserve">
+    <value>guides.example.com</value>
+  </data>
+  <data name="AddServer" xml:space="preserve">
+    <value>Добавить сервер</value>
+  </data>
+  <data name="ServerForMembers" xml:space="preserve">
+    <value>Только для участников</value>
+  </data>
+  <data name="ServerForEveryone" xml:space="preserve">
+    <value>Открыт для всех</value>
+  </data>
+  <data name="ConfirmRemoveServer" xml:space="preserve">
+    <value>Убрать {0} и выйти с него? То, что вы там опубликовали, останется на сервере.</value>
+  </data>
+  <data name="ServerBadAddress" xml:space="preserve">
+    <value>Это не адрес сервера. Он должен быть защищённым и начинаться с https://.</value>
+  </data>
+  <data name="ServerKnown" xml:space="preserve">
+    <value>Этот сервер уже здесь.</value>
+  </data>
+  <data name="ServerNotOne" xml:space="preserve">
+    <value>По этому адресу нет сервера EVE Console.</value>
+  </data>
+  <data name="ServerNoAnswer" xml:space="preserve">
+    <value>Сервер не ответил: {0}</value>
+  </data>
+  <data name="ServerNewer" xml:space="preserve">
+    <value>Этому серверу нужна более новая EVE Console.</value>
+  </data>
+  <data name="ServerBorrowed" xml:space="preserve">
+    <value>Этот сервер выполняет вход через приложение EVE другого сервера. Он мог бы войти туда от вашего имени, поэтому отклонён.</value>
+  </data>
+  <data name="ErrNotMember" xml:space="preserve">
+    <value>Ваш персонаж не участник этого сервера. Это решают его администраторы.</value>
+  </data>
+  <data name="ErrFolderClosed" xml:space="preserve">
+    <value>Вы не можете добавлять в эту папку.</value>
+  </data>
+  <data name="ErrBadFolder" xml:space="preserve">
+    <value>Этой папки больше нет.</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>Это не адрес веб-страницы.</value>
+  </data>
+  <data name="ErrNotAdmin" xml:space="preserve">
+    <value>Это могут только администраторы сервера.</value>
+  </data>
+  <data name="ErrNotEmpty" xml:space="preserve">
+    <value>В этой папке ещё что-то есть. Сначала переместите или удалите это.</value>
+  </data>
+  <data name="ErrInUse" xml:space="preserve">
+    <value>Этой группе доверена папка. Сначала измените папку.</value>
+  </data>
+  <data name="ErrTooMany" xml:space="preserve">
+    <value>На сервере их уже предельное количество.</value>
+  </data>
+  <data name="ShowPage" xml:space="preserve">
+    <value>Показать страницу</value>
+  </data>
+  <data name="TipShowPage" xml:space="preserve">
+    <value>Показывает её здесь. Сайт увидит ваш визит, как и в веб-браузере. После этого страницы {0} показываются сразу, как только вы их выберете.</value>
+  </data>
+  <data name="PageBack" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="PageForward" xml:space="preserve">
+    <value>Вперёд</value>
+  </data>
+  <data name="PageReload" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="PageTrouble" xml:space="preserve">
+    <value>Страница перестала работать. Обновите её или нажмите «Открыть в браузере».</value>
+  </data>
+  <data name="PagesTitle" xml:space="preserve">
+    <value>Веб-страницы</value>
+  </data>
+  <data name="PagesNote" xml:space="preserve">
+    <value>Страницы других сайтов, показанные в EVE Console, сохраняют ваш вход на них — только на этом компьютере и отдельно от вашего браузера. Очистка выполнит выход со всех этих сайтов, и EVE Console снова спросит перед показом каждого.</value>
+  </data>
+  <data name="ClearPages" xml:space="preserve">
+    <value>Очистить данные веб-страниц</value>
+  </data>
+  <data name="PagesCleared" xml:space="preserve">
+    <value>Очищено.</value>
+  </data>
+  <data name="SetUpServer" xml:space="preserve">
+    <value>Создать свой…</value>
+  </data>
+  <data name="UpdateServer" xml:space="preserve">
+    <value>Обновить сервер</value>
+  </data>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Создание своего сервера</value>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>Сервер для вашей корпорации или альянса на вашей собственной учётной записи Cloudflare. Войти могут только участники, и вы решаете, кто они. Корпорации хватит бесплатного тарифа Cloudflare.</value>
+  </data>
+  <data name="SetupByHand" xml:space="preserve">
+    <value>Вручную или с Docker вместо Cloudflare</value>
+  </data>
+  <data name="SetupStepEve" xml:space="preserve">
+    <value>1. Зарегистрируйте приложение в EVE</value>
+  </data>
+  <data name="SetupEveNote" xml:space="preserve">
+    <value>Ваш сервер выполняет вход через собственное приложение EVE, которым не пользуется никакой другой сервер. Не выбирайте разрешений (scopes) и укажите в точности этот адрес обратного вызова:</value>
+  </data>
+  <data name="SetupEveLink" xml:space="preserve">
+    <value>Сайт EVE для разработчиков</value>
+  </data>
+  <data name="SetupClientId" xml:space="preserve">
+    <value>Client ID</value>
+  </data>
+  <data name="SetupStepCloudflare" xml:space="preserve">
+    <value>2. Подключите учётную запись Cloudflare</value>
+  </data>
+  <data name="SetupTokenNote" xml:space="preserve">
+    <value>Создайте токен по шаблону Edit Cloudflare Workers и добавьте D1: Edit, а если его нет, то и Workers R2 Storage: Edit. Для своего домена добавьте ещё DNS: Edit для этого домена. R2, где хранятся картинки, нужно включить в панели Cloudflare; карту там просят и на бесплатном тарифе. Токен остаётся на этом компьютере, его же использует веб-магазин.</value>
+  </data>
+  <data name="SetupTokenLink" xml:space="preserve">
+    <value>Создать токен</value>
+  </data>
+  <data name="SetupTokenSaved" xml:space="preserve">
+    <value>Сохранён. Вставьте другой, чтобы заменить.</value>
+  </data>
+  <data name="SetupTokenPaste" xml:space="preserve">
+    <value>Вставьте токен</value>
+  </data>
+  <data name="SetupTokenWorks" xml:space="preserve">
+    <value>Токен работает для {0}.</value>
+  </data>
+  <data name="SetupStepServer" xml:space="preserve">
+    <value>3. Ваш сервер</value>
+  </data>
+  <data name="SetupName" xml:space="preserve">
+    <value>Название</value>
+  </data>
+  <data name="SetupNameHint" xml:space="preserve">
+    <value>Как его увидят участники</value>
+  </data>
+  <data name="SetupAdmin" xml:space="preserve">
+    <value>Кто им управляет</value>
+  </data>
+  <data name="SetupWorker" xml:space="preserve">
+    <value>Имя на Cloudflare</value>
+  </data>
+  <data name="SetupSubdomain" xml:space="preserve">
+    <value>Ваше имя на workers.dev</value>
+  </data>
+  <data name="SetupFree" xml:space="preserve">
+    <value>Бесплатный адрес: {0}</value>
+  </data>
+  <data name="SetupOwnDomain" xml:space="preserve">
+    <value>Мой домен на этой учётной записи:</value>
+  </data>
+  <data name="SetupGo" xml:space="preserve">
+    <value>Создать</value>
+  </data>
+  <data name="SetupIncomplete" xml:space="preserve">
+    <value>Дайте серверу название и выберите, какой персонаж им управляет.</value>
+  </data>
+  <data name="SetupBadClientId" xml:space="preserve">
+    <value>Это не Client ID. Он состоит из 32 букв и цифр и указан на странице вашего приложения на сайте EVE для разработчиков.</value>
+  </data>
+  <data name="SetupBadWorker" xml:space="preserve">
+    <value>Имя на Cloudflare может состоять из строчных букв, цифр и дефисов, не более {0}.</value>
+  </data>
+  <data name="SetupNoDomain" xml:space="preserve">
+    <value>{0} не относится ни к одному домену этой учётной записи Cloudflare. Сначала добавьте домен в Cloudflare или возьмите бесплатный адрес.</value>
+  </data>
+  <data name="SetupAddressTaken" xml:space="preserve">
+    <value>{0} уже занят чем-то другим на этой учётной записи Cloudflare.</value>
+  </data>
+  <data name="SetupNeedsSubdomain" xml:space="preserve">
+    <value>У этой учётной записи Cloudflare ещё нет имени на workers.dev. Выберите его.</value>
+  </data>
+  <data name="SetupSubdomainTaken" xml:space="preserve">
+    <value>Не удалось занять {0}.workers.dev: возможно, оно уже чьё-то. Попробуйте другое имя. ({1})</value>
+  </data>
+  <data name="SetupClientIdUsed" xml:space="preserve">
+    <value>Другой сервер из вашего списка уже использует это приложение EVE. Зарегистрируйте отдельное для этого сервера.</value>
+  </data>
+  <data name="SetupWorkerTaken" xml:space="preserve">
+    <value>На этой учётной записи Cloudflare уже есть что-то другое с именем {0}. Выберите другое имя на Cloudflare, чтобы не заменить его.</value>
+  </data>
+  <data name="SetupNewerThere" xml:space="preserve">
+    <value>Сервер там новее, чем может установить эта EVE Console, поэтому он оставлен как есть.</value>
+  </data>
+  <data name="SetupReading" xml:space="preserve">
+    <value>Поиск последнего выпуска…</value>
+  </data>
+  <data name="SetupDatabase" xml:space="preserve">
+    <value>Подготовка базы данных…</value>
+  </data>
+  <data name="SetupBucket" xml:space="preserve">
+    <value>Подготовка хранилища картинок…</value>
+  </data>
+  <data name="SetupUploading" xml:space="preserve">
+    <value>Отправка версии {0}…</value>
+  </data>
+  <data name="SetupOnAddress" xml:space="preserve">
+    <value>Размещение по адресу {0}…</value>
+  </data>
+  <data name="SetupWaiting" xml:space="preserve">
+    <value>Ожидание ответа. Новому адресу может понадобиться минута-другая…</value>
+  </data>
+  <data name="SetupDone" xml:space="preserve">
+    <value>Ваш сервер работает по адресу {0} и есть в списке. Войдите на него. Затем откройте «Статьи», выберите сервер, нажмите «Группы» и добавьте свою корпорацию или альянс в «Участники»: до этого никто другой войти не сможет.</value>
+  </data>
+  <data name="SetupNotAnswering" xml:space="preserve">
+    <value>Ваш сервер находится по адресу {0}, но пока не отвечает. Через несколько минут добавьте этот адрес в разделе «Другие серверы».</value>
+  </data>
+  <data name="SetupNotFromHere" xml:space="preserve">
+    <value>Этот сервер создан не из EVE Console, поэтому обновить его отсюда нельзя.</value>
+  </data>
+  <data name="SetupGone" xml:space="preserve">
+    <value>На учётной записи Cloudflare больше нет сервера с именем {0}.</value>
+  </data>
+  <data name="SetupIsNewest" xml:space="preserve">
+    <value>Уже установлен последний выпуск, {0}.</value>
+  </data>
+  <data name="SetupUpdated" xml:space="preserve">
+    <value>Обновлён до {0}.</value>
+  </data>
+  <data name="SetupNeedsToken" xml:space="preserve">
+    <value>На этом компьютере нет сохранённого токена Cloudflare.</value>
+  </data>
+  <data name="SetupNeedsR2" xml:space="preserve">
+    <value>R2, где хранятся картинки, не включён для этой учётной записи Cloudflare. Откройте R2 в панели Cloudflare, включите его и попробуйте снова.</value>
+  </data>
+  <data name="SetupTokenShort" xml:space="preserve">
+    <value>Токену это не разрешено. Ему нужны Workers Scripts: Edit, D1: Edit и Workers R2 Storage: Edit, а для своего домена ещё Workers Routes: Edit и DNS: Edit. ({0})</value>
+  </data>
+  <data name="SetupNeedsNewerApp" xml:space="preserve">
+    <value>Последней версии сервера нужна более новая EVE Console. Сначала обновите EVE Console.</value>
+  </data>
+  <data name="SetupNoRelease" xml:space="preserve">
+    <value>Нет выпуска, который можно установить: {0}</value>
+  </data>
+  <data name="SetupTimedOut" xml:space="preserve">
+    <value>Ответ не пришёл вовремя. Попробуйте ещё раз: работа продолжится с того места, где остановилась.</value>
+  </data>
+  <data name="SetupFailed" xml:space="preserve">
+    <value>Работа остановилась: {0} Попробуйте ещё раз: она продолжится с того же места.</value>
+  </data>
+  <data name="TabWebPage" xml:space="preserve">
+    <value>Веб-страница</value>
+  </data>
+  <data name="PageTypeHint" xml:space="preserve">
+    <value>Адрес, например example.com</value>
+  </data>
+  <data name="PageNotAddress" xml:space="preserve">
+    <value>Это не адрес веб-страницы.</value>
+  </data>
+  <data name="PageBlank" xml:space="preserve">
+    <value>Введите выше адрес страницы и нажмите Enter.</value>
+  </data>
+  <data name="PageAsk" xml:space="preserve">
+    <value>Здесь должна показываться страница сайта {0}. Сайт увидит ваше посещение, как и в браузере.</value>
+  </data>
 </root>

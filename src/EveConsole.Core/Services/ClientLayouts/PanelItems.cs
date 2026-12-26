@@ -120,20 +120,26 @@ public static class PanelControls
     /// <summary>Only a container of tabs splits.</summary>
     public static bool Splits(ControlOptions? options) => HoldsTabs(options) && options?.ContainerSplit == true;
 
+    /// <summary>The one tool a container can hold several of: each is a page of its own.</summary>
+    public const string WebPageTool = "web_page";
+
     /// <summary>
     /// The tools a container opens with, as they apply: one tool and no closing it when it holds one
-    /// tool, and each tool only once, as a tool is only ever open in one place.
+    /// tool, and each tool only once, as a tool is only ever open in one place. A web page once for each address.
     /// </summary>
     public static IReadOnlyList<ContainerTool> ToolsOf(ControlOptions? options)
     {
         var tools = (options?.ContainerTools ?? [])
             .Where(t => t.ToolId.Length > 0)
-            .DistinctBy(t => t.ToolId)
-            .Select(t => new ContainerTool { ToolId = t.ToolId, CanClose = t.CanClose, Layout = t.Layout })
+            .DistinctBy(t => (t.ToolId, t.ToolId == WebPageTool ? t.Address : null))
+            .Select(t => Of(t, t.CanClose))
             .ToList();
         if (HoldsTabs(options)) return tools;
-        return [.. tools.Take(1).Select(t => new ContainerTool { ToolId = t.ToolId, CanClose = false, Layout = t.Layout })];
+        return [.. tools.Take(1).Select(t => Of(t, canClose: false))];
     }
+
+    private static ContainerTool Of(ContainerTool t, bool canClose) =>
+        new() { ToolId = t.ToolId, CanClose = canClose, Layout = t.Layout, Address = t.Address, Name = t.Name };
 }
 
 /// <summary>Where a menu opens a tool, besides a Tool Container's id.</summary>

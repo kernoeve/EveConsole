@@ -1,4 +1,6 @@
+using System.Collections.ObjectModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.Reactive;
 using EveConsole.Localization;
 using EveConsole.Services;
@@ -8,13 +10,16 @@ using ReactiveUI;
 namespace EveConsole.ViewModels;
 
 /// <summary>
-/// Settings → Online Services: the optional sign-in. Nothing on eveconsole.com is available until
-/// it has been done, and it covers every client attached to this database.
+/// Settings → Online Services: the optional sign-in, and the servers the user added beside it. Nothing
+/// on a server is available until its sign-in has been done, and it covers every client attached to
+/// this database.
 /// </summary>
 public class OnlineServicesSettingsViewModel : ReactiveObject
 {
     private readonly OnlineServices _online;
     private readonly CommunityService _community;
+    private readonly OnlineServers _servers;
+    private readonly ServerSetup _setup;
 
     // EVE's page sends nothing back if its tab is simply closed, so the wait is always bounded,
     // and can be abandoned.
@@ -22,15 +27,20 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
 
     private CancellationTokenSource? _signInCts;
 
-    public OnlineServicesSettingsViewModel(OnlineServices online, CommunityService community)
+    public OnlineServicesSettingsViewModel(OnlineServices online, CommunityService community, OnlineServers servers, ServerSetup setup)
     {
         _online    = online;
         _community = community;
+        _servers   = servers;
+        _setup     = setup;
 
         SignInCommand    = ReactiveCommand.CreateFromTask(SignInAsync);
         CancelCommand    = ReactiveCommand.Create(() => { _signInCts?.Cancel(); });
         SignOutCommand   = ReactiveCommand.CreateFromTask(SignOutAsync);
         DeleteMineCommand = ReactiveCommand.CreateFromTask(DeleteMineAsync);
+        AddServerCommand = ReactiveCommand.CreateFromTask(AddServerAsync, this.WhenAnyValue(x => x.ServerAddress, a => a.Trim().Length > 0));
+        SetUpServerCommand = ReactiveCommand.CreateFromTask(SetUpServerAsync);
+        ClearPagesCommand = ReactiveCommand.CreateFromTask(ClearPagesAsync);
         OpenTermsCommand = ReactiveCommand.Create(() => OpenUrl(OnlineServices.TermsUrl));
     }
 
@@ -40,8 +50,26 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> OpenTermsCommand { get; }
     public ReactiveCommand<Unit, Unit> DeleteMineCommand { get; }
 
+    public ReactiveCommand<Unit, Unit> AddServerCommand { get; }
+    public ReactiveCommand<Unit, Unit> SetUpServerCommand { get; }
+
+    public ReactiveCommand<Unit, Unit> ClearPagesCommand { get; }
+    public bool ShowsPages => WebPages.IsAvailable;
+
+    private string _pagesStatus = "";
+    public string PagesStatus { get => _pagesStatus; private set => this.RaiseAndSetIfChanged(ref _pagesStatus, value); }
+
+    private async Task ClearPagesAsync()
+    {
+        await WebPages.ClearAsync();
+        PagesStatus = CommunityText.PagesCleared;
+    }
+
     /// <summary>Asks a yes or no. Set by the window.</summary>
     public Func<string, Task<bool>>? Confirm { get; set; }
+
+    /// <summary>Shows the window that sets a server up, until it is closed. Set by the window.</summary>
+    public Func<ServerSetupViewModel, Task>? ShowSetup { get; set; }
 
     private bool _isSignedIn;
     public bool IsSignedIn
@@ -112,21 +140,25 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
         }
     }
 
-    private async Task SignInAsync()
+    private Task SignInAsync() => SignInAsync(_online, RefreshAsync, said => Status = said);
+
+    /// <summary>One sign-in at a time, whichever server it is for: the browser comes back to one place.</summary>
+    private async Task SignInAsync(OnlineServices to, Func<Task> refresh, Action<string> say)
     {
+        if (IsSigningIn) return;
         using var cts = new CancellationTokenSource(SignInTimeout);
         _signInCts = cts;
         IsSigningIn = true;
-        Status = SettingsText.OnlineWaitingForBrowser;
+        say(SettingsText.OnlineWaitingForBrowser);
         try
         {
-            var outcome = await _online.SignInAsync(cts.Token);
-            if (outcome.Ok) await RefreshAsync();
-            else Status = outcome.Message;
+            var outcome = await to.SignInAsync(cts.Token);
+            if (outcome.Ok) await refresh();
+            else say(outcome.Message);
         }
         catch (OperationCanceledException)
         {
-            Status = SettingsText.OnlineSignInCancelled;
+            say(SettingsText.OnlineSignInCancelled);
         }
         finally
         {
@@ -147,6 +179,77 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
         if (!await Confirm(string.Format(CommunityText.ConfirmDeleteAllMine, account.CharacterName))) return;
         var answer = await _community.RemoveAllMineAsync();
         Status = answer.Value is { } gone ? string.Format(CommunityText.DeletedAllMine, gone.Removed) : answer.Error ?? "";
+    }
+
+    // ── Other servers ────────────────────────────────────────────────────────
+
+    public ObservableCollection<ServerRowVm> Servers { get; } = [];
+
+    private string _serverAddress = "";
+    public string ServerAddress { get => _serverAddress; set => this.RaiseAndSetIfChanged(ref _serverAddress, value ?? ""); }
+
+    private string _serverStatus = "";
+    public string ServerStatus { get => _serverStatus; private set => this.RaiseAndSetIfChanged(ref _serverStatus, value); }
+
+    public async Task RefreshServersAsync()
+    {
+        var added = (await _servers.AllAsync()).Where(s => !s.Server.IsEveConsole).ToList();
+        if (!added.SequenceEqual(Servers.Select(s => s.Connection)))
+        {
+            Servers.Clear();
+            foreach (var s in added) Servers.Add(new ServerRowVm(s, await _setup.DeploymentAsync(s.Server) is not null, SignInAsync, SignOutAsync, UpdateAsync, RemoveAsync));
+        }
+        foreach (var row in Servers.ToList()) await row.RefreshAsync();
+    }
+
+    private async Task AddServerAsync()
+    {
+        ServerStatus = CommonText.Loading;
+        var added = await _servers.AddAsync(ServerAddress);
+        ServerStatus = added.Error ?? "";
+        if (!added.Ok) return;
+        ServerAddress = "";
+        await RefreshServersAsync();
+    }
+
+    private async Task SetUpServerAsync()
+    {
+        if (ShowSetup is null) return;
+        using var setup = new ServerSetupViewModel(_setup);
+        await ShowSetup(setup);
+        // One that is up but did not answer in time is left where Add Server finds it.
+        if (setup.Outcome is { Ok: true } made) { ServerAddress = made.Server is null ? made.Address : ""; ServerStatus = made.Text; }
+        await RefreshServersAsync();
+    }
+
+    private async Task UpdateAsync(ServerRowVm row)
+    {
+        var running = true;
+        var outcome = await _setup.UpdateAsync(row.Connection.Server, new Progress<string>(said => { if (running) row.Status = said; }));
+        running = false;
+        row.Status = outcome.Text;
+    }
+
+    private async Task SignInAsync(ServerRowVm row)
+    {
+        // What it says of itself now: the sign-in is for the EVE application it names.
+        var asked = await _servers.RefreshAsync(row.Connection);
+        if (asked.Value is not { } now) { row.Status = asked.Error ?? ""; return; }
+        if (now != row.Connection) { await RefreshServersAsync(); row = Servers.First(s => s.Connection == now); }
+        await SignInAsync(now.Online, row.RefreshAsync, said => row.Status = said);
+    }
+
+    private async Task SignOutAsync(ServerRowVm row)
+    {
+        await row.Connection.Online.SignOutAsync();
+        await row.RefreshAsync();
+    }
+
+    private async Task RemoveAsync(ServerRowVm row)
+    {
+        if (Confirm is null || !await Confirm(string.Format(CultureInfo.CurrentCulture, CommunityText.ConfirmRemoveServer, ServerChoices.Label(row.Connection.Server)))) return;
+        await _servers.RemoveAsync(row.Connection);
+        await RefreshServersAsync();
     }
 
     private static void OpenUrl(string url)

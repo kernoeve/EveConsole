@@ -135,25 +135,19 @@ public static class AppKnowledge
         market history, not your own; NPC orders are left out.
 
         ### Item Valuation
-        An appraisal tool like the web ones: paste any list the client copies — a hangar or
-        cargo, a contract's items, a fit, a multibuy list, spreadsheet rows, or lines like
-        "Tritanium 22222" or "Warrior II x5". Read leniently: in columns (tabs, commas,
-        semicolons, pipes or spaces) the first is the name and the first whole number after it
-        the count — no number means one; other columns are ignored, a header row is skipped and
-        repeats are added up. Pick a STATION (any with orders in the app's books, from whichever
-        source — so two stations of one region can be compared), a basis (Sell = lowest sell,
+        An appraisal tool: paste any list the client copies — a hangar or cargo, a contract's
+        items, a fit, a multibuy list, spreadsheet rows, or lines like "Tritanium 22222" or
+        "Warrior II x5". Each line is a name, then a count: none means one, and repeats are added
+        up. Pick a STATION (any with orders in the app's books), a basis (Sell = lowest sell,
         Buy = highest buy, Split = halfway), the items or their reprocessed output, and press
         Appraise. Values shows each item three ways at that station, unit and total: market (from
         contracts where the station has none, marked "contract"), build (the app's build cost)
-        and reprocessed (materials at that station's prices, at the app's yields) — the highest
-        green, the others red with how far below; the panel above totals each, with volume and
-        counts. "Reprocessed output" turns the list into materials batch by batch, keeping what
+        and reprocessed (materials at that station's prices, at the app's yields), with totals
+        above. "Reprocessed output" turns the list into materials batch by batch, keeping what
         could not be reprocessed as "Left over". Market compare adds stations: each item's unit,
         total and % below the best, and a total per station. Price % values at a share of the
         price (a 90% buyback). Buy orders count at the station, its system or region-wide; NPC and
-        jump-ranged ones do not. Unknown names stay in the table, flagged; item names open the
-        Item Browser; Copy puts both tables on the clipboard as tab-separated text. Nothing is
-        stored.
+        jump-ranged ones do not. Unknown names are flagged. Nothing is stored.
 
         ### Market Levels
         Watch a definable market (a region or a structure) for how much of a list of items is
@@ -256,12 +250,10 @@ public static class AppKnowledge
         the owner to book or decline, where buyer visits (signing in, or back after half an hour
         or more) are noted too. Every order is in Order Tracker with a channel of mail, web or
         manual; buyers see all theirs on the site. Config holds the site address, the shared
-        secret calls are signed with, the site's own theme (independent of this desktop's), the
-        "About this store" text (plain or HTML) and an optional banner picture, the EVE developer
-        application's Client ID and Secret Key the site signs buyers in with (required whoever
-        hosts it), and a Cloudflare section used only by "Deploy or update site", which puts the
-        newest release on the owner's account with a saved API token, at the free workers.dev
-        address or their own domain; a site set up by hand with wrangler works the same.
+        secret calls are signed with, the site's theme, its "About this store" text and banner, the
+        EVE developer application's Client ID and Secret Key the site signs buyers in with (always
+        required), and "Deploy or update site", which puts the newest release on the owner's
+        Cloudflare account with a saved API token, at a free workers.dev address or their domain.
 
         ### Net Worth
         A historical chart of your net worth over time (assets, wallet, etc.).
@@ -343,9 +335,22 @@ public static class AppKnowledge
         Articles, ship fits and client layouts that other EVE Console users have shared with
         everybody, and the user's own to write, change or take down. Search by title, or filter by
         kind or Mine Only. A fit opens in the Fitting tool, and a layout is added to Client Layouts.
-        Share, in either of those tools, brings one here to look over and publish. Items, solar
-        systems and stations also have a Community tab, with everybody's comments and what was
-        shared about them. All of it needs the optional sign-in under Settings > Online Services.
+        Share, in either of those tools, brings one here to publish. Items, solar systems and NPC
+        stations have a Community tab: comments, and what was shared about them. An article links to
+        those while it is edited, or with Link an Article on such a tab. All of it needs the optional
+        sign-in under Settings > Online Services, to eveconsole.com's server or one a corporation runs
+        for itself, under Other Servers. Set Up Your Own there makes one on the user's Cloudflare
+        account; for Docker see github.com/kernoeve/eveconsole-services.
+
+        ### Articles
+        Articles put in folders, as a tree for each server. Add a Web Page lists one on another site;
+        Show the Page shows it here (Windows, macOS). A server's admins make the folders, say who may
+        add to each, and keep its groups and members.
+
+        ### Web Page
+        Any web page in a tab (Windows, macOS): type its address, press Enter. A Tool Container in
+        Client Layouts can hold several, each with an address and a name. Settings > Online Services >
+        Clear Web Page Data signs out of sites shown in the app.
 
         ### Notifications
         The in-game notifications synced for your characters: structure alerts, wars, insurance,
@@ -480,8 +485,7 @@ public static class AppKnowledge
         Personalisation; voices in order of preference; push-to-talk), Alerts (Overview alerts),
         Price History (regions whose market history the "Price History Sweep" refreshes, every
         24h by default, for the opportunity tools), Database (path, scheduled backups, move,
-        rename, repoint) and Other (theme and UI scale, 50% to 200%, both this desktop's own; the
-        scale is also at the right end of the status bar).
+        rename, repoint), Online Services and Other (theme and UI scale, this desktop's own).
         """;
 
     /// <summary>
@@ -539,6 +543,8 @@ public static class AppKnowledge
         ("npc_entities",        "NPC Entities",           "NPC Entities"),
         ("eve_mail",            "Eve Mail",               "Eve Mail"),
         ("community",           "Community",              "Community"),
+        ("articles",            "Articles",               "Articles"),
+        ("web_page",            "Web Page",               "Web Page"),
         ("notifications",       "Notifications",          "Notifications"),
         ("background",          "Background Processes",   "Background Processes"),
         ("data",                "ESI Explorer",           "ESI Explorer"),

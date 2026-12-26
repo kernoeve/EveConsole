@@ -66,6 +66,10 @@
          cases and this covers everything else. -->
     <PackageReference Include="Avalonia.Controls.ColorPicker" Version="12.2.2" />
 
+    <!-- Shows a page of another site inside the app, in the system's own browser engine: WebView2 on
+         Windows, WebKit on macOS. No engine is shipped. Used by Controls/WebPageView alone. -->
+    <PackageReference Include="Avalonia.Controls.WebView" Version="12.1.2" />
+
     <!-- Markdown parsing for the agent's document tabs. Parser only — the rendering into themed
          Avalonia controls is ours, in Views/MarkdownRenderer.cs, so reports follow the palette
          rather than arriving with a stylesheet of their own. Pure managed, no natives. -->

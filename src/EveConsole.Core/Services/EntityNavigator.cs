@@ -50,11 +50,11 @@ public class EntityNavigator
     /// falls, and its detail open below — what an Overview card opens.</summary>
     public Action<long>?             OpenNotification { get; set; }
 
-    /// <summary>A shared article, fit or layout, by its id, in the Community tool.</summary>
+    /// <summary>A shared article, fit or layout, by its reference (<see cref="OnlineServers.Reference"/>), in the Community tool.</summary>
     public Action<string>?           OpenDocument { get; set; }
 
-    /// <summary>Something to share, in the Community tool, for the user to look over and publish.</summary>
-    public Action<NewDocument>?      ShareDocument { get; set; }
+    /// <summary>Something to share, in the Community tool, for the user to look over and publish, and the server it was begun on.</summary>
+    public Action<NewDocument, ServerConnection?>? ShareDocument { get; set; }
 
     /// <summary>A fit from its EFT text, in a new tab of the Fitting tool.</summary>
     public Action<string>?           OpenFit { get; set; }
@@ -78,8 +78,8 @@ public class EntityNavigator
     public void Contract(int contractId)         { if (contractId > 0) OpenContract?.Invoke(contractId); }
     public void PublicContract(int contractId)   { if (contractId > 0) OpenPublicContract?.Invoke(contractId); }
     public void Structure(long structureId)      { if (structureId > 0) OpenStructure?.Invoke(structureId); }
-    public void Document(string id)              { if (id.Length > 0) OpenDocument?.Invoke(id); }
-    public void Share(NewDocument document)      => ShareDocument?.Invoke(document);
+    public void Document(string reference)       { if (reference.Length > 0) OpenDocument?.Invoke(reference); }
+    public void Share(NewDocument document, ServerConnection? to = null) => ShareDocument?.Invoke(document, to);
     public void Fit(string eft)                  { if (eft.Length > 0) OpenFit?.Invoke(eft); }
     public void Layout(string shared)            { if (shared.Length > 0) AddLayout?.Invoke(shared); }
     public void OnlineSettings()                 => OpenOnlineSettings?.Invoke();

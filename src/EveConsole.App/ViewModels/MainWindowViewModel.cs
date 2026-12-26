@@ -855,6 +855,7 @@ public partial class MainWindowViewModel : ReactiveObject
     /// </summary>
     private void Forget(ToolTab tab)
     {
+        tab.SayClosed();
         var navItem = _allNavItems.FirstOrDefault(i => i.ToolId == tab.Id);
         if (navItem is not null) navItem.IsOpen = false;
         if (tab.ViewModel is OverviewViewModel overview && overview != OverviewVm) overview.Dispose();
@@ -872,7 +873,7 @@ public partial class MainWindowViewModel : ReactiveObject
     {
         var key = ContainerKey(monitorKey, controlId);
         var tools = Services.ClientLayouts.PanelControls.ToolsOf(options);
-        var spec = string.Join(";", tools.Select(t => t.ToolId + (t.CanClose ? "" : "!") + (t.Layout is { Length: > 0 } l ? "@" + l : "")))
+        var spec = string.Join(";", tools.Select(t => t.ToolId + (t.CanClose ? "" : "!") + (t.Layout is { Length: > 0 } l ? "@" + l : "") + (t.Address is null ? "" : $"@{t.Name}@{t.Address}")))
                    + "|" + Services.ClientLayouts.PanelControls.HoldsTabs(options) + Services.ClientLayouts.PanelControls.Splits(options);
         if (_containers.TryGetValue(key, out var entry))
         {
@@ -900,6 +901,16 @@ public partial class MainWindowViewModel : ReactiveObject
                 ws.Add(overview);
                 if (!tool.CanClose) overview.PinnedIn = ws;
                 first ??= overview;
+                continue;
+            }
+
+            // A page is the container's own as well: there can be several, each at its address.
+            if (tool.ToolId == Services.ClientLayouts.PanelControls.WebPageTool)
+            {
+                var page = new ToolTab(NewCopyId(tool.ToolId), WebPageViewModel.TitleOf(tool.Name, tool.Address), new WebPageViewModel(tool.Address, remembers: false));
+                ws.Add(page);
+                if (!tool.CanClose) page.PinnedIn = ws;
+                first ??= page;
                 continue;
             }
 
@@ -1449,6 +1460,8 @@ public partial class MainWindowViewModel : ReactiveObject
             "killmails"      => (ShellText.NavKillmails,      KillmailBrowserVm, true),
             "battle_report"  => (ShellText.NavBattleReport,   BattleReportVm,    true),
             "community"      => (CommunityText.TabCommunity,  CommunityVm,      true),
+            "articles"       => (CommunityText.TabArticles,   ArticlesVm,       true),
+            "web_page"       => (CommunityText.TabWebPage,    WebPageVm,        true),
             "eve_mail"       => (ShellText.NavEveMail,       EveMailVm,         true),
             "messages"       => (ShellText.NavMessages,      MessagesVm,        true),
             "group_chat"     => (ShellText.NavGroupChat,     GroupChatVm,       true),
@@ -1742,8 +1755,8 @@ public partial class MainWindowViewModel : ReactiveObject
         EntityNavigator.Instance.OpenContract  = id => { OpenTool("contracts"); ContractsVm.SelectById(id); };
         EntityNavigator.Instance.OpenPublicContract = id => { OpenTool("contracts"); ContractsVm.SelectPublicById(id); };
         EntityNavigator.Instance.OpenNotification = id => { OpenTool("notifications"); NotificationsVm.ShowNotification(id); };
-        EntityNavigator.Instance.OpenDocument  = id => { OpenTool("community"); CommunityVm.Open(id); };
-        EntityNavigator.Instance.ShareDocument = draft => { OpenTool("community"); _ = CommunityVm.ShareAsync(draft); };
+        EntityNavigator.Instance.OpenDocument  = reference => { OpenTool("community"); _ = CommunityVm.OpenAsync(reference); };
+        EntityNavigator.Instance.ShareDocument = (draft, to) => { OpenTool("community"); _ = CommunityVm.Pane.ShareAsync(draft, to); };
         EntityNavigator.Instance.OpenFit       = eft => { OpenTool("fitting"); _ = FittingVm.OpenEftAsync(eft); };
         EntityNavigator.Instance.AddLayout     = shared =>
         {
@@ -1824,6 +1837,8 @@ public partial class MainWindowViewModel : ReactiveObject
         CopyOf("killmails", () => KillmailBrowserVm, () => Make<KillmailBrowserViewModel>(CharacterVm.Characters));
         CopyOf("battle_report", () => BattleReportVm, NewBattleReport);
         CopyOf("community", () => CommunityVm);
+        CopyOf("articles", () => ArticlesVm);
+        CopyOf("web_page", () => WebPageVm, WebPageViewModel.FromLast);
         CopyOf("eve_mail", () => EveMailVm, () => Make<EveMailViewModel>(CharacterVm.Characters));
         CopyOf("notifications", () => NotificationsVm);
         CopyOf("data", () => ExplorerVm, () => Make<EsiExplorerViewModel>());
@@ -1953,6 +1968,9 @@ public partial class MainWindowViewModel : ReactiveObject
                 new NavItem("messages", ShellText.NavMessages),
                 new NavItem("eve_mail", ShellText.NavEveMail),
                 new NavItem("community", CommunityText.TabCommunity),
+                new NavItem("articles", CommunityText.TabArticles),
+                // Only where there is an engine to show one with: not on Linux.
+                .. WebPages.IsAvailable ? [new NavItem("web_page", CommunityText.TabWebPage)] : Array.Empty<NavItem>(),
                 new NavItem("notifications", ShellText.NavNotifications),
             ]),
             new("data", ShellText.NavGroupData,

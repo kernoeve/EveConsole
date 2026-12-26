@@ -233,6 +233,8 @@ public class NetWorthViewModel : ReactiveObject, IDisposable
 
     // ── Data loading ──────────────────────────────────────────────────────────
 
+    public Task ReloadAsync() => LoadDataAsync();
+
     private async Task LoadDataAsync()
     {
         if (_selectedOwner is null) return;

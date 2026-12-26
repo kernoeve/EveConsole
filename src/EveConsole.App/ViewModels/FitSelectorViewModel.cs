@@ -9,6 +9,7 @@ using Avalonia.Media;
 using EveConsole.Data;
 using EveConsole.Models;
 using EveConsole.Services;
+using EveConsole.Services.Online;
 using ReactiveUI;
 using EveConsole.Localization;
 
@@ -25,7 +26,7 @@ public record FitGroupOption(int GroupId, string GroupName)
 
 public record FitSelectorResult(EsiFittingData Fitting, int TargetGroupId, FitEntry? Entry = null);
 
-/// <summary>Whose fittings the picker lists: a character's own, or a corporation's.</summary>
+/// <summary>Whose fittings the picker lists: a character's own, EVE Console's, or everything shared, which has no name.</summary>
 public sealed record FitOwner(FitSource Source, string Name);
 
 // ── Tree node ─────────────────────────────────────────────────────────────────
@@ -34,6 +35,7 @@ public class FitTreeNode : ReactiveObject
 {
     private static readonly IBrush PersonalBrush = new SolidColorBrush(Color.Parse("#c8a84b"));
     private static readonly IBrush AppBrush      = new SolidColorBrush(Color.Parse("#6fbf73"));
+    private static readonly IBrush SharedBrush   = new SolidColorBrush(Color.Parse("#6fa8dc"));
 
     public FitNodeKind    Kind    { get; init; }
     public string         Name    { get; init; } = "";
@@ -56,12 +58,14 @@ public class FitTreeNode : ReactiveObject
     {
         FitSource.Personal => CommonText.FitBadgePersonal,
         FitSource.App      => "",   // the owner beside it already says EVE Console
+        FitSource.Shared   => FittingText.LegendShared,
         _                  => ""
     };
     public IBrush SourceBrush => Source switch
     {
         FitSource.Personal => PersonalBrush,
         FitSource.App      => AppBrush,
+        FitSource.Shared   => SharedBrush,
         _                  => Brushes.Transparent
     };
     /// <summary>Whose fitting it is, beside its name: the character, or EVE Console.</summary>
@@ -90,6 +94,9 @@ public class FitSelectorViewModel : ReactiveObject
     private readonly IReadOnlyList<FitEntry>         _localFits;
     private readonly GameData _gameData;
     private readonly ObservableCollection<Character>   _characters;
+    private readonly SharedFits? _shared;
+    private readonly Func<string, Task<EsiFittingData>>? _readEft;
+    private bool _sharedMore;   // There are more shared fits than were listed: a search asks for them.
 
     public ObservableCollection<FitTreeNode>   RootNodes   { get; } = [];
 
@@ -126,7 +133,7 @@ public class FitSelectorViewModel : ReactiveObject
     private List<FitEntry> Filtered()
     {
         IEnumerable<FitEntry> fits = _allFits!;
-        if (_selectedOwner is { } owner) fits = fits.Where(f => f.Source == owner.Source && f.OwnerName == owner.Name);
+        if (_selectedOwner is { } owner) fits = fits.Where(f => f.Source == owner.Source && (owner.Source == FitSource.Shared || f.OwnerName == owner.Name));
         var words = _searchText.Split(' ', StringSplitOptions.RemoveEmptyEntries);
         if (words.Length > 0)
             fits = fits.Where(f => words.All(w => f.Data.Name.Contains(w, StringComparison.CurrentCultureIgnoreCase)
@@ -138,6 +145,8 @@ public class FitSelectorViewModel : ReactiveObject
     /// <summary>Deletes a fit saved in EVE Console; set by the fitting tool, which keeps them.</summary>
     public Func<long, Task>? DeleteLocal { get; init; }
     public bool AllowsDelete      => DeleteLocal is not null;
+    /// <summary>Whether any shared fit is listed, for what its dot means.</summary>
+    public bool ListsShared       => _allFits?.Any(f => f.Source == FitSource.Shared) == true;
     public bool CanDeleteSelected => DeleteLocal is not null && _selectedNode?.Entry is { Source: FitSource.App };
 
     /// <summary>Deletes the EVE Console fit chosen, once the view has asked.</summary>
@@ -207,14 +216,20 @@ public class FitSelectorViewModel : ReactiveObject
 
     /// <param name="svc">Reads the game's fittings; null lists only <paramref name="localFits"/>.</param>
     /// <param name="localFits">Fits saved in EVE Console, listed with the game's.</param>
+    /// <param name="shared">Lists what others have shared too, while signed in to the online services.</param>
+    /// <param name="readEft">What an EFT text holds, to show a shared fit's contents.</param>
     public FitSelectorViewModel(
         FittingsService?                    svc,
         GameData                            gameData,
         ObservableCollection<Character>     characters,
         IReadOnlyList<FitGroupOption>       groupOptions,
         int                                 preselectedGroupId,
-        IReadOnlyList<FitEntry>?            localFits = null)
+        IReadOnlyList<FitEntry>?            localFits = null,
+        SharedFits?                         shared = null,
+        Func<string, Task<EsiFittingData>>? readEft = null)
     {
+        _shared       = shared;
+        _readEft      = readEft;
         _svc          = svc;
         _localFits    = localFits ?? [];
         _gameData     = gameData;
@@ -228,7 +243,7 @@ public class FitSelectorViewModel : ReactiveObject
         this.WhenAnyValue(x => x.SearchText).Skip(1)
             .Throttle(TimeSpan.FromMilliseconds(250))
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Subscribe(text => { if (_allFits is not null) _ = BuildTreeAsync(Filtered(), CancellationToken.None); });
+            .Subscribe(text => { if (_allFits is not null) _ = SearchAsync(text); });
 
         _ = LoadAsync(CancellationToken.None);
     }
@@ -241,19 +256,27 @@ public class FitSelectorViewModel : ReactiveObject
         {
             // EVE Console's own fits, then the game's; if the game cannot be reached the picker
             // still lists what is saved here, and says why the rest are missing.
+            // What others have shared is asked for meanwhile, and waited for only so long.
             var fits = _localFits.ToList();
             string? gameError = null;
+            var sharing = ReadSharedAsync(ct);
             if (_svc is not null)
             {
                 try { fits.AddRange(await _svc.FetchAllFitsAsync(_characters, ct)); }
                 catch (Exception ex) { gameError = string.Format(CommonText.ErrorWithMessage, ex.Message); }
             }
+            var shared = await sharing;
+            fits.AddRange(shared.Fits.Select(Entry).OfType<FitEntry>());
+            _sharedMore = shared.More;
+            gameError ??= shared.Error;
             _allFits = fits;
+            this.RaisePropertyChanged(nameof(ListsShared));
             _hullNames = await _gameData.TypeNamesAsync(fits.Select(f => f.Data.ShipTypeId), ct);
-            foreach (var f in fits.OrderBy(f => f.Source == FitSource.App ? 0 : 1).ThenBy(f => f.Source)
+            foreach (var f in fits.Where(f => f.Source != FitSource.Shared).OrderBy(f => f.Source == FitSource.App ? 0 : 1).ThenBy(f => f.Source)
                                   .ThenBy(f => f.OwnerName, StringComparer.OrdinalIgnoreCase)
                                   .DistinctBy(f => (f.Source, f.OwnerName)))
                 Owners.Add(new(new FitOwner(f.Source, f.OwnerName), OwnerLabel(f)));
+            if (ListsShared) Owners.Add(new(new FitOwner(FitSource.Shared, ""), FittingText.OwnerShared));
             StatusText = CommonText.BuildingFitTree;
             await BuildTreeAsync(fits, ct);
             if (gameError is not null) StatusText = gameError;
@@ -265,8 +288,41 @@ public class FitSelectorViewModel : ReactiveObject
         }
     }
 
+    private static readonly TimeSpan SharedWait = TimeSpan.FromSeconds(8);
+
+    private async Task<SharedFitList> ReadSharedAsync(CancellationToken ct)
+    {
+        if (_shared is null || _readEft is null) return new([], false, null);
+        try { return await _shared.NewestAsync(ct).WaitAsync(SharedWait, ct); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return new([], false, string.Format(FittingText.SharedNotRead, ex.Message)); }
+    }
+
+    /// <summary>A shared fit as the picker lists it, its items not yet read. None for one that names no ship.</summary>
+    private static FitEntry? Entry(SharedFit f) => f.Ship is > 0 and var ship
+        ? new FitEntry(new EsiFittingData(0, f.Document.Title, "", ship, []), FitSource.Shared, f.Document.Author.Name, SharedId: f.Reference)
+        : null;
+
+    /// <summary>Narrows the tree to what was typed, then adds the shared fits of it that were not listed.</summary>
+    private async Task SearchAsync(string text)
+    {
+        await BuildTreeAsync(Filtered(), CancellationToken.None);
+        if (!_sharedMore || !Searching || _selectedOwner is { Source: not FitSource.Shared }) return;
+
+        var known = _allFits!.Select(f => f.SharedId).OfType<string>().ToHashSet();
+        var more  = (await _shared!.FindAsync(text)).Where(f => !known.Contains(f.Reference)).Select(Entry).OfType<FitEntry>().ToList();
+        if (more.Count == 0) return;
+        _allFits!.AddRange(more);
+        foreach (var (id, name) in await _gameData.TypeNamesAsync(more.Select(f => f.Data.ShipTypeId))) _hullNames[id] = name;
+
+        // Not while something is chosen: listing anew would take the choice away.
+        if (text == _searchText && SelectedNode is null) await BuildTreeAsync(Filtered(), CancellationToken.None);
+    }
+
+    private int _built;   // Goes up with each listing: one that is overtaken by the next is dropped.
+
     private async Task BuildTreeAsync(List<FitEntry> fits, CancellationToken ct)
     {
+        var mine = ++_built;
         RootNodes.Clear();
         SelectedNode = null;
         if (fits.Count == 0)
@@ -292,6 +348,7 @@ public class FitSelectorViewModel : ReactiveObject
 
         // Load all market groups into memory (small table)
         var allGroups = await _gameData.MarketGroupsAsync(ct);
+        if (mine != _built) return;
 
         // Walk up the parent chain for each ship and collect relevant group IDs
         var relevantGroupIds = new HashSet<int>();
@@ -429,14 +486,28 @@ public class FitSelectorViewModel : ReactiveObject
         _                      => CommonText.FitSectionOther,
     };
 
+    private int _detailed;   // As _built, for the contents of the fit chosen.
+
     private async Task LoadDetailLinesAsync(FitEntry? entry, CancellationToken ct)
     {
+        var mine = ++_detailed;
         DetailLines.Clear();
         if (entry == null) return;
 
+        var data = entry.Data;
+        if (entry.SharedId is { } shared)
+        {
+            DetailLines.Add(new FitDetailLine { Text = CommonText.Loading });
+            var (read, error) = await ReadContentsAsync(shared, ct);
+            if (mine != _detailed) return;
+            DetailLines.Clear();
+            if (read is null) { DetailLines.Add(new FitDetailLine { Text = error ?? "" }); return; }
+            data = read;
+        }
+
         // Aggregate items by TypeId per category
         var byCategory = new Dictionary<FitSection, Dictionary<int, int>>();
-        foreach (var item in entry.Data.Items)
+        foreach (var item in data.Items)
         {
             if (SkipFlags.Contains(item.Flag)) continue;
             var cat = GetCategory(item.Flag);
@@ -447,18 +518,19 @@ public class FitSelectorViewModel : ReactiveObject
 
         // Fetch type names in one query
         var allTypeIds = byCategory.Values.SelectMany(m => m.Keys)
-            .Append(entry.Data.ShipTypeId);
+            .Append(data.ShipTypeId);
         var typeNames = await _gameData.TypeNamesAsync(allTypeIds, ct);
 
         // The hull and every module, charge and drone in the interface language, each section in
         // the order of the names shown.
         await SdeNames.EnsureLoadedAsync(ct);
+        if (mine != _detailed) return;
         string Name(int id) => typeNames.TryGetValue(id, out var english)
             ? SdeNames.Type(id, english)
             : string.Format(CommonText.TypeIdWithId, id);
 
         DetailLines.Add(new FitDetailLine { IsHeader = true, Text = CommonText.FitSectionHull });
-        DetailLines.Add(new FitDetailLine { Text = $"1× {Name(entry.Data.ShipTypeId)}" });
+        DetailLines.Add(new FitDetailLine { Text = $"1× {Name(data.ShipTypeId)}" });
 
         foreach (var cat in Enum.GetValues<FitSection>())
         {
@@ -467,5 +539,15 @@ public class FitSelectorViewModel : ReactiveObject
             foreach (var (typeId, qty) in items.OrderBy(kv => Name(kv.Key), StringComparer.CurrentCulture))
                 DetailLines.Add(new FitDetailLine { Text = $"{qty:N0}× {Name(typeId)}" });
         }
+    }
+
+    private async Task<(EsiFittingData? Data, string? Error)> ReadContentsAsync(string id, CancellationToken ct)
+    {
+        try
+        {
+            var answer = await _shared!.ReadAsync(id, ct);
+            return answer.Value is { } fit ? (await _readEft!(fit.Body), null) : (null, answer.Error);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { return (null, string.Format(CommonText.ErrorWithMessage, ex.Message)); }
     }
 }

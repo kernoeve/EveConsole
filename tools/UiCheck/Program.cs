@@ -52,6 +52,7 @@ var outDir = Path.GetFullPath(args.Length > 0 ? args[0] : Path.Combine(Path.GetT
 Directory.CreateDirectory(outDir);
 foreach (var old in Directory.GetFiles(outDir, "*.png")) File.Delete(old);
 Ui.OutDir = outDir;
+EveConsole.Services.Online.SiteIcons.Fetch = (_, _, _) => Task.FromResult<byte[]?>(null);   // Goes past the made-up web.
 
 // English, whatever the machine's own language: the scenarios read text off the screen.
 CultureInfo.CurrentUICulture = CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-US");

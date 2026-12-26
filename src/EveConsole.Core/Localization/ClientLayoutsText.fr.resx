@@ -552,4 +552,13 @@
   <data name="TipIntelRange" xml:space="preserve">
     <value>Jusqu&apos;où l&apos;élément cherche des renseignements, en sauts par portails stellaires et trous ouverts de Thera ou Turnur, depuis le personnage du client de cet écran. Les ponts de saut ne comptent pas.</value>
   </data>
+  <data name="LabelPageAddress" xml:space="preserve">
+    <value>Adresse de la page</value>
+  </data>
+  <data name="LabelPageName" xml:space="preserve">
+    <value>Nom de l'onglet</value>
+  </data>
+  <data name="PageNameHint" xml:space="preserve">
+    <value>Vide : le nom du site</value>
+  </data>
 </root>

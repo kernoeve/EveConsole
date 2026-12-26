@@ -444,6 +444,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
     public OwnerDirectory                      Owners       { get; }
     public FittingsService?                    Fittings     { get; }
     public EveConsole.Api.EsiClient?           Esi          { get; }
+    private readonly EveConsole.Services.Online.SharedFits? _shared;
     public ObservableCollection<Character>?    Characters   { get; }
 
     public DogmaData?      Data    { get; private set; }
@@ -453,8 +454,9 @@ public class FittingViewModel : ReactiveObject, IDisposable
     public ObservableCollection<SkillSourceOption> SkillSources { get; } = [];
 
     public FittingViewModel(FittingWorkshop workshop, GameData gameData, OwnerDirectory owners, FittingsService? fittings = null,
-        ObservableCollection<Character>? characters = null, EveConsole.Api.EsiClient? esi = null)
+        ObservableCollection<Character>? characters = null, EveConsole.Api.EsiClient? esi = null, EveConsole.Services.Online.SharedFits? shared = null)
     {
+        _shared      = shared;
         Workshop     = workshop;
         GameData     = gameData;
         Owners       = owners;
@@ -1045,8 +1047,8 @@ public class FittingViewModel : ReactiveObject, IDisposable
     }
 
     /// <summary>
-    /// Opens a saved fit in a new tab, chosen in one picker from both places fits are kept: EVE
-    /// Console's own, and the characters' and corporations' fittings in the game.
+    /// Opens a saved fit in a new tab, chosen in one picker from everywhere fits are kept: EVE
+    /// Console's own, the characters' fittings in the game, and what others have shared.
     /// </summary>
     private async Task OpenFitAsync()
     {
@@ -1056,6 +1058,11 @@ public class FittingViewModel : ReactiveObject, IDisposable
         var entry = await PickFit.Handle(await NewFitPickerAsync());
         if (entry is null) return;
         if (entry is { Source: FitSource.App, SavedFitId: { } id }) { await OpenSavedAsync(id); return; }
+        if (entry.SharedId is { } shared)
+        {
+            if (await ReadSharedAsync(shared) is { } eft) await OpenEftAsync(eft);
+            return;
+        }
 
         var esi = entry.Data;
         var tab = NewTab();
@@ -1094,9 +1101,24 @@ public class FittingViewModel : ReactiveObject, IDisposable
         Status = string.Format(FittingText.StatusOpenedShip, fit.Name);
     }
 
-    /// <summary>The picker of every saved fit: EVE Console's, and the characters' fittings in the game.</summary>
+    /// <summary>A shared fit's EFT text, or null with the reason in the status.</summary>
+    private async Task<string?> ReadSharedAsync(string id)
+    {
+        if (_shared is null) return null;
+        var answer = await _shared.ReadAsync(id);
+        if (answer.Value is null) Status = answer.Error ?? "";
+        return answer.Value?.Body;
+    }
+
+    private async Task<EsiFittingData> EftContentsAsync(string eft)
+    {
+        var fit = (await EftFormat.ParseAsync(eft, Data!)).Fit;
+        return new EsiFittingData(0, fit.Name, "", fit.ShipTypeId, GameFittings.ToItems(fit, Data!, out _));
+    }
+
+    /// <summary>The picker of every fit: EVE Console's, the characters' fittings in the game, and the shared ones.</summary>
     private async Task<FitSelectorViewModel> NewFitPickerAsync(string? title = null, string? confirm = null) =>
-        new(Characters is null ? null : Fittings, GameData, Characters ?? [], [], 0, await LocalFitsAsync())
+        new(Characters is null ? null : Fittings, GameData, Characters ?? [], [], 0, await LocalFitsAsync(), _shared, EftContentsAsync)
         {
             ChooseGroup     = false,
             DeleteLocal     = DeleteSavedAsync,
@@ -1120,6 +1142,12 @@ public class FittingViewModel : ReactiveObject, IDisposable
             fit = (await EftFormat.ParseAsync(row.Eft, Data)).Fit;
             // Saved here: its modules and drones as they were saved, launched or not.
             if (!FitState.Apply(fit, row.State)) await LaunchDronesAsync(fit);
+        }
+        else if (entry.SharedId is { } shared)
+        {
+            if (await ReadSharedAsync(shared) is not { } eft) return null;
+            fit = (await EftFormat.ParseAsync(eft, Data)).Fit;
+            await LaunchDronesAsync(fit);
         }
         else
         {

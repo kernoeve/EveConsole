@@ -29,8 +29,9 @@ public sealed record OnlineAnswer<T>(T? Value, string? Error = null, string? Cod
 }
 
 /// <summary>
-/// EVE Console's online services on eveconsole.com: signing in, and hosting images so a Slack
-/// webhook can show them. <see cref="CommunityService"/> has the comments and shared documents.
+/// The online services on one server, eveconsole.com's unless another is given: signing in, and
+/// hosting images so a Slack webhook can show them. <see cref="CommunityService"/> has the comments
+/// and shared documents, <see cref="OnlineServers"/> the servers the user added.
 /// Optional, and nothing here is available until signed in.
 ///
 /// <para>⚠️ The sign-in belongs to the database, not to the machine. Everyone attached to one
@@ -44,14 +45,22 @@ public class OnlineServices(
     IDbContextFactory<AppDbContext> dbFactory,
     AppPreferencesService           prefs,
     OnlineSignInService             signIn,
-    AppErrorLogger                  errors)
+    AppErrorLogger                  errors,
+    OnlineServer?                   server = null)
 {
-    private const string KeyPref       = "online.key";
-    private const string CharacterPref = "online.character_id";
-    private const string NamePref      = "online.character_name";
-    private const string DeclinedPref  = "online.declined";
+    public OnlineServer Server { get; } = server ?? OnlineServer.EveConsole;
+
+    // A sign-in for each server, under its address. eveconsole.com's has none, as it had before there were others.
+    private string KeyPref       => "online.key" + Of;
+    private string CharacterPref => "online.character_id" + Of;
+    private string NamePref      => "online.character_name" + Of;
+    private string Of            => Server.IsEveConsole ? "" : "@" + Server.Address;
+    private const string DeclinedPref = "online.declined";
 
     public const string ClientName = "online-services";
+
+    /// <summary>The client for a server the user added. ⚠️ It follows no redirects: a key goes to the address it is for and nowhere else.</summary>
+    public const string ServerClientName = "online-server";
     public const string TermsUrl   = "https://eveconsole.com/services/terms";
 
     /// <summary>Raised after signing in or out here, so what is on screen can follow.</summary>
@@ -61,9 +70,10 @@ public class OnlineServices(
 
     private async Task<(OnlineAccount? Account, string? Key)> ReadAsync(CancellationToken ct)
     {
+        string[] keys = [KeyPref, CharacterPref, NamePref];
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         var rows = await db.AppPreferences.AsNoTracking()
-            .Where(p => p.Key == KeyPref || p.Key == CharacterPref || p.Key == NamePref)
+            .Where(p => keys.Contains(p.Key))
             .ToDictionaryAsync(p => p.Key, p => p.Value, ct);
 
         if (!rows.TryGetValue(KeyPref, out var key) || key.Length == 0) return (null, null);
@@ -93,9 +103,10 @@ public class OnlineServices(
     /// </summary>
     public async Task<bool> ShouldOfferAsync(CancellationToken ct = default)
     {
+        var key = KeyPref;
         await using var db = await dbFactory.CreateDbContextAsync(ct);
         return !await db.AppPreferences.AnyAsync(p =>
-            (p.Key == KeyPref && p.Value != "") || (p.Key == DeclinedPref && p.Value == "true"), ct);
+            (p.Key == key && p.Value != "") || (p.Key == DeclinedPref && p.Value == "true"), ct);
     }
 
     /// <summary>The user said no, and is not asked again. Settings still has it.</summary>
@@ -108,7 +119,7 @@ public class OnlineServices(
     {
         try
         {
-            return await signIn.SignInAsync(ExchangeAsync, ct);
+            return await signIn.SignInAsync(Server.ClientId, ExchangeAsync, ct);
         }
         catch (OperationCanceledException) { throw; }
         catch (Exception ex)
@@ -121,7 +132,7 @@ public class OnlineServices(
     /// <summary>The EVE token for the service's key. The token goes no further than this call.</summary>
     private async Task<OnlineSignInOutcome> ExchangeAsync(string accessToken, CancellationToken ct)
     {
-        using var http = httpFactory.CreateClient(ClientName);
+        using var http = Client();
         using var content = new StringContent(
             JsonSerializer.Serialize(new { accessToken }), Encoding.UTF8, "application/json");
 
@@ -165,7 +176,7 @@ public class OnlineServices(
         await ForgetAsync();
 
         // Having had it and left it is an answer too.
-        await DeclineAsync();
+        if (Server.IsEveConsole) await DeclineAsync();
     }
 
     // ── Usage ────────────────────────────────────────────────────────────────
@@ -198,6 +209,10 @@ public class OnlineServices(
             return null;
         }
     }
+
+    /// <summary>Whether the signed-in character runs this server.</summary>
+    public async Task<bool> IsAdminAsync(CancellationToken ct = default) =>
+        (await CallAsync<MeAnswer>(HttpMethod.Get, "v1/me", quiet: true, ct: ct)).Value is { Admin: true };
 
     // ── Any other call ───────────────────────────────────────────────────────
 
@@ -310,9 +325,17 @@ public class OnlineServices(
 
     // ── Helpers ──────────────────────────────────────────────────────────────
 
+    private HttpClient Client()
+    {
+        if (Server.IsEveConsole) return httpFactory.CreateClient(ClientName);
+        var http = httpFactory.CreateClient(ServerClientName);
+        http.BaseAddress = new Uri(Server.Address);
+        return http;
+    }
+
     private HttpClient Authorised(string key)
     {
-        var http = httpFactory.CreateClient(ClientName);
+        var http = Client();
         http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", key);
         return http;
     }
@@ -327,6 +350,14 @@ public class OnlineServices(
         {
             "not_signed_in"   => SettingsText.OnlineErrNotSignedIn,
             "banned"          => SettingsText.OnlineErrBanned,
+            "not_member"      => CommunityText.ErrNotMember,
+            "folder_closed"   => CommunityText.ErrFolderClosed,
+            "bad_folder"      => CommunityText.ErrBadFolder,
+            "bad_address"     => CommunityText.ErrBadAddress,
+            "not_admin"       => CommunityText.ErrNotAdmin,
+            "not_empty"       => CommunityText.ErrNotEmpty,
+            "in_use"          => CommunityText.ErrInUse,
+            "too_many"        => CommunityText.ErrTooMany,
             "storage_limit"   => SettingsText.OnlineErrStorageFull,
             "daily_limit"     => SettingsText.OnlineErrDailyLimit,
             "not_found"       => CommunityText.ErrNotThere,
@@ -359,7 +390,7 @@ public class OnlineServices(
 
     private sealed record SignInAnswer(string? Key, CharacterAnswer? Character);
     private sealed record CharacterAnswer(long Id, string Name);
-    private sealed record MeAnswer(UsageAnswer? Usage, LimitsAnswer? Limits);
+    private sealed record MeAnswer(UsageAnswer? Usage, LimitsAnswer? Limits, bool Admin = false);
     private sealed record UsageAnswer(long StoredBytes, int UploadsToday);
     private sealed record LimitsAnswer(long MaxStoredBytes, int MaxUploadsPerDay);
     private sealed record ImageAnswer(string? Id, string? Url);

@@ -131,7 +131,7 @@
     <value>装備を開く…</value>
   </data>
   <data name="TipOpenFit" xml:space="preserve">
-    <value>EVE Consoleに保存した装備、またはキャラクターがゲームに保存した装備を開きます</value>
+    <value>EVE Consoleに保存した装備、キャラクターがゲームに保存した装備、またはほかの人が共有した装備を開きます</value>
   </data>
   <data name="TitleOpenFit" xml:space="preserve">
     <value>装備を開く</value>
@@ -1160,7 +1160,7 @@
     <value>キャラクター</value>
   </data>
   <data name="TipOwnerFilter" xml:space="preserve">
-    <value>1人のキャラクター、またはEVE Consoleの装備だけを表示します</value>
+    <value>1人のキャラクター、EVE Console、または共有された装備だけを表示します</value>
   </data>
   <data name="OwnerEveryone" xml:space="preserve">
     <value>すべて</value>
@@ -1224,5 +1224,14 @@
   </data>
   <data name="StatusOpenedShip" xml:space="preserve">
     <value>{0} を新しいフィッティングとして開きました（未保存）。残すには「名前を付けて保存」を使ってください。</value>
+  </data>
+  <data name="LegendShared" xml:space="preserve">
+    <value>共有</value>
+  </data>
+  <data name="OwnerShared" xml:space="preserve">
+    <value>共有</value>
+  </data>
+  <data name="SharedNotRead" xml:space="preserve">
+    <value>共有された装備を読み込めませんでした: {0}</value>
   </data>
 </root>

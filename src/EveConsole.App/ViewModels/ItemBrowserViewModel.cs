@@ -1418,14 +1418,14 @@ public partial class ItemBrowserViewModel : ReactiveObject, IDisposable
 
     public ItemBrowserViewModel(ItemDetailsService details, AssetList assets, GameData game, MarketSources sources, ContractsStore contracts,
                                 LpValueService lpValues, MarketHistoryService historyService,
-                                TypePriceHistoryService dailyValues, AppPreferencesService prefs, CommunityService community)
+                                TypePriceHistoryService dailyValues, AppPreferencesService prefs, OnlineServers servers)
     {
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
         ChartPaint.TrackAxesOf(this);
 
-        Community       = new CommunityPanelViewModel(community);
+        Community       = new CommunityPanelViewModel(servers);
         _details        = details;
         _assetList      = assets;
         _game           = game;

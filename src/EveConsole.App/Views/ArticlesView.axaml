@@ -1,0 +1,89 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:loc="using:EveConsole.Localization"
+             xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:views="using:EveConsole.Views"
+             x:Class="EveConsole.Views.ArticlesView"
+             x:DataType="vm:ArticlesViewModel">
+
+  <UserControl.Styles>
+    <Style Selector="Button.bar">
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="12 5" />
+      <Setter Property="Margin" Value="0 0 8 8" />
+    </Style>
+    <Style Selector="TreeViewItem" x:DataType="vm:ArticleNodeVm">
+      <Setter Property="IsExpanded" Value="{Binding IsExpanded, Mode=TwoWay}" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Padding" Value="2 2" />
+    </Style>
+    <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+      <Setter Property="CornerRadius" Value="3" />
+    </Style>
+    <Style Selector="TreeViewItem:pointerover /template/ Border#PART_LayoutRoot">
+      <Setter Property="Background" Value="{DynamicResource SurfacePanelAltBrush}" />
+      <Setter Property="CornerRadius" Value="3" />
+    </Style>
+    <Style Selector="PathIcon.mark">
+      <Setter Property="Width" Value="12" />
+      <Setter Property="Height" Value="12" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    </Style>
+  </UserControl.Styles>
+
+  <Panel>
+    <StackPanel IsVisible="{Binding IsSignedOut}" Spacing="12" MaxWidth="440" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="20">
+      <TextBlock Text="{x:Static loc:CommunityText.ArticlesSignedOut}" TextWrapping="Wrap" TextAlignment="Center" FontSize="12"
+                 Foreground="{DynamicResource TextMutedBrush}" />
+      <Button Classes="bar" Content="{x:Static loc:CommunityText.OfferYes}" Command="{Binding SetUpCommand}" HorizontalAlignment="Center" />
+    </StackPanel>
+
+    <Grid IsVisible="{Binding IsSignedIn}" ColumnDefinitions="340,4,*">
+      <Grid RowDefinitions="Auto,*,Auto" IsEnabled="{Binding !Pane.IsEditing}" Margin="10 10 10 4">
+        <StackPanel Spacing="8">
+          <TextBox Text="{Binding Search}" PlaceholderText="{x:Static loc:CommunityText.SearchArticlesHint}" FontSize="12" />
+          <WrapPanel>
+            <Button Classes="bar" Content="{x:Static loc:CommunityText.WriteArticle}" Command="{Binding WriteCommand}" />
+            <Button Classes="bar" Content="{x:Static loc:CommunityText.AddWebPage}" Command="{Binding AddLinkCommand}" ToolTip.Tip="{x:Static loc:CommunityText.TipAddWebPage}" />
+            <Button Classes="bar" Content="{x:Static loc:CommunityText.Refresh}" Command="{Binding RefreshCommand}" />
+          </WrapPanel>
+          <TextBlock Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" FontSize="11" TextWrapping="Wrap"
+                     Foreground="{DynamicResource TextFaintBrush}" />
+        </StackPanel>
+
+        <TreeView x:Name="Tree" Grid.Row="1" ItemsSource="{Binding Roots}" SelectedItem="{Binding Selected}" Background="Transparent" BorderThickness="0" Margin="0 4 0 8">
+          <TreeView.ItemTemplate>
+            <TreeDataTemplate x:DataType="vm:ArticleNodeVm" ItemsSource="{Binding Children}">
+              <StackPanel Orientation="Horizontal" Spacing="7" ToolTip.Tip="{Binding Tip}">
+                <Panel Width="16">
+                  <PathIcon Classes="mark" IsVisible="{Binding IsServer}" Data="M1,1 H11 V5 H1 Z M1,7 H11 V11 H1 Z" />
+                  <PathIcon Classes="mark" IsVisible="{Binding IsFolder}" Data="M0,1 H5 L6,3 H12 V11 H0 Z" />
+                  <PathIcon Classes="mark" IsVisible="{Binding IsArticle}" Data="M2,0 H7 L10,3 V12 H2 Z" />
+                  <PathIcon Classes="mark" IsVisible="{Binding IsPlainLink}" Data="M6,0 H12 V6 L9.8,3.8 L5,8.6 L3.4,7 L8.2,2.2 Z M1,3 H4 V5 H3 V9 H7 V8 H9 V11 H1 Z" />
+                  <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="16" Height="16" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                </Panel>
+                <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
+                <PathIcon Classes="mark" IsVisible="{Binding IsClosed}" Width="9" Height="10" Foreground="{DynamicResource TextFaintBrush}"
+                          Data="M1,5 H2 V3 A3,3 0 0 1 8,3 V5 H9 V11 H1 Z M3.5,5 H6.5 V3 A1.5,1.5 0 0 0 3.5,3 Z" />
+              </StackPanel>
+            </TreeDataTemplate>
+          </TreeView.ItemTemplate>
+        </TreeView>
+
+        <!-- For whoever runs the server of what is selected. -->
+        <WrapPanel Grid.Row="2" IsVisible="{Binding MayManage}">
+          <Button Classes="bar" Content="{x:Static loc:CommunityText.NewFolder}" Command="{Binding NewFolderCommand}" />
+          <Button Classes="bar" Content="{x:Static loc:CommunityText.EditFolder}" Command="{Binding EditFolderCommand}" />
+          <Button Classes="bar" Content="{x:Static loc:CommunityText.DeleteFolder}" Command="{Binding DeleteFolderCommand}" />
+          <Button Classes="bar" Content="{x:Static loc:CommunityText.Groups}" Command="{Binding GroupsCommand}" ToolTip.Tip="{x:Static loc:CommunityText.TipGroups}" />
+        </WrapPanel>
+      </Grid>
+
+      <GridSplitter Grid.Column="1" Background="{DynamicResource SurfaceRaisedBrush}" />
+      <views:DocumentPaneView Grid.Column="2" DataContext="{Binding Pane}" />
+    </Grid>
+  </Panel>
+</UserControl>

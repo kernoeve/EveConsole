@@ -113,7 +113,9 @@ public partial class SettingsWindow : Window
         if (vm.OnlineVm is { } onlineVm)
         {
             onlineVm.Confirm = async message => await new ConfirmDialog(message).ShowDialog<bool>(this);
-            _disposables.Add(Disposable.Create(() => onlineVm.Confirm = null));
+            onlineVm.ShowSetup = setup => new ServerSetupWindow { DataContext = setup }.ShowDialog(this);
+            _ = onlineVm.RefreshServersAsync();
+            _disposables.Add(Disposable.Create(() => { onlineVm.Confirm = null; onlineVm.ShowSetup = null; }));
         }
 
         if (vm.McpVm is { } mcpVm)
