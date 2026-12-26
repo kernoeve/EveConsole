@@ -409,4 +409,7 @@
   <data name="ReportsWaiting" xml:space="preserve">
     <value>Жалобы, ожидающие решения: {0}</value>
   </data>
+  <data name="PastedPicture" xml:space="preserve">
+    <value>Вставленное изображение {0}</value>
+  </data>
 </root>

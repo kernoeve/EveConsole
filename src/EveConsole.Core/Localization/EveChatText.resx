@@ -480,4 +480,8 @@
     <value>Reports waiting for a decision: {0}</value>
     <comment>Tooltip on a count, for an admin. {0} is a number.</comment>
   </data>
+  <data name="PastedPicture" xml:space="preserve">
+    <value>Pasted picture {0}</value>
+    <comment>File name of a picture pasted into a message, without .png. {0} is the date and time.</comment>
+  </data>
 </root>

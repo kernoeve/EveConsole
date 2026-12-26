@@ -409,4 +409,7 @@
   <data name="ReportsWaiting" xml:space="preserve">
     <value>Denuncias pendientes de decisión: {0}</value>
   </data>
+  <data name="PastedPicture" xml:space="preserve">
+    <value>Imagen pegada {0}</value>
+  </data>
 </root>

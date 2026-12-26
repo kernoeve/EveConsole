@@ -9,7 +9,7 @@ namespace EveConsole.Views;
 /// <summary>Chat on a server, for whoever runs it.</summary>
 public partial class EveChatAdminWindow : Window
 {
-    private bool _asked;
+    private bool _asked, _asking;
 
     public EveChatAdminWindow()
     {
@@ -28,10 +28,19 @@ public partial class EveChatAdminWindow : Window
     {
         if (_asked || e.CloseReason is WindowCloseReason.ApplicationShutdown or WindowCloseReason.OSShutdown || DataContext is not EveChatAdminViewModel { Unsaved: { Count: > 0 } unsaved } vm) return;
         e.Cancel = true;
-        var save = await new ConfirmDialog(string.Format(CultureInfo.CurrentCulture, EveChatText.ConfirmUnsaved, string.Join(", ", unsaved.Select(c => c.Shown)))).ShowDialog<bool>(this);
-        if (save && !await vm.SaveUnsavedAsync()) return;   // It says why not, and is still here to put right.
+        if (_asking) return;   // Closed again while it asks or saves.
+        _asking = true;
+        try { if (!await SaveOrLeaveAsync(vm, unsaved)) return; }
+        finally { _asking = false; }
         _asked = true;
         Close();
+    }
+
+    /// <summary>Whether the window may go: what was not saved now is, or is not wanted.</summary>
+    private async Task<bool> SaveOrLeaveAsync(EveChatAdminViewModel vm, IReadOnlyList<ChatChannelEditVm> unsaved)
+    {
+        var save = await new ConfirmDialog(string.Format(CultureInfo.CurrentCulture, EveChatText.ConfirmUnsaved, string.Join(", ", unsaved.Select(c => c.Shown)))).ShowDialog<bool>(this);
+        return !save || await vm.SaveUnsavedAsync();   // It says why not, and is still here to put right.
     }
 
     private void OnDone(object? sender, RoutedEventArgs e) => Close();

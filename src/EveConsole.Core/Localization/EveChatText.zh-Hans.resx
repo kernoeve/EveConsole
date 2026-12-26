@@ -409,4 +409,7 @@
   <data name="ReportsWaiting" xml:space="preserve">
     <value>等待处理的举报：{0}</value>
   </data>
+  <data name="PastedPicture" xml:space="preserve">
+    <value>粘贴的图片 {0}</value>
+  </data>
 </root>

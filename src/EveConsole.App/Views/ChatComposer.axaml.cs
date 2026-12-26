@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.Globalization;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -273,10 +274,13 @@ public partial class ChatComposer : UserControl
     private async void OnAttach(object? sender, RoutedEventArgs e)
     {
         if (TopLevel.GetTopLevel(this) is not { } top) return;
-        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { AllowMultiple = true });
-        await AddAsync(files);
+        try { await AddAsync(await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { AllowMultiple = true })); }
+        catch (Exception ex) when (IsFileTrouble(ex)) { Say(ex.Message); }
         Writing.Focus();
     }
+
+    /// <summary>A file that has gone, may not be read, or is on a drive that does not answer.</summary>
+    internal static bool IsFileTrouble(Exception e) => e is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException;
 
     private async Task AddAsync(IEnumerable<IStorageFile> files)
     {
@@ -304,7 +308,7 @@ public partial class ChatComposer : UserControl
             await using var content = await file.OpenReadAsync();
             return await Task.Run(() => Bitmap.DecodeToHeight(content, 128));
         }
-        catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or InvalidOperationException or NotSupportedException)
+        catch (Exception e) when (IsFileTrouble(e) || e is ArgumentException)
         {
             return null;   // Named like a picture, but none.
         }
@@ -322,20 +326,22 @@ public partial class ChatComposer : UserControl
 
                 // ⚠️ Text first when there is any: a spreadsheet's copied cells come with a picture of them too, and
                 // are meant as text. A screenshot, or a browser's Copy image, has none.
-                if (string.IsNullOrEmpty(await clipboard.TryGetTextAsync()) && await clipboard.TryGetBitmapAsync() is { } bitmap)
+                if (string.IsNullOrEmpty(await clipboard.TryGetTextAsync()) && await clipboard.TryGetBitmapAsync() is { } copied)
                 {
+                    using var bitmap = copied;
                     using var png = new MemoryStream();
                     bitmap.Save(png, PngBitmapEncoderOptions.Default);
                     var bytes = png.ToArray();
+                    var name  = string.Format(CultureInfo.InvariantCulture, EveChatText.PastedPicture, AppClock.LocalDateTime.ToString("yyyy-MM-dd HHmmss", CultureInfo.InvariantCulture)) + ".png";
+                    png.Position = 0;
                     Say("");
-                    Add(new ChatAttachment($"Pasted picture {AppClock.LocalDateTime:yyyy-MM-dd HHmmss}.png", bytes.Length, () => Task.FromResult<Stream>(new MemoryStream(bytes)),
-                        Bitmap.DecodeToHeight(new MemoryStream(bytes), 128)));
+                    Add(new ChatAttachment(name, bytes.Length, () => Task.FromResult<Stream>(new MemoryStream(bytes)), Bitmap.DecodeToHeight(png, 128)));
                     return;
                 }
             }
             if (await clipboard.TryGetTextAsync() is { Length: > 0 } text) PutText(text);
         }
-        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or InvalidOperationException or NotSupportedException)
+        catch (Exception ex) when (IsFileTrouble(ex))
         {
             Say(ex.Message);
         }

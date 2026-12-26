@@ -99,9 +99,14 @@ public partial class PictureViewer : UserControl
     private async void OnSave(object? sender, RoutedEventArgs e)
     {
         if (TopLevel.GetTopLevel(this) is not { } top) return;
-        var (bytes, kind) = (_picture, _picture is [0x89, ..] ? "png" : "jpg");
-        if (await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = $"evechat.{kind}", DefaultExtension = kind }) is not { } file) return;
-        await using var to = await file.OpenWriteAsync();
-        await to.WriteAsync(bytes);
+        var (bytes, kind) = (_picture, _picture is [0x89, ..] ? "png" : "jpg");   // A server keeps only these two.
+        Problem.IsVisible = false;
+        try
+        {
+            if (await top.StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions { SuggestedFileName = $"evechat.{kind}", DefaultExtension = kind }) is not { } file) return;
+            await using var to = await file.OpenWriteAsync();
+            await to.WriteAsync(bytes);
+        }
+        catch (Exception ex) when (ChatComposer.IsFileTrouble(ex)) { (Problem.Text, Problem.IsVisible) = (ex.Message, true); }
     }
 }

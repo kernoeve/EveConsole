@@ -409,4 +409,7 @@
   <data name="ReportsWaiting" xml:space="preserve">
     <value>判断待ちの報告: {0}</value>
   </data>
+  <data name="PastedPicture" xml:space="preserve">
+    <value>貼り付けた画像 {0}</value>
+  </data>
 </root>

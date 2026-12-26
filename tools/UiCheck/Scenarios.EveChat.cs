@@ -307,7 +307,9 @@ static partial class Scenarios
         await Ui.Expect(() => run.Reports.Count == 0 && fake.Said.Single(m => m.Id == bad.Id).RemovedBy == ChatRemoved.Admin, "the message reported is still there");
         await Ui.Expect(() => vm.TotalReports == 0 && !vm.Rows.Any(r => r.HasReports), $"still {vm.TotalReports} reports waiting after the decision");
         admin.Close();
+        admin.Close();   // Impatient.
         if (!await Ui.Expect(() => Ui.Windows.OfType<ConfirmDialog>().Any(), "nothing asks about a topic not saved")) return;
+        Check.That(Ui.Windows.OfType<ConfirmDialog>().Count() == 1, "closing twice asks twice");
         await Ui.Click(Ui.Named<Button>(Ui.Windows.OfType<ConfirmDialog>().First(), "YesButton"), "saving it");
         await Ui.Expect(() => fake.Channels.First(c => c.Name == "hall").Topic == "Fleets, and nothing but" && !Ui.Windows.OfType<EveChatAdminWindow>().Any(), "the topic is not saved, or the window still open");
         vm.SelectedRow = vm.Rows.First(r => r.Text == "#hall");

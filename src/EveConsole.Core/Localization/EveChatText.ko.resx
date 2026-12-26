@@ -409,4 +409,7 @@
   <data name="ReportsWaiting" xml:space="preserve">
     <value>결정을 기다리는 신고: {0}</value>
   </data>
+  <data name="PastedPicture" xml:space="preserve">
+    <value>붙여넣은 사진 {0}</value>
+  </data>
 </root>
