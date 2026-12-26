@@ -656,6 +656,8 @@ public partial class AssetBrowserView : ReactiveUserControl<AssetBrowserViewMode
         _ = ViewModel?.ApplyFiltersAsync(FilterRows());
     }
 
+    private void OnSavedFiltersOpened(object? sender, EventArgs e) => _ = ViewModel?.Saved.RefreshAsync();
+
     private List<(string? Column, FilterOp? Op, string? Value)> FilterRows() =>
         _filterControls
             .Select(fc => (

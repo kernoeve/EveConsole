@@ -92,6 +92,16 @@ public sealed class SavedFiltersViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> RenameCommand  { get; }
     public ReactiveCommand<Unit, Unit> DeleteCommand  { get; }
 
+    /// <summary>Reads the list again, as another PC on the same database may have added to it. The one in use stays in use.</summary>
+    public Task RefreshAsync() => GuardAsync(async () =>
+    {
+        var filters = await _store.ListAsync(_tool);
+        // Only when something differs: the list is open while this runs, and refilling it moves what is under the pointer.
+        if (!filters.Select(Kept).SequenceEqual(Filters.Select(Kept))) await FillAsync(filters, _selected?.Id);
+
+        static string Kept(NamedFilter f) => $"{f.Id} {f.Name} {string.Join('\n', f.Rows)}";
+    });
+
     // ── What the tool tells it ────────────────────────────────────────────────
 
     /// <summary>The tool now shows what these filters find.</summary>
@@ -179,10 +189,12 @@ public sealed class SavedFiltersViewModel : ReactiveObject
     }
 
     /// <summary>Reads the list again, and marks one as in use without applying it a second time.</summary>
-    private async Task ReloadAsync(long? select)
-    {
-        var filters = await _store.ListAsync(_tool);
-        await OnUi.InvokeAsync(() =>
+    private async Task ReloadAsync(long? select) => await FillAsync(await _store.ListAsync(_tool), select);
+
+    private static async Task OnUiAsync(Action work) => await OnUi.InvokeAsync(work);
+
+    private Task FillAsync(List<NamedFilter> filters, long? select) =>
+        OnUiAsync(() =>
         {
             // ⚠️ None chosen while the list is filled: emptying a list under a chosen entry makes the picker set null itself.
             SetSelected(null);
@@ -190,7 +202,6 @@ public sealed class SavedFiltersViewModel : ReactiveObject
             foreach (var f in filters) Filters.Add(f);
             SetSelected(filters.FirstOrDefault(f => f.Id == select));
         });
-    }
 
     private static List<SavedFilterRow> Rows(IEnumerable<ColumnFilter> filters) =>
         [.. filters.Select(f => new SavedFilterRow(f.Column, f.Op.Sql, f.Value))];

@@ -20,7 +20,11 @@ static partial class Scenarios
 
         var (window, view, found) = await Ui.OpenTool("assets");
         if (found is not AssetBrowserViewModel vm || view is not AssetBrowserView || window is null) { Check.Fail("Assets did not open"); return; }
+        // Saved by another PC while this one had Assets open: opening the list finds it.
+        var picker = Ui.Named<ComboBox>(view, "SavedFilterPicker")!;
+        picker.IsDropDownOpen = true;
         await Ui.Expect(() => vm.Saved.Filters.Count == 1, "the filter saved elsewhere is not offered");
+        picker.IsDropDownOpen = false;
 
         List<TextBox> Values() => [.. Ui.All<TextBox>(view).Where(t => t.IsEffectivelyVisible && t.PlaceholderText == AssetsText.HintValue)];
 
