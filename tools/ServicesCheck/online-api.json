@@ -2,7 +2,7 @@
  "openapi": "3.1.0",
  "info": {
   "title": "EVE Console online services",
-  "version": "0.4.0"
+  "version": "0.5.0"
  },
  "servers": [
   {
@@ -1126,6 +1126,1155 @@
       "$ref": "#/components/responses/Refused"
      },
      "429": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat": {
+   "get": {
+    "summary": "Every channel and direct conversation of the caller's with what is unread, and the settings of chat",
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Chat"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/socket": {
+   "get": {
+    "summary": "The live connection, a WebSocket. README.md says what comes over it",
+    "responses": {
+     "101": {
+      "description": "Connected"
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/changes": {
+   "get": {
+    "summary": "Every message that is new or has changed since a seq",
+    "parameters": [
+     {
+      "name": "since",
+      "in": "query",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 0
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatChanges"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/settings": {
+   "put": {
+    "summary": "Turns chat on or off and says how it is kept. Admins",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatSettingsEdit"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatSettings"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/channels": {
+   "post": {
+    "summary": "Makes a channel. Admins",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatChannelEdit"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Made",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatChannel"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/channels/{id}": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/id"
+    }
+   ],
+   "put": {
+    "summary": "Changes a channel; what is left out stays. Admins",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatChannelEdit"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatChannel"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Deletes a channel with everything in it. Admins",
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Removed"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/channels/{id}/messages": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/id"
+    }
+   ],
+   "get": {
+    "summary": "A stretch of a channel, or of one of its threads, oldest first",
+    "parameters": [
+     {
+      "name": "thread",
+      "in": "query",
+      "description": "The message the thread is under",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "before",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "name": "after",
+      "in": "query",
+      "schema": {
+       "type": "integer"
+      }
+     },
+     {
+      "$ref": "#/components/parameters/limit"
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatPage"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "post": {
+    "summary": "Posts a message. The same clientId again answers 200 with the message as it was kept",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewChatMessage"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatMessage"
+        }
+       }
+      }
+     },
+     "201": {
+      "description": "Made",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatMessage"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/channels/{id}/read": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/id"
+    }
+   ],
+   "put": {
+    "summary": "Says how far the caller has read a channel",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatReadSet"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatRead"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/channels/{id}/typing": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/id"
+    }
+   ],
+   "post": {
+    "summary": "Says the caller is writing",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatTyping"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatTold"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/messages/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "put": {
+    "summary": "Changes the caller's own message",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatEdit"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatMessage"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "delete": {
+    "summary": "Deletes the caller's own message, or as a moderator another's",
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Removed"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/messages/{id}/reactions": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "put": {
+    "summary": "Puts an emoji to a message, or takes the caller's own back",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReactionSet"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatMessage"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/messages/{id}/read": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "put": {
+    "summary": "Says how far the caller has read the thread under a message",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatReadSet"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatRead"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/messages/{id}/report": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "post": {
+    "summary": "Sends a message, with the five before it, to the admins",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReportRequest"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Reported"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/threads": {
+   "get": {
+    "summary": "The threads the caller began, answered or was named in",
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatThreads"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/people": {
+   "get": {
+    "summary": "Characters to write to or to name",
+    "parameters": [
+     {
+      "name": "q",
+      "in": "query",
+      "schema": {
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatPeople"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/directs": {
+   "post": {
+    "summary": "The direct conversation with a character, made when there is none",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatWith"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatDirect"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/blocks": {
+   "get": {
+    "summary": "Whom the caller takes no direct messages from",
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatBlocks"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/blocks/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "put": {
+    "summary": "Blocks a character, or takes the block off",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatBlock"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatBlocked"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/images": {
+   "post": {
+    "summary": "Uploads a PNG or JPEG for a message to be sent within the day",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "image/png": {},
+      "image/jpeg": {}
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Made",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatImage"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "409": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "413": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "415": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "429": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/images/{id}": {
+   "parameters": [
+    {
+     "$ref": "#/components/parameters/id"
+    }
+   ],
+   "get": {
+    "summary": "A picture, for whoever may read the message it is in",
+    "responses": {
+     "200": {
+      "description": "The picture",
+      "content": {
+       "image/png": {},
+       "image/jpeg": {}
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/mutes": {
+   "get": {
+    "summary": "Who may not post, where the caller moderates",
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatMutes"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   },
+   "put": {
+    "summary": "Stops a character posting in a channel, or everywhere, for a while. Moderators and admins",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatMute"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatMutes"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/reports": {
+   "get": {
+    "summary": "The messages reported and not decided on. Admins",
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatReports"
+        }
+       }
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/reports/{id}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    }
+   ],
+   "post": {
+    "summary": "Takes a reported message down, or leaves it. Admins",
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChatDecision"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Done",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChatDecided"
+        }
+       }
+      }
+     },
+     "400": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "502": {
+      "$ref": "#/components/responses/Refused"
+     }
+    }
+   }
+  },
+  "/v1/chat/reports/{id}/images/{image}": {
+   "parameters": [
+    {
+     "name": "id",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "integer"
+     }
+    },
+    {
+     "name": "image",
+     "in": "path",
+     "required": true,
+     "schema": {
+      "type": "string"
+     }
+    }
+   ],
+   "get": {
+    "summary": "A picture in a reported message. Admins",
+    "responses": {
+     "200": {
+      "description": "The picture",
+      "content": {
+       "image/png": {},
+       "image/jpeg": {}
+      }
+     },
+     "401": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "403": {
+      "$ref": "#/components/responses/Refused"
+     },
+     "404": {
       "$ref": "#/components/responses/Refused"
      },
      "502": {
@@ -2693,6 +3842,1028 @@
     "properties": {
      "reported": {
       "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "Chat": {
+    "type": "object",
+    "required": [
+     "seq",
+     "settings",
+     "limits",
+     "admin",
+     "channels",
+     "directs",
+     "online",
+     "threads"
+    ],
+    "properties": {
+     "seq": {
+      "type": "integer",
+      "description": "Goes up with every change; ask for the changes since the last one had"
+     },
+     "settings": {
+      "$ref": "#/components/schemas/ChatSettings"
+     },
+     "limits": {
+      "$ref": "#/components/schemas/ChatLimits"
+     },
+     "admin": {
+      "type": "boolean"
+     },
+     "channels": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatChannel"
+      }
+     },
+     "directs": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatDirect"
+      }
+     },
+     "online": {
+      "type": [
+       "array",
+       "null"
+      ],
+      "items": {
+       "type": "integer"
+      },
+      "description": "The characters connected, or null when this server does not say"
+     },
+     "threads": {
+      "type": "integer",
+      "description": "How many of the caller's threads have something new"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatSettings": {
+    "type": "object",
+    "required": [
+     "enabled",
+     "directs",
+     "showOnline",
+     "keepDays"
+    ],
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     },
+     "directs": {
+      "type": "boolean"
+     },
+     "showOnline": {
+      "type": "boolean"
+     },
+     "keepDays": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "null keeps messages for ever"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatSettingsEdit": {
+    "type": "object",
+    "properties": {
+     "enabled": {
+      "type": "boolean"
+     },
+     "directs": {
+      "type": "boolean"
+     },
+     "showOnline": {
+      "type": [
+       "boolean",
+       "null"
+      ],
+      "description": "null: only on a server for members"
+     },
+     "keepDays": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     }
+    }
+   },
+   "ChatLimits": {
+    "type": "object",
+    "required": [
+     "maxLength",
+     "maxImages",
+     "maxImageBytes",
+     "perMinute",
+     "perDay",
+     "maxReactions"
+    ],
+    "properties": {
+     "maxLength": {
+      "type": "integer"
+     },
+     "maxImages": {
+      "type": "integer"
+     },
+     "maxImageBytes": {
+      "type": "integer"
+     },
+     "perMinute": {
+      "type": "integer"
+     },
+     "perDay": {
+      "type": "integer"
+     },
+     "maxReactions": {
+      "type": "integer"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatRules": {
+    "type": "object",
+    "required": [
+     "read",
+     "readGroups",
+     "post",
+     "postGroups",
+     "modGroups"
+    ],
+    "properties": {
+     "read": {
+      "type": "string",
+      "enum": [
+       "everyone",
+       "groups",
+       "admins"
+      ]
+     },
+     "readGroups": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "post": {
+      "type": "string",
+      "enum": [
+       "everyone",
+       "groups",
+       "admins"
+      ]
+     },
+     "postGroups": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "modGroups": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatChannel": {
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "topic",
+     "position",
+     "openThreads",
+     "slowSeconds",
+     "mayPost",
+     "mayModerate",
+     "readId",
+     "lastId",
+     "lastAt",
+     "unread",
+     "mentions",
+     "rules"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "topic": {
+      "type": "string"
+     },
+     "position": {
+      "type": "integer"
+     },
+     "openThreads": {
+      "type": "boolean",
+      "description": "Whoever may read may answer in threads"
+     },
+     "slowSeconds": {
+      "type": "integer"
+     },
+     "mayPost": {
+      "type": "boolean"
+     },
+     "mayModerate": {
+      "type": "boolean"
+     },
+     "readId": {
+      "type": "integer",
+      "description": "The last message the caller has read"
+     },
+     "lastId": {
+      "type": "integer"
+     },
+     "lastAt": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "unread": {
+      "type": "integer",
+      "description": "Counted to a hundred"
+     },
+     "mentions": {
+      "type": "integer",
+      "description": "How many of the unread name the caller"
+     },
+     "rules": {
+      "description": "For admins",
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ChatRules"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatChannelEdit": {
+    "type": "object",
+    "properties": {
+     "name": {
+      "type": "string"
+     },
+     "topic": {
+      "type": "string"
+     },
+     "position": {
+      "type": "integer"
+     },
+     "read": {
+      "type": "string",
+      "enum": [
+       "everyone",
+       "groups",
+       "admins"
+      ]
+     },
+     "readGroups": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "post": {
+      "type": "string",
+      "enum": [
+       "everyone",
+       "groups",
+       "admins"
+      ]
+     },
+     "postGroups": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "modGroups": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "openThreads": {
+      "type": "boolean"
+     },
+     "slowSeconds": {
+      "type": "integer"
+     }
+    }
+   },
+   "ChatDirect": {
+    "type": "object",
+    "required": [
+     "id",
+     "with",
+     "blocked",
+     "lastBody",
+     "readId",
+     "lastId",
+     "lastAt",
+     "unread",
+     "mentions"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "with": {
+      "$ref": "#/components/schemas/Character"
+     },
+     "blocked": {
+      "type": "boolean"
+     },
+     "lastBody": {
+      "type": "string",
+      "description": "The start of the last message, empty when it was only a picture"
+     },
+     "readId": {
+      "type": "integer",
+      "description": "The last message the caller has read"
+     },
+     "lastId": {
+      "type": "integer"
+     },
+     "lastAt": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "unread": {
+      "type": "integer",
+      "description": "Counted to a hundred"
+     },
+     "mentions": {
+      "type": "integer",
+      "description": "How many of the unread name the caller"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatWith": {
+    "type": "object",
+    "required": [
+     "characterId"
+    ],
+    "properties": {
+     "characterId": {
+      "type": "integer"
+     }
+    }
+   },
+   "ChatImage": {
+    "type": "object",
+    "required": [
+     "id",
+     "type",
+     "size",
+     "width",
+     "height"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "type": {
+      "type": "string"
+     },
+     "size": {
+      "type": "integer"
+     },
+     "width": {
+      "type": "integer"
+     },
+     "height": {
+      "type": "integer"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatReaction": {
+    "type": "object",
+    "required": [
+     "emoji",
+     "by"
+    ],
+    "properties": {
+     "emoji": {
+      "type": "string"
+     },
+     "by": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Character"
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatMessage": {
+    "type": "object",
+    "required": [
+     "id",
+     "channelId",
+     "threadId",
+     "shown",
+     "clientId",
+     "author",
+     "body",
+     "images",
+     "mentions",
+     "everyone",
+     "reactions",
+     "replies",
+     "lastReplyId",
+     "lastReplyAt",
+     "createdAt",
+     "editedAt",
+     "removedBy",
+     "changed"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "channelId": {
+      "type": "string"
+     },
+     "threadId": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "The message it is a reply to"
+     },
+     "shown": {
+      "type": "boolean",
+      "description": "In the channel itself, not only in its thread"
+     },
+     "clientId": {
+      "type": "string"
+     },
+     "author": {
+      "$ref": "#/components/schemas/Character"
+     },
+     "body": {
+      "type": "string",
+      "description": "Some Markdown. Somebody named is <@id>, and everyone <!everyone>. Empty once removed"
+     },
+     "images": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatImage"
+      }
+     },
+     "mentions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Character"
+      }
+     },
+     "everyone": {
+      "type": "boolean",
+      "description": "It calls everyone in the channel"
+     },
+     "reactions": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatReaction"
+      }
+     },
+     "replies": {
+      "type": "integer"
+     },
+     "lastReplyId": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "lastReplyAt": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "createdAt": {
+      "type": "string"
+     },
+     "editedAt": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "removedBy": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "enum": [
+       "author",
+       "moderator",
+       "admin",
+       "ban",
+       null
+      ]
+     },
+     "changed": {
+      "type": "integer",
+      "description": "The seq of its last change. Of two copies, the one with the higher is how it is now"
+     }
+    },
+    "additionalProperties": false
+   },
+   "NewChatMessage": {
+    "type": "object",
+    "required": [
+     "clientId"
+    ],
+    "properties": {
+     "clientId": {
+      "type": "string",
+      "description": "The app's own, new for each message"
+     },
+     "body": {
+      "type": "string"
+     },
+     "images": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      }
+     },
+     "threadId": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     },
+     "alsoInChannel": {
+      "type": "boolean"
+     }
+    }
+   },
+   "ChatEdit": {
+    "type": "object",
+    "required": [
+     "body"
+    ],
+    "properties": {
+     "body": {
+      "type": "string"
+     }
+    }
+   },
+   "ChatPage": {
+    "type": "object",
+    "required": [
+     "root",
+     "messages",
+     "more"
+    ],
+    "properties": {
+     "root": {
+      "description": "The message a thread is under",
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/ChatMessage"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "messages": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatMessage"
+      }
+     },
+     "more": {
+      "type": "boolean",
+      "description": "There is more that way"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatChanges": {
+    "type": "object",
+    "required": [
+     "seq",
+     "tooMany",
+     "messages"
+    ],
+    "properties": {
+     "seq": {
+      "type": "integer"
+     },
+     "tooMany": {
+      "type": "boolean",
+      "description": "Too much has happened: read what is needed again"
+     },
+     "messages": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatMessage"
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatReadSet": {
+    "type": "object",
+    "required": [
+     "messageId"
+    ],
+    "properties": {
+     "messageId": {
+      "type": "integer"
+     }
+    }
+   },
+   "ChatRead": {
+    "type": "object",
+    "required": [
+     "readId"
+    ],
+    "properties": {
+     "readId": {
+      "type": "integer"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatTyping": {
+    "type": "object",
+    "properties": {
+     "threadId": {
+      "type": [
+       "integer",
+       "null"
+      ]
+     }
+    }
+   },
+   "ChatTold": {
+    "type": "object",
+    "required": [
+     "told"
+    ],
+    "properties": {
+     "told": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatThread": {
+    "type": "object",
+    "required": [
+     "root",
+     "readId",
+     "unread"
+    ],
+    "properties": {
+     "root": {
+      "$ref": "#/components/schemas/ChatMessage"
+     },
+     "readId": {
+      "type": "integer"
+     },
+     "unread": {
+      "type": "integer"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatThreads": {
+    "type": "object",
+    "required": [
+     "threads"
+    ],
+    "properties": {
+     "threads": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatThread"
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatPeople": {
+    "type": "object",
+    "required": [
+     "people"
+    ],
+    "properties": {
+     "people": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Character"
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatBlocks": {
+    "type": "object",
+    "required": [
+     "blocked"
+    ],
+    "properties": {
+     "blocked": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/Character"
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatBlock": {
+    "type": "object",
+    "required": [
+     "on"
+    ],
+    "properties": {
+     "on": {
+      "type": "boolean"
+     }
+    }
+   },
+   "ChatBlocked": {
+    "type": "object",
+    "required": [
+     "blocked"
+    ],
+    "properties": {
+     "blocked": {
+      "type": "boolean"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatMute": {
+    "type": "object",
+    "required": [
+     "characterId",
+     "channelId",
+     "minutes"
+    ],
+    "properties": {
+     "characterId": {
+      "type": "integer"
+     },
+     "channelId": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "description": "null is the whole server"
+     },
+     "minutes": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "description": "null is for good, and 0 lifts it"
+     },
+     "reason": {
+      "type": "string"
+     }
+    }
+   },
+   "ChatMuted": {
+    "type": "object",
+    "required": [
+     "character",
+     "channelId",
+     "until",
+     "reason"
+    ],
+    "properties": {
+     "character": {
+      "$ref": "#/components/schemas/Character"
+     },
+     "channelId": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "until": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "reason": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatMutes": {
+    "type": "object",
+    "required": [
+     "mutes"
+    ],
+    "properties": {
+     "mutes": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatMuted"
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatSeenMessage": {
+    "type": "object",
+    "required": [
+     "id",
+     "author",
+     "body",
+     "images",
+     "createdAt"
+    ],
+    "properties": {
+     "id": {
+      "type": "integer"
+     },
+     "author": {
+      "$ref": "#/components/schemas/Character"
+     },
+     "body": {
+      "type": "string"
+     },
+     "images": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatImage"
+      }
+     },
+     "createdAt": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatVersion": {
+    "type": "object",
+    "required": [
+     "body",
+     "replacedAt"
+    ],
+    "properties": {
+     "body": {
+      "type": "string"
+     },
+     "replacedAt": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatSeen": {
+    "type": "object",
+    "required": [
+     "direct",
+     "channel",
+     "message",
+     "earlier",
+     "before"
+    ],
+    "description": "What the one who reported it was looking at",
+    "properties": {
+     "direct": {
+      "type": "boolean",
+      "description": "A direct message"
+     },
+     "channel": {
+      "type": "string"
+     },
+     "message": {
+      "$ref": "#/components/schemas/ChatSeenMessage"
+     },
+     "earlier": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatVersion"
+      }
+     },
+     "before": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatSeenMessage"
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatReport": {
+    "type": "object",
+    "required": [
+     "reporter",
+     "reason",
+     "note",
+     "createdAt"
+    ],
+    "properties": {
+     "reporter": {
+      "$ref": "#/components/schemas/Character"
+     },
+     "reason": {
+      "type": "string"
+     },
+     "note": {
+      "type": "string"
+     },
+     "createdAt": {
+      "type": "string"
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatReported": {
+    "type": "object",
+    "required": [
+     "messageId",
+     "seen",
+     "removed",
+     "reports"
+    ],
+    "properties": {
+     "messageId": {
+      "type": "integer"
+     },
+     "seen": {
+      "$ref": "#/components/schemas/ChatSeen"
+     },
+     "removed": {
+      "type": "boolean"
+     },
+     "reports": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatReport"
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatReports": {
+    "type": "object",
+    "required": [
+     "reports"
+    ],
+    "properties": {
+     "reports": {
+      "type": "array",
+      "items": {
+       "$ref": "#/components/schemas/ChatReported"
+      }
+     }
+    },
+    "additionalProperties": false
+   },
+   "ChatDecision": {
+    "type": "object",
+    "required": [
+     "takeDown"
+    ],
+    "properties": {
+     "takeDown": {
+      "type": "boolean"
+     }
+    }
+   },
+   "ChatDecided": {
+    "type": "object",
+    "required": [
+     "decided"
+    ],
+    "properties": {
+     "decided": {
+      "type": "integer"
      }
     },
     "additionalProperties": false

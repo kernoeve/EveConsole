@@ -41,6 +41,7 @@ internal static class OnlineChecks
         await ServerSetupChecks.RunAsync(world);
         await RefusalsAsync(world, online, community, prefs, fake);
         await PresenceAsync(online, world, prefs, fake);
+        await ChatChecks.RunAsync(world, fake);
         await LayoutAsync();
         Calls(api.GetProperty("paths"));
     }
@@ -56,12 +57,19 @@ internal static class OnlineChecks
             (typeof(DocumentPage), "DocumentPage"), (typeof(RemovedAnswer), "Removed"), (typeof(ReportedAnswer), "Reported"), (typeof(PresenceAnswer), "PresenceAnswer"),
             (typeof(ServerAnswer), "Server"), (typeof(OnlineReaction), "Reaction"), (typeof(ReactionsAnswer), "Reactions"), (typeof(FolderRules), "FolderRules"), (typeof(OnlineFolder), "Folder"), (typeof(FolderList), "Folders"), (typeof(GroupName), "GroupName"),
             (typeof(GroupMember), "GroupMember"), (typeof(OnlineGroup), "Group"), (typeof(GroupList), "Groups"),
+            (typeof(ChatState), "Chat"), (typeof(ChatSettings), "ChatSettings"), (typeof(ChatLimits), "ChatLimits"), (typeof(ChatRules), "ChatRules"), (typeof(ChatChannel), "ChatChannel"), (typeof(ChatDirect), "ChatDirect"),
+            (typeof(ChatImage), "ChatImage"), (typeof(ChatReaction), "ChatReaction"), (typeof(ChatMessage), "ChatMessage"), (typeof(ChatPage), "ChatPage"), (typeof(ChatChanges), "ChatChanges"), (typeof(ChatRead), "ChatRead"),
+            (typeof(ChatTold), "ChatTold"), (typeof(ChatThread), "ChatThread"), (typeof(ChatThreads), "ChatThreads"), (typeof(ChatPeople), "ChatPeople"), (typeof(ChatBlocks), "ChatBlocks"), (typeof(ChatBlocked), "ChatBlocked"),
+            (typeof(ChatMuted), "ChatMuted"), (typeof(ChatMutes), "ChatMutes"), (typeof(ChatSeenMessage), "ChatSeenMessage"), (typeof(ChatVersion), "ChatVersion"), (typeof(ChatSeen), "ChatSeen"), (typeof(ChatReport), "ChatReport"),
+            (typeof(ChatReported), "ChatReported"), (typeof(ChatReports), "ChatReports"), (typeof(ChatDecided), "ChatDecided"),
         ];
         (Type Ours, string Theirs)[] sent =
         [
             (typeof(NewComment), "NewComment"), (typeof(CommentEdit), "CommentEdit"), (typeof(NewDocument), "NewDocument"), (typeof(DocumentEdit), "DocumentEdit"),
             (typeof(ReportRequest), "ReportRequest"), (typeof(PresenceRequest), "PresenceRequest"),
             (typeof(DocumentMove), "Move"), (typeof(LinkIcon), "LinkIcon"), (typeof(ReactionSet), "ReactionSet"), (typeof(FolderSet), "NewFolder"), (typeof(FolderSet), "FolderEdit"), (typeof(GroupSet), "NewGroup"), (typeof(GroupSet), "GroupEdit"),
+            (typeof(ChatSettingsEdit), "ChatSettingsEdit"), (typeof(ChatChannelEdit), "ChatChannelEdit"), (typeof(ChatWith), "ChatWith"), (typeof(NewChatMessage), "NewChatMessage"), (typeof(ChatEdit), "ChatEdit"),
+            (typeof(ChatReadSet), "ChatReadSet"), (typeof(ChatTyping), "ChatTyping"), (typeof(ChatBlock), "ChatBlock"), (typeof(ChatMute), "ChatMute"), (typeof(ChatDecision), "ChatDecision"),
         ];
         var names = read.Concat(sent).ToDictionary(p => p.Theirs, p => p.Ours);
 
@@ -149,7 +157,7 @@ internal static class OnlineChecks
         var made = World.Web.Seen.Where(s => s.Host == FakeOnline.Host).Select(s => $"{s.Method} {s.Route}").ToHashSet();
         Check("calls: each is in the description", made.IsSubsetOf(described), string.Join(", ", made.Except(described)));
         Check("calls: none went unanswered", !World.Web.Unmatched.Keys.Any(k => k.Contains(FakeOnline.Host, StringComparison.Ordinal)));
-        Check("calls: nearly all of them were made", made.Count >= 24, string.Join(", ", made));
+        Check("calls: nearly all of them were made", made.Count >= 48, string.Join(", ", made));
     }
 
     // ── Offering it ──────────────────────────────────────────────────────────

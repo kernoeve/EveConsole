@@ -2266,4 +2266,13 @@
   <data name="IntelSaidOnRouteMany" xml:space="preserve">
     <value>в {0} прыжках впереди на маршруте {1}</value>
   </data>
+  <data name="EveChatChannel" xml:space="preserve">
+    <value>Канал для сообщения</value>
+  </data>
+  <data name="EveChatNone" xml:space="preserve">
+    <value>Пока нет каналов. Войдите на сервер с чатом: Настройки, Онлайн-службы.</value>
+  </data>
+  <data name="EveChatNote" xml:space="preserve">
+    <value>Публикуется от имени вашего персонажа, видно всем в этом канале.</value>
+  </data>
 </root>

@@ -8,6 +8,7 @@
              Background="{DynamicResource SurfaceBaseBrush}">
 
   <UserControl.Styles>
+    <StyleInclude Source="avares://EveConsole/Views/MarkdownStyles.axaml" />
     <Style Selector="ListBox.lines ListBoxItem"><Setter Property="Padding" Value="0" /><Setter Property="Background" Value="Transparent" /></Style>
     <Style Selector="ListBox.lines ListBoxItem:selected /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
     <Style Selector="ListBox.lines ListBoxItem:pointerover /template/ ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
@@ -35,8 +36,9 @@
                 <TextBlock Text="{Binding Sender}" FontSize="11" FontWeight="SemiBold" Foreground="{DynamicResource InfoBrush}" />
                 <TextBlock Text="{Binding When}" FontSize="9" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
               </StackPanel>
-              <views:EmoteTextBlock Body="{Binding Body}" Emotes="{Binding Emotes}" Classes.deleted="{Binding IsDeleted}"
+              <views:EmoteTextBlock Body="{Binding Body}" IsVisible="{Binding ShowsPlain}" Emotes="{Binding Emotes}" Classes.deleted="{Binding IsDeleted}"
                                     TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+              <views:ChatTextView Said="{Binding Said}" IsVisible="{Binding !ShowsPlain}" />
             </StackPanel>
           </Grid>
         </DataTemplate>

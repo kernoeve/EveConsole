@@ -1691,6 +1691,8 @@ public partial class MainWindowViewModel : ReactiveObject
         MumbleVm.OpenDirect = (server, peer, name) => MessagesVm.Open(new EveConsole.Services.Messages.DmKey(EveConsole.Services.Messages.MumbleDmSource.Name, server, peer), name);
         GroupChatVm.OpenIrcDirect = (server, nick) => MessagesVm.Open(new EveConsole.Services.Messages.DmKey(EveConsole.Services.Messages.IrcDmSource.Name, server,
             ircService.SessionOf(server)?.Fold(nick) ?? EveConsole.Services.Irc.IrcSupport.Fold(nick, "rfc1459")), nick);
+        GroupChatVm.OpenEveChatDirect = (server, who) => MessagesVm.Open(new EveConsole.Services.Messages.DmKey(EveConsole.Services.Messages.EveChatDmSource.Name, server,
+            who.Id.ToString(System.Globalization.CultureInfo.InvariantCulture)), who.Name);
         OverviewVm.NavigateToCharacterSkills = characterName =>
         {
             OpenTool("characters");

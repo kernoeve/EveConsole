@@ -10,7 +10,7 @@ namespace EveConsole.Tools.FakeEsi;
 /// holds those shapes to a copy of the services' own description). With another host it is a server
 /// somebody runs for themself.
 /// </summary>
-public sealed class FakeOnline(string host = FakeOnline.Host, string key = FakeOnline.Key)
+public sealed partial class FakeOnline(string host = FakeOnline.Host, string key = FakeOnline.Key)
 {
     public const string Host = "api.eveconsole.com";
     public const string Key  = "harness-online-key";
@@ -163,6 +163,7 @@ public sealed class FakeOnline(string host = FakeOnline.Host, string key = FakeO
 
         web.Unmap(host);   // One made by an earlier scenario would go on answering.
         web.Map(host, HttpMethod.Get, "v1/server", _ => Ok(Server));
+        InstallChat(On);
         On(HttpMethod.Post, "v1/auth/sign-out", _ => Ok(new { signedOut = true }));
         On(HttpMethod.Get, "v1/me", _ => Ok(new
         {

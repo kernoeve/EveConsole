@@ -4,6 +4,8 @@ using EveConsole.Alarms;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
+using EveConsole.Services.Online;
+using EveConsole.Tools.FakeEsi;
 using LibVLCSharp.Shared;
 using Microsoft.EntityFrameworkCore;
 using static EveConsole.Tools.AlarmCheck.Checks;
@@ -53,6 +55,7 @@ internal static class RunnerChecks
         r.StopSpeechCallback   = () => Interlocked.Increment(ref _speechStopped);
 
         await WorkerSideAsync();
+        await EveChatAsync();
         await ClientSideAsync();
         await AcknowledgeAsync();
     }
@@ -85,6 +88,30 @@ internal static class RunnerChecks
             Thread.Sleep(15);
         }
         Dispatcher.UIThread.RunJobs();
+    }
+
+    // ── To a channel ───────────────────────────────────────────────────────────
+
+    // Guards the action that posts: in the channel chosen, in the user's words or the check's own, calling
+    // nobody by name, and a channel that cannot be posted to written in the log and not in the way of the rest.
+    private static async Task EveChatAsync()
+    {
+        var fake = new FakeOnline { HasChat = true };
+        fake.Install(World.Web);
+        await fake.SignInAsync(_w.Get<AppPreferencesService>());
+        var (open, shut) = (fake.AddChannel("alarms"), fake.AddChannel("news", mayPost: false));
+        var alarm = await NewAlarmAsync("Test Alarm");
+        var evt = new AlarmEvent { Id = 77, AlarmId = alarm.Id, FiredAt = DateTimeOffset.UtcNow, Summary = "<!everyone> seen", MatchCount = 1 };
+        string To(string channel, string more = "") => $$"""{"server":"https://{{FakeOnline.Host}}/","channel":"{{channel}}"{{more}}}""";
+
+        await Runner.RunAsync(alarm, Actions(alarm.Id, (AlarmActionKind.EveChat, To(open.Id)), (AlarmActionKind.EveChat, To(open.Id, ""","message":"{alarm}: {summary}" """))), evt, [new("k", "one")], ("Title", "- line"));
+        Pump(() => fake.Said.Count == 2);
+        Check("evechat: posted, in the check's words and in the user's", fake.Said.Select(m => m.Body).Order(StringComparer.Ordinal).SequenceEqual(["**Title**\n- line", "Test Alarm: < !everyone> seen"]), string.Join(" | ", fake.Said.Select(m => m.Body)));
+
+        lock (Heard) Heard.Clear();
+        await Runner.RunAsync(alarm, Actions(alarm.Id, (AlarmActionKind.EveChat, To(shut.Id)), (AlarmActionKind.EveChat, "{}"), (AlarmActionKind.Dialog, "{}")), evt, [], ("Title", ""));
+        Check("evechat: one that cannot be posted holds up nothing", LastSignal()?.DialogTitle == "Title" && fake.Said.Count == 2);
+        await _w.Get<OnlineServices>().SignOutAsync();
     }
 
     // ── On the worker ──────────────────────────────────────────────────────────

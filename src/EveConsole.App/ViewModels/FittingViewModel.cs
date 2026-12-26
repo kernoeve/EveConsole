@@ -832,9 +832,10 @@ public class FittingViewModel : ReactiveObject, IDisposable
 
     private int _searchRun;
 
-    internal async Task RunSearchAsync()
+    /// <summary>Fills the finder. False when a newer search began meanwhile, and what is shown is that one's.</summary>
+    internal async Task<bool> RunSearchAsync()
     {
-        if (Catalog is null || Data is null) return;
+        if (Catalog is null || Data is null) return true;
         var run = ++_searchRun;
         HashSet<CatalogKind>? kinds = KindFilter switch
         {
@@ -851,7 +852,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
         var text     = SearchText.Trim();
         var browsing = text.Length == 0;
         // One letter with no category would match most of the game; wait for a second.
-        if (!browsing && text.Length < 2 && kinds is null) { IsBrowsing = false; SearchResults.Clear(); return; }
+        if (!browsing && text.Length < 2 && kinds is null) { IsBrowsing = false; SearchResults.Clear(); return true; }
 
         var found = Catalog.Search(text, kinds)
             .Where(f => f.Kind != CatalogKind.Hull)
@@ -870,7 +871,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
                 _ => true,
             }).ToList();
         }
-        if (run != _searchRun) return;   // a newer search has started
+        if (run != _searchRun) return false;   // a newer search has started
         _searchedHull = SelectedTab?.ShipTypeId ?? 0;
         IsBrowsing = browsing;
         if (browsing)
@@ -884,6 +885,7 @@ public class FittingViewModel : ReactiveObject, IDisposable
             SearchResults.Clear();
             foreach (var f in found.Take(200)) SearchResults.Add(f);
         }
+        return true;
     }
 
     /// <summary>

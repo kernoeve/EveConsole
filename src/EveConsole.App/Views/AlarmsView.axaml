@@ -88,6 +88,20 @@
                              Text="{x:Static loc:AlarmsText.SpokenAtOnceByNote}" />
                 </StackPanel>
 
+                <!-- EVEChat: a channel to post in, and the words if not the check's own -->
+                <StackPanel IsVisible="{Binding IsEveChat}" Spacing="3">
+                  <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.EveChatChannel}" />
+                  <ComboBox ItemsSource="{Binding Channels}" SelectedItem="{Binding Channel}" IsVisible="{Binding HasChannels}"
+                            HorizontalAlignment="Stretch" FontSize="11" />
+                  <TextBlock FontSize="9.5" Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" IsVisible="{Binding !HasChannels}"
+                             Text="{x:Static loc:AlarmsText.EveChatNone}" />
+                  <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.WordsToSayOptionalLabel}" />
+                  <TextBox Text="{Binding Body}" AcceptsReturn="True" MinHeight="40"
+                           PlaceholderText="{x:Static loc:AlarmsText.HintLeaveEmptyToSay}" />
+                  <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap"
+                             Text="{x:Static loc:AlarmsText.EveChatNote}" />
+                </StackPanel>
+
                 <!-- Agent -->
                 <StackPanel IsVisible="{Binding IsAgent}">
                   <TextBlock Classes="flabel" Text="{x:Static loc:AlarmsText.ExtraInstructionForTheAgent}" />

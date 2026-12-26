@@ -11,6 +11,7 @@ using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Jabber;
 using EveConsole.ViewModels;
+using static EveConsole.Views.ChatMenus;
 
 namespace EveConsole.Views;
 
@@ -26,6 +27,17 @@ public partial class GroupChatView : UserControl
 
         DraftBox.AddHandler(KeyDownEvent, OnDraftKey, RoutingStrategies.Tunnel);
         EmoteBox.Target = DraftBox;
+        ThreadBox.AddHandler(KeyDownEvent, OnThreadKey, RoutingStrategies.Tunnel);
+        foreach (var (names, box) in new[] { (DraftNames, DraftBox), (ThreadNames, ThreadBox) })
+        {
+            names.Target = box;
+            names.Find   = typed => _vm?.FindPeopleAsync(typed) ?? Task.FromResult<IReadOnlyList<EveConsole.Services.Online.OnlineCharacter>>([]);
+            names.Chosen = who => _vm?.NameChosen(who);
+        }
+        // ⚠️ On the way down: a message's text has a menu of its own, which would otherwise be the one to come up.
+        foreach (var list in new[] { LineList, ThreadList }) list.AddHandler(ContextRequestedEvent, OnLineMenu, RoutingStrategies.Tunnel);
+        ThreadPart.DataContextChanged += (_, _) => Watch(ThreadPart.DataContext as EveChatThreadVm);
+        ChatPaste.Hook(ThreadBox, () => _vm?.Thread is { CanSend: true, IsSending: false }, (content, name, _) => _vm!.Thread!.SendPictureAsync(content, name));
         ChatPaste.Hook(DraftBox, () => _vm is { CanAttach: true, IsSendingFile: false }, (content, name, size) => _vm!.SendFileAsync(content, name, size));
 
         DataContextChanged += (_, _) => Adopt(DataContext as GroupChatViewModel);
@@ -80,7 +92,7 @@ public partial class GroupChatView : UserControl
 
     private void OnOpenPicture(object? sender, RoutedEventArgs e)
     {
-        if (sender is Control { DataContext: ChatPictureVm picture }) ExternalLinks.Open(picture.Url);
+        if (sender is Control { DataContext: ChatPictureVm picture } at) _ = PictureWindow.OpenAsync(picture, at);
     }
 
     /// <summary>A picture arriving grows its line: a chat read at its end stays there, one scrolled back is left alone.</summary>
@@ -110,7 +122,7 @@ public partial class GroupChatView : UserControl
     private void OnDraftKey(object? sender, KeyEventArgs e)
     {
         // Choosing from the emote list comes first: Enter there picks one.
-        if (EmoteBox.HandleKey(e)) return;
+        if (EmoteBox.HandleKey(e) || DraftNames.HandleKey(e)) return;
 
         // Up in an empty box corrects this account's latest message; Escape stops replying or correcting.
         if (e.Key == Key.Up && string.IsNullOrEmpty(DraftBox.Text) && _vm?.BeginEditLast() == true)
@@ -151,6 +163,11 @@ public partial class GroupChatView : UserControl
     {
         if (sender is not Control { DataContext: JabberOccupantVm person } at || _vm is not { } vm) return;
         e.Handled = true;
+        if (person.Character is not null)
+        {
+            if (!person.IsSelf) Show(at, [Line(GroupChatText.MenuDirectMessage, () => { vm.MessageOccupant(person); return Task.CompletedTask; })]);
+            return;
+        }
         if (person.IrcMember is not null) { ShowIrcPersonMenu(at, vm, person); return; }
 
         var rights = vm.RightsOver(person);
@@ -187,7 +204,7 @@ public partial class GroupChatView : UserControl
     /// <summary>A room's own menu: its topic, inviting, bans, leaving. The room is opened first, as a click would.</summary>
     private void OnRowMenu(object? sender, ContextRequestedEventArgs e)
     {
-        if (sender is not Control { DataContext: GroupChatRowVm { IsRoom: true } row } at || _vm is not { } vm) return;
+        if (sender is not Control { DataContext: GroupChatRowVm { IsRoom: true, IsEveChat: false } row } at || _vm is not { } vm) return;
         e.Handled = true;
         vm.SelectedRow = row;
         if (row.IsIrc) { ShowIrcChannelMenu(at, vm, row); return; }
@@ -304,34 +321,6 @@ public partial class GroupChatView : UserControl
 
     private static string Format(string text, params object[] values) => string.Format(System.Globalization.CultureInfo.CurrentCulture, text, values);
 
-    private static MenuItem Line(string header, Func<Task> act)
-    {
-        var item = new MenuItem { Header = header };
-        item.Click += async (_, _) => await act();
-        return item;
-    }
-
-    /// <summary>
-    /// Opens the menu on what was right-clicked, and only while it is open. ⚠️ Closed when the window stops being the one
-    /// in use: a menu is a topmost window of its own and would otherwise sit over the next program.
-    /// </summary>
-    private void Show(Control at, List<Control> lines)
-    {
-        if (lines.Count == 0) return;
-
-        var menu = new ContextMenu { ItemsSource = lines };
-        var window = TopLevel.GetTopLevel(this) as Window;
-        void Leave(object? s, EventArgs a) => menu.Close();
-        if (window is not null) window.Deactivated += Leave;
-        menu.Closed += (_, _) =>
-        {
-            at.ContextMenu = null;
-            if (window is not null) window.Deactivated -= Leave;
-        };
-        at.ContextMenu = menu;
-        menu.Open(at);
-    }
-
     private async Task<string?> AskAsync(string title, string message, string label, string hint, IEnumerable<string>? choices) =>
         TopLevel.GetTopLevel(this) is Window owner ? await new AskDialog(title, message, label, hint, choices).ShowDialog<string?>(owner) : null;
 
@@ -375,12 +364,16 @@ public partial class GroupChatView : UserControl
 
     private void OnReply(object? sender, RoutedEventArgs e)
     {
-        if (LineOf<GroupLineVm>(sender) is { } line && _vm is { } vm) { vm.BeginReply(line); DraftBox.Focus(); }
+        if (LineOf<GroupLineVm>(sender) is not { } line || _vm is not { } vm) return;
+        if (line.HasSaid) { _ = OpenThreadAsync(line); return; }
+        vm.BeginReply(line);
+        DraftBox.Focus();
     }
 
     private void OnEditOwn(object? sender, RoutedEventArgs e)
     {
-        if (LineOf<GroupLineVm>(sender) is { } line && _vm is { } vm) { vm.BeginEdit(line); DraftBox.Focus(); DraftBox.CaretIndex = DraftBox.Text?.Length ?? 0; }
+        if (LineOf<GroupLineVm>(sender) is { InThread: true } inThread) { _vm?.Thread?.BeginEdit(inThread); ThreadBox.Focus(); ThreadBox.CaretIndex = ThreadBox.Text?.Length ?? 0; }
+        else if (LineOf<GroupLineVm>(sender) is { } line && _vm is { } vm) { vm.BeginEdit(line); DraftBox.Focus(); DraftBox.CaretIndex = DraftBox.Text?.Length ?? 0; }
     }
 
     private async void OnDeleteOwn(object? sender, RoutedEventArgs e)
@@ -401,6 +394,83 @@ public partial class GroupChatView : UserControl
     {
         if (sender is Control { DataContext: ReactionChipVm chip } && LineOf<GroupLineVm>(sender) is { } line && _vm is { } vm)
             _ = vm.ToggleReactionAsync(line, chip.Emoji);
+    }
+
+    // ── EVEChat: threads, and what can be done with a message ─────────────────
+
+    private EveChatThreadVm? _watching;
+
+    private void Watch(EveChatThreadVm? thread)
+    {
+        if (_watching is not null) _watching.ScrollToEndRequested -= ScrollThreadToEnd;
+        _watching = thread;
+        if (thread is not null) thread.ScrollToEndRequested += ScrollThreadToEnd;
+    }
+
+    private void ScrollThreadToEnd() => OnUi.Post(() =>
+    {
+        if (_watching is { Lines.Count: > 0 } thread) ThreadList.ScrollIntoView(thread.Lines[^1]);
+    }, DispatcherPriority.Background);
+
+    private async Task OpenThreadAsync(GroupLineVm line)
+    {
+        if (_vm is not { } vm) return;
+        await vm.OpenThreadAsync(line);
+        ThreadBox.Focus();
+    }
+
+    private void OnOpenThread(object? sender, RoutedEventArgs e) { if (LineOf<GroupLineVm>(sender) is { } line) _ = OpenThreadAsync(line); }
+    private void OnThreadRow(object? sender, RoutedEventArgs e) { if (LineOf<EveChatThreadRowVm>(sender) is { } row) _ = _vm?.OpenThreadAsync(row); }
+    private void OnCloseThread(object? sender, RoutedEventArgs e) => _vm?.CloseThread();
+    private void OnCancelThreadEdit(object? sender, RoutedEventArgs e) => _watching?.CancelEdit();
+
+    private void OnThreadKey(object? sender, KeyEventArgs e)
+    {
+        if (ThreadNames.HandleKey(e) || _watching is not { } thread) return;
+
+        if (e.Key == Key.Up && string.IsNullOrEmpty(ThreadBox.Text) && thread.BeginEditLast())
+        {
+            e.Handled = true;
+            ThreadBox.CaretIndex = ThreadBox.Text?.Length ?? 0;
+            return;
+        }
+        if (e.Key == Key.Escape) { e.Handled = true; if (thread.HasDraftBar) thread.CancelEdit(); else _vm?.CloseThread(); return; }
+        if (e.Key != Key.Enter || e.KeyModifiers.HasFlag(KeyModifiers.Shift)) return;
+
+        e.Handled = true;
+        if (thread.CanSend && !string.IsNullOrWhiteSpace(thread.Draft)) thread.SendCommand.Execute().Subscribe(_ => { }, _ => { });
+    }
+
+    private async void OnThreadAttach(object? sender, RoutedEventArgs e)
+    {
+        if (_watching is not { } thread || TopLevel.GetTopLevel(this) is not { } top) return;
+        var files = await top.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions { AllowMultiple = false });
+        if (files.Count == 0) return;
+        await using var content = await files[0].OpenReadAsync();
+        await thread.SendPictureAsync(content, files[0].Name);
+    }
+
+    private void OnMore(object? sender, RoutedEventArgs e)
+    {
+        if (sender is Control at && LineOf<GroupLineVm>(sender) is { } line) ShowLineMenu(at, line);
+    }
+
+    private void OnLineMenu(object? sender, ContextRequestedEventArgs e)
+    {
+        if (LineOf<GroupLineVm>(e.Source) is not { HasSaid: true } line || IsOnSelection(e)) return;
+        e.Handled = true;
+        ShowLineMenu((Control)sender!, line);
+    }
+
+    private void ShowLineMenu(Control at, GroupLineVm line)
+    {
+        if (line.Said is not { } said || _vm is not { } vm) return;
+        Show(at, ForMessage(this, said, vm.SetStatus, line.InThread ? null : () => _ = OpenThreadAsync(line), () => vm.MessageAuthor(said)));
+    }
+
+    private void OnManageChat(object? sender, RoutedEventArgs e)
+    {
+        if (_vm?.ManageChat() is { } chat && TopLevel.GetTopLevel(this) is Window owner) new EveChatAdminWindow { DataContext = chat }.Show(owner);
     }
 
     /// <summary>Opens a link from a message in the browser. Only web addresses ever become links.</summary>

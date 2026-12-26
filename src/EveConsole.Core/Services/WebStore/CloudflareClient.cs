@@ -214,7 +214,8 @@ public sealed class CloudflareClient(HttpClient http)
     }
 
     /// <summary>Makes an R2 bucket whose objects are deleted once they are that old.</summary>
-    public async Task CreateBucketAsync(string token, string accountId, string name, int daysKept, CancellationToken ct)
+    /// <param name="expiring">Only those whose names begin with this.</param>
+    public async Task CreateBucketAsync(string token, string accountId, string name, string expiring, int daysKept, CancellationToken ct)
     {
         using (await CallAsync(token, HttpMethod.Post, $"accounts/{accountId}/r2/buckets",
                    new StringContent(JsonSerializer.Serialize(new { name }), Encoding.UTF8, "application/json"), ct)) { }
@@ -224,12 +225,22 @@ public sealed class CloudflareClient(HttpClient http)
         {
             rules = new object[]
             {
-                new { id = "expire-all", enabled = true, conditions = new { prefix = "" }, deleteObjectsTransition = new { condition = new { type = "Age", maxAge = daysKept * 86_400L } } },
+                new { id = "expire-images", enabled = true, conditions = new { prefix = expiring }, deleteObjectsTransition = new { condition = new { type = "Age", maxAge = daysKept * 86_400L } } },
                 new { id = "abort-uploads", enabled = true, conditions = new { prefix = "" }, abortMultipartUploadsTransition = new { condition = new { type = "Age", maxAge = 7 * 86_400L } } },
             },
         };
         using (await CallAsync(token, HttpMethod.Put, $"accounts/{accountId}/r2/buckets/{name}/lifecycle",
                    new StringContent(JsonSerializer.Serialize(rules), Encoding.UTF8, "application/json"), ct)) { }
+    }
+
+    /// <summary>How far a Worker's classes are, by the tag it was last given, or null for one that has none or is not there.</summary>
+    public async Task<string?> ClassTagAsync(string token, string accountId, string scriptName, CancellationToken ct)
+    {
+        using var doc = await CallAsync(token, HttpMethod.Get, $"accounts/{accountId}/workers/scripts", null, ct);
+        foreach (var s in doc.RootElement.GetProperty("result").EnumerateArray())
+            if (s.TryGetProperty("id", out var id) && id.GetString() == scriptName)
+                return s.TryGetProperty("migration_tag", out var tag) && tag.ValueKind == JsonValueKind.String ? tag.GetString() : null;
+        return null;
     }
 
     /// <summary>When a Worker is run by the clock.</summary>

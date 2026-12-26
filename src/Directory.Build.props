@@ -46,6 +46,8 @@
     <InternalsVisibleTo Include="LinuxDesktopCheck" />
     <!-- The SDE import check runs the automatic update's look, and the screen's, without waiting an hour for each. -->
     <InternalsVisibleTo Include="SdeImportCheck" />
+    <!-- The made-up web takes the live connections of chat, too. -->
+    <InternalsVisibleTo Include="FakeEsi" />
     <!-- The MCP check gives the server shorter waits. -->
     <InternalsVisibleTo Include="McpCheck" />
   </ItemGroup>
