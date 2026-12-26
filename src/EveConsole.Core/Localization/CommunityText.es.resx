@@ -574,4 +574,16 @@
   <data name="PageTrouble" xml:space="preserve">
     <value>La página se detuvo. Vuelve a cargarla o usa Abrir en el navegador.</value>
   </data>
+  <data name="PagesTitle" xml:space="preserve">
+    <value>Páginas web</value>
+  </data>
+  <data name="PagesNote" xml:space="preserve">
+    <value>Las páginas de otros sitios que se muestran en EVE Console mantienen tu sesión iniciada en ellos, solo en este equipo y aparte de tu navegador. Al borrar los datos se cierran todas esas sesiones, y EVE Console vuelve a preguntar antes de mostrar cada sitio.</value>
+  </data>
+  <data name="ClearPages" xml:space="preserve">
+    <value>Borrar los datos de las páginas web</value>
+  </data>
+  <data name="PagesCleared" xml:space="preserve">
+    <value>Borrados.</value>
+  </data>
 </root>

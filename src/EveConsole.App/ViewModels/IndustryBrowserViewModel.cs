@@ -221,6 +221,11 @@ public class IndustryBrowserViewModel : ReactiveObject
                                   string? owner)
         => QueryAsync(activity, status, search, startedFrom, startedThru, owner);
 
+    private Func<Task>? _again;
+
+    /// <summary>Reads what is listed again, and changes only the lines that are no longer so: what was chosen, sorted and scrolled to stays.</summary>
+    public Task ReloadAsync() => _again?.Invoke() ?? Task.CompletedTask;
+
     // Called by the agent — fuzzy-matches inputs against known option lists.
     public Task ApplyAgentFilterAsync(string? activity, string? status, string? search, string? owner)
     {
@@ -250,13 +255,14 @@ public class IndustryBrowserViewModel : ReactiveObject
 
     private async Task QueryAsync(string? activity, string? status, string? search,
                                   DateTimeOffset? startedFrom, DateTimeOffset? startedThru,
-                                  string? owner)
+                                  string? owner, bool again = false)
     {
+        _again = () => QueryAsync(activity, status, search, startedFrom, startedThru, owner, again: true);
         _cts.Cancel();   // NOSONAR - Cancel, not CancelAsync: done before this method yields, so no other call runs in between.
         _cts.Dispose();
         _cts = new CancellationTokenSource();
         var ct = _cts.Token;
-        StatusText = CommonText.Loading;
+        if (!again) StatusText = CommonText.Loading;
 
         try
         {
@@ -286,7 +292,7 @@ public class IndustryBrowserViewModel : ReactiveObject
 
             OnUi.Post(() =>
             {
-                Rows        = new ObservableCollection<GridRow>(rows);
+                if (!again || !Merge(rows)) Rows = new ObservableCollection<GridRow>(rows);
                 OwnerOptions = ownerOpts;
                 var active  = rows.Count(r => r["Status"] is "Active" or "Paused" or "Ready");
                 StatusText  = Plurals.Format(IndustryText.ResourceManager, nameof(IndustryText.JobsCountOther), rows.Count) +
@@ -294,6 +300,26 @@ public class IndustryBrowserViewModel : ReactiveObject
             });
         }
         catch (OperationCanceledException) { }
+    }
+
+    /// <summary>Makes the list what was read, a line at a time. False, and nothing done, when two lines are of one job.</summary>
+    private bool Merge(List<GridRow> read)
+    {
+        var fresh = new Dictionary<string, GridRow>(read.Count);
+        if (!read.TrueForAll(r => fresh.TryAdd(r["Job Id"], r))) return false;
+
+        for (var i = Rows.Count - 1; i >= 0; i--)
+        {
+            var was = Rows[i];
+            if (!fresh.Remove(was["Job Id"], out var now)) { Rows.RemoveAt(i); continue; }
+            // Time Remaining counts down by itself.
+            if (was.Keys.Union(now.Keys).All(k => k == "Time Remaining" || was[k] == now[k])) continue;
+            Rows[i] = now;
+            if (ReferenceEquals(SelectedRow, was)) SelectedRow = now;
+        }
+        var at = 0;
+        foreach (var r in read.Where(r => fresh.ContainsKey(r["Job Id"]))) Rows.Insert(at++, r);
+        return true;
     }
 
     /// <summary>

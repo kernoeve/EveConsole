@@ -574,4 +574,16 @@
   <data name="PageTrouble" xml:space="preserve">
     <value>La page s'est arrêtée. Rechargez-la ou utilisez Ouvrir dans le navigateur.</value>
   </data>
+  <data name="PagesTitle" xml:space="preserve">
+    <value>Pages web</value>
+  </data>
+  <data name="PagesNote" xml:space="preserve">
+    <value>Les pages d'autres sites affichées dans EVE Console vous y gardent connecté, sur cet ordinateur seulement et à part de votre propre navigateur. L'effacement vous déconnecte de tous, et EVE Console redemande avant d'afficher chaque site.</value>
+  </data>
+  <data name="ClearPages" xml:space="preserve">
+    <value>Effacer les données des pages web</value>
+  </data>
+  <data name="PagesCleared" xml:space="preserve">
+    <value>Effacées.</value>
+  </data>
 </root>

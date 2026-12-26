@@ -51,9 +51,10 @@
           <ListBox.ItemTemplate>
             <DataTemplate x:DataType="vm:DocumentRowVm">
               <StackPanel Spacing="2" Margin="0 2">
-                <Grid ColumnDefinitions="*,Auto">
-                  <TextBlock Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
-                  <TextBlock Grid.Column="1" Text="{Binding Kind}" FontSize="11" Margin="8 0 0 0" Foreground="{DynamicResource TextFaintBrush}" />
+                <Grid ColumnDefinitions="Auto,*,Auto">
+                  <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="16" Height="16" Margin="0 0 6 0" RenderOptions.BitmapInterpolationMode="HighQuality" />
+                  <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Grid.Column="2" Text="{Binding Kind}" FontSize="11" Margin="8 0 0 0" Foreground="{DynamicResource TextFaintBrush}" />
                 </Grid>
                 <TextBlock Text="{Binding Excerpt}" IsVisible="{Binding HasExcerpt}" FontSize="11" MaxLines="2" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"
                            Foreground="{DynamicResource TextMutedBrush}" />

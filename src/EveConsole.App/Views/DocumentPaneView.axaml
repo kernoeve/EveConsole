@@ -63,6 +63,7 @@
           <Button Classes="bar" Content="{x:Static loc:CommunityText.Delete}" Command="{Binding DeleteCommand}" IsVisible="{Binding IsMine}" />
           <Button Classes="bar" Content="{x:Static loc:CommunityText.Report}" Command="{Binding ReportCommand}" IsVisible="{Binding IsNotMine}" />
         </StackPanel>
+        <controls:ReactionBar DataContext="{Binding Reactions}" Margin="0 4 0 0" />
       </StackPanel>
       <controls:WebPageView Grid.Row="1" Address="{Binding PageAddress}" IsVisible="{Binding IsShowingPage}" />
       <ScrollViewer Grid.Row="1" IsVisible="{Binding IsNotShowingPage}">

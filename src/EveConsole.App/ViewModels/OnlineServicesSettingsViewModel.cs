@@ -37,6 +37,7 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
         SignOutCommand   = ReactiveCommand.CreateFromTask(SignOutAsync);
         DeleteMineCommand = ReactiveCommand.CreateFromTask(DeleteMineAsync);
         AddServerCommand = ReactiveCommand.CreateFromTask(AddServerAsync, this.WhenAnyValue(x => x.ServerAddress, a => a.Trim().Length > 0));
+        ClearPagesCommand = ReactiveCommand.CreateFromTask(ClearPagesAsync);
         OpenTermsCommand = ReactiveCommand.Create(() => OpenUrl(OnlineServices.TermsUrl));
     }
 
@@ -47,6 +48,18 @@ public class OnlineServicesSettingsViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> DeleteMineCommand { get; }
 
     public ReactiveCommand<Unit, Unit> AddServerCommand { get; }
+
+    public ReactiveCommand<Unit, Unit> ClearPagesCommand { get; }
+    public bool ShowsPages => WebPages.IsAvailable;
+
+    private string _pagesStatus = "";
+    public string PagesStatus { get => _pagesStatus; private set => this.RaiseAndSetIfChanged(ref _pagesStatus, value); }
+
+    private async Task ClearPagesAsync()
+    {
+        await WebPages.ClearAsync();
+        PagesStatus = CommunityText.PagesCleared;
+    }
 
     /// <summary>Asks a yes or no. Set by the window.</summary>
     public Func<string, Task<bool>>? Confirm { get; set; }

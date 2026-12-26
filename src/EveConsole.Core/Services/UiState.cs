@@ -74,6 +74,8 @@ public static class UiState
     public const string ConfirmExternalLinks  = "links.confirm_external";
     /// <summary>The sites whose pages are shown in the app, separated by spaces: see WebPages.</summary>
     public const string PageSites             = "links.page_sites";
+    /// <summary>Which store the pages keep their sign-ins in, a Guid: another one once they are cleared.</summary>
+    public const string PageStore             = "links.page_store";
 
     // Industry Opportunities, as the screen was last left: the market priced at, the mode, the
     // filters and the sort. The tab rebuilds its controls each time it is shown, so none of this

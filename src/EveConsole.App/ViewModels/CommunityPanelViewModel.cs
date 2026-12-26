@@ -336,7 +336,8 @@ public sealed class CommunityPanelViewModel : ReactiveObject
 
     // ── Doing something ──────────────────────────────────────────────────────
 
-    private CommentRowVm Row(OnlineComment comment) => new(comment, SaveEditAsync, RemoveAsync, ReportAsync);
+    private CommentRowVm Row(OnlineComment comment) =>
+        new(comment, SaveEditAsync, RemoveAsync, ReportAsync, now => new ReactionsViewModel(now.Id, now.Reactions, () => _on?.Community, said => Status = said));
 
     private async Task PostAsync()
     {
@@ -403,9 +404,11 @@ public sealed class CommunityPanelViewModel : ReactiveObject
 /// <summary>One comment.</summary>
 public sealed class CommentRowVm : ReactiveObject
 {
-    public CommentRowVm(OnlineComment comment, Func<CommentRowVm, string, Task> save, Func<CommentRowVm, Task> remove, Func<CommentRowVm, Task> report)
+    public CommentRowVm(OnlineComment comment, Func<CommentRowVm, string, Task> save, Func<CommentRowVm, Task> remove, Func<CommentRowVm, Task> report, Func<OnlineComment, ReactionsViewModel> reactions)
     {
-        Comment = comment;
+        Comment    = comment;
+        _reactions = reactions(comment);
+        _reactionsOf = reactions;
 
         EditCommand   = ReactiveCommand.Create(() => { EditText = Comment.Body; IsEditing = true; });
         CancelCommand = ReactiveCommand.Create(() => { IsEditing = false; });
@@ -419,6 +422,10 @@ public sealed class CommentRowVm : ReactiveObject
     }
 
     public OnlineComment Comment { get; private set; }
+
+    private readonly Func<OnlineComment, ReactionsViewModel> _reactionsOf;
+    private ReactionsViewModel _reactions;
+    public ReactionsViewModel Reactions { get => _reactions; private set => this.RaiseAndSetIfChanged(ref _reactions, value); }
 
     public ReactiveCommand<Unit, Unit> EditCommand   { get; }
     public ReactiveCommand<Unit, Unit> CancelCommand { get; }
@@ -448,6 +455,7 @@ public sealed class CommentRowVm : ReactiveObject
     public void Take(OnlineComment saved)
     {
         Comment = saved;
+        Reactions = _reactionsOf(saved);
         IsEditing = false;
         this.RaisePropertyChanged(nameof(Body));
         this.RaisePropertyChanged(nameof(When));
@@ -474,6 +482,9 @@ public sealed partial class DocumentRowVm
 
     public string Title   => Document.Title;
     public string Kind    => KindOf(Document.Type);
+    /// <summary>The icon of the site a link goes to, when it has one.</summary>
+    public Bitmap? Icon    => LinkIcons.Picture(Document.Icon);
+    public bool    HasIcon => Icon is not null;
     public string Excerpt => Document.Type switch
     {
         OnlineDocumentType.Article => Plain(Document.Excerpt),

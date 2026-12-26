@@ -63,7 +63,7 @@ public sealed class FakeOnline(string host = FakeOnline.Host, string key = FakeO
 
     public OnlineComment AddComment(OnlineSubject subject, OnlineCharacter author, string body, DateTimeOffset at)
     {
-        var comment = new OnlineComment(NextId(), subject, author, body, at, null, 1, author == Me);
+        var comment = new OnlineComment(NextId(), subject, author, body, at, null, 1, author == Me, []);
         lock (_lock) _comments.Add(comment);
         return comment;
     }
@@ -75,8 +75,33 @@ public sealed class FakeOnline(string host = FakeOnline.Host, string key = FakeO
         return document;
     }
 
+    /// <summary>Answers comments as a server from before reactions does.</summary>
+    public bool WithoutReactions { get; set; }
+
+    /// <summary>Somebody else's reaction to a comment.</summary>
+    public void AddReaction(OnlineComment to, string emoji, OnlineCharacter who)
+    {
+        lock (_lock)
+        {
+            var at = _comments.FindIndex(c => c.Id == to.Id);
+            _comments[at] = _comments[at] with { Reactions = React(_comments[at].Reactions ?? [], emoji, true, who) };
+        }
+    }
+
+    private List<OnlineReaction> React(IReadOnlyList<OnlineReaction> had, string emoji, bool on, OnlineCharacter who)
+    {
+        var was = had.FirstOrDefault(r => r.Emoji == emoji) ?? new OnlineReaction(emoji, 0, [], false);
+        var names = was.Who.Where(n => n != who.Name).ToList();
+        if (on) names.Add(who.Name);
+        var now = had.Where(r => r.Emoji != emoji).ToList();
+        if (names.Count > 0) now.Add(new OnlineReaction(emoji, names.Count, names, who == Me ? on : was.Mine));
+        return [.. now.OrderByDescending(r => r.Count)];
+    }
+
+    private static string NameOf(string icon) => $"icon-{icon.Length}-{icon[^12..]}";
+
     private OnlineDocument Made(NewDocument d, OnlineCharacter author, DateTimeOffset at) =>
-        new(NextId(), d.Type, d.Title, Excerpt(d.Type, d.Body), d.Tags, d.Subjects, author, at, at, 1, author == Me, d.Body, d.Url, d.FolderId, null, author == Me);
+        new(NextId(), d.Type, d.Title, Excerpt(d.Type, d.Body), d.Tags, d.Subjects, author, at, at, 1, author == Me, d.Body, d.Url, d.FolderId, null, author == Me, Reactions: []);
 
     /// <summary>Makes a folder, as an admin would.</summary>
     /// <param name="add">Who may add to it, or null to go by the folder above.</param>
@@ -159,12 +184,12 @@ public sealed class FakeOnline(string host = FakeOnline.Host, string key = FakeO
         {
             var about = Subject(call.Query["subject"]);
             var (page, next) = Page([.. _comments.Where(c => c.Subject == about).OrderByDescending(c => c.CreatedAt)], call);
-            return Ok(new CommentPage(about, Count(about), page, next));
+            return Ok(new CommentPage(about, Count(about), WithoutReactions ? [.. page.Select(c => c with { Reactions = null })] : page, next));
         });
         On(HttpMethod.Post, "v1/comments", call =>
         {
             var sent = Read<NewComment>(call);
-            var made = new OnlineComment(NextId(), sent.Subject, Me, sent.Body, call.At, null, 1, true);
+            var made = new OnlineComment(NextId(), sent.Subject, Me, sent.Body, call.At, null, 1, true, []);
             _comments.Add(made);
             return Ok(made, 201);
         });
@@ -189,8 +214,8 @@ public sealed class FakeOnline(string host = FakeOnline.Host, string key = FakeO
                 .Where(d => !q.TryGetValue("folder", out var folder) || d.FolderId == folder)
                 .Where(d => !q.TryGetValue("q", out var words) || d.Title.Contains(words, StringComparison.OrdinalIgnoreCase))
                 .OrderByDescending(d => d.UpdatedAt)
-                .Select(d => new ListedDocument(d.Id, d.Type, d.Title, d.Excerpt, d.Tags, d.Subjects, d.Author, d.CreatedAt, d.UpdatedAt, d.Version, d.Mine, d.Url, d.FolderId, d.EditedBy, d.MayEdit))], call);
-            return Ok(new DocumentPage(page, next));
+                .Select(d => new ListedDocument(d.Id, d.Type, d.Title, d.Excerpt, d.Tags, d.Subjects, d.Author, d.CreatedAt, d.UpdatedAt, d.Version, d.Mine, d.Url, d.FolderId, d.EditedBy, d.MayEdit, d.Icon is null ? null : NameOf(d.Icon)))], call);
+            return Ok(new DocumentPage(page, next, _documents.Where(d => d.Icon is not null).Select(d => d.Icon!).Distinct().ToDictionary(NameOf)));
         });
         On(HttpMethod.Post, "v1/documents", call =>
         {
@@ -211,7 +236,7 @@ public sealed class FakeOnline(string host = FakeOnline.Host, string key = FakeO
             return Ok(_documents[at] = was with
             {
                 Title = edit.Title, Body = edit.Body, Excerpt = Excerpt(was.Type, edit.Body), Tags = edit.Tags, Subjects = edit.Subjects,
-                UpdatedAt = call.At, Version = was.Version + 1, Url = edit.Url, EditedBy = was.Mine ? null : Me,
+                UpdatedAt = call.At, Version = was.Version + 1, Url = edit.Url, Icon = edit.Url == was.Url ? was.Icon : null, EditedBy = was.Mine ? null : Me,
             });
         });
         On(HttpMethod.Put, "v1/documents/{}/folder", call =>
@@ -220,6 +245,11 @@ public sealed class FakeOnline(string host = FakeOnline.Host, string key = FakeO
             var at = _documents.FindIndex(d => d.Id == call.Args[0] && (d.Mine || IAmAdmin));
             if (at < 0) return Refused(404, "not_found");
             return Barred(to) ?? Ok(_documents[at] = _documents[at] with { FolderId = to });
+        });
+        On(HttpMethod.Put, "v1/documents/{}/icon", call =>
+        {
+            var at = _documents.FindIndex(d => d.Id == call.Args[0] && d.Type == OnlineDocumentType.Link && (d.Mine || d.MayEdit));
+            return at < 0 ? Refused(404, "not_found") : Ok(_documents[at] = _documents[at] with { Icon = Read<LinkIcon>(call).Icon });
         });
         On(HttpMethod.Delete, "v1/documents/{}", call => Removed(_documents.RemoveAll(d => d.Id == call.Args[0] && d.Mine)));
 
@@ -246,6 +276,16 @@ public sealed class FakeOnline(string host = FakeOnline.Host, string key = FakeO
         Admin(HttpMethod.Delete, "v1/groups/{}", call =>
             _folders.Exists(f => f.Own.Groups.Contains(call.Args[0])) ? Refused(409, "in_use") : Removed(_groups.RemoveAll(g => g.Id == call.Args[0] && !g.BuiltIn)));
 
+        On(HttpMethod.Put, "v1/content/{}/reactions", call =>
+        {
+            var (set, id) = (Read<ReactionSet>(call), call.Args[0]);
+            var (comment, document) = (_comments.FindIndex(c => c.Id == id), _documents.FindIndex(d => d.Id == id));
+            if (comment < 0 && document < 0) return Refused(404, "not_found");
+            var now = React((comment >= 0 ? _comments[comment].Reactions : _documents[document].Reactions) ?? [], set.Emoji, set.On, Me);
+            if (comment >= 0) _comments[comment] = _comments[comment] with { Reactions = now };
+            else _documents[document] = _documents[document] with { Reactions = now };
+            return Ok(new ReactionsAnswer(now));
+        });
         On(HttpMethod.Delete, "v1/content/mine", _ => Ok(new RemovedAnswer(_comments.RemoveAll(c => c.Mine) + _documents.RemoveAll(d => d.Mine))));
         On(HttpMethod.Post, "v1/content/{}/report", call =>
         {

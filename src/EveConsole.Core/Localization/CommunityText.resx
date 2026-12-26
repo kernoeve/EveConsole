@@ -764,4 +764,20 @@
     <value>The page stopped. Reload it, or use Open in Browser.</value>
     <comment>In place of a web page whose browser engine ended.</comment>
   </data>
+  <data name="PagesTitle" xml:space="preserve">
+    <value>Web Pages</value>
+    <comment>Heading in Settings: pages of other sites shown inside EVE Console.</comment>
+  </data>
+  <data name="PagesNote" xml:space="preserve">
+    <value>Pages of other sites shown in EVE Console keep you signed in to them, on this computer only and apart from your own browser. Clearing signs you out of all of them, and EVE Console asks again before it shows each site.</value>
+    <comment>Note above the Clear Web Page Data button.</comment>
+  </data>
+  <data name="ClearPages" xml:space="preserve">
+    <value>Clear Web Page Data</value>
+    <comment>Button in Settings.</comment>
+  </data>
+  <data name="PagesCleared" xml:space="preserve">
+    <value>Cleared.</value>
+    <comment>Shown after Clear Web Page Data.</comment>
+  </data>
 </root>

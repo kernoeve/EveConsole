@@ -574,4 +574,16 @@
   <data name="PageTrouble" xml:space="preserve">
     <value>Страница перестала работать. Обновите её или нажмите «Открыть в браузере».</value>
   </data>
+  <data name="PagesTitle" xml:space="preserve">
+    <value>Веб-страницы</value>
+  </data>
+  <data name="PagesNote" xml:space="preserve">
+    <value>Страницы других сайтов, показанные в EVE Console, сохраняют ваш вход на них — только на этом компьютере и отдельно от вашего браузера. Очистка выполнит выход со всех этих сайтов, и EVE Console снова спросит перед показом каждого.</value>
+  </data>
+  <data name="ClearPages" xml:space="preserve">
+    <value>Очистить данные веб-страниц</value>
+  </data>
+  <data name="PagesCleared" xml:space="preserve">
+    <value>Очищено.</value>
+  </data>
 </root>

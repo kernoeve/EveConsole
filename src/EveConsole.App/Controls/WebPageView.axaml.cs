@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Platform;
+using Avalonia.VisualTree;
 using EveConsole.Services;
 
 namespace EveConsole.Controls;
@@ -10,16 +11,50 @@ namespace EveConsole.Controls;
 /// A page of another site, in the system's own browser engine, with its address above it.
 ///
 /// <para>⚠️ The page is a stranger's. It runs in the engine's own processes and is given nothing of
-/// the app's: no script is run in it, no message from it is listened to, it can go only to web
-/// addresses, and what it stores is forgotten when it closes.</para>
+/// the app's: no script is run in it, no message from it is listened to, and it can go only to web
+/// addresses. What it stores is kept apart from the user's own browser: see <see cref="WebPages.Store"/>.</para>
+///
+/// <para>It goes on running while its tab is not the one showing, so a tab come back to has the same
+/// page, at the same place, and what was playing has not begun again.</para>
 /// </summary>
 public partial class WebPageView : UserControl
 {
     public static readonly StyledProperty<string?> AddressProperty = AvaloniaProperty.Register<WebPageView, string?>(nameof(Address));
 
     private NativeWebView? _web;
+    private IDisposable? _held;   // While off screen: without it the page would end when it leaves the window.
 
     public WebPageView() => InitializeComponent();
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        WebPages.Clearing -= OnClearing;
+        WebPages.Clearing += OnClearing;
+        // Once the page itself is back in a window, which is after this.
+        OnUi.Post(() => { if (this.IsAttachedToVisualTree()) LetGo(); });
+    }
+
+    /// <summary>⚠️ Called before the page inside leaves, which is when it has to be held already.</summary>
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        if (_web is not null) _held ??= _web.BeginReparenting(false);
+        else WebPages.Clearing -= OnClearing;
+    }
+
+    private void LetGo()
+    {
+        _held?.Dispose();
+        _held = null;
+    }
+
+    private void OnClearing()
+    {
+        if (_web is null) return;
+        Close();
+        TroubleText.IsVisible = true;
+    }
 
     /// <summary>The page to show. Null shows nothing, and lets the engine go.</summary>
     public string? Address { get => GetValue(AddressProperty); set => SetValue(AddressProperty, value); }
@@ -53,6 +88,8 @@ public partial class WebPageView : UserControl
     {
         if (_web is not { } web) return;
         _web = null;
+        LetGo();
+        if (!this.IsAttachedToVisualTree()) WebPages.Clearing -= OnClearing;
         web.EnvironmentRequested -= OnEnvironment;
         web.NavigationStarted    -= OnStarted;
         web.NavigationCompleted  -= OnCompleted;
@@ -67,11 +104,13 @@ public partial class WebPageView : UserControl
         switch (e)
         {
             case WindowsWebView2EnvironmentRequestedEventArgs windows:
-                windows.UserDataFolder         = Path.Combine(AppConfig.AppDataDir, "Web Pages");
-                windows.IsInPrivateModeEnabled = true;
+                WebPages.DeleteOldStores();
+                windows.UserDataFolder = WebPages.StoreFolder;
                 break;
             case AppleWKWebViewEnvironmentRequestedEventArgs apple:
-                apple.NonPersistentDataStore = true;
+                // A store of our own is macOS 14's; before it, the only one kept is not ours to clear.
+                if (OperatingSystem.IsMacOSVersionAtLeast(14)) apple.DataStoreIdentifier = WebPages.Store;
+                else apple.NonPersistentDataStore = true;
                 break;
         }
     }

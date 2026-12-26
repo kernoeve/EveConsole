@@ -574,4 +574,16 @@
   <data name="PageTrouble" xml:space="preserve">
     <value>ページが停止しました。再読み込みするか、「ブラウザーで開く」を使ってください。</value>
   </data>
+  <data name="PagesTitle" xml:space="preserve">
+    <value>ウェブページ</value>
+  </data>
+  <data name="PagesNote" xml:space="preserve">
+    <value>EVE Console に表示する他サイトのページでは、サインインした状態が保たれます。保存先はこのコンピューターだけで、お使いのブラウザーとは別です。消去するとすべてのサイトからサインアウトし、各サイトを表示する前にもう一度確認します。</value>
+  </data>
+  <data name="ClearPages" xml:space="preserve">
+    <value>ウェブページのデータを消去</value>
+  </data>
+  <data name="PagesCleared" xml:space="preserve">
+    <value>消去しました。</value>
+  </data>
 </root>

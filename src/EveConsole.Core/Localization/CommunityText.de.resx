@@ -574,4 +574,16 @@
   <data name="PageTrouble" xml:space="preserve">
     <value>Die Seite wurde beendet. Lade sie neu oder nutze „Im Browser öffnen“.</value>
   </data>
+  <data name="PagesTitle" xml:space="preserve">
+    <value>Webseiten</value>
+  </data>
+  <data name="PagesNote" xml:space="preserve">
+    <value>Seiten anderer Websites, die in EVE Console angezeigt werden, halten dich dort angemeldet, nur auf diesem Computer und getrennt von deinem eigenen Browser. Beim Löschen wirst du überall abgemeldet, und EVE Console fragt vor dem Anzeigen jeder Website erneut.</value>
+  </data>
+  <data name="ClearPages" xml:space="preserve">
+    <value>Webseitendaten löschen</value>
+  </data>
+  <data name="PagesCleared" xml:space="preserve">
+    <value>Gelöscht.</value>
+  </data>
 </root>

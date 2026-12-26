@@ -39,5 +39,54 @@ public static class WebPages
 
     public static void Allow(Uri address) => UiState.Set(UiState.PageSites, string.Join(' ', Sites().Append(address.IdnHost).Distinct()));
 
+    // ── What pages keep ──────────────────────────────────────────────────────
+
+    private static string StoresFolder => Path.Combine(AppConfig.AppDataDir, "Web Pages");
+
+    /// <summary>
+    /// Which store pages keep their sign-ins and settings in: this computer's, and nothing to do with
+    /// the user's own browser. A new one is begun when they are cleared, since the engine may not have
+    /// let go of the old one yet.
+    /// </summary>
+    public static Guid Store
+    {
+        get
+        {
+            if (Guid.TryParse(UiState.Get(UiState.PageStore), out var kept)) return kept;
+            var made = Guid.NewGuid();
+            UiState.Set(UiState.PageStore, made.ToString());
+            return made;
+        }
+    }
+
+    /// <summary>The store's folder, for an engine that is told where to write.</summary>
+    public static string StoreFolder => Path.Combine(StoresFolder, Store.ToString("N"));
+
+    /// <summary>Every page showing is to be closed: what it keeps is being cleared.</summary>
+    public static event Action? Clearing;
+
+    /// <summary>Signs out of every site shown in the app, forgets what they kept, and asks again before showing each.</summary>
+    public static async Task ClearAsync()
+    {
+        Clearing?.Invoke();
+        UiState.Set(UiState.PageSites, null);
+        UiState.Set(UiState.PageStore, Guid.NewGuid().ToString());
+        // The engine's processes end a moment after the last page does, and hold their files until then.
+        for (var tries = 0; tries < 10 && !await Task.Run(DeleteOldStores); tries++) await Task.Delay(500);
+    }
+
+    /// <summary>Deletes the stores no longer used. False while one is still held; the next page shown tries again.</summary>
+    public static bool DeleteOldStores()
+    {
+        if (!Directory.Exists(StoresFolder)) return true;
+        var gone = true;
+        foreach (var folder in Directory.GetDirectories(StoresFolder).Where(f => !string.Equals(f, StoreFolder, StringComparison.OrdinalIgnoreCase)))
+        {
+            try { Directory.Delete(folder, recursive: true); }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { gone = false; }
+        }
+        return gone;
+    }
+
     private static string[] Sites() => (UiState.Get(UiState.PageSites) ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
 }

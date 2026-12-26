@@ -574,4 +574,16 @@
   <data name="PageTrouble" xml:space="preserve">
     <value>网页已停止运行。请重新加载，或使用“在浏览器中打开”。</value>
   </data>
+  <data name="PagesTitle" xml:space="preserve">
+    <value>网页</value>
+  </data>
+  <data name="PagesNote" xml:space="preserve">
+    <value>在 EVE Console 中显示的其他网站页面会保持你的登录状态，仅保存在此电脑上，并与你自己的浏览器分开。清除后将退出所有这些网站，EVE Console 在显示每个网站前会再次询问。</value>
+  </data>
+  <data name="ClearPages" xml:space="preserve">
+    <value>清除网页数据</value>
+  </data>
+  <data name="PagesCleared" xml:space="preserve">
+    <value>已清除。</value>
+  </data>
 </root>

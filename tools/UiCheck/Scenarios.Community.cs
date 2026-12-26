@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.VisualTree;
+using EveConsole.Controls;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -111,6 +112,8 @@ static partial class Scenarios
         Check.Equal(string.Format(CommunityText.TabCommunityCount, 3), panel.Title, "the tab's count after posting");
         Ui.Shot(window, "scenario-community-item");
 
+        await Reactions(fake, window, view, panel, theirs);
+
         var mine = panel.Comments[0];
         mine.EditCommand.Execute().Subscribe();
         await Ui.Settle();
@@ -130,11 +133,43 @@ static partial class Scenarios
         await Ui.Type(box!, "Half a thought");
         EntityNavigator.Instance.Item(CommunityShip);
         await Ui.Expect(() => vm.SelectedItem?.TypeId == CommunityShip && panel.Comments.Count == 0 && panel.Draft == "", "another item shows this one's comments or draft");
+        fake.WithoutReactions = true;   // as from a server older than they are
         EntityNavigator.Instance.Item(CommunityItem);
         await Ui.Expect(() => panel.Comments.Count == 1 && panel.Draft == "Half a thought", "the draft was lost on moving to another item and back");
+        Check.That(!panel.Comments[0].Reactions.CanReact && !Ui.All<Button>(view).Any(b => b.IsEffectivelyVisible && b.Name == "AddButton"), "a server without reactions is offered them");
+        fake.WithoutReactions = false;
 
         // An article about it, begun here and finished in the tool.
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.WriteArticle), "Write an Article");
+    }
+
+    /// <summary>Chosen from the picker, joined by a click on somebody else's, and taken back the same way.</summary>
+    private static async Task Reactions(FakeOnline fake, Window window, Control view, CommunityPanelViewModel panel, OnlineComment theirs)
+    {
+        ReactionBar? Bar() => Ui.All<ReactionBar>(view).FirstOrDefault(b => b.IsEffectivelyVisible && b.DataContext == panel.Comments[1].Reactions);
+        Button? Chip(string emoji) => Bar() is { } bar ? Ui.All<Button>(bar).FirstOrDefault(b => b.DataContext is ReactionChipVm chip && chip.Emoji == emoji) : null;
+
+        await Pick(Bar(), "a comment");
+        var picked = EmojiCatalog.Quick[0];
+        await Ui.Expect(() => Chip(picked) is not null && panel.Comments[1].Reactions.Chips is [{ Mine: true, CountText: "1" }], "the emoji chosen is not under the comment");
+
+        fake.AddReaction(theirs, picked, new OnlineCharacter(90_000_777, "Harness Reactor"));
+        fake.AddReaction(theirs, "🎉", new OnlineCharacter(90_000_777, "Harness Reactor"));
+        await Ui.Click(Chip(picked), "taking a reaction back");
+        await Ui.Expect(() => panel.Comments[1].Reactions.Chips is { Count: 2 } chips && chips.All(c => !c.Mine && c.Tip == "Harness Reactor"), "taking it back did not leave the other person's");
+        await Ui.Click(Chip("🎉"), "joining a reaction");
+        await Ui.Expect(() => panel.Comments[1].Reactions.Chips is [{ Emoji: "🎉", CountText: "2", Mine: true }, { Mine: false }] && panel.Status == "", "joining somebody else's reaction did not count");
+        await Ui.Settle();
+        Ui.Shot(window, "scenario-community-reactions");
+    }
+
+    private static async Task Pick(ReactionBar? bar, string what)
+    {
+        if (!Check.That(bar is not null, $"no way to react to {what}")) return;
+        await Ui.Click(Ui.Named<Button>(bar!, "AddButton"), $"reacting to {what}");
+        var picker = bar!.PickerShown;
+        if (!Check.That(picker is not null, $"reacting to {what} opened no picker")) return;
+        await Ui.Click(Ui.All<Button>(picker!).FirstOrDefault(b => b.Content as string == EmojiCatalog.Quick[0]), $"an emoji for {what}");
     }
 
     private static async Task ArticlesInTheTool(FakeOnline fake, OnlineDocument guide)
@@ -181,6 +216,10 @@ static partial class Scenarios
         var article = Ui.Find<MarkdownView>(view, m => m.IsEffectivelyVisible);
         Check.That(article is not null && !Ui.All<Image>(article).Any(), "an article shows a picture");
         Check.That(!OnData.Web.Unmatched.Keys.Any(k => k.Contains("example.invalid", StringComparison.Ordinal)), "an article asked another site for something");
+        await Pick(Ui.All<ReactionBar>(view).FirstOrDefault(b => b.IsEffectivelyVisible), "an article");
+        await Ui.Expect(() => tool.Pane.Reactions?.Chips is [{ Mine: true }] && fake.Documents[0].Reactions is [{ Count: 1 }], "the reaction to the article is not there");
+        await Ui.Settle();
+        Ui.Shot(window, "scenario-community-article-reaction");
 
         // Changed from an older version than the service has: refused, and what was written is kept.
         await Ui.Select(list!, tool.Documents.First(d => d.Document.Mine));

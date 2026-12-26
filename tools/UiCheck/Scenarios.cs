@@ -42,6 +42,7 @@ static partial class Scenarios
         await Run("worklist task", WorklistTask);
         await Run("fitting new fit and EFT", FittingNewFitAndEft);
         await Run("tabs and windows", TabsAndWindows);
+        await Run("tabs kept", TabsKept);
         await Run("tool containers", ToolContainers);
         await Run("community", Community);
         await Run("articles", Articles);

@@ -42,6 +42,14 @@ static partial class Scenarios
 
         // There is no engine here, nor may a page be asked for: what is checked is when one would be.
         WebPages.AvailableOverride = true;
+        var fetch = SiteIcons.Fetch;
+        SiteIcons.Fetch = (url, _, _) => Task.FromResult(url switch
+        {
+            "https://example.invalid/guide?a=1&b=2" => "<link rel='icon' href='/broken.png' sizes='32x32'><link rel='icon' href='/icon.png'>"u8.ToArray(),
+            "https://example.invalid/broken.png"    => "not a picture"u8.ToArray(),
+            "https://example.invalid/icon.png"      => RedSquare(),
+            _ => null,
+        });
         await fake.SignInAsync(prefs);
         try
         {
@@ -59,10 +67,19 @@ static partial class Scenarios
         finally
         {
             WebPages.AvailableOverride = null;
+            SiteIcons.Fetch = fetch;
             foreach (var s in await servers.AllAsync()) await servers.RemoveAsync(s);
             await Ui.Services.GetRequiredService<OnlineServices>().SignOutAsync();
             Ui.CloseTool("articles");
         }
+    }
+
+    private static byte[] RedSquare()
+    {
+        using var picture = new SkiaSharp.SKBitmap(100, 50);
+        picture.Erase(SkiaSharp.SKColors.Red);
+        using var png = picture.Encode(SkiaSharp.SKEncodedImageFormat.Png, 100);
+        return png.ToArray();
     }
 
     private static async Task ServerAddedInSettings(FakeOnline own, AppPreferencesService prefs)
@@ -149,6 +166,10 @@ static partial class Scenarios
         Ui.Shot(window, "scenario-articles-web-page");
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.Publish), "Publish");
         await Ui.Expect(() => pane is { IsReading: true, IsLink: true, LinkAddress: "https://example.invalid/guide?a=1&b=2" } && Line(tool, "A Guide Elsewhere") is { IsLink: true }, $"the web page is not in the tree ('{pane.EditStatus}')");
+        // The site's icon comes after it, and is kept with the link: the one that is no picture is passed over.
+        await Ui.Expect(() => Line(tool, "A Guide Elsewhere") is { HasIcon: true, IsPlainLink: false, Icon.PixelSize: { Width: 32, Height: 32 } }, "the web page did not get its site's icon");
+        Check.That(fake.Documents.Single(d => d.Title == "A Guide Elsewhere").Icon is { Length: > 0 }, "the icon was not kept with the link");
+        await Ui.Settle();
         Ui.Shot(window, "scenario-articles-link");
 
         // It goes to the user's browser, by the address shown.
@@ -157,7 +178,6 @@ static partial class Scenarios
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.OpenInBrowser), "Open in Browser");
         EntityNavigator.Instance.OpenUrl = was;
         Check.Equal("https://example.invalid/guide?a=1&b=2", opened, "what Open in Browser opens");
-        Check.That(!OnData.Web.Unmatched.Keys.Any(k => k.Contains("example.invalid/guide", StringComparison.Ordinal)), "the page was asked for by the app itself");
 
         // ⚠️ A site is asked for nothing until its page is asked for by name; after that its pages show at once.
         Check.That(pane is { IsShowingPage: false, CanShowPage: true } && !WebPages.IsAllowed(new Uri(pane.LinkAddress)), "a stranger's page is shown without being asked for");
@@ -169,6 +189,18 @@ static partial class Scenarios
         await Ui.Expect(() => pane is { Title: "Flying a Harness", IsShowingPage: false }, "the page stays when another article is chosen");
         tool.Selected = Line(tool, "A Guide Elsewhere");
         await Ui.Expect(() => pane is { Title: "A Guide Elsewhere", IsShowingPage: true, PageAddress: "https://example.invalid/guide?a=1&b=2" }, "a page of a site already allowed is not shown at once");
+
+        // The page stays the same one while another tab is in front, and ends when its own is closed.
+        var web = Ui.Find<EveConsole.Controls.WebPageView>(view)!;
+        Ui.Vm.Show(TabOf("overview")!);
+        await Ui.Settle();
+        Check.Equal("https://example.invalid/guide?a=1&b=2", web.Address, "the page, while another tab is in front");
+        Ui.CloseTool("articles");
+        await Ui.Settle();
+        Check.That(web.Address is null, "the page goes on after its tab was closed");
+        (window, view, _) = await Ui.OpenTool("articles");
+        if (view is null || window is null) return;
+        await Ui.Expect(() => Line(tool, "A Guide Elsewhere") is not null && tool.Pane is { Title: "A Guide Elsewhere", IsShowingPage: true } && !ReferenceEquals(web, Ui.Find<EveConsole.Controls.WebPageView>(view)), "Articles opened again does not show what it did");
         Check.That(!WebPages.IsAllowed(new Uri("https://sub.example.invalid/")), "allowing one site allowed another");
         Check.That(WebPages.AddressOf("file:///c:/x") is null && WebPages.AddressOf("javascript:alert(1)") is null, "something other than a web address counts as a page");
 

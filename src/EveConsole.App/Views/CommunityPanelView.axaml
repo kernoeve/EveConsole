@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:EveConsole.Localization"
+             xmlns:controls="using:EveConsole.Controls"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.CommunityPanelView"
@@ -104,10 +105,11 @@
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:DocumentRowVm">
                   <Button Classes="quiet" Command="{Binding OpenCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Stretch" Margin="0 3">
-                    <Grid ColumnDefinitions="Auto,*,Auto">
+                    <Grid ColumnDefinitions="Auto,Auto,*,Auto">
+                      <Image Grid.Column="1" Source="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="16" Height="16" Margin="0 0 6 0" RenderOptions.BitmapInterpolationMode="HighQuality" />
                       <TextBlock Text="{Binding Kind}" FontSize="11" MinWidth="60" Foreground="{DynamicResource TextFaintBrush}" Margin="0 0 10 0" />
-                      <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="12" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Grid.Column="2" Text="{Binding Byline}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" Margin="10 0 0 0" />
+                      <TextBlock Grid.Column="2" Text="{Binding Title}" FontSize="12" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" />
+                      <TextBlock Grid.Column="3" Text="{Binding Byline}" FontSize="11" Foreground="{DynamicResource TextFaintBrush}" Margin="10 0 0 0" />
                     </Grid>
                   </Button>
                 </DataTemplate>
@@ -118,8 +120,8 @@
           <ItemsControl ItemsSource="{Binding Comments}">
             <ItemsControl.ItemTemplate>
               <DataTemplate x:DataType="vm:CommentRowVm">
-                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto" Margin="0 0 0 14">
-                  <Border Grid.RowSpan="3" Width="32" Height="32" CornerRadius="4" ClipToBounds="True" VerticalAlignment="Top" Margin="0 2 10 0"
+                <Grid ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto" Margin="0 0 0 14">
+                  <Border Grid.RowSpan="4" Width="32" Height="32" CornerRadius="4" ClipToBounds="True" VerticalAlignment="Top" Margin="0 2 10 0"
                           Background="{DynamicResource SurfaceRaisedBrush}">
                     <Image Source="{Binding Portrait}" />
                   </Border>
@@ -136,7 +138,8 @@
                   <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding EditText}" IsVisible="{Binding IsEditing}" AcceptsReturn="True" TextWrapping="Wrap"
                            MinHeight="56" MaxHeight="200" FontSize="12" Margin="0 4" />
 
-                  <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="14">
+                  <controls:ReactionBar Grid.Row="2" Grid.Column="1" DataContext="{Binding Reactions}" Margin="0 1 0 2" />
+                  <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal" Spacing="14">
                     <StackPanel Orientation="Horizontal" Spacing="14" IsVisible="{Binding IsEditing}">
                       <Button Classes="quiet" Content="{x:Static loc:CommunityText.SaveChanges}" Command="{Binding SaveCommand}" />
                       <Button Classes="quiet" Content="{x:Static loc:CommonText.Cancel}" Command="{Binding CancelCommand}" />

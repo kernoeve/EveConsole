@@ -109,12 +109,25 @@ public class CommunityService(OnlineServices online)
         return answer;
     }
 
+    /// <summary>
+    /// Puts an emoji to a comment or a document, or takes this character's own back; answers with all of them
+    /// as they are now. ⚠️ Not told as a change: every list on screen would be read again for it.
+    /// </summary>
+    public Task<OnlineAnswer<ReactionsAnswer>> ReactAsync(string id, string emoji, bool on, CancellationToken ct = default) =>
+        online.CallAsync<ReactionsAnswer>(HttpMethod.Put, $"v1/content/{id}/reactions", new ReactionSet(emoji, on), ct: ct);
+
     // ── Documents ────────────────────────────────────────────────────────────
 
-    public Task<OnlineAnswer<DocumentPage>> DocumentsAsync(DocumentQuery query, CancellationToken ct = default) =>
-        online.CallAsync<DocumentPage>(HttpMethod.Get, "v1/documents" + Query(
+    public async Task<OnlineAnswer<DocumentPage>> DocumentsAsync(DocumentQuery query, CancellationToken ct = default)
+    {
+        var answer = await online.CallAsync<DocumentPage>(HttpMethod.Get, "v1/documents" + Query(
             ("type", query.Type), ("subject", query.Subject?.ToString()), ("author", query.Mine ? "me" : null),
             ("q", query.Text), ("tag", query.Tag), ("folder", query.Folder), ("browsable", query.Browsable ? "true" : null), ("cursor", query.Cursor)), ct: ct);
+        // A page names its pictures, each sent once: from here on a link has its own.
+        return answer.Value is { } page
+            ? answer with { Value = page with { Documents = [.. page.Documents.Select(d => d.Icon is null ? d : d with { Icon = page.Icons?.GetValueOrDefault(d.Icon) })] } }
+            : answer;
+    }
 
     public Task<OnlineAnswer<OnlineDocument>> DocumentAsync(string id, CancellationToken ct = default) =>
         online.CallAsync<OnlineDocument>(HttpMethod.Get, $"v1/documents/{Uri.EscapeDataString(id)}", ct: ct);
@@ -180,6 +193,14 @@ public class CommunityService(OnlineServices online)
     {
         var answer = await online.CallAsync<OnlineDocument>(HttpMethod.Put, $"v1/documents/{document.Id}/folder", new DocumentMove(folderId), ct: ct);
         if (answer.Ok) RaiseChanged(document.Subjects);
+        return answer;
+    }
+
+    /// <summary>Gives a link the icon it is listed with: a small PNG in base64.</summary>
+    public async Task<OnlineAnswer<OnlineDocument>> SetIconAsync(string id, string? icon, CancellationToken ct = default)
+    {
+        var answer = await online.CallAsync<OnlineDocument>(HttpMethod.Put, $"v1/documents/{id}/icon", new LinkIcon(icon), ct: ct);
+        if (answer.Value is { } document) RaiseChanged(document.Subjects);
         return answer;
     }
 

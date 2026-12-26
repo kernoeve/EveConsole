@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
+using Avalonia.Media.Imaging;
 using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.Services.Online;
@@ -37,6 +38,10 @@ public sealed class ArticleNodeVm : ReactiveObject
     public bool IsPlace    => Document is null;
     public bool IsArticle  => Document?.Type == OnlineDocumentType.Article;
     public bool IsLink     => Document?.Type == OnlineDocumentType.Link;
+    /// <summary>The icon of the site a link goes to, when it has one.</summary>
+    public Bitmap? Icon    => LinkIcons.Picture(Document?.Icon);
+    public bool HasIcon    => Icon is not null;
+    public bool IsPlainLink => IsLink && !HasIcon;
     /// <summary>Its id with its server: two servers may use the same one.</summary>
     public string Key  { get; }
     public string Name { get; }
@@ -185,6 +190,10 @@ public sealed class ArticlesViewModel : ReactiveObject
         Status = trouble.Count > 0 ? string.Join('\n', trouble)
                : !IsSignedOut && _read.TrueForAll(r => r.Documents.Count == 0) ? CommunityText.NoArticles : "";
         if (IsSignedOut) Pane.Clear();
+
+        // The user's own from before links had one, or added where the site did not answer.
+        foreach (var (on, _, documents) in _read)
+            foreach (var d in documents.Where(d => d is { Mine: true, Type: OnlineDocumentType.Link, Icon: null })) _ = LinkIcons.GiveAsync(on, d.Id, d.Url);
     }
 
     /// <summary>Lists what was read, narrowed to what is searched for.</summary>

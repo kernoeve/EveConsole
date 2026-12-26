@@ -58,11 +58,12 @@
           <TreeView.ItemTemplate>
             <TreeDataTemplate x:DataType="vm:ArticleNodeVm" ItemsSource="{Binding Children}">
               <StackPanel Orientation="Horizontal" Spacing="7" ToolTip.Tip="{Binding Tip}">
-                <Panel Width="13">
+                <Panel Width="16">
                   <PathIcon Classes="mark" IsVisible="{Binding IsServer}" Data="M1,1 H11 V5 H1 Z M1,7 H11 V11 H1 Z" />
                   <PathIcon Classes="mark" IsVisible="{Binding IsFolder}" Data="M0,1 H5 L6,3 H12 V11 H0 Z" />
                   <PathIcon Classes="mark" IsVisible="{Binding IsArticle}" Data="M2,0 H7 L10,3 V12 H2 Z" />
-                  <PathIcon Classes="mark" IsVisible="{Binding IsLink}" Data="M6,0 H12 V6 L9.8,3.8 L5,8.6 L3.4,7 L8.2,2.2 Z M1,3 H4 V5 H3 V9 H7 V8 H9 V11 H1 Z" />
+                  <PathIcon Classes="mark" IsVisible="{Binding IsPlainLink}" Data="M6,0 H12 V6 L9.8,3.8 L5,8.6 L3.4,7 L8.2,2.2 Z M1,3 H4 V5 H3 V9 H7 V8 H9 V11 H1 Z" />
+                  <Image Source="{Binding Icon}" IsVisible="{Binding HasIcon}" Width="16" Height="16" RenderOptions.BitmapInterpolationMode="HighQuality" />
                 </Panel>
                 <TextBlock Text="{Binding Name}" VerticalAlignment="Center" />
                 <PathIcon Classes="mark" IsVisible="{Binding IsClosed}" Width="9" Height="10" Foreground="{DynamicResource TextFaintBrush}"

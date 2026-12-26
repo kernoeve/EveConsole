@@ -270,8 +270,15 @@ public class TradeOpportunitiesViewModel : ReactiveObject
         // and sorted here, so it sorts by the words shown.
         var found = (await _trades.StationsAsync())
             .Select(s => new StationOption(s.LocationId, s.Name ?? string.Format(MarketText.StationUnknown, s.LocationId))).ToList();
+        var sorted = found.OrderBy(s => s.DisplayName, StringComparer.CurrentCultureIgnoreCase).ToList();
+        if (sorted.Select(s => (s.LocationId, s.DisplayName)).SequenceEqual(Stations.Select(s => (s.LocationId, s.DisplayName)))) return;
+
+        // The list is emptied, and the boxes let go of what was chosen with it: both are chosen again.
+        var (from, to) = (SourceStation?.LocationId, DestinationStation?.LocationId);
         Stations.Clear();
-        foreach (var s in found.OrderBy(s => s.DisplayName, StringComparer.CurrentCultureIgnoreCase)) Stations.Add(s);
+        foreach (var s in sorted) Stations.Add(s);
+        SourceStation      = Stations.FirstOrDefault(s => s.LocationId == from);
+        DestinationStation = Stations.FirstOrDefault(s => s.LocationId == to);
     }
 
     // ── Calculate ─────────────────────────────────────────────────────────────

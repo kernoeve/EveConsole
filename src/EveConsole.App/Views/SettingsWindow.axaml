@@ -3432,6 +3432,16 @@
         <TextBlock Text="{Binding OnlineVm.ServerStatus}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}"
                    IsVisible="{Binding OnlineVm.ServerStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
+        <!-- ── Web pages shown in the app ── -->
+        <StackPanel Spacing="8" Margin="0 12 0 0" IsVisible="{Binding OnlineVm.ShowsPages}">
+          <TextBlock Text="{x:Static loc:CommunityText.PagesTitle}" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" />
+          <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" FontSize="12" Text="{x:Static loc:CommunityText.PagesNote}" />
+          <Button Content="{x:Static loc:CommunityText.ClearPages}" Command="{Binding OnlineVm.ClearPagesCommand}" Padding="14 5" FontSize="12"
+                  Background="{DynamicResource SurfaceRaisedBrush}" Foreground="{DynamicResource TextPrimaryBrush}" BorderBrush="{DynamicResource BorderDefaultBrush}" BorderThickness="1" />
+          <TextBlock Text="{Binding OnlineVm.PagesStatus}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}"
+                     IsVisible="{Binding OnlineVm.PagesStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+        </StackPanel>
+
       </StackPanel>
     </ScrollViewer>
   </TabItem>

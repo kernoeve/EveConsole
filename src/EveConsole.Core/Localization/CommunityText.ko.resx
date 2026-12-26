@@ -574,4 +574,16 @@
   <data name="PageTrouble" xml:space="preserve">
     <value>페이지가 중단되었습니다. 새로 고치거나 브라우저에서 열기를 사용하세요.</value>
   </data>
+  <data name="PagesTitle" xml:space="preserve">
+    <value>웹 페이지</value>
+  </data>
+  <data name="PagesNote" xml:space="preserve">
+    <value>EVE Console에 표시되는 다른 사이트의 페이지는 로그인 상태를 유지합니다. 이 컴퓨터에만, 사용 중인 브라우저와는 별도로 저장됩니다. 지우면 모든 사이트에서 로그아웃되고, EVE Console이 각 사이트를 표시하기 전에 다시 묻습니다.</value>
+  </data>
+  <data name="ClearPages" xml:space="preserve">
+    <value>웹 페이지 데이터 지우기</value>
+  </data>
+  <data name="PagesCleared" xml:space="preserve">
+    <value>지웠습니다.</value>
+  </data>
 </root>

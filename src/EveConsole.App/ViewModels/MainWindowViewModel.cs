@@ -855,6 +855,7 @@ public partial class MainWindowViewModel : ReactiveObject
     /// </summary>
     private void Forget(ToolTab tab)
     {
+        tab.SayClosed();
         var navItem = _allNavItems.FirstOrDefault(i => i.ToolId == tab.Id);
         if (navItem is not null) navItem.IsOpen = false;
         if (tab.ViewModel is OverviewViewModel overview && overview != OverviewVm) overview.Dispose();

@@ -11,6 +11,7 @@ public partial class TradeOpportunitiesView : UserControl
     public TradeOpportunitiesView()
     {
         InitializeComponent();
+        this.AfterBeingAway(TimeSpan.Zero, () => { if (DataContext is TradeOpportunitiesViewModel vm) _ = vm.InitializeAsync(); });
         DataContextChanged += async (_, _) =>
         {
             if (!_initialized && DataContext is TradeOpportunitiesViewModel vm)

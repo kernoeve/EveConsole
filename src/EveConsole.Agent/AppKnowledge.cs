@@ -346,7 +346,8 @@ public static class AppKnowledge
         Share, in either of those tools, brings one here to look over and publish; shared fits are
         also listed in the Fitting tool's Open Fit. Items, solar systems and NPC stations have a
         Community tab, with everybody's comments and what was shared about them; a system's also
-        has its constellation's and region's. An article can be linked to up to 20 of these while
+        has its constellation's and region's. Anybody can react to a comment or to something shared
+        with an emoji, as in chat; a click on one already there adds the user's, or takes it back. An article can be linked to up to 20 of these while
         writing or editing it, or with Link an Article on such a tab. All of it needs the optional
         sign-in under Settings > Online Services, to eveconsole.com's server or to one a corporation
         or an alliance runs for itself, added there under Other Servers by its address. Each has a
@@ -355,8 +356,10 @@ public static class AppKnowledge
         ### Articles
         The articles that were put in folders, as a tree to browse: one for each server signed in
         to. Write an Article, or Add a Web Page for one on another site, which is listed and never
-        copied. Show the Page shows such a page here (Windows and macOS); Open in Browser uses the
-        user's own. A server's admins make the folders and say who may add to each: everybody,
+        copied; it carries the site's icon where the site has one. Show the Page shows such a page
+        here (Windows and macOS), and goes on running while another tab is in front; Open in Browser
+        uses the user's own. Sites shown here keep the user signed in, on this computer only:
+        Settings > Online Services > Clear Web Page Data signs out of them all. A server's admins make the folders and say who may add to each: everybody,
         groups they name, or admins only, which carries a lock. They keep the groups and the list
         of members too. An article in no folder is found in Community.
 

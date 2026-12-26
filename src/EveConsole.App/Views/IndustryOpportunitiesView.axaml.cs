@@ -16,6 +16,7 @@ public partial class IndustryOpportunitiesView : UserControl
     public IndustryOpportunitiesView()
     {
         InitializeComponent();
+        this.AfterBeingAway(TimeSpan.Zero, () => { if (DataContext is IndustryOpportunitiesViewModel vm) _ = vm.InitializeAsync(); });
         DataContextChanged += async (_, _) =>
         {
             if (!_initialized && DataContext is IndustryOpportunitiesViewModel vm)

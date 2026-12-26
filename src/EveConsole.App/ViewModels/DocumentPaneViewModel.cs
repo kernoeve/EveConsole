@@ -204,9 +204,14 @@ public sealed class DocumentPaneViewModel : ReactiveObject
     {
         Subjects.Clear();
         Document = document;
+        Reactions = document is null ? null : new ReactionsViewModel(document.Id, document.Reactions, () => On?.Community, said => Status = said);
         PageAddress = WebPages.IsAvailable && WebPages.AddressOf(document?.Url) is { } page && WebPages.IsAllowed(page) ? page.AbsoluteUri : null;
         RaiseReader();
     }
+
+    private ReactionsViewModel? _reactions;
+    /// <summary>The reactions to what is shown.</summary>
+    public ReactionsViewModel? Reactions { get => _reactions; private set => this.RaiseAndSetIfChanged(ref _reactions, value); }
 
     private void RaiseReader()
     {
@@ -510,6 +515,8 @@ public sealed class DocumentPaneViewModel : ReactiveObject
             On = to;
             IsEditing = false;
             _reading++;
+            // Not waited for: the site may be slow, and the link is there without it.
+            if (saved is { Type: OnlineDocumentType.Link, Icon: null }) _ = LinkIcons.GiveAsync(to, saved.Id, saved.Url);
             await ShowAsync(saved);
         }
         finally { SetPublishing(false); }

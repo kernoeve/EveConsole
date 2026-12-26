@@ -53,14 +53,14 @@ internal static class OnlineChecks
             (typeof(OnlineSubject), "Subject"), (typeof(OnlineCharacter), "Character"), (typeof(SubjectCount), "SubjectCount"), (typeof(SubjectCounts), "SubjectCounts"),
             (typeof(OnlineComment), "Comment"), (typeof(CommentPage), "CommentPage"), (typeof(ListedDocument), "ListedDocument"), (typeof(OnlineDocument), "Document"),
             (typeof(DocumentPage), "DocumentPage"), (typeof(RemovedAnswer), "Removed"), (typeof(ReportedAnswer), "Reported"), (typeof(PresenceAnswer), "PresenceAnswer"),
-            (typeof(ServerAnswer), "Server"), (typeof(FolderRules), "FolderRules"), (typeof(OnlineFolder), "Folder"), (typeof(FolderList), "Folders"), (typeof(GroupName), "GroupName"),
+            (typeof(ServerAnswer), "Server"), (typeof(OnlineReaction), "Reaction"), (typeof(ReactionsAnswer), "Reactions"), (typeof(FolderRules), "FolderRules"), (typeof(OnlineFolder), "Folder"), (typeof(FolderList), "Folders"), (typeof(GroupName), "GroupName"),
             (typeof(GroupMember), "GroupMember"), (typeof(OnlineGroup), "Group"), (typeof(GroupList), "Groups"),
         ];
         (Type Ours, string Theirs)[] sent =
         [
             (typeof(NewComment), "NewComment"), (typeof(CommentEdit), "CommentEdit"), (typeof(NewDocument), "NewDocument"), (typeof(DocumentEdit), "DocumentEdit"),
             (typeof(ReportRequest), "ReportRequest"), (typeof(PresenceRequest), "PresenceRequest"),
-            (typeof(DocumentMove), "Move"), (typeof(FolderSet), "NewFolder"), (typeof(FolderSet), "FolderEdit"), (typeof(GroupSet), "NewGroup"), (typeof(GroupSet), "GroupEdit"),
+            (typeof(DocumentMove), "Move"), (typeof(LinkIcon), "LinkIcon"), (typeof(ReactionSet), "ReactionSet"), (typeof(FolderSet), "NewFolder"), (typeof(FolderSet), "FolderEdit"), (typeof(GroupSet), "NewGroup"), (typeof(GroupSet), "GroupEdit"),
         ];
         var names = read.Concat(sent).ToDictionary(p => p.Theirs, p => p.Ours);
 
@@ -133,6 +133,7 @@ internal static class OnlineChecks
             "string"  => ours == typeof(string) || ours == typeof(DateTimeOffset),
             "integer" => ours == typeof(int) || ours == typeof(long),
             "boolean" => ours == typeof(bool),
+            "object"  => ours.IsGenericType && ours.GetGenericArguments() is [var key, var value] && key == typeof(string) && Fits(value, false, schema.GetProperty("additionalProperties"), schemas, names),
             "array"   => ours.IsGenericType && Fits(ours.GetGenericArguments()[0], false, schema.GetProperty("items"), schemas, names),
             _         => false,
         };
@@ -197,7 +198,7 @@ internal static class OnlineChecks
             var first = (await community.CommentsAsync(Ship)).Value!;
             Check("list: newest first, a page at a time", first.Comments.Single().Id == mine!.Id && first.NextCursor is not null);
             var second = (await community.CommentsAsync(Ship, first.NextCursor)).Value!;
-            Check("list: the next page, and the last", second.Comments.Single() is { Mine: false } c && c == theirs && second.NextCursor is null);
+            Check("list: the next page, and the last", second.Comments.Single() is { Mine: false } c && c with { Reactions = null } == theirs with { Reactions = null } && second.NextCursor is null);
             fake.PageSize = 50;
 
             Check("edit: marked as edited", (await community.EditCommentAsync(mine.Id, "Changed")).Value is { Body: "Changed", EditedAt: not null });
@@ -261,6 +262,18 @@ internal static class OnlineChecks
         fake.RemoveDocuments(d => d.Title.StartsWith("Newer", StringComparison.Ordinal));
     }
 
+    private static void SiteIconsNamed()
+    {
+        var page = new Uri("https://site.invalid/guides/one");
+        string Of(string html) => string.Join("|", SiteIcons.Named(html, page).Select(u => u.AbsoluteUri));
+        Equal("a site's icon: the smallest that is big enough, the others after", "https://cdn.invalid/48.png|https://site.invalid/144.png|https://site.invalid/guides/16.png|https://site.invalid/touch.png", Of("""
+            <link rel="stylesheet" href="/a.css"><link rel="mask-icon" href="/mask.svg"><link rel="icon" type="image/svg+xml" href="/logo.svg">
+            <link rel="apple-touch-icon" href="/touch.png"><link rel="shortcut icon" sizes="16x16" href="16.png">
+            <LINK href='/144.png' sizes='144x144' rel='icon'><link rel=icon sizes=48x48 href=//cdn.invalid/48.png>
+            """));
+        Equal("a site's icon: only from the web", "", Of("<link rel=icon href='file:///c:/x.png'><link rel=icon href='data:image/png;base64,AAAA'><link rel=icon>"));
+    }
+
     // ── Folders ──────────────────────────────────────────────────────────────
 
     private static async Task FoldersAsync(CommunityService community, FakeOnline fake)
@@ -286,6 +299,12 @@ internal static class OnlineChecks
         var changed = (await community.EditDocumentAsync(link, new DocumentEdit("Harness Page", "Other words", [], [Ship], link.Version, link.Url))).Value!;
         Check("a change: the folder stays, and is not sent", changed.FolderId == guides.Id && !World.Web.Seen.Last(s => s is { Method: "PUT", Route: "v1/documents/{}" }).Body.Contains("folderId", StringComparison.Ordinal));
         Check("linked to one more thing: the address stays", (await community.LinkAsync(link.Id, Place)).Value is { Url: "https://example.invalid/page?a=1&b=2", Subjects.Count: 2 });
+        Check("a page's icon: none to begin with", (await community.BrowsableAsync()).Value!.Single() is { Icon: null });
+        await community.SetIconAsync(link.Id, "bm90LXJlYWxseS1hLXBpY3R1cmU=");
+        Check("a page's icon: the list gives the picture, not its name", (await community.BrowsableAsync()).Value!.Single() is { Icon: "bm90LXJlYWxseS1hLXBpY3R1cmU=" });
+        SiteIconsNamed();
+        Check("a reaction: put there, and taken back", (await community.ReactAsync(link.Id, "👍", true)).Value is { Reactions: [{ Emoji: "👍", Count: 1, Mine: true }] }
+            && (await community.DocumentAsync(link.Id)).Value is { Reactions.Count: 1 } && (await community.ReactAsync(link.Id, "👍", false)).Value is { Reactions.Count: 0 });
         Check("moved: to another folder", (await community.MoveAsync(changed, inside.Id)).Value!.FolderId == inside.Id);
         Check("moved: out of them all, said as null", (await community.MoveAsync(changed, null)).Value is { FolderId: null } && World.Web.Seen.Last().Body == "{\"folderId\":null}");
 

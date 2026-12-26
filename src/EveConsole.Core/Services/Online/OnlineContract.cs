@@ -26,9 +26,17 @@ public sealed record ServerAnswer(string Name, string Version, int Protocol, str
 public sealed record SubjectCount(long Id, int Comments, int Documents);
 public sealed record SubjectCounts(string Kind, IReadOnlyList<SubjectCount> Subjects);
 
+/// <summary>One emoji under a comment or a document.</summary>
+/// <param name="Who">The names of the first who chose it; <paramref name="Count"/> is of them all.</param>
+public sealed record OnlineReaction(string Emoji, int Count, IReadOnlyList<string> Who, bool Mine);
+public sealed record ReactionSet(string Emoji, bool On);
+public sealed record ReactionsAnswer(IReadOnlyList<OnlineReaction> Reactions);
+
+/// <param name="Reactions">Null from a server older than they are, where nobody can react.</param>
 public sealed record OnlineComment(
     string Id, OnlineSubject Subject, OnlineCharacter Author, string Body,
-    DateTimeOffset CreatedAt, DateTimeOffset? EditedAt, int Version, bool Mine);
+    DateTimeOffset CreatedAt, DateTimeOffset? EditedAt, int Version, bool Mine,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OnlineReaction>? Reactions = null);
 
 public sealed record CommentPage(
     OnlineSubject Subject, SubjectCount Counts, IReadOnlyList<OnlineComment> Comments, string? NextCursor);
@@ -51,18 +59,25 @@ public static class OnlineDocumentType
 /// <param name="Url">Where a link goes.</param>
 /// <param name="FolderId">The folder it can be browsed in, or null.</param>
 /// <param name="EditedBy">Who last changed it, when that was not its author.</param>
+/// <param name="Icon">The icon of the site a link goes to: a PNG in base64 once <see cref="CommunityService"/> has read the list.</param>
 public sealed record ListedDocument(
     string Id, string Type, string Title, string Excerpt, IReadOnlyList<string> Tags, IReadOnlyList<OnlineSubject> Subjects,
     OnlineCharacter Author, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, int Version, bool Mine,
-    string? Url = null, string? FolderId = null, OnlineCharacter? EditedBy = null, bool MayEdit = false);
+    string? Url = null, string? FolderId = null, OnlineCharacter? EditedBy = null, bool MayEdit = false, string? Icon = null);
 
 /// <summary>A document with its text: Markdown for an article, EFT text for a fit, JSON for a layout.</summary>
 public sealed record OnlineDocument(
     string Id, string Type, string Title, string Excerpt, IReadOnlyList<string> Tags, IReadOnlyList<OnlineSubject> Subjects,
     OnlineCharacter Author, DateTimeOffset CreatedAt, DateTimeOffset UpdatedAt, int Version, bool Mine, string Body,
-    string? Url = null, string? FolderId = null, OnlineCharacter? EditedBy = null, bool MayEdit = false);
+    string? Url = null, string? FolderId = null, OnlineCharacter? EditedBy = null, bool MayEdit = false, string? Icon = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyList<OnlineReaction>? Reactions = null);
 
-public sealed record DocumentPage(IReadOnlyList<ListedDocument> Documents, string? NextCursor);
+/// <param name="Icons">The pictures the links are listed with, by the name each document's Icon gives. Left out by a server older than they are.</param>
+public sealed record DocumentPage(IReadOnlyList<ListedDocument> Documents, string? NextCursor,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] IReadOnlyDictionary<string, string>? Icons = null);
+
+/// <param name="Icon">A small PNG in base64, or null for none.</param>
+public sealed record LinkIcon(string? Icon);
 
 public sealed record NewDocument(
     string Type, string Title, string Body, IReadOnlyList<string> Tags, IReadOnlyList<OnlineSubject> Subjects,
