@@ -11,13 +11,13 @@ using ReactiveUI;
 namespace EveConsole.ViewModels;
 
 /// <summary>A thing a document is about, as a link to it.</summary>
-public sealed class SubjectVm(OnlineSubject subject, string name)
+public sealed class SubjectVm(OnlineSubject subject, SubjectName name)
 {
     public OnlineSubject Subject { get; } = subject;
-    public string Name { get; } = name;
-    public ReactiveCommand<Unit, Unit> OpenCommand { get; } = ReactiveCommand.Create(() => Open(subject));
+    public string Name { get; } = name.Shown;
+    public ReactiveCommand<Unit, Unit> OpenCommand { get; } = ReactiveCommand.Create(() => Open(subject, name.English));
 
-    private static void Open(OnlineSubject subject)
+    private static void Open(OnlineSubject subject, string english)
     {
         var nav = EntityNavigator.Instance;
         switch (subject.Kind)
@@ -26,8 +26,19 @@ public sealed class SubjectVm(OnlineSubject subject, string name)
             case OnlineSubject.System:  nav.System((int)subject.Id); break;
             case OnlineSubject.Region:  nav.Region((int)subject.Id); break;
             case OnlineSubject.Station: nav.Entity(EntityKind.Station, subject.Id); break;
+            case OnlineSubject.Constellation: nav.Constellation(english); break;
         }
     }
+}
+
+/// <summary>A link of the document being written, which can be taken off again.</summary>
+public sealed class EditSubjectVm(OnlineSubject subject, string name, bool canRemove, Action<OnlineSubject> remove)
+{
+    public OnlineSubject Subject { get; } = subject;
+    public string Name { get; } = name;
+    public string Kind { get; } = SubjectNames.KindOf(subject.Kind);
+    public bool CanRemove { get; } = canRemove;
+    public ReactiveCommand<Unit, Unit> RemoveCommand { get; } = ReactiveCommand.Create(() => remove(subject));
 }
 
 /// <summary>
@@ -315,9 +326,57 @@ public sealed class CommunityViewModel : ReactiveObject
     private string _editType = OnlineDocumentType.Article;
     private OnlineDocument? _editing;   // The one being changed, or null for a new one.
     private (string Title, string Tags, string Body) _before;
-    private IReadOnlyList<OnlineSubject> _editSubjects = [];
+    private IReadOnlyList<OnlineSubject> _subjectsBefore = [];
 
-    public ObservableCollection<SubjectVm> EditSubjects { get; } = [];
+    // ⚠️ Every subject, named or not: one this database cannot name still goes back with a change.
+    private IReadOnlyList<OnlineSubject> _editSubjects = [];
+    private int _named;   // Goes up each time the links are named, so an answer for an earlier set is dropped.
+
+    /// <summary>What the document being written is linked to.</summary>
+    public ObservableCollection<EditSubjectVm> EditSubjects { get; } = [];
+    public bool CanLinkMore => _editSubjects.Count < CommunityService.MostSubjects;
+    public string LinksFullNote { get; } = string.Format(CultureInfo.CurrentCulture, CommunityText.LinksFull, CommunityService.MostSubjects);
+
+    private string _linkText = "";
+    public string LinkText { get => _linkText; set => this.RaiseAndSetIfChanged(ref _linkText, value ?? ""); }
+
+    /// <summary>What was picked from the box's list, or null while only something is typed.</summary>
+    private FoundSubject? _linkPicked;
+    public FoundSubject? LinkPicked { get => _linkPicked; set => this.RaiseAndSetIfChanged(ref _linkPicked, value); }
+
+    public Func<string?, CancellationToken, Task<IEnumerable<object>>> LinkPopulator =>
+        async (text, ct) => await _names.FindAsync(text, ct: ct);
+
+    /// <summary>Links the document to what was picked, or to the first match of what was typed.</summary>
+    public async Task AddLinkAsync()
+    {
+        var typed = LinkText.Trim();
+        var found = LinkPicked ?? (await _names.FindAsync(typed)).FirstOrDefault();
+        if (!IsEditing) return;
+        if (found is null) { if (typed.Length > 0) EditStatus = string.Format(CultureInfo.CurrentCulture, CommunityText.LinkNotFound, typed); return; }
+        LinkPicked = null;
+        LinkText   = "";
+        EditStatus = "";
+        if (!CanLinkMore || _editSubjects.Contains(found.Subject)) return;
+        await SetLinksAsync([.. _editSubjects, found.Subject]);
+    }
+
+    private void RemoveLink(OnlineSubject subject) => _ = SetLinksAsync([.. _editSubjects.Where(s => s != subject)]);
+
+    private async Task SetLinksAsync(IReadOnlyList<OnlineSubject> subjects)
+    {
+        _editSubjects = subjects;
+        this.RaisePropertyChanged(nameof(CanLinkMore));
+        var mine = ++_named;
+        var names = await _names.OfAsync(subjects);
+        if (mine != _named) return;
+
+        // A fit stays with its ship: that is where it is looked for.
+        var ship = _editType == OnlineDocumentType.Fit ? subjects.FirstOrDefault(s => s.Kind == OnlineSubject.Type) : null;
+        EditSubjects.Clear();
+        foreach (var s in subjects)
+            EditSubjects.Add(new EditSubjectVm(s, names.TryGetValue(s, out var name) ? name.Shown : s.ToString(), s != ship, RemoveLink));
+    }
 
     private bool _isEditing;
     public bool IsEditing
@@ -364,7 +423,7 @@ public sealed class CommunityViewModel : ReactiveObject
     private bool _publishing;
     public bool CanPublish => IsEditing && !_publishing && EditTitle.Trim().Length > 0 && EditBody.Trim().Length > 0;
 
-    private bool IsChanged => _before != (EditTitle, EditTags, EditBody);
+    private bool IsChanged => _before != (EditTitle, EditTags, EditBody) || !_subjectsBefore.SequenceEqual(_editSubjects);
 
     /// <summary>Something to share, for the user to look over and publish: nothing is sent until they do.</summary>
     public async Task ShareAsync(NewDocument draft)
@@ -391,15 +450,12 @@ public sealed class CommunityViewModel : ReactiveObject
         _before    = (EditTitle, EditTags, EditBody);
         foreach (var name in (string[])[nameof(IsEditingArticle), nameof(IsSharingFit), nameof(EditHeading), nameof(EditNote), nameof(PublishLabel)])
             this.RaisePropertyChanged(name);
-        // ⚠️ Every subject, named or not: one this database cannot name still goes back with a change.
-        _editSubjects = subjects;
+        LinkPicked = null;
+        LinkText   = "";
         EditSubjects.Clear();
+        _subjectsBefore = subjects;
         IsEditing = true;
-
-        var names = await _names.OfAsync(subjects);
-        if (!IsEditing || !ReferenceEquals(_editSubjects, subjects)) return;
-        EditSubjects.Clear();
-        foreach (var s in subjects) EditSubjects.Add(new SubjectVm(s, names.GetValueOrDefault(s, s.ToString())));
+        await SetLinksAsync(subjects);
     }
 
     private async Task PublishAsync()

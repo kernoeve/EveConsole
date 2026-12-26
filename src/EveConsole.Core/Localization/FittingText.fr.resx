@@ -131,7 +131,7 @@
     <value>Ouvrir un montage…</value>
   </data>
   <data name="TipOpenFit" xml:space="preserve">
-    <value>Ouvrir un montage enregistré dans EVE Console, ou l'un des montages de vos personnages dans le jeu</value>
+    <value>Ouvrir un montage enregistré dans EVE Console, l'un des montages de vos personnages dans le jeu, ou un montage partagé par d'autres</value>
   </data>
   <data name="TitleOpenFit" xml:space="preserve">
     <value>Ouvrir un montage</value>
@@ -1169,7 +1169,7 @@
     <value>Personnage</value>
   </data>
   <data name="TipOwnerFilter" xml:space="preserve">
-    <value>Afficher les montages d'un seul personnage, ou ceux d'EVE Console</value>
+    <value>Afficher les montages d'un seul personnage, ceux d'EVE Console, ou ceux qui sont partagés</value>
   </data>
   <data name="OwnerEveryone" xml:space="preserve">
     <value>Tous</value>
@@ -1233,5 +1233,14 @@
   </data>
   <data name="StatusOpenedShip" xml:space="preserve">
     <value>{0} ouvert comme nouvel équipement — pas encore enregistré ; utilisez Enregistrer sous pour le garder.</value>
+  </data>
+  <data name="LegendShared" xml:space="preserve">
+    <value>Partagé</value>
+  </data>
+  <data name="OwnerShared" xml:space="preserve">
+    <value>Partagés</value>
+  </data>
+  <data name="SharedNotRead" xml:space="preserve">
+    <value>Impossible de lire les montages partagés : {0}</value>
   </data>
 </root>

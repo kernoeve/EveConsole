@@ -19,6 +19,17 @@
       <Setter Property="FontSize" Value="12" />
       <Setter Property="Padding" Value="12 5" />
     </Style>
+    <Style Selector="Button.scope">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{DynamicResource BorderSubtleBrush}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="10 4" />
+      <Setter Property="Margin" Value="0 0 6 4" />
+    </Style>
+    <Style Selector="Button.scope.chosen">
+      <Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" />
+    </Style>
     <Style Selector="TextBlock.note">
       <Setter Property="FontSize" Value="11" />
       <Setter Property="TextWrapping" Value="Wrap" />
@@ -38,14 +49,31 @@
 
       <!-- Writing one -->
       <StackPanel Grid.Row="0" Margin="16 12 16 6" Spacing="6">
+        <!-- Which of several things: a system, or the constellation or region it is in. -->
+        <ItemsControl ItemsSource="{Binding Scopes}" IsVisible="{Binding HasScopes}">
+          <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="vm:CommunityScopeVm">
+              <Button Classes="scope" Classes.chosen="{Binding IsChosen}" Command="{Binding ChooseCommand}" CommandParameter="{Binding}">
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                  <TextBlock Text="{Binding Kind}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+                  <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Text="{Binding CountText}" IsVisible="{Binding HasCount}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource AccentBrush}" />
+                </StackPanel>
+              </Button>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
         <TextBox x:Name="DraftBox" Text="{Binding Draft}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="56" MaxHeight="160" FontSize="12"
                  PlaceholderText="{x:Static loc:CommunityText.CommentHint}" />
-        <Grid ColumnDefinitions="*,Auto,Auto,Auto">
+        <Grid ColumnDefinitions="*,Auto,Auto,Auto,Auto">
           <TextBlock Classes="note" Text="{x:Static loc:CommunityText.EverybodyNote}" VerticalAlignment="Center" />
           <TextBlock Grid.Column="1" Classes="note" Text="{Binding DraftLeft}" ToolTip.Tip="{x:Static loc:CommunityText.TipLeft}" VerticalAlignment="Center" Margin="10 0" />
           <Button Grid.Column="2" Classes="bar" Content="{x:Static loc:CommunityText.WriteArticle}" Command="{Binding WriteCommand}"
                   ToolTip.Tip="{x:Static loc:CommunityText.TipWriteArticle}" Margin="0 0 8 0" />
-          <Button Grid.Column="3" Classes="bar" Content="{x:Static loc:CommunityText.PostComment}" Command="{Binding PostCommand}" />
+          <Button Grid.Column="3" Classes="bar" Content="{x:Static loc:CommunityText.LinkArticle}" Command="{Binding LinkCommand}"
+                  ToolTip.Tip="{x:Static loc:CommunityText.TipLinkArticle}" Margin="0 0 8 0" />
+          <Button Grid.Column="4" Classes="bar" Content="{x:Static loc:CommunityText.PostComment}" Command="{Binding PostCommand}" />
         </Grid>
         <TextBlock Classes="note" Text="{Binding Status}" IsVisible="{Binding Status, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
       </StackPanel>

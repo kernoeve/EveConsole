@@ -20,6 +20,9 @@ public sealed record DocumentQuery(
 /// </summary>
 public class CommunityService(OnlineServices online)
 {
+    /// <summary>How many subjects a document can be linked to. The service refuses more.</summary>
+    public const int MostSubjects = 20;
+
     /// <summary>Raised after something is posted, changed or removed here, with what it was about.</summary>
     public event Action<IReadOnlyList<OnlineSubject>>? Changed;
 
@@ -127,6 +130,31 @@ public class CommunityService(OnlineServices online)
         var answer = await online.CallAsync<OnlineDocument>(HttpMethod.Put, $"v1/documents/{was.Id}", edit, ct: ct);
         if (answer.Ok) RaiseChanged([.. was.Subjects.Union(edit.Subjects)]);
         return answer;
+    }
+
+    /// <summary>Every article this character has written, newest first.</summary>
+    public async Task<OnlineAnswer<IReadOnlyList<ListedDocument>>> MyArticlesAsync(CancellationToken ct = default)
+    {
+        const int mostPages = 20;
+        var mine = new List<ListedDocument>();
+        string? cursor = null;
+        for (var page = 0; page < mostPages; page++)
+        {
+            var answer = await DocumentsAsync(new DocumentQuery(OnlineDocumentType.Article, Mine: true, Cursor: cursor), ct);
+            if (answer.Value is not { } read) return new(null, answer.Error, answer.Code);
+            mine.AddRange(read.Documents);
+            if ((cursor = read.NextCursor) is null) break;
+        }
+        return new(mine);
+    }
+
+    /// <summary>Links one of this character's documents to a subject as well, and changes nothing else of it.</summary>
+    public async Task<OnlineAnswer<OnlineDocument>> LinkAsync(string id, OnlineSubject subject, CancellationToken ct = default)
+    {
+        // A change is sent whole, so the document is read first.
+        var read = await DocumentAsync(id, ct);
+        if (read.Value is not { } d || d.Subjects.Contains(subject)) return read;
+        return await EditDocumentAsync(d, new DocumentEdit(d.Title, d.Body, d.Tags, [.. d.Subjects, subject], d.Version), ct);
     }
 
     public async Task<OnlineAnswer<RemovedAnswer>> RemoveDocumentAsync(OnlineDocument document, CancellationToken ct = default)

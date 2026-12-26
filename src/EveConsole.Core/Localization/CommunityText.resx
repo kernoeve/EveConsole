@@ -344,4 +344,64 @@
     <value>Posts deleted: {0:N0}</value>
     <comment>Status after deleting everything posted. {0} is how many there were.</comment>
   </data>
+  <data name="SubjectItem" xml:space="preserve">
+    <value>Item</value>
+    <comment>What a comment or article is about, in a word: an item, beside its name.</comment>
+  </data>
+  <data name="SubjectSystem" xml:space="preserve">
+    <value>System</value>
+    <comment>The same: a solar system. Short.</comment>
+  </data>
+  <data name="SubjectConstellation" xml:space="preserve">
+    <value>Constellation</value>
+    <comment>The same: a constellation.</comment>
+  </data>
+  <data name="SubjectRegion" xml:space="preserve">
+    <value>Region</value>
+    <comment>The same: a region.</comment>
+  </data>
+  <data name="SubjectStation" xml:space="preserve">
+    <value>Station</value>
+    <comment>The same: an NPC station.</comment>
+  </data>
+  <data name="LinkHint" xml:space="preserve">
+    <value>Link to an item, system, constellation, region or station</value>
+    <comment>In the empty box that links an article to things.</comment>
+  </data>
+  <data name="TipAddLink" xml:space="preserve">
+    <value>What you link this to shows it on its Community tab.</value>
+    <comment>Tooltip on that box.</comment>
+  </data>
+  <data name="AddLink" xml:space="preserve">
+    <value>Link</value>
+    <comment>Button: links the article to what was picked.</comment>
+  </data>
+  <data name="TipRemoveLink" xml:space="preserve">
+    <value>Remove this link</value>
+    <comment>Tooltip on the x beside a link of the article being written.</comment>
+  </data>
+  <data name="LinksFull" xml:space="preserve">
+    <value>Linked to {0} things, the most there can be.</value>
+    <comment>Under the links. {0} is the most there can be.</comment>
+  </data>
+  <data name="LinkNotFound" xml:space="preserve">
+    <value>Nothing found for "{0}".</value>
+    <comment>Nothing is called what was typed, {0}.</comment>
+  </data>
+  <data name="LinkArticle" xml:space="preserve">
+    <value>Link an Article</value>
+    <comment>Button on a Community tab, and the dialog it opens: links an article already written.</comment>
+  </data>
+  <data name="TipLinkArticle" xml:space="preserve">
+    <value>Shows an article you have already written here too.</value>
+    <comment>Tooltip on Link an Article.</comment>
+  </data>
+  <data name="LinkArticleTo" xml:space="preserve">
+    <value>Which of your articles do you want to link to {0}?</value>
+    <comment>In that dialog, above the user's articles. {0} is an item, system or station.</comment>
+  </data>
+  <data name="NoArticlesToLink" xml:space="preserve">
+    <value>You have no other article to link here.</value>
+    <comment>Instead of that dialog, when there is nothing to pick.</comment>
+  </data>
 </root>

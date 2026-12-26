@@ -715,7 +715,13 @@ public class SystemPageViewModel : ReactiveObject
         {
             ApplyHeader(header);
             ApplyIncursion(incursion, header.SystemId);
-            Community.Show(new OnlineSubject(OnlineSubject.System, header.SystemId), Name);
+            // A constellation and a region have no page of their own: what is said of them is here, on every system in them.
+            Community.Show([.. new (OnlineSubject Subject, string Name)[]
+            {
+                (new(OnlineSubject.System, header.SystemId), Name),
+                (new(OnlineSubject.Constellation, header.ConstellationId), Constellation),
+                (new(OnlineSubject.Region, header.RegionId), Region),
+            }.Where(s => s.Subject.Id > 0)]);
 
             Fill(SovStructures, sovStructs.Select(s => new SovStructureVm(s)));
             Fill(Events,     events.Select(e => new SystemEventVm(e)));

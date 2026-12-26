@@ -11,6 +11,28 @@ using ReactiveUI;
 
 namespace EveConsole.ViewModels;
 
+/// <summary>One of the things a panel can show the comments of, where there is more than one: a system, and the
+/// constellation and region it is in.</summary>
+public sealed class CommunityScopeVm(OnlineSubject subject, string name, Action<CommunityScopeVm> choose) : ReactiveObject
+{
+    public OnlineSubject Subject { get; } = subject;
+    public string Name { get; } = name;
+    public string Kind { get; } = SubjectNames.KindOf(subject.Kind);
+    public ReactiveCommand<CommunityScopeVm, Unit> ChooseCommand { get; } = ReactiveCommand.Create<CommunityScopeVm>(choose);
+
+    private int _count;
+    public int Count
+    {
+        get => _count;
+        set { this.RaiseAndSetIfChanged(ref _count, value); this.RaisePropertyChanged(nameof(CountText)); this.RaisePropertyChanged(nameof(HasCount)); }
+    }
+    public string CountText => Count.ToString("N0", CultureInfo.CurrentCulture);
+    public bool HasCount => Count > 0;
+
+    private bool _isChosen;
+    public bool IsChosen { get => _isChosen; set => this.RaiseAndSetIfChanged(ref _isChosen, value); }
+}
+
 /// <summary>
 /// The comments on one thing, an item, a system or a station, and what has been shared about it. A
 /// screen that shows such a thing has one of these on a tab, and says what it is showing.
@@ -44,6 +66,7 @@ public sealed class CommunityPanelViewModel : ReactiveObject
         {
             if (_subject is { } about) EntityNavigator.Instance.Share(new NewDocument(OnlineDocumentType.Article, "", "", [], [about]));
         });
+        LinkCommand     = ReactiveCommand.CreateFromTask(LinkAsync);
     }
 
     public ReactiveCommand<Unit, Unit> PostCommand     { get; }
@@ -51,10 +74,14 @@ public sealed class CommunityPanelViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> RefreshCommand  { get; }
     public ReactiveCommand<Unit, Unit> SetUpCommand    { get; }
     public ReactiveCommand<Unit, Unit> WriteCommand    { get; }
+    public ReactiveCommand<Unit, Unit> LinkCommand     { get; }
 
     /// <summary>Asks a yes or no, and why something is reported. Set by the view.</summary>
     public Func<string, Task<bool>>? Confirm { get; set; }
     public Func<string, Task<ReportRequest?>>? AskReport { get; set; }
+
+    /// <summary>Asks which of the user's articles to link to the thing named. Set by the view.</summary>
+    public Func<IReadOnlyList<DocumentRowVm>, string, Task<DocumentRowVm?>>? AskArticle { get; set; }
 
     public ObservableCollection<CommentRowVm> Comments { get; } = [];
     public ObservableCollection<DocumentRowVm> Documents { get; } = [];
@@ -98,8 +125,33 @@ public sealed class CommunityPanelViewModel : ReactiveObject
 
     // ── What it is about ─────────────────────────────────────────────────────
 
+    /// <summary>What can be chosen between; the first is what the screen itself is about.</summary>
+    public ObservableCollection<CommunityScopeVm> Scopes { get; } = [];
+    public bool HasScopes => Scopes.Count > 1;
+
+    /// <summary>Turns to another thing that is part of larger ones, which can be chosen here instead.</summary>
+    public void Show(IReadOnlyList<(OnlineSubject Subject, string Name)> scopes)
+    {
+        // The same again, as a screen that reads itself anew says: what was chosen stays.
+        if (scopes.Select(s => s.Subject).SequenceEqual(Scopes.Select(s => s.Subject))) return;
+
+        Scopes.Clear();
+        foreach (var (subject, name) in scopes) Scopes.Add(new CommunityScopeVm(subject, name, Choose));
+        this.RaisePropertyChanged(nameof(HasScopes));
+        if (Scopes.Count == 0) Turn(null, "");
+        else Choose(Scopes[0]);
+    }
+
     /// <summary>Turns to another thing, or to none.</summary>
-    public void Show(OnlineSubject? subject, string name)
+    public void Show(OnlineSubject? subject, string name) => Show(subject is null ? [] : [(subject, name)]);
+
+    private void Choose(CommunityScopeVm scope)
+    {
+        foreach (var s in Scopes) s.IsChosen = s == scope;
+        Turn(scope.Subject, scope.Name);
+    }
+
+    private void Turn(OnlineSubject? subject, string name)
     {
         Heading = name;
         if (subject == _subject) return;
@@ -107,7 +159,7 @@ public sealed class CommunityPanelViewModel : ReactiveObject
         _subject = subject;
         _shown++;
         Clear();
-        Title = CommunityText.TabCommunity;
+        if (Scopes.Count == 0 || Scopes[0].Subject == subject) Title = CommunityText.TabCommunity;
         Draft = subject is null ? "" : _drafts.GetValueOrDefault(subject, "");
 
         _ = CountAsync();
@@ -137,9 +189,9 @@ public sealed class CommunityPanelViewModel : ReactiveObject
     // Something was posted or removed, from this panel or another: none named means anything may have been.
     private void OnChanged(IReadOnlyList<OnlineSubject> subjects) => OnUi.Post(() =>
     {
-        if (_subject is null || (subjects.Count > 0 && !subjects.Contains(_subject))) return;
+        if (subjects.Count > 0 && !Scopes.Any(s => subjects.Contains(s.Subject))) return;
         _ = CountAsync();
-        _ = LoadAsync();
+        if (_subject is not null && (subjects.Count == 0 || subjects.Contains(_subject))) _ = LoadAsync();
     });
 
     private void Clear()
@@ -154,12 +206,16 @@ public sealed class CommunityPanelViewModel : ReactiveObject
 
     private async Task CountAsync()
     {
-        if (_subject is not { } about) return;
-        var count = await _community.CountAsync(about);
-        if (about != _subject) return;
-        Title = count is { Total: > 0 } c
-            ? string.Format(CultureInfo.CurrentCulture, CommunityText.TabCommunityCount, c.Total)
-            : CommunityText.TabCommunity;
+        foreach (var scope in Scopes.ToList())
+        {
+            var count = await _community.CountAsync(scope.Subject);
+            if (!Scopes.Contains(scope)) return;
+            scope.Count = count?.Total ?? 0;
+
+            // The tab's own: how much there is on the region is no news on every system in it.
+            if (scope == Scopes[0])
+                Title = scope.HasCount ? string.Format(CultureInfo.CurrentCulture, CommunityText.TabCommunityCount, scope.Count) : CommunityText.TabCommunity;
+        }
     }
 
     private async Task LoadAsync()
@@ -225,6 +281,23 @@ public sealed class CommunityPanelViewModel : ReactiveObject
             if (about == _subject) Draft = "";
         }
         finally { SetPosting(false); }
+    }
+
+    /// <summary>Links an article the user has already written to this too.</summary>
+    private async Task LinkAsync()
+    {
+        if (_subject is not { } about || AskArticle is null) return;
+        var name = Heading;
+        var mine = await _community.MyArticlesAsync();
+        if (about != _subject) return;
+        if (mine.Value is not { } articles) { Status = mine.Error ?? ""; return; }
+
+        List<DocumentRowVm> offered = [.. articles.Where(a => !a.Subjects.Contains(about) && a.Subjects.Count < CommunityService.MostSubjects).Select(a => new DocumentRowVm(a))];
+        if (offered.Count == 0) { Status = CommunityText.NoArticlesToLink; return; }
+        if (await AskArticle(offered, name) is not { } chosen) return;
+
+        var answer = await _community.LinkAsync(chosen.Document.Id, about);
+        if (!answer.Ok && about == _subject) Status = answer.Error ?? "";
     }
 
     private void SetPosting(bool posting)

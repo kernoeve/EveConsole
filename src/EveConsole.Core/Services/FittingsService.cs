@@ -7,12 +7,13 @@ using EveConsole.Models;
 
 namespace EveConsole.Services;
 
-/// <summary>Where a fit is kept: a character's fittings in the game, or EVE Console's own saved fits.
+/// <summary>Where a fit is kept: a character's fittings in the game, EVE Console's own saved fits, or shared by somebody on eveconsole.com.
 /// (ESI reads and writes only a character's fittings; a corporation's are the game client's alone.)</summary>
-public enum FitSource { Personal, App }
+public enum FitSource { Personal, App, Shared }
 
 /// <param name="SavedFitId">For a fit saved in EVE Console: its row.</param>
-public record FitEntry(EsiFittingData Data, FitSource Source, string OwnerName, long? SavedFitId = null)
+/// <param name="SharedId">For a shared fit: its document. Its items are not in <paramref name="Data"/>: they are read once it is chosen.</param>
+public record FitEntry(EsiFittingData Data, FitSource Source, string OwnerName, long? SavedFitId = null, string? SharedId = null)
 {
     /// <summary>The owner shown for a fit saved in EVE Console: the app's name, not translated.</summary>
     public const string AppOwner = "EVE Console";

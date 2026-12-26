@@ -259,4 +259,49 @@
   <data name="DeletedAllMine" xml:space="preserve">
     <value>Удалено публикаций: {0:N0}</value>
   </data>
+  <data name="SubjectItem" xml:space="preserve">
+    <value>Предмет</value>
+  </data>
+  <data name="SubjectSystem" xml:space="preserve">
+    <value>Система</value>
+  </data>
+  <data name="SubjectConstellation" xml:space="preserve">
+    <value>Созвездие</value>
+  </data>
+  <data name="SubjectRegion" xml:space="preserve">
+    <value>Сектор</value>
+  </data>
+  <data name="SubjectStation" xml:space="preserve">
+    <value>Станция</value>
+  </data>
+  <data name="LinkHint" xml:space="preserve">
+    <value>Связать с предметом, системой, созвездием, сектором или станцией</value>
+  </data>
+  <data name="TipAddLink" xml:space="preserve">
+    <value>То, с чем вы это свяжете, покажет его на своей вкладке «Сообщество».</value>
+  </data>
+  <data name="AddLink" xml:space="preserve">
+    <value>Связать</value>
+  </data>
+  <data name="TipRemoveLink" xml:space="preserve">
+    <value>Убрать связь</value>
+  </data>
+  <data name="LinksFull" xml:space="preserve">
+    <value>Связей: {0}, это предел.</value>
+  </data>
+  <data name="LinkNotFound" xml:space="preserve">
+    <value>По запросу «{0}» ничего не найдено.</value>
+  </data>
+  <data name="LinkArticle" xml:space="preserve">
+    <value>Связать статью</value>
+  </data>
+  <data name="TipLinkArticle" xml:space="preserve">
+    <value>Показывает здесь и статью, которую вы уже написали.</value>
+  </data>
+  <data name="LinkArticleTo" xml:space="preserve">
+    <value>Какую из ваших статей связать с {0}?</value>
+  </data>
+  <data name="NoArticlesToLink" xml:space="preserve">
+    <value>У вас нет других статей, которые можно здесь связать.</value>
+  </data>
 </root>

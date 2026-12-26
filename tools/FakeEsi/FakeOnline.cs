@@ -62,6 +62,8 @@ public sealed class FakeOnline
         return document;
     }
 
+    public void RemoveDocuments(Predicate<OnlineDocument> which) { lock (_lock) _documents.RemoveAll(which); }
+
     private string NextId() => Interlocked.Increment(ref _made).ToString("x32", System.Globalization.CultureInfo.InvariantCulture);
 
     private static string Excerpt(string type, string body) =>

@@ -343,9 +343,11 @@ public static class AppKnowledge
         Articles, ship fits and client layouts that other EVE Console users have shared with
         everybody, and the user's own to write, change or take down. Search by title, or filter by
         kind or Mine Only. A fit opens in the Fitting tool, and a layout is added to Client Layouts.
-        Share, in either of those tools, brings one here to look over and publish. Items, solar
-        systems and stations also have a Community tab, with everybody's comments and what was
-        shared about them. All of it needs the optional sign-in under Settings > Online Services.
+        Share, in either of those tools, brings one here to look over and publish; shared fits are
+        also listed in the Fitting tool's Open Fit. Items, solar systems and NPC stations have a
+        Community tab, with everybody's comments and what was shared about them; a system's also
+        has its constellation's and region's. An article can be linked to up to 20 of these while
+        writing or editing it, or with Link an Article on such a tab. All of it needs the optional sign-in under Settings > Online Services.
 
         ### Notifications
         The in-game notifications synced for your characters: structure alerts, wars, insurance,

@@ -14,6 +14,8 @@ using Microsoft.Extensions.DependencyInjection;
 // nothing asked for while signed out, a comment posted, changed, reported and taken down on an item's
 // tab, an article written from there and published, a stranger's article shown as text with no picture
 // loaded and its links asking first, and a fit and a layout shared from their tools and taken again.
+// An article's links added and taken off while writing it, one linked from another thing's tab, the
+// constellation and region of a system commented on from its page, and shared fits in Open Fit.
 static partial class Scenarios
 {
     private const int CommunityItem = 990_201, CommunityShip = 990_202;
@@ -22,10 +24,12 @@ static partial class Scenarios
     {
         await using (var db = await Ui.Db.CreateDbContextAsync())
         {
+            await FakeSeed.MapAsync(db);   // The scenarios run before the made-up world is signed in to.
+            db.SdeMarketGroups.Add(new SdeMarketGroup { MarketGroupId = 990_231, Name = "Harness Community Ships", HasTypes = true });
             db.SdeGroups.Add(new SdeGroup { GroupId = 990_221, CategoryId = 6, Name = "Harness Community Hulls", Published = true });
             db.SdeTypes.AddRange(
                 new SdeType { TypeId = CommunityItem, GroupId = 990_221, Name = "Harness Talking Point", Published = true, PortionSize = 1 },
-                new SdeType { TypeId = CommunityShip, GroupId = 990_221, Name = "Harness Cruiser", Published = true, PortionSize = 1 });
+                new SdeType { TypeId = CommunityShip, GroupId = 990_221, Name = "Harness Cruiser", Published = true, PortionSize = 1, MarketGroupId = 990_231 });
             if (!db.SdeDogmaEffectModifiers.Any())
             {
                 db.SdeDogmaEffects.Add(new SdeDogmaEffect { EffectId = 990_201, Name = "harnessCommunityEffect", EffectCategory = 0 });
@@ -61,7 +65,10 @@ static partial class Scenarios
 
             await CommentsOnAnItem(fake, theirs);
             await ArticlesInTheTool(fake, guide);
+            await ArticleLinkedElsewhere(fake);
+            await RegionFromASystem(fake);
             await FitSharedAndTaken(fake);
+            await SharedFitOpened(fake, other);
             await LayoutSharedAndTaken(fake);
         }
         finally
@@ -140,6 +147,21 @@ static partial class Scenarios
         tool.EditTags  = "one, two";
         tool.EditBody  = "# Mine\n\nHello.";
         await Ui.Settle();
+
+        // Linked to a second thing, by what is typed; the second taken off, and put back.
+        var box = Ui.Find<TextBox>(Ui.Named<AutoCompleteBox>(view, "LinkBox")!);
+        if (!Check.That(box is not null, "no box to add a link in")) return;
+        await Ui.Type(box!, "No such thing");
+        await Ui.Click(Ui.ButtonWithText(view, CommunityText.AddLink), "Link");
+        await Ui.Expect(() => tool.EditStatus == string.Format(CommunityText.LinkNotFound, "No such thing"), $"a link to nothing said '{tool.EditStatus}'");
+        await Ui.Type(box!, "harness cruis");
+        await Ui.Click(Ui.ButtonWithText(view, CommunityText.AddLink), "Link");
+        await Ui.Expect(() => tool.EditSubjects.Count == 2 && tool.EditSubjects[1] is { Name: "Harness Cruiser", CanRemove: true } && tool.EditStatus == "" && string.IsNullOrEmpty(box!.Text), "the ship was not linked");
+        await Ui.Click(Ui.All<Button>(view).LastOrDefault(b => b.IsEffectivelyVisible && b.Content as string == "×" && b.DataContext is EditSubjectVm), "taking a link off");
+        await Ui.Expect(() => tool.EditSubjects.Count == 1 && tool.EditSubjects[0].Name == "Harness Talking Point", "the link was not taken off");
+        await Ui.Type(box!, "Reg-Alp");
+        await Ui.Click(Ui.ButtonWithText(view, CommunityText.AddLink), "Link");
+        await Ui.Expect(() => tool.EditSubjects.Count == 2 && tool.EditSubjects[1].Subject.Kind == OnlineSubject.Region, "the region was not linked");
         Ui.Shot(window, "scenario-community-write");
         tool.IsPreview = true;
         await Ui.Settle();
@@ -147,7 +169,7 @@ static partial class Scenarios
         Check.Equal(1, fake.Documents.Count, "documents shared before Publish was pressed");
         await Ui.Click(Ui.ButtonWithText(view, CommunityText.Publish), "Publish");
         await Ui.Expect(() => tool.IsReading && tool.IsMine && tool.Documents.Count == 2, $"the article was not published ('{tool.EditStatus}')");
-        Check.That(fake.Documents[^1] is { Title: "My Harness Article", Tags: ["one", "two"], Subjects: [{ Id: CommunityItem }] }, "the article went out without its tags or its subject");
+        Check.That(fake.Documents[^1] is { Title: "My Harness Article", Tags: ["one", "two"], Subjects: [{ Id: CommunityItem }, { Kind: OnlineSubject.Region, Id: FakeWorld.Region }] }, "the article went out without its tags or its subject");
 
         // Somebody else's: text, a link, and no picture from anywhere.
         var list = Ui.Find<ListBox>(view, l => ReferenceEquals(l.ItemsSource, tool.Documents));
@@ -193,6 +215,72 @@ static partial class Scenarios
         tool.Search = "";
         await Ui.Expect(() => tool.Documents.Count == 2, "clearing the search did not bring everything back");
         Check.Equal("Heading Some bold words, a link and a picture seen. one two", tool.Documents.First(d => d.Title == "Harness Guide").Excerpt[..59], "the start of an article, without its marks");
+    }
+
+    private static async Task ArticleLinkedElsewhere(FakeOnline fake)
+    {
+        EntityNavigator.Instance.Item(CommunityShip);
+        var (window, view, vmObj) = await Ui.OpenTool("items");
+        if (view is null || window is null || vmObj is not ItemBrowserViewModel vm) return;
+        var panel = vm.Community;
+        await Ui.Expect(() => vm.SelectedItem?.TypeId == CommunityShip && panel.Status == CommunityText.NoComments && !panel.HasScopes, "the ship's comments did not open");
+        await Ui.Click(Ui.ButtonWithText(view, CommunityText.LinkArticle), "Link an Article");
+        if (!await Ui.Expect(() => Ui.Windows.OfType<LinkArticleDialog>().Any(), "nothing was asked")) return;
+        var dialog = Ui.Windows.OfType<LinkArticleDialog>().First();
+        await Ui.Settle();
+        var list = Ui.Named<ListBox>(dialog, "Articles")!;
+        Check.Equal("My Harness Article", string.Join("|", list.Items.OfType<DocumentRowVm>().Select(d => d.Title)), "the articles offered: mine and nobody else's");
+        Check.That(Ui.Named<Button>(dialog, "LinkButton") is { IsEffectivelyEnabled: false }, "Link can be pressed with nothing chosen");
+        await Ui.Select(list, list.Items[0]);
+        Ui.Shot(dialog, "scenario-community-link-article");
+        await Ui.Click(Ui.Named<Button>(dialog, "LinkButton"), "Link");
+        await Ui.Expect(() => panel.Documents.Count == 1 && panel.Documents[0].Title == "My Harness Article", $"the article is not on the ship's tab (status '{panel.Status}')");
+        Check.That(fake.Documents.Single(d => d.Mine) is { Subjects: [{ Id: CommunityItem }, _, { Id: CommunityShip }] } saved && saved.Body.EndsWith("again.", StringComparison.Ordinal), "linking changed more than the links");
+        await Ui.Click(Ui.ButtonWithText(view, CommunityText.LinkArticle), "Link an Article, again");
+        await Ui.Expect(() => panel.Status == CommunityText.NoArticlesToLink && !Ui.Windows.OfType<LinkArticleDialog>().Any(), "an article already linked is offered again");
+    }
+
+    private static async Task RegionFromASystem(FakeOnline fake)
+    {
+        EntityNavigator.Instance.System(FakeWorld.SysAlpha);
+        var (window, view, vmObj) = await Ui.OpenTool("universe");
+        if (view is null || window is null || vmObj is not MapToolViewModel map) return;
+        if (!await Ui.Expect(() => map.SelectedTab is SystemTabViewModel { Page.Community.Scopes.Count: 3 }, "the system page did not open with its three places")) return;
+        var panel = ((SystemTabViewModel)map.SelectedTab!).Page.Community;
+        await Ui.SelectTab(view, CommunityText.TabCommunity);
+        await Ui.Expect(() => panel.HasScopes && panel.Scopes[0].IsChosen && panel.Status == CommunityText.NoComments, "the system's own comments are not what opens");
+        await Ui.Expect(() => panel.Scopes[2].Count == 1 && panel.Title == CommunityText.TabCommunity, "the region's article is not counted on the region alone");
+
+        await Ui.Click(Ui.All<Button>(view).FirstOrDefault(b => b.IsEffectivelyVisible && ReferenceEquals(b.DataContext, panel.Scopes[2])), "the region");
+        await Ui.Expect(() => panel.Scopes[2].IsChosen && !panel.Scopes[0].IsChosen && panel.Documents.Count == 1, "the region's article is not shown");
+        await Ui.Type(Ui.Named<TextBox>(view, "DraftBox")!, "About the region");
+        await Ui.Click(Ui.ButtonWithText(view, CommunityText.PostComment), "Post");
+        await Ui.Expect(() => panel.Comments.Count == 1 && panel.Scopes[2].Count == 2 && fake.Comments[^1].Subject == new OnlineSubject(OnlineSubject.Region, FakeWorld.Region), "the comment did not go to the region");
+        Ui.Shot(window, "scenario-community-region");
+        Ui.CloseTool("universe");
+    }
+
+    private static async Task SharedFitOpened(FakeOnline fake, OnlineCharacter other)
+    {
+        fake.AddDocument(new NewDocument(OnlineDocumentType.Fit, "Strangers' Fit", "[Harness Cruiser, Strangers' Fit]\n", [], [new(OnlineSubject.Type, CommunityShip)]), other, DateTimeOffset.UtcNow);
+        var (_, view, vmObj) = await Ui.OpenTool("fitting");
+        if (view is null || vmObj is not FittingViewModel fitting) return;
+        var before = fitting.LeftPane.Tabs.Count;
+        await Ui.Click(Ui.ButtonWithText(view, FittingText.OpenFit), "Open Fit");
+        if (!await Ui.Expect(() => Ui.Windows.OfType<FitSelectorWindow>().Any(), "Open Fit opened nothing")) return;
+        var dialog = Ui.Windows.OfType<FitSelectorWindow>().First();
+        var picker = (FitSelectorViewModel)dialog.DataContext!;
+        await Ui.Expect(() => !picker.IsLoading && picker.ListsShared && picker.Owners.Any(o => o.Label == FittingText.OwnerShared), $"the shared fits are not listed ('{picker.StatusText}')");
+        picker.SelectedOwner = picker.Owners.First(o => o.Label == FittingText.OwnerShared);
+        picker.SearchText = "stranger";
+        static IEnumerable<FitTreeNode> Every(IEnumerable<FitTreeNode> nodes) => nodes.SelectMany(n => Every(n.Children).Prepend(n));
+        await Ui.Expect(() => Every(picker.RootNodes).Where(n => n.IsFit).Select(n => n.Name).SequenceEqual(["Strangers' Fit"]), "searching the shared fits did not find the one");
+        picker.SelectedNode = Every(picker.RootNodes).FirstOrDefault(n => n.IsFit);
+        await Ui.Expect(() => picker.DetailLines.Any(l => l.Text.Contains("Harness Cruiser", StringComparison.Ordinal)), "the shared fit's contents are not shown");
+        Check.That(!picker.CanDeleteSelected, "somebody else's fit can be deleted");
+        Ui.Shot(dialog, "scenario-community-open-fit");
+        await Ui.Click(Ui.ButtonWithText(dialog, FittingText.LoadFit), "Load Fit");
+        await Ui.Expect(() => fitting.LeftPane.Tabs.Count == before + 1 && fitting.SelectedTab is { ShipName: "Harness Cruiser", TabTitle: "Strangers' Fit" }, $"the shared fit did not open ('{fitting.Status}')");
     }
 
     private static async Task FitSharedAndTaken(FakeOnline fake)

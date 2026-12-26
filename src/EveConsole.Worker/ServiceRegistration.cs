@@ -157,6 +157,7 @@ public static class ServiceRegistration
         services.AddSingleton<OnlineServices>();
         services.AddSingleton<CommunityService>();
         services.AddSingleton<SubjectNames>();
+        services.AddSingleton<SharedFits>();
         services.AddSingleton<OnlinePresence>();
         services.AddSingleton<DiscordService>();
         services.AddSingleton<IndustryOpportunitiesService>();

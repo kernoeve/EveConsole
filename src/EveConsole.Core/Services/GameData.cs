@@ -126,6 +126,24 @@ public sealed class GameData(IDbContextFactory<AppDbContext> dbFactory)
         return await db.PlaceNamesAsync(placeIds, ct).ConfigureAwait(false);
     }
 
+    /// <summary>NPC stations whose name holds <paramref name="text"/>, in English or as the screen shows it: English names by id.</summary>
+    public async Task<Dictionary<long, string>> FindStationsAsync(string text, int limit = 30, CancellationToken ct = default)
+    {
+        await SdeNames.EnsureLoadedAsync(ct).ConfigureAwait(false);
+        var shown = SdeNames.Find(SdeNameKind.Station, text).Select(id => (int)id).ToList();
+        var lower = text.Trim().ToLowerInvariant();
+
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        // EF Core translates only the parameterless ToLower, so the text is folded the same way first.
+#pragma warning disable CA1311, CA1862
+        return await db.SdeStations.AsNoTracking()
+            .Where(s => s.Name.ToLower().Contains(lower) || shown.Contains(s.StationId))
+            .OrderBy(s => s.Name.Length).ThenBy(s => s.Name).Take(limit)
+            .Select(s => new { s.StationId, s.Name })
+            .ToDictionaryAsync(s => (long)s.StationId, s => s.Name, ct).ConfigureAwait(false);
+#pragma warning restore CA1311, CA1862
+    }
+
     /// <summary>NPC stations and player structures, with the system each is in.</summary>
     public async Task<Dictionary<long, PlaceInfo>> PlacesAsync(IEnumerable<long> placeIds, CancellationToken ct = default)
     {

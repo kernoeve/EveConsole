@@ -131,7 +131,7 @@
     <value>Открыть оснастку…</value>
   </data>
   <data name="TipOpenFit" xml:space="preserve">
-    <value>Открыть оснастку, сохранённую в EVE Console, или оснастку ваших персонажей в игре</value>
+    <value>Открыть оснастку, сохранённую в EVE Console, оснастку ваших персонажей в игре или ту, которой поделились другие</value>
   </data>
   <data name="TitleOpenFit" xml:space="preserve">
     <value>Открытие оснастки</value>
@@ -1187,7 +1187,7 @@
     <value>Персонаж</value>
   </data>
   <data name="TipOwnerFilter" xml:space="preserve">
-    <value>Показать оснастки одного персонажа или EVE Console</value>
+    <value>Показать оснастки одного персонажа, EVE Console или общие</value>
   </data>
   <data name="OwnerEveryone" xml:space="preserve">
     <value>Все</value>
@@ -1251,5 +1251,14 @@
   </data>
   <data name="StatusOpenedShip" xml:space="preserve">
     <value>{0} открыт как новая оснастка — пока не сохранена; чтобы сохранить, используйте «Сохранить как».</value>
+  </data>
+  <data name="LegendShared" xml:space="preserve">
+    <value>Общие</value>
+  </data>
+  <data name="OwnerShared" xml:space="preserve">
+    <value>Общие</value>
+  </data>
+  <data name="SharedNotRead" xml:space="preserve">
+    <value>Не удалось прочитать общие оснастки: {0}</value>
   </data>
 </root>

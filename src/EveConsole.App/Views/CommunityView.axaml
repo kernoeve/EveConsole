@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:EveConsole.Localization"
+             xmlns:online="using:EveConsole.Services.Online"
              xmlns:vm="using:EveConsole.ViewModels"
              xmlns:views="using:EveConsole.Views"
              x:Class="EveConsole.Views.CommunityView"
@@ -122,11 +123,37 @@
           <ItemsControl ItemsSource="{Binding EditSubjects}">
             <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
             <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:SubjectVm">
-                <TextBlock Text="{Binding Name}" FontSize="12" Margin="0 0 14 0" Foreground="{DynamicResource AccentBrush}" />
+              <DataTemplate x:DataType="vm:EditSubjectVm">
+                <Border Background="{DynamicResource SurfaceRaisedBrush}" CornerRadius="3" Padding="8 3" Margin="0 0 6 6">
+                  <StackPanel Orientation="Horizontal" Spacing="6">
+                    <TextBlock Text="{Binding Name}" FontSize="12" Foreground="{DynamicResource AccentBrush}" />
+                    <TextBlock Text="{Binding Kind}" FontSize="10" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+                    <Button Classes="link" Content="×" Command="{Binding RemoveCommand}" IsVisible="{Binding CanRemove}"
+                            ToolTip.Tip="{x:Static loc:CommunityText.TipRemoveLink}" AutomationProperties.Name="{x:Static loc:CommunityText.TipRemoveLink}" />
+                  </StackPanel>
+                </Border>
               </DataTemplate>
             </ItemsControl.ItemTemplate>
           </ItemsControl>
+          <!-- The query does the filtering, so FilterMode is None. -->
+          <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding CanLinkMore}">
+            <AutoCompleteBox x:Name="LinkBox" Width="380" FontSize="12"
+                             Text="{Binding LinkText}" SelectedItem="{Binding LinkPicked}" AsyncPopulator="{Binding LinkPopulator}"
+                             ValueMemberBinding="{Binding Name, DataType=online:FoundSubject}"
+                             FilterMode="None" MinimumPrefixLength="2" MinimumPopulateDelay="0:0:0.2" MaxDropDownHeight="300"
+                             PlaceholderText="{x:Static loc:CommunityText.LinkHint}" ToolTip.Tip="{x:Static loc:CommunityText.TipAddLink}" KeyDown="OnLinkKeyDown">
+              <AutoCompleteBox.ItemTemplate>
+                <DataTemplate x:DataType="online:FoundSubject">
+                  <Grid ColumnDefinitions="*,Auto" MinWidth="340">
+                    <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                    <TextBlock Grid.Column="1" Text="{Binding Detail}" FontSize="10" Margin="12 0 0 0" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+                  </Grid>
+                </DataTemplate>
+              </AutoCompleteBox.ItemTemplate>
+            </AutoCompleteBox>
+            <Button Classes="bar" Content="{x:Static loc:CommunityText.AddLink}" Click="OnAddLinkClick" />
+          </StackPanel>
+          <TextBlock Classes="note" Text="{Binding LinksFullNote}" IsVisible="{Binding !CanLinkMore}" />
           <CheckBox Content="{x:Static loc:CommunityText.Preview}" IsChecked="{Binding IsPreview}" IsVisible="{Binding IsEditingArticle}" FontSize="12" />
         </StackPanel>
 

@@ -33,7 +33,7 @@ internal static class OnlineChecks
 
         await OfferAsync(online, prefs, fake);
         await CommentsAsync(community, prefs, fake);
-        await DocumentsAsync(community, fake);
+        await DocumentsAsync(community, world.Get<SharedFits>(), fake);
         await RefusalsAsync(world, online, community, prefs, fake);
         await PresenceAsync(online, world, prefs, fake);
         await LayoutAsync();
@@ -192,7 +192,7 @@ internal static class OnlineChecks
 
     // ── Shared documents ─────────────────────────────────────────────────────
 
-    private static async Task DocumentsAsync(CommunityService community, FakeOnline fake)
+    private static async Task DocumentsAsync(CommunityService community, SharedFits shared, FakeOnline fake)
     {
         var fit = fake.AddDocument(new NewDocument(OnlineDocumentType.Fit, "Harness Fit", "[Rifter, Harness Fit]", ["pvp"], [Ship]), Other, DateTimeOffset.UtcNow.AddDays(-1));
         var article = (await community.ShareAsync(new NewDocument(OnlineDocumentType.Article, "Harness Guide & more", "# Hello", ["guide"], [Ship, Place]))).Value;
@@ -211,11 +211,35 @@ internal static class OnlineChecks
         var edited = (await community.EditDocumentAsync(article!, new DocumentEdit("New title", "Text", [], [Place], article!.Version))).Value;
         Check("edit: a version on", edited is { Title: "New title", Version: 2 });
         Check("edit: from an older version, refused in words", await community.EditDocumentAsync(article, new DocumentEdit("Older", "Text", [], [], article.Version)) is { Ok: false, Code: "changed", Error.Length: > 0 });
+        var linked = (await community.LinkAsync(article.Id, Ship)).Value;
+        Check("link: added, and nothing else changed", linked is { Title: "New title", Body: "Text", Version: 3 } && linked.Subjects.SequenceEqual([Place, Ship]));
+        Check("link: a second time changes nothing", (await community.LinkAsync(article.Id, Ship)).Value is { Version: 3 });
+        Check("link: somebody else's is refused", await community.LinkAsync(fit.Id, Place) is { Ok: false, Code: "not_found" });
+        fake.PageSize = 1;
+        var second = (await community.ShareAsync(new NewDocument(OnlineDocumentType.Article, "Second", "2", [], []))).Value!;
+        Equal("my articles: every page, no fits", 2, (await community.MyArticlesAsync()).Value!.Count);
+        await community.RemoveDocumentAsync(second);
+        await SharedFitsAsync(shared, fake, fit);
+        fake.PageSize = 50;
         Check("remove: gone", (await community.RemoveDocumentAsync(edited!)).Ok && await community.DocumentAsync(article.Id) is { Code: "not_found" });
 
         await community.PostCommentAsync(Place, "one");
         await community.ShareAsync(new NewDocument(OnlineDocumentType.Article, "two", "2", [], []));
         Check("remove all mine: both kinds, and nobody else's", (await community.RemoveAllMineAsync()).Value is { Removed: 2 } && fake.Documents.Single() == fit && fake.Comments.Count == 1);
+    }
+
+    /// <summary>The fits a picker lists: so many of the newest, and a search for what those leave out.</summary>
+    private static async Task SharedFitsAsync(SharedFits shared, FakeOnline fake, OnlineDocument fit)
+    {
+        Check("shared fits: all there are", await shared.NewestAsync() is { More: false, Error: null, Fits: [{ Title: "Harness Fit" } only] } && SharedFits.ShipOf(only) == 587);
+        for (var i = 0; i < 6; i++)
+            fake.AddDocument(new NewDocument(OnlineDocumentType.Fit, $"Newer {i}", "[Rifter, Newer]", [], [new(OnlineSubject.Type, 588)]), Other, DateTimeOffset.UtcNow.AddMinutes(i));
+        Check("shared fits: only so many of the newest, and said", await shared.NewestAsync() is { More: true, Fits.Count: 4 } newest && newest.Fits.All(f => f.Id != fit.Id));
+        Check("shared fits: one not listed is found by its title", (await shared.FindAsync("harness")).Any(f => f.Id == fit.Id));
+        fake.Refuse = (500, "internal");
+        Check("shared fits: why there are none", await shared.NewestAsync() is { Fits.Count: 0, Error.Length: > 0 });
+        fake.Refuse = null;
+        fake.RemoveDocuments(d => d.Title.StartsWith("Newer", StringComparison.Ordinal));
     }
 
     // ── Refusals ─────────────────────────────────────────────────────────────
