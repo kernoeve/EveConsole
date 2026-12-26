@@ -7,8 +7,8 @@ namespace EveConsole.Services.Online;
 /// A client layout as it is shared with everybody: its file, less what names its owner's own places.
 ///
 /// <para>⚠️ A file a person hands to a friend names the Mumble servers and chat rooms its controls
-/// show, by address. Shared with everybody, that would publish where somebody's corporation talks. So
-/// each goes, and whoever takes the layout picks their own. The names given to panels stay, as part of
+/// show, by address, and the web pages in its containers. Shared with everybody, that would publish where
+/// somebody's corporation talks and what it reads. So each goes, and whoever takes the layout picks their own. The names given to panels stay, as part of
 /// the layout: the person sharing is told so.</para>
 /// </summary>
 public static class SharedLayout
@@ -23,6 +23,7 @@ public static class SharedLayout
             options.MumbleServerId = null;
             options.GroupChatRoom  = null;
             foreach (var tool in options.ContainerTools ?? []) tool.Layout = null;
+            options.ContainerTools?.RemoveAll(t => t.ToolId == PanelControls.WebPageTool);
         }
 
         using var stream = new MemoryStream();

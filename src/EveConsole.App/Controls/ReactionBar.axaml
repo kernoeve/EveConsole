@@ -1,0 +1,39 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:loc="using:EveConsole.Localization"
+             x:DataType="vm:ReactionsViewModel"
+             x:Class="EveConsole.Controls.ReactionBar">
+  <UserControl.Styles>
+    <Style Selector="Button.reaction"><Setter Property="Padding" Value="6 1" /><Setter Property="Margin" Value="0 0 4 2" /><Setter Property="MinHeight" Value="0" /><Setter Property="CornerRadius" Value="10" />
+      <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" /><Setter Property="BorderThickness" Value="1" /><Setter Property="BorderBrush" Value="{DynamicResource SurfaceRaisedBrush}" /></Style>
+    <Style Selector="Button.reaction.mine"><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}" /><Setter Property="Background" Value="{DynamicResource AccentSurfaceBrush}" /></Style>
+  </UserControl.Styles>
+  <Grid ColumnDefinitions="Auto,*" IsVisible="{Binding CanReact}">
+    <Button x:Name="AddButton" Click="OnAdd" ToolTip.Tip="{x:Static loc:JabberText.AddReactionTip}" AutomationProperties.Name="{x:Static loc:JabberText.AddReactionTip}"
+            Padding="3 2" Margin="0 0 6 2" MinHeight="0" Background="Transparent" BorderThickness="0" VerticalAlignment="Top">
+      <Viewbox Width="15" Height="15">
+        <Canvas Width="24" Height="24">
+          <Ellipse Canvas.Left="2" Canvas.Top="3" Width="17" Height="17" StrokeThickness="1.8" Stroke="{DynamicResource TextMutedBrush}" />
+          <Ellipse Canvas.Left="6.6" Canvas.Top="8.5" Width="2.2" Height="2.2" Fill="{DynamicResource TextMutedBrush}" />
+          <Ellipse Canvas.Left="12" Canvas.Top="8.5" Width="2.2" Height="2.2" Fill="{DynamicResource TextMutedBrush}" />
+          <Path Data="M6.4 14 Q10.5 17.6 14.6 14 M20 1 V7 M17 4 H23" StrokeThickness="1.8" StrokeLineCap="Round" Stroke="{DynamicResource TextMutedBrush}" />
+        </Canvas>
+      </Viewbox>
+    </Button>
+    <!-- Each emoji once, with how many chose it. A click adds this person's, or takes it back. -->
+    <ItemsControl Grid.Column="1" ItemsSource="{Binding Chips}">
+      <ItemsControl.ItemsPanel><ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+      <ItemsControl.ItemTemplate>
+        <DataTemplate x:DataType="vm:ReactionChipVm">
+          <Button Classes="reaction" Classes.mine="{Binding Mine}" Click="OnChip" ToolTip.Tip="{Binding Tip}">
+            <StackPanel Orientation="Horizontal" Spacing="4">
+              <TextBlock Text="{Binding Emoji}" FontFamily="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji" FontSize="13" VerticalAlignment="Center" />
+              <TextBlock Text="{Binding CountText}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextMutedBrush}" />
+            </StackPanel>
+          </Button>
+        </DataTemplate>
+      </ItemsControl.ItemTemplate>
+    </ItemsControl>
+  </Grid>
+</UserControl>

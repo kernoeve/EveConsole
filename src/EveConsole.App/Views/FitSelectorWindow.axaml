@@ -29,15 +29,15 @@
     </Style>
 
     <!-- Selected item highlight -->
-    <Style Selector="TreeViewItem:selected > /template/ Border#PART_Header">
+    <Style Selector="TreeViewItem:selected /template/ Border#PART_LayoutRoot">
       <Setter Property="Background" Value="{DynamicResource SurfaceHeaderBrush}" />
       <Setter Property="CornerRadius" Value="3" />
     </Style>
-    <Style Selector="TreeViewItem:pointerover > /template/ Border#PART_Header">
+    <Style Selector="TreeViewItem:pointerover /template/ Border#PART_LayoutRoot">
       <Setter Property="Background" Value="{DynamicResource SurfacePanelAltBrush}" />
       <Setter Property="CornerRadius" Value="3" />
     </Style>
-    <Style Selector="TreeViewItem:selected:pointerover > /template/ Border#PART_Header">
+    <Style Selector="TreeViewItem:selected:pointerover /template/ Border#PART_LayoutRoot">
       <Setter Property="Background" Value="{DynamicResource SurfaceRaisedBrush}" />
       <Setter Property="CornerRadius" Value="3" />
     </Style>
@@ -81,7 +81,9 @@
               <Ellipse Width="8" Height="8" Fill="#c8a84b" VerticalAlignment="Center" />
               <TextBlock Text="{x:Static loc:FittingText.LegendCharacter}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" Margin="0 0 8 0" />
               <Ellipse Width="8" Height="8" Fill="#6fbf73" VerticalAlignment="Center" IsVisible="{Binding AllowsDelete}" />
-              <TextBlock Text="EVE Console" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" IsVisible="{Binding AllowsDelete}" />
+              <TextBlock Text="EVE Console" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" IsVisible="{Binding AllowsDelete}" Margin="0 0 8 0" />
+              <Ellipse Width="8" Height="8" Fill="#6fa8dc" VerticalAlignment="Center" IsVisible="{Binding ListsShared}" />
+              <TextBlock Text="{x:Static loc:FittingText.LegendShared}" FontSize="10" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Center" IsVisible="{Binding ListsShared}" />
             </StackPanel>
             <ComboBox Grid.Column="2" ItemsSource="{Binding Owners}" SelectedItem="{Binding SelectedOwner}"
                       MinWidth="180" FontSize="11" ToolTip.Tip="{x:Static loc:FittingText.TipOwnerFilter}" />

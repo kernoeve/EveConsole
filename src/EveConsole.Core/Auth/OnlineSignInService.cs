@@ -23,21 +23,23 @@ public sealed record OnlineSignInOutcome(bool Ok, string Message);
 public class OnlineSignInService(IHttpClientFactory httpFactory)
 {
     // Public by design, like the ESI one. The application's secret is not used by PKCE, and ships nowhere.
-    private const string ClientId      = "cb852ea95cbd4773b52215c3f85c3785";
-    private const string CallbackUrl   = "http://localhost:5052/callback";
+    public  const string EveConsoleClientId = "cb852ea95cbd4773b52215c3f85c3785";
+    /// <summary>What the EVE application of every server has to name.</summary>
+    public  const string CallbackUrl   = "http://localhost:5052/callback";
     private const string ListenPrefix  = "http://localhost:5052/callback/";
     private const string AuthEndpoint  = "https://login.eveonline.com/v2/oauth/authorize";
     private const string TokenEndpoint = "https://login.eveonline.com/v2/oauth/token";
 
     /// <summary>
     /// Runs the browser sign-in and hands the access token to <paramref name="useToken"/>.
+    /// <paramref name="clientId"/> is the EVE application of the server it is for.
     ///
     /// <para>⚠️ The browser waits for that answer before it gets its page, so the page says what
     /// really happened and names the character, rather than promising a sign-in the service may
     /// then refuse.</para>
     /// </summary>
     public async Task<OnlineSignInOutcome> SignInAsync(
-        Func<string, CancellationToken, Task<OnlineSignInOutcome>> useToken, CancellationToken ct)
+        string clientId, Func<string, CancellationToken, Task<OnlineSignInOutcome>> useToken, CancellationToken ct)
     {
         var verifier  = Base64Url(RandomNumberGenerator.GetBytes(32));
         var challenge = Base64Url(SHA256.HashData(Encoding.ASCII.GetBytes(verifier)));
@@ -54,31 +56,31 @@ public class OnlineSignInService(IHttpClientFactory httpFactory)
         // listener is disposed, and nothing awaits it any more.
         _ = contextTask.ContinueWith(t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
 
-        Process.Start(new ProcessStartInfo(AuthUrl(challenge, state)) { UseShellExecute = true });
+        Process.Start(new ProcessStartInfo(AuthUrl(clientId, challenge, state)) { UseShellExecute = true });
 
         var cancelled = Task.Delay(Timeout.Infinite, ct);
         if (await Task.WhenAny(contextTask, cancelled) == cancelled)
             throw new OperationCanceledException(ct);
 
         var context = await contextTask;
-        var outcome = await FinishAsync(context.Request.QueryString, state, verifier, useToken, ct);
+        var outcome = await FinishAsync(clientId, context.Request.QueryString, state, verifier, useToken, ct);
         await RespondAsync(context, outcome, ct);
         listener.Stop();
         return outcome;
     }
 
-    private static string AuthUrl(string challenge, string state)
+    private static string AuthUrl(string clientId, string challenge, string state)
         // ⚠️ No scope at all, rather than an empty one: tested against EVE on 2026-11-04.
         => $"{AuthEndpoint}" +
            "?response_type=code" +
-           $"&client_id={ClientId}" +
+           $"&client_id={Uri.EscapeDataString(clientId)}" +
            $"&redirect_uri={Uri.EscapeDataString(CallbackUrl)}" +
            $"&state={state}" +
            $"&code_challenge={challenge}" +
            "&code_challenge_method=S256";
 
     private async Task<OnlineSignInOutcome> FinishAsync(
-        System.Collections.Specialized.NameValueCollection query, string state, string verifier,
+        string clientId, System.Collections.Specialized.NameValueCollection query, string state, string verifier,
         Func<string, CancellationToken, Task<OnlineSignInOutcome>> useToken, CancellationToken ct)
     {
         // Declining on EVE's page comes back as an error, and with no code.
@@ -92,7 +94,7 @@ public class OnlineSignInService(IHttpClientFactory httpFactory)
         {
             ["grant_type"]    = "authorization_code",
             ["code"]          = code,
-            ["client_id"]     = ClientId,
+            ["client_id"]     = clientId,
             ["code_verifier"] = verifier,
         });
 

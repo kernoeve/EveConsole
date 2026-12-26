@@ -27,17 +27,21 @@ public partial class ToolPaneView : UserControl
 
         // The tool on this side. ⚠️ Not a binding: a view made from a data template is kept for the
         // next view model of the same kind, only its DataContext changed, and a tool's view isn't
-        // made to be handed another copy of the tool. Emptying it first makes a new one.
+        // made to be handed another copy of the tool. Emptying it first asks for this tab's own.
+        PaneContent.ContentTemplate = new KeptViews(PaneContent, () => _showing);
         this.GetObservable(DataContextProperty)
-            .Select(dc => dc is ToolPane pane ? pane.WhenAnyValue(p => p.SelectedTab).Select(t => t?.ViewModel) : Observable.Return<object?>(null))
+            .Select(dc => dc is ToolPane pane ? pane.WhenAnyValue(p => p.SelectedTab) : Observable.Return<ToolTab?>(null))
             .Switch()
             .DistinctUntilChanged()
-            .Subscribe(vm =>
+            .Subscribe(tab =>
             {
                 PaneContent.Content = null;
-                PaneContent.Content = vm;
+                _showing = tab;
+                PaneContent.Content = tab?.ViewModel;
             });
     }
+
+    private ToolTab? _showing;
 
     /// <summary>The window that runs tab dragging — the main one, which knows every window.</summary>
     private static MainWindow? Owner => MainWindow.Current;

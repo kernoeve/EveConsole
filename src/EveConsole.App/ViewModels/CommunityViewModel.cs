@@ -1,70 +1,36 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 using System.Reactive;
 using System.Reactive.Linq;
 using EveConsole.Localization;
 using EveConsole.Services;
-using EveConsole.Services.ClientLayouts;
 using EveConsole.Services.Online;
 using ReactiveUI;
 
 namespace EveConsole.ViewModels;
 
-/// <summary>A thing a document is about, as a link to it.</summary>
-public sealed class SubjectVm(OnlineSubject subject, string name)
-{
-    public OnlineSubject Subject { get; } = subject;
-    public string Name { get; } = name;
-    public ReactiveCommand<Unit, Unit> OpenCommand { get; } = ReactiveCommand.Create(() => Open(subject));
-
-    private static void Open(OnlineSubject subject)
-    {
-        var nav = EntityNavigator.Instance;
-        switch (subject.Kind)
-        {
-            case OnlineSubject.Type:    nav.Item((int)subject.Id); break;
-            case OnlineSubject.System:  nav.System((int)subject.Id); break;
-            case OnlineSubject.Region:  nav.Region((int)subject.Id); break;
-            case OnlineSubject.Station: nav.Entity(EntityKind.Station, subject.Id); break;
-        }
-    }
-}
-
 /// <summary>
-/// The Community tool: the articles, fits and layouts everybody has shared, one of them read, and the
-/// user's own written and changed.
-///
-/// <para>⚠️ What it reads was written by strangers. An article is drawn as text, its links ask before
-/// they open, and it loads no pictures; a fit or a layout does nothing until the user takes it.</para>
+/// The Community tool: the articles, fits and layouts everybody has shared on a server, beside the one
+/// that is read or written.
 /// </summary>
 public sealed class CommunityViewModel : ReactiveObject
 {
-    public const int LongestArticle = 50_000;
-
-    private readonly CommunityService _community;
-    private readonly SubjectNames _names;
+    private readonly OnlineServers _servers;
 
     private bool _open;
-    private int _listed;    // Goes up with each load of the list, and of the document read:
-    private int _reading;   // an answer to an earlier one is dropped.
+    private int _listed;    // Goes up with each load of the list: an answer to an earlier one is dropped.
     private string? _next;
 
-    public CommunityViewModel(CommunityService community, SubjectNames names)
+    public CommunityViewModel(OnlineServers servers, SubjectNames names)
     {
-        _community = community;
-        _names     = names;
-        _kind      = Kinds[0];
+        _servers = servers;
+        _kind    = Kinds[0];
+        Pane     = new DocumentPaneViewModel(servers, names);
 
         RefreshCommand  = ReactiveCommand.CreateFromTask(LoadAsync);
         LoadMoreCommand = ReactiveCommand.CreateFromTask(LoadMoreAsync);
         SetUpCommand    = ReactiveCommand.Create(EntityNavigator.Instance.OnlineSettings);
-        WriteCommand    = ReactiveCommand.CreateFromTask(() => ShareAsync(new NewDocument(OnlineDocumentType.Article, "", "", [], [])));
-        TakeCommand     = ReactiveCommand.Create(Take);
-        EditCommand     = ReactiveCommand.CreateFromTask(EditAsync);
-        DeleteCommand   = ReactiveCommand.CreateFromTask(DeleteAsync);
-        ReportCommand   = ReactiveCommand.CreateFromTask(ReportAsync);
-        PublishCommand  = ReactiveCommand.CreateFromTask(PublishAsync, this.WhenAnyValue(x => x.CanPublish));
-        CancelCommand   = ReactiveCommand.CreateFromTask(CancelAsync);
+        WriteCommand    = ReactiveCommand.CreateFromTask(() => Pane.ShareAsync(new NewDocument(OnlineDocumentType.Article, "", "", [], []), Server?.Value));
+        AddLinkCommand  = ReactiveCommand.CreateFromTask(() => Pane.ShareAsync(new NewDocument(OnlineDocumentType.Link, "", "", [], []), Server?.Value));
 
         // ⚠️ Throttled: a search asks the service, which counts what each character asks.
         this.WhenAnyValue(x => x.Search).Skip(1)
@@ -76,16 +42,29 @@ public sealed class CommunityViewModel : ReactiveObject
     public ReactiveCommand<Unit, Unit> LoadMoreCommand { get; }
     public ReactiveCommand<Unit, Unit> SetUpCommand    { get; }
     public ReactiveCommand<Unit, Unit> WriteCommand    { get; }
-    public ReactiveCommand<Unit, Unit> TakeCommand     { get; }
-    public ReactiveCommand<Unit, Unit> EditCommand     { get; }
-    public ReactiveCommand<Unit, Unit> DeleteCommand   { get; }
-    public ReactiveCommand<Unit, Unit> ReportCommand   { get; }
-    public ReactiveCommand<Unit, Unit> PublishCommand  { get; }
-    public ReactiveCommand<Unit, Unit> CancelCommand   { get; }
+    public ReactiveCommand<Unit, Unit> AddLinkCommand  { get; }
 
-    /// <summary>Asks a yes or no, and why something is reported. Set by the view.</summary>
-    public Func<string, Task<bool>>? Confirm { get; set; }
-    public Func<string, Task<ReportRequest?>>? AskReport { get; set; }
+    /// <summary>The one that is read or written.</summary>
+    public DocumentPaneViewModel Pane { get; }
+
+    // ── Which server ─────────────────────────────────────────────────────────
+
+    public ObservableCollection<Choice<ServerConnection>> Servers { get; } = [];
+    public bool HasServers => Servers.Count > 1;
+
+    private Choice<ServerConnection>? _server;
+    public Choice<ServerConnection>? Server
+    {
+        get => _server;
+        set
+        {
+            // A detaching ComboBox sets null; that is not a choice.
+            if (value is null || value == _server) { this.RaisePropertyChanged(); return; }
+            this.RaiseAndSetIfChanged(ref _server, value);
+            Documents.Clear();
+            if (_open) _ = LoadAsync();
+        }
+    }
 
     // ── The list ─────────────────────────────────────────────────────────────
 
@@ -93,6 +72,7 @@ public sealed class CommunityViewModel : ReactiveObject
     [
         new("",                         CommunityText.FilterAll),
         new(OnlineDocumentType.Article, CommunityText.FilterArticles),
+        new(OnlineDocumentType.Link,    CommunityText.FilterLinks),
         new(OnlineDocumentType.Fit,     CommunityText.FilterFits),
         new(OnlineDocumentType.Layout,  CommunityText.FilterLayouts),
     ];
@@ -135,7 +115,7 @@ public sealed class CommunityViewModel : ReactiveObject
         {
             if (ReferenceEquals(value, _selected)) return;
             this.RaiseAndSetIfChanged(ref _selected, value);
-            if (value is not null && value.Document.Id != Document?.Id) _ = ReadAsync(value.Document.Id);
+            if (value is not null && value.Document.Id != Pane.Document?.Id) _ = Pane.ReadAsync(value.On, value.Document.Id);
         }
     }
 
@@ -153,8 +133,8 @@ public sealed class CommunityViewModel : ReactiveObject
     {
         if (_open) return;
         _open = true;
-        _community.Changed        += OnChanged;
-        _community.AccountChanged += OnAccountChanged;
+        _servers.ContentChanged += OnChanged;
+        _servers.Changed        += OnServersChanged;
         _ = LoadAsync();
     }
 
@@ -162,12 +142,32 @@ public sealed class CommunityViewModel : ReactiveObject
     {
         if (!_open) return;
         _open = false;
-        _community.Changed        -= OnChanged;
-        _community.AccountChanged -= OnAccountChanged;
+        _servers.ContentChanged -= OnChanged;
+        _servers.Changed        -= OnServersChanged;
     }
 
-    private void OnAccountChanged() => OnUi.Post(() => _ = LoadAsync());
-    private void OnChanged(IReadOnlyList<OnlineSubject> subjects) => OnUi.Post(() => _ = LoadAsync());
+    private void OnServersChanged() => OnUi.Post(() => _ = LoadAsync());
+    private void OnChanged(ServerConnection on, IReadOnlyList<OnlineSubject> subjects) => OnUi.Post(() => { if (on == Server?.Value) _ = LoadAsync(); });
+
+    /// <summary>Opens one, from a link elsewhere.</summary>
+    public async Task OpenAsync(string reference)
+    {
+        if (await _servers.FindAsync(reference) is not var (on, id)) { Status = CommunityText.ErrNotThere; return; }
+        await ListServersAsync();
+        if (Servers.FirstOrDefault(s => s.Value == on) is { } server) Server = server;
+        Selected = Documents.FirstOrDefault(d => d.Document.Id == id);
+        if (Selected is null) await Pane.ReadAsync(on, id);
+    }
+
+    /// <summary>Those signed in to, the one chosen kept while it is among them.</summary>
+    private async Task ListServersAsync()
+    {
+        var there = await _servers.SignedInAsync();
+        if (!ServerChoices.Fill(Servers, there)) return;
+        _server = Servers.FirstOrDefault(s => s.Value.Server.Address == _server?.Value.Server.Address) ?? Servers.FirstOrDefault();
+        this.RaisePropertyChanged(nameof(Server));
+        this.RaisePropertyChanged(nameof(HasServers));
+    }
 
     private DocumentQuery Query(string? cursor = null) =>
         new(Type: Kind.Value.Length == 0 ? null : Kind.Value, Mine: MineOnly, Text: Search.Trim(), Cursor: cursor);
@@ -175,27 +175,28 @@ public sealed class CommunityViewModel : ReactiveObject
     private async Task LoadAsync()
     {
         var mine = ++_listed;
-        IsSignedOut = await _community.AccountAsync() is null;
+        await ListServersAsync();
         if (mine != _listed) return;
-        if (IsSignedOut)
+        IsSignedOut = Server is null;
+        if (Server?.Value is not { } on)
         {
             Documents.Clear();
             SetNext(null);
-            if (!IsEditing) Show(null);
+            Pane.Clear();
             Status = "";
             return;
         }
 
         if (Documents.Count == 0) Status = CommonText.Loading;
-        var answer = await _community.DocumentsAsync(Query());
+        var answer = await on.Community.DocumentsAsync(Query());
         if (mine != _listed) return;
-        if (answer.Code == OnlineServices.NotSignedIn) IsSignedOut = true;
+        if (answer.Code == OnlineServices.NotSignedIn) return;   // Signed out just now, which loads this again.
 
         Documents.Clear();
-        foreach (var d in answer.Value?.Documents ?? []) Documents.Add(new DocumentRowVm(d));
+        foreach (var d in answer.Value?.Documents ?? []) Documents.Add(new DocumentRowVm(on, d));
         SetNext(answer.Value?.NextCursor);
         Status = answer.Error ?? (Documents.Count == 0 ? CommunityText.NoDocuments : "");
-        Selected = Documents.FirstOrDefault(d => d.Document.Id == Document?.Id);
+        Selected = Documents.FirstOrDefault(d => d.Document.Id == Pane.Document?.Id);
     }
 
     private void SetNext(string? cursor)
@@ -206,233 +207,12 @@ public sealed class CommunityViewModel : ReactiveObject
 
     private async Task LoadMoreAsync()
     {
-        if (_next is not { } cursor) return;
+        if (_next is not { } cursor || Server?.Value is not { } on) return;
         var mine = _listed;
-        var answer = await _community.DocumentsAsync(Query(cursor));
+        var answer = await on.Community.DocumentsAsync(Query(cursor));
         if (mine != _listed) return;
         if (answer.Value is not { } page) { Status = answer.Error ?? ""; return; }
-        foreach (var d in page.Documents) Documents.Add(new DocumentRowVm(d));
+        foreach (var d in page.Documents) Documents.Add(new DocumentRowVm(on, d));
         SetNext(page.NextCursor);
     }
-
-    // ── The one being read ───────────────────────────────────────────────────
-
-    public ObservableCollection<SubjectVm> Subjects { get; } = [];
-
-    private OnlineDocument? _document;
-    public OnlineDocument? Document { get => _document; private set => this.RaiseAndSetIfChanged(ref _document, value); }
-
-    public bool   IsReading  => Document is not null && !IsEditing;
-    public bool   IsNothing  => Document is null && !IsEditing && !IsSignedOut;
-    public bool   IsMine     => Document?.Mine == true;
-    public bool   IsNotMine  => Document?.Mine == false;
-    public string Title      => Document?.Title ?? "";
-    public string Byline     => Document is not { } d ? "" : string.Format(CultureInfo.CurrentCulture, CommunityText.KindAndByline,
-        DocumentRowVm.KindOf(d.Type), string.Format(CultureInfo.CurrentCulture, CommunityText.Byline, d.Author.Name, CommunityDates.Shown(d.UpdatedAt)));
-    public string TagsLine   => string.Join(CommonText.ListSeparator, Document?.Tags ?? []);
-    public bool   HasTags    => TagsLine.Length > 0;
-    public string Article    => Document?.Type == OnlineDocumentType.Article ? Document.Body : "";
-    public string FitText    => Document?.Type == OnlineDocumentType.Fit ? Document.Body : "";
-    public bool   HasFitText => FitText.Length > 0;
-    public bool   IsLayout   => Document?.Type == OnlineDocumentType.Layout;
-
-    /// <summary>What a fit or a layout is taken with; a layout only where there are client layouts.</summary>
-    public string TakeLabel => IsLayout ? CommunityText.AddLayout : CommunityText.OpenInFitting;
-    public bool   CanTake   => HasFitText || (IsLayout && ClientLayoutService.IsSupported);
-
-    /// <summary>Opens one, from a link elsewhere.</summary>
-    public void Open(string id)
-    {
-        if (IsEditing) { Status = CommunityText.FinishEditing; return; }
-        Selected = Documents.FirstOrDefault(d => d.Document.Id == id);
-        if (Selected is null) _ = ReadAsync(id);
-    }
-
-    private async Task ReadAsync(string id)
-    {
-        var mine = ++_reading;
-        var answer = await _community.DocumentAsync(id);
-        if (mine != _reading || IsEditing) return;
-        if (answer.Value is null) Status = answer.Error ?? "";
-        await ShowAsync(answer.Value);
-    }
-
-    private async Task ShowAsync(OnlineDocument? document)
-    {
-        Show(document);
-        if (document is null) return;
-        var mine = _reading;
-        var links = await LinksAsync(document.Subjects);
-        if (mine != _reading || document != Document) return;
-        foreach (var link in links) Subjects.Add(link);
-    }
-
-    private void Show(OnlineDocument? document)
-    {
-        Subjects.Clear();
-        Document = document;
-        RaiseReader();
-    }
-
-    private void RaiseReader()
-    {
-        foreach (var name in (string[])[nameof(IsReading), nameof(IsNothing), nameof(IsMine), nameof(IsNotMine), nameof(Title), nameof(Byline), nameof(TagsLine),
-                     nameof(HasTags), nameof(Article), nameof(FitText), nameof(HasFitText), nameof(IsLayout), nameof(TakeLabel), nameof(CanTake)])
-            this.RaisePropertyChanged(name);
-    }
-
-    private async Task<List<SubjectVm>> LinksAsync(IReadOnlyList<OnlineSubject> subjects)
-    {
-        var names = await _names.OfAsync(subjects);
-        return [.. subjects.Where(names.ContainsKey).Select(s => new SubjectVm(s, names[s]))];
-    }
-
-    private void Take()
-    {
-        if (Document is not { } d) return;
-        if (d.Type == OnlineDocumentType.Fit) EntityNavigator.Instance.Fit(d.Body);
-        else if (d.Type == OnlineDocumentType.Layout) EntityNavigator.Instance.Layout(d.Body);
-    }
-
-    private async Task DeleteAsync()
-    {
-        if (Document is not { Mine: true } d || Confirm is null) return;
-        if (!await Confirm(string.Format(CultureInfo.CurrentCulture, CommunityText.ConfirmDeleteDocument, d.Title))) return;
-        var answer = await _community.RemoveDocumentAsync(d);
-        if (!answer.Ok) { Status = answer.Error ?? ""; return; }
-        if (Document?.Id == d.Id) Show(null);
-    }
-
-    private async Task ReportAsync()
-    {
-        if (Document is not { Mine: false } d || AskReport is null || await AskReport(d.Author.Name) is not { } report) return;
-        var answer = await _community.ReportAsync(d.Id, report.Reason, report.Note);
-        Status = answer.Ok ? CommunityText.ReportSent : answer.Error ?? "";
-    }
-
-    // ── Writing ──────────────────────────────────────────────────────────────
-
-    private string _editType = OnlineDocumentType.Article;
-    private OnlineDocument? _editing;   // The one being changed, or null for a new one.
-    private (string Title, string Tags, string Body) _before;
-    private IReadOnlyList<OnlineSubject> _editSubjects = [];
-
-    public ObservableCollection<SubjectVm> EditSubjects { get; } = [];
-
-    private bool _isEditing;
-    public bool IsEditing
-    {
-        get => _isEditing;
-        private set
-        {
-            this.RaiseAndSetIfChanged(ref _isEditing, value);
-            this.RaisePropertyChanged(nameof(CanPublish));
-            RaiseReader();
-        }
-    }
-
-    public bool   IsEditingArticle => _editType == OnlineDocumentType.Article;
-    public bool   IsSharingFit     => _editType == OnlineDocumentType.Fit;
-    public string EditHeading      => _editing is not null ? CommunityText.HeadingChange : _editType switch
-    {
-        OnlineDocumentType.Fit    => CommunityText.HeadingShareFit,
-        OnlineDocumentType.Layout => CommunityText.HeadingShareLayout,
-        _                         => CommunityText.HeadingWrite,
-    };
-    public string EditNote => _editType == OnlineDocumentType.Layout
-        ? CommunityText.EverybodyNote + " " + CommunityText.LayoutNote
-        : CommunityText.EverybodyNote;
-    public string PublishLabel => _editing is null ? CommunityText.Publish : CommunityText.SaveChanges;
-
-    private string _editTitle = "";
-    public string EditTitle { get => _editTitle; set { this.RaiseAndSetIfChanged(ref _editTitle, value ?? ""); this.RaisePropertyChanged(nameof(CanPublish)); } }
-
-    private string _editTags = "";
-    public string EditTags { get => _editTags; set => this.RaiseAndSetIfChanged(ref _editTags, value ?? ""); }
-
-    private string _editBody = "";
-    public string EditBody { get => _editBody; set { this.RaiseAndSetIfChanged(ref _editBody, value ?? ""); this.RaisePropertyChanged(nameof(CanPublish)); } }
-
-    private bool _isPreview;
-    /// <summary>The article as it will be read, in place of the box it is written in.</summary>
-    public bool IsPreview { get => _isPreview; set { this.RaiseAndSetIfChanged(ref _isPreview, value); this.RaisePropertyChanged(nameof(IsWritingBody)); } }
-    public bool IsWritingBody => !IsPreview;
-
-    private string _editStatus = "";
-    public string EditStatus { get => _editStatus; private set => this.RaiseAndSetIfChanged(ref _editStatus, value); }
-
-    private bool _publishing;
-    public bool CanPublish => IsEditing && !_publishing && EditTitle.Trim().Length > 0 && EditBody.Trim().Length > 0;
-
-    private bool IsChanged => _before != (EditTitle, EditTags, EditBody);
-
-    /// <summary>Something to share, for the user to look over and publish: nothing is sent until they do.</summary>
-    public async Task ShareAsync(NewDocument draft)
-    {
-        if (!await MayLeaveAsync()) return;
-        await StartEditAsync(null, draft.Type, draft.Title, draft.Tags, draft.Body, draft.Subjects);
-    }
-
-    private async Task EditAsync()
-    {
-        if (Document is not { Mine: true } d) return;
-        await StartEditAsync(d, d.Type, d.Title, d.Tags, d.Body, d.Subjects);
-    }
-
-    private async Task StartEditAsync(OnlineDocument? was, string type, string title, IReadOnlyList<string> tags, string body, IReadOnlyList<OnlineSubject> subjects)
-    {
-        _editing   = was;
-        _editType  = type;
-        EditTitle  = title;
-        EditTags   = string.Join(CommonText.ListSeparator, tags);
-        EditBody   = body;
-        EditStatus = "";
-        IsPreview  = false;
-        _before    = (EditTitle, EditTags, EditBody);
-        foreach (var name in (string[])[nameof(IsEditingArticle), nameof(IsSharingFit), nameof(EditHeading), nameof(EditNote), nameof(PublishLabel)])
-            this.RaisePropertyChanged(name);
-        // ⚠️ Every subject, named or not: one this database cannot name still goes back with a change.
-        _editSubjects = subjects;
-        EditSubjects.Clear();
-        IsEditing = true;
-
-        var names = await _names.OfAsync(subjects);
-        if (!IsEditing || !ReferenceEquals(_editSubjects, subjects)) return;
-        EditSubjects.Clear();
-        foreach (var s in subjects) EditSubjects.Add(new SubjectVm(s, names.GetValueOrDefault(s, s.ToString())));
-    }
-
-    private async Task PublishAsync()
-    {
-        SetPublishing(true);
-        try
-        {
-            var tags     = EditTags.Split([',', '、', '，', ';', '；'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-            var subjects = _editSubjects;
-            var answer = _editing is { } was
-                ? await _community.EditDocumentAsync(was, new DocumentEdit(EditTitle.Trim(), EditBody, tags, subjects, was.Version))
-                : await _community.ShareAsync(new NewDocument(_editType, EditTitle.Trim(), EditBody, tags, subjects));
-
-            if (answer.Value is not { } saved) { EditStatus = answer.Error ?? ""; return; }
-            IsEditing = false;
-            _reading++;
-            await ShowAsync(saved);
-        }
-        finally { SetPublishing(false); }
-    }
-
-    private void SetPublishing(bool publishing)
-    {
-        _publishing = publishing;
-        this.RaisePropertyChanged(nameof(CanPublish));
-    }
-
-    private async Task CancelAsync()
-    {
-        if (await MayLeaveAsync()) IsEditing = false;
-    }
-
-    /// <summary>Whether what is being written can go: nothing was, or the user says so.</summary>
-    private async Task<bool> MayLeaveAsync() =>
-        !IsEditing || !IsChanged || Confirm is null || await Confirm(CommunityText.ConfirmDiscard);
 }

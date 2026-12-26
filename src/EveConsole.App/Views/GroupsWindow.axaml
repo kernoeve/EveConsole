@@ -1,0 +1,60 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="using:EveConsole.Localization"
+        xmlns:vm="using:EveConsole.ViewModels"
+        x:Class="EveConsole.Views.GroupsWindow"
+        x:DataType="vm:GroupsViewModel"
+        Title="{x:Static loc:CommunityText.Groups}"
+        Icon="avares://EveConsole/Assets/ec.ico"
+        Width="720" Height="480" MinWidth="560" MinHeight="340"
+        WindowStartupLocation="CenterOwner"
+        Background="{DynamicResource SurfaceBaseBrush}">
+
+  <Grid RowDefinitions="Auto,*,Auto" Margin="20">
+    <TextBlock Text="{Binding Heading}" FontSize="15" FontWeight="SemiBold" TextWrapping="Wrap" Foreground="{DynamicResource AccentBrush}" />
+
+    <Grid Grid.Row="1" ColumnDefinitions="220,20,*" Margin="0 12">
+      <Grid RowDefinitions="*,Auto">
+        <ListBox x:Name="GroupList" ItemsSource="{Binding Groups}" SelectedItem="{Binding Selected}" Background="{DynamicResource SurfacePanelBrush}">
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="vm:GroupVm">
+              <TextBlock Text="{Binding Name}" FontSize="12" TextTrimming="CharacterEllipsis" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
+        <Grid Grid.Row="1" ColumnDefinitions="*,Auto" Margin="0 8 0 0">
+          <TextBox x:Name="NewGroupBox" Text="{Binding NewName}" MaxLength="60" FontSize="12" PlaceholderText="{x:Static loc:CommunityText.NewGroupHint}" />
+          <Button x:Name="NewGroupButton" Grid.Column="1" Content="{x:Static loc:CommonText.Add}" Command="{Binding NewGroupCommand}" FontSize="12" Padding="12 5" Margin="8 0 0 0" />
+        </Grid>
+      </Grid>
+
+      <Grid Grid.Column="2" RowDefinitions="Auto,*,Auto">
+        <TextBlock Text="{Binding About}" FontSize="12" TextWrapping="Wrap" Foreground="{DynamicResource TextMutedBrush}" />
+        <ScrollViewer Grid.Row="1" Margin="0 8">
+          <ItemsControl ItemsSource="{Binding Members}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:GroupMemberVm">
+                <Grid ColumnDefinitions="*,100,Auto" Margin="0 3">
+                  <TextBlock Text="{Binding Name}" FontSize="12" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextPrimaryBrush}" />
+                  <TextBlock Grid.Column="1" Text="{Binding Kind}" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource TextFaintBrush}" />
+                  <Button Grid.Column="2" Content="{x:Static loc:CommunityText.Remove}" Command="{Binding RemoveCommand}" FontSize="11" Padding="8 3" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+        <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+          <ComboBox ItemsSource="{x:Static vm:GroupsViewModel.Kinds}" SelectedItem="{Binding Kind}" FontSize="12" MinWidth="120" />
+          <TextBox x:Name="MemberBox" Grid.Column="1" Text="{Binding MemberName}" FontSize="12" Margin="8 0" PlaceholderText="{x:Static loc:CommunityText.MemberHint}" />
+          <Button x:Name="AddMemberButton" Grid.Column="2" Content="{x:Static loc:CommonText.Add}" Command="{Binding AddMemberCommand}" FontSize="12" Padding="12 5" IsDefault="True" />
+        </Grid>
+      </Grid>
+    </Grid>
+
+    <Grid Grid.Row="2" ColumnDefinitions="Auto,*,Auto">
+      <Button Content="{x:Static loc:CommunityText.DeleteGroup}" Command="{Binding DeleteGroupCommand}" FontSize="12" Padding="12 5" />
+      <TextBlock Grid.Column="1" Text="{Binding Status}" FontSize="12" TextWrapping="Wrap" VerticalAlignment="Center" Margin="12 0" Foreground="{DynamicResource BadBrush}" />
+      <Button Grid.Column="2" Content="{x:Static loc:CommunityText.Done}" Click="OnDone" Padding="20 5" IsCancel="True" />
+    </Grid>
+  </Grid>
+</Window>

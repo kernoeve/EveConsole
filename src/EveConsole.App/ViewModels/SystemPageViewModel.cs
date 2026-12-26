@@ -390,14 +390,14 @@ public class SystemPageViewModel : ReactiveObject
     /// <summary>What everybody has said about the system, and shared.</summary>
     public CommunityPanelViewModel Community { get; }
 
-    public SystemPageViewModel(SystemViewService svc, KillmailBrowserService kills, CommunityService community)
+    public SystemPageViewModel(SystemViewService svc, KillmailBrowserService kills, OnlineServers servers)
     {
         // ⚠️ Registered here rather than where the axes are built: several of these replace their
         // axis arrays wholesale on every reload, so anything holding the arrays would restyle the
         // set that was on screen two loads ago. Only a weak reference is kept.
         ChartPaint.TrackAxesOf(this);
 
-        Community = new CommunityPanelViewModel(community);
+        Community = new CommunityPanelViewModel(servers);
         _svc   = svc;
         _kills = kills;
 
@@ -715,7 +715,13 @@ public class SystemPageViewModel : ReactiveObject
         {
             ApplyHeader(header);
             ApplyIncursion(incursion, header.SystemId);
-            Community.Show(new OnlineSubject(OnlineSubject.System, header.SystemId), Name);
+            // A constellation and a region have no page of their own: what is said of them is here, on every system in them.
+            Community.Show([.. new (OnlineSubject Subject, string Name)[]
+            {
+                (new(OnlineSubject.System, header.SystemId), Name),
+                (new(OnlineSubject.Constellation, header.ConstellationId), Constellation),
+                (new(OnlineSubject.Region, header.RegionId), Region),
+            }.Where(s => s.Subject.Id > 0)]);
 
             Fill(SovStructures, sovStructs.Select(s => new SovStructureVm(s)));
             Fill(Events,     events.Select(e => new SystemEventVm(e)));

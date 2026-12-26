@@ -34,6 +34,10 @@ public class ToolTab : ReactiveObject
         set { this.RaiseAndSetIfChanged(ref _pinnedIn, value); this.RaisePropertyChanged(nameof(CanClose)); }
     }
 
+    /// <summary>The tab was closed for good, not moved: what was kept for it can go.</summary>
+    public event Action? Closed;
+    public void SayClosed() => Closed?.Invoke();
+
     public ToolTab(string id, string title, object viewModel, bool canClose = true)
     {
         Id = id; Title = title; ViewModel = viewModel; _canClose = canClose;

@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Platform.Storage;
@@ -284,4 +285,13 @@ public partial class ClientLayoutsView : UserControl
         if (files.Count == 0) return;
         await vm.ImportLayoutAsync(files[0].OpenReadAsync);
     }
+
+    /// <summary>Enter takes what was typed, as leaving the box does.</summary>
+    private void OnPageKey(object? sender, KeyEventArgs e)
+    {
+        if (e.Key != Key.Enter || sender is not TextBox box) return;
+        BindingOperations.GetBindingExpressionBase(box, TextBox.TextProperty)?.UpdateSource();
+        e.Handled = true;
+    }
+
 }

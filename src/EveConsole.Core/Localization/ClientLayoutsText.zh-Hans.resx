@@ -552,4 +552,13 @@
   <data name="TipIntelRange" xml:space="preserve">
     <value>从本显示器客户端中的角色出发，经星门和开放的 Thera 或 Turnur 虫洞寻找情报的跳数。不计跳桥。</value>
   </data>
+  <data name="LabelPageAddress" xml:space="preserve">
+    <value>网页地址</value>
+  </data>
+  <data name="LabelPageName" xml:space="preserve">
+    <value>标签页名称</value>
+  </data>
+  <data name="PageNameHint" xml:space="preserve">
+    <value>留空则使用网站名</value>
+  </data>
 </root>

@@ -129,6 +129,8 @@ public partial class ItemValuationView : UserControl
         }
     }
 
+    private bool _met;
+
     /// <summary>The window, while the view is in it: it hears the paste (see OnKeyDownAnywhere).</summary>
     private TopLevel? _top;
 
@@ -149,10 +151,9 @@ public partial class ItemValuationView : UserControl
     }
 
     /// <summary>
-    /// Follows the view model. The main window builds a fresh view each time the tab is shown
-    /// while the view model keeps its result, so the compare columns are rebuilt on arrival
-    /// rather than left to the next change of stations, which is how they went missing after a
-    /// switch of tabs. A view on its way out lets go of the events, so it is not kept alive by them.
+    /// Follows the view model while on screen. The compare columns are rebuilt on arrival rather
+    /// than left to the next change of stations, which may have come while the view was away. A
+    /// view on its way out lets go of the events, so it is not kept alive by them.
     /// </summary>
     private void Attach(ItemValuationViewModel? vm)
     {
@@ -173,7 +174,9 @@ public partial class ItemValuationView : UserControl
         _vm.PropertyChanged       += OnVmPropertyChanged;
         RebuildCompareColumns();
         RefreshValuesBand();
-        SetListHidden(_vm.HasResult);   // a view built afresh meets the list as its result left it
+        // A view new to the tool meets the list as its result left it; one come back to is as it was.
+        if (!_met) SetListHidden(_vm.HasResult);
+        _met = true;
         _ = _vm.LoadAsync();
     }
 

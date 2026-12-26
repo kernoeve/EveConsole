@@ -173,7 +173,7 @@
     <comment>Fitting tool, new-fit bar: opens the picker of saved fits — EVE Console's own and the game's.</comment>
   </data>
   <data name="TipOpenFit" xml:space="preserve">
-    <value>Open a fit saved in EVE Console, or one of your characters' fittings in the game</value>
+    <value>Open a fit saved in EVE Console, one of your characters' fittings in the game, or one that others have shared</value>
     <comment>Fitting tool, new-fit bar: tooltip on Open fit.</comment>
   </data>
   <data name="TitleOpenFit" xml:space="preserve">
@@ -1557,7 +1557,7 @@
     <comment>Fit picker: beside a coloured dot — what that dot beside a fitting means: a character's own. Short.</comment>
   </data>
   <data name="TipOwnerFilter" xml:space="preserve">
-    <value>Show one character's fittings, or EVE Console's</value>
+    <value>Show one character's fittings, EVE Console's, or the shared ones</value>
     <comment>Fit picker: tooltip on the pick list of owners.</comment>
   </data>
   <data name="OwnerEveryone" xml:space="preserve">
@@ -1643,5 +1643,17 @@
   <data name="StatusOpenedShip" xml:space="preserve">
     <value>Opened {0} as a new fit — not saved yet; use Save As to keep it.</value>
     <comment>Fitting tool status line after opening an existing ship. {0} is the ship's name.</comment>
+  </data>
+  <data name="LegendShared" xml:space="preserve">
+    <value>Shared</value>
+    <comment>Fit picker: beside a coloured dot, what that dot beside a fitting means: shared by somebody in the Community tool. Short.</comment>
+  </data>
+  <data name="OwnerShared" xml:space="preserve">
+    <value>Shared</value>
+    <comment>Fit picker, the pick list of owners: the fits people have shared. Short.</comment>
+  </data>
+  <data name="SharedNotRead" xml:space="preserve">
+    <value>The shared fits could not be read: {0}</value>
+    <comment>Fit picker, status line. {0} is the error.</comment>
   </data>
 </root>

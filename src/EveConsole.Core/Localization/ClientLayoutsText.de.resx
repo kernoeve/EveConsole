@@ -552,4 +552,13 @@
   <data name="TipIntelRange" xml:space="preserve">
     <value>Wie weit das Element nach Intel sucht, in Sprüngen über Sternentore und offene Thera- oder Turnur-Löcher, vom Charakter im Client dieses Monitors aus. Sprungbrücken zählen nicht.</value>
   </data>
+  <data name="LabelPageAddress" xml:space="preserve">
+    <value>Adresse der Seite</value>
+  </data>
+  <data name="LabelPageName" xml:space="preserve">
+    <value>Name des Tabs</value>
+  </data>
+  <data name="PageNameHint" xml:space="preserve">
+    <value>Leer: Name der Website</value>
+  </data>
 </root>

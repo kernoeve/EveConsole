@@ -5,7 +5,12 @@ using System.Text.Json;
 namespace EveConsole.Services.WebStore;
 
 /// <summary>Cloudflare said no, in its own words.</summary>
-public sealed class CloudflareException(string message) : Exception(message);
+public sealed class CloudflareException(string message, long code = 0, int status = 0) : Exception(message)
+{
+    /// <summary>Cloudflare's own number for what is wrong, or 0.</summary>
+    public long Code { get; } = code;
+    public int Status { get; } = status;
+}
 
 /// <summary>
 /// The little of Cloudflare's API that putting a store site up needs: whether a token works and
@@ -155,6 +160,85 @@ public sealed class CloudflareClient(HttpClient http)
         using var doc = await CallAsync(token, HttpMethod.Delete, $"accounts/{accountId}/workers/domains/{domainId}", null, ct, throwOnFailure: false);
     }
 
+    // ── What a server of the online services needs besides ────────────────────
+
+    /// <summary>What a Worker is bound to: its type and name, and the value a variable has or the name or id of what it is.</summary>
+    public sealed record Binding(string Type, string Name, string Value);
+
+    /// <summary>A Worker's bindings, or null when the account has no Worker of that name. A secret's value is not among them.</summary>
+    public async Task<IReadOnlyList<Binding>?> BindingsAsync(string token, string accountId, string scriptName, CancellationToken ct)
+    {
+        try
+        {
+            using var doc = await CallAsync(token, HttpMethod.Get, $"accounts/{accountId}/workers/scripts/{scriptName}/settings", null, ct);
+            var list = new List<Binding>();
+            if (doc.RootElement.GetProperty("result").TryGetProperty("bindings", out var bindings) && bindings.ValueKind == JsonValueKind.Array)
+                foreach (var b in bindings.EnumerateArray())
+                {
+                    string Of(string field) => b.TryGetProperty(field, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
+                    var type = Of("type");
+                    list.Add(new Binding(type, Of("name"), type switch
+                    {
+                        "plain_text" => Of("text"),
+                        "r2_bucket"  => Of("bucket_name"),
+                        "d1"         => Of("database_id") is { Length: > 0 } id ? id : Of("id"),
+                        _            => "",
+                    }));
+                }
+            return list;
+        }
+        catch (CloudflareException ex) when (ex.Status == 404) { return null; }
+    }
+
+    /// <summary>Runs SQL on a database, several statements at once if need be, and gives the first column of what the last one found.</summary>
+    public async Task<IReadOnlyList<string>> QueryAsync(string token, string accountId, string databaseId, string sql, CancellationToken ct)
+    {
+        using var doc = await CallAsync(token, HttpMethod.Post, $"accounts/{accountId}/d1/database/{databaseId}/query",
+            new StringContent(JsonSerializer.Serialize(new { sql }), Encoding.UTF8, "application/json"), ct);
+        var last = doc.RootElement.GetProperty("result").EnumerateArray().LastOrDefault();
+        var found = new List<string>();
+        if (last.ValueKind == JsonValueKind.Object && last.TryGetProperty("results", out var rows) && rows.ValueKind == JsonValueKind.Array)
+            foreach (var row in rows.EnumerateArray())
+                if (row.EnumerateObject().FirstOrDefault() is { Value.ValueKind: not JsonValueKind.Undefined } first) found.Add(first.Value.ToString());
+        return found;
+    }
+
+    public async Task<bool> BucketExistsAsync(string token, string accountId, string name, CancellationToken ct)
+    {
+        try
+        {
+            using var doc = await CallAsync(token, HttpMethod.Get, $"accounts/{accountId}/r2/buckets/{name}", null, ct);
+            return true;
+        }
+        catch (CloudflareException ex) when (ex.Status == 404) { return false; }
+    }
+
+    /// <summary>Makes an R2 bucket whose objects are deleted once they are that old.</summary>
+    public async Task CreateBucketAsync(string token, string accountId, string name, int daysKept, CancellationToken ct)
+    {
+        using (await CallAsync(token, HttpMethod.Post, $"accounts/{accountId}/r2/buckets",
+                   new StringContent(JsonSerializer.Serialize(new { name }), Encoding.UTF8, "application/json"), ct)) { }
+
+        // ⚠️ These replace every rule there is, which is why it is done only to one just made. The age is in seconds.
+        var rules = new
+        {
+            rules = new object[]
+            {
+                new { id = "expire-all", enabled = true, conditions = new { prefix = "" }, deleteObjectsTransition = new { condition = new { type = "Age", maxAge = daysKept * 86_400L } } },
+                new { id = "abort-uploads", enabled = true, conditions = new { prefix = "" }, abortMultipartUploadsTransition = new { condition = new { type = "Age", maxAge = 7 * 86_400L } } },
+            },
+        };
+        using (await CallAsync(token, HttpMethod.Put, $"accounts/{accountId}/r2/buckets/{name}/lifecycle",
+                   new StringContent(JsonSerializer.Serialize(rules), Encoding.UTF8, "application/json"), ct)) { }
+    }
+
+    /// <summary>When a Worker is run by the clock.</summary>
+    public async Task SetSchedulesAsync(string token, string accountId, string scriptName, IEnumerable<string> crons, CancellationToken ct)
+    {
+        using var doc = await CallAsync(token, HttpMethod.Put, $"accounts/{accountId}/workers/scripts/{scriptName}/schedules",
+            new StringContent(JsonSerializer.Serialize(crons.Select(cron => new { cron })), Encoding.UTF8, "application/json"), ct);
+    }
+
     // ── The envelope every call comes back in ─────────────────────────────────
 
     private async Task<JsonDocument> CallAsync(string token, HttpMethod method, string path, HttpContent? body, CancellationToken ct, bool throwOnFailure = true)
@@ -174,9 +258,10 @@ public sealed class CloudflareClient(HttpClient http)
 
         if (throwOnFailure && !Succeeded(doc))
         {
-            var why = FirstError(doc) ?? $"{(int)response.StatusCode} {response.ReasonPhrase}";
+            var why  = FirstError(doc) ?? $"{(int)response.StatusCode} {response.ReasonPhrase}";
+            var code = FirstCode(doc);
             doc.Dispose();
-            throw new CloudflareException($"Cloudflare refused {method} {path.Split('?')[0]}: {why}");
+            throw new CloudflareException($"Cloudflare refused {method} {path.Split('?')[0]}: {why}", code, (int)response.StatusCode);
         }
         return doc;
     }
@@ -184,6 +269,10 @@ public sealed class CloudflareClient(HttpClient http)
     private static bool Succeeded(JsonDocument doc) =>
         doc.RootElement.ValueKind == JsonValueKind.Object
         && doc.RootElement.TryGetProperty("success", out var s) && s.ValueKind == JsonValueKind.True;
+
+    private static long FirstCode(JsonDocument doc) =>
+        doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("errors", out var errors) && errors.ValueKind == JsonValueKind.Array
+        && errors.EnumerateArray().FirstOrDefault() is { ValueKind: JsonValueKind.Object } first && first.TryGetProperty("code", out var c) && c.ValueKind == JsonValueKind.Number ? c.GetInt64() : 0;
 
     /// <summary>The first error, as "message (code)" — Cloudflare's codes are what its docs index.</summary>
     private static string? FirstError(JsonDocument doc)

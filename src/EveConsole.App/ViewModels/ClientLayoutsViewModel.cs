@@ -72,7 +72,9 @@ public sealed class ContainerToolRowVm : ReactiveObject
     }
 
     public ContainerTool Tool => _tool;
-    public string Label { get; }
+
+    private string _label = "";
+    public string Label { get => _label; set => this.RaiseAndSetIfChanged(ref _label, value); }
 
     private bool _holdsTabs;
     /// <summary>Only a tab can be closed: a container holding one tool always keeps it.</summary>
@@ -880,6 +882,11 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
         {
             this.RaiseAndSetIfChanged(ref _selectedContainerTool, value);
             this.RaisePropertyChanged(nameof(SelectedToolIsOverview));
+            this.RaisePropertyChanged(nameof(SelectedToolIsPage));
+            this.RaisePropertyChanged(nameof(PageName));
+            PageAddressIsWrong = false;
+            _pageAddress = value?.Tool.Address ?? "";
+            this.RaisePropertyChanged(nameof(PageAddress));
             this.RaisePropertyChanged(nameof(SelectedToolHasNoSettings));
             this.RaisePropertyChanged(nameof(SelectedToolTitle));
             OverviewLayouts.Clear();
@@ -891,7 +898,52 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
     }
 
     public bool SelectedToolIsOverview => _selectedContainerTool?.Tool.ToolId == "overview";
-    public bool SelectedToolHasNoSettings => _selectedContainerTool is not null && !SelectedToolIsOverview;
+    public bool SelectedToolHasNoSettings => _selectedContainerTool is not null && !SelectedToolIsOverview && !SelectedToolIsPage;
+    public bool SelectedToolIsPage => _selectedContainerTool?.Tool.ToolId == PanelControls.WebPageTool;
+
+    private string _pageAddress = "";
+    /// <summary>The page a Web Page here shows. Set once it has been typed whole, since the panel opens it.</summary>
+    public string PageAddress
+    {
+        get => _pageAddress;
+        set
+        {
+            if (value == _pageAddress || _selectedContainerTool is not { } row || !SelectedToolIsPage) return;
+            var page = Services.WebPages.FromTyped(value);
+            PageAddressIsWrong = page is null && !string.IsNullOrWhiteSpace(value);
+            this.RaiseAndSetIfChanged(ref _pageAddress, page?.AbsoluteUri ?? value ?? "");
+            if (PageAddressIsWrong || row.Tool.Address == page?.AbsoluteUri) return;
+            // Typed here, so meant: it isn't asked about when the panel shows it.
+            if (page is not null) Services.WebPages.Allow(page);
+            row.Tool.Address = page?.AbsoluteUri;
+            PageChanged(row);
+        }
+    }
+
+    private bool _pageAddressIsWrong;
+    public bool PageAddressIsWrong { get => _pageAddressIsWrong; private set => this.RaiseAndSetIfChanged(ref _pageAddressIsWrong, value); }
+
+    public string PageName
+    {
+        get => _selectedContainerTool?.Tool.Name ?? "";
+        set
+        {
+            if (_selectedContainerTool is not { } row || !SelectedToolIsPage || value == PageName) return;
+            row.Tool.Name = string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+            this.RaisePropertyChanged();
+            PageChanged(row);
+        }
+    }
+
+    private void PageChanged(ContainerToolRowVm row)
+    {
+        row.Label = LabelOf(row.Tool);
+        this.RaisePropertyChanged(nameof(SelectedToolTitle));
+        OptionsOfSelection(_ => { });
+    }
+
+    private string LabelOf(ContainerTool tool) => tool.ToolId == PanelControls.WebPageTool ? WebPageViewModel.TitleOf(tool.Name, tool.Address)
+        : _tools?.Invoke().FirstOrDefault(t => t.Id == tool.ToolId)?.Label ?? tool.ToolId;
     public string SelectedToolTitle => _selectedContainerTool is { } row
         ? string.Format(CultureInfo.CurrentCulture, ClientLayoutsText.LabelToolSettings, row.Label) : "";
 
@@ -930,7 +982,7 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
             var tool = tools[i];
             var row = ContainerTools.FirstOrDefault(r => ReferenceEquals(r.Tool, tool));
             if (row == null)
-                ContainerTools.Insert(i, new ContainerToolRowVm(tool, all.FirstOrDefault(t => t.Id == tool.ToolId)?.Label ?? tool.ToolId, tabs,
+                ContainerTools.Insert(i, new ContainerToolRowVm(tool, LabelOf(tool), tabs,
                     () => OptionsOfSelection(_ => { }), RemoveTool));
             else
             {
@@ -940,9 +992,9 @@ public sealed class ClientLayoutsViewModel : ReactiveObject, IPeriodicRefresh
             }
         }
 
-        // Each tool once: a tool is only ever open in one place.
+        // Each tool once: a tool is only ever open in one place. Not so a web page.
         ToolChoices.Clear();
-        foreach (var choice in all.Where(t => ContainerTools.All(r => r.Tool.ToolId != t.Id))) ToolChoices.Add(choice);
+        foreach (var choice in all.Where(t => t.Id == PanelControls.WebPageTool || ContainerTools.All(r => r.Tool.ToolId != t.Id))) ToolChoices.Add(choice);
         ToolToAdd = ToolChoices.FirstOrDefault();
         CanAddTool = ToolChoices.Count > 0 && (tabs || ContainerTools.Count == 0);
         // A new tool is picked as it's added; one picked that's gone leaves nothing picked.

@@ -12,6 +12,7 @@ public static class GlobalErrors
         UiThread.Failed = ex => errorLogger.Log("UiThread", "posted work", ex.Message, ex.ToString());
 
         PortAudioHost.Errors = errorLogger;
+        Services.Online.SiteIcons.Errors = errorLogger;
 
         // A line each time ESI's error budget makes the governor hold background work back further,
         // saying how much is left and which routes spent it — and one when it lets go.

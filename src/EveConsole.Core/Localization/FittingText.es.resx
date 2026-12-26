@@ -131,7 +131,7 @@
     <value>Abrir equipamiento…</value>
   </data>
   <data name="TipOpenFit" xml:space="preserve">
-    <value>Abrir un equipamiento guardado en EVE Console, o uno de los equipamientos de tus personajes en el juego</value>
+    <value>Abrir un equipamiento guardado en EVE Console, uno de los equipamientos de tus personajes en el juego o uno que otros hayan compartido</value>
   </data>
   <data name="TitleOpenFit" xml:space="preserve">
     <value>Abrir equipamiento</value>
@@ -1169,7 +1169,7 @@
     <value>Personaje</value>
   </data>
   <data name="TipOwnerFilter" xml:space="preserve">
-    <value>Mostrar los equipamientos de un personaje o los de EVE Console</value>
+    <value>Mostrar los equipamientos de un personaje, los de EVE Console o los compartidos</value>
   </data>
   <data name="OwnerEveryone" xml:space="preserve">
     <value>Todos</value>
@@ -1233,5 +1233,14 @@
   </data>
   <data name="StatusOpenedShip" xml:space="preserve">
     <value>{0} abierta como equipamiento nuevo, aún sin guardar; usa Guardar como para conservarlo.</value>
+  </data>
+  <data name="LegendShared" xml:space="preserve">
+    <value>Compartido</value>
+  </data>
+  <data name="OwnerShared" xml:space="preserve">
+    <value>Compartidos</value>
+  </data>
+  <data name="SharedNotRead" xml:space="preserve">
+    <value>No se pudieron leer los equipamientos compartidos: {0}</value>
   </data>
 </root>

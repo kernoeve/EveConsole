@@ -423,8 +423,8 @@ public class IndustryOpportunitiesViewModel : ReactiveObject
         await LoadExcludedGroupsAsync();
 
         // The first time the tool is opened it fills itself; after that Refresh is the user's.
-        // ⚠️ Once a session, on this view model, which outlives the tab: the view is rebuilt and
-        // calls this every time the tab is shown again.
+        // ⚠️ Once a session, on this view model, which outlives the tab: this is called every
+        // time the tab is shown again.
         if (!_autoRefreshed && SelectedConfig is not null)
         {
             _autoRefreshed = true;

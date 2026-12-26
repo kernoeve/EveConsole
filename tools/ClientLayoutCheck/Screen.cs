@@ -134,7 +134,7 @@ internal static class ClientLayoutScreen
     {
         var vm = new ClientLayoutsViewModel(store, service, errors,
             mumbleServers: () => [new MumbleServerChoice(1, "Made-up voice")],
-            tools: () => [new ToolChoice("overview", "Overview"), new ToolChoice("market", "Market"), new ToolChoice("intel", "Intel")],
+            tools: () => [new ToolChoice("overview", "Overview"), new ToolChoice("market", "Market"), new ToolChoice("intel", "Intel"), new ToolChoice(PanelControls.WebPageTool, "Web Page")],
             groupRooms: () => [new PanelRoomChoice("room-1", "Made-up room")]);
 
         // ---- Opening: this desktop, its monitors, the first profile, no layouts ----
@@ -293,7 +293,7 @@ internal static class ClientLayoutScreen
         Check(intel.Options?.IntelMaxJumps is null, "controls: the default range is kept as nothing");
 
         vm.SelectedId = container.Id;
-        Check(vm.IsToolContainer && vm.SelectedContainerMode?.Tabs == PanelControls.HoldsTabs(null) && vm.ToolChoices.Count == 3 && vm.CanAddTool,
+        Check(vm.IsToolContainer && vm.SelectedContainerMode?.Tabs == PanelControls.HoldsTabs(null) && vm.ToolChoices.Count == 4 && vm.CanAddTool,
             "controls: a tool container, every tool offered");
         vm.SelectedName = "Made-up tabs";
         vm.SelectedContainerMode = vm.ContainerModes.Single(m => m.Tabs);
@@ -301,7 +301,7 @@ internal static class ClientLayoutScreen
         await vm.AddToolCommand.Execute().ToTask();
         vm.ToolToAdd = vm.ToolChoices.Single(t => t.Id == "market");
         await vm.AddToolCommand.Execute().ToTask();
-        Check(vm.ContainerTools.Select(t => t.Label).SequenceEqual(["Overview", "Market"]) && vm.ToolChoices.Single().Id == "intel"
+        Check(vm.ContainerTools.Select(t => t.Label).SequenceEqual(["Overview", "Market"]) && vm.ToolChoices.Select(t => t.Id).SequenceEqual(["intel", PanelControls.WebPageTool])
               && vm.ContainerTools.All(t => t.CanClose && t.HoldsTabs) && vm.SelectedContainerTool?.Label == "Market",
             "controls: two tabs added, each once, closable, the new one picked");
         Check(vm.SelectedToolHasNoSettings && vm.SelectedToolTitle == string.Format(ClientLayoutsText.LabelToolSettings, "Market"), "controls: the market has nothing to set");
@@ -309,6 +309,25 @@ internal static class ClientLayoutScreen
         Check(vm.SelectedToolIsOverview && vm.OverviewLayouts.Count > 0, "controls: the overview's saved layouts offered");
         vm.ContainerTools[1].CanClose = false;
         Check(container.Options?.ContainerTools?[1].CanClose == false, "controls: a tab made unclosable");
+        // Web pages: any number of them, each with its own address and name.
+        foreach (var address in (string[])["example.invalid/map", "https://www.example.invalid/two"])
+        {
+            vm.ToolToAdd = vm.ToolChoices.Single(t => t.Id == PanelControls.WebPageTool);
+            await vm.AddToolCommand.Execute().ToTask();
+            Check(vm.SelectedToolIsPage && !vm.SelectedToolHasNoSettings && vm.PageAddress == "" && vm.PageName == "", "controls: a web page added, with nothing set");
+            vm.PageAddress = "no address";
+            Check(vm.PageAddressIsWrong && vm.SelectedContainerTool?.Tool.Address is null, "controls: what is no address isn't taken");
+            vm.PageAddress = address;
+        }
+        Check(!vm.PageAddressIsWrong && vm.PageAddress == "https://www.example.invalid/two" && vm.SelectedContainerTool?.Label == "example.invalid", "controls: a page is called by its site");
+        vm.PageName = " Second ";
+        vm.SelectedContainerTool = vm.ContainerTools[2];
+        Check(vm.PageAddress == "https://example.invalid/map" && vm.PageName == "" && vm.ContainerTools[3].Label == "Second"
+              && container.Options?.ContainerTools is [_, _, { Address: "https://example.invalid/map", Name: null }, { Address: "https://www.example.invalid/two", Name: "Second" }],
+            "controls: two web pages, each its own");
+        await vm.ContainerTools[3].RemoveCommand.Execute().ToTask();
+        await vm.ContainerTools[2].RemoveCommand.Execute().ToTask();
+
         vm.ContainerSplit = true;
         Check(container.Options?.ContainerSplit == true, "controls: split");
 

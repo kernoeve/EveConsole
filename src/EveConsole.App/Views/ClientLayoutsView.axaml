@@ -453,6 +453,16 @@
                         <TextBlock Classes="label" Text="{x:Static loc:ClientLayoutsText.LabelOverviewLayout}" />
                         <ComboBox HorizontalAlignment="Stretch" ItemsSource="{Binding OverviewLayouts}" SelectedItem="{Binding SelectedOverviewLayout}" />
                       </StackPanel>
+                      <StackPanel Spacing="6" IsVisible="{Binding SelectedToolIsPage}">
+                        <TextBlock Classes="label" Text="{x:Static loc:ClientLayoutsText.LabelPageAddress}" />
+                        <!-- Taken when it is left or on Enter, not letter by letter: the panel opens it. -->
+                        <TextBox x:Name="PageAddressBox" Text="{Binding PageAddress, UpdateSourceTrigger=LostFocus}" MaxLength="2000" KeyDown="OnPageKey"
+                                 PlaceholderText="{x:Static loc:CommunityText.PageTypeHint}" />
+                        <TextBlock Classes="note" Text="{x:Static loc:CommunityText.PageNotAddress}" IsVisible="{Binding PageAddressIsWrong}" Foreground="{DynamicResource BadBrush}" />
+                        <TextBlock Classes="label" Text="{x:Static loc:ClientLayoutsText.LabelPageName}" />
+                        <TextBox x:Name="PageNameBox" Text="{Binding PageName, UpdateSourceTrigger=LostFocus}" MaxLength="40" KeyDown="OnPageKey"
+                                 PlaceholderText="{x:Static loc:ClientLayoutsText.PageNameHint}" />
+                      </StackPanel>
                       <TextBlock Classes="note" Text="{x:Static loc:ClientLayoutsText.ToolNoSettings}" IsVisible="{Binding SelectedToolHasNoSettings}" />
                     </StackPanel>
                   </Border>

@@ -28,7 +28,7 @@ internal static class MapToolChecks
         UniverseMapService Universe, MapStatsService Stats, AppPreferencesService Prefs, LiveIntelService Live,
         AppErrorLogger Errors, JumpBridgeService Bridges, RoutePlannerService Router, JumpPlannerService Planner,
         EveScoutService EveScout, SovCampaignService Campaigns, IntelZoneService Zones, RaidableSkyhookService Skyhooks, RaidableSkyhookService WellSkyhooks,
-        SystemViewService SystemView, KillmailBrowserService Kills, EveConsole.Services.Online.CommunityService Community, IDbContextFactory<AppDbContext> Db);
+        SystemViewService SystemView, KillmailBrowserService Kills, EveConsole.Services.Online.OnlineServers Servers, IDbContextFactory<AppDbContext> Db);
 
     public static Parts Resolve(World w) => new(
         new UniverseMapService(w.Db), w.Get<MapStatsService>(), w.Get<AppPreferencesService>(), w.Get<LiveIntelService>(),
@@ -37,7 +37,7 @@ internal static class MapToolChecks
         w.Get<EveScoutService>(), new SovCampaignService(w.Get<IHttpClientFactory>(), w.Db),
         new IntelZoneService(w.Db, w.Get<SystemGraph>(), w.Get<AppErrorLogger>(), w.Get<IntelDistanceService>(), w.Get<IntelSnapshotService>()),
         new RaidableSkyhookService(w.Get<IHttpClientFactory>(), w.Db), new RaidableSkyhookService(w.Get<IHttpClientFactory>(), w.Db),
-        w.Get<SystemViewService>(), w.Get<KillmailBrowserService>(), w.Get<EveConsole.Services.Online.CommunityService>(), w.Db);
+        w.Get<SystemViewService>(), w.Get<KillmailBrowserService>(), w.Get<EveConsole.Services.Online.OnlineServers>(), w.Db);
 
     /// <summary>Thera and Turnur's holes and a storm, stored as the EVE-Scout poll stores them, and
     /// the campaigns the made-up ESI answers with. Run before the UI thread starts.</summary>
@@ -129,7 +129,7 @@ internal static class MapToolChecks
     public static async Task RunAsync(Parts p)
     {
         var planner = new JumpPlannerViewModel(p.Planner);
-        SystemPageViewModel NewPage() => new(p.SystemView, p.Kills, p.Community);
+        SystemPageViewModel NewPage() => new(p.SystemView, p.Kills, p.Servers);
         var tool = new MapToolViewModel(p.Universe, p.Stats, p.Prefs, NewPage, p.Live, p.Errors, p.Bridges, p.Router,
                                         planner, new CharacterWhereabouts(p.Db), new GameData(p.Db), p.EveScout, p.Campaigns, p.Zones, p.Skyhooks);
         try
@@ -306,7 +306,7 @@ internal static class MapToolChecks
         tab.ApplySkyhooks(list, true);
 
         // On a system's page, from the tool's own service once its wait after the error is over.
-        var page = new SystemPageViewModel(p.SystemView, p.Kills, p.Community)
+        var page = new SystemPageViewModel(p.SystemView, p.Kills, p.Servers)
         {
             ExtrasSource = (id, _) => Task.FromResult(new SystemMapExtras(null, [], [], null, [], Skyhooks: [.. list.Current(now).Where(s => s.SystemId == id)])),
         };

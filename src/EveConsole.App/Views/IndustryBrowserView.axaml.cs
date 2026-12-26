@@ -38,6 +38,13 @@ public partial class IndustryBrowserView : ReactiveUserControl<IndustryBrowserVi
     public IndustryBrowserView()
     {
         InitializeComponent();
+        this.AfterBeingAway(Returning.Stale, () => _ = ViewModel?.ReloadAsync());
+    }
+
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        if (ViewModel?.SelectedRow is { } row) UpdateDetailPanel(row);   // Its time left counts again.
     }
 
     protected override void OnDataContextChanged(EventArgs e)

@@ -445,7 +445,7 @@ public sealed partial class CloudflareDeployService(
 
     /// <summary>The zone on the account that holds a hostname: the name itself, then each parent
     /// down to two labels — store.shop.example.com may sit in shop.example.com or in example.com.</summary>
-    private static async Task<CloudflareClient.Zone?> FindZoneForAsync(CloudflareClient cf, string token, string accountId, string hostname, CancellationToken ct)
+    internal static async Task<CloudflareClient.Zone?> FindZoneForAsync(CloudflareClient cf, string token, string accountId, string hostname, CancellationToken ct)
     {
         var labels = hostname.Split('.');
         for (var i = 0; i <= labels.Length - 2; i++)

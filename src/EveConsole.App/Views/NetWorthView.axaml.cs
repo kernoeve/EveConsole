@@ -10,6 +10,7 @@ public partial class NetWorthView : UserControl
     public NetWorthView()
     {
         InitializeComponent();
+        this.AfterBeingAway(Returning.Stale, () => { if (DataContext is NetWorthViewModel vm) _ = vm.ReloadAsync(); });
         DataContextChanged += async (_, _) =>
         {
             if (!_initialized && DataContext is NetWorthViewModel vm)

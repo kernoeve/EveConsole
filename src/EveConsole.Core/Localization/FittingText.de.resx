@@ -131,7 +131,7 @@
     <value>Ausrüstung öffnen…</value>
   </data>
   <data name="TipOpenFit" xml:space="preserve">
-    <value>Eine in EVE Console gespeicherte Ausrüstung oder eine Ausrüstung Ihrer Charaktere im Spiel öffnen</value>
+    <value>Eine in EVE Console gespeicherte Ausrüstung, eine Ausrüstung Ihrer Charaktere im Spiel oder eine von anderen geteilte öffnen</value>
   </data>
   <data name="TitleOpenFit" xml:space="preserve">
     <value>Ausrüstung öffnen</value>
@@ -1169,7 +1169,7 @@
     <value>Charakter</value>
   </data>
   <data name="TipOwnerFilter" xml:space="preserve">
-    <value>Nur die Ausrüstungen eines Charakters oder die von EVE Console anzeigen</value>
+    <value>Nur die Ausrüstungen eines Charakters, die von EVE Console oder die geteilten anzeigen</value>
   </data>
   <data name="OwnerEveryone" xml:space="preserve">
     <value>Alle</value>
@@ -1233,5 +1233,14 @@
   </data>
   <data name="StatusOpenedShip" xml:space="preserve">
     <value>{0} als neue Ausrüstung geöffnet – noch nicht gespeichert; mit „Speichern unter“ behalten Sie sie.</value>
+  </data>
+  <data name="LegendShared" xml:space="preserve">
+    <value>Geteilt</value>
+  </data>
+  <data name="OwnerShared" xml:space="preserve">
+    <value>Geteilt</value>
+  </data>
+  <data name="SharedNotRead" xml:space="preserve">
+    <value>Die geteilten Ausrüstungen konnten nicht gelesen werden: {0}</value>
   </data>
 </root>

@@ -11,9 +11,9 @@ namespace EveConsole.Views;
 /// doing, on this client or on the one holding the worker lease. Hosted as a tab, opened from
 /// Data / Logs, the status bar or the notification-area icon.
 ///
-/// <para>The main window builds a fresh view each time the tab is shown while the view model keeps
-/// its state, so everything the view starts — the timers, the tab selection — is started on
-/// attach and stopped on detach, and nothing is left running for a view that is gone.</para>
+/// <para>The view leaves the tree each time another tab is shown, so everything it starts — the
+/// timers, the tab selection — is started on attach and stopped on detach, and nothing is left
+/// running while nobody sees it.</para>
 /// </summary>
 public partial class BackgroundProcessesView : UserControl
 {

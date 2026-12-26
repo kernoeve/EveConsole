@@ -30,6 +30,11 @@ PACKAGES
     Source: https://avaloniaui.net/
     Windows only.
 
+* Avalonia.Controls.WebView 12.1.2
+    License: MIT, text [MIT] below
+    Copyright 2019-2026 © AvaloniaUI OÜ
+    Source: https://avaloniaui.net/
+
 * Concentus 2.2.3
     License: BSD-3-Clause, text [Concentus] below
     © Xiph.Org Foundation, Skype Limited, CSIRO, Microsoft Corp. (authors: Logan Stromberg)

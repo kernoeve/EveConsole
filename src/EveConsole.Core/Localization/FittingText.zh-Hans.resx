@@ -131,7 +131,7 @@
     <value>打开装配…</value>
   </data>
   <data name="TipOpenFit" xml:space="preserve">
-    <value>打开保存在 EVE Console 中的装配，或你的角色在游戏中的装配</value>
+    <value>打开保存在 EVE Console 中的装配、你的角色在游戏中的装配，或他人共享的装配</value>
   </data>
   <data name="TitleOpenFit" xml:space="preserve">
     <value>打开装配</value>
@@ -1160,7 +1160,7 @@
     <value>角色</value>
   </data>
   <data name="TipOwnerFilter" xml:space="preserve">
-    <value>显示某个角色或 EVE Console 的装配</value>
+    <value>显示某个角色、EVE Console 或共享的装配</value>
   </data>
   <data name="OwnerEveryone" xml:space="preserve">
     <value>所有人</value>
@@ -1224,5 +1224,14 @@
   </data>
   <data name="StatusOpenedShip" xml:space="preserve">
     <value>已将 {0} 作为新装配打开——尚未保存；要保留请使用“另存为”。</value>
+  </data>
+  <data name="LegendShared" xml:space="preserve">
+    <value>共享</value>
+  </data>
+  <data name="OwnerShared" xml:space="preserve">
+    <value>共享</value>
+  </data>
+  <data name="SharedNotRead" xml:space="preserve">
+    <value>无法读取共享的装配：{0}</value>
   </data>
 </root>

@@ -81,6 +81,16 @@ public static class ServiceRegistration
             client.DefaultRequestHeaders.Add("User-Agent", "EveConsole/1.0 (EVE Online companion app)");
         });
 
+        // The same for a server the user added: no BaseAddress, since each has its own.
+        // ⚠️ Redirects are not followed, for the reason the connector's are not. Nor is an answer read
+        // without end: the server is somebody else's, and the longest list is a small part of this.
+        services.AddHttpClient(OnlineServices.ServerClientName, client =>
+        {
+            client.MaxResponseContentBufferSize = 32 * 1024 * 1024;
+            client.Timeout = TimeSpan.FromSeconds(60);
+            client.DefaultRequestHeaders.Add("User-Agent", "EveConsole/1.0 (EVE Online companion app)");
+        }).ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler { AllowAutoRedirect = false });
+
         // Named HTTP client for the connector the user runs. No BaseAddress: the address is a setting,
         // and every call is made absolute from it. A timeout of its own, so a connector that has hung
         // fails the refresh rather than holding it.
@@ -156,7 +166,11 @@ public static class ServiceRegistration
         services.AddSingleton<OnlineSignInService>();
         services.AddSingleton<OnlineServices>();
         services.AddSingleton<CommunityService>();
+        services.AddSingleton<OnlineServers>();
+        services.AddSingleton<ServerSetup>();
+        services.AddSingleton<GroupDirectory>();
         services.AddSingleton<SubjectNames>();
+        services.AddSingleton<SharedFits>();
         services.AddSingleton<OnlinePresence>();
         services.AddSingleton<DiscordService>();
         services.AddSingleton<SellingCosts>();

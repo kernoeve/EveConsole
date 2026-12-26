@@ -19,6 +19,8 @@
   <!-- The scripted IRC server of IrcCheck, for Group Chat on IRC (Chat.Irc.cs). -->
   <ItemGroup>
     <Compile Include="..\IrcCheck\FakeIrc.cs" Link="FakeIrc.cs" />
+    <!-- The made-up Cloudflare and GitHub, for setting up a server (Scenarios.Articles.cs). -->
+    <Compile Include="..\StoreCheck\FakeBackends.cs" Link="FakeBackends.cs" />
   </ItemGroup>
 
   <!-- ⚠️ As in StartupSmoke: VLC's Windows natives are copied by that package's own build targets,

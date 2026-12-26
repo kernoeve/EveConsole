@@ -247,6 +247,12 @@ public sealed class FakeWeb
     public void Map(string host, HttpMethod method, string template, Func<FakeCall, FakeResponse> answer) =>
         Map(host, method, template, FakeAuth.None, null, answer);
 
+    /// <summary>Takes a host's routes away, for another made-up server to answer there: the first route that matches is the one used.</summary>
+    public void Unmap(string host)
+    {
+        lock (_lock) _routes.RemoveAll(r => string.Equals(r.Host, host, StringComparison.OrdinalIgnoreCase));
+    }
+
     // ── Faults ───────────────────────────────────────────────────────────────
 
     /// <summary>

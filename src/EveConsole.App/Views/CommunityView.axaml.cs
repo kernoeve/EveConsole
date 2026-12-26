@@ -39,7 +39,6 @@ public partial class CommunityView : UserControl
         _vm?.Closed();
         _vm = now;
         if (now is null) return;
-        (now.Confirm, now.AskReport) = CommunityDialogs.For(this);
         now.Opened();
     }
 }

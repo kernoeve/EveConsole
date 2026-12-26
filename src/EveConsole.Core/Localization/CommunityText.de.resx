@@ -259,4 +259,505 @@
   <data name="DeletedAllMine" xml:space="preserve">
     <value>Gelöschte Beiträge: {0:N0}</value>
   </data>
+  <data name="SubjectItem" xml:space="preserve">
+    <value>Gegenstand</value>
+  </data>
+  <data name="SubjectSystem" xml:space="preserve">
+    <value>System</value>
+  </data>
+  <data name="SubjectConstellation" xml:space="preserve">
+    <value>Konstellation</value>
+  </data>
+  <data name="SubjectRegion" xml:space="preserve">
+    <value>Region</value>
+  </data>
+  <data name="SubjectStation" xml:space="preserve">
+    <value>Station</value>
+  </data>
+  <data name="LinkHint" xml:space="preserve">
+    <value>Mit Gegenstand, System, Konstellation, Region oder Station verknüpfen</value>
+  </data>
+  <data name="TipAddLink" xml:space="preserve">
+    <value>Womit du dies verknüpfst, zeigt es auf seinem Community-Tab.</value>
+  </data>
+  <data name="AddLink" xml:space="preserve">
+    <value>Verknüpfen</value>
+  </data>
+  <data name="TipRemoveLink" xml:space="preserve">
+    <value>Verknüpfung entfernen</value>
+  </data>
+  <data name="LinksFull" xml:space="preserve">
+    <value>Mit {0} Dingen verknüpft, mehr geht nicht.</value>
+  </data>
+  <data name="LinkNotFound" xml:space="preserve">
+    <value>Nichts gefunden für „{0}“.</value>
+  </data>
+  <data name="LinkArticle" xml:space="preserve">
+    <value>Artikel verknüpfen</value>
+  </data>
+  <data name="TipLinkArticle" xml:space="preserve">
+    <value>Zeigt einen Artikel, den du schon geschrieben hast, auch hier.</value>
+  </data>
+  <data name="LinkArticleTo" xml:space="preserve">
+    <value>Welchen deiner Artikel möchtest du mit {0} verknüpfen?</value>
+  </data>
+  <data name="NoArticlesToLink" xml:space="preserve">
+    <value>Du hast keinen weiteren Artikel, den du hier verknüpfen könntest.</value>
+  </data>
+  <data name="TabArticles" xml:space="preserve">
+    <value>Artikel</value>
+  </data>
+  <data name="KindLink" xml:space="preserve">
+    <value>Webseite</value>
+  </data>
+  <data name="FilterLinks" xml:space="preserve">
+    <value>Webseiten</value>
+  </data>
+  <data name="LastChangedBy" xml:space="preserve">
+    <value>zuletzt geändert von {0}</value>
+  </data>
+  <data name="AddWebPage" xml:space="preserve">
+    <value>Webseite hinzufügen</value>
+  </data>
+  <data name="TipAddWebPage" xml:space="preserve">
+    <value>Führt einen Artikel einer anderen Website hier auf. Die Seite bleibt, wo sie ist; nur ihre Adresse wird gespeichert.</value>
+  </data>
+  <data name="HeadingLink" xml:space="preserve">
+    <value>Eine Webseite</value>
+  </data>
+  <data name="LinkNote" xml:space="preserve">
+    <value>Die Seite selbst wird nicht kopiert: Ihre eigene Website zeigt sie jedem, der sie öffnet.</value>
+  </data>
+  <data name="UrlHint" xml:space="preserve">
+    <value>Die Adresse der Seite, beginnend mit https://</value>
+  </data>
+  <data name="LinkBodyHint" xml:space="preserve">
+    <value>Worum es geht, in wenigen Worten. Das Feld kann leer bleiben.</value>
+  </data>
+  <data name="OpenInBrowser" xml:space="preserve">
+    <value>Im Browser öffnen</value>
+  </data>
+  <data name="TipServer" xml:space="preserve">
+    <value>Welcher Server</value>
+  </data>
+  <data name="ServerReadersNote" xml:space="preserve">
+    <value>Jeder, der bei {0} angemeldet ist, kann das lesen, mit dem Namen deines Charakters.</value>
+  </data>
+  <data name="Browsable" xml:space="preserve">
+    <value>Im Werkzeug „Artikel“ anzeigen</value>
+  </data>
+  <data name="TipBrowsable" xml:space="preserve">
+    <value>Legt ihn in einen Ordner, wo andere ihn beim Stöbern finden. Sonst findet man ihn über die Suche und dort, womit er verknüpft ist.</value>
+  </data>
+  <data name="Folder" xml:space="preserve">
+    <value>Ordner</value>
+  </data>
+  <data name="NoFolder" xml:space="preserve">
+    <value>In keinem Ordner</value>
+  </data>
+  <data name="NoFolderForYou" xml:space="preserve">
+    <value>Auf diesem Server gibt es keinen Ordner, zu dem du etwas hinzufügen darfst.</value>
+  </data>
+  <data name="MoveToFolder" xml:space="preserve">
+    <value>In Ordner verschieben</value>
+  </data>
+  <data name="Move" xml:space="preserve">
+    <value>Verschieben</value>
+  </data>
+  <data name="SearchArticlesHint" xml:space="preserve">
+    <value>Titel und Tags durchsuchen</value>
+  </data>
+  <data name="NoArticles" xml:space="preserve">
+    <value>Es gibt noch keine Artikel in Ordnern.</value>
+  </data>
+  <data name="ArticlesSignedOut" xml:space="preserve">
+    <value>Artikel anderer EVE-Console-Nutzer gehören zu den optionalen Onlinediensten. Melde dich mit einem EVE-Charakter an, um sie zu lesen, oder füge den eigenen Server deiner Corporation oder Allianz hinzu.</value>
+  </data>
+  <data name="FolderForEveryone" xml:space="preserve">
+    <value>Hier kann jeder Artikel hinzufügen.</value>
+  </data>
+  <data name="FolderForAdmins" xml:space="preserve">
+    <value>Hier können nur die Admins des Servers Artikel hinzufügen.</value>
+  </data>
+  <data name="FolderForGroups" xml:space="preserve">
+    <value>Hier können nur diese Gruppen Artikel hinzufügen: {0}</value>
+  </data>
+  <data name="NewFolder" xml:space="preserve">
+    <value>Neuer Ordner</value>
+  </data>
+  <data name="EditFolder" xml:space="preserve">
+    <value>Ordner bearbeiten</value>
+  </data>
+  <data name="DeleteFolder" xml:space="preserve">
+    <value>Ordner löschen</value>
+  </data>
+  <data name="ConfirmDeleteFolder" xml:space="preserve">
+    <value>Den Ordner {0} löschen? Nur ein leerer Ordner kann gelöscht werden.</value>
+  </data>
+  <data name="FolderName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="FolderInside" xml:space="preserve">
+    <value>In</value>
+  </data>
+  <data name="TopLevel" xml:space="preserve">
+    <value>Oberste Ebene</value>
+  </data>
+  <data name="WhoMayAdd" xml:space="preserve">
+    <value>Wer hier Artikel hinzufügen kann</value>
+  </data>
+  <data name="AddAsAbove" xml:space="preserve">
+    <value>Wie beim übergeordneten Ordner (auf oberster Ebene nur Admins)</value>
+  </data>
+  <data name="AddEveryone" xml:space="preserve">
+    <value>Jeder</value>
+  </data>
+  <data name="AddGroups" xml:space="preserve">
+    <value>Diese Gruppen</value>
+  </data>
+  <data name="AddAdmins" xml:space="preserve">
+    <value>Nur Admins</value>
+  </data>
+  <data name="WhoMayEdit" xml:space="preserve">
+    <value>Wer hier einen Artikel ändern kann</value>
+  </data>
+  <data name="EditAsAbove" xml:space="preserve">
+    <value>Wie beim übergeordneten Ordner (auf oberster Ebene der Verfasser)</value>
+  </data>
+  <data name="EditAuthor" xml:space="preserve">
+    <value>Nur der Verfasser</value>
+  </data>
+  <data name="EditShared" xml:space="preserve">
+    <value>Jeder, der hier Artikel hinzufügen kann</value>
+  </data>
+  <data name="FolderReadNote" xml:space="preserve">
+    <value>Jeder, der sich beim Server anmelden kann, kann lesen, was in seinen Ordnern liegt.</value>
+  </data>
+  <data name="SaveFolder" xml:space="preserve">
+    <value>Speichern</value>
+  </data>
+  <data name="Groups" xml:space="preserve">
+    <value>Gruppen</value>
+  </data>
+  <data name="TipGroups" xml:space="preserve">
+    <value>Wer sich anmelden kann, wer Admin ist, und Gruppen, denen Ordner überlassen werden können</value>
+  </data>
+  <data name="GroupsOn" xml:space="preserve">
+    <value>Gruppen auf {0}</value>
+  </data>
+  <data name="GroupMembers" xml:space="preserve">
+    <value>Mitglieder</value>
+  </data>
+  <data name="GroupAdmins" xml:space="preserve">
+    <value>Admins</value>
+  </data>
+  <data name="AboutMembers" xml:space="preserve">
+    <value>Wer sich bei diesem Server anmelden kann. Eine Corporation oder Allianz steht für alle, die gerade dazugehören.</value>
+  </data>
+  <data name="AboutMembersOpen" xml:space="preserve">
+    <value>Dieser Server steht allen offen, also muss hier niemand stehen, um sich anmelden zu können.</value>
+  </data>
+  <data name="AboutAdmins" xml:space="preserve">
+    <value>Wer diesen Server betreibt: Sie legen Ordner und Gruppen an und können zu jedem Ordner hinzufügen. Nur Charaktere.</value>
+  </data>
+  <data name="AboutGroup" xml:space="preserve">
+    <value>Eine eigene Gruppe, etwa die Führung einer Corporation. Ordner können ihr überlassen werden.</value>
+  </data>
+  <data name="NewGroupHint" xml:space="preserve">
+    <value>Neue Gruppe</value>
+  </data>
+  <data name="DeleteGroup" xml:space="preserve">
+    <value>Gruppe löschen</value>
+  </data>
+  <data name="ConfirmDeleteGroup" xml:space="preserve">
+    <value>Die Gruppe {0} löschen?</value>
+  </data>
+  <data name="MemberHint" xml:space="preserve">
+    <value>Genauer Name</value>
+  </data>
+  <data name="MemberNotFound" xml:space="preserve">
+    <value>{0} wurde nicht gefunden.</value>
+  </data>
+  <data name="KindCharacter" xml:space="preserve">
+    <value>Charakter</value>
+  </data>
+  <data name="KindCorporation" xml:space="preserve">
+    <value>Corporation</value>
+  </data>
+  <data name="KindAlliance" xml:space="preserve">
+    <value>Allianz</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Entfernen</value>
+  </data>
+  <data name="Done" xml:space="preserve">
+    <value>Fertig</value>
+  </data>
+  <data name="ServersTitle" xml:space="preserve">
+    <value>Weitere Server</value>
+  </data>
+  <data name="ServersNote" xml:space="preserve">
+    <value>Eine Corporation oder Allianz kann einen eigenen Server für ihre Kommentare, Artikel, Fits und Layouts betreiben. Trage hier seine Adresse ein und melde dich mit deinem Charakter an. Nichts davon läuft über eveconsole.com.</value>
+  </data>
+  <data name="ServerAddressHint" xml:space="preserve">
+    <value>guides.example.com</value>
+  </data>
+  <data name="AddServer" xml:space="preserve">
+    <value>Server hinzufügen</value>
+  </data>
+  <data name="ServerForMembers" xml:space="preserve">
+    <value>Nur für Mitglieder</value>
+  </data>
+  <data name="ServerForEveryone" xml:space="preserve">
+    <value>Offen für alle</value>
+  </data>
+  <data name="ConfirmRemoveServer" xml:space="preserve">
+    <value>{0} entfernen und dort abmelden? Was du dort veröffentlicht hast, bleibt auf dem Server.</value>
+  </data>
+  <data name="ServerBadAddress" xml:space="preserve">
+    <value>Das ist keine Serveradresse. Sie muss sicher sein und mit https:// beginnen.</value>
+  </data>
+  <data name="ServerKnown" xml:space="preserve">
+    <value>Dieser Server ist schon hier.</value>
+  </data>
+  <data name="ServerNotOne" xml:space="preserve">
+    <value>Unter dieser Adresse gibt es keinen EVE-Console-Server.</value>
+  </data>
+  <data name="ServerNoAnswer" xml:space="preserve">
+    <value>Der Server hat nicht geantwortet: {0}</value>
+  </data>
+  <data name="ServerNewer" xml:space="preserve">
+    <value>Dieser Server braucht eine neuere EVE Console.</value>
+  </data>
+  <data name="ServerBorrowed" xml:space="preserve">
+    <value>Dieser Server meldet mit der EVE-Anwendung eines anderen Servers an. Er könnte deine Anmeldung dort in deinem Namen benutzen und wurde deshalb abgelehnt.</value>
+  </data>
+  <data name="ErrNotMember" xml:space="preserve">
+    <value>Dein Charakter ist kein Mitglied dieses Servers. Das legen seine Admins fest.</value>
+  </data>
+  <data name="ErrFolderClosed" xml:space="preserve">
+    <value>Du darfst zu diesem Ordner nichts hinzufügen.</value>
+  </data>
+  <data name="ErrBadFolder" xml:space="preserve">
+    <value>Diesen Ordner gibt es nicht mehr.</value>
+  </data>
+  <data name="ErrBadAddress" xml:space="preserve">
+    <value>Das ist keine Adresse einer Seite im Web.</value>
+  </data>
+  <data name="ErrNotAdmin" xml:space="preserve">
+    <value>Das können nur die Admins des Servers.</value>
+  </data>
+  <data name="ErrNotEmpty" xml:space="preserve">
+    <value>In diesem Ordner liegt noch etwas. Verschiebe oder lösche es zuerst.</value>
+  </data>
+  <data name="ErrInUse" xml:space="preserve">
+    <value>Dieser Gruppe ist ein Ordner überlassen. Ändere zuerst den Ordner.</value>
+  </data>
+  <data name="ErrTooMany" xml:space="preserve">
+    <value>Der Server hat davon schon so viele, wie er haben kann.</value>
+  </data>
+  <data name="ShowPage" xml:space="preserve">
+    <value>Seite anzeigen</value>
+  </data>
+  <data name="TipShowPage" xml:space="preserve">
+    <value>Zeigt sie hier an. Die Website sieht deinen Besuch, wie in einem Webbrowser. Danach werden Seiten auf {0} angezeigt, sobald du sie auswählst.</value>
+  </data>
+  <data name="PageBack" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="PageForward" xml:space="preserve">
+    <value>Vorwärts</value>
+  </data>
+  <data name="PageReload" xml:space="preserve">
+    <value>Neu laden</value>
+  </data>
+  <data name="PageTrouble" xml:space="preserve">
+    <value>Die Seite wurde beendet. Lade sie neu oder nutze „Im Browser öffnen“.</value>
+  </data>
+  <data name="PagesTitle" xml:space="preserve">
+    <value>Webseiten</value>
+  </data>
+  <data name="PagesNote" xml:space="preserve">
+    <value>Seiten anderer Websites, die in EVE Console angezeigt werden, halten dich dort angemeldet, nur auf diesem Computer und getrennt von deinem eigenen Browser. Beim Löschen wirst du überall abgemeldet, und EVE Console fragt vor dem Anzeigen jeder Website erneut.</value>
+  </data>
+  <data name="ClearPages" xml:space="preserve">
+    <value>Webseitendaten löschen</value>
+  </data>
+  <data name="PagesCleared" xml:space="preserve">
+    <value>Gelöscht.</value>
+  </data>
+  <data name="SetUpServer" xml:space="preserve">
+    <value>Eigenen einrichten…</value>
+  </data>
+  <data name="UpdateServer" xml:space="preserve">
+    <value>Server aktualisieren</value>
+  </data>
+  <data name="SetupTitle" xml:space="preserve">
+    <value>Eigenen Server einrichten</value>
+  </data>
+  <data name="SetupIntro" xml:space="preserve">
+    <value>Ein Server für deine Corporation oder Allianz, auf deinem eigenen Cloudflare-Konto. Nur Mitglieder können sich anmelden, und du legst fest, wer das ist. Für eine Corporation reicht der kostenlose Tarif von Cloudflare.</value>
+  </data>
+  <data name="SetupByHand" xml:space="preserve">
+    <value>Von Hand, oder mit Docker statt Cloudflare</value>
+  </data>
+  <data name="SetupStepEve" xml:space="preserve">
+    <value>1. Eine Anwendung bei EVE registrieren</value>
+  </data>
+  <data name="SetupEveNote" xml:space="preserve">
+    <value>Dein Server meldet Leute mit einer eigenen EVE-Anwendung an, die kein anderer Server benutzt. Wähle keine Scopes und trage genau diese Callback-Adresse ein:</value>
+  </data>
+  <data name="SetupEveLink" xml:space="preserve">
+    <value>Entwicklerseite von EVE</value>
+  </data>
+  <data name="SetupClientId" xml:space="preserve">
+    <value>Client ID</value>
+  </data>
+  <data name="SetupStepCloudflare" xml:space="preserve">
+    <value>2. Dein Cloudflare-Konto verbinden</value>
+  </data>
+  <data name="SetupTokenNote" xml:space="preserve">
+    <value>Erstelle ein Token aus der Vorlage Edit Cloudflare Workers und füge D1: Edit hinzu sowie, falls es fehlt, Workers R2 Storage: Edit. Für eine eigene Domain brauchst du für diese Domain auch DNS: Edit. R2, der Speicher für Bilder, muss im Dashboard von Cloudflare eingeschaltet sein; dafür wird auch im kostenlosen Tarif eine Karte verlangt. Das Token bleibt auf diesem Computer und ist dasselbe, das auch ein Webshop benutzt.</value>
+  </data>
+  <data name="SetupTokenLink" xml:space="preserve">
+    <value>Token erstellen</value>
+  </data>
+  <data name="SetupTokenSaved" xml:space="preserve">
+    <value>Gespeichert. Zum Ersetzen ein anderes einfügen.</value>
+  </data>
+  <data name="SetupTokenPaste" xml:space="preserve">
+    <value>Token einfügen</value>
+  </data>
+  <data name="SetupTokenWorks" xml:space="preserve">
+    <value>Das Token funktioniert für {0}.</value>
+  </data>
+  <data name="SetupStepServer" xml:space="preserve">
+    <value>3. Dein Server</value>
+  </data>
+  <data name="SetupName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SetupNameHint" xml:space="preserve">
+    <value>So sehen ihn die Mitglieder</value>
+  </data>
+  <data name="SetupAdmin" xml:space="preserve">
+    <value>Wer ihn verwaltet</value>
+  </data>
+  <data name="SetupWorker" xml:space="preserve">
+    <value>Name bei Cloudflare</value>
+  </data>
+  <data name="SetupSubdomain" xml:space="preserve">
+    <value>Dein workers.dev-Name</value>
+  </data>
+  <data name="SetupFree" xml:space="preserve">
+    <value>Kostenlose Adresse: {0}</value>
+  </data>
+  <data name="SetupOwnDomain" xml:space="preserve">
+    <value>Eine meiner Domains auf diesem Konto:</value>
+  </data>
+  <data name="SetupGo" xml:space="preserve">
+    <value>Einrichten</value>
+  </data>
+  <data name="SetupIncomplete" xml:space="preserve">
+    <value>Gib dem Server einen Namen und wähle, welcher Charakter ihn verwaltet.</value>
+  </data>
+  <data name="SetupBadClientId" xml:space="preserve">
+    <value>Das ist keine Client ID. Sie hat 32 Buchstaben und Ziffern und steht auf der Seite deiner Anwendung bei EVE.</value>
+  </data>
+  <data name="SetupBadWorker" xml:space="preserve">
+    <value>Der Name bei Cloudflare darf aus Kleinbuchstaben, Ziffern und Bindestrichen bestehen, höchstens {0}.</value>
+  </data>
+  <data name="SetupNoDomain" xml:space="preserve">
+    <value>{0} gehört zu keiner Domain dieses Cloudflare-Kontos. Füge die Domain zuerst bei Cloudflare hinzu oder nimm die kostenlose Adresse.</value>
+  </data>
+  <data name="SetupAddressTaken" xml:space="preserve">
+    <value>{0} wird auf diesem Cloudflare-Konto schon für etwas anderes benutzt.</value>
+  </data>
+  <data name="SetupNeedsSubdomain" xml:space="preserve">
+    <value>Dieses Cloudflare-Konto hat noch keinen workers.dev-Namen. Wähle einen.</value>
+  </data>
+  <data name="SetupSubdomainTaken" xml:space="preserve">
+    <value>{0}.workers.dev war nicht zu bekommen, vielleicht hat es schon jemand. Versuche einen anderen Namen. ({1})</value>
+  </data>
+  <data name="SetupClientIdUsed" xml:space="preserve">
+    <value>Ein anderer Server in deiner Liste benutzt diese EVE-Anwendung schon. Registriere eine nur für diesen Server.</value>
+  </data>
+  <data name="SetupWorkerTaken" xml:space="preserve">
+    <value>Auf diesem Cloudflare-Konto heißt schon etwas anderes {0}. Wähle bei Cloudflare einen anderen Namen, damit es nicht ersetzt wird.</value>
+  </data>
+  <data name="SetupNewerThere" xml:space="preserve">
+    <value>Der Server dort ist neuer als das, was diese EVE Console installieren kann, und wurde nicht verändert.</value>
+  </data>
+  <data name="SetupReading" xml:space="preserve">
+    <value>Neueste Version wird gesucht…</value>
+  </data>
+  <data name="SetupDatabase" xml:space="preserve">
+    <value>Datenbank wird vorbereitet…</value>
+  </data>
+  <data name="SetupBucket" xml:space="preserve">
+    <value>Speicher für Bilder wird vorbereitet…</value>
+  </data>
+  <data name="SetupUploading" xml:space="preserve">
+    <value>Version {0} wird hochgeladen…</value>
+  </data>
+  <data name="SetupOnAddress" xml:space="preserve">
+    <value>Wird unter {0} eingerichtet…</value>
+  </data>
+  <data name="SetupWaiting" xml:space="preserve">
+    <value>Warten auf Antwort. Bei einer neuen Adresse kann das ein, zwei Minuten dauern…</value>
+  </data>
+  <data name="SetupDone" xml:space="preserve">
+    <value>Dein Server läuft unter {0} und steht in deiner Liste. Melde dich dort an. Öffne dann Artikel, wähle den Server, klicke auf Gruppen und füge deine Corporation oder Allianz zu Mitglieder hinzu: Bis dahin kann sich sonst niemand anmelden.</value>
+  </data>
+  <data name="SetupNotAnswering" xml:space="preserve">
+    <value>Dein Server ist unter {0}, antwortet aber noch nicht. Füge diese Adresse in ein paar Minuten unter Weitere Server hinzu.</value>
+  </data>
+  <data name="SetupNotFromHere" xml:space="preserve">
+    <value>Dieser Server wurde nicht mit EVE Console eingerichtet und kann hier nicht aktualisiert werden.</value>
+  </data>
+  <data name="SetupGone" xml:space="preserve">
+    <value>Auf dem Cloudflare-Konto gibt es keinen Server namens {0} mehr.</value>
+  </data>
+  <data name="SetupIsNewest" xml:space="preserve">
+    <value>Er hat bereits die neueste Version, {0}.</value>
+  </data>
+  <data name="SetupUpdated" xml:space="preserve">
+    <value>Auf {0} aktualisiert.</value>
+  </data>
+  <data name="SetupNeedsToken" xml:space="preserve">
+    <value>Auf diesem Computer ist kein Cloudflare-Token gespeichert.</value>
+  </data>
+  <data name="SetupNeedsR2" xml:space="preserve">
+    <value>R2, der Speicher für Bilder, ist für dieses Cloudflare-Konto nicht eingeschaltet. Öffne R2 im Dashboard von Cloudflare, schalte es ein und versuche es noch einmal.</value>
+  </data>
+  <data name="SetupTokenShort" xml:space="preserve">
+    <value>Das Token darf das nicht. Es braucht Workers Scripts: Edit, D1: Edit und Workers R2 Storage: Edit, für eine eigene Domain auch Workers Routes: Edit und DNS: Edit. ({0})</value>
+  </data>
+  <data name="SetupNeedsNewerApp" xml:space="preserve">
+    <value>Der neueste Server braucht eine neuere EVE Console. Aktualisiere zuerst EVE Console.</value>
+  </data>
+  <data name="SetupNoRelease" xml:space="preserve">
+    <value>Es gibt keine Version, die installiert werden kann: {0}</value>
+  </data>
+  <data name="SetupTimedOut" xml:space="preserve">
+    <value>Es kam nicht rechtzeitig eine Antwort. Versuche es noch einmal: Es geht dort weiter, wo es aufgehört hat.</value>
+  </data>
+  <data name="SetupFailed" xml:space="preserve">
+    <value>Es wurde abgebrochen: {0} Versuche es noch einmal: Es geht dort weiter, wo es aufgehört hat.</value>
+  </data>
+  <data name="TabWebPage" xml:space="preserve">
+    <value>Webseite</value>
+  </data>
+  <data name="PageTypeHint" xml:space="preserve">
+    <value>Adresse, zum Beispiel example.com</value>
+  </data>
+  <data name="PageNotAddress" xml:space="preserve">
+    <value>Das ist keine Adresse einer Webseite.</value>
+  </data>
+  <data name="PageBlank" xml:space="preserve">
+    <value>Gib oben die Adresse einer Seite ein und drücke die Eingabetaste.</value>
+  </data>
+  <data name="PageAsk" xml:space="preserve">
+    <value>Hier soll eine Seite von {0} gezeigt werden. Die Website sieht deinen Besuch wie in einem Webbrowser.</value>
+  </data>
 </root>
