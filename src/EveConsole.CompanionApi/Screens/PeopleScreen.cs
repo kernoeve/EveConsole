@@ -69,9 +69,9 @@ public sealed class PeopleScreen(EntityBrowserService people, KillmailBrowserSer
         var seen  = what == EntityKind.Pilot ? await people.LastSeenAsync(id, ct).ConfigureAwait(false) : null;
         await Task.WhenAll(asked, record, history, known).ConfigureAwait(false);
 
-        // After the asking: a name this PC did not have is kept by it.
-        var detail = await people.DetailAsync(what, id, ct).ConfigureAwait(false) ?? throw new GoneException();
         var (facts, description, name) = await asked.ConfigureAwait(false);
+        // ⚠️ Only for want of a name: it goes through every kill there is to say when a pilot was last on one.
+        if (string.IsNullOrEmpty(name)) name = (await people.DetailAsync(what, id, ct).ConfigureAwait(false) ?? throw new GoneException()).Name;
         var stats = (await record.ConfigureAwait(false))?.Stats;
         facts ??= [];
 
@@ -84,7 +84,7 @@ public sealed class PeopleScreen(EntityBrowserService people, KillmailBrowserSer
             Say.Text(CorpText.TabDescription, description),
             new(PhoneText.PeopleKills, [.. (await known.ConfigureAwait(false)).Rows.Select(k => KillmailsScreen.Row(k, IsVictim(k, what, id), true))]),
             new(what == EntityKind.Pilot ? CorpText.TabCorpHistory : CorpText.TabAllianceHistory, [.. (await history.ConfigureAwait(false) ?? []).Take(MostHistory).Select(h => History(h, what))]),
-        ]), Title: name is { Length: > 0 } ? name : detail.Name, Note: facts.Count == 0 ? PhoneText.PeopleOnlyHere : null);
+        ]), Title: name, Note: facts.Count == 0 ? PhoneText.PeopleOnlyHere : null);
     }
 
     private static bool IsVictim(KillmailListRow k, EntityKind kind, long id) => id == (kind switch { EntityKind.Pilot => k.VictimCharId, EntityKind.PlayerCorp => k.VictimCorpId, _ => k.VictimAllianceId });
