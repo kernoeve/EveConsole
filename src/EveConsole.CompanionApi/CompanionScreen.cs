@@ -76,6 +76,7 @@ internal static class Say
     public static string Type(long id, PrintKind print = PrintKind.None) => $"types/{id}/{(print == PrintKind.None ? "icon" : PrintLabel.Picture(print))}";
     public static string Portrait(long id)    => $"characters/{id}/portrait";
     public static string Corporation(long id) => $"corporations/{id}/logo";
+    public static string Alliance(long id)    => $"alliances/{id}/logo";
     public static string Owner(long id, bool corporation) => corporation ? Corporation(id) : Portrait(id);
 }
 

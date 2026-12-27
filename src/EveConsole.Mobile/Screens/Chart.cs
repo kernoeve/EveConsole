@@ -43,8 +43,11 @@ public sealed class ChartVm : Observable, IItem
         if (at == _at || at < 0 || at >= Chart.Times.Count) return;
         At  = at;
         Day = Written(at);
-        for (var i = 0; i < Lines.Count; i++) Lines[i].Value = Of(i, at) is { } v ? IskText.Short(v) : "—";
+        for (var i = 0; i < Lines.Count; i++) Lines[i].Value = Of(i, at) is { } v ? Figure(v) : "—";
     }
+
+    /// <summary>Short, but not so short that a few percent all read the same.</summary>
+    private static string Figure(double v) => Math.Abs(v) < 10 ? v.ToString("0.##", CultureInfo.CurrentCulture) : IskText.Short(v);
 
     public double? Of(int line, int at) => Chart.Lines[line].Values is { } all && at < all.Count ? all[at] : null;
 

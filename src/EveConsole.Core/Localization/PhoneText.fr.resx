@@ -361,4 +361,112 @@
   <data name="FitOver" xml:space="preserve">
     <value>Ne rentre pas</value>
   </data>
+  <data name="IntelEverywhere" xml:space="preserve">
+    <value>Aucun de vos personnages n’est connecté : tout est affiché, le plus récent d’abord.</value>
+  </data>
+  <data name="IntelReach" xml:space="preserve">
+    <value>À {0} sauts au plus de vos personnages connectés.</value>
+  </data>
+  <data name="IntelNone" xml:space="preserve">
+    <value>Rien de signalé récemment.</value>
+  </data>
+  <data name="MapAboutSystem" xml:space="preserve">
+    <value>À propos de ce système</value>
+  </data>
+  <data name="MapNoSystem" xml:space="preserve">
+    <value>Aucun système de ce nom.</value>
+  </data>
+  <data name="MapHello" xml:space="preserve">
+    <value>Saisissez le nom d’un système pour le consulter.</value>
+  </data>
+  <data name="MapCharacters" xml:space="preserve">
+    <value>Vos personnages</value>
+  </data>
+  <data name="MapRoutes" xml:space="preserve">
+    <value>Itinéraires enregistrés</value>
+  </data>
+  <data name="MapOnline" xml:space="preserve">
+    <value>En ligne</value>
+  </data>
+  <data name="MapSecurity" xml:space="preserve">
+    <value>Sécurité</value>
+  </data>
+  <data name="MapJumpsDay" xml:space="preserve">
+    <value>Sauts, 24 h</value>
+  </data>
+  <data name="MapKillsDay" xml:space="preserve">
+    <value>Vaisseaux détruits, 24 h</value>
+  </data>
+  <data name="MapHourDay" xml:space="preserve">
+    <value>Dernière heure / 24 heures</value>
+  </data>
+  <data name="MapIncursion" xml:space="preserve">
+    <value>Incursion ici</value>
+  </data>
+  <data name="MapGates" xml:space="preserve">
+    <value>Portails vers</value>
+  </data>
+  <data name="MapSovStructures" xml:space="preserve">
+    <value>Structures de souveraineté</value>
+  </data>
+  <data name="MapStructures" xml:space="preserve">
+    <value>Stations et structures</value>
+  </data>
+  <data name="MapDistance" xml:space="preserve">
+    <value>Depuis vos personnages</value>
+  </data>
+  <data name="MapHere" xml:space="preserve">
+    <value>Ici</value>
+  </data>
+  <data name="MapHostiles" xml:space="preserve">
+    <value>{0:N0} hostiles</value>
+  </data>
+  <data name="MapLostLately" xml:space="preserve">
+    <value>{0:N0} pertes dans la dernière heure</value>
+  </data>
+  <data name="LpAbout" xml:space="preserve">
+    <value>ISK par point de loyauté, en moyenne sur les offres du magasin.</value>
+  </data>
+  <data name="LpHeld" xml:space="preserve">
+    <value>{0:N0} LP</value>
+  </data>
+  <data name="LpYours" xml:space="preserve">
+    <value>Où vous avez des LP</value>
+  </data>
+  <data name="LpOthers" xml:space="preserve">
+    <value>Autres corporations</value>
+  </data>
+  <data name="LpBest" xml:space="preserve">
+    <value>Le mieux : {0} à {1}</value>
+  </data>
+  <data name="LpBestOffer" xml:space="preserve">
+    <value>Meilleure offre</value>
+  </data>
+  <data name="LpMedian" xml:space="preserve">
+    <value>Médiane</value>
+  </data>
+  <data name="LpOffers" xml:space="preserve">
+    <value>Offres prises en compte</value>
+  </data>
+  <data name="LpWorkedOut" xml:space="preserve">
+    <value>Calculé</value>
+  </data>
+  <data name="IndexHello" xml:space="preserve">
+    <value>Aucun système n’est encore listé dans EVE Console. Saisissez un nom pour en consulter un.</value>
+  </data>
+  <data name="IndexWeek" xml:space="preserve">
+    <value>{0} points en une semaine</value>
+  </data>
+  <data name="IndexPercent" xml:space="preserve">
+    <value>Indice par jour, en %</value>
+  </data>
+  <data name="BattlesNone" xml:space="preserve">
+    <value>Aucune bataille n’est encore enregistrée dans EVE Console.</value>
+  </data>
+  <data name="BattlesFrom" xml:space="preserve">
+    <value>Combats d’au moins {0} pilotes, les plus coûteux d’abord.</value>
+  </data>
+  <data name="BattleDamage" xml:space="preserve">
+    <value>{0:N0} dégâts</value>
+  </data>
 </root>

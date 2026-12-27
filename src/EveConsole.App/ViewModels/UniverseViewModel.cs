@@ -1676,14 +1676,6 @@ public class UniverseViewModel : ReactiveObject
 
     /// <summary>An incursion's state as shown; ESI's own word for one not listed. The colours are
     /// keyed on ESI's word, never on this.</summary>
-    private static string IncursionStateLabel(string state) => state switch
-    {
-        "established" => MapText.IncursionEstablished,
-        "mobilizing"  => MapText.IncursionMobilizing,
-        "withdrawing" => MapText.IncursionWithdrawing,
-        _             => state,
-    };
-
     /// <summary>
     /// Incursions are scoped to a constellation, not a system, so every system in an affected
     /// constellation is coloured and the staging system is called out.
@@ -1710,7 +1702,7 @@ public class UniverseViewModel : ReactiveObject
         string Line(EveConsole.Models.MapIncursion i) =>
             string.Format(MapText.IncursionLine,
                 places.TryGetValue(i.ConstellationId, out var p) ? SdeNames.Constellation(i.ConstellationId, p.Name) : "",
-                IncursionStateLabel(i.State), i.Influence * 100, Faction(i.FactionId))
+                IncursionWords.State(i.State), i.Influence * 100, Faction(i.FactionId))
             + (i.HasBoss ? " · " + MapText.NodeBossUp : "");
         // The worst first: an established incursion is the one to know about.
         static int Rank(string state) => state.ToLowerInvariant() switch { "established" => 0, "mobilizing" => 1, "withdrawing" => 2, _ => 3 };
@@ -1726,7 +1718,7 @@ public class UniverseViewModel : ReactiveObject
                 styles[n.Id] = here.Count == 0
                     ? new MapNodeStyle(quiet, Detail: MapText.NodeNoIncursion)
                     : new MapNodeStyle(stateColor.GetValueOrDefault(here[0].State, quiet),
-                          Caption: IncursionStateLabel(here[0].State),
+                          Caption: IncursionWords.State(here[0].State),
                           Detail: string.Join("\n", here.Select(Line)));
                 continue;
             }
@@ -1741,7 +1733,7 @@ public class UniverseViewModel : ReactiveObject
             styles[n.Id] = new MapNodeStyle(
                 isStaging ? staging : stateColor.GetValueOrDefault(i.State, quiet),
                 Caption: isStaging ? MapText.NodeStaging : $"{i.Influence * 100:F0}%",
-                Detail: IncursionStateLabel(i.State) +
+                Detail: IncursionWords.State(i.State) +
                         (isStaging ? " · " + MapText.NodeStagingSystem : "") +
                         " · " + string.Format(MapText.NodeInfluence, i.Influence * 100) +
                         (i.HasBoss ? " · " + MapText.NodeBossUp : "") +
@@ -1749,7 +1741,7 @@ public class UniverseViewModel : ReactiveObject
         }
 
         legend.Add(new LegendEntryVm(MapText.LegendStagingSystem, staging));
-        foreach (var (state, c) in stateColor) legend.Add(new LegendEntryVm(IncursionStateLabel(state), c));
+        foreach (var (state, c) in stateColor) legend.Add(new LegendEntryVm(IncursionWords.State(state), c));
         legend.Add(new LegendEntryVm(string.Format(MapText.LegendIncursionsActive, inc.Count), quiet));
     }
 

@@ -361,4 +361,112 @@
   <data name="FitOver" xml:space="preserve">
     <value>装備しきれません</value>
   </data>
+  <data name="IntelEverywhere" xml:space="preserve">
+    <value>ログイン中のキャラクターがいないため、全域の情報を新しい順に表示しています。</value>
+  </data>
+  <data name="IntelReach" xml:space="preserve">
+    <value>ログイン中のキャラクターから{0}ジャンプ以内。</value>
+  </data>
+  <data name="IntelNone" xml:space="preserve">
+    <value>最近の報告はありません。</value>
+  </data>
+  <data name="MapAboutSystem" xml:space="preserve">
+    <value>この星系について</value>
+  </data>
+  <data name="MapNoSystem" xml:space="preserve">
+    <value>その名前の星系はありません。</value>
+  </data>
+  <data name="MapHello" xml:space="preserve">
+    <value>星系名を入力して検索します。</value>
+  </data>
+  <data name="MapCharacters" xml:space="preserve">
+    <value>自分のキャラクター</value>
+  </data>
+  <data name="MapRoutes" xml:space="preserve">
+    <value>保存したルート</value>
+  </data>
+  <data name="MapOnline" xml:space="preserve">
+    <value>オンライン</value>
+  </data>
+  <data name="MapSecurity" xml:space="preserve">
+    <value>セキュリティ</value>
+  </data>
+  <data name="MapJumpsDay" xml:space="preserve">
+    <value>ジャンプ（24時間）</value>
+  </data>
+  <data name="MapKillsDay" xml:space="preserve">
+    <value>艦船撃破（24時間）</value>
+  </data>
+  <data name="MapHourDay" xml:space="preserve">
+    <value>過去1時間 / 24時間</value>
+  </data>
+  <data name="MapIncursion" xml:space="preserve">
+    <value>ここでの侵略</value>
+  </data>
+  <data name="MapGates" xml:space="preserve">
+    <value>スターゲートの行き先</value>
+  </data>
+  <data name="MapSovStructures" xml:space="preserve">
+    <value>主権ストラクチャ</value>
+  </data>
+  <data name="MapStructures" xml:space="preserve">
+    <value>ステーションとストラクチャ</value>
+  </data>
+  <data name="MapDistance" xml:space="preserve">
+    <value>自分のキャラクターから</value>
+  </data>
+  <data name="MapHere" xml:space="preserve">
+    <value>ここ</value>
+  </data>
+  <data name="MapHostiles" xml:space="preserve">
+    <value>敵対 {0:N0}</value>
+  </data>
+  <data name="MapLostLately" xml:space="preserve">
+    <value>過去1時間の損失 {0:N0}</value>
+  </data>
+  <data name="LpAbout" xml:space="preserve">
+    <value>ストアの全オファーの平均で見た、ロイヤルティポイント1点あたりのISK。</value>
+  </data>
+  <data name="LpHeld" xml:space="preserve">
+    <value>{0:N0} LP</value>
+  </data>
+  <data name="LpYours" xml:space="preserve">
+    <value>LPを持っているコーポレーション</value>
+  </data>
+  <data name="LpOthers" xml:space="preserve">
+    <value>その他のコーポレーション</value>
+  </data>
+  <data name="LpBest" xml:space="preserve">
+    <value>最良: {0}（{1}）</value>
+  </data>
+  <data name="LpBestOffer" xml:space="preserve">
+    <value>最良のオファー</value>
+  </data>
+  <data name="LpMedian" xml:space="preserve">
+    <value>中央値</value>
+  </data>
+  <data name="LpOffers" xml:space="preserve">
+    <value>計算したオファー</value>
+  </data>
+  <data name="LpWorkedOut" xml:space="preserve">
+    <value>計算日時</value>
+  </data>
+  <data name="IndexHello" xml:space="preserve">
+    <value>EVE Consoleにはまだ星系が登録されていません。名前を入力して検索できます。</value>
+  </data>
+  <data name="IndexWeek" xml:space="preserve">
+    <value>1週間で{0}ポイント</value>
+  </data>
+  <data name="IndexPercent" xml:space="preserve">
+    <value>日別の指数（%）</value>
+  </data>
+  <data name="BattlesNone" xml:space="preserve">
+    <value>EVE Consoleにはまだ戦闘が保存されていません。</value>
+  </data>
+  <data name="BattlesFrom" xml:space="preserve">
+    <value>{0}人以上の戦闘を、損失の大きい順に表示。</value>
+  </data>
+  <data name="BattleDamage" xml:space="preserve">
+    <value>ダメージ {0:N0}</value>
+  </data>
 </root>

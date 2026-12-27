@@ -43,6 +43,11 @@ public sealed record LpValues(
 /// </summary>
 public class LpValueService(IDbContextFactory<AppDbContext> dbFactory, AppErrorLogger errors) : ReactiveObject
 {
+    /// <summary>ISK per LP as it is shown: values span several orders of magnitude between corporations, so the
+    /// precision follows the number rather than being fixed.</summary>
+    public static string Shown(double iskPerLp) =>
+        Math.Abs(iskPerLp) >= 100 ? iskPerLp.ToString("N0") : Math.Abs(iskPerLp) >= 1 ? iskPerLp.ToString("N2") : iskPerLp.ToString("N4");
+
     /// <summary>
     /// ISK per LP for one offer. Null when it cannot be worked out — no price for the
     /// output, no LP cost, or no quantity — which is different from zero and must stay so.

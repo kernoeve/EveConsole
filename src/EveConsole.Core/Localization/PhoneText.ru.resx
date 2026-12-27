@@ -361,4 +361,112 @@
   <data name="FitOver" xml:space="preserve">
     <value>Не помещается</value>
   </data>
+  <data name="IntelEverywhere" xml:space="preserve">
+    <value>Никто из ваших персонажей не в игре, поэтому показано всё отовсюду, сначала новое.</value>
+  </data>
+  <data name="IntelReach" xml:space="preserve">
+    <value>Не дальше {0} прыжков от ваших персонажей в игре.</value>
+  </data>
+  <data name="IntelNone" xml:space="preserve">
+    <value>В последнее время сообщений не было.</value>
+  </data>
+  <data name="MapAboutSystem" xml:space="preserve">
+    <value>Об этой системе</value>
+  </data>
+  <data name="MapNoSystem" xml:space="preserve">
+    <value>Нет системы с таким названием.</value>
+  </data>
+  <data name="MapHello" xml:space="preserve">
+    <value>Введите название системы, чтобы найти её.</value>
+  </data>
+  <data name="MapCharacters" xml:space="preserve">
+    <value>Ваши персонажи</value>
+  </data>
+  <data name="MapRoutes" xml:space="preserve">
+    <value>Сохранённые маршруты</value>
+  </data>
+  <data name="MapOnline" xml:space="preserve">
+    <value>В игре</value>
+  </data>
+  <data name="MapSecurity" xml:space="preserve">
+    <value>Безопасность</value>
+  </data>
+  <data name="MapJumpsDay" xml:space="preserve">
+    <value>Прыжки, 24 ч</value>
+  </data>
+  <data name="MapKillsDay" xml:space="preserve">
+    <value>Сбито кораблей, 24 ч</value>
+  </data>
+  <data name="MapHourDay" xml:space="preserve">
+    <value>За час / за 24 часа</value>
+  </data>
+  <data name="MapIncursion" xml:space="preserve">
+    <value>Вторжение здесь</value>
+  </data>
+  <data name="MapGates" xml:space="preserve">
+    <value>Врата в системы</value>
+  </data>
+  <data name="MapSovStructures" xml:space="preserve">
+    <value>Сооружения суверенитета</value>
+  </data>
+  <data name="MapStructures" xml:space="preserve">
+    <value>Станции и сооружения</value>
+  </data>
+  <data name="MapDistance" xml:space="preserve">
+    <value>От ваших персонажей</value>
+  </data>
+  <data name="MapHere" xml:space="preserve">
+    <value>Здесь</value>
+  </data>
+  <data name="MapHostiles" xml:space="preserve">
+    <value>враждебных: {0:N0}</value>
+  </data>
+  <data name="MapLostLately" xml:space="preserve">
+    <value>потерь за час: {0:N0}</value>
+  </data>
+  <data name="LpAbout" xml:space="preserve">
+    <value>ISK за одно очко лояльности, в среднем по предложениям магазина.</value>
+  </data>
+  <data name="LpHeld" xml:space="preserve">
+    <value>{0:N0} LP</value>
+  </data>
+  <data name="LpYours" xml:space="preserve">
+    <value>Где у вас есть LP</value>
+  </data>
+  <data name="LpOthers" xml:space="preserve">
+    <value>Другие корпорации</value>
+  </data>
+  <data name="LpBest" xml:space="preserve">
+    <value>Лучшее: {0} — {1}</value>
+  </data>
+  <data name="LpBestOffer" xml:space="preserve">
+    <value>Лучшее предложение</value>
+  </data>
+  <data name="LpMedian" xml:space="preserve">
+    <value>Медиана</value>
+  </data>
+  <data name="LpOffers" xml:space="preserve">
+    <value>Учтено предложений</value>
+  </data>
+  <data name="LpWorkedOut" xml:space="preserve">
+    <value>Рассчитано</value>
+  </data>
+  <data name="IndexHello" xml:space="preserve">
+    <value>В EVE Console ещё нет списка систем. Введите название, чтобы найти систему.</value>
+  </data>
+  <data name="IndexWeek" xml:space="preserve">
+    <value>{0} п. за неделю</value>
+  </data>
+  <data name="IndexPercent" xml:space="preserve">
+    <value>Индекс по дням, в %</value>
+  </data>
+  <data name="BattlesNone" xml:space="preserve">
+    <value>В EVE Console ещё нет сохранённых сражений.</value>
+  </data>
+  <data name="BattlesFrom" xml:space="preserve">
+    <value>Бои с участием не менее {0} пилотов, сначала самые дорогие.</value>
+  </data>
+  <data name="BattleDamage" xml:space="preserve">
+    <value>урон {0:N0}</value>
+  </data>
 </root>

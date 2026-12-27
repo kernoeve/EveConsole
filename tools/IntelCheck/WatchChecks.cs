@@ -144,7 +144,7 @@ namespace EveConsole.Tools.IntelCheck
                 var kill = Seen(P1, S2, Now.AddDays(-3).AddMinutes(-5), IntelLastSeenSource.KillVictim);
                 line = EveConsole.ViewModels.EntityTabViewModel.LastSeenLine(kill, "XQ1-Z2", Now);
                 c.Check("pilot page: days for an old sighting, and a loss said as one", line == "Last seen in XQ1-Z2, 3 d ago · Lost a ship", line);
-                c.Check("ages: minutes within the hour", EveConsole.ViewModels.IntelWords.LongAge(Ago(42), Now) == "42 min");
+                c.Check("ages: minutes within the hour", EveConsole.Services.Intel.IntelWords.LongAge(Ago(42), Now) == "42 min");
             }
             finally
             {

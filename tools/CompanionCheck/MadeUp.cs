@@ -75,6 +75,7 @@ internal static class MadeUp
         Post(db, now);
         Rooms(db, now);
         MadeUpPlans.Fill(db, now);
+        MadeUpPlaces.Fill(db, now);
     }
 
     /// <summary>Contracts, what buyers ordered, and the shop they ordered it in.</summary>

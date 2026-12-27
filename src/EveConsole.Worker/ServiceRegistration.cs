@@ -292,6 +292,11 @@ public static class ServiceRegistration
         services.AddSingleton<ICompanionScreen, TradeScreen>();
         services.AddSingleton<ICompanionScreen, StandingOrdersScreen>();
         services.AddSingleton<ICompanionScreen, MarketLevelsScreen>();
+        services.AddSingleton<ICompanionScreen, LpValuesScreen>();
+        services.AddSingleton<ICompanionScreen, SystemIndexScreen>();
+        services.AddSingleton<ICompanionScreen, MapScreen>();
+        services.AddSingleton<ICompanionScreen, IntelScreen>();
+        services.AddSingleton<ICompanionScreen, BattlesScreen>();
         services.AddSingleton<ICompanionScreen, ChatScreen>();
         services.AddSingleton<LookUpConversation>();
         services.AddSingleton<ICompanionScreen, AgentScreen>();

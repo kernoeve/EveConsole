@@ -1083,7 +1083,7 @@ public class EntityTabViewModel : ReactiveObject, IOpensSystemMap
         var at = EveConsole.Services.Intel.IntelSnapshotBuilder.TryParse(row.SeenAt, out var t) ? t : now;
         var parts = new List<string>
         {
-            string.Format(System.Globalization.CultureInfo.CurrentCulture, IntelText.PilotLastSeen, system, IntelWords.LongAge(at, now)),
+            string.Format(System.Globalization.CultureInfo.CurrentCulture, IntelText.PilotLastSeen, system, EveConsole.Services.Intel.IntelWords.LongAge(at, now)),
         };
         if (row.ShipTypeId is > 0 and int type) parts.Add(SdeNames.Type(type, row.ShipName ?? ""));
         else if (row.ShipName is { Length: > 0 } ship) parts.Add(ship);
