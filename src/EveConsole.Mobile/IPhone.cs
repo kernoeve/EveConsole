@@ -17,6 +17,13 @@ public interface IPhone
     /// <summary>What the camera read, or null when the user gave up.</summary>
     Task<string?> ScanAsync(string prompt);
 
+    // ── Its lock ──
+
+    /// <summary>Whether the phone has a lock of its own, which this app can ask for too.</summary>
+    bool CanLock { get; }
+    /// <summary>Has its owner show a finger, their face or the phone's PIN. False when they would not or could not.</summary>
+    Task<bool> UnlockAsync(string title);
+
     // ── Notifications ──
 
     /// <summary>Whether the phone shows any of this app's.</summary>

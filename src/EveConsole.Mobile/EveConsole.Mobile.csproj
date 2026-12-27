@@ -28,6 +28,11 @@
     <Compile Include="..\EveConsole.App\Services\AppThemes.cs" Link="Shared\AppThemes.cs" />
     <AvaloniaResource Include="..\EveConsole.App\Themes\Palette.axaml" Link="Shared\Palette.axaml" />
     <AvaloniaResource Include="..\EveConsole.App\Assets\logo_mark.png" Link="Shared\logo_mark.png" />
+    <!-- What the app shows of the licenses of what is in it. notices.txt is kept by hand: packaging/android/README.md. -->
+    <AvaloniaResource Include="Assets\notices.txt" />
+    <AvaloniaResource Include="..\..\LICENSE" Link="Assets\gpl.txt" />
+    <AvaloniaResource Include="..\..\licenses\dotnet-runtime-THIRD-PARTY-NOTICES.txt" Link="Assets\dotnet.txt" />
+    <AvaloniaResource Include="..\..\licenses\SkiaSharp.NativeAssets.Linux-THIRD-PARTY-NOTICES.txt" Link="Assets\skiasharp.txt" />
   </ItemGroup>
 
   <!-- As in EveConsole.Core.csproj: the English file becomes the class MobileText. -->

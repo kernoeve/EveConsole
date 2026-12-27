@@ -226,4 +226,22 @@
   <data name="NotLetIn" xml:space="preserve">
     <value>ПК не допустил этот телефон.</value>
   </data>
+  <data name="LockSwitch" xml:space="preserve">
+    <value>Блокировать приложение</value>
+  </data>
+  <data name="LockNote" xml:space="preserve">
+    <value>При открытии запрашивает отпечаток пальца, лицо или PIN-код телефона.</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>Разблокировать</value>
+  </data>
+  <data name="UnlockTitle" xml:space="preserve">
+    <value>Разблокировать EVE Console</value>
+  </data>
+  <data name="AppVersionLabel" xml:space="preserve">
+    <value>Версия приложения</value>
+  </data>
+  <data name="Licences" xml:space="preserve">
+    <value>Лицензии</value>
+  </data>
 </root>

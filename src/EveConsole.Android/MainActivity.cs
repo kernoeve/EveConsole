@@ -54,6 +54,43 @@ public sealed class MainActivity : AvaloniaMainActivity
         if (intent?.GetStringExtra(Notifications.Opens) is { Length: > 0 } opens) (Avalonia.Application.Current as PhoneApp)?.Model?.GoFromOutside(opens);
     }
 
+    // ── The phone's lock ──
+
+    private const int UnlockRequest = 0x5CC;
+    private TaskCompletionSource<bool>? _unlock;
+
+    public Task<bool> UnlockAsync(string title)
+    {
+        _unlock?.TrySetResult(false);
+        var answer = _unlock = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        if (OperatingSystem.IsAndroidVersionAtLeast(30))
+        {
+            new global::Android.Hardware.Biometrics.BiometricPrompt.Builder(this).SetTitle(title)
+                .SetAllowedAuthenticators((int)(global::Android.Hardware.Biometrics.BiometricManagerAuthenticators.BiometricWeak | global::Android.Hardware.Biometrics.BiometricManagerAuthenticators.DeviceCredential))
+                .Build().Authenticate(new CancellationSignal(), MainExecutor!, new Unlocked(answer));
+        }
+        // Before Android 11, its own page for the PIN, which takes a finger too where the phone has one set up.
+#pragma warning disable CA1422
+        else if (((KeyguardManager)GetSystemService(KeyguardService)!).CreateConfirmDeviceCredentialIntent(title, (string?)null) is { } ask) StartActivityForResult(ask, UnlockRequest);
+#pragma warning restore CA1422
+        else answer.TrySetResult(false);
+        return answer.Task;
+    }
+
+    private sealed class Unlocked(TaskCompletionSource<bool> answer) : global::Android.Hardware.Biometrics.BiometricPrompt.AuthenticationCallback
+    {
+        public override void OnAuthenticationSucceeded(global::Android.Hardware.Biometrics.BiometricPrompt.AuthenticationResult? result) => answer.TrySetResult(true);
+        // A finger that is not known is asked for again by the phone itself; this is the end of asking.
+        public override void OnAuthenticationError(global::Android.Hardware.Biometrics.BiometricErrorCode errorCode, Java.Lang.ICharSequence? errString) => answer.TrySetResult(false);
+    }
+
+    protected override void OnPause()
+    {
+        // A locked app does not show itself in the list of recent ones either.
+        if (OperatingSystem.IsAndroidVersionAtLeast(33)) SetRecentsScreenshotEnabled((Avalonia.Application.Current as PhoneApp)?.Model?.Store.Lock != true);
+        base.OnPause();
+    }
+
     private const int NotifyRequest = 0x5CB;
     private TaskCompletionSource<bool>? _allow;
 
@@ -78,6 +115,7 @@ public sealed class MainActivity : AvaloniaMainActivity
         if (Current == this) Current = null;
         _scan?.TrySetResult(null);
         _allow?.TrySetResult(false);
+        _unlock?.TrySetResult(false);
         base.OnDestroy();
     }
 
@@ -99,6 +137,7 @@ public sealed class MainActivity : AvaloniaMainActivity
     protected override void OnActivityResult(int requestCode, [GeneratedEnum] Result resultCode, Intent? data)
     {
         base.OnActivityResult(requestCode, resultCode, data!);
+        if (requestCode == UnlockRequest) _unlock?.TrySetResult(resultCode == Result.Ok);
         if (requestCode == ScanRequest) _scan?.TrySetResult(resultCode == Result.Ok ? data?.GetStringExtra("SCAN_RESULT") : null);
     }
 }

@@ -226,4 +226,22 @@
   <data name="NotLetIn" xml:space="preserve">
     <value>Der PC hat dieses Handy nicht zugelassen.</value>
   </data>
+  <data name="LockSwitch" xml:space="preserve">
+    <value>App sperren</value>
+  </data>
+  <data name="LockNote" xml:space="preserve">
+    <value>Fragt beim Öffnen nach deinem Fingerabdruck, deinem Gesicht oder der PIN des Handys.</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>Entsperren</value>
+  </data>
+  <data name="UnlockTitle" xml:space="preserve">
+    <value>EVE Console entsperren</value>
+  </data>
+  <data name="AppVersionLabel" xml:space="preserve">
+    <value>Version der Handy-App</value>
+  </data>
+  <data name="Licences" xml:space="preserve">
+    <value>Lizenzen</value>
+  </data>
 </root>

@@ -29,6 +29,11 @@ internal static partial class ScreenChecks
         public string Platform => "Android 16";
         public string DataFolder => folder;
         public Task<string?> ScanAsync(string prompt) => Task.FromResult(InView);
+        public bool CanLock { get; set; } = true;
+        /// <summary>Whether whoever holds it has the right finger, and how often they were asked for it.</summary>
+        public bool IsOwner { get; set; }
+        public int  Asked   { get; private set; }
+        public Task<bool> UnlockAsync(string title) { Asked++; return Task.FromResult(IsOwner); }
         public bool CanNotify { get; set; }
         /// <summary>What its owner says when asked.</summary>
         public bool Allows { get; set; }
@@ -183,6 +188,8 @@ internal static partial class ScreenChecks
         Check("which PC it is", app.Screen is ConnectionViewModel { Addresses.Length: > 0 } page && page.Name == Environment.MachineName);
         Shot("7-connection");
         await NewsChecks.SwitchesAsync(phone, app, Shot);
+        await LockAsync(phone, app);
+        await LicencesAsync(app);
         await TapAsync("Leave");
         Check("disconnecting asks first", app.Screen is ConnectionViewModel { IsAsking: true });
         Check("the back button goes back", app.Back() && app.Screen == overview && !app.Back());
@@ -213,6 +220,69 @@ internal static partial class ScreenChecks
         }
         app.Dispose();
         _window.Close();
+    }
+
+    // ── The lock, and what the app is made of ────────────────────────────────
+
+    private static async Task LockAsync(FakePhone phone, PhoneViewModel app)
+    {
+        var settings = (ConnectionViewModel)app.Screen!;
+        settings.IsLockOn = true;
+        await SettleAsync();
+        Check("a lock its owner cannot open is not turned on", !settings.IsLockOn && !app.Store.Lock && phone.Asked == 1, $"{phone.Asked}");
+        phone.IsOwner = true;
+        settings.IsLockOn = true;
+        await SettleAsync();
+        Check("one they can open is", settings.IsLockOn && app.Store.Lock && !app.IsLocked);
+
+        app.InFront(false);
+        app.InFront(true);
+        Check("a look at another app does not lock it", !app.IsLocked);
+        var after = PhoneViewModel.LockAfter;
+        PhoneViewModel.LockAfter = TimeSpan.FromSeconds(-1);
+        phone.IsOwner = false;
+        app.InFront(false);
+        app.InFront(true);
+        PhoneViewModel.LockAfter = after;
+        await SettleAsync();
+        Check("back after longer, nothing of it is shown to somebody else", app.IsLocked && Named<ContentControl>("Page") is null && Named<Button>("Unlock") is not null);
+        Shot("10-locked");
+        Check("nor by going back", !app.Back() && app.IsLocked);
+        await TapAsync("Unlock");
+        Check("nor by asking again", app.IsLocked);
+        phone.IsOwner = true;
+        await TapAsync("Unlock");
+        Check("its owner is back where they were", !app.IsLocked && app.Screen == settings && Named<ContentControl>("Page") is not null);
+        using (var again = new PhoneViewModel(phone)) Check("the app started anew is locked", again.IsLocked);
+
+        phone.IsOwner = false;
+        settings.IsLockOn = false;
+        await SettleAsync();
+        Check("somebody else does not turn it off", settings.IsLockOn && app.Store.Lock);
+        phone.IsOwner = true;
+        settings.IsLockOn = false;
+        await SettleAsync();
+        Check("its owner does", !settings.IsLockOn && !app.Store.Lock);
+    }
+
+    private static async Task LicencesAsync(PhoneViewModel app)
+    {
+        var settings = app.Screen;
+        await TapAsync("Licences");
+        Check("the licenses of what is in it", app.Screen is LicencesViewModel { Documents.Count: 4 });
+        foreach (var document in ((LicencesViewModel)app.Screen!).Documents)
+        {
+            await document.Choose.RunAsync();
+            await SettleAsync();
+            // ⚠️ Laid out line by line as they come on screen: thousands at once would hold a phone up for seconds.
+            var drawn = Named<ItemsControl>("Lines")?.GetVisualDescendants().OfType<TextBlock>().Count() ?? 0;
+            Check($"{document.Id} is there to read", app.Screen is DocumentViewModel { Lines.Count: > 100 } && drawn is > 10 and < 200, $"{(app.Screen as DocumentViewModel)?.Lines.Count} lines, {drawn} drawn");
+            if (document.Id == "notices.txt") Shot("11-licenses");
+            app.Back();
+        }
+        app.Back();
+        await SettleAsync();
+        Check("and back", app.Screen == settings);
     }
 
     // ── Help ─────────────────────────────────────────────────────────────────

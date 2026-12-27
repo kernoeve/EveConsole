@@ -226,4 +226,22 @@
   <data name="NotLetIn" xml:space="preserve">
     <value>El PC no ha permitido este teléfono.</value>
   </data>
+  <data name="LockSwitch" xml:space="preserve">
+    <value>Bloquear la app</value>
+  </data>
+  <data name="LockNote" xml:space="preserve">
+    <value>Pide tu huella, tu cara o el PIN del teléfono al abrirla.</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>Desbloquear</value>
+  </data>
+  <data name="UnlockTitle" xml:space="preserve">
+    <value>Desbloquear EVE Console</value>
+  </data>
+  <data name="AppVersionLabel" xml:space="preserve">
+    <value>Versión de la app</value>
+  </data>
+  <data name="Licences" xml:space="preserve">
+    <value>Licencias</value>
+  </data>
 </root>

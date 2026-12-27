@@ -300,4 +300,28 @@
     <value>The PC did not let this phone in.</value>
     <comment>The PC's user said no, or nothing.</comment>
   </data>
+  <data name="LockSwitch" xml:space="preserve">
+    <value>Lock the app</value>
+    <comment>Switch: the app asks for the phone's lock each time it is opened.</comment>
+  </data>
+  <data name="LockNote" xml:space="preserve">
+    <value>Asks for your fingerprint, your face or the phone's PIN when it is opened.</value>
+    <comment>Under that switch.</comment>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>Unlock</value>
+    <comment>Button on the locked app.</comment>
+  </data>
+  <data name="UnlockTitle" xml:space="preserve">
+    <value>Unlock EVE Console</value>
+    <comment>Title of the phone's own window that asks for a finger, face or PIN.</comment>
+  </data>
+  <data name="AppVersionLabel" xml:space="preserve">
+    <value>Phone app version</value>
+    <comment>Over the version of the phone app itself.</comment>
+  </data>
+  <data name="Licences" xml:space="preserve">
+    <value>Licenses</value>
+    <comment>Button and page title: the licenses of the software in the app.</comment>
+  </data>
 </root>

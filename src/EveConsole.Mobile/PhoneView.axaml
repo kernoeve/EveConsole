@@ -512,6 +512,25 @@
             </Border>
             <TextBlock Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" Text="{Binding Refused}" IsVisible="{Binding Refused, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
             <TextBlock Classes="note" Text="{x:Static loc:MobileText.NotifyNote}" />
+            <Border Classes="card" Padding="14 8" IsVisible="{Binding CanLock}">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Margin="0 6 12 6">
+                  <TextBlock Text="{x:Static loc:MobileText.LockSwitch}" />
+                  <TextBlock Classes="note" Text="{x:Static loc:MobileText.LockNote}" />
+                </StackPanel>
+                <ToggleSwitch Grid.Column="1" Name="Lock" IsChecked="{Binding IsLockOn}" OnContent="" OffContent="" MinHeight="48" MinWidth="48"
+                              AutomationProperties.Name="{x:Static loc:MobileText.LockSwitch}" />
+              </Grid>
+            </Border>
+            <Border Classes="card" Padding="14 8">
+              <Grid ColumnDefinitions="*,Auto">
+                <StackPanel VerticalAlignment="Center" Margin="0 6 12 6">
+                  <TextBlock Classes="note" Text="{x:Static loc:MobileText.AppVersionLabel}" />
+                  <TextBlock Text="{Binding AppVersion}" />
+                </StackPanel>
+                <Button Name="Licences" Grid.Column="1" Classes="quiet" Content="{x:Static loc:MobileText.Licences}" Command="{Binding Licences}" />
+              </Grid>
+            </Border>
             <Button Name="Leave" Content="{x:Static loc:MobileText.Leave}" Command="{Binding Leave}" HorizontalAlignment="Stretch" Margin="0 12 0 0"
                     Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}" />
             <TextBlock Classes="note" Text="{x:Static loc:MobileText.LeaveNote}" IsVisible="{Binding IsAsking}" />
@@ -520,10 +539,43 @@
         </ScrollViewer>
       </Grid>
     </DataTemplate>
+
+    <!-- ── The licenses ──────────────────────────────────────────────────── -->
+    <DataTemplate x:DataType="m:LicencesViewModel">
+      <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="Auto,*" Margin="4 6">
+          <Button Name="Back" Classes="icon" Command="{Binding Back}" AutomationProperties.Name="{x:Static loc:MobileText.Back}">
+            <Path Data="M20,12 L4,12 M11,5 L4,12 L11,19" />
+          </Button>
+          <TextBlock Grid.Column="1" Text="{x:Static loc:MobileText.Licences}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8 0" Foreground="{DynamicResource TextBrightBrush}" />
+        </Grid>
+        <ScrollViewer Grid.Row="1">
+          <ItemsControl Name="Documents" Margin="16 10 16 24" ItemsSource="{Binding Documents}" ItemTemplate="{StaticResource MenuLine}" />
+        </ScrollViewer>
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:DataType="m:DocumentViewModel">
+      <Grid RowDefinitions="Auto,*">
+        <Grid ColumnDefinitions="Auto,*" Margin="4 6">
+          <Button Name="Back" Classes="icon" Command="{Binding Back}" AutomationProperties.Name="{x:Static loc:MobileText.Back}">
+            <Path Data="M20,12 L4,12 M11,5 L4,12 L11,19" />
+          </Button>
+          <TextBlock Grid.Column="1" Text="{Binding Title}" FontSize="18" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8 0" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource TextBrightBrush}" />
+        </Grid>
+        <ScrollViewer Grid.Row="1">
+          <ItemsControl Name="Lines" Margin="16 4 16 24" ItemsSource="{Binding Lines}">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String"><TextBlock Text="{Binding}" FontSize="13" MinHeight="16" TextWrapping="Wrap" Foreground="{DynamicResource TextSecondaryBrush}" /></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </Grid>
+    </DataTemplate>
   </UserControl.DataTemplates>
 
   <Grid RowDefinitions="*,Auto">
-    <ContentControl Name="Page" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+    <ContentControl Name="Page" IsVisible="{Binding !IsLocked}" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
 
     <Border Grid.Row="1" IsVisible="{Binding HasTabs}" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0">
       <ItemsControl Name="Tabs" ItemsSource="{Binding Tabs}">
@@ -550,6 +602,14 @@
           <Button Name="No" Classes="quiet" Content="{x:Static loc:MobileText.Cancel}" Command="{Binding No}" HorizontalAlignment="Stretch" IsVisible="{Binding HasNo}" />
         </StackPanel>
       </Border>
+    </Border>
+
+    <!-- ── Locked ──────────────────────────────────────────────────────── -->
+    <Border Name="Locked" Grid.RowSpan="2" Background="{DynamicResource SurfaceBaseBrush}" IsVisible="{Binding IsLocked}">
+      <StackPanel VerticalAlignment="Center" Margin="24" Spacing="24" MaxWidth="420">
+        <Border Width="112" Height="112" CornerRadius="24" ClipToBounds="True"><Image Source="avares://EveConsole.Mobile/Shared/logo_mark.png" /></Border>
+        <Button Name="Unlock" Classes="main" Content="{x:Static loc:MobileText.Unlock}" Command="{Binding Unlock}" HorizontalAlignment="Stretch" />
+      </StackPanel>
     </Border>
   </Grid>
 </UserControl>

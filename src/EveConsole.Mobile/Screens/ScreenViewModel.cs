@@ -247,7 +247,7 @@ public sealed class MoreViewModel : Observable
     public MoreViewModel(PhoneViewModel app, IEnumerable<MenuEntry> screens)
     {
         Screens = [.. screens.Select(s => new TabVm(s.Id, s.Name, Icons.Of(s.Icon), () => app.Go(s.Id, s.Name)))];
-        Connection = new("", MobileText.Connection, Icons.Of("computer"), app.ShowConnection);
+        Connection = new("", MobileText.PhoneSettings, Icons.Of("settings"), app.ShowConnection);
     }
 
     public IReadOnlyList<TabVm> Screens { get; }
@@ -274,7 +274,7 @@ internal static class Icons
     {
         ["home"]      = "M4,11 L12,4 L20,11 M6,9.5 L6,20 L18,20 L18,9.5",
         ["more"]      = "M4,6 L20,6 M4,12 L20,12 M4,18 L20,18",
-        ["computer"]  = "M3,4 L21,4 L21,16 L3,16 Z M8,20 L16,20 M12,16 L12,20",
+        ["settings"]  = "M3,7 L13,7 M18,7 L21,7 M3,17 L6,17 M11,17 L21,17 M13,7 A2.5,2.5 0 1 1 18,7 A2.5,2.5 0 1 1 13,7 M6,17 A2.5,2.5 0 1 1 11,17 A2.5,2.5 0 1 1 6,17",
         ["alarm"]     = "M12,3 A6,6 0 0 1 18,9 L18,14 L20,17 L4,17 L6,14 L6,9 A6,6 0 0 1 12,3 M10,20 L14,20",
         ["checklist"] = "M4,6 L5.5,7.5 L8,4.5 M4,13 L5.5,14.5 L8,11.5 M4,20 L5.5,21.5 L8,18.5 M12,6 L20,6 M12,13 L20,13 M12,20 L20,20",
         ["factory"]   = "M3,20 L3,10 L9,14 L9,10 L15,14 L15,4 L20,4 L20,20 Z M7,17 L8,17 M12,17 L13,17",

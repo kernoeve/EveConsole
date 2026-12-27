@@ -103,7 +103,13 @@ public sealed class WatchService : Service
         var watch = _watch = new(phone, store);
         _ = Task.Run(async () =>
         {
-            using (watch) await watch.RunAsync(stop.Token);
+            using (watch)
+                while (!stop.IsCancellationRequested)
+                {
+                    try { await watch.RunAsync(stop.Token); break; }
+                    // A full phone, say. ⚠️ Not the end of it: the service would stand there and watch nothing.
+                    catch (IOException) { await Task.Delay(TimeSpan.FromMinutes(1)); }
+                }
             if (!stop.IsCancellationRequested) StopSelf(startId);
         });
         _networks = new(watch);

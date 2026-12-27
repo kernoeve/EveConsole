@@ -26,11 +26,14 @@ and draws the same as a code, that an emulated phone on this PC can use:
 adb shell "am start -a android.intent.action.VIEW -d 'LINK' com.eveconsole.mobile"
 ```
 
+A line typed at it is an alarm going off, for the phone's notifications; one that ends in a question mark can be answered. A phone
+that connects with the address, `10.0.2.2:21599`, is let in after a few seconds.
+
 The screens themselves need no phone at all: `tools/CompanionCheck` draws and taps them against that server on every pull
 request.
 
 ## Before it is given to anyone
 
 - a signing key, kept outside the repository
-- the notices of what is in it, shown in the app: Avalonia (MIT), .NET (MIT), AndroidX (Apache 2.0) and the ZXing code
-  scanner (Apache 2.0). `tools/NoticesCheck` covers the PC's releases only.
+- a look at what is in it: the app shows `src/EveConsole.Mobile/Assets/notices.txt`, which is kept by hand. A package added to it
+  or to `src/EveConsole.Android` is added there. `tools/NoticesCheck` covers the PC's releases only.

@@ -226,4 +226,22 @@
   <data name="NotLetIn" xml:space="preserve">
     <value>电脑未允许此手机连接。</value>
   </data>
+  <data name="LockSwitch" xml:space="preserve">
+    <value>锁定应用</value>
+  </data>
+  <data name="LockNote" xml:space="preserve">
+    <value>打开时要求验证指纹、面容或手机 PIN。</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>解锁</value>
+  </data>
+  <data name="UnlockTitle" xml:space="preserve">
+    <value>解锁 EVE Console</value>
+  </data>
+  <data name="AppVersionLabel" xml:space="preserve">
+    <value>手机应用版本</value>
+  </data>
+  <data name="Licences" xml:space="preserve">
+    <value>许可证</value>
+  </data>
 </root>

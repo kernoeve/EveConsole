@@ -22,6 +22,17 @@ public sealed class PhoneStore(string folder)
     /// <summary>What happened while nobody wanted to know is not told afterwards.</summary>
     public void ForgetPlace() => File.Delete(Path.Combine(folder, "news.json"));
 
+    /// <summary>Whether the app asks for the phone's lock when it is opened.</summary>
+    public bool Lock
+    {
+        get => File.Exists(Path.Combine(folder, "lock.json"));
+        set
+        {
+            if (value) File.WriteAllText(Path.Combine(folder, "lock.json"), "true");
+            else File.Delete(Path.Combine(folder, "lock.json"));
+        }
+    }
+
     public OverviewReply? Overview(int hours) => Read(OverviewFile(hours), CompanionJson.Default.OverviewReply);
     public void Keep(OverviewReply overview) => Write(OverviewFile(overview.Hours), overview, CompanionJson.Default.OverviewReply);
     private static string OverviewFile(int hours) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"overview-{hours}.json");
@@ -67,7 +78,9 @@ public sealed class PhoneStore(string folder)
     {
         Directory.CreateDirectory(folder);
         var path = Path.Combine(folder, name);
-        File.WriteAllBytes(path + ".new", JsonSerializer.SerializeToUtf8Bytes(what, type));
-        File.Move(path + ".new", path, overwrite: true);
+        // ⚠️ A name of its own: the app and what watches for its notifications write here side by side.
+        var half = $"{path}.{Guid.NewGuid():N}";
+        File.WriteAllBytes(half, JsonSerializer.SerializeToUtf8Bytes(what, type));
+        File.Move(half, path, overwrite: true);
     }
 }

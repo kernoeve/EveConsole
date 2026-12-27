@@ -20,6 +20,8 @@ public sealed class PhoneViewModel : Observable, IDisposable
         Pictures.Folder = Path.Combine(phone.DataFolder, "pictures");
         Yes = new(() => Answer(true));
         No  = new(() => Answer(false));
+        Unlock = new(UnlockAsync);
+        _isLocked = _store.Lock && _store.Server() is not null;
         if (_store.Server() is { } server) Connect(server);
         else { Speak(_phoneLanguage); _screen = new WelcomeViewModel(this); }
     }
@@ -55,6 +57,7 @@ public sealed class PhoneViewModel : Observable, IDisposable
     /// <summary>The phone's back button. False when there is nothing to go back to, and the app closes.</summary>
     public bool Back()
     {
+        if (IsLocked) return false;
         if (Question is not null) { Answer(false); return true; }
         if (_client is null)
         {
@@ -127,9 +130,37 @@ public sealed class PhoneViewModel : Observable, IDisposable
     {
         if (_isInFront == yes) return;
         _isInFront = yes;
+        if (!yes) _left = AppClock.UtcNow;
+        else if (_client is not null && _store.Lock && AppClock.UtcNow - _left > LockAfter) IsLocked = true;
+        if (yes && IsLocked) _ = UnlockAsync();
         MarkOnScreen();
         (Screen as IShown)?.InFront(yes);
         if (yes) _ = AskMenuAsync();
+    }
+
+    // ── The lock ─────────────────────────────────────────────────────────────
+
+    /// <summary>Away for less than this, a look at another app say, it is not asked for again.</summary>
+    public static TimeSpan LockAfter { get; set; } = TimeSpan.FromMinutes(1);
+    private DateTimeOffset _left = DateTimeOffset.MaxValue;
+    private bool _isUnlocking;
+
+    private bool _isLocked;
+    /// <summary>Nothing is shown until the phone's owner has shown that it is them.</summary>
+    public bool IsLocked { get => _isLocked; private set => Set(ref _isLocked, value); }
+    public Tap Unlock { get; }
+
+    private async Task UnlockAsync()
+    {
+        // ⚠️ Asking may itself put the app behind and in front again.
+        if (_isUnlocking) return;
+        _isUnlocking = true;
+        try
+        {
+            // A phone whose own lock was taken off since has nothing to ask for, and is open to whoever holds it anyway.
+            if (!_phone.CanLock || await _phone.UnlockAsync(MobileText.UnlockTitle)) IsLocked = false;
+        }
+        finally { _isUnlocking = false; }
     }
 
     // ── What is at the bottom ────────────────────────────────────────────────
@@ -237,10 +268,11 @@ public sealed class PhoneViewModel : Observable, IDisposable
     public void LetIn(PairedServer server)
     {
         // Another EVE Console, or the same with a new code: what its owner wants to be told of is as it was.
-        var wishes = _store.Wishes();
+        var (wishes, locked) = (_store.Wishes(), _store.Lock);
         _store.Forget();
         _store.Keep(server);
         if (wishes is not null) _store.Keep(wishes);
+        _store.Lock = locked;
         Connect(server);
     }
 
@@ -282,6 +314,7 @@ public sealed class PhoneViewModel : Observable, IDisposable
     public void Forget(string say)
     {
         _store.Forget();
+        IsLocked = false;
         _phone.Watch(false);
         Clear();
         var other = Speak(_phoneLanguage);
@@ -493,6 +526,31 @@ public sealed class ConnectionViewModel : Observable
         Stay      = new(() => IsAsking = false);
         _app      = app;
         _wishes   = app.Store.Wishes() ?? new();
+        _isLockOn = app.Store.Lock;
+        Licences  = new(() => app.Push(new LicencesViewModel(app)));
+    }
+
+    public Tap Licences { get; }
+    /// <summary>The phone app's own, which is updated apart from the PC's.</summary>
+    public string AppVersion { get; } = typeof(PhoneApp).Assembly.GetName().Version?.ToString(3) ?? "";
+
+    // ── The lock ──
+
+    public bool CanLock => _app.Phone.CanLock;
+
+    private bool _isLockOn;
+    public bool IsLockOn
+    {
+        get => _isLockOn;
+        set { if (Set(ref _isLockOn, value)) _ = LockAsync(value); }
+    }
+
+    /// <summary>Asked for once as it is turned on, so that nobody is locked out by a lock that does not open; and as it is turned off.</summary>
+    private async Task LockAsync(bool on)
+    {
+        if (await _app.Phone.UnlockAsync(MobileText.UnlockTitle)) { _app.Store.Lock = on; return; }
+        _isLockOn = _app.Store.Lock;
+        Changed(nameof(IsLockOn));
     }
 
     // ── Notifications ──

@@ -226,4 +226,22 @@
   <data name="NotLetIn" xml:space="preserve">
     <value>PC がこのスマホを許可しませんでした。</value>
   </data>
+  <data name="LockSwitch" xml:space="preserve">
+    <value>アプリをロック</value>
+  </data>
+  <data name="LockNote" xml:space="preserve">
+    <value>開くときに指紋、顔、またはスマホの PIN を求めます。</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>ロックを解除</value>
+  </data>
+  <data name="UnlockTitle" xml:space="preserve">
+    <value>EVE Console のロックを解除</value>
+  </data>
+  <data name="AppVersionLabel" xml:space="preserve">
+    <value>スマホアプリのバージョン</value>
+  </data>
+  <data name="Licences" xml:space="preserve">
+    <value>ライセンス</value>
+  </data>
 </root>

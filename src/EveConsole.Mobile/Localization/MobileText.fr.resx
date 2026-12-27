@@ -226,4 +226,22 @@
   <data name="NotLetIn" xml:space="preserve">
     <value>Le PC n’a pas autorisé ce téléphone.</value>
   </data>
+  <data name="LockSwitch" xml:space="preserve">
+    <value>Verrouiller l’application</value>
+  </data>
+  <data name="LockNote" xml:space="preserve">
+    <value>Demande votre empreinte, votre visage ou le code PIN du téléphone à l’ouverture.</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>Déverrouiller</value>
+  </data>
+  <data name="UnlockTitle" xml:space="preserve">
+    <value>Déverrouiller EVE Console</value>
+  </data>
+  <data name="AppVersionLabel" xml:space="preserve">
+    <value>Version de l’application</value>
+  </data>
+  <data name="Licences" xml:space="preserve">
+    <value>Licences</value>
+  </data>
 </root>
