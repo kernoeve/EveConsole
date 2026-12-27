@@ -33,7 +33,8 @@ using Npgsql;
 //  --require-pg makes its absence a failure, and --only-pg leaves SQLite out.
 // ─────────────────────────────────────────────────────────────────────────────
 
-CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
+// ⚠️ For every thread: the server answers on its own, and those have the machine's culture, which on a build machine is none.
+CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = CultureInfo.GetCultureInfo("en-US");
 SQLitePCL.Batteries_V2.Init();
 
 var server = Environment.GetEnvironmentVariable("EVECONSOLE_PG");
