@@ -359,10 +359,10 @@
     <value>引用</value>
   </data>
   <data name="FormatCode" xml:space="preserve">
-    <value>コード (Ctrl+Shift+C)</value>
+    <value>コード: 行の中の一部の語句 (Ctrl+Shift+C)</value>
   </data>
   <data name="FormatCodeBlock" xml:space="preserve">
-    <value>コードブロック</value>
+    <value>コードブロック: 行全体。空白もそのまま残ります</value>
   </data>
   <data name="AttachTip" xml:space="preserve">
     <value>ファイルを添付（または画像を貼り付け）。メッセージと一緒に送信されます。</value>
@@ -423,5 +423,56 @@
   </data>
   <data name="SeveralTypingInThread" xml:space="preserve">
     <value>複数の人がスレッドで入力中…</value>
+  </data>
+  <data name="FormatNormal" xml:space="preserve">
+    <value>標準テキスト</value>
+  </data>
+  <data name="FormatHeading" xml:space="preserve">
+    <value>見出し {0}</value>
+  </data>
+  <data name="FormatSize" xml:space="preserve">
+    <value>文字サイズ</value>
+  </data>
+  <data name="FormatHighlight" xml:space="preserve">
+    <value>ハイライト</value>
+  </data>
+  <data name="FormatRaised" xml:space="preserve">
+    <value>上付き文字</value>
+  </data>
+  <data name="FormatLowered" xml:space="preserve">
+    <value>下付き文字</value>
+  </data>
+  <data name="FormatChecks" xml:space="preserve">
+    <value>チェックリスト。四角をクリックするとチェックが付きます。</value>
+  </data>
+  <data name="FormatTable" xml:space="preserve">
+    <value>表</value>
+  </data>
+  <data name="FormatRule" xml:space="preserve">
+    <value>区切り線</value>
+  </data>
+  <data name="TableColumns" xml:space="preserve">
+    <value>列</value>
+  </data>
+  <data name="TableRows" xml:space="preserve">
+    <value>行</value>
+  </data>
+  <data name="TableInsert" xml:space="preserve">
+    <value>表を挿入</value>
+  </data>
+  <data name="TableHeading" xml:space="preserve">
+    <value>列 {0}</value>
+  </data>
+  <data name="EnterSendsTip" xml:space="preserve">
+    <value>Enter で送信します。クリックすると Enter は改行になり、Ctrl+Enter で送信します。</value>
+  </data>
+  <data name="EnterBreaksTip" xml:space="preserve">
+    <value>Enter で改行、Ctrl+Enter で送信します。クリックすると Enter での送信に戻ります。</value>
+  </data>
+  <data name="SendTipBreaks" xml:space="preserve">
+    <value>送信 (Ctrl+Enter)。Enter で改行します。</value>
+  </data>
+  <data name="EditHintBreaks" xml:space="preserve">
+    <value>Ctrl+Enter で保存、Escape でキャンセル</value>
   </data>
 </root>

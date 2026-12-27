@@ -65,6 +65,17 @@
     <Setter Property="TextDecorations" Value="Underline, Strikethrough" />
   </Style>
 
+  <Style Selector="Span.md-mark">
+    <Setter Property="Background" Value="{DynamicResource WarnSurfaceBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource WarnBrush}" />
+  </Style>
+  <Style Selector="Run.md-raised">
+    <Setter Property="BaselineAlignment" Value="Superscript" /><Setter Property="FontSize" Value="9" />
+  </Style>
+  <Style Selector="Run.md-lowered">
+    <Setter Property="BaselineAlignment" Value="Subscript" /><Setter Property="FontSize" Value="9" />
+  </Style>
+
   <Style Selector="Border.md-code">
     <Setter Property="Background"      Value="{DynamicResource SurfacePanelAltBrush}" />
     <Setter Property="BorderBrush"     Value="{DynamicResource BorderSubtleBrush}" />

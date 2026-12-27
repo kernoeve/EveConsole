@@ -760,4 +760,16 @@
   <data name="PageAsk" xml:space="preserve">
     <value>Une page de {0} doit s'afficher ici. Le site verra votre visite, comme dans un navigateur.</value>
   </data>
+  <data name="AsMarkdown" xml:space="preserve">
+    <value>Modifier en Markdown</value>
+  </data>
+  <data name="TipAsMarkdown" xml:space="preserve">
+    <value>Affiche le texte avec ses signes Markdown. À cocher avant de coller un article déjà en Markdown.</value>
+  </data>
+  <data name="OnlyMarkdown" xml:space="preserve">
+    <value>Cet article reste en Markdown : un élément, comme une image, ne peut être écrit qu’ainsi.</value>
+  </data>
+  <data name="ArticleHint" xml:space="preserve">
+    <value>Écrivez votre article</value>
+  </data>
 </root>

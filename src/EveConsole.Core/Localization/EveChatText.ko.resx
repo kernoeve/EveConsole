@@ -359,10 +359,10 @@
     <value>인용</value>
   </data>
   <data name="FormatCode" xml:space="preserve">
-    <value>코드 (Ctrl+Shift+C)</value>
+    <value>코드: 한 줄 안의 몇 단어 (Ctrl+Shift+C)</value>
   </data>
   <data name="FormatCodeBlock" xml:space="preserve">
-    <value>코드 블록</value>
+    <value>코드 블록: 줄 전체, 간격 유지</value>
   </data>
   <data name="AttachTip" xml:space="preserve">
     <value>파일 첨부(또는 그림 붙여넣기). 메시지와 함께 전송됩니다.</value>
@@ -423,5 +423,56 @@
   </data>
   <data name="SeveralTypingInThread" xml:space="preserve">
     <value>여러 명이 스레드에 입력 중…</value>
+  </data>
+  <data name="FormatNormal" xml:space="preserve">
+    <value>일반 텍스트</value>
+  </data>
+  <data name="FormatHeading" xml:space="preserve">
+    <value>제목 {0}</value>
+  </data>
+  <data name="FormatSize" xml:space="preserve">
+    <value>글자 크기</value>
+  </data>
+  <data name="FormatHighlight" xml:space="preserve">
+    <value>형광펜</value>
+  </data>
+  <data name="FormatRaised" xml:space="preserve">
+    <value>위 첨자</value>
+  </data>
+  <data name="FormatLowered" xml:space="preserve">
+    <value>아래 첨자</value>
+  </data>
+  <data name="FormatChecks" xml:space="preserve">
+    <value>체크리스트. 상자를 클릭하면 체크됩니다.</value>
+  </data>
+  <data name="FormatTable" xml:space="preserve">
+    <value>표</value>
+  </data>
+  <data name="FormatRule" xml:space="preserve">
+    <value>구분선</value>
+  </data>
+  <data name="TableColumns" xml:space="preserve">
+    <value>열</value>
+  </data>
+  <data name="TableRows" xml:space="preserve">
+    <value>행</value>
+  </data>
+  <data name="TableInsert" xml:space="preserve">
+    <value>표 삽입</value>
+  </data>
+  <data name="TableHeading" xml:space="preserve">
+    <value>열 {0}</value>
+  </data>
+  <data name="EnterSendsTip" xml:space="preserve">
+    <value>Enter로 보냅니다. 클릭하면 Enter는 줄을 바꾸고 Ctrl+Enter로 보냅니다.</value>
+  </data>
+  <data name="EnterBreaksTip" xml:space="preserve">
+    <value>Enter는 줄을 바꾸고 Ctrl+Enter로 보냅니다. 클릭하면 다시 Enter로 보냅니다.</value>
+  </data>
+  <data name="SendTipBreaks" xml:space="preserve">
+    <value>보내기 (Ctrl+Enter). Enter는 줄을 바꿉니다.</value>
+  </data>
+  <data name="EditHintBreaks" xml:space="preserve">
+    <value>Ctrl+Enter로 저장, Esc로 취소</value>
   </data>
 </root>

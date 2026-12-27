@@ -760,4 +760,16 @@
   <data name="PageAsk" xml:space="preserve">
     <value>ここには{0}のページが表示されます。Webブラウザーと同じように、サイトにはアクセスしたことがわかります。</value>
   </data>
+  <data name="AsMarkdown" xml:space="preserve">
+    <value>Markdown で編集</value>
+  </data>
+  <data name="TipAsMarkdown" xml:space="preserve">
+    <value>テキストを Markdown 記号付きで表示します。すでに Markdown で書かれた記事を貼り付ける前にチェックしてください。</value>
+  </data>
+  <data name="OnlyMarkdown" xml:space="preserve">
+    <value>この記事は Markdown のままです。画像など、Markdown でしか書けないものが含まれています。</value>
+  </data>
+  <data name="ArticleHint" xml:space="preserve">
+    <value>記事を書く</value>
+  </data>
 </root>

@@ -132,11 +132,17 @@
           <Button Classes="bar" Content="{x:Static loc:CommunityText.AddLink}" Click="OnAddLinkClick" />
         </StackPanel>
         <TextBlock Classes="note" Text="{Binding LinksFullNote}" IsVisible="{Binding !CanLinkMore}" />
-        <CheckBox Content="{x:Static loc:CommunityText.Preview}" IsChecked="{Binding IsPreview}" IsVisible="{Binding IsEditingArticle}" FontSize="12" />
+        <StackPanel Orientation="Horizontal" Spacing="18" IsVisible="{Binding IsEditingArticle}">
+          <CheckBox Content="{x:Static loc:CommunityText.Preview}" IsChecked="{Binding IsPreview}" FontSize="12" />
+          <CheckBox x:Name="MarkdownCheck" Content="{x:Static loc:CommunityText.AsMarkdown}" IsChecked="{Binding IsMarkdown}" IsEnabled="{Binding !IsPreview}" FontSize="12"
+                    ToolTip.Tip="{x:Static loc:CommunityText.TipAsMarkdown}" />
+        </StackPanel>
+        <TextBlock Classes="note" Text="{x:Static loc:CommunityText.OnlyMarkdown}" IsVisible="{Binding ShowsOnlyMarkdown}" />
       </StackPanel>
 
       <Panel Grid.Row="1" Margin="0 8" IsVisible="{Binding IsEditingArticle}">
-        <TextBox Text="{Binding EditBody}" IsVisible="{Binding IsWritingBody}" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
+        <views:ArticleEditor x:Name="ArticleBox" Value="{Binding EditBody}" IsVisible="{Binding IsWritingFormatted}" />
+        <TextBox x:Name="MarkdownBox" Text="{Binding EditBody}" IsVisible="{Binding IsWritingMarkdown}" AcceptsReturn="True" TextWrapping="Wrap" FontSize="12"
                  MaxLength="{x:Static vm:DocumentPaneViewModel.LongestArticle}" PlaceholderText="{x:Static loc:CommunityText.BodyHint}" VerticalContentAlignment="Top" />
         <ScrollViewer IsVisible="{Binding IsPreview}"><views:MarkdownView Source="{Binding EditBody}" MaxWidth="820" HorizontalAlignment="Left" /></ScrollViewer>
       </Panel>

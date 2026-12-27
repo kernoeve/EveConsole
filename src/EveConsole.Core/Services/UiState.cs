@@ -129,6 +129,11 @@ public static class UiState
     /// <summary>The results sort as "PropertyPath:asc" or "PropertyPath:desc".</summary>
     public const string IndustryOppsSort        = "industryopps.sort";
 
+    /// <summary>"1" when Enter starts a new line where a message is written, in place of sending it.</summary>
+    public const string ChatEnterBreaks         = "chat.enter_breaks";
+    /// <summary>"1" when articles are written as Markdown, in place of how they look.</summary>
+    public const string ArticlesAsMarkdown      = "articles.as_markdown";
+
     /// <summary>"1" when this PC connects to that Mumble server by itself on starting; the server's id follows.</summary>
     public const string MumbleAutoConnectPrefix = "mumble.auto_connect.";
 

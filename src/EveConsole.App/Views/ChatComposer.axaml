@@ -10,32 +10,7 @@
     <Border x:Name="Frame" Classes="composer">
       <DockPanel>
         <!-- What can be made of the words. Not shown where a service has only plain text. -->
-        <WrapPanel x:Name="Formatting" DockPanel.Dock="Top" Margin="4 3 4 0">
-          <Button x:Name="BoldButton" Classes="icon" Click="OnBold" ToolTip.Tip="{x:Static loc:EveChatText.FormatBold}"><TextBlock Text="B" FontWeight="Bold" Width="15" TextAlignment="Center" /></Button>
-          <Button x:Name="ItalicButton" Classes="icon" Click="OnItalic" ToolTip.Tip="{x:Static loc:EveChatText.FormatItalic}"><TextBlock Text="I" FontStyle="Italic" FontWeight="SemiBold" Width="15" TextAlignment="Center" /></Button>
-          <Button x:Name="UnderlineButton" Classes="icon" Click="OnUnderline" ToolTip.Tip="{x:Static loc:EveChatText.FormatUnderline}"><TextBlock Text="U" TextDecorations="Underline" FontWeight="SemiBold" Width="15" TextAlignment="Center" /></Button>
-          <Button x:Name="StrikeButton" Classes="icon" Click="OnStrike" ToolTip.Tip="{x:Static loc:EveChatText.FormatStrike}"><TextBlock Text="S" TextDecorations="Strikethrough" FontWeight="SemiBold" Width="15" TextAlignment="Center" /></Button>
-          <Border Width="1" Margin="4 5" Background="{DynamicResource BorderSubtleBrush}" />
-          <Button x:Name="LinkButton" Classes="icon" Click="OnLink" ToolTip.Tip="{x:Static loc:EveChatText.FormatLink}">
-            <Viewbox Width="15" Height="15"><Path Width="20" Height="20" Data="M8.5 11.5 A3.6 3.6 0 0 0 13.6 11.5 L16.6 8.5 A3.6 3.6 0 0 0 11.5 3.4 L10.2 4.7 M11.5 8.5 A3.6 3.6 0 0 0 6.4 8.5 L3.4 11.5 A3.6 3.6 0 0 0 8.5 16.6 L9.8 15.3" /></Viewbox>
-          </Button>
-          <Button x:Name="NumbersButton" Classes="icon" Click="OnNumbers" ToolTip.Tip="{x:Static loc:EveChatText.FormatNumbers}">
-            <Viewbox Width="15" Height="15"><Path Width="20" Height="20" Data="M8 5 H18 M8 10 H18 M8 15 H18 M2 4 L3.5 3 V7 M2 12.6 Q4.8 11.6 4.4 13.4 L2 16.5 H4.8" /></Viewbox>
-          </Button>
-          <Button x:Name="BulletsButton" Classes="icon" Click="OnBullets" ToolTip.Tip="{x:Static loc:EveChatText.FormatBullets}">
-            <Viewbox Width="15" Height="15"><Path Width="20" Height="20" Data="M8 5 H18 M8 10 H18 M8 15 H18 M3 5 H3.2 M3 10 H3.2 M3 15 H3.2" /></Viewbox>
-          </Button>
-          <Button x:Name="QuoteButton" Classes="icon" Click="OnQuote" ToolTip.Tip="{x:Static loc:EveChatText.FormatQuote}">
-            <Viewbox Width="15" Height="15"><Path Width="20" Height="20" Data="M3 3 V17 M8 5 H18 M8 10 H18 M8 15 H14" /></Viewbox>
-          </Button>
-          <Border Width="1" Margin="4 5" Background="{DynamicResource BorderSubtleBrush}" />
-          <Button x:Name="CodeButton" Classes="icon" Click="OnCode" ToolTip.Tip="{x:Static loc:EveChatText.FormatCode}">
-            <Viewbox Width="15" Height="15"><Path Width="20" Height="20" Data="M7 5 L2 10 L7 15 M13 5 L18 10 L13 15" /></Viewbox>
-          </Button>
-          <Button x:Name="BlockButton" Classes="icon" Click="OnBlock" ToolTip.Tip="{x:Static loc:EveChatText.FormatCodeBlock}">
-            <Viewbox Width="15" Height="15"><Path Width="20" Height="20" Data="M2 3 H18 V17 H2 Z M8 7.5 L5.5 10 L8 12.5 M12 7.5 L14.5 10 L12 12.5" /></Viewbox>
-          </Button>
-        </WrapPanel>
+        <views:FormatBar x:Name="Formatting" DockPanel.Dock="Top" Margin="4 3 4 0" />
 
         <!-- The icons: under the box, or beside it where there is little room. -->
         <DockPanel x:Name="Icons" DockPanel.Dock="Bottom" Margin="4 0 4 4" LastChildFill="False">
@@ -54,7 +29,8 @@
             </Viewbox>
           </Button>
           <views:EmoteButton x:Name="EmoteOpener" />
-          <Button x:Name="SendButton" DockPanel.Dock="Right" Classes="icon send" Click="OnSend" ToolTip.Tip="{x:Static loc:EveChatText.SendTip}">
+          <views:EnterKeyButton x:Name="EnterChoice" />
+          <Button x:Name="SendButton" DockPanel.Dock="Right" Classes="icon send" Click="OnSend">
             <Viewbox Width="15" Height="15"><Path Width="20" Height="20" Data="M2 2.5 L18.5 10 L2 17.5 L4 11.2 L11.5 10 L4 8.8 Z" /></Viewbox>
           </Button>
         </DockPanel>

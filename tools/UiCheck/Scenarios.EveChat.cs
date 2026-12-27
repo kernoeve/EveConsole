@@ -53,6 +53,7 @@ static partial class Scenarios
                 await ChannelRead(fake, vm, view, window, hall, plan, ann, bo);
                 await NameTyped(fake, view, bo);
                 await EmojisPicked(view);
+                await EnterChosen(fake, view);
                 await Written(fake, view, window, vm);
                 await ThreadBeside(fake, vm, view, window, hall, plan, ann);
                 await ChatOnAPanel(fake, vm, hall, bo);
@@ -152,6 +153,35 @@ static partial class Scenarios
         await Ui.Expect(() => box.Text == $"Well done{one} 🎉!", $"text pasted is not in the message: {box.Text}");
         box.SelectAll();
         Press(box, Key.Back);
+    }
+
+    // A new line for whoever writes several, in every box and until it is changed back.
+    private static async Task EnterChosen(FakeOnline fake, Control view)
+    {
+        var writing = Ui.Named<ChatComposer>(view, "DraftBox")!;
+        var box     = writing.Box;
+        EnterKeyButton? Choice() => Ui.All<EnterKeyButton>(writing).SingleOrDefault(b => b.IsEffectivelyVisible);
+        if (!Check.That(Choice() is { } first && !first.Classes.Contains("on") && first.FindAncestorOfType<FormatBar>() is not null, "the row of formatting has no choice of what Enter does")) return;
+        await Ui.PointerClick(Choice()!, "having Enter start a new line");
+        Check.That(Choice()!.Classes.Contains("on") && UiState.Get(UiState.ChatEnterBreaks) == "1" && ToolTip.GetTip(Ui.Named<Button>(writing, "SendButton")!) as string == EveChatText.SendTipBreaks, "what Enter does is not shown, or not kept");
+        box.Focus();
+        var before = fake.Said.Count;
+        await Letters(box, "One");
+        Press(box, Key.Enter);
+        await Letters(box, "two");
+        Check.That(box.Text == "One\ntwo" && fake.Said.Count == before, $"Enter did not start a new line: {box.Text}");
+        Press(box, Key.Enter, RawInputModifiers.Control);
+        await Ui.Expect(() => fake.Said.Count == before + 1 && fake.Said[^1].Body == "One\ntwo" && string.IsNullOrEmpty(box.Text), "Ctrl+Enter did not send");
+
+        // With the row put away it is among the icons below.
+        await Ui.Click(Ui.Named<Button>(writing, "FormattingButton"), "putting the formatting away");
+        if (Check.That(Choice() is { } below && below.FindAncestorOfType<FormatBar>() is null, "with the formatting put away there is no choice of what Enter does"))
+            await Ui.PointerClick(Choice()!, "having Enter send again");
+        await Ui.Click(Ui.Named<Button>(writing, "FormattingButton"), "bringing the formatting back");
+        box.Focus();
+        await Letters(box, "Three");
+        Press(box, Key.Enter);
+        await Ui.Expect(() => fake.Said.Count == before + 2 && fake.Said[^1].Body == "Three" && UiState.Get(UiState.ChatEnterBreaks) != "1", "Enter does not send again");
     }
 
     private static void Press(Control at, Key key, RawInputModifiers with = RawInputModifiers.None)

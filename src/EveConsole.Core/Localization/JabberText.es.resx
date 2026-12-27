@@ -218,7 +218,7 @@ Confía en él solo si coincide con lo que publicó el administrador del servido
     <value>Reproducir un sonido en mensajes que requieren atención</value>
   </data>
   <data name="MessageHint" xml:space="preserve">
-    <value>Escribe un mensaje. Intro envía, Mayús+Intro inicia otra línea.</value>
+    <value>Escribe un mensaje</value>
   </data>
   <data name="ArchiveDirectYes" xml:space="preserve">
     <value>Este servidor guarda un archivo de mensajes directos, así que los que te pierdas se recuperan al conectarte.</value>

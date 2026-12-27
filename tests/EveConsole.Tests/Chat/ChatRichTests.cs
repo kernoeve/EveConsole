@@ -109,6 +109,73 @@ public class ChatRichTests
         Assert.True(failed.Count == 0, $"{failed.Count} do not:\n" + string.Join("\n", failed.OrderBy(f => f.Length).Take(12)));
     }
 
+    // ── Articles ──────────────────────────────────────────────────────────────
+
+    private static ChatRich Article(string text, params (string Piece, ChatStyle Style, string? Url)[] pieces) => Styled(text, pieces);
+
+    [Fact]
+    public void An_article_has_all_that_markdown_can_say()
+    {
+        const string table = "| Hull | Role |\n| ---- | ---- |\n| A \\| B | _tackle_ |";
+        var text = $"Fleets #1\nWho comes:\nand how\n\nParts\n☐ ships\n☑ ammo\n  ☐ drones\n{ChatRich.Rule}\n{table}\n\nE = mc2, H2O | done";
+        var rich = Article(text, ("Fleets #1", ChatStyle.Heading1, null), ("Parts", ChatStyle.Heading3, null), (table, ChatStyle.Raw, null), ("mc", ChatStyle.Highlight, null), ("2,", ChatStyle.Raised, null), ("2O", ChatStyle.Lowered, null));
+        var sent = rich.ToMarkdown(article: true);
+        Assert.Equal($"# Fleets \\#1\nWho comes:\\\nand how\n\n### Parts\n- [ ] ships\n- [x] ammo\n  - [ ] drones\n\n---\n\n{table}\n\nE \\= ==mc==^2,^ H~2O~ \\| done", sent);
+        Assert.Equal(Seen(Article($"{text.Replace($"{ChatRich.Rule}\n", $"{ChatRich.Rule}\n\n", StringComparison.Ordinal)}", ("Fleets #1", ChatStyle.Heading1, null), ("Parts", ChatStyle.Heading3, null), (table, ChatStyle.Raw, null), ("mc", ChatStyle.Highlight, null), ("2,", ChatStyle.Raised, null), ("2O", ChatStyle.Lowered, null))),
+            Seen(ChatRich.FromMarkdown(sent, article: true)));
+        Assert.True(ChatRich.Keeps(sent));
+    }
+
+    [Theory]
+    [InlineData("# Title\n\nWords that were\nbroken anywhere, with **bold** and [a link](https://example.com).\n\n* one\n* two\n    1. in it\n\n***\n\n> said\n> on\n\n```\nas  it is\n```\n\na | b\n--|:-:\n1 | 2\n\nEnd", true)]
+    [InlineData("Title\n=====\n\nUnder\n-----\n\n1) one\n2) two\n\nthen\n\n    code", true)]
+    [InlineData("1. one\n\n   more of it\n2. two", false)]
+    [InlineData("- loose\n\n- items\n\nafter  \nthe break", true)]
+    [InlineData("<div>\nas it is\n</div>\n\nafter", true)]
+    [InlineData("- [ ] todo\n- [x] done\n- neither", true)]
+    [InlineData("", true)]
+    [InlineData("a picture: ![of it](https://images.example.com/x.png)", false)]
+    [InlineData("- item\n\n  ```\n  code in it\n  ```", false)]
+    [InlineData("> | a | b |\n> |---|---|\n> | 1 | 2 |", false)]
+    [InlineData("[titled](https://example.com \"what it is\")", false)]
+    [InlineData("some <b>HTML</b>", false)]
+    public void What_the_box_has_no_place_for_is_known_before_it_is_lost(string markdown, bool keeps) => Assert.Equal(keeps, ChatRich.Keeps(markdown));
+
+    [Fact]
+    public void Anything_written_in_an_article_comes_back_the_same()
+    {
+        string[] words = ["a", "bc", " ", " ", "*", "_", "~", "~~", "+", "++", "=", "==", "^", "|", "`", "\\", "[", "]", "[ ] ", "](", "<", ">", "&", "#", "# ", "## ", "-", "--", "- ", "1. ", "• ", "☐ ", "☑ ", "▎ ", "\n", "\n", "\n\n", "https://example.com/a^b|c", "é", ChatRich.Rule];
+        ChatStyle[] styles = [ChatStyle.Bold, ChatStyle.Italic, ChatStyle.Underline, ChatStyle.Strike, ChatStyle.Code, ChatStyle.Highlight, ChatStyle.Raised, ChatStyle.Lowered];
+        var random = new Random(20261227);
+        var failed = new List<string>();
+        for (var run = 0; run < 40_000; run++)
+        {
+            var text = Regex.Replace(string.Concat(Enumerable.Range(0, random.Next(1, 12)).Select(_ => words[random.Next(words.Length)])), @"☑|☐", "•");
+            text = Normal(Regex.Replace(text, $"(?<!^){ChatRich.Rule}|{ChatRich.Rule}(?!$)", "", RegexOptions.Multiline));
+            if (text.Length == 0) continue;
+            var marks = new ChatMark[text.Length];
+            for (var n = random.Next(0, 4); n > 0; n--)
+            {
+                var (from, style) = (random.Next(text.Length), styles[random.Next(styles.Length)]);
+                for (var i = from; i < Math.Min(text.Length, from + random.Next(1, 8)) && text[i] != '\n'; i++) marks[i] = new ChatMark(marks[i].Style | style);
+            }
+            // Some lines of words are headings, and no more than that.
+            for (var start = 0; start < text.Length; start = (text.IndexOf('\n', start) is >= 0 and var end ? end : text.Length) + 1)
+            {
+                var stop = text.IndexOf('\n', start) is >= 0 and var at ? at : text.Length;
+                if (stop == start || IsLead(text, start) || text[start..stop] == ChatRich.Rule || random.Next(4) > 0) continue;
+                for (var i = start; i < stop; i++) marks[i] = new ChatMark(marks[i].Style | ChatStyle.Heading2);
+            }
+            for (var i = 0; i < text.Length; i++) if (IsLead(text, i) || text[i] == ChatRich.Rule[0]) marks[i] = default;
+            for (var i = 0; i < text.Length; i++) if (marks[i].Has(ChatStyle.Raised) && marks[i].Has(ChatStyle.Lowered)) marks[i] = new ChatMark(marks[i].Style & ~ChatStyle.Lowered);
+            var rich = new ChatRich(text, marks);
+            var sent = rich.ToMarkdown(article: true);
+            var back = ChatRich.FromMarkdown(sent, article: true);
+            if (Seen(back) != Seen(rich)) failed.Add($"{Seen(rich)}\n  sent {sent}\n  back {Seen(back)}".Replace("\n", "\\n", StringComparison.Ordinal));
+        }
+        Assert.True(failed.Count == 0, $"{failed.Count} do not:\n" + string.Join("\n", failed.OrderBy(f => f.Length).Take(14)));
+    }
+
     // What a line begins with is not part of its words.
     private static bool IsLead(string text, int at)
     {

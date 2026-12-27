@@ -413,11 +413,11 @@
     <comment>Tooltip of a formatting button over a chat message box. Keep the key names.</comment>
   </data>
   <data name="FormatCode" xml:space="preserve">
-    <value>Code (Ctrl+Shift+C)</value>
+    <value>Code: a few words within a line (Ctrl+Shift+C)</value>
     <comment>Tooltip of a formatting button over a chat message box. Keep the key names.</comment>
   </data>
   <data name="FormatCodeBlock" xml:space="preserve">
-    <value>Block of code</value>
+    <value>Code block: whole lines, with their spacing kept</value>
     <comment>Tooltip of a formatting button over a chat message box. Keep the key names.</comment>
   </data>
   <data name="AttachTip" xml:space="preserve">
@@ -499,5 +499,73 @@
   <data name="SeveralTypingInThread" xml:space="preserve">
     <value>Multiple people are typing in the thread…</value>
     <comment>Under a thread of answers while two or more people write in it.</comment>
+  </data>
+  <data name="FormatNormal" xml:space="preserve">
+    <value>Normal text</value>
+    <comment>In the list of text sizes over an article: words that are no heading.</comment>
+  </data>
+  <data name="FormatHeading" xml:space="preserve">
+    <value>Heading {0}</value>
+    <comment>In the list of text sizes over an article. {0} = 1 to 4, the largest first.</comment>
+  </data>
+  <data name="FormatSize" xml:space="preserve">
+    <value>Text size</value>
+    <comment>Tooltip of the list with normal text and headings.</comment>
+  </data>
+  <data name="FormatHighlight" xml:space="preserve">
+    <value>Highlight</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="FormatRaised" xml:space="preserve">
+    <value>Superscript</value>
+    <comment>Tooltip of x².</comment>
+  </data>
+  <data name="FormatLowered" xml:space="preserve">
+    <value>Subscript</value>
+    <comment>Tooltip of x₂.</comment>
+  </data>
+  <data name="FormatChecks" xml:space="preserve">
+    <value>Checklist. Click a box to tick it.</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="FormatTable" xml:space="preserve">
+    <value>Table</value>
+    <comment>Tooltip.</comment>
+  </data>
+  <data name="FormatRule" xml:space="preserve">
+    <value>Line across</value>
+    <comment>Tooltip: puts a line across the page.</comment>
+  </data>
+  <data name="TableColumns" xml:space="preserve">
+    <value>Columns</value>
+    <comment>Label of a number.</comment>
+  </data>
+  <data name="TableRows" xml:space="preserve">
+    <value>Rows</value>
+    <comment>Label of a number.</comment>
+  </data>
+  <data name="TableInsert" xml:space="preserve">
+    <value>Insert Table</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="TableHeading" xml:space="preserve">
+    <value>Column {0}</value>
+    <comment>What a new table’s columns are headed with, to be typed over. {0} = 1, 2, 3…</comment>
+  </data>
+  <data name="EnterSendsTip" xml:space="preserve">
+    <value>Enter sends. Click to have Enter start a new line instead; Ctrl+Enter then sends.</value>
+    <comment>Tooltip of the switch, while Enter sends.</comment>
+  </data>
+  <data name="EnterBreaksTip" xml:space="preserve">
+    <value>Enter starts a new line and Ctrl+Enter sends. Click to have Enter send again.</value>
+    <comment>Tooltip of the switch, while Enter starts a new line.</comment>
+  </data>
+  <data name="SendTipBreaks" xml:space="preserve">
+    <value>Send (Ctrl+Enter). Enter starts a new line.</value>
+    <comment>Tooltip of the send icon, for whoever chose that Enter starts a new line.</comment>
+  </data>
+  <data name="EditHintBreaks" xml:space="preserve">
+    <value>Ctrl+Enter saves, Escape cancels</value>
+    <comment>Beside the buttons of a message being changed, for whoever chose that Enter starts a new line.</comment>
   </data>
 </root>

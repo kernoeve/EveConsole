@@ -760,4 +760,16 @@
   <data name="PageAsk" xml:space="preserve">
     <value>여기에 {0}의 페이지가 표시됩니다. 웹 브라우저에서처럼 사이트가 방문 사실을 알게 됩니다.</value>
   </data>
+  <data name="AsMarkdown" xml:space="preserve">
+    <value>Markdown으로 편집</value>
+  </data>
+  <data name="TipAsMarkdown" xml:space="preserve">
+    <value>텍스트를 Markdown 기호와 함께 표시합니다. 이미 Markdown으로 된 글을 붙여넣기 전에 선택하세요.</value>
+  </data>
+  <data name="OnlyMarkdown" xml:space="preserve">
+    <value>이 글은 Markdown으로 유지됩니다. 그림처럼 Markdown으로만 쓸 수 있는 내용이 있습니다.</value>
+  </data>
+  <data name="ArticleHint" xml:space="preserve">
+    <value>글을 작성하세요</value>
+  </data>
 </root>

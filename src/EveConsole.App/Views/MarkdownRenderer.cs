@@ -5,6 +5,7 @@ using Avalonia.Layout;
 using Avalonia.LogicalTree;
 using Markdig;
 using Markdig.Extensions.Tables;
+using Markdig.Extensions.TaskLists;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 using EveConsole.Services;
@@ -26,27 +27,23 @@ namespace EveConsole.Views;
 /// appearance lives in MarkdownStyles.axaml as DynamicResource setters, so a report follows a
 /// theme change like the rest of the application.</para>
 ///
-/// <para>Deliberately a subset: headings, paragraphs, emphasis, code, lists, block quotes, rules
+/// <para>Deliberately a subset: headings, paragraphs, emphasis, code, lists, checklists, block quotes, rules
 /// and pipe tables. That is what a report is made of. Anything unrecognised falls back to its own
 /// plain text rather than vanishing — a document that renders imperfectly is still a document,
 /// one that silently drops a section is a wrong answer.</para>
 /// </summary>
 public static class MarkdownRenderer
 {
-    private static readonly MarkdownPipeline Pipeline = new MarkdownPipelineBuilder()
-        .UsePipeTables()
-        .UseEmphasisExtras()
-        .UseAutoLinks()
-        .Build();
-
     public static Control Render(string markdown)
     {
         var panel = new StackPanel { Spacing = 0 };
         try
         {
-            var document = Markdig.Markdown.Parse(markdown ?? "", Pipeline);
+            var document = Markdig.Markdown.Parse(markdown ?? "", ChatRich.ArticlePipeline);
             foreach (var block in document)
                 AddBlock(panel, block);
+            foreach (var text in panel.GetSelfAndLogicalDescendants().OfType<SelectableTextBlock>())
+                if (text.Inlines is { } inlines) ColorEmojis(inlines);
         }
         catch (Exception ex)
         {
@@ -218,6 +215,11 @@ public static class MarkdownRenderer
                 break;
             }
 
+            // As the text it is: nothing here acts on HTML.
+            case HtmlBlock html:
+                host.Children.Add(Text(html.Lines.ToString(), "md-p"));
+                break;
+
             case ContainerBlock container:
                 AddBlocks(host, container, gaps);
                 break;
@@ -244,7 +246,8 @@ public static class MarkdownRenderer
         {
             AddGap(stack, before, item, gaps);
             before = item;
-            var marker = Text(list.IsOrdered ? $"{number++}." : "•", "md-marker");
+            var task   = item is [ParagraphBlock { Inline.FirstChild: TaskList box }, ..] ? box : null;
+            var marker = Text(task is not null ? task.Checked ? "☑" : "☐" : list.IsOrdered ? $"{number++}." : "•", "md-marker");
 
             var content = new StackPanel { Spacing = 0 };
             AddBlocks(content, item, gaps);
@@ -293,6 +296,12 @@ public static class MarkdownRenderer
                 if (row[c] is TableCell cell)
                     foreach (var child in cell) AddBlock(content, child);
 
+                content.HorizontalAlignment = c < table.ColumnDefinitions.Count ? table.ColumnDefinitions[c].Alignment switch
+                {
+                    TableColumnAlign.Center => HorizontalAlignment.Center,
+                    TableColumnAlign.Right  => HorizontalAlignment.Right,
+                    _                       => HorizontalAlignment.Stretch,
+                } : HorizontalAlignment.Stretch;
                 var box = new Border { Child = content };
                 box.Classes.Add(row.IsHeader ? "md-th" : "md-td");
                 Grid.SetRow(box, r);
@@ -352,19 +361,30 @@ public static class MarkdownRenderer
     {
         switch (inline)
         {
+            case TaskList:
+                break;   // In the marker of its item.
+
+            case LiteralInline { PreviousSibling: TaskList } said:
+                host.Add(new Run(said.Content.ToString().TrimStart()));
+                break;
+
+            case HtmlInline { Tag: var tag }:
+                if (tag.StartsWith("<br", StringComparison.OrdinalIgnoreCase)) host.Add(new LineBreak()); else host.Add(new Run(tag));
+                break;
+
             case LiteralInline literal:
                 host.Add(new Run(literal.Content.ToString()));
                 break;
 
             case EmphasisInline emphasis:
             {
-                // ** and __ are bold, * and _ italic; ~~ is strikethrough and ++ underline from UseEmphasisExtras.
-                var line  = emphasis.DelimiterChar switch { '~' => "md-strike", '+' => "md-underline", _ => "" };
-                Span span = line.Length > 0                ? new Span()
-                          : emphasis.DelimiterCount >= 2   ? new Bold()
-                          :                                  new Italic();
+                var style = ChatRich.StyleOf(emphasis);
+                var line  = style switch { ChatStyle.Strike => "md-strike", ChatStyle.Underline => "md-underline", _ => "" };
+                Span span = style switch { ChatStyle.Bold => new Bold(), ChatStyle.Italic => new Italic(), _ => new Span() };
                 if (line.Length > 0) lines = Line(span, line, lines);
+                if (style == ChatStyle.Highlight) span.Classes.Add("md-mark");
                 foreach (var child in emphasis) AddInline(span.Inlines, child, lines);
+                if (style is ChatStyle.Raised or ChatStyle.Lowered) Shift(span.Inlines, style == ChatStyle.Raised ? "md-raised" : "md-lowered");
                 host.Add(span);
                 break;
             }
@@ -410,6 +430,14 @@ public static class MarkdownRenderer
                 if (inline.ToString() is { Length: > 0 } text) host.Add(new Run(text));
                 break;
         }
+    }
+
+    // ⚠️ On the words themselves: a span does not hand on where they stand.
+    private static void Shift(InlineCollection inlines, string cls)
+    {
+        foreach (var inline in inlines)
+            if (inline is Span span) Shift(span.Inlines, cls);
+            else inline.Classes.Add(cls);
     }
 
     private static string Line(Span span, string line, string around)

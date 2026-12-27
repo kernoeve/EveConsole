@@ -359,10 +359,10 @@
     <value>引用</value>
   </data>
   <data name="FormatCode" xml:space="preserve">
-    <value>代码 (Ctrl+Shift+C)</value>
+    <value>代码：一行中的几个词 (Ctrl+Shift+C)</value>
   </data>
   <data name="FormatCodeBlock" xml:space="preserve">
-    <value>代码块</value>
+    <value>代码块：整行，保留空格与缩进</value>
   </data>
   <data name="AttachTip" xml:space="preserve">
     <value>附加文件（或粘贴图片），将与消息一起发送。</value>
@@ -423,5 +423,56 @@
   </data>
   <data name="SeveralTypingInThread" xml:space="preserve">
     <value>多人正在话题中输入…</value>
+  </data>
+  <data name="FormatNormal" xml:space="preserve">
+    <value>正文</value>
+  </data>
+  <data name="FormatHeading" xml:space="preserve">
+    <value>标题 {0}</value>
+  </data>
+  <data name="FormatSize" xml:space="preserve">
+    <value>文字大小</value>
+  </data>
+  <data name="FormatHighlight" xml:space="preserve">
+    <value>高亮</value>
+  </data>
+  <data name="FormatRaised" xml:space="preserve">
+    <value>上标</value>
+  </data>
+  <data name="FormatLowered" xml:space="preserve">
+    <value>下标</value>
+  </data>
+  <data name="FormatChecks" xml:space="preserve">
+    <value>清单。点击方框即可勾选。</value>
+  </data>
+  <data name="FormatTable" xml:space="preserve">
+    <value>表格</value>
+  </data>
+  <data name="FormatRule" xml:space="preserve">
+    <value>分隔线</value>
+  </data>
+  <data name="TableColumns" xml:space="preserve">
+    <value>列数</value>
+  </data>
+  <data name="TableRows" xml:space="preserve">
+    <value>行数</value>
+  </data>
+  <data name="TableInsert" xml:space="preserve">
+    <value>插入表格</value>
+  </data>
+  <data name="TableHeading" xml:space="preserve">
+    <value>列 {0}</value>
+  </data>
+  <data name="EnterSendsTip" xml:space="preserve">
+    <value>按 Enter 发送。点击后 Enter 改为换行，用 Ctrl+Enter 发送。</value>
+  </data>
+  <data name="EnterBreaksTip" xml:space="preserve">
+    <value>Enter 换行，Ctrl+Enter 发送。点击后恢复为 Enter 发送。</value>
+  </data>
+  <data name="SendTipBreaks" xml:space="preserve">
+    <value>发送（Ctrl+Enter）。Enter 换行。</value>
+  </data>
+  <data name="EditHintBreaks" xml:space="preserve">
+    <value>Ctrl+Enter 保存，Escape 取消</value>
   </data>
 </root>

@@ -218,7 +218,7 @@
     <value>Звук для сообщений, требующих внимания</value>
   </data>
   <data name="MessageHint" xml:space="preserve">
-    <value>Введите сообщение. Enter — отправить, Shift+Enter — новая строка.</value>
+    <value>Напишите сообщение</value>
   </data>
   <data name="ArchiveDirectYes" xml:space="preserve">
     <value>Этот сервер хранит архив личных сообщений, поэтому пропущенные будут получены при подключении.</value>

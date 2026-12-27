@@ -3,15 +3,27 @@ using System.Text;
 using System.Text.RegularExpressions;
 using Markdig;
 using Markdig.Extensions.EmphasisExtras;
+using Markdig.Extensions.Tables;
+using Markdig.Extensions.TaskLists;
 using Markdig.Parsers;
 using Markdig.Syntax;
 using Markdig.Syntax.Inlines;
 
 namespace EveConsole.ViewModels;
 
-/// <summary>How a piece of a message is written.</summary>
+/// <summary>How a piece of a message is written. From <see cref="Highlight"/> on, only an article has it.</summary>
 [Flags]
-public enum ChatStyle { None = 0, Bold = 1, Italic = 2, Strike = 4, Code = 8, Block = 16, Underline = 32 }
+public enum ChatStyle
+{
+    None = 0, Bold = 1, Italic = 2, Strike = 4, Code = 8, Block = 16, Underline = 32, Highlight = 64, Raised = 128, Lowered = 256,
+    /// <summary>Lines kept as the Markdown they are, such as a table.</summary>
+    Raw = 512,
+    Heading1 = 1024, Heading2 = 2048, Heading3 = 4096, Heading4 = 8192,
+
+    Headings = Heading1 | Heading2 | Heading3 | Heading4,
+    /// <summary>What a whole line is, with nothing else about its characters.</summary>
+    Whole = Block | Raw,
+}
 
 /// <summary>What one character of a message being written has: its style, and where it leads if it is part of a link.</summary>
 public readonly record struct ChatMark(ChatStyle Style, string? Url = null)
@@ -25,11 +37,17 @@ public readonly record struct ChatMark(ChatStyle Style, string? Url = null)
 ///
 /// <para>A list or a quote is in the words themselves, as its line begins with a bullet, a number or a bar.
 /// A block of code is every line whose characters say so, its line break included.</para>
+///
+/// <para>An article is written the same way, and has more: headings, checklists, lines across and tables, the last
+/// as they are in Markdown. ⚠️ Not all that Markdown can say has a place here: <see cref="Keeps"/> tells.</para>
 /// </summary>
 /// <param name="Marks">One for each character of the text.</param>
 public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks)
 {
-    public const string Bullet = "• ", Quote = "▎ ";
+    public const string Bullet = "• ", Quote = "▎ ", Undone = "☐ ", Done = "☑ ";
+
+    /// <summary>A line across, in an article.</summary>
+    public const string Rule = "────────────────────";
 
     /// <summary>Between a sign of Markdown and what it would otherwise not be read beside. Nothing shows of it.</summary>
     private const char Joint = '\u200B';
@@ -55,11 +73,75 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
         return chat.Build();
     }
 
+    /// <summary>
+    /// What an article can have, and an agent's document. ⚠️ Unlike in a chat message a single line break is only a
+    /// space, as Markdown has it: articles written elsewhere break their lines anywhere.
+    /// </summary>
+    public static MarkdownPipeline ArticlePipeline { get; } = new MarkdownPipelineBuilder().UsePipeTables().UseEmphasisExtras().UseAutoLinks().UseTaskLists().Build();
+
+    public static ChatStyle Heading(int level) => level switch { 1 => ChatStyle.Heading1, 2 => ChatStyle.Heading2, 3 => ChatStyle.Heading3, 4 => ChatStyle.Heading4, _ => ChatStyle.None };
+
+    /// <summary>Which heading a style is of, 1 to 4, or none.</summary>
+    public static int Level(ChatStyle style) => (style & ChatStyle.Headings) switch
+    {
+        ChatStyle.None     => 0,
+        ChatStyle.Heading1 => 1,
+        ChatStyle.Heading2 => 2,
+        ChatStyle.Heading3 => 3,
+        _                  => 4,
+    };
+
+    /// <summary>What a sign of emphasis stands for.</summary>
+    public static ChatStyle StyleOf(EmphasisInline emphasis) => (emphasis.DelimiterChar, emphasis.DelimiterCount) switch
+    {
+        ('~', >= 2) => ChatStyle.Strike,
+        ('~', _)    => ChatStyle.Lowered,
+        ('^', _)    => ChatStyle.Raised,
+        ('+', _)    => ChatStyle.Underline,
+        ('=', _)    => ChatStyle.Highlight,
+        (_, >= 2)   => ChatStyle.Bold,
+        _           => ChatStyle.Italic,
+    };
+
+    /// <summary>
+    /// Whether an article is still the same after being shown here and written again. ⚠️ Asked before one is, as
+    /// somebody's picture or a list inside a table would otherwise be gone the moment they change a word.
+    /// </summary>
+    public static bool Keeps(string article)
+    {
+        try { return Shape(article) == Shape(FromMarkdown(article, article: true).ToMarkdown(article: true)); }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return false; }
+    }
+
+    /// <summary>What a reader gets of an article, but for differences nobody sees.</summary>
+    private static string Shape(string article)
+    {
+        var html = Markdown.ToHtml(article, ArticlePipeline).Replace(Joint.ToString(), "", StringComparison.Ordinal);
+        html = Blank().Replace(html, " ");
+        html = Loose().Replace(html, "$1$2");
+        return Deep().Replace(html, "${1}4>");
+    }
+
+    [GeneratedRegex(@"[\s\u00A0]+")]
+    private static partial Regex Blank();
+
+    [GeneratedRegex(@"(<li[^>]*>) ?<p>|</p> ?(</li>|<ul|<ol)")]
+    private static partial Regex Loose();
+
+    [GeneratedRegex("(</?h)[56]>")]
+    private static partial Regex Deep();
+
     // ── The lines of it ───────────────────────────────────────────────────────
 
     /// <summary>A line that is an item of a list: how far in, its bullet or number, and what it says.</summary>
     [GeneratedRegex(@"^( *)(•|\d{1,9}\.) ")]
     internal static partial Regex ItemStart();
+
+    [GeneratedRegex(@"^( *)([•☐☑]|\d{1,9}\.) ")]
+    private static partial Regex ArticleItemStart();
+
+    /// <summary>The same where there are checklists too.</summary>
+    internal static Regex ItemStart(bool article) => article ? ArticleItemStart() : ItemStart();
 
     [GeneratedRegex(@"(?:https?://|www\.)[^\s<]+", RegexOptions.IgnoreCase)]
     private static partial Regex Address();
@@ -71,11 +153,18 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
     [GeneratedRegex(@"^(?:[-+*]|\d{1,9}[.)])(?= |$)|^[>=]|^-(?=-)")]
     private static partial Regex LineSign();
 
-    private readonly record struct Line(string Text, ChatMark[] Marks, bool IsBlock)
+    private readonly record struct Line(string Text, ChatMark[] Marks, ChatStyle Whole, bool IsArticle)
     {
-        public bool IsBlank => !IsBlock && string.IsNullOrWhiteSpace(Text);
-        public bool IsQuote => Text.StartsWith(Quote, StringComparison.Ordinal) || Text == Quote.TrimEnd();
-        public Match Item   => IsBlock ? Match.Empty : ItemStart().Match(Text);
+        public bool IsBlock => Whole.HasFlag(ChatStyle.Block);
+        public bool IsRaw   => Whole.HasFlag(ChatStyle.Raw);
+        public bool IsBlank => Whole == ChatStyle.None && string.IsNullOrWhiteSpace(Text);
+        public bool IsQuote => !IsRaw && (Text.StartsWith(Quote, StringComparison.Ordinal) || Text == Quote.TrimEnd());
+        public bool IsRule  => IsArticle && Whole == ChatStyle.None && Text == Rule;
+        public Match Item   => Whole == ChatStyle.None && Heading == 0 ? ItemStart(IsArticle).Match(Text) : Match.Empty;
+        public int Heading  => IsArticle && Whole == ChatStyle.None && Marks.Length > 0 ? Level(Marks[0].Style) : 0;
+
+        /// <summary>Whether it is words only, and so can be one paragraph with those before it.</summary>
+        public bool IsWords => !IsBlank && Whole == ChatStyle.None && !IsQuote && !IsRule && Heading == 0;
 
         public Line From(int at)
         {
@@ -84,7 +173,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
         }
     }
 
-    private List<Line> Lines()
+    private List<Line> Lines(bool article)
     {
         var lines = new List<Line>();
         for (var at = 0; at <= Text.Length;)
@@ -92,9 +181,9 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
             var end = Text.IndexOf('\n', at);
             if (end < 0) end = Text.Length;
             var marks = new ChatMark[end - at];
-            var block = end < Text.Length && Marks[end].Has(ChatStyle.Block);
-            for (var i = at; i < end; i++) { marks[i - at] = Marks[i]; block |= Marks[i].Has(ChatStyle.Block); }
-            lines.Add(new Line(Text[at..end], marks, block));
+            var whole = end < Text.Length ? Marks[end].Style & ChatStyle.Whole : ChatStyle.None;
+            for (var i = at; i < end; i++) { marks[i - at] = Marks[i]; whole |= Marks[i].Style & ChatStyle.Whole; }
+            lines.Add(new Line(Text[at..end], marks, whole, article));
             at = end + 1;
         }
         return lines;
@@ -102,10 +191,13 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
 
     // ── To Markdown ───────────────────────────────────────────────────────────
 
-    private enum Part { None, Words, List, Quote, Block }
+    private enum Part { None, Words, List, Quote, Block, Raw, Rule, Heading }
 
     /// <summary>The message as it is sent: what was typed as itself is escaped, so nothing turns into formatting nobody chose.</summary>
-    public string ToMarkdown() => string.Join('\n', Write(Lines())).Trim('\n', ' ');
+    public string ToMarkdown(bool article = false) => string.Join('\n', Write(Lines(article))).Trim('\n', ' ');
+
+    /// <summary>Whether an item with this sign can follow words at once. ⚠️ A list that begins at any other number is just how that line begins.</summary>
+    private static bool Interrupts(string sign) => sign is "•" or "☐" or "☑" or "1.";
 
     private static List<string> Write(List<Line> lines)
     {
@@ -115,6 +207,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
         {
             // ⚠️ After a list or a quote one more: without it, a line that follows would be read as more of the same.
             var gap = blanks + (before is Part.List or Part.Quote ? 1 : 0);
+            if (Part.Raw == part || Part.Raw == before) gap = Math.Max(1, gap);   // Or a table would be read as more of the words before it.
             if (before != Part.None) for (var i = 0; i < gap; i++) written.Add("");
             (before, blanks) = (part, 0);
         }
@@ -124,6 +217,13 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
             var line = lines[at];
             if (line.IsBlank) { blanks++; at++; continue; }
 
+            if (line.IsRaw)
+            {
+                Begin(Part.Raw);
+                for (; at < lines.Count && lines[at].IsRaw; at++) written.Add(lines[at].Text);
+                continue;
+            }
+
             if (line.IsQuote)
             {
                 Begin(Part.Quote);
@@ -131,7 +231,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
                 for (; at < lines.Count && lines[at].IsQuote; at++)
                 {
                     var rest = lines[at].From(Quote.Length);
-                    inside.Add(rest with { IsBlock = rest.Marks.Any(m => m.Has(ChatStyle.Block)) });
+                    inside.Add(rest with { Whole = rest.Marks.Any(m => m.Has(ChatStyle.Block)) ? ChatStyle.Block : ChatStyle.None });
                 }
                 written.AddRange(Write(inside).Select(l => l.Length == 0 ? ">" : "> " + l));
                 continue;
@@ -149,8 +249,24 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
                 continue;
             }
 
-            // ⚠️ Only a list that begins at 1 can follow a line of words at once; any other number is just how that line begins.
-            if (line.Item is { Success: true } first && !(before == Part.Words && blanks == 0 && first.Groups[2].Value is not ("•" or "1.")))
+            if (line.IsRule)
+            {
+                var sign = before == Part.Words && blanks == 0 ? "***" : "---";   // ⚠️ Dashes right under words make a heading of them.
+                Begin(Part.Rule);
+                written.Add(sign);
+                at++;
+                continue;
+            }
+
+            if (line.Heading is > 0 and var level)
+            {
+                Begin(Part.Heading);
+                written.Add(new string('#', level) + " " + Words(line with { Marks = [.. line.Marks.Select(m => m with { Style = m.Style & ~ChatStyle.Headings })] }));
+                at++;
+                continue;
+            }
+
+            if (line.Item is { Success: true } first && !(before == Part.Words && blanks == 0 && !Interrupts(first.Groups[2].Value)))
             {
                 Begin(Part.List);
                 at = WriteList(lines, at, written);
@@ -158,9 +274,10 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
             }
 
             Begin(Part.Words);
-            for (; at < lines.Count && lines[at] is { IsBlank: false, IsBlock: false, IsQuote: false } words; at++)
+            for (var goesOn = false; at < lines.Count && lines[at] is { IsWords: true } words; at++, goesOn = true)
             {
-                if (words.Item is { Success: true } next && next.Groups[2].Value is "•" or "1." && lines[at].Item.Success) break;
+                if (words.Item is { Success: true } next && Interrupts(next.Groups[2].Value)) break;
+                if (goesOn && words.IsArticle) written[^1] += "\\";
                 written.Add(Words(words));
             }
         }
@@ -170,30 +287,35 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
     private static int WriteList(List<Line> lines, int at, List<string> written)
     {
         // How far in the words of an item at each depth begin, as what is under it has to begin there too.
-        var (within, kind, blanks) = (new List<int>(), lines[at].Item.Groups[2].Value == "•", 0);
+        var (within, kind, blanks, says) = (new List<int>(), !lines[at].Item.Groups[2].Value.EndsWith('.'), 0, false);
         var end = at;
         for (; at < lines.Count; at++)
         {
             var line = lines[at];
             if (line.IsBlank) { blanks++; continue; }
-            if (line.IsBlock || line.IsQuote) break;
+            if (!line.IsWords) break;
 
             if (line.Item is { Success: true } item)
             {
                 var depth  = Math.Min(item.Groups[1].Length / 2, within.Count);
-                var bullet = item.Groups[2].Value == "•";
+                var bullet = !item.Groups[2].Value.EndsWith('.');
                 if (depth == 0 && within.Count > 0 && bullet != kind) break;
                 within.RemoveRange(depth, within.Count - depth);
                 var indent = depth == 0 ? 0 : within[depth - 1];
                 var sign   = bullet ? "- " : item.Groups[2].Value + " ";
                 for (; blanks > 0; blanks--) written.Add("");
                 within.Add(indent + sign.Length);
-                written.Add((new string(' ', indent) + sign + Words(line.From(item.Length))).TrimEnd());
+                var words = Words(line.From(item.Length));
+                says = words.Length > 0;
+                if (item.Groups[2].Value is "☐" or "☑") sign += (item.Groups[2].Value == "☐" ? "[ ] " : "[x] ") + (says ? "" : Joint);
+                written.Add((new string(' ', indent) + sign + words).TrimEnd());
             }
             else
             {
                 var lead = line.Text.Length - line.Text.TrimStart(' ').Length;
                 if (lead < 2 || blanks > 0) break;
+                if (line.IsArticle && says) written[^1] += "\\";
+                says = true;
                 written.Add(new string(' ', within[^1]) + Words(line.From(Math.Min(lead, within.Count * 2))));
             }
             end = at + 1;
@@ -223,7 +345,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
 
     private static bool Says(string markdown, Line line)
     {
-        var read = FromMarkdown(markdown);
+        var read = FromMarkdown(markdown, line.IsArticle);
         return read.Text == line.Text && Enumerable.Range(0, line.Text.Length).All(i => char.IsWhiteSpace(line.Text[i])
             || (read.Marks[i].Style == line.Marks[i].Style && read.Marks[i].Url is null == line.Marks[i].Url is null));
     }
@@ -265,7 +387,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
     private static string Target(string url) => url.Replace(" ", "%20", StringComparison.Ordinal).Replace("(", "%28", StringComparison.Ordinal).Replace(")", "%29", StringComparison.Ordinal)
         .Replace("<", "%3C", StringComparison.Ordinal).Replace(">", "%3E", StringComparison.Ordinal).Replace("\\", "%5C", StringComparison.Ordinal);
 
-    private static readonly ChatStyle[] Order = [ChatStyle.Bold, ChatStyle.Strike, ChatStyle.Underline, ChatStyle.Italic];
+    private static readonly ChatStyle[] Order = [ChatStyle.Bold, ChatStyle.Strike, ChatStyle.Underline, ChatStyle.Highlight, ChatStyle.Italic, ChatStyle.Raised, ChatStyle.Lowered];
 
     private static void Styled(StringBuilder md, Line line, int from, int to, bool inLink, bool apart)
     {
@@ -299,7 +421,16 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
             // The one that lasts longest is outside the others.
             foreach (var style in Order.Where(s => now.HasFlag(s) && open.All(o => o.Style != s)).OrderByDescending(s => Lasts(s, at)).ToList())
             {
-                var sign = style switch { ChatStyle.Bold => "**", ChatStyle.Strike => "~~", ChatStyle.Underline => "++", _ => !apart && StandsAlone(at) ? "_" : "*" };
+                var sign = style switch
+                {
+                    ChatStyle.Bold      => "**",
+                    ChatStyle.Strike    => "~~",
+                    ChatStyle.Underline => "++",
+                    ChatStyle.Highlight => "==",
+                    ChatStyle.Raised    => "^",
+                    ChatStyle.Lowered   => "~",
+                    _                   => !apart && StandsAlone(at) ? "_" : "*",
+                };
                 Sign(sign);
                 open.Add((style, sign));
             }
@@ -308,7 +439,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
             while (stop < styles.Length && styles[stop] == now) stop++;
             var words = line.Text[(from + at)..(from + stop)];
             if (now.HasFlag(ChatStyle.Code)) Code(md, words);
-            else Escaped(md, words, line.Text, from + at, inLink, now != ChatStyle.None, apart);
+            else Escaped(md, words, line, from + at, inLink, now != ChatStyle.None, apart);
             at = stop;
         }
 
@@ -340,8 +471,9 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
         md.Append(fence);
     }
 
-    private static void Escaped(StringBuilder md, string words, string line, int start, bool inLink, bool styled, bool apart)
+    private static void Escaped(StringBuilder md, string words, Line of, int start, bool inLink, bool styled, bool apart)
     {
+        var (line, article) = (of.Text, of.IsArticle);
         for (var i = 0; i < words.Length; i++)
         {
             var (c, at) = (words[i], start + i);
@@ -354,7 +486,8 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
                 var length = Math.Min(found.Length, words.Length - i);
                 // ⚠️ Whatever comes right behind it without a space would be part of it, so what sets signs apart must not.
                 var free = !apart || i + length < words.Length || (!styled && at + length == line.Length);
-                if (free && !inLink && (at == 0 || char.IsWhiteSpace(Before()) || Before() == '(') && length == found.Length && !Unreadable().IsMatch(found.Value))
+                if (free && !inLink && (at == 0 || char.IsWhiteSpace(Before()) || Before() == '(') && length == found.Length && !Unreadable().IsMatch(found.Value)
+                    && !(article && found.Value.AsSpan().ContainsAny("|^=~")))
                 {
                     md.Append(found.Value);
                     i += length - 1;
@@ -369,6 +502,8 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
             switch (c)
             {
                 case '\\' or '`' or '*' or '[' or ']': md.Append('\\').Append(c); break;
+                case '|' or '^' or '~' or '=' when article: md.Append('\\').Append(c); break;
+                case '#' when article && Before() is ' ' or '#': md.Append("\\#"); break;   // One begins a heading, or ends it.
                 case '_' when !(IsWordy(Before()) && IsWordy(After())): md.Append("\\_"); break;
                 case '~' or '+' when styled || Before() == c || After() == c || (md.Length > 0 && md[^1] == c): md.Append('\\').Append(c); break;
                 // ⚠️ Not with a slash: how somebody named is kept would still be found in it.
@@ -383,9 +518,9 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
     // ── From Markdown ─────────────────────────────────────────────────────────
 
     /// <summary>A message as it shows, whoever wrote it and with whatever.</summary>
-    public static ChatRich FromMarkdown(string markdown)
+    public static ChatRich FromMarkdown(string markdown, bool article = false)
     {
-        try { return new Reader(markdown).Read(); }
+        try { return new Reader(markdown, article).Read(); }
         catch (Exception e) when (e is ArgumentException or InvalidOperationException) { return Plain(markdown); }   // Nested deeper than anybody means.
     }
 
@@ -412,7 +547,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
         }
     }
 
-    private sealed class Reader(string markdown)
+    private sealed class Reader(string markdown, bool article)
     {
         private readonly StringBuilder _text = new();
         private readonly List<ChatMark> _marks = [];
@@ -420,7 +555,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
 
         public ChatRich Read()
         {
-            Blocks(Markdown.Parse(markdown, Pipeline), "", "");
+            Blocks(Markdown.Parse(markdown, article ? ArticlePipeline : Pipeline), "", "");
             if (_text.Length == 0 && markdown.Length > 0) return Plain(markdown);   // What it takes for a definition of a link, it shows nothing of.
             return new ChatRich(_text.ToString(), _marks);
         }
@@ -468,7 +603,7 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
                             for (var i = _gaps.Between(before, item); i > 0; i--) { Add("\n"); Add(rest.TrimEnd().Length > 0 ? rest : ""); }
                             Add("\n");
                         }
-                        var sign = list.IsOrdered ? $"{(number++).ToString(CultureInfo.InvariantCulture)}. " : Bullet;
+                        var sign = list.IsOrdered ? $"{(number++).ToString(CultureInfo.InvariantCulture)}. " : TaskOf(item) is { } task ? task.Checked ? Done : Undone : Bullet;
                         Blocks(item, (before is null ? first : rest) + sign, rest + "  ");
                         before = item;
                     }
@@ -486,27 +621,41 @@ public sealed partial record ChatRich(string Text, IReadOnlyList<ChatMark> Marks
                     }
                     break;
 
+                case ThematicBreakBlock: Add(first); Add(Rule); break;
+
+                // Only where nothing is before its lines, which would be in what is taken.
+                case Table or HtmlBlock when rest.Length == 0 && first.Length == 0:
+                    var source = markdown[block.Span.Start..Math.Min(block.Span.End + 1, markdown.Length)].TrimEnd('\n');
+                    foreach (var c in source) { _text.Append(c); _marks.Add(new ChatMark(ChatStyle.Raw)); }
+                    break;
+
                 case LeafBlock leaf:
                     Add(first);
-                    if (leaf.Inline is { } inline) Inlines(inline, default, rest);
+                    if (leaf.Inline is { } inline) Inlines(inline, new ChatMark(leaf is HeadingBlock heading ? Heading(Math.Clamp(heading.Level, 1, 4)) : ChatStyle.None), rest);
                     break;
 
                 case ContainerBlock container: Blocks(container, first, rest); break;
             }
         }
 
+        /// <summary>The box an item begins with, if it does.</summary>
+        private static TaskList? TaskOf(ListItemBlock item) => item is [ParagraphBlock { Inline.FirstChild: TaskList task }, ..] ? task : null;
+
         private void Inlines(ContainerInline inlines, ChatMark mark, string rest)
         {
             foreach (var inline in inlines)
                 switch (inline)
                 {
+                    case TaskList: break;   // In the sign of its item.
+                    case LiteralInline { PreviousSibling: TaskList } said: Add(said.Content.ToString().TrimStart(' '), mark); break;
                     case LiteralInline literal: Add(literal.Content.ToString(), mark); break;
                     case HtmlEntityInline entity: Add(entity.Transcoded.ToString(), mark); break;
                     case CodeInline code: Add(code.Content, mark with { Style = mark.Style | ChatStyle.Code }); break;
+                    case LineBreakInline { IsHard: false } when article: Add(" ", mark); break;
                     case LineBreakInline: Add("\n"); Add(rest); break;
                     case AutolinkInline auto: Add(auto.Url, mark); break;
                     case EmphasisInline emphasis:
-                        Inlines(emphasis, mark with { Style = mark.Style | (emphasis.DelimiterChar switch { '~' => ChatStyle.Strike, '+' => ChatStyle.Underline, _ => emphasis.DelimiterCount >= 2 ? ChatStyle.Bold : ChatStyle.Italic }) }, rest);
+                        Inlines(emphasis, mark with { Style = mark.Style | StyleOf(emphasis) }, rest);
                         break;
                     case LinkInline { IsAutoLink: true } link: Inlines(link, mark, rest); break;
                     case LinkInline link:

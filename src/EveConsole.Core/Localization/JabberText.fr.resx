@@ -218,7 +218,7 @@ Faites-lui confiance seulement s'il correspond à ce que l'administrateur du ser
     <value>Émettre un son pour les messages importants</value>
   </data>
   <data name="MessageHint" xml:space="preserve">
-    <value>Écrivez un message. Entrée envoie, Maj+Entrée ajoute une ligne.</value>
+    <value>Écrivez un message</value>
   </data>
   <data name="ArchiveDirectYes" xml:space="preserve">
     <value>Ce serveur conserve une archive des messages directs : ceux que vous manquez sont récupérés à la connexion.</value>

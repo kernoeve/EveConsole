@@ -1,4 +1,7 @@
+using System.Globalization;
 using Avalonia.Controls;
+using Avalonia.Input;
+using Avalonia.VisualTree;
 using EveConsole.Localization;
 using EveConsole.Models;
 using EveConsole.Services;
@@ -163,6 +166,69 @@ static partial class Scenarios
     }
 
     private static IEnumerable<ArticleNodeVm> Lines(IEnumerable<ArticleNodeVm> nodes) => nodes.SelectMany(n => Lines(n.Children).Prepend(n));
+    // As it will look, with everything Markdown has, by its icons and by its signs; and as Markdown for whoever would rather.
+    private static async Task ArticleWritten(Control view, Window window, DocumentPaneViewModel pane)
+    {
+        var editor = Ui.Named<ArticleEditor>(view, "ArticleBox");
+        if (!await Ui.Expect(() => editor is { IsEffectivelyVisible: true } && !pane.IsMarkdown, "an article is not written as it will look")) return;
+        var box = editor!.Box;
+        Button Icon(string name) => Ui.Named<Button>(editor, name)!;
+        var sizes = Ui.Named<ComboBox>(editor, "Sizes")!;
+        Check.That(!Ui.All<EnterKeyButton>(editor).Any(b => b.IsEffectivelyVisible), "an article offers to be sent with Enter");
+
+        box.Focus();
+        sizes.SelectedIndex = 1;
+        await Letters(box, "Forming up");
+        Press(box, Key.Enter);
+        Check.Equal(0, sizes.SelectedIndex, "the size after a heading");
+        await Letters(box, "Be there, ");
+        await Ui.Click(Icon("HighlightButton"), "highlighting");
+        await Letters(box, "on time");
+        await Ui.Click(Icon("HighlightButton"), "highlighting no more");
+        await Letters(box, " at 10");
+        await Ui.Click(Icon("RaisedButton"), "raising");
+        await Letters(box, "th");
+        await Ui.Click(Icon("RaisedButton"), "raising no more");
+        Press(box, Key.Enter);
+        await Letters(box, "## What to bring");
+        Check.Equal(2, sizes.SelectedIndex, "the size of a heading typed with its signs");
+        Press(box, Key.Enter);
+        await Ui.Click(Icon("ChecksButton"), "a checklist");
+        await Letters(box, "Drones");
+        Press(box, Key.Enter);
+        await Letters(box, "Ammo 🎉");
+        Press(box, Key.Enter);
+        Press(box, Key.Enter);
+        await Ui.Click(Icon("RuleButton"), "a line across");
+        await Ui.Click(Icon("TableButton"), "a table");
+        Button? Insert() => Ui.OpenPopups().SelectMany(p => p.Child?.GetVisualDescendants().OfType<Button>() ?? []).FirstOrDefault(b => b.Name == "InsertTableButton");
+        if (await Ui.Expect(() => Insert() is not null, "the table's icon asks for no size")) await Ui.PointerClick(Insert(), "Insert Table");
+        await Letters(box, "Hull");
+        await Ui.Settle();
+        Ui.Shot(window, "scenario-articles-writing");
+        var (one, two, three) = (string.Format(CultureInfo.CurrentCulture, EveChatText.TableHeading, 1), string.Format(CultureInfo.CurrentCulture, EveChatText.TableHeading, 2), string.Format(CultureInfo.CurrentCulture, EveChatText.TableHeading, 3));
+        var gap = $"| {new string(' ', one.Length)} | {new string(' ', two.Length)} | {new string(' ', three.Length)} |";
+        Check.Equal($"# Forming up\nBe there, ==on time== at 10^th^\n\n## What to bring\n- [ ] Drones\n- [ ] Ammo 🎉\n\n---\n\n| Hull | {two} | {three} |\n| {new string('-', one.Length)} | {new string('-', two.Length)} | {new string('-', three.Length)} |\n{gap}\n{gap}\n{gap}",
+            pane.EditBody.Replace("th^\n##", "th^\n\n##", StringComparison.Ordinal), "the article as it is kept");
+
+        pane.IsPreview = true;
+        await Ui.Expect(() => Ui.All<MarkdownView>(view).FirstOrDefault(m => m.IsEffectivelyVisible) is { } read && string.Join("\n", Ui.All<TextBlock>(read).Select(t => t.Inlines is { Count: > 0 } words ? words.Text : t.Text)) is var seen && seen.Contains("Hull", StringComparison.Ordinal) && seen.Contains("☐", StringComparison.Ordinal) && !seen.Contains("==", StringComparison.Ordinal) && !seen.Contains("[ ]", StringComparison.Ordinal), "the article is not read as it was written");
+        await Ui.Settle();
+        Ui.Shot(window, "scenario-articles-preview");
+        pane.IsPreview = false;
+
+        // A picture has no place among the words, so an article with one stays Markdown.
+        var check = Ui.Named<CheckBox>(view, "MarkdownCheck")!;
+        await Ui.PointerClick(check, "Edit as Markdown");
+        await Ui.Expect(() => Ui.Named<TextBox>(view, "MarkdownBox") is { IsEffectivelyVisible: true } && !editor.IsEffectivelyVisible, "the article is not shown as Markdown");
+        pane.EditBody = "![a map](https://images.example.invalid/a.png)";
+        await Ui.PointerClick(check, "Edit as Markdown, cleared");
+        await Ui.Expect(() => check.IsChecked == true && pane is { IsMarkdown: true, ShowsOnlyMarkdown: true, EditBody: "![a map](https://images.example.invalid/a.png)" }, "an article with a picture left Markdown, and would lose it");
+        pane.EditBody = "**Bold**";
+        await Ui.PointerClick(check, "Edit as Markdown, cleared");
+        await Ui.Expect(() => check.IsChecked == false && editor.IsEffectivelyVisible && box.Text == "Bold" && !pane.ShowsOnlyMarkdown, $"back from Markdown the box shows: {box.Text}");
+    }
+
     private static ArticleNodeVm? Line(ArticlesViewModel tool, string name) => Lines(tool.Roots).FirstOrDefault(n => n.Name == name);
 
     private static async Task FoldersAndArticles(FakeOnline fake, FakeOnline own, OnlineCharacter stranger, OnlineServers servers)
@@ -197,6 +263,7 @@ static partial class Scenarios
         await Ui.Expect(() => pane.IsEditing && pane is { IsBrowsable: true, EditFolder.Name: "Fleet" } && pane.EditServer?.Value.Server.Host == OwnHost, "the article is not for the folder it was begun in");
         Check.That(pane.HasServerChoice && pane.EditNote.Contains(OwnHost, StringComparison.Ordinal), $"the note does not say who will read it: '{pane.EditNote}'");
         pane.EditTitle = "Forming Up";
+        await ArticleWritten(view, window, pane);
         pane.EditBody  = "# Forming up\n\nBe there.";
         await Ui.Settle();
         Ui.Shot(window, "scenario-articles-write");

@@ -359,10 +359,10 @@
     <value>Cita</value>
   </data>
   <data name="FormatCode" xml:space="preserve">
-    <value>Código (Ctrl+Mayús+C)</value>
+    <value>Código: unas palabras dentro de una línea (Ctrl+Mayús+C)</value>
   </data>
   <data name="FormatCodeBlock" xml:space="preserve">
-    <value>Bloque de código</value>
+    <value>Bloque de código: líneas enteras, con sus espacios</value>
   </data>
   <data name="AttachTip" xml:space="preserve">
     <value>Adjuntar un archivo (o pegar una imagen). Se envía con tu mensaje.</value>
@@ -423,5 +423,56 @@
   </data>
   <data name="SeveralTypingInThread" xml:space="preserve">
     <value>Varias personas están escribiendo en el hilo…</value>
+  </data>
+  <data name="FormatNormal" xml:space="preserve">
+    <value>Texto normal</value>
+  </data>
+  <data name="FormatHeading" xml:space="preserve">
+    <value>Título {0}</value>
+  </data>
+  <data name="FormatSize" xml:space="preserve">
+    <value>Tamaño del texto</value>
+  </data>
+  <data name="FormatHighlight" xml:space="preserve">
+    <value>Resaltar</value>
+  </data>
+  <data name="FormatRaised" xml:space="preserve">
+    <value>Superíndice</value>
+  </data>
+  <data name="FormatLowered" xml:space="preserve">
+    <value>Subíndice</value>
+  </data>
+  <data name="FormatChecks" xml:space="preserve">
+    <value>Lista de verificación. Haz clic en una casilla para marcarla.</value>
+  </data>
+  <data name="FormatTable" xml:space="preserve">
+    <value>Tabla</value>
+  </data>
+  <data name="FormatRule" xml:space="preserve">
+    <value>Línea divisoria</value>
+  </data>
+  <data name="TableColumns" xml:space="preserve">
+    <value>Columnas</value>
+  </data>
+  <data name="TableRows" xml:space="preserve">
+    <value>Filas</value>
+  </data>
+  <data name="TableInsert" xml:space="preserve">
+    <value>Insertar tabla</value>
+  </data>
+  <data name="TableHeading" xml:space="preserve">
+    <value>Columna {0}</value>
+  </data>
+  <data name="EnterSendsTip" xml:space="preserve">
+    <value>Intro envía. Haz clic para que Intro empiece una línea nueva; entonces envía Ctrl+Intro.</value>
+  </data>
+  <data name="EnterBreaksTip" xml:space="preserve">
+    <value>Intro empieza una línea nueva y Ctrl+Intro envía. Haz clic para que Intro vuelva a enviar.</value>
+  </data>
+  <data name="SendTipBreaks" xml:space="preserve">
+    <value>Enviar (Ctrl+Intro). Intro empieza una línea nueva.</value>
+  </data>
+  <data name="EditHintBreaks" xml:space="preserve">
+    <value>Ctrl+Intro guarda, Escape cancela</value>
   </data>
 </root>

@@ -218,7 +218,7 @@ Vertraue ihm nur, wenn er mit der Angabe des Server-Admins übereinstimmt. Danac
     <value>Bei wichtigen Nachrichten einen Ton abspielen</value>
   </data>
   <data name="MessageHint" xml:space="preserve">
-    <value>Nachricht schreiben. Enter sendet, Umschalt+Enter beginnt eine neue Zeile.</value>
+    <value>Nachricht schreiben</value>
   </data>
   <data name="ArchiveDirectYes" xml:space="preserve">
     <value>Dieser Server führt ein Archiv der Direktnachrichten, verpasste werden beim Verbinden nachgeholt.</value>

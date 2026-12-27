@@ -218,7 +218,7 @@
     <value>注意が必要なメッセージで音を鳴らす</value>
   </data>
   <data name="MessageHint" xml:space="preserve">
-    <value>メッセージを入力。Enter で送信、Shift+Enter で改行。</value>
+    <value>メッセージを入力</value>
   </data>
   <data name="ArchiveDirectYes" xml:space="preserve">
     <value>このサーバーはダイレクトメッセージのアーカイブを保持しているため、見逃したものは接続時に取得されます。</value>

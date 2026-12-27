@@ -359,10 +359,10 @@
     <value>Zitat</value>
   </data>
   <data name="FormatCode" xml:space="preserve">
-    <value>Code (Strg+Umschalt+C)</value>
+    <value>Code: ein paar Wörter innerhalb einer Zeile (Strg+Umschalt+C)</value>
   </data>
   <data name="FormatCodeBlock" xml:space="preserve">
-    <value>Codeblock</value>
+    <value>Codeblock: ganze Zeilen, Abstände bleiben erhalten</value>
   </data>
   <data name="AttachTip" xml:space="preserve">
     <value>Datei anhängen (oder ein Bild einfügen). Sie wird mit deiner Nachricht gesendet.</value>
@@ -423,5 +423,56 @@
   </data>
   <data name="SeveralTypingInThread" xml:space="preserve">
     <value>Mehrere Personen schreiben im Thread…</value>
+  </data>
+  <data name="FormatNormal" xml:space="preserve">
+    <value>Normaler Text</value>
+  </data>
+  <data name="FormatHeading" xml:space="preserve">
+    <value>Überschrift {0}</value>
+  </data>
+  <data name="FormatSize" xml:space="preserve">
+    <value>Textgröße</value>
+  </data>
+  <data name="FormatHighlight" xml:space="preserve">
+    <value>Hervorheben</value>
+  </data>
+  <data name="FormatRaised" xml:space="preserve">
+    <value>Hochgestellt</value>
+  </data>
+  <data name="FormatLowered" xml:space="preserve">
+    <value>Tiefgestellt</value>
+  </data>
+  <data name="FormatChecks" xml:space="preserve">
+    <value>Checkliste. Zum Abhaken auf ein Kästchen klicken.</value>
+  </data>
+  <data name="FormatTable" xml:space="preserve">
+    <value>Tabelle</value>
+  </data>
+  <data name="FormatRule" xml:space="preserve">
+    <value>Trennlinie</value>
+  </data>
+  <data name="TableColumns" xml:space="preserve">
+    <value>Spalten</value>
+  </data>
+  <data name="TableRows" xml:space="preserve">
+    <value>Zeilen</value>
+  </data>
+  <data name="TableInsert" xml:space="preserve">
+    <value>Tabelle einfügen</value>
+  </data>
+  <data name="TableHeading" xml:space="preserve">
+    <value>Spalte {0}</value>
+  </data>
+  <data name="EnterSendsTip" xml:space="preserve">
+    <value>Die Eingabetaste sendet. Klicken, damit sie stattdessen eine neue Zeile beginnt; dann sendet Strg+Eingabe.</value>
+  </data>
+  <data name="EnterBreaksTip" xml:space="preserve">
+    <value>Die Eingabetaste beginnt eine neue Zeile, Strg+Eingabe sendet. Klicken, damit die Eingabetaste wieder sendet.</value>
+  </data>
+  <data name="SendTipBreaks" xml:space="preserve">
+    <value>Senden (Strg+Eingabe). Die Eingabetaste beginnt eine neue Zeile.</value>
+  </data>
+  <data name="EditHintBreaks" xml:space="preserve">
+    <value>Strg+Eingabe speichert, Escape bricht ab</value>
   </data>
 </root>

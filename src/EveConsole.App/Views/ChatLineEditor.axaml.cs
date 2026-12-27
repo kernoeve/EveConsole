@@ -3,6 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
+using EveConsole.Localization;
 using EveConsole.Services;
 using EveConsole.ViewModels;
 
@@ -29,6 +30,8 @@ public partial class ChatLineEditor : UserControl
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
+        EnterKey.Changed += ShowKeys;
+        ShowKeys();
         // ⚠️ Once: scrolled away and back it is made again, and must not take the keyboard from elsewhere.
         OnUi.Post(() =>
         {
@@ -37,6 +40,14 @@ public partial class ChatLineEditor : UserControl
             Writing.Write();
         }, DispatcherPriority.Loaded);
     }
+
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        EnterKey.Changed -= ShowKeys;
+    }
+
+    private void ShowKeys() => Keys.Text = EnterKey.Breaks ? EveChatText.EditHintBreaks : EveChatText.EditHint;
 
     private void OnSave(object? sender, RoutedEventArgs e) => _ = Edit?.SaveAsync();
     private void OnCancel(object? sender, RoutedEventArgs e) => Edit?.Cancel();

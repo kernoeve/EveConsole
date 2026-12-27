@@ -39,7 +39,7 @@ public partial class ChatComposer : UserControl
     private static bool _showsFormatting = true;
     private static event Action? FormattingToggled;
 
-    private Flyout? _emojis, _link;
+    private Flyout? _emojis;
     private ReactionPicker? _picker;
     private Window? _window;
 
@@ -51,8 +51,8 @@ public partial class ChatComposer : UserControl
         EmoteOpener.Target = Writing;
         Writing.Submitted    += Submit;
         Writing.TextChanged  += (_, _) => Say("");
-        Writing.LooksChanged += ShowLooks;
-        Writing.LinkWanted   += AskLink;
+        Formatting.Anchor     = Frame;
+        Formatting.Box        = Writing;
         Writing.PastingFromClipboard += OnPasting;
         AddHandler(KeyDownEvent, OnKeyFirst, RoutingStrategies.Tunnel);
         Lay();
@@ -135,25 +135,18 @@ public partial class ChatComposer : UserControl
         DockPanel.SetDock(Icons, IsCompact ? Dock.Right : Dock.Bottom);
         Icons.VerticalAlignment  = Avalonia.Layout.VerticalAlignment.Bottom;
         Writing.Padding          = IsCompact ? new Thickness(8, 7) : new Thickness(10, 6);
-        ShowLooks();
+        Formatting.ShowLooks();
+        EnterChoice.IsVisible    = !IsCompact && !Formatting.IsVisible;   // In the row of formatting where there is one.
+        ShowSendTip();
     }
 
-    private void ShowLooks()
-    {
-        if (!Formatting.IsVisible) return;
-        var (style, kind) = (Writing.StyleHere, Writing.KindHere);
-        foreach (var (button, on) in new[]
-        {
-            (BoldButton, style.HasFlag(ChatStyle.Bold)), (ItalicButton, style.HasFlag(ChatStyle.Italic)), (UnderlineButton, style.HasFlag(ChatStyle.Underline)), (StrikeButton, style.HasFlag(ChatStyle.Strike)),
-            (CodeButton, style.HasFlag(ChatStyle.Code)), (BlockButton, style.HasFlag(ChatStyle.Block)), (LinkButton, Writing.LinkHere.Url.Length > 0),
-            (NumbersButton, kind == ChatLineKind.Numbers), (BulletsButton, kind == ChatLineKind.Bullets), (QuoteButton, kind == ChatLineKind.Quote),
-        }) button.Classes.Set("on", on);
-    }
+    private void ShowSendTip() => ToolTip.SetTip(SendButton, EnterKey.Breaks ? EveChatText.SendTipBreaks : EveChatText.SendTip);
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
         FormattingToggled += Lay;
+        EnterKey.Changed  += ShowSendTip;
         // ⚠️ A flyout is a topmost window of its own: left open, it would sit over the next program.
         _window = TopLevel.GetTopLevel(this) as Window;
         if (_window is not null) _window.Deactivated += OnWindowDeactivated;
@@ -164,12 +157,13 @@ public partial class ChatComposer : UserControl
     {
         base.OnDetachedFromVisualTree(e);
         FormattingToggled -= Lay;
+        EnterKey.Changed  -= ShowSendTip;
         if (_window is not null) _window.Deactivated -= OnWindowDeactivated;
         _window = null;
         OnWindowDeactivated(null, EventArgs.Empty);
     }
 
-    private void OnWindowDeactivated(object? sender, EventArgs e) { _emojis?.Hide(); _link?.Hide(); }
+    private void OnWindowDeactivated(object? sender, EventArgs e) => _emojis?.Hide();
 
     private void OnKeyFirst(object? sender, KeyEventArgs e)
     {
@@ -189,51 +183,11 @@ public partial class ChatComposer : UserControl
 
     // ── Formatting ────────────────────────────────────────────────────────────
 
-    private void OnBold(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatStyle.Bold);
-    private void OnItalic(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatStyle.Italic);
-    private void OnUnderline(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatStyle.Underline);
-    private void OnStrike(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatStyle.Strike);
-    private void OnCode(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatStyle.Code);
-    private void OnBlock(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatStyle.Block);
-    private void OnNumbers(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatLineKind.Numbers);
-    private void OnBullets(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatLineKind.Bullets);
-    private void OnQuote(object? sender, RoutedEventArgs e) => Writing.Toggle(ChatLineKind.Quote);
-    private void OnLink(object? sender, RoutedEventArgs e) => AskLink();
-
     private void OnShowFormatting(object? sender, RoutedEventArgs e)
     {
         _showsFormatting = !_showsFormatting;
         FormattingToggled?.Invoke();
         Writing.Focus();
-    }
-
-    private void AskLink()
-    {
-        var (from, to, url) = Writing.LinkHere;
-        var words   = new TextBox { Text = (Writing.Text ?? "")[from..to], Width = 280 };
-        var address = new TextBox { Text = url, Width = 280, PlaceholderText = "https://" };
-        var save    = new Button { Content = EveChatText.LinkSave, IsDefault = true };
-        var buttons = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 8, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Right };
-        var content = new StackPanel { Spacing = 4, Children = { new TextBlock { Text = EveChatText.LinkWords, FontSize = 11 }, words, new TextBlock { Text = EveChatText.LinkAddress, FontSize = 11, Margin = new Thickness(0, 4, 0, 0) }, address, buttons } };
-        var asking  = _link = new Flyout { Content = content, Placement = PlacementMode.TopEdgeAlignedLeft };
-        if (url.Length > 0)
-        {
-            var remove = new Button { Content = EveChatText.LinkRemove };
-            remove.Click += (_, _) => { asking.Hide(); Writing.SetLink(from, to, words.Text ?? "", ""); };
-            buttons.Children.Add(remove);
-        }
-        buttons.Children.Add(save);
-
-        void Save()
-        {
-            if (AddressOf(address.Text) is not { } good) { address.Focus(); return; }
-            asking.Hide();
-            Writing.SetLink(from, to, words.Text?.Trim() ?? "", good);
-        }
-        save.Click += (_, _) => Save();
-        content.KeyDown += (_, e) => { if (e.Key == Key.Enter) { e.Handled = true; Save(); } };
-        asking.Opened += (_, _) => (from == to ? words : address).Focus();
-        asking.ShowAt(Frame);
     }
 
     /// <summary>A web address as it was meant: example.com is one too. Null for anything else.</summary>
@@ -340,20 +294,11 @@ public partial class ChatComposer : UserControl
                     return;
                 }
             }
-            if (await clipboard.TryGetTextAsync() is { Length: > 0 } text) PutText(text);
+            if (await clipboard.TryGetTextAsync() is { Length: > 0 } text) Writing.PutCopied(text);
         }
         catch (Exception ex) when (IsFileTrouble(ex))
         {
             Say(ex.Message);
         }
-    }
-
-    /// <summary>An address pasted over words makes a link of them, as people expect it to.</summary>
-    private void PutText(string text)
-    {
-        var (from, to) = (Math.Min(Writing.SelectionStart, Writing.SelectionEnd), Math.Max(Writing.SelectionStart, Writing.SelectionEnd));
-        if (Formats && from < to && text.Trim() is var url && url.StartsWith("http", StringComparison.OrdinalIgnoreCase) && AddressOf(url) is { } address
-            && (Writing.Text ?? "")[from..to] is var words && !words.Contains('\n')) Writing.SetLink(from, to, words, address);
-        else Writing.Insert(text);
     }
 }

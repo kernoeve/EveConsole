@@ -218,7 +218,7 @@
     <value>需要注意的消息播放提示音</value>
   </data>
   <data name="MessageHint" xml:space="preserve">
-    <value>输入消息。Enter 发送，Shift+Enter 换行。</value>
+    <value>输入消息</value>
   </data>
   <data name="ArchiveDirectYes" xml:space="preserve">
     <value>此服务器保存私信存档，错过的私信会在连接时补回。</value>

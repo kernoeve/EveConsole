@@ -438,8 +438,39 @@ public sealed class DocumentPaneViewModel : ReactiveObject
 
     private bool _isPreview;
     /// <summary>The article as it will be read, in place of the box it is written in.</summary>
-    public bool IsPreview { get => _isPreview; set { this.RaiseAndSetIfChanged(ref _isPreview, value); this.RaisePropertyChanged(nameof(IsWritingBody)); } }
-    public bool IsWritingBody => !IsPreview;
+    public bool IsPreview { get => _isPreview; set { this.RaiseAndSetIfChanged(ref _isPreview, value); RaiseWriting(); } }
+
+    private bool _isMarkdown, _onlyMarkdown;
+    /// <summary>Whether the article is written as Markdown, in place of how it will look. Kept for the next one.</summary>
+    public bool IsMarkdown
+    {
+        get => _isMarkdown;
+        set
+        {
+            if (value == _isMarkdown) return;
+            // ⚠️ What the other box has no place for would be gone at the first word changed there.
+            _onlyMarkdown = !value && !ChatRich.Keeps(EditBody);
+            this.RaiseAndSetIfChanged(ref _isMarkdown, value);
+            if (_onlyMarkdown)
+            {
+                // ⚠️ Ticked again only once it has finished being cleared, or its box does not hear of it.
+                OnUi.Post(() => { this.RaiseAndSetIfChanged(ref _isMarkdown, true, nameof(IsMarkdown)); RaiseWriting(); });
+                return;
+            }
+            UiState.SetBool(UiState.ArticlesAsMarkdown, value);
+            RaiseWriting();
+        }
+    }
+
+    /// <summary>It stays Markdown, as something in it can only be written so.</summary>
+    public bool ShowsOnlyMarkdown  => IsEditingArticle && _onlyMarkdown;
+    public bool IsWritingMarkdown  => !IsPreview && IsMarkdown;
+    public bool IsWritingFormatted => !IsPreview && !IsMarkdown;
+
+    private void RaiseWriting()
+    {
+        foreach (var name in (string[])[nameof(ShowsOnlyMarkdown), nameof(IsWritingMarkdown), nameof(IsWritingFormatted)]) this.RaisePropertyChanged(name);
+    }
 
     private string _editStatus = "";
     public string EditStatus { get => _editStatus; private set => this.RaiseAndSetIfChanged(ref _editStatus, value); }
@@ -479,6 +510,10 @@ public sealed class DocumentPaneViewModel : ReactiveObject
         EditBody   = body;
         EditStatus = "";
         IsPreview  = false;
+        _onlyMarkdown = IsEditingArticle && !ChatRich.Keeps(body);
+        _isMarkdown   = _onlyMarkdown || UiState.GetBool(UiState.ArticlesAsMarkdown, defaultValue: false);
+        this.RaisePropertyChanged(nameof(IsMarkdown));
+        RaiseWriting();
         foreach (var name in (string[])[nameof(IsEditingArticle), nameof(IsEditingLink), nameof(HasServerChoice), nameof(EditServer), nameof(CanBrowse), nameof(IsSharingFit), nameof(EditHeading), nameof(EditNote), nameof(PublishLabel)])
             this.RaisePropertyChanged(name);
         LinkPicked = null;
