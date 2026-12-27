@@ -106,6 +106,8 @@ public sealed class CompanionDevices(IDbContextFactory<AppDbContext> dbFactory)
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
         var offer = await db.CompanionOffers.AsNoTracking().FirstOrDefaultAsync(o => o.Hash == hash, ct).ConfigureAwait(false);
         if (offer is null || offer.DeviceId is not null || offer.ExpiresAt < now) return null;
+        // One step: a code taken for a phone that is then not on the list would be spent for nothing.
+        await using var tx = await db.Database.BeginTransactionAsync(ct).ConfigureAwait(false);
         // ⚠️ Taken by the write itself, so that of two phones with one code at one moment only one is let in.
         if (await db.CompanionOffers.Where(o => o.Hash == hash && o.DeviceId == null)
                 .ExecuteUpdateAsync(s => s.SetProperty(o => o.DeviceId, device.Id), ct).ConfigureAwait(false) != 1) return null;
@@ -113,6 +115,7 @@ public sealed class CompanionDevices(IDbContextFactory<AppDbContext> dbFactory)
         db.CompanionDevices.RemoveRange(await db.CompanionDevices.Where(d => d.PublicKey == device.PublicKey).ToListAsync(ct).ConfigureAwait(false));
         db.CompanionDevices.Add(device);
         await db.SaveChangesAsync(ct).ConfigureAwait(false);
+        await tx.CommitAsync(ct).ConfigureAwait(false);
         return device;
     }
 

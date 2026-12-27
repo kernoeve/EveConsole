@@ -241,6 +241,8 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
         var asked = await ReadAsync(http, CompanionJson.Default.CompareStart).ConfigureAwait(false);
         if (ReadKey(asked.PublicKey) is not { } publicKey) throw new RefusedException(CompanionErrors.BadRequest);
         var offer = await compare.StartAsync(_key, Named(asked.DeviceName, "Phone"), Named(asked.Platform, "?"), publicKey, http.RequestAborted).ConfigureAwait(false);
+        // Each counts as a guess does: who asks again and again is keeping others from it.
+        _refusals.Count(http.Connection.RemoteIpAddress?.ToString() ?? "");
         await SayAsync(http, offer, CompanionJson.Default.CompareOffer).ConfigureAwait(false);
     }
 

@@ -34,6 +34,8 @@ internal static class CompareChecks
         Check("and nobody is asked", window.Shown is null);
 
         var secret = await devices.OfferAsync();
+        // Somebody who asks and goes no further is in nobody's way.
+        await compare.StartAsync(serverKey, "Stranger", "Test", strangerKey.PublicKey, default);
         using (var asked = await ComparePairing.StartAsync(here, key, "Example\nphone", "Android 16"))
         {
             await PhoneChecks.UntilAsync(() => window.Shown is not null);

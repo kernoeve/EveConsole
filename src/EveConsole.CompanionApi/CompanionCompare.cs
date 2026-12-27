@@ -67,8 +67,9 @@ public sealed class CompanionCompare
         var asking = new Asking { Id = id, Offer = offer, Before = (await _devices.FindByKeyAsync(key, ct).ConfigureAwait(false))?.Id, ServerKey = serverKey, Phone = new(id, name, platform, key, "") };
         lock (_gate)
         {
-            // ⚠️ One at a time: another that came in between would change the number under the user's finger. The same phone may start over.
-            if (_asking is { Answer.Task.IsCompleted: false } other && other.Until > AppClock.UtcNow && other.Phone.PublicKey != key) throw new RefusedException(CompanionErrors.TooMany);
+            // ⚠️ One at a time: another that came in between would change the number under the user's finger. The same phone may start over, and
+            // one that never went on to its number keeps nobody out.
+            if (_asking is { IsTold: true, Answer.Task.IsCompleted: false } other && other.Until > AppClock.UtcNow && other.Phone.PublicKey != key) throw new RefusedException(CompanionErrors.TooMany);
             _asking?.Answer.TrySetResult(null);
             _asking = asking;
         }

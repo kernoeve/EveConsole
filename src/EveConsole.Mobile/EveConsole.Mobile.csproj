@@ -5,10 +5,14 @@
   <PropertyGroup>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <NeutralLanguage>en</NeutralLanguage>
-    <IsTrimmable>true</IsTrimmable>
     <!-- The same on every system: a phone's build does not ask for one of its own. -->
     <IsRidAgnostic>true</IsRidAgnostic>
   </PropertyGroup>
+
+  <ItemGroup>
+    <!-- As in EveConsole.Companion.csproj. -->
+    <AssemblyMetadata Include="IsTrimmable" Value="True" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />
