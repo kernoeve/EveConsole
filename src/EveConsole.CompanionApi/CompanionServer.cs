@@ -25,7 +25,7 @@ namespace EveConsole.Companion;
 /// on that screen, once and for minutes; and after that it signs with a key that never leaves it. Nothing but being an EVE Console
 /// is told to anybody else.</para>
 /// </summary>
-public sealed class CompanionServer(CompanionSettings settings, CompanionIdentity identity, CompanionDevices devices, CompanionFeed feed, AppErrorLogger errors)
+public sealed class CompanionServer(CompanionSettings settings, CompanionIdentity identity, CompanionDevices devices, CompanionFeed feed, IEnumerable<ICompanionScreen> screens, AppErrorLogger errors)
     : LocalServer(errors)
 {
     private const int MaxBody = 64 * 1024;
@@ -63,6 +63,9 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
         var builder = WebApplication.CreateSlimBuilder(new WebApplicationOptions { ContentRootPath = AppContext.BaseDirectory, EnvironmentName = Environments.Production });
         builder.Logging.ClearProviders();
         builder.Services.AddSingleton<IHostLifetime, NoLifetime>();
+        // Lists of hundreds of rows, over a phone's connection. Nothing secret is among them beside what somebody else may choose, which is
+        // what makes compressing under encryption a risk elsewhere.
+        builder.Services.AddResponseCompression(o => o.EnableForHttps = true);
         builder.WebHost.UseKestrelHttpsConfiguration();
         builder.WebHost.ConfigureKestrel(k =>
         {
@@ -86,6 +89,7 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
 
         var app = builder.Build();
         app.Lifetime.ApplicationStopped.Register(certificate.Dispose);
+        app.UseResponseCompression();
         app.Use(AnswerAsync);
         app.MapGet(CompanionApi.Hello, http => SayAsync(http, new HelloReply("eve-console", 1), CompanionJson.Default.HelloReply));
         app.MapPost(CompanionApi.Pair, PairAsync);
@@ -107,8 +111,31 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
             var asked = await ReadAsync(http, CompanionJson.Default.DismissRequest).ConfigureAwait(false);
             if (!await feed.DismissAlertAsync(asked.Key, http.RequestAborted).ConfigureAwait(false)) throw new RefusedException(CompanionErrors.BadRequest);
         });
+        Known(app, HttpMethods.Get, CompanionApi.Screens, (http, _) =>
+            SayAsync(http, new MenuReply([.. _screens.Select(s => new MenuEntry(s.Id, s.Name, s.Icon, s.Short))]), CompanionJson.Default.MenuReply));
+        Known(app, HttpMethods.Get, CompanionApi.Screens + "/{id}", async (http, _) =>
+        {
+            var q = http.Request.Query;
+            var ask = new ScreenAsk(Asked(q["show"]), Asked(q["find"]), Asked(q["page"]), q["fresh"] == "1");
+            await SdeNames.EnsureLoadedAsync(http.RequestAborted).ConfigureAwait(false);
+            await SayAsync(http, await Screen(http).ShowAsync(ask, http.RequestAborted).ConfigureAwait(false), CompanionJson.Default.ScreenReply).ConfigureAwait(false);
+        });
+        Known(app, HttpMethods.Post, CompanionApi.Screens + "/{id}", async (http, _) =>
+        {
+            var act = await ReadAsync(http, CompanionJson.Default.ActRequest).ConfigureAwait(false);
+            await SayAsync(http, await Screen(http).ActAsync(act, http.RequestAborted).ConfigureAwait(false), CompanionJson.Default.ActReply).ConfigureAwait(false);
+        });
         return app;
     }
+
+    // ── Its screens ──────────────────────────────────────────────────────────
+
+    private readonly List<ICompanionScreen> _screens = [.. screens];
+
+    private ICompanionScreen Screen(HttpContext http) => _screens.Find(s => s.Id == http.Request.RouteValues["id"] as string) ?? throw new GoneException();
+
+    /// <summary>Something short, or nothing.</summary>
+    private static string? Asked(Microsoft.Extensions.Primitives.StringValues text) => text.ToString().Trim() is { Length: > 0 and <= 200 } asked ? asked : null;
 
     // ── Who is asking ────────────────────────────────────────────────────────
 
@@ -217,6 +244,7 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
                 _ => StatusCodes.Status400BadRequest,
             }, ex.Message).ConfigureAwait(false);
         }
+        catch (GoneException) { await RefuseAsync(http, StatusCodes.Status404NotFound, CompanionErrors.Gone).ConfigureAwait(false); }
         catch (OperationCanceledException) when (http.RequestAborted.IsCancellationRequested) { /* NOSONAR - the phone went away */ }
         catch (Exception ex)
         {

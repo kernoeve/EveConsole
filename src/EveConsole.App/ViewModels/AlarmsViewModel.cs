@@ -974,20 +974,11 @@ public sealed class AlarmsViewModel : ReactiveObject, IDisposable
         Alarms.Clear();
         foreach (var a in rows)
         {
-            var cond = _service.Registry.Find(a.ConditionType);
-            var desc = "—";
-            try
-            {
-                if (cond is not null)
-                    desc = cond.Describe(JsonElement.Parse(a.ConditionJson ?? "{}"));
-            }
-            catch { desc = a.ConditionType; }
-
             Alarms.Add(new AlarmRowVm
             {
                 Id          = a.Id,
                 Name        = a.Name,
-                Condition   = desc,
+                Condition   = _service.Registry.Describe(a),
                 CreatedBy   = a.CreatedBy,
                 Enabled     = a.Enabled,
                 FireCount   = a.FireCount,

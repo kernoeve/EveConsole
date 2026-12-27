@@ -196,4 +196,40 @@
     <value>Back</value>
     <comment>Spoken name of the arrow to the page before.</comment>
   </data>
+  <data name="More" xml:space="preserve">
+    <value>More</value>
+    <comment>The last tab at the bottom of the phone: the menu of every screen. Short.</comment>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+    <comment>Button under something that is only told.</comment>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Search</value>
+    <comment>Button and empty box: finds something in the list.</comment>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>Nothing found.</value>
+    <comment>In place of the list when the search finds nothing.</comment>
+  </data>
+  <data name="NoMoreScreens" xml:space="preserve">
+    <value>More screens need a newer EVE Console on the PC.</value>
+    <comment>On the menu when the PC's EVE Console has no screens for a phone beyond the Overview: it is an older one.</comment>
+  </data>
+  <data name="ProblemGone" xml:space="preserve">
+    <value>That is no longer there.</value>
+    <comment>The phone asked about something that is not there any more.</comment>
+  </data>
+  <data name="SpanDays" xml:space="preserve">
+    <value>{0}d {1}h</value>
+    <comment>Time left, short: days and hours.</comment>
+  </data>
+  <data name="SpanHours" xml:space="preserve">
+    <value>{0}h {1}m</value>
+    <comment>Time left, short: hours and minutes.</comment>
+  </data>
+  <data name="SpanMinutes" xml:space="preserve">
+    <value>{0}m {1}s</value>
+    <comment>Time left, short: minutes and seconds.</comment>
+  </data>
 </root>

@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using EveConsole.Companion;
@@ -17,9 +19,30 @@ public sealed class PhoneStore(string folder)
     public void Keep(OverviewReply overview) => Write(OverviewFile(overview.Hours), overview, CompanionJson.Default.OverviewReply);
     private static string OverviewFile(int hours) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"overview-{hours}.json");
 
+    public MenuReply? Menu() => Read("menu.json", CompanionJson.Default.MenuReply);
+    public void Keep(MenuReply menu) => Write("menu.json", menu, CompanionJson.Default.MenuReply);
+
+    /// <summary>So many pages are kept, those last looked at.</summary>
+    private const int MostPages = 60;
+
+    public ScreenReply? Screen(string screen, string? show, string? page) => Read(ScreenFile(screen, show, page), CompanionJson.Default.ScreenReply);
+    public void Keep(string screen, string? show, string? page, ScreenReply reply)
+    {
+        // Not as it stood half-way: a list still being made is no use tomorrow.
+        if (reply.Sections.Count == 0 && reply.MoreSoon) return;
+        Write(ScreenFile(screen, show, page), reply, CompanionJson.Default.ScreenReply);
+        if (page is null) return;
+        foreach (var old in new DirectoryInfo(folder).GetFiles("page-*.json").OrderByDescending(f => f.LastWriteTimeUtc).Skip(MostPages)) old.Delete();
+    }
+
+    /// <summary>⚠️ Its parts come from the PC, and are no file's name as they are.</summary>
+    private static string ScreenFile(string screen, string? show, string? page) =>
+        (page is null ? "screen-" : "page-") + Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes($"{screen}\n{show}\n{page}")))[..32] + ".json";
+
     /// <summary>Nothing of that EVE Console is left on the phone.</summary>
     public void Forget()
     {
+        if (Directory.Exists(Path.Combine(folder, "pictures"))) Directory.Delete(Path.Combine(folder, "pictures"), recursive: true);
         foreach (var file in Directory.Exists(folder) ? Directory.GetFiles(folder, "*.json") : []) File.Delete(file);
     }
 

@@ -148,4 +148,31 @@
   <data name="Back" xml:space="preserve">
     <value>返回</value>
   </data>
+  <data name="More" xml:space="preserve">
+    <value>更多</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>确定</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>搜索</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>未找到任何内容。</value>
+  </data>
+  <data name="NoMoreScreens" xml:space="preserve">
+    <value>更多页面需要电脑上使用更新版本的 EVE Console。</value>
+  </data>
+  <data name="ProblemGone" xml:space="preserve">
+    <value>该内容已不存在。</value>
+  </data>
+  <data name="SpanDays" xml:space="preserve">
+    <value>{0}天{1}小时</value>
+  </data>
+  <data name="SpanHours" xml:space="preserve">
+    <value>{0}小时{1}分</value>
+  </data>
+  <data name="SpanMinutes" xml:space="preserve">
+    <value>{0}分{1}秒</value>
+  </data>
 </root>

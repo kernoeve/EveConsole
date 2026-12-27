@@ -163,6 +163,14 @@ public sealed class AlarmStore(IDbContextFactory<AppDbContext> dbFactory, AlarmP
             await db.Database.ExecuteSqlRawAsync(sql, [id], ct).ConfigureAwait(false);
     }
 
+    /// <summary>Switches an alarm on or off as it is. The checks read it again on their next turn, on whichever PC they run.</summary>
+    /// <returns>False when there is no such alarm.</returns>
+    public async Task<bool> SetEnabledAsync(long id, bool enabled, CancellationToken ct = default)
+    {
+        await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);
+        return await db.Alarms.Where(a => a.Id == id).ExecuteUpdateAsync(s => s.SetProperty(a => a.Enabled, enabled), ct).ConfigureAwait(false) > 0;
+    }
+
     public async Task DismissAlertAsync(long id, CancellationToken ct = default)
     {
         await using var db = await dbFactory.CreateDbContextAsync(ct).ConfigureAwait(false);

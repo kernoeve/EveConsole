@@ -241,14 +241,14 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
             var contracts = _item.Lines.Max(l => l.Contract);
             if (contracts == 0)
             {
-                rows.Add(new WorklistRowVm(this, ++order, ChildKind.Heading, WorklistText.ManifestLabel, stop: TripStop(_item.Lines)));
+                rows.Add(new WorklistRowVm(this, ++order, ChildKind.Heading, WorklistText.ManifestLabel, stop: _item.TripStop(_item.Lines)));
                 Lines(_item.Lines);
             }
             else foreach (var contract in _item.Lines.GroupBy(l => l.Contract).OrderBy(g => g.Key))
             {
                 rows.Add(new WorklistRowVm(this, ++order, ChildKind.Heading,
                                            string.Format(WorklistText.HaulContractHeading, contract.Key, contracts),
-                                           totals: M3(contract.Sum(l => l.Volume)), stop: TripStop([.. contract])));
+                                           totals: M3(contract.Sum(l => l.Volume)), stop: _item.TripStop([.. contract])));
                 Lines(contract);
             }
         }
@@ -264,23 +264,6 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
 
         return rows;
     }
-
-    /// <summary>
-    /// A trip as one stop at its destination, everything on it put down there out of its source,
-    /// so ticking it off records it picked up and delivered at once — see
-    /// <see cref="WorklistService.MarkHauledAsync"/>.
-    ///
-    /// <para>A hauling service's trip is ticked off as Contracted instead: handed to a courier,
-    /// its cargo recorded with the courier contract — see <see cref="WorklistService.MarkContractedAsync"/>.</para>
-    /// </summary>
-    private WorklistHaulStop? TripStop(IReadOnlyList<WorklistLine> lines) =>
-        _item.Kind == WorklistKind.Haul && !IsLoop && lines.Count > 0
-        && _item.LocationId > 0 && _item.DestinationId > 0
-            ? new WorklistHaulStop(_item.DestinationId, _item.DestinationName, false,
-                  [.. lines.Select(l => new WorklistStopLine(l.TypeId, l.TypeName, l.Quantity, 0,
-                                                                   _item.LocationId, _item.LocationName) { Print = l.Print })],
-                  [])
-            : null;
 
     /// <summary>Told when this row opens or closes, so its detail rows can be put in or taken out
     /// of the grid without rebuilding it — which would lose the scroll position.</summary>
@@ -430,30 +413,7 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
     public IndustryPool? Pool   => _item.Pool;
 
     /// <summary>The kind of doing, as its own scannable column.</summary>
-    public string KindText => KindLabel(_item);
-
-    public static string KindLabel(WorklistItem item) => item.Kind switch
-    {
-        WorklistKind.Buy         => WorklistText.KindBuy,
-        // A heading of its own per kind of trip: the loop flown between structures, a run a few
-        // gates over and an import from the far side of the map are three different errands.
-        WorklistKind.Haul        => item.Lane switch
-        {
-            HaulLane.InSystem     => WorklistText.KindHaulInSystem,
-            HaulLane.Nearby       => WorklistText.KindHaulNearby,
-            HaulLane.LongDistance => WorklistText.KindHaulLongDistance,
-            _                     => WorklistText.KindHaul,
-        },
-        WorklistKind.Transfer    => WorklistText.KindTransfer,
-        WorklistKind.Refine      => WorklistText.KindRefine,
-        WorklistKind.Decompress  => WorklistText.KindDecompress,
-        WorklistKind.Job         => WorklistText.KindJob,
-        WorklistKind.AssetSafety => WorklistText.KindAssetSafety,
-        WorklistKind.SkillQueue  => WorklistText.KindSkillQueue,
-        WorklistKind.Pi          => WorklistText.KindPi,
-        WorklistKind.Structure   => WorklistText.KindStructure,
-        _                        => WorklistText.KindCorpProject,
-    };
+    public string KindText => WorklistWords.Kind(_item);
 
     /// <summary>
     /// What kind of work this is, at a glance, before the row is read.
@@ -640,13 +600,7 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
     /// <summary>Startable now — what the Overview lists, whatever the tool is filtered to.</summary>
     public bool IsReady => _item.Readiness == WorklistReadiness.Ready;
 
-    public string ReadinessText => _item.Readiness switch
-    {
-        WorklistReadiness.Ready   => WorklistText.StateReady,
-        WorklistReadiness.Blocked => WorklistText.StateBlocked,
-        // Named for what it waits on, which is what the summary above the list counts.
-        _                         => _item.Stop == WorklistStop.NoSlot ? WorklistText.TopNoSlot : WorklistText.StateWaiting,
-    };
+    public string ReadinessText => WorklistWords.Readiness(_item);
 
     // Which shape the row draws in. A DataGrid has one column set for every row, so per-type
     // presentation has to happen inside the cell — one panel per kind, only one of them visible.
@@ -674,9 +628,7 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
     public string TaskSortText => _parent is { } loop ? loop.TaskSortText : IsHaul ? RouteText : Title;
 
     /// <summary>A trip's two ends; a loop's first stop, since it has no single far end.</summary>
-    public string RouteText => IsLoop
-        ? string.Format(WorklistText.HaulLoopRoute, _item.LocationName)
-        : $"{_item.LocationName}  →  {_item.DestinationName}";
+    public string RouteText => WorklistWords.Route(_item);
 
     /// <summary>
     /// How the haul's lane will make the trip: the method and the gates for a trip between
@@ -686,53 +638,7 @@ public class WorklistRowVm : ReactiveObject, IExpandableRow, IFamilyRow
     /// pilots when there are several. Left out when either is unknown — a hauling service, a
     /// pilot in a capsule, a lane with no pilot set — rather than guessed.</para>
     /// </summary>
-    public string HaulPlanText
-    {
-        get
-        {
-            if (!IsHaul) return "";
-
-            // Who flies it first: with two pilots sharing a system, which loop is whose is the
-            // first thing to know.
-            var parts = new List<string>();
-            if (_item.CharacterName.Length > 0) parts.Add(_item.CharacterName);
-
-            if (_item.Lane != HaulLane.InSystem)
-            {
-                parts.Add(HaulLaneText.Method(_item.HaulMethod));
-                parts.Add(_item.HaulJumps > 0 ? string.Format(WorklistText.HaulJumps, _item.HaulJumps)
-                                              : WorklistText.HaulNoGateRoute);
-            }
-
-            // The hold beside the hull: what the trip was sized with, so a plan that looks short of
-            // room can be checked against the game at a glance.
-            if (_item.HaulShipName.Length > 0)
-                parts.Add(_item.HaulCapacity > 0
-                    ? string.Format(WorklistText.HaulShipHold, SdeNames.Type(_item.HaulShipTypeId, _item.HaulShipName), _item.HaulCapacity)
-                    : SdeNames.Type(_item.HaulShipTypeId, _item.HaulShipName));
-
-            // A loop says how long it is and how often it turns round; its loads are in its stops.
-            if (IsLoop)
-            {
-                parts.Add(string.Format(WorklistText.HaulLoopStops, _item.Stops.Count));
-                if (_item.LoopTurns > 0) parts.Add(string.Format(WorklistText.HaulLoopTurns, _item.LoopTurns));
-            }
-            else if (_item.HaulCapacity > 0 && _item.Volume > 0)
-            {
-                var loads = (int)Math.Ceiling(_item.Volume / _item.HaulCapacity);
-
-                // Shared only when there is more than one load to share, and among no more pilots
-                // than there are loads: one load is one pilot's trip however many are listed.
-                var pilots = Math.Min(_item.HaulPilots, loads);
-                parts.Add(pilots > 1
-                    ? string.Format(WorklistText.HaulLoadsShared, loads, pilots,
-                                    (int)Math.Ceiling(loads / (double)pilots))
-                    : string.Format(WorklistText.HaulLoads, loads));
-            }
-
-            return string.Join(" · ", parts);
-        }
-    }
+    public string HaulPlanText => WorklistWords.HaulPlan(_item);
 
     public bool HasHaulPlan => HaulPlanText.Length > 0;
 
@@ -2387,7 +2293,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
         ClearFiltersCommand = ReactiveCommand.Create(ClearFilters);
         SnoozeCommand  = ReactiveCommand.CreateFromTask<string>(async key =>
         {
-            await _service.SnoozeAsync(key, AppClock.UtcNow.AddHours(SnoozeHours));
+            await _service.SnoozeAsync(key, AppClock.UtcNow.AddHours(WorklistService.SnoozeHours));
             await RefreshAsync();
         });
 
@@ -2453,7 +2359,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
     }
 
     /// <summary>How long the snooze button hides an item for.</summary>
-    public const int SnoozeHours = 8;
+    public const int SnoozeHours = WorklistService.SnoozeHours;
 
     private bool _showSnoozed;
     public bool ShowSnoozed
@@ -2895,7 +2801,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
             .Where(i => Ready(i) && i.Kind is not (WorklistKind.Buy or WorklistKind.Haul or WorklistKind.Job))
             .Select(i => i.Kind).Distinct().OrderBy(k => k)
             .Select(k => (Key: $"do:{k}",
-                          Label: WorklistRowVm.KindLabel(items.First(i => i.Kind == k)),
+                          Label: WorklistWords.Kind(items.First(i => i.Kind == k)),
                           Test: (Func<WorklistItem, bool>)(i => Ready(i) && i.Kind == k)));
 
         var groups = new List<TopGroupVm>
@@ -3009,7 +2915,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
             IndustryPool.Science       => InventionGenerator.IsCopyJob(i) ? WorklistText.MoveCopy : WorklistText.MoveInvent,
             _                          => WorklistText.MoveDeliver,
         },
-        _ => WorklistRowVm.KindLabel(i),
+        _ => WorklistWords.Kind(i),
     };
 
     private void PickTop(string key)
@@ -3230,30 +3136,7 @@ public class WorklistViewModel : ReactiveObject, IDisposable
 
                 var alive = built.AllItems.Where(i => ShowSnoozed || !i.IsSnoozed).ToList();
 
-                var visible = alive
-                    .Where(i => ShowNotReady || i.Readiness == WorklistReadiness.Ready)
-                    // Blocked last: the list is read top-down looking for something to do, and an
-                    // item that cannot be actioned does not belong at the top of that read.
-                    .OrderBy(i => i.Readiness == WorklistReadiness.Blocked ? 1 : 0)
-                    // ⚠️ The LIVE priority for anything the planner ranked, not the stamped
-                    // one. Priority is inherited during the demand walk and expires as the
-                    // work that justified it is planned, so the stamped figure and the figure
-                    // the planner actually sorted on are different numbers — and sorting on
-                    // the stamped one produced a list running 50, then 30, then 216, then 80
-                    // while claiming to be in priority order.
-                    .ThenByDescending(i => i.PlanSequence == 0 ? i.Priority : i.SortPriority)
-                    // ⚠️ Plan order, before anything alphabetical. Everything the industry
-                    // planner raises inherits one priority from the order at the top of its
-                    // chain, so priority separates none of it and the sort used to fall through
-                    // to the title — presenting a ranked plan as an alphabetical list.
-                    .ThenBy(i => i.PlanSequence == 0 ? int.MaxValue : i.PlanSequence)
-                    // ⚠️ Below priority, never folded into it. A haul that restarts four
-                    // jobs beats one that restarts one, but neither may jump the order band,
-                    // where a single step means a whole customer order.
-                    .ThenByDescending(i => i.Unblocks)
-                    .ThenBy(i => i.CharacterName)
-                    .ThenBy(i => i.Title)
-                    .ToList();
+                var visible = WorklistWords.InOrder(alive.Where(i => ShowNotReady || i.Readiness == WorklistReadiness.Ready)).ToList();
 
                 // Numbered here, off the ordered list, so the sequence is the default order itself
                 // rather than a second guess at it. Built off-thread with everything else — the

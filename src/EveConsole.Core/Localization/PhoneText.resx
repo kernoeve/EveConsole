@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="OnlyFirst" xml:space="preserve">
+    <value>The first {0:N0} of {1:N0}</value>
+    <comment>Above a list in the phone app that is longer than a phone is sent. {0} is how many it shows, {1} how many there are.</comment>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>The last {0} days</value>
+    <comment>Above a list of what happened lately. {0} is a number of days, always more than one.</comment>
+  </data>
+  <data name="Isk" xml:space="preserve">
+    <value>ISK</value>
+    <comment>Name of a figure: an amount of the game's money.</comment>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Price</value>
+    <comment>Name of a figure: what one of it costs.</comment>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>No characters yet. Add them in EVE Console.</value>
+    <comment>An empty list of characters.</comment>
+  </data>
+  <data name="AlarmsAlerts" xml:space="preserve">
+    <value>Alerts</value>
+    <comment>A choice at the top of the Alarms screen: what the alarms raised and nobody has dismissed.</comment>
+  </data>
+  <data name="AlarmsHistory" xml:space="preserve">
+    <value>History</value>
+    <comment>A choice at the top of the Alarms screen: when they went off.</comment>
+  </data>
+  <data name="AlarmsNoAlerts" xml:space="preserve">
+    <value>No open alerts.</value>
+    <comment>An empty list.</comment>
+  </data>
+  <data name="AlarmsNone" xml:space="preserve">
+    <value>No alarms yet. They are made in EVE Console.</value>
+    <comment>An empty list.</comment>
+  </data>
+  <data name="AlarmsNoHistory" xml:space="preserve">
+    <value>No alarm has gone off yet.</value>
+    <comment>An empty list.</comment>
+  </data>
+  <data name="AlarmOff" xml:space="preserve">
+    <value>Turn off</value>
+    <comment>Button: the alarm stops checking until it is turned on again.</comment>
+  </data>
+  <data name="AlarmOn" xml:space="preserve">
+    <value>Turn on</value>
+    <comment>Button.</comment>
+  </data>
+  <data name="AlarmLastFired" xml:space="preserve">
+    <value>Last went off</value>
+    <comment>Name of a figure: when the alarm last went off.</comment>
+  </data>
+  <data name="AlarmTimesFired" xml:space="preserve">
+    <value>Times gone off</value>
+    <comment>Name of a figure: how many times the alarm went off.</comment>
+  </data>
+  <data name="WorkBuilding" xml:space="preserve">
+    <value>EVE Console is putting the list together. This can take half a minute.</value>
+    <comment>In place of the worklist while the PC puts it together for the first time.</comment>
+  </data>
+  <data name="WorkFailed" xml:space="preserve">
+    <value>EVE Console could not put the list together. Its Error Log says why.</value>
+    <comment>In place of the worklist when the PC could not put it together.</comment>
+  </data>
+  <data name="WorkNone" xml:space="preserve">
+    <value>Nothing here.</value>
+    <comment>An empty list of tasks.</comment>
+  </data>
+  <data name="WorkSetAside" xml:space="preserve">
+    <value>Set aside</value>
+    <comment>A choice at the top of the Worklist: the tasks put off for some hours.</comment>
+  </data>
+  <data name="WorkSetAsideFor" xml:space="preserve">
+    <value>Set aside for {0} hours</value>
+    <comment>Button: hides the task for that many hours, always more than one.</comment>
+  </data>
+  <data name="WorkBringBack" xml:space="preserve">
+    <value>Bring back</value>
+    <comment>Button: a task that was put off is on the list again.</comment>
+  </data>
+  <data name="WorkAskHauled" xml:space="preserve">
+    <value>Tick this off as flown? Its cargo then counts as delivered.</value>
+    <comment>Asked before a haul is ticked off.</comment>
+  </data>
+  <data name="WorkAskContracted" xml:space="preserve">
+    <value>Tick this off as contracted? All of the cargo listed then counts as with the courier.</value>
+    <comment>Asked before a haul is ticked off as handed to a courier.</comment>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>Running</value>
+    <comment>A choice at the top of Industry Jobs: those not delivered yet.</comment>
+  </data>
+  <data name="JobsReadyCount" xml:space="preserve">
+    <value>Ready to deliver: {0:N0}</value>
+    <comment>Above the running jobs. {0} is how many of them are done and wait to be delivered.</comment>
+  </data>
+  <data name="JobsNone" xml:space="preserve">
+    <value>No jobs.</value>
+    <comment>An empty list of industry jobs.</comment>
+  </data>
+  <data name="OrdersBestOther" xml:space="preserve">
+    <value>Best of the others</value>
+    <comment>Name of a figure: the best price anyone else asks or bids.</comment>
+  </data>
+  <data name="OrdersPriceToSet" xml:space="preserve">
+    <value>Price to set</value>
+    <comment>Name of a figure: the price that would beat it.</comment>
+  </data>
+</root>

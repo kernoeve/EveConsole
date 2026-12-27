@@ -4,6 +4,7 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Converters;
 using Avalonia.Input.Platform;
 using Avalonia.Interactivity;
+using Avalonia.VisualTree;
 
 namespace EveConsole.Mobile;
 
@@ -38,13 +39,27 @@ public partial class PhoneView : UserControl
         base.OnDetachedFromVisualTree(e);
     }
 
-    private void ScreenChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e) => ShowScreen();
+    private void ScreenChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName == nameof(PhoneViewModel.Screen)) ShowScreen();
+    }
 
     private void ShowScreen()
     {
+        if (Page.Content == _model?.Screen) return;
+        if (Page.Content is PageViewModel left && Scroll() is { } was) left.Offset = was.Offset.Y;
+        // ⚠️ Emptied first: the next screen of the same make would be put into this one's list as it stands, scrolled down.
+        Page.Content = null;
         Page.Content = _model?.Screen;
+        if (_model?.Screen is PageViewModel { Offset: > 0 } page)
+        {
+            Page.UpdateLayout();
+            Scroll()?.Offset = new(0, page.Offset);
+        }
         if (_model?.Screen is WelcomeViewModel welcome) welcome.ReadClipboard = async () => _top?.Clipboard is { } clipboard ? await clipboard.TryGetTextAsync() : null;
     }
+
+    private ScrollViewer? Scroll() => Page.GetVisualDescendants().OfType<ScrollViewer>().FirstOrDefault(s => s.Name == "Scroll");
 
     /// <summary>The words are read as the screen is made, so another language needs another screen.</summary>
     private void Anew()
@@ -71,6 +86,7 @@ public partial class PhoneView : UserControl
     {
         var done = e.GetDeferral();
         if (_model?.Screen is OverviewViewModel overview) await overview.RefreshAsync();
+        else if (_model?.Screen is PageViewModel page) await page.RefreshAsync(true);
         done.Complete();
     }
 }

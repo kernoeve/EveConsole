@@ -7,6 +7,7 @@ using EveConsole.Agent;
 using EveConsole.Companion;
 using EveConsole.Data;
 using EveConsole.Services;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.EntityFrameworkCore;
 using static EveConsole.Tools.CompanionCheck.Checks;
 
@@ -32,7 +33,7 @@ internal static class PhoneChecks
         var settings = new CompanionSettings(errors);
         Addresses(settings);
 
-        using var server = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), errors)
+        using var server = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Services.GetServices<ICompanionScreen>(), errors)
         {
             Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, OnlyThisPc = true,
         };
@@ -103,7 +104,7 @@ internal static class PhoneChecks
         settings.SetEnabled(false);
         await UntilAsync(() => server.State == LocalServerState.Off);
         await RefusedAsync("turned off", CompanionProblem.Unreachable, () => phone.OverviewAsync(24));
-        using (var second = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), errors) { Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, OnlyThisPc = true })
+        using (var second = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Services.GetServices<ICompanionScreen>(), errors) { Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, OnlyThisPc = true })
         {
             await server.StopAsync();
             settings.SetEnabled(true);
@@ -167,7 +168,7 @@ internal static class PhoneChecks
         settings.SetEnabled(false);
         await UntilAsync(() => server.State == LocalServerState.Off);
         await server.StopAsync();
-        using var strict = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), errors) { Look = TimeSpan.FromMilliseconds(100), RefusalsAMinute = 3 };
+        using var strict = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Services.GetServices<ICompanionScreen>(), errors) { Look = TimeSpan.FromMilliseconds(100), RefusalsAMinute = 3 };
         settings.SetEnabled(true);
         strict.Start();
         await UntilAsync(() => strict.State == LocalServerState.Running);

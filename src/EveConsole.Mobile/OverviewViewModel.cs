@@ -8,7 +8,7 @@ using EveConsole.Services;
 namespace EveConsole.Mobile;
 
 /// <summary>What needs doing, and how the last day, week or month went.</summary>
-public sealed class OverviewViewModel : Observable
+public sealed class OverviewViewModel : Observable, IShown
 {
     private static readonly TimeSpan AskEvery = TimeSpan.FromMinutes(1);
 
@@ -29,9 +29,8 @@ public sealed class OverviewViewModel : Observable
         Refresh    = new(RefreshAsync);
         Connection = new(app.ShowConnection);
         StartOver  = new(() => app.Forget(""));
-        _timer = new(AskEvery, DispatcherPriority.Background, (_, _) => _ = RefreshAsync());
+        _timer = new(AskEvery, DispatcherPriority.Background, (_, _) => _ = RefreshAsync()) { IsEnabled = false };
         if (app.Store.Overview(_period.Hours) is { } kept) Show(kept);
-        InFront(true);
     }
 
     public string PcName => _app.Client?.Server.Info.Name ?? "";
@@ -102,7 +101,7 @@ public sealed class OverviewViewModel : Observable
         {
             if (mine != _asked) return;
             IsRemoved = ex.Problem == CompanionProblem.Removed;
-            Warning = ex.Problem != CompanionProblem.Unreachable ? PhoneViewModel.Problem(ex.Problem) : string.Format(MobileText.CannotReach, PcName);
+            Warning = _app.ProblemNow(ex.Problem);
         }
         catch (ObjectDisposedException) { /* NOSONAR - the phone was disconnected while it was asking */ }
         finally { if (mine == _asked) IsLoading = false; }
@@ -111,7 +110,7 @@ public sealed class OverviewViewModel : Observable
     private void Show(OverviewReply reply)
     {
         _shown = reply;
-        Status = string.Format(MobileText.UpdatedAt, When(reply.At));
+        Status = string.Format(MobileText.UpdatedAt, PhoneViewModel.When(reply.At));
         Alerts.Clear();
         foreach (var alert in reply.Alerts) Alerts.Add(new(alert, this));
         var a = reply.Activity;
@@ -138,18 +137,14 @@ public sealed class OverviewViewModel : Observable
         AlertsChanged();
     }
 
-    /// <summary>The time for today, the date with it for anything older: this may be from last week.</summary>
-    private static string When(DateTimeOffset at)
-    {
-        var here = at.ToLocalTime();
-        return here.ToString(here.Date == AppClock.UtcNow.ToLocalTime().Date ? "t" : "g");
-    }
-
     private void AlertsChanged()
     {
         Changed(nameof(HasAlerts));
         Changed(nameof(NoAlerts));
     }
+
+    /// <summary>On to the screen about it.</summary>
+    internal void Open(AlertVm alert) { if (alert.Item.Opens is { } opens) _app.Go(opens, alert.Item.CharacterName); }
 
     internal async Task DismissAsync(AlertVm alert)
     {
@@ -157,7 +152,7 @@ public sealed class OverviewViewModel : Observable
         try { await Task.Run(() => client.DismissAlertAsync(key)); }
         catch (CompanionException ex)
         {
-            Warning = ex.Problem != CompanionProblem.Unreachable ? PhoneViewModel.Problem(ex.Problem) : string.Format(MobileText.CannotReach, PcName);
+            Warning = _app.ProblemNow(ex.Problem);
             return;
         }
         // What is being loaded may still have it in: that answer is not waited for.
@@ -192,6 +187,7 @@ public sealed class AlertVm : Observable
     {
         Item    = item;
         Dismiss = new(() => overview.DismissAsync(this));
+        Open    = new(() => overview.Open(this));
         if (item.CharacterId > 0) _ = LoadAsync(item.CharacterId);
     }
 
@@ -199,12 +195,14 @@ public sealed class AlertVm : Observable
     public string Message => Item.Message;
     public bool CanDismiss => Item.DismissKey is not null;
     public Tap Dismiss { get; }
+    public bool CanOpen => Item.Opens is not null;
+    public Tap Open { get; }
 
     private Bitmap? _portrait;
     public Bitmap? Portrait { get => _portrait; private set { if (Set(ref _portrait, value)) Changed(nameof(HasPortrait)); } }
     public bool HasPortrait => _portrait is not null;
 
-    private async Task LoadAsync(long character) => Portrait = await Portraits.OfAsync(character);
+    private async Task LoadAsync(long character) => Portrait = await Pictures.OfAsync(string.Create(System.Globalization.CultureInfo.InvariantCulture, $"characters/{character}/portrait"));
 }
 
 /// <summary>One number under its name, with how many it is made of where it is an amount.</summary>

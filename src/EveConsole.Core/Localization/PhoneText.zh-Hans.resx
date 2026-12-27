@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="OnlyFirst" xml:space="preserve">
+    <value>前 {0:N0} 项，共 {1:N0} 项</value>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>最近 {0} 天</value>
+  </data>
+  <data name="Isk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>价格</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>还没有角色。请在 EVE Console 中添加。</value>
+  </data>
+  <data name="AlarmsAlerts" xml:space="preserve">
+    <value>提醒</value>
+  </data>
+  <data name="AlarmsHistory" xml:space="preserve">
+    <value>历史</value>
+  </data>
+  <data name="AlarmsNoAlerts" xml:space="preserve">
+    <value>没有未处理的提醒。</value>
+  </data>
+  <data name="AlarmsNone" xml:space="preserve">
+    <value>还没有警报。请在 EVE Console 中创建。</value>
+  </data>
+  <data name="AlarmsNoHistory" xml:space="preserve">
+    <value>还没有警报触发过。</value>
+  </data>
+  <data name="AlarmOff" xml:space="preserve">
+    <value>关闭</value>
+  </data>
+  <data name="AlarmOn" xml:space="preserve">
+    <value>开启</value>
+  </data>
+  <data name="AlarmLastFired" xml:space="preserve">
+    <value>上次触发</value>
+  </data>
+  <data name="AlarmTimesFired" xml:space="preserve">
+    <value>触发次数</value>
+  </data>
+  <data name="WorkBuilding" xml:space="preserve">
+    <value>EVE Console 正在生成列表，可能需要半分钟。</value>
+  </data>
+  <data name="WorkFailed" xml:space="preserve">
+    <value>EVE Console 无法生成列表。原因见错误日志。</value>
+  </data>
+  <data name="WorkNone" xml:space="preserve">
+    <value>这里没有内容。</value>
+  </data>
+  <data name="WorkSetAside" xml:space="preserve">
+    <value>已搁置</value>
+  </data>
+  <data name="WorkSetAsideFor" xml:space="preserve">
+    <value>搁置 {0} 小时</value>
+  </data>
+  <data name="WorkBringBack" xml:space="preserve">
+    <value>恢复</value>
+  </data>
+  <data name="WorkAskHauled" xml:space="preserve">
+    <value>标记为已运送？货物将视为已送达。</value>
+  </data>
+  <data name="WorkAskContracted" xml:space="preserve">
+    <value>标记为已建立合同？所列货物将全部视为已交给承运人。</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>进行中</value>
+  </data>
+  <data name="JobsReadyCount" xml:space="preserve">
+    <value>可交付：{0:N0}</value>
+  </data>
+  <data name="JobsNone" xml:space="preserve">
+    <value>没有作业。</value>
+  </data>
+  <data name="OrdersBestOther" xml:space="preserve">
+    <value>他人最优价</value>
+  </data>
+  <data name="OrdersPriceToSet" xml:space="preserve">
+    <value>应设价格</value>
+  </data>
+</root>

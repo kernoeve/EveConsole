@@ -17,12 +17,26 @@ public sealed class PhoneViewModel : Observable, IDisposable
     {
         _phone = phone;
         _store = new(phone.DataFolder);
+        Pictures.Folder = Path.Combine(phone.DataFolder, "pictures");
+        Yes = new(() => Answer(true));
+        No  = new(() => Answer(false));
         if (_store.Server() is { } server) Connect(server);
         else { Speak(_phoneLanguage); _screen = new WelcomeViewModel(this); }
     }
 
     private object? _screen;
-    public object? Screen { get => _screen; private set => Set(ref _screen, value); }
+    public object? Screen
+    {
+        get => _screen;
+        private set
+        {
+            var was = _screen;
+            if (!Set(ref _screen, value)) return;
+            (was as IShown)?.InFront(false);
+            if (_isInFront) (value as IShown)?.InFront(true);
+            MarkTab();
+        }
+    }
 
     /// <summary>The interface is in another language now: what is on screen has to be made anew.</summary>
     public event Action? LanguageChanged;
@@ -38,21 +52,141 @@ public sealed class PhoneViewModel : Observable, IDisposable
     /// <summary>The phone's back button. False when there is nothing to go back to, and the app closes.</summary>
     public bool Back()
     {
-        switch (Screen)
+        if (Question is not null) { Answer(false); return true; }
+        if (_client is null)
         {
-            case ConnectionViewModel:                          ShowHome(); return true;
-            case ConfirmViewModel when _client is not null:    ShowHome(); return true;
-            case ConfirmViewModel:                             Screen = new WelcomeViewModel(this); return true;
-            default:                                           return false;
+            if (Screen is not ConfirmViewModel) return false;
+            Screen = new WelcomeViewModel(this);
+            return true;
         }
+        if (_under.TryPop(out var under)) { Screen = under; return true; }
+        if (Screen == _home) return false;
+        ShowHome();
+        return true;
     }
 
+    /// <summary>What is behind the screen that is up, the one to go back to first.</summary>
+    private readonly Stack<object> _under = [];
+    private readonly Dictionary<string, ScreenViewModel> _screens = [];
     private OverviewViewModel? _home;
-    public void ShowHome() => Screen = _home ??= new OverviewViewModel(this);
-    public void ShowConnection() => Screen = new ConnectionViewModel(this);
+    private IReadOnlyList<MenuEntry> _menu = [];
 
+    public void ShowHome() => ShowRoot(_home ??= new OverviewViewModel(this));
+    public void ShowConnection() => Push(new ConnectionViewModel(this));
+
+    private void ShowRoot(object screen)
+    {
+        _under.Clear();
+        Screen = screen;
+    }
+
+    /// <summary>Another screen on top of this one.</summary>
+    public void Push(object screen)
+    {
+        if (Screen is { } now) _under.Push(now);
+        Screen = screen;
+    }
+
+    public bool Has(string opens) => _menu.Any(s => s.Id == opens.Split('/', 2)[0]);
+
+    /// <summary>On to one of the PC's screens, or a page of one: "orders", "characters/90000001".</summary>
+    /// <param name="name">What it is called until the PC says.</param>
+    public void Go(string opens, string name = "")
+    {
+        if (!Has(opens)) return;
+        if (opens.Split('/', 2) is [var screen, var page]) Push(new ScreenViewModel(this, screen, name, page));
+        else Push(Of(_menu.First(s => s.Id == opens)));
+    }
+
+    private ScreenViewModel Of(MenuEntry entry) =>
+        _screens.TryGetValue(entry.Id, out var screen) ? screen : _screens[entry.Id] = new ScreenViewModel(this, entry.Id, entry.Name);
+
+    private bool _isInFront = true;
     /// <summary>The app came to the front, or went behind another. It asks nothing while nobody looks.</summary>
-    public void InFront(bool yes) => _home?.InFront(yes);
+    public void InFront(bool yes)
+    {
+        _isInFront = yes;
+        (Screen as IShown)?.InFront(yes);
+        if (yes) _ = AskMenuAsync();
+    }
+
+    // ── What is at the bottom ────────────────────────────────────────────────
+
+    /// <summary>As many of the PC's screens as there is room for beside the Overview and the menu of all of them.</summary>
+    private const int AtTheBottom = 3;
+
+    public IReadOnlyList<TabVm> Tabs { get; private set; } = [];
+    public bool HasTabs => Tabs.Count > 0 && _client is not null && Screen is not ConfirmViewModel;
+
+    private void ShowMenu(IReadOnlyList<MenuEntry> menu)
+    {
+        _menu = menu;
+        Tabs =
+        [
+            new("", MobileText.Overview, Icons.Of("home"), ShowHome),
+            .. menu.Take(AtTheBottom).Select(s => new TabVm(s.Id, s.Short ?? s.Name, Icons.Of(s.Icon), () => ShowRoot(Of(s)))),
+            new("more", MobileText.More, Icons.Of("more"), () => ShowRoot(new MoreViewModel(this, _menu.Skip(AtTheBottom)))),
+        ];
+        Changed(nameof(Tabs));
+        MarkTab();
+    }
+
+    private void MarkTab()
+    {
+        var root = _under.Count > 0 ? _under.Last() : Screen;
+        var id   = root switch { OverviewViewModel => "", ScreenViewModel s => s.Screen, _ => "more" };
+        if (!Tabs.Any(t => t.Id == id)) id = "more";
+        foreach (var t in Tabs) t.IsChosen = t.Id == id;
+        Changed(nameof(HasTabs));
+    }
+
+    /// <summary>Which screens the PC has: more of them, after an update of it.</summary>
+    private async Task AskMenuAsync()
+    {
+        if (_client is not { } client) return;
+        try
+        {
+            var menu = await Task.Run(() => client.MenuAsync());
+            if (client != _client || menu.Screens.SequenceEqual(_menu)) return;
+            _store.Keep(menu);
+            ShowMenu(menu.Screens);
+            if (Screen is MoreViewModel) ShowRoot(new MoreViewModel(this, _menu.Skip(AtTheBottom)));
+        }
+        catch (CompanionException) { /* NOSONAR - what is on screen says what is the matter; an EVE Console from before there were screens has none */ }
+        catch (ObjectDisposedException) { /* NOSONAR - the phone was disconnected while it was asking */ }
+    }
+
+    // ── Asking ───────────────────────────────────────────────────────────────
+
+    private TaskCompletionSource<bool>? _answer;
+    private string? _question;
+    /// <summary>Over whatever is on screen, until it is answered.</summary>
+    public string? Question { get => _question; private set => Set(ref _question, value); }
+    public string QuestionYes { get; private set; } = "";
+    public bool   HasNo { get; private set; }
+    public Tap Yes { get; }
+    public Tap No  { get; }
+
+    public Task<bool> AskAsync(string question, string yes) => PutAsync(question, yes, true);
+    public Task TellAsync(string what) => PutAsync(what, MobileText.Ok, false);
+
+    private Task<bool> PutAsync(string question, string yes, bool hasNo)
+    {
+        Answer(false);
+        _answer = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        (QuestionYes, HasNo) = (yes, hasNo);
+        Changed(nameof(QuestionYes));
+        Changed(nameof(HasNo));
+        Question = question;
+        return _answer.Task;
+    }
+
+    private void Answer(bool yes)
+    {
+        Question = null;
+        _answer?.TrySetResult(yes);
+        _answer = null;
+    }
 
     // ── Connecting ───────────────────────────────────────────────────────────
 
@@ -82,17 +216,19 @@ public sealed class PhoneViewModel : Observable, IDisposable
 
     private void Connect(PairedServer server)
     {
-        _client?.Dispose();
-        _home?.InFront(false);
-        _home = null;
+        Clear();
         _client = new CompanionClient(server, _phone.Key);
         _client.ServerChanged += to => OnUi.Post(() =>
         {
             _store.Keep(to);
-            if (Speak(LanguageOf(to))) LanguageChanged?.Invoke();
+            if (!Speak(LanguageOf(to))) return;
+            ShowMenu(_menu);
+            LanguageChanged?.Invoke();
         });
         var other = Speak(LanguageOf(server));
+        ShowMenu(_store.Menu()?.Screens ?? []);
         ShowHome();
+        _ = AskMenuAsync();
         if (other) LanguageChanged?.Invoke();
     }
 
@@ -113,13 +249,25 @@ public sealed class PhoneViewModel : Observable, IDisposable
     public void Forget(string say)
     {
         _store.Forget();
-        _home?.InFront(false);
-        _home = null;
-        _client?.Dispose();
-        _client = null;
+        Clear();
         var other = Speak(_phoneLanguage);
         Screen = new WelcomeViewModel(this) { Message = say };
         if (other) LanguageChanged?.Invoke();
+    }
+
+    /// <summary>Nothing of the EVE Console it was connected to is left on screen.</summary>
+    private void Clear()
+    {
+        Answer(false);
+        (Screen as IShown)?.InFront(false);
+        _under.Clear();
+        _screens.Clear();
+        _home = null;
+        _menu = [];
+        Tabs  = [];
+        Changed(nameof(Tabs));
+        _client?.Dispose();
+        _client = null;
     }
 
     // ── Words ────────────────────────────────────────────────────────────────
@@ -138,6 +286,17 @@ public sealed class PhoneViewModel : Observable, IDisposable
         return other;
     }
 
+    /// <summary>What is in the way, on a screen that shows what it last had.</summary>
+    public string ProblemNow(CompanionProblem problem) =>
+        problem == CompanionProblem.Unreachable ? string.Format(MobileText.CannotReach, _client?.Server.Info.Name) : Problem(problem);
+
+    /// <summary>The time for today, the date with it for anything older: this may be from last week.</summary>
+    public static string When(DateTimeOffset at)
+    {
+        var here = at.ToLocalTime();
+        return here.ToString(here.Date == AppClock.UtcNow.ToLocalTime().Date ? "t" : "g");
+    }
+
     public static string Problem(CompanionProblem problem, bool pairing = false) => problem switch
     {
         CompanionProblem.Unreachable when pairing => MobileText.ProblemUnreachable,
@@ -145,6 +304,7 @@ public sealed class PhoneViewModel : Observable, IDisposable
         CompanionProblem.BadCode    => MobileText.ProblemBadCode,
         CompanionProblem.Removed    => MobileText.ProblemRemoved,
         CompanionProblem.TooMany    => MobileText.ProblemTooMany,
+        CompanionProblem.Gone       => MobileText.ProblemGone,
         _                           => MobileText.ProblemFailed,
     };
 }

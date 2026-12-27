@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="OnlyFirst" xml:space="preserve">
+    <value>Los primeros {0:N0} de {1:N0}</value>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>Los últimos {0} días</value>
+  </data>
+  <data name="Isk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Precio</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>Todavía no hay personajes. Añádelos en EVE Console.</value>
+  </data>
+  <data name="AlarmsAlerts" xml:space="preserve">
+    <value>Avisos</value>
+  </data>
+  <data name="AlarmsHistory" xml:space="preserve">
+    <value>Historial</value>
+  </data>
+  <data name="AlarmsNoAlerts" xml:space="preserve">
+    <value>No hay avisos abiertos.</value>
+  </data>
+  <data name="AlarmsNone" xml:space="preserve">
+    <value>Todavía no hay alarmas. Se crean en EVE Console.</value>
+  </data>
+  <data name="AlarmsNoHistory" xml:space="preserve">
+    <value>Todavía no ha saltado ninguna alarma.</value>
+  </data>
+  <data name="AlarmOff" xml:space="preserve">
+    <value>Desactivar</value>
+  </data>
+  <data name="AlarmOn" xml:space="preserve">
+    <value>Activar</value>
+  </data>
+  <data name="AlarmLastFired" xml:space="preserve">
+    <value>Última vez que saltó</value>
+  </data>
+  <data name="AlarmTimesFired" xml:space="preserve">
+    <value>Veces que ha saltado</value>
+  </data>
+  <data name="WorkBuilding" xml:space="preserve">
+    <value>EVE Console está preparando la lista. Puede tardar medio minuto.</value>
+  </data>
+  <data name="WorkFailed" xml:space="preserve">
+    <value>EVE Console no pudo preparar la lista. El registro de errores dice por qué.</value>
+  </data>
+  <data name="WorkNone" xml:space="preserve">
+    <value>Aquí no hay nada.</value>
+  </data>
+  <data name="WorkSetAside" xml:space="preserve">
+    <value>Apartadas</value>
+  </data>
+  <data name="WorkSetAsideFor" xml:space="preserve">
+    <value>Apartar durante {0} horas</value>
+  </data>
+  <data name="WorkBringBack" xml:space="preserve">
+    <value>Recuperar</value>
+  </data>
+  <data name="WorkAskHauled" xml:space="preserve">
+    <value>¿Marcar como hecho? Su carga contará como entregada.</value>
+  </data>
+  <data name="WorkAskContracted" xml:space="preserve">
+    <value>¿Marcar como contratado? Toda la carga de la lista contará como entregada al transportista.</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>En curso</value>
+  </data>
+  <data name="JobsReadyCount" xml:space="preserve">
+    <value>Listos para entregar: {0:N0}</value>
+  </data>
+  <data name="JobsNone" xml:space="preserve">
+    <value>No hay trabajos.</value>
+  </data>
+  <data name="OrdersBestOther" xml:space="preserve">
+    <value>El mejor de los demás</value>
+  </data>
+  <data name="OrdersPriceToSet" xml:space="preserve">
+    <value>Precio que poner</value>
+  </data>
+</root>

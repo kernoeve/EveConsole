@@ -36,6 +36,8 @@ public enum CompanionProblem
     /// <summary>This phone was taken off the list.</summary>
     Removed,
     TooMany,
+    /// <summary>What it was asked about is not there any more.</summary>
+    Gone,
     /// <summary>It answered, but not with what was asked for.</summary>
     Failed,
 }
@@ -98,6 +100,25 @@ public sealed class CompanionClient : IDisposable
     /// <summary>Rid of an alert, here and on the PC.</summary>
     public Task DismissAlertAsync(string key, CancellationToken ct = default) =>
         AskAsync<DismissRequest, object>(HttpMethod.Post, CompanionApi.DismissAlert, new(key), CompanionJson.Default.DismissRequest, null, ct);
+
+    /// <summary>Which screens this EVE Console has for a phone.</summary>
+    public Task<MenuReply> MenuAsync(CancellationToken ct = default) =>
+        AskAsync<object, MenuReply>(HttpMethod.Get, CompanionApi.Screens, null, null, CompanionJson.Default.MenuReply, ct);
+
+    public Task<ScreenReply> ScreenAsync(string screen, ScreenAsk ask, CancellationToken ct = default)
+    {
+        var query = new List<string>();
+        if (ask.Show is { Length: > 0 } show) query.Add("show=" + Uri.EscapeDataString(show));
+        if (ask.Find is { Length: > 0 } find) query.Add("find=" + Uri.EscapeDataString(find));
+        if (ask.Page is { Length: > 0 } page) query.Add("page=" + Uri.EscapeDataString(page));
+        if (ask.Fresh) query.Add("fresh=1");
+        return AskAsync<object, ScreenReply>(HttpMethod.Get, $"{CompanionApi.Screens}/{Uri.EscapeDataString(screen)}{(query.Count > 0 ? "?" + string.Join('&', query) : "")}",
+            null, null, CompanionJson.Default.ScreenReply, ct);
+    }
+
+    /// <summary>Does something to what is on a screen.</summary>
+    public Task<ActReply> ActAsync(string screen, ActRequest act, CancellationToken ct = default) =>
+        AskAsync(HttpMethod.Post, $"{CompanionApi.Screens}/{Uri.EscapeDataString(screen)}", act, CompanionJson.Default.ActRequest, CompanionJson.Default.ActReply, ct);
 
     /// <summary>Off the PC's list, from here.</summary>
     public Task LeaveAsync(CancellationToken ct = default) =>
@@ -188,6 +209,7 @@ public sealed class CompanionClient : IDisposable
             CompanionErrors.BadCode       => new CompanionException(CompanionProblem.BadCode),
             CompanionErrors.UnknownDevice => new CompanionException(CompanionProblem.Removed),
             CompanionErrors.TooMany       => new CompanionException(CompanionProblem.TooMany),
+            CompanionErrors.Gone          => new CompanionException(CompanionProblem.Gone),
             _                             => new CompanionException(CompanionProblem.Failed, $"{(int)response.StatusCode} {error}".Trim()),
         };
     }
@@ -208,6 +230,7 @@ public sealed class CompanionClient : IDisposable
         UseProxy = false,
         AllowAutoRedirect = false,
         UseCookies = false,
+        AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Brotli,
         // A phone goes from Wi-Fi to mobile and back; a connection from before that is dead without saying so.
         PooledConnectionIdleTimeout = TimeSpan.FromSeconds(20),
     })

@@ -260,6 +260,12 @@ public static class ServiceRegistration
         services.AddSingleton<CompanionDevices>();
         services.AddSingleton<CompanionSettings>();
         services.AddSingleton<CompanionFeed>();
+        // In the order of the phone's menu: the first of them are at the bottom of its screen.
+        services.AddSingleton<ICompanionScreen, AlarmsScreen>();
+        services.AddSingleton<ICompanionScreen, WorklistScreen>();
+        services.AddSingleton<ICompanionScreen, JobsScreen>();
+        services.AddSingleton<ICompanionScreen, CharactersScreen>();
+        services.AddSingleton<ICompanionScreen, OrdersScreen>();
         services.AddSingleton<CompanionServer>();
 
         services.AddSingleton<AgentService>(sp =>

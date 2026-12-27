@@ -12,6 +12,8 @@ public sealed record WorklistSection(string SourceId, string DisplayName,
 
 public sealed record WorklistRun(List<WorklistSection> Sections, DateTimeOffset GeneratedAt)
 {
+    /// <summary>What happened after this is not in it.</summary>
+    public DateTimeOffset StartedAt { get; init; } = GeneratedAt;
     public IEnumerable<WorklistItem> AllItems => Sections.SelectMany(s => s.Items);
 }
 
@@ -36,8 +38,17 @@ public class WorklistService(
 
     public WorklistSettings Settings => settings;
 
+    /// <summary>For how long a task is put off.</summary>
+    public const int SnoozeHours = 8;
+
+    /// <summary>The last list built in this process, whoever asked for it; null before the first. A build takes seconds and the PC's
+    /// whole attention, so a second screen shows this one while it is recent.</summary>
+    public WorklistRun? Latest { get; private set; }
+
     public async Task<WorklistRun> BuildAsync(CancellationToken ct = default)
     {
+        var startedAt = AppClock.UtcNow;
+
         // Every load the generators share — the production context, the delivery-lag snapshot,
         // the industry characters — is fetched once for the whole build rather than once per
         // generator. See BuildCache; it flows into the fan-out below and closes with it.
@@ -90,7 +101,9 @@ public class WorklistService(
         await ApplyVolumeAsync(sections, ct);
         await ApplyStateAsync(sections, ct);
 
-        return new WorklistRun(sections, AppClock.UtcNow);
+        var run = new WorklistRun(sections, AppClock.UtcNow) { StartedAt = startedAt };
+        Latest = run;
+        return run;
     }
 
     /// <summary>
@@ -1005,5 +1018,8 @@ public class WorklistService(
 
         row.SnoozedUntil = until;
         await db.SaveChangesAsync(ct);
+
+        if (Latest is { } run)
+            Latest = run with { Sections = [.. run.Sections.Select(s => s with { Items = [.. s.Items.Select(i => i.Key == key ? i with { SnoozedUntil = until } : i)] })] };
     }
 }

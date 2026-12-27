@@ -148,4 +148,31 @@
   <data name="Back" xml:space="preserve">
     <value>Atrás</value>
   </data>
+  <data name="More" xml:space="preserve">
+    <value>Más</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>Aceptar</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Buscar</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>No se ha encontrado nada.</value>
+  </data>
+  <data name="NoMoreScreens" xml:space="preserve">
+    <value>Para más pantallas hace falta una EVE Console más reciente en el PC.</value>
+  </data>
+  <data name="ProblemGone" xml:space="preserve">
+    <value>Eso ya no está.</value>
+  </data>
+  <data name="SpanDays" xml:space="preserve">
+    <value>{0} d {1} h</value>
+  </data>
+  <data name="SpanHours" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
+  <data name="SpanMinutes" xml:space="preserve">
+    <value>{0} min {1} s</value>
+  </data>
 </root>

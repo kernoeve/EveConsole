@@ -23,9 +23,24 @@ public sealed class CompanionFeed(OverviewData overview, OverviewAlerts alerts, 
         var a = await overview.ActivityAsync(owners, now.AddHours(-hours), ct: ct).ConfigureAwait(false);
 
         return new(now, hours, owners.Count > 0,
-            [.. found.Select(x => new AlertItem(x.Message, x.Place == OverviewAlertPlace.None ? "" : x.Place.ToString(), x.CharacterId ?? 0, x.CharacterName, x.DismissKey))],
+            [.. found.Select(x => new AlertItem(x.Message, x.Place == OverviewAlertPlace.None ? "" : x.Place.ToString(), x.CharacterId ?? 0, x.CharacterName, x.DismissKey, Opens(x)))],
             new(a.Sold, a.Sales, a.Bought, a.Purchases, a.SellOrders, a.SellOrdersIsk, a.BuyOrders, a.BuyOrdersIsk, a.Contracts, a.JobsRunning, a.JobsDelivered, a.Kills, a.Losses));
     }
+
+    /// <summary>The phone's screen for what an alert is about, where there is one. ⚠️ A phone looks in its menu for it: not all of them are there.</summary>
+    private static string? Opens(OverviewAlert alert) => alert.Place switch
+    {
+        OverviewAlertPlace.Skills            => alert.CharacterId is { } id ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"characters/{id}") : "characters",
+        OverviewAlertPlace.IndustryJobs      => "jobs",
+        OverviewAlertPlace.StandingBuyOrders => "orders",
+        OverviewAlertPlace.Contracts         => "contracts",
+        OverviewAlertPlace.Mail              => "mail",
+        OverviewAlertPlace.CorpStructures    => "structures",
+        OverviewAlertPlace.MercenaryDens     => "dens",
+        OverviewAlertPlace.Pi or OverviewAlertPlace.PiCharacters => "planets",
+        OverviewAlertPlace.None when alert.DismissKey is not null => "alarms",
+        _ => null,
+    };
 
     public Task<bool> DismissAlertAsync(string key, CancellationToken ct) => alerts.DismissAsync(key, ct);
 }

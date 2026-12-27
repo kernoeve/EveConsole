@@ -284,7 +284,7 @@ public class WorklistFinalProductsViewModel : ReactiveObject
                 Source    = r is { IsFinalProduct: true, IsOrdered: true } ? WorklistText.SourceFinalAndOrdered
                           : r.IsFinalProduct                               ? WorklistText.SourceFinalProduct
                           :                                                  WorklistText.SourceOrdered,
-                Status    = IndustryBrowserViewModel.JobStatusLabel(r.Status),
+                Status    = IndustryJobWords.Status(r.Status),
                 Runs      = r.Runs,
                 Units     = r.Units,
                 Started   = r.Started,

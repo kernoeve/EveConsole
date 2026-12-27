@@ -148,4 +148,31 @@
   <data name="Back" xml:space="preserve">
     <value>Назад</value>
   </data>
+  <data name="More" xml:space="preserve">
+    <value>Ещё</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>Ничего не найдено.</value>
+  </data>
+  <data name="NoMoreScreens" xml:space="preserve">
+    <value>Для других экранов нужна более новая EVE Console на ПК.</value>
+  </data>
+  <data name="ProblemGone" xml:space="preserve">
+    <value>Этого уже нет.</value>
+  </data>
+  <data name="SpanDays" xml:space="preserve">
+    <value>{0} д {1} ч</value>
+  </data>
+  <data name="SpanHours" xml:space="preserve">
+    <value>{0} ч {1} мин</value>
+  </data>
+  <data name="SpanMinutes" xml:space="preserve">
+    <value>{0} мин {1} с</value>
+  </data>
 </root>

@@ -2,6 +2,7 @@ using EveConsole.Data;
 using EveConsole.Hosting;
 using EveConsole.Models;
 using EveConsole.Services;
+using EveConsole.Services.Worklist;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -19,6 +20,7 @@ internal sealed class World : IAsyncDisposable
     {
         var services = new ServiceCollection();
         services.AddEveConsole();
+        services.AddSingleton<IWorklistGenerator, MadeUpTasks>();
         var world = new World { Services = services.BuildServiceProvider() };
 
         await using var db = await world.OpenAsync();
@@ -33,6 +35,7 @@ internal sealed class World : IAsyncDisposable
             {
                 OwnerType = "character", OwnerId = Pilot, TransactionId = i + 1, Date = now.AddHours(i == 2 ? -100 : -2), Quantity = 10, UnitPrice = 1_000, IsBuy = i == 1,
             });
+        MadeUp.Fill(db, now);
         await db.SaveChangesAsync();
         return world;
     }

@@ -1,0 +1,293 @@
+using Avalonia.Threading;
+using EveConsole.Companion;
+using EveConsole.Localization;
+using EveConsole.Services;
+
+namespace EveConsole.Mobile;
+
+/// <summary>A screen as the PC describes it, or one of its pages.</summary>
+public sealed class ScreenViewModel : PageViewModel
+{
+    private static readonly TimeSpan AskEvery = TimeSpan.FromMinutes(1), AskSoon = TimeSpan.FromSeconds(3), StillGood = TimeSpan.FromSeconds(20);
+    private static readonly TimeSpan TypingStops = TimeSpan.FromMilliseconds(500);
+
+    private readonly DispatcherTimer _clock;
+    private readonly string? _page;
+    private ScreenReply? _shown;
+    private string? _show;
+    private string _found = "";
+    private int _asked;
+    private DateTimeOffset _due = DateTimeOffset.MinValue, _typed = DateTimeOffset.MaxValue;
+
+    public ScreenViewModel(PhoneViewModel app, string screen, string name, string? page = null) : base(app)
+    {
+        Screen  = screen;
+        _page   = page;
+        Title   = name;
+        HasBack = page is not null;
+        _clock  = new(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => Tick()) { IsEnabled = false };
+        if (app.Store.Screen(screen, null, page) is { } kept) Show(kept);
+    }
+
+    public string Screen { get; }
+
+    /// <summary>Another answer has come, for what was opened from it.</summary>
+    internal event Action? Answered;
+    internal ScreenReply? Shown => _shown;
+
+    public override void InFront(bool yes)
+    {
+        _clock.IsEnabled = yes;
+        if (yes) Tick();
+    }
+
+    private void Tick()
+    {
+        CountDown();
+        var now = AppClock.UtcNow;
+        if (now >= _typed) { _typed = DateTimeOffset.MaxValue; _found = FindText.Trim(); _ = RefreshAsync(); }
+        else if (now >= _due && !IsLoading && !IsRemoved) _ = RefreshAsync();
+    }
+
+    public override async Task RefreshAsync(bool fresh = false)
+    {
+        if (App.Client is not { } client || IsRemoved) return;
+        var mine = ++_asked;
+        var ask  = new ScreenAsk(_show, _found, _page, fresh);
+        IsLoading = true;
+        try
+        {
+            var reply = await Task.Run(() => client.ScreenAsync(Screen, ask));
+            if (mine != _asked) return;   // something else was chosen since
+            if (_found.Length == 0) App.Store.Keep(Screen, _show, _page, reply);
+            Warning = "";
+            _due = AppClock.UtcNow + (reply.MoreSoon ? AskSoon : reply.AskAgain is { } seconds and > 0 ? TimeSpan.FromSeconds(seconds) : AskEvery);
+            Show(reply);
+            Answered?.Invoke();
+        }
+        catch (CompanionException ex)
+        {
+            if (mine != _asked) return;
+            _due = AppClock.UtcNow + AskEvery;
+            Fail(ex);
+        }
+        catch (ObjectDisposedException) { /* NOSONAR - the phone was disconnected while it was asking */ }
+        finally { if (mine == _asked) IsLoading = _shown?.MoreSoon == true && Warning.Length == 0; }
+    }
+
+    private void Show(ScreenReply reply)
+    {
+        _shown  = reply;
+        Status  = string.Format(MobileText.UpdatedAt, PhoneViewModel.When(reply.At));
+        Note    = reply.Note ?? "";
+        FromEnd = reply.FromEnd;
+        CanFind = reply.Find is not null;
+        Write   = reply.Write;
+        if (reply.Title is { Length: > 0 } title) Title = title;
+
+        var choices = reply.Choices ?? [];
+        if (!choices.Select(c => c.Id).SequenceEqual(Choices.Select(c => c.Id)))
+        {
+            Choices.Clear();
+            foreach (var c in choices) Choices.Add(new(c.Id, c.Name, ChooseAsync));
+            Changed(nameof(HasChoices));
+        }
+        for (var i = 0; i < choices.Count; i++) (Choices[i].Name, Choices[i].IsChosen) = (choices[i].Name, choices[i].Id == (_show ?? reply.Show));
+        List();
+    }
+
+    private void List()
+    {
+        if (_shown is not { } reply) return;
+        var here = reply.Find == "here" && FindText.Trim().Length > 0;
+        var sections = (here ? ItemMaker.With(reply.Sections, FindText) : reply.Sections).ToList();
+        Show(sections);
+        Empty = sections.Exists(s => s.Rows.Count > 0) ? "" : here ? MobileText.NothingFound : reply.Empty ?? "";
+    }
+
+    private Task ChooseAsync(ChoiceVm choice)
+    {
+        if (choice.IsChosen) return Task.CompletedTask;
+        foreach (var c in Choices) c.IsChosen = c == choice;
+        _show  = choice.Id;
+        Offset = 0;
+        // What it last had of that is shown until there is newer.
+        if (App.Store.Screen(Screen, _show, _page) is { } kept) Show(kept);
+        else Items.Clear();
+        return RefreshAsync();
+    }
+
+    protected override void Found()
+    {
+        if (_shown?.Find == "pc") _typed = AppClock.UtcNow + TypingStops;
+        else List();
+    }
+
+    internal override void Open(ScreenRow row)
+    {
+        if (row.Opens is { } opens) App.Go(opens, row.Title);
+        else App.Push(new RowViewModel(App, this, row));
+    }
+
+    /// <summary>Does something to a row, asking first where the PC says to. False when it was not done.</summary>
+    internal override async Task<bool> ActAsync(string on, RowAction action)
+    {
+        if (action.Ask is { } ask && !await App.AskAsync(ask, action.Name)) return false;
+        return await DoAsync(new(on, action.Id));
+    }
+
+    protected override async Task SendAsync()
+    {
+        var text = Written.Trim();
+        if (Write is not { } write || text.Length == 0) return;
+        if (await DoAsync(new(_page ?? "", write.Action, text))) Written = "";
+    }
+
+    private async Task<bool> DoAsync(ActRequest what)
+    {
+        if (App.Client is not { } client) return false;
+        try
+        {
+            var done = await Task.Run(() => client.ActAsync(Screen, what));
+            if (done.Say is { Length: > 0 } say) await App.TellAsync(say);
+        }
+        catch (CompanionException ex)
+        {
+            Fail(ex);
+            // It went away in the meantime: what there is now is shown.
+            if (ex.Problem == CompanionProblem.Gone) { var said = Warning; await RefreshAsync(); Warning = said; }
+            return false;
+        }
+        await RefreshAsync();
+        return true;
+    }
+}
+
+/// <summary>One row's own page: all there is to it, and what can be done.</summary>
+public sealed class RowViewModel : PageViewModel
+{
+    private readonly ScreenViewModel _from;
+    private readonly DispatcherTimer _clock;
+    private ScreenRow _row;
+
+    public RowViewModel(PhoneViewModel app, ScreenViewModel from, ScreenRow row) : base(app)
+    {
+        (_from, _row) = (from, row);
+        HasBack = true;
+        _clock  = new(TimeSpan.FromSeconds(1), DispatcherPriority.Background, (_, _) => CountDown()) { IsEnabled = false };
+        Show(row);
+    }
+
+    public override bool CanRefresh => false;
+
+    public override void InFront(bool yes)
+    {
+        _clock.IsEnabled = yes;
+        _from.Answered  -= Newer;
+        if (yes) _from.Answered += Newer;
+        // The list behind it goes on being asked for: this is a part of it.
+        _from.InFront(yes);
+    }
+
+    private void Show(ScreenRow row)
+    {
+        _row   = row;
+        Title  = _from.Title;
+        Status = _from.Status;
+        var sections = new List<ScreenSection> { new("", [row with { Actions = null, More = null, Opens = null }]) };
+        if (row is { Id: { } on, Actions: { } actions } && actions.Any(a => !a.Quick)) sections.Add(new("", [], Id: on, Actions: [.. actions.Where(a => !a.Quick)]));
+        Show(sections.Concat(row.More ?? []));
+    }
+
+    /// <summary>The same row in the list as it is now, or null when it is no longer there.</summary>
+    private ScreenRow? Again() => _from.Shown?.Sections.SelectMany(s => s.Rows).FirstOrDefault(r => _row.Id is { } id ? r.Id == id : r.Title == _row.Title && r.Picture == _row.Picture && r.Until == _row.Until);
+
+    private void Newer()
+    {
+        Warning = _from.Warning;
+        if (Again() is { } row) Show(row);
+    }
+
+    internal override void Open(ScreenRow row)
+    {
+        if (row.Opens is not null) _from.Open(row);
+        else if (row.More is { Count: > 0 }) App.Push(new RowViewModel(App, _from, row));
+    }
+
+    internal override async Task<bool> ActAsync(string on, RowAction action)
+    {
+        var done = await _from.ActAsync(on, action);
+        Warning = _from.Warning;
+        // Dealt with, and off the list it was opened from: back to that.
+        if (done && Again() is null && App.Screen == this) App.Back();
+        return done;
+    }
+}
+
+/// <summary>Every screen there is.</summary>
+public sealed class MoreViewModel : Observable
+{
+    public MoreViewModel(PhoneViewModel app, IEnumerable<MenuEntry> screens)
+    {
+        Screens = [.. screens.Select(s => new TabVm(s.Id, s.Name, Icons.Of(s.Icon), () => app.Go(s.Id, s.Name)))];
+        Connection = new("", MobileText.Connection, Icons.Of("computer"), app.ShowConnection);
+    }
+
+    public IReadOnlyList<TabVm> Screens { get; }
+    public bool NoScreens => Screens.Count == 0;
+    public TabVm Connection { get; }
+}
+
+/// <summary>A way to a screen: at the bottom, or in the menu.</summary>
+public sealed class TabVm(string id, string name, Avalonia.Media.Geometry icon, Action choose) : Observable
+{
+    public string Id   => id;
+    public string Name => name;
+    public Avalonia.Media.Geometry Icon => icon;
+    public Tap Choose { get; } = new(choose);
+
+    private bool _isChosen;
+    public bool IsChosen { get => _isChosen; set => Set(ref _isChosen, value); }
+}
+
+/// <summary>Drawings by the PC's names for them, 24 by 24, in lines.</summary>
+internal static class Icons
+{
+    private static readonly Dictionary<string, string> Drawn = new(StringComparer.Ordinal)
+    {
+        ["home"]      = "M4,11 L12,4 L20,11 M6,9.5 L6,20 L18,20 L18,9.5",
+        ["more"]      = "M4,6 L20,6 M4,12 L20,12 M4,18 L20,18",
+        ["computer"]  = "M3,4 L21,4 L21,16 L3,16 Z M8,20 L16,20 M12,16 L12,20",
+        ["alarm"]     = "M12,3 A6,6 0 0 1 18,9 L18,14 L20,17 L4,17 L6,14 L6,9 A6,6 0 0 1 12,3 M10,20 L14,20",
+        ["checklist"] = "M4,6 L5.5,7.5 L8,4.5 M4,13 L5.5,14.5 L8,11.5 M4,20 L5.5,21.5 L8,18.5 M12,6 L20,6 M12,13 L20,13 M12,20 L20,20",
+        ["factory"]   = "M3,20 L3,10 L9,14 L9,10 L15,14 L15,4 L20,4 L20,20 Z M7,17 L8,17 M12,17 L13,17",
+        ["people"]    = "M9,11 A3.5,3.5 0 1 1 9.01,11 M3,20 A6,6 0 0 1 15,20 M16,5 A3,3 0 0 1 16,11 M17,14 A5,5 0 0 1 21,19",
+        ["tag"]       = "M4,4 L12,4 L20,12 L12,20 L4,12 Z M8,8 L8.01,8",
+        ["chart"]     = "M4,4 L4,20 L20,20 M7,15 L11,10 L14,13 L20,6",
+        ["bars"]      = "M4,20 L20,20 M7,20 L7,12 M12,20 L12,5 M17,20 L17,9",
+        ["wallet"]    = "M4,7 L20,7 L20,19 L4,19 Z M4,7 L15,4 L16,7 M16,13 L17,13",
+        ["planet"]    = "M12,5 A7,7 0 1 1 11.99,5 M5.5,15 C2,18 3,20 8,18 C13,16 20,11 21.5,7.5 C22,5.5 20,5.5 17,7",
+        ["structure"] = "M12,3 L12,8 M8,8 L16,8 L18,13 L6,13 Z M9,13 L9,20 L15,20 L15,13 M4,20 L20,20",
+        ["bell"]      = "M4,5 L20,5 L20,16 L13,16 L8,20 L8,16 L4,16 Z M8,9 L16,9 M8,12 L13,12",
+        ["chat"]      = "M12,4 A8,7 0 1 1 7,16.5 L4,20 L4.5,14 A8,7 0 0 1 12,4 M8.5,11 L8.51,11 M12,11 L12.01,11 M15.5,11 L15.51,11",
+        ["agent"]     = "M6,8 L18,8 L18,18 L6,18 Z M12,8 L12,4 M9.5,12.5 L9.51,12.5 M14.5,12.5 L14.51,12.5 M10,15.5 L14,15.5 M3,12 L3,15 M21,12 L21,15",
+        ["item"]      = "M12,3 L20,7.5 L20,16.5 L12,21 L4,16.5 L4,7.5 Z M4,7.5 L12,12 L20,7.5 M12,12 L12,21",
+        ["mail"]      = "M3,6 L21,6 L21,18 L3,18 Z M3,7 L12,13 L21,7",
+        ["skull"]     = "M12,4 A7,7 0 0 1 16,16.5 L16,20 L8,20 L8,16.5 A7,7 0 0 1 12,4 M9.5,11 L9.51,11 M14.5,11 L14.51,11 M12,17 L12,20",
+        ["contract"]  = "M6,3 L15,3 L19,7 L19,21 L6,21 Z M15,3 L15,7 L19,7 M9,12 L16,12 M9,16 L16,16",
+        ["truck"]     = "M3,6 L14,6 L14,16 L3,16 Z M14,10 L18,10 L21,13 L21,16 L14,16 M7,18.5 L7.01,18.5 M17,18.5 L17.01,18.5",
+        ["store"]     = "M4,9 L5.5,4 L18.5,4 L20,9 Z M5,9 L5,20 L19,20 L19,9 M10,20 L10,14 L14,14 L14,20",
+        ["scales"]    = "M12,4 L12,20 M7,20 L17,20 M5,7 L19,7 M5,7 L2.5,13 L7.5,13 Z M19,7 L16.5,13 L21.5,13 Z",
+        ["boxes"]     = "M4,13 L11,13 L11,20 L4,20 Z M13,13 L20,13 L20,20 L13,20 Z M8.5,4 L15.5,4 L15.5,11 L8.5,11 Z",
+        ["shield"]    = "M12,3 L19,6 L19,12 C19,16.5 16,19.5 12,21 C8,19.5 5,16.5 5,12 L5,6 Z",
+        ["unknown"]   = "M5,5 L19,5 L19,19 L5,19 Z",
+    };
+
+    private static readonly Dictionary<string, Avalonia.Media.Geometry> Made = [];
+
+    public static Avalonia.Media.Geometry Of(string name)
+    {
+        if (!Drawn.ContainsKey(name)) name = "unknown";
+        return Made.TryGetValue(name, out var made) ? made : Made[name] = Avalonia.Media.Geometry.Parse(Drawn[name]);
+    }
+}

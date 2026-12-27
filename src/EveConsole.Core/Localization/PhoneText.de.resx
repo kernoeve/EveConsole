@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="OnlyFirst" xml:space="preserve">
+    <value>Die ersten {0:N0} von {1:N0}</value>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>Die letzten {0} Tage</value>
+  </data>
+  <data name="Isk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Preis</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>Noch keine Charaktere. Füge sie in EVE Console hinzu.</value>
+  </data>
+  <data name="AlarmsAlerts" xml:space="preserve">
+    <value>Hinweise</value>
+  </data>
+  <data name="AlarmsHistory" xml:space="preserve">
+    <value>Verlauf</value>
+  </data>
+  <data name="AlarmsNoAlerts" xml:space="preserve">
+    <value>Keine offenen Hinweise.</value>
+  </data>
+  <data name="AlarmsNone" xml:space="preserve">
+    <value>Noch keine Alarme. Sie werden in EVE Console angelegt.</value>
+  </data>
+  <data name="AlarmsNoHistory" xml:space="preserve">
+    <value>Noch kein Alarm wurde ausgelöst.</value>
+  </data>
+  <data name="AlarmOff" xml:space="preserve">
+    <value>Ausschalten</value>
+  </data>
+  <data name="AlarmOn" xml:space="preserve">
+    <value>Einschalten</value>
+  </data>
+  <data name="AlarmLastFired" xml:space="preserve">
+    <value>Zuletzt ausgelöst</value>
+  </data>
+  <data name="AlarmTimesFired" xml:space="preserve">
+    <value>Ausgelöst, Anzahl</value>
+  </data>
+  <data name="WorkBuilding" xml:space="preserve">
+    <value>EVE Console stellt die Liste zusammen. Das kann eine halbe Minute dauern.</value>
+  </data>
+  <data name="WorkFailed" xml:space="preserve">
+    <value>EVE Console konnte die Liste nicht zusammenstellen. Den Grund nennt das Fehlerprotokoll.</value>
+  </data>
+  <data name="WorkNone" xml:space="preserve">
+    <value>Hier ist nichts.</value>
+  </data>
+  <data name="WorkSetAside" xml:space="preserve">
+    <value>Zurückgestellt</value>
+  </data>
+  <data name="WorkSetAsideFor" xml:space="preserve">
+    <value>Für {0} Stunden zurückstellen</value>
+  </data>
+  <data name="WorkBringBack" xml:space="preserve">
+    <value>Zurückholen</value>
+  </data>
+  <data name="WorkAskHauled" xml:space="preserve">
+    <value>Als geflogen abhaken? Die Fracht gilt dann als geliefert.</value>
+  </data>
+  <data name="WorkAskContracted" xml:space="preserve">
+    <value>Als Vertrag erstellt abhaken? Die gesamte aufgeführte Fracht gilt dann als beim Kurier.</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>Laufend</value>
+  </data>
+  <data name="JobsReadyCount" xml:space="preserve">
+    <value>Bereit zur Auslieferung: {0:N0}</value>
+  </data>
+  <data name="JobsNone" xml:space="preserve">
+    <value>Keine Aufträge.</value>
+  </data>
+  <data name="OrdersBestOther" xml:space="preserve">
+    <value>Bester anderer</value>
+  </data>
+  <data name="OrdersPriceToSet" xml:space="preserve">
+    <value>Zu setzender Preis</value>
+  </data>
+</root>

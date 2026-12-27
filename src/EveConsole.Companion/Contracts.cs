@@ -16,6 +16,8 @@ public static class CompanionApi
     public const string Device    = "/v1/device";
     public const string Overview  = "/v1/overview";
     public const string DismissAlert = "/v1/alerts/dismiss";
+    /// <summary>GET: which screens there are. With an id after it, GET: that screen; POST: something done on it.</summary>
+    public const string Screens   = "/v1/screens";
 
     public const int DefaultPort = 21568;
 
@@ -56,6 +58,8 @@ public static class CompanionErrors
     public const string NoSession = "no-session";
     public const string TooMany = "too-many";
     public const string BadRequest = "bad-request";
+    /// <summary>What was asked for, or was to be done something to, is not there any more.</summary>
+    public const string Gone = "gone";
     public const string Failed = "failed";
 }
 
@@ -68,7 +72,8 @@ public sealed record OverviewReply(DateTimeOffset At, int Hours, bool HasCharact
 /// <param name="Place">The tool it leads to, by name; "" for none. A phone that does not know one shows the alert all the same.</param>
 /// <param name="CharacterId">Whose it is, or 0.</param>
 /// <param name="DismissKey">Sent back to be rid of it, or null when only seeing to it is.</param>
-public sealed record AlertItem(string Message, string Place, long CharacterId, string CharacterName, string? DismissKey);
+/// <param name="Opens">The phone's own screen about it, or null when it has none.</param>
+public sealed record AlertItem(string Message, string Place, long CharacterId, string CharacterName, string? DismissKey, string? Opens = null);
 
 public sealed record ActivityFigures(
     decimal Sold, int Sales, decimal Bought, int Purchases, int SellOrders, decimal SellOrdersIsk, int BuyOrders, decimal BuyOrdersIsk,
@@ -77,7 +82,7 @@ public sealed record ActivityFigures(
 public sealed record DismissRequest(string Key);
 
 /// <summary>⚠️ Made at build time: a phone app is trimmed, and reflection would find its records gone.</summary>
-[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web, DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull)]
 [JsonSerializable(typeof(HelloReply))]
 [JsonSerializable(typeof(PairRequest))]
 [JsonSerializable(typeof(PairReply))]
@@ -90,4 +95,8 @@ public sealed record DismissRequest(string Key);
 [JsonSerializable(typeof(OverviewReply))]
 [JsonSerializable(typeof(DismissRequest))]
 [JsonSerializable(typeof(PairedServer))]
+[JsonSerializable(typeof(MenuReply))]
+[JsonSerializable(typeof(ScreenReply))]
+[JsonSerializable(typeof(ActRequest))]
+[JsonSerializable(typeof(ActReply))]
 public sealed partial class CompanionJson : JsonSerializerContext;

@@ -2,6 +2,7 @@ using System.Globalization;
 using EveConsole.Companion;
 using EveConsole.Data;
 using EveConsole.Services;
+using Microsoft.Extensions.DependencyInjection;
 using EveConsole.Tools.CompanionCheck;
 using Microsoft.Data.Sqlite;
 using Npgsql;
@@ -88,7 +89,7 @@ static async Task ServeAsync(string[] addresses)
     var settings = world.Get<CompanionSettings>();
     settings.SetPort(port);
     settings.SetEnabled(true);
-    using var server = new CompanionServer(settings, world.Get<CompanionIdentity>(), devices, world.Get<CompanionFeed>(), world.Get<AppErrorLogger>()) { OnlyThisPc = true };
+    using var server = new CompanionServer(settings, world.Get<CompanionIdentity>(), devices, world.Get<CompanionFeed>(), world.Services.GetServices<ICompanionScreen>(), world.Get<AppErrorLogger>()) { OnlyThisPc = true };
     server.Start();
     var key = CompanionClient.KeyOf(await world.Get<CompanionIdentity>().PublicKeyAsync());
     while (true)

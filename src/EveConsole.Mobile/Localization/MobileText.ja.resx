@@ -148,4 +148,31 @@
   <data name="Back" xml:space="preserve">
     <value>戻る</value>
   </data>
+  <data name="More" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>見つかりませんでした。</value>
+  </data>
+  <data name="NoMoreScreens" xml:space="preserve">
+    <value>ほかの画面を使うには、PC の EVE Console を新しいものにしてください。</value>
+  </data>
+  <data name="ProblemGone" xml:space="preserve">
+    <value>それはもうありません。</value>
+  </data>
+  <data name="SpanDays" xml:space="preserve">
+    <value>{0}日 {1}時間</value>
+  </data>
+  <data name="SpanHours" xml:space="preserve">
+    <value>{0}時間 {1}分</value>
+  </data>
+  <data name="SpanMinutes" xml:space="preserve">
+    <value>{0}分 {1}秒</value>
+  </data>
 </root>

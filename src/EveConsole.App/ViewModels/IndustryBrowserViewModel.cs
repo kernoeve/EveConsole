@@ -162,25 +162,6 @@ public class IndustryBrowserViewModel : ReactiveObject
         new("reverted",     IndustryText.StatusFilterReverted),
     ];
 
-    /// <summary>An activity as the grid shows it, from the name the query gives it. An activity
-    /// the query has no name for arrives as its number and is shown as that.</summary>
-    private static string ActivityLabel(string activity) =>
-        ActivityOptions.FirstOrDefault(o => o.Value == activity)?.Label ?? activity;
-
-    /// <summary>A job status as the grid shows it, from ESI's word. One this does not know is
-    /// shown as ESI's word, capitalised.</summary>
-    internal static string JobStatusLabel(string status) => status switch
-    {
-        "active"    => IndustryText.JobStatusActive,
-        "paused"    => IndustryText.JobStatusPaused,
-        "ready"     => IndustryText.JobStatusReady,
-        "delivered" => IndustryText.JobStatusDelivered,
-        "cancelled" => IndustryText.JobStatusCancelled,
-        "reverted"  => IndustryText.JobStatusReverted,
-        ""          => "",
-        _           => char.ToUpper(status[0]) + status[1..],
-    };
-
     /// <summary>Optional so the designer and any bare construction still work; the
     /// Note column simply stays empty without it.</summary>
     private readonly IndyFacilityCheckService? _facilityCheck;
@@ -402,8 +383,8 @@ public class IndustryBrowserViewModel : ReactiveObject
             // The words a person reads for two keyed columns. Activity is relabelled in place: the
             // filter compared the query's name for it in SQL, before this. The status label goes
             // beside "Status", which keeps ESI's word for everything that compares it.
-            dict["Activity"]     = ActivityLabel(dict.GetValueOrDefault("Activity", ""));
-            dict[ColStatusLabel] = JobStatusLabel(jobStatus.ToLowerInvariant());
+            dict["Activity"]     = IndustryJobWords.Activity(dict.GetValueOrDefault("Activity", ""));
+            dict[ColStatusLabel] = IndustryJobWords.Status(jobStatus.ToLowerInvariant());
 
             // Collect IDs that SdeTypes/Characters couldn't resolve — feed ESI /universe/names/
             var installerVal = dict.GetValueOrDefault("Installer", "");

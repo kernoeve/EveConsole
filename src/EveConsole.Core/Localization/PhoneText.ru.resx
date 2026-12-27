@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="OnlyFirst" xml:space="preserve">
+    <value>Первые {0:N0} из {1:N0}</value>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>За последние {0} дн.</value>
+  </data>
+  <data name="Isk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Цена</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>Персонажей пока нет. Добавьте их в EVE Console.</value>
+  </data>
+  <data name="AlarmsAlerts" xml:space="preserve">
+    <value>Оповещения</value>
+  </data>
+  <data name="AlarmsHistory" xml:space="preserve">
+    <value>История</value>
+  </data>
+  <data name="AlarmsNoAlerts" xml:space="preserve">
+    <value>Открытых оповещений нет.</value>
+  </data>
+  <data name="AlarmsNone" xml:space="preserve">
+    <value>Будильников пока нет. Они создаются в EVE Console.</value>
+  </data>
+  <data name="AlarmsNoHistory" xml:space="preserve">
+    <value>Ни один будильник ещё не срабатывал.</value>
+  </data>
+  <data name="AlarmOff" xml:space="preserve">
+    <value>Выключить</value>
+  </data>
+  <data name="AlarmOn" xml:space="preserve">
+    <value>Включить</value>
+  </data>
+  <data name="AlarmLastFired" xml:space="preserve">
+    <value>Последнее срабатывание</value>
+  </data>
+  <data name="AlarmTimesFired" xml:space="preserve">
+    <value>Срабатываний</value>
+  </data>
+  <data name="WorkBuilding" xml:space="preserve">
+    <value>EVE Console составляет список. Это может занять полминуты.</value>
+  </data>
+  <data name="WorkFailed" xml:space="preserve">
+    <value>EVE Console не удалось составить список. Причина указана в журнале ошибок.</value>
+  </data>
+  <data name="WorkNone" xml:space="preserve">
+    <value>Здесь пусто.</value>
+  </data>
+  <data name="WorkSetAside" xml:space="preserve">
+    <value>Отложенные</value>
+  </data>
+  <data name="WorkSetAsideFor" xml:space="preserve">
+    <value>Отложить на {0} ч.</value>
+  </data>
+  <data name="WorkBringBack" xml:space="preserve">
+    <value>Вернуть</value>
+  </data>
+  <data name="WorkAskHauled" xml:space="preserve">
+    <value>Отметить как выполненное? Груз будет считаться доставленным.</value>
+  </data>
+  <data name="WorkAskContracted" xml:space="preserve">
+    <value>Отметить как переданное по контракту? Весь перечисленный груз будет считаться у курьера.</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>Выполняются</value>
+  </data>
+  <data name="JobsReadyCount" xml:space="preserve">
+    <value>Готовы к выдаче: {0:N0}</value>
+  </data>
+  <data name="JobsNone" xml:space="preserve">
+    <value>Работ нет.</value>
+  </data>
+  <data name="OrdersBestOther" xml:space="preserve">
+    <value>Лучшая из чужих</value>
+  </data>
+  <data name="OrdersPriceToSet" xml:space="preserve">
+    <value>Какую цену поставить</value>
+  </data>
+</root>

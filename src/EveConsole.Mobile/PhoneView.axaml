@@ -58,12 +58,91 @@
       <Setter Property="BorderThickness" Value="1" />
       <Setter Property="CornerRadius" Value="8" />
     </Style>
+    <!-- A row to tap: the card is the button. -->
+    <Style Selector="Button.row">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="0" />
+      <Setter Property="CornerRadius" Value="8" />
+      <Setter Property="MinHeight" Value="56" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="VerticalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="Button.row:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="{DynamicResource SurfaceSelectedBrush}" /></Style>
+    <Style Selector="Button.row:pointerover /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="Button.row:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource TextPrimaryBrush}" />
+    </Style>
+    <Style Selector="Button.choice">
+      <Setter Property="Padding" Value="14 0" />
+      <Setter Property="FontSize" Value="14" />
+      <Setter Property="CornerRadius" Value="24" />
+      <Setter Property="Background" Value="{DynamicResource SurfacePanelBrush}" />
+    </Style>
+    <Style Selector="Button.choice.main"><Setter Property="Background" Value="{DynamicResource AccentBrush}" /></Style>
+    <!-- How it stands, beside the row and in its figure. -->
+    <Style Selector="Border.edge"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="Border.edge.good"><Setter Property="Background" Value="{DynamicResource GoodBrush}" /></Style>
+    <Style Selector="Border.edge.warn"><Setter Property="Background" Value="{DynamicResource WarnBrush}" /></Style>
+    <Style Selector="Border.edge.bad"><Setter Property="Background" Value="{DynamicResource BadBrush}" /></Style>
+    <Style Selector="TextBlock.value"><Setter Property="Foreground" Value="{DynamicResource TextBrightBrush}" /></Style>
+    <Style Selector="TextBlock.value.good"><Setter Property="Foreground" Value="{DynamicResource GoodBrush}" /></Style>
+    <Style Selector="TextBlock.value.warn"><Setter Property="Foreground" Value="{DynamicResource WarnBrush}" /></Style>
+    <Style Selector="TextBlock.value.bad"><Setter Property="Foreground" Value="{DynamicResource BadBrush}" /></Style>
+    <!-- At the bottom. -->
+    <Style Selector="Button.tab">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Padding" Value="2 6" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="MinHeight" Value="56" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" />
+    </Style>
+    <Style Selector="Button.tab:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.tab:pressed /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="Background" Value="Transparent" /></Style>
+    <Style Selector="Path.drawn">
+      <Setter Property="Stroke" Value="{DynamicResource TextMutedBrush}" />
+      <Setter Property="StrokeThickness" Value="1.8" />
+      <Setter Property="StrokeLineCap" Value="Round" />
+      <Setter Property="StrokeJoin" Value="Round" />
+      <Setter Property="Width" Value="24" />
+      <Setter Property="Height" Value="24" />
+    </Style>
+    <Style Selector="Button.tab TextBlock"><Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}" /></Style>
+    <Style Selector="Button.tab.chosen TextBlock"><Setter Property="Foreground" Value="{DynamicResource AccentBrush}" /></Style>
+    <Style Selector="Button.tab.chosen Path.drawn"><Setter Property="Stroke" Value="{DynamicResource AccentBrush}" /></Style>
     <Style Selector="Border.warning">
       <Setter Property="Background" Value="{DynamicResource WarnSurfaceBrush}" />
       <Setter Property="CornerRadius" Value="8" />
       <Setter Property="Padding" Value="14 10" />
     </Style>
   </UserControl.Styles>
+
+  <UserControl.Resources>
+    <DataTemplate x:Key="MenuLine" x:DataType="m:TabVm">
+      <Border Classes="card" Margin="0 0 0 8">
+        <Button Classes="row" Command="{Binding Choose}">
+          <Grid ColumnDefinitions="Auto,*" Margin="14 0">
+            <Path Classes="drawn" Data="{Binding Icon}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{Binding Name}" VerticalAlignment="Center" Margin="14 0 0 0" />
+          </Grid>
+        </Button>
+      </Border>
+    </DataTemplate>
+    <ItemsPanelTemplate x:Key="Figures"><UniformGrid Columns="2" RowSpacing="8" ColumnSpacing="8" /></ItemsPanelTemplate>
+    <DataTemplate x:Key="Figure" x:DataType="m:FigureVm">
+      <Border Classes="card" Padding="12 10">
+        <StackPanel Spacing="2">
+          <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="{Binding Value}" FontSize="20" Foreground="{DynamicResource TextBrightBrush}" />
+            <TextBlock Grid.Column="1" Text="{Binding Count}" FontSize="14" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Bottom" Margin="0 0 0 2" IsVisible="{Binding HasCount}" />
+          </Grid>
+        </StackPanel>
+      </Border>
+    </DataTemplate>
+  </UserControl.Resources>
 
   <UserControl.DataTemplates>
 
@@ -144,10 +223,11 @@
                   <DataTemplate x:DataType="m:AlertVm">
                     <Border Classes="card">
                       <Grid ColumnDefinitions="Auto,*,Auto" MinHeight="56">
-                        <Border Width="36" Height="36" CornerRadius="18" ClipToBounds="True" Margin="12 0 0 0" VerticalAlignment="Center" IsVisible="{Binding HasPortrait}">
+                        <Button Grid.ColumnSpan="2" Classes="row" Command="{Binding Open}" IsVisible="{Binding CanOpen}" AutomationProperties.Name="{Binding Message}" />
+                        <Border Width="36" Height="36" CornerRadius="18" ClipToBounds="True" Margin="12 0 0 0" VerticalAlignment="Center" IsVisible="{Binding HasPortrait}" IsHitTestVisible="False">
                           <Image Source="{Binding Portrait}" />
                         </Border>
-                        <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" FontSize="15" VerticalAlignment="Center" Margin="12 10" />
+                        <TextBlock Grid.Column="1" Text="{Binding Message}" TextWrapping="Wrap" FontSize="15" VerticalAlignment="Center" Margin="12 10" IsHitTestVisible="False" />
                         <Button Grid.Column="2" Classes="icon" Command="{Binding Dismiss}" IsVisible="{Binding CanDismiss}" AutomationProperties.Name="{x:Static loc:MobileText.Dismiss}">
                           <Path Data="M6,6 L18,18 M18,6 L6,18" />
                         </Button>
@@ -173,6 +253,150 @@
             </StackPanel>
           </ScrollViewer>
         </RefreshContainer>
+      </Grid>
+    </DataTemplate>
+
+    <!-- ── A screen as the PC describes it, or a page of one ─────────────── -->
+    <DataTemplate x:DataType="m:HeadingVm"><TextBlock Classes="heading" Text="{Binding Text}" TextWrapping="Wrap" Margin="0 12 0 8" /></DataTemplate>
+    <DataTemplate x:DataType="m:TextVm"><SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="15" Foreground="{DynamicResource TextSecondaryBrush}" Margin="0 0 0 8" /></DataTemplate>
+    <DataTemplate x:DataType="m:FiguresVm">
+      <ItemsControl ItemsSource="{Binding All}" ItemTemplate="{StaticResource Figure}" ItemsPanel="{StaticResource Figures}" Margin="0 0 0 8" />
+    </DataTemplate>
+    <DataTemplate x:DataType="m:FactsVm">
+      <Border Classes="card" Padding="14 6" Margin="0 0 0 8">
+        <ItemsControl ItemsSource="{Binding All}">
+          <ItemsControl.ItemTemplate>
+            <DataTemplate x:DataType="m:FactVm">
+              <Grid ColumnDefinitions="2*,3*" ColumnSpacing="12" Margin="0 6">
+                <TextBlock Text="{Binding Name}" FontSize="14" Foreground="{DynamicResource TextMutedBrush}" TextWrapping="Wrap" />
+                <SelectableTextBlock Grid.Column="1" Text="{Binding Value}" FontSize="15" TextWrapping="Wrap" TextAlignment="Right" />
+              </Grid>
+            </DataTemplate>
+          </ItemsControl.ItemTemplate>
+        </ItemsControl>
+      </Border>
+    </DataTemplate>
+    <DataTemplate x:DataType="m:ButtonsVm">
+      <ItemsControl ItemsSource="{Binding All}" Margin="0 0 0 8">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="m:ButtonVm">
+            <Button Name="Act" Content="{Binding Name}" Command="{Binding Do}" HorizontalAlignment="Stretch" Background="{DynamicResource AccentSurfaceBrush}" Foreground="{DynamicResource AccentBrush}" />
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </DataTemplate>
+    <DataTemplate x:DataType="m:TalkVm">
+      <Grid ColumnDefinitions="Auto,*" Margin="0 0 0 10">
+        <Border Width="36" Height="36" CornerRadius="18" ClipToBounds="True" VerticalAlignment="Top" Margin="0 0 10 0" IsVisible="{Binding HasPicture}"><Image Source="{Binding Picture}" /></Border>
+        <Border Grid.Column="1" Classes="card" Padding="12 8" Classes.mine="{Binding IsMine}">
+          <StackPanel Spacing="4">
+            <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding HasWho}">
+              <TextBlock Text="{Binding Who}" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentBrush}" TextTrimming="CharacterEllipsis" />
+              <TextBlock Grid.Column="1" Text="{Binding When}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" />
+            </Grid>
+            <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="15" />
+          </StackPanel>
+        </Border>
+      </Grid>
+    </DataTemplate>
+    <DataTemplate x:DataType="m:RowVm">
+      <Border Classes="card" Margin="0 0 0 8" ClipToBounds="True" Opacity="{Binding Strength}">
+        <Grid ColumnDefinitions="4,*,Auto">
+          <Border Classes="edge" Classes.good="{Binding IsGood}" Classes.warn="{Binding IsWarn}" Classes.bad="{Binding IsBad}" />
+          <Button Name="Row" Grid.Column="1" Classes="row" Command="{Binding Open}" IsEnabled="{Binding CanOpen}">
+            <Grid ColumnDefinitions="Auto,*,Auto" RowDefinitions="*,Auto" Margin="10 10 12 10">
+              <Border Width="40" Height="40" CornerRadius="6" ClipToBounds="True" Margin="0 0 12 0" VerticalAlignment="Top" IsVisible="{Binding HasPicture}" Background="{DynamicResource SurfaceRaisedBrush}">
+                <Image Source="{Binding Picture}" />
+              </Border>
+              <StackPanel Grid.Column="1" Spacing="3" VerticalAlignment="Center">
+                <TextBlock Text="{Binding Title}" TextWrapping="Wrap" FontSize="15" Foreground="{DynamicResource TextBrightBrush}" />
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" IsVisible="{Binding HasText}" />
+              </StackPanel>
+              <StackPanel Grid.Column="2" Spacing="3" Margin="12 0 0 0" MaxWidth="140" VerticalAlignment="Center" IsVisible="{Binding HasSide}">
+                <TextBlock Classes="value" Classes.good="{Binding IsGood}" Classes.warn="{Binding IsWarn}" Classes.bad="{Binding IsBad}" Text="{Binding Value}" FontSize="15"
+                           TextAlignment="Right" TextWrapping="Wrap" IsVisible="{Binding HasValue}" FontFeatures="tnum" />
+                <TextBlock Text="{Binding Under}" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" TextAlignment="Right" TextWrapping="Wrap" IsVisible="{Binding HasUnder}" />
+              </StackPanel>
+              <ProgressBar Grid.Row="1" Grid.ColumnSpan="3" Margin="0 8 0 0" Height="3" MinHeight="3" MinWidth="0" Maximum="1" Value="{Binding Done}" IsVisible="{Binding HasDone}" />
+            </Grid>
+          </Button>
+          <Button Name="Quick" Grid.Column="2" Classes="icon" Command="{Binding Quick}" IsVisible="{Binding HasQuick}" VerticalAlignment="Center" AutomationProperties.Name="{Binding QuickName}">
+            <Path Data="M6,6 L18,18 M18,6 L6,18" />
+          </Button>
+        </Grid>
+      </Border>
+    </DataTemplate>
+
+    <DataTemplate x:DataType="m:PageViewModel">
+      <Grid RowDefinitions="Auto,Auto,Auto,Auto,*,Auto">
+        <Grid ColumnDefinitions="Auto,*,Auto,Auto" Margin="4 6">
+          <Button Name="Back" Classes="icon" Command="{Binding Back}" IsVisible="{Binding HasBack}" AutomationProperties.Name="{x:Static loc:MobileText.Back}">
+            <Path Data="M20,12 L4,12 M11,5 L4,12 L11,19" />
+          </Button>
+          <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="12 0 0 0" MinHeight="48">
+            <TextBlock Name="Title" Text="{Binding Title}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" TextTrimming="CharacterEllipsis" />
+            <TextBlock Text="{Binding Status}" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" IsVisible="{Binding HasStatus}" />
+          </StackPanel>
+          <Button Name="Find" Grid.Column="2" Classes="icon" Command="{Binding Finding}" IsVisible="{Binding CanFind}" AutomationProperties.Name="{x:Static loc:MobileText.Search}">
+            <Path Data="M10.5,4 A6.5,6.5 0 1 1 10.49,4 M15.5,15.5 L20,20" />
+          </Button>
+          <Button Name="Refresh" Grid.Column="3" Classes="icon" Command="{Binding Refresh}" IsVisible="{Binding CanRefresh}" AutomationProperties.Name="{x:Static loc:MobileText.Refresh}">
+            <Path Data="M20,12 A8,8 0 1 1 17.6,6.3 M20,3.5 L20,8 L15.5,8" />
+          </Button>
+        </Grid>
+        <ProgressBar Grid.Row="1" Height="2" MinHeight="2" IsIndeterminate="{Binding IsLoading}" Opacity="{Binding IsLoading, Converter={x:Static m:PhoneView.Shown}}" />
+        <TextBox Name="FindText" Grid.Row="2" Text="{Binding FindText}" PlaceholderText="{x:Static loc:MobileText.Search}" MinHeight="48" VerticalContentAlignment="Center" Margin="16 6 16 0"
+                 IsVisible="{Binding IsFinding}" />
+        <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" IsVisible="{Binding HasChoices}">
+          <ItemsControl Name="Choices" ItemsSource="{Binding Choices}" Margin="16 6">
+            <ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="m:ChoiceVm"><Button Classes="choice" Classes.main="{Binding IsChosen}" Content="{Binding Name}" Command="{Binding Choose}" /></DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+
+        <RefreshContainer Grid.Row="4" RefreshRequested="PulledDown">
+          <ScrollViewer Name="Scroll">
+            <StackPanel Margin="16 8 16 24">
+              <Border Classes="warning" Margin="0 0 0 8" IsVisible="{Binding Warning, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <StackPanel Spacing="8">
+                  <TextBlock Name="Warning" Text="{Binding Warning}" TextWrapping="Wrap" />
+                  <Button Name="StartOver" Classes="main" Content="{x:Static loc:MobileText.WelcomeTitle}" Command="{Binding StartOver}" IsVisible="{Binding IsRemoved}" HorizontalAlignment="Stretch" />
+                </StackPanel>
+              </Border>
+              <TextBlock Classes="note" Text="{Binding Note}" Margin="0 0 0 8" IsVisible="{Binding Note, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+              <ItemsControl Name="Items" ItemsSource="{Binding Items}">
+                <ItemsControl.ItemsPanel><ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+              </ItemsControl>
+              <TextBlock Classes="note" Text="{Binding Empty}" IsVisible="{Binding Empty, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            </StackPanel>
+          </ScrollViewer>
+        </RefreshContainer>
+
+        <Border Grid.Row="5" IsVisible="{Binding CanWrite}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0" Background="{DynamicResource SurfacePanelBrush}">
+          <Grid ColumnDefinitions="*,Auto" Margin="12 6 4 6">
+            <TextBox Name="Written" Text="{Binding Written}" PlaceholderText="{Binding Write.Hint}" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="48" MaxHeight="140" VerticalContentAlignment="Center" />
+            <Button Name="Send" Grid.Column="1" Classes="icon" Command="{Binding Send}" AutomationProperties.Name="{Binding Write.Button}">
+              <Path Data="M4,12 L20,4 L14,20 L11,13 Z M11,13 L20,4" />
+            </Button>
+          </Grid>
+        </Border>
+      </Grid>
+    </DataTemplate>
+
+    <!-- ── The menu ──────────────────────────────────────────────────────── -->
+    <DataTemplate x:DataType="m:MoreViewModel">
+      <Grid RowDefinitions="Auto,*">
+        <TextBlock Text="{x:Static loc:MobileText.More}" FontSize="22" FontWeight="SemiBold" Foreground="{DynamicResource TextBrightBrush}" Margin="16 16 16 10" />
+        <ScrollViewer Grid.Row="1">
+          <StackPanel Margin="16 4 16 24" Spacing="16">
+            <ItemsControl Name="Menu" ItemsSource="{Binding Screens}" ItemTemplate="{StaticResource MenuLine}" />
+            <TextBlock Classes="note" Text="{x:Static loc:MobileText.NoMoreScreens}" IsVisible="{Binding NoScreens}" />
+            <ContentControl Content="{Binding Connection}" ContentTemplate="{StaticResource MenuLine}" HorizontalContentAlignment="Stretch" />
+          </StackPanel>
+        </ScrollViewer>
       </Grid>
     </DataTemplate>
 
@@ -208,20 +432,34 @@
     </DataTemplate>
   </UserControl.DataTemplates>
 
-  <UserControl.Resources>
-    <ItemsPanelTemplate x:Key="Figures"><UniformGrid Columns="2" RowSpacing="8" ColumnSpacing="8" /></ItemsPanelTemplate>
-    <DataTemplate x:Key="Figure" x:DataType="m:FigureVm">
-      <Border Classes="card" Padding="12 10">
-        <StackPanel Spacing="2">
-          <TextBlock Text="{Binding Name}" FontSize="13" Foreground="{DynamicResource TextMutedBrush}" TextTrimming="CharacterEllipsis" />
-          <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="{Binding Value}" FontSize="20" Foreground="{DynamicResource TextBrightBrush}" />
-            <TextBlock Grid.Column="1" Text="{Binding Count}" FontSize="14" Foreground="{DynamicResource TextMutedBrush}" VerticalAlignment="Bottom" Margin="0 0 0 2" IsVisible="{Binding HasCount}" />
-          </Grid>
+  <Grid RowDefinitions="*,Auto">
+    <ContentControl Name="Page" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+
+    <Border Grid.Row="1" IsVisible="{Binding HasTabs}" Background="{DynamicResource SurfacePanelBrush}" BorderBrush="{DynamicResource BorderSubtleBrush}" BorderThickness="0 1 0 0">
+      <ItemsControl Name="Tabs" ItemsSource="{Binding Tabs}">
+        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+        <ItemsControl.ItemTemplate>
+          <DataTemplate x:DataType="m:TabVm">
+            <Button Classes="tab" Classes.chosen="{Binding IsChosen}" Command="{Binding Choose}">
+              <StackPanel Spacing="3">
+                <Path Classes="drawn" Data="{Binding Icon}" HorizontalAlignment="Center" />
+                <TextBlock Text="{Binding Name}" FontSize="12" TextAlignment="Center" TextTrimming="CharacterEllipsis" />
+              </StackPanel>
+            </Button>
+          </DataTemplate>
+        </ItemsControl.ItemTemplate>
+      </ItemsControl>
+    </Border>
+
+    <!-- ── A question, over all of it ──────────────────────────────────── -->
+    <Border Name="Asked" Grid.RowSpan="2" Background="{DynamicResource SurfaceOverlayStrongBrush}" IsVisible="{Binding Question, Converter={x:Static ObjectConverters.IsNotNull}}">
+      <Border Classes="card" VerticalAlignment="Center" Margin="24" Padding="20" MaxWidth="420">
+        <StackPanel Spacing="16">
+          <TextBlock Text="{Binding Question}" TextWrapping="Wrap" />
+          <Button Name="Yes" Classes="main" Content="{Binding QuestionYes}" Command="{Binding Yes}" HorizontalAlignment="Stretch" />
+          <Button Name="No" Classes="quiet" Content="{x:Static loc:MobileText.Cancel}" Command="{Binding No}" HorizontalAlignment="Stretch" IsVisible="{Binding HasNo}" />
         </StackPanel>
       </Border>
-    </DataTemplate>
-  </UserControl.Resources>
-
-  <ContentControl Name="Page" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+    </Border>
+  </Grid>
 </UserControl>

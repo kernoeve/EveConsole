@@ -10,6 +10,7 @@ using Avalonia.VisualTree;
 using EveConsole.Companion;
 using EveConsole.Models;
 using EveConsole.Services;
+using Microsoft.Extensions.DependencyInjection;
 using phone::EveConsole.Mobile;
 using static EveConsole.Tools.CompanionCheck.Checks;
 using MobileText = phone::EveConsole.Localization.MobileText;
@@ -17,7 +18,7 @@ using MobileText = phone::EveConsole.Localization.MobileText;
 namespace EveConsole.Tools.CompanionCheck;
 
 /// <summary>The phone app as its user meets it: the code read, the Overview, a day out of reach, taken off the list.</summary>
-internal static class ScreenChecks
+internal static partial class ScreenChecks
 {
     /// <summary>A phone with no camera: it "reads" what it is told to.</summary>
     private sealed class FakePhone(string folder, IDeviceKey key) : IPhone
@@ -47,7 +48,7 @@ internal static class ScreenChecks
         var settings = new CompanionSettings(errors);
         settings.SetPort(PhoneChecks.FreePort());
         settings.SetEnabled(true);
-        using var server = new CompanionServer(settings, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<CompanionFeed>(), errors)
+        using var server = new CompanionServer(settings, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<CompanionFeed>(), w.Services.GetServices<ICompanionScreen>(), errors)
         {
             Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, OnlyThisPc = true,
         };
@@ -66,7 +67,7 @@ internal static class ScreenChecks
     private static async Task ScreensAsync(World w, CompanionServer server, CompanionSettings settings)
     {
         Directory.CreateDirectory(Shots);
-        Portraits.Off = true;
+        Pictures.Off = true;
         // ⚠️ The app's, not the window's: the palette's brushes ask the app which theme it is in.
         var look = Application.Current!;
         look.RequestedThemeVariant = ThemeVariant.Dark;
@@ -115,6 +116,8 @@ internal static class ScreenChecks
         await SettleAsync();
         Check("an alert put away", overview.Alerts.Count == alerts - 1 && (await w.Get<OverviewData>().AlarmAlertsAsync()).Count == 0, $"{overview.Alerts.Count}");
 
+        await TourAsync(w, app);
+
         // ── Light, and another language ──
         look.RequestedThemeVariant = ThemeVariant.Light;
         await SettleAsync();
@@ -129,7 +132,7 @@ internal static class ScreenChecks
         Check("out of reach, it says so and keeps what it had", overview.Warning.StartsWith("Cannot reach", StringComparison.Ordinal) && overview.HasFigures && overview.InPeriod[0].Value == "20.0K", overview.Warning);
         Shot("5-out-of-reach");
         using (var again = new PhoneViewModel(phone))
-            Check("started again out of reach, it shows the last it had", again.Screen is OverviewViewModel { HasFigures: true } home && home.InPeriod[0].Value == "10.0K");
+            Check("started again out of reach, it shows the last it had", again.Screen is OverviewViewModel { HasFigures: true } home && home.InPeriod[0].Value == "10.0K" && again.Tabs.Count == 5);
 
         settings.SetEnabled(true);
         await UntilAsync(() => server.State == LocalServerState.Running);
@@ -193,7 +196,7 @@ internal static class ScreenChecks
         if (Named<Button>(name) is not { } button || button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), _window) is not { } at)
         {
             Check($"{name} is on screen", false);
-            return;
+            throw new InvalidOperationException($"{name} is not on screen, and the rest leads on from it.");
         }
         Check($"{name} is big enough for a finger", button.Bounds is { Width: >= 48, Height: >= 48 }, button.Bounds.ToString());
         _window.MouseDown(at, MouseButton.Left);
