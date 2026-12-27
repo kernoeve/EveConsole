@@ -789,4 +789,8 @@
     <value>The saved key that phones know this EVE Console by cannot be opened. If the database password was changed, make a new key below and pair the phones again.</value>
     <comment>Why the phone app's connection cannot start: the saved key that phones know this EVE Console by is there but cannot be opened (keyring locked, or the database password was changed).</comment>
   </data>
+  <data name="AlarmActionPhone" xml:space="preserve">
+    <value>Notify my phone</value>
+    <comment>A kind of alarm action: a notification on the phones linked under Settings.</comment>
+  </data>
 </root>

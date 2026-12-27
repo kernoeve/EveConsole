@@ -38,12 +38,46 @@ public sealed class MainActivity : AvaloniaMainActivity
     {
         Current = this;
         base.OnCreate(savedInstanceState);
+        // ⚠️ Not when it is only made anew, turned on its side say: it would go back to where the notification led.
+        if (savedInstanceState is null) GoTo(Intent);
+    }
+
+    protected override void OnNewIntent(Intent? intent)
+    {
+        base.OnNewIntent(intent!);
+        GoTo(intent);
+    }
+
+    /// <summary>To what a notification that was tapped is about.</summary>
+    private static void GoTo(Intent? intent)
+    {
+        if (intent?.GetStringExtra(Notifications.Opens) is { Length: > 0 } opens) (Avalonia.Application.Current as PhoneApp)?.Model?.GoFromOutside(opens);
+    }
+
+    private const int NotifyRequest = 0x5CB;
+    private TaskCompletionSource<bool>? _allow;
+
+    public Task<bool> AllowNotifyAsync()
+    {
+        // Before Android 13 an app may, unless its owner turned that off in the settings, where only they turn it on again.
+        if (!OperatingSystem.IsAndroidVersionAtLeast(33)) return Task.FromResult(Notifications.Allowed(this));
+        _allow?.TrySetResult(false);
+        _allow = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        RequestPermissions([global::Android.Manifest.Permission.PostNotifications], NotifyRequest);
+        return _allow.Task;
+    }
+
+    public override void OnRequestPermissionsResult(int requestCode, string[] permissions, [GeneratedEnum] Permission[] grantResults)
+    {
+        base.OnRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == NotifyRequest) _allow?.TrySetResult(Notifications.Allowed(this));
     }
 
     protected override void OnDestroy()
     {
         if (Current == this) Current = null;
         _scan?.TrySetResult(null);
+        _allow?.TrySetResult(false);
         base.OnDestroy();
     }
 

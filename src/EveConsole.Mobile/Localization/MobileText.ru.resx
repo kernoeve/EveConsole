@@ -175,4 +175,31 @@
   <data name="SpanMinutes" xml:space="preserve">
     <value>{0} мин {1} с</value>
   </data>
+  <data name="PhoneSettings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Уведомления</value>
+  </data>
+  <data name="NotifyAlarms" xml:space="preserve">
+    <value>Тревоги</value>
+  </data>
+  <data name="NotifyAlarmsNote" xml:space="preserve">
+    <value>Те, у которых есть действие «Уведомить мой телефон». Добавьте его к тревоге в EVE Console на ПК.</value>
+  </data>
+  <data name="NotifyMessages" xml:space="preserve">
+    <value>Сообщения мне</value>
+  </data>
+  <data name="NotifyMessagesNote" xml:space="preserve">
+    <value>Личные сообщения и упоминания в чате.</value>
+  </data>
+  <data name="NotifyNote" xml:space="preserve">
+    <value>Для этого телефон остаётся подключённым к ПК и показывает небольшое беззвучное уведомление. Они приходят прямо с ПК, без посредников.</value>
+  </data>
+  <data name="NotifyRefused" xml:space="preserve">
+    <value>Этот телефон не разрешает уведомления от EVE Console. Разрешите их в настройках телефона и попробуйте снова.</value>
+  </data>
+  <data name="NotifyWatching" xml:space="preserve">
+    <value>Подключено к {0} для уведомлений</value>
+  </data>
 </root>

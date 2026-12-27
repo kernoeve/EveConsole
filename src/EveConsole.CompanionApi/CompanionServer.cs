@@ -25,7 +25,7 @@ namespace EveConsole.Companion;
 /// on that screen, once and for minutes; and after that it signs with a key that never leaves it. Nothing but being an EVE Console
 /// is told to anybody else.</para>
 /// </summary>
-public sealed class CompanionServer(CompanionSettings settings, CompanionIdentity identity, CompanionDevices devices, CompanionFeed feed, IEnumerable<ICompanionScreen> screens, AppErrorLogger errors)
+public sealed class CompanionServer(CompanionSettings settings, CompanionIdentity identity, CompanionDevices devices, CompanionFeed feed, CompanionNews news, IEnumerable<ICompanionScreen> screens, AppErrorLogger errors)
     : LocalServer(errors)
 {
     private const int MaxBody = 64 * 1024;
@@ -37,6 +37,7 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
     internal bool OnlyThisPc { get; set; }
     /// <summary>Questions of one phone in a minute.</summary>
     internal int QuestionsAMinute { get; init; } = 120;
+    internal TimeSpan NewsWait { get; init; } = CompanionApi.LongestWait;
 
     private readonly CompanionSessions _sessions = new();
     private readonly ConcurrentDictionary<string, SemaphoreSlim> _turns = new(StringComparer.Ordinal);
@@ -125,6 +126,21 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
             var act = await ReadAsync(http, CompanionJson.Default.ActRequest).ConfigureAwait(false);
             await SayAsync(http, await Screen(http).ActAsync(act, http.RequestAborted).ConfigureAwait(false), CompanionJson.Default.ActReply).ConfigureAwait(false);
         });
+        Known(app, HttpMethods.Get, CompanionApi.News, async (http, device) =>
+        {
+            var q = http.Request.Query;
+            // ⚠️ Until the server stops as well: turned off in Settings, it would otherwise wait for every phone's question to end.
+            using var stop = CancellationTokenSource.CreateLinkedTokenSource(http.RequestAborted, app.Lifetime.ApplicationStopping);
+            var reply = await news.SinceAsync(Asked(q["since"]), new(q["alarms"] == "1", q["messages"] == "1"), NewsWait, stop.Token).ConfigureAwait(false);
+            // Minutes have passed: a phone taken off the list meanwhile is told nothing more.
+            if (await devices.FindAsync(device.Id, http.RequestAborted).ConfigureAwait(false) is null) throw new RefusedException(CompanionErrors.UnknownDevice);
+            await SayAsync(http, reply, CompanionJson.Default.NewsReply).ConfigureAwait(false);
+        }, waits: true);
+        Known(app, HttpMethods.Post, CompanionApi.News, async (http, _) =>
+        {
+            var asked = await ReadAsync(http, CompanionJson.Default.NewsAnswer).ConfigureAwait(false);
+            if (!await news.AnswerAsync(asked.Id, http.RequestAborted).ConfigureAwait(false)) throw new GoneException();
+        });
         return app;
     }
 
@@ -140,7 +156,8 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
     // ── Who is asking ────────────────────────────────────────────────────────
 
     /// <summary>What only a phone on the list is answered.</summary>
-    private void Known(WebApplication app, string method, string path, Func<HttpContext, CompanionDevice, Task> answer) =>
+    /// <param name="waits">Left open until there is something to say, beside whatever else the phone asks.</param>
+    private void Known(WebApplication app, string method, string path, Func<HttpContext, CompanionDevice, Task> answer, bool waits = false) =>
         app.MapMethods(path, [method], async http =>
         {
             const string scheme = "Bearer ";
@@ -155,6 +172,8 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
             }
             if (!_questions.Take(id)) throw new RefusedException(CompanionErrors.TooMany);
             await devices.SeenAsync(device, http.RequestAborted).ConfigureAwait(false);
+
+            if (waits) { await answer(http, device).ConfigureAwait(false); return; }
 
             // One at a time for each phone: a dozen heavy screens asked for at once is the PC's own screens waiting.
             var turn = _turns.GetOrAdd(id, _ => new SemaphoreSlim(1, 1));
@@ -245,7 +264,7 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
             }, ex.Message).ConfigureAwait(false);
         }
         catch (GoneException) { await RefuseAsync(http, StatusCodes.Status404NotFound, CompanionErrors.Gone).ConfigureAwait(false); }
-        catch (OperationCanceledException) when (http.RequestAborted.IsCancellationRequested) { /* NOSONAR - the phone went away */ }
+        catch (OperationCanceledException) { http.Abort(); /* NOSONAR - the phone went away, or the server is being turned off */ }
         catch (Exception ex)
         {
             Errors.Log(nameof(CompanionServer), http.Request.Path, ex);

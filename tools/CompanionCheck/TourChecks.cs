@@ -175,7 +175,7 @@ internal static partial class ScreenChecks
 
     private static List<RowVm> Rows(this PageViewModel page) => [.. page.Items.OfType<RowVm>()];
 
-    private static async Task LoadedAsync(ScreenViewModel screen)
+    internal static async Task LoadedAsync(ScreenViewModel screen)
     {
         for (var i = 0; i < 300 && (screen.IsLoading || screen.Shown is null) && screen.Warning.Length == 0; i++) await SettleAsync();
         await SettleAsync();

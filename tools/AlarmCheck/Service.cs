@@ -276,7 +276,7 @@ internal static class ServiceChecks
 
         var made = await Do("""
             {"action":"create","name":"  Agent timer ","condition_type":"TIMER","condition":{"at":"2030-01-01T00:00:00Z"},
-             "actions":[{"kind":"tts"},{"kind":"agent","instruction":"Keep it short"},{"kind":"sound","sound":"bell-deep","volume":60},{"kind":"alert"},{"kind":"dialog","title":"Hi"}],
+             "actions":[{"kind":"tts"},{"kind":"agent","instruction":"Keep it short"},{"kind":"sound","sound":"bell-deep","volume":60},{"kind":"alert"},{"kind":"dialog","title":"Hi"},{"kind":"phone","title":"Look"}],
              "repeat":"one_shot","poll_seconds":3,"cooldown_seconds":-5,"active_from":"9:5","active_thru":"bad"}
             """);
         Check("tool: created", made.TryGetProperty("created", out var ok) && ok.GetBoolean(), made.ToString());
@@ -289,14 +289,14 @@ internal static class ServiceChecks
             && one.Facts.Any(f => f.Value == "Agent timer") && one.Facts.Any(f => f.Value == "Keep it short") && one.Note == AgentText.ConfirmAlarmNote);
         var acts = await _w.ReadAsync(db => db.AlarmActions.AsNoTracking().Where(a => a.AlarmId == id).OrderBy(a => a.Ordinal).ToListAsync());
         Check("tool: every action, in order, each with its own settings",
-            acts.Select(a => a.Kind).SequenceEqual([AlarmActionKind.TtsDirect, AlarmActionKind.AgentNotify, AlarmActionKind.Sound, AlarmActionKind.Alert, AlarmActionKind.Dialog])
-            && acts[1].ConfigJson == """{"instruction":"Keep it short"}""" && acts[2].ConfigJson == """{"sound":"bell-deep","volume":60}""" && acts[3].ConfigJson == "{}",
+            acts.Select(a => a.Kind).SequenceEqual([AlarmActionKind.TtsDirect, AlarmActionKind.AgentNotify, AlarmActionKind.Sound, AlarmActionKind.Alert, AlarmActionKind.Dialog, AlarmActionKind.Phone])
+            && acts[5].ConfigJson == """{"title":"Look"}""" && acts[1].ConfigJson == """{"instruction":"Keep it short"}""" && acts[2].ConfigJson == """{"sound":"bell-deep","volume":60}""" && acts[3].ConfigJson == "{}",
             string.Join(" ", acts.Select(a => $"{a.Kind}:{a.ConfigJson}")));
         var list = await Do("""{"action":"list"}""");
         var first = list.GetProperty("alarms")[0];
         Check("tool: the list shows it, described",
             first.GetProperty("name").GetString() == "Agent timer" && first.GetProperty("condition").GetString()!.StartsWith("At Tue 1 Jan 2030", StringComparison.Ordinal)
-            && first.GetProperty("repeat").GetString() == "one_shot" && first.GetProperty("actions").GetArrayLength() == 5, first.ToString());
+            && first.GetProperty("repeat").GetString() == "one_shot" && first.GetProperty("actions").GetArrayLength() == 6, first.ToString());
         Check("tool: delete needs an id", Err(await Do("""{"action":"delete"}"""))?.Contains("'id'", StringComparison.Ordinal) == true);
         Check("tool: delete of nothing", Err(await Do("""{"action":"delete","id":424242}"""))?.Contains("424242", StringComparison.Ordinal) == true);
         var gone = await Do($$"""{"action":"delete","id":{{id}}}""");

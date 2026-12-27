@@ -29,6 +29,7 @@ public partial class PhoneView : UserControl
         if (_model is not null) { _model.LanguageChanged += Anew; _model.PropertyChanged += ScreenChanged; ShowScreen(); }
         if (_top is not null) _top.BackRequested += BackRequested;
         if (_life is not null) { _life.Activated += Activated; _life.Deactivated += Deactivated; }
+        _model?.InFront(true);
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)

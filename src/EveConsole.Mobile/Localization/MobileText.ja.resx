@@ -175,4 +175,31 @@
   <data name="SpanMinutes" xml:space="preserve">
     <value>{0}分 {1}秒</value>
   </data>
+  <data name="PhoneSettings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="NotifyAlarms" xml:space="preserve">
+    <value>アラーム</value>
+  </data>
+  <data name="NotifyAlarmsNote" xml:space="preserve">
+    <value>「スマホに通知」アクションがあるもの。PC の EVE Console でアラームに追加してください。</value>
+  </data>
+  <data name="NotifyMessages" xml:space="preserve">
+    <value>自分へのメッセージ</value>
+  </data>
+  <data name="NotifyMessagesNote" xml:space="preserve">
+    <value>ダイレクトメッセージと、あなたへのメンション。</value>
+  </data>
+  <data name="NotifyNote" xml:space="preserve">
+    <value>このためスマホは PC に接続したままになり、その間は小さな無音の通知が表示されます。通知は PC から直接届き、ほかを経由しません。</value>
+  </data>
+  <data name="NotifyRefused" xml:space="preserve">
+    <value>このスマホでは EVE Console の通知が許可されていません。スマホの設定で許可してから、もう一度お試しください。</value>
+  </data>
+  <data name="NotifyWatching" xml:space="preserve">
+    <value>通知のため {0} に接続中</value>
+  </data>
 </root>

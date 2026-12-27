@@ -595,4 +595,7 @@
   <data name="CompanionKeyLocked" xml:space="preserve">
     <value>휴대폰이 이 EVE Console을 알아보는 데 쓰는 저장된 키를 열 수 없습니다. 데이터베이스 암호를 바꿨다면 아래에서 새 키를 만들고 휴대폰을 다시 페어링하세요.</value>
   </data>
+  <data name="AlarmActionPhone" xml:space="preserve">
+    <value>내 휴대폰에 알림</value>
+  </data>
 </root>

@@ -21,7 +21,7 @@ namespace EveConsole.Tools.CompanionCheck;
 internal static partial class ScreenChecks
 {
     /// <summary>A phone with no camera: it "reads" what it is told to.</summary>
-    private sealed class FakePhone(string folder, IDeviceKey key) : IPhone
+    internal sealed class FakePhone(string folder, IDeviceKey key) : IPhone
     {
         public string? InView { get; set; }
         public IDeviceKey Key => key;
@@ -29,6 +29,14 @@ internal static partial class ScreenChecks
         public string Platform => "Android 16";
         public string DataFolder => folder;
         public Task<string?> ScanAsync(string prompt) => Task.FromResult(InView);
+        public bool CanNotify { get; set; }
+        /// <summary>What its owner says when asked.</summary>
+        public bool Allows { get; set; }
+        public Task<bool> AllowNotifyAsync() => Task.FromResult(CanNotify = Allows);
+        public List<bool> Watched { get; } = [];
+        public void Watch(bool on) => Watched.Add(on);
+        public System.Collections.Concurrent.ConcurrentQueue<Companion.NewsItem> Told { get; } = new();
+        public void Notify(Companion.NewsItem news) => Told.Enqueue(news);
     }
 
     private static class Entry
@@ -48,7 +56,7 @@ internal static partial class ScreenChecks
         var settings = new CompanionSettings(errors);
         settings.SetPort(PhoneChecks.FreePort());
         settings.SetEnabled(true);
-        using var server = new CompanionServer(settings, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<CompanionFeed>(), w.Services.GetServices<ICompanionScreen>(), errors)
+        using var server = new CompanionServer(settings, w.Get<CompanionIdentity>(), w.Get<CompanionDevices>(), w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Services.GetServices<ICompanionScreen>(), errors)
         {
             Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, QuestionsAMinute = 10_000, OnlyThisPc = true,
         };
@@ -129,6 +137,7 @@ internal static partial class ScreenChecks
         {
             await ItemsAsync(w, app);
             await ChatAsync(w, app);
+            await NewsChecks.WatchAsync(w, phone, app, _hall, Ann, w.Online.Me);
             await AgentAsync(w, app);
             app.ShowHome();
         }
@@ -170,6 +179,7 @@ internal static partial class ScreenChecks
         await SettleAsync();
         Check("which PC it is", app.Screen is ConnectionViewModel { Addresses.Length: > 0 } page && page.Name == Environment.MachineName);
         Shot("7-connection");
+        await NewsChecks.SwitchesAsync(phone, app, Shot);
         await TapAsync("Leave");
         Check("disconnecting asks first", app.Screen is ConnectionViewModel { IsAsking: true });
         Check("the back button goes back", app.Back() && app.Screen == overview && !app.Back());
@@ -231,7 +241,7 @@ internal static partial class ScreenChecks
         }
     }
 
-    private static async Task UntilAsync(Func<bool> is_)
+    internal static async Task UntilAsync(Func<bool> is_)
     {
         for (var i = 0; i < 100 && !is_(); i++) await SettleAsync();
     }

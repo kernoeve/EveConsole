@@ -175,4 +175,31 @@
   <data name="SpanMinutes" xml:space="preserve">
     <value>{0} min {1} s</value>
   </data>
+  <data name="PhoneSettings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Benachrichtigungen</value>
+  </data>
+  <data name="NotifyAlarms" xml:space="preserve">
+    <value>Alarme</value>
+  </data>
+  <data name="NotifyAlarmsNote" xml:space="preserve">
+    <value>Die mit der Aktion „Mein Handy benachrichtigen“. Füge sie einem Alarm in EVE Console auf dem PC hinzu.</value>
+  </data>
+  <data name="NotifyMessages" xml:space="preserve">
+    <value>Nachrichten an mich</value>
+  </data>
+  <data name="NotifyMessagesNote" xml:space="preserve">
+    <value>Direktnachrichten und Chats, die dich erwähnen.</value>
+  </data>
+  <data name="NotifyNote" xml:space="preserve">
+    <value>Dafür bleibt das Handy mit deinem PC verbunden und zeigt dabei eine kleine stille Benachrichtigung. Sie kommen direkt vom PC, über niemanden sonst.</value>
+  </data>
+  <data name="NotifyRefused" xml:space="preserve">
+    <value>Dieses Handy lässt keine Benachrichtigungen von EVE Console zu. Erlaube sie in den Einstellungen des Handys und versuche es noch einmal.</value>
+  </data>
+  <data name="NotifyWatching" xml:space="preserve">
+    <value>Für Benachrichtigungen mit {0} verbunden</value>
+  </data>
 </root>

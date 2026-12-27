@@ -170,7 +170,7 @@
   </data>
   <data name="Connection" xml:space="preserve">
     <value>Connection</value>
-    <comment>Title of the page about the PC it is connected to, and spoken name of the button to it.</comment>
+    <comment>The name, in Android's settings, of the quiet notification shown while the app keeps its connection to the PC.</comment>
   </data>
   <data name="ConnectedTo" xml:space="preserve">
     <value>Connected to</value>
@@ -231,5 +231,41 @@
   <data name="SpanMinutes" xml:space="preserve">
     <value>{0}m {1}s</value>
     <comment>Time left, short: minutes and seconds.</comment>
+  </data>
+  <data name="PhoneSettings" xml:space="preserve">
+    <value>Settings</value>
+    <comment>Title of the page with the PC it is connected to and the notifications, and spoken name of the button to it.</comment>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Notifications</value>
+    <comment>Heading over the switches for what the phone tells its owner of.</comment>
+  </data>
+  <data name="NotifyAlarms" xml:space="preserve">
+    <value>Alarms</value>
+    <comment>Switch, and the name of that kind of notification in Android's settings.</comment>
+  </data>
+  <data name="NotifyAlarmsNote" xml:space="preserve">
+    <value>Those with the action “Notify my phone”. Add it to an alarm in EVE Console on the PC.</value>
+    <comment>Under the switch. “Notify my phone” is the action's name in EVE Console, CommonText.AlarmActionPhone.</comment>
+  </data>
+  <data name="NotifyMessages" xml:space="preserve">
+    <value>Messages to me</value>
+    <comment>Switch, and the name of that kind of notification in Android's settings.</comment>
+  </data>
+  <data name="NotifyMessagesNote" xml:space="preserve">
+    <value>Direct messages, and chat that mentions you.</value>
+    <comment>Under the switch.</comment>
+  </data>
+  <data name="NotifyNote" xml:space="preserve">
+    <value>The phone stays connected to your PC for these, and shows a small silent notification while it does. They come from the PC, through nobody else.</value>
+    <comment>Under both switches.</comment>
+  </data>
+  <data name="NotifyRefused" xml:space="preserve">
+    <value>This phone does not allow notifications from EVE Console. Allow them in the phone's own settings, then try again.</value>
+    <comment>Notifications were wanted, but the phone does not allow this app any.</comment>
+  </data>
+  <data name="NotifyWatching" xml:space="preserve">
+    <value>Connected to {0} for notifications</value>
+    <comment>Android's own notification while the connection is kept. {0} is the PC's name.</comment>
   </data>
 </root>

@@ -3595,4 +3595,8 @@
     <value>URGENCY</value>
     <comment>Scheduler, label in capitals like the others there: how urgent a post to an ntfy topic is</comment>
   </data>
+  <data name="PhoneNote" xml:space="preserve">
+    <value>Shown on every phone linked under Settings → Phone App that has notifications for alarms switched on.</value>
+    <comment>Alarm action: a notification on a phone. The names in it are the Settings tab and the switch in the phone app.</comment>
+  </data>
 </root>

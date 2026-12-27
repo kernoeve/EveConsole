@@ -175,4 +175,31 @@
   <data name="SpanMinutes" xml:space="preserve">
     <value>{0}分{1}秒</value>
   </data>
+  <data name="PhoneSettings" xml:space="preserve">
+    <value>设置</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="NotifyAlarms" xml:space="preserve">
+    <value>警报</value>
+  </data>
+  <data name="NotifyAlarmsNote" xml:space="preserve">
+    <value>带有“通知我的手机”动作的警报。请在电脑上的 EVE Console 中为警报添加该动作。</value>
+  </data>
+  <data name="NotifyMessages" xml:space="preserve">
+    <value>发给我的消息</value>
+  </data>
+  <data name="NotifyMessagesNote" xml:space="preserve">
+    <value>私信，以及聊天中提到你的消息。</value>
+  </data>
+  <data name="NotifyNote" xml:space="preserve">
+    <value>为此手机会与电脑保持连接，期间会显示一条小的静音通知。通知直接来自电脑，不经过任何其他方。</value>
+  </data>
+  <data name="NotifyRefused" xml:space="preserve">
+    <value>此手机不允许 EVE Console 发送通知。请在手机设置中允许，然后重试。</value>
+  </data>
+  <data name="NotifyWatching" xml:space="preserve">
+    <value>已连接到 {0} 以接收通知</value>
+  </data>
 </root>

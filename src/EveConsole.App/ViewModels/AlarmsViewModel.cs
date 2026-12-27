@@ -471,13 +471,14 @@ public sealed class AlarmActionVm : ReactiveObject
             this.RaisePropertyChanged(nameof(IsDialog));
             this.RaisePropertyChanged(nameof(IsSend));
             this.RaisePropertyChanged(nameof(IsEveChat));
+            this.RaisePropertyChanged(nameof(IsPhone));
             this.RaisePropertyChanged(nameof(HasText));
         }
     }
 
     public IReadOnlyList<AlarmActionKind> AvailableKinds { get; } =
-        [AlarmActionKind.Sound, AlarmActionKind.TtsDirect, AlarmActionKind.AgentNotify, AlarmActionKind.Alert, AlarmActionKind.Dialog, AlarmActionKind.EveChat,
-         AlarmActionKind.Send];
+        [AlarmActionKind.Sound, AlarmActionKind.TtsDirect, AlarmActionKind.AgentNotify, AlarmActionKind.Alert, AlarmActionKind.Dialog, AlarmActionKind.Phone,
+         AlarmActionKind.EveChat, AlarmActionKind.Send];
 
     public ObservableCollection<AlarmSound> AvailableSounds { get; }
 
@@ -502,7 +503,8 @@ public sealed class AlarmActionVm : ReactiveObject
     public bool IsAlert  => Kind == AlarmActionKind.Alert;
     public bool IsDialog => Kind == AlarmActionKind.Dialog;
     public bool IsSend   => Kind == AlarmActionKind.Send;
-    public bool HasText  => IsAlert || IsDialog || IsSend;
+    public bool IsPhone  => Kind == AlarmActionKind.Phone;
+    public bool HasText  => IsAlert || IsDialog || IsPhone || IsSend;
 
     /// <summary>Where it is sent, for that kind of action.</summary>
     public AlarmSendVm Send { get; }
@@ -579,6 +581,7 @@ public sealed class AlarmActionVm : ReactiveObject
                 }
                 break;
             case AlarmActionKind.Send:
+            case AlarmActionKind.Phone:
             case AlarmActionKind.Dialog:
                 if (Kind == AlarmActionKind.Send) Send.WriteTo(o);
                 if (!UseDefaultText)

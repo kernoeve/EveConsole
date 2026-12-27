@@ -216,7 +216,7 @@
           <Button Name="Refresh" Grid.Column="1" Classes="icon" Command="{Binding Refresh}" AutomationProperties.Name="{x:Static loc:MobileText.Refresh}">
             <Path Data="M20,12 A8,8 0 1 1 17.6,6.3 M20,3.5 L20,8 L15.5,8" />
           </Button>
-          <Button Name="Connection" Grid.Column="2" Classes="icon" Command="{Binding Connection}" AutomationProperties.Name="{x:Static loc:MobileText.Connection}">
+          <Button Name="Connection" Grid.Column="2" Classes="icon" Command="{Binding Connection}" AutomationProperties.Name="{x:Static loc:MobileText.PhoneSettings}">
             <Path Data="M3,4 L21,4 L21,16 L3,16 Z M8,20 L16,20 M12,16 L12,20" />
           </Button>
         </Grid>
@@ -448,7 +448,7 @@
           <Button Name="Back" Classes="icon" Command="{Binding Back}" AutomationProperties.Name="{x:Static loc:MobileText.Back}">
             <Path Data="M20,12 L4,12 M11,5 L4,12 L11,19" />
           </Button>
-          <TextBlock Grid.Column="1" Text="{x:Static loc:MobileText.Connection}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8 0"
+          <TextBlock Grid.Column="1" Text="{x:Static loc:MobileText.PhoneSettings}" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" Margin="8 0"
                      Foreground="{DynamicResource TextBrightBrush}" />
         </Grid>
         <ScrollViewer Grid.Row="1">
@@ -463,6 +463,29 @@
                 <TextBlock Text="{Binding Version}" />
               </StackPanel>
             </Border>
+            <TextBlock Classes="heading" Text="{x:Static loc:MobileText.Notifications}" Margin="0 8 0 0" />
+            <Border Classes="card" Padding="14 8">
+              <StackPanel Spacing="4">
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel VerticalAlignment="Center" Margin="0 6 12 6">
+                    <TextBlock Text="{x:Static loc:MobileText.NotifyAlarms}" />
+                    <TextBlock Classes="note" Text="{x:Static loc:MobileText.NotifyAlarmsNote}" />
+                  </StackPanel>
+                  <ToggleSwitch Grid.Column="1" Name="NotifyAlarms" IsChecked="{Binding Alarms}" OnContent="" OffContent="" MinHeight="48" MinWidth="48"
+                                AutomationProperties.Name="{x:Static loc:MobileText.NotifyAlarms}" />
+                </Grid>
+                <Grid ColumnDefinitions="*,Auto">
+                  <StackPanel VerticalAlignment="Center" Margin="0 6 12 6">
+                    <TextBlock Text="{x:Static loc:MobileText.NotifyMessages}" />
+                    <TextBlock Classes="note" Text="{x:Static loc:MobileText.NotifyMessagesNote}" />
+                  </StackPanel>
+                  <ToggleSwitch Grid.Column="1" Name="NotifyMessages" IsChecked="{Binding Messages}" OnContent="" OffContent="" MinHeight="48" MinWidth="48"
+                                AutomationProperties.Name="{x:Static loc:MobileText.NotifyMessages}" />
+                </Grid>
+              </StackPanel>
+            </Border>
+            <TextBlock Foreground="{DynamicResource WarnBrush}" TextWrapping="Wrap" Text="{Binding Refused}" IsVisible="{Binding Refused, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+            <TextBlock Classes="note" Text="{x:Static loc:MobileText.NotifyNote}" />
             <Button Name="Leave" Content="{x:Static loc:MobileText.Leave}" Command="{Binding Leave}" HorizontalAlignment="Stretch" Margin="0 12 0 0"
                     Background="{DynamicResource BadSurfaceBrush}" Foreground="{DynamicResource BadBrush}" />
             <TextBlock Classes="note" Text="{x:Static loc:MobileText.LeaveNote}" IsVisible="{Binding IsAsking}" />

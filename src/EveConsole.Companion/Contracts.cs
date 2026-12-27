@@ -19,6 +19,11 @@ public static class CompanionApi
     /// <summary>GET: which screens there are. With an id after it, GET: that screen; POST: something done on it.</summary>
     public const string Screens   = "/v1/screens";
 
+    /// <summary>GET: what happened since, waited for. POST: an answer to some of it.</summary>
+    public const string News      = "/v1/news";
+    /// <summary>The longest a question for news is left open.</summary>
+    public static readonly TimeSpan LongestWait = TimeSpan.FromMinutes(4);
+
     public const int DefaultPort = 21568;
 
     /// <summary>What a phone signs to open a session: the number it was given, tied to this use of it, this phone and this EVE Console,
@@ -99,4 +104,8 @@ public sealed record DismissRequest(string Key);
 [JsonSerializable(typeof(ScreenReply))]
 [JsonSerializable(typeof(ActRequest))]
 [JsonSerializable(typeof(ActReply))]
+[JsonSerializable(typeof(NewsReply))]
+[JsonSerializable(typeof(NewsAnswer))]
+[JsonSerializable(typeof(NotifyWishes))]
+[JsonSerializable(typeof(NewsPlace))]
 public sealed partial class CompanionJson : JsonSerializerContext;

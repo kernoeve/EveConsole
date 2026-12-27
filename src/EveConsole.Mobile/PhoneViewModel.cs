@@ -34,9 +34,12 @@ public sealed class PhoneViewModel : Observable, IDisposable
             if (!Set(ref _screen, value)) return;
             (was as IShown)?.InFront(false);
             if (_isInFront) (value as IShown)?.InFront(true);
+            MarkOnScreen();
             MarkTab();
         }
     }
+
+    private void MarkOnScreen() => NewsWatch.OnScreen = _isInFront && _screen is ScreenViewModel s ? s.Path : "";
 
     /// <summary>The interface is in another language now: what is on screen has to be made anew.</summary>
     public event Action? LanguageChanged;
@@ -98,14 +101,26 @@ public sealed class PhoneViewModel : Observable, IDisposable
         else Push(Of(_menu.First(s => s.Id == opens)));
     }
 
+    /// <summary>From outside the app: the page a notification is about, with the way back to the Overview.</summary>
+    public void GoFromOutside(string opens)
+    {
+        if (_client is null || Screen is ConfirmViewModel) return;
+        Answer(false);
+        ShowHome();
+        Go(opens);
+    }
+
     private ScreenViewModel Of(MenuEntry entry) =>
         _screens.TryGetValue(entry.Id, out var screen) ? screen : _screens[entry.Id] = new ScreenViewModel(this, entry.Id, entry.Name);
 
-    private bool _isInFront = true;
+    /// <summary>⚠️ Not before there is a screen: the phone starts the app behind the scenes too, for its notifications.</summary>
+    private bool _isInFront;
     /// <summary>The app came to the front, or went behind another. It asks nothing while nobody looks.</summary>
     public void InFront(bool yes)
     {
+        if (_isInFront == yes) return;
         _isInFront = yes;
+        MarkOnScreen();
         (Screen as IShown)?.InFront(yes);
         if (yes) _ = AskMenuAsync();
     }
@@ -208,8 +223,11 @@ public sealed class PhoneViewModel : Observable, IDisposable
         }
         catch (CompanionException ex) { return Problem(ex.Problem, pairing: true); }
 
+        // Another EVE Console, or the same with a new code: what its owner wants to be told of is as it was.
+        var wishes = _store.Wishes();
         _store.Forget();
         _store.Keep(server);
+        if (wishes is not null) _store.Keep(wishes);
         Connect(server);
         return "";
     }
@@ -228,7 +246,8 @@ public sealed class PhoneViewModel : Observable, IDisposable
         var other = Speak(LanguageOf(server));
         ShowMenu(_store.Menu()?.Screens ?? []);
         ShowHome();
-        _ = AskMenuAsync();
+        if (_isInFront) _ = AskMenuAsync();
+        if (_store.Wishes() is { Any: true }) _phone.Watch(true);
         if (other) LanguageChanged?.Invoke();
     }
 
@@ -249,6 +268,7 @@ public sealed class PhoneViewModel : Observable, IDisposable
     public void Forget(string say)
     {
         _store.Forget();
+        _phone.Watch(false);
         Clear();
         var other = Speak(_phoneLanguage);
         Screen = new WelcomeViewModel(this) { Message = say };
@@ -392,6 +412,46 @@ public sealed class ConnectionViewModel : Observable
             await app.LeaveAsync();
         });
         Stay      = new(() => IsAsking = false);
+        _app      = app;
+        _wishes   = app.Store.Wishes() ?? new();
+    }
+
+    // ── Notifications ──
+
+    private readonly PhoneViewModel _app;
+    private NotifyWishes _wishes;
+
+    public bool Alarms   { get => _wishes.Alarms;   set { if (value != _wishes.Alarms)   Wish(_wishes with { Alarms = value }); } }
+    public bool Messages { get => _wishes.Messages; set { if (value != _wishes.Messages) Wish(_wishes with { Messages = value }); } }
+
+    private string _refused = "";
+    /// <summary>Why there are none although they are wanted, or "".</summary>
+    public string Refused { get => _refused; private set => Set(ref _refused, value); }
+
+    private void Wish(NotifyWishes wishes)
+    {
+        var first = !_wishes.Any;
+        _wishes = wishes;
+        if (first) _app.Store.ForgetPlace();
+        _app.Store.Keep(wishes);
+        Changed(nameof(Alarms));
+        Changed(nameof(Messages));
+        Refused = "";
+        if (wishes.Any) _ = AllowAsync();
+        else _app.Phone.Watch(false);
+    }
+
+    private async Task AllowAsync()
+    {
+        var may = _app.Phone.CanNotify || await _app.Phone.AllowNotifyAsync();
+        if (!_wishes.Any) return;
+        if (may) { _app.Phone.Watch(true); return; }
+        // Off again, or the switch would say what is not so.
+        _wishes = new();
+        _app.Store.Keep(_wishes);
+        Changed(nameof(Alarms));
+        Changed(nameof(Messages));
+        Refused = MobileText.NotifyRefused;
     }
 
     public string Name      { get; }

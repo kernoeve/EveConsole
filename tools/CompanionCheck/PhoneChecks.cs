@@ -33,7 +33,7 @@ internal static class PhoneChecks
         var settings = new CompanionSettings(errors);
         Addresses(settings);
 
-        using var server = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Services.GetServices<ICompanionScreen>(), errors)
+        using var server = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Services.GetServices<ICompanionScreen>(), errors)
         {
             Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, OnlyThisPc = true,
         };
@@ -100,11 +100,16 @@ internal static class PhoneChecks
         Check("several questions at once", six.All(o => o.HasCharacters));
         Check("it was seen", await devices.FindAsync(paired.DeviceId) is { LastSeenAt: not null });
 
+        await NewsChecks.AskAsync(w, phone);
+
         // ── The server starts again, or another process takes over: the phone's owner notices nothing ──
-        settings.SetEnabled(false);
-        await UntilAsync(() => server.State == LocalServerState.Off);
+        await NewsChecks.CutOffAsync(phone, async () =>
+        {
+            settings.SetEnabled(false);
+            await UntilAsync(() => server.State == LocalServerState.Off);
+        }, CompanionProblem.Unreachable);
         await RefusedAsync("turned off", CompanionProblem.Unreachable, () => phone.OverviewAsync(24));
-        using (var second = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Services.GetServices<ICompanionScreen>(), errors) { Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, OnlyThisPc = true })
+        using (var second = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Services.GetServices<ICompanionScreen>(), errors) { Look = TimeSpan.FromMilliseconds(100), Retry = TimeSpan.FromMilliseconds(300), RefusalsAMinute = 1000, OnlyThisPc = true })
         {
             await server.StopAsync();
             settings.SetEnabled(true);
@@ -154,7 +159,11 @@ internal static class PhoneChecks
         }
 
         // ── Off the list ──
-        await devices.RemoveAsync(paired.DeviceId);
+        await NewsChecks.CutOffAsync(phone, async () =>
+        {
+            await devices.RemoveAsync(paired.DeviceId);
+            await w.Get<ClientSignals>().PublishAsync(System.Text.Json.JsonSerializer.Serialize(new EveConsole.Models.AlarmSignal { Kind = EveConsole.Models.AlarmSignal.SignalKind, PhoneTitle = "Not for you" }));
+        }, CompanionProblem.Removed);
         await RefusedAsync("a phone taken off the list, in the middle of its session", CompanionProblem.Removed, () => phone.OverviewAsync(24));
         var again = await CompanionClient.PairAsync(link with { Secret = await devices.OfferAsync() }, phoneKey, "Example phone", "Android 16");
         using (var back = new CompanionClient(again, phoneKey))
@@ -168,7 +177,7 @@ internal static class PhoneChecks
         settings.SetEnabled(false);
         await UntilAsync(() => server.State == LocalServerState.Off);
         await server.StopAsync();
-        using var strict = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Services.GetServices<ICompanionScreen>(), errors) { Look = TimeSpan.FromMilliseconds(100), RefusalsAMinute = 3 };
+        using var strict = new CompanionServer(settings, identity, devices, w.Get<CompanionFeed>(), w.Get<CompanionNews>(), w.Services.GetServices<ICompanionScreen>(), errors) { Look = TimeSpan.FromMilliseconds(100), RefusalsAMinute = 3 };
         settings.SetEnabled(true);
         strict.Start();
         await UntilAsync(() => strict.State == LocalServerState.Running);
@@ -211,7 +220,7 @@ internal static class PhoneChecks
 
     // ── Help ─────────────────────────────────────────────────────────────────
 
-    private static async Task RefusedAsync(string who, CompanionProblem want, Func<Task> ask)
+    internal static async Task RefusedAsync(string who, CompanionProblem want, Func<Task> ask)
     {
         try { await ask(); Check($"{who}: {want}", false, "it was let through"); }
         catch (CompanionException ex) { Check($"{who}: {want}", ex.Problem == want, $"{ex.Problem}: {ex.Message} {ex.InnerException?.Message}"); }

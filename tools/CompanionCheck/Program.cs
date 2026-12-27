@@ -93,9 +93,16 @@ static async Task ServeAsync(string[] addresses)
     var settings = world.Get<CompanionSettings>();
     settings.SetPort(port);
     settings.SetEnabled(true);
-    using var server = new CompanionServer(settings, world.Get<CompanionIdentity>(), devices, world.Get<CompanionFeed>(), world.Services.GetServices<ICompanionScreen>(), world.Get<AppErrorLogger>()) { OnlyThisPc = true };
+    using var server = new CompanionServer(settings, world.Get<CompanionIdentity>(), devices, world.Get<CompanionFeed>(), world.Get<CompanionNews>(), world.Services.GetServices<ICompanionScreen>(), world.Get<AppErrorLogger>()) { OnlyThisPc = true };
     server.Start();
     var key = CompanionClient.KeyOf(await world.Get<CompanionIdentity>().PublicKeyAsync());
+
+    // A line typed here is an alarm that goes off, one with a "?" at its end one that can be answered.
+    _ = Task.Run(async () =>
+    {
+        while (await Console.In.ReadLineAsync() is { } line)
+            if (line.Length > 0) await NewsChecks.FireAsync(world, line, line.EndsWith('?') ? new(7, "example", line, 30) : null);
+    });
     while (true)
     {
         var link = new PairingLink(key, await devices.OfferAsync(), addresses.Length > 0 ? addresses : [$"10.0.2.2:{port}"]).ToText();

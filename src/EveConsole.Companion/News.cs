@@ -1,0 +1,20 @@
+namespace EveConsole.Companion;
+
+/// <summary>What has happened since a phone last asked, for its owner to be told whatever they are doing. Asked and left open until there is some.</summary>
+/// <param name="Next">Sent along with the next question, which begins where this answer ends.</param>
+public sealed record NewsReply(string Next, IReadOnlyList<NewsItem> Items);
+
+/// <param name="Id">What it is about. Newer news of the same takes its place.</param>
+/// <param name="Kind">One of <see cref="NewsKinds"/>.</param>
+/// <param name="Opens">The screen about it, "alarms" or "chat/…".</param>
+/// <param name="Answer">What the button says that puts an end to it, or null when nothing does.</param>
+public sealed record NewsItem(string Id, string Kind, string Title, string Text, DateTimeOffset At, string? Opens = null, string? Answer = null);
+
+public sealed record NewsAnswer(string Id);
+
+public static class NewsKinds
+{
+    public const string Alarm   = "alarm";
+    /// <summary>To this person, or naming them.</summary>
+    public const string Message = "message";
+}

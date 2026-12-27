@@ -21,6 +21,11 @@ internal sealed class AndroidPhone(Context context) : IPhone
     public string DataFolder => Path.Combine(context.FilesDir!.AbsolutePath, "eveconsole");
 
     public Task<string?> ScanAsync(string prompt) => MainActivity.Current?.ScanAsync(prompt) ?? Task.FromResult<string?>(null);
+
+    public bool CanNotify => Notifications.Allowed(context);
+    public async Task<bool> AllowNotifyAsync() => MainActivity.Current is { } window && await window.AllowNotifyAsync();
+    public void Watch(bool on) => WatchService.Set(context, on);
+    public void Notify(NewsItem news) => Notifications.Show(context, news);
 }
 
 /// <summary>

@@ -72,6 +72,8 @@ public sealed class ManageAlarmsTool : IAgentTool
            alert-blips, alert-beeps, alarm-urgent, alarm-battle, two-tone-alert, two-tone-soft, klaxon-industrial, buzzer-harsh, siren-sweep, siren-whoop, horn-low.
          - {"kind":"alert","title":"…","body":"…"} — a dismissible alert on the Overview.
          - {"kind":"dialog","title":"…","message":"…"} — a top-most pop-up window.
+         - {"kind":"phone"} — a notification on the capsuleer's own phone, if they have linked the
+           EVE Console phone app. Optional "title" and "message".
          - {"kind":"send","to":"<name>","priority":3} — to a phone or a chat, for when the capsuleer
            is away: a Slack or Discord webhook or an ntfy topic they named in Settings. "priority"
            (ntfy) is 1 silent to 5 urgent; "hold_minutes" (default 1) gathers what follows into one
@@ -292,11 +294,12 @@ public sealed class ManageAlarmsTool : IAgentTool
                 "sound"                               => AlarmActionKind.Sound,
                 "alert"                               => AlarmActionKind.Alert,
                 "dialog"                              => AlarmActionKind.Dialog,
+                "phone"                               => AlarmActionKind.Phone,
                 "send"                                => AlarmActionKind.Send,
                 "evechat"                             => AlarmActionKind.EveChat,
                 _                                     => (AlarmActionKind?)null,
             } ?? throw new InvalidOperationException(
-                $"Unknown action kind '{kindText}'. Use tts, agent_notify, sound, alert, dialog, send or evechat.");
+                $"Unknown action kind '{kindText}'. Use tts, agent_notify, sound, alert, dialog, phone, send or evechat.");
 
             // Everything except "kind" is that action's configuration.
             var cfgObj = new JsonObject();

@@ -175,4 +175,31 @@
   <data name="SpanMinutes" xml:space="preserve">
     <value>{0} min {1} s</value>
   </data>
+  <data name="PhoneSettings" xml:space="preserve">
+    <value>Ajustes</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Notificaciones</value>
+  </data>
+  <data name="NotifyAlarms" xml:space="preserve">
+    <value>Alarmas</value>
+  </data>
+  <data name="NotifyAlarmsNote" xml:space="preserve">
+    <value>Las que tienen la acción «Avisar a mi móvil». Añádela a una alarma en EVE Console, en el PC.</value>
+  </data>
+  <data name="NotifyMessages" xml:space="preserve">
+    <value>Mensajes para mí</value>
+  </data>
+  <data name="NotifyMessagesNote" xml:space="preserve">
+    <value>Mensajes directos y chats que te mencionan.</value>
+  </data>
+  <data name="NotifyNote" xml:space="preserve">
+    <value>Para ello, el teléfono sigue conectado a tu PC y muestra mientras tanto una pequeña notificación silenciosa. Vienen del PC, sin pasar por nadie más.</value>
+  </data>
+  <data name="NotifyRefused" xml:space="preserve">
+    <value>Este teléfono no permite notificaciones de EVE Console. Permítelas en los ajustes del teléfono e inténtalo de nuevo.</value>
+  </data>
+  <data name="NotifyWatching" xml:space="preserve">
+    <value>Conectado a {0} para las notificaciones</value>
+  </data>
 </root>

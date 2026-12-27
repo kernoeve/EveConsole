@@ -31,6 +31,9 @@ public enum AlarmActionKind
     /// <summary>Sent to a Slack or Discord webhook or to an ntfy topic, for when nobody is at the PC. By the worker, once,
     /// whatever clients there are (<see cref="Services.AlarmPoster"/>).</summary>
     Send        = 6,
+
+    /// <summary>A notification on the phones linked to this EVE Console, those whose owner wants alarms there.</summary>
+    Phone       = 7,
 }
 
 /// <summary>

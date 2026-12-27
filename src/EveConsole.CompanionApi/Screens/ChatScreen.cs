@@ -17,7 +17,7 @@ public sealed class ChatScreen : ICompanionScreen
     private const int Lines = 60;
     private const string Say_ = "say";
     /// <summary>What a page is: see <see cref="DmKey"/>, whose own sources are the direct messages.</summary>
-    private const string JabberRoom = "jabber-room", IrcRoom = "irc-room", EveRoom = "eve-room", EveThread = "eve-thread";
+    internal const string JabberRoom = "jabber-room", IrcRoom = "irc-room", EveRoom = "eve-room", EveThread = "eve-thread";
 
     private readonly JabberService         _jabber;
     private readonly IrcService            _irc;

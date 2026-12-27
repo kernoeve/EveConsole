@@ -62,6 +62,8 @@ public sealed class CompanionClient : IDisposable
 
     private readonly IDeviceKey _key;
     private readonly HttpClient _http;
+    /// <summary>For the question that is left open.</summary>
+    private readonly HttpClient _patient;
     private readonly SemaphoreSlim _signIn = new(1, 1);
     private string? _token;
 
@@ -69,7 +71,9 @@ public sealed class CompanionClient : IDisposable
     {
         Server = server;
         _key   = key;
-        _http  = Http(server.Key, () => Server.Info.Addresses);
+        _http    = Http(server.Key, () => Server.Info.Addresses);
+        _patient = Http(server.Key, () => Server.Info.Addresses);
+        _patient.Timeout = Timeout.InfiniteTimeSpan;
     }
 
     public PairedServer Server { get; private set; }
@@ -80,6 +84,7 @@ public sealed class CompanionClient : IDisposable
     public void Dispose()
     {
         _http.Dispose();
+        _patient.Dispose();
         _signIn.Dispose();
     }
 
@@ -120,6 +125,24 @@ public sealed class CompanionClient : IDisposable
     public Task<ActReply> ActAsync(string screen, ActRequest act, CancellationToken ct = default) =>
         AskAsync(HttpMethod.Post, $"{CompanionApi.Screens}/{Uri.EscapeDataString(screen)}", act, CompanionJson.Default.ActRequest, CompanionJson.Default.ActReply, ct);
 
+    /// <summary>What happened since. ⚠️ Answered when something does, or after <see cref="CompanionApi.LongestWait"/>.</summary>
+    /// <param name="since">From the last answer, or null to be told from now on.</param>
+    public async Task<NewsReply> NewsAsync(string? since, NotifyWishes about, CancellationToken ct = default)
+    {
+        using var stop = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        // A connection that died without saying so must not be waited on for ever.
+        stop.CancelAfter(CompanionApi.LongestWait + TimeSpan.FromMinutes(1));
+        try
+        {
+            return await AskAsync<object, NewsReply>(HttpMethod.Get, $"{CompanionApi.News}?alarms={(about.Alarms ? 1 : 0)}&messages={(about.Messages ? 1 : 0)}{(since is null ? "" : "&since=" + Uri.EscapeDataString(since))}",
+                null, null, CompanionJson.Default.NewsReply, stop.Token, _patient).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException ex) when (!ct.IsCancellationRequested) { throw new CompanionException(CompanionProblem.Unreachable, inner: ex); }
+    }
+
+    public Task AnswerNewsAsync(string id, CancellationToken ct = default) =>
+        AskAsync<NewsAnswer, object>(HttpMethod.Post, CompanionApi.News, new(id), CompanionJson.Default.NewsAnswer, null, ct);
+
     /// <summary>Off the PC's list, from here.</summary>
     public Task LeaveAsync(CancellationToken ct = default) =>
         AskAsync<object, object>(HttpMethod.Delete, CompanionApi.Device, null, null, null, ct);
@@ -129,15 +152,16 @@ public sealed class CompanionClient : IDisposable
     /// <summary>⚠️ A session is one process's: when another PC or the background service takes over answering, it knows nothing of it. So one refusal
     /// is a reason to open another, and only a second is a refusal.</summary>
     private async Task<TReply> AskAsync<TBody, TReply>(
-        HttpMethod method, string path, TBody? body, JsonTypeInfo<TBody>? bodyType, JsonTypeInfo<TReply>? replyType, CancellationToken ct)
+        HttpMethod method, string path, TBody? body, JsonTypeInfo<TBody>? bodyType, JsonTypeInfo<TReply>? replyType, CancellationToken ct, HttpClient? through = null)
         where TBody : class where TReply : class
     {
+        var http  = through ?? _http;
         var token = _token ?? await SignInAsync(null, ct).ConfigureAwait(false);
-        try { return await SendAsync(_http, method, path, token, body, bodyType, replyType, ct).ConfigureAwait(false); }
+        try { return await SendAsync(http, method, path, token, body, bodyType, replyType, ct).ConfigureAwait(false); }
         catch (NoSessionException)
         {
             token = await SignInAsync(token, ct).ConfigureAwait(false);
-            try { return await SendAsync(_http, method, path, token, body, bodyType, replyType, ct).ConfigureAwait(false); }
+            try { return await SendAsync(http, method, path, token, body, bodyType, replyType, ct).ConfigureAwait(false); }
             catch (NoSessionException ex) { throw new CompanionException(CompanionProblem.Failed, inner: ex); }
         }
     }

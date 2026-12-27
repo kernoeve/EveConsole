@@ -595,4 +595,7 @@
   <data name="CompanionKeyLocked" xml:space="preserve">
     <value>La clé enregistrée par laquelle les téléphones reconnaissent cet EVE Console ne peut pas être ouverte. Si le mot de passe de la base de données a changé, créez une nouvelle clé ci-dessous et associez à nouveau les téléphones.</value>
   </data>
+  <data name="AlarmActionPhone" xml:space="preserve">
+    <value>Notifier mon téléphone</value>
+  </data>
 </root>

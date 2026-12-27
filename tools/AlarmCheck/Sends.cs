@@ -314,6 +314,8 @@ internal static class SendChecks
         vm.Actions.Clear();
         await vm.AddActionCommand.Execute().ToTask();
         var action = vm.Actions[0];
+        action.Kind = AlarmActionKind.Phone;
+        Check("editor: a notification on the phone has words of its own, and only those", action is { IsPhone: true, HasText: true, IsSend: false } && vm.Actions[0].AvailableKinds.Contains(AlarmActionKind.Phone));
         action.Kind = AlarmActionKind.Send;
         Check("editor: every destination offered, ntfy first", action is { IsSend: true, HasText: true, IsSound: false }
             && action.Send.Destinations.Select(d => d.Name).SequenceEqual(["Phone", "Ops", "Guild"]) && action.Send is { Destination: null, HasPriority: false, IsGone: false });

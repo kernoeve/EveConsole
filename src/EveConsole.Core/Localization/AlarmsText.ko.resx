@@ -2677,4 +2677,7 @@
   <data name="UrgencyCaps" xml:space="preserve">
     <value>긴급도</value>
   </data>
+  <data name="PhoneNote" xml:space="preserve">
+    <value>설정 → 휴대폰 앱에서 연결하고 알람 알림을 켠 모든 휴대폰에 표시됩니다.</value>
+  </data>
 </root>

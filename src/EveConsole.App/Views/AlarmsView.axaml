@@ -140,8 +140,10 @@
                   </StackPanel>
                 </StackPanel>
 
-                <!-- Alert / Dialog / Send -->
+                <!-- Alert / Dialog / Phone / Send -->
                 <StackPanel Spacing="6" IsVisible="{Binding HasText}">
+                  <TextBlock FontSize="9.5" Foreground="{DynamicResource TextFaintBrush}" TextWrapping="Wrap" IsVisible="{Binding IsPhone}"
+                             Text="{x:Static loc:AlarmsText.PhoneNote}" />
                   <CheckBox IsChecked="{Binding UseDefaultText}"
                             Content="{x:Static loc:AlarmsText.UseTheDefaultWording}"
                             FontSize="11" Foreground="{DynamicResource TextMutedBrush}" />

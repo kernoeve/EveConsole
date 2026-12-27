@@ -56,6 +56,7 @@ internal static class RunnerChecks
 
         await WorkerSideAsync();
         await EveChatAsync();
+        await PhoneAsync();
         await ClientSideAsync();
         await AcknowledgeAsync();
     }
@@ -112,6 +113,21 @@ internal static class RunnerChecks
         await Runner.RunAsync(alarm, Actions(alarm.Id, (AlarmActionKind.EveChat, To(shut.Id)), (AlarmActionKind.EveChat, "{}"), (AlarmActionKind.Dialog, "{}")), evt, [], ("Title", ""));
         Check("evechat: one that cannot be posted holds up nothing", LastSignal()?.DialogTitle == "Title" && fake.Said.Count == 2);
         await _w.Get<OnlineServices>().SignOutAsync();
+    }
+
+    // ── To the phones ──────────────────────────────────────────────────────────
+
+    private static async Task PhoneAsync()
+    {
+        var alarm = await NewAlarmAsync("Test Alarm");
+        var evt = new AlarmEvent { Id = 78, AlarmId = alarm.Id, FiredAt = DateTimeOffset.UtcNow, Summary = "one", MatchCount = 1 };
+        lock (Heard) Heard.Clear();
+        await Runner.RunAsync(alarm, Actions(alarm.Id, (AlarmActionKind.Phone, "{}")), evt, [new("k", "one")], ("Title", new string('x', 1000)));
+        Check("phone: by itself it is sent, in the check's words, cut to what a notification shows", LastSignal() is { PhoneTitle: "Title", DialogTitle: null } s && s.PhoneBody!.Length == 401, LastSignal()?.PhoneBody ?? "");
+        await Runner.RunAsync(alarm, Actions(alarm.Id, (AlarmActionKind.Phone, """{"title":"{alarm}!","message":"{summary} there"}""")), evt, [new("k", "one")], ("Title", "body"));
+        Check("phone: or in the user's", LastSignal() is { PhoneTitle: "Test Alarm!", PhoneBody: "one there" });
+        await Runner.RunAsync(alarm, Actions(alarm.Id, (AlarmActionKind.Dialog, $$"""{"message":"{{new string('y', 7300)}}"}"""), (AlarmActionKind.Phone, "{}")), evt, [new("k", "one")], ("Title", new string('é', 300)));
+        Check("phone: with too much else to say, the title alone and the rest as it was", LastSignal() is { PhoneTitle: "Title", PhoneBody: null, DialogBody.Length: 7300 });
     }
 
     // ── On the worker ──────────────────────────────────────────────────────────

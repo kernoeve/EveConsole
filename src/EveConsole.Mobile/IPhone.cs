@@ -16,4 +16,15 @@ public interface IPhone
 
     /// <summary>What the camera read, or null when the user gave up.</summary>
     Task<string?> ScanAsync(string prompt);
+
+    // ── Notifications ──
+
+    /// <summary>Whether the phone shows any of this app's.</summary>
+    bool CanNotify { get; }
+    /// <summary>Asks its owner to let it. False when they would not, or have said no before and are not asked again.</summary>
+    Task<bool> AllowNotifyAsync();
+    /// <summary>Keeps <see cref="NewsWatch"/> going while the app is not open, or no longer. Asked again, it begins anew.</summary>
+    void Watch(bool on);
+    /// <summary>From whichever thread.</summary>
+    void Notify(NewsItem news);
 }

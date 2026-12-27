@@ -51,6 +51,7 @@ internal sealed class World : IAsyncDisposable
             });
         MadeUp.Fill(db, now);
         await db.SaveChangesAsync();
+        world.Get<ClientSignals>().Start();
         return world;
     }
 

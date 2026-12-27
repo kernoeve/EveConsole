@@ -32,6 +32,8 @@ public sealed class ScreenViewModel : PageViewModel
     }
 
     public string Screen { get; }
+    /// <summary>As a row or a notification names it.</summary>
+    internal string Path => _page is null ? Screen : $"{Screen}/{_page}";
 
     /// <summary>Another answer has come, for what was opened from it.</summary>
     internal event Action? Answered;

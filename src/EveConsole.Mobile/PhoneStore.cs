@@ -15,6 +15,13 @@ public sealed class PhoneStore(string folder)
     public PairedServer? Server() => Read(ServerFile, CompanionJson.Default.PairedServer);
     public void Keep(PairedServer server) => Write(ServerFile, server, CompanionJson.Default.PairedServer);
 
+    public NotifyWishes? Wishes() => Read("notify.json", CompanionJson.Default.NotifyWishes);
+    public void Keep(NotifyWishes wishes) => Write("notify.json", wishes, CompanionJson.Default.NotifyWishes);
+    public NewsPlace? Place() => Read("news.json", CompanionJson.Default.NewsPlace);
+    public void Keep(NewsPlace place) => Write("news.json", place, CompanionJson.Default.NewsPlace);
+    /// <summary>What happened while nobody wanted to know is not told afterwards.</summary>
+    public void ForgetPlace() => File.Delete(Path.Combine(folder, "news.json"));
+
     public OverviewReply? Overview(int hours) => Read(OverviewFile(hours), CompanionJson.Default.OverviewReply);
     public void Keep(OverviewReply overview) => Write(OverviewFile(overview.Hours), overview, CompanionJson.Default.OverviewReply);
     private static string OverviewFile(int hours) => string.Create(System.Globalization.CultureInfo.InvariantCulture, $"overview-{hours}.json");
