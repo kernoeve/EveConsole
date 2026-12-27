@@ -11,6 +11,7 @@ public sealed class PlanetsScreen(PiService pi) : ICompanionScreen
     public string Id   => "planets";
     public string Name => ShellText.NavPlanetaryIndustry;
     public string Icon => "planet";
+    public string Heading => ShellText.NavGroupIndustry;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

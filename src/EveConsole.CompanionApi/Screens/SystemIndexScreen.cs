@@ -15,6 +15,7 @@ public sealed class SystemIndexScreen(CostIndexHistoryService history, IDbContex
     public string Id   => "systemindex";
     public string Name => ShellText.NavSystemIndex;
     public string Icon => "gauge";
+    public string Heading => ShellText.NavGroupIndustry;
 
     public static string Page(int system) => string.Create(CultureInfo.InvariantCulture, $"systemindex/{system}");
 

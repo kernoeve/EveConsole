@@ -15,6 +15,7 @@ public sealed class FittingsScreen(FittingWorkshop workshop, GameData types, Own
     public string Id   => "fittings";
     public string Name => ShellText.NavFitting;
     public string Icon => "ship";
+    public string Heading => ShellText.NavGroupShips;
 
     private sealed record InGame(OwnCharacter Whose, List<EsiFittingData> Fits);
     private sealed record Rules(DogmaData Data, FittingCatalog Catalog);

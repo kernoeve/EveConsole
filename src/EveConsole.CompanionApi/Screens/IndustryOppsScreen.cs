@@ -10,6 +10,7 @@ public sealed class IndustryOppsScreen(IndustryOpportunitiesService industry, Ap
     public string Id   => "industryopps";
     public string Name => ShellText.NavIndustryOpportunities;
     public string Icon => "trend";
+    public string Heading => ShellText.NavGroupIndustry;
 
     private readonly Slowly<IndustryOppsResult> _found = new(TimeSpan.FromMinutes(30), "industry opportunities", errors);
 

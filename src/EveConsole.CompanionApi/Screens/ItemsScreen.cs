@@ -15,6 +15,7 @@ public sealed class ItemsScreen(ItemDetailsService details, GameData game, Marke
     public string Id   => "items";
     public string Name => ShellText.NavItemBrowser;
     public string Icon => "item";
+    public string Heading => ShellText.NavGroupAssets;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

@@ -11,6 +11,7 @@ public sealed class SkillPlansScreen(SkillService skills, SkillPlanStore plans) 
     public string Id   => "skillplans";
     public string Name => ShellText.NavSkillPlans;
     public string Icon => "book";
+    public string Heading => ShellText.NavGroupGeneral;
 
     private sealed record Plan(SkillPlanListed Listed, SkillPilot Pilot, List<SkillLevel> Levels, List<TrainingStep> Steps)
     {

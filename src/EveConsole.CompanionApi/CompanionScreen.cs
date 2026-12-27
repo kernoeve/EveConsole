@@ -11,6 +11,8 @@ public interface ICompanionScreen
     /// <summary>As the PC's own menu has it.</summary>
     string Name { get; }
     string Icon { get; }
+    /// <summary>What it is under in the PC's own menu.</summary>
+    string Heading { get; }
     /// <summary>A shorter name for the bottom of the screen, where the whole of it has no room.</summary>
     string? Short => null;
 

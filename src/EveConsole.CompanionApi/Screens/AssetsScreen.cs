@@ -14,6 +14,7 @@ public sealed class AssetsScreen(AssetList assets) : ICompanionScreen
     public string Id   => "assets";
     public string Name => ShellText.NavAssets;
     public string Icon => "item";
+    public string Heading => ShellText.NavGroupAssets;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

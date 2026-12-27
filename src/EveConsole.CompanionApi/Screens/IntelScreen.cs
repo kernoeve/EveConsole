@@ -16,6 +16,7 @@ public sealed class IntelScreen(IntelSnapshotService intel, IntelDistanceService
     public string Id   => "intel";
     public string Name => ShellText.NavIntel;
     public string Icon => "eye";
+    public string Heading => ShellText.NavGroupStructures;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

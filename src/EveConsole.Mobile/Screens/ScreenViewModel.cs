@@ -246,13 +246,19 @@ public sealed class MoreViewModel : Observable
 {
     public MoreViewModel(PhoneViewModel app, IEnumerable<MenuEntry> screens)
     {
-        Screens = [.. screens.Select(s => new TabVm(s.Id, s.Name, Icons.Of(s.Icon), () => app.Go(s.Id, s.Name)))];
+        Groups = [.. screens.GroupBy(s => s.Group ?? "").Select(g => new MenuGroupVm(g.Key, [.. g.Select(s => new TabVm(s.Id, s.Name, Icons.Of(s.Icon), () => app.Go(s.Id, s.Name)))]))];
         Connection = new("", MobileText.PhoneSettings, Icons.Of("settings"), app.ShowConnection);
     }
 
-    public IReadOnlyList<TabVm> Screens { get; }
-    public bool NoScreens => Screens.Count == 0;
+    public IReadOnlyList<MenuGroupVm> Groups { get; }
+    public bool NoScreens => Groups.Count == 0;
     public TabVm Connection { get; }
+}
+
+/// <summary>The screens under one heading of the menu. An EVE Console from before there were headings has them all under none.</summary>
+public sealed record MenuGroupVm(string Name, IReadOnlyList<TabVm> Screens)
+{
+    public bool HasName => Name.Length > 0;
 }
 
 /// <summary>A way to a screen: at the bottom, or in the menu.</summary>

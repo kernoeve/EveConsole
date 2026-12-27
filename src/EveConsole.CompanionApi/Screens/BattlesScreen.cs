@@ -21,6 +21,7 @@ public sealed class BattlesScreen(BattleReportService battles, CorpActivityServi
     public string Id   => "battles";
     public string Name => ShellText.NavBattleReport;
     public string Icon => "swords";
+    public string Heading => ShellText.NavGroupCorp;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

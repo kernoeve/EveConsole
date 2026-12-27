@@ -13,6 +13,7 @@ public sealed class MailScreen(EveMailService mail, OwnerDirectory owners) : ICo
     public string Id   => "mail";
     public string Name => ShellText.NavEveMail;
     public string Icon => "mail";
+    public string Heading => ShellText.NavGroupCommunication;
 
     private static int? Folder(string? show) => show switch { Unread => EveMailService.UnreadFolder, Inbox => 1, Sent => 2, Corporation => 4, Alliance => 8, _ => null };
 

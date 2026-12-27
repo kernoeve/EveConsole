@@ -13,6 +13,7 @@ public sealed class WalletScreen(WalletLedger ledger, OwnerDirectory owners) : I
     public string Id   => "wallet";
     public string Name => ShellText.NavWallet;
     public string Icon => "wallet";
+    public string Heading => ShellText.NavGroupFinance;
 
     private sealed record Holder(string Type, long Id, string Name)
     {

@@ -10,6 +10,7 @@ public sealed class DensScreen(MercenaryDenStore store) : ICompanionScreen
     public string Id   => "dens";
     public string Name => ShellText.NavMercenaryDens;
     public string Icon => "boxes";
+    public string Heading => ShellText.NavGroupCorp;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

@@ -11,6 +11,7 @@ public sealed class MarketLevelsScreen(MarketLevelService levels) : ICompanionSc
     public string Id   => "marketlevels";
     public string Name => ShellText.NavMarketLevels;
     public string Icon => "bars";
+    public string Heading => ShellText.NavGroupMarket;
 
     private sealed record Item(MarketLevelRowData Row, long Target)
     {

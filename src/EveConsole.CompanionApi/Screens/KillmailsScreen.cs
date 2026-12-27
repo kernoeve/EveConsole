@@ -13,6 +13,7 @@ public sealed class KillmailsScreen(KillmailBrowserService kills, OwnerDirectory
     public string Id   => "killmails";
     public string Name => ShellText.NavKillmails;
     public string Icon => "skull";
+    public string Heading => ShellText.NavGroupCorp;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

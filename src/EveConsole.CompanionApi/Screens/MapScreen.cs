@@ -19,6 +19,7 @@ public sealed class MapScreen(SystemViewService systems, CharacterWhereabouts wh
     public string Id   => "map";
     public string Name => ShellText.NavUniverseMap;
     public string Icon => "map";
+    public string Heading => ShellText.NavGroupStructures;
 
     /// <summary>The page about a system, for every screen that names one.</summary>
     public static string Page(int system) => string.Create(CultureInfo.InvariantCulture, $"map/{system}");

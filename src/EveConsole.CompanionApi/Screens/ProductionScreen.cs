@@ -13,6 +13,7 @@ public sealed class ProductionScreen(ProductionPlanStore plans, ProductionPlanne
     public string Id   => "production";
     public string Name => ShellText.NavProductionCalc;
     public string Icon => "blueprint";
+    public string Heading => ShellText.NavGroupIndustry;
 
     private readonly Slowly<PlannedPlan> _worked = new(TimeSpan.FromMinutes(10), "a production plan", errors);
 

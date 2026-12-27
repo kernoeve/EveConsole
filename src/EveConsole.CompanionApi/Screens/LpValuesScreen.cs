@@ -13,6 +13,7 @@ public sealed class LpValuesScreen(LpValueService values) : ICompanionScreen
     public string Id   => "lp";
     public string Name => ShellText.NavLpMarketValues;
     public string Icon => "medal";
+    public string Heading => ShellText.NavGroupMarket;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

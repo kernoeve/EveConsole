@@ -11,6 +11,7 @@ public sealed class AlarmsScreen(AlarmStore store, AlarmConditionRegistry condit
     public string Id   => "alarms";
     public string Name => ShellText.TabAlarms;
     public string Icon => "alarm";
+    public string Heading => ShellText.NavGroupGeneral;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

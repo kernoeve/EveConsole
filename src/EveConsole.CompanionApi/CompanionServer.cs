@@ -146,7 +146,7 @@ public sealed class CompanionServer(CompanionSettings settings, CompanionIdentit
             if (!await feed.DismissAlertAsync(asked.Key, http.RequestAborted).ConfigureAwait(false)) throw new RefusedException(CompanionErrors.BadRequest);
         });
         Known(app, HttpMethods.Get, CompanionApi.Screens, (http, _) =>
-            SayAsync(http, new MenuReply([.. _screens.Select(s => new MenuEntry(s.Id, s.Name, s.Icon, s.Short))]), CompanionJson.Default.MenuReply));
+            SayAsync(http, new MenuReply([.. _screens.Select(s => new MenuEntry(s.Id, s.Name, s.Icon, s.Short, s.Heading))]), CompanionJson.Default.MenuReply));
         Known(app, HttpMethods.Get, CompanionApi.Screens + "/{id}", async (http, _) =>
         {
             var q = http.Request.Query;

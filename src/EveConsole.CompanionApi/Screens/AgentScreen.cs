@@ -12,6 +12,7 @@ public sealed class AgentScreen(LookUpConversation agent) : ICompanionScreen
     public string Id   => "agent";
     public string Name => SettingsText.TabAiAgent;
     public string Icon => "agent";
+    public string Heading => ShellText.NavGroupCommunication;
 
     public Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

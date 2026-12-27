@@ -15,6 +15,7 @@ public sealed class TradeScreen(TradeOpportunitiesService trades, MarketGroupLis
     public string Id   => "trade";
     public string Name => ShellText.NavTradeOpportunities;
     public string Icon => "swap";
+    public string Heading => ShellText.NavGroupMarket;
 
     private sealed record Place(long Id, string Name);
 

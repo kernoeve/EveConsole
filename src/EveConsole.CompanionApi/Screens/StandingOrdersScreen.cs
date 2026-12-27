@@ -11,6 +11,7 @@ public sealed class StandingOrdersScreen(StandingBuyOrderService standing) : ICo
     public string Id   => "standing";
     public string Name => ShellText.NavStandingBuyOrders;
     public string Icon => "tag";
+    public string Heading => ShellText.NavGroupMarket;
 
     private readonly Kept<List<StandingBuyOrderRow>> _all = new(TimeSpan.FromMinutes(1));
 

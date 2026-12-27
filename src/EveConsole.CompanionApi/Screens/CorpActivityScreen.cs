@@ -13,6 +13,7 @@ public sealed class CorpActivityScreen(CorpActivityService activity, CorpTop10Ex
     public string Id   => "corp";
     public string Name => ShellText.NavCorpActivity;
     public string Icon => "shield";
+    public string Heading => ShellText.NavGroupCorp;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {

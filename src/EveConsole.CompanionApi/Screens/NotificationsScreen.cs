@@ -12,6 +12,7 @@ public sealed class NotificationsScreen(NotificationLog log, OwnerDirectory owne
     public string Id   => "notifications";
     public string Name => ShellText.NavNotifications;
     public string Icon => "bell";
+    public string Heading => ShellText.NavGroupCommunication;
 
     public async Task<ScreenReply> ShowAsync(ScreenAsk ask, CancellationToken ct)
     {
