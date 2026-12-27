@@ -1,4 +1,5 @@
 using EveConsole.Data;
+using EveConsole.Localization;
 using EveConsole.Models;
 using Microsoft.EntityFrameworkCore;
 
@@ -58,11 +59,36 @@ public sealed record ItemDetails(SdeType Type, int CategoryId, ItemAttributes At
 {
     private const int SkillCategoryId = 16;
 
+    /// <summary>What kind of thing it is, in English.</summary>
+    public string Group { get; init; } = "";
+
     public bool IsSkill => CategoryId == SkillCategoryId;
 }
 
 /// <summary>Where an order is: the station or structure, when it is known, and its system.</summary>
-public sealed record OrderPlace(PlaceInfo? Known, SystemInfo? System);
+public sealed record OrderPlace(PlaceInfo? Known, SystemInfo? System)
+{
+    /// <summary>
+    /// What to call it: an NPC station in the interface language, a structure as named. One without a name falls to
+    /// <paramref name="named"/> (only right when the source is that structure), and then to its system and why there is no name.
+    /// </summary>
+    public string Shown(long locationId, string named = "")
+    {
+        if (!string.IsNullOrWhiteSpace(Known?.Name)) return Known.Shown;
+        if (locationId < GameData.FirstStructureId) return string.Format(AssetsText.FallbackStationName, locationId);
+        if (named.Length > 0) return named;
+
+        // ⚠️ A structure we have no docking rights to (403) cannot be named: ESI only tells you what one is called if you
+        // can dock there. That is permanent, not a gap waiting to fill, so it is said.
+        var reason = Known?.Status switch
+        {
+            StructureStatus.NoAccess => AssetsText.LocPrivateStructure,
+            StructureStatus.NotFound => AssetsText.LocUnanchoredStructure,
+            _                        => AssetsText.LocPlayerStructure,
+        };
+        return System is { Name.Length: > 0 } system ? $"{system.Shown} - {reason}" : reason;
+    }
+}
 
 /// <summary>What there is to know about one item, for the Item Browser. Names are English.</summary>
 public sealed class ItemDetailsService(IDbContextFactory<AppDbContext> dbFactory, ProductionCalculatorService calculator, ReprocessingYields yields)
@@ -83,8 +109,8 @@ public sealed class ItemDetailsService(IDbContextFactory<AppDbContext> dbFactory
 
         var type = await db.SdeTypes.AsNoTracking().FirstOrDefaultAsync(t => t.TypeId == typeId, ct).ConfigureAwait(false);
         if (type is null) return null;
-        var categoryId = await db.SdeGroups.AsNoTracking().Where(g => g.GroupId == type.GroupId)
-            .Select(g => g.CategoryId).FirstOrDefaultAsync(ct).ConfigureAwait(false);
+        var group = await db.SdeGroups.AsNoTracking().Where(g => g.GroupId == type.GroupId)
+            .Select(g => new { g.CategoryId, g.Name }).FirstOrDefaultAsync(ct).ConfigureAwait(false);
 
         var attributes   = await AttributesAsync(db, typeId, ct).ConfigureAwait(false);
         var industry     = await IndustryAsync(db, typeId, ct).ConfigureAwait(false);
@@ -108,7 +134,7 @@ public sealed class ItemDetailsService(IDbContextFactory<AppDbContext> dbFactory
             && run.Build is > 0m)
             copyRun = run.Build;
 
-        var item = new ItemDetails(type, categoryId, attributes, industry, blueprint, requirements, [],
+        var item = new ItemDetails(type, group?.CategoryId ?? 0, attributes, industry, blueprint, requirements, [],
             price is null ? null : priceType switch
             {
                 MarketPriceType.Buy  => price.BuyPrice,
@@ -118,7 +144,7 @@ public sealed class ItemDetailsService(IDbContextFactory<AppDbContext> dbFactory
             priceType, buildCost, copyRun,
             await db.ReprocessingItemValues.AsNoTracking().Where(v => v.TypeId == typeId)
                 .Select(v => (double?)v.Value).FirstOrDefaultAsync(ct).ConfigureAwait(false),
-            await yields.LoadAsync(ct).ConfigureAwait(false));
+            await yields.LoadAsync(ct).ConfigureAwait(false)) { Group = group?.Name ?? "" };
 
         return item.IsSkill ? item with { RequiredFor = await RequiredForAsync(db, typeId, ct).ConfigureAwait(false) } : item;
     }

@@ -592,4 +592,10 @@
   <data name="BackupUnreadable" xml:space="preserve">
     <value>备份本身无法读取：{0}</value>
   </data>
+  <data name="CompanionKeyLocked" xml:space="preserve">
+    <value>无法打开手机用来识别此 EVE Console 的已保存密钥。如果更改过数据库密码，请在下方创建新密钥并重新配对手机。</value>
+  </data>
+  <data name="AlarmActionPhone" xml:space="preserve">
+    <value>通知我的手机</value>
+  </data>
 </root>

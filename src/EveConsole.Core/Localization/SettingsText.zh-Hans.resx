@@ -4639,4 +4639,85 @@ iPhone：在 ntfy 应用中添加主题并输入此主题。如果服务器不�
   <data name="DestinationUsedByTasks" xml:space="preserve">
     <value>“{0}”正被以下计划任务使用：{1}。请先将它们改到别处。</value>
   </data>
+  <data name="TabCompanion" xml:space="preserve">
+    <value>手机应用</value>
+  </data>
+  <data name="CompanionNote" xml:space="preserve">
+    <value>让 EVE Console 手机应用通过你的家庭网络或你自己的 VPN 读取这台电脑上的数据。不会经过 eveconsole.com 或任何其他人。这台电脑需要开着，并且 EVE Console 或其后台服务正在运行。</value>
+  </data>
+  <data name="CompanionFirewallNote" xml:space="preserve">
+    <value>如果手机无法连接，最可能的原因是这台电脑的防火墙：需要允许 EVE Console 通过专用网络。Windows 首次会询问。</value>
+  </data>
+  <data name="CompanionEnable" xml:space="preserve">
+    <value>允许手机连接到这台电脑</value>
+  </data>
+  <data name="CompanionExtra" xml:space="preserve">
+    <value>其他地址</value>
+  </data>
+  <data name="CompanionExtraHint" xml:space="preserve">
+    <value>可选：这台电脑在你的 VPN 上的名称或地址</value>
+  </data>
+  <data name="CompanionExtraInvalid" xml:space="preserve">
+    <value>这不是地址。请输入名称或 IP 地址；如果端口不同，请在冒号后写上端口。</value>
+  </data>
+  <data name="CompanionPhones" xml:space="preserve">
+    <value>已允许的手机</value>
+  </data>
+  <data name="CompanionNoPhones" xml:space="preserve">
+    <value>暂无。</value>
+  </data>
+  <data name="CompanionAdd" xml:space="preserve">
+    <value>添加手机</value>
+  </data>
+  <data name="CompanionScanTitle" xml:space="preserve">
+    <value>用手机应用扫描</value>
+  </data>
+  <data name="CompanionScanNote" xml:space="preserve">
+    <value>十分钟内允许一部手机。谁先扫描谁就会被允许，所以不要分享它的图片。</value>
+  </data>
+  <data name="CompanionCopyLink" xml:space="preserve">
+    <value>复制为链接</value>
+  </data>
+  <data name="CompanionLetIn" xml:space="preserve">
+    <value>“{0}”已连接。</value>
+  </data>
+  <data name="CompanionExpired" xml:space="preserve">
+    <value>代码已过期。请重新添加手机以获取新代码。</value>
+  </data>
+  <data name="CompanionSeen" xml:space="preserve">
+    <value>{0}，最近连接：{1}</value>
+  </data>
+  <data name="CompanionRemoveTitle" xml:space="preserve">
+    <value>移除手机</value>
+  </data>
+  <data name="CompanionRemoveConfirm" xml:space="preserve">
+    <value>移除“{0}”？重新添加之前它将无法读取任何内容。</value>
+  </data>
+  <data name="CompanionNoAddress" xml:space="preserve">
+    <value>这台电脑没有手机可以访问的地址。请将其连接到网络，或在上方输入地址。</value>
+  </data>
+  <data name="CompanionNewKey" xml:space="preserve">
+    <value>创建新密钥</value>
+  </data>
+  <data name="CompanionNewKeyConfirm" xml:space="preserve">
+    <value>创建新密钥？所有手机都需要重新添加。</value>
+  </data>
+  <data name="CompanionNoCamera" xml:space="preserve">
+    <value>没有摄像头？请在手机上按“不用摄像头连接”，并输入此地址：</value>
+  </data>
+  <data name="CompanionCompareTitle" xml:space="preserve">
+    <value>“{0}”想要连接</value>
+  </data>
+  <data name="CompanionCompareNote" xml:space="preserve">
+    <value>手机上显示的是同一个数字吗？如果不是，可能是其他人在尝试连接。</value>
+  </data>
+  <data name="CompanionCompareYes" xml:space="preserve">
+    <value>是，允许连接</value>
+  </data>
+  <data name="CompanionCompareNo" xml:space="preserve">
+    <value>否</value>
+  </data>
+  <data name="CompanionCompareRefused" xml:space="preserve">
+    <value>未允许“{0}”连接。</value>
+  </data>
 </root>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
+  <uses-permission android:name="android.permission.INTERNET" />
+  <!-- The app's own lock, for those who turn it on. -->
+  <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+  <!-- Notifications: shown, and the connection to the PC kept while the app is closed and after the phone was started anew.
+       A service that keeps to one device over the network has to be allowed to change it, which this one never does. -->
+  <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
+  <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.CHANGE_NETWORK_STATE" />
+  <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+  <uses-feature android:name="android.hardware.camera" android:required="false" />
+  <!-- ⚠️ No backup: the key that lets this phone in stays in it, so what else was kept is of no use on another. -->
+  <application android:label="EVE Console" android:icon="@mipmap/icon" android:allowBackup="false" android:supportsRtl="true">
+    <!-- The library's own page turns the phone on its side. -->
+    <activity android:name="com.journeyapps.barcodescanner.CaptureActivity" android:screenOrientation="fullSensor" tools:replace="android:screenOrientation" />
+  </application>
+</manifest>

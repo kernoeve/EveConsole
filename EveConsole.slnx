@@ -2,8 +2,11 @@
   <Folder Name="/src/">
     <Project Path="src/EveConsole.Agent/EveConsole.Agent.csproj" />
     <Project Path="src/EveConsole.App/EveConsole.App.csproj" />
+    <Project Path="src/EveConsole.Companion/EveConsole.Companion.csproj" />
+    <Project Path="src/EveConsole.CompanionApi/EveConsole.CompanionApi.csproj" />
     <Project Path="src/EveConsole.Core/EveConsole.Core.csproj" />
     <Project Path="src/EveConsole.Mcp/EveConsole.Mcp.csproj" />
+    <Project Path="src/EveConsole.Mobile/EveConsole.Mobile.csproj" />
     <Project Path="src/EveConsole.Worker/EveConsole.Worker.csproj" />
   </Folder>
   <Folder Name="/tests/">
@@ -16,6 +19,7 @@
     <Project Path="tools/AlarmCheck/AlarmCheck.csproj" />
     <Project Path="tools/BattleReportCheck/BattleReportCheck.csproj" />
     <Project Path="tools/ClientLayoutCheck/ClientLayoutCheck.csproj" />
+    <Project Path="tools/CompanionCheck/CompanionCheck.csproj" />
     <Project Path="tools/EsiPollingCheck/EsiPollingCheck.csproj" />
     <Project Path="tools/FakeEsi/FakeEsi.csproj" />
     <Project Path="tools/FakeVoice/FakeVoice.csproj" />

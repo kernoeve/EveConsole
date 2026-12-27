@@ -314,6 +314,13 @@ jobs:
         if: matrix.part == 'agent'
         run: dotnet run --project tools/McpCheck/McpCheck.csproj -c Release
 
+      # ⚠️ The one server that listens to the whole network. The real one on a real port, asked by the phone app's own
+      # end of it: a phone let in by a code, once; those that were not, or no longer are, told nothing; and the phone
+      # itself talking to nobody who has not the key it was shown.
+      - name: Phone app server check
+        if: matrix.part == 'agent'
+        run: dotnet run --project tools/CompanionCheck/CompanionCheck.csproj -c Release
+
       - name: Store check
         if: matrix.part == 'agent'
         run: dotnet run --project tools/StoreCheck/StoreCheck.csproj -c Release
@@ -506,6 +513,12 @@ jobs:
         env:
           EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
         run: dotnet run --project tools/McpCheck/McpCheck.csproj -c Release -- --require-pg
+
+      - name: Phone app server check on Linux and PostgreSQL
+        if: matrix.part == 'build'
+        env:
+          EVECONSOLE_PG: Host=localhost;Port=5432;Database=eveconsole;Username=eveconsole;Password=ci-only
+        run: dotnet run --project tools/CompanionCheck/CompanionCheck.csproj -c Release -- --require-pg --only-pg
 
       # The worker has just built the whole schema in an empty database, and that database is
       # still running — the one place in CI with every table PostgreSQL will see. So PgSqlCheck

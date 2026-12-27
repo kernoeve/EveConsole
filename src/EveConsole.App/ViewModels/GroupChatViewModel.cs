@@ -143,7 +143,7 @@ public sealed partial class GroupLineVm : ReactiveObject, IChatLine
         IsDeleted = deleted != JabberDeleted.No;
         Emotes = IsDeleted ? EmoteSet.None : emotes ?? EmoteSet.None;
         Sender = sender;
-        Body = IsDeleted ? DeletedText(deleted, deletedReason) : body;
+        Body = IsDeleted ? JabberDeleted.Text(deleted, deletedReason) : body;
         When = when;
         Channel = channel;
         IsMention = isMention && !IsDeleted;
@@ -233,11 +233,6 @@ public sealed partial class GroupLineVm : ReactiveObject, IChatLine
         Reactions.Clear();
         foreach (var c in counts ?? []) Reactions.Add(new ReactionChipVm(c));
     }
-
-    public static string DeletedText(int deleted, string reason) =>
-        deleted != JabberDeleted.ByModerator ? JabberText.MessageDeleted
-        : reason.Length > 0 ? string.Format(CultureInfo.CurrentCulture, JabberText.MessageRemovedReason, reason)
-        : JabberText.MessageRemoved;
 
     public long Id { get; }
     public string Sender { get; }

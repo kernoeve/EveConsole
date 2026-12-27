@@ -75,19 +75,12 @@ public sealed partial class GroupChatViewModel
 
     // ── A channel's conversation ──────────────────────────────────────────────
 
-    internal static string RepliesText(int replies) => replies switch
-    {
-        0 => "",
-        1 => EveChatText.OneReply,
-        _ => string.Format(CultureInfo.CurrentCulture, EveChatText.Replies, replies),
-    };
-
     /// <summary>An EVEChat message as Group Chat shows it, in its channel or in its thread.</summary>
     internal static GroupLineVm ToEveChatLine(EveChatSaid said, bool inThread = false)
     {
         var (session, m) = (said.Session, said.Message);
         var words   = ChatWords.Shown(m);
-        var replies = inThread ? "" : RepliesText(m.Replies);
+        var replies = inThread ? "" : ChatWords.Replies(m.Replies);
         if (replies.Length > 0 && session.UnreadIn(m.Id) is > 0 and var unread)
             replies += " · " + string.Format(CultureInfo.CurrentCulture, EveChatText.NewReplies, unread);
         var root = !inThread && m.ThreadId is { } thread ? session.Seen(thread) : null;

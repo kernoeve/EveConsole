@@ -2746,4 +2746,7 @@
   <data name="UrgencyCaps" xml:space="preserve">
     <value>URGENCE</value>
   </data>
+  <data name="PhoneNote" xml:space="preserve">
+    <value>Affiché sur chaque téléphone associé dans Paramètres → Application mobile où les notifications d’alarmes sont activées.</value>
+  </data>
 </root>

@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>내 EVE Console에 연결</value>
+  </data>
+  <data name="WelcomeText" xml:space="preserve">
+    <value>PC에서 EVE Console을 열고 설정 → 휴대폰 앱(으)로 이동하세요. 켠 다음 “휴대폰 추가”를 누르고 표시된 코드를 스캔하세요.</value>
+  </data>
+  <data name="Scan" xml:space="preserve">
+    <value>코드 스캔</value>
+  </data>
+  <data name="ScanPrompt" xml:space="preserve">
+    <value>PC에 표시된 코드에 카메라를 맞추세요</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>대신 링크 붙여넣기</value>
+  </data>
+  <data name="NotACode" xml:space="preserve">
+    <value>EVE Console의 코드가 아닙니다.</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>연결 중…</value>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>이 휴대폰을 연결할까요?</value>
+  </data>
+  <data name="ConfirmText" xml:space="preserve">
+    <value>링크가 이 휴대폰을 {0}의 EVE Console에 연결하려고 합니다. 방금 직접 만든 링크인 경우에만 계속하세요.</value>
+  </data>
+  <data name="ConfirmReplaces" xml:space="preserve">
+    <value>{0}을(를) 대체합니다.</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>연결</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>취소</value>
+  </data>
+  <data name="ProblemUnreachable" xml:space="preserve">
+    <value>이 휴대폰이 PC에 연결할 수 없습니다. 둘 다 같은 네트워크나 VPN에 있어야 하고, EVE Console이 실행 중이어야 하며, PC 방화벽에서 허용되어야 합니다.</value>
+  </data>
+  <data name="ProblemNotTheSame" xml:space="preserve">
+    <value>EVE Console 대신 다른 것이 응답했으며 본인의 것임을 증명하지 못했습니다. 아무것도 전송하지 않았습니다.</value>
+  </data>
+  <data name="ProblemBadCode" xml:space="preserve">
+    <value>이미 사용했거나 만료된 코드입니다. PC에서 새로 만드세요.</value>
+  </data>
+  <data name="ProblemRemoved" xml:space="preserve">
+    <value>이 휴대폰은 PC에서 제거되었습니다. 다시 연결하려면 새 코드를 스캔하세요.</value>
+  </data>
+  <data name="ProblemTooMany" xml:space="preserve">
+    <value>지금은 PC가 더 이상 시도를 받지 않습니다. 1분 후 다시 시도하세요.</value>
+  </data>
+  <data name="ProblemFailed" xml:space="preserve">
+    <value>PC가 응답했지만 문제가 발생했습니다. 자세한 내용은 PC의 오류 로그에 있습니다.</value>
+  </data>
+  <data name="LeftUntold" xml:space="preserve">
+    <value>이 휴대폰의 연결을 끊었지만 PC에 알리지 못했습니다. PC 설정에서도 휴대폰을 제거하세요.</value>
+  </data>
+  <data name="CannotReach" xml:space="preserve">
+    <value>{0}에 연결할 수 없습니다.</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>업데이트: {0}</value>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>개요</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>새로 고침</value>
+  </data>
+  <data name="Last24Hours" xml:space="preserve">
+    <value>24시간</value>
+  </data>
+  <data name="Last7Days" xml:space="preserve">
+    <value>7일</value>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>30일</value>
+  </data>
+  <data name="Alerts" xml:space="preserve">
+    <value>경보</value>
+  </data>
+  <data name="NoAlerts" xml:space="preserve">
+    <value>활성 경보가 없습니다.</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>해제</value>
+  </data>
+  <data name="Activity" xml:space="preserve">
+    <value>활동 요약</value>
+  </data>
+  <data name="CurrentState" xml:space="preserve">
+    <value>현재 상태</value>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>거래소 판매</value>
+  </data>
+  <data name="Purchases" xml:space="preserve">
+    <value>거래소 구매</value>
+  </data>
+  <data name="JobsDelivered" xml:space="preserve">
+    <value>완료된 작업</value>
+  </data>
+  <data name="Kills" xml:space="preserve">
+    <value>플레이어 함선 킬</value>
+  </data>
+  <data name="Losses" xml:space="preserve">
+    <value>함선 손실</value>
+  </data>
+  <data name="SellOrders" xml:space="preserve">
+    <value>미체결 판매 주문</value>
+  </data>
+  <data name="BuyOrders" xml:space="preserve">
+    <value>미체결 구매 주문</value>
+  </data>
+  <data name="Contracts" xml:space="preserve">
+    <value>미체결 계약</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>진행 중인 산업 작업</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>이 EVE Console에 로그인한 캐릭터가 아직 없습니다.</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>연결</value>
+  </data>
+  <data name="ConnectedTo" xml:space="preserve">
+    <value>연결 대상</value>
+  </data>
+  <data name="AddressesLabel" xml:space="preserve">
+    <value>주소</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>EVE Console 버전</value>
+  </data>
+  <data name="Leave" xml:space="preserve">
+    <value>이 휴대폰 연결 끊기</value>
+  </data>
+  <data name="LeaveNote" xml:space="preserve">
+    <value>PC 목록에서 제거되고 표시했던 내용을 잊습니다. 다시 연결하려면 새 코드를 스캔하세요.</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>뒤로</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>더보기</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>확인</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>검색</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>찾은 항목이 없습니다.</value>
+  </data>
+  <data name="NoMoreScreens" xml:space="preserve">
+    <value>더 많은 화면을 보려면 PC의 EVE Console을 최신 버전으로 업데이트하세요.</value>
+  </data>
+  <data name="ProblemGone" xml:space="preserve">
+    <value>더 이상 존재하지 않습니다.</value>
+  </data>
+  <data name="SpanDays" xml:space="preserve">
+    <value>{0}일 {1}시간</value>
+  </data>
+  <data name="SpanHours" xml:space="preserve">
+    <value>{0}시간 {1}분</value>
+  </data>
+  <data name="SpanMinutes" xml:space="preserve">
+    <value>{0}분 {1}초</value>
+  </data>
+  <data name="PhoneSettings" xml:space="preserve">
+    <value>설정</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>알림</value>
+  </data>
+  <data name="NotifyAlarms" xml:space="preserve">
+    <value>알람</value>
+  </data>
+  <data name="NotifyAlarmsNote" xml:space="preserve">
+    <value>“내 휴대폰에 알림” 동작이 있는 알람입니다. PC의 EVE Console에서 알람에 추가하세요.</value>
+  </data>
+  <data name="NotifyMessages" xml:space="preserve">
+    <value>나에게 온 메시지</value>
+  </data>
+  <data name="NotifyMessagesNote" xml:space="preserve">
+    <value>다이렉트 메시지와 나를 언급한 채팅입니다.</value>
+  </data>
+  <data name="NotifyNote" xml:space="preserve">
+    <value>이를 위해 휴대폰이 PC에 연결된 상태를 유지하며, 그동안 작은 무음 알림이 표시됩니다. 알림은 다른 곳을 거치지 않고 PC에서 바로 옵니다.</value>
+  </data>
+  <data name="NotifyRefused" xml:space="preserve">
+    <value>이 휴대폰에서 EVE Console의 알림이 허용되지 않습니다. 휴대폰 설정에서 허용한 뒤 다시 시도하세요.</value>
+  </data>
+  <data name="NotifyWatching" xml:space="preserve">
+    <value>알림을 위해 {0}에 연결됨</value>
+  </data>
+  <data name="WithoutCamera" xml:space="preserve">
+    <value>카메라 없이 연결</value>
+  </data>
+  <data name="AddressTitle" xml:space="preserve">
+    <value>PC 주소</value>
+  </data>
+  <data name="AddressNote" xml:space="preserve">
+    <value>PC의 EVE Console에서 설정 → 휴대폰 앱으로 이동해 “휴대폰 추가”를 누르세요. 주소는 코드 옆에 표시됩니다.</value>
+  </data>
+  <data name="NotAnAddress" xml:space="preserve">
+    <value>주소가 아닙니다. {0}와 같은 형식입니다.</value>
+  </data>
+  <data name="NotOffered" xml:space="preserve">
+    <value>먼저 PC의 EVE Console에서 “휴대폰 추가”를 누른 뒤 다시 시도하세요.</value>
+  </data>
+  <data name="CompareTitle" xml:space="preserve">
+    <value>같은 숫자인가요?</value>
+  </data>
+  <data name="CompareNote" xml:space="preserve">
+    <value>PC의 EVE Console에도 숫자가 표시됩니다. 이 숫자와 같으면 PC에서 휴대폰을 허용하세요.</value>
+  </data>
+  <data name="NotLetIn" xml:space="preserve">
+    <value>PC에서 이 휴대폰을 허용하지 않았습니다.</value>
+  </data>
+  <data name="LockSwitch" xml:space="preserve">
+    <value>앱 잠금</value>
+  </data>
+  <data name="LockNote" xml:space="preserve">
+    <value>열 때 지문, 얼굴 또는 휴대폰 PIN을 요청합니다.</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>잠금 해제</value>
+  </data>
+  <data name="UnlockTitle" xml:space="preserve">
+    <value>EVE Console 잠금 해제</value>
+  </data>
+  <data name="AppVersionLabel" xml:space="preserve">
+    <value>휴대폰 앱 버전</value>
+  </data>
+  <data name="Licences" xml:space="preserve">
+    <value>라이선스</value>
+  </data>
+</root>

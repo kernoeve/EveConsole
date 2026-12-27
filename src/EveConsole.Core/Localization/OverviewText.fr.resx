@@ -484,9 +484,6 @@
   <data name="AlertAssetSafetyDeadline" xml:space="preserve">
     <value>{0} : objets placés dans le système de protection des biens le {1} — choisissez une destination avant le {2:d MMM HH:mm} (il reste {3} j), sinon le jeu en choisira une.</value>
   </data>
-  <data name="AlertAssetSafety" xml:space="preserve">
-    <value>{0} : objets placés dans le système de protection des biens le {1}.</value>
-  </data>
   <data name="StatusPanelsFailed" xml:space="preserve">
     <value>{0} en échec, voir le journal des erreurs</value>
   </data>

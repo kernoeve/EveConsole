@@ -19,20 +19,16 @@ public sealed class MercenaryDenRowVm : ReactiveObject
         Info = info;
         if (info.TypeId > 0) _ = ItemIcons.LoadAsync(info.TypeId, b => Icon = b);
         Location      = info.Security is { } sec ? $"{info.SystemName} {SecurityLevel.Text(sec)}" : info.SystemName;
-        StateText     = CorpStructuresViewModel.DenStateLabel(info.State);
+        StateText     = CorpStructureWords.DenStateLabel(info.State);
         Infomorphs    = info.ReadAt is null ? "" : info.Infomorphs.ToString("N0", CultureInfo.CurrentCulture);
         PerHour       = info.InfomorphsPerHour is { } h ? h.ToString(h < 10 ? "N1" : "N0", CultureInfo.CurrentCulture) : "";
-        Development   = info.ReadAt is null ? "" : LevelText(info.DevelopmentLevel, info.DevelopmentAmount);
-        Anarchy       = info.ReadAt is null ? "" : LevelText(info.AnarchyLevel, info.AnarchyAmount);
+        Development   = info.ReadAt is null ? "" : CorpStructureWords.DenLevel(info.DevelopmentLevel, info.DevelopmentAmount);
+        Anarchy       = info.ReadAt is null ? "" : CorpStructureWords.DenLevel(info.AnarchyLevel, info.AnarchyAmount);
         AnarchyHigh   = info.AnarchyLevel >= anarchyAlertLevel;
         Reinforced    = info.ReinforcedUntil is { } r && r > now ? $"{PiFormat.When(r)} ({PiFormat.Relative(r, now)})" : "";
         var open      = info.Operations.Count(o => o.State is "Available" or "Started");
         Operations    = open > 0 ? open.ToString(CultureInfo.CurrentCulture) : "";
     }
-
-    /// <summary>"3 · 72" — the level, then the amount out of 100.</summary>
-    internal static string LevelText(int level, long amount) =>
-        string.Format(CorpText.DenLevelValue, CorpStructuresViewModel.Level(level), amount);
 
     public string Owner        => Info.Owner;
     public string Planet       => Info.Planet;
@@ -196,20 +192,10 @@ public class MercenaryDensViewModel : ReactiveObject, IPeriodicRefresh
         DetailFields.Add(new(CorpText.CsSkyRead, d.ReadAt is { } at ? PiFormat.When(at) : CorpText.CsSkyNotRead));
 
         foreach (var o in d.Operations)
-            OperationRows.Add(new MercenaryOperationRowVm(MtoStateLabel(o.State),
+            OperationRows.Add(new MercenaryOperationRowVm(CorpStructureWords.OperationState(o.State),
                 o.Expires > now ? $"{PiFormat.When(o.Expires)} ({PiFormat.Relative(o.Expires, now)})" : PiFormat.When(o.Expires),
                 PiFormat.When(o.SeenAt), o.State is "Available" or "Started"));
         HasOperations = OperationRows.Count > 0;
         HasDetail     = true;
     }
-
-    internal static string MtoStateLabel(string state) => state switch
-    {
-        "Available" => CorpText.MtoAvailable,
-        "Started"   => CorpText.MtoStarted,
-        "Completed" => CorpText.MtoCompleted,
-        "Expired"   => CorpText.MtoExpired,
-        "Removed"   => CorpText.MtoRemoved,
-        _           => state,
-    };
 }

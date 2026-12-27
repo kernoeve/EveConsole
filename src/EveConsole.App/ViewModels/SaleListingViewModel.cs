@@ -9,7 +9,6 @@ using EveConsole.Localization;
 
 namespace EveConsole.ViewModels;
 
-public enum SaleCostBasis { BuildCost, MarketValue, AcquisitionCost }
 
 // One row on a Sale Listing tool: Date, Buyer, Item, Amount, Profit, Profit %. Profit is measured
 // against build cost or market value depending on the tool; positive is green, negative red.

@@ -2746,4 +2746,7 @@
   <data name="UrgencyCaps" xml:space="preserve">
     <value>DRINGLICHKEIT</value>
   </data>
+  <data name="PhoneNote" xml:space="preserve">
+    <value>Erscheint auf jedem Handy, das unter Einstellungen → Handy-App verbunden ist und Benachrichtigungen für Alarme eingeschaltet hat.</value>
+  </data>
 </root>

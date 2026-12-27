@@ -130,6 +130,18 @@ public partial class SettingsWindow : Window
             }));
         }
 
+        if (vm.CompanionVm is { } phoneVm)
+        {
+            phoneVm.ShowConfirmDialog = async (title, message) => await new ConfirmDialog(message) { Title = title }.ShowDialog<bool>(this);
+            phoneVm.CopyText = async text => { if (Clipboard is { } clipboard) await clipboard.SetTextAsync(text); };
+            _disposables.Add(Disposable.Create(() =>
+            {
+                phoneVm.ShowConfirmDialog = null;
+                phoneVm.CopyText          = null;
+                phoneVm.Close();
+            }));
+        }
+
         _ = vm.AlertsVm.LoadAsync();
     }
 

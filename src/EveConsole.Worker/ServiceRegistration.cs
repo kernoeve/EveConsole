@@ -3,6 +3,7 @@ using EveConsole.Alarms;
 using EveConsole.Api;
 using EveConsole.Auth;
 using EveConsole.Data;
+using EveConsole.Companion;
 using EveConsole.Mcp;
 using EveConsole.Models;
 using EveConsole.Monitoring;
@@ -253,6 +254,41 @@ public static class ServiceRegistration
         services.AddSingleton<McpCallLog>();
         services.AddSingleton<McpTools>();
         services.AddSingleton<McpServerService>();
+
+        // The phone app's: the key phones know this EVE Console by, the phones let in, and the server they ask.
+        services.AddSingleton<CompanionIdentity>();
+        services.AddSingleton<CompanionDevices>();
+        services.AddSingleton<CompanionSettings>();
+        services.AddSingleton<CompanionFeed>();
+        services.AddSingleton<CompanionNews>();
+        services.AddSingleton<CompanionCompare>();
+        // In the order of the phone's menu: the first of them are at the bottom of its screen.
+        services.AddSingleton<ICompanionScreen, AlarmsScreen>();
+        services.AddSingleton<ICompanionScreen, WorklistScreen>();
+        services.AddSingleton<ICompanionScreen, JobsScreen>();
+        services.AddSingleton<ICompanionScreen, CharactersScreen>();
+        services.AddSingleton<ICompanionScreen, OrdersScreen>();
+        services.AddSingleton<ICompanionScreen, SalesScreen>();
+        services.AddSingleton<ICompanionScreen, WalletScreen>();
+        services.AddSingleton<ICompanionScreen, NetWorthScreen>();
+        services.AddSingleton<ICompanionScreen, PlanetsScreen>();
+        services.AddSingleton<ICompanionScreen, CorpActivityScreen>();
+        services.AddSingleton<ICompanionScreen, StructuresScreen>();
+        services.AddSingleton<ICompanionScreen, NotificationsScreen>();
+        services.AddSingleton<ICompanionScreen, ContractsScreen>();
+        services.AddSingleton<ICompanionScreen, OrderTrackerScreen>();
+        services.AddSingleton<ICompanionScreen, LevelsScreen>();
+        services.AddSingleton<ICompanionScreen, AssetsScreen>();
+        services.AddSingleton<ICompanionScreen, StoresScreen>();
+        services.AddSingleton<ICompanionScreen, IncomeScreen>();
+        services.AddSingleton<ICompanionScreen, DensScreen>();
+        services.AddSingleton<ICompanionScreen, KillmailsScreen>();
+        services.AddSingleton<ICompanionScreen, MailScreen>();
+        services.AddSingleton<ICompanionScreen, ItemsScreen>();
+        services.AddSingleton<ICompanionScreen, ChatScreen>();
+        services.AddSingleton<LookUpConversation>();
+        services.AddSingleton<ICompanionScreen, AgentScreen>();
+        services.AddSingleton<CompanionServer>();
 
         services.AddSingleton<AgentService>(sp =>
         {
@@ -632,6 +668,7 @@ public static class ServiceRegistration
         services.AddSingleton<NotificationLog>();
         services.AddSingleton<MonitorData>();
         services.AddSingleton<OverviewData>();
+        services.AddSingleton<OverviewAlerts>();
         services.AddSingleton<OwnerAccounts>();
         services.AddSingleton<CharacterWhereabouts>();
         services.AddSingleton<Autopilot>();

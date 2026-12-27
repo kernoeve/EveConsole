@@ -268,34 +268,16 @@ public class SaleRowVm : ReactiveObject
         };
     }
 
-    /// <summary>
-    /// What it cost, on a basis; null where nothing is known.
-    ///
-    /// <para>On the build basis, anything without a build cost falls back to market value. Minerals, ore, gas,
-    /// isotopes and meta modules are not manufactured, so they have no build cost at all, and leaving them at "—"
-    /// quietly dropped them out of every profit figure, which for a trader is most of what they sell. What was paid
-    /// falls back the same way, item by item, before it gets here.</para>
-    /// </summary>
-    public double? CostOn(SaleCostBasis basis) => basis switch
-    {
-        SaleCostBasis.BuildCost       => BuildOrNull ?? MarketOrNull,
-        SaleCostBasis.AcquisitionCost => _acquired,
-        _                             => MarketOrNull,
-    };
+    /// <summary>What it cost, on a basis; null where nothing is known: see <see cref="SaleCosts"/>.</summary>
+    public double? CostOn(SaleCostBasis basis) => SaleCosts.On(basis, BuildOrNull, MarketOrNull, _acquired, _acquiredGaps).Cost;
 
     // Recompute profit (what was kept of the price − cost basis) against the basis chosen. The Sales
     // Tracker calls this when the "Profit based on" selection changes; the main grid reads Profit/
     // ProfitPct/ProfitBrush and the rollups read ProfitRaw/ProfitPctRaw.
     public void ApplyBasis(SaleCostBasis basis)
     {
-        var cost   = CostOn(basis);
+        (var cost, CostIsMarket) = SaleCosts.On(basis, BuildOrNull, MarketOrNull, _acquired, _acquiredGaps);
         var profit = cost is double c ? KeptRaw - c : (double?)null;
-        CostIsMarket = basis switch
-        {
-            SaleCostBasis.BuildCost       => BuildOrNull is null && cost is not null,
-            SaleCostBasis.AcquisitionCost => _acquiredGaps,
-            _                             => false,
-        };
         ProfitTip = cost is double paid
             ? string.Format(SalesText.TipProfitSum, Total, Fees, MarketFmt.Isk(paid)) + (CostIsMarket ? "\n" + SalesText.TipCostIsMarket : "")
             : null;

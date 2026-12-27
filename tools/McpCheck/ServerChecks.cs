@@ -57,11 +57,11 @@ internal static class ServerChecks
         settings.SetPort(FreePort());
         server.Start();
         await Task.Delay(400);
-        Check("and nothing listens", server.State == McpState.Off && !await AnswersAsync(settings.Port), server.State.ToString());
+        Check("and nothing listens", server.State == LocalServerState.Off && !await AnswersAsync(settings.Port), server.State.ToString());
 
         settings.SetEnabled(true);
-        await UntilAsync(server, McpState.Running);
-        Check("turned on, it runs", server.State == McpState.Running, $"{server.State} {server.Problem}");
+        await UntilAsync(server, LocalServerState.Running);
+        Check("turned on, it runs", server.State == LocalServerState.Running, $"{server.State} {server.Problem}");
         Check("on this machine's own address only", !await ReachableFromOutsideAsync(settings.Port));
 
         // ── Who gets in ──
@@ -170,17 +170,17 @@ internal static class ServerChecks
         token = settings.AddClient("Example second");
         var old = settings.Port;
         settings.SetPort(FreePort());
-        await UntilAsync(server, McpState.Running, () => AnswersAsync(settings.Port));
+        await UntilAsync(server, LocalServerState.Running, () => AnswersAsync(settings.Port));
         Check("another port: it moves", await StatusAsync(settings.Port, token) == HttpStatusCode.OK && !await AnswersAsync(old));
 
         using (var squatter = new TcpListener(IPAddress.Loopback, FreePort()))
         {
             squatter.Start();
             settings.SetPort(((IPEndPoint)squatter.LocalEndpoint).Port);
-            await UntilAsync(server, McpState.PortTaken);
-            Check("a port that is taken: said so", server.State == McpState.PortTaken, server.State.ToString());
+            await UntilAsync(server, LocalServerState.PortTaken);
+            Check("a port that is taken: said so", server.State == LocalServerState.PortTaken, server.State.ToString());
             squatter.Stop();
-            await UntilAsync(server, McpState.Running);
+            await UntilAsync(server, LocalServerState.Running);
             Check("and taken up once it is free", await StatusAsync(settings.Port, token) == HttpStatusCode.OK, server.State.ToString());
         }
 
@@ -190,21 +190,21 @@ internal static class ServerChecks
         var theirs = elsewhere.AddClient("Example elsewhere");
         Check("a program let in there gets in here", await StatusAsync(settings.Port, theirs) == HttpStatusCode.OK);
         elsewhere.SetEnabled(false);
-        await UntilAsync(server, McpState.Off);
-        Check("turned off there: off here", server.State == McpState.Off && !await AnswersAsync(settings.Port), server.State.ToString());
+        await UntilAsync(server, LocalServerState.Off);
+        Check("turned off there: off here", server.State == LocalServerState.Off && !await AnswersAsync(settings.Port), server.State.ToString());
 
         settings.SetEnabled(true);
-        await UntilAsync(server, McpState.Running);
+        await UntilAsync(server, LocalServerState.Running);
         await File.WriteAllTextAsync(Path.Combine(AppConfig.AppDataDir, "mcp-settings.json"), "{ not json");
-        await UntilAsync(server, McpState.Off);
-        Check("settings that cannot be read: closed", server.State == McpState.Off && settings.Clients.Count == 0, server.State.ToString());
+        await UntilAsync(server, LocalServerState.Off);
+        Check("settings that cannot be read: closed", server.State == LocalServerState.Off && settings.Clients.Count == 0, server.State.ToString());
 
         settings.SetPort(FreePort());   // back on the default one, which an EVE Console on this machine may have
         settings.SetEnabled(true);
-        await UntilAsync(server, McpState.Running);
+        await UntilAsync(server, LocalServerState.Running);
         var last = settings.Port;
         await server.StopAsync();
-        Check("stopped with the app: nothing listens", server.State == McpState.Off && !await AnswersAsync(last));
+        Check("stopped with the app: nothing listens", server.State == LocalServerState.Off && !await AnswersAsync(last));
         await server.StopAsync();   // a second time, as a shutdown may
     }
 
@@ -252,7 +252,7 @@ internal static class ServerChecks
         return false;
     }
 
-    private static async Task UntilAsync(McpServerService server, McpState state, Func<Task<bool>>? and = null)
+    private static async Task UntilAsync(McpServerService server, LocalServerState state, Func<Task<bool>>? and = null)
     {
         for (var i = 0; i < 100; i++)
         {

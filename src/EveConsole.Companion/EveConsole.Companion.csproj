@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- What the phone app and EVE Console say to each other, and the phone's end of it. ⚠️ Nothing referenced: it ships in
+       the phone app, where the database, the audio and the rest of EVE Console have no place. -->
+  <PropertyGroup>
+    <!-- The same on every system: a phone's build does not ask for one of its own. -->
+    <IsRidAgnostic>true</IsRidAgnostic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- ⚠️ Said this way, and not with the property for it: that one brings a package of the SDK's own whose version is the
+         SDK's patch, and a lock file written here then fails on a build machine with another. Android's build looks for what
+         trimming would break in all of it. -->
+    <AssemblyMetadata Include="IsTrimmable" Value="True" />
+  </ItemGroup>
+</Project>

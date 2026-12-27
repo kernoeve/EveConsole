@@ -753,7 +753,7 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
         _service.ToolActivity = tool =>
         {
             if (tool == HandOffTool.ToolName) return;
-            SetStatus(ToolStatus(tool));
+            SetStatus(ToolUseSummary.Doing(tool));
             lock (toolCounts) toolCounts[tool] = toolCounts.GetValueOrDefault(tool) + 1;
         };
         _service.Confirmation.WaitingChanged = waiting => SetStatus(waiting ? AgentText.StatusWaitingForYou : AgentText.StatusThinking);
@@ -1050,25 +1050,6 @@ public sealed partial class AgentPanelViewModel : ReactiveObject
 
     /// <summary>Status is bound to the UI, and tool callbacks arrive on a pool thread.</summary>
     private void SetStatus(string text) => OnUi.Post(() => StatusText = text);
-
-    /// <summary>
-    /// What a tool is doing, in the capsuleer's terms rather than the tool's name. "query_database"
-    /// tells them nothing; "Reading the database…" tells them it is still working.
-    /// </summary>
-    private static string ToolStatus(string tool) => tool switch
-    {
-        "query_database"        => AgentText.ToolStatusQueryDatabase,
-        "describe_tables"       => AgentText.ToolStatusDescribeTables,
-        "get_assets"            => AgentText.ToolStatusGetAssets,
-        "get_industry_jobs"     => AgentText.ToolStatusGetIndustryJobs,
-        "get_character_info"    => AgentText.ToolStatusGetCharacterInfo,
-        "get_pilot_status"      => AgentText.ToolStatusGetPilotStatus,
-        "get_market_prices"     => AgentText.ToolStatusGetMarketPrices,
-        "search_items"          => AgentText.ToolStatusSearchItems,
-        "capture_tab"           => AgentText.ToolStatusCaptureTab,
-        "manage_alarms"         => AgentText.ToolStatusManageAlarms,
-        _                       => AgentText.ToolStatusWorking,
-    };
 
     public void ClearHistory()
     {

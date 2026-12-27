@@ -41,6 +41,10 @@ public sealed class AlarmSignal
     public string? DialogTitle { get; set; }
     public string? DialogBody  { get; set; }
 
+    /// <summary>For the phones, which are told by whichever process they are connected to.</summary>
+    public string? PhoneTitle  { get; set; }
+    public string? PhoneBody   { get; set; }
+
     /// <summary>The dialog's button, when it is not merely "Dismiss" — "I'm awake".</summary>
     public string? DialogButton { get; set; }
 

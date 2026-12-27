@@ -61,7 +61,7 @@ static partial class Use
         try
         {
             vm.WireLike(Ui.Vm.OverviewVm);
-            Check.That(vm.Pi == Ui.Vm.OverviewVm.Pi && vm.Embedded == Ui.Vm.OverviewVm.Embedded, "a second Overview does not take the main one's tools");
+            Check.That(vm.Embedded == Ui.Vm.OverviewVm.Embedded, "a second Overview does not take the main one's tools");
             Check.That(vm.Worklist is null && vm.SaleListingBuild is null, "an Overview asked for its sections' tools before it was loaded");
             vm.NavigateToCharacterSkills = n => went.Add("skills");
             vm.NavigateToStandingProjects = () => went.Add("projects");

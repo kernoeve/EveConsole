@@ -50,14 +50,7 @@ public class OrderSummaryRowVm(TrackedOrder o, string itemName) : ReactiveObject
 
     /// <summary>The name of the stored status (pending, completed, canceled), as the order dialog
     /// lists it; anything else as stored, capitalised.</summary>
-    public string Status   => o.Status switch
-    {
-        "pending"          => SalesText.OrderStatusPending,
-        "completed"        => SalesText.OrderStatusCompleted,
-        "canceled"         => SalesText.OrderStatusCanceled,
-        { Length: > 0 } s  => char.ToUpper(s[0]) + s[1..],
-        _                  => o.Status,
-    };
+    public string Status   => TrackedOrderWords.Status(o.Status);
 
     /// <summary>Where the units are expected to come from. The column that actually moves while
     /// an order is open — Status reads "Pending" on every row of an active-only list.</summary>

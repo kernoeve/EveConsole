@@ -1,0 +1,52 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The phone app's screens, the same on every phone: what is Android's own is in EveConsole.Android, around this.
+       ⚠️ Not EveConsole.Core: a phone holds no database and asks the PC for everything. The few files it shares with
+       the desktop are linked in below, so an amount reads the same and a colour is the same on both. -->
+  <PropertyGroup>
+    <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <NeutralLanguage>en</NeutralLanguage>
+    <!-- The same on every system: a phone's build does not ask for one of its own. -->
+    <IsRidAgnostic>true</IsRidAgnostic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- As in EveConsole.Companion.csproj. -->
+    <AssemblyMetadata Include="IsTrimmable" Value="True" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\EveConsole.Companion\EveConsole.Companion.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Compile Include="..\EveConsole.Core\Services\IskText.cs" Link="Shared\IskText.cs" />
+    <Compile Include="..\EveConsole.Core\Services\MarketFmt.cs" Link="Shared\MarketFmt.cs" />
+    <Compile Include="..\EveConsole.Core\AppClock.cs" Link="Shared\AppClock.cs" />
+    <Compile Include="..\EveConsole.App\Services\OnUi.cs" Link="Shared\OnUi.cs" />
+    <Compile Include="..\EveConsole.App\Services\AppThemes.cs" Link="Shared\AppThemes.cs" />
+    <AvaloniaResource Include="..\EveConsole.App\Themes\Palette.axaml" Link="Shared\Palette.axaml" />
+    <AvaloniaResource Include="..\EveConsole.App\Assets\logo_mark.png" Link="Shared\logo_mark.png" />
+    <!-- What the app shows of the licenses of what is in it. notices.txt is kept by hand: packaging/android/README.md. -->
+    <AvaloniaResource Include="Assets\notices.txt" />
+    <AvaloniaResource Include="..\..\LICENSE" Link="Assets\gpl.txt" />
+    <AvaloniaResource Include="..\..\licenses\dotnet-runtime-THIRD-PARTY-NOTICES.txt" Link="Assets\dotnet.txt" />
+    <AvaloniaResource Include="..\..\licenses\SkiaSharp.NativeAssets.Linux-THIRD-PARTY-NOTICES.txt" Link="Assets\skiasharp.txt" />
+  </ItemGroup>
+
+  <!-- As in EveConsole.Core.csproj: the English file becomes the class MobileText. -->
+  <ItemGroup>
+    <EmbeddedResource Update="Localization\*Text.resx">
+      <StronglyTypedFileName>$(IntermediateOutputPath)%(Filename).g.cs</StronglyTypedFileName>
+      <StronglyTypedLanguage>CSharp</StronglyTypedLanguage>
+      <StronglyTypedNamespace>EveConsole.Localization</StronglyTypedNamespace>
+      <StronglyTypedClassName>%(Filename)</StronglyTypedClassName>
+      <PublicClass>true</PublicClass>
+    </EmbeddedResource>
+  </ItemGroup>
+</Project>

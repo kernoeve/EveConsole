@@ -45,14 +45,7 @@ public sealed class OpenOrderRowVm(OpenOrder o) : MarketOrderRowVm(o.OrderId, o.
     public OrderState State     => Order.State;
     /// <summary>The most urgent first.</summary>
     public int        StateRank => (int)Order.State;
-    public string     StateText { get; } = o.State switch
-    {
-        OrderState.Beaten   => o.IsBuy ? MarketText.OrderStateOutbid : MarketText.OrderStateUndercut,
-        OrderState.Expiring => MarketText.OrderStateExpiring,
-        OrderState.Low      => MarketText.OrderStateLow,
-        OrderState.Best     => MarketText.OrderStateBest,
-        _                   => MarketText.OrderStateUnknown,
-    };
+    public string     StateText { get; } = MarketOrderWords.State(o);
     public IBrush StateColor { get; } = o.NeedsAttention ? Palette.Warn : o.State == OrderState.Best ? Palette.Good : Palette.TextFaint;
 
     /// <summary>All that is wrong with it, where the state names only the most urgent.</summary>

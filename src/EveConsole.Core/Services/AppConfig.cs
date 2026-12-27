@@ -546,6 +546,26 @@ public static class AppConfig
     }
 
     /// <summary>
+    /// Saves a password only if none is saved under the reference, and gives the one that is saved now: another PC on
+    /// the same database may have been first. Null when there is one and it cannot be opened here.
+    /// </summary>
+    public static string? KeepServicePassword(string reference, string password)
+    {
+        if (DbEngine.IsPostgres)
+        {
+            MoveServicePasswordsToDatabase();
+            SharedLogins.AddIfAbsent(reference, password);
+            return SharedLogins.Get(reference);
+        }
+
+        lock (ServicePasswordGate)
+        {
+            if (!HasServicePassword(reference)) SetServicePassword(reference, password);
+            return GetServicePassword(reference);
+        }
+    }
+
+    /// <summary>
     /// Anything still in the settings, from before they had a file of their own. Saved there first and only then taken
     /// out, so that a failure part way leaves it in one place or both, and never neither. What the file already has wins.
     /// </summary>

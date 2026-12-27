@@ -13,9 +13,9 @@ public sealed class EntityContractRowVm(EntityContractData d)
 
     public int            ContractId  => d.Contract.ContractId;
     public DateTimeOffset Issued      => d.Contract.DateIssued;
-    public string         IssuedText  => ContractFmt.Date(d.Contract.DateIssued);
-    public string         TypeText    => ContractFmt.TypeLabel(d.Contract.Type);
-    public string         StatusText  => ContractFmt.EffectiveStatusLabel(d.Contract.Status, d.Contract.DateExpired);
+    public string         IssuedText  => ContractWords.Date(d.Contract.DateIssued);
+    public string         TypeText    => ContractWords.TypeLabel(d.Contract.Type);
+    public string         StatusText  => ContractWords.EffectiveStatusLabel(d.Contract.Status, d.Contract.DateExpired);
     public IBrush         StatusColor => ContractFmt.EffectiveStatusColor(d.Contract.Status, d.Contract.DateExpired);
 
     public string RoleText => d.Role switch
@@ -57,7 +57,7 @@ public sealed class EntityTradeRowVm(EntityTradeData d)
     private static EntityNavigator Nav => EntityNavigator.Instance;
 
     public DateTimeOffset Date      => d.Tx.Date;
-    public string  DateText         => ContractFmt.Date(d.Tx.Date);
+    public string  DateText         => ContractWords.Date(d.Tx.Date);
     public int     TypeId           => d.Tx.TypeId;
     public string  TypeName         => d.TypeName;
     public bool    TheyBought       => d.TheyBought;

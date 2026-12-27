@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Mit deiner EVE Console verbinden</value>
+  </data>
+  <data name="WelcomeText" xml:space="preserve">
+    <value>Öffne EVE Console auf deinem PC und gehe zu Einstellungen → Handy-App. Schalte es ein, drücke „Handy hinzufügen“ und scanne den angezeigten Code.</value>
+  </data>
+  <data name="Scan" xml:space="preserve">
+    <value>Code scannen</value>
+  </data>
+  <data name="ScanPrompt" xml:space="preserve">
+    <value>Richte die Kamera auf den Code auf deinem PC</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Stattdessen Link einfügen</value>
+  </data>
+  <data name="NotACode" xml:space="preserve">
+    <value>Das ist kein Code von EVE Console.</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Verbindung wird hergestellt…</value>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>Dieses Handy verbinden?</value>
+  </data>
+  <data name="ConfirmText" xml:space="preserve">
+    <value>Ein Link möchte dieses Handy mit einer EVE Console unter {0} verbinden. Fahre nur fort, wenn du den Link gerade selbst erstellt hast.</value>
+  </data>
+  <data name="ConfirmReplaces" xml:space="preserve">
+    <value>Sie ersetzt {0}.</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>Verbinden</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Abbrechen</value>
+  </data>
+  <data name="ProblemUnreachable" xml:space="preserve">
+    <value>Dieses Handy erreicht deinen PC nicht. Beide müssen im selben Netzwerk oder VPN sein, EVE Console muss laufen, und die Firewall des PCs muss es zulassen.</value>
+  </data>
+  <data name="ProblemNotTheSame" xml:space="preserve">
+    <value>Etwas hat anstelle deiner EVE Console geantwortet und konnte nicht beweisen, dass es deine ist. Es wurde nichts dorthin gesendet.</value>
+  </data>
+  <data name="ProblemBadCode" xml:space="preserve">
+    <value>Dieser Code wurde schon benutzt oder ist abgelaufen. Erstelle auf dem PC einen neuen.</value>
+  </data>
+  <data name="ProblemRemoved" xml:space="preserve">
+    <value>Dieses Handy wurde auf dem PC entfernt. Scanne einen neuen Code, um es wieder zu verbinden.</value>
+  </data>
+  <data name="ProblemTooMany" xml:space="preserve">
+    <value>Dein PC nimmt gerade keine Versuche mehr an. Versuche es in einer Minute erneut.</value>
+  </data>
+  <data name="ProblemFailed" xml:space="preserve">
+    <value>Dein PC hat geantwortet, aber dort ist etwas schiefgelaufen. Was, steht in seinem Fehlerprotokoll.</value>
+  </data>
+  <data name="LeftUntold" xml:space="preserve">
+    <value>Dieses Handy ist getrennt, aber dem PC konnte das nicht mitgeteilt werden. Entferne das Handy auch in seinen Einstellungen.</value>
+  </data>
+  <data name="CannotReach" xml:space="preserve">
+    <value>{0} ist nicht erreichbar.</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>Aktualisiert: {0}</value>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>Übersicht</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Aktualisieren</value>
+  </data>
+  <data name="Last24Hours" xml:space="preserve">
+    <value>24 Stunden</value>
+  </data>
+  <data name="Last7Days" xml:space="preserve">
+    <value>7 Tage</value>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>30 Tage</value>
+  </data>
+  <data name="Alerts" xml:space="preserve">
+    <value>Warnungen</value>
+  </data>
+  <data name="NoAlerts" xml:space="preserve">
+    <value>Keine aktiven Warnungen.</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Verwerfen</value>
+  </data>
+  <data name="Activity" xml:space="preserve">
+    <value>Aktivitätsübersicht</value>
+  </data>
+  <data name="CurrentState" xml:space="preserve">
+    <value>Aktueller Stand</value>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>Marktverkäufe</value>
+  </data>
+  <data name="Purchases" xml:space="preserve">
+    <value>Marktkäufe</value>
+  </data>
+  <data name="JobsDelivered" xml:space="preserve">
+    <value>Abgeschlossene Aufträge</value>
+  </data>
+  <data name="Kills" xml:space="preserve">
+    <value>Abschüsse von Spielerschiffen</value>
+  </data>
+  <data name="Losses" xml:space="preserve">
+    <value>Verlorene Schiffe</value>
+  </data>
+  <data name="SellOrders" xml:space="preserve">
+    <value>Offene Verkaufsaufträge</value>
+  </data>
+  <data name="BuyOrders" xml:space="preserve">
+    <value>Offene Kaufaufträge</value>
+  </data>
+  <data name="Contracts" xml:space="preserve">
+    <value>Ausstehende Verträge</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>Aktive Industrieaufträge</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>In dieser EVE Console ist noch kein Charakter angemeldet.</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>Verbindung</value>
+  </data>
+  <data name="ConnectedTo" xml:space="preserve">
+    <value>Verbunden mit</value>
+  </data>
+  <data name="AddressesLabel" xml:space="preserve">
+    <value>Adressen</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>EVE-Console-Version</value>
+  </data>
+  <data name="Leave" xml:space="preserve">
+    <value>Dieses Handy trennen</value>
+  </data>
+  <data name="LeaveNote" xml:space="preserve">
+    <value>Es wird von der Liste des PCs entfernt und vergisst, was ihm gezeigt wurde. Scanne einen neuen Code, um es wieder zu verbinden.</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Zurück</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>Mehr</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Suchen</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>Nichts gefunden.</value>
+  </data>
+  <data name="NoMoreScreens" xml:space="preserve">
+    <value>Weitere Ansichten brauchen eine neuere EVE Console auf dem PC.</value>
+  </data>
+  <data name="ProblemGone" xml:space="preserve">
+    <value>Das gibt es nicht mehr.</value>
+  </data>
+  <data name="SpanDays" xml:space="preserve">
+    <value>{0} T {1} h</value>
+  </data>
+  <data name="SpanHours" xml:space="preserve">
+    <value>{0} h {1} min</value>
+  </data>
+  <data name="SpanMinutes" xml:space="preserve">
+    <value>{0} min {1} s</value>
+  </data>
+  <data name="PhoneSettings" xml:space="preserve">
+    <value>Einstellungen</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Benachrichtigungen</value>
+  </data>
+  <data name="NotifyAlarms" xml:space="preserve">
+    <value>Alarme</value>
+  </data>
+  <data name="NotifyAlarmsNote" xml:space="preserve">
+    <value>Die mit der Aktion „Mein Handy benachrichtigen“. Füge sie einem Alarm in EVE Console auf dem PC hinzu.</value>
+  </data>
+  <data name="NotifyMessages" xml:space="preserve">
+    <value>Nachrichten an mich</value>
+  </data>
+  <data name="NotifyMessagesNote" xml:space="preserve">
+    <value>Direktnachrichten und Chats, die dich erwähnen.</value>
+  </data>
+  <data name="NotifyNote" xml:space="preserve">
+    <value>Dafür bleibt das Handy mit deinem PC verbunden und zeigt dabei eine kleine stille Benachrichtigung. Sie kommen direkt vom PC, über niemanden sonst.</value>
+  </data>
+  <data name="NotifyRefused" xml:space="preserve">
+    <value>Dieses Handy lässt keine Benachrichtigungen von EVE Console zu. Erlaube sie in den Einstellungen des Handys und versuche es noch einmal.</value>
+  </data>
+  <data name="NotifyWatching" xml:space="preserve">
+    <value>Für Benachrichtigungen mit {0} verbunden</value>
+  </data>
+  <data name="WithoutCamera" xml:space="preserve">
+    <value>Ohne Kamera verbinden</value>
+  </data>
+  <data name="AddressTitle" xml:space="preserve">
+    <value>Adresse deines PCs</value>
+  </data>
+  <data name="AddressNote" xml:space="preserve">
+    <value>Gehe in EVE Console auf deinem PC zu Einstellungen → Handy-App und drücke „Handy hinzufügen“. Die Adresse steht neben dem Code.</value>
+  </data>
+  <data name="NotAnAddress" xml:space="preserve">
+    <value>Das ist keine Adresse. Sie sieht so aus: {0}.</value>
+  </data>
+  <data name="NotOffered" xml:space="preserve">
+    <value>Drücke zuerst in EVE Console auf deinem PC „Handy hinzufügen“ und versuche es dann noch einmal.</value>
+  </data>
+  <data name="CompareTitle" xml:space="preserve">
+    <value>Ist es dieselbe Zahl?</value>
+  </data>
+  <data name="CompareNote" xml:space="preserve">
+    <value>EVE Console auf deinem PC zeigt ebenfalls eine Zahl. Ist es diese, lass das Handy dort zu.</value>
+  </data>
+  <data name="NotLetIn" xml:space="preserve">
+    <value>Der PC hat dieses Handy nicht zugelassen.</value>
+  </data>
+  <data name="LockSwitch" xml:space="preserve">
+    <value>App sperren</value>
+  </data>
+  <data name="LockNote" xml:space="preserve">
+    <value>Fragt beim Öffnen nach deinem Fingerabdruck, deinem Gesicht oder der PIN des Handys.</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>Entsperren</value>
+  </data>
+  <data name="UnlockTitle" xml:space="preserve">
+    <value>EVE Console entsperren</value>
+  </data>
+  <data name="AppVersionLabel" xml:space="preserve">
+    <value>Version der Handy-App</value>
+  </data>
+  <data name="Licences" xml:space="preserve">
+    <value>Lizenzen</value>
+  </data>
+</root>

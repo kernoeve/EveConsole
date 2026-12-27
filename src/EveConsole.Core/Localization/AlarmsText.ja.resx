@@ -2677,4 +2677,7 @@
   <data name="UrgencyCaps" xml:space="preserve">
     <value>緊急度</value>
   </data>
+  <data name="PhoneNote" xml:space="preserve">
+    <value>「設定」→「スマホアプリ」で接続し、アラームの通知をオンにしたすべてのスマホに表示されます。</value>
+  </data>
 </root>

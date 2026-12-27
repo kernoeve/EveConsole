@@ -164,6 +164,8 @@ public sealed class AgentSchema
                                     || table.StartsWith("Mumble", StringComparison.OrdinalIgnoreCase)
                                     || table.StartsWith("Emote", StringComparison.OrdinalIgnoreCase)
                                     || table.StartsWith("Linked", StringComparison.OrdinalIgnoreCase)))
+                // The owner's phones, and what lets another in.
+                || table.StartsWith("Companion", StringComparison.OrdinalIgnoreCase)
                 || table.Equals(PreferencesTable, StringComparison.OrdinalIgnoreCase)
                 || table.Equals(ConnectorsTable, StringComparison.OrdinalIgnoreCase))
             {

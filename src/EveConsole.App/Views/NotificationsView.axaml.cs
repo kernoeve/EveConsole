@@ -32,5 +32,5 @@ public partial class NotificationsView : ReactiveUserControl<NotificationsViewMo
 
     // Anything named in the detail pane: a character, corporation, item, system or structure.
     private void OnOpenValue(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
-        => ((sender as Control)?.DataContext as NotifValueVm)?.OpenIt();
+        => ((sender as Control)?.DataContext as NotifValue)?.OpenIt();
 }

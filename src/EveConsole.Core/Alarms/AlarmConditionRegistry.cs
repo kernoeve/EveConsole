@@ -1,3 +1,5 @@
+using System.Text.Json;
+using EveConsole.Models;
 using EveConsole.Alarms.Conditions;
 using EveConsole.Services;
 using EveConsole.Services.Intel;
@@ -38,4 +40,11 @@ public sealed class AlarmConditionRegistry
 
     public IAlarmCondition? Find(string typeKey) =>
         _byKey.TryGetValue(typeKey ?? "", out var c) ? c : null;
+
+    /// <summary>What the alarm waits for, in a sentence of the interface's language; its type's key when its settings can't be read.</summary>
+    public string Describe(Alarm alarm)
+    {
+        try { return Find(alarm.ConditionType)?.Describe(JsonElement.Parse(alarm.ConditionJson ?? "{}")) ?? "—"; }
+        catch (Exception) { return alarm.ConditionType; }   // NOSONAR - each condition reads its settings its own way
+    }
 }

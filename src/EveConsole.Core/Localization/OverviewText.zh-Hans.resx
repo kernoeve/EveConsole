@@ -478,9 +478,6 @@
   <data name="AlertAssetSafetyDeadline" xml:space="preserve">
     <value>{0}：物品已于 {1} 移入资产安全——请在 {2:M月d日 HH:mm} 之前选择目的地（剩余 {3} 天），否则将由游戏自动选择。</value>
   </data>
-  <data name="AlertAssetSafety" xml:space="preserve">
-    <value>{0}：物品已于 {1} 移入资产安全。</value>
-  </data>
   <data name="StatusPanelsFailed" xml:space="preserve">
     <value>{0} 加载失败，请查看“错误日志”</value>
   </data>

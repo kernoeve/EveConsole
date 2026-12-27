@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>EVE Console に接続</value>
+  </data>
+  <data name="WelcomeText" xml:space="preserve">
+    <value>PC で EVE Console を開き、設定 → スマホアプリ に進みます。オンにして「スマホを追加」を押し、表示されたコードを読み取ってください。</value>
+  </data>
+  <data name="Scan" xml:space="preserve">
+    <value>コードを読み取る</value>
+  </data>
+  <data name="ScanPrompt" xml:space="preserve">
+    <value>PC に表示されたコードにカメラを向けてください</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>代わりにリンクを貼り付ける</value>
+  </data>
+  <data name="NotACode" xml:space="preserve">
+    <value>EVE Console のコードではありません。</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>接続中…</value>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>このスマホを接続しますか？</value>
+  </data>
+  <data name="ConfirmText" xml:space="preserve">
+    <value>リンクがこのスマホを {0} の EVE Console に接続しようとしています。たった今自分で作成したリンクの場合だけ続けてください。</value>
+  </data>
+  <data name="ConfirmReplaces" xml:space="preserve">
+    <value>{0} との接続は置き換えられます。</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>接続</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>キャンセル</value>
+  </data>
+  <data name="ProblemUnreachable" xml:space="preserve">
+    <value>このスマホから PC に接続できません。両方が同じネットワークまたは VPN にあり、EVE Console が動いていて、PC のファイアウォールで許可されている必要があります。</value>
+  </data>
+  <data name="ProblemNotTheSame" xml:space="preserve">
+    <value>EVE Console の代わりに何かが応答しましたが、本物であることを確認できませんでした。何も送信していません。</value>
+  </data>
+  <data name="ProblemBadCode" xml:space="preserve">
+    <value>そのコードは使用済みか期限切れです。PC で新しいコードを作成してください。</value>
+  </data>
+  <data name="ProblemRemoved" xml:space="preserve">
+    <value>このスマホは PC で削除されました。もう一度接続するには新しいコードを読み取ってください。</value>
+  </data>
+  <data name="ProblemTooMany" xml:space="preserve">
+    <value>PC は現在これ以上の試行を受け付けません。1 分後にもう一度お試しください。</value>
+  </data>
+  <data name="ProblemFailed" xml:space="preserve">
+    <value>PC は応答しましたが、エラーが発生しました。詳しくは PC のエラーログをご覧ください。</value>
+  </data>
+  <data name="LeftUntold" xml:space="preserve">
+    <value>このスマホは切断されましたが、PC に通知できませんでした。PC の設定でもスマホを削除してください。</value>
+  </data>
+  <data name="CannotReach" xml:space="preserve">
+    <value>{0} に接続できません。</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>更新: {0}</value>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>概要</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>更新</value>
+  </data>
+  <data name="Last24Hours" xml:space="preserve">
+    <value>24 時間</value>
+  </data>
+  <data name="Last7Days" xml:space="preserve">
+    <value>7 日間</value>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>30 日間</value>
+  </data>
+  <data name="Alerts" xml:space="preserve">
+    <value>アラート</value>
+  </data>
+  <data name="NoAlerts" xml:space="preserve">
+    <value>発生中のアラートはありません。</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>閉じる</value>
+  </data>
+  <data name="Activity" xml:space="preserve">
+    <value>活動の概要</value>
+  </data>
+  <data name="CurrentState" xml:space="preserve">
+    <value>現在の状態</value>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>マーケットでの売却</value>
+  </data>
+  <data name="Purchases" xml:space="preserve">
+    <value>マーケットでの購入</value>
+  </data>
+  <data name="JobsDelivered" xml:space="preserve">
+    <value>完了したジョブ</value>
+  </data>
+  <data name="Kills" xml:space="preserve">
+    <value>プレイヤー艦船のキル</value>
+  </data>
+  <data name="Losses" xml:space="preserve">
+    <value>失った艦船</value>
+  </data>
+  <data name="SellOrders" xml:space="preserve">
+    <value>有効な売り注文</value>
+  </data>
+  <data name="BuyOrders" xml:space="preserve">
+    <value>有効な買い注文</value>
+  </data>
+  <data name="Contracts" xml:space="preserve">
+    <value>未締結の契約</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>実行中の生産ジョブ</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>この EVE Console にはまだキャラクターがログインしていません。</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>接続</value>
+  </data>
+  <data name="ConnectedTo" xml:space="preserve">
+    <value>接続先</value>
+  </data>
+  <data name="AddressesLabel" xml:space="preserve">
+    <value>アドレス</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>EVE Console のバージョン</value>
+  </data>
+  <data name="Leave" xml:space="preserve">
+    <value>このスマホを切断</value>
+  </data>
+  <data name="LeaveNote" xml:space="preserve">
+    <value>PC のリストから外れ、表示した内容を消去します。もう一度接続するには新しいコードを読み取ってください。</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>戻る</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>その他</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>検索</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>見つかりませんでした。</value>
+  </data>
+  <data name="NoMoreScreens" xml:space="preserve">
+    <value>ほかの画面を使うには、PC の EVE Console を新しいものにしてください。</value>
+  </data>
+  <data name="ProblemGone" xml:space="preserve">
+    <value>それはもうありません。</value>
+  </data>
+  <data name="SpanDays" xml:space="preserve">
+    <value>{0}日 {1}時間</value>
+  </data>
+  <data name="SpanHours" xml:space="preserve">
+    <value>{0}時間 {1}分</value>
+  </data>
+  <data name="SpanMinutes" xml:space="preserve">
+    <value>{0}分 {1}秒</value>
+  </data>
+  <data name="PhoneSettings" xml:space="preserve">
+    <value>設定</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>通知</value>
+  </data>
+  <data name="NotifyAlarms" xml:space="preserve">
+    <value>アラーム</value>
+  </data>
+  <data name="NotifyAlarmsNote" xml:space="preserve">
+    <value>「スマホに通知」アクションがあるもの。PC の EVE Console でアラームに追加してください。</value>
+  </data>
+  <data name="NotifyMessages" xml:space="preserve">
+    <value>自分へのメッセージ</value>
+  </data>
+  <data name="NotifyMessagesNote" xml:space="preserve">
+    <value>ダイレクトメッセージと、あなたへのメンション。</value>
+  </data>
+  <data name="NotifyNote" xml:space="preserve">
+    <value>このためスマホは PC に接続したままになり、その間は小さな無音の通知が表示されます。通知は PC から直接届き、ほかを経由しません。</value>
+  </data>
+  <data name="NotifyRefused" xml:space="preserve">
+    <value>このスマホでは EVE Console の通知が許可されていません。スマホの設定で許可してから、もう一度お試しください。</value>
+  </data>
+  <data name="NotifyWatching" xml:space="preserve">
+    <value>通知のため {0} に接続中</value>
+  </data>
+  <data name="WithoutCamera" xml:space="preserve">
+    <value>カメラを使わずに接続</value>
+  </data>
+  <data name="AddressTitle" xml:space="preserve">
+    <value>PC のアドレス</value>
+  </data>
+  <data name="AddressNote" xml:space="preserve">
+    <value>PC の EVE Console で 設定 → スマホアプリ に進み、「スマホを追加」を押してください。アドレスはコードの横に表示されます。</value>
+  </data>
+  <data name="NotAnAddress" xml:space="preserve">
+    <value>アドレスではありません。{0} のような形です。</value>
+  </data>
+  <data name="NotOffered" xml:space="preserve">
+    <value>先に PC の EVE Console で「スマホを追加」を押してから、もう一度お試しください。</value>
+  </data>
+  <data name="CompareTitle" xml:space="preserve">
+    <value>同じ番号ですか？</value>
+  </data>
+  <data name="CompareNote" xml:space="preserve">
+    <value>PC の EVE Console にも番号が表示されています。同じ番号なら、PC でこのスマホを許可してください。</value>
+  </data>
+  <data name="NotLetIn" xml:space="preserve">
+    <value>PC がこのスマホを許可しませんでした。</value>
+  </data>
+  <data name="LockSwitch" xml:space="preserve">
+    <value>アプリをロック</value>
+  </data>
+  <data name="LockNote" xml:space="preserve">
+    <value>開くときに指紋、顔、またはスマホの PIN を求めます。</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>ロックを解除</value>
+  </data>
+  <data name="UnlockTitle" xml:space="preserve">
+    <value>EVE Console のロックを解除</value>
+  </data>
+  <data name="AppVersionLabel" xml:space="preserve">
+    <value>スマホアプリのバージョン</value>
+  </data>
+  <data name="Licences" xml:space="preserve">
+    <value>ライセンス</value>
+  </data>
+</root>

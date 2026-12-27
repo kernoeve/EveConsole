@@ -231,6 +231,7 @@ public partial class MainWindowViewModel
     public CorpTop10SettingsViewModel CorpTop10SettingsVm => Screen(() => Make<CorpTop10SettingsViewModel>());
     public SlackSettingsViewModel SlackSettingsVm => Screen(() => Make<SlackSettingsViewModel>());
     public McpSettingsViewModel McpSettingsVm => Screen(() => Make<McpSettingsViewModel>());
+    public CompanionSettingsViewModel CompanionSettingsVm => Screen(() => Make<CompanionSettingsViewModel>());
     public OnlineServicesSettingsViewModel OnlineServicesSettingsVm => Screen(() => Make<OnlineServicesSettingsViewModel>());
     public ConnectorSettingsViewModel ConnectorSettingsVm => Screen(() => Make<ConnectorSettingsViewModel>());
     public DiscordSettingsViewModel DiscordSettingsVm => Screen(() => Make<DiscordSettingsViewModel>());

@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using EveConsole.Localization;
 using YamlDotNet.Serialization;
 
-namespace EveConsole.ViewModels;
+namespace EveConsole.Services;
 
 // The small pieces a notification is listed with: its leading icon and its age ("3 hours ago"),
 // plus the few top-level fields the icon is chosen from. What a notification says is laid out by

@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="OnlyFirst" xml:space="preserve">
+    <value>Первые {0:N0} из {1:N0}</value>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>За последние {0} дн.</value>
+  </data>
+  <data name="Isk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Цена</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>Персонажей пока нет. Добавьте их в EVE Console.</value>
+  </data>
+  <data name="AlarmsAlerts" xml:space="preserve">
+    <value>Оповещения</value>
+  </data>
+  <data name="AlarmsHistory" xml:space="preserve">
+    <value>История</value>
+  </data>
+  <data name="AlarmsNoAlerts" xml:space="preserve">
+    <value>Открытых оповещений нет.</value>
+  </data>
+  <data name="AlarmsNone" xml:space="preserve">
+    <value>Будильников пока нет. Они создаются в EVE Console.</value>
+  </data>
+  <data name="AlarmsNoHistory" xml:space="preserve">
+    <value>Ни один будильник ещё не срабатывал.</value>
+  </data>
+  <data name="AlarmOff" xml:space="preserve">
+    <value>Выключить</value>
+  </data>
+  <data name="AlarmOn" xml:space="preserve">
+    <value>Включить</value>
+  </data>
+  <data name="AlarmLastFired" xml:space="preserve">
+    <value>Последнее срабатывание</value>
+  </data>
+  <data name="AlarmTimesFired" xml:space="preserve">
+    <value>Срабатываний</value>
+  </data>
+  <data name="WorkBuilding" xml:space="preserve">
+    <value>EVE Console составляет список. Это может занять полминуты.</value>
+  </data>
+  <data name="WorkFailed" xml:space="preserve">
+    <value>EVE Console не удалось составить список. Причина указана в журнале ошибок.</value>
+  </data>
+  <data name="WorkNone" xml:space="preserve">
+    <value>Здесь пусто.</value>
+  </data>
+  <data name="WorkSetAside" xml:space="preserve">
+    <value>Отложенные</value>
+  </data>
+  <data name="WorkSetAsideFor" xml:space="preserve">
+    <value>Отложить на {0} ч.</value>
+  </data>
+  <data name="WorkBringBack" xml:space="preserve">
+    <value>Вернуть</value>
+  </data>
+  <data name="WorkAskHauled" xml:space="preserve">
+    <value>Отметить как выполненное? Груз будет считаться доставленным.</value>
+  </data>
+  <data name="WorkAskContracted" xml:space="preserve">
+    <value>Отметить как переданное по контракту? Весь перечисленный груз будет считаться у курьера.</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>Выполняются</value>
+  </data>
+  <data name="JobsReadyCount" xml:space="preserve">
+    <value>Готовы к выдаче: {0:N0}</value>
+  </data>
+  <data name="JobsNone" xml:space="preserve">
+    <value>Работ нет.</value>
+  </data>
+  <data name="OrdersBestOther" xml:space="preserve">
+    <value>Лучшая из чужих</value>
+  </data>
+  <data name="OrdersPriceToSet" xml:space="preserve">
+    <value>Какую цену поставить</value>
+  </data>
+  <data name="SalesNone" xml:space="preserve">
+    <value>За это время продаж не было.</value>
+  </data>
+  <data name="WalletNone" xml:space="preserve">
+    <value>За это время ничего не было.</value>
+  </data>
+  <data name="WorthNone" xml:space="preserve">
+    <value>Данных пока нет. EVE Console рассчитает их, когда прочитает имущество и кошельки.</value>
+  </data>
+  <data name="WorthSince" xml:space="preserve">
+    <value>Изменения с {0}</value>
+  </data>
+  <data name="NoCorporations" xml:space="preserve">
+    <value>Корпораций пока нет. Добавьте их в EVE Console.</value>
+  </data>
+  <data name="CorpNothing" xml:space="preserve">
+    <value>Здесь пока ничего нет.</value>
+  </data>
+  <data name="CorpMonths" xml:space="preserve">
+    <value>Месяцы</value>
+  </data>
+  <data name="CorpTop" xml:space="preserve">
+    <value>Топ-10</value>
+  </data>
+  <data name="StructuresLow" xml:space="preserve">
+    <value>Мало топлива</value>
+  </data>
+  <data name="StructuresNone" xml:space="preserve">
+    <value>Сооружений пока нет. EVE Console читает их через персонажа с нужной ролью в корпорации.</value>
+  </data>
+  <data name="NewestOnly" xml:space="preserve">
+    <value>Последние: {0:N0}</value>
+  </data>
+  <data name="FinalBlow" xml:space="preserve">
+    <value>Последний выстрел</value>
+  </data>
+  <data name="TrackerNone" xml:space="preserve">
+    <value>Заказов нет.</value>
+  </data>
+  <data name="MailNone" xml:space="preserve">
+    <value>Писем нет.</value>
+  </data>
+  <data name="KillmailsNone" xml:space="preserve">
+    <value>Киллмейлов нет.</value>
+  </data>
+  <data name="AssetsNone" xml:space="preserve">
+    <value>Ничего не найдено.</value>
+  </data>
+  <data name="AssetsAsOf" xml:space="preserve">
+    <value>По состоянию на {0}</value>
+  </data>
+  <data name="LevelsNone" xml:space="preserve">
+    <value>Уровней запасов пока нет. Они создаются в EVE Console.</value>
+  </data>
+  <data name="LevelsShort" xml:space="preserve">
+    <value>Не хватает: {0:N0} из {1:N0}</value>
+  </data>
+  <data name="LevelsTarget" xml:space="preserve">
+    <value>Цель</value>
+  </data>
+  <data name="LevelsHave" xml:space="preserve">
+    <value>В наличии</value>
+  </data>
+  <data name="LevelsMissing" xml:space="preserve">
+    <value>Не хватает</value>
+  </data>
+  <data name="LevelsMissingWorth" xml:space="preserve">
+    <value>Не хватает, по цене рынка</value>
+  </data>
+  <data name="LevelsBuying" xml:space="preserve">
+    <value>Заявки на покупку</value>
+  </data>
+  <data name="LevelsSelling" xml:space="preserve">
+    <value>Заявки на продажу</value>
+  </data>
+  <data name="LevelsContracts" xml:space="preserve">
+    <value>Контракты</value>
+  </data>
+  <data name="StoresNone" xml:space="preserve">
+    <value>Магазинов пока нет. Они настраиваются в EVE Console.</value>
+  </data>
+  <data name="StoreQuiet" xml:space="preserve">
+    <value>Пока ничего.</value>
+  </data>
+  <data name="StoreLately" xml:space="preserve">
+    <value>{0:N0} за 48 ч</value>
+  </data>
+  <data name="KillDropped" xml:space="preserve">
+    <value>Выпало</value>
+  </data>
+  <data name="TimeLeft" xml:space="preserve">
+    <value>осталось {0}</value>
+  </data>
+  <data name="AgentOff" xml:space="preserve">
+    <value>ИИ-агент не настроен. Включите его в EVE Console: Настройки → ИИ-агент.</value>
+  </data>
+  <data name="AgentHello" xml:space="preserve">
+    <value>Спросите о своих персонажах, имуществе, заявках, работах или деньгах. Он только ищет и ничего не меняет.</value>
+  </data>
+  <data name="AgentBusy" xml:space="preserve">
+    <value>Он ещё отвечает на прошлый вопрос.</value>
+  </data>
+  <data name="AgentAgain" xml:space="preserve">
+    <value>Новый разговор</value>
+  </data>
+  <data name="AgentAgainAsk" xml:space="preserve">
+    <value>Начать заново? Сказанное здесь будет забыто.</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>Чат</value>
+  </data>
+  <data name="ChatNone" xml:space="preserve">
+    <value>Чатов пока нет. Добавьте сервер в EVE Console, в групповом чате.</value>
+  </data>
+  <data name="ChatQuiet" xml:space="preserve">
+    <value>Здесь пока ничего не сказано.</value>
+  </data>
+  <data name="ChatHint" xml:space="preserve">
+    <value>Сообщение</value>
+  </data>
+  <data name="ItemsHello" xml:space="preserve">
+    <value>Найдите предмет. Здесь показаны предметы с вашей быстрой панели в EVE Console.</value>
+  </data>
+  <data name="ItemsNone" xml:space="preserve">
+    <value>Подходящих предметов нет.</value>
+  </data>
+  <data name="ItemsARun" xml:space="preserve">
+    <value>за прогон</value>
+  </data>
+  <data name="ItemsTalk" xml:space="preserve">
+    <value>Что говорят другие</value>
+  </data>
+  <data name="ItemsSignedOut" xml:space="preserve">
+    <value>Чтобы читать и писать комментарии, войдите в онлайн-службы в настройках EVE Console.</value>
+  </data>
+  <data name="ItemsMadeFrom" xml:space="preserve">
+    <value>Изготавливается из ({0})</value>
+  </data>
+  <data name="ItemsReprocessed" xml:space="preserve">
+    <value>При переработке даёт (при 100 %)</value>
+  </data>
+  <data name="ItemsYours" xml:space="preserve">
+    <value>У вас {0}</value>
+  </data>
+</root>

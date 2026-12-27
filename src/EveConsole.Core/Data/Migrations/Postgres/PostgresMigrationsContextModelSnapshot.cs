@@ -1475,6 +1475,50 @@ namespace EveConsole.Data.Migrations.Postgres
                     b.ToTable("ClientLayoutProfiles", (string)null);
                 });
 
+            modelBuilder.Entity("EveConsole.Models.CompanionDevice", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("LastSeenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("PublicKey")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CompanionDevices", (string)null);
+                });
+
+            modelBuilder.Entity("EveConsole.Models.CompanionOffer", b =>
+                {
+                    b.Property<string>("Hash")
+                        .HasColumnType("text");
+
+                    b.Property<string>("DeviceId")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("Hash");
+
+                    b.ToTable("CompanionOffers", (string)null);
+                });
+
             modelBuilder.Entity("EveConsole.Models.ConnectorEntry", b =>
                 {
                     b.Property<int>("Id")

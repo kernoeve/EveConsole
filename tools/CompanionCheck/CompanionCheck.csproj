@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>EveConsole.Tools.CompanionCheck</RootNamespace>
+    <AssemblyName>CompanionCheck</AssemblyName>
+    <NoWarn>$(NoWarn);CA1416;CS0649</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The made-up online services and language models of the other checks: the few files, not their projects, which bring the whole app. -->
+    <Compile Include="..\FakeEsi\FakeWeb.cs;..\FakeEsi\FakeSso.cs;..\FakeEsi\FakeOnline.cs;..\FakeEsi\FakeOnline.Chat.cs;..\AgentCheck\FakeLlm.cs" LinkBase="Fakes" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\EveConsole.Worker\EveConsole.Worker.csproj" />
+    <!-- By another name: the few files it shares with the PC's side are in both. -->
+    <ProjectReference Include="..\..\src\EveConsole.Mobile\EveConsole.Mobile.csproj" Aliases="phone" />
+    <!-- Draws the phone app's screens with no phone and no screen. -->
+    <PackageReference Include="Avalonia.Headless" Version="12.2.2" />
+    <PackageReference Include="Avalonia.Skia" Version="12.2.2" />
+  </ItemGroup>
+
+</Project>

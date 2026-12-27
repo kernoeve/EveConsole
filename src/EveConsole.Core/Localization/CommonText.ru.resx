@@ -592,4 +592,10 @@
   <data name="BackupUnreadable" xml:space="preserve">
     <value>Сама резервная копия не читается: {0}</value>
   </data>
+  <data name="CompanionKeyLocked" xml:space="preserve">
+    <value>Не удаётся открыть сохранённый ключ, по которому телефоны узнают этот EVE Console. Если пароль базы данных был изменён, создайте новый ключ ниже и заново подключите телефоны.</value>
+  </data>
+  <data name="AlarmActionPhone" xml:space="preserve">
+    <value>Уведомить мой телефон</value>
+  </data>
 </root>

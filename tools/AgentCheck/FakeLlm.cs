@@ -259,10 +259,12 @@ sealed class FakeLlm
         return host == AnthropicHost ? Claude.Text(text)(request) : OpenAi.Text(text)(request);
     }
 
+    private static string Cut(string text) => text.Length > 300 ? text[..300] + "…" : text;
+
     public void WriteLog(string path)
     {
         var lines = Requests.Select((r, i) => string.Create(CultureInfo.InvariantCulture,
-            $"{i,4} {r.Host} {r.Kind} tools={r.ToolNames.Count} results={r.ToolResults.Count} user={Check.Cut(r.LastUserText.ReplaceLineEndings(" "))}"));
+            $"{i,4} {r.Host} {r.Kind} tools={r.ToolNames.Count} results={r.ToolResults.Count} user={Cut(r.LastUserText.ReplaceLineEndings(" "))}"));
         File.WriteAllLines(path, lines);
     }
 

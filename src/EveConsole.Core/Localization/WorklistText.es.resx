@@ -2087,7 +2087,7 @@
     <value>{0:N0} cargas, {2:N0} para cada uno de {1:N0} pilotos</value>
   </data>
   <data name="TipHaulPlan" xml:space="preserve">
-    <value>Cómo está configurado este tipo de viaje en Configuración → Transporte: el método y los saltos entre sistemas, la nave y cuántas bodegas llena la carga. Las cargas son el volumen entre la bodega, redondeado hacia arriba.</value>
+    <value>Cómo está configurado este tipo de viaje en Ajustes → Transporte: el método y los saltos entre sistemas, la nave y cuántas bodegas llena la carga. Las cargas son el volumen entre la bodega, redondeado hacia arriba.</value>
   </data>
   <data name="HaulPilotPrimary" xml:space="preserve">
     <value>Principal</value>

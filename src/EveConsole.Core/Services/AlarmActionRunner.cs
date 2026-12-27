@@ -188,6 +188,13 @@ public sealed class AlarmActionRunner
                         somethingElse       = true;
                         break;
 
+                    case AlarmActionKind.Phone:
+                        signal.PhoneTitle = Expand(Str(cfg, "title")   ?? defaults.Title, alarm, evt);
+                        var forPhone      = Expand(Str(cfg, "message") ?? defaults.Body, alarm, evt);
+                        signal.PhoneBody  = forPhone.Length > 400 ? forPhone[..400] + "…" : forPhone;   // a notification shows a few lines
+                        somethingElse     = true;
+                        break;
+
                     case AlarmActionKind.EveChat:
                         // Here and not at the clients: it is posted once, however many are listening.
                         var said = Str(cfg, "message") is { Length: > 0 } words ? Expand(words, alarm, evt) : $"**{defaults.Title}**\n{defaults.Body}";
@@ -260,10 +267,17 @@ public sealed class AlarmActionRunner
         // ⚠️ Every kind of effect, or a stage whose only action is the voice is dropped here
         // unheard — which is how stages one and two of a wake-up call went by in silence.
         if (signal.SoundKey is null && signal.DialogTitle is null && signal.AgentText is null
-            && signal.SpeakText is null && signal.DirectText is null)
+            && signal.SpeakText is null && signal.DirectText is null && signal.PhoneTitle is null)
             return;
 
-        await _signals.PublishAsync(JsonSerializer.Serialize(signal), ct);
+        var payload = JsonSerializer.Serialize(signal);
+        // ⚠️ One signal for everything, and one too large is not sent at all: the phones are then told the title.
+        if (signal.PhoneBody is not null && !ClientSignals.Fits(payload))
+        {
+            signal.PhoneBody = null;
+            payload = JsonSerializer.Serialize(signal);
+        }
+        await _signals.PublishAsync(payload, ct);
     }
 
     private async Task PostAsync(Online.EveChatService chat, string server, string channel, string text, long alarmId)
@@ -368,9 +382,9 @@ public sealed class AlarmActionRunner
     /// <summary>
     /// Takes an acknowledgement: the situation is quiet for its snooze, on every client. The row
     /// is what the worker's condition and the other clients' repeating sounds read; the local
-    /// sound stops at once rather than at its next look.
+    /// sound stops at once rather than at its next look. False when it could not be written down.
     /// </summary>
-    public async Task AcknowledgeAsync(AlarmAck ack, CancellationToken ct = default)
+    public async Task<bool> AcknowledgeAsync(AlarmAck ack, CancellationToken ct = default)
     {
         EndLoop((ack.AlarmId, ack.ScopeKey), tellWindow: false);
 
@@ -378,10 +392,12 @@ public sealed class AlarmActionRunner
         {
             await WriteSnoozeAsync(ack.AlarmId, ack.ScopeKey, ack.Episode,
                                    AppClock.UtcNow.AddMinutes(Math.Max(1, ack.SnoozeMinutes)), ct);
+            return true;
         }
         catch (Exception ex)
         {
             _errors.Log("AlarmActionRunner", $"acknowledging alarm {ack.AlarmId} for {ack.ScopeKey}", ex);
+            return false;
         }
     }
 

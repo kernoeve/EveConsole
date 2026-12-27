@@ -1442,6 +1442,50 @@ namespace EveConsole.Data.Migrations.Sqlite
                     b.ToTable("ClientLayoutProfiles", (string)null);
                 });
 
+            modelBuilder.Entity("EveConsole.Models.CompanionDevice", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset?>("LastSeenAt")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Platform")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("PublicKey")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("CompanionDevices", (string)null);
+                });
+
+            modelBuilder.Entity("EveConsole.Models.CompanionOffer", b =>
+                {
+                    b.Property<string>("Hash")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("DeviceId")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Hash");
+
+                    b.ToTable("CompanionOffers", (string)null);
+                });
+
             modelBuilder.Entity("EveConsole.Models.ConnectorEntry", b =>
                 {
                     b.Property<int>("Id")

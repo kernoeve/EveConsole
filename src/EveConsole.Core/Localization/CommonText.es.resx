@@ -592,4 +592,10 @@
   <data name="BackupUnreadable" xml:space="preserve">
     <value>La propia copia de seguridad es ilegible: {0}</value>
   </data>
+  <data name="CompanionKeyLocked" xml:space="preserve">
+    <value>No se puede abrir la clave guardada por la que los teléfonos reconocen este EVE Console. Si se cambió la contraseña de la base de datos, crea una clave nueva abajo y vuelve a vincular los teléfonos.</value>
+  </data>
+  <data name="AlarmActionPhone" xml:space="preserve">
+    <value>Avisar a mi móvil</value>
+  </data>
 </root>

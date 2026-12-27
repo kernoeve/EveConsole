@@ -2,6 +2,8 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:svc="using:EveConsole.Services"
+             xmlns:v="using:EveConsole.Views"
              xmlns:conv="clr-namespace:Avalonia.Data.Converters;assembly=Avalonia.Base"
              x:Class="EveConsole.Views.NotificationsView"
              x:DataType="vm:NotificationsViewModel"
@@ -58,12 +60,12 @@
 
   <UserControl.DataTemplates>
     <!-- One value: its icon where it has one, then its name — a link when it opens something. -->
-    <DataTemplate DataType="vm:NotifValueVm">
+    <DataTemplate DataType="svc:NotifValue">
       <StackPanel Orientation="Horizontal" Spacing="6" Classes.flush="{Binding AlignRight}"
                   ToolTip.Tip="{Binding Tip}">
         <Border IsVisible="{Binding HasIconSlot}" Width="20" Height="20" CornerRadius="2" ClipToBounds="True"
                 VerticalAlignment="Center">
-          <Image Source="{Binding Icon}" Width="20" Height="20" Stretch="UniformToFill" />
+          <Image v:WebImage.Path="{Binding IconUrl}" Width="20" Height="20" Stretch="UniformToFill" />
         </Border>
         <Button Classes="link" IsVisible="{Binding IsLink}" Click="OnOpenValue">
           <TextBlock Classes="linktext val" Text="{Binding Text}" />
@@ -76,7 +78,7 @@
 
   <UserControl.Resources>
     <!-- A labelled field. Labels share one width per column, so the values line up. -->
-    <DataTemplate x:Key="FieldRow" x:DataType="vm:NotifFieldVm">
+    <DataTemplate x:Key="FieldRow" x:DataType="svc:NotifField">
       <Grid Margin="0 1" MinHeight="22">
         <Grid.ColumnDefinitions>
           <ColumnDefinition Width="Auto" SharedSizeGroup="label" />
@@ -219,7 +221,7 @@
                   <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:NotifValueVm">
+                  <DataTemplate x:DataType="svc:NotifValue">
                     <Panel Margin="0 0 10 0">
                       <Button Classes="link" IsVisible="{Binding IsLink}" Click="OnOpenValue" ToolTip.Tip="{Binding Tip}">
                         <TextBlock Classes="linktext val" Text="{Binding Text}" />
@@ -237,11 +239,11 @@
                     <ItemsPanelTemplate><StackPanel Orientation="Horizontal" Spacing="4" /></ItemsPanelTemplate>
                   </ItemsControl.ItemsPanel>
                   <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="vm:NotifValueVm">
+                    <DataTemplate x:DataType="svc:NotifValue">
                       <Button Classes="link" Click="OnOpenValue" ToolTip.Tip="{Binding Text}">
                         <Border Width="44" Height="44" CornerRadius="3" ClipToBounds="True"
                                 Background="{DynamicResource SurfacePanelBrush}">
-                          <Image Source="{Binding Icon}" Width="44" Height="44" Stretch="UniformToFill" />
+                          <Image v:WebImage.Path="{Binding IconUrl}" Width="44" Height="44" Stretch="UniformToFill" />
                         </Border>
                       </Button>
                     </DataTemplate>
@@ -272,7 +274,7 @@
                 <ItemsPanelTemplate><StackPanel Spacing="12" /></ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:NotifTableVm">
+                <DataTemplate x:DataType="svc:NotifTable">
                   <StackPanel Spacing="4">
                     <TextBlock Classes="dhdr" Text="{Binding Title}" />
 
@@ -282,7 +284,7 @@
                         <ItemsPanelTemplate><WrapPanel /></ItemsPanelTemplate>
                       </ItemsControl.ItemsPanel>
                       <ItemsControl.ItemTemplate>
-                        <DataTemplate x:DataType="vm:NotifRowVm">
+                        <DataTemplate x:DataType="svc:NotifRow">
                           <ContentControl Content="{Binding Cell1}" Width="330" Margin="0 1" />
                         </DataTemplate>
                       </ItemsControl.ItemTemplate>
@@ -304,7 +306,7 @@
                       </Grid>
                       <ItemsControl ItemsSource="{Binding Rows}">
                         <ItemsControl.ItemTemplate>
-                          <DataTemplate x:DataType="vm:NotifRowVm">
+                          <DataTemplate x:DataType="svc:NotifRow">
                             <Grid Margin="0 1">
                               <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" SharedSizeGroup="c1" />
@@ -326,7 +328,7 @@
 
             <ItemsControl ItemsSource="{Binding Body.Notes}">
               <ItemsControl.ItemTemplate>
-                <DataTemplate x:DataType="vm:NotifFieldVm">
+                <DataTemplate x:DataType="svc:NotifField">
                   <StackPanel Spacing="3" Margin="0 2 0 0">
                     <TextBlock Classes="dhdr" Text="{Binding Label}" />
                     <SelectableTextBlock Text="{Binding Text}" TextWrapping="Wrap" FontSize="12"

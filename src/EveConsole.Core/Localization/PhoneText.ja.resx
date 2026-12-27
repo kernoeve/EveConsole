@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="OnlyFirst" xml:space="preserve">
+    <value>{1:N0} 件中、最初の {0:N0} 件</value>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>過去 {0} 日間</value>
+  </data>
+  <data name="Isk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>価格</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>キャラクターがまだありません。EVE Console で追加してください。</value>
+  </data>
+  <data name="AlarmsAlerts" xml:space="preserve">
+    <value>アラート</value>
+  </data>
+  <data name="AlarmsHistory" xml:space="preserve">
+    <value>履歴</value>
+  </data>
+  <data name="AlarmsNoAlerts" xml:space="preserve">
+    <value>未対応のアラートはありません。</value>
+  </data>
+  <data name="AlarmsNone" xml:space="preserve">
+    <value>アラームがまだありません。EVE Console で作成します。</value>
+  </data>
+  <data name="AlarmsNoHistory" xml:space="preserve">
+    <value>まだアラームは作動していません。</value>
+  </data>
+  <data name="AlarmOff" xml:space="preserve">
+    <value>オフにする</value>
+  </data>
+  <data name="AlarmOn" xml:space="preserve">
+    <value>オンにする</value>
+  </data>
+  <data name="AlarmLastFired" xml:space="preserve">
+    <value>最後の作動</value>
+  </data>
+  <data name="AlarmTimesFired" xml:space="preserve">
+    <value>作動回数</value>
+  </data>
+  <data name="WorkBuilding" xml:space="preserve">
+    <value>EVE Console がリストを作成しています。30 秒ほどかかることがあります。</value>
+  </data>
+  <data name="WorkFailed" xml:space="preserve">
+    <value>EVE Console はリストを作成できませんでした。理由はエラーログにあります。</value>
+  </data>
+  <data name="WorkNone" xml:space="preserve">
+    <value>何もありません。</value>
+  </data>
+  <data name="WorkSetAside" xml:space="preserve">
+    <value>保留中</value>
+  </data>
+  <data name="WorkSetAsideFor" xml:space="preserve">
+    <value>{0} 時間保留する</value>
+  </data>
+  <data name="WorkBringBack" xml:space="preserve">
+    <value>リストに戻す</value>
+  </data>
+  <data name="WorkAskHauled" xml:space="preserve">
+    <value>輸送済みにしますか？積み荷は配送済みとして数えられます。</value>
+  </data>
+  <data name="WorkAskContracted" xml:space="preserve">
+    <value>契約済みにしますか？一覧の積み荷はすべて運送業者に渡したものとして数えられます。</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>進行中</value>
+  </data>
+  <data name="JobsReadyCount" xml:space="preserve">
+    <value>受け取り可能: {0:N0}</value>
+  </data>
+  <data name="JobsNone" xml:space="preserve">
+    <value>ジョブはありません。</value>
+  </data>
+  <data name="OrdersBestOther" xml:space="preserve">
+    <value>他者の最良価格</value>
+  </data>
+  <data name="OrdersPriceToSet" xml:space="preserve">
+    <value>設定する価格</value>
+  </data>
+  <data name="SalesNone" xml:space="preserve">
+    <value>この期間の販売はありません。</value>
+  </data>
+  <data name="WalletNone" xml:space="preserve">
+    <value>この期間には何もありません。</value>
+  </data>
+  <data name="WorthNone" xml:space="preserve">
+    <value>まだ数値がありません。EVE Consoleが資産とウォレットを読み込むと計算されます。</value>
+  </data>
+  <data name="WorthSince" xml:space="preserve">
+    <value>{0}からの変化</value>
+  </data>
+  <data name="NoCorporations" xml:space="preserve">
+    <value>コーポレーションがまだありません。EVE Consoleで追加してください。</value>
+  </data>
+  <data name="CorpNothing" xml:space="preserve">
+    <value>まだ何もありません。</value>
+  </data>
+  <data name="CorpMonths" xml:space="preserve">
+    <value>月別</value>
+  </data>
+  <data name="CorpTop" xml:space="preserve">
+    <value>トップ10</value>
+  </data>
+  <data name="StructuresLow" xml:space="preserve">
+    <value>燃料わずか</value>
+  </data>
+  <data name="StructuresNone" xml:space="preserve">
+    <value>ストラクチャーがまだありません。EVE Consoleは必要なコーポレーションロールを持つキャラクターを通じて読み込みます。</value>
+  </data>
+  <data name="NewestOnly" xml:space="preserve">
+    <value>最新の{0:N0}件</value>
+  </data>
+  <data name="FinalBlow" xml:space="preserve">
+    <value>ファイナルブロー</value>
+  </data>
+  <data name="TrackerNone" xml:space="preserve">
+    <value>注文はありません。</value>
+  </data>
+  <data name="MailNone" xml:space="preserve">
+    <value>メールはありません。</value>
+  </data>
+  <data name="KillmailsNone" xml:space="preserve">
+    <value>キルメールはありません。</value>
+  </data>
+  <data name="AssetsNone" xml:space="preserve">
+    <value>何も見つかりません。</value>
+  </data>
+  <data name="AssetsAsOf" xml:space="preserve">
+    <value>{0} 時点</value>
+  </data>
+  <data name="LevelsNone" xml:space="preserve">
+    <value>在庫レベルはまだありません。EVE Consoleで作成します。</value>
+  </data>
+  <data name="LevelsShort" xml:space="preserve">
+    <value>{1:N0}件中{0:N0}件が不足</value>
+  </data>
+  <data name="LevelsTarget" xml:space="preserve">
+    <value>目標</value>
+  </data>
+  <data name="LevelsHave" xml:space="preserve">
+    <value>利用可能</value>
+  </data>
+  <data name="LevelsMissing" xml:space="preserve">
+    <value>不足</value>
+  </data>
+  <data name="LevelsMissingWorth" xml:space="preserve">
+    <value>不足分の市場価格</value>
+  </data>
+  <data name="LevelsBuying" xml:space="preserve">
+    <value>買い注文</value>
+  </data>
+  <data name="LevelsSelling" xml:space="preserve">
+    <value>売り注文</value>
+  </data>
+  <data name="LevelsContracts" xml:space="preserve">
+    <value>契約</value>
+  </data>
+  <data name="StoresNone" xml:space="preserve">
+    <value>ストアはまだありません。EVE Consoleで設定します。</value>
+  </data>
+  <data name="StoreQuiet" xml:space="preserve">
+    <value>まだ何もありません。</value>
+  </data>
+  <data name="StoreLately" xml:space="preserve">
+    <value>48時間で{0:N0}</value>
+  </data>
+  <data name="KillDropped" xml:space="preserve">
+    <value>ドロップ</value>
+  </data>
+  <data name="TimeLeft" xml:space="preserve">
+    <value>残り {0}</value>
+  </data>
+  <data name="AgentOff" xml:space="preserve">
+    <value>AIエージェントが設定されていません。EVE Consoleの「設定」→「AIエージェント」でオンにしてください。</value>
+  </data>
+  <data name="AgentHello" xml:space="preserve">
+    <value>キャラクター、資産、注文、ジョブ、お金について質問できます。調べるだけで、何も変更しません。</value>
+  </data>
+  <data name="AgentBusy" xml:space="preserve">
+    <value>まだ前の質問に回答中です。</value>
+  </data>
+  <data name="AgentAgain" xml:space="preserve">
+    <value>新しい会話</value>
+  </data>
+  <data name="AgentAgainAsk" xml:space="preserve">
+    <value>最初からやり直しますか？ここでの会話は消去されます。</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>チャット</value>
+  </data>
+  <data name="ChatNone" xml:space="preserve">
+    <value>チャットはまだありません。EVE Consoleのグループチャットでサーバーを追加してください。</value>
+  </data>
+  <data name="ChatQuiet" xml:space="preserve">
+    <value>まだ発言がありません。</value>
+  </data>
+  <data name="ChatHint" xml:space="preserve">
+    <value>メッセージ</value>
+  </data>
+  <data name="ItemsHello" xml:space="preserve">
+    <value>アイテムを検索してください。EVE Consoleのクイックバーにあるアイテムがここに表示されます。</value>
+  </data>
+  <data name="ItemsNone" xml:space="preserve">
+    <value>一致するアイテムはありません。</value>
+  </data>
+  <data name="ItemsARun" xml:space="preserve">
+    <value>1ランあたり</value>
+  </data>
+  <data name="ItemsTalk" xml:space="preserve">
+    <value>他の人のコメント</value>
+  </data>
+  <data name="ItemsSignedOut" xml:space="preserve">
+    <value>コメントを読み書きするには、EVE Consoleの「設定」でオンラインサービスにサインインしてください。</value>
+  </data>
+  <data name="ItemsMadeFrom" xml:space="preserve">
+    <value>材料（{0}）</value>
+  </data>
+  <data name="ItemsReprocessed" xml:space="preserve">
+    <value>再処理で得られるもの（100%時）</value>
+  </data>
+  <data name="ItemsYours" xml:space="preserve">
+    <value>所持数 {0}</value>
+  </data>
+</root>

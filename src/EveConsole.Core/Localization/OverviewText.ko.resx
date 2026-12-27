@@ -478,9 +478,6 @@
   <data name="AlertAssetSafetyDeadline" xml:space="preserve">
     <value>{0}: {1}에 아이템이 자산 보호로 옮겨졌습니다 — {2:M월 d일 HH:mm}까지 ({3}일 남음) 목적지를 선택하지 않으면 게임이 선택합니다.</value>
   </data>
-  <data name="AlertAssetSafety" xml:space="preserve">
-    <value>{0}: {1}에 아이템이 자산 보호로 옮겨졌습니다.</value>
-  </data>
   <data name="StatusPanelsFailed" xml:space="preserve">
     <value>{0} 실패, 오류 로그를 참조하십시오</value>
   </data>

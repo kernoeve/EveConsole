@@ -1,0 +1,247 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="WelcomeTitle" xml:space="preserve">
+    <value>Подключение к вашей EVE Console</value>
+  </data>
+  <data name="WelcomeText" xml:space="preserve">
+    <value>На ПК откройте EVE Console и перейдите в раздел Настройки → Приложение для телефона. Включите доступ, нажмите «Добавить телефон» и отсканируйте показанный код.</value>
+  </data>
+  <data name="Scan" xml:space="preserve">
+    <value>Сканировать код</value>
+  </data>
+  <data name="ScanPrompt" xml:space="preserve">
+    <value>Наведите камеру на код на экране ПК</value>
+  </data>
+  <data name="Paste" xml:space="preserve">
+    <value>Вставить ссылку</value>
+  </data>
+  <data name="NotACode" xml:space="preserve">
+    <value>Это не код из EVE Console.</value>
+  </data>
+  <data name="Connecting" xml:space="preserve">
+    <value>Подключение…</value>
+  </data>
+  <data name="ConfirmTitle" xml:space="preserve">
+    <value>Подключить этот телефон?</value>
+  </data>
+  <data name="ConfirmText" xml:space="preserve">
+    <value>Ссылка предлагает подключить этот телефон к EVE Console по адресу {0}. Продолжайте, только если вы сами только что создали её.</value>
+  </data>
+  <data name="ConfirmReplaces" xml:space="preserve">
+    <value>Она заменит {0}.</value>
+  </data>
+  <data name="Connect" xml:space="preserve">
+    <value>Подключить</value>
+  </data>
+  <data name="Cancel" xml:space="preserve">
+    <value>Отмена</value>
+  </data>
+  <data name="ProblemUnreachable" xml:space="preserve">
+    <value>Телефон не может связаться с ПК. Оба должны быть в одной сети или VPN, EVE Console должна быть запущена, а брандмауэр ПК — пропускать её.</value>
+  </data>
+  <data name="ProblemNotTheSame" xml:space="preserve">
+    <value>Вместо вашей EVE Console ответило что-то другое и не смогло доказать, что это она. Туда ничего не отправлено.</value>
+  </data>
+  <data name="ProblemBadCode" xml:space="preserve">
+    <value>Этот код уже использован или истёк. Создайте новый на ПК.</value>
+  </data>
+  <data name="ProblemRemoved" xml:space="preserve">
+    <value>Этот телефон удалён на ПК. Отсканируйте новый код, чтобы подключить его снова.</value>
+  </data>
+  <data name="ProblemTooMany" xml:space="preserve">
+    <value>ПК пока не принимает новых попыток. Повторите через минуту.</value>
+  </data>
+  <data name="ProblemFailed" xml:space="preserve">
+    <value>ПК ответил, но там произошла ошибка. Подробности — в его журнале ошибок.</value>
+  </data>
+  <data name="LeftUntold" xml:space="preserve">
+    <value>Телефон отключён, но сообщить об этом ПК не удалось. Удалите телефон и в его настройках.</value>
+  </data>
+  <data name="CannotReach" xml:space="preserve">
+    <value>{0} недоступен.</value>
+  </data>
+  <data name="UpdatedAt" xml:space="preserve">
+    <value>Обновлено: {0}</value>
+  </data>
+  <data name="Overview" xml:space="preserve">
+    <value>Обзор</value>
+  </data>
+  <data name="Refresh" xml:space="preserve">
+    <value>Обновить</value>
+  </data>
+  <data name="Last24Hours" xml:space="preserve">
+    <value>24 часа</value>
+  </data>
+  <data name="Last7Days" xml:space="preserve">
+    <value>7 дней</value>
+  </data>
+  <data name="Last30Days" xml:space="preserve">
+    <value>30 дней</value>
+  </data>
+  <data name="Alerts" xml:space="preserve">
+    <value>Оповещения</value>
+  </data>
+  <data name="NoAlerts" xml:space="preserve">
+    <value>Активных оповещений нет.</value>
+  </data>
+  <data name="Dismiss" xml:space="preserve">
+    <value>Закрыть</value>
+  </data>
+  <data name="Activity" xml:space="preserve">
+    <value>Сводка активности</value>
+  </data>
+  <data name="CurrentState" xml:space="preserve">
+    <value>Текущее состояние</value>
+  </data>
+  <data name="Sales" xml:space="preserve">
+    <value>Продажи на рынке</value>
+  </data>
+  <data name="Purchases" xml:space="preserve">
+    <value>Покупки на рынке</value>
+  </data>
+  <data name="JobsDelivered" xml:space="preserve">
+    <value>Завершённые проекты</value>
+  </data>
+  <data name="Kills" xml:space="preserve">
+    <value>Уничтожено кораблей игроков</value>
+  </data>
+  <data name="Losses" xml:space="preserve">
+    <value>Потеряно кораблей</value>
+  </data>
+  <data name="SellOrders" xml:space="preserve">
+    <value>Открытые ордера на продажу</value>
+  </data>
+  <data name="BuyOrders" xml:space="preserve">
+    <value>Открытые ордера на покупку</value>
+  </data>
+  <data name="Contracts" xml:space="preserve">
+    <value>Размещённые контракты</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>Активные промышленные проекты</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>В этой EVE Console ещё нет ни одного персонажа.</value>
+  </data>
+  <data name="Connection" xml:space="preserve">
+    <value>Подключение</value>
+  </data>
+  <data name="ConnectedTo" xml:space="preserve">
+    <value>Подключено к</value>
+  </data>
+  <data name="AddressesLabel" xml:space="preserve">
+    <value>Адреса</value>
+  </data>
+  <data name="VersionLabel" xml:space="preserve">
+    <value>Версия EVE Console</value>
+  </data>
+  <data name="Leave" xml:space="preserve">
+    <value>Отключить этот телефон</value>
+  </data>
+  <data name="LeaveNote" xml:space="preserve">
+    <value>Он исчезнет из списка ПК и забудет всё показанное. Чтобы подключиться снова, отсканируйте новый код.</value>
+  </data>
+  <data name="Back" xml:space="preserve">
+    <value>Назад</value>
+  </data>
+  <data name="More" xml:space="preserve">
+    <value>Ещё</value>
+  </data>
+  <data name="Ok" xml:space="preserve">
+    <value>ОК</value>
+  </data>
+  <data name="Search" xml:space="preserve">
+    <value>Поиск</value>
+  </data>
+  <data name="NothingFound" xml:space="preserve">
+    <value>Ничего не найдено.</value>
+  </data>
+  <data name="NoMoreScreens" xml:space="preserve">
+    <value>Для других экранов нужна более новая EVE Console на ПК.</value>
+  </data>
+  <data name="ProblemGone" xml:space="preserve">
+    <value>Этого уже нет.</value>
+  </data>
+  <data name="SpanDays" xml:space="preserve">
+    <value>{0} д {1} ч</value>
+  </data>
+  <data name="SpanHours" xml:space="preserve">
+    <value>{0} ч {1} мин</value>
+  </data>
+  <data name="SpanMinutes" xml:space="preserve">
+    <value>{0} мин {1} с</value>
+  </data>
+  <data name="PhoneSettings" xml:space="preserve">
+    <value>Настройки</value>
+  </data>
+  <data name="Notifications" xml:space="preserve">
+    <value>Уведомления</value>
+  </data>
+  <data name="NotifyAlarms" xml:space="preserve">
+    <value>Тревоги</value>
+  </data>
+  <data name="NotifyAlarmsNote" xml:space="preserve">
+    <value>Те, у которых есть действие «Уведомить мой телефон». Добавьте его к тревоге в EVE Console на ПК.</value>
+  </data>
+  <data name="NotifyMessages" xml:space="preserve">
+    <value>Сообщения мне</value>
+  </data>
+  <data name="NotifyMessagesNote" xml:space="preserve">
+    <value>Личные сообщения и упоминания в чате.</value>
+  </data>
+  <data name="NotifyNote" xml:space="preserve">
+    <value>Для этого телефон остаётся подключённым к ПК и показывает небольшое беззвучное уведомление. Они приходят прямо с ПК, без посредников.</value>
+  </data>
+  <data name="NotifyRefused" xml:space="preserve">
+    <value>Этот телефон не разрешает уведомления от EVE Console. Разрешите их в настройках телефона и попробуйте снова.</value>
+  </data>
+  <data name="NotifyWatching" xml:space="preserve">
+    <value>Подключено к {0} для уведомлений</value>
+  </data>
+  <data name="WithoutCamera" xml:space="preserve">
+    <value>Подключить без камеры</value>
+  </data>
+  <data name="AddressTitle" xml:space="preserve">
+    <value>Адрес вашего ПК</value>
+  </data>
+  <data name="AddressNote" xml:space="preserve">
+    <value>В EVE Console на ПК откройте Настройки → Приложение для телефона и нажмите «Добавить телефон». Адрес показан рядом с кодом.</value>
+  </data>
+  <data name="NotAnAddress" xml:space="preserve">
+    <value>Это не адрес. Он выглядит так: {0}.</value>
+  </data>
+  <data name="NotOffered" xml:space="preserve">
+    <value>Сначала нажмите «Добавить телефон» в EVE Console на ПК, затем попробуйте снова.</value>
+  </data>
+  <data name="CompareTitle" xml:space="preserve">
+    <value>Число то же самое?</value>
+  </data>
+  <data name="CompareNote" xml:space="preserve">
+    <value>EVE Console на ПК тоже показывает число. Если оно такое же, допустите телефон там.</value>
+  </data>
+  <data name="NotLetIn" xml:space="preserve">
+    <value>ПК не допустил этот телефон.</value>
+  </data>
+  <data name="LockSwitch" xml:space="preserve">
+    <value>Блокировать приложение</value>
+  </data>
+  <data name="LockNote" xml:space="preserve">
+    <value>При открытии запрашивает отпечаток пальца, лицо или PIN-код телефона.</value>
+  </data>
+  <data name="Unlock" xml:space="preserve">
+    <value>Разблокировать</value>
+  </data>
+  <data name="UnlockTitle" xml:space="preserve">
+    <value>Разблокировать EVE Console</value>
+  </data>
+  <data name="AppVersionLabel" xml:space="preserve">
+    <value>Версия приложения</value>
+  </data>
+  <data name="Licences" xml:space="preserve">
+    <value>Лицензии</value>
+  </data>
+</root>

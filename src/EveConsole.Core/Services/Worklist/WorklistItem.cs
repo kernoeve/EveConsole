@@ -418,6 +418,29 @@ public sealed record WorklistItem
             : Lines.Count > 0 ? Lines.Select(l => (DestinationId, l.TypeId, l.Quantity))
             : [(DestinationId, TypeId, Quantity)];
 
+    /// <summary>An in-system loop: one errand of several stops rather than one trip.</summary>
+    public bool IsLoop => Stops.Count > 0;
+
+    /// <summary>A hauling service's trip: ticked off as handed to a courier, not as flown.</summary>
+    public bool IsCourierTrip => !IsLoop && HaulMethod == HaulMethod.Service;
+
+    /// <summary>
+    /// A trip as one stop at its destination, everything on it put down there out of its source,
+    /// so ticking it off records it picked up and delivered at once — see
+    /// <see cref="WorklistService.MarkHauledAsync"/>.
+    ///
+    /// <para>A hauling service's trip is ticked off as Contracted instead: handed to a courier,
+    /// its cargo recorded with the courier contract — see <see cref="WorklistService.MarkContractedAsync"/>.</para>
+    /// </summary>
+    public WorklistHaulStop? TripStop(IReadOnlyList<WorklistLine> lines) =>
+        Kind == WorklistKind.Haul && !IsLoop && lines.Count > 0
+        && LocationId > 0 && DestinationId > 0
+            ? new WorklistHaulStop(DestinationId, DestinationName, false,
+                  [.. lines.Select(l => new WorklistStopLine(l.TypeId, l.TypeName, l.Quantity, 0,
+                                                                   LocationId, LocationName) { Print = l.Print })],
+                  [])
+            : null;
+
     public int    TypeId   { get; init; }
     public string TypeName { get; init; } = "";
 

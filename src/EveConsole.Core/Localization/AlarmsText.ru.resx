@@ -2866,4 +2866,7 @@
   <data name="UrgencyCaps" xml:space="preserve">
     <value>СРОЧНОСТЬ</value>
   </data>
+  <data name="PhoneNote" xml:space="preserve">
+    <value>Показывается на каждом телефоне, привязанном в разделе «Настройки → Приложение для телефона», где включены уведомления о тревогах.</value>
+  </data>
 </root>

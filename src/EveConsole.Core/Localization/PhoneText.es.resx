@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="OnlyFirst" xml:space="preserve">
+    <value>Los primeros {0:N0} de {1:N0}</value>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>Los últimos {0} días</value>
+  </data>
+  <data name="Isk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>Precio</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>Todavía no hay personajes. Añádelos en EVE Console.</value>
+  </data>
+  <data name="AlarmsAlerts" xml:space="preserve">
+    <value>Avisos</value>
+  </data>
+  <data name="AlarmsHistory" xml:space="preserve">
+    <value>Historial</value>
+  </data>
+  <data name="AlarmsNoAlerts" xml:space="preserve">
+    <value>No hay avisos abiertos.</value>
+  </data>
+  <data name="AlarmsNone" xml:space="preserve">
+    <value>Todavía no hay alarmas. Se crean en EVE Console.</value>
+  </data>
+  <data name="AlarmsNoHistory" xml:space="preserve">
+    <value>Todavía no ha saltado ninguna alarma.</value>
+  </data>
+  <data name="AlarmOff" xml:space="preserve">
+    <value>Desactivar</value>
+  </data>
+  <data name="AlarmOn" xml:space="preserve">
+    <value>Activar</value>
+  </data>
+  <data name="AlarmLastFired" xml:space="preserve">
+    <value>Última vez que saltó</value>
+  </data>
+  <data name="AlarmTimesFired" xml:space="preserve">
+    <value>Veces que ha saltado</value>
+  </data>
+  <data name="WorkBuilding" xml:space="preserve">
+    <value>EVE Console está preparando la lista. Puede tardar medio minuto.</value>
+  </data>
+  <data name="WorkFailed" xml:space="preserve">
+    <value>EVE Console no pudo preparar la lista. El registro de errores dice por qué.</value>
+  </data>
+  <data name="WorkNone" xml:space="preserve">
+    <value>Aquí no hay nada.</value>
+  </data>
+  <data name="WorkSetAside" xml:space="preserve">
+    <value>Apartadas</value>
+  </data>
+  <data name="WorkSetAsideFor" xml:space="preserve">
+    <value>Apartar durante {0} horas</value>
+  </data>
+  <data name="WorkBringBack" xml:space="preserve">
+    <value>Recuperar</value>
+  </data>
+  <data name="WorkAskHauled" xml:space="preserve">
+    <value>¿Marcar como hecho? Su carga contará como entregada.</value>
+  </data>
+  <data name="WorkAskContracted" xml:space="preserve">
+    <value>¿Marcar como contratado? Toda la carga de la lista contará como entregada al transportista.</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>En curso</value>
+  </data>
+  <data name="JobsReadyCount" xml:space="preserve">
+    <value>Listos para entregar: {0:N0}</value>
+  </data>
+  <data name="JobsNone" xml:space="preserve">
+    <value>No hay trabajos.</value>
+  </data>
+  <data name="OrdersBestOther" xml:space="preserve">
+    <value>El mejor de los demás</value>
+  </data>
+  <data name="OrdersPriceToSet" xml:space="preserve">
+    <value>Precio que poner</value>
+  </data>
+  <data name="SalesNone" xml:space="preserve">
+    <value>No hubo ventas en este periodo.</value>
+  </data>
+  <data name="WalletNone" xml:space="preserve">
+    <value>Nada en este periodo.</value>
+  </data>
+  <data name="WorthNone" xml:space="preserve">
+    <value>Aún no hay cifras. EVE Console las calcula al leer tus bienes y carteras.</value>
+  </data>
+  <data name="WorthSince" xml:space="preserve">
+    <value>Cambios desde {0}</value>
+  </data>
+  <data name="NoCorporations" xml:space="preserve">
+    <value>Aún no hay corporaciones. Añade una en EVE Console.</value>
+  </data>
+  <data name="CorpNothing" xml:space="preserve">
+    <value>Aún no hay nada aquí.</value>
+  </data>
+  <data name="CorpMonths" xml:space="preserve">
+    <value>Meses</value>
+  </data>
+  <data name="CorpTop" xml:space="preserve">
+    <value>Top 10</value>
+  </data>
+  <data name="StructuresLow" xml:space="preserve">
+    <value>Poco combustible</value>
+  </data>
+  <data name="StructuresNone" xml:space="preserve">
+    <value>Aún no hay estructuras. EVE Console las lee con un personaje que tenga el rol de corporación necesario.</value>
+  </data>
+  <data name="NewestOnly" xml:space="preserve">
+    <value>Los {0:N0} más recientes</value>
+  </data>
+  <data name="FinalBlow" xml:space="preserve">
+    <value>Golpe final</value>
+  </data>
+  <data name="TrackerNone" xml:space="preserve">
+    <value>No hay pedidos aquí.</value>
+  </data>
+  <data name="MailNone" xml:space="preserve">
+    <value>No hay correos aquí.</value>
+  </data>
+  <data name="KillmailsNone" xml:space="preserve">
+    <value>No hay killmails aquí.</value>
+  </data>
+  <data name="AssetsNone" xml:space="preserve">
+    <value>No se ha encontrado nada.</value>
+  </data>
+  <data name="AssetsAsOf" xml:space="preserve">
+    <value>A fecha de {0}</value>
+  </data>
+  <data name="LevelsNone" xml:space="preserve">
+    <value>Aún no hay niveles de inventario. Se crean en EVE Console.</value>
+  </data>
+  <data name="LevelsShort" xml:space="preserve">
+    <value>Faltan {0:N0} de {1:N0}</value>
+  </data>
+  <data name="LevelsTarget" xml:space="preserve">
+    <value>Objetivo</value>
+  </data>
+  <data name="LevelsHave" xml:space="preserve">
+    <value>Disponible</value>
+  </data>
+  <data name="LevelsMissing" xml:space="preserve">
+    <value>Falta</value>
+  </data>
+  <data name="LevelsMissingWorth" xml:space="preserve">
+    <value>Falta, a precio de mercado</value>
+  </data>
+  <data name="LevelsBuying" xml:space="preserve">
+    <value>Órdenes de compra</value>
+  </data>
+  <data name="LevelsSelling" xml:space="preserve">
+    <value>Órdenes de venta</value>
+  </data>
+  <data name="LevelsContracts" xml:space="preserve">
+    <value>Contratos</value>
+  </data>
+  <data name="StoresNone" xml:space="preserve">
+    <value>Aún no hay tiendas. Se configuran en EVE Console.</value>
+  </data>
+  <data name="StoreQuiet" xml:space="preserve">
+    <value>Nada todavía.</value>
+  </data>
+  <data name="StoreLately" xml:space="preserve">
+    <value>{0:N0} en 48 h</value>
+  </data>
+  <data name="KillDropped" xml:space="preserve">
+    <value>Soltado</value>
+  </data>
+  <data name="TimeLeft" xml:space="preserve">
+    <value>quedan {0}</value>
+  </data>
+  <data name="AgentOff" xml:space="preserve">
+    <value>El agente de IA no está configurado. Actívalo en EVE Console, en Ajustes → Agente de IA.</value>
+  </data>
+  <data name="AgentHello" xml:space="preserve">
+    <value>Pregunta por tus personajes, bienes, órdenes, trabajos o dinero. Puede consultar datos, pero no cambia nada.</value>
+  </data>
+  <data name="AgentBusy" xml:space="preserve">
+    <value>Todavía está respondiendo la última pregunta.</value>
+  </data>
+  <data name="AgentAgain" xml:space="preserve">
+    <value>Nueva conversación</value>
+  </data>
+  <data name="AgentAgainAsk" xml:space="preserve">
+    <value>¿Empezar de nuevo? Se olvidará lo dicho aquí.</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>Chat</value>
+  </data>
+  <data name="ChatNone" xml:space="preserve">
+    <value>Aún no hay chats. Añade un servidor en EVE Console, en Chat de grupo.</value>
+  </data>
+  <data name="ChatQuiet" xml:space="preserve">
+    <value>Aún no se ha dicho nada aquí.</value>
+  </data>
+  <data name="ChatHint" xml:space="preserve">
+    <value>Mensaje</value>
+  </data>
+  <data name="ItemsHello" xml:space="preserve">
+    <value>Busca un objeto. Aquí aparecen los de tu barra rápida de EVE Console.</value>
+  </data>
+  <data name="ItemsNone" xml:space="preserve">
+    <value>Ningún objeto coincide.</value>
+  </data>
+  <data name="ItemsARun" xml:space="preserve">
+    <value>por ciclo</value>
+  </data>
+  <data name="ItemsTalk" xml:space="preserve">
+    <value>Lo que dicen otros</value>
+  </data>
+  <data name="ItemsSignedOut" xml:space="preserve">
+    <value>Para leer y escribir comentarios, inicia sesión en los servicios en línea en EVE Console, en Ajustes.</value>
+  </data>
+  <data name="ItemsMadeFrom" xml:space="preserve">
+    <value>Se fabrica con ({0})</value>
+  </data>
+  <data name="ItemsReprocessed" xml:space="preserve">
+    <value>Se reprocesa en (al 100 %)</value>
+  </data>
+  <data name="ItemsYours" xml:space="preserve">
+    <value>Tienes {0}</value>
+  </data>
+</root>

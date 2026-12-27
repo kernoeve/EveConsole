@@ -2,6 +2,7 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:loc="using:EveConsole.Localization"
              xmlns:vm="using:EveConsole.ViewModels"
+             xmlns:svc="using:EveConsole.Services"
              x:Class="EveConsole.Views.MercenaryDensView"
              x:DataType="vm:MercenaryDensViewModel"
              Background="{DynamicResource SurfaceBaseBrush}">
@@ -127,7 +128,7 @@
               <Border Classes="sectionHead"><TextBlock Classes="sectionTitle" Text="{x:Static loc:CorpText.DenSectionDen}" /></Border>
               <ItemsControl ItemsSource="{Binding DetailFields}" Margin="10 6">
                 <ItemsControl.ItemTemplate>
-                  <DataTemplate x:DataType="vm:CorpStructureField">
+                  <DataTemplate x:DataType="svc:CorpStructureField">
                     <Grid ColumnDefinitions="140,*" Margin="0 2">
                       <TextBlock Grid.Column="0" Classes="label" Text="{Binding Label}" />
                       <TextBlock Grid.Column="1" Classes="value" Text="{Binding Value}"

@@ -82,20 +82,14 @@ public class StoreRowVm : ReactiveObject
     public Store Model => _model;
     public int   Id    => _model.Id;
 
-    public string Name          => _model.Name.Length > 0 ? _model.Name : SalesText.StoreUnnamed;
+    public string Name          => StoreWords.Name(_model);
     public string CharacterName => _model.CharacterName;
     public bool   Enabled       => _model.Enabled;
     public bool   WebEnabled    => _model.WebEnabled;
 
     /// <summary>Which channels are open, said plainly — the list is the first place someone
     /// looks to find out why a buyer got no answer.</summary>
-    public string StateText => (_model.Enabled, _model.WebEnabled) switch
-    {
-        (true,  true)  => SalesText.StoreOpenMailAndWeb,
-        (true,  false) => SalesText.StoreOpenMail,
-        (false, true)  => SalesText.StoreOpenWeb,
-        _              => SalesText.StoreClosed,
-    };
+    public string StateText => StoreWords.State(_model);
 
     public void Refresh(Store model)
     {
@@ -112,8 +106,8 @@ public class StoreRowVm : ReactiveObject
 public class StoreMailRowVm(StoreMail m)
 {
     public string When      => m.At.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
-    public string Direction => m.Direction == "in" ? SalesText.MailReceived : SalesText.MailSent;
-    public string Party     => m.PartyName.Length > 0 ? m.PartyName : m.PartyId.ToString();
+    public string Direction => StoreWords.Direction(m);
+    public string Party     => StoreWords.Party(m);
     public string Command   => m.Command;
     public string Subject   => m.Subject;
     public string Outcome   => m.Outcome;
@@ -123,7 +117,7 @@ public class StoreMailRowVm(StoreMail m)
 
     /// <summary>Rejections and failures are the rows worth finding, so they say so rather than
     /// relying on the reader to notice a word in a column.</summary>
-    public bool IsProblem => m.Outcome is "rejected" or "error" or "failed";
+    public bool IsProblem => StoreWords.IsProblem(m);
 }
 
 /// <summary>One thing the web site sent, and what the app did with it.</summary>
@@ -133,25 +127,16 @@ public class StoreWebEventRowVm(StoreWebEvent e, string item = "")
 {
     public int    Id       => e.Id;
     public string When     => e.ReceivedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm");
-    public string Kind     => e.Kind switch { "order" => SalesText.EventOrder, "cancel" => SalesText.EventCancel, "visit" => SalesText.EventVisit, _ => e.Kind };
-    public string Buyer    => e.BuyerName.Length > 0 ? e.BuyerName : e.BuyerId.ToString();
+    public string Kind     => StoreWords.Kind(e);
+    public string Buyer    => StoreWords.Buyer(e);
     public string Item     => item;
-    public string Outcome  => e.Outcome switch
-    {
-        "booked"   => SalesText.OutcomeBooked,
-        "applied"  => SalesText.OutcomeApplied,
-        "review"   => SalesText.OutcomeNeedsDecision,
-        "rejected" => SalesText.OutcomeDeclined,
-        "error"    => SalesText.OutcomeFailed,
-        "noted"    => SalesText.OutcomeNoted,
-        _          => e.Outcome,
-    };
+    public string Outcome  => StoreWords.Outcome(e);
     public string Detail   => e.Detail;
     public string OrderRef => e.OrderRef;
 
     /// <summary>Waiting on the owner: an order the checks would not book on their own.</summary>
-    public bool IsHeld     => e.Kind == "order" && e.Outcome is "review" or "error";
-    public bool IsProblem  => e.Outcome is "review" or "rejected" or "error";
+    public bool IsHeld     => StoreWords.IsHeld(e);
+    public bool IsProblem  => StoreWords.IsProblem(e);
 }
 
 /// <summary>One allow-list entry.</summary>

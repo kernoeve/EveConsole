@@ -329,7 +329,12 @@ public class EveMailService(
         // order by Timestamp is in memory (DateTimeOffset ordering unsupported in EF SQLite).
         var mailIds = await q.Select(h => h.MailId).Distinct()
             .OrderByDescending(id => id).Take(500).ToListAsync(ct);
-        var copies = await q.Where(h => mailIds.Contains(h.MailId)).ToListAsync(ct);
+        return await RowsAsync(db, await q.Where(h => mailIds.Contains(h.MailId)).ToListAsync(ct), ct);
+    }
+
+    private static async Task<List<EveMailRow>> RowsAsync(AppDbContext db, List<EveMailHeader> copies, CancellationToken ct)
+    {
+        var mailIds = copies.Select(h => h.MailId).Distinct().ToList();
 
         // The row speaks for the mail through one copy — an unread one if there is one, so the
         // body is fetched as a character still to read it — and is read only when every copy is.
@@ -369,6 +374,13 @@ public class EveMailService(
                 h.Subject, h.Timestamp, x.Unread.Count == 0, h.Labels, h.BodyFetched, recSummary, recipients,
                 x.Unread);
         }).ToList();
+    }
+
+    /// <summary>One mail, as one of these characters has it; null when none of them does.</summary>
+    public async Task<EveMailRow?> FindAsync(int mailId, IReadOnlyList<long> charIds, CancellationToken ct = default)
+    {
+        using var db = dbFactory.CreateDbContext();
+        return (await RowsAsync(db, await db.EsiMailHeaders.Where(h => h.MailId == mailId && charIds.Contains(h.CharacterId)).ToListAsync(ct), ct)).FirstOrDefault();
     }
 
     // System labels already shown as static folders — skip them so they don't duplicate.

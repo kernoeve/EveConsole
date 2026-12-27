@@ -1091,6 +1091,17 @@
           "EveConsole.Core": "[0.9.20, )"
         }
       },
+      "eveconsole.companion": {
+        "type": "Project"
+      },
+      "eveconsole.companionapi": {
+        "type": "Project",
+        "dependencies": {
+          "EveConsole.Agent": "[0.9.20, )",
+          "EveConsole.Companion": "[0.9.20, )",
+          "EveConsole.Core": "[0.9.20, )"
+        }
+      },
       "eveconsole.core": {
         "type": "Project",
         "dependencies": {
@@ -1135,6 +1146,7 @@
         "type": "Project",
         "dependencies": {
           "EveConsole.Agent": "[0.9.20, )",
+          "EveConsole.CompanionApi": "[0.9.20, )",
           "EveConsole.Core": "[0.9.20, )",
           "EveConsole.Mcp": "[0.9.20, )"
         }

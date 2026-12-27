@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="OnlyFirst" xml:space="preserve">
+    <value>전체 {1:N0}개 중 처음 {0:N0}개</value>
+  </data>
+  <data name="LastDays" xml:space="preserve">
+    <value>지난 {0}일</value>
+  </data>
+  <data name="Isk" xml:space="preserve">
+    <value>ISK</value>
+  </data>
+  <data name="Price" xml:space="preserve">
+    <value>가격</value>
+  </data>
+  <data name="NoCharacters" xml:space="preserve">
+    <value>아직 캐릭터가 없습니다. EVE Console에서 추가하세요.</value>
+  </data>
+  <data name="AlarmsAlerts" xml:space="preserve">
+    <value>알림</value>
+  </data>
+  <data name="AlarmsHistory" xml:space="preserve">
+    <value>기록</value>
+  </data>
+  <data name="AlarmsNoAlerts" xml:space="preserve">
+    <value>확인할 알림이 없습니다.</value>
+  </data>
+  <data name="AlarmsNone" xml:space="preserve">
+    <value>아직 알람이 없습니다. EVE Console에서 만듭니다.</value>
+  </data>
+  <data name="AlarmsNoHistory" xml:space="preserve">
+    <value>아직 울린 알람이 없습니다.</value>
+  </data>
+  <data name="AlarmOff" xml:space="preserve">
+    <value>끄기</value>
+  </data>
+  <data name="AlarmOn" xml:space="preserve">
+    <value>켜기</value>
+  </data>
+  <data name="AlarmLastFired" xml:space="preserve">
+    <value>마지막으로 울린 때</value>
+  </data>
+  <data name="AlarmTimesFired" xml:space="preserve">
+    <value>울린 횟수</value>
+  </data>
+  <data name="WorkBuilding" xml:space="preserve">
+    <value>EVE Console이 목록을 만들고 있습니다. 30초 정도 걸릴 수 있습니다.</value>
+  </data>
+  <data name="WorkFailed" xml:space="preserve">
+    <value>EVE Console이 목록을 만들지 못했습니다. 이유는 오류 로그에 있습니다.</value>
+  </data>
+  <data name="WorkNone" xml:space="preserve">
+    <value>아무것도 없습니다.</value>
+  </data>
+  <data name="WorkSetAside" xml:space="preserve">
+    <value>미뤄 둔 작업</value>
+  </data>
+  <data name="WorkSetAsideFor" xml:space="preserve">
+    <value>{0}시간 동안 미루기</value>
+  </data>
+  <data name="WorkBringBack" xml:space="preserve">
+    <value>다시 가져오기</value>
+  </data>
+  <data name="WorkAskHauled" xml:space="preserve">
+    <value>운송 완료로 표시할까요? 화물은 배달된 것으로 계산됩니다.</value>
+  </data>
+  <data name="WorkAskContracted" xml:space="preserve">
+    <value>계약 완료로 표시할까요? 목록의 화물 전체가 운송업자에게 넘어간 것으로 계산됩니다.</value>
+  </data>
+  <data name="JobsRunning" xml:space="preserve">
+    <value>진행 중</value>
+  </data>
+  <data name="JobsReadyCount" xml:space="preserve">
+    <value>인도 가능: {0:N0}</value>
+  </data>
+  <data name="JobsNone" xml:space="preserve">
+    <value>작업이 없습니다.</value>
+  </data>
+  <data name="OrdersBestOther" xml:space="preserve">
+    <value>다른 주문의 최고 조건</value>
+  </data>
+  <data name="OrdersPriceToSet" xml:space="preserve">
+    <value>설정할 가격</value>
+  </data>
+  <data name="SalesNone" xml:space="preserve">
+    <value>이 기간에는 판매가 없습니다.</value>
+  </data>
+  <data name="WalletNone" xml:space="preserve">
+    <value>이 기간에는 아무것도 없습니다.</value>
+  </data>
+  <data name="WorthNone" xml:space="preserve">
+    <value>아직 수치가 없습니다. EVE Console이 자산과 지갑을 읽으면서 계산합니다.</value>
+  </data>
+  <data name="WorthSince" xml:space="preserve">
+    <value>{0} 이후 변화</value>
+  </data>
+  <data name="NoCorporations" xml:space="preserve">
+    <value>아직 코퍼레이션이 없습니다. EVE Console에서 추가하세요.</value>
+  </data>
+  <data name="CorpNothing" xml:space="preserve">
+    <value>아직 아무것도 없습니다.</value>
+  </data>
+  <data name="CorpMonths" xml:space="preserve">
+    <value>월별</value>
+  </data>
+  <data name="CorpTop" xml:space="preserve">
+    <value>상위 10</value>
+  </data>
+  <data name="StructuresLow" xml:space="preserve">
+    <value>연료 부족</value>
+  </data>
+  <data name="StructuresNone" xml:space="preserve">
+    <value>아직 구조물이 없습니다. EVE Console은 해당 코퍼레이션 권한을 가진 캐릭터를 통해 읽습니다.</value>
+  </data>
+  <data name="NewestOnly" xml:space="preserve">
+    <value>최신 {0:N0}개</value>
+  </data>
+  <data name="FinalBlow" xml:space="preserve">
+    <value>파이널 블로우</value>
+  </data>
+  <data name="TrackerNone" xml:space="preserve">
+    <value>주문이 없습니다.</value>
+  </data>
+  <data name="MailNone" xml:space="preserve">
+    <value>메일이 없습니다.</value>
+  </data>
+  <data name="KillmailsNone" xml:space="preserve">
+    <value>킬메일이 없습니다.</value>
+  </data>
+  <data name="AssetsNone" xml:space="preserve">
+    <value>찾은 항목이 없습니다.</value>
+  </data>
+  <data name="AssetsAsOf" xml:space="preserve">
+    <value>{0} 기준</value>
+  </data>
+  <data name="LevelsNone" xml:space="preserve">
+    <value>재고 수준이 아직 없습니다. EVE Console에서 만듭니다.</value>
+  </data>
+  <data name="LevelsShort" xml:space="preserve">
+    <value>{1:N0}개 중 {0:N0}개 부족</value>
+  </data>
+  <data name="LevelsTarget" xml:space="preserve">
+    <value>목표</value>
+  </data>
+  <data name="LevelsHave" xml:space="preserve">
+    <value>보유</value>
+  </data>
+  <data name="LevelsMissing" xml:space="preserve">
+    <value>부족</value>
+  </data>
+  <data name="LevelsMissingWorth" xml:space="preserve">
+    <value>부족분 시장가</value>
+  </data>
+  <data name="LevelsBuying" xml:space="preserve">
+    <value>구매 주문</value>
+  </data>
+  <data name="LevelsSelling" xml:space="preserve">
+    <value>판매 주문</value>
+  </data>
+  <data name="LevelsContracts" xml:space="preserve">
+    <value>계약</value>
+  </data>
+  <data name="StoresNone" xml:space="preserve">
+    <value>상점이 아직 없습니다. EVE Console에서 설정합니다.</value>
+  </data>
+  <data name="StoreQuiet" xml:space="preserve">
+    <value>아직 없습니다.</value>
+  </data>
+  <data name="StoreLately" xml:space="preserve">
+    <value>48시간 동안 {0:N0}</value>
+  </data>
+  <data name="KillDropped" xml:space="preserve">
+    <value>드랍</value>
+  </data>
+  <data name="TimeLeft" xml:space="preserve">
+    <value>{0} 남음</value>
+  </data>
+  <data name="AgentOff" xml:space="preserve">
+    <value>AI 에이전트가 설정되지 않았습니다. EVE Console의 설정 → AI 에이전트에서 켜세요.</value>
+  </data>
+  <data name="AgentHello" xml:space="preserve">
+    <value>캐릭터, 자산, 주문, 작업, 자금에 대해 물어보세요. 조회만 하며 아무것도 바꾸지 않습니다.</value>
+  </data>
+  <data name="AgentBusy" xml:space="preserve">
+    <value>아직 이전 질문에 답하는 중입니다.</value>
+  </data>
+  <data name="AgentAgain" xml:space="preserve">
+    <value>새 대화</value>
+  </data>
+  <data name="AgentAgainAsk" xml:space="preserve">
+    <value>처음부터 시작할까요? 지금까지의 대화는 지워집니다.</value>
+  </data>
+  <data name="Chat" xml:space="preserve">
+    <value>채팅</value>
+  </data>
+  <data name="ChatNone" xml:space="preserve">
+    <value>아직 채팅이 없습니다. EVE Console의 그룹 채팅에서 서버를 추가하세요.</value>
+  </data>
+  <data name="ChatQuiet" xml:space="preserve">
+    <value>아직 대화가 없습니다.</value>
+  </data>
+  <data name="ChatHint" xml:space="preserve">
+    <value>메시지</value>
+  </data>
+  <data name="ItemsHello" xml:space="preserve">
+    <value>아이템을 검색하세요. EVE Console 퀵바에 있는 아이템이 여기에 표시됩니다.</value>
+  </data>
+  <data name="ItemsNone" xml:space="preserve">
+    <value>일치하는 아이템이 없습니다.</value>
+  </data>
+  <data name="ItemsARun" xml:space="preserve">
+    <value>런당</value>
+  </data>
+  <data name="ItemsTalk" xml:space="preserve">
+    <value>다른 사람들의 의견</value>
+  </data>
+  <data name="ItemsSignedOut" xml:space="preserve">
+    <value>댓글을 읽고 쓰려면 EVE Console 설정에서 온라인 서비스에 로그인하세요.</value>
+  </data>
+  <data name="ItemsMadeFrom" xml:space="preserve">
+    <value>재료({0})</value>
+  </data>
+  <data name="ItemsReprocessed" xml:space="preserve">
+    <value>재처리 결과(100% 기준)</value>
+  </data>
+  <data name="ItemsYours" xml:space="preserve">
+    <value>보유 {0}</value>
+  </data>
+</root>

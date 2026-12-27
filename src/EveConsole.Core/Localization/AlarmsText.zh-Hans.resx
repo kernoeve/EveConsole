@@ -2677,4 +2677,7 @@
   <data name="UrgencyCaps" xml:space="preserve">
     <value>紧急程度</value>
   </data>
+  <data name="PhoneNote" xml:space="preserve">
+    <value>显示在“设置 → 手机应用”中已连接且已开启警报通知的每部手机上。</value>
+  </data>
 </root>

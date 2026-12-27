@@ -3,6 +3,7 @@ using System.Globalization;
 using System.Reactive;
 using System.Text.Json;
 using EveConsole.Localization;
+using EveConsole.Models;
 using EveConsole.Services;
 using EveConsole.Services.Jabber;
 using EveConsole.Services.Messages;
@@ -100,7 +101,7 @@ public sealed partial class MessagesLineVm(DmLine line, string shownSender, Emot
     public long   Id         => line.Id;
     public string Sender     { get; } = shownSender;
     public bool   IsDeleted  => line.Deleted != EveConsole.Models.JabberDeleted.No;
-    public string Body       => IsDeleted ? GroupLineVm.DeletedText(line.Deleted, line.DeletedReason) : line.Body;
+    public string Body       => IsDeleted ? JabberDeleted.Text(line.Deleted, line.DeletedReason) : line.Body;
     public bool   IsOutgoing => line.IsOutgoing;
     public string When       { get; } = ChatTime.Of(line.SentAt);
 

@@ -496,9 +496,6 @@
   <data name="AlertAssetSafetyDeadline" xml:space="preserve">
     <value>{0}: предметы перемещены в систему безопасности активов ({1}) — выберите, куда их доставить, до {2:d MMM HH:mm} (осталось {3} д), иначе место выберет игра.</value>
   </data>
-  <data name="AlertAssetSafety" xml:space="preserve">
-    <value>{0}: предметы перемещены в систему безопасности активов ({1}).</value>
-  </data>
   <data name="StatusPanelsFailed" xml:space="preserve">
     <value>не загрузились: {0} — см. «Журнал ошибок»</value>
   </data>

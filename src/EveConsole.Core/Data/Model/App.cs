@@ -104,6 +104,16 @@ public partial class AppDbContext
             e.HasKey(x => x.Id);
             e.ToTable("NtfyTopics"); });
 
+        // The phones let in, and the codes they are let in by.
+        mb.Entity<CompanionDevice>(e => {
+            e.HasKey(x => x.Id);
+            e.Property(x => x.Id).ValueGeneratedNever();
+            e.ToTable("CompanionDevices"); });
+        mb.Entity<CompanionOffer>(e => {
+            e.HasKey(x => x.Hash);
+            e.Property(x => x.Hash).ValueGeneratedNever();
+            e.ToTable("CompanionOffers"); });
+
         mb.Entity<ScheduledTask>(e => {
             e.HasKey(x => x.Id);
             e.ToTable("ScheduledTasks"); });
